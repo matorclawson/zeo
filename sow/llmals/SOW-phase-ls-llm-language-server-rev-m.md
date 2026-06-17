@@ -1,0 +1,40 @@
+# SOW — Phase LS · LLM-as-Language-Server (Intent Authoring) — Master Implementation Guide (Rev M)
+
+**Status:** 🟢 Architecture + as-built unchanged from Rev L. **Rev M resolves two open items:** (1) the `characterBand.test.ts` question — **confirmed a move + refactor, not a deletion; coverage preserved** — which corrects one factual claim in Rev L's §W; and (2) the ledger's **storage home** — answered definitively: **not a content collection**, a top-level git-tracked `authoring-ledger/` directory, with the reasoning a sibling Claude needs. No architecture changes; no code ships.
+
+**Supersedes:** Rev L. **Carries forward verbatim** everything (the vision, the §Y authoring-ledger design, the Rev L enforcement guards R1/R2). Rev M **amends Y.4** (concrete storage decision) and **§X/§W** (the incident, corrected to a move+refactor).
+
+---
+
+## §X / §W (corrected) — the incident was a move + refactor, not a coverage deletion
+
+The open action is closed. `characterBand.test.ts` was **not deleted from coverage.** The git status showed `deleted: packages/comic-episodes/tests/characterBand.test.ts`, but the file lives — refactored and passing — at **`packages/core/tests/characterBand.test.ts`**, carrying a `phase-wp-03a-band-channel` header. It was **moved into `@sa/core`** (the correct home, beside `buildScene` / `characterBand` / `sceneSpec`) and refactored to work against the WP-03a band channel. **Coverage was preserved, not lost.**
+
+So Rev L's §W wording — *"a test removed from coverage under a label that mentions none of it"* — is **factually wrong and is retracted.** The corrected incident, which still earns the doctrine:
+
+> **Explicit-path-commit doctrine — origin incident (corrected).** Commit `00e1a558`, labeled "register vocabulary guard" (LS-09b), swept in **WP-03a band-channel work** — a `characterBand.test.ts` **move + refactor** (`comic-episodes/tests/` → `core/tests/`) plus `actions.json` and `EnvironmentDispatcher` edits — because the shared `.sa-applied-tarballs.log` left an unrelated track's work uncommitted in the tree at commit time. **No coverage was lost; the scar is *cross-track entanglement*, not silent deletion** — a whole phase's work landed under another phase's label, legible only to someone reading `git status` line by line. *This* is why cuts commit with explicit paths: not because the swept change was wrong, but because a labeled commit should contain only its own track. A doctrine with its (correctly-told) origin incident attached gets followed; an abstract rule gets forgotten by the third sibling Claude.
+
+The escalation in Rev L was right to insist on confirmation; the confirmation simply downgraded the severity (entanglement, not coverage loss) while leaving the doctrine intact. No restore commit is needed.
+
+---
+
+## Y.4 (amended) — the ledger's storage home: a top-level directory, NOT a content collection
+
+Rev L pinned the ledger "outside `content/`." Rev M makes that concrete and answers the live question — *is it a content collection?* — **definitively: no.** The reasoning matters, because a sibling Claude will be tempted (the repo's whole instinct is "committed, typed, tracked things are content collections"), and that instinct is wrong *here* for three independent reasons:
+
+1. **A content collection is build-ingested by definition — which is exactly what the ledger must never be.** Collections are counted in the collection/document sentinel and fed to `content:gen`. Making the ledger a collection means **every authoring cycle changes the document count** — the precise "green but the count silently moved" build-determinism break Y.4 exists to prevent (and the same sentinel the installer keys repo-root detection off). The ledger is *search-side provenance the build must ignore*; a collection is the opposite of ignored.
+2. **A collection couples ledger-write integrity to build success.** Collections are schema-validated *at build time*. A partial or malformed ledger record (a half-written append, a hand-edit typo) would fail collection validation and **break a render.** A bad *provenance* write must never be able to break a *build*. Outside any collection, the build never opens the ledger, so a bad record cannot propagate into the render path.
+3. **The one real benefit of collections — typed, validated records — is available without them.** A standalone zod schema in the ledger-writer (in `@sa/narrative-author`) validates each record **on write**, enforcing the Rev L constraints structurally: `rejected[]` verbatim from the compiler (R1), `reviewed[]` present, `corrections[]` typed, no model text in `rejected[]`. You get typed + tracked + validated with **none** of the build-graph cost.
+
+**The decision, concrete:**
+
+- **Location:** a **top-level `authoring-ledger/` directory** at the repo root — outside `packages/` (the operator's constraint: *data* does not live in a *code* package) and outside `content/` (Y.4: structurally unsweepable by any content glob). Git-tracked (committed source, like episodes — but provenance, not renderable content). Visible, not dotted, because **inspectability is a stated value** (`grep`/`jq` it, diff it, read it).
+- **File shape:** a single append-only **`authoring-ledger/cycles.jsonl`**, one line per generation cycle. Append order *is* temporal order, which is what the trust query wants: query #1 (trust) **tails + filters** ("last N cycles where `F ∈ reviewed[] ∧ F ∉ corrections[]`"); query #4 (lock-split) **scans + aggregates** `rejected[]` by `(stage, field)`; query #3 (editorial) **filters by `episodeId`**. A re-generation appends a new line (never mutates) — the append-only audit semantic from Y.1. (Shard to `cycles-YYYY.jsonl` only if a measured size forcing-function fires — Y.7 discipline; not now.)
+- **Writer code, not data, lives in a package:** the schema + append function + the queries live in **`@sa/narrative-author`** (sandbox-gateable, unit-testable on synthetic cycles). The *code* belongs in a package; the *ledger files* do not. This is the clean split the operator's constraint points at.
+- **The Y.4 sentinel smoke-test still applies, and is now a tripwire:** LS-10a asserts the collection/document count is **unchanged** after a ledger write. Outside `content/` this passes trivially — but the test stays in, so that the day someone tries to "promote" the ledger into a content collection (or a glob widens to reach the repo root), it **fails loudly** instead of silently re-floating the document count.
+
+**One-line answer for the next Claude:** the authoring ledger is a top-level `authoring-ledger/cycles.jsonl`, git-tracked, append-only, zod-validated by `@sa/narrative-author` on write — *committed and typed without being a content collection*, because a content collection is build-ingested and the ledger must never touch the deterministic build.
+
+---
+
+*Rev M closes the two loose ends Rev L left open. The `characterBand.test.ts` alarm resolves in the reassuring direction — a WP-03a move + refactor with coverage preserved, not a silent deletion — which corrects the §W wording while leaving the explicit-path-commit doctrine standing on its true scar (cross-track entanglement). And the ledger's home is settled against the repo's own instinct: not a content collection, because the thing that makes a content collection useful (build ingestion, schema-at-build-time) is exactly the thing the ledger must avoid to stay search-side and determinism-safe. It lives where committed provenance should — a visible, grep-able, append-only `authoring-ledger/cycles.jsonl` at the repo root, typed by a standalone zod schema in `@sa/narrative-author`, with the sentinel smoke-test standing guard so it can never quietly drift into the build graph. LS-10a is unchanged in substance and now fully specified in location: build the schema (R1 + R2), the append-writer, the minimal freeze-gate review surface that populates `reviewed[]`, and the sentinel tripwire — in `@sa/narrative-author`, against `authoring-ledger/cycles.jsonl`, sandbox-gateable, with the trust query specified for LS-10b.*

@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://sovereignagents.dev/authoring-ledger/cycle.schema.json",
+  "title": "Authoring Ledger — Generation Cycle Record",
+  "description": "One record per generation cycle: brief -> suggester generates -> engine accepts/REJECTS -> human ACCEPTS/CORRECTS at the freeze gate -> FREEZE. Stored append-only as one JSON object per line in authoring-ledger/cycles.jsonl. SEARCH-SIDE provenance: compile() never reads it. Validate every record against this schema on WRITE (fail-loud) and on RE-INGESTION (quarantine non-conforming lines).",
+  "type": "object",
+  "additionalProperties": false,
+  "$comment": "additionalProperties:false is the heart of the contract: any unexpected key is REJECTED, so re-ingestion can never pull in a shape that isn't this one. Two invariants this schema CANNOT express declaratively and which the LS-10a write path MUST assert: (1) corrections[].field is a subset of reviewed[] (you cannot correct a field the human never saw — the structural completion of R2; without it the trust query's numerator and denominator can desync); (2) cycleId is consistent with episodeId+ts. Both fail-loud at write.",
+  "required": [
+    "schemaVersion",
+    "cycleId",
+    "ts",
+    "episodeId",
+    "briefPath",
+    "briefHash",
+    "suggesterVersion",
+    "generated",
+    "rejected",
+    "reviewed",
+    "outcome",
+    "corrections"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "description": "Contract version. A re-ingester checks this first and quarantines records whose version it does not understand. Bump (and write a migration) whenever the shape changes; never silently widen this schema.",
+      "type": "integer",
+      "const": 1
+    },
+    "cycleId": {
+      "description": "Unique id for this cycle. Convention: {episodeId}-{ts}. Append a disambiguator if two cycles for one episode share a timestamp.",
+      "type": "string",
+      "minLength": 1
+    },
+    "ts": {
+      "description": "When the cycle was frozen (ISO 8601, UTC). Append order in the file is expected to match ts order; the trust query relies on temporal ordering.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "episodeId": {
+      "description": "The episode this cycle produced, e.g. \"923\". Digits only by current FIXTURE convention.",
+      "type": "string",
+      "pattern": "^[0-9]+$",
+      "$comment": "PENDING WIDENING: ^[0-9]+$ matches today's numeric fixtures (920/923) but real Prof Rod episodes will get non-numeric slugs. Widen to an identifier pattern (e.g. ^[a-z0-9][a-z0-9-]*$) in v2 when the first slugged episode ships; cheap to note now, annoying to discover on a failed write."
+    },
+    "briefPath": {
+      "description": "Repo-relative path to the brief that was the input to this cycle.",
+      "type": "string",
+      "minLength": 1
+    },
+    "briefHash": {
+      "description": "sha256 of the brief content at generation time. Provenance: ties this cycle to the exact brief version, so a re-gen after a brief edit is distinguishable.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "suggesterVersion": {
+      "description": "Identifier of the suggester/model that generated this cycle (provenance). Free-form but stable, e.g. a model string + suggester semver.",
+      "type": "string",
+      "minLength": 1,
+      "$comment": "QUERY AWARENESS (bi-temporal validity): the trust query (#1) and the loop query (#2) MUST be suggester-version-aware. A correction is valid evidence against the suggester version that MADE it; its relevance decays when the suggester changes. The gating question is 'has field F been clean across the last N cycles ON THE CURRENT suggester version', not a version-blind 'last N cycles' — a correction from three versions ago must not count against a version that may already handle F. The append-only log gives time order; the queries must add version-awareness."
+    },
+    "generated": {
+      "description": "The raw labels/Moment the suggester emitted, verbatim. INTENTIONALLY OPAQUE: the suggester owns its output shape and it will evolve, so the ledger contract validates the ENVELOPE (this record), not the suggester's internal output. Must be a non-empty object (not a string/array), so a degenerate empty generation is caught.",
+      "type": "object",
+      "minProperties": 1
+    },
+    "rejected": {
+      "description": "The engine diagnostics that fired for this cycle. ENGINE-GROUND-TRUTH. May be empty []. R1: code and message are copied VERBATIM from the emitter's diagnostic; NO model-generated text may enter this array. The rejection object has exactly four keys (additionalProperties:false), so there is structurally nowhere to put a model gloss — any gloss must go in top-level humanNote, which the trust query (#1) and lock-split query (#4) never read.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/rejection" }
+    },
+    "reviewed": {
+      "description": "Field names SURFACED to the human at the freeze gate (R2). The trust query counts a field toward an 'accepted-without-correction' run ONLY if it appears here and NOT in corrections — so silence (a field never surfaced) is never read as approval. Empty [] until a review surface is live, which correctly yields zero accrued trust.",
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "uniqueItems": true,
+      "$comment": "SHOWN != AFFIRMED: 'surfaced' currently conflates 'shown to the human' with 'the human exercised judgment and approved'. When the editorial coalescence surface (SOW section R) goes live, this may need to split into surfaced[] vs affirmed[], with the trust query pinned to whichever means judgment was exercised. Flagged, NOT built (no review UI yet; over-modeling review states now is speculative). Whoever writes the LS-10b trust query against this field must know its semantics are 'shown, not necessarily affirmed' and not over-trust it."
+    },
+    "outcome": {
+      "description": "Whether the human accepted the generation as-is or corrected it at the gate.",
+      "type": "string",
+      "enum": ["accepted", "corrected"]
+    },
+    "corrections": {
+      "description": "The human's gate corrections (the diff between generated and frozen). HUMAN-GROUND-TRUTH. Constrained by outcome (see allOf): empty iff outcome=accepted; non-empty iff outcome=corrected.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/correction" },
+      "$comment": "WRITE-PATH INVARIANT (not expressible in JSON Schema): every corrections[].field MUST appear in reviewed[]. The LS-10a writer asserts corrections.every(c => reviewed.includes(c.field)) and fails loud. This is the structural completion of R2 — a correction on an un-surfaced field is incoherent and would desync the trust query."
+    },
+    "humanNote": {
+      "description": "OPTIONAL free text. The ONLY slot in the record where prose may live. By contract, the trust query (#1) and the lock-split query (#4) MUST NOT read this field — it exists so a human gloss never contaminates engine-ground-truth rejected[] or human-ground-truth corrections[].",
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "$comment": "accepted => zero corrections",
+      "if": { "properties": { "outcome": { "const": "accepted" } } },
+      "then": { "properties": { "corrections": { "maxItems": 0 } } }
+    },
+    {
+      "$comment": "corrected => at least one correction",
+      "if": { "properties": { "outcome": { "const": "corrected" } } },
+      "then": { "properties": { "corrections": { "minItems": 1 } } }
+    }
+  ],
+  "$defs": {
+    "rejection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stage", "code", "field", "message"],
+      "properties": {
+        "stage": {
+          "description": "The pipeline stage that emitted the diagnostic.",
+          "type": "string",
+          "minLength": 1,
+          "$comment": "PENDING DERIVATION — deliberately a string, NOT an enum, in v1. An enum is a closed-world claim about the emitter set, and a WRONG enum is catastrophic: a real rejection from an un-listed emitter would fail validation on write and DROP the very rejection the loop most needs (and the lock-split query #4 groups on stage, so a wrong taxonomy computes its histogram over fictional buckets). Sandbox grep confirmed the set cannot be closed from intent/llm/narrative-author alone: intent emits issue-KINDS (unknown-register, unknown-beat) that the COMPILER maps to E-codes, and the compiler — the authoritative emitter — is not reachable here. Before v2, grep the live tree (errors registry, stage files 01-parse/02-validate/03-cross-validate, the lint pass, and whether materialize/render can reject a generation — the live-action recon suggests materialize has a verdict surface) and enum it then."
+        },
+        "code": {
+          "description": "The diagnostic code, VERBATIM from the emitter (e.g. E209, E234, L015, or an intent issue-kind like unknown-register). The pattern rejects model prose structurally (no spaces) while accepting both code shapes.",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9-]*$",
+          "$comment": "PENDING TIGHTENING. Sandbox grep: every reachable COMPILER E-code (E209/E233/E234/E239/E240/L015) is uppercase digit-terminal, so the stricter ^[A-Z][A-Z0-9-]*[0-9]$ would hold for E-codes alone. BUT intent emits lowercase issue-kinds (unknown-register) that map to E-codes, and it is NOT verified from the sandbox whether the freeze gate captures the post-mapping E-code or the raw issue-kind. Using the stricter pattern would DROP an issue-kind rejection (catastrophic, per Ruling 1's logic), so v1 uses the looser identifier pattern that rejects prose but accepts both. Tighten to ^[A-Z][A-Z0-9-]*[0-9]$ in v2 ONLY IF a full-tree grep confirms only post-mapping E-codes reach the diagnostic surface."
+        },
+        "field": {
+          "description": "The beat field the diagnostic concerns (e.g. cast, emphasis, register), or null if not field-scoped. The lock-split query groups by (stage, field), so populate where the diagnostic names a field.",
+          "type": ["string", "null"]
+        },
+        "message": {
+          "description": "The diagnostic message, VERBATIM from the emitter (R1). NO model-generated text. A friendlier gloss goes in top-level humanNote, not here.",
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "correction": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["field", "from", "to"],
+      "properties": {
+        "field": {
+          "description": "The beat field the human corrected, e.g. emphasis.",
+          "type": "string",
+          "minLength": 1,
+          "$comment": "STAYS A STRING IN v1 (correct call): an over-tight field enum would DROP a correction (data loss); an over-loose string lets a typo (emphsis) through, which is recoverable (fail-safe — a typo'd field just fails to accrue trust). When the frozen beat-field vocabulary becomes authoritative, enum it in v2 — and source it from the SAME @sa/intent Tier-1/2 frozen set the LS-09b register guard already keys off (register and field are the same family of frozen name set); do NOT hand-list it."
+        },
+        "from": {
+          "description": "The value the suggester emitted for this field. Any JSON value, INCLUDING null (e.g. emphasis from \"high\"). Key must be present; value may be null.",
+          "$comment": "No type constraint => any JSON value; 'required' forces the key to exist."
+        },
+        "to": {
+          "description": "The value the human froze for this field. Any JSON value, INCLUDING null (e.g. emphasis to null = suppressed). Key must be present; value may be null.",
+          "$comment": "No type constraint => any JSON value; 'required' forces the key to exist."
+        },
+        "note": {
+          "description": "OPTIONAL human note explaining this specific correction.",
+          "type": "string"
+        }
+      }
+    }
+  }
+}
