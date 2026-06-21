@@ -1,0 +1,68 @@
+# SOW — Phase BR — Rev AN · THE RENDER OVERRULED THE GREEN INSTRUMENTS AGAIN — placement is correct IN PIXELS but the bubble and the SPRITE live in DIFFERENT COORDINATE SPACES; the real root is a shared sprite-draw-vs-rect-compute mismatch in `characterLayout`, not the head fraction — escalating (Rev AM diagnosis corrected)
+
+**Owner:** Phase FX (BR track) · **Worktree:** `~/repos/profrodai/sovereignagents/sovereignagents-br/`
+**Branch:** `feat/br-bubble-redesign` (permanent isolated worktree) · **Supersedes:** Rev AM (immutable).
+**Status:** ESCALATION (shared-code, master's call) **+ a correction to Rev AM's diagnosis.** The rekey (`profrod: 0.52`) and the `tailAnchorY` additions landed (tsc + probe green), but **the 918 render is still broken** — bubbles float far from Rod, tails detached. Driving the REAL dispatcher inputs through a captured-stdout probe proved the bubble body places *correctly in its own pixel space* (`rect.y=1177`, just above the computed head at `1222`) — yet the render shows it a frame away. The bytes then surfaced the true root: **the SPRITE is positioned by CSS (`bottom: floorLine%`, feet-anchored, growing UP) while the BUBBLE is positioned by `anchorYPx` PIXEL math (top-down), and the two assign DIFFERENT MEANINGS to the same y** — so the bubble anchors to a head position the sprite's drawn head does not occupy. This is a **shared `characterLayout` coordinate-space mismatch affecting every character on screen**, predating BR, bigger than the BR-local `HEAD_ANCHOR` table — which means `HEAD_ANCHOR` was tuning a fraction *over* a coordinate bug, never fixing it. **FX has reached the limit of static-formula reading** (the proven mismatch's sign doesn't fully reconcile with the stills, indicating a render transform not yet read) and escalates rather than thrash. Nothing committed. The rekey + `tailAnchorY` stay applied (correct as far as they go); the `.vd-bak` files are the reset point.
+
+---
+
+## 0. WHO/WHAT — read first
+You are **Phase FX**, BR (speech-bubble redesign) engineer on `sovereignagents`. No direct repo access; the operator (riverar, macOS/zsh) runs your bash + pastes renders. **THE RENDER is the only aesthetic verdict** — and this rev is the *sharpest* demonstration yet: tsc green, the placement probe green, the body provably placed just-above-head in pixels, and the render STILL broken, because every instrument validated the bubble's *internal* pixel math while the *sprite* renders in a different coordinate space the instruments never compared against. When the render overrules the instruments, the instruments are measuring the wrong thing — find what.
+
+## 1. LINEAGE
+… → AL (BR-local `HEAD_ANCHOR` table + `BOX_PAD_X` applied; cold-start "calibrate on 918") → AM (the table was DEAD via a `rod`≠`profrod` key miss; rekey applied + byte-proven; `tailAnchorY` resequenced; numeric probe built) → **AN (this): rekey + `tailAnchorY` landed green BUT the render is still broken; root re-diagnosed to a shared sprite-CSS-vs-bubble-pixel coordinate-space mismatch in `characterLayout`; Rev AM's "populate `tailAnchorY` and the tail follows" diagnosis CORRECTED — the consumer (`SpeechBubble`) ignores `tailAnchorY` for length, AND the body itself anchors in a different space than the sprite draws).** Rev D–AM immutable.
+
+## 2. WHAT LANDED, AND WHY THE RENDER STILL FAILED
+
+**Applied (tsc + probe green):** the rekey (`profrod: 0.52`), and `tailAnchorY` on both down-tail returns of `placeBubble` (orbit `= anchor.y`; cell-down `= speakerRect.y − 4`, guarded). The probe's gate (c) flipped to `toBeDefined()` and guards it. **918 still renders broken** — bubbles float far above Rod; tails are detached stray strokes.
+
+**The render overruled the green instruments. Reading the live bytes for the REAL 918 (not the probe's fixture):**
+- 918 uses `profrod` everywhere (IR-confirmed; NOT a second `rod` key miss — the rekey is right for this fixture).
+- Driving the dispatcher's REAL chain (`rectForCharacter` → `headRect` → `placeBubble`) through a captured-stdout vitest probe: `box={y:1047,h:335}`, `headRect={y:1222,h:161}`, **`rect.y=1177`**, `tailAnchorY=1217.6`. **The bubble body places CORRECTLY in pixel space** — 1177 is just above the computed head at 1222. The placement math is self-consistently right.
+
+## 3. THE REAL ROOT — sprite (CSS, feet-up) vs bubble (pixel, top-down) coordinate-space mismatch (measured)
+
+The sprite and the bubble compute the character's vertical position in **two different coordinate systems that assign different meanings to the same number**:
+
+- **SPRITE (`CharacterRenderer`):** positioned by CSS `yAnchorStyle = { bottom: floorLine(aspectRatio) }` = `bottom: "28%"` (9x16) with `transformOrigin: "bottom center"`. The sprite's FEET sit 28% of frame-height up from the bottom (`1920×0.28 = 538` from bottom → feet at y≈1382), and the sprite grows UPWARD `charSizePx=335` → head-top at ≈1047.
+- **BUBBLE (`anchorYPx`, `characterLayout`):** `canvasHeight×(1 − floorLine/100) − sizePx` = `1920×0.72 − 335 = 1047`. But this `1047` is treated as the BOX-TOP, and `headRect` then drops the anchor DOWN by `335×0.52 = 174` → the bubble's notion of the head = **1222**.
+
+**So the same `floorLine` produces `1047` in both — but for the sprite `1047` is the HEAD-top (feet-anchored, grown up), while for the bubble `1047` is the BOX-top with the head computed 174px BELOW it at 1222.** The bubble anchors to y≈1222 (which is the sprite's torso/legs, not its head at ≈1047). The two coordinate constructions were never reconciled — `floorLine` is consumed as `bottom:%` CSS by the sprite and as a pixel subtraction by the bubble, and they don't describe the same rectangle on screen.
+
+**This is why `HEAD_ANCHOR` never fully landed across AI→AL:** the fraction was tuning the bubble's pixel-anchor against a sprite drawn in a *different* space. Any fraction is a patch over a coordinate-system bug — the same structural-vs-behavioral lesson the phase keeps relearning, now one layer deeper than the anchor.
+
+**HONEST LIMIT (why this is an escalation, not a fix):** the proven mismatch says the bubble anchors ~175px BELOW the sprite's head — but the stills show bubbles too HIGH, not too low. The sign doesn't fully reconcile, which means there is a **render transform between `placeBubble`'s output and the final pixel** (the composition's coordinate mapping, a reveal/scale transform, or `BubbleRenderer`'s `top: rect.y` resolving against a non-frame container) that FX has not yet read. Rather than thrash on static formulas (the documented failure mode), FX escalates with what is PROVEN (the coordinate-space mismatch exists and is shared) and flags the unread transform as the next measurement.
+
+## 4. CORRECTION TO REV AM (owed, stated plainly)
+Rev AM diagnosed the detached tail as "the orbit return omits `tailAnchorY`; add it and the tail follows," and claimed (from a one-layer recon of `BubbleRenderer`) that "the consumer plumbing exists, (V-d) is purely engine-side." **Both were incomplete:**
+- `BubbleRenderer` *passes* `tailAnchorY` down, but **`SpeechBubble` IGNORES it for tail length** — the tail is a FIXED `TAIL_H=46` polygon (no `tailAnchorY` in any tail-geometry line). The recon traced the field one layer and assumed the layer below consumed it. The render falsified that.
+- Populating `tailAnchorY` was necessary but NOT sufficient: the tail length geometry in `SpeechBubble` is genuinely unbuilt, AND the body sits in a different coordinate space than the sprite (§3), so even a correct tail length would aim at a phantom head.
+
+**Banked lesson:** a recon that confirms a field is *referenced* must confirm it is *consumed for the purpose claimed* — trace it to the geometry that uses it, not just to the prop that passes it. Same one-layer-shallow class as the original `rod`/`profrod` (validated the default, not the mechanism).
+
+## 5. THE ESCALATION — what FX asks master to rule
+
+The real fix is **reconciling the sprite-draw and bubble-anchor coordinate systems so the bubble's computed head and the sprite's drawn head are the SAME on-screen point.** This is shared `characterLayout` (every character), so FX will not self-direct it. Options (FX will recon further on master's pick):
+
+- **Option A — derive the bubble anchor from the SAME CSS-resolved rect the sprite uses.** Compute the sprite's actual on-screen box (feet at `bottom: floorLine%`, grown up by `charSizePx`) in pixels, and anchor the bubble to THAT box's head, so both consume one construction. Likely correct-by-construction (one source for "where the character is"), but touches the shared anchor math.
+- **Option B — fix `anchorYPx` to match the sprite's feet-anchored construction** (make the pixel math compute the same rect the CSS produces: feet at floor, head = feet − charSizePx), so `headRect` then tightens from a correct box-top. Smaller change, same file, but must be verified against EVERY position (top/mid/bottom use different branches).
+- **Option C — the unread render transform first.** Before either, READ the transform between `placeBubble` output and pixel (composition mapping / `BubbleRenderer` container / reveal scale) — because the sign mismatch (§3) means the static-formula model is incomplete, and fixing the formula without the transform may move the bubble the wrong way. **FX lean: C first (measure the transform), THEN A or B.** The render is the verdict and the formulas don't yet predict it — close that gap before changing the formula.
+
+**Scope question for master:** this is shared `characterLayout` / sprite-draw, affecting every episode's characters, not BR-local. Is it (i) a BR-track prerequisite FX builds (with control renders), or (ii) handed to whoever owns `characterLayout` as a shared fix, with BR consuming it? FX can build it but it is no longer "bubble redesign" — it is "character placement coordinate reconciliation."
+
+## 6. STATE / ARTIFACTS
+- **Applied, uncommitted:** rekey (`profrod: 0.52`), `tailAnchorY` on both down-tail returns, probe gate (c) flipped to guard. `.vd-bak` files (`bubblePlacementUtils.ts.vd-bak`, `placementProbe.test.ts.vd-bak`) are the reset-to-clean point.
+- **The numeric probe** is green but **was validating engine math on a FIXTURE rect that does not capture the sprite's coordinate space** — its own gap, exposed by the render. The real-input form (driving `rectForCharacter`→`headRect`→`placeBubble` from 918's actual states) is the upgrade: it proved `rect.y=1177`, and it should replace the fixture form so the probe measures the dispatcher's real numbers.
+- Nothing committed. No git history touched. The temp dispatcher probe (`HEADPROBE-LIVE`) was injected and fully removed (`.livebak` restored; grep 0).
+
+## 7. OPEN NOTES (carried)
+1. Scenic tailless spiky-shout routing — unconfirmed (Rev AH note 1).
+2. Authored `tailDirection` carried to IR, not consumed (Rev AH note 3).
+3. Harness tail-attach probe reads old CSS-tail position (Rev AF §4).
+4. `@sa/render-diagnostics` video-determinism — render-pipeline owner (Rev S §4).
+5. Package-barrel coupling (`@sa/comic-primitives` welds geometry to React tree) — separate cut, master-ruled deferred (Rev AM §9.5).
+6. **NEW — `SpeechBubble` tail length is a fixed `TAIL_H=46` stub that ignores `tailAnchorY`** (§4). The (V-d) variable-length tail must be built IN `SpeechBubble`, deriving length from `tailAnchorY − rect.y`, once placement is coordinate-correct. Currently the field is populated but unconsumed for length.
+
+---
+
+**For master, in one line:** the rekey + `tailAnchorY` landed green (tsc + probe) but **the 918 render is STILL broken**, and driving the REAL dispatcher inputs through a captured-stdout probe proved why the instruments lied — the bubble body places CORRECTLY in its own pixel space (`rect.y=1177`, just above the computed head at `1222`) yet renders a frame away, because the **SPRITE is positioned by CSS (`bottom: floorLine 28%`, feet-anchored, growing UP to a head-top at ≈1047) while the BUBBLE is positioned by `anchorYPx` PIXEL math (top-down, treating that same `1047` as the BOX-top and computing the head 174px BELOW it at 1222)** — the two assign different meanings to the same `floorLine` and never reconcile, so the bubble anchors to a head the sprite's drawn head does not occupy; this is a **shared `characterLayout` coordinate-space mismatch affecting every character**, which means `HEAD_ANCHOR` was tuning a fraction OVER a coordinate bug and never fixing it (why no fraction ever fully landed across AI→AL); I am CORRECTING Rev AM's diagnosis — `SpeechBubble` IGNORES `tailAnchorY` for tail length (fixed `TAIL_H=46` stub; my recon traced the field one layer to `BubbleRenderer` and wrongly assumed the layer below consumed it), so populating it was necessary but not sufficient; and I am at the honest limit of static-formula reading because the proven mismatch says the bubble anchors BELOW the sprite's head while the stills show it too HIGH — a sign mismatch meaning there is a render transform between `placeBubble` output and the pixel I have not yet read — so rather than thrash I escalate with what's proven and ask you to rule: scope (shared `characterLayout` coordinate reconciliation, BR-prerequisite vs handed to the `characterLayout` owner) and approach (FX lean: read the unread render transform FIRST, then either derive the bubble anchor from the sprite's CSS-resolved rect or fix `anchorYPx` to match the feet-anchored construction — the render is the verdict and the formulas don't yet predict it, so measure the transform before changing the formula); the rekey + `tailAnchorY` stay applied (correct as far as they go), nothing committed, `.vd-bak` is the reset.
