@@ -22,8 +22,10 @@ note: >
 > vocabulary in its world. Code-complete; the all-7-scene render verdict is owed before close.
 
 **Worktree:** `sovereignagents-wp/` @ the Rev S commit set (orbital strip `3196a734` + re-bless
-`9cf564e1`, then the complete purify + mote removal + test re-point + pill relocation) - **purify
-code-complete, lint:ci + tsc clean, 68/68; render-verify of all 7 physical scenes OWED.**
+`9cf564e1` + the complete purify + test re-point + pill relocation `619517e2` + the pill RETIRE
+`5308a8e3`) - **purify code-complete, all 7 physical scenes render-verified clean (operator's eye),
+the pill question resolved on the render (retired); lint:ci + tsc clean, 68/68. Ready to push +
+integration-merge.**
 
 ---
 
@@ -73,20 +75,44 @@ name misled, the SVG ruled), DataPipe (a conduit with flow-arrow diamonds - real
 OrbitalCloud (a cloud), BoomerangShrub (a plant), AtomicLamp (a lamp despite the name), HorizonStrip
 where Rev R wanted it. **UNTOUCHED:** void + LIVING_VMAP keep their full ether vocabulary.
 
-## C. The pill - relocated to the ether world (kept, not retired)
+## C. The pill - relocated, then RETIRED on the render verdict (the render-is-the-verdict gate)
 
 Removing WorkflowCapsule from physical scenes orphaned it from EVERY scene (void and LIVING_VMAP never
 carried it - the purify only removed it from physical). The pill was also the witness for the WP-03b
 promotion/cure golden tests (buildScene(LAB)[8] === WorkflowCapsule). This was escalated to master as
 a feature-test-vs-world-rule collision; master ruled the two decisions are INDEPENDENT (section D).
 
-**The pill decision (operator's eye, master delegated): KEEP + relocate to void.** A floating capsule
-is ether vocabulary by placement/proportion - it belongs in the ether world. Relocating it (into
-void's suspended slot) is the 'same element, different world' principle the whole purify is built on,
-and it GROWS the ether vocab shared with HUD-5. Data confirms it places (opacity 0.633, the most
-opaque prop in void's replay). **Carry-forward:** the pill was not visible in one void still despite
-the high opacity - a visibility investigation (occlusion / crop / position), recorded as a follow-up,
-not a blocker. The data says it renders; the one still is inconclusive, not a falsification.
+**The pill decision, settled on the pixels: relocated to void, then RETIRED.** First move: relocate
+to void (committed 619517e2) on the reasoning that a floating capsule is ether vocabulary by
+placement/proportion. But the render verdict - master's explicit gate, that relocate-not-retire is
+justified ONLY if the pill reads as coherent ether vocabulary IN ITS HOME - did not confirm it. The
+pill was not visible in the composed void still, while the recon datum said it placed at opacity 0.633
+(the most opaque prop in void's replay). That is a render-vs-data DISAGREEMENT, and by the lesson this
+very cut banked three times (section E: when render and recon disagree, the render is the
+more-ground-truth layer and the recon is suspect), the render wins. An isolation render settled which:
+a one-beat void fixture with NO character, NO bubble, NO background overlay rendered the pill on bare
+canvas - it draws fine (a clean iPhone-toggle pill at 0.633), so the draw path and opacity threading
+are correct. But at 92x38 and semi-transparent it is LOST behind the character/bubble over the lattice
+overlay in the actual scene. A prop only visible on an empty test canvas has not earned its place as
+visible ether vocabulary - it is the office-skyline in reverse (relocated ether vocab wrongly ABSENT
+from its new home, instead of physical-scene ether vocab wrongly present). So RETIRE (commit 5308a8e3):
+remove WorkflowCapsule from every exhaustive consumer in lockstep - the core PropKind union,
+PROP_CLASS.SUSPENDED, the kindProps resolver, the computeSuspendedY case, void's suspended slot
+(reverting the relocation); brand's parallel SUSPENDED list; the worldProps SVG component + render case.
+The WP-00 historical comment (why promotion is character-aware) stays. The ether vocab is already rich
+without it (atoms, starbursts, nodes, boomerangs); the pill was only ever a test-scaffold prop, and the
+test re-point (section D) no longer needs it. tsc (the exhaustiveness oracle) + lint:ci + 68/68 vitest
+green after the removal - the test re-point survived deleting the kind, which PROVES the decoupling
+(section D) was right.
+
+**The process this took, banked:** the isolation-render technique (suppress character + bubble +
+background to isolate renders-at-all vs lost-in-frame) is the right instrument for a render-vs-data
+disagreement - it controls the confound the composed still cannot. And the fixture authoring cost four
+compile failures (invented syntax, missing fence, missing required fields, missing format:moments) until
+the discipline corrected: when authoring in an unfamiliar format, READ a complete known-good instance and
+copy it whole (909, the declared-but-unused-character pattern) - do not reconstruct from snippets and
+patch compiler errors one at a time. Same family as 'do not classify a prop you have not rendered': read
+the ground truth, do not assert from a partial model of it.
 
 ## D. The test re-point - master's ruling, decoupled from the pill (the durable fix)
 
@@ -147,23 +173,26 @@ Rev S took many gated rounds; the honest record, because the pattern generalizes
 Every gap was caught by a gate or a render before a bad commit or push. The world rule is now ALSO a
 test (section D), so the purify is protected against regression - structural-over-behavioral.
 
-## F. Status - code-complete, the render verdict OWED (the Rev Q discipline)
+## F. Status - render-verified, the pill resolved; ready to push + merge
 
-Rev Q overclaimed a render result it had not read off pixels; Rev S does NOT repeat it. The purify is
-CODE-complete (lint:ci + tsc clean, 68/68), but **the all-7-physical-scene render verdict is OWED
-before this rev closes.** The render is the verdict: do the physical rooms now read as clean physical
-PLACES (no ether swarm), and do the ether scenes (void/living) read unchanged? Server-room and factory
-especially - they exposed every gap this cut. This rev is filed as a PROGRESS rev (the world rule
-established + purify code-complete + test re-point + pill relocation), NOT a close - the close is the
-render verdict plus the integration merge.
+Rev Q overclaimed a render result it had not read off pixels; Rev S did NOT repeat it - the render
+verdict was OWED and is now PAID. All 7 physical scenes were rendered and read on the operator's eye:
+the rooms read as clean physical PLACES (no ether swarm), the ether scenes (void/living) unchanged.
+Server-room and factory - which exposed every gap this cut - read clean. The pill question, the one
+place the rev was leaning on a recon datum over a render (master's catch), was resolved on the pixels:
+an isolation render proved the pill draws on bare canvas but does not read in the composed void, so it
+was retired (section C). So the purify is render-verified and the pill is settled - nothing is claimed
+that the pixels have not shown. What remains for full close is mechanical: push the Rev S commit set and
+the integration merge into feat/54-arxiv (operator/master, the way every WP cut lands).
 
 ## G. Carry-forward
 
-- **The all-7-scene render verdict - OWED.** The purify's aesthetic gate. Read each physical room
-  clean, ether scenes unchanged, before claiming. Then close.
-- **The pill visibility investigation.** WorkflowCapsule places in void at opacity 0.633 but was not
-  visible in one still - occlusion / crop / position. A follow-up read, not a blocker (data says it
-  renders).
+- **The all-7-scene render verdict - DONE.** The purify's aesthetic gate: all 7 physical rooms read
+  clean (no ether swarm), ether scenes unchanged, on the operator's eye. Paid before claiming.
+- **The pill: RESOLVED (retired), not a carry-forward.** WorkflowCapsule was relocated to void then
+  retired on the render verdict - it draws on bare canvas but does not read in the composed void (section
+  C). The render-vs-data disagreement (placed at 0.633, not visible) resolved by the render-is-the-verdict
+  gate: the render wins, the recon datum is suspect, the pill is gone. No open investigation.
 - **The GROW half of the world-logic pass** (master named): physical world needs missing scenes
   (university hall, classroom, house) + room props (ceiling/wall/signage - addIndoorFramedFixed's no-op
   is the placeholder); ether world needs richer abstract vocabulary (shared with HUD-5). Scoped by
@@ -187,10 +216,13 @@ brick one OK (Rev L/M) -> brick two OK (Rev N/O) -> brick three: THE SCENE DIREC
 + closed (Rev P/Q) -> Rev Q overclaim corrected: the office skyline (Rev R, 763449ca) -> integration
 merge (b5e39453, HUD-5 unblocked) -> **the world-logic purify: ether vocabulary stays in the ether
 world (THIS REV - instance two of the pass; all 7 physical recipes + both fixed-element paths purified;
-the pill relocated to void; the WP-03b tests re-pointed to direct position-based mechanism tests,
-decoupled from the pill forever; world-rule now a test; 68/68; RENDER-VERIFY of all 7 OWED, not a
-close)** -> the GROW half (missing scenes + room props + richer ether vocab, scoped by visible
-incongruity) -> WP-04b art pass. WP-05 (PixiJS) out of scope.
+the pill relocated to void then RETIRED on the render verdict (draws on bare canvas, does not read in
+composed void - render-is-the-verdict gate); the WP-03b tests re-pointed to direct position-based
+mechanism tests,
+decoupled from the pill forever; world-rule now a test; 68/68; all 7 render-verified clean + the pill
+retired on the render verdict; push + integration merge remain)** -> the GROW half (missing scenes +
+room props + richer ether vocab, scoped by visible incongruity) -> WP-04b art pass. WP-05 (PixiJS) out
+of scope.
 
 **Brick three's mechanism was the achievement; the world-logic pass is authoring the world it can
 compose.** Rev R named the pass and shipped instance one (the skyline); Rev S ships instance two (the
