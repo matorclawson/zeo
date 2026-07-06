@@ -1,4 +1,12 @@
-# E1 Handoff — Tweet-card Dual Render (Rev 1)
+# E1 Handoff — Tweet-card Dual Render (Rev 2)
+
+**Rev 2 changes (post master-claude re-gate):** third commit `99be07ed` (totality entries
+for E2's wayfindingAccents/emphasisAccents + font-symlink gitignore); font claim corrected
+(git's Inter lives in packages/image/assets/fonts — the public/fonts copies were E1's
+untracked strays, now vault symlinks, gitignored); NEW DEPENDENCY noted: the HUD card
+render requires the media vault (SA_MEDIA_ROOT), as all renders already do; re-verified
+in E2's merged shell (Inter-via-symlink certified under the real renderer, card seating
+PASS at mobile size; provisional accents pending a Main-scene frame or the retune pass).
 
 **Stream:** E1 · OpenCLAW Daily Production Kanban Rev 2
 **Branch:** `feat/e1-tweetcard-dual-render` (worktree `sovereignagents-e1-tweetcard`, forked from `feat/54-arxiv` @ a56af679)
@@ -76,8 +84,9 @@ guard stays at the call site). Node-side placement preserves the xCard purity sp
   Same name, parallel unions.
 - Props JSON embeds avatar data URIs (~tens of KB) — fine at card scale; revisit with a
   file-path handoff if cards ever carry large media.
-- Committed font binaries pre-exist in hud-sm-shorts/public/fonts (SourceSerif4) — predates
-  the vault doctrine.
+- (CORRECTED in Rev 2) Git's Inter lives in packages/image/assets/fonts; hud-sm-shorts/
+  public/fonts strays were E1's own, now vault symlinks + gitignored. Repo-wide font
+  centralization is chartered separately.
 
 ## P1 usage (the point of all this)
 Author one `content/daily-posts/<date>.md` with `format: tweet-spotlight` →
