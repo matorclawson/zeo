@@ -4,10 +4,10 @@
 Claude reads Rev 38 for vision/doctrine, then THIS for current reality. Where
 they disagree on state, this document wins; where this disagrees with the live
 repo, the repo wins (the honesty clause is transitive).
-**Rev 2 (2026-07-08):** folds in the complete PH1 stream (Parts A/B/C), the
-complete SB stream, SEAM through Gate 2b, the pin-to-zero arc, the desk
-cleanup, the LS discovery, and the main-promotion plan. Supersedes Rev 1
-(2026-07-06) in full.
+**Rev 3 (2026-07-08, later):** folds in the second-desktop session: main
+promotion CONFIRMED, the full branch prune (24→6 refs), LS resolved as
+ALREADY-MERGED, SEAM pushed durable, the two-desktop protocol, and the
+canonical-remote rename. Supersedes Rev 2/Rev 1 in full.
 
 ---
 
@@ -21,19 +21,22 @@ cleanup, the LS discovery, and the main-promotion plan. Supersedes Rev 1
 | `sovereignagents-sows` | (separate repo) | all SOWs/updates/handoffs. **OPERATOR ACTION STILL OPEN: untracked docs pending commit for days — file them** |
 
 **Parked branches on origin (durable, NOT in any worktree, each with a charter):**
-- **`feat/ls-notation`** — 5 commits, the "LS / LLM Language Server" phase.
-  Forked 2026-06-16 from `d1e7c224` (LS-12b), last commit 2026-06-18 —
-  **predates the entire five-stone integration**. Territory: a
-  vocabulary-agnostic SuggestionProvider seam (episode as first instance,
-  byte-identical), LaTeX→speech notation-narrator table (broad common
-  surface), deriveMoments as a named pure lowering with round-trip
-  byte-proofs, a typecheck-first test gate. **Paper trail: 14-revision SOW
-  chain at `sows/sow/llmals/SOW-phase-ls-llm-language-server*.md`
-  (rev-a..rev-ag)** — read rev-ag first. Charter (ratchet-gated):
-  RECON-FIRST against the current tip — SP's spoken-form merged AFTER LS
-  forked in overlapping territory, so superseded-vs-additive is the first
-  question; second question: does the notation-narrator answer SB's relayed
-  "925 bubbles show raw \$...\$" item? NEVER merge blind.
+- **LS ("LLM Language Server") — RESOLVED: already merged.** The 5-commit
+  `feat/ls-notation` branch (forked 2026-06-16, last commit 2026-06-18) was
+  **squashed and merged into the mainline on 2026-06-18** (commit
+  `aaffb5cd`, discovered on the second desktop as a local branch misnamed
+  `origin`; tree-identity verified against the branch tip before any
+  deletion). Its content — the vocabulary-agnostic SuggestionProvider
+  seam, the LaTeX→speech notation-narrator table, deriveMoments round-trip
+  lowering, the typecheck-first gate — has been IN the tree since before
+  the five-stone integration; SP built on top of it. The parked-branch
+  charter DISSOLVES; the branch ref is deleted locally and on origin.
+  Paper trail remains at `sows/sow/llmals/` (14 revisions, rev-ag last).
+  **What survives as a live ticket:** SB's observation that 925 bubbles
+  render raw \$...\$ occurs WITH the notation-narrator merged — an
+  integration gap in shipped code (bubble text doesn't route through the
+  narrator), filed to the SP/notation lane in the chartered queue
+  (see D7.5).
 - **`held/wp-rng-partition`** — WorldProps' rng partition + PatchPanel,
   held NOT-THIS-ROUND at the integration; promoted from stash and pushed.
 - **`held/dg-951-attention`** — DG's 951 attention-figure (MatrixDiagram
@@ -43,12 +46,36 @@ cleanup, the LS discovery, and the main-promotion plan. Supersedes Rev 1
   `feat/e2-*`, `feat/ph1-*`, `feat/sb-*` — all ancestors of the tip; their
   seam commits carry their stories.
 
-**main:** promotion to `e6648442` staged (fast-forward only; the script
-refuses if main has anything arxiv lacks). **Status at Rev 2 writing:
-PENDING CONFIRMATION** (last attempt exited 127 — likely /tmp script gone;
-re-run). Plan: ff now → SEAM finishes on arxiv → one final ff → arxiv
+**main: PROMOTED — `003beb1f..e6648442`, fast-forward, main ≡ arxiv,
+confirmed on both desktops.** One final ff after SEAM lands → arxiv
 retires → **all future worktrees spawn from main** (first spawn = after
 issue #1, per the ratchet — a clean epoch boundary).
+
+**TWO DESKTOPS, one protocol:**
+- Primary: `riverar` machine — hosts the worktrees (platform, seam), the
+  media vault, and all active stream work.
+- Secondary: `rodrivera` machine — a plain clone at
+  `~/repos/profrodai/sovereignagents/sovereignagents-platform`, synced
+  (main @ e6648442, all refs fetched). **One-active-location rule:** a
+  stream works on ONE machine; hand-off is push → pull at a committed
+  pause, never simultaneous edits. A machine hosting stream work needs the
+  full worktree ritual (D6) including its own SA_MEDIA_ROOT resolution.
+- **Canonical remote: `git@github.com:sovereignagents/<repo>.git`** — the
+  org was renamed from `localainet`; GitHub redirects the old name but
+  redirects are not guarantees; every clone verified canonical on both
+  machines (platform + ai-automation-guild updated).
+
+**Branch inventory (FINAL — 24 local refs pruned to this, origin
+identical):** `main` · `feat/54-arxiv` (retires after SEAM) ·
+`feat/seam-brand-descriptor` (the live stream, **pushed** @ `137a6006`,
+includes Gate 2b WIP) · `held/wp-rng-partition` · `held/dg-951-attention`.
+The merged stream refs (br/wp/sp/dg/hud/e1/e2/ph1/sb) and all backup
+branches are DELETED — the `--no-ff` seam commits in main's history are
+the permanent record of each stream; origin's stale pre-rebase ghosts
+were removed after verifying their content lives in main via the
+rebased+certified forms. `feature/09` (March-era) confirmed merged,
+deleted. Nothing anywhere exists in only one place except the sows repo
+(operator commit pending).
 
 ## D1. SHIPPED (all on origin/feat/54-arxiv, every merge double-certified)
 
@@ -241,7 +268,9 @@ Ranked at Rev 2 (re-rank at unlock against the board):
    compilerVersion charter** (ratified: deterministic staleness by
    content identity, not time; exclusion list shrinks to EMPTY; one
    re-bless event covers all three).
-5. **LS integration recon** (see D0's charter — recon-first, never blind).
+5. **Notation-narrator integration gap** (was "LS recon" — dissolved, see
+   D0): the narrator is MERGED yet 925 bubbles render raw \$...\$; wire
+   bubble text through it (SP/notation lane; render-verdict on 925).
 6. SEAM's R6 atom = SEAM's own tail, not a spawn. 7. Smaller verdict-
    repairs: materializer serializer, school runtime validation, vitest
    drift, fixture-prefix exclusion check (pre-P1 relevant!), Makefile
