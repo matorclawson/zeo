@@ -1,3 +1,6 @@
+> **Created:** 2026-07-09 · **Last-updated:** 2026-07-09 · **Status:** `SUPERSEDED-BY ARCH-SEP-Decision-Doc-Rev2.md`
+> _(§13 dated status header — backfilled 2026-07-09 per CLAUDE.md Rev 6; source of Created: (git-add). Header-only: content below is unchanged from the original.)_
+
 # ARCH-SEP Decision Doc — Rev1 **SKELETON** (evidence-wired, findings PENDING)
 
 > **STATUS: NOT THE DELIVERABLE.** This is the pre-wired frame for
