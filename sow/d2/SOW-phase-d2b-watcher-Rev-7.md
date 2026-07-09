@@ -1,6 +1,6 @@
 # SOW · D2-B · Postiz Stage-1 Watcher — **Rev 7** (merge-ordering ruled: HOLD merge, build c3b+c4)
 
-**Created:** 2026-07-09 · **Last-updated:** 2026-07-09 · **Status:** `ACTIVE`
+**Created:** 2026-07-09 · **Last-updated:** 2026-07-09 · **Status:** `SUPERSEDED-BY SOW-phase-d2b-watcher-Rev-8.md`
 **Stream:** D2 (`feat/d2-watcher-voice`, worktree `sovereignagents-d2`) · **Base:** main @ `86ceb474` (rebase target CHANGES on clearance — see §0)
 **Author:** D2 Claude · **Supersedes:** `SOW-phase-d2b-watcher-Rev-6.md`. All prior rulings HOLD.
 **Parent pack:** `next-tasks/2026-07-09/Sprint-4Day-Issue1-to-MultiBrand-Monday.md` (Rev 2, §D2-B) · **Doctrine:** CLAUDE.md Rev 6.
