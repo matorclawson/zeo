@@ -1,6 +1,6 @@
 # SOW — Track B: Forward-Fixes (Rev 1)
 
-Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: ACTIVE
+Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: SUPERSEDED-BY SOW-TrackB-forward-fixes-Rev2.md
 Stream: B · Kind: build (small) · Parallelized: independent of A and C.
 DoD: the Gmail stale import is fixed forward (imports from config.loader), and quack-runner installs as a real package (no PYTHONPATH hack) — with NOTHING else touched.
 

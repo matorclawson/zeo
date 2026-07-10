@@ -1,6 +1,6 @@
 # SOW — Track A: core/fs Completion (Rev 2)
 
-Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: ACTIVE
+Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: SUPERSEDED-BY SOW-TrackA-core-fs-completion-Rev3.md
 Supersedes: SOW-TrackA-core-fs-completion-Rev1.md. What changed: the Rev1 "ruling gate" (recon every *Result shape, then ask Master before deleting .data) is now PRE-ANSWERED by nine operator interviews consolidated in quackresearch/fs-Refactor-Intent-Chad-Interviews-Rev1.md. Rulings R-1/R-2/R-3 are banked below; A executes them and confirms against live bytes rather than pausing.
 Stream: A · Kind: build (refactor) · Parallelized: NO — single coherent work.
 DoD (graded on this): the core/fs migration is finished FORWARD — every stranded caller reads the new ok+inline contract, the facade is not re-widened, the sandbox is allowed-roots, a real run_on_file completes end-to-end, and make verify-full is green on a clean install.

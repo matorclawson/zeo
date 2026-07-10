@@ -1,6 +1,6 @@
 # SOW — Track C: Tier-1 Linters (Rev 1)
 
-Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: ACTIVE
+Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: SUPERSEDED-BY SOW-TrackC-tier1-linters-Rev2.md
 Stream: C · Kind: build (linter) · Parallelized: independent; guards A.
 DoD: the Tier-1 directional + hygiene linters are wired into make verify-full — HARD on the safe rules (fail with file:line, pass clean on the current tree), and the .success/.data linter present but NON-BLOCKING until Track A lands.
 
