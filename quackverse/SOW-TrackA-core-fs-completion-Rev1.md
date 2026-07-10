@@ -1,6 +1,6 @@
 # SOW — Track A: core/fs Completion (Rev 1)
 
-Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: ACTIVE
+Created: 2026-07-09 · Last-updated: 2026-07-09 · Status: SUPERSEDED-BY SOW-TrackA-core-fs-completion-Rev2.md
 Stream: A · Kind: build (refactor) · Parallelized: NO — single coherent work.
 DoD (graded on this): the core/fs migration is finished FORWARD — every stranded caller reads the new ok+inline contract, the facade is not re-widened, the sandbox is allowed-roots, a real run_on_file completes end-to-end, and make verify-full is green on a clean install.
 
