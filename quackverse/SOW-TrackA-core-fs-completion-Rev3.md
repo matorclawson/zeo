@@ -7,6 +7,7 @@ supersedes: 2
 status: DRAFT
 lifecycle: DECISION-RECORD
 issue_first: true
+code_repo: "ducktyper-ai/quackverse @ origin/feat/7-quacktools-descriptions a0797158 — all ledger checks run in the CODE repo worktree, NOT this sows repo; cross-repo skill ref sovereignagents-platform@6614cb9f"
 ledger:
   - claim: result-contract-universalized-R1
     state: DRAFT
