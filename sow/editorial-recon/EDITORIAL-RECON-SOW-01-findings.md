@@ -4,7 +4,7 @@ rev: a
 created: 2026-07-10
 updated: 2026-07-10
 supersedes: none
-status: SHIPPED            # the recon itself is complete: all 7 premises graded against live bytes
+status: SUPERSEDED       # SUPERSEDED-BY rev-b (EDITORIAL-RECON-SOW-01-findings-rev-b.md) — Master ruled all 5 decisions; rev-b folds them in + FINDING state. rev-a kept unedited-in-body as the artifact that surfaced the FINDING schema-hole (evidence for CLAUDE.md Rev 9).
 lifecycle: RECON          # document genre — read-only feasibility study; produces graded findings
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
