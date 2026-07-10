@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-10  ·  LAST-REVIEWED: 2026-07-10  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-10  ·  LAST-REVIEWED: 2026-07-10  ·  (Rev 8 same-day)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -74,6 +74,8 @@ LAST-REVIEWED line is what lets a FUTURE reader trust or distrust the whole doc 
 it pays for itself the first time someone reads this past its cadence. -->
 <!-- Rev 7 (2026-07-10, +32 lines, §12-compliant: names a paid failure AND ships a mechanism that makes it structurally impossible to repeat) — TRIGGER: SEAM shipped a total brand/engine-separation claim that was HUD-only; no check caught it because SOW completion claims were unstructured prose. worldprops Rev R independently self-caught the same overclaim class — proving recurrence, not incident. ALSO: this landing promotes Rev 6's content into the canonical CLAUDE.md, which had gone stale at §11 — the promotion the Rev 2-6 snapshots recorded but never applied to the canonical name (the §13 staleness disease, found in §13's own home file). ADDED: §14 the canonical SOW schema — a completion claim becomes a structured, commit-tagged, check-bearing ledger entry (frontmatter), so the claim is falsifiable by construction; the SOW-authoring skill (docs/authoring/sow-authoring-SKILL.md) carries the full how-to so §14 stays short (§12). -->
 <!-- Rev 7 self-note: net token delta small-positive; justified because §14's ledger keystone makes the SEAM failure — a SHIPPED claim no check could catch — unwritable in a conformant SOW. It pays for itself the first time it stops an unverifiable DONE from shipping. -->
+<!-- Rev 8 (2026-07-10, +38 lines, §12-compliant: five holes surfaced by streams USING the schema across two projects and three desktops, before the linter exists to enforce it) — TRIGGER: F1 cross-repo ledger refs unrunnable without repo qualification (Python/QuackVerse CTO's empty skill-hunt: bare 6614cb9f didn't name the platform repo). F2 cat=bat breaks &&-chains. F3 SOWs had no location/host identity — proven by the SOW-13 record LOSS, where last_head would have flagged the unpushed work. F4 blocks assumed their cwd — every wrong-repo failure this session was an unanchored block. F5 blocks were unaddressable — no id scheme to reference them. ADDED: §15 the stream orientation & anchoring protocol (identity block with sow_repo/work_repo — self-evident names, ONE work_repo hard rule, last_head_* durability tripwires; anchor-every-block; block-id scheme); §14 repo-qualified refs + §15 pointer; §2 cat=bat + §15 pointer. The linter (B) will require §15 conformance. Names sow_repo/work_repo (operator's correction) supersede the repo/code_repo naming of the first Rev-8 draft — explicit over implicit, so a little Claude cannot trip over which repo is which. -->
+<!-- Rev 8 self-note: net delta justified — §15's identity block turns the silent lost-commit (SOW-13, the SEAM failure at the record layer) into a visible drift flag, and clustering all five orientation rules in ONE section means a booting Claude reads the whole protocol in one pass instead of reconstructing it from five scattered clauses. Holes found by USE, hardened before the enforcing tool exists. -->
 
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
@@ -205,8 +207,9 @@ of misdirecting it.
   legible, and **end big reads with `wc -l`** on what you read so paste
   truncation is detectable.
 - **Env traps (operator = macOS + zsh + iTerm2):** `cat` pages → use `sed -n`;
-  `find` is aliased → `/usr/bin/find`; **never `!` inside double quotes** (zsh
+  `find` is aliased → `/usr/bin/find`; **`cat` may be aliased to `bat`** (paging + changed exit-code break `&&`-chains — use `/bin/cat` or `sed -n` in chained commands); **never `!` inside double quotes** (zsh
   history-expands it); long pastes mangle → keep blocks short.
+- **Every block anchors to its declared worktree and ends with a block-id — see §15** (orientation & anchoring is one protocol, kept in one place).
 
 ## §3 READ → DECIDE → ACT (recon-before-build, always)
 
@@ -616,6 +619,8 @@ Every SOW authored from this revision on carries a **YAML frontmatter block** (m
 - `lifecycle:` the document's genre (distinct from `status`, which is *where the work is*) — `DESIGN-MEMO | HANDOVER | SELF-CORRECTION | ESCALATION | DECISION-RECORD | CLOSEOUT-RECORD | RECON`. Work-states never go here (they are `status`); a SOW can be `status: BLOCKED, lifecycle: ESCALATION`. `SELF-CORRECTION` is first-class: a stream naming its own overclaim is an expected move, not an anomaly.
 - `issue_first: true|false` — the standing law (engineering yields to the operator's content act).
 - `ledger:` — **THE KEYSTONE.** A list of claims, each `{ claim, state, commit, check }`.
+- **Cross-repo ledger refs are repo-qualified:** a `commit:` in a *different* repo than the SOW's `work_repo`/`sow_repo` is written `<repo>@<sha>` (e.g. `sovereignagents-platform@6614cb9f`); a bare cross-repo hash is unrunnable — you can't tell which repo to `git log`. Same-repo refs may stay bare. (See §15 for the identity block these refs name.)
+- **Every SOW carries a §15 location-identity block** (`sow_repo`/`work_repo`/worktrees/`last_head_*`) as required frontmatter — the fields a Claude orients from. See §15.
 
 ### The one rule (why the schema exists)
 **A completion claim binds to a commit, and a SHIPPED claim names its check or explicitly admits there is none.**
@@ -636,6 +641,39 @@ A SHIPPED claim with an **empty** `check` **fails the lint**. A claim with `chec
 These fields were harvested from seven independent streams (materializer-split, T-10, notation-text, spokenform, speechbubble, llmals, worldprops) that arrived at them under real load — not invented. The linter (chartered separately) validates conformance; a SOW-authoring skill teaches the format. When a stream is told "use this format," it can be shown the streams that already proved it.
 
 ---
+
+## §15 STREAM ORIENTATION & ANCHORING (how a Claude locates itself and stays addressable)
+
+*A stream must orient from its SOW, never from memory of what it was told. Every failure this section prevents came from a Claude assuming where it was instead of deriving it. Five rules, one idea: read your location from the frontmatter, anchor every command to it, and stay addressable.*
+
+### The identity block (required frontmatter — a Claude's first read)
+Every SOW carries these fields. They are declared, never assumed, never hardcoded by the operator:
+```yaml
+sow_repo: sovereignagents-sows            # where I REPORT — this SOW's home (always the sows repo)
+sow_worktree: /Volumes/RodStorage/.../sovereignagents-sows    # git-REAL path to sow_repo (NOT the /Users symlink)
+work_repo: quackverse                     # where I CHANGE CODE — or "same-as-sow_repo". EXACTLY ONE (hard rule)
+work_worktree: /Volumes/RodStorage/.../quackverse             # git-REAL path to work_repo
+branch: main
+last_host: rodrivera                      # the desktop that last committed this SOW
+last_head_sow_repo: <sha>                 # sow_repo HEAD this SOW was written against — DURABILITY TRIPWIRE
+last_head_work_repo: <sha>                # work_repo HEAD the work was built against
+```
+- **`sow_repo` vs `work_repo` — the names are the meaning.** `sow_repo` = where you REPORT (status/SOWs). `work_repo` = where you CHANGE CODE. Never write ambiguous `repo:`. When a SOW only touches its own repo, `work_repo: same-as-sow_repo` — stated, not assumed.
+- **ONE work_repo per SOW (hard rule).** A SOW that edits two repos is unfalsifiable scope — it cannot grade itself. If work spans two repos, that is TWO SOWs. A little Claude has one scope, one work_repo.
+- **`last_head_sow_repo` is a durability tripwire.** A resuming Claude's FIRST check: does `origin/<branch>` on sow_repo contain `last_head_sow_repo`? If NOT, that is the unpushed-work flag firing — the exact failure that lost SOW-13 (content reached its recipient; the record was never pushed). Check `last_head_work_repo` the same way against work_repo.
+
+### Anchor every block (no command assumes its cwd)
+Every block/heredoc OPENS by cd-ing to the worktree it operates on and asserting it landed:
+- report/commit blocks: `cd "$sow_worktree" && git rev-parse --show-toplevel && …`
+- code-edit blocks: `cd "$work_worktree" && git rev-parse --show-toplevel && …`
+The path DERIVES from the identity block — never hardcoded, never assumed. A block that assumes it is already in the right repo is non-conformant: the operator is rarely where the last command left them, and moving between sow_repo and work_repo guarantees it. (Every wrong-repo failure this session — the platform-root `wc` miss, the wrong-dir `sed` — was an unanchored block.)
+
+### Stay addressable (every block carries a block-id)
+Every block/heredoc ENDS with a unique id: **`<STREAM>-<TAG>-<SEQ>`** — e.g. `DS-REV8-31`, `QV-TRACKA-07`.
+- `<STREAM>` = your stream prefix (DS, QV-TRACKA, …), so cross-stream references are unambiguous.
+- `<TAG>` = a short phase/topic tag.
+- `<SEQ>` = monotonic within the session.
+The id is the shared cursor: the operator says "redo QV-TRACKA-07" and both of you know exactly which block. Never omit it — an unaddressable block can't be referenced when something goes wrong.
 
 *Convergence note, for confidence: four independent sources — this org's
 execution epoch, an unrelated newspaper SOW, the GSD framework's published
