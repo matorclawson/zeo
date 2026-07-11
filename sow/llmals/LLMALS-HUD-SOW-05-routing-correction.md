@@ -4,7 +4,7 @@ rev: a
 created: 2026-07-11
 updated: 2026-07-11
 supersedes: SOW-04 (LLMALS-HUD-SOW-04-blocker-fixed.md)   # cross-doc supersede, Master-directed: SOW-04's merge-my-commit routing is corrected here. SOW-04 stays (append-don't-revert), marked SUPERSEDED
-status: HELD              # chosen sequencing wait on EDITORIAL-DESIGN's fix merging to main (healthy — not an external obstruction). Build resumes on that merge
+status: SUPERSEDED  # SUPERSEDED-BY SOW-06 (routing corrected again: neither existing fix merges; I re-cut clean off live main)
 lifecycle: DECISION-RECORD # genre: records Master's race-resolution ruling + the corrected routing
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
