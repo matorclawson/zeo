@@ -4,7 +4,7 @@ rev: a
 created: 2026-07-11
 updated: 2026-07-11
 supersedes: none          # new numbered doc SOW-04; the infra sub-task from SOW-03 §A. SOW-01/02/03 stand
-status: SHIPPED           # the fix landed on its branch, gate-verified green. Merge-to-main is Master's next step
+status: SUPERSEDED  # SUPERSEDED-BY SOW-05 (routing corrected: EDITORIAL-DESIGN owns the merged fix; 3dff0e0e is corroboration)
 lifecycle: HANDOVER       # genre: hands the commit up to Master for merge
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
