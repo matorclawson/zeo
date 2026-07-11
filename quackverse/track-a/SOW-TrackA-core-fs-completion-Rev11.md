@@ -4,7 +4,7 @@ rev: 11
 created: 2026-07-09
 updated: 2026-07-11
 supersedes: 10
-status: PROGRESS
+status: SUPERSEDED  # SUPERSEDED-BY SOW-TrackA-core-fs-completion-Rev12.md (2026-07-11)
 lifecycle: DECISION-RECORD
 issue_first: true
 sow_repo: sovereignagents-sows
