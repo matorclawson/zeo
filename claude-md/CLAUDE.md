@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-11  ·  LAST-REVIEWED: 2026-07-11  ·  (Rev 11, 2026-07-11)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-11  ·  LAST-REVIEWED: 2026-07-11  ·  (Rev 12, 2026-07-11)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -82,6 +82,9 @@ it pays for itself the first time someone reads this past its cadence. -->
 <!-- Rev 10 self-note: net delta minimal (one paragraph sharpened + changelog); justified because it corrects the FRAME every stream reasons under — a stream applying the old raw-count law would deprioritize the exact manual-time-reducing work that the sustainability law puts on the critical path. The smallest edit with the largest reframe: the law was right that the org ships content; it was underspecified on what "shipping" must be measured by (sustainably, not once). -->
 <!-- Rev 11 (2026-07-11, +~9 lines, §12-compliant: Master's ruling on SOW-26's schema questions + a two-actor §SHARED-MAIN) — TRIGGER: (a) DOCS-SORT SOW-26 posed three schema-evolution questions; Master ruled — n: counter with disk-filename enforcement, schema_rev: bound to the CLAUDE.md Rev, and a dated skill version header. (b) §SHARED-MAIN paid a SECOND first-party time this session (DOCS-SORT hardcoded last_head 56c3006 from memory in SOW-25; then a push-verdict line named STALE foreign commits over the live enumeration printed beside it) — two independent actors (Track-A, DOCS-SORT), the §12 recurrence bar cleared. ADDED (schema): §14 n: (identity counter — linter reads the real filename off disk, asserts <sow>-SOW-<n>-<slug>.md + fresh-increment + no -RevN; folds into planned v1 filename check) and schema_rev: (CLAUDE.md Rev a SOW was authored against — era-aware linting + mechanical STALE-SCHEMA flag); §5 fixed-name docs incl. the SOW-authoring skill carry a dated doctrine-Rev header. ADDED (drift, adopted-in-use): §15 §SHARED-MAIN (find your commit by path not position on a shared trunk; state git-facts only after a content-addressed read — §6's instrument/ground at the record layer); §4 §SOW-COMMIT (commit your own SOWs immediately — APPLY≠COMMIT governs code, not reports; SOW-13 generalized); §2 §COMMIT-MSG-HAZARD (flat commit messages — parens/arrows/! trip zsh continuation). -->
 <!-- Rev 11 self-note: growth rev, justified — three additions were Master-ruled schema (not foldable elsewhere) and §SHARED-MAIN cleared the recurrence bar on two independent actors (Track-A + DOCS-SORT, the latter paying it twice this session). Compression QUEUED not realized: schema_rev mechanizes §13's manual backfill (that prose shrinks to a pointer once the linter flags STALE-SCHEMA), §SHARED-MAIN mechanizes into a content-address/linter check, n: folds into the v1 filename check — each pays its tokens back when its gate ships (§12). -->
+
+<!-- Rev 12 (2026-07-11, +~6 lines net, §12-compliant: three governance-self-conformance folds ruled from SOW-29, each with a named paid failure, each enabling later compression) — TRIGGER: Master's ruling on DOCS-SORT SOW-29. (a) The SOW-authoring skill went STALE and only a human resume caught it — the §13 currency disease in §13's own author's output (2nd instance: Rev 7 caught it in §11, this session in the skill), clearing the §12 recurrence bar. (b) Channel-discipline slipped in DOCS-SORT (SOW-27 correction), then EDITORIAL-DESIGN and LLMaLS-HUD pre-caught it and filed SOWs. ADDED: §13 governance-docs-FIRST (schema_rev staleness's first corpus is the skill + DOCS-SORT chain); §5 SELF-LINT-BEFORE-YOU-FILE (filing gate, governance NOT exempt); §9 §CHANNEL-DISCIPLINE (decision/ruling/finding -> SOW, never chat). -->
+<!-- Rev 12 self-note: net +~6 lines, justified — all three make the governance stream mechanically subject to its own governance (the gap the operator named). Compression QUEUED: Fold 1 mechanizes §13's manual backfill (shrinks to a pointer once the linter targets governance-docs-first — seed shipped in Impl-B v0.2, sow-lint@9529b0f); Fold 2 turns self-lint from habit to gate; Fold 3 closes the chat-leak that made rulings un-findable. Each pays its tokens when its gate ships (§12). -->
 
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
@@ -326,6 +329,12 @@ verification doctrine depends on.
   `SUPERSEDED-BY <the-new-file>` — it is not deleted (append-don't-revert), so the
   chain stays walkable and dated. A reader seeing a `DRAFT` from months ago with
   no movement knows to treat it as a fossil, not a plan.
+- **SELF-LINT BEFORE YOU FILE (Rev 12, binding — the governance stream is NOT exempt).**
+  Run the SOW linter on your own SOW before filing; a SOW that does not pass its own
+  linter is not filed. A filing GATE, not a habit — and it binds hardest on the stream
+  that OWNS the linter and the schema, because the rule-owner is otherwise the
+  least-checked (the author of the currency rule is the one whose doc went stale). No
+  stream, DOCS-SORT included, files an unlinted SOW.
 - **The ONE exception — fixed-name index docs.** A document that tools and
   humans locate by a stable, well-known path (`CLAUDE.md`, a repo `README`,
   `STATE.md`) keeps its name across revisions — its whole job is to be found at
@@ -474,6 +483,13 @@ not a judgment call you make alone.
   uniquely-named file (§5) via the operator, and recommend a fresh session.
   Working degraded is how the truncation and silent-partial-completion failures
   happen; a clean handoff is cheaper than the recovery from a corrupted one.
+- **§CHANNEL-DISCIPLINE (Rev 12): a decision, ruling-request, or finding goes in a
+  SOW, never in chat prose.** Chat is not the durable record — a resuming Claude reads
+  the SOW chain, not the transcript, and Master byte-reviews SOWs, not chat. The crash
+  test: if you crashed now, would the next Claude find this decision in the chain? If
+  it is a decision, a ruling-request, or a finding and the answer is no, it belongs in
+  a SOW. (Recurrence: it slipped in DOCS-SORT, then EDITORIAL-DESIGN and LLMaLS-HUD
+  pre-caught it and filed SOWs.)
 
 ---
 
@@ -622,7 +638,7 @@ next touches its own chain) backfills the dated status header — and any SOW wh
 age and relevance can't be established gets marked `STALE` pending review, not
 silently trusted. Until backfilled, an undated SOW is UNKNOWN-AGE by default.
 
-**Mechanizing this (Rev 11):** the `schema_rev:` field (§14) makes staleness a linter check, not a human pass — `schema_rev < current` flags `STALE-SCHEMA, re-review` automatically. Per §12 (mechanize-then-compress), once the linter enforces it this backfill note shrinks toward a pointer; the prose stays only until the gate ships.
+**Mechanizing this (Rev 11):** the `schema_rev:` field (§14) makes staleness a linter check, not a human pass — `schema_rev < current` flags `STALE-SCHEMA, re-review` automatically. Per §12 (mechanize-then-compress), once the linter enforces it this backfill note shrinks toward a pointer; the prose stays only until the gate ships. **Governance-docs-first (Rev 12):** the staleness check's FIRST corpus is the governance stream's own artifacts — the SOW-authoring skill (via its dated doctrine-Rev header) and the DOCS-SORT SOW chain — so the doc that enforces currency is the first graded for it (the §12 recurrence that earned this: twice the currency-enforcer lost its own currency — §11 at Rev 7, the skill this session).
 
 
 ## §14 CANONICAL SOW SCHEMA (the SEAM-proof format)
