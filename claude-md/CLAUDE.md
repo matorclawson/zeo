@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-10  ·  LAST-REVIEWED: 2026-07-10  ·  (Rev 10, 2026-07-11)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-11  ·  LAST-REVIEWED: 2026-07-11  ·  (Rev 11, 2026-07-11)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -80,6 +80,8 @@ it pays for itself the first time someone reads this past its cadence. -->
 <!-- Rev 9 self-note: net delta justified — the behavior-vs-presence tightening closes the deepest SEAM variant (a real check that proves the wrong thing, which the letter of §14 permitted), and §6a makes the fix MECHANICAL rather than heuristic: because the gate is a doctrine-mandated constant, a check either runs it or it doesn't — no guessing each repo's definition of done. The operator's insight: we control the process, so the DoD is uniform by fiat. -->
 <!-- Rev 10 (2026-07-11, +1 lines, §12-compliant: sharpens THE ONE LAW itself — the governing metric refined from raw count to sustainability) — TRIGGER: the operator's deeper reframe, ruled by Master for all streams: the north star is no longer "issues shipped" as a raw count but "sustainable cadence — can the operator publish daily for 365 days without the manual-work cost that killed every prior attempt?" Issue #1 remains the end-to-end proof; the metric that GOVERNS is sustainability. CONSEQUENCE: anything reducing the operator's per-issue manual time is ON the critical path, not adjacent — this inverts the reflexive "real but not issue #1" caveat that mislabeled per-issue-cost-reducing tooling (schema, linter, behavior-gated done, the coordination board, and above all pipeline completion like LLMaLS) as adjacent when it is central. ADDED: the sustainability sharpening folded into "the one law". -->
 <!-- Rev 10 self-note: net delta minimal (one paragraph sharpened + changelog); justified because it corrects the FRAME every stream reasons under — a stream applying the old raw-count law would deprioritize the exact manual-time-reducing work that the sustainability law puts on the critical path. The smallest edit with the largest reframe: the law was right that the org ships content; it was underspecified on what "shipping" must be measured by (sustainably, not once). -->
+<!-- Rev 11 (2026-07-11, +~9 lines, §12-compliant: Master's ruling on SOW-26's schema questions + a two-actor §SHARED-MAIN) — TRIGGER: (a) DOCS-SORT SOW-26 posed three schema-evolution questions; Master ruled — n: counter with disk-filename enforcement, schema_rev: bound to the CLAUDE.md Rev, and a dated skill version header. (b) §SHARED-MAIN paid a SECOND first-party time this session (DOCS-SORT hardcoded last_head 56c3006 from memory in SOW-25; then a push-verdict line named STALE foreign commits over the live enumeration printed beside it) — two independent actors (Track-A, DOCS-SORT), the §12 recurrence bar cleared. ADDED (schema): §14 n: (identity counter — linter reads the real filename off disk, asserts <sow>-SOW-<n>-<slug>.md + fresh-increment + no -RevN; folds into planned v1 filename check) and schema_rev: (CLAUDE.md Rev a SOW was authored against — era-aware linting + mechanical STALE-SCHEMA flag); §5 fixed-name docs incl. the SOW-authoring skill carry a dated doctrine-Rev header. ADDED (drift, adopted-in-use): §15 §SHARED-MAIN (find your commit by path not position on a shared trunk; state git-facts only after a content-addressed read — §6's instrument/ground at the record layer); §4 §SOW-COMMIT (commit your own SOWs immediately — APPLY≠COMMIT governs code, not reports; SOW-13 generalized); §2 §COMMIT-MSG-HAZARD (flat commit messages — parens/arrows/! trip zsh continuation). -->
+<!-- Rev 11 self-note: growth rev, justified — three additions were Master-ruled schema (not foldable elsewhere) and §SHARED-MAIN cleared the recurrence bar on two independent actors (Track-A + DOCS-SORT, the latter paying it twice this session). Compression QUEUED not realized: schema_rev mechanizes §13's manual backfill (that prose shrinks to a pointer once the linter flags STALE-SCHEMA), §SHARED-MAIN mechanizes into a content-address/linter check, n: folds into the v1 filename check — each pays its tokens back when its gate ships (§12). -->
 
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
@@ -212,6 +214,7 @@ of misdirecting it.
 - **Env traps (operator = macOS + zsh + iTerm2):** `cat` pages → use `sed -n`;
   `find` is aliased → `/usr/bin/find`; **`cat` may be aliased to `bat`** (paging + changed exit-code break `&&`-chains — use `/bin/cat` or `sed -n` in chained commands); **never `!` inside double quotes** (zsh
   history-expands it); long pastes mangle → keep blocks short.
+- **§COMMIT-MSG-HAZARD (Rev 11):** a `git commit -m "..."` string is a paste too — keep it FLAT prose. Parens, arrows, `!`, and nested quotes trigger zsh continuation and park the block mid-commit. No shell metacharacters in commit messages.
 - **Every block anchors to its declared worktree and ends with a block-id — see §15** (orientation & anchoring is one protocol, kept in one place).
 
 ## §3 READ → DECIDE → ACT (recon-before-build, always)
@@ -286,6 +289,7 @@ of misdirecting it.
   concern per commit, embedded gates so a commit is unreachable past a red.
   **Never push without Master.** Merges are rebase-then-`--no-ff` from the
   main-holding worktree, on Master's clearance, certified twice.
+- **§SOW-COMMIT (Rev 11): commit your own SOWs immediately, by explicit path.** APPLY≠COMMIT governs *code* (apply → gate → commit); it does NOT license deferring your own report. An uncommitted SOW is one checkout from lost — the SOW-13 loss generalized. File it, `git add` its explicit path, commit (flat message — §2 §COMMIT-MSG-HAZARD), and let the durability tripwire (§15) confirm it reached origin. Committing your own SOW is not the never-push-without-Master rule — that rule is about code and merges.
 
 ## §5 UNIQUE, INCREMENTAL NAMING (scripts AND SOWs are append-only artifacts)
 
@@ -330,6 +334,7 @@ verification doctrine depends on.
   where in-place update is correct, and it's correct precisely because a moved
   index is a broken index. Everything else — scripts, SOWs, decision docs,
   handoffs — takes a new incremented name.
+  **Fixed-name docs carry a dated doctrine-Rev header (Rev 11).** A fixed-name index — this file, a `README`, and the SOW-authoring skill (`docs/authoring/sow-authoring-SKILL.md`) — declares in its header the CLAUDE.md Rev it encodes and the date, so a reader can tell at a glance whether the skill they loaded teaches current doctrine (else the §13 staleness disease hides in the skill's own home). Pairs with `schema_rev:`: the skill declares the Rev it teaches, each SOW the Rev it was written under, and a mismatch is a visible signal.
 
 ## §6 VERIFICATION DOCTRINE (proxies fail closed; the render is the verdict)
 
@@ -617,6 +622,8 @@ next touches its own chain) backfills the dated status header — and any SOW wh
 age and relevance can't be established gets marked `STALE` pending review, not
 silently trusted. Until backfilled, an undated SOW is UNKNOWN-AGE by default.
 
+**Mechanizing this (Rev 11):** the `schema_rev:` field (§14) makes staleness a linter check, not a human pass — `schema_rev < current` flags `STALE-SCHEMA, re-review` automatically. Per §12 (mechanize-then-compress), once the linter enforces it this backfill note shrinks toward a pointer; the prose stays only until the gate ships.
+
 
 ## §14 CANONICAL SOW SCHEMA (the SEAM-proof format)
 
@@ -624,6 +631,7 @@ Every SOW authored from this revision on carries a **YAML frontmatter block** (m
 
 ### Required frontmatter fields
 - `sow:` stream id · `rev:` this revision · `created:` / `updated:` ISO dates (§13) · `supersedes:` prior rev (chain pointer).
+- **`n:` and `schema_rev:` (Rev 11).** `n:` is the SOW's identity number (the `<NN>` in the filename) as first-class data — the linter reads the real filename off disk and asserts it matches `<sow>-SOW-<n>-<slug>.md`, that `n` is a correct fresh increment for the stream's dir, and that there is NO `-RevN` suffix (rev lives in `rev:`/`supersedes:`, never the name; folds into the planned v1 filename check). `schema_rev:` is the CLAUDE.md Rev this SOW was authored against (e.g. `schema_rev: 11`) — bound to the doctrine version, not a separate counter (a second version number would be the two-sources-of-truth trap `filename:` was rejected for). It makes the linter era-aware (a `schema_rev: 8` SOW is graded against Rev 8's rules, not failed for lacking a later field) and turns §13 staleness mechanical (`schema_rev < current` → `STALE-SCHEMA, re-review`).
 - `status:` one of `DRAFT | DESIGN | PROGRESS | RULING-REQUESTED | HELD | BLOCKED | SHIPPED | FINDING | CLOSEOUT | HANDOVER | SUPERSEDED | VOIDED | STALE`. `FINDING` (Rev 9) is for `lifecycle: RECON` — a verified *observation*, not a landed *change*; it is keystone-checked like SHIPPED (needs a commit + non-empty check) but its commit is the recon's own record, not a code-landing (SHIPPED still means code landed). `HELD` = a chosen wait on sequencing (healthy); `BLOCKED` = an external obstruction (needs attention) — they are different states, keep them distinct. Prefer `SHIPPED` over "done": *shipped* implies a verified endpoint; *done* is the soft word that lied in the SEAM failure.
 - `lifecycle:` the document's genre (distinct from `status`, which is *where the work is*) — `DESIGN-MEMO | HANDOVER | SELF-CORRECTION | ESCALATION | DECISION-RECORD | CLOSEOUT-RECORD | RECON`. Work-states never go here (they are `status`); a SOW can be `status: BLOCKED, lifecycle: ESCALATION`. `SELF-CORRECTION` is first-class: a stream naming its own overclaim is an expected move, not an anomaly.
 - `issue_first: true|false` — the standing law (engineering yields to the operator's content act).
@@ -672,6 +680,7 @@ last_head_work_repo: <sha>                # work_repo HEAD the work was built ag
 - **`sow_repo` vs `work_repo` — the names are the meaning.** `sow_repo` = where you REPORT (status/SOWs). `work_repo` = where you CHANGE CODE. Never write ambiguous `repo:`. When a SOW only touches its own repo, `work_repo: same-as-sow_repo` — stated, not assumed.
 - **ONE work_repo per SOW (hard rule).** A SOW that edits two repos is unfalsifiable scope — it cannot grade itself. If work spans two repos, that is TWO SOWs. A little Claude has one scope, one work_repo.
 - **`last_head_sow_repo` is a durability tripwire.** A resuming Claude's FIRST check: does `origin/<branch>` on sow_repo contain `last_head_sow_repo`? If NOT, that is the unpushed-work flag firing — the exact failure that lost SOW-13 (content reached its recipient; the record was never pushed). Check `last_head_work_repo` the same way against work_repo.
+- **§SHARED-MAIN (Rev 11) — find your commit by content, never by position (multiply-paid, doctrine-worthy).** The sows `main` is a busy multi-stream trunk; HEAD is almost never yours and moves between your own blocks. NEVER state a git-fact (which commit is yours, what a push carried, what the base is) from memory or position — read it content-addressed first: find your commit by the PATH it touched (`git log -- <your/path>`), confirm a base with `--is-ancestor`/`--contains`, read the live enumeration rather than a remembered SHA. This is §6's instrument-vs-ground at the record layer, and it connects to the sows push-count quirk (the rewrite hook makes ahead/behind LIE — trust the push range line + `cat-file`, not the count). Paid twice in one session by DOCS-SORT (a hardcoded last_head SHA in SOW-25; a hardcoded push-summary line over the live enumeration beside it), and independently by Track-A — two actors, the recurrence bar. Each memory-value lost to the live read printed beside it. Trust the read; distrust the memory.
 
 ### Anchor every block (no command assumes its cwd)
 Every block/heredoc OPENS by cd-ing to the worktree it operates on and asserting it landed:
