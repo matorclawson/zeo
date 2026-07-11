@@ -4,7 +4,7 @@ rev: b
 created: 2026-07-10
 updated: 2026-07-10
 supersedes: a
-status: SHIPPED            # recon complete; rev-b folds Master's rulings into the record
+status: SUPERSEDED       # SUPERSEDED-BY rev-c (reframe: feasibility-vs-frozen-IR was the wrong question; rev-c asks how to MAKE the 7 happen). rev-b kept unedited-in-body — its FINDING ledger is the corpus instance + the decided-plan record.
 lifecycle: SELF-CORRECTION # rev-b corrects rev-a's PRE-RULING prose ("Open question for Master…") now that Master has ruled
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
