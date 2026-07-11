@@ -1,5 +1,5 @@
 # SEAM-2 — Checkpoint Handoff, Rev1  (SOW / resume-from-here state for Master)
-**Created:** 2026-07-09 · **Last-updated:** 2026-07-09 · **Status:** `ACTIVE`
+**Created:** 2026-07-09 · **Last-updated:** 2026-07-09 · **Status:** `SUPERSEDED-BY SEAM-2-Checkpoint-Handoff-Rev2.md`
 **Stream:** SEAM-2 (verdict-repair: remove `@sa/brand` token imports from the
 engine, read tokens as descriptor data, document the boundary).
 **Worktree:** `sovereignagents-seam-2` · branch `feat/seam-2-brand-token-data` ·
