@@ -4,7 +4,7 @@ rev: d
 created: 2026-07-10
 updated: 2026-07-10
 supersedes: c
-status: RULING-REQUESTED
+status: SUPERSEDED       # SUPERSEDED-BY rev-e (Master ruled the LLMaLS-unlock fork + reframed north star to sustainable cadence). rev-d kept unedited: its 4 verified FINDINGs are the evidence rev-e rests on.
 lifecycle: ESCALATION
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
