@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-10  ·  LAST-REVIEWED: 2026-07-10  ·  (Rev 9 same-day)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-10  ·  LAST-REVIEWED: 2026-07-10  ·  (Rev 10, 2026-07-11)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -78,6 +78,8 @@ it pays for itself the first time someone reads this past its cadence. -->
 <!-- Rev 8 self-note: net delta justified — §15's identity block turns the silent lost-commit (SOW-13, the SEAM failure at the record layer) into a visible drift flag, and clustering all five orientation rules in ONE section means a booting Claude reads the whole protocol in one pass instead of reconstructing it from five scattered clauses. Holes found by USE, hardened before the enforcing tool exists. -->
 <!-- Rev 9 (2026-07-10, +10 lines, §12-compliant: two schema holes + one contract, found in use across two projects, that make "done" mean done) — TRIGGER: (a) QuackVerse Stream-B filed a SHIPPED CLOSEOUT whose checks ("it installs", "it imports") PASSED and would have passed the linter — proving PRESENCE while claiming BEHAVIOR; the keystone required a check to EXIST, not to prove behavior. (b) EDITORIAL-RECON had no honest state for a recon: a verified observation is not a landed change, but only SHIPPED carried the keystone — so findings had to mislabel themselves. ADDED: §14 the check must prove behavior not presence (banned: the narrow runnable check; kept: explicit "none — <reason>" for perceptual verdicts) + the `gate:` field; the `FINDING` state (scoped to lifecycle: RECON); §6a the project gate contract (every project has a Makefile mandated gate, `make verify` = the DoD constant — formalizing the lean the doctrine already had). SPLIT OFF (not this revision): the concrete Makefile/hooks engineering program, and pydantic-for-the-linter — both separate charters. -->
 <!-- Rev 9 self-note: net delta justified — the behavior-vs-presence tightening closes the deepest SEAM variant (a real check that proves the wrong thing, which the letter of §14 permitted), and §6a makes the fix MECHANICAL rather than heuristic: because the gate is a doctrine-mandated constant, a check either runs it or it doesn't — no guessing each repo's definition of done. The operator's insight: we control the process, so the DoD is uniform by fiat. -->
+<!-- Rev 10 (2026-07-11, +1 lines, §12-compliant: sharpens THE ONE LAW itself — the governing metric refined from raw count to sustainability) — TRIGGER: the operator's deeper reframe, ruled by Master for all streams: the north star is no longer "issues shipped" as a raw count but "sustainable cadence — can the operator publish daily for 365 days without the manual-work cost that killed every prior attempt?" Issue #1 remains the end-to-end proof; the metric that GOVERNS is sustainability. CONSEQUENCE: anything reducing the operator's per-issue manual time is ON the critical path, not adjacent — this inverts the reflexive "real but not issue #1" caveat that mislabeled per-issue-cost-reducing tooling (schema, linter, behavior-gated done, the coordination board, and above all pipeline completion like LLMaLS) as adjacent when it is central. ADDED: the sustainability sharpening folded into "the one law". -->
+<!-- Rev 10 self-note: net delta minimal (one paragraph sharpened + changelog); justified because it corrects the FRAME every stream reasons under — a stream applying the old raw-count law would deprioritize the exact manual-time-reducing work that the sustainability law puts on the critical path. The smallest edit with the largest reframe: the law was right that the org ships content; it was underspecified on what "shipping" must be measured by (sustainably, not once). -->
 
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
@@ -98,8 +100,7 @@ how anyone works here. **Where this document and the live repo disagree, the
 repo wins** — report the drift, don't design around a stale doc.
 
 **The one law over everything:** the org ships content. Engineering never
-preempts the operator's production session; the metric is **issues shipped, not
-commits merged.** If your work threatens an issue, your work yields.
+preempts the operator's production session. **The governing metric (Rev 10 sharpening) is SUSTAINABLE CADENCE — can the operator publish daily for 365 days without the manual-work cost that killed every prior attempt?** — not raw issues shipped, and not commits merged. Issue #1 still matters as the end-to-end proof the pipeline works; but the number that governs is sustainability, so **anything that reduces the operator's per-issue manual time is ON the critical path, not adjacent to it.** (The clearest example: the difference between "author one post at 4am" and "brief the pipeline and sleep." Tooling that removes manual per-issue cost is not a detour from the goal — it *is* the goal.) If your work threatens the operator's production session, your work yields; if your work reduces the operator's per-issue manual cost, it is on the path.
 
 **The one-line ethos** (memorize it; every rule below is an instance of it):
 *Read the bytes, verify the ground a summary claims, let the instrument narrow
