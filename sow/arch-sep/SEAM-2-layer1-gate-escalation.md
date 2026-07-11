@@ -4,7 +4,7 @@ rev: a
 created: 2026-07-11
 updated: 2026-07-11
 supersedes: none          # new thread; chains from the Capability-Manifest-Architecture R-capability-scope (b) ruling (referenced in A)
-status: RULING-REQUESTED
+status: SUPERSEDED          # superseded-by SEAM-2-layer1-shipped.md (rev b); R-gate-scope already ratified by Scoped-Verify-Gate-Rev2
 lifecycle: ESCALATION
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
