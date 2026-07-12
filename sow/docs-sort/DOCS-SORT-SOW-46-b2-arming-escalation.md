@@ -14,7 +14,7 @@ work_repo: sow-lint
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sow-lint
 branch: main
 last_host: riverar
-last_head_sow_repo: TBD-on-commit
+last_head_sow_repo: a23b36d
 last_head_work_repo: 28495de
 issue_first: true
 signoffs_required:
@@ -22,7 +22,7 @@ signoffs_required:
 ledger:
   - claim: b2-arming-timebomb-found-by-corpus-check
     state: FINDING
-    commit: TBD-on-commit
+    commit: a23b36d
     check: "grep created: repo-wide + awk > 2026-07-12 -> 0 today (DS4-CORPUS-V1C-38); but freeze==today, so a global-calendar B2 ERROR reds every NEW flat SOW filed tomorrow, before the migration creates a canonical target to file into"
 ---
 
