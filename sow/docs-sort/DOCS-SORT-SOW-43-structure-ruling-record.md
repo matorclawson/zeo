@@ -14,8 +14,8 @@ work_repo: same-as-sow_repo
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
 branch: main
 last_host: riverar
-last_head_sow_repo: TBD-on-commit
-last_head_work_repo: TBD-on-commit
+last_head_sow_repo: 9d2fa5f
+last_head_work_repo: 9d2fa5f
 issue_first: true
 signoffs_granted:
   - party: Master
@@ -26,11 +26,11 @@ signoffs_granted:
 ledger:
   - claim: structure-ruling-ratified-two-party
     state: SHIPPED
-    commit: TBD-on-commit
+    commit: 9d2fa5f
     check: "none - decision record; ruling is Master selection + Sparring SP-DS41-COSIGN-02 pre-registered to same option; both cited in prose; no code landed, this SOW IS the durable record"
   - claim: b2-grandfather-manifest-enumerated-dated
     state: SHIPPED
-    commit: TBD-on-commit
+    commit: 9d2fa5f
     check: "find repo-wide -> 9 areas enumerated with dated counts (freeze 2026-07-12); grep '^project:' -> 0 (B1 baseline); manifest byte-grounded not vibes"
 ---
 
