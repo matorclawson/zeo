@@ -14,8 +14,8 @@ work_repo: same-as-sow_repo
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
 branch: main
 last_host: riverar
-last_head_sow_repo: TBD-on-commit
-last_head_work_repo: TBD-on-commit
+last_head_sow_repo: 6f1062e
+last_head_work_repo: 6f1062e
 issue_first: true
 signoffs_required:
   - Master        # ruling on the chosen option
@@ -23,11 +23,11 @@ signoffs_required:
 ledger:
   - claim: repo-corpus-census-9-areas
     state: FINDING
-    commit: TBD-on-commit
+    commit: 6f1062e
     check: "find . -name '*.md' repo-wide → 459 .md across 9 areas; grep -rl '^sow:' → sow:(53) + quackverse(27) only; DS4-RECON-07 output is the record"
   - claim: three-filing-conventions-coexist-uncanonical
     state: FINDING
-    commit: TBD-on-commit
+    commit: 6f1062e
     check: "find -maxdepth 2 -type d → sow/<task>/ flat vs quackverse/track-*/  nested vs openclawdaily/ flat-mixed; none matches <STREAM>-SOW-<n>-<slug>; no root structure doc (README is 2 lines)"
 ---
 
