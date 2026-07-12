@@ -14,17 +14,17 @@ work_repo: same-as-sow_repo
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
 branch: main
 last_host: riverar
-last_head_sow_repo: TBD-on-commit
-last_head_work_repo: TBD-on-commit
+last_head_sow_repo: 34e965f
+last_head_work_repo: 34e965f
 issue_first: true
 ledger:
   - claim: f14-routings-banked-for-future-rev
     state: FINDING
-    commit: TBD-on-commit
+    commit: 34e965f
     check: "grep -c '§WORKTREE-UPSTREAM\\|§TOOLING-GREEN-INSUFFICIENT\\|§NAME-IN-SCOPE-PER-FILE' on this file -> 3 named amendments recorded + skill-staleness 2nd-instance; source cited (Master Python-CTO ruling to Stream A2 this session)"
   - claim: structure-ruling-still-pending-both-signoffs
     state: FINDING
-    commit: TBD-on-commit
+    commit: 34e965f
     check: "SOW-41 status RULING-REQUESTED; neither Master ruling nor Sparring co-sign received; this SOW advances NOTHING on the structure fork"
 ---
 
