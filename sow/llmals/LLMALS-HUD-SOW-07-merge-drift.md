@@ -4,7 +4,7 @@ rev: a
 created: 2026-07-11
 updated: 2026-07-11
 supersedes: none          # new concern; chains from SOW-06 (fix handed off). SOW-06 rev-b stands
-status: BLOCKED           # external obstruction: the merged fix is not on origin/main; I cannot rebase onto a defective base
+status: SUPERSEDED           # external obstruction: the merged fix is not on origin/main; I cannot rebase onto a defective base
 lifecycle: ESCALATION     # genre: reports the merge-drift to Master for action (channel discipline — filed, not chat prose)
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
