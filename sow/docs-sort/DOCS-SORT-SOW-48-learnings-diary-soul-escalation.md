@@ -14,8 +14,8 @@ work_repo: same-as-sow_repo
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
 branch: main
 last_host: riverar
-last_head_sow_repo: TBD-on-commit
-last_head_work_repo: TBD-on-commit
+last_head_sow_repo: 9697152
+last_head_work_repo: 9697152
 issue_first: true
 signoffs_required:
   - Master
@@ -23,7 +23,7 @@ signoffs_required:
 ledger:
   - claim: learnings-throwaway-gap-named
     state: FINDING
-    commit: TBD-on-commit
+    commit: 9697152
     check: "this session alone generated ~6 texture-level craft lessons (echo-guard-didnt-halt, absolute-path project_of bug, scratchpad-verify-before-land, dogfood-catches-what-units-cant, per-SOW-TBD-count, script-not-pasted-chain) that will EVAPORATE at context-end and never reach CLAUDE.md - none individually paid-failure-loud enough to escalate, but the PATTERN is exactly the craft a fresh Claude re-derives from scratch. The gap is real and demonstrated."
 ---
 
