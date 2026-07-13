@@ -14,7 +14,7 @@ work_repo: sow-lint
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sow-lint
 branch: main
 last_host: riverar
-last_head_sow_repo: TBD-on-commit
+last_head_sow_repo: f99292a
 last_head_work_repo: d566781
 issue_first: true
 ledger:
