@@ -14,8 +14,8 @@ work_repo: same-as-sow_repo
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
 branch: main
 last_host: riverar
-last_head_sow_repo: TBD-on-commit
-last_head_work_repo: TBD-on-commit
+last_head_sow_repo: aa37019
+last_head_work_repo: aa37019
 issue_first: true
 ledger:
   - claim: v1-shipped-durable-record
