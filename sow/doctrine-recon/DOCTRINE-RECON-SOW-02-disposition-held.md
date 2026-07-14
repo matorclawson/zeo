@@ -14,8 +14,8 @@ work_repo: same-as-sow_repo
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
 branch: main
 last_host: riverar
-last_head_sow_repo: 109f59ab2231089ed110fd63593de7beb4998947
-last_head_work_repo: 109f59ab2231089ed110fd63593de7beb4998947
+last_head_sow_repo: 02ea270e5a6207971966522b5acc507cd01856f5
+last_head_work_repo: 02ea270e5a6207971966522b5acc507cd01856f5
 issue_first: true
 ledger:
   - claim: "masters-disposition-on-sow-01-recorded — adjudication of X1-X5 HELD on finding 0 (Directive 2/2a must land as bytes, Sparring provides, Master lands); Master's leans recorded AS LEANS not rulings; rev-b of SOW-01 reserved for the post-adjudication record; S1 (worldprops held merge cc37df4c) routed as an independent thread; H2/H3 routed to a hygiene pass"
