@@ -1,66 +1,60 @@
 ---
 sow: llmals-hud
-rev: a
+rev: b
 created: 2026-07-14
 updated: 2026-07-14
-supersedes: none          # new work (Master's E2-port charter); SOW-12 (pipeline SHIPPED) stands
-status: DESIGN            # recon done, port plan ready — CHECKPOINT before editing (Master's charter: confirm shape before the commit)
-lifecycle: DESIGN-MEMO    # genre: the port plan + the one judgment call, for Master's confirm-or-adjust
+supersedes: SOW-12 (LLMALS-HUD-SOW-12-closeout-pipeline-proven.md)   # rev-a was the plan; rev-b is the result. Chain head is now SOW-13
+status: SHIPPED           # E2 port complete, make verify green, operator-judged sibling-quality. MERGE pending MASTER-MERGE
+lifecycle: CLOSEOUT-RECORD
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
 work_repo: sovereignagents-platform
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-llmals-hud
 branch: feat/llmals-hud
 last_host: riverar
-last_head_work_repo: e459fdb8   # current main tip (= origin/main); the port cuts from here
+last_head_work_repo: 2dfc210e   # the E2 port commit (feat/llmals-hud) — pushed; awaiting MASTER-MERGE onto main
 issue_first: true
-# E2 PORT PLAN CHECKPOINT (Master's charter). TweetSpotlight (born c8b5d0a2 AFTER the E2
-# arc) never got the per-template recomposition its six siblings received. Recon
-# (E2-84/85/86) confirms a CLEAN PORT — the tweet card fits as a SceneBand child, no
-# SPLIT. Plan below: Hook + Main scene bodies → SceneBand + hudScale roles, modeled on
-# Announcement (d533f89d). Scope: TweetSpotlight scene bodies ONLY. Confirm-requested
-# before editing; on confirm → port (isolated branch) → make verify → render a
-# tweet-spotlight fixture → operator eyeball vs siblings → hand to Master for merge.
+# E2 PORT SHIPPED, operator-judged. TweetSpotlight Hook + Main forward-ported onto
+# SceneBand/hudScale (2dfc210e). make verify rc=0; operator verdict on the full render:
+# "it does look like its siblings." ITERATED once: the first Main used three loose
+# align=distribute children (heading flung to top, detached, empty band) — the OPERATOR
+# CAUGHT IT at the eyeball; the fix groups heading+Hairline+bullets in a tight inner
+# column with align=center (the QuickTip/ConceptOfTheDay sibling pattern). The eyeball
+# gate working as designed. Merge pending MASTER-MERGE. FINDING raised below: the cover
+# gap (black frame 0) — a templated cover exists but isn't baked as the video's frame 0.
 ledger:
-  - claim: "TweetSpotlight-E2-port — forward-port Hook + Main scene bodies onto SceneBand/hudScale (the recomposition the six E2 siblings received; TweetSpotlight was born after the arc and missed it). Fixes the cramped top-anchored layout the completed render exposed. One file, two scene bodies."
-    state: DESIGN
-    commit: none
-    check: "none yet — REQUIRED: make verify rc=0 + a tweet-spotlight fixture rendered and OPERATOR-EYEBALLED against the modern siblings (distribute layout, card-as-hero, no cramping). Perceptual verdict; no proxy substitutes."
-    gate: "make verify + operator eyeball vs E2 siblings"
+  - claim: "TweetSpotlight-E2-port — Hook + Main scene bodies forward-ported onto SceneBand/hudScale, matching the six E2 siblings. The layout the pipeline render exposed, modernized."
+    state: SHIPPED
+    commit: "sovereignagents-platform@2dfc210e (feat/llmals-hud; awaiting MASTER-MERGE onto main)"
+    check: "BEHAVIORAL: make verify rc=0 (full gate). PERCEPTUAL: operator eyeball on the full 2026-07-13 tweet-spotlight render — 'it does look like its siblings.' Iterated once (Main distribute→grouped/center) after the operator caught the first attempt."
+    gate: "make verify + operator eyeball vs E2 siblings (both passed)"
 ---
 
-# LLMaLS-HUD SOW-13 — TweetSpotlight E2 port: recon + plan (CHECKPOINT before edit)
+# LLMaLS-HUD SOW-13 rev-b — TweetSpotlight E2 port SHIPPED (operator-judged), + a cover finding
 
-> TweetSpotlight was born `c8b5d0a2` *after* the E2 arc, so it never received the
-> per-template `SceneBand`/`hudScale` recomposition its six siblings did — which is
-> why the completed render exposed the old cramped layout. Recon confirms a **clean
-> port** (not a SPLIT): the tweet card rides inside a `SceneBand` as a child, exactly
-> as Announcement's blocks do. Plan below; confirm before I edit.
+> rev-a was the plan; rev-b is the result. The Hook + Main scenes are forward-ported onto
+> SceneBand/hudScale (`2dfc210e`), `make verify` green, and the operator judged the full
+> render **sibling-quality**. Merge pending MASTER-MERGE. One honest iteration is recorded
+> (the eyeball caught my first Main). A separate finding — the black cover frame — is raised
+> for Master's ruling at the end.
 
-## A. Recon (E2-84/85/86, byte-grounded)
-- **API:** `SceneBand` (`brand/SceneBand.tsx:14`) — props `ar, opacity, slideUp, align("center"|"start"|"distribute"), gapMultiple, opticalShift`; replaces the old absolute-inset flex `<div>`; `distribute` = space-evenly (the anti-cramp fix). `hudScale` — `hudType(ar)` → role sizes (`display/headline/body/callout/label/…`, never raw px), `hudLayout(ar)` → `padH/bandTop/bandBottom/gap`, `fitDisplaySize(ar, text)`.
-- **Sibling pattern (Announcement, d533f89d):** Hook = `<SceneBand align="center" gapMultiple={0.6}>` wrapping a kicker + `<h1 fitDisplaySize>` + tagline; Main = `<SceneBand align={is169?"center":"distribute"}>` wrapping `SectionHeading` + `BulletList`. Each E2 commit is one template; net simplification (Announcement −139/+106).
-- **TweetSpotlight current (old idiom):** `HOOK_LAYOUT`/`MAIN_LAYOUT` per-AR literals (`pad`, `hookFs`, `cardMaxW`, `cardScale`, `padTop`, `padH`, `gap`, `headingFs`, `bulletFs`); `HookScene` = absolute-inset flex-col center wrapping hook `<p>` + the card `<div>`; `MainScene` = absolute-inset flex-col `padding: 130px…0` **no justifyContent** (the cramp) wrapping `SectionHeading` + `BulletList` + optional attribution.
+## A. What shipped
+`TweetSpotlight.tsx` Hook + Main scene bodies recomposed onto `SceneBand` + `hudType` roles (E.1: hook line → `hudType.headline`; E.2: hero card as a `SceneBand` child sized from local `CARD_LAYOUT`, `cardRise` unchanged). Old per-AR layout literals dissolved; the card SVG build, `InterCardFont`, `VideoShell`, `CtaScene`, schemas untouched (scope fence held). Committed `2dfc210e` on `feat/llmals-hud`; `make verify` rc=0.
 
-## B. Split check — CLEAN PORT (no SPLIT)
-The one TweetSpotlight-specific element with no sibling precedent is the **hero tweet card** (XCard SVG via `dangerouslySetInnerHTML`). It composes as a **`SceneBand` child** — `SceneBand` wraps arbitrary children, so the card sits in the Hook band like Announcement's headline sits in its band. No E2-API gap; nothing forces a SceneBand change (which would be out of scope — shared primitive). Card sizing (`cardMaxW`/`cardScale`) is the only survivor of the dissolved layout literals → a small local `CARD_LAYOUT`.
+## B. The iteration (the eyeball gate working — recorded honestly, not buried)
+My **first** Main was wrong: I made `SectionHeading` + `BulletList` + attribution three LOOSE `align="distribute"` children, so `space-evenly` flung the heading to the top (detached, reading tiny) and spread thin content across the whole band — the operator's verdict: "too small and somehow flying around detached… not on the same level of quality as the others." Correct catch. The recon (E2-97) showed every sibling GROUPS heading + `Hairline` + bullets in a tight inner column (`gap: L.gap * 0.5`) and the sparse single-column ones (QuickTip, ConceptOfTheDay) use `align="center"`, not `distribute`. The fix (`port-tweetspotlight-e2-mainfix-v1`) applied both. Re-render → operator: "yes, this looks better… it does look like its siblings." The eyeball caught what green gates could not — layout is perceptual, and self-grading it would have shipped the detached version.
 
-## C. The plan (scene-by-scene; anchored edits, §4)
-**HookScene:** outer `<div absolute-inset flex-col center padding gap>` → `<SceneBand ar opacity slideUp align="center" gapMultiple≈0.7>`; hook `<p>` `fontSize: L.hookFs` → `hudType(ar).headline` (**judgment flagged, §E**); card `<div>` kept, sized from local `CARD_LAYOUT[ar]{maxW,scale}`, its `cardRise` animation unchanged.
-**MainScene:** outer `<div … padding:130px…0 NO-justify>` → `<SceneBand ar opacity slideUp align={is169?"center":"distribute"}>` (the anti-cramp fix); `SectionHeading` `L.headingFs` → `hudType(ar).label`; `BulletList` `L.bulletFs` → `hudType(ar).body`; attribution `<p>` `round(bulletFs*0.6)` → `hudType(ar).callout`. This is Announcement's Main pattern exactly (SectionHeading + BulletList in a distribute band).
-**Dissolve:** `HOOK_LAYOUT`/`MAIN_LAYOUT`/`COL`/`HookLayout`/`MainLayout` removed; keep only `CARD_LAYOUT`. **Imports:** add `hudType`(+`fitDisplaySize` if used) from `../brand/hudScale`, `SceneBand` from `../brand/SceneBand`.
+## C. Merge-pending
+Bringing commit `2dfc210e` to Master for **MASTER-MERGE** (verified ancestor-check) onto main. Nothing self-merged. The tweet-spotlight fixture post (`content/daily-posts/2026-07-13-tweet-spotlight-e2-proof.md`) is the render vehicle — untracked; whether it lands as proof-of-record is Master's call (as with the announcement proof).
 
-## D. NO-TOUCH (scope fence)
-`InterCardFont` (the font-infra unit's in-component fix — working, not mine); `buildXCardSvg`/`useMemo`/`dangerouslySetInnerHTML` card build (single-source contract); `VideoShell` chrome (already modern); `CtaScene` (shared primitive); the schemas; the frame constants. Two scene bodies + their layout constants — nothing else.
+## D. FINDING for Master's ruling — the cover gap (RAISE, not build)
+The operator observed the video's **first frame is black**. Byte-grounded (recon E2-102):
+- A **templated video cover exists** in `@sa/image`: `hud-sm-shorts-cover` kind (`packages/image/src/renderer/playwrightRenderer.ts:21,39`, `entry.tsx:30`), cover layouts/designs (`covers/layouts.ts`, `covers/comicCover/designs/*`), `pickVideoDesign` (`covers/comicCover/pickDesign.ts:19`), invoked via CLI (`make image-hud-sm-shorts-thumb-one post=…`, Makefile).
+- It is **decoupled from the video render.** `packages/hud-sm-shorts/src/root.tsx:12-16`: thumbnail compositions were removed from Remotion — "thumbnails are now produced by `@sa/image/covers/videoCover/*` via CLI, not by Remotion." `render.mjs` produces the mp4 with **no cover as frame 0**, so frame 0 is the Hook's spring-entry start = blank/black.
+- **The gap:** the templated cover is generated separately (for thumbnails/social) but never baked as the video's first frame. The operator wants it baked in automatically as frame 0.
+- **Proposal (for Master to rule/route):** bake the `@sa/image` `hud-sm-shorts-cover` as the video's opening frame(s) — e.g. a cover "hold" prepended in the video composition, or composited in `render.mjs`. This is **cross-package** (hud-sm-shorts render ↔ @sa/image cover) and touches the composition structure, so **ownership is Master's call** — it may fit this stream (I own the hud-sm-shorts surface and I'm in the render loop) or a cover-focused stream. This is the same "both halves exist but aren't wired" class Master has been banking. **I raise it; I do not start it** (scope discipline — no self-authorized cross-package charter).
 
-## E. The one judgment for Master (why confirm before edit)
-1. **Hook line role:** `hudType.headline` (fixed role, as I lean) vs `fitDisplaySize(ar, props.hook)` (fit-to-width, as Announcement's headline uses). The hook sits *above* the card-hero (secondary to it), so I lean `headline`; confirm or redirect.
-2. **Card-in-band:** the hero card as a `SceneBand` child (no sibling has a hero SVG card). Low-risk (arbitrary children) but non-precedented — flagging so you confirm the composition rather than discover it at the eyeball.
-
-## F. Verification plan (the eyeball needs a tweet-spotlight post)
-My render-proof post is an *announcement* — it exercised the module but NOT TweetSpotlight's scenes (post-fix, `InterCardFont` mounts only when TweetSpotlight renders). To eyeball the ported Hook/Main I author a **tweet-spotlight fixture** via the provider (FakeLlmClient; cc-valid tweet-spotlight, avatar resolved at render). Then: port → `make verify` rc=0 → render the fixture (still frame past spring-entry, then full) → **operator eyeball vs the E2 siblings** → hand to Master for merge. Isolated branch; nothing on main until the eyeball passes and Master merges.
-
-## G. Chain
-SOW-12 (pipeline SHIPPED) → **13 (E2 port plan, DESIGN, confirm-requested)**. On confirm: port → verify → fixture render → eyeball → merge → SOW-13 rev-b records the result.
+## E. Chain
+SOW-12 (pipeline SHIPPED) → **13 rev-a (E2 port plan) → rev-b (E2 port SHIPPED, operator-judged sibling-quality, merge-pending; cover finding raised)**. Next: MASTER-MERGE of `2dfc210e`; Master's ruling on the cover finding.
 
 LLMALS-HUD-SOW-13
