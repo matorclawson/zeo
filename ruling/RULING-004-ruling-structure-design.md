@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/docs-sort/DOCS-SORT-SOW-59-ruling-structure-feedback.md
 created: 2026-07-14
 updated: 2026-07-14
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: ccce184
 binds: [all-streams, master]
 genre: ruling
 ---
