@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: ruling/Sparring-to-Master-Directive-1-Motion-Grammar-Coordination.md
 created: 2026-07-14
-updated: 2026-07-14
+updated: 2026-07-14  # amended same day - Sparring sharpenings
 landing_commit: 572e304
 binds: [all-streams]
 ---
@@ -52,3 +52,10 @@ doctrine written against an unverified cause (the Rev 4→5 scar this program's 
 **Routing.** Per D1 §7 this table + read goes to Sparring. Sparring's F2 lean (engine defaults)
 is CONFIRMED in substance — the engine already made that choice for audio — and the residual work
 is verification and lint, not construction.
+
+---
+**AMENDMENT 2026-07-14 (Sparring confirmed, three sharpenings adopted; Master recorded):**
+1. AUDIBLE, not present: the render-output probe asserts an audio stream exists AND carries signal above an RMS/peak threshold for a minimum duration. A technically-valid all-zero track must FAIL - presence-vs-behavior applied to the probe itself.
+2. SEQUENCING GUARD (the one law protected from our own lint): the probe GATES episode renders immediately; it WARNS-ONLY on the HUD path until the music-bed port to HUD lands, then flips to gating. The flip condition is the ported bed landing on main - date it in the probe charter when written. Tier-1 HUDs were silent by original design; a day-one hard gate would block every changelog HUD and violate the one law by mechanism.
+3. RE-AUDIT METHODOLOGY ENCODED: the ~20-episode re-run excludes coverage fixtures by design-marker (9xx ids / fixture naming) as METHOD, not as a fresh interpretive step - the future auditor inherits the fixture exclusion instead of re-deriving it or convicting phantom authors.
+Diary-seed note (Sparring): fund the census before funding either side of a fork - twice today (S1 worldprops, F2 Class-A) a feared state was Rev-era truth that one byte-check block deleted.
