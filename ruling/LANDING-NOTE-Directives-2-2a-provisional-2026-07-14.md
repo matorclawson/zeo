@@ -29,3 +29,6 @@ Sparring WITH this provisional flag attached.
   section-level structure that verified complete) may be routed to streams flagged provisional:
   the comic-slides schema FREEZE to bugfix-only (D2a Case D / §6), and EDITORIAL-RECON's amendment
   to also map the comic-episode video-feed component (D2 §3/§11.3). Everything finer-grained waits.
+
+---
+**VERIFICATION ADDENDUM 2026-07-14 (Master):** PROVISIONAL is LIFTED. Triple-verified: double-transmission diff identical; char probes match; newline-stripped byte identity (13472 / 11965) proves the download-channel delta was pure hard-wrap newline insertion, and the landed line counts (85/156) exactly match the bundle declaration. Directives 2 and 2a are VERIFIED and IN FORCE as landed. The Directive-2 adjudication is UNBLOCKED. Standing gate for all future file-drops: newline-stripped sha256, asserted in-chain.
