@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-11  ·  LAST-REVIEWED: 2026-07-11  ·  (Rev 12, 2026-07-11)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-14  ·  LAST-REVIEWED: 2026-07-14  ·  (Rev 13, 2026-07-14)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -86,6 +86,23 @@ it pays for itself the first time someone reads this past its cadence. -->
 <!-- Rev 12 (2026-07-11, +~6 lines net, §12-compliant: three governance-self-conformance folds ruled from SOW-29, each with a named paid failure, each enabling later compression) — TRIGGER: Master's ruling on DOCS-SORT SOW-29. (a) The SOW-authoring skill went STALE and only a human resume caught it — the §13 currency disease in §13's own author's output (2nd instance: Rev 7 caught it in §11, this session in the skill), clearing the §12 recurrence bar. (b) Channel-discipline slipped in DOCS-SORT (SOW-27 correction), then EDITORIAL-DESIGN and LLMaLS-HUD pre-caught it and filed SOWs. ADDED: §13 governance-docs-FIRST (schema_rev staleness's first corpus is the skill + DOCS-SORT chain); §5 SELF-LINT-BEFORE-YOU-FILE (filing gate, governance NOT exempt); §9 §CHANNEL-DISCIPLINE (decision/ruling/finding -> SOW, never chat). -->
 <!-- Rev 12 self-note: net +~6 lines, justified — all three make the governance stream mechanically subject to its own governance (the gap the operator named). Compression QUEUED: Fold 1 mechanizes §13's manual backfill (shrinks to a pointer once the linter targets governance-docs-first — seed shipped in Impl-B v0.2, sow-lint@9529b0f); Fold 2 turns self-lint from habit to gate; Fold 3 closes the chat-leak that made rulings un-findable. Each pays its tokens when its gate ships (§12). -->
 
+<!-- Rev 13 (2026-07-14, +~15 lines incl. changelog, §12-compliant: three PROMOTE folds,
+each with named paid failures across 3+ streams, wording co-signed Master + Sparring and
+recorded verbatim in DOCS-SORT SOW-58 §1 BEFORE landing) — TRIGGER: the postmortem-corpus
+disposition (SOW-56 analysis by recurrence → SOW-57 Sparring disposition → SOW-58 co-sign).
+ADDED: §3 charter-cause-is-an-instrument (4 streams + Master 3x this session — the Rev 4→5
+scar one layer up); §0 orient-in-the-decided-state (3 streams re-litigated settled rulings);
+§2 §DELIVERY-CHANNEL interim pointer with valid_to (4 streams; mechanization chartered
+separately: make file-drop + fingerprint gate). REINFORCE ruled zero-growth: 8 validated
+rules stay as-is, validation recorded as diary counts not prose. META-FINDING (standing
+principle, zero new prose): an adherence failure gets a GATE or a FRICTION-FIX, never a
+re-statement — for channel-discipline: closeout self-audit line (lands in the closeout
+template/skill, chartered) + diary friction-parity design requirement. -->
+<!-- Rev 13 self-note: growth is three pointers-to-paid-failures, all pre-co-signed at the
+record layer first (SOW-58) — the first revision landed AFTER its wording was durable, per
+its own channel-discipline. Fold 3 carries its own valid_to: it shrinks to a pointer when
+the wrapper ships (§12 mechanize-then-compress, scheduled at birth). -->
+
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
 doc may be stale: trust the repo over any claim here, and note the drift for the
@@ -129,6 +146,11 @@ So before any recon, any read, any work: **you do not know that a worktree
 exists for your stream. Assume it does not until BOOT proves otherwise.**
 Provisioning is §1. It is not optional, not compressible, and not something the
 operator "probably already did." Verify, never assume.
+
+**Orient-in-the-decided-state (Rev 13).** §0 fixes WHERE you are; it does not fix
+WHAT'S DECIDED — before you escalate or author, read the stream's SOW chain to its
+current rev, not just the repo, or you re-litigate a settled ruling at a Master
+round-trip.
 
 ## §1 BOOT SEQUENCE (mandatory; runs from anywhere; decides everything after)
 
@@ -218,6 +240,10 @@ of misdirecting it.
   `find` is aliased → `/usr/bin/find`; **`cat` may be aliased to `bat`** (paging + changed exit-code break `&&`-chains — use `/bin/cat` or `sed -n` in chained commands); **never `!` inside double quotes** (zsh
   history-expands it); long pastes mangle → keep blocks short.
 - **§COMMIT-MSG-HAZARD (Rev 11):** a `git commit -m "..."` string is a paste too — keep it FLAT prose. Parens, arrows, `!`, and nested quotes trigger zsh continuation and park the block mid-commit. No shell metacharacters in commit messages.
+- **§DELIVERY-CHANNEL (Rev 13, interim):** deliver multi-hundred-line file bodies as
+  downloads with a fingerprint gate, never a long/multibyte heredoc paste (it
+  mangles); a corrected file gets a fresh name or the sha-gate. *(valid_to: when the
+  make file-drop wrapper ships — mechanization replaces this prose.)*
 - **Every block anchors to its declared worktree and ends with a block-id — see §15** (orientation & anchoring is one protocol, kept in one place).
 
 ## §3 READ → DECIDE → ACT (recon-before-build, always)
@@ -232,6 +258,11 @@ of misdirecting it.
   or "the precedent handles this," VERIFY X exists and the precedent's bytes
   actually match your case. A precedent reached-for by name is an instrument;
   its bytes are the ground.
+- **Charter-cause-is-an-instrument (Rev 13).** A charter's stated PROBLEM is real; its
+  stated CAUSE is a hypothesis. Before building against "the cause is X," falsify X
+  against live bytes — the executing stream grounds the diagnosis, because a charter's
+  cause read as fact is the Rev 4→5 scar one layer up (doctrine written against an
+  unverified cause, now work built against one).
 - **Progressive disclosure:** read what the NEXT decision needs, not everything
   that might ever help. Every block costs an operator paste — the scarcest
   resource in the org. But when you DO recon, do it in one well-structured
