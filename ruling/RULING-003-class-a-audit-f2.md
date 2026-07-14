@@ -8,7 +8,7 @@ supersedes:
 requested_by: ruling/Sparring-to-Master-Directive-1-Motion-Grammar-Coordination.md
 created: 2026-07-14
 updated: 2026-07-14
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: 572e304
 binds: [all-streams]
 ---
 
