@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/doctrine-recon/DOCTRINE-RECON-SOW-01-prior-art-finding.md
 created: 2026-07-14
 updated: 2026-07-14
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: 03e93e0
 binds: [all-streams]
 ---
 
