@@ -33,7 +33,7 @@ ledger:
   - claim: sow-authoring-skill-is-stale-by-its-own-header
     state: FINDING
     commit: eefb52b
-    check: "none - doc-read verdict: the skill header declares 'Teaches CLAUDE.md Rev 11 - synced 2026-07-11' while canonical CLAUDE.md is Rev 12 (2026-07-11). Per the skill's own staleness line this is STALE. Read of Rev 12 changelog: the three folds are process rules (13 governance-docs-first, 5 self-lint-before-you-file, 9 CHANNEL-DISCIPLINE), no section-14 schema change, so authoring proceeds against skill schema + Rev 12 process rules. Re-sync is the skill owner's."
+    check: "none — doc-read verdict: the skill header declares 'Teaches CLAUDE.md Rev 11 - synced 2026-07-11' while canonical CLAUDE.md is Rev 12 (2026-07-11). Per the skill's own staleness line this is STALE. Read of Rev 12 changelog: the three folds are process rules (13 governance-docs-first, 5 self-lint-before-you-file, 9 CHANNEL-DISCIPLINE), no section-14 schema change, so authoring proceeds against skill schema + Rev 12 process rules. Re-sync is the skill owner's."
 ---
 # SOW — Repo Hygiene Baseline (Rev 12 — FINDING/RECON: work-repo durability, 40 commits unpushed)
 
