@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/arch-sep/SEAM-2-Comic-Primitives-Swap-Ruling-Request-Rev1.md
 created: 2026-07-14
 updated: 2026-07-14
-landing_commit:                  # filled by the follow-up ack commit (see SCHEMA NOTE)
+landing_commit: 3c2783d
 binds: [arch-sep]
 ---
 
