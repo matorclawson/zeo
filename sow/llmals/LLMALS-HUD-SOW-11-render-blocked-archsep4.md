@@ -4,7 +4,7 @@ rev: b
 created: 2026-07-12
 updated: 2026-07-12
 supersedes: SOW-10 (LLMALS-HUD-SOW-10-not-finished-render-endtoend.md)   # SOW-11 supersedes SOW-10; rev-b corrects routing per Master's ruling. rev-a (→ARCH-SEP-4) preserved in git
-status: BLOCKED           # still blocked on the full render — now on the Master-chartered FONT-INFRA UNIT (not ARCH-SEP-4)
+status: SUPERSEDED           # still blocked on the full render — now on the Master-chartered FONT-INFRA UNIT (not ARCH-SEP-4)
 lifecycle: ESCALATION     # genre: byte-grounded render finding, routing CORRECTED to the font-infra unit
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
