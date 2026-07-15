@@ -8,7 +8,7 @@ supersedes:
 requested_by: operator eye-verdict on 925 render 2026-07-15 (md5 361852f7) + MASTER-BUBBLE-46/50/51 recon
 created: 2026-07-15
 updated: 2026-07-15
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: b48bbd4
 binds: [all-streams]
 genre: ruling
 ---
