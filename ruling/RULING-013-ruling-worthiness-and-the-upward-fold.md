@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/master/FLEET-REPORT-2026-07-15.md (the asymmetry raised, not ruled)
 created: 2026-07-15
 updated: 2026-07-15
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: 9e70521
 binds: [all-streams, master, sparring]
 genre: ruling
 ---
