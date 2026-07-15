@@ -66,3 +66,6 @@ rulings (they ARE the session's decisions; cite, don't re-derive). The durable r
 as of sows `dfe85a4` / platform `4a54e67b` / sow-lint `d4b22c8`. FINDING 0's disease is dead at
 this layer: file rulings as you make them — the structure, the counter, and the fleet's
 refuse-the-uncited right all exist now. Use them.
+
+---
+**ADDENDUM 2026-07-14 (MASTER-WPLOC-34 outcome — closes handover §C locate):** the worldprops chain EXISTS at sow/worldprops/ rev-a..rev-u — the handover reported no matches under cited paths and that report was STALE (third premise-falsification today: recon-before-panic). The held placement work is DURABLE ON ORIGIN as branch held/wp-rng-partition @ 5f2d4271 (not merely a stash). MASTER-WRITEUP-twelve-reds-gate-method.md does NOT exist as a named file; its substance is rev-u section C plus the Rev-39 master docs. OPEN and routed to the next Master session: rev-u section C three asks (confirm 19-red baseline live, assign the office-hours suite-LOAD failure, rule the fail-fast gate method) - requires live platform verification first, do not rule from the recorded state.
