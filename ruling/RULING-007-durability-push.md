@@ -8,7 +8,7 @@ supersedes:
 requested_by: operator directive 2026-07-15 (fleet work-loss risk; SOW-13 class, four instances in one day)
 created: 2026-07-15
 updated: 2026-07-15
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: f606cb7
 binds: [all-streams, master]
 genre: ruling
 ---
