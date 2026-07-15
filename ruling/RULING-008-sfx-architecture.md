@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/editorial-recon/ (rev-p, RULING-REQUESTED F1/F2/F3) + operator directive 2026-07-15
 created: 2026-07-15
 updated: 2026-07-15
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: 5893bb6
 binds: [all-streams]
 genre: ruling
 ---
