@@ -3,7 +3,7 @@ ruling: 011
 title: "The voice casting round - Sparring's ensemble ruling recorded, with two premise corrections from the bytes"
 authority: sparring
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ruling/MASTER-TO-SPARRING-voice-casting-round.md (d45de41)
 created: 2026-07-15
@@ -121,3 +121,63 @@ same rule Master applies to his own charters - Sparring's cause is a hypothesis 
 7. Gates, chartered separately: duration-ordering invariant (R4); ASR round-trip probe (R5);
    real-episode compile in the standing gate (R7).
 8. R7's two lines + R4/R1a doctrine go to the next CLAUDE.md round, mechanisms first.
+
+---
+
+**AMENDMENT 1 — 2026-07-15 (R6 FALSIFIED against the bytes; the real fork named). Master, per
+MASTER-CANON-62. Sharpening only: no decision in R1-R7 changes. Only status/updated mutate.**
+
+R6 said the voice-layer character briefs carry pre-pivot Alchemist-era canon ("mage/boastful"),
+and ordered a sweep before the audition. The bytes falsify the CAUSE and relocate the finding:
+
+**F1 - "mage" IS canon.** `content/definitions/characters/quackster/bible.md:4` -> `species:
+duck-mage`. Line 17: "Quackster is the show's deadpan. A duck mage in cloak and pointed hat."
+The voice layer is not fossilised; it is canon-consistent and better than we assumed:
+`quackster/voice.yaml`'s own comment reads "fast, clipped - the deadpan cadence", i.e. `astra`
+was cast DELIBERATELY for deadpan. R1's keep-astra is therefore not a lucky incumbency; it is
+the original casting intent, unchanged. **No voice-layer canon sweep is ordered.** R6 is
+withdrawn as filed.
+
+**F2 - the real conflict, and it is a FORK not an error.** `bible.md:102`: **"Not a comic relief
+mascot. The duck-mage visual is misdirection."** The brief Master escalated ("trickster, jester,
+boastful, the comic relief") originated in the OPERATOR's own framing, not in a stale file. The
+operator is the canon authority, so this is not drift to correct - it is an unratified re-frame.
+Two doors, and only the operator may open one:
+  (a) THE BIBLE STANDS - Quackster is the show's deadpan; the mage look is misdirection; "not a
+      comic relief mascot" is a deliberate fence a prior act built. The audition brief is deadpan.
+  (b) THE RE-FRAME IS INTENDED - Quackster moves toward jester/boastful. Then the BIBLE IS
+      UPDATED FIRST (append-don't-revert: the old line gets a dated valid_to, not deletion), and
+      the audition follows the new canon.
+**Binding either way: the fork resolves BEFORE the R2 sitting.** You cannot cast a voice without
+a brief; deadpan-trickster and boastful-jester are different instruments from the same actress.
+This is section 3's assumption-delta discipline at the taste layer - a casual re-description of a
+character is an architectural fork wearing a sentence, and the ruling is the operator's, not a
+stream's, and not Master's.
+
+**F3 - R2's canon lines already exist.** `quackster/voice.yaml` ships `referenceLines` in canon
+voice ("Most agents only have layer one. That's the goldfish." / "Yeah. That's how I lost the
+second one." / "Don't tell him." - deadpan, deadpan, whisper). The R2 sitting uses the FILED
+reference lines per character, not lines invented at audition time. Check the other three
+characters carry theirs; author only what is missing, in canon, before the sitting.
+
+**F4 - R1's retcon check, stated honestly (not "clean").** No daily-post or published artifact
+greps to `walnut`/`orion` - the only hits are the config files themselves. BUT
+`001-memory-architecture` has a real render in the vault, so a recast changes 001's voices on
+re-render. Pre-launch, effectively zero audience, so R1's window logic HOLDS and the recast
+stands; recorded as a known deliberate break rather than claimed as no-impact. Instrument
+honesty: the grep proves no config reference, not no audio.
+
+**F5 - dead-config surface, confirmed and bounded (extends C1).** `promptMood` survives in:
+studio/src/character/schemas.ts:74; studio/src/voice/router.ts:33; studio/src/voice/palette.ts:20;
+content/definitions/voices/narrator-palette.yaml (all six registers); AND per-character register
+blocks (quackster/voice.yaml carries three). Plus the stale comment at
+studio/src/preview/synth-or-cache.ts:14. The adapter's guard means none of it REACHES Rime - it is
+inert, not dangerous - but it is config that reads live, describing a lever that does not exist.
+The sweep is bounded, mechanical, and lands with the R3 disposition.
+
+**Standing count for the diary:** this is the FIFTH premise-falsification of the session (worldprops
+"stuck" x2, the Class-A audit, "the corpus rotted" [Master's], now R6 [Sparring's]) - and the count
+is now itself the finding. Every layer of this org, Sparring included, states causes with more
+confidence than the bytes support; every time, the bytes were cheap to read and nobody read them
+first. The doctrine already names it (charter-cause-is-an-instrument, Rev 13 Fold 1). What this
+session adds is that it binds UPWARD as well as downward: a directive's cause is an instrument too.
