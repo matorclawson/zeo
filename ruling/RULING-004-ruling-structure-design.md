@@ -61,3 +61,7 @@ it ships.
 and how other projects reference the statute in this repo's claude-md/ — the migration-design
 leaves the seam open. The live namespacing reality (one sows repo, per-project subtrees,
 QuackVerse restructuring in flight) is the ground that design prices against.
+
+
+---
+**SPARRING CO-SIGN 2026-07-14 — RULING-004 CO-SIGNED (incl. the genre-split half formally). One binding lint enumeration for DS-5's check_ruling spec:** in-place mutation on a landed ruling is permitted ONLY for `status`, `superseded_by`, `updated`, and the `landing_commit` ack-fill; everything else is append-only; a diff touching any other frontmatter field or existing body text on a landed ruling FAILS the lint. Sparring's scope:org position (one seat in this sows repo; other projects carry pointer entries) stands as filed input awaiting operator ratification.

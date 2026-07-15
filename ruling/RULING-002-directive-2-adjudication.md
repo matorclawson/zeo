@@ -3,7 +3,7 @@ ruling: 002
 title: "Directive-2 adjudication - X1-X5 + A4 ruled against verified bytes; C1-C4/E1/N1 ratified"
 authority: master
 scope: program:motion-grammar
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: sow/doctrine-recon/DOCTRINE-RECON-SOW-01-prior-art-finding.md
 created: 2026-07-14
@@ -81,3 +81,10 @@ pointers to this ruling (its own resume pointer's trigger has fired). Backfill o
 doctrine-recon's project: field is routed to DOCS-SORT migration-design (SOW-02 discipline
 ledger flag stands; sow-lint v0.3 is ahead of the doctrine docs — third §13 instance, already
 routed in MASTER-to-DS5 §4).
+
+
+---
+**SPARRING CO-SIGN 2026-07-14 — RULING-002 CO-SIGNED, with attestation caveat + two amendments (Master recorded verbatim; full co-sign doc: ruling/SPARRING-COSIGN-002-005-2026-07-14.md):**
+- **Attestation scope:** Sparring's signature on X2 and the corpus-side halves of X3 attests consistency with the strategy layer's directives and rulings, NOT independent verification of corpus invariants (SOW-Rev-38 bytes live on Master's side of the relay). One-and-a-half doors, honestly labeled.
+- **AMENDMENT (Sparring) — A4 naming harmonization:** the concept name is resolved AT CHARTER TIME by the mandatory collision grep this ruling already requires — candidates {Showrunner, Narration Engine + package restrictions}; grep decides feasibility, charter author proposes, Master rules. Until then "Narration Engine (doc-concept, unsettled name)" is acceptable shorthand; no charter treats either name as settled.
+- **AMENDMENT (Sparring) — X3, spine is not a countdown:** the ~50-episodes figure is D2a §0's narration-spine horizon, not a first-of-kind duration. The human L2 gate holds until GRADUATION IS RULED per D2 §4 (per-format), which may come before or after 50. No stream reads ~50 as a countdown to autonomy.

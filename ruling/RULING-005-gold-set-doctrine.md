@@ -3,7 +3,7 @@ ruling: 005
 title: "Gold-set doctrine refined - human-authored seed, human-blessed growth, never unblessed machine output"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive 2026-07-14 (cadence concern on firewall section 8)
 created: 2026-07-14
@@ -55,3 +55,9 @@ stands for the seed; the eval harness adds the provenance field + the promotion 
 The operator's approval of a sampled output should be capturable in seconds — the promotion
 tooling (a one-command "bless into gold") rides the wrapper-mechanization charter, so the
 compliant path costs nothing (META-FINDING: friction-parity, not exhortation).
+
+
+---
+**SPARRING CO-SIGN 2026-07-14 — RULING-005 CO-SIGNED with two amendments (Master recorded verbatim):**
+- **AMENDMENT (Sparring) — blessed-PASS is not blessed-GOLD:** an L5 approval means "good enough to publish"; gold means "the ceiling we grade against." Promoting every approval sinks the ceiling toward the average — §8's self-agreement failure through the approved door. The bless tooling offers TWO acts at identical friction: **approve** (publishes, feeds provenance, NOT gold) and **approve+gold** (one extra keystroke: "this is exemplary"). Only the second grows the ceiling corpus. Friction-parity preserved.
+- **AMENDMENT (Sparring) — the seed is the canary:** the human-authored seed partition never shrinks and is never diluted; eval reports MUST report seed-only scores (the MAY-weight clause upgrades to MUST-report-the-seed-partition). Drift tell: scores rising against promoted-gold while stalling against seed-human = ceiling-drift → gold-corpus review.
