@@ -245,3 +245,40 @@ is now ruled).
 (1) the operator ratifies the bible amendment (drafted by Master, filed in the platform repo -
 canon is a content act); (2) the palette fills against the ruled brief; (3) the R2 sitting.
 002-loops-forever stays red until (2). Nothing else in RULING-011 moves.
+
+---
+
+**AMENDMENT 3 — 2026-07-15 · SPARRING SELF-CORRECTION: R6 WITHDRAWN as filed.**
+**Authored by Sparring; filed by Master at Sparring's instruction ("append to the Voice-Casting
+ruling, dated and attributed"). Sharpening only: R1's conclusion is UNAFFECTED. Only status/updated
+mutate in place; nothing above is rewritten.**
+
+**R6 IS WITHDRAWN AS FILED.** R6 asserted "the voice layer carries stale canon" (rabbit/mage as
+pre-pivot residue) **with more confidence than any bytes supported: Sparring had read zero
+voice-layer files and asked for none.** The bytes falsified the diagnosis — `species: duck-mage` IS
+canon. The visual identity of the duck-wizard, scepter and all, was never the thing the pivot
+changed; **the pivot changed the narrative ARCHETYPE (Alchemist -> Trickster), which is a different
+layer than R6 claimed.**
+
+**What survives of R6:** only a neutral, one-block VERIFICATION QUESTION — *do the voice-layer
+PERSONALITY briefs match characters-data v2's narrative roles?* — routed as a QUESTION, not a
+finding, **with no sweep directive attached.** The audition proceeds without the precondition R6
+invented.
+
+**R1 is UNAFFECTED.** It was argued from SILHOUETTE (separation at recognition speed on a phone
+speaker), not from the character sheet. Keep `astra`; recast the men now.
+
+**The lesson, in Sparring's words, stated plainly because Sparring is the named failure:**
+> *A claim issued from altitude travels with the authority of the altitude, which is precisely why
+> altitude owes MORE grounding, not less. Falsified in hours only because the executing layer
+> checked — which is the fold working before it was even folded.*
+
+**Cross-reference:** the fold this instance proves is co-signed and mechanised at **RULING-013 §2**
+(a directive's cause is an instrument; causal claims carry an `[BYTES-READ]`/`[INFERRED]` evidence
+class; grounding a superior's diagnosis is correct behavior, never insubordination).
+
+**Master's note on the record:** Amendment 1 F1 recorded R6 as falsified from Master's side, against
+the bytes, hours before this. This amendment is the AUTHOR's own withdrawal — a different act with
+different weight, and the reason it is filed separately rather than folded into F1. The corpus now
+carries both: the layer that checked, and the layer that was wrong saying so itself. A future Claude
+reading this chain should note that the second act is the one that makes the first safe to repeat.
