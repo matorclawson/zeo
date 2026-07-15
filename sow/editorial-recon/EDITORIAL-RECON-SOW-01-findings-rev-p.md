@@ -14,7 +14,7 @@ sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sow
 work_repo: sovereignagents-platform
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-editorial-design
 branch: feat/editorial-design-density-matrix
-last_head_sow_repo: 17ef04d      # sows HEAD at filing (durability tripwire)
+last_head_sow_repo: cb90120      # sows HEAD at filing (durability tripwire)
 last_head_work_repo: c74ac8c3    # matrix commit, unchanged; no code written this rev
 last_host: riverar
 issue_first: true
