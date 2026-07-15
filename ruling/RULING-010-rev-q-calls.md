@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/editorial-recon/ (rev-q, 6614627 - census + three calls)
 created: 2026-07-15
 updated: 2026-07-15
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: e351bb1
 binds: [all-streams, master]
 genre: ruling
 ---
