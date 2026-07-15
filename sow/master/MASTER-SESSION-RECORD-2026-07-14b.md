@@ -75,3 +75,68 @@ refuse-the-uncited right all exist now. Use them.
 
 ---
 **ADDENDUM 3 2026-07-15 (the 925 bubble thread, MASTER-BUBBLE-46..51):** operator eyes rejected bubbles on the fresh 925 render that SB5-12 had certified. Recon eliminated content change (fixture byte-identical since cert) and code change (nothing on the render path since 6254e766). Midpoint A/B: mp4 frames IDENTICAL to certification stills (no pipeline divergence; pixel-identity claim stands). Verdict: the bubble contract holds AT midpoints and degenerates BETWEEN them - an animation-time defect a still-based cert structurally cannot see. RULING-009 filed: org-wide motion-certification bar (animated primitives certify on video frames across time) + SB resume charter with the operators six-frame fixture, recon-now build-after-ARCH-SEP-swap-merges. Also this evening: checkMatrix merged to main 1d99e83c; SFX-VAULT spawned at feat/sfx-vault; RULING-008 + charter landed 5893bb6.
+
+---
+
+**ADDENDUM 4 — 2026-07-15 · SESSION CLOSE (MASTER-AUDIT-67/68). The RULING-007 close-of-session
+fleet durability audit, its result, and what it found on the way.**
+
+**AUDIT VERDICT: GREEN — zero stranded work.** Nothing `ahead` in either repo; sows clean; all five
+of tonight's rulings verified as ancestors of origin/main by content-address, not memory (5893bb6
+RULING-008, b48bbd4 RULING-009, d0370ab RULING-010, cb0e170 RULING-011, f372e38 A2). Nineteen
+uncommitted files inspected and cleared: 18 compiler-staged .actions.json (EDITORIAL-DESIGN's
+census runs) + 1 scratch probe (ARCH-SEP's as6-delta-probe.scratch.ts, live work). No authored
+artifact at risk. The exposure class that nearly cost held/ls-notation is closed for this session.
+
+**SELF-CORRECTION (Master, mine, same shape as the one I owned this morning).** Audit probe [3]
+asked "is any dirty file AUTHORED work rather than an artifact?" and filtered out `.json`. All 18
+files end in `.json`. The probe could not have returned a hit: a tautology wearing a check's
+clothes — a runnable test NARROWER than the claim it was asked to support, the exact shape section
+14 bans in the ledger. The verdict stands because I read the file list in [2] by hand; the
+instrument contributed nothing. Banked: **a filter is an instrument, and a filter that excludes the
+class in question is a rigged one.** Second partial-verification of mine this session (the first:
+claiming held branches were origin-backed from a wp-pattern grep). Both were cheap to do right.
+
+**FINDING A — committed generated artifacts drift; R7's gate should exploit it.** `.actions.json`
+are compiler-staged AND committed. Ten tracked ones regenerate with real diffs (+120/-40 across
+10 files) and EIGHT fixtures' artifacts are untracked — never committed. So either main's staged
+artifacts are stale against current code, or generation is not deterministic (tonight's
+non-deterministic bed selection is a known sibling). **Consequence for RULING-011 R7 / the
+VOICE-CAST charter item 9:** if the artifacts are committed, the real-episode compile gate should
+assert they are UNCHANGED after the compile — which upgrades R7 from a liveness check into a free
+byte-identity check on the compiler, at zero extra cost, and makes both drift causes visible the
+first time either fires. Routed to VOICE-CAST as a charter refinement (it does not change the DoD,
+it sharpens the gate) and to the determinism surface alongside the bed-selection item.
+
+**FINDING B — the tracking footgun at spawn (a friction-fix, not a restatement).** Three worktrees
+(feat/sb-bubble-motion, feat/sfx-vault, feat/editorial-design-artifact-linter) track `origin/main`
+rather than their own branch. Nothing is at risk — no commits exist on them yet — but RULING-007
+mandates "push your own branch at every committed pause" while section 10's provisioning ritual
+never mandates the TRACKING, so the rule depends on a stream remembering at exactly the moment it
+is thinking about something else, and a reflexive `git push` points at the trunk. Per the Rev-13
+meta-finding (an adherence failure gets a GATE or a FRICTION-FIX, never a re-statement): the fix is
+one line at ritual step 1 — `git push -u origin <branch>` at PROVISIONING, before any work exists
+to lose. Routed to the next CLAUDE.md round as a section 10 ritual fold with a named paid
+near-miss.
+
+**FOLD CANDIDATE FOR THE NEXT CLAUDE.MD ROUND (the session's largest finding).** FIVE
+premise-falsifications in one session: worldprops "stuck" (x2), the Class-A audit premise,
+Master's "the corpus rotted", and Sparring's R6 ("the voice layer carries stale canon" — falsified:
+`species: duck-mage` IS canon). Every layer of this org — streams, Master, Sparring — states causes
+with more confidence than the bytes support, and every single time the bytes were cheap to read
+and nobody read them first. Doctrine already names the downward case
+(charter-cause-is-an-instrument, Rev 13 Fold 1). **What this session adds: it binds UPWARD too — a
+DIRECTIVE's cause is an instrument, and the executing layer grounds it.** Pairs with the
+"real corpus is the corpus nobody runs" fold (RULING-011 R7) and its mechanism.
+
+**BOARD AT CLOSE.** Eleven rulings in force, all landing_commit-filled, all on origin. Streams:
+ARCH-SEP (mid-swap, feat/seam-2-brand-token-data — the trigger gating SB's build); EDITORIAL-DESIGN
+(gate CLI on merged main 1d99e83c); SB (feat/sb-bubble-motion, RULING-009 recon, build gated on
+ARCH-SEP); SFX-VAULT (feat/sfx-vault, RULING-008, Kenney first); GUIDE-SWEEP (provisioned,
+unspawned); VOICE-CAST (chartered 8ab5eba, spawnable). Holds: wp-rng-partition, ls-notation,
+dg-951-attention — all on origin, all papered, all with named triggers. Operator's queue, all
+optional: the gold-seed sitting, the GSD corpus, the R2 audition sitting, and EP 01's brief.
+002-loops-forever stays red until VOICE-CAST fills the palette — a fail-closed guard doing its job,
+not a bug.
+
+*— Master Claude (CTO), 2026-07-15. The machine minds the machine. Tomorrow, mind the duck.*
