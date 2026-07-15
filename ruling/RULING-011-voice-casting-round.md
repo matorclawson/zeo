@@ -181,3 +181,67 @@ is now itself the finding. Every layer of this org, Sparring included, states ca
 confidence than the bytes support; every time, the bytes were cheap to read and nobody read them
 first. The doctrine already names it (charter-cause-is-an-instrument, Rev 13 Fold 1). What this
 session adds is that it binds UPWARD as well as downward: a directive's cause is an instrument too.
+
+---
+
+**AMENDMENT 2 — 2026-07-15 (the operator rules the F2 fork: DOOR (b), the re-frame is intended).
+Master records; canon is the operator's act. Sharpening only: R1-R7 decisions unchanged.**
+
+**A2.1 - THE RULING (operator, verbatim in substance).** Quackster IS the comic relief under the
+profrod.ai brand. bible.md:102 ("Not a comic relief mascot. The duck-mage visual is misdirection")
+is RETIRED with a dated valid_to - kept, not deleted (append-don't-revert), so a future reader
+knows the misdirection design existed and when it stopped applying. The cast is an RPG party with
+clear classes and clear tradeoffs:
+  - **Prof Rod** - the ACADEMY WIZARD. Witty, nerdy, bookish. Wins through spells; physically weak.
+  - **Mator** - the POWERHOUSE. Strong, kind, naive, clumsy (Donkey Kong shape). Not smart.
+  - **Quackster** - the STREET MAGE. Cocky, confident, funny, street smart. Magic too, but a
+    different magic, learned on the streets, NOT at an elite wizard academy. He balances the party.
+
+**A2.2 - THE SEQUENCING DOCTRINE (adopted, org-wide, for characters).** **Boxes first; nuance
+after the fandom.** Clear profiles with clear tradeoffs at the start; depth, traumas, aspirations,
+motivations EARNED later, once an audience exists to have expectations worth subverting. Nuance
+without prior expectation is not depth, it is noise - you can only subvert an archetype the
+audience has already installed. This is the same constraint that decided R1: an audience meets the
+party in four seconds on a phone, and a class triangle is legible at recognition speed where a
+nuanced ensemble is mud. It also pairs with RULING-010: fixtures prove the engine, real content
+calibrates taste - and a fandom is the only thing that can license nuance.
+
+**A2.3 - RECONCILIATION (Master, binding on the audition brief): the STANCE re-frames, the
+DELIVERY survives.** Cocky/street-smart is a STANCE; deadpan is a DELIVERY. They are not opposed -
+a street mage who UNDERPLAYS the kill is funnier than one who mugs, and Quackster's own filed
+reference lines already do exactly that ("Most agents only have layer one. That's the goldfish." /
+"Yeah. That's how I lost the second one."): cocky, street, funny, delivered flat. Consequences:
+(a) the deadpan cadence stays as his COMIC INSTRUMENT, not as a personality claim; (b) `astra` at
+speedAlpha 1.15 ("fast, clipped - the deadpan cadence") survives the re-frame UNCHANGED, so R1
+is untouched by A2.1; (c) the filed reference lines remain canon-valid for the R2 sitting and need
+no re-authoring. What changes is the BRIEF the operator listens against: street-smart cocky
+delivered deadpan, not a boastful mugging jester.
+
+**A2.4 - AN EDITORIAL ASSET, NAMED (so a later distiller does not lose it).** Academy wizard vs
+street mage is not merely contrast - it is a TEACHING ENGINE. Same domain (magic / AI), different
+provenance (formal knowledge vs practical hacks): "the paper says" against "yeah, that breaks in
+production." It is an argument the show can run every episode without repeating itself, and it is
+the argument the actual audience is already having. Routed as an input to EP 01's brief
+(RULING-010: operator-authored, budget-blind, teaching-first) and to the future Script Writer
+charter (D2 / RULING-002 X3).
+
+**A2.5 - OPEN FORK, ROUTED (Sparring + operator; NOT settled by this amendment).** The operator's
+framing was explicitly brand-scoped: "under the profrod.ai brand... for aipe perhaps Quackster can
+be more nuanced." That is a CARDINALITY SHIFT on a character - section 3's assumption-delta, and
+precisely the shape of the SEAM `series`-field ruling ("is this a brand fact or content?"). It
+lands on ARCH-SEP's brand fence. Two doors, and it must not be glued in later, quietly, the day
+aipe wants a softer duck:
+  - **PROMOTE** - character archetype becomes BRAND-KEYED: one canon per brand, first-class in the
+    model, with the fence ARCH-SEP is building carrying it.
+  - **ADD-ALONGSIDE** - ONE canon, per-brand EMPHASIS in the writing only; no model change; the
+    difference lives in the script, where the register already lives (R4).
+**Master's lean: ADD-ALONGSIDE.** Two canons for one character doubles the surface before either
+brand has a fandom, and A2.2's own doctrine says nuance is earned, not configured. But it is a
+decision, not a detail: it binds the character model and the brand seam, so it goes to Sparring
+with the next drop and does NOT gate the R2 sitting (which is profrod.ai-scoped, where the box
+is now ruled).
+
+**A2.6 - THE F2 FORK IS CLOSED; the audition is unblocked once canon lands.** Execution order:
+(1) the operator ratifies the bible amendment (drafted by Master, filed in the platform repo -
+canon is a content act); (2) the palette fills against the ruled brief; (3) the R2 sitting.
+002-loops-forever stays red until (2). Nothing else in RULING-011 moves.
