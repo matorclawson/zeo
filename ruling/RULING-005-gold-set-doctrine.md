@@ -8,7 +8,7 @@ supersedes:
 requested_by: operator directive 2026-07-14 (cadence concern on firewall section 8)
 created: 2026-07-14
 updated: 2026-07-14
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: ff7e894
 binds: [all-streams]
 genre: ruling
 ---
