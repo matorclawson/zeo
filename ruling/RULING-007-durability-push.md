@@ -47,3 +47,6 @@ gone. The org cannot afford losing work; ceremony that creates loss risk is a bu
 **Why this is safe:** a pushed feature branch changes nothing about what lands on main — the
 merge gate is untouched. It only changes where the work lives: on origin, where a dead laptop,
 a wrong checkout, or a cleanup pass cannot erase the only copy.
+
+---
+**AMENDMENT 2026-07-15 (MASTER-DURAB-43 outcome — a correction and the proof):** the first fleet audit found held/ls-notation was NOT on origin — the SOLE CUSTODIAN of the notation-narrator work existed on one laptop, despite its own SOW recording the rename as pushed. Masters addendum-2 claim that held branches were origin-backed was a PARTIAL verification generalized (wp-pattern refs only) — owned as an instrument-vs-ground miss. Rescue executed: all held/ branches pushed with tracking, both stashes preserved as backup/ refs, all stranded feature commits pushed. Fleet state at close: zero stranded work, every branch tracked. This ruling paid for itself on its first audit.
