@@ -50,3 +50,6 @@ what makes that question answerable.
   set beats a larger contaminated one (the ceiling is the point).
 - A format's schema has drifted since a candidate post was written → the pair pins to CURRENT
   cc.DailyVideoSchema (hand-migrate the block while authoring; note it in the pair file).
+
+---
+**AMENDMENT 2026-07-14 (operator-directed, ruled as RULING-005):** the human-drafted-only rule above governs the SEED corpus only. The gold set GROWS via human-BLESSED promotion - every L5 spot-check the operator approves is promoted into gold with provenance promoted-blessed, at zero marginal cost. Never unblessed machine output. See ruling/RULING-005-gold-set-doctrine.md - it is the governing statement; this kit stands as the seed procedure.
