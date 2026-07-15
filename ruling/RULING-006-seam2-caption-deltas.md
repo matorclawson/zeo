@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/arch-sep/ (rev-o, n:39, RULING-REQUESTED)
 created: 2026-07-15
 updated: 2026-07-15
-landing_commit:                  # filled by the follow-up ack commit
+landing_commit: abfa4f7
 binds: [arch-sep]
 genre: ruling
 ---
