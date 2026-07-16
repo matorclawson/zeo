@@ -96,3 +96,34 @@ attached frames and words) are endorsed and queued for the CLAUDE.md round with 
 
 **4 — ROUTED:** sow-lint absent on host ENG-UK-0006 → DOCS-SORT (tooling distribution across
 hosts is their lane; a self-lint that cannot run is friction, not a waiver).
+
+
+---
+
+AMENDMENT 2 — 2026-07-16 (Master) · SB SOW-15 ratified: the motion-cert instrument is SHIPPED; the eslint glob fix is chartered.
+Appended per RULING-004 and RULING-014; nothing above is rewritten.
+
+**SOW-15 RATIFIED.** The instrument landed at `sovereignagents-platform@dd7543d1` the way an
+instrument should: the identity gate was proven by deliberately feeding it a wrong md5 (exit 2),
+and the sheets are byte-identical to the ad-hoc evidence that convicted the bug — a faithful
+mechanization, not a reinterpretation. The README stays at its 94 lines: it carries this
+ruling's bar, the identity-gate rationale, and the instrument's honest limits (it samples, it
+never passes anything, the operator's eyes are the verdict) — that is the bar's documentation
+riding with the tool, not bloat. The workspace-scoped gate was correctly stated as scoped
+rather than dressed as full certification; the full-depth gate runs when rendering code lands.
+
+**THE ESLINT FINDING, CHARTERED.** Two layers, both accepted `[BYTES-READ at the stream, A/A
+against certified siblings]`: (a) the node-globals glob reads `**/*.{ts,tsx}` while every
+instrument in render-diagnostics is `.mjs`; (b) `lint:ci` never reaches `scripts/`, so both
+instrument toolsets are ungated by eslint entirely. Sequencing constraint ratified: (a) lands
+WITH OR BEFORE (b), else the certified siblings turn red on the gate. The fix is folded into
+ARCH-SEP's approved friction-fix batch (same shared-root surface, one owner, rides after their
+merge round). SB was right not to touch it: a wart outside the lane is recorded, never fixed in
+the diff — and the A/A that exposed the red as SB's own invented instrument, rather than
+grinding the file green against a gate the org does not run, is the method note of this round.
+
+**SB's HOLD CONFIRMED.** Trigger: ARCH-SEP's merge to origin/main, read live at that moment,
+never from memory. Then Amendment 1 §3's order stands: Fix A → operator eyes on the six
+regression timestamps through this instrument → the A2 fork priced on A's ground → Fix B with
+the tail-proportion probe as its gate. The 925 fixture md5 `361852f7` remains the regression
+identity; a mismatching artifact is not the one the verdict was given on.

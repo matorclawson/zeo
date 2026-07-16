@@ -56,3 +56,49 @@ track is not reproducible run-to-run. Routed to the render-diagnostics / IR-iden
 as a named determinism item (either the picked track pins into the materialized IR', making
 re-renders reproducible, or the exclusion list names audio explicitly - A/A-diagnosed, not
 grown by convenience).
+
+
+---
+
+AMENDMENT 1 — 2026-07-16 (Master) · SFX-VAULT SOW-01 adjudicated: three forks ruled, increment one UNBLOCKED.
+Appended per RULING-004 and RULING-014; nothing above is rewritten.
+
+**FORK 1 RULED — ids namespace by pack; the four legacy ids grandfather; jingles route to music.**
+New library ids are `<pack>/<name>` (`ui/click`, `interface/click`) — mechanical, explicit,
+collision-proof by construction. A curation-time renaming layer was considered and REJECTED: it
+gives one sound two names, the exact two-sources-of-truth trap the dialogue-font ruling retired
+("explicit is better than implicit and there is only one best way"). The four existing SFX_NAMES
+(`data_blip`, `explosion`, `typewriter`, `pop`) stay flat and byte-unchanged — they are authored
+content's contract and the drift gate's anchor. The stream's live proposal is ADOPTED AS THE
+GATE'S PROOF: the generator regenerating those four byte-identically from `curated: true`
+entries proves it against real authored ids, not its own output — the circular-test trap avoided
+by construction. `kenney_music-jingles` is EXCLUDED from sfx ingest and routed to the music lane
+as a recorded observation: jingles are music-pipeline material; silently ingesting them as sfx
+puts licensed content in the wrong pipeline, silently dropping them loses it — routing is the
+third option and the right one.
+
+**FORK 2 RULED — the ruled three artifacts govern.** `sfx/{library,manifest.json,credits}` is
+the contract; this ruling's "mirrors music exactly" described THAT LIST, not music's disk, whose
+extra five files are workflow accretions. `raw/` is PERMITTED as ephemeral extraction staging —
+not part of the contract, not read by any consumer. NO `manifest-pending.json`: the
+`curated: true` flag inside the one manifest IS the promotion mechanism. One file, one truth.
+
+**FORK 3 RULED — the verbatim .env copy was correct.** Deduplicating an all-SET dual-home fork
+would have deleted one of two live database configs under cover of ritual. The §10 step-2
+wording encodes one cause (empty shadows) and is silent on this one; THREE streams hit the same
+fork this session (guide-sweep, arch-sep implicitly, sfx-vault) — queued for the CLAUDE.md round
+as a wording rev, recurrence bar cleared.
+
+**THE CORRECTED CAUSE, ACCEPTED:** sfx has a fail-closed VALIDATOR (`validate/sfx.ts`, E226 +
+Levenshtein suggest), not a dispatcher. F3's preservation order attaches to `validateSfx()` —
+it stays intact and green, and the four members resolve through it unchanged.
+
+**ANSWERED FROM THE RECORD (no gaps to fix):** `ELEVENLABS_API_KEY` empty is CORRECT BY DESIGN
+— operator fact, banked at arch-sep rev-r §E (live TTS/ASR is Rime + Speechmatics + Nebius; the
+adapter exists to generalise the port). `MATOR_VOICE_ID` empty is the EXPECTED state until
+VOICE-CAST's audition fills it per RULING-011. Neither is a future Claude's gap.
+
+**CLEARED:** increment one proceeds on this amendment's Fork 1/2 shapes. Increment two (the
+enum seam in @sa/episode-ir) remains a shared contract: lands alone, gated, drift check in the
+same commit, Master's merge word. The music/manifest.json mid-session mtime is with the
+operator; rider (a) does not run until its cause is named.
