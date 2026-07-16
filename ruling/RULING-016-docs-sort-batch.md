@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/docs-sort/DOCS-SORT-SOW-63 SOW-64 SOW-61 SOW-66 and the DS-5 six-item nudge of 2026-07-16
 created: 2026-07-16
 updated: 2026-07-16
-landing_commit: PENDING-ACK
+landing_commit: c585d16
 binds: [all-streams, master, docs-sort]
 genre: ruling
 ---
