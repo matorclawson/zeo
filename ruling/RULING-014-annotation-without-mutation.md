@@ -8,7 +8,7 @@ supersedes:
 requested_by: sow/docs-sort/DOCS-SORT-SOW-65-v2-lint-design.md and sow/editorial-recon rev-r section C
 created: 2026-07-16
 updated: 2026-07-16
-landing_commit: PENDING-ACK
+landing_commit: aca5a2e
 binds: [all-streams, master, sparring]
 genre: ruling
 cosign: requested from Sparring - this ruling APPLIES the RULING-004 mutable-field spec, it does not change it; Sparring may veto or amend
