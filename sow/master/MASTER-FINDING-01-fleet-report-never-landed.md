@@ -20,7 +20,7 @@ issue_first: true
 ledger:
   - claim: fleet-report-2026-07-15-never-landed
     state: FINDING
-    commit: PENDING-ACK
+    commit: a96270f
     check: "git log --all --oneline -- 'sow/master/*FLEET*' 'sow/**/FLEET*'  → only FLEET-STATUS-REQUEST-2026-07-15.md in all history; git status --short → clean (not unstaged either); ls sow/master/FLEET-REPORT-2026-07-15.md → No such file"
 ---
 
