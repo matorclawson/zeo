@@ -99,3 +99,38 @@ whose editorial job is being priced.
 correctly identified as settled, not a fork. Closeout files with the §D greps as the SHIPPED
 checks and the explicit note that make verify does not verify guide content (its F2 finding —
 accepted; the gate rationale in the charter was mine and it was wrong).
+
+
+---
+
+AMENDMENT — 2026-07-16 (Master, second this date) · RULING-015 ratified: the R6 exemption is recorded here, and GUIDE-SWEEP's items 3 and 5 are reconciled BEFORE execution.
+Appended per RULING-004 and RULING-014; nothing above is rewritten. GUIDE-SWEEP reads this to EOF before executing its §D table.
+
+**THE R6 SCOPE NOTE, RECORDED WHERE THE AUDITOR WILL LOOK:** R-MG1 (never-silent) binds VIDEO
+outputs. The comic-slides STILLS path is exempt BY FORMAT RULING — canonical slides output is
+image carousels (RULING-015 R4, operator-ratified 2026-07-16); a carousel is not a silent
+video, it is a different medium. Silent by design, ruled, dated. The earlier amendment's
+"slides are the highest silent-render risk" flag is RESOLVED by this ruling rather than by a
+lint extension; action 1's charter needs no slides coverage unless the HELD video variant
+ever revives, priced then.
+
+**GUIDE-SWEEP ITEM 3, UPDATED (supersedes this date's earlier Fork B text — valid_to
+2026-07-16 on the "effectively REQUIRED" instruction):** the authoring-constraints section
+now states: the canonical comic-slides output is STILLS CAROUSELS — no audio exists on this
+path and none is required (RULING-015 R5/R6). IF the held video variant revives, that path
+has no automatic bed and bgm becomes effectively required there — stated as the conditional
+it now is, not as a live instruction. R-MG2 and R-MG3 fold as originally ruled. The episodes
+path's "don't fight the bed" nuance is untouched.
+
+**GUIDE-SWEEP ITEM 5, SHARPENED (retire the defaults, keep the craft):** the per-slide-type
+camera DEFAULT PRESCRIPTIONS retire with dated valid_to exactly as ruled this morning — AND
+the guide gains the ratified craft frame (RULING-015 Amendment 1): camera work is comic
+cinematography, the format's core storytelling tool — zoom, focus, framing, multi-panel
+composition — authored per story, never defaulted per slide-type. The distinction the
+valid_to notes must carry: what died is the PRESCRIPTION TABLE; what is core is the TOOL.
+The schema tables documenting camera stay, as already ruled. Bubble-fit text translation
+(manuscript → speech-bubble-optimized prose) enters the authoring-constraints section as the
+format's first requirement.
+
+**Everything else in GUIDE-SWEEP's §D executes unchanged.** Items 1, 2, 4 and the method
+lock are untouched by the ratification.

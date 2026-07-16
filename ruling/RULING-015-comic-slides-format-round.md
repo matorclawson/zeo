@@ -3,7 +3,7 @@ ruling: 015
 title: "The comic-slides format round - comic slides are the reader-paced evidence lane; canonical output is stills carousels with the video variant HELD as derivative - B-prime"
 authority: sparring
 scope: org
-status: ACTIVE-PENDING-OPERATOR-RATIFICATION
+status: ACTIVE-RATIFIED-SEE-EOF
 supersedes:
 requested_by: ruling/MASTER-TO-SPARRING-comic-slides-format-round.md
 created: 2026-07-16
@@ -60,3 +60,39 @@ Carousels ship from the live stills path THIS WEEK at zero new engineering, and 
 
 *Summary: the comics were never underfunded videos — they were carousels wearing a video costume. Let the reader hold the clock, keep the cast off camera and Rod out of frame, retire the audio hole by ruling it unnecessary, cover the first panel like it's the whole ad, and hand EDITORIAL-RECON a better question than the one we had.*
 — Sparring, 2026-07-16
+
+
+---
+
+AMENDMENT 1 — 2026-07-16 (Master, recording the operator) · R1 AND R4 RATIFIED. The ruling is fully ACTIVE; the status field flips accordingly (mutable-four edit).
+Appended per RULING-004 and RULING-014; nothing above is rewritten.
+
+**R1 RATIFIED — with the operator's craft elaboration, recorded as production doctrine:**
+"I really like the idea that we generate image carousels, that is a distinct format." The
+format needs no video feed, no music, no sfx, no voices — and it REQUIRES three crafts:
+(1) TRANSLATION: the provided manuscript is translated into text optimized for speech
+bubbles — bubble-fit prose, not transplanted paragraphs. This is the authoring transform
+LLMaLS's slides output targets: the carousel's source yaml IS a bubble-optimized rendition
+of the manuscript, not the manuscript.
+(2) CAMERA AS COMIC CINEMATOGRAPHY: zoom in tight on a character, zoom out, focus on the
+telling detail — the framing does the storytelling, exactly as in comics. Reconciliation
+with the RULING-003 guide-sweep amendment, stated so no stream reads a contradiction: the
+retirement there targets the DEAD per-slide-type camera DEFAULT PRESCRIPTIONS; camera as an
+expressive authoring tool is ratified CORE CRAFT of this format and stays documented (the
+schema tables carrying it already stay by that same amendment).
+(3) MULTI-PANEL COMPOSITION: one image may carry multiple panels — the panel grid is part
+of the storytelling vocabulary, not just a layout option.
+
+**R4 RATIFIED:** "yes, it becomes image carousels."
+
+**CONSEQUENCES NOW IN FORCE (were pending ratification):**
+- R5: the SafeAudio wiring retires as dead code with a dated valid_to citing this ruling —
+  lands in ARCH-SEP session 7 unit 3 (their friction batch, same repo surface).
+- R6: R-MG1 binds VIDEO outputs; the slides stills path is exempt BY FORMAT RULING —
+  recorded in the RULING-003 amendment landing in this same commit, so the lint charter's
+  auditor finds "silent by design, ruled 2026-07-16" where the risk flag was.
+- R7: the @sa/image cover charter scope is episodes + HUDs + slides — ARCH-SEP unit 2 files
+  its plan against that scope; a carousel's first panel is its scroll-stopper.
+- R8: the sharpened Case D question stands for EDITORIAL-RECON's EP 01 data.
+- GUIDE-SWEEP reads the RULING-003 second amendment before executing its §D table — its
+  item 3 and item 5 texts move under this ratification.
