@@ -9,7 +9,7 @@ superseded_by: RULING-016 section 1 for the part-4 split; the shipped increment 
 requested_by: sow/docs-sort/DOCS-SORT-SOW-66 section D
 created: 2026-07-16
 updated: 2026-07-16
-landing_commit: PENDING-ACK
+landing_commit: f10d53f
 binds: [all-streams]
 genre: tombstone
 ---
