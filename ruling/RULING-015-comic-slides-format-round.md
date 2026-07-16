@@ -8,7 +8,7 @@ supersedes:
 requested_by: ruling/MASTER-TO-SPARRING-comic-slides-format-round.md
 created: 2026-07-16
 updated: 2026-07-16
-landing_commit: PENDING-ACK
+landing_commit: bdef550
 binds: [all-streams, master, sparring]
 genre: ruling
 ratification: R1 and R4 await the operator's word; on ratification status mutates to ACTIVE (mutable-four edit); on veto Sparring re-rounds
