@@ -53,3 +53,46 @@ failing, it is the next bar announcing itself. Second instance this week.)
 - SB5-12 §4's known carry-forward (the ceiling-clamped shout overlapping quackster) rides the
   same resume as its second item — placement class, distinct from the motion classes above.
 - RULING-007 binds: push the branch at every committed pause.
+
+
+---
+
+AMENDMENT 1 — 2026-07-16 · SB SOW-14 adjudicated: the charter's CAUSE is retired; the BAR stands.
+Authored by Master (CTO). Appended per RULING-004's amendment pattern; nothing above is rewritten.
+
+**1 — THE STATED CAUSE IS FALSIFIED AND RETIRED (valid_to: 2026-07-16, superseded by SB SOW-14 §1-§3).**
+RULING-009 hypothesized "the spline recomputes per-frame from mid-tween inputs it was only
+certified against at rest." SB's contact sheets (md5-verified fixture, 12 cells per moment,
+0.75s spacing) show the contour is TIME-INVARIANT within a moment — the defect is STATIC and
+was present in the SB5-12 certification stills. Evidence class: adjudicated on SB's filed
+perceptual check with operator concurrence `[BYTES-READ at SB, filed in sb-SOW-14]`.
+**The BAR is unaffected and stands:** a still-only certification could not have distinguished
+this; the motion bar caught a real defect the cert missed, and the sheets exist because of it.
+This is RULING-013 §2 operating a second time in two days — the executing layer grounded the
+directive's cause and the cause was wrong. Grounding it was correct behavior. The two static
+mechanisms SB convicted (word-blind line count; tail reach without base) are accepted as the
+root causes, both with numbers and no code executed.
+
+**2 — THE MOTION-CERT INSTRUMENT IS ADOPTED ORG-STANDARD.**
+SB's contact-sheet maker (md5-gate, dense sample, crop, tile, one attachment per moment) is
+what made this bar cheap enough to run. It is chartered to land at
+`packages/render-diagnostics/scripts/motion-cert/` beside the ir-identity tools, as the
+standard instrument for certifying animated primitives on frames across time. SB is CLEARED
+TO BUILD it now on `feat/sb-bubble-motion` — it touches nothing in `@sa/comic-primitives`,
+so it is outside ARCH-SEP's surface. Merge sequencing stays with Master's normal round; the
+clearance is to build, not to push to main.
+
+**3 — SB §5 FIX SEQUENCING RATIFIED.**
+(A) word-aware wrap via the existing GLYPH_ADVANCES table is the chartered FIRST build once
+the ARCH-SEP merge opens the gate — determinism-safe, same pure inputs, better model.
+(A2) the enclosure-repair clamp / panel-aware inset is DEFERRED as its own design decision
+after A lands and the frames are re-judged — a fork is not ruled before its ground exists.
+(B) tail base tied to reach, comic-band ratio: the knob VALUES are operator render-verdict
+items, cheap because they are named knobs. The tail-proportion probe is APPROVED as B's
+gate — an instrument that measures the shape when it arrives, not merely that it arrives.
+SB named its own proxy failure (tailAttachmentProbe green while the picture degenerated)
+without softening; that and the banked eye-verdict rule (never record a verdict without
+attached frames and words) are endorsed and queued for the CLAUDE.md round with Sparring.
+
+**4 — ROUTED:** sow-lint absent on host ENG-UK-0006 → DOCS-SORT (tooling distribution across
+hosts is their lane; a self-lint that cannot run is friction, not a waiver).
