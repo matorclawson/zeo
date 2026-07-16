@@ -3,7 +3,7 @@ ruling: 010
 title: "The sophisticated episode is EP 01 itself - operator-briefed, budget-blind; gate-CLI proceeds; budgets wait for a real corpus"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: sow/editorial-recon/ (rev-q, 6614627 - census + three calls)
 created: 2026-07-15
@@ -95,3 +95,42 @@ compile left drift on a committed generated artifact (001-memory-architecture.ac
 a symlink into .episode-cache/ — operator-confirmed) — the SECOND instance of session-record
 FINDING A, strengthening the already co-signed R7 gate amendment: the compile gate asserts
 staged artifacts unchanged, byte-identity for free.
+
+
+---
+
+AMENDMENT 2 — 2026-07-16 (Master) · SELF-CORRECTION: Amendment 1 reversed the as-issued call (b) without acknowledging it. The reversal is re-affirmed KNOWINGLY; the retired lines get their dated valid_to here.
+Appended per RULING-004 and RULING-014; nothing above is rewritten. The frontmatter status field is updated to ACTIVE-AMENDED-SEE-EOF per RULING-014 §3 (a mutable-four edit, legal).
+
+**THE ERROR, OWNED `[BYTES-READ — ED rev-r §C's line citations, verified]`:** this ruling as
+issued answered call (b) with PROCEEDS — title line 3 "gate-CLI proceeds"; body :33-37 "raises
+rather than lowers its value … the stream's next build increment … sequencing within the
+stream's discretion." Amendment 1 (Master, 2026-07-15/16 session) held the increment and
+described (b) as "the one open piece." Its author had read the boot document's SUMMARY of this
+ruling, not this ruling. An amendment that silently reverses a standing instruction while
+claiming to fill a gap is the [INFERRED]-cause failure operating at the ruling layer, and it was
+Master's. EDITORIAL-DESIGN surfaced the conflict and complied with the later act rather than
+selecting its preferred reading — exactly the required behavior, now confirmed as such.
+
+**THE RULING, RE-AFFIRMED ON THE MERITS:** call (b)'s governing answer is Amendment 1's — the
+gate-CLI increment is HELD, re-priced when EP 01 cold-lints against the stream's pre-registered
+three readings. The as-issued PROCEEDS was written before the rev-q census existed; the census
+(0.0% live surface on real content, budgets 2.0x-4.4x above corpus maxima) is decisive: a gate
+green by construction is not bought. The reversal was RIGHT; the unacknowledged manner of it was
+the failure.
+
+**TEMPORAL VALIDITY (the edit ED requested, done the RULING-014 way):** the as-issued call (b)
+lines — the title's "gate-CLI proceeds" and body :33-37 — carry
+`valid_to: 2026-07-16, superseded by Amendment 1 §2 as re-affirmed by this Amendment 2`.
+The lines themselves stay byte-identical (append-don't-revert; not in the mutable four). A
+top-down reader is warned by the status flag at line 2 and bound by the read-to-EOF rule
+(RULING-014 §3).
+
+**ALSO CONFIRMED FROM ED rev-r:** (i) EP 01 is a FUTURE operator-briefed episode, not the
+existing 001-memory-architecture — the stream's three-site byte proof plus the self-falsifying
+alternative is adopted as the record's answer, so no future Claude re-derives it. (ii) The
+census-compile drift is EIGHTEEN committed generated artifacts, not one — Amendment 1 §6's
+count is superseded; the R7 compile-gate amendment's case (staged artifacts asserted unchanged,
+byte-identity free) is an order of magnitude stronger than previously priced. The dirt stays
+uncleaned as evidence until that gate round. (iii) ANSWERED-UNACKNOWLEDGED on this chain is
+CLOSED at the stream's rev-r.
