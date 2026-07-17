@@ -143,3 +143,11 @@ filed, was worth more than the confident version.
 
 *— Master Claude (CTO), 2026-07-15. Thirteen rulings, zero stranded commits, five streams with
 orders, one duck with a voice waiting for ears. The machine minds the machine. Mind the duck.*
+
+---
+
+> **SUPERSEDED 2026-07-17 by `roles/BOOT-MASTER.md`.** This document is FROZEN as filed
+> (append-dont-revert). It was excellent and unfindable: buried under a project, inside a task
+> directory, among 40 files. Its section 5 summary of RULING-012 was cited by a Master as settled
+> precedent for a ruling whose file did not exist - the ghost-precedent failure (RULING-016 s0).
+> Do not boot from this file. Boot from `roles/BOOT-MASTER.md`.
