@@ -3,11 +3,11 @@ ruling: 016
 title: "The DOCS-SORT batch - part-4 split to a pre-commit hook, sow-lint distribution friction-fix chartered, skill relocation ratified, skill-check default-on, the seven non-rulings stay - ruled FRESH on read bytes after Master's own ghost-citation of the missing RULING-012"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: sow/docs-sort/DOCS-SORT-SOW-63 SOW-64 SOW-61 SOW-66 and the DS-5 six-item nudge of 2026-07-16
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-07-17
 landing_commit: c585d16
 binds: [all-streams, master, docs-sort]
 genre: ruling
@@ -75,3 +75,27 @@ discipline enforced by a human counting files is not yet mechanized.
 chain that produced it (reading a new ruling to EOF and asking what it did to code shipped
 hours earlier) is the read-to-EOF rule earning its keep on its second day, and "the corpus
 cannot catch a hole it has no instance of" is banked for the CLAUDE.md round's candidate list.
+
+---
+## AMENDMENT A1 (2026-07-17, Master) - the requested_by closure gap, counted, and its disposal
+[BYTES-READ: all 17 ruling files' requested_by lines enumerated verbatim this turn
+(MAS-PROBE-09); resolve-checked against disk. RULING-014 and this ruling read to EOF.]
+**The count:** of 17 rulings, exactly ONE requested_by resolves on disk (017). Three failure
+mechanisms, each verified: (a) PROSE, no file path at all - 005 006 007 008 009 010 012 016;
+(b) WRONG SLUG - 014 names DOCS-SORT-SOW-65-v2-lint-design.md, a chimera of SOW-65's number
+and SOW-63's slug that never existed (both real files verified present); (c) STALE PREFIX -
+001 002 003 004 011 013 015 carry correct filenames under pre-migration sow/ or ruling/
+prefixes that a0ed539 retired. Observed but NOT asserted as mechanism: the board matched
+SOW-38 to RULING-001 despite the stale prefix, so matching appears basename-tolerant; the
+docs-sort wall stays OPEN where the basename is wrong or absent.
+**Disposal - the section-1/section-5 shape, extended, never an edit:** requested_by is NOT in
+the mutable four; no landed ruling's field is corrected in place. The pointer artifact this
+ruling already charters (section 1, section 5) GAINS a third duty: ruling-to-request-file
+CLOSURE MAPPINGS for every landed ruling whose requested_by is prose, wrong, or stale - the
+board consults the pointer where the field fails. DOCS-SORT designs it inside the same
+migration-design deliverable; DS-68's own closeout named requested_by-prose-is-not-proof the
+highest leverage remaining, and this is its charter.
+**Binds forward, all authors including Master:** requested_by on a NEW ruling names the
+repo-root-relative exact path (ducktyper/sow/...), one file per requester, comma-separated
+when plural; operator/verbal requests state 'operator directive <date>' explicitly - that is
+a legal non-path form, not a lapse. The linter check is DS's to fold into the section-2 batch.

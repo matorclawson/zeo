@@ -3,11 +3,11 @@ ruling: 014
 title: "Landed rulings are annotated by APPEND and POINTER, never by edit - DS-65 ruled backfill-by-pointer; the read-to-EOF rule; the mutable status field is the top-of-file amendment flag"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: sow/docs-sort/DOCS-SORT-SOW-65-v2-lint-design.md and sow/editorial-recon rev-r section C
 created: 2026-07-16
-updated: 2026-07-16
+updated: 2026-07-17
 landing_commit: aca5a2e
 binds: [all-streams, master, sparring]
 genre: ruling
@@ -48,3 +48,15 @@ reversing a standing instruction while describing it as filling a gap. The evide
 discipline (RULING-013 §2) applies to the RULING LAYER's own citations: an amendment that
 characterizes the ruling it amends has made a causal claim about bytes, and it carries
 BYTES-READ or it does not file. That sentence binds Master first.
+
+---
+## AMENDMENT A1 (2026-07-17, Master) - this ruling's own requested_by names a file that never existed
+[BYTES-READ: this ruling read to EOF this session; ducktyper/sow/docs-sort/ listed on disk
+this turn - both DOCS-SORT-SOW-63-v2-lint-design.md and
+DOCS-SORT-SOW-65-q5-mutable-field-collision.md exist; the named
+DOCS-SORT-SOW-65-v2-lint-design.md does not and never did.]
+The actual requester is DOCS-SORT-SOW-65-q5-mutable-field-collision.md (the q5 escalation this
+ruling's section 1 answers); the filed field fused SOW-65's number with SOW-63's slug.
+requested_by is not in the mutable four, so the field stands as history; the CORRECTION lives
+here as the governing appended act (section 3 of this very ruling) and in the closure-mapping
+pointer chartered by RULING-016 A1. Filed by the Master the section-4 sentence binds first.
