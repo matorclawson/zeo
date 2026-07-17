@@ -6,7 +6,7 @@
 > and re-sync before acting on it. A stale boot document does not merely misinform - it
 > MANUFACTURES GHOST PRECEDENT (see section 0). sow-lint grades this line automatically.
 
-**Created:** 2026-07-17 - **Last-updated:** 2026-07-17 - **Status:** ACTIVE - the boot document for every Master
+**Created:** 2026-07-17 - **Last-updated:** 2026-07-17 (rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
 **Harvested from:** ducktyper/sow/master/BOOT-MASTER-successor-2026-07-15.md (frozen, superseded by
 this file). That document was excellent and UNFINDABLE - buried under a project, inside a task dir,
 among 40 files. Its structure is kept; its stale facts are corrected.
@@ -37,7 +37,27 @@ amended a ruling he had never read. Twice.
 
 ## 3 - YOUR FIRST ACT, ALWAYS: READ THE BOARD, DO NOT REBUILD IT
 
-    sow-lint --board <sows-repo>     # regenerates STATE.md, then read it
+WHERE THE SOWS REPO IS - and YOU ARE ALMOST CERTAINLY NOT IN IT. A Master's terminal
+starts wherever the operator left it, which is usually a work repo (platform, sow-lint, ...),
+never sows. Do not hunt for it; it is at:
+
+    /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows      # host ENG-UK-0006
+
+CLAUDE.md section 1's Boot Block 1 still runs FIRST - a perfect block in the wrong place is
+worse than no block. But you do not need to grep siblings to find sows: use the path above,
+verify it with `git -C <path> rev-parse --show-toplevel`, and move on.
+
+THE TOOL IS INSTALLED. `sow-lint` is a uv tool on PATH (v0.5.0). It needs NO repo, NO cd,
+NO uv, and NO flags - it walks UP from the path you give it to find claude-md/CLAUDE.md,
+authoring/*SKILL.md and roles/BOOT-*.md by itself. From any directory on the machine:
+
+    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
+
+That one command regenerates STATE.md and prints the fleet's shape. It grades this boot doc's
+own currency first (governance-docs-first): if the line at the top of this file has gone stale
+against canonical, the tool tells you before you read a word of the board. Do NOT hand-grep
+frontmatter, do NOT count files, do NOT reconstruct a fleet report - the tool did it.
+Lint one file the same way: `sow-lint <path-to-sow>`. It is also `make verify` in sow-lint/.
 
 STATE.md at the sows root is DERIVED, NOT MAINTAINED - regenerated whole from every SOWs
 frontmatter on every run, so it cannot drift and a hand-edit self-heals. It carries its generation
