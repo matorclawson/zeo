@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-14  ·  LAST-REVIEWED: 2026-07-14  ·  (Rev 13, 2026-07-14)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-18  ·  LAST-REVIEWED: 2026-07-18  ·  (Rev 14, 2026-07-18)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -103,6 +103,17 @@ record layer first (SOW-58) — the first revision landed AFTER its wording was 
 its own channel-discipline. Fold 3 carries its own valid_to: it shrinks to a pointer when
 the wrapper ships (§12 mechanize-then-compress, scheduled at birth). -->
 
+<!-- Rev 14 (2026-07-18, net +4 lines incl. changelog, §12-compliant: one paid incident, three
+pointer deltas, compression debt executed SAME REV) — TRIGGER: the 2026-07-17 Master boot
+(SOW-71's named failure: identity unstated, roles/ undiscovered, routing reconstructed — two
+blocks burned). RULED: RULING-020 §1 (Master), zero-growth co-signed with the ≤+5 condition
+(SPARRING-COSIGN-SOW-71-72-74 §1), operator-ratified in-session. ADDED: §1 the identity line
+(you are <TASK> Claude; little-Claude is the tier); §5a the roles pointer + routing table
+(role→boot doc, genre→authoring skill, all sow-lint-graded). COMPRESSED same rev: the two
+body mentions of the skill's RETIRED platform path (docs/authoring/…, moved to sows
+authoring/ per RULING-016 §3) shrink to §5a references — the debt named at co-sign, paid at
+landing, and a stale-pointer repair in the same stroke. -->
+
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
 doc may be stale: trust the repo over any claim here, and note the drift for the
@@ -155,7 +166,8 @@ round-trip.
 ## §1 BOOT SEQUENCE (mandatory; runs from anywhere; decides everything after)
 
 **Message-1 identity handshake (before Boot Block 1 — the charter half of "who
-am I").** §0 fixes *where am I*; this fixes *am I even the right Claude with the
+am I").** You are **<TASK> Claude** — named for your stream (docs-sort, arch-sep, sfx-vault,
+…). "Little Claude" is your TIER (the executing layer), never your name; state your stream id. §0 fixes *where am I*; this fixes *am I even the right Claude with the
 right orders loaded*. Your first message opens with a two-line echo, no block:
 > **Stream:** `<id>` · **SOW:** `<filename + revision>` · **DoD:** `<one
 > sentence — the goal you'll be graded against>`
@@ -374,7 +386,12 @@ verification doctrine depends on.
   where in-place update is correct, and it's correct precisely because a moved
   index is a broken index. Everything else — scripts, SOWs, decision docs,
   handoffs — takes a new incremented name.
-  **Fixed-name docs carry a dated doctrine-Rev header (Rev 11).** A fixed-name index — this file, a `README`, and the SOW-authoring skill (`docs/authoring/sow-authoring-SKILL.md`) — declares in its header the CLAUDE.md Rev it encodes and the date, so a reader can tell at a glance whether the skill they loaded teaches current doctrine (else the §13 staleness disease hides in the skill's own home). Pairs with `schema_rev:`: the skill declares the Rev it teaches, each SOW the Rev it was written under, and a mismatch is a visible signal.
+  **Fixed-name docs carry a dated doctrine-Rev header (Rev 11).** A fixed-name index — this file, a `README`, and the authoring skills (§5a) — declares in its header the CLAUDE.md Rev it encodes and the date, so a reader can tell at a glance whether the skill they loaded teaches current doctrine (else the §13 staleness disease hides in the skill's own home). Pairs with `schema_rev:`: the skill declares the Rev it teaches, each SOW the Rev it was written under, and a mismatch is a visible signal.
+
+## §5a WHO YOU ARE → READ FIRST (the routing table; all entries sow-lint-graded, a STALE one is a visible signal)
+`roles/` (sows repo root, beside `authoring/` and `claude-md/`) holds one boot doc per role — read YOURS first:
+Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file, your doctrine).
+Filing a SOW → `authoring/sow-authoring-SKILL.md` · a RULING → `authoring/ruling-authoring-SKILL.md` · a diary entry → `authoring/learnings-authoring-SKILL.md`.
 
 ## §6 VERIFICATION DOCTRINE (proxies fail closed; the render is the verdict)
 
@@ -674,7 +691,7 @@ silently trusted. Until backfilled, an undated SOW is UNKNOWN-AGE by default.
 
 ## §14 CANONICAL SOW SCHEMA (the SEAM-proof format)
 
-Every SOW authored from this revision on carries a **YAML frontmatter block** (machine-parseable claims) above its **prose body** (the human-read narrative — kept rich, unchanged in spirit). The frontmatter is an *additive mirror* of the SOW's claims, not a replacement for prose: tools read the frontmatter, humans read the body, neither starves the other. Full authoring guidance + a worked example live in the SOW-authoring skill (`docs/authoring/sow-authoring-SKILL.md`); this section names the required fields and the one rule that makes the format worth having.
+Every SOW authored from this revision on carries a **YAML frontmatter block** (machine-parseable claims) above its **prose body** (the human-read narrative — kept rich, unchanged in spirit). The frontmatter is an *additive mirror* of the SOW's claims, not a replacement for prose: tools read the frontmatter, humans read the body, neither starves the other. Full authoring guidance + a worked example live in the sow-authoring skill (§5a); this section names the required fields and the one rule that makes the format worth having.
 
 ### Required frontmatter fields
 - `sow:` stream id · `rev:` this revision · `created:` / `updated:` ISO dates (§13) · `supersedes:` prior rev (chain pointer).
