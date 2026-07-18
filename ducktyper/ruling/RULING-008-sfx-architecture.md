@@ -3,11 +3,11 @@ ruling: 008
 title: "SFX vault - manifest is the source of truth, the IR enum is generated from its curated set, index-first ingest, new parallel stream"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: sow/editorial-recon/ (rev-p, RULING-REQUESTED F1/F2/F3) + operator directive 2026-07-15
 created: 2026-07-15
-updated: 2026-07-15
+updated: 2026-07-18
 landing_commit: 5893bb6
 binds: [all-streams]
 genre: ruling
@@ -102,3 +102,13 @@ VOICE-CAST's audition fills it per RULING-011. Neither is a future Claude's gap.
 enum seam in @sa/episode-ir) remains a shared contract: lands alone, gated, drift check in the
 same commit, Master's merge word. The music/manifest.json mid-session mtime is with the
 operator; rider (a) does not run until its cause is named.
+
+---
+AMENDMENT 2 - 2026-07-18 (Master) - Fork 1's id generalization is QUALIFIED by RULING-019
+beyond Kenney: mechanical pack-namespaced ids index every entry; curation authors the
+meaning-token where the mechanical id is unusable as vocabulary (Sonniss, median 96 chars,
+measured in SFX-VAULT-SOW-03). The renaming-layer rejection STANDS - an authored id + file
+location is one name plus an address, not two names. Forks 2 and 3, F1/F2/F3, the
+grandfathered four, and the jingles routing are unchanged. Status flag added with this
+amendment; Amendment 1 predated the RULING-014 s3 flag rule, so the flag arrives late and
+covers both.
