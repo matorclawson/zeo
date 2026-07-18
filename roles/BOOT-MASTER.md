@@ -6,7 +6,7 @@
 > and re-sync before acting on it. A stale boot document does not merely misinform - it
 > MANUFACTURES GHOST PRECEDENT (see section 0). sow-lint grades this line automatically.
 
-**Created:** 2026-07-17 - **Last-updated:** 2026-07-17 (rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
+**Created:** 2026-07-17 - **Last-updated:** 2026-07-18 (rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
 **Harvested from:** ducktyper/sow/master/BOOT-MASTER-successor-2026-07-15.md (frozen, superseded by
 this file). That document was excellent and UNFINDABLE - buried under a project, inside a task dir,
 among 40 files. Its structure is kept; its stale facts are corrected.
@@ -86,7 +86,7 @@ OPEN SEAM (unruled): ruling/ lives under a project, but scope: org rulings (004,
     ls <sows>/ducktyper/ruling/RULING-*.md    # the count
     sow-lint <sows>                            # every ACTIVE ruling names its landing_commit
 
-As of 2026-07-17: 016 plus a tombstone (012). THIS LINE IS A FOSSIL the moment 017 is filed - that
+As of 2026-07-18: 019 plus a tombstone (012). THIS LINE IS A FOSSIL the moment 017 is filed - that
 is WHY you count on disk. The prior boot doc said "THIRTEEN" and was wrong by three.
 Filing rules (RULING-004, the ruling-authoring skill, RULING-014):
 - Four genres: CHARTER assigns, SOW records, RULING binds, LEARNINGS teaches. Cross-reference,
