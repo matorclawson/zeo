@@ -6,8 +6,8 @@ scope: org
 status: ACTIVE
 supersedes:
 requested_by: ducktyper/sow/arch-sep/SEAM-2-Conversion2-AIPE-Comics-Ruling-Rev1.md, ducktyper/sow/arch-sep/SEAM-2-Conversion2-Adapter-Ready-BoundaryRuling-Rev1.md, ducktyper/sow/arch-sep/SEAM-2-Comic-Primitives-Delta-Void-Rev1.md, ducktyper/sow/arch-sep/SEAM-2-Dialogue-Font-Ruling-Request-Rev1.md, ducktyper/sow/arch-sep/SEAM-2-Comic-Slides-Format-Positioning-Rev1.md
-created: 2026-07-17
-updated: 2026-07-17
+created: 2026-07-18
+updated: 2026-07-18
 landing_commit: self
 binds: [all-streams, master, arch-sep]
 genre: ruling
