@@ -87,3 +87,33 @@ questions closed against their existing answers, one instrument repo pulled back
 single point of failure, zero fresh decisions where a banked one existed. The machine minds
 the machine. Mind the duck.*
 - Master Claude (CTO), 2026-07-18
+
+---
+## SESSION EXTENSION (2026-07-18 afternoon, appended at second close - the governance round)
+**Landed after the original close, all pushed + containment-verified:** the Sparring cosign on
+SOW-71/72/74 (0d7606b, verbatim per the 015 shape); RULING-020 (the governance round - all
+three SOWs ruled, sharpenings adopted binding, cosign schema defined); RULING-021
+(OPERATOR-RULED: the full ruling lifecycle - F1 ratified MODIFIED with RATIFY/VETO/MODIFY,
+downward reception mandatory, FILED->COSIGNED->DELIVERED->RECEIVED->CLOSED, all
+bytes-enforced in sow-lint per the operator's directive); 016 A2 (closure-map superseded by
+resolved_by); CLAUDE.md Rev 14 (the three SOW-71 deltas, compression debt paid same rev, all
+six governance docs re-synced in one coordinated commit, tier reads all-green at Rev 14);
+MASTER-SOW-02 (process findings annex).
+**Two self-caught false claims this hour, same family, counted honestly:**
+1. RULING-021 was committed and pushed PAST a failed self-lint - the lint printed FAIL, its
+   rc was echoed but the commit chained from the echo. A gate wired as a report. Repaired
+   same hour (5838065); every subsequent filing chains lint->commit so red is unreachable.
+2. Rev 14's changelog claimed net +4; the measured delta was +17 (body +7, over the cosign's
+   <=+5). Corrected same hour (f63e2a7) to the measured number, body trimmed to +5 exactly.
+THE FAMILY: an instrument produced a number and Master asserted a different one from
+intention. This is the operator's bytes-not-doctrine directive proven on the doctrine's own
+author twice in one hour - it is the strongest evidence in the corpus that RULING-021's
+enforcement layer must be exit-code-blocking in the filing path, and it is pre-registered
+here as the specification's first test case.
+**Bug filed to DS (RULING-021 s4):** sow-lint 0.6.0 requested_by ghost-WARN vs board-ANSWERED
+disagreement on identical md5-verified paths.
+**Updated resume pointer deltas:** Sparring's next drop carries RULING-014's current bytes
+(their s4 ask, granted 020 s9) AND RULING-021's downward half for cosign. DS-5's build queue
+per 020 s3 + 021 s2, strictly after the backfill. F1's cosign gate ARMED (operator-ratified,
+021); reception flags build in layer 5. Board at close: 31 open, 13 ruled-maybe-unread - the
+13 are the first reception corpus, drained by natural citation, no synthetic acks.
