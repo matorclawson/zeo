@@ -9,7 +9,7 @@ requested_by: operator directive 2026-07-18 (in-session, ratifying and extending
 created: 2026-07-18
 updated: 2026-07-18
 landing_commit: self
-cosign: extends the F1 mechanism SPARRING-COSIGN-SOW-71-72-74 already signed; the DOWNWARD half is new and travels to Sparring with the next drop for cosign per this rulings own gate - Master records the operator-authority waiver for its immediate arming, dated, reasoned: the operator IS the ratifying layer, a second signature on the operators own directive is circular
+cosign: "extends the F1 mechanism SPARRING-COSIGN-SOW-71-72-74 already signed; the DOWNWARD half is new and travels to Sparring with the next drop for cosign per this rulings own gate - Master records the operator-authority waiver for its immediate arming, dated, reasoned: the operator IS the ratifying layer, a second signature on the operators own directive is circular"
 binds: [all-streams, master, sparring, docs-sort]
 genre: ruling
 ---
