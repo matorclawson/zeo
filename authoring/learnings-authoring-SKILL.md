@@ -5,7 +5,7 @@ description: "Use this skill whenever you file a diary entry in learnings/<strea
 
 # Authoring a learnings/ diary entry
 
-> **Teaches CLAUDE.md Rev 13 + RULING-004 (the diary disposition, SOW-54/57/58)** - synced
+> **Teaches CLAUDE.md Rev 14 (re-synced 2026-07-18: Rev 14 added §1 identity line + §5a routing pointers, no rule changes; content verified consistent) + RULING-004 (the diary disposition, SOW-54/57/58)** - synced
 > 2026-07-17. If canonical is past Rev 13 or RULING-004 is superseded and this line has not
 > moved, treat this skill as STALE and re-sync. HARVESTED from the live learnings/README.md
 > (ruled 2026-07-14) - where this skill and that README disagree, the README wins; report it.

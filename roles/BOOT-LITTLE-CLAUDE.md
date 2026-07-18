@@ -1,6 +1,6 @@
 # BOOT - LITTLE CLAUDE (STREAM)
 
-> **Teaches CLAUDE.md Rev 13** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
+> **Teaches CLAUDE.md Rev 14 (re-synced 2026-07-18: Rev 14 added §1 identity line + §5a routing pointers, no rule changes; content verified consistent)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as
 > STALE and re-sync. sow-lint grades this line automatically, with no flag.
 

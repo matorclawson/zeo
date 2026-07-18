@@ -5,7 +5,7 @@ description: "Use this skill whenever you author, revise, or close a SOW (Statem
 
 # Authoring a canonical SOW
 
-> **Teaches CLAUDE.md Rev 13** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
+> **Teaches CLAUDE.md Rev 14 (re-synced 2026-07-18: Rev 14 added §1 identity line + §5a routing pointers, no rule changes; content verified consistent)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
 
 A SOW is two parts: a **YAML frontmatter block** (structured claims a tool can parse and verify) and a **prose body** (the narrative a human reads). Write both. The frontmatter is not a summary of the prose — it is the machine-checkable *mirror* of the SOW's claims; the prose is where the real thinking lives.
 

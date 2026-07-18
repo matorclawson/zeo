@@ -103,8 +103,7 @@ record layer first (SOW-58) — the first revision landed AFTER its wording was 
 its own channel-discipline. Fold 3 carries its own valid_to: it shrinks to a pointer when
 the wrapper ships (§12 mechanize-then-compress, scheduled at birth). -->
 
-<!-- Rev 14 (2026-07-18, net +4 lines incl. changelog, §12-compliant: one paid incident, three
-pointer deltas, compression debt executed SAME REV) — TRIGGER: the 2026-07-17 Master boot
+<!-- Rev 14 (2026-07-18, net +15 lines incl. this changelog block; body +5 (identity +2, §5a +5 post-trim, compressions ±0 in lines) meeting the co-sign's ≤+5; first landing misstated +4 and body ran +7 — corrected same hour, the §12 number is measured, never estimated) — TRIGGER: the 2026-07-17 Master boot
 (SOW-71's named failure: identity unstated, roles/ undiscovered, routing reconstructed — two
 blocks burned). RULED: RULING-020 §1 (Master), zero-growth co-signed with the ≤+5 condition
 (SPARRING-COSIGN-SOW-71-72-74 §1), operator-ratified in-session. ADDED: §1 the identity line
@@ -389,9 +388,7 @@ verification doctrine depends on.
   **Fixed-name docs carry a dated doctrine-Rev header (Rev 11).** A fixed-name index — this file, a `README`, and the authoring skills (§5a) — declares in its header the CLAUDE.md Rev it encodes and the date, so a reader can tell at a glance whether the skill they loaded teaches current doctrine (else the §13 staleness disease hides in the skill's own home). Pairs with `schema_rev:`: the skill declares the Rev it teaches, each SOW the Rev it was written under, and a mismatch is a visible signal.
 
 ## §5a WHO YOU ARE → READ FIRST (the routing table; all entries sow-lint-graded, a STALE one is a visible signal)
-`roles/` (sows repo root, beside `authoring/` and `claude-md/`) holds one boot doc per role — read YOURS first:
-Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file, your doctrine).
-Filing a SOW → `authoring/sow-authoring-SKILL.md` · a RULING → `authoring/ruling-authoring-SKILL.md` · a diary entry → `authoring/learnings-authoring-SKILL.md`.
+`roles/` (sows root, beside `authoring/`/`claude-md/`), one boot doc per role, read YOURS first: Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file). Filing: SOW → `authoring/sow-authoring-SKILL.md` · RULING → `authoring/ruling-authoring-SKILL.md` · diary → `authoring/learnings-authoring-SKILL.md`.
 
 ## §6 VERIFICATION DOCTRINE (proxies fail closed; the render is the verdict)
 
