@@ -1,3 +1,5 @@
+> **SUPERSEDED-BY:** `SPARRING-COSIGN-SOW-71-72-74-2026-07-18.md` (2026-07-18). This undated draft is MISSING §2 F1 Sharpening 3 (the cosign-schema requirement) that the dated file carries (DS5-RECON-284 diff: `9a10 > Sharpening 3`). Kept for lineage per append-don't-revert; the DATED file is the authoritative cosign. Do not cite this one.
+
 ---
 genre: cosign            # EXPERIMENTAL - unknown genre, discriminator SKIPs with WARN by design
                          # (RULING-012). The WARN is intentional and visible until Master rules the
