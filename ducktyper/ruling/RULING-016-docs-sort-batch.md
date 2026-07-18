@@ -7,7 +7,7 @@ status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: sow/docs-sort/DOCS-SORT-SOW-63 SOW-64 SOW-61 SOW-66 and the DS-5 six-item nudge of 2026-07-16
 created: 2026-07-16
-updated: 2026-07-17
+updated: 2026-07-18
 landing_commit: c585d16
 binds: [all-streams, master, docs-sort]
 genre: ruling
@@ -99,3 +99,12 @@ highest leverage remaining, and this is its charter.
 repo-root-relative exact path (ducktyper/sow/...), one file per requester, comma-separated
 when plural; operator/verbal requests state 'operator directive <date>' explicitly - that is
 a legal non-path form, not a lapse. The linter check is DS's to fold into the section-2 batch.
+
+---
+## AMENDMENT A2 (2026-07-18, Master, cosigned in SPARRING-COSIGN-SOW-71-72-74) - A1s central
+closure-map deliverable is SUPERSEDED by the resolved_by field (RULING-020 s7/s8): the per-SOW,
+gate-verified resolver replaces the central map because it lives where the reader looks and
+fails closed on unverifiable claims. A1s forward-binding exact-path rule for new rulings
+STANDS unchanged and is shipped (sow-lint 0.6.0 check_requested_by). The historic closures A1
+targeted are backfilled as resolved_by entries from DOCS-SORT-SOW-73s byte-grounded
+disposition table. [BYTES-READ: this ruling incl A1, SOW-73, SOW-74, the landed cosign.]
