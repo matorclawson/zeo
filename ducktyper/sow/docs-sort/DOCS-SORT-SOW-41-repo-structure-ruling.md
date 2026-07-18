@@ -7,6 +7,7 @@ created: 2026-07-12
 updated: 2026-07-12
 supersedes: 40
 status: RULING-REQUESTED
+resolved_by: "rev: 13"
 lifecycle: ESCALATION
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows

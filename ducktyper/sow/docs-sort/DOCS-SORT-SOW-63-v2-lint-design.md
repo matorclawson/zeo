@@ -7,6 +7,7 @@ created: 2026-07-15
 updated: 2026-07-15
 supersedes: 62
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-016"
 lifecycle: DESIGN-MEMO
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows

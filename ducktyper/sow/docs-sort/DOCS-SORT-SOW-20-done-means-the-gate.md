@@ -13,6 +13,7 @@ created: 2026-07-10
 updated: 2026-07-10
 supersedes: 19
 status: RULING-REQUESTED
+resolved_by: "rev: 9"
 lifecycle: ESCALATION
 issue_first: true
 ledger:

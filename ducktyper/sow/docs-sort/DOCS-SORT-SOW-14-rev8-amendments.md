@@ -13,6 +13,7 @@ created: 2026-07-10
 updated: 2026-07-10
 supersedes: 13
 status: RULING-REQUESTED
+resolved_by: "rev: 14"
 lifecycle: DESIGN-MEMO
 issue_first: true
 ledger:

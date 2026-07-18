@@ -7,6 +7,7 @@ created: 2026-07-11
 updated: 2026-07-11
 supersedes: 28
 status: RULING-REQUESTED
+resolved_by: "rev: 12"
 lifecycle: DESIGN-MEMO
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows

@@ -5,6 +5,7 @@ created: 2026-07-11
 updated: 2026-07-11
 supersedes: 26
 status: RULING-REQUESTED
+resolved_by: "rev: 11"
 lifecycle: DECISION-RECORD
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows

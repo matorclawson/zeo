@@ -13,6 +13,7 @@ created: 2026-07-11
 updated: 2026-07-11
 supersedes: 21
 status: RULING-REQUESTED
+resolved_by: "commit: sow-lint@dd71fd0"
 lifecycle: DESIGN-MEMO
 issue_first: true
 ledger:
