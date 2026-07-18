@@ -1,0 +1,89 @@
+---
+doc: MASTER-SESSION-RECORD-2026-07-18
+authority: master
+created: 2026-07-18
+updated: 2026-07-18
+status: CLOSED - session record, filed at close per RULING-007
+genre: session-record
+---
+# Master session record - 2026-07-17/18 (successor Master, blocks MAS-BOOT-01..MAS-RECORD-25)
+
+**Created:** 2026-07-18 · **Status:** CLOSED
+
+## What landed (all pushed + containment-verified on origin/main at close)
+- RULING-017 (archive archaeology: all four SOW-69 forks ruled with the stream leans; scope
+  (b) pre-approved after a verifier-passed master/ proving run; DOCS-SORT is toolsmith not
+  historian; archive-arch is a NEW stream dir awaiting staffing).
+- RULING-016 A1 + RULING-014 A1: the requested_by closure gap COUNTED off disk - 1 of 17
+  resolves; three mechanisms (prose / wrong-slug / stale-prefix from the a0ed539 migration);
+  disposal chartered into DOCS-SORT's pointer artifact; exact-path rule binds forward.
+- RULING-018 (arch-sep closure record): five answered-in-prose questions bound to their
+  sources - SOW-h (Option 1, rev-i), SOW-35 (one commit, rev-l), SOW-39 + SOW-40 (operator
+  rulings banked rev-t sF), SOW-42 (RULING-015 ratified). No fresh adjudication.
+- RULING-019 + 008 A2 (cross-library sfx id contract): mechanical pack-namespaced ids index
+  all 1195; curation authors the meaning-token where mechanical is unusable (Sonniss median
+  96 chars); one name per sound; the SOW-03-claimed tension with 008 A1 DISSOLVED on the
+  bytes (renaming map = two nameable names; authored id + file location = one name + an
+  address). Voiceover packs ingest as sfx on merits. Increment one CLEARED.
+- MASTER-TO-SPARRING-cosign-and-fold-round-2026-07-18: cosigns requested on 014+A1, 016 A1,
+  017, 018, 019+008A2; the CLAUDE.md fold candidate list; Sparring's own three boot drifts
+  pre-opened. AWAITING Sparring's filed response.
+- Board: 40 open -> 31 open + 10 ruled-but-maybe-unread. sow-lint RED closed (7 commits
+  9d78798..44f8252 incl the octal CRITICAL fix, the board, 0.5.0 - pushed, verified).
+- roles/BOOT-MASTER rev 3 (count to 019; lessons pointed here, not restated).
+
+## Premise falsifications and self-corrections this session (counted honestly)
+- My claimed RULING-014 slug defect was CONFIRMED but my framing was TOO SMALL: the probe
+  found the stale-prefix mechanism nobody had named - 7 further rulings dead-linked by the
+  migration. The count replaced the impression.
+- Retracted my own sed block MID-TURN (MAS-BOOTPREP-22): its anchor came from a boot-doc
+  copy that f5b41b1 had revised after my copy was handed to me - editing against an unread
+  anchor, the s4 class. The no-op result was luck; the retraction was the rule.
+- RULING-018's created: date was wrong at birth (drafted 07-17, landed 07-18) - the
+  date-rollover trap; fixed as a typo-class edit on an unconsumed file, stated in the commit.
+- The MAS-RULE-14 mega-block ran fully but its paste-back was lost - a ~60-line heredoc
+  chained into lint+board+commit is past the sDELIVERY-CHANNEL comfort line even when it
+  works. Verified state by probe before acting; did not re-run.
+- Ahead/behind decorations disagreed with my running count twice; resolved by containment
+  checks, never by the decoration (sSHARED-MAIN, again).
+
+## Fleet durability audit (RULING-007) - CLOSED, one RED found and closed
+Ten repos/worktrees enumerated by script (fleet-audit-v1.sh, fail-soft, read-only). RED:
+sow-lint 7 unpushed on main - PUSHED, verified (second recurrence of this exact repo; if it
+regrows a third time, that is a friction finding for the tool's own workflow, not a lapse).
+All stream worktree heads GREEN on origin. Dispositioned-not-cleaned: brand 4 modified
+(operator working state); sovereign-agent deletions on feat/liveness-monitor (operator lane);
+editorial-design 6 actions.json (census-drift evidence, by design); guide-sweep + sfx-vault
+package-lock 1-line drifts (flagged to their resumes, diff-before-anything);
+seam-2 scratch/env.bak (rev-t sE inventory, theirs). Flag resolved: 87c185a = operator
+landing Sparring Directive 3 (character asset program - UNREAD by me, next Master should
+read it before any casting/asset adjudication).
+
+## Channel audit (mandatory)
+All decisions, ruling-requests, and findings this session are filed in the SOW/ruling chain:
+YES - every ruling the turn it was made, every amendment with [BYTES-READ], the Sparring
+round as a filed artifact. Exceptions: none. The operator's mid-session plain-language
+briefing was explanation, not decision - nothing decided there lives only in chat.
+
+## Resume pointer (the next Master's first reads)
+1. Content-address the trunk before believing this record - true at dccbfd7.
+2. sow-lint --board, read STATE.md fresh. SOW-70/71 exist(ed) in flight - SOW-71 was
+   UNCOMMITTED at my audit (sSOW-COMMIT risk; check it landed). The 6-file governance lint
+   list and learnings-authoring-SKILL arrived mid-session unread by me.
+3. OPEN with Sparring: the cosign-and-fold round at 088ef53. Spawn Sparring against it.
+4. OPEN queues: the docs-sort historical wall (~19 rows) closes via DS's closure-mapping
+   pointer, NOT per-row rulings - resist re-ruling it. llmals-hud's 4 opens + guide-sweep,
+   editorial-recon, font-infra, repo-hygiene, quackverse tracks: NOT walked this session,
+   same walk-the-chain treatment owed. Directive 3 (87c185a): READ IT.
+5. ARCH-SEP: one live question (font-fix fork b/c/e) fenced on the blast-radius grep
+   (repo-wide fontWeight 800/900, one block, never run) - in their orders via 018 s7.
+6. STILL [REQUESTED], never grounded by THREE Masters now: the harness post, R2a, the Alan
+   proposal. Locate or ask the operator - do not carry as known.
+7. EP 01 is the standing content act. quackverse repo absent on ENG-UK-0006 - its
+   durability audit is owed by whichever host holds it.
+
+*Three rulings, four amendments, one Sparring round, five arch-sep and three sfx-vault
+questions closed against their existing answers, one instrument repo pulled back from a
+single point of failure, zero fresh decisions where a banked one existed. The machine minds
+the machine. Mind the duck.*
+- Master Claude (CTO), 2026-07-18
