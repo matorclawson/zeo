@@ -117,3 +117,34 @@ disagreement on identical md5-verified paths.
 per 020 s3 + 021 s2, strictly after the backfill. F1's cosign gate ARMED (operator-ratified,
 021); reception flags build in layer 5. Board at close: 31 open, 13 ruled-maybe-unread - the
 13 are the first reception corpus, drained by natural citation, no synthetic acks.
+
+---
+## SESSION EXTENSION 2 (2026-07-18 evening - Directive 3 decomposed)
+**The operator surfaced the debt:** the Sparring character-asset drop (87c185a: Directive 3 +
+the Acting Catalog + the Rig Addendum) sat flagged UNREAD across two closes - carried as a
+resume-pointer line while chartering nothing. Read to EOF this extension (all three, 125
+lines), decomposed as RULING-022 (2f25300 = the Directive's demanded commit-SHA ack):
+- **char-assets** chartered: the three-spike ladder (trace A/B -> one nodding Rod ->
+  one caped Mator), each gate operator-eyes, ALL fleet work fenced until its spike passes.
+  First recon: bundle-weight, quackster 4-vs-11, locate SVG-CENSUS-02/DRILL-01 (cited as
+  ground, not found in sows - charter-cause-is-an-instrument applies).
+- **acting** chartered: Tier-0 (ten zero-asset techniques + physics personalities) + R-A5
+  world-breathes, one stream one table; first recon locates the real motion-primitive
+  surface (Master's grep found none under the catalog's term - the stream grounds it).
+  R-A4 animation-lib ban rides as a lint rider.
+- Sparring's four open items ruled (022 s2); Tier-1 build gated on spike 2 AND
+  post-EDITORIAL-RECON; both charters cite ruling + all three Sparring docs by path - the
+  RULING-021 receipt born with the charter. Board: 23 streams.
+**Bug scope extended (RULING-021 s4 class):** the requested_by resolver ghost-flagged
+Directive 3's real path - it resolves against SOW stems only; a ruling/-dir requester is
+legal (016 A1's own examples) and the fix should accept any repo path. To DS with the
+root-relative diagnosis.
+**The lesson, counted:** an UNREAD flag in a resume pointer is a deferral, not a
+disposition - two closes carried it and only the operator's push converted it to charters.
+If the reception machinery (021) had existed at 87c185a, the Directive's unacked state
+would have been a standing board flag on MASTER itself, not a line in prose. The mechanism
+now being built is the one that would have caught its own predecessor's gap.
+**Operator's next acts:** spawn a little Claude per charter (char-assets, acting - each
+boots per s10, reads its charter + the three Sparring docs, files SOW-01 as RECON citing
+RULING-022). Three operator gates ahead on the ladder: the A/B sheet, the nod, the caped
+Mator. Everything queues behind EP 01, per the law and per Sparring's own pricing.
