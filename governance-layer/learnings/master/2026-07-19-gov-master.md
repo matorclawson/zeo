@@ -41,3 +41,29 @@
     same session a sha-gate caught a stale downloaded charter in one line.
     The dev-loop preflight gate Sparring refined (SOW-79 guidance s5) is now
     earned; DS-6 charter s4 routes the proposal.
+
+- date: 2026-07-19
+  stream: gov-master
+  sow-ref: GOV-MASTER-SOW-02 (GM-PROBE-26 vs the RULING-032 first draft)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    An instrument documented as blind to X cannot serve as a negative witness
+    for X; board-OPEN rows proved nothing about resolver absence.
+  ground: >
+    RULING-032's first draft mapped 18 writes from board-OPEN rows; the probe
+    found 15 already carried DS-5's landed resolvers; the refuse-whole-run
+    guard stopped the wrong write at file one.
+
+- date: 2026-07-19
+  stream: gov-master
+  sow-ref: GOV-MASTER-SOW-02 (SOW-26 canary, GM-R030 run vs gm-resolved-by-v2)
+  kind: craft
+  genre: learnings
+  lesson: >
+    A superseding script re-derives EVERY embedded target list, not only the
+    part that failed; verification greps hunt the stale VALUE, not the edits.
+  ground: >
+    gm-resolved-by-v2 narrowed the write MAP but kept v1's spot-lint targets;
+    the run died on SOW-26, a file it never touched, failing a pre-existing
+    condition - the fourth anchors-from-memory instance, one family.
