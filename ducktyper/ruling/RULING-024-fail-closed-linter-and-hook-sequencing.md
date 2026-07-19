@@ -53,3 +53,25 @@ re-argued.
 dogfood - the first lifecycle is complete at every state. This rulings own reception is
 owed by DS-5s next SOW citing RULING-024; the hook it authorizes will thereafter enforce
 the very conformance this chain of findings restored.
+
+---
+## AMENDMENT A1 (2026-07-19, Master) - this ruling's own requested_by is a chimera, caught
+by the instrument it was ruling about; this amendment itself landed on the SECOND attempt
+The filed field names DOCS-SORT-SOW-79-self-lint-hole-finding-and-guidance.md. The real file
+is ducktyper/sow/docs-sort/DOCS-SORT-SOW-79-self-lint-hole-finding.md (committed cef6cb8) -
+Master inferred the slug from the SOW's sign-off line instead of reading the filename off
+disk: the RULING-014 chimera class, its author's turn. The requested_by-ghost WARN fired at
+filing and was TRUE - the first true positive after four consecutive false positives from
+the known resolver bug, and it was nearly waved through on that pattern. BANKED: a noisy
+instrument's first true positive is the one you will wave through; the false-positive
+backlog is itself a hazard, which is why the resolver-bug fix is not cosmetic.
+FILING CONFESSION, same amendment: the FIRST attempt to land this text (MAS-FIX-48) died
+silently - a failed durability-commit short-circuited the append while a later statement in
+the same block still flipped status: to AMENDED-SEE-EOF and pushed it. For ~20 minutes the
+ruling promised an amendment that did not exist as bytes: the ghost-precedent shape,
+manufactured by a multi-purpose block whose failure path was unmodeled. Third instance today
+of the gate-wiring family (the 021 lint-rc bypass; the Rev-14 estimated delta; this). The
+requested_by field stands as history per the mutable-four rule; THIS APPENDED ACT governs
+(RULING-014 s3): the requester is the real path above.
+[BYTES-READ: MAS-VERIFY-47 (ls + status), MAS-VERIFY-49 (git show 9eaa001 +1/-1; tail
+showed no amendment).]
