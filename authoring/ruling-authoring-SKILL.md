@@ -1,6 +1,6 @@
 ---
 name: ruling-authoring
-description: "Use this skill whenever you author, amend, supersede, or co-sign a RULING in the sovereignagents-sows repo (ruling/RULING-NNN-<slug>.md). Triggers: answering a stream RULING-REQUESTED escalation, closing a design round, recording a Sparring co-sign, amending a landed ruling, voiding one. Do NOT use for SOWs (sow-authoring-SKILL.md), charters (they assign work, they do not bind), or learnings (learnings/README.md)."
+description: "Use this skill whenever you author, amend, supersede, or co-sign a RULING in the sovereignagents/org repo (ruling/RULING-NNN-<slug>.md). Triggers: answering a stream RULING-REQUESTED escalation, closing a design round, recording a Sparring co-sign, amending a landed ruling, voiding one. Do NOT use for SOWs (sow-authoring-SKILL.md), charters (they assign work, they do not bind), or learnings (learnings/README.md)."
 ---
 
 # Authoring a canonical RULING

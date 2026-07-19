@@ -71,7 +71,7 @@ It computes what you most need: OPEN QUESTIONS (a request is closed by a RULING,
 stream filing a later SOW), RULED-BUT-MAYBE-UNREAD (requested_by naming a real file), and
 UNGRADED STREAMS (pre-schema, invisible to every other tool).
 
-## 4 - WHERE THINGS LIVE (sovereignagents-sows)
+## 4 - WHERE THINGS LIVE (sovereignagents/org)
 - roles/       - FLEET-WIDE, project-free. This file. One boot doc per role.
 - authoring/   - FLEET-WIDE. The authoring skills (sow, ruling). Read the ruling skill BEFORE filing.
 - claude-md/   - FLEET-WIDE. Canonical CLAUDE.md + dated snapshots. Rev 13 is current.

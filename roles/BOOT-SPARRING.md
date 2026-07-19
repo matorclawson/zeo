@@ -88,7 +88,7 @@ on your first read. The bytes are FROZEN as filed (append-dont-revert); none wer
    (one paid failure, or >=3 diary entries from >=2 streams). REINFORCE-as-is is a real verdict
    and usually the right one. Validation lands in learnings/ as COUNTS, not as new prose.
 
-## 6 - WHERE THINGS LIVE (sovereignagents-sows)
+## 6 - WHERE THINGS LIVE (sovereignagents/org)
 - `roles/`      - FLEET-WIDE, project-free. This file. BOOT-MASTER.md. One per role.
 - `authoring/`  - FLEET-WIDE. The authoring skills (sow, ruling). Read them before filing.
 - `claude-md/`  - FLEET-WIDE. Canonical CLAUDE.md + dated snapshots. Rev 13 is current.

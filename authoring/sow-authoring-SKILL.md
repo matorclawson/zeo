@@ -1,6 +1,6 @@
 ---
 name: sow-authoring
-description: "Use this skill whenever you author, revise, or close a SOW (Statement of Work) in the sovereignagents-sows repo — any file under sow/<stream>/. Triggers include: starting a new stream's SOW, filing a revision (rev-a → rev-b), recording what shipped, requesting a Master ruling, handing off to a fresh Claude, or closing out a phase. Use it whenever you write a document whose job is to record the state, claims, or plan of engineering work. It defines the canonical SOW format (YAML frontmatter + prose body) that the linter validates and the claim-verifier checks. Do NOT use for non-SOW docs (specs, guides, ADRs, runbooks — those stay in the code repo's docs/)."
+description: "Use this skill whenever you author, revise, or close a SOW (Statement of Work) in the sovereignagents/org repo — any file under sow/<stream>/. Triggers include: starting a new stream's SOW, filing a revision (rev-a → rev-b), recording what shipped, requesting a Master ruling, handing off to a fresh Claude, or closing out a phase. Use it whenever you write a document whose job is to record the state, claims, or plan of engineering work. It defines the canonical SOW format (YAML frontmatter + prose body) that the linter validates and the claim-verifier checks. Do NOT use for non-SOW docs (specs, guides, ADRs, runbooks — those stay in the code repo's docs/)."
 ---
 
 # Authoring a canonical SOW
@@ -32,7 +32,7 @@ supersedes: p             # prior rev this chains from
 status: SHIPPED           # where the work is (see status enum)
 lifecycle: CLOSEOUT-RECORD # the document's genre (see lifecycle enum) — distinct from status
 sow_repo: sovereignagents/org            # where I REPORT (this SOW's home)
-sow_worktree: /abs/path/to/sovereignagents-sows   # git-REAL path, not the /Users symlink
+sow_worktree: /abs/path/to/sovereignagents/org   # git-REAL path, not the /Users symlink
 work_repo: same-as-sow_repo               # where I CHANGE CODE — or a repo name. EXACTLY ONE (hard rule)
 work_worktree: /abs/path/to/work_repo
 branch: main
