@@ -148,3 +148,29 @@ now being built is the one that would have caught its own predecessor's gap.
 boots per s10, reads its charter + the three Sparring docs, files SOW-01 as RECON citing
 RULING-022). Three operator gates ahead on the ladder: the A/B sheet, the nod, the caped
 Mator. Everything queues behind EP 01, per the law and per Sparring's own pricing.
+
+---
+## SESSION EXTENSION 3 (2026-07-18 night - the lifecycle's first full cycle)
+**RULING-023 (the corpus migration program) completed the first end-to-end RULING-021
+lifecycle:** SOW-77 filed -> 023 ruled ACTIVE-PENDING-COSIGN (no waiver on the gate's first
+day) -> Sparring CO-SIGNED-WITH-SHARPENINGS (the MODIFY path, landed verbatim,
+schema-conformant, zero lint WARNs - the cosign genre is now machine-visible) -> 023 A1
+binds the sharpenings (sampled-at-rest/mandatory-at-use verification; NO UNRESOLVABLE
+IDENTIFIERS ever - the fabricated-citation rule imported from Sparrings ZEO audit;
+provenance dates the era; RECONSTRUCTED-UNVERIFIED governs all model-authored fields) ->
+in force. Build of --migrate CLEARED. 017 A1 records the backfill subsumption.
+**Elevated to org doctrine (023 s4):** parse-verify-before-write on every frontmatter-
+writing tool - two payers one day (DS's 18-file corruption that disguised itself as the
+target count; Masters RULING-021 YAML past its own failed lint). Fold candidate to the
+authoring skills rides Sparrings queue.
+**Measured and standing:** 543/553 SOWs need migration (migrate_check 0.8.2, tested).
+The inbox-honesty coverage line ships as a bugfix at DS-5s hand, before the migration
+window. Ghost-WARN false-positive instances now four (Directive 3, SOW-69, SOW-77 x2) -
+all real paths, the resolver bug with DS.
+**The days full ruling ledger:** 017-023 filed, 018-023 in force (017-023 minus none),
+amendments on 008/014/016x2/017/020-via-021/023; doctrine at Rev 14; the cosign schema
+practiced twice; the lifecycle proven once, end to end, same day it was ruled.
+**Operator queue at true close:** spawn char-assets + acting little Claudes (chartered,
+waiting); staff archive-arch pair (023 now gives them --migrate as their instrument once
+DS builds it); Sparring drop down to TWO items (014s bytes, 021s downward half); ARCH-SEP
+stills verdict; EP 01 above everything - unchanged all day, untouched by any of it.
