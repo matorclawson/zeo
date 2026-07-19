@@ -22,19 +22,19 @@ requested_by: governance-layer/sow/archive-arch/ARCHIVE-ARCH-CHARTER-01-marching
 ledger:
   - claim: seat-AUTHOR-first-incarnation-per-charter-A1
     state: FINDING
-    commit: self
+    commit: 74ff23f
     check: "none — orientation fact, grounded in ARCHIVE-ARCH-CHARTER-01 Amendment A1 read to EOF (bytes at 74ff23f): 'the 2026-07-19 first incarnation is seated AUTHOR under this rule.' This session is the first incarnation. Verifiable by re-reading the charter A1 section."
   - claim: hold-in-force-migrate-writes-gated-census-is-the-DoD
     state: FINDING
-    commit: self
+    commit: 74ff23f
     check: "none — gate-state read: no --promote citation-backfill RUN landing found in git log across AA-RECON-01/02 + AA-READ-05 (last-40 scan showed dc4d23c promote-move, 551dbb5 backfill-chartered, b447415 SOW-78 build-spec-received, but no green backfill-run commit). RULING-026 §4 lists it queue-position-1 'above everything', unlanded. Per charter A1 §2.1 the census is the session DoD while the gate is closed. Falsifiable: a later git log showing the transactional backfill merged green lifts the hold."
   - claim: two-distinct-darkness-classes-in-the-migration-target-corpus
     state: FINDING
-    commit: self
+    commit: 74ff23f
     check: "none — synthesis of two filed instruments read this session: STATE.md pre-schema-17 inventory (board-today, sow-lint 0.10.0 wheel-METADATA-verified) vs DOCS-SORT-SOW-77 ledger-2 / DS5-DIAG-302 (prior-session, sow-lint@022b44b). Class A = wholly-pre-schema (no frontmatter, full snapshot needed, 017 §4); Class B = schema-present-but-partially-invisible (per-file fill). NOT independently re-measured — inherited from the named instruments. Falsifiable by re-running sow-lint --board + per-stream migrate_check."
   - claim: class-A-priority-1-tier-maps-to-DT-charter-decision-blocking-piles
     state: FINDING
-    commit: self
+    commit: 74ff23f
     check: "none — cross-reference of SPARRING-SPAWN-DUCKTYPER-MASTER §4 (read to EOF at 74ff23f: 'platform 2/11, seam 5/9, d1 1/8, d2 1/8, voice-cast 0/1, T-* mostly dark') against STATE.md Class-A rows. All named piles are Class A. Charter §2.2 ranks peer-Master-flagged-decision-blocking FIRST. Inherited count, not re-measured."
 ---
 
