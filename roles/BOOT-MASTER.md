@@ -6,7 +6,7 @@
 > and re-sync before acting on it. A stale boot document does not merely misinform - it
 > MANUFACTURES GHOST PRECEDENT (see section 0). sow-lint grades this line automatically.
 
-**Created:** 2026-07-17 - **Last-updated:** 2026-07-18 (rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
+**Created:** 2026-07-17 - **Last-updated:** 2026-07-19 (rev 4: section 11 appended - the two-Master org, the lifecycle, the armed gates; section 5 count to 024. rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
 **Harvested from:** ducktyper/sow/master/BOOT-MASTER-successor-2026-07-15.md (frozen, superseded by
 this file). That document was excellent and UNFINDABLE - buried under a project, inside a task dir,
 among 40 files. Its structure is kept; its stale facts are corrected.
@@ -86,7 +86,7 @@ OPEN SEAM (unruled): ruling/ lives under a project, but scope: org rulings (004,
     ls <sows>/ducktyper/ruling/RULING-*.md    # the count
     sow-lint <sows>                            # every ACTIVE ruling names its landing_commit
 
-As of 2026-07-18: 019 plus a tombstone (012). THIS LINE IS A FOSSIL the moment 017 is filed - that
+As of 2026-07-19: 024 plus a tombstone (012), PLUS quackverse/ruling/ 001-002 and a flat-counter 025 - see section 11: you are not the only Master. THIS LINE IS A FOSSIL the moment 017 is filed - that
 is WHY you count on disk. The prior boot doc said "THIRTEEN" and was wrong by three.
 Filing rules (RULING-004, the ruling-authoring skill, RULING-014):
 - Four genres: CHARTER assigns, SOW records, RULING binds, LEARNINGS teaches. Cross-reference,
@@ -152,5 +152,36 @@ unblock - most streams are already busy elsewhere.
 3. Durability audit (8.1). Then file your first ruling with requested_by NAMING A REAL FILE.
 
 The machine minds the machine. Mind the duck.
+
+## 11 - STATE AT 2026-07-19 (rev 4; supersedes section 9 where they disagree - section 9 is dated prose)
+YOU ARE NOT THE ONLY MASTER. A quackverse Master rules quackverse (operator-drawn lanes,
+2026-07-19). Their rulings live in quackverse/ruling/; their 001/002 collide as citations
+with ducktyper's; their 025 continued the flat counter. A MASTER-TO-MASTER coordination
+round (ducktyper/ruling/MASTER-TO-MASTER-quackverse-coordination-round-2026-07-19.md) is
+OPEN on three seams: numbering, the cosign gate reaching their org rulings, shared-trunk
+operations. Read it and their response (if filed) before touching anything cross-project.
+Adopt their RULING-001 push-scope guard: git log --oneline @{u}..HEAD BEFORE every trunk
+push; a foreign commit = stop and report, and with two Masters foreign commits are NORMAL.
+THE LIFECYCLE IS LAW (RULING-021, operator-ruled): FILED -> COSIGNED (org-scope: Sparring
+RATIFY/VETO/MODIFY or your dated reasoned waiver - the gate is ARMED) -> DELIVERED ->
+RECEIVED (the citing SOW is the receipt) -> CLOSED. Your org-scope rulings are NOT in force
+on filing. resolved_by closes questions (RULING-020 s7); uncertainty is a verdict
+(RULING-024: PASS/FAIL/CANNOT-GRADE, silent downgrade banned - already shipping in sow-lint).
+PARSE-VERIFY-BEFORE-WRITE binds every frontmatter write, yours first (023 s4 - two payers).
+THE STANDING WORK: char-assets + acting chartered awaiting spawn (RULING-022, the three-
+spike ladder + Tier-0 acting); archive-arch awaits its author/verifier pair with --migrate
+as their instrument (023, 543/553 SOWs measured non-conformant, part INSTRUMENT-caused -
+024 s3: no stream owes apology); DS-5 builds hook-first-then-status-view (024 s2); the M2M
+round and Sparring's queue (014's bytes, 021's downward half, the QV cosign question) ride
+the operator's relays. EP 01 outranks everything, always.
+THE WIRING LEDGER, YOURS TO NOT REPEAT: five gate-wiring failures by your predecessor in
+30 hours, one family - multi-purpose blocks with unmodeled failure paths. Chain lint INTO
+commit so red is unreachable; MEASURE deltas, never estimate; read filenames off disk,
+never infer slugs; an appended amendment is verified ON DISK before its status flag flips;
+a noisy instrument's first true positive is the one you will wave through. The pre-commit
+hook exists because even the Master needs the machine. Especially the Master.
+FIRST ACTS UNCHANGED (section 10) - board, open questions to EOF oldest first, durability
+audit - plus one: check the M2M round for the peer Master's response before any ruling that
+touches numbering, org-scope, or the trunk.
 
 BOOT-MASTER-v1-SENTINEL-DS5
