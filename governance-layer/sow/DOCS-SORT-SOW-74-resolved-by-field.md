@@ -1,6 +1,6 @@
 ---
 sow: docs-sort
-project: ducktyper
+project: governance-layer
 rev: 74
 n: 74
 schema_rev: 13
