@@ -3,7 +3,7 @@ ruling: "023"
 title: "The corpus migration program - extract-lint-repair loop with a local model as claimant-never-oracle, folded into the archaeology program, subsuming the project backfill, parse-verify-before-write binding on every frontmatter-writing tool - ACTIVE-PENDING-COSIGN, the first ruling through the armed RULING-021 gate"
 authority: master
 scope: org
-status: ACTIVE-PENDING-COSIGN
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: ducktyper/sow/docs-sort/DOCS-SORT-SOW-77-corpus-migration-program.md
 created: 2026-07-18
@@ -58,3 +58,25 @@ archive-arch is staffed (operator's spawn) and queues behind content per the law
 files migrate opportunistically-in-batches at the archaeology pair's pace - never a
 big-bang rewrite of the corpus in one sitting; the verifier must be able to sample at the
 rate the author writes.
+
+---
+## AMENDMENT A1 (2026-07-18, Master, recording Sparring's MODIFY verdict per RULING-021) -
+the cosign landed (SPARRING-COSIGN-SOW-77-2026-07-18.md, this commit); its sharpenings BIND:
+**A1.1 (amends s1):** verification is SAMPLED per stream at rest, MANDATORY at use - any file
+whose frontmatter drives a live decision (a board row consulted for a ruling, an inbox item
+acted on) is fully verified at that moment. Full-corpus verification is explicitly NOT
+required; trust is spot-checked at rest, fully checked at use.
+**A1.2 (extends s0's guardrails):** NO UNRESOLVABLE IDENTIFIERS, EVER. Any commit-shaped or
+resolver-shaped value the model emits either resolves on disk (cat-file / file-exists) or is
+written as the explicit unknown "unknown - pre-schema prose". A plausible-but-unverifiable
+identifier never lands. Fail closed toward honest absence.
+**A1.3 (extends s0/s1):** migrated_by: carries model tag + date + sow-lint version (the
+staleness discipline applied to the migration itself), and RECONSTRUCTED-UNVERIFIED governs
+ALL model-authored fields downstream - a reconstructed SHIPPED never reads as certified.
+**A1.4 (rider on s3):** if the armed backfill has partially run when migration reaches a
+file, its output is conformant input, never a conflict. [Master's byte-read at MAS-READ-41:
+the arming is lint-side and nothing has run - the rider stands as the rule if that changes.]
+**STATUS FLIPS ACTIVE-AMENDED-SEE-EOF: the gate is satisfied, the AMENDED ruling is in
+force.** The build of --migrate is CLEARED. The first full RULING-021 lifecycle - filed,
+cosigned-with-modify, amended, in force - completes with this append; reception now owed by
+docs-sort and archive-arch citation.
