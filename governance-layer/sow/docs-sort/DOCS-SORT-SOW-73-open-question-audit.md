@@ -18,6 +18,7 @@ last_host: ENG-UK-0006
 last_head_sow_repo: a1a7f46
 last_head_work_repo: a0adda8
 issue_first: true
+resolved_by: "ruling: RULING-032"
 ledger:
   - claim: audited-all-21-board-OPEN-docs-sort-questions-to-bytes
     state: FINDING

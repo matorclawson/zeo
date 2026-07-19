@@ -18,6 +18,7 @@ last_host: ENG-UK-0006
 last_head_sow_repo: 2a22ba0
 last_head_work_repo: 5a08b61
 issue_first: true
+resolved_by: "ruling: RULING-020"
 ledger:
   - claim: requested_by-gate-shipped-layer-1-of-the-A1-charter
     state: SHIPPED

@@ -18,6 +18,7 @@ last_host: ENG-UK-0006
 last_head_sow_repo: 9bfe36d
 last_head_work_repo: 9bfe36d
 issue_first: true
+resolved_by: "ruling: RULING-020"
 ledger:
   - claim: learnings-skill-shipped-third-genre-now-gated
     state: SHIPPED

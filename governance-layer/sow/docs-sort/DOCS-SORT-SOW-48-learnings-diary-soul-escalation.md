@@ -1,5 +1,6 @@
 ---
 sow: docs-sort
+project: governance-layer
 rev: 48
 n: 48
 schema_rev: 12
@@ -17,6 +18,7 @@ last_host: riverar
 last_head_sow_repo: 9697152
 last_head_work_repo: 9697152
 issue_first: true
+resolved_by: "ruling: RULING-004"
 signoffs_required:
   - Master
   - Sparring
