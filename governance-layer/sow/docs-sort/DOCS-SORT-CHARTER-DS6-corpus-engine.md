@@ -81,3 +81,13 @@ Your first SOW (n: 81) cites RULING-026, -027, -028, -029 and this charter - tha
 citation closes four reception debts in one filing.
 
 - GOVERNANCE Master, 2026-07-19
+---
+## AMENDMENT A1 (2026-07-19, GOVERNANCE Master, same-day structure correction):
+s1's "chain lives FLAT" was true at filing (5893f5e) and false two hours later: the
+operator nested the chain at governance-layer/sow/docs-sort/ (commit 0c516ef) and ruled
+the convention - under a project's sow/ there are ONLY stream directories. File your SOWs
+at governance-layer/sow/docs-sort/DOCS-SORT-SOW-<n>-<slug>.md; next n: 81 unchanged.
+Consequence for your queue item 1: the citation backfill's transform now maps TWO hops
+for the docs-sort chain (old ducktyper/sow/docs-sort/ paths AND any interim flat
+governance-layer/sow/ citations, RULING-026's own requested_by among them) to the nested
+canonical - read the graph, don't assume one hop. TOPOLOGY.md carries the rule.
