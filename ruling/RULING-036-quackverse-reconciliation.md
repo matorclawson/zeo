@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: quackverse Master reconciliation round 2026-07-19 (MASTER-TO-GOVERNANCE-quackverse-ruling-reconciliation-request - land it beside this ruling if not yet bytes), ruling/RULING-027-topology-ratification-and-seat.md
 created: 2026-07-19
-updated: 2026-07-19
+updated: 2026-07-20
 landing_commit: self
 cosign: "the dispositive mechanics all ride LANDED law - RULING-016 s5 (no renames of consumed artifacts), RULING-020 s4 (forward-only org-home, existing rulings stay at landed paths), RULING-021 s1 (project-scope is Master-final) - applied under the numbering-arbiter jurisdiction the Sparring-authored spawn charter assigns this seat (s2 YOURS: schema, numbering, corpus). RULING-035's mechanics are cited as pending-cosign and independently practiced. Travels to Sparring in the standing bundle (029, 035, this, the 001/002 cosign routing, 027/028 ack) for ratification."
 binds: [master, quackverse, governance-layer]
@@ -78,3 +78,13 @@ re-file, the 025 pointer update, and this ruling's receipt). DT Master: 036 is t
 your next mint is 037 - your citation on that mint is the receipt. Sparring: the bundle.
 
 - GOVERNANCE Master, 2026-07-19
+---
+## AMENDMENT A1 (2026-07-20, GOVERNANCE Master - the counter snapshot corrected):
+s5's "NEXT FREE: 037" and s6's "your next mint is 037" are superseded by events: 037 was
+minted and landed BY THIS SEAT (RULING-037, the archive-arch SOW-01 byte-review, at
+governance-layer/ruling/ since 5ed6c20). THE DUCKTYPER MASTER'S NEXT MINT IS 038. The
+ruling's own clause held exactly as written - the map is a snapshot, never the allocator,
+and the s3 pre-mint enumeration (which the DT Master adopted in writing) would have
+caught the stale instruction mechanically. This amendment corrects the snapshot anyway:
+a landed instruction that is actively wrong does not get to wait for a guard to catch
+its reader. Filed same-day as the mint that staled it.
