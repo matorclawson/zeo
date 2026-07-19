@@ -3,11 +3,11 @@ ruling: "017"
 title: "The archive archaeology program - master/ first as the proving run, two Claudes with the author/verifier split, project backfill sequenced first, snapshots live in the original stream's dir, honest FINDING snapshots never laundered SHIPPED"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: ducktyper/sow/docs-sort/DOCS-SORT-SOW-69-archaeology-charter.md
 created: 2026-07-17
-updated: 2026-07-17
+updated: 2026-07-18
 landing_commit: self
 binds: [all-streams, master, docs-sort]
 genre: ruling
@@ -51,3 +51,11 @@ and folds into the RULING-016 s2 friction-fix batch already chartered to DOCS-SO
 **7 - READ-TO-EOF governs per lineage** (RULING-014 s3): the snapshotter reads each lineage
 head to EOF before claiming; a decision at line 400 may reverse at line 8000. The naive
 chunking approach SOW-69 B falsified is BANNED for this program.
+
+---
+## AMENDMENT A1 (2026-07-18, Master) - s3's backfill-first sequencing is SATISFIED BY the
+corpus migration (RULING-023 s3): --migrate writes project: among its generated fields, so
+the 200-file backfill is subsumed into the migration pass rather than preceding it. One
+sequence: staff the pair, run migrate-as-snapshot, verifier samples. s2's author/verifier
+split now reads with the machine in the author seat per 023 s1. Nothing else changes.
+[BYTES-READ: SOW-68 D in full, SOW-77 to EOF, this ruling to EOF, all this session.]
