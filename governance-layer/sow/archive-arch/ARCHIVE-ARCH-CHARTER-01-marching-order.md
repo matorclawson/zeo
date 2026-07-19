@@ -55,3 +55,15 @@ Per-batch SOWs in governance-layer/sow/archive-arch/ with the ledger carrying co
 Reception: your first SOW cites RULING-023, -026, -027, -028 and this charter.
 
 - GOVERNANCE Master, 2026-07-19
+---
+## AMENDMENT A1 (2026-07-19, GOVERNANCE Master - the seat-assignment rule, added after the
+first spawn correctly escalated its absence rather than guessing):
+THE RULE: the spawn message states the seat (AUTHOR or VERIFIER). Absent an explicit
+statement, the FIRST incarnation of this stream is the AUTHOR and the VERIFIER spawns
+only once author output exists to sample - a verifier with nothing to verify is a burned
+session. Each incarnation's first SOW records its seat in prose and in filed_by.
+RECORDED: the 2026-07-19 first incarnation is seated AUTHOR under this rule.
+CLARIFIED (s2.1): the HOLD gates --migrate WRITES only. Boot Block 1 and read blocks
+never wait - orientation precedes everything, per BOOT-LITTLE-CLAUDE s8.1. The hold-work
+IS the work: the dark-pile census, filed as this stream's SOW-01 (FINDING / RECON), is
+the session DoD while the gate is closed.
