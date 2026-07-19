@@ -106,3 +106,15 @@ commit that carries THIS amendment; the record is corrected forward, history unr
 Two mechanizations adopted from the failure: anchors are verified against on-disk line
 structure, and multi-block sequences gate on a marker FILE the next block tests, never on
 a prose instruction.
+---
+## AMENDMENT A2 (2026-07-19, GOVERNANCE Master, register correction after the live test):
+s5's defect-(e) diagnosis is FALSIFIED AS SUFFICIENT: the landing-frontmatter completion
+landed (b59e7a7) and the file STILL grades "skipped (no frontmatter)" (GM-AMEND-11 [9],
+middle run). The landing field was a real gap for the gate's semantics but not the
+visibility cause - the discriminator cannot parse this file's frontmatter at all. The
+parse defect is queued to the DS-6 toolsmith with a reproducer (DS-6 charter s3.2),
+outranking everything but the citation backfill. s5's banner note also resolves: the
+"v0.4" is a stale CLI banner constant (wheel METADATA verified 0.10.0 at GM-REPAIR-04)
+- a label bug, not the stale-binary class; DS-6 charter s3.3. Lesson filed with the
+correction: a repair is not a diagnosis confirmed until the live test reruns - the
+Rev 4-to-5 scar, paid again at the register layer, caught same-session.
