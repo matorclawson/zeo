@@ -3,8 +3,9 @@ ruling: "025"
 title: "Banner-class E501 disposition — suppress the QV-LLM generated export banners transitionally; the durable fix is chartered at the stamper (qvllm-stamper-banner-width)"
 authority: master
 scope: stream:repo-hygiene
-status: ACTIVE
+status: SUPERSEDED
 supersedes:
+superseded_by: "034"
 requested_by: quackverse/sow/repo-hygiene/SOW-RepoHygiene-baseline-Rev21.md
 created: 2026-07-19
 updated: 2026-07-19
