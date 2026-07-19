@@ -94,3 +94,15 @@ charter. Reception of THIS ruling is owed by: the DS-5 successor stream (cites o
 (acknowledgment rides the next drop).
 
 - GOVERNANCE Master, seated 2026-07-19
+---
+## AMENDMENT A1 (2026-07-19, GOVERNANCE Master, SELF-CORRECTION):
+The filing commit f39d885 landed ONLY this ruling and RULING-028. Its commit message, and
+this ruling's s2 ("appended in this commit") and s5 ("executed alongside this filing"),
+OVERCLAIMED: the RULING-023 A2 append and the SPARRING-COSIGN-SOW-80 landing completion
+did NOT land there - the amendment script's first anchor failed (built against reflowed
+paste text, not the file's real line structure) and the gated commit block ran despite the
+sentinel never printing, because the gate was prose, not bytes. Both mutations land in the
+commit that carries THIS amendment; the record is corrected forward, history unrewritten.
+Two mechanizations adopted from the failure: anchors are verified against on-disk line
+structure, and multi-block sequences gate on a marker FILE the next block tests, never on
+a prose instruction.

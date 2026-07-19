@@ -6,7 +6,8 @@ verdict: CO-SIGNED-ALL-FOUR-FORKS-WITH-ONE-SHARPENING
 attestation: direct on doctrine and design; consistency-level where RULING-023 and the citation-count are relayed not byte-read
 created: 2026-07-19
 updated: 2026-07-19
-landing_required: true
+landing_commit: 79ffc92
+filing_note: "landing frontmatter completed 2026-07-19 by GOVERNANCE Master per RULING-020 s5 schema and RULING-027 s5 - the defect-e repair: the file landed at 79ffc92 per RULING-026 cosign field but its landing_commit was never written, leaving the cosign invisible to the armed gate. Frontmatter-only write, sanctioned class; body untouched."
 ---
 # SPARRING CO-SIGN — SOW-80: the corpus engine, the promotion, the rebrand, the new master
 

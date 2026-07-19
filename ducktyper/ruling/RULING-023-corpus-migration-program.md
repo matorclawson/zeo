@@ -7,7 +7,7 @@ status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: ducktyper/sow/docs-sort/DOCS-SORT-SOW-77-corpus-migration-program.md
 created: 2026-07-18
-updated: 2026-07-18
+updated: 2026-07-19
 landing_commit: self
 cosign: "REQUIRED before in-force per RULING-021 (org-scope, no waiver - the gate does not get waived on its first day). Travels to Sparring with 014's bytes and 021's downward half. Sparring verdicts: RATIFY / VETO / MODIFY."
 binds: [all-streams, docs-sort, archive-arch, master]
@@ -80,3 +80,14 @@ the arming is lint-side and nothing has run - the rider stands as the rule if th
 force.** The build of --migrate is CLEARED. The first full RULING-021 lifecycle - filed,
 cosigned-with-modify, amended, in force - completes with this append; reception now owed by
 docs-sort and archive-arch citation.
+---
+## AMENDMENT A2 (2026-07-19, GOVERNANCE Master, ratifying SPARRING-MEMO-ORG-TOPOLOGY-02 s4
+per RULING-027 s2 - Sparring-authored content, gate satisfied at filing):
+**A2.1 (extends s1/A1.3):** --migrate emits identity-block fields at CURRENT canonical
+values from the TOPOLOGY-02 s2 fact table (sow_repo: sovereignagents/org, correct worktrees
+and remotes), never copied forward from stale originals.
+**A2.2 (extends A1.2):** migrate_check FAILs a schema-era file whose sow_repo names a
+retired repo. The fact table is the resolver list - the no-unresolvable-identifiers rule
+now covers repo names. Pre-schema prose bodies keep old-path prose untouched (machine
+surface updates; history bytes never - TOPOLOGY-02 s3, ratified).
+**A2.3:** migrated_by provenance (A1.3) dates the path vintage for free; no new field.
