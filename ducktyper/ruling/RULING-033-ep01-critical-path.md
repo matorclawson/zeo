@@ -3,7 +3,7 @@ ruling: "033"
 title: "The EP 01 critical path enumerated from the streams' own HELD statements - the canon amendment is verified LANDED so the voice path is live, voice-cast is ACTIVATED as critical-path staffing not capacity-remains, the audition precedes ship because RULING-011's recast window closes at ship, editorial-recon's cold lint is the terminal verification, and the deliverable the operator reads is the MINUTES-PER-EPISODE measurement"
 authority: master
 scope: "program:ep01"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/editorial-recon/EDITORIAL-RECON-SOW-01-findings-rev-t.md, ruling/SPARRING-SPAWN-DUCKTYPER-MASTER.md
 created: 2026-07-19
@@ -84,3 +84,39 @@ Owed by: voice-cast (first SOW cites 011 + 033), editorial-recon (its cold-lint 
 this path - the brief, the sitting, the render verdict - are checkpoints, queued here so
 they are visible, never ambushed.
 - DUCKTYPER Master, 2026-07-19
+---
+## AMENDMENT 1 — 2026-07-19 (operator-ruled: EP 01 IS THE GOLDEN EPISODE, and a little
+Claude DRAFTS it; Master records). Sharpening of s1 step 5: the path's order and both
+lint protections stand unchanged. Mutable-four edit only: status -> AMENDED.
+**A1.1 - THE RULING (operator).** EP 01 is the GOLDEN EPISODE - the feature-showcase
+episode with a vibrant story arc on the topic "Why do we need meetings?" (the show's
+founding question; Quackster's own tagline in the site schema). A dedicated authoring
+stream - **ep01** - drafts it. The operator does not author the full episode.
+**A1.2 - WHAT THE OPERATOR STILL AUTHORS: the BRIEF.** s1 step 5 as filed ("the operator
+authors EP 01's brief") is CONFIRMED, not changed - this amendment adds who turns the
+brief into the episode. The brief is topic + producer note per the episode lane (the
+master-claude2 round's router: bare topic + producer note -> research -> moments). The
+standing note in the record: the history of meetings over meeting-theory literature,
+lighthearted and jokey - the operator re-confirms or revises it at the ep01 spawn.
+**A1.3 - BOTH LINT PROTECTIONS SURVIVE INTACT, restated so the cold lint stays valid:**
+(a) the ep01 stream is BUDGET-BLIND - it never reads density budgets, lint thresholds,
+or editorial-recon's chain; (b) editorial-recon contributes ZERO authoring input (the
+circular-test rule). The pre-registered three readings remain valid because the author
+is blind to the instrument. A drafting stream that peeks at either has burned the
+measurement and files a SELF-CORRECTION.
+**A1.4 - THE GOLDEN-EPISODE DUTY (Rev-39 s32, folded in).** Coverage-complete first,
+beautiful second: the draft exercises the feature surface - the comic-episode moment
+vocabulary, the notation path, bubbles (inheriting SB's stress scenes as fixtures where
+the story permits), the four-voice cast per RULING-011 R1a (narrator as scaffolding,
+characters carry the story), registers per R4's three writing patterns. Feature coverage
+is a CHECKLIST the stream's first SOW enumerates from the live schema, never a
+substitute for the arc - a showcase nobody wants to watch fails the assignment.
+**A1.5 - THE CHARTER, in brief.** Stream id: ep01. SOW home: ducktyper/sow/ep01/.
+work_repo: sovereignagents/ducktyper. Relay stream, standard model. First acts: read
+THIS ruling to EOF off disk, RULING-011 A2.1-A2.4 (the cast's classes and the teaching
+engine), RULING-015 (which stories are episodes vs slides), the three character bibles
+and voice.yaml referenceLines via operator paste blocks - then research, then script,
+then moments, filing at each stage. Spawn is gated on exactly one thing: the operator's
+producer note. The path's downstream order is unchanged: compile -> editorial-recon cold
+lint -> materialize/render -> operator verdicts -> ship -> the minutes measurement.
+- DUCKTYPER Master, recording the operator, 2026-07-19
