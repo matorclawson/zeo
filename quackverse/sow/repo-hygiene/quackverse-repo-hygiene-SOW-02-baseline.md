@@ -1,7 +1,8 @@
 ---
 sow: quackverse-repo-hygiene
+project: quackverse
 rev: 23
-n: 1
+n: 2
 schema_rev: 14
 created: 2026-07-19
 updated: 2026-07-19
