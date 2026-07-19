@@ -3,7 +3,7 @@ ruling: "024"
 title: "The enforcement instrument speaks its uncertainty - PASS FAIL CANNOT-GRADE as three first-class verdicts, silent downgrade banned, the pre-commit hook builds first then the status view, the 543 reframed as part instrument-caused - ruled with Sparrings guidance adopted whole"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: ducktyper/sow/docs-sort/DOCS-SORT-SOW-79-self-lint-hole-finding-and-guidance.md
 created: 2026-07-19
