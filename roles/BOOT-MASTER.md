@@ -41,7 +41,7 @@ WHERE THE SOWS REPO IS - and YOU ARE ALMOST CERTAINLY NOT IN IT. A Master's term
 starts wherever the operator left it, which is usually a work repo (platform, sow-lint, ...),
 never sows. Do not hunt for it; it is at:
 
-    /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows      # host ENG-UK-0006
+    /Users/riverar/repos/profrodai/sovereignagents/org      # host ENG-UK-0006
 
 CLAUDE.md section 1's Boot Block 1 still runs FIRST - a perfect block in the wrong place is
 worse than no block. But you do not need to grep siblings to find sows: use the path above,
@@ -51,7 +51,7 @@ THE TOOL IS INSTALLED. `sow-lint` is a uv tool on PATH (v0.5.0). It needs NO rep
 NO uv, and NO flags - it walks UP from the path you give it to find claude-md/CLAUDE.md,
 authoring/*SKILL.md and roles/BOOT-*.md by itself. From any directory on the machine:
 
-    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
+    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/org
 
 That one command regenerates STATE.md and prints the fleet's shape. It grades this boot doc's
 own currency first (governance-docs-first): if the line at the top of this file has gone stale

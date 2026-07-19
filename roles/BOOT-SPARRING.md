@@ -28,11 +28,11 @@ through the strategy layer.
 ## 2 - YOUR FIRST ACT: READ THE BOARD, DO NOT REBUILD IT
 The sows repo is at (host ENG-UK-0006), and you are almost certainly NOT in it:
 
-    /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
+    /Users/riverar/repos/profrodai/sovereignagents/org
 
 `sow-lint` is a uv tool ON PATH (v0.5.0). No repo, no cd, no uv, no flags. From anywhere:
 
-    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
+    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/org
 
 It regenerates STATE.md whole from every SOW s frontmatter and prints the fleet s shape: open
 questions, ruled-but-maybe-unread, ungraded streams. It grades THIS document s currency first.

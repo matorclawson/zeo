@@ -31,7 +31,7 @@ updated: 2026-06-24       # ISO date, last touched (§13)
 supersedes: p             # prior rev this chains from
 status: SHIPPED           # where the work is (see status enum)
 lifecycle: CLOSEOUT-RECORD # the document's genre (see lifecycle enum) — distinct from status
-sow_repo: sovereignagents-sows            # where I REPORT (this SOW's home)
+sow_repo: sovereignagents/org            # where I REPORT (this SOW's home)
 sow_worktree: /abs/path/to/sovereignagents-sows   # git-REAL path, not the /Users symlink
 work_repo: same-as-sow_repo               # where I CHANGE CODE — or a repo name. EXACTLY ONE (hard rule)
 work_worktree: /abs/path/to/work_repo

@@ -28,7 +28,7 @@ have been necessary. The rule is now cheaper to follow than to skip. There is no
 
 ## 2 - THE BOARD SHOWS YOUR STREAM, AND YOUR OPEN QUESTIONS
 
-    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
+    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/org
 
 That regenerates STATE.md at the sows root: every stream, its latest SOW, status, and the fleet s
 OPEN QUESTIONS. Use it to see whether YOUR ruling-request is still open, or was ANSWERED and you
@@ -38,7 +38,7 @@ is true. NEVER cite a board row as proof in a SOW. Walk the chain.
 ## 3 - WHERE THINGS LIVE, AND WHERE YOUR OUTPUT GOES
 Sows repo (host ENG-UK-0006) - you are almost certainly NOT in it:
 
-    /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
+    /Users/riverar/repos/profrodai/sovereignagents/org
 
 - `roles/`      - FLEET-WIDE. This file, BOOT-MASTER.md, BOOT-SPARRING.md. One per role.
 - `authoring/`  - FLEET-WIDE. The authoring skills. READ sow-authoring-SKILL.md BEFORE you file.
