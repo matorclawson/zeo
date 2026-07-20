@@ -16,3 +16,23 @@
     operator received - AA-DIAG-17 [4] showed Downloads still read commit: self. Same
     disease, two layers: verify the ground the instrument claims, not the instrument's
     green. Gate added: content-addressed-commit assertion in the parse-verify (AA-FIX-15).
+- date: 2026-07-20
+  stream: archive-arch
+  sow-ref: SOW-02 / RULING-040 s2 (echoes RULING-037 A1 misfiling; sows@97999df)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    An amendment SHARPENS an existing decision; it never MAKES a new one. A verdict
+    filed inside another ruling's amendment is unfindable to the request-answer loop -
+    no requested_by names the asking artifact there, so the board can never see the
+    request as answered. A new decision takes a new RULING number whose requested_by
+    names the asking path; amendments carry sharpenings, corrections, echoes - never
+    verdicts.
+  ground: >
+    RULING-037 A1 recorded this seat's stand-down verdict first, AS AN AMENDMENT
+    (RULING-004 amend/supersede rule violated). Caught by the operator; RULING-040
+    re-filed it as its own numbered ruling with requested_by naming SOW-02 by path,
+    A1 left as a dated echo (append-don't-revert). Same disease as commit: self and the
+    download-staleness miss earlier this session, one register up: the machine-findable
+    FORM of a thing is what makes it exist to the fleet - a verdict the loop cannot find
+    is a verdict that was not filed, exactly as a decision made in chat was not decided.
