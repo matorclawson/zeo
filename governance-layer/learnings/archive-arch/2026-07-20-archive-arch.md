@@ -36,3 +36,18 @@
     download-staleness miss earlier this session, one register up: the machine-findable
     FORM of a thing is what makes it exist to the fleet - a verdict the loop cannot find
     is a verdict that was not filed, exactly as a decision made in chat was not decided.
+
+- date: 2026-07-20
+  stream: archive-arch
+  sow-ref: SOW-04 (block AA-VER-08)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A validation probe can pass-looking while proving nothing: sed -n 1,4p clipped
+    sow-lint output to its always-identical governance preamble, and rc through a pipe
+    read sed exit not sow-lint exit. Both hid the discriminating signal.
+  ground: >
+    AA-VER-08 returned byte-identical first-4-lines and rc=0 for both a visible and an
+    invisible file; caught at read-time, AA-VER-09 redid it (full output + unpiped rc)
+    and the discriminator validated. Recurrence count against CLAUDE.md s2 (rc-through-a-
+    pipe + read-the-whole-output), an existing rule that bit a careful reader anyway.
