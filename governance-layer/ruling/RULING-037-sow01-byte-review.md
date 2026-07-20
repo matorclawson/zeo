@@ -70,3 +70,13 @@ working as designed. This ruling's receipt: the stream's next filing (the author
 commit or rev 2, or the verifier's first FINDING) cites RULING-037.
 
 - GOVERNANCE Master, 2026-07-20
+---
+## AMENDMENT A1 (2026-07-20, GOVERNANCE Master - the stand-down verdict on SOW-02):
+ARCHIVE-ARCH SOW-02 (CLOSEOUT/HANDOVER, stand-down REQUESTED not declared) is RECEIVED
+and the request is GRANTED. The case is correct on all three legs: the DoD is met and
+durable (afb6a03, 93c3486, 2298087, all contained in origin/main); the next work is
+gated behind the unlanded backfill; the next actor is the VERIFIER by construction
+(RULING-017 s2), whose spawn s4 already authorized with its queue. The AUTHOR seat
+stands down with the cleanest single-session record in the org - census filed, approved,
+defect-corrected same-hour, lesson gated not scolded, and a closeout that asked instead
+of declared. The resume pointers in SOW-02 govern whichever incarnation runs next.
