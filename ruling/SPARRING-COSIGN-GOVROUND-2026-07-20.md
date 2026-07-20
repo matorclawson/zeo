@@ -1,3 +1,15 @@
+---
+genre: cosign
+cosigns: [RULING-029, RULING-035, RULING-036, RULING-039, quackverse/RULING-001, quackverse/RULING-002, RULING-027, RULING-028]
+authority: sparring
+verdict: "duplicate landing of the governance bundle cosign - see superseded_by"
+status: SUPERSEDED
+superseded_by: SPARRING-COSIGN-GOVERNANCE-BUNDLE-2026-07-20.md
+created: 2026-07-20
+updated: 2026-07-20
+landing_commit: 45edadc
+filing_note: "frontmatter completed 2026-07-20 by the GOVERNANCE Master (the sanctioned class, RULING-027 s5 precedent): this raw relay landing (45edadc) preceded the canonical frontmattered landing (1be96fa) by minutes; both carry the identical verbatim Sparring body; this copy had no YAML and was invisible to the armed cosign gate - the defect-e class, reconciled at birth with zero consumers. The canonical machine-visible artifact is the superseded_by target; cite that one."
+---
 # SPARRING COSIGN — THE GOVERNANCE BUNDLE ROUND OF 2026-07-20
 
 **Created:** 2026-07-20 · **Last-updated:** 2026-07-20 · **Status:** ACTIVE
