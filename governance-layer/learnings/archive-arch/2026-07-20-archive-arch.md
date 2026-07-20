@@ -51,3 +51,19 @@
     invisible file; caught at read-time, AA-VER-09 redid it (full output + unpiped rc)
     and the discriminator validated. Recurrence count against CLAUDE.md s2 (rc-through-a-
     pipe + read-the-whole-output), an existing rule that bit a careful reader anyway.
+
+- date: 2026-07-20
+  stream: archive-arch
+  sow-ref: SOW-04 (blocks AA-VER-06, AA-VER-09)
+  kind: craft
+  genre: learnings
+  lesson: >
+    When a tool exposes no per-item query mode you reconstruct its predicate by hand,
+    and that reconstruction is an UNVALIDATED instrument until you A/A it against the
+    tool's own aggregate boundary before any count it produces supersedes a prior one.
+  ground: >
+    sow-lint 0.10.0 has no per-file visibility mode (AA-VER-06), so the Class-B invisible
+    count rested on a hand-written has_frontmatter predicate. AA-VER-09 A/A-diagnosed it
+    against the tool's own skipped-no-frontmatter boundary - a known-visible file must
+    grade, a known-invisible file must skip - before 135/47 filed as superseding
+    DS5-DIAG-302. Reusable for the Class-A A1.1 sampling next.
