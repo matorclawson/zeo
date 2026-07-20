@@ -3,11 +3,11 @@ ruling: "042"
 title: "Retire the QV-LLM annotate generator — the header class's source, so the RULING-034 retirement is durable rather than transitional"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: VOIDED
 supersedes:
 requested_by: quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-04-header-class-retire-shipped.md
 created: 2026-07-20
-updated: 2026-07-20
+updated: 2026-07-19
 landing_commit: self
 binds: [repo-hygiene, quackverse]
 genre: ruling
@@ -71,3 +71,18 @@ repo-hygiene Chesterton-fences the `annotate` target (grep for callers, confirm 
 retirement as now DURABLE (source gone). With this landed, RULING-034's open dependency is closed
 and the header class is retired at both output and source. The stream then resumes its queue
 (mypy A, RULING-2 deletion, drift repair) toward `make verify` green.
+
+
+---
+
+## VOID NOTE — 2026-07-19 — duplicate of RULING-041, voided in error-correction
+
+**Authority:** master (quackverse). **Status set VOIDED** (was ACTIVE). `updated:` bumped. Body above frozen as filed.
+
+This ruling is a **byte-identical duplicate of RULING-041** (retire the QV-LLM annotate generator, same disposition, same scope `project:quackverse`, same body). Both were filed ACTIVE for one decision — RULING-041 at commit `89bd683` (first, rightful allocation), this file (RULING-042) at `15cdbfe` (the accidental re-file). Two ACTIVE rulings for one act is an incoherent record; repo-hygiene (Rev 26) correctly held execution rather than pick which binds, and escalated.
+
+**Resolution:** RULING-041 stands as the sole ACTIVE ruling for the generator retirement. This RULING-042 is VOIDED as a duplicate filed in error. It is NOT superseded (the decision did not change — 041 carries the identical, still-current decision); it is withdrawn as redundant. Cite **RULING-041** for the generator retirement, never this file.
+
+**Cause banked:** the flat-counter "highest NNN + 1" read prevents number *collisions* but not *disposition duplicates* — it produced a fresh number (042) for a decision already filed at a lower number (041). A pre-file check must also grep the ruling home for an existing ACTIVE ruling with the same title/disposition before minting, not only for a free number. Filed as a Master-layer lesson.
+
+— Master (quackverse), 2026-07-19

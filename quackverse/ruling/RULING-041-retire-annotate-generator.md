@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-04-header-class-retire-shipped.md
 created: 2026-07-20
-updated: 2026-07-20
+updated: 2026-07-19
 landing_commit: self
 binds: [repo-hygiene, quackverse]
 genre: ruling
@@ -71,3 +71,27 @@ repo-hygiene Chesterton-fences the `annotate` target (grep for callers, confirm 
 retirement as now DURABLE (source gone). With this landed, RULING-034's open dependency is closed
 and the header class is retired at both output and source. The stream then resumes its queue
 (mypy A, RULING-2 deletion, drift repair) toward `make verify` green.
+
+
+---
+
+## AMENDMENT A — 2026-07-19 — requested_by path correction (prose; the field is frozen) + sole-ACTIVE confirmation
+
+**Authority:** master (quackverse). `status` stays ACTIVE; `updated:` bumped. Body above frozen.
+
+**requested_by correction.** This ruling's frontmatter `requested_by` names
+`quackverse-repo-hygiene-SOW-04-header-class-retire-shipped.md`, which matches no SOW on disk (sow-lint
+`requested_by-ghost` WARN). The real asking SOW is
+**`quackverse-repo-hygiene-SOW-04-header-class-retired-shipped.md`** (retire**d**, one character). The
+`requested_by` field is NOT one of the four mutable-in-place fields (status, superseded_by, updated,
+landing_commit) — per the ruling-authoring spec, editing it would be a lint FAILURE, a rewrite of a
+frozen field. So the correct path is recorded HERE, in prose: the board/linter should resolve this
+ruling's request against the `retired`-spelled SOW. (A linter that matches `requested_by` should
+consult this amendment; the durable fix for the class is a corpus-wide `requested_by` currency sweep,
+routed to DOCS-SORT — post-migration many rulings carry stale SOW basenames.)
+
+**Sole-ACTIVE confirmation.** RULING-042 (a byte-identical duplicate of this ruling, filed in error at
+`15cdbfe`) is VOIDED. This RULING-041 is the sole ACTIVE ruling for the QV-LLM annotate-generator
+retirement. repo-hygiene executes citing **RULING-041**.
+
+— Master (quackverse), 2026-07-19
