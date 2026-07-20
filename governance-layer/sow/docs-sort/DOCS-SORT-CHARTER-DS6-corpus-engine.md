@@ -91,3 +91,12 @@ Consequence for your queue item 1: the citation backfill's transform now maps TW
 for the docs-sort chain (old ducktyper/sow/docs-sort/ paths AND any interim flat
 governance-layer/sow/ citations, RULING-026's own requested_by among them) to the nested
 canonical - read the graph, don't assume one hop. TOPOLOGY.md carries the rule.
+---
+## AMENDMENT A2 (2026-07-20, GOVERNANCE Master - the read-list extended):
+Your first reads (header) extend to the rulings that postdate this charter: RULING-032
+(the disposition your board fix consumes as its test corpus), RULING-035 INCLUDING A1
+(--next-ruling is your build, its spec is s3 mechanized, and A1 makes running it
+MANDATORY at mint the day you ship it), RULING-036+A1, RULING-039 (your tool's
+three-collision ground and its top-three promotion), RULING-040, and the bundle cosign
+(SPARRING-COSIGN-GOVERNANCE-BUNDLE-2026-07-20.md). Queue order unchanged: backfill,
+discriminator, --next-ruling now explicitly third.

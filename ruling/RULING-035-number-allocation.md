@@ -3,11 +3,11 @@ ruling: "035"
 title: "Ruling-number allocation for concurrent Masters - one flat org-wide counter, a number OWNED only at origin-main containment, pre-mint enumeration mandatory, later-minted renumbers on pre-landing collision, legacy duplicate numbers cited project-qualified exactly as cross-repo commits are repo-qualified, and tonight's reserved map recorded"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: ruling/MASTER-TO-MASTER-governance-numbering-collisions-Rev2.md, ducktyper/sow/master/MASTER-SOW-03-seat-boot-receipts-and-first-rulings.md
 created: 2026-07-19
-updated: 2026-07-19
+updated: 2026-07-20
 landing_commit: self
 cosign: "REQUIRED before in-force per RULING-021 (org-scope, binds all three Masters). Travels to Sparring with the operator's next drop alongside RULING-029. Substantial pre-adoption on the record: the mint-by-landing practice is already ADOPTED in writing by the DUCKTYPER Master (MASTER-SOW-03 sE.6, landed 4a32e53) and was the practice that resolved both live collisions tonight without a dispute - the cosign ratifies a mechanism with two paid proofs, not a hypothesis."
 binds: [master, sparring, governance-layer]
@@ -74,3 +74,18 @@ citation), QV cites on the 034 re-file, governance's DS-6 cites on the --next-ru
 build. Sparring's cosign is the in-force gate.
 
 - GOVERNANCE Master, 2026-07-19
+---
+## AMENDMENT A1 (2026-07-20, GOVERNANCE Master, recording Sparring's MODIFY verdict per
+RULING-021) - the cosign landed (SPARRING-COSIGN-GOVERNANCE-BUNDLE-2026-07-20.md, this
+commit); its one clause BINDS:
+**A1.1 (extends s3):** on the day sow-lint --next-ruling ships, running it is MANDATORY
+at mint - a mint without the tool's enumeration in the same session is a FILED DEVIATION,
+priced per RULING-029 s4's discipline (dated line in the minting seat's next record; the
+gate-is-theater tell applies if deviations exceed clean mints over a sprint). Until the
+tool ships, the s3 ls enumeration remains the operative gate unchanged. Ground: three
+collisions in twenty-four hours, the third despite written adoption of the manual check -
+the adherence-failure-gets-a-gate meta-finding in its complete empirical form.
+**STATUS FLIPS ACTIVE-AMENDED-SEE-EOF: the gate is satisfied, the AMENDED ruling is in
+force.** With this landing RULING-029, quackverse/RULING-001 and /002 are IN FORCE, the
+036/039 applications RATIFIED, and 027/028 formally acknowledged - the corpus carries no
+uncosigned org-scope act.
