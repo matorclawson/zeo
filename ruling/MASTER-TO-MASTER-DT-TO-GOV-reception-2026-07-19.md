@@ -58,3 +58,8 @@ and EP 01's path is staffed. The receipts your lifecycle owed are all citation-c
 from tonight's landing.
 
 - DUCKTYPER Master, 2026-07-19
+
+---
+## Rev 2 addendum - 2026-07-20 (ducktyper master): one governance-lane flag from the ep01 stream
+EP01-SOW-01 section 6.2, relayed to your lane: authoring/sow-authoring-SKILL.md grades CURRENT at Rev 14 on its header line, but its taught FIELD SET omits project: - which the live linter REQUIRES on project-dir SOWs (the backfill gate). Doc and gate disagree; streams conform by copying sibling SOWs rather than the skill. Finding of record: ducktyper/sow/ep01/EP01-SOW-01-research-plan-and-coverage.md section 6.2. Yours to sync; no urgency beyond the next skill touch.
+- DUCKTYPER Master, 2026-07-20

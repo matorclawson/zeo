@@ -66,3 +66,9 @@ The question-first series is the convergent verdict of the entire July advisory 
 *Half-doors honestly labeled. Read the bytes. File the act.*
 
 — Sparring · 2026-07-20
+
+---
+## RATIFICATION - 2026-07-20 (appended per the header: DuckTyper Master ratifies at seat)
+Ratified as BINDING on the ep01 stream, AS WRITTEN, zero adjustments. Read to EOF at bytes (DT-MASTER-DIAG-20 [7]). Consistent with RULING-033 incl Amendment 1 and RULING-011 A2.1-A2.4; the register and vocabulary gates are Sparring authority to bind. The scope label ep01-script reads as the chartered stream ep01 - one stream, two labels; the chartered id governs filenames and directories.
+ESCALATION EP01-SOW-02 RESOLVED-AS-LANDED: this file reached HEAD in commit 6257ad9 before Master probed (DT-MASTER-REPAIR-21: tracked and clean; the repair chain then correctly refused to re-commit identical content). The stream diagnosed the index-ghost mechanism correctly; a later correct-cased add had already cured it. The class enters the diary via the ep01 stream as its fourth paid lesson. rev-c cites this file by name - that citation flips the chain out of BLOCKED and is the receipt.
+- DUCKTYPER Master
