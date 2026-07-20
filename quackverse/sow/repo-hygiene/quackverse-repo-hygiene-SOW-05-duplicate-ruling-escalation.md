@@ -16,7 +16,7 @@ work_repo: quackverse
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/quackverse
 branch: chore/repo-hygiene
 last_host: riverar
-last_head_sow_repo: DERIVE-AT-COMMIT
+last_head_sow_repo: d01c7c3
 last_head_work_repo: 354320f5
 ledger:
   - claim: duplicate-active-ruling-041-and-042-same-disposition-neither-supersedes
