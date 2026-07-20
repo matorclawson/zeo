@@ -67,3 +67,18 @@
     gm-resolved-by-v2 narrowed the write MAP but kept v1's spot-lint targets;
     the run died on SOW-26, a file it never touched, failing a pre-existing
     condition - the fourth anchors-from-memory instance, one family.
+
+- date: 2026-07-20
+  stream: gov-master
+  sow-ref: GOV-MASTER-SOW-03 (RULING-040 s2; the RULING-037 A1 misfiling)
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    An amendment is never a verdict: a new decision takes a new RULING number
+    whose requested_by names the asking artifact by exact path; a verdict
+    inside another ruling's amendment is unfindable to the request-answer loop.
+  ground: >
+    The archive-arch stand-down was granted first as RULING-037 A1 (no
+    requested_by named SOW-02 anywhere); the operator caught it; RULING-040
+    refiled it machine-closably. Second stream on this lesson (archive-arch
+    filed the first at 6a84af6) - one entry short of the recurrence door.
