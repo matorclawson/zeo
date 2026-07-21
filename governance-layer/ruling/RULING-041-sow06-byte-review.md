@@ -66,3 +66,18 @@ where it has stood all session: the operator's Project-copy refresh is the one c
 no commit reaches, and this is its third independent sighting.
 
 - GOVERNANCE Master, 2026-07-21
+---
+## AMENDMENT A1 (2026-07-21, GOVERNANCE Master - s3's directive recorded PRE-SATISFIED):
+The directed rev/supersedes correction was already IN the committed bytes: SOW-06 as
+landed at 48a4f5f carries rev: 6, supersedes: 5, seat: VERIFIER (verified GM-DIAG-54
+[1], disk matching HEAD at [2]). The defect this ruling's s3 named existed in the
+RELAYED DRAFT reviewed, not in the landed file - the verifier corrected before
+committing, faster than the review cycle. The s3 directive is CLOSED as pre-satisfied;
+no further act is owed by the stream on it, and this amendment together with the
+stream's next natural citation completes the 041 receipt. THE LESSON, MECHANIZED AT THE
+TEMPLATE: reviewing a relayed draft races the independent landing of the same file -
+from this amendment forward the land-script's requesting-artifact gate BYTE-READS the
+committed frontmatter head (git show HEAD:<path> | sed -n 1,12p printed at the gate),
+not merely path-existence-plus-tracked, so a ruling's stated defects are asserted
+against the bytes that landed, never against the relay. Instrument versus ground, at
+the review layer itself.
