@@ -3,7 +3,7 @@ ruling: "048"
 title: "A durable home for stream proof-instruments — in the private org repo, NOT the public quackverse repo"
 authority: master
 scope: program:stream-tooling
-status: ACTIVE
+status: VOIDED
 supersedes:
 requested_by: quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-07-mypy-clusters-escalation.md
 created: 2026-07-21
@@ -80,3 +80,18 @@ Whoever seeds the home (a `stream-tools` stream, or an existing Master) creates
 provenance header, and documents the reference-at-use pattern. repo-hygiene continues copying its
 pinned §E diff in the interim (unblocked either way — the pin is its durable-enough home until the
 dir exists). No instrument is ever committed to `quackverse`.
+
+
+---
+
+## VOID NOTE — 2026-07-21 — mis-filed authority; re-addressed as a request to Governance + Sparring
+
+**Authority:** master (quackverse). **Status set VOIDED** (was ACTIVE). `updated:` bumped. Body above frozen as filed.
+
+This ruling was filed at the wrong authority. Its scope is `program:stream-tooling` — fleet-binding — and its disposition dictates **structure under `org/`** (a new `org/tools/stream-instruments/` directory, a placement rule binding every stream, a public/private repo boundary). Structure under `org/` is the **Governance Master's** purview, and fleet-binding architecture requires **Sparring's** co-sign. A project (quackverse) Master cannot bind either. Filing it `status: ACTIVE` with `landing_commit: self` asserted a binding a project Master does not hold — the same over-reach the Governance seat corrected on RULING-001/002 (RULING-036 §1: those calls are the seat's, not a project Master's).
+
+**The content is not withdrawn — only the authority claim is.** The proposal (stream proof-instruments get a durable, version-controlled home in the PRIVATE `org` repo, NEVER the public `quackverse` repo; seeded with the row-shift-immune diff; reference-at-use like `sow-lint`) stands as a proposal and re-addresses as `MASTER-TO-GOVERNANCE-stream-instruments-home-request.md`, routed to the Governance Master and Sparring in the standing bundle. On their ruling, a properly-authored ruling lands at their hand and this VOID tombstone points to it.
+
+**Cause banked:** a Master who FLAGS a scope-boundary concern and then files ACTIVE anyway has crossed the boundary they saw. The flag is not the safeguard; NOT filing ACTIVE is. When a disposition binds beyond the filer's layer, it files as a REQUEST to the owning layer, never as an ACTIVE ruling — the decision is theirs to land.
+
+— Master (quackverse), 2026-07-21
