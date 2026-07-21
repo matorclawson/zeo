@@ -1,91 +1,74 @@
 ---
 sow: voice-cast
 project: ducktyper
-rev: b
+rev: c
 n: 01
 schema_rev: 14
 created: 2026-07-20
-updated: 2026-07-20
-supersedes: a
-status: DESIGN
-lifecycle: DECISION-RECORD
+updated: 2026-07-21
+supersedes: b
+status: RULING-REQUESTED
+lifecycle: ESCALATION
 sow_repo: org
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org
 work_repo: ducktyper
-work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-voice-cast   # PLANNED — not yet provisioned (§10 ritual)
+work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-voice-cast
 branch: feat/voice-cast
 last_host: riverar
 last_head_sow_repo: 0afa49c
-last_head_work_repo: 5cfe8ea4
+last_head_work_repo: bb40ae91
 issue_first: true
 ledger:
-  - claim: rulings-011-033-036-read-to-eof-off-disk
+  - claim: inc1a-widen-model-enums-to-admit-coda
+    state: SHIPPED
+    commit: bc2e6b34
+    check: "make verify-full rc=0 (no-unsafe:0 error TS:0, 'System is healthy'); git diff HEAD~1 = exactly RimeModel type + 2 zod enums gaining coda, 3 files 3+/3-"
+  - claim: inc1b-adapter-branches-request-body-per-model
+    state: SHIPPED
+    commit: 43ffc1e8
+    check: "VC-INC1B-ASSERT (tsx, behavioral): arcana body JSON-identical to legacy; coda body carries timeScaleFactor=1/speedAlpha and DROPS speedAlpha/pauseBetweenBrackets/phonemizeBetweenBrackets; mapping strictly monotonic inverting. + make verify-full rc=0"
+  - claim: inc1c-fill-palette-woolsey-coda-and-recast-render-path
+    state: SHIPPED
+    commit: bb40ae91
+    check: "make verify-full rc=0. Palette: 6x woolsey/coda, 0 TODO-fill in data. profrod egbert/coda; mator pilaster/arcana; quackster astra UNTOUCHED. NOTE: this is the RENDER-path fill; 002 does NOT compile — E305 is unaffected (see finding below). No false 'done' claimed."
+  - claim: e305-is-a-wrong-path-existsSync-stub-not-audition-debt
     state: FINDING
-    commit: none-uncommitted-recon
-    check: "VC-RECON-01 §1 — RULING-011 sha adb4e04b (284L, amendments @127/187/251), RULING-033 sha a60e2054 (122L, +Amendment 1); cb0e170 & 4a32e53 --is-ancestor origin/main rc=0. RULING-036 read as relayed this session (stream-scope, Master-final)."
-  - claim: work-repo-is-ducktyper-ratified
-    state: FINDING
-    commit: none-uncommitted-recon
-    check: "VC-RECON-01 §0 (bytes live in ducktyper/{packages/voice,content/definitions}) + RULING-036 §2 (ratified; charter's sovereignagents-platform is history, not edited)"
-  - claim: slate-ids-verified-present-in-live-catalog
-    state: FINDING
-    commit: none-VC-P1-01-relay-run
-    check: "VC-P1-01 (users.rime.ai/data/voices/all-v2.json, HTTP 200): egbert FOUND @ coda/eng; pilaster @ arcana+coda/eng; woolsey @ coda/eng. Controls walnut/orion/sirius present in arcana → live data confirmed. No substitution needed."
-  - claim: egbert-and-woolsey-are-coda-only-coupling-recast-to-coda-reachability
-    state: FINDING
-    commit: none-VC-P1-01-relay-run
-    check: "VC-P1-01: egbert & woolsey exist ONLY @ coda/eng; pilaster @ arcana+coda; astra @ arcana(+). ⇒ profrod→egbert and narrator→woolsey require modelId:coda (DoD 1 becomes a hard prerequisite to 002 compile) + timeScaleFactor tempo (inverted from speedAlpha). mator→pilaster & quackster astra remain arcana-capable."
-  - claim: rime-casting-casts-five-hud-rows-with-no-yaml-home
-    state: FINDING
-    commit: none-uncommitted-recon
-    check: "VC-RECON-02 §4 — RIME_CASTING rows tool-of-the-day/feature-update/community-digest/article-spotlight/quick-tip (cove/marina) have no palette/character home; ruled by RULING-036 §3 (kept + re-scoped, not deleted)"
-  - claim: rod-config-delete-collides-with-required-vendor-enum
-    state: FINDING
-    commit: none-uncommitted-recon
-    check: "VC-RECON-02 §2 — VoiceVendorSchema z.enum(['rime','elevenlabs','openai']); loader requires a voice.yaml per character; ruled by RULING-036 §5 (stub now, sentinel deferred)"
-  - claim: narrator-has-no-filed-referenceLines
-    state: FINDING
-    commit: none-uncommitted-recon
-    check: "VC-RECON-02 §2 — profrod(3)/mator(4)/quackster(3) carry canon; narrator has none; ruled by RULING-036 §4 (auditions on the shared neutral paragraph by default)"
+    commit: none-VC-E305-DIAG-relay
+    check: "[BYTES-READ] 03-cross-validate.ts:257 calls narratorMissing(charactersDir); :891-897 = existsSync(`${charactersDir}/_shared/narrator-palette.yaml`), returns missing if absent — never parses registers/voiceIds. ls: characters/_shared/ exists (ensemble-rules.md, relationships.md) but has NO narrator-palette.yaml; real palette only ever at voices/ (git log e3fbd063). Filling TODOs cannot clear E305."
 ---
 
-# SOW — VOICE-CAST · Rev b (SOW-01) — RULING-036 applied, P1 returned, the path re-grounded
+# SOW — VOICE-CAST · Rev c (SOW-01) — increment 1 shipped on the render path; E305 falsified and escalated
 
-> **Created:** 2026-07-20 · **Last-updated:** 2026-07-20 · **Status:** `DESIGN` (lifecycle DECISION-RECORD) — forks closed by RULING-036, P1 verified, execution cleared. Supersedes the relayed rev a (Master ruled on it; it never committed — this is SOW-01's first landing, per RULING-036's requested_by note).
+> **Created:** 2026-07-20 · **Last-updated:** 2026-07-21 · **Status:** `RULING-REQUESTED` (lifecycle ESCALATION) — one fork to Master (E305 fix ownership); the stream is NOT halted (§5) and continues in-lane on the audition kit + dead-config sweep.
 
-**Receipt (RULING-036 §8 owes this).** RULING-036 read as relayed this session; RULING-011 (3 amendments) and RULING-033 (incl. Amendment 1) read to EOF off disk via VC-RECON-01/02. This rev cites all three. Rev a's recon findings stand; this rev folds the ruling's dispositions and the P1 outcome, and restates the ledger per §7.
+**Receipt.** RULING-011/033/036 remain the cited ground (rev b). This rev records increment 1 as-built and escalates a charter-cause falsification found while gating it.
 
-## A. RULING-036 dispositions, applied
-- **F1 (§2)** — `work_repo: ducktyper`, ratified. The charter's `sovereignagents-platform` is history, not edited (frontmatter carries `ducktyper`).
-- **F2 (§3)** — `RIME_CASTING`: at the sweep increment, the **character** rows are delete-if-no-consumer / derive-if-a-consumer-exists (the executing rev records which, from bytes); the **five HUD rows are kept functional and visibly re-scoped** (rename to a HUD-scoped table or a dated header note citing RULING-011 R3 + RULING-036). HUD casting *policy* is out of lane; the mechanical split is in lane. The fail-closed guard stays untouched.
-- **F3 (§4)** — the narrator auditions on the **shared neutral paragraph** by default (R1a: scaffolding needs no monologue). The operator MAY add ≤3 dated scaffolding lines (caption/transition/CTA) at sitting prep — optional, never gating, never authored by the stream.
-- **F4 (§5)** — rod → minimal inert stub + dated superseded-note now; behavioral proof is compile-green **plus** the loader still skipping rod at stage 05.6 (the skip is the check, not the stub's presence). The `video`/`none` vendor sentinel is approved-in-principle, **deferred** off the EP 01 path (taken as a final increment only if capacity remains after the sitting, else a small chartered follow-up).
-- **§6 filing flow (adopted; my rev-a branch lean withdrawn)** — SOWs land on org `main` directly: add by explicit path, flat commit message, commit through the hook, push immediately (RULING-007 durability, not a trunk-authority act). No per-stream org branch. If the hook blocks, route to Governance Master, never `--no-verify`.
-- **§7 conformance (applied)** — `FORK-OPEN` was not a ledger-state enum; those entries are now `FINDING` (the decisions live in this prose + the ruling). Increment order and the sweep-after-compile choice ratified.
+## A. What shipped (increment 1, render path) — three durable commits on feat/voice-cast
+- **1a `bc2e6b34`** — `RimeModel` type + the `character-definition.ts` and `palette.ts` zod enums admit `coda`. verify-full green.
+- **1b `43ffc1e8`** — `tts-rime.ts` branches the request body per model: coda sends `timeScaleFactor` (= 1/speedAlpha, direction inverted per Rime docs) and drops the fields Coda ignores; arcana/mist byte-identical. Proven behaviorally (VC-INC1B-ASSERT), not just compiled.
+- **1c `bb40ae91`** — narrator palette filled to `woolsey`@coda (six registers, speedAlpha kept as tempo-intent); profrod→`egbert`@coda, mator→`pilaster` (arcana), quackster `astra` untouched. verify-full green.
 
-## B. P1 outcome (VC-P1-01, operator-run with own creds; the one input the stream waited on)
-`GET users.rime.ai/data/voices/all-v2.json` → HTTP 200. **All three slate ids are real** — no substitution: `egbert` @ coda/eng, `pilaster` @ arcana+coda/eng, `woolsey` @ coda/eng. Controls (`walnut`/`orion`/`sirius`) present in arcana → live data confirmed, local registry not drifted for current casts.
+**Honesty note:** 1c is the RENDER-path fill (the studio loader reads `voices/narrator-palette.yaml`). It does **not** make `002` compile, and I do not claim it does — see B. The "smallest cut that makes 002 compile" (charter increment 1) is blocked by a compiler stub outside this stream's lane, not by anything 1a–1c did or could do.
 
-**The coupling this reveals (the material finding):** `egbert` and `woolsey` exist **only on Coda**. So:
-- profrod→`egbert` and narrator→`woolsey` require `modelId: coda`. Coda reachability (DoD 1) is therefore a **hard prerequisite on the path to `002` compiling** — `002`'s E305 is the narrator palette, and the narrator is now a Coda voice. Not a parallel increment; a gate.
-- Coda tempo is `timeScaleFactor` (>1.0 *slows*), inverted from Arcana's `speedAlpha`. The adapter must branch per model; the narrator palette's arcana-tuned `speedAlpha` values do not transfer unchanged to `woolsey`@coda. The duration-ordering probe (DoD 8) is exactly the red gate that makes this impossible to get subtly wrong.
-- mator→`pilaster` (arcana+coda) and quackster `astra` (arcana) can land on Arcana without Coda.
-- **Sitting-time operator question (not a blocker):** the ruled slate gives a *mixed-model* ensemble (Arcana: mator, quackster · Coda: profrod, narrator). Alternatives — all-Coda, or Arcana substitutes for egbert/woolsey — change what you *hear*, so they're your court at R2. Lean: use the slate as ruled (mixed model). Coda reachability is required either way, so it proceeds regardless.
+## B. The finding — E305 is a wrong-path presence stub, not audition debt (charter-cause-is-an-instrument, §3)
+The charter and RULING-011/033 diagnosed E305 as "unfilled TODO voiceIds — complete the audition." The bytes falsify that cause:
+- `packages/episode-compiler/src/stages/03-cross-validate.ts:257` emits E305 iff `speaker === "narrator" && narratorMissing(charactersDir)`.
+- `narratorMissing` (`:891-897`) is a pure `existsSync` check on `${charactersDir}/_shared/narrator-palette.yaml`. It **never parses the palette** — not registers, not voiceIds, not TODO sentinels.
+- `charactersDir` resolves to `content/definitions/characters` (orchestrator `defaultCharactersDir()`), so the compiler looks for `content/definitions/characters/_shared/narrator-palette.yaml`.
+- That file **does not exist** (`_shared/` holds only `ensemble-rules.md`, `relationships.md`). The real palette has only ever lived at `content/definitions/voices/narrator-palette.yaml` (git history: added at `voices/` in `e3fbd063`; no `_shared/` copy ever existed).
+- Therefore E305 fires for **every** narrator moment regardless of palette content, and no edit in this stream's lane (`packages/voice`, `studio/src/voice`, the yamls) can clear it. The render-side loader (`studio/cli/generate-from-ir.ts:274`) reads the correct `voices/` path — so render and compile disagree on where the palette lives, a `restructuring repo` (`5cfe8ea4`) consequence.
 
-## C. The plan, re-grounded (charter increments; the coupling folded in)
-1. **Coda reachability + palette fill + recast** — the smallest cut that makes `002` compile, now necessarily Coda-first: (a) `RimeModel` union admits `coda` (`rime-voices.ts:9`); loader + palette schema + adapter accept it; the adapter sends `timeScaleFactor` (not `speedAlpha`) on a Coda request, Coda-only params, no Arcana-only fields (charter DoD 1). (b) `narrator-palette.yaml` filled: `woolsey`@coda, six registers, tempo expressed as the model-correct knob. (c) recast: profrod→`egbert`@coda, mator→`pilaster` (arcana), quackster `astra` unchanged; rod → inert stub (F4). ⇒ `make episode-compile episode=002-loops-forever` → rc=0, behaviorally (E305 gone because the register resolves).
-2. **Audition kit (R2)** — recon `make voice-audition` (Makefile:1498) before building; per auditioned character the FILED reference lines + one shared neutral paragraph, old-vs-new, through the real pipeline, into a folder + index for a phone speaker. Narrator: neutral paragraph only (F3).
-3. **The two gates** — duration-ordering invariant (R4/DoD 8 — now doubly load-bearing given the Arcana/Coda tempo inversion) and the real-episode compile gate (R7).
-4. **Dead-config sweep + R3 disposition** — `promptMood` out of the VC-RECON-02-confirmed sites; fix `synth-or-cache.ts:14`; keep the guard header + `BRACKETED_PREFIX_REGEX`; `RIME_CASTING` character rows per F2, HUD rows kept + re-scoped.
+## C. The fork routed to Master (this is the RULING-REQUESTED payload)
+The fix is outside my charter lane (it is in `packages/episode-compiler`) or is a structural decision on the palette's canonical home — both Master's, not mine. I will not edit the compiler nor create a second palette home (a `_shared/` copy/symlink) on my own authority; a second home is the exact "one fact, one home" anti-pattern R3 fights.
 
-## D. State, method, resume
-- **No worktree exists for this stream** (VC-RECON-01 §0). Nothing has touched the engine. **Next action: the §10 provisioning ritual, one step per block** (`git worktree add ../sovereignagents-voice-cast -b feat/voice-cast origin/main`, deduped `.env`, `npm ci`, `make link-fonts`, the type-producers, `make doctor`), then increment 1.
-- **Lane** (charter): `packages/voice`, `packages/studio/src/voice`, `narrator-palette.yaml`, the four character `voice.yaml`s. Outside → escalate.
-- **Standing bans honored:** no fabricated voiceId (all three verified in the live catalog before any write); no new dependency without a checkpoint; `prosody.ts` ratified not redesigned (R4/C2); casting judged only by the operator's ears (R2).
-- **Nothing external is now waited on** — P1 returned. The plan is cleared to execute.
-- **Resume pointer:** provision the worktree → increment 1 Coda-first (union + adapter tempo branch → palette `woolsey`@coda → recast egbert/pilaster/astra + rod stub) → `make episode-compile episode=002-loops-forever` rc=0.
+**My lean:** authorize a fix to `narratorMissing` that (1) reads the real path `content/definitions/voices/narrator-palette.yaml`, and (2) actually parses it — E305 fires only when the moment's `register` resolves to a missing register **or** a TODO/empty `voiceId`. That turns a wrong-path presence stub into the behavioral check the spec intended ("refs narrator-palette.yaml"), and makes `002` compile *because the narrator genuinely resolves*, not because a file happens to exist. Whether voice-cast is cleared to make that `episode-compiler` edit, or it routes to the compiler package's owner, is Master's call.
+
+**Alternatives considered, not taken:** (a) drop a `_shared/narrator-palette.yaml` copy — clears E305 but forks the source of truth; rejected on R3 grounds unless Master rules the copy is canonical. (b) route 002's narrator lines to a character speaker — changes the episode's content to work around a compiler bug; out of lane and wrong.
+
+## D. Not halted (§5)
+E305 fences the "002 compiles" direction only. In-lane work continuing while it is ruled: recon `make voice-audition` (Makefile:1498) toward the R2 audition kit (increment 2), and the dead-config `promptMood` sweep + `RIME_CASTING` character-row disposition + rod inert stub (F4/F5, RULING-036 §3/§5). The palette-header hygiene (the stale TODO/audition-protocol comment, now that the data is filled) folds into that sweep.
 
 ## E. Channel audit
-All decisions, findings, and the P1 outcome from this session are in **this SOW**: yes. This rev is pre-self-lint at authoring; the self-lint runs on save and any finding is fixed before commit (§5). Filed under the RULING-036-prescribed name; the rev-a working draft (`voice-cast-SOW-01-design-and-forks.md`, uncommitted) is removed at save.
+All decisions, the as-built ledger, the E305 finding, and the escalation are in **this SOW**: yes. Pre-self-lint at authoring; self-lint runs on save before commit (§5). Supersedes rev b; filed under the same RULING-036-prescribed name.
 
-*— VOICE-CAST, 2026-07-20. Slate verified against the ground, the coda coupling named, the operator's ears still the court.*
+*— VOICE-CAST, 2026-07-21. Increment 1 shipped where my lane reaches; the compiler's stale-path stub named and handed up, not patched around.*
