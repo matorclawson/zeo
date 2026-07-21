@@ -82,3 +82,31 @@
     requested_by named SOW-02 anywhere); the operator caught it; RULING-040
     refiled it machine-closably. Second stream on this lesson (archive-arch
     filed the first at 6a84af6) - one entry short of the recurrence door.
+
+- date: 2026-07-21
+  stream: gov-master
+  sow-ref: GOV-MASTER-SOW-05 (RULING-047 s5; the 030 hole; 036 A1 before it)
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A map sentence without its enumeration block-id is prose, not fact: twice
+    this seat's landed counter-maps carried relay-derived claims the disk never
+    backed. Snapshots cite the enumeration that produced them or they do not
+    assert.
+  ground: >
+    039 s5 recorded 030 as ducktyper-landed; GM-ENUM-58 found no home holds it.
+    036 A1 was the first instance. RULING-047 s5 ruled the block-id requirement.
+
+- date: 2026-07-21
+  stream: gov-master
+  sow-ref: GOV-MASTER-SOW-05 (RULING-047 s3; RULING-039 s1)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    An order premised on an unconsumed window must name the window's expiry:
+    039 s1 ordered a re-file valid only while zero citations existed, a state
+    that died to a peer's next landing before the order could travel.
+  ground: >
+    voice-cast rev b (8bbf408) cited the collided 036 hours after 039 landed;
+    the DT Master correctly applied the consumed-branch instead; 047 s3
+    recorded the order overtaken-by-events.
