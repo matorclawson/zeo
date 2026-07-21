@@ -3,11 +3,11 @@ ruling: "036"
 title: "Voice-cast SOW-01 ruled - P1 routed to the operator with the slate named as an instrument, work_repo ducktyper ratified, RULING-011 R3's derived-or-deleted scoped to character rows with the HUD rows kept and visibly re-scoped, the narrator auditions on the neutral paragraph by default, rod's config stubs now with the vendor sentinel deferred, and the SOW filing flow interpreted: streams land SOWs on org main by explicit path and push immediately"
 authority: master
 scope: "stream:voice-cast"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/voice-cast/VOICE-CAST-SOW-01-recon-and-forks.md
 created: 2026-07-20
-updated: 2026-07-20
+updated: 2026-07-21
 landing_commit: self
 cosign: "not required: stream-scope, Master-final per RULING-021 s1. Section 6's filing-flow interpretation is flagged to Governance for org-wide canonization; until then it binds ducktyper streams only."
 binds: [voice-cast, master]
@@ -99,3 +99,7 @@ records the P1 outcome, and applies section 7's conformance note. The operator's
 block result is the one external input the stream now waits on; everything else in its
 plan is cleared.
 - DUCKTYPER Master, 2026-07-20
+
+---
+## AMENDMENT A1 - 2026-07-21 (ducktyper master): COLLISION RECORD per RULING-035 s4
+Collides with the governance RULING-036 (quackverse-reconciliation), landed earlier. Governance RULING-039 s1 ordered a re-file to 038 on grounds since FALSIFIED by history: the requesting SOW landed under the prescribed name (8bbf408) and the voice-cast chain cites this ruling across multiple landed revs, while 038 is itself consumed by the arch-sep ruling. RULING-035 s4 consumed-clause therefore governs: this file KEEPS bytes and number; cite it PROJECT-QUALIFIED as ducktyper/RULING-036. Symmetric amendment on the governance file requested in the M2M answer landed with this commit. Only status and updated mutate.

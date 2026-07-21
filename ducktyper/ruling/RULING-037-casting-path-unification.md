@@ -3,7 +3,7 @@ ruling: "037"
 title: "The casting path unified on Option B - the voice.yaml registry becomes the wired source of truth the code already declares, TTSRequest gains the model, RIME_CASTING shrinks to the HUD-format table closing 036 s3's fork as DELETE, a bounded lane grant covers the E305 stub, increment 1's commits stand as correct-and-now-reachable, and the honest-hollow filing enters the diary as the class caught by a listen"
 authority: master
 scope: "stream:voice-cast"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/voice-cast/VOICE-CAST-SOW-01-recon-and-forks.md
 created: 2026-07-21
@@ -92,3 +92,7 @@ verdict on every voice; the sitting (RULING-011 R2) re-runs against real cast au
 the rewire lands. No episode re-render expects new voices before then - rev-d section E
 ratified.
 - DUCKTYPER Master, 2026-07-21
+
+---
+## AMENDMENT A1 - 2026-07-21 (ducktyper master): COLLISION RECORD per RULING-035 s4
+Collides with governance-layer RULING-037 (sow01-byte-review), landed earlier per the RULING-039 s5 map. This file is CONSUMED (the voice-cast chain and RULING-038 cite it), so the RULING-035 s4 consumed-clause governs: bytes and number kept; cite PROJECT-QUALIFIED as ducktyper/RULING-037. Symmetric governance-side amendment requested in the M2M answer landed with this commit. Only status and updated mutate.
