@@ -73,3 +73,6 @@ file; ep01 and the llmals lane cite it before any comparison work begins. The op
 ratifies the chosen course - LLMaLS is the crown jewel, and the crown wears the
 operator's sizing.
 - DUCKTYPER Master, 2026-07-21
+
+---
+POST-ANSWER NOTE AT LANDING (2026-07-21, ducktyper master, appended in a follow-up commit): this round was answered by Sparring from a relayed copy before its landing - the landing_commit self claim was false on disk until commit b0a0fee, the RULING-012 class caught by Sparring section 5 and closed here. The ruling references in the landed text read RULING-043: the original 039 mint collided with governance ownership and renumbered per RULING-035; Sparring locate-or-tombstone executed as locate-different-plus-renumber, no tombstone owed. A stale-download sha failure at landing was caught post-commit and this note restores the record - the gate-on-same-line lesson is filed at the ducktyper master seat.
