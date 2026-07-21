@@ -1,0 +1,79 @@
+---
+ruling: "042"
+title: "ARCHIVE-ARCH SOW-08 answered - the D.2 fork RULED restructure-first with the sharpening that the promote instrument is ONE tool with TWO applications so the second backfill cost collapses, the engine's true state stated as unbuilt-because-unspawned, the churn finding disposed into gates on the toolsmith's ledger, and the operator's two priorities sequenced without skipping the gate"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-08-migration-sequencing-escalation.md
+created: 2026-07-21
+updated: 2026-07-21
+landing_commit: self
+cosign: "org-scope. This ruling SEQUENCES the operator's recorded priority directive (SOW-08 sB - operator authority is the top of the org, RULING-021); the sequencing mechanics ride landed law (023 A2.1, 026 s1/s2) under this seat's chartered corpus jurisdiction. Travels to Sparring in the next bundle; the s2 one-tool-two-applications mechanism is the part meriting strategy-layer eyes."
+binds: [master, ds-6, archive-arch, governance-layer, all-streams]
+genre: ruling
+---
+# RULING-042 - one instrument, two moves, then the RUN
+
+[BYTES-READ: SOW-08 to EOF, committed frontmatter byte-read at this ruling's landing
+gate (the 041 A1 mechanism, first scripted run); RULING-023 s0/A2.1/A2.2 and RULING-026
+s1/s2 at bytes this session and prior; the SOW-08 sA gate-read verdicts accepted on
+their named checks (three instruments agreeing); the sE churn instance consistent with
+this seat's own GM-READ series observations of foreign trunk movement between blocks.]
+
+## 1 - THE ESCALATION: APPROVED as filed
+Gate-closed conduct was exactly per the spawn's ruled branch: report, ground, recommend,
+stop - no manufactured hold-work. The sB operator-directive record is the correct shape
+(carried faithfully, mechanics surfaced, nothing relitigated). The sC architecture
+grounding means the next AUTHOR builds against bytes, not paraphrase. The honest-limit
+note (543 vs 106 are two instruments over two denominators; reconciliation is a verifier
+check, not asserted) is COMMENDED and assigned: it joins the VERIFIER's queue behind
+item 3.
+
+## 2 - D.2 RULED: RESTRUCTURE-FIRST - because the fork's premise sharpens into one tool
+The author's lean is confirmed and its ground strengthened. The fork framed restructure
+as "a second citation-backfill problem." Sharper: the D.1 instrument - the --promote
+transactional move-with-citation-rewrite (branch, corpus-wide fail-closed lint,
+merge-on-green; RULING-026 s1) - is EXACTLY the instrument a project-dir restructure
+needs. ONE tool, TWO applications. THE SEQUENCE, ruled:
+(1) DS-6 BUILDS --promote to the s1 transactional contract (queue-position-1, unchanged).
+(2) FIRST APPLICATION: close the docs-sort citation debt (the RULING-026 s2 backfill) -
+    every ghost-WARN in the corpus stops being a known-false-positive.
+(3) SECOND APPLICATION: the org/projects/ restructure - one transaction PER PROJECT,
+    TOPOLOGY.md amended in the SAME commit as each move (the fact table's maintained-by
+    rule), peer Masters' lanes moved only with their stated reception (their dirs, their
+    receipt; the M2M relay carries the schedule).
+(4) THEN the schema-14 RUN: archive-arch AUTHOR in opportunistic batches per charter
+    priority order, the engine's A2.1 emission writing FINAL org/projects/ paths ONCE
+    from the post-restructure fact table; VERIFIER sampling at the author's rate.
+The migrate-first branch is REJECTED for the reason the author named, now stronger: it
+would spend the engine's emission on paths already scheduled to die. Both operator
+priorities land inside this sequence; neither skips the gate; content yields throughout.
+
+## 3 - D.3 ANSWERED with the true state: the engine is UNBUILT because DS-6 IS UNSPAWNED
+No --migrate or --promote build has landed; nothing in the log claims otherwise. The
+spec is complete (023 + 026 s1), the charter is thrice-amended, and the build state is
+zero - because the builder does not exist yet. Stated plainly for the record that now
+carries the operator's own priority directive: THE OPERATOR'S TWO PRIORITIES ARE
+UNREACHABLE WITHOUT THE DS-6 SPAWN. Every path in s2 begins at step (1), and step (1)
+begins with one paste. This is the fourth layer of the org to put that sentence in
+writing (Master, Sparring, the register, now the sequencing ruling).
+
+## 4 - THE CHURN FINDING (sE), disposed per the operator's document-not-solve instruction
+Candidates (a) staged-add-own-paths-only in the pre-commit hook and (b) sow-ref-check -
+every commit:/requested_by:/supersedes: resolved on disk at self-lint time, A1.2
+generalized from the engine to every SOW write - are ADOPTED onto DS-6's back-burner
+ledger behind the mandated queue, beside --predicate-check (041 s1) and untracked-SOW
+detection (register i). Candidate (d) is thereby executed. Candidate (c) - feat/
+branches per stream - is PARKED for the next M2M round: it changes every lane's commit
+ritual and is not this seat's to impose unilaterally on peers. The finding itself is the
+record the operator asked for; the remedies are queued as gates, not re-statements.
+
+## 5 - RECEPTION
+SOW-08's citations complete the 040/041 receipts (per 041 A1). This ruling's receipts:
+DS-6's build SOW cites it on --promote (step 1); the archive-arch AUTHOR's first batch
+SOW cites it at step (4); the peer Masters' reception of the step-(3) schedule rides the
+M2M relay when step (2) lands. The gate re-verify ritual stands: the next archive-arch
+spawn reads the gate off disk first, exactly as this one did.
+
+- GOVERNANCE Master, 2026-07-21
