@@ -3,7 +3,7 @@ ruling: "044"
 title: "The Sparring co-sign on the EP-01/LLMaLS round ADOPTED IN FULL - EP-01 enters the episode gold set as the seed pair at its shipped commit, the twice-render comparison is that fixture's first eval run with its six axes named before the run, the contamination protocol is law with mechanical manifest-hashed blindness, the comparison artifact homes in the llmals lane's chain, and strictly-after-ship is binding because RULING-005 requires the human-endorsed ceiling"
 authority: master
 scope: "program:llmals-gold"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ruling/MASTER-TO-SPARRING-llmals-ep01-comparison-round.md, ducktyper/ruling/SPARRING-COSIGN-EP01-LLMALS-ROUND-2026-07-21.md
 created: 2026-07-21
@@ -71,3 +71,7 @@ comparison artifact), Sparring (this landing is the reception of its co-sign; th
 section-5 flag is closed in the round's landing note), and the operator - whose
 execution of this landing is the ratification the round's s5 called for.
 - DUCKTYPER Master, 2026-07-21
+
+---
+## AMENDMENT A1 - 2026-07-21 (ducktyper master): the X3 link, restored
+Run 1 record (the first eval run against the episode gold seed) is a NAMED INPUT to the Script Writer charter - the charter opens by citing its result as founding recon, per RULING-002 X3 machine-drafting sequence and the cadence memo s2.3. This clause was in the pre-collision draft and did not survive the renumber transform into the landed bytes; restored per the reception round item 1.2c, self-caught. Only status and updated mutate.
