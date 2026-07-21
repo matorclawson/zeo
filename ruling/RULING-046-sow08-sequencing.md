@@ -1,5 +1,5 @@
 ---
-ruling: "042"
+ruling: "046"
 title: "ARCHIVE-ARCH SOW-08 answered - the D.2 fork RULED restructure-first with the sharpening that the promote instrument is ONE tool with TWO applications so the second backfill cost collapses, the engine's true state stated as unbuilt-because-unspawned, the churn finding disposed into gates on the toolsmith's ledger, and the operator's two priorities sequenced without skipping the gate"
 authority: master
 scope: org
@@ -77,3 +77,10 @@ M2M relay when step (2) lands. The gate re-verify ritual stands: the next archiv
 spawn reads the gate off disk first, exactly as this one did.
 
 - GOVERNANCE Master, 2026-07-21
+---
+## RE-FILE NOTE (2026-07-21, GOVERNANCE Master, RULING-047 s2): originally landed as
+RULING-042 (1d8d120); re-filed at 046 because quackverse's 042 landed first (voided but
+integer-owning, the 012-tombstone precedent) and this file was unconsumed - the exact
+configuration under which this seat ordered both peers' re-files. The law applied last
+to its author. Content above is byte-identical to the 042 landing except the ruling:
+field and this note. Cite 046.
