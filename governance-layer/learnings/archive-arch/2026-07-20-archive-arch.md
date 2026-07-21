@@ -67,3 +67,19 @@
     against the tool's own skipped-no-frontmatter boundary - a known-visible file must
     grade, a known-invisible file must skip - before 135/47 filed as superseding
     DS5-DIAG-302. Reusable for the Class-A A1.1 sampling next.
+
+- date: 2026-07-21
+  stream: archive-arch
+  sow-ref: SOW-06 (AA-VER-16/17)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    grep-present is not board-grades. Comparing a grep count against a tool's
+    grading verdict is comparing two instruments; the diff is meaningless until
+    the reconstructed predicate is A/A-validated against the tool's own boundary.
+  ground: >
+    AA-VER-16 grep of schema_rev across ducktyper/sow flagged voice-cast/ep01/font-infra
+    as schema-bearing and looked like a mass refutation of SOW-01's Class-A census; the
+    A/A control (hud SKIPs, voice-cast GRADES, own SOW-01 GRADES) showed the predicate
+    held and the real delta was one stream, not many. Presence-vs-behavior (s6) at the
+    instrument-comparison layer; A/A-validate-before-supersede reused from SOW-04.

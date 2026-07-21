@@ -1,13 +1,13 @@
 ---
 sow: archive-arch
 project: governance-layer
-rev: 1
+rev: 6
 n: 6
 schema_rev: 14
 seat: VERIFIER
 created: 2026-07-21
 updated: 2026-07-21
-supersedes:
+supersedes: 5
 status: FINDING
 lifecycle: RECON
 sow_repo: sovereignagents/org
