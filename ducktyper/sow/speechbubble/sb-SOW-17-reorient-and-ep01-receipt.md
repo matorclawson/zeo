@@ -2,11 +2,11 @@
 sow: sb
 project: ducktyper
 n: 17
-rev: 1
-schema_rev: 14
+rev: 2
+schema_rev: 16
 created: 2026-07-22
 updated: 2026-07-22
-supersedes: 16
+supersedes: 16   # rev 1 of n:17 superseded in place by this schema re-review; content unchanged
 status: HELD
 lifecycle: HANDOVER
 issue_first: true
@@ -16,12 +16,12 @@ work_repo: sovereignagents-platform
 work_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sb
 branch: feat/sb-bubble-motion
 last_host: ENG-UK-0006
-last_head_sow_repo: e1979af
+last_head_sow_repo: FILL_AT_FILING
 last_head_work_repo: dd7543d1
 ledger:
   - claim: ep01-notice-acknowledged-receipt-by-citation
     state: FINDING
-    commit: sows@e1979af
+    commit: sows@FILL_AT_FILING
     check: "cites SPARRING-NOTICE-EP01-SHIPPED-2026-07-21.md + RULING-033 §2 (read to EOF, RULING-014) + RULING-051. Reception rule of the notice: citation IS the receipt; this SOW is SB's line acknowledged."
   - claim: ep01-does-not-reprice-SB-held-fixes-memo-silent-on-geometry
     state: FINDING
@@ -144,3 +144,14 @@ chain: **yes — no exceptions.** The EP-01 disposition (§2), the re-orientatio
 Read the bytes — including your own address — and when the evidence you waited
 for arrives silent, record the silence honestly; a fix re-priced by nothing is
 still exactly where it was, and saying so is the receipt.
+
+---
+
+## §9. Rev 2 — schema currency re-review (2026-07-22, this rev)
+Rev 1 was authored `schema_rev: 14` and sow-lint WARNed `STALE-SCHEMA: 14 < canonical Rev 16`. SB read what Rev 15 and Rev 16 actually added before bumping (SB13-18), because a `schema_rev` upgrade is a conformance CLAIM, not a version-string edit — writing 16 while conforming to 14 is the exact lie the field exists to expose.
+
+**Finding: Rev 15 and Rev 16 added DOCTRINE, not frontmatter fields** (the authoring skill states it: Rev 12/13 added governance rules not fields, and 15/16 continue that shape). Specifically:
+- **Rev 15** (proven-instrument home): SB already conformed — motion-cert lives in the org tree beside ir-identity and cites the home ruling (SOW-15 §1).
+- **Rev 16** (§5 TERMINAL-STATE rule): RESTING statuses are `CLOSEOUT | HANDOVER | HELD | BLOCKED | FINDING | SHIPPED | SUPERSEDED | VOIDED | STALE`. This SOW is `status: HELD` — a RESTING status — and matches the skill's exact case: *"a session pausing on an open request files as HELD naming the request"* (SB names the ARCH-SEP / engine-split dependency, §3). **Conformant as filed; no content change required.**
+
+The bump is therefore the low-cost currency bump the doctrine wants (§13: a reviewer who finds a doc still accurate bumps it, and the bump is what tells the next reader it is alive). Rev 1 stays as filed (append-don't-revert, correctly graded against its Rev-14 era); this rev-2 records the verified re-review and clears the warn. **No claim, finding, or disposition of Rev 1 is altered.**
