@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-18  ·  LAST-REVIEWED: 2026-07-18  ·  (Rev 14, 2026-07-18)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-21  ·  LAST-REVIEWED: 2026-07-21  ·  (Rev 15, 2026-07-21)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -112,6 +112,8 @@ blocks burned). RULED: RULING-020 §1 (Master), zero-growth co-signed with the �
 body mentions of the skill's RETIRED platform path (docs/authoring/…, moved to sows
 authoring/ per RULING-016 §3) shrink to §5a references — the debt named at co-sign, paid at
 landing, and a stale-pointer repair in the same stroke. -->
+
+<!-- Rev 15 (2026-07-21, +~9 lines incl. changelog, s12-compliant: named paid failure = the row-shift-keyed-diff defect recurring 3x in ONE repo-hygiene session, root-caused to proof-instruments living in /tmp and rebuilt from memory each session; ruled at the stream-instruments-home ruling, Sparring pre-mint cosigned, operator-directed fold) - ADDED: s6 the proven-instrument home (org/tools/stream-instruments/, copy-never-rebuild, three-line provenance header incl. proven-at <repo>@<sha>, NEVER in a public work repo, reference-at-use); s5a pointer to authoring/stream-instruments-SKILL.md. The six governance-doc currency headers re-synced in the same commit. -->
 
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
@@ -388,7 +390,7 @@ verification doctrine depends on.
   **Fixed-name docs carry a dated doctrine-Rev header (Rev 11).** A fixed-name index — this file, a `README`, and the authoring skills (§5a) — declares in its header the CLAUDE.md Rev it encodes and the date, so a reader can tell at a glance whether the skill they loaded teaches current doctrine (else the §13 staleness disease hides in the skill's own home). Pairs with `schema_rev:`: the skill declares the Rev it teaches, each SOW the Rev it was written under, and a mismatch is a visible signal.
 
 ## §5a WHO YOU ARE → READ FIRST (the routing table; all entries sow-lint-graded, a STALE one is a visible signal)
-`roles/` (sows root, beside `authoring/`/`claude-md/`), one boot doc per role, read YOURS first: Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file). Filing: SOW → `authoring/sow-authoring-SKILL.md` · RULING → `authoring/ruling-authoring-SKILL.md` · diary → `authoring/learnings-authoring-SKILL.md`.
+`roles/` (sows root, beside `authoring/`/`claude-md/`), one boot doc per role, read YOURS first: Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file). Filing: SOW → `authoring/sow-authoring-SKILL.md` · RULING → `authoring/ruling-authoring-SKILL.md` · diary → `authoring/learnings-authoring-SKILL.md` · instrument → `authoring/stream-instruments-SKILL.md`.
 
 ## §6 VERIFICATION DOCTRINE (proxies fail closed; the render is the verdict)
 
@@ -441,6 +443,14 @@ verification doctrine depends on.
   Nth instance, that's a free audit of everything the first N-1 couldn't see;
   use your eyes.
 
+
+- **Proven instruments have ONE home (Rev 15).** Stream proof-instruments (set-diffs,
+  AST-identity checks, classifiers) live at `org/tools/stream-instruments/` in the
+  PRIVATE org repo - NEVER in a public work repo - and are COPIED from there, never
+  rebuilt from memory: a rebuild is an unproven re-implementation wearing a proven name
+  (paid 3x in one session). Each carries the three-line header (PROVES / PAID-FAILURE /
+  `proven-at: <repo>@<sha>`, re-proven and bumped when stale). Reference-at-use: run
+  from the org path against the work repo. How-to: `authoring/stream-instruments-SKILL.md`.
 
 ## §6a THE PROJECT GATE CONTRACT (done means the gate passes — Rev 9)
 
