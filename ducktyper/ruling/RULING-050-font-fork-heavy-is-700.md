@@ -3,7 +3,7 @@ ruling: "050"
 title: "The rev-s font fork ruled on the completed trace - option (e): heavy equals 700 is a brand FACT of the Space Grotesk display face, the weight vocabulary moves into the brand descriptor as semantic tokens, the build is render-neutral by construction and certified by byte-identity, it lands at the R-G4 revival as arch-sep's first build work with the fleet-complete trace as its opening act, nothing moves pre-ship, and the operator's weak-bold reading is ratified - closing RULING-018 s7's one live question"
 authority: master
 scope: "stream:arch-sep"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/arch-sep/arch-sep-SOW-47-ep01-face-trace-finding.md
 created: 2026-07-21
@@ -81,3 +81,7 @@ as its ground. Two SOWs, one grep, one trace, zero overclaims - exemplary auditi
 ---
 ## RE-MINT NOTE - 2026-07-22 (ducktyper master)
 This ruling was drafted 2026-07-21 as RULING-046; that integer was taken on origin before the landing block ran (governance re-filed their 042 as 046 under RULING-047 s2 in the same hours). Re-minted at 050 per the RULING-047 s4 interim practice - enumeration in this landing block, announce filed in the same commit. HEAL POINTER: arch-sep SOW-48 (landed 7bfc7a7-era, durable) cites RULING-046 from the operator relay of the pre-landing draft - those citations READ AS RULING-050; ruling/RULING-046-sow08-sequencing.md is governance property and unrelated. arch-sep files the one-line heal at its next contact (EP01 duty or R-G4, whichever first). The requested_by above carries the real slug arch-sep recorded in SOW-48 B. Substance unchanged from the draft the stream closed on.
+
+---
+## AMENDMENT A1 - 2026-07-22 (ducktyper master): COLLISION RECORD per RULING-047 s1
+Doubly-landed integer: this file and the mypy-cluster-dispositions RULING-050 (peer seat) both own 050. Both keep bytes and homes; citations are MANDATORILY project-qualified - this file is ducktyper/RULING-050. The symmetric amendment on the peer file is theirs; noted in the M2M addendum landed with this commit. Only status and updated mutate.

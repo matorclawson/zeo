@@ -19,3 +19,6 @@ landing_commit: self
 
 ## Rev 4 addendum - 2026-07-22 (ducktyper master): mint announce per 047 s4
 RULING-051 (ship dispositions: R1 window OBE on the broken cast, seed freezes as shipped, editorial-recon wakes, the integer due), home ducktyper/ruling/, landing commit = the commit carrying this addendum, enumeration in the same block.
+
+## Rev 6 addendum - 2026-07-22 (ducktyper master): two mint announces + the 050 pair
+RULING-053 (Directive-4 reception: one-rule broadcast, DEP-LINT charter, phase sequencing) and RULING-054 (llmals namespace, re-minted off the 052 collision), both home ducktyper/ruling/, landing commit = this addendum commit, enumeration in-block. THE 050 PAIR: ducktyper/RULING-050 (font-fork) and the mypy-cluster 050 are doubly-landed; my-side collision amendment landed this commit per 047 s1; the symmetric one is yours. Collision tally at this seat now EIGHT-plus - the structural fork s4 answer cannot come soon enough.
