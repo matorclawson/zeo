@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-06-classa-sampling.md
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-07-22
 landing_commit: self
 cosign: "not required: stream-scope, Master-final per RULING-021 s1. The seat-field canonization (s3) is a schema convention within this seat's chartered jurisdiction; it travels to Sparring in the next bundle for acknowledgment, binding meanwhile per the spawn charter grant."
 binds: [archive-arch, master, governance-layer]
@@ -81,3 +81,10 @@ committed frontmatter head (git show HEAD:<path> | sed -n 1,12p printed at the g
 not merely path-existence-plus-tracked, so a ruling's stated defects are asserted
 against the bytes that landed, never against the relay. Instrument versus ground, at
 the review layer itself.
+---
+## AMENDMENT A2 (2026-07-22, GOVERNANCE Master): s3's seat-field canonization clause is
+RESTATED AT ORG SCOPE by RULING-059-seat-definition (top-level ruling/), which also
+lands the skill fold this clause owed - an org-wide schema clause inside this
+stream-scope ruling was unfindable by scope-based reading, the defect RULING-059 s0
+owns. The decision is UNCHANGED (multi-seat carry, single-seat omit, one chain); the
+clause's canonical home is now the org-scope ruling. Cite RULING-059 for the field.

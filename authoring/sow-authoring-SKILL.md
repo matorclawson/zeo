@@ -5,7 +5,7 @@ description: "Use this skill whenever you author, revise, or close a SOW (Statem
 
 # Authoring a canonical SOW
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
+> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing; seat: field folded same-day per the seat-definition ruling)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
 
 A SOW is two parts: a **YAML frontmatter block** (structured claims a tool can parse and verify) and a **prose body** (the narrative a human reads). Write both. The frontmatter is not a summary of the prose — it is the machine-checkable *mirror* of the SOW's claims; the prose is where the real thinking lives.
 
@@ -25,7 +25,8 @@ A SOW is two parts: a **YAML frontmatter block** (structured claims a tool can p
 sow: worldprops           # stream id (the sow/<stream>/ dir)
 rev: q                    # this revision
 n: <NN>                    # identity number (<NN> in the filename) — linter checks it vs the real name (Rev 11)
-schema_rev: 11            # CLAUDE.md Rev authored-against — era-aware lint + STALE-SCHEMA flag (Rev 11)
+schema_rev: 11            # CLAUDE.md Rev authored-against
+seat: AUTHOR              # MULTI-SEAT STREAMS ONLY (the seat-definition ruling): the chartered seat that authored this SOW (AUTHOR | VERIFIER | MASTER | TOOLSMITH | per-charter). Single-seat streams OMIT - absence means the stream's one seat. One chain regardless of seats (rev/n advance together). — era-aware lint + STALE-SCHEMA flag (Rev 11)
 created: 2026-06-24       # ISO date, first authored (§13)
 updated: 2026-06-24       # ISO date, last touched (§13)
 supersedes: p             # prior rev this chains from
@@ -155,6 +156,7 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
 
 ## Before you file
 
+- **seat: (the seat-definition ruling):** multi-seat stream -> REQUIRED, value = your chartered seat; single-seat stream -> OMIT.
 - **Terminal-state (Rev 16):** if this filing is the chain's last word at a committed pause, its status is RESTING — never DRAFT/DESIGN/PROGRESS/RULING-REQUESTED. Relieved stream → CLOSEOUT citing the relieving ruling.
 - **Channel audit (mandatory on every closeout/handover).** State the line: *all decisions/ruling-requests this session are filed in the SOW chain: yes / <list exceptions>*. Chat is lower-friction mid-flow — that is WHY the rule gets violated; the audit makes the miss visible when it is cheapest to fix. An adherence failure gets a gate or a friction-fix, never a re-statement.
 - Frontmatter present, valid YAML, all required fields set.
