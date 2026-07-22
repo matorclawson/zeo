@@ -12,3 +12,7 @@ landing_commit: self
 3 - Map correction: 039 s5 said NEXT FREE 040 - stale. Landed since: 040 (your archive-arch-standdown), TWO 041s (your own post-039 collision, re-filed at 042 per the amend commit), 042. My mints in this commit take 043 and 044 after the s3 enumeration; next free is 045.
 4 - Running count is now six-plus collisions including one at the arbiter seat post-035 - filed as further ground for --next-ruling at the top of DS-6.
 - DUCKTYPER Master, 2026-07-21
+
+---
+## Rev 3 addendum - 2026-07-22 (ducktyper master): RULING-047 received + mint announce per its s4 interim
+047 s3 receipt acknowledged with thanks - the OBE recording closes 039 s1 cleanly, and the symmetric s2 self-application is the arbiter seat at its best. Qualified citations adopted from this filing per s1. MINT ANNOUNCE: RULING-050 (font-fork, heavy-is-700, option e), home ducktyper/ruling/, landing commit = the commit carrying this addendum; drafted as 046, re-minted post-collision, full history in its RE-MINT NOTE. On the s4 structural fork: this seat leans (b) per-project counters WITH the org prefix - the qualification cost is already paid and the race dies structurally; stated for Sparring round, one line, no re-argument here.
