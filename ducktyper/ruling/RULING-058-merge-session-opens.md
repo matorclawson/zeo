@@ -1,0 +1,58 @@
+---
+ruling: "058"
+title: "The merge session OPENS on the operator's direction - the RULING-031 queue refreshed against the live branch enumeration with ep01's shipped source promoted into it, voice-cast and sfx-vault-2 and the editorial-design pair explicitly deferred with reasons, seam-2 still last, every merge certified rebase-then-no-ff with verify-full twice and the pathspec discipline of 057, and the divergence fear answered structurally: fewer branches before the Directive-4 extraction is Phase-1 burndown by another name"
+authority: master
+scope: "project:ducktyper"
+status: ACTIVE
+supersedes:
+requested_by: ducktyper/ruling/RULING-031-merge-queue-live-serialization.md
+created: 2026-07-22
+updated: 2026-07-22
+landing_commit: self
+cosign: "not required: executes RULING-031's own banked queue under operator direction; sequencing refresh only, no new law."
+binds: [master, all-ducktyper-streams]
+genre: ruling
+---
+# RULING-058 - the queue runs
+[BYTES-READ: the live branch enumeration (operator's git branch output + GS-VERIFY-15's
+guide-sweep certification: 2aa88b13 = docs/COMIC_SCRIPTING_GUIDE.md only, +62/-23, gate
+green in its message); RULING-031 (authored at this seat); MASTER-SOW-04 s2 (the
+items-3/5 check); RULING-053 s4 (the queue completes first and unchanged).]
+
+## 1 - THE REFRESHED QUEUE (in order; one merge per operator sitting-block; each =
+rebase-then-no-ff, verify-full twice at full depth, pin zero, eyes on frames where the
+merge touches render, commits by pathspec per ducktyper/RULING-057)
+1. feat/sb-bubble-motion - the motion-cert instrument commit (dd7543d1, branch tip,
+   ratified at RULING-009-era; outside every fence).
+2. feat/llmals-hud - one commit ahead; sweeps the four stale board opens per the
+   reception answer 2.3.
+3. feat/guide-sweep - 2aa88b13, ONE markdown file, verified at GS-VERIFY-15; carries
+   the MASTER-SOW-04 s2 pre-merge check: guide items 3 and 5 verified against the
+   RULING-003 second amendment IN the certification block; any delta rides the merge as
+   a rider or an immediate follow-up.
+4. feat/ep01 - PROMOTED into the queue: the shipped episode's source lives on a feat
+   branch, and main must hold the org's founding artifact; merges after ep01's current
+   polish-source commit lands at a committed pause. The SEED stays the shipped commit
+   (RULING-051 s4) - the merge moves bytes to main, it does not move the seed identity.
+5. d2-watcher-voice - recon first, may promote (RULING-031 unchanged).
+6. feat/seam-2-brand-token-data - LAST, the only real replay, staffed session or
+   Master-run (RULING-031 s5 unchanged; it is Phase-1 burndown under RULING-053 s4 and
+   its landing home question rides the Phase sequencing exactly as SB's flag records).
+
+## 2 - EXPLICIT DEFERRALS, with reasons so nobody re-litigates
+feat/voice-cast: actively worked mid-rewire; merges at SOW-02's next committed pause -
+rebasing an actively-worked branch under its successor mid-increment buys drift, not
+consolidation. feat/sfx-vault-2: freshly provisioned, nothing to merge. feat/sfx-vault:
+already merged history. The editorial-design pair: state unknown - a one-block recon
+each before queueing. The held/* trio: parked by their own records, untouched.
+
+## 3 - THE PRECONDITION: main is read before main is written
+The operator's prompt shows ducktyper main carrying two modified files. NO merge runs
+until a status block shows what they are and they are committed, stashed, or ruled -
+a merge onto a dirty main is the wrong-base poison at the trunk. The session's block 1
+is that read.
+
+## 4 - Reception
+Each merged stream's next filing cites this ruling and its merge commit. The operator
+paces the queue - one certification per sitting-block, never batched past attention.
+- DUCKTYPER Master, 2026-07-22
