@@ -5,7 +5,7 @@ description: "Use this skill whenever you author, revise, or close a SOW (Statem
 
 # Authoring a canonical SOW
 
-> **Teaches CLAUDE.md Rev 15 (re-synced 2026-07-21: Rev 15 added §6 instrument-home + §5a skill pointer, no rule changes to this doc; prior re-sync 2026-07-18 for Rev 14 §1 identity + §5a routing)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
+> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
 
 A SOW is two parts: a **YAML frontmatter block** (structured claims a tool can parse and verify) and a **prose body** (the narrative a human reads). Write both. The frontmatter is not a summary of the prose — it is the machine-checkable *mirror* of the SOW's claims; the prose is where the real thinking lives.
 
@@ -54,6 +54,7 @@ ledger:
 
 ### `status:` enum
 `DRAFT | DESIGN | PROGRESS | RULING-REQUESTED | HELD | BLOCKED | SHIPPED | FINDING | CLOSEOUT | HANDOVER | SUPERSEDED | VOIDED | STALE`
+- **TERMINAL-STATE (Rev 16, the terminal-state ruling):** the first four are WORKING states and may never be a chain's LAST word at a committed pause; the rest are RESTING. A relieved stream's final SOW is `CLOSEOUT`/`CLOSEOUT-RECORD` citing its relieving ruling; a pause on an open request files as HELD naming the request.
 - **`HELD` vs `BLOCKED`** — HELD is a *chosen* wait on sequencing (e.g. "held behind D1's merge"); BLOCKED is an *external obstruction* (e.g. "gate red on a foreign lint condition"). HELD is healthy; BLOCKED needs attention. Never conflate them.
 - Prefer **`SHIPPED`** over "done." *Shipped* implies it reached a verified endpoint; *done* is the soft word that let the SEAM claim pass while the engine was untouched.
 - **`FINDING`** (Rev 9) is the honest state for a `lifecycle: RECON` SOW — a *verified observation*, not a landed *change*. It is keystone-checked exactly like `SHIPPED` (needs a `commit:` and a non-empty `check:`), but its commit is the recon's own record, not a code-landing. A verified observation is not a change; only `SHIPPED` means code landed.
@@ -154,6 +155,7 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
 
 ## Before you file
 
+- **Terminal-state (Rev 16):** if this filing is the chain's last word at a committed pause, its status is RESTING — never DRAFT/DESIGN/PROGRESS/RULING-REQUESTED. Relieved stream → CLOSEOUT citing the relieving ruling.
 - **Channel audit (mandatory on every closeout/handover).** State the line: *all decisions/ruling-requests this session are filed in the SOW chain: yes / <list exceptions>*. Chat is lower-friction mid-flow — that is WHY the rule gets violated; the audit makes the miss visible when it is cheapest to fix. An adherence failure gets a gate or a friction-fix, never a re-statement.
 - Frontmatter present, valid YAML, all required fields set.
 - `n:` matches the `<NN>` in the filename and is a fresh increment; `schema_rev:` names the CLAUDE.md Rev you authored against (Rev 13). The linter reads the real filename off disk to enforce both.

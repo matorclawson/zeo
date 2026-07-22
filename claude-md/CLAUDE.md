@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-21  ·  LAST-REVIEWED: 2026-07-21  ·  (Rev 15, 2026-07-21)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-07-22  ·  LAST-REVIEWED: 2026-07-22  ·  (Rev 16, 2026-07-22)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -114,6 +114,8 @@ authoring/ per RULING-016 §3) shrink to §5a references — the debt named at c
 landing, and a stale-pointer repair in the same stroke. -->
 
 <!-- Rev 15 (2026-07-21, +~9 lines incl. changelog, s12-compliant: named paid failure = the row-shift-keyed-diff defect recurring 3x in ONE repo-hygiene session, root-caused to proof-instruments living in /tmp and rebuilt from memory each session; ruled at the stream-instruments-home ruling, Sparring pre-mint cosigned, operator-directed fold) - ADDED: s6 the proven-instrument home (org/tools/stream-instruments/, copy-never-rebuild, three-line provenance header incl. proven-at <repo>@<sha>, NEVER in a public work repo, reference-at-use); s5a pointer to authoring/stream-instruments-SKILL.md. The six governance-doc currency headers re-synced in the same commit. -->
+
+<!-- Rev 16 (2026-07-22, +~8 lines incl. changelog, s12-compliant: named paid failure = the GS-VERIFY-07 table - 30 stream tails, ~20 unreadable as live-or-done, plus a successor-confusion class the operator named; rule legislated by operator directive on evidence a stream gathered by correctly REFUSING to accept the rule from memory - see the terminal-state ruling s0) - ADDED: s5 the TERMINAL-STATE rule (RESTING vs WORKING statuses; a chain's last SOW at a committed pause is RESTING; a relieved stream closes with CLOSEOUT citing its relieving ruling); mechanization = sow-lint OPEN-TAIL (DS-6). Seven governance headers re-synced same commit. -->
 
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
@@ -379,6 +381,15 @@ verification doctrine depends on.
   that OWNS the linter and the schema, because the rule-owner is otherwise the
   least-checked (the author of the currency rule is the one whose doc went stale). No
   stream, DOCS-SORT included, files an unlinted SOW.
+- **TERMINAL-STATE RULE (Rev 16): a chain's last SOW at any committed pause carries a
+  RESTING status** — `CLOSEOUT | HANDOVER | HELD | BLOCKED | FINDING | SHIPPED |
+  SUPERSEDED | VOIDED | STALE` — never a WORKING one (`DRAFT | DESIGN | PROGRESS |
+  RULING-REQUESTED`). A relieved/complete stream's final word is a CLOSEOUT citing its
+  relieving ruling; an answered ruling-request is closed by the next rev citing the
+  ruling with a resting status; a session pausing on an open request files HELD-on-ruling.
+  The last word exists for the reader who wasn't there. (Paid: GS-VERIFY-07's 30-tail
+  table. Mechanized: sow-lint OPEN-TAIL, DS-6.)
+
 - **The ONE exception — fixed-name index docs.** A document that tools and
   humans locate by a stable, well-known path (`CLAUDE.md`, a repo `README`,
   `STATE.md`) keeps its name across revisions — its whole job is to be found at

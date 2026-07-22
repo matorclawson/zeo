@@ -5,7 +5,7 @@ description: "Use this skill whenever you author, amend, supersede, or co-sign a
 
 # Authoring a canonical RULING
 
-> **Teaches CLAUDE.md Rev 15 (re-synced 2026-07-21: Rev 15 added §6 instrument-home + §5a skill pointer, no rule changes to this doc; prior re-sync 2026-07-18 for Rev 14 §1 identity + §5a routing) + RULING-004 (incl. the Sparring mutable-field append)** . synced
+> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing) + RULING-004 (incl. the Sparring mutable-field append)** . synced
 > 2026-07-15. If canonical is past Rev 13 or RULING-004 is superseded and this line has not
 > moved, treat this skill as STALE and re-sync before authoring (the section 13 staleness
 > discipline applied to the skill itself). Convention below was HARVESTED from the live corpus
