@@ -3,11 +3,11 @@ ruling: "046"
 title: "ARCHIVE-ARCH SOW-08 answered - the D.2 fork RULED restructure-first with the sharpening that the promote instrument is ONE tool with TWO applications so the second backfill cost collapses, the engine's true state stated as unbuilt-because-unspawned, the churn finding disposed into gates on the toolsmith's ledger, and the operator's two priorities sequenced without skipping the gate"
 authority: master
 scope: org
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-08-migration-sequencing-escalation.md
 created: 2026-07-21
-updated: 2026-07-21
+updated: 2026-07-22
 landing_commit: self
 cosign: "org-scope. This ruling SEQUENCES the operator's recorded priority directive (SOW-08 sB - operator authority is the top of the org, RULING-021); the sequencing mechanics ride landed law (023 A2.1, 026 s1/s2) under this seat's chartered corpus jurisdiction. Travels to Sparring in the next bundle; the s2 one-tool-two-applications mechanism is the part meriting strategy-layer eyes."
 binds: [master, ds-6, archive-arch, governance-layer, all-streams]
@@ -84,3 +84,12 @@ integer-owning, the 012-tombstone precedent) and this file was unconsumed - the 
 configuration under which this seat ordered both peers' re-files. The law applied last
 to its author. Content above is byte-identical to the 042 landing except the ruling:
 field and this note. Cite 046.
+---
+## AMENDMENT A1 (2026-07-22, GOVERNANCE Master, per RULING-055): s2's four-step chain
+is REVISED - the emit-final-paths-once property gates only the CITATION-DEPENDENT
+fields, not corpus visibility. The revised sequence: (1) DS-6 builds --migrate FIRST;
+(2) the visibility RUN immediately (self-contained fields real, citation fields as
+A1.2 explicit unknowns); (3) --promote + org/projects proceed in parallel/after,
+their mutual order unchanged; (4) a second pass fills citation fields post-restructure.
+Ground: ARCHIVE-ARCH SOW-10's tool-absent finding and path-independence analysis,
+adopted at RULING-055 s2. s3's unreachable-without-the-spawn sentence stands.
