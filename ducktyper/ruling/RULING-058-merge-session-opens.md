@@ -3,7 +3,7 @@ ruling: "058"
 title: "The merge session OPENS on the operator's direction - the RULING-031 queue refreshed against the live branch enumeration with ep01's shipped source promoted into it, voice-cast and sfx-vault-2 and the editorial-design pair explicitly deferred with reasons, seam-2 still last, every merge certified rebase-then-no-ff with verify-full twice and the pathspec discipline of 057, and the divergence fear answered structurally: fewer branches before the Directive-4 extraction is Phase-1 burndown by another name"
 authority: master
 scope: "project:ducktyper"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/ruling/RULING-031-merge-queue-live-serialization.md
 created: 2026-07-22
@@ -56,3 +56,7 @@ is that read.
 Each merged stream's next filing cites this ruling and its merge commit. The operator
 paces the queue - one certification per sitting-block, never batched past attention.
 - DUCKTYPER Master, 2026-07-22
+
+---
+## AMENDMENT A1 - 2026-07-22 (ducktyper master): queue steps 1-3 LANDED; the step-2 board sweep executes
+Steps 1-3 are durable on ducktyper main: dd7543d1 (sb instrument, merge 67a997d8), 806465c7 (llmals-hud e2 proof, merge 5ec9b72f), 2aa88b13 (the guide, items-3/5 certified in the merge block, merge e3287b85). Per the reception answer 2.3, the four stale llmals-hud opens are SUPERSEDED-ANSWERED by the chains later state and the landed merge - naming the files so the board keys exactly: LLMALS-HUD-SOW-01-gate-recon.md, LLMALS-HUD-SOW-02-design.md, LLMALS-HUD-SOW-03-baseline-blocker.md, LLMALS-HUD-SOW-10-not-finished-render-endtoend.md - each superseded by SOW-12 (pipeline SHIPPED), SOW-13 (E2 port SHIPPED and now merged), SOW-14/15 (HELD). Step 4 (ep01) holds on its 058 s1.4 precondition. Only status and updated mutate.
