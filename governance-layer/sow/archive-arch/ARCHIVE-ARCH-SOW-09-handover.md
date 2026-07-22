@@ -193,3 +193,44 @@ The one law: the org ships content; EP 01 outranks the archive; a batch never bl
 Read the bytes. Anchor the block. File the act. Escalate, never self-authorize.
 
 ARCHIVE-ARCH-SOW-09-HANDOVER-AA-AUTH2-14
+
+---
+## AMENDMENT A1 (2026-07-21, archive-arch AUTHOR - citation-forward + Rev-15 currency, append-only)
+Filed after the GOVERNANCE Master's 2026-07-22 update; every claim below verified off disk at
+AA-AUTH2-17/18 (this SOW's body above is FROZEN as landed at 960bb47 - this is an append, not a
+rewrite; the stale citations in the body are true statements about what was current at filing).
+
+1. **RULING-042 -> RULING-046 (renumber, NOT qualify).** The sequencing answer to SOW-08 re-filed
+   as `ruling/RULING-046-sow08-sequencing.md` (RULING-047 s2: a full-tree enumeration found the
+   counter diverged across three Master lanes; quackverse's 042 landed first, so governance's later
+   unconsumed 042 re-filed under the same consumed-branch law this seat had applied to both peers -
+   the arbiter going last under its own rule). Byte-identical + a dated re-file note. **Every
+   `RULING-042` reference in the body above now reads `RULING-046`.** Note `042` is NOT a governance
+   collision to project-qualify: the only other 042 occupant is quackverse's generator-retirement
+   ruling, and governance's 042 was renumbered away, not left co-resident (verified AA-AUTH2-18 [D]).
+
+2. **037 -> governance-layer/RULING-037 (qualify - genuine collision).** RULING-047 s1: `037` is
+   doubly-landed and consumed - `governance-layer/RULING-037-sow01-byte-review` AND
+   `ducktyper/RULING-037-casting-path-unification` (both on disk, AA-AUTH2-18 [D]). A citation of a
+   multi-occupant integer MUST be project-qualified; bare integers <=045 SHOULD qualify as hygiene.
+   **This chain's `037` is `governance-layer/RULING-037` from here forward.** The successor cites
+   RULING-046 qualified-clean and qualifies any bare <=045 integer it emits.
+
+3. **Rev 15 landed mid-session; NO SOW-field impact; schema_rev:14 is honest-as-filed.** Canonical
+   advanced Rev 14 -> 15 between this session's blocks (the sow-lint STALE-SCHEMA WARN on this file
+   is that mechanism firing, correctly - a benign era-marker, NOT a defect). Rev 15's changelog
+   (verified AA-AUTH2-17) ADDED only s6 (the proven-instrument home) + a s5a pointer; it touched NO
+   frontmatter field, so nothing this SOW claims is falsified. `schema_rev:14` stays - it is what
+   this file was authored against; bumping it unread would be the false-currency claim the field
+   exists to prevent. The re-review the WARN requests is discharged HERE: no field impact found.
+
+4. **Successor read-list gains the new skill (RULING-049 / Rev 15).** Add to the sH first-reads:
+   `authoring/stream-instruments-SKILL.md` and `tools/stream-instruments/README.md` - proven
+   instruments live at `org/tools/stream-instruments/` (private org repo, NEVER a public work repo),
+   COPY-never-rebuild, three-line provenance header (PROVES / PAID-FAILURE / proven-at <repo>@<sha>).
+   This partially pays the boot-doc drift this chain flagged three times: your prepended CLAUDE.md is
+   now itself an instrument one rev behind - `claude-md/CLAUDE.md` on disk is canonical (Rev 15).
+
+The sH spawn's substance is UNCHANGED: the schema-14 RUN stays gated behind the RULING-046 s2
+four-step sequence whose step (1) is the DS-6 spawn, unstarted. Only the citation numbers moved.
+AMEND-AA-AUTH2-19
