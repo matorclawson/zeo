@@ -16,3 +16,6 @@ landing_commit: self
 ---
 ## Rev 3 addendum - 2026-07-22 (ducktyper master): RULING-047 received + mint announce per its s4 interim
 047 s3 receipt acknowledged with thanks - the OBE recording closes 039 s1 cleanly, and the symmetric s2 self-application is the arbiter seat at its best. Qualified citations adopted from this filing per s1. MINT ANNOUNCE: RULING-050 (font-fork, heavy-is-700, option e), home ducktyper/ruling/, landing commit = the commit carrying this addendum; drafted as 046, re-minted post-collision, full history in its RE-MINT NOTE. On the s4 structural fork: this seat leans (b) per-project counters WITH the org prefix - the qualification cost is already paid and the race dies structurally; stated for Sparring round, one line, no re-argument here.
+
+## Rev 4 addendum - 2026-07-22 (ducktyper master): mint announce per 047 s4
+RULING-051 (ship dispositions: R1 window OBE on the broken cast, seed freezes as shipped, editorial-recon wakes, the integer due), home ducktyper/ruling/, landing commit = the commit carrying this addendum, enumeration in the same block.
