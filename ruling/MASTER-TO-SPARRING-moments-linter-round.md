@@ -70,3 +70,7 @@ chartering ruling follows and ep01's deliverable-2 directive rides it. The goal 
 line: the knowledge three streams paid for stops living in documents nobody re-reads
 and starts living in a gate everybody hits.
 - DUCKTYPER Master, 2026-07-22
+
+---
+## ADDENDUM - 2026-07-22 (ducktyper master): PRIOR ART FOUND before Sparring answers
+A merge-session recon resolved the fix/lint-moments-clean flag: @sa/lint-moments@0.1.0 EXISTS as a live workspace package (packages/lint-moments, running in lint:ci today). Sparring reads its bytes before answering Q-B and Q-E - the chartered program almost certainly EXTENDS this package (its current scope vs the Tier-2 rule set is the gap to measure), and the builder question may resolve toward whoever can read what it already checks. The three-tier frame and the descriptor-parameterization question stand unchanged.
