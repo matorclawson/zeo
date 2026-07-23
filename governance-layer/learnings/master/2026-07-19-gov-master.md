@@ -110,3 +110,17 @@
     voice-cast rev b (8bbf408) cited the collided 036 hours after 039 landed;
     the DT Master correctly applied the consumed-branch instead; 047 s3
     recorded the order overtaken-by-events.
+
+- date: 2026-07-23
+  stream: gov-master
+  sow-ref: GOV-MASTER-SOW-08 (profrodai-org@0828e1c, removed at c6b2542)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A script that accepts free-text names must verify each against disk: two
+    projects were created from the scaffold's own usage-example placeholders,
+    one hour after the ruling forbidding exactly that was authored.
+  ground: >
+    profrodai/RULING-001 s5 says a project name comes off disk or the org
+    listing, never from memory; pr-org-scaffold-v1 took repo-two/repo-three off
+    its usage line. v2 gates on <repo>/.git resolving and prints the ruling.
