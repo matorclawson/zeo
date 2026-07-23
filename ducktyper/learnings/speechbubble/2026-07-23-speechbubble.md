@@ -63,3 +63,18 @@
     RULING-058 s1 binds every ducktyper merge to "commits by pathspec"; obeying it literally
     failed with "pathspec did not match any file(s) known to git" while filing SOW-18. Its
     cited ground, RULING-057, has no bytes, so the surviving paraphrase cannot be checked.
+- date: 2026-07-23
+  stream: speechbubble
+  sow-ref: SOW-19 (org eef8aec) s1.3; blocks SB-GATE-16, SB-GATE-17, SB-GATE-18
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A verdict echoed only to the transcript dies with the paste. Write the rc to a FILE on
+    the same statement as the command - make ... > log 2>&1; echo "$?" > log.rc - never
+    through a pipe, and read it back off disk. A log tail is an instrument; the exit code
+    is the ground.
+  ground: >
+    A ~3min verify-full ran and its paste never arrived. The 100KB log survived on disk and
+    ended "System is healthy", but the rc had gone only to the screen, so the verdict was
+    unrecoverable and the whole gate had to be re-run. The re-run cost one paste and bought
+    the s10 twice-certification for free; guessing from the tail would have cost the record.
