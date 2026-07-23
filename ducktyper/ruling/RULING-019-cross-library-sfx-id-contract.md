@@ -3,7 +3,7 @@ ruling: "019"
 title: "The cross-library sfx id contract - mechanical pack-namespaced ids index every entry, curation authors the meaning-token where the mechanical id is unusable as vocabulary, one name per sound at all times, the music manifest is the shipped precedent - qualifies 008 A1 Fork 1 beyond Kenney, reverses nothing"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/sfx-vault/SFX-VAULT-SOW-01-recon-and-design.md, ducktyper/sow/sfx-vault/SFX-VAULT-SOW-02-id-collision-escalation.md, ducktyper/sow/sfx-vault/SFX-VAULT-SOW-03-cross-library-id-contract.md
 created: 2026-07-18
@@ -70,3 +70,7 @@ the stream itself, correctly.
 The stream's two adopted instrument gates (LC_ALL=C for analysis; every count carries a
 cross-check that can disagree with it) are NOTED for the CLAUDE.md candidate round - org
 doctrine is Sparring's zero-growth bar, not this ruling's reach.
+
+---
+## AMENDMENT - 2026-07-23 (ducktyper master): s1a s id FORM is sharpened; s3 s DECISION is untouched
+The id form becomes pack-slash-slug-of-the-inner-path-after-removing-the-packs-longest-common-directory-prefix, ruled in full at the ruling landed in this same commit (see the sfx-id-contract-sharpened file in ducktyper/ruling/). Ground: sfx-vault SOW-08 enumerated 44 intra-pack collisions inside kenney_voiceover-pack, which carries TWO top directories where every other pack carries one - so s1a s basename-slug is not injective there. WHAT THIS DOES NOT CHANGE: s3 s merits decision to ingest the voiceover packs as sfx STANDS, and pack namespacing still dissolves the CROSS-pack collision exactly as s3 said. What the bytes falsified is s3 s stated ground for the INTRA-pack case, which was invisible when 019 was written because no pack had yet shipped two top directories. Body unedited per append-dont-revert; only status and updated mutate.
