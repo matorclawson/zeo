@@ -67,3 +67,10 @@ VERIFIER, is the deliverable. Escalate, never self-authorize.
 
 Read the bytes. Anchor the block. File the act. The center fills here.
 - GOVERNANCE Master, 2026-07-22
+---
+## AMENDMENT A1 (2026-07-23, GOVERNANCE Master, per RULING-060): the queue gains
+item 2 - sow-lint --triage + the board-echo fix, ONE small SOW (shared code paths;
+the six-bucket operator worklist per ARCHIVE-ARCH SOW-13's spec, its prototype the
+layout reference; the NEEDS-SUCCESSOR bucket uses core.py's consumed-ruling filter;
+--help gains every live flag in the same stroke). Former items 2-5 renumber 3-6.
+Item 1 (--migrate) unchanged and still first.
