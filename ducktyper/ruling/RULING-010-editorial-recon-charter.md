@@ -1,0 +1,4 @@
+
+---
+## AMENDMENT A3 - 2026-07-23 (ducktyper master): the R7 evidence obligation TRANSFERS from worktree-state to the archived record
+Amendment 2 clause (ii) directed the 18 drifted artifacts to stay uncleaned as evidence until the R7 gate round. That protection served its purpose and is NOW SATISFIED by a superior record: editorial-recon rev-v archived all 18 outside both repos (~/ed-r7-drift-evidence-2026-07-23/: artifacts.tgz + sha256 manifest + raw git-status capture, ED-PRESERVE-11), the enumeration-by-name is filed twice (rev-r, Amendment 2), and the drift is REPRODUCIBLE on demand (make episode-compile re-dirties). RULED: the evidence obligation transfers to the archive + the reproducibility fact; the worktree MAY be cleaned. The R7 gate round cites the manifest or re-runs the compile - it never needed the hostage worktree, only the fact, and the fact is now triple-recorded. Only status and updated mutate.
