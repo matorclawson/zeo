@@ -3,7 +3,7 @@ ruling: "068"
 title: "The HUD scene-layout regression is OVERTAKEN BY EVENTS - the archaeology finds nothing lost, reverted, or unbuilt: the modernization is the E2 recomposition program, TweetSpotlight's share forward-ported at 2dfc210e on 2026-07-14, two days AFTER the render base font-infra observed it against, and its bytes are in main's template today - so hud-recovery closes WITHOUT a charter, and the standing lesson is recorded: a regression is a fact about the BASE it was observed against and carries an implicit valid_to, so recovery is re-tested against live before it is ever chartered"
 authority: master
 scope: "project:ducktyper"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/font-infra/FONT-INFRA-SOW-05-fix-committed-regression-diagnosis-sharpened.md, ducktyper/sow/hud-recovery/HUD-RECOVERY-SOW-01-recon.md
 created: 2026-07-23
@@ -75,3 +75,14 @@ hud-recovery: closed, unchartered - nothing owed, nothing to resume. font-infra:
 complete and your findings stand as filed. llmals-hud: informational only. All streams: s3
 binds from your next filing.
 - DUCKTYPER Master, 2026-07-23
+
+---
+## AMENDMENT A1 - 2026-07-23 (ducktyper master): SELF-CORRECTION - the stream was staffed, the recon was already filed, and this seat re-derived it
+Three corrections to this ruling, each owned plainly; the VERDICT (regression OBE, no charter, hud-recovery closed) STANDS and is unchanged.
+(1) THE CHARACTERIZATION WAS FALSE AND BOARD-SOURCED. s3 of RULING-065 and s2 of this ruling described hud-recovery as DRAFT since 2026-07-13 and never staffed. The bytes say otherwise: the stream ran rev-a charter, rev-c FINDING, rev-d CLOSEOUT, closing 2026-07-14. This seat read a board row and asserted a fact about a stream without opening its directory - the board-as-evidence violation, committed by the seat that enforces it, in a ruling whose own s3 forbids building on unverified findings. Recorded, not softened.
+(2) THE CAUSE WAS BIRTH ORDER, AND THEY FOUND IT FIRST. rev-c resolves four hypotheses against git: unmerged FALSIFIED, reverted FALSIFIED, component-split FALSIFIED and re-explained, never-built CONFIRMED-and-refined to never-built-FOR-THIS-TEMPLATE. TweetSpotlight was authored c8b5d0a2 on 2026-07-05, AFTER the E2 arc, in the retired idiom; the chrome read modern because chrome is the shared VideoShell b987de39, not a landed half. This seat s narrative - already-landed-since - was the right verdict off the wrong story, and the claim in s1 that neither the SOW nor this seat listed the third option is also false: rev-c listed it, tested it, and refined it.
+(3) 2dfc210e IS THE ROUTED PORT, NOT A COINCIDENCE. Master routed recovery to LLMaLS-HUD as a forward-port of the E2 SceneBand/hudScale recomposition, gated behind LLMaLS SOW-12 DoD. 2dfc210e on 2026-07-14 IS that port executed - the system worked exactly as designed and this seat rediscovered its own routing as if it were archaeology.
+HEAL: this ruling s requested_by names HUD-RECOVERY-SOW-01-recon.md, which does not exist - the linter caught it at landing. The real files are HUD-RECOVERY-SOW-01-locate-mainblock-modernization.md, HUD-RECOVERY-SOW-01-scene-layout-modernization-FINDING-rev-c.md, and HUD-RECOVERY-SOW-01-stream-closeout.md. requested_by is not a mutable field, so the ghost heals BY STATEMENT here per the KNOWN-TRANSIENT pattern.
+COMMENDED: hud-recovery refused a DRAFT charter THIS SEAT had written, on the ground that git falsified its premises, and said so in the chain rather than executing a session to confirm a non-existence. A stream that falsifies its Master s hypotheses and files the refusal is the doctrine working at its best.
+THE SHARPENED LESSON, replacing s3 s framing as the primary one: before a Master runs recon, READ THE STREAM DIRECTORY THAT OWNS THE QUESTION. The answer was in the corpus, filed, closed, and durable for nine days. s3 s re-test-before-charter rule stands; this adds the cheaper prior step - search the record before generating new evidence. Mechanization candidate for DS-6 and the triage view: a stream-dir read is one ls, and the board row that misled this seat could carry its latest filename instead of a status word alone.
+Only status and updated mutate.
