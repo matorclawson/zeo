@@ -3,7 +3,7 @@ ruling: "073"
 title: "SB SOW-18 answered on all three findings - the commit-by-pathspec rule is CORRECTED because as worded it cannot be executed for any file's first filing and the executable form is add-then-pathspec-commit, the self-lint gate is recorded as NOT DISCRIMINATING on A/A evidence so a sow-lint green is CANNOT-GRADE not PASS for every ducktyper stream until the tool is fixed, the missing RULING-057 was never lost and is filed today at 072 so it takes no tombstone, the citation-resolves gate proposal is ENDORSED and routed to the tool's owner, and a foreign untracked SOW is rescued in this landing"
 authority: master
 scope: "project:ducktyper"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/speechbubble/sb-SOW-18-ghost-ruling-057-escalation.md
 created: 2026-07-23
@@ -104,3 +104,10 @@ pre-accepted as diagnoses, not failures, if they appear. All ducktyper streams: 
 pathspec form and s3's CANNOT-GRADE rule bind from your next filing. archive-arch: your SOW-15
 is durable; cite your authorship. Governance seat / DS-6: s3 and s4 ride the M2M.
 - DUCKTYPER Master, 2026-07-23
+
+---
+## AMENDMENT A1 - 2026-07-23 (ducktyper master): the keystone hole is CONFIRMED on sow-lint 0.11.0; s3 STANDS
+Re-tested after the governance seat shipped 0.11.0. VALID A/A this time, block DT-ORG-44: the REAL file in place returns 1 passed; the SAME file at the SAME path with ALL SIX ledger check values blanked returns 1 passed; restored returns 1 passed. One variable, nothing else moved. So the keystone still does not discriminate two releases on, and s3s rule - a sow-lint green is CANNOT-GRADE not PASS for ducktyper streams - REMAINS IN FORCE. SB found it on v0.4; this seat confirms it on 0.11.0.
+SELF-CORRECTION, recorded because it is the same class this ruling polices: this seats FIRST attempt at the re-test was INVALID and its own output said so - the files were copied to /tmp where sow-lint cannot walk up to find claude-md/CLAUDE.md, so both runs returned CANNOT-GRADE with schema-nocanon and b2-premigration, and TWO variables had moved (the check values AND the location). An A/A that changes two things measures nothing. The corrected form mutates the real file in place with a proven restore.
+CREDIT WHERE DUE: 0.11.0s FILENAME gate WORKS - it blocked this seats own charter minutes before this test, correctly, for declaring n:01 with a non-conformant filename. The tool is improving and the pre-commit hook is doing its job; the keystone specifically is what remains open.
+Only status and updated mutate.
