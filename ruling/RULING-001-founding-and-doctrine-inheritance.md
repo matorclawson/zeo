@@ -85,3 +85,9 @@ upstream) cites this ruling - that is its receipt. Each project's first SOW cite
 the founding record of the repo it files into.
 
 - Filed at the scaffold of profrodai/org, 2026-07-23
+---
+## AMENDMENT A1 (2026-07-23): §2's layout is SUPERSEDED IN ONE RESPECT by
+profrodai/RULING-002: project trees live under `projects/<project>/`, not at the repo root.
+Everything else in §2 stands (genre dirs at root, the structure rule, `_legacy/`, generated
+`STATE.md`). §3's inheritance and §4's citation law are untouched; §6's divergence duty is
+what RULING-002 was filed under. The body above is unedited - the decision is in 002.

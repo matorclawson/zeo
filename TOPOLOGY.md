@@ -11,8 +11,14 @@
 ## The convention
 Each GitHub org carries an **org/** repo holding ALL sows, rulings, charters, and
 governance artifacts for that org's repos. Code repos hold code; the org/ repo is the
-coordination substrate. **STRUCTURE RULE:** under any `<project>/sow/` there are ONLY
-stream directories - SOW files never sit flat in `sow/`.
+coordination substrate. **STRUCTURE RULE (profrodai/RULING-002):** every project tree
+lives under `projects/<project>/` - `projects/<project>/sow/<stream>/` and
+`projects/<project>/ruling/`. Genre dirs (`claude-md/`, `roles/`, `authoring/`,
+`ruling/`, `learnings/`, `tools/`) stay at the ROOT: they are fleet-wide, not a
+project's record. Under any `sow/` there are ONLY stream directories - SOW files
+never sit flat. NOTE: the upstream corpus (sovereignagents/org) still carries project
+trees at its root; its move is upstream RULING-046 §2 step (3), gated on the tool
+learning `projects/` (profrodai/RULING-002 §3).
 
 ## This org
 | GitHub org | org/ repo | status | local path |
@@ -27,7 +33,7 @@ amend this table in that same commit.
 
 | project (repo) | remote | project tree | seeded |
 |---|---|---|---|
-| profrodai-website | git@github.com:profrodai/profrodai-website.git | `profrodai-website/sow/`, `profrodai-website/ruling/` | 2026-07-23 |
+| profrodai-website | git@github.com:profrodai/profrodai-website.git | `projects/profrodai-website/sow/`, `projects/profrodai-website/ruling/` | 2026-07-23 |
 
 ## Upstream
 Doctrine in `claude-md/`, `roles/`, `authoring/` is INHERITED from **sovereignagents/org**

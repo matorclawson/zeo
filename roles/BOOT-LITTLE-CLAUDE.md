@@ -12,6 +12,9 @@ RE-SYNC DUTY: when upstream doctrine advances a Rev, this copy is re-synced in O
 commit and the line below is bumped. A deliberate divergence is filed as a ruling here,
 never left as silent drift.
 UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-07-23
+DIVERGENCE (profrodai/RULING-002, 2026-07-23): this org places project trees under
+`projects/<project>/` - NOT at the repo root as the upstream corpus still does. Layout
+references below are rewritten accordingly; every other line is verbatim upstream.
 ═══ END INHERITED BANNER ═══ -->
 
 # BOOT - LITTLE CLAUDE (STREAM)
@@ -60,8 +63,8 @@ Sows repo (host ENG-UK-0006) - you are almost certainly NOT in it:
 - `authoring/`  - FLEET-WIDE. The authoring skills. READ sow-authoring-SKILL.md BEFORE you file.
 - `claude-md/`  - FLEET-WIDE. Canonical CLAUDE.md. Rev 13 is current.
 - `STATE.md`    - the generated board. Never hand-edit it; it is rebuilt whole every run.
-- `<project>/sow/<your-stream>/` - YOUR SOWs. e.g. ducktyper/sow/docs-sort/.
-- `<project>/ruling/` - Master s and Sparring s. You READ these. You never write here.
+- `projects/<project>/sow/<your-stream>/` - YOUR SOWs. e.g. ducktyper/sow/docs-sort/.
+- `projects/<project>/ruling/` - Master s and Sparring s. You READ these. You never write here.
 - `<project>/learnings/` - the diary. Your paid lessons go here (see 5).
 - `_legacy/`    - frozen. Never edited.
 YOUR SOW filename: `<STREAM>-SOW-<NN>-<slug>.md`. NO -RevN suffix - the revision lives in

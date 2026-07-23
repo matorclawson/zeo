@@ -10,8 +10,9 @@ learnings, boot documents, and the tooling that grades them.
 3. Your role's boot doc in `roles/` (Master · Sparring · stream), then `claude-md/CLAUDE.md`.
 4. `STATE.md` - the generated board (`sow-lint --board <this-repo>`); navigation, never evidence.
 
-**Layout:** `claude-md/` `roles/` `authoring/` `ruling/` `learnings/` `tools/{hooks,stream-instruments}/`
-and one directory per project (= per code repo), each with `sow/<stream>/` and `ruling/`.
+**Layout:** fleet-wide genre dirs at the root - `claude-md/` `roles/` `authoring/` `ruling/`
+`learnings/` `tools/{hooks,stream-instruments}/` - and every project tree under
+`projects/<project>/`, each with `sow/<stream>/` and `ruling/` (profrodai/RULING-002).
 
 **Doctrine is inherited** from `sovereignagents/org` and carries an INHERITED banner at
 the top of each copied file. Read the banner before trusting a ruling number.

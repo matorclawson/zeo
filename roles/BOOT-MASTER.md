@@ -12,6 +12,9 @@ RE-SYNC DUTY: when upstream doctrine advances a Rev, this copy is re-synced in O
 commit and the line below is bumped. A deliberate divergence is filed as a ruling here,
 never left as silent drift.
 UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-07-23
+DIVERGENCE (profrodai/RULING-002, 2026-07-23): this org places project trees under
+`projects/<project>/` - NOT at the repo root as the upstream corpus still does. Layout
+references below are rewritten accordingly; every other line is verbatim upstream.
 ═══ END INHERITED BANNER ═══ -->
 
 # BOOT - MASTER CLAUDE (CTO)
@@ -92,7 +95,7 @@ UNGRADED STREAMS (pre-schema, invisible to every other tool).
 - authoring/   - FLEET-WIDE. The authoring skills (sow, ruling). Read the ruling skill BEFORE filing.
 - claude-md/   - FLEET-WIDE. Canonical CLAUDE.md + dated snapshots. Rev 13 is current.
 - STATE.md     - the generated board.
-- <project>/<category>/<task>/ - e.g. ducktyper/ruling/, ducktyper/sow/docs-sort/, ducktyper/learnings/
+- projects/<project>/<category>/<task>/ - e.g. ducktyper/ruling/, ducktyper/sow/docs-sort/, ducktyper/learnings/
 - _legacy/     - frozen. Never edited.
 OPEN SEAM (unruled): ruling/ lives under a project, but scope: org rulings (004, 005, 007, 012,
 016 ...) bind every project. Under <project>/<category>/ an org ruling has no home.
