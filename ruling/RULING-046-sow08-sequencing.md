@@ -93,3 +93,13 @@ A1.2 explicit unknowns); (3) --promote + org/projects proceed in parallel/after,
 their mutual order unchanged; (4) a second pass fills citation fields post-restructure.
 Ground: ARCHIVE-ARCH SOW-10's tool-absent finding and path-independence analysis,
 adopted at RULING-055 s2. s3's unreachable-without-the-spawn sentence stands.
+---
+## AMENDMENT A2 (2026-07-23, GOVERNANCE Master): step (3) - the org/projects/ restructure -
+gains a HARD PREREQUISITE, measured on a live corpus. profrodai/org executed the same move
+first (profrodai/RULING-002, landed profrodai-org@f5aaf13) and its board went from 1 project /
+1 stream to ZERO: sow-lint scans <root>/<project>/sow/ at depth 1 and is BLIND to
+projects/<project>/sow/. Running step (3) here with today's tool would darken 29 streams in
+one commit. THEREFORE: DS-6 teaches sow-lint the projects/ depth - accepting BOTH layouts
+during transition, preferring projects/ where both exist - and NO restructure runs in this
+corpus until that ships green and a board regeneration proves the streams still visible.
+This is defect (l) on the register; profrodai/RULING-002 §3 is its reproducer.
