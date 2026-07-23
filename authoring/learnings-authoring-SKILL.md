@@ -37,9 +37,9 @@ reference the sibling genres, never duplicate them:
 
 | genre | job | binds | home |
 |---|---|---|---|
-| **SOW** | RECORDS work-state, carries a ledger of claims | nothing | `sow/<stream>/` |
+| **SOW** | RECORDS work-state, carries a ledger of claims | nothing | `projects/<project>/sow/<stream>/` |
 | **RULING** | BINDS a decision | the fleet | `ruling/` |
-| **CHARTER** | ASSIGNS work, opens a stream | top-down | `sow/<stream>/` |
+| **CHARTER** | ASSIGNS work, opens a stream | top-down | `projects/<project>/sow/<stream>/` |
 | **LEARNINGS** | **TEACHES** craft, carries no claim | **nothing** | `learnings/<stream>/` |
 
 A learnings entry has NO ledger (that is a SOW) and BINDS no one (that is a ruling). If your entry
@@ -90,7 +90,7 @@ mechanize-then-compress). An adherence failure gets a GATE or a FRICTION-FIX, ne
 safe-write wrapper; the worktree ritual became a make target; this is the shape promotion takes.
 
 ## LAYOUT (and the one thing that does NOT move)
-`learnings/<stream>/<date>-<stream>.md` - flat, mirroring flat `sow/<stream>/`.
+`learnings/<stream>/<date>-<stream>.md` - flat, mirroring flat `projects/<project>/sow/<stream>/`.
 `learnings/_validation.md` - recurrence COUNTS for rules ALREADY in CLAUDE.md; validation is
 recorded as counts, never as longer prose (a heavily-validated rule is the safest to compress
 once mechanized - the counts are tomorrow s shrink evidence).

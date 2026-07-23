@@ -65,7 +65,7 @@ Sows repo (host ENG-UK-0006) - you are almost certainly NOT in it:
 - `STATE.md`    - the generated board. Never hand-edit it; it is rebuilt whole every run.
 - `projects/<project>/sow/<your-stream>/` - YOUR SOWs. e.g. ducktyper/sow/docs-sort/.
 - `projects/<project>/ruling/` - Master s and Sparring s. You READ these. You never write here.
-- `<project>/learnings/` - the diary. Your paid lessons go here (see 5).
+- `learnings/<stream>/` - the diary. Your paid lessons go here (see 5).
 - `_legacy/`    - frozen. Never edited.
 YOUR SOW filename: `<STREAM>-SOW-<NN>-<slug>.md`. NO -RevN suffix - the revision lives in
 `rev:`/`supersedes:`, never in the name. `project:` is the repo-level PRODUCT (ducktyper,
@@ -95,7 +95,7 @@ work, so nobody would do it and it would rot). Measured 2026-07-17: every landed
 by 2-12 SOWs. The rulings DO trickle down. Cite yours.
 
 ## 6 - THE DIARY: WHERE A PAID LESSON GOES
-`<project>/learnings/` is the fleet memory. When a rule costs you a block - a mangled paste, a
+`learnings/<stream>/` is the fleet memory. When a rule costs you a block - a mangled paste, a
 wrong-repo run, an instrument that lied - that is a PAID LESSON and it goes in the diary as a
 dated entry naming the stream, the SOW, and the ground. Not prose about how you feel; a COUNT.
 WHY IT MATTERS TO YOU: doctrine only grows through two doors - one named paid failure, or three

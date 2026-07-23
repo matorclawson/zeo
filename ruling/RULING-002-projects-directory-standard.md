@@ -60,3 +60,23 @@ as its reproducer and its prerequisite status. The upstream GOVERNANCE Master: t
 amendment. TOPOLOGY.md and README.md carry the standard as of this commit.
 
 - Filed for profrodai/org, 2026-07-23
+---
+## AMENDMENT A1 (2026-07-23) - §1's execution COMPLETED across the inherited docs:
+The landing pass rewrote three literal path forms and missed the BARE-RELATIVE ones. A
+measurement pass (GM-PROJ-88) found them and this amendment records the completion:
+- **`sow/<stream>/` in the genre tables and skill prose** (both authoring skills) now reads
+  `projects/<project>/sow/<stream>/`. Left bare, it resolved to the REPO ROOT and would have
+  sent a stream to build `sow/<its-stream>/` outside `projects/` - the ghost-tree class.
+- **`<project>/learnings/`** (BOOT-LITTLE-CLAUDE, twice) corrected to `learnings/<stream>/`:
+  the diary is a ROOT genre dir and always was, upstream and here. That line was wrong before
+  the restructure and the restructure made it visible.
+- **"the sovereignagents/org repo"** in two skill descriptions now names `profrodai/org`. Pass
+  one rewrote only the `sow_repo:` field value.
+DELIBERATELY NOT REWRITTEN: inherited EXAMPLES naming upstream projects (`ducktyper/ruling/`,
+`quackverse/ruling/`). Banner rule 2 already resolves them as upstream references, and
+rewriting them would fabricate profrodai history that does not exist. A reader who follows one
+lands in the upstream corpus, which is the correct destination for an upstream example.
+LESSON, for the next doc sweep in either corpus: a layout change is not done when the
+`<project>/`-prefixed forms are rewritten - the BARE-RELATIVE forms (`sow/<stream>/`,
+`ruling/`, `learnings/<stream>/`) silently re-point at the new root and are the dangerous half.
+Grep for both shapes, and grep AGAIN after the edit.

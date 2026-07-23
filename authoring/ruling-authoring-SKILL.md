@@ -1,6 +1,6 @@
 ---
 name: ruling-authoring
-description: "Use this skill whenever you author, amend, supersede, or co-sign a RULING in the sovereignagents/org repo (ruling/RULING-NNN-<slug>.md). Triggers: answering a stream RULING-REQUESTED escalation, closing a design round, recording a Sparring co-sign, amending a landed ruling, voiding one. Do NOT use for SOWs (sow-authoring-SKILL.md), charters (they assign work, they do not bind), or learnings (learnings/README.md)."
+description: "Use this skill whenever you author, amend, supersede, or co-sign a RULING in the profrodai/org repo (ruling/RULING-NNN-<slug>.md). Triggers: answering a stream RULING-REQUESTED escalation, closing a design round, recording a Sparring co-sign, amending a landed ruling, voiding one. Do NOT use for SOWs (sow-authoring-SKILL.md), charters (they assign work, they do not bind), or learnings (learnings/README.md)."
 ---
 <!-- ═══ INHERITED DOCTRINE - READ THIS FIRST ═══
 This document was COPIED, not authored, from the UPSTREAM corpus sovereignagents/org
@@ -34,8 +34,8 @@ references below are rewritten accordingly; every other line is verbatim upstrea
 ## The four genres (RULING-004)
 | genre | job | home | direction |
 |---|---|---|---|
-| **CHARTER** | ASSIGNS work, opens a stream | `sow/<stream>/` | top-down |
-| **SOW** | RECORDS work-state | `sow/<stream>/` | bottom-up (Master files SOWs too) |
+| **CHARTER** | ASSIGNS work, opens a stream | `projects/<project>/sow/<stream>/` | top-down |
+| **SOW** | RECORDS work-state | `projects/<project>/sow/<stream>/` | bottom-up (Master files SOWs too) |
 | **RULING** | **BINDS** | `ruling/` | top-down |
 | **LEARNINGS** | TEACHES, binds nothing | `learnings/<stream>/` | lateral |
 
