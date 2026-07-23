@@ -74,3 +74,11 @@ the six-bucket operator worklist per ARCHIVE-ARCH SOW-13's spec, its prototype t
 layout reference; the NEEDS-SUCCESSOR bucket uses core.py's consumed-ruling filter;
 --help gains every live flag in the same stroke). Former items 2-5 renumber 3-6.
 Item 1 (--migrate) unchanged and still first.
+---
+## AMENDMENT A2 (2026-07-23, per RULING-077): queue position 3 - the ENFORCEMENT
+CHECKS: `--incarnation`, `--delta <stream-dir>`, `--standdown-check <sow-file>`
+(exact contracts at RULING-077 s2) plus the pre-commit wiring (s3). TWO SOWs, two
+work_repos: the flags in sow-lint, the hook in this org repo. It is the cheapest item on
+your queue and it does NOT move ahead of --migrate (s4 says why) - except while --migrate
+is blocked outside your hand, when it is the right thing to build. Former items 3-6
+renumber 4-7.

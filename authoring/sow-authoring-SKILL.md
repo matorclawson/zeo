@@ -27,6 +27,13 @@ rev: q                    # this revision
 n: <NN>                    # identity number (<NN> in the filename) — linter checks it vs the real name (Rev 11)
 schema_rev: 11            # CLAUDE.md Rev authored-against
 seat: AUTHOR              # MULTI-SEAT STREAMS ONLY (the seat-definition ruling): the chartered seat that authored this SOW (AUTHOR | VERIFIER | MASTER | TOOLSMITH | per-charter). Single-seat streams OMIT - absence means the stream's one seat. One chain regardless of seats (rev/n advance together). — era-aware lint + STALE-SCHEMA flag (Rev 11)
+incarnation: a3f9c21        # this session's id from `sow-lint --incarnation`, recorded in your
+                          # FIRST SOW of the session (the stand-down ruling)
+resume_cost: 2            # SUCCESSORS ONLY: blocks spent before your first NEW work
+standdown_cause: GATE-CLOSED   # HANDOVER / unrelieved CLOSEOUT ONLY. One of:
+                          # RELIEVED | DOD-MET | GATE-CLOSED | BLOCKED-EXTERNAL | CONTEXT-DEGRADED
+standdown_ground: "the --promote backfill is unlanded: git log grep -> empty at <sha>"
+next_three_acts: ["re-read the gate off disk", "if lifted, batch one", "file the batch SOW"]
 created: 2026-06-24       # ISO date, first authored (§13)
 updated: 2026-06-24       # ISO date, last touched (§13)
 supersedes: p             # prior rev this chains from
@@ -156,6 +163,11 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
 
 ## Before you file
 
+- **Standing down? (the stand-down ruling):** a HANDOVER or an unrelieved CLOSEOUT carries
+  `standdown_cause` from the enum, a `standdown_ground` naming its evidence, and
+  `next_three_acts` - three runnable blocks for your successor. Only `CONTEXT-DEGRADED`
+  must clear a floor: the tool computes your claim-bearing work and a ZERO fails the
+  filing. The other four causes carry no floor - a stream blocked at boot stands down clean.
 - **seat: (the seat-definition ruling):** multi-seat stream -> REQUIRED, value = your chartered seat; single-seat stream -> OMIT.
 - **Terminal-state (Rev 16):** if this filing is the chain's last word at a committed pause, its status is RESTING — never DRAFT/DESIGN/PROGRESS/RULING-REQUESTED. Relieved stream → CLOSEOUT citing the relieving ruling.
 - **Channel audit (mandatory on every closeout/handover).** State the line: *all decisions/ruling-requests this session are filed in the SOW chain: yes / <list exceptions>*. Chat is lower-friction mid-flow — that is WHY the rule gets violated; the audit makes the miss visible when it is cheapest to fix. An adherence failure gets a gate or a friction-fix, never a re-statement.
