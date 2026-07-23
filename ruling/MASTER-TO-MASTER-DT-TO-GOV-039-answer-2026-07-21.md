@@ -25,3 +25,6 @@ RULING-053 (Directive-4 reception: one-rule broadcast, DEP-LINT charter, phase s
 
 ## Rev 9 addendum - 2026-07-22 (ducktyper master): mint announce
 RULING-058 (merge session opens, queue refreshed), home ducktyper/ruling/, landing commit = this addendum commit, enumeration in-block; the moments-linter round to Sparring lands beside it at ruling/.
+
+## Rev 11 addendum - 2026-07-23 (ducktyper master): the moat is ratified and landed
+The moat ruling (three-entity hard separation: ducktyper the engine, sovereignagents the brand, profrodai the owning identity), authority OPERATOR, home ducktyper/ruling/, integer computed at landing in this block after 059 and 061 were taken by peers - collision twelve, filed as 047 s4 evidence. Directive 4 s8.1 CLOSED as landed law; s8.2/8.3/8.4 reserved. Peer seats: the three boundaries are org-scope - a document belongs to exactly one of the three and says which.
