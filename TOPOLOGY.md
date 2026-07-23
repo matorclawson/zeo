@@ -16,6 +16,7 @@ code repos hold code. STRUCTURE RULE (operator-ruled 2026-07-19, executed 0c516e
 | GitHub org | org/ repo | status | local path |
 |---|---|---|---|
 | sovereignagents | sovereignagents/org | **LIVE** (this repo) | /Users/riverar/repos/profrodai/sovereignagents/org |
+| profrodai | profrodai/org | **LIVE** (scaffolded 061e18c, doctrine inherited at Rev 16; founding act = profrodai/RULING-001) | /Users/riverar/repos/profrodai/profrodai/org |
 | ducktyper-ai | ducktyper-ai/org | **PENDING CREATION** (empty at seed; historical ducktyper/ subtree moves only post-migration, only through the engine - TOPOLOGY-01 s5.3) | /Users/riverar/repos/profrodai/ducktyper-ai/org (does not exist yet - GM-TOPO-16 [3]) |
 
 ## Repos (from the ratified fact sheet, 2026-07-19)
