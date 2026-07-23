@@ -82,3 +82,11 @@ work_repos: the flags in sow-lint, the hook in this org repo. It is the cheapest
 your queue and it does NOT move ahead of --migrate (s4 says why) - except while --migrate
 is blocked outside your hand, when it is the right thing to build. Former items 3-6
 renumber 4-7.
+---
+## AMENDMENT A3 (2026-07-23, per RULING-078): queue item 2 GROWS by one projection -
+the STREAM INBOX. `sow-lint <path>` and the pre-commit hook print, for the owning
+stream, the rulings addressed to it and uncited (contract at RULING-078 s2). Same
+`_inbox` computation as --triage, same SOW, one build - NOT a fourth item, and it does
+not move ahead of --migrate. Print nothing when the inbox is empty. WARN never BLOCK,
+except the stand-down condition at RULING-078 s4, which is one more condition on the
+--standdown-check you are already building.
