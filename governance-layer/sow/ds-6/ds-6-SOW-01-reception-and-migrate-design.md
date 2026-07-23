@@ -1,7 +1,7 @@
 ---
 sow: ds-6
 n: 1
-rev: a
+rev: 1
 schema_rev: 16
 project: governance-layer
 seat: TOOLSMITH
