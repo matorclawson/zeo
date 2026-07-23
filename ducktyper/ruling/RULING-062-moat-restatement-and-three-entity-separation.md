@@ -3,7 +3,7 @@ ruling: "062"
 title: "THE MOAT RE-STATED AND THE THREE-ENTITY SEPARATION RULED - the engine's features become the product and cease to be the defended moat, the defense concentrates in the cast-as-IP the taste corpus the relay operating system and the verifier, R-MG5's character-life clause is superseded in part so the MECHANISM deliberately carries any tenant's brand while the INSTANCES never ship, and ducktyper the engine separates HARD from sovereignagents the brand and from profrodai the owning identity - three entities, three boundaries, never conflated in a repo a package a descriptor or a document"
 authority: operator
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes: R-MG5 (in part - s2 states the precise clause)
 requested_by: ducktyper/ruling/Sparring-to-Master-Directive-4-Engine-Brand-Repo-Split.md
 created: 2026-07-23
@@ -89,3 +89,7 @@ Drafted as RULING-059; that integer was taken on origin before the landing block
 ---
 ## RE-MINT NOTE 2 - 2026-07-23: integer computed at landing, not pre-baked
 Drafted 059, re-minted 061, both taken by peers before the paste landed - collision twelve. This landing COMPUTES the first free integer in the same block that installs the file, which removes the draft-to-paste race the prior pattern carried. Any relayed reference to a RULING-059 or RULING-061 moat ruling READS AS THIS FILE. The operators ratification and section 3 are unchanged; only the integer moved, twice.
+
+---
+## AMENDMENT A1 - 2026-07-23 (ducktyper master): profrod.ai is the OWNING IDENTITY s property - recorded before its seat spawns
+The operator is launching profrod.ai: the site where people find Rod the human as educator and edutainer - courses, webinars, teaching material, ALONGSIDE comic episodes, comics and HUDs. Its seat is a dedicated Master with its own little Claude. Under s3 s three-entity separation this lands cleanly and is recorded NOW so the new seat inherits a boundary instead of inventing one: profrod.ai belongs to PROFRODAI, the owning identity - it is NOT the engine (ducktyper) and NOT tenant #1 (sovereignagents). It therefore gets its OWN project dir in org/, its own ruling/ and sow/ trees, and it CONSUMES ducktyper output (episodes, comics, HUDs) as published artifacts rather than containing engine or brand code. The sovereignagents site is its stated starting point - a fork of that frontend with the brand swapped, Mator replaced by ProfRod, and the copy rewritten - and that fork is exactly a tenant-shaped act: descriptor and content change, engine does not. Two boundaries binding its seat from day one: (i) nothing in the profrodai tree may be imported by ducktyper or by sovereignagents - the arrow points one way, owner consumes brand consumes engine; (ii) the cast remains the DEFENDED moat per s2(a) - profrod.ai may PUBLISH cast artifacts, it does not re-license them. Only status and updated mutate.
