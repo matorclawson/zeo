@@ -1,0 +1,87 @@
+---
+ruling: "001"
+title: "The founding of profrodai/org - the per-org convention instantiated, doctrine INHERITED from sovereignagents/org at Rev 16 with cross-org citations resolved by project qualification, this repo's own flat ruling counter opened at 001, projects defined as the org's code repos with the seeded list declared INCOMPLETE by construction, and the re-sync duty that keeps two orgs' doctrine from silently diverging"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: operator directive 2026-07-23 (scaffold profrodai/org; each repo gets its own stream) - relayed through the GOVERNANCE Master of sovereignagents/org, whose TOPOLOGY row for this repo lands in that repo citing this file
+created: 2026-07-23
+updated: 2026-07-23
+landing_commit: self
+binds: [all-streams, master]
+genre: ruling
+---
+# RULING-001 - what this repo is, and how to read a number in it
+
+## 1 - THE FOUNDING ACT
+This repo instantiates the per-org convention already ruled upstream and recorded in
+sovereignagents/org's TOPOLOGY.md (operator-ruled 2026-07-19, ratified
+sovereignagents/RULING-027 s1): **each GitHub org carries an `org/` repo holding all
+sows, rulings, charters, and governance artifacts for that org's repos.** profrodai/org
+is the third instance (after sovereignagents/org, and ducktyper-ai/org pending). It is
+not a new design and adds no new doctrine; it adds a second *corpus* under the same law.
+
+## 2 - THE STRUCTURE
+`claude-md/` (canonical doctrine) · `roles/` (one boot doc per role) · `authoring/` (the
+genre skills) · `ruling/` (org-scope rulings) · `learnings/` (the diary, a genre dir,
+never a project) · `tools/hooks/` + `tools/stream-instruments/` · `TOPOLOGY.md` (the
+fact table) · `STATE.md` (generated, never hand-edited) · `_legacy/` (frozen) ·
+`<project>/sow/<stream>/` + `<project>/ruling/` per code repo.
+STRUCTURE RULE, inherited and binding: under any `<project>/sow/` there are ONLY stream
+directories; SOW files never sit flat.
+
+## 3 - DOCTRINE IS INHERITED, NOT FORKED
+`claude-md/CLAUDE.md`, the three `roles/` boot docs, and the four `authoring/` skills
+were COPIED FROM DISK (never retyped - upstream RULING-049's copy-never-rebuild applied
+to a corpus) from sovereignagents/org at **CLAUDE.md Rev 16**, with only two mechanical
+rewrites (the local worktree path; the `sow_repo:` example value) and an INHERITED
+banner prepended to each. THE BANNER IS BINDING: it states the three reading rules of s4.
+
+## 4 - HOW A NUMBER RESOLVES (the cross-org citation law)
+Upstream RULING-035 s1 rules one flat counter PER SOWS REPO - "the repo IS the
+namespace." Therefore:
+4.1 **This repo's counter opens at 001** (this ruling) and increments flat, one counter
+    for the whole repo, minted by landing (upstream RULING-035 s2), with the pre-mint
+    enumeration across every ruling home in THIS repo binding before any mint.
+4.2 **A bare RULING-NNN inside an INHERITED document means the UPSTREAM ruling.** The
+    inherited corpus is full of them and they are all sovereignagents' - reading them as
+    local would manufacture ghost precedent, the exact disease upstream RULING-012's
+    tombstone exists to warn about.
+4.3 **Across orgs, citations are project-qualified** - `profrodai/RULING-001` vs
+    `sovereignagents/RULING-001` - the qualified form upstream RULING-047 s1 already
+    mandates for multi-occupant integers, here applied to multi-*corpus* integers. A
+    new document authored IN this repo cites local rulings bare and upstream rulings
+    qualified, always.
+
+## 5 - PROJECTS ARE THE ORG'S REPOS, AND THE LIST IS INCOMPLETE
+Each code repo in the profrodai GitHub org gets its own project tree - `<repo>/sow/` and
+`<repo>/ruling>` - and its own stream directories beneath. The seeded list holds only
+the repos KNOWN AT SCAFFOLD TIME (locally cloned; the `gh` CLI was absent, so the GitHub
+org could not be enumerated). THAT INCOMPLETENESS IS DECLARED, NOT HIDDEN: adding a repo
+means re-running the scaffold with its name and amending TOPOLOGY.md in the same commit
+- the upstream RULING-027 s4 same-commit duty, inherited here. No project is ever
+created from a remembered repo name; the name comes off disk or off the org listing.
+
+## 6 - THE RE-SYNC DUTY (the only real risk this repo carries)
+Two corpora with one doctrine will diverge silently unless someone is on the hook. So:
+when upstream advances a CLAUDE.md Rev, this repo's inherited copies are RE-SYNCED IN
+ONE COMMIT and their banner's SYNCED/INHERITED-AT lines bump. **A deliberate divergence
+- a rule this org needs that upstream does not have - is FILED AS A RULING HERE and
+noted in the banner; it is never left as an unexplained diff.** A reader must always be
+able to tell inheritance from divergence at a glance.
+
+## 7 - THE HOOK, AND WHAT IS NOT YET TRUE
+The pre-commit hook is copied from upstream and installed at scaffold time (upstream
+RULING-029's mandate, inherited). NOT YET TRUE, stated so nobody assumes it: this repo
+has no Sparring layer, no seated Master beyond the founding act, no board history, and
+no migration engine - `sow-lint` grades it because the tool walks up to `claude-md/`,
+which now exists. Whoever seats this org's Master reads TOPOLOGY.md, then this ruling,
+then their boot doc.
+
+## 8 - RECEPTION
+The sovereignagents GOVERNANCE Master's TOPOLOGY amendment (adding this repo's row
+upstream) cites this ruling - that is its receipt. Each project's first SOW cites it as
+the founding record of the repo it files into.
+
+- Filed at the scaffold of profrodai/org, 2026-07-23
