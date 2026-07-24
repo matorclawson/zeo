@@ -77,3 +77,7 @@ engine change. `make verify-full` green twice; operator eyes on the render, neve
 Nothing built. On spawn: section D. The RULING-022 ladder governs spike order; this charter adds
 only the boundary and the placeholder test that post-date it.
 - Chartered by the DUCKTYPER Master, 2026-07-23
+
+---
+## AMENDMENT A1 - 2026-07-24 (ducktyper master): the exposition-props catalog is a NAMED INPUT to this charter
+Routed at RULING-084 s3. Read ruling/SPARRING-CATALOG-EXPOSITION-PROPS-01.md (design catalog, the broadcast-family thesis, the roster, the paper-not-glow rule) and its companion prompts pack BEFORE spike 1. Boundary confirmed and unchanged: the SCREEN-SURFACE LAYER (overlay, park/activate, content compositing, prop classes) is ENGINE; every ASSET is tenant, registered via AG. The batch rule is the catalogs own: buy STATES physics cannot fake, not poses verbs can - ask whether a motion verb plus emanata plus filter carries the beat before generating anything. Priority: HANDS (pointing, holding, presenting-toward-screen), PROFILE and BACK, ONE extreme per character, prop-holding via SEPARATE OVERLAYS never per-prop poses. Same style suffix; existing cast renders as the image-to-image seed; assets born exploded. RESERVED TO THE OPERATOR and NOT yours: the first-spike unit choice and every canon name.
