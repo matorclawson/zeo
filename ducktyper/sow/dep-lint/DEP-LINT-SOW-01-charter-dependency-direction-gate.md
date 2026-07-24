@@ -2,7 +2,7 @@
 sow: dep-lint
 project: ducktyper
 rev: a
-n: "01"
+n: 1
 schema_rev: 16
 created: 2026-07-23
 updated: 2026-07-23

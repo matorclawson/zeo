@@ -2,7 +2,7 @@
 sow: master
 project: ducktyper
 rev: b
-n: "06"
+n: 6
 schema_rev: 16
 created: 2026-07-23
 updated: 2026-07-23
