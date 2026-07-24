@@ -50,3 +50,18 @@
     both to EOF: 053 s2 governs brand imports only, not prop shape; 062 s3 is the
     three-entity separation and carries no verbalization clause at all. Both grounds
     died. RULING-081 s4d carries the same mis-citation, which is how it propagated.
+
+- date: 2026-07-24
+  stream: spoken-bubble
+  sow-ref: SPKB-BOARD-34
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A quoted n renders the whole stream UNKNOWN on the board while sow-lint passes it
+    silently. Three actors paid it in one day. This wants a gate, not a re-statement.
+  ground: >
+    STATE.md line 42 read "spoken-bubble | 1 | DESIGN-MEMO" for a whole session - the
+    charter - hiding revs 02/03/04 including an OPEN ruling-request. Unquoting n and
+    regenerating moved it to "4 | HELD | HANDOVER" plus line 105's OPEN entry. Master
+    paid it on 6 filings (bce3c0d), guide-sweep carries 6 unrepaired incl. its
+    request-for-relief. sow-lint 0.11.0 returned rc=0 on all three of this stream's.
