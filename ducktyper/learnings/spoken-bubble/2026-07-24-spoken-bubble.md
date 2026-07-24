@@ -1,0 +1,52 @@
+- date: 2026-07-24
+  stream: spoken-bubble
+  sow-ref: SPKB-BASE-10
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A ^-anchored grep silently misses every ANSI-coloured line in a gate log.
+    Match loosely or strip escapes; never trust a zero-match as absence.
+  ground: >
+    SPKB-BASE-10 grepped '^\[[0-9]/6\]' for stage banners and returned nothing while
+    all six stages had run. SPKB-BASE-11 [3] read the bytes: '^[[34m[5/6] viz-discovery'
+    - a colour escape precedes the bracket. 24 lines in the baseline log carry escapes.
+
+- date: 2026-07-24
+  stream: spoken-bubble
+  sow-ref: SPKB-BASE-10
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A diagnostic block written with && loses its sentinel when a probe legitimately
+    matches zero. Probes take semicolons; only mutating blocks take &&.
+  ground: >
+    SPKB-BASE-10's failing grep exited 1 and short-circuited the DONE sentinel. The
+    inverse case is sharper: SPKB-RECON-14 [3] expects zero matches BECAUSE that
+    confirms the charter's finding - under && the block would have died on its own proof.
+
+- date: 2026-07-24
+  stream: spoken-bubble
+  sow-ref: SPKB-VERIFY-19
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    sow-lint 0.11.0 prints an identical verdict for structurally different SOWs and
+    names no file. Its green is CANNOT-GRADE, confirmed operationally, not just ruled.
+  ground: >
+    SPKB-VERIFY-19 (SOW-02, 6 FINDING entries, RULING-REQUESTED) and SPKB-COMMIT-26
+    (SOW-03, 7 entries, HELD/SELF-CORRECTION) produced byte-identical output: the same
+    7 governance lines and 1 passed - 0 failed. rc=0 in both. RULING-073 s3 holds.
+
+- date: 2026-07-24
+  stream: spoken-bubble
+  sow-ref: SPKB-READ-22
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A charter's RULING CITATIONS are instruments, not ground - the same rule s3 already
+    applies to a charter's stated CAUSE. Read the cited ruling before you lean on it.
+  ground: >
+    SOW-02 leaned on RULING-053 s2 and RULING-062 s3 taken from charter prose. Reading
+    both to EOF: 053 s2 governs brand imports only, not prop shape; 062 s3 is the
+    three-entity separation and carries no verbalization clause at all. Both grounds
+    died. RULING-081 s4d carries the same mis-citation, which is how it propagated.
