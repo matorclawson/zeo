@@ -5,9 +5,9 @@ authority: master
 scope: stream:spoken-bubble
 status: ACTIVE
 supersedes:
-requested_by: ducktyper/sow/spoken-bubble/SPOKEN-BUBBLE-SOW-6-register-mechanism-escalation.md
+requested_by: ducktyper/sow/spoken-bubble/SPOKEN-BUBBLE-SOW-07-scope-refinement-sourcing-not-join.md
 created: 2026-07-24
-updated: 2026-07-24
+updated: 2026-07-24  # requested_by corrected from chimera SOW-6 name to real SOW-07 file, same session, pre-citation
 landing_commit: self
 binds: [spoken-bubble]
 genre: ruling
