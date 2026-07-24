@@ -7,8 +7,9 @@ schema_rev: 16
 created: 2026-07-23
 updated: 2026-07-23
 supersedes:
-status: DESIGN
+status: HELD
 lifecycle: DESIGN-MEMO
+held_on: "the operator's spawn word. Chartered and ready; the recon in the ledger is done and verified. Corrected from status DESIGN, a WORKING status that Rev 16 s5 forbids as a chain's last word at a committed pause - caught by the board once its n field parsed."
 sow_repo: sovereignagents/org
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org
 work_repo: ducktyper
