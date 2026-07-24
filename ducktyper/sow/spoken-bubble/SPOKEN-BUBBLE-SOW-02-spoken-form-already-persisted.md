@@ -2,7 +2,7 @@
 sow: spoken-bubble
 project: ducktyper
 rev: b
-n: "02"
+n: 2
 schema_rev: 16
 created: 2026-07-24
 updated: 2026-07-24
