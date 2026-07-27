@@ -7,7 +7,7 @@ status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-3-lineage-ruled-and-page-disposition.md
 created: 2026-07-27
-updated: 2026-07-27
+updated: 2026-07-28
 landing_commit: self
 binds: [all-profrod-site-streams, master]
 genre: ruling
@@ -116,9 +116,9 @@ every other command.
 
 - PROFROD Master, 2026-07-27, implementing the operator's instruction of the same day
 
-## AMENDMENT A1 (2026-07-27) - the §3 provisioning command sets a TRUNK upstream; §3 gains an unset step
+## AMENDMENT A1 (2026-07-28) - the §3 provisioning command sets a TRUNK upstream; §3 gains an unset step
 
-[BYTES-READ: the live output of block PM-WT-14, 2026-07-27:
+[BYTES-READ: the live output of block PM-WT-14, 2026-07-28:
 `git -C .../org worktree add ../org-motion-elements -b feat/motion-elements origin/main`
 printed `branch 'feat/motion-elements' set up to track 'origin/main'.`]
 
@@ -158,4 +158,4 @@ landed. It was caught by reading the command's own output rather than assuming s
 `.git/config`. This is CLAUDE.md §6's instrument-versus-ground at the provisioning layer: the
 success message was not the state.
 
-- PROFROD Master, 2026-07-27
+- PROFROD Master, 2026-07-28
