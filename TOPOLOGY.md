@@ -5,8 +5,13 @@
 > amends THIS table in the SAME commit that executes it.** A topology change without its
 > row here is the ghost-precedent bug. Boot from this file, never from memory.
 
-> **DOC-DATE:** 2026-07-23 · **LAST-REVIEWED:** 2026-07-23 · seeded by the scaffold
+> **DOC-DATE:** 2026-07-23 · **LAST-REVIEWED:** 2026-07-27 · seeded by the scaffold
 > (GM-SCAFFOLD-81), instantiating the per-org convention operator-ruled 2026-07-19.
+> **Rev 2 (2026-07-27, PROFROD Master):** the `profrod-site` row added and
+> `profrodai-website` marked LEGACY (operator, 2026-07-26 - two repos, not a rename).
+> **This row is LATE:** the repo was created and filed into on 2026-07-26 and the table
+> was not amended in that commit. The duty was missed; recorded rather than smoothed.
+> Filed with `profrodai/RULING-003` Amendment A1, which carries the reasoning.
 
 ## The convention
 Each GitHub org carries an **org/** repo holding ALL sows, rulings, charters, and
@@ -18,7 +23,8 @@ lives under `projects/<project>/` - `projects/<project>/sow/<stream>/` and
 project's record. Under any `sow/` there are ONLY stream directories - SOW files
 never sit flat. NOTE: the upstream corpus (sovereignagents/org) still carries project
 trees at its root; its move is upstream RULING-046 §2 step (3), gated on the tool
-learning `projects/` (profrodai/RULING-002 §3).
+learning `projects/` (profrodai/RULING-002 §3 - **see the board note below: that gate's
+measured basis has changed**).
 
 ## This org
 | GitHub org | org/ repo | status | local path |
@@ -33,7 +39,27 @@ amend this table in that same commit.
 
 | project (repo) | remote | project tree | seeded |
 |---|---|---|---|
+| profrod-site | git@github.com:profrodai/profrod-site.git | `projects/profrod-site/sow/` (streams: `build`, `handover`) | 2026-07-26 |
 | profrodai-website | git@github.com:profrodai/profrodai-website.git | `projects/profrodai-website/sow/`, `projects/profrodai-website/ruling/` | 2026-07-23 |
+
+**`profrodai-website` vs `profrod-site` - read this before filing anywhere (operator,
+2026-07-26):** `profrodai-website` is the **LEGACY landing page**. `profrod-site` is the
+**NEW production profrod.ai site**, built by copying `sovereignagents/sa-site`. They are
+**two repos, not a rename**; both are real and neither supersedes the other's records.
+`profrodai/RULING-003 §1` predates the second repo and names only the first - it is
+corrected by its own Amendment A1, not by this table. `projects/profrod-site/ruling/`
+does not exist yet and is created when this project first needs a project-scope ruling.
+
+## The board (measured 2026-07-27, sow-lint 0.11.0)
+`profrodai/RULING-002 §3` defect (l) and `profrodai/RULING-003 §4` both record that
+`sow-lint --board` cannot see `projects/<project>/sow/` and reports zero streams here.
+**That fact is now PARTIALLY FALSIFIED:** the board resolves both `profrod-site` streams
+by name, while the PROJECT count still reads `0`. Do not cite the blindness as current;
+do not yet trust a project-level figure. **The RULE is untouched and binding: the board is
+NAVIGATION, NOT EVIDENCE - no ruling cites a board row as proof, and nobody restructures
+to appear on a board.** Upstream consequence (reported, not ruled): defect (l) gated
+upstream RULING-046 §2 step (3); that gate's basis has changed and the upstream Masters
+and DS-6 should re-measure in their own corpus.
 
 ## Upstream
 Doctrine in `claude-md/`, `roles/`, `authoring/` is INHERITED from **sovereignagents/org**

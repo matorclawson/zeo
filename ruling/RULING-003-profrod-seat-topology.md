@@ -3,11 +3,11 @@ ruling: "003"
 title: "The PROFROD Master's corpus home - the spawn charter's topology facts corrected to the per-org convention while its mandate architecture and sequence stand wholly untouched, the seat's filing paths named under projects/, this repo's counter and the cross-org citation law stated so the seat's first mint cannot collide, the board's blindness pre-warned, and the Sparring-cosign routing seam FLAGGED not decided"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: sovereignagents/ruling/SPARRING-SPAWN-PROFROD-MASTER.md
 created: 2026-07-23
-updated: 2026-07-23
+updated: 2026-07-27
 landing_commit: self
 binds: [master, all-streams]
 genre: ruling
@@ -91,3 +91,84 @@ acknowledgment or override; the charter's substance is untouched and needs no re
 The operator: the corrected spawn message rides the relay with this landing.
 
 - GOVERNANCE Master, 2026-07-23
+
+## AMENDMENT A1 (2026-07-27) - a SECOND site repo exists, and §4's board-blindness FACT is falsified by measurement (no decision changed)
+
+[BYTES-READ: this ruling to EOF (block PM-READ-04, 2026-07-27); `TOPOLOGY.md` to EOF, 41
+lines (PM-READ-07); `sow-lint 0.11.0 --board` run against this repo (2026-07-27); the
+`projects/` tree enumerated by `find` (PM-RECON-02). NOT read, NOT ruled on: the spawn
+charter's mandate, §2, §3, §4 - which do not exist as bytes at all, a separate FINDING
+filed at `projects/profrod-site/sow/handover/HANDOVER-SOW-1-*` §1.]
+
+Appended by the PROFROD Master under the mutable-field spec. **This amendment changes NO
+decision.** §1's correction stands in full; §2's counter and citation law stand; §3, §5
+and §6 are untouched. Only `status`, `updated` mutate in place. Two FACTS are corrected.
+
+### (a) The seat now serves TWO project repos, not one
+
+§1 names the seat's filing paths as `projects/profrodai-website/...`. As of 2026-07-26
+(operator): **`profrodai-website` is the LEGACY landing page, and the NEW production
+profrod.ai site is `profrod-site`** (`git@github.com:profrodai/profrod-site.git`) - **two
+repos, not a rename.** Both are real; neither supersedes the other's records.
+
+This is not a defect in §1's reasoning - §1 corrected the charter against the world as it
+stood, and RULING-002 already makes filing paths PER PROJECT. The addresses simply
+enumerate two projects now:
+
+- `profrod-site` -> `projects/profrod-site/sow/<stream>/` (streams `build`, `handover`,
+  filed 2026-07-26/27). `projects/profrod-site/ruling/` does not exist yet; it is created
+  when this project first needs a project-scope ruling.
+- `profrodai-website` -> `projects/profrodai-website/sow/<stream>/` and
+  `projects/profrodai-website/ruling/`, unchanged, `baseline` seeded.
+
+`TOPOLOGY.md` gains the `profrod-site` row in the same commit as this amendment. **That
+row is LATE:** the repo was created and filed into on 2026-07-26, and the table was not
+amended in that commit as the topology duty requires. The miss is recorded here rather
+than quietly backfilled - a duty that fails silently is worse than one that fails loudly.
+
+### (b) §4's factual claim is FALSIFIED; §4's RULE stands untouched
+
+§4 states that `sow-lint --board` on this repo "reports ZERO streams and will keep doing
+so." MEASURED 2026-07-27 with sow-lint 0.11.0:
+
+    2 streams across 0 projects · 0 open questions · 0 ruled-but-maybe-unread · 0 ungraded
+    profrod-site  build      3  HELD     2026-07-27
+    profrod-site  handover   1  FINDING  2026-07-26
+
+The tool has learned `projects/<project>/sow/`. **The blindness is PARTIAL, not gone:**
+streams resolve by name; the PROJECT count still reads `0`. So a reader must not cite §4's
+blindness as a current fact, and must not yet trust a project-level board figure.
+
+**§4's RULE is untouched and remains binding: THE BOARD IS NAVIGATION, NOT EVIDENCE.** No
+ruling cites a board row as proof; the chain is walked. Nobody restructures to appear on a
+board. The rule never depended on the tool being blind - it depends on a board being a
+derived instrument, which it still is.
+
+**Upstream consequence, REPORTED and expressly NOT ruled:** `profrodai/RULING-002 §3`
+recorded defect (l) as a hard prerequisite gating upstream RULING-046 §2 step (3) - the
+sovereignagents corpus's own move to `projects/`. That gate's measured basis has changed.
+This seat measured ONE repo with ONE tool version and has no authority over the upstream
+move: the GOVERNANCE and DuckTyper Masters and DS-6 should re-measure in their own corpus.
+Cited qualified per §2's citation law.
+
+### What this amendment does NOT do
+
+It does not amend `profrodai/RULING-002 §3`, which carries the same now-stale board fact -
+that is a different ruling and its amendment is a separate act. It does not correct
+`roles/BOOT-PROFROD-MASTER.md` §4 ("THE BOARD IS BLIND TO YOU. DO NOT TRUST IT."), which
+is now false as written: **that correction is owed and is the next filing act, deferred by
+one block because this seat has not read that file's bytes on disk** - only a copy - and
+editing a governance document from a copy is the instrument-for-ground error this corpus
+exists to prevent. It mints no integer: the interim of §5 (no seated Sparring) counsels
+keeping org-scope acts minimal, and an address-and-fact correction under the topology duty
+is the minimal form.
+
+**For the profrodai Sparring, when that seat opens:** both corrections above are factual
+and change no decision, so they were filed as an amendment rather than routed for cosign
+under §5's open seam. If that reading of the seam is wrong, say so and this amendment is
+the thing to overturn - not the SOW chain built on it. One further observation for that
+review: `profrodai/RULING-002` carries its own Amendment A1 while keeping `status: ACTIVE`,
+whereas the ruling-authoring skill directs `status: AMENDED`. This amendment follows the
+SKILL. The divergence is flagged, not silently copied in either direction.
+
+- PROFROD Master, 2026-07-27
