@@ -1,6 +1,6 @@
 # SPARRING DIRECTIVE — THE PROFROD EDITORIAL FLYWHEEL (the property's editorial constitution)
 
-**Created:** 2026-07-23 · **Last-updated:** 2026-07-23 · **Status:** ACTIVE
+**Created:** 2026-07-23 · **Last-updated:** 2026-07-28 · **Status:** ACTIVE
 **Genre:** directive (Sparring-to-Master, binding down) · **Authority:** sparring · **Scope:** org (profrodai — every content surface of the property)
 **Landing home:** root `ruling/` of profrodai/org. **Authored by** the sovereignagents Sparring seat at the operator's direction, sessions 2026-07-20→23; **enforced by** the profrodai Sparring seat from its first session (its boot doc §4 points here). The PROFROD Master and every content stream cite this file by name; amendments APPEND.
 **Cross-org citations qualified throughout; this file's bare numbers mean profrodai rulings.**
@@ -71,3 +71,71 @@ The PROFROD Master decomposes this directive into streams (lean, their call: `ne
 *One thesis, many doors. The atom is the unit. The list is the asset. The number is the plot.*
 
 — Sparring · 2026-07-23 · authored upstream at the operator's direction; enforcement passes to the profrodai seat on its first session
+
+---
+
+## AMENDMENT 2026-07-28 - THE LESSON NEWSLETTER AND THE ENROLLMENT FRAME (operator-ruled; profrodai/RULING-007 is the companion project ruling)
+
+Appended per this directive's own header law; nothing above is rewritten. Where
+this amendment and the original text disagree, this amendment governs; the
+original stands as dated history so a future Claude can read why the prior
+shape existed.
+
+### A1 - Section 3's anatomy is superseded (valid_to: 2026-07-28)
+
+The operator's verdict, recorded plainly: readers do not subscribe to watch an
+org's minutes-curve; they subscribe to learn HOW a thing is done. The
+four-segment anatomy (number / field note / thread / footer) is therefore
+retired as the mandatory issue shape. What replaces it:
+
+THE NEWSLETTER IS A LESSON. The property presents as a free, open classroom
+(the university frame, RULING-007 s4), and the weekly issue is its teaching
+serial: one buildable pattern per issue, in lesson shape - what we are
+learning, why it matters, the worked example, the exercise or artifact as the
+course handout, and what next week builds on it. Lessons SEQUENCE: the
+curriculum is itself the retention mechanic, and the serial hook is earned
+through syllabus, never through cliffhanger alone.
+
+WHAT SURVIVES from the original s3, unchanged in force:
+- THE HALF-PRIVATE LAW. At least half of every issue exists nowhere public.
+  Under the lesson frame the private layer is the FULL recipe and its working
+  artifact; the daily posts tease the pattern, the email delivers the whole.
+  An issue failing the test does not ship. The profrodai Sparring still
+  enforces this per-issue.
+- THE BANNED DIGEST. A links compilation remains negative value. The footer
+  index (one line per link, about a tenth of the issue) remains legal.
+- THE REPLY MECHANIC. Each issue asks one question back.
+- THE RE-INTRODUCTION ISSUE for the existing list, unchanged.
+
+THE NUMBER IS DEMOTED, NOT DELETED: operator-minutes per atom remain measured
+internally per Delta 9 - the measurement law is untouched and every content
+DONE still carries its integer. The number appears IN an issue only when the
+curve says something a student can learn from; it is no longer a mandatory
+segment. Field-note material (a gate that caught a false claim, a ruling that
+settled a real fork) remains excellent lesson raw material when the week's
+pattern is verification-shaped - as ingredient, not as anatomy.
+
+### A2 - Section 4's discovery and depth loops gain the enrollment frame
+
+Capture is ENROLLMENT in the classroom, not list-joining. The mechanics, ruled
+at RULING-007 s4 and restated here so this file stays the editorial
+constitution: inline end-of-essay signup pitched on the lesson serial; a
+one-per-session timed popup with a cookie on dismiss or signup, register per
+RULING-007 s3; per-essay artifacts offered as course handouts by email, which
+keeps the track-tagged doors and the pre-segmented list of loop 2 intact. The
+hard read-wall is REJECTED at launch and returns only by a new ruling. Loops
+1 through 4 otherwise stand; in loop 4 the org's exhaust now feeds lesson
+material rather than a mandatory metrics segment.
+
+### A3 - The public front door (recorded so no stream re-derives it)
+
+Headline and subline are operator-owned, verbatim at RULING-007 s1, register
+at RULING-007 s3. The tagline "The classroom for the AI age" is public copy;
+"The Classroom of the Atomic Age" remains the internal design-direction name
+and appears on no public surface (RULING-007 s2 FORK 2). The gated-term fence
+(s7) is untouched by everything above and binds the lesson serial, the popup,
+and every enrollment surface.
+
+- Sparring (profrodai) - 2026-07-28 - appended at the operator's direction;
+  attestation scope: consistency with the operator's ruled decisions and
+  RULING-007, not independent corpus verification.
