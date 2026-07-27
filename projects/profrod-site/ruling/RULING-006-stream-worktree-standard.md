@@ -3,7 +3,7 @@ ruling: "006"
 title: "The stream worktree standard - every stream works in its OWN git worktree, one per repo it WRITES to and none for repos it only READS; branch and path naming fixed; streams push their own branch and the Master alone rebases, merges and pushes trunk"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-3-lineage-ruled-and-page-disposition.md
 created: 2026-07-27
@@ -115,3 +115,47 @@ The operator: §4 assigns you nothing new - the Master issues merge blocks and y
 every other command.
 
 - PROFROD Master, 2026-07-27, implementing the operator's instruction of the same day
+
+## AMENDMENT A1 (2026-07-27) - the §3 provisioning command sets a TRUNK upstream; §3 gains an unset step
+
+[BYTES-READ: the live output of block PM-WT-14, 2026-07-27:
+`git -C .../org worktree add ../org-motion-elements -b feat/motion-elements origin/main`
+printed `branch 'feat/motion-elements' set up to track 'origin/main'.`]
+
+Appended under the mutable-field spec: this amendment **changes no decision**. §1, §2, §4, §5, §6
+and §7 stand verbatim. §3 gains one step, because the command §3 prescribes silently configures
+the branch in a way §4 forbids.
+
+**The defect.** Cutting a branch from a remote-tracking ref makes git set the new branch's
+upstream to that ref - here, `origin/main`. Two consequences, both of them the failure this ruling
+was filed to prevent:
+
+1. **A bare `git push` from the stream's worktree pushes `feat/<stream>` INTO `origin/main`.**
+   §4's prohibition on stream trunk pushes is defeated by a default, with no warning at any point.
+2. **§4's own push-scope guard is silently wrong.** `git log --oneline @{u}..HEAD` compares
+   against main, so it reports the stream's own commits as drift and the real check - is there a
+   foreign commit on my branch - is never made. A guard that reads the wrong ref is worse than no
+   guard: it returns confident output.
+
+**§3 GAINS THIS STEP, binding, immediately after `worktree add` and before the stream's first
+block:**
+
+    git -C <repo> branch --unset-upstream feat/<stream>
+
+**and the stream's first push is explicit and sets its own upstream:**
+
+    git push -u origin feat/<stream>
+
+**Verify before trusting either:** `git rev-parse --abbrev-ref feat/<stream>@{u}` must name
+`origin/feat/<stream>` after the first push, or FAIL with "no upstream" before it. **It must never
+name `origin/main`.** That single command is the whole check and it belongs in every provisioning
+block from now on.
+
+**Recorded as the rule-owner's own miss, not tidied away.** The block that provisioned
+`motion-elements` created exactly the hazard this ruling forbids, in the same hour the ruling
+landed. It was caught by reading the command's own output rather than assuming success - a green
+"Preparing worktree" line and a clean `git status` would both have passed while the trap sat in
+`.git/config`. This is CLAUDE.md §6's instrument-versus-ground at the provisioning layer: the
+success message was not the state.
+
+- PROFROD Master, 2026-07-27
