@@ -56,12 +56,35 @@ SUSTAINABLE CADENCE. Work that reduces the operator's per-issue manual time is O
 
 `sow-lint` is a uv tool on PATH. Lint one file: `sow-lint <path>`.
 
-## 4 — THE BOARD IS BLIND TO YOU. DO NOT TRUST IT.
-`profrodai/RULING-002 §3`, defect (l), MEASURED: `sow-lint --board` scans `<root>/<project>/sow/` at
-depth 1 and cannot see `projects/<project>/sow/`. Immediately after the move it read **`0 streams
-across 0 projects`** with real SOWs on disk. **An empty board here is not an empty corpus.** Read the
-tree (`find projects -name '*SOW*.md'`), grade by path, and never conclude "no open work" from a
-board row. DS-6 upstream owns teaching the tool. Nobody restructures to appear on a board.
+## 4 — THE BOARD IS PARTIALLY BLIND, AND IS NEVER EVIDENCE
+
+**CORRECTED 2026-07-27 (PROFROD Master); recorded in `profrodai/RULING-003` Amendment A1 §(b).**
+This section previously read *"THE BOARD IS BLIND TO YOU. DO NOT TRUST IT."* and asserted that
+`sow-lint --board` scans `<root>/<project>/sow/` at depth 1 and cannot see
+`projects/<project>/sow/`. **That was true when written and is now FALSIFIED.** Measured
+2026-07-27, sow-lint 0.11.0, against this repo:
+
+    2 streams across 0 projects · 0 open questions · 0 ruled-but-maybe-unread · 0 ungraded
+    profrod-site  build      3  HELD     2026-07-27
+    profrod-site  handover   1  FINDING  2026-07-26
+
+The tool has learned `projects/<project>/sow/`. **The blindness is PARTIAL, not gone:** streams
+resolve by name; the PROJECT count still reads `0`. So — RUN the board as your first act; do NOT
+cite its blindness as a current fact; do NOT yet trust a project-level figure.
+
+**THE RULE IS UNCHANGED AND BINDING: THE BOARD IS NAVIGATION, NOT EVIDENCE.** It says WHERE to
+look, never WHAT is true. No ruling may cite a board row as proof — walk the chain. When a row
+looks wrong or a stream looks missing, read the tree (`find projects -name '*SOW*.md'`) and grade
+by path: **an empty board is still not an empty corpus.** Nobody restructures to appear on a board.
+The rule never depended on the tool being blind; it depends on a board being a DERIVED instrument,
+regenerated whole from the SOW corpus, which it still is.
+
+**Stale copies of the superseded fact, so you recognise them:** `profrodai/RULING-002 §3` defect
+(l) and `profrodai/RULING-003 §4` both carry it. A1 corrects RULING-003 and expressly does NOT
+amend RULING-002 — that is a separate act, still owed. **Upstream consequence, reported and not
+ruled:** defect (l) was recorded as a hard prerequisite gating upstream `RULING-046 §2` step (3);
+that gate's measured basis has changed, and DS-6 and the upstream Masters should re-measure in
+their own corpus rather than inherit this one's measurement.
 
 ## 5 — THE GHOST CHARTER (read before citing your own spawn)
 `sovereignagents/org/ruling/SPARRING-SPAWN-PROFROD-MASTER.md` is **11 lines containing ONLY
