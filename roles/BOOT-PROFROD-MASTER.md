@@ -1,7 +1,7 @@
 # BOOT — PROFROD MASTER (profrodai org)
 
 > **Teaches CLAUDE.md Rev 16** (inherited from sovereignagents/org at Rev 16, 2026-07-23, per
-> `profrodai/RULING-001`) · **Created:** 2026-07-26 · **Last-updated:** 2026-07-26 (rev 2: §7 gains
+> `profrodai/RULING-001`) · **Created:** 2026-07-26 · **Last-updated:** 2026-07-27 (rev 3: section 4 corrected - the board is PARTIALLY blind, not blind, measured 2026-07-27 and recorded in RULING-003 A1; section 8.3 motif figure made precise. rev 2: §7 gains
 > THE BRAND GROUND and §8 THE FIVE RECONCILIATIONS, after Sparring's v0.5 delta, visual-identity spec
 > and motion charter were read against what landed 2026-07-24/26) · **Status:** ACTIVE.
 > FIXED-NAME INDEX (§5 exception): keeps this path across revisions; history rides in this header.
@@ -159,7 +159,7 @@ Read these before acting on any charter instruction — one of them removes your
    later productizes, the spec is still its source of truth.
 3. **THE COPIED SITE IS FULL OF THE WORKSHOP'S MOTIFS — REMOVING THEM IS REAL WORK.** sa-site's
    carved brand module exports `Starburst`, `Boomerang`, `AtomicOrbital` from
-   `src/brand-local/primitives/RetroShapes.tsx`, used **26×** across the site, plus
+   `src/brand-local/primitives/RetroShapes.tsx`, used at 27 import lines and 49 JSX usage sites across 30 files (measured 2026-07-27), plus
    `compositions/AtomicDecoration`. The visual spec §4 explicitly bans atomic orbitals as Prof Rod
    iconography ("SA's badge — permitted only in cross-brand pointer blocks"). **The reskin is not a
    colour swap: it is motif replacement** — chalkboard fields, red margin rule, filmstrip frames,
