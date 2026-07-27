@@ -48,7 +48,7 @@ amend this table in that same commit.
 **two repos, not a rename**; both are real and neither supersedes the other's records.
 `profrodai/RULING-003 §1` predates the second repo and names only the first - it is
 corrected by its own Amendment A1, not by this table. `projects/profrod-site/ruling/`
-does not exist yet and is created when this project first needs a project-scope ruling.
+now EXISTS and holds the project-scope rulings 004 and 005 (filed 2026-07-27).
 
 ## The board (measured 2026-07-27, sow-lint 0.11.0)
 `profrodai/RULING-002 §3` defect (l) and `profrodai/RULING-003 §4` both record that
