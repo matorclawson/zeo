@@ -326,10 +326,31 @@ leaves the lane. Filed for the PROFROD Master and Sparring.
 
 ## 8 - GOVERNANCE NOTE (governance-docs-first, CLAUDE.md section 13)
 
-This corpus's `authoring/*SKILL.md` headers declare **"Teaches CLAUDE.md Rev 15"** while the
-inherited canonical here is **Rev 16** (`roles/BOOT-*.md` banners, `INHERITED-AT: Rev 16`). By
-the skills' own staleness clause they are STALE and owe a re-sync. This SOW is authored at
-`schema_rev: 16` per the seating brief. Fleet-wide docs are not this stream's to edit; reported.
+**All eight governance documents are CURRENT at Rev 16, verified off disk** - the four
+`authoring/*SKILL.md` at `:28` and the four `roles/BOOT-*.md`, against
+`claude-md/CLAUDE.md:29` (`Rev 16, 2026-07-22`). `sow-lint 0.11.0` grades them first and passes
+all eight. `schema_rev: 16` is therefore authored against a live schema.
+
+**This section previously said the opposite, and the retraction is the lesson.** A draft of this
+SOW recorded the four skills as STALE at Rev 15 and told the PROFROD Master they owed a re-sync.
+That was FALSE: the Rev-15 headers were read from the read-only project-context copies supplied
+at this stream's boot, never off disk. The live headers say Rev 16 and carry a fold the snapshot
+lacks (`sow-authoring-SKILL.md:28`, the `seat:` field, per the seat-definition ruling). A
+context copy of a governance document is an INSTRUMENT; the landed file is the GROUND -
+`roles/BOOT-SPARRING.md:3` states that rule in the very corpus the claim was aimed at.
+
+Two things worth banking rather than tidying away. **The gate fired and did its job:** the
+governance block is graded BEFORE the target file, so the linter reported the eight docs current
+in the same run that passed this SOW, which is what exposed the contradiction - and it fired
+while the file was still uncommitted, the cheapest possible moment. **And the correction was
+made against bytes, not against the linter:** two instruments disagreed (snapshot said 15,
+linter said 16) and neither was trusted until `grep -n "Teaches CLAUDE.md Rev"` was run on the
+live headers, because a linter mis-grading its own corpus would have been the larger finding.
+Verified consequence of the same read: `seat:` is multi-seat-only (`:49`, `:179`) and is
+correctly OMITTED here; `FINDING` is a RESTING status under the Rev 16 terminal-state rule
+(`CLAUDE.md:403-410`), which this chain's last SOW at a committed pause requires.
+
+Fleet-wide docs are not this stream's to edit; nothing here asks the Master for one.
 
 ## 9 - RESUME POINTER
 
