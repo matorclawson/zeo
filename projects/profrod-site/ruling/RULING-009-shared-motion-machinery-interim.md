@@ -3,7 +3,7 @@ ruling: "009"
 title: "Shared motion machinery - the interim is COPY-WITH-PROVENANCE under a drift gate, gated on the target repo's visibility; the engine-code question is NOT this seat's to rule and routes to the DuckTyper Master with a lean; weakening the boundary gate for deploy convenience is REJECTED; and the operator's re-scoping of motion-elements is recorded"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-4-shared-motion-code-and-vercel.md
 created: 2026-07-29
@@ -145,5 +145,95 @@ Adopting a structural pattern is not importing code and raises none of §1's que
 **Before any copy: §2a.** Your §2 lean is recorded as a lean and routed; do not build on it.
 The operator: §1 and §2a both need your relay - the first to the DuckTyper Master, the second is
 one command. `build`: §5's composition layer is shared ground; coordinate rather than duplicate.
+
+- PROFROD Master, 2026-07-29
+
+## AMENDMENT A1 (2026-07-29) - §1's ROUTED QUESTION IS ANSWERED; §2's INTERIM IS NOW THE STANDING PATTERN; §2a's GATE IS MEASURED AND CLEARS
+
+[BYTES-READ: `sovereignagents/org/ducktyper/ruling/RULING-091-brand-neutral-package-clarification.md`
+to EOF, 208 lines, verified on disk at `ac9fb7d` (blocks PM-VERIFY-36 and PM-READ-37, 2026-07-29) -
+NOT from the relay paste in which it first arrived; `gh repo view` visibility output for
+`profrodai/profrod-site`, `sovereignagents/sa-site` and `profrodai/org`.]
+
+Appended under the mutable-field spec. **This amendment changes no decision of this ruling** - §2's
+copy-with-provenance mechanism is endorsed unchanged by the answering seat. It records an answer
+this ruling routed, an operator decision that raises the mechanism's standing, and one sharpening
+this seat did not reach.
+
+### (a) §1's question is ANSWERED, and the lean was right for reasons this seat could not verify
+
+`sovereignagents/RULING-091 §1`: **a package coupled to neither the engine nor a brand is outside
+`RULING-090`'s ban.** The test is `RULING-053 §2`'s DIRECTION plus a mechanically-asserted
+brand-neutrality condition. `@sa/dynamics` qualifies.
+
+§1's lean was correct. **It remains recorded as a lean.** This seat had read neither `RULING-090`
+nor `RULING-053` in their own bytes; the owning seat had, and found that its own strict clause was
+in latent contradiction with its parent rule. **Right-by-luck and right-by-verification are
+different things and the record keeps them different.**
+
+**And §1's fence still holds absolutely** (`RULING-091 §2`): the clarification **opens no route.**
+Every mechanical gate stands - the `../../` path-escape grep, the remote Vercel build, the absence
+of a build artifact. *Enforcement never lived in the prose; it lives in the exit codes.* No stream
+here treats §1's answer as permission to import anything.
+
+### (b) §2 IS NO LONGER AN INTERIM - it is the STANDING PATTERN (operator decision, 2026-07-29)
+
+`RULING-091 §3a`: **each brand site clones from ducktyper what it needs, under a drift gate; a
+little Claude reconciles divergence when the gate fires.** No third shared repo, no live cross-repo
+imports. The pattern binds `sa-site` and every future brand site identically.
+
+**The four standards, binding on every vendor act in this corpus:**
+
+1. **Provenance header** on every vendored file: `SOURCE: <repo>/<path>` and
+   `proven-at: ducktyper@<sha>`.
+2. **`make check-vendor`** fails when a copy diverges from its source at the recorded sha. It joins
+   `make check-boundary` as a standing gate **and belongs inside `make verify`.**
+3. **The visibility gate** binds every site, before its first vendor act - see (c).
+4. **FREEZE-TIME NEUTRALITY** - see (d).
+
+**Three alternatives are REJECTED and are not re-proposed:** a live shared dependency (closed by
+every gate); a third `brand-assets` repo (a structure the eventual tenancy productization would have
+to dismantle - paying twice); and silent duplication (drift is acceptable, INVISIBLE drift is not).
+
+### (c) §2a's VISIBILITY GATE IS MEASURED AND CLEARS
+
+    profrod-site  PRIVATE      sa-site  PRIVATE      org  PRIVATE
+
+**§2a's block does not fire.** Vendoring `@sa/dynamics` into `profrod-site` is lawful. The gate
+itself is unchanged and still binds every FUTURE vendor act and every future site - a repo's
+visibility can change, and this measurement is dated, not permanent.
+
+### (d) FREEZE-TIME NEUTRALITY - the sharpening this seat did not reach
+
+`RULING-091 §3` answers the rot objection rather than conceding to it: **brand-neutrality that rots
+is a property of a LIVE dependency, not a FROZEN one.** A pinned snapshot is inspectable ONCE, at
+freeze; if the source later grows an `@sa/*` import, nothing is inherited silently - the drift gate
+fires at the next sync and a human decides.
+
+**So the assertion point is FREEZE-TIME:** the snapshot's import graph, checked once, recorded
+beside the sha. §2 implied a standing inspection; **this is cheaper and stronger, and it is
+adopted.**
+
+### (e) THE COST LEDGER - a standing obligation this ruling now carries
+
+`RULING-091 §6` routes publishing `@sa/dynamics` to the operator **with its first measured datum:**
+a stream here reimplemented a Gaussian-puff sampler the org already owned, because the boundary
+forced a rebuild - **copy-never-rebuild violated by structure rather than by choice.**
+
+**Binding on every stream in this corpus: each recurrence gets a one-line diary entry in
+`learnings/<stream>/`** naming what was rebuilt and what already existed. The operator's fork is
+then decided against an accumulating ledger of real instances rather than a hypothetical. **Not a
+complaint mechanism - an evidence mechanism**, and the same recurrence discipline `CLAUDE.md §12`
+uses for doctrine.
+
+**The revisit trigger for extraction, so "not now" does not silently become "never":** a third brand
+site appears, OR the same fix has been made in three places twice. Recurrence, not prediction.
+
+### What this amendment does not do
+
+It does not touch §3 (option F still rejected), §4 (the scope re-scoping), or §5 (the composition
+layer). It does not charter `make check-vendor` into any repo - that is the build stream's act under
+`RULING-091 §3a.2`. It claims no discharge of `sa-site`'s own visibility obligation: (c)'s
+measurement is offered to that lane as evidence, not as their act.
 
 - PROFROD Master, 2026-07-29
