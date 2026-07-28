@@ -3,11 +3,11 @@ ruling: "004"
 title: "The governing design corpus for profrod.ai - the LANDED profrodai brand documents govern; Prof Rod Guide v0.5 (full) and Site Specification v1.1 are LEGACY for site shape, palette, typography and sequencing; and Prof Rod authors its OWN element vocabulary instead of reusing Sovereign Agents motifs"
 authority: operator
 scope: program:profrod-site
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-3-lineage-ruled-and-page-disposition.md
 created: 2026-07-27
-updated: 2026-07-27
+updated: 2026-07-29
 landing_commit: self
 binds: [all-profrod-site-streams, master]
 genre: ruling
@@ -169,3 +169,36 @@ ruling directories. `program:profrod-site` is used here as the honest nearest fi
 binds a cross-stream program - and the gap is flagged, not papered over.
 
 - PROFROD Master, 2026-07-27, filing the operator's decision of the same day
+
+## AMENDMENT A1 (2026-07-29) - §5 FENCE 1's SCOPE CLAUSE IS SUPERSEDED BY OPERATOR DIRECTIVE (valid_to: 2026-07-28)
+
+[BYTES-READ: `MOTION-ELEMENTS-SOW-4 §3` as relayed, which reports the directive and the four
+`ChalkDustPuff` revisions committed under it; this ruling's own §5 to EOF.]
+
+Appended under the mutable-field spec. **This amendment records a change made by a HIGHER
+AUTHORITY; it is not this seat re-deciding its own ruling.** Only `status` and `updated` mutate in
+place.
+
+**What changed.** §5 fence 1 reads, in part, that a local primitives module in the site repo *"is
+not the `motion-elements` stream's job. That stream produces a GAP MAP and nothing else."* **The
+operator directed otherwise on 2026-07-28** - *"your task is to create the motion elements"* - and
+the stream complied, shipping four revisions of `ChalkDustPuff` to
+`profrod-site@feat/motion-elements`, each gated green.
+
+**The operator decides everything, including overriding the Master** (`roles/BOOT-PROFROD-MASTER.md
+§2`). That clause is therefore **superseded, dated `valid_to: 2026-07-28`**, and the original text
+above stands unedited as history so a future reader can see why the narrower shape existed.
+
+**WHAT FENCE 1 STILL DOES, and this is the load-bearing half:** it separates SITE work from ENGINE
+work. Site-local element creation in `src/brand-local/` needs no ratchet and no DuckTyper
+sequencing. **Element creation in the ducktyper monorepo remains outside this stream's authority
+entirely** - the operator's instruction re-scoped what the stream may BUILD IN THE SITE, not where
+it may write. The named failure mode fence 1 exists to prevent -
+engine-tinkering-as-content-avoidance - is unaffected and still binds.
+
+**The stream RAISED this rather than proceeding quietly**, at `MOTION-ELEMENTS-SOW-4 §3`, and was
+right to: a directive given in chat that contradicts a landed ruling leaves the record incoherent
+until someone files. `profrodai/RULING-009 §4` carries the full disposition; this amendment exists
+so a reader arriving at §5 finds the correction at the source rather than only downstream.
+
+- PROFROD Master, 2026-07-29

@@ -3,11 +3,11 @@ ruling: "002"
 title: "The projects/ directory standard - every project tree lives under projects/<project>/ while fleet-wide genre dirs stay at the root, declared as a DELIBERATE DIVERGENCE from inherited doctrine under RULING-001 §6 with every inherited document carrying a DIVERGENCE line, and the measured finding that sow-lint is BLIND to the new depth recorded as defect (l) and as a HARD PREREQUISITE on the upstream corpus's own restructure"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive 2026-07-23 (projects move to org/projects/, and this is the standard; all documents and roles must reflect it)
 created: 2026-07-23
-updated: 2026-07-23
+updated: 2026-07-29
 landing_commit: self
 binds: [all-streams, master]
 genre: ruling
@@ -80,3 +80,73 @@ LESSON, for the next doc sweep in either corpus: a layout change is not done whe
 `<project>/`-prefixed forms are rewritten - the BARE-RELATIVE forms (`sow/<stream>/`,
 `ruling/`, `learnings/<stream>/`) silently re-point at the new root and are the dangerous half.
 Grep for both shapes, and grep AGAIN after the edit.
+
+---
+## AMENDMENT A2 (2026-07-29) - DEFECT (l) IS PARTIALLY FALSIFIED BY MEASUREMENT; §3's UPSTREAM PREREQUISITE MUST BE RE-MEASURED, NOT ASSUMED CLEAR
+
+[BYTES-READ: this ruling to EOF including Amendment A1 (82 lines, read 2026-07-29 before writing);
+`sow-lint 0.11.0 --board` output against this repo at commits `4b20e3a`, `c6e05a2` and `7eb1452`;
+`profrodai/RULING-003` Amendment A1 §(b), which corrected the same fact in its own ruling and
+expressly declined to amend this one.]
+
+Appended under the mutable-field spec. **This amendment changes no decision.** §1's layout, §2's
+divergence declaration, §4 and §5 stand verbatim. **One measured FACT in §3 is corrected, and its
+consequence is re-opened rather than resolved.**
+
+### The fact
+
+§3 records, MEASURED at `GM-PROJ-85 [4]`: after the move, `sow-lint --board` read `0 streams
+across 0 projects`, because the board scans `<root>/<project>/sow/` at depth 1 and cannot see
+`projects/<project>/sow/`.
+
+**MEASURED 2026-07-28/29, `sow-lint 0.11.0`, this repo:**
+
+    3 streams across 0 projects · 0 open questions · 1 ruled-but-maybe-unread
+    profrod-site  build            5  RULING-REQUESTED
+    profrod-site  handover         2  CLOSEOUT
+    profrod-site  motion-elements  1  VOIDED
+
+**The tool has learned `projects/<project>/sow/`.** Streams resolve by name, with their project,
+status and date. **The blindness is PARTIAL, not gone:** the PROJECT count still reads `0`.
+
+### What that does and does not do to §3's binding upstream consequence
+
+§3 makes the tool a **HARD PREREQUISITE** on upstream `RULING-046 §2` step (3), on the measured
+ground that running it with the then-current tool *"would take 29 streams dark in one commit."*
+**That ground has changed and this amendment does NOT declare the prerequisite met.**
+
+Three reasons, all of them limits on what was measured rather than doubts about the reading:
+
+1. **§3's condition is TWO-SIDED.** It requires the tool to accept **BOTH** layouts during the
+   transition, preferring `projects/` where both exist. **This corpus has only the `projects/`
+   layout**, so the flat-layout half was never exercised here. A tool that learned the new shape
+   and forgot the old one would still take 29 streams dark - and would pass every check this
+   corpus can run.
+2. **One repo, one version, three streams.** The upstream corpus has twenty-nine and a different
+   history. `RULING-003 §4`'s rule applies to its own correction: a board is a derived instrument,
+   and one org's measurement is not another's.
+3. **The project count is still wrong.** `0 projects` beside three streams of the same project is
+   a defect in its own right, small but unexplained, and an unexplained residual is not a clean
+   verdict.
+
+**RE-OPENED, and addressed to the parties §5 already names.** DS-6 (upstream toolsmith): §3 was
+your reproducer; re-run it against BOTH layouts and say whether the prerequisite is discharged.
+The upstream GOVERNANCE Master: the `RULING-046` amendment §5 assigns you now has a changed
+evidence base. **Neither is instructed by this corpus - reported, qualified, and left to the seats
+that own the move.**
+
+### Two notes on this amendment's own form
+
+**`status` moves `ACTIVE` -> `AMENDED`**, per `authoring/ruling-authoring-SKILL.md`'s enum. This
+file previously carried Amendment A1 while remaining `ACTIVE`; that divergence between the live
+corpus and the skill was flagged at `profrodai/RULING-006` Amendment A1 for the Sparring seat.
+**This amendment follows the SKILL and changes the file's own prior shape** - recorded here so a
+reader does not take it for drift, and left for Sparring to confirm or reverse.
+
+**Why this is a separate act from `RULING-003` A1.** That amendment corrected the identical fact in
+its own ruling and stated expressly that it did not amend this one, because a ruling is amended by
+its own dated act and not by a sibling's. This is that act, three days later, and the delay is
+itself worth noting: a fact corrected in one ruling stayed false in another for three days because
+nothing enumerates which rulings share a claim.
+
+- PROFROD Master, 2026-07-29
