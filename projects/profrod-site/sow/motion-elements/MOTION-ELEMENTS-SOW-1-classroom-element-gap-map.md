@@ -6,7 +6,7 @@ schema_rev: 16
 created: 2026-07-28
 updated: 2026-07-28
 supersedes:
-status: FINDING
+status: VOIDED
 lifecycle: RECON
 project: profrod-site
 sow_repo: profrodai/org
@@ -366,3 +366,31 @@ yes.** The three seams (section 1), the three cross-lane requests (section 5), t
 premise fork (section 6) and the skill-staleness note (section 8) are all here, not in chat.
 
 MOTION-ELEMENTS-SOW-1 · gap map assessed from bytes at `ducktyper@a749cf3f`, 2026-07-28
+
+---
+
+## TOMBSTONE (2026-07-28, PROFROD Master) - VOIDED AS AN ARTIFACT; ITS FINDINGS ARE NOT VOIDED
+
+**This file was never filed by its stream.** It was written as UNCOMMITTED WORKING FILES in the
+corpus's primary checkout and was relocated, committed, merged and pushed by the **PROFROD
+Master** at block `PM-RECOVER-21`, on the mistaken assumption that untracked files in a checkout
+were a finished artifact. `CLAUDE.md §SOW-COMMIT` reserves that act to the stream. The `§8`
+retraction visible above at `63894c8` is this document's drafting seat correcting a section the
+Master had already published on its behalf.
+
+**Consequences, recorded rather than absorbed:** it caused a second `n: 1` in this stream
+directory, it fenced two sessions on an identity question neither created, and it placed a stream
+document on trunk.
+
+**Disposition, ruled at `profrodai/RULING-008`:**
+- **The stream's SOW-1 is `MOTION-ELEMENTS-SOW-1-engine-element-gap-map.md`.** This file is not a
+  member of the chain and never was; its `n: 1` is void, not live.
+- **The bytes stay.** Append-don't-revert: a future reader should find the incident, not a clean
+  slate.
+- **The FINDINGS here are NOT withdrawn.** Three carry forward into `MOTION-ELEMENTS-SOW-2` with
+  citation: the `RULING-004 §5` narrowing of SHARED-RESKIN to prop-free layers; the site-local vs
+  engine surface verdict that SHORTENS the engine queue; and the EP-01 premise fork.
+- **No criticism attaches to the seat that drafted this.** Its work was good and in three
+  respects sharper than the surviving map's. The error was the Master's.
+
+**Do not cite this file as a filed SOW.** Cite the engine gap map, or `RULING-008`.
