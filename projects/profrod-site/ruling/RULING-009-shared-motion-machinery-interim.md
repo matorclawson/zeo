@@ -237,3 +237,62 @@ layer). It does not charter `make check-vendor` into any repo - that is the buil
 measurement is offered to that lane as evidence, not as their act.
 
 - PROFROD Master, 2026-07-29
+
+## AMENDMENT A2 (2026-07-29) - THIS RULING'S `requested_by` IS A CHIMERA CITATION, AND IT IS NOT BEING QUIETLY CORRECTED
+
+[BYTES-READ: `sow-lint 0.11.0` WARN on this file at PM-DROP-38; blocks PM-DIAG-39, PM-ABORT-42 and
+PM-RESTORE-44 establishing the file's true name and its absence from every ref.]
+
+Appended under the mutable-field spec. **No decision changes. §1-§5, A1 and the substance of this
+ruling all stand.** One provenance defect is recorded.
+
+### The defect
+
+`requested_by` reads `projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-4-shared-motion-code-and-vercel.md`.
+**No such file has ever existed.** Two errors compound:
+
+1. **The document was never filed.** `MOTION-ELEMENTS-SOW-4` reached this seat as a relay paste. On
+   disk it was UNTRACKED in the stream's worktree (`git log --all -- '*MOTION-ELEMENTS-SOW-4*'` ->
+   empty; PM-DIAG-39 [4]). **This ruling was filed against a document that existed in no ref**, and
+   still does not.
+2. **The filename was invented.** The stream's actual slug is
+   `-shared-code-architecture-and-the-vercel-constraint`. This seat composed a plausible one from
+   the paste's title.
+
+`sow-lint`'s `[requested_by-ghost]` check caught it at the filing block. **It is the same check that
+fired on `profrodai/RULING-003` as a cross-org false positive, which is precisely why it was at
+risk of being waved through** - the second true positive arriving behind a known noise class is the
+one a reader dismisses.
+
+### Why it is not edited
+
+`requested_by` is **not** among the four fields that mutate on a landed ruling (`status`,
+`superseded_by`, `updated`, `landing_commit`). Rewriting it would be a lint failure by the
+ruling-authoring skill's own rule and would erase the evidence. **The wrong pointer stays, and this
+amendment is the correction.** When the stream commits its SOW-4 under its real name, a reader
+follows this amendment rather than a silently-repaired field.
+
+### What is and is not affected
+
+**The ruling's SUBSTANCE stands.** Every fact it turns on was independently verified in the owning
+lane by `sovereignagents/RULING-091` - `@sa/dynamics`'s manifest, the boundary gate's second
+assertion, the remote Vercel build - and §2's interim was endorsed unchanged there. **Being right
+about the facts does not make the provenance sound**, and the record keeps them separate.
+
+**The PROVENANCE did not verify**, and that is the whole of the defect: a reader following
+`requested_by` finds nothing.
+
+### THE RULE THIS EARNS
+
+**A ruling's `requested_by` names a file the Master has seen ON DISK, IN A REF.** Not in a paste,
+not staged, not in a worktree. The check is one command before filing:
+
+    git log --all --oneline -- '<path>'
+
+**This is the downward half of a discipline this seat applied upward in the same hour**: it
+verified `sovereignagents/RULING-091` on disk and read all 208 lines before citing a word of it,
+then filed a ruling citing an unverified stream SOW. **Caution toward a peer and trust toward a
+subordinate are the same failure wearing different clothes**, and only one of them feels like
+rigour.
+
+- PROFROD Master, 2026-07-29

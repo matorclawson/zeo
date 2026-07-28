@@ -245,3 +245,62 @@ alone because three of them modify how a block is written, and a rule that only 
 memory is a rule the next Master re-pays.
 
 - PROFROD Master, 2026-07-28
+
+## AMENDMENT A3 (2026-07-29) - §3 and §4 GAIN TWO MECHANISMS PAID IN ONE HOUR: a git recovery is a MUTATION, and a live stream's branch is not rebased
+
+[BYTES-READ: the live output of blocks PM-MERGE-40, PM-DIAG-41, PM-ABORT-42, PM-MERGE-43 and
+PM-RESTORE-44, 2026-07-29; `git status --short` on the stream's worktree before and after each.]
+
+Appended under the mutable-field spec. **No decision changes.** §1, §2, §5, §6 and both prior
+amendments stand. §3 and §4 gain one mechanism each.
+
+### PAYMENT 5 - A LIVE STREAM'S BRANCH IS NOT REBASED
+
+§4 mandates rebase-then-merge. **It silently assumes the stream is PAUSED.** At PM-MERGE-40 this
+Master rebased `feat/motion-elements` while that stream's session was demonstrably live - a file
+had gone from `??` to `A ` in its worktree within four minutes, which only its own seat could have
+done. Rebasing rewrites every SHA on a branch a working seat is standing on.
+
+**§4 GAINS, binding:** **rebase ONLY a branch whose stream is confirmed paused.** Against a live
+stream, **merge without rebasing** - `git merge --no-ff <branch>` from the main-holding checkout.
+The merge commit costs nothing this corpus values and it leaves the stream's SHAs untouched.
+Confirm the pause by asking the operator, not by reading a clean `git status`: a stream between
+blocks looks identical to a stream that has stopped.
+
+### PAYMENT 6 - A GIT RECOVERY IS A MUTATION, AND MUTATION SAFETY APPLIES TO IT
+
+At PM-DIAG-41 the stream's `MOTION-ELEMENTS-SOW-4` sat **staged but never committed** - in the
+index, in no ref, no remote, no stash. This Master reasoned correctly that `git rebase --continue`
+would sweep it into an unrelated diary commit (`PM-RECOVER-21`'s error, automated), chose
+`--abort`, and **did not reason about what `--abort` does to the same file.** It resets the index,
+and the file went with it. The only surviving copy was an insurance backup taken one line earlier
+for a different reason.
+
+**One command, two failure paths. Only one was evaluated, and the block declared the other safe.**
+
+**§3 GAINS, binding:** **before ANY `git rebase --continue`, `--abort`, `--skip`, `git reset`,
+`git checkout` of a branch, or `git stash` in a worktree that is not yours: enumerate
+`git status --short` and BACK UP every file reading `A `, `M ` or `??` to a path outside the
+repo.** Staged-but-uncommitted and untracked files exist in NO ref - they are the one class git
+cannot restore, and a recovery command is exactly where they die.
+
+**And the generalisation, which is the part worth keeping:** CLAUDE.md §4's mutation safety -
+truncation guards, count-checked edits, refuse-or-idempot - has always read as being about editing
+FILES. **A git recovery command is a mutation of the working tree**, frequently a larger one than
+any edit, and it earns the same discipline: know what it touches, back up what it can destroy,
+verify after. A Master reaching for `--abort` under time pressure is the same actor the truncation
+guard exists to protect against.
+
+### WHAT THIS AMENDMENT DOES NOT CLAIM
+
+It does not fix the underlying condition: **an uncommitted file has no durability**, and no Master
+mechanism can give it one. `§SOW-COMMIT` already binds streams to commit their own SOWs
+immediately; A2 §3 already forbids the Master committing them on the stream's behalf. Those two
+rules together mean **there is a window in which a stream's work exists only in a working
+directory, and only the stream can close it.** The mechanisms above make that window survivable,
+not shorter.
+
+Six payments now, across A2 and A3, every one the rule-owner's. Recorded together because they
+share a root: **acting on another seat's working state as though it were the record.**
+
+- PROFROD Master, 2026-07-29
