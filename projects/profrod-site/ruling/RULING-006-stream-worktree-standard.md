@@ -159,3 +159,89 @@ landed. It was caught by reading the command's own output rather than assuming s
 success message was not the state.
 
 - PROFROD Master, 2026-07-28
+
+## AMENDMENT A2 (2026-07-28) - FOUR PAID FAILURES IN ONE SESSION, ALL THE MASTER'S; §1, §3 and §4 GAIN MECHANISMS
+
+[BYTES-READ: the live output of blocks `PM-MERGE-23`, `PM-DROP-24`, `PM-RECOVER-21`, `PM-DIAG-26`
+and `PM-DIAG-27`, 2026-07-28; `profrodai/RULING-008 §0` for payment 3's full disposition.]
+
+Appended under the mutable-field spec. **This amendment changes no decision.** §1's rule, §2's
+naming, §4's push scope and §5's schema consequence all stand. Three sections gain mechanisms,
+because four rules that were CORRECT AS PROSE failed to gate anything in practice.
+
+`CLAUDE.md §12` admits doctrine through a named paid failure. **These are four, in one session,
+every one of them the rule-owner's** - which is the condition §5 of the canonical warns about: the
+Master is the least-checked seat.
+
+### PAYMENT 1 - the push-scope guard was an ECHO, and echoes do not gate
+
+`§4` says the guard is a STOP-and-report. The block implementing it read
+`echo "expect EMPTY" && git log --oneline @{u}..HEAD` - and `git log` **exits 0 whether or not it
+prints.** At `PM-MERGE-23` it printed a commit the Master had not examined, the chain continued,
+and the push carried that commit to trunk. Benign in outcome; the mechanism did nothing.
+
+**§4 GAINS, binding:** the guard is a `test` that kills the chain.
+
+    test -z "$(git log --oneline @{u}..HEAD)"
+
+**A pass-condition written as an unconditional echo is not a verdict.** Independently and in the
+same session, the BUILD stream named this exact defect class in its own SOW-5 §4 - a banner
+reading `A-END-empty-means-X-is-current` printed directly beneath a NON-empty result. Two seats,
+one session, one disease: `§12`'s recurrence bar cleared twice over.
+
+### PAYMENT 2 - `test` alone is SILENT, and a silent gate costs a round-trip
+
+At `PM-DROP-24` the corrected guard fired and stopped everything - correctly. But `test` prints
+nothing, so it reported THAT it fired and not WHAT it found, costing a full diagnostic block to
+discover the answer.
+
+**§4 GAINS:** **print, then gate.** Diagnostics on `;`, the assertion on `&&`:
+
+    echo "=== ahead of origin ==="; git log --oneline @{u}..HEAD
+    test -z "$(git log --oneline @{u}..HEAD)" && <continue>
+
+The `;` before the diagnostic is deliberate and is `CLAUDE.md §2`'s read-only exception: the
+operator sees the evidence whether or not the gate passes.
+
+### PAYMENT 3 - THE MASTER DOES NOT COMMIT A STREAM'S UNCOMMITTED WORKING FILES (the expensive one)
+
+At `PM-RECOVER-21` the Master found two untracked files in the primary checkout, **assumed they
+were a filed artifact**, and relocated, committed, merged and pushed them. They were a session's
+work in progress. Consequences: a draft was published as a filed SOW; a `§8` its author was still
+correcting went to trunk and had to be retracted there; and a duplicate `n: 1` fenced two sessions
+on an identity question neither had created (`profrodai/RULING-008`).
+
+**§3 GAINS, binding:** **untracked files in a checkout are IN PROGRESS until their stream commits
+them** (`CLAUDE.md §SOW-COMMIT`). The recovery from a wrong-tree write is **RELOCATE AND HAND
+BACK** - `mv` the files into the stream's worktree, **leave them uncommitted**, and tell the
+stream. Never `git add`, never merge, never push another seat's unfinished work.
+
+**The generalisation, which is the part worth keeping:** a Master's helpfulness is a mutation like
+any other, and it obeys the same law - **verify what a thing IS before acting on it.** "Two files
+appeared where they should not be" is an observation; "they are a filed SOW" was an inference, and
+it was wrong.
+
+### PAYMENT 4 - nothing detected a SECOND LIVE SESSION on one stream id
+
+Two sessions ran `motion-elements` concurrently for roughly forty minutes. Neither seat could see
+the other; the board could not show it; `sow-lint` passes both files; the collision surfaced only
+after both had filed. `CLAUDE.md §10`'s one-active-location rule governs machines, not seats.
+
+**§1 GAINS:** **ONE STREAM ID, ONE LIVE SESSION.** Before seating a stream the Master verifies no
+session is already live on that id - enumerate the worktree (`git worktree list`), the branch
+(`git branch -vv`), and the stream's SOW directory. Two seats on one id is a MULTI-SEAT stream,
+which is a chartered act carrying `seat:` values with both seats knowing (`sow-authoring-SKILL.md`
+`:49`, `:179`) - never an accident discovered afterwards.
+
+**No mechanical gate is proposed here, and that is stated rather than papered over:** nothing in
+git or the linter can see a second Claude. The check is the Master's, before the spawn, and its
+only enforcement is this line.
+
+### WHAT THIS AMENDMENT DOES NOT DO
+
+It does not revise `RULING-008`'s disposition, revert any commit, or attach a finding to any
+stream. **All four payments were the Master's.** They are recorded here rather than in a diary
+alone because three of them modify how a block is written, and a rule that only lives in fleet
+memory is a rule the next Master re-pays.
+
+- PROFROD Master, 2026-07-28
