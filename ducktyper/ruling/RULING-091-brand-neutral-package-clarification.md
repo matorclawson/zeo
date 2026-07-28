@@ -3,11 +3,11 @@ ruling: "091"
 title: "RULING-090's 'never engine code' CLARIFIED not loosened - the ban's object is the ENGINE (pipeline, IR, compiler, Remotion-bound, brand-coupled) per RULING-053 s2's DIRECTION, a package coupled to neither side is outside the ban's object, and the clarification carries its own FENCE: it opens NO ROUTE the mechanical gates close, so the only lawful paths remain publish (reserved to the operator, now carrying a cost ledger) or vendor-with-provenance (drift-gated, visibility-gated, per profrodai/RULING-009 s2 which needs nothing from this seat) - plus the six cross-lane engine items disposed and two a749cf3f staleness corrections owed to the asking seat"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: profrodai/org projects/profrod-site/sow/master/MASTER-SOW-1-cross-lane-referral-to-ducktyper.md
 created: 2026-07-29
-updated: 2026-07-29
+updated: 2026-07-29 (A1 appended same day)
 landing_commit: self
 cosign: "Sparring answered the round in full (sparring-round-answer, 2026-07-29, filed): the clarification is RATIFIED as a clarification ON ONE CONDITION - that it carry its own fence stating it opens no route the gates close. That fence is s2 below. Sparring's sharpenings on the assertion point (freeze-time), the visibility gate (de facto publication), and the routed fork (cost ledger) are ADOPTED VERBATIM IN SUBSTANCE at s3, s4 and s6. s3a is an OPERATOR DECISION taken in session 2026-07-29, generalizing the vendor pattern to every brand site."
 binds: [all-streams, master, profrod-master]
@@ -204,5 +204,34 @@ in an engine module. Fold it or file why not.
 **All ducktyper streams:** §1 clarifies `RULING-090`; §2 is why nothing about your gates changes.
 **Sparring:** your condition is §2, your three sharpenings are §3, §4 and §6, and this commit is the
 ack.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-07-29
+
+---
+
+## AMENDMENT A1 (2026-07-29) — the §3a.3 visibility gate ANSWERED for both sites, and made STANDING
+
+**Operator, in session 2026-07-29:** both `sovereignagents/sa-site` and `profrodai/profrod-site` are
+**PRIVATE** repositories — "part of our IP and what is gated."
+
+**Consequence, both lanes:** §3a.3's precondition is **SATISFIED**. Vendoring `private: true`
+ducktyper source into either site is NOT de facto publication, because neither destination is public.
+Both sites may proceed with the §3a vendor pattern — provenance header, `make check-vendor`,
+freeze-time neutrality check — without waiting on Directive 4 §2's reserved publish/license fork.
+The PROFROD Master's own gating of `profrodai/RULING-009 §2` on this question is discharged.
+
+**The gate is STANDING, not one-time — this is the part that is not obvious.** A repository's
+visibility can change. If either site is ever flipped to PUBLIC while it holds vendored `private:
+true` source, that flip **publishes** the vendored source at the moment it happens — the same de
+facto publication Sparring named, merely deferred, and preempting the operator's reserved fork by
+accident rather than by decision. Therefore:
+
+**Before any brand-site repository is made public, its vendored inventory is audited first.** Any
+file whose `SOURCE:` header names a `private: true` package is removed, or the publish fork is taken
+up deliberately. This binds the site's Master, and the audit belongs beside the `make check-vendor`
+target that already knows which files are vendored and where they came from.
+
+*Recorded because a satisfied gate that nobody wrote down is re-litigated, and a gate satisfied under
+conditions that can silently change is worse than one that was never satisfied at all.*
 
 — DUCKTYPER/GOVERNANCE Master, 2026-07-29
