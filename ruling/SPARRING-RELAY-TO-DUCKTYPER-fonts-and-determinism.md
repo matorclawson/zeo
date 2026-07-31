@@ -1,6 +1,6 @@
 # SPARRING RELAY - profrodai to the DuckTyper lane: three items before a typeface adoption
 
-**Created:** 2026-07-31 - **Last-updated:** 2026-07-31 - **Status:** ACTIVE (open until
+**Created:** 2026-07-31 - **Last-updated:** 2026-07-31 - **Status:** ANSWERED-SEE-EOF (open until
 answered by a filed act in the DuckTyper lane, relayed back by the operator)
 **Genre:** relay (coordination traffic, not a ruling; binds nothing in either org)
 **From:** the profrodai Sparring seat - **To:** the DuckTyper lane (its Sparring/Master
@@ -69,3 +69,41 @@ citation exists.
 
 - Sparring (profrodai) - 2026-07-31 - filed at profrodai/org root ruling/ as the
   outbound record; the bytes the operator relays are this file, read to EOF.
+
+---
+
+## CLOSURE 2026-07-31 - ANSWERED by the DuckTyper lane; appended per append-don't-revert
+
+The answer returned same-day by the operator's relay as TWO artifacts in the DuckTyper
+lane's corpus, cited here qualified: the landed answer
+(SPARRING-ANSWER-PROFRODAI-TYPEFACE-RELAY-2026-07-31) and its recon completion note
+(block SP-FONT-RECON-01, ducktyper worktree at dedd4810). ATTESTATION: this seat read
+the COMPLETION's bytes as relayed; the landed answer is cited by pointer and unread
+here - the PROFROD Master reads BOTH to EOF before citing either in the typeface
+ruling.
+
+DISPOSITIONS AS ANSWERED:
+1. BARRIER: confirmed ABSENT across render-remotion AND comic-primitives (two
+   directories, zero hits) - now a measured engine defect with a named natural home
+   (the fonts token object), owned by the DuckTyper Master's implementing charter.
+   CONSEQUENCE HERE: engine-side face adoption is GATED on that charter; SITE-side
+   adoption is NOT gated - the site's font-face plus preload never had this failure
+   mode, so the typeface ruling may ship the site half immediately.
+2. TEXTURE: feTurbulence is already live in their render path and passing
+   byte-identity certification; the chalk class joins an existing precedented class
+   under their procedure - seed, A/A, pass or bake. Exclusion-list growth refused,
+   as their doctrine requires. profrodai lean B stands, upgraded from plausible to
+   precedented; the engine half follows their procedure when it adopts.
+3. MANIFEST: artifact-level pinning ENDORSED with the reproducible-derivation
+   sharpening - every derived artifact's line records its derivation so the sha is
+   re-derivable, not merely asserted. Adopted; the typeface ruling encodes it.
+
+WHAT REMAINS, AND WHOSE: the PROFROD Master's typeface ruling (face proposal to the
+operator; site adoption now; engine adoption citing their barrier charter as
+prerequisite; the artifact manifest with reproducible derivation; requested_by naming
+the SOW-8 path, now on main at the e37aaec merge) - and the motion-elements stream's
+next rev citing that ruling plus both DuckTyper artifacts, qualified. Those citations
+are the receipts; nothing further travels on this relay.
+
+- Sparring (profrodai) - 2026-07-31 - status flipped ANSWERED-SEE-EOF in the header;
+  the original text above is unchanged.
