@@ -3,7 +3,7 @@ ruling: "010"
 title: "The chalk typeface - the FACE is PROPOSED to the operator (one face at two treatments, Shantell Sans, verified OFL by Sparring not by this seat); the STYLE is ratified as face-plus-filter with the determinism caveat binding only the ENGINE; the MANIFEST pins ARTIFACTS not faces because a subset can never share the vault binary's sha; the Remotion font-load gap routes to the DuckTyper Master BEFORE adoption; and the two governance flags are answered - the identity block is wrong and is corrected, the charter-scope drift was already ruled at RULING-004 A1"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-8-the-chalk-typeface-escalation.md
 created: 2026-07-31
@@ -182,5 +182,136 @@ any font binary.
 and correct the identity block (§6). Your escalation was correct on both grounds you gave. The
 operator: §2 is the proposal §3 of the visual spec reserves to you. Sparring: §4 is your catch and
 it is adopted whole; §8(c) is yours to fix.
+
+- PROFROD Master, 2026-07-31
+
+## AMENDMENT A1 (2026-07-31) - THE SHANTELL SANS PROPOSAL IS WITHDRAWN; CRITERION 4 WAS THE ONE THAT MATTERED AND THIS SEAT UNDER-WEIGHTED IT
+
+[BYTES-READ: the operator's register objection, 2026-07-31 - *does this match the atomic optimistic
+retrofuturistic style of Our Friend the Atom? would a professor in that era write like that?*;
+`brand/PROFROD-VISUAL-IDENTITY-v1.md` §1, §3, §4.1 and §4.5; §1 and §2 of this ruling.
+NOT VERIFIED BY THIS SEAT and named as such throughout: any typeface's licence, coverage or
+provenance. This seat has no network access.]
+
+Appended under the mutable-field spec. **§3, §4, §5, §6, §7 and §8 of this ruling are UNCHANGED and
+still bind** - the style, the manifest, the hosting route, the routed engine gap and both governance
+answers stand. **§2's PROPOSAL is withdrawn.**
+
+### (a) WITHDRAWN
+
+**Shantell Sans is withdrawn as the proposed annotation face.** It is the personal hand of a named
+living contemporary artist, and it carries that register: loose single-stroke marker energy whose
+cultural home is the 2010s-20s gallery and street-drawing idiom. Against `PROFROD-VISUAL-IDENTITY-v1
+§1`'s reference - *Our Friend the Atom*, the school science poster, the well-kept composition
+notebook - the mismatch is specific and legible, not vague.
+
+**The operator raised it; this seat did not catch it. The reason is the substance of (b).**
+
+### (b) THE REASONING ERROR, NAMED
+
+§1 ratified five criteria. **Three are mechanically verifiable** - licence, weight axes, glyph
+coverage - and Sparring measured all three from primary sources. **One is a judgement:** criterion 4,
+*mid-century schoolroom, not modern marker.* **It is the criterion Shantell Sans fails, by its own
+author's description**, which §2 recorded and then set aside as an eye-verdict to be taken later.
+
+**This seat let the three measurable criteria carry a decision that turned on the unmeasurable one.**
+The verified facts were real and the proposal was still wrong, because *verified* and *dispositive*
+are not the same property. That is `CLAUDE.md §6`'s presence-versus-behaviour at the type layer: a
+green check on what could be measured, standing in for the thing that mattered.
+
+**It compounded a second way.** §2 deferred criterion 4 to a render verdict - which sounds like
+rigour and is actually deferral: it puts the operator's eyes at the END of a chain that includes
+acquiring a binary, subsetting it, wiring `@font-face`, and a manifest line. **A criterion that can
+be evaluated from a face's documentation should be evaluated before any of that**, and (d) makes it
+so.
+
+### (c) THE TWO TRADITIONS - what the era's annotation actually was
+
+**In mid-century educational material, "handwriting" was rarely personal handwriting. It was
+disciplined lettering**, and it split:
+
+- **THE DRAFTSMAN'S HAND** - single-stroke Gothic, upright, monoline, blunt terminals, frequently
+  caps. The ANSI Y14.2 / Leroy-template tradition; the lettering on blueprints, engineering drawings
+  and technical plates. **This is the atomic age's annotation voice**, and it sits natively on
+  `§4.5`'s graph paper and inside `§4.1`'s chalk diagrams.
+- **THE TEACHER'S HAND** - Palmer Method, later Zaner-Bloser. Connected, consistent slant, drilled
+  until uniform. What a professor actually wrote on a blackboard, and the register `§3`'s *"Rod's
+  note"* asides want.
+
+**Personal-handwriting-as-design-element is a much later move** - 1990s onward, overwhelmingly
+2010s. **Reaching for that category at all is the anachronism**, before any particular face is
+chosen. That is the generalisation worth keeping from this withdrawal.
+
+**The honest tension, not smoothed:** every other face on this property is contemporary - Space
+Grotesk (2018), Fraunces (2020), Source Serif 4. The strategy is **modern faces with period
+feeling**, not period revival, so the test is not authenticity. Shantell Sans fails the narrower
+test too: it does not read as neutral-contemporary, it reads as *specifically* contemporary-artist,
+which is a different register from the warmth this universe runs on.
+
+### (d) THE PROVENANCE TEST - criterion 4, made checkable BEFORE a render
+
+**A face derived from a named living individual's personal handwriting carries that individual's
+contemporary register and fails criterion 4 regardless of how it looks.** Checkable from the face's
+own documentation, at zero cost, before any binary is acquired.
+
+Three supporting tells, also documentation-checkable:
+- **Lineage:** derived from a period source - a lettering manual, a template system, a penmanship
+  method - or from one contemporary person's hand?
+- **Stroke:** monoline (technical tradition) or pressure-varied / brush-modulated (marker idiom)?
+- **Terminals:** blunt or square (template) or tapered (marker)?
+
+**This test would have disqualified the withdrawn face on its first line of documentation**, which
+is the whole point of adding it.
+
+### (e) THE SPEC QUESTION, ROUTED TO SPARRING - NOT RULED HERE
+
+Two items belong to `PROFROD-VISUAL-IDENTITY-v1`, which is **Sparring's document at the operator's
+direction**, and this seat rules on neither:
+
+1. **`§3` names Shantell Sans as its own example** - *"e.g., Shantell Sans or similar."* If (a)
+   holds, the spec's example is wrong and **"or similar" propagates the error to the next reader.**
+   Worth an amendment there.
+2. **`§3` reserves ONE face for three uses** - margin annotations, chalk labels inside
+   illustrations, and asides. **(c) suggests those may straddle both traditions**: diagram labels
+   want the draftsman's hand, the professor's margin note wants a hand rather than a template.
+
+**LEAN on (2), offered because a search needs a starting shape:** try for **ONE face from the
+technical-lettering tradition first.** Diagram labels are the higher-volume use; that tradition
+reads period-correct on graph paper and on a chalkboard; and a disciplined print hand can carry an
+aside acceptably. **Sparring's one-face-two-treatments reasoning holds** - every exclusive brand face
+is surface to maintain. **If one face cannot carry the margin aside, `§3` gains a second face by
+Sparring's amendment, not by a stream's choice.**
+
+### (f) WHY THIS SEAT NAMES NO REPLACEMENT CANDIDATE
+
+**Deliberate.** Naming a typeface from recollection is the same class as hallucinating a package
+name (`CLAUDE.md §8`): plausible, unverifiable from here, and expensive when wrong. **The withdrawn
+proposal failed precisely because a NAME arrived before the criteria were fully applied** - repeating
+that with a different name would be the same error wearing better period clothes.
+
+**What is offered instead is a brief**, and it is searchable as written: *an OFL-licensed face in the
+single-stroke technical-lettering tradition (ANSI/Leroy lineage), monoline, blunt terminals, full
+numerals and punctuation, multi-weight or variable, not derived from a living individual's personal
+hand.*
+
+**Who runs it:** the operator or Sparring. **Neither this seat nor the `motion-elements` stream has
+network access**, and every candidate needs the primary-source verification Sparring performed for
+the withdrawn face - licence, axes, coverage, and now provenance.
+
+### (g) WHAT THE STREAM DOES MEANWHILE - it is NOT blocked
+
+**Still fenced:** naming the face, adding any binary, editing `src/index.css`.
+
+**Unfenced and available now**, all of it face-agnostic:
+- the write-on reveal rewrite (already proceeding; it was wrong independently of the typeface);
+- **the §3 texture layer** - `feTurbulence`/`feDisplacementMap` is applied to rendered glyphs and
+  does not care which face produced them. It can be built and tuned against the current fallback
+  and will carry over unchanged;
+- **the `@font-face` and `<link rel="preload">` wiring**, with the family name as the single
+  variable to fill;
+- **the manifest lines' SHAPE** per §4 - artifact rows, derivation recorded - with the sha and
+  filename pending.
+
+**One face name is the only thing waiting.** Nothing else in §3-§8 does.
 
 - PROFROD Master, 2026-07-31
