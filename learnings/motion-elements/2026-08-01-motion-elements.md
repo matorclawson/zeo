@@ -38,3 +38,43 @@
     clamp at +0.1740, so 6 of 6 render. Same class as SOW-6 section 2's
     texture dial, which was fully wired and had no effect at the value anyone
     would use.
+
+- date: 2026-08-01
+  stream: motion-elements
+  sow-ref: MOTION-ELEMENTS-SOW-12 section 5
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    The relay is not the ground IN THE CRITICISM DIRECTION TOO. Re-read off
+    disk before flagging a defect in someone else's artifact, not only before
+    citing one as authority - a false flag costs the flagger's credibility and
+    the flagged seat's time.
+  ground: >
+    TWO SEATS, one class, four days. MOTION-ELEMENTS-SOW-9 section 2: this seat
+    asserted that RULING-010's requested_by held a placeholder and would leave
+    SOW-8 rendering OPEN - from a relay paste, in the same message that called
+    relay pastes instruments. The filed bytes carried a real path.
+    RULING-012 section 8: the PROFROD Master flagged RB8_PLACEHOLDER and
+    AMEND_PLACEHOLDER, measured on disk, and found neither survives - "both
+    flags were raised from relayed text". RULING-011 section 0(a) already
+    mechanizes the CITATION direction; this recurrence is the argument for the
+    criticism direction, which section 8 states in terms.
+
+- date: 2026-08-01
+  stream: motion-elements
+  sow-ref: MOTION-ELEMENTS-SOW-12 section 3
+  kind: craft
+  genre: learnings
+  lesson: >
+    A preview surface must render by the SAME mechanism as production. When a
+    ruling permits a cheaper dev-only path, the cost is the review surface's
+    authority - and every perceptual verdict is taken on that surface.
+  ground: >
+    RULING-012 section 7(b) permits either a build plugin or a dev-only font
+    load for Vite dev mode, and leaves the choice to the stream. Chose the
+    plugin. Ground: `make verify` was green on ALL FIVE ChalkDustPuff revisions
+    including the two the operator rejected as confetti and fireworks - the eye
+    is the verdict precisely because it looks at the real thing. A dev-only
+    load would have made /motion-preview a different mechanism than what ships,
+    which is the lying-instrument class this stream already paid for at SOW-6
+    section 2 (a texture dial fully wired and doing nothing).
