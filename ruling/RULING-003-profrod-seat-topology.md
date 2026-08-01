@@ -172,3 +172,14 @@ whereas the ruling-authoring skill directs `status: AMENDED`. This amendment fol
 SKILL. The divergence is flagged, not silently copied in either direction.
 
 - PROFROD Master, 2026-07-27
+---
+## AMENDMENT A2 (2026-08-01, per RULING-013): this ruling's `requested_by` names a
+cross-corpus artifact in the BARE form `sovereignagents/ruling/SPARRING-SPAWN-PROFROD-MASTER.md`,
+which drew a ghost-WARN at landing (GM-SEAT-90) because a repo-local linter cannot resolve a
+path in another corpus. THE CORRECT FORM IS
+`sovereignagents@ruling/SPARRING-SPAWN-PROFROD-MASTER.md` (RULING-013 s1). The field is
+NOT edited - `requested_by` is not one of the four mutable fields on a landed ruling - and
+this amendment is the sanctioned correction. The cited file EXISTS and was verified on disk
+at this amendment's landing block; the WARN was a false positive (defect (m), RULING-013 s3).
+ALSO: s5's cosign seam is CLOSED by RULING-013 s4 - a profrodai Sparring seat is live and
+the interim org-scope minimum is LIFTED.
