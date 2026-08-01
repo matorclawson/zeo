@@ -78,3 +78,45 @@
     load would have made /motion-preview a different mechanism than what ships,
     which is the lying-instrument class this stream already paid for at SOW-6
     section 2 (a texture dial fully wired and doing nothing).
+
+- date: 2026-08-01
+  stream: motion-elements
+  sow-ref: MOTION-ELEMENTS-SOW-13 section 3
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A compliance probe must measure the RULE, not a proxy for it. Before
+    reporting a check as pass/fail, state what a FAILURE would look like - if
+    you cannot, the probe is measuring something else and its greens are
+    worthless.
+  ground: >
+    RULING-011 section 5 governs an ornament's WEIGHT, set by the caller. This
+    seat probed it with `grep -c opacity` on comment-stripped source and printed
+    the result as pass/fail in FOUR consecutive blocks. That counts ALL alpha -
+    including density bands, deposition variance, paper shadows and ledger
+    banding, which are the physical model and not weight decisions. The
+    corrected probe, `grep -n 'opacity='`, found 12 attributes across 6
+    elements, every one on a path/rect/inner-g and none on a root svg. Worse:
+    the four newest elements have NO opacity attributes at all, so the bad probe
+    returned zero and this seat reported PASS four times - the number right, the
+    check measuring something else. Same family as SOW-6 section 2's texture
+    dial and SOW-10's corner clamp. A first attempt at the fix greped
+    '<svg[^>]*opacity', which CANNOT match across multi-line JSX attributes -
+    a check that cannot fail, caught before use.
+
+- date: 2026-08-01
+  stream: motion-elements
+  sow-ref: MOTION-ELEMENTS-SOW-13 section 4(a), block ME-VERIFY-102
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A paste that has worked ten times is not permitted. CLAUDE.md section 2 bans
+    loops in pastes outright; surviving the ban is not complying with it, and
+    the failure arrives as a mangled half-execution rather than an error.
+  ground: >
+    ME-VERIFY-102 died with `zsh: parse error near \n` on a multi-line
+    `for f in ...; do ... done`. Loops had appeared in several earlier blocks
+    this session and had happened to survive, which is exactly why the rule
+    stopped feeling like a rule. The same block also carried a stray
+    `</parameter>` token from paste contamination - harmless in a read-only
+    block, and in a mutating one it is a stray argument past an &&.
