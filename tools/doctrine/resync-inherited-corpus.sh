@@ -4,7 +4,10 @@
 # PAID-FAILURE: pr-resync-v1 destroyed a locally-authored BOOT-SPARRING by assuming a file's
 #         class instead of reading it (profrodai/RULING-001 A3, GM-FIX-121); v2 keyed the
 #         exclusion on a prose phrase; v3 keys on UPSTREAM-SHA, which only this script writes.
-# proven-at: UNPROVEN - v5 bytes (dangling $R1 removed) have not run.
+# proven-at: profrodai/org@cfc5921   # 2026-08-01: run against a corpus the
+#             resync-check reported CURRENT. Gate: empty diff, HEAD unmoved, exit 0, AND
+#             no shell errors in output - the v4 run passed the first three while emitting
+#             an unbound-variable error, which is why the fourth condition exists.
 # pr-resync-v1.sh - RE-DERIVES profrodai/org's inherited doctrine from upstream disk.
 # NOT a hand-edit and NOT a naive copy: upstream bytes + a fixed transform list, applied in
 # order, each counted. Idempotent - running it twice yields the same bytes.
