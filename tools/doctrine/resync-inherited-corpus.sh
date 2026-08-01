@@ -4,9 +4,9 @@
 # PAID-FAILURE: pr-resync-v1 destroyed a locally-authored BOOT-SPARRING by assuming a file's
 #         class instead of reading it (profrodai/RULING-001 A3, GM-FIX-121); v2 keyed the
 #         exclusion on a prose phrase; v3 keys on UPSTREAM-SHA, which only this script writes.
-# proven-at: UNPROVEN - v4 bytes (single-purpose, no-op-tolerant) have not run; the
-#             landing block proves them by running against a CURRENT corpus and asserting
-#             an EMPTY diff. v1 ran at profrodai/org@8c3078a but is not these bytes.
+# proven-at: profrodai/org@cfc5921   # run 2026-08-01 against a corpus the
+#             resync-check reported CURRENT (7 files, 1 locally-authored SKIP): the run
+#             produced an EMPTY diff and left HEAD unmoved - idempotence proven, not asserted.
 # pr-resync-v1.sh - RE-DERIVES profrodai/org's inherited doctrine from upstream disk.
 # NOT a hand-edit and NOT a naive copy: upstream bytes + a fixed transform list, applied in
 # order, each counted. Idempotent - running it twice yields the same bytes.
