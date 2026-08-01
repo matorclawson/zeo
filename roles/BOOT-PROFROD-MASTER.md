@@ -81,7 +81,7 @@ regenerated whole from the SOW corpus, which it still is.
 
 **Stale copies of the superseded fact, so you recognise them:** `profrodai/RULING-002 §3` defect
 (l) and `profrodai/RULING-003 §4` both carry it. A1 corrects RULING-003 and expressly does NOT
-amend RULING-002 — that is a separate act, still owed. **Upstream consequence, reported and not
+amend RULING-002 — that separate act LANDED as RULING-002 Amendment A2, 2026-07-29. **Upstream consequence, reported and not
 ruled:** defect (l) was recorded as a hard prerequisite gating upstream `RULING-046 §2` step (3);
 that gate's measured basis has changed, and DS-6 and the upstream Masters should re-measure in
 their own corpus rather than inherit this one's measurement.
