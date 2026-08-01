@@ -3,11 +3,11 @@ ruling: "093"
 title: "MAIN CARRIES THE IDENTITY PARTITION - every ducktyper branch is behind it, five renamed paths are named so a stream knows where its conflicts will land, the update is MERGE not rebase, insurance is taken FIRST because all thirteen worktrees hold uncommitted state, the 902 variant-coverage red on main is NOT yours, and NOTHING of yours is being deleted"
 authority: master
 scope: "project:ducktyper"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/asset-additions/ASSET-ADDITIONS-SOW-5-merged-to-main-and-the-truncated-gate.md
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-08-01 (A1 appended same day)
 landing_commit: self
 cosign: "not required at project scope. The two update mechanisms restate RULING-092 s2 (already in force) applied to a specific fleet-wide event; s5's no-deletion guarantee is this seat declining an act, which binds nobody but itself."
 binds: [all-ducktyper-streams, master]
@@ -99,3 +99,64 @@ The operator: s5 is this seat declining to clean thirteen trees it does not own.
 *main moved under you. Insurance first, merge not rebase, and the red you will see is not yours.*
 
 - DUCKTYPER/GOVERNANCE Master, 2026-08-01
+
+---
+
+## AMENDMENT A1 (2026-08-01) — the conflict probe §2 omitted, and the gate-disagreement §2 could not have known
+
+Filed after the sfx-vault seat executed this ruling and reported two findings from its own bytes
+(`ducktyper/sow/sfx-vault/SFX-VAULT-SOW-11-*` §B and §C), both re-verified independently by this seat
+before amendment (DT-MERGE-PROBE-VERIFY-223 / DT-PROBE-SETTLE-224).
+
+### A1.1 — HOW to measure your conflict surface. §2 said "merge, not rebase" and stopped.
+The obvious probe is WRONG and reads as reassuring or alarming at random:
+
+    git diff --name-only HEAD origin/main -- <your paths>      # WRONG
+
+Tip-to-tip lists every file differing for ANY reason — including your own commits. It cannot
+distinguish main's changes from yours. Measured on `feat/spoken-bubble`: this returns **6 files**,
+all of which are that branch's OWN work; main changed none of them.
+
+Use instead:
+
+    MB=$(git merge-base HEAD origin/main)
+    git diff --name-only $MB origin/main            # what MAIN changed since you diverged
+    comm -12 <(git diff --name-only $MB HEAD | sort) \
+             <(git diff --name-only $MB origin/main | sort)    # THE CONFLICT SURFACE
+
+The `comm -12` line is the real predictor: **files changed on BOTH sides since the merge-base.**
+Empty means the merge is clean regardless of how many files either side touched. Measured for
+`feat/spoken-bubble`: merge-base→main = 0 files, overlap = EMPTY. That branch merges clean, and
+§1's rename table is a map of where a conflict WOULD land, not a prediction that one will.
+
+### A1.2 — GREEN ON ONE GATE PROVES NOTHING ABOUT THE OTHER
+`tsconfig.base.json:6` sets `moduleResolution: "bundler"`. **`tsc` therefore resolves extensionless
+relative imports that Node's ESM loader CANNOT.** A seam can typecheck green across multiple sessions
+and fail the moment anything actually LOADS it.
+
+Paid by sfx-vault: a re-export added to `packages/episode-ir/src/constants.ts` typechecked green
+twice and then failed `content:gen` with `Cannot find module`. A/A probe, re-run by this seat against
+a `.ts` module with NO compiled `.js` sibling — the source-first shape this repo uses everywhere:
+
+| specifier | Node ESM |
+|---|---|
+| `./dep` | `ERR_MODULE_NOT_FOUND` |
+| `./dep.js` | `ERR_MODULE_NOT_FOUND` |
+| `./dep.ts` | **resolves** |
+
+**Note the trap in the middle row.** The general Node rule is "write `.js` in TypeScript ESM", and it
+is WRONG HERE, because there is no build step and no `.js` on disk. This seat's first probe appeared
+to show `.js` working — because that probe had created a `dep.js`. **A/A probes must reproduce the
+real shape, or they measure your setup instead of the system.**
+
+**Binding on every stream:** after any change to how a module is imported or how shared source gets
+its vocabulary, run **BOTH** `npm run typecheck` **and** `npm run content:gen`. One green is not
+evidence about the other. This is `CLAUDE.md` §6's presence-vs-behaviour at the toolchain layer: a
+typechecked import is PRESENT; a loaded one is PROVEN.
+
+### A1.3 — WHY THIS AMENDMENT EXISTS
+Eleven streams had not yet merged when this landed. Both findings came from the FIRST seat to execute
+the ruling, filed in its own chain, measured rather than asserted — and both were things this seat
+could have written into §2 and did not. The correction is cheaper than eleven rediscoveries.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-01
