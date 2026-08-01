@@ -135,3 +135,18 @@ sovereignagents corpus cite the ghost; they are corrected by
 GOV-MASTER-SOW-10 s C2 and by this file, not by editing landed bytes.
 
 - GOVERNANCE Master, 2026-08-01
+---
+## AMENDMENT A1 (2026-08-01): s6's two claimed flags are BOTH ALREADY DISCHARGED, one of them
+before this ruling was written.
+(a) **RULING-002 s3's stale board fact** - discharged twice over: by the PROFROD Master's own
+RULING-002 Amendment A2 (2026-07-29), and upstream at
+sovereignagents@ruling/RULING-046 A4 + A5. s6(a) said it would be corrected "in a separate act";
+that act is A5, and it is TIGHTER than s6(a) anticipated because their A2 named a two-sided
+condition this seat had not considered.
+(b) **RULING-002's `status: ACTIVE` divergence** - ALREADY FIXED on 2026-07-29 by their A2,
+three days BEFORE this ruling claimed it as owed. s6(b) asserted a state read from a quotation
+inside RULING-003 A1 (dated 2026-07-27) rather than from RULING-002's own bytes. THE CLAIM IS
+STRUCK. It is the same error this ruling's own s0 names in a different costume: reasoning from a
+summary of a file instead of the file.
+s1 through s5 stand unchanged; s7's reception stands except that the GOVERNANCE Master owes
+nothing further on s6.
