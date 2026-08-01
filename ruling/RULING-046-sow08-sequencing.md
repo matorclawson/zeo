@@ -7,7 +7,7 @@ status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-08-migration-sequencing-escalation.md
 created: 2026-07-21
-updated: 2026-07-22
+updated: 2026-08-01
 landing_commit: self
 cosign: "org-scope. This ruling SEQUENCES the operator's recorded priority directive (SOW-08 sB - operator authority is the top of the org, RULING-021); the sequencing mechanics ride landed law (023 A2.1, 026 s1/s2) under this seat's chartered corpus jurisdiction. Travels to Sparring in the next bundle; the s2 one-tool-two-applications mechanism is the part meriting strategy-layer eyes."
 binds: [master, ds-6, archive-arch, governance-layer, all-streams]
@@ -103,3 +103,17 @@ one commit. THEREFORE: DS-6 teaches sow-lint the projects/ depth - accepting BOT
 during transition, preferring projects/ where both exist - and NO restructure runs in this
 corpus until that ships green and a board regeneration proves the streams still visible.
 This is defect (l) on the register; profrodai/RULING-002 §3 is its reproducer.
+---
+## AMENDMENT A3 (2026-08-01, GOVERNANCE Master, per RULING-093): --promote has a THIRD
+APPLICATION. This ruling's body describes ONE TOOL WITH TWO APPLICATIONS (the citation-debt
+closure, then the org/projects moves). RULING-093 adds the FILENAME MIGRATION: --promote
+assigns `n:` per stream dir in GIT BIRTH ORDER, performs the rename, REFUSES on any
+collision rather than resolving it, and writes `legacy_name:` so citations to the pre-rename
+name stay grep-resolvable (RULING-016 s5). In the same birth-order pass it emits
+`predecessor:` and `corpus:` (RULING-093 s6) at no extra cost. GROUND: DS6-SOW-02 measured
+327 Class-A files, 0 PASS, 296 PASS after a SIMULATED rename - every blocker a FILENAME
+property, and --migrate never renames. A toolsmith building only this ruling's two
+applications would leave the Class-A corpus unmigratable. NOTE ON PROVENANCE: RULING-093 s0
+records that its author had NOT re-read this file; this amendment was written from grep
+output at that ruling's landing block, not from a full read either. Whoever builds --promote
+reads THIS file to EOF first and files any disagreement rather than resolving it.
