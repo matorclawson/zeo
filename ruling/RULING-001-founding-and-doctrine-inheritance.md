@@ -132,3 +132,18 @@ drift, it prevents authorship.
 FOR THE PROFRODAI SPARRING: your boot document is restored unchanged. Upstream doctrine HAS moved
 since it was written (the stand-down fields, the conformance predicate, the generated promote
 fields); carrying any of it into your boot doc is YOURS to decide, not a transform's.
+---
+## AMENDMENT A4 (2026-08-01, GOVERNANCE Master): A2's word "VERSIONED" was FALSE WHEN WRITTEN,
+and is true as of this landing.
+A2 states an inherited copy is re-derived by a transform that is "deterministic and versioned".
+Deterministic it was. VERSIONED IT WAS NOT: measured at GM-PROP-126 [B],
+`git ls-files | grep -iE 'resync|scaffold'` returned NOTHING in this repo and only SOW filenames
+upstream. The transform existed solely as a file in the operator's Downloads directory - the exact
+evaporating-instrument failure sovereignagents@ruling/RULING-049 exists to prevent, committed by
+the seat that ruled it and then ASSERTED AS FIXED in this corpus's own founding ruling.
+IT IS NOW TRUE: the transforms are filed at `sovereignagents@tools/doctrine/` with three-line
+provenance headers, under sovereignagents@ruling/RULING-097. Re-sync is invoked
+reference-at-use from that path against this corpus; no transform file is ever copied here.
+A2's substance stands unchanged - re-derivation, idempotence, UPSTREAM-SHA as the check, and A3's
+locally-authored exclusion. Only the claim about where the transform lives is corrected, and it is
+corrected in THIS corpus because that is where the overclaim was made.
