@@ -1,0 +1,101 @@
+---
+ruling: "093"
+title: "MAIN CARRIES THE IDENTITY PARTITION - every ducktyper branch is behind it, five renamed paths are named so a stream knows where its conflicts will land, the update is MERGE not rebase, insurance is taken FIRST because all thirteen worktrees hold uncommitted state, the 902 variant-coverage red on main is NOT yours, and NOTHING of yours is being deleted"
+authority: master
+scope: "project:ducktyper"
+status: ACTIVE
+supersedes:
+requested_by: ducktyper/sow/asset-additions/ASSET-ADDITIONS-SOW-5-merged-to-main-and-the-truncated-gate.md
+created: 2026-08-01
+updated: 2026-08-01
+landing_commit: self
+cosign: "not required at project scope. The two update mechanisms restate RULING-092 s2 (already in force) applied to a specific fleet-wide event; s5's no-deletion guarantee is this seat declining an act, which binds nobody but itself."
+binds: [all-ducktyper-streams, master]
+genre: ruling
+---
+# RULING-093 - main moved under you; here is exactly where it will bite
+
+[BYTES-READ: DT-BRANCH-MAP-205 (all 16 branches, ahead/behind vs main f87d57f5);
+DT-WORKTREE-AUDIT-207 (13 worktrees, destructible-entry counts); DT-DIRTY-COMMON-208
+(the composition of the dirty state); RULING-092 s2 + A1; ASSET-ADDITIONS-SOW-5.]
+
+## 1 - WHAT LANDED, AND WHAT IT MEANS FOR YOU
+`main` is at `f87d57f5`. It carries the profrod/humanrod identity partition (`RULING-086`) and 47
+new ProfRod pose variants. **Every `feat/*` branch is 18-61 commits BEHIND main and 0 commits
+AHEAD** - measured, not assumed. Nothing on your branch is unmerged; everything on main is missing
+from yours.
+
+**The partition RENAMED paths.** If your branch holds edits against any of these, that is where your
+conflicts will be - not scattered, but here:
+
+| was | is now |
+|---|---|
+| `content/definitions/characters/rod/` | `content/definitions/characters/humanrod/` |
+| `packages/assets/src/assets/rod/` | `packages/assets/src/assets/profrod/` (files also renamed `rod-* -> profrod-*`) |
+| `packages/assets/src/characters/RodRegistry.ts` / `RodTypes.ts` | `HumanRodRegistry.ts` / `HumanRodTypes.ts` (exports `HUMANROD_ASSETS`) |
+| `packages/render-remotion/src/RemotionRod.tsx` | `RemotionProfRod.tsx` (the old file still exists but is unexported - do not import it) |
+| `packages/office-hours-scenes/src/scenes/scene-0{2,3,4,5}-rod-*.tsx` | `scene-0{2,3,4,5}-profrod-*.tsx` (+ their PNG fixtures) |
+
+The rule the partition encodes: **the drawn cartoon teacher is `profrod`; the video-human host is
+`humanrod`; contact/sender emails stay `rod@`.** A blind `rod -> profrod` substitution is what
+created this work; do not repeat it in your merge resolution. If a conflicted line refers to the
+person on video, it is `humanrod`.
+
+## 2 - HOW TO UPDATE: MERGE, NOT REBASE
+`git merge main` into your branch. **Do NOT rebase onto main** - `RULING-092 s2.1`: a live stream's
+branch is not rebased, and every branch here is live (s3). A rebase across 18-61 commits of renames,
+on a tree with uncommitted state, is the shape that loses work.
+
+## 3 - TAKE INSURANCE FIRST. THIS IS NOT ADVICE; YOUR TREE IS DIRTY.
+**All thirteen worktrees hold uncommitted entries** (DT-WORKTREE-AUDIT-207), so `RULING-092 s2.2`
+binds every one of you before you merge:
+
+    git -C <your-worktree> status --short
+    # back up every entry whose EITHER column is A or M, or that is ??,
+    # to a path OUTSIDE the repo. Then merge. Then verify.
+
+Measured, so you know what you are protecting:
+- **six worktrees** (d2-watcher-voice, llmals-hud, sb-bubble-motion, seam-2, sfx-vault, voice-cast):
+  a single ` M package-lock.json` - an `npm install` artifact, not work.
+- **ep01, guide-sweep:** 2 entries each.
+- **spoken-bubble: 6**, including an UNTRACKED DIRECTORY
+  `packages/episode-materializer/src/emit-spoken-bubble/` - new source for `RULING-087`, in no ref.
+- **sfx-vault-2: 9**, including untracked `scripts/generate-sfx-enum.mjs`,
+  `packages/episode-ir/src/sfx-library.generated.ts` and `packages/assets/public/sfx/`.
+- **asset-additions: 61** (this seat's, triage owed).
+- **main-holding worktree: 2** compiled IR artifacts.
+
+The two large ones are new source for landed rulings existing only on disk. **Commit or back those up
+before you merge anything.**
+
+## 4 - THE 902 VARIANT-COVERAGE RED ON MAIN IS NOT YOURS
+`make verify-variant-coverage` FAILS on main: episode 902's IR keys the video-human with an
+unpartitioned id, so two beats resolve to clips that do not exist. **It was red before the partition
+merge and is byte-identically red after** (SOW-5 ledger claim 2) - the merge neither caused nor cured
+it. The 902 disambiguation ruling is owed by this seat. **Do not attempt to fix it in your lane, do
+not treat it as your regression, and do not grind the gate.** Scope your local gate to the packages
+you touched, or record `check: "none - 902 variant-coverage red is FOREIGN, tracked at RULING-093 s4"`.
+
+Related, and deliberate: `comic-primitives/src/assetRegistry.ts` maps `rod: HUMANROD_ASSETS` - a key
+that looks wrong and is intentional. `resolveVideoAsset` receives the id from the IR at runtime, so
+renaming the key before 902 is disambiguated converts a loud compile error into a silent lookup miss.
+**Do not "fix" it.**
+
+## 5 - NOTHING OF YOURS IS BEING DELETED
+Thirteen `feat/*` branches are fully merged (`ahead=0`) and would ordinarily be retirable. **They are
+not being retired, and no worktree is being cleaned**, because every one holds uncommitted state that
+`ahead=0` does not describe. A branch being fully merged says nothing about the tree checked out on
+it. **Your branch and your worktree are removed only on your own word**, per stream.
+
+Three `held/*` branches (`dg-951-attention`, `ls-notation`, `wp-rng-partition`) carry 5-7 unmerged
+commits each and are 163-208 behind, last touched June. They are parked deliberately (their stashes
+say "NOT-THIS-ROUND" and "next round"). Untouched; their disposition is a separate act.
+
+## 6 - RECEPTION
+Every ducktyper stream: s2 and s3 bind at your next update; s1's table is where to look when it
+conflicts; s4 tells you which red is not yours. **The citation in your next SOW is the receipt.**
+The operator: s5 is this seat declining to clean thirteen trees it does not own.
+
+*main moved under you. Insurance first, merge not rebase, and the red you will see is not yours.*
+
+- DUCKTYPER/GOVERNANCE Master, 2026-08-01
