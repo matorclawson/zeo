@@ -106,6 +106,10 @@ NNN). Never overwrite a landed ruling.
 - `supersedes:`/`superseded_by:` point at real NNNs; the superseded ruling was updated in place
   using ONLY the four mutable fields.
 - The body carries the ground, not just the verdict.
+- **Cross-corpus citations:** a `requested_by`/`resolved_by` naming an artifact in ANOTHER org's
+  corpus is written `<org-repo>@<path>` (e.g. `sovereignagents@ruling/RULING-046-...md`).
+  Same-corpus references stay bare repo-root paths. A bare cross-corpus path is unresolvable by
+  reader or tool; the `@` says which corpus to look in.
 - **Conformance (fleet-binding rulings):** if `scope` is `org`/`program:*` and `binds` names
   all-streams, carry a `conformance:` predicate. TWO TIERS: `acknowledged` (the floor -
   receipt is the stream's next SOW CITING this ruling) or a `"<behavioral condition>"` on a
