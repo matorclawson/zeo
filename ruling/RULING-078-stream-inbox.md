@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: operator directive 2026-07-23 (shorten the information flow; the operator should not be relaying Master's rulings to little Claudes; can the hook notify them)
 created: 2026-07-23
-updated: 2026-07-23
+updated: 2026-08-01
 landing_commit: self
 cosign: "org-scope, changes how every stream receives law. Rides the Sparring bundle. The operator's relay burden is the recorded ground."
 binds: [all-streams, master, ds-6]
@@ -95,3 +95,33 @@ misses its reader instead of being hand-carried past the error. All streams: whe
 inbox prints, read the file and cite it; that is the whole protocol.
 
 - GOVERNANCE Master, 2026-07-23
+---
+## AMENDMENT A1 (2026-08-01, GOVERNANCE Master, operator-directed): s2's ADDRESSED
+definition is SCOPED, and the board gains a MAIL column.
+THE HAZARD s2 CARRIES AS WRITTEN: it defines addressed-to-you as requested_by naming your SOW
+OR binds naming you *or all-streams*. Measured in this amendment's landing block: 47
+landed rulings bind all-streams. Built literally, every stream's inbox prints 47 entries
+on its first run, forever - and a banner that always says the same thing is one nobody reads.
+The mechanism would defeat itself at delivery.
+THE TWO CLASSES ARE BOUNDED DIFFERENTLY:
+- **DIRECT** - requested_by names one of your SOWs, or binds names YOUR STREAM specifically.
+  ALL uncited ones print, regardless of age. Naturally bounded (a handful per stream ever) and
+  self-emptying on citation.
+- **FLEET** - binds: all-streams. ONLY those landed SINCE THAT STREAM'S LAST FILED SOW. Bounded
+  by construction, self-emptying on the stream's next filing, and it answers the operator's
+  actual question: has Master issued something affecting everyone since this stream last looked.
+THE BOARD GAINS A MAIL COLUMN (operator-directed): per stream, the count of unread mail under
+the rule above - "-" when empty - with the newest ruling id where the column width allows. It
+is a THIRD SURFACE over the SAME computation, serving a reader the mid-session inbox cannot:
+the operator scanning 38 rows, and a Claude at boot whose first act is a board or lint run.
+Full detail stays in --inbox <stream>.
+THE COUNT IS NOT THE RECEIPT. s3 is unchanged and binding: the citation is the receipt. A stream
+that reads "MAIL: 3" and files without reading those three has done nothing, and the board
+remains NAVIGATION, NOT EVIDENCE - the number says where to look, never what is true.
+BOOT IS THE HIGHEST-LEVERAGE DELIVERY POINT, and it is free: a spawning Claude's first acts
+already include a board or self-lint run (s1 Boot Block, s5 SELF-LINT-BEFORE-YOU-FILE). Printing
+the inbox there means a stream STARTS current instead of discovering nine days of law at its
+third block - which is what happened to this seat on 2026-08-01 and to a profrod-site stream at
+profrodai@projects/profrod-site/ruling/RULING-011 s0.
+DS-6: this folds into queue item 2 alongside s2's projection; it is a scoping rule and one
+column, not a new item.
