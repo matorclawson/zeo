@@ -117,3 +117,26 @@ applications would leave the Class-A corpus unmigratable. NOTE ON PROVENANCE: RU
 records that its author had NOT re-read this file; this amendment was written from grep
 output at that ruling's landing block, not from a full read either. Whoever builds --promote
 reads THIS file to EOF first and files any disagreement rather than resolving it.
+---
+## AMENDMENT A4 (2026-08-01, GOVERNANCE Master): A2's HARD PREREQUISITE is DISCHARGED - the
+measurement went STALE, it was not wrong. A2 recorded, truthfully at GM-PROJ-86 with the
+then-current tool, that a projects/-nested board read "0 streams across 0 projects". sow-lint
+has since shipped 0.11.0 (ds-6-SOW-03). RE-MEASURED at GM-REMEASURE-111 [C] and re-asserted
+in this amendment's own landing block: `sow-lint --triage` against profrodai/org - a fully
+projects/-nested corpus - resolves FIVE streams with correct project prefixes
+(profrod-site/build, profrod-site/motion-elements, profrod-site/typeface). STREAMS ARE NOT
+DARKENED. A2's "would darken 29 streams in one commit" no longer holds.
+THE PREREQUISITE IS REPLACED, NOT REMOVED. The evidence is ONE corpus with FIVE streams; this
+corpus carries 38 streams across 7 projects, and a 5-stream proof is not a 38-stream proof.
+So step (3) runs behind a PRE-FLIGHT, not behind a defect: on a CLONE, apply the move, run
+--board, and compare the stream count and the per-stream rows against the pre-move board.
+ZERO LOSS IS THE GATE; any stream that fails to resolve stops the restructure. That check is
+cheap, specific, and falsifiable, which the old blanket gate had stopped being.
+RESIDUAL, real and narrower: the PROJECT COUNT reads 0 for a projects/-nested corpus while the
+streams resolve. Defect (l) is NARROWED to that - a WARN-level item on DS-6's register, NOT a
+gate on anything.
+PROVENANCE: the falsification is the PROFROD Master's, measured in their own corpus and
+reported upward at profrodai/RULING-003 A1(b) with the explicit note that they had no
+authority over this corpus's move and that GOVERNANCE, DuckTyper and DS-6 should re-measure.
+That is exactly how a cross-corpus fact should travel, and this seat had read past the same
+figure in its own GM-PS-106 output without noticing it.
