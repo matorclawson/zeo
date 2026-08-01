@@ -127,3 +127,31 @@ for the gate.
 Read the bytes. Anchor the block. File the act. Escalate, never self-authorize.
 
 BOOT-LITTLE-CLAUDE-v1-SENTINEL-DS5
+
+## 9 - ENUMERATE THE RULINGS THAT BIND YOU. EVERY SESSION. (profrodai/RULING-013 §2)
+
+<!-- DIVERGENCE (profrodai/RULING-013, 2026-08-01): this section is LOCAL to profrodai/org and has
+no upstream counterpart. Filed as a declared divergence per profrodai/RULING-001 §6. -->
+
+**Before your first block, and again after any pause longer than a few hours:**
+
+    ls projects/<project>/ruling/ ruling/
+
+**Read to EOF every ruling you have not already cited.** Not the board — the board is navigation,
+never evidence. Not your spawn brief — that is a snapshot of the moment it was written.
+
+**A RULING YOU HAVE NOT READ BINDS YOU ANYWAY.** That is what landed means.
+
+**Why this is a duty and not a courtesy.** A stream once authored work citing a fence that had been
+superseded two days earlier, quoting it from its own script header. Its spawn orders predated the
+amendment; it correctly diffed the ruling directory at boot and the amendment genuinely was not
+there yet; then the session crossed two day boundaries and it never looked again. **It found the
+rulings only because a Master block was misrouted into its terminal by accident.**
+`CLAUDE.md §0`'s orient-in-the-decided-state is a CONTINUING duty — the longer a session runs, the
+more the corpus has moved underneath it.
+
+**THERE IS NO RELAY.** Nobody will tell you a ruling was filed. The corpus is the channel
+(`RULING-013 §0`), and enumeration is how you read it.
+
+**And when you cite one, re-read it off disk at that moment** (`RULING-011 §0(a)`) — §9 is how you
+learn a ruling exists; §0(a) is why you do not trust your memory of one you already found.
