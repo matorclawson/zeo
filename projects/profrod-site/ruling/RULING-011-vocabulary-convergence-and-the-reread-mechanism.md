@@ -3,7 +3,7 @@ ruling: "011"
 title: "The element vocabulary converges on motion-elements and build consumes it; the thinness verdict is COMPOSITION not count; a ruling quoted as authority is RE-READ off disk at the moment of citation, and relaying filed rulings to live streams is the MASTER's duty not the stream's luck; RULING-010's index.css fence is NARROW; ornaments sit behind content and stay faded; and four copy items route to the operator with leans"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-9-step-4-shipped-and-the-scope-escalation.md
 created: 2026-08-01
@@ -207,5 +207,85 @@ and §0 records that the structural half of the miss was the Master's.**
 **`motion-elements`:** §1 gives you the vocabulary; §2 is a requirement, not a compliment.
 **The operator:** §3 and §6 are four decisions, of which §6(a) is the urgent one.
 **Sparring:** §5 may belong in the visual spec; §3 touches your §4 motif list.
+
+- PROFROD Master, 2026-08-01
+
+## AMENDMENT A1 (2026-08-01) - THE WORDMARK IS RULED "PROF ROD"; SEVEN LEGAL-ENTITY LITERALS ARE CARVED OUT; AND THE CREDENTIAL LINE IS PROPOSED AS A TEACHING CREDENTIAL RATHER THAN AN EMPLOYER LIST
+
+[BYTES-READ: the operator's decision of 2026-08-01, verbatim - *"build claude should swap all
+Sovereign Agents names with Prof Rod"* - and the property framing given with it; `BUILD-SOW-8 §4`
+on `main`; `RULING-007 §1/§3`; `RULING-011 §6`. NOT READ and named as such: `Navigation.tsx`,
+`Terms`, `Privacy` or any of the 28 literals - the counts and categories below are the build
+stream's measurement, not this seat's.]
+
+Appended under the mutable-field spec. §0-§5 and §7-§9 are unchanged. **§6(a) and §6(b) are
+resolved; §6(d) is superseded by (c) below.**
+
+### (a) RULED, by the operator: the wordmark is "Prof Rod", and the sweep is authorised
+
+`Navigation.tsx:48` renders **"Sovereign Agents"** on every page of profrod.ai. **Swap it, and the
+brand-copy literals with it.** `sovereignagents/RULING-062 §3`'s three-entity fence is the thing
+this property exists to honour, and this was its most visible live breach.
+
+**`build` executes.** This is copy, but it is not INVENTED copy - the property's name is on the
+domain and throughout the brand documents, and the operator has ruled it. `RULING-011 §7`'s copy
+fence lifts for this act specifically.
+
+### (b) THE SEVEN LEGAL-ENTITY LITERALS ARE CARVED OUT AND NEED ONE MORE WORD FROM THE OPERATOR
+
+`BUILD-SOW-8 §4` measured that of 28 literals, **Terms (6) and Privacy (1) reference a LEGAL
+ENTITY**, not a brand.
+
+**Swap the 21. SHOW the 7 before touching them.** The operator ruled "all", and the carve-out is not
+a hedge against that: **changing a legal entity's name in Terms of Service asserts a fact about
+which company operates this site**, and this seat does not know that fact. If the operating entity
+IS the one the current text names, rewriting it makes the document false; if it is not, the text was
+already wrong and needs the right name rather than the brand name.
+
+**Binding on `build`:** print the seven literals with their surrounding sentence, in one block, for
+the operator. **Do not swap them on the "all" instruction** - the instruction was about the brand,
+and a legal entity is not a brand. **Finding the distinction was the stream's catch and it is
+ratified.**
+
+### (c) THE CREDENTIAL LINE: PROPOSED - a teaching credential, not an employer list
+
+**Supersedes §6(d), which framed this as a Rasa-adjacency question.** It is not, and the reframe
+dissolves it.
+
+**The current line is inherited copy.** `"...Samsung, Rasa"` arrived with the sa-site copy on
+2026-07-26. Same human, but the **selection** of credentials was made for Sovereign Agents'
+audience. And it is an **employer list** - a CV object - where this property needs a **teaching
+credential**.
+
+**The property, as the operator framed it 2026-08-01:** Rod-the-human's professional home; his
+teaching, course materials and webinar materials; his thinking; the home of the animated comics and
+HUD cards; with the commercial goal of a list and, later, premium cohorts. **A credential line here
+says WHERE HE TEACHES, never HOW MANY HE HAS TAUGHT** - the second is the vendor register
+`RULING-007 §3` bans.
+
+**PROPOSED, two shapes for two surfaces (operator approves; this seat proposes):**
+
+- **A, sentence** - for a hero or About lede:
+  *Rod Rivera teaches at ITAM and Nebius Academy. Fifteen years building machine-learning systems in
+  industry.*
+- **B, byline** - for a nav-adjacent line or footer:
+  *Rod Rivera · Professor of the Practice, ITAM · Nebius Academy · fifteen years in industrial ML*
+
+Both are verbs and facts: no logo wall, no *trusted by*, no *industry expert*, no student count.
+
+**TWO THINGS FLAGGED RATHER THAN SETTLED:**
+1. **"Samsung" is unsourced.** It appears in no brand document this seat has read. It may be
+   accurate and merely undocumented - but it entered with another property's copy and this seat
+   will not propose keeping a credential it cannot source. **Operator confirms or drops it.**
+2. **Rasa is absent from both shapes by construction, not by evasion.** An employer is not a
+   teaching credential. **If the operator wants employers named for credibility, that is a different
+   object** - biography, belonging on About - **and §6(d)'s adjacency question returns with it,
+   still the operator's and still with no default.**
+
+### (d) WHAT REMAINS ROUTED
+
+`§3`'s `ChalkAtom` tension and `§6(c)`'s community-count reword are unchanged. **All copy still sits
+behind the `origin/main:ROD.md` read owed at `RULING-007 §6`** - including this amendment's proposed
+lines, which are a proposal and not yet copy.
 
 - PROFROD Master, 2026-08-01
