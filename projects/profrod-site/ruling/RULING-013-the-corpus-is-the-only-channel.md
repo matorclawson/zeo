@@ -3,7 +3,7 @@ ruling: "013"
 title: "THE CORPUS IS THE ONLY CHANNEL - if a decision is not a ruling it does not exist for anyone; RULING-011 §0(b)'s relay duty is SUPERSEDED because it routed delivery through a human carrier who has now refused; the Master's duty is to FILE and the stream's is to ENUMERATE at boot and at every resumption; cross-org acts are found by each Master grepping sibling corpora for its own name; and because rulings become the sole channel, ruling hygiene stops being tidiness"
 authority: master
 scope: org
-status: ACTIVE
+status: VOIDED
 supersedes:
 requested_by: operator directive 2026-08-01 (i won't relay anything, if it does not exist as a ruling then it does not exist for anyone)
 created: 2026-08-01
@@ -135,3 +135,33 @@ filing habit, and §5 is the audit.
 *The corpus is the channel. File it or it did not happen.*
 
 - PROFROD Master, 2026-08-01
+
+---
+
+## TOMBSTONE (2026-08-01, PROFROD Master) — VOIDED AS AN ARTIFACT. Its rules live at `profrodai/RULING-014`.
+
+**This file collided and was misfiled, on two independent counts, both this seat's.**
+
+**(1) THE INTEGER WAS TAKEN.** `profrodai/RULING-013-cross-corpus-citation.md` (GOVERNANCE Master)
+landed at `d6ae968`, amended at `d75a5ca`, **before** this file landed at `d9e3907`. `d75a5ca` was
+in this seat's own push range one block earlier and was not read.
+
+**(2) IT WAS FILED IN THE WRONG HOME FOR ITS OWN SCOPE.** This ruling is `scope: org`.
+`RULING-003 §1` places org-scope rulings in `ruling/` at the repo ROOT; this file sits under
+`projects/profrod-site/ruling/`. **Wrong regardless of the collision.**
+
+**THE CAUSE, measured:** the minting block at `PM-DROP-64` enumerated `projects/profrod-site/ruling/`
+and nothing else. **`RULING-001 §4.1` runs ONE FLAT COUNTER across both homes** — 001-003 at root,
+004-012 under `projects/` — so a directory-scoped enumeration is **structurally incapable** of
+detecting a collision on that counter. Earlier blocks in the same session checked both directories;
+this one did not.
+
+**Committed in the act of filing a ruling about enumeration.**
+
+**DISPOSITION, under this seat's own `RULING-008 §1(b)`:** the bytes stay so a reader finds the
+incident rather than a clean slate. **The rules are NOT voided** — every operative clause re-files
+unchanged at **`profrodai/RULING-014`**, in `ruling/` at the root where its scope belongs, with the
+collision recorded as its §0.
+
+**Do not cite this file.** Cite `profrodai/RULING-014`. `profrodai/RULING-013` means the GOVERNANCE
+Master's cross-corpus citation ruling and nothing else.

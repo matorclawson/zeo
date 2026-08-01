@@ -128,9 +128,9 @@ Read the bytes. Anchor the block. File the act. Escalate, never self-authorize.
 
 BOOT-LITTLE-CLAUDE-v1-SENTINEL-DS5
 
-## 9 - ENUMERATE THE RULINGS THAT BIND YOU. EVERY SESSION. (profrodai/RULING-013 §2)
+## 9 - ENUMERATE THE RULINGS THAT BIND YOU. EVERY SESSION. (profrodai/RULING-014 §3)
 
-<!-- DIVERGENCE (profrodai/RULING-013, 2026-08-01): this section is LOCAL to profrodai/org and has
+<!-- DIVERGENCE (profrodai/RULING-014, 2026-08-01): this section is LOCAL to profrodai/org and has
 no upstream counterpart. Filed as a declared divergence per profrodai/RULING-001 §6. -->
 
 **Before your first block, and again after any pause longer than a few hours:**
@@ -151,7 +151,7 @@ rulings only because a Master block was misrouted into its terminal by accident.
 more the corpus has moved underneath it.
 
 **THERE IS NO RELAY.** Nobody will tell you a ruling was filed. The corpus is the channel
-(`RULING-013 §0`), and enumeration is how you read it.
+(`RULING-014 §1`), and enumeration is how you read it.
 
 **And when you cite one, re-read it off disk at that moment** (`RULING-011 §0(a)`) — §9 is how you
 learn a ruling exists; §0(a) is why you do not trust your memory of one you already found.

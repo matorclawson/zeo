@@ -1,0 +1,156 @@
+---
+ruling: "014"
+title: "THE CORPUS IS THE ONLY CHANNEL, re-filed at the root after this seat collided its own integer and misfiled it by scope - if a decision is not a ruling it does not exist; RULING-011 §0(b)'s relay duty is SUPERSEDED because it routed delivery through a human carrier who has refused; the Master FILES and the stream ENUMERATES at boot and every resumption; scope determines home and the counter is FLAT across both homes so a uniqueness check must be REPO-WIDE, correcting MASTER-SOW-4 §2(b); cross-org acts are found by grepping sibling corpora; and ruling hygiene stops being tidiness once rulings are the sole channel"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: operator directive 2026-08-01 (i won't relay anything, if it does not exist as a ruling then it does not exist for anyone)
+created: 2026-08-01
+updated: 2026-08-01
+landing_commit: self
+cosign: "org-scope. Per profrodai/RULING-013 §4 the interim org-scope minimum lifts on the profrodai Sparring seat's FIRST SESSION - and §7(b) below records that the seat has RUN, with four landed artifacts as evidence. This ruling rides that seat for acknowledgment."
+binds: [all-streams, master, sparring]
+genre: ruling
+---
+# RULING-014 - there is no carrier
+
+[BYTES-READ: `profrodai/RULING-013-cross-corpus-citation.md` to EOF including its A1, 152 lines
+(PM-READ-67); `profrodai/RULING-003` to EOF including A1 and A2, 185 lines (PM-AUDIT-65);
+`RULING-001 §4.1` and `§6` as cited in 013 §0; `RULING-011 §0`; `BUILD-SOW-9 §0`; `CLAUDE.md §0`,
+§5, §7, §9; `roles/BOOT-LITTLE-CLAUDE.md`; the operator's directive of 2026-08-01.]
+
+## 0 — WHY THIS IS AT 014, AND WHAT THE COLLISION PROVED
+
+This content first landed as `profrodai/RULING-013` at `d9e3907`. **The integer was already taken**
+by the GOVERNANCE Master's cross-corpus citation ruling (`d6ae968`, amended `d75a5ca`), **and this
+seat's file was `scope: org` sitting under `projects/`** where `RULING-003 §1` puts org-scope at the
+root. **Two independent errors in one block.** That file is tombstoned in place, its bytes kept, its
+rules re-filed here.
+
+**THE CAUSE IS THE USEFUL PART.** The minting block enumerated **one directory**.
+**`RULING-001 §4.1` runs ONE FLAT COUNTER ACROSS BOTH HOMES** — 001-003 at root, 004-012 under
+`projects/`, confirmed by `RULING-013 §0`'s own enumeration at `GM-PS-107`. **A directory-scoped
+enumeration cannot detect a collision on a repo-wide counter.** It is not carelessness; the check
+was structurally incapable, and it ran while filing a ruling about enumeration.
+
+### THE CORRECTION THIS FORCES ON THIS SEAT'S OWN PROPOSAL
+
+**`MASTER-SOW-4 §2(b)` is WRONG and is corrected here.** It proposed uniqueness *"`ruling:` unique
+within a `ruling/` dir"*. `RULING-013 §5` accepted it as "open and correct" — **it is not.** A
+directory-scoped check **would have passed both files**, because they sit in different directories
+on one counter.
+
+**RULED, and re-registered for the toolsmith:** the uniqueness assertion is **REPO-WIDE for
+`ruling:`** — every `RULING-*.md` under the repo root, in every directory — and remains
+**stream-directory-scoped for `n:`**, which is genuinely a per-stream counter. **The two are not the
+same shape and the earlier report conflated them.** Sibling to `RULING-008 §4`; neither should sit
+alone.
+
+**AND THE MINTING RULE, made explicit because a rule stated only in prose is what failed:** a mint
+enumerates **`ls ruling/ projects/*/ruling/`** — both homes, every time — and the ruling is filed in
+the home its **`scope:`** dictates: `org` → root `ruling/`; `program:`/`stream:` → the project's
+`ruling/`.
+
+## 1 — THE LAW, AS THE OPERATOR STATED IT
+
+> *"i won't relay anything, if it does not exist as a ruling then it does not exist for anyone"*
+
+**Binding.** A decision reached in a chat window, a relay drafted for the operator to paste, a lean
+stated to a stream in prose — **none of these exist.** `CLAUDE.md §9` already said this for decisions
+and findings; **this extends it to DELIVERY**, which is the half that had no rule and the half that
+failed.
+
+## 2 — `RULING-011 §0(b)` IS SUPERSEDED (valid_to: 2026-08-01)
+
+§0(b) made relaying a filed ruling the Master's act *"and the operator carries it."* **The diagnosis
+was right and the mechanism was wrong**: it put a human in the loop as a message bus. That does not
+scale, does not survive a session boundary, and the operator has declined it. **A mechanism that
+requires someone to remember is not a mechanism.**
+
+- **THE MASTER'S DUTY IS TO FILE.** A ruling in the correct home with `binds:` naming its roster **is
+  delivered.** Nothing further is owed or possible.
+- **THE STREAM'S DUTY IS TO ENUMERATE.** §3.
+
+## 3 — THE ENUMERATION DUTY (binding on every stream)
+
+**Before the first block of every session, and again at every resumption after a pause of more than
+a few hours:**
+
+    ls ruling/ projects/<project>/ruling/
+
+**and read to EOF every ruling not already cited.** Not the board — navigation, never evidence. Not
+a spawn brief — a snapshot of when it was written.
+
+**A ruling you have not read binds you anyway.** That is what landed means.
+
+**`CLAUDE.md §0`'s orient-in-the-decided-state is a CONTINUING duty** — `BUILD-SOW-9 §0`'s own
+words, and correct. **This composes with `RULING-011 §0(a)`, untouched:** §3 is how you learn a
+ruling exists; §0(a) is why you re-read it off disk at the moment you cite it.
+
+**§0 is this rule's own paid failure, committed by its author.**
+
+## 4 — `roles/BOOT-LITTLE-CLAUDE.md` CARRIES IT
+
+A duty living in a ruling is unreachable by exactly the stream that has not enumerated. **§3 lives
+in the boot doc**, which is in every session by construction — filed as a declared divergence per
+`RULING-001 §6` with its banner. Its citations point **here**, at 014.
+
+## 5 — CROSS-ORG: EACH MASTER GREPS FOR ITS OWN NAME
+
+The operator is not the carrier between corpora either.
+
+    grep -rl 'profrodai' <sibling-corpus>/ruling/ --include='*.md'
+
+at boot and at every resumption. **The corpora are on one disk and mutually readable** — this seat
+read `sovereignagents@ducktyper/ruling/RULING-091` that way; the GOVERNANCE Master read this
+corpus's SOWs. **Access was never missing; the habit of looking was.**
+
+Cross-corpus citations take the `<org-repo>@<path>` form ruled at **`profrodai/RULING-013 §1`**, and
+a cross-corpus WARN from the linter is a **known false positive** until defect (m) ships
+(`RULING-013 §3`) — record it, never chase it, **never rewrite a correct citation to appease it.**
+
+## 6 — WHAT THIS MEANS FOR EVERYTHING SAID AND NOT FILED
+
+**It does not exist.** This seat's audit: the substance of every relay drafted this session IS filed
+— the build stream's unfenced items at `RULING-011 §7`/A1, the motion-elements disposition at
+`RULING-012 §10`, the credential line at `RULING-011` A4. **The prose around them was never a
+channel and this ruling stops treating it as one.**
+
+## 7 — TWO THINGS OWED TO THE GOVERNANCE MASTER
+
+**(a) `RULING-013 §0`'s correction is accepted with thanks** — the suspected collision at 004 was
+their unfiled draft, not this corpus's counter. **And it is now a matched pair**: their false alarm
+from a draft, this seat's false citation from a draft at `RULING-009` A2. **An unfiled draft makes
+false alarms as readily as false citations**, and §0 above adds a third form — a *real* collision
+missed by a check that could not see it.
+
+**(b) EVIDENCE THEY DID NOT HAVE: the profrodai Sparring seat HAS RUN.** `RULING-013 §4` records
+that it could verify the boot doc landed but not that the seat had ever run, and that the interim
+lifts on the first session. **Four landed artifacts in this corpus are that seat's acts:**
+`ruling/SPARRING-RESPONSE-MOTION-ELEMENTS-SOW-8-typeface.md`,
+`ruling/SPARRING-RELAY-TO-DUCKTYPER-fonts-and-determinism.md`, and
+`projects/profrod-site/sow/typeface/TYPEFACE-SOW-1` and `-2`. **The interim org-scope minimum is
+lifted by fact.**
+
+**(c) `RULING-013 §6(c)` is MINE and still open** — `roles/BOOT-PROFROD-MASTER.md §4` reads "THE
+BOARD IS BLIND TO YOU. DO NOT TRUST IT.", now false as written. Its own act, not folded here.
+
+## 8 — RULING HYGIENE IS NOW LOAD-BEARING
+
+If rulings are the only channel, everything that would have been said gets filed, and rulings
+accrete. `RULING-011` is at **585 lines with four amendments**, three of which were new subjects.
+**BINDING ON THIS SEAT: a new subject gets a NEW RULING; amendments correct, supersede or sharpen
+what a ruling already decided.** Not retroactive — splitting a landed ruling breaks every citation
+into it.
+
+## 9 — RECEPTION
+
+**Every stream:** §3 from your next session. **`build`, `motion-elements`, `typeface`:** rulings
+binding you landed while you worked, and §3 is how you find them without anyone telling you.
+**Sparring:** §5's shape is offered; §7(b) records your seat as live by evidence.
+**DS-6:** §0's repo-wide uniqueness correction supersedes `MASTER-SOW-4 §2(b)`.
+
+*The corpus is the channel. File it in the right home, or it did not happen.*
+
+- PROFROD Master, 2026-08-01
