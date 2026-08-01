@@ -93,3 +93,43 @@ Prof Rod the cartoon is the site's inhabitant — present on every surface the w
 *Same building, different room. The workshop hums next door; in here, the chalk is squeaking, the filmstrip is loaded, and the professor is at the board.*
 
 — Sparring · 2026-07-23
+
+---
+
+## AMENDMENT 2026-08-01 - THE ANNOTATION FACE: RESOLVED (appended; nothing above is rewritten)
+
+s3's chalk/handwriting annotation face is RESOLVED by the operator's approval of
+2026-08-01, on the profrodai Sparring proposal, per the Master charter
+(ruling/MASTER-CHARTER-PROFROD-TYPEFACE.md) and TYPEFACE-SOW-1/2.
+
+1. THE FACE: **Routed Gothic** (Darren Embry, SIL OFL 1.1, Reserved Font Name) -
+   a digitization of a Leroy Lettering set template: single-stroke
+   technical-lettering tradition, monoline, blunt terminals, three widths at
+   three postures, full numerals and wide punctuation. Provenance: a
+   mass-produced K&E drafting template - no individual's hand. Primary sources
+   in TYPEFACE-SOW-1's ledger.
+2. THE EXAMPLE IN s3 IS SUPERSEDED (valid_to: 2026-08-01): the previously named
+   example face is withdrawn under Amendment A1(d)'s provenance test - a face
+   drawn from a named living artist's personal hand carries that person's
+   contemporary register. The criterion set that replaces the example: OFL;
+   single-stroke technical lettering; monoline, blunt terminals; full numerals;
+   no living individual's hand (RULING-010 s1 + A1).
+3. THE DOMAIN SPLIT (RULING-010 A1): web typography is READ - the site's four
+   settled faces, untouched by this amendment. In-universe lettering is DRAWN -
+   chalk on the board, diagram labels, the margin note - and Routed Gothic is
+   the in-universe face ONLY. It takes no place in web body or heading copy.
+4. THE VERIFIED FALLBACK, recorded so a future weight problem has its answer
+   pre-verified: National Park (OFL, seven weights plus Outline, router-signage
+   provenance) - at the cost of register. Reached only if the render finds one
+   weight insufficient, by a new approval, never by drift.
+5. MECHANISM (hosting, outlines vs manifest artifact, texture parameters) is
+   the Master's ruling per the charter seat line; this amendment records the
+   FACE decision only.
+
+NOTE ON METHOD: this seat appended without reading this document's full bytes
+this session - an append is safe by construction (append-don't-revert); no
+in-place edit was attempted for exactly that reason. If this document carries a
+Last-updated header above, its bump is owed at the next byte-read touch.
+
+- Sparring (profrodai) - 2026-08-01 - on the operator's approval, recorded
+  verbatim in TYPEFACE-SOW-2 s1
