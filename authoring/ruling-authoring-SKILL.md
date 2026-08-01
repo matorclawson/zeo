@@ -39,6 +39,11 @@ updated: 2026-07-14              # ISO - bumps on every in-place mutation
 landing_commit: ccce184          # THE IN-FORCE GATE. `self` is valid (this files own commit)
 binds: [all-streams, master]     # who must obey
 genre: ruling                    # REQUIRED - explicit, never inferred
+conformance: "the stream's latest SOW carries a RESTING status"   # OPTIONAL, and REQUIRED in the
+                                 # explicit form `conformance: none - <reason>` when scope is org|program:* AND
+                                 # binds names all-streams. A machine-checkable condition on a stream's NEXT
+                                 # FILING that is true exactly when that stream has COMPLIED. Written by the
+                                 # filing Master, at filing time. Display only - it never gates a commit.
 ---
 ```
 
@@ -101,6 +106,9 @@ NNN). Never overwrite a landed ruling.
 - `supersedes:`/`superseded_by:` point at real NNNs; the superseded ruling was updated in place
   using ONLY the four mutable fields.
 - The body carries the ground, not just the verdict.
+- **Conformance (fleet-binding rulings):** if `scope` is `org`/`program:*` and `binds` names
+  all-streams, carry a `conformance:` predicate or the explicit `conformance: none - <reason>`.
+  A fake predicate that passes without compliance is worse than an honest none.
 - **Channel audit:** the decision is HERE, in `ruling/`, not in a chat reply. If you ruled it in
   conversation and did not file it, it is not decided - it was just said.
 
