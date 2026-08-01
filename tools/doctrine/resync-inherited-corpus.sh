@@ -1,10 +1,12 @@
+#!/usr/bin/env bash
 # PROVES: an inherited doctrine corpus is EXACTLY upstream bytes + a fixed transform list,
 #         so re-running this yields identical bytes and hand-drift is impossible.
 # PAID-FAILURE: pr-resync-v1 destroyed a locally-authored BOOT-SPARRING by assuming a file's
 #         class instead of reading it (profrodai/RULING-001 A3, GM-FIX-121); v2 keyed the
 #         exclusion on a prose phrase; v3 keys on UPSTREAM-SHA, which only this script writes.
-# proven-at: profrodai/org@8c3078a   # re-derived 8 files; 3 folds asserted ARRIVED
-#!/usr/bin/env bash
+# proven-at: UNPROVEN - v4 bytes (single-purpose, no-op-tolerant) have not run; the
+#             landing block proves them by running against a CURRENT corpus and asserting
+#             an EMPTY diff. v1 ran at profrodai/org@8c3078a but is not these bytes.
 # pr-resync-v1.sh - RE-DERIVES profrodai/org's inherited doctrine from upstream disk.
 # NOT a hand-edit and NOT a naive copy: upstream bytes + a fixed transform list, applied in
 # order, each counted. Idempotent - running it twice yields the same bytes.
@@ -20,12 +22,6 @@ git -C "$SA" fetch origin >/dev/null 2>&1 || true
 git -C "$SA" merge-base --is-ancestor origin/main HEAD && echo "  UPSTREAM local contains origin/main - source is current" || { echo "REFUSING: upstream checkout is behind origin; pull it before re-deriving from it"; exit 1; }
 git -C "$SA" status --short | grep -q . && { echo "REFUSING: upstream worktree is DIRTY - re-deriving from uncommitted bytes"; exit 1; } || echo "  upstream worktree clean"
 PY="$HOME/.local/share/uv/tools/sow-lint/bin/python3"; test -x "$PY" || PY=$(command -v python3)
-
-echo "=== [1] READ RULING-001's amendment state before choosing a letter ==="
-R1=ruling/RULING-001-founding-and-doctrine-inheritance.md
-N=$(grep -c '^## AMENDMENT' "$R1" || true); echo "  amendments on 001: $N"; grep '^## AMENDMENT' "$R1" || echo "  (none)"
-if [ "$N" = "0" ]; then L=A1; elif [ "$N" = "1" ]; then L=A2; elif [ "$N" = "2" ]; then L=A3; else echo "REFUSING: $N amendments - read them first"; exit 1; fi
-echo "  landing as: $L"
 
 echo "=== [2] RE-DERIVE the eight files ==="
 SA="$SA" "$PY" - <<'PYEOF'
@@ -111,34 +107,16 @@ for f, k in [("authoring/sow-authoring-SKILL.md","standdown_cause"),
     print(f"  ARRIVED: {k} x{c} in {f}")
 PYEOF
 
-echo "=== [3] RULING-001 $L - the derivation principle, recorded ==="
-cat >> "$R1" <<AEOF
----
-## AMENDMENT ${L} (2026-08-01, GOVERNANCE Master): s6's RE-SYNC DUTY IS SHARPENED - an
-inherited copy is RE-DERIVED, never hand-maintained.
-GROUND: sovereignagents@ruling/RULING-096 measured this corpus's skills at their 2026-07-23
-copy, missing three upstream folds, while BOTH corpora's currency headers hashed IDENTICALLY -
-the header tracks a CLAUDE.md Rev and every field-level fold deliberately leaves canonical
-alone, so the check could not see the drift (defect (o)).
-THE SHARPENING: an inherited file is UPSTREAM BYTES + A FIXED TRANSFORM LIST (local worktree
-path, sow_repo and corpus example values, the projects/ layout references, the INHERITED
-banner). Because the transform is deterministic and versioned, RE-SYNC IS A RE-DERIVATION,
-IDEMPOTENT, and this copy CANNOT DRIFT BY HAND - the property STATE.md has, and
-sovereignagents@ruling/RULING-076 s1's derived-never-maintained law applied to doctrine
-inheritance rather than to state.
-EACH BANNER NOW CARRIES **UPSTREAM-SHA** - the sha256 of the upstream file as derived. Hash
-the upstream file; a mismatch means the duty is due. That is the check the shared Rev number
-could never be.
-A DELIBERATE DIVERGENCE IS STILL FILED AS A RULING HERE (s6 unchanged) and appears in the
-banner's DIVERGENCE line - the transform carries divergences forward; it does not erase them.
-AEOF
-test "$(grep -c "^## AMENDMENT ${L}" "$R1")" = "1" && echo "  ${L} appended"
-
 echo "=== [4] lint, commit, push ==="
 for f in authoring/*.md roles/*.md; do sow-lint "$f" >/dev/null 2>&1 || true; done
 sow-lint "$R1" 2>&1 | tail -2 || true
 git add -A
 git status --short
+if git diff --cached --quiet; then
+  echo "  ALREADY CURRENT - nothing re-derived, nothing to commit (this is the idempotence property)"
+  echo "RESYNC-DERIVED (no-op) GM-RS-124"
+  exit 0
+fi
 git commit -m "re-derive the inherited doctrine from upstream disk bringing the standdown fields the conformance predicate and the generated promote fields into this corpus with UPSTREAM-SHA in every banner and RULING-001 recording that an inherited copy is re-derived never hand-maintained"
 git push origin main
 echo "RESYNC-DERIVED GM-RS-124"
