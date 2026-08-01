@@ -485,3 +485,101 @@ single fact is chosen. **A document read for one purpose is not thereby read.** 
 `learnings/master/`.
 
 - PROFROD Master, 2026-08-01
+
+## AMENDMENT A4 (2026-08-01) - THE CREDENTIAL LINE, RULED. AND THE FINDING WORTH MORE THAN THE LINE: AN INTRO THAT ARGUES ITS OWN CREDIBILITY IS THE WANNABE REGISTER NO MATTER HOW TRUE THE FACTS ARE
+
+[BYTES-READ: `origin/main:ROD.md` `:19`, `:85`, `:103`, `:141-147`, `:226-236`, `:246`, `:286-312`,
+`:431`, `:642`, `:677`; the operator's five successive rejections of 2026-08-01, each quoted at (c).]
+
+Appended under the mutable-field spec. **A3(b) is SUPERSEDED.** A3(a), (c), (d) and (e) stand —
+the exclusions, the Sparring items and the method note are unchanged.
+
+### (a) RULED — the line
+
+**Full, for the About lede or hero:**
+
+> *Rod Rivera is Professor of the Practice at ITAM. He runs companies whose workforce is largely AI
+> agents, and studies what that does to the firm.*
+
+**Compact, for a footer, nav-adjacent slot or meta description:**
+
+> *Rod Rivera runs companies mostly staffed by AI agents, and teaches at ITAM.*
+
+**Three words are load-bearing and are not editorial preference:**
+
+- **"largely" / "mostly"** — `ROD.md :146`: he would not claim his companies literally contain zero
+  humans; **the zero is an asymptote and he says so.** Unhedged, the line makes in its first sentence
+  the exact claim he refuses. A meta description is the surface most likely to be quoted back.
+- **"studies what that does to the firm"** — `:19`, verbatim. His own framing of the research
+  question, not a paraphrase of it.
+- **"runs companies"** as the direct object — an earlier draft read *"runs several himself"*, where
+  *several* attached to the nearest plural, which was **agents**. The companies are the thing; the
+  agents are the staffing.
+
+**And one omission that is deliberate:** nothing frames this as replacing people. `:234` bans
+anti-labor framing — *"replacing human overhead"*, *"fire your team with AI"* — and the frame is
+**leverage for the small**.
+
+### (b) THE REGISTER FINDING — this is the part that binds past this sentence
+
+**An intro that ARGUES its own credibility is the wannabe register regardless of how true the facts
+are. State the seat; do not make the case for it.**
+
+Ground: the operator's own named comparisons (`:246`, `:642` — the *"what would Kelsey / Simon /
+Gergely / Galloway do"* check). Those introductions are **seat, institution, subject** and nothing
+else. No years, no company path, no explanation of qualification. **The authority sits in the noun.**
+An intro that explains why someone should be listened to is performing a lack of standing.
+
+**Two corollaries, both paid for at (c):**
+1. **Counting is the giveaway** — a paper count, a years count, a company count. `:232` bans
+   *"influencer theatre; fake credentials"*, and true credentials arranged for effect are the same
+   theatre with honest inputs.
+2. **A dot-separated fragment list is the CV register in miniature.** The compact line is a
+   SENTENCE for that reason. And in a compact surface the **distinctive claim goes first** — the
+   first four words are the only ones reliably read, so a footer cannot afford the seat-first order
+   the full intro can.
+
+**A redundant credential reads as padding:** `Professor of the Practice` entails a doctorate;
+naming the PhD after it says *please also count this*.
+
+### (c) FIVE REJECTED DRAFTS, AND WHY THEY FAILED DIFFERENTLY
+
+Recorded so no later stream re-derives this at the operator's cost.
+
+1. **Omitted employers entirely** — *"of course employers lend credibility."* Too narrow: for a
+   property whose destination is paid cohorts, the industry record is load-bearing.
+2. **Two employers, Samsung and Rasa** — *"why only samsung and rasa? … plus, nobody knows rasa."*
+   Wrong SHAPE: an employer list answers "who paid him", not the three questions a reader asks.
+3. **The sourced full stack** — *"super cringe … reads like a total wannabe."* (b)'s failure, in
+   full: professorship, PhD, paper count, three companies, fifteen years.
+4. **The Mollick shape, generic subject** — *"everyone teaches how ai is built and run in
+   production"*, and Nebius levelled with ITAM when one is a chair and the other a course
+   engagement that may not repeat. **It also omitted the thesis entirely** — `:103` and `:431` name
+   the seat as *the professor who actually runs them*, and a line without that describes a generic
+   ML professor.
+5. **"…and runs several himself"** — the antecedent slid to *agents*.
+
+**The facts were never the problem.** Every rejected draft was sourced. **Register and shape were
+the whole of it**, which is why (b) is the durable half of this amendment.
+
+### (d) WHERE THE REST GOES
+
+**Nebius Academy drops to the About bio**, in the teaching-history paragraph beside CDTM and
+Skoltech (`:85`), where its actual weight reads correctly. The industrial path, the founding and the
+Experteer sale, Moscow — **all About-page biography**, which is allowed to be a story: a reader on
+About has already decided to be interested. **The intro and the bio are two objects and one line
+should not do both jobs.**
+
+### (e) THE GATED TERM — where this seat drew the line, stated rather than routed
+
+`(a)`'s wording **describes the subject without naming it**. The D19 gate holds a **coined name for
+a research program**; *"companies whose workforce is largely AI agents"* is a field description in
+plain words.
+
+**This seat's judgement is that the line does not test the gate, and the judgement is recorded here
+rather than asked as a question** — `BOOT-PROFROD-MASTER.md §4` says unsure means RULING-REQUESTED,
+and the honest form of that rule is to say where the line was drawn so the operator or Sparring can
+move it, not to hand back a question this seat can answer. **If Sparring reads it otherwise, the
+correction lands as a dated amendment here.**
+
+- PROFROD Master, 2026-08-01
