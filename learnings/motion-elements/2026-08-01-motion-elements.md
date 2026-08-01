@@ -120,3 +120,46 @@
     stopped feeling like a rule. The same block also carried a stray
     `</parameter>` token from paste contamination - harmless in a read-only
     block, and in a mutating one it is a stray argument past an &&.
+
+- date: 2026-08-01
+  stream: motion-elements
+  sow-ref: MOTION-ELEMENTS-SOW-15 section 0, block ME-VERIFY-111
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    AN EMPTY PROBE REGION IS NOT A NULL RESULT. Silence carries no information
+    about whether the check ran. Prefer `ls` on a known directory over `find`
+    across a tree, and make a zero-match distinguishable from a no-run - a
+    printed count or a sentinel inside the same command.
+  ground: >
+    THIRD instance this session, and the worst. `find <org> -name 'RULING-015*'`
+    printed nothing; this seat read the emptiness as absence and stated in prose
+    that a Master's filed ruling "does not exist on disk" and "does not exist
+    for me" under RULING-014's channel rule. `ls -l` found it immediately -
+    10475 bytes - and `find` on the narrow directory MATCHED. The two earlier
+    instances produced wrong engineering (the ChalkArc filename search at
+    SOW-11 section 6, the unfalsifiable '<svg[^>]*opacity' grep at SOW-13
+    section 4c); this one produced a public claim that a filed act did not
+    exist. RULING-014 A1(d)'s question is the through-line and is asked BEFORE
+    the check runs: does the scope of what I am reading match the scope of what
+    I am claiming?
+
+- date: 2026-08-01
+  stream: motion-elements
+  sow-ref: MOTION-ELEMENTS-SOW-15 section 2
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    Enumerate `ls ruling/ projects/<project>/ruling/` - BOTH homes. The ruling
+    counter is FLAT across them, so a single-directory listing is structurally
+    incapable of seeing half the corpus, and it fails silently by returning a
+    plausible list.
+  ground: >
+    RULING-014 section 3. This seat adopted the enumeration habit from its own
+    diary at SOW-9 and had been running the single-directory form ever since.
+    Run correctly at ME-READ-115: sixteen rulings across two homes, 001-003 and
+    013-014 at root, 004-013 and 015 under projects/. The defective version had
+    hidden RULING-013 (two different files at that integer) and RULING-014 - the
+    latter being the ruling that states this duty. RULING-014 section 0 records
+    the identical defect in the Master's own minting block, which collided an
+    integer while filing a ruling about enumeration.
