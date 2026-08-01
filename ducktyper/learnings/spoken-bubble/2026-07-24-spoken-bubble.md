@@ -65,3 +65,31 @@
     regenerating moved it to "4 | HELD | HANDOVER" plus line 105's OPEN entry. Master
     paid it on 6 filings (bce3c0d), guide-sweep carries 6 unrepaired incl. its
     request-for-relief. sow-lint 0.11.0 returned rc=0 on all three of this stream's.
+
+- date: 2026-08-01
+  stream: spoken-bubble
+  sow-ref: SPKB-GATE-63
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A make target that does not exist fails in under a second with rc=2 and no output.
+    Scope a gate with the package's own npm scripts, and read duration as a tell.
+  ground: >
+    `make -C packages/episode-materializer verify` returned rc=2 with start and end
+    timestamps in the same second; the log held one line: "No rule to make target
+    `verify'". This stream had already CITED that phantom gate as the check on commit
+    166902b2. The real gate is `npm run typecheck|lint:ci|test --workspace <pkg>`.
+
+- date: 2026-08-01
+  stream: spoken-bubble
+  sow-ref: SPKB-VERIFY-89
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    An interrupted &&-chain lands its early steps and drops its late ones. Re-running
+    looks like failure when it is partial success. Verify against origin, not a local ref.
+  ground: >
+    A commit-then-push chain took an interrupt between the two acts. The re-run staged
+    nothing (already committed) and read as a lost edit. The tell was the prompt's
+    ahead-count at 3 against an expected 2. Even `git log @{u}..HEAD` was stale; only
+    `git rev-parse origin/<branch>` after the push told the truth.
