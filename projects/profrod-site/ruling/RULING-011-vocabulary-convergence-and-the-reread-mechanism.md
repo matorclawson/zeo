@@ -583,3 +583,62 @@ move it, not to hand back a question this seat can answer. **If Sparring reads i
 correction lands as a dated amendment here.**
 
 - PROFROD Master, 2026-08-01
+
+## AMENDMENT A5 (2026-08-01) — §1's CONVERGENCE COULD NOT EXECUTE AS WRITTEN: THE TWO VOCABULARIES ARE INCOMPATIBLE ON FOUR AXES, AND HALF THE WORK §1 ASSIGNED TO `build` WAS `motion-elements`'
+
+[BYTES-READ: `MOTION-ELEMENTS-SOW-11-convergence-was-not-executable.md` §0-§3 and
+`MOTION-ELEMENTS-SOW-12` §1-§3 on `main` after the merge at `fa8fd13`;
+`MOTION-ELEMENTS-SOW-14` to EOF. **The component files themselves remain UNREAD by this seat** —
+which is §(a)'s whole subject.]
+
+Appended under the mutable-field spec. **§1's OWNERSHIP RULING STANDS: `motion-elements` owns
+element authoring; `build` consumes.** Two facts about the WORK that ruling described are
+corrected.
+
+### (a) THE DEFECT: §1 DESCRIBED A REWIRE THAT WAS NOT MECHANICALLY POSSIBLE
+
+§1 ruled that `build` *"rewires call sites; it does not write new primitives."* `SOW-11 §1`
+measured the two vocabularies at `ME-VERIFY-82/83` and they are incompatible on four axes:
+
+| | `build`'s primitives | `motion-elements`' elements |
+|---|---|---|
+| geometry | hardcoded path, fixed viewBox — `ChalkArc` is a cubic Bézier at `120×40` | `points` — a polyline, always square |
+| layout | inline flow | `position:absolute; top:0; left:0` |
+| colour | `currentColor` + Tailwind opacity classes | explicit `color` prop |
+| sizing | `className="w-full h-auto"` | `size` in px only |
+
+**`build` could not rewire onto an API that cannot express the shape.** The adaptation was
+`motion-elements`' work, and §1's sentence assigned the remainder entirely to `build`.
+
+**`ChalkLine` v4 discharged it** — `curvature` (Catmull-Rom through the same anchors), `aspect`,
+`inline`, `className`, all defaulting to prior behaviour, with preservation proven **arithmetically
+before the file was authored**: `expand()` returns its input unchanged at `tension <= 0`, so the
+`ChalkLine` and `MarginRule` PASS verdicts are preserved by construction rather than by assertion.
+
+**RULED: where a consumer's shape cannot be expressed by an element's API, the ADAPTATION is
+`motion-elements`' work and the REWIRE is `build`'s — and the adaptation is earned by a
+demonstrated call site**, per `RULING-015 §4`. §1's ownership line is unchanged; its description of
+the work is corrected.
+
+**§2's list is also corrected on one item:** it named *"index cards"* among motifs still to be
+authored. `IndexCard` existed and held an operator PASS at `5d58288`. **The BYTES-READ block
+declared the component files unread and this is that disclosed gap resolving** — which is what a
+disclosed gap is for, and is the second time this rev's subject is a ruling written from
+descriptions rather than from artifacts.
+
+### (b) `build`'s FIVE PRIMITIVES CARRY ZERO STRUCTURAL PARAMETERS — MEASURED
+
+§2 wrote *"a replacement motif that takes no parameters is not a motif, it is a shape."* Intended
+as a characterisation. **`SOW-11 §2` measures it as literally true:** `build`'s five primitives take
+`{className, strokeWidth, size}` and nothing else.
+
+Against them, excluding `color` and `seed`: `ChalkWriteOn` 8, `ChalkLine` 6, `IndexCard` 6,
+`ChalkDustPuff` 5, `GoldStar` 5, `MarginRule` 3 (a deliberate preset whose depth lives in
+`ChalkLine`). **§2's `Starburst` benchmark is about 6. The six built meet §2 by measurement**, and
+the four later motifs exceed it at 11/9/10/9 (`SOW-14 §6`).
+
+**And the stream measured by NAMING the props rather than counting them**, because §2 asks about
+*kind* — parameters that vary structure, not size and colour. That is a sharper reading of §2 than
+§2 gave itself.
+
+- PROFROD Master, 2026-08-01

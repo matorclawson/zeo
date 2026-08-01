@@ -3,7 +3,7 @@ ruling: "012"
 title: "In-universe lettering ships as BUILD-TIME OUTLINES, not a web font - arbitrary is not the same as runtime, and profrod-site's content is build-time known; the full binary still ships because Vercel builds remotely, which sidesteps the Reserved Font Name problem a subset would create; the manifest pins ONE artifact; and the CENTERLINE question is unverified, decisive for both the write-on's animation and the one-weight miss, and must be answered before either is built"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/typeface/TYPEFACE-SOW-2-approval-recorded.md
 created: 2026-08-01
@@ -155,5 +155,99 @@ item and it is a file read. **`motion-elements`:** §2 and §5 govern the write-
 **`build`:** the binary lands in `profrod-site` under §3; the `@font-face` wiring prepared under
 `RULING-010` A1(g) is **not needed for in-universe surfaces** and should not be wired for them.
 **Sparring:** §6 ratifies your criterion-2 reading; §5 may retire the fallback question entirely.
+
+- PROFROD Master, 2026-08-01
+
+## AMENDMENT A1 (2026-08-01) — THE DUCKTYPER SPARRING REFUSES §3's REASONING AND SHARPENS §4; §7(b)'s PERMISSION WAS TOO LOOSE AND IS NARROWED TO THE STREAM'S OWN CHOICE; AND §5's BLOCKER IS THIS SEAT'S UNDELIVERED CHECKPOINT
+
+[BYTES-READ: `sovereignagents@org/ducktyper/ruling/SPARRING-ANSWER-PROFRODAI-TYPEFACE-RELAY-2026-07-31.md`
+to EOF, 115 lines, on disk — not from a relay paste;
+`MOTION-ELEMENTS-SOW-12` §1-§3 on `main` after `fa8fd13`; `RULING-015 §5`/`§7`.]
+
+Appended under the mutable-field spec. **§1, §2 and §6 are unchanged** — the outlines mechanism,
+the full-binary decision and the manifest's single artifact row all stand.
+
+### (a) §3 IS SUPERSEDED IN ITS REASONING (valid_to: 2026-08-01) — SEED, A/A, BAKE
+
+§3 split the determinism caveat by surface: the engine enforces byte-identity, the site does not, so
+the filter could land on the site immediately. **True as far as it went, and it left the engine
+question open as though it were someone else's.**
+
+**The DuckTyper Sparring refuses the exclusion outright, on a ground this seat did not reach:**
+*"the chalk texture IS the brand treatment: excluding it would blind byte-identity exactly where the
+identity lives. A diff in the texture is signal, never noise."*
+
+**ADOPTED, and it binds BOTH surfaces:**
+1. **SEED EVERYTHING.** `feTurbulence` carries an explicit `seed`. **No filter ships unseeded.**
+2. **A/A DECIDES EMPIRICALLY.** Render twice in the certified environment, byte-compare. Stable →
+   the class passes byte-identity as-is. No exclusion, no bake.
+3. **BAKE ONLY IF A/A DIVERGES.** Rasterize once to a sha-pinned PNG, flowing through the manifest
+   like any derived artifact.
+
+**Renderer-version drift is not a defect in this procedure — it is the regime working:** a version
+bump that changes filter rasterization SHOULD surface as a byte-identity event, get A/A-diagnosed,
+and be consciously accepted.
+
+**Binding on `motion-elements` now:** every `feTurbulence` in `src/brand-local/motion/` carries an
+explicit `seed`. That is a site-side act needing no engine coordination.
+
+### (b) §4 IS SHARPENED: THE DERIVATION NOTE MUST BE REPRODUCIBLE, NOT DESCRIPTIVE
+
+§4 ruled the manifest pins artifacts and records the derivation. **Not enough.** Their Item 3: record
+**the exact subsetting command and tool version** beside the derived sha — otherwise *"tampering and
+legitimate re-subsetting are indistinguishable, and the drift gate can only alarm, never
+adjudicate."*
+
+**Moot under §2's single-artifact case and binding the moment any derived artifact appears.**
+
+### (c) §5's ROUTED GAP IS ANSWERED HARDER THAN IT WAS ASKED
+
+Their Item 1: **a fail-closed font barrier MUST exist before any face enters the engine's render
+path** — whether or not one exists today. An unresolved face at rasterize time is **a loud render
+ERROR, never a fallback**.
+
+**Corroborated from their own doctrine:** `CLAUDE.md §10` records that a fresh worktree without
+`make link-fonts` *"renders silently 404."* **The render path was documented as fail-open, in the
+onboarding doc, unmechanized** — the same class as the atmospherics fail-open at `registry.ts:31`
+this corpus reported at `MASTER-SOW-1`.
+
+**The engine-side precondition, theirs to sequence:** barrier lands + face enters
+vault/manifest/link-fonts/doctor + one A/A render pair byte-compared. **The site surface never
+waited on it** — their words, and correct.
+
+### (d) §7(b)'s PERMISSION WAS TOO LOOSE. THE STREAM'S CHOICE IS RATIFIED AND THE ALTERNATIVE IS
+WITHDRAWN.
+
+§7(b) left the Vite dev-mode solution to the stream and said *"a dev-only load is acceptable and does
+not breach §2."* **`SOW-12 §3` chose the build plugin and gave a reason that should have been in the
+ruling:**
+
+> *"A dev-only font load would make `/motion-preview` render by a different mechanism than
+> production — and every verdict this stream holds was taken on that page. A preview that renders
+> differently from what ships is a lying instrument."*
+
+**`make verify` was green on all five `ChalkDustPuff` revisions, including the two the operator
+rejected.** The eye is the verdict precisely because it looks at the real thing — and this stream
+had already paid for a lying instrument once, at `SOW-6 §2`'s texture dial that was fully wired and
+did nothing.
+
+**RULED: the dev-mode outline plugin is the mechanism. The dev-only font load is WITHDRAWN as an
+option**, here and for any future in-universe surface. **A preview that renders by a different
+mechanism than production retires its own authority**, and render-is-verdict is this property's
+governing law.
+
+### (e) §5's BLOCKER IS NOT A STREAM QUESTION — IT IS THIS SEAT'S UNDELIVERED CHECKPOINT
+
+`SOW-12 §2` supplied a **zero-cost test** for §5: set the face large in any viewer — **solid means
+contours, empty or hairline means centerline** — and noted it needs a binary that is not on disk.
+
+**The binary is not on disk because §7(a) made it a `CLAUDE.md §8` checkpoint and this seat never
+presented it.** Recorded at `RULING-015 §5` and repeated here so a reader of §5 finds it: **the
+fence was never waiting on the stream.**
+
+**And the stream's prediction is on the record, leaning against its own interest:** it expects
+**contours**, *"because a usable distributed font must fill"* — in which case the clip reveal stands
+and the one-weight miss stays as filed. **A falsifiable expectation stated before the measurement is
+worth more than the measurement's convenience.**
 
 - PROFROD Master, 2026-08-01
