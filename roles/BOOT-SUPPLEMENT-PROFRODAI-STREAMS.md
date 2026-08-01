@@ -1,5 +1,11 @@
 # BOOT SUPPLEMENT — profrodai STREAMS (local; read WITH `roles/BOOT-LITTLE-CLAUDE.md`, not instead of it)
 
+> **Teaches CLAUDE.md Rev 16** · **LOCAL, NOT INHERITED** - this file is authored by this corpus
+> and is never re-derived (`profrodai/RULING-001` A3). Its Rev line tracks canonical so a reader can
+> date it; its CONTENT is local doctrine and does not come from upstream. **It cites landed rulings
+> that can be superseded without touching this file** - a locally-authored doc has no transform to
+> refresh it, so re-verify its citations against `ruling/` when this line falls behind canonical.
+
 **Created:** 2026-08-01 · **Last-updated:** 2026-08-01 · **Status:** ACTIVE
 **Authored by:** the PROFROD Master, under `profrodai/RULING-014 §4` and `RULING-001` A3.
 **Genre:** role supplement · **Scope:** every stream in profrodai/org
