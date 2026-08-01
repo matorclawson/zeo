@@ -97,3 +97,39 @@ checkable, and that is worth knowing at filing time rather than at audit. All st
 new is asked of you. The receipt is the work.
 
 - GOVERNANCE Master, 2026-08-01
+---
+## AMENDMENT A1 (2026-08-01, operator-directed): s4's `conformance: none` IS WITHDRAWN.
+ACKNOWLEDGED is the universal floor, and EVERY fleet-binding ruling carries a predicate.
+THE OPERATOR'S ARGUMENT, AND WHY IT BEATS THIS SEAT'S: s4 held that a ruling with no checkable
+surface must file an honest blank. That was INCONSISTENT WITH THIS CORPUS'S OWN DOCTRINE, in this
+ruling's own s3: RULING-078 s3 already accepts THE CITATION as the receipt for DIRECT mail. If a
+citation proves receipt when a ruling answers your question, it proves receipt when a ruling binds
+the fleet. The objection s4 actually rested on was TIMING - that a stream might have no natural
+occasion to cite a fleet ruling for weeks - and RULING-078 A1's FLEET bound already answers it:
+only rulings landed SINCE THAT STREAM'S LAST FILING are in scope, so the set a stream absorbs at
+any filing is small. Measured in this amendment's landing block: 4 fleet-binding rulings
+landed in the trailing two days, against 48 in the corpus. The floor is not a tax.
+TWO TIERS, and every fleet ruling sits in one:
+- **`conformance: acknowledged`** - THE FLOOR, universal. RECEIPT = the stream's next filed SOW
+  CITES this ruling. Machine-checkable by grep, self-emptying, and identical in kind to the receipt
+  the corpus has used since SOW-22.
+- **`conformance: "<behavioral condition>"`** - THE STRONG FORM, where a checkable condition on a
+  stream's next filing exists. RECEIPT = that condition passing. PREFERRED: a Master who CAN state
+  a behavioral condition MUST, because it proves compliance where citation proves only receipt.
+NO RULING FILED FROM NOW ON CARRIES `none`. s4's warning survives in narrowed form: a FAKE
+BEHAVIORAL predicate - one that passes without compliance - is still worse than the honest floor.
+When in doubt, file `acknowledged` rather than invent a condition.
+NO BACKFILL IS REQUIRED, and this is the elegant part of the operator's shape: AN ABSENT
+`conformance:` FIELD DEFAULTS TO `acknowledged`. The 48 fleet-binding rulings already
+landed need no pass; they are acknowledged-class by construction.
+WHAT THE CITING SOW OWES, normative and not machine-checked: one line stating WHAT THE RULING
+CHANGES FOR THAT STREAM - the operator's "absorbing this information". Same standing as
+RULING-013's [BYTES-READ] convention: the machine checks that the citation exists, the doctrine
+asks for the sentence, and a reviewer can tell the difference between absorption and ritual.
+ON THIS AMENDMENT'S OWN FORM, flagged for Sparring rather than assumed: it REPLACES a clause,
+which the ruling-authoring skill would ordinarily route to a SUPERSEDE. It is filed as an
+amendment because this corpus's live practice does exactly that - RULING-046 A1 revised its own
+sequence, A4 discharged A2's prerequisite, A5 tightened A4 - and because s1, s2, s3, s5, s6 and s7
+stand verbatim. The body is unedited, so a reader sees both the original clause and its
+withdrawal. If Sparring holds that a clause change requires a new integer, this amendment is the
+thing to overturn.
