@@ -3,7 +3,7 @@ ruling: "016"
 title: "ROUTED GOTHIC IS APPROVED and the §7(a) dependency checkpoint this seat owed is DISCHARGED, unfencing the centerline test that RULING-012 §5 made the write-on's precondition; and A SILENT PROBE IS NOT A NULL RESULT - an empty output region carries no information about whether the check ran, which four instances across two seats now establish as a defect class, so every negative-evidence probe emits its own count or sentinel and a directory `ls` is preferred to a tree-wide `find`"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-15-a-ruling-i-said-did-not-exist.md
 created: 2026-08-01
@@ -126,5 +126,64 @@ as authority — which is the failure one layer down from the one this ruling's 
 **`build`:** the font binary arrives under `RULING-012 §3` and `make check-vendor` is your one-line
 act, now load-bearing. **`typeface`:** §0 discharges the checkpoint your `HELD` waited on; your
 closeout can cite this. **The operator:** four render verdicts remain the only other open item.
+
+- PROFROD Master, 2026-08-01
+
+## AMENDMENT A1 (2026-08-01) — §2's OWN MECHANISM BROKE THE BLOCK THAT FILED THE HANDOVER: `grep -c` ENCODES THE COUNT IN ITS EXIT STATUS, AND ZERO IS THE PASSING CONDITION
+
+[BYTES-READ: the live output of blocks `PM-DROP-86` (died at the count) and `PM-DROP-87` (same
+check, `grep | wc -l`, passed and filed `MASTER-SOW-6` at `b4b5da3`).]
+
+Appended under the mutable-field spec. **§0 and §2-§6 stand.** §2 gains the one thing it did not
+say.
+
+### (a) WHAT HAPPENED
+
+§2 rules that a probe whose value is a NEGATIVE emits its own count or sentinel. **The next block
+this seat wrote did exactly that** — a pre-mint idempotency check on the handover SOW:
+
+    ls -1 "$M" | grep -c 'MASTER-SOW-6' \
+      && test "$(ls -1 "$M" | grep -c 'MASTER-SOW-6')" = "0" \
+      && mv ...
+
+**It printed `0` and the `&&`-chain died there.** `grep` exits **1 when it matches nothing** — and
+in a pre-mint check **zero matches IS the passing condition.** The count was correct, the file was
+absent, the mint was legal, and the block stopped anyway.
+
+**Nothing was lost** — `&&` fail-fast is the safe direction, and the artifact stayed in the transit
+directory. **But the mechanism §2 added is what broke the block, on its first use, in the act of
+filing this ruling's own handover.**
+
+### (b) THE MISSING HALF
+
+**A COUNTING INSTRUMENT WHOSE EXIT STATUS ENCODES THE COUNT IS NOT A COUNTING INSTRUMENT IN AN
+`&&`-CHAIN.** §2 said *emit a count*; it did not say **with what**, and the obvious command has an
+exit status meaning *no matches* — the exact case a pre-mint check exists to confirm.
+
+**RULED, added to §2:**
+
+    N=$(ls -1 <dir> | grep '<pattern>' | wc -l | tr -d ' ')
+    echo "=== <what> present: $N (expect 0) ==="
+    test "$N" = "0"
+
+**`wc` always exits 0**, so the count prints AND the chain survives a legitimate zero. **Capture
+once into a variable**, echo it, test it — rather than running the pipeline twice, which is a second
+defect the broken form carried.
+
+**The general rule: separate the MEASUREMENT from the VERDICT.** A command that does both, and
+signals the verdict through the same channel as its own success, cannot be composed. `CLAUDE.md §2`
+already says this for pipelines — *`rc=$?` on the line immediately after the command, never through
+a pipe* — and this is that rule reaching a case it did not name.
+
+### (c) WHY THIS IS AN AMENDMENT AND NOT AN EMBARRASSMENT
+
+**§2's rule was right and its first implementation was wrong**, which is the ordinary shape of
+mechanising a lesson. The alternative — leaving the count out because the obvious command misbehaves
+— is the failure §2 exists to prevent.
+
+**And it is the same class as everything else this pair of corpora paid for this week**, one turn
+further in: a check that ran, produced a correct value, and **could not deliver it through the
+channel it was composed in.** Not a scope mismatch and not a silent probe — **a legible probe whose
+verdict channel was already occupied.**
 
 - PROFROD Master, 2026-08-01
