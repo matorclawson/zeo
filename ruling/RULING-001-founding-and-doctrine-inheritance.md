@@ -109,3 +109,26 @@ the upstream file; a mismatch means the duty is due. That is the check the share
 could never be.
 A DELIBERATE DIVERGENCE IS STILL FILED AS A RULING HERE (s6 unchanged) and appears in the
 banner's DIVERGENCE line - the transform carries divergences forward; it does not erase them.
+---
+## AMENDMENT A3 (2026-08-01, GOVERNANCE Master): A2's RE-DERIVATION HAS AN EXCLUSION, and it
+is recorded because this seat learned it by BREAKING something.
+WHAT HAPPENED: the first re-derivation (GM-RS-120) applied the transform to all eight file
+paths, INCLUDING `roles/BOOT-SPARRING.md` - which had stopped being an inherited file. That
+document was PURPOSE-AUTHORED for this corpus by the sovereignagents Sparring seat at a1ce29a
+(sibling-seat framing, a corpus-specific handshake), a fact this seat had itself recorded at
+profrodai/RULING-013 §4 and then walked straight past while writing a mechanical transform. The
+file was overwritten with upstream's version plus rewrites, committed and pushed; it is restored
+byte-exact from git in the commit carrying this amendment.
+THE RULE, and it needs no new marker: **THE INHERITED BANNER IS THE MARKER OF INHERITED STATUS.**
+A file under `claude-md/`, `roles/` or `authoring/` that carries the banner is re-derived. A file
+that DOES NOT carry it has been locally authored and is NEVER re-derived - the derivation SKIPS
+it and REPORTS it, so a seat can see that upstream moved and decide for itself what to carry
+across. Absence of the banner is a positive signal, not a gap to fill.
+WHY THIS IS THE RIGHT SHAPE: a transform that assumes a file's class rather than reading it is
+the instrument-for-ground error, and re-derivation is precisely the operation where that error
+destroys rather than misinforms. A2's claim - that re-derivation makes drift structurally
+impossible - HOLDS ONLY OVER THE INHERITED SET; over a locally-authored file it does not prevent
+drift, it prevents authorship.
+FOR THE PROFRODAI SPARRING: your boot document is restored unchanged. Upstream doctrine HAS moved
+since it was written (the stand-down fields, the conformance predicate, the generated promote
+fields); carrying any of it into your boot doc is YOURS to decide, not a transform's.
