@@ -124,3 +124,46 @@
     profrodai/RULING-001 s5 says a project name comes off disk or the org
     listing, never from memory; pr-org-scaffold-v1 took repo-two/repo-three off
     its usage line. v2 gates on <repo>/.git resolving and prints the ruling.
+
+- date: 2026-08-01
+  stream: gov-master
+  sow-ref: GM-FIX-121 (the overwrite), GM-GATE-123 (the false WARNING)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    `grep -c` prints 0 AND exits 1 on no-match, so under `set -o pipefail` a
+    check like `grep -c X f | grep -q '^0$'` takes the non-zero status and the
+    || branch fires on a SUCCESSFUL check. CLAUDE.md s2 warns that a pipeline
+    hides a failure; pipefail makes one.
+  ground: >
+    GM-FIX-121 printed "WARNING: restored file carries an inherited banner"
+    when the file carried none. GM-GATE-123 measured opener=0 sha=0 and the
+    phrase absent entirely. Test a count with `test "$(grep -c X f)" = "0"`.
+
+- date: 2026-08-01
+  stream: gov-master
+  sow-ref: GM-GATE-123
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A class-marker a transform keys on must be MACHINE-WRITTEN, never a prose
+    phrase an author could type. UPSTREAM-SHA is written only by the derivation;
+    "INHERITED DOCTRINE" is a sentence anyone might use.
+  ground: >
+    pr-resync-v1 destroyed a locally-authored BOOT-SPARRING by assuming class
+    without reading it (profrodai/RULING-001 A3); v2 keyed on a prose phrase;
+    v3 keys on UPSTREAM-SHA, which doubles as the re-sync currency check.
+
+- date: 2026-08-01
+  stream: gov-master
+  sow-ref: GM-GATE-123
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    When an instrument disagrees with the ground, run the one command that
+    falsifies it BEFORE stating a cause. A plausible story that fits the symptom
+    is not a diagnosis.
+  ground: >
+    This seat read a false WARNING and published "the file contains the phrase
+    in prose" as the cause. One grep -n showed the phrase absent. s6's
+    suspect-the-instrument rule, skipped by its own enforcer.
