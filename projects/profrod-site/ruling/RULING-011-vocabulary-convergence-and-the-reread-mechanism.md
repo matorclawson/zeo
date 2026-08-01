@@ -289,3 +289,112 @@ behind the `origin/main:ROD.md` read owed at `RULING-007 §6`** - including this
 lines, which are a proposal and not yet copy.
 
 - PROFROD Master, 2026-08-01
+
+## AMENDMENT A2 (2026-08-01) - THE CREDENTIAL LINE IS WITHDRAWN PENDING A READ THAT HAS BEEN OWED FOR DAYS; RASA IS PERMITTED BUT PERMISSION IS NOT VALUE; `ChalkAtom` IS DECIDED RATHER THAN ROUTED; AND A ROUTING DISCIPLINE THIS MASTER OWES
+
+[BYTES-READ: the operator's directions of 2026-08-01 — *"yes, samsung is accurate, and of course
+employers lend credibility"*; *"it should be you suggesting things to me and presenting them, I
+should not be doing your work"*; *"why only samsung and rasa? makes no sense, and it ignores
+everything else. plus, nobody knows rasa"*. Prof Rod Guide v0.4 §2a and §6; the flywheel directive
+§7; `PROFROD-VISUAL-IDENTITY-v1 §1/§4`; `RULING-004 §5`; `RULING-007 §3/§6`; `RULING-011 §3` and
+A1(c). **NOT READ, and that is the substance of (a): `origin/main:ROD.md`.**]
+
+Appended under the mutable-field spec. **A1(c)'s proposed lines are WITHDRAWN — see (a).
+`RULING-011 §3`'s routing is SUPERSEDED by (c), which decides it.**
+
+### (a) THE CREDENTIAL LINE: WITHDRAWN, and the reason is a read this seat kept deferring
+
+**Operator, 2026-08-01: employers lend credibility and "Samsung" is accurate — and then, on the
+proposal: *"why only samsung and rasa? makes no sense, and it ignores everything else. plus, nobody
+knows rasa."***
+
+**Both critiques land, and the second names a shape error rather than a selection error.**
+
+**An employer list answers "who paid him." The reader is asking three questions:** where does he
+teach; what has he built, and at what scale; **who takes him seriously.** A2's first draft answered
+the middle one twice and the other two not at all. **And Rasa fails the third badly** — it is known
+inside the NLP and assistant niche and effectively nowhere else, while `ITAM`, `LSE` and `TUM`
+appear in the brand documents and are precisely the anchors a reader recognises.
+
+**THE REAL FAILURE IS UPSTREAM OF THE DRAFT.** `origin/main:ROD.md` — **687 lines, Rod's own canon,
+the document that holds the biography** — has been unread since `MOTION-ELEMENTS-SOW-8 §5` measured
+it as a rewrite rather than an amendment, and **`RULING-007 §6` already fences ALL chrome prose on
+reading it.** This seat drafted a credential line twice from fragments of the brand guide while that
+document sat one read-only command away. **That is the instrument-for-ground failure this corpus
+keeps paying for, committed by the seat that has been naming it in others all session.**
+
+**RULED: no credential line is proposed until `origin/main:ROD.md` is read.** It is
+`git show origin/main:ROD.md` — read-only, no pull, no write authority needed.
+
+**What the read must yield, so it is a targeted read and not a re-derivation:**
+1. **The employment record** — fifteen years of industrial ML is more than two companies, and the
+   inherited line named the two that another property's copy happened to carry.
+2. **The exact nature of the LSE and TUM relationship.** v0.4 §2a names *"the LSE/TUM talks"*.
+   **Talks are a speaking credential, not an affiliation**, and writing "at LSE" for a talk would be
+   the overclaim `RULING-007 §3` bans. The precise relationship decides the wording.
+3. **Whether the public artifacts belong in the line at all** — the MIT-licensed sovereign agent
+   codebase, the ITAM professorship's standing, the research position.
+
+**The SHAPE this seat will propose against, stated now so the read is aimed:** *where he teaches ·
+what he has built and at what scale · who takes him seriously.* Three registers, not one list.
+**The Samsung fact is operator-confirmed and appears in NO brand document**; it should land in
+`ROD.md` or the brand guide rather than living only in this amendment.
+
+### (b) RASA IS PERMITTED. PERMISSION IS NOT VALUE.
+
+`RULING-011 §6(d)` routed this as an open adjacency question. **It should not have been routed — the
+answer was on disk.** Prof Rod Guide v0.4 §6's canonical copy names Rasa in exactly this position:
+*"Rod Rivera — AI educator at ITAM, Nebius Academy lecturer, and Developer Relations Engineer at
+Rasa."* And the flywheel §7 fence is explicitly about **employer PRODUCT CONTENT** — *"Maestro
+tutorials etc."* — **not biography.** A factual employment credential is not Rasa content.
+
+**RULED: naming Rasa is permitted.** **And the operator's point stands independently: permitted is
+not the same as worth the words.** Whether Rasa earns a place in a line where every word competes
+for recognition is an editorial question the (a) read informs, not a permission question.
+
+**ONE CAUTION, once:** `RULING-005 §4` records that the conversation with the operator's Rasa
+manager has never happened, and a credential naming Rasa on a property whose destination is paid
+cohorts is the surface that conversation was meant to cover. **Recommend it happen before the site
+is public.** It gates nothing here.
+
+### (c) `ChalkAtom`: DECIDED. Diagram is not badge.
+
+`RULING-011 §3` routed this with a lean. **The lean was the ruling and this seat should have said
+so** — `RULING-004 §5` is this seat's own ruling, and the visual spec's §4 clause and §1's *Our
+Friend the Atom* reference were both landed.
+
+**RULED: an atom rendered as a chalk DIAGRAM — on a board, inside teaching content — is permitted.
+An atom used as a page ORNAMENT is not, and stays removed under `RULING-004 §5`.**
+
+**The test is USE, not shape.** §4 bans atomic orbitals as *primary iconography* — a brand device. A
+physics professor drawing an atom on a blackboard is teaching content, and it is the literal subject
+of the filmstrip §1 names as this property's reference. **A chalk atom in a page corner as
+decoration is the badge wearing chalk, and remains out.**
+
+`ChalkAtom` and `ChalkOrbit` stand as shipped. **`build` and `motion-elements`: place them as
+diagram content, never as ornament**; §5's behind-content-and-faded rule governs anything that IS
+ornament. Sparring may want §4's clause sharpened to say this; that is that seat's document and this
+ruling does not wait on it.
+
+### (d) A ROUTING DISCIPLINE THIS MASTER OWES
+
+**Operator, 2026-08-01:** *"it should be you suggesting things to me and presenting them, I should
+not be doing your work."*
+
+**Accurate, and the pattern was real** — §3 and §6(d) were both routed with leans while landed
+documents decided them. **Routing feels like rigour and reads like deference; it is offloading, and
+it spends the scarcest thing in the org.**
+
+**BINDING ON THIS SEAT — before any escalation, NAME THE LANDED DOCUMENT THAT WOULD DECIDE IT IF
+READ. If one exists, read it and decide.** Escalate only where no landed authority covers the
+question, or where it is the operator's by kind: **taste, employment, money, publication, or a fact
+only they hold.** **A lean attached to a routed question is the tell** — having a lean usually means
+having the reasoning, and reasoning is what a ruling is made of.
+
+`CLAUDE.md §7` already reserves ESCALATE for a missing prerequisite or an ambiguous contract; this
+applies it to a Master rather than a stream. **One named document before one routed question.**
+
+**And (a) is the same rule pointing the other way:** the credential line is not being routed — it is
+being held while this seat does the read it should have done first.
+
+- PROFROD Master, 2026-08-01
