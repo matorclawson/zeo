@@ -1,20 +1,22 @@
 <!-- ═══ INHERITED DOCTRINE - READ THIS FIRST ═══
-This document was COPIED, not authored, from the UPSTREAM corpus sovereignagents/org
-(at its CLAUDE.md Rev 16) when profrodai/org was scaffolded, per profrodai/RULING-001.
+This document is RE-DERIVED, not authored and not hand-copied, from the UPSTREAM corpus
+sovereignagents/org: upstream bytes + a fixed transform list (pr-resync). Re-running the
+derivation yields the same bytes, so this copy cannot drift by hand.
 THREE READING RULES, binding on every Claude in this repo:
  1. A bare RULING-NNN citation inside this inherited text means the UPSTREAM ruling -
-    read it as sovereignagents/RULING-NNN. THIS repo's own counter starts at 001 and
-    its rulings are cited profrodai/RULING-NNN when named across orgs.
- 2. Named projects/streams in inherited text (ducktyper, quackverse, docs-sort, ...)
-    are UPSTREAM records. They do not exist here. This org's projects are its own repos.
- 3. Local worktree paths have been rewritten to this repo. Everything else is verbatim.
-RE-SYNC DUTY: when upstream doctrine advances a Rev, this copy is re-synced in ONE
-commit and the line below is bumped. A deliberate divergence is filed as a ruling here,
-never left as silent drift.
-UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-07-23
-DIVERGENCE (profrodai/RULING-002, 2026-07-23): this org places project trees under
-`projects/<project>/` - NOT at the repo root as the upstream corpus still does. Layout
-references below are rewritten accordingly; every other line is verbatim upstream.
+    read it as sovereignagents/RULING-NNN. THIS repo's own counter starts at 001, and a
+    cross-corpus citation is written `<org-repo>@<path>` (profrodai/RULING-013).
+ 2. Named projects/streams in inherited text (ducktyper, quackverse, docs-sort, ...) are
+    UPSTREAM records. They do not exist here.
+ 3. Local worktree paths, the sow_repo/corpus example values, and the layout references
+    are rewritten by the transform. Everything else is verbatim upstream.
+DIVERGENCE (profrodai/RULING-002): project trees live under `projects/<project>/` - NOT at
+the repo root as the upstream corpus still does.
+RE-SYNC DUTY (profrodai/RULING-001 §6): when upstream doctrine moves, re-run the derivation
+in ONE commit. UPSTREAM-SHA below is the check - hash the upstream file; a mismatch means
+the re-sync is due.
+UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-08-01
+UPSTREAM-SHA: 1f8f0896f293fa2918d5530f864b182ad7ffa110326e412cb8ea567079ce3144
 ═══ END INHERITED BANNER ═══ -->
 
 # BOOT - MASTER CLAUDE (CTO)

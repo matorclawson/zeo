@@ -1,20 +1,22 @@
 <!-- ═══ INHERITED DOCTRINE - READ THIS FIRST ═══
-This document was COPIED, not authored, from the UPSTREAM corpus sovereignagents/org
-(at its CLAUDE.md Rev 16) when profrodai/org was scaffolded, per profrodai/RULING-001.
+This document is RE-DERIVED, not authored and not hand-copied, from the UPSTREAM corpus
+sovereignagents/org: upstream bytes + a fixed transform list (pr-resync). Re-running the
+derivation yields the same bytes, so this copy cannot drift by hand.
 THREE READING RULES, binding on every Claude in this repo:
  1. A bare RULING-NNN citation inside this inherited text means the UPSTREAM ruling -
-    read it as sovereignagents/RULING-NNN. THIS repo's own counter starts at 001 and
-    its rulings are cited profrodai/RULING-NNN when named across orgs.
- 2. Named projects/streams in inherited text (ducktyper, quackverse, docs-sort, ...)
-    are UPSTREAM records. They do not exist here. This org's projects are its own repos.
- 3. Local worktree paths have been rewritten to this repo. Everything else is verbatim.
-RE-SYNC DUTY: when upstream doctrine advances a Rev, this copy is re-synced in ONE
-commit and the line below is bumped. A deliberate divergence is filed as a ruling here,
-never left as silent drift.
-UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-07-23
-DIVERGENCE (profrodai/RULING-002, 2026-07-23): this org places project trees under
-`projects/<project>/` - NOT at the repo root as the upstream corpus still does. Layout
-references below are rewritten accordingly; every other line is verbatim upstream.
+    read it as sovereignagents/RULING-NNN. THIS repo's own counter starts at 001, and a
+    cross-corpus citation is written `<org-repo>@<path>` (profrodai/RULING-013).
+ 2. Named projects/streams in inherited text (ducktyper, quackverse, docs-sort, ...) are
+    UPSTREAM records. They do not exist here.
+ 3. Local worktree paths, the sow_repo/corpus example values, and the layout references
+    are rewritten by the transform. Everything else is verbatim upstream.
+DIVERGENCE (profrodai/RULING-002): project trees live under `projects/<project>/` - NOT at
+the repo root as the upstream corpus still does.
+RE-SYNC DUTY (profrodai/RULING-001 §6): when upstream doctrine moves, re-run the derivation
+in ONE commit. UPSTREAM-SHA below is the check - hash the upstream file; a mismatch means
+the re-sync is due.
+UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-08-01
+UPSTREAM-SHA: dffbc2373ce2927f0bb19dfa2a4d63606f35aa9b8818bb4262940ccb94c67661
 ═══ END INHERITED BANNER ═══ -->
 
 # BOOT - LITTLE CLAUDE (STREAM)
@@ -127,31 +129,3 @@ for the gate.
 Read the bytes. Anchor the block. File the act. Escalate, never self-authorize.
 
 BOOT-LITTLE-CLAUDE-v1-SENTINEL-DS5
-
-## 9 - ENUMERATE THE RULINGS THAT BIND YOU. EVERY SESSION. (profrodai/RULING-014 §3)
-
-<!-- DIVERGENCE (profrodai/RULING-014, 2026-08-01): this section is LOCAL to profrodai/org and has
-no upstream counterpart. Filed as a declared divergence per profrodai/RULING-001 §6. -->
-
-**Before your first block, and again after any pause longer than a few hours:**
-
-    ls projects/<project>/ruling/ ruling/
-
-**Read to EOF every ruling you have not already cited.** Not the board — the board is navigation,
-never evidence. Not your spawn brief — that is a snapshot of the moment it was written.
-
-**A RULING YOU HAVE NOT READ BINDS YOU ANYWAY.** That is what landed means.
-
-**Why this is a duty and not a courtesy.** A stream once authored work citing a fence that had been
-superseded two days earlier, quoting it from its own script header. Its spawn orders predated the
-amendment; it correctly diffed the ruling directory at boot and the amendment genuinely was not
-there yet; then the session crossed two day boundaries and it never looked again. **It found the
-rulings only because a Master block was misrouted into its terminal by accident.**
-`CLAUDE.md §0`'s orient-in-the-decided-state is a CONTINUING duty — the longer a session runs, the
-more the corpus has moved underneath it.
-
-**THERE IS NO RELAY.** Nobody will tell you a ruling was filed. The corpus is the channel
-(`RULING-014 §1`), and enumeration is how you read it.
-
-**And when you cite one, re-read it off disk at that moment** (`RULING-011 §0(a)`) — §9 is how you
-learn a ruling exists; §0(a) is why you do not trust your memory of one you already found.

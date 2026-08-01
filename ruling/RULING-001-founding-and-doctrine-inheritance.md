@@ -91,3 +91,21 @@ profrodai/RULING-002: project trees live under `projects/<project>/`, not at the
 Everything else in §2 stands (genre dirs at root, the structure rule, `_legacy/`, generated
 `STATE.md`). §3's inheritance and §4's citation law are untouched; §6's divergence duty is
 what RULING-002 was filed under. The body above is unedited - the decision is in 002.
+---
+## AMENDMENT A2 (2026-08-01, GOVERNANCE Master): s6's RE-SYNC DUTY IS SHARPENED - an
+inherited copy is RE-DERIVED, never hand-maintained.
+GROUND: sovereignagents@ruling/RULING-096 measured this corpus's skills at their 2026-07-23
+copy, missing three upstream folds, while BOTH corpora's currency headers hashed IDENTICALLY -
+the header tracks a CLAUDE.md Rev and every field-level fold deliberately leaves canonical
+alone, so the check could not see the drift (defect (o)).
+THE SHARPENING: an inherited file is UPSTREAM BYTES + A FIXED TRANSFORM LIST (local worktree
+path, sow_repo and corpus example values, the projects/ layout references, the INHERITED
+banner). Because the transform is deterministic and versioned, RE-SYNC IS A RE-DERIVATION,
+IDEMPOTENT, and this copy CANNOT DRIFT BY HAND - the property STATE.md has, and
+sovereignagents@ruling/RULING-076 s1's derived-never-maintained law applied to doctrine
+inheritance rather than to state.
+EACH BANNER NOW CARRIES **UPSTREAM-SHA** - the sha256 of the upstream file as derived. Hash
+the upstream file; a mismatch means the duty is due. That is the check the shared Rev number
+could never be.
+A DELIBERATE DIVERGENCE IS STILL FILED AS A RULING HERE (s6 unchanged) and appears in the
+banner's DIVERGENCE line - the transform carries divergences forward; it does not erase them.

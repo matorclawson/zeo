@@ -3,22 +3,24 @@ name: ruling-authoring
 description: "Use this skill whenever you author, amend, supersede, or co-sign a RULING in the profrodai/org repo (ruling/RULING-NNN-<slug>.md). Triggers: answering a stream RULING-REQUESTED escalation, closing a design round, recording a Sparring co-sign, amending a landed ruling, voiding one. Do NOT use for SOWs (sow-authoring-SKILL.md), charters (they assign work, they do not bind), or learnings (learnings/README.md)."
 ---
 <!-- ═══ INHERITED DOCTRINE - READ THIS FIRST ═══
-This document was COPIED, not authored, from the UPSTREAM corpus sovereignagents/org
-(at its CLAUDE.md Rev 16) when profrodai/org was scaffolded, per profrodai/RULING-001.
+This document is RE-DERIVED, not authored and not hand-copied, from the UPSTREAM corpus
+sovereignagents/org: upstream bytes + a fixed transform list (pr-resync). Re-running the
+derivation yields the same bytes, so this copy cannot drift by hand.
 THREE READING RULES, binding on every Claude in this repo:
  1. A bare RULING-NNN citation inside this inherited text means the UPSTREAM ruling -
-    read it as sovereignagents/RULING-NNN. THIS repo's own counter starts at 001 and
-    its rulings are cited profrodai/RULING-NNN when named across orgs.
- 2. Named projects/streams in inherited text (ducktyper, quackverse, docs-sort, ...)
-    are UPSTREAM records. They do not exist here. This org's projects are its own repos.
- 3. Local worktree paths have been rewritten to this repo. Everything else is verbatim.
-RE-SYNC DUTY: when upstream doctrine advances a Rev, this copy is re-synced in ONE
-commit and the line below is bumped. A deliberate divergence is filed as a ruling here,
-never left as silent drift.
-UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-07-23
-DIVERGENCE (profrodai/RULING-002, 2026-07-23): this org places project trees under
-`projects/<project>/` - NOT at the repo root as the upstream corpus still does. Layout
-references below are rewritten accordingly; every other line is verbatim upstream.
+    read it as sovereignagents/RULING-NNN. THIS repo's own counter starts at 001, and a
+    cross-corpus citation is written `<org-repo>@<path>` (profrodai/RULING-013).
+ 2. Named projects/streams in inherited text (ducktyper, quackverse, docs-sort, ...) are
+    UPSTREAM records. They do not exist here.
+ 3. Local worktree paths, the sow_repo/corpus example values, and the layout references
+    are rewritten by the transform. Everything else is verbatim upstream.
+DIVERGENCE (profrodai/RULING-002): project trees live under `projects/<project>/` - NOT at
+the repo root as the upstream corpus still does.
+RE-SYNC DUTY (profrodai/RULING-001 §6): when upstream doctrine moves, re-run the derivation
+in ONE commit. UPSTREAM-SHA below is the check - hash the upstream file; a mismatch means
+the re-sync is due.
+UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-08-01
+UPSTREAM-SHA: bc782d570179f68fb5c4720a00fd7a7f91f96418188cc7291dabf105a9c634e8
 ═══ END INHERITED BANNER ═══ -->
 
 
@@ -59,6 +61,11 @@ updated: 2026-07-14              # ISO - bumps on every in-place mutation
 landing_commit: ccce184          # THE IN-FORCE GATE. `self` is valid (this files own commit)
 binds: [all-streams, master]     # who must obey
 genre: ruling                    # REQUIRED - explicit, never inferred
+conformance: "the stream's latest SOW carries a RESTING status"   # `acknowledged` is the FLOOR and
+                                 # the default when absent; the behavioral form above is PREFERRED. Required when scope is org|program:* AND
+                                 # binds names all-streams. A machine-checkable condition on a stream's NEXT
+                                 # FILING that is true exactly when that stream has COMPLIED. Written by the
+                                 # filing Master, at filing time. Display only - it never gates a commit.
 ---
 ```
 
@@ -121,6 +128,17 @@ NNN). Never overwrite a landed ruling.
 - `supersedes:`/`superseded_by:` point at real NNNs; the superseded ruling was updated in place
   using ONLY the four mutable fields.
 - The body carries the ground, not just the verdict.
+- **Cross-corpus citations:** a `requested_by`/`resolved_by` naming an artifact in ANOTHER org's
+  corpus is written `<org-repo>@<path>` (e.g. `sovereignagents@ruling/RULING-046-...md`).
+  Same-corpus references stay bare repo-root paths. A bare cross-corpus path is unresolvable by
+  reader or tool; the `@` says which corpus to look in.
+- **Conformance (fleet-binding rulings):** if `scope` is `org`/`program:*` and `binds` names
+  all-streams, carry a `conformance:` predicate. TWO TIERS: `acknowledged` (the floor -
+  receipt is the stream's next SOW CITING this ruling) or a `"<behavioral condition>"` on a
+  stream's next filing (the strong form - PREFERRED where one exists, because it proves
+  compliance where citation proves only receipt). There is NO `none`. An ABSENT field defaults
+  to `acknowledged`. A fake behavioral predicate that passes without compliance is worse than
+  the honest floor - when in doubt, `acknowledged`.
 - **Channel audit:** the decision is HERE, in `ruling/`, not in a chat reply. If you ruled it in
   conversation and did not file it, it is not decided - it was just said.
 
