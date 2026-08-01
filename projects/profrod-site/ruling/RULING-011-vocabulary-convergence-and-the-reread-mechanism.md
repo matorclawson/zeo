@@ -398,3 +398,90 @@ applies it to a Master rather than a stream. **One named document before one rou
 being held while this seat does the read it should have done first.
 
 - PROFROD Master, 2026-08-01
+
+## AMENDMENT A3 (2026-08-01) - THE CREDENTIAL LINE, AFTER THE READ: A CREDENTIAL STACK IS INFLUENCER THEATRE WITH HONEST INPUTS
+
+[BYTES-READ: `origin/main:ROD.md` — §1 (`:19`), §2 Biographical Foundation (`:77-87`), §3 (`:103`,
+`:110`), §3's *What Rod Would Not Claim* (`:140-147`), §5's Value Anti-Stack (`:226-236`), §7
+Writing Style (`:286-312`), §10 (`:422-431`), §17 (`:677`). The read A2(a) ruled must happen before
+any proposal.]
+
+Appended under the mutable-field spec. **A2(a)'s withdrawal is discharged.** A1(c) and A2(a)'s
+drafts are superseded by (b) below.
+
+### (a) WHAT THE READ CHANGED, AND WHY THE DRAFTS BEFORE IT WERE WRONG IN KIND
+
+The operator's verdict on the sourced draft: *"super cringe … 'ten first author papers' looks like
+trying hard, same for 'holds a Skoltech PhD' — duh, if he is a prof, then he has a PhD. The whole
+thing reads like a total wannabe and not someone one wants to learn from."*
+
+**Correct, and the read had already said so.** That draft was a CREDENTIAL STACK — professorship,
+PhD, paper count, three companies, fifteen years. Every fact true and sourced. **`ROD.md :232` bans
+"influencer theatre; fake credentials", and a pile of TRUE credentials arranged for effect is the
+same theatre with honest inputs.** `:141-146` is explicit about the posture: he would not claim to
+be a thought leader in the LinkedIn sense, nor the smartest person in any room.
+
+**Two specific tells the read names:**
+1. **Counting is the giveaway.** "Ten first-author papers" is a number reaching for authority. The
+   anti-stack's whole subject is reaching.
+2. **A redundant credential reads as padding.** `Professor of the Practice` entails a doctorate;
+   naming the PhD after it says *please also count this*.
+
+**What `ROD.md` says the seat actually is:** *"warm professor who has also shipped the thing"*
+(`:110`); *"an educator with industrial credentials and a founder's scars"* (`:677`); the
+practitioner-theorist chair between the golf-course gurus and the worried academics (`:431`).
+**Two facts and a verb, not a list.**
+
+### (b) RULED — the credential line
+
+**Full, for the About lede or hero:**
+
+> *Rod Rivera spent 15 years building production machine learning — at Alibaba, Huawei and Samsung
+> NEXT — and now teaches it at ITAM and Nebius Academy.*
+
+**Compact, for a footer, nav-adjacent slot or meta description:**
+
+> *Rod Rivera · 15 years of production ML · teaching at ITAM and Nebius Academy*
+
+**Sourced:** the fifteen years and the three companies at `:19` and `:83`; ITAM and Nebius at `:19`
+and `:85`. **Style-checked against §7:** the mid-sentence dash is his own marker (`:292`); `15` is
+digits because ROD.md spells out to ten and uses digits above (`:296`); no exclamation, no
+superlative, warm-formal (`:306`).
+
+**Why it works where the stack did not:** the companies are *where the work happened*, not badges;
+the verb carries the claim; and it ends on the teaching, which is what the reader is deciding about.
+
+### (c) WHAT IS EXCLUDED, AND WHY — so no later stream re-adds it
+
+- **The paper count and the Skoltech PhD** — (a). They belong in an academic bio, not a teaching
+  credential.
+- **Philip Morris International** (`:83`, `:423`) — real and substantial work, and a distraction on a
+  teaching brand. **Recommendation, not a fence:** omit from public credential surfaces; keep in a
+  full CV if wanted.
+- **Rocket Internet, Emplido, BMW, EADS** (`:77`, `:79`, `:83`) — formative, and About-page
+  biography rather than credential.
+- **Continents and languages** — **`ROD.md` CONTRADICTS ITSELF**: `:19` says four continents, `:427`
+  says five. Neither belongs in a public line, and the contradiction is reported at (d).
+- **Rasa** (`:87`) — permitted by A2(b) and omitted here on the operator's ground that recognition is
+  the scarce resource. It belongs on About as a current role.
+- **The gated term** — cannot appear publicly (flywheel §7). *"Chief AI Officer"* is a public role
+  name and is available; `RULING-005 §2` already routes `/teaching/caio/`.
+
+### (d) TWO ITEMS FOR SPARRING, NEITHER BLOCKING
+
+1. **`ROD.md` contradicts itself on continents** — `:19` four, `:427` five. Another org's document;
+   reported through the operator's relay.
+2. **LSE and TUM are INVITED ENGAGEMENTS on the Chief AI Officer role** (`:85`), not affiliations.
+   *"Invited to lecture at LSE and TUM"* is true; *"at LSE"* as a credential is not. **Available as a
+   separate About or speaking line, never folded into (b)** — that fold is exactly the overclaim
+   `RULING-007 §3` bans.
+
+### (e) THE METHOD NOTE THIS AMENDMENT OWES
+
+**A2(a) ruled the read must happen first, and the read still did not prevent the failure — because
+this seat mined it for FACTS and not for POSTURE.** `:140` and `:226` were both in the same document
+and both answer "what kind of line is this", which is the question that decides everything before a
+single fact is chosen. **A document read for one purpose is not thereby read.** Filed to
+`learnings/master/`.
+
+- PROFROD Master, 2026-08-01
