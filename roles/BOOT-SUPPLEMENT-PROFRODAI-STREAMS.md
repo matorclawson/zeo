@@ -40,7 +40,12 @@ be overwritten.**
 
 **Before your first block, and again after any pause longer than a few hours:**
 
-    ls ruling/ projects/<project>/ruling/
+    git fetch origin && git ls-tree -r --name-only origin/main -- ruling/ projects/
+
+**Enumerate the REF, never the checkout** (`profrodai/RULING-019`). `ls ruling/` reads YOUR BRANCH;
+rulings land on `main`, so from a stream worktree it returns zero forever and `git fetch` does not
+change it - measured 75 commits behind with two landed rulings reading zero. Read one with
+`git show origin/main:<path>`. Do NOT merge trunk into your branch to see a document.
 
 **Read to EOF every ruling you have not already cited.** Not the board — navigation, never
 evidence. Not your spawn brief — a snapshot of the moment it was written.
