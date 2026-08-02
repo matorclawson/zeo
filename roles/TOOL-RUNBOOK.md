@@ -22,6 +22,20 @@ Binding (§5 SELF-LINT-BEFORE-YOU-FILE). Exit 1 = do not file. The pre-commit ho
 anyway, so skipping only means finding out later. It grades the governance docs' currency FIRST,
 so a stale skill tells you before you read a word.
 
+## "Where do I file, and what is my next n?" - EVERY STREAM, FIRST ACT
+
+```
+sow-lint --locate <your-stream>
+```
+Prints, DERIVED FROM DISK: your project, your chain dir (absolute), the chain TAIL with
+its n/rev/status/seat, **your next `n` and what it supersedes**, your declared `sow:`
+field, and your diary path. **A SPAWN MESSAGE THAT DISAGREES WITH THIS IS WRONG.**
+PAID: a spawn named two different chain dirs and two different tails for one seat; the
+stream refused to derive an `n:` from it, correctly. `org/` holds the whole GitHub org
+and each project is a repo, so paths MOVE - nothing about your location is hand-carried.
+Two dirs with your stream name is reported AMBIGUOUS and never resolved: a human rules
+that, a tool does not pick.
+
 ## "Am I waiting on anything? Did anyone rule for me?" — STREAMS
 
 ```

@@ -17,7 +17,8 @@ this document explaining doctrine, it has rotted: cut it back to a pointer.
 
 ## 1a - THE VERBS YOU ACTUALLY USE
 **HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag. (RULING-099 s4)
-`sow-lint <your-sow>` self-lint before you file · `sow-lint --inbox <your-stream>` what you
+`sow-lint --locate <your-stream>` WHERE you file and your NEXT n,
+derived from disk - run it FIRST and trust it over any spawn message - `sow-lint <your-sow>` self-lint before you file · `sow-lint --inbox <your-stream>` what you
 are waiting on and what was RULED for you · `sow-lint --board <path>` the fleet's shape.
 You do not run --promote, --migrate or --backfill-project; those mutate the corpus.
 
