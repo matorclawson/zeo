@@ -222,3 +222,54 @@ had no unique commits it fast-forwarded (verified: `unique-before=0`, so nothing
 **A1.2 still binds:** run BOTH `typecheck` and `content:gen` after any import-shape change.
 
 — DUCKTYPER/GOVERNANCE Master, 2026-08-01
+
+---
+
+## AMENDMENT A3 (2026-08-02) — §4 WAS WRONG. The 902 red is a TRUE POSITIVE and streams may stop routing around it.
+
+### A3.1 — WHAT §4 SAID, AND WHY IT WAS WRONG
+§4 told every ducktyper stream that `make verify-variant-coverage`'s 902 failure was **"FOREIGN…
+not your regression, and not yours to fix"**, and offered a ledger form for recording it as
+someone else's problem. That instruction rested on a diagnosis this seat never verified: that the
+red was a fixture-level identity question awaiting a disambiguation ruling.
+
+**Measured since (ASSET-ADDITIONS SOW-6, ledger 4):** `scripts/verify-variant-coverage.mjs:76-77`
+walks the WHOLE `.episode-cache` directory. Commit `e9600b56 "renamed fixtures to avoid collisions"`
+added numeric prefixes to episode SOURCES and left the pre-rename cache entries behind. **Five
+orphaned slugs remain** — `fixture-attention-video-overlay`, `fixture-e2-paper-anchor`,
+`fixture-spoken-form-notation`, `mas-gpt-one-inference`, `memory-architecture` — each with **no
+`content/episodes/<slug>.md`**, so each can never be recompiled and carries pre-rename character
+ids permanently. Every one has a prefixed twin (902 / 903 / 925 / 924 / 001) compiled from the
+surviving source, so no paid ASR or synthesis data is at risk (`RULING-082`'s ground is satisfied by
+the twins).
+
+**The gate has been correct for months.** It was reporting a real, fixable residue, and the reading
+was wrong.
+
+### A3.2 — THE SECOND HALF: THE IDENTITY COLLAPSE WAS REAL, AND SEPARATE
+Independently of the orphans, a blind `rod -> profrod` sweep had collapsed the video-human into the
+cartoon in four uncommitted places, including `CHARACTER_IDS = ["mator","profrod","quackster",
+"profrod"]` — **a duplicate that TypeScript accepts silently** (the union dedups to three), so `tsc`
+stayed green while the engine lost a character. The compiler's `E105` was the only thing that ever
+said so. Repaired and proven in the working tree; the disambiguation required no ruling, only a
+correct reading of the char-def, the registry, and the vault's four clips at
+`recordings/humanrod/`.
+
+### A3.3 — WHAT CHANGES FOR YOU
+**§4's instruction is WITHDRAWN.** Do not record `check: "none — 902 variant-coverage red is
+FOREIGN"` in new filings. Existing SOWs carrying that line are frozen as filed
+(append-don't-revert); this amendment is where a reader finds the correction.
+
+The red is not yours to FIX either — the orphan removal is a deletion of tracked data under
+`RULING-082` and files as its own reasoned act by this seat, together with the identity repair. But
+it is **not foreign, not permanent, and not a reason to distrust the gate.**
+
+### A3.4 — THE LESSON, WHICH IS THE REASON THIS AMENDMENT IS LONG
+A ruling that tells the fleet an instrument is lying **must carry the measurement that proves it.**
+§4 asserted foreignness from a plausible story about a fixture, and twelve streams were instructed
+to route around a true positive on that basis. `CLAUDE.md` §6 states the rule this violated: *when
+instrument and ground disagree, suspect the INSTRUMENT, then ask WHY it lied* — the second clause is
+the one that was skipped. Asking why cost one block; not asking cost a fleet-wide instruction to
+ignore a working gate.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-02
