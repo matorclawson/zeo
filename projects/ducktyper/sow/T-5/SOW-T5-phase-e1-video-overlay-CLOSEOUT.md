@@ -1,3 +1,17 @@
+---
+sow: T-5
+n: unknown - pre-schema prose
+schema_rev: 16
+project: ducktyper
+status: CLOSEOUT
+lifecycle: DESIGN-MEMO
+created: 2026-06-16
+updated: 2026-06-16
+sow_repo: sovereignagents/org
+work_repo: unknown - pre-schema prose
+requested_by: unknown - pre-schema prose
+migrated_by: gemma4:latest · 2026-08-02 · sow-lint 0.26.0
+---
 # SOW — T5 `phase-e1-video-overlay` — **CLOSEOUT / Current-State Brief**
 
 **Status date:** 2026-06-01
