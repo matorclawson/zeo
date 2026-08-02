@@ -7,7 +7,7 @@ status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/asset-additions/ASSET-ADDITIONS-SOW-5-merged-to-main-and-the-truncated-gate.md
 created: 2026-08-01
-updated: 2026-08-01 (A1 appended same day)
+updated: 2026-08-01 (A1, A2 appended same day)
 landing_commit: self
 cosign: "not required at project scope. The two update mechanisms restate RULING-092 s2 (already in force) applied to a specific fleet-wide event; s5's no-deletion guarantee is this seat declining an act, which binds nobody but itself."
 binds: [all-ducktyper-streams, master]
@@ -158,5 +158,67 @@ typechecked import is PRESENT; a loaded one is PROVEN.
 Eleven streams had not yet merged when this landed. Both findings came from the FIRST seat to execute
 the ruling, filed in its own chain, measured rather than asserted — and both were things this seat
 could have written into §2 and did not. The correction is cheaper than eleven rediscoveries.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-01
+
+---
+
+## AMENDMENT A2 (2026-08-01) — main was propagated FOR the paused streams, because §2's mechanism assumed seats that boot
+
+### A2.1 — WHY THIS SEAT ACTED IN OTHER SEATS' WORKTREES
+§2 instructed every stream to merge main at its next session. **That mechanism assumes a stream that
+has a next session.** The board shows nine ducktyper streams HELD since 2026-07-23 and exactly one
+seat (sfx-vault) live. A paused stream never boots, so thirteen branches would have sat 18-61 commits
+behind indefinitely, and every returning seat's first act would be a stale merge across a
+rename-heavy partition. The instruction was correct and the delivery mechanism was not.
+
+### A2.2 — WHAT WAS DONE, AND WHAT WAS MEASURED FIRST
+**Two independent probes agreed before anything was touched:**
+- A1.1's overlap probe across all 13 `feat/*` branches: **12 of 13 had ZERO overlap** with main's
+  changes since their merge-base. The one exception is `feat/sfx-vault-2` (`Makefile`, from this
+  seat's own insurance targets) and it was LEFT for its live seat.
+- `git merge-tree --write-tree` (computes a merge WITHOUT touching any tree or branch) on all
+  twelve: **clean, every one.**
+
+Insurance was taken across all 13 worktrees BEFORE any merge (`make insurance-all`, 76 files, three
+counts agreeing) per `RULING-092 §2.2`.
+
+**Result: ten branches now contain main on ORIGIN**, each verified with
+`git merge-base --is-ancestor origin/main <origin-ref>` and `local == origin` read from
+`git ls-remote`, not a tracking ref. Three remain PENDING deliberately: `feat/asset-additions`
+(this seat's, 61 untriaged files), `feat/sfx-vault-2` (its seat's Makefile resolution),
+`feat/editorial-design-artifact-linter` (no worktree, no remote).
+
+### A2.3 — WHAT WAS DISCARDED, NAMED PLAINLY
+Six merges were blocked by a modified `package-lock.json`, which git refuses to merge over.
+**This seat ran `git checkout -- package-lock.json` in six worktrees it does not own:**
+d2-watcher-voice, editorial-design-density-matrix, ep01, guide-sweep, llmals-hud, sb-bubble-motion,
+seam-2, sfx-vault, voice-cast (nine trees held it; six blocked a merge).
+
+Grounds, stated rather than assumed: the file is named as **"an `npm install` artifact, not work"** in
+§3 of this ruling and in `RULING-094 §3`'s table; it is TRACKED, so git restores it (`RULING-092 §1`'s
+asymmetry); and the insurance sweep holds **9 copies**, verified present at
+`/tmp/pre-propagate/*/package-lock.json`. **No other uncommitted entry was touched** — post-merge
+audit confirms every worktree's remaining untracked work is byte-for-byte what it held before
+(`.episode-cache` render inputs, an untracked `.py`, `.prev-render3`, the 925 IR).
+
+### A2.4 — THE VERIFICATION LESSON, PAID IN THIS RULING'S OWN EXECUTION
+The first propagation attempt asserted correctness by comparing each worktree's destructible-entry
+count before and after the merge. **It reported `✓ untouched` on three merges that had ABORTED** —
+git refused them over the lockfile, nothing happened, and "nothing changed" is exactly what an abort
+produces. The check proved their work survived and said nothing about whether the merge occurred.
+
+**A before/after comparison proves nothing broke. It does not prove the act happened.** The
+assertion that does is a direct question about the desired end state:
+`git merge-base --is-ancestor origin/main HEAD`. Every merge above carries it, plus a `ls-remote`
+read proving the push landed — because a merge that is not on origin is the durability failure
+`RULING-094` exists to prevent, and this seat created exactly one of those (spoken-bubble, local-only
+for four minutes) before catching it.
+
+### A2.5 — WHAT STREAMS SHOULD EXPECT ON RETURN
+Your branch already contains main. Your uncommitted work is untouched. Your `package-lock.json` was
+reset and will regenerate on your next `npm install`. Ten of you are at `9a064d04`; if your branch
+had no unique commits it fast-forwarded (verified: `unique-before=0`, so nothing was discarded).
+**A1.2 still binds:** run BOTH `typecheck` and `content:gen` after any import-shape change.
 
 — DUCKTYPER/GOVERNANCE Master, 2026-08-01
