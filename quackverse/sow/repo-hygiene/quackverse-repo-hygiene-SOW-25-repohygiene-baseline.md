@@ -1,8 +1,11 @@
 ---
 sow: quackverse-repo-hygiene
 project: quackverse
+corpus: org
 rev: 14
-n: 1
+n: 25
+predecessor: quackverse-repo-hygiene-SOW-24-repohygiene-baseline.md
+legacy_name: SOW-RepoHygiene-baseline-Rev14.md
 schema_rev: 13
 created: 2026-07-15
 updated: 2026-07-15
