@@ -7,7 +7,7 @@ status: AMENDED
 supersedes:
 requested_by: ducktyper/sow/asset-additions/ASSET-ADDITIONS-SOW-5-merged-to-main-and-the-truncated-gate.md
 created: 2026-08-01
-updated: 2026-08-01 (A1, A2 appended same day)
+updated: 2026-08-02 (A1, A2 2026-08-01; A3 2026-08-02)
 landing_commit: self
 cosign: "not required at project scope. The two update mechanisms restate RULING-092 s2 (already in force) applied to a specific fleet-wide event; s5's no-deletion guarantee is this seat declining an act, which binds nobody but itself."
 binds: [all-ducktyper-streams, master]
