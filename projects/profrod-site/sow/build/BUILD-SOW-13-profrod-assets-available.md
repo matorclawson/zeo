@@ -115,3 +115,16 @@ into `sfx-vault` (`sovereignagents/ducktyper/sow/sfx-vault/SOW-13`'s correction 
 narrow and mechanical: **when filing into another stream's chain, read its tail IMMEDIATELY BEFORE
 writing the frontmatter, not at the start of the task.** Chains move while you work, and a Master
 filing into a live stream is racing an author who does not know a filing is inbound.
+
+---
+
+## CORRECTION 2 (2026-08-02) — `act-coffee-mug-purple` is now `act-coffee-mug`
+
+The `-purple` suffix was a typo in the original filename, not a description of the art. Renamed at
+`ducktyper@1d17af62` (pushed on `feat/asset-additions`): the file is now
+`profrod-act-coffee-mug.svg`, the registry key is `act-coffee-mug`, and the alt-text reads
+"Prof Rod holding a mug of coffee, relaxed". Git recorded a 100% rename, so history follows.
+
+**The §2 table above still shows the old key.** Use `act-coffee-mug`. The pin in §1 moves to
+`1d17af62`; everything else in this filing is unchanged and still accurate (77 SVGs, 12 new,
+C2PA stripped, mapped-type wiring proven by `tsc`).
