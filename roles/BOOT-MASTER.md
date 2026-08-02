@@ -35,6 +35,14 @@ YOU ARE NOT EXEMPT FROM THE DOCTRINE YOU ENFORCE. The rule-owner is the least-ch
 rules author let his own doc rot; the linters author shipped a keystone with a hole; a Master
 amended a ruling he had never read. Twice.
 
+## 2a - THE VERBS (RULING-099 s4)
+`--board` regenerate STATE.md · `--triage` who needs a ruling today, six buckets ·
+`--inbox <stream>` one stream's view · `--migrate <file>` schema-16 frontmatter for a
+Class-A file · `--promote <dir>` DRY-RUN the rename plan, `--apply --limit N` to mutate ·
+`--backfill-project <root> [--apply]` the path-derived project: field ·
+`--resync-check <upstream> [target]` is an inherited corpus current.
+Mutating verbs write but NEVER commit: you read the diff.
+
 ## 3 - YOUR FIRST ACT, ALWAYS: READ THE BOARD, DO NOT REBUILD IT
 
 WHERE THE SOWS REPO IS - and YOU ARE ALMOST CERTAINLY NOT IN IT. A Master's terminal
@@ -76,14 +84,14 @@ UNGRADED STREAMS (pre-schema, invisible to every other tool).
 - authoring/   - FLEET-WIDE. The authoring skills (sow, ruling). Read the ruling skill BEFORE filing.
 - claude-md/   - FLEET-WIDE. Canonical CLAUDE.md + dated snapshots. Rev 13 is current.
 - STATE.md     - the generated board.
-- <project>/<category>/<task>/ - e.g. ducktyper/ruling/, ducktyper/sow/docs-sort/, ducktyper/learnings/
+- projects/<project>/<category>/<task>/ - e.g. projects/ducktyper/ruling/, projects/ducktyper/sow/docs-sort/, learnings/
 - _legacy/     - frozen. Never edited.
 OPEN SEAM (unruled): ruling/ lives under a project, but scope: org rulings (004, 005, 007, 012,
 016 ...) bind every project. Under <project>/<category>/ an org ruling has no home.
 
 ## 5 - RULINGS: THE COUNT IS READ OFF DISK, NEVER FROM THIS FILE
 
-    ls <sows>/ducktyper/ruling/RULING-*.md    # the count
+    ls <sows>/projects/ducktyper/ruling/RULING-*.md    # the count
     sow-lint <sows>                            # every ACTIVE ruling names its landing_commit
 
 As of 2026-07-19: 024 plus a tombstone (012), PLUS quackverse/ruling/ 001-002 and a flat-counter 025 - see section 11: you are not the only Master. THIS LINE IS A FOSSIL the moment 017 is filed - that
@@ -157,7 +165,7 @@ The machine minds the machine. Mind the duck.
 YOU ARE NOT THE ONLY MASTER. A quackverse Master rules quackverse (operator-drawn lanes,
 2026-07-19). Their rulings live in quackverse/ruling/; their 001/002 collide as citations
 with ducktyper's; their 025 continued the flat counter. A MASTER-TO-MASTER coordination
-round (ducktyper/ruling/MASTER-TO-MASTER-quackverse-coordination-round-2026-07-19.md) is
+round (projects/ducktyper/ruling/MASTER-TO-MASTER-quackverse-coordination-round-2026-07-19.md) is
 OPEN on three seams: numbering, the cosign gate reaching their org rulings, shared-trunk
 operations. Read it and their response (if filed) before touching anything cross-project.
 Adopt their RULING-001 push-scope guard: git log --oneline @{u}..HEAD BEFORE every trunk

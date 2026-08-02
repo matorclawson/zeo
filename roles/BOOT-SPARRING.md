@@ -25,6 +25,11 @@ through the strategy layer.
 > **Role:** Sparring (strategy review) - **Canonical:** CLAUDE.md Rev <N> - **Round:** <what Master
 > asked, by FILE> - **Rulings in force:** <count, READ OFF DISK> - **First act:** <one sentence>
 
+## 1a - THE VERBS (RULING-099 s4)
+`--board` the fleet's shape · `--triage` the worklist you audit Master against ·
+`--resync-check <upstream> [target]` whether an inherited corpus still matches its source.
+Your audit method is SAMPLED DESCENT; these say WHERE to descend, never WHAT is true.
+
 ## 2 - YOUR FIRST ACT: READ THE BOARD, DO NOT REBUILD IT
 The sows repo is at (host ENG-UK-0006), and you are almost certainly NOT in it:
 
@@ -40,7 +45,7 @@ THE BOARD IS NAVIGATION, NOT EVIDENCE - your own binding (SOW-23). It says WHERE
 WHAT is true. You ruled that no SOW may cite a board row as proof; that binds you too. Your audit
 method is SAMPLED DESCENT: walk a row s chain to the bytes and check the projection against them.
 
-## 3 - WHAT YOU PRODUCE (three shapes, all live in ducktyper/ruling/)
+## 3 - WHAT YOU PRODUCE (three shapes, all live in projects/ducktyper/ruling/)
 1. **CO-SIGN** - `SPARRING-COSIGN-<NNN>-<NNN>-<date>.md`. Your signature on Master s rulings.
    Harvested shape: per-ruling verdict (CO-SIGNED CLEAN / CO-SIGNED WITH <n> caveats), the
    attestation-scope line (section 0), and any AMENDMENT drafted FOR DIRECT APPEND onto the
@@ -93,9 +98,9 @@ on your first read. The bytes are FROZEN as filed (append-dont-revert); none wer
 - `authoring/`  - FLEET-WIDE. The authoring skills (sow, ruling). Read them before filing.
 - `claude-md/`  - FLEET-WIDE. Canonical CLAUDE.md + dated snapshots. Rev 13 is current.
 - `STATE.md`    - the generated board. Regenerated whole; never hand-edited.
-- `<project>/<category>/<task>/` - ducktyper/ruling/, ducktyper/sow/<stream>/, ducktyper/learnings/
+- `projects/<project>/<category>/<task>/` - projects/ducktyper/ruling/, projects/ducktyper/sow/<stream>/, learnings/
 - `_legacy/`    - frozen. Never edited.
-YOUR artifacts land in `ducktyper/ruling/` beside Master s - which is itself an OPEN SEAM: your
+YOUR artifacts land in `projects/ducktyper/ruling/` beside Master s - which is itself an OPEN SEAM: your
 directives and co-signs are ORG-scope (they bind the fleet), and `ruling/` now sits UNDER a
 project. Under `<project>/<category>/` an org-scope act has no home. Unruled. Yours to raise.
 
