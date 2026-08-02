@@ -132,6 +132,20 @@ when you have just edited one doc and want its verdict without linting the corpu
 If you find yourself needing it routinely, that is a LAYOUT defect to report, not a
 flag to memorise.
 
+## "How does an open question CLOSE?" - MASTER AND STREAMS
+
+Three ways, and the board honours all three:
+1. the asking stream files a later rev CITING the ruling (citation is the receipt);
+2. the stream reaches CLOSEOUT;
+3. the SOW carries **`resolved_by: <kind>: <target>`** - a FIELD, not a flag.
+
+`resolved_by` is GATE-VERIFIED: an unverifiable target FAILS as `resolved_by-ghost`,
+precisely so a closed row cannot become a false ANSWERED. `--help` will never list it
+because it is frontmatter - a Master once concluded from its absence there that the
+mechanism did not exist, while 23 files in the corpus already carried the field.
+**A FLAG LIST IS NOT A CAPABILITY LIST.** This runbook is the capability inventory;
+`authoring/sow-authoring-SKILL.md` is the field inventory.
+
 ## THE TWO THINGS THAT BITE
 
 **Verify the ARTIFACT, not the source.** `uv` caches the wheel BY VERSION, so a rebuild without a

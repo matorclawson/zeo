@@ -169,6 +169,13 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
 
 **Env trap:** `cat` may be aliased to `bat` on the operator's shell (breaks `&&`-chains) — use `/bin/cat` or `sed -n` in chained commands.
 
+
+- **Closing a ruling-request: `resolved_by`.** A `RULING-REQUESTED` SOW closes three
+  ways - a later rev CITING the ruling, a CLOSEOUT, or **`resolved_by: <kind>: <target>`**
+  on the SOW itself. It is GATE-VERIFIED: an unverifiable target FAILS as
+  `resolved_by-ghost`, so it cannot become a false ANSWERED. It is a FIELD, not a flag -
+  `--help` will never list it, and 23 files in this corpus already carry it.
+
 ## Before you file
 
 - **Check your inbox FIRST.** `sow-lint --inbox <your-stream>` prints your open
