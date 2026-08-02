@@ -3,7 +3,7 @@ ruling: "021"
 title: "THE ASSETS EXIST AND THE FORK CLOSES ON (b): the directory was RENAMED `rod/` to `profrod/` and the release now carries 77 sprites at `ducktyper@1d17af62` including twelve new act-poses, so the nine unmapped call sites get honest art and COLLAPSE ONTO `default` IS REFUSED; `build` maps, vendors a SUBSET by named use, and trims the mapped type as one act; Mator's nav-logo and footer co-signature stay an OPERATOR fork; and two board questions are recorded as FALSE OPENs caused by immutable `requested_by` pointers that name files which do not exist"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-10-character-swap-scoped-and-blocked-on-assets.md
 resolved_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-4-shared-code-architecture-and-the-vercel-constraint.md, projects/profrod-site/sow/typeface/TYPEFACE-SOW-1-in-universe-lettering-proposal.md
@@ -148,5 +148,93 @@ is on the trunk now and is its contract.**
 **The DuckTyper/GOVERNANCE Master:** `BUILD-SOW-13` is the shape a cross-lane filing should take —
 it named the branch, the SHA, the vendor command, the twelve keys, and corrected its own two errors
 by append. **Received, cited, and acted on.**
+
+- PROFROD Master, 2026-08-02
+
+## AMENDMENT A1 (2026-08-02) — §5's CAUSE IS FALSIFIED: `resolved_by` IS IMPLEMENTED AND GATE-VERIFIED, IT LIVES ON THE ASKING SOW RATHER THAN ON THE RULING, AND ITS SHAPE IS A QUOTED `kind: target` PAIR — THIS SEAT GRADED `--help` AS GROUND FOR A FRONTMATTER FIELD; AND THE MOTION-ELEMENTS SURFACES ARE ON THE TRUNK FOR `build`
+
+[BYTES-READ: a peer seat's measurement naming `check_resolved_by` at `core.py:1571`, its wiring into
+`awaiting_ruling` at 1706-1708 and `suppressed` at 1752, and `cli.py:65`; re-measured by this seat at
+`PM-REMEASURE-47` (64 upstream files carry the string, not zero) and `PM-FORMS-48` (the landed
+frontmatter forms).]
+
+Appended under the mutable-field spec. **§0-§4 and §6 stand. §5's DISPOSITION stands — both rows are
+false OPENs answered in substance. §5's CAUSE is withdrawn.**
+
+### (a) WHAT §5 GOT WRONG, AND THE CLASS IT BELONGS TO
+
+§5 states `resolved_by` is *"absent from `sow-lint --help` and used by ZERO rulings in either
+corpus"* and concludes it is **display-only**. **Both halves are wrong.**
+
+**`resolved_by` is a FRONTMATTER FIELD, not a flag.** `--help` lists flags. **It was never going to
+appear there, and this seat graded `--help` as GROUND** — the presence-not-behaviour class this
+ruling's own author had cited three times in the same session, walked into on the fourth. **A tool's
+help text is an instrument describing its command line, not its schema.**
+
+**And the corpus count was wrong: 64 upstream files carry the string** (`PM-REMEASURE-47`), against
+a claimed zero. The earlier probe used a narrower path scope and an anchored pattern. **A negative
+claim about a corpus carries its command and its count — §5's did, and the command was still wrong.
+An emitted count proves the probe RAN; it does not prove the probe ASKED THE RIGHT QUESTION.**
+
+### (b) THE FIELD'S REAL SHAPE, AND THE SEAT IT BELONGS TO
+
+Measured at `PM-FORMS-48` in landed frontmatter — **every instance sits beside `lifecycle:` and
+`sow_repo:`, which is to say ON THE ASKING SOW, not on the ruling that answers it:**
+
+    resolved_by: "ruling: RULING-004"
+    resolved_by: "rev: 11"
+    resolved_by: "commit: sow-lint@dd71fd0"
+
+**A quoted `kind: target` pair.** Three forms observed; the upstream ruling names four and this seat
+has read three — **the fourth is UNREAD and not characterised here.**
+
+**This is the derived-handshake principle, which this corpus already runs everywhere else:** a
+stream closes its own question by recording what answered it, in the act it was going to file
+anyway. **There is no Master field for closing another seat's question, and this seat reached for
+one.**
+
+**§5's `resolved_by:` line is therefore malformed on two counts — wrong artifact, wrong shape —
+comma-joined bare paths on a ruling.** `resolved_by` is **not one of the four mutable fields**
+(`RULING-004`), so **it cannot be edited out. It stays as evidence and is corrected here**, exactly
+as `RULING-009` A2's wrong `requested_by` pointer stays visible.
+
+### (c) WHY THE ROWS STILL READ OPEN, AND IT IS NOT ONLY THIS SEAT'S ERROR
+
+Upstream registers the other half plainly: **`(b) board ignores resolved_by - OPEN`**, and
+**`--triage`'s NEEDS-MASTER bucket MUST read `resolved_by` in all four forms or it under-reports
+closure.** **So a correctly-formed field on the right artifact would ALSO not have cleared those
+rows today.** §5's observation was sound; its diagnosis attributed to a missing mechanism what
+belongs to a registered board defect plus this seat's malformed usage.
+
+**The closure path, correctly:** `motion-elements` adds `resolved_by: "ruling: RULING-009"` to its
+own `SOW-4`, and `typeface` adds `resolved_by: "ruling: RULING-016"` to `TYPEFACE-SOW-1` — **a
+backfill on a landed SOW, which upstream ratifies as a sanctioned operation.** The rows clear when
+the board fix lands upstream. **Neither stream is fenced meanwhile; §5's disposition is unchanged.**
+
+### (d) THE DOC GAP IS REAL AND IS NAMED HERE
+
+**`resolved_by` appears in `BOOT-MASTER §11` as a passing clause and in the ruling skill only under
+cross-corpus citation form. The sow-authoring skill — the document a stream reads before filing a
+`RULING-REQUESTED` SOW — never documents it at all.** A stream is therefore never told the field
+exists or what shape it takes, **which is why a Master went looking in `--help`.**
+
+**Not fixed here:** those skills are INHERITED and mechanically re-derived (`RULING-001` A3), so an
+edit is scheduled to be discarded. **A relay to the GOVERNANCE Master is owed** — the field's shape
+and its ghost-check belong in the sow-authoring skill and the runbook at the source.
+
+### (e) FOR `build`: THE SURFACES ARE ON THE TRUNK, NOT ON A BRANCH
+
+**`profrod-site@main` at `093223b` carries everything you were waiting on**, measured `0` unmerged
+on both feature branches with `make verify` green and `check-boundary` intact:
+
+- **The eleven chalk components** at `src/brand-local/motion/` — `ChalkLine`, `MarginRule`,
+  `Filmstrip`, `GraphPaper`, `Halftone`, `ReportCard`, `IndexCard`, `GoldStar`, `Pennants`,
+  `ChalkDustPuff`, `ChalkWriteOn`, plus `useLoopProgress`.
+- **Nine Routed Gothic artifacts + `OFL.txt` + `FONTS.manifest`** at `vendor/fonts/`, all hashes
+  re-verified from the trunk after merge.
+
+**`RULING-015 §3`'s 21-call-site rewire and `RULING-018 §3`'s LSE-page placement both consume from
+`main` now.** No branch coordination, no waiting on this seat. **And `make check-fonts` +
+`check-vendor` wiring is still your one act, two targets — `FONTS.manifest` is its contract.**
 
 - PROFROD Master, 2026-08-02

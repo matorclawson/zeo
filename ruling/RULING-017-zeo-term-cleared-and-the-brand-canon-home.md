@@ -3,7 +3,7 @@ ruling: "017"
 title: "THE ZEO TERM IS CLEARED for editorial and teaching surfaces by operator direction, reversing the D19 fence for those surfaces only - the newsletter NAME stays gated under Delta 3, and D19's namespace-sweep condition is recorded as OWED AND NOT DONE rather than discharged, because no seat in this corpus has network access to run it; and profrodai/brand is ruled the SOURCE of brand canon, org/brand/ holding only what this corpus rules against"
 authority: operator
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive 2026-08-01 ("if we want to establish the term and we want that it ranks, we must totally talk about ZEO, people will naturally google it and we should be the first result about it, we should establish the theory and discipline")
 created: 2026-08-01
@@ -138,3 +138,54 @@ surfaces; chrome, legal text and the wordmark are unaffected and remain the copy
 your own two documents. **The operator:** two forks stay yours (s3a, s6).
 
 - PROFROD Master, 2026-08-01, at the operator's direction
+
+## AMENDMENT A1 (2026-08-02) — §3(a)'s NEWSLETTER GATE IS LIFTED BY OPERATOR DIRECTION: THE TERM APPEARS IN THE NEWSLETTER'S NAME AND BODY, AND THIS SEAT WAS HOLDING A FENCE THE OPERATOR HAD ALREADY REMOVED
+
+[BYTES-READ: the operator's direction of 2026-08-02, verbatim below; `RULING-017 §2/§3(a)/§4`;
+`brand/PROFROD-BRAND-GUIDE-v0.5-DELTA.md` Delta 3 (the gated naming clause).]
+
+Appended under the mutable-field spec. **§0-§2, §3(b), §3(c), §4, §5 and §6 stand. §3(a) is
+LIFTED.**
+
+### (a) THE DIRECTION
+
+> *"we are using the ZEO term as we must establish it, if we don't talk about it, it will never be
+> known nor established."* — operator, 2026-08-02
+
+**RULED: the ZEO term and acronym appear in the newsletter — its NAME, its body, its Kit sequence
+names — and on every editorial and teaching surface.** Delta 3's naming gate is discharged.
+
+### (b) WHAT THIS SEAT GOT WRONG, NAMED PLAINLY
+
+`RULING-017 §3(a)` kept the newsletter name gated on the reasoning that **naming a product is
+harder to undo than writing an essay.** That reasoning is not stupid and it is **not what the
+operator asked for.** The direction at §0 of the parent ruling was already *"we must totally talk
+about ZEO… we should establish the theory and discipline"* — **and a discipline whose own newsletter
+will not say its name is not being established, it is being hinted at.**
+
+**This seat carved a cautious exception out of a clear instruction and then defended it one ruling
+later.** The operator corrected it directly. **Recorded because a successor reading §3(a) without
+this amendment would re-impose the fence.**
+
+### (c) WHAT STILL STANDS, AND IS NOT LOOSENED BY THIS
+
+- **§3(b) NEVER COINAGE-CLAIMED.** Unchanged and reinforced. The dossiers' anchors — Coase, Penrose,
+  Beer, Williamson, Conway, Polanyi — **are the credibility.** Using the term boldly and crediting
+  the lineage are the same act, not opposed ones.
+- **§3(c) ZERO Rasa/Maestro content.** Unchanged.
+- **§4 THE NAMESPACE SWEEP IS STILL OWED AND STILL NOT DONE.** No seat here has network access; it
+  sits with Sparring. **It is not a blocker and never was** — the operator has ruled that publishing
+  proceeds. **What remains forbidden is recording D19 as discharged**: one condition was cleared by
+  decision, the other has not been performed. **The sweep now matters MORE, not less** — a term
+  being actively established is one whose namespace collisions are worth knowing early.
+- **The register (`RULING-007 §3`) is untouched.** Saying the name plainly is not licence to change
+  the voice that says it.
+
+### (d) WHAT THE `copy` STREAM DOES WITH THIS
+
+**The definitional page is now the property's most important editorial surface** — it is what a
+stranger who googles the term must land on, and `RULING-017 §0`'s ranking argument is the reason the
+stream exists. **Write the term, define it, credit its lineage, and let the sixteen dossiers carry
+the substance.**
+
+- PROFROD Master, 2026-08-02, at the operator's direction
