@@ -23,8 +23,8 @@ code repos hold code. STRUCTURE RULE (operator-ruled 2026-07-19, executed 0c516e
 | thing | canonical | notes |
 |---|---|---|
 | sows home | sovereignagents/org · git@github.com:sovereignagents/org.git | old sovereignagents-sows frozen locally as sovereignagents-sows-RETIRED (deletion pending, verified GM-TOPO-16 [5]) |
-| docs-sort | promoted to **governance-layer/** project; chain at governance-layer/sow/docs-sort/ (nested 0c516ef, operator-ruled 2026-07-19: under a project sow/ ONLY stream directories - the flat interim was the anachronism) | RULING-026/027 |
-| org-scope acts | top-level **ruling/** forward-only | ducktyper/ruling/ paths remain valid history |
+| docs-sort | promoted to **governance-layer/** project; chain at projects/governance-layer/sow/docs-sort/ (nested 0c516ef, operator-ruled 2026-07-19: under a project sow/ ONLY stream directories - the flat interim was the anachronism) | RULING-026/027 |
+| org-scope acts | top-level **ruling/** forward-only | projects/ducktyper/ruling/ paths remain valid history |
 | ducktyper engine | sovereignagents/ducktyper (né sovereignagents-platform) · /Users/riverar/repos/profrodai/sovereignagents/ducktyper | transfer to ducktyper-ai DEFERRED behind arch-sep extraction (R-G4) |
 | quackverse | sovereignagents/quackverse · /Users/riverar/repos/profrodai/sovereignagents/quackverse | three stream worktrees physically remain under ducktyper-ai/ (functional; cosmetic move optional) |
 | new-SOW identity | sow_repo: sovereignagents/org · sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org | migrate emits these per RULING-023 A2 |
