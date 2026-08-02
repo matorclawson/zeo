@@ -5,6 +5,7 @@ worktree_physical: /Volumes/RodStorage/01_active_repos/profrodai/sovereignagents
 last_host: rodrivera
 last_head: 668559d
 sow: docs-sort
+project: governance-layer
 rev: 13
 created: 2026-07-10
 updated: 2026-07-10

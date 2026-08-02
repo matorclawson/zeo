@@ -1,5 +1,6 @@
 ---
 sow: sfx-vault
+project: ducktyper
 rev: 1
 n: 1
 schema_rev: 13

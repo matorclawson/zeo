@@ -1,5 +1,6 @@
 ---
 sow: docs-sort
+project: governance-layer
 rev: 12
 created: 2026-07-10
 updated: 2026-07-10

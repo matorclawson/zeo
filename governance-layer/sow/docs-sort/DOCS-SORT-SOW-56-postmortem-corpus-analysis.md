@@ -1,5 +1,6 @@
 ---
 sow: docs-sort
+project: governance-layer
 rev: 56
 n: 56
 schema_rev: 12

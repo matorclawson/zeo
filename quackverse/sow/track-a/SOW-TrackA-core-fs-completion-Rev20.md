@@ -1,5 +1,6 @@
 ---
 sow: quackverse-track-A
+project: quackverse
 rev: 20
 n: 20
 schema_rev: 12

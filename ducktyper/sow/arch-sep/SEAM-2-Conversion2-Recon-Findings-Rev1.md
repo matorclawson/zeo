@@ -1,5 +1,6 @@
 ---
 sow: arch-sep
+project: ducktyper
 rev: j
 n: 34                            # NOTE: the arch-sep chain is legacy-named (named-slug + -RevN, predates the Rev-11 <sow>-SOW-<n>-<slug> scheme). n set to the dir's file-count position for continuity; the naming-scheme mismatch is flagged to Master in §F (not mine to unilaterally re-scheme a walkable chain mid-stream).
 schema_rev: 12                   # authored against canonical CLAUDE.md Rev 12; the SOW-authoring skill in-repo is synced to Rev 11 (STALE by one rev) — flagged §F.

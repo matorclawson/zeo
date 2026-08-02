@@ -1,5 +1,6 @@
 ---
 sow: editorial-recon
+project: ducktyper
 rev: a
 created: 2026-07-10
 updated: 2026-07-10

@@ -1,5 +1,6 @@
 ---
 sow: font-infra
+project: ducktyper
 rev: c
 n: 3
 schema_rev: 12

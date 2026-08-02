@@ -1,5 +1,6 @@
 ---
 sow: doctrine-recon
+project: ducktyper
 rev: a
 n: 2
 schema_rev: 12

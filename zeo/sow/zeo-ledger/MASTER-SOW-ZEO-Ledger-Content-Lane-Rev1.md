@@ -1,5 +1,6 @@
 ---
 sow: zeo-ledger
+project: zeo
 rev: 1
 schema_rev: 12
 created: 2026-07-13

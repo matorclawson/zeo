@@ -1,5 +1,6 @@
 ---
 sow: quackverse-track-C
+project: quackverse
 rev: 2
 created: 2026-07-09
 updated: 2026-07-10

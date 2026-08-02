@@ -1,5 +1,6 @@
 ---
 sow: guide-sweep
+project: ducktyper
 rev: b
 n: "02"
 schema_rev: 13

@@ -1,5 +1,6 @@
 ---
 sow: arch-sep
+project: ducktyper
 rev: r
 n: 42
 schema_rev: 12

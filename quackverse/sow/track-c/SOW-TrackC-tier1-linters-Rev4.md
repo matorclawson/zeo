@@ -1,5 +1,6 @@
 ---
 sow: quackverse-track-C
+project: quackverse
 rev: 4
 created: 2026-07-09          # chain origin (Rev 1)
 updated: 2026-07-11

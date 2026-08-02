@@ -8,6 +8,7 @@ last_host: riverar
 last_head_sow_repo: 8b9d50c
 last_head_work_repo: 8b9d50c
 sow: docs-sort
+project: governance-layer
 rev: 22
 created: 2026-07-11
 updated: 2026-07-11

@@ -1,5 +1,6 @@
 ---
 sow: arch-sep
+project: ducktyper
 rev: b
 created: 2026-07-11
 updated: 2026-07-11

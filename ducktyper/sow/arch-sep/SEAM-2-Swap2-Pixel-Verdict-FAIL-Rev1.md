@@ -1,5 +1,6 @@
 ---
 sow: arch-sep
+project: ducktyper
 doc: SEAM-2-Swap2-Pixel-Verdict-FAIL-Rev1
 schema_rev: 13
 created: 2026-07-16

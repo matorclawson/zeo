@@ -1,5 +1,6 @@
 ---
 sow: hud-recovery
+project: ducktyper
 rev: a
 n: 1
 schema_rev: 12

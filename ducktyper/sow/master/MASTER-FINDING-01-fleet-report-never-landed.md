@@ -1,5 +1,6 @@
 ---
 sow: master
+project: ducktyper
 rev: a
 n: 01
 schema_rev: 13

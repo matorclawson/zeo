@@ -1,5 +1,6 @@
 ---
 sow: arch-sep
+project: ducktyper
 rev: m
 n: 37                            # legacy-named chain (grandfathered per Master rev-j §F ruling); positional increment, matches rev-l practice.
 schema_rev: 12

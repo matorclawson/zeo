@@ -1,5 +1,6 @@
 ---
 sow: arch-sep
+project: ducktyper
 rev: charter-7
 schema_rev: 13
 created: 2026-07-16

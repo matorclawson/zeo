@@ -1,5 +1,6 @@
 ---
 sow: editorial-recon
+project: ducktyper
 rev: k
 n: 1
 schema_rev: 12

@@ -1,5 +1,6 @@
 ---
 sow: font-infra
+project: ducktyper
 rev: a
 created: 2026-07-12
 updated: 2026-07-12

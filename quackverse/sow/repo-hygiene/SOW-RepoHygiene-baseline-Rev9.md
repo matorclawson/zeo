@@ -1,5 +1,6 @@
 ---
 sow: quackverse-repo-hygiene
+project: quackverse
 rev: 9
 n: 1
 schema_rev: 12
