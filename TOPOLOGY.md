@@ -40,6 +40,7 @@ amend this table in that same commit.
 | project (repo) | remote | project tree | seeded |
 |---|---|---|---|
 | profrod-site | git@github.com:profrodai/profrod-site.git | `projects/profrod-site/sow/` (streams: `build`, `handover`) | 2026-07-26 |
+| brand | git@github.com:profrodai/brand.git | canon SOURCE (RULING-017 §5): guides, specs, ZEO corpus | 2026-08-01 |
 | profrodai-website | git@github.com:profrodai/profrodai-website.git | `projects/profrodai-website/sow/`, `projects/profrodai-website/ruling/` | 2026-07-23 |
 
 **`profrodai-website` vs `profrod-site` - read this before filing anywhere (operator,
