@@ -1,6 +1,6 @@
 # BOOT - LITTLE CLAUDE (STREAM)
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as
 > STALE and re-sync. sow-lint grades this line automatically, with no flag.
 
@@ -15,7 +15,8 @@ the layers above you owe YOU. Every line restated from CLAUDE.md would be a per-
 every session of every stream - the exact bloat section 12 exists to prevent. If you find
 this document explaining doctrine, it has rotted: cut it back to a pointer.
 
-## 1a - THE VERBS YOU ACTUALLY USE (RULING-099 s4)
+## 1a - THE VERBS YOU ACTUALLY USE
+**HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag. (RULING-099 s4)
 `sow-lint <your-sow>` self-lint before you file · `sow-lint --inbox <your-stream>` what you
 are waiting on and what was RULED for you · `sow-lint --board <path>` the fleet's shape.
 You do not run --promote, --migrate or --backfill-project; those mutate the corpus.

@@ -5,7 +5,7 @@ description: "Use this skill whenever you create, use, or re-prove a stream proo
 
 # Stream proof-instruments - copy from the home, never rebuild from memory
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule, no change to what this skill teaches; born Rev 15 2026-07-21 with the fold this skill
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule, no change to what this skill teaches; born Rev 15 2026-07-21 with the fold this skill
 > accompanies; the stream-instruments-home ruling + Sparring pre-mint cosign are its
 > ground).** If canonical is past Rev 15 and this line has not moved, treat this skill
 > as STALE and re-sync. sow-lint grades this line automatically.

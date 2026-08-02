@@ -5,7 +5,7 @@ description: "Use this skill whenever you author, amend, supersede, or co-sign a
 
 # Authoring a canonical RULING
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing) + RULING-004 (incl. the Sparring mutable-field append)** . synced
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing) + RULING-004 (incl. the Sparring mutable-field append)** . synced
 > 2026-07-15. If canonical is past Rev 13 or RULING-004 is superseded and this line has not
 > moved, treat this skill as STALE and re-sync before authoring (the section 13 staleness
 > discipline applied to the skill itself). Convention below was HARVESTED from the live corpus
@@ -98,6 +98,9 @@ ruling does not carry revs (amend in place per the mutable-field spec, or supers
 NNN). Never overwrite a landed ruling.
 
 ## Before you file
+**HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag.
+- **After it lands, the asking stream sees it via `sow-lint --inbox <stream>`.** That is the
+  delivery path - `requested_by` MUST name the file or the stream renders OPEN forever.
 - **Self-lint.** Run the linter on your own ruling before filing (section 5 SELF-LINT-BEFORE-YOU-
   FILE, binding - governance is NOT exempt). A ruling that fails its own linter is not filed.
   The rule-owner is otherwise the least-checked.

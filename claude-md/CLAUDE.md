@@ -7,7 +7,7 @@ revision states its DATE, net token delta, and the trigger that caused it.
 Per §13, every revision is DATED and the doc carries a LAST-REVIEWED line so a
 future reader can tell live doctrine from a fossil.)
 
-DOC-DATE: 2026-07-22  ·  LAST-REVIEWED: 2026-07-22  ·  (Rev 16, 2026-07-22)  ·  REVIEW-CADENCE: per-sprint
+DOC-DATE: 2026-08-02  ·  LAST-REVIEWED: 2026-08-02  ·  (Rev 17, 2026-08-02)  ·  REVIEW-CADENCE: per-sprint
 (a reader past the cadence with no newer review line treats undated claims as
 SUSPECT and re-verifies against the live repo — §13).
 
@@ -116,6 +116,18 @@ landing, and a stale-pointer repair in the same stroke. -->
 <!-- Rev 15 (2026-07-21, +~9 lines incl. changelog, s12-compliant: named paid failure = the row-shift-keyed-diff defect recurring 3x in ONE repo-hygiene session, root-caused to proof-instruments living in /tmp and rebuilt from memory each session; ruled at the stream-instruments-home ruling, Sparring pre-mint cosigned, operator-directed fold) - ADDED: s6 the proven-instrument home (tools/stream-instruments/, copy-never-rebuild, three-line provenance header incl. proven-at <repo>@<sha>, NEVER in a public work repo, reference-at-use); s5a pointer to authoring/stream-instruments-SKILL.md. The six governance-doc currency headers re-synced in the same commit. -->
 
 <!-- Rev 16 (2026-07-22, +~8 lines incl. changelog, s12-compliant: named paid failure = the GS-VERIFY-07 table - 30 stream tails, ~20 unreadable as live-or-done, plus a successor-confusion class the operator named; rule legislated by operator directive on evidence a stream gathered by correctly REFUSING to accept the rule from memory - see the terminal-state ruling s0) - ADDED: s5 the TERMINAL-STATE rule (RESTING vs WORKING statuses; a chain's last SOW at a committed pause is RESTING; a relieved stream closes with CLOSEOUT citing its relieving ruling); mechanization = sow-lint OPEN-TAIL (DS-6). Seven governance headers re-synced same commit. -->
+
+<!-- Rev 17 (2026-08-02, +2 lines: one s5a routing pointer + this entry; the runbook itself
+lives in roles/ and costs the fleet NOTHING per turn) — TRIGGER: two named paid failures. (a) The
+projects/ restructure (GM-RS-186) left nine path references teaching a layout that no longer
+existed; a booting stream would have looked for ducktyper/sow/ and found nothing — RULING-096's
+currency blind spot in structural form, and the folds_into remedy went unused BY THE SEAT THAT
+RULED IT. (b) MEASURED: of six shipped sow-lint verbs, four were named in ZERO governance
+documents — a capability nobody is told about is a capability the fleet does not have. ADDED: the
+s5a routing line to roles/TOOL-RUNBOOK.md; RULING-099's conformance that a LAYOUT ruling carries
+folds_into naming every doc that teaches a path. NOT added: any tool prose here. s12's per-turn
+tax is real and a runbook belongs in the doc a role reads ONCE, not in the file prepended to
+every session of every stream. -->
 
 <!-- ═══ HOW TO READ THIS CHANGELOG (for a fresh Claude) ═══
 If TODAY is materially past LAST-REVIEWED and no newer review line exists, this
@@ -401,7 +413,7 @@ verification doctrine depends on.
   **Fixed-name docs carry a dated doctrine-Rev header (Rev 11).** A fixed-name index — this file, a `README`, and the authoring skills (§5a) — declares in its header the CLAUDE.md Rev it encodes and the date, so a reader can tell at a glance whether the skill they loaded teaches current doctrine (else the §13 staleness disease hides in the skill's own home). Pairs with `schema_rev:`: the skill declares the Rev it teaches, each SOW the Rev it was written under, and a mismatch is a visible signal.
 
 ## §5a WHO YOU ARE → READ FIRST (the routing table; all entries sow-lint-graded, a STALE one is a visible signal)
-`roles/` (sows root, beside `authoring/`/`claude-md/`), one boot doc per role, read YOURS first: Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file). Filing: SOW → `authoring/sow-authoring-SKILL.md` · RULING → `authoring/ruling-authoring-SKILL.md` · diary → `authoring/learnings-authoring-SKILL.md` · instrument → `authoring/stream-instruments-SKILL.md`.
+`roles/` (sows root, beside `authoring/`/`claude-md/`), one boot doc per role, read YOURS first: Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file). Tool: HOW to run it → `roles/TOOL-RUNBOOK.md` (by workflow, not by flag). Filing: SOW → `authoring/sow-authoring-SKILL.md` · RULING → `authoring/ruling-authoring-SKILL.md` · diary → `authoring/learnings-authoring-SKILL.md` · instrument → `authoring/stream-instruments-SKILL.md`.
 
 ## §6 VERIFICATION DOCTRINE (proxies fail closed; the render is the verdict)
 

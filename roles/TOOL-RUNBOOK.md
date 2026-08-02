@@ -1,0 +1,117 @@
+# TOOL RUNBOOK — sow-lint, by WORKFLOW not by flag
+
+> **Teaches CLAUDE.md Rev 17 · sow-lint 0.23.0 · synced 2026-08-02.** FIXED-NAME INDEX (§5
+> exception). If canonical is past Rev 17 or `sow-lint --help` names a verb absent below, treat
+> this as STALE and re-sync. Organised by the QUESTION YOU HAVE, because a flag list tells you
+> what exists and a runbook tells you what to do.
+
+**The tool is a uv tool on PATH. No repo, no cd, no flags to find it.** It walks UP from any path
+to `claude-md/CLAUDE.md`. Relative paths work; so do absolute.
+
+**THE ONE RULE ACROSS EVERY MUTATING VERB: the tool writes, it NEVER commits.** You read the diff
+and decide. A tool that commits its own mutation removes the only human check this relay has.
+
+---
+
+## "Am I about to file something? Is it conformant?" — EVERY ROLE, BEFORE EVERY FILING
+
+```
+sow-lint <path-to-your-sow>
+```
+Binding (§5 SELF-LINT-BEFORE-YOU-FILE). Exit 1 = do not file. The pre-commit hook enforces it
+anyway, so skipping only means finding out later. It grades the governance docs' currency FIRST,
+so a stale skill tells you before you read a word.
+
+## "Am I waiting on anything? Did anyone rule for me?" — STREAMS
+
+```
+sow-lint --inbox <your-stream>
+```
+Prints YOUR open questions and the rulings that ANSWERED them. Run it at spawn, before you
+assume a fence is still up. **An open question fences ONE DIRECTION; it does not halt you** —
+go work elsewhere, but not in the fenced direction. When your answer lands, your next SOW cites
+`RULING-NNN` and that citation IS the receipt.
+
+## "Who needs me today?" — MASTER
+
+```
+sow-lint --triage [path]
+```
+Six buckets: NEEDS MASTER (a ruling is owed, with each open question and its date) · NEEDS A
+SUCCESSOR (ruled, maybe unread) · PAUSED · BLOCKED · **DARK** (the migration burn-down meter,
+RULING-060 §2.2) · RESTING. Read DARK as ROWS, not files: it counts unknown-rev streams +
+pre-schema dirs + flat files. For the file denominator see RULING-098 §1 — **135, split**.
+
+## "Is the board stale?" — ANY ROLE
+
+```
+sow-lint --board [path]
+```
+Regenerates `STATE.md` WHOLE from every SOW's frontmatter, so a hand-edit self-heals. **It writes
+a tracked file, so your tree goes dirty** — commit it, or the next guarded script refuses.
+**THE BOARD IS NAVIGATION, NOT EVIDENCE.** No SOW or ruling may cite a board row as proof.
+
+## "This stream's filenames are non-conformant" — MASTER
+
+```
+sow-lint --promote <stream-dir>                      # DRY RUN. writes NOTHING.
+sow-lint --promote <stream-dir> --apply --limit 3    # mutate three, then read the diff
+sow-lint --promote <stream-dir> --apply              # the rest
+```
+The dry run prints, per file: the assigned `n` (git BIRTH order, not the clock), the target name,
+the `predecessor` chain, which files KEEP their names, which are EXCLUDED as non-SOW genres, and
+the **CITATION IMPACT** — how many references would go stale.
+**Read the citation impact before applying.** Those references often live in landed rulings'
+`requested_by`, which is IMMUTABLE (RULING-004). `--promote` therefore does NOT rewrite them:
+`legacy_name:` is the bridge (RULING-093 §4), keeping the old name grep-resolvable.
+It renames with `git mv` so `--follow` keeps each file's birth. Collisions are REPORTED and
+NEVER resolved. **A file whose name already grades is left alone** — cosmetic conformance does
+not justify touching a landed record.
+
+## "Files are missing `project:`" — MASTER
+
+```
+sow-lint --backfill-project <corpus-root>            # plan only
+sow-lint --backfill-project <corpus-root> --apply    # one derived line per file
+```
+`project:` is DERIVED FROM THE PATH — no model, no rename, no citation touched. Files whose path
+yields no project are reported UNRESOLVED and **never guessed**. Class-A files (no frontmatter
+at all) are skipped: that is `--migrate`'s job.
+
+## "Is an inherited corpus still current?" — MASTER / SPARRING
+
+```
+sow-lint --resync-check <upstream-root> [target-root]
+```
+Per doctrine file: **CURRENT · STALE** (with both hashes) **· SKIP · MISSING-UPSTREAM**.
+`SKIP` is the load-bearing verdict: a file with no `UPSTREAM-SHA:` marker is LOCALLY AUTHORED and
+is never re-derived — a destroyed BOOT-SPARRING paid for that rule. When STALE:
+```
+bash <upstream>/tools/doctrine/resync-inherited-corpus.sh
+```
+Idempotent; on a current corpus it is a no-op.
+
+## "A pre-schema file has no frontmatter" — THE MIGRATION
+
+```
+sow-lint --migrate <file>          # generate schema-16 frontmatter (the model synthesises)
+sow-lint --migrate-check <file>    # grade it as the gate
+```
+The BODY is never regenerated. **`--migrate` needs a claimant because it SYNTHESISES `status`
+and `lifecycle` from prose. `--promote` synthesises nothing** — that boundary is why the rename
+half needs no model at all. Genre first: only a file whose OWN BODY records work-state migrates
+(RULING-098 §2), and each call names the body sentence that proved it.
+
+---
+
+## THE TWO THINGS THAT BITE
+
+**Verify the ARTIFACT, not the source.** `uv` caches the wheel BY VERSION, so a rebuild without a
+version bump reinstalls the stale one. After `make install-tool`, verify by RUNNING the verb —
+not by grepping `--help`. A `--help` that lists a flag is presence; the run is behaviour (§6).
+
+**A count is not a set.** Two measurements agreeing on a number can differ in every underlying
+fact. The restructure pre-flight PASSED on counts while the project axis had silently collapsed
+to zero. When comparing states, diff the SET.
+
+TOOL-RUNBOOK-v1 · GOVERNANCE Master, 2026-08-02

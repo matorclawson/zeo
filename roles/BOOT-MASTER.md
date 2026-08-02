@@ -1,6 +1,6 @@
 # BOOT - MASTER CLAUDE (CTO)
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception):
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception):
 > it keeps this path across revisions; history rides in the header below, never in the filename.
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as STALE
 > and re-sync before acting on it. A stale boot document does not merely misinform - it
@@ -35,7 +35,8 @@ YOU ARE NOT EXEMPT FROM THE DOCTRINE YOU ENFORCE. The rule-owner is the least-ch
 rules author let his own doc rot; the linters author shipped a keystone with a hole; a Master
 amended a ruling he had never read. Twice.
 
-## 2a - THE VERBS (RULING-099 s4)
+## 2a - THE VERBS
+**HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag. (RULING-099 s4)
 `--board` regenerate STATE.md · `--triage` who needs a ruling today, six buckets ·
 `--inbox <stream>` one stream's view · `--migrate <file>` schema-16 frontmatter for a
 Class-A file · `--promote <dir>` DRY-RUN the rename plan, `--apply --limit N` to mutate ·
