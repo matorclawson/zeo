@@ -5,7 +5,7 @@ description: "Use this skill whenever you create, use, or re-prove a stream proo
 
 # Stream proof-instruments - copy from the home, never rebuild from memory
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule, no change to what this skill teaches; born Rev 15 2026-07-21 with the fold this skill
+> **Teaches CLAUDE.md Rev 16 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule, no change to what this skill teaches; born Rev 15 2026-07-21 with the fold this skill
 > accompanies; the stream-instruments-home ruling + Sparring pre-mint cosign are its
 > ground).** If canonical is past Rev 15 and this line has not moved, treat this skill
 > as STALE and re-sync. sow-lint grades this line automatically.
@@ -15,11 +15,11 @@ An instrument rebuilt from memory is a fresh, UNPROVEN re-implementation wearing
 proven one's name. The row-shift-keyed-diff defect recurred THREE times in one
 repo-hygiene session because the instrument lived in /tmp, evaporated, and was rebuilt
 each session - each rebuild reintroducing the same bug. So: **proven instruments live at
-`org/tools/stream-instruments/` (the PRIVATE org repo), and you COPY from there. You do
+`tools/stream-instruments/` (the PRIVATE org repo), and you COPY from there. You do
 not rebuild. Ever.**
 
 ## Where instruments live, and where they NEVER live
-- HOME: `org/tools/stream-instruments/` - version-controlled, beside `org/tools/hooks/`.
+- HOME: `tools/stream-instruments/` - version-controlled, beside `tools/hooks/`.
 - NEVER in a public work repo (quackverse or any open-source tree): instruments are
   relay verification machinery, not product. A public tools/ dir implies supported
   project tooling; internal org process does not leak into a contributor-facing tree.
@@ -49,7 +49,7 @@ instrument you re-proved without bumping the line is a lie to the next stream.
    the SOW copy stays frozen as history.
 
 ## Using an instrument (the every-stream move)
-1. COPY or reference from `org/tools/stream-instruments/` - never from memory, never
+1. COPY or reference from `tools/stream-instruments/` - never from memory, never
    from a chat transcript, never from a /tmp survivor.
 2. Read its header: does PROVES match your question? Is proven-at fresh enough for your
    use? If either fails, that is a re-prove or an escalation, not a shrug.

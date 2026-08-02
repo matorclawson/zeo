@@ -5,7 +5,7 @@ description: "Use this skill whenever you file a diary entry in learnings/<strea
 
 # Authoring a learnings/ diary entry
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing) + RULING-004 (the diary disposition, SOW-54/57/58)** - synced
+> **Teaches CLAUDE.md Rev 16 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing) + RULING-004 (the diary disposition, SOW-54/57/58)** - synced
 > 2026-07-17. If canonical is past Rev 13 or RULING-004 is superseded and this line has not
 > moved, treat this skill as STALE and re-sync. HARVESTED from the live learnings/README.md
 > (ruled 2026-07-14) - where this skill and that README disagree, the README wins; report it.
@@ -17,9 +17,9 @@ reference the sibling genres, never duplicate them:
 
 | genre | job | binds | home |
 |---|---|---|---|
-| **SOW** | RECORDS work-state, carries a ledger of claims | nothing | `sow/<stream>/` |
-| **RULING** | BINDS a decision | the fleet | `ruling/` |
-| **CHARTER** | ASSIGNS work, opens a stream | top-down | `sow/<stream>/` |
+| **SOW** | RECORDS work-state, carries a ledger of claims | nothing | `projects/<p>/sow/<stream>/` |
+| **RULING** | BINDS a decision | the fleet | `ruling/` (org) · `projects/<p>/ruling/` (project) |
+| **CHARTER** | ASSIGNS work, opens a stream | top-down | `projects/<p>/sow/<stream>/` |
 | **LEARNINGS** | **TEACHES** craft, carries no claim | **nothing** | `learnings/<stream>/` |
 
 A learnings entry has NO ledger (that is a SOW) and BINDS no one (that is a ruling). If your entry
@@ -70,7 +70,7 @@ mechanize-then-compress). An adherence failure gets a GATE or a FRICTION-FIX, ne
 safe-write wrapper; the worktree ritual became a make target; this is the shape promotion takes.
 
 ## LAYOUT (and the one thing that does NOT move)
-`learnings/<stream>/<date>-<stream>.md` - flat, mirroring flat `sow/<stream>/`.
+`learnings/<stream>/<date>-<stream>.md` - flat, mirroring flat `projects/<p>/sow/<stream>/`.
 `learnings/_validation.md` - recurrence COUNTS for rules ALREADY in CLAUDE.md; validation is
 recorded as counts, never as longer prose (a heavily-validated rule is the safest to compress
 once mechanized - the counts are tomorrow s shrink evidence).

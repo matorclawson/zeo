@@ -1,6 +1,6 @@
 # BOOT - LITTLE CLAUDE (STREAM)
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
+> **Teaches CLAUDE.md Rev 16 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as
 > STALE and re-sync. sow-lint grades this line automatically, with no flag.
 

@@ -113,7 +113,7 @@ body mentions of the skill's RETIRED platform path (docs/authoring/…, moved to
 authoring/ per RULING-016 §3) shrink to §5a references — the debt named at co-sign, paid at
 landing, and a stale-pointer repair in the same stroke. -->
 
-<!-- Rev 15 (2026-07-21, +~9 lines incl. changelog, s12-compliant: named paid failure = the row-shift-keyed-diff defect recurring 3x in ONE repo-hygiene session, root-caused to proof-instruments living in /tmp and rebuilt from memory each session; ruled at the stream-instruments-home ruling, Sparring pre-mint cosigned, operator-directed fold) - ADDED: s6 the proven-instrument home (org/tools/stream-instruments/, copy-never-rebuild, three-line provenance header incl. proven-at <repo>@<sha>, NEVER in a public work repo, reference-at-use); s5a pointer to authoring/stream-instruments-SKILL.md. The six governance-doc currency headers re-synced in the same commit. -->
+<!-- Rev 15 (2026-07-21, +~9 lines incl. changelog, s12-compliant: named paid failure = the row-shift-keyed-diff defect recurring 3x in ONE repo-hygiene session, root-caused to proof-instruments living in /tmp and rebuilt from memory each session; ruled at the stream-instruments-home ruling, Sparring pre-mint cosigned, operator-directed fold) - ADDED: s6 the proven-instrument home (tools/stream-instruments/, copy-never-rebuild, three-line provenance header incl. proven-at <repo>@<sha>, NEVER in a public work repo, reference-at-use); s5a pointer to authoring/stream-instruments-SKILL.md. The six governance-doc currency headers re-synced in the same commit. -->
 
 <!-- Rev 16 (2026-07-22, +~8 lines incl. changelog, s12-compliant: named paid failure = the GS-VERIFY-07 table - 30 stream tails, ~20 unreadable as live-or-done, plus a successor-confusion class the operator named; rule legislated by operator directive on evidence a stream gathered by correctly REFUSING to accept the rule from memory - see the terminal-state ruling s0) - ADDED: s5 the TERMINAL-STATE rule (RESTING vs WORKING statuses; a chain's last SOW at a committed pause is RESTING; a relieved stream closes with CLOSEOUT citing its relieving ruling); mechanization = sow-lint OPEN-TAIL (DS-6). Seven governance headers re-synced same commit. -->
 
@@ -456,7 +456,7 @@ verification doctrine depends on.
 
 
 - **Proven instruments have ONE home (Rev 15).** Stream proof-instruments (set-diffs,
-  AST-identity checks, classifiers) live at `org/tools/stream-instruments/` in the
+  AST-identity checks, classifiers) live at `tools/stream-instruments/` in the
   PRIVATE org repo - NEVER in a public work repo - and are COPIED from there, never
   rebuilt from memory: a rebuild is an unproven re-implementation wearing a proven name
   (paid 3x in one session). Each carries the three-line header (PROVES / PAID-FAILURE /
