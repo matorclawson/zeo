@@ -3,7 +3,7 @@ sow: sfx-vault
 rev: 3
 n: 3
 schema_rev: 13
-project: sfx-vault
+project: ducktyper
 created: 2026-07-16
 updated: 2026-07-16
 supersedes: 2

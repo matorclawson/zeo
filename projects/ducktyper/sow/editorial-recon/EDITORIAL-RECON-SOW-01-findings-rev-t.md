@@ -3,7 +3,7 @@ sow: editorial-recon
 rev: t
 n: 1
 schema_rev: 13
-project: editorial-recon
+project: ducktyper
 created: 2026-07-16
 updated: 2026-07-16
 supersedes: s
