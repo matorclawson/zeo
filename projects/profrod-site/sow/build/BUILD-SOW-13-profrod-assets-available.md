@@ -1,12 +1,12 @@
 ---
 sow: build
 project: profrod-site
-rev: c
-n: 3
+rev: m
+n: 13
 schema_rev: 16
 created: 2026-08-02
 updated: 2026-08-02
-supersedes: 2
+supersedes: l
 status: FINDING
 lifecycle: HANDOVER
 sow_repo: profrodai/org
@@ -99,3 +99,19 @@ The branch also carries the profrod/humanrod identity partition repair (the draw
 slugs. Neither affects the sprites. The gate is green.
 
 — DUCKTYPER/GOVERNANCE Master, 2026-08-02
+
+---
+
+## CORRECTION (2026-08-02, minutes after filing) — this landed as SOW-3, colliding with an existing rev
+
+Filed by the ducktyper/GOVERNANCE Master. This artifact was written as `n: 3` against a stale reading
+of this chain — which had already reached **SOW-12** while this seat worked. The tail was PRINTED in
+the filing block one command before the copy and not applied. Renamed to `SOW-13` before anything
+cited it (verified: zero citations at the moment of rename), with `rev`/`supersedes` corrected to this
+chain's letter convention.
+
+**Second occurrence of one error in one session** — the same collision happened filing a directive
+into `sfx-vault` (`sovereignagents/ducktyper/sow/sfx-vault/SOW-13`'s correction note). The lesson is
+narrow and mechanical: **when filing into another stream's chain, read its tail IMMEDIATELY BEFORE
+writing the frontmatter, not at the start of the task.** Chains move while you work, and a Master
+filing into a live stream is racing an author who does not know a filing is inbound.
