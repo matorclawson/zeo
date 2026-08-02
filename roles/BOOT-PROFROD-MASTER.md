@@ -1,7 +1,11 @@
 # BOOT — PROFROD MASTER (profrodai org)
 
-> **Teaches CLAUDE.md Rev 16** (inherited from sovereignagents/org at Rev 16, 2026-07-23, per
-> `profrodai/RULING-001`) · **Created:** 2026-07-26 · **Last-updated:** 2026-07-27 (rev 3: section 4 corrected - the board is PARTIALLY blind, not blind, measured 2026-07-27 and recorded in RULING-003 A1; section 8.3 motif figure made precise. rev 2: §7 gains
+> **Teaches CLAUDE.md Rev 16** · **LOCAL, NOT INHERITED** — this file is authored by THIS corpus
+> and is NEVER re-derived (`profrodai/RULING-001` A3: no line-1 INHERITED banner and no
+> `UPSTREAM-SHA:` marker means the re-sync SKIPS it and REPORTS it — verified 2026-08-02).
+> **Do not add a banner to this file.** Its Rev line tracks canonical so a reader can DATE it;
+> its CONTENT is local. (The doctrine it summarises came from sovereignagents/org at Rev 16,
+> 2026-07-23, per `profrodai/RULING-001` — that is provenance of the CONTENT, not of the FILE.) · **Created:** 2026-07-26 · **Last-updated:** 2026-07-27 (rev 3: section 4 corrected - the board is PARTIALLY blind, not blind, measured 2026-07-27 and recorded in RULING-003 A1; section 8.3 motif figure made precise. rev 2: §7 gains
 > THE BRAND GROUND and §8 THE FIVE RECONCILIATIONS, after Sparring's v0.5 delta, visual-identity spec
 > and motion charter were read against what landed 2026-07-24/26) · **Status:** ACTIVE.
 > FIXED-NAME INDEX (§5 exception): keeps this path across revisions; history rides in this header.
