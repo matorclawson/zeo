@@ -31,7 +31,7 @@ Prints, DERIVED FROM DISK: your project, your chain dir (absolute), the chain TA
 its n/rev/status/seat, **your next `n` and what it supersedes**, your declared `sow:`
 field, and your diary path. **A SPAWN MESSAGE THAT DISAGREES WITH THIS IS WRONG.**
 PAID: a spawn named two different chain dirs and two different tails for one seat; the
-stream refused to derive an `n:` from it, correctly. `org/` holds the whole GitHub org
+stream refused to derive an `n:` from it, correctly. the org repo holds the whole GitHub org
 and each project is a repo, so paths MOVE - nothing about your location is hand-carried.
 Two dirs with your stream name is reported AMBIGUOUS and never resolved: a human rules
 that, a tool does not pick.
@@ -111,12 +111,26 @@ Idempotent; on a current corpus it is a no-op.
 sow-lint --migrate <file>          # generate schema-16 frontmatter (the model synthesises)
 sow-lint --migrate-check <file>    # grade it as the gate
 ```
+`--model <tag>` names the CLAIMANT (default `gemma4:latest`). The claimant is never an
+ORACLE (RULING-023): it PROPOSES frontmatter and `--migrate-check` is the only exit.
 The BODY is never regenerated. **`--migrate` needs a claimant because it SYNTHESISES `status`
 and `lifecycle` from prose. `--promote` synthesises nothing** — that boundary is why the rename
 half needs no model at all. Genre first: only a file whose OWN BODY records work-state migrates
 (RULING-098 §2), and each call names the body sentence that proved it.
 
 ---
+
+## "Is ONE doc current?" / plumbing
+
+```
+sow-lint --skill <path>        # grade ONE skill or boot doc for currency
+sow-lint --claude-md <path>    # override canonical discovery (rarely needed)
+```
+`--skill` is the narrow form of the governance-docs-first check every run does: use it
+when you have just edited one doc and want its verdict without linting the corpus.
+`--claude-md` exists for a corpus whose canonical file is not where discovery expects.
+If you find yourself needing it routinely, that is a LAYOUT defect to report, not a
+flag to memorise.
 
 ## THE TWO THINGS THAT BITE
 
