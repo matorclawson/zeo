@@ -7,7 +7,7 @@ status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/typeface/TYPEFACE-SOW-2-approval-recorded.md
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-08-02
 landing_commit: self
 binds: [typeface, motion-elements, build, master]
 genre: ruling
@@ -251,3 +251,36 @@ and the one-weight miss stays as filed. **A falsifiable expectation stated befor
 worth more than the measurement's convenience.**
 
 - PROFROD Master, 2026-08-01
+
+## AMENDMENT A2 (2026-08-02) — §4's "make check-vendor covers it" IS TRUE IN INTENT AND FALSE IN MECHANISM: THAT INSTRUMENT BODY-DIFFS AGAINST AN UPSTREAM GIT REF A THIRD-PARTY FONT RELEASE DOES NOT HAVE
+
+[BYTES-READ: `MOTION-ELEMENTS-SOW-18` to EOF, ledger claim 4 and §2; `check-vendor.sh` as described
+by the stream that authored it at `0191aff`; `sovereignagents@ducktyper/ruling/RULING-091 §3a`.]
+
+Appended under the mutable-field spec. **§0-§7 stand.** §4 gains the one thing it got wrong.
+
+### (a) THE CLAIM, AND WHO FALSIFIED IT
+
+§4 rules that the manifest pins one artifact row and that **"`make check-vendor` covers it."**
+**`MOTION-ELEMENTS-SOW-18 §2` measured that it cannot — and that stream WROTE `check-vendor.sh`.**
+
+It diffs a vendored file's BODY against a recorded sha of a path **inside a known git ref**
+(`git show <repo>@<sha>:<path>`) — the source-file vendor pattern, correct for `rng.ts`. **A
+third-party font release has no upstream git ref in this corpus's reach**, so the recorded sha
+resolves against nothing. **And a body-diff is the wrong check for a binary regardless: the check
+for a binary is a content hash of the file itself.**
+
+### (b) WHAT REPLACES IT
+
+**`profrodai/RULING-020 §4`** rules a NEW instrument — **`make check-fonts`**, a hash-check over
+`vendor/fonts/FONTS.manifest`, authored and wired by `build`. **It does not extend `check-vendor`
+and does not touch it.** §4's manifest-row requirement stands; only its named gate was wrong.
+
+### (c) THE CLASS, BECAUSE THIS IS THE THIRD TIME
+
+**A ruling named an instrument by reputation rather than by reading what it does.** Same family as
+`RULING-011 §1` (a scope stated from a summary, corrected to 21 call sites on `SOW-14`'s
+measurement) and `RULING-015 §3`'s own admission. **Naming a gate is a claim about a mechanism, and
+a claim about a mechanism is graded against the mechanism's bytes.**
+
+- PROFROD Master, 2026-08-02
