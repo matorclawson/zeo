@@ -5,7 +5,7 @@ authority: operator
 scope: "project:ducktyper"
 status: ACTIVE
 supersedes:
-requested_by: ducktyper/sow/sfx-vault/SFX-VAULT-SOW-14-catalogue-and-story-escalation.md
+requested_by: ducktyper/sow/sfx-vault/SFX-VAULT-SOW-14-render-heard-and-story-escalation.md
 created: 2026-08-02
 updated: 2026-08-02
 landing_commit: self
@@ -152,3 +152,19 @@ palace's rooms get named on screen. Those are yours.
 *You can't walk a list.*
 
 — filed by the DUCKTYPER/GOVERNANCE Master on the operator's authority, 2026-08-02
+
+---
+
+## CORRECTION (2026-08-02, same day, pre-adoption) — the `requested_by` was a GHOST
+
+As filed, `requested_by` named `SFX-VAULT-SOW-14-catalogue-and-story-escalation.md`, which does not
+exist. The real file is `SFX-VAULT-SOW-14-render-heard-and-story-escalation.md`. `sow-lint` caught it
+as `[requested_by-ghost]` — a clean path whose basename matches no SOW on disk — and the filing block
+had PRINTED the correct name one command earlier, unread.
+
+Corrected in place rather than left standing: `BOOT-MASTER §5` records a ghost `requested_by` as the
+single biggest hole in Master-to-stream communication, because the board matches EXACTLY and the
+asking stream renders OPEN forever. That harm outweighs the mutable-field convention here, and the
+mutation is recorded rather than silent. No other field changed; the ruling's substance is untouched.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-02
