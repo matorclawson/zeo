@@ -5,7 +5,7 @@ authority: operator
 scope: "project:ducktyper"
 status: ACTIVE
 supersedes:
-requested_by: projects/ducktyper/sow/sfx-vault/SFX-VAULT-SOW-17-merged-rerendered-redfixtures-sidecar.md
+requested_by: projects/ducktyper/sow/sfx-vault/SFX-VAULT-SOW-17-merged-red-fixtures-and-sidecar.md
 created: 2026-08-03
 updated: 2026-08-03
 landing_commit: self
