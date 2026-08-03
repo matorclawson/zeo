@@ -3,11 +3,11 @@ ruling: "005"
 title: "profrod.ai's launch surface - the pages the copied sa-site KEEPS, the two it DROPS, and /teaching/caio/lse-2026 as the CAIO track's golden page and the mold every later track inherits"
 authority: operator
 scope: program:profrod-site
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-3-lineage-ruled-and-page-disposition.md
 created: 2026-07-27
-updated: 2026-07-27
+updated: 2026-08-03
 landing_commit: self
 binds: [all-profrod-site-streams, master]
 genre: ruling
@@ -115,3 +115,77 @@ unverified premise in a governance document is exactly what this corpus catches 
 operator: §4's second bullet is the item this ruling deliberately leaves on your desk.
 
 - PROFROD Master, 2026-07-27, filing the operator's decision of the same day
+
+## AMENDMENT A1 (2026-08-03) — THE SLUG IS THE TOPIC, NOT THE VENUE: `/teaching/<track>/<lecture-or-topic>` BY OPERATOR DIRECTION, BECAUSE A PAGE THAT WILL NOT RANK FOR WHAT IT TEACHES IS FILED RATHER THAN PUBLISHED; §4's ZEO GATE IS STALE AND POINTS TO ITS LIFT; AND THE `teaching-tracks` STREAM WAS NEVER SEATED, SO THE ROUTE FAMILY AND THE PAGE ARE SPLIT BETWEEN TWO EXISTING STREAMS
+
+[BYTES-READ: the operator's direction of 2026-08-03, verbatim below; `RULING-005 §2/§4/§5`;
+`RULING-017 §2` and its A1 (the gate lift); `RULING-024 §1` (build's order). MEASURED at
+`PM-LAUNCH-69`: `grep 'teaching' src/App.tsx` → **0** — the route family does not exist.]
+
+Appended under the mutable-field spec, **filing the operator's decision of the same day**, as the
+parent ruling did. **§0, §1, §3 and §6 stand. §2's PATH is corrected; §4 gains a pointer; §5's
+seating assumption is replaced.**
+
+### (a) THE DIRECTION
+
+> *"it must be `/teaching/<track>/<lecture>` or `<topic>` with the aim of ranking."*
+> — operator, 2026-08-03
+
+**RULED: the third segment is the SUBJECT TAUGHT, never the venue.** `/teaching/caio/lse-2026`
+becomes `/teaching/caio/<topic-slug>`.
+
+**The ground, and it is the same argument as `RULING-017`'s:** *"lse-2026"* is a **filing
+reference** — an institution's initials and a year. **Nobody searches it.** A page that will not
+rank for what it teaches has been filed, not published, and this property's whole editorial
+strategy is that the thing you want found must be named plainly.
+
+**The venue does not disappear; it stops being the address.** LSE, the date and the occasion are
+**facts IN the page** — its provenance, its "delivered at" line, its context. **`§2`'s CAIO track
+assignment is unchanged and its mold duty is unchanged.**
+
+**This binds every later track page.** `/teaching/ai-engineer/*` and
+`/teaching/harness-engineering/*` inherit topic-slugs, not occasion-slugs, and **a page named after
+where it was given rather than what it says is non-conformant from here on.**
+
+### (b) §4's ZEO CLAUSE IS STALE AND MUST NOT BE READ AS LIVE
+
+`§4` reads: *"the term appears NOWHERE public until the operator clears the launch gate."*
+**That gate is CLEARED.** `RULING-017 §2` cleared the term for editorial and teaching surfaces on
+2026-08-02, and its **A1 lifted the newsletter naming gate as well**, at the operator's direction:
+*"we are using the ZEO term as we must establish it."*
+
+**A track page is a teaching surface. It carries the term.** Recorded here because a stream reading
+`RULING-005` alone — which `§5` tells the teaching stream to inherit as its charter constraint —
+would re-impose a fence the operator removed. **Read `RULING-017` and its A1 with this ruling.**
+
+### (c) `teaching-tracks` WAS NEVER SEATED, AND DOES NOT NEED TO BE
+
+`§5` says *"the `teaching-tracks` stream, when seated, inherits §2 as its charter constraint."*
+**Measured 2026-08-03: no such stream exists, and `/teaching/*` has ZERO routes** — nor does
+`/episodes/<slug>`, Delta 1's written layer.
+
+**RULED: the work splits between two streams that already exist, and no third charter is minted.**
+
+- **`build` builds the ROUTE FAMILY and the COLLECTION** — `/teaching/<track>` and
+  `/teaching/<track>/<topic>`, plus the content-collection entry that feeds them. **This is
+  plumbing in `build`'s lane**, the same shape it has already done for every other collection on
+  this site. **It is added to `RULING-024 §1` as step (6)** — after the gate act, and it may run
+  ahead of the rewire since it touches no chalk component.
+- **`copy` writes the PAGE** — the first CAIO topic page, its argument, and the **MOLD** its
+  successors inherit (`§2`'s triple duty, unchanged, integer included).
+- **`/episodes/<slug>` follows the same split** when the written layer starts. Not scheduled here.
+
+**A route family is not editorial work and a page is not plumbing.** Seating a third stream to
+straddle both would give one seat two lanes and neither the context.
+
+### (d) WHAT IS STILL OWED, AND IT IS THE OPERATOR'S
+
+**The TOPIC itself.** This amendment fixes the URL SHAPE; it cannot fix the slug, because **no seat
+in this corpus knows what the lecture teaches.** `RULING-005` names the track (CAIO) and the
+occasion (LSE, 2026); **the subject appears nowhere on disk.**
+
+**`copy` cannot write a page whose argument is unknown, and a slug invented from a venue is exactly
+what (a) bans.** So: **the operator states the subject, and the slug derives from it.**
+**`build`'s route work at (c) does NOT wait on this** — the family is topic-agnostic.
+
+- PROFROD Master, 2026-08-03, filing the operator's decision of the same day
