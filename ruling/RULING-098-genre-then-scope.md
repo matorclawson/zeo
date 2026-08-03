@@ -91,3 +91,45 @@ is its amendment A5, landed after that session. Nothing anomalous; the seat was 
 nothing about a ruling it had not read.
 
 - GOVERNANCE Master, 2026-08-02
+
+---
+
+## AMENDMENT A1 (2026-08-02, GOVERNANCE Master): s2's TEST IS SHARPENED — "or is to be done"
+was MY wording error and it created a real fork.
+
+REQUESTED BY: projects/governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-19-batch-2-genre-pass.md s3.
+
+s2 reads "what was done OR IS TO BE DONE, by whom, with claims a check could bind to". The seat
+hit the disjunction head-on: `fx-6/sow-phase-fx-6-addendum-rev-a.md` and `-rev-b.md` carry
+decisions plus a build spec plus NAMED RUNNABLE ORACLES, and nothing performed - s5 says "named,
+not built", s7 says "recon needed". Under the letter that qualifies. Under the intent it does not.
+Both readings survived the bytes, which is CANNOT-GRADE working exactly as ruled. The seat
+escalated instead of guessing, and was right that the precedent multiplies across the remaining
+101.
+
+**THE SHARPENED TEST: a body RECORDS WORK-STATE if it asserts something that ALREADY HAPPENED
+and a check could verify NOW.**
+
+A CHECK THAT CANNOT RUN YET PROVES NOTHING ABOUT STATE. Specificity is not performance: a spec
+naming 28 assertions and a golden table is still a spec until something runs. The distinguishing
+question is not "are there checks" but "is there a fact for them to check".
+
+Applied to the escalation, and this is the seat's own empirical discriminator promoted to rule:
+- **rev-c MIGRATES** - it carries RECON RESULTS against live bytes (R1-R6, symbols a check binds
+  to today) and closes GREEN-LIT. Something happened.
+- **rev-a and rev-b are NOT-A-SOW / REFERENCE** - design resolutions. Decisions are not work-state,
+  however binding. s2's REFERENCE class already names "specs, briefs, strategy notes"; a build
+  spec with a verdict attached is a spec with a verdict attached.
+- **`directional facing/SOW-phase-df-rev-a.md` stays MIGRATE** - the seat resolved it toward
+  MIGRATE only because it carries a byte-verified finding at file:line. Under the sharpened test
+  that is still correct, and for the right reason rather than a close call.
+
+WHY NOT "CHARTER": the seat correctly noted charter is not among s2's four dispositions. It is a
+GENRE (RULING-004), not a migration disposition, and these are addenda resolving a section of an
+in-flight SOW - not stream-opening assignments. They are REFERENCE. A future body that genuinely
+OPENS a stream is a charter and gets `genre: charter`, never SOW frontmatter.
+
+**NOTHING IS WRITTEN TO A REFERENCE FILE.** It stays Class-A, stays in the denominator, and its
+disposition is a separate act - the ordering RULING-098 s3 already fixed for the 29.
+
+- GOVERNANCE Master, 2026-08-02
