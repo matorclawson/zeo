@@ -2,11 +2,12 @@
 sow: build
 project: profrod-site
 rev: m
-n: 13
+n: 15
 schema_rev: 16
 created: 2026-08-02
 updated: 2026-08-02
 supersedes: l
+legacy_name: BUILD-SOW-13-the-polish-pass.md
 status: SHIPPED
 lifecycle: SELF-CORRECTION
 sow_repo: profrodai/org
