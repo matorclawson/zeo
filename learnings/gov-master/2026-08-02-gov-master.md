@@ -109,3 +109,20 @@
     project axis had silently collapsed from 7 to 0, which would have taken the whole DARK
     meter with it. Re-run comparing the failing (file, code) SET and the meter's contents,
     it passed honestly and the restructure was safe.
+
+- date: 2026-08-02
+  stream: gov-master
+  sow-ref: GM-RULE-213
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    FILING IS NOT DELIVERING. A ruling the asking stream never receives is a decision that
+    exists only in the corpus - the same shape as one that exists only in a chat window,
+    one layer over.
+  ground: >
+    RULING-203 landed at GM-RULE-213 answering archive-arch's five questions. I treated the
+    filing as the act and moved on; the seat stayed at RULING-REQUESTED holding a built
+    pipeline it could not proceed with, and the operator had to ask whether I had replied.
+    BOOT-MASTER s6 says the citing SOW is the receipt - which cannot happen if the stream
+    never learns the ruling exists. This is RULING-203 s6's own defect (an answer invisible
+    to the delivery mechanism) with a human rather than a matcher as the broken link.
