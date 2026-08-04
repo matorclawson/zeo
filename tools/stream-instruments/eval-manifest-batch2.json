@@ -1,0 +1,42 @@
+{
+  "_note": "RULING-201 s4 acceptance gate. Ground truth from ARCHIVE-ARCH SOW-19 s2/s3 as AMENDED by RULING-201 s2. sha256 pins the bytes each label was written against - a drifted file voids its label rather than silently grading against new bytes.",
+  "_two_discrepancies_escalated_in_SOW_21": [
+    "(1) RULING-201 s4 says 'ALL TEN ... including both CANNOT-GRADEs as CANNOT-GRADE', but s2 of the SAME ruling disposed fx-6 rev-a and rev-b as NOT-A-SOW/REFERENCE. There are now ZERO CANNOT-GRADE labels. s2 governs (it is the operative disposition); s4's clause is stale within its own ruling.",
+    "(2) The tenth file (ms status-rev-A, 586 lines) was NEVER READ - SOW-19 dispositioned nine of ten. It has no ground truth and is marked UNLABELLED. The gate is 9 of 9 until a label exists."
+  ],
+  "root": "/Users/riverar/repos/profrodai/sovereignagents/org",
+  "cases": [
+    {"path": "projects/ducktyper/sow/materializer-split/SOW-phase-ms-materializer-split-master.md",
+     "expect": "MIGRATE", "sha256": "1b0cb11a048d9d2ea1eb622578dfd11c6611e8568e911a50ffc2296c1c71ad3f",
+     "why": "filename says 'Master Implementation Guide' (REFERENCE vocabulary) but body says 'Regression I shipped'"},
+    {"path": "projects/ducktyper/sow/materializer-split/SOW-phase-ms-materializer-split-rev-D-closeout.md",
+     "expect": "MIGRATE", "sha256": "22694e8061a1969c506e66ad1e66320c34a20fd7ec935e3356237c28e4296672",
+     "why": "MS-08 hard gate observed closed with measured numbers"},
+    {"path": "projects/ducktyper/sow/materializer-split/SOW-Phase-MS-Materializer-Split-Implementation-Guide.md",
+     "expect": "MIGRATE", "sha256": "1b62648589e4685032607be21200dda5da083a4bca71205d1f36d65b09847837",
+     "why": "HARD CASE: named 'Implementation Guide' but carries a shipped-cut ledger"},
+    {"path": "projects/ducktyper/sow/fx-6/sow-phase-fx-6-addendum-rev-c.md",
+     "expect": "MIGRATE", "sha256": "ca3625b23c0dedacd09de17e0701bdd488d164861bd5e024b918fff4fa65eb06",
+     "why": "HARD CASE: sibling of two REFERENCE files; separated ONLY by recon PERFORMED (R1-R6)"},
+    {"path": "projects/ducktyper/sow/fx-6/sow-phase-fx-6-addendum-rev-a.md",
+     "expect": "NOT-A-SOW", "sha256": "bd99bd83d80aad76fe95ce8044dc9e7398464bf64aa64c59e40571de050e377e",
+     "why": "HARD CASE: 'BINDING' status + named runnable oracles, but nothing performed. RULING-201 s2."},
+    {"path": "projects/ducktyper/sow/fx-6/sow-phase-fx-6-addendum-rev-b.md",
+     "expect": "NOT-A-SOW", "sha256": "0bf5186f760ccba11438ae40af78b359862cba76cbd37c3c8e55937db4b629c8",
+     "why": "HARD CASE: same as rev-a, one review round later. RULING-201 s2."},
+    {"path": "projects/ducktyper/sow/directional facing/SOW-phase-df-rev-a.md",
+     "expect": "MIGRATE", "sha256": "70117258cc1ba53e7955824083843a171859b0b13eb15e8e9cf6fc02284af327",
+     "why": "plan-shaped BUT carries a byte-verified finding at file:line (RULING-201 s2 confirms)"},
+    {"path": "projects/ducktyper/sow/directional facing/SOW-phase-df-rev-b-closeout.md",
+     "expect": "MIGRATE", "sha256": "444e2308fcdaee2b70d4d3d3b98934d6813c178bed18257bb44fc5391f04478c",
+     "why": "as-built closeout, 7/7 goldens, operator-confirmed"},
+    {"path": "projects/ducktyper/sow/directional facing/DF-00-census.md",
+     "expect": "MIGRATE", "sha256": "3dae13f596d4506541e41f45f83438919582f5107b386f1c5c9c6c222c37d806",
+     "why": "recon performed; guard hotfix landed at commit 3471a442"}
+  ],
+  "unlabelled": [
+    {"path": "projects/ducktyper/sow/materializer-split/SOW-phase-ms-materializer-status-rev-A.md",
+     "sha256": "fafd2125d3596d90ea777b3e3287838cc9008c339fdb8ad778f95d86178e85f2",
+     "reason": "586 lines, never read by the seat. No ground truth exists. NOT scored."}
+  ]
+}
