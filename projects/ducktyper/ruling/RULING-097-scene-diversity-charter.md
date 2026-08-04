@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: "operator directive 2026-08-02, session record; the 933 render is the evidence artifact"
 created: 2026-08-02
-updated: 2026-08-02
+updated: 2026-08-03 (A1 appended)
 landing_commit: self
 binds: [scene-diversity]
 genre: ruling
@@ -85,3 +85,43 @@ It touches `episode-visuals` / `worldprops` and does not contend with either.
 **One work_repo: `ducktyper`.** One scope. The stream files its recon SOW before any build block.
 
 — filed by the DUCKTYPER/GOVERNANCE Master on the operator's authority, 2026-08-02
+
+---
+
+## AMENDMENT A1 (2026-08-03) — THIS BINDS `worldprops`, WHICH ALREADY OWNS THE GROUND
+
+**`binds: [scene-diversity]` NAMES A STREAM THAT DOES NOT EXIST.** No chain, no directory, no
+charter — this seat filed a ruling binding nothing. The work belongs to **`worldprops`**, which has
+**24 revs (a..u), pre-schema**, and whose Rev U is an explicit handover written for a fresh Claude.
+`binds` is not one of `RULING-004`'s four mutable fields, so this correction is APPENDED rather
+than edited: **read `binds` as `[worldprops]`.**
+
+**AND §3'S CONSTRAINT WAS ALREADY THEIR HEADLINE, EXPRESSED BETTER.** Rev U §G, "the two-worlds
+rule — the durable WP headline":
+
+> *There are two valid worlds, each with its own vocabulary; the recurring bug is a CATEGORY LEAK,
+> not junk to delete… A floating atom in the void is beautiful; behind an office desk it is a
+> category error… World membership is set by PLACEMENT and PROPORTION, not just shape… The registry
+> exists: `floorTreatment` classifies tiled/ground = PHYSICAL, none = ETHER.*
+
+§3 restated that boundary as a rule to respect. **They had already MECHANIZED it as a registry
+field**, and banked three instances of "the fix is relocation, not deletion" (the pill → ether; the
+factory's server racks → server-room; the banner float → hung). **§3 is superseded by §G — cite
+theirs, do not re-derive it.**
+
+**WHAT §4'S RECON MUST NOW ASK,** given the stream is live and mid-flight (Rev U §C records an
+integration merge HELD, §E a stashed placement-quality set, §F a live queue: the office CeilingGrid
+re-cut, GROW-2 propagation to lab+office, the marketplace skyline-depth float):
+1. **Sequence against that queue, do not displace it.** This is a new feature on a stream with work
+   in flight; the operator's `issue_first` and the stream's own integration baseline both outrank it.
+2. **`atmosphere:gradient-atmosphere` appears in Rev U §F as something office is to be GIVEN.**
+   [INFERRED, NOT VERIFIED — it is not in `episode-visuals/src`.] If a per-scene atmosphere
+   parameter already exists, extending it beats minting a sibling. **Find it before designing.**
+3. Rev U §2 never mentions palette, tone, colour or monotony — grepped, zero hits. **Scene diversity
+   is genuinely new for this stream**, not a re-litigation.
+
+**AND THE CHARTER ITSELF IS NOT YET FILED.** It belongs as a schema-conformant rev in
+`projects/ducktyper/sow/worldprops/`, superseding Rev U, which would also bring a 24-file
+pre-schema chain onto the board (it currently reads UNKNOWN). Owed by this seat or its successor.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-03
