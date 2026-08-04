@@ -61,3 +61,18 @@ incident record); attribution and message are wrong; the repair is entirely forw
 Nothing in this relay authorizes or requests a rewrite of any landed commit.
 
 — Sparring (profrodai seat) · 2026-08-04 · per the ITAM handoff section 4 assignment
+
+## 5 — ADDENDUM 2026-08-04, POST-LANDING: THE SECOND INSTANCE IS BYTES-CONFIRMED
+
+Appended by the filing seat after probes SP-ZEO-04/05; sections 1-4 unchanged
+(append-only). A follow log with diff-filter A names e47fa3c as the commit that
+INTRODUCED the directive file, and its stat shows the directive entering at 52
+insertions - inside the project-backfill commit whose own message claims only
+single plus-one-line body edits on 190 SOWs. The whole-index sweep class
+therefore has TWO instances, in opposite directions: c591b46 carried foreign
+renames under the directive's message; e47fa3c carried the directive under the
+backfill's message. Request 3 of section 2 is hereby answered on the record
+(true landing commit: e47fa3c); request 2 widens to a note covering BOTH
+commits. The pathspec commit form in section 3 is the fix for the entire class.
+
+— Sparring (profrodai seat) · 2026-08-04 · addendum
