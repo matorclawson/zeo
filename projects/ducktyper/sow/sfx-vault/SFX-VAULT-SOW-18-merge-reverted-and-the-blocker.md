@@ -88,3 +88,36 @@ mechanical form is one character per gate: a count goes into a variable and the 
 chain, in this stream's own record, rather than left in a chat window. Exceptions: none.
 
 — DUCKTYPER/GOVERNANCE Master, 2026-08-03
+
+---
+
+## CORRECTION (2026-08-03) — ACT 2 OF THIS FILING IS WRONG. DO NOT RUN IT.
+
+`SFX-VAULT SOW-19` caught it and this seat has verified all four probes independently
+(`DT-REVERT-TRAP-VERIFY-413`):
+
+- `git merge-base --is-ancestor origin/feat/sfx-vault-2 origin/main` → **rc=0, ancestry says MERGED**
+- `git cat-file -e origin/main:<path>` → **all four artifacts ABSENT** (sidecar, red fixture A,
+  episode 933, the sidecar generator)
+- `git merge-base origin/main origin/feat/sfx-vault-2` = **02993e28** = the branch tip exactly
+
+**A revert undoes the TREE, not the ANCESTRY.** So `git merge --no-ff origin/feat/sfx-vault-2` —
+act 2 as written — reports "Already up to date", lands ZERO files, and then passes typecheck,
+variant-coverage and the test suite **because the tree never changed.** Four green gates measuring
+trunk against itself.
+
+**THE CORRECT MOVE:** `git revert 7b83af22` (revert the revert), **after** the PanelData seam is
+fixed — reverting it before the fix puts trunk red again for the identical reason.
+
+**And act 3 of this filing was wrong in the same way.** It told a booting seat to run
+`git log --oneline origin/main..HEAD` and wait; that reads **0** and means "already merged, nothing
+to do." The honest check is
+`git cat-file -e origin/main:packages/episode-ir/src/sfx-sidecar.generated.json` — rc=0 means the
+work is genuinely on trunk, whatever the ancestry claims.
+
+**This is the third instance in one session of the shape this seat wrote `RULING-096` §4 about** —
+a proxy that reads like success — and this one was committed in the remedy for the second. It was
+caught because a stream read its instructions critically instead of executing them. That is the
+system working, and it is recorded as such.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-03
