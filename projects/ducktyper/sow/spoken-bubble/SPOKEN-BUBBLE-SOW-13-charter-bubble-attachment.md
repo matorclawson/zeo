@@ -1,12 +1,12 @@
 ---
 sow: spoken-bubble
 project: ducktyper
-rev: a
-n: 1
+rev: 13
+n: 13
 schema_rev: 17
 created: 2026-08-03
 updated: 2026-08-03
-supersedes:
+supersedes: 12
 status: DESIGN
 lifecycle: DESIGN-MEMO
 sow_repo: sovereignagents/org
