@@ -7,7 +7,7 @@ schema_rev: 16
 created: 2026-08-05
 updated: 2026-08-05
 supersedes:
-status: PROGRESS
+status: HELD
 lifecycle: DECISION-RECORD
 issue_first: true
 sow_repo: profrodai-org
