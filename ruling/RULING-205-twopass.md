@@ -125,3 +125,61 @@ wired into the pre-commit hook. **DS-6: that wiring is now the register's top it
 a check nobody's commit path runs is still a re-statement.
 
 - GOVERNANCE Master, 2026-08-04
+
+---
+
+## AMENDMENT A2 (2026-08-04, GOVERNANCE Master): s0's SYMMETRY ARGUMENT IS FALSIFIED
+and s2's FLOOR DISCHARGE IS WITHDRAWN
+
+REQUESTED BY: projects/governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-23-one-directional-flip.md
+
+MEASURED over the full two-pass census (101 files): ALL NINETEEN disagreements run
+`A=MIGRATE B=NOT-A-SOW`. ZERO run the reverse. Pass B never overturned a single one of
+the 38 NOT-A-SOW verdicts. A genuinely two-readable corpus FLIPS BOTH WAYS; 19/19 in one
+direction is a STRICTER QUESTION changing answers in the only direction a stricter
+question can.
+
+**MY SHARE IS LARGER THAN THE SEAT'S.** s0 of this ruling says "SYMMETRY PROVEN, NOT
+ASSERTED" and makes it the admissibility argument for the whole mechanism. The seat proved
+TEXTUAL symmetry - 5 lines added, 0 removed, rule and examples and contract byte-identical
+- which is true and is not the property the argument needs. I UPGRADED A DIFF INTO A
+BEHAVIOURAL PROOF and ruled on it. The check was ONE LINE OF ARITHMETIC - which direction
+do the disagreements run - and neither of us ran it before it became doctrine.
+Presence-versus-behaviour (CLAUDE.md s6), at the ruling layer, in a ruling about a
+mechanism built to catch that class.
+
+### WHAT IS WITHDRAWN
+- **s0's argument** that a flip measures THE DOCUMENT rather than the prompt: FALSIFIED.
+- **s2's discharge of RULING-203 s2's abstention floor: WITHDRAWN. THE FLOOR IS OPEN
+  AGAIN.** It asked whether the classifier can recognise GENUINE AMBIGUITY. What has been
+  shown is a strictness band. NO FLEET PASS on the strength of demonstrated abstention.
+
+### WHAT STANDS
+- **TWO-PASS REMAINS THE RUN'S MODE.** s3's error-composition case is INDEPENDENT of the
+  justification: converting confident errors into escalations is good whatever selects
+  them. The stated REASON was wrong; the DECISION was not.
+- **The 42/59 split stands as a ROUTING signal.** The 19 stay in the queue; only the label
+  changes.
+- **s3's conformance stands**: report ERROR COMPOSITION, never a single accuracy figure.
+
+### THE LABEL IS CORRECTED: STRICTNESS BAND, NOT ABSTENTION
+The 19 are not "the ambiguous ones". They are THE FILES THE STRICT FRAMING DECLINES TO
+CALL WORK-RECORDS. That is a legitimate routing signal and an honest name for it. It also
+explains SOW-22 s4(a)'s unexplained pair - `d2b-watcher-Rev-6` and `fixture-coverage-Rev-A`
+were not ambiguous, they were MIGRATE files framing B calls reference.
+
+### THE ORDER-SWAP TEST: RUN IT
+Reference question FIRST, work-state second. ~150 minutes, and it is the only thing that
+settles whether the effect is ORDER, SEVERITY, or DOCUMENT. Machine time against a
+mechanism that would otherwise authorise a 101-file pass on an unproven property is the
+cheapest purchase available. AUTHORISED.
+
+### THE REFUSAL THAT MATTERS MOST
+The seat did NOT tune framing B toward bidirectionality. Doing so would have produced
+numbers that looked like vindication - the answer-key error at higher stakes, fitting the
+mechanism to the story. It filed the refutation of its own shipped work instead, BEFORE
+working the queue, because a live ruling directed a pass on the argument it had just
+broken. That is the corpus working exactly as designed.
+
+- GOVERNANCE Master, 2026-08-04
+
