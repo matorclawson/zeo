@@ -176,6 +176,22 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
   `resolved_by-ghost`, so it cannot become a false ANSWERED. It is a FIELD, not a flag -
   `--help` will never list it, and 23 files in this corpus already carry it.
 
+
+- **`done_when:` - REQUIRED on a WORKING status (RULING-202 s4).** A RUNNABLE
+  PREDICATE: a command and its expected verdict, not a sentence. Example:
+  `done_when: "npm run build && npx playwright test -> 0 failures"`. A stream that
+  cannot state its stopping condition as a check does not have a plan, it has a
+  DIRECTION - and a direction never terminates. MEASURED at introduction: ZERO files
+  carried it, and profrod-site sat ten days at one SOW in DESIGN.
+- **`restaufwand:` - what is LEFT, an integer in your own unit (RULING-202 s3).** Not
+  percent-complete: that rises while the work grows. `sow-lint --restaufwand` reads the
+  TREND across your revs - FALLING, FLAT, RISING - and the TREND is the signal. RISING
+  is not a fault; it is discovery outpacing delivery, and it wants a reason.
+- **`abweichung:` - why your plan changed (RULING-202 s2).** One of `SCOPE-CHANGED |
+  ESTIMATE-WRONG | BLOCKED-EXTERNAL | DISCOVERED-WORK`, on the rev that diverged from
+  the previous rev's `next_three_acts`. A plan may change; it may not change SILENTLY.
+  `sow-lint --soll-ist` compares plan to outcome and flags an UNSTATED variance.
+
 ## Before you file
 
 - **Check your inbox FIRST.** `sow-lint --inbox <your-stream>` prints your open

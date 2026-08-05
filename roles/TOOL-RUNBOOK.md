@@ -146,6 +146,31 @@ mechanism did not exist, while 23 files in the corpus already carried the field.
 **A FLAG LIST IS NOT A CAPABILITY LIST.** This runbook is the capability inventory;
 `authoring/sow-authoring-SKILL.md` is the field inventory.
 
+## "How far from done is this stream?" - EVERY ROLE
+
+```
+sow-lint --restaufwand [stream]
+```
+RESTAUFWAND, not percent-complete: each rev declares WHAT IS LEFT and the TREND is the
+signal. FALLING is progressing. FLAT means busy is not progressing. RISING is discovery
+outpacing delivery - a fact wanting a reason, never a fault. UNDECLARED means DISTANCE
+IS UNMEASURABLE, reported as such and never as a silent zero. It also flags any WORKING
+status carrying no `done_when` (RULING-202 s4).
+
+## "What is the fleet SPENDING?" - MASTER
+
+```
+sow-lint --kosten [stream]
+```
+Three categories, and only TWO are minimised. **TAX** - CLAUDE.md + boot doc + skills,
+paid by every session of every stream; minimise hard. **WASTE** - rework and retraction;
+minimise. **INVESTMENT** - recon, checks, reading the source before claiming something
+about it; **DO NOT MINIMISE**. Every waste event measured on 2026-08-02 traced to
+SKIPPED investment. **NO TOKEN TARGET IS EVER SET ON A STREAM** - a stream optimising
+its own token count stops reading things. **A SELF-CORRECTION IS NEVER WASTE.** The
+figures are ESTIMATES (~3.6 ch/tok); session tokens - context, tool output, operator
+pastes - are the LARGER cost and are not in the corpus.
+
 ## THE TWO THINGS THAT BITE
 
 **Verify the ARTIFACT, not the source.** `uv` caches the wheel BY VERSION, so a rebuild without a
