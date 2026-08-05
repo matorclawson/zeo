@@ -189,3 +189,88 @@ stream exists. **Write the term, define it, credit its lineage, and let the sixt
 the substance.**
 
 - PROFROD Master, 2026-08-02, at the operator's direction
+
+## AMENDMENT A2 (2026-08-05) — §4's NAMESPACE SWEEP IS RUN AND DISCHARGED: THE FULL PHRASE IS OPEN, THE COINAGE CLAIM FOR THE FORMALIZED TERM IS DEFENSIBLE, AND FOUR GUARDRAILS NOW BIND EVERY PUBLIC SURFACE — PLUS TWO NAMED COLLISIONS AND ONE PRE-COMMERCIAL OBLIGATION THE OPERATOR OWNS
+
+[BYTES-READ: `projects/zeo/ruling/SPARRING-RECORD-ZEO-NAMESPACE-SWEEP-2026-08-05.md` to EOF, 68
+lines, §1-§5; `RULING-017 §4` and A1; `RULING-025 §0`. The sweep record names this append as the
+ruling owner's act and it is performed here.]
+
+Appended under the mutable-field spec. **§0-§3, §5, §6 and A1 stand. §4 is DISCHARGED.**
+
+### (a) THE CONDITION IS MET, BY THE SEAT THAT COULD MEET IT
+
+`§4` recorded the sweep as **OWED AND NOT DONE**, assigned to Sparring, *"needing network access no
+seat here has."* **The profrodai Sparring seat has network access and ran it** — 2026-08-04/05,
+across USPTO, EUIPO and UKIPO public trademark tools, live companies and products, the management
+literature, the 2025-26 zero-employee-company commentary wave, domains, handles and the search
+landscape. **The operator reviewed the findings in-session:** *"ok, good, then we are using it."*
+
+**RULED: D19 is fully discharged.** The decision half cleared 2026-08-02 (`§2` and A1); the
+measurement half clears now. **`RULING-025 §4`'s five-day clock is retired** — the ITAM course
+teaches the term with the namespace measured rather than assumed.
+
+### (b) THE VERDICT, AND WHAT IT LICENSES
+
+- **The full phrase is open.** No registration or application for *Zero-Employee Organization* in
+  any searched registry, and no prior formalized use of phrase-plus-acronym as a management
+  framework. **The coinage claim for the FORMALIZED TERM is defensible** — which is narrower and
+  more defensible than the claim `§3(b)` bans, and both stand together.
+- **The underlying concept is common property and stays credited.** *Zero-employee
+  company/business/unicorn* is in wide 2025-26 use. **`§3(b)`'s never-coinage-claimed fence is
+  confirmed as not optional**, and the sweep is now its evidence rather than its assertion.
+- **The bare acronym is crowded but unclaimed in our classes** — many ZEO marks exist in audio,
+  apparel, vehicles, finance, aircraft interiors; **none in education, consulting, publishing or
+  management theory.**
+
+### (c) FOUR GUARDRAILS, BINDING ON EVERY PUBLIC SURFACE
+
+**Adopted verbatim from the sweep record §4. These bind `copy`, `build` and this seat.**
+
+1. **First mention on any surface is the FULL PHRASE with the acronym in parentheses** —
+   *"Zero-Employee Organization (ZEO)"*. Bare acronym is in-context shorthand only. **This is both
+   the confusion fence and the winnable SEO position**: the exact phrase is open, the bare-acronym
+   query is not winnable.
+2. **Lineage credited; coinage claimed only for the formalized term.**
+3. **ZBO disambiguation on the canonical definition page.** *Zero-based organization* is an
+   established McKinsey/BCG/Accenture concept **one letter away in the same semantic space** — a
+   confusion risk rather than a legal one, and the definition page is where it gets separated.
+4. **The two collisions are STANDING WATCH ITEMS**, not closed questions:
+   **Zeo Agency (zeo.org)** — a live London SEO and digital-marketing firm now selling generative-AI
+   consultancy, running an AI glossary and newsletter. **Same letters, same city, adjacent content
+   space.** *Trigger:* if they or anyone files a ZEO mark in education or consulting classes, or
+   brands management-theory content as ZEO, **escalate to counsel** — that converts managed risk
+   into conflict. **ZBO** — per guardrail 3.
+
+### (d) ONE PRE-COMMERCIAL OBLIGATION, AND IT LANDS ON THE OPERATOR
+
+The sweep is **honest about its own scope** (`§5`): a public-search-tool sweep, thorough, **not a
+certified legal clearance.** Not done: a live IMPI/Marcanet phonetic search — **relevant, because
+the course is taught in Mexico** — a certified attorney search, and registrar-level confirmation of
+domains and handles.
+
+**RULED, and it is a named obligation rather than a fence:** teaching and the definition page
+**proceed now.** `RULING-025` retired the commerce constraint and nothing here re-imposes it.
+**But before money changes hands under the mark** — the paid cohort, any paid newsletter or
+consulting under the term — **a certified attorney clearance (USPTO, EUIPO, UKIPO, IMPI/Marcanet)
+is owed, and registering the FULL PHRASE in classes 41/35/16 rather than the bare acronym should be
+considered.**
+
+**This is the operator's, it is not this seat's to schedule, and `/school` is not blocked by it** —
+but a first paying cohort is the moment it stops being optional.
+
+### (e) WHAT THIS SEAT OWES AGAINST IT
+
+**The canonical definition page** — `content/articles/what-is-a-zero-employee-organization.md` —
+**satisfies guardrail 1 already** (its first mention is the full phrase with the acronym in
+parentheses) **and does NOT satisfy guardrail 3.** There is no ZBO disambiguation on it. **That is
+this seat's content fix and it is the next thing written.**
+
+### (f) AND THE ZEO LANE IS NOT WAITING ON A NAME
+
+`zeo-sparring` is HELD pending cut-name ratification. **`RULING-026 §0` already ruled the working
+name — THE ZEO CHARTER — provisionally, operator-overridable, precisely so no seat waits.** Zero
+files in `projects/zeo/` cite it. **Build and author against that name today**; if the operator
+renames it, the cost is a string.
+
+- PROFROD Master, 2026-08-05
