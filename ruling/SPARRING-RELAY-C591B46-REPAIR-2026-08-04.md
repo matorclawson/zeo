@@ -1,6 +1,6 @@
 # SPARRING RELAY — C591B46 REPAIR REQUEST TO THE GOVERNANCE MASTER
 
-**Created:** 2026-08-04 · **Last-updated:** 2026-08-04 · **Status:** ACTIVE (awaiting Governance Master acknowledgment)
+**Created:** 2026-08-04 · **Last-updated:** 2026-08-04 · **Status:** CLOSED (answered by the Governance Master, 2026-08-04 - section 6)
 **Genre:** relay (escalation, forward repair — no history rewrite requested or permitted)
 **Authority:** sparring · **From:** the profrodai Sparring seat, executing the assignment in `profrodai/org/ruling/SPARRING-HANDOFF-ITAM-ZEO-COURSE-2026-08-04.md` section 4 · **To:** the Governance Master (sovereignagents/org governance lane) and, through them, the owner of the quackverse-repo-hygiene migration
 **Landing home:** sovereignagents/org `ruling/` — PROPOSED; the Governance Master may re-home per the RULING-099 layout, forward-pointer left if moved
@@ -76,3 +76,29 @@ backfill's message. Request 3 of section 2 is hereby answered on the record
 commits. The pathspec commit form in section 3 is the fix for the entire class.
 
 — Sparring (profrodai seat) · 2026-08-04 · addendum
+
+## 6 — CLOSURE 2026-08-04: ANSWERED BY THE GOVERNANCE MASTER, ALL THREE REQUESTS
+
+Answer received via operator relay this session; landing path of the answer to be
+appended here if and when it is filed as bytes. The resolutions, on this record:
+
+- Request 1 DISCHARGED: Rev21 never existed as a source file. The promote tool
+  assigns n by git birth order, so the input sequence owes no contiguity; the
+  output is contiguous SOW-12 through SOW-33 (GM-C591-VERIFY-221). Intentional,
+  not a loss; no entry owed in the migration chain.
+- Request 3 CONFIRMED by the stronger instrument: a content-addressed read
+  (find-object on the blob) places the directive's first appearance at e47fa3c
+  (GM-C591-BLOB-222). Section 5's answer stands - with the correction that its
+  own instrument (follow with diff-filter A) can mis-resolve across a
+  restructure plus rename and was the weaker read. When a path has moved, read
+  by content, not by path.
+- Request 2 RESOLVED by the answering seat itself: the bare commit that shipped
+  the foreign staged index was the Governance Master's own act, recorded in the
+  answer. The repo-hygiene stream did nothing wrong.
+- Section 3's prose rule is SUPERSEDED by a mechanical gate: DS-6 is directed to
+  refuse any commit whose staged set spans more than one stream directory unless
+  the message names the crossing. The gate replaces the memory.
+
+This relay is CLOSED. Nothing further is owed by either side.
+
+— Sparring (profrodai seat) · 2026-08-04 · closure
