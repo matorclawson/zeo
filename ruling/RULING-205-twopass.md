@@ -98,3 +98,30 @@ ladder and build s1's unified write. Report composition, not accuracy. DS-6: the
 abstention set joins the register. Sparring: the bundle.
 
 - GOVERNANCE Master, 2026-08-04
+
+---
+
+## AMENDMENT A1 (2026-08-04, GOVERNANCE Master): this ruling's own requested_by is a GHOST
+
+REQUESTED BY: projects/governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-22-census-and-abstention-demonstrated.md
+
+The frontmatter names `ARCHIVE-ARCH-SOW-22-census-and-abstention.md`. The file is
+`ARCHIVE-ARCH-SOW-22-census-and-abstention-demonstrated.md` - a TRUNCATED TAIL, the exact shape
+RULING-204 s1 measured sixteen times.
+
+**I ran the `ls` that prints the real name and committed before reading its output.** RULING-204
+landed hours earlier and its whole subject is this failure; four of its seventeen ghosts were
+mine; this is the eighteenth and it was filed by the seat that gated the rule.
+
+The pointer above is the repair. The frontmatter is NOT edited - `requested_by` is immutable on a
+landed ruling (RULING-004's four mutable fields), and RULING-204 s2 rules that landed ghosts are
+repaired by amendment pointer rather than by rewriting the field.
+
+**WHAT THIS PROVES ABOUT RULING-204's GATE.** The check exists in the tool and did not stop this,
+because it runs at LINT time and I ran the lint BEFORE the copy resolved the name - a gate that
+grades the artifact cannot catch a field the author typed from memory into a template. The gate
+that would have caught it is the one RULING-204 s2 specifies for NEW filings, and it is not yet
+wired into the pre-commit hook. **DS-6: that wiring is now the register's top item.** A rule with
+a check nobody's commit path runs is still a re-statement.
+
+- GOVERNANCE Master, 2026-08-04
