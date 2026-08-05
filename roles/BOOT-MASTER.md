@@ -6,6 +6,13 @@
 > and re-sync before acting on it. A stale boot document does not merely misinform - it
 > MANUFACTURES GHOST PRECEDENT (see section 0). sow-lint grades this line automatically.
 
+
+> **EXECUTION MODEL (RULING-206).** This document was written for the PASTE RELAY, where
+> you wrote blocks and the operator pasted results back. Under Claude Code you RUN YOUR OWN
+> COMMANDS. The doctrine below is unchanged in content; what changed is that the paste was
+> an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
+> - one purpose per act, read the result before choosing the next, stop at a perceptual
+> verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
 **Created:** 2026-07-17 - **Last-updated:** 2026-07-19 (rev 4: section 11 appended - the two-Master org, the lifecycle, the armed gates; section 5 count to 024. rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
 **Harvested from:** ducktyper/sow/master/BOOT-MASTER-successor-2026-07-15.md (frozen, superseded by
 this file). That document was excellent and UNFINDABLE - buried under a project, inside a task dir,

@@ -5,6 +5,13 @@
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as STALE
 > and re-sync before acting on it. sow-lint grades this line automatically, with no flag.
 
+
+> **EXECUTION MODEL (RULING-206).** This document was written for the PASTE RELAY, where
+> you wrote blocks and the operator pasted results back. Under Claude Code you RUN YOUR OWN
+> COMMANDS. The doctrine below is unchanged in content; what changed is that the paste was
+> an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
+> - one purpose per act, read the result before choosing the next, stop at a perceptual
+> verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
 **Created:** 2026-07-17 - **Last-updated:** 2026-07-17 - **Status:** ACTIVE - the boot document for every Sparring
 **Harvested, not invented** (DOCS-SORT-5, DS5-RECON-204): read off the live corpus -
 SPARRING-COSIGN-002-005, the three Sparring-to-Master Directives, and the two MASTER-TO-SPARRING
