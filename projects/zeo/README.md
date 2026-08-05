@@ -22,7 +22,7 @@ ask which a fresh reader would do with it: execute it (here) or study it (there)
 - Term clearance: ../../ruling/RULING-017-zeo-term-cleared-and-the-brand-canon-home.md
   (term cleared for teaching surfaces; namespace sweep since run and clear - see the
   sweep record when filed in ruling/ here)
-- Content repo entry points: theory/ZEO00COURSEINDEX (er, see repo - hyphenation rename
+- Content repo entry points: theory/ZEO-00-COURSE-INDEX.md (hyphenation rename
   pending), theory/PROMPT-ZEO-THEORY-MODULE-RESEARCH-CHARTER.md,
   theory/PROMPT-ZEO-CONTROLLING-MODULE-RESEARCH-CHARTER.md
 
