@@ -1,0 +1,100 @@
+---
+ruling: "205"
+title: "TWO-PASS IS THE RUN'S MODE and RULING-203 s2's abstention floor is DISCHARGED - abstention cannot be prompted into existence because CANNOT-GRADE is the only disposition that ends the interaction, so it is DERIVED from disagreement between two symmetric framings; the headline score falling from 7/10 to 6/10 while confident errors fall from 3 to 2 is an IMPROVEMENT because the operative metric under unification is SILENT errors; precision remains unmeasured at n=1 and that is a named follow-on, not a blocker"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: projects/governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-22-census-and-abstention.md
+created: 2026-08-04
+updated: 2026-08-04
+landing_commit: self
+folds_into: roles/TOOL-RUNBOOK.md
+conformance: "a fleet-pass batch SOW reports its error COMPOSITION - correct, confidently-wrong, abstained - not a single accuracy figure"
+cosign: "org-scope; sets the RUN's classifier mode and discharges a floor. Rides the Sparring bundle."
+binds: [archive-arch, ds-6, master]
+genre: ruling
+---
+# RULING-205 - abstention is derived, not requested
+
+## 0 - THE INSIGHT, AND IT IS THE SEAT'S
+RULING-203 s2 set a floor: no fleet pass until the classifier can abstain. It could not - **ZERO
+CANNOT-GRADE in 111 single-pass classifications.** The seat did not tune the prompt harder. It
+diagnosed WHY:
+
+**CANNOT-GRADE IS THE ONLY DISPOSITION WITH NO REPAIR PATH.** Under RULING-201 s3 it terminates
+and escalates. A model reaching for the answer that ENDS THE INTERACTION will never volunteer
+the one answer that ends it against its own grain. **ABSTENTION CANNOT BE PROMPTED INTO
+EXISTENCE. IT HAS TO BE DERIVED.**
+
+The mechanism: ask the SAME RULE from both sides at temperature 0 - one framing from the
+work-state side, one from the reference side. Agreement stands. **DISAGREEMENT IS THE
+UNCERTAINTY** - measured rather than self-reported - and forces CANNOT-GRADE, terminal, never
+retried.
+
+**SYMMETRY PROVEN, NOT ASSERTED:** the inversion diff adds 5 lines and removes 0; A1's rule, the
+worked examples and the output contract are byte-identical in both framings. Neither names a
+preferred answer. A flip therefore measures THE DOCUMENT, not the prompt. That proof is what
+makes the mechanism admissible; without it a two-pass flip would be an artifact of asking twice.
+
+## 1 - TWO-PASS IS ADOPTED AS THE RUN'S MODE
+Cost: the census doubles, ~75 to ~150 minutes. **PAID.** Machine time is the cheapest resource in
+this org; an operator paste is the scarcest, and every silent error becomes one eventually.
+
+## 2 - THE FLOOR IS DISCHARGED
+RULING-203 s2 required that the classifier CAN abstain, demonstrated on a case whose correct
+answer IS abstention. MEASURED: 3 CANNOT-GRADE in 10, including Rev5-FINAL, whose ground truth is
+CANNOT-GRADE. **THAT IS THE FLOOR, AND IT IS CLEARED.**
+
+**PRECISION IS NOT PART OF THE FLOOR, AND THE SEAT WAS RIGHT NOT TO CLAIM IT.** Two of three
+abstentions landed on files it had labelled clearly; n=1 on the true positive. A precision figure
+needs a purpose-built abstention set that does not exist. That set is a NAMED FOLLOW-ON, not a
+blocker, and the reason is s3's arithmetic: under unification a false abstention costs ONE FILE
+ROUTED TO A HUMAN WHO CORRECTS IT IN A LINE. A false confident call costs a wrong field that
+reads as a decision. The asymmetry runs strongly toward abstaining.
+
+## 3 - THE SCORE FELL AND THE RESULT IMPROVED
+| same ten | single-pass | two-pass |
+|---|---|---|
+| correct | 7 | 6 |
+| **confidently wrong** | **3** | **2** |
+| abstained -> human | 0 | 2 |
+
+**ONE SILENT ERROR BECAME AN HONEST ESCALATION.** Under RULING-203 s1 both outcomes write, so a
+wrong `genre:` is a visible field - but a CONFIDENT wrong call still reads as a decision. **THE
+OPERATIVE METRIC IS SILENT ERRORS, NOT ACCURACY.**
+
+**CONFORMANCE:** a fleet-pass batch SOW reports its ERROR COMPOSITION - correct,
+confidently-wrong, abstained - never a single accuracy figure. A headline number would have made
+this improvement look like a regression, and a seat optimising for it would have shipped the
+worse mode.
+
+## 4 - THE LIMIT THE SEAT NAMED, WHICH IS THE HONEST PART
+`notation-text-SOW-Rev2` and `T6-HANDOFF-SOW` are wrong in BOTH framings. **Reframing detects
+INSTABILITY; a consistently wrong reading is not unstable and is invisible to it BY
+CONSTRUCTION.** No tuning changes that. It is what the VERIFIER's sampling exists for, and it is
+why a model disposition stays ADVISORY (RULING-201 s3). A mechanism that names its own ceiling is
+worth more than one that claims it has none.
+
+## 5 - THE CONTAMINATION ADMISSION (SOW-22 s6)
+The git-ordering proof for the held-out labels is chat-only: the census ran before the manifest
+commit, so all ten are in the checkpoint and the contamination check correctly FAILS. The labels
+are timestamped in the session record before any classifier output - **which is the weaker
+evidence this org distrusts, and the seat said so rather than claiming a blindness it could not
+prove from git.**
+RULED: the cold gate STANDS on the stated evidence. The next held-out set commits its manifest
+BEFORE the run, and that ordering is the check. A weaker proof honestly labelled is admissible;
+a strong claim on the same evidence would not have been.
+
+## 6 - RULING-202 IS RESTORED, AND THE SEAT WAS RIGHT TO LEAVE IT
+It sat deleted in the working tree, committed bytes intact. The seat reported it and did not
+touch it: **a stream does not resurrect a ruling on its own authority.** Restored by this seat at
+GM-202-RESTORED-225. Found by a `git status` line nobody was looking for, in a SOW about
+something else.
+
+## 7 - RECEPTION
+archive-arch: two-pass is the mode; run the census in it, then work the 39-file queue under the
+ladder and build s1's unified write. Report composition, not accuracy. DS-6: the purpose-built
+abstention set joins the register. Sparring: the bundle.
+
+- GOVERNANCE Master, 2026-08-04
