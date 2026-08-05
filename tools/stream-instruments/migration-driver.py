@@ -29,8 +29,14 @@ HERE = pathlib.Path(__file__).resolve().parent
 _spec = importlib.util.spec_from_file_location("gc", HERE / "genre-classifier.py")
 gc = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(gc)
 
-CHECKPOINT = "migration-checkpoint.json"
-QUEUE = "migration-escalations.json"
+# PAID (AA-READ-61): the single-pass checkpoint was UNTRACKED while SOW-22's
+# ledger cited it as a re-derivation check. A two-pass run would have silently
+# overwritten the evidence a committed claim rests on. Artifacts are now named
+# PER MODE so the two runs cannot collide, and each is committed as evidence.
+CHECKPOINT = {False: "migration-checkpoint.json",
+              True:  "migration-checkpoint-twopass.json"}
+QUEUE = {False: "migration-escalations.json",
+         True:  "migration-escalations-twopass.json"}
 
 # RULING-098 s3: the RUN is the 106 pre-schema files in 16 named ducktyper stream
 # dirs. The 173 Class-A files in MIXED dirs are a FINDING (SOW-18 s4), not this
@@ -87,6 +93,9 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="stop after N files")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--model", default="gemma4:latest")
+    ap.add_argument("--two-pass", action="store_true",
+                    help="RULING-205 s1: the RUN's mode. Abstention is DERIVED from "
+                         "disagreement between two symmetric framings; ~2x runtime.")
     a = ap.parse_args()
     root = pathlib.Path(a.root).resolve()
 
@@ -100,12 +109,14 @@ def main():
             n = sum(1 for f in files if f.parent.name == d_)
             print(f"   {n:>3}  {d_}")
         return 0
-    ck = load(root, CHECKPOINT, {}) if a.resume else {}
+    ckname, qname = CHECKPOINT[a.two_pass], QUEUE[a.two_pass]
+    ck = load(root, ckname, {}) if a.resume else {}
     todo = [f for f in files if str(f.relative_to(root)) not in ck]
     if a.limit:
         todo = todo[:a.limit]
 
-    mode = "CENSUS (writes nothing)" if a.census else "MIGRATE"
+    mode = ("CENSUS (writes nothing)" if a.census else "MIGRATE") + \
+           (" · TWO-PASS (RULING-205)" if a.two_pass else " · single-pass")
     print(f"worklist: {len(files)} Class-A in {len(RUN_DIRS)} chartered dirs "
           f"| done already: {len(ck)} | this run: {len(todo)} | mode: {mode}",
           file=sys.stderr, flush=True)
@@ -117,29 +128,38 @@ def main():
         eta = f"  ~{sum(spent)/len(spent)*(len(todo)-i+1)/60:.0f}m left" if spent else ""
         prog.start(f"[{i}/{len(todo)}] {f.name[:46]:46}{eta}")
         t = time.time()
-        verdict, detail = gc.classify_file(f, tag=a.model, prog=prog)
+        fn = gc.classify_two_pass if a.two_pass else gc.classify_file
+        verdict, detail = fn(f, tag=a.model, prog=prog)
         disp = verdict["disposition"] if verdict else "LOOP-FAILED"
         rec = {"disposition": disp, "detail": detail,
                "sentence": verdict.get("sentence") if verdict else None,
-               "span": verdict.get("span") if verdict else None}
+               "span": verdict.get("span") if verdict else None,
+               "mode": "two-pass" if a.two_pass else "single-pass"}
+        if verdict and verdict.get("passes"):
+            rec["passes"] = verdict["passes"]
+            rec["reading_a"] = verdict.get("reading_a")
+            rec["reading_b"] = verdict.get("reading_b")
         if disp == "MIGRATE" and not a.census:
             rec["migrate"] = do_migrate(f, root)
         ck[rel] = rec
         tally[disp] += 1
         spent.append(time.time() - t)
         prog.done(f"{disp:12} {rec.get('migrate','')}")
-        save(root, CHECKPOINT, ck)              # checkpoint EVERY file: a 90-min
+        save(root, ckname, ck)              # checkpoint EVERY file: a 90-min
                                                 # run must survive a Ctrl-C.
     queue = {k: v for k, v in ck.items() if v["disposition"] != "MIGRATE"}
-    save(root, QUEUE, queue)
+    save(root, qname, queue)
 
     print(f"\n{'disposition':16} count")
     for k, v in tally.most_common():
         print(f"{k:16} {v}")
     auto = tally['MIGRATE']; hard = sum(tally.values()) - auto
     print(f"\nSPLIT this run: {auto} automatable / {hard} to the human queue")
-    print(f"escalation queue: {len(queue)} files -> tools/stream-instruments/{QUEUE}")
-    print(f"checkpoint:       {len(ck)}/{len(files)} -> tools/stream-instruments/{CHECKPOINT}")
+    # RULING-205 s3 conformance: report COMPOSITION, never a single figure.
+    print(f"\nCOMPOSITION (RULING-205 s3): auto={auto} · escalated={hard} "
+          f"(of which abstentions={tally['CANNOT-GRADE']}, loop-failures={tally['LOOP-FAILED']})")
+    print(f"escalation queue: {len(queue)} files -> tools/stream-instruments/{qname}")
+    print(f"checkpoint:       {len(ck)}/{len(files)} -> tools/stream-instruments/{ckname}")
     return 0
 
 
