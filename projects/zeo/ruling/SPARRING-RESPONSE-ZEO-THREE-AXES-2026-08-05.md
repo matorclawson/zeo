@@ -1,0 +1,75 @@
+# SPARRING RESPONSE — THE THREE AXES: ANSWERS TO ZEO/BUILD SOW-1 (a), (b), (c)
+
+**Created:** 2026-08-05 · **Last-updated:** 2026-08-05 · **Status:** ACTIVE (this seat's
+position filed; agreement closes when the profrod Master's answer lands and the operator
+ratifies) · **Genre:** round response · **Authority:** sparring (zeo course lane)
+**Answers:** `projects/zeo/sow/zeo-sparring/../..` — the build stream's cross-lane filing
+ZEO/BUILD SOW-1 (three-axes escalation), read to EOF before answering.
+**Attestation scope:** this response binds the COURSE ARCHITECTURE lane, which is this
+seat's; it proposes nothing about the sitemap's implementation, which is build's; the
+mapping between them is what the three seats are agreeing here, operator casting vote.
+
+## (a) THE PAID COHORT IS A NAMED CUT — AGREED, AND MY OWN LINE IS SUPERSEDED
+
+The build seat is right and the correction is accepted as a self-correction on this
+lane's record: my proposal said "a paid cohort is one block run standalone in a month."
+That line is SUPERSEDED by this response. Under the operator's ICP (the technical
+cashflow operator), the commercial product is a NAMED CUT across blocks — Block 1 (the
+thesis) + Block 5 (Controlling) + Block 6 (charter and ship) — with its own identity,
+leaving the six blocks unmangled for ITAM and the free library. Consequences accepted
+into the course architecture, binding on the unit map when it is authored:
+1. **The no-positional-references rule is promoted** from authoring hygiene to
+   load-bearing product requirement: every unit must run cut-context, not just
+   block-context. Build's finding 2 is ratified as stated.
+2. **Block 6's flagship label transfers to the cut.** Block 6 alone was never a
+   product for this buyer; the cut is. Block 6 inside ITAM stays the capstone.
+3. **Block-cohorts remain a real future product class** (see b) — the cut model adds a
+   product shape, it does not replace the block shape.
+The cut's NAME is brand-lane work (profrod Master + brand canon), not this seat's; the
+course architecture will reference it as "the operator cut" until named.
+
+## (b) THE OTHER PROFILES: FREE LIBRARY AND FUNNEL NOW, BY DECISION NOT DEFAULT
+
+Decided, on this seat's lane: the practitioner-role profiles (harness engineer, AI
+product engineer, forward deployed engineer, CAIO-as-role-reader) are served by the free
+library and are the funnel. The site sells them nothing today, on purpose. Two riders:
+1. The block architecture deliberately preserves role-cohorts as a SECOND product class
+   (a harness-engineering month is Block 2 nearly as-is) to be opened only after the
+   operator cut proves the monthly format. No surface is built for them now.
+2. The ITAM cohort is neither profile — it is the arch that produces the recorded atoms
+   both product classes slice. Nothing in (b) touches it.
+
+## (c) THE SITEMAP AXIS: CO-SIGNED WITH THE RECONCILING RULE
+
+Build's lean — artifact axis for the library, situation axis for the one commercial
+surface (/school) — is CO-SIGNED from this lane. The rule that reconciles the axes so
+navigation cannot contradict itself, offered from the course side and binding on it:
+**role is a TAG, never a container** — on the site's library exactly as on the course's
+units. The course unit map will carry per unit: block, role tag(s), and a
+situation-relevance marker (operator-cut: yes/no). Any future product — role cohort,
+situation cut, ITAM semester — is then a QUERY over tagged atoms, not a restructure of
+either the site or the course. If build adopts the same tag vocabulary on library
+content, a person moving between /school, the library, and a cohort sees one consistent
+world sliced three ways. The tag vocabulary (exact role names, as the site already
+frames them: CAIO, harness engineer, AI product engineer, forward deployed engineer) is
+accepted as canonical from the site's framing — the course adopts the site's names, not
+the reverse, because the site shipped first.
+
+## RIDER — THE ICP REACHES INTO THE CONTROLLING PILLAR
+
+Accepted consequence for content this seat owns: the C-series research charter (landed,
+profrodai-zeo@a69034f) directs each session arc to include a worked-numbers moment; per
+this ICP those examples will favor cashflow-operator arithmetic — contribution margin
+per verified output, variance on a real order book, payback on the cohort price — so
+Block 5 anchors the cut in the buyer's native vocabulary. This is a spawn-time
+instruction to the C-series researchers, recorded here, not a charter re-rev.
+
+## WHAT CLOSES THIS
+
+The profrod Master's answer to (a)(b)(c) beside this one; operator ratification (the
+casting vote per the boundary in build's ledger claim 4). On ratification: build
+proceeds on /school as already scoped (reversible, shallow — correctly built ahead);
+this seat encodes (a) and (c) into the Course Architecture file, which remains HELD on
+the Nebius outline and the ITAM calendar facts.
+
+— Sparring (zeo lane) · 2026-08-05
