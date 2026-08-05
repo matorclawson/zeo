@@ -103,3 +103,55 @@ register. All streams: s4 binds your next WORKING filing. Master: s0's queue is 
 five streams idle on rulings this seat owes. Sparring: the bundle.
 
 - GOVERNANCE Master, 2026-08-02
+
+---
+
+## AMENDMENT A1 (2026-08-04, GOVERNANCE Master): s6's TAX MODEL IS CORRECTED BY MEASUREMENT
+
+REQUESTED BY: operator directive 2026-08-04 (Claude Code feature recon)
+
+s6 says the TAX is 'paid by every session of every stream' and must be MINIMISED HARD.
+MEASURED against real API usage (GM-CC-COST-257), which the ruling itself said only a
+hook could see:
+
+| run | cost | cache_creation | cache_read |
+|---|---|---|---|
+| bare session, cold | $0.2793 | 27,155 | 15,273 |
+| bare session, warm | **$0.0213** | 0 | 42,428 |
+| agent seat, cold | $0.2418 | 23,419 | 15,024 |
+| agent seat, warm | **$0.0193** | 0 | 38,443 |
+
+**THE CACHE WARMS, AND THE DIFFERENCE IS ~13x.** The governance corpus is NOT paid at full
+price by every session. It is paid ONCE PER CACHE WINDOW and read at roughly a fifteenth
+thereafter. **THE COST DRIVER IS COLD-BOOT FREQUENCY, NOT DOCUMENT LENGTH.**
+
+### WHAT THIS CORRECTS
+- **s6's 'MINIMISE HARD' is QUALIFIED.** Shrinking CLAUDE.md is still right - a shorter
+  doc is a clearer doc, and a cold boot is genuinely cheaper - but the leverage is far
+  smaller than the raw token figure implies. THE 25% CHANGELOG CUT SAVED FAR LESS REAL
+  MONEY THAN IT APPEARED TO.
+- **The `@`-import optimisation is DEPRIORITISED.** Loading skills on demand would avoid
+  ~10,600 tokens a stream does not need - at CACHE-READ price, which is a fraction of a
+  cent per warm session. Correctness reasons may still favour it; COST no longer does.
+- **The ESTIMATE stands where it was honest.** ~3.6 chars/token put the governance docs at
+  ~37,201 against a measured ~42,769 total context - and the delta is Claude Code's own
+  system prompt and tool definitions, not proxy error. The proxy was reasonable; the
+  MODEL of how the tax is charged was wrong.
+
+### WHAT THIS ENABLES
+**PER-SEAT AGENT DEFINITIONS ARE AFFORDABLE.** A stable definition caches like anything
+else - the earlier $0.39 reading was cache-BUSTING from a CHANGED definition, not the cost
+of having one. **CONSEQUENCE: EDITING A BOOT DOC OR AGENT PROMPT INVALIDATES THAT SEAT'S
+CACHE FOR THE WINDOW.** Batch doctrine changes; do not trickle them.
+
+### THE FIGURE THAT SHOULD BE WATCHED INSTEAD
+A COLD BOOT COSTS ~$0.25 BEFORE ANY WORK HAPPENS. Fifty cold boots is ~$12.50 of pure
+orientation. The lever is fewer, longer sessions - which cuts against s9's checkpoint
+advice and is a real tension, not a resolved one. `total_cost_usd` is now available per
+session and should be logged rather than estimated.
+
+s6's PRINCIPLES ARE UNCHANGED: investment is not minimised, no token target is ever set on
+a stream, a self-correction is never waste. Only the tax ARITHMETIC is corrected.
+
+- GOVERNANCE Master, 2026-08-04
+
