@@ -309,8 +309,75 @@ def classify_file(path, model_fn=ollama_api, tag="gemma4:latest", cap=CAP, prog=
     return None, f"gate never green after {cap} attempts; last: {feedback[:160]}"
 
 
+# ── TWO-PASS ABSTENTION (RULING-203 s2 floor) ────────────────────────────────
+# PAID: 111 classifications produced ZERO CANNOT-GRADE. The disposition exists in
+# the linter but nothing ever emits it - and under RULING-201 s3 it is the only
+# verdict with no repair path, so a model reaching for the answer that ENDS the
+# interaction will never volunteer it. Abstention cannot be prompted into
+# existence; it has to be DERIVED.
+#
+# The mechanism: ask the SAME RULE from both sides at temperature 0. A document
+# whose work-state is real answers consistently. A document that is genuinely
+# two-readable FLIPS - and that flip IS the uncertainty, measured rather than
+# self-reported. Neither framing is biased toward an outcome: both carry the
+# identical A1 test and the identical four dispositions; only the question's
+# direction differs.
+SYSTEM_INVERTED = SYSTEM.replace(
+    "You classify archive documents for a corpus migration.",
+    "You classify archive documents for a corpus migration.\n\n"
+    "APPROACH THIS FROM THE REFERENCE SIDE: your first question is whether this\n"
+    "document is REFERENCE MATERIAL - a spec, plan, brief, design resolution or\n"
+    "decision record. Only if it is NOT reference material, and it asserts\n"
+    "something that already happened, is it a work record."
+)
+
+
+def classify_two_pass(path, model_fn=ollama_api, tag="gemma4:latest", cap=CAP, prog=None):
+    """Two framings, one rule. Returns (verdict, detail).
+
+    AGREEMENT      -> that disposition, sentence from pass A.
+    DISAGREEMENT   -> CANNOT-GRADE, carrying BOTH readings as its ground. This is
+                      terminal and escalates (RULING-201 s3) - it is never retried,
+                      because a third ask produces a third guess, not a verdict.
+    Either pass failing its own loop -> that failure, unchanged.
+    """
+    doc = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    a, da = _one_pass(doc, SYSTEM, model_fn, tag, cap, prog, "A")
+    if a is None:
+        return None, f"pass A: {da}"
+    b, db = _one_pass(doc, SYSTEM_INVERTED, model_fn, tag, cap, prog, "B")
+    if b is None:
+        return None, f"pass B: {db}"
+    if a["disposition"] == b["disposition"]:
+        a["passes"] = "A==B"
+        return a, f"both passes {a['disposition']} ({da}; {db})"
+    return ({"disposition": "CANNOT-GRADE",
+             "span": a.get("span"),
+             "sentence": a.get("sentence"),
+             "reading_a": a["disposition"], "reading_b": b["disposition"],
+             "sentence_b": b.get("sentence"), "passes": "A!=B"},
+            f"DISAGREEMENT A={a['disposition']} B={b['disposition']} -> abstain, escalates")
+
+
+def _one_pass(doc, system, model_fn, tag, cap, prog, label):
+    feedback = ""
+    for attempt in range(1, cap + 1):
+        prompt = doc if not feedback else (
+            f"{doc}\n\n--- YOUR LAST ANSWER WAS REJECTED ---\n{feedback}\nTry again.")
+        raw = model_fn(system, prompt, tag)
+        verdict, err = lint_verdict(raw, doc)
+        if err:
+            feedback = err
+            if prog and attempt < cap:
+                prog.note(f"pass {label} attempt {attempt}: {err[:60]}")
+                prog.start(f"  [pass {label} retry {attempt + 1}/{cap}]", keep_base=True)
+            continue
+        return verdict, f"pass {label} attempt {attempt}"
+    return None, f"gate never green after {cap} attempts"
+
+
 # ---------------------------------------------------------------- eval harness
-def run_eval(manifest_path, model_fn=ollama_api, tag="gemma4:latest"):
+def run_eval(manifest_path, model_fn=ollama_api, tag="gemma4:latest", two_pass=False):
     """RULING-201 s4: no fleet pass until the classifier reproduces ALL ten
     labelled dispositions, INCLUDING both CANNOT-GRADEs as CANNOT-GRADE.
 
@@ -343,7 +410,8 @@ def run_eval(manifest_path, model_fn=ollama_api, tag="gemma4:latest"):
             rows.append((case["path"], case["expect"], "SHA-DRIFT", "label void"))
             continue
         t = time.time()
-        verdict, detail = classify_file(p, model_fn=model_fn, tag=tag, prog=prog)
+        fn = classify_two_pass if two_pass else classify_file
+        verdict, detail = fn(p, model_fn=model_fn, tag=tag, prog=prog)
         el = time.time() - t
         spent.append(el)
         got = verdict["disposition"] if verdict else "LOOP-FAILED"
@@ -366,12 +434,14 @@ def main():
     ap.add_argument("--eval", metavar="MANIFEST")
     ap.add_argument("--classify", nargs="*", metavar="FILE")
     ap.add_argument("--model", default="gemma4:latest")
+    ap.add_argument("--two-pass", action="store_true",
+                    help="derive abstention from disagreement between two framings")
     a = ap.parse_args()
     if a.eval:
-        return run_eval(a.eval, tag=a.model)
+        return run_eval(a.eval, tag=a.model, two_pass=a.two_pass)
     if a.classify:
         for f in a.classify:
-            v, d = classify_file(f, tag=a.model)
+            v, d = (classify_two_pass if a.two_pass else classify_file)(f, tag=a.model)
             if v:
                 print(f"{v['disposition']:13} {pathlib.Path(f).name}  ({d})")
                 print(f"              SENTENCE: {v['sentence'][:150]}")
