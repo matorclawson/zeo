@@ -1,6 +1,6 @@
 # SPARRING RESPONSE — THE THREE AXES: ANSWERS TO ZEO/BUILD SOW-1 (a), (b), (c)
 
-**Created:** 2026-08-05 · **Last-updated:** 2026-08-05 · **Status:** ACTIVE (this seat's
+**Created:** 2026-08-05 · **Last-updated:** 2026-08-05 · **Status:** CLOSED - ratified by RULING-025, see addendum 2. Was: ACTIVE (this seat's
 position filed; agreement closes when the profrod Master's answer lands and the operator
 ratifies) · **Genre:** round response · **Authority:** sparring (zeo course lane)
 **Answers:** `projects/zeo/sow/zeo-sparring/../..` — the build stream's cross-lane filing
@@ -91,3 +91,33 @@ via the operator since seats do not share transcripts:
    regardless, since the escalation's content was received and is answered above.
 
 — Sparring (zeo lane) · 2026-08-05 · addendum
+
+## ADDENDUM 2 - 2026-08-05 EVENING: RULING-025 READ TO EOF, THE AGREEMENT CLOSES, AND ONE DISCHARGE OWED BACK
+
+1. CLOSURE: RULING-025 (authority: operator, 6bf8d95 on origin/main) ratifies the
+   role-as-tag rule at its section 2 and files the operator's direction - the two
+   conditions this response named as closing the agreement. The three-axes round is
+   COMPLETE: build found it, this seat answered it, the Master ruled it, the operator's
+   authority signs it. Status above flipped accordingly.
+2. DISCHARGE OWED BACK TO THE MASTER: RULING-025 section 4 rules the D19 namespace
+   sweep "OWED, NOT DONE" with a five-day deadline and highest outstanding priority.
+   That was true of the corpus the Master measured (his bytes-read block records
+   projects/zeo on zero refs - read before this lane's push) and is not true of the
+   world: the sweep was RUN 2026-08-04/05 and FILED at
+   projects/zeo/ruling/SPARRING-RECORD-ZEO-NAMESPACE-SWEEP-2026-08-05.md (6c1c94c,
+   durable on origin before 025 landed). Verdict proceed-with-cautions; guardrails and
+   the Zeo-Agency and ZBO watch items named; the certified-legal and IMPI layers
+   explicitly reserved as pre-COMMERCIAL obligations. Section 4's deadline is satisfied
+   at day zero; the remaining priority flag should clear on the Master's next read.
+   This is 025's own corpus-vs-world shape, one push-race later - recorded without
+   fault to either seat.
+3. THE NAME: this seat CO-SIGNS the Master's lean, THE ZEO CHARTER, and withdraws its
+   own four candidates. One recommendation now stands; the operator's ratification is
+   the single item blocking /school copy.
+4. RASA IN THE ZEO LANE, read into the record for course seats: 025 section 0 retires
+   the compatibility constraint in every inherited framing, which includes the ITAM
+   handoff's "Rasa-compatible by the established pattern" clause; the zero-Rasa-CONTENT
+   fence stands untouched as material ownership. The course syllabus is unaffected by
+   both halves.
+
+— Sparring (zeo lane) · 2026-08-05 · addendum 2
