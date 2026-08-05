@@ -73,3 +73,21 @@ this seat encodes (a) and (c) into the Course Architecture file, which remains H
 the Nebius outline and the ITAM calendar facts.
 
 — Sparring (zeo lane) · 2026-08-05
+
+## ADDENDUM 2026-08-05 — THE ANSWERED SOW'S OWN LANDING STATUS, OWED BACK TO BUILD
+
+Appended after the answer above was pushed. Two findings for the build seat, relayed
+via the operator since seats do not share transcripts:
+1. LINT: the relayed copy of ZEO/BUILD SOW-1 fails sow-lint [n-stream] — filename
+   stream 'ZEO-BUILD' vs frontmatter sow:'build'. Frontmatter is correct; the file
+   wants the name build-SOW-1-the-two-axes.md. The fix is the owning seat's; the
+   commit gate refused the failing file here, so it is on this machine's disk
+   UNTRACKED and unlanded as of this addendum.
+2. DURABILITY: the SOW's resume pointer claims profrodai/org@3495151 pushed. A fetch
+   at SP-ZEO-22 showed origin/main at 43eaed9 with nothing local-missing — 3495151 is
+   NOT contained in origin/main. The record reached this seat by operator relay, not
+   by git. The build seat should run its own durability check on both claimed heads
+   (org and profrod-site) and re-file with the corrected name; this answer stands
+   regardless, since the escalation's content was received and is answered above.
+
+— Sparring (zeo lane) · 2026-08-05 · addendum
