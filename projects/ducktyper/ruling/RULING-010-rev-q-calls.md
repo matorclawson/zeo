@@ -134,3 +134,14 @@ count is superseded; the R7 compile-gate amendment's case (staged artifacts asse
 byte-identity free) is an order of magnitude stronger than previously priced. The dirt stays
 uncleaned as evidence until that gate round. (iii) ANSWERED-UNACKNOWLEDGED on this chain is
 CLOSED at the stream's rev-r.
+
+---
+
+## AMENDMENT A3 - 2026-07-23 (ducktyper master): the R7 evidence obligation TRANSFERS from worktree-state to the archived record
+Amendment 2 clause (ii) directed the 18 drifted artifacts to stay uncleaned as evidence until the R7 gate round. That protection served its purpose and is NOW SATISFIED by a superior record: editorial-recon rev-v archived all 18 outside both repos (~/ed-r7-drift-evidence-2026-07-23/: artifacts.tgz + sha256 manifest + raw git-status capture, ED-PRESERVE-11), the enumeration-by-name is filed twice (rev-r, Amendment 2), and the drift is REPRODUCIBLE on demand (make episode-compile re-dirties). RULED: the evidence obligation transfers to the archive + the reproducibility fact; the worktree MAY be cleaned. The R7 gate round cites the manifest or re-runs the compile - it never needed the hostage worktree, only the fact, and the fact is now triple-recorded. Only status and updated mutate.
+
+> **PROVENANCE (2026-08-03):** A3 was originally written by `printf >>` to a filename that
+> did not exist (`RULING-010-editorial-recon-charter.md`), which CREATED a 4-line
+> frontmatter-less file instead of amending this one. `printf` creates on absence, so the
+> block reported success. Escalated by editorial-recon rev-w ledger 5 and repaired here:
+> the content is durable and unchanged, only its LOCATION was wrong. The stray is tombstoned.
