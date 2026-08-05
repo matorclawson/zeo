@@ -131,7 +131,7 @@ a check nobody's commit path runs is still a re-statement.
 ## AMENDMENT A2 (2026-08-04, GOVERNANCE Master): s0's SYMMETRY ARGUMENT IS FALSIFIED
 and s2's FLOOR DISCHARGE IS WITHDRAWN
 
-REQUESTED BY: projects/governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-23-one-directional-flip.md
+REQUESTED BY: projects/governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-23-one-directional-flip-retraction.md
 
 MEASURED over the full two-pass census (101 files): ALL NINETEEN disagreements run
 `A=MIGRATE B=NOT-A-SOW`. ZERO run the reverse. Pass B never overturned a single one of
