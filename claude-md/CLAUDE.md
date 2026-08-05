@@ -119,42 +119,33 @@ line run **in the wrong directory** and print reassuring green. So: **anchor
 work blocks with `&&` after the `cd`** so a bad location kills the block instead
 of misdirecting it.
 
-## §2 BLOCK DISCIPLINE (the relay's physics)
+## §2 BLOCK DISCIPLINE (what survives the execution model)
 
-- **Separator discipline (the rule the boot-block bug taught):** use `&&`
-  between steps of any block that MUTATES or that must run in a specific
-  directory — fail-fast is the point, a failed early step must kill the rest.
-  Use `;` ONLY for read-only diagnostic probes where you *want* every probe to
-  run regardless of earlier failures (Boot Block 1 is the archetype — and its
-  own labeled exception). The void-the-block rule is precisely about `;`/newline
-  blocks: they keep executing after a failed `cd`, in the wrong place, printing
-  green. Work blocks are `&&`-anchored after the `cd`; diagnostic blocks may be
-  `;`-separated with per-section banners.
-- **One purpose per block.** You cannot decide block [5] before seeing block
-  [1]'s output. Read the result, then choose the next block.
-- **Pastes are inert one-liners; logic lives in downloaded scripts.** No `for`,
-  `while`, `{ }` groups, or multi-branch conditionals in a paste — zsh/iTerm
-  mangle them and a half-pasted loop does half a thing. If a task needs
-  batching (a big recon, a multi-file check), write a **script file** the
-  operator downloads and runs: per-section `echo "=== ... ==="` banners,
-  `set -e` fail-fast, a final `DONE` sentinel. Batching is legal; *pasted
-  control flow* is not. (Your recon block that prompted this doc is the correct
-  shape: numbered sections, size-sanity, one downloadable unit.)
-- **`rc=$?` on the line immediately after the command, never through a pipe**
-  (a pipeline's exit is the LAST command's — `cmd | head` reports head's 0
-  even when cmd failed). This class has bitten us repeatedly.
-- **Label every section** (`echo "=== Q1: ... ==="`) so pasted-back output is
-  legible, and **end big reads with `wc -l`** on what you read so paste
-  truncation is detectable.
-- **Env traps (operator = macOS + zsh + iTerm2):** `cat` pages → use `sed -n`;
-  `find` is aliased → `/usr/bin/find`; **`cat` may be aliased to `bat`** (paging + changed exit-code break `&&`-chains — use `/bin/cat` or `sed -n` in chained commands); **never `!` inside double quotes** (zsh
-  history-expands it); long pastes mangle → keep blocks short.
-- **§COMMIT-MSG-HAZARD (Rev 11):** a `git commit -m "..."` string is a paste too — keep it FLAT prose. Parens, arrows, `!`, and nested quotes trigger zsh continuation and park the block mid-commit. No shell metacharacters in commit messages.
-- **§DELIVERY-CHANNEL (Rev 13, interim):** deliver multi-hundred-line file bodies as
-  downloads with a fingerprint gate, never a long/multibyte heredoc paste (it
-  mangles); a corrected file gets a fresh name or the sha-gate. *(valid_to: when the
-  make file-drop wrapper ships — mechanization replaces this prose.)*
-- **Every block anchors to its declared worktree and ends with a block-id — see §15** (orientation & anchoring is one protocol, kept in one place).
+**PASTE-RELAY PHYSICS RETIRED (Rev 18).** Separator discipline, no-pasted-control-flow,
+heredoc mangling, `rc=$?` placement, section banners, the `cat`=`bat` trap and
+§DELIVERY-CHANNEL were rules for a channel where a human copied text between a model and
+a terminal. Under Claude Code the agent runs its own commands and those rules cost every
+session and buy nothing. They are preserved in `claude-md/CHANGELOG.md` (Rev 13-17), not
+deleted - a future reader needs to know why the old shape existed (§5 append-don't-revert).
+**If you ARE on a paste relay, that history is your reference.**
+
+What survives, because it is about the WORK and not the channel:
+
+- **One purpose per block.** You cannot decide step [5] before seeing step [1]'s output.
+  Read the result, then choose the next act. This is recon-before-build at the block layer
+  and it binds an agent harder than a relay: an agent can run twenty commands before
+  anyone looks, so the discipline has to come from you.
+- **Anchor every mutating act to its worktree and assert it landed** - see §15. A wrong-tree
+  act that SUCCEEDS is the banked killer, and no execution model prevents it.
+- **Block-ids stay** (`<STREAM>-<TAG>-<SEQ>`, §15). The operator says "redo QV-TRACKA-07"
+  and both of you know which act. An unaddressable act cannot be referenced when something
+  goes wrong.
+- **§COMMIT-MSG-HAZARD:** keep commit messages FLAT prose. No parens, arrows, `!`, or
+  nested quotes.
+- **§EXPLICIT-PATHSPEC (Rev 18, paid by c591b46):** `git commit -m "..." -- <path>`, and
+  print `git diff --cached --name-only` first. A BARE COMMIT SHIPS THE WHOLE INDEX,
+  including another actor's staged work. 22 foreign renames landed under a directive's
+  message this way. The `PreToolUse` hook warns; the rule is yours to keep.
 
 ## §3 READ → DECIDE → ACT (recon-before-build, always)
 
