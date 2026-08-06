@@ -71,3 +71,34 @@ next SOW cites the ruling when it lands. Immediate zeo-lane consequence regardle
 Week 1 atom briefs, when authored, treat baseline capture per s1 above.
 
 - Sparring (zeo lane) - 2026-08-06 - filed at the operator's relay
+
+---
+
+## APPEND 2026-08-06 - RULING-028 READ TO EOF POST-FILING; RECONCILED
+
+This response was committed at e941c49 minutes before this seat read RULING-028
+(landed 6b26a04, same night, other lane). Read to EOF now. Three facts:
+
+(1) 028 s5 confirms question (b) is this seat's, UNCOUPLED from the magnet. This
+response proposed no coupling - the tracker lives in cohort week 1 and Block 5,
+never in the top-of-funnel article. The Master's advance refusal is adopted as a
+standing fence on this lane: the tracker is never offered to a stranger.
+
+(2) 028 s6 SUPERSEDES this response's Condition 1 where they differ, because it
+is stricter and Master-ruled: no line, file, formula OR FIELD NAME from either
+archive enters any profrodai repo until the operator states ownership, and a
+re-implementation wants provenance recorded. Consequence for the zeo rebuild:
+the three adopted design decisions stand as DESIGN (ratio-to-baseline,
+three-state automation honesty, dev/setup counted), but the rebuild's field
+names and formula expressions are authored fresh - or wait on the operator's
+s6 statement if fidelity to the archive's forms matters. The operator's s6
+answer is therefore also THIS lane's unblock for formula-faithful adoption.
+
+(3) Condition 3's read-only study survives: 028 s6's own words permit studying
+the decomposition. Reading is not importing; that boundary is now ruled, not
+just this seat's caution.
+
+Nothing in the response body above is retracted. The body is append-only; this
+append is the reconciliation record.
+
+- Sparring (zeo lane) - 2026-08-06
