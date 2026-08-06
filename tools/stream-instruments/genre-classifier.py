@@ -351,7 +351,8 @@ SYSTEM_INVERTED = SYSTEM.replace(
 )
 
 
-def classify_two_pass(path, model_fn=ollama_api, tag="gemma4:latest", cap=CAP, prog=None):
+def classify_two_pass(path, model_fn=ollama_api, tag="gemma4:latest", cap=CAP, prog=None,
+                      swap=False):
     """Two framings, one rule. Returns (verdict, detail).
 
     AGREEMENT      -> that disposition, sentence from pass A.
@@ -371,12 +372,22 @@ def classify_two_pass(path, model_fn=ollama_api, tag="gemma4:latest", cap=CAP, p
     Either pass failing its own loop -> that failure, unchanged.
     """
     doc = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
-    a, da = _one_pass(doc, SYSTEM, model_fn, tag, cap, prog, "A")
-    if a is None:
-        return None, f"pass A: {da}"
-    b, db = _one_pass(doc, SYSTEM_INVERTED, model_fn, tag, cap, prog, "B")
-    if b is None:
-        return None, f"pass B: {db}"
+    # RULING-205 A2: the ORDER-SWAP test. `swap` runs the REFERENCE framing first
+    # and the work-state framing second. If the disagreement set or its direction
+    # tracks WHICH FRAMING RUNS SECOND, the effect is order/severity; if the same
+    # files disagree either way, it is document-anchored. A1's labels stay bound
+    # to the FRAMING, not the slot, so the directionality tally stays comparable
+    # across both runs - swapping the labels too would have hidden the answer.
+    first_sys, first_lbl = (SYSTEM_INVERTED, "B") if swap else (SYSTEM, "A")
+    second_sys, second_lbl = (SYSTEM, "A") if swap else (SYSTEM_INVERTED, "B")
+    first, d1 = _one_pass(doc, first_sys, model_fn, tag, cap, prog, first_lbl)
+    if first is None:
+        return None, f"pass {first_lbl}: {d1}"
+    second, d2 = _one_pass(doc, second_sys, model_fn, tag, cap, prog, second_lbl)
+    if second is None:
+        return None, f"pass {second_lbl}: {d2}"
+    a, da = (second, d2) if swap else (first, d1)
+    b, db = (first, d1) if swap else (second, d2)
     if a["disposition"] == b["disposition"]:
         a["passes"] = "A==B"
         return a, f"both passes {a['disposition']} ({da}; {db})"
@@ -406,7 +417,7 @@ def _one_pass(doc, system, model_fn, tag, cap, prog, label):
 
 
 # ---------------------------------------------------------------- eval harness
-def run_eval(manifest_path, model_fn=ollama_api, tag="gemma4:latest", two_pass=False):
+def run_eval(manifest_path, model_fn=ollama_api, tag="gemma4:latest", two_pass=False, swap=False):
     """RULING-201 s4: no fleet pass until the classifier reproduces ALL ten
     labelled dispositions, INCLUDING both CANNOT-GRADEs as CANNOT-GRADE.
 
@@ -439,8 +450,10 @@ def run_eval(manifest_path, model_fn=ollama_api, tag="gemma4:latest", two_pass=F
             rows.append((case["path"], case["expect"], "SHA-DRIFT", "label void"))
             continue
         t = time.time()
-        fn = classify_two_pass if two_pass else classify_file
-        verdict, detail = fn(p, model_fn=model_fn, tag=tag, prog=prog)
+        if two_pass:
+            verdict, detail = classify_two_pass(p, model_fn=model_fn, tag=tag, prog=prog, swap=swap)
+        else:
+            verdict, detail = classify_file(p, model_fn=model_fn, tag=tag, prog=prog)
         el = time.time() - t
         spent.append(el)
         got = verdict["disposition"] if verdict else "LOOP-FAILED"
@@ -465,12 +478,14 @@ def main():
     ap.add_argument("--model", default="gemma4:latest")
     ap.add_argument("--two-pass", action="store_true",
                     help="derive abstention from disagreement between two framings")
+    ap.add_argument("--swap", action="store_true",
+                    help="RULING-205 A2: run the REFERENCE framing FIRST (order-swap test)")
     a = ap.parse_args()
     if a.eval:
-        return run_eval(a.eval, tag=a.model, two_pass=a.two_pass)
+        return run_eval(a.eval, tag=a.model, two_pass=a.two_pass, swap=a.swap)
     if a.classify:
         for f in a.classify:
-            v, d = (classify_two_pass if a.two_pass else classify_file)(f, tag=a.model)
+            v, d = (lambda x: classify_two_pass(x, tag=a.model, swap=a.swap)) (f) if a.two_pass else classify_file(f, tag=a.model)
             if v:
                 print(f"{v['disposition']:13} {pathlib.Path(f).name}  ({d})")
                 print(f"              SENTENCE: {v['sentence'][:150]}")

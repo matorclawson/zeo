@@ -33,10 +33,15 @@ gc = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(gc)
 # ledger cited it as a re-derivation check. A two-pass run would have silently
 # overwritten the evidence a committed claim rests on. Artifacts are now named
 # PER MODE so the two runs cannot collide, and each is committed as evidence.
-CHECKPOINT = {False: "migration-checkpoint.json",
-              True:  "migration-checkpoint-twopass.json"}
-QUEUE = {False: "migration-escalations.json",
-         True:  "migration-escalations-twopass.json"}
+# Keys: (two_pass, swap). PAID TWICE - once before the two-pass census, once
+# before the swap: a new mode reusing an old artifact name silently destroys the
+# evidence a COMMITTED ledger cites. Every mode owns its own filenames.
+CHECKPOINT = {(False, False): "migration-checkpoint.json",
+              (True,  False): "migration-checkpoint-twopass.json",
+              (True,  True):  "migration-checkpoint-twopass-swapped.json"}
+QUEUE = {(False, False): "migration-escalations.json",
+         (True,  False): "migration-escalations-twopass.json",
+         (True,  True):  "migration-escalations-twopass-swapped.json"}
 
 # RULING-098 s3: the RUN is the 106 pre-schema files in 16 named ducktyper stream
 # dirs. The 173 Class-A files in MIXED dirs are a FINDING (SOW-18 s4), not this
@@ -93,6 +98,8 @@ def main():
     ap.add_argument("--limit", type=int, default=0, help="stop after N files")
     ap.add_argument("--resume", action="store_true")
     ap.add_argument("--model", default="gemma4:latest")
+    ap.add_argument("--swap", action="store_true",
+                    help="RULING-205 A2: reference framing FIRST (order-swap test)")
     ap.add_argument("--two-pass", action="store_true",
                     help="RULING-205 s1: the RUN's mode. Abstention is DERIVED from "
                          "disagreement between two symmetric framings; ~2x runtime.")
@@ -109,14 +116,18 @@ def main():
             n = sum(1 for f in files if f.parent.name == d_)
             print(f"   {n:>3}  {d_}")
         return 0
-    ckname, qname = CHECKPOINT[a.two_pass], QUEUE[a.two_pass]
+    if a.swap and not a.two_pass:
+        print("--swap requires --two-pass", file=sys.stderr); return 2
+    key = (a.two_pass, a.swap)
+    ckname, qname = CHECKPOINT[key], QUEUE[key]
     ck = load(root, ckname, {}) if a.resume else {}
     todo = [f for f in files if str(f.relative_to(root)) not in ck]
     if a.limit:
         todo = todo[:a.limit]
 
     mode = ("CENSUS (writes nothing)" if a.census else "MIGRATE") + \
-           (" · TWO-PASS (RULING-205)" if a.two_pass else " · single-pass")
+           (" · TWO-PASS (RULING-205)" if a.two_pass else " · single-pass") + \
+           (" · SWAPPED ORDER (A2)" if a.swap else "")
     print(f"worklist: {len(files)} Class-A in {len(RUN_DIRS)} chartered dirs "
           f"| done already: {len(ck)} | this run: {len(todo)} | mode: {mode}",
           file=sys.stderr, flush=True)
@@ -128,13 +139,15 @@ def main():
         eta = f"  ~{sum(spent)/len(spent)*(len(todo)-i+1)/60:.0f}m left" if spent else ""
         prog.start(f"[{i}/{len(todo)}] {f.name[:46]:46}{eta}")
         t = time.time()
-        fn = gc.classify_two_pass if a.two_pass else gc.classify_file
-        verdict, detail = fn(f, tag=a.model, prog=prog)
+        if a.two_pass:
+            verdict, detail = gc.classify_two_pass(f, tag=a.model, prog=prog, swap=a.swap)
+        else:
+            verdict, detail = gc.classify_file(f, tag=a.model, prog=prog)
         disp = verdict["disposition"] if verdict else "LOOP-FAILED"
         rec = {"disposition": disp, "detail": detail,
                "sentence": verdict.get("sentence") if verdict else None,
                "span": verdict.get("span") if verdict else None,
-               "mode": "two-pass" if a.two_pass else "single-pass"}
+               "mode": ("two-pass-swapped" if a.swap else "two-pass") if a.two_pass else "single-pass"}
         if verdict and verdict.get("passes"):
             rec["passes"] = verdict["passes"]
             rec["reading_a"] = verdict.get("reading_a")
