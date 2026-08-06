@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: projects/ducktyper/sow/sfx-vault/SFX-VAULT-SOW-17-merged-red-fixtures-and-sidecar.md
 created: 2026-08-03
-updated: 2026-08-03
+updated: 2026-08-03 (A1 appended)
 landing_commit: self
 binds: [spoken-bubble]
 genre: ruling
@@ -92,3 +92,42 @@ slots should be repositioned closer to the character. All are the implementing s
 bounded by §4's four conditions and judged by §6's contact sheet.
 
 — filed by the DUCKTYPER/GOVERNANCE Master on the operator's authority, 2026-08-03
+
+---
+
+## AMENDMENT A1 (2026-08-03) — `TAIL_H` IS A TWO-FILE CONSTANT WITH NO CHECK, AND YOU ARE ABOUT TO CHANGE WHAT DERIVES FROM IT
+
+**MEASURED, exact-anchored (`DT-TAILH-EXACT-497`):**
+- `packages/core/src/bubblePlacementUtils.ts:80` — `const TAIL_H = 46` (the PLACER)
+- `packages/comic-primitives/src/organicBubbleGeometry.ts:199` — `export const TAIL_H = 46` (the RENDERER)
+
+**They agree at 46 today. The risk is LATENT, not live** — and §4.1 of this ruling directs you to
+make reach a constraint on placement, which means touching `TAIL_REACH = TAIL_H + 10`.
+
+**THE FAILURE MODE, stated concretely:** change `TAIL_H` in the placer and not the renderer, and the
+placer computes reach against one value while the renderer draws against another. A bubble placed
+at exactly max reach then **renders detached** — the precise defect this ruling exists to prevent,
+introduced by the fix for it.
+
+**RULED: any change to `TAIL_H` or `TAIL_REACH` touches BOTH files in ONE commit, and the proof is a
+render, not a number.** The two constants agreeing in a diff proves nothing about what the renderer
+draws; §6's contact sheet is the verdict.
+
+**AND THE SYNC COMMENT IS ALREADY STALE.** `bubblePlacementUtils.ts:78` reads *"must stay in sync
+with animated-comic's SpeechBubble.tsx TAIL_H"* — **`animated-comic` is not a package in this repo**;
+`grep` on `packages/*/src/SpeechBubble.tsx` returns nothing for a `TAIL_H` declaration. A sync
+comment naming a moved package is worse than no comment: it sends a careful reader to a file that
+does not exist and they conclude there is nothing to check. **Correct the comment to name
+`comic-primitives/src/organicBubbleGeometry.ts` when you touch the constant** — a one-line fix in
+the commit that changes it.
+
+`:74` carries the same shape for the character size factors (*"must stay in sync with
+animated-comic's ComicSlideCore.tsx"*) — same stale package name, same treatment, not this ruling's
+scope to fix.
+
+**PROVENANCE:** this pair is **cluster D** of Sparring's sync-contract census (`SP-SYNC-CENSUS-02`,
+2026-08-04) — twelve clusters of unchecked cross-file syncs, one of which already cost a red trunk.
+`RULING-208` §3 puts the enforcing lint at the commit path. Until that ships, **this amendment is
+the only thing standing between you and a two-file constant with no gate.**
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-03
