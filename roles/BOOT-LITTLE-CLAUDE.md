@@ -42,7 +42,18 @@ have been necessary. The rule is now cheaper to follow than to skip. There is no
 
 ## 2 - THE BOARD SHOWS YOUR STREAM, AND YOUR OPEN QUESTIONS
 
-    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/org
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 That regenerates STATE.md at the sows root: every stream, its latest SOW, status, and the fleet s
 OPEN QUESTIONS. Use it to see whether YOUR ruling-request is still open, or was ANSWERED and you
@@ -52,7 +63,18 @@ is true. NEVER cite a board row as proof in a SOW. Walk the chain.
 ## 3 - WHERE THINGS LIVE, AND WHERE YOUR OUTPUT GOES
 Sows repo (host ENG-UK-0006) - you are almost certainly NOT in it:
 
-    /Users/riverar/repos/profrodai/sovereignagents/org
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 - `roles/`      - FLEET-WIDE. This file, BOOT-MASTER.md, BOOT-SPARRING.md. One per role.
 - `authoring/`  - FLEET-WIDE. The authoring skills. READ sow-authoring-SKILL.md BEFORE you file.

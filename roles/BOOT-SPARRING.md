@@ -41,11 +41,33 @@ Your audit method is SAMPLED DESCENT; these say WHERE to descend, never WHAT is 
 ## 2 - YOUR FIRST ACT: READ THE BOARD, DO NOT REBUILD IT
 The sows repo is at (host ENG-UK-0006), and you are almost certainly NOT in it:
 
-    /Users/riverar/repos/profrodai/sovereignagents/org
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 `sow-lint` is a uv tool ON PATH (v0.5.0). No repo, no cd, no uv, no flags. From anywhere:
 
-    sow-lint --board /Users/riverar/repos/profrodai/sovereignagents/org
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 It regenerates STATE.md whole from every SOW s frontmatter and prints the fleet s shape: open
 questions, ruled-but-maybe-unread, ungraded streams. It grades THIS document s currency first.
