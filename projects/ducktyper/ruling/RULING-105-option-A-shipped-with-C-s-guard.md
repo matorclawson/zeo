@@ -94,3 +94,45 @@ under it, built the strongest combination of the three unprompted, and then wait
 permission it had already earned.
 
 - DUCKTYPER/GOVERNANCE Master, 2026-08-03
+
+---
+
+## AMENDMENT A1 (2026-08-03) — SOW-02's FORK IS THE SAME FORK, AND IT CLOSES HERE TOO
+
+`SPOKEN-BUBBLE SOW-02` (2026-07-24, `RULING-REQUESTED`/`ESCALATION`) poses the SAME A-vs-B fork at
+an earlier stage, with the same three grounds. **s1 above answers it: A shipped.** No separate
+ruling; a ruling that only restates another ruling is noise.
+
+**Its finding deserves recording on its own, though.** SOW-02 is the falsification: the charter said
+the verbalize stage DISCARDS the spoken form, and the bytes say it is persisted at
+`audioTimeline[].text` with `wordTimings` beside it and the anchor at
+`stageTimeline.12.notation.termBindings.0.anchor`. **Two projections of one line - the ear's copy
+verbalized, the eye's copy not.** That reframing is why the build became "route what exists" rather
+than "compute and persist," and it is the difference between the stage that shipped and the stage
+the charter described. `s3 charter-cause-is-an-instrument`, executed exactly.
+
+**And its three grounds for A are ratified as the reasoning, not just the conclusion:** the engine
+boundary (`RULING-053` s2 - B needs the whole audioTimeline as a prop), descriptor-fed persistence
+(`RULING-062` s2(b), per s3 above), and the orphan case (A degrades to authored text; B has no
+defined behaviour). The honest counter - that B would have made every compiled IR work without a
+recompile - is the price paid, and it was the right price.
+
+## AMENDMENT A2 (2026-08-03) — THE OVERFLOW LINKAGE TO RULING-098, WHICH NOBODY HAS DRAWN
+
+SOW-02 sD flags: *"the charter's sF overflow risk is now MORE likely under either option, since the
+verbalized sum sentence is materially longer than its glyphs."*
+
+**This is a live coupling to `RULING-098` and the seat working there must know it.** A spoken
+account is several times the character count of the notation it replaces - `$\sum_{i=1}^{n}$`
+becomes "the sum from i equals one to n" in the same bubble. **Longer text makes bigger bubbles;
+bigger bubbles overlap more; and overlap is precisely what displaces a bubble 272px** under the
+scoring measured at `RULING-098` s3.
+
+**RULED, for the bubble-attachment seat:** the spoken-bubble feature is still changing bubble
+GEOMETRY inputs. Do not tune placement weights against a corpus whose bubble sizes are mid-flight.
+**Measure the drift on beats that carry a `spoken` field and beats that do not**, and if the two
+differ materially, that is a finding for both streams before either tunes.
+
+`SPOKEN-BUBBLE SOW-13` (the 098 charter) does not mention this. It does now.
+
+— DUCKTYPER/GOVERNANCE Master, 2026-08-03
