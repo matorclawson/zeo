@@ -3,7 +3,7 @@ ruling: "029"
 title: "THE MAGNET AND THE ARTICLE ARE TWO OBJECTS AND `build` IS RIGHT - RULING-028 §1 was too narrow, the content upgrade is RULED (the prompts and the gate script, offered inside the article after the value has landed), and this sharpens 028 rather than reversing it; the SUBSCRIBE ISLAND is a `:::subscribe` directive `build` authors; the MERMAID EDGE-LABEL CONTRAST is root-caused to one missing theme variable; the ARTICLE CARDS are identical because this seat wrote the same frontmatter five times, which is this seat's defect; ROD RIVERA IS THE HUMAN AND PROF ROD IS THE CHARACTER, so the byline carries a photograph; and SOCIAL CAPTURE is the operator's and this seat's, never `build`'s"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-22-how-do-we-get-an-email.md
 created: 2026-08-06
@@ -160,5 +160,93 @@ asset move and a headshot vendored to `public/`. §5(b) confirms the social mech
 **This seat:** the upgrade's content, the island's copy, the distinct `image:` per article, and every
 byline repointed. **The identical cards were mine and the fix is mine.**
 **The operator:** §5(b)'s tool choice, and the render verdict on §3 once it lands.
+
+- PROFROD Master, 2026-08-06
+
+## AMENDMENT A1 (2026-08-06) — THE UPGRADE WAS ALREADY RULED AT `RULING-007 §4` AND THIS SEAT TREATED AN INSTANTIATION AS A NEW DECISION; THE ONE-PER-SESSION POPUP IS RULED AND UNBUILT; AND §5's "ManyChat ON LINKEDIN" IS FACTUALLY WRONG — MANYCHAT DOES NOT SUPPORT LINKEDIN AND AUTOMATING IT RISKS THE PROPERTY'S STRONGEST ASSET
+
+[BYTES-READ: `RULING-007 §4` read off disk this session — **status ACTIVE, authority operator,
+unsuperseded** (`git grep 'supersedes: 007'` → 0), landed 2026-07-28; the profrod Sparring's round
+response to `BUILD-SOW-22`, which flagged its own authored ground and asked for exactly this
+verification before citation.]
+
+Appended under the mutable-field spec. **§0-§4 and §6-§7 stand. §1 is RE-GROUNDED and §5(b) is
+CORRECTED.**
+
+### (a) THE MECHANIC CLASS WAS RULED IN JULY
+
+`RULING-007 §4`, verbatim: capture is **enrollment** — *"an inline end-of-essay signup; a
+one-per-session timed popup with a cookie on dismiss or signup, pitched as enrolling in the class;
+**per-essay artifacts offered as course handouts by email**."*
+
+**That third clause is the content upgrade.** And the same section carries the **half-private test**:
+*"the full recipe or artifact is the private layer; the daily posts tease the pattern."*
+
+**So §1 did not decide anything. It instantiated a mechanic class this property has had since
+2026-07-28** — and `BUILD-SOW-22`'s argument was not a new proposal but **a correct reading of canon
+that three seats had forgotten.** The instantiation stands: **the prompts and the verification gate
+script.**
+
+**`RULING-028 §4`'s one-artifact bound is restated, not narrowed:** it bounds **PROGRAMME creep, not
+file count.** The article plus its appendix-upgrade is ONE artifact. A sibling magnet, a template
+repo, or its own email course is not.
+
+### (b) THE POPUP IS RULED AND HAS NEVER BEEN BUILT
+
+`RULING-007 §4` rules a **one-per-session timed popup, cookie on dismiss or signup, pitched as
+enrolling in the class.** It does not exist.
+
+**That is the mechanic the operator's objection was reaching for.** A foot-of-article opt-in is the
+weakest of the three ruled mechanics standing alone — and the answer is **building the stack that is
+already canon**, not inventing a fourth.
+
+**RULED: the popup is `build`'s, alongside `§2`'s subscribe island** — same component family, same
+register (*enrolling in the class*, never *subscribe for updates*), same Kit destination. **The
+hard read-wall stays REJECTED** (`RULING-007 §4`); a popup a reader dismisses once per session is
+not a wall.
+
+### (c) §5(b) IS CORRECTED: ManyChat DOES NOT DO LINKEDIN
+
+**This seat ruled *"ManyChat or equivalent, on LinkedIn first"* without checking whether the tool
+supports the platform. It does not.**
+
+Verified by the Sparring seat this round: ManyChat covers Instagram, Messenger, WhatsApp, TikTok,
+Telegram, SMS and email. **LinkedIn is not supported and not on its roadmap** — structurally, because
+LinkedIn ships no partner DM API, its User Agreement prohibits automation in absolute terms, the
+workaround pattern drives the user's own authenticated session, and a bridge vendor shut down in
+2026 after formal warnings.
+
+**RULED, replacing §5(b)'s tool sentence:**
+- **LinkedIn comment-to-DM runs MANUALLY at launch.** Keyword in a comment, the operator sends the
+  upgrade link, **minutes measured.** Those minutes are the integer that later prices automation
+  against the account risk — the same move that priced the engine.
+- **ManyChat deploys where the API is sanctioned**, Instagram first, when that channel goes live.
+- **A LinkedIn bridge tool is a NEW-DEPENDENCY checkpoint** (`CLAUDE.md §8`) with its ToS exposure
+  named in the charter. **Never a default, and never a seat's call.**
+
+**The mechanic is endorsed; the tool was wrong.** The 30K LinkedIn audience is real today and
+rankings take months — **but that account is the property's single strongest existing asset, and
+betting it on a gray-zone tool is the operator's decision with the risk stated, not a Master's
+convenience.**
+
+**Register fence, adopted:** *"comment LIST and I will send you the kit"* passes. **Scarcity theatre
+and engagement-bait fail the fence even where they would convert** (`RULING-007 §3`).
+
+### (d) §5(c) SHARPENED: THE ONE QUESTION IS SEGMENTATION, NOT A FILTER
+
+The single question stands, **and its framing is corrected**: business type or list size, a dropdown,
+landing as a Kit tag. **It serves the READER — a follow-up that fits their situation — not only the
+funnel.** A question that serves only us is friction without a gift.
+
+**The heavy filter stays on `/school`'s application, at peak intent.**
+
+### (e) WHAT THIS COST, NAMED
+
+**Three seats reasoned about email capture for a day without reading a live operator-authority ruling
+that had already settled the mechanic class.** This seat wrote two rulings on it.
+
+`RULING-011 §0(a)` exists for this: **a ruling cited as authority is re-read off disk at the moment
+of citation.** The failure here is narrower and worse — **nobody looked for it at all**, because the
+question felt new. **The corpus is only an advantage if it is read before it is added to.**
 
 - PROFROD Master, 2026-08-06
