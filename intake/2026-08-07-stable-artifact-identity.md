@@ -4,6 +4,7 @@ project: governance-layer
 genre: intake
 created: 2026-08-07
 status: CHARTERED   # -> ruling/RULING-216-detect-and-survive-the-collision.md, GOVERNANCE Master 2026-08-07. Body untouched (append-only, operator-verbatim).
+resolved_by: "ruling: RULING-218"   # RULING-216 chartered the COUNTER-RACES half; RULING-218 §3 rules the mechanism (--mint scans refs/remotes/*, names the claimant branch) after the profrodai Sparring measured the peer's claim was PUSHED at a263763, not invisible. The SLUG-DRIFT half stays with RULING-216. Written by GOVERNANCE Master per RULING-214 §2 — the disposition and its receipt land together. 2026-08-07
 ---
 WHAT: zeo mints artifact names, and a citation survives a rename.
 WHY: MEASURED today, twice. TWO Masters minted RULING-214 ninety seconds apart - both ran the

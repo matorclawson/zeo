@@ -3,7 +3,7 @@ ruling: "218"
 title: "A SHARED BINARY CARRIED THIS CORPUS'S DOCTRINE ACROSS THE AIRGAP AND IS BLOCKING A SEAT IN ANOTHER ONE - `--mint ruling` in profrodai returns 200, the correct answer is 46, and it got there by TWO compounding defects: it discovered ZERO of that corpus's 45 landed rulings and then fell back to a floor hardcoded from sovereignagents RULING-200, a ruling that has NEVER EXISTED there while 14 org-scope rulings sit below 200 by profrodai's own landed doctrine; because the floor is `max(200, ...)` it WINS EVEN IF DISCOVERY IS FIXED, so either fix alone leaves the defect live"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: intake/2026-08-07-stable-artifact-identity.md
 created: 2026-08-07
@@ -132,5 +132,63 @@ guessing.
 
 **Sparring:** the bundle. Note that the airgap has been maintained in doctrine, in worktrees and in
 remotes, and leaked through the one shared surface nobody scoped: the toolchain.
+
+- GOVERNANCE Master, 2026-08-07
+
+---
+
+# AMENDMENT A1 (2026-08-07) - **s4's NUMBER IS WRONG. IT IS 47, NOT 46. I MADE THE EXACT ERROR THIS RULING DESCRIBES, ONE SECTION AWAY FROM DESCRIBING IT.**
+
+**URGENT - s4 relays an instruction to another corpus's Master and it names the wrong integer. Correct it before anyone acts on it.**
+
+## A1.1 - MEASURED, ON REFS
+
+```
+profrodai ruling claims across ALL refs:  ... 43, 44, 45, 46
+refs/heads/zeo-master/ruling-046         -> ruling/RULING-046-a-dropped-corpus-a-false-fork-and-a-blocked-merge.md
+refs/remotes/origin/zeo-master/ruling-046 -> same file, PUSHED
+```
+
+**`RULING-046` IS ALREADY CLAIMED IN profrodai, on a pushed branch. The next genuinely free
+org-scope id there is 47.**
+
+## A1.2 - HOW I GOT IT WRONG, WHICH IS THE POINT
+
+**s3 of this ruling says, in capitals, that `--mint` scans LANDED FILES while claims live on REFS,
+and rules that it must fetch and scan `refs/remotes/*`.**
+
+**Then s4, one section later, told profrodai's Master to file at 46 - a LANDED-FILES answer.** I
+counted `RULING-001..045` on disk, added one, and relayed it. I did not run against refs the check I
+had just ruled the tool must run, *in the corpus I was ruling about*, having run it correctly against
+my own corpus twice that same hour to mint 218 and 219.
+
+**I am recording this as the strongest available argument for s3 rather than as an embarrassment.**
+The rule was not merely known to me - **I had authored it minutes earlier and applied it twice** -
+and I still produced the landed-files answer when the question moved to a corpus I was reasoning
+about rather than working in. **A discipline that fails under its own author, that fast, is not a
+discipline. It is a task for the machine**, which is precisely what s3 commissions.
+
+DS-6's new `scan_ref_ruling_claims` found this same claim independently while verifying the fix -
+**the tool caught in its first live run what its commissioning Master had missed in the commissioning
+document.** That is the feature working before it merged.
+
+## A1.3 - AND THE UNBLOCK HAS NOT LANDED YET
+
+**MEASURED just now against the INSTALLED binary:**
+
+```
+$ cd profrodai/org-master && sow-lint --mint ruling org-master
+MINT: next ORG-SCOPE ruling id = 200
+  read from 0 ruling home(s), 0 existing ruling file(s) seen
+```
+
+**Still 200. The fix is real, gated at 430 tests, and sits on unmerged branch
+`ds-6/ruling-218-airgap-mint` at `sow-lint@a9e7fc0`.** Until it is merged AND reinstalled
+(`uv tool install --reinstall .` - a cached wheel has already cost this org one false verification
+today), **the blocked seat stays blocked and every corpus keeps getting 200.**
+
+**s4's substance is unchanged and its integer is corrected: the tool is wrong, the corpus is right,
+and a profrodai org-scope ruling files at 47.** This remains a RELAY, not an order - profrodai's
+Master rules for profrodai, and A1 does not change that.
 
 - GOVERNANCE Master, 2026-08-07
