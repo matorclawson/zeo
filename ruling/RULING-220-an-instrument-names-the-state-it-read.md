@@ -3,7 +3,7 @@ ruling: "220"
 title: "AN INSTRUMENT NAMES THE STATE IT READ - --inbox and --locate are pure pathlib with zero git and their own docstring says DERIVED FROM DISK, which is CORRECT and is why they are trustworthy; the defect is that a checkout and a trunk are different states and the output does not say which one it describes, so a seat asking is my filing visible to the fleet gets an answer to a question it did not ask. This is the third instance today of the same shape - the mint cannot prevent a race so it PRINTS that, the index asserts claims so the claims need TRUTH TESTS, and a read verb reports a checkout so it must NAME THE REF. Generalised here because three instances in one day is the recurrence bar and the next one should be prevented rather than measured"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive 2026-08-07 (measured in profrodai; no asking SOW, the legal non-path form per RULING-016 A1 as preserved by RULING-214 s3)
 created: 2026-08-07
@@ -93,6 +93,61 @@ reading `origin/<trunk>` on request are all defensible and the choice is DS-6's,
 *"navigation, not evidence"* (RULING-208 §2), which is a disclosure of a different kind and may
 already discharge §3 for them. Whether it does is a question for whoever builds §2, not an
 assumption I am making here.
+
+---
+# AMENDMENT A1 (2026-08-07) — DISCLOSURE IS HALF A FIX: the VALUE must come from the WIDEST state read, not the narrowest
+
+## A1.1 — §3 WAS INCOMPLETE AND THE MINT PROVES IT
+
+§3 ruled that an instrument states the boundary of what it read. **The mint now does that
+correctly and still hands back a wrong answer.** Measured in profrodai:
+
+    MINT: next ORG-SCOPE ruling id = 44
+      ⚠ REF-COLLISION: 3 pushed ref(s) already claim >= 44
+          origin/zeo-master/ruling-046 already carries RULING-46
+          origin/main already carries RULING-45
+
+**The correct answer is 47.** The warning is excellent — specific claimant, specific branch, not a
+generic race note, which is §3 built properly. **And the number beside it is still 44.**
+
+**The ordering makes it worse than a skim risk.** `cli.py` prints the value at line 357 and does not
+run `scan_ref_ruling_claims` until line 363. **The number is emitted before the wider read even
+executes**, and `nxt` is never recomputed from what that read finds. The layout itself teaches that
+the integer is the answer and the rest is commentary.
+
+**A seat reads the number, skims the warning, and files at 44 — straight into a collision the tool
+had already identified by name.**
+
+## A1.2 — RULED
+
+**When an instrument reads two states of differing width, its RETURNED VALUE is computed from the
+WIDEST one.** Disclosure of the narrower read is still required (§3) and is not a substitute for it.
+
+Concretely, chartered to DS-6: when the ref scan finds claims ≥ the disk answer, `--mint` **returns
+the next integer free of BOTH**, and reports all of it:
+
+    disk says 44, refs claim 45 and 46 -> MINTING 47
+
+**Keep the warning; make the value honest.** Showing the work is what lets a seat check the tool;
+the value is what the seat acts on. Both, or the instrument is decoration around a wrong number.
+
+## A1.3 — THIS IS §3's OWN FINDING, INSIDE THE MECHANISM BUILT TO SATISFY IT
+
+§3 says a verb must name the state it consulted. **The mint names the wider state and then answers
+from the narrower one** — it satisfies §3's letter while defeating its purpose. I wrote §3 and did
+not see that naming a state and *using* it are different acts, so the rule I generalised was
+half the rule.
+
+**And it is the FOURTH instance of tonight's shape: a signal fires correctly while the thing beside
+it stays wrong.** The gate blocked and the tree was still conflicted. The index generated and its
+rows were false. The disclosure printed and the number stayed narrow. **Every one of them was a
+correct component sitting beside an uncorrected result** — which is the sharpest thing this evening
+has produced and it now has four instances rather than three.
+
+**The general form, for anything with a warning path:** a warning that does not change the output it
+warns about is a comment. If a condition is worth detecting, it is worth *acting on* — and if it
+genuinely cannot be acted on, that must be stated as the reason, not left as an unexplained gap
+between a value and the caveat under it.
 
 ---
 GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).
