@@ -11,6 +11,7 @@ created: 2026-07-14
 updated: 2026-07-14
 supersedes: 9
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-111"
 lifecycle: ESCALATION
 issue_first: true
 sow_repo: sovereignagents-sows
