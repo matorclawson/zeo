@@ -3,7 +3,7 @@ ruling: "033"
 title: "SOCIAL SHARING IS BROKEN BY ARCHITECTURE AND NOT BY A MISSING FIELD - this is a client-rendered SPA whose meta tags are written by JavaScript that crawlers never run, so NO link this property publishes has ever previewed anywhere, and the fix is PRE-RENDERED HTML PER ROUTE rather than more tags; ARTICLE IMAGES BECOME 16:9 DESIGNED ARTWORK because square character poses cropped into a wide card is why the cards look wrong; a CONTENT LINTER joins `make verify` and grades every collection on the fields that decide whether a page ranks and previews; AUTHORING SKILLS are written per content format so a stream produces conformant work by construction; ROUTED GOTHIC WAS VENDORED, GATED AND NEVER RENDERED - zero source files reference it; and TWO STREAMS ARE CHARTERED - `copy` and `slides`"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive 2026-08-07 (social rendering, card images, content linters, skills, the typeface, and the two streams to kickstart)
 created: 2026-08-07
@@ -178,5 +178,84 @@ linter, §5's font wiring, §6's carousel. **§2's card images wait on the artwo
 **This seat:** §4's skills, then `/school`'s copy and the block test page.
 **`copy` and `slides`:** charters follow this ruling as separate artifacts.
 **The operator:** the LSE card's subject; the artwork at §2; the render verdicts at §5 and §6.
+
+- PROFROD Master, 2026-08-07
+
+## AMENDMENT A1 (2026-08-07) — NAVIGATION MOVES TO THE FRONT OF `build`'s QUEUE BEHIND THE PRE-RENDER, BECAUSE THE OPERATOR NAMED IT THE PRIORITY AND §8 ORDERED IT SEVENTH; AND THE BUSINESS-SCHOOL SESSIONS ARE A REPACKAGING OF EXISTING MATERIAL, NOT A COMMISSION
+
+[Ground: the operator's direction of 2026-08-07 naming navigation as the priority, and the same day's
+direction on the LSE material, verbatim at (b). This amendment exists because that first direction
+sat in a transcript for several exchanges while this seat asked whether to file it instead of filing
+it — the defect at `RULING-029` A1(e) and `RULING-031 §0`, third occurrence.]
+
+Appended under the mutable-field spec. **§§0–7 stand. §8's ORDER is replaced.**
+
+### (a) THE ORDER, REPLACED
+
+`RULING-033 §8` put the content linter and the font ahead of navigation, and `RULING-034`'s dock and
+sitemap page arrived after. **The operator has since named navigation the priority.**
+
+**RULED — `build`'s order is:**
+
+**1. PRE-RENDER** (`RULING-033 §0`). Unchanged and still first. **Verify the crawler diagnosis with
+the curl check, report the number, then implement.** It is architectural, everything below sits on
+it, and it is the only item that gets worse with every page published.
+
+**2. THE SOCIAL TAG SET** (`RULING-033 §1`). Same work, same place, same commit family as (1).
+
+**3. NAVIGATION, AS ONE PASS.** The top nav and footer (`RULING-032 §1/§2` and A1(c), labels per
+`RULING-032` A2), the floating dock (`RULING-034 §4`), and the `/sitemap` page (`RULING-034 §3`).
+**These are one surface and doing them together is cheaper than four separate passes** — the footer
+currently holds no internal links at all, so every one of them touches the same absence.
+
+**4. THE GENERATED SITEMAP AND `llms.txt`** (`RULING-034 §1/§2`). One generator, two outputs. **A
+hand-written `llms.txt` is already on the trunk at `42a093a` — reproduce its content and its citation
+guardrails; do not invent a new shape.**
+
+**5. THE CONTENT LINTER** (`RULING-033 §3`), spec at `authoring/article-authoring-SKILL.md` and
+`thought-authoring-SKILL.md`.
+
+**6. ROUTED GOTHIC** (`RULING-033 §5`) · **7. THE THOUGHTS CAROUSEL** (`RULING-032 §3`) ·
+**8. `title` OPTIONAL IN ALL THREE PLACES** (`RULING-030 §1`) · **9. THE WORKSHOPS COLLECTION**
+(`RULING-032` A1) · **10. THE SVG WEIGHT** (`RULING-033 §2`).
+
+**Nothing is dropped. The sequence changed, not the scope.**
+
+### (b) THE BUSINESS-SCHOOL SESSIONS ARE A REPACKAGING, AND THAT IS THE WHOLE INSTRUCTION
+
+The operator, 2026-08-07:
+
+> *"we must take existing content and repackage it as a workshop around technical skills and that we
+> must provide multiple candidates, we are not reinventing anything new, we have created so much
+> content this year, we just need to present it better."*
+
+**`RULING-034 §5` said the sessions are DERIVED rather than invented. This states it harder, because
+it is the difference between a week of work and an afternoon:**
+
+**RULED:**
+- **NOTHING NEW IS AUTHORED for this.** No new deck, no new curriculum, no new module. **A candidate
+  session that requires writing material does not qualify** — it is evidence the corpus lacks that
+  session, which `RULING-034 §5` already requires be reported as a gap.
+- **MULTIPLE CANDIDATES, not one.** The operator picks; **a single proposal is a recommendation
+  wearing an inventory's clothes.** Five or six, each traceable to the decks it comes from.
+- **The repackaging is the SELECTION and the FRAMING**, nothing else: which existing material, cut to
+  what length, aimed at which audience, under what title. **The content is already written.**
+- **Each candidate names its source decks by filename**, so the operator can see what it is made of
+  and this seat can write the card without re-deriving it.
+
+**The framing remains `RULING-034 §5`'s: technical skills, upskilling, relevance.** Not *how agents
+work* but *what changes for someone whose profession is being repriced.*
+
+**This is `slides`' output as part of its recon** — same inventory, an additional column. **It is not
+a second phase and it does not delay the deck count.**
+
+### (c) THE MECHANISM THIS EARNS
+
+**An operator direction is filed in the same session it is given, by the seat that received it —
+not offered for filing.**
+
+Twice today this seat asked whether to record a direction instead of recording it, and both times the
+direction sat in a transcript in the meantime. **`RULING-014 §1`: an unfiled decision does not exist.
+Asking permission to file is a way of not filing.**
 
 - PROFROD Master, 2026-08-07
