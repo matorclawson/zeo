@@ -46,3 +46,25 @@
     C1 (a Master draft that generalised "every attempt was refused" into
     "cannot be passed," falsified same day by a denied git-merge that ran
     to completion elsewhere). Operator ratified the narrower form.
+
+- date: 2026-08-07
+  stream: zeo-sparring
+  sow-ref: SOW-27
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    sow-lint --inbox/--locate read the CURRENT CHECKOUT, not the trunk -
+    running them from a branch that carries an unmerged filing reports it
+    as present regardless of whether origin/main has it. "Visible to the
+    fleet" can only be checked against origin/main directly (git show
+    origin/main:<path>) or from a checkout that is actually on main.
+  ground: >
+    Proposed as this session's own "did SOW-25/26 stop being invisible"
+    proof, run from a checkout sitting on zeo-sparring/sow-25-filing -
+    caught before being reported, by a reviewer measuring --locate's next-n
+    from the same checkout against origin/main's actual last touch to the
+    chain dir and finding them disagree. Named as today's pattern INVERTED:
+    every other instance this session was an instrument reading NARROWER
+    than the binding state; this one reads WIDER - showing a state the
+    fleet does not yet have. Same root (instrument vs. ground), opposite
+    direction.
