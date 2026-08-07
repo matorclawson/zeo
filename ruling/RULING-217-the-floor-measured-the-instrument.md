@@ -101,3 +101,36 @@ worked example to the prompt and re-running the constructed set. Only then is th
 about the mechanism at all.
 
 - GOVERNANCE Master, 2026-08-07
+
+---
+
+# AMENDMENT A2 (2026-08-07) - A1's HYPOTHESIS IS FALSIFIED BY EXPERIMENT
+
+**A1 said the zero abstentions were caused by a prompt missing a CANNOT-GRADE worked example.
+THE EXPERIMENT RAN AND THAT IS FALSE.** With the example added - SYSTEM 3,298 -> 3,948 chars,
+the harness loading the classifier fresh via importlib - the result is **10 correct / 17
+confidently-wrong / 0 abstained, in BOTH prompt eras.**
+
+**THE RE-RUN WAS NOT BYTE-IDENTICAL, AND THAT IS WHAT MAKES IT TRUSTWORTHY.** 8 of 27 quoted
+sentences changed, 2 `reading_a`, 2 `reading_b`, ZERO final verdicts. An identical result across
+~54 calls after a prompt change would have been evidence the prompt never reached the model. It
+did reach it, a third of its spans moved, **and it still abstained zero times.** The seat that ran
+it reported the re-run as byte-identical; the Master who verified it found otherwise, and the
+truth is BETTER evidence than the claim was.
+
+**s2 THEREFORE STANDS - BY EXPLICIT ACT, NOT BY DRIFT.** A withdrawal does not return to force
+because the thing that retracted it was itself provisional. This amendment is that act.
+
+**s2's WORDING IS CORRECTED AND ITS CLAIM IS BOUNDED.** "Clean precision" was VACUOUS: a
+mechanism that never fires has no false positives by construction. Precision over zero positives
+is UNDEFINED, not perfect - and `abstained_false_positive: 0` is exactly the field that makes a
+dead instrument look half-working. The honest line is **recall 0/15, precision undefined.** All
+15 constructions share ONE ambiguity shape, so the claim is bounded to: *this classifier does not
+abstain on tenseless-list ambiguity even when shown an attribution-shape example.*
+
+**AND THE GOVERNING NUMBER IS NOT ABSTENTION AT ALL: 17 CONFIDENTLY-WRONG OF 27, with 10 of 12
+correct on the unambiguous controls.** On negative controls the classifier is decent; **its entire
+error mass sits where it must guess.** That decides whether a fleet pass happens, floor or no
+floor, and it is a larger question than the one this ruling was filed to answer.
+
+- GOVERNANCE Master, 2026-08-07
