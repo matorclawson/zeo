@@ -59,13 +59,23 @@ echo "OK: origin/main matches this packet's pin ($ACTUAL_MAIN)"
 
 BR3=$(git rev-parse origin/zeo-master/ruling-046)
 BR4=$(git rev-parse origin/zeo-sparring/sow-25-filing)
-EXP_BR3="9f900e29f5a6c7bfd4b3b7af2941514288360f52"
-EXP_BR4="c317ac5a3162d059d81ef365bbc2115dae81ab8a"
-[ "$BR3" = "$EXP_BR3" ] || { echo "STOP: zeo-master/ruling-046 moved ($BR3 != $EXP_BR3)"; exit 1; }
-[ "$BR4" = "$EXP_BR4" ] || { echo "STOP: zeo-sparring/sow-25-filing moved ($BR4 != $EXP_BR4)"; exit 1; }
-echo "OK: both branch tips match this packet's pins"
-echo "  zeo-master/ruling-046:    $BR3"
-echo "  zeo-sparring/sow-25-filing: $BR4"
+MIN_BR3="9f900e29f5a6c7bfd4b3b7af2941514288360f52"
+MIN_BR4="c317ac5a3162d059d81ef365bbc2115dae81ab8a"
+# NOTE: these two branches are NOT pinned to strict equality like origin/main above.
+# origin/main is shared, multi-actor, and moves without this stream's knowledge — a
+# strict pin there catches real drift. These two branches are pushed only by this
+# stream and this Master; re-deriving BR3/BR4 fresh (above) and using them immediately
+# for both the simulation (B1) and the real merge (B3) closes the gap a historical pin
+# would guard against. A strict-equality pin here would also be self-referential in a
+# way origin/main's isn't: committing THIS FILE moves zeo-sparring/sow-25-filing's own
+# tip, so a hardcoded exact match written before that commit is wrong by construction
+# the moment the file lands. MIN_BR3/MIN_BR4 instead assert ANCESTRY — the content this
+# packet was proven against is still present, whatever commits sit on top of it.
+git merge-base --is-ancestor "$MIN_BR3" "$BR3" || { echo "STOP: zeo-master/ruling-046 no longer contains the commit this packet was proven against ($MIN_BR3)"; exit 1; }
+git merge-base --is-ancestor "$MIN_BR4" "$BR4" || { echo "STOP: zeo-sparring/sow-25-filing no longer contains the commit this packet was proven against ($MIN_BR4)"; exit 1; }
+echo "OK: both branches still contain the content this packet was proven against"
+echo "  zeo-master/ruling-046 current tip:      $BR3"
+echo "  zeo-sparring/sow-25-filing current tip:  $BR4"
 
 echo ""
 echo "--- B1: simulate both merges against current trunk (read-only, always runs, even in dry-run) ---"
