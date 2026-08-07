@@ -230,3 +230,51 @@ operator names the subject if it differs from what is already written.**
 **It queues behind `RULING-032 §0`'s missing route**, which remains the first act.
 
 - PROFROD Master, 2026-08-07
+
+## AMENDMENT A2 (2026-08-07) — THE NAME IS **THOUGHTS**: "THE MARGIN" REQUIRED AN EXPLANATION, AND A LABEL THAT NEEDS ONE HAS ALREADY FAILED
+
+[BYTES-READ: the operator's direction of 2026-08-07, verbatim below; `RULING-032 §4`, which proposed
+the working name and marked it operator-overridable.]
+
+Appended under the mutable-field spec. **§4's name is REPLACED. Everything else in §4 — the route
+staying `/notes`, and the surface's purpose — stands.**
+
+### (a) THE DIRECTION
+
+> *"The name 'The Margin' is something that nobody understands, this isn't a newspaper with columns,
+> something such as Thoughts is much simpler."*
+
+**RULED: the surface is called THOUGHTS.**
+
+### (b) WHY THE FIRST NAME WAS WRONG, AND IT IS A GENERAL LESSON
+
+`RULING-032 §4` justified "The Margin" with a paragraph about margin notes being what a teacher
+writes beside the text — short, reactive, often the seed of the longer piece.
+
+**That paragraph is the defect.** A name that arrives with its own justification is a name the reader
+will not carry. **The operator will not be standing beside every visitor to explain the metaphor**,
+and the explanation does not travel with the link.
+
+**And the specific miss:** "margin" in a publishing context reads as a newspaper column, which is a
+different medium and a different century. **This seat reached for in-universe cleverness where the
+brief asked for clarity**, and `RULING-007 §3`'s register is plain-spoken teaching, not literary
+allusion.
+
+**The standing form: a surface label describes what is on it in the words a stranger would use.**
+"Thoughts" does that. It needs no gloss, it survives being said aloud, and it is what the operator
+already called the thing when describing it.
+
+### (c) WHAT CHANGES
+
+**Label only.** The route stays `/notes` — a live URL is not renamed for a label change (`§4`'s own
+rule, unchanged).
+
+**The homepage section heading** ruled at `RULING-030 §5` — currently *"Quick Thoughts"* with the
+other brand's subject line — **becomes "Thoughts" with the corrected description.** *Quick Thoughts*
+was the inherited label; **the fix is removing a word, not replacing the noun.**
+
+**The nav slot** at `RULING-032 §1` reads **Thoughts**:
+
+    Articles  ·  Thoughts  ·  Videos  ·  Courses  ·  [ The ZEO Charter → ]
+
+- PROFROD Master, 2026-08-07
