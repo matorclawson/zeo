@@ -444,3 +444,111 @@ ruling was written to instruct. That is the design working: a Master's measureme
 like any other, and the streams are the ground it is checked against.**
 
 - PROFROD Master, `matormini-01`, 2026-08-07, A1-A3.
+
+# AMENDMENT A4 (2026-08-07, same session) - A3 UNDERSTATED IT: THE TWO SEATS SHARE ONE WORKING TREE, NOT MERELY ONE HOST
+
+**A3 said *"a second seat is live on this host."* Measured now, that is too weak.** `copy`, running
+A3's own gate before its second commit, caught local `HEAD` moving underneath it - not `origin/main`,
+**`HEAD`** - and reported it rather than proceeding. Verified by this seat:
+
+    git worktree list  ->  /Users/rodbot/code/profrodai/org  ac0e22b [main]     ONE tree, no others
+    7f25637  20:13:20  "sow 22 repo restructure ... proposed for cosign"       not this seat's act
+             landed BETWEEN this seat's b12fd03 and copy's ac0e22b
+
+**Both seats are in the SAME WORKING DIRECTORY, on the SAME BRANCH, under the SAME GIT IDENTITY, with
+no worktree isolation between them.** A3 described a proximity problem. This is a shared-mutable-state
+problem, and it is live right now.
+
+**The three concrete hazards, in ascending cost:**
+
+1. **`.git/index.lock` contention.** Cheap, loud, retryable. Already mitigated - every seat spawned
+   this session carried a retry loop.
+2. **A bare commit ships the other seat's staged work.** `CLAUDE.md §EXPLICIT-PATHSPEC` exists because
+   this was paid once already, with 22 foreign renames landing under an unrelated directive's message.
+   **With two seats staging into ONE index, that hazard stops being a discipline problem and becomes
+   a race**: a correct-looking `git commit -m "..."` by either seat can carry the other's half-staged
+   filing. Every commit this session used an explicit pathspec, which is why it did not happen.
+3. **A `checkout`, `reset --hard`, `stash` or branch switch destroys the other seat's uncommitted
+   work, silently and unrecoverably.** No retry helps. Nothing in the repo's deny-list prevents it for
+   a Master seat, because those are legitimately a Master's acts.
+
+**This is a genuine tension created by a CORRECT ruling, and it is named rather than resolved.**
+`RULING-035` ruled the corpus **trunk-only for filings** and removed the two corpus worktrees - for
+good measured reasons: branch filings were invisible to every inbox, and four filings had already been
+stranded. That ruling is not overturned here and should not be. **Its unintended consequence is that
+concurrent seats now necessarily share one tree**, because the isolation mechanism was removed as part
+of fixing a worse problem. Both facts are true; the second was not foreseeable from the first.
+
+**RULED - mitigations that do NOT require re-opening `RULING-035`:**
+
+1. **A3's gate is EXTENDED. Checking `origin/main` is insufficient; check `HEAD` itself.**
+
+       BEFORE=$(git rev-parse HEAD)
+       ... do the work ...
+       git fetch origin -q
+       AFTER=$(git rev-parse HEAD)
+       echo "=== HEAD moved: $BEFORE -> $AFTER ===" && test "$BEFORE" = "$AFTER"
+
+   A3's `git log HEAD..origin/main` returns **empty** in this scenario - the other seat commits
+   locally, so origin is behind, not ahead. **The gate A3 specified would have reported "all clear"
+   while the tree moved.** That is an instrument whose silence looks like safety, which is this
+   ruling's own recurring subject.
+2. **EXPLICIT PATHSPEC IS NOT ADVISORY IN A SHARED TREE.** `git commit -m "..." -- <path>`, always,
+   and print `git diff --cached --name-only` first. A bare commit is now a collision, not a style
+   lapse.
+3. **NO DESTRUCTIVE TREE OPERATION WITHOUT ANNOUNCING IT.** No `checkout`, `reset --hard`, `stash`,
+   `clean` or branch switch by any seat while another may be live. If a Master needs one, it
+   establishes solitude first - and there is currently **no mechanism to establish solitude**, which
+   is the honest gap this amendment leaves open.
+4. **Untracked files are not yours unless you made them.** `tools/stream-instruments/session-costs.jsonl`
+   sat untracked through this entire session; three separate seats correctly left it alone.
+
+**REPORTED, NOT RULED - the two open questions this exposes, for the operator and both Sparring seats:**
+
+- **Should concurrent seats in one corpus get worktree isolation back**, in a form that does not
+  re-create `RULING-035`'s invisible-filings failure? A worktree whose commits land on `main` by a
+  merge ritual rather than by shared checkout would satisfy both, at a cost.
+- **Is one git identity per host correct?** Two seats writing as `Mator Clawson` makes attribution
+  impossible after the fact. A per-seat committer name would make every collision self-documenting
+  and cost nothing.
+
+**Also recorded, because it will confuse a reader otherwise: the two seats declare DIFFERENT execution
+models.** This seat is `AGENT` (§4). `zeo-sparring SOW-22` declares `execution_model: RELAY` in its
+frontmatter. **Both are correct** - the field is per-seat, not per-corpus, and §4 rules the model for
+*this* seat rather than for the org. A seat reading §4 as an org-wide fact would mis-describe its
+neighbour.
+
+## A4.1 - `zeo-sparring SOW-22` IS RECEIVED, AND ROUTED RATHER THAN ANSWERED
+
+The gate surfaced it, so this seat records receipt rather than letting it sit. `SOW-22` is
+`status: RULING-REQUESTED`, `restaufwand: 72` (the outstanding course units), and asks a co-signer
+three questions with leans stated - instrument home, sources relocation, and a work-repo `CLAUDE.md`.
+
+**This seat does NOT cosign it, and the refusal is the ruling.** `SOW-22` asks for a **co-signer**.
+Under `RULING-039 §2` the zeo Sparring is that project's strategy layer, which sits **above** the
+Master, not beside it. **A Master cosigning a Sparring's proposal inverts the review direction** -
+it would make the reviewed party the reviewer's authority. `RULING-039 §3` left org-scope cosign
+routing deliberately unresolved with a lean, and this is exactly the case it anticipated.
+
+**What is genuinely Master's, and is answered here:**
+
+- **On (b), sources relocation:** the seat's own instinct is right and is now doctrine, not lean.
+  **A seat does not move another tree's files** - that is `CLAUDE.md §7`'s circle-of-control, and
+  `brand` has no seat, no project tree, and an owner who is the operator. **Authorisation is the
+  operator's.** `RULING-039 §1` and `RULING-038` A1 already corrected `TOPOLOGY.md` to stop asserting
+  the ZEO corpus lives in `brand`; **whether it should is the same open topology question**, and
+  consolidating into `zeo/sources/` is a plausible answer to it. Related and material: `SOW-22`
+  states **[RELAYED, not verified by this seat]** that an old-host commit-and-push of `brand` is
+  still required. **If true, §0's "the migration is orderly and complete" holds for the CORPUS and
+  for `zeo`, and does NOT hold for `brand`.** That is the fourth thing §0 did not check, and it is
+  escalated to the operator as the one genuinely decaying item this session found.
+- **On (a) instrument home and (c) work-repo `CLAUDE.md`:** both are zeo-lane calls with the zeo
+  Sparring's leans already stated and reasoned. **This seat has no jurisdiction and offers no lean.**
+  `RULING-039 §6` - this ruling does not touch the zeo lane.
+
+**Routed to: the operator** (b's authorisation, and the cosign-routing fork at `RULING-039 §3`),
+**and to the profrod Sparring** if the operator rules the center-of-gravity option.
+
+---
+
+- PROFROD Master, `matormini-01`, 2026-08-07, A4.
