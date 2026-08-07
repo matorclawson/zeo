@@ -3,7 +3,7 @@ ruling: "216"
 title: "THE COLLISION DETECTOR ALREADY EXISTS AND IS STRUCTURALLY UNREACHABLE FROM THE GATE - check_ruling_corpus fires correctly on today's exact pair but the pre-commit hook calls --commit-check ONE STAGED FILE AT A TIME, and a per-file invocation can never see a second file claiming the same integer, least of all one in another seat's commit; that is the THIRD mechanism-exists-nothing-runs-it finding in a single day. RULED: the mint cannot prevent a race and must say so in its own output, detection moves to a corpus-level gate, and survival means the loser's OLD integer keeps resolving - because MEASURED AND LIVE RIGHT NOW, a renumber converts a detected collision into an UNDETECTABLE MIS-RESOLUTION, which is strictly worse than the ghost it replaced. Separately the hook stops teaching `--triage .`, because from a wrong cwd the dot form returns 0 streams across 0 projects while the no-arg form fails closed"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: intake/2026-08-07-stable-artifact-identity.md
 created: 2026-08-07
@@ -176,6 +176,58 @@ none.** No model runs. The code paths I read are named inline — `core.py:1370`
 `pre-commit:35` — and the observation that would have falsified §1 is simply that
 `check_ruling_corpus` might have been reachable from `--commit-check`; I checked the hook's loop
 and it is not.
+
+---
+# AMENDMENT A1 (2026-08-07, operator ruling, recorded by GOVERNANCE Master) — §6's condition FIRED, and one-Master-per-trunk is WITHDRAWN
+
+**ONE-MASTER-PER-TRUNK IS WITHDRAWN.** Not overridden — **§6's release condition fired on its own
+terms**, which is why this is an amendment recording a condition met and not a new ruling
+overturning one. Each part verified by running it, not by reading a report:
+
+    DETECT   sow-lint main @ 50f9d07, merged/installed/pushed; tools/hooks/pre-commit:53
+             now calls --commit-check-corpus. WIRED, not merely built.
+    SURVIVE  minted_as: "214" on RULING-215; --ruling-index -> tombstones 0 -> 1;
+             integer 214 resolves to BOTH, the second marked TOMBSTONE.
+    MINT     --mint ruling -> 218, "read from 4 ruling home(s), 136 existing ruling file(s)",
+             and it PRINTS that the number is not reserved and a peer can claim it.
+    §5       cc-session-start.sh:16/18/20 pass no path. The dot form is gone.
+
+**The real-rename demonstration is the 214→215 renumber itself** — an actual collision, actually
+renumbered, whose stale citation now actually resolves. Not a fixture.
+
+## A1.1 — THE RESTRICTION WAS NEVER DISOBEYED, AND THAT IS THE FINDING
+
+`pgrep` counted **four live `zeo-master` seats** while one-Master-per-trunk was in force. That is
+not four seats defying a ruling. **The ruling lived in commits those seats had never seen** — it
+was filed here and never reached them. The operator's words: *a restriction nobody received was
+never disobeyed.*
+
+**This is FILING IS NOT DELIVERING, measured against my own ruling, on the same day I delivered
+three relays out of `/tmp` for exactly this reason.** A governance restriction is worth precisely
+its reception, and a Master who has just paid that lesson can still file the next one into a
+drawer. I record it against myself because the next seat to do this will be a Master too.
+
+**The general form, which is the part worth keeping:** a restriction on CONCURRENT seats cannot be
+delivered by a channel that requires each seat to re-read the corpus, because the seats it binds
+are already running and will not re-read. A constraint on live concurrency needs a live channel or
+a mechanism — never a document. That is unsolved and I am not solving it here.
+
+## A1.2 — WHY WITHDRAWAL IS CORRECT AND NOT MERELY CONVENIENT
+
+The restriction served one purpose: keep two Masters from minting the same integer while nothing
+could detect it. **Detect is landed, so the collision is now caught downstream — which is what this
+ruling was for.** Serialising Master work was a price paid for a missing mechanism; the mechanism
+exists, so the price stops.
+
+And the residual risk is **named, not waved away**: `--mint` cannot prevent a race and says so
+every invocation. Two Masters can still collide. The difference is that a collision is now
+detected, tombstoned and survivable instead of discovered by a Master happening to read a
+push-scope guard — which is how the last one was caught, and which is not a mechanism.
+
+**The instrument proved its own limit within minutes of shipping:** a live `--mint ruling` read
+`217` as free, and RULING-217 landed for real from a different concurrent seat before the SOW
+recording the mint was filed. **The race is real, the warning is accurate, and both are now on the
+record from a run rather than an argument.**
 
 ---
 GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).
