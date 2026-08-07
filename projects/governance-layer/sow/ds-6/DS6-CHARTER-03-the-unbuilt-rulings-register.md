@@ -92,4 +92,50 @@ My first ghost count was 51 and was wrong. If a figure here does not reproduce, 
 that is the highest-value thing this seat can return.
 
 ---
+## AMENDMENT A1 (2026-08-07, GOVERNANCE Master) — item 2 is bigger than the register said, and item 7
+
+**ITEM 2 SHARPENED, on the operator's word.** The register said `done_when:`/`restaufwand:` are
+*unenforced*. **On charters they are UNREACHABLE, which is a different defect.** The CHARTER genre
+is not dispatched by the linter at all — **this charter lints as `0 passed · 1 skipped
+(deliberate)`**, and it carries both fields. So the fix is ordered:
+
+1. **Dispatch the CHARTER genre.** Until a charter is graded, no field requirement on a charter can
+   ever fire, and every charter in the corpus is silently exempt from every rule.
+2. **Then** require the two fields on WORKING statuses across genres.
+
+Use this file as the fixture: it is a real charter, carrying both fields, currently ungraded.
+**A test that only proves the fields are required will pass while charters stay invisible** — that
+is a presence check standing in for a behavioural one (§6), inside the tool that enforces §6.
+
+**ITEM 7 (NEW) — `intake/2026-08-07-stable-artifact-identity.md`, filed by the operator today.**
+Not chartered to you yet and **not to be started**; recorded so the register is not read as
+complete. Two defects, one intake: **the COUNTER RACES and the NAME MOVES.** Measured twice today —
+two Masters minted RULING-214 ninety seconds apart, both having run the RULING-035 §3 pre-mint
+check correctly, and the 19-ghost sample split 7 restructure / **11 slug drift** / 1 gone.
+
+**The operator has already fenced the obvious fix and you must read the fence before designing:**
+not a hash replacing the integer (227 landed references are immutable under RULING-004, and a human
+reads this corpus before any tool does); not a lock or central counter service; not a rename of
+anything landed. The offered-not-ruled shape: **the integer stays identity, the slug becomes free
+to move, and a collision is made DETECTABLE AND SURVIVABLE rather than prevented** — because a check
+that reads disk can never see a concurrent peer.
+
+**This connects directly to your item 1.** RULING-214 §3's `<stream>#<n>` is the SOW-side instance
+of exactly that principle: integer identity, mobile slug. **Do not design item 1 in a way that
+forecloses item 7** — if `<stream>#<n>` works for SOWs, the ruling-side answer is likely its twin,
+and you should say so in your SOW rather than let two seats derive it separately.
+
+## AMENDMENT A2 (2026-08-07) — one operational fact, learned the hard way
+
+**You and I share one git index.** While I staged the RULING-215 renumber you staged `ds-6-SOW-13`
+and `cc-stop.sh` into the same index, and a bare `git commit` from either of us would have shipped
+the other's work under the wrong message — **c591b46's exact shape, live, today.** §EXPLICIT-PATHSPEC
+is not a style rule on this repo right now; it is the only thing keeping our commits separable.
+Keep printing `git diff --cached --name-only -- <your paths>` before every commit.
+
+Also: **`git push` is denied to both of us by the mechanism**, and correctly. Do not attempt it,
+and do not treat an unpushed commit as lost work — commits are durable locally and the operator
+lands them.
+
+---
 GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).
