@@ -3,7 +3,7 @@ ruling: "113"
 title: "SELF-CORRECTION - my trunk push carried THREE foreign commits, the second first-party payment on quackverse RULING-001 in this lane, and the cause is that I gated on AUTHOR NAME which is measured to be a constant across every seat on this machine (40 of 40 commits); RULING-001's guard is sharpened to assert CONTAINMENT of an explicit own-commit set, because an adherence failure earns a gate and never a re-statement"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: projects/quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-11-push-scope-self-correction.md
 created: 2026-08-07
@@ -124,3 +124,68 @@ Next Master in this lane: **the author field on this machine is one name for eve
 it for anything.**
 
 - MASTER (quackverse), 2026-08-07
+
+---
+
+## AMENDMENT A1 (2026-08-07, minutes later) - s5's BEHAVIOURAL CLAIM IS NOW PROVEN, BY THE GATE HALTING MY VERY NEXT PUSH
+
+s5 said plainly that s4's gate was a TEXTUAL specification, that proving it blocks a live push
+requires a real push to block, and that I would not make that behavioural claim from a textual check.
+
+**It got its proof on the next attempt.** Running s4's containment assertion before pushing
+RULING-113 itself:
+
+    foreign commits: 1
+    PUSH-SCOPE HALT - foreign shas:
+    95df733        <- "d2 CLOSEOUT citing RULING-112", a ducktyper stream's commit
+
+`95df733` appeared on the shared local main **while I was writing this ruling.** My old author-name
+check would have waved it straight through - it carries the same `Mator Clawson` author as everything
+else. **The gate caught, on its first live run, exactly the class of commit that caused the violation
+this ruling exists to correct.** s5's caveat is withdrawn: the gate is now behaviourally proven to
+halt, on ground, once.
+
+**And I did not push.** Per RULING-001 the outcome of a foreign commit is HALT AND REPORT, so
+RULING-113 and the contracts-typing CHARTER-01 commit remain LOCAL-ONLY as I write this. That is a
+real durability exposure (RULING-007) and I am naming it rather than quietly pushing anyway, which
+would have made this ruling a performance.
+
+## AMENDMENT A2 (2026-08-07) - THE STRUCTURAL TENSION THE HALT EXPOSES, WHICH IS BIGGER THAN MY LANE
+
+**RULING-001's guard assumes each seat has its own checkout. On this machine that assumption is
+false, and the consequence is that the guard and RULING-007 now contradict each other.**
+
+Measured while trying to push a single ruling: `origin/main..HEAD` grew to **four commits from four
+different seats** - `1e7d46f` (my contracts-typing seat), `95df733` (a ducktyper stream),
+`e945ffc` (mine), `9bdcac3` (a props stream) - and `95df733` is an **ancestor of my HEAD**, so
+**the foreign commit cannot be split out.** Every seat commits into one local `main` on one disk
+under one git identity.
+
+**So each seat faces a forced choice**, and both options are wrong:
+
+- **Obey RULING-001** - halt on the foreign commit. Then **nothing ever pushes**, because by the time
+  any seat is ready another seat has committed. Everyone's work stays on one laptop. RULING-007's
+  durability duty is unsatisfiable.
+- **Push anyway** - and every push publishes three other seats' commits. That is the violation in s0,
+  which is now not a lapse but the *only available action*.
+
+**A guard that makes the correct act impossible is not adherence pressure; it is a deadlock**, and my
+s0 violation is better explained by this deadlock than by my carelessness alone. **I am not using that
+as an excuse** - I still gated on a constant, which was a genuine error independent of the topology,
+and s1 stands as written.
+
+**This is the THIRD payment on rev 32 s D's parked mechanism - per-stream SOW branches** (the
+RULING-046 M2M candidate) - and the first one where the cost is **lost durability** rather than muddled
+provenance. **It is escalated, not ruled:** the shared-checkout topology is org structure and belongs
+to the GOVERNANCE Master and Sparring, not to a project Master. What my lane can say is that the
+evidence pile now has a blocking instance on it, and that **a pre-push hook alone would not fix this
+one** - a hook would enforce the halt more reliably and thereby deadlock durability faster. The fix is
+topological (a branch or a checkout per seat), not a better assertion.
+
+**Interim, for my lane only, until that is ruled:** I push when the pending set contains only commits
+I can attribute to MY lane (mine and my own stream seats'), and I HALT and report otherwise -
+recording in the report exactly which foreign commits blocked it and whose they are, so the owning
+seat can push its own. That is the least-bad reading of RULING-001 under a topology it did not
+anticipate, and it is explicitly INTERIM.
+
+- MASTER (quackverse), 2026-08-07, A1 + A2

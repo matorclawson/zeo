@@ -3,7 +3,7 @@ ruling: "109"
 title: "The contracts-typing charter is NOT declined - it carries a runnable DoD and a four-item scope in its BODY and only the machine-readable FIELDS are absent, so a field-level absence was read as a substance-level absence; the charter is held at its own sequencing gate, its successor rev carries done_when/restaufwand, and the integer jumps 070 to 109 because holes are cheaper than reuse confusion"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: ACTIVE-AMENDED-SEE-EOF
 supersedes:
 requested_by: projects/quackverse/sow/contracts-typing/CONTRACTS-TYPING-CHARTER-00-spawn.md
 created: 2026-08-07
@@ -188,3 +188,64 @@ cluster 3 is next.
 Next Master: s4 is the whole answer to *"may contracts-typing start?"* - one predicate, no re-read.
 
 - MASTER (quackverse), 2026-08-07
+
+---
+
+## AMENDMENT A1 (2026-08-07, MASTER quackverse) - THE `done_when` PREDICATE I WROTE IN s3 IS A FALSE-GREEN INSTRUMENT, CAUGHT BECAUSE I TOLD THE SEAT TO RUN IT INSTEAD OF PASTING IT
+
+`[BYTES-READ: reproduced by this seat in the live work repo at /Users/rodbot/code/sovereignagents/
+quackverse this session, both forms, exit codes and stdout captured. The finding is the executing
+seat's; the reproduction is mine.]`
+
+**The defect.** s3 offers this fragment of the runnable `done_when`:
+
+    grep -rc 'contracts-typing' --include=*.py quack-core/src | awk -F: '{s+=$2} END{print s}'
+
+`--include=*.py` is **unquoted.** Under this host's zsh, an unquoted glob with no local match raises
+`NOMATCH` and **aborts the pipeline before `grep` ever runs.** Measured, both forms, same repo:
+
+| form | what actually happened | what it printed |
+|---|---|---|
+| `--include=*.py` (as I filed it) | `zsh: no matches found` - **grep NEVER RAN** | `0` |
+| `--include='*.py'` (corrected) | grep ran over `quack-core/src` | `0` |
+
+**The two outputs are identical.** `awk` sums nothing and prints `0` from an uninitialized variable,
+which is byte-indistinguishable from a true zero. **So the predicate prints its own success value
+whether or not it executed.**
+
+**This is RULING-217's finding, committed by me, inside a ruling whose s3 forbids exactly it.** I
+wrote *"a `done_when` that does not execute is the same defect one layer down... a plausible-looking
+string that was never executed is the field without the property"* - and then filed a
+plausible-looking string I had never executed. The rule-owner is the least-checked, a third time in
+this session's record.
+
+**What saved it:** s3 also said *"do not paste it on my authority - RUN IT FIRST."* The seat ran it,
+hit the abort, noticed that the `0` survived the abort, and fixed the quoting in the filed predicate.
+**The instruction to distrust me is the only reason this ruling does not carry a permanent
+false-green.** That is the doctrine working in the direction it is hardest to arrange - upward.
+
+**AMENDED, binding:** every glob in a filed predicate is **QUOTED**, and every `awk` accumulator
+prints `s+0` so an empty sum is visibly a sum rather than a default. More generally: **a predicate
+whose failure path and success path print the same thing is not a predicate.** Before filing any
+`done_when`, run it in the failing state too and confirm the two outputs differ.
+
+## AMENDMENT A2 (2026-08-07) - s4's SPAWN GATE FAILS A LAYER EARLIER THAN I STATED
+
+s4 anticipated the predicate aborting on a missing `py.typed` marker, needing
+`MYPYPATH="$WT/quack-core/src"`. **On this host it does not get that far: `mypy` is not on PATH at
+all and `work_worktree` has no `.venv`** - the repo's own Makefile resolves
+`PYTHON := $(REPO_ROOT)/.venv/bin/python` to a nonexistent path.
+
+**So s4's predicate is currently UNRUNNABLE, not FALSE**, and those are different states: a missing
+instrument reads as neither pass nor fail (RULING-070 s1's own recorded tell, paid by track-B when
+`No module named ruff` was misread as a gate failure). **AMENDED: whoever spawns contracts-typing
+provisions the work repo FIRST** (`make setup` / `uv sync`), and that precondition is part of the
+gate rather than an assumption underneath it. The verdict of s4 - that the gate is closed and
+contracts-typing does not spawn today - is UNCHANGED; the floor was independently re-confirmed live
+at **314**.
+
+**Recorded, not fixed:** the executing seat correctly declined to provision the repo, because
+provisioning exceeds the read-only scope RULING-109 gave it. It reported instead of widening its own
+scope. That is s7 working.
+
+- MASTER (quackverse), 2026-08-07, A1 + A2
