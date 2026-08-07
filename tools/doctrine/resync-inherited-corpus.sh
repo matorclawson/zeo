@@ -26,7 +26,15 @@ git fetch origin && git merge-base --is-ancestor origin/main HEAD && echo "  loc
 git -C "$SA" fetch origin >/dev/null 2>&1 || true
 git -C "$SA" merge-base --is-ancestor origin/main HEAD && echo "  UPSTREAM local contains origin/main - source is current" || { echo "REFUSING: upstream checkout is behind origin; pull it before re-deriving from it"; exit 1; }
 git -C "$SA" status --short | grep -q . && { echo "REFUSING: upstream worktree is DIRTY - re-deriving from uncommitted bytes"; exit 1; } || echo "  upstream worktree clean"
-PY="$HOME/.local/share/uv/tools/sow-lint/bin/python3"; test -x "$PY" || PY=$(command -v python3)
+# The tool was RENAMED sow-lint -> zero-employee, so a python pinned to the old tool dir
+# stopped existing. Find ANY uv-tool python that can import yaml, then fall back.
+PY=""
+for c in "$HOME"/.local/share/uv/tools/*/bin/python3; do
+  [ -x "$c" ] && "$c" -c "import yaml" 2>/dev/null && { PY="$c"; break; }
+done
+[ -z "$PY" ] && command -v python3 >/dev/null && python3 -c "import yaml" 2>/dev/null && PY=$(command -v python3)
+[ -z "$PY" ] && { echo "REFUSING: no python with pyyaml. uv tool install zero-employee, or pip install pyyaml"; exit 1; }
+echo "  python: $PY"
 
 echo "=== [2] RE-DERIVE the eight files ==="
 SA="$SA" TARGET="$TARGET" "$PY" - <<'PYEOF'
