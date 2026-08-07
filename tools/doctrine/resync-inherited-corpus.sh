@@ -12,8 +12,12 @@
 # NOT a hand-edit and NOT a naive copy: upstream bytes + a fixed transform list, applied in
 # order, each counted. Idempotent - running it twice yields the same bytes.
 set -euo pipefail
-SA=/Users/riverar/repos/profrodai/sovereignagents/org
-cd /Users/riverar/repos/profrodai/profrodai/org
+# NO HARDCODED HOST PATHS. The corpus has moved hosts (ENG-UK-0006 -> matormini-01)
+# and users (riverar -> rodbot); a pinned path makes an instrument unrunnable on the
+# next machine, which is what happened to this one.
+SA="${ZEO_UPSTREAM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+TARGET="${ZEO_TARGET:-$PWD}"
+cd "$TARGET"
 echo "=== [0] location + fetch-guards, BOTH repos ==="
 git rev-parse --show-toplevel
 git remote get-url origin | grep -q 'profrodai/org' || { echo "REFUSING: wrong repo"; exit 1; }
