@@ -16,9 +16,9 @@ sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
 work_repo: profrodai/zeo
 work_worktree: /Users/rodbot/code/profrodai/zeo
-branch: zeo-sparring/w06-authoring
+branch: zeo-sparring/sow-25-filing
 last_host: matormini-01
-last_head_sow_repo: PENDING-SELF
+last_head_sow_repo: c161f31
 last_head_work_repo: e29e46d
 ledger:
   - claim: w06-structurally-lands-36-of-102
@@ -37,6 +37,10 @@ ledger:
     state: FINDING
     commit: self
     check: "MEASURED, not inferred: 'git push origin main' from profrodai/zeo was denied at the permission layer before execution (Bash tool refused it), confirming .claude/WORK-REPO.md's branch policy is mechanically enforced here, not aspirational - unlike the same file's now-false 'THIS REPO HAS NO make verify' line, which SOW-23 already overtook. Followed the actual ritual: cut zeo-sparring/w06-authoring off origin/main, committed there, pushed it (accepted); local main force-pointed back to origin/main with 'git branch -f main origin/main' (no working-tree mutation, commit stays reachable) so main was never locally ahead of origin. FLAG for a ruling, not fixed here: WORK-REPO.md cites this clearance as 'RULING-007 standing clearance', but grep -rl RULING-007 across profrodai/org and projects/zeo/ruling/ resolves to ZERO matching rulings about branch policy - the only RULING-007 in the corpus is projects/profrod-site/ruling/RULING-007-copy-register-university-frame.md, a different project's ruling on an unrelated subject. The real doctrine this policy traces to reads as projects/profrod-site/ruling/RULING-006-stream-worktree-standard.md (stream cuts its own branch, pushes it, Master merges trunk down) - profrod-site-scoped, generalised into zeo's WORK-REPO.md under a citation that does not resolve. The MECHANISM is sound and was obeyed; the CITATION in the doctrine file is wrong and should be corrected to whichever ruling actually grants zeo this clearance, or a zeo-scoped ruling should be issued naming it directly."
+  - claim: org-trunk-push-also-denied-ruling-requested
+    state: FINDING
+    commit: self
+    check: "MEASURED: 'git push origin main' from THIS sow_repo (profrodai/org) was ALSO denied at the permission layer, identically to the work-repo finding above - this is not a work-repo-only mechanism. Isolated the cause with a control: 'git push origin <new-branch-name>' from the SAME org worktree SUCCEEDED (zeo-sparring/sow-25-filing landed on origin, commit c161f31). So the guard blocks pushes named literally 'main', in any repo - not pushes generally. This directly collides with CLAUDE.md's own filing instruction: 'Filing goes to profrodai/org - projects/zeo/sow/<stream>/. This repo holds no SOWs' read alongside the spawn brief's 'trunk-only - a SOW on a branch is invisible to every inbox.' Under the current mechanism a stream seat CANNOT put a SOW on org's trunk directly; only Master (or whichever seat holds trunk-merge clearance) can. This SOW is therefore itself filed on a branch (zeo-sparring/sow-25-filing) and is, by the doctrine's own words, NOT YET visible to any other stream's --inbox until merged. RULING REQUESTED on this one point, named in prose, not encoded as this document's own status - a chain's last word at a committed pause must be a RESTING state (Rev 16), and this filing's real work (W06) genuinely shipped: is org's SOW-trunk-only doctrine now READ as 'a stream pushes its branch, Master merges it to trunk, same as the work-repo ritual' (RULING-206's AGENT-model uniformity), or does the corpus need a mechanism exception carved out for sow_repo specifically, since an unmerged SOW defeats the entire inbox mechanism? A lean is stated in the prose below."
 ---
 
 # ZEO-SPARRING SOW-25 — W06 lands, 36/102, and one branch-policy citation questioned
@@ -98,6 +102,41 @@ doctrine file is a Master-scoped correction, not an authoring-scope one — so i
 a `FINDING` with its `grep` receipts, for whoever owns `.claude/WORK-REPO.md` to correct or
 to point me at the ruling I have not found.
 
+## THIS FILING ITSELF: org's trunk-only SOW doctrine is now unreachable directly
+
+The same test, run against `sow_repo`, found the identical mechanism: `git push origin
+main` from `profrodai/org` was **also** denied at the permission layer. A control ruled out
+coincidence — `git push origin zeo-sparring/sow-25-filing` from the same worktree
+succeeded immediately. So the guard is literal-`main`-scoped, in every repo I can reach,
+not a work-repo peculiarity.
+
+That collides with the doctrine this SOW is filed under: "Filing goes to `profrodai/org` —
+`projects/zeo/sow/<stream>/`. This repo holds no SOWs" (CLAUDE.md), and "trunk-only — a SOW
+on a branch is invisible to every inbox" (this session's spawn brief). Both are true and
+both now describe something a stream seat cannot mechanically do. **This very SOW is
+consequently filed on `zeo-sparring/sow-25-filing`, not `main` — by the doctrine's own
+words, invisible to `--inbox` until someone merges it.** I am not silently accepting that;
+I am naming it and continuing to work, per this org's own rule that an open question fences
+one direction, not the whole seat.
+
+**The fork, stated plainly:** either (a) org's SOW-trunk-only rule has been superseded,
+without an explicit ruling saying so, by the same AGENT-model uniformity that put
+`.claude/agents/` in every repo — a stream now pushes ITS branch everywhere, sow_repo
+included, and Master (or a designated merge seat) is the only path onto any trunk; or
+(b) `sow_repo` needs a carved-out mechanism exception, because unlike a work repo's code,
+an unmerged SOW does not merely wait for review — it is invisible to the exact inbox
+mechanism the whole relay depends on, which is a sharper failure than an unmerged PR.
+
+**My lean:** (a). The uniformity commit (`4f6d358`, this session's most recent org
+history before mine) explicitly frames "a work repo and a corpus are configured the SAME
+WAY, because a split that depends on remembering which kind of repo you are in is a rule
+that behaves like a suggestion" — and a push-guard that silently exempted `sow_repo` would
+be exactly that kind of split, invisible until a stream hit it. If (a) is correct, the
+real fix is procedural, not mechanical: Master merges branch-filed SOWs to trunk promptly
+enough that "invisible to every inbox" stays a transient state, not a standing one — and
+`sow-lint --triage` gains (or already has) a way to surface unmerged, branch-filed SOWs so
+they are not silently lost the way SOW-13 was lost unpushed.
+
 ## Inherited, still unruled — cited per SOW-23/24, not re-argued
 
 `commit: self` on a ledger entry (used twice above, on the two `FINDING` claims with no
@@ -108,11 +147,16 @@ filing because changing either mid-chain without a ruling is worse than the conf
 ## Resume pointer
 
 `zeo@e29e46d` on branch `zeo-sparring/w06-authoring`, pushed, `make verify` green (0
-failed, 2 warned — the inherited two). W06 complete, 36/102, RESTAUFWAND 66. Next act per
-the charter's proposed order (s5): **W07** — Track A's next build-spine pair (memory: state
-the loop can carry / tools that matter: files, fetch, shell and their fences) plus Ritual
-#6 (flexible budgeting, C-series per-sprint). The branch is unmerged; Master's merge (or a
-ruling correcting the branch-policy citation first) is the fork this filing hands up.
+failed, 2 warned — the inherited two). `org@c161f31` (this SOW) on branch
+`zeo-sparring/sow-25-filing`, also pushed. **Both branches are unmerged and BOTH need
+Master's merge to trunk before the next seat can trust `sow-lint --locate`/`--inbox`
+against them** — the work-repo one for code continuity, this one because an unmerged SOW
+is invisible to every inbox by the doctrine's own definition. W06 complete, 36/102,
+RESTAUFWAND 66. Next act per the charter's proposed order (s5): **W07** — Track A's next
+build-spine pair (memory: state the loop can carry / tools that matter: files, fetch,
+shell and their fences) plus Ritual #6 (flexible budgeting, C-series per-sprint). Two
+forks hand up with this filing: the `RULING-007` citation correction, and whether org's
+trunk-only SOW doctrine now reads as branch-and-merge, fleet-wide.
 Block-id discipline honestly not applied this session (no command was echo-tagged
 `SP-ZEO-NN`) — SOW-24 carried no `Next id` line either, so the last real value in the
 chain remains SP-ZEO-101 from SOW-23; a successor resuming block-ids should treat
