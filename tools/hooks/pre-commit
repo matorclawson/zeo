@@ -3,6 +3,12 @@
 # it BLOCKS the commit — never passes on its own uncertainty (the CANNOT-GRADE principle
 # at the hook layer; a gate that fails open is worse than no gate — DS5-DIAG-366).
 # POSIX/bash-3.2 safe: no mapfile (macOS ships bash 3.2).
+# --commit-check (RULING-204 s3, DS6-SOW-06): a ghost requested_by on a STAGED ruling is
+# an ERROR here, not the WARN a corpus-wide lint gives landed history. commit_mode is a
+# modifier on the SAME lint pass (not a second call) — it only changes ruling-genre grading
+# and is a no-op for every other genre, so folding it into the existing per-file call below
+# is correct: gate the FUTURE (this file, being staged, right now), never fail landed ghosts
+# (they are never re-linted here — this loop only ever sees what is in THIS commit's staged set).
 
 set -uo pipefail   # NOT -e: we handle errors explicitly so a hook fault BLOCKS, never skips
 
@@ -26,7 +32,7 @@ FAILED=0
 while IFS= read -r f; do
   [ -z "$f" ] && continue
   [ -f "$f" ] || continue
-  OUT=$("$SOWLINT" "$f" 2>&1); RC=$?
+  OUT=$("$SOWLINT" --commit-check "$f" 2>&1); RC=$?
   if [ "$RC" -ne 0 ]; then
     echo "-- sow-lint rejected: $f" >&2
     echo "$OUT" | grep -E 'FAIL:|CANNOT-GRADE|\[status-enum\]|\[n-|\[keystone\]' >&2 || echo "$OUT" | tail -3 >&2
