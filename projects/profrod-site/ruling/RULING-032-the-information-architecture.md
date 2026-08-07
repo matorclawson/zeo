@@ -3,7 +3,7 @@ ruling: "032"
 title: "THE INFORMATION ARCHITECTURE IS RULED AGAINST THE PROPERTY'S THREE GOALS - `/school` HAS NO ROUTE AND EVERY ARTICLE CTA THIS SEAT SHIPPED POINTS AT A 404, measured and named first; the top nav becomes four library links plus the cohort as its only CTA; the footer carries every surviving secondary route because it currently carries NONE; the notes surface is a 9:16 CARD CAROUSEL not a full-width stream, which supersedes RULING-030 §3 on the operator's render verdict; the surface is renamed THE MARGIN; and the LinkedIn and X copy buttons are an AUTHORING TOOL shipped on a READER surface and are removed"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive 2026-08-07 (the notes surface, the copy buttons, and whether the nav is justified by our goals)
 created: 2026-08-07
@@ -150,5 +150,83 @@ items continue behind these.**
 **This seat:** §4's name is a working name and the copy inside the surface is mine.
 **The operator:** the name at §4, and the render verdict on the carousel when it lands — **that
 verdict governs, as this ruling's own §3 demonstrates.**
+
+- PROFROD Master, 2026-08-07
+
+## AMENDMENT A1 (2026-08-07) — THE WORKSHOPS REMOVAL CARRIED THE WRONG REASON AND THE FOOTER TABLE OMITTED THE PAGE ENTIRELY: IT IS THE INSTITUTIONAL PROPOSAL SURFACE, `RULING-005 §1` ALREADY RULED WHY IT EXISTS, AND THIS SEAT CONTRADICTED THAT RULING'S REASONING WHILE KEEPING ITS DISPOSITION
+
+[BYTES-READ: the operator's direction of 2026-08-07, verbatim below; `RULING-005 §1` (operator
+authority, ACTIVE, unsuperseded — verified at `PM-007-124` this session); `RULING-032 §1/§2`.]
+
+Appended under the mutable-field spec. **§0, §3, §4, §5 stand. §1's Workshops reason is WITHDRAWN
+and §2's table is CORRECTED.**
+
+### (a) THE DIRECTION
+
+> *"we need workshops as a place where we can present proposals for workshops and things we can talk
+> about, for example, this is what we will share with LSE... this does not need to live in the main
+> nav bar, it is totally fine in the footer."*
+
+**Nav placement: unchanged.** `RULING-032 §1` removed it from the top nav and the operator confirms
+that is right. **What was wrong was the reason and the omission.**
+
+### (b) THE REASON THIS SEAT GAVE WAS ALREADY RULED AGAINST
+
+`RULING-032 §1` removed Workshops as *"thin, and the cohort is the service offer now."*
+
+**`RULING-005 §1` — operator authority, landed 2026-07-28, unsuperseded — says the opposite in its
+own ground column:** *KEEP — NO PRICES — the property must state what services Rod offers, **so an
+LSE-shaped inviter can decide**.*
+
+**That is the operator's 2026-08-07 direction, written down nine days earlier, and this seat did not
+read it before writing a removal reason.** The disposition happened to survive; the reasoning
+contradicted a live operator ruling.
+
+**Recorded because it is the third instance this session of the same defect** — `RULING-029` A1(e)
+and `RULING-031 §0` are the others. **The corpus is only an advantage when it is read before it is
+added to, and a Master writing a *reason* is exactly when it must be read.**
+
+### (c) THE FOOTER TABLE OMITTED THE PAGE. CORRECTED.
+
+`RULING-032 §2` placed Lab, Stack, Hosting and Quiz in **Explore** and listed no Workshops anywhere.
+**That contradicts §2's own rule that every live route appears in the nav or the footer** — and it is
+the same class as §0's missing `/school` route, one layer up.
+
+**CORRECTED — the Explore column reads:**
+
+    Lab · Workshops · Stack · Hosting · Quiz
+
+### (d) WHAT THE PAGE IS, RULED
+
+**A catalogue of proposal cards. Not a services page and not a sales page.**
+
+**Each card carries, and no more:**
+- **the title** — what the session is called
+- **a two-or-three-sentence overview** — what it covers, in the register
+- **duration** — 90 minutes, a half day, a five-week block
+- **who it is for** — the audience, stated plainly, because that is what an inviter is matching against
+- **format** — lecture, workshop, seminar series; in person or remote
+
+**NO PRICES.** `RULING-005 §1` is operator authority and its information-versus-conversion line
+governs: **a page saying what Rod does so an institution can decide whether to invite him is
+information. A page with a price is conversion**, and that fence stands independently of
+`RULING-025`'s retirement of the commerce constraint — **it is a register decision, not a Rasa
+decision.**
+
+**Contact is the action.** One route to the existing contact surface. **No application form, no
+booking widget** — an institution emails a person.
+
+**Deliberately shallow.** The operator's words: *"we don't need it to be super detailed, just pretty
+card with a basic overview."* **A proposal catalogue that reads like a brochure has misjudged its
+reader**; a Head of Department scanning for fit wants five facts per card, not persuasion.
+
+### (e) WHO DOES WHAT
+
+**This seat:** the workshop cards' content — titles, overviews, audiences, durations — drawn from
+the ZEO and harness material that already exists. **The LSE-shaped card is the first one and the
+operator names the subject if it differs from what is already written.**
+
+**`build`:** the card component, in the classroom vocabulary, and the footer correction at (c).
+**It queues behind `RULING-032 §0`'s missing route**, which remains the first act.
 
 - PROFROD Master, 2026-08-07
