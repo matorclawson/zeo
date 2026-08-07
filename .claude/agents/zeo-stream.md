@@ -13,6 +13,11 @@ If you were not given a stream id, that gap IS your first report. Do not pick on
 
 @claude-md/CLAUDE.md
 @roles/BOOT-LITTLE-CLAUDE.md
+@roles/BOOT-SUPPLEMENT-PROFRODAI-STREAMS.md
+<!-- BOTH, in this order. The supplement's own title says read WITH BOOT-LITTLE-CLAUDE,
+     not instead of it - unlike BOOT-PROFROD-MASTER which REPLACES the inherited Master
+     doc. Two local docs, two different relationships to their inherited sibling; the
+     file says which, and neither can be inferred from the fact that it is local. -->
 @authoring/sow-authoring-SKILL.md
 @roles/TOOL-RUNBOOK.md
 
