@@ -143,3 +143,50 @@
     shape, plus 12 negative controls (6 kept from SOW-30, 6 new from RULING-209/211's own
     settled 19-of-19-band and negative-control populations) and the one FOUND candidate
     reported separately per RULING-213 s5.3.
+
+- date: 2026-08-07
+  stream: archive-arch
+  sow-ref: ARCHIVE-ARCH-SOW-31 restaufwand -> SOW-32 (Master commission, prompt-example experiment)
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A `restaufwand` field is not a place to park a loose end for later cleanup - it is
+    a signal broadcast to whoever reads the chain next, including a Master looking for
+    exactly this kind of unclaimed thread. Naming a hypothesis and explicitly declining
+    to act on it unasked is what let it get READ and PROMOTED instead of sitting unread
+    in a chat message or getting actioned unilaterally and unreviewed. The discipline of
+    naming-not-acting is what made the field useful, not a hedge against being wrong.
+  ground: >
+    SOW-31's restaufwand named "the SYSTEM-prompt-worked-example hypothesis, named not
+    tested" - three of four dispositions had a worked example, CANNOT-GRADE had none.
+    Master read genre-classifier.py's SYSTEM independently, measured the same gap
+    (3,298 chars, CANNOT-GRADE appearing only in the rule definition and the output
+    contract, never demonstrated), and commissioned SOW-32 to test it as the one
+    variable. Had this SOW instead silently edited the prompt to "try it and see," or
+    silently dropped the observation instead of writing it down, neither outcome would
+    have reached Master for review before or after the fact.
+
+- date: 2026-08-07
+  stream: archive-arch
+  sow-ref: ARCHIVE-ARCH-SOW-32 (the one-variable experiment)
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A clean null result is not a wasted experiment - it is the experiment doing exactly
+    its job. Adding a worked example was the single most plausible, cheapest, least
+    invasive fix available (no code path touched, one prompt addition), and it was
+    falsified completely: not one of 27 verdicts changed, not at the resolved-disposition
+    level and not at either individual pass's raw output. That result is worth more than
+    a partial recall bump would have been, because a partial bump would have left the
+    mechanism's real cause undiagnosed underneath an improved number.
+  ground: >
+    ARCHIVE-ARCH SOW-32: added ONE CANNOT-GRADE worked example (a new, out-of-shape
+    ATTRIBUTION-ambiguity document, not drawn from the graded set or the tenseless-list
+    fixture pattern) to genre-classifier.py's SYSTEM prompt, preserved the prior prompt
+    verbatim as prompt-eras/SYSTEM-era1-no-cannot-grade-example.txt, and re-ran the
+    identical sha256-frozen 27-case manifest under the identical model
+    (qwen3.6:35b/07d35212591f). Row-by-row comparison against SOW-31's run: BYTE-IDENTICAL
+    - same 10 correct/17 confidently-wrong/0 abstained, same specific verdict on every
+    single file, zero CANNOT-GRADE at the raw pass level in either run. The missing
+    worked example is falsified as the mechanism; whatever is suppressing abstention
+    survives a demonstrated example of exactly the disposition it is failing to produce.
