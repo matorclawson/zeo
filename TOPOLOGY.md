@@ -68,7 +68,7 @@ a row with no tree is something other than a project and must say what it is.
 
 | repo | remote | what it is | seeded |
 |---|---|---|---|
-| brand | git@github.com:profrodai/brand.git | **canon SOURCE repo** (`RULING-017 §5`): guides, specs, the ZEO dossier corpus. No `projects/brand/` tree and none owed — it holds canon, not a work record. **Its 17 ZEO source dossiers measured at count 0 on `matormini-01` (2026-08-07, twice, independently); they are on the retired host and the rescue is owed to the operator** (`RULING-038 §3`) | 2026-08-01 |
+| brand | git@github.com:profrodai/brand.git | **canon SOURCE repo** (`RULING-017 §5`): brand guides and visual/motion specs. No `projects/brand/` tree and none owed — it holds canon, not a work record. **CORRECTED 2026-08-07 (`RULING-038` A1): this row previously implied the ZEO dossier corpus lives here. IT DOES NOT.** Measured: `brand` holds **0** dossiers; the **33** ZEO dossiers live in the `zeo` code repo at `zeo/theory/`. A true measurement of `brand` was used to corroborate a false one of `zeo`, and a ruling was mis-decided on it — whether `brand` is *supposed* to hold them is an open topology question for the operator and the zeo Sparring, not a rescue | 2026-08-01 |
 
 **`profrodai-website` vs `profrod-site` - read this before filing anywhere (operator,
 2026-07-26):** `profrodai-website` is the **LEGACY landing page**. `profrod-site` is the
