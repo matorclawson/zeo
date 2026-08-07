@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by sow-lint --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-07 from `sows@755c401` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (RULING-208 s2's caveat, applied here per RULING-216 s4: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -128,8 +128,7 @@ _Generated 2026-08-07 from `sows@755c401` — regenerated WHOLE on every run (RU
 | `111` | `projects/ducktyper/ruling/RULING-112-d2-was-reseated-not-abandoned.md` | project:ducktyper | TOMBSTONE — renumbered away from 111; current number is in the path (RENUMBERED BEFORE LANDING. The quackverse Master minted RULING-111 (scope project:quackverse) DUR...) |
 | `112` | `projects/ducktyper/ruling/RULING-112-d2-was-reseated-not-abandoned.md` | project:ducktyper |  |
 | `113` | `projects/quackverse/ruling/RULING-113-the-guard-i-relayed-and-did-not-run.md` | project:quackverse |  |
-| `114` | `projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md` | project:ducktyper |  |
-| `114` | `projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md` | project:ducktyper | TOMBSTONE — renumbered away from 114; current number is in the path (checked free at file time. 111 and 113 were both taken by the quackverse Master DURING this sessi...) |
+| `114` | `projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md` | project:ducktyper | MINT-PROVENANCE (kept this number): checked free at file time. 111 and 113 were both taken by the quackverse Master DURING this sessi... |
 | `200` | `ruling/RULING-200-namespace-band.md` | org |  |
 | `201` | `ruling/RULING-201-pipeline-seat.md` | org |  |
 | `202` | `ruling/RULING-202-controlling.md` | org |  |
