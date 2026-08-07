@@ -9,6 +9,7 @@ updated: 2026-08-07
 supersedes: "07"
 status: RULING-REQUESTED
 lifecycle: ESCALATION
+resolved_by: "ruling: RULING-222"   # s2 RATIFIES all five items as filed; s1 re-measures the corpus at 149 rulings and promotes item 2 (normalisation) to load-bearing - 52 of 149 values need it and "project:ducktyper" is quoted 38x. Written by GOVERNANCE Master per RULING-214 s2 - the disposition and its receipt land together. The stream keeps its own status. 2026-08-07
 done_when: "find . -name 'RULING-2*-*.md' -not -path './_legacy/*' | xargs grep -l 'scope-read-filter' returns a landed org-scope ruling AND sow-lint run as a ducktyper seat lists binding rulings excluding project:quackverse ones, demonstrated by running it as two different seats per the intake's own DONE WHEN"
 restaufwand: 1
 sow_repo: sovereignagents/org
