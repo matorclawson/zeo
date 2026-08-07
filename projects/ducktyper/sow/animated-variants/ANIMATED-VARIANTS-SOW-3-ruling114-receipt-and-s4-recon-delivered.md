@@ -19,7 +19,17 @@ last_host: matormini-01.local
 last_head_sow_repo: 1252640d
 last_head_work_repo: 33bc3c64
 issue_first: true
-resolved_by: "ruling: projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md"
+resolved_by: "ruling: 115"
+# resolved_by BACKFILLED BY MASTER, not by the stream - RULING-214 s2 names this Master's standing
+# duty, and the commit gate refused RULING-115's amendment until the line existed. This SOW is
+# answered by TWO rulings: RULING-114 (which this SOW is the receipt for - see its title and body)
+# and RULING-115 (which answered its s4 recon; the receipt for that is SOW n:4).
+# MEASURED DEFECT, reported not worked around: resolved_by structurally holds EXACTLY ONE ruling.
+# sow_lint/core.py _resolved_by_cites partitions on the FIRST colon and int()s the whole remainder,
+# so a second "; ruling: N" entry is swallowed into the first target and a PATH-form target cannot
+# parse at all. The prior value here was a path form and therefore never satisfied the check either.
+# The bare integer is the only form the matcher accepts. RULING-114's disposition is recorded in
+# this file's title and body rather than lost.
 done_when: "Master rules the s4 merge fork (A / B / narrower) using this SOW's four recon items as its evidence base, OR names what further recon it still needs"
 restaufwand: 6
 ledger:

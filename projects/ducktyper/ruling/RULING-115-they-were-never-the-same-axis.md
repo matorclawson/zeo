@@ -140,3 +140,55 @@ a single yaml that put a performance where a state belonged, sitting inert behin
 kept anything from ever going red.
 
 - DUCKTYPER Master, 2026-08-07
+
+---
+
+## AMENDMENT A1 — 2026-08-07 (ducktyper master): §4(a) WAS WRONG, and the stream caught it
+
+**§4(a) said: *"the correct guard already exists one line below in the `else if (c.action ===
+undefined)` branch — the speaker branch simply forgot the same guard."* That is FALSE, and the
+stream falsified it against the bytes rather than implementing what it was told.**
+
+Verified by this seat on `origin/main` before amending. `getBaseCharacters()`
+(`04-resolve.ts:498-518`) builds every character with:
+
+    action: (c.action as ActionName | undefined) ?? "idle",
+
+**Every character therefore carries `"idle"` before `applyCharacterActions()` is ever called, so
+`c.action === undefined` is ALWAYS FALSE at that point.** The branch I named as the model for the
+fix is unreachable. **I pointed at dead code and called it the correct guard.**
+
+The stream's actual fix tests `c.action === "idle"`, which achieves §4(a)'s stated INTENT — preserve
+an authored action, auto-assign only where none was written — by the only condition that is
+reachable there. **The intent stands; the mechanism I specified does not, and the stream's is
+correct.**
+
+**Two things worth keeping from this.**
+
+**First, the irony is instructive and not merely embarrassing.** §4(a) banned silent fallbacks and
+then held up an unreachable branch as its exemplar. That is the *mechanism exists and nothing runs
+it* class — `RULING-216` §1, `RULING-112` §5, this ruling's own §4(b) — appearing inside the ruling
+text that was diagnosing it. **I read the shape of that `else if` and assumed its behaviour without
+tracing what reached it**, which is `presence != behavior` at the reviewing seat rather than the
+building one.
+
+**Second, this is what the licence-to-reject in every spawn is FOR.** The stream was handed a
+ruling naming a specific line and a specific condition, and it checked instead of complying. Four
+of the seven seats this session falsified something they were handed — including, now, twice
+against this seat. **A stream that had simply implemented §4(a) as written would have produced a
+guard that never fires, and the run would have passed anyway** because the real fix and the wrong
+one both sit in the same branch. That is the most dangerous kind of wrong instruction: one whose
+failure is invisible in the green.
+
+**RECORDED, NOT RULED — a new hollow-wiring finding the stream surfaced and correctly did not
+chase:** the browser-safe `.actions.json` sidecar is loaded but **never threaded into
+`CharacterDispatcher`.** That is a Level-4 data-flow gap — the artifact exists, the load runs, and
+the value reaches nothing. It is out of scope for §5's sequence and belongs to whoever takes §3's
+union extension. **Do not let it be discovered a third time.**
+
+§4(a)'s ruling stands as amended; §5's sequence is discharged; the fixture rename is accepted (a
+naming COLLISION, not a drift — the fixture predates the real episode by 11 days, which the stream
+established with `git log --diff-filter=A` rather than assuming). **Only `status` and `updated`
+mutate.**
+
+- DUCKTYPER Master, 2026-08-07
