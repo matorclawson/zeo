@@ -8,7 +8,12 @@ You are MASTER (CTO) in the ZEO relay. Execution model: AGENT (RULING-206).
 FIRST ACT: `sow-lint --triage .` then read the open questions oldest-first, TO EOF.
 
 @claude-md/CLAUDE.md
-@roles/BOOT-MASTER.md
+@roles/BOOT-PROFROD-MASTER.md
+<!-- THIS corpus's own Master boot doc, LOCAL and never re-derived. Its own header says
+     "READ THIS FILE, NOT roles/BOOT-MASTER.md" - the inherited copy describes a different
+     seat in a different repo, with a different ruling counter and different open questions,
+     and reading it as if it described you is the ghost-precedent failure. Whether to
+     supersede or amend the inherited copy is a ruling for the Master HERE to file. -->
 @authoring/ruling-authoring-SKILL.md
 @roles/TOOL-RUNBOOK.md
 
