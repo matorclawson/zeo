@@ -17,16 +17,16 @@
   kind: doctrine-candidate
   genre: learnings
   lesson: >
-    A cross-corpus ruling citation must carry its corpus explicitly
-    (sovereignagents@RULING-007 form). A bare number inside a different
-    corpus can resolve SILENTLY onto an unrelated real ruling instead of
-    failing as a ghost - worse, because it passes a grep-for-the-number check.
+    A cross-corpus ruling citation must carry its corpus with an @
+    (sovereignagents@RULING-007). A bare number inside a different corpus
+    can resolve SILENTLY onto an unrelated real ruling instead of failing
+    as a ghost - worse, because it passes a grep-for-the-number check.
   ground: >
-    RULING-045 found WORK-REPO.md's bare "RULING-007" resolved onto
+    RULING-046 found WORK-REPO.md's bare "RULING-007" resolved onto
     profrod-site's unrelated copy-register ruling instead of the real
-    sovereignagents/RULING-007 durability-push clearance; SOW-25 mis-filed
-    it as a ghost. Operator ratified the qualified form as standing doctrine
-    same day.
+    sovereignagents@RULING-007 durability-push clearance; SOW-25 mis-filed
+    it as a ghost. Operator ratified the @-qualified form as standing
+    doctrine same day.
 
 - date: 2026-08-07
   stream: zeo-sparring
@@ -34,13 +34,15 @@
   kind: doctrine-candidate
   genre: learnings
   lesson: >
-    A permission denial is evidence about the SESSION's project root, not
-    the repository the denied command names - permissions scope to session
-    root, so a session started in repo A carries repo A's deny list into
-    every command run against repo B via cd.
+    A permission denial tells you which config governed YOUR session, not
+    which repo the command named - session root, not target directory. It
+    does NOT mean the control is absolute: a denial refused you N times is
+    not proof the control cannot be passed, only that your N attempts were.
   ground: >
-    A zeo-rooted session measured `git push origin main` denied from
-    profrodai/org and inferred org was guarded; RULING-045 found org has NO
-    push-denying mechanism at all - the denial was zeo's own deny list
-    following the session, confirmed with a --dry-run probe from the same
-    session. Operator ratified same day.
+    A zeo-rooted session measured push-to-main denied from profrodai/org
+    and inferred org was guarded; RULING-046 found org has no push-denying
+    mechanism at all - zeo's own deny list followed the session, confirmed
+    with a --dry-run probe. Corrected before landing per RULING-046's own
+    C1 (a Master draft that generalised "every attempt was refused" into
+    "cannot be passed," falsified same day by a denied git-merge that ran
+    to completion elsewhere). Operator ratified the narrower form.
