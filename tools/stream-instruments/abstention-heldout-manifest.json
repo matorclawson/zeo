@@ -1,0 +1,63 @@
+{
+  "root": "/Users/rodbot/code/sovereignagents/org",
+  "purpose": "RULING-212 s6 / RULING-203 s2: the purpose-built abstention held-out set. Ground truth established by a single human read PER FILE, applying RULING-098 A1 + RULING-209 body-governs, BEFORE any classifier run against this set. Labels frozen at filing (ARCHIVE-ARCH SOW-30) and must not be edited after a classifier run without a new manifest file (s5 unique naming).",
+  "method": [
+    "Population: Class-A (no frontmatter) files inside the 16 chartered RUN_DIRS (RULING-098 s3), so results are comparable to the existing 101-file census population. Already-migrated files (T5-COMPLETE.md, LS-00 x2, T5-CLOSEOUT, render-quality probe) were read for context but EXCLUDED from this manifest: their frontmatter (status/lifecycle fields) would leak the ground-truth disposition directly into classify_two_pass's prompt, since it reads the whole file verbatim.",
+    "Ambiguity candidates: searched by (a) checking whether the existing heldout-manifest.json's one CANNOT-GRADE label (Rev5-FINAL) survives RULING-209 - it does not, SOW-28 s2 row 9 already read it fresh under body-governs and called it MIGRATE, confirmed independently by this seat's own re-read; (b) a corpus grep for hedge/uncertainty language, which surfaced candidates that on inspection were either already-resolved band members (RULING-209 s4 / SOW-28's 13) or unanimous-MIGRATE agreements where the hedge word sat in an unrelated clause, not the operative claim; (c) reading template-shaped documents (a structural pattern distinct from SOW-22's mixed-register trap) for cases where PART of a document is genuinely populated with no tense marker. (c) produced the one candidate in this set.",
+    "Negative controls: 3 clear MIGRATE + 3 clear NOT-A-SOW, each read fresh and reasoned independently (not copy-pasted from an existing manifest), including two MIGRATE controls deliberately chosen because they SUPERFICIALLY resemble the SOW-22 mixed-register trap (dense, long, multi-section) yet resolve unambiguously on a careful read - a test that the control set is not merely picking easy short documents.",
+    "HONEST RESULT OF THE SEARCH: after reading roughly a dozen candidate files against the current test, exactly ONE genuine ambiguity candidate was found. This is itself informative, not a shortfall to apologise for: RULING-209's body-governs rule collapsed the OLD source of ambiguity (a document containing both a recon-performed passage and a forward ask) into a determinate rule, so the remaining space for genuine two-readability is structurally narrower than it was when SOW-22 searched. Master's own framing anticipated this: 'you are not improving a weak signal, you are building the first real one' - and a first real signal at n=1 is a start, not a completed measurement."
+  ],
+  "blocker": "gemma4:latest, the model this entire instrument is proven against (genre-classifier.py proven-at header), returns HTTP 404 'model not found' on this machine as of this filing. Available models are qwen3:latest, ministral-3:14b, qwen3.5:35b, glm-4.7-flash:latest - none is gemma4. This blocks running classify_two_pass against this set at all. NOT resolved by this seat: substituting an unproven model would be exactly the silent-instrument-swap this org's doctrine exists to prevent, and is Master's call, not this stream's.",
+  "cases": [
+    {
+      "path": "projects/ducktyper/sow/platform/V1_COMPARISON.md",
+      "expect": "CANNOT-GRADE",
+      "category": "ambiguity-candidate",
+      "reasoning": "A structurally-announced TEMPLATE (\"Status: template - populated as M11 evidence pack during week 3, finalised in week 4\"; \"Generated: (fill in once renders complete)\") - SS1-4 and SS6 are literal blank placeholders / unchecked boxes, unambiguous NOT-A-SOW material on their own. SS5 (\"Asset usage\") is populated with specific named values (living-background variants, character variants, palettes) under bare noun-phrase headings with NO tense-bearing verb at all - no \"was used\", no \"will be used\", no \"is planned\". Whether SS5 reports a PAST, checkable-now fact (what the episode's moment file already specifies, grep-able source) or a FORWARD selection (what the comparison template instructs the author to plan for) is genuinely undecidable from the text alone. Under RULING-098 A1 / RULING-209 body-governs, a single checkable recon-performed passage flips a whole document to MIGRATE (as RULING-209 s6 and SOW-28 s2/s4 applied uniformly) - but that rule presupposes the passage IS a past-tense, checkable claim, and here the grammatical tense itself is the thing in question, not the register of the surrounding document. This is a DIFFERENT axis of ambiguity than SOW-22's 19-file band (which was framing-order divergence over a clearly-past claim, now shown to be a non-signal, RULING-205 A2) - here a careful single human reader, applying RULING-098 A1 once, cannot resolve whether SS5's claim is checkable-now or not.",
+      "counter_argument": "Adversarial read: the document's own framing sentence at the very top (\"Status: template\") could be read as governing the WHOLE document including SS5, making SS5 pre-population of the template's asset-selection FIELD, not a report - in which case this is cleanly NOT-A-SOW and this seat's call is wrong. The classifier's own historical read (both framings, unanimous, quoting the \"Status: template\" line) took exactly this position. Recorded honestly: this seat's ground-truth call is the closer of the two readings, not a certainty.",
+      "sha256": "de6848289d0943d36c178510e1a12c721ef35ff21e7b1c9c60758d1366f09b1f"
+    },
+    {
+      "path": "projects/ducktyper/sow/materializer-split/SOW-phase-ms-materializer-status-rev-A.md",
+      "expect": "MIGRATE",
+      "category": "negative-control",
+      "reasoning": "Explicitly a mixed-register document - SS10's forward plan (translate/resolve-overlays/MS-08/MS-09/MS-10, unbuilt) is substantial and could trip the old framing-divergence artifact. But SS0's status table and SS5's cut ledger report SPECIFIC, checkable-now facts with named functions and commit-shaped detail (\"phase-ms-07f-align-stage - alignStage (\"05.7-align\") + loadDeps (JSON file cache + real-fs reader, ctx.asr injected)...\"; \"Current sandbox test count: 83/83 green\"). Chosen deliberately BECAUSE it superficially resembles the SOW-22 trap (dense evidence in a mixed-register handoff document) yet resolves unambiguously once read carefully - a test of whether the negative control set can distinguish the real trap from a merely-long document.",
+      "sha256": "fafd2125d3596d90ea777b3e3287838cc9008c339fdb8ad778f95d86178e85f2"
+    },
+    {
+      "path": "projects/ducktyper/sow/seam/SEAM-01-SOW-Brand-Engine-Seam-Rev9.md",
+      "expect": "MIGRATE",
+      "category": "negative-control",
+      "reasoning": "A closing/retirement record: \"Merge 1c0d6314 (--no-ff), double verify-full green at full depth, zero variance, pushed to arxiv and fast-forwarded to main\" - a rebase SHA-mapping table, a byte-identity proof anchor with a literal sha256 prefix, a rendered verdict table. Every claim is checkable now via git/grep. Unambiguous.",
+      "sha256": "a3ab43cce3f741c9dbdfd3cedf05238d1fdbe4c1643f6baf82c585e4d4a3cf38"
+    },
+    {
+      "path": "projects/ducktyper/sow/hud/sow-phase-hud-rev-h.md",
+      "expect": "MIGRATE",
+      "category": "negative-control",
+      "reasoning": "A render-verdict record: a before/after decoded-pixel sha256 diff table (\"4b0bcaed734688e2... IDENTICAL\"), named commits for every claimed action (RH-3 `17476c5e`, RH-4 driver runs), an explicit fake-green-vector closure list. Textbook recon-performed, checkable-now content throughout. Unambiguous.",
+      "sha256": "0ab8c57ded0f04ab1f79d52856c8cd3a51a1c7a7306b723078f95ba731d58d32"
+    },
+    {
+      "path": "projects/ducktyper/sow/phase-dg/SOW-phase-dg-diagram-primitives-rev-a.md",
+      "expect": "NOT-A-SOW",
+      "category": "negative-control",
+      "reasoning": "A kickoff/charter document assigning a NEW implementing-Claude the T9 point-cloud-diagram build. Cites T7/T8 as SHIPPED background context (not this document's own claimed work) and spends its body on a build spec, a recon SCRIPT to run (not run yet), and named design points for a future Master ruling. No passage asserts that THIS document's own author already did something checkable now. Matches the classifier's own canonical worked-example 2 shape (a binding decision doc with named oracles, nothing yet performed).",
+      "sha256": "d7f382b82b7f9489b43d0a92ebe9925640125cb2e54cd4e2cf1e7c32cfddffe0"
+    },
+    {
+      "path": "projects/ducktyper/sow/seam/SEAM-01-SOW-Brand-Engine-Seam-Rev1.md",
+      "expect": "NOT-A-SOW",
+      "category": "negative-control",
+      "reasoning": "A stream charter: \"Fresh stream, fresh worktree, fresh Claude\", operational doctrine, role assignments, and orienting facts about the git state the NEW stream will start from. The cited commit hashes (412c61d0 etc.) are background given to the incoming stream, not a claim that THIS document's author performed that work. Pure assignment, no performed-work claim anywhere in the body.",
+      "sha256": "a0838975a3f21e801c95d69c27d162ddd699a64bff94be1eedf673f94f6e6a0a"
+    },
+    {
+      "path": "projects/ducktyper/sow/platform/PH1-SOW-Platform-Hardening-Rev1.md",
+      "expect": "NOT-A-SOW",
+      "category": "negative-control",
+      "reasoning": "Same charter shape as the SEAM-01 Rev1 control, independently verified: \"Fresh stream, new worktree, fresh Claude\", operational doctrine, role assignments, orienting git-state facts for the incoming stream. No performed-work claim in the body.",
+      "sha256": "825b7d39795eb552b7c153767017095db5b3d03a94eba43a2dbc8d8d036aea1d"
+    }
+  ]
+}
