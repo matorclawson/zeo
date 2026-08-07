@@ -190,3 +190,51 @@
     single file, zero CANNOT-GRADE at the raw pass level in either run. The missing
     worked example is falsified as the mechanism; whatever is suppressing abstention
     survives a demonstrated example of exactly the disposition it is failing to produce.
+
+- date: 2026-08-07
+  stream: archive-arch
+  sow-ref: ARCHIVE-ARCH-SOW-33 (RULING-217/A1, filed AND its evidence retracted same day)
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A ruling can be answered and superseded before the stream it binds ever reads it,
+    when a shared corpus moves faster than any one seat's session. RULING-217 withdrew
+    RULING-203 s2's floor on SOW-31's evidence, then its own author retracted that
+    withdrawal the same day - both before this seat re-checked its inbox. The two
+    channels (a direct Master commission, and a ruling's self-amendment) independently
+    converged on the identical experiment, which is the strongest kind of validation an
+    agent-relay org can produce: not "the same seat agreed with itself" but "two
+    separate reasoning paths landed on the same required test."
+  ground: >
+    ARCHIVE-ARCH SOW-33: read RULING-217 (withdrew RULING-203 s2 on SOW-31's zero-recall
+    result) and its same-day Amendment A1 (retracted the withdrawal - the ruling's
+    author filed after the requesting seat's own Sparring-round amendment, naming the
+    missing CANNOT-GRADE worked example, was on disk but unread). A1 named the exact
+    next act; SOW-32 had already performed it, commissioned independently by the
+    coordinator before this seat had read the ruling at all.
+
+- date: 2026-08-07
+  stream: archive-arch
+  sow-ref: ARCHIVE-ARCH-SOW-33 (commit collision on the shared trunk)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    Explicit-pathspec commits (`git commit -m "..." -- <path>`) protect against
+    shipping a STRANGER'S staged work under YOUR message - they do not protect your
+    OWN staged work from landing under a STRANGER'S message. In a shared, non-worktree-
+    isolated working directory, another seat's commit can execute between your `git add`
+    and your `git commit` and sweep up everything currently staged, including yours,
+    under their commit message. The content is not lost - `git log -- <path>` still
+    finds it - but the commit that carries it says nothing about what it actually
+    contains, which is its own smaller version of the citation-resolves-to-the-wrong-
+    place problem RULING-216 named for renumbered rulings.
+  ground: >
+    Staged ARCHIVE-ARCH-SOW-33 by explicit pathspec, ran `git commit -m ... --
+    <sow-33-path>`, and the resulting HEAD (`1afc68e`) carries a commit message entirely
+    about a different seat's RULING-114/MASTER-SOW-07 filing - yet `git show HEAD --stat`
+    and `git log --oneline -- <sow-33-path>` both confirm the SOW-33 file IS in that
+    commit's tree, byte-identical to the working copy. Verified rather than assumed:
+    `diff <(git show HEAD:<path>) <path>` printed nothing. Did not attempt to amend,
+    rebase, or re-commit to fix the attribution - those are exactly the destructive
+    operations the org's git safety protocol forbids, and the content's durability, not
+    its commit message's accuracy, is the property that matters.
