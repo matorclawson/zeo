@@ -2,8 +2,9 @@
 intake: 2026-08-07-per-seat-worktrees
 project: governance-layer
 genre: intake
+resolved_by: "ruling: RULING-221"
 created: 2026-08-07
-status: OPEN
+status: CHARTERED   # -> ruling/RULING-221-the-migration-took-the-worktrees-away.md, GOVERNANCE Master 2026-08-07. Body untouched (append-only, operator-verbatim).
 ---
 WHAT: a seat's checkout and index are its own, so no seat's git operation mutates another's.
 WHY: FOUR independent payments on 2026-08-07, from four seats in three lanes. (1) The quackverse

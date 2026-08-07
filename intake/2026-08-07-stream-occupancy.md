@@ -2,8 +2,9 @@
 intake: 2026-08-07-stream-occupancy
 project: governance-layer
 genre: intake
+resolved_by: "ruling: RULING-221"
 created: 2026-08-07
-status: OPEN
+status: CHARTERED   # -> ruling/RULING-221-the-migration-took-the-worktrees-away.md, GOVERNANCE Master 2026-08-07. Body untouched (append-only, operator-verbatim).
 ---
 WHAT: a seat can tell, off disk, whether another seat is already working a stream - and the
 tool says so before the work starts, not after two sessions produce two SOWs claiming the same n.
