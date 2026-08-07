@@ -6,6 +6,7 @@ created: 2026-07-09          # chain origin (Rev 1); this rev authored 2026-07-1
 updated: 2026-07-10
 supersedes: 2
 status: RULING-REQUESTED     # requesting the §8 dependency ruling — where the work is
+resolved_by: "ruling: RULING-070"   # §3 CLOSED moot-superseded-by-events; merged 2646c6c6, 4 contracts kept 0 broken. Written by GOVERNANCE Master per RULING-020 §7 and RULING-214 §2. 2026-08-07
 lifecycle: ESCALATION        # the document's genre — distinct from status
 issue_first: true
 

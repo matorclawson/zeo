@@ -6,6 +6,7 @@ created: 2026-07-09
 updated: 2026-07-11
 supersedes: 5
 status: RULING-REQUESTED        # reopened; a real scope fork blocks "done" — where the work is
+resolved_by: "ruling: RULING-070"   # §1 RULED ON THE MERITS: option S1, own-changes scope; runner debt routed to the quack-runner-hardening charter. Written by GOVERNANCE Master per RULING-020 §7 and RULING-214 §2. 2026-08-07
 lifecycle: ESCALATION           # document genre — scope adjudication handed to Master
 issue_first: true
 sow_repo: sovereignagents-sows

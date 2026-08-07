@@ -8,6 +8,7 @@ created: 2026-07-09
 updated: 2026-07-12
 supersedes: 18
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-070"   # §2 CLOSED moot-superseded-by-events; merged 33126122, closeout 2646c6c6. Written by GOVERNANCE Master per RULING-020 §7 (Master writes for dormant streams) and RULING-214 §2. 2026-08-07
 lifecycle: ESCALATION
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
