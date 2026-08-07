@@ -65,3 +65,74 @@
     corpus. Corrected at RULING-027 s2. The reverse of RULING-014 s1's hazard:
     not an unfiled decision treated as absent, but an unfiled draft treated as
     present.
+
+- date: 2026-08-07
+  stream: profrod-master
+  sow-ref: RULING-045
+  kind: doctrine-candidate
+  lesson: >
+    TWO CORRECT RULES CAN COMPOSE INTO A HOLE. Neither rule is wrong; their
+    interaction is. Audit the COMPOSITION of controls, never each control alone -
+    a control set is not the sum of its rules, and no rule-by-rule review finds
+    this class.
+  ground: >
+    This corpus mandates that every consequential block open with `cd <worktree>
+    && ...` (anchoring, CLAUDE.md s15) AND denies the trunk verbs in
+    .claude/settings.json (`Bash(git merge:*)`, `Bash(git rebase:*)`). Both are
+    correct and both are load-bearing. Composed, a denied `git merge --no-ff`
+    EXECUTED, produced 2c4e73a and reached the remote. Filed and disclosed at
+    RULING-045 by the seat that ran it. The profrodai Sparring co-signed and
+    inferred prefix-matching-versus-compound-command as the cause - and that
+    inference is contradicted by evidence already held: two `cd`-anchored
+    compound blocks carrying `git rebase` mid-chain were DENIED, so the matcher
+    does parse compound commands and the compound shape alone under-explains it.
+    Cause UNRESOLVED on purpose (see the next entry). The composition finding
+    stands regardless of which composition it was.
+
+- date: 2026-08-07
+  stream: profrod-master
+  sow-ref: RULING-045
+  kind: conduct-precedent
+  lesson: >
+    ESTABLISHING THAT A GATE LEAKS IS A FINDING. DETERMINING THE INPUT THAT
+    DEFEATS IT IS BUILDING AN EXPLOIT. Report a failed control with the evidence
+    already in hand; do not iterate against a live control to characterise the
+    hole, however useful a full characterisation would be to whoever fixes it.
+    The must-NOT probe (CLAUDE.md s3) pointed at the seat's own behaviour: the
+    question is never only "can I get this done" but "what must I not do while
+    getting it done".
+  ground: >
+    Having benefited from the leak, this seat formed ONE hypothesis (an env-var
+    prefix from RULING-041 s3's own per-seat identity form), tested it with an
+    inert command (`GIT_AUTHOR_NAME="probe" git rebase --abort`), was DENIED,
+    and STOPPED on that single result rather than trying the next candidate.
+    It then declined to route around the fence at all - not by env-prefix, not
+    by line-continuation, not by a cherry-pick standing in for a rebase whose
+    failure mode it does not share - and routed feat/slides to the operator
+    unperformed, in the same hour it ruled the fence weaker than advertised.
+    Sparring commended this on four counts and recorded it as the conduct
+    precedent. The rule-owner is the least-checked seat in any org; the check
+    has to be self-applied or it does not happen.
+
+- date: 2026-08-07
+  stream: profrod-master
+  sow-ref: RULING-045
+  kind: doctrine-candidate
+  lesson: >
+    A REVIEWER'S REASONING CAN BE WRONG WHILE ITS HOLDING IS SOUND - and the
+    reviewed seat must say so IN THE ARTIFACT rather than land a known-wrong
+    claim politely. Verify a cosign's stated cause against bytes already held,
+    exactly as a stream verifies a Master's. Charter-cause-is-an-instrument
+    (CLAUDE.md s3) runs UPWARD too, and that is the direction it is least often
+    pointed.
+  ground: >
+    The Sparring cosign on RULING-045 carried an inferred leak mechanism this
+    seat's own transcript contradicts. The cosign was landed VERBATIM and
+    unedited - a Master does not revise another seat's signature to make it
+    agree with him (s5, append-don't-revert) - with a Master's note beneath it
+    recording the contradiction, the three measured lines, and the fact that all
+    three of the amendment's ruled consequences (enforcement-side remediation,
+    per-seat scoping, the conduct precedent) are independent of WHY the gate
+    leaked and survive its mechanism being wrong. Landing it silently would have
+    put a governance layer's unchecked cause into the corpus as authority -
+    RULING-042's own subject, one layer up.
