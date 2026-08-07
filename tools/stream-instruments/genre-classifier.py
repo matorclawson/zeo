@@ -336,9 +336,19 @@ def classify_two_pass(path, model_fn=ollama_api, tag="gemma4:latest", cap=CAP, p
     """Two framings, one rule. Returns (verdict, detail).
 
     AGREEMENT      -> that disposition, sentence from pass A.
-    DISAGREEMENT   -> CANNOT-GRADE, carrying BOTH readings as its ground. This is
-                      terminal and escalates (RULING-201 s3) - it is never retried,
-                      because a third ask produces a third guess, not a verdict.
+    DISAGREEMENT   -> RULING-211 s3: resolves to FRAMING A's disposition, carrying
+                      B's dissenting reading in the detail as ground. This is NOT a
+                      silent downgrade of RULING-024 (uncertainty is a verdict) -
+                      the CANNOT-GRADE disposition itself is untouched and still
+                      fires, terminal, on genuine single-pass ambiguity (see
+                      classify_file / lint_verdict, unaffected by this function).
+                      What retires here is only the DISAGREEMENT-TO-CANNOT-GRADE
+                      MAPPING: RULING-209 already decided that a body-reading vs a
+                      job-reading disagreement resolves toward the body (framing
+                      A), and RULING-211 s1 measured the direction unanimous
+                      (19/19 A=MIGRATE/B=NOT-A-SOW, human-verified) before this
+                      changed. Never retried either way - a third ask is a third
+                      guess, not a verdict.
     Either pass failing its own loop -> that failure, unchanged.
     """
     doc = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
@@ -351,12 +361,12 @@ def classify_two_pass(path, model_fn=ollama_api, tag="gemma4:latest", cap=CAP, p
     if a["disposition"] == b["disposition"]:
         a["passes"] = "A==B"
         return a, f"both passes {a['disposition']} ({da}; {db})"
-    return ({"disposition": "CANNOT-GRADE",
-             "span": a.get("span"),
-             "sentence": a.get("sentence"),
-             "reading_a": a["disposition"], "reading_b": b["disposition"],
-             "sentence_b": b.get("sentence"), "passes": "A!=B"},
-            f"DISAGREEMENT A={a['disposition']} B={b['disposition']} -> abstain, escalates")
+    a["passes"] = "A!=B"
+    a["reading_a"] = a["disposition"]
+    a["reading_b"] = b["disposition"]
+    a["sentence_b"] = b.get("sentence")
+    return a, (f"DISAGREEMENT A={a['disposition']} B={b['disposition']} "
+               f"-> resolves to A per RULING-211 s3, B dissent retained as ground")
 
 
 def _one_pass(doc, system, model_fn, tag, cap, prog, label):
