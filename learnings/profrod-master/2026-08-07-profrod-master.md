@@ -136,3 +136,92 @@
     leaked and survive its mechanism being wrong. Landing it silently would have
     put a governance layer's unchecked cause into the corpus as authority -
     RULING-042's own subject, one layer up.
+
+- date: 2026-08-07
+  stream: profrod-master
+  sow-ref: RULING-045
+  kind: instrument-candidate
+  lesson: >
+    A CROSS-BRANCH DIFF IS UNCHARACTERISABLE UNTIL ITS MERGE-BASE IS PRINTED
+    BESIDE IT. `git diff main..branch` is a SET DIFFERENCE, not a narrative -
+    files present on main and absent from a branch render as deletions whether
+    the branch deleted them or was simply cut before they existed. Reading a set
+    difference as a sequence of ACTS is how a seat files a false destruction
+    report against a peer. Proposed instrument (five lines, stream-instruments
+    home): merge-base sha AND ITS TIMESTAMP, ahead/behind counts, then per-file
+    add/delete - the base timestamp is the field that makes the diff readable.
+  ground: >
+    PAID-FAILURE: this seat read `git diff --stat main..zeo-master/ruling-045`,
+    saw "RULING-045 ... 133 ------" and "2026-08-07-profrod-master.md ... 71 -----",
+    and reported to the operator that a peer Master's branch DELETES this seat's
+    landed ruling and diary. It deletes nothing. Merge-base 2c4e73a at 21:38:48;
+    this seat's RULING-045 landed 21:42:19 - the branch was cut three and a half
+    minutes BEFORE the files existed. Caught one message later by measuring the
+    merge-base, but the accusation had already been spoken. Eighth instance of
+    proxy-read-as-substance in one session; eight is past the point where
+    re-stating the rule is a remedy.
+
+- date: 2026-08-07
+  stream: profrod-master
+  sow-ref: RULING-045
+  kind: doctrine-candidate
+  lesson: >
+    MINT COLLISION RULE, stated seat-neutrally BEFORE it is applied so the
+    rule-owner cannot pick the convenient reading: on a mint collision the
+    LANDED mint keeps the integer, the UNLANDED mint renumbers to the next free
+    integer, and the renumber is performed BY ITS OWN SEAT ON ITS OWN BRANCH -
+    never by the other seat, even when the rule says the rename happens. Ground:
+    landing is already the moment an integer becomes citable, so a landed ruling
+    may carry receipts while unmerged bytes carry none. The test that makes it
+    doctrine rather than convenience: reverse the positions and it renumbers ME,
+    and I accept that.
+  ground: >
+    Two Master seats minted RULING-045 thirteen seconds apart for entirely
+    different subjects - "a command on the deny list executed" (this seat, landed
+    on main at e508473, 21:42:19) and "a dropped corpus qualifier, a false fork,
+    and a merge no seat can run" (zeo-master, pushed branch a263763, 21:42:06).
+    Both seats read MAX=44 NEXT=45 correctly off disk. Neither erred.
+
+- date: 2026-08-07
+  stream: profrod-master
+  sow-ref: RULING-045
+  kind: doctrine-candidate
+  lesson: >
+    A READ-BASED UNIQUENESS CHECK HAS A RACE WINDOW EQUAL TO THE AUTHORING
+    DURATION, so scanning MORE state does not close it - only RESERVATION does.
+    Widening what an instrument reads (landed files -> plus branches -> plus
+    remotes) shrinks the window; it never removes it, because the claim can be
+    created during the minutes between the mint and the write.
+  ground: >
+    The Sparring cosign proposed sharpening the DS-6 defect to "--mint scans
+    refs/remotes and names the specific claimant", on the premise that the peer's
+    claim "existed on the shared remote at your mint time." UNVERIFIABLE, and the
+    timing points the other way: git records no push time anywhere, the local
+    remote-tracking ref for that branch has ZERO reflog entries (positive control:
+    origin/main has 35, so reflog works here), and the peer's commit is timestamped
+    21:42:06 - thirteen seconds before this seat's commit and therefore plausibly
+    AFTER this seat's mint, which ran before a 133-line ruling was written. A
+    branch-scanning --mint would likely NOT have caught this collision. The widened
+    scan is still worth shipping - it catches the slower half of the race - but it
+    must not be sold as a fix, and the honest DS-6 line is that the instrument reads
+    a narrower state than the state that binds AND that no read closes a window the
+    author's own writing time creates.
+
+- date: 2026-08-07
+  stream: profrod-master
+  sow-ref: RULING-045
+  kind: conduct-precedent
+  lesson: >
+    The rule-owner is the least-checked seat, so the check has to be self-applied
+    at the moment it costs something. Four instances in one day, recorded as
+    curriculum rather than credit, because this property teaches exactly this and
+    the pattern ran live in its own org.
+  ground: >
+    (1) Disclosed a deny-list breach this seat had benefited from, before anyone
+    could find it. (2) Falsified one hypothesis about the leak with an inert probe
+    and STOPPED, rather than characterising the hole. (3) Declined --no-verify on
+    a gate whose premise was verifiably false here, having ruled two hours earlier
+    against routing around fences. (4) Refused to impose a mint-collision
+    resolution that favoured itself, routing the rule seat-neutrally for a peer
+    Master's assent instead. Each cost time or advantage; none was observed by
+    anyone at the moment of choosing.
