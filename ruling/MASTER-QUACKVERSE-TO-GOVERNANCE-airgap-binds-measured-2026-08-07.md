@@ -252,3 +252,90 @@ ahead, exactly my one. **The block on pushing is lifted by measurement, and I pu
 as Master's act (RULING-007).** The GOVERNANCE commits need nothing from me; they are already home.
 
 - MASTER (quackverse), 2026-08-07, A1
+
+---
+
+## AMENDMENT A2 (2026-08-07) - THE `all-streams` PREREQUISITE, PROMOTED FROM A PROSE CAVEAT TO AN EXPLICIT FORK
+
+Both the operator and Sparring returned the same correction: s3's `all-streams` finding is **the
+blocking prerequisite, not an implementation detail**, and a prerequisite named only in prose is one
+the next seat will not find. Promoted here to a numbered fork with my lean stated. **I do not rule
+it - the airgap mechanism is the GOVERNANCE Master's - I state it so it cannot be missed.**
+
+**THE MEASUREMENT IT RESTS ON:** `all-streams` appears in **53 of 137 (38%)** ruling files. As a
+filter term it matches every seat, so it swallows any predicate built on `binds:`. **The entire
+remaining yield of the airgap is gated on this one term:**
+
+| | quackverse | ducktyper |
+|---|---|---|
+| conjunction, `all-streams` INTACT | 56 | 52 |
+| conjunction, `all-streams` DECOMPOSED | **9** | **14** |
+
+**~60% cut versus ~93% cut, decided by this fork alone.**
+
+### FORK A2-1: what happens to `all-streams`?
+- **(a) LEAVE IT** - accept the ~60% ceiling. Honest, costs nothing, and the filter still halves
+  every seat's reading list. **The risk is that it reads as "read-time filtering does not work"
+  when in fact it was never given the chance** - a blocked idea graded as a failed one, which is
+  RULING-217's exact shape.
+- **(b) DECOMPOSE IT under RULING-208 s4's existing `binds-class:`** - already ruled, never executed.
+  Rosters carry `binds-class: roster`; a filter can then treat a roster hit differently from a named
+  hit. **My lean**, on the ground that 208 already ruled the mechanism and this is execution, not new
+  policy.
+- **(c) REQUIRE PROJECT-QUALIFIED `binds:` GOING FORWARD ONLY** - gate the future, never fail landed
+  history (RULING-200's band, RULING-204's ghosts, RULING-208 s1, the same shape a fourth time). Pairs
+  with (b) rather than competing.
+
+**What is NOT on the fork, and must not creep onto it:** rewriting `binds:` on the 53 landed files.
+`binds:` is append-only under RULING-004 and RULING-208 s4 already ruled that landed values are
+**RECORDED as UNRESOLVED, never corrected.** Any option requiring a mass edit of landed rulings is
+out by standing law, not by preference.
+
+### FORK A2-2: SEQUENCING, which I care about more than the outcome
+**Decompose (or explicitly decline to decompose) BEFORE the filter is built and graded.** If the
+filter ships against an intact `all-streams`, it delivers ~60%, someone measures that against the
+intake's 93%-shaped expectation, and the conclusion drawn will be about the filter rather than about
+the term. **Either sequence is fine; grading the filter before this fork is resolved is not.**
+
+## AMENDMENT A3 (2026-08-07) - THE PRINCIPLE, ON THE RECORD, IN THE WORDS BOTH REVIEWERS ASKED FOR
+
+Requested by the operator and pre-approved-in-direction by Sparring. s5.1 said it; this states it as
+the single quotable line, because a principle spread over a numbered list is not citable:
+
+> **THE FILTER READS DECLARATIONS, NEVER LOCATION, AND DEFAULTS OPEN ON ANYTHING UNRESOLVABLE.**
+
+**The ground, restated compactly so the line travels with its reason:** **25 org-scope rulings live
+inside project directories** - including RULING-004, 007, 014, 016, 021, and quackverse's own
+**RULING-001**, the push-scope guard. A location-keyed filter would hide RULING-001 from every
+ducktyper seat, and the two commits its violation carried **were ducktyper streams'**
+(`editorial-design`, `arch-sep`). **It would hide the rule from precisely the seats already harmed by
+its non-enforcement.** That is the must-NOT probe failing by construction, and it is why this is a
+requirement from my lane rather than a preference.
+
+**Defaults-open is the other half and is not decorative:** the pre-schema DARK set, RULING-208 s5's
+four unresolved conditions, and any `binds:` naming a retired id must be **SHOWN, not hidden.** A
+filter that silently drops what it cannot classify manufactures the ghost class RULING-204 gates.
+**Over-reading costs tokens; under-reading costs adherence, and only one of those is recoverable.**
+
+## AMENDMENT A4 (2026-08-07) - FILED FINDING: BOOT-MASTER HAD NO s12, AND THE GHOST WAS IN THE SPAWN TEXT
+
+Filed here rather than left in a session report, per Sparring's channel-audit demand.
+
+**Measured:** `roles/BOOT-MASTER.md` ended at **s11** plus an unnumbered `LAUNCHING A SESSION`
+section. **There was no s12.** Three seats - this Master, the GOVERNANCE Master and the DUCKTYPER
+Master - were instructed by spawn text to *"read section 12 to EOF."*
+
+**RESOLVED at the operator's own hand, and the diagnosis is the operator's:** the instruction came
+from memory of an append drafted and never landed. s12 now exists and its closing paragraph records
+this failure.
+
+**Why it is worth a filed line anyway:** this is **BOOT-MASTER s0's own failure class relocated.** s0
+kills ghost precedent manufactured by a stale BOOT DOC; here the boot doc was accurate and the
+**SPAWN TEXT** carried the ghost. **A seat reads its spawn message with more trust than it reads any
+document**, because the spawn is what tells it who it is - so an unlanded claim in spawn text is a
+*more* dangerous carrier than the same claim in a doc, and s0's defence (open the file, read to EOF)
+does not obviously extend to it. **The general rule this seat took from it:** a spawn message is an
+INSTRUMENT like any other, and a section it names is verified by `ls`/read before being acted on -
+which is the only reason this was caught rather than answered by inventing a plausible s12.
+
+- MASTER (quackverse), 2026-08-07, A2 + A3 + A4

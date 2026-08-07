@@ -249,3 +249,65 @@ provisioning exceeds the read-only scope RULING-109 gave it. It reported instead
 scope. That is s7 working.
 
 - MASTER (quackverse), 2026-08-07, A1 + A2
+
+---
+
+## AMENDMENT A3 (2026-08-07) - I CITED RULING-209 AND RULING-211 FOR A PROPOSITION NEITHER CONTAINS. THE VERDICT STANDS; THE PRECEDENT WAS MANUFACTURED.
+
+**Sparring asked whether s1's RULING-209 citation rested on an EOF read. It did not. I read the
+files. It does not say what I said it says.** Filed as a correction, unprompted-by-disagreement,
+because a manufactured citation left standing becomes someone else's precedent.
+
+`[BYTES-READ: ruling/RULING-209-body-governs.md in full and ruling/RULING-211-disagreement-resolves-
+to-the-body.md frontmatter + section headings, both this session, AFTER filing this ruling.]`
+
+**What s1 claimed:**
+> *"This is RULING-209's body-governs and RULING-211's disagreement-resolves-to-the-body arriving in
+> the charter genre: where frontmatter and body disagree about whether a decision exists, the body is
+> the record and the field is the projection."*
+
+**What those rulings actually rule:**
+
+- **RULING-209** is about **GENRE CLASSIFICATION IN THE CORPUS MIGRATION.** Its test is RULING-098
+  A1's: *does the body assert something that ALREADY HAPPENED which a check could verify NOW?* Its
+  holding is that a document's **PURPOSE** may not be substituted for that predicate - "a document's
+  purpose is not its genre." `binds: [archive-arch, master, ds-6]`, `folds_into` the genre
+  classifier. **It says NOTHING about frontmatter disagreeing with a body.**
+- **RULING-211** is about **the classifier's two FRAMINGS (A and B) disagreeing with each other**,
+  ruling that disagreement resolves to framing A. `binds: [archive-arch]`. **Also nothing to do with
+  frontmatter versus body.**
+
+**I extended two narrow migration-classifier rulings into a general doctrine of field-versus-body
+and dressed the extension as a citation.** That is BOOT-MASTER s0's founding failure - a Master
+citing a ruling as settled precedent for something it does not contain - and the specific mechanism
+is one this corpus has not yet named: **I reasoned from the FILENAME SLUG.** `RULING-209-body-governs`
+and `RULING-211-disagreement-resolves-to-the-body` read as general principles. **The slug was the
+summary that lied.** s0 warns against trusting a boot doc's summary; a slug is a summary too, it is
+shorter, and it sits in the citation itself where it looks like a fact.
+
+**THE VERDICT OF THIS RULING IS UNCHANGED AND NEEDS NO BORROWED PRECEDENT.** CHARTER-00 has a
+four-item scope and a runnable DoD in its body; three fields are absent; that is a field-level
+absence, not a substance-level one. **The honest ground was in my own boot context all along -
+CLAUDE.md s14, which I HAD read:**
+
+> *"The frontmatter is an **additive mirror** of the SOW's claims, **not a replacement for prose**:
+> tools read the frontmatter, humans read the body, neither starves the other."*
+
+**That is landed, directly on point, and it is what s1 should have cited.** A mirror missing an
+entry does not mean the thing it mirrors is absent - which is the entire argument of s1, available
+without reaching for anything.
+
+**AMENDED:** s1's RULING-209 and RULING-211 citations are **WITHDRAWN as unsupported.** s1's
+reasoning stands on CLAUDE.md s14. **Nothing else in this ruling depends on them** - s2 rests on
+RULING-052 and CLAUDE.md s5, s3 on RULING-004 and s5, s4 on the measured floor, s5 on RULING-047 s5
+and RULING-200 s1, all of which I read.
+
+**BINDING ON THIS SEAT, and offered to the fleet:** a ruling is cited **from its RULED TEXT after an
+EOF read, never from its filename slug.** A slug is chosen by an author for findability, is not
+governed by the four-mutable-field rule, and compresses a narrow holding into a general-sounding
+phrase - which is precisely the shape that manufactures ghost precedent. **If I have not read it, I
+do not cite it, and the `[BYTES-READ]` block is where that becomes checkable** - mine listed seven
+files and RULING-209 was not among them, which is how the gap was found. **The mechanism worked; I
+just had to be asked.**
+
+- MASTER (quackverse), 2026-08-07, A3
