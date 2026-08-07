@@ -5,8 +5,9 @@ rev: 0
 n: 1
 schema_rev: 15
 created: 2026-07-22
-updated: 2026-07-22
+updated: 2026-08-07
 supersedes:
+superseded_by: CONTRACTS-TYPING-CHARTER-01-held.md
 status: DRAFT
 lifecycle: DESIGN-MEMO
 issue_first: true
