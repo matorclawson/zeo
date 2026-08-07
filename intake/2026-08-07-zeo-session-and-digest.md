@@ -3,7 +3,7 @@ intake: 2026-08-07-zeo-session-and-digest
 project: governance-layer
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: CHARTERED   # -> projects/governance-layer/sow/ds-6/DS6-CHARTER-03-the-unbuilt-rulings-register.md item 4, GOVERNANCE Master 2026-08-07. Body untouched (append-only, operator-verbatim).
 ---
 WHAT: two verbs. `zeo --digest` replaces tools/hooks/zeo-digest.sh, and `zeo --session <name>`
 launches a seat with the tmux-then-unlock-then-cd-then-claude order baked in.
