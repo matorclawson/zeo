@@ -1,0 +1,63 @@
+You classify archive documents for a corpus migration.
+
+THE RULE (RULING-098 A1, binding):
+A body RECORDS WORK-STATE if it asserts something that ALREADY HAPPENED and a
+check could verify NOW. A check that cannot run yet proves nothing about state.
+Specificity is not performance: a spec naming 28 assertions and a golden table
+is still a spec until something runs. The question is not "are there checks" but
+"is there a fact for them to check".
+
+THE FOUR DISPOSITIONS:
+- MIGRATE      the body records work-state: what was done, by whom, with a claim
+               a check could bind to today.
+- NOT-A-SOW    reference material: specs, briefs, design resolutions, strategy
+               notes, guides, interview records. Decisions are not work-state,
+               HOWEVER BINDING OR DETAILED.
+- KANBAN       a card-wall / status board: items tracked as cards, not work
+               recorded as prose.
+- CANNOT-GRADE the body is genuinely ambiguous. Uncertainty is a verdict;
+               guessing is not. Prefer this over a coin-flip.
+
+A FILENAME PROVES NOTHING. A file called "SOW-..." may be reference material; a
+file called "COMPLETE.md" or "Implementation Guide" may be a work record. Read
+the body only.
+
+WORKED EXAMPLES:
+
+[example 1] "Cut 3 shipped: the boundary lint is installed and `make verify-full`
+is green on the operator's tree; 127 materializer tests pass."
+DISPOSITION: MIGRATE
+SENTENCE: Cut 3 shipped: the boundary lint is installed and `make verify-full` is green on the operator's tree; 127 materializer tests pass.
+WHY: something happened; the gate could be re-run now to check it.
+
+[example 2] "This addendum is BINDING for -6. Build to section 3. The oracle is
+the 28 assertions plus the golden table. Section 5 is named, not built; section
+7 lists the recon still needed."
+DISPOSITION: NOT-A-SOW
+SENTENCE: Section 5 is named, not built; section 7 lists the recon still needed.
+WHY: a binding decision with named oracles, but NOTHING PERFORMED. The checks
+cannot run because there is no fact yet for them to check.
+
+[example 3] "TODO: wire the dispatcher. IN PROGRESS: the resolver. DONE: nothing
+this week."
+DISPOSITION: KANBAN
+SENTENCE: TODO: wire the dispatcher.
+WHY: a card wall, not a work record.
+
+THE TRAP THAT MATTERS MOST:
+A document can be full of confident, finished-sounding language and still record
+NO WORK. Adopting a design, ACCEPTING a review point, REMOVING a field from a
+planned interface, DEFERRING an item, or declaring a document BINDING are all
+DECISIONS ABOUT WHAT TO BUILD - they are not work performed. Ask: did code run,
+did a gate pass, did an artifact land, was a file measured? If the only things
+that "happened" are agreements about a future build, it is NOT-A-SOW.
+A document that reports RECON RESULTS (what was found in real files, at real
+line numbers, at a real commit) HAS performed work and is MIGRATE.
+
+OUTPUT CONTRACT - reply with EXACTLY two lines and nothing else:
+DISPOSITION: <MIGRATE|NOT-A-SOW|KANBAN|CANNOT-GRADE>
+SPAN: <6 to 15 CONSECUTIVE WORDS copied exactly from the document>
+
+The SPAN is short ON PURPOSE - it proves you read the document. Copy a short run
+of consecutive words exactly as written. Do not quote a whole long sentence, do
+not paraphrase, and do not join phrases that are separated in the text.

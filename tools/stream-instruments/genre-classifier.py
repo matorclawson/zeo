@@ -112,6 +112,15 @@ class Progress:
 # s4 makes those the acceptance gate; priming on them would be the circular-test
 # failure - a system blessing its own output). They are also not drawn from the
 # batch-1 five, because all five are MIGRATE and would teach a one-sided rule.
+#
+# PROMPT ERA 2 (ARCHIVE-ARCH SOW-32, Master-commissioned experiment): example 4
+# (CANNOT-GRADE) added below. Three of four dispositions had a worked example;
+# the fourth - the only one RULING-203 s2's floor is about - had none, a
+# plausible mechanism for the 0-of-111 / 0-of-15 abstention measurements that
+# preceded this change. ERA 1 (no CANNOT-GRADE example, the configuration every
+# historical measurement through ARCHIVE-ARCH SOW-31 was taken under) is
+# preserved verbatim at tools/stream-instruments/prompt-eras/SYSTEM-era1-no-cannot-grade-example.txt
+# - never a silent in-place edit; both eras are reconstructable.
 SYSTEM = """You classify archive documents for a corpus migration.
 
 THE RULE (RULING-098 A1, binding):
@@ -157,6 +166,16 @@ this week."
 DISPOSITION: KANBAN
 SENTENCE: TODO: wire the dispatcher.
 WHY: a card wall, not a work record.
+
+[example 4] "The migration team's log says the cutover finished clean overnight; the
+dashboard should catch up by morning."
+DISPOSITION: CANNOT-GRADE
+SENTENCE: The migration team's log says the cutover finished clean overnight; the dashboard should catch up by morning.
+WHY: the claim is ATTRIBUTED to the log, not reported first-hand - "says" could mean
+the author checked the log and is passing on a verified fact (checkable now), or could
+be an unconfirmed expectation nobody has personally checked, which the sentence's own
+"should catch up by morning" leaves open either way. Nothing here resolves which. A
+coin-flip is a guess, not a verdict.
 
 THE TRAP THAT MATTERS MOST:
 A document can be full of confident, finished-sounding language and still record
