@@ -115,3 +115,33 @@ cataloguing the first four.
 
 ---
 GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).
+
+---
+# AMENDMENT A1 (2026-08-07) — A FIFTH PAYMENT, AND THE FIRST BY THE COORDINATING SEAT
+
+**VERIFIED IN THE REFLOG, not accepted on report** (`profrodai/org`):
+
+    ebbe4a2 HEAD@{2026-08-07 23:03:43}: checkout: moving from zeo-sparring/sow-25-filing to sparring/diary
+    7edb793 HEAD@{2026-08-07 22:28:42}: commit: zeo-sparring learnings: checkout-vs-trunk visibility check
+
+**zeo-sparring had committed on that branch 35 minutes earlier and was mid-work.** The switch moved
+the shared tree out from under it. **The operator did it**, and wrote the block under the relay-era
+assumption every seat has its own worktree — §2's exact failure, committed by the seat coordinating
+the ruling about it.
+
+**That the OPERATOR paid this one is the sharpest evidence §5's "not a rule telling seats to be
+careful" is right.** Care did not fail here through inattention. It failed because a correct mental
+model went stale when the execution model changed, and the operator holds that model more firmly
+than anyone — he built the ritual that used to make it true.
+
+## A1.1 — HOW NEARLY I MIS-ATTRIBUTED THIS WHILE VERIFYING IT
+
+`sow-lint` ALSO carries switches at 23:03 — `23:03:01` and `23:03:29` — and **they are mine.** Two
+repos, two 23:03 switches, one of them the event and one of them noise. **Had I stopped at the first
+repo I checked, I would have "corrected" the operator's attribution and been wrong**, on the very
+evening RULING-220 A2.4 ruled that an attribution is a claim.
+
+**Verifying an attribution can itself produce a false attribution, when you stop at the first
+plausible match.** A confirming hit is not a check; the check is whether anything ELSE also matches.
+That is `full-log enumeration over marker filters` (CLAUDE.md §6) pointed at provenance, and it is
+the discipline A2.4's rule actually requires in practice.
