@@ -10,6 +10,9 @@ created: 2026-08-02
 updated: 2026-08-02
 supersedes: 21
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-205"   # §5 asks decided: two-pass adopted (s1), floor discharge (s2) later WITHDRAWN by A2 (:151-155, "THE FLOOR IS OPEN AGAIN"), RULING-202 restored (s6, :89-93). Abstention claim formally closed per RULING-212 s9 (:197-199, "cite it and rest that question"). Backfilled by archive-arch#34, 2026-08-07.
+done_when: "sow-lint --inbox archive-arch shows this row under RESOLVED (not OPEN), citing a verified resolver -> ruling: RULING-205"
+restaufwand: 0   # closed by resolved_by (RULING-202 s3); nothing left on this escalation - RULING-202 s4 field, backfilled with the resolved_by repair since staging this file re-grades it under a check that post-dates its original filing
 lifecycle: ESCALATION
 sow_repo: sovereignagents/org
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org

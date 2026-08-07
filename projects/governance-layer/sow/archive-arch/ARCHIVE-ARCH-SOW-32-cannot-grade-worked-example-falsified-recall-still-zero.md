@@ -11,6 +11,7 @@ created: 2026-08-07
 updated: 2026-08-07
 supersedes: 31
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-217"   # AMENDMENT A2 (:107-134): the named hypothesis (missing worked example) is falsified by experiment, s2 THEREFORE STANDS "by explicit act, not by drift" (:121-123), directly answering this SOW's floor escalation. Backfilled by archive-arch#34, 2026-08-07.
 lifecycle: ESCALATION
 sow_repo: sovereignagents/org
 sow_worktree: /Users/rodbot/code/sovereignagents/org

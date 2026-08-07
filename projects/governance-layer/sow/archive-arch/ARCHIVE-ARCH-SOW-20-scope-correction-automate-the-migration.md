@@ -10,6 +10,9 @@ created: 2026-08-02
 updated: 2026-08-02
 supersedes: 19
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-201"   # all three §4 asks decided: seat=archive-arch builds it (s1, :42), 098 amended so the classifier emits the proving sentence (s2, :51-52), model disposition is advisory (s3, :66-67). Backfilled by archive-arch#34, 2026-08-07.
+done_when: "sow-lint --inbox archive-arch shows this row under RESOLVED (not OPEN), citing a verified resolver -> ruling: RULING-201"
+restaufwand: 0   # closed by resolved_by (RULING-202 s3); nothing left on this escalation - RULING-202 s4 field, backfilled with the resolved_by repair since staging this file re-grades it under a check that post-dates its original filing
 lifecycle: SELF-CORRECTION
 sow_repo: sovereignagents/org
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org

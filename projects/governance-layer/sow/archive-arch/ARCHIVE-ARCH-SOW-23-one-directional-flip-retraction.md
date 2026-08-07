@@ -10,6 +10,9 @@ created: 2026-08-04
 updated: 2026-08-04
 supersedes: 22
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-205"   # AMENDMENT A2 (REQUESTED BY in body prose, RULING-205:134), all four §6 asks decided: floor discharge WITHDRAWN (:151-155), two-pass remains the mode (:158-160), 42/59 stands as routing signal (:161-162), order-swap AUTHORISED (:171-175). Backfilled by archive-arch#34, 2026-08-07.
+done_when: "sow-lint --inbox archive-arch shows this row under RESOLVED (not OPEN), citing a verified resolver -> ruling: RULING-205"
+restaufwand: 0   # closed by resolved_by (RULING-202 s3); nothing left on this escalation - RULING-202 s4 field, backfilled with the resolved_by repair since staging this file re-grades it under a check that post-dates its original filing
 lifecycle: SELF-CORRECTION
 sow_repo: sovereignagents/org
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org
