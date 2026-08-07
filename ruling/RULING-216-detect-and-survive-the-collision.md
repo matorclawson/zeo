@@ -230,4 +230,61 @@ recording the mint was filed. **The race is real, the warning is accurate, and b
 record from a run rather than an argument.**
 
 ---
+# AMENDMENT A2 (2026-08-07, GOVERNANCE Master) — `minted_as` was UNDERSPECIFIED BY ME, and the index emitted a renumber that never happened
+
+## A2.1 — THE MEASUREMENT
+
+    files carrying minted_as: 3
+      ruling=215  minted_as=214   REAL renumber   (mine)
+      ruling=112  minted_as=111   REAL renumber   (ducktyper Master)
+      ruling=114  minted_as=114   SELF -> PHANTOM TOMBSTONE
+
+`ruling-index.md` renders row `114` as *"TOMBSTONE — renumbered away from 114"* **on a file whose
+current number is 114.** Nothing was renumbered. **One of three tombstone rows is false: a 33%
+false-positive rate on the survivability mechanism's own output.**
+
+## A2.2 — THE SPEC GAP IS MINE
+
+§3(2) defined `minted_as` for renumbers and **never said what it must NOT be used for.** The
+ducktyper Master used it to record mint PROVENANCE:
+
+    minted_as: "114 - checked free at file time. 111 and 113 were both taken by the
+                quackverse Master DURING this session; see RULING-112 minted_as"
+
+**That is a good-faith filing of real information, and the field name invited it.** `minted_as: 114`
+on a file that is 114 is *semantically true* — it was minted as 114. The reading the index punishes
+is the one the name teaches. **This is the must-NOT probe (CLAUDE.md §3) skipped by me at §3(2):**
+I said what the field records and never what it does not, and a field with one stated use and no
+stated fence acquires a second use within hours.
+
+## A2.3 — RULED
+
+**`minted_as` records a RENUMBER and nothing else.** Its value's leading integer is the number the
+file was minted as **and no longer holds**. A file that KEPT its minted integer carries no
+`minted_as` at all.
+
+**Mechanically: `minted_as == ruling` emits NO tombstone row.** One guard, chartered to DS-6.
+
+**RULING-114's filing is NOT an error and is not to be corrected as one.** It predates this
+amendment and recorded something true. Whether mint-provenance deserves its own field is left open
+deliberately — **that seat captured a live race, two integers taken mid-session by a peer, which is
+precisely the evidence §3(3) says the mint cannot prevent. Losing that record to a validation rule
+would be a bad trade**, and the seat that filed it was doing the org a service.
+
+## A2.4 — THE PATTERN, NAMED, BECAUSE IT IS NOW THREE FOR THREE
+
+The ruling index has emitted **three false claims in one day**: a blank note where a tombstone
+belonged; a "legal per-scope reuse" label on a tombstone pair; and now a renumber that never
+happened. Every one was found by a human-directed check AFTER the mechanism reported success.
+
+**The index is a CLAIM-GENERATING INSTRUMENT, and this ruling built it to end mis-resolution
+without gating what it asserts.** RULING-216 §1's own finding was *the org builds the right thing
+and never connects it*; A2's finding is its twin — **we connect a thing and never check what it
+says.** A navigation index that fabricates history is not a lesser defect than a citation that
+dangles; it is the same defect with an authority the dangling citation never had.
+
+**Standing, for anything derived from frontmatter:** a generated claim needs a test that the claim
+is TRUE, not merely that the generator ran. Every one of these three passed `make verify`.
+
+---
 GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).
