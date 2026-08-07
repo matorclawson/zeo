@@ -40,5 +40,23 @@ while IFS= read -r f; do
   fi
 done <<< "$STAGED"
 
-[ "$FAILED" -ne 0 ] && block "staged SOW/ruling file(s) failed sow-lint (FAIL or CANNOT-GRADE). Fix and re-stage."
+# RULING-216 s3(1): a corpus-level pass, ONCE per commit, beside the per-file loop above -
+# not folded into it. The per-file --commit-check loop above can never see a same-tree
+# ruling-number collision (files_fm has one entry per invocation, by construction); this
+# closes that gap for the ONE case it can reach: both colliding files already on disk
+# TOGETHER at commit time. THE BOUND (stated here, not just in the ruling): this does NOT
+# catch the cross-seat race at either individual seat's own commit - the peer's file isn't
+# on disk yet at that moment, and no per-commit gate on either side of a two-seat race can
+# see the other seat's uncommitted work. It only runs when THIS commit touches a ruling
+# file - a ruling-number collision cannot be newly introduced by a commit that doesn't.
+if echo "$STAGED" | grep -qE '(^|/)ruling/RULING-[0-9]+-'; then
+  CORPUS_OUT=$("$SOWLINT" --commit-check-corpus 2>&1); CORPUS_RC=$?
+  if [ "$CORPUS_RC" -ne 0 ]; then
+    echo "-- sow-lint rejected: ruling-number collision, corpus-wide" >&2
+    echo "$CORPUS_OUT" >&2
+    FAILED=1
+  fi
+fi
+
+[ "$FAILED" -ne 0 ] && block "staged SOW/ruling file(s) failed sow-lint (FAIL, CANNOT-GRADE, or a corpus-wide ruling-number collision). Fix and re-stage."
 exit 0
