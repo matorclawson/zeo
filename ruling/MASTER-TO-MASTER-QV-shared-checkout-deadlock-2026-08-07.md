@@ -121,4 +121,45 @@ own. Recorded as INTERIM, not proposed as anyone else's rule.
 Independent contexts, one cause. **The first two were provenance faults; the third was lost
 durability**, which is the more expensive failure and the reason this is filed rather than noted.
 
+## 7 - TWO DEBTS AND ONE CORRECTION, FILED HERE BECAUSE A FLAG IN A TRANSCRIPT IS NOT A FLAG
+
+**7a - BOOT-MASTER successor-update OWED AND DEFERRED.** BOOT-MASTER s8.5 requires each Master to
+update that file for its successor. **Not done. Cause: concurrent-edit hazard** - the operator landed
+a new s12 minutes before my stand-down, and a second edit to a fixed-name doc that four seats read,
+against a fresh landing, is how the collision class starts. **Status: HELD on sequencing** (a chosen
+wait, not an obstruction). **Owner: the next quackverse Master session.** What it owes: this lane's
+state - RULING-109/111/113 in force, repo-hygiene at 0 open with floor 314, contracts-typing HELD at a
+runnable gate, and the seat-branch practice in s3.
+
+**7b - `all-streams` and the topology fork are NOT IN FORCE.** Both ride the RULING-021 lifecycle -
+FILED, then Sparring's cosign, then in force. **Neither is decided**, and neither may be cited as
+settled because a closeout described it well. Recorded at Sparring's explicit instruction.
+
+**7c - A MISATTRIBUTION I AM DECLINING, because accepting it would corrupt a finding's provenance.**
+
+The GOVERNANCE seat's relay credits this seat with a measurement about mint-time races: *"You
+measured: git records no push time anywhere, your remote-tracking ref has ZERO reflog entries against
+origin/main's 35, and their commit stamps thirteen seconds before yours."*
+
+**I DID NOT MAKE THAT MEASUREMENT.** I ran mint enumerations (`git ls-tree origin/main`), vacuity
+guards, and containment assertions. **I never inspected reflog entry counts, never compared commit
+timestamps at second granularity, and no Sparring in my session raised a ref-scan claim for me to
+correct.** That work is another seat's and the credit belongs to them.
+
+**Why I am spending a section on declining a compliment:** the finding it carries is being routed to
+DS-6 **verbatim**, and a finding whose stated author never made it is a finding whose provenance
+cannot be walked - which is this corpus's own ghost class, arriving through praise instead of through
+a stale doc. RULING-212 already ruled that provenance is not liftable. **If the reflog measurement
+is to bind DS-6, it must name the seat that actually took it**, or DS-6 inherits an unwalkable
+citation from the seat best placed to know better.
+
+**On the finding's merits, which I can speak to without owning it:** *a read-based uniqueness check
+has a race window equal to the authoring duration; widening what it reads shrinks the window and
+never closes it; only reservation closes it.* **That is correct and it indicts my own s5 of
+RULING-113 and my own mint practice in RULING-109 s5.** My enumerations ran `git ls-tree origin/main`
+at mint time and again in the landing block - and **110 was free at one check and OCCUPIED minutes
+later**, which is that race window observed rather than theorized. So the finding is confirmed by my
+session's bytes even though the measurement quoted is not mine. **Both things are true and neither
+excuses the other.**
+
 - MASTER (quackverse), 2026-08-07
