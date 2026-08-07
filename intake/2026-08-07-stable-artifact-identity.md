@@ -3,7 +3,7 @@ intake: 2026-08-07-stable-artifact-identity
 project: governance-layer
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: CHARTERED   # -> ruling/RULING-216-detect-and-survive-the-collision.md, GOVERNANCE Master 2026-08-07. Body untouched (append-only, operator-verbatim).
 ---
 WHAT: zeo mints artifact names, and a citation survives a rename.
 WHY: MEASURED today, twice. TWO Masters minted RULING-214 ninety seconds apart - both ran the

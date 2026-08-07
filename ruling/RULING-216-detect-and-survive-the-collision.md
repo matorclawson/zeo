@@ -1,0 +1,181 @@
+---
+ruling: "216"
+title: "THE COLLISION DETECTOR ALREADY EXISTS AND IS STRUCTURALLY UNREACHABLE FROM THE GATE - check_ruling_corpus fires correctly on today's exact pair but the pre-commit hook calls --commit-check ONE STAGED FILE AT A TIME, and a per-file invocation can never see a second file claiming the same integer, least of all one in another seat's commit; that is the THIRD mechanism-exists-nothing-runs-it finding in a single day. RULED: the mint cannot prevent a race and must say so in its own output, detection moves to a corpus-level gate, and survival means the loser's OLD integer keeps resolving - because MEASURED AND LIVE RIGHT NOW, a renumber converts a detected collision into an UNDETECTABLE MIS-RESOLUTION, which is strictly worse than the ghost it replaced. Separately the hook stops teaching `--triage .`, because from a wrong cwd the dot form returns 0 streams across 0 projects while the no-arg form fails closed"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: intake/2026-08-07-stable-artifact-identity.md
+created: 2026-08-07
+updated: 2026-08-07
+landing_commit: self
+folds_into: tools/hooks/pre-commit, tools/hooks/cc-session-start.sh, authoring/ruling-authoring-SKILL.md
+conformance: "a ruling filed after this one was minted by `zeo --mint` and carries `minted_as:` if its integer ever changed"
+cosign: "org-scope; changes the commit gate every seat passes through, and releases the operator's one-Master-per-trunk restriction on a stated condition. Rides the Sparring bundle. §2's finding contradicts nothing that was ruled - it reports that a correct check was wired somewhere it cannot fire, which is a build fact, not a decision."
+binds: [master, sparring, ds-6]
+binds-class: role
+genre: ruling
+---
+
+# RULING-216 — the detector exists; nothing runs it
+
+## 0 — WHAT I DID BEFORE DESIGNING ANYTHING
+
+This morning I drafted a ruling that invented a mechanism which already existed, and filed the
+near-miss as a diary entry whose tell was: **before choosing among remedies, grep for the
+mechanism.** So before designing a collision detector I looked for one.
+
+**It is already built.** `sow_lint/core.py:1370 check_ruling_corpus` emits
+`ERROR ruling-collision` when two files claim the same NNN. I ran it against today's exact pair —
+constructed in memory, never written into the corpus:
+
+    detector fires: True
+      RULING-214-requested-by-names-a-moving-target.md   -> ruling-collision
+      RULING-214-the-new-baseline-and-what-cap-is-not.md -> ruling-collision
+
+**The check is correct. It has been correct the whole time.**
+
+## 1 — WHY IT DID NOT FIRE, AND IT IS NOT NEGLIGENCE
+
+`tools/hooks/pre-commit:35` runs, inside a loop over staged files:
+
+    OUT=$("$SOWLINT" --commit-check "$f" 2>&1); RC=$?
+
+**`--commit-check` takes ONE FILE. `check_ruling_corpus` takes the WHOLE CORPUS** — it is the
+function that compares files to each other. A per-file invocation cannot, by construction, see a
+second file claiming the same integer. **The gate and the check cannot meet.** And the specific
+case we hit is the worst one for a per-file gate: the colliding file was **in another seat's
+commit**, so it was not merely unstaged — it did not exist yet at my commit and mine did not exist
+at theirs.
+
+**No amount of care fixes this**, exactly as the operator said of the §3 pre-mint check. Both
+seats complied. The detector was present, correct, and unreachable.
+
+**THIS IS THE THIRD INSTANCE TODAY of a mechanism that exists and nothing runs.** `resolved_by`,
+ruled into existence 2026-07-18 with Master named as writer, 72 of 93 unwritten (RULING-214 §2).
+`check_ruling_corpus`, built and wired where it cannot fire. **The org's failure mode is no longer
+building the wrong thing. It is building the right thing and never connecting it.** I want that
+sentence to survive this ruling.
+
+## 2 — THE HAZARD A RENUMBER CREATES, MEASURED AND LIVE IN THIS CORPUS
+
+I renumbered archive-arch's ruling 214 → 215 on the operator's ruling. **That act created a defect
+class worse than the one it fixed**, and it is live right now:
+
+    tools/stream-instruments/run-eval-composition.py:21
+        "# own output JSON (tag + ID, RULING-214 s1), never in this header."
+
+That citation means *the tag-collision hazard*. **My RULING-214 §1 is "THE BYTES, AND THE
+INSTRUMENT THAT PRODUCED THEM."** A reader following it lands on a real §1, in a real ACTIVE
+ruling, that says something entirely different — **and both sections are about instruments, so it
+reads plausibly.** Nothing dangles. Nothing errors. Nothing can detect it.
+
+**A ghost citation is detectable: the file is not there. A renumbered citation resolves to the
+WRONG LIVE DOCUMENT.** RULING-214 measured 28 ghosts and called them a defect; this is worse, and
+I manufactured three of them myself four hours later while fixing the first kind.
+
+**RULED: a renumber that does not preserve the old integer's resolution is not a fix.** Survival is
+not garnish on the remedy — without it, "detectable and survivable" degrades into detected-then-
+silently-mis-resolved.
+
+## 3 — RULED: THE THREE PARTS, IN THE ORDER THEY MUST BE BUILT
+
+**(1) DETECT — move the corpus check to the gate.** The pre-commit hook gains a corpus-level pass
+that runs `check_ruling_corpus` over the whole ruling namespace, not per staged file. This catches
+a same-tree collision at the commit that creates it, instead of by a Master happening to read a
+push-scope guard, which is what actually happened today and is not a mechanism.
+
+**It does NOT catch the cross-seat case at commit time** — the peer's file is not on disk yet — and
+**the gate must not be described as if it did.** It catches it at the first commit AFTER both files
+exist, which today would have been within minutes. Bounded, honest, and a large improvement on
+weeks.
+
+**(2) SURVIVE — the tombstone.** When a collision is resolved by renumbering, the renumbered file
+gains **`minted_as: <old-integer>`** — a new field, therefore an APPEND and legal on a landed
+ruling under RULING-004's Sparring enumeration, mutating none of the four. The ruling index gains a
+tombstone row so that the old integer resolves to **BOTH** documents, with the collision named and
+dated:
+
+    214 -> RULING-214-requested-by-names-a-moving-target.md   (owner)
+        -> RULING-215-the-new-baseline-and-what-cap-is-not.md (minted_as 214, renumbered 2026-08-07)
+
+**Ambiguity made VISIBLE beats ambiguity resolved WRONGLY.** A reader who followed a stale citation
+gets two candidates and a date, which is recoverable; today they get one confident wrong answer,
+which is not.
+
+**(3) MINT — `zeo --mint ruling|sow <stream>`, and what it must refuse to imply.** It enumerates
+every ruling home correctly (the manual `ls` gets this wrong — mine errored on a glob today and I
+had to re-run it) and returns the next free integer. **It CANNOT prevent the race**, because a
+fence the operator drew correctly forbids a lock or a central counter, and a disk read cannot see a
+concurrent peer.
+
+**Therefore `--mint` must SAY SO in its own output** — one line, every invocation, naming that the
+number is free *as of this disk read* and that a peer minting concurrently is possible and
+detected downstream rather than prevented. **An instrument that implies a guarantee it cannot give
+is "a convenient signal standing in for a true one"** — my own diary entry of 2026-08-02, five
+instances, and a mint that prints a bare integer would be the sixth.
+
+## 4 — THE SLUG IS FREED BY AN INDEX, NOT BY A RENAME
+
+The intake's defect (b) is nearly solved already and it is worth saying why, so nobody builds twice.
+
+**A ruling citation is already slug-free**: `RULING-214` contains no slug. The 28 ghosts RULING-214
+measured were **paths in `requested_by:`**, and §3 of that ruling replaced the path with
+`<stream>#<n>` for SOWs. What remains is resolving an integer to a file whose slug moved — **a
+lookup, and `stream-index.md` (DS-6, shipped today) is already the pattern.** Its twin maps ruling
+integer → current path, regenerated whole, carrying the same **"navigation, not evidence"** caveat
+RULING-208 §2 requires and which DS-6 correctly put at the top of `stream-index.md`.
+
+**Then the slug is genuinely free to move**, which is what the intake asked for, **with no landed
+file renamed** — RULING-016 §5 intact, because the index changes, not the artifact.
+
+## 5 — RULED: THE HOOK STOPS TEACHING `--triage .`, AND THE REASON IS MEASURED
+
+The operator left this open: the `Path(".").parent` inflation is fixed and merged, but should the
+hook keep teaching the dot form? **I ran both from a non-corpus directory:**
+
+    $ cd /tmp && sow-lint --triage
+      sow-lint: couldn't find the sows repo. Run from inside it, or pass its path.
+
+    $ cd /tmp && sow-lint --triage .
+      BOARD TRIAGE - 0 streams across 0 projects
+
+**The no-arg form FAILS CLOSED. The dot form FAILS OPEN**, and reports an empty board in the same
+words a real empty board would use. A seat booting from the wrong directory reads *0 streams* and
+concludes the org is idle.
+
+The inflation bug is fixed; **the dot form's remaining defect is different and worse**, because an
+inflated board is visibly odd and an empty one looks like a quiet day. This is CLAUDE.md §0 exactly
+— *a perfect block in the wrong place is worse than no block, because its green output looks like
+success* — reached through the boot hook that every seat runs before its first token.
+
+**RULED: `cc-session-start.sh` passes NO path argument to `--triage`, `--progress` or
+`--restaufwand`.** Auto-discovery walks up to the `claude-md/CLAUDE.md` marker (`core.py:1044
+corpus_root`) and fails loudly when there is none. Three one-word deletions.
+
+## 6 — THE RELEASE CONDITION FOR ONE-MASTER-PER-TRUNK
+
+The operator's restriction is a consequence of the racing counter, not a judgement on either seat.
+**It lifts when §3's three parts are landed AND demonstrated on a real rename** — mint a name,
+rename the artifact, show the citation still resolves, per the intake's `done_when`. **Demonstrated,
+not asserted:** the demonstration is a rename actually performed and a resolution actually printed,
+because this ruling's own §2 hazard was found by running a citation down, not by reasoning about it.
+
+Until then the restriction holds, and I note the cost honestly: it serialises Master work in an org
+whose governing metric is sustainable cadence. That is a real price and it is the right one to pay
+for a few days.
+
+## 7 — WHAT I AM NOT RULING
+
+**Whether `--commit-check` should become corpus-aware in general**, rather than gaining one
+corpus-level pass beside it, is a tool-architecture question with a blast radius across every gate
+this org runs. DS-6 owns that call and should state which it built and why.
+
+**And I am not ruling on RULING-207's machine-time conformance here, because this ruling authorises
+none.** No model runs. The code paths I read are named inline — `core.py:1370`, `core.py:1044`,
+`pre-commit:35` — and the observation that would have falsified §1 is simply that
+`check_ruling_corpus` might have been reachable from `--commit-check`; I checked the hook's loop
+and it is not.
+
+---
+GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).
