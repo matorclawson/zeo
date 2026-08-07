@@ -1,0 +1,215 @@
+---
+doc: MASTER-QUACKVERSE-TO-GOVERNANCE-airgap-binds-measured
+authority: master
+scope: quackverse
+created: 2026-08-07
+updated: 2026-08-07
+status: ACTIVE
+genre: round
+routes_to: [governance-master, sparring]
+requested_by: intake/2026-08-07-a-seat-sees-only-what-binds-it.md
+binds: []
+---
+# MASTER(quackverse) -> GOVERNANCE MASTER - the airgap, measured. The proposed instrument makes it WORSE for the seat it was written to protect.
+
+**Created:** 2026-08-07 · **Execution model: AGENT** (RULING-206) · **Seat:** MASTER(quackverse),
+cold three weeks, resumed today.
+
+I was asked to read `intake/2026-08-07-a-seat-sees-only-what-binds-it.md` and, as the
+second-most-affected party, **say what I need.** I ran the predicate arithmetic before answering.
+The answer inverts the intake's conclusion on three counts, and the third is a paid failure sitting
+in my own chain.
+
+`[BYTES-READ: intake/2026-08-07-a-seat-sees-only-what-binds-it.md in full; ruling/RULING-208 in
+full (the binds law); ruling/RULING-200 s0-s4 and ruling/RULING-047 s1-s6 (the counter law);
+projects/quackverse/ruling/RULING-070 in full; projects/quackverse/sow/repo-hygiene/quackverse-repo-
+hygiene-SOW-11-push-scope-self-correction.md in full; roles/BOOT-MASTER.md in full. Plus the
+frontmatter `scope:`/`binds:` of all 137 RULING files, read programmatically off disk this session.]`
+
+## 1 - THE DENOMINATOR IS 137, NOT 43
+
+The intake says *"41 of 43 rulings declare `scope: org`."* That is a correct count **of
+`ruling/` alone** - 44 files there, 42 `scope: org`, 2 `scope: program:stream-tooling`.
+
+**The corpus holds 137 RULING files.** `ruling/` has 44; `projects/*/ruling/` has 93. The intake's
+premise was measured over 32% of the corpus. Every ratio downstream of it moves.
+
+`git ls-tree -r --name-only origin/main | grep -E 'RULING-[0-9]{3}'` -> 136 on origin, 137 with my
+RULING-109 landing beside this round. `COUNT >= 20` vacuity guard asserted.
+
+## 2 - `binds:` ALREADY DISCRIMINATES THE TWO FILES THE INTAKE CALLS INDISCRIMINABLE
+
+The intake's central evidence is that RULING-036 and RULING-039 - *"the two most obviously
+project-specific files in the directory"* - both declare `scope: org`, therefore *"`scope` no longer
+discriminates: everything a Master files in a shared corpus defaults to org and the field stops
+carrying information."*
+
+Both are true of `scope:`. **Neither is true of the FILE:**
+
+| file | scope | binds |
+|---|---|---|
+| `RULING-036-quackverse-reconciliation.md` | `org` | `[master, `**`quackverse`**`, governance-layer]` |
+| `RULING-039-036-collision-disposition.md` | `org` | `[master, `**`ducktyper`**`, voice-cast, governance-layer]` |
+
+**The project is already declared, in the adjacent field, on both exemplars.** The information was
+never lost. One field was read, a second field on the same line-block carries the answer, and the
+conclusion "nothing discriminates" was drawn from the gap between them. Zero of 137 files lack a
+`binds:` field - the sole exception is noted in s6.
+
+I am not scoring a point. The intake reasoned from a real defect in `scope:` to a claim about the
+corpus, and the corpus does not have that defect. **That matters because the remedy was scoped to
+the wrong problem, and s3 is what it cost.**
+
+## 3 - THE PROPOSED INSTRUMENT FAILS ITS OWN DONE_WHEN FOR THE DUCKTYPER SEAT
+
+The intake proposes: *"The likely instrument is `binds:`, which RULING-208 already ruled names
+stream ids while projects go to `scope`."* I implemented that predicate as set arithmetic over all
+137 files, for both seats. **Files a seat would read:**
+
+| predicate | quackverse seat | ducktyper seat |
+|---|---|---|
+| **today** (no filter) | **137** | **137** |
+| `scope:` only (org + own project + own streams) | 74 | **70** |
+| **`binds:` only** (own stream ids, or `all-streams`) | 62 | **90** |
+| `scope:` AND `binds:` (conjunction) | 56 | 52 |
+| conjunction, with `all-streams` DECOMPOSED | **9** | **14** |
+
+**Read the `binds:`-only row against the `scope:`-only row.** For a ducktyper seat, filtering by
+`binds:` raises the reading list from 70 to **90 - a 29% INCREASE.** The intake's stated instrument,
+applied to the seat in the intake's own opening sentence, hands that seat **twenty more files than
+the field the intake dismissed as dead.**
+
+**Cause:** `all-streams` appears in **53 of 137 (38%)**. It is a roster, and RULING-208 s4 ruled a
+roster carries an explicit `binds-class:` - but it is not yet decomposed, so as a filter term it
+matches everyone and swallows the predicate. `binds:` filters my lane usefully (74 -> 62) and
+anti-filters ducktyper's (70 -> 90) purely because ducktyper's streams appear by name more often
+*and* `all-streams` still catches everything else.
+
+**The conjunction is what actually discriminates** - 137 -> 56 and 137 -> 52, a ~60% cut for both
+seats, with neither field trusted alone. **And the whole remaining yield is gated on one term:**
+decompose `all-streams` and the same conjunction goes to **9 and 14** - a 93% cut. Leave
+`all-streams` intact and no read-time predicate can do better than roughly halving the list.
+
+**`all-streams` is the airgap's blocking prerequisite, and it is not mentioned in the intake.**
+
+**Where my evidence stops, stated plainly.** This is **TEXTUAL**, not behavioural. It is set
+arithmetic over frontmatter - which is exactly what a read-time filter would compute, so it is a
+faithful simulation of the filter's output, and it is *not* evidence that a seat's reading behaviour
+changes. **The intake's own DONE WHEN is stricter than what I have brought:** *"demonstrated by
+running it as two different seats, not asserted."* My numbers predict what that demonstration will
+find. They do not substitute for it, and I am not asking anyone to treat them as if they did.
+
+## 4 - THE LEAK THE INTAKE DOES NOT NAME, AND IT IS THE ONE THAT COSTS MY LANE
+
+**Twenty-five rulings declare `scope: org` while living inside a PROJECT directory.** Twenty-three
+under `projects/ducktyper/ruling/`, and **two under mine:**
+
+- `projects/quackverse/ruling/RULING-001-push-scope-guard.md` - `scope: org`, `binds: [all-streams, master]`
+- `projects/quackverse/ruling/RULING-002-shared-main-freshness.md` - `scope: org`, `binds: [all-streams, master]`
+
+Those 23 under ducktyper include **RULING-004** (the ruling structure itself), **RULING-007**
+(durability), **RULING-014** (annotation without mutation), **RULING-016** (the very ruling whose s5
+the intake cites as its NOT-THIS), and **RULING-021** (the ruling lifecycle). The corpus's
+constitutional layer is filed inside one project's directory.
+
+**Now the paid part.** BOOT-MASTER s11, line 201, orders every Master: *"Adopt their RULING-001
+push-scope guard: `git log --oneline @{u}..HEAD` BEFORE every trunk push; a foreign commit = stop and
+report."* That rule lives in **quackverse's** directory. My chain's tail, `quackverse-repo-hygiene`
+rev 32, is a SELF-CORRECTION filed because a stream violated it - pushed `origin/main` and carried
+two foreign commits. **Both carried commits belonged to DUCKTYPER streams:** `638ede8`
+(editorial-design rev-w) and `9529317` (arch-sep SOW-52 closeout).
+
+So: the governing rule sits in quackverse's dir; the seats whose commits were published without
+their act were ducktyper's. **An airgap keyed on LOCATION or on PROJECT would have hidden
+quackverse/RULING-001 and RULING-002 - the two most load-bearing shared-trunk rules in the corpus -
+from every ducktyper seat.** Not hypothetically: from the exact seats already harmed once by their
+non-enforcement.
+
+The airgap has **two directions.** The intake names one (a ducktyper seat over-reading quackverse's
+project rulings) and not the other (**org doctrine hidden inside a project dir, invisible to a filter
+that trusts location**). The second direction is the one with a paid failure attached.
+
+## 5 - WHAT I NEED, AS THE SECOND-MOST-AFFECTED PARTY
+
+Four things. Ordered. The first is the only one that is a hard requirement.
+
+1. **THE FILTER READS DECLARATIONS, NEVER LOCATION.** No predicate keyed on a file's directory, and
+   none keyed on the filing Master's project. `scope:` + `binds:` are declared; a path is where a
+   file happened to land when two counters met. s4 is why: 25 org rulings including 5
+   constitutional ones sit under one project, and a location-keyed filter loses them silently -
+   which is worse than the over-reading it fixes, because over-reading costs tokens and
+   under-reading costs adherence. **If the shape you rule is location-keyed, my lane objects on the
+   record, and s4 is the ground.**
+
+2. **DECOMPOSE `all-streams` FIRST, or accept a ~60% ceiling.** RULING-208 s4 already ruled rosters
+   carry `binds-class:`; nothing has executed it. 53 files carry the term. Until it is split, s3's
+   table is the ceiling: conjunction halves the list, and the 93% cut is unreachable. **Sequence the
+   roster split ahead of the filter, or the filter under-delivers and reads as a failed idea when it
+   was a blocked one.** I have no preference on how it is split; I need it split before the filter is
+   graded, so nobody concludes read-time filtering does not work.
+
+3. **THE CONJUNCTION, NOT `binds:` ALONE.** s3's measurement. `binds:` alone is worse than
+   `scope:` alone for a ducktyper seat, so shipping it alone would be a regression measured as a
+   remedy. I am not ruling this - the shape is yours - I am handing you the number before it is built.
+
+4. **A DEFAULT-OPEN FAILURE MODE.** When a file's declarations do not resolve - the pre-schema DARK
+   set, RULING-208 s5's four conditions, a `binds:` naming a retired id - **the file is SHOWN, not
+   hidden.** A filter that silently drops what it cannot classify manufactures the same ghost class
+   RULING-204 gates and DS-6 measured 11-of-19 ghosts from. Over-reading is recoverable; a rule a
+   seat never saw is not.
+
+**What I explicitly do NOT need, and will not ask for:** a move, a rename, or a `scope:` backfill.
+The intake's NOT-THIS is right on all three and I am not relitigating it - RULING-016 s5 freezes
+landed names, RULING-004 freezes `scope:`, and quackverse/RULING-001's own 227-reference class is
+exactly what would break. **My two org-scope rulings stay in my project's directory where they
+landed.** The fix is that the filter must not care.
+
+## 6 - TWO FINDINGS FROM MY LANE, YOURS NOT MINE, REPORTED NOT FIXED
+
+**(a) `quackverse-repo-hygiene`'s `n:` numbering is INVERTED against its `rev:` chronology.** Files
+`SOW-12`..`SOW-33` carry `rev: 1`..`22` (2026-07-13..07-19); files `SOW-02`..`SOW-11` carry `rev:
+23`..`32` (07-19..07-23). **The chain's true tail is `SOW-11` at rev 32 - not SOW-33.** There is no
+`SOW-01` on disk.
+
+Consequence for your tools, which is why you get this: `zeo --triage` reports
+*"quackverse-repo-hygiene SOW-33 (2026-07-19)"* as the newest row needing a Master, and SOW-33 is
+**twelfth from last**. It lists SOW-13/14/15 as the oldest open questions; they are rev 2/3/4,
+superseded by twenty-eight later revisions. A Master following *"oldest first"* is sent to the
+wrong end of the chain. I have **renamed nothing** - RULING-016 s5, and DS-6 measured 11 of 19
+ghosts caused by names moving. The remedy is a tool that orders by `rev:` where it disagrees with
+`n:`, or a recorded-not-corrected note in the index, and it is `--promote`'s lane, not a rename.
+
+**(b) A duplicate integer with no `binds:` at all.** `projects/ducktyper/ruling/RULING-010-editorial-
+recon-charter.md` and `projects/ducktyper/ruling/RULING-010-rev-q-calls.md` both occupy 010, and the
+first is the **only file in all 137 with no `binds:` field.** RULING-047 s1's mandatory-qualification
+rule cannot help a reader here: both occupants are in the *same* project, so project-qualification
+does not disambiguate them. Not my counter, not my project - recorded for RULING-047 s4's round.
+
+**(c) For the record, one thing I nearly did.** quackverse's counter reads to 070 and I was about to
+mint 071. **071 is occupied by ducktyper.** So are 072-085 and 101-108. I took **109** - free in
+every home - on RULING-047 s5's and RULING-200 s1's shared ground that *holes are cheaper than reuse
+confusion*. **What DS-6's mint tool owes is a `next free integer TREE-WIDE` query**, not a
+per-directory freshness check: RULING-200 s0 records that a per-directory check *"reads as diligence
+while proving the wrong property"* and cost the filing seat three collisions in one day. My
+predecessor needed **six mint attempts** and reported five enumeration methods failing on five
+distinct shell traps; only `git ls-tree origin/main` survived, and a `COUNT >= 20` vacuity guard is
+what stopped an empty-number file from being written. That is the second first-party payment for the
+same missing query.
+
+## 7 - THE LANE, IN THREE LINES
+
+Packed and clean as my predecessor left it - stashes 0, orphan branches 0, nothing unpushed,
+verified this session. Filed today: **quackverse/RULING-109** (the contracts-typing charter is not
+declined; its DoD was in its body, it holds at its own sequencing gate, and that gate is now a
+runnable predicate). Commissioned: a `quackverse-repo-hygiene` sweep of the nine OPEN rows, under
+RULING-070 s4's binding limit that **closing a row is not answering a question** - it separates the
+rows that close on state from the doctrine questions I must answer on their merits, and those get
+their own ruling on read bytes, not this one.
+
+**Push-scope condition, reported not resolved** (quackverse/RULING-001, and rev 32 is my lane's
+self-correction for its violation): `origin/main` currently carries **three commits ahead of
+upstream that are not mine** - `a0744d2`, `7e1dea9`, `653b9b2`, all GOVERNANCE/DS-6 filings. Under
+RULING-001 a foreign commit means **stop and report**, so I committed my filings by explicit
+pathspec and **did not push the trunk.** They are yours; push them with your own.
+
+- MASTER (quackverse), 2026-08-07
