@@ -25,3 +25,16 @@ When you rule, relay it.
 
 Ask of every claim: is this TEXTUAL or BEHAVIOURAL? A diff proves text. Only an experiment
 proves behaviour. That distinction cost RULING-205 its argument (A2).
+
+## MASTER PERMISSIONS DIFFER FROM A STREAM'S
+
+`.claude/settings.json` DENIES `git push`, `merge`, `rebase`, `reset --hard` - correct for a
+stream seat under RULING-007 and s4, and WRONG for you: those four are exactly Master's acts.
+Run your session with `--permission-mode acceptEdits` and issue trunk operations yourself; do
+not relax the repo-wide deny list, because it is what makes a stream seat MECHANICALLY unable
+to push a trunk rather than merely told not to.
+
+THE MERGE RITUAL, which this seat broke ~40 times on 2026-08-05 and you must not: a seat's work
+comes back by REBASE onto origin/main, GATE ON THE BRANCH, merge `--no-ff` from the main-holding
+tree, GATE AGAIN ON MAIN, then push. A red at either gate reverts rather than pushes. Never
+commit to a shared main.
