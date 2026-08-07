@@ -44,7 +44,7 @@ OLD_PATH = SA
 # the CONTENT substitution target - upstream path strings inside a copied doc become
 # the target corpus's. Derived from the shell's TARGET, never pinned to a host.
 NEW_PATH = os.environ["TARGET"]
-FILES = ["claude-md/CLAUDE.md","roles/BOOT-MASTER.md","roles/BOOT-SPARRING.md","roles/BOOT-LITTLE-CLAUDE.md",
+FILES = ["claude-md/CLAUDE.md","claude-md/CHANGELOG.md","roles/BOOT-MASTER.md","roles/BOOT-SPARRING.md","roles/BOOT-LITTLE-CLAUDE.md",
          "authoring/sow-authoring-SKILL.md","authoring/ruling-authoring-SKILL.md",
          "authoring/learnings-authoring-SKILL.md","authoring/stream-instruments-SKILL.md"]
 # the transform list - order matters; every inherited copy is upstream + exactly these
