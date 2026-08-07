@@ -78,3 +78,68 @@
     own definition working itself out, not a sampling result earned by the 13 reads SOW-28
     ran to confirm it (reads that were still correct to run, per RULING-207 s0's own
     standard: no unread conclusion).
+
+- date: 2026-08-07
+  stream: archive-arch
+  sow-ref: ARCHIVE-ARCH-SOW-30 (claim GEMMA4-LATEST-IS-UNREACHABLE), closed by RULING-213/215
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    A proven instrument's dependency can be host-shaped even when the instrument itself is
+    portable. "Proven instruments have one home" (CLAUDE.md s6) protected the CODE from
+    silent rebuild; nothing protected the MODEL it calls out to from a silent host swap. A
+    proven-at header that names the model but not the machine tells a seat on a different
+    box nothing about why the model 404s.
+  ground: >
+    27 of 30 archive-arch SOWs were filed from ENG-UK-0006; this session is matormini-01.
+    gemma4:latest 404s here not because it was deleted but because the work moved machines
+    and the instrument's runtime dependency did not (RULING-213 s1). RULING-213 s1's
+    conformance now binds proven-at headers to name the host. Separately, RULING-215 s1:
+    two locally-installed models differ by one character in their tag (qwen3.6:35b vs
+    qwen3.5:35b, same 23GB) - a typo in --model produces a complete, valid-looking census
+    from the wrong model with no error and no warning, which is why every record now
+    carries model TAG AND ID, not tag alone.
+
+- date: 2026-08-07
+  stream: archive-arch
+  sow-ref: ARCHIVE-ARCH-SOW-31 (mid-session MASTER CORRECTION, ruling renumber 214->215)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A citation that resolves to the WRONG target is worse than one that resolves to
+    nothing, because it looks correct until someone opens the file. `requested_by`
+    naming a ruling number instead of its content is exactly RULING-214's (the surviving
+    214, DS-6's) own finding about slug drift - and I lived it from the reader's side in
+    the same session it was being ruled on.
+  ground: >
+    I was commissioned citing "RULING-214 - the new baseline and what CAP is not" and
+    read it, correctly, before starting. Mid-session two seats minted a RULING-214
+    concurrently; the operator kept the OTHER one (board/resolved_by mechanism) at 214
+    and renumbered mine to RULING-215, content byte-identical, path changed under me
+    while I was actively citing it in a script header and a manifest field. Caught only
+    because Master sent an explicit correction naming both files; grepped my own
+    artifacts for the stale citation and fixed three hits (run-eval-composition.py,
+    constructed-abstention-manifest.json, this diary) before filing anything that would
+    have shipped a citation resolving to a stranger's ruling about an unrelated board bug.
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    When a floor needs a population of a rare ground-truth class and hunting the real
+    corpus keeps returning n=1 or n=0, that is itself the finding - the corpus is mostly
+    unambiguous, which is good news about the corpus and bad news for anyone needing a
+    grading population. The fix is not more hunting; it is constructing ground truth you
+    own by the construction itself, in the corpus's own register so the test stays
+    in-distribution. A bare inventory list (items tagged to a context, no verb marking
+    observed-now vs specified-for-later) is the one shape RULING-213 s4 found already
+    proven ambiguous in real corpus prose (V1_COMPARISON.md S5) - reusing that exact shape,
+    populated differently, is what makes 14 constructed cases defensible as testing the
+    same thing the one real case tested, not a different, easier thing.
+  ground: >
+    RULING-213 s3/s4: SOW-30's purpose-built set reproduced n=1 CANNOT-GRADE, the same
+    limitation SOW-22 named about itself; the corpus's one prior CANNOT-GRADE label
+    (Rev5-FINAL) did not survive RULING-209 either. RULING-213 s5 ruled construction over
+    hunting. This SOW built 14 CANNOT-GRADE-by-construction fixtures under
+    tools/stream-instruments/constructed-ambiguity-set/, all using the tenseless-inventory
+    shape, plus 12 negative controls (6 kept from SOW-30, 6 new from RULING-209/211's own
+    settled 19-of-19-band and negative-control populations) and the one FOUND candidate
+    reported separately per RULING-213 s5.3.
