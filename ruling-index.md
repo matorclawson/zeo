@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by sow-lint --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-07 from `sows@7e1dea9` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-07 from `sows@755c401` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (RULING-208 s2's caveat, applied here per RULING-216 s4: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -67,6 +67,7 @@ _Generated 2026-08-07 from `sows@7e1dea9` — regenerated WHOLE on every run (RU
 | `053` | `projects/ducktyper/ruling/RULING-053-engine-split-phase-0.md` | project:ducktyper |  |
 | `054` | `projects/ducktyper/ruling/RULING-054-llmals-namespace-disposition.md` | project:ducktyper |  |
 | `055` | `ruling/RULING-055-decouple-and-ds6.md` | org |  |
+| `057` | `projects/ducktyper/ruling/RULING-057-tombstone.md` | project:ducktyper |  |
 | `058` | `projects/ducktyper/ruling/RULING-058-merge-session-opens.md` | project:ducktyper |  |
 | `059` | `ruling/RULING-059-seat-definition.md` | org |  |
 | `060` | `projects/governance-layer/ruling/RULING-060-triage-grant.md` | stream:ds-6 |  |
@@ -121,6 +122,14 @@ _Generated 2026-08-07 from `sows@7e1dea9` — regenerated WHOLE on every run (RU
 | `106` | `projects/ducktyper/ruling/RULING-106-sow-02s-fork-closes-by-pointer.md` | project:ducktyper |  |
 | `107` | `projects/ducktyper/ruling/RULING-107-the-music-sidecar.md` | project:ducktyper |  |
 | `108` | `projects/ducktyper/ruling/RULING-108-worldprops-merge-landed-and-the-baseline-was-wrong.md` | project:ducktyper |  |
+| `109` | `projects/quackverse/ruling/RULING-109-the-charter-had-a-dod-in-its-body.md` | project:quackverse |  |
+| `110` | `projects/ducktyper/ruling/RULING-110-the-rule-inspected-four-percent.md` | project:ducktyper |  |
+| `111` | `projects/quackverse/ruling/RULING-111-two-gates-ruled-and-seven-rows-closed.md` | project:quackverse |  |
+| `111` | `projects/ducktyper/ruling/RULING-112-d2-was-reseated-not-abandoned.md` | project:ducktyper | TOMBSTONE — renumbered away from 111; current number is in the path (RENUMBERED BEFORE LANDING. The quackverse Master minted RULING-111 (scope project:quackverse) DUR...) |
+| `112` | `projects/ducktyper/ruling/RULING-112-d2-was-reseated-not-abandoned.md` | project:ducktyper |  |
+| `113` | `projects/quackverse/ruling/RULING-113-the-guard-i-relayed-and-did-not-run.md` | project:quackverse |  |
+| `114` | `projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md` | project:ducktyper |  |
+| `114` | `projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md` | project:ducktyper | TOMBSTONE — renumbered away from 114; current number is in the path (checked free at file time. 111 and 113 were both taken by the quackverse Master DURING this sessi...) |
 | `200` | `ruling/RULING-200-namespace-band.md` | org |  |
 | `201` | `ruling/RULING-201-pipeline-seat.md` | org |  |
 | `202` | `ruling/RULING-202-controlling.md` | org |  |
@@ -135,7 +144,7 @@ _Generated 2026-08-07 from `sows@7e1dea9` — regenerated WHOLE on every run (RU
 | `211` | `ruling/RULING-211-disagreement-resolves-to-the-body.md` | org |  |
 | `212` | `ruling/RULING-212-provenance-is-not-liftable.md` | org |  |
 | `213` | `ruling/RULING-213-construct-ambiguity-do-not-hunt-it.md` | org |  |
-| `214` | `ruling/RULING-214-requested-by-names-a-moving-target.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `214` | `ruling/RULING-214-requested-by-names-a-moving-target.md` | org |  |
 | `214` | `ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md` | org | TOMBSTONE — renumbered away from 214; current number is in the path |
 | `215` | `ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md` | org |  |
 | `216` | `ruling/RULING-216-detect-and-survive-the-collision.md` | org |  |

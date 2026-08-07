@@ -1,6 +1,6 @@
 <!-- STREAM-INDEX:AUTO — regenerated WHOLE by sow-lint --stream-index, do not hand-edit -->
 
-_Generated 2026-08-07 from `sows@b10a431` — regenerated WHOLE on every run (RULING-208 s2), never hand-edited._
+_Generated 2026-08-07 from `sows@bbf7734` — regenerated WHOLE on every run (RULING-208 s2), never hand-edited._
 
 **Navigation, not evidence** (RULING-208 s2). No SOW or ruling may cite a row here as proof of anything — walk the chain. A stream with no `path` is NOT-STARTED or AMBIGUOUS (see `candidates`); a `path` with no numbered SOW yet is CHARTERED-NOT-BEGUN.
 
@@ -18,8 +18,8 @@ _Generated 2026-08-07 from `sows@b10a431` — regenerated WHOLE on every run (RU
 | `audience-eval` | `projects/ducktyper/sow/audience-eval` | ducktyper |  |
 | `char-assets` | `projects/ducktyper/sow/char-assets` | ducktyper |  |
 | `contracts-typing` | `projects/quackverse/sow/contracts-typing` | quackverse |  |
-| `d1` | `projects/ducktyper/sow/d1` | ducktyper | pre-schema (matched by dirname, no `sow:` field on disk) |
-| `d2` | `projects/ducktyper/sow/d2` | ducktyper | pre-schema (matched by dirname, no `sow:` field on disk) |
+| `d1` | `projects/ducktyper/sow/d1` | ducktyper |  |
+| `d2` | `projects/ducktyper/sow/d2` | ducktyper |  |
 | `d2-watcher-voice` | `projects/ducktyper/sow/d2-watcher-voice` | ducktyper |  |
 | `dep-lint` | `projects/ducktyper/sow/dep-lint` | ducktyper |  |
 | `directional facing` | `projects/ducktyper/sow/directional facing` | ducktyper | pre-schema (matched by dirname, no `sow:` field on disk) |
