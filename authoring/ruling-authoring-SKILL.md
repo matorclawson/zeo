@@ -20,14 +20,14 @@ RE-SYNC DUTY (profrodai/RULING-001 §6): when upstream doctrine moves, re-run th
 in ONE commit. UPSTREAM-SHA below is the check - hash the upstream file; a mismatch means
 the re-sync is due.
 UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-08-01
-UPSTREAM-SHA: bc782d570179f68fb5c4720a00fd7a7f91f96418188cc7291dabf105a9c634e8
+UPSTREAM-SHA: 01b44ecd7afc6fb4ec90db2fb42b2705ac918536e76fb75d55d39ae3d9e54137
 ═══ END INHERITED BANNER ═══ -->
 
 
 
 # Authoring a canonical RULING
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing) + RULING-004 (incl. the Sparring mutable-field append)** . synced
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing) + RULING-004 (incl. the Sparring mutable-field append)** . synced
 > 2026-07-15. If canonical is past Rev 13 or RULING-004 is superseded and this line has not
 > moved, treat this skill as STALE and re-sync before authoring (the section 13 staleness
 > discipline applied to the skill itself). Convention below was HARVESTED from the live corpus
@@ -36,9 +36,9 @@ UPSTREAM-SHA: bc782d570179f68fb5c4720a00fd7a7f91f96418188cc7291dabf105a9c634e8
 ## The four genres (RULING-004)
 | genre | job | home | direction |
 |---|---|---|---|
-| **CHARTER** | ASSIGNS work, opens a stream | `projects/<project>/sow/<stream>/` | top-down |
-| **SOW** | RECORDS work-state | `projects/<project>/sow/<stream>/` | bottom-up (Master files SOWs too) |
-| **RULING** | **BINDS** | `ruling/` | top-down |
+| **CHARTER** | ASSIGNS work, opens a stream | `projects/<p>/sow/<stream>/` | top-down |
+| **SOW** | RECORDS work-state | `projects/<p>/sow/<stream>/` | bottom-up (Master files SOWs too) |
+| **RULING** | **BINDS** | `ruling/` (org) · `projects/<p>/ruling/` (project) | top-down |
 | **LEARNINGS** | TEACHES, binds nothing | `learnings/<stream>/` | lateral |
 
 **The seam, one rule: cross-reference, never duplicate.** A SOW cites `RULING-NNN`; it never
@@ -120,6 +120,9 @@ ruling does not carry revs (amend in place per the mutable-field spec, or supers
 NNN). Never overwrite a landed ruling.
 
 ## Before you file
+**HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag.
+- **After it lands, the asking stream sees it via `sow-lint --inbox <stream>`.** That is the
+  delivery path - `requested_by` MUST name the file or the stream renders OPEN forever.
 - **Self-lint.** Run the linter on your own ruling before filing (section 5 SELF-LINT-BEFORE-YOU-
   FILE, binding - governance is NOT exempt). A ruling that fails its own linter is not filed.
   The rule-owner is otherwise the least-checked.

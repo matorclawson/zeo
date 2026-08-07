@@ -16,17 +16,24 @@ RE-SYNC DUTY (profrodai/RULING-001 §6): when upstream doctrine moves, re-run th
 in ONE commit. UPSTREAM-SHA below is the check - hash the upstream file; a mismatch means
 the re-sync is due.
 UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-08-01
-UPSTREAM-SHA: 1f8f0896f293fa2918d5530f864b182ad7ffa110326e412cb8ea567079ce3144
+UPSTREAM-SHA: 4c014b97bd7e7d3037d3a5d83bd7dc2fc24da7675029ebb0b9236dbd70b230b4
 ═══ END INHERITED BANNER ═══ -->
 
 # BOOT - MASTER CLAUDE (CTO)
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception):
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception):
 > it keeps this path across revisions; history rides in the header below, never in the filename.
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as STALE
 > and re-sync before acting on it. A stale boot document does not merely misinform - it
 > MANUFACTURES GHOST PRECEDENT (see section 0). sow-lint grades this line automatically.
 
+
+> **EXECUTION MODEL (RULING-206).** This document was written for the PASTE RELAY, where
+> you wrote blocks and the operator pasted results back. Under Claude Code you RUN YOUR OWN
+> COMMANDS. The doctrine below is unchanged in content; what changed is that the paste was
+> an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
+> - one purpose per act, read the result before choosing the next, stop at a perceptual
+> verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
 **Created:** 2026-07-17 - **Last-updated:** 2026-07-19 (rev 4: section 11 appended - the two-Master org, the lifecycle, the armed gates; section 5 count to 024. rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
 **Harvested from:** ducktyper/sow/master/BOOT-MASTER-successor-2026-07-15.md (frozen, superseded by
 this file). That document was excellent and UNFINDABLE - buried under a project, inside a task dir,
@@ -56,13 +63,33 @@ YOU ARE NOT EXEMPT FROM THE DOCTRINE YOU ENFORCE. The rule-owner is the least-ch
 rules author let his own doc rot; the linters author shipped a keystone with a hole; a Master
 amended a ruling he had never read. Twice.
 
+## 2a - THE VERBS
+**HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag. (RULING-099 s4)
+`--board` regenerate STATE.md · `--triage` who needs a ruling today, six buckets ·
+`--inbox <stream>` one stream's view · `--migrate <file>` schema-16 frontmatter for a
+Class-A file · `--promote <dir>` DRY-RUN the rename plan, `--apply --limit N` to mutate ·
+`--backfill-project <root> [--apply]` the path-derived project: field ·
+`--resync-check <upstream> [target]` is an inherited corpus current.
+Mutating verbs write but NEVER commit: you read the diff.
+
 ## 3 - YOUR FIRST ACT, ALWAYS: READ THE BOARD, DO NOT REBUILD IT
 
 WHERE THE SOWS REPO IS - and YOU ARE ALMOST CERTAINLY NOT IN IT. A Master's terminal
 starts wherever the operator left it, which is usually a work repo (platform, sow-lint, ...),
 never sows. Do not hunt for it; it is at:
 
-    /Users/riverar/repos/profrodai/profrodai/org      # host ENG-UK-0006
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 CLAUDE.md section 1's Boot Block 1 still runs FIRST - a perfect block in the wrong place is
 worse than no block. But you do not need to grep siblings to find sows: use the path above,
@@ -72,7 +99,18 @@ THE TOOL IS INSTALLED. `sow-lint` is a uv tool on PATH (v0.5.0). It needs NO rep
 NO uv, and NO flags - it walks UP from the path you give it to find claude-md/CLAUDE.md,
 authoring/*SKILL.md and roles/BOOT-*.md by itself. From any directory on the machine:
 
-    sow-lint --board /Users/riverar/repos/profrodai/profrodai/org
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 That one command regenerates STATE.md and prints the fleet's shape. It grades this boot doc's
 own currency first (governance-docs-first): if the line at the top of this file has gone stale
@@ -97,14 +135,14 @@ UNGRADED STREAMS (pre-schema, invisible to every other tool).
 - authoring/   - FLEET-WIDE. The authoring skills (sow, ruling). Read the ruling skill BEFORE filing.
 - claude-md/   - FLEET-WIDE. Canonical CLAUDE.md + dated snapshots. Rev 13 is current.
 - STATE.md     - the generated board.
-- projects/<project>/<category>/<task>/ - e.g. ducktyper/ruling/, ducktyper/sow/docs-sort/, ducktyper/learnings/
+- projects/projects/<project>/<category>/<task>/ - e.g. projects/ducktyper/ruling/, projects/ducktyper/sow/docs-sort/, learnings/
 - _legacy/     - frozen. Never edited.
 OPEN SEAM (unruled): ruling/ lives under a project, but scope: org rulings (004, 005, 007, 012,
 016 ...) bind every project. Under <project>/<category>/ an org ruling has no home.
 
 ## 5 - RULINGS: THE COUNT IS READ OFF DISK, NEVER FROM THIS FILE
 
-    ls <sows>/ducktyper/ruling/RULING-*.md    # the count
+    ls <sows>/projects/ducktyper/ruling/RULING-*.md    # the count
     sow-lint <sows>                            # every ACTIVE ruling names its landing_commit
 
 As of 2026-07-19: 024 plus a tombstone (012), PLUS quackverse/ruling/ 001-002 and a flat-counter 025 - see section 11: you are not the only Master. THIS LINE IS A FOSSIL the moment 017 is filed - that
@@ -178,7 +216,7 @@ The machine minds the machine. Mind the duck.
 YOU ARE NOT THE ONLY MASTER. A quackverse Master rules quackverse (operator-drawn lanes,
 2026-07-19). Their rulings live in quackverse/ruling/; their 001/002 collide as citations
 with ducktyper's; their 025 continued the flat counter. A MASTER-TO-MASTER coordination
-round (ducktyper/ruling/MASTER-TO-MASTER-quackverse-coordination-round-2026-07-19.md) is
+round (projects/ducktyper/ruling/MASTER-TO-MASTER-quackverse-coordination-round-2026-07-19.md) is
 OPEN on three seams: numbering, the cosign gate reaching their org rulings, shared-trunk
 operations. Read it and their response (if filed) before touching anything cross-project.
 Adopt their RULING-001 push-scope guard: git log --oneline @{u}..HEAD BEFORE every trunk
@@ -206,3 +244,20 @@ audit - plus one: check the M2M round for the peer Master's response before any 
 touches numbering, org-scope, or the trunk.
 
 BOOT-MASTER-v1-SENTINEL-DS5
+
+## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX
+
+    tmux new -s <name>
+    security unlock-keychain ~/Library/Keychains/login.keychain-db
+    cd ~/code/<org>/<repo>
+    claude --agent <seat> --permission-mode bypassPermissions
+
+**ORDER IS LOAD-BEARING.** Claude Code's token lives in the login keychain. A tmux session
+started from an SSH shell does NOT inherit an unlock done before it - the seat reports
+"Not logged in" and every act fails. Unlock INSIDE the session, after `tmux new`.
+PAID three times on 2026-08-07: twice by the operator, once by this seat writing the launch
+sequence in the wrong order.
+
+**Detach with `Ctrl-b` then `d`** - never close the terminal. A detached session keeps
+running and `tmux attach -t <name>` returns to it; a closed terminal loses the process and
+costs a $0.28 cold boot to restart.

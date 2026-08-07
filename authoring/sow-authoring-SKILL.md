@@ -20,14 +20,14 @@ RE-SYNC DUTY (profrodai/RULING-001 §6): when upstream doctrine moves, re-run th
 in ONE commit. UPSTREAM-SHA below is the check - hash the upstream file; a mismatch means
 the re-sync is due.
 UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-08-01
-UPSTREAM-SHA: 323bb3e0156982c0aa9ead9574ba20daa1532a3e1758e374ad69a3e3a8e4b0e5
+UPSTREAM-SHA: 1e10ec3c811376747ae94fd672aed30a0f51238ed0b37f02d9b6c0871175dbfc
 ═══ END INHERITED BANNER ═══ -->
 
 
 
 # Authoring a canonical SOW
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing; seat: field folded same-day per the seat-definition ruling)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing; seat: field folded same-day per the seat-definition ruling)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
 
 A SOW is two parts: a **YAML frontmatter block** (structured claims a tool can parse and verify) and a **prose body** (the narrative a human reads). Write both. The frontmatter is not a summary of the prose — it is the machine-checkable *mirror* of the SOW's claims; the prose is where the real thinking lives.
 
@@ -191,7 +191,36 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
 
 **Env trap:** `cat` may be aliased to `bat` on the operator's shell (breaks `&&`-chains) — use `/bin/cat` or `sed -n` in chained commands.
 
+
+- **Closing a ruling-request: `resolved_by`.** A `RULING-REQUESTED` SOW closes three
+  ways - a later rev CITING the ruling, a CLOSEOUT, or **`resolved_by: <kind>: <target>`**
+  on the SOW itself. It is GATE-VERIFIED: an unverifiable target FAILS as
+  `resolved_by-ghost`, so it cannot become a false ANSWERED. It is a FIELD, not a flag -
+  `--help` will never list it, and 23 files in this corpus already carry it.
+
+
+- **`done_when:` - REQUIRED on a WORKING status (RULING-202 s4).** A RUNNABLE
+  PREDICATE: a command and its expected verdict, not a sentence. Example:
+  `done_when: "npm run build && npx playwright test -> 0 failures"`. A stream that
+  cannot state its stopping condition as a check does not have a plan, it has a
+  DIRECTION - and a direction never terminates. MEASURED at introduction: ZERO files
+  carried it, and profrod-site sat ten days at one SOW in DESIGN.
+- **`restaufwand:` - what is LEFT, an integer in your own unit (RULING-202 s3).** Not
+  percent-complete: that rises while the work grows. `sow-lint --restaufwand` reads the
+  TREND across your revs - FALLING, FLAT, RISING - and the TREND is the signal. RISING
+  is not a fault; it is discovery outpacing delivery, and it wants a reason.
+- **`abweichung:` - why your plan changed (RULING-202 s2).** One of `SCOPE-CHANGED |
+  ESTIMATE-WRONG | BLOCKED-EXTERNAL | DISCOVERED-WORK`, on the rev that diverged from
+  the previous rev's `next_three_acts`. A plan may change; it may not change SILENTLY.
+  `sow-lint --soll-ist` compares plan to outcome and flags an UNSTATED variance.
+
 ## Before you file
+
+- **Check your inbox FIRST.** `sow-lint --inbox <your-stream>` prints your open
+  questions and any ruling that ANSWERED one. A request you think is open may have been
+  ruled days ago; cite what you find.
+
+**HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag.
 
 - **Standing down? (the stand-down ruling):** a HANDOVER or an unrelieved CLOSEOUT carries
   `standdown_cause` from the enum, a `standdown_ground` naming its evidence, and

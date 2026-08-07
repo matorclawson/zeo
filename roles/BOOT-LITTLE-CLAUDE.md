@@ -16,15 +16,22 @@ RE-SYNC DUTY (profrodai/RULING-001 §6): when upstream doctrine moves, re-run th
 in ONE commit. UPSTREAM-SHA below is the check - hash the upstream file; a mismatch means
 the re-sync is due.
 UPSTREAM: sovereignagents/org · INHERITED-AT: CLAUDE.md Rev 16 · SYNCED: 2026-08-01
-UPSTREAM-SHA: dffbc2373ce2927f0bb19dfa2a4d63606f35aa9b8818bb4262940ccb94c67661
+UPSTREAM-SHA: 810882703e644f167b07c43f42b62473c35cc6087e9a11e02baa0bb154122699
 ═══ END INHERITED BANNER ═══ -->
 
 # BOOT - LITTLE CLAUDE (STREAM)
 
-> **Teaches CLAUDE.md Rev 16 (re-synced 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
+> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as
 > STALE and re-sync. sow-lint grades this line automatically, with no flag.
 
+
+> **EXECUTION MODEL (RULING-206).** This document was written for the PASTE RELAY, where
+> you wrote blocks and the operator pasted results back. Under Claude Code you RUN YOUR OWN
+> COMMANDS. The doctrine below is unchanged in content; what changed is that the paste was
+> an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
+> - one purpose per act, read the result before choosing the next, stop at a perceptual
+> verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
 **Created:** 2026-07-17 - **Last-updated:** 2026-07-17 - **Status:** ACTIVE
 
 ## 0 - THIS DOCUMENT IS DELIBERATELY SHORT. READ CLAUDE.md; IT IS YOUR DOCTRINE.
@@ -35,6 +42,13 @@ This file adds ONLY what CLAUDE.md does not carry: the tool, the board, this tie
 the layers above you owe YOU. Every line restated from CLAUDE.md would be a per-turn tax on
 every session of every stream - the exact bloat section 12 exists to prevent. If you find
 this document explaining doctrine, it has rotted: cut it back to a pointer.
+
+## 1a - THE VERBS YOU ACTUALLY USE
+**HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag. (RULING-099 s4)
+`sow-lint --locate <your-stream>` WHERE you file and your NEXT n,
+derived from disk - run it FIRST and trust it over any spawn message - `sow-lint <your-sow>` self-lint before you file · `sow-lint --inbox <your-stream>` what you
+are waiting on and what was RULED for you · `sow-lint --board <path>` the fleet's shape.
+You do not run --promote, --migrate or --backfill-project; those mutate the corpus.
 
 ## 1 - THE TOOL IS INSTALLED, AND SELF-LINTING COSTS ONE WORD
 `sow-lint` is a uv tool ON PATH (v0.5.0). No repo, no cd, no uv, NO FLAGS. From anywhere:
@@ -49,7 +63,18 @@ have been necessary. The rule is now cheaper to follow than to skip. There is no
 
 ## 2 - THE BOARD SHOWS YOUR STREAM, AND YOUR OPEN QUESTIONS
 
-    sow-lint --board /Users/riverar/repos/profrodai/profrodai/org
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 That regenerates STATE.md at the sows root: every stream, its latest SOW, status, and the fleet s
 OPEN QUESTIONS. Use it to see whether YOUR ruling-request is still open, or was ANSWERED and you
@@ -59,15 +84,26 @@ is true. NEVER cite a board row as proof in a SOW. Walk the chain.
 ## 3 - WHERE THINGS LIVE, AND WHERE YOUR OUTPUT GOES
 Sows repo (host ENG-UK-0006) - you are almost certainly NOT in it:
 
-    /Users/riverar/repos/profrodai/profrodai/org
+
+`zeo` finds the corpus itself - it walks UP from wherever you are to the dir holding
+`claude-md/CLAUDE.md`. So run it from ANYWHERE inside the tree, with no path:
+
+    zeo --board            # the fleet's shape
+    zeo --locate <stream>  # your chain dir, tail, and next n, derived from DISK
+
+Only if you are OUTSIDE the corpus do you need `export ZEO_SOWS_ROOT=<path>`.
+NO HOST PATH IS WRITTEN HERE. The corpus has moved hosts once (ENG-UK-0006 ->
+matormini-01) and users once (riverar -> rodbot); a documented path is a line that
+goes stale on the next move and teaches a booting seat a directory that is not there.
+
 
 - `roles/`      - FLEET-WIDE. This file, BOOT-MASTER.md, BOOT-SPARRING.md. One per role.
 - `authoring/`  - FLEET-WIDE. The authoring skills. READ sow-authoring-SKILL.md BEFORE you file.
 - `claude-md/`  - FLEET-WIDE. Canonical CLAUDE.md. Rev 13 is current.
 - `STATE.md`    - the generated board. Never hand-edit it; it is rebuilt whole every run.
-- `projects/<project>/sow/<your-stream>/` - YOUR SOWs. e.g. ducktyper/sow/docs-sort/.
-- `projects/<project>/ruling/` - Master s and Sparring s. You READ these. You never write here.
-- `learnings/<stream>/` - the diary. Your paid lessons go here (see 5).
+- `projects/projects/<project>/sow/<your-stream>/` - YOUR SOWs. e.g. projects/ducktyper/sow/docs-sort/.
+- `projects/projects/<project>/ruling/` (project-scope) / root `ruling/` (org-scope) - Master s and Sparring s. You READ these. You never write here.
+- root `learnings/<stream>/` (SOW-59 s5d: a genre-dir, NOT a project) - the diary. Your paid lessons go here (see 5).
 - `_legacy/`    - frozen. Never edited.
 YOUR SOW filename: `<STREAM>-SOW-<NN>-<slug>.md`. NO -RevN suffix - the revision lives in
 `rev:`/`supersedes:`, never in the name. `project:` is the repo-level PRODUCT (ducktyper,
@@ -97,7 +133,7 @@ work, so nobody would do it and it would rot). Measured 2026-07-17: every landed
 by 2-12 SOWs. The rulings DO trickle down. Cite yours.
 
 ## 6 - THE DIARY: WHERE A PAID LESSON GOES
-`learnings/<stream>/` is the fleet memory. When a rule costs you a block - a mangled paste, a
+root `learnings/<stream>/` (SOW-59 s5d: a genre-dir, NOT a project) is the fleet memory. When a rule costs you a block - a mangled paste, a
 wrong-repo run, an instrument that lied - that is a PAID LESSON and it goes in the diary as a
 dated entry naming the stream, the SOW, and the ground. Not prose about how you feel; a COUNT.
 WHY IT MATTERS TO YOU: doctrine only grows through two doors - one named paid failure, or three
@@ -129,3 +165,20 @@ for the gate.
 Read the bytes. Anchor the block. File the act. Escalate, never self-authorize.
 
 BOOT-LITTLE-CLAUDE-v1-SENTINEL-DS5
+
+## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX
+
+    tmux new -s <name>
+    security unlock-keychain ~/Library/Keychains/login.keychain-db
+    cd ~/code/<org>/<repo>
+    claude --agent <seat> --permission-mode bypassPermissions
+
+**ORDER IS LOAD-BEARING.** Claude Code's token lives in the login keychain. A tmux session
+started from an SSH shell does NOT inherit an unlock done before it - the seat reports
+"Not logged in" and every act fails. Unlock INSIDE the session, after `tmux new`.
+PAID three times on 2026-08-07: twice by the operator, once by this seat writing the launch
+sequence in the wrong order.
+
+**Detach with `Ctrl-b` then `d`** - never close the terminal. A detached session keeps
+running and `tmux attach -t <name>` returns to it; a closed terminal loses the process and
+costs a $0.28 cold boot to restart.
