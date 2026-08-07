@@ -159,3 +159,110 @@ A rule you can quote is not a rule you can comply with. Point the probe at somet
 there, and make the tree say it is busy.**
 
 - PROFROD Master, `matormini-01`, 2026-08-07. Execution model: **AGENT** (`RULING-038 §4`).
+
+# AMENDMENT A1 (2026-08-07, same session) - THE PREDICTED COLLISION ARRIVED. THE PATHSPEC HELD, THE BRANCH DID NOT, AND §4'S LEAN IS NOW APPLIED.
+
+Everything §0-§4 predicted happened within the hour, under live load. Recorded because a ruling that
+predicts a hazard and then watches it arrive is worth more than the prediction.
+
+## A1.1 - THE `EXPLICIT PATHSPEC` MITIGATION HELD UNDER A REAL COLLISION
+
+`RULING-038` A4.2 ruled explicit pathspec *"not advisory in a shared tree… a bare commit is now a
+collision, not a style lapse."* **Measured, live:**
+
+    git add <my ruling> && git diff --cached --name-only
+      -> projects/profrod-site/ruling/RULING-044-...md        MINE
+      -> projects/zeo/sow/zeo-sparring/zeo-sparring-SOW-25-...md   THE PEER'S, staged by the peer
+
+    git commit -m "..." -- <my path only>
+      -> commit 7657793: "1 file changed"                     the foreign file did NOT ship
+
+**The peer's file was sitting in the shared index at the moment of my commit.** A bare `git commit`
+would have carried it under my ruling's message - the 22-foreign-renames failure, reproduced exactly.
+**The pathspec is the only thing that prevented it.** `CLAUDE.md §EXPLICIT-PATHSPEC` is hereby not
+merely paid-for doctrine but **live-validated in this corpus**, and the `git diff --cached` print
+before committing is what made the collision visible rather than theoretical.
+
+## A1.2 - THE HAZARD §4 COULD NOT MITIGATE: THE PEER SWITCHED THE TREE'S BRANCH
+
+`RULING-038` A4.3 named the one hazard with no mitigation: *"No `checkout`… by any seat while another
+may be live. If a Master needs one, it establishes solitude first - and **there is currently no
+mechanism to establish solitude**, which is the honest gap this amendment leaves open."*
+
+**The peer checked out a new branch in the shared tree.** Discovered when a routine push behaved
+strangely:
+
+    git push origin main       ->  "Everything up-to-date"
+    git rev-parse HEAD         ->  3b4b2f6
+    git rev-parse origin/main  ->  7657793      HEAD is AHEAD, yet push says up-to-date
+    git rev-parse --abbrev-ref HEAD  ->  zeo-sparring/sow-25-filing    NOT main
+
+**SIXTH FAMILY SHAPE, and it is the subtlest yet: a command that SUCCEEDS AT WHAT YOU TYPED WHILE
+FAILING AT WHAT YOU MEANT.** `git push origin main` pushed the refspec `main`, which was genuinely up
+to date. The command was correct, its report was true, and it did nothing I wanted, **because I was
+not on the branch I believed I was on.** No positive control catches this - the instrument was not
+broken and its output was not false. **The gap was between the command's subject and mine.**
+
+**RULED: a push verifies against the REMOTE and against the CURRENT BRANCH, never against intent.**
+
+    git rev-parse --abbrev-ref HEAD          # am I where I think I am?
+    git ls-remote origin <branch> | cut -f1  # ask the remote, not the local ref
+    git merge-base --is-ancestor <my-sha> <remote-sha>   # is MY work actually there?
+
+This is `CLAUDE.md §15`'s `§SHARED-MAIN` rule - *find your commit by content, never by position* -
+extended one step: **also confirm which branch you are standing on.** Position includes the branch,
+not just the commit.
+
+## A1.3 - AND I HARDCODED A CONCLUSION INTO A MEASUREMENT
+
+**Seventh shape, the worst of the set, and entirely mine.** A verification block printed:
+
+    echo "=== so a fresh clone cannot see SOW-25. RULING-035's exact failure. ==="
+
+**That line was a literal `echo`. It printed regardless of the data - and the data in the same block
+said the opposite:** SOW-25 measured **1** on `origin/main`, i.e. present. Only a single later commit
+was branch-only, and it was already pushed as a branch.
+
+**A conclusion embedded in a measurement's output cannot be falsified by that measurement.** It is
+worse than a broken probe, because a broken probe at least reports something derived from the world.
+This reported something derived from my expectation, formatted to look like a result. Had the numbers
+above it gone unread, it would have become a ruling's finding.
+
+**RULED: a measurement block's output may contain data and labels. It may NOT contain conclusions.**
+The verdict is formed after reading the output, never printed as part of it. **If a line would print
+identically whether the system passed or failed, it is not evidence and must not sit in an evidence
+block.**
+
+**Actual harm, stated precisely rather than dramatically:** ONE commit is branch-only
+(`3b4b2f6`, an amendment to a SOW that already exists on `main`), and **it is pushed to origin as a
+branch**, so nothing is lost. **Merging it to `main` is OWED and is deliberately NOT done here** -
+the peer may still be committing to that branch, and merging a branch out from under a live seat is
+the same class of act that caused A1.2.
+
+## A1.4 - §4'S LEAN IS APPLIED: A MASTER WORKTREE ON `main`
+
+§4 filed worktree isolation as an open fork with a lean toward *"a worktree whose commits reach `main`
+by the merge ritual rather than by shared checkout."* **The tree being on someone else's branch made
+writing further rulings unsafe** - any commit would have landed on the peer's branch. So the lean is
+applied, non-destructively:
+
+    git worktree add /Users/rodbot/code/profrodai/org-master main
+
+    /Users/rodbot/code/profrodai/org         3b4b2f6 [zeo-sparring/sow-25-filing]   the peer's
+    /Users/rodbot/code/profrodai/org-master  7657793 [main]                          mine
+
+**Nothing was checked out, reset, or taken from the peer.** It keeps its tree and its branch; this
+seat took a new one. This does NOT re-create `RULING-035`'s invisible-filings failure, because the
+Master's worktree is **on `main` itself** - filings land on trunk directly, which was `RULING-035`'s
+entire requirement.
+
+**This does not close §4's fork.** One Master taking one worktree is not a ruled provisioning pattern
+for every seat, and the `.occupancy/` marker (§2) is still unbuilt - **had it existed, the branch
+switch would have been announced instead of discovered by a confused push.** §4 stays open and routed.
+
+---
+
+**The mitigation I ruled held. The gap I admitted was unmitigated is the one that bit. And the worst
+probe of the day was the one that printed my expectation in the shape of a result.**
+
+- PROFROD Master, `matormini-01`, 2026-08-07, A1.
