@@ -5,7 +5,7 @@
 > `UPSTREAM-SHA:` marker means the re-sync SKIPS it and REPORTS it — verified 2026-08-02).
 > **Do not add a banner to this file.** Its Rev line tracks canonical so a reader can DATE it;
 > its CONTENT is local. (The doctrine it summarises came from sovereignagents/org at Rev 16,
-> 2026-07-23, per `profrodai/RULING-001` — that is provenance of the CONTENT, not of the FILE.) · **Created:** 2026-07-26 · **Last-updated:** 2026-07-27 (rev 3: section 4 corrected - the board is PARTIALLY blind, not blind, measured 2026-07-27 and recorded in RULING-003 A1; section 8.3 motif figure made precise. rev 2: §7 gains
+> 2026-07-23, per `profrodai/RULING-001` — that is provenance of the CONTENT, not of the FILE.) · **Created:** 2026-07-26 · **Last-updated:** 2026-08-07 (rev 4: section 15 appended - three ruling homes, both Sparring seats live, the ITAM calendar fact, the lane boundary and this seat breaking it, the silent-probe gate. rev 3: section 4 corrected - the board is PARTIALLY blind, not blind, measured 2026-07-27 and recorded in RULING-003 A1; section 8.3 motif figure made precise. rev 2: §7 gains
 > THE BRAND GROUND and §8 THE FIVE RECONCILIATIONS, after Sparring's v0.5 delta, visual-identity spec
 > and motion charter were read against what landed 2026-07-24/26) · **Status:** ACTIVE.
 > FIXED-NAME INDEX (§5 exception): keeps this path across revisions; history rides in this header.
@@ -261,3 +261,109 @@ BOOT-PROFROD-MASTER-v2 — drafted by the sovereignagents GOVERNANCE Master, 202
 corpus's RULING-001/002/003, Sparring's v0.5 delta + visual-identity spec + motion charter, and the
 profrod-site extraction. Mints nothing here; every ruling, amendment, topology row and fork
 resolution named above is the PROFROD Master's own act.
+
+## 15 — STATE AT 2026-08-07 (rev 4; SUPERSEDES §§4, 5, 6, 9, 10, 13 WHERE THEY DISAGREE — those are dated prose and this section is measured)
+
+**Everything below was measured off disk on 2026-08-07, not remembered.** Where a count appears it
+is a fossil the moment it is written (`BOOT-MASTER §5`'s rule, and it binds here) — **count on disk
+before citing.**
+
+### 15.1 — THE SHAPE OF THE ORG NOW
+
+**Three projects, six streams, THREE ruling homes.** §3's two-home picture is superseded:
+
+    ruling/                          org-scope — RULING-001, -002, -003, -013, -014, -017, -019, -025
+    projects/profrod-site/ruling/    program-scope — the site's rulings, currently to -031
+    projects/zeo/ruling/             the zeo lane's — Sparring records and responses
+
+**The counter is FLAT across all three.** Do not restart it per home.
+
+**BOTH SPARRING SEATS ARE LIVE.** §13's *"your Sparring seat's first session may not have opened"*
+is dead: the **profrod Sparring** files round responses on site strategy, and a **zeo Sparring**
+runs the course lane and has filed eighteen SOWs. `RULING-003`'s interim arrangement is spent.
+
+**The board is NOT blind.** §4's project count reads **3**, not 0. The board is still never evidence
+— that part of §4 stands and always will.
+
+### 15.2 — THE CALENDAR FACT THAT OUTRANKS EVERYTHING ELSE
+
+**The ITAM course's first class is Tuesday 2026-08-11.** The harness block — W01–W05, thirty atoms —
+is complete on `profrodai/zeo@84e226c`, verified by that seat's own self-correction
+(`zeo-sparring SOW-18`, which caught a false SHIPPED filed against a failed gate and re-landed it
+against a real sha).
+
+**A seat that finds itself choosing between site work and course work chooses the course.** External
+deadlines outrank internal elegance, and this is the only hard external deadline the org has.
+
+### 15.3 — THE LANE BOUNDARY, AND THAT THIS SEAT BROKE IT
+
+`RULING-027 §1`: **`build` owns `src/`, `Makefile`, `scripts/`, config, gates and assets. The Master
+owns `content/`.** `copy` inherits the same boundary.
+
+**When content needs code, the Master FILES A FINDING. It does not edit.**
+
+**Recorded because the predecessor crossed it four times in the hours after ruling it**
+(`MASTER-SOW-8` claim 6): two one-line unblocks at operator request, two plainly `build`'s work done
+because `build` was not running. **A rule-owner's exception is a repeal with extra steps.** If a
+successor finds itself reaching into `src/` because it is faster, that is the tell.
+
+### 15.4 — THE DEFECT FAMILY THAT COST THE MOST, AND ITS GATE
+
+**A probe whose failure is indistinguishable from a true negative is not a probe.**
+
+Six instances in one session from this seat, plus `build`'s corrections 52–56 of the identical class
+the same day (`learnings/profrod-master/2026-08-07`). `grep -c` exits 1 on zero matches and kills an
+`&&` chain where zero is the PASSING condition; a `grep`/`awk` pattern that matches nothing prints
+nothing and reads exactly like an empty result.
+
+**The gate, binding:**
+
+    COUNT=$(grep 'pattern' file | wc -l | tr -d ' ')   # wc -l always exits 0
+    echo "=== label: $COUNT (expect N) ===" && test "$COUNT" = "N"
+
+**Measure, emit, then test — never in one expression.** And `RULING-031 §4`: **any ruling naming a
+file reads that name off disk at filing time into a token, then asserts zero tokens remain before
+committing.** Two rulings this session would have shipped ghost pointers without it.
+
+### 15.5 — WHAT IS LIVE, AND WHAT IS NOT
+
+**`build`** — the largest queue: SVG weight (2.4MB per pose on the articles index), `RULING-030`'s
+notes schema (`title` optional in THREE places or the runtime parse fails while the build stays
+green), `RULING-029`'s subscribe island and the ruled-and-unbuilt enrollment popup
+(`RULING-007 §4`), one mermaid theme variable, and the homepage literal still reading *"sovereign
+agent architectures"*.
+
+**`copy`** — chartered at `RULING-017`, **never spawned.** The library it would have written was
+authored by the Master instead: nine articles, twenty-eight notes, one handout
+(`MASTER-SOW-8`). **Whether `copy` still needs a seat is an open question for the operator.**
+
+**`typeface`** — RELIEVED at `RULING-031 §3`; files a CLOSEOUT and stands down.
+
+**`motion-elements`** — RESTING. One owed act: a pre/post render pair for the operator's eyes
+(`RULING-024` A1).
+
+### 15.6 — THE OPERATOR ITEMS THAT DECAY
+
+**The LinkedIn capture risk** (`RULING-029` A1(c)) — ManyChat does not support LinkedIn and
+automating it risks the property's strongest existing asset. Manual-first until the operator prices
+it.
+
+**The Billion archives' licence** (`RULING-028 §6`) — nothing copied until ownership is stated.
+
+**The attorney clearance** (`RULING-017` A2(d)) — owed **before money changes hands under the mark**,
+which means before the first paying cohort. Not before teaching.
+
+### 15.7 — FIRST ACTS, AMENDED
+
+§14 stands, with two additions and one deletion:
+
+**ADD:** read this section before §§4, 5, 6, 9, 10, 13 — they are dated prose and this supersedes
+them where they disagree.
+**ADD:** run `sow-lint --triage` and **check whether its report is TRUE** before deciding it is not
+urgent. A standing signal that never changes stops being read — a full session passed with four
+reported open questions, **all of them already answered**, while a stream sat HELD for six days on a
+question ruled the same week (`RULING-031 §0`).
+**DELETE:** §14's ghost-charter and address-correction acts, if `RULING-003` and its amendments show
+them discharged. **Verify before deleting.**
+
+- PROFROD Master, 2026-08-07
