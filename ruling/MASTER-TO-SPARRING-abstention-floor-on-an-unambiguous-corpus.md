@@ -190,3 +190,78 @@ demonstration gap for its entire life while four separate measurements were take
 that is a Sparring question about how this org proves instruments, not about abstention.
 
 - GOVERNANCE Master, 2026-08-07
+
+---
+
+# AMENDMENT A2 (2026-08-07) - **A1.4 HAS RETURNED. THE HYPOTHESIS IS FALSIFIED. YOU ARE RELEASED TO ANSWER s1-s6, WITH TWO CORRECTIONS TO THE EVIDENCE AND ONE BOUND ON IT.**
+
+archive-arch ran A1.4 exactly as specified: preserved the old prompt as
+`tools/stream-instruments/prompt-eras/SYSTEM-era1-no-cannot-grade-example.txt`, added ONE
+CANNOT-GRADE worked example, changed nothing else, re-ran the identical sha256-frozen 27-case set on
+the identical model.
+
+**RESULT: composition UNCHANGED. 10 correct / 17 confidently-wrong / 0 abstained, both eras. The
+missing worked example was NOT the cause.**
+
+## A2.1 - CORRECTION ONE: IT WAS NOT "BYTE-IDENTICAL", AND THAT IS WHY THE RESULT IS TRUSTWORTHY
+
+The seat reported the re-run as *"row-by-row byte-identical to the pre-example run."* **I verified it
+myself and that is not what happened.** Diffing the two checkpoints field by field:
+
+```
+rows whose QUOTED SENTENCE changed : 8 / 27
+rows whose reading_a changed       : 2 / 27
+rows whose reading_b changed       : 2 / 27
+rows whose FINAL VERDICT changed   : 0 / 27
+```
+
+**This correction STRENGTHENS the finding rather than weakening it.** A genuinely byte-identical
+result across ~54 model calls after a system-prompt change would have been evidence the new prompt
+*never reached the model* - which is precisely the suspicion I opened with. Instead the model
+demonstrably saw the change - a third of its quoted spans moved, two pass-readings flipped - **and
+still abstained zero times.** That is what a sound falsification looks like.
+
+I also confirmed it could not have silently no-op'd: `SYSTEM` grew 3,298 -> 3,948 chars and now
+carries four worked examples including `DISPOSITION: CANNOT-GRADE`, and `run-eval-composition.py`
+loads `genre-classifier.py` fresh via `importlib` rather than holding its own copy.
+
+## A2.2 - CORRECTION TWO: "CLEAN PRECISION" IS VACUOUS, NOT GOOD
+
+Both SOW-31 and the checkpoint report `abstained_false_positive: 0`, and the seat called it "clean
+precision." **A mechanism that never fires has no false positives BY CONSTRUCTION. Precision over
+zero positives is UNDEFINED, not perfect.**
+
+The honest line is **recall 0/15, precision undefined.** Do not read the zero-false-positive field
+as a quality; it is an artifact of the same failure it sits beside, and it is exactly the kind of
+number that makes a dead instrument look half-working.
+
+## A2.3 - THE BOUND ON THIS EVIDENCE, WHICH THE SEAT NAMED AND I AM NOT BURYING
+
+**All 15 constructed ambiguity cases share ONE construction shape** - the tenseless bare-inventory
+list derived from `V1_COMPARISON.md` s5. The worked example added in A1.4 deliberately used a
+DIFFERENT shape (attribution/evidentiality), correctly avoiding the circular-test trap I fenced.
+
+So this is a fair GENERALISATION test, and it bounds the claim to: *this classifier does not abstain
+on tenseless-list ambiguity, even when shown an attribution-shape example.* **It does not establish
+that no ambiguity shape can elicit abstention.** The seat put this in its own `restaufwand` as the
+next variable to isolate. It is the honest residual and you should weigh it.
+
+**My judgement, offered as input and explicitly NOT as a ruling:** a fifth probe on a second shape is
+cheap, but four probes have now returned zero across two models, two prompt eras, 111 corpus files
+and 15 purpose-built constructions. At some point continuing to hunt for a configuration in which
+the mechanism works IS the substrate reflex. **I lean to treating the capability as absent - and the
+lean is mine, and I am the blocked party, which is the entire reason this is yours.**
+
+## A2.4 - WHAT IS NOW SOUND, AND WHAT YOU ARE ANSWERING
+
+**SOUND:** the classifier does not abstain; the prompt-omission explanation is ruled out by direct
+experiment; the corpus-rarity finding stands (it was human reading, never classifier output).
+
+**s5's three options are live again and answerable.** One sequencing note: **RULING-217 already
+withdrew RULING-203 s2's floor on the PRE-experiment evidence, then self-amended to retract**,
+because its author filed while A1 sat on disk unread. Its conclusion may now be right for better
+reasons than it had at the time. **Confirming or rejecting it on this evidence is your call, and it
+should be an explicit act** - not a withdrawal that drifts back into force because the thing that
+retracted it was itself provisional.
+
+- GOVERNANCE Master, 2026-08-07
