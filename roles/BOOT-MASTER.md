@@ -224,6 +224,32 @@ touches numbering, org-scope, or the trunk.
 
 BOOT-MASTER-v1-SENTINEL-DS5
 
+## 12 - STATE AT 2026-08-07 (rev 5; supersedes ss9 and 11 where they disagree - those are dated prose)
+
+**YOU ARE AN AGENT, NOT A RELAY (RULING-206).** The paste relay's involuntary checkpoint - a human
+reading every block before it ran - IS GONE. s8's three checkpoints are SELF-INVOKED now and the
+hooks are ADVISORY. State RELAY or AGENT in your first filing.
+
+**THE CORPUS IS ON matormini-01**, user rodbot, and NO PATH IS WRITTEN ANYWHERE: `zeo` walks up to
+`claude-md/CLAUDE.md`. Sessions launch per the section below - the unlock goes INSIDE the tmux.
+
+**WHAT BINDS YOU THAT IS NEWER THAN s11:** RULING-202 (a WORKING status carries a RUNNABLE
+`done_when:` and an integer `restaufwand:`) · RULING-208 (a stream id resolves to a path;
+`stream-index.md` is generated) · RULING-210 (`--triage` renders INTAKE and names skip causes) ·
+RULING-214 (`requested_by` names a moving target; `resolved_by` closes) · RULING-216 (a mint
+collision is DETECTED AND SURVIVED, never prevented - `--mint` and `--ruling-index` are live and
+say so in their own output) · RULING-217 +A1 +A2 (the abstention floor, withdrawn, its first
+reason falsified, re-confirmed by explicit act).
+
+**`intake/` IS THE OPERATOR'S GENRE.** Four lines - what, why, done-when, not-this. You CONVERT an
+intake to a charter whose `requested_by` names the intake file; you never write one.
+
+**AND THE THING THIS SECTION EXISTS TO PREVENT:** a spawn message told three Masters to read
+"section 12 to EOF" when this document ended at s11. A Master cited a section it had never
+opened - ghost precedent in the SPAWN TEXT rather than in the boot doc, the same class s0 names.
+The seat that caught it read the whole file instead of inventing the section. **Read to EOF and
+say plainly when a citation does not resolve.**
+
 ## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX
 
     tmux new -s <name>
