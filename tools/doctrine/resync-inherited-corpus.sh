@@ -107,9 +107,16 @@ for f in FILES:
     assert OLD_PATH not in t, f"{f}: upstream path survived"
     open(f, "w", encoding="utf-8").write(t)
     print(f"  {f}: sha={sha[:8]} subs={counts}")
-for f in [x for x in FILES[4:] if x not in SKIPPED]:
+# NAME-based, not a FILES[N:] positional slice (DS6-CHARTER-03 item 6): a slice made list
+# ORDER load-bearing, contradicting this script's own header claim of identical bytes on
+# re-run. MEASURED: FILES[4:] was written when the four skills sat at indices 4-7; adding
+# claude-md/CHANGELOG.md at index 1 shifted them to 5-8 without anyone touching this line,
+# and FILES[4:] silently started including roles/BOOT-LITTLE-CLAUDE.md instead. Filtering
+# by the authoring/ prefix is invariant to FILES growing, shrinking, or reordering.
+SKILL_FILES = [f for f in FILES if f.startswith("authoring/")]
+for f in [x for x in SKILL_FILES if x not in SKIPPED]:
     d = yaml.safe_load(open(f, encoding="utf-8").read().split("---")[1]); assert d.get("name"), f
-print("  all four skills parse as YAML")
+print(f"  all {len(SKILL_FILES)} skills parse as YAML")
 if SKIPPED:
     print(f"  REPORTED, not re-derived ({len(SKIPPED)}): " + ", ".join(SKIPPED))
     print("  upstream has moved; carrying any of it into those files is their seat's decision")

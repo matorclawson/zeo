@@ -16,9 +16,28 @@
 # Doctrine is COPIED FROM DISK (upstream RULING-049 copy-never-rebuild), never retyped.
 set -euo pipefail
 
-SRC=/Users/riverar/repos/profrodai/sovereignagents/org
-DST=/Users/riverar/repos/profrodai/profrodai/org
-PY="$HOME/.local/share/uv/tools/sow-lint/bin/python3"; test -x "$PY" || PY=$(command -v python3)
+# NO HARDCODED HOST PATHS (DS6-CHARTER-03 item 6): this org/ repo has moved hosts and
+# users before and a pinned path makes the scaffold unrunnable on the next machine or
+# for the next org founded. SRC mirrors resync-inherited-corpus.sh's own ZEO_UPSTREAM
+# derivation (the repo this script lives in, walked up from its own location) - the
+# SAME env var name, so an operator running both scripts against one corpus sets it
+# once. DST is the NEW repo being founded and has no safe default (unlike a resync
+# TARGET, which operates on the CURRENT repo) - it must be named explicitly.
+SRC="${ZEO_UPSTREAM:-$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)}"
+DST="${ZEO_SCAFFOLD_TARGET:?set ZEO_SCAFFOLD_TARGET to the new orgs absolute repo path}"
+# SIBLINGS_ROOT is the directory holding DST's sibling repo clones (the projects this
+# org's project trees seed from) - derived from DST, never a separate hardcode.
+SIBLINGS_ROOT="$(dirname "$DST")"
+# The tool was RENAMED sow-lint -> zero-employee (the SAME defect already paid for and
+# fixed in resync-inherited-corpus.sh); a python pinned to the old tool dir stopped
+# existing. Find ANY uv-tool python that can import yaml, then fall back.
+PY=""
+for c in "$HOME"/.local/share/uv/tools/*/bin/python3; do
+  [ -x "$c" ] && "$c" -c "import yaml" 2>/dev/null && { PY="$c"; break; }
+done
+[ -z "$PY" ] && command -v python3 >/dev/null && python3 -c "import yaml" 2>/dev/null && PY=$(command -v python3)
+[ -z "$PY" ] && { echo "REFUSING: no python with pyyaml. uv tool install zero-employee, or pip install pyyaml"; exit 1; }
+echo "SRC=$SRC DST=$DST PY=$PY"
 
 echo "=== [0] preconditions: target is the right virgin repo, source is present ==="
 test -d "$DST/.git" || { echo "REFUSING: $DST is not a git repo"; exit 1; }
@@ -45,7 +64,7 @@ if [ "$#" -gt 0 ]; then
   REPOS="$*"
   echo "from arguments: $REPOS"
 else
-  REPOS=$(for d in /Users/riverar/repos/profrodai/profrodai/*/; do b=$(basename "$d"); [ "$b" = "org" ] && continue; test -d "$d/.git" && echo "$b"; done | tr '\n' ' ')
+  REPOS=$(for d in "$SIBLINGS_ROOT"/*/; do b=$(basename "$d"); [ "$b" = "org" ] && continue; test -d "$d/.git" && echo "$b"; done | tr '\n' ' ')
   echo "discovered locally: ${REPOS:-<none>}"
 fi
 test -n "${REPOS// /}" || echo "WARNING: no projects to seed - structure will be doctrine-only"
@@ -65,10 +84,10 @@ chmod +x tools/hooks/pre-commit tools/hooks/install.sh
 test -f "$SRC/tools/stream-instruments/README.md" && cp "$SRC/tools/stream-instruments/README.md" tools/stream-instruments/ || true
 ls claude-md roles authoring tools/hooks
 
-"$PY" - <<'PYEOF'
+SRC="$SRC" DST="$DST" "$PY" - <<'PYEOF'
 import os, io
-OLD_PATH = "/Users/riverar/repos/profrodai/sovereignagents/org"
-NEW_PATH = "/Users/riverar/repos/profrodai/profrodai/org"
+OLD_PATH = os.environ["SRC"]
+NEW_PATH = os.environ["DST"]
 BANNER = """<!-- ═══ INHERITED DOCTRINE - READ THIS FIRST ═══
 This document was COPIED, not authored, from the UPSTREAM corpus sovereignagents/org
 (at its CLAUDE.md Rev 16) when profrodai/org was scaffolded, per profrodai/RULING-001.
@@ -135,7 +154,7 @@ stream directories - SOW files never sit flat in `sow/`.
 ## This org
 | GitHub org | org/ repo | status | local path |
 |---|---|---|---|
-| profrodai | profrodai/org | **LIVE** (this repo) | /Users/riverar/repos/profrodai/profrodai/org |
+| profrodai | profrodai/org | **LIVE** (this repo) | __ZEO_SCAFFOLD_TARGET__ |
 
 ## Projects (= the org's code repos)
 **THIS LIST IS INCOMPLETE BY CONSTRUCTION** - it holds the repos known at scaffold time
@@ -152,6 +171,11 @@ Doctrine in `claude-md/`, `roles/`, `authoring/` is INHERITED from **sovereignag
 at CLAUDE.md Rev 16 (2026-07-23). Bare RULING-NNN citations inside inherited documents
 mean UPSTREAM rulings; this repo's counter starts at 001. See profrodai/RULING-001.
 MDEOF
+# The heredoc above is single-quoted (no shell interpolation, deliberately - it holds
+# markdown containing literal $ and backtick text that must not be expanded), so the
+# local-path CONTENT cell is written as a placeholder and substituted here instead of
+# being a separate hardcoded /Users/riverar string.
+"$PY" -c "import pathlib; p = pathlib.Path('TOPOLOGY.md'); p.write_text(p.read_text().replace('__ZEO_SCAFFOLD_TARGET__', '$DST'))"
 
 cat > README.md <<'MDEOF'
 # profrodai/org - the coordination substrate for the profrodai GitHub org
@@ -280,9 +304,9 @@ echo "=== [6] project trees (idempotent: creates only what is missing) ==="
 SEEDED=""
 for r in $REPOS; do
   if [ -d "$r/sow" ]; then echo "  $r: exists, skipped"; continue; fi
-  if [ ! -d "/Users/riverar/repos/profrodai/profrodai/$r/.git" ]; then
+  if [ ! -d "$SIBLINGS_ROOT/$r/.git" ]; then
     if [ "${ALLOW_UNCLONED:-0}" != "1" ]; then
-      echo "  $r: REFUSED - no local clone at /Users/riverar/repos/profrodai/profrodai/$r"
+      echo "  $r: REFUSED - no local clone at $SIBLINGS_ROOT/$r"
       echo "     RULING-001 s5: a project name comes off disk or off the org listing, never from memory."
       echo "     If this repo is real but not cloned, re-run with ALLOW_UNCLONED=1 to seed it anyway."
       continue
@@ -304,15 +328,16 @@ MDEOF
 done
 
 echo "=== [7] TOPOLOGY project rows (both modes - the same-commit fact-table duty) ==="
-"$PY" - "$MODE" "$SEEDED" <<'PYEOF'
+"$PY" - "$MODE" "$SEEDED" "$SIBLINGS_ROOT" <<'PYEOF'
 import sys, subprocess, os
 mode = sys.argv[1]
 repos = [r for r in sys.argv[2].split() if r]
+siblings_root = sys.argv[3]
 if mode != "full" and not repos:
     print("  no new projects seeded - fact table unchanged (correctly)"); raise SystemExit(0)
 rows = []
 for r in repos:
-    p = f"/Users/riverar/repos/profrodai/profrodai/{r}"
+    p = f"{siblings_root}/{r}"
     try:
         remote = subprocess.check_output(["git","-C",p,"remote","get-url","origin"], text=True).strip()
     except Exception:
