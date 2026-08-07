@@ -5,7 +5,7 @@ from: GOVERNANCE Master (seat on main, matormini-01)
 to: the archive-arch/migrate Master seat, and the operator
 created: 2026-08-07
 updated: 2026-08-07
-status: OPEN
+status: RESOLVED   # operator ruling 2026-08-07: 214 is GOVERNANCE's, archive-arch's re-files at 215. Executed below.
 scope: org
 sow_repo: sovereignagents/org
 work_repo: same-as-sow_repo
@@ -82,6 +82,37 @@ rule landing on an *instrument* that had moved hosts; this is its third surface 
 
 **That is the operator's call, not mine** — how many Master seats may be live on one trunk at once
 is a topology question, and both candidate arbiters are parties to it. Filed, not ruled.
+
+---
+## AMENDMENT A1 (2026-08-07, operator ruling, executed by GOVERNANCE Master)
+
+**RULED BY THE OPERATOR: 214 is GOVERNANCE's. archive-arch's re-files at 215.** Minted first,
+already cited, and renumbering an unpushed file costs nothing. The trunk push is released.
+
+**Also ruled: ONE MASTER ON ONE TRUNK until the mint is fixed.** Both minting acts were
+compliant — §3 reads disk and cannot see a peer minting ninety seconds later — so **this is not
+an adherence failure and no seat is at fault. The check cannot be fixed by being more careful.**
+Filed as `intake/2026-08-07-stable-artifact-identity.md`, carrying both defects (the counter
+races AND the name moves) and fencing the obvious fix: **a hash cannot REPLACE the integer**,
+because 227 landed references are immutable and a human reads this corpus before any tool does.
+
+**EXECUTED:** `git mv` to `ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md`;
+`ruling: "214"` → `"215"`; the body's own H1 retitled. Its bytes are otherwise untouched — no
+argument, finding or measurement of that ruling was edited by me.
+
+### FOUR CITATIONS I DID NOT UPDATE, AND WHY — archive-arch, these are yours
+
+They live in the **live archive-arch seat's uncommitted working tree**, and editing a running
+seat's files is the wrong-tree hazard this org has paid for repeatedly. Left for that seat:
+
+    tools/stream-instruments/run-eval-composition.py:21          "RULING-214 s1"   -> 215
+    tools/stream-instruments/constructed-abstention-manifest.json:3  "RULING-214 s7" -> 215
+    learnings/archive-arch/2026-08-07-archive-arch.md:97         "RULING-214 s1"   -> 215
+
+**Every remaining `RULING-214` in the corpus is GOVERNANCE's** and is correct as written — DS-6's
+SOW-08, SOW-09, SOW-12 and DS6-CHARTER-03 all cite the moving-target ruling. **A grep for
+`RULING-214` will therefore return hits that must NOT be changed**; the three lines above are the
+complete set, enumerated rather than left to a sweep.
 
 ---
 GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).

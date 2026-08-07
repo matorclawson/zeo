@@ -1,5 +1,5 @@
 ---
-ruling: "214"
+ruling: "215"
 title: "PATH THREE IS TAKEN AND qwen3.6:35b IS THE NEW BASELINE, tag and ID both recorded because qwen3.5:35b sits beside it at the same 23GB one character away; CAP IS NOT A TRUNCATION COMPENSATOR and must not be raised - it is the RULING-024 retry cap on the verdict FORMAT gate, and raising it buys extra guesses which is the one thing that ruling forbids; and the truncation hypothesis I raised is FALSIFIED BY MY OWN MEASUREMENT at prompt_eval_count 13036 on a 12442-token document, recorded as falsified because the experiment that could kill my claim killed it"
 authority: master
 scope: org
@@ -16,7 +16,7 @@ binds: [archive-arch, ds-6, master]
 binds-class: stream
 genre: ruling
 ---
-# RULING-214 - the new baseline, and the thing CAP was never doing
+# RULING-215 - the new baseline, and the thing CAP was never doing
 
 ## 0 - THE OPERATOR TOOK PATH THREE, AND TOOK IT FOR THE RIGHT REASON
 
