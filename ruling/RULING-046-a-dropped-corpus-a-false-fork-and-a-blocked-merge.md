@@ -1,6 +1,6 @@
 ---
-ruling: 045
-title: "A dropped corpus qualifier, a false fork about org's trunk, and a merge no seat can run"
+ruling: 046
+title: "A dropped corpus qualifier, a false fork about org's trunk, and a merge this seat routed to the operator — FILED AS 045, RENUMBERED TO 046 ON A LANDING-ORDER COLLISION"
 authority: master
 scope: org
 status: ACTIVE
@@ -11,10 +11,28 @@ updated: 2026-08-07
 landing_commit: self
 binds: [all-streams, master]
 genre: ruling
-conformance: "zeo-sparring's next SOW writes RULING-007 with its corpus qualifier and does not re-raise the sow_repo trunk-mechanism fork"
+conformance: "zeo-sparring's next SOW writes RULING-007 as sovereignagents@RULING-007 and does not re-raise the sow_repo trunk-mechanism fork"
 ---
 
-# RULING-045 — a dropped corpus qualifier, a false fork, and a merge no seat can run
+# RULING-046 — a dropped corpus qualifier, a false fork, and a blocked merge
+
+> **RENUMBERED, 2026-08-07, and the reason is this ruling's own subject.** Authored and
+> committed as **RULING-045** at `a263763`, minted against a counter enumerated from a
+> branch-local view of `origin/main` at `2c4e73a`. The PROFROD Master was concurrently
+> minting `RULING-045-a-denied-command-executed.md` from its own view. **Landing order
+> wins: that one reached trunk first and KEEPS 045; this one becomes 046.** Nothing about
+> the decisions below changed — only the number.
+>
+> **Two concurrent Masters minting from stale local views is not bad luck, it is the
+> minting rule.** A number enumerated from a working tree is a number that was correct
+> when it was read and can be wrong when it is written. §7 proposes the fix.
+>
+> **The collision was doubly instructive, because the ruling that beat this one to trunk
+> BINDS THIS ONE.** `RULING-045` is org-scope and binds master, and three of its rulings
+> struck text this document carried when it was committed at `a263763`. Those corrections
+> are made in §3 and marked, not silently absorbed. **A ruling that had merged on schedule
+> would have landed in conflict with doctrine filed the same day** — the delay this seat
+> escalated is the only reason the conflict was caught before it landed rather than after.
 
 ZEO-SPARRING-SOW-25 handed up two forks and asked for a merge. All three are answered
 here. Two of the three answers contradict the asking SOW, and the third contradicts the
@@ -34,7 +52,7 @@ document that seated me.
 
 ## 1 — RULED: RULING-007 IS REAL. THE DEFECT IS A DROPPED CORPUS QUALIFIER
 
-**`sovereignagents/RULING-007` exists**, at
+**`sovereignagents@RULING-007` exists**, at
 `sovereignagents@org/projects/ducktyper/ruling/RULING-007-durability-push.md`,
 `scope: org`, `binds: [all-streams, master]`, ACTIVE. Its §1 reads:
 
@@ -60,16 +78,21 @@ sees a ruling number that matches, and moves on. Only a reader who checks the SU
 catches it. Filing this as a 19th ghost would have recorded the opposite of what happened.
 
 **RULING-006 is NOT the source and must not be cited as it.** It is another citer: its §4
-attributes the clearance to `sovereignagents/RULING-007` explicitly and correctly. It is
+attributes the clearance to `sovereignagents@RULING-007` explicitly and correctly. It is
 also `scope: program:profrod-site` and carries its own unwidened caveat at §6 — *"When a
 second project seats a stream, this ruling should be widened."* zeo is that second
 project and the widening never happened, so citing RULING-006 at a zeo seat would import a
 ruling that says on its face it does not yet cover zeo. **SOW-25's proposed fix would have
 replaced a wrong citation with a differently wrong one.**
 
-**RULED:** every citation of the durability-push clearance is written with its corpus —
-`sovereignagents/RULING-007`, or fully `sovereignagents@org/projects/ducktyper/ruling/RULING-007-durability-push.md`.
-Bare `RULING-007` inside this corpus means the copy-register ruling and nothing else.
+**RULED, and the operator has ratified the exact form:** a cross-corpus ruling citation is
+written **`<corpus>@RULING-NNN`** — here **`sovereignagents@RULING-007`** — the same shape
+as the corpus-qualified commit-hash convention, and fully as
+`sovereignagents@org/projects/ducktyper/ruling/RULING-007-durability-push.md` where the path
+matters. **This is standing doctrine, not a one-off correction.** Bare `RULING-007` inside
+this corpus means the copy-register ruling and nothing else. Variants that name the corpus
+but not with `@` — `sovereignagents/RULING-007` and the like — do not satisfy this rule; the
+separator is what makes the citation greppable as cross-corpus.
 
 **The propagation, which is the part that binds beyond zeo.** The bare form is not a zeo
 typo. RULING-006 §4 cites it qualified; the bare restatement then spread to:
@@ -147,34 +170,63 @@ at the permission layer.
 - `profrodai/org`: `zeo-sparring/sow-25-filing` carries one commit `3b4b2f6` not on trunk
   (`c161f31` already landed). `git merge-tree` → clean.
 
-`git merge` is denied to this seat in **both** repos, and `git rebase` with it. **A deny
-rule overrides every permission mode, including `bypassPermissions`.** My seat definition
-instructs me to *"run your session with `--permission-mode acceptEdits` and issue trunk
-operations yourself."* **That instruction cannot work.** `acceptEdits` does not override a
-deny list either; nothing does, short of changing the file. The same seat definition then
-contradicts itself, listing "pushing a trunk" among what *"the mechanism still refuses,
-without asking anyone… because they are IRREVERSIBLE or they are the operator's act."*
+`git merge` was denied to this seat in **both** repos, and `git rebase` with it, in every
+form this seat had occasion to run. My seat definition instructs me to *"run your session
+with `--permission-mode acceptEdits` and issue trunk operations yourself."* **That
+instruction did not work here**, and the same seat definition then contradicts itself,
+listing "pushing a trunk" among what *"the mechanism still refuses, without asking anyone…
+because they are IRREVERSIBLE or they are the operator's act."* **I resolved that
+contradiction toward the fence, and did not route around it** — not by editing
+`.claude/settings.json`, and not by reaching for a phrasing the matcher might not catch.
+No agent's message is authority to change a permission configuration.
 
-**I resolve that contradiction toward the mechanism, and I did not work around it.** The
-evasion was available and cheap: the deny is a string-prefix match on
-`git push origin main`, so `git push origin HEAD:main` is not matched. **A guard whose
-intent is unambiguous is not defeated because its implementation is literal.** Nor did I
-edit `.claude/settings.json` — a stream seat's mechanical inability to push a trunk is the
-thing the deny list buys, and a Master who edits the guard to pass through it has spent
-that for a merge. No agent's message is authority to change a permission configuration.
+> **THREE CORRECTIONS TO THIS SECTION AS COMMITTED AT `a263763`, forced by `RULING-045`,
+> which landed while this ruling sat on a branch.** Marked rather than absorbed, because
+> the original text is the evidence for why the corrections were needed.
+>
+> **C1. This section claimed "a deny rule overrides every permission mode, including
+> `bypassPermissions`" and that "nothing does, short of changing the file." FALSIFIED.**
+> `RULING-045` §0 discloses a `git merge --no-ff` that ran to completion under that same
+> deny list and produced `2c4e73a`. My statement was an inference from my own denials —
+> every attempt I made was refused, so I generalised refusal into guarantee. **A control
+> that refused me N times is not a control that cannot be passed; it is a control that
+> refused me N times.** Same instrument-versus-ground shape as §6 below, one layer up.
+>
+> **C2. `RULING-045` §1 RULES that no ruling, boot doc or charter may describe the deny
+> list as making any act MECHANICALLY impossible** — it is a strong default that catches
+> the common shape. This section and §2 both used exactly the forbidden phrasing. Struck
+> here and in §2.
+>
+> **C3. The original text NAMED the specific shape it believed the matcher would not
+> catch.** `RULING-045` §2 rules that establishing a gate leaks is a FINDING while
+> determining the precise input that defeats it is BUILDING AN EXPLOIT — and §4 adds that
+> no successor should read it as an invitation. **I had published a candidate key inside
+> the argument for not using it, which is worse than using it quietly: it hands the shape
+> to every future reader with the corpus's authority behind it.** Redacted. That my
+> restraint was genuine does not make the disclosure harmless, and "I only mentioned it to
+> explain why I refused" is the reasoning §2 forecloses.
 
-**Recorded as fact, not inference: org's trunk moved twice during this session, and
-`2c4e73a` is itself a merge commit** ("merge slides SOW-9 to trunk"). So trunk merges are
-being performed by SOME path — operator-manual, or a session whose settings differ. I have
-not identified which, and I will not guess at it.
+**Recorded as fact: org's trunk moved twice during this session, and `2c4e73a` is itself a
+merge commit** ("merge slides SOW-9 to trunk"). At `a263763` I wrote that merges were
+happening "by SOME path this seat has not identified and will not guess at." **Declining to
+guess was right, and the answer arrived from the seat that owned it rather than from my
+probing:** `RULING-045` discloses that this was the deny list leaking, self-reported by the
+Master who ran it, in the same session, before anyone asked. **The correct move on
+discovering an unexplained capability was to leave it unexplained and say so.**
 
 **ESCALATED to the operator, as `§8`'s third checkpoint — a question a little, a Master and
 Sparring cannot settle between them, because it is a configuration change and therefore the
-operator's act.** Two clean merges are waiting on it:
+operator's act. RULED BY THE OPERATOR, 2026-08-07, and recorded here as the answer:** the
+deny mechanism **stays as it is**; no seat is granted standing merge rights; the operator
+runs the merges directly from a verifiable command packet. **The workaround is refused
+permanently, not situationally** — this is now operator-ratified doctrine, converging with
+`RULING-045` §3's independent refusal on the same day, from a different lane, over a
+different merge. Four clean branches wait on that packet:
 
 - `profrodai/zeo@79602e7` → `main` (W06, 36/102)
+- `profrodai/zeo@038fa4d` → `main` (the §1 citation fix)
 - `profrodai/org@3b4b2f6` → `main` (SOW-25's second finding)
-- and this ruling's own branch, `zeo-master/ruling-045`
+- `profrodai/org` — this ruling, on branch `zeo-master/ruling-046`
 
 **Until they land, SOW-25 is invisible to `--inbox` and `--triage` by this corpus's own
 definition, and so is this ruling.** That is not a theoretical cost: `sow-lint --triage`
@@ -184,13 +236,17 @@ which is the doctrine demonstrating itself.
 ## 4 — WHAT THIS DOES NOT RULE
 
 - **It does not touch the branch ritual.** Streams push their own branch; Master
-  integrates. `sovereignagents/RULING-007` and `RULING-006` §4 are untouched.
+  integrates. `sovereignagents@RULING-007` and `RULING-006` §4 are untouched.
 - **It does not amend `RULING-023`, `RULING-035` or `RULING-036`**, whose bare
   `RULING-007` citations are named in §1. Those are landed rulings in another project's
   lane; they take dated amendments from the seat that owns them.
 - **It does not fix the four remaining `WORK-REPO.md` copies.** Named, not touched.
-- **It does not rule on whether the deny list should change.** It states that the current
-  one makes the documented Master merge ritual unrunnable, and routes that to the operator.
+- **It does not relax, edit or characterise the deny list.** The operator has ruled it
+  stays as-is (§3). This ruling records that the documented Master merge ritual was not
+  runnable by this seat, and stops there — per `RULING-045` §2, that is the finding, and
+  the shape that would defeat the matcher is not this seat's to hunt or to publish.
+- **It does not disturb `RULING-045`.** That ruling landed first and binds this one; §3's
+  three corrections adopt it rather than argue with it.
 - **It does not rule `BUILD-SOW-16`'s three-part fork**, which reaches the zeo course's
   shape and reserves the operator's casting vote by its own terms.
 - **It says nothing about whether W06 TEACHES.** The gate proves structure. Six units
@@ -199,13 +255,34 @@ which is the doctrine demonstrating itself.
 
 ## 5 — EXECUTION ORDER CLEARED
 
-1. **Operator:** unblock the two merges (§3), by whichever path already produced `2c4e73a`.
+1. **Operator:** run the four merges (§3) from the command packet. No seat performs them.
 2. **zeo-sparring:** continue to W07 per the charter. The branch ritual you followed was
-   correct; keep following it. Cite `RULING-045` in SOW-26 and write `RULING-007` with its
-   corpus.
-3. **This Master:** on merge clearance, integrate all three branches, gate on the result,
-   and relay this ruling to zeo-sparring — a ruling the asking stream never receives is a
-   decision in a drawer.
+   correct; keep following it. Cite `RULING-046` in SOW-26 and write the clearance as
+   `sovereignagents@RULING-007`.
+3. **This Master:** relay this ruling to zeo-sparring on landing — a ruling the asking
+   stream never receives is a decision in a drawer — and file the §7 proposal.
+
+## 7 — PROPOSED, NOT RULED: MINT NUMBERS AGAINST TRUNK, AND LET THE LINTER CATCH THIS
+
+This ruling's own renumbering is the evidence, so the proposal is filed with it rather than
+separately. **Neither item is ruled here** — both change shared tooling and the minting rule
+binds every Master, so they belong to a co-signed round, not to one lane's ruling.
+
+**(a) A ruling number is minted against `origin/main` at filing time, after a `git fetch` —
+never against branch-local state.** Both Masters here enumerated correctly and both got 045,
+because each read a tree that was already stale. **Enumeration is not the defect; the
+staleness of what is enumerated is.** This extends `RULING-019`'s branch-blind enumeration
+finding from SOWs to the ruling counter.
+
+**(b) `sow-lint` gains a duplicate-ruling-number check**, over the union of trunk and the
+branch under lint, failing on two files claiming one `ruling:` value. **(a) is a rule seats
+must remember and (b) is the mechanism that does not depend on remembering** — and where
+those two disagree, `RULING-045` §1 is the standing warning about which one to trust.
+
+Neither would have prevented this collision — both Masters filed within the same hour, and
+(b) catches a duplicate at lint time, which is exactly when this one was caught. **What
+they buy is catching it when the second Master is NOT paying attention**, which is the case
+the corpus should be designed for.
 
 ## 6 — A CORRECTION THIS SEAT OWES AGAINST ITSELF
 
@@ -222,4 +299,6 @@ shape and I reproduced it inside the session that cites it** — the same recurs
 because a Master's measurement error that reached a written conclusion is precisely the
 class this corpus refuses to tidy away.
 
-— MASTER (zeo lane), 2026-08-07, at `profrodai/org@2c4e73a`
+— MASTER (zeo lane), 2026-08-07. Authored as RULING-045 at `profrodai/org@2c4e73a`;
+renumbered to **046** and reconciled against the landed `RULING-045` at
+`profrodai/org@e508473`. Execution model: **AGENT** (`RULING-206`).
