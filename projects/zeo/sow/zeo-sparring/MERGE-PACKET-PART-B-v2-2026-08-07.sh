@@ -88,8 +88,24 @@ git ls-tree "$TREE1" -- "ruling/RULING-046-a-dropped-corpus-a-false-fork-and-a-b
   && echo "OK: simulated merge KEEPS RULING-046" \
   || { echo "STOP: simulated merge would lose RULING-046"; exit 1; }
 
-TREE2=$(git merge-tree --write-tree "$TREE1" "$BR4") || { echo "STOP: sow-25-filing merge-tree conflict (simulated on top of ruling-046)"; exit 1; }
-echo "OK: zeo-sparring/sow-25-filing merges clean on top of that -> tree $TREE2"
+# NOTE: `git merge-tree --write-tree` takes two commit-ish refs and computes the base
+# itself — it does NOT accept a raw tree object as a stand-in for "state after the first
+# merge." An earlier draft tried `git merge-tree --write-tree "$TREE1" "$BR4"` directly
+# and it failed loudly (`expected commit type, but the object dereferences to tree
+# type`), caught by actually running the dry-run rather than trusting the design on
+# paper. A second draft assumed the two branches' changed-file lists were disjoint to
+# justify checking each independently — also wrong, caught by actually running the
+# check: they share two paths (both inherited from main after both branches were cut,
+# neither branch's own history ever touches either path). The fix that's actually
+# correct: `git commit-tree` makes a real, valid, REF-LESS commit object from $TREE1 —
+# not on any deny list, creates no ref, mutates nothing — which is then a legitimate
+# commit-ish for a second, real chained `git merge-tree` call.
+FAKE_COMMIT1=$(git commit-tree "$TREE1" -p origin/main -p "$BR3" -m "scratch: simulated post-ruling-046-merge state, dangling, never referenced by any branch")
+TREE2=$(git merge-tree --write-tree "$FAKE_COMMIT1" "$BR4") || { echo "STOP: sow-25-filing merge-tree conflict against the simulated post-ruling-046 state"; exit 1; }
+echo "OK: zeo-sparring/sow-25-filing merges clean ON TOP OF the ruling-046 merge (real chained simulation, not two independent checks) -> tree $TREE2"
+git ls-tree "$TREE2" -- projects/zeo/sow/zeo-sparring/zeo-sparring-SOW-26-self-correction-ruling-045-and-w07-lands.md | grep -q . \
+  && echo "OK: SOW-26 survives the chained simulation" \
+  || { echo "STOP: SOW-26 missing from the chained result"; exit 1; }
 
 echo ""
 if [ "$MODE" = "dry-run" ]; then
