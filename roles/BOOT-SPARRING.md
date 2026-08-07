@@ -160,3 +160,20 @@ project. Under `<project>/<category>/` an org-scope act has no home. Unruled. Yo
 Half-doors honestly labeled. Read the bytes. File the act.
 
 BOOT-SPARRING-v1-SENTINEL-DS5
+
+## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX
+
+    tmux new -s <name>
+    security unlock-keychain ~/Library/Keychains/login.keychain-db
+    cd ~/code/<org>/<repo>
+    claude --agent <seat> --permission-mode bypassPermissions
+
+**ORDER IS LOAD-BEARING.** Claude Code's token lives in the login keychain. A tmux session
+started from an SSH shell does NOT inherit an unlock done before it - the seat reports
+"Not logged in" and every act fails. Unlock INSIDE the session, after `tmux new`.
+PAID three times on 2026-08-07: twice by the operator, once by this seat writing the launch
+sequence in the wrong order.
+
+**Detach with `Ctrl-b` then `d`** - never close the terminal. A detached session keeps
+running and `tmux attach -t <name>` returns to it; a closed terminal loses the process and
+costs a $0.28 cold boot to restart.
