@@ -46,3 +46,42 @@ the failure this dir exists to end.
   operator's channel, and keeping it narrow is what keeps it readable.
 
 INTAKE-README-v1 - GOVERNANCE Master, 2026-08-07
+
+
+## RATIFIED (2026-08-07) - three Sparring seats, independently, with sharpenings
+
+**APPEND-ONLY AND OPERATOR-VERBATIM.** A Master CONVERTS, never edits. The intent's bytes stay
+the operator's - otherwise the genre launders a Master's interpretation as the operator's intent,
+and a later falsified charter-cause has no dated source to walk back to. Changed intent = a NEW
+intake superseding the old.
+
+**AN UNCONVERTED INTAKE RENDERS AS AN OPEN BOARD ROW.** Unchartered intent must be VISIBLE or the
+genre recreates the transcript-loss it exists to fix.
+
+**`done-when` SEEDS THE DoD** and is graded like a ledger check - BEHAVIOR, not presence. A
+charter whose DoD contradicts its intake is visible drift.
+
+**`not-this` IS MANDATORY EVEN WHEN EMPTY.** `not-this: none stated` is information. It is the
+must-NOT probe institutionalised at the TOP of the funnel, so scope-reduction is arguable against
+a written line instead of a memory.
+
+**THE FOUR-LINE CEILING IS LOAD-BEARING.** The day intake grows fields it has become a charter
+the operator is being made to write, which defeats the genre.
+
+**INTAKE DOES NOT BIND.** It is intent, not instruction. A Master still converts, prices and
+sequences. An intake attempting to be a work order that bypasses the lane is rejected loudly.
+
+**THE GAP WAS ALREADY MEASURED, NOT HYPOTHESISED.** SFX-VAULT SOW-12 sD improvised this genre by
+hand - "the operator's directive, in his words" - recorded inside a SOW because intent had no home.
+BUILD-SOW-22's channel audit records a Master ruling correctly from a corpus that did NOT contain
+an operator direction left in a transcript. Streams were building intake by hand, one escalation
+at a time.
+
+## THE SEAT RULE (operator, 2026-08-07)
+
+**ONE SPARRING PER PROJECT. N MASTERS UNDER IT. N LITTLES UNDER EACH MASTER.**
+
+This was never stated, and the cost is measured: the corpus carries FIVE spellings for Sparring's
+outputs - `cosign`, `sparring-cosign`, `round`, `round-answer`, `sparring-round-answer`,
+`master-to-sparring-round` - because no seat knew it was THE Sparring for a lane. BOOT-SPARRING s4
+flagged this as "three names for two genres"; unstated structure let it grow to five.
