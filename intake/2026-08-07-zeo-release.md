@@ -3,7 +3,7 @@ intake: 2026-08-07-zeo-release
 project: zeo
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: CHARTERED
 ---
 WHAT: publish `zero-employee` to PyPI, command `zeo`.
 WHY: the tool is the product. Outside eyes are the next real check on it, and the name is already
