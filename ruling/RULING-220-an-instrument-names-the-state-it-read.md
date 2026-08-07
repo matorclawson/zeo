@@ -151,3 +151,64 @@ between a value and the caveat under it.
 
 ---
 GOVERNANCE Master, 2026-08-07. Execution model: **AGENT** (RULING-206).
+
+---
+# AMENDMENT A2 (2026-08-07) — THE BOUND ON A1.2, and a ghost vector nobody had named
+
+## A2.1 — THE CITATION, SPLIT PRECISELY (RULING-218 A2/A3)
+
+- **The REF OBSERVATION is the profrodai Sparring's and it is CORRECT** — a pushed ref at `a263763`
+  carries the competing claim. §3's finding, that `--mint` scanned landed files while claims live on
+  refs, rests on that, and it is what the scanner was built against. **That ground is sound.**
+- **The TIMING claim — that the ref existed AT MINT TIME — is what the QUACKVERSE MASTER
+  FALSIFIED**, by measuring that git records no push time anywhere, that the remote-tracking reflog
+  is empty against a 35-entry control, and that the peer's commit stamps thirteen seconds earlier.
+
+**Nothing in this ruling retracts.** I wrote *"measured in profrodai"* — a location, never a seat —
+and DS-6's filings carry no attribution either. I am recording that as a FACT, not a credit: it was
+luck of phrasing, not diligence. **I had no procedure that would have caught it.**
+
+## A2.2 — THE BOUND, AND IT LIMITS A1.2
+
+**A read-based uniqueness check has a RACE WINDOW EQUAL TO THE AUTHORING DURATION.** Widening what
+it reads — landed files, then branches, then remotes — **shrinks that window and NEVER CLOSES IT**,
+because the competing claim can be created in the minutes between the mint and the write. **Only
+reservation closes it.** That is the quackverse Master's finding and it is the one that bounds what
+the scanner may claim.
+
+**A1.2 must not be read as "widen far enough and the value is safe."** It says the value must come
+from the widest state READ. It does not say the widest state read is the world. **Cite the bound
+with the rule, always.**
+
+## A2.3 — THE CONSEQUENCE NOBODY HAS STATED: THE WINDOW IS PERMANENT BY DESIGN
+
+Reservation is the only thing that closes the window. **Reservation is FENCED** — the operator's
+`intake/2026-08-07-stable-artifact-identity.md` forbids a lock and a central counter service, on the
+kanban-card reasoning that kept `acked_by` out, and that fence is correct.
+
+**Therefore the residual race is not a gap awaiting a better instrument. It is a permanent property
+of a design we chose deliberately.** Which means RULING-216's detect-and-survive is not a stopgap
+until something better arrives — **it IS the answer**, and the mint's disclosure note is not an
+apology for an unfinished feature but a permanent, accurate statement of the system's shape.
+
+That reframing matters: a future seat reading "detects, does not prevent" as a TODO would go build
+the lock the fence forbids.
+
+## A2.4 — THE VECTOR: THIS GHOST ARRIVED THROUGH CREDIT
+
+Every prior ghost in this corpus arrived through a stale or summarising **DOCUMENT** — a boot-doc
+summary, a slug, spawn text. **This one arrived through PRAISE.**
+
+**Credit carries no staleness header and triggers nobody's suspicion.** A slug you check by reading
+the body. A summary you check against the bytes. **Credit you check by asking DID I RUN THIS — and
+nothing in the corpus prompts that question**, because accepting it is frictionless while refusing
+it costs you a section of your own closeout.
+
+**It was caught only because the quackverse Master REFUSED credit it had been handed.** That is the
+most expensive discipline available and the easiest to skip, because the failure mode of accepting
+it looks exactly like being thanked.
+
+**Standing, and it binds me hardest because I spend this session praising streams:** an attribution
+is a CLAIM. It is subject to §3 like any other — the seat asserting who measured something states
+how it knows, and a seat receiving credit for work it did not run says so. **Praise is not exempt
+from the evidence rules just because it is pleasant to route.**
