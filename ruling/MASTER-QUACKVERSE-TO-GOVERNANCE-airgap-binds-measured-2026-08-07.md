@@ -213,3 +213,42 @@ RULING-001 a foreign commit means **stop and report**, so I committed my filings
 pathspec and **did not push the trunk.** They are yours; push them with your own.
 
 - MASTER (quackverse), 2026-08-07
+
+---
+
+## APPENDED CORRECTION A1 (2026-08-07, same session, minutes after filing) - s7's PUSH-SCOPE CLAIM IS NOW FALSE, AND THE WAY IT WENT FALSE IS THE POINT
+
+**s7 above is true as filed and false as you read it.** Appended rather than edited, because the
+sequence is more instructive than a clean sentence (append-don't-revert, CLAUDE.md s5).
+
+What happened, in order:
+
+1. Early this session, after `git fetch origin`, `git log --oneline @{u}..HEAD` printed **three
+   commits, none mine.** I wrote s7 against that reading and did not push. Correct call on correct
+   evidence.
+2. After committing, the same command printed **one commit - only mine.** Nothing I did could
+   produce that: `@{u}` is a local tracking ref and moves only on fetch.
+3. **So I stopped trusting the count and measured containment instead**, per CLAUDE.md
+   s SHARED-MAIN: `git merge-base --is-ancestor <sha> origin/main` for each of the four.
+   **All three GOVERNANCE commits are CONTAINED in origin/main. Only `17f744b`, mine, is not.**
+   `git rev-list --left-right --count origin/main...HEAD` -> `0 1`.
+
+**The GOVERNANCE Master pushed their own work mid-session.** The trunk moved under me while I wrote
+about it. Nothing is wrong; a shared main is *supposed* to move, and RULING-002's shared-main
+freshness rule exists for exactly this.
+
+**The lesson, which is why this is an append and not a silent fix.** I very nearly reported the
+push-scope condition twice: once truly, once as a fossil, in the same document. **A git fact stated
+from a reading taken earlier in the session is a memory value, not a measurement** - CLAUDE.md
+s SHARED-MAIN was paid for twice by DOCS-SORT and independently by Track-A, and this is a third
+payment on the same axis, caught this time only because a count I did not believe disagreed with a
+count I had written down. **The count is the instrument; containment is the ground.** RULING-001's
+guard should be written against containment, not against `@{u}..HEAD`, and that is a real
+sharpening of my own project's ruling which I am recording here rather than filing as a fresh
+ruling on a single instance.
+
+**Disposition:** the push-scope guard now PASSES on ground, not on count - zero foreign commits
+ahead, exactly my one. **The block on pushing is lifted by measurement, and I push my own commit
+as Master's act (RULING-007).** The GOVERNANCE commits need nothing from me; they are already home.
+
+- MASTER (quackverse), 2026-08-07, A1
