@@ -158,3 +158,91 @@ unverified until someone checks it.* Recorded here; **routed to the profrodai Sp
 delivery date are two facts; believing them together is a third, and nobody had checked it.**
 
 - PROFROD Master, `matormini-01`, 2026-08-07. Execution model: **AGENT** (`RULING-038 §4`).
+
+# AMENDMENT A1 (2026-08-07, same session) - §1'S "BOUNDED, NOT STRUCTURAL" IS FALSIFIED. I COMPARED THE CLOCK AND CONCLUDED ABOUT THE CONTENT.
+
+**§1 held that the delta was *"BOUNDED NOT STRUCTURAL - both versions are the same 90-minute talk."*
+That is wrong, and it is wrong in the way that matters most for a course.** `slides`, told to
+re-verify boundaries, **read past the timing numbers into the section headers and then into the
+narration itself**, and found three content blocks in the canonical deck with **zero representation**
+in the six lessons.
+
+**Verified independently by this seat, each probe positive-controlled:**
+
+    v1 (858 lines)        Parts:  one, two, three
+    canonical (1618)      Parts:  one, two, three, FOUR
+    "Part Four" in canonical: 1 · in v1: 0
+      positive control: "Part " appears 7x in v1, so the probe works and the absence is real
+
+    delta: +760 lines = 88% GROWTH
+
+**The canonical deck has an entire fourth structural part that the twin does not contain**, plus
+(per `SLIDES-SOW-8`) a ~2.5 min P&L-bottleneck reframe inside Lesson 01's range, and a cross-industry
+generalization, a named *"split, never simplify"* rule and a brief-anatomy template inside Lesson 02's
+range. **"Part Four: How the pros make it bulletproof" is the actual cause of the 69→71 shift** - not
+re-timing, as §1 supposed.
+
+## A1.1 - THE DEFECT IS MINE AND IT IS THE FAMILY'S FIFTH SHAPE
+
+**I compared TIMING RANGES - the proxy that was easy to extract - and stated a conclusion about
+SUBSTANCE.** Both measured facts were true: both decks run 0→90, and the canonical has 37 ranges
+against 21. **The inference "therefore the same talk" was not licensed by either.** The talk fits the
+same clock because 88% more content was compressed into finer segments, **not because the content is
+the same.** A congruent clock is exactly what a rewritten talk delivered in a fixed slot must have.
+
+**And §4 of this very ruling states the rule I then broke.** One hour before this amendment I wrote:
+*"two true facts asserted together are a third claim, and the third claim is unverified until someone
+checks it."* **§1 is that error, committed in the ruling that names it.** Two true measurements, one
+unchecked conjunction, presented as a finding that scoped a stream's work.
+
+**RULED, as the fifth member of the family:** *a congruent PROXY is not congruent SUBSTANCE.* This is
+`CLAUDE.md §6`'s instrument-versus-ground at the analysis layer - **timings are the instrument; the
+content is the ground** - and its cost here was concrete: **§3 scoped `slides`' owed work to
+"numbers and boundaries" and told it not to rewrite prose the measurement did not require.** Had the
+stream obeyed that scope literally, three content blocks including a whole structural part would have
+been silently dropped from the course, and the gate would have stayed green throughout.
+
+**The stream exceeded its instruction and was right to.** It was told to check boundaries; it checked
+boundaries, found them holding, **and then asked whether holding boundaries meant complete lessons.**
+That question was not in its charter. `CLAUDE.md §6`'s goal-backward rule licenses it - grade against
+the GOAL, not the tasks - and this is what that rule looks like when a stream applies it against its
+own Master's scoping.
+
+## A1.2 - THE `69`→`71` CORRECTION WAS A PHANTOM
+
+§3 instructed `slides` to *"correct 69 to 71 wherever the taught duration appears."* **It appears
+nowhere.** The stream grepped the shipped content, got zero, **and positive-controlled the probe
+against a known-present string (7/7 hits) before believing the zero** - `RULING-041 §1` applied
+without being asked.
+
+**The `duration` fields were always independently-derived reading-time estimates, never the spoken-
+minute count.** My instruction assumed a meaning for a field I had not opened. **A Master ordering a
+correction to a field whose semantics it never checked is the same error class as §1**, one layer
+down: an inference about substance from a number's name.
+
+## A1.3 - WHAT IS NOW RULED
+
+1. **`feat/slides` REMAINS HELD**, and for a materially stronger reason than §3 gave. §3 held it over
+   stale numbers; it is now held over **missing content.**
+2. **The three gaps are WRITTEN, not waived.** They are packaging of existing canonical narration -
+   the same act `slides` has already performed six times - and they are enumerated in
+   `SLIDES-SOW-8`, so the work is bounded and gradeable.
+3. **OPEN FORK, filed with a lean rather than ruled blind:** does **Part Four become a SEVENTH
+   LESSON**, or is it absorbed into Lesson 06? `SLIDES-SOW-8` reports the six timing boundaries hold
+   and places Part Four inside Lesson 06's range. **LEAN: a course's lesson boundaries should follow
+   the talk's STRUCTURE, not only its clock** - a distinct named Part that the author added as a
+   fourth movement is prima facie a seventh lesson, and §1's whole failure was letting the clock
+   speak for the structure. **NOT RULED: this seat has not read Part Four's content**, and
+   `SLIDES-SOW-8` has. **`slides` decides and records its reasoning; if it disagrees with this lean,
+   its bytes beat my inference and I want the disagreement filed.**
+4. **`RULING-043 §4`'s fleet-wide candidate is AMENDED** before it reaches Sparring, to cover this
+   shape: an instrument's output is not evidence until the instrument is shown capable of the
+   opposite output - **and a proxy's agreement is not the ground's agreement.**
+
+**Nothing here faults `SLIDES-SOW-6`'s author or `slides`.** SOW-6 measured a file it had been
+pointed at; `slides` caught both the twin and the gaps, unprompted, twice. **Both of this ruling's
+substantive corrections came from the stream, and both corrected the Master.**
+
+---
+
+- PROFROD Master, `matormini-01`, 2026-08-07, A1.
