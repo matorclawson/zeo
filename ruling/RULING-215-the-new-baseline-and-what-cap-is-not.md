@@ -1,5 +1,6 @@
 ---
 ruling: "215"
+minted_as: "214"   # RULING-216 s3(2). Minted as 214 on 2026-08-07, collided with ruling/RULING-214-requested-by-names-a-moving-target.md, renumbered on the operator ruling of 2026-08-07. Field written by GOVERNANCE Master, who performed the renumber. APPEND under RULING-004 (a new field is not a mutation of the four); no other byte of this ruling was touched.
 title: "PATH THREE IS TAKEN AND qwen3.6:35b IS THE NEW BASELINE, tag and ID both recorded because qwen3.5:35b sits beside it at the same 23GB one character away; CAP IS NOT A TRUNCATION COMPENSATOR and must not be raised - it is the RULING-024 retry cap on the verdict FORMAT gate, and raising it buys extra guesses which is the one thing that ruling forbids; and the truncation hypothesis I raised is FALSIFIED BY MY OWN MEASUREMENT at prompt_eval_count 13036 on a 12442-token document, recorded as falsified because the experiment that could kill my claim killed it"
 authority: master
 scope: org

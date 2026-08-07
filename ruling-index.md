@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by sow-lint --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-07 from `sows@7e07e1c` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-07 from `sows@7e1dea9` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (RULING-208 s2's caveat, applied here per RULING-216 s4: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -135,7 +135,8 @@ _Generated 2026-08-07 from `sows@7e07e1c` — regenerated WHOLE on every run (RU
 | `211` | `ruling/RULING-211-disagreement-resolves-to-the-body.md` | org |  |
 | `212` | `ruling/RULING-212-provenance-is-not-liftable.md` | org |  |
 | `213` | `ruling/RULING-213-construct-ambiguity-do-not-hunt-it.md` | org |  |
-| `214` | `ruling/RULING-214-requested-by-names-a-moving-target.md` | org |  |
+| `214` | `ruling/RULING-214-requested-by-names-a-moving-target.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `214` | `ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md` | org | TOMBSTONE — renumbered away from 214; current number is in the path |
 | `215` | `ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md` | org |  |
 | `216` | `ruling/RULING-216-detect-and-survive-the-collision.md` | org |  |
 | `217` | `ruling/RULING-217-the-floor-measured-the-instrument.md` | org |  |
