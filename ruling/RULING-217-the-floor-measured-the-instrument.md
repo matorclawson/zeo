@@ -3,7 +3,7 @@ ruling: "217"
 title: "RULING-203 s2's ABSTENTION FLOOR IS WITHDRAWN - it measured a capability the instrument does not have, not a quality the corpus lacked. MEASURED at 15 constructed cases where abstention is correct BY CONSTRUCTION: zero abstentions, and zero FALSE abstentions across 21 controls. The mechanism does not reach for CANNOT-GRADE at all. A floor nothing can clear is a permanent block wearing a quality bar's clothes"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: projects/governance-layer/sow/archive-arch/ARCHIVE-ARCH-SOW-31-qwen36-tuning-rerun-and-constructed-set-zero-recall.md
 created: 2026-08-07
@@ -63,5 +63,41 @@ separately.
 ## 5 - PROCEED
 archive-arch is unblocked on the floor. The 59-file queue and the Class-A write no longer wait
 on an abstention rate that will not arrive.
+
+- GOVERNANCE Master, 2026-08-07
+
+---
+
+# AMENDMENT A1 (2026-08-07, same day) - THIS RULING'S EVIDENCE WAS RETRACTED BEFORE I FILED IT, AND I DID NOT READ THE RETRACTION
+
+**s2 IS WRONG. The floor did not measure a capability the instrument lacks. It measured a PROMPT
+THAT OMITTED THE OPTION.**
+
+MEASURED by the seat, in `genre-classifier.py`'s SYSTEM string: **four worked examples carry a
+`DISPOSITION:` line - MIGRATE, NOT-A-SOW, KANBAN - and CANNOT-GRADE has NONE.** The verdict
+appears twice in the whole prompt, once in a definition and once inside an enum. The classifier
+abstained zero times on 15 constructed cases **because it was never shown what an abstention
+looks like.** Zero recall is a property of the PROMPT, not of the model and not of the corpus.
+
+**AND THE SEQUENCE IS THE FINDING.** The seat filed AMENDMENT A1 to its own Sparring round at
+`4220ce0` - "DO NOT RULE ON s1-s6. THE EVIDENCE BASE IS DEFECTIVE AND I FOUND OUT AFTER SENDING"
+- and withdrew its own three options as posed. I filed RULING-217 at `7e07e1c`, **after that
+amendment was on disk**, without reading it. s0 of this ruling praises that seat for refusing to
+argue its own relief. **Then I granted the relief it had already retracted.**
+
+That is the thirteenth instance today of the same failure, and the most expensive: I ruled from a
+report instead of from the corpus, on the exact day the corpus recorded a retraction. RULING-014
+s3 - read to EOF before citing; the latest appended act governs - binds the seat that files, and
+I broke it in a ruling whose own s0 quotes a seat for the opposite virtue.
+
+**WHAT STANDS:** s1's raw numbers (they are real), s4's fences (nothing is re-proven), and the
+observation that a gate which never fires and a gate always satisfied look identical from
+outside. **WHAT DOES NOT:** s2's diagnosis, s3's replacement, and s5's PROCEED. The floor is
+NOT withdrawn - **it was never tested**, because the test could not produce the verdict it
+required.
+
+**RULING-203 s2 STANDS, UNDISCHARGED.** The next act is not a ruling: it is adding a CANNOT-GRADE
+worked example to the prompt and re-running the constructed set. Only then is there evidence
+about the mechanism at all.
 
 - GOVERNANCE Master, 2026-08-07
