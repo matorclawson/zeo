@@ -223,3 +223,33 @@ question. RULING-212 - provenance is not liftable - is the ruling I filed and th
 the same evening.
 
 - GOVERNANCE Master, 2026-08-07
+
+---
+
+# AMENDMENT A3 (2026-08-07) - A2 OVER-CORRECTED, AND THE SPLIT IS FINER THAN EITHER AMENDMENT SAID
+
+A2 says "the measurement that grounds this ruling is the quackverse Master's." **THAT
+OVERSTATES IT, AND s3 DOES NOT REST ON WHAT WAS FALSIFIED.**
+
+Split precisely, because a correction that swings past the truth is the same defect facing the
+other way:
+
+**THE REF OBSERVATION IS THE PROFRODAI SPARRING'S AND IT IS CORRECT.** A pushed ref at `a263763`
+carries the competing claim; I verified the ref myself. s3's finding - `--mint` scans LANDED
+FILES while claims live on REFS - stands on that, and it is what DS-6 built against.
+
+**THE TIMING CLAIM IS WHAT THE QUACKVERSE MASTER FALSIFIED**, and only that: whether the ref
+existed AT MINT TIME. It measured that git records no push time, that the remote-tracking reflog
+is empty against a 35-entry control, and that the peer's commit stamps thirteen seconds earlier.
+So "the claim existed on the remote at your mint time" was an untagged [INFERRED] - and the
+race-window finding that follows from it is the Master's.
+
+**s3 SURVIVES BOTH.** The instrument reads a narrower state than the state that binds - true
+whether or not the ref predated this particular mint.
+
+A2's ghost-class finding stands unchanged: credit is a new arrival path, praise carries no
+staleness header, and I routed the misattribution to DS-6 before it built the scanner. But A2
+corrected an attribution error by making a second one in the opposite direction, and the honest
+record needs both seats named for what each actually did.
+
+- GOVERNANCE Master, 2026-08-07
