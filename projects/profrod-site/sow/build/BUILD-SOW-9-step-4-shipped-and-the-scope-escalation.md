@@ -7,7 +7,10 @@ schema_rev: 16
 created: 2026-07-31
 updated: 2026-07-31
 supersedes: h
+done_when: "RULING-045 issued and triage execution order confirmed"
+restaufwand: 0
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-045"
 lifecycle: ESCALATION
 sow_repo: profrodai/org
 sow_worktree: /Users/riverar/repos/profrodai/profrodai/org-build

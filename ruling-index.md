@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by sow-lint --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-08 from `sows@1b54e21` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-08 from `sows@5c0b157` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (RULING-208 s2's caveat, applied here per RULING-216 s4: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -51,8 +51,8 @@ _Generated 2026-08-08 from `sows@1b54e21` — regenerated WHOLE on every run (RU
 | `042` | `ruling/RULING-042-three-escalations-a-relay-gap-manufactured.md` | org |  |
 | `043` | `ruling/RULING-043-a-worktree-does-not-migrate.md` | org |  |
 | `044` | `projects/profrod-site/ruling/RULING-044-the-source-had-a-superseded-twin.md` | program:profrod-site |  |
-| `045` | `ruling/RULING-045-a-denied-command-executed.md` | org | multiple OWNERS, SAME scope - not the RULING-200 s2 shape, needs a human look |
-| `045` | `projects/profrod-site/ruling/RULING-045-master-triage.md` | org | multiple OWNERS, SAME scope - not the RULING-200 s2 shape, needs a human look |
+| `045` | `ruling/RULING-045-a-denied-command-executed.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `045` | `projects/profrod-site/ruling/RULING-045-master-triage.md` | project:profrod-site | multiple occupants (legal per-scope reuse, RULING-200 s2) |
 | `046` | `ruling/RULING-046-a-dropped-corpus-a-false-fork-and-a-blocked-merge.md` | org |  |
 
 <!-- END RULING-INDEX -->
