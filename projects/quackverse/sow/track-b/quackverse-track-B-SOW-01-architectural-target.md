@@ -17,7 +17,7 @@ work_repo: quackverse
 work_worktree: /Users/rodbot/code/sovereignagents/quackverse
 branch: main
 last_host: riverar
-last_head_sow_repo: pending
+last_head_sow_repo: 5df58ea
 last_head_work_repo: d60cafbe
 issue_first: true
 ledger:

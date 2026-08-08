@@ -3,7 +3,8 @@ intake: 2026-08-07-unattended-sessions
 project: governance-layer
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: RESOLVED
+resolved_by: "ruling: RULING-223 / DUAL-COMPATIBILITY whitelist"
 ---
 WHAT: let a seat start without a human at a keyboard.
 WHY: Mator owns every credential except Claude Code, whose token sits behind a login
