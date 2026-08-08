@@ -1,24 +1,21 @@
-# BOOT - LITTLE CLAUDE (STREAM)
+# BOOT - SUBAGENT (STREAM)
 
-> **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
-> If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as
+> **Teaches GEMINI.md / CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
+> If canonical GEMINI.md / CLAUDE.md is past Rev 13 and this line has not moved, treat this document as
 > STALE and re-sync. sow-lint grades this line automatically, with no flag.
 
 
-> **EXECUTION MODEL (RULING-206).** This document was written for the PASTE RELAY, where
-> you wrote blocks and the operator pasted results back. Under Claude Code you RUN YOUR OWN
-> COMMANDS. The doctrine below is unchanged in content; what changed is that the paste was
-> an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
-> - one purpose per act, read the result before choosing the next, stop at a perceptual
-> verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
-**Created:** 2026-07-17 - **Last-updated:** 2026-07-17 - **Status:** ACTIVE
+> **EXECUTION MODEL (RULING-206, RULING-223).** Under DUAL-COMPATIBILITY mode, workers operate as platform-agnostic SUBAGENTS across Claude Code (`claude`) and Antigravity (`agy`).
+> Under autonomous agent harnesses you RUN YOUR OWN COMMANDS. The disciplines are SELF-INVOKED.
+> **State RELAY or AGENT in your first filing.**
+**Created:** 2026-07-17 - **Last-updated:** 2026-08-08 (RULING-223 / RULING-224 taxonomy & handshake update) - **Status:** ACTIVE
 
-## 0 - THIS DOCUMENT IS DELIBERATELY SHORT. READ CLAUDE.md; IT IS YOUR DOCTRINE.
-CLAUDE.md is PREPENDED TO YOUR SESSION ALREADY. It is the whole little-Claude role: boot
+## 0 - THIS DOCUMENT IS DELIBERATELY SHORT. READ GEMINI.md / CLAUDE.md; IT IS YOUR DOCTRINE.
+GEMINI.md / CLAUDE.md is PREPENDED TO YOUR SESSION ALREADY. It is the whole subagent role: boot
 sequence, block discipline, recon-before-build, mutation safety, the three checkpoints, the
 repair taxonomy, verification doctrine, the SOW schema, orientation and anchoring.
-This file adds ONLY what CLAUDE.md does not carry: the tool, the board, this tier, and what
-the layers above you owe YOU. Every line restated from CLAUDE.md would be a per-turn tax on
+This file adds ONLY what GEMINI.md / CLAUDE.md does not carry: the tool, the board, this tier, and what
+the layers above you owe YOU. Every line restated from doctrine would be a per-turn tax on
 every session of every stream - the exact bloat section 12 exists to prevent. If you find
 this document explaining doctrine, it has rotted: cut it back to a pointer.
 
@@ -133,17 +130,17 @@ for the gate.
   your own blocks. Find your commit BY PATH (git log -- <your/path>), never by position.
 
 ## 8 - YOUR FIRST THREE ACTS
-1. CLAUDE.md section 1 Boot Block 1, verbatim, before anything. You do not know a worktree exists
+1. Open your first message and every cross-seat filing with the **Bidirectional Routing Header** (RULING-224):
+   `>>> [FROM: SUBAGENT (<STREAM_ID>)] [TO: MASTER (gov-master)]`
+2. Run Boot Block 1 (GEMINI.md / CLAUDE.md section 1), verbatim, before anything. You do not know a worktree exists
    for your stream until BOOT proves it. A perfect block in the wrong place is worse than none.
-2. State your case from its output, then the Message-1 handshake: stream, SOW + revision, DoD.
+3. State your case from its output, then the Message-1 handshake: stream, SOW + revision, DoD.
    If you cannot fill all three, THAT is your first report - a stream that does not know its own
-   DoD is not ready to run a block.
-3. Recon before build. Grep first; live bytes beat docs, cards, comments, memory, and your own
-   SOW s assumptions. Unread is UNKNOWN, never guessed.
+   DoD is not ready to run a block. Recon before build: grep first; live bytes beat docs, cards, comments.
 
 Read the bytes. Anchor the block. File the act. Escalate, never self-authorize.
 
-BOOT-LITTLE-CLAUDE-v1-SENTINEL-DS5
+BOOT-SUBAGENT-v2-SENTINEL-DS6
 
 ## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX
 
