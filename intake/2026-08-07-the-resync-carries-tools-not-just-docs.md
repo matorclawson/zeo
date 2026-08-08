@@ -3,7 +3,7 @@ intake: 2026-08-07-the-resync-carries-tools-not-just-docs
 project: governance-layer
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: CHARTERED / GOV-MASTER-SOW-19
 ---
 WHAT: a tool built in one corpus reaches the other without a human copying it.
 WHY: FOUR instances today. intake/ (a whole genre), roles/TOOL-RUNBOOK.md (imported by a seat
