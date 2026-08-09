@@ -1,6 +1,6 @@
 ---
 intake: 2026-08-07-per-seat-worktrees
-project: governance-layer
+project: zero-employee
 genre: intake
 resolved_by: "ruling: RULING-221"
 created: 2026-08-07

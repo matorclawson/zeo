@@ -1,6 +1,6 @@
 ---
 intake: 2026-08-07-a-seat-sees-only-what-binds-it
-project: governance-layer
+project: zero-employee
 genre: intake
 created: 2026-08-07
 status: OPEN

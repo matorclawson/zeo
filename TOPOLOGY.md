@@ -23,7 +23,7 @@ code repos hold code. STRUCTURE RULE (operator-ruled 2026-07-19, executed 0c516e
 | thing | canonical | notes |
 |---|---|---|
 | sows home | sovereignagents/org · git@github.com:sovereignagents/org.git | old sovereignagents-sows frozen locally as sovereignagents-sows-RETIRED (deletion pending, verified GM-TOPO-16 [5]) |
-| docs-sort | promoted to **governance-layer/** project; chain at projects/governance-layer/sow/docs-sort/ (nested 0c516ef, operator-ruled 2026-07-19: under a project sow/ ONLY stream directories - the flat interim was the anachronism) | RULING-026/027 |
+| docs-sort | promoted to **zero-employee/** project; chain at projects/zero-employee/sow/docs-sort/ (nested 0c516ef, operator-ruled 2026-07-19: under a project sow/ ONLY stream directories - the flat interim was the anachronism) | RULING-026/027 |
 | org-scope acts | top-level **ruling/** forward-only | projects/ducktyper/ruling/ paths remain valid history |
 | ducktyper engine | sovereignagents/ducktyper (né sovereignagents-platform) · /Users/riverar/repos/profrodai/sovereignagents/ducktyper | transfer to ducktyper-ai DEFERRED behind arch-sep extraction (R-G4) |
 | quackverse | sovereignagents/quackverse · /Users/riverar/repos/profrodai/sovereignagents/quackverse | three stream worktrees physically remain under ducktyper-ai/ (functional; cosmetic move optional) |
@@ -35,6 +35,6 @@ states CURRENT truth and updates to it. SOW prose bodies are HISTORY - never edi
 old path in a filed body is a true statement about the past.
 
 ## Masters (three, peers - the DT charter s7 map)
-GOVERNANCE (governance-layer: schema, linter-as-law, corpus ops, migration) ·
+GOVERNANCE (zero-employee: schema, linter-as-law, corpus ops, migration) ·
 DUCKTYPER (the studio project, EP 01 critical path) · QUACKVERSE (the Python CTO).
 Cross-project seams settle master-to-master, filed; no master annexes a neighbor.

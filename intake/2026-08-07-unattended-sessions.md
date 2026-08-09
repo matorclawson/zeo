@@ -1,6 +1,6 @@
 ---
 intake: 2026-08-07-unattended-sessions
-project: governance-layer
+project: zero-employee
 genre: intake
 created: 2026-08-07
 status: RESOLVED

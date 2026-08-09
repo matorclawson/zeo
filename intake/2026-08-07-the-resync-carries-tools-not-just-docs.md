@@ -1,6 +1,6 @@
 ---
 intake: 2026-08-07-the-resync-carries-tools-not-just-docs
-project: governance-layer
+project: zero-employee
 genre: intake
 created: 2026-08-07
 status: CHARTERED / GOV-MASTER-SOW-19

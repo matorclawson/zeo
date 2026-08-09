@@ -1,6 +1,6 @@
 ---
 intake: 2026-08-07-stable-artifact-identity
-project: governance-layer
+project: zero-employee
 genre: intake
 created: 2026-08-07
 status: CHARTERED   # -> ruling/RULING-216-detect-and-survive-the-collision.md, GOVERNANCE Master 2026-08-07. Body untouched (append-only, operator-verbatim).
