@@ -1,6 +1,6 @@
-<!-- STREAM-INDEX:AUTO — regenerated WHOLE by zeo --stream-index, do not hand-edit -->
+<!-- STREAM-INDEX:AUTO — regenerated WHOLE by sow-lint --stream-index, do not hand-edit -->
 
-_Generated 2026-08-09 from `sows@b40be47` — regenerated WHOLE on every run (doctrine), never hand-edited._
+_Generated 2026-08-09 from `sows@5a68b92` — regenerated WHOLE on every run (doctrine), never hand-edited._
 
 **Navigation, not evidence** (doctrine). No SOW or ruling may cite a row here as proof of anything — walk the chain. A stream with no `path` is NOT-STARTED or AMBIGUOUS (see `candidates`); a `path` with no numbered SOW yet is CHARTERED-NOT-BEGUN.
 
@@ -19,9 +19,11 @@ _Generated 2026-08-09 from `sows@b40be47` — regenerated WHOLE on every run (do
 | `audience-eval` | `projects/ducktyper/sow/audience-eval` | ducktyper |  |
 | `char-assets` | `projects/ducktyper/sow/char-assets` | ducktyper |  |
 | `contracts-typing` | `projects/quackverse/sow/contracts-typing` | quackverse |  |
+| `cosmovitral` | `projects/cosmovitral/sow/cosmovitral` | cosmovitral | pre-schema (matched by dirname, no `sow:` field on disk) |
 | `d1` | `projects/ducktyper/sow/d1` | ducktyper |  |
 | `d2` | `projects/ducktyper/sow/d2` | ducktyper |  |
 | `d2-watcher-voice` | `projects/ducktyper/sow/d2-watcher-voice` | ducktyper |  |
+| `daily` | `projects/openclawdaily/sow/daily` | openclawdaily | pre-schema (matched by dirname, no `sow:` field on disk) |
 | `dep-lint` | `projects/ducktyper/sow/dep-lint` | ducktyper |  |
 | `directional facing` | `projects/ducktyper/sow/directional facing` | ducktyper | pre-schema (matched by dirname, no `sow:` field on disk) |
 | `docs-sort` | `projects/governance-layer/sow/docs-sort` | governance-layer |  |
@@ -37,7 +39,7 @@ _Generated 2026-08-09 from `sows@b40be47` — regenerated WHOLE on every run (do
 | `hud-recovery` | `projects/ducktyper/sow/hud-recovery` | ducktyper |  |
 | `llmals-hud` | `projects/ducktyper/sow/llmals` | ducktyper |  |
 | `ls-notation` | `projects/ducktyper/sow/ls-notation` | ducktyper |  |
-| `master` | `projects/ducktyper/sow/master` | ducktyper |  |
+| `master` | `—` | - | AMBIGUOUS — 2 directories declare this id |
 | `materializer-split` | `projects/ducktyper/sow/materializer-split` | ducktyper | pre-schema (matched by dirname, no `sow:` field on disk) |
 | `music-sidecar` | `projects/ducktyper/sow/music-sidecar` | ducktyper |  |
 | `notation-reconcile` | `projects/ducktyper/sow/notation-reconcile` | ducktyper |  |
@@ -53,6 +55,7 @@ _Generated 2026-08-09 from `sows@b40be47` — regenerated WHOLE on every run (do
 | `quackverse-track-C` | `projects/quackverse/sow/track-c` | quackverse |  |
 | `rebase-coord` | `projects/ducktyper/sow/rebase-coord` | ducktyper |  |
 | `render-quality` | `projects/ducktyper/sow/render-quality` | ducktyper |  |
+| `research` | `projects/quackresearch/sow/research` | quackresearch | pre-schema (matched by dirname, no `sow:` field on disk) |
 | `sa-site` | `projects/ducktyper/sow/sa-site` | ducktyper |  |
 | `sb` | `projects/ducktyper/sow/speechbubble` | ducktyper |  |
 | `seam` | `projects/ducktyper/sow/seam` | ducktyper | pre-schema (matched by dirname, no `sow:` field on disk) |
