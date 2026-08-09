@@ -1,7 +1,7 @@
-# TOOL RUNBOOK — sow-lint, by WORKFLOW not by flag
+# TOOL RUNBOOK — zeo, by WORKFLOW not by flag
 
-> **Teaches CLAUDE.md Rev 17 · sow-lint 0.23.0 · synced 2026-08-02.** FIXED-NAME INDEX (§5
-> exception). If canonical is past Rev 17 or `sow-lint --help` names a verb absent below, treat
+> **Teaches CLAUDE.md Rev 17 · zeo 0.23.0 · synced 2026-08-02.** FIXED-NAME INDEX (§5
+> exception). If canonical is past Rev 17 or `zeo --help` names a verb absent below, treat
 > this as STALE and re-sync. Organised by the QUESTION YOU HAVE, because a flag list tells you
 > what exists and a runbook tells you what to do.
 
@@ -16,7 +16,7 @@ and decide. A tool that commits its own mutation removes the only human check th
 ## "Am I about to file something? Is it conformant?" — EVERY ROLE, BEFORE EVERY FILING
 
 ```
-sow-lint <path-to-your-sow>
+zeo <path-to-your-sow>
 ```
 Binding (§5 SELF-LINT-BEFORE-YOU-FILE). Exit 1 = do not file. The pre-commit hook enforces it
 anyway, so skipping only means finding out later. It grades the governance docs' currency FIRST,
@@ -25,7 +25,7 @@ so a stale skill tells you before you read a word.
 ## "Where do I file, and what is my next n?" - EVERY STREAM, FIRST ACT
 
 ```
-sow-lint --locate <your-stream>
+zeo --locate <your-stream>
 ```
 Prints, DERIVED FROM DISK: your project, your chain dir (absolute), the chain TAIL with
 its n/rev/status/seat, **your next `n` and what it supersedes**, your declared `sow:`
@@ -39,7 +39,7 @@ that, a tool does not pick.
 ## "Am I waiting on anything? Did anyone rule for me?" — STREAMS
 
 ```
-sow-lint --inbox <your-stream>
+zeo --inbox <your-stream>
 ```
 Prints YOUR open questions and the rulings that ANSWERED them. Run it at spawn, before you
 assume a fence is still up. **An open question fences ONE DIRECTION; it does not halt you** —
@@ -49,7 +49,7 @@ go work elsewhere, but not in the fenced direction. When your answer lands, your
 ## "Who needs me today?" — MASTER
 
 ```
-sow-lint --triage [path]
+zeo --triage [path]
 ```
 Six buckets: NEEDS MASTER (a ruling is owed, with each open question and its date) · NEEDS A
 SUCCESSOR (ruled, maybe unread) · PAUSED · BLOCKED · **DARK** (the migration burn-down meter,
@@ -59,7 +59,7 @@ pre-schema dirs + flat files. For the file denominator see RULING-098 §1 — **
 ## "Is the board stale?" — ANY ROLE
 
 ```
-sow-lint --board [path]
+zeo --board [path]
 ```
 Regenerates `STATE.md` WHOLE from every SOW's frontmatter, so a hand-edit self-heals. **It writes
 a tracked file, so your tree goes dirty** — commit it, or the next guarded script refuses.
@@ -68,9 +68,9 @@ a tracked file, so your tree goes dirty** — commit it, or the next guarded scr
 ## "This stream's filenames are non-conformant" — MASTER
 
 ```
-sow-lint --promote <stream-dir>                      # DRY RUN. writes NOTHING.
-sow-lint --promote <stream-dir> --apply --limit 3    # mutate three, then read the diff
-sow-lint --promote <stream-dir> --apply              # the rest
+zeo --promote <stream-dir>                      # DRY RUN. writes NOTHING.
+zeo --promote <stream-dir> --apply --limit 3    # mutate three, then read the diff
+zeo --promote <stream-dir> --apply              # the rest
 ```
 The dry run prints, per file: the assigned `n` (git BIRTH order, not the clock), the target name,
 the `predecessor` chain, which files KEEP their names, which are EXCLUDED as non-SOW genres, and
@@ -85,8 +85,8 @@ not justify touching a landed record.
 ## "Files are missing `project:`" — MASTER
 
 ```
-sow-lint --backfill-project <corpus-root>            # plan only
-sow-lint --backfill-project <corpus-root> --apply    # one derived line per file
+zeo --backfill-project <corpus-root>            # plan only
+zeo --backfill-project <corpus-root> --apply    # one derived line per file
 ```
 `project:` is DERIVED FROM THE PATH — no model, no rename, no citation touched. Files whose path
 yields no project are reported UNRESOLVED and **never guessed**. Class-A files (no frontmatter
@@ -95,7 +95,7 @@ at all) are skipped: that is `--migrate`'s job.
 ## "Is an inherited corpus still current?" — MASTER / SPARRING
 
 ```
-sow-lint --resync-check <upstream-root> [target-root]
+zeo --resync-check <upstream-root> [target-root]
 ```
 Per doctrine file: **CURRENT · STALE** (with both hashes) **· SKIP · MISSING-UPSTREAM**.
 `SKIP` is the load-bearing verdict: a file with no `UPSTREAM-SHA:` marker is LOCALLY AUTHORED and
@@ -108,8 +108,8 @@ Idempotent; on a current corpus it is a no-op.
 ## "A pre-schema file has no frontmatter" — THE MIGRATION
 
 ```
-sow-lint --migrate <file>          # generate schema-16 frontmatter (the model synthesises)
-sow-lint --migrate-check <file>    # grade it as the gate
+zeo --migrate <file>          # generate schema-16 frontmatter (the model synthesises)
+zeo --migrate-check <file>    # grade it as the gate
 ```
 `--model <tag>` names the CLAIMANT (default `gemma4:latest`). The claimant is never an
 ORACLE (RULING-023): it PROPOSES frontmatter and `--migrate-check` is the only exit.
@@ -123,8 +123,8 @@ half needs no model at all. Genre first: only a file whose OWN BODY records work
 ## "Is ONE doc current?" / plumbing
 
 ```
-sow-lint --skill <path>        # grade ONE skill or boot doc for currency
-sow-lint --claude-md <path>    # override canonical discovery (rarely needed)
+zeo --skill <path>        # grade ONE skill or boot doc for currency
+zeo --claude-md <path>    # override canonical discovery (rarely needed)
 ```
 `--skill` is the narrow form of the governance-docs-first check every run does: use it
 when you have just edited one doc and want its verdict without linting the corpus.
@@ -149,7 +149,7 @@ mechanism did not exist, while 23 files in the corpus already carried the field.
 ## "How far from done is this stream?" - EVERY ROLE
 
 ```
-sow-lint --restaufwand [stream]
+zeo --restaufwand [stream]
 ```
 RESTAUFWAND, not percent-complete: each rev declares WHAT IS LEFT and the TREND is the
 signal. FALLING is progressing. FLAT means busy is not progressing. RISING is discovery
@@ -160,7 +160,7 @@ status carrying no `done_when` (RULING-202 s4).
 ## "What is the fleet SPENDING?" - MASTER
 
 ```
-sow-lint --kosten [stream]
+zeo --kosten [stream]
 ```
 Three categories, and only TWO are minimised. **TAX** - CLAUDE.md + boot doc + skills,
 paid by every session of every stream; minimise hard. **WASTE** - rework and retraction;

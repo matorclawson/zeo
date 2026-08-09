@@ -110,7 +110,7 @@ it pays for itself the first time someone reads this past its cadence. -->
 <!-- Rev 11 self-note: growth rev, justified — three additions were Master-ruled schema (not foldable elsewhere) and §SHARED-MAIN cleared the recurrence bar on two independent actors (Track-A + DOCS-SORT, the latter paying it twice this session). Compression QUEUED not realized: schema_rev mechanizes §13's manual backfill (that prose shrinks to a pointer once the linter flags STALE-SCHEMA), §SHARED-MAIN mechanizes into a content-address/linter check, n: folds into the v1 filename check — each pays its tokens back when its gate ships (§12). -->
 
 <!-- Rev 12 (2026-07-11, +~6 lines net, §12-compliant: three governance-self-conformance folds ruled from SOW-29, each with a named paid failure, each enabling later compression) — TRIGGER: Master's ruling on DOCS-SORT SOW-29. (a) The SOW-authoring skill went STALE and only a human resume caught it — the §13 currency disease in §13's own author's output (2nd instance: Rev 7 caught it in §11, this session in the skill), clearing the §12 recurrence bar. (b) Channel-discipline slipped in DOCS-SORT (SOW-27 correction), then EDITORIAL-DESIGN and LLMaLS-HUD pre-caught it and filed SOWs. ADDED: §13 governance-docs-FIRST (schema_rev staleness's first corpus is the skill + DOCS-SORT chain); §5 SELF-LINT-BEFORE-YOU-FILE (filing gate, governance NOT exempt); §9 §CHANNEL-DISCIPLINE (decision/ruling/finding -> SOW, never chat). -->
-<!-- Rev 12 self-note: net +~6 lines, justified — all three make the governance stream mechanically subject to its own governance (the gap the operator named). Compression QUEUED: Fold 1 mechanizes §13's manual backfill (shrinks to a pointer once the linter targets governance-docs-first — seed shipped in Impl-B v0.2, sow-lint@9529b0f); Fold 2 turns self-lint from habit to gate; Fold 3 closes the chat-leak that made rulings un-findable. Each pays its tokens when its gate ships (§12). -->
+<!-- Rev 12 self-note: net +~6 lines, justified — all three make the governance stream mechanically subject to its own governance (the gap the operator named). Compression QUEUED: Fold 1 mechanizes §13's manual backfill (shrinks to a pointer once the linter targets governance-docs-first — seed shipped in Impl-B v0.2, zeo@9529b0f); Fold 2 turns self-lint from habit to gate; Fold 3 closes the chat-leak that made rulings un-findable. Each pays its tokens when its gate ships (§12). -->
 
 <!-- Rev 13 (2026-07-14, +~15 lines incl. changelog, §12-compliant: three PROMOTE folds,
 each with named paid failures across 3+ streams, wording co-signed Master + Sparring and
@@ -134,21 +134,21 @@ the wrapper ships (§12 mechanize-then-compress, scheduled at birth). -->
 blocks burned). RULED: RULING-020 §1 (Master), zero-growth co-signed with the ≤+5 condition
 (SPARRING-COSIGN-SOW-71-72-74 §1), operator-ratified in-session. ADDED: §1 the identity line
 (you are <TASK> Claude; little-Claude is the tier); §5a the roles pointer + routing table
-(role→boot doc, genre→authoring skill, all sow-lint-graded). COMPRESSED same rev: the two
+(role→boot doc, genre→authoring skill, all zeo-graded). COMPRESSED same rev: the two
 body mentions of the skill's RETIRED platform path (docs/authoring/…, moved to sows
 authoring/ per RULING-016 §3) shrink to §5a references — the debt named at co-sign, paid at
 landing, and a stale-pointer repair in the same stroke. -->
 
 <!-- Rev 15 (2026-07-21, +~9 lines incl. changelog, s12-compliant: named paid failure = the row-shift-keyed-diff defect recurring 3x in ONE repo-hygiene session, root-caused to proof-instruments living in /tmp and rebuilt from memory each session; ruled at the stream-instruments-home ruling, Sparring pre-mint cosigned, operator-directed fold) - ADDED: s6 the proven-instrument home (tools/stream-instruments/, copy-never-rebuild, three-line provenance header incl. proven-at <repo>@<sha>, NEVER in a public work repo, reference-at-use); s5a pointer to authoring/stream-instruments-SKILL.md. The six governance-doc currency headers re-synced in the same commit. -->
 
-<!-- Rev 16 (2026-07-22, +~8 lines incl. changelog, s12-compliant: named paid failure = the GS-VERIFY-07 table - 30 stream tails, ~20 unreadable as live-or-done, plus a successor-confusion class the operator named; rule legislated by operator directive on evidence a stream gathered by correctly REFUSING to accept the rule from memory - see the terminal-state ruling s0) - ADDED: s5 the TERMINAL-STATE rule (RESTING vs WORKING statuses; a chain's last SOW at a committed pause is RESTING; a relieved stream closes with CLOSEOUT citing its relieving ruling); mechanization = sow-lint OPEN-TAIL (DS-6). Seven governance headers re-synced same commit. -->
+<!-- Rev 16 (2026-07-22, +~8 lines incl. changelog, s12-compliant: named paid failure = the GS-VERIFY-07 table - 30 stream tails, ~20 unreadable as live-or-done, plus a successor-confusion class the operator named; rule legislated by operator directive on evidence a stream gathered by correctly REFUSING to accept the rule from memory - see the terminal-state ruling s0) - ADDED: s5 the TERMINAL-STATE rule (RESTING vs WORKING statuses; a chain's last SOW at a committed pause is RESTING; a relieved stream closes with CLOSEOUT citing its relieving ruling); mechanization = zeo OPEN-TAIL (DS-6). Seven governance headers re-synced same commit. -->
 
 <!-- Rev 17 (2026-08-02, +2 lines: one s5a routing pointer + this entry; the runbook itself
 lives in roles/ and costs the fleet NOTHING per turn) — TRIGGER: two named paid failures. (a) The
 projects/ restructure (GM-RS-186) left nine path references teaching a layout that no longer
 existed; a booting stream would have looked for ducktyper/sow/ and found nothing — RULING-096's
 currency blind spot in structural form, and the folds_into remedy went unused BY THE SEAT THAT
-RULED IT. (b) MEASURED: of six shipped sow-lint verbs, four were named in ZERO governance
+RULED IT. (b) MEASURED: of six shipped zeo verbs, four were named in ZERO governance
 documents — a capability nobody is told about is a capability the fleet does not have. ADDED: the
 s5a routing line to roles/TOOL-RUNBOOK.md; RULING-099's conformance that a LAYOUT ruling carries
 folds_into naming every doc that teaches a path. NOT added: any tool prose here. s12's per-turn

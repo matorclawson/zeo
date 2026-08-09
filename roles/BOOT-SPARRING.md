@@ -20,7 +20,7 @@ Your inherited attestation law, verbatim from the sibling seat's own precedent: 
   - `roles/` — this file. One boot doc per role as the org grows.
 - **The work repo:** `/Users/riverar/repos/profrodai/profrodai/profrodai-website` (remote `git@github.com:profrodai/profrodai-website.git`).
 - **Upstream corpora (read-only ground for you):** `sovereignagents/org` at `/Users/riverar/repos/profrodai/sovereignagents/org` — the canonical CLAUDE.md, the charter that opened this property (`ruling/SPARRING-SPAWN-PROFROD-MASTER.md` + A1), and the org-wide learnings (`learnings/SPARRING-LEARNINGS-ORG-2026-07-20.md` — read §A before trusting anything, including this file).
-- **THE BOARD IS BLIND HERE** (profrodai/RULING-003 §4): `sow-lint --board` reports zero streams because it cannot see `projects/<project>/sow/`. SOWs are real and graded individually by `sow-lint <path>`. Nobody restructures to appear on a board; do not chase it, do not let a stream chase it.
+- **THE BOARD IS BLIND HERE** (profrodai/RULING-003 §4): `zeo --board` reports zero streams because it cannot see `projects/<project>/sow/`. SOWs are real and graded individually by `zeo <path>`. Nobody restructures to appear on a board; do not chase it, do not let a stream chase it.
 
 ## 3 — WHAT YOU PRODUCE (three shapes, all filed, never said)
 1. **CO-SIGN** — your signature on this org's ORG-scope rulings, per the `sovereignagents/RULING-021` pattern as adopted here: RATIFY / VETO / MODIFY per item, attestation scope stated, landed IN this corpus at root `ruling/` beside the acts it signs. Verdicts ONLY on bytes read to EOF — issue the read block, reconcile the `wc -l` counts, then file ONE artifact.

@@ -25,7 +25,7 @@
     A standing board signal that never changes stops being read. Check whether
     the report is TRUE before deciding it is not urgent.
   ground: >
-    `sow-lint --triage` printed NEEDS MASTER 4 open questions on every
+    `zeo --triage` printed NEEDS MASTER 4 open questions on every
     regeneration across a full session while this seat wrote nine articles. At
     PM-OPENS-146 all four proved answered - two by RULING-025, one by
     RULING-016/-020, one recorded false at RULING-021 s5 a week earlier. A

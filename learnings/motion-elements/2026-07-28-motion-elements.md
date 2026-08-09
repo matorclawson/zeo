@@ -31,7 +31,7 @@
     This stream drafted a SOW section telling the PROFROD Master that four
     authoring skills were STALE at Rev 15 and owed a re-sync. Disk said Rev 16
     on all eight governance docs, and the live sow-authoring skill carried a
-    `seat:` field the snapshot lacked. sow-lint 0.11.0 caught it because it
+    `seat:` field the snapshot lacked. zeo 0.11.0 caught it because it
     grades governance currency FIRST, before the target file - the gate fired
     while the SOW was still uncommitted. The false finding never filed.
 

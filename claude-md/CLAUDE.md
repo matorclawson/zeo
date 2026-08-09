@@ -295,7 +295,7 @@ verification doctrine depends on.
   relieving ruling; an answered ruling-request is closed by the next rev citing the
   ruling with a resting status; a session pausing on an open request files HELD-on-ruling.
   The last word exists for the reader who wasn't there. (Paid: GS-VERIFY-07's 30-tail
-  table. Mechanized: sow-lint OPEN-TAIL, DS-6.)
+  table. Mechanized: zeo OPEN-TAIL, DS-6.)
 
 - **The ONE exception — fixed-name index docs.** A document that tools and
   humans locate by a stable, well-known path (`CLAUDE.md`, a repo `README`,
@@ -307,7 +307,7 @@ verification doctrine depends on.
   handoffs — takes a new incremented name.
   **Fixed-name docs carry a dated doctrine-Rev header (Rev 11).** A fixed-name index — this file, a `README`, and the authoring skills (§5a) — declares in its header the CLAUDE.md Rev it encodes and the date, so a reader can tell at a glance whether the skill they loaded teaches current doctrine (else the §13 staleness disease hides in the skill's own home). Pairs with `schema_rev:`: the skill declares the Rev it teaches, each SOW the Rev it was written under, and a mismatch is a visible signal.
 
-## §5a WHO YOU ARE → READ FIRST (the routing table; all entries sow-lint-graded, a STALE one is a visible signal)
+## §5a WHO YOU ARE → READ FIRST (the routing table; all entries zeo-graded, a STALE one is a visible signal)
 `roles/` (sows root, beside `authoring/`/`claude-md/`), one boot doc per role, read YOURS first: Master → `roles/BOOT-MASTER.md` · Sparring → `roles/BOOT-SPARRING.md` · stream → `roles/BOOT-LITTLE-CLAUDE.md` (+ this file). Tool: HOW to run it → `roles/TOOL-RUNBOOK.md` (by workflow, not by flag). Filing: SOW → `authoring/sow-authoring-SKILL.md` · RULING → `authoring/ruling-authoring-SKILL.md` · diary → `authoring/learnings-authoring-SKILL.md` · instrument → `authoring/stream-instruments-SKILL.md`.
 
 ## §6 VERIFICATION DOCTRINE (proxies fail closed; the render is the verdict)

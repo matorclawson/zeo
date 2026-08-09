@@ -4,7 +4,7 @@
   kind: gotcha
   genre: learnings
   lesson: >
-    sow-lint 0.33.0 prints skill-stale warnings WITHOUT the filename, so a
+    zeo 0.33.0 prints skill-stale warnings WITHOUT the filename, so a
     five-warning run is unactionable - you cannot tell which doc to re-sync.
   ground: >
     ZCS-SOW22-01 lint output, 2026-08-07: five anonymous "declares Rev 16"
@@ -53,7 +53,7 @@
   kind: doctrine-candidate
   genre: learnings
   lesson: >
-    sow-lint --inbox/--locate read the CURRENT CHECKOUT, not the trunk -
+    zeo --inbox/--locate read the CURRENT CHECKOUT, not the trunk -
     running them from a branch that carries an unmerged filing reports it
     as present regardless of whether origin/main has it. "Visible to the
     fleet" can only be checked against origin/main directly (git show

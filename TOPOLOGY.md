@@ -78,9 +78,9 @@ a row with no tree is something other than a project and must say what it is.
 corrected by its own Amendment A1, not by this table. `projects/profrod-site/ruling/`
 now EXISTS and holds the project-scope rulings 004 and 005 (filed 2026-07-27).
 
-## The board (re-measured 2026-08-07, sow-lint 0.33.0)
+## The board (re-measured 2026-08-07, zeo 0.33.0)
 `profrodai/RULING-002 §3` defect (l) and `profrodai/RULING-003 §4` both record that
-`sow-lint --board` cannot see `projects/<project>/sow/` and reports zero streams here.
+`zeo --board` cannot see `projects/<project>/sow/` and reports zero streams here.
 ~~**That fact is now PARTIALLY FALSIFIED:** the board resolves both `profrod-site` streams
 by name, while the PROJECT count still reads `0`.~~ *(valid_to: 2026-08-07 — superseded;
 kept per §13 temporal-validity so no reader resurrects it.)* **NOW FULLY FALSIFIED:** the

@@ -121,7 +121,7 @@ NNN). Never overwrite a landed ruling.
 
 ## Before you file
 **HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag.
-- **After it lands, the asking stream sees it via `sow-lint --inbox <stream>`.** That is the
+- **After it lands, the asking stream sees it via `zeo --inbox <stream>`.** That is the
   delivery path - `requested_by` MUST name the file or the stream renders OPEN forever.
 - **Self-lint.** Run the linter on your own ruling before filing (section 5 SELF-LINT-BEFORE-YOU-
   FILE, binding - governance is NOT exempt). A ruling that fails its own linter is not filed.

@@ -23,7 +23,7 @@ UPSTREAM-SHA: 810882703e644f167b07c43f42b62473c35cc6087e9a11e02baa0bb154122699
 
 > **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing)** - synced 2026-07-17. FIXED-NAME INDEX (section 5 exception).
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as
-> STALE and re-sync. sow-lint grades this line automatically, with no flag.
+> STALE and re-sync. zeo grades this line automatically, with no flag.
 
 
 > **EXECUTION MODEL (RULING-206).** This document was written for the PASTE RELAY, where
@@ -45,19 +45,19 @@ this document explaining doctrine, it has rotted: cut it back to a pointer.
 
 ## 1a - THE VERBS YOU ACTUALLY USE
 **HOW to use the tool: `roles/TOOL-RUNBOOK.md`** - organised by the question you have, not by flag. (RULING-099 s4)
-`sow-lint --locate <your-stream>` WHERE you file and your NEXT n,
-derived from disk - run it FIRST and trust it over any spawn message - `sow-lint <your-sow>` self-lint before you file · `sow-lint --inbox <your-stream>` what you
-are waiting on and what was RULED for you · `sow-lint --board <path>` the fleet's shape.
+`zeo --locate <your-stream>` WHERE you file and your NEXT n,
+derived from disk - run it FIRST and trust it over any spawn message - `zeo <your-sow>` self-lint before you file · `zeo --inbox <your-stream>` what you
+are waiting on and what was RULED for you · `zeo --board <path>` the fleet's shape.
 You do not run --promote, --migrate or --backfill-project; those mutate the corpus.
 
 ## 1 - THE TOOL IS INSTALLED, AND SELF-LINTING COSTS ONE WORD
-`sow-lint` is a uv tool ON PATH (v0.5.0). No repo, no cd, no uv, NO FLAGS. From anywhere:
+`zeo` is a uv tool ON PATH (v0.5.0). No repo, no cd, no uv, NO FLAGS. From anywhere:
 
-    sow-lint <path-to-your-sow>
+    zeo <path-to-your-sow>
 
 It walks UP from that path to find claude-md/CLAUDE.md by itself. Section 5 s SELF-LINT-BEFORE-
 YOU-FILE is BINDING and it is now one word. It was not always: a stream (GUIDE-SWEEP) once hunted
-two repos for the linter, could not find it, and correctly filed `check: "none - sow-lint not
+two repos for the linter, could not find it, and correctly filed `check: "none - zeo not
 locatable"` rather than claim a lint it never ran. That was right behaviour and it should never
 have been necessary. The rule is now cheaper to follow than to skip. There is no excuse left.
 

@@ -58,15 +58,15 @@ SUSTAINABLE CADENCE. Work that reduces the operator's per-issue manual time is O
   002, 003 as of 2026-07-23). `learnings/<stream>/` at ROOT — a fleet-wide genre dir, never under a
   project. `claude-md/`, `roles/`, `authoring/`, `brand/`, `tools/`, `TOPOLOGY.md` at ROOT.
 
-`sow-lint` is a uv tool on PATH. Lint one file: `sow-lint <path>`.
+`zeo` is a uv tool on PATH. Lint one file: `zeo <path>`.
 
 ## 4 — THE BOARD IS PARTIALLY BLIND, AND IS NEVER EVIDENCE
 
 **CORRECTED 2026-07-27 (PROFROD Master); recorded in `profrodai/RULING-003` Amendment A1 §(b).**
 This section previously read *"THE BOARD IS BLIND TO YOU. DO NOT TRUST IT."* and asserted that
-`sow-lint --board` scans `<root>/<project>/sow/` at depth 1 and cannot see
+`zeo --board` scans `<root>/<project>/sow/` at depth 1 and cannot see
 `projects/<project>/sow/`. **That was true when written and is now FALSIFIED.** Measured
-2026-07-27, sow-lint 0.11.0, against this repo:
+2026-07-27, zeo 0.11.0, against this repo:
 
     2 streams across 0 projects · 0 open questions · 0 ruled-but-maybe-unread · 0 ungraded
     profrod-site  build      3  HELD     2026-07-27
@@ -359,7 +359,7 @@ which means before the first paying cohort. Not before teaching.
 
 **ADD:** read this section before §§4, 5, 6, 9, 10, 13 — they are dated prose and this supersedes
 them where they disagree.
-**ADD:** run `sow-lint --triage` and **check whether its report is TRUE** before deciding it is not
+**ADD:** run `zeo --triage` and **check whether its report is TRUE** before deciding it is not
 urgent. A standing signal that never changes stops being read — a full session passed with four
 reported open questions, **all of them already answered**, while a stream sat HELD for six days on a
 question ruled the same week (`RULING-031 §0`).

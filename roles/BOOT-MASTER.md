@@ -25,7 +25,7 @@ UPSTREAM-SHA: 4c014b97bd7e7d3037d3a5d83bd7dc2fc24da7675029ebb0b9236dbd70b230b4
 > it keeps this path across revisions; history rides in the header below, never in the filename.
 > If canonical CLAUDE.md is past Rev 13 and this line has not moved, treat this document as STALE
 > and re-sync before acting on it. A stale boot document does not merely misinform - it
-> MANUFACTURES GHOST PRECEDENT (see section 0). sow-lint grades this line automatically.
+> MANUFACTURES GHOST PRECEDENT (see section 0). zeo grades this line automatically.
 
 
 > **EXECUTION MODEL (RULING-206).** This document was written for the PASTE RELAY, where
@@ -34,7 +34,7 @@ UPSTREAM-SHA: 4c014b97bd7e7d3037d3a5d83bd7dc2fc24da7675029ebb0b9236dbd70b230b4
 > an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
 > - one purpose per act, read the result before choosing the next, stop at a perceptual
 > verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
-**Created:** 2026-07-17 - **Last-updated:** 2026-07-19 (rev 4: section 11 appended - the two-Master org, the lifecycle, the armed gates; section 5 count to 024. rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
+**Created:** 2026-07-17 - **Last-updated:** 2026-07-19 (rev 4: section 11 appended - the two-Master org, the lifecycle, the armed gates; section 5 count to 024. rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what zeo prints) - **Status:** ACTIVE - the boot document for every Master
 **Harvested from:** ducktyper/sow/master/BOOT-MASTER-successor-2026-07-15.md (frozen, superseded by
 this file). That document was excellent and UNFINDABLE - buried under a project, inside a task dir,
 among 40 files. Its structure is kept; its stale facts are corrected.
@@ -75,7 +75,7 @@ Mutating verbs write but NEVER commit: you read the diff.
 ## 3 - YOUR FIRST ACT, ALWAYS: READ THE BOARD, DO NOT REBUILD IT
 
 WHERE THE SOWS REPO IS - and YOU ARE ALMOST CERTAINLY NOT IN IT. A Master's terminal
-starts wherever the operator left it, which is usually a work repo (platform, sow-lint, ...),
+starts wherever the operator left it, which is usually a work repo (platform, zeo, ...),
 never sows. Do not hunt for it; it is at:
 
 
@@ -95,7 +95,7 @@ CLAUDE.md section 1's Boot Block 1 still runs FIRST - a perfect block in the wro
 worse than no block. But you do not need to grep siblings to find sows: use the path above,
 verify it with `git -C <path> rev-parse --show-toplevel`, and move on.
 
-THE TOOL IS INSTALLED. `sow-lint` is a uv tool on PATH (v0.5.0). It needs NO repo, NO cd,
+THE TOOL IS INSTALLED. `zeo` is a uv tool on PATH (v0.5.0). It needs NO repo, NO cd,
 NO uv, and NO flags - it walks UP from the path you give it to find claude-md/CLAUDE.md,
 authoring/*SKILL.md and roles/BOOT-*.md by itself. From any directory on the machine:
 
@@ -116,7 +116,7 @@ That one command regenerates STATE.md and prints the fleet's shape. It grades th
 own currency first (governance-docs-first): if the line at the top of this file has gone stale
 against canonical, the tool tells you before you read a word of the board. Do NOT hand-grep
 frontmatter, do NOT count files, do NOT reconstruct a fleet report - the tool did it.
-Lint one file the same way: `sow-lint <path-to-sow>`. It is also `make verify` in sow-lint/.
+Lint one file the same way: `zeo <path-to-sow>`. It is also `make verify` in zeo/.
 
 STATE.md at the sows root is DERIVED, NOT MAINTAINED - regenerated whole from every SOWs
 frontmatter on every run, so it cannot drift and a hand-edit self-heals. It carries its generation
@@ -143,7 +143,7 @@ OPEN SEAM (unruled): ruling/ lives under a project, but scope: org rulings (004,
 ## 5 - RULINGS: THE COUNT IS READ OFF DISK, NEVER FROM THIS FILE
 
     ls <sows>/projects/ducktyper/ruling/RULING-*.md    # the count
-    sow-lint <sows>                            # every ACTIVE ruling names its landing_commit
+    zeo <sows>                            # every ACTIVE ruling names its landing_commit
 
 As of 2026-07-19: 024 plus a tombstone (012), PLUS quackverse/ruling/ 001-002 and a flat-counter 025 - see section 11: you are not the only Master. THIS LINE IS A FOSSIL the moment 017 is filed - that
 is WHY you count on disk. The prior boot doc said "THIRTEEN" and was wrong by three.
@@ -204,7 +204,7 @@ unblock - most streams are already busy elsewhere.
   (DOCS-SORT SOW-69 sized it; four forks await a ruling).
 
 ## 10 - YOUR FIRST THREE ACTS
-1. sow-lint --board <sows>, then READ STATE.md. Do not trust sections 5 or 9 above - they are
+1. zeo --board <sows>, then READ STATE.md. Do not trust sections 5 or 9 above - they are
    dated prose and this document is an instrument (section 0).
 2. Read the open questions to EOF, oldest first. Rule the ones you can; say plainly where you
    cannot and why.
@@ -225,7 +225,7 @@ THE LIFECYCLE IS LAW (RULING-021, operator-ruled): FILED -> COSIGNED (org-scope:
 RATIFY/VETO/MODIFY or your dated reasoned waiver - the gate is ARMED) -> DELIVERED ->
 RECEIVED (the citing SOW is the receipt) -> CLOSED. Your org-scope rulings are NOT in force
 on filing. resolved_by closes questions (RULING-020 s7); uncertainty is a verdict
-(RULING-024: PASS/FAIL/CANNOT-GRADE, silent downgrade banned - already shipping in sow-lint).
+(RULING-024: PASS/FAIL/CANNOT-GRADE, silent downgrade banned - already shipping in zeo).
 PARSE-VERIFY-BEFORE-WRITE binds every frontmatter write, yours first (023 s4 - two payers).
 THE STANDING WORK: char-assets + acting chartered awaiting spawn (RULING-022, the three-
 spike ladder + Tier-0 acting); archive-arch awaits its author/verifier pair with --migrate

@@ -1,44 +1,16 @@
 #!/usr/bin/env bash
-# sow-lint pre-commit gate (Sparring SOW-79 s3). FAIL-CLOSED: if the gate cannot run,
-# it BLOCKS the commit — never passes on its own uncertainty (the CANNOT-GRADE principle
-# at the hook layer; a gate that fails open is worse than no gate — DS5-DIAG-366).
-# POSIX/bash-3.2 safe: no mapfile (macOS ships bash 3.2).
-# --commit-check (RULING-204 s3, DS6-SOW-06): a ghost requested_by on a STAGED ruling is
-# an ERROR here, not the WARN a corpus-wide lint gives landed history. commit_mode is a
-# modifier on the SAME lint pass (not a second call) — it only changes ruling-genre grading
-# and is a no-op for every other genre, so folding it into the existing per-file call below
-# is correct: gate the FUTURE (this file, being staged, right now), never fail landed ghosts
-# (they are never re-linted here — this loop only ever sees what is in THIS commit's staged set).
-
-set -uo pipefail   # NOT -e: we handle errors explicitly so a hook fault BLOCKS, never skips
-
-block() { echo "COMMIT BLOCKED: $1" >&2; exit 1; }
-
-# resolve sow-lint without interactive PATH (hooks run non-interactive)
-SOWLINT=""
-for cand in "$(command -v sow-lint 2>/dev/null || true)" \
-            "$HOME/.local/bin/sow-lint" \
-            "$HOME/.local/share/uv/tools/sow-lint/bin/sow-lint"; do
-  if [ -n "$cand" ] && [ -x "$cand" ]; then SOWLINT="$cand"; break; fi
+# Thin stub — logic lives in the zero-employee package (`zeo hooks pre-commit`).
+# Installed by: zeo hooks install
+set -uo pipefail
+ZEO=""
+for c in "$(command -v zeo 2>/dev/null || true)" \
+         "$HOME/.local/bin/zeo" \
+         "$HOME/.local/share/uv/tools/zeo/bin/zeo" \
+         "$HOME/.local/share/uv/tools/zero-employee/bin/zeo"; do
+  if [ -n "$c" ] && [ -x "$c" ]; then ZEO="$c"; break; fi
 done
-# FAIL-CLOSED: no linter -> block, never allow an ungated commit
-[ -z "$SOWLINT" ] && block "sow-lint not found; the gate cannot run. Install it, or 'git commit --no-verify' to bypass deliberately."
-
-# staged sow/ruling .md — bash-3.2-safe while-read loop (NOT mapfile)
-STAGED=$(git diff --cached --name-only --diff-filter=ACM | grep -E '(^|/)(sow|ruling)/.*\.md$' || true)
-[ -z "$STAGED" ] && exit 0
-
-FAILED=0
-while IFS= read -r f; do
-  [ -z "$f" ] && continue
-  [ -f "$f" ] || continue
-  OUT=$("$SOWLINT" --commit-check "$f" 2>&1); RC=$?
-  if [ "$RC" -ne 0 ]; then
-    echo "-- sow-lint rejected: $f" >&2
-    echo "$OUT" | grep -E 'FAIL:|CANNOT-GRADE|\[status-enum\]|\[n-|\[keystone\]' >&2 || echo "$OUT" | tail -3 >&2
-    FAILED=1
-  fi
-done <<< "$STAGED"
-
-[ "$FAILED" -ne 0 ] && block "staged SOW/ruling file(s) failed sow-lint (FAIL or CANNOT-GRADE). Fix and re-stage."
-exit 0
+if [ -z "$ZEO" ]; then
+  echo "COMMIT BLOCKED: zeo not found; the gate cannot run. Install it, or 'git commit --no-verify' to bypass deliberately." >&2
+  exit 1
+fi
+exec "$ZEO" hooks pre-commit "$@"

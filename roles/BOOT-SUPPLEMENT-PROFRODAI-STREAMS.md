@@ -74,7 +74,7 @@ exist (`RULING-014 §0`).
 Short by design. Everything not listed here is in `roles/BOOT-LITTLE-CLAUDE.md` and `CLAUDE.md`,
 which are current.
 
-- **`sow-lint` is a uv tool on PATH.** `sow-lint <path>` to grade one file; `sow-lint --board <root>`
+- **`zeo` is a uv tool on PATH.** `zeo <path>` to grade one file; `zeo --board <root>`
   for the board. **The board is navigation, never evidence** — and its project count still reads `0`
   by a known tool defect (`RULING-003` A1(b)). An empty or odd board row is not an empty corpus.
 - **A cross-corpus citation is written `<org-repo>@<path>`** — `profrodai/RULING-013 §1`. A bare
