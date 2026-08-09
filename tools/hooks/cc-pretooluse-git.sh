@@ -1,9 +1,6 @@
 #!/usr/bin/env bash
-# PreToolUse:Bash (RULING-206). Warns BEFORE a git commit/push runs.
-# PAID (c591b46): a bare `git commit` shipped 22 foreign staged renames under a directive's
-# message. PAID (18 ghosts): requested_by cited from memory, four by the seat that gated it.
-# ADVISORY, not blocking - the git pre-commit hook is the real gate and binds every commit
-# including the operator's. This surfaces the problem one step EARLIER, where it is cheapest.
+# PreToolUse:Bash — advisory warn before git commit/push (pathspec / multi-stream).
+# Installed by: zeo hooks install
 set -uo pipefail
 INPUT=$(cat 2>/dev/null || true)
 case "$INPUT" in

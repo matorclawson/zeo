@@ -1,11 +1,12 @@
-<!-- STREAM-INDEX:AUTO — regenerated WHOLE by sow-lint --stream-index, do not hand-edit -->
+<!-- STREAM-INDEX:AUTO — regenerated WHOLE by zeo --stream-index, do not hand-edit -->
 
-_Generated 2026-08-07 from `sows@7cea56b` — regenerated WHOLE on every run (RULING-208 s2), never hand-edited._
+_Generated 2026-08-09 from `sows@b40be47` — regenerated WHOLE on every run (doctrine), never hand-edited._
 
-**Navigation, not evidence** (RULING-208 s2). No SOW or ruling may cite a row here as proof of anything — walk the chain. A stream with no `path` is NOT-STARTED or AMBIGUOUS (see `candidates`); a `path` with no numbered SOW yet is CHARTERED-NOT-BEGUN.
+**Navigation, not evidence** (doctrine). No SOW or ruling may cite a row here as proof of anything — walk the chain. A stream with no `path` is NOT-STARTED or AMBIGUOUS (see `candidates`); a `path` with no numbered SOW yet is CHARTERED-NOT-BEGUN.
 
 | Stream id | Path | Project | Note |
 |---|---|---|---|
+| `GOV-MASTER` | `projects/governance-layer/sow/master` | governance-layer |  |
 | `LS-00` | `projects/ducktyper/sow/LS-00` | ducktyper |  |
 | `T-10` | `projects/ducktyper/sow/T-10` | ducktyper | pre-schema (matched by dirname, no `sow:` field on disk) |
 | `T-5` | `projects/ducktyper/sow/T-5` | ducktyper |  |
