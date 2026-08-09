@@ -1,6 +1,6 @@
 <!-- STREAM-INDEX:AUTO — regenerated WHOLE by sow-lint --stream-index, do not hand-edit -->
 
-_Generated 2026-08-08 from `sows@5c0b157` — regenerated WHOLE on every run (RULING-208 s2), never hand-edited._
+_Generated 2026-08-09 from `sows@98ad448` — regenerated WHOLE on every run (RULING-208 s2), never hand-edited._
 
 **Navigation, not evidence** (RULING-208 s2). No SOW or ruling may cite a row here as proof of anything — walk the chain. A stream with no `path` is NOT-STARTED or AMBIGUOUS (see `candidates`); a `path` with no numbered SOW yet is CHARTERED-NOT-BEGUN.
 
