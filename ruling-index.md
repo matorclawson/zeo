@@ -1,15 +1,15 @@
-<!-- RULING-INDEX:AUTO — regenerated WHOLE by sow-lint --ruling-index, do not hand-edit -->
+<!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RULING-216 s4, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-09 from `sows@e93d690` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
 
-**Navigation, not evidence** (RULING-208 s2's caveat, applied here per RULING-216 s4: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
+**Navigation, not evidence** (doctrine's caveat, applied here per doctrine: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
 | Integer | Path | Scope | Note |
 |---|---|---|---|
-| `001` | `projects/quackverse/ruling/RULING-001-push-scope-guard.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `001` | `projects/ducktyper/ruling/RULING-001-comic-primitives-coverchrome-white.md` | stream:arch-sep | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `002` | `projects/quackverse/ruling/RULING-002-shared-main-freshness.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `002` | `projects/ducktyper/ruling/RULING-002-directive-2-adjudication.md` | program:motion-grammar | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `001` | `projects/quackverse/ruling/RULING-001-push-scope-guard.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `001` | `projects/ducktyper/ruling/RULING-001-comic-primitives-coverchrome-white.md` | stream:arch-sep | multiple occupants (legal per-scope reuse, doctrine) |
+| `002` | `projects/quackverse/ruling/RULING-002-shared-main-freshness.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `002` | `projects/ducktyper/ruling/RULING-002-directive-2-adjudication.md` | program:motion-grammar | multiple occupants (legal per-scope reuse, doctrine) |
 | `003` | `projects/ducktyper/ruling/RULING-003-class-a-audit-f2.md` | program:motion-grammar |  |
 | `004` | `projects/ducktyper/ruling/RULING-004-ruling-structure-design.md` | org |  |
 | `005` | `projects/ducktyper/ruling/RULING-005-gold-set-doctrine.md` | org |  |
@@ -17,8 +17,8 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `007` | `projects/ducktyper/ruling/RULING-007-durability-push.md` | org |  |
 | `008` | `projects/ducktyper/ruling/RULING-008-sfx-architecture.md` | org |  |
 | `009` | `projects/ducktyper/ruling/RULING-009-motion-certification-bar.md` | org |  |
-| `010` | `projects/ducktyper/ruling/RULING-010-editorial-recon-charter.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `010` | `projects/ducktyper/ruling/RULING-010-rev-q-calls.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `010` | `projects/ducktyper/ruling/RULING-010-editorial-recon-charter.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `010` | `projects/ducktyper/ruling/RULING-010-rev-q-calls.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
 | `011` | `projects/ducktyper/ruling/RULING-011-voice-casting-round.md` | org |  |
 | `012` | `projects/ducktyper/ruling/RULING-012-void-lost-tombstone.md` | org |  |
 | `013` | `projects/ducktyper/ruling/RULING-013-ruling-worthiness-and-the-upward-fold.md` | org |  |
@@ -39,19 +39,19 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `028` | `ruling/RULING-028-cannot-grade-fleet-binding.md` | org |  |
 | `029` | `ruling/RULING-029-hook-mandate.md` | org |  |
 | `031` | `projects/ducktyper/ruling/RULING-031-merge-queue-live-serialization.md` | program:ducktyper-merge-queue |  |
-| `032` | `projects/governance-layer/ruling/RULING-032-stale-request-disposition.md` | stream:docs-sort |  |
+| `032` | `projects/zero-employee/ruling/RULING-032-stale-request-disposition.md` | stream:docs-sort |  |
 | `033` | `projects/ducktyper/ruling/RULING-033-ep01-critical-path.md` | program:ep01 |  |
 | `034` | `projects/quackverse/ruling/RULING-034-retire-qvllm-header-class.md` | project:quackverse |  |
 | `035` | `ruling/RULING-035-number-allocation.md` | org |  |
-| `036` | `ruling/RULING-036-quackverse-reconciliation.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `036` | `projects/ducktyper/ruling/RULING-036-voice-cast-sow-01-disposition.md` | stream:voice-cast | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `037` | `projects/governance-layer/ruling/RULING-037-sow01-byte-review.md` | stream:archive-arch | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `037` | `projects/ducktyper/ruling/RULING-037-casting-path-unification.md` | stream:voice-cast | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `036` | `ruling/RULING-036-quackverse-reconciliation.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `036` | `projects/ducktyper/ruling/RULING-036-voice-cast-sow-01-disposition.md` | stream:voice-cast | multiple occupants (legal per-scope reuse, doctrine) |
+| `037` | `projects/zero-employee/ruling/RULING-037-sow01-byte-review.md` | stream:archive-arch | multiple occupants (legal per-scope reuse, doctrine) |
+| `037` | `projects/ducktyper/ruling/RULING-037-casting-path-unification.md` | stream:voice-cast | multiple occupants (legal per-scope reuse, doctrine) |
 | `038` | `projects/ducktyper/ruling/RULING-038-arch-sep-7-occupation.md` | stream:arch-sep |  |
 | `039` | `ruling/RULING-039-036-collision-disposition.md` | org |  |
-| `040` | `projects/governance-layer/ruling/RULING-040-archive-arch-standdown.md` | stream:archive-arch |  |
-| `041` | `projects/quackverse/ruling/RULING-041-retire-annotate-generator.md` | project:quackverse | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `041` | `projects/governance-layer/ruling/RULING-041-sow06-byte-review.md` | stream:archive-arch | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `040` | `projects/zero-employee/ruling/RULING-040-archive-arch-standdown.md` | stream:archive-arch |  |
+| `041` | `projects/quackverse/ruling/RULING-041-retire-annotate-generator.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `041` | `projects/zero-employee/ruling/RULING-041-sow06-byte-review.md` | stream:archive-arch | multiple occupants (legal per-scope reuse, doctrine) |
 | `042` | `projects/quackverse/ruling/RULING-042-retire-annotate-generator.md` | project:quackverse |  |
 | `043` | `projects/ducktyper/ruling/RULING-043-ep01-sfx-and-render-path.md` | stream:ep01 |  |
 | `044` | `projects/ducktyper/ruling/RULING-044-llmals-gold-seed-adoption.md` | program:llmals-gold |  |
@@ -60,8 +60,8 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `047` | `ruling/RULING-047-counter-reconciliation.md` | org |  |
 | `048` | `ruling/RULING-048-stream-instruments-home.md` | program:stream-tooling |  |
 | `049` | `ruling/RULING-049-stream-instruments-home.md` | program:stream-tooling |  |
-| `050` | `projects/quackverse/ruling/RULING-050-mypy-cluster-dispositions.md` | project:quackverse | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `050` | `projects/ducktyper/ruling/RULING-050-font-fork-heavy-is-700.md` | stream:arch-sep | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `050` | `projects/quackverse/ruling/RULING-050-mypy-cluster-dispositions.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `050` | `projects/ducktyper/ruling/RULING-050-font-fork-heavy-is-700.md` | stream:arch-sep | multiple occupants (legal per-scope reuse, doctrine) |
 | `051` | `projects/ducktyper/ruling/RULING-051-ship-dispositions.md` | program:ep01-ship |  |
 | `052` | `ruling/RULING-052-terminal-state.md` | org |  |
 | `053` | `projects/ducktyper/ruling/RULING-053-engine-split-phase-0.md` | project:ducktyper |  |
@@ -70,8 +70,8 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `057` | `projects/ducktyper/ruling/RULING-057-tombstone.md` | project:ducktyper |  |
 | `058` | `projects/ducktyper/ruling/RULING-058-merge-session-opens.md` | project:ducktyper |  |
 | `059` | `ruling/RULING-059-seat-definition.md` | org |  |
-| `060` | `projects/governance-layer/ruling/RULING-060-triage-grant.md` | stream:ds-6 |  |
-| `061` | `projects/governance-layer/ruling/RULING-061-ds6-sow01-review.md` | stream:ds-6 |  |
+| `060` | `projects/zero-employee/ruling/RULING-060-triage-grant.md` | stream:ds-6 |  |
+| `061` | `projects/zero-employee/ruling/RULING-061-ds6-sow01-review.md` | stream:ds-6 |  |
 | `062` | `projects/ducktyper/ruling/RULING-062-moat-restatement-and-three-entity-separation.md` | org |  |
 | `063` | `ruling/RULING-063-open-row-sweep.md` | org |  |
 | `064` | `ruling/RULING-064-generated-artifacts-evidence.md` | org |  |
@@ -87,7 +87,7 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `074` | `projects/ducktyper/ruling/RULING-074-sfx-id-contract-sharpened.md` | stream:sfx-vault |  |
 | `075` | `ruling/RULING-075-standdown-discipline.md` | org |  |
 | `076` | `ruling/RULING-076-state-location.md` | org |  |
-| `077` | `projects/governance-layer/ruling/RULING-077-enforcement-checks.md` | stream:ds-6 |  |
+| `077` | `projects/zero-employee/ruling/RULING-077-enforcement-checks.md` | stream:ds-6 |  |
 | `078` | `ruling/RULING-078-stream-inbox.md` | org |  |
 | `079` | `projects/ducktyper/ruling/RULING-079-pixel-verdict-and-sb-wake.md` | project:ducktyper |  |
 | `080` | `projects/ducktyper/ruling/RULING-080-notation-lane-disposed.md` | project:ducktyper |  |
@@ -99,21 +99,21 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `090` | `projects/ducktyper/ruling/RULING-090-brand-sites-ship-as-repos-tenancy-is-engine-product.md` | org |  |
 | `091` | `projects/ducktyper/ruling/RULING-091-brand-neutral-package-clarification.md` | org |  |
 | `092` | `projects/ducktyper/ruling/RULING-092-git-recovery-is-a-mutation.md` | project:ducktyper |  |
-| `093` | `ruling/RULING-093-filename-seam.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `093` | `projects/ducktyper/ruling/RULING-093-main-carries-the-partition-broadcast.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `093` | `ruling/RULING-093-filename-seam.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `093` | `projects/ducktyper/ruling/RULING-093-main-carries-the-partition-broadcast.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
 | `094` | `projects/ducktyper/ruling/RULING-094-fleet-insurance-and-the-audit-gap.md` | project:ducktyper |  |
-| `095` | `ruling/RULING-095-conformance-predicate.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `095` | `projects/ducktyper/ruling/RULING-095-the-room-with-the-answer.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `096` | `ruling/RULING-096-fold-currency.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `096` | `projects/ducktyper/ruling/RULING-096-the-sidecar-is-measured-not-authored.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `097` | `ruling/RULING-097-doctrine-propagation.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `097` | `projects/ducktyper/ruling/RULING-097-scene-diversity-charter.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `098` | `ruling/RULING-098-genre-then-scope.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `098` | `projects/ducktyper/ruling/RULING-098-a-bubble-may-move-but-never-detaches.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `099` | `ruling/RULING-099-layout-resync.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `099` | `projects/ducktyper/ruling/RULING-099-the-episode-tree.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `100` | `ruling/RULING-100-proxy-audit.md` | org | multiple occupants (legal per-scope reuse, RULING-200 s2) |
-| `100` | `projects/ducktyper/ruling/RULING-100-the-density-lint-is-mispriced-in-coverage-not-thresholds.md` | project:ducktyper | multiple occupants (legal per-scope reuse, RULING-200 s2) |
+| `095` | `ruling/RULING-095-conformance-predicate.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `095` | `projects/ducktyper/ruling/RULING-095-the-room-with-the-answer.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `096` | `ruling/RULING-096-fold-currency.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `096` | `projects/ducktyper/ruling/RULING-096-the-sidecar-is-measured-not-authored.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `097` | `ruling/RULING-097-doctrine-propagation.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `097` | `projects/ducktyper/ruling/RULING-097-scene-diversity-charter.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `098` | `ruling/RULING-098-genre-then-scope.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `098` | `projects/ducktyper/ruling/RULING-098-a-bubble-may-move-but-never-detaches.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `099` | `ruling/RULING-099-layout-resync.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `099` | `projects/ducktyper/ruling/RULING-099-the-episode-tree.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `100` | `ruling/RULING-100-proxy-audit.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `100` | `projects/ducktyper/ruling/RULING-100-the-density-lint-is-mispriced-in-coverage-not-thresholds.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
 | `101` | `projects/ducktyper/ruling/RULING-101-props-are-a-peer-category.md` | project:ducktyper |  |
 | `102` | `projects/ducktyper/ruling/RULING-102-animated-variants-are-a-tagged-union.md` | project:ducktyper |  |
 | `103` | `projects/ducktyper/ruling/RULING-103-d6-was-executed-before-it-was-ruled.md` | project:ducktyper |  |
@@ -129,6 +129,7 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `112` | `projects/ducktyper/ruling/RULING-112-d2-was-reseated-not-abandoned.md` | project:ducktyper |  |
 | `113` | `projects/quackverse/ruling/RULING-113-the-guard-i-relayed-and-did-not-run.md` | project:quackverse |  |
 | `114` | `projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md` | project:ducktyper | MINT-PROVENANCE (kept this number): checked free at file time. 111 and 113 were both taken by the quackverse Master DURING this sessi... |
+| `115` | `projects/ducktyper/ruling/RULING-115-they-were-never-the-same-axis.md` | project:ducktyper | MINT-PROVENANCE (kept this number): checked free at file time; 111 and 113 were taken mid-session by the peer Master. See RULING-112 ... |
 | `200` | `ruling/RULING-200-namespace-band.md` | org |  |
 | `201` | `ruling/RULING-201-pipeline-seat.md` | org |  |
 | `202` | `ruling/RULING-202-controlling.md` | org |  |
@@ -148,5 +149,12 @@ _Generated 2026-08-07 from `sows@87c7367` — regenerated WHOLE on every run (RU
 | `215` | `ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md` | org |  |
 | `216` | `ruling/RULING-216-detect-and-survive-the-collision.md` | org |  |
 | `217` | `ruling/RULING-217-the-floor-measured-the-instrument.md` | org |  |
+| `218` | `ruling/RULING-218-the-instrument-carries-doctrine-across-the-airgap.md` | org |  |
+| `219` | `ruling/RULING-219-no-unbiased-estimate-exists.md` | org |  |
+| `220` | `ruling/RULING-220-an-instrument-names-the-state-it-read.md` | org |  |
+| `221` | `ruling/RULING-221-the-migration-took-the-worktrees-away.md` | org |  |
+| `222` | `ruling/RULING-222-a-seat-lists-what-binds-it.md` | org |  |
+| `223` | `ruling/RULING-223-platform-agnostic-taxonomy.md` | org |  |
+| `224` | `ruling/RULING-224-strict-inter-agent-handshake-protocol.md` | org |  |
 
 <!-- END RULING-INDEX -->
