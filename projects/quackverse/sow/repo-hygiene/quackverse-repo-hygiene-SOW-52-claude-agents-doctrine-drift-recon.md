@@ -175,6 +175,7 @@ ledger:
       required artifact. Recommend (b) unless a follow-on stream finds a real
       consumer (e.g. a non-Claude-Code agent harness that reads this specific path
       by convention) that (a) would then need to serve correctly instead."
+resolved_by: "ruling: 227"
 ---
 
 # SOW — Repo Hygiene — Rev 51 (n:52) — RULING-REQUESTED: `.claude`/`.agents` doctrine in quackverse names a dead binary (`sow-lint`) and carries an orphaned, wrong-valued `.agents/config.json`; recon complete, charter for a follow-on fix stream
