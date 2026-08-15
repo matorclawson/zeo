@@ -1,14 +1,14 @@
 ---
 sow: quackverse-contracts-media-fix
 project: quackverse
-rev: 1
+rev: 2
 n: 1
 schema_rev: 17
 created: 2026-08-15
 updated: 2026-08-15
-supersedes: none
+supersedes: 1
 status: SHIPPED
-lifecycle: EXECUTION
+lifecycle: DECISION-RECORD
 done_when: "pytest quack-core/tests/test_contracts --collect-only shows 0 errors"
 restaufwand: 0
 sow_repo: sovereignagents/org
@@ -25,18 +25,21 @@ ledger:
   - claim: sliced-clip-data-never-had-a-src-implementation-proven-by-full-history-search
     state: FINDING
     commit: quackverse@f4c9e717
+    gate: "git log --all --diff-filter=A -- '*contracts/capabilities/media*' '**/media.py'"
     check: "git log --all --diff-filter=A --name-only -- '*contracts/capabilities/media*' AND -- '**/media.py' both return zero hits for any quack_core.contracts.capabilities.media (or the earlier capability_models.media spelling) ever being added as a real file, across this repo's entire history. capabilities/__init__.py's own history (git log -p --follow) shows the `from quack_core.contracts.capabilities.media import (...)` block has ALWAYS been inside a commented-out triple-quoted string, never live code - confirmed back through its earliest ancestor commits (c9755c05/21a4e25a). contracts/__init__.py's own source comment states the intent explicitly: 'Media capability models below remain commented out to match __all__, which does not yet declare them stable.'"
   - claim: quackmedia-is-a-separate-uninwired-legacy-library-not-the-missing-contracts-module
     state: FINDING
+    gate: "grep -rln 'SlicedClipData|SliceVideoRequest|TranscribeRequest' quack-core/src (excluding contracts/, tests/)"
     commit: quackverse@f4c9e717
     check: "docs/legacy/quackmedia-video.md documents a standalone `quackmedia.video` library (slice_video, probe, extract_frames, read_frames) - a different package, filed under docs/legacy/, not quack_core.contracts. grep -rln for SlicedClipData/SliceVideoRequest/TranscribeRequest/etc across quack-core/src outside contracts/ and tests/ returns zero hits; registry.py's only match is a docstring example string 'quackmedia.slice_video' (core/registry.py:39), not a real call site. The contracts-layer media models were evidently planned as a future wrapper around quackmedia but the wrapper module itself was never written."
   - claim: media-test-classes-retired-per-ruling-118-standard-demo-tests-kept-collection-clean
     state: SHIPPED
     commit: quackverse@f4c9e717
+    gate: "pytest quack-core/tests/test_contracts --collect-only -q"
     check: "quack-core/tests/test_contracts/test_capabilities.py: TestTimeRange, TestSliceVideoModels, TestTranscribeModels (all three testing the never-built media models) deleted; TestDemoCapabilities (EchoRequest/VideoRefRequest - real, existing, passing) kept unchanged along with its supporting imports/fixtures. pytest quack-core/tests/test_contracts --collect-only -q: 59 tests collected, 0 errors (was 55 collected + 1 ImportError before). pytest quack-core/tests/test_contracts -q: 4 pre-existing failures in test_artifacts.py (missing fixtures/ directory, a file I did not touch, diff --stat confirms exactly one file changed) - unrelated to this fix, not regressed, not introduced. ruff on the touched file: 16 ANN201/E501 findings on origin/main's version -> 5 after (all on retained TestDemoCapabilities code + the pre-existing QV-LLM header banner line, byte-identical carryover, zero new findings) - net reduction, ANN*/E501 backlog itself is Cluster F's charter per RULING-228 s4, not addressed here. ruff format --check: clean. mypy invoked directly on the file aborts with the known pre-existing 'quack-core contains __init__.py but is not a valid Python package name' condition (RULING-117 s3's already-named Makefile-invocation issue, unrelated to my one-file edit, not attributable to this stream)."
 ---
 
-# SOW — Cluster D: `SlicedClipData` retired, not rewritten - the media capability surface was never built (SOW-01)
+# SOW — Cluster D: `SlicedClipData` retired, not rewritten - the media capability surface was never built (SOW-01, Rev 2)
 
 > **Authored against `schema_rev: 17`.** Stream `quackverse-contracts-media-fix` (brand new
 > chain, chartered by RULING-228 Cluster D) · seat little-Claude STREAM · DoD: resolve
@@ -44,6 +47,16 @@ ledger:
 > 'SlicedClipData' from 'quack_core.contracts'` collection error, sorting DELETE-vs-REWORK per
 > SOW-37/RULING-118's discipline, without touching the other four files in `test_contracts/`
 > or any other cluster's scope.
+
+> **Rev 2 note:** zeo's own commit-gate flagged Rev 1's `lifecycle: EXECUTION` as an invalid
+> genre enum on push (must be one of `DESIGN-MEMO | HANDOVER | SELF-CORRECTION | ESCALATION |
+> DECISION-RECORD | CLOSEOUT-RECORD | RECON`) and three ledger claims as missing `gate:`. This
+> revision fixes both — `lifecycle: DECISION-RECORD` (a disposition decision, executed), and a
+> `gate:` line naming the command each ledger claim's `check:` is a report against. No content,
+> disposition, or evidence changed; Rev 1 landed at `org@36d7c41` with the gate defect present
+> (WARN, not a hard block, so the commit still went through) — recorded here per doctrine's
+> append-don't-revert rather than silently overwritten, since Rev 1 was already pushed to
+> shared main before the defect was caught.
 
 ## A. First act, as ordered
 
