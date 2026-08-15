@@ -208,6 +208,7 @@ ledger:
   - claim: excluded-territory-respected-zero-touches-outside-charter
     state: FINDING
     commit: DERIVE-AT-COMMIT
+    gate: "git diff --stat; git -C ../fs-internals-fix diff --stat origin/main"
     check: "Confirmed via `git diff --stat` that exactly 5 files changed,
       matching the 5 findings above -- none inside the spawn brief's excluded
       list (test_cli/, test_fs/, test_paths/,
