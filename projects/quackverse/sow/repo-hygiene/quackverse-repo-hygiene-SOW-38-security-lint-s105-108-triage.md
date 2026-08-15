@@ -1,12 +1,12 @@
 ---
 sow: quackverse-repo-hygiene
 project: quackverse
-rev: 36
-n: 37
+rev: 37
+n: 38
 schema_rev: 17
 created: 2026-08-15
 updated: 2026-08-15
-supersedes: 36
+supersedes: 37
 status: SHIPPED
 lifecycle: DECISION-RECORD
 issue_first: true
@@ -318,7 +318,9 @@ never `main`, never a merge, never a rebase).
 
 ## Self-lint
 
-Run before filing: `PYTHONPATH=src /Users/rodbot/code/zeroemployeeorg/sow-lint/.venv/bin/python -m sow_lint.cli /Users/rodbot/code/zeroemployeeorg/org/projects/quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-37-security-lint-s105-108-triage.md` — result recorded below this line once run.
+Run before filing: `PYTHONPATH=src /Users/rodbot/code/zeroemployeeorg/sow-lint/.venv/bin/python -m sow_lint.cli /Users/rodbot/code/zeroemployeeorg/org/projects/quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-38-security-lint-s105-108-triage.md` — result recorded below this line once run.
+
+**Renumbered from n:37/rev:36/supersedes:36 to n:38/rev:37/supersedes:37 by Master** — a same-window filing race with the sibling `test-tools-output-handler` stream produced two files both claiming n:37/rev:36 (the test-tools file landed first at `8a3d6ea`, this file 52 seconds later at `f630dca`). Per this session's own precedent for the identical class of collision (RULING-117's renumbering after a cross-project RULING-116 race), the later-landed file is renumbered onto the true tail rather than both standing. Content otherwise unchanged from what the stream filed and self-linted.
 
 `done_when` predicate run live both ways before filing, per RULING-109 A1: success path (this
 worktree, current state) prints `DONE_WHEN: PASS` and exits 0; failure path (checked against a
