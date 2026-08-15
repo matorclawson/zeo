@@ -139,6 +139,7 @@ ledger:
       26 fail / 5 pass (the 5 being this stream's own test_imports.py); the 26
       failures span mixins/test_env_init.py and mixins/test_lifecycle.py, same root
       disease, lower severity (fail, not collection-abort)."
+resolved_by: "ruling: 226"
 ---
 
 # SOW — Repo Hygiene — Rev 36 (n:37) — RULING-REQUESTED: six-file output_handler.py scope fixed and green; three sibling files independently broken on the same undeclared architecture drift, directory-wide collection still not reached
