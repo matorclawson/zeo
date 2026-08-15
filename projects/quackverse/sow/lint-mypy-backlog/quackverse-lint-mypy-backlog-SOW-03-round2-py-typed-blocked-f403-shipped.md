@@ -8,6 +8,7 @@ created: 2026-08-15
 updated: 2026-08-15
 supersedes: 2
 status: RULING-REQUESTED
+resolved_by: "ruling: 230"
 lifecycle: DECISION-RECORD
 issue_first: true
 requested_by: "quackverse-lint-mypy-backlog-SOW-02-round1-closeout-round2-seed.md (2026-08-15), same RULING-228 Cluster F provenance -- this rev executes SOW-02's next_three_acts"
