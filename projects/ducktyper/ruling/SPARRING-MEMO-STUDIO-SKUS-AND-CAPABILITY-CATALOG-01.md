@@ -10,6 +10,7 @@ status: ACTIVE
 answers: "operator consult 2026-08-15: CLI integration into the studio, the tweet-video fast path, and the capability iceberg"
 cites: ["CLAUDE.md Rev 17 trigger (a capability nobody is told about is a capability the fleet does not have)", "SPARRING-MEMO-COMPOSITION-CANVAS-01", "SPARRING-DIRECTIVE-DUCKTYPER-MULTITARGET-DERIVATION", "SPARRING-CENSUS-COMPLETION-SYNC-CLASS-2026-08-04", "MASTER-FINDING-01 (the hand-written fleet report that never landed)"]
 landing_commit: self
+resolved_by: RULING-116
 ---
 # SPARRING MEMO — STUDIO SKUS AND THE CAPABILITY CATALOG (the iceberg gets a census)
 
