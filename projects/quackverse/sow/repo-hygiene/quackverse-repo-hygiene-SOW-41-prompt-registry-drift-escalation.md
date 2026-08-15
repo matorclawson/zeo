@@ -154,6 +154,7 @@ ledger:
       -sb in the worktree at filing time: clean, branch even with origin/main at dd3d8757) --
       confirmed rather than asserted, since committing a cosmetic no-op and calling it
       progress is the exact failure mode this finding is naming."
+resolved_by: "ruling: 118"
 ---
 
 # SOW — Repo Hygiene — Rev 40 (n:41) — RULING-REQUESTED: `test_prompt/` targets a fully replaced architecture, not a stale import path; escalating rather than guessing at a design call
