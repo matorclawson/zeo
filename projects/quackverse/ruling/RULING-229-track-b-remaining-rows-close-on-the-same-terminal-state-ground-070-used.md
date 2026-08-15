@@ -1,17 +1,17 @@
 ---
 ruling: "229"
-title: "Track B's four remaining OPEN rows (SOW-4, SOW-5, SOW-7, SOW-9) close moot-superseded-by-events - the stream merged, certified, and filed its own CLOSEOUT-RECORD (SOW-11/Rev-10) four days after RULING-070 answered its live fork and closed its siblings, and RULING-070 never circled back to close Track B's own rows"
+title: "Track B's three remaining un-cited OPEN rows (SOW-4, SOW-5, SOW-9) close moot-superseded-by-events - the stream merged, certified, and filed its own CLOSEOUT-RECORD (SOW-11/Rev-10) four days after RULING-070 answered its live fork and closed its siblings; SOW-7 already cites RULING-070 correctly and is unchanged by this ruling"
 authority: master
 scope: project:quackverse
 status: ACTIVE
 supersedes:
-requested_by: "board audit (quackverse Master, 2026-08-15) - STATE.md still lists quackverse-track-B SOW-4/5/7/9 as OPEN five weeks after the stream went offline; not a fresh SOW's ask, the honest provenance is a stale-row finding during oldest-first triage, per RULING-228's own precedent (s0) for operator/board-driven charters"
+requested_by: "operator (board audit, quackverse Master, 2026-08-15 - STATE.md still listed quackverse-track-B SOW-4/5/9 as OPEN five weeks after the stream went offline; not a fresh SOW's ask, same provenance class RULING-228 used for an operator/board-driven charter)"
 created: 2026-08-15
 updated: 2026-08-15
 landing_commit: self
 binds: [quackverse-track-B]
 genre: ruling
-conformance: "STATE.md's next regeneration shows zero OPEN rows for quackverse-track-B; a reader who finds SOW-4/5/7/9 via the chain sees this ruling's citation, not a live fence"
+conformance: "STATE.md's next regeneration shows zero OPEN rows for quackverse-track-B; a reader who finds SOW-4/5/9 via the chain sees this ruling's citation, not a live fence. SOW-4/5/9 are pre-schema-11 CLOSEOUT-adjacent records (Track B itself closed at SOW-11) and are intentionally NOT hand-edited to add a resolved_by back-citation, per this corpus's own rule that a closed, offline stream's historical SOWs are not reopened for schema-conformance edits (RULING-070 set this precedent: it closed Track A/C's rows the same way, citing them from the ruling side only, never touching the old SOW files)"
 cosign: "project-scope, Master-final (RULING-021 s1). Touches no org field, no other project's counter."
 ---
 
@@ -58,14 +58,14 @@ merged and certified. **Closing on terminal state**, same as RULING-070 §2/§3:
 merged, closed-out stream has no live fork left to fence, regardless of whether the
 in-chat resolution was ever back-filled as a numbered ruling.
 
-## 2 - SOW-7: `resolved_by` already points at RULING-070; the row itself just never flipped
+## 2 - SOW-7: out of scope here, already correctly closed by RULING-070 itself
 
 SOW-7's own frontmatter already carries `resolved_by: "ruling: RULING-070"` with a note
-confirming §1 ruled its fork on the merits. This row is not actually a gap in substance —
-it is a gap in the board's own OPEN/ANSWERED matcher, which is navigation, not evidence
-(`STATE.md`'s own header). Named here explicitly so the next board regeneration has a
-ruling to point at if the matcher still doesn't pick up the frontmatter reference on its
-own.
+confirming §1 ruled its fork on the merits. This ruling does NOT re-cite or re-close SOW-7
+— it is not one of the three rows in `requested_by` above. It is named here only as an
+observation: if SOW-7 still shows OPEN on a fresh board regeneration despite already
+carrying a correctly-formed `resolved_by`, that is a board-matcher gap independent of
+anything this ruling does, not a substance gap this ruling needs to fix.
 
 ## 3 - SOW-9: the ratification ask is answered by SOW-11's own existence
 
