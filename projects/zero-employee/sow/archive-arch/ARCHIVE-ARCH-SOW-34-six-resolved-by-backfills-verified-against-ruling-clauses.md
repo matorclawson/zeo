@@ -1,6 +1,6 @@
 ---
 sow: archive-arch
-project: governance-layer
+project: zero-employee
 rev: 34
 n: 34
 schema_rev: 17
@@ -23,7 +23,8 @@ last_head_work_repo: 391759f1cbbe51bc4ede25afc717fc01809ba2de
 issue_first: true
 requested_by: "MASTER COMMISSION 2026-08-07 (coordinator message, 'SCOPE: SIX resolved_by BACKFILLS', commissioning a mechanical repair on archive-arch#19/#20/#22/#23/#25/#32's OPEN inbox rows)"
 done_when: "sow-lint --inbox archive-arch shows 0 truly open and all six of SOW-19/20/22/23/25/32 under RESOLVED with a verified resolver -> MET, see §2"
-restaufwand: 1   # SOW-25's ask 2 (probe-naming) stays a genuinely open item for Master, carried forward per §3 - not ruled here, not backfilled as closed
+restaufwand: 0   # DISCHARGED 2026-08-16: RULING-259 answers SOW-25 ask 2 - genre-visibility-probe.py IS DS-6's acceptance evidence for RULING-210 item 2, run (after a stale sow-lint->zeo binary rename) and PASS confirmed
+resolved_by: "ruling: RULING-259"
 ledger:
   - claim: SIX-RESOLVED-BY-CITATIONS-BACKFILLED-EACH-VERIFIED-AGAINST-THE-RULINGS-OWN-BYTES-BEFORE-WRITING
     state: SHIPPED

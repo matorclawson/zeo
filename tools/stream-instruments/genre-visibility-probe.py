@@ -46,7 +46,7 @@ CASES = [
 
 
 def lint(path):
-    r = subprocess.run(["sow-lint", str(path)], capture_output=True, text=True, timeout=120)
+    r = subprocess.run(["zeo", str(path)], capture_output=True, text=True, timeout=120)
     return (r.stdout or "") + (r.stderr or "")
 
 
