@@ -3,7 +3,8 @@ intake: 2026-08-07-a-seat-sees-only-what-binds-it
 project: zero-employee
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: PROMOTED
+resolved_by: "ruling: RULING-222"
 ---
 WHAT: a ducktyper seat reads ducktyper's doctrine and the fleet's, and nothing of quackverse's.
 Airgapped by default, at READ time.

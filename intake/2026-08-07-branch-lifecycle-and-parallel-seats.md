@@ -3,7 +3,7 @@ intake: 2026-08-07-branch-lifecycle-and-parallel-seats
 project: org
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: PROMOTED
 resolved_by: "ruling: RULING-251"
 ---
 WHAT: a branch lifecycle policy with hard gates, and a policy for multiple subagent
