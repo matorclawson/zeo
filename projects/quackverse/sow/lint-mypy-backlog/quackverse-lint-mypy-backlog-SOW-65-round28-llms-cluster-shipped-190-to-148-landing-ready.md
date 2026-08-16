@@ -238,9 +238,9 @@ ledger:
 genre: sow
 ---
 
-# SOW — lint-mypy-backlog — Rev 59 (n:64) — round 28 "llms" cluster shipped, 190 to 148, landing-ready
+# SOW — lint-mypy-backlog — Rev 60 (n:65) — round 28 "llms" cluster shipped, 190 to 148, landing-ready
 
-**Created:** 2026-08-17 — **Status:** HANDOVER — **Lifecycle:** HANDOVER — **Supersedes:** Rev 58 (n:63, sibling round28 google-drive cluster, filed concurrently by a different stream in the same fan-out)
+**Created:** 2026-08-17 — **Status:** HANDOVER — **Lifecycle:** HANDOVER — **Supersedes:** Rev 59 (n:64, a sibling stream's own round27-1b collision-correction SOW, filed concurrently while this stream was still working — this stream's own first attempt at filing also independently minted n:64 for a different filename before re-checking the inbox caught the collision; renumbered to n:65 per this chain's own established mint-collision discipline, RULING-274 s5)
 
 ## 0 — orientation: one of several parallel, file-disjoint round28 streams
 
