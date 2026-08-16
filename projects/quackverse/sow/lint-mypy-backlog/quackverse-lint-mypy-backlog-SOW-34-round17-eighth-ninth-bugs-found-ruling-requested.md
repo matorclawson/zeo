@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 33
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: RULING-245
 lifecycle: DECISION-RECORD
 issue_first: true
 requested_by: "self, round 17, live evidence gathered this session"
