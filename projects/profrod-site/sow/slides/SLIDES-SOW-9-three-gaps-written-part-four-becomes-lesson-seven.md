@@ -20,7 +20,8 @@ last_head_sow_repo: 765779359e3a3f487300cebe8b1b261960b1e007
 last_head_work_repo: d1db7bb89716d31a9ac116ecb8f6d938da270038
 issue_first: true
 done_when: "grep -o '\"claude-code-for-business\"' /Users/rodbot/code/profrodai/profrod-site-slides/.content-collections/generated/allCourseLessons.js | wc -l -> 7 AND cd /Users/rodbot/code/profrodai/profrod-site-slides && make verify -> ends '✓ verify complete — safe to deploy'"
-restaufwand: 1
+restaufwand: 0   # CORRECTED 2026-08-16: the "one item" (Master review + merge ritual) is not pending, it DID happen - RULING-045 confirms the merge landed (commit 2c4e73a) via a git merge that executed despite being on the deny list (see RULING-045/RULING-200). Separately, and independently sufficient to close this: course-migration (SOW-5, landed 6648382, same day) deleted this exact content (07-how-the-pros-make-it-bulletproof.md) and replaced it with a fresh, differently-authored 10-lesson course. Nothing here is still owed.
+resolved_by: "ruling: RULING-045"   # sanctioned frontmatter-only write (RULING-014 s1 class): RULING-045 records the merge this SOW's restaufwand was waiting on
 ledger:
   - claim: three-content-gaps-written
     state: SHIPPED
