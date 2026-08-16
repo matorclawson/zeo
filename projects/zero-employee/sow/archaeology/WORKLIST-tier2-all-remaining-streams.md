@@ -81,6 +81,21 @@ never read the whole dir as one chain unless confirmed single-identity):
 - [ ] quackverse/lint-mypy-backlog (commits landing minutes before this check, round 17+ live)
 - [ ] quackverse/coverage-90 (SOW-11 landed same window, RULING-246 fallout still active)
 
+## Full-board sweep after batch 17 (77 streams via zeo --board) — two genuine gaps found
+Every project/stream not already covered by DARK-tier batches 1-6 or tier-2 batches 7-17 was
+cross-checked against the live board. Confirmed already-covered (recon+stub exist on disk,
+false alarms from board staleness/locate bugs): editorial-recon (commit d0bde1d today),
+cosmovitral, openclawdaily/daily, quackresearch/research (all part of original DARK batches).
+GOV-MASTER (org-level, CLOSEOUT 2026-08-08) is distinct from gov-master (RULING-REQUESTED,
+deliberately deferred, not this program's business) — GOV-MASTER itself was not separately
+checked, follow up if time allows.
+
+## In flight (batch 18)
+- [ ] notation-reconcile (ducktyper, 2 files, last touch 2026-07-14 — genuine gap, missed by
+      every prior batch)
+- [ ] sa-site (ducktyper, 2 files, SHIPPED, last touch 2026-07-26 — genuine gap, missed by
+      every prior batch)
+
 ## Large — save for a dedicated batch, high concurrency risk (peer session very active)
 - [ ] GOV-MASTER / gov-master shared dir (zero-employee, ~19 files, scope carefully — two
       distinct stream ids in one dir)
