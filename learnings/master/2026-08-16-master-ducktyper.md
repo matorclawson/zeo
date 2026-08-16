@@ -102,3 +102,48 @@
     this seat verified before the false claim reached a filed SOW. Same
     short-window class as the count-is-not-a-set entry filed hours earlier
     in this file - the lesson's author was its next payer.
+
+- date: 2026-08-16
+  stream: master
+  sow-ref: projects/ducktyper/ruling/RULING-270-landing-authority-moved-to-the-trunk-guard.md
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    In a checkout three Masters share, `git add` and `git commit` must be ONE
+    call. The staging index is shared state, not private scratch - a sibling
+    seat running `commit -a` between your add and your commit carries your
+    files into ITS commit, under ITS message. Explicit pathspec protects you
+    from staging someone else's files; it does not protect your staged files
+    from someone else.
+  ground: >
+    This seat staged RULING-270 and RULING-269's A2 amendment with an explicit
+    two-path `git add`, then committed in a separate call. The commit returned
+    "no changes added to commit" - a sibling Master had committed in between,
+    and both files landed inside f9e924c, whose message reads "RULING-271: mint
+    collisions reconcile forward, never by renumbering" and does not mention
+    either file. Content verified intact at HEAD (121 lines, A2 present) and
+    pushed, so nothing was lost - but a reader of git log will find RULING-270
+    filed under an unrelated subject, and no force-push exists to fix it. The
+    landing_commit field was amended to the real hash instead; append, never
+    revert.
+
+- date: 2026-08-16
+  stream: master
+  sow-ref: projects/ducktyper/ruling/RULING-270-landing-authority-moved-to-the-trunk-guard.md
+  kind: doctrine-candidate
+  genre: learnings
+  lesson: >
+    When an operator turns a knob a ruling named, re-derive what the knob DID -
+    never assume it produced the outcome the ruling predicted. A permission
+    lifted and a permission MOVED look identical in the deny array's diff and
+    are opposite in effect.
+  ground: >
+    RULING-269 §2 named exactly two exits from the merge-deny knob, both of
+    which assumed the glob was the last obstacle. The operator lifted the glob
+    at bd60591b and, in the same commit, moved trunk protection into a
+    semantic PreToolUse hook. Reading settings.json alone would have concluded
+    "knob open, run the ritual". Three probes said otherwise: merge on trunk
+    DENIED, merge on an own branch reached git's own usage error, push to main
+    DENIED. The middle probe is the only one that proves anything positive - a
+    denial proves a denial, but only the tool's OWN error message proves the
+    command got past the guard.

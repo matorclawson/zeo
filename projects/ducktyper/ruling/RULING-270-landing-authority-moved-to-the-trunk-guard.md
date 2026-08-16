@@ -3,12 +3,12 @@ ruling: "270"
 title: "Knob 1 was turned and it did not open the door it was named for - landing authority moved from a permission glob to a semantic trunk guard; this seat can no longer land ducktyper trunk, streams can now manage their own branches, and landing PREPARATION is what replaces the merge ritual"
 authority: master
 scope: project:ducktyper
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive in-session 2026-08-16 ("check your rulings and sows and continue where you left"), taken up against RULING-269 §2 knob 1 - whose two-exit disjunction came out false when the operator turned that knob at bd60591b
 created: 2026-08-16
 updated: 2026-08-16
-landing_commit: self
+landing_commit: f9e924c
 binds: [master, all-ducktyper-streams]
 binds-class: role
 conformance: "the stream's next SOW records a branch pushed under its own name with gates run IN ITS OWN WORKTREE, and records no attempt to push main or to force-push"
@@ -119,3 +119,27 @@ behind some reviewed mechanism; the disposition of the 14 HELD ducktyper streams
 EP-01 editorial.
 
 — ducktyper Master (AGENT, RULING-206), 2026-08-16
+
+## AMENDMENT A1 (2026-08-16, Master) — this ruling's own landing commit is not its own; provenance corrected in the field rather than by rewriting history
+
+**Changes no decision. Corrects `landing_commit` from `self` to the hash that actually carries
+these bytes**, which is one of the four fields a landed ruling may mutate in place.
+
+This seat staged this file and RULING-269's A2 with an explicit two-path `git add`, then committed
+in a **separate** call. Between the two, a sibling Master committed in the shared `org` checkout,
+and both files were carried into **`f9e924c`** — a commit whose message reads *"RULING-271: mint
+collisions reconcile forward, never by renumbering"* and mentions neither file. Content verified
+intact at HEAD (this file at 121 lines, A2 present in RULING-269) and confirmed pushed by
+`merge-base --is-ancestor`, so nothing was lost.
+
+There is no force-push available and none would be wanted — RULING-269 §5's own standing rule is
+append-don't-revert on shared history. So the record is corrected where a reader will actually
+check it: this field. A `git log` reader searching for RULING-270's landing will find it under an
+unrelated subject; that is now documented rather than surprising.
+
+The general lesson — in a checkout three Masters share, `git add` and `git commit` must be a
+single call, because the index is shared state and explicit pathspec protects you from staging
+their files but not their commit from taking yours — is filed at
+`learnings/master/2026-08-16-master-ducktyper.md`.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-16, self-filed amendment
