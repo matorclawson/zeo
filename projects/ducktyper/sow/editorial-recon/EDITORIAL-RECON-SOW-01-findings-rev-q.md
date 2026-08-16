@@ -7,7 +7,8 @@ project: ducktyper
 created: 2026-07-15
 updated: 2026-07-15
 supersedes: p
-status: RULING-REQUESTED       # Master: re-price the gate-CLI increment + route the sophisticated-episode charter
+status: SUPERSEDED             # terminal (Rev 16 s5): superseded by rev-r AND its three calls are answered by RULING-010 + A1 + A2
+resolved_by: "ruling: RULING-010"   # sanctioned frontmatter-only write (RULING-014 s1 / DOCS-SORT-SOW-74 D.1 / 4a3870d rev-p precedent) - RULING-010 (+A1 2026-07-16, +A2 re-affirmation) ruled all three calls: (a) the sophisticated episode IS EP 01, operator-briefed, budget-blind; (b) gate-CLI increment HELD, re-priced at EP 01's cold lint; (c) budgets WAIT for a real corpus. rev-r acknowledged at bytes (ED-RULING-04) and A2(iii) recorded ANSWERED-UNACKNOWLEDGED closed at rev-r. This is the receipt on the file the awaiting-ruling detector keys on (status: RULING-REQUESTED lived HERE); RULING-010's requested_by names a dir + prose, not this file, which is why the board rendered OPEN for a month
 lifecycle: RECON               # genre: a census result — verified observations, no code written this rev
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
