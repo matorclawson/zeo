@@ -7,7 +7,7 @@ schema_rev: 17
 created: 2026-08-16
 updated: 2026-08-16
 supersedes: none
-lifecycle: EXECUTION-RECORD
+lifecycle: DECISION-RECORD
 requested_by: "ruling: RULING-050, finding: COURSE-MIGRATION-SOW-8"
 sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
