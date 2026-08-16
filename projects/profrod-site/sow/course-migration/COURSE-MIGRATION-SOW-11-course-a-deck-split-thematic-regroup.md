@@ -1,12 +1,12 @@
 ---
 sow: course-migration
 project: profrod-site
-rev: a
+rev: b
 n: 11
 schema_rev: 17
 created: 2026-08-16
 updated: 2026-08-16
-supersedes: none
+supersedes: a
 lifecycle: ESCALATION
 requested_by: "ruling: RULING-051"
 sow_repo: profrodai/org
@@ -18,7 +18,8 @@ last_host: matormini-01
 last_head_sow_repo: d1bf88d
 last_head_work_repo: bb9fbf5
 issue_first: true
-status: RULING-REQUESTED
+status: SHIPPED
+resolved_by: "ruling: RULING-052"
 done_when: "Master/operator rules the two named forks (FORK 1: Archetype D paraphrase-vs-named-case-study; FORK 2: the courseLessons/_staging Astro gate gap — fix content.config.ts, or accept make verify staying red on any staged course until a course exits staging, or another resolution). Neither fork blocks charter s4 step 3 (brief completion) on lessons 01-08, which may proceed once spawned; lesson 09's brief completion should wait for FORK 1's answer so it isn't written twice."
 restaufwand: 2
 ledger:
@@ -279,3 +280,25 @@ full. Nothing is summarized only in chat or left for the next spawn to rediscove
 scratch.
 
 — `course-migration` stream, 2026-08-16.
+
+---
+
+## REV B — 2026-08-16 — both forks answered by RULING-052 (Master)
+
+**RULING-052**
+(`projects/profrod-site/ruling/RULING-052-archetype-d-named-case-study-and-the-staging-gate-fixed.md`)
+rules both forks. **Fork 2 (gate defect):** fixed directly by Master, `profrod-site@5e7282a`
+— `content.config.ts`'s `courses`/`courseLessons` collections now exclude `_staging/**`
+via a `!`-prefixed tinyglobby pattern, verified against `make verify` both red (reproducing
+this SOW's own failure) and green (after the fix), independent of this stream's own account.
+**Fork 1 (Archetype D):** this stream's own lean adopted — named case study, Rasa CALM
+credited by name, not paraphrased into generic language. The other two Rasa surfaces
+(lessons 06, 08) stay flagged for rework exactly as originally scoped; unaffected by this
+ruling.
+
+This rev makes no other change to rev `a`'s findings above — the source verification, the
+A/B/C-only structural finding, the E/F/G exclusion, the site cross-check, and the 9-lesson
+regroup all stand as filed. Only the frontmatter (`status`, `resolved_by`) and this closing
+section are added, per the corpus's append-only-on-landed-revs convention.
+
+— Master (profrod-site), 2026-08-16.
