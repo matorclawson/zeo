@@ -8,6 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 27
 status: SHIPPED
+resolved_by: "ruling: 239"
 lifecycle: DECISION-RECORD
 issue_first: true
 sow_repo: sovereignagents/org
