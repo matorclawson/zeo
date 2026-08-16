@@ -3,7 +3,8 @@ intake: 2026-08-07-schema-and-classA-migration
 project: zero-employee
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: PROMOTED
+resolved_by: "ruling: RULING-212"
 ---
 WHAT: finish the corpus migration. Two halves, deliberately separate: (a) lift ~270 files
 carrying a stale schema_rev to 17, (b) write frontmatter into the ~357 Class-A files that
