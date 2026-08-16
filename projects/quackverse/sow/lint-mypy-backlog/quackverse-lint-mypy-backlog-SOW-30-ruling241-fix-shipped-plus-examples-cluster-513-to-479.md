@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 29
 status: RULING-REQUESTED
-resolved_by: "ruling: 241"
+resolved_by: "ruling: 242"
 lifecycle: DECISION-RECORD
 issue_first: true
 sow_repo: sovereignagents/org
