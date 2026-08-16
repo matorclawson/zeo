@@ -36,10 +36,10 @@ never read the whole dir as one chain unless confirmed single-identity):
 - [x] quackverse/track-c (6 files)
 - [x] quackverse/test-fix-paths-plugins (1 file)
 
-## In flight (batch 13)
-- [ ] quackverse/track-a (22 files, HANDOVER, old date — confirmed no recent activity before spawn)
-- [ ] spoken-bubble (ducktyper, 13 files, status DESIGN — fact-finder instructed RECON-only,
-      abort if live-session risk detected)
+## DONE (batch 13)
+- [x] quackverse/track-a (22 files → 23, SOW-40 filed, locate-latest picker bug + merge-citation
+      mismatch found)
+- [x] spoken-bubble (ducktyper, 13 files → 14, SOW-14 filed, closed-then-reopened arc confirmed)
 
 ## DEFERRED — confirmed live concurrent session, do not race (batch 13 attempt)
 - [ ] quackverse/coverage-90 (11 files) — fact-finder STOPPED per its own instructions. Found:
@@ -51,6 +51,11 @@ never read the whole dir as one chain unless confirmed single-identity):
       before the fact-finder's own recency check at 16:09:27). Re-attempt only after a fresh
       `git log --diff-filter=A --date=iso -- projects/quackverse/sow/coverage-90/` shows no adds in
       the last several minutes, AND after Master rules which SOW-10 is canonical.
+
+## DONE (batch 14)
+- [x] ds-6 (zero-employee, 27 files → 25 numbered, SOW-25 filed, migration-DoD-pivoted-twice finding)
+- [x] archive-arch (zero-employee, 35 files, SOW-35 filed, SHIPPED-scope-mismatch + RULING-219 gap)
+- [x] sfx-vault (ducktyper, 24 files → 24, SOW-24 filed, three-way-sync-invisible-to-inbox finding)
 
 ## Large — save for a dedicated batch, high concurrency risk (peer session very active)
 - [ ] GOV-MASTER / gov-master shared dir (zero-employee, ~19 files, scope carefully — two
