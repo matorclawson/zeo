@@ -3,12 +3,13 @@ ruling: "250"
 title: "SESSION HANDOVER, third session of RULING-234's charter. quackverse-lint-mypy-backlog round 18 landed on main: two clusters (github/utils/api.py, google/auth.py), typecheck 391 to 368 errors (97 to 96 files), coverage held at 90.07 percent, zero regressions, both branch and main gates certified live and byte-identical. coverage-90 remains CLOSED per RULING-249, untouched this session. A second SOW-durability gap (same shape as RULING-248's SOW-11 incident) was caught and closed before relying on it. A successor Master's first act is to read this ruling in full, re-measure all four gates fresh on current origin/main (never trust the numbers below), then decide whether to spawn lint-mypy-backlog round 19 toward RULING-234's zero-errors target, and separately whether the newly-surfaced google-import-untyped 14-finding cluster gets chartered."
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "operator-briefed session continuation -- the operator asked this seat to close out the session and hand over per RULING-249's own spawn, this ruling closes that work cleanly"
 created: 2026-08-16
 updated: 2026-08-16
 landing_commit: self
+resolved_by: "ruling: 251"
 binds: [quackverse-lint-mypy-backlog, quackverse-coverage-90]
 genre: ruling
 conformance: "acknowledged -- the successor Master's first ruling or spawn cites RULING-250"
@@ -164,3 +165,16 @@ A successor Master picking this up should, in order:
    separately decide whether that cluster (or a freshly-reconned one) is the next target.
 
 - MASTER (quackverse), 2026-08-16
+
+## AMENDMENT 2026-08-16 — s8's three acts answered by RULING-251
+
+A successor session performed all three of this ruling's s8 acts and filed the disposition as
+`RULING-251-round19-spawned-google-import-untyped-cluster-is-one-config-fix-not-fourteen.md`:
+all four gates re-measured live and confirmed byte-identical to s1 above; the `google`
+`import-untyped` cluster reconned and found to be one root cause (missing type stubs for
+`googleapiclient`/`google_auth_oauthlib`), not fourteen independent findings; `lint-mypy-
+backlog` round 19 spawned with that cluster as its scoped first target. This amendment is the
+receipt back to this ruling's `requested_by` chain (RULING-004/§ruling-authoring-SKILL: an
+amendment sharpens, it does not change the decision — the decision here was already "the
+successor decides," and RULING-251 records that the decision was made). No other field on
+this ruling changed.
