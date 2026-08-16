@@ -42,6 +42,7 @@ ledger:
       coverage added same commit) -> landed via ducktyper@4bd9d18b ("Port leftover branches into main
       with dual RNG variants", 2026-08-16 03:53:29+01, citing rescue commit 7d5acba6), one day before
       this session, after RULING-108 (2026-08-03) but before this seat picked the stream back up.
+    gate: "npm test --workspace=@sa/core (repo's own test contract) + direct source diff against archive/held-wp-rng-partition"
   - claim: width-aware-dispersion-never-landed-anywhere-confirmed-absent
     state: FINDING
     commit: self
@@ -51,6 +52,7 @@ ledger:
       zero hits, all three, across every ref in the repo (checked both the archive/held-wp-rng-partition
       stash content itself and origin/main). placeAnchored still calls the old flat-minGap dispersedX
       (packages/core/src/compositionMath.ts:422-433) as of this session's HEAD.
+    gate: "git log --all -S<symbol> (repo-history exhaustive-search contract, not a project verify gate)"
   - claim: repo-gates-green-on-current-main-as-landed
     state: VERIFIED
     commit: ducktyper@a10d0b0a (origin/main tip at session start)
@@ -71,6 +73,7 @@ ledger:
       && sed -n '300,340p' packages/render-remotion/src/worldProps.tsx (HorizonStrip skyline silhouette,
       floorY-155 to floorY-175) -> full mechanism recorded in s3 below, not yet fixed (design-memo only,
       per spawn instruction to not ship this blind).
+    gate: "none — source-line citation for a design-memo, not a project verify gate; RULING-108 s4/s6 names the actual gate as Master's ruling before any fix build"
 ---
 
 # worldprops-SOW-23 — the held branch's true state, and a design-memo for the skyline float
