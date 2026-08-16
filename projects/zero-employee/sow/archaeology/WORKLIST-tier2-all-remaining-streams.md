@@ -90,11 +90,11 @@ GOV-MASTER (org-level, CLOSEOUT 2026-08-08) is distinct from gov-master (RULING-
 deliberately deferred, not this program's business) — GOV-MASTER itself was not separately
 checked, follow up if time allows.
 
-## In flight (batch 18)
-- [ ] notation-reconcile (ducktyper, 2 files, last touch 2026-07-14 — genuine gap, missed by
-      every prior batch)
-- [ ] sa-site (ducktyper, 2 files, SHIPPED, last touch 2026-07-26 — genuine gap, missed by
-      every prior batch)
+## DONE (batch 18)
+- [x] notation-reconcile (ducktyper, 2 files, SOW-03 filed, RULING-080 granted its own
+      recommendation 24 days ago and neither SOW ever cites it back)
+- [x] sa-site (ducktyper, 2 files, SOW-3 filed, seven couplings vs three charted, deploy claim
+      honestly disclosed as unauthorized push-to-deploy, one-time manual act)
 
 ## Large — save for a dedicated batch, high concurrency risk (peer session very active)
 - [ ] GOV-MASTER / gov-master shared dir (zero-employee, ~19 files, scope carefully — two
@@ -146,10 +146,17 @@ checked, follow up if time allows.
 - [ ] quackverse-cto-relay (zero-employee, shares dir with docs-sort — scope carefully)
 
 ## Explicitly deferred / not this program's business
-- gov-master (n:18, RULING-REQUESTED, live open escalation, already fully read this session)
-- SOW-phase-ls-* under projects/ducktyper/sow/llmals/ (34 files, pre-schema/no-frontmatter,
-  a SEPARATE stream — the LLM-as-Language-Server / ep01 lineage — sharing llmals-hud's dir.
-  llmals-hud's own SOW-15 and RULING-054 disclaim it. Not archaeologized in batch 15 (out of
-  llmals-hud's chartered scope). Unclear whether RULING-241's original DARK-tier pass (batches
-  1-6) covered this under a different stream id — needs a Master check before deciding whether
-  it needs its own batch or was already swept up as "ep01" or similar.
+- gov-master (n:18, RULING-REQUESTED, live open escalation, already fully read this session).
+  GOV-MASTER (n:19, CLOSEOUT) confirmed to be the SAME physical chain — SOW-01 through SOW-18
+  carry sow: gov-master, SOW-19 alone carries sow: GOV-MASTER as its own closeout rev, not a
+  separate stream. Same deferral applies to both.
+
+## In flight (batch 19) — genuine DARK-tier gap, not tier-2
+- [ ] SOW-phase-ls-* under projects/ducktyper/sow/llmals/ (33 files, pre-schema/no-frontmatter,
+      CONFIRMED invisible to zeo --board entirely, born in the single oldest bulk-import commit
+      2995b5d 2026-06-16. Missed by the original DARK-tier sweep (batches 1-6) because it's
+      nested inside a board-visible dir (llmals) under an unrelated identity (llmals-hud,
+      already covered tier-2). llmals-hud's own SOW-15 disclaims this cluster explicitly; ep01's
+      own archaeology (already done) has zero citations of it either. Spawned with the DARK-tier
+      method (recon + stub, not tier-2 RECON-only) since the fact-finder must first determine
+      whether this is genuinely ep01's own missed history or a separate stream identity.
