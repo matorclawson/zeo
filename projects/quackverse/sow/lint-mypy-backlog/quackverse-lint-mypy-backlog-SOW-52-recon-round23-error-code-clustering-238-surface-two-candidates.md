@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 51
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: RULING-264"
 lifecycle: RECON
 issue_first: true
 requested_by: "RULING-263 s8 candidate 2 -- a fresh error-code clustering pass
