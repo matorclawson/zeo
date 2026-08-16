@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 46
 status: HELD
-resolved_by: "ruling: 255"
+resolved_by: "ruling: 256"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "RULING-255 s8, chartering round20 on the recon-corrected
