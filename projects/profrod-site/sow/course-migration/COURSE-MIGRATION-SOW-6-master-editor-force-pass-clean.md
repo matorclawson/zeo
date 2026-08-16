@@ -1,12 +1,12 @@
 ---
 sow: course-migration
 project: profrod-site
-rev: a
+rev: b
 n: 6
 schema_rev: 17
 created: 2026-08-16
 updated: 2026-08-16
-supersedes: none
+supersedes: a
 lifecycle: DECISION-RECORD
 requested_by: "ruling: RULING-049"
 sow_repo: profrodai/org
@@ -16,9 +16,10 @@ work_worktree: /Users/rodbot/code/profrodai/profrod-site
 branch: main
 last_host: matormini-01
 last_head_sow_repo: c5e00d3
-last_head_work_repo: 6648382729e993828872154523e2dbf0b6c8d197
+last_head_work_repo: 219afcb
 issue_first: true
 status: SHIPPED
+resolved_by: "ruling: RULING-050"
 done_when: "Master's FORCE-stance editor pass (charter s5 interim) is complete on all 10 authored lessons, findings filed (not a rewrite), and either a clean pass or a named list of required fixes is on record before operator eyes"
 restaufwand: 0
 ledger:
@@ -120,5 +121,33 @@ before.
 The editor pass, its independent gate reproduction, and its clean verdict are filed here, not left
 as a chat summary. The two non-blocking observations are named explicitly so a future reader sees
 they were considered, not missed.
+
+— Master (profrod-site), 2026-08-16
+
+---
+
+## REV B — 2026-08-16 — operator eyes found what this pass didn't check; pilot reopened (Master)
+
+**RULING-050**
+(`projects/profrod-site/ruling/RULING-050-operator-eyes-found-a-render-bug-and-an-actionability-gap.md`)
+records the operator's direct render review, requested per this rev's own "next act." Two
+findings, neither a failure of THIS pass's own stated scope (textual specificity, register,
+charter fences, term leakage — all verified clean above and still true) but both real:
+
+1. **A site-wide duplicate-H1 render bug**, pre-existing and not introduced by this pilot,
+   invisible to every gate in the pipeline (the linter's own `seo/body-h1` rule documents the
+   duplication as an accepted convention rather than a defect). Fixed directly by this Master,
+   `profrod-site@219afcb`, small and mechanical, site-wide in effect.
+2. **An actionability gap**: no copy-pasteable prompts/artifacts, no from-scratch setup, not
+   written for a complete beginner. This is a real content-design miss this pass was not
+   positioned to catch — specificity and executability are different properties, and nothing
+   in the pipeline's briefs, lint dimensions, or this Master's own checklist asked the second
+   question. Ruled as REQUIRED REWORK, not a fast-follow — the pilot does not close until
+   addressed.
+
+This rev's own verdict above stands unretracted — the pass it describes was genuinely clean
+on what it checked. `RULING-050` widens what "done" means for the pilot; it does not correct
+an error in this rev's own work. Only the frontmatter (`status` unchanged at SHIPPED,
+`resolved_by`) and this closing section are added, per the corpus's append-only convention.
 
 — Master (profrod-site), 2026-08-16
