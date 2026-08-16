@@ -7,7 +7,8 @@ schema_rev: 17
 created: 2026-08-16
 updated: 2026-08-16
 supersedes: phase-dg-SOW-1-archaeology-recon.md
-status: BLOCKED
+status: HELD             # re-statused by RULING-258: nothing external obstructs; the three waiting-on-Master items are ruled and the chain now holds on ONE named condition, the palette-census result (PALETTE-CENSUS-CHARTER-01). Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master, 2026-08-16
+resolved_by: "ruling: RULING-258"
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: org
