@@ -4,7 +4,9 @@ title: "THE CORPUS IS THE ONLY CHANNEL - if a decision is not a ruling it does n
 authority: master
 scope: org
 status: VOIDED
+superseded_by: "014"
 supersedes:
+voided_reason: "number collision - integer 013 was already claimed by ruling/RULING-013-cross-corpus-citation.md at 02:33 the same day; this decision was re-filed as RULING-014 with the same slug and is IN FORCE THERE. This file is a TOMBSTONE: it holds bytes so a reader knows why 013 briefly appeared here, and it makes no claim on the counter."
 requested_by: operator directive 2026-08-01 (i won't relay anything, if it does not exist as a ruling then it does not exist for anyone)
 created: 2026-08-01
 updated: 2026-08-01
