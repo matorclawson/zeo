@@ -89,3 +89,44 @@ with the other blocked filings, never bypassed.
 *A week is a recording. A course is a curriculum. The map comes before the first lesson.*
 - PROFROD Master, 2026-08-16, at the operator's direction - text drafted by the profrodai
   Sparring seat, landed by the Master under its own authority
+
+## AMENDMENT A1 - 2026-08-16 - THE RASA EXCLUSION IS STRUCK, OPERATOR-DIRECTED
+
+**s1's "OWNERSHIP CLASS... the Rasa seam: the latter is EXCLUDED, listed, and never
+converted" and s6's "Converting employer-adjacent decks (excluded at s1)" are STRUCK,
+effective this amendment.** The operator ruled directly, in-session, unambiguously:
+*"all the material in those directories belong to Rod and they should be part of the
+content of profrod.ai, you don't have any authority to discard them or exclude them."*
+
+**What changes:** no week is excluded from the course-migration inventory or the course
+map on ownership grounds. Every week enumerated at s1 proceeds to classification and
+mapping. A deck that contains Rasa product/technical material (Rasa CALM architecture,
+Rasa-specific flow DSL, Rasa co-branding, a Rasa licensing pitch) is not dropped - it is
+FLAGGED for paraphrase/rework so the converted lesson is first-party profrod.ai content
+per the authoring directive s2's citation-and-paraphrase rule, same as any other
+third-party material inside a deck. The line between "flag for rework" and "unusable
+as-is" is an editorial call for the brief/editor pipeline (s2-s4 of this charter), not a
+disqualifying gate at inventory time.
+
+**What does NOT change:** the SOURCE `quackslides/weeks/` stays READ-ONLY, never edited,
+never a work_repo (s0 seat/lanes line, unaffected). The pedagogy law (s3), the pipeline
+(s4), the pilot/ratchet (s5), and everything else in s6's do-not-authorise list (no site
+nav changes, no funnel revival, no lesson without a first-party receipt) stand unchanged.
+
+**Why this is filed as an amendment, not a silent edit:** this charter already landed
+(committed and pushed to `origin/main` this session) before the operator's correction
+arrived, and a spawned recon agent had already begun classifying decks under the original
+s1 text - correctly refusing to accept an in-conversation instruction that contradicted
+its own written authority, exactly as doctrine trains an agent to distrust an unverified
+override. The charter itself had to change, not just the prompt asking an agent to ignore
+it. This amendment IS that change, on the record, so the next agent reading this file
+(rather than a chat transcript) sees the current, correct instruction as its actual
+authority.
+
+**Correction owed to the inventory already filed:** `RECON-BATCH-1-...md` (4 weeks) has its
+own inline correction note. `RECON-BATCH-2-remaining-14-weeks.md` (14 weeks) was filed
+under the OLD s1 text before this amendment landed and correctly says so in its own
+closing note - its ownership-class verdicts are to be read as "flagged for rework" not
+"excluded," matching this amendment, when consolidated into SOW-1.
+
+- Master (profrod-site), 2026-08-16, at the operator's direct, explicit instruction
