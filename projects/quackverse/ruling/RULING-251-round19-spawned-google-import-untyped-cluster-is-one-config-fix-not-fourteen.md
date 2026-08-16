@@ -3,12 +3,13 @@ ruling: "251"
 title: "Fourth session of RULING-234's charter opens on RULING-250's handover. All four gates re-measured live on main at e38bb5b1, byte-identical to RULING-250's claim (lint GREEN, test-fast 1978/4, coverage 90.07 percent, typecheck 368/96). The google import-untyped 14-finding cluster is reconned: all 14 findings trace to one root cause, missing type stubs for googleapiclient and google_auth_oauthlib, zero existing tool.mypy.overrides precedent in repo. quackverse-lint-mypy-backlog round 19 spawned with two ordered targets: the scoped-config fix first, fresh mypy recon second."
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "projects/quackverse/ruling/RULING-250-session-handover-lint-mypy-round18-merged-368-errors-remain-read-this-first.md (s8: successor's first three acts -- read 250, re-measure live, decide round 19 and the google cluster's charter status)"
 created: 2026-08-16
 updated: 2026-08-16
 landing_commit: self
+resolved_by: "ruling: 252"
 binds: [quackverse-lint-mypy-backlog, quackverse-coverage-90]
 genre: ruling
 conformance: "acknowledged -- lint-mypy-backlog round 19's first SOW (n:46) cites RULING-251"
@@ -163,3 +164,13 @@ A successor Master picking this up should, in order:
    actual outcome, not this ruling's projection of it.
 
 - MASTER (quackverse), 2026-08-16
+
+## AMENDMENT 2026-08-16 — s7's three acts answered by RULING-252
+
+The same session performed all three of this ruling's s7 acts and filed the disposition as
+`RULING-252-round19-merged-368-to-354-round20-target-named-not-executed.md`: round 19 landed
+on `main` at `9989de5a` (the scoped `tool.mypy.overrides` fix, both branch and main gates
+certified live by Master, byte-identical, typecheck 368→354/96→91, coverage held 90.07%); a
+fresh 59-finding `IntegrationResult.error` Optional-narrowing cluster was named for round 20
+but deliberately not executed, per the scope-reduction prohibition. This amendment is the
+receipt back to this ruling's `requested_by` chain. No other field on this ruling changed.
