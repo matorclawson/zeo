@@ -7,7 +7,8 @@ schema_rev: 16
 created: 2026-08-01
 updated: 2026-08-01
 supersedes:
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal: answered by RULING-016 (face: Routed Gothic) and RULING-020 (mechanism: vendor/fonts + make check-fonts), stream relieved at SOW-3/RULING-031 s3, receipt was never written because the answering ruling cited a different stream's escalation naming the same question
+resolved_by: "ruling: RULING-016"   # sanctioned frontmatter-only write (RULING-014 s1 class): RULING-016:34 names TYPEFACE-SOW-1 directly even though its own requested_by points at motion-elements SOW-15, the sibling escalation that raised the same fork
 lifecycle: ESCALATION
 sow_repo: profrodai/org
 sow_worktree: /Users/riverar/repos/profrodai/profrodai/org
