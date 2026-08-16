@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-16 from `sows@9b63a18` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-17 from `sows@955922e` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (doctrine's caveat, applied here per doctrine: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -198,5 +198,27 @@ _Generated 2026-08-16 from `sows@9b63a18` — regenerated WHOLE on every run (do
 | `258` | `projects/quackverse/ruling/RULING-258-round21-merged-267-errors-remain.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
 | `258` | `projects/ducktyper/ruling/RULING-258-phase-dg-disposition.md` | stream:phase-dg | multiple occupants (legal per-scope reuse, doctrine) |
 | `259` | `ruling/RULING-259-genre-visibility-probe-is-the.md` | org |  |
+| `260` | `projects/ducktyper/ruling/RULING-260-census-landed-gate-cli-commissioned.md` | stream:editorial-recon |  |
+| `261` | `projects/quackverse/ruling/RULING-261-session-handover-round21-merged-267-errors-remain-read-this-first.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `261` | `projects/ducktyper/ruling/RULING-261-env-symlink-not-copy.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `262` | `projects/quackverse/ruling/RULING-262-round22-chartered-index-error-cluster-26-findings-7-files-recon-verified-three-root-causes.md` | project:quackverse |  |
+| `263` | `projects/quackverse/ruling/RULING-263-round22-merged-238-errors-remain.md` | project:quackverse |  |
+| `264` | `projects/quackverse/ruling/RULING-264-round23-chartered-union-attr-11-findings-2-files-dict-item-held-for-own-round.md` | project:quackverse |  |
+| `265` | `projects/quackverse/ruling/RULING-265-round23-merged-227-errors-remain.md` | project:quackverse |  |
+| `266` | `projects/quackverse/ruling/RULING-266-round24-chartered-dict-item-21-findings-5-files-production-nuance-resolved-verdict-include.md` | project:quackverse |  |
+| `267` | `projects/quackverse/ruling/RULING-267-round24-merged-205-errors-remain.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `267` | `projects/ducktyper/ruling/RULING-267-cli-lint-escalations-closed.md` | stream:cli-lint | multiple occupants (legal per-scope reuse, doctrine) |
+| `268` | `ruling/RULING-268-open-questions-field-adopted-as.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `268` | `projects/quackverse/ruling/RULING-268-session-handover-rounds22-24-merged-205-errors-remain-read-this-first.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `269` | `projects/ducktyper/ruling/RULING-269-seat-state-at-handover.md` | project:ducktyper |  |
+| `270` | `projects/ducktyper/ruling/RULING-270-landing-authority-moved-to-the-trunk-guard.md` | project:ducktyper |  |
+| `271` | `ruling/RULING-271-mint-collisions-reconcile-forward-never-renumber.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `271` | `projects/ducktyper/ruling/RULING-271-t6-source-card-plan-superseded-by-shipped-code-do-not-cut-sc1.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `272` | `projects/quackverse/ruling/RULING-272-n999-disposition-scoped-ignore-not-restructure.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `272` | `projects/ducktyper/ruling/RULING-272-worldprops-skyline-float-candidate-a-plus-held-branch-decision-accepted.md` | project:ducktyper | multiple occupants (legal per-scope reuse, doctrine) |
+| `273` | `projects/quackverse/ruling/RULING-273-session-handover-ruling232-resolved-round25-charter-ready-trunk-push-now-operator-only-read-this-first.md` | project:quackverse |  |
+| `274` | `projects/quackverse/ruling/RULING-274-round25-chartered-1a-guard-via-call-trio-9-findings-3-files-2a-2b-held-for-follow-up-1b-needs-live-trial.md` | project:quackverse |  |
+| `275` | `projects/quackverse/ruling/RULING-275-round25-branch-landing-ready-198-not-196-self-correction-plus-trunk-push-safety-gap-escalated-to-operator.md` | project:quackverse |  |
+| `276` | `projects/quackverse/ruling/RULING-276-round26-chartered-2a-2b-together-198-toward-190-branch-backlog-archived.md` | project:quackverse |  |
 
 <!-- END RULING-INDEX -->
