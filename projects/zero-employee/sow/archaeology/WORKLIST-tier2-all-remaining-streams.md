@@ -71,9 +71,15 @@ never read the whole dir as one chain unless confirmed single-identity):
 - [x] docs-sort (zero-employee, 84 of 87 files scoped to docs-sort proper, SOW-88 filed, confirmed
       RULING-241's own direct doctrinal ancestor via SOW-69 -> RULING-017)
 
-## Remaining, not yet batched (small, follow-up from batch 16's forensic split)
-- [ ] quackverse-cto-relay (zero-employee, 1 file — docs-sort-SOW-87-qv-relay-to-docs-sort.md,
-      shares docs-sort's dir, own sow: identity confirmed by frontmatter)
+## DONE (batch 17)
+- [x] quackverse-cto-relay (zero-employee, 1 file, SOW-89 filed, confirmed genuinely terminal,
+      both handed-back doctrine findings landed same day)
+- [x] quackverse/repo-hygiene (67 files, SOW-69 filed, filename/rev inversion tool bug + two
+      chat-answered gate forks stayed unfiled a month, proper cross-citation vs lint-mypy-backlog)
+
+## Still deferred — confirmed hot as of 2026-08-16 ~16:53
+- [ ] quackverse/lint-mypy-backlog (commits landing minutes before this check, round 17+ live)
+- [ ] quackverse/coverage-90 (SOW-11 landed same window, RULING-246 fallout still active)
 
 ## Large — save for a dedicated batch, high concurrency risk (peer session very active)
 - [ ] GOV-MASTER / gov-master shared dir (zero-employee, ~19 files, scope carefully — two
