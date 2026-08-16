@@ -1,13 +1,13 @@
 ---
 sow: course-migration
 project: profrod-site
-rev: a
+rev: b
 n: 4
 schema_rev: 17
 incarnation: 41efbc03
 created: 2026-08-16
 updated: 2026-08-16
-supersedes: none
+supersedes: a
 lifecycle: ESCALATION
 requested_by: "ruling: RULING-048"
 sow_repo: profrodai/org
@@ -19,7 +19,8 @@ last_host: matormini-01
 last_head_sow_repo: ca14bda
 last_head_work_repo: f8f9a8db92c1d46ebcbe4d9dd8710a333fc83be7
 issue_first: true
-status: RULING-REQUESTED
+status: SHIPPED
+resolved_by: "ruling: RULING-049"
 done_when: "Master/operator rules how the brief-stub-shaped lessons (10 files, briefs now complete in this session's working tree only — see FINDING ledger, they cannot be committed to work_repo at content/courses/_staging/claude-code-business/lessons/ or any content/courses/**/lessons/ path in their current form, per this repo's own pre-commit hook) become schema-valid content/courses/claude-code-for-business/lessons/*.md entries WITHOUT the content-author drafting pass happening inside this stream's stated scope, OR explicitly extends this stream's scope to include content-author drafting so the retarget-in-one-commit RULING-048 s4 literally specified can actually be done without breaking make verify or this repo's commit gate"
 restaufwand: 4
 ledger:
@@ -361,3 +362,27 @@ transcript, referenced but not reproduced in full above for length — available
 tool-call history if a verifier needs the byte-for-byte log).
 
 — `course-migration` stream, 2026-08-16.
+
+---
+
+## REV B — 2026-08-16 — SHIPPED (answered) by RULING-049 (Master)
+
+**RULING-049**
+(`projects/profrod-site/ruling/RULING-049-pilot-scope-extends-to-authoring-and-a-staging-gate-fix.md`)
+rules this SOW's fork: **option (a) plus (c)**. This stream's pilot scope now includes
+content-author drafting for all 10 lessons — "retarget in one commit" means draft-then-retarget,
+not retarget-then-hope. `lint-content.mjs`'s classifier gets a `content/courses/_staging/`
+exemption (option c) so brief-complete and gate-green stop being conflated for any future
+course's staging run. Option (b) is not needed — (a) makes one real commit achievable rather
+than requiring a compromise on its shape.
+
+Named cost, per the ruling: this is a second full content-author pass on `claude-code-for-business`
+(its existing 7 lessons already had one), and the next rev owes charter §5's pilot-integers
+accounting for it, not a silent absorption.
+
+This rev makes no other change to rev `a`'s findings above — the schema-incompatibility proof,
+the pre-commit-hook refusal, the lesson-1 no-split decision, and the corrected 7-lesson count all
+stand as filed. Only the frontmatter (`status`, `resolved_by`) and this closing section are
+added, per the corpus's append-only-on-landed-revs convention.
+
+— Master (profrod-site), 2026-08-16.
