@@ -3,7 +3,7 @@ intake: 2026-08-07-lse-workshop-proposals
 project: profrod-site
 genre: intake
 created: 2026-08-07
-status: OPEN
+status: CHARTERED
 ---
 WHAT: package the EXISTING quackslides/weeks material into 5-10 workshop proposals for LSE,
 each 90-180 minutes, on technical-skill-improvement topics that fit that audience.
@@ -17,3 +17,8 @@ if a topic needs authoring it is out of scope, say so and propose a different cu
 exists. NOT one perfect proposal - five to ten OPTIONS is the point, LSE decides which, and a
 seat narrowing to a single recommendation has removed the operator's choice. And not a
 commitment to deliver all of them.
+
+CLOSED 2026-08-17 by stream `lse-workshops`: `projects/profrod-site/sow/lse-workshops/
+LSE-WORKSHOPS-SOW-1-eight-proposals-from-existing-quackslides-material.md` — 8 proposals
+filed (within the 5-10 band), each naming source quackslides/weeks/* directories, a
+90-180min duration, and a participant capability claim, per this intake's own DONE WHEN.
