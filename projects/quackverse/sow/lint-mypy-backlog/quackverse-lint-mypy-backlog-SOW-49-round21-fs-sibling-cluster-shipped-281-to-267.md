@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 48
 status: HELD
-resolved_by: "ruling: 257"
+resolved_by: "ruling: RULING-258"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "RULING-257 s8, chartering round21 on SOW-48's recon-verified
