@@ -84,3 +84,21 @@
     This seat's Write clobbered fcb3e18's two doctrine-candidate entries (20
     lines) in this very file; recovered from blob c074497 in the correcting
     commit. The destroyed entries were themselves DAG-relevant evidence.
+
+- date: 2026-08-16
+  stream: master
+  sow-ref: cross-session round with governance Master, post-c4003799
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    Absence from a log WINDOW is not absence from HISTORY. Before claiming a
+    rewrite of shared history, run cat-file -e and merge-base --is-ancestor on
+    the missing hash - two cheap commands separate "alarming rewrite" from
+    "my window was four lines".
+  ground: >
+    This seat read git log -4, saw neither ca208dff nor cd3bb24f, and told a
+    peer Master and a running stream that main's history had been rewritten.
+    Both hashes were plain ancestors six commits down; the peer caught it and
+    this seat verified before the false claim reached a filed SOW. Same
+    short-window class as the count-is-not-a-set entry filed hours earlier
+    in this file - the lesson's author was its next payer.
