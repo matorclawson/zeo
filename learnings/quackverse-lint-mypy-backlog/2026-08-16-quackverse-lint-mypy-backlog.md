@@ -81,3 +81,27 @@
     session despite the spawn brief naming the hazard by name -- is the
     finding: the fix belongs in the permission system, not in another line
     of prose.
+
+- date: 2026-08-16
+  stream: quackverse-lint-mypy-backlog
+  sow-ref: SOW-30 (n:30, round15)
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    This is the chain's 5th independent `git stash` hit (SOW-22 round9,
+    SOW-24 round10, SOW-25, SOW-26 round12, now round15) despite this
+    exact round's own spawn brief carrying the explicit line "AVOID `git
+    stash` entirely (this chain is now 6+ rounds clean on this
+    discipline)" -- that spawn-brief claim was itself factually wrong per
+    this same diary (4 prior recurrences), which may have contributed to
+    the reflex firing again.
+  ground: >
+    Round15 (SOW-30) ran bare `git stash` mid-flow to A/B-compare
+    examples/explicit_plugin_loading_example.py's pre-edit runtime output
+    against its post-edit version, popped immediately with zero data loss
+    (git status confirmed the edit was intact after the pop), then
+    continued using the instructed worktree/tmp-backup method for the rest
+    of the round. No harm this time either, but the spawn brief's own
+    "6+ rounds clean" claim was unverified against this diary's own
+    ground -- a future spawn brief for this chain should read the diary
+    before asserting a clean streak, not just assert one.
