@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 55
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: RULING-274"
 lifecycle: RECON
 issue_first: true
 requested_by: "RULING-268 s3 -- round 25 recon, asked to reach charter depth on
