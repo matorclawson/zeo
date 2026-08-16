@@ -5,7 +5,8 @@ rev: c
 created: 2026-07-10
 updated: 2026-07-10
 supersedes: b
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal (Rev 16 s5): superseded by rev-d; Q1-Q4 answered across rev-d/rev-e (Master ruled the LLMaLS-unlock fork at rev-e). Sanctioned frontmatter-only closure (RULING-020 s7 / 4a3870d precedent), 2026-08-16
+resolved_by: "superseded-by: EDITORIAL-RECON-SOW-01-findings-rev-d.md"
 lifecycle: ESCALATION
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows

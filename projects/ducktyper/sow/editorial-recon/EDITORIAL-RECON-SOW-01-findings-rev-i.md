@@ -5,7 +5,8 @@ rev: i
 created: 2026-07-11
 updated: 2026-07-11
 supersedes: h
-status: RULING-REQUESTED       # Master re-adjudicates fix ownership: rev-h's "I'm first" premise is falsified
+status: SUPERSEDED       # terminal (Rev 16 s5): superseded by rev-j, whose section "The resolution" answers the ownership re-adjudication - neither racing branch merges; a clean one-liner off current main is re-cut (rev-z archaeology s5 confirms). Sanctioned frontmatter-only closure (RULING-020 s7 / 4a3870d precedent), 2026-08-16
+resolved_by: "superseded-by: EDITORIAL-RECON-SOW-01-findings-rev-j.md"
 lifecycle: SELF-CORRECTION     # genre: I correct my own rev-h claim against the bytes (origin-only preflight gap)
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows

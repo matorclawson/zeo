@@ -5,7 +5,8 @@ rev: g
 created: 2026-07-11
 updated: 2026-07-11
 supersedes: f
-status: RULING-REQUESTED       # Master adjudicates the three forks below (base-fix location + scope)
+status: SUPERSEDED       # terminal (Rev 16 s5): superseded by rev-h, whose section "What Master ruled" records F1/F2/F3 answered and executed inline (rev-z archaeology s5 confirms). Sanctioned frontmatter-only closure (RULING-020 s7 / 4a3870d precedent), 2026-08-16
+resolved_by: "superseded-by: EDITORIAL-RECON-SOW-01-findings-rev-h.md"
 lifecycle: ESCALATION          # genre: provisioning hit a foreign base defect that blocks the base gate
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows

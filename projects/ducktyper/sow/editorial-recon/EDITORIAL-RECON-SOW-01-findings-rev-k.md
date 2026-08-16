@@ -7,7 +7,8 @@ schema_rev: 12
 created: 2026-07-11
 updated: 2026-07-11
 supersedes: j
-status: RULING-REQUESTED       # confirm the F-CHECK switch (i safe-area -> ii density) + review proposed budgets
+status: SUPERSEDED       # terminal (Rev 16 s5): superseded by rev-l, whose header records Master confirmed the F-CHECK switch (safe-area -> density) and cleared the build with tunable defaults; the budgets question was later ruled WAIT by RULING-010 call (c). Sanctioned frontmatter-only closure (RULING-020 s7 / 4a3870d precedent), 2026-08-16
+resolved_by: "superseded-by: EDITORIAL-RECON-SOW-01-findings-rev-l.md"
 lifecycle: SELF-CORRECTION     # genre: by-content recon reverses the F-CHECK-(i) premise Master ruled
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
