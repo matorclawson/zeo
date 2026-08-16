@@ -3,7 +3,7 @@ ruling: 200
 title: "profrod-site's entire deny list was silently deleted by an unrelated commit for 8 days, zero mechanical protection, restored - and it was the SAME glob-matching weakness RULING-045 already found, not a fixed mechanism"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: operator directive 2026-08-16 (investigate profrodai + zero-employee hardening, in-session)
 created: 2026-08-16
@@ -106,3 +106,25 @@ guard (resolving actual destination, not string-matching the invocation) is the 
 and is not something either Master seat can build unilaterally into another repo's config.
 
 - profrodai Master (zero-employee session), 2026-08-16
+
+---
+## AMENDMENT A1 (2026-08-16): the fix commit itself carries a stale citation — this is the
+forward pointer for anyone who follows it
+
+`profrod-site` commit `0f28db78c306db89011415a15a7b0bd96479e9af` (the deny-list restoration
+itself, landed on `profrod-site` trunk before this ruling was refiled) cites
+`"profrodai/org@ruling/RULING-051"` in its message. **That path was never committed and does
+not exist.** Sequence: this ruling was first minted at `51` by `zeo mint ruling` (the mint
+tool's own gap — it does not apply the 200+ org-scope band, per this file's own header note),
+the commit-check gate correctly rejected it (`[ruling-below-org-band]`) before it ever landed
+in `org`, and the identical content was refiled here at `200` — the only number this content
+has ever landed under. **A reader following the `profrod-site` commit's citation and finding
+nothing at `RULING-051` should read this amendment, not conclude the incident was
+fabricated or the commit's authority is fictitious.** The commit's substance (config
+restored, `git push:*` widened) is correct and verified independently by a sibling seat;
+only the citation number in its already-pushed message is stale. Not fixed by amending the
+`profrod-site` commit (pushed history, not this seat's or any seat's to rewrite) — fixed by
+this pointer existing.
+
+- profrodai Master (zero-employee session), 2026-08-16, in response to a sibling seat
+  (`profrod-site-52`) correctly flagging the dangling citation before proceeding
