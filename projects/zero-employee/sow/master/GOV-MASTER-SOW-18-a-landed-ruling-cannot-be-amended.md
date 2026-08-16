@@ -1,12 +1,13 @@
 ---
 sow: gov-master
-project: governance-layer
+project: zero-employee
 n: 18
 rev: 18
 created: 2026-08-07
 updated: 2026-08-07
 supersedes: 17
 status: RULING-REQUESTED
+resolved_by: "ruling: RULING-254"
 lifecycle: ESCALATION
 schema_rev: 17
 issue_first: true
@@ -23,10 +24,12 @@ ledger:
     state: FINDING
     commit: 3d69c0a
     check: "git diff --quiet -- ruling/RULING-216-*.md && sow-lint --commit-check ruling/RULING-216-*.md -> byte-identical to origin/main, still 1 failed"
+    gate: "zeo --commit-check (the corpus commit gate), not make verify - this is a governance-corpus finding, not code"
   - claim: resolved_by-is-scalar-by-design
     state: FINDING
     commit: 3d69c0a
     check: "core.py:2899 check_resolved_by -> kind,_,target = s.partition(':') - one pair, no list form; RULING-020 s7's five forms are all scalar"
+    gate: "grep/read of zero-employee@core.py, a code-reading finding, not a test gate"
 ---
 # GOV-MASTER SOW-18 — a landed ruling cannot be amended, and I am not fixing it while blocked by it
 
