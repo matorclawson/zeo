@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 49
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: RULING-262"
 lifecycle: RECON
 issue_first: true
 requested_by: "RULING-261 s3 candidate 2 -- the 30-finding index-error Google-API
