@@ -20,8 +20,8 @@ last_head_sow_repo: ca14bda
 last_head_work_repo: f8f9a8db92c1d46ebcbe4d9dd8710a333fc83be7
 issue_first: true
 status: RULING-REQUESTED
-done_when: "Master/operator rules how the brief-stub-shaped staged lessons at content/courses/_staging/claude-code-business/lessons/ (10 files, briefs now complete) become schema-valid content/courses/claude-code-for-business/lessons/*.md entries WITHOUT the content-author drafting pass happening inside this stream's stated scope, OR explicitly extends this stream's scope to include content-author drafting so the retarget-in-one-commit RULING-048 s4 literally specified can actually be done without breaking make verify"
-restaufwand: 3
+done_when: "Master/operator rules how the brief-stub-shaped lessons (10 files, briefs now complete in this session's working tree only — see FINDING ledger, they cannot be committed to work_repo at content/courses/_staging/claude-code-business/lessons/ or any content/courses/**/lessons/ path in their current form, per this repo's own pre-commit hook) become schema-valid content/courses/claude-code-for-business/lessons/*.md entries WITHOUT the content-author drafting pass happening inside this stream's stated scope, OR explicitly extends this stream's scope to include content-author drafting so the retarget-in-one-commit RULING-048 s4 literally specified can actually be done without breaking make verify or this repo's commit gate"
+restaufwand: 4
 ledger:
   - claim: staged-scaffolds-and-existing-course-verified-on-disk-fresh
     state: FINDING
@@ -44,10 +44,15 @@ ledger:
     check: "Moving the 10 staged files (even with completed briefs, as landed this rev) from content/courses/_staging/claude-code-business/lessons/ to content/courses/claude-code-for-business/lessons/ changes only the path, not the frontmatter shape — the same 7 schema/required-* failures would fire at the new path, now against files inside the LIVE, currently-passing courseLessons collection, where deleting the 6 (actually 7) existing, schema-valid, lint-passing, published lesson files in the SAME commit per RULING-048 s4's explicit instruction ('not two commits') would leave the published course with zero valid lessons and a broken make verify build, not a re-cut course. This is not a hypothetical risk — it is the same failure mode already reproduced against the current staging path in the FINDING above, just relocated to break the live collection instead of a directory nothing currently reads."
     gate: "none — deductive, grounded in the two runnable FINDINGs above; not independently re-run against the live path because doing so would be the very act this SOW stops short of, per the spawn brief's own STOP instruction"
   - claim: ten-lesson-briefs-completed-in-place-at-staging-path
-    state: SHIPPED
-    commit: "profrod-site (uncommitted this session, committed at COURSE-MIGRATION-SOW-4 filing — see COMMIT below)"
-    check: "node scripts/content-tools/brief-lint.mjs content/courses/_staging/claude-code-business/lessons/*.md -> all 10 files print '✓', zero findings. Every brief's receipts field carries >= 2 first-party-specific items pulled from the actual deck content read this session (named studies with dates, worked-demo numbers, verbatim quoted phrases, named artifacts) — not generic filler; the refusal rule (directive s3) is satisfied by construction, verified by the tool, not asserted."
+    state: FINDING
+    commit: "profrod-site working tree (uncommitted — see next claim for why)"
+    check: "node scripts/content-tools/brief-lint.mjs content/courses/_staging/claude-code-business/lessons/*.md -> all 10 files print '✓', zero findings. Every brief's receipts field carries >= 2 first-party-specific items pulled from the actual deck content read this session (named studies with dates, worked-demo numbers, verbatim quoted phrases, named artifacts) — not generic filler; the refusal rule (directive s3) is satisfied by construction, verified by the tool, not asserted. Recorded as FINDING not SHIPPED because the work is real and verified but is NOT landed in the work_repo's git history (see next claim) — per this project's SHIPPED-means-landed convention, an unlanded verified change is a finding, not a ship."
     gate: "node scripts/content-tools/brief-lint.mjs (charter s4 step 3's own named tool)"
+  - claim: completed-briefs-are-uncommittable-to-work-repo-in-current-location-pre-commit-hook-proves-it-not-just-make-verify
+    state: FINDING
+    commit: "n/a — a commit attempt that correctly FAILED, not a landing"
+    check: "git add content/courses/_staging/claude-code-business/lessons/ && git commit -- <same pathspec> -> husky pre-commit hook fires node scripts/lint-content.mjs --staged, which fails identically to the make verify finding above (schema/required-id, required-moduleId, required-courseSlug, required-title, required-duration, required-type, required-isPreview on all 10 files; content-lint: 10 files avg 35 min 31 max 36); hook exits 1, commit correctly refused, exit code 1 observed directly. --no-verify was NOT used (forbidden by this stream's own standing instruction and CLAUDE.md discipline) so the refusal stands. Files were then `git reset HEAD` back to untracked, matching the state SOW-3 left them in — no partial/broken commit exists in work_repo history. This is STRONGER evidence than the make-verify FINDING above: it proves the schema incompatibility blocks not just the build gate but the commit gate itself, for ANY path under content/courses/**/lessons/, staging-named or not — scripts/content-lint/collections.mjs:30 matches on `relPosix.includes('/lessons/') && relPosix.startsWith('courses/')`, with no staging exemption anywhere in the matcher."
+    gate: "git commit (husky pre-commit -> node scripts/lint-content.mjs --staged)"
   - claim: lesson-1-split-question-decided-not-split
     state: SHIPPED
     commit: "profrod-site@<this-session's-commit> — decision recorded in this SOW's prose and in lesson 01's brief `not-this` field"
@@ -299,15 +304,33 @@ literal "one commit" framing undersold how much work sits between brief and publ
 worth doing regardless of which of (a)/(b) is chosen, since it is a small, low-risk fix to a gate
 false-negative that will recur the next time any course stages scaffolds before authoring.
 
-## WHY UNCOMMITTED WORK LANDS, BUT THE RETARGET DOES NOT
+## WHY NOTHING LANDS IN WORK_REPO THIS REV — THE PRE-COMMIT HOOK PROVES THE STOP HARDER THAN `make verify` DID
 
-This rev's actual changes (the 10 completed briefs) ARE committed this session — they are a
-real, verified, gate-checkable unit of work (`brief-lint` clean) that does not depend on the
-retarget question's answer and does not regress anything (the staging directory was already
-untracked and already failing `make verify` before this rev touched it; this rev does not make
-that worse, and materially improves the briefs' own completeness). What does NOT land: any change
-to `content/courses/claude-code-for-business/` — verified zero changes via `git status`/`git diff`
-this session, both are empty for that path.
+Attempted to commit the 10 completed-brief files at their current staging path, by explicit
+pathspec, exactly as the spawn brief instructed for "real published content." **The commit was
+correctly refused by this repo's own pre-commit hook** (`.husky/pre-commit` runs
+`node scripts/lint-content.mjs --staged`), which failed for the identical schema-incompatibility
+reason as the `make verify` finding above — because `scripts/content-lint/collections.mjs:30`
+classifies ANY path matching `courses/**/lessons/*.md` as a `courseLessons` document, with no
+exemption for a `_staging/`-named subdirectory. `--no-verify` was not used, per this stream's own
+standing instruction and CLAUDE.md discipline against bypassing gates.
+
+This is a stronger, more direct proof of the STOP than the `make verify` FINDING alone: it is not
+just that the build *would* break if these files were moved to the real course path — this repo's
+own commit gate refuses to let ANY commit touching these files land in work_repo history at all,
+in their current unauthored-scaffold form, at ANY path under `content/courses/`, staging or real.
+The 10 completed briefs are consequently left **uncommitted, in the working tree only** — the
+same state SOW-3 left them in, now with their brief fields filled rather than empty. This is not a
+choice this rev made; it is the only honest option once the gate refused the commit. A verifier
+picking up this SOW should not expect to find these 10 files' completed-brief content in work_repo
+git history — it exists only in this session's working tree and, byte-for-byte, in the file
+contents quoted in this SOW's own findings above and re-derivable from the same source deck this
+SOW cites.
+
+**What DID land:** nothing in work_repo this rev. `content/courses/claude-code-for-business/` (the
+published course) carries zero changes, verified via `git status`/`git diff` both before and after
+this session's work — confirmed empty for that path throughout. This SOW itself lands in
+`sow_repo` (profrodai/org), which has no such gate on this path.
 
 ## RESUME POINTER
 
