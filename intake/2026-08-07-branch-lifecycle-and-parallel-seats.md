@@ -4,7 +4,7 @@ project: org
 genre: intake
 created: 2026-08-07
 status: OPEN
-resolved_by: "ruling: DRAFT-RULING-NNN-branch-lifecycle-and-parallel-seats.md (draft; a Master numbers and lands it, and this field takes the real NNN at that act)"
+resolved_by: "ruling: RULING-251"
 ---
 WHAT: a branch lifecycle policy with hard gates, and a policy for multiple subagent
 seats working the same repo in parallel. Operator, verbatim: "our management of git
