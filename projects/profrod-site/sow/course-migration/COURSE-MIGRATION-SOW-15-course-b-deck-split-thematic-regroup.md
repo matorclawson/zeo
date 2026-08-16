@@ -19,7 +19,8 @@ last_head_sow_repo: 624d469d5cb58c58dc4b451d3b2d38878d879764
 last_head_work_repo: e5518640d42c7928e3110667adf8fbe628bf7065
 issue_first: true
 status: PROGRESS
-done_when: "Master/operator rules on this SOW's own judgment calls (the per-week appendix/self-study exclusions, the week02/week04 sub-splits, lesson 05's rework_flag scope) OR confirms none require a ruling and the next pipeline step (charter s4 step 3, brief completion) may proceed on all 33 staged lessons. Nothing in this rev is a hard fork requiring RULING-REQUESTED status — named here as WORKING, not ESCALATION-blocking, because every judgment call made has a clear, reversible, well-precedented lean (SOW-11's own Course A method), unlike SOW-3's genuine two-way fork."
+resolved_by: "ruling: RULING-054"
+done_when: "Master/operator rules on this SOW's own judgment calls (the per-week appendix/self-study exclusions, the week02/week04 sub-splits, lesson 05's rework_flag scope) OR confirms none require a ruling and the next pipeline step (charter s4 step 3, brief completion) may proceed on all 33 staged lessons. Nothing in this rev is a hard fork requiring RULING-REQUESTED status — named here as WORKING, not ESCALATION-blocking, because every judgment call made has a clear, reversible, well-precedented lean (SOW-11's own Course A method), unlike SOW-3's genuine two-way fork. MET: RULING-054 (2026-08-17) rules lesson 05's rework_flag a named case study per RULING-052's precedent and authorizes brief completion on all 33 lessons; the other judgment calls (appendix exclusions, catch-all re-splits, packt deferral) are accepted without amendment in the same ruling."
 restaufwand: 1
 ledger:
   - claim: work-repo-verified-clean-and-pushed-before-starting
@@ -256,10 +257,11 @@ answer so it isn't written twice, same caution SOW-11 named for Course A's lesso
 
 ## RECEIPT
 
-`resolved_by` will be added to this SOW's own next rev (or a superseding rev files
-`resolved_by: "ruling: RULING-NNN"`) once Master/operator reviews the judgment calls above
-— per the sow-authoring skill's closure mechanism, matching SOW-1's and SOW-11's own
-convention.
+`resolved_by: "ruling: RULING-054"` — `RULING-054` (2026-08-17) rules lesson 05's Rasa/CALM
+content a named case study on `RULING-052`'s own precedent, accepts this SOW's other judgment
+calls (appendix exclusions, catch-all re-splits, `packt` deferral) without amendment, and
+authorizes charter s4 step 3 (brief completion) on all 33 staged lessons. Landed in the same
+batch as the ruling, per the RULING-045 receipt-gap lesson.
 
 ## CHANNEL AUDIT
 
