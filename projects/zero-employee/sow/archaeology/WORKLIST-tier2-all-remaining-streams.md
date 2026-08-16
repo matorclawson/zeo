@@ -31,12 +31,26 @@ never read the whole dir as one chain unless confirmed single-identity):
       quackverse/mock-path-drift-fix, quackverse/paths-resolver-fix,
       quackverse/test-fix-integrations-http
 
-## In flight
-- [ ] quackverse/track-b (11 files)
-- [ ] quackverse/track-c (6 files)
+## DONE (batch 12)
+- [x] quackverse/track-b (11 files)
+- [x] quackverse/track-c (6 files)
+- [x] quackverse/test-fix-paths-plugins (1 file)
 
-## Remaining, not yet batched
-- [ ] quackverse/test-fix-paths-plugins (1 file)
+## In flight (batch 13)
+- [ ] quackverse/track-a (22 files, HANDOVER, old date — confirmed no recent activity before spawn)
+- [ ] spoken-bubble (ducktyper, 13 files, status DESIGN — fact-finder instructed RECON-only,
+      abort if live-session risk detected)
+
+## DEFERRED — confirmed live concurrent session, do not race (batch 13 attempt)
+- [ ] quackverse/coverage-90 (11 files) — fact-finder STOPPED per its own instructions. Found:
+      SOW-10 filename collision has a birth-order answer (`e10a860` 15:57:35 "two-new-bugs" is the
+      TRUE SOW-10; `6118ee5` 16:02:35 "82pct-to-90pct" was born 5 min later in the SAME commit as
+      RULING-246 itself, a ruling-authoring commit not a stream one — unresolved same-`n` collision,
+      needs a Master ruling on which is canonical before extraction). Repo-wide commits were landing
+      through the check window (RULING-246 @16:02:35, lint-mypy-backlog round17 close @16:09:09, 18s
+      before the fact-finder's own recency check at 16:09:27). Re-attempt only after a fresh
+      `git log --diff-filter=A --date=iso -- projects/quackverse/sow/coverage-90/` shows no adds in
+      the last several minutes, AND after Master rules which SOW-10 is canonical.
 
 ## Large — save for a dedicated batch, high concurrency risk (peer session very active)
 - [ ] GOV-MASTER / gov-master shared dir (zero-employee, ~19 files, scope carefully — two
