@@ -1,6 +1,6 @@
 ---
 sow: archive-arch
-project: governance-layer
+project: zero-employee   # path-derived correction 2026-08-16: dir renamed governance-layer -> zero-employee after filing; field re-derived from path per --backfill-project doctrine
 rev: 32
 n: 32
 schema_rev: 17
@@ -10,7 +10,7 @@ incarnation: b0b71cd0
 created: 2026-08-07
 updated: 2026-08-07
 supersedes: 31
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal (Rev 16 s5): stale RULING-REQUESTED flag closed per STALE-FLAG-RECON evidence table 2026-08-16 - the ask was answered (see resolved_by), verified at bytes. Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master (lane ceded by Governance Master in-session)
 resolved_by: "ruling: RULING-217"   # AMENDMENT A2 (:107-134): the named hypothesis (missing worked example) is falsified by experiment, s2 THEREFORE STANDS "by explicit act, not by drift" (:121-123), directly answering this SOW's floor escalation. Backfilled by archive-arch#34, 2026-08-07.
 lifecycle: ESCALATION
 sow_repo: sovereignagents/org

@@ -8,13 +8,13 @@ last_host: riverar
 last_head_sow_repo: a629e74
 last_head_work_repo: 974fce4
 sow: docs-sort
-project: governance-layer
+project: zero-employee   # path-derived correction 2026-08-16: dir renamed governance-layer -> zero-employee after filing; field re-derived from path per --backfill-project doctrine
 rev: 19
 created: 2026-07-10
 updated: 2026-07-10
 supersedes: 18
-status: RULING-REQUESTED
-resolved_by: "commit: sow-lint@dd71fd0"
+status: SUPERSEDED       # terminal (Rev 16 s5): stale RULING-REQUESTED flag closed per STALE-FLAG-RECON evidence table 2026-08-16 - the ask was answered (see resolved_by), verified at bytes. Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master (lane ceded by Governance Master in-session)
+resolved_by: "superseded-by: SOW-49"   # CORRECTED 2026-08-16: prior dd71fd0 unrelated; v1 whole-corpus scope shipped and recorded at DOCS-SORT-SOW-49-v1-shipped.md, sow-lint@d566781
 lifecycle: DESIGN-MEMO
 issue_first: true
 ledger:

@@ -1,13 +1,13 @@
 ---
 sow: docs-sort
-project: governance-layer
+project: zero-employee   # path-derived correction 2026-08-16: dir renamed governance-layer -> zero-employee after filing; field re-derived from path per --backfill-project doctrine
 rev: 63
 n: 63
 schema_rev: 13
 created: 2026-07-15
 updated: 2026-07-15
 supersedes: 62
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal (Rev 16 s5): stale RULING-REQUESTED flag closed per STALE-FLAG-RECON evidence table 2026-08-16 - the ask was answered (see resolved_by), verified at bytes. Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master (lane ceded by Governance Master in-session)
 resolved_by: "ruling: RULING-016"
 lifecycle: DESIGN-MEMO
 sow_repo: sovereignagents-sows

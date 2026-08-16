@@ -1,6 +1,6 @@
 ---
 sow: archive-arch
-project: governance-layer
+project: zero-employee   # path-derived correction 2026-08-16: dir renamed governance-layer -> zero-employee after filing; field re-derived from path per --backfill-project doctrine
 rev: 23
 n: 23
 schema_rev: 17
@@ -9,7 +9,7 @@ incarnation: bbe69fc5
 created: 2026-08-04
 updated: 2026-08-04
 supersedes: 22
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal (Rev 16 s5): stale RULING-REQUESTED flag closed per STALE-FLAG-RECON evidence table 2026-08-16 - the ask was answered (see resolved_by), verified at bytes. Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master (lane ceded by Governance Master in-session)
 resolved_by: "ruling: RULING-205"   # AMENDMENT A2 (REQUESTED BY in body prose, RULING-205:134), all four §6 asks decided: floor discharge WITHDRAWN (:151-155), two-pass remains the mode (:158-160), 42/59 stands as routing signal (:161-162), order-swap AUTHORISED (:171-175). Backfilled by archive-arch#34, 2026-08-07.
 done_when: "sow-lint --inbox archive-arch shows this row under RESOLVED (not OPEN), citing a verified resolver -> ruling: RULING-205"
 restaufwand: 0   # closed by resolved_by (RULING-202 s3); nothing left on this escalation - RULING-202 s4 field, backfilled with the resolved_by repair since staging this file re-grades it under a check that post-dates its original filing

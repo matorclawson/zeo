@@ -1,6 +1,6 @@
 ---
 sow: archive-arch
-project: governance-layer
+project: zero-employee   # path-derived correction 2026-08-16: dir renamed governance-layer -> zero-employee after filing; field re-derived from path per --backfill-project doctrine
 rev: 25
 n: 25
 schema_rev: 17
@@ -9,7 +9,7 @@ incarnation: bbe69fc5
 created: 2026-08-05
 updated: 2026-08-05
 supersedes: 24
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal (Rev 16 s5): stale RULING-REQUESTED flag closed per STALE-FLAG-RECON evidence table 2026-08-16 - the ask was answered (see resolved_by), verified at bytes. Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master (lane ceded by Governance Master in-session)
 resolved_by: "ruling: RULING-210"   # asks 1 and 3 decided: §1's finding adopted and credited (s0, :23-31), no file regraded / RULING-203 §1 unchanged, queue unblocked (s6, :130-149). Ask 2 PARTIAL: probe's substance adopted (three-item DS-6 fix, s6) but genre-visibility-probe.py is never named as the acceptance test, and the proposed _SKIP_GENRES fix is explicitly excluded (s6, :145-146, "NOT IN SCOPE... touching the _SKIP_GENRES tuple") — open item, see archive-arch#34. Backfilled by archive-arch#34, 2026-08-07.
 done_when: "sow-lint --inbox archive-arch shows this row under RESOLVED (not OPEN), citing a verified resolver -> ruling: RULING-210"
 restaufwand: 0   # closed by resolved_by (RULING-202 s3) on asks 1/3; ask 2's probe-naming is a separate open item carried forward in archive-arch#34, not a restaufwand on THIS SOW's own escalation

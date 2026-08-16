@@ -1,14 +1,14 @@
 ---
 sow: docs-sort
-project: governance-layer
+project: zero-employee   # path-derived correction 2026-08-16: dir renamed governance-layer -> zero-employee after filing; field re-derived from path per --backfill-project doctrine
 rev: 41
 n: 41
 schema_rev: 12
 created: 2026-07-12
 updated: 2026-07-12
 supersedes: 40
-status: RULING-REQUESTED
-resolved_by: "rev: 13"
+status: SUPERSEDED       # terminal (Rev 16 s5): stale RULING-REQUESTED flag closed per STALE-FLAG-RECON evidence table 2026-08-16 - the ask was answered (see resolved_by), verified at bytes. Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master (lane ceded by Governance Master in-session)
+resolved_by: "superseded-by: SOW-43"   # CORRECTED 2026-08-16: prior "rev: 13" is three unrelated PROMOTE folds; the structure fork was ruled with both signoffs at DOCS-SORT-SOW-43-structure-ruling-record.md
 lifecycle: ESCALATION
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
