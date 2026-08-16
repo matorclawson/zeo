@@ -65,6 +65,16 @@ never read the whole dir as one chain unless confirmed single-identity):
 - [x] llmals-hud (ducktyper, 23 own files of 58 in shared dir, SOW-58 filed, chain reopened by
       operator-dropped completion-phase memo, same shape as spoken-bubble)
 
+## DONE (batch 16)
+- [x] sb / speechbubble (ducktyper, 66 files, SOW-21 filed, dir holds a genuine cross-stream
+      misfile at SOW-20; hold-on-arch-sep confirmed mutually stalled with no cross-reference)
+- [x] docs-sort (zero-employee, 84 of 87 files scoped to docs-sort proper, SOW-88 filed, confirmed
+      RULING-241's own direct doctrinal ancestor via SOW-69 -> RULING-017)
+
+## Remaining, not yet batched (small, follow-up from batch 16's forensic split)
+- [ ] quackverse-cto-relay (zero-employee, 1 file — docs-sort-SOW-87-qv-relay-to-docs-sort.md,
+      shares docs-sort's dir, own sow: identity confirmed by frontmatter)
+
 ## Large — save for a dedicated batch, high concurrency risk (peer session very active)
 - [ ] GOV-MASTER / gov-master shared dir (zero-employee, ~19 files, scope carefully — two
       distinct stream ids in one dir)
