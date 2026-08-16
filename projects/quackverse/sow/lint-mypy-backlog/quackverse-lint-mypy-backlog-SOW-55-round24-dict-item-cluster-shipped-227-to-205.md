@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 54
 status: HELD
-resolved_by: "ruling: RULING-266"
+resolved_by: "ruling: RULING-267"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "RULING-266, chartering round24 on SOW-54's recon-verified
