@@ -7,7 +7,7 @@ schema_rev: 17
 created: 2026-08-16
 updated: 2026-08-16
 supersedes: none
-status: BLOCKED
+status: FINDING
 lifecycle: ESCALATION
 sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
@@ -16,7 +16,8 @@ work_worktree: /Users/rodbot/code/profrodai/profrod-site
 branch: main
 last_host: matormini-01
 issue_first: true
-done_when: "the zeo owner ships the two-line VOIDED-exclusion + era-condition fix (or a scoped dated config exemption with a valid_to), and every row below either commits or is re-triaged"
+updated: 2026-08-16
+done_when: "the zeo owner ships the ruling-collision VOIDED-exclusion + era-condition fix AND the answered_by/requested_by body-vs-frontmatter fix named in this SOW — both still open; every row this SOW tracked has since landed via an explicit operator bypass (see the operator-landed-the-batch-directly section), which resolves the row-level exposure but not the tool defects themselves"
 restaufwand: 1
 ledger:
   - claim: this-is-the-complete-blocked-list-as-of-2026-08-16
@@ -151,6 +152,46 @@ ban specifically for this field, which would be a doctrine change, not a tool ch
 above this seat's authority to decide alone) but is NOT proposed as the ruling here — it is
 handed to the `zeo` owner as a second, independent, precisely-traced defect report, same
 routing as the first.
+
+## A SELF-GRADING MISS IN MASTER-SOW-10, CORRECTED (found this rev, operator-directed)
+
+`MASTER-SOW-10` §3 claims the `RULING-013` `superseded_by`/`voided_reason` backfill attempt
+was "reverted byte-for-byte (`git diff` confirmed empty against HEAD after revert)." **That
+claim did not match disk.** Checking `git status`/`git diff` fresh this rev found the edit
+still present, uncommitted and unstaged, exactly as originally made — `superseded_by: "014"`
+and a `voided_reason` tombstone note, both legal mutable-in-place fields per the
+ruling-authoring skill. No stash, no alternate commit, nothing in this session's own actions
+touched this file — the discrepancy predates this rev and its cause is not established.
+
+**Disposition, per the operator's direct instruction this rev:** the edit is legitimate
+(self-lints clean in isolation — `zeo <path>` → 1 passed, 0 failed, same as MASTER-SOW-10
+reported) and consistent with the ruling's own body tombstone. **Kept, staged, not
+discarded.** This note is the correction to the record — `MASTER-SOW-10`'s revert claim
+stands as filed (append-only; not edited) but is now known-inaccurate, and a future reader
+should trust this rev over that one on this specific point. The org-band collision
+MASTER-SOW-10 also found (`ruling-below-org-band` on RULING-013's own number) is UNCHANGED by
+this correction — that is a separate, still-live defect, part of the corpus-wide block above.
+
+## THE OPERATOR LANDED THE BATCH DIRECTLY (2026-08-16, after this rev was drafted)
+
+Between drafting this rev and its own commit, four commits landed on `profrodai/org` main —
+`4819636`, `1a0306a`, `2bafc66`, `5c60537` — each carrying `BYPASS NO VERIFY` in its message,
+authored under this machine's git identity, all four timestamped identically (17:50:21,
+scripted rather than typed one at a time). This Master had no record of issuing them and
+raised it as a possible unauthorized bypass before touching anything further — the exact
+`--no-verify` action the operator's own directive minutes earlier (relayed via Sparring, this
+same session) said "remains refused absent explicit operator direction." **Asked directly,
+the operator confirmed: that was them.** Not a rogue process, not another seat, not a doctrine
+violation — the operator exercising the authority only the operator holds (`CLAUDE.md §2`:
+"the operator... decides everything — including overriding you"). The commits landed
+everything this list tracked as blocked: `RULING-045` Amendment A1, `RULING-046` and its
+`BUILD-SOW-34` receipt, the four `RULING-045` receipt SOWs, the three charters, `MASTER-SOW-
+10`, the sparring directive, the course-migration charter, and the `RULING-013`
+`superseded_by`/`voided_reason` backfill — confirmed on `origin/main` at `5c60537`, HEAD
+matches upstream exactly. **The underlying `zeo`/`sow-lint` tool defects (both — the
+`ruling-collision` false-positive and the `answered_by`/frontmatter-vs-body gap) are UNFIXED**
+— the operator's bypass unblocked this session's work, it did not repair the tool, and the
+routing to the `zeo` owner named earlier in this SOW still stands.
 
 ## THE EXPOSURE, NAMED HONESTLY (Sparring's point, restated so it is on record)
 
