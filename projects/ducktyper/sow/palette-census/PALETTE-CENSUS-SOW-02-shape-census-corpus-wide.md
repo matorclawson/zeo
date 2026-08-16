@@ -20,6 +20,7 @@ last_host: matormini-01
 last_head_sow_repo: 43c04a0358c0ea35621b88bb7592c4599a328291
 last_head_work_repo: b91fb590f387c09cd06e25084a648d48e1fce48d
 restaufwand: 0
+resolved_by: "ruling: RULING-260"   # the census's disposition: RULING-110 hold discharged, gate-CLI commissioned (EDITORIAL-RECON-CHARTER-02), budgets wait, phase-dg condition replaced. Written by ducktyper Master per RULING-214 s2 - the disposition and its receipt land together. 2026-08-16
 ledger:
   - claim: zero-spend-confirmed-before-run
     state: FINDING

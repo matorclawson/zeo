@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-16 from `sows@8657907` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-16 from `sows@9b63a18` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (doctrine's caveat, applied here per doctrine: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -177,5 +177,26 @@ _Generated 2026-08-16 from `sows@8657907` — regenerated WHOLE on every run (do
 | `240` | `projects/quackverse/ruling/RULING-240-google-drive-service-same-resolve-project-path-bug-ruling-238s-own-precedent-was-wrong-both-sites-fixed.md` | project:quackverse |  |
 | `241` | `ruling/RULING-241-chain-archaeology-program.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
 | `241` | `projects/quackverse/ruling/RULING-241-convert-directory-path-vs-str-bug-confirmed-fifth-in-the-family-fix-authorized.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `242` | `projects/quackverse/ruling/RULING-242-configure-logger-datresult-subscript-bug-confirmed-sixth-in-the-family-fix-authorized.md` | project:quackverse |  |
+| `243` | `projects/quackverse/ruling/RULING-243-sow-31s-seventh-bug-is-a-stale-branch-false-positive-half-of-it-the-join-path-parent-crash-is-real-and-authorized.md` | project:quackverse |  |
+| `244` | `projects/quackverse/ruling/RULING-244-session-handover-two-gates-remain-both-chartered-and-owned-read-this-first.md` | project:quackverse |  |
+| `245` | `projects/quackverse/ruling/RULING-245-drive-operations-module-vs-instance-plus-mail-attachment-two-bugs-ninth-and-tenth-in-the-family-all-three-fixes-authorized.md` | project:quackverse |  |
+| `246` | `projects/quackverse/ruling/RULING-246-email-py-join-path-stringify-bug-authorized-plus-ruling-243s-own-fix-was-never-implemented-drive-service-416-still-broken.md` | project:quackverse |  |
+| `247` | `projects/quackverse/ruling/RULING-247-upload-py-get-mime-type-truthy-or-fallback-bug-eleventh-in-the-family-fix-authorized.md` | project:quackverse |  |
+| `248` | `projects/quackverse/ruling/RULING-248-session-handover-coverage-gate-closed-typecheck-substantially-advanced-read-this-first.md` | project:quackverse |  |
+| `249` | `projects/quackverse/ruling/RULING-249-successor-session-fresh-gates-confirmed-lint-mypy-round18-spawned-coverage-90-closed-for-now.md` | project:quackverse |  |
+| `250` | `projects/quackverse/ruling/RULING-250-session-handover-lint-mypy-round18-merged-368-errors-remain-read-this-first.md` | project:quackverse |  |
+| `251` | `ruling/RULING-251-the-four-gate-defects-that.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `251` | `projects/quackverse/ruling/RULING-251-round19-spawned-google-import-untyped-cluster-is-one-config-fix-not-fourteen.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `252` | `projects/quackverse/ruling/RULING-252-round19-merged-368-to-354-round20-target-named-not-executed.md` | project:quackverse |  |
+| `253` | `projects/quackverse/ruling/RULING-253-session-handover-round19-merged-354-errors-remain-read-this-first.md` | project:quackverse |  |
+| `254` | `ruling/RULING-254-resolved-by-accepts-a-list.md` | org |  |
+| `255` | `projects/quackverse/ruling/RULING-255-round20-chartered-72-not-59-integrationresult-cluster-recon-verified-to-charter-depth.md` | project:quackverse |  |
+| `256` | `ruling/RULING-256-locate-misreads-lettered-rev-tails.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `256` | `projects/quackverse/ruling/RULING-256-round20-merged-281-errors-remain-fs-sibling-pattern-named-not-chartered.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `257` | `projects/quackverse/ruling/RULING-257-round21-chartered-fs-sibling-14-findings-4-files-recon-verified.md` | project:quackverse |  |
+| `258` | `projects/quackverse/ruling/RULING-258-round21-merged-267-errors-remain.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
+| `258` | `projects/ducktyper/ruling/RULING-258-phase-dg-disposition.md` | stream:phase-dg | multiple occupants (legal per-scope reuse, doctrine) |
+| `259` | `ruling/RULING-259-genre-visibility-probe-is-the.md` | org |  |
 
 <!-- END RULING-INDEX -->

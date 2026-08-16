@@ -7,7 +7,7 @@ schema_rev: 17
 created: 2026-08-16
 updated: 2026-08-16
 supersedes: phase-dg-SOW-1-archaeology-recon.md
-status: HELD             # re-statused by RULING-258: nothing external obstructs; the three waiting-on-Master items are ruled and the chain now holds on ONE named condition, the palette-census result (PALETTE-CENSUS-CHARTER-01). Sanctioned frontmatter-only write (RULING-020 s7), ducktyper Master, 2026-08-16
+status: HELD             # re-statused by RULING-258; census landed same day and RULING-260 s4 replaced the fired condition: now holds on (a) a real episode authoring point-cloud, or (b) an operator report that the matrix-on-cream ramp defect bites a real render. Sanctioned frontmatter-only writes (RULING-020 s7), ducktyper Master, 2026-08-16
 resolved_by: "ruling: RULING-258"
 lifecycle: HANDOVER
 issue_first: true
