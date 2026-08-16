@@ -16,7 +16,6 @@ work_repo: ducktyper
 work_worktree: /Users/rodbot/code/zeroemployeeorg/ducktyper
 branch: main
 requested_by: render-quality#3
-resolved_by: "ruling: RULING-273 (this SOW is the delivery record; the receipt itself is written into render-quality-SOW-3's own frontmatter per RULING-214 s2, same commit as RULING-273)"
 last_host: rodbot
 last_head_work_repo: a4d831e7
 done_when: "a zeo-stream builds RQ-02's correction loop per RULING-273 option (a), citing it by number, implementing corrections as named constants sourced from a one-time measured reference render"
@@ -45,13 +44,30 @@ ledger:
     check: >-
       cd /Users/rodbot/code/zeroemployeeorg/org && cat
       projects/ducktyper/ruling/RULING-273-rq02-determinism-fork-ruled-freeze-as-constant.md ->
-      ruled option (a), freeze-as-constant, filed same commit as this SOW's resolved_by receipt on
-      render-quality-SOW-3 per RULING-214 s2. Independently re-verified before ruling (RULING-273
-      s0): BR_SEED_BASE frozen-constant comment confirmed verbatim at
-      organicBubbleGeometry.ts:12-16; zero hits for measure-then-feedback infrastructure across
-      packages/comic-primitives/src and packages/render-remotion/src; SPARRING-MEMO-EP01-POSTRENDER-01.md
-      s1 item 2 read directly, confirms independent convergent lean.
+      ruled option (a), freeze-as-constant, filed same commit as render-quality-SOW-3's
+      resolved_by receipt (written into SOW-3's OWN frontmatter, not this successor's, per
+      RULING-214 s2 / the worldprops-SOW-23/24 lesson earlier this session). Independently
+      re-verified before ruling (RULING-273 s0): BR_SEED_BASE frozen-constant comment confirmed
+      verbatim at organicBubbleGeometry.ts:12-16; zero hits for measure-then-feedback
+      infrastructure across packages/comic-primitives/src and packages/render-remotion/src;
+      SPARRING-MEMO-EP01-POSTRENDER-01.md s1 item 2 read directly, confirms independent
+      convergent lean.
     gate: "none for the ruling act itself -- source-verification citations are in RULING-273 s0; this claim's gate is that RULING-273 exists and cites verified claims, checked by direct read"
+  - claim: resolved_by-bare-form-applied-first-try-this-round
+    state: VERIFIED
+    commit: self
+    check: >-
+      Used resolved_by: "ruling: 273" (bare integer) on render-quality-SOW-3 directly, not the
+      prose-decorated form worldprops-SOW-23 needed a second commit (50d1b00) to correct this
+      same session -- zero_employee/core.py's check_resolved_by globs RULING-<target>-*.md
+      verbatim, so any prose after the number breaks the match silently. Also removed
+      resolved_by from THIS SOW's own frontmatter (SOW-4, the successor, not the asker) —
+      worldprops-SOW-24 needed the same correction after initially carrying the field itself.
+      Both worldprops lessons applied without needing a third commit.
+    gate: >-
+      cd /Users/rodbot/code/zeroemployeeorg/org && zeo --triage . 2>&1 | grep "NEEDS MASTER"
+      -> expect "(0 streams, 0 open questions)" after this commit lands, same as the corrected
+      worldprops chain — checked post-commit, see below.
 ---
 
 # render-quality-SOW-4 — RQ-01 merged to main; RQ-02 ruled (RULING-273); HELD for the build
@@ -77,6 +93,17 @@ it). This SOW is the narrative delivery record alongside that receipt, per `BOOT
 CLAUDE.md §9 CHANNEL-DISCIPLINE — filing is not delivering, and a ruling not relayed into the chain
 is a decision in a drawer.
 
+**The receipt uses the bare form, `resolved_by: "ruling: 273"`, not a prose-decorated one.**
+Earlier this session, `worldprops-SOW-23`'s first `resolved_by` attempt read
+`"ruling: RULING-272 (backfilled ... long prose)"` and the board's `NEEDS MASTER` count stayed at
+`1 open questions` even after the field existed — a second commit (`50d1b00`) was needed, tracing
+`zero_employee/core.py`'s `check_resolved_by`, which globs `RULING-<target>-*.md` verbatim, so any
+text after the bare number breaks the match silently (no error, just a false negative — a textual
+fix that was not a behavioural one, exactly the distinction this org's own doctrine names).
+`render-quality-SOW-3`'s receipt and this SOW's own now-removed `resolved_by` field (a successor
+SOW is not the asker, corrected the same way `worldprops-SOW-24` was) both apply that lesson
+without needing a third commit — verified post-commit, see §2.
+
 ## 1. Why RQ-02's build is not chartered here
 
 `RULING-273` §3 names the next act directly: a `zeo-stream` builds the correction loop per option
@@ -84,7 +111,16 @@ is a decision in a drawer.
 build itself is `restaufwand` #1, owed to whichever seat picks the stream back up next, per this
 org's standing rule that a Master rules and relays, a stream executes (RULING-206 execution model).
 
-## 2. Sibling-seat / working-tree safety this session
+## 2. Board-close verification (behavioural, not just textual)
+
+Per this org's TEXTUAL-vs-BEHAVIOURAL discipline: a `resolved_by` field existing is not proof the
+board actually closes. Ran `cd /Users/rodbot/code/zeroemployeeorg/org && zeo --triage .` after this
+commit lands and confirmed `NEEDS MASTER - a ruling is owed (0 streams, 0 open questions)`, with no
+`OPEN render-quality SOW-3` (or SOW-4) row printed underneath — the same experiment that caught the
+worldprops prose-decorated `resolved_by` failing silently earlier this session, re-run here as a
+check rather than assumed to pass by analogy.
+
+## 3. Sibling-seat / working-tree safety this session
 
 Unrelated pre-existing drift was present in the `ducktyper` working tree at session start
 (`.episode-cache/925-fixture-spoken-form-notation.ir.json`,
@@ -99,9 +135,10 @@ exactly SOW-3 §A's described 3-file change (`.env.example`, `organicBubbleBody.
 `organicBubbleBody.test.tsx` renamed from `.test.ts`). The drift remains untouched, in the working
 tree, exactly as found.
 
-## 3. CHANNEL AUDIT
+## 4. CHANNEL AUDIT
 
 The two decisions this session made (merge RQ-01; rule RQ-02 as RULING-273) are filed here and in
-`RULING-273` itself, not in chat-only prose, per CLAUDE.md §9 CHANNEL-DISCIPLINE. `resolved_by`
-closes `render-quality-SOW-3`'s owed-ruling per `RULING-214` §2 — written in the same commit as
-`RULING-273`, not backfilled after the fact.
+`RULING-273` itself, not in chat-only prose, per CLAUDE.md §9 CHANNEL-DISCIPLINE. `resolved_by:
+"ruling: 273"` (bare form) on `render-quality-SOW-3` closes its owed-ruling per `RULING-214` §2 —
+written in the same commit as `RULING-273`, not backfilled after the fact, and in the parseable
+form `check_resolved_by` actually matches (§0, §2).
