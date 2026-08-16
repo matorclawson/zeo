@@ -3,7 +3,7 @@ ruling: "274"
 title: "quackverse-lint-mypy-backlog round 25 chartered on SOW-56's Family 1A alone (guard-via-earlier-unconditional-call trio, 9 findings / 3 files, established assert X is not None idiom, all three sites independently re-read against live source by Master before chartering): drive/service.py's file-tuple site, mail/service.py:175 config_provider, pandoc/service.py:517 converter. 2A (MockRequest cast, test-only) and 2B (Protocol covariant R, production) are NOT chartered this round -- held for a follow-up round per this chain's own RULING-264 split precedent, isolating each genuinely-new fix idiom (a cast, a TypeVar flag) into its own legible round rather than combining three distinct idioms in one. 1B (join_path duck-typed coercion pair) is NOT chartered -- needs a live trial-and-revert first, per SOW-56's own flag. Also resolves RULING-273 s3's named trunk-push concern: adc26b96 is confirmed already landed on origin/main (local HEAD 28bead2c exact-matches origin/main). The hook/boot-instruction question itself is settled, not left open: check-trunk-guard.sh denying push/merge/rebase-on-main to every seat including Master is the correct, current, intentional shape, not a contradiction to adjudicate -- corroborated by the independent ducktyper precedent RULING-270 (landing authority moved from a permission glob to the semantic trunk guard, same mechanism, same conclusion, a different project's Master reaching it independently)"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "projects/quackverse/sow/lint-mypy-backlog/quackverse-lint-mypy-backlog-SOW-56-recon-round25-production-exclusions-split-three-idioms-mockrequest-cluster-charter-ready.md (section 7 recommendation: charter 1A alone first, hold 2A+2B for a follow-up round, hold 1B pending a live trial)"
 created: 2026-08-16
@@ -231,3 +231,32 @@ filing.
    is run and reported.
 
 — MASTER (quackverse), 2026-08-16
+
+## AMENDMENT (2026-08-16, same day, appended, status set to AMENDED)
+
+**RULING-275 corrects two things in this ruling and this ruling's status is AMENDED to reflect
+it, per the ruling-authoring skill's amend-vs-supersede rule (the core decision — Family 1A
+chartered alone, 2A/2B held, 1B held — is unchanged; only these two points are corrected):**
+
+1. **§2's finding count is wrong.** The per-site table above correctly lists 5+1+1 = 7 findings
+   (`drive/service.py:900,903,904,905,909`, `mail/service.py:175`, `pandoc/service.py:517`), but
+   this ruling's own title and §2 prose say "9 findings" and project "205 → ~196." The round-25
+   execution stream (SOW-57) caught this during re-verification and reported the true, gate-
+   confirmed delta: **205 → 198** (7 findings cleared). RULING-275 §0 traces the error to SOW-56's
+   own recon text, carried forward here uncaught — a lapse in this seat's own arithmetic
+   verification, not a new code discovery. See RULING-275 §0 for the full trace.
+2. **§3's trunk-push conclusion is superseded.** This ruling concluded `check-trunk-guard.sh`
+   denying trunk push/merge/rebase to every seat including Master was "the correct, current, and
+   intentional shape" for `quackverse`, corroborated by `ducktyper`'s RULING-270. That
+   corroboration did not hold: `ducktyper`'s reasoning rests on a genuine husky pre-push gate that
+   does not exist in `quackverse` (no `.husky`, no `package.json`, no CI). A same-day operator
+   directive (relayed via `zero-employee` Master, independently verified at the bytes) confirms
+   `quackverse` is deliberately left ungated at commit/push — not an oversight — and extends the
+   "seats manage their own merges" directive here too, with the safety check moved from an
+   automated gate to a manual one the landing seat runs itself. RULING-275 §3/§4 supersedes this
+   ruling's §3 in part: trunk merge/push is now permitted for this seat, conditioned on running
+   `make verify` (or the four discrete gates) on the branch and again on `main` post-merge, before
+   pushing.
+
+See RULING-275 in full for the ground each correction rests on. This ruling's §1, §2 site-scope
+list, and the 1A/2A/2B/1B charter split are unaffected and remain in force as originally filed.

@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 56
 status: HELD
-resolved_by: "ruling: RULING-274"
+resolved_by: "ruling: RULING-275"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "RULING-274 (Family 1A chartered alone: guard-via-earlier-call
