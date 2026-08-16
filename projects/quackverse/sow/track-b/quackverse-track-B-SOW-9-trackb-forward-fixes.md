@@ -9,7 +9,8 @@ rev: 8
 created: 2026-07-09
 updated: 2026-07-11
 supersedes: 7
-status: RULING-REQUESTED        # ratification is Master's to mark; I do not self-certify done — this AWAITS B-RATIFY acceptance
+status: SUPERSEDED              # terminal state (Rev 16 s5): closed by RULING-229 on stream-offline/terminal-state grounds, not by this SOW's own further work
+resolved_by: "ruling: RULING-229"   # terminal-state closure (stream offline); RULING-229's own requested_by is prose (operator board audit), so this row's field-based citation is written here, on the SOW, to close the loop mechanically
 lifecycle: DECISION-RECORD      # document genre — records the ratification hinge + evidence for Master's mark
 issue_first: true
 sow_repo: sovereignagents-sows

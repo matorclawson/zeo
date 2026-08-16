@@ -9,7 +9,8 @@ rev: 4
 created: 2026-07-09
 updated: 2026-07-10
 supersedes: 3
-status: RULING-REQUESTED       # Item 1 ratified; Item 2's build blocks on a dep-declaration ruling
+status: SUPERSEDED             # terminal state (Rev 16 s5): closed by RULING-229 on stream-offline/terminal-state grounds, not by this SOW's own further work
+resolved_by: "ruling: RULING-229"   # terminal-state closure (stream offline); RULING-229's own requested_by is prose (operator board audit), so this row's field-based citation is written here, on the SOW, to close the loop mechanically
 lifecycle: ESCALATION          # document genre — a second, narrower fork handed up
 issue_first: true
 sow_repo: sovereignagents-sows
