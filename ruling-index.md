@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-09 from `sows@e93d690` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-16 from `sows@9b8650a` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (doctrine's caveat, applied here per doctrine: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -130,6 +130,9 @@ _Generated 2026-08-09 from `sows@e93d690` — regenerated WHOLE on every run (do
 | `113` | `projects/quackverse/ruling/RULING-113-the-guard-i-relayed-and-did-not-run.md` | project:quackverse |  |
 | `114` | `projects/ducktyper/ruling/RULING-114-a-second-map-already-existed.md` | project:ducktyper | MINT-PROVENANCE (kept this number): checked free at file time. 111 and 113 were both taken by the quackverse Master DURING this sessi... |
 | `115` | `projects/ducktyper/ruling/RULING-115-they-were-never-the-same-axis.md` | project:ducktyper | MINT-PROVENANCE (kept this number): checked free at file time; 111 and 113 were taken mid-session by the peer Master. See RULING-112 ... |
+| `116` | `projects/ducktyper/ruling/RULING-116-studio-skus-memo-received.md` | project:ducktyper | MINT-PROVENANCE (kept this number): next free after RULING-115 |
+| `117` | `projects/quackverse/ruling/RULING-117-the-fix-was-already-ruled-and-never-applied.md` | project:quackverse |  |
+| `118` | `projects/quackverse/ruling/RULING-118-test-prompt-retired-not-rewritten.md` | project:quackverse |  |
 | `200` | `ruling/RULING-200-namespace-band.md` | org |  |
 | `201` | `ruling/RULING-201-pipeline-seat.md` | org |  |
 | `202` | `ruling/RULING-202-controlling.md` | org |  |
@@ -156,5 +159,14 @@ _Generated 2026-08-09 from `sows@e93d690` — regenerated WHOLE on every run (do
 | `222` | `ruling/RULING-222-a-seat-lists-what-binds-it.md` | org |  |
 | `223` | `ruling/RULING-223-platform-agnostic-taxonomy.md` | org |  |
 | `224` | `ruling/RULING-224-strict-inter-agent-handshake-protocol.md` | org |  |
+| `226` | `projects/quackverse/ruling/RULING-226-merge-already-landed-charter-the-siblings.md` | project:quackverse |  |
+| `227` | `projects/quackverse/ruling/RULING-227-sow-lint-is-zeo-delete-the-orphan-config.md` | project:quackverse |  |
+| `228` | `projects/quackverse/ruling/RULING-228-repo-hygiene-splits-into-six-scoped-streams.md` | project:quackverse |  |
+| `229` | `projects/quackverse/ruling/RULING-229-track-b-remaining-rows-close-on-the-same-terminal-state-ground-070-used.md` | project:quackverse |  |
+| `230` | `projects/quackverse/ruling/RULING-230-py-typed-stays-off-pending-one-scoped-config-only-recon.md` | project:quackverse |  |
+| `231` | `projects/quackverse/ruling/RULING-231-qvllm-header-convention-amended-not-executed-strip-mode-repo-wide.md` | project:quackverse |  |
+| `232` | `projects/quackverse/ruling/RULING-232-annotate-scrub-mode-rebase-executed-branch-was-already-flat-with-main.md` | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
+| `232` | `projects/quackverse/ruling/RULING-232-n999-disposition-scoped-ignore-not-restructure.md` | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
+| `233` | `projects/quackverse/ruling/RULING-233-n803-fileid-protocol-mock-cluster-scoped-ignore.md` | project:quackverse |  |
 
 <!-- END RULING-INDEX -->
