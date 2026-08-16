@@ -3,8 +3,9 @@ ruling: "232"
 title: "N999 (95 live hits, single structural cause — the hyphenated quack-core directory name) is dispositioned by a scoped, reasoned per-file-ignore over quack-core/**, transitional pending a repo-restructure charter that does not exist yet and is NOT spawned by this ruling; the rename lane RULING-111 s1 and repo-hygiene SOW-36 both routed this to stays queued, unspawned, named as debt"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: SUPERSEDED
 supersedes:
+superseded_by: "272"
 requested_by: "master (in-session recon, 2026-08-16, driving quack-core to 0 lint / 0 test failures per operator directive — no filed SOW artifact asks this; the honest record per RULING-109 s3/CLAUDE.md s14 is stated provenance, not a guessed path)"
 created: 2026-08-16
 updated: 2026-08-16
