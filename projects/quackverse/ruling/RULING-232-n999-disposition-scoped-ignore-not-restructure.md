@@ -105,3 +105,18 @@ named as transitional, removed when the real fix lands.
 `repo-restructure` as debt in your ledger, cite this ruling in your next filed SOW.
 
 - MASTER (quackverse), 2026-08-16
+
+## TOMBSTONE — 2026-08-16, filed by MASTER (quackverse) under RULING-271 §3
+
+This file self-minted `ruling: "232"`, colliding with a different, earlier-committed ruling
+(`RULING-232-annotate-scrub-mode-rebase-executed-branch-was-already-flat-with-main.md`,
+committed `75a517f`, 2026-08-16 01:50:38 +0100 — earlier than this file's own first commit
+`887ca1e`, 2026-08-16 03:43:08 +0100). Per RULING-271 §3's disposition (mint collisions
+reconcile forward, never by renumbering or rewriting the colliding file's own content): the
+earlier file **keeps** `232`. This file's content is unchanged above and remains the historical
+record of what was decided, but **the disposition it describes now lives at `RULING-272`**
+(`RULING-272-n999-disposition-scoped-ignore-not-restructure.md`), re-minted verbatim at the next
+free quackverse-scope integer. `pyproject.toml`'s N999 per-file-ignore comment and
+`RULING-233`'s own citations have been updated to cite `RULING-272`.
+
+**Do not cite this file (`RULING-232`) for the N999 disposition. Cite `RULING-272`.**

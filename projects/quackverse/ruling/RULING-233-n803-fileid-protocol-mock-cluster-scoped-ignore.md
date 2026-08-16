@@ -115,3 +115,15 @@ your next rev citing RULING-233, then this chain's chartered scope (E501, C901, 
 fully closed — no further N803 work remains without a fresh charter.
 
 - MASTER (quackverse), 2026-08-16
+
+## NOTE — 2026-08-16, filed by MASTER (quackverse) under RULING-271 §3
+
+Every `RULING-232` reference in this file's body and frontmatter (title, `conformance`, §0,
+§2, §3.1) refers to the N999 disposition ruling that self-minted as `232` and collided with a
+different, earlier `232` (the repo-hygiene rebase ruling). Per RULING-271 §3, the N999 content
+was re-minted forward at `RULING-272` rather than the earlier file being renumbered; this
+ruling's own text is left as originally written (append-only), but readers should resolve every
+`RULING-232` reference above **as `RULING-272`** — e.g. "RULING-232 s3 reserved this exact
+question" (§0) means RULING-272 §3; "RULING-232 s1 already established the governing principle"
+(§2) means RULING-272 §1. `pyproject.toml`'s own N803 comment has been updated to cite
+`RULING-272` directly going forward.
