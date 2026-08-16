@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-16 from `sows@9b8650a` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-16 from `sows@8657907` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (doctrine's caveat, applied here per doctrine: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -168,5 +168,14 @@ _Generated 2026-08-16 from `sows@9b8650a` — regenerated WHOLE on every run (do
 | `232` | `projects/quackverse/ruling/RULING-232-annotate-scrub-mode-rebase-executed-branch-was-already-flat-with-main.md` | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
 | `232` | `projects/quackverse/ruling/RULING-232-n999-disposition-scoped-ignore-not-restructure.md` | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
 | `233` | `projects/quackverse/ruling/RULING-233-n803-fileid-protocol-mock-cluster-scoped-ignore.md` | project:quackverse |  |
+| `234` | `projects/quackverse/ruling/RULING-234-typecheck-abort-is-already-solved-by-111-restructure-not-needed-coverage-gap-charters-a-new-stream.md` | project:quackverse |  |
+| `235` | `projects/quackverse/ruling/RULING-235-mocking-the-external-sdk-boundary-is-legitimate-mocking-the-function-under-test-is-not.md` | project:quackverse |  |
+| `236` | `projects/quackverse/ruling/RULING-236-llmintegration-positional-init-bug-confirmed-live-fix-authorized-in-lint-mypy-backlog.md` | project:quackverse |  |
+| `237` | `projects/quackverse/ruling/RULING-237-two-integrations-bugs-confirmed-live-both-fixed-in-coverage-90s-own-chain.md` | project:quackverse |  |
+| `238` | `projects/quackverse/ruling/RULING-238-gmail-service-resolve-project-path-bug-confirmed-fix-authorized-precedent-already-in-sibling-file.md` | project:quackverse |  |
+| `239` | `projects/quackverse/ruling/RULING-239-pandoc-convert-directory-find-files-kwarg-bug-confirmed-fix-authorized-the-other-two-need-investigation-first.md` | project:quackverse |  |
+| `240` | `projects/quackverse/ruling/RULING-240-google-drive-service-same-resolve-project-path-bug-ruling-238s-own-precedent-was-wrong-both-sites-fixed.md` | project:quackverse |  |
+| `241` | `ruling/RULING-241-chain-archaeology-program.md` | org | multiple occupants (legal per-scope reuse, doctrine) |
+| `241` | `projects/quackverse/ruling/RULING-241-convert-directory-path-vs-str-bug-confirmed-fifth-in-the-family-fix-authorized.md` | project:quackverse | multiple occupants (legal per-scope reuse, doctrine) |
 
 <!-- END RULING-INDEX -->
