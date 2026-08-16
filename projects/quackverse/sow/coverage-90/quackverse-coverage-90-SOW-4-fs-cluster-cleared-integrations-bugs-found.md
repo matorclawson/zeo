@@ -12,7 +12,7 @@ status: RULING-REQUESTED
 lifecycle: ESCALATION
 issue_first: true
 requested_by: "ruling: 234"
-resolved_by: "ruling: 235"
+resolved_by: "ruling: 237"
 done_when: |
   cd <work_worktree> && make test 2>&1 | tail -5 | grep -q "passed" && ! (make test 2>&1 |
     grep -q "FAIL Required test coverage") && echo "DONE_WHEN: PASS (make test green,
