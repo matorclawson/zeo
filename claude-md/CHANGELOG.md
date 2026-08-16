@@ -133,3 +133,17 @@ s5a routing line to roles/TOOL-RUNBOOK.md; RULING-099's conformance that a LAYOU
 folds_into naming every doc that teaches a path. NOT added: any tool prose here. s12's per-turn
 tax is real and a runbook belongs in the doc a role reads ONCE, not in the file prepended to
 every session of every stream. -->
+
+<!-- Rev 17 IN-PLACE POINTER FIX (2026-08-16, +1 line net, no Rev bump — same class as Rev 14's
+"stale-pointer repair in the same stroke," a factual correction not a doctrine change, so it
+does not warrant its own Rev number) — TRIGGER: `quackverse-lint-ann-fs-core` SOW-01 reported
+`roles/BOOT-LITTLE-CLAUDE.md` (s5a's stream-boot pointer) does not exist on disk; confirmed
+independently by Master via `find roles/ -type f` the same day (second-instance confirmation —
+the same stale citation had just been parroted into five other stream spawn briefs before this
+was caught). The real file is `roles/BOOT-SUBAGENT.md`. CORRECTED: s5a's routing line in place
+to point at the real path, with an inline note explaining the correction rather than silently
+rewriting history (§13's temporal-validity rule at the sentence level). Not treated as a Rev
+bump because nothing about WHAT a stream reads changed, only WHERE — the ghost-precedent
+failure mode this fixes is exactly RULING-204's class, one layer up from a ruling citation:
+a boot doc citing a sibling boot doc's filename without anyone having `ls`'d the directory. -->
+
