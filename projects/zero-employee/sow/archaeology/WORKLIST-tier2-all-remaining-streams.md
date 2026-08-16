@@ -57,6 +57,14 @@ never read the whole dir as one chain unless confirmed single-identity):
 - [x] archive-arch (zero-employee, 35 files, SOW-35 filed, SHIPPED-scope-mismatch + RULING-219 gap)
 - [x] sfx-vault (ducktyper, 24 files → 24, SOW-24 filed, three-way-sync-invisible-to-inbox finding)
 
+## DONE (batch 15)
+- [x] arch-sep (ducktyper, 54 files, SOW-53 filed, closeout rests on dead RULING-046 citation
+      — true match is RULING-050)
+- [x] master (ducktyper, 49 files, SOW-47 filed, RULING-214 s3 inbox-blindness finding dropped
+      after two sharpening revs)
+- [x] llmals-hud (ducktyper, 23 own files of 58 in shared dir, SOW-58 filed, chain reopened by
+      operator-dropped completion-phase memo, same shape as spoken-bubble)
+
 ## Large — save for a dedicated batch, high concurrency risk (peer session very active)
 - [ ] GOV-MASTER / gov-master shared dir (zero-employee, ~19 files, scope carefully — two
       distinct stream ids in one dir)
@@ -108,3 +116,9 @@ never read the whole dir as one chain unless confirmed single-identity):
 
 ## Explicitly deferred / not this program's business
 - gov-master (n:18, RULING-REQUESTED, live open escalation, already fully read this session)
+- SOW-phase-ls-* under projects/ducktyper/sow/llmals/ (34 files, pre-schema/no-frontmatter,
+  a SEPARATE stream — the LLM-as-Language-Server / ep01 lineage — sharing llmals-hud's dir.
+  llmals-hud's own SOW-15 and RULING-054 disclaim it. Not archaeologized in batch 15 (out of
+  llmals-hud's chartered scope). Unclear whether RULING-241's original DARK-tier pass (batches
+  1-6) covered this under a different stream id — needs a Master check before deciding whether
+  it needs its own batch or was already swept up as "ep01" or similar.
