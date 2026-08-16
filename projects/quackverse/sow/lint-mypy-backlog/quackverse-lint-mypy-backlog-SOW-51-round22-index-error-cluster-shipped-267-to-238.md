@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 50
 status: HELD
-resolved_by: "ruling: RULING-262"
+resolved_by: "ruling: RULING-263"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "RULING-262 s7, chartering round22 on SOW-50's recon-verified
