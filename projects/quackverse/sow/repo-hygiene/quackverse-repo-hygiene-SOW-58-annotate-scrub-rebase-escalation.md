@@ -5,11 +5,12 @@ rev: 57
 n: 58
 schema_rev: 17
 created: 2026-08-15
-updated: 2026-08-15
+updated: 2026-08-16
 supersedes: 57
 status: RULING-REQUESTED
 lifecycle: ESCALATION
 issue_first: true
+resolved_by: "ruling: RULING-232"
 sow_repo: sovereignagents/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: quackverse
