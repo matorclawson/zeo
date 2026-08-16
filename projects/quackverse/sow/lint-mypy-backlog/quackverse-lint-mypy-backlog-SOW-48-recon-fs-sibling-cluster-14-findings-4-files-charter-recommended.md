@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 47
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: RULING-257"
 lifecycle: RECON
 issue_first: true
 requested_by: "RULING-256 s8, naming the fs-module sibling PathResult/DataResult
