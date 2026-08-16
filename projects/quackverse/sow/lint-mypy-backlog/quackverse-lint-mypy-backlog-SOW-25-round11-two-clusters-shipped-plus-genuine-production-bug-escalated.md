@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 24
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: 236"
 lifecycle: DECISION-RECORD
 issue_first: true
 requested_by: "round10's own SOW-24 s4 resume pointer (llms/service/integration.py:53
