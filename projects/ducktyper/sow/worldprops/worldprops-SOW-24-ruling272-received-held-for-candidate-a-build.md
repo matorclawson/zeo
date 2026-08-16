@@ -15,7 +15,6 @@ sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: ducktyper
 work_worktree: /Users/rodbot/code/zeroemployeeorg/ducktyper
 branch: main
-resolved_by: projects/ducktyper/ruling/RULING-272-worldprops-skyline-float-candidate-a-plus-held-branch-decision-accepted.md
 last_host: rodbot
 last_head_sow_repo: 7b963ab
 last_head_work_repo: a10d0b0a
@@ -40,8 +39,10 @@ ledger:
       scoped marketplace+lab) -- filed same day as SOW-23 by ducktyper Master (AGENT), but never
       cited by any successor SOW until this filing, so the board's --triage kept showing SOW-23
       as NEEDS MASTER after the ruling already existed: FILING IS NOT DELIVERING (BOOT-MASTER s0/CLAUDE.md
-      s9 CHANNEL-DISCIPLINE). This SOW is the delivery act -- resolved_by names the ruling by path,
-      closing the open question per RULING-214 s7 / RULING-020 s7.
+      s9 CHANNEL-DISCIPLINE). The actual closure mechanism (RULING-214 s2 / RULING-020 s7) is a
+      resolved_by field backfilled onto the ASKING SOW itself (worldprops-SOW-23, frontmatter-only
+      append, sanctioned precedent per RULING-214 s2 / 4a3870d) -- not a field on this successor.
+      This SOW is the narrative delivery record; SOW-23's own frontmatter carries the receipt.
     gate: "none — a citation/delivery record, not a code change; verified by direct read of the ruling file cited above"
   - claim: ruling272-number-collision-checked-not-a-defect
     state: FINDING
@@ -127,4 +128,6 @@ recorded per ledger claim 2 above so a future reader does not re-open it.
 The one decision this session made (deliver RULING-272; confirm the 272/272 pair is
 legal per-scope reuse, not a collision needing a tombstone) is filed here, in this
 SOW, not in chat prose — per CLAUDE.md §9 CHANNEL-DISCIPLINE. No new ruling requested.
-`resolved_by` closes SOW-23's open question per RULING-214 §7 / RULING-020 §7.
+`worldprops-SOW-23`'s frontmatter now carries `resolved_by: "ruling: RULING-272..."`,
+backfilled in the same session as this filing (RULING-214 §2's standing Master duty),
+which is the field the board actually keys off to close the open question.
