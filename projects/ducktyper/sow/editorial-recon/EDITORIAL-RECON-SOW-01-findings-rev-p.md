@@ -7,7 +7,8 @@ project: ducktyper
 created: 2026-07-15
 updated: 2026-07-15
 supersedes: o
-status: RULING-REQUESTED       # Master adjudicates the SFX-vault scope + layout (NOT my chartered surface)
+status: SUPERSEDED             # terminal (Rev 16 s5): superseded by rev-q AND its own SFX-vault ask is answered by RULING-067
+resolved_by: "ruling: RULING-067"   # sanctioned frontmatter-only write (RULING-014 s1 / DOCS-SORT-SOW-74 D.1 precedent) - RULING-067 landed 2026-07-23 and disposed F1/F2/F3; this is the receipt on the file the awaiting-ruling detector actually keys on (status: RULING-REQUESTED lived HERE, not on a later resting rev)
 lifecycle: SELF-CORRECTION     # genre: rev-n's "audible-proven, zero cost" was an overclaim; corrected on a fresh render
 sow_repo: sovereignagents-sows
 sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/sovereignagents-sows
