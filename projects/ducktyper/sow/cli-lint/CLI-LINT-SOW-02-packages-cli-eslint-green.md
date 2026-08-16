@@ -8,7 +8,8 @@ incarnation: 84dc1534
 created: 2026-08-16
 updated: 2026-08-16
 supersedes: 1
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal: superseded by SOW-03 (the port, CLOSEOUT); both escalations formally closed by RULING-267 landing in the same commit as this receipt (RULING-214 s2). Written by ducktyper Master, 2026-08-16
+resolved_by: "ruling: RULING-267"
 lifecycle: ESCALATION
 requested_by: self (cli-lint stream, executing CLI-LINT-CHARTER-01)
 issue_first: true
