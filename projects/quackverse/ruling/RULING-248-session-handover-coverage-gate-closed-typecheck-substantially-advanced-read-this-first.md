@@ -3,12 +3,13 @@ ruling: "248"
 title: "SESSION HANDOVER, second session of RULING-234's charter. The 90 percent coverage gate is CLOSED and now a live, binding trunk invariant that survived its own first merge-time stress test. Typecheck fell from 532 to 391 across eight clean merges this session, zero regressions on any. quackverse-coverage-90's round 7 is fully merged and closed -- that chain's own charter (90 percent coverage) is MET, no further round chartered unless a future session wants to push past the floor. quackverse-lint-mypy-backlog paused cleanly at a context limit with a byte-identical-to-main branch, no unmerged work, ready for a fresh round. A successor Master's first act is to read this ruling in full, then re-measure all four gates fresh (never trust the numbers below), then decide whether to spawn a fresh lint-mypy-backlog round toward zero mypy errors, and separately decide coverage-90's own future (push past 90 percent, or consider that chain's charter complete)."
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "operator-briefed session continuation -- the operator asked this seat to start and spawn per RULING-244's own handover, this ruling closes that session's work cleanly"
 created: 2026-08-16
 updated: 2026-08-16
-landing_commit: self
+landing_commit: c6d70dc
+resolved_by: "ruling: 249"
 binds: [quackverse-lint-mypy-backlog, quackverse-coverage-90]
 genre: ruling
 conformance: "acknowledged -- the successor Master's first ruling or spawn cites RULING-248"
@@ -187,3 +188,14 @@ A successor Master picking this up should, in order:
    purposes.
 
 - MASTER (quackverse), 2026-08-16
+
+## AMENDMENT 2026-08-16 — s7's three acts answered by RULING-249
+
+A successor session performed all three of this ruling's s7 acts and filed the
+disposition as `RULING-249-successor-session-fresh-gates-confirmed-lint-mypy-round18-
+spawned-coverage-90-closed-for-now.md`: all four gates re-measured live and confirmed
+byte-identical to s1 above; `coverage-90` left CLOSED, no new charter; `lint-mypy-backlog`
+round 18 spawned. This amendment is the receipt back to that ruling's `requested_by`
+(RULING-004/§ruling-authoring-SKILL: an amendment sharpens, it does not change the
+decision — the decision here was already "the successor decides," and RULING-249 records
+that the decision was made). No other field on this ruling changed.
