@@ -9,6 +9,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: render-quality-SOW-2-archaeology-stub.md
 status: HELD
+resolved_by: "ruling: RULING-273 (filed 2026-08-17 by Master, same commit as this receipt, per RULING-214 s2's standing duty -- rules SS B's determinism fork: option (a), freeze-as-constant. Note: this SOW's own status was HELD, not RULING-REQUESTED, at filing time, which is why zeo --triage's NEEDS-MASTER count did not surface it as an open question -- the ruling was still genuinely owed per SS F's own next_three_acts. Recorded so a future reader does not treat the triage-silence as evidence no ruling was needed.)"
 lifecycle: HANDOVER
 sow_repo: org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
