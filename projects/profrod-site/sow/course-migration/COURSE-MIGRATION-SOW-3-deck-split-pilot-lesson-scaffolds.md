@@ -1,13 +1,12 @@
 ---
 sow: course-migration
 project: profrod-site
-rev: c
+rev: d
 n: 3
 schema_rev: 17
 created: 2026-08-16
 updated: 2026-08-16
-supersedes: b
-status: RULING-REQUESTED
+supersedes: c
 lifecycle: ESCALATION
 sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
@@ -18,6 +17,8 @@ last_host: matormini-01
 last_head_sow_repo: ca14bda
 last_head_work_repo: f8f9a8db92c1d46ebcbe4d9dd8710a333fc83be7
 issue_first: true
+status: SHIPPED
+resolved_by: "ruling: RULING-048"
 done_when: "operator/Master rules the claude-code-business vs claude-code-for-business fork (this SOW's open question); until then, no further pipeline step (brief-complete, content-author, content-editor) proceeds on the staged scaffolds at content/courses/_staging/claude-code-business/lessons/"
 restaufwand: 7
 ledger:
@@ -272,3 +273,24 @@ All decisions and this ruling-request are filed in this SOW; none live only in c
 fork, the lean, and the two options are stated here, not summarized elsewhere.
 
 — `course-migration` stream, 2026-08-16.
+
+---
+
+## REV D — 2026-08-16 — ANSWERED by RULING-048 (Master)
+
+**RULING-048** (`projects/profrod-site/ruling/RULING-048-the-pilot-is-a-recut-not-a-second-course.md`)
+rules this SOW's fork: **option (a)**, operator-selected directly. The pilot is a RE-CUT
+of the existing `claude-code-for-business` course, not a second course. The canonical
+`slides.md` (1618 lines) supersedes `slides_v1.md` as the deck of record, resolving
+`SLIDES-SOW-7 §8` item 1 in the same act. The staged 10-lesson regroup at
+`content/courses/_staging/claude-code-business/lessons/` is retargeted at
+`content/courses/claude-code-for-business/`, superseding (not merging with) the existing
+6-lesson set, in the course-migration stream's next rev (n:4).
+
+This rev makes no other change to rev `c`'s content above — the recon, the deck-split
+rejection, the 10-lesson regroup and its rationale, and the fork's own account all stand
+as filed. Only the frontmatter (`status`, `resolved_by`) and this closing section are
+added, per the corpus's append-only-on-landed-revs convention (`ruling-authoring-SKILL.md`;
+same pattern `RULING-045`'s own Amendment A1 used).
+
+— Master (profrod-site), 2026-08-16.
