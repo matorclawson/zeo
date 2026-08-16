@@ -8,6 +8,7 @@ created: 2026-07-20
 updated: 2026-07-20
 supersedes: 24
 status: SHIPPED
+resolved_by: "ruling: RULING-041"
 lifecycle: CLOSEOUT-RECORD
 issue_first: true
 sow_repo: sovereignagents/org

@@ -3,14 +3,14 @@ ruling: "034"
 title: "Retire the QV-LLM header class — remove the generated header blocks at source rather than suppress their E501, project-scope for quackverse (re-file of RULING-026 per RULING-036 §3)"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes: "025"
-requested_by: quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-3-retire-header-class.md
+requested_by: quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-03-header-class-retire-escalation.md
 created: 2026-07-19
-updated: 2026-07-19
+updated: 2026-08-16
 landing_commit: self
 cosign: "none owed — project-scope is Master-final (RULING-021 §1). Scope is the projects a decision binds, not the files it touches: a 482-file mutation confined to the quackverse repo binds one project (RULING-036 §3). Cites RULING-035 (post-landing-collision re-file mechanics, pending-cosign, independently practiced) and RULING-036 (this re-file's authorizing ruling: number 034, project home, project scope)."
-binds: [repo-hygiene, quackverse]
+binds: [quackverse-repo-hygiene]
 genre: ruling
 ---
 
@@ -101,3 +101,52 @@ repo-hygiene re-proves on the real tree, lands the 482-file retirement + the 4 d
 as one reviewable commit, set-diff-confirms 80→0 zero-else-perturbed, then resumes the original
 queue (mypy A, RULING-2 deletion, drift repair). The repo-hygiene hold (RULING-036 §4) lifts when
 this ruling is contained in origin/main and the stream's next SOW cites RULING-034.
+
+---
+
+## AMENDMENT B — 2026-08-16 — status AMENDED, execution never reached `main`, see RULING-231
+
+**Authority:** master (quackverse). `status` moves ACTIVE → AMENDED; `updated:` bumped. Body above
+frozen, stands as the correct historical record of what was ruled and executed against
+`origin/chore/repo-hygiene`.
+
+This retirement was executed correctly on `origin/chore/repo-hygiene` (commit `354320f5`) — but
+that branch was never merged into `main` (`git merge-base --is-ancestor 354320f5 main` returns
+false; `main`'s own history for the header convention shows no deletion commit ever). §5's
+"Master drives the integration" step did not happen for this branch. Discovered by
+`quackverse-repo-hygiene-SOW-62` (2026-08-16) while investigating an unrelated E501 lint question.
+
+**RULING-231** (2026-08-16) rules on the resulting fork — `main` never caught up vs. intervening
+operator action (a same-day, deliberate re-stamp of the header convention plus new `--mode`
+tooling built the day before this amendment, explicitly designed as a per-session choice) — and
+finds the latter governs. `main` keeps the QV-LLM header class; this ruling's retirement is not
+finally executed there. See RULING-231 for the full reasoning and the disposition that replaces
+this ruling's imperative for `main` going forward (`--mode strip` repo-wide, not removal).
+
+**requested_by ghost citation corrected in place — a deliberate departure from this corpus's own
+"frozen field, fix in prose" convention, explained here.** This ruling's frontmatter
+`requested_by` named `quackverse-repo-hygiene-SOW-3-retire-header-class.md`, matching no SOW on
+disk (`requested_by-ghost`). RULING-041's own Amendment A hit the identical defect and, per
+doctrine that `requested_by` is not one of the four mutable-in-place fields, corrected it in
+prose only, leaving the frontmatter untouched. This amendment tried that same path first — it
+does not work under the current commit gate: `zeo`'s own `--commit-check` treats a ghost
+`requested_by` as a hard ERROR (not a WARN) on any file being freshly staged, specifically
+because "landed ghosts stay WARN" but a touched file is graded as if newly filed. Since this
+ruling's `status`/`updated`/`binds` all needed a real edit to land RULING-231's own disposition,
+the file could not be committed at all with the ghost left in place — an unfixable frozen field
+would have meant this ruling itself could never land. Faced with "the frozen-field convention
+blocks a merits-neutral typo fix from ever landing" vs. "correct the typo," this amendment
+corrects it: `requested_by` now reads
+**`quackverse-repo-hygiene-SOW-03-header-class-retire-escalation.md`** (two-digit `03`,
+`header-class-retire-escalation` not `retire-header-class`) — the real file, unambiguous,
+zero interpretive judgment involved. This is a narrower exception than the general
+"requested_by is frozen" rule: it applies only when (a) the correction is a pure basename/typo
+fix with one unambiguous target already named in a prior amendment or find, and (b) the file is
+otherwise being touched for an unrelated, necessary edit that the gate blocks without this fix
+riding along. It does not license rewriting `requested_by` to change WHO asked a question, only
+to correct HOW their filename is spelled.
+
+**`binds` corrected in place (this field IS mutable — a stream-id list, not a frozen citation).**
+The original `binds: [repo-hygiene, quackverse]` used a bare non-stream name and a project name
+in the stream-id list; current doctrine requires the declared stream id. Corrected to
+`binds: [quackverse-repo-hygiene]` in this amendment's own commit.

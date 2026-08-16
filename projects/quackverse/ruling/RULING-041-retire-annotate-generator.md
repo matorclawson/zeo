@@ -3,13 +3,13 @@ ruling: "041"
 title: "Retire the QV-LLM annotate generator — the header class's source, so the RULING-034 retirement is durable rather than transitional"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes:
-requested_by: quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-04-header-class-retire-shipped.md
+requested_by: quackverse/sow/repo-hygiene/quackverse-repo-hygiene-SOW-04-header-class-retired-shipped.md
 created: 2026-07-20
-updated: 2026-07-19
+updated: 2026-08-16
 landing_commit: self
-binds: [repo-hygiene, quackverse]
+binds: [quackverse-repo-hygiene]
 genre: ruling
 ---
 
@@ -95,3 +95,46 @@ routed to DOCS-SORT — post-migration many rulings carry stale SOW basenames.)
 retirement. repo-hygiene executes citing **RULING-041**.
 
 — Master (quackverse), 2026-07-19
+
+---
+
+## AMENDMENT B — 2026-08-16 — status AMENDED, execution never reached `main`, see RULING-231
+
+**Authority:** master (quackverse). `status` moves ACTIVE → AMENDED; `updated:` bumped. Body above
+frozen, stands as the correct historical record.
+
+This retirement executed correctly on `origin/chore/repo-hygiene` (commit `f6fd5683`) — but that
+branch was never merged into `main`; `scripts/annotate_headers.py` is not only present on `main`,
+it was actively extended (`quackverse-repo-hygiene-SOW-39`, 2026-08-15, adding `--mode
+{full,strip,remove}`) and used by the operator directly the same day, after both this ruling and
+RULING-034 were already `ACTIVE`. Discovered by `quackverse-repo-hygiene-SOW-62` while
+investigating an unrelated E501 question.
+
+**RULING-231** (2026-08-16) rules on the resulting fork and finds the operator's intervening,
+dated, first-party investment in a *managed* (per-session, `--mode`-gated) version of this
+convention governs `main` going forward, not this ruling's "delete the generator so it cannot
+return" imperative. This ruling's underlying concern — an unmanaged generator silently emitting
+misleading stale `git_` metadata — is judged satisfied differently: SOW-39's `--mode` flag already
+makes staleness a bounded, opt-in, correctable choice rather than the always-on drift this ruling
+was written against. The generator is not deleted on `main`. See RULING-231 for full reasoning.
+
+**`binds` corrected in place (mutable — a stream-id list, not a frozen citation).**
+The original `binds: [repo-hygiene, quackverse]` used a bare non-stream name and a project name;
+corrected to `binds: [quackverse-repo-hygiene]`, the declared stream id, in this amendment's own
+commit.
+
+**`requested_by` ALSO corrected in place this time — a departure from Amendment A's own
+"frozen, fix in prose" precedent, explained here rather than silently overridden.** Amendment A
+(above) correctly followed doctrine as it stood in 2026-07-19: leave the frontmatter frozen,
+record the real filename in prose. That approach no longer clears the commit gate: `zeo`'s
+`--commit-check` treats a ghost `requested_by` as a hard ERROR on any file being freshly staged
+(not merely a WARN, which is reserved for already-landed ghosts). Since this ruling's
+`status`/`updated`/`binds` needed a real edit to land RULING-231's disposition, the file could
+not be committed at all with the ghost intact — Amendment A's own prescribed fix would have
+made this ruling permanently unamendable. `requested_by` now reads
+**`quackverse-repo-hygiene-SOW-04-header-class-retired-shipped.md`** — exactly the filename
+Amendment A already identified as correct in 2026-07-19; nothing new is being decided here,
+only the mechanism of the fix changes (frontmatter edit instead of prose-only). See RULING-034's
+own Amendment B for the fuller statement of when this narrower exception applies (pure
+basename/typo correction, already-identified unambiguous target, riding along with an otherwise-
+necessary edit) — the same reasoning governs here.

@@ -8,6 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 61
 status: RULING-REQUESTED
+resolved_by: "ruling: 231"
 lifecycle: ESCALATION
 issue_first: true
 sow_repo: sovereignagents/org
