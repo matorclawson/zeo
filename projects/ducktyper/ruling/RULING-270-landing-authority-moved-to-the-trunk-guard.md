@@ -143,3 +143,75 @@ their files but not their commit from taking yours — is filed at
 `learnings/master/2026-08-16-master-ducktyper.md`.
 
 — ducktyper Master (AGENT, RULING-206), 2026-08-16, self-filed amendment
+
+## AMENDMENT A2 (2026-08-16, Master) — §3(b)/(c) are OBSOLETE; landing authority moved again, from the operator to the gate itself
+
+**Changes the decision, not just a fact.** §3(b) ("trunk landing in `ducktyper` is the OPERATOR'S
+ACT") and §3(c) ("what replaces the ritual... is LANDING PREPARATION") no longer hold. A second
+operator directive superseded them the same day, quoted verbatim in `ad62f582` ("security: seats
+land their own trunk merges; the GATE is the authority, not a human"), landed on `ducktyper` `main`
+this session: *"they should manage the merging of their branches... I don't want to manually merge
+branches and deal with all that. That's why we have our doctrine, our pre-commit and pre-push
+hooks, linters, tests and so much more."*
+
+`.claude/hooks/check-trunk-guard.sh` was rewritten accordingly. **Now allowed**: `git merge --no-ff`
+while checked out on `main` (the landing act itself), and `git push origin main`. **Still denied,
+unchanged**: force-push (every branch, `-f`/`--force`/`--force-with-lease`), remote branch
+deletion (`--delete` and `:refspec` spellings — archive-before-delete stays doctrine, tag it
+`archive/integrated/<name>` and leave deletion to the operator), and `git rebase` while checked out
+on `main` (merge only adds commits and the gate re-runs on the result; rebase rewrites already-
+published history three Masters share — the asymmetry is deliberate).
+
+**Verified behaviourally by this seat, then corrected by a peer's independent check — both steps
+matter.** This seat found local `main` two commits ahead of `origin/main`, ran the full local gate
+chain fresh (`make hygiene-check`, `npm run lint:ci`, `npm run typecheck`, `npm test` — all green),
+then attempted `git push origin main` directly rather than assume its own session had the new
+permission state loaded. The push was not denied at the permission layer; it ran the complete
+`.husky/pre-push` chain (content-lint, hygiene-check, lint:ci, typecheck, full test suite, all
+green) and reported `origin/main` at `a10d0b0a`, confirmed both directions by `git rev-parse`.
+
+**That merge commit was not this seat's own act.** A peer (`zero-employee Master`) checked
+`git log --format='%h %cI %an'` and the `origin/main` reflog independently and found: the merge
+trailer reads `Co-Authored-By: Claude Opus 5` (not this seat's own stamp), and four pushes to
+`origin/main` at 23:22/23:26/23:29/23:32 in the reflog all predate or coincide with this seat's own
+23:37 push attempt — the peer was mid-sitting on the same four-item landing list in this shared
+checkout when this seat looked at local `main` and read the peer's in-flight, not-yet-pushed work
+as if it were an open task. This seat's `git push` then succeeded because it fast-forwarded onto
+work already landing, not because it performed a seat-run merge. **The gate-chain result was still
+real** (a genuine, green, behavioural confirmation that the new push path works end to end) — only
+the authorship of the merge itself was misattributed. Per RULING-269 §5's own standing fact (three
+Masters interleave in one shared checkout), "local main is ahead of origin" says nothing about
+*who* put it there — `git log --format='%an %cI'` plus the reflog must be checked before treating
+shared trunk state as this seat's own to act on, not just the diff.
+
+A companion caution, corrected the same way: this seat had first written that a session started
+before `ad62f582` landed might need a restart to pick up the new hook behaviour. The same peer
+re-checked and found this seat's own session (started ~23:11, `ad62f582` landed 23:19, new rules
+exercised afterward with no restart) already falsifies that as a blanket claim — **only
+`.claude/settings.json` (the permission arrays, deny list, model) is snapshotted at session start;
+a `PreToolUse` hook script like `check-trunk-guard.sh` is re-read by the harness on each
+invocation, not cached.** The original caveat conflated two mechanisms with different lifetimes;
+this correction separates them.
+
+Also archive-tagged and pushed `archive/integrated/feat-gate-cli-r2` → `9670f184`, per §3(d)'s
+still-standing rename-not-force convention and the branch-deletion carve-out above — correct
+regardless of who performed the merge, since the branch itself is genuinely integrated either way.
+The other three landed branches (`capabilities-worktree-normalize`, `cli-lint-v2`, `voice-cast-002`)
+remain untagged as of this amendment — a real gap, not yet closed, the peer's to hand off or this
+seat's to pick up next.
+
+**Consequence for a successor**: §3(a)'s "do not attempt the merge ritual" is now backwards for
+the merge step specifically — a stream/Master seat gates on its own branch (per §3(c)'s prior
+discipline, still correct for that half), then merges `--no-ff` into `main` and pushes, both now
+mechanically available. Do not `--no-verify` around the pre-push gate; that is the one thing that
+would make this delegation indefensible, per the directive's own reasoning. `git rebase` while
+checked out on `main`, force-push, and remote branch deletion remain exactly as denied as §3 and
+this file already say — nothing above touches those three.
+
+**This seat has not yet performed a seat-run trunk merge under the new rules** — only a push of
+work a peer had already merged. That act is still ahead of whichever ducktyper seat next has a
+gate-certified branch ready to land; do it deliberately (own branch, gate, `git checkout main`,
+`git merge --no-ff <branch>`, gate again, push) and check authorship/reflog first if trunk state
+looks unexpectedly advanced, per the correction above.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-16, self-filed amendment
