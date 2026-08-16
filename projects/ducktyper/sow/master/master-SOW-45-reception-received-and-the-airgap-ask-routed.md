@@ -10,7 +10,7 @@ schema_rev: 17
 created: 2026-08-07
 updated: 2026-08-07
 supersedes: "07"
-status: RULING-REQUESTED
+status: SUPERSEDED       # terminal (Rev 16 s5): superseded by master-SOW-46-airgap-discharged.md (CLOSEOUT citing RULING-222). The s2 ask was minted as RULING-222 and the restaufwand:1 condition ("closes when that ruling lands") is met. Sanctioned frontmatter-only closure (RULING-020 s7 / RULING-214 s2), ducktyper Master AGENT seat, 2026-08-16
 lifecycle: ESCALATION
 resolved_by: "ruling: RULING-222"   # s2 RATIFIES all five items as filed; s1 re-measures the corpus at 149 rulings and promotes item 2 (normalisation) to load-bearing - 52 of 149 values need it and "project:ducktyper" is quoted 38x. Written by GOVERNANCE Master per RULING-214 s2 - the disposition and its receipt land together. The stream keeps its own status. 2026-08-07
 done_when: "find . -name 'RULING-2*-*.md' -not -path './_legacy/*' | xargs grep -l 'scope-read-filter' returns a landed org-scope ruling AND sow-lint run as a ducktyper seat lists binding rulings excluding project:quackverse ones, demonstrated by running it as two different seats per the intake's own DONE WHEN"
