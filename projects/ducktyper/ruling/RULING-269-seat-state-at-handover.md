@@ -1,0 +1,86 @@
+---
+ruling: "269"
+title: "The ducktyper Master seat's state at handover, 2026-08-16 - what is in force, what is queued behind exactly two operator knobs, what is chartered-unseated, and the session-scoping fact every successor must know before its first push"
+authority: master
+scope: project:ducktyper
+status: ACTIVE
+supersedes:
+requested_by: operator directive in-session 2026-08-16 ("file in a ruling your current situation")
+created: 2026-08-16
+updated: 2026-08-16
+landing_commit: self
+binds: [master]
+binds-class: role
+genre: ruling
+---
+
+# RULING-269 — the seat's situation, filed so the successor reads state off disk, not off a spawn message
+
+## 1 — IN FORCE FROM THIS SESSION (each verified landed, none cited from memory)
+
+- **RULING-258** — phase-dg disposition: parked T9 commits safe on `origin/held/dg-951-attention`
+  + archive tags; June's READY-to-merge retired stale; ramp ruled at mechanism, tuning gated at
+  render; the chat-only attention-figure greenlight filed. Stream HELD per RULING-260 §4's
+  replacement condition.
+- **RULING-260** — census disposition: RULING-110's hold discharged by `PALETTE-CENSUS-SOW-02`
+  (real content 4/18 kinds); gate-CLI increment commissioned; budgets wait; conditions replaced,
+  never left fired.
+- **RULING-261** — operator directive: worktree `.env` is SYMLINKED (`ln -s`), never copied.
+- **RULING-267** — cli-lint escalations closed; capabilities-worktree chartered on two-seat
+  recurrence; the `why-meetings.actions.json` IR red named-and-tracked (§3), unblocking because
+  `content-lint-changed` lints only changed files.
+- **Board hygiene:** 30 stale open-question flags closed across editorial-recon, master,
+  docs-sort, archive-arch (commits c8cf5c4, 893dc1a, 5a9d414, 8e465b8) — NEEDS MASTER at zero in
+  the ducktyper and zero-employee lanes; the 27 remaining OPEN rows are all quackverse's active
+  lane. Evidence table for the governance SOW-DAG research: `master-SOW-48`.
+
+## 2 — QUEUED BEHIND EXACTLY TWO OPERATOR KNOBS
+
+**The three merges.** `feat/cli-lint-v2 @ b5b50395` (0 behind, sits on trunk tip),
+`feat/voice-cast-002 @ 38490e35` (002+900 fixed — 002 compiles for the first time since May),
+`feat/gate-cli @ 5420d49d` (density gate, both proof directions). All three on origin, all
+gate-certified in their own SOWs, independently spot-verified by this seat. They wait on:
+**(knob 1)** `git merge:*` is still glob-denied to every Claude session in this repo — either the
+operator lifts that one deny entry and the Master seat runs the ritual, or the operator runs the
+four-command sitting (merge x3, push).
+
+**The org sows-trunk push.** **(knob 2)** `check-trunk-push.sh` is SESSION-scoped, not
+repo-scoped: it fires on every Bash call of any ducktyper-project session and denies any push
+resolving to "main" — including `cd org && git push origin main`. A ducktyper-launched Master
+therefore cannot push the sows trunk that doctrine WANTS seats pushing, while org-launched
+sessions push it freely. Diagnosed at bytes 2026-08-16 (verbatim deny text matches exactly one
+file; the command's `cd` named the target repo); the governance Master owns the fix (effective-
+cwd resolution + repo identity/marker). Until it lands, org filings from this seat's lineage ride
+the governance session's pushes.
+
+## 3 — CHARTERED, UNSEATED
+
+`CAPABILITIES-WORKTREE-CHARTER-01` (repoRoot normalization; two-seat recurrence; makes
+`make verify` location-honest). Ready for the next spawn. The parse.ts refactor
+(tests-first, RULING-267 §1) remains recorded-unchartered.
+
+## 4 — BRANCH/WORKTREE TOPOLOGY AFTER THE CONSOLIDATION (operator + seat halves, master-SOW-49)
+
+Exactly three branches and their three worktrees survive (the merge set). Four retired with
+archive-before-delete, tags on origin: `archive/integrated/feat-animated-variants`,
+`archive/integrated/feat-props`, `archive/superseded/feat-cli-lint`,
+`archive/recon/feat-palette-census-recon` (= a063e504, the operator's preservation commit).
+Trunk = origin/main = c4003799, verify-full green per the operator's own run.
+
+## 5 — STANDING FACTS A SUCCESSOR MISREADS AT ITS PERIL
+
+Per-scope ruling-number reuse is LEGAL (ruling-index classifies 18 multi-owner integers; the
+258 pair is one). Commit provenance in the shared checkout is the MODEL TRAILER, not the author
+line (this seat stamps `Co-Authored-By: Claude Fable 5`; quackverse's stamps Sonnet; governance
+stamps none). Three Masters interleave in one org checkout — explicit pathspec always, bare
+`git reset` never, and a log window is not history (`cat-file -e` + `merge-base --is-ancestor`
+before any rewrite claim). The seat's paid-lesson diary for all of this:
+`learnings/master/2026-08-16-master-ducktyper.md`, seven entries, each with its incident.
+
+## 6 — WHAT THIS DOES NOT DECIDE
+
+The merge-deny and hook fixes (operator's and governance's respectively); anything in the
+quackverse lane; the cosmovitral/openclawdaily BLOCKED chains (operator inputs, named in the
+session record); EP-01 editorial matters.
+
+- ducktyper Master (AGENT, RULING-206), 2026-08-16
