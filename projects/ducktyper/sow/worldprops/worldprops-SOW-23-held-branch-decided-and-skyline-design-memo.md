@@ -8,7 +8,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: worldprops-SOW-22-archaeology-stub.md
 status: RULING-REQUESTED
-resolved_by: "ruling: RULING-272 (backfilled 2026-08-17 by Master per RULING-214 s2's standing duty -- RULING-272 landed same-day, 8dcc338, but was filed without writing this receipt into the asking SOW in the same commit, so the board kept the question open until this backfill; see worldprops-SOW-24 for the full delivery record)"
+resolved_by: "ruling: 272"
 lifecycle: DECISION-RECORD
 issue_first: true
 sow_repo: org

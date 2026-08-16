@@ -43,7 +43,16 @@ ledger:
       resolved_by field backfilled onto the ASKING SOW itself (worldprops-SOW-23, frontmatter-only
       append, sanctioned precedent per RULING-214 s2 / 4a3870d) -- not a field on this successor.
       This SOW is the narrative delivery record; SOW-23's own frontmatter carries the receipt.
-    gate: "none — a citation/delivery record, not a code change; verified by direct read of the ruling file cited above"
+      First attempt used resolved_by: "ruling: RULING-272 (backfilled ... long prose)" and the board
+      STAYED open -- read zero_employee/core.py:3847-3868 check_resolved_by, confirmed the ruling
+      kind globs RULING-<target>-*.md verbatim, so prose after the number breaks the match silently
+      (no error, just False). Corrected to the bare form resolved_by: "ruling: 272".
+    gate: >-
+      cd /Users/rodbot/code/zeroemployeeorg/org && zeo --triage . 2>&1 | grep "NEEDS MASTER"
+      -> "NEEDS MASTER - a ruling is owed (0 streams, 0 open questions)", down from
+      "(0 streams, 1 open questions)" before the resolved_by fix -- behavioral proof, not
+      presence-only (the field existed and still failed to close until the value format matched
+      what check_resolved_by actually parses).
   - claim: ruling272-number-collision-checked-not-a-defect
     state: FINDING
     commit: self
@@ -128,6 +137,11 @@ recorded per ledger claim 2 above so a future reader does not re-open it.
 The one decision this session made (deliver RULING-272; confirm the 272/272 pair is
 legal per-scope reuse, not a collision needing a tombstone) is filed here, in this
 SOW, not in chat prose — per CLAUDE.md §9 CHANNEL-DISCIPLINE. No new ruling requested.
-`worldprops-SOW-23`'s frontmatter now carries `resolved_by: "ruling: RULING-272..."`,
-backfilled in the same session as this filing (RULING-214 §2's standing Master duty),
-which is the field the board actually keys off to close the open question.
+`worldprops-SOW-23`'s frontmatter now carries `resolved_by: "ruling: 272"` (bare
+integer — `zero_employee/core.py check_resolved_by`'s `ruling` kind globs
+`RULING-<target>-*.md`, so a prose-decorated target string fails the glob silently;
+measured live this session, see ledger claim 1), backfilled in the same session as
+this filing (RULING-214 §2's standing Master duty), which is the field the board
+actually keys off to close the open question. Verified: `zeo --triage .` moved from
+`NEEDS MASTER 0 streams, 1 open questions` to `0 streams, 0 open questions` after the
+fix landed.
