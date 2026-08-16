@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 53
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: RULING-266"
 lifecycle: RECON
 issue_first: true
 requested_by: "operator's own choice of RULING-265 s8 candidate 1 -- charter
