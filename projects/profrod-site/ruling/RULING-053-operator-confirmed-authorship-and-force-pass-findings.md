@@ -5,7 +5,7 @@ authority: master
 scope: project:profrod-site
 status: ACTIVE
 genre: ruling
-requested_by: "course-migration#13 (RULING-REQUESTED); MASTER-SOW-13 (handover pointer)"
+requested_by: "course-migration#13"
 created: 2026-08-16
 updated: 2026-08-16
 landing_commit: self

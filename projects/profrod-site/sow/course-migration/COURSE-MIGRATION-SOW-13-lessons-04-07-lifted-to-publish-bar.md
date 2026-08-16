@@ -19,7 +19,7 @@ last_head_sow_repo: self
 last_head_work_repo: 377030b093d27b18cec9e3e72a41f692a00028ec
 issue_first: true
 status: SHIPPED
-resolved_by: "n/a — this rev resolves nothing further; it executes the spawn message's own narrow scope (lift lessons 04 and 07 to >= 90) and closes it"
+resolved_by: "ruling: RULING-053"   # resolves this SOW's ANOMALY/RULING-REQUESTED ledger entry (44b4761 authorship) by direct operator confirmation; this rev's own SHIPPED scope (lessons 04/07 lift) is otherwise unaffected
 done_when: "Lessons 04 and 07 score >= 90 on node scripts/lint-content.mjs; all 9 why-agents-fail lessons score >= 90 with zero regressions on the other seven; make verify ends '✓ verify complete — safe to deploy'; every change traceable to genuine reader value, not metric-gaming; both commits (pre-existing content, this rev's fix) exist as separate commits on local main, not pushed. Met in full this rev."
 restaufwand: 0
 ledger:
