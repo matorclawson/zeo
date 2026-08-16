@@ -3,9 +3,10 @@ ruling: "253"
 title: "SESSION HANDOVER, fourth session of RULING-234's charter. quackverse-lint-mypy-backlog round 19 landed on main: the google import-untyped cluster cleared via one scoped tool.mypy.overrides block, typecheck 368 to 354 errors (96 to 91 files), coverage held at 90.07 percent, zero regressions, both branch and main gates certified live by Master, byte-identical. Round 20 is not spawned -- a fresh 59-finding IntegrationResult.error Optional-narrowing cluster across 21 files was reconned and named by round 19's own stream but deliberately not executed, per the scope-reduction prohibition. A successor Master's first act is to read this ruling in full, re-measure all four gates fresh on current origin/main, then decide whether to spawn round 20 toward that named cluster or a freshly-reconned one."
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "operator-briefed session continuation -- the operator asked this seat to provide the boot message for its successor, this ruling is that handover filed durably per SOW-CHANNEL-DISCIPLINE rather than left in chat"
+resolved_by: "ruling: 255"
 created: 2026-08-16
 updated: 2026-08-16
 landing_commit: self
