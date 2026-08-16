@@ -8,7 +8,7 @@ created: 2026-08-16
 updated: 2026-08-16
 supersedes: 36
 status: HELD
-resolved_by: null
+resolved_by: "ruling: 247"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "self, continuing round17 after RULING-245's merge, master
