@@ -77,9 +77,12 @@ never read the whole dir as one chain unless confirmed single-identity):
 - [x] quackverse/repo-hygiene (67 files, SOW-69 filed, filename/rev inversion tool bug + two
       chat-answered gate forks stayed unfiled a month, proper cross-citation vs lint-mypy-backlog)
 
-## Still deferred — confirmed hot as of 2026-08-16 ~16:53
-- [ ] quackverse/lint-mypy-backlog (commits landing minutes before this check, round 17+ live)
-- [ ] quackverse/coverage-90 (SOW-11 landed same window, RULING-246 fallout still active)
+## In flight (batch 20) — retry, both showed a "pause" signal in their latest commit
+- [ ] quackverse/lint-mypy-backlog (last commit 17:03:04, "clean context-limited pause" — retry
+      spawned with mandatory self-halt-if-still-hot check, matching earlier successful pattern)
+- [ ] quackverse/coverage-90 (last commit 17:03:54, SOW-11 landed, second attempt after the first
+      self-halted; SOW-10 duplicate-filename birth-order resolution handed to the retry so it
+      doesn't have to re-derive it)
 
 ## Full-board sweep after batch 17 (77 streams via zeo --board) — two genuine gaps found
 Every project/stream not already covered by DARK-tier batches 1-6 or tier-2 batches 7-17 was
