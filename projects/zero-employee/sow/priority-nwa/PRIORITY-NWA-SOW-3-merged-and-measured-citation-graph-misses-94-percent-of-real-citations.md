@@ -8,6 +8,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: 2
 status: PROGRESS
+resolved_by: "ruling: 281"
 lifecycle: HANDOVER
 issue_first: true
 sow_repo: zeroemployeeorg/org
