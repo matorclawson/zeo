@@ -36,7 +36,7 @@ and each project is a repo, so paths MOVE - nothing about your location is hand-
 Two dirs with your stream name is reported AMBIGUOUS and never resolved: a human rules
 that, a tool does not pick.
 
-## "Am I waiting on anything? Did anyone rule for me?" — STREAMS
+## "Am I waiting on anything? Did anyone rule for me? What binds me that I never asked about?" — STREAMS
 
 ```
 sow-lint --inbox <your-stream>
@@ -45,6 +45,16 @@ Prints YOUR open questions and the rulings that ANSWERED them. Run it at spawn, 
 assume a fence is still up. **An open question fences ONE DIRECTION; it does not halt you** —
 go work elsewhere, but not in the fenced direction. When your answer lands, your next SOW cites
 `RULING-NNN` and that citation IS the receipt.
+
+**Also prints a BINDING RULINGS section (added after a real gap MEASURED at ducktyper-ai/org,
+2026-08-17):** every ACTIVE/AMENDED ruling whose `binds:` names this stream directly OR via the
+`all-streams` roster — **whether or not this stream ever asked a question.** Everything above
+that section answers "what did I ask and did it get answered"; this section answers "what binds
+me that I never asked about" — a PROACTIVE fleet-binding ruling (Master rules something,
+nobody asked) has no `requested_by` naming a given stream at all, and was previously invisible
+to that stream's inbox by construction, no matter how binding it actually was. Same receipt
+doctrine as everywhere else in this corpus: NOT-YET-CITED flips to ACKNOWLEDGED the moment this
+stream cites the ruling back in a later SOW — no new ack field, citation is still the receipt.
 
 ## "Who needs me today?" — MASTER
 

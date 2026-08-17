@@ -8,6 +8,19 @@
 > (ratified RULING-027 s1) + the per-org convention (operator-ruled 2026-07-19 in-session,
 > grounded GM-TOPO-16).
 
+> **BRAND RENAME (operator-instructed, 2026-08-17): "Sovereign Agents" / sovereignagents.*
+> is PHASED OUT.** Current identity is **Zero Employee Organizations** / zeroemployee.org /
+> the `zeroemployeeorg` GitHub org handle. Per this file's own rule below, the machine-
+> surface rows update to current truth; historical rows recording what a thing USED TO be
+> called (e.g. the `né sovereignagents-platform` row) stay as true statements about the
+> past, per append-don't-revert. The `SA_`-prefixed env var convention and the `@sa/` npm
+> scope are explicitly DEFERRED by the operator — real import-path refactors (ducktyper to
+> `dt`, the separate sovereignagents-era website to `ze`) land later, not in this pass.
+> Host paths below (`/Users/riverar/repos/profrodai/...`) are themselves a known-stale
+> fixed-name-index artifact from an earlier user/org migration (riverar → rodbot,
+> profrodai → zeroemployeeorg) — left as historical local-path fossils, not re-verified
+> here; do not treat them as current without checking disk.
+
 ## The convention (operator-ruled 2026-07-19)
 Each GitHub org carries an **org/** repo holding ALL sows, rulings, charters, and
 governance artifacts for that org's repos. The org/ repo is the coordination substrate;
@@ -15,19 +28,19 @@ code repos hold code. STRUCTURE RULE (operator-ruled 2026-07-19, executed 0c516e
 
 | GitHub org | org/ repo | status | local path |
 |---|---|---|---|
-| sovereignagents | sovereignagents/org | **LIVE** (this repo) | /Users/riverar/repos/profrodai/sovereignagents/org |
+| zeroemployeeorg (formerly sovereignagents) | zeroemployeeorg/org | **LIVE** (this repo) | /Users/riverar/repos/profrodai/sovereignagents/org (fossil path, pre-rename — see brand-rename note above) |
 | profrodai | profrodai/org | **LIVE** (scaffolded 061e18c, doctrine inherited at Rev 16; founding act = profrodai/RULING-001) | /Users/riverar/repos/profrodai/profrodai/org |
-| ducktyper-ai | ducktyper-ai/org | **PENDING CREATION** (empty at seed; historical ducktyper/ subtree moves only post-migration, only through the engine - TOPOLOGY-01 s5.3) | /Users/riverar/repos/profrodai/ducktyper-ai/org (does not exist yet - GM-TOPO-16 [3]) |
+| ducktyper-ai | ducktyper-ai/org | **LIVE** (cold-started 2026-08-17, doctrine ported from zeroemployeeorg/org) | ~/code/ducktyper-ai/org |
 
 ## Repos (from the ratified fact sheet, 2026-07-19)
 | thing | canonical | notes |
 |---|---|---|
-| sows home | sovereignagents/org · git@github.com:sovereignagents/org.git | old sovereignagents-sows frozen locally as sovereignagents-sows-RETIRED (deletion pending, verified GM-TOPO-16 [5]) |
+| sows home | zeroemployeeorg/org · git@github.com:zeroemployeeorg/org.git | old sovereignagents-sows frozen locally as sovereignagents-sows-RETIRED (deletion pending, verified GM-TOPO-16 [5]); org itself renamed sovereignagents -> zeroemployeeorg (operator, 2026-08-17) |
 | docs-sort | promoted to **zero-employee/** project; chain at projects/zero-employee/sow/docs-sort/ (nested 0c516ef, operator-ruled 2026-07-19: under a project sow/ ONLY stream directories - the flat interim was the anachronism) | RULING-026/027 |
 | org-scope acts | top-level **ruling/** forward-only | projects/ducktyper/ruling/ paths remain valid history |
-| ducktyper engine | sovereignagents/ducktyper (né sovereignagents-platform) · /Users/riverar/repos/profrodai/sovereignagents/ducktyper | transfer to ducktyper-ai DEFERRED behind arch-sep extraction (R-G4) |
-| quackverse | sovereignagents/quackverse · /Users/riverar/repos/profrodai/sovereignagents/quackverse | three stream worktrees physically remain under ducktyper-ai/ (functional; cosmetic move optional) |
-| new-SOW identity | sow_repo: sovereignagents/org · sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org | migrate emits these per RULING-023 A2 |
+| ducktyper engine | zeroemployeeorg/ducktyper (né sovereignagents/ducktyper, né sovereignagents-platform) · /Users/riverar/repos/profrodai/sovereignagents/ducktyper | transfer to ducktyper-ai DEFERRED behind arch-sep extraction (R-G4); its own `@sa/`-scoped imports are a SEPARATE later refactor to `dt`, explicitly deferred (operator, 2026-08-17) |
+| quackverse | zeroemployeeorg/quackverse (né sovereignagents/quackverse) · /Users/riverar/repos/profrodai/sovereignagents/quackverse | three stream worktrees physically remain under ducktyper-ai/ (functional; cosmetic move optional) |
+| new-SOW identity | sow_repo: zeroemployeeorg/org · sow_worktree: /Users/riverar/repos/profrodai/sovereignagents/org (fossil path) | migrate emits these per RULING-023 A2 |
 
 ## The rule (TOPOLOGY-02 s3, ratified)
 Machine surface (frontmatter identity fields, boot docs, skills, STATE.md, this file)

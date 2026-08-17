@@ -445,7 +445,13 @@ not a judgment call you make alone.
 
 ---
 
-## §10 REPO ANNEX — DuckTyper / sovereignagents (TypeScript)
+## §10 REPO ANNEX — DuckTyper / zeroemployeeorg (TypeScript)
+
+> **Brand note (operator, 2026-08-17):** the GitHub org is `zeroemployeeorg` (formerly
+> `sovereignagents`, itself renamed from `localainet` — see line below). The `SA_`-prefixed
+> env vars and `sovereignagents-<stream>` worktree-naming convention below are DEFERRED,
+> not renamed — the operator is keeping them for now; a real `dt`-scoped import refactor
+> lands later, separately, as ducktyper's own work.
 
 - **Base:** all new worktrees cut from `origin/main` (arxiv is retired; main is
   the certified base — your SOW states the expected hash, **verify it**;
@@ -501,7 +507,8 @@ not a judgment call you make alone.
   change — bust `node_modules/.cache/eslint`.
 - **Two desktops, one-active-location rule:** a stream works on ONE machine;
   hand-off is push→pull at a committed pause, never simultaneous edits. Canonical
-  remote is the `sovereignagents` org (renamed from `localainet`; redirects
+  remote is the `zeroemployeeorg` org (renamed from `sovereignagents`, itself
+  renamed from `localainet` — a second rename in this org's history; redirects
   aren't guarantees — use canonical).
 - **Voice (standing rule — the voice stream is live this sprint):** NEVER
   fabricate voiceIds. Use only audited voices; a missing audit for a lane is an
@@ -606,7 +613,7 @@ Every SOW authored from this revision on carries a **YAML frontmatter block** (m
 - `ledger:` — **THE KEYSTONE.** A list of claims, each `{ claim, state, commit, check }`.
 - **The check must prove BEHAVIOR, not PRESENCE (Rev 9).** A `state: SHIPPED` (or `FINDING`) check must *run the gate* — the project's mandated `make verify` (see §6a), the test suite, or a behavioral assertion — OR be the explicit `check: "none — <reason>"` for a genuinely perceptual verdict (a render, a listen, a taste call, an operator eye-judgment). What is BANNED is the middle ground: a runnable check that proves something real but *narrower* than the claim — `import x` / `-c "..."` / `ls` / `test -f` proving *presence* while the claim asserts *behavior* (the QuackVerse Stream-B failure: "it imports" passed the letter of the keystone while proving nothing about ruff/mypy/tests). Green compile is *necessary, not sufficient — the gate run is the verdict.*
 - **`gate:` (optional field).** A SHIPPED claim may name the gate command it ran; absent, the mandated `make verify` (§6a) is assumed. `check` names *what was run*; `gate:` names *the contract it satisfied*.
-- **Cross-repo ledger refs are repo-qualified:** a `commit:` in a *different* repo than the SOW's `work_repo`/`sow_repo` is written `<repo>@<sha>` (e.g. `sovereignagents-platform@6614cb9f`); a bare cross-repo hash is unrunnable — you can't tell which repo to `git log`. Same-repo refs may stay bare. (See §15 for the identity block these refs name.)
+- **Cross-repo ledger refs are repo-qualified:** a `commit:` in a *different* repo than the SOW's `work_repo`/`sow_repo` is written `<repo>@<sha>` (e.g. `ducktyper@6614cb9f`); a bare cross-repo hash is unrunnable — you can't tell which repo to `git log`. Same-repo refs may stay bare. (See §15 for the identity block these refs name.)
 - **Every SOW carries a §15 location-identity block** (`sow_repo`/`work_repo`/worktrees/`last_head_*`) as required frontmatter — the fields a Claude orients from. See §15.
 
 ### The one rule (why the schema exists)
@@ -636,8 +643,8 @@ These fields were harvested from seven independent streams (materializer-split, 
 ### The identity block (required frontmatter — a Claude's first read)
 Every SOW carries these fields. They are declared, never assumed, never hardcoded by the operator:
 ```yaml
-sow_repo: sovereignagents-sows            # where I REPORT — this SOW's home (always the sows repo)
-sow_worktree: /Volumes/RodStorage/.../sovereignagents-sows    # git-REAL path to sow_repo (NOT the /Users symlink)
+sow_repo: zeroemployeeorg/org              # where I REPORT — this SOW's home (always the sows repo)
+sow_worktree: /Volumes/RodStorage/.../zeroemployeeorg-org    # git-REAL path to sow_repo (NOT the /Users symlink)
 work_repo: quackverse                     # where I CHANGE CODE — or "same-as-sow_repo". EXACTLY ONE (hard rule)
 work_worktree: /Volumes/RodStorage/.../quackverse             # git-REAL path to work_repo
 branch: main
