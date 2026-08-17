@@ -8,6 +8,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: 3
 status: RULING-REQUESTED
+resolved_by: "ruling: 280"
 lifecycle: ESCALATION
 execution_model: AGENT
 issue_first: true
