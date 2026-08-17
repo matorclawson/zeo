@@ -1,12 +1,12 @@
 ---
 sow: content-quality
 project: profrod-site
-rev: e
-n: 5
+rev: a
+n: 8
 schema_rev: 17
 created: 2026-08-17
 updated: 2026-08-17
-supersedes: 4
+supersedes: 7
 status: SHIPPED
 lifecycle: CLOSEOUT-RECORD
 issue_first: true
@@ -35,6 +35,18 @@ ledger:
     check: "make typecheck -> 382 files, 0 errors, 0 warnings, 132 pre-existing hints (deprecated function warnings in unrelated src/views files, not touched this session). Confirms the 10 lesson-file prose edits carry no schema/type regression."
     gate: "make typecheck"
 ---
+
+> **RENUMBERED BY MASTER, 2026-08-17.** Originally filed as `n:5` (`rev: e`,
+> `supersedes: 4`), colliding with `CONTENT-QUALITY-SOW-5-two-architectures-edit-pass.md`
+> (also `n:5`) — two parallel course agents each derived `n:5` from `zeo --locate` at a
+> moment before the other's commit was visible to them (a TOCTOU race across isolated
+> worktrees, not an authoring error by either agent). `two-architectures`'s commit
+> (`defa30d`) landed first and keeps `n:5`. This file is renamed to `n:8` (the correct
+> next-available slot after `CONTENT-QUALITY-SOW-7`, which had already built on `n:6`
+> unambiguously) via `git mv`, preserving its full body and git history unchanged below.
+> Only the frontmatter's `n`/`rev`/`supersedes` and this note changed. No other content-quality
+> filing cites this SOW by number, so the rename breaks no reference. See
+> `CONTENT-QUALITY-SOW-9-numbering-collision-and-close` for the fleet-wide finding.
 
 # SOW-5: `voice-agents-not-chatbots` — avoid-ai-writing edit pass, lint-loop to 90, two honest plateaus at 88
 
