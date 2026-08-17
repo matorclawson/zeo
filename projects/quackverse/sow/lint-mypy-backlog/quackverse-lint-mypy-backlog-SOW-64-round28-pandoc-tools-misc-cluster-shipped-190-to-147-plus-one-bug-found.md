@@ -7,7 +7,7 @@ schema_rev: 17
 created: 2026-08-17
 updated: 2026-08-17
 supersedes: 63
-status: RULING-REQUESTED
+status: SHIPPED
 resolved_by: "ruling: RULING-277"
 lifecycle: HANDOVER
 issue_first: true

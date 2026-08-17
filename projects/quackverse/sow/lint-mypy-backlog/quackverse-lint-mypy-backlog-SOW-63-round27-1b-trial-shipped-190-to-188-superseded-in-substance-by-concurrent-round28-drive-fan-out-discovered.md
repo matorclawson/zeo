@@ -7,8 +7,8 @@ schema_rev: 17
 created: 2026-08-17
 updated: 2026-08-17
 supersedes: 62
-status: RULING-REQUESTED
-resolved_by: null
+status: SUPERSEDED
+resolved_by: "ruling: RULING-277 (bug 1, pandoc/service.py output_path); ruling: RULING-278 (chain closeout); note: this filing's own branch (round27-1b-trial) was archived as superseded-not-landed per round28-drive's independent duplicate fix, recorded in this same SOW's s2, and its bug 2 (test_tools/mocks.py stale success= kwarg) was independently fixed by round28-pandoc-misc per that stream's own SOW-64"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "SOW-60 s3/s5 (round 26 closeout): this chain's next act is not
