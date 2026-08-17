@@ -20,8 +20,8 @@ last_head_sow_repo: DERIVE-AT-COMMIT
 last_head_work_repo: cd3f9bd
 done_when: "docs/tutorial.md exists, every command in it was actually run against a real scratch corpus with real output shown (not invented), and it's linked from the README -- met this filing"
 restaufwand: 0
-carry_forward:
-  - "A pre-existing, unrelated test (test_digest_matches_the_real_bash_script_on_the_same_commit_range) is flaky near a minute boundary -- it asserts byte-identical output across two independently-timestamped subprocess runs, which can legitimately differ by a minute. Caught live during this session's own push (failed once, passed on retry). Not fixed here -- unrelated to the tutorial work, noted for a future small fix."
+carry_forward: []
+# carry_forward item (flaky digest-header-timestamp test) closed by DOCS-TUTORIAL-SOW-2, zero-employee@6c5fed2.
 ledger:
   - claim: "readme-and-docs-audited-against-the-real-verb-surface"
     state: FINDING
