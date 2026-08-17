@@ -8,6 +8,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: worldprops-SOW-24-ruling272-received-held-for-candidate-a-build.md
 status: RULING-REQUESTED
+resolved_by: "ruling: 274"
 lifecycle: ESCALATION
 issue_first: true
 sow_repo: org
