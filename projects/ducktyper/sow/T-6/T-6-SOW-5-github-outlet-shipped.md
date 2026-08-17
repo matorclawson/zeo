@@ -48,7 +48,23 @@ ledger:
     commit: self
     check: "Early in this round, edits were made directly in the shared primary worktree /Users/rodbot/code/zeroemployeeorg/ducktyper (per the spawn message's original work_worktree). A concurrent, unrelated seat was found to be actively checking out different branches and editing overlapping files in that exact same directory in real time (git branch --show-current returned feat/animated-variants-episode-wire, then later feat/acting-flinch-verb, neither ever set by this seat; re-grepping 04-resolve.ts's ResolvedOverlay.outlet type after an Edit call that had reported success showed the OLD 'arxiv'|'x' union, not the edited one — the edit had been silently clobbered). No corruption of that other seat's work is believed to have occurred (this seat never committed, staged, or force-pushed anything there), but to stop contributing to the race, this seat opened its own isolated `git worktree add` at /Users/rodbot/code/zeroemployeeorg/ducktyper-t6-github-card off origin/main and redid all edits there from a verified-clean state, file by file, re-confirming each one's pre-edit content matched stock main before applying the same edit a second time."
     gate: "none — process/safety finding, not a project verify gate. Recorded so Master knows the shared work_worktree convention this stream's earlier SOWs assumed is not currently safe for concurrent multi-seat sessions, and so a future session doesn't assume the shared worktree's mid-session state (e.g. anything under content/episodes/ or packages/ observed there transiently during this window) belongs to T-6."
+  - claim: sow-repo-commit-message-race-this-filing-hit
+    state: FINDING
+    commit: c4781d414e689405b9a183486d47a0c9620fa711
+    check: "The commit that actually carries this SOW-5 file's content (confirmed byte-identical via `git show c4781d4:projects/ducktyper/sow/T-6/T-6-SOW-5-github-outlet-shipped.md` diffed against the working-tree file, zero diff) is titled 'sow(audience-eval): file SOW-4, synthetic panel shipped + fixture rendered' — a different stream's commit message, not the one this seat passed to `git commit -m`. `git log --all --oneline -- projects/ducktyper/sow/audience-eval/AUDIENCE-EVAL-SOW-4-synthetic-panel-shipped.md` finds that file uncommitted anywhere (still `??` in `git status` at the time this was caught) — meaning the audience-eval seat's own `git commit` either never completed or its staged content was lost, while ITS message landed on THIS seat's tree. `org` is a shared repo under heavy concurrent multi-seat write load this session (the same root cause `CONCURRENT-SEATS-SOW-1` already named); `HEAD` moved twice more (to unrelated `d1`/other streams' commits) in the few seconds between discovering this and attempting any fix, so `git commit --amend` was judged unsafe (amending a commit that is no longer even the tip risks orphaning or corrupting whichever seat's commit landed on top) — this ledger entry plus the note below the frontmatter is the non-destructive correction: content is correct and intact at `c4781d4`, only that one commit's *message* misattributes authorship."
+    gate: "none — integrity finding, not a project verify gate. Flagged so Master (or a `git log`-reading future session) does not misread `c4781d4`'s authored narrative as authoritative for either T-6 or audience-eval — T-6's own record is this SOW-5 file's actual content, correctly present in that commit's tree regardless of its mislabeled title."
 ---
+
+**Commit-message correction, read this first:** the commit that carries this file's
+content in the `org` repo (content-hash-verified identical to what's below) is
+mistitled `sow(audience-eval): file SOW-4, synthetic panel shipped + fixture rendered`
+— a different concurrent stream's message, not this filing's. This SOW-5's actual
+subject is the T-6 github source-card outlet described below; the mislabeling is a
+commit-message race across two concurrent seats writing to the same shared `org` repo
+in the same few seconds (see the `sow-repo-commit-message-race-this-filing-hit` ledger
+entry for the full account and why `--amend` was judged unsafe once caught). File
+content, not the enclosing commit's title, is this filing's actual record.
+
 
 # BUILD — T-6 github source-card outlet: built, fixture-proven, real mp4 rendered
 
