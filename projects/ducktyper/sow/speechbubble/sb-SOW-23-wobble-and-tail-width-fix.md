@@ -363,3 +363,30 @@ is real — the two commits (`e5e10516` fix+tests, `ddf42e0f` render-proof artif
 before filing, not assumed stale.
 
 — speechbubble-wobble-fix stream (AGENT, RULING-206), 2026-08-17
+
+## MASTER'S NOTE (appended, not a revision of the stream's own findings)
+
+Merged to ducktyper `main` at `36d010d1` (`git merge --no-ff speechbubble/wobble-and-tail-width-fix`),
+gated 4x pre-merge (independently re-verified by Master, not just trusted from the stream's
+report — including a source-level check that `WOBBLE_MAX_PX`/`TAIL_W_FRAC`/`TAIL_W_MIN`/
+`TAIL_W_MAX` are exactly as claimed in `organicBubbleGeometry.ts`) and 4x post-merge, pushed,
+archive-tagged `archive/integrated/speechbubble-wobble-and-tail-width-fix`.
+
+Independently re-rendered `981-fixture-matern-residual-channels` from the merged main state
+(full `make episode-render`, real Rime+Speechmatics materialize, not skipped) and pulled real
+frames at the same timestamps used in RULING-288's own original investigation. Confirmed
+directly, by eye, against the pre-fix frames captured for that investigation: the two
+previously-broken wide/two-line bubbles (t=55s, t=85s) now render with a smooth, clean outline
+and a distinct, proportionate triangular tail — no wavy edge, no blob-merge into the character's
+mouth. One short-bubble frame (t=10s) still shows a thin, hook-like tail rather than a clearly
+triangular one — consistent with the fix's own documented design (bubbles under ~167px boxW are
+intentionally byte-identical to the pre-fix formula) rather than a new regression, but not
+independently confirmed against a true pre-fix baseline at that exact frame (the fixture has no
+short single-line bubble per the stream's own honestly-named gap in §[before/after render
+proof]). Flagging this here rather than asserting it away: if the `955-fixture-bubble-tail-
+attachment` follow-up frame check (named by the stream as the concrete candidate for the
+narrow-bubble visual check) turns up a genuine remaining defect at small sizes, it is a
+separate, smaller finding, not a reason to doubt the wide-bubble fix's own real, directly-
+observed effect.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-17
