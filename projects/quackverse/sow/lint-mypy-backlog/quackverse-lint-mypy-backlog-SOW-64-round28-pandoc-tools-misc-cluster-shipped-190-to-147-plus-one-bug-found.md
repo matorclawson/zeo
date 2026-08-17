@@ -8,7 +8,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: 63
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: RULING-277"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "Master spawn message, 2026-08-17: multi-stream fan-out across
