@@ -7,8 +7,15 @@ schema_rev: 17
 created: 2026-08-17
 updated: 2026-08-17
 supersedes:
-status: RULING-REQUESTED
+status: SHIPPED
 lifecycle: ESCALATION
+# The wiring half SHIPPED 2026-08-17, closed by ducktyper Master (RULING-206): approach (b) + the
+# delayRender/continueRender stub fix) merged to ducktyper main at 20a31f37, archive-tagged
+# archive/integrated/hud-thumbnail-wiring, all 4 gates independently re-verified green
+# (including Master's own separate reproduction of the C2 crash before accepting it). C2 (the
+# bundle-size defect) split into its own follow-up charter,
+# Charter-image-cover-bundle-fits-cdp-cap.md (n:4), per this SOW's own correctly-reasoned lean
+# -- not resolved here, its own charter's done_when: governs when the PNG actually lands.
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: ducktyper
@@ -20,7 +27,7 @@ last_head_work_repo: e0d92298
 issue_first: true
 requested_by: "Charter-hud-thumbnail-wiring-gap.md (n:2), citing
   COVERS-DESIGN-01-why-covers-look-the-same.md's own NOT DECIDING HERE line"
-commit: PLACEHOLDER_COMMIT
+commit: "ducktyper@20a31f37 (merged --no-ff to main by Master, RULING-206, 2026-08-17)"
 landing_commit: self
 done_when: "a real invocation of `dt hud-sm-shorts-render` (or the make target) produces a
   real, non-empty PNG thumbnail on disk for >=2 posts/formats -- currently blocked by the
