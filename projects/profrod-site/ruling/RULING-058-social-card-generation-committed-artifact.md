@@ -3,7 +3,8 @@ ruling: 058
 title: "Per-page social share cards: a committed-artifact Pillow render, chalkboard + graduation headshot + Routed Gothic, courses first"
 authority: master
 scope: stream:social-cards
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: 059
 supersedes:
 requested_by: "projects/profrod-site/sow/social-cards/CHARTER-social-cards-og-image-generation.md (CHARTER genre, no n — charters assign work and carry no SOW identity number by design; see ruling-authoring-SKILL.md's four-genre table)"
 created: 2026-08-18
