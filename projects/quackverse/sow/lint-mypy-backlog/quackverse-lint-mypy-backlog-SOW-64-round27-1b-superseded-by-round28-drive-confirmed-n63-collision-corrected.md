@@ -8,7 +8,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: 63
 status: RULING-REQUESTED
-resolved_by: null
+resolved_by: "ruling: 277"
 lifecycle: HANDOVER
 issue_first: true
 requested_by: "this seat's own SOW-63 (n:63), filed before discovering a
