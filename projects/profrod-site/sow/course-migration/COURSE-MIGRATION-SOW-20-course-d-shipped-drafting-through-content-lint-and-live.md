@@ -7,7 +7,7 @@ schema_rev: 17
 created: 2026-08-17
 updated: 2026-08-17
 supersedes: 19
-lifecycle: EXECUTION
+lifecycle: CLOSEOUT-RECORD
 requested_by: "spawn message, course-migration seat, this session, resuming after a prior session's own crash mid-work — Master's spawn cites profrod-site@ad0339b as the last good commit and RULING-056 as the binding constraint for lessons 1-5"
 sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
