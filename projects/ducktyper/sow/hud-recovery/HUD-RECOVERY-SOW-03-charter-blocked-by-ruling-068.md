@@ -9,6 +9,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: HUD-RECOVERY-SOW-02-archaeology-recon.md
 status: RULING-REQUESTED
+resolved_by: "ruling: 068"
 lifecycle: ESCALATION
 requested_by: "hud-recovery-parent-agent (dispatch build+prove+fixture+render in this stream's scope)"
 issue_first: true

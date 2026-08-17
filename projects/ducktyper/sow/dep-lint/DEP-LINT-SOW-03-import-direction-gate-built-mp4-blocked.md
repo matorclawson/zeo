@@ -8,6 +8,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: b
 status: RULING-REQUESTED
+resolved_by: "ruling: 283"
 lifecycle: HANDOVER
 execution_model: AGENT
 done_when: "cd /Users/rodbot/code/zeroemployeeorg/ducktyper-dep-lint && make verify -> 0 failures AND a non-empty .mp4 exists at /Users/rodbot/Documents/SA_Media/renders/episodes/953-fixture-dep-lint-ratchet-gate/"
