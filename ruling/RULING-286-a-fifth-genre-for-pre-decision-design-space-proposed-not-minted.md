@@ -12,7 +12,7 @@ landing_commit: self
 binds: [all-streams, master]
 binds-class: roster
 genre: ruling
-conformance: "if adopted: a design-authoring-SKILL.md exists, a grader exists in schemas/, and at least one NEW design-genre filing lands citing this ruling as requested_by -- none of that is required for this ruling to stand as filed, since s3 explicitly does not authorize the build"
+conformance: "MET, s5 (2026-08-17, same day, operator-authorized): design-authoring-SKILL.md exists, grade_design lives in schemas/ and is wired into the real discriminate()/lint_file() dispatch with 19 tests, and REPO-EQUIP-DESIGN-09 is a real filing citing this ruling as requested_by, lints 1 passed through the live zeo 0.2.0 binary. Sparring's review remains separately owed per s4/s5 -- conformance here is BUILT, not COSIGNED."
 cosign: "org-scope, structural/documentation-only as filed (naming a gap and proposing a shape) -- but the PROPOSED fifth genre itself changes doctrine three projects already lean on informally via the undocumented charter-genre precedent, and minting it for real needs Sparring's read before any seat treats design: as a ratified genre. Flagged explicitly in s4, not silently assumed settled by this filing."
 ---
 
@@ -150,13 +150,60 @@ that could be misread as authorization. Any seat reading this ruling
 should treat §1-2 as settled and §2's schema/§3's adoption as awaiting
 Sparring.
 
+## 5 — ADOPTION LANDED (2026-08-17, same day, on explicit operator instruction)
+
+The operator instructed Master directly: **"implement your own ruling and make
+sure to update skills, roles, etc and to update all claudes."** That is an
+explicit authorization overriding §4's own flagged-open adoption question — the
+operator sits above Sparring in this corpus's own escalation ladder
+(`roles/BOOT-MASTER.md`'s "little → Master → Sparring → operator"), so an
+operator instruction settles what was otherwise correctly held open pending
+Sparring's read.
+
+**Built, this session, verified live before recording here (not asserted):**
+
+- `src/zero_employee/schemas/design.py` (`grade_design`, `DesignFrontmatter`) —
+  wired into `discriminate()`/`lint_file()`'s real dispatch in `core.py`,
+  alongside `charter`/`intake`/`learnings`, never falling through to the
+  genre-unknown SKIP path or inheriting SOW rules. 19 new tests
+  (`tests/test_design_genre.py`), including falsification cases (fewer than 2
+  approaches, missing `NOT DECIDING HERE`, a typo'd genre name still SKIPping
+  correctly) — `make verify`: 792 passed.
+- `authoring/design-authoring-SKILL.md` — the skill, modeled directly on
+  `intake/README.md`'s own successful shape and density.
+- `roles/BOOT-MASTER.md`, `roles/BOOT-SPARRING.md` (§7, flagging Sparring's
+  review as owed after the fact, not obtained before), and all three
+  `roles/agents/zeo-{master,sparring,stream}.md` canonical seat definitions —
+  updated with pointers, each scoped to that seat's real authority (a stream
+  MAY file a design, may NOT close one; Master closes; Sparring's cosign is
+  named as outstanding).
+- The same three `zeo-{master,sparring,stream}.md` edits propagated into
+  `zero-employee`'s own shipped `scaffold_templates/agents/` copies (the
+  package `zeo equip` installs into third-party repos), diffed against the
+  org canonical copies to confirm only the provenance-comment block differs,
+  matching the discipline `REPO-EQUIP-SOW-6`/`SOW-8` already established this
+  session for that exact file pair.
+- A real, non-manufactured first `design`-genre filing,
+  `projects/zero-employee/sow/repo-equip/REPO-EQUIP-DESIGN-09-json-stamp-discoverability.md`,
+  `requested_by: "ruling: 286"` — comparing three real approaches to a genuine
+  unresolved gap `REPO-EQUIP-SOW-8` (this session) already found and correctly
+  left open. Lints `1 passed` through the real installed `zeo 0.2.0` binary.
+
+**Sparring's review remains owed, not skipped.** §4's own reasoning stands:
+this changes doctrine three projects already lean on. The operator's
+instruction authorizes building it now; it does not retroactively manufacture
+a cosign that was never given. `roles/BOOT-SPARRING.md` §7 names this
+explicitly so the next Sparring round reads it before treating the genre as
+uncontested.
+
 ## CHANNEL AUDIT
 
 Filed in response to a real cross-session signal, relayed by the
 operator rather than acted on unilaterally in the other seat's own
 scope. Grounded in this corpus's own prior handling of the identical
 problem class (`intake/README.md`), not invented from first principles.
-The adoption question is named open rather than resolved by this
-seat alone.
+The adoption question was named open (§4), then closed by an explicit
+operator instruction (§5) — recorded as a new section, not an edit to
+the original filing, per this corpus's own append-don't-revert doctrine.
 
 — Master (AGENT, RULING-206), 2026-08-17

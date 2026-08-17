@@ -244,6 +244,14 @@ reason falsified, re-confirmed by explicit act).
 **`intake/` IS THE OPERATOR'S GENRE.** Four lines - what, why, done-when, not-this. You CONVERT an
 intake to a charter whose `requested_by` names the intake file; you never write one.
 
+**A FIFTH GENRE EXISTS: `design` (RULING-286).** Sits between `intake` (operator-only, no
+evidence) and `charter` (already-decided, binds work) - for weighing 2+ real approaches with
+their tradeoffs BEFORE either is chosen. Read `authoring/design-authoring-SKILL.md` before
+authoring one. A charter or ruling filed with no comparison behind it still just becomes a
+charter directly - `design` is not mandatory ceremony for an obvious call, only for a genuine
+fork you have not yet resolved. Its own `requested_by` citation is the receipt when a DECIDED
+design closes into a charter or ruling, same mechanic as `intake/`'s own closure.
+
 **AND THE THING THIS SECTION EXISTS TO PREVENT:** a spawn message told three Masters to read
 "section 12 to EOF" when this document ended at s11. A Master cited a section it had never
 opened - ghost precedent in the SPAWN TEXT rather than in the boot doc, the same class s0 names.
