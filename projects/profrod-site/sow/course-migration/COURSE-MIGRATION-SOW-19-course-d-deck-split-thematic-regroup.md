@@ -18,7 +18,8 @@ last_host: matormini-01
 last_head_sow_repo: self
 last_head_work_repo: a77eea2
 issue_first: true
-status: RULING-REQUESTED
+status: SHIPPED
+resolved_by: "ruling: RULING-056"
 done_when: "Master/operator reviews this rev's own named finding (two_architectures_one_day is NOT a length-variant of two_architectures as SOW-1's inventory row 9 characterized it, and Course D's core two-axes/2x2/Rasa-CALM/Claw-family content substantially overlaps already-shipped material in tools-memory-and-multi-agent-systems lessons 01/05/06/10 and why-agents-fail lesson 09) and either confirms this rev's own lean (proceed to brief-completion on the 11 staged lessons with explicit differentiation/cross-link guidance per lesson, no re-teaching of already-shipped architecture material) OR directs a different disposition (e.g. cut Course D from the map entirely, merge it into an existing course, or re-scope which lessons proceed to brief-completion) — checked via: RULING-REQUESTED status closes only once a ruling or Master's own confirmation lands, per this rev's own restaufwand."
 restaufwand: 1
 ledger:
@@ -271,10 +272,11 @@ for Course D are explicitly left for a fresh spawn.
 
 ## RECEIPT
 
-`resolved_by` will be added to this SOW's own next rev (or a superseding rev files `resolved_by:
-"ruling: RULING-NNN"`) once Master/operator rules on the scope-revision finding above — per the
-`sow-authoring` skill's closure mechanism and the `RULING-045` receipt-gap lesson, so this
-escalation doesn't repeat that gap.
+`resolved_by: "ruling: RULING-056"` — `RULING-056` (2026-08-17) adopts this rev's own lean as
+the ruling: brief-completion proceeds on all 11 staged lessons, Course D is not cut or merged,
+and lessons 1-5's cross-link/differentiation requirement against already-shipped material is
+made BINDING rather than optional guidance. Landed in the same batch as the ruling, per the
+RULING-045 receipt-gap lesson.
 
 ## CHANNEL AUDIT
 
