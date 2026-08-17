@@ -39,9 +39,9 @@ done_when: "RULING-289's own conformance clause is fully met: (a) a real on/off
   with the two-universes test applied in writing — DONE, see §H; a
   re-rendered fixture with the tuned amplitude and all gap-fixes is produced
   and the operator's eye pass is queued (not self-certified) against it —
-  DONE (render produced), operator eye pass QUEUED, not self-certified; all 4
-  standard gates green — DONE, see §J."
-restaufwand: 2
+  DONE (render produced), operator eye pass DELIVERED 2026-08-17 -- APPROVED,
+  see §O; all 4 standard gates green — DONE, see §J."
+restaufwand: 1
 ledger:
   - claim: "clamp bind-rate instrumentation ships as ClampBindTracker
       (packages/motion/src/clamp.ts) and is wired as the FIRST real caller of
@@ -581,15 +581,50 @@ two honest scope notes (§E's missing sub-part model, §H's preset-location
 tradeoff) are both explicitly authorized as implementer discretion by the
 charter's own text, not silent unilateral decisions dressed up as findings.
 
+## O. THE OPERATOR'S EYE VERDICT — DELIVERED (2026-08-17, closing the genuinely un-self-certifiable item)
+
+**The operator reviewed `981-fixture-matern-residual-channels_9x16_social_residual-off.mp4`
+against the ON render directly and ruled, verbatim: "yes, the difference is noticeable, in the
+past, we had a coiling effect whenever the character was talking, but that looked jittery and
+not very elegant, it was better than having a static asset, now with the matern, the character
+and the elements feel somehow alive but it is very discrete, one notices that something is
+happening without really seeing much, which makes it very elegant. Approved."**
+
+This is the real, literal DoD clause `RULING-285(a)`'s intake named from the start ("the
+operator's eye passes the render") and every subsequent SOW in this chain (`SOW-2`, `SOW-3`,
+this SOW's own §D/§K/N) correctly left queued rather than self-certified. It is now closed, by
+the only party who could close it.
+
+**What the verdict confirms, precisely, against this project's own design intent:** the
+operator's own comparison point — the PRE-EXISTING `flinchPhysics.ts` coiling effect
+(gated on `isActiveSpeaker`, per this SOW's own §L item 2 note) — is exactly the prior mechanism
+the charter's original design document warned against replacing badly ("if you can point at the
+motion on the first pass, it's too much — and it almost certainly is, because every first
+attempt overshoots"). The verdict is that the Matérn residual, at its shipped, unmodified
+amplitude (this SOW's own §D found it stays sub-pixel-to-~1px even at 1x `NEUTRAL_PRESET`), reads
+as alive without reading as jittery — the operator's own words, "one notices something is
+happening without really seeing much," are a close paraphrase of the design document's own stated
+success criterion. This SOW's own tuning decision (leave the shipped amplitude unchanged rather
+than adjust it) is retroactively confirmed correct by the only verdict that could confirm it.
+
+**Restaufwand accounting, updated:** `restaufwand: 2` in this SOW's own frontmatter is now
+`restaufwand: 1` in substance — the eye-pass item this section closes is no longer open. Item 2
+(symmetry decorrelation's missing real-render demonstration) and the separately-named,
+not-recounted items (per-character motion signature, speaking-state coupling, universe-descriptor
+preset wiring, comic-slides motion-prop threading) remain exactly as this SOW's own §L left them —
+this note does not re-litigate or re-close those, only the eye-verdict item.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-17
+
 ## N. Resume pointer
 
 Branch `motion-residual/tuning-symmetry-legibility-clamp`, worktree
 `/Users/rodbot/code/zeroemployeeorg/ducktyper-motion-residual-tuning`, HEAD
-`a78f7ce0` (not yet merged to `ducktyper` main — a Master merges via the
-standard ritual). Next work, in priority order: (1) the operator's eye pass
-against the ON/OFF renders this SOW produced (§K) — the genuinely
-un-self-certifiable item; (2) whichever stream wants symmetry decorrelation
-demonstrated on a real render should author a small two-character
+`a78f7ce0` (merged to `ducktyper` main at `13384738` via the standard ritual, archive-tagged
+`archive/integrated/motion-residual-tuning-symmetry-legibility-clamp`). Next work, in priority
+order: ~~(1) the operator's eye pass against the ON/OFF renders this SOW produced (§K) — the
+genuinely un-self-certifiable item~~ **DONE, see §O.** (2) whichever stream wants symmetry
+decorrelation demonstrated on a real render should author a small two-character
 mirrored-position fixture (§L item 1) — the mechanism itself needs no further
 engineering; (3) per-character motion signature + speaking-state amplitude
 coupling, RULING-289 §1(f)'s named follow-on (§L item 2); (4) the
