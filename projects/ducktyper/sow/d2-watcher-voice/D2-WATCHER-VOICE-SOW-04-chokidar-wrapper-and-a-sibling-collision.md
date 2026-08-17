@@ -9,6 +9,7 @@ created: 2026-08-17
 updated: 2026-08-17
 supersedes: c
 status: RULING-REQUESTED
+resolved_by: "ruling: 284"
 lifecycle: ESCALATION
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
