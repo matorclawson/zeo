@@ -18,9 +18,9 @@ last_host: matormini-01
 last_head_sow_repo: self
 last_head_work_repo: a77eea2
 issue_first: true
-status: RULING-REQUESTED
+status: SHIPPED
 done_when: "Master/operator rules on the RULING-025 vs RULING-052/RULING-054 Rasa/Maestro material-ownership-fence conflict named in this SOW's own ledger AND ranked finding — either confirming RULING-025 s0's fence still governs (in which case lesson 33's Rasa/Maestro mentions, plus lesson 05 of this course and lesson 09 of why-agents-fail, all need rework) or confirming RULING-052/RULING-054 govern for this named-case-study content specifically (in which case lesson 33's mentions are restored to normal status, nothing else changes) — checked via: grep -rli rasa content/courses/tools-memory-and-multi-agent-systems/lessons/*.md against whichever disposition the ruling names, zero mismatches."
-resolved_by: "TBD - awaiting ruling on the RULING-025/RULING-052/RULING-054 conflict named below"
+resolved_by: "ruling: RULING-055"
 restaufwand: 1
 ledger:
   - claim: tool-location-and-inbox-verified-fresh-this-session-matching-spawn-message
@@ -281,10 +281,14 @@ just on a cosmetic loose end. Restaufwand names this explicitly for the next rev
 
 ## RECEIPT
 
-`status: RULING-REQUESTED`. This rev's own `resolved_by` is `TBD` — pending the ruling on the
-conflict named above. The next `course-migration` rev cites whichever ruling lands and carries
-`resolved_by` accordingly, per the `RULING-045` receipt-gap lesson, applied here on the first
-try rather than after a miss.
+`resolved_by: "ruling: RULING-055"` — `RULING-055` (2026-08-17), put to the operator directly
+since it reviews this Master's own prior rulings, reconciles `RULING-025 §0`'s ownership fence
+with `RULING-052`/`RULING-054`'s named-case-study authorization: the named case study stands,
+on a citation-vs-adjacency reading of flywheel directive §7 — Rasa CALM credited by name as a
+real architecture pattern is citation, not the uncredited "adjacency" the fence targets; Rasa
+product/licensing/tutorial material stays excluded, unchanged. Lesson 33's mentions are cleared
+to restore, Course B's open item closes. Landed in the same batch as the ruling, per the
+RULING-045 receipt-gap lesson.
 
 ## CHANNEL AUDIT
 
