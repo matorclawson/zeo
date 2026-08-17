@@ -392,3 +392,18 @@ document.
 
 All decisions/findings/ruling-checks this session are filed in this SOW:
 yes, no exceptions.
+
+## MASTER'S NOTE (appended, not a revision of the stream's own findings)
+
+The harmless `build-brand` prerequisite fix (`0d08de36`) merged to ducktyper `main` at
+`0de069bb` (`git merge --no-ff fix/animated-comic-buildbrand-prereq`), gated 4x pre-merge
+(reported by the stream) and 4x post-merge (independently re-verified by Master — one
+`make test` run hit the already-documented `postiz-watcher.test.ts` "independent folders"
+flake under heavy concurrent system load at the time, six other streams running; confirmed
+passing in isolation and on a clean re-run of the full suite, unrelated to this Makefile-only
+diff), pushed, archive-tagged `archive/integrated/animated-comic-buildbrand-prereq`. The
+`still.mjs` `ERR_MODULE_NOT_FOUND` bug this SOW root-caused remains open and unfixed, exactly
+as this SOW reports — restaufwand item 2 above stands as the real next-stream scope if the
+operator wants the PNG-stills path (not the video path, which is unaffected) fixed.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-17
