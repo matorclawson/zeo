@@ -7,7 +7,7 @@ schema_rev: 17
 created: 2026-08-17
 updated: 2026-08-17
 supersedes: 17
-lifecycle: DELIVERY
+lifecycle: CLOSEOUT-RECORD
 requested_by: "spawn message, course-migration seat, this session, relaying RULING-055's operator-directed verdict"
 sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
