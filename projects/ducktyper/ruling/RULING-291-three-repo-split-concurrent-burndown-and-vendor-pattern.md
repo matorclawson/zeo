@@ -19,7 +19,7 @@ requested_by: "operator, live in-session (2026-08-17): confirmed via direct clar
   correction from zero-employee-c9 naming RULING-091's already-binding answer to this
   design's own open sub-question"
 created: 2026-08-17
-updated: 2026-08-17
+updated: 2026-08-18
 landing_commit: self
 binds: [repo-split, arch-sep]
 binds-class: role
