@@ -67,11 +67,15 @@ phases 2/3 — they get their own SOW once phase 1 lands and clears its own eye-
 ## 1 — required reading, in order
 
 1. `projects/ducktyper/ruling/RULING-297-covers-v2-a-cover-is-a-frame-not-a-form.md` —
-   the base architecture (frame-not-form, archetypes, the feed-distance gate, the
-   acceptance discipline). This is the file the technical proposal calls
-   `cover-system-v2.md`, which does not exist under that name anywhere in this repo or
-   the org sows repo — a citation gap RULING-300 §0 names explicitly. Read RULING-297,
-   not a file search for the name in the proposal.
+   the BINDING base architecture (frame-not-form, archetypes, the feed-distance gate, the
+   acceptance discipline). Read this first; it is the authority, not the charter below.
+1a. `projects/ducktyper/sow/covers/Charter-cover-system-v2-frame-not-form.md` — the
+   original proposal RULING-297 was built from (the technical proposal's own
+   `cover-system-v2.md` citation resolves here; it was found missing from disk when
+   RULING-300 was first filed and supplied/filed retroactively the same session — see
+   that charter's own §0 for the full provenance note). `status: SUPERSEDED` — read for
+   context and the original archetype/feed-gate reasoning in the author's own words;
+   where it and RULING-297 differ, RULING-297 wins.
 2. `projects/ducktyper/ruling/RULING-299-covers-v2-archetypes-and-batch-merged-operator-approved.md`
    — the merge that made the full-corpus batch possible, and the sequencing-gate context
    (3-repo-split, profrodai) that this v3 work does not reopen.

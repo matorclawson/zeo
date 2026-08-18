@@ -1,10 +1,31 @@
 ---
-genre: design
+sow: covers
 project: ducktyper
-title: "Cover algorithms v3 — field vectorization, saliency layout, DPP variety gate"
+rev: charter
+n: 0
+schema_rev: 17
 created: 2026-08-18
-status: CHARTERED
-chartered_by: RULING-300
+updated: 2026-08-18
+supersedes:
+status: SUPERSEDED
+superseded_by: RULING-300-covers-v3-vectorize-the-field-gate-the-void-relevance-over-distance.md
+lifecycle: WORKING
+sow_repo: zeroemployeeorg/org
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
+work_repo: ducktyper
+work_worktree: /Users/rodbot/code/zeroemployeeorg/ducktyper
+branch: main
+last_host: rodbot
+issue_first: true
+requested_by: "operator, live in-session 2026-08-18, filed against RULING-300's own real-
+  render review of covers-full-corpus-v1 (covers-SOW-15)"
+landing_commit: self
+done_when: "N/A -- this charter's own execution is tracked by covers-SOW-16 (phase 1) and
+  its own future phase-2/phase-3 successors, not by this document directly. Filed as the
+  technical spec those SOWs implement against."
+restaufwand: 0
+genre: charter
+title: "Cover algorithms v3 — field vectorization, saliency layout, DPP variety gate"
 ---
 
 # Cover algorithms — field vectorization, saliency layout, DPP variety gate
@@ -19,9 +40,12 @@ src/field/`, `packages/core/src/layout/`, `packages/cover/src/gate/` — note si
 reconciled against the repo's real current module boundaries by whoever implements,
 rather than followed blindly if they conflict with what covers-SOW-14 already
 established. Read RULING-300 first for that reconciliation and the priority-order
-sequencing discipline; read RULING-297 for the base architecture this proposal extends
-(NOT a file called `cover-system-v2.md`, which does not exist anywhere in this repo or
-the org sows repo — a citation gap named in RULING-300 §0, not silently resolved here).
+sequencing discipline; read RULING-297 for the binding architecture ruling this proposal
+extends. The `cover-system-v2.md` this proposal cites is now filed at
+`projects/ducktyper/sow/covers/Charter-cover-system-v2-frame-not-form.md` (it did not
+exist on disk at the time RULING-300 first named the gap; the operator supplied the
+original text the same session and it was filed retroactively — see that charter's own
+§0 for the full provenance note).
 
 ---
 

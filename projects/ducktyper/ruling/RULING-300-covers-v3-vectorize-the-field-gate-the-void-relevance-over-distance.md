@@ -51,14 +51,19 @@ right and under-realized in five specific, named ways — three of them presenta
 in what the architecture already produces, two of them missing constraints the
 architecture never had. RULING-297 remains the base; this ruling extends it.
 
-**A real citation gap, named rather than silently resolved**: the proposal filed against
-this review (§3) states it "extends `cover-system-v2.md`" and directs the reader to that
-file "first." No file of that name exists anywhere in this repo or the `org` sows repo
-(confirmed by search across both, 2026-08-18). RULING-297 covers the same ground the
-proposal attributes to that name (the frame-not-form reframe, the archetypes, the
-acceptance tests) and is treated as the real referent here. Whoever picks up
-implementation should not go looking for a `cover-system-v2.md` that does not exist —
-read RULING-297 in full instead.
+**A real citation gap, found and then closed in the same session**: the proposal filed
+against this review (§3) states it "extends `cover-system-v2.md`" and directs the reader
+to that file "first." At the time this ruling was first filed, no file of that name
+existed anywhere in this repo or the `org` sows repo (confirmed by search across both,
+2026-08-18) — the citation pointed at nothing on disk, even though RULING-297's own
+`requested_by` field describes receiving this exact document live in-session and building
+RULING-297 from it almost verbatim. The operator supplied the original text after this
+gap was named, and it is now filed at
+`projects/ducktyper/sow/covers/Charter-cover-system-v2-frame-not-form.md`
+(`status: SUPERSEDED`, `superseded_by: RULING-297`) — the real referent for every
+`cover-system-v2.md` citation in the v3 proposal and elsewhere. Read that charter for the
+original architecture as proposed, and RULING-297 for the binding ruling that executed
+it; where they differ, RULING-297 wins.
 
 ## 1 — a standing-doctrine violation surfaced and corrected in the same session
 
@@ -231,9 +236,13 @@ they conflict with what already exists.
 
 The operator's review is preserved in full in §2 rather than summarized, because the
 specificity (exact episode numbers, exact named causes) is what makes it actionable and a
-paraphrase would lose that. The citation gap (`cover-system-v2.md` does not exist) is
-named rather than silently worked around. The pre-existing `SA_MEDIA_ROOT` violation this
-same render surfaced is filed here (§1) rather than left only in conversation, per this
+paraphrase would lose that. The citation gap (`cover-system-v2.md` did not exist on disk
+at filing time despite RULING-297 having been built from it) is named rather than
+silently worked around, and closed in the same session once the operator supplied the
+original text — filed at
+`projects/ducktyper/sow/covers/Charter-cover-system-v2-frame-not-form.md`. The
+pre-existing `SA_MEDIA_ROOT` violation this same render surfaced is filed here (§1)
+rather than left only in conversation, per this
 corpus's own standing "the decision is in ruling/, not in a chat reply" discipline.
 
 — ducktyper Master (AGENT, RULING-206), 2026-08-18
