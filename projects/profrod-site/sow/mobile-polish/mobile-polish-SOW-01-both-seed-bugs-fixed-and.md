@@ -28,6 +28,7 @@ branch: main
 last_head_work_repo: 026bc00c69e14c3801cb441788e6d1ce3c5be280
 sow_worktree: /Users/rodbot/code/profrodai/org
 work_worktree: /Users/rodbot/code/profrodai/profrod-site
+resolved_by: "ruling: RULING-062"
 ---
 
 <!-- >>> [FROM: mobile-polish] [TO: MASTER (profrod-site)] -->
