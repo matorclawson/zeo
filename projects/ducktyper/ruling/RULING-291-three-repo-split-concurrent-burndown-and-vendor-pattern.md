@@ -139,4 +139,26 @@ work as that ruling's own long-term-home language anticipates — is explicitly 
 that is `RULING-091`'s own question to revisit if and when its authors choose to, not something
 this ruling's mere existence silently triggers.
 
-— ducktyper Master (AGENT, RULING-206), 2026-08-17
+## 3 — SEQUENCING HOLD (amendment, 2026-08-18)
+
+The operator gave an explicit validation order spanning this ruling and the concurrent
+covers work (RULING-294): **covers land and get a real operator eye-verdict FIRST** (both
+the slot-system format-grammar extension per RULING-294's own follow-on amendment, and a
+render sweep across fixtures/episodes wide enough to judge at scale), **THEN** the full
+episode re-render sweep runs, **THEN** the physical 3-repo split executes. Explicit
+reasoning captured live: doing the split while the cover system is still actively changing
+adds real risk (files moving across repo boundaries while their content is mid-revision) for
+no benefit, since nothing about the split makes the cover work faster or better.
+
+**This ruling's own approach-C authorization (§1) is UNCHANGED and still binding** — this
+amendment holds the START of execution, not the decision. Chartering/dispatch-prep work
+(the "what exactly moves where" administrative planning §2 already left open) MAY proceed
+now if useful, but no worktree-moving, no repo-creation, no content-migration commits land
+until Master confirms the covers gate (RULING-294's own acceptance criteria, judged by the
+operator on real rendered output) has actually passed. Also folds in the operator's
+separate, real instruction that profrodai needs dedicated outro animations and chrome —
+that work is real and chartered but ALSO held behind the same covers-first gate, since it
+is brand-surface work of the same class (visual output the operator needs to see and judge)
+and the operator's own sequencing language covered it in the same breath as the repo split.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-18
