@@ -9,6 +9,16 @@ updated: 2026-08-18
 supersedes:
 status: RULING-REQUESTED
 lifecycle: ESCALATION
+resolved_by: "ruling: 064"
+resolved_by_note: "RULING-064-lesson-one-redirect-course-count-and-itam-depth.md §2c dispatched
+  zeo-itam-SOW-3 with the full verbatim W01-R1/R2/R3 source text attached, closing this SOW's
+  s2 escalation on the source-text gap (SOW-3's own requested_by field says so explicitly, and
+  SOW-3 landed status: SHIPPED at profrod-site@cc99801). Closeout note added 2026-08-18 by the
+  successor Master session per MASTER-SOW-16's own next_three_acts: `zeo --inbox zeo-itam`
+  showed this SOW still truly-open even though SOW-2 and SOW-3 both name themselves as closing
+  it — the underlying question was answered in substance during the prior session, but this
+  file's own resolved_by field was never filed to reflect that. Filing gap only, not a live
+  open question."
 requested_by: "CHARTER-zeo-itam-course-intake.md, cleared for Phase 2/Week-1 by RULING-063-zeo-itam-course-structure-and-live-status.md §5"
 sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
