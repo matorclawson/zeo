@@ -3,7 +3,8 @@ ruling: 059
 title: "Social cards: thumbnail-scale legibility (smaller headshot, larger title, larger url mark) and scope extends to lab/videos/stack now"
 authority: master
 scope: stream:social-cards
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: 060
 supersedes: 058
 requested_by: operator directive 2026-08-18 (viewed the shipped RULING-058 cards; headshot too large, title and url mark unreadable at thumbnail scale; extend scope to lab/videos/stack now)
 created: 2026-08-18
