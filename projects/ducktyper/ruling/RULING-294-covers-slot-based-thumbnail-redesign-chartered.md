@@ -7,7 +7,8 @@ title: "covers are thumbnails, not document fronts: two independent design-liter
   superseding RULING-293's looser 'go render the existing designs and see' conformance"
 authority: operator
 scope: "project:ducktyper"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "297"
 supersedes: RULING-293-covers-pass-collision-check-fail-the-eye-flat-not-comic-grade.md
 requested_by: "operator, live in-session (2026-08-18), relaying two independent
   design-literate review documents against the same 4 rendered fixture covers (900, 943,
@@ -44,6 +45,19 @@ genre: ruling
 ---
 
 # RULING-294 — covers are thumbnails: a slot-based redesign, chartered with exact geometry
+
+> **SUPERSEDED by RULING-297** (2026-08-18, same day). A fourth relayed design review
+> reframed the architecture entirely: covers render through the SAME engine pipeline as
+> episodes (one-frame IR, same renderer), not a slot-form filled from a subject-device
+> library. RULING-297 §0 names the real cause this ruling's own execution (`covers-SOW-10`,
+> `covers-SOW-11`) exposed: a slot system with no novelty-FORCING mechanism still produces
+> sameness, because nothing stops the cheapest device from being reused. RULING-297
+> explicitly reverses this ruling's §3 "shrink chrome" instruction as a named mistake, and
+> retires the standalone-renderer architecture in favor of covers-as-one-frame-episodes.
+> This ruling's own geometry-correctness discipline (the badgeReserve intersection
+> assertion, RULING-294 §9's process fix pointing future edits at the real code check) is
+> explicitly KEPT, not undone — only the top-level architecture changes. Kept on disk per
+> this corpus's own supersede-don't-delete discipline.
 
 ## 0 — provenance
 

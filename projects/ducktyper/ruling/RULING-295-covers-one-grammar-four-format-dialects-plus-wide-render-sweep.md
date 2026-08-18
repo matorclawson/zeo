@@ -10,7 +10,8 @@ title: "Slots are not the cause of boring covers -- cheaply-filled varying slots
   full episode re-render) proceeds"
 authority: operator
 scope: "project:ducktyper"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "297"
 supersedes:
 requested_by: "operator, live in-session (2026-08-18), relaying a third design-literate
   review directly challenging RULING-294's own framing ('why do slots reduce boredom') and
@@ -50,6 +51,18 @@ genre: ruling
 ---
 
 # RULING-295 — one grammar, four dialects; the subject library is the real risk, not the slots
+
+> **SUPERSEDED by RULING-297** (2026-08-18, same day). This ruling correctly identified
+> that a cheaply-filled subject slot (not the slot mechanism itself) was the real risk —
+> and named `covers-SOW-10`'s own reused atom-ring device as the live instance. RULING-297
+> agrees with that diagnosis and goes one step further: it retires the subject-DEVICE-
+> library approach entirely (§1's own 12-device `subjectLibrary.ts`, built against this
+> ruling's own charter) in favor of real staged scenes rendered through the same pipeline
+> episodes use, plus a feed-distance gate that makes reuse a build error rather than a risk
+> to watch for. This ruling's format-grammar mapping (episodeCover/HUD-shorts/comic-sliders/
+> long-form) and its finding that `videoCover` is real prior art both remain useful context
+> for RULING-297's own dispatch. Kept on disk per this corpus's own supersede-don't-delete
+> discipline.
 
 ## 0 — the correction to RULING-294's own framing
 
