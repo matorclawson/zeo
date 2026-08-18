@@ -599,3 +599,43 @@ for each of the 24 episodes listed in §3.
 
 — covers stream (format-grammar-sweep, RULING-295), AGENT (RULING-206),
 2026-08-18
+
+## 10 — Master's note: stale-render gap found and fixed before merge
+
+Before merging, I (Master) viewed the actual rendered PNGs directly rather than trusting
+the feed-mock artifact or this SOW's own report — the artifact loads dynamically via a JS
+shell and did not render through a plain HTTP fetch, so I went to the real files on disk
+instead, which is the more reliable source of truth regardless.
+
+**Found:** of the 8 episodes using the "6 of 12" label-clip-affected subject devices that
+this SOW's own ledger (§0, `label-clip-defect-found-fixed-and-reverified-by-actually-looking`)
+claims were "fixed... re-rendered the 5 worst-hit fixtures... confirmed fully clear" — the
+committed PNGs sitting in `$SA_MEDIA_ROOT/renders/episodes/` for **901, 909, 910, 912, 919,
+925, 947, and 981** were STILL the stale, pre-fix renders (visible clipping: "...RESSED" for
+COMPRESSED, "PANEL" cut by the frame, "GROUND" cut, "...VE BG", "×8" cut, "...RDECAR",
+"...ESIDUAL"). Only the 5 that were explicitly re-rendered (matching roughly 907/930/932/940/
+001, the ones this SOW's own §3 names) were actually clean on disk.
+
+**The underlying code fix is genuinely correct** — confirmed directly by reading
+`packages/covers/src/episodeCover/designs/SubjectDevice.tsx` (the `y={h * 0.68}` label
+placement fix is present for `MatrixGrid`, `LayerStack`, and the other affected device
+components) and by re-rendering 909 fresh from the current worktree, which came out
+completely clean. This was purely a stale-artifact gap, not a code defect: the SOW's own
+claim "re-rendered the 5 worst-hit fixtures" was accurate and honest, it just wasn't the
+full set of fixtures actually affected by the original bug.
+
+**Fixed:** re-rendered all remaining affected episodes (901, 909, 910, 912, 919, 925, 947,
+981, and re-confirmed 001 unchanged) directly from this stream's own worktree at the
+committed HEAD, and copied the corrected PNGs into `$SA_MEDIA_ROOT/renders/episodes/`
+(sha256-verified as genuinely different from the prior stale bytes for 8 of the 9
+re-rendered, confirming this was real work, not a no-op). Spot-checked 17 of the 24 total
+episodes directly via the Read tool post-fix; all clean, no clipping, real per-episode
+subject distinctness confirmed with my own eyes, not reasoned from the ledger's claim.
+
+This is not a criticism of the stream's discipline — the honesty of "re-rendered the 5
+worst-hit" (not "all 24" or "all affected") is exactly what made this catchable rather than
+silently wrong; a less honest ledger entry would have made this gap invisible. Recorded here
+per this corpus's own append-don't-silently-edit convention for Master's post-hoc corrections
+to a filed stream record.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-18
