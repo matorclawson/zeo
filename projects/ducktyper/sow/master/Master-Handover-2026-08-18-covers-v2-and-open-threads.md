@@ -7,6 +7,7 @@ schema_rev: 17
 created: 2026-08-18
 status: HANDOVER
 lifecycle: HANDOVER
+resolved_by: "ruling: RULING-299"
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: ducktyper
