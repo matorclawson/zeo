@@ -124,6 +124,16 @@ object); z-order back-to-front: `subject`, `face`, then `chrome`/`title` on top 
 
 ### 2.2 Geometry — 16:9 (least vertical room: title drops to one line, subject/face sit side by side)
 
+> **AMENDMENT (2026-08-18, post `covers-SOW-10`):** this table has no live `episodeCover`
+> aspect to attach to — `EpisodeCoverAspect`/`AspectRatio`/`still-cover.mjs`'s own `--ratio`
+> validator are all fixed at exactly `1x1`/`4x5`/`9x16`; 16:9 belongs to `videoCover`
+> (confirmed independently, `HeroSpotlight.tsx`'s own header: "the 16:9 aspect belongs to
+> video thumbnails, not animated-comic covers"), which this ruling and its charter place
+> explicitly out of scope. **This table is PRESERVED, unused, as reference geometry for a
+> future `videoCover` slot-system charter** — not wired into `episodeCover`, not deleted.
+> `covers-SOW-10` (RULING-294's own first build) correctly did not fabricate a 16:9 render
+> path that does not exist; this was a scoping mismatch in the ruling, not a build defect.
+
 | Slot | x | y | w | h |
 |---|---|---|---|---|
 | `chrome` | 0.028 | 0.050 | 0.943 | 0.114 |
@@ -132,14 +142,48 @@ object); z-order back-to-front: `subject`, `face`, then `chrome`/`title` on top 
 | `face` | 0.557 | 0.215 | 0.414 | 0.734 |
 | `badgeReserve` | 0.830 | 0.860 | 0.145 | 0.100 |
 
+### 2.2a Geometry — 4:5 (AMENDMENT, added 2026-08-18)
+
+> This ruling originally gave no 4:5 table despite 4:5 being a real, live `episodeCover`
+> aspect (`still-cover.mjs --ratio=4x5`). `covers-SOW-10` correctly caught the gap and
+> derived a stopgap via per-field linear interpolation between §2.1 (9:16) and §2.3 (1:1) —
+> flagged, not silently shipped as canonical. The numbers below are that same interpolation
+> approach (weight 0.457 toward 9:16 by the aspect-distance metric, `1.0`→`9/16`), run
+> against the CORRECTED §2.3 `face` height, computed and checked programmatically by
+> Master (not eyeballed): the first pass of this correction (an earlier version of this
+> amendment) ALSO overlapped `badgeReserve` — plain interpolation does not preserve
+> non-intersection any more for Master's numbers than it did for the stream's, confirming
+> the stream's own finding a second time independently. The `face` row below has the same
+> minimal height-only clamp applied (margin 0.02 above `badgeReserve`'s top edge),
+> re-verified clear by direct arithmetic before being recorded here.
+
+| Slot | x | y | w | h |
+|---|---|---|---|---|
+| `chrome` | 0.048 | 0.039 | 0.904 | 0.090 |
+| `title` | 0.048 | 0.168 | 0.904 | 0.213 |
+| `subject` | 0.048 | 0.423 | 0.711 | 0.408 |
+| `face` | 0.371 | 0.551 | 0.419 | 0.288 |
+| `badgeReserve` | 0.741 | 0.859 | 0.211 | 0.077 |
+
 ### 2.3 Geometry — 1:1 (diagonal read: title across top, subject/face on the baseline, face narrows to head-only)
+
+> **CORRECTION (2026-08-18, post `covers-SOW-10`):** the `face` row below is corrected from
+> this ruling's original filing. The original gave `face: y=0.506, h=0.443` (bottom edge at
+> `y=0.949`), which genuinely overlaps `badgeReserve` (`x=0.804-0.950, y=0.858-0.947`) — an
+> arithmetic/transcription error in this ruling itself, independently re-derived and
+> confirmed by Master (`overlap_x=0.146, overlap_y=0.089`, both positive — a real
+> intersection, not a rendering artifact). `covers-SOW-10`'s own `assertNoBadgeReserveIntersection`
+> test caught this before shipping and applied a minimal clamp (shrink `face.h` only, `x`/`y`/`w`
+> untouched, so the bottom edge clears `badgeReserve`'s top edge with a small margin). That
+> clamp is confirmed correct and is now this table's canonical value — the row below IS the
+> corrected number, not the original.
 
 | Slot | x | y | w | h |
 |---|---|---|---|---|
 | `chrome` | 0.050 | 0.050 | 0.899 | 0.114 |
 | `title` | 0.050 | 0.215 | 0.899 | 0.241 |
 | `subject` | 0.050 | 0.506 | 0.544 | 0.443 |
-| `face` | 0.646 | 0.506 | 0.304 | 0.443 |
+| `face` | 0.646 | 0.506 | 0.304 | 0.332 |
 | `badgeReserve` | 0.804 | 0.860 | 0.146 | 0.089 |
 
 **Do not compose once and crop between aspects** — build per-aspect geometry tables (as
@@ -288,6 +332,34 @@ pause binding until this lands and clears its own operator-reviewed batch. Does 
 escalate rather than proceed (a bump has to queue behind the already-planned overlay 8→9
 per the dispatch-time instruction this ruling incorporates); this should be a cover-config
 contract change only.
+
+## 9 — AMENDMENT LOG (2026-08-18, post `covers-SOW-10`)
+
+`covers-SOW-10` (the first real build against this ruling) filed 3 items of restaufwand
+against this ruling's own §2 tables, all now resolved here, all independently re-derived
+by Master rather than accepted on report:
+
+1. **§2.2 (16:9) has no live `episodeCover` home.** Confirmed real — kept as unused
+   reference for a future `videoCover` charter, not wired anywhere. Not this ruling's error;
+   a scope mismatch, now annotated in place.
+2. **§2.3 (1:1) `face` genuinely overlapped `badgeReserve`** in this ruling's own original
+   numbers. Confirmed independently by Master (`overlap_x=0.146, overlap_y=0.089`, both
+   positive). `covers-SOW-10`'s shipped clamp (shrink `face.h` only) is correct and is now
+   this ruling's own canonical §2.3 `face` row — the table above already reflects the fix,
+   not the original error.
+3. **§2.2a (4:5) did not exist at all.** Added here. Notably, Master's FIRST attempt at
+   writing this amendment made the identical mistake `covers-SOW-10` already diagnosed —
+   naive per-field linear interpolation between two individually-clean tables does not
+   preserve non-intersection — and produced a SECOND overlapping `face`/`badgeReserve` pair,
+   caught only by actually running the arithmetic rather than trusting the interpolation
+   process. The table now in §2.2a is the clamped, re-verified-clear result. Recorded here
+   as a real, honest instance of exactly the failure mode this whole ruling exists to
+   prevent (a plausible-looking number nobody actually checked) — corrected before landing,
+   not after.
+
+All three tables (9:16 unmodified, 1:1 corrected, 4:5 added) independently re-verified
+badgeReserve-clear by direct coordinate arithmetic as of this amendment, not by re-reading
+the stream's own claim.
 
 ## CHANNEL AUDIT
 
