@@ -359,7 +359,22 @@ by Master rather than accepted on report:
 
 All three tables (9:16 unmodified, 1:1 corrected, 4:5 added) independently re-verified
 badgeReserve-clear by direct coordinate arithmetic as of this amendment, not by re-reading
-the stream's own claim.
+the stream's own claim. Independently re-swept a second time by zero-employee-c9 (all 4
+slots × both amended tables, not just the previously-flagged `face` row) — zero further
+intersections found.
+
+**Process fix, not just a data fix:** the same interpolation-does-not-preserve-
+non-intersection mistake was made twice independently (once by `covers-SOW-10`, once by
+Master's own first amendment draft) and caught only by hand-running coordinate arithmetic
+each time. That is not a durable verification method — a ruling's geometry tables will be
+edited again, and hand-rederivation does not scale and does not reliably get re-run.
+**`packages/covers/src/episodeCover/slots.ts`'s own `assertAllAspectsBadgeReserveClean`
+(covers-SOW-10) is the actual source of truth going forward** — any future edit to this
+ruling's §2 tables must be re-verified by running that function (or its test,
+`slots.test.ts`) against the proposed numbers BEFORE the ruling text is considered final,
+not by a human re-deriving overlap arithmetic by hand. This ruling's own numbers were
+correct here only because Master happened to check; the next editor should not have to
+get equally lucky.
 
 ## CHANNEL AUDIT
 
