@@ -10,6 +10,7 @@ updated: 2026-08-19
 supersedes:
 status: RULING-REQUESTED
 lifecycle: ESCALATION
+resolved_by: "ruling: 302"
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: ducktyper
