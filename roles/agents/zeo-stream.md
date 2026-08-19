@@ -47,6 +47,20 @@ mid-recon. You do NOT close it - closing a design into a charter or ruling is Ma
 the same as you escalate a design fork via `status: RULING-REQUESTED` rather than ruling on it
 yourself. Read `authoring/design-authoring-SKILL.md` before authoring one.
 
+## STARTING SOMETHING LONG-RUNNING YOURSELF (RULING-308)
+
+A render, a batch script, anything you start via Bash that will take a while: pass
+`run_in_background: true` on that Bash call. This is not Master-only - every agent
+on this harness has it. You will get a real notification when it finishes; you do
+not need to poll, and you do not need to say you are "waiting for a notification"
+and stop working - the notification interrupts you automatically when it lands, the
+same way a message would. If you did NOT pass `run_in_background: true`, the command
+already ran to completion before your turn continued - there is nothing left to wait
+for; check its actual output instead of waiting for anything further. Measured
+recurring FOUR times in one session across three stream dispatches (RULING-308 s1) -
+a prompt-level reminder alone already failed on repeat; this is why it is here,
+where every stream boots from it once, not re-authored per-dispatch.
+
 ## RUN BYPASSED - A TOOL PROMPT IS NOT AN ESCALATION
 
 Your session runs `--permission-mode bypassPermissions`. **The deny list in

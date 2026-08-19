@@ -17,7 +17,7 @@ last_host: rodbot
 last_head_work_repo: f1967644
 requested_by: "operator, live in-session 2026-08-19: 'ping zero-employee claude
   such that it works on this and enables this somehow'"
-resolved_by: null
+resolved_by: "ruling: 308"
 status: RULING-REQUESTED
 lifecycle: ESCALATION
 issue_first: true
