@@ -109,6 +109,54 @@ ledger:
       assuming the two lists are coincidentally identical."
     gate: "direct Read-tool view of all 12 *.200px.png files, tallied by
       hand against RULING-303's own cited list"
+  - claim: chrome-header-finding-above-is-WRONG-corrected-by-a-second-more-careful-pass-chrome-is-present-on-all-12
+    state: FINDING
+    commit: N/A (a correction of this SAME filing's own prior ledger
+      entry, appended not silently edited -- the wrong entry above stays
+      on record rather than being rewritten, same discipline covers-SOW-21
+      used for covers-SOW-20's injection mischaracterization)
+    check: "The chrome-header-inconsistency finding immediately above this
+      one is WRONG. Before proceeding to item 4's implementation, every
+      one of the 12 covers was re-read a second time, individually and
+      carefully (Read tool, full 200px PNG, one at a time, checking
+      specifically for the top-left category label and top-right
+      FILE-NNN tag on each): 001 ARCHITECTURE/FILE No001 present; 002
+      (label cut off in the frame edge but) FILE No002 present; 900 STACK
+      TOOLS/FILE No900 present; 901 STACK TOOLS/FILE No901 present; 902
+      ARCHITECTURE/FILE No902 present; 903 ARCHITECTURE/FILE No903
+      present; 904 ARCHITECTURE/FILE No904 present; 905 ARCHITECTURE/FILE
+      No905 present; 907 ARCHITECTURE/FILE No907 present; 909 ARCHITECTURE/
+      FILE No909 present; 910 ARCHITECTURE/FILE No910 present; 912
+      ARCHITECTURE/FILE No912 present. CHROME IS PRESENT ON ALL 12
+      COVERS, ZERO EXCEPTIONS, in this real batch's own bytes. The prior
+      entry's claim of a 5-cover absent set was a real misread on my
+      first pass through the images (likely pattern-matching the sparse-
+      field-symptom group and seeing what I expected rather than looking
+      freshly at the chrome band specifically) -- caught by re-reading
+      individually a second time before writing code against it, exactly
+      the 'don't trust your own first pass, check again against real
+      bytes' discipline this whole corpus asks of every other claim.
+      RULING-303's own cited chrome lists (Sparring's original count, and
+      by extension Master's CHANNEL AUDIT treating it as unverified) are
+      ALSO not reproducible against this real batch as it exists now --
+      neither the-5-absent list this filing first wrote nor Sparring's
+      own cited list matches a careful re-read. Practical consequence:
+      item 4 (RULING-303 SS2) may be addressing a defect that does not
+      currently exist in this exact batch's real bytes -- worth
+      confirming directly against the CODE (is chrome rendering ever
+      conditional anywhere) rather than assuming the batch evidence
+      proves an inconsistency, since the batch evidence does not show
+      one on careful re-check. Not skipping item 4 on this basis alone
+      (RULING-303's dispatch order is binding regardless) -- but item 4's
+      own implementation will independently verify from the CODE side
+      (grep for any conditional chrome-rendering path) rather than trust
+      either count of the batch images, and will state plainly if no real
+      code-level inconsistency is found either."
+    gate: "a SECOND, individual, one-at-a-time direct Read-tool pass over
+      all 12 *.200px.png files, specifically checking the chrome band
+      only, performed after noticing the first pass's tally looked
+      suspicious (exact overlap with an unrelated finding) rather than
+      taking the first pass's count as final"
 ---
 
 # covers-SOW-23 — reconciliation act, then item 1 begins
