@@ -18,7 +18,7 @@ branch: comic-slides/baked-geometry-ruling-317
 last_host: rodbot
 last_head_work_repo: aa7de36a4c7036c0a21ece7dd8277609cddbd048
 requested_by: "ruling: 317"
-resolved_by: null
+resolved_by: "ruling: 318"
 done_when: |
   RULING-317 §5 items 1-4 plus the H3/H4/H5 two-speaker filters, each
   proven against a fresh re-render of the 974-fixture batch, viewed
