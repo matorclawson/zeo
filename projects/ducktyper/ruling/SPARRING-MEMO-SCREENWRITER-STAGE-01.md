@@ -6,9 +6,10 @@ authority: sparring
 scope: project:ducktyper
 created: 2026-08-16
 updated: 2026-08-16
-status: ACTIVE
+status: RESOLVED
 answers: "operator direction 2026-08-16: a screenwriter module that frames a brief within a tested story arc upstream of LLMaLS, replacing the hard-coded single arc"
 cites: ["RULING-087 (spoken-bubble register: model selects, never authors)", "RULING-044 (LLMaLS gold seed)", "SPARRING-MEMO-LLMALS-CADENCE-PATH-01", "SPARRING-MEMO-COMPILED-MEDIA-PROGRAM-02 (comparison program, with-audio A/B)", "SPARRING-DIRECTIVE-DUCKTYPER-MULTITARGET-DERIVATION (format targets)", "SPARRING-CENSUS-COMPLETION-SYNC-CLASS (mood vocab cluster E)"]
+resolved_by: "ruling: 301"
 landing_commit: self
 ---
 # SPARRING MEMO — THE SCREENWRITER STAGE (arc-framing upstream of LLMaLS), charter prep
@@ -137,3 +138,12 @@ and needs a different ruling.
 Half-doors honestly labeled. Read the bytes. File the act.
 
 — Sparring · 2026-08-16
+
+---
+## RECEPTION — 2026-08-19 (ducktyper master)
+Adopted in full by `RULING-301`. The `RULING-087` citation above is a ghost — the real
+file is `RULING-87` (two digits), and the precise selects-never-authors language this memo
+means is RULING-044's own adopted formulation, not RULING-87's. Corrected in RULING-301
+s1.2/s2, not edited here — this memo's bytes stay as filed, per append-don't-revert. The
+spike (s5) is chartered as `screenwriter-SOW-1`; the full catalog, story bank, and studio
+panel are named, not yet built, per RULING-301 s1.4.
