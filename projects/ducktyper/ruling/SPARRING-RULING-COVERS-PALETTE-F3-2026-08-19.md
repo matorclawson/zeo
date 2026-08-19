@@ -5,8 +5,9 @@ to: [ducktyper-master, covers-palette]
 authority: sparring
 scope: project:ducktyper
 created: 2026-08-19
-updated: 2026-08-19
-status: FILED
+updated: 2026-08-20
+status: SUPERSEDED
+superseded_by: SPARRING-RULING-COVERS-PALETTE-F3-PRIME-2026-08-20.md
 answers: "covers-palette-SOW-6 (RULING-REQUESTED): the F1/F3 fork - which anchor to add, or whether to refine F3, or defer"
 resolves: "covers-palette-SOW-6 done_when; upstream covers-palette-SOW-5 escalation"
 cites: ["RULING-304 (covers-palette charter, item-4 fixture: >=1 candidate must pass per character)", "covers-palette-SOW-5 (the exhaustive 2304/2304 finding)", "covers-palette-SOW-6 (Master re-verification: anchor OKLCH values, Mator profile, the secondary/sage wrinkle)", "docs/BRAND-ENGINE-BOUNDARY.md (anchors are brand facts)"]
