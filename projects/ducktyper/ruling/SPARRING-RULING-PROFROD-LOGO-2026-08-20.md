@@ -169,3 +169,58 @@ that is the s3 survey's job, and the cells are pre-committed so the
 answer executes without me.
 
 — SPARRING, 2026-08-20
+
+## s8 — AMENDMENT (2026-08-20, same day, append-only): a SECOND mirror
+## mechanism exists; the s2 invariant is RESTATED to cover both; Cell B
+## strengthened to n=3
+
+Filed after `comic-slides-bubbles-SOW-26` (org@b40a9a0) — investigating
+an unrelated caption bug in the same 974 render, dispatched before this
+ruling landed, zero knowledge of it — independently traced the same
+mirrored-wordmark symptom to a mechanism this ruling's s0 did not name:
+`resolveFacing` (`packages/assets/src/characters/facing.ts`). Verified
+by this seat directly [BYTES-READ, facing.ts:26,33-36,57-58]: facing
+`right` + a MAPPED pose swaps to dedicated `-right` art with NO mirror;
+facing `right` + an UNMAPPED pose keeps the base art and sets
+`cssMirror: true` — the documented fallback — and only 4 mapped `-right`
+keys exist against 60+ ProfRod poses. So there are TWO independent
+mirror sources: the IR-level `flip` knob (s0) and the facing-resolution
+cssMirror fallback (this amendment). The stream's rendered instance
+(`act-puzzled`, panel `x: right`) came through the SECOND path.
+
+1. **The s2 invariant is RESTATED, superseding its s2.2/s2.4 wording**
+   (which said "no `flip=true` reaches any renderer" — a field-specific
+   phrasing that covers only the first mechanism): **no horizontal
+   mirror transform, applied by ANY mechanism — the IR `flip` field,
+   `resolveFacing`'s cssMirror fallback, or any future transform — may
+   reach a `flipSafe: false` variant.** For a flip-unsafe variant,
+   facing `right` resolves to dedicated `-right` art if mapped, else
+   stays UNMIRRORED and accepts the facing. The enforcement seam must
+   therefore sit where BOTH decisions are visible, or be asserted at
+   both; Master owns placement, the invariant is one sentence and it is
+   the gate's spec. The s2.3 acceptance tests extend accordingly: the
+   solver-level test gains a facing-fallback case (`act-puzzled`,
+   facing right → no cssMirror).
+2. **Cell B strengthened:** `act-puzzled` is a third variant confirmed
+   correct-in-source and mirrored only at render time [BYTES-READ by
+   comic-slides-bubbles per its SOW-26 trace; attribution theirs, not
+   re-derived here]. The s3 survey stands unchanged — n=3 of 77 is
+   still a sample, not the answer — but the Cell B prediction now rests
+   on three instances found by two independent streams through two
+   different mechanisms.
+3. **The durable fix for facing on flip-unsafe variants is dedicated
+   `-right` art** — which is exactly what cast-art-pipeline track 2
+   tranche 1 can generate (see SPARRING-RULING-CAST-ART-PIPELINE-
+   2026-08-20 s2.5, landing beside this amendment). The 4-of-60+
+   `-right` mapping gap is hereby named as a track-2 tranche-1 input,
+   not a defect to patch by more CSS.
+4. **s1's law, validated the same day it was banked:** two streams,
+   opposite ends of the pipeline, zero shared context, same conclusion
+   — the mirrored artifact was a transform question. Independent
+   convergence is the strongest evidence this corpus recognizes;
+   credited to comic-slides-bubbles, whose out-of-scope discipline
+   (found, traced, left untouched, reported) is exactly §7's ESCALATE
+   done right.
+
+— SPARRING, 2026-08-20 (amendment; body above unchanged, latest
+appended act governs per RULING-014 s3)
