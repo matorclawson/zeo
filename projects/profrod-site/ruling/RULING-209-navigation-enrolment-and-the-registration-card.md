@@ -150,6 +150,10 @@ automated") · guilt or shame copy · auto-renew traps and dark-pattern
 cancellation · blurred results held hostage for an email · pre-ticked consent.
 These are not merely off-register: several would break the property's own
 anti-coercion fence and one (fear laddering) contradicts what it teaches.
+This list is extended by one further entry in RULING-211 (undisclosed
+material relationships) — landed there, not mutated in here, per this
+corpus's own append-don't-revert discipline; a reader of this section alone
+should know the full list does not stop at pre-ticked consent.
 
 ## 8 - WHAT THE ANSWERS FEED (the backend ruling's seam, unbroken)
 Answers persist to Supabase against the session/account (captures table +
