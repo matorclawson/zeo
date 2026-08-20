@@ -252,9 +252,25 @@ to resolve unilaterally:
 - **`STATE.md` (org repo) was found with a malformed fence** (only an
   `<!-- END STATE -->` marker, no matching open) at handover time.
   Confirmed gitignored/generated-only (`git check-ignore -v STATE.md`),
-  deleted and regenerated clean. If this recurs, the same fix applies —
-  it is a local artifact, never committed, never a corpus-integrity
-  issue.
+  deleted and regenerated clean at the time. **CORRECTION, added after
+  this briefing's own first draft**: a peer (governance Master) later
+  identified the REAL root cause, org-wide, not local to this file --
+  this host's global `zeo`/`sow-lint` uv tool had silently drifted to
+  an abandoned, dead repo (`zeroemployeeorg/sow-lint`, 12+ days stale),
+  so every governance fix landed in the real `zero-employee` package
+  (including the exact fence-hardening fix for this failure shape,
+  `state-fence-hardening`, `d628b51`) was invisible on PATH regardless
+  of which org's checkout was being read. Filed as `RULING-319`
+  (org/ruling/), fixed on this host by reinstalling from PyPI
+  (`uv tool install --force --reinstall zero-employee`), independently
+  confirmed by Master this session: `uv-receipt.toml` carries no
+  `directory:` field, `sow-lint --version` reads `0.4.1`. Master's own
+  in-session workaround (delete + regenerate the local file) was safe
+  and correct for THAT moment, but the deeper fix was this global
+  reinstall, not a per-repo one -- a future STATE.md fence issue on a
+  DIFFERENT host should check `uv-receipt.toml` first, per RULING-319
+  §4's own conformance clause, before assuming it's this same local-file
+  artifact.
 - **Two long-standing untracked files in the org repo, both pre-dating
   this session** (`.master-scratch/ducktyper-sweep.md`, dated 17 Aug;
   two loose SOW files under `dep-lint`/`llmals`, also pre-dating this
