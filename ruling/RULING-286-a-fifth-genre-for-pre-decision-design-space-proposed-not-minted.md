@@ -196,6 +196,18 @@ a cosign that was never given. `roles/BOOT-SPARRING.md` §7 names this
 explicitly so the next Sparring round reads it before treating the genre as
 uncontested.
 
+## 6 — SPARRING REVIEW LANDED (2026-08-20, cosign on file)
+
+`SPARRING-COSIGN-RULING-286-DESIGN-GENRE-2026-08-20.md`: CO-SIGNED,
+shape confirmed as built. §3's reclassify-or-grandfather question is
+ruled by that cosign: the seven pre-existing improvised charter files
+are GRANDFATHERED byte-for-byte (no renames — RULING-016 §5), and any
+NEW pre-decision comparison filed as `genre: charter` after 2026-08-20
+is non-conformant. The build's `decided_into:` field (beyond §2's
+schema) is reviewed and endorsed as spec. The genre is no longer
+"adopted pending review" anywhere in the corpus — boot-doc §7 rows and
+the skill's ADOPTION STATUS block may now cite this append.
+
 ## CHANNEL AUDIT
 
 Filed in response to a real cross-session signal, relayed by the
@@ -205,5 +217,7 @@ problem class (`intake/README.md`), not invented from first principles.
 The adoption question was named open (§4), then closed by an explicit
 operator instruction (§5) — recorded as a new section, not an edit to
 the original filing, per this corpus's own append-don't-revert doctrine.
+§6 (2026-08-20) lands Sparring's own owed review the same way, by
+append, per this seat's own filed cosign.
 
 — Master (AGENT, RULING-206), 2026-08-17
