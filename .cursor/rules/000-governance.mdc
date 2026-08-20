@@ -1,15 +1,19 @@
 ---
-description: Fleet Governance & SOW Gate Contract from CLAUDE.md
+description: Governance, SOW gates, and verifier contracts from CLAUDE.md
 globs: *
 alwaysApply: true
 ---
 
-# Fleet Governance & Agent Contracts
+# Project Governance & Agent Contracts
 
-Strictly adhere to doctrine defined in `@CLAUDE.md` and `@TOPOLOGY.md`.
+Strictly follow all rules and procedures defined in `@CLAUDE.md`.
 
-## Execution Mandates
-1. Before declaring work complete or committing, run:
-   `make verify` or `zeo` / `sow-lint` gate check.
-2. Obey Rev 17 SOW Frontmatter schema (`sow:`, `n:`, `status:`, `restaufwand:`, `done_when:`).
-3. Do not mutate closed rulings or historical SOW bodies.
+## Execution Rules
+
+1. At session start, run `zeo orient --json` and follow the returned protocol.
+2. Before declaring any code/SOW task finished or submitting a commit, run:
+   `make verify` (or `zeo <path>` on the changed paths).
+3. Never bypass a failing gate or ignore `zeo` warnings/errors.
+4. Obey SOW frontmatter rules (`schema_rev: 17`, `status:`, `restaufwand:`, `done_when:`).
+5. Do not mutate historical SOW bodies or closed rulings.
+6. Never hand-author SOW/intake YAML; use `zeo intake promote` for grounded promotion.
