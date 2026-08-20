@@ -4,6 +4,7 @@ project: profrod-site
 genre: intake
 created: 2026-08-20
 status: CHARTERED
+resolved_by: "ruling: RULING-073"
 ---
 WHAT: the course catalogue (now 10 courses, all with a Week 0 as of RULING-072) has no genre
 distinction — a reader cannot tell a tool tutorial that goes stale in eighteen months from a
