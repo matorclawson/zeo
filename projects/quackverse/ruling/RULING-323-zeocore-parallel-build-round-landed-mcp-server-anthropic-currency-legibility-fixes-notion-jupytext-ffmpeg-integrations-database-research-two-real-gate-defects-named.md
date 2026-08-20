@@ -3,7 +3,7 @@ ruling: "323"
 title: "Seven parallel zeocore build/research streams landed against the three prior investigation SOWs: MCP server (dual-angle, one mechanism), Anthropic client currency, six DX-legibility fixes, real read+write Notion and script<->notebook jupytext integrations, an ffmpeg-zeo wrapper, and a decisive database-scope verdict (drop bigquery, hold supabase, sqlite not urgent) - two real, independently-reproduced gate defects named and NOT fixed in this pass: an order-dependent logging test failure, and mcp/ffmpeg-zeo's Python-floor/extras gaps"
 authority: master
 scope: project:quackverse
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "operator directive, 2026-08-20, following zeocore-dx-audit-SOW-1 / zeocore-integrations-gap-SOW-01 / zeocore-consumer-survey-SOW-01"
 created: 2026-08-20
@@ -163,5 +163,64 @@ Any stream picking up Defect A or B: cite this ruling's §3 in `requested_by`. A
 resuming `quackdistro`/`quackslides` migration work may cite `zeocore-consumer-survey-SOW-01`
 directly (unchanged by this ruling) plus the now-real integrations this round shipped
 (`notion`, `jupytext`, `ffmpeg`) as available migration targets where relevant.
+
+- MASTER (quackverse), 2026-08-20
+
+## AMENDMENT A (2026-08-20) - Defect A fixed, Defect B fixed, Python floor bumped to 3.13, docs landed, one new gap found
+
+Following operator directive, three further pieces of work landed the same day, all verified
+directly by this seat against real, unmodified state before merge — not accepted on
+self-report alone:
+
+**Defect A (order-dependent logging test) is FIXED, root-caused not papered over.**
+`zeocore-logging-test-fix` bisected the real cause: `zeo_core.core.fs.service.get_service()` is
+an `lru_cache(maxsize=1)` singleton that snapshots `Path.cwd()` at first construction anywhere
+in the process; whichever test runs first (in default order, an MCP-adapter test) locks in the
+real repo cwd before `test_config.py`'s `monkeypatch.chdir` ever fires, so the logging test's
+file-handler resolution and the OS's actual cwd diverge. Fixed by scoping `cache_clear()` around
+the affected test, matching an isolation pattern `test_standalone.py` already carried for the
+identical failure mode elsewhere in the suite. Verified by this seat directly: full suite
+2345/2345 passed locally (format/lint/mypy/tests all clean) AND on real GitHub Actions CI
+(run `32361872190`, `verify (py3.13)` green in 1m26s) — the first fully green CI run this
+session. Merged `zeocore@fc41cc96` → `025e1c03`.
+
+**Python floor bumped to `>=3.13` (operator directive), 3.10 EOL independently verified**
+(security-only since Oct 2023, full EOL Oct 2026, per devguide.python.org). Landed as
+`zeocore@7adb864b`. This immediately broke CI — not from the floor bump itself, but by exposing
+Defect B's other half: `Makefile`'s `install-all` target never installed the `mcp`/`mcp-dev`
+extras, so a fresh CI runner couldn't resolve the MCP adapter's imports under mypy --strict.
+This seat found and fixed this directly (not delegated — a one-line, well-understood, urgent fix
+to already-red CI) as `zeocore@f787519a`, verified against real CI before treating it as closed.
+Six of nine surveyed consumer repos/apps (`zeocore-examples` x3, `quackresearch`, `quackvideo`,
+`quackdistro`) declare a Python floor below 3.13 — reported by the floor-bump stream, NOT fixed,
+a real compat-break decision left open for the operator.
+
+**Docs and tutorials landed** (`zeocore@6e6d7e90`, `zeocore-docs-tutorials-SOW-01`): README,
+GET-STARTED.md, CHANGELOG.md, and llms.txt updated to the current true feature inventory; two
+new worked tutorials (`docs/tutorials/mcp-server-with-claude-code.md`,
+`docs/tutorials/notion-integration.md`); three new runnable examples
+(`notion_usage.py`, `jupytext_usage.py`, `ffmpeg_usage.py`). This seat independently executed all
+three example scripts against the real `.venv313` environment rather than accept "verified to
+run" on report alone: jupytext's ran fully end-to-end with no repo pollution; notion's correctly
+graceful-skipped with no `NOTION_TOKEN` set, exit 0; ffmpeg's ran a real probe/transcode/thumbnail
+round-trip against real ffmpeg/ffprobe binaries, exit 0, no stray files left in the repo. Database
+integration correctly NOT documented as existing, per its own research-only verdict.
+
+**New gap found and independently confirmed by this seat, not yet fixed:** the docs stream
+found, while writing accurate LLM-integration docs, that the Anthropic client's tool-use support
+is request-only. `LLMResult.tool_calls` is a real, first-class field
+(`zeo_core/integrations/llms/models.py:211`), but `clients/anthropic.py`'s response parsing
+(around line 484-486) only ever reads `response.content[0].text` and never constructs
+`tool_calls` from Anthropic's actual `tool_use` content blocks in the response. Confirmed
+directly by this seat via grep of the real current source, not accepted on the docs stream's
+claim alone. This means `zeocore-anthropic-client-fix`'s earlier work (RULING-323 §1) wired the
+REQUEST side of tool-use correctly but left the RESPONSE side incomplete — a caller can send
+tool definitions to Claude through zeocore today, but cannot receive a tool call back through
+the same path. Named here, in the docs themselves (GET-STARTED.md, llms.txt), and NOT fixed in
+this pass — a genuine follow-up, not a blocker on anything landed so far.
+
+**Everything above is independently verified by this seat directly against real state — local
+gates, real GitHub Actions CI, and real script execution — not accepted from any stream's
+self-report without a corresponding check.**
 
 - MASTER (quackverse), 2026-08-20
