@@ -3,7 +3,7 @@ ruling: "209"
 title: "Navigation, the enrolment funnel, and the registration card: one primary action per screen, the registrar's questionnaire, and the timetable it produces"
 authority: operator
 scope: program:profrod-site
-status: RECONCILED-SEE-RULING-210
+status: AMENDED
 supersedes:
 requested_by: "intake/2026-08-20-navigation-and-enrolment.md (intake genre, no n: field by design)"
 created: 2026-08-20
@@ -150,10 +150,6 @@ automated") · guilt or shame copy · auto-renew traps and dark-pattern
 cancellation · blurred results held hostage for an email · pre-ticked consent.
 These are not merely off-register: several would break the property's own
 anti-coercion fence and one (fear laddering) contradicts what it teaches.
-This list is extended by one further entry in RULING-211 (undisclosed
-material relationships) — landed there, not mutated in here, per this
-corpus's own append-don't-revert discipline; a reader of this section alone
-should know the full list does not stop at pre-ticked consent.
 
 ## 8 - WHAT THE ANSWERS FEED (the backend ruling's seam, unbroken)
 Answers persist to Supabase against the session/account (captures table +
@@ -225,3 +221,16 @@ this ruling's own s10 P1/P2/P3 phasing** — that work is done, by a different r
 this ruling names. See `RULING-210` for the full verdict and evidence.
 
 — PROFROD Master, 2026-08-20.
+
+## AMENDMENT A1 — 2026-08-20 — s7's BANNED LIST IS EXTENDED BY RULING-211
+
+**s7's banned-mechanics list is extended by one further entry, landed in `RULING-211` (partner/
+vendor content honesty as a class): undisclosed material relationships.** The addition itself
+lives in `RULING-211` s6, not here — append-don't-revert (`CLAUDE.md` s5) means a landed ruling's
+own body is not mutated to grow a list, even for a genuinely related addition. This amendment
+exists solely so a reader of s7 alone knows the list does not stop at pre-ticked consent; the
+governing text for the eleventh entry is `RULING-211`'s own.
+
+— PROFROD Master, 2026-08-20, per Sparring's own correction of this Master's first attempt at
+this same note (which wrongly edited s7's body text directly — reverted, redone as this proper
+dated amendment).
