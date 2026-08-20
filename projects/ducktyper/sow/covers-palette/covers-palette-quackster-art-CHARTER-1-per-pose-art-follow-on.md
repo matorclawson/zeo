@@ -7,7 +7,8 @@ schema_rev: 17
 created: 2026-08-20
 updated: 2026-08-20
 supersedes:
-status: DRAFT
+status: SUPERSEDED
+superseded_by: cast-art-pipeline-SOW-2-track2-tranche1-staging-cache-palette-gate-credential-blocked.md
 lifecycle: DESIGN-MEMO
 issue_first: true
 requested_by: "SPARRING-RULING-QUACKSTER-EXTRACTION-2026-08-20 s7 ('The
@@ -177,3 +178,24 @@ do not re-derive what is already on record).
 
 — covers-palette-extraction-fix stream, 2026-08-20, filing the charter alongside the
 extraction fix per SPARRING-RULING-QUACKSTER-EXTRACTION-2026-08-20 s7's own instruction
+
+## SUPERSESSION NOTE (append-only, 2026-08-20, cast-art-pipeline stream)
+
+`SPARRING-RULING-CAST-ART-PIPELINE-2026-08-20` s2.6 rules this charter SUBSUMED into
+track-2 tranche 1 of the cast-art-pipeline stream: "When the build charter files, Master
+marks it `SUPERSEDED-BY` with the pointer (append-don't-revert) — its problem statement
+was correct and is honored by absorption, not deletion." This charter's own problem
+statement (Quackster's zero-dedicated-per-pose-art gap) is REAL and UNCHANGED — nothing
+here was wrong. `cast-art-pipeline-SOW-2` corrects this charter's own scope framing
+Sparring's own re-read caught (`SPARRING-RULING-CAST-ART-PIPELINE-2026-08-20` s3: the
+"8 pending-art poses, 1 default" framing understates the real gap — the 4 real files are
+ONE body pose with three mouth-shape states, so the true distinct-pose count feeding
+Quackster's 9 `QUACKSTER_REACTIVE` entries is ONE, not the charter's own implied count)
+and supplies the actual generation architecture (staging store, content-addressed cache,
+mechanical palette pre-filter, per-run cap, credential checkpoint) this charter's own
+`restaufwand` correctly named as fully open. This file is NOT deleted — its RECON
+pointer (§"What a spawned stream's own first act should be" — confirm the real ProfRod/
+Mator production mechanism before assuming a path) and its registry-consistency-gate
+closure requirements (§ "Registry-consistency gate closure") remain live, real
+obligations on `cast-art-pipeline`'s own eventual Quackster-art landing, not discarded
+by the supersession.
