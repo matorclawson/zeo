@@ -115,3 +115,53 @@ Master/operator prefers one owner — sequencing between the two sibling chains 
 here and is a smaller, separate call.
 
 - GOVERNANCE Master, 2026-08-20
+
+---
+# AMENDMENT A1 (2026-08-20) — §2'S PRECEDENCE TEXT MADE ORPHANED UNREACHABLE; CORRECTED
+
+## A1.1 — THE DEFECT, FOUND BUILDING AGAINST THIS RULING'S OWN TEXT
+
+`branch-gates` (`branch-gates#3`, its build rev) implemented §2's precedence rule as literally
+written — "STALE-BASE takes precedence over ORPHANED when a branch satisfies both" — purely
+from the `ahead`/`behind` git facts both states' conditions are defined over, and found this
+makes **ORPHANED unreachable as a classification outcome**: any branch with `ahead > 0` and a
+drifted base already satisfies STALE-BASE's condition first, every time, by construction —
+there is no git shape left for ORPHANED to occupy. §2 did not intend to delete one of the five
+ratified states; it intended a tie-break for the one case (`branch-gates#2`'s two `backup-*`
+branches) where both readings looked plausible on the same evidence. Implemented literally,
+the rule is stricter than that — it always wins, which is not a tie-break, it's an elimination.
+
+**This is my own drafting error, not a finding to route past.** §2 read as sound when written
+against one ambiguous real example; it was not checked against the general case before ruling.
+
+## A1.2 — THE FIX, ADOPTED FROM THE IMPLEMENTATION THAT FOUND THE GAP
+
+`branch-gates#3` resolved this with an orthogonal signal STALE-BASE's own condition never
+reads: **last-commit age**, not commit-count-behind-trunk. Adopted here as the corrected rule:
+
+**ORPHANED requires THREE conditions, not two**: real unmerged content (`ahead > 0`, so it
+isn't MERGED), a stale base (`behind` beyond the LIVE threshold, so it isn't LIVE), **AND** a
+last commit older than a stated staleness window (`branch-gates#3` used 30 days — a reasonable
+default, not fixed by this ruling any more than §3 fixed LIVE's threshold). A branch meeting
+the first two conditions but committed to *within* that window is STALE-BASE — someone is
+still driving it, rebase-actionable, exactly §2's original reasoning ("the measured, harder
+fact"). A branch meeting all three is ORPHANED.
+
+**This is a correction to §2's mechanism, not its intent.** STALE-BASE still wins whenever a
+branch is actively being worked; ORPHANED still names real abandonment; the "never
+auto-delete" posture §2 argued from is unchanged. What changes is that ORPHANED can now
+actually fire, on genuinely stale, genuinely untouched branches — which is what a five-state
+taxonomy naming ORPHANED as a state was supposed to mean in the first place.
+
+## A1.3 — WHY THIS IS RECORDED RATHER THAN SILENTLY LET THE CODE BE RIGHT
+
+This corpus's own doctrine (RULING-220/221/319, all cited elsewhere tonight) is that a correct
+mechanism sitting beside an uncorrected record is the recurring failure shape to name, not
+just fix quietly. `branch-gates#3`'s code is correct and already landed
+(`zero-employee@699db5e`). Leaving §2's prose uncorrected here would mean the next reader of
+THIS ruling — not the code — gets the version that doesn't actually work, and a future
+implementer citing RULING-324 rather than reading the shipped source would rebuild the same
+defect. The amendment is the record catching up to what was actually verified correct, not a
+new decision.
+
+- GOVERNANCE Master, 2026-08-20
