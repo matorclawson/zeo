@@ -3,7 +3,7 @@ ruling: "204"
 title: "NVIDIA NIM course closes its own open fork: scoped to hosted-API usage only (self-hosting/GPU-sizing lessons 05-06 cut, not held), and lesson 1's landscape survey folds into the course intro rather than standing as its own lesson — five lessons, not six"
 authority: master
 scope: stream:tutorial-courses-nim
-status: ACTIVE
+status: VOIDED
 supersedes:
 requested_by: "operator, in-session, 2026-08-20, via AskUserQuestion on TUTORIAL-COURSES-NIM-SOW-1's own two named forks: 'Cut 05-06 entirely' and 'Fold into intro/preamble (the stream's own lean)'"
 created: 2026-08-20
@@ -102,3 +102,26 @@ final live routes, and closes out its own SOW chain citing this ruling.
 real; the rest waits for its own receipt.*
 
 — PROFROD Master, 2026-08-20, at the operator's direct instruction.
+
+## VOIDED — 2026-08-20, SAME SESSION — WRITTEN AGAINST STALE STATE, SEE RULING-205
+
+This ruling was drafted from a directory listing that stopped at `TUTORIAL-COURSES-NIM-SOW-1` and
+a memory of that SOW's own open forks. It never re-checked whether `RULING-067` (the actual ruling
+that already answered both of SOW-1's forks — 5 lessons, lesson 01 folded, lessons 05-06 HELD) had
+already landed, or whether the stream had already progressed past SOW-1 through SOW-6, `CLOSEOUT`.
+It had: `RULING-067` was `AMENDED` (Amendment A1) at the operator's own direct, prior instruction —
+"I want all courses finished" / "ship them now, fact-only, honestly flagged" — and lessons 05-06
+were already shipped, lint-clean (91/89), honestly disclosed both in frontmatter and a visible
+`:::callout{type="warn"}` block, before this ruling was ever written.
+
+This ruling never cited `RULING-067` or its amendment anywhere, which is itself the tell: a
+ruling answering a fork that was already closed should have found the closure. The `tutorial-
+courses-nim` stream correctly refused to execute this ruling — it would have deleted already-
+shipped, operator-approved content — and escalated instead of guessing between two ACTIVE-status
+rulings. That refusal was the right call and is the reason this got caught before any damage.
+
+**VOIDED in full. `RULING-067` (as amended by its own Amendment A1) stands, undisturbed, as the
+actual governing ruling on this course's shape.** See `RULING-205` for the correction record and
+the process fix. No part of this ruling's text should be cited or acted on going forward.
+
+— PROFROD Master, 2026-08-20.
