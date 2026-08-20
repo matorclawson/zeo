@@ -189,6 +189,53 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
   `resolved_by-ghost`, so it cannot become a false ANSWERED. It is a FIELD, not a flag -
   `--help` will never list it, and 23 files in this corpus already carry it.
 
+## `zeo_mirror:` — opting a SOW into `.zeo/<repo>/` (RULING-321, GSD-ADOPTION-CHARTER-02)
+
+`.zeo/<repo>/` is a per-work-repo, in-repo, public-safe **convenience mirror** of the
+this-repo-relevant slice of a stream's record — chartered narrowly by `RULING-321`
+(ADAPT, not ADOPT, not REJECT) with three binding constraints: (a) invisible to
+`--board`/`--triage`/`--inbox`, the canonical fleet-visible copy stays `org/`-only;
+(b) resolved via the *same* upward-directory-walk `zero_employee.orient
+.discover_corpus_root` already implements for `claude-md/CLAUDE.md`, never a second
+lookup path; (c) an **opt-in allowlist, never an opt-out denylist** — the default for
+a SOW that does nothing is **stays `org/`-only**.
+
+**How a stream actually marks a SOW as "ships to `.zeo/`" — two signals, both
+required, belt-and-suspenders:**
+1. The SOW's own frontmatter carries `zeo_mirror: true` (literal, lowercase; anything
+   else — absent, `false`, empty — means "no").
+2. The authoring stream itself runs the copy as an **explicit act**, same session as
+   filing: `python3 tools/stream-instruments/zeo-mirror-sync.py sync <sow-file>
+   <work-repo-root>` (org-repo-relative invocation, per the stream-instruments
+   reference-at-use pattern — the instrument is never copied into the work repo).
+
+Neither signal alone ships anything: a flag with no copy act is inert (the SOW
+simply stays in `org/`, same as any un-flagged SOW), and the instrument refuses to
+copy a file that lacks the flag. **A SOW with no `zeo_mirror: true` line is
+processed by the instrument exactly like every other SOW in the corpus — it never
+appears in any work repo's `.zeo/`, under any code path.**
+
+**Hard-blocked regardless of any flag, checked before the opt-in check, every
+time:** a `genre: ruling`, `genre: charter`, or `genre: intake` file (or, absent a
+`genre:` field, a file under a `ruling/`, `charter/`, or `intake/` path) is refused
+loudly — nonzero exit, no file written — even if `zeo_mirror: true` is mistakenly
+set on it. Rulings, charters, and intake are inherently cross-project; they stay
+`org/`-exclusive, full stop (`RULING-321` §2(c)).
+
+**The instrument is a stream proof-instrument, not product tooling** — lives at
+`tools/stream-instruments/zeo-mirror-sync.py` per `authoring/stream-instruments-SKILL.md`,
+never shipped into a public work repo. `--selftest` runs the opt-in
+default-deny and hard-block cases against a disposable tmp tree; a stream opting a
+SOW in should run it (or re-verify against real repo content, the stronger form) as
+part of its own filing discipline, same spirit as SELF-LINT-BEFORE-YOU-FILE.
+
+**No new `zeo` CLI verb exists for `.zeo/`, deliberately.** Reading `.zeo/<repo>/`
+once populated is pure convention — `ls`/`git grep`/`Read` inside the work repo's
+own checkout, no tool invocation required. This is the entire point: `RULING-321`
+§1 names the gap `.zeo/` closes as a seat inside a work repo having no
+*zero-configuration, physically-present* slice of its memory; shipping a verb to
+read it back would reintroduce the friction the mechanism exists to remove.
+
 
 - **`done_when:` - REQUIRED on a WORKING status (RULING-202 s4).** A RUNNABLE
   PREDICATE: a command and its expected verdict, not a sentence. Example:
