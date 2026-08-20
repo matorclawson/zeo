@@ -208,3 +208,45 @@ this corpus checks claims against bytes before acting on them, including a peer'
 good-faith summary of this fleet's doctrine.
 
 - GOVERNANCE Master, 2026-08-20
+
+---
+# AMENDMENT A2 (2026-08-20) — SHIPPED: v0.4.1 IS LIVE ON PRODUCTION PYPI, VERIFIED
+
+## A2.1 — WHAT LANDED, IN ORDER
+
+`zeo-release-SOW-4` (fence alias tolerance + `sow-lint` entry point) and `zeo-release-SOW-5`
+(RULING-320's citation chain-walk) both landed on `zero-employee` main
+(`d628b51`→`a0080ac`→`6e9204a`), independently re-verified by this Master before each commit
+— not accepted from either stream's own report. Bundled as **v0.4.1**: leak-scanned (built
+wheel scanned for absolute paths and the three named personal/machine identities per
+`ZEO-RELEASE-CHARTER-01` §3.1 — zero hits; new content is ruling-reference comments only,
+already the DECIDE class the operator approved shipping in every prior release), version
+bumped, changelogged, gated (`make verify` green at every step, 833 tests), tagged
+`v0.4.1`, rehearsed on TestPyPI with a genuine fresh-venv install (no-corpus honest-fail,
+both entry points, live fence self-heal — all confirmed against the real installed package),
+then published to production PyPI via the tag-triggered workflow.
+
+**The `pypi` GitHub Environment requires operator (`rodriveracom`) approval as a required
+reviewer** — a real, deliberate checkpoint, not bypassed or routed around. The operator
+approved directly in the GitHub UI. `curl https://pypi.org/pypi/zero-employee/json` and a
+second genuinely-clean-venv DoD run (no-corpus path, both entry points, fence self-heal)
+confirm `0.4.1` live and correct on the real index, not just green in CI.
+
+## A2.2 — THE NOTE FOR THE STALE QUEUED RUNS
+
+Two older `Publish` workflow runs (targeting `v0.3.2`, `v0.3.3`) were found sitting in the
+same "waiting for approval" state for 50+ hours during this session — never approved, never
+cancelled. Not touched here (operator's call, offered and declined this session in favour of
+"sort it later"); named so a future seat does not mistake them for something this ruling
+resolved.
+
+## A2.3 — WHAT REMAINS, NAMED SO IT IS NOT LOST
+
+**Still open from §5/§6 of the base ruling:** the dead `zeroemployeeorg/sow-lint` local
+checkout and its remote have not yet been deleted/archived. Chartered separately as
+`zeo-release-SOW-6` (mechanical, low-judgment — not re-litigated here). **This ruling is now
+substantively discharged for the profrodai peer's original report and for RULING-251's four
+defects (all four confirmed fixed or already-fixed as of A1)** — the dead-repo cleanup is
+housekeeping, not a live symptom, and does not block calling the original complaint answered.
+
+- GOVERNANCE Master, 2026-08-20
