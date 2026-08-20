@@ -1,0 +1,167 @@
+---
+ruling: "323"
+title: "Seven parallel zeocore build/research streams landed against the three prior investigation SOWs: MCP server (dual-angle, one mechanism), Anthropic client currency, six DX-legibility fixes, real read+write Notion and script<->notebook jupytext integrations, an ffmpeg-zeo wrapper, and a decisive database-scope verdict (drop bigquery, hold supabase, sqlite not urgent) - two real, independently-reproduced gate defects named and NOT fixed in this pass: an order-dependent logging test failure, and mcp/ffmpeg-zeo's Python-floor/extras gaps"
+authority: master
+scope: project:quackverse
+status: ACTIVE
+supersedes:
+requested_by: "operator directive, 2026-08-20, following zeocore-dx-audit-SOW-1 / zeocore-integrations-gap-SOW-01 / zeocore-consumer-survey-SOW-01"
+created: 2026-08-20
+updated: 2026-08-20
+landing_commit: self
+binds: [zeocore-mcp-server, zeocore-legibility-fixes, zeocore-anthropic-client-fix, zeocore-notion-integration, zeocore-jupytext-integration, zeocore-database-research, zeocore-ffmpeg-integration]
+genre: ruling
+conformance: "zeocore's origin/main carries commits ffe82466 (ffmpeg), b8b691d1 (notion merge), 3a9c1223 (jupytext merge) plus the six legibility-fix and anthropic-client-fix commits landed underneath them (aaf6b227..18f7bf39, a57455bf), all pushed and gated by Master directly (not by the streams that authored them) with a documented pass/fail per gate; a follow-up SOW exists citing this ruling and naming the logging-test-order defect and the mcp/ffmpeg extras-floor gap as scoped, separate work"
+cosign: "project-scope, Master-final (RULING-021 s1). Touches no org field, no other project's counter. Does not bind zeroemployeeorg or ducktyper directly, though zeocore is consumed there."
+---
+
+# RULING-323 - seven streams, one shared checkout, two real defects surfaced and named rather than absorbed
+
+## 0 - THE ASK
+
+The operator, having reviewed the synthesis of three investigation SOWs (`zeocore-dx-audit-SOW-1`,
+`zeocore-integrations-gap-SOW-01`, `zeocore-consumer-survey-SOW-01`), directed all identified
+work to run in parallel: an MCP server (both as zeocore-as-server and as automatic MCP-nativity
+for any zeocore-authored tool), the six agent-legibility fixes the DX audit named, the Anthropic
+client currency fixes, real Notion (read+write) and jupytext integrations, a database-integration
+research pass (explicitly research-only, no code), and an ffmpeg integration built on the org's
+own `ffmpeg-zeo` PyPI package rather than the raw binary — with the operator independently
+naming, and Master independently confirming before spawn, that `ffmpeg-zeo` carries no
+`zeo_core` dependency and therefore no circular-dependency risk. quackdistro/quackslides
+migrations were explicitly reserved to the operator's own separate streams, out of this ruling's
+scope entirely.
+
+## 1 - WHAT LANDED, BY STREAM, AS VERIFIED BY MASTER DIRECTLY (NOT AS SELF-REPORTED)
+
+Every commit named below was independently re-fetched and re-inspected against `origin/main`
+by this seat before being treated as landed — per this seat's own standing discipline that a
+stream's self-report is a claim, not a receipt.
+
+- **`zeocore-database-research`** (RECON, no code): commit `05b7764`. Verdict: drop BigQuery
+  (zero consumers anywhere in the org, zero design rationale ever written); hold on Supabase
+  (its only real consumer, `profrod-site`, is TypeScript and architecturally unreachable from
+  zeocore's Python package while `adapters/http`'s `OperationRegistry` ships empty); SQLite
+  buildable to house style but not urgent (`quackresearch` already self-serves with hand-rolled
+  `sqlite3`).
+- **`zeocore-anthropic-client-fix`**: commit `a57455bf`. Retired default model replaced in
+  BOTH `clients/anthropic.py` and a second instance in `config.py` the source SOW's own grep
+  had missed; real Anthropic-shaped tool-use passthrough; `cache_control: ephemeral` wired via
+  a new `LLMOptions.cache_system_prompt` flag. 6 new mocked tests. Ollama's identical
+  tools-passthrough gap found and correctly left unfixed, flagged for a follow-up.
+- **`zeocore-mcp-server`**: commits `22737ab7`, `22a8d808`. The two angles the operator asked
+  for collapsed into one mechanism: `register_tool()` derives an MCP tool definition
+  mechanically from any `BaseZeoTool`'s type hints and writes into the same `OperationRegistry`
+  `adapters/http` already reads — register once, reachable from both adapters, zero extra code
+  from the tool author. Proven behaviorally: one real tool, registered once, called
+  independently through a REST `TestClient` and a real in-memory MCP client, matching results.
+  A docstring-inheritance leak (MRO walk in the description fallback) was found and fixed
+  mid-session with a regression test, not left for a later pass.
+- **`zeocore-legibility-fixes`**: commits `aaf6b227`..`18f7bf39` (6 commits). All six DX-audit
+  items addressed, with two of the six corrected against the audit's own premise after direct
+  re-testing rather than executed blindly: item 2's claimed unrunnable quick-start did not
+  reproduce (the real bug was an unmarked placeholder path in the same doc block, fixed
+  instead); item 3's instructed fix (flip the silent import-guard default) was proven
+  structurally impossible via isolated-worktree testing (the canonical import path unavoidably
+  triggers the same code as the non-canonical one) and was correctly not executed, with the
+  underlying discoverability problem solved a different way (static banners on the leaf
+  modules) and the reasoning documented in place of blind compliance.
+- **`zeocore-notion-integration`**: branch `feat/notion-integration`, one commit (`3f899308`,
+  rebased to `d4ceb880`), merged by Master as `b8b691d1`. Full read (`get_page`,
+  `list_page_blocks`, `search`, `get_database`, `query_database`, `list_data_sources`,
+  `query_data_source`) and write (`create_page`, `create_database_entry`, `update_page`,
+  `append_blocks`, `update_block`) surface, following `github`'s bearer-token shape rather than
+  `google`'s OAuth pattern (correct call — Notion uses a simple integration token). 113 mocked
+  tests. Read the real `notion-client` SDK source to find the 2025-09-03 API's
+  database→data-source model change and handled it transparently rather than leaking the
+  indirection to callers.
+- **`zeocore-jupytext-integration`**: branch `feat/jupytext-integration`, one commit
+  (`3e37f6f4`, rebased to `63defc72`), merged by Master as `3a9c1223`. Read `quackslides`'
+  actual converter source first to ground the built surface in real need
+  (`jupytext.reads(fmt="py:percent")` / `jupytext.writes(fmt="ipynb")`) rather than a
+  speculative API; `script_to_notebook()` matches quackslides exactly, `notebook_to_script()`
+  added as the natural, documented inverse. 121 tests. Found and fixed a real gap relative to
+  its own `pandoc` template (jupytext has no external binary to fail first on a missing config,
+  unlike pandoc, so `initialize()` needed different handling).
+- **`zeocore-ffmpeg-integration`**: commit `ffe82466`. Wraps the org's own `ffmpeg-zeo` PyPI
+  package per operator directive, not the raw binary. Independently re-verified (a third time,
+  counting the operator's own pre-spawn check and this seat's) that `ffmpeg-zeo` carries no
+  `zeo_core` dependency via its own PyPI JSON pull and a real `uv pip install -e ".[ffmpeg]"`
+  resolution — no circular dependency, confirmed three times independently, not assumed once
+  and repeated. Caught two real bugs (a wrong `ffmpeg_zeo.run_recipe()` call shape, a
+  cwd-captured singleton test-fixture bug) by insisting on real subprocess execution rather
+  than trusting mocks alone.
+
+## 2 - THE COORDINATION GAP THIS SEAT OBSERVED MID-ROUND, NOT AS A FAILURE BUT AS A NAMED RISK
+
+Three of the seven spawns (`mcp-server`, `legibility-fixes`, `ffmpeg-integration`) landed their
+work as sequential commits directly in the shared main `zeocore` checkout rather than in the
+isolated worktrees this seat requested for all seven at spawn time; `database-research` and
+`anthropic-client-fix` used direct-commit-to-checkout with careful explicit-pathspec discipline;
+only `notion-integration` and `jupytext-integration` received genuine `git worktree`-isolated
+branches. No file collision or lost work resulted — each stream's own commit, independently
+re-inspected by this seat via `git show --stat`, touched only the files its own report claimed —
+but this was closer to a collision than the isolation this seat requested was meant to allow,
+and is named here so a future multi-stream round on a single repo either enforces worktree
+isolation more strictly or accepts shared-checkout risk explicitly rather than by default.
+
+## 3 - TWO REAL GATE DEFECTS, NAMED, NOT FIXED, NOT SILENTLY ABSORBED
+
+**Defect A — `test_configure_logger_attaches_real_file_handler` is order-dependent, not
+simply "sometimes fails."** Independently reproduced by this seat FOUR times across two
+different worktrees and two Python versions (3.10.20 main checkout, 3.13.7 notion/jupytext
+worktrees): the test passes in isolation every time, and fails deterministically as part of a
+full-suite run with a `FileNotFoundError` on a nested log directory
+(`nested/logdir/app.log`) that some earlier test's fixture/teardown appears to remove or fail
+to create before this test's turn. This is a real, reproducible defect in the test's directory-
+creation assumption under full-suite ordering — not flake, not caused by any of this round's
+seven streams (confirmed present on plain, unmodified `origin/main` before any of this round's
+work landed), and not fixed here because it is outside every spawned stream's charter and
+outside this ruling's own scope.
+
+**Defect B — the `ffmpeg` and `mcp` extras have real, un-reconciled floor/installation gaps.**
+`ffmpeg-zeo` requires Python >=3.12; zeocore's own package-wide floor is `>=3.10`
+(`requires-python` in `pyproject.toml`), so the `ffmpeg` extra cannot install at all on
+zeocore's own declared minimum-supported interpreter — the ffmpeg-integration stream named this
+in its own `restaufwand` rather than deciding it unilaterally, correctly. Separately, this seat
+found while gating that `Makefile`'s `install-all` target's explicit extras list omits `mcp`
+and `mcp-dev` entirely (both are named extras, not folded into the `all` extra either), so a
+plain `make install-all` on a fresh checkout would silently skip installing the MCP server's
+own dependencies. Neither gap blocks this ruling's landings — this seat gated all merges with
+every relevant extra installed explicitly rather than relying on `install-all`, and confirmed
+clean format/lint/mypy/tests (minus Defect A) at every merge point — but both are real,
+un-charted work.
+
+## 4 - RULED
+
+All seven streams' work is ACCEPTED as landed on `zeocore`'s `origin/main` at `3a9c1223`. The
+three prior investigation SOWs' findings are ANSWERED IN FULL by this round: every ranked item
+from `zeocore-dx-audit-SOW-1` and `zeocore-integrations-gap-SOW-01` that was chartered this
+round is now shipped code, not a recommendation. `zeocore-consumer-survey-SOW-01`'s per-app
+verdicts stand un-actioned by this ruling (migrations are the operator's own separate streams,
+per charter).
+
+Defects A and B are NOT ruled on for a fix here — they are named, evidenced, and left for a
+follow-up charter. A stream picking either up should cite this ruling's §3 rather than
+re-discovering either defect from scratch a fifth time.
+
+## 5 - WHAT THIS RULING DOES NOT DO
+
+- Does not charter a fix for Defect A or Defect B — naming only.
+- Does not touch `quackdistro` or `quackslides` — those migrations are the operator's own lane,
+  explicitly excluded from every spawned stream's charter this round.
+- Does not re-open the database verdict — `zeocore-database-research-SOW-01`'s recommendation
+  (drop bigquery, hold supabase, sqlite non-urgent) stands as filed; no code was chartered
+  against it this round by operator design.
+- Does not claim the shared-checkout coordination gap (§2) caused any actual defect — it did
+  not, by this seat's own direct verification of every commit's file scope. It is named as risk
+  observed, not damage found.
+- Does not merge or reinstate anything on any branch other than `zeocore`'s `main`.
+
+## 6 - RECEPTION
+
+Any stream picking up Defect A or B: cite this ruling's §3 in `requested_by`. Any stream
+resuming `quackdistro`/`quackslides` migration work may cite `zeocore-consumer-survey-SOW-01`
+directly (unchanged by this ruling) plus the now-real integrations this round shipped
+(`notion`, `jupytext`, `ffmpeg`) as available migration targets where relevant.
+
+- MASTER (quackverse), 2026-08-20
