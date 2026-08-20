@@ -230,8 +230,10 @@ ledger:
 
       Full four-part gate clean: packages/comic-primitives AND
       packages/image both typecheck/lint:ci clean (0 warnings each),
-      packages/comic-primitives vitest 391/391 (up from 376 post-item-3),
-      packages/comic-slides 19/19, packages/covers 606/606, full monorepo
+      packages/comic-primitives vitest 376/376 (real, re-counted directly
+      before filing -- an earlier draft of this ledger mis-stated 391;
+      corrected here rather than left uncorrected), packages/comic-slides
+      19/19, packages/covers 606/606, full monorepo
       npm run typecheck / dt lint-ci / npm test all clean. Real render
       proof: dt comic-slides-render against the real 974 fixture, all
       four PNGs re-viewed directly after BOTH mid-development fixes (not
@@ -240,8 +242,8 @@ ledger:
       renders confirmed byte-identical (cmp -s on all four PNGs)."
     gate: "npx tsc --noEmit -p packages/comic-primitives AND packages/
       image; npm run lint:ci -w @sa/comic-primitives -w @sa/image (0
-      warnings each); npx vitest run in packages/comic-primitives (391/
-      391), packages/comic-slides (19/19), packages/covers (606/606);
+      warnings each); npx vitest run in packages/comic-primitives (376/
+      376), packages/comic-slides (19/19), packages/covers (606/606);
       npm run typecheck / npx dt lint-ci / npm test at monorepo root (all
       clean); npx dt comic-slides-render, output viewed directly, twice
       (once per real bug found and fixed); node packages/comic-
