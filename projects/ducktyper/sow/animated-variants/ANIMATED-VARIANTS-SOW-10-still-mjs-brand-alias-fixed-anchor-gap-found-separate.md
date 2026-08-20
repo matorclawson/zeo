@@ -567,3 +567,24 @@ seat's — not attempted.
 
 All decisions/findings/ruling-checks this session are filed in this SOW: yes, no
 exceptions.
+
+## MASTER'S NOTE (appended, not a revision of the stream's own findings)
+
+Independently re-verified before merging, not trusted from the report alone: read
+`c05db2e7` directly, confirmed the one-line import fix against `render.mjs`'s own
+already-correct precedent and `registry.ts`'s own header comment. Caught that this
+branch's merge-base (`adb333b2`) predated the `rasa-comic-slides` merge (`27893be5`)
+that had since landed on trunk — `git diff origin/main --stat` was showing two
+unrelated file deletions as a stale-base artifact, not something this stream's commit
+touched. Rebased the branch fresh onto current `origin/main`, confirmed the diff
+collapsed back to exactly this stream's 3 real files, re-gated (`dt verify` green),
+merged `--no-ff` to `main` at `ducktyper@22ef25ac`, gated again on `main` (green),
+pushed, confirmed present on `origin/main` via direct fetch.
+
+The `dt comic-slides-render`-blocking missing `mator/working` anchor file (item 3
+above) is noted as a real, live gap in the canonical render path — not dispatched
+further this session; none of the three Rasa-sourced render streams dispatched in
+parallel hit it (different protocols/variants), but it remains a standing risk for
+future comic-slides content using that specific character/variant combination.
+
+— ducktyper Master (AGENT, RULING-206), 2026-08-20
