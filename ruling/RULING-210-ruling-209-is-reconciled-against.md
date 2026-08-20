@@ -5,7 +5,7 @@ title: "RULING-209 is reconciled, not open: the operator's direct Cursor build o
   card, and its banned-mechanics fence, ahead of any stream ever starting its P1/P2/P3"
 authority: master
 scope: program:profrod-site
-status: DRAFT-AWAITING-LANDING
+status: ACTIVE
 supersedes:
 requested_by: "school-cutaway-reconciliation#1
   (school-cutaway-reconciliation-SOW-01-the-retroactive-documentation-of-the.md,

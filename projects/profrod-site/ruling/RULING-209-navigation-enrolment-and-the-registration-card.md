@@ -3,7 +3,7 @@ ruling: "209"
 title: "Navigation, the enrolment funnel, and the registration card: one primary action per screen, the registrar's questionnaire, and the timetable it produces"
 authority: operator
 scope: program:profrod-site
-status: ACTIVE
+status: RECONCILED-SEE-RULING-210
 supersedes:
 requested_by: "intake/2026-08-20-navigation-and-enrolment.md (intake genre, no n: field by design)"
 created: 2026-08-20
@@ -205,3 +205,19 @@ distinct `build` streams exist fleet-wide (`projects/profrod-site/sow/build`
 and `projects/zeo/sow/build`), no qualified-form syntax exists yet to
 disambiguate — the same confirmed, reported gap this session already hit on
 RULING-073, not re-litigated here.
+
+## RECONCILED — 2026-08-20, SAME SESSION — SEE RULING-210, DO NOT DISPATCH s10's PHASING
+
+This ruling was minted with an explicit "mint it, do not implement it" instruction. Separately,
+in parallel, the operator's own direct work session with Cursor (branch `cursor/course-genres-
+and-cutaway-school`, merged to `main`) built a `/school` map and `/enroll` registration flow that
+independently converges on this ruling's own spec, in many places matching its wording closely —
+confirmed by direct read of the live source, not inferred from commit messages
+(`school-cutaway-reconciliation-SOW-01`, `RULING-210`). s1 through s8 above are satisfied by that
+already-shipped work. The one confirmed, real gap is s9's measurement/bands layer — raw
+`trackEvent` calls exist (`enrol_start`, `enrol_step`, `enrol_timetable`, `enrol_capture`,
+`enrol_first_lesson`) but no dashboard or band aggregation was found. **No stream should dispatch
+this ruling's own s10 P1/P2/P3 phasing** — that work is done, by a different route than the one
+this ruling names. See `RULING-210` for the full verdict and evidence.
+
+— PROFROD Master, 2026-08-20.
