@@ -83,6 +83,15 @@ say why in the body).
 `org` (binds everyone, every project).
 `binds:` the explicit roster - `[arch-sep]`, `[all-streams]`, `[all-streams, master]`. `scope` is
 the class; `binds` is the roster. State both; do not make a reader infer one from the other.
+**Qualified form for a colliding stream id (RULING-328).** Two directories can legitimately
+declare the same bare stream id in different projects (measured: `profrodai/org` has a `build`
+under both `projects/profrod-site/sow/` and `projects/zeo/sow/`) - `stream-index.md` records
+this as `AMBIGUOUS` and a bare `binds: [build]` WARNs `binds-ambiguous`, unresolved on purpose
+(RULING-208). To cite the SPECIFIC one you mean, qualify it - `<project>/<stream-id>`, e.g.
+`binds: [profrod-site/build]`. `check_binds` resolves it against `stream-index.md`'s own
+candidate list; a project that has no candidate for that id gets a `binds-qualified-project-
+mismatch` WARN naming the projects that do. Purely additive - the bare form is unchanged and
+still correct for any non-colliding id.
 
 ## The body
 Frontmatter is the machine-checkable mirror; the body is where the ruling is ARGUED. Best-in-
