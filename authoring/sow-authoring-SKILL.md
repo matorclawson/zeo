@@ -6,6 +6,7 @@ description: "Use this skill whenever you author, revise, or close a SOW (Statem
 # Authoring a canonical SOW
 
 > **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing; seat: field folded same-day per the seat-definition ruling)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
+> **Field-level fold, 2026-08-20 (RULING-325, does not bump the Rev line above — RULING-096's fold-currency distinction):** `requested_by:` documented as a required field for the first time — it was always required by `zeo doctor`'s write-side model but never taught here and never gated by `zeo --commit-check` until this fold. No canonical CLAUDE.md revision changed; only this skill's coverage of an already-real field did.
 
 A SOW is two parts: a **YAML frontmatter block** (structured claims a tool can parse and verify) and a **prose body** (the narrative a human reads). Write both. The frontmatter is not a summary of the prose — it is the machine-checkable *mirror* of the SOW's claims; the prose is where the real thinking lives.
 
@@ -44,7 +45,8 @@ legacy_name: OLD-NAME.md  # GENERATED on rename by --promote, so citations to th
                           # stay grep-resolvable. All three: the filename-seam ruling.
 created: 2026-06-24       # ISO date, first authored (§13)
 updated: 2026-06-24       # ISO date, last touched (§13)
-supersedes: p             # prior rev this chains from
+supersedes: p             # prior rev this chains from — SAME CHAIN ONLY, see requested_by below
+requested_by: worldprops#4  # REQUIRED (RULING-325) — who/what asked for THIS work, see below
 status: SHIPPED           # where the work is (see status enum)
 lifecycle: CLOSEOUT-RECORD # the document's genre (see lifecycle enum) — distinct from status
 sow_repo: zeroemployeeorg/org            # where I REPORT (this SOW's home)
@@ -67,6 +69,17 @@ ledger:
 > **On `issue_first` (Rev 10 frame):** the field says engineering yields to the operator's content act. The governing metric is *sustainable cadence* — can the operator publish daily for a year without the manual cost that killed prior attempts? — so work that *reduces the operator's per-issue manual time* is **on the critical path**, not a detour. Default `issue_first: true`; cost-reducing tooling is not a diversion from the goal, it is the goal.
 
 > **On `n:` and `schema_rev:` (Rev 11):** `n:` is the SOW's identity number — the `<NN>` in the filename — as first-class data; the linter reads the real filename off disk and checks it matches `<sow>-SOW-<n>-<slug>.md`, that `n` is a fresh increment for the stream's dir, and that there is no `-RevN` suffix. `schema_rev:` is the CLAUDE.md Rev you authored against (this skill teaches Rev 11, so `schema_rev: 11`); it lets the linter grade a SOW against its own era and flags `schema_rev < current` as STALE-SCHEMA. Both are required from Rev 11 on.
+
+> **On `requested_by:` (RULING-325 — REQUIRED, previously untaught).** `requested_by:` names WHO OR WHAT asked for the work this SOW records — a stream, a chain, a ruling, an operator instruction. `zeo doctor`'s write-side model (`SowWriteFrontmatter` in `zero_employee/sow_authoring.py`) has always required it with no default; `zeo --commit-check` now enforces it too (previously it did not — the two-checker gap RULING-325 closes). It accepts exactly the same gradeable forms `check_requested_by`/`check_ruling_receipts` in `core.py` already parse — nothing new to invent, just documented for the first time:
+> - **`<stream>#<n>`** (RULING-214) — the asking SOW's own stream id and identity number, e.g. `requested_by: worldprops#4`. This is the preferred form: it resolves to a real file on disk via the corpus-wide `sow_index` and is what most citations should look like.
+> - **`<stream>#<n>#<question-id>`** (RULING-268 s1) — one level finer, addressing a specific `open_questions:` row, e.g. `requested_by: worldprops#4#q1-seat`.
+> - **A path, optionally with a stated reason** — `requested_by: path/to/FILE.md` or, when the target predates `n:` entirely, `requested_by: path/to/FILE.md (pre-schema, no n: yet)`. A bare path with no `n:` and no stated reason WARNs (`requested_by-unexplained-path`) — state why it lacks `n:`.
+> - **A comma-separated list of any of the above** — `requested_by: "worldprops#4, path/to/FILE.md (reason)"`. Parsed paren-aware, so a reason's own internal comma is not shattered into a phantom entry.
+> - **An operator-directive form** — `requested_by: "operator directive 2026-08-20"` (also `operator eye`, `operator ruling`, `operator-briefed`) when a human instruction, not a filed artifact, is what asked. Fully legal, silent.
+>
+> **`requested_by:` is NOT `supersedes:`.** This is the measured failure shape RULING-325 found across ten real SOWs in one evening: every one of them cited its governing ruling or charter in `supersedes:` instead of `requested_by:`. `supersedes:` means exactly one thing — the PRIOR REVISION in THIS SAME CHAIN (`rev: q` supersedes `rev: p`, both `sow: worldprops`). It is never the ruling/charter that requested the work, and it is never a different stream's SOW. If nothing in this chain came before (a chain's genesis SOW), `supersedes:` is empty or absent — it does not become a place to cite your charter. The charter/ruling that asked for the work goes in `requested_by:`, always, on every rev, not just the first.
+>
+> **Enforcement (RULING-325):** a schema-era file (one declaring `schema_rev:`/`n:` at all) with `requested_by:` simply absent — not malformed, not a legacy form, just missing — WARNs off the commit path and FAILs on it (`zeo --commit-check`), matching `zeo doctor`'s own long-standing requirement. A genuinely pre-schema file (no `schema_rev:`, no `n:`) is out of scope for this check entirely, same as every other schema-era-gated check in this corpus. **This is not retroactive** — per RULING-004 §5 (append-don't-revert) and RULING-325 §6, already-landed SOWs missing the field are NOT edited to add it after the fact; only a file's OWN next rev, or a new file, carries the requirement going forward.
 
 ### `status:` enum
 `DRAFT | DESIGN | PROGRESS | RULING-REQUESTED | HELD | BLOCKED | SHIPPED | FINDING | CLOSEOUT | HANDOVER | SUPERSEDED | VOIDED | STALE`
@@ -210,6 +223,7 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
 - **Channel audit (mandatory on every closeout/handover).** State the line: *all decisions/ruling-requests this session are filed in the SOW chain: yes / <list exceptions>*. Chat is lower-friction mid-flow — that is WHY the rule gets violated; the audit makes the miss visible when it is cheapest to fix. An adherence failure gets a gate or a friction-fix, never a re-statement.
 - Frontmatter present, valid YAML, all required fields set.
 - `n:` matches the `<NN>` in the filename and is a fresh increment; `schema_rev:` names the CLAUDE.md Rev you authored against (Rev 13). The linter reads the real filename off disk to enforce both.
+- **`requested_by:` is set (RULING-325)** — who/what asked for this work, in one of its gradeable forms (`<stream>#<n>`, a path[+reason], comma-separated, or an operator form). Never confuse it with `supersedes:` (the prior rev in this same chain) — that mix-up is the exact measured failure this requirement closes.
 - Every `SHIPPED`/`FINDING` ledger entry has a `commit` and a non-empty `check` (runnable or `none — reason`).
 - Every `SHIPPED`/`FINDING` `check` proves **behavior, not presence** — it runs the gate / a behavioral assertion, or is an explicit `none — <reason>`; a presence-check (`import`, `ls`, `test -f`) behind a behavior claim is rejected in spirit even where the linter's letter passes.
 - `supersedes` points at the real prior rev; `status`/`lifecycle` from the enums.
