@@ -4,7 +4,7 @@ project: profrod-site
 genre: intake
 created: 2026-08-20
 status: CHARTERED
-resolved_by: "ruling: SPARRING-RESPONSE-NEBIUS-AND-PERSONA-LENSES-2026-08-20 (round response, advisory) + rulings to follow"
+resolved_by: "ruling: RULING-211"
 ---
 WHAT: launch a new B2B/sponsorable course on Nebius Token Factory (organic now, possibly
 sponsored later — Nebius described as "friends" of the site), and separately build a
