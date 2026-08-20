@@ -1,5 +1,5 @@
 ---
-ruling: "330"
+ruling: "331"
 title: "guide-sweep#9's own corrected sow-lint-location doctrine is already fully
   taught by roles/TOOL-RUNBOOK.md:8 and already cross-pointed from
   authoring/sow-authoring-SKILL.md:201 - no further doc change is owed. SOW-01's
@@ -26,7 +26,7 @@ binds-class: stream
 genre: ruling
 ---
 
-# RULING-330 — guide-sweep#9: confirmed, no further doc change owed
+# RULING-331 — guide-sweep#9: confirmed, no further doc change owed
 
 ## The question
 
@@ -108,6 +108,51 @@ one-off. Worth a line in `cli-productivity`'s own friction list if that
 charter is picked up, since it is the same shape of problem (a mechanism
 that looks authoritative sitting beside an uncorrected, stale result) as
 several of tonight's other findings.
+
+## A second finding, caught mid-filing: `RULING-` numbers are not unique across the org/project split
+
+This ruling was originally filed and pushed as `RULING-330`. A concurrent
+`quackverse` Master session, verifying rather than trusting the push, found
+`330` was already claimed by an earlier, already-committed, already-pushed
+commit (`org@57c4f57`, `projects/quackverse/ruling/RULING-330-session-
+handover-zeocore-v0.2.0-...md`) — landed before this session started, visible
+in this session's own boot `git log`, missed because the number was picked by
+grepping only the root `ruling/` directory rather than the whole tree.
+Corrected here, live, by renumbering this filing to `RULING-331` (confirmed
+free by a full-tree `find` before re-picking, not assumed) before its content
+could be cited anywhere.
+
+**That same full-tree check surfaced a second, older, unrelated collision,
+not caught live and not fixable the same way:** `RULING-324` is claimed by
+*two* already-committed, already-pushed rulings — `ruling/RULING-324-branch-
+state-taxonomy-ratified.md` (org root) and `projects/ducktyper/ruling/
+RULING-324-chiptune-v2-spec-premise-refuted-v1-already-has-what-it-
+proposes.md` (project-scoped). Both are historical, both are already cited
+elsewhere in this corpus (the branch-taxonomy one by this same session's
+handover reading), so neither can be silently renumbered without breaking an
+existing citation — the correct fix per this corpus's own `RULING-271`
+("reconcile forward, never renumber") is to leave both files exactly as
+filed and let this note serve as the reconciling record: two facts, same
+number, same standing, distinguished only by which `ruling/` directory each
+lives under.
+
+**The mechanism, stated plainly:** org-root `ruling/` and each project's own
+`ruling/` subdirectory (`projects/<project>/ruling/`) draw their numbers from
+what looks like one shared nominal sequence — Masters across different
+project scopes pick "the next number" by inspecting whichever directory is
+in front of them, with nothing enforcing uniqueness across the split. This
+produced two independent collisions in one session (`324`, caught only by a
+peer's full-tree grep; `330`, self-inflicted seconds earlier by this same
+ruling). Two data points in one evening is enough to call this a standing
+gap, not a coincidence — worth its own line in `cli-productivity`'s friction
+list (same shape as the triage-staleness finding above: a mechanism that
+looks authoritative — "pick the next number" — sitting beside an
+uncorrected, silently-wrong result whenever more than one `ruling/`
+directory exists). **Not fixed here** — a real fix (a single cross-tree
+counter, or a namespaced numbering convention per scope) is a design
+decision for whoever charters `cli-productivity` or a numbering-specific
+follow-up, not something this ruling's own narrow guide-sweep scope
+authorizes it to decide unilaterally.
 
 ## Reception
 
