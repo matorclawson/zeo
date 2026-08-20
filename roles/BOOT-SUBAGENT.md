@@ -137,6 +137,8 @@ for the gate.
 3. State your case from its output, then the Message-1 handshake: stream, SOW + revision, DoD.
    If you cannot fill all three, THAT is your first report - a stream that does not know its own
    DoD is not ready to run a block. Recon before build: grep first; live bytes beat docs, cards, comments.
+4. Fetch, rebase, and report the merge-base delta before trusting any not-yet-landed finding against
+   the fresh base - GEMINI.md / CLAUDE.md section SHARED-MAIN.
 
 Read the bytes. Anchor the block. File the act. Escalate, never self-authorize.
 
