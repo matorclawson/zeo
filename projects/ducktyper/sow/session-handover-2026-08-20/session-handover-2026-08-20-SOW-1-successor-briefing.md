@@ -23,7 +23,7 @@ requested_by: "operator, live in-session 2026-08-20: 'we will start a new
 resolved_by: null
 done_when: "N/A -- this filing's own job is to exist as the successor's
   entry point, not to close a work item."
-restaufwand: 3   # (1) fallback-pose-vocabulary design call, real,
+restaufwand: 4   # (1) fallback-pose-vocabulary design call, real,
   # sharpened twice by evidence this session, not started; (2) Quackster's
   # F1 collision, real, needs its own ruling, not started; (3)
   # RULING-316 §5/§6 (the preference-GP selection algorithm, composeWorld/
@@ -41,6 +41,15 @@ next_three_acts:
   - "Run sow-lint --board fresh before assuming anything about the wider
      fleet beyond ducktyper -- this filing's own ledger is a verified
      snapshot at handover time, not a promise the fleet hasn't moved."
+  - "A fourth item, separate from the three design-call items above:
+     `cli-productivity-SOW-1` (filed this same session, DESIGN status,
+     unstarted) charters five real dt-CLI friction fixes this session
+     hit directly, each root-caused with file:line evidence -- the
+     SA_MEDIA_ROOT/dt-doctor gap (highest priority, root-caused down to
+     the exact command), a Playwright bootstrap gap, false git-branch-
+     merged warnings, a pre-push hook re-running the full gate on
+     tag-only pushes, and an open investigation into dt's own command
+     coverage. Ready to dispatch as its own stream whenever chartered."
 ledger:
   - claim: comic-slides-and-covers-fully-merged-independently-verified
     state: SHIPPED
@@ -216,7 +225,13 @@ to resolve unilaterally:
   (`SA_MEDIA_ROOT=/Users/rodbot/Documents/SA_Media npx dt ...`) until
   this is fixed at the environment level — persisted to `~/.zshrc` this
   session for FUTURE interactive shells, but that does not help a fresh
-  Claude's own tool-call environment. **This bit Master once this
+  Claude's own tool-call environment. **Root-caused, chartered, and
+  ready for a fresh dispatch: `cli-productivity-SOW-1`** (filed this
+  same session, after this briefing's own first draft) — `dt doctor`
+  turns out to be a DIFFERENT command from `dt preflight`, and only the
+  latter actually loads `.env`; read that SOW before re-investigating
+  this from scratch, it already has file:line root cause and four other
+  related friction points from this session's own experience. **This bit Master once this
   session**: a comic-slides render silently landed in a repo-local
   `renders/` directory instead of the vault, and was only caught because
   the operator checked the real vault path directly and found it empty.
