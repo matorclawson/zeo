@@ -17,12 +17,7 @@ requested_by: "the operator, live in this session, unprompted by any prior work 
   own candidate reasoning that budget availability, urgency, and transformation may be the real
   filter rather than a job title or company size. Asked directly whether the buyer is 'startupers,
   developers who are business minded.'"
-resolved_by: "operator: chose 'adopt the whose-manual-work axis (Sparring's recommendation)' via
-  AskUserQuestion, after Master relayed Sparring's independent re-examination
-  (SPARRING-RESPONSE-COHORT-ICP-REEXAMINATION-2026-08-21.md) in full, including the uncomfortable
-  finding that RULING-201 s3 had silently reversed the operator's own 2026-08-05 exclusion of
-  consultants/agencies without ever arguing the reversal. Implemented as RULING-201 Amendment A1,
-  landed org@625e97f; the one dependent persona file updated to match, landed profrod-site@636f9d8."
+resolved_by: "commit: profrodai/org@625e97f"
 sow_repo: profrodai/org
 sow_worktree: /Users/rodbot/code/profrodai/org
 work_repo: profrod-site
