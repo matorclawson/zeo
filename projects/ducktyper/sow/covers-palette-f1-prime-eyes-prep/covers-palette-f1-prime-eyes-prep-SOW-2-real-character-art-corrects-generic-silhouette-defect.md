@@ -9,7 +9,7 @@ incarnation: e76ef4fe
 created: 2026-08-20
 updated: 2026-08-20
 supersedes: 1
-status: RULING-REQUESTED
+status: SUPERSEDED
 lifecycle: SELF-CORRECTION
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
@@ -26,7 +26,7 @@ requested_by: "operator directive 2026-08-20 (direct message, relayed by
   ProfRod/Mator/Quackster art -- making the grid useless for its actual
   purpose of judging whether a color pairing visually separates from a
   character's real face/costume detail)"
-resolved_by: null
+resolved_by: "superseded-by: SOW-3"
 done_when: "N/A for this filing's own act -- same as SOW-1, this IS the
   preparation step, corrected. Resolves when the operator looks at THIS
   rev's real-character-art GRID.png and records a verdict."

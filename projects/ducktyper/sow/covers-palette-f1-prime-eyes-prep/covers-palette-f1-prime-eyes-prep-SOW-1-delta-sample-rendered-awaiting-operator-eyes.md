@@ -9,7 +9,7 @@ incarnation: e76ef4fe
 created: 2026-08-20
 updated: 2026-08-20
 supersedes:
-status: RULING-REQUESTED
+status: SUPERSEDED
 lifecycle: ESCALATION
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
@@ -28,7 +28,7 @@ requested_by: "covers-palette-f1-prime-SOW-2 (Master's own closeout,
   covers-palette-f1-prime-SOW-1's own check (iii) and
   SPARRING-RULING-F1-SEPARABLE-MASS-2026-08-20 s3's own acceptance
   check (iii)"
-resolved_by: null
+resolved_by: "superseded-by: SOW-3"
 done_when: "N/A for this filing's own act -- this IS the preparation
   step. The chain this filing feeds resolves when the OPERATOR looks at
   the rendered sample below and records a verdict (accept the F1'
