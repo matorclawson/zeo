@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: "ruling: RULING-211 (the sibling ruling from the same intake/2026-08-20-nebius-course-and-persona-lenses.md ask, which cites the intake directly as its own resolved_by receipt — cited here rather than duplicating that citation, since the intake genre's own resolved_by field only reciprocally resolves a single ruling per the tool's current behavior, confirmed this session)"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-08-21
 landing_commit: self
 binds: [content-tools, content-agents, copy]
 genre: ruling
@@ -145,3 +145,101 @@ standing tool available to a refactor stream, not a new mandatory pipeline stage
 *Rule the class, keep opinions out of gates, and don't let a price list become a personality.*
 
 — PROFROD Master, 2026-08-20, adopting Sparring's Fork B shape and all three modifications.
+
+## AMENDMENT A1 — 2026-08-21 — THE FIRST CORPUS-WIDE RUN'S OWN VOTE DATA RECALIBRATES M3 AND ONE GATE; NO NEW DERIVATION AXIS
+
+**Ground.** This ruling's system ran corpus-wide (`content-persona-review` SOW-1 through SOW-53,
+140 lessons + 41 articles/notes). For genuine remaining tensions, a compare-and-vote tool put the
+operator in the tie-breaker seat between "current (on disk)" and persona-driven rewrite
+candidates. The operator cast all 10 real votes: **9 of 10 kept current; the 1 flip won by being
+*shorter* than current, not longer.** The operator's own verdict, relayed verbatim: the rewrites
+were "much more verbose without adding value," and a specific complaint that `skeptical-skimmer`
+reads as "the [cheap-tier] skeptical one" when "both cases want value." The operator proposed
+re-deriving the personas from observed market positioning (Skool.com-tier vs. Maven.com-tier
+communities) instead of this ruling's own `RULING-201`/`RULING-209` axes.
+
+Master convened Sparring for an independent round (`SPARRING-RESPONSE-PERSONA-DERIVATION-ROUND-
+2026-08-21.md`, full evidence and reasoning there). Sparring's diagnosis, verified against
+`votes.json` and the candidate JSONs directly, not accepted from either party's framing:
+
+- **M1 (one engine, many profiles) and M2 (blind grading) worked as designed** — the calibration
+  matrix shows three distinct driving gates and a genuine cross-persona PASS→FAIL flip, the
+  opposite of mode collapse. Neither is touched by this amendment.
+- **The actual fault is threefold, and the operator's own diagnosis ("the personas are wrong")
+  named the right symptom but not quite the right cause:**
+  1. **M3's own calibration pair was confounded on the exact bias `RULING-212` §4 already named
+     as a risk.** The ZEO ITAM known-good/known-bad pair's "accepted" version was 2.5–3x longer
+     than the "rejected" one — the system's only ground truth taught it that longer wins.
+  2. **`cohort-buyer`'s EARNED-LENGTH gate is receipt-conditioned, not length-conditioned** — its
+     cheapest escape from a RECEIPT/WORKED-EXAMPLE-TO-THE-EDGE failure is to add more text, not
+     cut. Every `cohort-buyer-lean` candidate in the corpus came out longer than current (10 of
+     10; mean +112% on notes).
+  3. **The system has zero collection/form awareness.** 7 of the 10 real votes were on `notes` —
+     ~100–160 body words, `pack: "light"` in `scripts/content-lint/collections.mjs`. The personas
+     were derived and calibrated exclusively against course lessons (1500–4000+ body words) and
+     pointed at a form outside that range with no recalibration and no form gate. `cohort-buyer`'s
+     RECEIPT/WORKED-EXAMPLE gates are structurally unsatisfiable on a 104-word note without
+     changing what the note is.
+- **On the `skeptical-skimmer` complaint specifically:** the tier claim is factually backwards
+  (that persona's `likely_tier` is `free`; `org-embedded-practitioner` carries `membership`), but
+  the misread is manufactured by the naming, not invented by the operator — one of three personas
+  being named after a purchase (`cohort-buyer`) pulls the other two toward being read as tiers
+  too, the exact `RULING-212` §0 pull leaking in at the naming layer. On the gates themselves the
+  complaint does not hold — all four are placement gates ("sequencing, not presence"), and on 5 of
+  7 note candidates the `skimmer-lean` rewrite was **byte-identical** to the operator's own shipped
+  text. This persona agreed with the operator in advance five times out of seven, and the corpus's
+  one real flip went to it, won by cutting. It is renamed for the naming-layer reason, not
+  discarded.
+- **On the Skool-vs-Maven proposal:** Sparring's recommendation, and Master's own agreement, was
+  to reject it as a derivation axis (stripped of branding it is cheap/high-volume vs.
+  expensive/low-volume — `RULING-212` §0's error in market-research dress, and it would override
+  two `authority: operator` rulings with third-party marketing copy) while adopting the genuinely
+  useful part — dense, sourced, non-hype, syllabus-first register — as a calibration exhibit, not
+  a new taxonomy. **Presented to the operator directly as a real choice, not decided for him**
+  (`RULING-045`/`CLAUDE.md`'s own ladder: this is exactly the design-fork class that gets relayed,
+  not silently resolved). **The operator chose recalibration over redefinition.** This amendment
+  implements that choice.
+
+**What changes (implemented in the same commit/session as this amendment, in `profrod-site`, not
+just ruled here):**
+
+1. **Form-contract gate, engine-level, mirroring `content-lint`'s own `collections.mjs`
+   classification (one taxonomy, not two).** For `notes` (`pack: "light"`) and any other
+   `pack: "light"`/`frontmatter` collection: a persona may not propose an edit that increases body
+   word count. Findings are cut-or-reorder only. A gate structurally unsatisfiable within a form
+   (e.g. WORKED-EXAMPLE-TO-THE-EDGE on a 100-word note) records `N/A — out of form contract`,
+   never `FAIL`.
+2. **`cohort-buyer`'s EARNED-LENGTH gate is rewritten length-conditioned, not receipt-conditioned**
+   — its escape hatch is cutting or replacing, never net-additive elaboration, except where the
+   form contract permits growth and the addition is itself a receipt.
+3. **The ZEO ITAM pair is retired as the sole calibration control.** Calibration must include at
+   least one pair where the operator-preferred version is the *shorter* one
+   (`hooks-beat-instructions`, real operator-judged ground truth from this vote round qualifies).
+   The 9 real `current`-wins in `votes.json` become 9 further known-good/known-rejected pairs.
+   **Acceptance test for this amendment: the recalibrated personas must reproduce ≥8 of the
+   operator's 10 real votes before any future finding is trusted to justify a refactor** —
+   `RULING-038` A1's calibration standard, this time against a control that can actually fail.
+4. **Renames, so no persona is named after a price:** `skeptical-skimmer` → `first-screen-reader`;
+   `cohort-buyer` → `rigor-checker`. Gates, derivation source, and `likely_tier` attribute fields
+   are unchanged by the rename — this is a naming-layer fix only, per the diagnosis above.
+5. **The operator's Skool/Maven community examples are filed as a dated register-calibration
+   exhibit** (evidential-density-per-word, anti-hype register — not a derivation axis), explicitly
+   marked as superseded once `RULING-209` Q8's free-text field goes live and real registrant
+   language becomes available, per `RULING-212` §2 M3's own already-specified standing-calibration
+   instruction.
+6. **Re-calibration trigger extended:** already required on any profile gate edit; now also
+   required whenever the system is pointed at a collection it has not been calibrated against.
+
+**What does not change:** the three personas' identities and derivation source (`RULING-201`,
+`RULING-209` — unchanged, no fourth taxonomy); §5's advisory-only fence (zero gate/exit-code
+authority, untouched — this round is offered as evidence the fence did its job: a corpus-wide bias
+occurred and shipped precisely nothing without an operator's own click); the count (still three).
+
+**Zero-growth note:** per Sparring's own check, this is an amendment to `RULING-212`, not a new
+ruling — items 1–3 and 6 are §2 M3's existing calibration requirement given a mechanism that can
+actually fail, item 4 is §0's existing naming fence closed at the layer it was leaking, item 5
+fills M3's already-named, already-empty standing-calibration slot. No new integer minted.
+
+— PROFROD Master, 2026-08-21, adopting Sparring's diagnosis and recommendation (co-signed at
+`SPARRING-RESPONSE-PERSONA-DERIVATION-ROUND-2026-08-21.md` §6) after the operator's own choice
+between the two paths Sparring's round surfaced.
