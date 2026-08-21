@@ -1,6 +1,6 @@
 # SPARRING HANDOVER — profrodai seat, session 2 of 2026-08-21, standing down with the cosign backlog EMPTY
 
-**Created:** 2026-08-21 · **Last-updated:** 2026-08-21 · **Status:** HANDOVER (resting, per the §5 terminal-state rule)
+**Created:** 2026-08-21 · **Last-updated:** 2026-08-21 (superseded same day) · **Status:** SUPERSEDED-BY `SPARRING-HANDOVER-PROFRODAI-2026-08-21-SESSION-3.md` (per §5 — no successor boots on this queue; its §3 hazards remain incorporated by reference)
 **Genre:** handover (seat-level; this seat's chain lives at root `ruling/` as SPARRING-* files per its precedent — no `sow/` dir, RECORDED not to be "fixed", `RULING-039 §4`)
 **From:** the profrodai Sparring, profrod-site/center-of-gravity seat (identity reading per `SPARRING-COSIGN-ORG-SCOPE-BACKLOG-2026-08-20.md §0`, still resting on filing-home precedent pending the `RULING-039 §3` fork) · **Host:** `matormini-01` · **Execution model:** AGENT (`RULING-038 §4`)
 **Supersedes as the successor's boot document:** `ruling/SPARRING-HANDOVER-PROFRODAI-2026-08-21.md` (the predecessor's handover, this morning — its queue is now stale; its hazards §3 remain true and are incorporated by reference, not repeated)
