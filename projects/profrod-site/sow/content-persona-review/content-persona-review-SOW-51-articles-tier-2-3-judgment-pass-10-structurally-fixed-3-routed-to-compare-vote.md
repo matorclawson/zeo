@@ -2,11 +2,21 @@
 sow: content-persona-review
 project: profrod-site
 rev: a
-n: 50
+n: 51
 schema_rev: 17
 created: '2026-08-21'
 updated: '2026-08-21'
-supersedes: 49
+supersedes: 50
+renumbered_note: "Filed originally as n:50 — a real, simultaneous collision with a sibling
+  stream's own SOW-50 (content-persona-review-SOW-50-notes-editorial-judgment-pass-...md),
+  both minted independently under this session's own dispatched articles/notes streams, each
+  blind to the other's concurrent filing in the shared, non-worktree-isolated org/ corpus
+  directory — the exact SOW-16/SOW-34 root cause recurring a third time this session.
+  Reconciled by Master via real git commit landing order: the notes SOW (87b9448) landed
+  before this articles SOW (0e9ff7c), so notes keeps its original n:50 and this filing is
+  renumbered to its actual free slot, n:51. Only n:/supersedes:/this note were changed; all
+  substantive content below is byte-identical to the original filing, per this chain's own
+  no-historical-mutation discipline."
 status: SHIPPED
 lifecycle: CLOSEOUT-RECORD
 issue_first: false

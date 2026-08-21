@@ -2,11 +2,11 @@
 sow: content-persona-review
 project: profrod-site
 rev: a
-n: 42
+n: 43
 schema_rev: 17
 created: '2026-08-21'
 updated: '2026-08-21'
-supersedes: 41
+supersedes: 42
 status: SHIPPED
 lifecycle: DECISION-RECORD
 issue_first: true
@@ -222,7 +222,14 @@ ledger:
       session's 9-file content diff and the concurrent seat's 2 commits"
 ---
 
-# CONTENT-PERSONA-REVIEW SOW-42 — agentic-coding-with-cursor Tier-2/3 judgment pass: 9 lessons edited, both RULING-214 preconditions were already met, shared-worktree branch collision disclosed
+# CONTENT-PERSONA-REVIEW SOW-43 — agentic-coding-with-cursor Tier-2/3 judgment pass: 9 lessons edited, both RULING-214 preconditions were already met, shared-worktree branch collision disclosed
+
+**Filing note:** this record was first drafted and committed as SOW-42, but a fresh
+`sow-lint --locate` check between drafting and commit revealed a genuine SOW-42 (this same
+chain's "two-architectures lesson 07 merged" record) had already landed on `main`
+(`b39bf80`) moments earlier from a concurrent seat — a real collision, not a false alarm. Renamed
+to SOW-43 and re-filed rather than left as a duplicate n:42 on disk, per this chain's own
+documented history of exactly this collision hitting twice before.
 
 **Created:** 2026-08-21 · **Status:** `SHIPPED` · **Execution model: AGENT**
 
