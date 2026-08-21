@@ -11,7 +11,7 @@ updated: 2026-08-21
 landing_commit: self
 binds: [content-tools, content-agents, copy]
 genre: ruling
-conformance: "a single persona-review skill exists, parameterized by persona profile files derived from RULING-201's conviction/authority axis and RULING-209 Q1xQ4's identity/skill axes (not a free/membership/cohort tier taxonomy); each persona pass runs blind to the other personas' findings and to the content-lint score; a calibration pass against at least one real on-disk known-good/known-bad pair (the ZEO ITAM shallow-vs-rewritten lessons) is run and its results recorded before any persona finding is used to justify a content refactor; the system has zero exit-code authority over any git gate — findings are advisory input only"
+conformance: "a single persona-review skill exists, parameterized by persona profile files derived from RULING-201's conviction/authority axis and RULING-209 Q1xQ4's identity/skill axes (not a free/membership/cohort tier taxonomy); each persona pass runs blind to the other personas' findings and to the content-lint score; the system has zero exit-code authority over any git gate — findings are advisory input only; the skill runs ONLY on pack:\"full\" content, never pack:\"light\" (A2); A1's s3 acceptance test (>=8/10 reproduction of votes.json) is WITHDRAWN as invalid pending a rebuilt control set per A2"
 ---
 
 # RULING-212 — one engine, real personas, no second gate
@@ -243,3 +243,102 @@ fills M3's already-named, already-empty standing-calibration slot. No new intege
 — PROFROD Master, 2026-08-21, adopting Sparring's diagnosis and recommendation (co-signed at
 `SPARRING-RESPONSE-PERSONA-DERIVATION-ROUND-2026-08-21.md` §6) after the operator's own choice
 between the two paths Sparring's round surfaced.
+
+## AMENDMENT A2 — 2026-08-21 — A1's OWN ACCEPTANCE TEST WAS INVALID; WITHDRAWN AND REBUILT; SCOPE NARROWED TO pack:"full"
+
+**Ground.** Per A1's own §4 item 3, Master ran the ≥8/10 acceptance test: re-graded all 10 pieces
+in `scripts/compare-vote/votes.json` with the recalibrated `rigor-checker`/`first-screen-reader`
+personas, blind (columns anonymized and shuffled, each persona-per-piece a fresh isolated agent
+per M2), then compared each verdict to the operator's real cast vote. **Result: `rigor-checker`
+matched 2/10, `first-screen-reader` matched 5/10 — both below the ≥8/10 bar.**
+
+Master convened Sparring a second time with the full transcript before acting on this result.
+Sparring's independent audit (`SPARRING-RESPONSE-PERSONA-VALIDATION-FAILURE-2026-08-21.md`, full
+arithmetic there) found **the test itself was invalid, not only the gates**:
+
+- **The bar sat below its own no-information baseline.** The operator picked "current" on 9 of
+  10 real votes. A grader that ignores all content and always answers "current" scores 9/10 — a
+  bar of ≥8/10 could not fail against a constant strategy. A1 converted "9 real current-wins" into
+  "9 calibration pairs" without checking that 9-of-10 for one class is a degenerate control — **the
+  same class of error A1 was written to fix (a confounded calibration control), recurring in A1's
+  own fix**, this time as a skewed-base-rate confound rather than a length confound.
+- **Blinding (M2, correctly applied) hid the dominant predictor.** The operator was not blind and
+  could see "current (on disk)" as a label; the personas were correctly blinded per M2 and could
+  not. Scoring blind graders against non-blind label-preference ground truth is not a measurement
+  of text-quality judgment on either a pass or a fail.
+- **2 of 10 items were unscorable.** `let-claude-interview-you` and `plan-mode-and-when-to-skip-it`
+  had byte-identical "candidate" and "current" columns (verified by hash) — a blind grader cannot
+  distinguish identical text, and the validation run's own scoring credited the resulting ties as
+  matches, inflating `first-screen-reader`'s apparent 5/10 to a real 3/10 on discriminable items.
+- **3 of 10 items graded an isolated CTA fragment (21-59 words) against gates defined for a whole
+  piece** (TIME-TO-HOOK's "first ~150 words," EARLY-EXIT-VIABILITY's "stops after the first
+  third") — undefined on a fragment that short, and itself a violation of A1's own item 6
+  (recalibrate before pointing the system at an uncalibrated form).
+
+Sparring's adjudication of Master's two hypothesized failure patterns: **Pattern 1 (the rewritten
+EARNED-LENGTH gate still has a self-certifying "is this a receipt" escape hatch) is real as a
+mechanism** — confirmed against the gate text and the transcript — **but the test's own defects
+mean only 4 of Master's original 6 cited instances survive re-examination as genuine length-bias
+recurrences**, and on the single item in the set carrying real discriminating signal
+(`hooks-beat-instructions`, the corpus's one real operator flip), the recalibrated gate matched the
+operator correctly. **Pattern 2 (a suspected NO-SELL bias rewarding CTA-avoidance) was found NOT
+real** — `rigor-checker`'s NO-SELL gate text is a pure register gate with no avoidance-rewarding
+language; the observed behavior is fully explained by grading a fragment stripped of its article,
+not a gate defect, and Sparring withheld co-sign on editing that gate.
+
+**What changes:**
+
+1. **The word-count check for `pack: "light"` content (A1 item 1) is reframed as requiring
+   external, mechanical enforcement, not persona self-certification, if this skill is ever pointed
+   at short-form content again** — "is this addition a receipt or elaboration" is a self-certifying
+   predicate when the same persona both proposes the addition and judges it, and the acceptance-
+   test run showed it self-certifying past the fence on 4 of 5 in-scope notes even after A1's
+   rewrite. No gate text is edited a third time (Sparring's explicit withhold): the fix is
+   structural (the check must be external and arithmetic, not asked of the grading pass as a
+   judgment call), not another wording pass on the same self-certifying question.
+2. **Scope narrowed: this skill runs on `pack: "full"` content only (course lessons, articles).
+   It does not run on `pack: "light"` content (notes/ and similar short-form).** No validated value
+   was found there across two corpus-wide runs and ~110+ grading calls — the system's one real
+   signal (the `hooks-beat-instructions` flip) came from exactly the axis a plain length/register
+   check could plausibly have caught without three personas, and a ~100-word note has limited room
+   for three independent readers to genuinely disagree about. `content-lint` and the
+   avoid-ai-writing skill already cover short-form content on the dimensions that matter there.
+3. **A1's §3 acceptance test (≥8/10 reproduction of `votes.json`) is WITHDRAWN as invalid**, not
+   merely unmet. Replaced with a rebuilt-test requirement (grade whole pieces only; exclude
+   undecidable/near-identical items from the denominator rather than tie-crediting them; report
+   against a constant-strategy baseline, never raw) — full detail in
+   `.claude/skills/persona-review/SKILL.md`'s own M3 section.
+4. **A genuine, named operator escalation, not further agent work**: the rebuilt test needs
+   roughly 10 more compare-vote ballots where `current` is withheld from the ballot entirely (a
+   forced choice between two non-incumbent candidates), so a constant "pick current" strategy stops
+   being a winning baseline and blind grading stops being scored against a ground truth it could
+   never see. No amount of further agent-side rebuilding substitutes for votes only the operator
+   can cast — routed to the operator directly, per s8.
+
+**What does not change:** `RULING-212` §5's advisory-only fence (reinforced, not touched — this
+round is further evidence it is doing its job: two corpus-wide runs, one confounded control,
+one degenerate control, and the fence still shipped nothing without an operator's own click each
+time); M1/M2's mechanism (blind, isolated grading — not implicated in either failure); the three
+personas' identities and derivation source (`RULING-201`, `RULING-209`, unchanged, still no fourth
+taxonomy); the two renames from A1 (unaffected by this round's findings).
+
+**The honest ledger, stated plainly rather than smoothed over:** across two corpus-wide runs and
+roughly 110+ persona grading calls, exactly one rewrite has shipped
+(`content/notes/hooks-beat-instructions.md`, `profrod-site@2700646`) — a flip toward a SHORTER
+candidate, on the single item this system's various tests have ever carried real discriminating
+signal about. That is a thin return on its own. What the system has reliably proven, twice, is
+that its advisory-only fence works: a corpus-wide bias occurred, was caught before any of it
+shipped without the operator's own choice, both times. That is a real result, distinct from and
+not excused by the thin return on rewrites themselves.
+
+**Zero-growth note:** per Sparring's own check, this is an amendment to `RULING-212`, not a new
+ruling — item 1 relocates A1's own already-specified word-count check from persona prose to a
+requirement for external enforcement (no new doctrine), item 2 narrows scope rather than adding a
+new taxonomy, item 3 withdraws an invalid test rather than adding a new one, item 4 is an
+escalation of an existing need (A1 already identified `hooks-beat-instructions` as the one real
+non-incumbent data point; this just names how many more are needed and why). No new integer
+minted.
+
+— PROFROD Master, 2026-08-21, adopting Sparring's second-round diagnosis and recommendation
+in full (co-signed at `SPARRING-RESPONSE-PERSONA-VALIDATION-FAILURE-2026-08-21.md` §6), including
+its explicit withholds on any further gate-text rewrites this round.
