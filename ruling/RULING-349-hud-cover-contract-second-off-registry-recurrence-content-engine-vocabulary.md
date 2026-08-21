@@ -59,8 +59,15 @@ conformance: "Item 0 (incident) conforms when: profrod-act-in-
   act-engaged fix); the three-hypothesis ingress trace below is run and
   its answer determines the durable fix, not assumed; a rendered-
   contact-sheet eyes review (not a lint rule -- confirmed structurally
-  incapable of catching this class) covers every asset reachable as a
-  default/fallback at minimum, full registry as stretch. Item 1 (cover
+  incapable of catching this class) covers the FULL registry (~109
+  assets: 78 profrod + 27 mator + 4 quackster, canonical counts per
+  rasa-hud SOW-3), not defaults-only -- raised from the original
+  defaults-only floor per Sparring's reception caveat
+  (SPARRING-RECEPTION-RULINGS-348-349-350-2026-08-21 s2): the class has
+  now paid out twice in one week against a defaults-only floor, the
+  marginal cost of one contact sheet + one viewing session over the
+  narrower version is minutes, and any registered asset is one explicit
+  tag away from becoming reachable, not just defaults. Item 1 (cover
   contract) conforms when: 07-cover lands as a real materialize stage
   for all three surfaces; the cover-displaced-body probe-frame gate
   (byte-identity on k in {0,mid,last}) is live and its exclusion list is
@@ -286,8 +293,9 @@ implementation to reuse, not redesign from scratch.
 ## Acceptance
 
 Item 0: no brand-inappropriate or off-registry asset reachable by any path including as a
-default/fallback, confirmed by a rendered-eyes review (not a lint rule) of every
-default-reachable asset at minimum; the ingress trace's answer is named in the closing SOW,
+default/fallback, confirmed by a rendered-eyes review (not a lint rule) of the FULL
+registry (~109 assets, defaults/fallbacks reviewed first but not the review's only
+scope — raised per Sparring's reception caveat, §0 above); the ingress trace's answer is named in the closing SOW,
 not assumed. Item 1: three probe frames prove prepend-not-replace on a real re-render;
 `thumbnail.png` byte-identical to the cover's hold frame; `artifact-has-cover` green on the
 publish manifest. Item 2: the pilot short passes every computable checklist gate and
