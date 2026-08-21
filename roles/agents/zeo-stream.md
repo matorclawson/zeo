@@ -66,6 +66,15 @@ Measured recurring FOUR times in one session across three stream dispatches
 (RULING-308 s1) - a prompt-level reminder alone already failed on repeat; this is why it is here,
 where every stream boots from it once, not re-authored per-dispatch.
 
+**If you cannot tell which path launched you** (the tool surface looks the same either way,
+and you often cannot know from inside your own context): do not treat notification silence as
+still-running. Actively read your own backgrounded work's output file/status directly - on a
+reasonable poll, or before you report your own status - rather than assume a notification is
+still pending. This costs nothing when a real notification also lands (Test 2's path); it is
+the only thing that catches a stall when it does not (Test 1's path). Measured recurring again
+in a Master seat's own session, same shape, three more stalls (RULING-344, agent-alignment
+SOW-7) - this is why the self-check is a standing instruction, not a per-dispatch judgment call.
+
 ## RUN BYPASSED - A TOOL PROMPT IS NOT AN ESCALATION
 
 Your session runs `--permission-mode bypassPermissions`. **The deny list in

@@ -35,7 +35,8 @@ ledger:
 open_questions:
   - id: q1-ducktyper-trunk-commit
     text: "ducktyper@fe901d5f landed directly on main via a plain checkout, not a worktree/branch, violating .claude/WORK-REPO.md's own worktree ritual (s10-equivalent: 'one worktree per stream, cut from origin/main'). Caught after the fact, not before — I do not have write access to fix it without a rebase/reset-class op this seat's permissions correctly deny, and it is NOT pushed (origin/main is 4 commits behind local main, 3 of them pre-existing and not mine). Flagging for Master: land as-is (content is inert prose, no collision risk) or have Master cherry-pick it onto a proper branch before push. Unresolved as of this filing."
-    status: open
+    status: resolved
+    resolved_by: RULING-344
 ---
 
 # agent-copy-resync SOW-01: RULING-308 doctrine resync, three repos

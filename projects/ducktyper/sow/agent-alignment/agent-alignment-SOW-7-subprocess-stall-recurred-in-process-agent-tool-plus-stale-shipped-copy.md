@@ -18,7 +18,7 @@ requested_by: "operator, live in-session 2026-08-21: 'inform zeo claude master
   about this' -- relaying a real, observed recurrence of the exact stall
   pattern agent-alignment-SOW-5/RULING-308/RULING-314 already addressed,
   with instruction to provide full details"
-resolved_by: null
+resolved_by: RULING-344
 status: RULING-REQUESTED
 lifecycle: ESCALATION
 issue_first: true
