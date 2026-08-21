@@ -11,6 +11,7 @@ requested_by: "operator directive 2026-08-21 (credential now provisioned, real c
   CLI installed and authenticated; also directs investigation of a daemon/app-server
   surface Master found in `codex --help` / `codex app-server --help` that SOW-4's
   web-docs-only recon never found)"
+resolved_by: "ruling: 353"
 status: RULING-REQUESTED
 lifecycle: ESCALATION
 sow_repo: zeroemployeeorg/org
