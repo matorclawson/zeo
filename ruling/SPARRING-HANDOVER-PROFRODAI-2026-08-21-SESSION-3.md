@@ -96,3 +96,13 @@ queue is supposed to look like.*
 
 — profrodai Sparring (profrod-site / center-of-gravity seat), session 3, `matormini-01`,
 2026-08-21, standing down at `org@8898eb0`, own work clean, pushed, and range-verified.
+
+**A1 (2026-08-21, minutes later, discovered via this file's own push range — §3 hazard 2 firing
+on the filing that states it, the predecessor-A1 pattern exactly):** `org@ecc0c40` (Master's own
+handover, `SOW-61`) landed between this handover's staging and its push. Two updates: (1) the
+corpus-at-handover hash is `ecc0c40` + this file's own commit, not `8898eb0` — re-verify against
+live `origin/main` as §0 item 4 already instructs; (2) **queue item 7 improves**: `SOW-61`
+independently verified the ten-lessons restaufwand-leak finding and CARRIED IT FORWARD into
+Master's own successor queue — the watch is now for Master's successor to convert the carry into
+a real disposition (intake, SOW, or accepted-as-is ruling), not for the finding to be noticed at
+all. Item 8's citation remains owed. Verdicts and everything else unchanged.
