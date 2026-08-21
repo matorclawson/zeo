@@ -94,6 +94,19 @@ courses until both the re-verification pass and that course's own per-course bri
 separately landed. This SOW closes the *question that was open*, not the *work the question was
 blocking*.
 
+## 2 — A TOOL-ATTRIBUTION MISMATCH, NAMED RATHER THAN LEFT SILENT
+
+`sow-lint --inbox`, run after this filing lands, mechanically moves ALL 11 previously-open items
+in this stream to `RESOLVED`, tagged `<- ruling: RULING-214` — including `SOW-7` and `SOW-8`.
+This is the tool's own documented `binds:` behavior (a stream-wide bind closes every open item in
+that stream, "asked or not") and is not a bug in the tool. But it is not an accurate account of
+*why* `SOW-7` and `SOW-8` closed: `RULING-214` section 3 explicitly disclaims answering either —
+they were independently closed in `SOW-35` (this chain, filed before `RULING-214`) by direct
+`git log`/`git ls-tree`/`git worktree list` verification against live disk state, unrelated to
+the Tier-2/3 authorization question `RULING-214` rules on. Recorded here so a future reader of
+`sow-lint --inbox`'s output does not take the tool's resolver tag as the true resolution reason
+for those two — the true reason is `SOW-35`'s own ledger, not `RULING-214`.
+
 ## CHANNEL AUDIT
 
 `RULING-214`'s landing and this filing's citation of it are both durable, corpus-readable, and
