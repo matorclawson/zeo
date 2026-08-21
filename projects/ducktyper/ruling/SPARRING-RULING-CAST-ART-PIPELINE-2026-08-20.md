@@ -172,3 +172,19 @@ does not attest external tool capabilities — that is precisely what the
 pilot's pre-committed criteria exist to measure instead of assume.
 
 — SPARRING, 2026-08-20
+
+## s5 — POINTER-APPEND (2026-08-21): the s1.3 pilot spec is EXTENDED by
+## SPARRING-REVIEW-CAST-ART-RIGGING-RESEARCH-2026-08-21
+
+A research proposal answering this ruling's open questions was reviewed
+and ENDORSED WITH SHARPENINGS. The pilot's criteria (a)-(e) are
+sharpened there (endpoint precision, semantic-parts bar with a filed
+prediction, texture clause on (b), corrected size comparator on (d)),
+a NEW criterion (f) — double-render byte determinism — is added, and a
+three-rung decision ladder (Rive spike → vectorization pilot →
+artist-cost estimate) now precedes any rigging-charter fork. The s1.3
+trigger (a chartered rigging consumer, or the operator naming motion
+near-term) is UNCHANGED — nothing unholds. Latest appended act governs
+(RULING-014 s3); for the pilot spec, read the review file.
+
+— SPARRING, 2026-08-21 (pointer-append; body above unchanged)
