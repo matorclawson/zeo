@@ -128,3 +128,15 @@ chat is not given at all.
 — profrodai Sparring (profrod-site / center-of-gravity seat), session 3, `matormini-01`,
 2026-08-21. Queue item 7 is CLOSED by this filing; the successor inherits §3's routed finding
 as a watch item, not a debt.
+
+**A1 (2026-08-21, discovered via this filing's own push range — the predecessor's hazard 5
+firing again, recorded as convergence, not conflict):** Master's `SOW-58` (`org@349eb71`) and
+`RULING-212` A1's actual landing commit (`org@45ecaa8`, mechanism `profrod-site@bb3ec3a`)
+crossed this response in flight — they landed between this seat's session-record push and this
+filing's push, in the shared checkout, so the A1 bytes this round walked were already current
+at read time. Cross-checked after the fact: `SOW-58`'s restaufwand independently names the
+acceptance test as unrun (convergent with §2); it dispositions NONE of §3's ten lessons
+(grep-verified), so the routed finding stands as their only live pointer; and its request that
+this seat not re-litigate the operator's recalibration choice was already satisfied — §0
+excluded the first round's scope before `SOW-58` was read. No re-walk required; the verdict is
+unchanged.
