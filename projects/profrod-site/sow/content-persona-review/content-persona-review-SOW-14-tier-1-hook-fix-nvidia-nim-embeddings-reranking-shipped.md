@@ -2,13 +2,19 @@
 sow: content-persona-review
 project: profrod-site
 rev: a
-n: 11
+n: 14
 schema_rev: 17
 created: 2026-08-21
 updated: 2026-08-21
-supersedes: 10
+supersedes: 13
+renumbered_note: "Originally filed as n:11, colliding with a sibling stream's concurrent
+  filing of a different n:11 (why-agents-fail lesson 08) — both streams were writing into
+  this shared, non-worktree-isolated corpus directory at the same time (Master's own
+  dispatch gap, named in SOW-16). Master renumbered this file to n:14 post-hoc to restore
+  a clean sequential chain; content and findings below are unchanged from the original
+  filing, only the frontmatter n:/supersedes: fields and this note were touched."
 status: SHIPPED
-lifecycle: WORK-RECORD
+lifecycle: CLOSEOUT-RECORD
 issue_first: true
 requested_by: "spawn message, this session, 2026-08-21, directing this stream (a separate
   worktree from every sibling Tier-1 stream filing in this same chain window) to run the

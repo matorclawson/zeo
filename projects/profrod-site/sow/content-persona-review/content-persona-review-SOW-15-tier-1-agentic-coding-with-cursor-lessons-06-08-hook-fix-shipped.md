@@ -2,11 +2,17 @@
 sow: content-persona-review
 project: profrod-site
 rev: a
-n: 12
+n: 15
 schema_rev: 17
 created: 2026-08-21
 updated: 2026-08-21
-supersedes: 6
+supersedes: 14
+renumbered_note: "Originally filed as n:12, colliding with a sibling stream's concurrent
+  filing of a different n:12 (zeo-itam-autumn-2026 live-course sign-off) — both streams
+  were writing into this shared, non-worktree-isolated corpus directory at the same time
+  (Master's own dispatch gap, named in SOW-16). Master renumbered this file to n:15 post-hoc
+  to restore a clean sequential chain; content and findings below are unchanged from the
+  original filing, only the frontmatter n:/supersedes: fields and this note were touched."
 status: SHIPPED
 lifecycle: RECON
 issue_first: false
