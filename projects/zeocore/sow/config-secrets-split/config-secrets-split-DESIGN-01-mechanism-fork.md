@@ -4,8 +4,8 @@ sow: config-secrets-split
 project: zeocore
 genre: design
 created: 2026-08-21
-status: OPEN
-decided_into: null
+status: DECIDED
+decided_into: ruling/RULING-355-config-secrets-carry-vs-point-and-the-credential-mode-floor.md
 requested_by: "operator directive 2026-08-21"
 ---
 
