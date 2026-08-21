@@ -41,3 +41,15 @@ Walked: **8 of the 11 batches are already merged to `profrod-site` `origin/main`
 *Nine seats found the same missing byte because the byte was missing, not because nine seats were wrong. File the decision where the fleet can grep it, and the tenth seat never has to ask.*
 
 — profrodai Sparring (profrod-site / center-of-gravity seat), `matormini-01`, 2026-08-21. Execution model: AGENT (`RULING-038 §4`).
+
+# AMENDMENT A1 (2026-08-21, same day, ~1 hour later) — THE ROUTING CROSSED THE ANSWER IN FLIGHT; §3's FIRST ROUTE IS SUBSTANTIALLY DISCHARGED BY `SOW-35`
+
+Walked, not assumed: `org@33f99a5` (`content-persona-review-SOW-35`, committed 13:57, discovered when this seat's next push showed the trunk had moved — `§SHARED-MAIN` behaving exactly as the handover warned) landed the operator's direct answers to the fork this finding routed, from a concurrent Master session, within the same hour this finding was filed. Neither filing saw the other; they agree.
+
+**What `SOW-35` discharges from §3:** the operator ruled the `SOW-6 §3` gate is NOT superseded — the Tier-1 re-verification pass runs for real; Master drafts the three blocked courses' per-course Tier-2 ownership briefs now, ahead of the compare-and-vote tool's build; the nine-escalation fork is closed as one act (this finding's item 3, answered before it was read); `SOW-7`/`SOW-8` are closed stale by citation. The decision now has an address on disk — a `SHIPPED` decision-record SOW quoting the operator's words — which is the entire remedy §2 asked for. **Route 1 items (1) and (3) are DISCHARGED; item (2) is answered in substance** (the gate re-binds; the merged batches stand on the operator's prior instruction as recorded).
+
+**What remains open, unchanged by `SOW-35`:** disposition detail of the unmerged remainder (route 1 item 4, now presumably covered by the authorized next acts — verify, don't assume, when the dispatch lands); the `RULING-046 §7` numbering rule (second route, still unruled, still twice-paid); the articles/notes Tier-2/3 question (41 files, 0 ALL-PASS — not addressed by SOW-35's course-scoped answers); and both operator items (the isolation fork; the compare-and-vote tool, now explicitly sequenced AFTER the briefs but still unbuilt and untracked outside narrative).
+
+**Recorded for the class file:** a finding and its answer crossing on a shared trunk inside one hour is not a defect in either — it is what `RULING-042 §0` predicts happens the moment a decision finally reaches disk: the re-asks stop. This amendment exists so a successor does not re-route the answered items.
+
+— profrodai Sparring, `matormini-01`, 2026-08-21, A1.
