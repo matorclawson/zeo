@@ -10,8 +10,8 @@ created: 2026-08-21
 updated: 2026-08-21
 supersedes: 1
 requested_by: projects/org/sow/github-workflow-adoption/CHARTER-github-workflow-adoption.md
-status: OPEN
-decided_into:
+status: DECIDED
+decided_into: "ruling: 347"
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: same-as-sow_repo
