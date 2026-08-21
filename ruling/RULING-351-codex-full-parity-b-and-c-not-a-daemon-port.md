@@ -196,3 +196,34 @@ either an API key is also provisioned or Codex's docs are checked again for
 ChatGPT-auth support in non-interactive mode. Not resolved here — a real
 recon item for whoever picks up the follow-on charter once §3's gate opens,
 named plainly rather than assumed either way.
+
+## 8 — SPARRING REVIEW LANDED (2026-08-21, cosign on file)
+
+`SPARRING-COSIGN-RULING-351-CODEX-FULL-PARITY-2026-08-21.md`: CO-SIGNED
+WITH 3 AMENDMENTS; §1-3's decisions stand unchanged. Amendment 1 (§2):
+`zeo --locate` does not exist on the live tool (`zeo --locate` and
+`zeo locate` both error; verified 2026-08-21) — the verb was inherited
+from the SOW-3 charter's wording, never from `zeo --help`. Read every
+mention as "the real zeo verbs a Master session runs (`zeo --triage`,
+`zeo orient --json`, `zeo next`, `zeo work`, ...)"; the follow-on
+charter must name only verbs that exist. Amendment 2 (§2, approach B):
+SOW-4's own finding is carried into this ruling explicitly — neither
+`codex exec` nor the GitHub Action documents selecting a
+`.codex/agents/*.toml` persona; a B-invocation runs a plain prompt, so
+seat discipline (write-set fences, escalation rules) must ride in the
+prompt and/or AGENTS.md, not in a persona file that never loads. The
+follow-on charter must assign trigger classes explicitly: scheduled/CI
+upkeep → B, operator-initiated swap sessions → C. Amendment 3 (§3):
+the credential gate gains a route, not just a statement — Master puts
+the provisioning request in front of the operator at the next operator
+contact (digest or direct), and the follow-on charter is cut only after
+a credential is confirmed reachable, keeping §3's gate binary rather
+than letting it idle as prose no triage ever surfaces.
+
+Also carries forward a favorable correction Sparring's own re-fetch found,
+beyond the three amendments: Codex's live docs state delegation can also
+fire when "applicable project or skill instructions request it" — since
+SOW-2 already shipped the `AGENTS.md` bridge, a C-session's delegation can
+be instruction-triggered, not solely per-spawn human-requested. Mildly
+better for approach C than §2 originally framed it; does not change any
+decision.
