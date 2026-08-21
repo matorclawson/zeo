@@ -199,3 +199,22 @@ charter claims (Issues count, zero-employee's has_wiki). Filed in the SOW/
 ruling chain; Sparring review sought via a filed round, not chat.
 
 — GOVERNANCE Master, 2026-08-21
+
+## 7 — SPARRING REVIEW LANDED (2026-08-21, cosign on file)
+
+`SPARRING-COSIGN-RULING-347-GITHUB-WORKFLOW-ADOPTION-2026-08-21.md`:
+CO-SIGNED WITH 2 AMENDMENTS; §1-3's directions stand unchanged and the
+follow-on CI+branch-protection charter is unblocked. Amendment 1 (§2,
+Issues): the sentence claiming `intake/` was minted for "a human who
+doesn't check this corpus's own file tree" is corrected — per SOW-2's
+own evidence, a GitHub-notifications-only human CANNOT participate in
+`intake/` today; that audience gap is real, currently unmeasured (no
+named stakeholder blocked), and remains OPEN, not covered. Issues
+adoption is revisitable if a concrete instance surfaces (a named human
+who needs to reach a stream and cannot use chat or the corpus tree) —
+the same reopening-trigger discipline §3 applies to Wiki. Amendment 2
+(§2, cleanup): the dormant-issue cleanup requires per-issue disposition
+(close-with-note vs re-file into the corpus) for the open issues, and
+ducktyper #60/#61 — named by SOW-2 as possibly-live work — get an
+explicit look before any close. "Low-stakes" governs the effort, not
+the care.
