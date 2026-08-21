@@ -2,7 +2,7 @@
 title: "MODIFY: the fork is mis-axed — .env vs YAML is not the question, VALUE vs REFERENCE is; and the one live exposure is the env writeback, not SecretStr. Ship a 4-part hardening floor; do NOT do the 46-site refactor; do NOT couple to quackverse."
 authority: sparring
 scope: project:zeocore
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "projects/zeocore/sow/config-secrets-split/config-secrets-split-DESIGN-01-mechanism-fork.md (status: OPEN, filed 2026-08-21); round dispatched by Master 2026-08-21 on operator directive"
 created: 2026-08-21
@@ -27,6 +27,10 @@ cites:
   - "git check-ignore: .env/.env.* IGNORED; config/zeo_config.yaml, zeo_config.yaml, config/google_credentials.json, config/google_client_secret.json, ~/.zeo/config.yaml ALL NOT IGNORED"
   - "git log --all --diff-filter=A -- '*.yaml' '*.yml' '.env*' '*credential*' '*secret*' → zero zeocore config files, ever"
   - "BEHAVIOURAL probe (scratchpad, fake canary, no .env read): repr/str/model_dump of ConfigResult and ZeoConfig ALL leak; pydantic ValidationError str() leaks; plain traceback does NOT; rich show_locals traceback DOES; child process inherits the written env var"
+  - "AMENDMENT 1 — src/zeo_core/core/fs/_internal/file_ops.py:54-82 (_atomic_write via tempfile.mkstemp + os.replace) — READ; the 0644 claim in s3 RANK 3 REFUTED"
+  - "AMENDMENT 1 BEHAVIOURAL: new file via _atomic_write -> 0o600; pre-existing 0644 -> 0644 across 3 refreshes; pre-existing 0666 -> 0666; atomic=False via _write_file_text -> 0o644 (latent)"
+  - "AMENDMENT 1 — src/zeo_core/core/fs/_ops/write_ops.py:12-24 — atomic=False routes to plain open(), umask-governed"
+  - "AMENDMENT 1 — THREE credential writers, not one: google/auth.py:288, notion/auth.py:222, github/auth.py:240 — full write_json/write_text/write_yaml enumeration over src/zeo_core/"
 ---
 
 # SPARRING RULING — config-secrets-split: **MODIFY**
@@ -299,3 +303,147 @@ Named honestly, so a future Claude can attack them:
 response returned to Master is a pointer to this file, per BOOT-SPARRING §5.5.
 
 — Sparring (strategy review), AGENT execution model (RULING-206), 2026-08-21
+
+---
+
+# AMENDMENT 1 — 2026-08-21 — FLOOR-1's headline was WRONG; the defect is narrower and the fix site is WIDER
+
+Appended per RULING-004 (amend by dated append; body append-only; §3 RANK 3 above is FROZEN as
+filed and deliberately NOT rewritten, so the error and its correction both stay legible).
+Occasioned by Master's relayed refutation, which this seat reproduced independently before
+conceding.
+
+## A1.1 — I WAS WRONG. Master's refutation reproduces exactly.
+
+My §3 RANK 3 headline — "the live refresh-token file lands 0644, world-readable" — **does not
+reproduce, and Master is right about why.** This seat re-ran it rather than taking the relay on
+trust, `[BEHAVIOURAL]`, `umask 022`, through the real `_atomic_write`:
+
+```
+PROBE-A NEW file mode:                  0o600  (-rw-------)
+PROBE-B pre-existing 0644 -> post-write 0o644  (-rw-r--r--)
+PROBE-C pre-existing 0666 -> post-write 0o666
+PROBE-F 0644 after 3 atomic refreshes:  0o644
+```
+
+Mechanism, read at `fs/_internal/file_ops.py:54-82`: `_atomic_write` creates via
+`tempfile.mkstemp` (**specified** 0600), chmods the temp file **only when `existing_mode is not
+None`**, then `os.replace`s it in — and `os.replace` carries the temp file's mode. On a new file
+the chmod branch never runs and 0600 survives. **The umask never reaches the final file.**
+[BYTES-READ + BEHAVIOURAL]
+
+**Where my reasoning failed, named plainly so it is not repeated:** I read a true fact (no
+`chmod` at the call site) and inferred a consequence (`umask 022` → 0644) **without reading the
+writer.** I asserted a behavioural claim on a textual observation. That is precisely the
+TEXTUAL-vs-BEHAVIOURAL discipline this seat's own §9 invoked against itself and then failed to
+apply. My §9 caveat said the 0644 figure was host-measured; it was worse than host-specific —
+it was **never measured through the real write path at all.** The `umask 022` reading was real
+but irrelevant, which is the most seductive kind of wrong.
+
+Master's counter-caveat is also right and I adopt it: the 0600 result is host-dependent *in
+principle*, but `mkstemp`'s 0600 is **specified** behaviour, not incidental. Treated as solid.
+
+## A1.2 — THE REAL DEFECT, restated correctly (and Master's characterisation is right)
+
+`_atomic_write` **faithfully preserves** a pre-existing mode and **never tightens**. So:
+
+- A credentials file **born** through this path is private (0600). Good, and by accident of
+  `mkstemp`, not by intent — nothing in zeocore *asks* for 0600.
+- A credentials file that is **already** loose stays loose **forever**, and every token refresh
+  re-blesses it (PROBE-F: three refreshes, still 0644).
+
+**Severity drops as Master says:** it needs a pre-existing loose file to bite (operator-created,
+restored from backup, copied from another host, unpacked from an archive) rather than being the
+default outcome on every host. **My remediation stands; my severity did not.**
+
+## A1.3 — ANSWERING MASTER'S Q1: **#3 leads. Master's read is right; FLOOR-1 drops to third.**
+
+Concede fully. **#3 (unconditional env writeback) now clearly outranks FLOOR-1**, on the exact
+criterion Master names: #3 fires on **every** `load_config` with **no precondition** — verified
+at `llms/config.py:220`, unconditional on the default path — while the mode defect requires a
+pre-existing loose file. A defect with no precondition outranks a defect with one.
+
+**Corrected FLOOR ordering, superseding §4:**
+
+1. **FLOOR-A (was FLOOR-2)** — make the LLM env writeback opt-in. *Unconditional, always-on,
+   subprocess-inherited. The only exposure that fires on its own.*
+2. **FLOOR-B (was FLOOR-3)** — `.gitignore` rules. *Still trivially cheap, still zero-risk;
+   promoted above the mode fix only because the mode fix is no longer near-free (A1.4).*
+3. **FLOOR-C (was FLOOR-1)** — the never-tighten fix. *Real, but preconditioned.*
+4. **FLOOR-D (unchanged)** — regression tests, now including the mode assertions from A1.1.
+
+## A1.4 — ANSWERING MASTER'S Q2: `_atomic_write` is the RIGHT fix site, and the round MISSED a fact that decides it
+
+Master said he genuinely did not know and asked rather than deciding. That was the correct
+instinct, and there is a fact neither of us had that resolves it. This seat enumerated **every**
+`write_json`/`write_text`/`write_yaml` call site in `src/zeo_core/` [BYTES-READ]:
+
+```
+integrations/google/auth.py:288   standalone.write_json(self.credentials_file, data)
+integrations/notion/auth.py:222   fs.write_json(self.credentials_file, credentials, atomic=True)
+integrations/github/auth.py:240   fs.write_json(self.credentials_file, credentials, atomic=True)
+```
+
+**THREE integrations persist credential files, not one.** Notion's `_save_token_data`
+(`notion/auth.py:210-223`) writes `{"token": ..., "saved_at": ..., "user_info": ...}` — a live
+bearer token on disk. GitHub does the same at `:240`. **My §3 RANK 3 discussed only Google, and
+so did the recon, and so did the design filing.** All three carry the identical never-tighten
+behaviour because all three route through `_atomic_write`.
+
+**This decides Q2.** Master's own stated worry — "a chmod at one call site leaves the same
+hazard for every other secret-ish file written through the same path" — is not hypothetical:
+**it is already true of two other integrations at HEAD.** A one-line chmod at
+`google/auth.py:290` would fix **one of three** known credential writers and leave Notion and
+GitHub exposed to the identical precondition, which is the *worst* outcome — it buys the
+appearance of a fix.
+
+**RECOMMENDATION: fix in `_atomic_write`, narrowly scoped as "never widen."**
+
+Master's counter-concern — that mode preservation may be deliberate for non-secret files — is
+legitimate and this seat takes it seriously, but it does not survive contact with the rule as
+scoped. **Preserving a mode and refusing to widen are not in tension.** A never-widen rule
+changes behaviour *only* for a file that is already looser than the floor; every other file
+keeps its mode exactly. It cannot break a non-secret file that was never loose, and a non-secret
+file that IS deliberately world-readable (a generated report, a rendered doc) is the real
+casualty class to check.
+
+**Therefore, and this is a genuine caveat not a rubber stamp:** do **not** apply a blanket
+0600 floor in `_atomic_write`. `write_text` there serves pandoc/jupytext/gmail output files
+(`html_to_md.py:221`, `to_script.py:101`, `to_notebook.py:158`, `mail/operations/email.py:199`)
+where a 0600 floor would be a real, user-visible behaviour change. **Prefer an explicit `mode:`
+parameter on the write path, defaulted to preserve-current, passed as 0600 by the three
+credential writers.** That fixes all three at once, leaves general-purpose infrastructure
+semantically unchanged, and puts the security intent **at the site that knows it is a secret** —
+which is where it belongs. It is slightly more work than one chmod and materially less than a
+blanket floor with an unsized blast radius.
+
+**One more gap this enumeration exposed**, which no filing in this round has yet touched:
+`_write_text`/`_write_file_text` (the `atomic=False` branch, `write_ops.py:15-18`) uses a plain
+`open()` and IS umask-governed — `[BEHAVIOURAL]` PROBE-E: **new file, `atomic=False` → 0644.**
+All three credential writers currently pass or default to `atomic=True`, so **this is latent,
+not live.** But it means `atomic=False` is a live foot-gun for any future credential write, and
+a `mode:` parameter must cover **both** branches or it will be a fix with a hole in it.
+
+## A1.5 — WHAT STANDS, WHAT FALLS
+
+- **FALLS:** §3 RANK 3's headline severity ("world-readable by default"), and FLOOR-1's position
+  at the top of the ordering. Both wrong. Frozen above as filed, corrected here.
+- **STANDS, untouched:** §2's VALUE-vs-REFERENCE reframe; §3 RANK 1 (env writeback, now #1
+  outright); §3 RANK 2 (`SecretStr` has nothing to attach to — Master confirms independently);
+  §3 RANK 4; §4's rejection of the 46-site refactor; §5's decoupling of quackverse DESIGN-02;
+  §8's co-sign of RULING-286. **None of those depended on the mode claim.**
+- **STRENGTHENED:** §5's sequencing constraint. Notion and GitHub persisting bearer tokens to
+  disk through the same never-tighten path is one more reason DESIGN-02 must not close in favour
+  of "use `zeo_core.config`" until the floor lands.
+
+Master's `write_json` note (`allow_absolute=False` → `ZeoPathOutsideBaseDirError`) is logged
+here as a real defensive guard, out of scope for this round, and **relevant to FLOOR-D**: a
+regression test for credential-file modes must write inside the base dir or it will fail for a
+reason unrelated to what it asserts. That is exactly the kind of trip-wire worth recording
+before someone loses an hour to it.
+
+**Net:** Master's refutation was correct, this seat's headline was wrong, and running down the
+correction surfaced two integrations and one code path the whole round had missed. **The
+correction was worth more than the original finding.**
+
+— Sparring (strategy review), AGENT execution model (RULING-206), 2026-08-21, amendment 1
