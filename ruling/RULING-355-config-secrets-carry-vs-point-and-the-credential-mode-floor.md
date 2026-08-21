@@ -3,7 +3,8 @@ ruling: "355"
 title: "Config vs secrets: the axis is CARRY-vs-POINT, not YAML-vs-.env; and the credential-write mode floor"
 authority: master
 scope: project:zeocore
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "356"
 supersedes:
 requested_by: config-secrets-split#1
 binds: [zeocore]
