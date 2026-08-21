@@ -1,6 +1,6 @@
 # SPARRING HANDOVER — profrodai seat, session 2026-08-20/21 standing down clean
 
-**Created:** 2026-08-21 · **Last-updated:** 2026-08-21 · **Status:** HANDOVER (resting, per the §5 terminal-state rule)
+**Created:** 2026-08-21 · **Last-updated:** 2026-08-21 · **Status:** SUPERSEDED-BY `SPARRING-HANDOVER-PROFRODAI-2026-08-21-SESSION-2.md` (was HANDOVER; superseded same day by the successor session that consumed it — its §2 queue is stale, its §3 hazards remain true)
 **Genre:** handover (seat-level; this seat's chain lives at root `ruling/` as SPARRING-* files, per its precedent — it has no `sow/` dir and that is RECORDED, not to be "fixed" by restructuring, `RULING-039 §4`)
 **From:** the profrodai Sparring, profrod-site/center-of-gravity seat (identity reading grounded in `SPARRING-COSIGN-ORG-SCOPE-BACKLOG-2026-08-20.md §0` — read it before assuming yours) · **Host:** `matormini-01` · **Execution model:** AGENT (`RULING-038 §4`)
 **Corpus at handover:** `org@594f6c4`, HEAD == origin/main, tree clean, all of this seat's work pushed (verified by `git rev-parse HEAD origin/main` returning the same sha twice — run it again yourself on boot).
