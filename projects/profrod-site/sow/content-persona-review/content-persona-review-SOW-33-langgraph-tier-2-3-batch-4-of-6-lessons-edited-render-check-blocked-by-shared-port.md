@@ -2,14 +2,33 @@
 sow: content-persona-review
 project: profrod-site
 rev: a
-n: 22
+n: 33
 schema_rev: 17
 created: 2026-08-21
 updated: 2026-08-21
-supersedes: 21
+supersedes: 32
 status: PROGRESS
-lifecycle: PROGRESS
+lifecycle: CLOSEOUT-RECORD
 issue_first: true
+renumbered_note: "Filed originally as n:22 (chain slot collided three ways under concurrent
+  zeo-stream dispatch into the shared, non-worktree-isolated org/ corpus directory — the
+  same root cause SOW-16 already diagnosed and fixed once, recurring here at larger scale:
+  nebius-lesson-03, two-architectures, and langgraph all independently landed claiming
+  n:22). Renumbered to n:33 by content-persona-review-SOW-34's reconciliation, per real git
+  commit landing order (this file's commit 1089585, 2026-08-21 03:01:54 +0100, landed
+  third/last of the three, after nebius-lesson-03's 88e1c5a at 02:55:21 which keeps its
+  original n:22, and two-architectures' 724a4d4 at 02:56:58 which becomes n:31). Only
+  n:/supersedes:/this note were changed; all substantive content below is byte-identical
+  to the original filing, per this chain's own no-historical-mutation discipline. ONE
+  ADDITIONAL FIX made during this reconciliation, same class as SOW-16's own precedent (its
+  nvidia-nim file's invalid `lifecycle: WORK-RECORD`): this file's original `lifecycle:
+  PROGRESS` is not a valid enum value (sow-lint doctor confirmed the valid set is
+  DESIGN-MEMO/HANDOVER/SELF-CORRECTION/ESCALATION/DECISION-RECORD/CLOSEOUT-RECORD/RECON) —
+  a pre-existing defect in the original filing, not introduced by the renumbering, corrected
+  here to CLOSEOUT-RECORD (real committed work — 4 of 6 lessons shipped — with one named
+  residual, render-check, matching this file's own `status: PROGRESS` and its own section 3
+  reasoning for why it filed short of SHIPPED). `status:` itself is untouched — PROGRESS is
+  a valid status value and remains accurate."
 requested_by: "spawn message, this session, directing this stream to run Tier-2/3 persona-review
   fixes across langgraph-agent-orchestration using the pre-run, verified persona-review evidence
   at /tmp/course_briefs/langgraph-agent-orchestration.json (6 lessons: 00, 03, 04, 05, 07, 08),

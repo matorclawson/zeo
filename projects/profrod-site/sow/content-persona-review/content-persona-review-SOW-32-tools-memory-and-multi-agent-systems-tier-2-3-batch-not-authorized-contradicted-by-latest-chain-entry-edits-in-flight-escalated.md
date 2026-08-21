@@ -2,15 +2,29 @@
 sow: content-persona-review
 project: profrod-site
 rev: a
-n: 25
+n: 32
 schema_rev: 17
 created: 2026-08-21
 updated: 2026-08-21
-supersedes: 24
+supersedes: 31
 status: RULING-REQUESTED
 lifecycle: ESCALATION
 issue_first: true
 incarnation: aba6548b
+renumbered_note: "Filed originally as n:25 (chain slot collided two ways under concurrent
+  zeo-stream dispatch into the shared, non-worktree-isolated org/ corpus directory — the
+  same root cause SOW-16 already diagnosed and fixed once, recurring here: this file and
+  claude-code-for-business's own n:25 filing both landed claiming n:25). Renumbered to
+  n:32 by content-persona-review-SOW-34's reconciliation, per real git commit landing
+  order (this file's commit b01804c, 2026-08-21 02:57:53 +0100, landed second, after
+  claude-code-for-business's b322bd2 at 02:57:04 which keeps its original n:25). Note also
+  that this file's own body text (below, unaltered) references 'SOW-22'/'SOW-23' by their
+  ORIGINAL numbers as they stood at this file's own filing time — those inline references
+  are historical prose, not live frontmatter links, and are deliberately left unedited per
+  this chain's no-historical-mutation discipline; the two-architectures filing it means is
+  now content-persona-review-SOW-31 after this same reconciliation. Only n:/supersedes:/
+  this note were changed in this file's own frontmatter; all substantive content below is
+  byte-identical to the original filing."
 requested_by: "spawn message, this session, 2026-08-21: 'Tier-2/3 rewrite batch, course:
   tools-memory-and-multi-agent-systems (largest remaining batch, 19 lessons)... authorized by
   org/projects/profrod-site/sow/content-persona-review/content-persona-review-SOW-6-operator-

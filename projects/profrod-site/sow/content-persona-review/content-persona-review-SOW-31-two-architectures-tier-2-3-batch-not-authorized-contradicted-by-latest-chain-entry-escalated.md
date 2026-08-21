@@ -2,15 +2,25 @@
 sow: content-persona-review
 project: profrod-site
 rev: a
-n: 22
+n: 31
 schema_rev: 17
 created: 2026-08-21
 updated: 2026-08-21
-supersedes: 21
+supersedes: 30
 status: RULING-REQUESTED
 lifecycle: ESCALATION
 issue_first: true
 incarnation: 7ece0977
+renumbered_note: "Filed originally as n:22 (chain slot collided three ways under concurrent
+  zeo-stream dispatch into the shared, non-worktree-isolated org/ corpus directory — the
+  same root cause SOW-16 already diagnosed and fixed once, recurring here at larger scale:
+  nebius-lesson-03, two-architectures, and langgraph all independently landed claiming
+  n:22). Renumbered to n:31 by content-persona-review-SOW-34's reconciliation, per real git
+  commit landing order (this file's commit 724a4d4, 2026-08-21 02:56:58 +0100, landed
+  second of the three, after nebius-lesson-03's 88e1c5a at 02:55:21 which keeps its
+  original n:22, and before langgraph's 1089585 at 03:01:54 which becomes n:33). Only
+  n:/supersedes:/this note were changed; all substantive content below is byte-identical
+  to the original filing, per this chain's own no-historical-mutation discipline."
 requested_by: "spawn message, this session, 2026-08-21: 'Tier-2/3 rewrite batch, course:
   two-architectures... real editorial judgment work, authorized by
   content-persona-review-SOW-6... and the operator's direct follow-up instruction (relayed by
