@@ -17,40 +17,45 @@ work_worktree: /Users/rodbot/code/zeroemployeeorg/ducktyper-worktrees/episode-sh
 branch: stream/episode-shared-bubble-engine
 last_host: desktop
 last_head_sow_repo: pending-this-commit
-last_head_work_repo: ee50956a
+last_head_work_repo: ced5738e
 issue_first: true
 restaufwand: 6
 ledger:
   - claim: hold-frame-timing-root-cause-fix
     state: SHIPPED
-    commit: ducktyper@ee50956a
+    commit: ducktyper@aa2d654e
     check: "npx dt episode-transcript-gate --episode=004-skill-tool-boundaries -> ALL 23 bubbles pass; transcript-gate-legacy-proof.mts run against the same real materialized IR shows 23/23 FAIL under the OLD (pre-fix) hold-frame formula and 23/23 PASS under the NEW one -- both halves against the SAME real episode-004 data, not a synthetic fixture"
     gate: "dt episode-transcript-gate (new gate, this rev)"
   - claim: mirror-safety-shared-layer-fix
     state: SHIPPED
-    commit: ducktyper@ee50956a
+    commit: ducktyper@aa2d654e
     check: "npx dt episode-render --episode=004-skill-tool-boundaries (full pipeline, includes still-cover.mjs) -> renders/episodes/004-skill-tool-boundaries/004-skill-tool-boundaries_cover.png independently viewed by this seat: 'Rod' reads correctly left-to-right, not mirrored. Same fix independently verified a second time via standalone still-cover.mjs re-render before the full pipeline run."
     gate: "none — perceptual verdict (a rendered cover PNG), same discipline as RULING-338/341's own cover-mirror acceptance"
   - claim: chip-occupancy-location-caption
     state: FINDING
-    commit: ducktyper@ee50956a
+    commit: ducktyper@aa2d654e
     check: "REAL fix landed (onStageCharRects + boxesIntersect, flips to the opposite side when the default position collides and the alternate doesn't) but NOT a complete fix, confirmed by direct pixel measurement against the fresh 20-explain-13.png re-render: both candidate rects are genuinely occupied in this specific composition (left region 97% non-background pixels = Rod, right region 90% non-background = Mator + chrome), so the two-sided flip has no legal move and the chip still visibly touches/overlaps Rod's feet at this frame. Measured via direct pixel-color-region analysis (python3+PIL, background-vs-foreground pixel diff over each candidate rect), not assumed. See prose §C for the honest mechanism and why a real fix needs a third strategy (vertical move, or measuring the character's REAL rendered extent instead of a fixed estimate), not shipped this rev."
     gate: "none — perceptual verdict (direct pixel-region measurement against a rendered still), no automated occupancy gate exists yet (named as restaufwand)"
   - claim: token-alignment-garble-fix
     state: SHIPPED
-    commit: ducktyper@ee50956a
+    commit: ducktyper@aa2d654e
     check: "packages/core/tests/unit/bubbleReveal.test.ts (10 tests, vitest run -> all green) — includes a golden regression test built directly from the real 22-realise-02 garbled-text defect (word-count mismatch between display-text tokens and wordTimings)"
     gate: "vitest run (packages/core)"
   - claim: full-repo-typecheck-and-lint
     state: SHIPPED
-    commit: ducktyper@ee50956a
+    commit: ducktyper@aa2d654e
     check: "npm run typecheck (full monorepo, all workspaces) -> 0 errors; npx dt lint-ci -> 0 errors 0 warnings, ESLINT_STRICT=1 --max-warnings=0"
     gate: "npm run typecheck + dt lint-ci (subset of dt verify)"
   - claim: existing-suite-regression-check
     state: SHIPPED
-    commit: ducktyper@ee50956a
+    commit: ducktyper@aa2d654e
     check: "packages/core (26 files, 205 tests), packages/comic-primitives (19 files, 395 tests), packages/covers (35 files, 614 tests), packages/comic-slides (4 files, 44 tests) -- all vitest run green, zero regressions from the shared-layer changes"
     gate: "vitest run (per-package, subset of dt verify)"
+  - claim: full-dt-verify-gate
+    state: SHIPPED
+    commit: ducktyper@ced5738e
+    check: "npx dt verify (full pre-push gate) -> capabilities-check first caught a real drift (the new dt episode-transcript-gate command wasn't reflected in the committed capabilities.generated.json/CAPABILITIES.md census) -- fixed via dt capabilities, committed as a second, separate commit (ced5738e) rather than amended into the first, then dt verify re-run clean end to end"
+    gate: "dt verify"
 ---
 
 # SOW — episode-shared-bubble-engine · Rev A (genesis + closeout)
@@ -140,7 +145,7 @@ travel. Facts that shouldn't"` — a real duplicated-word artifact, not a
 simple prefix cut, caused by the two token streams drifting one slot out of
 alignment exactly at the comma in "should travel, travel."
 
-**The fix, all landed in `ducktyper@ee50956a`:**
+**The fix, all landed in `ducktyper@aa2d654e`:**
 
 - **`packages/core/src/bubbleReveal.ts`** (new) — the single shared,
   IR/React/Remotion-free reveal-timing module: `bubbleDisplayText`,
@@ -484,6 +489,21 @@ content, now against this rev's fixed renderer code.
   `content-collections` resolution gap in `@sa/image` — traced to a fresh
   worktree simply never having run `dt content-gen`, not anything this rev
   touched; fixed by running the generator, re-verified clean.
+- `dt verify`'s own `capabilities-check` (a drift gate over
+  `capabilities.generated.json`/`CAPABILITIES.md`) caught the new `dt
+  episode-transcript-gate` command not being reflected in the committed
+  census — a real, this-rev-caused gap (new command registered in
+  `episode.ts`, generated census never regenerated). Fixed via `dt
+  capabilities`, committed as its own separate commit
+  (`ducktyper@ced5738e`) per this repo's own discipline of never amending,
+  then `dt verify` re-run to confirm green end to end.
+- The genesis SOW itself failed `sow-lint` on first commit attempt
+  (`[project-missing]` — a canonical-shape SOW under `ducktyper/sow/`
+  requires a `project:` field this skill's own schema documents but I
+  missed on the first pass) and carried six `[hint-missing-gate]` warnings
+  (every ledger `check:` needs a `gate:` naming the contract it satisfied).
+  Both fixed before commit — the corpus's own gate caught a real gap in my
+  first filing attempt, exactly as designed.
 
 ## Resume pointer (if this chain continues)
 
