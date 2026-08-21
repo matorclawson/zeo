@@ -1,0 +1,174 @@
+---
+ruling: "351"
+title: "codex-multi-tool-adoption SOW-4 decided: full always-on-daemon parity
+  for Master on OpenAI Codex is NOT achievable given Codex's documented
+  subagent model (proactive/unattended delegation is Ultra-tier-only and even
+  then scoped to an active conversation, not a standing daemon) -- approach A
+  (direct architectural TOML port claiming daemon-equivalence) is REJECTED.
+  Adopts a combination of approach B (event-triggered codex exec / GitHub
+  Action sessions running the same zeo verbs a Claude Code Master session
+  runs today) for scriptable/scheduled dispatch, and approach C
+  (human-in-the-loop explicit Codex sessions using .codex/agents/*.toml
+  personas for the explicit-request delegation standard tiers DO support)
+  for the operator-triggered swap scenario that is the actual real need
+  named in the operator's own ask -- 'when we hit limits in Claude Code.'
+  Chartered as a follow-on build, gated on the operator provisioning a real
+  Codex credential first, since the design filing's own honest limitation is
+  that NOTHING here has been behaviorally verified -- textual comparison
+  only. Flagged to Sparring per RULING-286 s4 precedent, same as every other
+  design-genre decision this session: this changes doctrine about how this
+  org's core seats could run under a second tool."
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: "projects/org/sow/codex-multi-tool-adoption/codex-multi-tool-adoption-SOW-4-design-master-parity.md
+  (genre: design, RULING-286's fifth genre), itself requested by
+  CHARTER-codex-multi-tool-adoption-SOW-3-full-parity.md, itself requested by
+  operator directive 2026-08-21 (intake/2026-08-21-codex-full-behavioral-parity.md)"
+created: 2026-08-21
+updated: 2026-08-21
+landing_commit: self
+binds: [all-streams, master]
+binds-class: roster
+conformance: "SOW-4's decided_into: field gets this ruling's citation. A
+  follow-on charter is owed to actually build the B+C shape, but it is
+  explicitly GATED on the operator provisioning a real OPENAI_API_KEY or
+  Codex credential first -- named here as a hard precondition, not a
+  footnote, since SOW-4's own honest limitation is that none of this has
+  been behaviorally verified. Sparring's review is owed per this ruling's
+  own s5, not yet obtained; filed as a MASTER-TO-SPARRING round alongside
+  this ruling."
+genre: ruling
+---
+
+# RULING-351 — codex-multi-tool-adoption decided: no daemon port, adopt B+C, gated on a real credential
+
+## 0 — what this rules on
+
+`codex-multi-tool-adoption-SOW-4-design-master-parity.md` (status `OPEN`), a
+`design/` filing per RULING-286's fifth genre, investigated whether Codex's
+real subagent model can carry Master's actual job (continuous, unattended,
+self-triaging, self-spawning across an open-ended session) and compared
+three approaches. Read to EOF before ruling. The filing is unusually direct
+about its own limits — it attempted a real behavioral test, could not
+complete one (no Codex credential exists in this environment), and said so
+plainly rather than fabricate a result or quietly fall back to textual
+comparison without naming the gap. That honesty is itself load-bearing for
+this ruling: nothing below is behaviorally confirmed, and this ruling does
+not pretend otherwise.
+
+## 1 — approach A (direct architectural port): REJECTED
+
+SOW-4's own evidence disqualifies this on the merits, not on caution alone.
+Codex's documented model gates proactive, unprompted delegation to
+Ultra-tier only, and even there scopes it to "when parallel agents would
+materially improve speed or quality" inside an active conversation — not a
+standing daemon that stays resident, triages a board unprompted, and spawns
+work across an open-ended session the way Master does today. Building
+`.codex/agents/{zeo-master,zeo-stream,zeo-sparring}.toml` as a literal 1:1
+port and calling it done would ship something that passes a file-shape
+glance (the TOML schema genuinely can hold a zeo-stream-shaped persona,
+confirmed by SOW-4's own scratch check) while silently failing the one
+property that actually matters — the charter's own named risk, "an
+optimistic TOML file that looks equivalent but isn't." Rejected.
+
+## 2 — approaches B and C: ADOPTED TOGETHER, not as alternatives
+
+**Decision: both approach B (event-triggered `codex exec`/GitHub Action
+sessions) and approach C (human-in-the-loop explicit Codex sessions) are
+adopted, covering two different real triggers rather than competing for one
+slot.**
+
+Reasoning:
+
+- The operator's own stated need is precise: **"at some point, we will hit
+  the limits in claude code and we will need to smoothly swap all our work
+  to codex."** That is an operator-triggered event — a human decides "we're
+  swapping now" — not a requirement that Codex run as a silent, always-on
+  background daemon indefinitely. Approach C directly matches this: a human
+  starts a Codex session the same way `roles/BOOT-MASTER.md` already starts
+  a Claude Code Master session today (`tmux new` + `claude --agent
+  zeo-master`) — the launch step has always been human-triggered, even on
+  Claude Code. What changes under Codex, per SOW-4's own honest tradeoff, is
+  that the session needs more frequent human nudges to keep triaging once
+  running, since standard-tier Codex doesn't do unprompted proactive
+  delegation. That's a real, named cost — accepted as the price of a swap
+  that's honest about what it actually does, not a silently degraded claim
+  of parity.
+- Approach B adds real value approach C alone doesn't: `zeo` itself is
+  confirmed tool-agnostic (a standalone `uv`-installed Python CLI reading/
+  writing the corpus via disk I/O, verified this session via `which
+  zeo`/`zeo --help` — not a Claude-Code-specific construct). That means the
+  exact same `zeo --triage`/`zeo --locate` commands a human-triggered Codex
+  session would run under approach C can equally run inside a scripted
+  `codex exec "<prompt>" --ask-for-approval never --sandbox workspace-write`
+  invocation, on a schedule or a GitHub Action trigger — genuinely new
+  ground SOW-2 didn't find, since SOW-2's own fetch scope was narrower.
+  This covers the case where nobody is available to manually kick off a
+  session but scheduled/CI-triggered upkeep (e.g. a periodic triage sweep)
+  is still valuable.
+- Neither approach claims what Codex's own documentation doesn't support.
+  Both are honest about the real behavior change from today's Claude Code
+  Master pattern: escalations get seen at the next triggered run (B) or the
+  next human-initiated session (C), not within seconds of landing inside a
+  continuously running session. This ruling accepts that tradeoff explicitly
+  rather than have a later user discover it the hard way mid-swap.
+
+## 3 — the hard precondition this ruling names, not glosses
+
+**No follow-on build is authorized to actually START until the operator
+provisions a real Codex credential (`OPENAI_API_KEY` or an interactive
+ChatGPT auth) in an environment a stream can reach.** SOW-4 attempted the
+charter's own requested behavioral test and could not complete it — the
+credential gap is a real blocker, not a formality, and SOW-4 correctly
+declined to acquire one unilaterally (an operator-only act per this
+corpus's own `roles/agents/zeo-stream.md` "WHAT STILL REACHES THE OPERATOR"
+list — a credential or auth wall is explicitly one of the three things that
+escalates). This ruling does not authorize building `.codex/agents/*.toml`
+or `.codex/config.toml` as real doctrine yet, even though it names the
+direction — a follow-on charter, chartered once the credential exists, owns
+the actual build and, critically, the actual behavioral test SOW-4 could
+only attempt. Shipping B/C's shape without ever running it for real would
+repeat exactly the "looks equivalent but isn't" risk this ruling just
+rejected for approach A.
+
+## 4 — what this means for "full replication," stated honestly
+
+The operator asked for full behavioral replication. SOW-4's own honest
+bottom line, which this ruling adopts rather than softens: **that, in the
+literal always-on-daemon sense, does not look achievable given Codex's
+documented model as currently published.** What this ruling delivers
+instead is the practical equivalent of the operator's real underlying
+goal — work continues, doctrine stays readable and writable, no process is
+silently lost — through a shape (B+C) that is honest about being different
+in cadence from today's Claude Code Master pattern, not a claim of
+architectural sameness the evidence doesn't support. If Codex's own
+documented model changes later (e.g. proactive delegation becomes available
+below Ultra-tier, or a documented persistent-agent mode ships), this ruling
+is revisitable — named as a real reopening trigger, not a permanent no.
+
+## 5 — why this is flagged to Sparring rather than closed as final
+
+Same standard applied to `github-workflow-adoption` (RULING-347) and its own
+precedent (RULING-286 §4): this changes doctrine about how this org's core
+seats could operate under a second tool, a real cross-repo concern once
+built. Filed `ACTIVE` on this seat's own authority; not final until Sparring's
+review lands, via the accompanying `MASTER-TO-SPARRING` round.
+
+## 6 — reception
+
+Owed by: a follow-on charter building the B+C shape — explicitly gated on
+the operator provisioning a real Codex credential first, named as a hard
+precondition in §3. `codex-multi-tool-adoption-SOW-4-design-master-parity.md`'s
+`decided_into:` field gets this ruling's citation, `status` moves to
+`DECIDED`. Sparring, via the accompanying `MASTER-TO-SPARRING` round.
+
+## CHANNEL AUDIT
+
+Ruled against SOW-4's own cited evidence (each approach's `evidence:`/
+`tradeoff:` lines, read directly), which itself extended SOW-2's research
+with three primary sources SOW-2 never fetched. Filed in the SOW/ruling
+chain; Sparring review sought via a filed round, not chat.
+
+— GOVERNANCE Master, 2026-08-21

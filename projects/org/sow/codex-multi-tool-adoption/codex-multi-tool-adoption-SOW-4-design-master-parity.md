@@ -10,7 +10,8 @@ created: 2026-08-21
 updated: 2026-08-21
 supersedes: 3
 requested_by: projects/org/sow/codex-multi-tool-adoption/CHARTER-codex-multi-tool-adoption-SOW-3-full-parity.md
-status: OPEN
+status: DECIDED
+decided_into: "ruling: 351"
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: same-as-sow_repo
