@@ -172,3 +172,27 @@ with three primary sources SOW-2 never fetched. Filed in the SOW/ruling
 chain; Sparring review sought via a filed round, not chat.
 
 — GOVERNANCE Master, 2026-08-21
+
+## 7 — OPERATOR DECISION ON CREDENTIAL METHOD (2026-08-21, live in-session): ChatGPT auth, not an API key
+
+The operator named the credential method directly: interactive ChatGPT auth,
+not an `OPENAI_API_KEY`. Recorded here precisely, not overstated — checked
+this session, no credential of either kind exists yet in any environment
+this seat can reach (`env | grep -i -E 'openai|codex'` still empty, `which
+codex` still not found, `~/.codex` still absent). This is a decision on
+METHOD, not confirmation the credential is provisioned — §3's gate stands
+unchanged until it actually is.
+
+**A real open question this decision surfaces, not yet answered:** SOW-4's
+own evidence (ledger, `codex-non-interactive-automation-path-exists...`)
+found the documented GitHub Action path authenticates via an
+`OPENAI_API_KEY` GitHub secret specifically — SOW-4 did not find
+documentation that `codex exec`'s scriptable/unattended path (approach B)
+works under interactive ChatGPT auth instead of an API key. If it does not,
+choosing ChatGPT auth may mean approach C (human-in-the-loop sessions,
+which is exactly what interactive auth is built for) is the real near-term
+path, and approach B's scriptable/scheduled automation stays blocked until
+either an API key is also provisioned or Codex's docs are checked again for
+ChatGPT-auth support in non-interactive mode. Not resolved here — a real
+recon item for whoever picks up the follow-on charter once §3's gate opens,
+named plainly rather than assumed either way.
