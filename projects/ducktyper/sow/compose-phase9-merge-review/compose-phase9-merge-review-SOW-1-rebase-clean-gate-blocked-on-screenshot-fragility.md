@@ -4,7 +4,7 @@ project: ducktyper
 n: 1
 schema_rev: 17
 created: 2026-08-21
-updated: 2026-08-21
+updated: 2026-08-22
 supersedes:
 requested_by: "Master dispatch 2026-08-21: review origin/cursor/compose-phase-9-hardening
   (11 commits, confirmed genuinely unmerged via branch-audit-2026-08-21's own
@@ -12,7 +12,7 @@ requested_by: "Master dispatch 2026-08-21: review origin/cursor/compose-phase-9-
   origin/main, run the real dt verify gate, do a real code-quality pass, check for
   governing doctrine and for conflicts with the SA_MEDIA_ROOT restructure/profrod
   flipSafe work that landed on main this same session"
-status: RULING-REQUESTED
+status: SHIPPED
 lifecycle: ESCALATION
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
@@ -458,3 +458,18 @@ bypass citation before using it) by NOT bypassing the failing gate via
 through.
 
 — DUCKTYPER Stream compose-phase9-merge-review, 2026-08-21
+
+## CLOSURE (2026-08-22, Master) — both halves of this SOW's own `done_when` are complete on main
+
+Verified directly against `ducktyper` main, not assumed: this SOW's own escalation was already
+ruled on 2026-08-21 — merge the branch as-is with the screenshot gap documented (landed as merge
+commit `3cbfdfbf`), then fix the underlying byte-exact-comparison strictness as a real follow-up
+(landed as `058fc006 fix(compose): perceptual-diff tolerance for compose screenshot gate`, whose
+own commit message cites this SOW by name and records the ruling: "Master ruled to merge that
+branch as-is with the gap documented... and asked for the real fix as a follow-up: this commit").
+Both commits confirmed on `origin/main` via `git merge-base --is-ancestor`. The byte-exact
+`actual.equals(expected)` check in `compose-fixture-smoke.mjs` is replaced with a tolerance-based
+perceptual diff (`sharp`, `^0.33.0`, matching the version range already used elsewhere in this
+repo). No further action owed on this SOW; the real, named-but-not-this-filing's-to-close items
+it carried forward (Phase 4/6/7/9 SOW coverage gap, the disk-persistence open question) remain
+separately open and are not resolved by this closure.
