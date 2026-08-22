@@ -24,11 +24,43 @@ repo, `zeo --triage .` + persona resolution for a corpus root).
 
 ## Corpus roots (highest priority — Part B of the build charter)
 
-| # | repo | source org | corpus root? | local path (current) | status | notes |
-|---|---|---|---|---|---|---|
-| 1 | `org` | zeroemployeeorg | **YES** | `/Users/rodbot/code/zeroemployeeorg/org` | prepared | Part B step 3 run this session — see PREPARE-TRANSFER commands below. Local checkout confirmed clean+pushed (HEAD==origin/main, 0 ahead/0 behind, no tracked diffs; 112 pre-existing untracked files, not blocking). |
-| 2 | `org` | ducktyper-ai | **YES** | `/Users/rodbot/code/ducktyper-ai/org` | prepared | Local checkout confirmed clean+pushed (HEAD==origin/main, 0 ahead/0 behind, working tree clean). |
-| 3 | `org` | profrodai | **YES** | `/Users/rodbot/code/profrodai/org` | prepared | Local checkout confirmed clean+pushed (HEAD==origin/main, 0 ahead/0 behind, working tree clean). |
+**NAME-COLLISION FOUND LIVE 2026-08-22**: the operator attempted a real transfer
+and hit a real `422 "rodriveracom/org already exists"`. Root cause, confirmed:
+GitHub's transfer API has no rename parameter — a repo moves to the destination
+account UNDER ITS EXISTING NAME, full stop. All 3 corpus roots below are
+literally named `org`; the first one transferred takes the name
+`rodriveracom/org` and every subsequent one collides. **Also found**: the
+operator already has a distinct, pre-existing `rodriveracom/org` repo for a
+different purpose entirely (client/work-context corpora for orgs where the
+operator can't create their own org, e.g. RasaHQ) — so even the FIRST
+corpus-root transfer would have collided with that, not just with each other.
+
+**Fix, operator-ratified naming convention**: `<repo>-<source-context>` — every
+corpus repo keeps its source org/context as a literal suffix, so `org` never
+collides again, no matter how many contexts eventually land under
+`rodriveracom` (including future client/work corpora like `org-rasahq`).
+**Sequence is RENAME-AT-SOURCE-FIRST, then transfer** (not transfer-then-rename)
+— avoids ever having two same-named repos coexist under the destination even
+for one transfer-window. `prepare-transfer` now requires a `<dest-name>` arg
+and prints both steps in order; re-run it per repo, do not use any transfer
+command generated before this fix (they lacked the rename step and will 422).
+
+| # | repo | source org | corpus root? | local path (current) | **dest name** | status | notes |
+|---|---|---|---|---|---|---|---|
+| 1 | `org` | zeroemployeeorg | **YES** | `/Users/rodbot/code/zeroemployeeorg/org` | `org-zeroemployeeorg` | prepared (re-prepare with dest-name after 422 fix) | Local checkout confirmed clean+pushed (HEAD==origin/main, 0 ahead/0 behind, no tracked diffs; 112 pre-existing untracked files, not blocking). Real 422 hit on the FIRST attempt (before this fix) — that attempt did NOT succeed, `zeroemployeeorg/org` is confirmed still present/unchanged. |
+| 2 | `org` | ducktyper-ai | **YES** | `/Users/rodbot/code/ducktyper-ai/org` | `org-ducktyper-ai` | prepared (re-prepare with dest-name after 422 fix) | Local checkout confirmed clean+pushed (HEAD==origin/main, 0 ahead/0 behind, working tree clean). |
+| 3 | `org` | profrodai | **YES** | `/Users/rodbot/code/profrodai/org` | `org-profrodai` | prepared (re-prepare with dest-name after 422 fix) | Local checkout confirmed clean+pushed (HEAD==origin/main, 0 ahead/0 behind, working tree clean). |
+
+**Separately confirmed this session**: `zeroemployeeorg/ducktyper` (a non-corpus-
+root repo, row 8 below) WAS successfully transferred by the operator — it no
+longer resolves under `zeroemployeeorg` and Master could not yet independently
+confirm its landed name under `rodriveracom` (session identity has no
+visibility into the destination's post-transfer repo list for a repo it isn't
+a collaborator on). **Operator to confirm the exact landed name**; row 8's
+status/notes below are NOT yet updated pending that confirmation — do not
+assume it landed as `rodriveracom/ducktyper`, `ducktyper` was NOT unique
+per this same collision class (check for any pre-existing `rodriveracom/ducktyper`
+before assuming a clean transfer, the way `org` was NOT clean).
 
 ## zeroemployeeorg — 14 real private repos (14 confirmed live, 2026-08-22)
 
@@ -38,7 +70,7 @@ repo, `zeo --triage .` + persona resolution for a corpus root).
 | 5 | `ai-agency-os` | no | not-started | |
 | 6 | `customer-data-ai-onboard-playbook` | no | not-started | |
 | 7 | `ai-automation-guild` | no | not-started | |
-| 8 | `ducktyper` | no | not-started | named "confirmed private" in the original recon charter |
+| 8 | `ducktyper` | no | **operator-transferred (unconfirmed landed name)** | 2026-08-22: no longer resolves at `zeroemployeeorg/ducktyper` (confirmed live, 404), consistent with a successful transfer. Master could NOT independently confirm the landed name under `rodriveracom` — this session's identity has no collaborator visibility into a repo it wasn't invited to post-transfer, and no pre-existing `rodriveracom/ducktyper` was found in a live search either (checked, not found — plausible it landed under a renamed/suffixed name if a collision existed, or under the plain name if it didn't; NOT assumed either way). **Operator to confirm the exact landed URL before local remote/path updates run** (`after-transfer` needs the real URL, not a guess). |
 | 9 | `sovereign-agents` | no | not-started | |
 | 10 | `brand` | no | not-started | |
 | 11 | `social-media-animations` | no | not-started | |

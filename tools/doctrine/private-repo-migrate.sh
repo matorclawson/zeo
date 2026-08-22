@@ -10,13 +10,29 @@
 #      own disposable test fixture (403, missing delete_repo scope) -- both
 #      gaps are real, structural, and this script surfaces them loudly rather
 #      than silently assuming success.
-# proven-at: zeroemployeeorg/org@cbef638   # 2026-08-22: `preflight` and
-#      `prepare-transfer` subcommands run for real this session against
-#      zeroemployeeorg/org, ducktyper-ai/org, profrodai/org (see MANIFEST).
+# PAID-FAILURE #2, 2026-08-22 (this is why prepare-transfer now REQUIRES a
+#      <dest-name> arg): the operator's first real transfer attempt hit a
+#      real 422 "rodriveracom/org already exists" -- the raw transfer API has
+#      no rename parameter, so all 3 corpus roots (all literally named `org`)
+#      collide the instant more than one lands under the same destination,
+#      and the operator ALSO already has a distinct, pre-existing
+#      `rodriveracom/org` used for a different purpose (client/work-context
+#      corpora, e.g. RasaHQ, for orgs where the operator can't create their
+#      own org). Confirmed live afterward: `zeroemployeeorg/org` itself is
+#      untouched by the failed attempt (still present, private, reachable --
+#      the API call is atomic, it did not leave anything half-transferred).
+#      Fix: rename-at-source-first (gh repo rename), THEN transfer, using the
+#      operator's ratified naming convention `<repo>-<source-context>`.
+# proven-at: zeroemployeeorg/org@2026-08-22-name-collision-fix   # `preflight`
+#      and `prepare-transfer` (POST-FIX, 2-arg->3-arg, rename-first sequence)
+#      run for real this session against all 3 corpus roots (see MANIFEST).
 #      `after-transfer` and `verify-corpus-root` are NOT yet live-run against
-#      a real completed transfer (none has happened) -- reasoned-through and
-#      shellcheck-sane, not proven end-to-end. Re-prove and bump this line
-#      after the first real operator-executed transfer completes.
+#      a real completed transfer (none has succeeded yet -- the one real
+#      transfer attempt this session, `zeroemployeeorg/ducktyper`, was NOT
+#      prepared through this script's own corrected sequence, it predates
+#      this fix; its landed name is unconfirmed, see MANIFEST row 8).
+#      Re-prove and bump this line after the first real, THIS-SCRIPT-PREPARED
+#      transfer completes end to end.
 #
 # REFERENCE-AT-USE: run from this path against the target repo/worktree.
 # Never copy this file into a downstream work repo (same discipline as
@@ -45,14 +61,35 @@ Subcommands:
       List real private repos for one org (or all three if omitted), live,
       via gh api. Use to spot-check the manifest hasn't drifted.
 
-  prepare-transfer <owner/repo> <dest-account>
+  prepare-transfer <owner/repo> <dest-account> <dest-name>
       For a named repo: (a) verify the local checkout (if one exists on this
       machine, searched under ~/code/<owner>/<repo> and a few known aliases)
       is clean and fully pushed -- refuses to print the transfer command if
-      not; (b) print the EXACT ready-to-run command the OPERATOR needs to
-      execute personally (verified against real `gh --help` output this
-      session: there is no `gh repo transfer` subcommand in gh 2.97.0 --
-      the real mechanism is the raw API call SOW-1 used and verified).
+      not; (b) print the EXACT ready-to-run TWO-STEP sequence the OPERATOR
+      needs to execute personally (verified against real `gh --help` output
+      this session: there is no `gh repo transfer` subcommand in gh 2.97.0,
+      and the raw `POST .../transfer` API has NO name parameter at all --
+      confirmed live 2026-08-22 by a real 422 "already exists" collision:
+      3 of this program's own highest-priority repos are all literally named
+      `org`, which collide the instant more than one lands under the same
+      destination account). <dest-name> is REQUIRED and MUST be unique
+      across everything already at <dest-account> -- this script does not
+      invent a name, the caller (Master, per the operator's own ratified
+      naming convention: "<repo>-<source-context>", e.g. `org-zeroemployeeorg`,
+      `org-ducktyper-ai`, `org-profrodai`, `org-rasahq` for arbitrary future
+      client/work contexts) must supply one, and the MANIFEST's own
+      "dest name" column is the single source of truth for what that is per
+      repo -- read it, don't re-derive. The two steps, IN THIS ORDER
+      (rename-at-source-first avoids ever having two same-named repos exist
+      under the destination simultaneously, which is the actual root cause
+      of the 422 this program hit):
+        1. `gh repo rename <dest-name> -R <owner>/<repo>` (real gh subcommand,
+           verified via `gh repo rename --help` -- renames AT THE SOURCE, before
+           any transfer; requires only repo-admin on the SOURCE repo, which
+           this session's identity may or may not have per-repo -- check).
+        2. `gh api repos/<owner>/<dest-name>/transfer -X POST -f new_owner=<dest-account>`
+           (note the renamed name in the path -- the repo no longer exists at
+           the old <owner>/<repo> URL after step 1).
 
   after-transfer <owner/repo> <new-owner> <local-path> [--rename <new-path>]
       Run AFTER the operator confirms the transfer completed. Updates the
@@ -145,8 +182,9 @@ cmd_list() {
 
 # ---- prepare-transfer --------------------------------------------------
 cmd_prepare_transfer() {
-  local ownerrepo="${1:?usage: prepare-transfer <owner/repo> <dest-account>}"
-  local dest="${2:?usage: prepare-transfer <owner/repo> <dest-account>}"
+  local ownerrepo="${1:?usage: prepare-transfer <owner/repo> <dest-account> <dest-name>}"
+  local dest="${2:?usage: prepare-transfer <owner/repo> <dest-account> <dest-name>}"
+  local dest_name="${3:?usage: prepare-transfer <owner/repo> <dest-account> <dest-name> -- REQUIRED, no default: real 422 collision hit 2026-08-22 when 3 repos all named org targeted the same destination account. See MANIFESTs own dest name column, do not invent one here.}"
   require_gh
   local owner="${ownerrepo%%/*}"
   local repo="${ownerrepo##*/}"
@@ -177,20 +215,37 @@ cmd_prepare_transfer() {
       if [ -z "$TRACKED_DIRTY" ]; then echo "  tracked working tree: CLEAN"; else echo "  tracked working tree: DIRTY -- $TRACKED_DIRTY"; fi )
   fi
   echo ""
-  echo "=== [2] Exact ready-to-run command for the OPERATOR (verified against real 'gh --help' this session) ==="
+  echo "=== [2] Exact ready-to-run TWO-STEP sequence for the OPERATOR (verified against real 'gh --help' this session) ==="
   cat <<EOF
   NOTE: 'gh repo transfer' is NOT a real gh CLI subcommand (checked live,
-  gh 2.97.0 -- TARGETED COMMANDS list has no 'transfer'). The real mechanism,
-  live-verified by private-repo-account-migration-SOW-1 against a disposable
-  fixture (real HTTP 422 as a member, confirming the call SHAPE is correct
-  even though the permission itself is denied to a non-owner), is the raw
-  API call:
+  gh 2.97.0 -- TARGETED COMMANDS list has no 'transfer'). NOTE 2, found live
+  2026-08-22: the raw transfer API has NO name parameter -- it moves the repo
+  to the destination account UNDER ITS EXISTING NAME, full stop. This program
+  has 3 highest-priority repos all literally named 'org' (zeroemployeeorg/org,
+  ducktyper-ai/org, profrodai/org) -- the first one transferred takes the name
+  '$dest/org' and every subsequent one 422s with "already exists". The fix,
+  per the operator's own ratified naming convention (<repo>-<source-context>,
+  e.g. 'org-zeroemployeeorg') and Master's ruling: RENAME AT THE SOURCE FIRST,
+  so no two same-named repos ever coexist under the destination even for one
+  transfer-window:
 
-      gh api repos/$owner/$repo/transfer -X POST -f new_owner=$dest
+  STEP 1 -- rename at source (requires repo-admin on the SOURCE repo; verify
+  this session's identity has it before assuming the operator must do this
+  step too -- 'gh repo rename' via API needs push+admin, same class of
+  permission this program already confirmed is member-only, so this step is
+  MOST LIKELY also operator-only, but check live rather than assume):
 
-  This MUST be run by the operator, authenticated as an org OWNER (or a
-  credential with repo-admin rights) -- confirmed structurally impossible
-  under this session's own identity (member-only in all 3 orgs).
+      gh repo rename $dest_name -R $owner/$repo
+
+  STEP 2 -- transfer the NOW-RENAMED repo (note: $dest_name in the path, not
+  $repo -- the old name no longer resolves after step 1):
+
+      gh api repos/$owner/$dest_name/transfer -X POST -f new_owner=$dest
+
+  Both steps MUST be run by the operator, authenticated with admin rights on
+  the source repo (step 1) and org-owner or repo-admin (step 2) -- confirmed
+  structurally impossible under this session's own identity (member-only in
+  all 3 orgs, real 422 already hit once).
 
   Optional (GitHub also supports transferring to a specific TEAM within the
   destination if it's an org, not applicable here since dest is a personal
