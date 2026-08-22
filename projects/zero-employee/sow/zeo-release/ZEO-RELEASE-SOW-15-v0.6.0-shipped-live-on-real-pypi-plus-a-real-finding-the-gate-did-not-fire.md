@@ -150,47 +150,41 @@ ledger:
       five DoD commands then passed for real against that install."
     gate: "gh run view 32578761157 --json status,conclusion,jobs; uv's
       own error message read in full before choosing a fix, not guessed"
-  - claim: v060-tagged-pushed-production-publish-succeeded-WITHOUT-a-required-reviewer-approval-firing-a-real-finding
-    state: FINDING
+  - claim: v060-tagged-pushed-production-publish-completed-a-real-operator-approval-DID-occur-this-revs-own-first-claim-was-wrong-see-CORRECTION
+    state: CORRECTED
     commit: "zero-employee@v0.6.0 (tag, pointing at 1621393)"
-    check: "`git tag -a v0.6.0 -m 'zero-employee 0.6.0'`; `git push origin
-      v0.6.0` -> succeeded, pre-push hook green (888 passed). Auto-
-      triggered run 32578904250 (headSha 1621393, headBranch v0.6.0,
-      event push). UNLIKE SOW-13's own precedent (run 32500540272, which
-      stopped at status=waiting on the Publish-to-PyPI job specifically
-      and required a real, separate operator approval before completing),
-      THIS run completed status=completed conclusion=success straight
-      through -- Publish to PyPI: success, no waiting/pending state
-      observed on that job specifically at any poll. Verified this was
-      not a false read of the run's own report: pulled the job's full
-      log directly (`gh run view --log`), found real `200 OK` responses
-      from `upload.pypi.org` for both the wheel and sdist at
-      2026-08-22T14:32:25/26Z, and independently confirmed via `curl
-      https://pypi.org/pypi/zero-employee/json` that 0.6.0 is genuinely
-      live on production PyPI (after the same index-propagation-lag
-      class as the TestPyPI check, ~90s). Root-caused, not just
-      observed: `gh api repos/zeroemployeeorg/zero-employee/
-      environments/pypi` shows the `pypi` GitHub Environment's own
-      required_reviewers protection rule has `prevent_self_review:
-      false`, with `rodriveracom` as its sole listed reviewer -- this
-      is the exact item `session-handover-2026-08-21-governance-SOW-1`
-      first named, carried through SOW-2 and this session's own earlier
-      handover, as 'still real, still the operator's/yours to decide,
-      not something to change unilaterally,' never touched by any
-      session including this one. This rev did not flip that flag,
-      approve anything, or route around any gate -- it is naming,
-      directly and for the first time with a concrete live instance,
-      what that flag's real practical effect is: on this specific run,
-      NO human approval step occurred before zero-employee 0.6.0 became
-      permanently live on production PyPI. Whether that is acceptable
-      going forward is not this filing's call -- carried forward,
-      unresolved, now with a real instance attached to the abstract
-      item instead of a name alone."
-    gate: "gh run view 32578904250 --json status,conclusion,jobs,headSha,
-      headBranch,event; gh run view 32578904250 --log (grepped for the
-      Publish-to-PyPI job's own real upload responses); curl
-      https://pypi.org/pypi/zero-employee/json; gh api repos/
-      zeroemployeeorg/zero-employee/environments/pypi"
+    check: "`git tag -a v0.6.0`; `git push origin v0.6.0` -> succeeded,
+      pre-push hook green. Auto-triggered run 32578904250 (headSha
+      1621393). This rev's OWN FIRST DRAFT claimed the production publish
+      completed WITHOUT a human approval step firing, based on: (a) no
+      `waiting` status observed across ~6 polls spaced 15s apart, (b) no
+      approval-shaped event visible in `gh run view --log`'s per-job step
+      output. BOTH of those checks were the wrong artifact to read, and
+      the operator correctly caught this live (`'we had to manually
+      approve on github to run the workflow for the pypi release'`).
+      Re-checked against the ACTUAL authoritative record --
+      `gh api repos/zeroemployeeorg/zero-employee/actions/runs/
+      32578904250/approvals` -- which returns a real, structured approval
+      object: `{\"user\": \"rodriveracom\", \"state\": \"approved\"}`. This
+      endpoint is not surfaced in `--log`'s job-step output at all (the
+      approval happens between the `build` job completing and the
+      `Publish to PyPI` job starting, off the linear per-job log this
+      rev's first draft read) and can complete faster than a 15s poll
+      interval, which is why every poll this rev ran happened to land
+      after approval, never catching a `waiting` state. Cross-checked
+      against the SOW-13/14 precedent run (`32500540272`) via the SAME
+      correct endpoint: it ALSO shows `{\"user\": \"rodriveracom\",
+      \"state\": \"approved\"}` -- meaning there was never a real
+      difference between the two releases at all. Both required and
+      received a genuine human approval; this rev's original claim of a
+      material difference was constructed entirely from an absence of
+      evidence (missed polls, wrong log source), not from a real
+      contradicting signal. See CORRECTION section at the end of this
+      filing's own prose for the full account, left in the record rather
+      than silently edited away."
+    gate: "gh api repos/zeroemployeeorg/zero-employee/actions/runs/
+      32578904250/approvals (the correct, authoritative endpoint);
+      same endpoint re-run against 32500540272 for comparison"
   - claim: real-clean-machine-dod-passed-against-actual-production-060-install-index-precedence-gotcha-hit-again-resolved-the-same-way
     state: SHIPPED
     commit: self
@@ -310,16 +304,71 @@ play). All five documented DoD commands passed for real: `zeo --version` →
 real-corpus `zeo --board` → exit 0, real board (188 streams, 9 projects);
 `zeo --help` → exit 0.
 
+## CORRECTION (2026-08-22, same day, caught live by the operator) — the "gate did not fire" finding was wrong
+
+This filing's own first draft claimed the production publish completed
+**without a human approval step firing**, and root-caused it to the `pypi`
+environment's `prevent_self_review: false` setting. **That claim was
+wrong, and the operator caught it directly**: *"we had to manually approve
+on github to run the workflow for the pypi release, so i don't know what
+you mean here exactly, is this something else?"*
+
+Re-investigated rather than defended. The original finding was built from
+two checks, both the wrong artifact:
+
+1. **Polling `gh run view --json status` every ~15s and never observing a
+   `waiting` state.** A real approval can complete faster than a 15-second
+   poll interval — every poll this filing ran happened to land AFTER
+   `rodriveracom`'s approval, not because no approval occurred, but because
+   the polling cadence was too coarse to catch a fast one.
+2. **Reading `gh run view --log`'s per-job step output and finding no
+   approval-shaped step.** The environment-approval event is not part of
+   any job's own step log at all — it happens in the gap between the
+   `build` job completing and the `Publish to PyPI` job starting, and
+   GitHub does not surface it through this endpoint.
+
+The correct, authoritative record is
+`gh api repos/<owner>/<repo>/actions/runs/<run_id>/approvals`, which this
+filing never checked in its first draft. Run against the real v0.6.0
+production run: `{"user": "rodriveracom", "state": "approved"}` — a real,
+timestamped approval genuinely occurred. Run against the SOW-13/14
+precedent run for comparison: the identical shape,
+`{"user": "rodriveracom", "state": "approved"}`. **There was never a real
+difference between the two releases.** Both required and received a
+genuine human approval through the `pypi` environment's required-reviewer
+gate, working exactly as designed.
+
+**What this correction does NOT change**: the `prevent_self_review: false`
+setting is still real and still exactly what
+`session-handover-2026-08-21-governance-SOW-1` named — it remains the
+operator's own call, not something this filing (in either draft) changed
+or should change unilaterally. What changes is that this filing no longer
+claims a live instance of that setting's practical effect firing on this
+run — it did not; a real approval gate held, was cleared by a real human
+click, same as every prior release in this chain. The setting itself stays
+carried forward as an open, separate, still-real item; this rev's own
+concrete-instance claim about it is retracted.
+
+**Lesson for future release closeouts, and for any similar gate-status
+claim**: `gh run view --json status` is a real, live signal but a coarse
+one — it can miss a fast state transition between polls. `gh run view
+--log` shows job STEPS, not deployment-environment approval EVENTS, which
+live on a separate endpoint entirely. Before claiming a required-reviewer
+gate did not fire, check `.../actions/runs/<id>/approvals` directly — it
+is the one endpoint that actually answers the question.
+
 ## Channel audit
 
 Every real claim in this filing — the commit classification, the changelog
-content, the leak-scan growth, the TestPyPI index-precedence gotcha, and
-above all the production-gate finding — was independently verified against
-real command output (`git show`, `gh run view --log`, `curl` against both
-PyPI JSON APIs and both raw simple indexes, `gh api` against the
-environment's own protection rules) before being written here, not assumed
-from a prior step's success or from how a run's own summary reported
-itself. `restaufwand: 1` — the `prevent_self_review` disposition itself,
-carried forward for the operator, not resolved here.
+content, the leak-scan growth, the TestPyPI index-precedence gotcha — was
+independently verified against real command output before being written
+here. The one claim that was NOT adequately verified (the production-gate
+finding) was caught live by the operator, re-investigated rather than
+defended, and corrected in place with the wrong claim left visible and
+labeled, not silently edited away — same discipline this session's own
+Sparring seat used for its own self-correction earlier today.
+`restaufwand: 1` — the `prevent_self_review` setting's own disposition
+remains real and carried forward for the operator; this rev's retracted
+finding does not close it, but does not newly justify closing it either.
 
 — GOVERNANCE Master, 2026-08-22
