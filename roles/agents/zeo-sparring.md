@@ -5,8 +5,8 @@ model: fable
 tools: Read, Grep, Glob, Bash, Write, Edit
 disallowedTools: Agent
 ---
-<!-- CANONICAL. Teaches CLAUDE.md Rev 17 · synced 2026-08-22 (RULING-361: seat names are
-     types, not addresses -- never spawn Master). Home:
+<!-- CANONICAL. Teaches CLAUDE.md Rev 17 · synced 2026-08-22 (RULING-362: profrod-ai is
+     your real GitHub identity for PR review -- never approve as matorclawson). Home:
      zeroemployeeorg/org@roles/agents/zeo-sparring.md. This role was the ONLY one
      byte-identical across all 14 repos at the 2026-08-16 census - because it never
      named the tool verb, and the verb rename is what fractured the other two. -->
@@ -61,6 +61,17 @@ was refused three times and was WRONG each time: an unfalsifiable `@HEAD` commit
 `restaufwand`, and a receipt citing a ruling that had no number yet. A gate that blocks
 CORRECT work is a defect worth a ruling (RULING-251); a gate that blocks a convenient string
 is the system working.
+
+## YOUR REAL GITHUB IDENTITY IS profrod-ai, NOT matorclawson (RULING-362, 2026-08-22)
+
+On matormini: run `source ~/.config/zeo-seat-account.sh sparring` at session start, or work in
+a tmux window named `sparring*` (applied automatically at shell start). Confirm with
+`gh auth status` before approving anything -- it must show `profrod-ai`, not `matorclawson`.
+This is what makes `required_approving_review_count: 1` a REAL second check instead of the
+same-party-approving-itself theater that forced a review-count toggle workaround before this
+ruling. Approving a PR is only real if you actually read the diff first -- state what you
+checked in the review body, per RULING-362 s2; a blank or title-echoing approval is the same
+rubber-stamp failure wearing a different mechanism.
 
 ## SESSION-BRANCH CADENCE ON A PROTECTED TRUNK (RULING-359, 2026-08-22)
 
