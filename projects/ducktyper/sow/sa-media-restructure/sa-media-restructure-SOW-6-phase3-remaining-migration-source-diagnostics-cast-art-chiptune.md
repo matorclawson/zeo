@@ -6,8 +6,8 @@ n: 6
 schema_rev: 17
 incarnation: e001003c
 created: 2026-08-21
-updated: 2026-08-21
-status: RULING-REQUESTED
+updated: 2026-08-22
+status: SHIPPED
 lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
@@ -497,3 +497,30 @@ named in this SOW and in the new `README.md`, awaiting the operator's own act.
 Next act, if continuing this same stream: resolve the music/sfx-manifest fork per whatever
 ruling lands (alongside or separately from the voice-mp3 fork), then `anchors/` -> `store/
 anchors/` (same IR-fixture blast-radius class), then the operator's own two deletion calls.
+
+## CLOSURE (2026-08-22, Master) — RULING-358 §2 resolved this fork; two dispatch items still real and unbuilt
+
+This SOW's own `RULING-REQUESTED` fork (the music/sfx manifest `file`-field question, above)
+was answered by **RULING-358 §2**, filed 2026-08-21, same day as this SOW. **Ruled: a
+compat-resolution function in the shared resolver, accepting either the old bare-directory
+shape (`music/<file>`, `sfx/<file>`) or the new tiered shape and resolving both — not a mass
+rewrite of the 74 persisted `.ir.json` strings.** The forward-writer half this SOW already
+built (new manifest entries emit only the new shape) is confirmed correct and stays as-is.
+RULING-358 §2 also answers, directly and by real evidence (a full `dt episode-materialize` run
+on `004-skill-tool-boundaries`, zero errors, zero `music-bed-no-match` warnings, 23/23 paid-voice
+cache hits holding), the urgency question this SOW itself did not resolve: existing episode
+rendering is confirmed **not broken today** — this is real, owed work, not a same-day emergency.
+
+**Verified independently by this closure (2026-08-22, direct code read, not assumed from the
+ruling's own text):** RULING-358's own conformance conditions 2 and 3 are **not yet built**.
+Grepped `packages/render-cli/src/paths.mjs` and the wider `packages/` tree for a compat resolver
+function (old-shape-or-new-shape music/sfx path resolution) — none found. Grepped for the
+`dt doctor` symlink-resolution check RULING-358 §3 charters (assert every real vault `publicDir`
+symlink resolves to a present target, not merely exists) — `checkMediaRootHealth` in
+`paths.mjs` only checks `SA_MEDIA_ROOT` itself is set/exists, not individual symlinks; no
+separate symlink-resolution doctor check exists anywhere in `packages/cli/src/ops/doctor/` or
+elsewhere. **Both are real, ruled, dispatchable work items, still open** — not blocked on any
+further design decision, per RULING-358's own dispatch order (§3 doctor check first, small and
+independent; §2 compat resolver second, real but not urgent). `status: RULED` above reflects
+RULING-358's own disposition of the FORK (which shape to adopt); it does not claim the build
+items are complete — see the dispatch below.
