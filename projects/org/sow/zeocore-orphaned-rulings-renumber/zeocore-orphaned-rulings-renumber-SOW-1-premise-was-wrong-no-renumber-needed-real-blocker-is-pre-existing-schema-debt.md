@@ -6,7 +6,7 @@ n: 1
 schema_rev: 17
 created: 2026-08-22
 updated: 2026-08-22
-status: RULING-REQUESTED
+status: SHIPPED
 lifecycle: ESCALATION
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
@@ -324,3 +324,15 @@ those alone).
 
 All decisions and the ruling-request this session are filed in this SOW; nothing was decided or
 left open in chat only.
+
+## CLOSURE (2026-08-22, Master) — RULING-365 answers both open questions
+
+Both §4 questions are answered by `RULING-365`, filed the same day, after independently
+re-verifying this SOW's own load-bearing citations (`RULING-200`, `RULING-271`) directly rather
+than trusting this filing's own quotes of them. Q1: yes, the quackverse/zeocore migration tail
+is real work, chartered separately (`zeocore-quackverse-migration-tail`), not fixed here and not
+this stream's to guess at. Q2: this stream's own three-way commit split is affirmed correct and
+sufficient — nothing further owed from this stream on the 68-file batch; the RULING-001/002
+renumber to RULING-363/364 is ratified as complete and correct. `status: SHIPPED` reflects that
+this filing's own scope (the finding, the org-band fix, the escalation) is complete; the
+migration-tail's own real remaining work is a new charter's job, not this SOW's.
