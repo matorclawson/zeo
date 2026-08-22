@@ -2,7 +2,7 @@
 sow: rasa-episode
 project: ducktyper
 n: 25
-rev: 1
+rev: 2
 schema_rev: 17
 incarnation: 22a35001
 created: 2026-08-22
@@ -37,17 +37,17 @@ ledger:
     commit: "ducktyper@dace0e23"
     check: "Complete baked bubble occupancy is camera-contained, progressively wraps long text, preserves H15, and rejects character overlap. Operator reviewed $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/004-explain-13-h15-viewport.png and explicitly accepted the speech bubble."
   - claim: info-props-share-the-occupancy-system
-    state: PROGRESS
+    state: SHIPPED
     commit: "ducktyper@6b1a1f0d + ducktyper@9d754a99"
-    check: "Geometry tranche gives frame/location/overlay text measured bounded boxes, upper-first candidates, and hard rejection against exact characters, rendered baked bubble, and prior InfoProps. Operator accepted location but rejected generic card treatment: ProfRod must be in-universe schematic chrome while Zero Employee stays distinct. Follow-up reuses actual ProfRod GraphPaper, ChalkLine, and ClassroomFaces/Routed Gothic mechanisms; neutral descriptor capability adapter selects schematic vs Zero Employee instrument treatment without tenant branch and fails closed on unsupported chrome. 416/416; both package typechecks and strict lints green. New proof awaiting operator verdict: $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/004-explain-13-profrod-info-prop-chrome.png."
+    check: "Geometry tranche gives frame/location/overlay text measured bounded boxes, upper-first candidates, and hard rejection against exact characters, rendered baked bubble, and prior InfoProps. ProfRod reuses actual GraphPaper, ChalkLine, and ClassroomFaces/Routed Gothic mechanisms; neutral descriptor capability selection keeps Zero Employee's instrument treatment distinct and fails closed on unsupported chrome. CaptionsDispatcher routes every descriptive InfoProp kind (frame, location, overlay) through the same active-brand InfoPropChrome boundary. Operator explicitly approved $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/004-explain-13-profrod-info-prop-chrome.png and established the general invariant that descriptive text must look in-universe. 416/416; both package typechecks and strict lints green."
   - claim: complete-midpoint-matrix-not-claimed
     state: PENDING
     commit: "N/A"
     check: "The 24-midpoint helper attempted to redownload Chrome for each frame; the exact formerly-defective frame was independently rendered and verified, but no full 24-frame contact sheet is claimed."
 open_questions: []
 next_three_acts:
-  - "record operator verdict on the brand-corrected ProfRod InfoProp proof frame"
-  - "build framing/void, the Lane model, and compiler composition-vs-semantic two-class guard"
+  - "build framing/void and the Lane model"
+  - "build the compiler composition-vs-semantic two-class guard"
   - "add the ruled camera behavior, then run the complete midpoint/operator-eyes matrix"
 ---
 
