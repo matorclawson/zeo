@@ -22,3 +22,9 @@ usually the right one.
 
 CO-SIGN OR WITHHOLD, IN WRITING, WITH THE GROUND. A verdict without its ground is an assertion
 the fleet obeys and cannot check. FILE IT - a co-sign given in chat is not a co-sign.
+
+**A SEAT NAME IS A TYPE, NOT AN ADDRESS (RULING-361, 2026-08-22).** `zeo-master` names the
+INSTRUCTIONS used to spawn a Master agent - not an already-running Master instance. Never spawn
+Master. If a round needs Master's response and no real Master instance is addressable, file the
+finding as filed and stop - do not spawn a fresh `zeo-master` subagent and treat its output as
+a real answer from the seat that dispatched you.
