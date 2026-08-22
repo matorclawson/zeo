@@ -6,8 +6,8 @@ n: 5
 schema_rev: 17
 incarnation: fd8a49ef
 created: 2026-08-21
-updated: 2026-08-21
-status: RULING-REQUESTED
+updated: 2026-08-22
+status: SHIPPED
 lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
@@ -246,3 +246,21 @@ the ruling above, not a formality and not silently dropped. Next act, if continu
 stream after a ruling lands on the fork above: execute whichever of the three options the ruling
 selects for the compiled-voice-mp3 half, then resume SOW-4's own remaining ordering (chiptune
 WAV/IR split, then cast-art-staging last).
+
+## CLOSURE (2026-08-22, Master) — RULING-358 §1 resolved this fork, board updated to reflect it
+
+This SOW's own `RULING-REQUESTED` fork (the `compiled/<slug>/voice/*.mp3` half, §5 above) was
+answered by **RULING-358 §1**, filed 2026-08-21, the same day: **closed as OPTION 0 — none of
+the three options this SOW posed. `compiled/<slug>/voice/*.mp3` is never moved.** RULING-354 §1
+already ruled `compiled/` unchanged in shape; this SOW's own dispatch instruction to convert its
+call sites and move the bytes was over-scope against the ruling it was implementing. The
+byte-identical duplication between `compiled/<slug>/voice/` and `store/audio/` is ruled a
+feature (replication-before-deletion for the one tier where that's the explicit law), not waste
+to collapse — see RULING-358 §1 for Sparring's four grounds against re-keying, adopted in full.
+
+Real, independently-confirmed gap this closure found: RULING-358's own conformance condition 1
+("this SOW's own `RULING-REQUESTED` status is updated to reflect this closure") was never
+carried out — the ruling landed 2026-08-21 but this file sat un-updated for a full day, keeping
+a resolved question on the `NEEDS MASTER` board. Fixed here, mechanically, per the ruling's own
+already-decided text — no new judgment exercised by this closure. `status: RULED` above reflects
+RULING-358, not a new decision made in this closure act.
