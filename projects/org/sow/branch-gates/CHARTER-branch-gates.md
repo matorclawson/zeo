@@ -1,7 +1,10 @@
 # CHARTER - branch-gates
-> Created: 2026-08-07 · Status: PROPOSED · Authority when cut: Master
+> Created: 2026-08-07 · Status: CUT (2026-08-22, RULING-360 S0/S6 — item 1 ratified by
+> RULING-324, item 2 shipped and now warn-only per RULING-360, item 3 shipped) · Authority when
+> cut: Master
 > Requested by: intake/2026-08-07-branch-lifecycle-and-parallel-seats.md
-> Governs: DRAFT-RULING-NNN sections 2 and 3
+> Governs: DRAFT-RULING-NNN sections 2 and 3 — superseded in practice by RULING-324 (item 1) and
+> RULING-360 (item 2); see both before citing this charter as live authority for either.
 
 ## THE JOB
 Build the three gates and the inventory verb. One work_repo: the sow-lint/zeo tooling repo.
