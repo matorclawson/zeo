@@ -3,8 +3,19 @@ intake: 2026-08-22-codex-relay-architecture-external-review
 project: org
 genre: intake
 created: 2026-08-22
-status: OPEN
+status: PROMOTED
+converted_to: ruling/RULING-361-codex-relay-architecture-scoped-doctrine-fix-now-minimal-relay-deferred-mcp-later.md
 ---
+
+CLOSED (2026-08-22, Master): this intake's own `DONE WHEN` -- "a Master ruling
+exists (Sparring-reviewed...) naming which of the 13 proposed changes this org
+adopts, in what phase order, and which it declines" -- is satisfied in full by
+`RULING-361`, filed the same day via
+`projects/org/sow/codex-relay-architecture/CHARTER-codex-relay-architecture.md`
+and `codex-relay-architecture-SOW-01-recon-verification-design-filing-comparing.md`
+(the real, live-behaviorally-verified recon this intake's own `DONE WHEN`
+required before any ruling). Sparring's review preceded the ruling, per this
+intake's own stated bar. No further action owed on this filing.
 WHAT: an external Codex session, asked to review this org's real Codex
 integration (main@e51bc74cefed42bdf6d082b9d24f19c7186b5d2f, citing the real
 `codex-agents/*.toml` personas, `scaffold.py`, and `docs/codex-swap.md`),
