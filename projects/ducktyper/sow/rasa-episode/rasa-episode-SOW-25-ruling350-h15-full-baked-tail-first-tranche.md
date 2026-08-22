@@ -15,7 +15,7 @@ work_worktree: /private/tmp/ducktyper-work-session-20260822
 branch: codex/2026-08-22-session
 last_host: rodbot
 last_head_sow_repo: self
-last_head_work_repo: 6b1a1f0d
+last_head_work_repo: 9d754a99
 requested_by: "RULING-350 item 1, dispatched by Ducktyper Master on 2026-08-22"
 resolved_by: "ruling: RULING-350"
 status: PROGRESS
@@ -37,16 +37,16 @@ ledger:
     commit: "ducktyper@dace0e23"
     check: "Complete baked bubble occupancy is camera-contained, progressively wraps long text, preserves H15, and rejects character overlap. Operator reviewed $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/004-explain-13-h15-viewport.png and explicitly accepted the speech bubble."
   - claim: info-props-share-the-occupancy-system
-    state: SHIPPED
-    commit: "ducktyper@6b1a1f0d"
-    check: "Frame/location/overlay text receives measured bounded boxes, deterministic upper-first candidates, and hard collision rejection against exact character boxes, the rendered baked bubble, and earlier InfoProps; exhaustion fails visibly. Real proof places LATER THAT AFTERNOON in the empty upper-left at $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/004-explain-13-info-prop-occupancy.png. comic-primitives 413/413; both packages typecheck and strict lint green."
+    state: PROGRESS
+    commit: "ducktyper@6b1a1f0d + ducktyper@9d754a99"
+    check: "Geometry tranche gives frame/location/overlay text measured bounded boxes, upper-first candidates, and hard rejection against exact characters, rendered baked bubble, and prior InfoProps. Operator accepted location but rejected generic card treatment: ProfRod must be in-universe schematic chrome while Zero Employee stays distinct. Follow-up reuses actual ProfRod GraphPaper, ChalkLine, and ClassroomFaces/Routed Gothic mechanisms; neutral descriptor capability adapter selects schematic vs Zero Employee instrument treatment without tenant branch and fails closed on unsupported chrome. 416/416; both package typechecks and strict lints green. New proof awaiting operator verdict: $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/004-explain-13-profrod-info-prop-chrome.png."
   - claim: complete-midpoint-matrix-not-claimed
     state: PENDING
     commit: "N/A"
     check: "The 24-midpoint helper attempted to redownload Chrome for each frame; the exact formerly-defective frame was independently rendered and verified, but no full 24-frame contact sheet is claimed."
 open_questions: []
 next_three_acts:
-  - "record operator verdict on the corrected InfoProp proof frame"
+  - "record operator verdict on the brand-corrected ProfRod InfoProp proof frame"
   - "build framing/void, the Lane model, and compiler composition-vs-semantic two-class guard"
   - "add the ruled camera behavior, then run the complete midpoint/operator-eyes matrix"
 ---

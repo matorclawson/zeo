@@ -15,7 +15,7 @@ work_worktree: /private/tmp/ducktyper-work-session-20260822
 branch: codex/2026-08-22-session
 last_host: rodbot
 last_head_sow_repo: self
-last_head_work_repo: 3cdee2a5
+last_head_work_repo: 56a4e331
 requested_by: "RULING-349, dispatched by Ducktyper Master on 2026-08-22"
 resolved_by: "ruling: RULING-349"
 status: PROGRESS
@@ -33,9 +33,9 @@ ledger:
     commit: "ducktyper@7ee4e123"
     check: "107-entry reachable-registry sheet reviewed by operator: every entry offCast=false. Ten Quackster action/emotion variants remain correctly labelled placeholders because they reuse default art and require dedicated variants."
   - claim: footer-row-measured-and-edge-clipping-removed
-    state: SHIPPED
-    commit: "ducktyper@37fddf76 + ducktyper@3cdee2a5"
-    check: "First tranche removed edge clipping; operator then corrected the product contract: larger mobile type, animated belt, and all networks required. Follow-up declares Instagram, TikTok, X, YouTube, LinkedIn, Bluesky, Telegram, Threads, Substack plus website; implements icon totality and a contained 180-frame travelling pulse with 26/31px 9x16 sizing. HUD 144/144 tests and typecheck green. Real proof: $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/hud-footer-profrod-all-socials-frame90.png."
+    state: PROGRESS
+    commit: "ducktyper@37fddf76 + ducktyper@3cdee2a5 + ducktyper@56a4e331"
+    check: "First tranche removed edge clipping. Operator rejected the second icon-field/pulse design as confusing and restored the promotional watermark grammar: an animated sequence of complete [platform logo][brand-declared handle] pairs, website [globe][domain]. Third tranche cycles all ten ProfRod items with fully-held centered states, contained +/-8px crossfade, modulo last-to-first seam, 28px/34px mobile sizing; no tenant literals in engine. HUD 143/143 and typecheck green. New proof awaiting operator verdict: $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/hud-footer-profrod-paired-watermarks-contact-sheet.png."
   - claim: full-hud-render-orchestrator-has-independent-output-defect
     state: FINDING
     commit: "N/A"

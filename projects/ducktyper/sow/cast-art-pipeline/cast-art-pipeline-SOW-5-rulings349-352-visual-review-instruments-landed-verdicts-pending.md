@@ -15,7 +15,7 @@ work_worktree: /private/tmp/ducktyper-work-session-20260822
 branch: codex/2026-08-22-session
 last_host: rodbot
 last_head_sow_repo: self
-last_head_work_repo: 9efb69b5
+last_head_work_repo: 5bff9777
 requested_by: "RULING-349 item 0 and RULING-352, dispatched by Ducktyper Master on 2026-08-22"
 resolved_by: "ruling: RULING-352"
 status: PROGRESS
@@ -40,13 +40,17 @@ ledger:
     state: SHIPPED
     commit: "ducktyper@9efb69b5"
     check: "Separate ProfRod, Mator, and Quackster identity profiles combine with a shared flat-2D sticker house style and action-only substitution; dedicated negative prompts, model-aware prompt limits, and transparent SVG reference rasterization land before network calls. Mator and Quackster asymmetry/orientation invariants are explicit rather than inferred from ProfRod. cast-art 61/61, typecheck, strict lint, and diff-check green."
-  - claim: first-style-locked-paid-pair-staged-not-promoted
-    state: PROGRESS
+  - claim: first-style-locked-paid-pair-rejected-not-promoted
+    state: FINDING
     commit: "media staging keys 1058fd4e and 1ac5532f"
-    check: "One ProfRod tipping-hat and one Quackster shocked candidate generated with live Recraft credentials and rendered beside three canonicals at $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/r352-style-lock-new-candidates.png. Both remain staged; SAME HAND verdicts are null pending operator review."
+    check: "One ProfRod tipping-hat and one Quackster shocked candidate generated with live Recraft credentials and rendered beside canonicals at $SA_MEDIA_ROOT/tmp/ducktyper-master-session-20260822/r352-style-lock-new-candidates.png. Operator rejected both SAME HAND=false: ProfRod invented a moustache and wrong sweater lettering/font with palette/style drift; Quackster improved slightly but still failed exact style/color fidelity. Both verdicts are recorded reviewer=operator; neither promoted."
+  - claim: recraft-identity-drift-root-cause-and-fail-closed-correction
+    state: SHIPPED
+    commit: "ducktyper@5bff9777"
+    check: "No further paid calls. Trace proved ProfRod used a pose asset rather than registry default; Quackster used default; each request attached one reference and review-sheet canonicals were never provider inputs. The accepted V4.1/.35/no-style path empirically drifted and returned fully opaque output. ProfRod palette delta 15.39 failed band 8; Quackster delta 7.04 passed despite operator style rejection, proving palette alone insufficient; edge density also drifted. Adapter now fails closed on exactly one registry default.svg, canonical path/hash provenance, multipart image part (no image_url/images), recraftv3 raster, strength <=0.2, and transparent output. Focused 17/17, typecheck, strict lint, diff-check green."
 open_questions: []
 next_three_acts:
-  - "operator records SAME HAND Y/N for the new ProfRod tipping-hat and Quackster shocked pair"
+  - "operator decides whether to authorize one corrected V3/multipart/default.svg/strength<=0.2 paid proof after reviewing this root-cause record"
   - "operator supplies exact action blocks for the nine remaining Quackster placeholders; do not infer them from variant names"
   - "generate and review remaining variants; promote only candidates receiving operator SAME HAND=true"
 ---
