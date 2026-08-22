@@ -18,9 +18,9 @@ work_worktree: /private/tmp/ducktyper-work-session-20260822
 branch: codex/2026-08-22-session
 last_host: rodbot
 last_head_sow_repo: (this file's own commit)
-last_head_work_repo: 5684abc1
+last_head_work_repo: d9c44d4a
 resolved_by: "ruling: RULING-358"
-done_when: "RULING-358's two chartered tails are built and verified: dt doctor reports dangling publicDir vault links with the exact repair command, and persisted pre-restructure music/sfx paths resolve at both Node preflight and Remotion browser boundaries with an observable migration warning -> ACHIEVED; see ledger."
+done_when: "RULING-358's two chartered tails are built and verified: dt doctor reports dangling publicDir vault links with the exact repair command, persisted pre-restructure music/sfx paths resolve at both Node preflight and Remotion browser boundaries with an observable migration warning, and a whole-system recheck routes cast-art staging to the real post-restructure directory -> ACHIEVED; see ledger."
 restaufwand: "No engineering work remains under RULING-358. Operator-owned cleanup remains deliberately outside this closeout: delete viz-harness/, delete test-fixtures/test-video-1s.mp4, and decide the home of archives/."
 ledger:
   - claim: doctor-vault-link-tail-closed-with-exact-remediation
@@ -66,6 +66,20 @@ ledger:
       970-fixture-sfx-package-resolve IR and real $SA_MEDIA_ROOT bytes emitted the migration
       warnings, found 4/4 required voice files and 3/3 optional music/SFX files, and exited 0.
     gate: "npm test --workspace=@sa/render-remotion (7/7); typecheck and lint:ci clean; real 970 IR preflight exit 0; full npx dt verify"
+  - claim: post-closeout-whole-system-recheck-caught-and-fixed-cast-art-stale-path
+    state: SHIPPED
+    commit: "ducktyper@d9c44d4a"
+    check: >-
+      After the first closeout commit, the next stream's direct read found
+      packages/cast-art-pipeline/src/core/stagingPath.ts still returned the retired
+      $SA_MEDIA_ROOT/cast-art-staging path even though real bytes had moved to
+      $SA_MEDIA_ROOT/cast-art/staging. Its own tests encoded the stale path and therefore
+      passed falsely. Fixed stagingRoot() to route through @sa/render-cli's shared
+      castArtStagingDir(), updated Track 1/2 cache tests and documentation, and proved the
+      resolved path against the real public/media target: /Users/rodbot/Documents/SA_Media/
+      cast-art/staging exists. This corrects SOW-6's inaccurate claim that ducktyper@02e988b7
+      had already converted this call site; direct `git show` proves it had not.
+    gate: "@sa/cast-art-pipeline 45/45 tests; package typecheck and lint:ci clean; real resolved path exists"
   - claim: full-repository-gate-green
     state: SHIPPED
     commit: "ducktyper@5684abc1"
@@ -85,12 +99,14 @@ carry_forward:
 
 # SA_Media restructure SOW-7 — RULING-358 tails closeout
 
-RULING-358 is behaviorally complete at `ducktyper@5684abc1`. This closeout does not inflate a
+RULING-358 is behaviorally complete across `ducktyper@5684abc1` and the corrective
+`ducktyper@d9c44d4a`. This closeout does not inflate a
 pre-existing partial feature into new work: the vault-link checker was already present, and
 the session fixed its real remaining fonts-remediation defect. The music/SFX tail was absent
 and is now built across the full consumer path—filesystem resolution, render preflight, and
 Remotion's public URL boundary—with regression tests and a successful real-fixture read against
-the restructured vault.
+the restructured vault. A subsequent cross-stream read also caught and corrected one stale
+cast-art staging resolver that the prior SOW had incorrectly reported as converted.
 
 The operator-owned deletions and archives placement remain explicit decisions, but gate no
 engineering and are not restaufwand under RULING-358.
