@@ -512,15 +512,28 @@ cache hits holding), the urgency question this SOW itself did not resolve: exist
 rendering is confirmed **not broken today** — this is real, owed work, not a same-day emergency.
 
 **Verified independently by this closure (2026-08-22, direct code read, not assumed from the
-ruling's own text):** RULING-358's own conformance conditions 2 and 3 are **not yet built**.
-Grepped `packages/render-cli/src/paths.mjs` and the wider `packages/` tree for a compat resolver
-function (old-shape-or-new-shape music/sfx path resolution) — none found. Grepped for the
-`dt doctor` symlink-resolution check RULING-358 §3 charters (assert every real vault `publicDir`
-symlink resolves to a present target, not merely exists) — `checkMediaRootHealth` in
-`paths.mjs` only checks `SA_MEDIA_ROOT` itself is set/exists, not individual symlinks; no
-separate symlink-resolution doctor check exists anywhere in `packages/cli/src/ops/doctor/` or
-elsewhere. **Both are real, ruled, dispatchable work items, still open** — not blocked on any
-further design decision, per RULING-358's own dispatch order (§3 doctor check first, small and
-independent; §2 compat resolver second, real but not urgent). `status: RULED` above reflects
-RULING-358's own disposition of the FORK (which shape to adopt); it does not claim the build
-items are complete — see the dispatch below.
+ruling's own text):** RULING-358's own conformance condition 2 (the music/sfx compat resolver)
+is **not yet built** — grepped `packages/render-cli/src/paths.mjs` and the wider `packages/`
+tree for a compat resolver function (old-shape-or-new-shape music/sfx path resolution), none
+found. Real, ruled, dispatchable work, not blocked on any further design decision.
+
+**CORRECTION (2026-08-22, later same day, this closure's own prior paragraph was wrong):**
+RULING-358's condition 3 (the `dt doctor` symlink-resolution check) was reported above as
+"not yet built" based on a grep of `packages/cli/src/ops/doctor/`, which holds only
+`preflight.mjs` — that grep missed the real mechanism. A dispatched stream
+(`sa-media-doctor-symlink-check`) found and confirmed, live, that a real symlink-resolution
+`dt doctor` check already existed, landed in `ducktyper@2df3e512` ("Harden vault publicDir
+linking and doctor fail-closed checks") **2026-08-19 — two days before RULING-358 itself was
+even filed** — wired through `packages/cli/src/commands/meta.ts`'s `doctorHandler` ->
+`pushVaultLinkChecks` -> `checkVaultLink` in `packages/cli/src/ops/media/vault-links.ts`, a
+different file than either this closure's or RULING-358's own text pointed at. Verified live
+this session: `dt doctor` run against the real `$SA_MEDIA_ROOT` caught 3 genuinely-dangling
+symlinks (stale post-migration), each naming the correct `dt link-media` remediation —
+production evidence the mechanism already works, not a fixture claim. The stream added the
+one real gap that DID exist (no test exercised the doctor-command integration seam itself,
+only its underlying primitives) — `packages/cli/tests/doctor-vault-links.test.ts`, 3 tests,
+teeth proven per RULING-358's own Acceptance language. RULING-358's condition 3 is therefore
+**already met**, not still open — see `sa-media-doctor-symlink-check-SOW-1` (org corpus) and
+`ducktyper@268511a9` for the full record. `status: RULED` above reflects RULING-358's own
+disposition of the FORK (which shape to adopt); condition 2 (compat resolver) remains real,
+dispatchable work — see the dispatch below, now scoped to condition 2 alone.
