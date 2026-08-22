@@ -2,7 +2,7 @@
 sow: cast-art-pipeline
 project: ducktyper
 n: 5
-rev: 1
+rev: 2
 schema_rev: 17
 incarnation: 22a35201
 created: 2026-08-22
@@ -15,7 +15,7 @@ work_worktree: /private/tmp/ducktyper-work-session-20260822
 branch: codex/2026-08-22-session
 last_host: rodbot
 last_head_sow_repo: self
-last_head_work_repo: 5bff9777
+last_head_work_repo: 964f7247
 requested_by: "RULING-349 item 0 and RULING-352, dispatched by Ducktyper Master on 2026-08-22"
 resolved_by: "ruling: RULING-352"
 status: PROGRESS
@@ -48,9 +48,13 @@ ledger:
     state: SHIPPED
     commit: "ducktyper@5bff9777"
     check: "No further paid calls. Trace proved ProfRod used a pose asset rather than registry default; Quackster used default; each request attached one reference and review-sheet canonicals were never provider inputs. The accepted V4.1/.35/no-style path empirically drifted and returned fully opaque output. ProfRod palette delta 15.39 failed band 8; Quackster delta 7.04 passed despite operator style rejection, proving palette alone insufficient; edge density also drifted. Adapter now fails closed on exactly one registry default.svg, canonical path/hash provenance, multipart image part (no image_url/images), recraftv3 raster, strength <=0.2, and transparent output. Focused 17/17, typecheck, strict lint, diff-check green."
+  - claim: canonical-only-v3-proof-rejected-on-alpha-before-staging
+    state: FINDING
+    commit: "ducktyper@964f7247"
+    check: "Operator authorized one corrected proof with one example only. The request attached exactly packages/assets/src/assets/quackster/default.svg, n=1, recraftv3, multipart image, strength 0.2, and no multi-image style set. One paid provider call completed, but the provider returned an opaque image; the fail-closed alpha gate refused to stage it, so there is no reviewable candidate and no promotion. No second paid call was made. The same commit compacts the V3 prompt beneath its 1000-byte hard limit and removes two erroneous ProfRod invariants before any ProfRod retry: moustache and the action-specific fedora; the protected sweater mark is now canonical `Rod`. cast-art 62/62, typecheck, strict lint, and diff-check green."
 open_questions: []
 next_three_acts:
-  - "operator decides whether to authorize one corrected V3/multipart/default.svg/strength<=0.2 paid proof after reviewing this root-cause record"
+  - "decide a separately reviewed alpha strategy before another paid call: provider-native background removal/post-process, or retain an opaque diagnostic solely for SAME HAND review; do not weaken the promotion gate silently"
   - "operator supplies exact action blocks for the nine remaining Quackster placeholders; do not infer them from variant names"
   - "generate and review remaining variants; promote only candidates receiving operator SAME HAND=true"
 ---
