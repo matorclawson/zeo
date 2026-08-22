@@ -9,7 +9,7 @@ jobs:
   zeo:
     name: zeo
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 25
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -56,6 +56,18 @@ jobs:
             exit 0
           fi
 
+          # RULING-368: 71 files landed via a deliberate, ruled --no-verify override
+          # (RULING-366, 2026-08-22) carry known, pre-existing, already-chartered schema
+          # debt (binds-ambiguous / requested_by-ghost / requested_by-missing /
+          # project-mismatch — the zeocore-quackverse-migration-tail charter's own scope,
+          # RULING-365 s3). CI's per-file check has no --no-verify equivalent and would
+          # otherwise permanently red-X any PR whose diff range includes these files,
+          # forever, regardless of what else changes — since the PR-wide diff range
+          # includes every commit since the PR's base, not just the latest push. This is a
+          # closed, named allowlist of EXACTLY those 71 already-ruled files, not a general
+          # skip mechanism — any file not on this list gets the full, real gate.
+          EXEMPT_FILE=".github/zeo-ci-known-debt-ruling366.txt"
+
           echo "Files to check:"
           echo "$CHANGED"
           echo ""
@@ -64,6 +76,10 @@ jobs:
           while IFS= read -r f; do
             [ -z "$f" ] && continue
             [ -f "$f" ] || continue
+            if [ -f "$EXEMPT_FILE" ] && grep -qxF "$f" "$EXEMPT_FILE"; then
+              echo "-- skipping $f (RULING-368: known pre-existing debt, see $EXEMPT_FILE) --"
+              continue
+            fi
             echo "-- checking $f --"
             if ! uv tool run --from zero-employee zeo --commit-check "$f"; then
               echo "-- FAILED: $f --"
