@@ -2,7 +2,7 @@
 sow: rasa-episode
 project: ducktyper
 n: 25
-rev: 2
+rev: 3
 schema_rev: 17
 incarnation: 22a35001
 created: 2026-08-22
@@ -15,7 +15,7 @@ work_worktree: /private/tmp/ducktyper-work-session-20260822
 branch: codex/2026-08-22-session
 last_host: rodbot
 last_head_sow_repo: self
-last_head_work_repo: 9d754a99
+last_head_work_repo: 50db64fd
 requested_by: "RULING-350 item 1, dispatched by Ducktyper Master on 2026-08-22"
 resolved_by: "ruling: RULING-350"
 status: PROGRESS
@@ -44,10 +44,14 @@ ledger:
     state: PENDING
     commit: "N/A"
     check: "The 24-midpoint helper attempted to redownload Chrome for each frame; the exact formerly-defective frame was independently rendered and verified, but no full 24-frame contact sheet is claimed."
+  - claim: analogous-descriptive-overlays-share-in-universe-chrome
+    state: SHIPPED
+    commit: "ducktyper@50db64fd"
+    check: "Audit proved all true InfoProps already route through InfoPropChrome, then identified the closest duplicate descriptive family: location-card, tagline, badge-row, and sidebar title. Those four paths now share the same capability-selected ProfRod schematic / Zero Employee instrument surface through the comic-episodes brand boundary; notation, dialogue, and source-card art retain their separate vocabularies. episode-visuals 558/558, both package typechecks and strict lints green. A real ProfRod 906 midpoint attempt was stopped because the helper redownloaded Chrome once per frame; no visual approval is claimed for this follow-up tranche."
 open_questions: []
 next_three_acts:
-  - "build framing/void and the Lane model"
-  - "build the compiler composition-vs-semantic two-class guard"
+  - "repair or bypass the per-frame Chrome redownload defect and obtain operator eyes on the new 906 descriptive-overlay family"
+  - "build framing/void, the Lane model, and the compiler composition-vs-semantic two-class guard"
   - "add the ruled camera behavior, then run the complete midpoint/operator-eyes matrix"
 ---
 
