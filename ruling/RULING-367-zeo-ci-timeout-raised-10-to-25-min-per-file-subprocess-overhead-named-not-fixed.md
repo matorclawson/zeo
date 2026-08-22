@@ -1,48 +1,63 @@
 ---
 ruling: "367"
 title: "zeo CI's per-file commit-check loop genuinely, reproducibly exceeded its own 10-minute
-  timeout TWICE in a row on the same PR (74 changed files, one uv tool run subprocess per
-  file) -- not a runner fluke. [AMENDED 2026-08-22 on Sparring's own catch: this title
-  originally, falsely, claimed THREE identical timeouts. The real count is two genuine
-  timeouts plus one run Master manually cancelled and mischaracterized as a third timeout --
-  corrected throughout, see s0 and channel audit.] timeout-minutes raised 10 -> 25 as an
-  immediate, cheap unblock, still justified on the honest 2-timeout-plus-local-observation
-  evidence. The real inefficiency (a fresh Python/zeo-corpus-reload subprocess per changed
-  file, rather than one process checking all changed files) is named as a real follow-up,
-  NOT fixed here -- this ruling buys headroom, it does not address the root cause."
+  timeout THREE times on the same PR (74 changed files, one uv tool run subprocess per file)
+  -- not a runner fluke. [TWICE-AMENDED 2026-08-22: the first amendment (on Sparring's own
+  catch) wrongly reduced this to 'two genuine timeouts' -- both Sparring's first review and
+  Master's own follow-up check had read only the LATEST ATTEMPT of run 32592291086 via plain
+  `gh run view` (no --attempt flag), which silently hides earlier attempts. `gh run view
+  32592291086 --attempt 1` (independently confirmed by Sparring's second review, then by
+  Master via the raw GitHub API) shows a genuine 10m15s timeout under that same run ID --
+  Master's later `gh run rerun` created Attempt #2 of the SAME run, which is the 13s
+  manually-cancelled run both reviews saw and mistook for the whole story. Real count: 3
+  genuine timeouts (10m11s / 10m17s / 10m15s, three distinct head SHAs) plus one
+  manually-cancelled RETRY ATTEMPT of the third run, not a fourth independent run. See s0.]
+  timeout-minutes raised 10 -> 25 as an immediate, cheap unblock -- stronger, not weaker, on
+  the true 3-timeout count. The real inefficiency (a fresh Python/zeo-corpus-reload subprocess
+  per changed file, rather than one process checking all changed files) is named as a real
+  follow-up, NOT fixed here -- this ruling buys headroom, it does not address the root cause."
 authority: master
 scope: org
 status: ACTIVE
 supersedes:
-requested_by: "PR #27 (rodriveracom/org-zeroemployeeorg) blocked on CI: 2 genuine timeouts
-  (runs 32591743888 at 10m11s, 32592152386 at 10m17s, both annotated 'The job has exceeded
-  the maximum execution time of 10m0s') plus a 3rd run (32592291086) that Master manually
-  cancelled via gh run cancel after re-triggering it, and then mischaracterized in this
-  ruling's first draft as a third genuine timeout -- corrected here, see channel audit --
-  while Master was waiting to merge a legitimately large, already-Sparring-approved catch-up
-  commit"
+requested_by: "PR #27 (rodriveracom/org-zeroemployeeorg) blocked on CI: 3 genuine timeouts
+  (runs 32591743888 at 10m11s, 32592152386 at 10m17s, and 32592291086 ATTEMPT 1 at 10m15s --
+  all three annotated 'The job has exceeded the maximum execution time of 10m0s'), the third
+  of which Master then manually re-ran (creating Attempt 2 of the SAME run, 13s, cancelled by
+  Master) and misread -- via plain `gh run view` with no --attempt flag -- as the whole story
+  for that run ID, in two separate drafts of this ruling before the real Attempt 1 timeout was
+  found. While Master was waiting to merge a legitimately large, already-Sparring-approved
+  catch-up commit."
 created: 2026-08-22
 updated: 2026-08-22
 landing_commit: self
-conformance: "(1) confirmed via gh run view that 2 of 3 runs (32591743888, 32592152386)
-  genuinely failed on the identical timeout annotation. [AMENDED 2026-08-22 on Sparring's
-  own catch: this clause originally, falsely, claimed all 3 runs showed the identical
-  timeout annotation and that this 'ruled out runner variance by observing the SAME outcome
-  3 times.' The real third run, 32592291086, ran 13 seconds and was annotated 'The run was
-  canceled by @matorclawson' -- Master's own manual gh run cancel of a rerun, not a timeout,
-  independently re-verified via gh run view before this correction was written.] 2 genuine
-  timeouts, plus the ~7-minute local observation in (2), is still real evidence the workload
-  genuinely exceeds 10 minutes -- the substantive conclusion survives on the honest count,
-  the runner-variance framing does not and is removed. (2) confirmed the real diff range
-  (git diff --name-only --diff-filter=ACM <base>...<head> -- | grep sow/ruling) is 74 files,
-  consistent with a per-file uv tool run subprocess loop (zeo.yml step 'Per-file
-  commit-check') plausibly exceeding 10 minutes on a shared GitHub Actions runner, given the
-  same check took ~7 minutes locally on this session's own machine for a near-identical file
-  count. (3) timeout-minutes raised to 25 -- generous headroom over the observed ~10+ minute
-  real cost, not a minimal bump, since this class of large catch-up PR (rare but real, as
-  this session itself produced one) should not need a second ruling next time it recurs."
+conformance: "(1) confirmed via gh run view --attempt 1/2 and the raw GitHub API
+  (repos/.../actions/runs/32592291086/attempts/{1,2}) that all 3 runs genuinely timed out:
+  32591743888 (10m11s), 32592152386 (10m17s), and 32592291086's Attempt 1 (10m15s) -- all
+  three carrying the identical 'exceeded the maximum execution time of 10m0s' annotation.
+  [TWICE-AMENDED 2026-08-22: an intermediate draft of this clause wrongly said only 2 of 3
+  timed out, because both Sparring's first review and Master's own follow-up check read
+  32592291086 via plain `gh run view` (no --attempt flag) -- which shows only the LATEST
+  attempt -- and so both independently saw only Attempt 2 (Master's own 13s manual-cancel
+  rerun) and mistook it for that run's entire history. Sparring's SECOND review caught this
+  by checking --attempt explicitly; Master independently re-verified via the raw API (attempt
+  1: cancelled/completed at 18:57:46Z-ish per job timing, attempt 2: cancelled/completed
+  starting 19:10:35Z) before writing this second correction -- not taken on Sparring's word
+  alone, same discipline as the first correction, which is exactly what caught that the FIRST
+  correction was itself wrong.] 3 genuine timeouts, plus the ~7-minute local observation in
+  (2), is strong, honest evidence the workload genuinely and repeatedly exceeds 10 minutes.
+  (2) confirmed the real diff range (git diff --name-only --diff-filter=ACM <base>...<head>
+  -- | grep sow/ruling) is 74 files, consistent with a per-file uv tool run subprocess loop
+  (zeo.yml step 'Per-file commit-check') plausibly exceeding 10 minutes on a shared GitHub
+  Actions runner, given the same check took ~7 minutes locally on this session's own machine
+  for a near-identical file count. (3) timeout-minutes raised to 25 -- generous headroom over
+  the observed ~10+ minute real cost, not a minimal bump, since this class of large catch-up
+  PR (rare but real, as this session itself produced one) should not need a second ruling
+  next time it recurs."
 check: "PR #27's zeo CI check completes with a real conclusion (success or failure), not
-  cancelled-on-timeout, after this ruling's commit is included in the PR"
+  cancelled-on-timeout, after this ruling's commit is included in the PR; `gh run view <id>
+  --attempt <n>` (not the bare, latest-attempt-only form) is the correct verification command
+  for any future reader checking a run that may have been re-triggered"
 gate: "n/a -- CI config change, not corpus content; zeo --commit-check on this ruling itself
   and no corpus-content check applies to .github/workflows/zeo.yml"
 cosign: "org-scope but a small, mechanical infra fix (one integer, in a file this session
@@ -55,43 +70,66 @@ binds-class: stream
 genre: ruling
 ---
 
-# RULING-367 — the CI timeout was real, twice, not a fluke; raised with headroom, root cause named not fixed
+# RULING-367 — the CI timeout was real, three times, not a fluke; raised with headroom, root cause named not fixed
 
-## 0 — what happened, and a correction to this ruling's own first draft
+## 0 — what happened, including two rounds of this ruling's own self-correction, both real, both worth reading
 
-PR #27's `zeo` CI check genuinely timed out twice — `32591743888` (10m11s) and `32592152386`
-(10m17s), both cancelled with the identical GitHub Actions annotation *"The job has exceeded
-the maximum execution time of 10m0s."* Not a flaky test, not a real `zeo --commit-check`
-rejection (no such output ever appeared in either run — the job never got far enough to print
-one).
+PR #27's `zeo` CI check genuinely timed out three times: `32591743888` (10m11s),
+`32592152386` (10m17s), and `32592291086`'s own **Attempt 1** (10m15s) — all three cancelled
+with the identical GitHub Actions annotation *"The job has exceeded the maximum execution time
+of 10m0s."* Not a flaky test, not a real `zeo --commit-check` rejection (no such output ever
+appeared in any of the three — the job never got far enough to print one).
 
-**This ruling's first draft additionally claimed a third identical timeout, `32592291086`, and
-used "three consecutive identical timeouts" as evidence ruling out runner variance. That claim
-was false, caught by Sparring's own independent re-verification, and confirmed false by
-Master's own follow-up check before writing this correction.** The real history of that third
-run: Master re-triggered the already-cancelled `32592291086` via `gh run rerun` to see if a
-retry would clear on its own, then — on realizing a fixed 10-minute cap would very likely fail
-the same way a fourth time regardless of retry — manually cancelled it via `gh run cancel`
-about 80 seconds before pushing the actual fix (commit `54777dc`). That run's real annotation
-is *"The run was canceled by @matorclawson,"* at 13 seconds elapsed — not a timeout, and not
-independent evidence of anything. Writing "three consecutive identical timeouts" in the first
-draft was not a rounding error; it stated something as directly observed (`gh run view`) that
-a direct read of that same run's own output contradicts. Two genuine timeouts, plus the ~7
-minute local observation in §1, remain real and sufficient grounds for this ruling's
-substance — but the "ruled out runner variance by observing the SAME outcome 3 times" framing
-is retracted, not merely softened, because it was never true.
+**This ruling went through two rounds of correction, and both are worth reading in full,
+because the second correction is not "back to the original claim" — it identifies the actual
+mechanism that fooled two independent reviewers the same way.**
+
+*Round 1:* the first draft correctly identified `32592291086` as a timeout, but Master had, in
+the course of investigating, also manually run `gh run rerun` on that already-cancelled run
+(to see whether a retry would clear on its own) and then `gh run cancel` on the resulting retry
+(on realizing a fixed 10-minute cap would very likely fail the same way again regardless).
+Sparring's first review checked `32592291086` via a plain `gh run view <id>` — which, with no
+`--attempt` flag, shows **only the most recent attempt** — and correctly found that the most
+recent attempt was Master's own 13-second manual cancellation, not a timeout. Sparring reported
+this as a real defect; Master independently re-ran the same plain `gh run view <id>` command,
+saw the identical output, and — without realizing a *second* attempt existed under that same
+run ID — agreed the "third timeout" claim was false and rewrote the ruling to say 2 genuine
+timeouts. **This first correction was itself wrong**, in a way neither seat caught, because
+both used the same tool invocation that hides earlier attempts.
+
+*Round 2:* Sparring's second review (re-checking the corrected ruling) used `gh run view <id>
+--attempt 1` explicitly, and found the real Attempt 1 of `32592291086` — a genuine 10m15s
+timeout, distinct from the Attempt 2 (the manual cancel) both prior checks had seen. Master
+independently re-verified this via the raw GitHub API
+(`repos/.../actions/runs/32592291086/attempts/1` and `/attempts/2`) before writing this second
+correction, confirming both attempts' real conclusions directly rather than trusting Sparring's
+report alone — the same discipline applied to the first correction, which is exactly what
+surfaced that the first correction needed a correction.
+
+**The real, load-bearing lesson, stated plainly rather than buried in the count**: `gh run
+view <run-id>` alone is not sufficient to establish a run's outcome once that run has been
+re-triggered — it silently shows only the latest attempt. Any future check of a GitHub Actions
+run that might have been rerun should use `--attempt <n>` (or the raw API) to see every
+attempt, not just the most recent. Two independent reviewers, using the corpus's own two-account
+mechanism specifically to catch each other's errors, both made this exact same tool-usage
+mistake on the same run — worth naming as a real gap in this session's own verification habits,
+not just in the CI numbers.
+
+Three genuine timeouts, plus the ~7-minute local observation in §1, is strong, honest evidence
+the workload genuinely and repeatedly exceeds 10 minutes — stronger than either corrected draft
+in between.
 
 ## 1 — RULED: the real cause is workload size against a fixed-cost-per-file loop, not a bug in what's being checked
 
 `.github/workflows/zeo.yml`'s "Per-file commit-check" step runs `uv tool run --from
 zero-employee zeo --commit-check "$f"` once per changed `sow/`/`ruling/` file in the PR's diff
 range. This PR's diff range against its base (`git diff --name-only --diff-filter=ACM
-2500053...1336784`, the head at the time of the second timeout) is 74 files — a legitimately
-large, one-time catch-up commit (RULING-366), not a normal day's PR size. (Each of the 3 CI
-runs ran against a different head SHA as the branch accumulated commits — `bce0e51`,
-`6a93e31`, `1336784` — so "the same diff range" in the loose sense of "the same large batch of
-changed files," not three runs against byte-identical trees; noted for precision, it does not
-change the file-count conclusion.) Each invocation is a fresh subprocess: Python startup, `zeo`'s own
+2500053...1336784`, the head at the time of the third timeout) is 74 files — a legitimately
+large, one-time catch-up commit (RULING-366), not a normal day's PR size. (The 3 timeouts ran
+against 3 different head SHAs as the branch accumulated commits — `bce0e51`, `6a93e31`,
+`1336784` — so "the same diff range" in the loose sense of "the same large batch of changed
+files," not three runs against byte-identical trees; noted for precision, it does not change
+the file-count conclusion.) Each invocation is a fresh subprocess: Python startup, `zeo`'s own
 corpus/skill/doctrine discovery, one file's grade. That per-invocation cost, multiplied by 74
 on a shared GitHub Actions runner, is a real, structural explanation for exceeding 10 minutes —
 consistent with this session's own local observation that the same check took ~7 minutes for a
@@ -121,25 +159,40 @@ the migration-tail work. Sparring's own review recommended (non-blocking) this g
 charter in `zero-employee` rather than stay unnamed prose, since this ruling's own §2
 predicts recurrence — noted, not chartered here.
 
-## 4 — a note on how this correction itself came to be filed
+## 4 — a note on how BOTH corrections to this ruling came to be filed, and what actually went wrong
 
-Sparring's review of this ruling's first draft caught the false "three identical timeouts"
-claim by independently re-running `gh run view` on all 3 runs rather than trusting the
-ruling's own account — exactly the sampled-descent discipline this corpus asks of that seat.
-Master then independently re-verified the same three runs directly (not merely accepted
-Sparring's report) before writing this amendment, consistent with this session's own standing
-practice of re-deriving a correction from bytes rather than relaying it. This is the second
-time in two consecutive rulings (RULING-366, now RULING-367) that Sparring's review caught a
-real, checkable numeric/factual error in Master's own first draft — worth naming plainly as a
-real pattern this session produced, not just two isolated incidents.
+Sparring's first review caught a real problem (Master's first draft treated a manual
+cancellation as a third timeout) using a tool invocation that itself only showed part of the
+truth. Master's own follow-up used the identical invocation and reached the identical
+incomplete conclusion — an independent check that happened to share the same blind spot is not
+really independent verification of the specific fact it missed, even though the re-derivation
+discipline (not simply trusting a prior report) was followed correctly in form. Sparring's
+**second** review is what actually closed the gap, by using `--attempt` explicitly rather than
+re-running the same bare command a second time. Master's own final re-verification used the raw
+API directly (bypassing `gh run view` entirely) specifically because the CLI's own default
+behavior had now demonstrably misled two independent checks.
+
+This is worth stating plainly rather than filing away as "Sparring caught another error,"
+because the more precise lesson is different: **the same verification command, run twice by
+two different seats, produced the same wrong answer both times** — proof that "re-verify
+independently" is not automatically sufficient if both checks use the same blind tool. The
+fix that actually worked was a different, more thorough command (`--attempt`, then the raw
+API), not simply a second pair of eyes on the same output. This is the third time in three
+consecutive rulings (RULING-365, RULING-366, now RULING-367 across two of its own rounds) that
+this session's real-time review process caught a real, checkable error before merge — and this
+one is a sharper example than the others, because it shows verification itself can fail
+identically twice before the actual gap is found.
 
 ## CHANNEL AUDIT
 
-Verified directly: `gh run view` on all 3 runs — 2 genuine timeouts (identical annotation,
-10m11s and 10m17s) and 1 manual cancellation (13s, "canceled by @matorclawson"), not 3
-identical timeouts as this ruling's first draft claimed; `gh run list --branch` to confirm
-exactly 3 runs existed on this branch at the time; the real PR diff range file count via `git
-diff --diff-filter=ACM <base>...<head>`, not assumed from the PR's own file-count field. Filed
-in the ruling chain, not chat.
+Verified directly: `gh run view <id> --attempt 1` and `--attempt 2` on `32592291086`, plus the
+raw GitHub API (`repos/rodriveracom/org-zeroemployeeorg/actions/runs/32592291086/attempts/1`
+and `/attempts/2`) — Attempt 1: genuine timeout, 10m15s, identical annotation to the other two
+runs; Attempt 2: Master's manual cancellation, 13s. `gh run view` (no `--attempt` flag) on
+`32591743888` and `32592152386` — both genuine timeouts, unambiguous, single-attempt runs, no
+correction needed on those two. `gh run list --branch` to confirm exactly 3 run IDs existed on
+this branch. The real PR diff range file count via `git diff --diff-filter=ACM
+<base>...<head>`, not assumed from the PR's own file-count field. Filed in the ruling chain,
+not chat.
 
 — GOVERNANCE Master, 2026-08-22
