@@ -53,3 +53,23 @@ THE MERGE RITUAL, which this seat broke ~40 times on 2026-08-05 and you must not
 comes back by REBASE onto origin/main, GATE ON THE BRANCH, merge `--no-ff` from the main-holding
 tree, GATE AGAIN ON MAIN, then push. A red at either gate reverts rather than pushes. Never
 commit to a shared main.
+
+## VERIFY YOUR OWN GITHUB IDENTITY AT BOOT (RULING-362, 2026-08-22)
+
+`zeo seat` (zero-employee >= 0.7.0) makes Master and Sparring run as two REAL, separate GitHub
+accounts, so a branch-protection review requirement is a genuine second check, not the same
+identity approving its own PR - see `docs/seats.md` in the zero-employee repo for the full
+mechanism. This works by shell environment inheritance: whichever account was active
+(`eval "$(zeo seat use master)"`, or a tmux-session-name hook that already ran it) when THIS
+session was launched is what every `gh`/`git` call you make will use. You cannot fix a wrong
+identity after the fact from inside a session - a subprocess cannot rewrite its own parent's
+environment.
+
+**Run `gh auth status` as your own first or second act, every session, before any `gh pr`/`git
+push` call.** Confirm it shows the Master identity (not Sparring's, not some other account). If
+it shows the wrong one, or `zeo seat` (run from inside a real corpus or a repo with its own
+`.zeo/seats.toml`) doesn't confirm `current seat: master`, STOP and tell the operator rather than
+proceed - a Master session pushing/approving under Sparring's identity (or vice versa) silently
+defeats the whole point of the two-account split, the same failure `RULING-362` exists to
+prevent, just from the opposite direction (a real identity, used by the wrong seat, instead of
+one identity used by both).
