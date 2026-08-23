@@ -23,7 +23,7 @@ last_head_work_repo: 1635771608b6e3072416bfe8fb70f8b034cc787a
 ledger:
   - claim: canonical-role-docs-name-ruling-372-session-topology
     state: DONE
-    check: "zeo projects/org/sow/session-topology-distribution/session-topology-distribution-SOW-1-role-skill-runbook-distribution.md -> 1 passed, 0 failed, 0 cannot-grade"
+    check: "sow-lint projects/org/sow/session-topology-distribution/session-topology-distribution-SOW-1-role-skill-runbook-distribution.md -> 1 passed, 0 failed, 0 cannot-grade"
   - claim: bounded-two-worker-pilot-runbook-filed
     state: DONE
     check: "sow-lint projects/org/sow/session-topology-distribution/session-topology-distribution-SOW-1-role-skill-runbook-distribution.md -> 1 passed, 0 failed, 0 cannot-grade"
