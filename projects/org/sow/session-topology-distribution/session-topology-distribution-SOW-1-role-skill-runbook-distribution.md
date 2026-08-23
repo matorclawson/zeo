@@ -23,10 +23,10 @@ last_head_work_repo: 1635771608b6e3072416bfe8fb70f8b034cc787a
 ledger:
   - claim: canonical-role-docs-name-ruling-372-session-topology
     state: DONE
-    check: "landed in c6e2e0c4 and pending Master verification"
+    check: "zeo projects/org/sow/session-topology-distribution/session-topology-distribution-SOW-1-role-skill-runbook-distribution.md -> 1 passed, 0 failed, 0 cannot-grade"
   - claim: bounded-two-worker-pilot-runbook-filed
     state: DONE
-    check: "landed in c6e2e0c4 and pending Master verification"
+    check: "sow-lint projects/org/sow/session-topology-distribution/session-topology-distribution-SOW-1-role-skill-runbook-distribution.md -> 1 passed, 0 failed, 0 cannot-grade"
 next_three_acts: ["Master runs corpus checks on the integration branch", "Open one Master-to-main PR after mechanics and org branches are ready", "Run the bounded pilot only after companion zero-employee mechanics are merged and installed"]
 ---
 
