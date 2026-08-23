@@ -29,6 +29,7 @@ requested_by: "Master dispatch, direct, 2026-08-21: finish the FULL remaining RU
   anything, recommend deletion for confirmed-dead directories rather than dutifully
   migrating them; (2) write a real README.md at $SA_MEDIA_ROOT's own root to orient a
   future agent landing in this directory cold."
+resolved_by: "ruling: RULING-358"
 done_when: "Every directory RULING-354 SS1 names has landed at its real new location with
   exact before/after inventory match on every paid/evidence-bearing move, verified by two
   independent methods where the ruling's own blocking conditions require it (cast-art-
