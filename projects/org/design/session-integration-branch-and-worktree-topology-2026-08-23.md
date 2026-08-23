@@ -3,8 +3,8 @@ design: session-integration-topology
 project: org
 genre: design
 created: 2026-08-23
-status: OPEN
-decided_into:
+status: SUPERSEDED
+decided_into: projects/org/design/session-integration-branch-and-worktree-topology-2026-08-23-Rev-2.md
 ---
 
 # Design — session integration branches, isolated worktrees, and real-time Master/Sparring review
