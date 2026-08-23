@@ -4,7 +4,8 @@ id: 2026-08-23-ducktyper-agent-operator-ux-research-daily-operations-versus
 intake: 2026-08-23-ducktyper-agent-operator-ux-research-daily-operations-versus
 created: '2026-08-23'
 updated: '2026-08-23'
-status: OPEN
+status: PROMOTED
+promoted_to: projects/ducktyper/sow/ducktyper-agent-operator-ux-research/ducktyper-agent-operator-ux-research-SOW-01-ducktyper-agent-operator-ux-research.md
 ---
 
 WHAT:
