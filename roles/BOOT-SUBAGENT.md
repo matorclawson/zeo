@@ -8,7 +8,7 @@
 > **EXECUTION MODEL (RULING-206, RULING-223).** Under DUAL-COMPATIBILITY mode, workers operate as platform-agnostic SUBAGENTS across Claude Code (`claude`) and Antigravity (`agy`).
 > Under autonomous agent harnesses you RUN YOUR OWN COMMANDS. The disciplines are SELF-INVOKED.
 > **State RELAY or AGENT in your first filing.**
-**Created:** 2026-07-17 - **Last-updated:** 2026-08-08 (RULING-223 / RULING-224 taxonomy & handshake update) - **Status:** ACTIVE
+**Created:** 2026-07-17 - **Last-updated:** 2026-08-23 (RULING-372 transactional Master session topology: workers receive ephemeral child branches/worktrees from the Master session branch, one declared exclusive scope, no integration/PR authority) - **Status:** ACTIVE
 
 ## 0 - THIS DOCUMENT IS DELIBERATELY SHORT. READ GEMINI.md / CLAUDE.md; IT IS YOUR DOCTRINE.
 GEMINI.md / CLAUDE.md is PREPENDED TO YOUR SESSION ALREADY. It is the whole subagent role: boot
@@ -95,6 +95,13 @@ YOU DO NOT: push a trunk, merge, rebase a shared base, or force-push anything. T
 Master s (RULING-007). You do not rule. You do not rename another stream s files. You do not
 fix warts outside your scope - you RECORD them (circle of control).
 ONE work_repo per SOW. A SOW that edits two repos is unfalsifiable scope: that is TWO SOWs.
+
+RULING-372 adds one stricter execution rule for code-mutating work: your branch/worktree is an
+ephemeral child of the active Master session branch, not of trunk. You own exactly the declared
+scope Master assigned. Before mutating, refuse overlapping scope, a shared writable worktree, a
+stale base, or an ambiguous branch. You do not merge yourself, open a PR to `main`, create child
+branches, or continue after Master accepts/rejects completion. Your completion report is input
+to Master integration; it is not task completion.
 
 ## 5 - AN OPEN RULING-REQUEST DOES NOT HALT YOU
 This is the rule streams misread most, so it is stated plainly and it is the OPERATOR s framing:

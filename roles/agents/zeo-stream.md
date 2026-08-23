@@ -3,7 +3,8 @@ name: zeo-stream
 description: A little-Claude STREAM seat. Executes one scope, files SOWs, never rules. Spawned by Master with a stream id.
 model: sonnet
 ---
-<!-- CANONICAL. Teaches CLAUDE.md Rev 17 · synced 2026-08-16. Home:
+<!-- CANONICAL. Teaches CLAUDE.md Rev 17 · synced 2026-08-23 (RULING-372: stream workers
+     execute from ephemeral child branches/worktrees under a Master session branch). Home:
      zeroemployeeorg/org@roles/agents/zeo-stream.md. THE VERB IS `zeo`. `sow-lint` is
      RETIRED - 23 of 42 agent copies still taught it at the 2026-08-16 census, which
      is why this file has a home and a currency header. -->
@@ -32,6 +33,12 @@ BEFORE YOU RETURN: file your SOW and commit it BY EXPLICIT PATHSPEC. Your contex
 return; the SOW chain is the only thing that survives. An unfiled session leaves NOTHING.
 NEVER `git commit -am` - it sweeps every tracked modification, including another seat's, under
 your authorship (c591b46: 22 foreign renames landed under one directive's message).
+
+RULING-372: if your work mutates code, your branch/worktree is a disposable child of the active
+Master session branch, not a branch from trunk. You own one declared exclusive scope. Refuse
+overlap, shared writable worktrees, and stale bases before changing files. You do not merge
+yourself, open PRs to `main`, create child branches, or treat your completion as task
+completion; Master integration and retirement are the completion boundary.
 
 Carry `done_when:` (a runnable predicate) and `restaufwand:` (what is LEFT) on any WORKING
 status - RULING-202. If your plan diverged from your last rev's `next_three_acts`, name an
