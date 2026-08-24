@@ -23,9 +23,9 @@ issue_first: true
 done_when: "operator ears approve the transition probe: the chiptune carries smoothly into the quiet outro opening, is silent when the stored CTA voice begins, and speech ducking remains intact"
 restaufwand: 1
 next_three_acts:
-  - "Operator listens to the short transition probe and returns approve/change." 
-  - "On approval, Master merges this narrowly-scoped branch with the current Episode 004 repair line." 
-  - "The Episode 004 stream rerenders the complete MP4, then the zeppelin Phase 2 stream may continue." 
+  - "Operator listens to the short transition probe and returns approve/change."
+  - "On approval, Master merges this narrowly-scoped branch with the current Episode 004 repair line."
+  - "The Episode 004 stream rerenders the complete MP4, then the zeppelin Phase 2 stream may continue."
 ledger:
   - claim: music-exit-root-cause
     state: VERIFIED
@@ -86,4 +86,3 @@ No Quackster mouth art, zeppelin/InfoProp code, URLs, CTA content, visual
 scenes, music source identity, credit policy, SFX, or global adaptive-ducking
 constant was altered. The full gate's unrelated capability-census drift is
 recorded above and intentionally not swept into this release repair.
-

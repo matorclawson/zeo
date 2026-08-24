@@ -136,4 +136,3 @@ channel and an additional paid design decision. It would violate the operator's
 current one-genuine-SVG-seed discipline if introduced silently, and it would
 confound the carrier test. It is a later option only if the direct-SVG test
 fails, with its own economy and review plan.
-

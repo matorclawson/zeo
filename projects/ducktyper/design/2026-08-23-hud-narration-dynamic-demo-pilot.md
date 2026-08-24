@@ -119,4 +119,3 @@ a separate report names the exact adapted script hash/character count, voice tup
 planned synth call count, planned alignment call count, cache state, provider unit rates,
 maximum authorized cost, and ledger destination—and Master/operator separately authorize
 that exact plan.
-

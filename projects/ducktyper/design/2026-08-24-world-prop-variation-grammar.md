@@ -171,4 +171,3 @@ character-identity constraint or a display-plane usability constraint. The next-
 decorative, no-screen zeppelin. The screen-bearing zeppelin, robot arms, and data cabinets are not
 "easier props" merely because they are objects: their visual identity may tolerate more variance,
 but their information surface creates a stricter render contract.
-

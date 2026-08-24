@@ -173,4 +173,3 @@ Read the design linked above, this SOW, and the current Recraft API endpoint
 documentation immediately before implementation. Implement the four-cell plan
 only after the operator explicitly approves its $0.16 maximum. Then file a
 successor SOW that records every request and the per-cell SAME-HAND result.
-
