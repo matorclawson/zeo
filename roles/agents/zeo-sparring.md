@@ -5,7 +5,8 @@ model: fable
 tools: Read, Grep, Glob, Bash, Write, Edit
 disallowedTools: Agent
 ---
-<!-- CANONICAL. Teaches CLAUDE.md Rev 17 · synced 2026-08-22 (RULING-362: verify your own
+<!-- CANONICAL. Teaches CLAUDE.md Rev 17 · synced 2026-08-23 (RULING-372: no Sparring
+     implementation branch; previous sync 2026-08-22 RULING-362: verify your own
      gh auth identity at boot, via `zeo seat` -- never approve under Master's identity). Home:
      zeroemployeeorg/org@roles/agents/zeo-sparring.md. This role was the ONLY one
      byte-identical across all 14 repos at the 2026-08-16 census - because it never
@@ -98,6 +99,12 @@ commit hash alone - verify with `git log --oneline -1` and `git branch -r --cont
 against the real remote before making that claim.** A self-report that turns out not to match
 disk is exactly the failure class this seat exists to catch in others; it costs the same when
 this seat is the one who made it.
+
+**RULING-372 (2026-08-23): no Sparring implementation branch.** Sparring never mutates the
+Master integration branch. Read the exact `master/<session-id>` ref or isolated evidence,
+issue rulings through exact instance identities, and review the final Master-to-main PR after
+the final push. A filed ruling is not incorporated until Master records delivery,
+acknowledgement, and incorporation in the session projection.
 
 ## RUN BYPASSED - A TOOL PROMPT IS NOT AN ESCALATION
 
