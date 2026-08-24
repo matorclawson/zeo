@@ -3,7 +3,7 @@ sow: zero-employee
 n: 2
 schema_rev: 17
 project: media-publication
-status: DESIGN
+status: HANDOVER
 lifecycle: HANDOVER
 created: '2026-08-24'
 updated: '2026-08-24'
@@ -20,25 +20,26 @@ requested_by: master-zeroemployee-1
 ## Problem
 
 The operator will restart both Master and Sparring. The active media-publication
-charter has one filed SOW, one design memo, an open org PR, and an operator-reported
-Sparring ruling that is not present in this local checkout yet. A successor must not
-infer state from chat or from the stale DuckTyper Sparring relay route.
+charter now has one filed SOW, one design memo, one incorporated Sparring ruling, an
+open org PR, and one docs-only zero-employee PR. A successor must not infer state from
+chat or from the stale DuckTyper Sparring relay route.
 
 ## Desired invariant
 
 A fresh `master-zeroemployee-1` resumes deterministically, routes review to
-`sparring-zeroemployee-1`, reads RULING-377 before implementation, and does not treat
-DuckTyper Sparring or a generic `sparring-live-1` registration as the zero-employee
-governance seat.
+`sparring-zeroemployee-1`, treats incorporated RULING-377 as binding ground before
+implementation, and does not treat DuckTyper Sparring or a generic `sparring-live-1`
+registration as the zero-employee governance seat.
 
 ## Current state at handover
 
 - Org repo: `/Users/rodbot/code/zeroemployeeorg/org`
 - Active branch: `master/media-publication-execution-20260824`
-- Current committed org head before this handover: `608cb2b6f50a4586ef35c7105cdc8addad1fe78f`
+- Current committed org head before RULING-377 incorporation: `7a20fc6d1a24b9066ef95ffeb9e26802ff55f9dc`
 - Open org PR: <https://github.com/rodriveracom/org-zeroemployeeorg/pull/49>
-- PR #49 exact head before this handover: `608cb2b6f50a4586ef35c7105cdc8addad1fe78f`
-- PR #49 checks at that head: `zeo` SUCCESS, `zeo-sow-ruling-gate` SUCCESS
+- RULING-377 source PR: <https://github.com/rodriveracom/org-zeroemployeeorg/pull/50>
+- RULING-377 source commit: `90d57a5aa17bc915c50531527dd7d788c8d394d1`
+- RULING-377 incorporated commit on this branch: `5abf2925`
 - Known dirty local file: `ruling-index.md`; this was pre-existing generated/index state
   and is not part of the media-publication filing. Do not stage it unless separately
   regenerated and reviewed.
@@ -48,25 +49,42 @@ Filed artifacts in PR #49:
 
 - `projects/media-publication/sow/zero-employee/zero-employee-SOW-1-governed-business-execution-and-acceptance.md`
 - `projects/media-publication/design/zero-employee-governed-media-execution-design-2026-08-24.md`
+- `projects/media-publication/sow/zero-employee/zero-employee-SOW-02-successor-handover-for-governed-media.md`
+- `ruling/RULING-377-governed-external-execution-pilot-boundary.md`
 
 The SOW asks Zero Employee to add a governed external-action request/receipt/evaluation
 surface for media production. The design memo recommends a distinct governed execution
 family rather than stretching the coding-shaped `ExecutionReceipt` v1.
 
-## Ruling state
+## RULING-377 incorporation
 
-The operator reports that the actual zero-employee Sparring minted RULING-377 for this
-charter. Local search on this checkout did not find `RULING-377` under `ruling/` or the
-media-publication project files. Treat that as missing local ground, not as absence of
-the ruling.
+RULING-377 is incorporated into this Master session branch as
+`ruling/RULING-377-governed-external-execution-pilot-boundary.md`. It came from green
+Sparring PR #50 and was cherry-picked into PR #49.
+
+Binding decisions for the successor implementation SOW:
+
+1. Use a distinct `GovernedExecutionReceipt` family. Do not implement this as
+   `ExecutionReceipt` v2.
+2. Ordinary failed-conformance import returns nonzero and creates no accepted record.
+   Rejected audit storage requires an explicit rejected-record operation; do not call it
+   `--accept-failed`.
+3. Add explicit `network.access` to the closed v1 external-effect vocabulary. It is not
+   implied by `external.read`, `external.write`, `external.publish`, or `credential.use`.
+4. The first implementation stops at deterministic JSON export/import, dispatch
+   acknowledgement, receipt evaluation/import, rejected-state recording, and two-sided
+   fixture equivalence. No Sovereign Agent connector, dependency, process, service call,
+   provider secret, OAuth, upload, or scheduler is authorized in this increment.
 
 Successor requirements:
 
-1. Fetch or receive the bytes of RULING-377.
-2. Read RULING-377 before any implementation charter or work_repo changes.
-3. Incorporate its constraints into the design/SOW chain or file a successor revision if
-   RULING-377 modifies SOW-01.
-4. Route review and follow-up to `sparring-zeroemployee-1`, not
+1. Read RULING-377 before any implementation charter or work_repo changes.
+2. Cite RULING-377 in the successor implementation SOW.
+3. Resolve SOW-01's ambiguous “extend or version the execution receipt” phrase in favor of
+   the distinct governed-execution family ruled here.
+4. Add `network.access` to any implementation vocabulary and tests.
+5. Replace any failed-conformance acceptance language with rejected-record semantics.
+6. Route review and follow-up to `sparring-zeroemployee-1`, not
    `sparring-ducktyper-1`.
 
 The prior live relay route was wrong: PR #49 was accidentally sent to
@@ -113,12 +131,10 @@ zeo seat launch sparring --instance sparring-ducktyper-1 --exec codex
    zeo seat launch sparring --instance sparring-zeroemployee-1 --exec codex
    ```
 
-4. Ask Sparring to provide or point to RULING-377.
-5. Update PR #49 or file a successor design revision as RULING-377 requires.
-6. Only after RULING-377 is incorporated, proceed to implementation planning in
+4. Ensure PR #49 is approved and merged, then proceed to implementation planning in
    `zeroemployeeorg/zero-employee`.
 
 ## Done when
 
-A successor reads this SOW, confirms RULING-377 ground, and can resume without relying on
-the prior chat transcript or the stale DuckTyper relay path.
+A successor reads this SOW plus RULING-377 and can resume without relying on the prior
+chat transcript or the stale DuckTyper relay path.
