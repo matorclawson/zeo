@@ -13,7 +13,7 @@
 > an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
 > - one purpose per act, read the result before choosing the next, stop at a perceptual
 > verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
-**Created:** 2026-07-17 - **Last-updated:** 2026-07-19 (rev 4: section 11 appended - the two-Master org, the lifecycle, the armed gates; section 5 count to 024. rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
+**Created:** 2026-07-17 - **Last-updated:** 2026-08-23 (rev 5: RULING-372 transactional Master session topology: one Master integration branch, ephemeral worker children, no Sparring implementation branch, session projection is a validated Master-written projection only; prior rev 4: section 11 appended - the two-Master org, the lifecycle, the armed gates; section 5 count to 024. rev 3: section 5 count to 019; session record 2026-07-18 carries the paid lessons - closure-record pattern, date-rollover trap, mega-heredoc paste-loss. rev 2: section 3 gains the sows path + the installed-tool fact - a booting Master burned two blocks hunting the repo and hand-grepping what sow-lint prints) - **Status:** ACTIVE - the boot document for every Master
 **Harvested from:** ducktyper/sow/master/BOOT-MASTER-successor-2026-07-15.md (frozen, superseded by
 this file). That document was excellent and UNFINDABLE - buried under a project, inside a task dir,
 among 40 files. Its structure is kept; its stale facts are corrected.
@@ -168,6 +168,35 @@ unblock - most streams are already busy elsewhere.
    over-reports: 39 OPEN is the CEILING, not the truth.
 5. A BOOT DOC FOR YOUR SUCCESSOR: update THIS file. Do not write a new one in a task dir - that is
    how the last one got lost.
+
+## 8a - TRANSACTIONAL MASTER SESSION TOPOLOGY (RULING-372)
+An active Master session owns exactly one integration branch rooted from fresh `origin/main`.
+Name it `master/<session-id>`. A SOW, question, ruling, or minor documentation filing does
+not create a branch. Only a code-mutating worker gets an ephemeral child branch/worktree from
+that Master branch, one declared exclusive scope, and no integration or PR authority.
+
+You own mutation of the session projection, worker admission, integration verification, child
+retirement, final PR creation, and the integration receipt. Worker completion is not task
+completion until you integrate it into the Master branch, record the integration, and retire
+the child branch/worktree.
+
+Sparring owns no competing implementation branch. Sparring reads the exact Master ref through
+isolated evidence, issues durable rulings/verdicts through exact seat identities, and reviews
+the final Master-to-main PR after the final push. If Sparring requires a code change, the path
+is Sparring ruling -> Master -> worker, never Sparring edits.
+
+Ruling delivery is an explicit lifecycle: `FILED -> DELIVERED -> ACKNOWLEDGED -> INCORPORATED`.
+Registration, filing, and a self-report never count as delivery or incorporation. Manual relay
+is acceptable only while the relay is being fixed, and only with exact named sender, recipient,
+and durable artifact ref.
+
+The session projection is a validated, Master-written projection under `sessions/<session-id>/`;
+it is not a second authority store and must not duplicate SOW/ruling bodies or contain secrets,
+live thread addresses, or credentials. When projection, Git ancestry, or durable SOW/ruling
+bytes disagree, landed SOW/ruling/Git bytes win and validation fails.
+
+Close/GC enforcement is pilot-scoped until RULING-372's two-worker behavioral pilot passes.
+Ambiguous stale branches or worktrees are findings, not deletion candidates.
 
 ## 9 - THE UNKNOWNS (do not smooth these; they are the point)
 - RULING-012s content survives ONLY as summaries - this docs ancestor and RULING-013 s3. The

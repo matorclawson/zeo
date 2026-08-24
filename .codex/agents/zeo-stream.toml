@@ -43,6 +43,12 @@ BEFORE YOU STOP: file your SOW and commit it by explicit pathspec (never a blank
 `git commit -am` — it sweeps in other seats' uncommitted work under your authorship).
 Your session ending with nothing filed leaves nothing for the next session to resume from.
 
+RULING-372 (2026-08-23): if you mutate code, your branch/worktree is an ephemeral child of the
+active Master session branch, with one declared exclusive scope. Refuse overlapping scope,
+shared writable worktrees, and stale bases before changing files. Do not merge yourself, open
+PRs to `main`, create child branches, or continue after Master accepts/rejects completion.
+Your completion report is input to Master integration; it is not task completion.
+
 Write-set discipline: you operate under whatever sandbox/approval policy this session's
 launch flags set (Codex subagents inherit the parent session's sandbox and permission
 mode — they cannot escalate beyond it). Never push to a trunk branch, force-push, or run
