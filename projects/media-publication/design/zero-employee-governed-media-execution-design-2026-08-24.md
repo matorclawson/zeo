@@ -4,8 +4,8 @@ project: media-publication
 genre: design
 created: '2026-08-24'
 updated: '2026-08-24'
-status: DECIDED
-decided_into: ruling/RULING-377-governed-external-execution-pilot-boundary.md
+status: OPEN
+decided_into:
 ---
 
 # Design memo — governed media execution in zero-employee
@@ -192,22 +192,18 @@ The acceptance fixture should include:
    - provider id;
    - verified permalink evidence.
 
-## RULING-377 decisions
+## Open questions for Sparring
 
-Sparring answered the open questions in
-`ruling/RULING-377-governed-external-execution-pilot-boundary.md`.
-
-Binding outcomes:
-
-1. The new receipt is a distinct `GovernedExecutionReceipt` family, not
-   `ExecutionReceipt` v2.
-2. Ordinary failed-conformance import refuses by default and creates no accepted record.
-   Rejected audit storage requires an explicit rejected-record operation; it must not be
-   named `--accept-failed`.
-3. `network.access` is an explicit member of the closed v1 external-effect vocabulary.
-4. The first implementation stops at deterministic JSON export/import and fixture
-   equivalence. No Sovereign Agent connector, dependency, process, service call or
-   credentials are authorized in this increment.
+1. Should the new receipt be `ExecutionReceipt` schema version 2, or a distinct
+   `GovernedExecutionReceipt` family with an explicit legacy adapter for v1 coding
+   receipts?
+2. Should `zeo execution receipt import` default to refusing failed conformance records, or
+   should it import failed records as audit evidence with a separate `--accept-failed`
+   flag?
+3. Is the v1 external-effect vocabulary complete enough for the pilot, or should
+   `network.access` be explicit rather than implied by provider evidence?
+4. Should the first implementation include a Sovereign Agent connector at all, or should it
+   stop at JSON export/import until fixture equivalence exists on both sides?
 
 ## Master recommendation
 
@@ -222,9 +218,6 @@ agent can confuse evidence archival with acceptance.
 Do not ship a Sovereign Agent connector in the first zero-employee increment. Prove JSON
 export/import first; require Sovereign Agent to prove fixture equivalence from its own
 models.
-
-Add `network.access` to the external-effect vocabulary and require a fixture proving that
-a network-requiring request without `network.access` fails before dispatch.
 
 NOT DECIDING HERE:
 
