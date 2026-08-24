@@ -16,6 +16,20 @@ This is the append-only successor to
 The original design remains the consumed OPEN-question artifact. This Rev-2 records the
 decided state after RULING-377 without rewriting the consumed file.
 
+QUESTION: After RULING-377, what exact zero-employee governed-execution boundary is decided for the media-publication pilot?
+
+APPROACHES:
+
+- name: "A — RULING-377 bounded governed-execution family (decided)"
+  evidence: "`ruling/RULING-377-governed-external-execution-pilot-boundary.md` binds the distinct `GovernedExecutionReceipt` family, explicit `network.access`, rejected-record semantics, and JSON fixture equivalence before any connector."
+  tradeoff: "Adds a new schema/CLI surface, but keeps publication authority and acceptance separate from coding harness completion."
+- name: "B — mutate the original design memo in place"
+  evidence: "Commit `12264f8a` proved this can carry the substantive RULING-377 decisions, but Sparring rejected it because the consumed OPEN-question artifact stopped being walkable on disk."
+  tradeoff: "Lower file count, but violates append-only doctrine and makes a successor rely on git history rather than the SOW/design chain."
+- name: "C — leave RULING-377 only as a ruling file with no design successor"
+  evidence: "RULING-377 is binding by itself, but the original design would remain OPEN and the successor would have to stitch the decided boundary across separate artifacts."
+  tradeoff: "Avoids another design file, but leaves the design queue ambiguous and weakens handoff clarity."
+
 ## Decision source
 
 RULING-377 is incorporated at:
@@ -80,3 +94,10 @@ The implementation SOW must require fixtures proving:
    mutation; and
 7. no Sovereign Agent package, process, service call, provider secret or connector is
    present.
+
+NOT DECIDING HERE:
+
+This design revision does not authorize implementation, choose Sovereign Agent internals,
+authorize a connector, define provider/network destination policy, validate media payload
+semantics, approve provider calls, accept a publication, or replace the successor
+implementation SOW. It records the decided governance boundary that the next SOW must cite.
