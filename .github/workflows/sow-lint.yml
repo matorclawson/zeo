@@ -22,10 +22,12 @@ jobs:
           enable-cache: true
 
       - name: Install zero-employee (zeo)
-        run: uv tool install zero-employee
+        run: |
+          uv tool install zero-employee
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
 
       - name: Corpus-wide integrity check (ruling/SOW n-collisions)
-        run: uv tool run --from zero-employee zeo --commit-check-corpus
+        run: zeo --commit-check-corpus
 
       - name: Per-file commit-check (changed sow/ and ruling/ files)
         env:
@@ -65,7 +67,7 @@ jobs:
             [ -z "$f" ] && continue
             [ -f "$f" ] || continue
             echo "-- checking $f --"
-            if ! uv tool run --from zero-employee zeo --commit-check "$f"; then
+            if ! zeo --commit-check "$f"; then
               echo "-- FAILED: $f --"
               FAILED=1
             fi
