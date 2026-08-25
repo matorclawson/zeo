@@ -8,6 +8,7 @@ updated: '2026-08-25'
 status: DECIDED
 requested_by: RULING-378
 supersedes: projects/zero-employee/design/agent-provisioning-bundles-DESIGN-01-runtime-file-provisioning.md
+decided_into: ruling/RULING-378-governed-agent-provisioning-bundle-boundary.md
 ---
 
 # DESIGN-02 — RULING-378 decided provisioning bundle boundary
@@ -17,6 +18,20 @@ Master/Sparring/Worker launches so a junior operator can launch agents safely wi
 copying, hidden profile setup or secret leakage?
 
 DECISION: RULING-378 modifies and authorizes a bounded, local-first `ProvisioningBundle`.
+
+APPROACHES:
+
+- name: "A — standalone mutating `zeo provision` command"
+  evidence: "A standalone command would make provisioning independently callable and easy to test, but RULING-378 identifies it as a second materialization path outside launch identity, relay and lifecycle transactionality."
+  tradeoff: "Rejected for v1. It would let credentials or local runtime files be materialized without the guarded seat launch sequence this design exists to protect."
+
+- name: "B — guarded `zeo seat launch` first consumer with secret-free receipt"
+  evidence: "Current `zeo seat launch` already owns seat/account verification, relay registration transactionality and child process exec. RULING-378 explicitly selects this path and requires a durable secret-free `ProvisioningReceipt` before relay registration."
+  tradeoff: "Authorized. It keeps provisioning in the same transaction as identity and instance lifecycle, at the cost of a narrower first surface and stricter launch tests."
+
+- name: "C — documentation-only manual symlink/copy instructions"
+  evidence: "Manual symlink solved the immediate DuckTyper `.env` problem in a senior-operated worktree."
+  tradeoff: "Rejected as product behavior. It keeps hidden setup outside session state, exposes juniors to accidental secret handling, and leaves successors unable to reconstruct runtime inputs from durable ZEO records."
 
 ## Decided boundary
 
