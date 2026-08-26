@@ -54,3 +54,16 @@ The new-repository rule is sharpened, not broadened: the literal initial commit 
 to exist before a first push; it is not course content. All real resources still arrive through a
 pull request. This resolves the apparent contradiction between a reviewable initial commit and the
 requirement that the ignore contract be present from the first commit.
+
+---
+
+## AMENDMENT A2 — ACTUAL RESOURCES BOOTSTRAP AND FORWARD RECOVERY (2026-08-26)
+
+The already-published `profrodai-resources` initial commit is `README.md` plus `LICENSE`; it does
+not contain `.gitignore`. That fact is immutable history, and neither a rewritten protected trunk
+nor a retroactive claim of compliance is permitted.
+
+**Recovery:** `.gitignore` is the first diff in PR #1, ahead of the resource code reaching
+`main`. Its comment and the stream record state this accurately. The initial-bootstrap contract
+becomes a rule for the next repository birth; it is not backdated onto this repository. PR #1's
+resource code may land only after the ignored-path zero-count and the repository gate are green.
