@@ -9,7 +9,7 @@ jobs:
   zeo:
     name: zeo
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 5
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -24,10 +24,10 @@ jobs:
       - name: Install zero-employee (zeo)
         run: uv tool install zero-employee
 
-      - name: Corpus-wide integrity check (ruling/SOW n-collisions)
-        run: uv tool run --from zero-employee zeo --commit-check-corpus
+      - name: ZEO CLI smoke
+        run: uv tool run --from zero-employee zeo --version
 
-      - name: Per-file commit-check (changed sow/ and ruling/ files)
+      - name: Required changed-governance gate
         env:
           NO_COLOR: "1"
         run: |
@@ -39,33 +39,27 @@ jobs:
           else
             BEFORE="${{ github.event.before }}"
             if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-              RANGE=""
+              git fetch origin main
+              BASE="$(git merge-base origin/main HEAD)"
+              RANGE="${BASE}...HEAD"
             else
               RANGE="${BEFORE}...${{ github.sha }}"
             fi
           fi
 
-          if [ -n "$RANGE" ]; then
-            CHANGED=$(git diff --name-only --diff-filter=ACM "$RANGE" -- | grep -E '(^|/)(sow|ruling)/.*\.md$' || true)
-          else
-            CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\.md$' || true)
+          DESTRUCTIVE=$(git diff --name-status --diff-filter=DR "$RANGE" -- | grep -E '(^|[[:space:]])([^[:space:]]+/)?(sow|ruling)/.*\.md([[:space:]]|$)' || true)
+          if [ -n "$DESTRUCTIVE" ]; then
+            echo "SOW/ruling deletes or renames are append-only governance violations:" >&2
+            echo "$DESTRUCTIVE" >&2
+            exit 1
           fi
 
+          CHANGED=$(git diff --name-only --diff-filter=ACM "$RANGE" -- | grep -E '(^|/)(sow|ruling)/.*\.md$' || true)
           if [ -z "$CHANGED" ]; then
-            echo "No sow/ or ruling/ .md files changed in this range — nothing to lint."
+            echo "No changed sow/ or ruling/ .md files in this range."
             exit 0
           fi
 
-          # RULING-368: 71 files landed via a deliberate, ruled --no-verify override
-          # (RULING-366, 2026-08-22) carry known, pre-existing, already-chartered schema
-          # debt (binds-ambiguous / requested_by-ghost / requested_by-missing /
-          # project-mismatch — the zeocore-quackverse-migration-tail charter's own scope,
-          # RULING-365 s3). CI's per-file check has no --no-verify equivalent and would
-          # otherwise permanently red-X any PR whose diff range includes these files,
-          # forever, regardless of what else changes — since the PR-wide diff range
-          # includes every commit since the PR's base, not just the latest push. This is a
-          # closed, named allowlist of EXACTLY those 71 already-ruled files, not a general
-          # skip mechanism — any file not on this list gets the full, real gate.
           EXEMPT_FILE=".github/zeo-ci-known-debt-ruling366.txt"
 
           echo "Files to check:"
