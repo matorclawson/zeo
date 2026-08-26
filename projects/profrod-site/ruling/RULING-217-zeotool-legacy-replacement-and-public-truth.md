@@ -55,7 +55,11 @@ the port.
    name ZeoCore, and neither claim the old media surface nor point to an already-renamed
    GitHub repository. The repository rename to `profrodai/zeotool` follows the reviewed
    code merge; GitHub's old URL redirect is preserved and the old repository name is not
-   reused.
+   reused. **Post-rename closure is mandatory:** immediately after that rename, a
+   dedicated canonical-URL PR updates the site card, ZeoTool package metadata and docs,
+   and the resources provenance record to `https://github.com/profrodai/zeotool`; it
+   verifies the new URL resolves and that no owned current-facing link retains the old
+   canonical URL. Redirect behaviour is compatibility only, never the stated destination.
 6. **Resources imports the reviewed successor only.** The consolidation program may
    replace its Quacktool clean-room marker with a pinned ZeoTool source record only after
    the upstream port is merged, its post-merge gate passes, and the source SHA is known.
@@ -73,7 +77,8 @@ before the replacement code and public card are reviewed.
 2. `zeotool-site-card` lands a truthful card update in its own site PR.
 3. Sparring re-reviews ZeoTool PR #1 against this ruling and both linked changes.
 4. On clearance, merge ZeoTool, run its post-merge gate, then rename the GitHub repo.
-5. Pin that merged successor in the resources consolidation program.
+5. Land the dedicated canonical-URL closure PR and verify the new site and package URLs.
+6. Pin that merged successor in the resources consolidation program.
 
 ## Channel audit
 
