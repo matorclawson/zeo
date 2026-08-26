@@ -353,7 +353,31 @@ it.
 **The attorney clearance** (`RULING-017` A2(d)) — owed **before money changes hands under the mark**,
 which means before the first paying cohort. Not before teaching.
 
-### 15.7 — FIRST ACTS, AMENDED
+#### 15.8 — PROFROD-SITE BRANCHES LAND VIA A PULL REQUEST (added 2026-08-26, `RULING-216`)
+
+**The merge ritual in this document is INCOMPLETE and this section completes it.** Rebase → gate
+on branch → `--no-ff` → gate on main → push is correct about the GATES and silent about the
+REVIEW SURFACE. Measured 2026-08-26: `grep -n "pull request"` over this file returned ZERO hits.
+
+**THE RULE: every branch that changes `profrod-site` lands via a PR. This Master's own included.
+No exceptions for trivial.** Sparring reviews on the PR; a branch merged in a terminal is a
+decision nobody could object to. This is project doctrine only: it does not bind another project
+or the org root.
+
+**How the gap surfaced:** a Master filed `RULING-215`, ran the ritual exactly as written, and the
+push was **rejected by branch protection**. Only that rejection produced a PR. In an unprotected
+`profrod-site` checkout the ruling would have landed unreviewed and the seat would have logged a
+correct execution — because it was one. **A rule enforced only where protection happens to be
+enabled is a suggestion.**
+
+**The gates are the PR's PRECONDITION, not its replacement — a red gate opens no PR.**
+
+**The hard case, a NEW repo:** an initial commit has nothing to diff against, so a repo created
+and pushed whole arrives unreviewable. Its literal initial commit may contain only `README.md` and
+a required `.gitignore` safety contract; real content lands by PR. The ignore file is not an
+exception to review — it is the thing the first review sees.
+
+## 15.7 — FIRST ACTS, AMENDED
 
 §14 stands, with two additions and one deletion:
 
