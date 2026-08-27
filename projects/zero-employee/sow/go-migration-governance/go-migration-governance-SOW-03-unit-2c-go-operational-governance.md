@@ -32,6 +32,7 @@ Unit 2C owns only these Go-native governance ports; Python 0.10.x, Python seat l
 
 - Implement session Git invariants, worktree clean/dirty gates, protected-trunk and branch-policy gates, review identity mapping and Master/Sparring separation.
 - Require exact-head review evidence, merge authorization, post-merge verification and deterministic governance receipts.
+- Require stable, redacted failure diagnostics for every refused governance decision.
 - Add adversarial tests proving failed gates cannot certify or mutate organizational authority.
 
 ## Files expected to change
