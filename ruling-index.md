@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-08-27 from `sows@b56f0467` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
+_Generated 2026-08-27 from `sows@a153b1e8` — regenerated WHOLE on every run (doctrine, the same pattern as stream-index.md), never hand-edited._
 
 **Navigation, not evidence** (doctrine's caveat, applied here per doctrine: this index is the SAME PATTERN as stream-index.md, one layer over rulings). No SOW or ruling may cite a row here as proof of anything — walk the chain. A TOMBSTONE row means the integer was renumbered; both candidates are named so a stale citation resolves to something, never to silence and never to the wrong document.
 
@@ -340,5 +340,7 @@ _Generated 2026-08-27 from `sows@b56f0467` — regenerated WHOLE on every run (d
 | `389` | `ruling/RULING-389-ducktyper-character-agents-disposition.md` | project:ducktyper |  |
 | `390` | `ruling/RULING-390-ducktyper-comic-slides-flagship.md` | project:ducktyper |  |
 | `391` | `ruling/RULING-391-branch-durability-is-orthogonal-to-lifecycle.md` | org |  |
+| `393` | `ruling/RULING-393-information-display-props-taxonomy-conversion-gates-approved.md` | stream:information-display-props |  |
+| `394` | `ruling/RULING-394-branch-protection-reviewer-count-recorded-org-zero-operator-confirmable.md` | org |  |
 
 <!-- END RULING-INDEX -->
