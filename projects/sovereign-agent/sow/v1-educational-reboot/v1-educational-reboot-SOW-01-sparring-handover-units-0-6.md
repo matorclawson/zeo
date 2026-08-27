@@ -16,8 +16,9 @@ sow_repo: zeroemployeeorg/org
 work_repo: zeroemployeeorg/sovereign-agent
 requested_by: operator directive 2026-08-27
 next_three_acts: 1. Confirm main at/after bc05fd80, acceptance record intact, tags unmoved;
-  2. When the Master opens the Unit 7 PR, bind to its live headRefOid and attack the
-  proactive wake gate from both ends; 3. File an exact-head verdict, never reading a green
+  2. When the Master opens the Unit 7 PR (workspace lifecycle per correction note; the
+  proactive wake gate is Unit 9), bind to its live headRefOid and attack the scoped
+  behaviour from both ends; 3. File an exact-head verdict, never reading a green
   reviewDecision as the Principal's acceptance
 seat: SPARRING
 standdown_cause: RELIEVED
@@ -38,10 +39,24 @@ Work repo `zeroemployeeorg/sovereign-agent`. Units 0-6 are **ACCEPTED**, filed i
 `book-v1-ch00/01/02 -> 9c242828`, `book-v1-ch03 -> f7d84f92`. ch03's placement is proven
 behaviourally: the curriculum gate reports 3 exercises at 9c242828, 4 at f7d84f92.
 
-**Unit 7 is authorized, not begun** — no supervisor/pulse/service in `src/` on `main`. It is
-the first proactive milestone: sale -> inventory signal -> deterministic wake gate -> pulse ->
-replenishment created without a human prompt -> scripted operator -> evidence -> review ->
-acceptance. Do not reuse any prior verdict; bind each review to the live `headRefOid`.
+**Unit 7 is authorized, not begun** — no supervisor/pulse/service in `src/` on `main`.
+
+> **CORRECTION (2026-08-27, successor Sparring seat).** The sentence this note replaces
+> described Unit 7 as "the first proactive milestone: sale -> inventory signal ->
+> deterministic wake gate -> pulse -> replenishment created without a human prompt ->
+> scripted operator -> evidence -> review -> acceptance." That is a transcription error:
+> it is, word for word, the pipeline the 1.x design memo assigns to **Unit 9**
+> (`docs/sows/sovereign-agent-v1-educational-control-plane.md`, sequencing amendment 5:
+> "Unit 9 is the first fully proactive milestone"). The accepted book agrees in three
+> places (ch00 "It arrives in Unit 9"; `book/README.md` "Pulse — the organization waking
+> itself up — is Unit 9"; `CONTENT-SOURCE.md` lists pre-Unit-9 Pulse claims as a defect).
+> **Unit 7 is workspace lifecycle** per the accepted record (ch03: "Stronger workspace
+> lifecycle policies arrive in Unit 7"). Pulse and the wake gate are out of scope until
+> Unit 9; nothing before Unit 9 may simulate or fabricate a Pulse event. The review
+> posture below ("attack the wake gate from both ends") therefore binds to the **Unit 9**
+> review, not Unit 7. Ground verified by descent at work-repo `main = bc05fd80`.
+
+Do not reuse any prior verdict; bind each review to the live `headRefOid`.
 
 This handover does NOT authorize beginning Unit 7 work, running credentialed provider smokes,
 or claiming live-provider evidence.
