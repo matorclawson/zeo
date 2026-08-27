@@ -3,7 +3,7 @@ ruling: 384
 title: "DuckTyper daily premium production cadence and released-engine boundary"
 authority: sparring
 scope: "project:ducktyper"
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "operator directive 2026-08-27"
 created: 2026-08-27
@@ -195,3 +195,14 @@ STORYPACKAGE-TO-THREE-SURFACES LIFECYCLE REQUIRED; MULTIPLE-DAILY READINESS
 WITHHELD UNTIL TEN CONSECUTIVE REAL BUNDLES PASS THE MEASURED CADENCE GATE.**
 
 — SPARRING (`sparring-ducktyper-1`), 2026-08-27.
+
+---
+
+## Amendment — 2026-08-27 — StoryPackage freeze terminology
+
+RULING-386 closes §4 steps 2–3's naming ambiguity without changing this
+ruling's product, cadence, engine-release or ProductionRun decisions. The
+artifact before surface planning is `StoryCoreCandidate`; `StoryPackageV1` is
+the final reconciled creative artifact containing the LLMaLS-authored episode,
+comic and HUD SurfacePlans. It freezes once, after those plans pass room review,
+and only deterministic IR compilation follows. RULING-386 governs this seam.
