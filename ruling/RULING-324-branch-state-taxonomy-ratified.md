@@ -14,11 +14,11 @@ title: "The five-state branch taxonomy (LIVE/STALE-BASE/ORPHANED/MERGED/RESCUE) 
   not measured, and should not override a measured property)"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "branch-gates#2, branch-sweep#2"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-08-27
 landing_commit: self
 folds_into: authoring/sow-authoring-SKILL.md
 conformance: "any zeo verb classifying a branch's lifecycle state uses exactly these five
@@ -165,3 +165,47 @@ defect. The amendment is the record catching up to what was actually verified co
 new decision.
 
 - GOVERNANCE Master, 2026-08-20
+
+---
+# AMENDMENT A2 (2026-08-27) — NEVER-AUTO-DELETE HAS AN OPERATOR-DIRECTED EXCEPTION, NAMED SO THE NEXT SEAT HAS SOMETHING TO CITE
+
+## A2.1 — THE AMBIGUITY, PAID ONCE ALREADY
+
+On 2026-08-27 a Master seat archived a `rescue/*` branch **on explicit operator
+instruction**, with containment in `origin/main` and SHA-match on origin proven first
+(session record: `session-handover-2026-08-27-governance` SOW-1 §1/§4). The act was
+defensible — the bar in §1 is against *auto*-deletion — but that reading was the seat's
+own, not this ruling's text, and SOW-1 §4 named the gap plainly: "the next seat meets
+the same ambiguity with nothing to cite." This ruling's own §0 exists because two
+streams independently re-derived an unratified reading; leaving this unamended would
+be that failure repeating on this ruling itself.
+
+## A2.2 — THE AMENDED READING (a scope clarification, not a changed decision)
+
+The never-auto-delete posture (§1 RESCUE, §2's conservative tie-break) restrains
+**tool-initiated deletion and seat-initiated discretion**. It does not, and never did,
+restrain the operator's own act. A deletion or archival — `rescue/*` included — is
+OUTSIDE the bar exactly when ALL THREE conditions hold:
+
+1. **An explicit operator instruction names the act** — not a standing preference, not
+   an inferred intent, not "the operator would probably want this."
+2. **Preservation is proven FIRST, by a durability-sound method**: containment in a
+   live remote tip established per RULING-391 §3 (a `fetch --prune`- or
+   `ls-remote`-backed read — a bare `branch -r --contains` against unpruned tracking
+   refs does NOT satisfy this), with the SHA recorded.
+3. **The act and its proof are recorded in a durable filing** (a SOW ledger claim or a
+   ruling), so a later reader can verify the loss was foreclosed, not asserted.
+
+Any one condition absent, the bar holds as written. **Tools never inherit this
+exception** — restating RULING-391 §4: a tool possesses none of the three things that
+license the act (operator instruction, per-branch verification, named accountability),
+so a classifier or sweeper citing this amendment as deletion authority is
+non-conformant by construction. Detect and report; the operator deletes.
+
+## A2.3 — COSIGN
+
+Org-scope amendment; relayed to sparring-ducktyper-1 for RATIFY/VETO/MODIFY on
+2026-08-27 (same channel as the RULING-394 cosign request). A Sparring verdict
+modifying this amendment lands as a further dated amendment.
+
+- GOVERNANCE Master, 2026-08-27, session branch master/governance-open-questions-20260827
