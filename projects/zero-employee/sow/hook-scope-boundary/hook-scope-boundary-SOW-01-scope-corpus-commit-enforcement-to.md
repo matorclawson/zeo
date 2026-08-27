@@ -13,8 +13,8 @@ done_when: '`env ZEO_INSTANCE_ID=master-zeroemployee-1 uv run python -m pytest -
   The implementation contains one canonical corpus-scope decision shared by trailer
   and Sparring staging enforcement, with no repository-name allowlist.'
 restaufwand: 1
-sow_repo: example-org/org
-work_repo: example-org/zero-employee
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: zeroemployeeorg/zero-employee
 requested_by: intake:2026-08-27-scope-commit-trailer-enforcement-to-corpus-repositories
 ---
 
