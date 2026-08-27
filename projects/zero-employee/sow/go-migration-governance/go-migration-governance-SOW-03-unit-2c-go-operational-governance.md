@@ -11,8 +11,8 @@ genre: sow
 done_when: '`make verify && make go-unit1-gate-macos` → pass; Sparring independently
   approves the exact PR head and confirms Unit 3 remains blocked until merge.'
 restaufwand: 1
-sow_repo: example-org/org
-work_repo: example-org/zero-employee
+sow_repo: zeroemployeeorg/org
+work_repo: zeroemployeeorg/zero-employee
 requested_by: intake:2026-08-27-unit-2c-go-operational-governance-gates
 ---
 
