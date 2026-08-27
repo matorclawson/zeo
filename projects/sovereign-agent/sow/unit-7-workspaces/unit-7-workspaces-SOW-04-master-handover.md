@@ -37,7 +37,12 @@ standdown_cause: session-end (operator-initiated new session)
 - **PR #29** (`unit-7/workspace-lifecycle`), head `92582ff6`, `mergeStateStatus:
   CLEAN`, **NOT MERGED**. This is the live item. Do not merge it — see below.
 - **Corpus repo** `/Users/rodbot/code/zeroemployeeorg/org`, local `main` is
-  **one commit ahead of `origin/main`**: `1dc9dfc7` (this project's SOW-03).
+  **two commits ahead of `origin/main`** (`origin/main` tip: `45c87fa2`,
+  "Incorporate RULING-391 and RULING-392" — reconfirm with
+  `git fetch && git log --oneline origin/main..main`): `1dc9dfc7` (SOW-03,
+  the two PR #29 fixes) and `8d45d387` (SOW-04, this handover itself,
+  filed after SOW-03 — the count changed between when SOW-04 was drafted
+  and when it was committed, corrected here rather than left stale).
   `git push origin main` is mechanically denied under bypass, every time,
   correctly — see "Corpus push" below. Do not try to route around it.
 
@@ -108,15 +113,19 @@ reserved. Two precedents from this session:
    chain present, local `main` == `origin/main`). I did not cause or
    perform that rescue.
 
-**Right now**, local `main` is one commit ahead: just `1dc9dfc7`, this
-project's own SOW-03, nothing else mixed in. The safe move — same pattern
-as #64 — is: branch from `origin/main` (not local `main`), cherry-pick
-just `1dc9dfc7` onto it, open a PR, verify it's single-commit and clean,
-merge it. I started this and deliberately backed out mid-sequence rather
-than rush a git operation two minutes before a session handover — a stray
-branch I created (`handover/sow-03-land`) has already been deleted, and
-`org`'s `main` is confirmed clean and untouched at `1dc9dfc7`. This is a
-five-minute, low-risk task; it just wasn't mine to finish carelessly.
+**Right now**, local `main` is two commits ahead — `1dc9dfc7` (SOW-03) and
+`8d45d387` (SOW-04, this document) — both this project's own filings,
+nothing else mixed in. The safe move — same pattern as `#64` — is: branch
+from `origin/main` (not local `main`), cherry-pick both commits onto it in
+order, open a PR, verify it's exactly those two commits and clean, merge
+it. I started this once for SOW-03 alone and deliberately backed out
+mid-sequence rather than rush a git operation minutes before a session
+handover — a stray branch I created (`handover/sow-03-land`) was deleted
+before it accumulated any risk, and `org`'s `main` was confirmed clean at
+every step, including after filing this document. This is a five-minute,
+low-risk task; it just wasn't mine to finish carelessly, and now includes
+one more commit than when this sentence was first drafted — reconfirm the
+exact commit list yourself before cherry-picking, do not trust this count.
 
 ## Standing rules that held all session, do not relax them
 
