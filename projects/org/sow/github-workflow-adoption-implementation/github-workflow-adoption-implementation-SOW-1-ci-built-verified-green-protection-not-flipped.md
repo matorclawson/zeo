@@ -12,6 +12,7 @@ requested_by: "projects/org/sow/github-workflow-adoption/CHARTER-github-workflow
   finding + operator directive 2026-08-21)"
 status: RULING-REQUESTED
 lifecycle: ESCALATION
+resolved_by: "ruling: RULING-394"   # Master-written terminal closure 2026-08-27 (stream offline; RULING-229-precedent form) - the reviewer-count/include-admins ask is answered, the branch/PR residuals verified already-executed, see RULING-394 s1
 issue_first: true
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org

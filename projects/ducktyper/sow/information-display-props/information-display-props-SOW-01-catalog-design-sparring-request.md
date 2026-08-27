@@ -10,6 +10,7 @@ updated: 2026-08-24
 requested_by: "operator directive 2026-08-24"
 status: RULING-REQUESTED
 lifecycle: ESCALATION
+resolved_by: "ruling: RULING-393"   # Master-written closure 2026-08-27 (stream resting at SOW-03 HELD; RULING-229-precedent form) - the five catalog decisions are ruled; the zeppelin six-view acceptance stays with operator eyes per RULING-393 s6
 sow_repo: zeroemployeeorg/org
 sow_worktree: /private/tmp/org-information-display-props-20260824
 work_repo: same-as-sow_repo
