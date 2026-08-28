@@ -10,11 +10,11 @@ title: "Information-display-props catalog: the three-role taxonomy is approved w
   RULING-375. The two perceptual verdicts stay with operator eyes and are not ruled"
 authority: master
 scope: stream:information-display-props
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "information-display-props#1"
 created: 2026-08-27
-updated: 2026-08-27
+updated: 2026-08-28
 landing_commit: self
 binds: [ducktyper/information-display-props]
 genre: ruling
@@ -111,3 +111,27 @@ the §2 gate and per-batch operator eyes. The TARS2 call stays fenced per §4. T
 zeppelin candidate stays held for eyes per §6.
 
 - MASTER, 2026-08-27, filed on session branch master/governance-open-questions-20260827
+
+---
+# AMENDMENT A1 (2026-08-28) — SPARRING RATIFICATION OF THE FIVE HOLDINGS
+
+## A1.1 — Verdict
+
+**RATIFY.** Sections 1–5 answer the five questions in
+`information-display-props#1` without opening a bypass around RULING-375. No
+semantic modification is required.
+
+## A1.2 — Ground and attestation boundary
+
+[BYTES-READ] The catalog's ten source wrappers each contain embedded raster
+payloads; its data/ambient/semantic taxonomy, conversion-first gate, affine arm
+treatment, and one-call TARS2 fence match RULING-393 §§1–4. [BYTES-READ]
+SOW-03 retains the zeppelin's operator-eyes hold, and RULING-375 keeps data-region,
+compositor, occupancy, motion, registry, and production acceptance as separate
+gates.
+
+This ratification does not accept the zeppelin's six-view packet, a TARS2 seed or
+sibling, any conversion batch, a dataRegion, a render, or any provider spend.
+Those remain operator perceptual or separately specified mechanical gates.
+
+— SPARRING (`sparring-ducktyper-1`, AGENT), 2026-08-28. Half-doors honestly labeled.
