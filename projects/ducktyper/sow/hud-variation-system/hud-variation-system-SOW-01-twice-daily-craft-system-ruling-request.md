@@ -6,7 +6,8 @@ n: 1
 schema_rev: 17
 incarnation: 20260824-hud-variation-system
 created: 2026-08-24
-updated: 2026-08-24
+updated: 2026-08-28
+resolved_by: "ruling: RULING-374"
 requested_by: "operator directive 2026-08-24 twice-daily HUD craft system"
 status: RULING-REQUESTED
 lifecycle: ESCALATION

@@ -6,7 +6,8 @@ rev: a
 schema_rev: 17
 incarnation: cast-svg-animation-architecture-20260823
 created: 2026-08-23
-updated: 2026-08-23
+updated: 2026-08-28
+resolved_by: "ruling: RULING-373"
 supersedes:
 requested_by: "operator directive 2026-08-23"
 status: RULING-REQUESTED
