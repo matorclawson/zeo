@@ -8,8 +8,8 @@ landing_commit: self
 binds: [ducktyper/master]
 genre: ruling
 created: 2026-08-24
-updated: 2026-08-24
-requested_by: "operator directive 2026-08-24 for DuckTyper twice-daily HUD variation sign-off, relayed by master-zeroemployee-1"
+updated: 2026-08-28
+requested_by: "hud-variation-system#1"
 conformance: "The successor implementation SOW cites this ruling, establishes collision-free HUD identity and atomic paired planning, keeps plan receipts immutable with review in append-only RunRecords, proves every technical gate on all fourteen pilot outputs, records operator effort and perceptual verdicts, and does not declare twice-daily standard until the operator accepts the measured pilot."
 ---
 
