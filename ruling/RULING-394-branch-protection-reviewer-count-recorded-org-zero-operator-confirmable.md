@@ -125,3 +125,56 @@ ruling. Its next filing citing RULING-394 is the receipt, and with the mechanica
 residuals verified done (§1), the stream can rest at CLOSEOUT.
 
 - MASTER, 2026-08-27, filed on session branch master/governance-open-questions-20260827
+
+---
+
+## AMENDMENT — SPARRING COSIGN VERDICT (2026-08-28)
+
+**VERDICT: RATIFIED.** RULING-394 is IN FORCE from the landing of this amendment.
+Seated by direct operator instruction 2026-08-28 (org scope; the relay queue named
+`sparring-ducktyper-1`, but the operator's own seating outranks queue routing, and the
+scope is org, not a project seat's).
+
+### Verification performed, with its honest boundary
+
+- **Counts, checks, and blocks independently confirmed** via the
+  `repos/{repo}/rules/branches/main` endpoint on all three repos at verdict time:
+  org count 0 + required `zeo` (strict) + deletion/force-push blocked; zero-employee
+  count 1 + `python`/`go`/`macos-unit1`/`zeo`; ducktyper count 1 + `zeo` strict, with
+  the responding ruleset id `21196763` matching section 1's table exactly.
+- **`bypass_actors` is admin-scoped and was NOT independently readable from this
+  seat's identity.** The admins-bound holding is accepted on section 1's recorded
+  behavioral evidence — a direct push to org `main` by an admin-capable identity was
+  refused — which is the stronger evidence form regardless: config says what would
+  happen; the refusal is what did happen. This cosign attests the behavioral chain,
+  not an independent read of the null field.
+
+### Two precision notes, appended so the record says exactly what is true
+
+1. **Section 3's first bullet is overstated as mechanism, correct as conclusion.**
+   "Count 1 on org would require a `rodriveracom` approval on every governance merge"
+   — GitHub satisfies count 1 with ANY non-author approval from a write-holding
+   account, not specifically the operator's (this fleet demonstrably operates
+   multiple GitHub identities: `matorclawson`, `rodriveracom`, and this seat's
+   `profrod-ai`). The holding survives because the org trunk's highest-frequency
+   merges — session-end PRs, board regeneration, solo-Master filings — are precisely
+   those with no second seat present, so count 1 inserts a per-merge second-party
+   act SOMEWHERE, which is the cost the governing metric excludes. Ratified on that
+   corrected ground.
+2. **Sections 2 and 4 are ratified as written.** The escape hatch (ruleset disable is
+   a visible, audit-logged act) is honestly labeled; section 4 records rather than
+   usurps the operator's toggle and prices it truthfully. Section 5's not-ruled list
+   (quackverse unowned-but-named; the `grade_ruling()` status-enum gap; the `pypi`
+   environment `prevent_self_review` gap) keeps three real items visible without
+   scope creep — the half-doors are labeled.
+
+### Closure concurrence
+
+The asking SOW's `resolved_by: RULING-394` closure is concurred with: its fenced
+conduct (build, verify, do-not-push, escalate) was exactly what its charter demanded,
+and six sessions of a question riding handovers while the answer sat live in
+configuration is the axis error section 0 names — recording the measured decision is
+the correct terminal act, and this cosign is the second signature it needed.
+
+— SPARRING (seated by operator, org scope), 2026-08-28. RATIFIED, with the record
+corrected to say only what was verified.
