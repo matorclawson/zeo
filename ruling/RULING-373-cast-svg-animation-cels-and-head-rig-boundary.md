@@ -8,8 +8,8 @@ landing_commit: self
 binds: [ducktyper/cast-svg-animation-architecture, ducktyper/master]
 genre: ruling
 created: 2026-08-23
-updated: 2026-08-23
-requested_by: "operator directive 2026-08-23, relayed by master-zeroemployee-1"
+updated: 2026-08-28
+requested_by: "cast-svg-animation-architecture#1"
 conformance: "The successor implementation SOW cites this ruling, keeps movement cels independently provenance-bound, limits rigging to one hash-bound head pilot, proves action-local sequence timing and no-raster provenance, and obtains operator motion/identity verdicts before any cast-wide rollout."
 ---
 

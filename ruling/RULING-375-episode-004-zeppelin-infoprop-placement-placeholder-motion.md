@@ -8,8 +8,8 @@ landing_commit: self
 binds: [ducktyper/master]
 genre: ruling
 created: 2026-08-24
-updated: 2026-08-24
-requested_by: "operator directive 2026-08-24 for Episode 004 zeppelin InfoProp design, relayed by master-zeroemployee-1"
+updated: 2026-08-28
+requested_by: "episode-zeppelin-infoprop#1"
 conformance: "The successor implementation SOW cites this ruling, keeps Phase 1 diagnostic and art-free, chooses one anchor against the full owning window, gates one measured single-line takeaway, holds traversal and registry promotion for the exact operator PNG and approved true SVG, and routes the full motion MP4 to operator eyes before production acceptance."
 ---
 

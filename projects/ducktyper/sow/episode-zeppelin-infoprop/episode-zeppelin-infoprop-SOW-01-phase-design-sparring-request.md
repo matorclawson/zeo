@@ -6,7 +6,8 @@ rev: a
 schema_rev: 17
 incarnation: 055218e9
 created: 2026-08-24
-updated: 2026-08-24
+updated: 2026-08-28
+resolved_by: "ruling: RULING-375"
 requested_by: "operator directive 2026-08-24"
 status: RULING-REQUESTED
 lifecycle: ESCALATION
