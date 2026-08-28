@@ -18,7 +18,7 @@ status: AMENDED
 supersedes:
 requested_by: "branch-gates#2, branch-sweep#2"
 created: 2026-08-20
-updated: 2026-08-27
+updated: 2026-08-28
 landing_commit: self
 folds_into: authoring/sow-authoring-SKILL.md
 conformance: "any zeo verb classifying a branch's lifecycle state uses exactly these five
@@ -209,3 +209,28 @@ Org-scope amendment; relayed to sparring-ducktyper-1 for RATIFY/VETO/MODIFY on
 modifying this amendment lands as a further dated amendment.
 
 - GOVERNANCE Master, 2026-08-27, session branch master/governance-open-questions-20260827
+
+---
+# AMENDMENT A3 (2026-08-28) — SPARRING RATIFIES A2'S NARROW OPERATOR EXCEPTION
+
+## A3.1 — Verdict
+
+**RATIFY.** A2 is a clarification of the existing conservative posture, not a
+sixth lifecycle state, a branch-disposition policy, or deletion authority for a
+tool or seat. Its three conditions are cumulative: explicit operator instruction,
+durability-sound preservation proven first against a trusted remote, and a durable
+record of both proof and act.
+
+## A3.2 — Ground and boundary
+
+[BYTES-READ] `branch-gates#2` and `branch-sweep#2` each identify the original
+five names as a taxonomy gap and explicitly preserve the no-deletion boundary.
+[BYTES-READ] A2 retains that boundary for tool-initiated and seat-discretionary
+acts while making the operator's own explicitly evidenced decision legible to a
+successor. This is consistent with the five-state taxonomy's conservative
+precedence and RULING-391's durability requirement.
+
+Nothing here authorizes automatic deletion, weakens `rescue/*` protection, or
+changes lifecycle classification. A classifier must still report rather than act.
+
+— SPARRING (`sparring-ducktyper-1`, AGENT), 2026-08-28. Half-doors honestly labeled.
