@@ -64,6 +64,33 @@ sovereign-agent remains the readable, educational Python implementation.
 
 zeocore remains the capability-contract layer. Go consumes stable manifests and receipts; it does not import Python packages or duplicate every integration.
 
+
+### Governing rulings
+
+This SOW operates under **RULING-379 — Go successor runtime compatibility boundary** and explicitly selects its **Approach B: successor Go runtime with a compatibility boundary**.
+
+The intended destination is a broader Go organizational runtime with a strict compatibility boundary for inspecting, importing, auditing, coexisting with, and rolling back existing Python 0.10.x corpora. During coexistence, Python 0.10.x remains the supported canonical implementation and interpretive authority for existing Python corpora. Nothing in this SOW authorizes product cutover, destructive corpus migration, canonical CLI replacement, Python retirement, or modification of Python seat provisioning.
+
+RULING-379 §§2–7 are carried here in equal or stricter form. Every later capability remains blocked until its owning unit receives a filed charter, independent scope review, bounded implementation, exact-head approval, authorized merge, and post-merge verification.
+
+#### RULING-379 §6 discharge map
+
+RULING-379 §6 reserves Go actor provisioning and intelligence-runtime supervision for later explicit design and ruling. Its minimum concerns are discharged as follows:
+
+| RULING-379 §6 concern | Roadmap discharge |
+| --- | --- |
+| Coexistence with Python seat provisioning | Standing constraint through Units 2–11. Unit 2 may not invoke, modify, wrap, duplicate, or replace Python `zeo seat launch`; later units may consume compatibility evidence but cannot imply cutover. |
+| Cutover decision | No implementation unit performs cutover automatically. Unit 11 produces release, migration, rollback, and coexistence evidence; a separate post-Unit-11 Operator-authorized cutover ruling is required. |
+| Actor/seat identity mapping | Unit 3 defines canonical actors, seats, assignments, compatibility aliases, and authority mapping. Unit 4 separately defines fenced live actor instances; provider sessions and helpers remain non-actors. |
+| Credential boundaries | Unit 6 defines adapter credential/redaction boundaries and sanitized provider launch. Unit 7 owns Keychain-backed credential leases and capability-specific access. Secrets never become organizational evidence. |
+| Workspace lifecycle | Unit 2D owns developer delivery-session reconstruction, handover/resume, stranded-risk evidence, and conservative collection. Unit 7 owns governed actor/fleet worktree and branch leases, scope amendment, reconciliation, and cleanup. |
+| Provider authority | Unit 3 supplies organizational actor/seat authority. Unit 6 proves providers are replaceable capabilities and observable runtime evidence, never actors or authority sources. Unit 7 requires organizational admission before provider or worker effects. |
+| Retry/resume evidence | Unit 2D owns delivery-session resume and re-seating evidence. Unit 5 owns retry taxonomy, budgets, wakeups, and stall recovery. Unit 6 revalidates authority, workspace, and capability on provider resume or replacement. |
+| Rollback | Unit 2B owns transactional compatibility-import rollback. Unit 6 owns provider cancellation/replacement without organizational identity loss. Unit 7 owns execution/effect reconciliation and reversible workspace disposition. Unit 11 owns product upgrade/rollback evidence. None of these constitutes cutover. |
+| Retirement or continued support of Python seat provisioning | Unit 11 must report coexistence and migration evidence but may not decide retirement. Continued support, replacement, or retirement requires the same separate post-Unit-11 cutover ruling. |
+
+The Unit 2D chairman/Operator binding is a human-principal authentication, judgment, attention, and continuity surface under the Operator-control-plane decision of 2026-08-29. It is not Go actor provisioning and does not consume or bypass RULING-379 §6's reserved actor-provisioning authority.
+
 ## Problem
 
 The current system contains most of the right primitives but they are split across two Python products and still require an operator to animate the organization.
