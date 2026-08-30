@@ -1,6 +1,7 @@
 ---
 sow: unit-2d
 n: 2
+identity_note: 'n: 2 is the identity reserved by zeo mint after the initial noncanonical n: 1 draft was rejected before filing; it is retained by mint receipt, not inferred from directory position.'
 schema_rev: 17
 project: zero-employee
 status: DRAFT
@@ -123,12 +124,19 @@ cannot arm or backdate a clock. Unit 5 owns autonomous cadence enforcement,
 attention policy, and escalations.
 
 `OrganizationalMessage` contains message ID, declared sender/recipients, authority,
-created time, immutable content digest, correlation, causation, optional supersession,
-bound object, and recipient-specific delivery state. Identifier-valued fields contain
-exactly one identifier. Channel-native IDs are transport evidence, never message
-identity. Delivery state is `QUEUED`, `DELIVERED`, `ACKNOWLEDGED`, `UNDELIVERABLE`,
-or `SUPERSEDED`; a message is not operationally delivered merely because it was sent.
-Unit 4 owns transport, retry, acknowledgments, and cross-session routing.
+immutable content digest, correlation, causation, optional supersession, bound object,
+and recipient-specific delivery state. Its time model keeps four distinct facts:
+`CREATED AT` is sender-claimed creation time; `RECORDED AT` is governed
+durable-channel ingestion time and is the authority for evidence clocks and
+no-backdating; `DELIVERED AT` is recipient-specific delivery time; and
+`ACKNOWLEDGED AT` is recipient-specific acknowledgement time. Causal order comes from
+message relationships, not wall-clock comparison. A contradictory claimed time produces
+`MESSAGE_TIME_INCONSISTENT` without erasing otherwise valid durable evidence.
+Identifier-valued fields contain exactly one identifier. Channel-native IDs are transport
+evidence, never message identity. Delivery state is `QUEUED`, `DELIVERED`,
+`ACKNOWLEDGED`, `UNDELIVERABLE`, or `SUPERSEDED`; a message is not operationally
+delivered merely because it was sent. Unit 4 owns transport, retry, acknowledgments,
+and cross-session routing.
 
 `OperatorDecisionPacket` contains Operator identity binding, decision request,
 alternatives and recommendation, business consequence, risk/reversibility, deadline,
