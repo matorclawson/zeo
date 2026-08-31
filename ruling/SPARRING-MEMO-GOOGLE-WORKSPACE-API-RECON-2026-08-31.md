@@ -6,23 +6,37 @@ authority: sparring
 scope: project:zeocore
 created: 2026-08-31
 updated: 2026-08-31
-status: FILED
+status: AMENDED
 answers: "operator directive 2026-08-31 to recon which Google Workspace APIs zeocore builds
   next for SMB users, naming Lucy (ice cream shop owner) and David (print shop managing
   director); and RULING-280's own open question, which names this filing as owed"
 resolves:
-  - "recon and a RECOMMENDED build order for the next Google Workspace APIs, with the
-    evidence separated from the assertion; binds nothing — Master rules the order"
+  - "recon and a RECOMMENDED build order for the next Google Workspace APIs; AMENDED
+    2026-08-31 on operator correction — answered the wrong question, understated
+    Drive/Sheets disjointness, overstated consent cost; corrected order in s A3 promotes
+    Docs and Slides to Tier 1; binds nothing — Master rules the order"
 cites:
   - "projects/zeocore/ruling/RULING-280-dogfooding-round-1-insufficient-round-2-must-exercise-real-integrations-plus-dummies-setup-guide.md L103-115 and L184-187 (read verbatim; the Sheets question and the filing it owes)"
   - "ruling/SPARRING-CHALLENGE-MARIA-LUCY-WHATSAPP-INSTALLATION-2026-08-30.md L84, L105-108 (Lucy's four workflows and her day-trace)"
   - "projects/quackverse/sow/zeocore-integrations-gap/zeocore-integrations-gap-SOW-01-roadmap-investigation.md (status FINDING/RECON; the ranked gap list that still awaits a Master ruling)"
   - "zeocore@f315f97f src/zeo_core/integrations/google/ (auth.py, config.py, calendar/, mail/, drive/ — read directly, sizes and SCOPES measured)"
   - "org main c11b040d749aff64fa700dae5a590cefd94a22a5 (derived by command at write time)"
+  - "zeocore@f315f97f src/zeo_core/integrations/google/drive/service.py — COMPLETE public method list enumerated; no cell/range/document operation exists (the amendment's Correction 2 ground)"
+  - "zeocore@f315f97f GET-STARTED.md:1011-1016 — the six-step Google Cloud setup, paid ONCE, step 3 per-API (Correction 3 ground)"
 landing_commit: self
 ---
 
 # SPARRING RECON — the next Google Workspace APIs for zeocore
+
+> **READ THE AMENDMENT AT THE END FIRST — the operator corrected this filing on three
+> points and two of them change the answer.** (1) This document **answered the wrong
+> question**: §1/§3 adjudicated a persona when the assignment was *which APIs to
+> implement*. (2) §3 understated Drive/Sheets disjointness — Drive **cannot create or
+> manipulate a spreadsheet at all**; verified against its complete method list. (3) §4's
+> consent-cost push-back is **withdrawn** — zeocore is free and self-hosted, the Cloud
+> Console setup is paid once, and an extra API is one checkbox, so the sunk cost argues
+> *for* breadth. **The corrected recommendation is §A3**, which promotes Docs and Slides
+> into Tier 1. §2's measurements are unchanged and remain the ground.
 
 ## 0 — WHAT THIS IS, AND WHAT IT IS NOT
 
@@ -44,6 +58,8 @@ I am answering a question the corpus explicitly left open and named as owed. Thi
 new initiative.
 
 ## 1 — THE EVIDENCE / ASSERTION LINE, DRAWN FIRST
+
+**[WITHDRAWN as decision-relevant by the amendment — Correction 1. The David finding is factually correct but was NOT the assignment; the operator has confirmed the persona was illustrative. Kept as filed.]**
 
 The operator's request names two personas. **They do not have equal standing in the corpus**,
 and a recommendation that blurred that would be inventing requirements — the exact failure
@@ -107,6 +123,8 @@ choosing the *wrong* API, not building one.
 
 ## 3 — THE RECOMMENDED ORDER, AND WHY
 
+**[SUPERSEDED BY §A3 — Corrections 2 and 3 promote Docs and Slides into Tier 1. Kept as filed so the reasoning that produced the weaker order stays visible.]**
+
 ### FIRST — **Google Sheets** (`sheets.v4`). Confidence: HIGH.
 
 The only candidate with **filed, standing demand** rather than inferred need:
@@ -150,6 +168,8 @@ Several are plausible for a print shop (Slides for artwork proofs; Forms for ord
 **which is exactly why David's ratification matters before, not after, a build order.**
 
 ## 4 — THE SCOPE COST, WHICH IS THE REAL USER-FACING PRICE
+
+**[WITHDRAWN by Correction 3 — the consent-growth push-back is wrong for a free self-hosted tool whose setup cost is paid once. Scope narrowness remains hygiene, not a reason to build fewer APIs.]**
 
 Not a code cost, and it is the one thing I would push back on hardest:
 
@@ -217,3 +237,113 @@ I recommend **(2) plus (3) in parallel**: Sheets has ground today and does not n
 David needs ratification before any of Forms/Slides/Docs can be argued at all.
 
 SPARRING RECON — filed 2026-08-31 against org `c11b040d`, zeocore `f315f97f`. Binds nothing.
+
+---
+
+## AMENDMENT — 2026-08-31, appended after operator correction
+
+**The operator corrected this filing on three points. All three are accepted; two are
+substantive and change the recommendation. Appended, not rewritten (§5), so the errors stay
+visible.**
+
+### CORRECTION 1 — I answered the wrong question (the operator's main point)
+
+The task was **recon: which Workspace APIs should zeocore fully implement.** Instead §1 and
+§3 spent their weight adjudicating a persona. That was scope drift wearing diligence's coat:
+the David check was *correct* (he is genuinely not in the corpus) but it was **not the
+assignment**, and it displaced the analysis that was. The operator has since confirmed David
+was illustrative, not a requirement. **§1's persona table is withdrawn as decision-relevant.**
+The API question is answered in §A3 below, which is what §3 should have been.
+
+### CORRECTION 2 — Drive/Sheets and Drive/Slides are different APIs [VERIFIED]
+
+§3's phrasing — *"Drive treats a spreadsheet as an opaque blob"* — was right but far too
+weak, and it let a reader infer Drive partially covers Sheets. **It does not cover it at
+all.** Enumerated `drive/service.py`'s complete public surface:
+
+`download_file` · `upload_file` · `list_files` · `create_folder` · `set_file_permissions` ·
+`get_sharing_link` · `delete_file` · `get_file_info`
+
+**There is no create-spreadsheet, no cell read, no range write, no document-content
+operation of any kind.** Drive is a *file* API: it moves opaque bytes and manages
+permissions. You cannot create a spreadsheet through it, and you cannot manipulate one.
+The same holds for Slides and Docs. These are **not overlapping capabilities and never
+were** — Sheets/Slides/Docs are disjoint APIs, not layers over Drive.
+
+### CORRECTION 3 — the scope/consent cost was overstated [VERIFIED]
+
+§4 flagged consent-screen growth as *"the real user-facing price"* and *"the thing I would
+push back on hardest."* That was wrong in its weighting, and the operator's framing of
+zeocore-as-free is what exposes it.
+
+zeocore is free and **self-hosted**: the user brings their own Google Cloud project. Read
+`GET-STARTED.md:1011-1016` — the setup is six steps: create project → **enable the APIs you
+need** → create OAuth credentials → download client secrets → configure. **That entire cost
+is paid ONCE.** Step 3 is per-API and is a checkbox in a console the user is already
+standing in.
+
+So the marginal cost of an additional API for a self-hosting user is **one checkbox plus one
+line in a scopes list** — not a new setup burden. The one-time friction is high and it is
+already sunk; **more capability per unit of that sunk cost makes zeocore more worth the
+setup, not less.** §4's push-back is withdrawn. Scope *narrowness* remains good practice
+(request `spreadsheets`, not blanket `/auth/drive`), but it is hygiene, not a reason to
+build fewer APIs.
+
+**This inverts §4's conclusion.** I argued breadth was costly; for a self-hosted free tool
+the sunk setup cost argues *for* breadth.
+
+## §A3 — THE RECOMMENDATION, RESTATED AS THE ASSIGNMENT ASKED
+
+**Which Google Workspace APIs should zeocore fully implement, in order.** Ground: the
+measured code gaps (§2, unchanged and still correct), RULING-280's standing directive, and
+Lucy's four filed workflows — with the corrected understanding that each API is genuinely
+disjoint and marginal user friction is near-zero.
+
+**TIER 1 — build these, they are the Workspace working set**
+
+1. **Sheets (`sheets.v4`)** — unchanged and strengthened by Correction 2. The only candidate
+   with a *filed operator directive* (RULING-280, 2026-08-17) and a requirement still open
+   (`quackverse-dogfooding` HELD at SOW-05). Create/read/write spreadsheets and cell ranges.
+   **Wholly absent today, and unreachable through Drive.**
+2. **Docs (`docs.v1`)** — **promoted from third to Tier 1.** §3 rated it LOW-MEDIUM partly
+   because "Drive already serves retrieval," which Correction 2 shows is a category error:
+   Drive serves *file* retrieval, not document structure. Create/edit/read document content
+   is absent. For any business user, documents are the second half of the spreadsheet pair.
+3. **Slides (`slides.v1`)** — **promoted from "not recommended."** §3 excluded it as
+   zero-hit-in-corpus, which was correct as *evidence* but wrong as *reasoning* for this
+   assignment: the operator asked which APIs to implement, not which are already filed.
+   Slides is disjoint from Drive by the same proof as Sheets, and it completes the
+   document-triple that defines Workspace.
+
+**TIER 2 — build after the triple, cheap and genuinely useful**
+
+4. **Tasks (`tasks.v1`)** — smallest real API; pairs with the shipped Calendar to turn a
+   plan into confirmable action items (Lucy's *planning* workflow).
+5. **People / Contacts (`people.v1`)** — the shared spine under Gmail, Calendar and sharing.
+   Every other integration silently wants "who is this person."
+
+**TIER 3 — defer, and state why rather than omitting them**
+
+- **Forms (`forms.v1`)** — real SMB value (order intake, feedback) but narrower and often
+  replaceable by a Sheet.
+- **Chat / Meet** — Chat is largely Workspace-tenant-shaped; Meet is thin outside Calendar,
+  which already creates conference links.
+- **Admin SDK** — governs a *Workspace tenant*. A self-hosting shop owner on a personal or
+  small Workspace account has little use for it, and it carries the most dangerous scopes in
+  the catalogue. **Deliberately last.**
+
+**The through-line:** Drive + Gmail + Calendar gave zeocore *files, mail, time*. The gap is
+**content** — the things a business actually authors. Sheets, Docs, Slides close it; Tasks
+and People make the existing integrations coherent.
+
+### What is unchanged from the original filing
+
+§2's measurements (drive 941 / calendar 676 / mail 456 lines; zero hits for
+`spreadsheets|sheets.v4|docs.v1|tasks.v1`; service-agnostic auth; no new dependency; reusable
+mocks; ~1,500 lines per integration) — all still correct and all still the ground.
+
+§6's counter-argument also stands, and is now sharper: **the corpus selects integrations by
+operator directive, not by analysis.** This amendment is itself an instance — the operator
+directed the correction and it was right.
+
+AMENDMENT ENDS — appended 2026-08-31 against org `c11b040d`, zeocore `f315f97f`.
