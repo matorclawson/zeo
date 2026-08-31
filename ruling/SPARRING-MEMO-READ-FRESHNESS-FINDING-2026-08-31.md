@@ -18,6 +18,7 @@ cites:
   - "ruling/RULING-403-branch-recon-midflight-disposition.md (landed at org 205c713e)"
   - "org main b7a339faab177adb6f0e7fc2ef0e9e0646349295 (all instance evidence read at this head)"
 landing_commit: self
+resolved_by: "ruling: RULING-404"   # Master RULED it (option 1), not REINFORCE; extension of RULING-364 past git-facts
 ---
 
 # SPARRING FINDING — a read is evidence about the input it was taken from, not the input it is acted on

@@ -11,6 +11,7 @@ answers: ".claude/agents/zeo-sparring.md lines 37-42: whether the standing RULIN
 resolves: ["the stale seat-prompt instruction as a closed-loop record; Master should replace it with a pointer to the landed cosign and RULING-286 section 6"]
 cites: [".claude/agents/zeo-sparring.md lines 37-42 (read to EOF)", "ruling/SPARRING-COSIGN-RULING-286-DESIGN-GENRE-2026-08-20.md (read to EOF; commit 29fb4c75ff344f1466e972e63dac597e035cafa8)", "ruling/RULING-286-a-fifth-genre-for-pre-decision-design-space-proposed-not-minted.md section 6 (read to EOF; append commit 5735f48c41752ce7a4fc23575bad34e138b77acd)", "git history and blame for .claude/agents/zeo-sparring.md (stale block introduced by 776abd5f8490c9de17b8e4e231e4a5f0e8427984)"]
 landing_commit: self
+incorporated_by: "master, 2026-08-31 — the directed correction is APPLIED, not merely filed (RULING-372: a filed artifact alone is not incorporation). Stale block removed from roles/BOOT-SPARRING.md s7 and from .claude/agents/zeo-sparring.md in all THREE repos (org, zeocore, zero-employee), each replaced with a pointer to the landed cosign."
 ---
 # SPARRING DIRECTIVE — close the stale RULING-286 seat-prompt assignment and point at the landed cosign
 
