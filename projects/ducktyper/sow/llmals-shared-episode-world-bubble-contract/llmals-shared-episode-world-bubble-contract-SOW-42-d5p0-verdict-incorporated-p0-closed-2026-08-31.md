@@ -1,6 +1,7 @@
 ---
 sow: llmals-shared-episode-world-bubble-contract
-n: 40
+n: 42
+identity_note: 'renumbered from n: 40 by sparring/zes2 on 2026-08-31: the file landed via transport PR #151 after ducktyper''s own SOW-40 (four-blocker correction packet) already held n: 40; as a closeout following the SOW-41 verdict, n: 42 is also its correct chronological position. Body unchanged.'
 schema_rev: 17
 project: ducktyper
 status: CLOSEOUT
