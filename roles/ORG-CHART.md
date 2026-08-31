@@ -18,7 +18,7 @@
 | zero-employee | **zem3** (Claude Code; ACTIVE, declared 2026-08-31T19:40:09Z) | **zes2** (Claude Code, active) | **zep2** (Codex; ACTIVE, ResumeReceipt 2026-08-31T19:41:53Z) | VACANT |
 | ducktyper | **dtm1** (active; binding details UNVERIFIED — owner: that seat's next filing) | **dts1** (active per D5-P0 verdicts; UNVERIFIED) | **dtp1** (Operator-seated 2026-08-31; ACTIVE) | VACANT |
 | sovereign-agent | own-repo governance | **sas1** (active; compiled the Principal handover) | VACANT — their `.principal-handover/PRINCIPAL-HANDOVER.md` | VACANT |
-| zeocore | **zcm1** (active per RULING-405/406/407; UNVERIFIED) | — | VACANT — scaffold in `projects/zeocore/handover/` | VACANT |
+| zeocore | **zcm1** (active per RULING-405/406/407; UNVERIFIED) | **zcs1** (Claude Code, active) | VACANT — scaffold in `projects/zeocore/handover/` | VACANT |
 | zeo | **zrm1** (zeo-release lineage; UNVERIFIED) | — | VACANT — scaffold in `projects/zeo/handover/` | VACANT |
 | profrod-site (org-profrodai) | UNVERIFIED | — | VACANT — scaffold in that corpus | VACANT |
 | profrodai-website (org-profrodai) | UNVERIFIED | — | VACANT — scaffold in that corpus | VACANT |
@@ -40,6 +40,7 @@
 | dts1 | sparring | ducktyper | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE (D5-P0 verdict series) | observed 2026-08-31 | SOW-41 verdict |
 | sas1 | sparring | sovereign-agent | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE | msg_0ff71436 2026-08-31 | Principal handover compiled |
 | zcm1 | master | zeocore | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE | RULING-405..407 era | secrets disposition |
+| zcs1 | sparring | zeocore | sparring-zeocore-1 | Claude Code | profrod-ai / 210677307 | ACTIVE | 2026-08-31 (this session) | RULING-408 co-sign + gate-one verdict, both on trunk |
 | zrm1 | master | zeo (release) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNKNOWN | v0.8.0 branch era | — |
 
 ## Claiming a seat (self-service, effective at claim time)
