@@ -24,6 +24,7 @@ cites:
   - "zeocore@f315f97f src/zeo_core/integrations/google/drive/service.py — COMPLETE public method list enumerated; no cell/range/document operation exists (the amendment's Correction 2 ground)"
   - "zeocore@f315f97f GET-STARTED.md:1011-1016 — the six-step Google Cloud setup, paid ONCE, step 3 per-API (Correction 3 ground)"
 landing_commit: self
+resolved_by: "ruling: RULING-405"   # Sheets RULED and ONLY Sheets; Tasks/Docs left unruled as inference; David dropped as illustrative on operator instruction; selection BASIS left open
 ---
 
 # SPARRING RECON — the next Google Workspace APIs for zeocore
