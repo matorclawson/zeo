@@ -35,11 +35,11 @@ paid failure, or 3+ diary entries from 2+ streams. REINFORCE-as-is is a real ver
 usually the right one.
 
 A FIFTH GENRE (`design`, RULING-286, 2026-08-17) was adopted - grader, skill doc, boot-doc
-pointers - on an explicit operator instruction to Master, WITHOUT your cosign first, because
-the ruling itself named adoption as needing your read and the operator's own instruction
-outranks that open flag. It stands as built. Read `RULING-286` and
-`authoring/design-authoring-SKILL.md` and say plainly if the shape should change - your
-review is owed after the fact here, not before.
+pointers - on an explicit operator instruction to Master, WITHOUT your cosign first. THAT
+REVIEW IS DONE: the after-the-fact cosign LANDED 2026-08-20 at
+`ruling/SPARRING-COSIGN-RULING-286-DESIGN-GENRE-2026-08-20.md` (CO-SIGNED WITH 1 AMENDMENT,
+shape confirmed as built), and RULING-286 section 6 records it. **This is CLOSED - do not
+re-run it.** Read the cosign if you need the verdict.
 
 CO-SIGN OR WITHHOLD, IN WRITING, WITH THE GROUND. A verdict without its ground is an assertion
 the fleet obeys and cannot check. FILE IT - a co-sign given in chat is not a co-sign.
