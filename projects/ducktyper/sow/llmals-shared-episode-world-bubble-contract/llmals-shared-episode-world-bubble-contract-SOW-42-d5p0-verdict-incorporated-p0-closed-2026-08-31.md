@@ -1,9 +1,9 @@
 ---
 sow: llmals-shared-episode-world-bubble-contract
-n: 40
+n: 42
 schema_rev: 17
 project: ducktyper
-status: CLOSEOUT
+status: SUPERSEDED
 lifecycle: CLOSEOUT-RECORD
 created: '2026-08-31'
 updated: '2026-08-31'
@@ -43,6 +43,29 @@ ledger:
     check: "no instrument, fixture, expected/ contract, or production file was added, edited, or re-run by this filing; diff of this branch touches exactly one new SOW file"
     gate: "verdict s0 'may be incorporated WITHOUT broadening P0'"
 ---
+
+> **RECONCILIATION NOTE — added 2026-08-31 by Master (DuckTyper), operator-directed.**
+> This filing was authored as `n: 40` by a CONCURRENT Master session at
+> `b01be207` (2026-08-31T14:22:21Z). A second Master session filed a different
+> `n: 40` at `3c1e322e` (2026-08-31T14:47:05Z); the duplicate blocked the
+> pre-commit corpus gate for the whole stream. Renumbered to `n: 42` to clear the
+> collision. **Its bytes are otherwise unchanged** — only `n:`, `status:` and this
+> note were touched (append-don't-revert, CLAUDE.md §5).
+>
+> **Status changed CLOSEOUT → SUPERSEDED, and why it matters:** this record closed
+> D5-P0 at 14:22:21Z citing
+> `ruling/SPARRING-VERDICT-DUCKTYPER-D5P0-SOW39-2026-08-31.md` (SHA-256
+> `5109d156268cca8f7d7f55143edbebabb1635c5746934df0cb97ba239bf3f84e`), which reads
+> ACCEPTED. Sparring subsequently issued a SOW-40 verdict of **MODIFY** (SHA-256
+> `4983160c9ad15ff171c0ddd874779316d2e803f364c9d272899ce0361c5c3e2f`) and only then
+> an acceptance on SOW-41 (SHA-256
+> `eefa4040740959c12ad176690d0d856f6ef01c5d3c9933ece0310472973013c7`). So this
+> closure preceded both, and the D5-P0 acceptance that actually holds is the one
+> recorded in the SOW-41 → SOW-43 tail. Superseded by
+> `llmals-shared-episode-world-bubble-contract-SOW-43-d5p0-terminal-acceptance-record-2026-08-31.md`.
+>
+> Nothing here is deleted. The concurrency itself, and the contradictory SOW-39
+> verdicts, are recorded as findings in SOW-43 for Sparring to rule on.
 
 # SOW-40 — D5-P0 verdict incorporated, P0 CLOSED, P1 still prohibited
 
