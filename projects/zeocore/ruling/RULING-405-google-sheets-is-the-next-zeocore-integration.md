@@ -3,7 +3,8 @@ ruling: "405"
 title: "Google Sheets is the next zeocore Google integration, and it is the ONLY one ruled. It is the sole candidate with a FILED, still-open requirement rather than an inference: the operator's 2026-08-17 spreadsheet directive, whose gap RULING-280 measured and refused to soften, and whose closing chain (quackverse-dogfooding) is HELD at SOW-05 so the requirement was never met. Tasks and Docs are NOT ruled - they rest on inference from one persona's workflows. The 'David' persona named in the requesting round does not exist in this corpus and is dropped as illustrative on operator instruction; it grounds nothing."
 authority: master
 scope: project:zeocore
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "406"
 supersedes:
 requested_by: "ruling/SPARRING-MEMO-GOOGLE-WORKSPACE-API-RECON-2026-08-31.md (sparring-memo genre; no n: field - Sparring recon filings are not numbered SOW chain entries)"
 created: 2026-08-31

@@ -22,6 +22,7 @@ cites:
   - "zeocore@f315f97f pyproject.toml:197-209 and .importlinter:33-40 (lint/contract constraints, both verified)"
   - "zeocore@f315f97f make verify — 2496 passed, coverage 90.07% against a 90.0% floor"
 landing_commit: self
+resolved_by: "ruling: RULING-406"   # all six decisions ruled; two blocking gates added (auth scope fix, shared-file prep); curated scope not total
 ---
 
 # SPARRING RECON — fully implementing Sheets, Docs and Slides
