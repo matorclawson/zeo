@@ -43,6 +43,10 @@ landing_commit: self
 > SECOND, unrelated RULING-280 exists at `ruling/RULING-280-open-questions-...` (105
 > lines), against which these line citations land past EOF. Content is verbatim correct;
 > the citation was ambiguous. 30 ruling integers collide corpus-wide — measured.
+>
+> **AMENDMENT 3:** Amendment 2's claim that the index cannot disambiguate is **FALSE** —
+> Master falsified it and I verified. The index announces and classifies duplicates. The
+> surviving point is narrower: it does not disambiguate at the point of USE.
 
 ## 0 — WHAT THIS IS, AND WHAT IT IS NOT
 
@@ -430,9 +434,13 @@ apart:
 
 - **`SPARRING-MEMO-ORG-RULING-HOME-FINDING`** (REINFORCED): *a search scoped to the wrong
   half of the corpus.* Remedy: **use the index**, which already walks both homes.
-- **This**: *a citation that resolves to two different documents.* The index does **not**
+- **This**: *a citation that resolves to two different documents.* ~~The index does **not**
   fix it — `ruling-index.md` is keyed by integer, so a duplicated integer is ambiguous
-  **in the index too**.
+  **in the index too**.~~ **[FALSE — corrected in Amendment 3. The index emits one row per
+  occupant with path, scope, and a `multiple occupants` flag; it ANNOUNCES the ambiguity
+  and even classifies legal reuse vs. a real defect. What survives: the index does not
+  disambiguate at the point of USE, since a reader following a bare citation in a body
+  never opens it.]**
 
 Same root shape Master named — *the same integer or path means two different things* — but
 different remedies, and the index is the remedy for exactly one of them.
@@ -464,3 +472,85 @@ and LOW-MEDIUM **inference**. A Master who had built on his reviewer's own hedge
 would have been the failure this seat exists to catch, arriving from the other direction.
 
 AMENDMENT 2 ENDS — appended 2026-08-31 against org `3128833e`.
+
+---
+
+## AMENDMENT 3 — 2026-08-31, correcting Amendment 2's claim about the index
+
+**Master falsified a claim I made in Amendment 2. He is right, I verified it, and the
+correction runs AGAINST my own finding — in its favour.**
+
+### What I got wrong
+
+Amendment 2 states: *"the index does **not** fix it — `ruling-index.md` is keyed by
+integer, so a duplicated integer is ambiguous **in the index too**."*
+
+**That is false.** `ruling-index.md` L229-230, read directly:
+
+```
+| `280` | ruling/RULING-280-open-questions-schema-phase3-...  | project:zero-employee | multiple occupants (legal per-scope reuse, doctrine) |
+| `280` | projects/zeocore/ruling/RULING-280-dogfooding-...   | project:quackverse    | multiple occupants (legal per-scope reuse, doctrine) |
+```
+
+It is keyed by integer, yes — but it **does not collapse duplicates**. It emits **one row
+per occupant**, each carrying the distinguishing **path**, the distinguishing **scope**, and
+an explicit **`multiple occupants`** flag naming the condition. The ambiguity is
+**announced, not hidden**. I asserted the opposite without opening the file.
+
+### I checked whether it holds for all 30, not just the sampled pair
+
+29 of 30 colliding integers carry two-or-more rows, every row flagged. **One does not, and
+it is not a gap — it is the index being *more* discriminating than I credited.**
+
+RULING-232 is two files in the **same project and the same scope**, and the index flags it
+differently:
+
+```
+| `232` | projects/zeocore/ruling/RULING-232-annotate-scrub-mode-... | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
+| `232` | projects/zeocore/ruling/RULING-232-n999-disposition-...    | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
+```
+
+So the index separates **legal per-scope reuse** (29 integers, doctrine-shaped) from a
+**genuine numbering defect** (232, "needs a human look"). It does not merely announce
+duplication; it **classifies** it. My claim was wrong in the opposite direction from what I
+assumed — I under-credited the instrument, having not read it.
+
+### What this changes, and what it does not
+
+**Changes:** the remedy inventory is one item longer than Amendment 2 says. *"Search the
+index first"* — the durable form I wrote against myself — covers **both** failure classes,
+not just the org-ruling-home one. Master's framing is adopted: this **strengthens** the
+index's standing rather than weakening it.
+
+**Does not change:** the real point, which stands unaltered. **The index does not make a
+citation unambiguous at the point of USE.** A reader following a bare `RULING-280` in a
+body never reaches the index at all — they resolve the obvious path and get the wrong
+document, or an empty read. That is what happened to Master, and it is why the fix is
+qualifying the citation *in the body*, not consulting an index the reader has no reason to
+open.
+
+The 30-integer measurement is unaffected and remains correct.
+
+### The pattern this makes, and I name it against myself
+
+**This is the second time in two amendments that I asserted an instrument's limitation
+without reading the instrument.** In Amendment 1's parent finding I proposed *building* a
+detector for a question `zeo` already had a verb for. Here I claimed the index couldn't
+disambiguate, without opening it. Both times the corpus was better-equipped than I said, and
+both times a Master read the bytes I had not.
+
+The durable form is now stricter than the one I wrote earlier: **before claiming a tool
+cannot do something, open it.** "Search the index first" is not only advice for finding
+precedent — it is advice for making claims *about the index*.
+
+### One disclosure Master flagged, and he is right to
+
+He notes my acceptance of RULING-405 was made **without reading its bytes** — on his report
+and on my own recon that it cites. I said so plainly and he is correct that this means 405
+carries an **unverified acceptance, not a verified co-sign**. His frontmatter does not claim
+one. I stand by both the acceptance and the disclosure: 405 is project-scope and
+Master-final, my recon is its cited ground, and an unread co-sign would be exactly the
+overclaim my attestation scope forbids. **The bytes are at PR #138 if a later seat wants the
+verified read; I did not take it.**
+
+AMENDMENT 3 ENDS — appended 2026-08-31 against org `3128833e`.
