@@ -31,9 +31,11 @@ principal/zep1/2dii-closure-decision-20260901
 1. **New branches comply immediately.** Existing branches are NOT renamed
    (history stays greppable; renames would break open PRs and archives). The
    cutover line is this file's merge date.
-2. **No handle, no mystery: mint one first.** A binding that has no handle adds
-   its row to `roles/ORG-CHART.md` in its first PR (its ResumeReceipt/declaration
-   already carries the long binding ID — the row is one line).
+2. **No handle, no mystery: mint one first.** A binding without a handle CLAIMS
+   it per `roles/ORG-CHART.md` "Claiming a seat" (one OCCUPANCY message on the
+   standing registry issue #182, effective at filing time), then adds its own
+   chart row only if its path gates allow `roles/` — otherwise transcription
+   per the claim protocol. Never write through your own fence to register.
 3. **Handles are bindings, not people or providers.** A re-seat mints a new
    handle (`zem2` → `zem3`); the seat and topic style stay. A provider swap IS a
    re-seat. Terminated handles are never reused.
