@@ -15,7 +15,7 @@
 
 | Project | Master | Sparring | Principal | Steward |
 | --- | --- | --- | --- | --- |
-| zero-employee | **zem3** (Claude Code; declaration pending at 2026-08-31 mint) | **zes2** (Claude Code, active) | VACANT — seating prepared (`handover/PRINCIPAL-SEAT-MEMORY-2026-08-31.md`) | VACANT |
+| zero-employee | **zem3** (Claude Code; ACTIVE, declared 2026-08-31T19:40:09Z) | **zes2** (Claude Code, active) | VACANT — seating prepared (`handover/PRINCIPAL-SEAT-MEMORY-2026-08-31.md`) | VACANT |
 | ducktyper | **dtm1** (active; binding details UNVERIFIED — owner: that seat's next filing) | **dts1** (active per D5-P0 verdicts; UNVERIFIED) | VACANT — scaffold `projects/ducktyper/handover/PRINCIPAL-SEATING-01.md` | VACANT |
 | sovereign-agent | own-repo governance | **sas1** (active; compiled the Principal handover) | VACANT — their `.principal-handover/PRINCIPAL-HANDOVER.md` | VACANT |
 | zeocore | **zcm1** (active per RULING-405/406/407; UNVERIFIED) | — | VACANT — scaffold in `projects/zeocore/handover/` | VACANT |
@@ -32,7 +32,7 @@
 | zes2 | sparring | zero-employee | sparring-zeroemployee-2 | Claude Code | profrod-ai / 210677307 | ACTIVE | 2026-08-31T00:11:26Z (ResumeReceipt) | this PR |
 | zem1 | master | zero-employee | (original 2D-II binding; long ID UNVERIFIED) | Codex | matorclawson / 261499607 | TERMINATED (STALLED-UNCURED window 2; msg_63407155) | pre-2026-08-31 | last durable 2026-08-31T02:15:45Z |
 | zem2 | master | zero-employee | master-zeroemployee-recovery-20260831-1445 | Codex | matorclawson / 261499607 | TERMINATED (STALLED-UNCURED; Operator swap directive) | 2026-08-31T14:44:59Z | last durable 15:19:21Z push |
-| zem3 | master | zero-employee | (to be minted in its recovery declaration) | Claude Code | (subject in its declaration) | SEATED-PENDING-DECLARATION | Operator seating 2026-08-31 | — |
+| zem3 | master | zero-employee | master-zeroemployee-zem3-20260831-1941 | Claude Code | matorclawson / 261499607 | ACTIVE | 2026-08-31T19:40:09Z (recovery declaration) | org issue #116 comment 5483538053 |
 | zep1 | principal | zero-employee | (predecessor: cloud runtime, lost to OOM, no ID recovered) | was: cloud; next: Codex | — | PREDECESSOR-LOST / SUCCESSOR-UNSEATED | — | estate: `handover/principal-trace/` |
 | dtm1 | master | ducktyper | UNVERIFIED (its next filing adds this) | UNVERIFIED | matorclawson / 261499607 (observed on filings) | ACTIVE | observed 2026-08-31 | issue #127 era |
 | dts1 | sparring | ducktyper | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE (D5-P0 verdict series) | observed 2026-08-31 | SOW-41 verdict |
