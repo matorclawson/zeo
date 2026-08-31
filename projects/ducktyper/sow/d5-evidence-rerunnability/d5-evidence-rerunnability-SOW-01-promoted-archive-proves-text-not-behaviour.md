@@ -12,7 +12,7 @@ restaufwand: 2
 sow_repo: zeroemployeeorg/org
 work_repo: zeroemployeeorg/ducktyper
 requested_by: "This seat, on boot, reading the promoted D5-P2 instruments rather than the promotion receipt"
-branch: master/ducktyper-guard-widening-20260901
+branch: master/dtm2/d5-evidence-rerunnability-20260901
 last_head_sow_repo: 5d4157caaed91a7af0b70a3a2b8f778311c690ea
 last_head_work_repo: 3234da3ec9f6e0b6d9b74fbdec55ecf763677ace
 last_host: matormini-01.local
