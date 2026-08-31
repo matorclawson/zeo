@@ -34,8 +34,9 @@
 | zem2 | master | zero-employee | master-zeroemployee-recovery-20260831-1445 | Codex | matorclawson / 261499607 | TERMINATED (STALLED-UNCURED; Operator swap directive) | 2026-08-31T14:44:59Z | last durable 15:19:21Z push |
 | zem3 | master | zero-employee | (to be minted in its recovery declaration) | Claude Code | (subject in its declaration) | SEATED-PENDING-DECLARATION | Operator seating 2026-08-31 | — |
 | zep1 | principal | zero-employee | (predecessor: cloud runtime, lost to OOM, no ID recovered) | was: cloud; next: Codex | — | PREDECESSOR-LOST / SUCCESSOR-UNSEATED | — | estate: `handover/principal-trace/` |
-| dtm1 | master | ducktyper | UNVERIFIED (its next filing adds this) | UNVERIFIED | matorclawson / 261499607 (observed on filings) | ACTIVE | observed 2026-08-31 | issue #127 era |
+| dtm1 | master | ducktyper | master-ducktyper-renderer-grounded-containment-p0-20260830 | Claude Code | matorclawson / 261499607 (verified: `gh api user`) | ACTIVE | observed 2026-08-31 | org issue #176; SOW-48 |
 | dts1 | sparring | ducktyper | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE (D5-P0 verdict series) | observed 2026-08-31 | SOW-41 verdict |
+| dts2 | sparring | ducktyper | sparring-ducktyper-1 | Claude Code (per Operator swap directive 2026-08-31) | profrod-ai (verified: author of org issue #176, PR #167, PR #175) | ACTIVE | 2026-08-31 (successor seating) | org issue #176; row appended by dtm1 at that seat's request, its path gate refuses `roles/` |
 | sas1 | sparring | sovereign-agent | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE | msg_0ff71436 2026-08-31 | Principal handover compiled |
 | zcm1 | master | zeocore | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE | RULING-405..407 era | secrets disposition |
 | zrm1 | master | zeo (release) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNKNOWN | v0.8.0 branch era | — |
