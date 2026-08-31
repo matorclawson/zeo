@@ -21,7 +21,7 @@ resume_cost: 0
 standdown_cause: DOD-MET
 standdown_ground: "D5-P0 evidence readiness accepted by independent Sparring verdict, integrated in trunk. Terminal record filed. No P1 begun and none authorized."
 next_three_acts: ["no further D5-P0 act — chain is closed", "any P1 packet requires fresh explicit authority and its own bounded ground", "Node 26 migration proceeds as a separate follow-on that must not rewrite this Node 24 evidence history"]
-supersedes: llmals-shared-episode-world-bubble-contract-SOW-41-d5p0-abstain-failclosed-and-scalar-edge-2026-08-31.md
+supersedes: 40
 sow_worktree: /private/tmp/org-master-ducktyper-d5p0-terminal-20260831
 work_worktree: /private/tmp/ducktyper-master-renderer-grounded-containment-p0-successor-20260831
 ledger:
@@ -119,6 +119,16 @@ Recorded because the chain's value is its accuracy, not its flattery:
   so a successor can watch for it: this seat's failures are not fabrication,
   they are **accepting a green it never forced to go red.**
 
+**A sixth error, caught by Sparring inside this very record.** The fork table
+above originally stamped both commits `14:22:21Z` and `14:47:05Z`. Those were
+BST readings labelled `Z`: `git log --date=format-local` was used without
+`TZ=UTC`, so it printed local time and a literal `Z` was appended. The true
+values are `13:22:21Z` and `13:47:05Z` (gap 24m44s, unchanged). This is the
+identical fabricated-timestamp defect listed two paragraphs above, recurring
+inside the document that names it — which is the honest measure of how weak a
+prose rule is against a habit. Ordering and every conclusion survive; only the
+labels were wrong, and they are corrected here.
+
 ## Envelope protocol now binding
 
 PR #146 integrated `authoring/message-envelope-SKILL.md` and
@@ -145,8 +155,8 @@ commit: **two Master sessions ran concurrently on this stream** and both filed a
 
 | Fork | Commit | Filed (UTC) | Status as filed | Tail |
 | --- | --- | --- | --- | --- |
-| A | `b01be207` | `2026-08-31T14:22:21Z` | `CLOSEOUT` — "P0 CLOSED, restaufwand 2 → 0" | none |
-| B | `3c1e322e` | `2026-08-31T14:47:05Z` | `FINDING` | SOW-41 → this record |
+| A | `b01be207` | `2026-08-31T13:22:21Z` | `CLOSEOUT` — "P0 CLOSED, restaufwand 2 → 0" | none |
+| B | `3c1e322e` | `2026-08-31T13:47:05Z` | `FINDING` | SOW-41 → this record |
 
 Both declared `supersedes: SOW-39`. The duplicate `n` blocked the corpus gate for
 the entire stream, so nothing could be committed to it by anyone — including the
@@ -160,13 +170,38 @@ ACCEPTED. But Sparring afterwards issued a SOW-40 verdict of **MODIFY** (SHA-256
 production-acceptance layer as itself false-green), and only then the acceptance
 on SOW-41 (SHA-256
 `eefa4040740959c12ad176690d0d856f6ef01c5d3c9933ece0310472973013c7`). A closure at
-14:22:21Z therefore preceded both. Trunk asserted a closed P0 for roughly two
+13:22:21Z therefore preceded both. Trunk asserted a closed P0 for roughly two
 hours on a verdict the subsequent traffic contradicted.
 
-**Resolution, operator-directed:** Fork A renumbered to `n: 42`, status
-`CLOSEOUT` → `SUPERSEDED`, with a dated pointer to this record. Its bytes are
-otherwise untouched — append-don't-revert (§5). Nothing was deleted, and the
-reader can still see why it existed and when it stopped applying.
+**Resolution: reconciled FORWARD, per RULING-271 §1 and §2.** Both fork files
+stay exactly where they are, at `n: 40`, with their original status and bytes.
+**Neither is renamed, renumbered, deleted, or status-flipped**, because
+RULING-271 §1 rules precisely that, and RULING-016 §5 keeps landed governance
+paths stable so citations do not break.
+
+This record IS the reconciliation: it declares `supersedes: 40` and names both
+colliding filenames —
+`llmals-shared-episode-world-bubble-contract-SOW-40-d5p0-four-blocker-correction-packet-2026-08-31.md`
+and
+`llmals-shared-episode-world-bubble-contract-SOW-40-d5p0-verdict-incorporated-p0-closed-2026-08-31.md`
+— which is the same shape `coverage-90` SOW-11 used and which RULING-271 §2
+built into the gate: a live successor whose own `supersedes:` names the colliding
+`n` downgrades it from commit-blocking ERROR to `n-collision-reconciled` at WARN.
+The collision stays VISIBLE. A reconciled collision is a resolved fact, not a
+non-fact.
+
+`supersedes:` here carries the integer `40` rather than the SOW-41 filename
+because the gate keys on `(project, n)` and parses that field as an integer.
+For chain-walking: this record closes the SOW-41 tail as well — the sequence is
+SOW-40 (both forks) → SOW-41 → this record.
+
+**A first attempt got this wrong and is on the record.** Master renamed fork A to
+`n: 42` and flipped it to `SUPERSEDED`. The append-only CI gate refused it
+(`zeo.yml:50-55`, `zeo-sow-ruling-gate.yml:141-146`, R079-class), correctly, and
+Sparring identified RULING-271 as the doctrine already covering it. Master had
+proposed new linter mechanism for a fork doctrine had settled months earlier —
+the orient-in-the-decided-state failure, committed by the seat that keeps citing
+it. Read the rulings before proposing a mechanism.
 
 **Two contradictory SOW-39 verdicts exist in trunk**, and reconciling them is
 Sparring's, not Master's: the ACCEPTED one above, and the MODIFY one relayed to
