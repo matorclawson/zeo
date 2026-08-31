@@ -157,6 +157,82 @@ The single question that stood between a one-day task and a months-long applicat
 resolves in favour of the one-day task. **LinkedIn-page remains unscoped and unruled**
 — it is a different integration, not a later phase of this one.
 
+## 6b — FOUR FINDINGS FROM SPARRING'S POSTIZ RECON, FOLDED BEFORE LANDING
+
+Sparring's recon returned with verbatim-fetched source and CORROBORATED §1-§2 from an
+independent retrieval rather than contradicting them. Four findings are new; folded
+here rather than amended later, because this ruling had not merged.
+
+**A. THE AGPL BOUNDARY EXTENDS TO TRANSLATION, and this sharpening matters more than
+the original.** §1 ruled Postiz a behavioural reference. The recon adds: **copying its
+code EVEN TRANSLATED TO PYTHON is a derivative work and would impose AGPL on zeocore.**
+That is the trap, because "reimplement it in Python" is exactly the move a careful
+implementer makes *while believing they are being safe*.
+**RULED, tightening §1:** off-limits are its `handleErrors` string tables, its scope
+lists, its media routines. Permitted is the SHAPE of the interface and the fact that a
+seam exists. **Treat Postiz as a SPECIFICATION AND TEST ORACLE, never as a source** —
+the recon's own formulation, adopted verbatim.
+
+**B. SCHEDULING IS ALREADY SEPARATED IN THE REFERENCE.** `grep` for
+schedule/Temporal/cron across the full 1,235-line `linkedin.provider.ts` returns
+**ZERO**. Providers know nothing about scheduling; `post()` is *called by* a Temporal
+activity. **The seam zeocore wants is already cut**, so the provider layer transfers
+and the layer above it is not ours to build.
+
+**C. POSTIZ DOES NOT CENTRALISE OAUTH — AND THAT STRENGTHENS §4 RATHER THAN
+WEAKENING IT.** Every provider hand-rolls its flow: LinkedIn, Threads and TikTok by
+string concatenation differing only in scope separator and param name; YouTube
+delegates to googleapis; **X is OAuth 1.0a, not OAuth2**, smuggling `oauth_token` plus
+secret through the `codeVerifier` field. The only shared machinery is a
+database-and-notification wrapper.
+**RULED:** Postiz is **not evidence we do not need a shared helper — it is evidence of
+what it costs not to have one.** Its uniformity comes from a shared INTERFACE and a
+shared ERROR/RETRY layer, never a shared flow. §4's `oauth2.py` prerequisite stands as
+an **improvement over the reference**, and its model is **`google/auth.py` in our own
+repo**, not Postiz.
+
+**D. THE HARD CONSTRAINT IS THE REDIRECT URI, NOT THE SECRETS.** Postiz can demand a
+fixed callback at `{FRONTEND_URL}/integrations/social/{provider}` **because it IS a web
+server with a known URL**. zeocore is a library with no server and no URL, and
+LinkedIn, TikTok, Instagram, Threads and YouTube all require a **pre-registered
+redirect URI** — verified by this seat against LinkedIn's authorization-code-flow
+documentation, which references `redirect_uri` 16 times.
+**Our options are the loopback flow or manual code paste**, and the loopback precedent
+is ALREADY IN THIS REPO: `google/auth.py:111,119` calls
+`InstalledAppFlow.run_local_server(port=0)`.
+**RULED: POSTIZ OFFERS NO HELP HERE, because Postiz never has this problem.** No SOW
+may assume the reference covers it.
+
+**E. ERROR CLASSIFICATION IS A CONTRACT DECISION THIS RULING HAD NOT MADE.** Verified
+by this seat: `results.py:28` declares `error: str | None` — **free text, no category**.
+Postiz's entire retry/refresh/disconnect machinery keys off a **classified enum**
+(`refresh-token`, `bad-body`, `retry`, `disconnect`) where the base owns retry policy
+and the provider owns only the platform-string-to-category mapping. Adopting that
+design without somewhere to put the classification **loses its whole value**.
+The precedent for the fix is already in-repo at `results.py:149`, where `ConfigResult`
+subclasses `IntegrationResult` with extra fields. **A `SocialResult` carrying an
+`error_kind` follows an established pattern rather than inventing one.** The shape is
+sent to DESIGN, not ruled here.
+
+**CALIBRATION, binding on every connector SOW:** a Postiz-quality provider is
+**600-1,200 lines EACH** (LinkedIn 1,235 / 37KB; X 50KB; Bluesky ~650). The shared base
+saves perhaps 100 of them. **Thin interface, thick implementations** — the thickness is
+per-platform media choreography and error-string mapping. That is BEFORE the 1:1 test
+ratio.
+
+**SEQUENCING: BUILD BLUESKY FIRST**, and it agrees with the tiering in §6. Postiz's
+`BlueskyProvider.authenticate` takes a base64 `{service, identifier, password}` — an
+app password the user pastes. **No env var, no developer app, no OAuth, no approval.**
+It proves the whole abstraction end-to-end WHILE `oauth2.py` is still being designed.
+
+**SIX THINGS THAT DO NOT TRANSFER**, named so nobody ports them in good faith:
+`postPending`/`checkPostStatus`/`finalizePost` as an interface contract (it exists ONLY
+because Temporal can suspend, kill and replay activities with `pendingData` in workflow
+history — a stateless library has nowhere to persist it and no runner to poll); error
+classes extending Temporal's `ApplicationFailure`; `maxConcurrentJob`, `refreshCron`,
+`refreshWait`, `isBetweenSteps`, `taskQueue`; taking a Prisma entity as a method
+parameter; all UI; and analytics.
+
 ## 7 — WHAT THIS DOES NOT RULE
 
 - **Not the phasing order** beyond the two blockers. Sparring's tiering — Bluesky and
@@ -165,6 +241,12 @@ resolves in favour of the one-day task. **LinkedIn-page remains unscoped and unr
   not ruled**, because three of its inputs are unverified facts.
 - **Not the cloud OAuth product**, which the operator named as a separate offering.
 - Not `RULING-406`'s shared-file preparatory change, still blocking the Workspace three.
+- **Not the `SocialResult`/`error_kind` shape** (§6b E). The NEED is ruled; the shape
+  goes to a design filing.
+- **Not Postiz's unverified tail**, which Sparring labelled rather than smoothed: the
+  end of `social.abstract.ts`'s fetch error branches, the full member list of
+  `ISocialMediaIntegration`, and `linkedin.provider.ts`'s `post()` body, which its
+  recon characterised from Bluesky's rather than reading line by line.
 
 ## 8 — EXECUTION ORDER THIS CLEARS
 
