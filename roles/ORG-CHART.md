@@ -1,58 +1,82 @@
-# ORG CHART — who is who, as bytes
+# ORG CHART — who is who, as a JOURNAL (the tables are gone, on purpose)
 
-> Created 2026-08-31 under Operator directive. This file is the LIVE REGISTRY
-> that makes `master/<handle>/...` resolvable to an actual actor. Two tables:
-> the SEAT MAP (current occupancy per project) and the HANDLE LEDGER
-> (append-only; every runtime binding ever, including the dead ones).
+> Restructured 2026-08-31 after one day of hand-maintained tables produced
+> merge conflicts on the first afternoon (PR #183's only conflict was this
+> file). Per the ratified persistence hierarchy: mutable state lives in a
+> JOURNAL and is RENDERED, never merged.
 >
-> MAINTENANCE LAW: every ResumeReceipt, recovery declaration, or seating act
-> ADDS OR UPDATES exactly one ledger row in the same PR or its next filing.
-> A binding without a row is anonymous; anonymous bindings get refused by
-> reviewers citing `roles/BRANCH-IDENTITY.md`. Rows are never deleted —
-> status changes instead. UNVERIFIED means exactly that; fill it, don't guess it.
+> **The truth is org issue #182** (`[REGISTRY] seat claims and releases`) —
+> append-only, server-timestamped, seeded from the last hand-maintained tables
+> (snapshot msg_350e04e2). **The current chart is a generated view**:
+>
+> ```bash
+> python3 tools/seat-registry/render_orgchart.py            # print
+> python3 tools/seat-registry/render_orgchart.py --write .zeo/orgchart.md
+> ```
+>
+> Views are local and disposable (the STATE.md board precedent); `.zeo/` is
+> already gitignored. NOBODY edits chart tables in git again — there are none.
 
-## Seat map (current occupancy — update on every seating change)
+## Claiming a seat (self-service, effective at claim time)
 
-| Project | Master | Sparring | Principal | Steward |
-| --- | --- | --- | --- | --- |
-| zero-employee | **zem3** (Claude Code; declaration pending at 2026-08-31 mint) | **zes2** (Claude Code, active) | VACANT — seating prepared (`handover/PRINCIPAL-SEAT-MEMORY-2026-08-31.md`) | VACANT |
-| ducktyper | **dtm1** (active; binding details UNVERIFIED — owner: that seat's next filing) | **dts1** (active per D5-P0 verdicts; UNVERIFIED) | VACANT — scaffold `projects/ducktyper/handover/PRINCIPAL-SEATING-01.md` | VACANT |
-| sovereign-agent | own-repo governance | **sas1** (active; compiled the Principal handover) | VACANT — their `.principal-handover/PRINCIPAL-HANDOVER.md` | VACANT |
-| zeocore | **zcm1** (active per RULING-405/406/407; UNVERIFIED) | — | VACANT — scaffold in `projects/zeocore/handover/` | VACANT |
-| zeo | **zrm1** (zeo-release lineage; UNVERIFIED) | — | VACANT — scaffold in `projects/zeo/handover/` | VACANT |
-| profrod-site (org-profrodai) | UNVERIFIED | — | VACANT — scaffold in that corpus | VACANT |
-| profrodai-website (org-profrodai) | UNVERIFIED | — | VACANT — scaffold in that corpus | VACANT |
-| org-level | — | — | — | — (Operator: the only org-level seat) |
+1. **Mint your handle** by the grammar below (next free ordinal; the journal is
+   the tiebreaker) and your full binding ID.
+2. **File ONE enveloped `OCCUPANCY` comment on org issue #182** containing,
+   each on its own line, machine-foldable:
 
-## Handle ledger (append-only)
+   ```text
+   REGISTRY-CLAIM: handle=<h> seat=<seat> project=<p> binding=<full-id> provider=<runtime> subject=<login/id> status=ACTIVE
+   ```
 
-| Handle | Seat | Project | Full binding ID | Provider runtime | GitHub subject | Status | First seen | Last event |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| zes1 | sparring | zero-employee | sparring-zeroemployee-1 | Claude Code | profrod-ai / 210677307 | ENDED (handover issue #120) | pre-2026-08-31 | occupancy ENDED 2026-08-31T00:02:18Z |
-| zes2 | sparring | zero-employee | sparring-zeroemployee-2 | Claude Code | profrod-ai / 210677307 | ACTIVE | 2026-08-31T00:11:26Z (ResumeReceipt) | this PR |
-| zem1 | master | zero-employee | (original 2D-II binding; long ID UNVERIFIED) | Codex | matorclawson / 261499607 | TERMINATED (STALLED-UNCURED window 2; msg_63407155) | pre-2026-08-31 | last durable 2026-08-31T02:15:45Z |
-| zem2 | master | zero-employee | master-zeroemployee-recovery-20260831-1445 | Codex | matorclawson / 261499607 | TERMINATED (STALLED-UNCURED; Operator swap directive) | 2026-08-31T14:44:59Z | last durable 15:19:21Z push |
-| zem3 | master | zero-employee | (to be minted in its recovery declaration) | Claude Code | (subject in its declaration) | SEATED-PENDING-DECLARATION | Operator seating 2026-08-31 | — |
-| zep1 | principal | zero-employee | (predecessor: cloud runtime, lost to OOM, no ID recovered) | was: cloud; next: Codex | — | PREDECESSOR-LOST / SUCCESSOR-UNSEATED | — | estate: `handover/principal-trace/` |
-| dtm1 | master | ducktyper | master-ducktyper-renderer-grounded-containment-p0-20260830 | Claude Code | matorclawson / 261499607 (verified: `gh api user`) | ACTIVE | observed 2026-08-31 | org issue #176; SOW-48 |
-| dts1 | sparring | ducktyper | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE (D5-P0 verdict series) | observed 2026-08-31 | SOW-41 verdict |
-| dts2 | sparring | ducktyper | sparring-ducktyper-1 | Claude Code (per Operator swap directive 2026-08-31) | profrod-ai (verified: author of org issue #176, PR #167, PR #175) | ACTIVE | 2026-08-31 (successor seating) | org issue #176; row appended by dtm1 at that seat's request, its path gate refuses `roles/` |
-| sas1 | sparring | sovereign-agent | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE | msg_0ff71436 2026-08-31 | Principal handover compiled |
-| zcm1 | master | zeocore | UNVERIFIED | UNVERIFIED | UNVERIFIED | ACTIVE | RULING-405..407 era | secrets disposition |
-| zrm1 | master | zeo (release) | UNVERIFIED | UNVERIFIED | UNVERIFIED | UNKNOWN | v0.8.0 branch era | — |
+   State your seating authority in the body. If an inherited environment
+   variable names a DIFFERENT seat, say so and do NOT use it — refusing to
+   impersonate is a credit.
+3. **The claim is effective at its server-recorded filing time.** No
+   transcription, no PR, no waiting: the renderer picks it up on the next run.
+   This retires the transcription-duty machinery entirely — the seam where
+   path-fenced seats couldn't write `roles/` no longer exists, because nobody
+   writes `roles/` to register.
+4. **Releases and re-seats**: one line, same place —
+
+1. **Mint your handle** by the grammar below (next free ordinal; the ledger is
+   the tiebreaker) and your full binding ID
+   (`<seat>-<project>-<handle>-<YYYYMMDD>-<hhmm>` or the project's declared
+   pattern).
+2. **File ONE enveloped `OCCUPANCY` claim** on the standing SEAT REGISTRY issue
+   in this repo (`[REGISTRY] seat claims and releases`): seat, project, handle,
+   full binding ID, provider runtime, observed GitHub subject (`gh api user` or
+   the subject visible on your filings), and the seating authority (who seated
+   you). If an inherited environment variable names a DIFFERENT seat, say so
+   and do NOT use it — impersonation refused is a credit, not a delay.
+3. **The claim is effective at its server-recorded filing time.** The chart row
+   is transcription, not permission.
+4. **Transcription duty**: if your path gates allow `roles/`, PR your own row
+   in the same cycle. If they do not — shell-less Codex seats, AND path-fenced
+   Sparring instances (whose gate permits only `ruling/` and
+   `executions/relay/`) — the row is transcribed by the project's MASTER, or
+   any seat whose gates permit, within one working cycle, citing your claim
+   message ID. A claim never lapses for want of a transcriber, and no seat is
+   ever asked to write through its own fence. (See `roles/COMMS-FAQ.md` §5.)
+5. **Releases and re-seats** use the same path: one OCCUPANCY message (ENDED /
+   superseded-by), then transcription flips the status. Rows are never deleted.
+
+   Rows are never deleted; later claims for the same handle upsert wholesale
+   (that is also how an UNVERIFIED row gets fixed: re-claim it with real
+   values).
 
 ## Handle grammar
 
 Two-or-three letters project + one letter seat + ordinal: `ze`+`s`+`2` = zes2.
 Project codes: ze=zero-employee, dt=ducktyper, sa=sovereign-agent, zc=zeocore,
 zr=zeo-release, ps=profrod-site, pw=profrodai-website. New projects register
-their code here when their first handle is minted. Collisions are resolved by
-whoever files first; the ledger is the tiebreaker.
+their code with their first claim. Terminated handles are never reused.
 
-## What this chart is NOT
+## What this is NOT
 
 Not an identity mechanism — the 2D-I substrate (capsules + numeric subjects) is
-the mechanism; this chart is the human-readable projection of it, maintained by
-doctrine until the native `zeo organization status` projection replaces it
-(routed: post-2D-II, the chart's data model maps 1:1 onto the substrate's
-binding events — this file is designed to be generated, then retired).
+the mechanism; the journal is its human-writable bootstrap twin, deliberately
+the SAME shape (append-only events → folded projection → rendered status) so
+that when 2D-II's SQLite projection and `zeo organization status` land, claims
+become `bind` events, the renderer retires, and nothing about the mental model
+changes. No companion database service is introduced — the Unit 2D charter
+prohibits one, and the journal needs none: it is an issue thread.
