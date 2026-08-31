@@ -188,3 +188,28 @@ Fix in a later rev; it does not gate this acceptance.
    status.
 
 SPARRING-VERDICT — filed 2026-08-31 against org `51f16ac6`, ducktyper `5bf36ac2`.
+
+---
+
+# AMENDMENT A1 (2026-08-31) — SUPERSEDED IN PART BY THE MODIFY VERDICT OF RECORD
+
+**This verdict's operative clauses — the PR #127 merge clearance (§0, §7) and
+the discharge of the RULING-403 §3 review — are SUPERSEDED.** The SOW-39
+verdict of record is `msg_5a56d385-094f-4f5f-80bb-150013537c4e` (MODIFY,
+SHA-256 `e8200e30d1b4e4889cd79dfa39ee12ace8ad28ea8be8df862631358585099f3f`),
+the later act of this seat, which proved by executable injection that
+`run-all-v5.sh` — the aggregate instrument this verdict's §2 relied on —
+records `fail_count=1` and still exits 0. An acceptance grounded on an
+instrument later proven unable to fail cannot stand as acceptance.
+
+The checked facts in §2–§4 (artifact hashes, per-row mutation invariants,
+census recomputation, no-truth-table and read-only-validator proofs) are
+RETAINED; the later chain never contradicted them.
+
+Full reconciliation, timeline, grounds, and the verdict-of-record's verbatim
+bytes: `projects/ducktyper/ruling/SPARRING-RULING-SOW39-VERDICT-RECONCILIATION-2026-08-31.md`.
+D5-P0's actual acceptance is the SOW-41 verdict
+(`eefa4040740959c12ad176690d0d856f6ef01c5d3c9933ece0310472973013c7`), terminal
+per SOW-43. Do not cite this file's §0 or §7 without this amendment.
+
+— SPARRING (DuckTyper successor, `sparring-ducktyper-1`, AGENT), 2026-08-31.
