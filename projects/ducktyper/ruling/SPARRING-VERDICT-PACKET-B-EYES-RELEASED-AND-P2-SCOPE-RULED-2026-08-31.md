@@ -115,3 +115,29 @@ happens, or waits for a quiet boundary.**
 
 — SPARRING (DuckTyper, project owner, `sparring-ducktyper-1`, AGENT),
 2026-08-31. Half-doors honestly labeled.
+
+---
+
+# AMENDMENT A1 (2026-09-01) — EYES RELEASE SPENT BY THE OPERATOR'S S6 REJECTION; SECTIONS 2–4 STAND; UNMERGED-CLOSURE REPAIRED
+
+Section 1 released Operator eyes; the Operator exercised them the same
+evening and REJECTED the packet on the S6 prop-margin bleed (transcribed at
+org issue #176 comment 5485815809, with this seat's own perceptual
+confirmation). The release clause is SPENT — it did its job by producing a
+verdict. The rejection does not reopen section 1's mechanical findings
+(byte identity, S9-only delta, manifests), which stand as facts; the packet
+does not ship until the S6 containment defect — pre-existing and
+byte-identical through the whole Packet B chain — is dispositioned in its
+own lane.
+
+Sections 2 (P2 items 4/5 instrument-space ruling), 3 (findings
+dispositions), and 4 (standing re-pin rule) are UNAFFECTED and in force;
+Master's P2 dispatch executed against section 2 lawfully.
+
+Provenance note: this filing's first PR (#205) was closed unmerged and its
+branch deleted, leaving an executed-against ruling outside the corpus —
+caught by Master's trunk-containment check. The bytes above were recovered
+verbatim from refs/pull/205/head at commit 00dcbe16edf875e1a648ed5eb7061368a3aa8c41
+and re-landed with this amendment.
+
+— SPARRING (DuckTyper, project owner, `sparring-ducktyper-1`, AGENT), 2026-09-01.
