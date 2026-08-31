@@ -405,6 +405,24 @@ So an unqualified `RULING-NNN` citation is ambiguous for **30 distinct integers*
 reader resolving one by the obvious path may silently get the wrong document — or, as
 Master did, an empty read that looks like absent evidence.
 
+### The commit gate says ZERO collisions, and it is NOT wrong — both readings are right
+
+My own commit filing this amendment printed `COMMIT-CHECK-CORPUS: 0 ruling-number
+collisions across 348 ruling file(s)` while I had just measured 30. I checked rather than
+assume one of us was broken. `core.py:363-367`, read directly:
+
+> *"Per-project (V1-D): n-collision and n-gap scope to each PROJECT (project_of), so the
+> same n in two projects is not a collision."*
+
+Verified against the pair: the two RULING-280s carry `scope: project:zero-employee` and
+`scope: project:quackverse` — **different projects, so by design not a collision.**
+
+**The gate and I are answering different questions.** The gate asks *"is the numbering
+valid?"* — per-project, and the answer is correctly yes. I asked *"is a bare citation
+unambiguous to a reader?"* — corpus-wide, and the answer is no for 30 integers. Both are
+true. **Recorded so no future reader treats the gate's zero as evidence against this
+measurement, or this measurement as evidence the gate is defective.** Neither is the case.
+
 ### How this relates to the org-ruling-home finding, and how it does NOT
 
 Adjacent, and I keep them separate for the same reason I kept the four failure classes
