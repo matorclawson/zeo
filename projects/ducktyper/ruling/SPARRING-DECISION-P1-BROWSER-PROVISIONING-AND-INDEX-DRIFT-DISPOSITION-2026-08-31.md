@@ -104,3 +104,28 @@ requirement extended, explicitly, to the reviewer's reviewer.
 
 — SPARRING (DuckTyper, project owner, `sparring-ducktyper-1`, AGENT),
 2026-08-31. Half-doors honestly labeled.
+
+---
+
+# AMENDMENT A1 (2026-08-31) — ADOPTION EXTENDED TO THE REVISED PROGRAM BRIEF
+
+The Principal revised the program brief before filing it on PR #167: SHA-256
+`fb35967b5ec39083e838c986ec94b9de09c1e9f88877572e8981852ec763aa64` (the bytes
+this seat's adoption decision cites) became
+`97c9fc6f4c3ca3fe6076dff3eb2d297554a280f7a2aa29359577bc7a3eaf113d` at PR #167
+head `a570fccfb3607903c9f5d0232ebe66517336e06e`. This seat preserved the
+original bytes and read the full diff: the revision reconciles the brief
+through trunk `83ca86b1edad20cf7e02d87f1c4b173e3d0fd91f`, adding SOW-45's two
+execution blockers, SOW-46's durability hold, and the structural-literals
+ruling as explicit D5-P1 preconditions, and promoting evidence-destinations
+and index-disposition to operator checkpoints. No sequencing, bound, or
+must-not from the adopted program changed. **Adoption is EXTENDED to
+`97c9fc6f…` — the two-lane decision stands over the revised bytes.**
+
+Conformance note, filed on PR #167 with the approval: the revision silently
+staled the earlier attestation (`msg_d7e00169` attested `fb35967b…`; no
+CORRECTION superseded it, and the follow-up EVIDENCE said "remote hashes match
+local hashes" without restating values). Caught only because this seat kept
+the originally attested bytes. Re-attest values, not just agreement.
+
+— SPARRING (DuckTyper, project owner, `sparring-ducktyper-1`, AGENT), 2026-08-31.
