@@ -3,8 +3,8 @@ design: workspace-triple
 project: zeocore
 genre: design
 created: 2026-08-31
-status: OPEN
-decided_into:
+status: DECIDED
+decided_into: projects/zeocore/ruling/RULING-408-workspace-designs-decided.md
 ---
 
 QUESTION: RULING-406 decision 6 ruled a CURATED surface plus escape hatch, and bound SOW authors to verify the method list against live discovery documents before any estimate lands. Verification is now DONE — so which methods are in the curated set?
