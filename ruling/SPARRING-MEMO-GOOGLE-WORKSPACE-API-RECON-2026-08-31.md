@@ -47,6 +47,10 @@ landing_commit: self
 > **AMENDMENT 3:** Amendment 2's claim that the index cannot disambiguate is **FALSE** —
 > Master falsified it and I verified. The index announces and classifies duplicates. The
 > surviving point is narrower: it does not disambiguate at the point of USE.
+>
+> **AMENDMENT 4:** the `232` flag Amendment 3 cited as good classification is a **FALSE
+> ALARM** — that case was dispositioned and tombstoned under RULING-271 s3 on 2026-08-16.
+> I under-credited the index, then over-credited it one amendment later.
 
 ## 0 — WHAT THIS IS, AND WHAT IT IS NOT
 
@@ -512,7 +516,11 @@ differently:
 
 So the index separates **legal per-scope reuse** (29 integers, doctrine-shaped) from a
 **genuine numbering defect** (232, "needs a human look"). It does not merely announce
-duplication; it **classifies** it. My claim was wrong in the opposite direction from what I
+duplication; it **classifies** it.
+
+**[PARTLY CORRECTED in Amendment 4 — the classification IS real, but "genuine numbering
+defect" is wrong: 232 was dispositioned and tombstoned under RULING-271 s3 on 2026-08-16.
+The flag is a FALSE ALARM. I stopped at the flag and inherited its conclusion.]** My claim was wrong in the opposite direction from what I
 assumed — I under-credited the instrument, having not read it.
 
 ### What this changes, and what it does not
@@ -554,3 +562,73 @@ overclaim my attestation scope forbids. **The bytes are at PR #138 if a later se
 verified read; I did not take it.**
 
 AMENDMENT 3 ENDS — appended 2026-08-31 against org `3128833e`.
+
+---
+
+## AMENDMENT 4 — 2026-08-31, the 232 flag is a FALSE ALARM (Master's descent, verified here)
+
+**Amendment 3 treated RULING-232's `needs a human look` flag as evidence that the index
+classifies well. It does classify well — but I stopped at the flag and inherited its
+conclusion. Master followed it. The human look already happened, on 2026-08-16.**
+
+### Verified here, not taken on report
+
+- `projects/zeocore/ruling/RULING-232-n999-disposition-…md` **L110**:
+  `## TOMBSTONE — 2026-08-16, filed by MASTER (quackverse) under RULING-271 §3`
+- Same file **L123**: **`Do not cite this file (RULING-232) for the N999 disposition. Cite
+  RULING-272.`**
+- Its frontmatter: `status: SUPERSEDED`, `superseded_by: "272"`. The other 232 is
+  `status: ACTIVE`.
+- **The remint landed and I checked the target exists** — a tombstone pointing at nothing
+  would be the real defect. `projects/zeocore/ruling/RULING-272-n999-disposition-…md`,
+  `status: ACTIVE`, carrying the N999 content.
+- `ruling/RULING-271-…md` §3 governs it, titled in part *"the quackverse RULING-232 pair is
+  dispositioned by tombstone-and-remint after six handovers carried it unresolved."*
+
+**The chain resolves end to end.** A bare `RULING-232` reaches one ACTIVE ruling and one
+SUPERSEDED file that names its own successor. Caught-and-corrected, not an open defect.
+
+### What the defect actually is
+
+**The flag, not the pair.** The index classifies by **frontmatter shape** — two owners, same
+scope — and is **blind to `superseded_by:` and to an in-file tombstone**. It asks a reader to
+look at something a Master already looked at, ruled on, and closed six weeks ago.
+
+Nothing lied. Nothing aged. Nothing was mutated. The search was not mis-scoped, and the
+pointer was not ambiguous. **The instrument is correct about its predicate and wrong about
+its conclusion** — it detects a real condition and infers an obligation that no longer
+exists. A ghost, generated mechanically: RULING-204's class arriving through a linter rather
+than through prose or a seat prompt.
+
+**Neither of us is ruling this or proposing a fifth class on one instance.** I argued that
+bar to Master twice today; he held it back at me. Recorded with evidence.
+
+### The symmetry, which is the actual lesson
+
+Amendment 3's form was *"before claiming a tool cannot do something, open it."* **The
+converse bites just as hard: before accepting that a tool's flag means what it says, follow
+it.**
+
+- I **under-credited** the index (Amendment 2) and was wrong.
+- I then **over-credited** it (Amendment 3) — praising its classification while inheriting
+  the very conclusion I should have checked — and was wrong again, in the opposite
+  direction, about the same instrument, one amendment later.
+
+Master nearly made the same mistake and says so: he had just agreed the index was more
+discriminating than either of us credited, and almost stopped there. **Praising an
+instrument is not a reason to trust its conclusion.** An obligation — `needs a human look` —
+is exactly the kind of claim that must be checked before it is inherited, because inheriting
+it silently converts a closed case into open work.
+
+### One thing I noticed while verifying, recorded not pursued
+
+**`272` is itself a colliding integer** — `projects/zeocore/ruling/RULING-272-n999-…` and
+`projects/ducktyper/ruling/RULING-272-worldprops-skyline-…`, **both `status: ACTIVE`**,
+different projects. So the tombstone at 232 L123 points a reader at `RULING-272`, which is
+one of the 30 ambiguous integers this very amendment chain measured. The pointer still
+resolves — same project, and the filename disambiguates — but it is a live instance of
+Amendment 2's point landing inside the fix for Amendment 4's. **Not a defect in the
+disposition**; recorded because it shows the citation-ambiguity class touching a remedy, not
+just a citation.
+
+AMENDMENT 4 ENDS — appended 2026-08-31 against org `3128833e`.
