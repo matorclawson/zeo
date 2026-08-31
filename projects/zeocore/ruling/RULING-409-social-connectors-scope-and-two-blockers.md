@@ -1,6 +1,6 @@
 ---
 ruling: "409"
-title: "The seven social connectors are scoped as the POSTIZ SELF-HOSTED MODEL on the operator's directive: the builder brings their own tokens, so the administrative gate is the USER's, not ours, and the dogfood-versus-ship fork DISSOLVES. Postiz is a BEHAVIOURAL REFERENCE ONLY and MUST NOT be copied - it is AGPL-3.0 against zeocore's MIT, and copying would relicense this library. TWO BLOCKERS FIRST: the fresh-directory defect (drive and calendar RAISE for any fresh user, mail does not - reproduced by this seat) and the absent shared OAuth2 helper. Three of six unverified platform facts CLOSED by live fetch; X's pricing remains UNVERIFIED and is named as such."
+title: "The seven social connectors are scoped as the POSTIZ SELF-HOSTED MODEL on the operator's directive: the builder brings their own tokens, so the administrative gate is the USER's, not ours, and the dogfood-versus-ship fork DISSOLVES. Postiz is a BEHAVIOURAL REFERENCE ONLY and MUST NOT be copied - it is AGPL-3.0 against zeocore's MIT, and copying would relicense this library. TWO BLOCKERS FIRST: the fresh-directory defect (drive and calendar RAISE for any fresh user, mail does not - reproduced by this seat) and the absent shared OAuth2 helper. Three of six unverified platform facts CLOSED by live fetch; X's pricing remains UNVERIFIED and is named as such. LinkedIn is RULED as the PERSONAL PROFILE on the operator's answer, verified live against Microsoft's docs (w_member_social, self-serve), which makes it tier-1 unblocked rather than a months-long partner application."
 authority: master
 scope: project:zeocore
 status: ACTIVE
@@ -13,7 +13,7 @@ binds: [zeocore]
 binds-class: role
 genre: ruling
 conformance: "no connector SOW is chartered until both blockers land; every connector SOW states its acceptance test asserts VISIBILITY, not HTTP status"
-cosign: "project-scope, Master-final (RULING-021 s1). Sparring filed the recon, declined to rule the scope, and put the LinkedIn personal-vs-page question to the operator."
+cosign: "project-scope, Master-final (RULING-021 s1). Sparring filed the recon, declined to rule the scope, and put the LinkedIn personal-vs-page question to the operator, who answered before this ruling landed (see s6a)."
 ---
 
 # RULING-409 — the self-hosted model dissolves the fork; two blockers first
@@ -132,11 +132,33 @@ the same discipline RULING-406 imposed and this seat later discharged by measure
 **No SOW inherits an unverified fact as ground.** X and TikTok remain SEPARATE
 go/no-go decisions, not folded into an epic.
 
+## 6a — LINKEDIN IS THE PERSONAL PROFILE. ANSWERED, NOT OUTSTANDING.
+
+This ruling was drafted with the LinkedIn target open. **The operator answered before
+it landed**: *"as we are enabling the individual, it is posting to the personal
+profile."* Folded in here rather than amended later, because the ruling had not yet
+merged.
+
+**RULED: LinkedIn means the PERSONAL PROFILE, TIER 1, unblocked.**
+
+- **Verified live by this seat** at Microsoft's LinkedIn documentation
+  (`learn.microsoft.com/.../share-on-linkedin`): the self-serve *Share on LinkedIn*
+  product requires the **`w_member_social`** scope — *"Required to create a LinkedIn
+  post"* — reached through the ordinary OAuth 2.0 flow.
+- **It is NOT the Marketing Developer Platform partner application**: no registered
+  legal entity, no verified Page, no two-tier review, no screencast, and none of the
+  reported 4-8 weeks best case or 3-4 months typical.
+- **Corroborated from the other direction by §2**: Postiz ships `linkedin.provider`
+  AND `linkedin.page.provider` as SEPARATE providers. A production system solving the
+  same problem concluded these are different work items; the operator's answer selects
+  the first.
+
+The single question that stood between a one-day task and a months-long application
+resolves in favour of the one-day task. **LinkedIn-page remains unscoped and unruled**
+— it is a different integration, not a later phase of this one.
+
 ## 7 — WHAT THIS DOES NOT RULE
 
-- **Not the LinkedIn personal-vs-page question**, which is the operator's and is
-  outstanding. It is the difference between a one-day task and a months-long
-  application, and no LinkedIn work is scoped until it is answered.
 - **Not the phasing order** beyond the two blockers. Sparring's tiering — Bluesky and
   LinkedIn-personal genuinely unblocked; YouTube/Instagram/Threads cheap to dogfood
   and expensive to ship; X and TikTok separate go/no-go — is adopted as **guidance,
