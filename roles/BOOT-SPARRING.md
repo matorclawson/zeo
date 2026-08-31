@@ -160,12 +160,12 @@ project. Under `<project>/<category>/` an org-scope act has no home. Unruled. Yo
 - **The CLAUDE.md fold round is waiting on your zero-growth bar.** Candidates accumulated across
    sessions; the list is in the last Master session record, not in a ruling.
 - **No Master was active 2026-07-16 to 2026-07-17.** A new one booted 2026-07-17.
-- **`RULING-286`'s fifth genre (`design`) was adopted — grader, skill doc, boot-doc pointers, a
-   real example filing — without your cosign, per an explicit operator instruction to Master
-   (2026-08-17).** The ruling itself named adoption as needing your read, since it changes
-   doctrine three projects already lean on informally. It stands as built; your review is owed
-   after the fact, not before. Read `RULING-286` and `authoring/design-authoring-SKILL.md` and
-   say plainly if the shape should change.
+- **`RULING-286`'s fifth genre (`design`) is ADOPTED AND REVIEWED — the after-the-fact cosign
+   LANDED 2026-08-20 and this item is CLOSED.** It was adopted without cosign per an explicit
+   operator instruction to Master (2026-08-17); the review that owed is filed at
+   `ruling/SPARRING-COSIGN-RULING-286-DESIGN-GENRE-2026-08-20.md` (CO-SIGNED WITH 1 AMENDMENT,
+   shape confirmed as built), and `RULING-286` section 6 records the landing. **Do not re-run it.**
+   Read the cosign, not this line, if you need the verdict.
 
 ## 8 - YOUR FIRST THREE ACTS
 1. `sow-lint --board <sows-path>` then READ STATE.md. Do not trust section 7 above - it is dated
