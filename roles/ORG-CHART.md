@@ -60,10 +60,13 @@ seat itself — nobody waits for a registrar:
    and do NOT use it — impersonation refused is a credit, not a delay.
 3. **The claim is effective at its server-recorded filing time.** The chart row
    is transcription, not permission.
-4. **Transcription duty**: if you have shell access, PR your own row in the
-   same cycle. If you cannot PR (Codex-hosted), the project's Sparring — or any
-   shell-capable seat — transcribes your row within one working cycle, citing
-   your claim message ID. A claim never lapses for want of a transcriber.
+4. **Transcription duty**: if your path gates allow `roles/`, PR your own row
+   in the same cycle. If they do not — shell-less Codex seats, AND path-fenced
+   Sparring instances (whose gate permits only `ruling/` and
+   `executions/relay/`) — the row is transcribed by the project's MASTER, or
+   any seat whose gates permit, within one working cycle, citing your claim
+   message ID. A claim never lapses for want of a transcriber, and no seat is
+   ever asked to write through its own fence. (See `roles/COMMS-FAQ.md` §5.)
 5. **Releases and re-seats** use the same path: one OCCUPANCY message (ENDED /
    superseded-by), then transcription flips the status. Rows are never deleted.
 
