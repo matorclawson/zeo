@@ -21,6 +21,7 @@ cites:
   - "zeocore@8f609c3b notion/auth.py:70 and :225 (lazy SDK import; 0600 atomic credential write, RULING-356)"
   - "org main 1138582d (derived by command at write time)"
 landing_commit: self
+resolved_by: "ruling: RULING-409"   # Postiz self-hosted model dissolves the dogfood-vs-ship fork; two blockers ruled first; 3 of 6 platform facts closed by live fetch, X pricing still unverified
 ---
 
 # SPARRING RECON — the seven social connectors
