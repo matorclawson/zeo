@@ -233,6 +233,59 @@ classes extending Temporal's `ApplicationFailure`; `maxConcurrentJob`, `refreshC
 `refreshWait`, `isBetweenSteps`, `taskQueue`; taking a Prisma entity as a method
 parameter; all UI; and analytics.
 
+## 6c — PHASE ONE IS AUTHORIZED: BLUESKY AND LINKEDIN. THE TWO ARE NOT SYMMETRIC.
+
+The operator has authorized phase one: **"let's start with bluesky and linkedin."**
+It matches what both recons independently recommended.
+
+**BLOCKER STATE, RE-EXECUTED at zeocore `8f609c3b` at ruling time** (not carried from
+§3, per RULING-364):
+
+    drive     *** ZeoConfigurationError      BLOCKER 1 STILL LIVE
+    mail      OK
+    calendar  *** ZeoConfigurationError
+    integrations/core/ = __init__ base protocols registry results   NO oauth2.py
+    integrations/ has no social package                             GREENFIELD
+
+**THE ASYMMETRY, AND IT IS WHAT THE SEQUENCE IS BUILT ON: BLUESKY NEEDS NEITHER
+BLOCKER CLEARED. LINKEDIN NEEDS BOTH.**
+
+Bluesky authenticates with a **pasted app password** — no OAuth2 flow, so blocker 2
+does not touch it; and if it follows `mail`'s deferred-config pattern rather than
+`drive`'s, blocker 1 does not touch it either. **LinkedIn is the opposite**: it is the
+first real OAuth2 consumer, so `oauth2.py` must exist first or LinkedIn hand-rolls a
+flow four more connectors then copy — the exact cost §6b C establishes.
+
+**RULED — the phase-one sequence:**
+
+1. **Fresh-directory alignment** (§3). Not a design question; `mail` is the in-repo
+   reference and is already green. Cheapest now at two services, and it now blocks a
+   directive rather than sitting adjacent to one.
+2. **BLUESKY IN PARALLEL, starting immediately.** It waits on nothing.
+3. **`oauth2.py`** (§4), modelled on **our `google/auth.py`** — `InstalledAppFlow`,
+   loopback listener, refresh, scope-sufficiency — **not** on Postiz, which hand-rolls
+   per provider and never faced the loopback problem (§6b D).
+4. **LinkedIn**, as `oauth2.py`'s first consumer and its proof.
+
+Nothing waits on anything it does not have to, and the OAuth helper is designed against
+a **real second consumer** rather than in the abstract.
+
+**BINDING ON THE BLUESKY SOW, both from fetched source rather than inference:**
+- Its `authenticate` takes a base64 `{service, identifier, password}` blob, so the
+  credential is a **pasted app password** and lands squarely in RULING-356's scope:
+  **0600, atomic**, exactly as `notion/auth.py:225` already does it
+  (`fs.write_json(..., atomic=True, mode=0o600)`, verified in-repo by this seat).
+- **Rich-text facets require CLIENT-SIDE BYTE-OFFSET COMPUTATION** for links and
+  mentions — the one real implementation wrinkle in an otherwise trivial provider.
+  Named here so it is not discovered late.
+- **Immunity to blocker 1 is an ACCEPTANCE CRITERION, not a hope**: the SOW asserts a
+  fresh-directory construction succeeds, rather than leaving the config pattern to
+  chance.
+
+**BINDING ON THE LINKEDIN SOW:** the self-serve *Share on LinkedIn* product with
+`w_member_social` (§6a) — explicitly **NOT** the Community Management API, and not the
+Marketing Developer Platform partner track.
+
 ## 7 — WHAT THIS DOES NOT RULE
 
 - **Not the phasing order** beyond the two blockers. Sparring's tiering — Bluesky and
