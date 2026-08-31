@@ -9,8 +9,11 @@
 #
 # Usage:
 #   seat-poll.sh --seat "Sparring (zero-employee)" [--handle zes2] \
-#     [--interval 30] [--state ~/.zeo-seat-poll] \
+#     [--interval 30] [--state ~/.zeo-seat-poll] [--once] \
 #     [--repo rodriveracom/org-zeroemployeeorg] [--repo owner/name ...]
+#
+# --once: one forced check (everything since the cursor), then exit 0. Use it
+# at BOOT and before any clock-relevant filing; the loop form is for sessions.
 #
 # Requires: gh (authenticated), jq via gh's --jq. Read-only; no effects.
 # Native replacement: 2D-III delivery states + Unit 5 attention policy. This
@@ -18,7 +21,7 @@
 
 set -euo pipefail
 
-SEAT="" HANDLE="" INTERVAL=30
+SEAT="" HANDLE="" INTERVAL=30 ONCE=0
 STATE="${HOME}/.zeo-seat-poll"
 REPOS=()
 while [ $# -gt 0 ]; do
@@ -27,6 +30,7 @@ while [ $# -gt 0 ]; do
     --handle) HANDLE="$2"; shift 2 ;;
     --interval) INTERVAL="$2"; shift 2 ;;
     --state) STATE="$2"; shift 2 ;;
+    --once) ONCE=1; shift ;;
     --repo) REPOS+=("$2"); shift 2 ;;
     -h|--help) sed -n '2,20p' "$0"; exit 0 ;;
     *) echo "seat-poll: unknown flag $1" >&2; exit 1 ;;
@@ -60,5 +64,6 @@ while true; do
     done
   done
   printf '%s\n' "$NOW" > "$CURSOR_FILE"
+  [ "$ONCE" = "1" ] && exit 0
   sleep "$INTERVAL"
 done

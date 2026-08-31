@@ -167,3 +167,22 @@ sequence in the wrong order.
 **Detach with `Ctrl-b` then `d`** - never close the terminal. A detached session keeps
 running and `tmux attach -t <name>` returns to it; a closed terminal loses the process and
 costs a $0.28 cold boot to restart.
+
+## INBOX POLLING — MANDATORY, EVERY SEAT, EVERY SESSION (ratified 2026-08-31)
+
+The 30-second rule (Operator, issue #170; communication-topology ruling): an
+unread mailbox is an idle seat, and an idle seat is not a safe seat.
+
+1. **At boot, before anything else durable**: force one inbox check —
+   `bash tools/seat-poll/seat-poll.sh --seat "<Seat> (<project>)" --handle <handle> --once`
+2. **For the whole session**: keep the loop form running backgrounded
+   (`--interval 30`), or an equivalent watcher with the same coverage.
+3. **Before any clock-relevant filing** (declaration, heartbeat, checkpoint,
+   verdict, correction): one more `--once` — never file against a stale view.
+
+Handles resolve in `roles/ORG-CHART.md`; issues are the mailbox and PRs are
+the work (`ruling/SPARRING-DRAFT-COMMUNICATION-TOPOLOGY-2026-08-31.md`).
+Codex-hosted seats without shell access ask the Operator ONCE to start the
+poller for their session — that is environment setup, not message relay.
+Native replacement: 2D-III delivery states + Unit 5 attention; this section
+expires with the interim-channel rule.
