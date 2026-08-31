@@ -18,7 +18,7 @@ last_head_work_repo: 8f609c3bddd66b3af3003fe5c5a4ce6c52dd1f65
 last_host: matormini-01.local
 issue_first: true
 resume_cost: 2
-done_when: "a post reaches a real Bluesky account and is READ BACK and asserted VISIBLE (not merely HTTP 2xx); AND construction succeeds from a FRESH directory with no config; AND the credential file is mode 0600; AND make verify exits 0 with coverage >= 90.0 percent"
+done_when: "an OPERATOR-RUN live post reaches a real Bluesky account and the operator confirms it is VISIBLE (not merely HTTP 2xx) -- doctrine s8 checkpoint 1, eyes on a real result, credential held by the operator and never in the corpus; AND construction succeeds from a FRESH directory with no config; AND the credential file is mode 0600; AND make verify exits 0 with coverage >= 90.0 percent"
 next_three_acts: ["design the provider abstraction against this one concrete provider", "implement auth (pasted app password) + post + facet byte offsets", "read the post back and assert visibility"]
 supersedes:
 ledger:
@@ -66,6 +66,22 @@ already habitual when it reaches the platforms that do.
 
 **Fresh-directory construction is an acceptance criterion, not a hope** — asserted,
 not left to whichever config pattern the implementer happens to copy.
+
+## The credential is the operator's, and never ours
+
+The operator offered a real Bluesky credential. **It must not enter this corpus, an
+agent message, or a transcript** — doctrine §8: secrets come from the operator's
+environment, never from a seat, never echoed into files or findings. A token pasted
+into a relayed thread is in that transcript permanently.
+
+**The live test is therefore OPERATOR-RUN**, at phase-one close: he holds the
+credential, runs the walkthrough, and confirms a real post appears. That is §8
+checkpoint 1 — a perceptual verdict, which is his and not a seat's.
+
+It matters more here than usual: **Bluesky is the one phase-one target with no
+silent-failure mode.** A post either appears or it does not, so an operator's eyes
+settle it completely — unlike YouTube and TikTok, where a 200 can hide a forced-private
+post.
 
 ## What this SOW does NOT do
 

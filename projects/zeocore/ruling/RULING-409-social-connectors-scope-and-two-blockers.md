@@ -286,6 +286,68 @@ a **real second consumer** rather than in the abstract.
 `w_member_social` (§6a) — explicitly **NOT** the Community Management API, and not the
 Marketing Developer Platform partner track.
 
+## 6d — THE TOKEN-ACQUISITION GUIDE IS OWED, NOT NEW, AND IT SHIPS WITH PHASE ONE
+
+The operator has directed that onboarding explain **for dummies** how to obtain tokens
+for **all** the platforms. **This is a STANDING UNDISCHARGED OBLIGATION, not new
+scope**, and chartering it as new would misrepresent its age.
+
+**Measured at zeocore `8f609c3b` by this seat:**
+
+- Token-acquisition instructions exist for **GOOGLE ONLY** — six terse lines at
+  `GET-STARTED.md:1027-1032`.
+- `.env.example` carries **ZERO** entries for bluesky, linkedin, instagram, tiktok or
+  threads (`grep -c` → 0).
+- Nothing covers Notion or GitHub either.
+
+**RULING-280 already required this.** Its §154 reads: *"the operator's own word was
+'dummies,' taken literally: assume nothing."* Its chain is `quackverse-dogfooding`,
+whose tail is **SOW-05, status HELD** — so it was never delivered. Tonight's directive
+revives it and extends it to seven new platforms.
+
+**WHY IT IS LOAD-BEARING, not documentation polish.** RULING-356 §6's standing
+correction: **for a junior-facing library the documented happy path IS the security
+surface.** RULING-407 fixed where credentials **LAND**. Nothing has fixed how a user
+**OBTAINS** them — and a user who cannot follow the acquisition path does something
+worse: pastes a token into a YAML file, commits a client secret, or borrows someone
+else's app credentials. **The gitignore two-liner and the platformdirs move both exist
+to catch mistakes the docs currently invite.**
+
+It is also **the Lucy test one layer earlier**. We proved she will not have a
+credential written to her cwd. We have **not** proved she can obtain a credential at
+all. §0's self-hosted model puts the administrative gate on the USER — the guide is
+the only thing standing between that and an unusable product.
+
+**RULED: it ships WITH phase one, not after.** A connector nobody can authenticate is
+not shipped.
+
+**BINDING CONTENT, per platform:**
+- Whether a developer app is needed at all (**Bluesky: no** — an app password from
+  ordinary account settings; every other target: yes).
+- **Exactly which portal and which product.** LinkedIn specifically the **self-serve
+  Share on LinkedIn product with `w_member_social`, NOT the Community Management
+  API** — that distinction is same-day versus a months-long partner application, and a
+  guide that gets it wrong sends the reader down a three-month path.
+- Which scopes to request.
+- **Where the value goes: `.env`, NOT a YAML file** (RULING-407 item 4).
+- **The approval barrier stated HONESTLY**, including that TikTok and YouTube posts
+  from unaudited apps are **forced private while the API returns 200 OK** (§5). A guide
+  omitting that teaches a user to read a silent failure as success.
+
+## 6e — THE BLUESKY CREDENTIAL: OPERATOR-HELD, NEVER IN THE CORPUS
+
+The operator has offered a real Bluesky credential. **Sparring declined to receive it
+and was right to.** Doctrine §8: secrets come from the operator's environment — never
+from a seat, never hardcoded, never echoed into files or findings. **A live token
+pasted into an agent message is in that transcript permanently**, and this thread is
+relayed between seats.
+
+**RULED:** the credential stays with the operator and reaches an **operator-run live
+acceptance test at phase-one close** — §8 checkpoint 1, eyes on a real result. It is
+the Lucy-walkthrough pattern applied to Bluesky, and it matters more than usual here
+because **Bluesky is the one target with no silent-failure mode**: a post either
+appears or it does not.
+
 ## 7 — WHAT THIS DOES NOT RULE
 
 - **Not the phasing order** beyond the two blockers. Sparring's tiering — Bluesky and
