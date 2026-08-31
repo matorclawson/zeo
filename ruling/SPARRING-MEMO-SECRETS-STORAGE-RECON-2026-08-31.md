@@ -22,6 +22,7 @@ cites:
   - "zeocore@f315f97f .env.example (documents a policy the library does not implement)"
   - "ruling/SPARRING-CHALLENGE-MARIA-LUCY-WHATSAPP-INSTALLATION-2026-08-30.md (Lucy's filed install trace)"
 landing_commit: self
+resolved_by: "ruling: RULING-407"   # credential-location rides WITH RULING-406 gate one as one migration; gitignore two-liner immediate as defence-in-depth only; .env RULED to load; logging confirmed clean and not touched
 ---
 
 # SPARRING RECON — where zeocore's secrets actually live, and whether Lucy survives it
