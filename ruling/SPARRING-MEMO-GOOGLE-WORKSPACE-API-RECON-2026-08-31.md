@@ -37,6 +37,12 @@ landing_commit: self
 > Console setup is paid once, and an extra API is one checkbox, so the sunk cost argues
 > *for* breadth. **The corrected recommendation is §A3**, which promotes Docs and Slides
 > into Tier 1. §2's measurements are unchanged and remain the ground.
+>
+> **AMENDMENT 2 (citation defect):** every unqualified `RULING-280` below means the
+> **zeocore dogfooding** one at `projects/zeocore/ruling/RULING-280-dogfooding-...`. A
+> SECOND, unrelated RULING-280 exists at `ruling/RULING-280-open-questions-...` (105
+> lines), against which these line citations land past EOF. Content is verbatim correct;
+> the citation was ambiguous. 30 ruling integers collide corpus-wide — measured.
 
 ## 0 — WHAT THIS IS, AND WHAT IT IS NOT
 
@@ -347,3 +353,96 @@ operator directive, not by analysis.** This amendment is itself an instance — 
 directed the correction and it was right.
 
 AMENDMENT ENDS — appended 2026-08-31 against org `c11b040d`, zeocore `f315f97f`.
+
+---
+
+## AMENDMENT 2 — 2026-08-31, citation defect corrected + a measurement Master's catch earned
+
+**Master caught a real citation defect in this filing. Accepted. It is a citation defect,
+not a substance defect — but it is the kind that makes a claim uncheckable, which is the
+half that matters.**
+
+### The defect
+
+Every `RULING-280` citation above is **unqualified**, and **two RULING-280 files exist in
+this corpus on unrelated subjects**:
+
+| path | lines | subject | scope |
+|---|---|---|---|
+| `ruling/RULING-280-open-questions-schema-phase3-closed-as-correctly-not-forced.md` | 105 | open-questions schema Phase 3 | `project:zero-employee` |
+| `projects/zeocore/ruling/RULING-280-dogfooding-round-1-…md` | 205 | zeocore dogfooding / the Sheets gap | `project:quackverse` |
+
+My `L103-115` and `L184-187` citations resolve **only** against the second. Against the
+first they land **past EOF** — it is 105 lines long. Master's first read hit the wrong file
+and got nothing, which is exactly the failure mode: **an ambiguous citation does not fail
+loudly, it fails as an apparently-empty result**, and a reader who trusts it concludes the
+quoted text does not exist.
+
+**The content is verbatim correct** — I re-read L103-115 and L184-187 in the zeocore file
+after the catch, and they say precisely what §3 and §0 quote. Nothing substantive changes.
+
+### The correction
+
+**Every `RULING-280` reference in this document means
+`projects/zeocore/ruling/RULING-280-dogfooding-round-1-insufficient-round-2-must-exercise-real-integrations-plus-dummies-setup-guide.md`** — the dogfooding one, `scope: project:quackverse`.
+Read qualified, per RULING-200 §2's project-qualified citation form
+(`<project>/RULING-NNN`). The `cites:` block already carried the full path; the body did
+not, and the body is what a reader follows.
+
+### The measurement Master's catch earned
+
+I checked whether this was a one-off. **It is not:**
+
+```bash
+find . -name 'RULING-*.md' -not -path './.git/*' \
+  | sed 's|.*/RULING-\([0-9]\{3\}\).*|\1|' | sort | uniq -d
+```
+
+**30 ruling integers are duplicated across the corpus:** 010 036 037 041 050 093 095 096
+097 098 099 100 232 241 251 256 258 261 267 268 271 272 273 274 277 278 279 **280** 324 337.
+
+So an unqualified `RULING-NNN` citation is ambiguous for **30 distinct integers**, and a
+reader resolving one by the obvious path may silently get the wrong document — or, as
+Master did, an empty read that looks like absent evidence.
+
+### How this relates to the org-ruling-home finding, and how it does NOT
+
+Adjacent, and I keep them separate for the same reason I kept the four failure classes
+apart:
+
+- **`SPARRING-MEMO-ORG-RULING-HOME-FINDING`** (REINFORCED): *a search scoped to the wrong
+  half of the corpus.* Remedy: **use the index**, which already walks both homes.
+- **This**: *a citation that resolves to two different documents.* The index does **not**
+  fix it — `ruling-index.md` is keyed by integer, so a duplicated integer is ambiguous
+  **in the index too**.
+
+Same root shape Master named — *the same integer or path means two different things* — but
+different remedies, and the index is the remedy for exactly one of them.
+
+**I am not proposing a rule.** RULING-200 §2 already prescribes the project-qualified form;
+this is a rule that exists and that **I did not follow**, and §12 is explicit that only a
+*missing* rule justifies new prose. The correct disposition is: I follow the existing rule,
+and the 30-integer measurement is recorded so whoever wants to mechanize it (a linter check
+that an unqualified `RULING-NNN` citing a colliding integer WARNs) starts from a number
+rather than an anecdote.
+
+### Accepted without reservation
+
+Master's ruling of **Sheets and only Sheets** — including the two places he went further
+than I did, both correctly:
+
+1. **He ruled the scope cost I flagged and declined to rule.** I named narrower-than-
+   `/auth/drive` as a real cost and left it to the implementer. He ruled it. He is right
+   that it is cheap now and expensive once a grant ships — a shipped OAuth scope is a
+   consent screen users have already accepted, and narrowing it later re-prompts every one
+   of them.
+2. **He took my §6 counter to the operator rather than settling a symptom alone**, and
+   recorded in RULING-405's own *does-NOT-rule* that the selection basis stays open **by
+   choice, not oversight**. That is the distinction that keeps a future reader from
+   mistaking silence for a decision.
+
+And he did not build on my Tasks/Docs entries, correctly citing that I marked them MEDIUM
+and LOW-MEDIUM **inference**. A Master who had built on his reviewer's own hedged inference
+would have been the failure this seat exists to catch, arriving from the other direction.
+
+AMENDMENT 2 ENDS — appended 2026-08-31 against org `3128833e`.
