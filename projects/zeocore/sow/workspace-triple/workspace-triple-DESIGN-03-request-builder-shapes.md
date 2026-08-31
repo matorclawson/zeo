@@ -3,8 +3,8 @@ design: workspace-triple
 project: zeocore
 genre: design
 created: 2026-08-31
-status: OPEN
-decided_into:
+status: DECIDED
+decided_into: projects/zeocore/ruling/RULING-408-workspace-designs-decided.md
 ---
 
 QUESTION: RULING-406 decision 2 ruled one request-builder per API and explicitly NOT shared. What is each builder's internal shape, given that Docs and Slides need opposite ordering policies?
