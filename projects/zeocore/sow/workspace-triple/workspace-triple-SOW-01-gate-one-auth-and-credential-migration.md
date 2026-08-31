@@ -21,6 +21,7 @@ resume_cost: 2
 done_when: "make verify -> exit 0 with coverage >= 90.0 percent, AND a fresh-directory run writes no credential under cwd, AND the scope-sufficiency check is mutation-tested: breaking it turns a test red"
 next_three_acts: ["decide DESIGN-01 into this SOW's approach", "implement scope-sufficiency + credential-location + dotenv loading as ONE migration", "gate on the branch AND again on main before merge"]
 supersedes:
+resolved_by: "ruling: RULING-408"   # all four designs decided into this SOW approach
 ledger:
   - claim: auth-scope-defect-passes-the-only-gate
     state: VERIFIED
