@@ -3,8 +3,8 @@ design: workspace-triple
 project: zeocore
 genre: design
 created: 2026-08-31
-status: OPEN
-decided_into:
+status: DECIDED
+decided_into: projects/zeocore/ruling/RULING-408-workspace-designs-decided.md
 ---
 
 QUESTION: RULING-406 decision 1 ruled the typing HYBRID — `dict[str, object]` in transport, `dict[str, Any]` at the public boundary. Which shared leaf models get real types, and exactly where does the `Any` seam sit?

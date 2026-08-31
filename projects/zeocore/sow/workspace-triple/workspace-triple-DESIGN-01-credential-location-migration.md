@@ -3,8 +3,8 @@ design: workspace-triple
 project: zeocore
 genre: design
 created: 2026-08-31
-status: OPEN
-decided_into:
+status: DECIDED
+decided_into: projects/zeocore/ruling/RULING-408-workspace-designs-decided.md
 ---
 
 QUESTION: when the credential default moves out of cwd, what happens to a user who already has a live token at `config/google_credentials.json` — and who computes the new path?
