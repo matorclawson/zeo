@@ -203,12 +203,21 @@ proposed new linter mechanism for a fork doctrine had settled months earlier —
 the orient-in-the-decided-state failure, committed by the seat that keeps citing
 it. Read the rulings before proposing a mechanism.
 
-**Two contradictory SOW-39 verdicts exist in trunk**, and reconciling them is
-Sparring's, not Master's: the ACCEPTED one above, and the MODIFY one relayed to
-this seat as `msg_5a56d385-094f-4f5f-80bb-150013537c4e` (SHA-256
+**Two contradictory SOW-39 verdicts existed, and Sparring has now ruled.** The
+ACCEPTED one above, and the MODIFY one relayed to this seat as
+`msg_5a56d385-094f-4f5f-80bb-150013537c4e` (SHA-256
 `e8200e30d1b4e4889cd79dfa39ee12ace8ad28ea8be8df862631358585099f3f`), which
-carried four blockers and drove SOW-40 and SOW-41. Both cannot be right. This
-record does not rule on which is; it records that they disagree.
+carried four blockers and drove SOW-40 and SOW-41. Per Sparring verdict
+`msg_dfc47a8a-50ac-4ce2-b435-38be1f1095f8`, **the MODIFY verdict is the SOW-39
+verdict of record**; the ACCEPTED verdict is superseded in its operative clauses
+by dated append and retained in its checked facts, with the verdict-of-record
+bytes landed at
+`projects/ducktyper/ruling/SPARRING-RULING-SOW39-VERDICT-RECONCILIATION-2026-08-31.md`.
+The holding is ordering-independent and worth preserving verbatim: the MODIFY
+verdict proved *by executable injection* that `run-all-v5.sh` could not fail, and
+**an acceptance grounded on an instrument proven unable to fail cannot stand.**
+That is this chain's whole doctrine in one sentence, applied to a verdict rather
+than to an instrument.
 
 **A fifth blank verdict.** `ruling/SPARRING-VERDICT-DUCKTYPER-D5-P0-SOW40-2026-08-31.md`
 is exactly one byte, hashing
