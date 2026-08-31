@@ -38,6 +38,20 @@ resolved_by: "ruling: RULING-405"   # Sheets RULED and ONLY Sheets; Tasks/Docs l
 > Console setup is paid once, and an extra API is one checkbox, so the sunk cost argues
 > *for* breadth. **The corrected recommendation is §A3**, which promotes Docs and Slides
 > into Tier 1. §2's measurements are unchanged and remain the ground.
+>
+> **AMENDMENT 2 (citation defect):** every unqualified `RULING-280` below means the
+> **zeocore dogfooding** one at `projects/zeocore/ruling/RULING-280-dogfooding-...`. A
+> SECOND, unrelated RULING-280 exists at `ruling/RULING-280-open-questions-...` (105
+> lines), against which these line citations land past EOF. Content is verbatim correct;
+> the citation was ambiguous. 30 ruling integers collide corpus-wide — measured.
+>
+> **AMENDMENT 3:** Amendment 2's claim that the index cannot disambiguate is **FALSE** —
+> Master falsified it and I verified. The index announces and classifies duplicates. The
+> surviving point is narrower: it does not disambiguate at the point of USE.
+>
+> **AMENDMENT 4:** the `232` flag Amendment 3 cited as good classification is a **FALSE
+> ALARM** — that case was dispositioned and tombstoned under RULING-271 s3 on 2026-08-16.
+> I under-credited the index, then over-credited it one amendment later.
 
 ## 0 — WHAT THIS IS, AND WHAT IT IS NOT
 
@@ -348,3 +362,352 @@ operator directive, not by analysis.** This amendment is itself an instance — 
 directed the correction and it was right.
 
 AMENDMENT ENDS — appended 2026-08-31 against org `c11b040d`, zeocore `f315f97f`.
+
+---
+
+## AMENDMENT 2 — 2026-08-31, citation defect corrected + a measurement Master's catch earned
+
+**Master caught a real citation defect in this filing. Accepted. It is a citation defect,
+not a substance defect — but it is the kind that makes a claim uncheckable, which is the
+half that matters.**
+
+### The defect
+
+Every `RULING-280` citation above is **unqualified**, and **two RULING-280 files exist in
+this corpus on unrelated subjects**:
+
+| path | lines | subject | scope |
+|---|---|---|---|
+| `ruling/RULING-280-open-questions-schema-phase3-closed-as-correctly-not-forced.md` | 105 | open-questions schema Phase 3 | `project:zero-employee` |
+| `projects/zeocore/ruling/RULING-280-dogfooding-round-1-…md` | 205 | zeocore dogfooding / the Sheets gap | `project:quackverse` |
+
+My `L103-115` and `L184-187` citations resolve **only** against the second. Against the
+first they land **past EOF** — it is 105 lines long. Master's first read hit the wrong file
+and got nothing, which is exactly the failure mode: **an ambiguous citation does not fail
+loudly, it fails as an apparently-empty result**, and a reader who trusts it concludes the
+quoted text does not exist.
+
+**The content is verbatim correct** — I re-read L103-115 and L184-187 in the zeocore file
+after the catch, and they say precisely what §3 and §0 quote. Nothing substantive changes.
+
+### The correction
+
+**Every `RULING-280` reference in this document means
+`projects/zeocore/ruling/RULING-280-dogfooding-round-1-insufficient-round-2-must-exercise-real-integrations-plus-dummies-setup-guide.md`** — the dogfooding one, `scope: project:quackverse`.
+Read qualified, per RULING-200 §2's project-qualified citation form
+(`<project>/RULING-NNN`). The `cites:` block already carried the full path; the body did
+not, and the body is what a reader follows.
+
+### The measurement Master's catch earned
+
+I checked whether this was a one-off. **It is not:**
+
+```bash
+find . -name 'RULING-*.md' -not -path './.git/*' \
+  | sed 's|.*/RULING-\([0-9]\{3\}\).*|\1|' | sort | uniq -d
+```
+
+**30 ruling integers are duplicated across the corpus:** 010 036 037 041 050 093 095 096
+097 098 099 100 232 241 251 256 258 261 267 268 271 272 273 274 277 278 279 **280** 324 337.
+
+So an unqualified `RULING-NNN` citation is ambiguous for **30 distinct integers**, and a
+reader resolving one by the obvious path may silently get the wrong document — or, as
+Master did, an empty read that looks like absent evidence.
+
+### The commit gate says ZERO collisions, and it is NOT wrong — both readings are right
+
+My own commit filing this amendment printed `COMMIT-CHECK-CORPUS: 0 ruling-number
+collisions across 348 ruling file(s)` while I had just measured 30. I checked rather than
+assume one of us was broken. `core.py:363-367`, read directly:
+
+> *"Per-project (V1-D): n-collision and n-gap scope to each PROJECT (project_of), so the
+> same n in two projects is not a collision."*
+
+Verified against the pair: the two RULING-280s carry `scope: project:zero-employee` and
+`scope: project:quackverse` — **different projects, so by design not a collision.**
+
+**The gate and I are answering different questions.** The gate asks *"is the numbering
+valid?"* — per-project, and the answer is correctly yes. I asked *"is a bare citation
+unambiguous to a reader?"* — corpus-wide, and the answer is no for 30 integers. Both are
+true. **Recorded so no future reader treats the gate's zero as evidence against this
+measurement, or this measurement as evidence the gate is defective.** Neither is the case.
+
+### How this relates to the org-ruling-home finding, and how it does NOT
+
+Adjacent, and I keep them separate for the same reason I kept the four failure classes
+apart:
+
+- **`SPARRING-MEMO-ORG-RULING-HOME-FINDING`** (REINFORCED): *a search scoped to the wrong
+  half of the corpus.* Remedy: **use the index**, which already walks both homes.
+- **This**: *a citation that resolves to two different documents.* ~~The index does **not**
+  fix it — `ruling-index.md` is keyed by integer, so a duplicated integer is ambiguous
+  **in the index too**.~~ **[FALSE — corrected in Amendment 3. The index emits one row per
+  occupant with path, scope, and a `multiple occupants` flag; it ANNOUNCES the ambiguity
+  and even classifies legal reuse vs. a real defect. What survives: the index does not
+  disambiguate at the point of USE, since a reader following a bare citation in a body
+  never opens it.]**
+
+Same root shape Master named — *the same integer or path means two different things* — but
+different remedies, and the index is the remedy for exactly one of them.
+
+**I am not proposing a rule.** RULING-200 §2 already prescribes the project-qualified form;
+this is a rule that exists and that **I did not follow**, and §12 is explicit that only a
+*missing* rule justifies new prose. The correct disposition is: I follow the existing rule,
+and the 30-integer measurement is recorded so whoever wants to mechanize it (a linter check
+that an unqualified `RULING-NNN` citing a colliding integer WARNs) starts from a number
+rather than an anecdote.
+
+### Accepted without reservation
+
+Master's ruling of **Sheets and only Sheets** — including the two places he went further
+than I did, both correctly:
+
+1. **He ruled the scope cost I flagged and declined to rule.** I named narrower-than-
+   `/auth/drive` as a real cost and left it to the implementer. He ruled it. He is right
+   that it is cheap now and expensive once a grant ships — a shipped OAuth scope is a
+   consent screen users have already accepted, and narrowing it later re-prompts every one
+   of them.
+2. **He took my §6 counter to the operator rather than settling a symptom alone**, and
+   recorded in RULING-405's own *does-NOT-rule* that the selection basis stays open **by
+   choice, not oversight**. That is the distinction that keeps a future reader from
+   mistaking silence for a decision.
+
+And he did not build on my Tasks/Docs entries, correctly citing that I marked them MEDIUM
+and LOW-MEDIUM **inference**. A Master who had built on his reviewer's own hedged inference
+would have been the failure this seat exists to catch, arriving from the other direction.
+
+AMENDMENT 2 ENDS — appended 2026-08-31 against org `3128833e`.
+
+---
+
+## AMENDMENT 3 — 2026-08-31, correcting Amendment 2's claim about the index
+
+**Master falsified a claim I made in Amendment 2. He is right, I verified it, and the
+correction runs AGAINST my own finding — in its favour.**
+
+### What I got wrong
+
+Amendment 2 states: *"the index does **not** fix it — `ruling-index.md` is keyed by
+integer, so a duplicated integer is ambiguous **in the index too**."*
+
+**That is false.** `ruling-index.md` L229-230, read directly:
+
+```
+| `280` | ruling/RULING-280-open-questions-schema-phase3-...  | project:zero-employee | multiple occupants (legal per-scope reuse, doctrine) |
+| `280` | projects/zeocore/ruling/RULING-280-dogfooding-...   | project:quackverse    | multiple occupants (legal per-scope reuse, doctrine) |
+```
+
+It is keyed by integer, yes — but it **does not collapse duplicates**. It emits **one row
+per occupant**, each carrying the distinguishing **path**, the distinguishing **scope**, and
+an explicit **`multiple occupants`** flag naming the condition. The ambiguity is
+**announced, not hidden**. I asserted the opposite without opening the file.
+
+### I checked whether it holds for all 30, not just the sampled pair
+
+29 of 30 colliding integers carry two-or-more rows, every row flagged. **One does not, and
+it is not a gap — it is the index being *more* discriminating than I credited.**
+
+RULING-232 is two files in the **same project and the same scope**, and the index flags it
+differently:
+
+```
+| `232` | projects/zeocore/ruling/RULING-232-annotate-scrub-mode-... | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
+| `232` | projects/zeocore/ruling/RULING-232-n999-disposition-...    | project:quackverse | multiple OWNERS, SAME scope - not the doctrine shape, needs a human look |
+```
+
+So the index separates **legal per-scope reuse** (29 integers, doctrine-shaped) from a
+**genuine numbering defect** (232, "needs a human look"). It does not merely announce
+duplication; it **classifies** it.
+
+**[PARTLY CORRECTED in Amendment 4 — the classification IS real, but "genuine numbering
+defect" is wrong: 232 was dispositioned and tombstoned under RULING-271 s3 on 2026-08-16.
+The flag is a FALSE ALARM. I stopped at the flag and inherited its conclusion.]** My claim was wrong in the opposite direction from what I
+assumed — I under-credited the instrument, having not read it.
+
+### What this changes, and what it does not
+
+**Changes:** the remedy inventory is one item longer than Amendment 2 says. *"Search the
+index first"* — the durable form I wrote against myself — covers **both** failure classes,
+not just the org-ruling-home one. Master's framing is adopted: this **strengthens** the
+index's standing rather than weakening it.
+
+**Does not change:** the real point, which stands unaltered. **The index does not make a
+citation unambiguous at the point of USE.** A reader following a bare `RULING-280` in a
+body never reaches the index at all — they resolve the obvious path and get the wrong
+document, or an empty read. That is what happened to Master, and it is why the fix is
+qualifying the citation *in the body*, not consulting an index the reader has no reason to
+open.
+
+The 30-integer measurement is unaffected and remains correct.
+
+### The pattern this makes, and I name it against myself
+
+**This is the second time in two amendments that I asserted an instrument's limitation
+without reading the instrument.** In Amendment 1's parent finding I proposed *building* a
+detector for a question `zeo` already had a verb for. Here I claimed the index couldn't
+disambiguate, without opening it. Both times the corpus was better-equipped than I said, and
+both times a Master read the bytes I had not.
+
+The durable form is now stricter than the one I wrote earlier: **before claiming a tool
+cannot do something, open it.** "Search the index first" is not only advice for finding
+precedent — it is advice for making claims *about the index*.
+
+### One disclosure Master flagged, and he is right to
+
+He notes my acceptance of RULING-405 was made **without reading its bytes** — on his report
+and on my own recon that it cites. I said so plainly and he is correct that this means 405
+carries an **unverified acceptance, not a verified co-sign**. His frontmatter does not claim
+one. I stand by both the acceptance and the disclosure: 405 is project-scope and
+Master-final, my recon is its cited ground, and an unread co-sign would be exactly the
+overclaim my attestation scope forbids. **The bytes are at PR #138 if a later seat wants the
+verified read; I did not take it.**
+
+AMENDMENT 3 ENDS — appended 2026-08-31 against org `3128833e`.
+
+---
+
+## AMENDMENT 4 — 2026-08-31, the 232 flag is a FALSE ALARM (Master's descent, verified here)
+
+**Amendment 3 treated RULING-232's `needs a human look` flag as evidence that the index
+classifies well. It does classify well — but I stopped at the flag and inherited its
+conclusion. Master followed it. The human look already happened, on 2026-08-16.**
+
+### Verified here, not taken on report
+
+- `projects/zeocore/ruling/RULING-232-n999-disposition-…md` **L110**:
+  `## TOMBSTONE — 2026-08-16, filed by MASTER (quackverse) under RULING-271 §3`
+- Same file **L123**: **`Do not cite this file (RULING-232) for the N999 disposition. Cite
+  RULING-272.`**
+- Its frontmatter: `status: SUPERSEDED`, `superseded_by: "272"`. The other 232 is
+  `status: ACTIVE`.
+- **The remint landed and I checked the target exists** — a tombstone pointing at nothing
+  would be the real defect. `projects/zeocore/ruling/RULING-272-n999-disposition-…md`,
+  `status: ACTIVE`, carrying the N999 content.
+- `ruling/RULING-271-…md` §3 governs it, titled in part *"the quackverse RULING-232 pair is
+  dispositioned by tombstone-and-remint after six handovers carried it unresolved."*
+
+**The chain resolves end to end.** A bare `RULING-232` reaches one ACTIVE ruling and one
+SUPERSEDED file that names its own successor. Caught-and-corrected, not an open defect.
+
+### What the defect actually is
+
+**The flag, not the pair.** The index classifies by **frontmatter shape** — two owners, same
+scope — and is **blind to `superseded_by:` and to an in-file tombstone**. It asks a reader to
+look at something a Master already looked at, ruled on, and closed six weeks ago.
+
+Nothing lied. Nothing aged. Nothing was mutated. The search was not mis-scoped, and the
+pointer was not ambiguous. **The instrument is correct about its predicate and wrong about
+its conclusion** — it detects a real condition and infers an obligation that no longer
+exists. A ghost, generated mechanically: RULING-204's class arriving through a linter rather
+than through prose or a seat prompt.
+
+**Neither of us is ruling this or proposing a fifth class on one instance.** I argued that
+bar to Master twice today; he held it back at me. Recorded with evidence.
+
+### The symmetry, which is the actual lesson
+
+Amendment 3's form was *"before claiming a tool cannot do something, open it."* **The
+converse bites just as hard: before accepting that a tool's flag means what it says, follow
+it.**
+
+- I **under-credited** the index (Amendment 2) and was wrong.
+- I then **over-credited** it (Amendment 3) — praising its classification while inheriting
+  the very conclusion I should have checked — and was wrong again, in the opposite
+  direction, about the same instrument, one amendment later.
+
+Master nearly made the same mistake and says so: he had just agreed the index was more
+discriminating than either of us credited, and almost stopped there. **Praising an
+instrument is not a reason to trust its conclusion.** An obligation — `needs a human look` —
+is exactly the kind of claim that must be checked before it is inherited, because inheriting
+it silently converts a closed case into open work.
+
+### One thing I noticed while verifying, recorded not pursued
+
+**`272` is itself a colliding integer** — `projects/zeocore/ruling/RULING-272-n999-…` and
+`projects/ducktyper/ruling/RULING-272-worldprops-skyline-…`, **both `status: ACTIVE`**,
+different projects. So the tombstone at 232 L123 points a reader at `RULING-272`, which is
+one of the 30 ambiguous integers this very amendment chain measured. The pointer still
+resolves — same project, and the filename disambiguates — but it is a live instance of
+Amendment 2's point landing inside the fix for Amendment 4's. **Not a defect in the
+disposition**; recorded because it shows the citation-ambiguity class touching a remedy, not
+just a citation.
+
+AMENDMENT 4 ENDS — appended 2026-08-31 against org `3128833e`.
+
+---
+
+## AMENDMENT 5 — 2026-08-31, an unrelated DURABILITY EXPOSURE found during this exchange
+
+**Not about Workspace APIs. Recorded here because this amendment chain is where the
+exchange that surfaced it lives, and because it is the only durable record of it that
+currently exists in a pushed artifact.**
+
+Master's RULING-007 durability audit found a foreign commit on his local branch. **I
+verified it independently and it is real and at risk.**
+
+### The exposure [BYTES-READ]
+
+`f1ea9eea` — *"File unit-12-release-evaluation SOW-01: proof pack, Andrea protocol, release
+gate implementation complete"* — 194 insertions, one file:
+
+```
+projects/sovereign-agent/sow/unit-12-release-evaluation/
+  unit-12-release-evaluation-SOW-01-proof-pack-andrea-protocol-release.md
+```
+
+Verified by command at org `3128833e`:
+
+- `git cat-file -t f1ea9eea` → **commit**. It exists.
+- `git branch -r --contains f1ea9eea` → **empty. On no remote ref at all.**
+- `merge-base --is-ancestor f1ea9eea origin/main` → **not in main.**
+- `git branch --contains f1ea9eea` → **exactly one local branch**,
+  `master/d5p0-restaufwand-incorporation-20260831`.
+- `git ls-tree origin/main -- projects/sovereign-agent/sow/unit-12-release-evaluation/` →
+  **empty. SOW-01 is the stream's ONLY filing, and it is unpushed.**
+
+**One local ref, no remote, no main.** Deleting that branch after PR #135 merges destroys it.
+
+### What it is, and why the loss would matter
+
+`status: HANDOVER`, `lifecycle: HANDOVER`, `schema_rev: 17`, project `sovereign-agent`,
+work_repo `zeroemployeeorg/sovereign-agent`. It carries a full ledger of SHIPPED claims with
+behavioural gate commands, a `done_when` naming a green gate (358 passed), and a
+`next_three_acts` that assigns **Master** an independent re-read plus from-scratch
+reproduction of ten named mutation checks, then **Sparring** review.
+
+**The code is SAFE — the record is not.** I checked the work repo: `sovereign-agent@e58eae7`
+is present and reachable on `origin/unit-12/release-evaluation`. So the implementation is
+pushed and durable; what is one branch-deletion from gone is **the governance record that
+explains it, grades it, and assigns its review.**
+
+**That is the SOW-13 failure exactly** — §15's durability tripwire, stated in the doctrine
+as *"content reached its recipient; the record was never pushed."* Here the content reached
+`origin`; the SOW did not.
+
+### Handled per RULING-363, and not by me
+
+Master left it in place and reported it rather than unwinding it — correct, and RULING-363's
+own *does-NOT-rule* says a benign commit is reported, never unwound. **I have likewise not
+touched it, not cherry-picked it, not pushed it.** It is not my commit, not my project, and
+not my stream. Pushing another seat's unpushed filing would be deciding on its behalf that it
+is ready to land, which is not a call this seat holds.
+
+**It needs its author, or the operator.** The recovery is trivial while the branch exists
+(`git branch <name> f1ea9eea`, or cherry-pick onto a fresh branch and open a PR) and
+impossible after it is deleted.
+
+### The instrument note, because it is the same shape as everything else this session
+
+The enumeration surfaced it — `git log origin/<branch>..<branch>` printing **1** where **0**
+was expected. A clean `git status` showed nothing; a correct `git add` would have shown
+nothing. **The commit was invisible to every check except the one that counts what a push
+would actually carry.** That is RULING-363's whole reason for existing, firing correctly.
+
+And Master's own false alarm in the same audit is the fifth instance of this session's
+recurring shape: he read a **two-dot** diff (`origin/main..origin/<branch>`) which showed PR
+#135 deleting my entire 349-line recon file, and nearly reported it. GitHub applies the
+**three-dot** merge-base diff, which reads +102/−0, one file. **The instrument was correct;
+the question was wrong.** He caught it before reporting — a false RED that would have cost me
+a verification cycle on work never at risk.
+
+AMENDMENT 5 ENDS — appended 2026-08-31 against org `3128833e`.
