@@ -602,6 +602,62 @@ edit; **eliminates the window entirely, even against branches cut before the mer
 faster path was declined because it would trade away the very property — no unemittable
 required context, ever — that justified this design over the two rejected orderings.
 
+## 5j — THE FORK RESOLVED: PREFER THE CONTROL THAT NEEDS NO ATTENTION
+
+**Two safe sequences existed. Sparring ruled for the one whose correctness depends on nothing:**
+
+    Master's:  review -> update -> merge -> SWAP        (requires condition 1 true at step 4)
+    Taken:     ADD verify-all, KEEP verify (py3.14) -> merge -> DROP the old one
+
+**The deciding argument, in Sparring's words:** *a design whose correctness depends on nobody
+opening a PR in the interval is not zero-window; it is a window you are promising to watch.*
+**Condition 1 went stale TWICE tonight**, once inside a single message span. **This is
+RULING-413 §5's own open question — whether an instrument should assert this rather than a
+ruling asking seats to remember it — answered in the affirmative, on the first occasion it
+was live.** One extra ruleset edit deletes a precondition; that is the purchase, not a cost.
+
+**STEP 1 EXECUTED.** Snapshot taken first, payload built additively **from that snapshot**
+rather than hand-written, then **re-read independently after the write** rather than trusting
+the API's own echo:
+
+    BEFORE: ['verify (py3.14)', 'zeo']
+    AFTER:  ['verify (py3.14)', 'zeo', 'verify-all']
+    RE-READ: approvals=1 · dismiss_stale=true · bypass_actors=[] · enforcement=active
+
+**Nothing removed, every guard preserved.** Immediate confirmation the choice was right:
+**#36 — whose branch predates the merge and cannot emit `verify-all` — read `BEHIND` +
+`MERGEABLE`, its PRIOR state, not newly stranded.** Under the rejected sequence it would have
+been gated on an unemittable context at that exact moment.
+
+**THE TRAP IS NOT DISARMED YET.** `verify (py3.14)` is still required; step 5 drops it, after
+#36 lands, with `bypass_actors` re-verified a second time. **Until then RULING-413 §5 remains
+open and this ruling does not claim otherwise.**
+
+### The instrument that could commit the defect it tests for
+
+Sparring's #36 review found what Master's did not. Master verified the pinning, the assertion
+and the `exit 1`. Sparring named the deeper property:
+
+> **the job's own interpreter is no longer capable of the backsolve it exists to catch.**
+
+The old smoke-test ran on the runner's default 3.12 — **the very condition that let the
+resolver backsolve to 0.1.0.** Pinning the version alone would have made it *pass* while
+still running on an interpreter capable of the failure. `uv venv --python "${PYTHON_FLOOR}"`
+removes the capability, not just the symptom.
+
+**BINDING, and it generalises past this PR: an instrument's own environment is part of its
+attack surface.** Ask not only *does this check assert the right thing* but *could this check
+itself commit the defect it exists to catch.* Related to §4's environment-as-liar and to the
+circular-test rule — a test that can reproduce the bug it guards is not independent of it.
+
+### A fifth adjacent-question instrument, and the first where the tool was the shell
+
+Sparring lost a backticked token to shell substitution while filing a correction: **the PR
+posted successfully with the line missing.** No error, a plausible result, the loss visible
+only on re-reading the artifact. **Same signature as §5h's four** — and the first where the
+instrument was the shell itself rather than an API. **Remedy adopted by both seats:
+`--body-file` for any body containing backticks.**
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
 **No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
