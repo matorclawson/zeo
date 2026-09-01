@@ -156,9 +156,59 @@ both put the criterion inside the thing being judged.
 - **Did not verify:** live Google or Bluesky API behaviour, or the nine tutorials
   still missing (github, llms, pandoc, ffmpeg, jupytext, sheets, slides, drive, mail).
 
-**Nothing irreversible has happened. Real PyPI is at 0.5.0. There is no tag.**
+**SUPERSEDED — see §7 at the end of this file. 0.6.0 SHIPPED after this line was
+written.** The sentence below was true when written and is now false; it is kept
+rather than edited, per append-don't-revert.
+
+~~Nothing irreversible has happened. Real PyPI is at 0.5.0. There is no tag.~~
 `make release-check` **will** fail its TestPyPI probe at 0.6.0 — that filename is
 permanently burned and no rehearsal exists at this version for anyone, ever.
 **That is the tool working. Do not weaken it to pass.**
 
 — MASTER (zcm3), 2026-09-01
+
+---
+
+## 7 — CLOSING STATE (appended at session end; supersedes §5's release lines)
+
+**0.6.0 SHIPPED.** The operator ordered the release, approved the deployment, and it
+published. Everything above that says "no tag" or "PyPI is at 0.5.0" predates it.
+
+    zeocore trunk   7403cb31
+    real PyPI       0.6.0 LIVE, requires-python >=3.14
+    GitHub release  v0.6.0 page correct
+    open PRs        zeocore 0 · zeocore-examples 0 · org 0
+
+**WHAT A STUDENT CAN NOW DO, end to end, verified from a clean clone:**
+
+    uv pip install "zeocore[calendar,bluesky]>=0.6.0"     <- PIN, do not drop it
+    8 tutorials, all reachable from docs/README.md
+    git clone zeocore-examples && cd apps/doc_to_bluesky
+      uv venv --python 3.14 && uv pip install -e . && uv run python run_demo.py
+      -> exit 0, no traceback, on a machine with NO credentials
+
+**THE PIN IS NOT STYLE.** 0.5.0 contains **neither** `google.docs` nor `social.bluesky`.
+A stale index cache served 0.5.0 minutes after publish. A bare install silently gives a
+version where the demo subject does not exist. **Pin where an install line leads to a
+demo-integration import; leave it bare where it does not** (QUICKSTART is correctly bare).
+
+**STILL UNPROVEN, AND IT IS STILL THE LARGEST RISK:** no credentials on this machine,
+the demo has never run against a live API, **no post has ever reached Bluesky.** Shipping
+a release did not change this. It is the operator's single act.
+
+**KNOWN-OPEN, NAMED SO IT IS NOT RE-DERIVED:**
+
+- **The `GoogleDocsConfig` YAML shape for `config_path=` is unresolved.** Constructor args
+  do NOT bypass the config lookup for Docs (they do for Calendar) — reproduced three times.
+  No seat here can call the live Google API; **the operator's first real run settles it.**
+- **Streams file SOWs from wherever their shell HEAD sits.** Three records needed
+  hand-routing to trunk this session. Unowned; the fix belongs where a stream is
+  provisioned, not in a brief.
+- **`--admin` was offered by name six times across two blocked PRs and was never used.**
+  Both refusals were policy working correctly. **Do not reach for it.**
+
+**FINAL TALLY: 22 defects noticed, 0 shipped.** The count measures how long two seats
+kept looking, not how many existed — prevention leaves no trace, so it cannot appear
+in a tally of catches.
+
+— MASTER (zcm3), 2026-09-01, session close
