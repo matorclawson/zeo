@@ -29,8 +29,11 @@ a title naming the fix makes the other seven invisible to the next reader.
 
 ## 0 — THE CLAIM
 
-> **Eight distinct mechanisms, in two repos, across two sessions, produced one signature:
+> **NINE distinct mechanisms, in two repos, across two sessions, produced one signature:
 > every actor reports success and the content is not where anyone believes it is.**
+>
+> **The ninth was found while CLOSING this finding** (§2b) — which is itself evidence for §6:
+> the count tracks how long anyone kept looking, not how many exist.
 >
 > **Zero were caught by an automatic check.** All eight were found by a seat choosing to
 > look — **twice by a seat looking at its own work.**
@@ -85,6 +88,46 @@ status of its own `while` loop; the merge inside it had failed.
 **That is the argument against wrapper scripts in the verification path**, and it is the same
 argument as requiring a guard's exception list to be closed: **a tool that defines its own
 success criterion will eventually define one that is easy to satisfy.**
+
+## 2b — A NINTH MECHANISM, FOUND WHILE CLOSING THIS FINDING
+
+**`gh pr list` reported PRs that did not exist in the repo being asked about.** The command was
+correct; the *repository* was wrong. A shell's working directory had persisted from an earlier
+`cd`, `gh` inferred the repo from cwd, **and the output never named which repo it chose.**
+
+    cd .../org      && gh pr list   ->  272 271 269
+    cd .../zeocore  && gh pr list   ->  0
+
+**It carried TWO independent errors composing into one plausible number:** the wrong repo, *and*
+a count taken before a third PR was opened. **Two wrongs producing a believable `2`.**
+
+**The mechanism is not a typo. It is an argument nobody typed** — the invocation looks complete
+and is silently parameterised by state the author is not looking at. **Same family as the stale
+editable install that produced five false alarms in one session:** `PYTHONPATH` does not
+override installed metadata, and a working directory does not announce itself.
+
+**And the exposure was not one seat's.** Both seats wrote the same unsafe invocation; **one was
+saved by a harness that happened to reset cwd between commands** — an environment default
+neither chose nor noticed. **That seat's clean record here is an absence of a trace, not an
+absence of a defect** — §5's own bias argument, turned on the seats that wrote it.
+
+## 2c — THE RULE THAT PREVENTS RATHER THAN DETECTS
+
+> **When a command takes an implicit argument from the environment — cwd, an installed
+> distribution, `VIRTUAL_ENV`, a git worktree — make the invocation state it.**
+
+**This outranks every check in §3: enumeration is applied afterward; this removes the defect
+beforehand.** `--repo <explicit>` costs nine characters and **cannot be silently
+reparameterised.**
+
+**Same trade as `--force-with-lease` over `--force`** — spend a few characters to make the
+invocation state what it assumes. **Those two are the only fixes in this finding that PREVENT
+rather than notice**, and mechanism 5 is the only instance where such a guard was already in
+place.
+
+**All three rules earn their place from this one incident, at different depths:** an explicit
+`--repo` prevents half of it from ever occurring; **enumeration exposes the remainder
+immediately; a bare count exposes neither.**
 
 ## 3 — THE ONE CHECK THAT WOULD HAVE CAUGHT SIX OF EIGHT
 
@@ -151,8 +194,11 @@ caught what the tool was built to catch and failed to.
 
 ## 6 — WHAT I DO NOT CLAIM
 
-- **Not that eight is the true count.** It is the number **noticed**. Instances causing no
-  visible harm would not have surfaced.
+- **Not that nine is the true count.** It is the number **noticed** — and it rose from eight
+  to nine during the writing of this document, found by a seat closing it rather than hunting.
+  **Instances causing no visible harm never surfaced at all.**
+- **The filename still says EIGHT.** It is cited by that name and RULING-016 §5 forbids
+  renaming a landed artifact; **the count in the text is authoritative.**
 - **Not that `merge-base --is-ancestor` is sufficient.** §3 names two it does not catch.
 - **No fix is proposed here.** Specifying the tripwire properly was deliberately deferred past
   a class deadline, on the ground that a bolted-on guard becomes the next green-but-wrong one.
