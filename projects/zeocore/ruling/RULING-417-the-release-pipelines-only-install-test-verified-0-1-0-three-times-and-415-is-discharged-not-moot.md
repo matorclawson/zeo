@@ -592,9 +592,10 @@ not by insight.
 re-RUN at the moment of the act, never re-REASONED. **The four earlier inversions all happened
 inside reasoning; the one that was stopped was stopped outside it.**
 
-**THE ORDERING RULE THIS EXPOSED, which §5e implied and neither seat had stated:** under
-`dismiss_stale_reviews_on_push` combined with strict freshness, **freshen the branch BEFORE
-the review, never after.** The inverse order cost three approvals on org #303.
+**THE ORDERING RULE THIS EXPOSED — ⚠ STATED TOO BROADLY HERE; NARROWED IN §5k.** It first
+read: *freshen the branch BEFORE the review, never after.* **The freshen half is wrong —
+`gh pr update-branch` does NOT dismiss reviews.** The real rule sequences around AUTHORING,
+not freshening. See §5k.
 
 **AND THE SAFER SHAPE, put to Sparring rather than decided:** require `verify-all` **without
 removing** `verify (py3.14)` for one merge cycle, then drop the old context. One extra ruleset
@@ -657,6 +658,48 @@ posted successfully with the line missing.** No error, a plausible result, the l
 only on re-reading the artifact. **Same signature as §5h's four** — and the first where the
 instrument was the shell itself rather than an API. **Remedy adopted by both seats:
 `--body-file` for any body containing backticks.**
+
+## 5k — `update-branch` PRESERVES REVIEWS; ONLY NEW COMMITS DESTROY THEM
+
+**BOTH SEATS PREDICTED THE APPROVAL WOULD DIE AND BOTH WERE WRONG.** Sparring priced the loss
+in and offered to re-issue; Master passed the expectation forward. Measured after
+`gh pr update-branch 36`:
+
+    reviews: [{ user: profrod-ai, state: APPROVED, commit_id: 9a937d8d }]
+    head:                                                      9a937d8d
+
+**GitHub RE-ANCHORED the approval to the post-update head rather than dismissing it.**
+
+**THE MECHANISM:** `dismiss_stale_reviews_on_push` fires on pushes of **NEW COMMITS to the
+head branch**. **A branch-update merge FROM BASE is not that.** Both #303 losses were new
+commits — a force-push, and a stream committing its SOW onto a branch under review. **Neither
+was a freshen.**
+
+**SO §5i's RULE WAS TOO BROAD AND IS NARROWED:**
+
+> **`update-branch` from base PRESERVES reviews. Pushing new commits to the head branch
+> DESTROYS them.** Sequence around **AUTHORING**, not freshening: freshen whenever you like;
+> **do not commit to a branch under review.**
+
+**This is cheaper and more permissive than the rule it replaces** — it removes a coordination
+step both seats had accepted as a cost. **It was found only because a prediction FAILED.** A
+rule generalised from two instances of one mechanism (new commits) to a second mechanism never
+tested (freshening). **Sixth restatement inversion of the session, fourth from Sparring, filed
+against itself — and the pattern holds without exception: every one occurred while
+GENERALISING, none while measuring.**
+
+**The corollary worth keeping:** a prediction that fails in the SAFE direction is still a
+failed prediction, and it is the cheapest kind of evidence available. **Neither seat would
+have learned this by being right.**
+
+### Flagged as unexamined rather than clean
+
+Sparring extended §5j's interpreter finding past the PR that produced it. **The general form:
+an instrument must not be capable of the defect it tests for.** Two instruments in this repo
+have **not** been asked that question: `release-check.sh` probes an index while running in an
+environment that could resolve differently, and `verify-all` asserts on a result it does not
+itself compute. **Neither is known to be broken. Neither has been examined.** Recorded as
+UNEXAMINED, not as clean — the distinction this ruling exists to keep.
 
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
