@@ -55,7 +55,13 @@ Not new. Same result on v0.5.0's run (`32610576564`) and the 2026-08-31 TestPyPI
 0.1.0 is the only release declaring `>=3.10` (0.2.0-0.5.0 are `>=3.13`, 0.6.0 is
 `>=3.14`). On 3.12 the resolver **silently backsolves to 0.1.0** rather than failing.
 
-Reproduced deterministically by both seats, on two machines:
+Reproduced deterministically by both seats, on two machines. **AMENDMENT 2: when this
+sentence was first written it was not yet true.** Master had reproduced it; Sparring had
+not, and rather than let a claim stand under its name unverified, it ran the command and
+pulled all three CI logs before co-signing — **which is the only reason the sentence is
+accurate now.** All three runs agree: `CPython 3.12.3 · + zeocore==0.1.0 · installed
+version: 0.1.0`. A claim attributed to a seat that has not made it is a claim with one
+source wearing two names.
 
     uv venv --python 3.12
     uv pip install --no-cache --index-url https://pypi.org/simple zeocore
@@ -98,9 +104,34 @@ editable-install hypotheses are both falsified, not merely unlikely.
   `tools/doctor.sh`, `tests/test_release_consistency.py`, `tests/test_package_init.py`,
   and the identity guard carries its mandated distinct name per 415 §3c(b).
 - **Step 2 (zcs1 review at release depth): PARTIALLY MET.** PRs #23-#26 carry substantive
-  `profrod-ai` reviews. **PR #22 — the main guards PR — merged at 01:42:19Z with an empty
-  approval body and no `profrod-ai` review at all.** Sparring filed this against its own
-  seat. The record says partially-met rather than implying a clean run.
+  `profrod-ai` reviews.
+
+  **AMENDMENT 1 (zcs1, verified by Master before adoption) — THE FIRST DRAFT OF THIS LINE
+  WAS TRUE IN BOTH HALVES AND MISLEADING AS A SENTENCE.** It read: *"PR #22 merged with an
+  empty approval body and no `profrod-ai` review at all."* Measured:
+
+      gh api .../pulls/22/reviews -> user=rodriveracom state=APPROVED body_len=0 at=01:42:12Z
+      merged 01:42:19Z   (seven seconds later)
+
+  **PR #22 WAS approved — by the OPERATOR, seven seconds before merge.** There was no
+  `profrod-ai` review, which is the true half; but "no review at all" is not what the record
+  says. **The corrected fact: the guards PR merged on the operator's own approval, WITHOUT
+  the seat review 415 §2 step 2 ordered.**
+
+  **WHY THE DIFFERENCE IS NOT PEDANTRY:** the first version implies a broken merge gate and
+  sends a successor hunting a defect **that does not exist**; the second names a specific
+  owed review. **A wrong diagnosis aimed at a healthy mechanism is the failure this arc has
+  now paid for five times in one session.**
+
+  **AND IT WAS FILED BY THE SEAT IT INDICTS.** The uncorrected sentence was more flattering
+  to Sparring — it made the missing review one symptom of a broken process. zcs1 measured it,
+  found the operator's approval, and filed the version that says plainly: *the operator
+  approved and I did not show up.* **PR #22 is confirmed to be the guards PR** — it carries
+  `release-check.sh`, `doctor.sh`, `test_release_consistency.py`, `test_package_init.py`,
+  `__init__.py` and the Makefile. **Every artifact this section credits to step 1 landed in
+  the one PR that seat never reviewed.**
+
+  **That review is OWED and a cosign cannot discharge it.** It needs the review.
 - **Steps 3-6 (bump, TestPyPI, install-test, tag): OWED, NOT SATISFIED.** 0.6.0 is spent.
   Any future release bumps.
 
