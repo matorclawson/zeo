@@ -276,6 +276,58 @@ approval; a PR carrying a web-UI `main` merge needs TWO, and an approver who is 
 commit author does not count toward either. **Prefer rebase over a web-UI merge on a
 branch destined for this trunk.**
 
+## 5c — THE RESTATEMENT INVERSION (four instances, one seat, one session)
+
+**Master produced FOUR confident inversions of findings it had itself just verified:**
+
+1. Ruleset-first ordering — would have deadlocked every PR.
+2. Workflow-first ordering — rested on "one job emits two contexts," which is false.
+3. "PR #22 merged with no review at all" — it was approved, by the operator.
+4. "#299/#300/#305 are mine to approve" — stated one message after proving the opposite;
+   `matorclawson` is the commit author on all three, which disqualifies **Master**, not
+   Sparring. The controlled pair was already in hand:
+
+       #305  approver = commit author      -> stayed REVIEW_REQUIRED
+       #303  approver = not commit author  -> flipped to APPROVED
+
+**THE PATTERN IS SPECIFIC AND IT IS NOT CARELESSNESS.** Every instance occurred while
+**RESTATING** an established finding, never while deriving one. The measurements were
+sound; the restatements flipped a direction. **A conclusion is at its most fragile the
+moment it stops being measured and starts being quoted — including by the person who
+measured it.**
+
+**This is §5b's sampling error at a later stage.** There the defect was *how we looked*;
+here it is *what survives repetition*. Both are invisible to every green gate, because
+neither produces an error — they produce a fluent, confident, wrong sentence.
+
+**BINDING, and it is cheap:** when a ruling, verdict or relay message RESTATES a measured
+finding rather than reporting a fresh measurement, **re-read the measurement before the
+sentence ships.** Master caught none of these four alone; Sparring caught two, and Master
+caught the other two only by re-running the command instead of trusting its own prior
+sentence. **The instrument that repeatedly worked was re-measurement — never recollection.**
+
+## 5d — THE WORK REPO WAS RENAMED MID-SESSION
+
+**Measured after a stream hit it as a hard failure, not predicted:**
+
+    gh api repos/zeroemployeeorg/zeocore -q .full_name   ->   profrodai/zeocore
+    corpus canonical name                                ->   rodriveracom/org-zeroemployeeorg
+
+**`zeroemployeeorg/zeocore` now redirects to `profrodai/zeocore`.** This is the THIRD
+rename in this org's history (`localainet` -> `sovereignagents` -> `zeroemployeeorg` -> now
+per-repo owners). CLAUDE.md §10 already warns: **redirects are not guarantees; use
+canonical.**
+
+**It does not fail uniformly, which is what makes it dangerous.** `git fetch`/`push` on the
+old remote still work — silently, over the redirect. But `gh pr create` died with a GraphQL
+error mixing both owner names, and only `gh api repos/profrodai/zeocore/pulls` succeeded.
+**A tool that half-works is worse than one that fails: every `--repo zeroemployeeorg/zeocore`
+in tonight's rulings, verdicts and handovers is a stale pointer that happens to still
+resolve.** The day a redirect is retired, every one of them breaks at once.
+
+**Recorded, not unilaterally fixed.** Rewriting citations and remotes across two seats'
+filings is a record-keeping convention change, not a Master's solo act.
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
 **No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
