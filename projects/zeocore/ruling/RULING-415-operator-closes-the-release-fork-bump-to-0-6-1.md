@@ -1,0 +1,99 @@
+---
+ruling: "415"
+title: "The operator closed RULING-414 s4's fork: bump to 0.6.1 rather than tag 0.6.0, so a real install-test from the index precedes the irreversible step; __version__ is DERIVED from importlib.metadata rather than kept as a hand-maintained literal; and the never-run Google-Doc-to-Bluesky demo stays open on the record rather than being quietly closed. The guards land BEFORE the bump -- 0.6.1 is the first zeocore release with anything watching its identity."
+authority: master
+scope: project:zeocore
+status: ACTIVE
+supersedes:
+requested_by: "operator decision, live in-session 2026-09-01, on RULING-414 s4's fork put to him with both seats' grounds."
+created: 2026-09-01
+updated: 2026-09-01
+landing_commit: self
+binds: [zeocore]
+binds-class: role
+genre: ruling
+conformance: "no tag v0.6.1 exists until the release-guards PR is merged and zcs1 has reviewed it at release depth"
+cosign: "project-scope, Master-final (RULING-021 s1). Records an operator decision, which outranks both seats."
+---
+
+# RULING-415 — the operator closes the fork: 0.6.1, derived version, demo stays open
+
+**Execution model: AGENT (RULING-206).** Amends RULING-414 by APPENDING rather than
+editing it (precedent: org PR #235, append-don't-revert).
+
+## 0 — THE THREE DECISIONS, ALL THE OPERATOR'S
+
+RULING-414 §4 put a fork to the operator rather than deciding it. He closed it:
+
+1. **Release version: BUMP TO 0.6.1** (option A). TestPyPI publish at the 3.14
+   floor, install-test from the index, **then** tag.
+2. **`__version__`: DERIVE from `importlib.metadata`.** Not a literal with a test
+   beside it — delete the literal. A single source cannot drift.
+3. **The demo and the live Bluesky post: NOT NOW, and NOT CLOSED.** It stays on
+   the record as the unproven item it has been across three handovers.
+
+## 1 — WHY DECISION 3 IS A DECISION AND NOT A DEFERRAL
+
+The easy thing was to let "both integrations shipped" stand as if it meant the
+workflow works. **It does not, and the operator declined to let this session
+quietly retire the question.** Restated so no successor can misread it:
+
+**The Google-Doc-to-Bluesky demo has NEVER RUN. No post has ever reached Bluesky.
+The two integrations have never exchanged data.** They coexist in one process —
+verified by two seats on three heads, both installing from a published artifact.
+That is true and it is not the same claim.
+
+## 2 — THE SEQUENCE, REPLACING RULING-412 §2's, WHICH IS DEAD AT STEP 3
+
+    1. Guards land: derived __version__, version-agreement test, floor
+       self-consistency, `make doctor`, `make release-check`
+    2. zcs1 reviews that PR at release depth
+    3. Bump to 0.6.1 + CHANGELOG/RELEASE_NOTES retitle
+    4. TestPyPI dispatch -- CLEAN; the 0.6.1 filename is free
+    5. Install-test from the index on 3.14 -- the rehearsal 0.6.0 could never have
+    6. THEN tag. Irreversible. The operator's act.
+
+**Steps 3-6 do not begin until 1 and 2 complete.** Step 4 is where
+`make release-check`'s "is this version already on the index" check first earns
+its keep; skipping the tool because we were in a hurry to use it would be absurd.
+
+## 3 — WHAT THE ORDERING BUYS, AND IT IS zcs1's ARGUMENT
+
+zcs1 argued the version guard must land **with** the bump, not after it, or 0.6.1
+ships on the same unguarded process that produced 0.4.0 (live on real PyPI
+reporting `0.3.0`) and 0.6.0. The operator's ruling makes that concrete:
+
+**0.6.1 will be the first zeocore release with anything watching its identity.**
+
+Had the guards been deferred until after the fork resolved — the obvious
+sequencing — that would not be true, and the release fixing the floor would have
+shipped through the same silence that produced the defect.
+
+## 4 — THE STANDING BAR ON THE GUARDS THEMSELVES
+
+RULING-357 §6, restated because it is the live risk: **a guard proven only by
+passing on a healthy machine is not proven.** Each must be demonstrated by breaking
+something — desync the version, mis-set the floor, drop the CHANGELOG entry — and
+observing red. **Master briefed the stream and is therefore the seat primed to
+accept its story; zcs1's independent review is the control on that**, and a
+green-only report is a reject.
+
+Tonight's tally of instruments that reported fine while measuring nothing: two
+stranded merges, one unsatisfiable required check, one version literal correct only
+by coincidence. **Four.** The guards are the response, so they do not get to join
+the list.
+
+## 5 — OPEN, UNCHANGED
+
+- The demo and the live post (§1). **The operator's, explicitly deferred, not
+  closed.**
+- The empty `integrations/database/*` modules — carried, not introduced; a blocker
+  on *claiming* database support, not on the tag (RULING-414 §6, zcs1's
+  disposition).
+- The claim protocol for acts that cannot be performed twice — drafted to zcs1
+  before filing, after the guards land.
+- zeocore's ruleset still names a version-bearing required context
+  (`verify (py3.14)`) and so **still fails RULING-413**. The conforming fix is a
+  stable `verify` context. Unassigned.
+
+— MASTER (CTO), zeocore, handle zcm2, 2026-09-01
