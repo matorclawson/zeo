@@ -92,6 +92,39 @@ is down is the fifth green instrument of the night.** The index check MUST query
 something known to exist in the same run and fail loudly if that control does not
 come back 200.
 
+**AMENDMENT 1 — THE CONTROL MUST BE PER-INDEX AND ITS STATUS ASSERTED, NOT ASSUMED.**
+The rule as first stated ("query something known to exist") is satisfiable *in
+form* while proving nothing:
+
+    real PyPI  0.5.0 -> 200   VALID control
+    TestPyPI   0.5.0 -> 404   USELESS -- never published there
+    TestPyPI   0.6.0 -> 200   VALID control
+
+**A carelessly chosen control does not error. It returns 404 and reads exactly like
+a correct "free" answer.** So the probe must require its control to return **200**
+and fail the run if it does not — a control whose expected status is not asserted
+is decorative.
+
+**AMENDMENT 2 — INCONCLUSIVE MUST BE RETRIED BEFORE IT IS FATAL.** zcs1 observed
+both TestPyPI probes return `000` minutes after a clean run, on the same machine
+and command shape, *while checking the control-validity claim above*. Master could
+not reproduce it (24/24 clean across both indexes) — **which is what a transient
+looks like, and is why it must be designed for rather than argued about.**
+
+Demonstrated failure mode, measured against an unresolvable host:
+
+    curl -> 000
+    naive two-way branch -> reports a CONFIDENT WRONG ANSWER, in whichever
+    direction the code happens to be written
+
+So: **retry with backoff, then fail INCONCLUSIVE if it persists.** Fail closed on
+genuine ambiguity; do **not** treat one dropped connection as ambiguity. A guard
+that reds the pipeline on ordinary network noise gets bypassed, and **a bypassed
+guard is a dead guard** — someone adds `|| true` at 2am and nobody removes it.
+
+**Three outcomes, never two: 404 = free, 200 = taken, anything else =
+INCONCLUSIVE.**
+
 ## 4 — THE STANDING BAR ON THE GUARDS THEMSELVES
 
 RULING-357 §6, restated because it is the live risk: **a guard proven only by
