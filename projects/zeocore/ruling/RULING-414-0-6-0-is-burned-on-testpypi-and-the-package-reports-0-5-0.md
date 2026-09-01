@@ -1,6 +1,6 @@
 ---
 ruling: "414"
-title: "The inherited release sequence cannot execute: TestPyPI's 0.6.0 filename is permanently burned at the 3.13 floor, so the 3.14 artifact can never be index-tested at that version -- and separately, src/zeo_core/__init__.py hardcodes __version__ = '0.5.0', so shipping 0.6.0 today publishes a package that misreports its own version. Both must resolve before any tag. 0.6.0 is still FREE on real PyPI; nothing irreversible has happened."
+title: "The inherited release sequence cannot execute: TestPyPI's 0.6.0 filename is permanently burned at the 3.13 floor, so the 3.14 artifact can never be index-tested at that version by anyone, ever -- RULING-412 s2 step 3 is unsatisfiable, not pending. Separately, src/zeo_core/__init__.py hardcodes __version__ = '0.5.0'; measurement across published releases shows real PyPI 0.4.0 ALREADY ships misreporting 0.3.0, so that defect is CARRIED, not introduced, and no test anywhere asserts the two versions agree. Both seats recommend a version bump. 0.6.0 is still FREE on real PyPI; nothing irreversible has happened."
 authority: master
 scope: project:zeocore
 status: ACTIVE
@@ -84,22 +84,37 @@ version it thought it was.
 
 ## 3 — THE RULING
 
-**No tag until both resolve.** Specifically:
+**No tag until §1 resolves.** §2 is a bump-motivator, not an independent blocker —
+see item 3. Specifically:
 
 1. **`__version__` must stop being a second source of truth.** The fix is
    `importlib.metadata.version("zeocore")`, not a hand-bumped literal — a literal
    will desynchronise again on the next release and nothing gates it.
 2. **A gate must assert `zeo_core.__version__ == pyproject version`.** Without it,
    §2 recurs. A ruling that asks seats to remember is not a control (RULING-413 §5).
-3. **The test that separates §1/§2 from the database finding, and it is zcs1's:
-   does the tag INTRODUCE the defect or CARRY it?**
+3. **zcs1's introduced-vs-carried test, and the measurement that OVERTURNED my
+   first answer to it.** I claimed §2 was INTRODUCED — that on 0.5.0 the literal is
+   right and only becomes a lie at 0.6.0. **That is true of 0.5.0 and false of the
+   release history.** zcs1 probed every published release, downloaded and executed:
 
-       empty database modules   0.5.0 has them    -> CARRIED    -> not a tag blocker
-       __version__ = "0.5.0"    0.5.0 is CORRECT  -> INTRODUCED -> tag blocker
+       real PyPI 0.2.0   __version__ '0.2.0'   ok
+       real PyPI 0.3.0   __version__ '0.3.0'   ok
+       real PyPI 0.4.0   __version__ '0.3.0'   ALREADY SHIPPED WRONG
+       real PyPI 0.5.0   __version__ '0.5.0'   ok
+       TestPyPI  0.6.0   __version__ '0.5.0'   wrong
 
-   On 0.5.0 that literal is *right*; it becomes a lie only at 0.6.0. **§2 is the one
-   defect tonight that the tag would create on real PyPI rather than carry**, which
-   is why it blocks and the empty modules do not.
+   Independently reproduced by me: `pip install zeocore==0.4.0` then import reports
+   `__version__ 0.3.0` against metadata `0.4.0`. **0.4.0 is live on real PyPI,
+   permanently, misreporting its version. So the class of artifact already exists
+   and the tag would CARRY this defect, not create it.**
+
+   **And 0.5.0's correctness is a COINCIDENCE**, which matters more than the miss:
+   `git log -L57,57` shows the literal went `0.3.0 -> 0.5.0` in ONE edit, in
+   `af3059d7`, **not a release commit** — skipping 0.4.0 entirely. 0.5.0 was right
+   because an unrelated refactor happened to write the number a later release would
+   use. **A green nobody earned**, which is exactly why the defect survived two
+   sessions, five streams and two seats' reads: at 0.5.0 the check agrees and tells
+   you nothing.
 
 4. **The release version is the OPERATOR's call** — see §4. It is not mine because
    it trades a permanently confusing artifact against a version number, and both
@@ -121,10 +136,19 @@ skipped, on the release that changes the interpreter floor — precisely where a
 install-test earns its keep. *Benefit:* the version matches the CHANGELOG and
 RELEASE_NOTES already written for 0.6.0.
 
-**My recommendation is A**, and the reason is narrow: B's untested path is exactly
-the floor change, and a wrong `requires-python` is the failure a user cannot work
-around — pip simply refuses to install. A costs a version number. B costs the only
-rehearsal we get.
+**Both seats recommend A, on two independent grounds.** Mine: B's untested path is
+exactly the floor change, and a wrong `requires-python` is the failure a user cannot
+work around — pip simply refuses, and a beginner reads it as their own mistake.
+
+**zcs1's is stronger and does not depend on §2 at all:** there is **no rehearsal
+available at 0.6.0, for anyone, ever.** The index will never re-accept that
+filename and the smoke test is `needs:`-gated on a publish that cannot succeed. So
+the choice is not "tag with a known blemish vs bump" — it is **tag an artifact that
+no human or machine can ever install-test before it becomes permanent, on the
+release that moves the interpreter floor.**
+
+**If the operator chooses B, the version literal is not what should stop him — the
+absent rehearsal is.**
 
 ## 5 — WHAT I DID NOT DO
 
@@ -137,6 +161,15 @@ directive, neither aware of the other.** TestPyPI is reversible so it cost nothi
 **The same race on `git tag` would not have been.** A claim protocol for
 release-sequence steps is owed and unassigned; I have not filed it unilaterally
 because it constrains Sparring as much as me.
+
+## 5b — THE FINDING THAT OUTLIVES BOTH BLOCKERS, AND IT IS zcs1's
+
+`grep -r __version__ tests/` returns **zero files.** 2,958 collected tests pass over
+an artifact that misreports its own identity, and passed over 0.4.0 doing the same.
+**A guard that cannot fail — except here it was never written, so nothing even
+claimed to be watching.** Whatever version ships next, the one-line assert that
+`zeo_core.__version__ == importlib.metadata.version("zeocore")` is what stops
+release seven from carrying this. **It is worth more than either blocker.**
 
 ## 6 — OPEN
 
