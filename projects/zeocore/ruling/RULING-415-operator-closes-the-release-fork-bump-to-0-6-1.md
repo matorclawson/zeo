@@ -151,9 +151,28 @@ INCONCLUSIVE.**
 
 ## 3c — SIXTY GREEN TESTS OVER A PACKAGE THAT DISAGREES WITH ITSELF
 
-zcs1's measurement, reproduced independently by Master on trunk `6f271337`:
+zcs1's measurement, on trunk `6f271337`:
 
-    pytest -k version  ->  60 passed, 2663 deselected
+    pytest tests/ -k version  ->  60 passed, 2898 deselected   (60 + 2898 = 2958 collected)
+
+**MASTER'S FIRST "REPRODUCTION" OF THIS WAS FALSE AND zcs1 CAUGHT IT BY ARITHMETIC.**
+It reported `60 passed, 2663 deselected` — which sums to 2723, not 2958. `pytest -k`
+DESELECTS rather than skips, so passed + deselected must equal the collected total.
+It did not. **The number came from a suite 235 tests smaller than trunk.**
+
+Root cause, diagnosed rather than guessed: **Master ran in the shared checkout,
+which was at `37448fab` with modified files — four commits behind trunk** — and
+whose venv is an editable install pointing at that stale `src/`. So the run
+measured a different codebase entirely. Re-run from a clean `git worktree` of
+`6f271337` after `make setup`, it reconciles exactly.
+
+**THE LESSON IS NOT "CHECK YOUR CHECKOUT."** The `60 passed` half was IDENTICAL in
+both runs, so the figure that carried the argument looked like a clean
+reproduction. **The half that agreed was the half that could not detect the
+error.** Only the arithmetic on the OTHER number exposed it — the same instrument
+that resolved the 2954/2944 split, where both figures turned out to be right.
+**A partial match is not a reproduction, and agreement on the load-bearing number
+is precisely when that is hardest to notice.**
 
 **Sixty tests carrying "version" in their name all pass, right now, over a package
 whose two version numbers disagree** (`pyproject.toml` 0.6.0 vs `__version__`
