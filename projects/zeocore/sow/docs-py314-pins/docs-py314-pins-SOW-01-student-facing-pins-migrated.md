@@ -17,7 +17,8 @@ work_worktree: /Users/rodbot/code/zeroemployeeorg/zeocore-docs-py314
 requested_by: "operator directive 2026-09-01 (docs-py314-pins spawn brief)"
 branch: fix/docs-py314-pins
 last_head_sow_repo: 0f0b241831f5cf41b7819ae2874970080063d115
-last_head_work_repo: ac2a9071ce834f48371758675442a92165e1538e
+last_head_work_repo: 8d27a3e8  # trunk after PR 27 merged; the landed SHA a reader can check
+last_head_work_repo_at_filing: ac2a9071ce834f48371758675442a92165e1538e  # PR head, what the stream could observe
 last_host: matormini-01.local
 issue_first: true
 resume_cost: 0
