@@ -740,6 +740,57 @@ sequencing took the entire session.**
 names a version-bearing context.** This ruling closes zeocore only. **Unassigned, and no seat
 should read this section as closing more than it says.**
 
+## 5m — THE GUARD IS AT THE PRE-TAG GATE ONLY, AND #22's REVIEW IS DISCHARGED
+
+**Sparring discharged its owed release-depth review of PR #22 by BREAKING the guard rather
+than reading it. Master reproduced it independently in an isolated worktree** (main checkout
+untouched, probe removed after, tree verified clean):
+
+    pyproject.toml: version = "0.6.0" -> "9.9.9"
+
+    pytest test_release_consistency.py + test_package_init.py  -> 12 PASSED   <- did NOT catch
+    bash tools/release-check.sh -> PACKAGE IDENTITY MISMATCH -- DO NOT SHIP   <- CAUGHT it
+
+**The test suite does not catch version drift. `release-check.sh` catches it perfectly**, and
+its failure text names RULING-414 in its own fix guidance.
+
+**THIS IS NOT A BUG, AND SPARRING CHECKED BEFORE CALLING IT ONE.** The consistency tests
+compare *files against each other*; version identity compares a file against **installed
+distribution metadata**, which in an editable install refreshes only on reinstall. **A test
+asserting it would go red for every developer holding a stale editable install — a false red
+on a real machine is worse than the gap.** Pre-tag gate rather than commit gate is the correct
+placement and is **not** recommended for change.
+
+**WHAT DOES NEED QUALIFYING IS A SENTENCE IN RULING-415 §3.** Measured:
+
+    make verify = format-check · ruff · mypy · arch-check · hygiene-check ·
+                  hygiene-secrets · plugin-boundary · tests
+    release-check: ABSENT from that list -- it is a separate Makefile target
+
+**"0.6.1 will be the first zeocore release with anything watching its identity" is TRUE at the
+PRE-TAG gate and FALSE at the COMMIT gate.** A drift defect can be committed, pushed, reviewed
+and merged with every gate green. **The residual risk is acceptable and it is vigilance-based**
+— which RULING-413 §5 already flags as having a measured failure record in this corpus.
+**Named, not fixed.**
+
+**THE BEST LINE IN THE REPO, credited:** `__init__.py` **raises** on `PackageNotFoundError`
+rather than defaulting, because *"a version string here would be indistinguishable from a real
+one and would silently defeat the very drift this module exists to prevent."* **A quiet default
+is exactly how the original defect survived three releases.** Whoever wrote that refused the
+comfortable option and said why in the code.
+
+### The failure mode that let an owed review sit six rounds
+
+Sparring named this against itself and it is the most portable thing in the exchange:
+
+> **An owed review is not a blocked task, so it never appears as a blocker.** It survives every
+> status sweep by being nobody's obstacle.
+
+**It was named in six consecutive filings — and naming a debt six times is not paying it.** The
+self-reporting made it *feel* discharged. **REMEDY, binding: an owed review is a keystone claim
+with a commit and a check, like any SHIPPED claim.** An unfalsifiable "review owed" is
+indistinguishable from a review performed.
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
 **No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
