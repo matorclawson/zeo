@@ -701,6 +701,45 @@ environment that could resolve differently, and `verify-all` asserts on a result
 itself compute. **Neither is known to be broken. Neither has been examined.** Recorded as
 UNEXAMINED, not as clean — the distinction this ruling exists to keep.
 
+## 5l — RULING-413 §5 IS CLOSED FOR ZEOCORE; THE 3.15 TRAP IS DISARMED
+
+**Step 5 executed after both preconditions were re-RUN at the moment of the act, not
+re-reasoned (§5i):**
+
+    gh pr list --state open              -> EMPTY
+    main @4abc7f57 check-runs            -> verify-all=success  zeo=success  verify (py3.14)=success
+
+**The payload asserted its own invariants before being sent** — exactly one context removed,
+`verify-all` required to survive — rather than trusting a hand-written body.
+
+**INDEPENDENT RE-READ AFTER THE WRITE:**
+
+    REQUIRED: ['zeo', 'verify-all']
+    version-bearing context present?  FALSE          <- RULING-413 §1 SATISFIED
+    approvals: 1 · dismiss_stale: true · last_push: true
+    bypass_actors: []
+    enforcement: active
+    rules: deletion · non_fast_forward · pull_request · required_status_checks
+
+**No required context names a version. The 3.15 trap that was armed all session is disarmed,
+and RULING-413 §5's first bullet is CLOSED for zeocore** — opened by zcm2, left unassigned,
+carried through three handovers, and preserved by an inherited instruction that told this seat
+to keep it.
+
+**EVERY GUARD SURVIVED, VERIFIED AFTER THE FACT AND NOT ASSUMED.** `bypass_actors` re-verified
+empty a second time, as Sparring's condition 3 required.
+
+**WHAT IT TOOK, recorded because the shape is the lesson:** three proposed orderings, two of
+which would have recreated the very deadlock being fixed; one mechanical fact (a job emits one
+context) that killed the second; one checklist item that caught the third when judgement had
+already declared it safe; and a Sparring ruling that chose the option needing no attention over
+the one needing vigilance. **The fix itself was four lines of YAML and two ruleset edits. The
+sequencing took the entire session.**
+
+**§5's other bullet remains OPEN:** the conforming rename in **every other repo whose ruleset
+names a version-bearing context.** This ruling closes zeocore only. **Unassigned, and no seat
+should read this section as closing more than it says.**
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
 **No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
