@@ -6,7 +6,8 @@ project: ducktyper
 genre: brief
 created: '2026-09-01'
 updated: '2026-09-01'
-status: ACTIVE
+status: SUPERSEDED-BY ducktyper-principal-cover-system-first-class-brand-taxonomy-2026-09-01.md
+superseded_by: ducktyper-principal-cover-system-first-class-brand-taxonomy-2026-09-01.md
 prepared_by: 'Principal (DuckTyper), current binding seated 2026-08-31'
 provenance: >-
   Authored from a clean detached DuckTyper origin/main worktree at
@@ -458,3 +459,10 @@ review:
    work before dispatching later migration packets.
 
 This brief does not authorize implementation by itself.
+
+> Supersession notice: the concurrent artifact-writer census arrived after
+> this exact-head brief was filed. Its cover-system diagnosis remains current,
+> but its proposal that `@sa/covers` own the output resolver is superseded by
+> `ducktyper-principal-cover-system-first-class-brand-taxonomy-2026-09-01.md`.
+> The existing canonical resolver is `@sa/render-cli`; the cover compiler must
+> consume it rather than compete with it.
