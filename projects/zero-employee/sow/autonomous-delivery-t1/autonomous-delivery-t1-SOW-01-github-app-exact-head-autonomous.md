@@ -3,7 +3,7 @@ sow: autonomous-delivery-t1
 n: 1
 schema_rev: 17
 project: zero-employee
-status: DESIGN
+status: SUPERSEDED-BY AUTONOMOUS-DELIVERY-T1-SOW-02-APP-V0-EXACT-HEAD-CHECKS.MD
 lifecycle: DESIGN-MEMO
 created: '2026-09-01'
 updated: '2026-09-01'
@@ -23,6 +23,7 @@ restaufwand: 1
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zero-employee
 requested_by: intake:2026-09-01-build-github-app-autonomous-delivery-t1
+resolved_by: autonomous-delivery-t1-SOW-02-app-v0-exact-head-checks.md
 ---
 
 # SOW-01: GitHub App exact-head autonomous delivery T1
