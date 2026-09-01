@@ -67,6 +67,14 @@ that file — it is a hardcoded literal that was not bumped. Had the tag gone ou
 tonight, **real PyPI would carry a distribution named 0.6.0 whose own
 `zeo_core.__version__` reports `0.5.0`**, permanently.
 
+**CONFIRMED BEHAVIOURALLY, NOT ONLY IN THE TREE.** Installed from the index and
+executed, so this is what a user of published 0.6.0 gets today:
+
+    $ pip install --index-url https://test.pypi.org/simple/ zeocore==0.6.0
+    $ python -c "import zeo_core, importlib.metadata as m; ..."
+    zeo_core.__version__ : 0.5.0
+    dist metadata        : 0.6.0
+
 This is the same family as the QUICKSTART defect RULING-412 §2 caught — *the
 shipped surface contradicting itself* — except this one is in code rather than
 prose, and it survived two full sessions, five stream seats, a Sparring review at
@@ -83,7 +91,17 @@ version it thought it was.
    will desynchronise again on the next release and nothing gates it.
 2. **A gate must assert `zeo_core.__version__ == pyproject version`.** Without it,
    §2 recurs. A ruling that asks seats to remember is not a control (RULING-413 §5).
-3. **The release version is the OPERATOR's call** — see §4. It is not mine because
+3. **The test that separates §1/§2 from the database finding, and it is zcs1's:
+   does the tag INTRODUCE the defect or CARRY it?**
+
+       empty database modules   0.5.0 has them    -> CARRIED    -> not a tag blocker
+       __version__ = "0.5.0"    0.5.0 is CORRECT  -> INTRODUCED -> tag blocker
+
+   On 0.5.0 that literal is *right*; it becomes a lie only at 0.6.0. **§2 is the one
+   defect tonight that the tag would create on real PyPI rather than carry**, which
+   is why it blocks and the empty modules do not.
+
+4. **The release version is the OPERATOR's call** — see §4. It is not mine because
    it trades a permanently confusing artifact against a version number, and both
    costs are real.
 
@@ -125,9 +143,15 @@ because it constrains Sparring as much as me.
 - The `__version__` single-sourcing fix and its gate (§3.1, §3.2). Unassigned.
 - The empty-module finding: `integrations/database/{,bigquery/,sqlite/,supabase/}`
   ship as **0-line `__init__.py` files** under `packages = ["src/zeo_core"]`.
-  `import zeo_core.integrations.database.bigquery` **succeeds** and yields an empty
-  namespace — for a junior-facing library, worse than ImportError. Verified in the
-  git tree; **NOT** verified in the published wheel (textual, not behavioural).
+  **zcs1 confirmed this behaviourally from the published wheel**: the import
+  SUCCEEDS, public names are `[]`, and `create_integration()` raises AttributeError.
+  **Disposition, zcs1's and adopted: NOT a tag blocker, and a blocker on CLAIMING
+  database support.** Ground: 0.5.0 already ships these modules, so 0.6.0 *carries*
+  the defect rather than introducing it, and holding a floor fix to repair a
+  pre-existing packaging wart trades a real improvement for a cosmetic one. Nothing
+  may describe database/sqlite/bigquery/supabase as present; the deletion is clean
+  (`grep -i database pyproject.toml` is empty, packaging is whole-tree) and lands
+  next version.
 - The demo has never run and no post has ever reached Bluesky (RULING-412 §3,
   unchanged, still the operator's).
 
