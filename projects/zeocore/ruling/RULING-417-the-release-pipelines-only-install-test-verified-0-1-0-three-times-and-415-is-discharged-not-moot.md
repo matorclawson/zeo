@@ -1,6 +1,6 @@
 ---
 ruling: "417"
-title: "zeocore's release pipeline has exactly one automated install-test from the index, and it verified zeocore 0.1.0 on Python 3.12 three releases running while reporting success. RULING-415 is DISCHARGED rather than moot: the shipped 0.6.0 reports its own version correctly BECAUSE 415's guards landed, and recording that as moot would erase the evidence the guard works. Steps 3-6 stay owed, step 2 was only partially met, and the red make release-check on trunk is correct behaviour needing no fix."
+title: "zeocore's release pipeline has exactly one automated install-test from the index, and it verified zeocore 0.1.0 on Python 3.12 three releases running while reporting success. RULING-415 is DISCHARGED rather than moot: the shipped 0.6.0 reports its own version correctly BECAUSE 415's guards landed, and recording that as moot would erase the evidence the guard works. Steps 3-6 stay owed and the red make release-check on trunk is correct behaviour needing no fix. AMENDED IN PLACE per section 5n of this ruling, which binds titles as claims: step 2 was recorded here as only-partially-met and has since been DISCHARGED (5m); RULING-413 section 5 is now CLOSED for zeocore (5l); and the GoogleDocs item is NOT closed (5f). This title was asserting findings its own body later corrected."
 authority: master
 scope: project:zeocore
 status: ACTIVE
