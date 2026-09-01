@@ -105,22 +105,46 @@ a correct "free" answer.** So the probe must require its control to return **200
 and fail the run if it does not — a control whose expected status is not asserted
 is decorative.
 
-**AMENDMENT 2 — INCONCLUSIVE MUST BE RETRIED BEFORE IT IS FATAL.** zcs1 observed
-both TestPyPI probes return `000` minutes after a clean run, on the same machine
-and command shape, *while checking the control-validity claim above*. Master could
-not reproduce it (24/24 clean across both indexes) — **which is what a transient
-looks like, and is why it must be designed for rather than argued about.**
+**AMENDMENT 2 — INCONCLUSIVE MUST BE RETRIED BEFORE IT IS FATAL.**
 
-Demonstrated failure mode, measured against an unresolvable host:
+**THE RULE STANDS ON THIS, WHICH IS REPRODUCIBLE ON ANY MACHINE, FOREVER**, and
+does not depend on any disputed observation:
 
-    curl -> 000
-    naive two-way branch -> reports a CONFIDENT WRONG ANSWER, in whichever
-    direction the code happens to be written
+    curl --max-time 5 <unresolvable-host>          -> 000
+    naive two-way branch -> a CONFIDENT WRONG ANSWER
+
+Master's run printed **TAKEN**. **Written the other way round, the identical bug
+prints FREE and greenlights a tag.** The direction it lies in is an accident of how
+the branch was typed — which means **observing a probe give the right answer on a
+healthy network proves nothing about which way it fails. Only the breakage test
+distinguishes them.**
+
+**THE MOTIVATING OBSERVATION, AND ITS HONEST STATUS.** zcs1 saw both TestPyPI
+probes return `000` minutes after a clean run. Then:
+
+    Master, 24 probes both indexes        -> 24/24 clean
+    zcs1, 14 further probes incl. concurrent -> 14/14 clean, FROM THE SEAT THAT SAW IT
+
+**Neither seat can summon it, including the one that reported it.** The hypothesis
+that the two seats differ was tested and does not hold.
+
+**STATED AT THE STRENGTH THE EVIDENCE SUPPORTS, IN zcs1's WORDS: the claim is NOT
+"the network is unreliable." It is "two zero-status returns were observed and
+neither seat can account for them."** Cause unknown — DNS, a captive-portal blip,
+curl connection reuse, something on the path. **No diagnosis was performed and the
+rule does not rest on one.**
+
+**THIS DISTINCTION IS LOAD-BEARING, SO READ IT BEFORE DELETING ANYTHING:** §3b
+protects against **UNEXPLAINED zero-status**, not against a characterised network
+fault. A successor who reads it as the latter will conclude the network was fixed
+and remove the guard. **The guard's warrant is the deterministic demonstration
+above, which no amount of network health retires.**
 
 So: **retry with backoff, then fail INCONCLUSIVE if it persists.** Fail closed on
-genuine ambiguity; do **not** treat one dropped connection as ambiguity. A guard
-that reds the pipeline on ordinary network noise gets bypassed, and **a bypassed
-guard is a dead guard** — someone adds `|| true` at 2am and nobody removes it.
+genuine ambiguity; do **not** treat a single unexplained zero-status as ambiguity.
+A guard that reds the pipeline on transient unexplained failure gets bypassed, and
+**a bypassed guard is a dead guard** — someone adds `|| true` at 2am and nobody
+removes it.
 
 **Three outcomes, never two: 404 = free, 200 = taken, anything else =
 INCONCLUSIVE.**
