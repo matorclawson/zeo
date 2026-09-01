@@ -76,6 +76,15 @@ neither did was ask *what the merge button was actually waiting on* — a single
 call against the ruleset. The diagnosis was inherited from the first seat to state
 it and then re-verified in the wrong place, thoroughly, by the second.
 
+**zcs1's amendment, filed in its co-sign and adopted here as its words:** it did
+not reach that misdiagnosis independently — it **inherited** it from the outgoing
+handover and then re-verified thoroughly *in the wrong place*. That produced a
+**stronger** false confidence than no check at all, because two seats then agreed.
+The durable form:
+
+> **A HANDOVER'S DIAGNOSIS IS A CLAIM, NOT A FINDING, AND IT INHERITS NONE OF THE
+> AUTHORITY OF THE BYTE-CHECKS FILED BESIDE IT.**
+
 This is the session's own habit #3 ("verify the artifact, not the command's exit
 status") applied one level too shallow: both seats verified the artifact and took
 the *blocker* on report. **Verifying a thing exhaustively is not the same as
