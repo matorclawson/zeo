@@ -429,26 +429,98 @@ was reasoned from was never checked.** A sampling error was corrected while a ne
 same species was committed. **Both seats' inversions — Master's four, Sparring's three —
 occurred while GENERALISING, never while measuring.**
 
-### The GoogleDocsConfig item: three records called it unresolvable; it needed a grep
+### The GoogleDocsConfig item: NOT operator-blocked, NOT closed — a real code defect
 
-Every prior handover recorded `GoogleDocsConfig`'s constructor-arg behaviour as **unresolved,
-not to be settled by inference, awaiting the operator's first live run.** Measured, with no
-credentials and no live run:
+**THIS SUBSECTION WAS FIRST WRITTEN CLOSING THIS ITEM, AND THAT DRAFT WAS WRONG.** It is
+preserved as a correction rather than deleted, because the error is the ruling's own subject
+committed by the ruling's own author.
 
-    docs/service.py:108      if client_secrets_file and credentials_file:      <- AND, not OR
-    calendar/service.py:127  if client_secrets_file and credentials_file:      <- IDENTICAL
-    calendar/service.py:156-161  individual-merge path (if X: / if Y: separately) -- DOCS LACKS THIS
+**THE FIRST DRAFT SAID:** `custom_config` is populated when both constructor args are passed
+(`{}` with one), Docs gates on `AND` exactly as Calendar does, therefore *pass both and Docs
+behaves like Calendar* — item closed, it only ever needed a grep.
 
-Behavioural confirmation, two constructor calls:
+**THE MEASUREMENT WAS RIGHT. THE CONCLUSION WAS THE OPPOSITE OF THE TRUTH:**
 
-    D(client_secrets_file=X)                        -> custom_config == {}
-    D(client_secrets_file=X, credentials_file=Y)    -> custom_config == {both keys}
+    D(client_secrets_file=X, credentials_file=Y).initialize()
+    -> FAILED: "Configuration file not found in default locations."
 
-**Pass BOTH and Docs behaves exactly like Calendar.** The reproduction that "failed three
-times across two seats" passed one argument. **A question can be marked
-operator-blocked for so long that nobody re-reads the source** — and the honest label
-`unresolved` is not the same as `unresolvable`. **The credential wall was real for the demo
-and was never the wall for this.**
+**With BOTH arguments. The exact error three handovers reported.** Populating `custom_config`
+does not make Docs work. **The question never asked was: does anything USE it?**
+
+**THE MECHANISM, traced to the line:**
+
+    docs/service.py:189  def initialize(self):
+    docs/service.py:196      init_result = super().initialize()    <- BASE RUNS FIRST
+    docs/service.py:197      if not init_result.success: return    <- RETURNS HERE
+    docs/service.py:201      config = self._initialize_config()    <- NEVER REACHED
+    core/base.py:331         config_provider.load_config(...)      <- the lookup that fails
+
+**`_initialize_config()` (docs/service.py:158-180) handles `custom_config` correctly —
+`if self.custom_config: self.config = self.custom_config` — and is DEAD CODE on this path.**
+The base's `initialize()` fails at its own config lookup and returns before the subclass logic
+that would honour the constructor args ever executes.
+
+**Calendar differs for a reason neither seat had located:** it resolves config eagerly in
+`_build_config` and **never grows a `custom_config` attribute at all** — verified:
+`GoogleCalendarService(client_secrets_file=X)` constructs with no such attribute. A different
+code path, not a different gate.
+
+**THE ORIGINAL THREE HANDOVERS WERE RIGHT** that constructor args do not bypass the Docs
+config lookup. **They were WRONG that only a live run could settle it** — no credentials were
+ever needed. **Both halves of the received wisdom were wrong in opposite directions, and each
+correction required going one level deeper than the level that felt conclusive.**
+
+**THE FAILURE THAT PRODUCED THE FIRST DRAFT, named because it is this document's own thesis:**
+`custom_config` being populated *looks* like an answer. **It is a value being SET, not a value
+being USED — presence, not behaviour** — inside the ruling whose §0-§5 are about that exact
+distinction. **Master re-read the source one level and stopped at the first satisfying result.**
+
+**AND THE DOCUMENTATION WAS CORRECT THE WHOLE TIME:**
+`docs/tutorials/google-docs-integration.md:38-41` states that passing both does not skip the
+check and warns the two integrations differ. **Neither seat believed the doc over its own
+fresh grep.** Trusting it would have been faster; trusting it *instead of* measuring would
+have left the mechanism unknown. The correct move was both.
+
+**OWED, AND IT IS A DESIGN FORK — NOT DECIDED HERE:** either the base must tolerate a
+subclass-supplied config, or Docs must resolve config before delegating to `super()`.
+**Calendar's eager `_build_config` is the in-repo precedent for the second shape.**
+
+## 5g — `merged_by` / `author` / `committer` ARE MACHINE IDENTITY, NOT SEAT IDENTITY
+
+**EVERY ATTRIBUTION TABLE IN THIS RULING KEYS ON A FIELD THAT CANNOT DISTINGUISH SEATS.**
+
+Sparring offered #301 and #311 as proof that *Master had already merged two identical PRs at
+write level tonight*. Master had issued **no merge command all session**, so it read them:
+
+    PR 301  "dtm3 resting handover..."   head=master/dtm3/session-handover-20260901
+    PR 311  "finding: the triage board..."  head=master/dtm4/session-20260901
+
+**`dtm3` and `dtm4` — the DUCKTYPER Master's seats. A different project entirely.** They show
+`merged_by=matorclawson` for the same reason both zeocore seats' commits do: **this host has
+ONE shared git identity, and `matorclawson` is not a person — it is the machine.** Every seat
+on it (zeocore Master, zeocore Sparring, ducktyper Master, any other) authors, commits and
+merges under that one subject.
+
+**THIS IS §5f's OWN CONFOUND, COMMITTED ONE MESSAGE AFTER FILING THE CORRECTION FOR IT, IN
+THE OPPOSITE DIRECTION.** §5f withdrew a rule generalised from a sample whose merges were all
+performed by an unmeasured actor (`rodriveracom`, admin). The replacement control case was
+then built from a sample whose merges were performed by **a different unmeasured actor — a
+Master of another project — attributed to this seat because the subject string matched.**
+
+**Fourth seat-inversion of the session, and the FIRST that neither seat caught by measuring.**
+Master caught it only by knowing it had not run the command — **negative personal knowledge,
+not evidence.** No table, grep or API field would have exposed it.
+
+**WHAT SURVIVES:** #301/#311 still demonstrate that **a write-level subject can merge a
+single-commit-author PR on one approval** — genuinely useful. **What dies: "you already did
+this twice, so you can."** The capability is demonstrated; any particular seat's exercise of
+it is not, and cannot be, from these fields.
+
+**BINDING, and it invalidates a whole class of reasoning used freely tonight:** on a shared
+host, **`merged_by`, `commit.author` and `commit.committer` identify the MACHINE.** They can
+establish *that* an action occurred at a permission level; they can **never** establish
+*which seat* performed it. **The two gates (§5e) survive only because they were tested by
+triggering them, not tabulated from these fields.**
 
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
