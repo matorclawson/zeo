@@ -202,6 +202,83 @@ red will assume a handling regression and go looking in the wrong place. **It is
 the only test that asserts the package knows what it is**, and its name, message
 and failure output must say so — "do not ship", not "a parser regressed".
 
+## 3d — WHY THE RELEASE HELD FOR A COSMETIC DEFECT, STATED SO IT CANNOT ROT
+
+The guards shipped at `b11fd89e`. Running the one breakage nobody had run —
+`release-check` against unresolvable hosts — the check behaved correctly (retried,
+refused to answer, exit 2) **and reported the status as `000000`**: six characters,
+not a status code that exists.
+
+Root cause, isolated by command by Master and reproduced independently by zcs1:
+
+    curl -s -o /dev/null -w '%{http_code}' <unreachable>   ->  prints 000, exits 6
+    ... || echo "000"                                      ->  appends a SECOND 000
+
+**curl already emits `000` AND exits non-zero, so the fallback doubles it.** The
+first hypothesis — retry-loop accumulation — was wrong and was killed by testing
+rather than reasoning.
+
+**THE DEFECT CANNOT BECOME A WRONG ANSWER, AND THIS IS STRUCTURAL.** zcs1 read
+`release-check.sh:163` and verified the classifier is **allow-listed on
+`{200, 404}`**, not deny-listed on known-bad values, with `*)` catching all else:
+
+    000000 -> INCONCLUSIVE      200 -> TAKEN
+    000    -> INCONCLUSIVE      404 -> FREE
+    500    -> INCONCLUSIVE
+
+**A garbled status is not a status the code will act on.** The decisions are sound;
+only the prose a human reads is broken.
+
+**MASTER'S STATED REASON FOR HOLDING STEPS 3-6 WAS THE WEAKER ONE AND IS CORRECTED
+HERE.** Master held because it "would not run the bump through an instrument whose
+diagnostics print a nonexistent status code." **By the evidence above that argument
+does not hold** — the instrument's decisions were never in question.
+
+**THE ACTUAL GROUND, zcs1's: the fix is minutes and the cost of being wrong is a
+permanent artifact.** No deadline stood between the hold and the tag. **When the
+downside is asymmetric and the delay is cheap, the delay wins — and it needs no
+claim that the instrument is untrustworthy.**
+
+**This distinction is recorded because the wrong version rots:** a successor reading
+"we held for a broken probe" concludes the probe was unreliable and may rewrite or
+distrust working code. It was not unreliable. **We held because waiting was nearly
+free.** (Same failure mode §3b's anti-rot paragraph guards against, one level up.)
+
+**AND THE NARROWING, zcs1's, which binds:** if the cosmetic fix slips past a short
+window, **bump anyway.** The bump is reversible, `release-check` is advisory at
+step 3, and its decisions are already correct. **A cosmetic fix must not become the
+thing that blocks a release** — that inverts the exact trade this ruling makes.
+
+## 3e — WE SHIPPED A DIAGNOSTIC WITH THE DISEASE IT DIAGNOSES
+
+`make doctor`, reviewed by zcs1 on a purpose-built partial environment, has two
+defects, **both follow-ups, neither blocking 0.6.1** (same ground as the empty
+database modules: a new tool being unhelpful where today the user gets nothing).
+**They are two SOWs, not one — different defects wearing one label:**
+
+**Gap 1 — a LOCATION bug.** `doctor` inspects only `.venv/` in the project
+directory and ignores an active venv elsewhere (`VIRTUAL_ENV`, conda, `direnv`,
+`uv venv --path`). With a working environment present it reported *"no virtual
+environment"*, **skipped five of seven checks on a false premise, and the single
+finding it did report was wrong.** One line of resolution logic; fix is
+`VIRTUAL_ENV`/`sys.executable` first, falling back to `.venv/`. **This actively
+misinforms a user today — ship it first.**
+
+**Gap 2 — a MODEL bug.** Missing integration extras are filed under *"absence is
+fine — only matters if you plan to use one."* **True for USING zeocore, false for
+TESTING it:** absent extras produce 66 collection errors. The tool has one notion
+of "ready" and there are two audiences. Fixing it properly means teaching `doctor`
+who is asking, or making collection resilient to missing extras — **design work,
+and the better fix.**
+
+**Bundling them would let the cheap fix ride the expensive one's timeline.**
+
+**THE OBSERVATION WORTH MORE THAN EITHER GAP:** gap 2 is *"correct-sounding words
+aimed slightly to the left of what matters"* — **the same defect as the sixty green
+version tests of §3c.** Fifth instance of that shape in one session, and **the
+first one inside a tool built specifically to detect this class of problem. We
+shipped a diagnostic that has the disease it diagnoses.**
+
 ## 4 — THE STANDING BAR ON THE GUARDS THEMSELVES
 
 RULING-357 §6, restated because it is the live risk: **a guard proven only by
