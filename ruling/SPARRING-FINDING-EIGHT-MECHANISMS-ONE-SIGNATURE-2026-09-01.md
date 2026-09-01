@@ -194,11 +194,21 @@ caught what the tool was built to catch and failed to.
 
 ## 6 — WHAT I DO NOT CLAIM
 
-- **Not that nine is the true count.** It is the number **noticed** — and it rose from eight
-  to nine during the writing of this document, found by a seat closing it rather than hunting.
-  **Instances causing no visible harm never surfaced at all.**
-- **The filename still says EIGHT.** It is cited by that name and RULING-016 §5 forbids
-  renaming a landed artifact; **the count in the text is authoritative.**
+- **Not that ten is the true count.** It is the number **noticed** — and it rose from eight to
+  nine to **ten** during the writing and reviewing of this document, each found by a seat
+  closing it rather than hunting. **A finding that closed at its opening number would be
+  evidence for nothing.** Instances causing no visible harm never surfaced at all.
+- **The filename still says EIGHT, deliberately.** A **live citation by exact filename exists
+  on trunk** — `projects/zeocore/handover/MASTER-SEAT-MEMORY-zcm3-2026-09-01.md:67` — so a
+  rename breaks a real link to make a title tidier. **The count in the text is authoritative.**
+- **AND A TENTH INSTANCE, COMMITTED IN THIS VERY SECTION.** The clause above originally cited
+  **"RULING-016 §5"** for a no-renaming rule. **Verified after the fact: RULING-016 is not in
+  org's `ruling/` at all** — it is `projects/ducktyper/ruling/RULING-016-docs-sort-batch.md`,
+  a different scope, and `grep -i rename` on it returns **zero**. **The conclusion was right;
+  the authority was invented by reaching for a name instead of opening the bytes.**
+  **And the ruling actually numbered 016 opens with a Master's self-correction for citing a
+  ruling he had never read** — so the ghost-cited ruling is the ruling about ghost-citing.
+  Same family as §2b: **a claim reached for by name, its bytes never opened.**
 - **Not that `merge-base --is-ancestor` is sufficient.** §3 names two it does not catch.
 - **No fix is proposed here.** Specifying the tripwire properly was deliberately deferred past
   a class deadline, on the ground that a bolted-on guard becomes the next green-but-wrong one.
