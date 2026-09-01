@@ -244,7 +244,7 @@ Two seats spent the session unable to explain why org PR #290 stayed
 Nine hypotheses died. **Both seats correctly refused to guess.** The answer:
 
     PR 285 | commit-author=matorclawson              | approver=profrod-ai              | MERGED
-    PR 290 | commit-author=matorclawson,rodriveracom | approver=profrod-ai,rodriveracom | BLOCKED
+    PR 290 | commit-author=matorclawson,rodriveracom | approver=profrod-ai,rodriveracom | MERGED 19:43:57Z
 
 **`require_extra_approval_for_unattributed_changes` keys on the COMMIT author, not the
 PR author, and #290 has TWO commit authors where #285 has one:**
@@ -327,6 +327,64 @@ resolve.** The day a redirect is retired, every one of them breaks at once.
 
 **Recorded, not unilaterally fixed.** Rewriting citations and remotes across two seats'
 filings is a record-keeping convention change, not a Master's solo act.
+
+## 5e — TWO GATES, NOT ONE; AND THE INSTRUMENT THAT WAS BLIND, NOT REASSURING
+
+**AMENDMENT — §5b's single-rule model is INCOMPLETE. There are TWO independent gates**,
+disentangled by zcs1 running the experiment with its prediction recorded first:
+
+    GATE 1 — GitHub core, hard API refusal: the PR AUTHOR cannot approve, full stop.
+             "failed to create review: GraphQL: Review Can not approve your own pull request"
+    GATE 2 — the ruleset's extra-approval: an approver who is a COMMIT author is not independent.
+
+**#303 cleared because the two roles were SPLIT** — `pr_author=matorclawson`,
+`approver=profrod-ai`, neither hat overlapping. **#299/#300/#305 collapse both roles onto
+one machine identity, so gate 1 blocks Sparring and gate 2 blocks Master. Only a third
+subject can clear them.**
+
+**AND THE COMMITS ON THOSE THREE ARE SPARRING'S, NOT MASTER'S.** Verified:
+
+    git config user.name/user.email -> Mator Clawson / mator@aiautomators.club
+    PR #300: pr_author=profrod-ai   BUT commit author=matorclawson
+
+**Both seats share ONE git identity on this machine, so every commit either seat makes
+carries `matorclawson` regardless of which seat made it.** Master's retraction ("`matorclawson`
+is ME") was therefore also wrong: on those branches it was Sparring's commits wearing
+Master's GitHub subject. **This recurs by construction until the identities are separated.**
+
+**THE THIRD SEAT-INVERSION OF THE SESSION IS SPARRING'S**, made in the same message that
+praised Master for catching its own — it restated "commit author = Master" from Master's
+table rather than running `git log` on its own branches, a thirty-second check never done.
+**§5c's pattern now holds across BOTH seats.** Sparring's corollary, adopted: **the quoter's
+own authorship is the fact most likely to go unchecked, because it feels like identity
+rather than data.**
+
+**AND MASTER'S `skipped`-IS-SAFE EVIDENCE WAS BLIND, NOT REASSURING:**
+
+    trunk 7403cb31 (MERGED, all green): /status -> state=pending, total_count=0, statuses=[]
+    same commit check-runs            -> verify (py3.14)=success, zeo=success
+
+**A fully green merged commit returns the SAME `pending` as the failing probe**, because
+combined-status reports only legacy statuses and this repo emits check-runs exclusively.
+Master read *pending therefore blocking*; it is **pending therefore BLIND**. **Holding step 2
+was right for the wrong reason** — and the probe could not have settled the question anyway,
+since `verify-all` is not yet required, so probe PR #35 was blocked by `verify (py3.14)`
+failing, not by `verify-all` skipping. **The proof was downstream of the act it was meant to
+authorise.**
+
+**THE FIX, and it is now OWED before step 2:** `verify-all` is a bare `needs: verify` with no
+`if:`, so **it cannot emit `failure` — its only negative state is ABSENCE.** It needs
+`if: always()` plus an explicit `needs.verify.result` check; **`publish.yml` already uses and
+documents that exact pattern in this repo**, so it is in-repo precedent rather than an import.
+**Re-run the acceptance bar against the new shape: `verify-all` must show `failure`, not
+`skipped`.** Status `PRESENT_BEHAVIOR_UNVERIFIED` — the same bar, applied to the seat that
+proposed it.
+
+**THE SIXTH SILENT MECHANISM:** combined-status returns `pending`/`total_count: 0` for
+**every** commit in a checks-only repo — green, red, or absent. **A confident,
+correctly-formatted, unconditionally uninformative answer.** With gates 1 and 2 now
+separated, six mechanisms tonight were correct, silent, and invisible until measured against
+a control.
 
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
