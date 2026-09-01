@@ -62,11 +62,14 @@ checkpoint 2). No seat can produce them.**
 **Minting credentials makes the demo POSSIBLE; running it once is what makes it
 PROVEN.** "Both integrations shipped" is true and does not mean the workflow works.
 
-## 3 — THE SESSION'S REAL FINDING: EIGHT MECHANISMS, ONE SIGNATURE
+## 3 — THE SESSION'S REAL FINDING: TEN MECHANISMS, ONE SIGNATURE
 
 Filed by Sparring at `ruling/SPARRING-FINDING-EIGHT-MECHANISMS-ONE-SIGNATURE-2026-09-01.md`
 (org PR #268), titled for the DEFECT — *"the durability tripwire checks a branch,
-not trunk"* — because the fix is one mechanism and the defect has eight.
+not trunk"* — because the fix is one mechanism and the defect has many.
+**The count reached TEN and the FILENAME STILL SAYS EIGHT — deliberately**, because
+this document cites that file by exact name and a rename would break a live link.
+**The count in that document's text is authoritative, not its filename.**
 
 **Every actor reports success and the content is not where anyone believes it is.**
 
@@ -85,9 +88,28 @@ not trunk"* — because the fix is one mechanism and the defect has eight.
 
 **It does not catch 2 (a freshness problem) or 7 (a diagnosis problem).**
 
-**7 of 8 were caught by a seat choosing to look. Exactly ONE was PREVENTED by a
-mechanism** — `--force-with-lease` refused a push whose danger no seat had noticed.
-**That ratio is the argument for mechanising.**
+**Nearly all were caught by a seat choosing to look. Only TWO fixes in the whole
+finding PREVENT rather than notice** — `--force-with-lease` over `--force`, and an
+explicit `--repo` over one inferred from the shell's working directory.
+**That ratio is the argument for mechanising**, and note it is worse than it looks:
+**a prevented defect leaves no trace, so prevention is structurally invisible in any
+tally of catches.** The count measures VISIBILITY, not exposure.
+
+**MECHANISM 9 — and I was exposed to it without knowing.** `gh pr list` infers the
+repo from the shell's cwd and never names what it chose. I used the bare form too,
+including as my FIRST act this session re-verifying the incoming handover, and was
+saved only by a harness that resets cwd between commands. **Nothing happened to me;
+that is not the same as having been careful.** Hence the rule that outranks every
+check in the finding: **when a command takes an implicit argument from the
+environment — cwd, an installed distribution, `VIRTUAL_ENV`, a git worktree — make
+the invocation state it.**
+
+**MECHANISM 10 was a GHOST CITATION, and the corpus had already ruled on it.** The
+amendment cited "RULING-016 §5" for a rule that document does not contain — org has
+no RULING-016 at all; the only one on trunk is ducktyper-scoped. **And RULING-016's
+own §0 is a Master's self-correction for citing a ruling he had never read.** The
+boot instruction's "18 ghosts measured, one filed AFTER ruling on it" is now
+nineteen. **Before you cite a filename, `ls` the directory and read the output.**
 
 **Mechanism 8 was built by me, in tooling written to defend against 1-7.** The
 generalisation, and it is the thing to carry forward: **a tool that defines its own
