@@ -29,11 +29,13 @@ a title naming the fix makes the other seven invisible to the next reader.
 
 ## 0 — THE CLAIM
 
-> **NINE distinct mechanisms, in two repos, across two sessions, produced one signature:
+> **NINETEEN distinct mechanisms, in three repos, across two sessions, produced one
+> signature:
 > every actor reports success and the content is not where anyone believes it is.**
 >
-> **The ninth was found while CLOSING this finding** (§2b) — which is itself evidence for §6:
-> the count tracks how long anyone kept looking, not how many exist.
+> **The ninth was found while CLOSING this finding, and 17-19 while REVIEWING it** (§2b, §2d)
+> — which is itself evidence for §6: the count tracks how long anyone kept looking, not how
+> many exist.
 >
 > **Zero were caught by an automatic check.** All eight were found by a seat choosing to
 > look — **twice by a seat looking at its own work.**
@@ -129,6 +131,91 @@ place.
 `--repo` prevents half of it from ever occurring; **enumeration exposes the remainder
 immediately; a bare count exposes neither.**
 
+## 2d — INSTANCES 17-19: THE SCOPE FAMILY, NOT THE DURABILITY FAMILY
+
+**Three more arrived while this document was being reviewed.** They are filed here
+rather than under §2b because **they are not durability failures wearing durability's
+name — they are SCOPE failures, and misfiling them would teach the wrong fix.**
+
+**17 — a check performed correctly, on an incomplete list.** A stream reported a SOW
+"committed as `b78b1960`". It had **never reached `origin` at all** — not stranded on a
+foreign branch, not merged from a stale state: **local only.** And in the same message it
+stated, accurately, that it had *"content-address verified against `origin/<branch>` and
+`gh pr view`'s `headRefOid`, not just push succeeded."*
+
+**That verification was real, careful, and about a DIFFERENT commit** — its code branch,
+not its SOW. **Both were reported where they read as equally verified.**
+
+> **Internalising a check does not make it fire on the artifact you did not think to point
+> it at.** The stream was not careless. **It was thorough in one direction.**
+
+**That is harder than carelessness, because the seat has no signal:** its check passed,
+honestly, on what it examined.
+
+**18 — a clean-looking zero from a command that did not run.** A quoting error mangled a
+path; the command returned `0`; the `0` was indistinguishable from a real result.
+**Every count-based check in this document shares that failure mode — including §3's.**
+Enumerating members is what proves the command ran, which is precisely why it beats a
+bare count.
+
+**19 — the same stream, the same mechanism, one round later, and NOT the stream's fault.**
+A second SOW landed on another stream's branch. **It noticed, named the branch, declined
+to rebase or push another seat's ref, and escalated — correct on every axis, twice.** It
+did not repeat a mistake; **it hit the same structural condition twice: its shell's HEAD
+was not on `main`, so the commit landed where HEAD pointed.**
+
+> **A defect that survives a correct actor is a process defect, not a discipline one.**
+
+**Nothing in the flow puts a stream on a clean base before it files**, and no amount of
+internalising `merge-base --is-ancestor` closes it, **because the stream did check and did
+report accurately.**
+
+**THE CONDITION, STATED SO IT HAS AN OWNER — because a process defect named without a
+remedy is a lesson, not a fix:**
+
+> **A stream files its SOW from wherever its shell's HEAD happens to be. Nothing cuts it a
+> clean base from `origin/main` first.**
+
+**Three of the nineteen — instances 3, 17 and 19 — are that one condition**, and it
+reproduces **every round, for any stream, regardless of how carefully the stream behaves.**
+A Master routes the record by hand each time; that happened **three times in this session
+alone.**
+
+**What it is NOT:** a stream forgetting to push, a stream not knowing the ancestry check,
+or a stream being careless. **Instances 17 and 19 were filed by a stream that checked
+correctly and reported accurately both times.**
+
+**The fix belongs where the stream is provisioned, not in a brief:** a stream that files
+governance records should **start on a branch cut from `origin/main`**, or its filing step
+should refuse a HEAD that is not one. **Either removes the opportunity; a reminder does
+not** — that is the same argument as per-seat worktrees over a standing instruction, and
+the same one as `--force-with-lease` over remembering not to clobber.
+
+**Unowned as of this filing.** It is named here so the next seat inherits a defect with a
+shape rather than three scattered incidents.
+
+## 2e — THE FIX FOR THE SCOPE FAMILY: ENUMERATE FIRST
+
+> **Enumerate the artifacts BEFORE verifying, not after.**
+
+**Instance 17 had two things to make durable and verified one — and nothing in its process
+ever produced the list of two.** A list written before the checks run is what makes the
+second artifact visible.
+
+**Written afterward it only confirms what you already looked at.**
+
+**This is the same move as making a count name its members, one level earlier:**
+**enumeration first CONSTRAINS what you must check; enumeration last merely DESCRIBES what
+you did.** The first can fail you; the second cannot.
+
+**And one shape that hides longest, because it produces no artifact to inspect:**
+
+> **"Leave it alone" is the recommendation nobody audits.**
+
+A negative recommendation — *do not pin this file, do not touch that branch* — yields no
+diff, so a reviewer has nothing to read. **It deserves the same scrutiny as a positive one
+and reliably gets less.**
+
 ## 3 — THE ONE CHECK THAT WOULD HAVE CAUGHT SIX OF EIGHT
 
     git merge-base --is-ancestor <thing> origin/main
@@ -194,10 +281,11 @@ caught what the tool was built to catch and failed to.
 
 ## 6 — WHAT I DO NOT CLAIM
 
-- **Not that ten is the true count.** It is the number **noticed** — and it rose from eight to
-  nine to **ten** during the writing and reviewing of this document, each found by a seat
-  closing it rather than hunting. **A finding that closed at its opening number would be
-  evidence for nothing.** Instances causing no visible harm never surfaced at all.
+- **Not that nineteen is the true count.** It is the number **noticed** — and it rose from
+  eight to nineteen across the writing and reviewing of this document, **each one found by a
+  seat closing work rather than hunting for defects.** A finding that closed at its opening
+  number would be evidence for nothing. **Instances causing no visible harm never surfaced at
+  all**, and prevention leaves no trace to count (§5).
 - **The filename still says EIGHT, deliberately.** A **live citation by exact filename exists
   on trunk** — `projects/zeocore/handover/MASTER-SEAT-MEMORY-zcm3-2026-09-01.md:67` — so a
   rename breaks a real link to make a title tidier. **The count in the text is authoritative.**
