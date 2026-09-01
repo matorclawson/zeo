@@ -149,6 +149,40 @@ removes it.
 **Three outcomes, never two: 404 = free, 200 = taken, anything else =
 INCONCLUSIVE.**
 
+## 3c — SIXTY GREEN TESTS OVER A PACKAGE THAT DISAGREES WITH ITSELF
+
+zcs1's measurement, reproduced independently by Master on trunk `6f271337`:
+
+    pytest -k version  ->  60 passed, 2663 deselected
+
+**Sixty tests carrying "version" in their name all pass, right now, over a package
+whose two version numbers disagree** (`pyproject.toml` 0.6.0 vs `__version__`
+0.5.0). They test version *handling*; **not one tests version *identity*.**
+
+**This is the guard-that-cannot-fail bar (RULING-357 §6) in its most instructive
+form.** The absence was not a coverage gap anyone could see: the coverage number
+looked right, the test names looked right, and the suite was green. RULING-414 §5b
+recorded the absence as `grep -rl __version__ tests/` returning zero — **true, and
+it understates the problem.** Zero tests would have been a visible hole. Sixty
+passing ones are camouflage.
+
+**TWO CONSEQUENCES, BOTH BINDING:**
+
+**(a) The acceptance test for the version guard is trunk itself.** No simulated
+desync is needed or wanted — **trunk IS the broken state.** The guard must be shown
+RED against `6f271337` *before* the derivation fix and GREEN after. That is
+stronger than an artificial breakage: it is the real defect, it needs no setup that
+could be done wrong, and **there is no way to accidentally pass it.** A guard that
+returns green on unmodified trunk is definitionally not measuring anything.
+**Evidence of "passes after the fix" alone is a REJECT** — a test never observed
+failing is not known to be a test.
+
+**(b) The new guard must not be named so that it disappears into the sixty.** If it
+reads as one more `test_version_*` among passing siblings, the next seat to see it
+red will assume a handling regression and go looking in the wrong place. **It is
+the only test that asserts the package knows what it is**, and its name, message
+and failure output must say so — "do not ship", not "a parser regressed".
+
 ## 4 — THE STANDING BAR ON THE GUARDS THEMSELVES
 
 RULING-357 §6, restated because it is the live risk: **a guard proven only by
