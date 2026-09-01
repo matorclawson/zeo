@@ -1,0 +1,7 @@
+{
+  "_authoring_note": "HAND-AUTHORED against probe 22 ('An Ollama parse that cannot produce every typed field REFUSES the receipt; it never guesses a state or a next-update time') and ollama_parse.py's own documented contract, applied by hand to three scenarios BEFORE running parse_receipt_prose against a fake OllamaClient: (1) model output is not JSON at all -> ParseRefused (cannot produce ANY typed field); (2) model output is valid JSON but omits 'state' entirely -> ParseRefused (missing required field, must not default to AVAILABLE); (3) model output claims state=BLOCKED but omits next_wake_at -> ParseRefused (mirrors probe 13's structural requirement, applied upstream of validate_receipt so a guessed owner/evidence can never even reach the typed receipt). A fourth scenario (state=AVAILABLE, no other fields required) is the ONLY one of the four that should succeed, to prove the refusal path is not simply 'refuse everything'.",
+  "scenario_non_json_output": {"model_output": "I think the seat is probably fine", "expect_refused": true},
+  "scenario_missing_state": {"model_output": "{\"blocker_owner\": \"someone\"}", "expect_refused": true},
+  "scenario_blocked_missing_next_wake": {"model_output": "{\"state\": \"BLOCKED\", \"blocker_owner\": \"zem5\", \"blocker_evidence\": \"waiting on PR\"}", "expect_refused": true},
+  "scenario_clean_available": {"model_output": "{\"state\": \"AVAILABLE\"}", "expect_refused": false}
+}
