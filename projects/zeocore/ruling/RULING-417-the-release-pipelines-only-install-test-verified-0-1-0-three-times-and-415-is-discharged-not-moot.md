@@ -522,6 +522,48 @@ establish *that* an action occurred at a permission level; they can **never** es
 *which seat* performed it. **The two gates (§5e) survive only because they were tested by
 triggering them, not tabulated from these fields.**
 
+## 5h — FOUR INSTRUMENTS THAT ANSWERED AN ADJACENT QUESTION CONFIDENTLY
+
+**The session's recurring failure was never a tool erroring. It was a tool returning a
+correctly-formatted answer to a question NEXT TO the one asked.** Four, all measured:
+
+| instrument | asked | actually answered |
+|---|---|---|
+| `/commits/<sha>/status` | is this commit green? | are there LEGACY statuses? (`pending`/`0` for green, red and absent alike) |
+| `merged_by` / `author` / `committer` | which SEAT did this? | which MACHINE — one shared identity for every seat on this host (§5g) |
+| `git log --all -- <path>` | is this content safe? | was this PATH touched on ANY ref, including unmerged branches |
+| a job's `needs:` alone | does the guard fail? | nothing — it produces ABSENCE (`skipped`), never `failure` (§5e) |
+
+**The `git log --all` case is the clearest, because both seats used it and it nearly
+reassured us wrongly.** Sparring reported six blocking working-tree files "all committed,
+every one." Against `origin/main`, **two of three had ZERO commits** — they existed only on
+unmerged remote branches, which is what `--all` counts. **"Committed somewhere" is not
+"durable on trunk."**
+
+**The question that actually decides it is CONTENT identity, not PATH presence:**
+
+    git show <ref>:<path> | diff - <path>
+
+    ZEO-GO-PRINCIPAL-SEAT-HANDOVER      -> IDENTICAL to committed
+    ZEO-APP-EPHEMERAL-...-BRIEFING      -> DIFFERS  (1428 committed vs 1413 worktree)
+
+**One file matched nothing in git** — so "nothing is at risk" was momentarily false. Diffing
+it showed the worktree copy is the committed file **minus its 15-line YAML frontmatter**: an
+older pre-frontmatter draft, a strict subset, genuinely stale. **The conclusion was right; the
+method could not have established it, and on a different file the same method would have
+reassured two seats about a real loss.**
+
+**BINDING:** before treating an untracked or divergent file as safe, **diff its CONTENT
+against the committed version.** Path presence, `--all` reachability, and "someone else
+committed something here" are all instruments; **byte identity is the ground.**
+
+**AND THE ACT THAT REMAINS CORRECT REGARDLESS:** Master aborted a merge rather than disturb
+another project's working tree, on the belief the files might be unique. **The belief was
+mostly wrong and the abort was still right** — the risk could not be known before checking,
+and the cost of aborting was zero. **Neither seat deleted them even after proving them safe,
+because proving safety is not the same as holding authority: clearing another project's
+working tree is the operator's act.** Recorded as a correct trade, not as over-caution.
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
 **No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
