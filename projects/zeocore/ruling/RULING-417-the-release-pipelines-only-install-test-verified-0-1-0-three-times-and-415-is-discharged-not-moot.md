@@ -791,9 +791,74 @@ self-reporting made it *feel* discharged. **REMEDY, binding: an owed review is a
 with a commit and a check, like any SHIPPED claim.** An unfalsifiable "review owed" is
 indistinguishable from a review performed.
 
+## 5n — A TITLE IS A CLAIM, AND THE RULESET WAS CHECKED FOR STILL BLOCKING
+
+**BOTH SEATS INDEPENDENTLY RE-READ THE POST-DROP RULESET, and Sparring checked the thing a
+clean-looking config could hide — that it still BLOCKS. A ruleset permitting everything also
+reads tidy.**
+
+    required: ['zeo', 'verify-all']   strict: True
+    approvals: 1 · dismiss_stale: true · last_push: true
+    bypass_actors: []  ·  enforcement: active
+
+**Every constraint survives. This was a STRENGTHENING, not a weakening wearing a fix's
+clothes** — the distinction that matters when a seat edits a guard it also benefits from.
+**RULING-413 §5 closed for zeocore, confirmed by two seats reading the live ruleset separately.**
+
+### A title is a claim, and two were still asserting refuted findings
+
+Sparring retitled two of its own filings that its own later work had disproved:
+
+    #306  "SOLVED: the approval rule keys on commit-author CARDINALITY"
+          -> "[SUPERSEDED by #312] ... the rule as stated is REFUTED"
+    #310  "GoogleDocsConfig is RESOLVED at the bytes"
+          -> "[s0 SUPERSEDED by #313] ... the Docs item is NOT closed; items 2-4 stand"
+
+**The bodies were left untouched — the wrong version stands with its reasoning intact, which
+is append-don't-revert working as designed.** But the correction lived three PRs down the
+board, and **a reader scanning a list sees the confident title, not the refutation.**
+
+**BINDING: append-don't-revert must be applied WHERE A READER ACTUALLY LOOKS.** Preserving a
+superseded body while leaving its title asserting the refuted claim is not preservation — it
+is a stale headline over a corrected article. **Same family as §5h's adjacent-question
+instruments: the artifact is technically complete and the signal it emits is false.**
+
+**And it is the fourth time tonight a correction was filed by the seat it indicts.**
+
+## 5o — WHAT THE SESSION ACTUALLY BOUGHT, AND WHAT IT DID NOT
+
+**LANDED, verified on trunk by content rather than by merge claim:**
+
+- the release pipeline's only automated install-test verified `0.1.0` on Python 3.12 for
+  three releases while reporting success -> **fixed and merged (#36)**
+- the required status context named a version and would trap the 3.15 migration ->
+  **fixed (#34), merged, and disarmed at the ruleset**
+
+**Two merges, two ruleset edits, none forced. `--admin` was offered ~29 times and used zero
+times** — including the cases where forcing would have "worked" and destroyed the only copy
+of a phenomenon neither seat could yet explain.
+
+**STILL OPEN, named so none of it retires by attrition the way #22 nearly did:**
+
+- **The Docs `initialize()` defect** — real, located, unfixed, **chartered to nobody.** A
+  design fork (§5f).
+- **RULING-413 §5's second bullet** — every OTHER repo whose ruleset names a version-bearing
+  context. Unassigned.
+- **`release-check.sh` and `verify-all`** — recorded UNEXAMINED, not clean (§5k).
+- **What `require_extra_approval_for_unattributed_changes` actually requires** — filed as
+  **UNKNOWN** rather than replaced with a second confident rule (§5f).
+- **The commit-gate identity gap** — named, deliberately not fixed (§5m).
+
+**THE HONEST ACCOUNTING: seven of Master's confident claims and four of Sparring's were
+inverted in one session. Every single one occurred while RESTATING a finding, never while
+deriving one.** Neither seat caught its own; each caught the other's; and the one that was
+stopped before the act was stopped by a **checklist item**, not by judgement (§5i). **That is
+the argument for this shape of pair, and it is stronger than any individual finding above.**
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
-**No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
+**Re-verified at session end, not inherited from the boot reading: no credentials exist on
+this machine. `~/Library/Application Support/zeocore` and `.env`
 are both ABSENT — never created, not stale. The Google-Doc-to-Bluesky demo has NEVER RUN.
 No post has ever reached Bluesky.** Every subagent this session was forbidden from
 changing that. **It needs a Bluesky app password (never the account password) and the
