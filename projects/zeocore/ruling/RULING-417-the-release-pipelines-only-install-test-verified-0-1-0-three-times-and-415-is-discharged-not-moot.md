@@ -5,7 +5,7 @@ authority: master
 scope: project:zeocore
 status: ACTIVE
 supersedes:
-requested_by: "zcm4 at boot, on finding the inherited handover's release narrative contradicted by RULING-414/415; verified by zcs1 across two independent rounds"
+requested_by: "operator-seated Master zcm4 at boot 2026-09-01, on finding the inherited handover contradicted RULING-414/415; no asking stream — Master-initiated, verified by zcs1 over two independent rounds"
 created: 2026-09-01
 updated: 2026-09-01
 landing_commit: self
