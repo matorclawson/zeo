@@ -170,6 +170,30 @@ was not on `main`, so the commit landed where HEAD pointed.**
 internalising `merge-base --is-ancestor` closes it, **because the stream did check and did
 report accurately.**
 
+**THE CONDITION, STATED SO IT HAS AN OWNER — because a process defect named without a
+remedy is a lesson, not a fix:**
+
+> **A stream files its SOW from wherever its shell's HEAD happens to be. Nothing cuts it a
+> clean base from `origin/main` first.**
+
+**Three of the nineteen — instances 3, 17 and 19 — are that one condition**, and it
+reproduces **every round, for any stream, regardless of how carefully the stream behaves.**
+A Master routes the record by hand each time; that happened **three times in this session
+alone.**
+
+**What it is NOT:** a stream forgetting to push, a stream not knowing the ancestry check,
+or a stream being careless. **Instances 17 and 19 were filed by a stream that checked
+correctly and reported accurately both times.**
+
+**The fix belongs where the stream is provisioned, not in a brief:** a stream that files
+governance records should **start on a branch cut from `origin/main`**, or its filing step
+should refuse a HEAD that is not one. **Either removes the opportunity; a reminder does
+not** — that is the same argument as per-seat worktrees over a standing instruction, and
+the same one as `--force-with-lease` over remembering not to clobber.
+
+**Unowned as of this filing.** It is named here so the next seat inherits a defect with a
+shape rather than three scattered incidents.
+
 ## 2e — THE FIX FOR THE SCOPE FAMILY: ENUMERATE FIRST
 
 > **Enumerate the artifacts BEFORE verifying, not after.**
