@@ -38,6 +38,15 @@ a title naming the fix makes the other seven invisible to the next reader.
 **It binds nothing.** It enumerates so that a remedy targets a mechanism rather than the
 signature, because **a fix aimed at the signature fixes none of them.**
 
+**THE GENERALISATION THE EIGHT ARE EVIDENCE FOR**, identified jointly with Master and stated
+here rather than buried in §2:
+
+> **Every one of these moves the success criterion INSIDE the thing being judged.**
+
+*"Success = my loop finished"* and *"clean = the things I chose to look at"* are the same move
+at two altitudes — a wrapper around a merge, and a self-service exception list on a guard.
+**Whenever a thing certifies itself, the criterion drifts toward what is easy to satisfy.**
+
 ## 1 — THE EIGHT
 
 | # | mechanism | the honest signal | what it was read as |
@@ -120,8 +129,18 @@ family as mechanism 8 — **it has no independent existence until someone execut
 
 ## 5 — WHY "BE MORE CAREFUL" IS THE WRONG REMEDY
 
-**Every one of the eight was caught by a habit**: a seat re-reading trunk after a merge, a
-seat checking what its interpreter resolved, a seat reading a ruleset instead of a label.
+**Seven of the eight were caught by a habit**: a seat re-reading trunk after a merge, a seat
+checking what its interpreter resolved, a seat reading a ruleset instead of a label.
+
+**The eighth was PREVENTED by a mechanism.** `--force-with-lease` refused a push whose danger
+no seat had noticed — mechanism 5 was never detected, because it never happened.
+
+> **That ratio is the argument. Seven noticed, one prevented — and the one instance where a
+> real guard existed is the one instance where alertness was not required.**
+
+**Prevention is strictly better than detection**, and it is the only one of the eight that got
+it. The contrast is a sharper case for mechanising than a uniform eight-for-eight would have
+been, because it shows what a guard buys **from inside the same dataset**.
 
 > **A control that depends on two alert seats at hour twenty is the control that fails first.**
 
