@@ -271,10 +271,18 @@ zcm3's theory that the #288→#290 reopen was the fix. It was not. **But the reo
 likely reason the merge commit exists at all — so the remedy did not merely fail, it
 created the condition it was meant to cure.**
 
-**PRACTICAL CONSEQUENCE:** a PR whose commits carry one author needs ONE independent
-approval; a PR carrying a web-UI `main` merge needs TWO, and an approver who is also a
-commit author does not count toward either. **Prefer rebase over a web-UI merge on a
-branch destined for this trunk.**
+**PRACTICAL CONSEQUENCE — ⚠ THIS PARAGRAPH IS WITHDRAWN; SEE §5f BEFORE RELYING ON IT.**
+It read: *a PR whose commits carry one author needs ONE independent approval; a PR carrying
+a web-UI `main` merge needs TWO.* **The two-approval half is REFUTED** (PRs #291/#292: two
+authors, one approval, merged) — it generalised from a sample whose every merge was performed
+by an admin. **What survives: an approver who is also a commit author does not count.**
+
+**And the "prefer rebase over a web-UI merge" advice was INCOMPLETE.** Under
+`strict_required_status_checks_policy` a PR must be up to date to merge, so **something must
+update the branch or it never merges** — the web-UI merge on #290 was the operator clearing
+`BEHIND`, not a blunder. **The narrower true form: update the branch using an identity
+ALREADY a commit author on that PR**, so the distinct-author count does not grow; that costs
+one approval cycle to `dismiss_stale` instead of adding a new subject to the PR.
 
 ## 5c — THE RESTATEMENT INVERSION (four instances, one seat, one session)
 
@@ -385,6 +393,62 @@ proposed it.
 correctly-formatted, unconditionally uninformative answer.** With gates 1 and 2 now
 separated, six mechanisms tonight were correct, silent, and invisible until measured against
 a control.
+
+## 5f — THE CARDINALITY RULE IS REFUTED, AND THE GOOGLE-DOCS ITEM NEEDED A GREP
+
+**AMENDMENT — §5b's "two commit authors ⇒ two independent approvals" is WITHDRAWN.** It was
+stated as measured; it was inferred. zcs1 filed the refutation against its own verdict, and
+Master verified it:
+
+    PR 291 | authors=[matorclawson, rodriveracom] | approvals=[rodriveracom] | MERGED
+    PR 292 | authors=[matorclawson, rodriveracom] | approvals=[rodriveracom] | MERGED
+
+**Two distinct commit authors, ONE approval, merged.** Impossible under the withdrawn rule.
+
+**THE UNCONTROLLED CONFOUND:** `rodriveracom` is **admin**; `matorclawson` and `profrod-ai`
+are **write**. An admin merges past unsatisfied branch protection, and **every merged row in
+the original table — #290, #291, #292 — was `merged_by: rodriveracom`.** The table contained
+no row where a write-level subject merged a two-author PR **because no such row exists.**
+A rule was generalised from a sample whose merges were all performed by the one actor not
+bound the same way.
+
+**WHAT SURVIVES, because it was tested rather than tabulated — the TWO GATES (§5e):**
+gate 1 is a hard API refusal triggered deliberately (`Can not approve your own pull request`);
+gate 2 is `dismiss_stale`, measured three times on #303; and the #303/#305 pair still shows a
+commit-author approver does not count.
+
+**WHAT REPLACES THE DEAD RULE: NOTHING.** What
+`require_extra_approval_for_unattributed_changes` actually demands is **UNKNOWN and is filed
+as unknown.** Establishing it needs a write-level subject merging a two-author PR — which has
+not occurred and **which neither seat will manufacture on live records.**
+
+**THIS IS §5b's OWN LESSON FAILING ONE LAYER UP, INSIDE THE DOCUMENT THAT TAUGHT IT.** §5b
+says *a control case inherits the sampling error of whoever built it.* The control case
+sampled only admin-merged PRs, and **the permission level of the actor whose merges the rule
+was reasoned from was never checked.** A sampling error was corrected while a new one of the
+same species was committed. **Both seats' inversions — Master's four, Sparring's three —
+occurred while GENERALISING, never while measuring.**
+
+### The GoogleDocsConfig item: three records called it unresolvable; it needed a grep
+
+Every prior handover recorded `GoogleDocsConfig`'s constructor-arg behaviour as **unresolved,
+not to be settled by inference, awaiting the operator's first live run.** Measured, with no
+credentials and no live run:
+
+    docs/service.py:108      if client_secrets_file and credentials_file:      <- AND, not OR
+    calendar/service.py:127  if client_secrets_file and credentials_file:      <- IDENTICAL
+    calendar/service.py:156-161  individual-merge path (if X: / if Y: separately) -- DOCS LACKS THIS
+
+Behavioural confirmation, two constructor calls:
+
+    D(client_secrets_file=X)                        -> custom_config == {}
+    D(client_secrets_file=X, credentials_file=Y)    -> custom_config == {both keys}
+
+**Pass BOTH and Docs behaves exactly like Calendar.** The reproduction that "failed three
+times across two seats" passed one argument. **A question can be marked
+operator-blocked for so long that nobody re-reads the source** — and the honest label
+`unresolved` is not the same as `unresolvable`. **The credential wall was real for the demo
+and was never the wall for this.**
 
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
