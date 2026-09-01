@@ -564,6 +564,44 @@ and the cost of aborting was zero. **Neither seat deleted them even after provin
 because proving safety is not the same as holding authority: clearing another project's
 working tree is the operator's act.** Recorded as a correct trade, not as over-caution.
 
+## 5i — THE CHECKLIST CAUGHT WHAT JUDGEMENT DID NOT (fifth inversion, stopped)
+
+**PR #34 merged; `verify-all` reports on main:**
+
+    main @ 8f913acf:  verify-all=success  verify (py3.14)=success  zeo=success
+
+The zero-length-window precondition was satisfied and the swap looked clearly safe.
+**Then Sparring's condition 1 — *re-check `gh pr list` immediately before the act* — was run
+mechanically, and it failed:**
+
+    PR #36 (open)  head 542b5f6b:  verify (py3.14)=success  zeo=success   <no verify-all>
+
+**#36's branch predates the merge, so it CANNOT emit `verify-all`.** Swapping would have gated
+an open PR on a context it is incapable of producing — **RULING-413's exact deadlock,
+recreated by the seat fixing it, on the third attempt, against the very PR that exists to fix
+the other defect this ruling names.**
+
+**THE POINT IS NOT THE NEAR-MISS. IT IS WHICH FACULTY CAUGHT IT.** Earlier the same condition
+returned "zero open PRs" and Master recorded it as *the fact most likely to go stale*. It went
+stale — **because of Master's own second stream.** Master's reasoning would not have caught
+it: "the window is zero-length now" had hardened into a settled conclusion, and **§5c's
+restatement inversion was arriving for the FIFTH time.** It was stopped by a checklist item,
+not by insight.
+
+**BINDING, and it is the practical value of a precondition over a belief:** a precondition is
+re-RUN at the moment of the act, never re-REASONED. **The four earlier inversions all happened
+inside reasoning; the one that was stopped was stopped outside it.**
+
+**THE ORDERING RULE THIS EXPOSED, which §5e implied and neither seat had stated:** under
+`dismiss_stale_reviews_on_push` combined with strict freshness, **freshen the branch BEFORE
+the review, never after.** The inverse order cost three approvals on org #303.
+
+**AND THE SAFER SHAPE, put to Sparring rather than decided:** require `verify-all` **without
+removing** `verify (py3.14)` for one merge cycle, then drop the old context. One extra ruleset
+edit; **eliminates the window entirely, even against branches cut before the merge.** The
+faster path was declined because it would trade away the very property — no unemittable
+required context, ever — that justified this design over the two rejected orderings.
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
 **No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
