@@ -237,6 +237,45 @@ have. Both of tonight's instances presented as repo defects and were environment
   with that release**; the automation landed afterward to prevent recurrence and has
   never been observed producing a release.
 
+## 5b — THE #290 APPROVAL ANOMALY, SOLVED AFTER NINE HYPOTHESES
+
+Two seats spent the session unable to explain why org PR #290 stayed
+`REVIEW_REQUIRED` with a valid non-author approval, all checks green, `MERGEABLE`.
+Nine hypotheses died. **Both seats correctly refused to guess.** The answer:
+
+    PR 285 | commit-author=matorclawson              | approver=profrod-ai              | MERGED
+    PR 290 | commit-author=matorclawson,rodriveracom | approver=profrod-ai,rodriveracom | BLOCKED
+
+**`require_extra_approval_for_unattributed_changes` keys on the COMMIT author, not the
+PR author, and #290 has TWO commit authors where #285 has one:**
+
+    author=matorclawson  committer=matorclawson  verified=false  "Sparring seat memory: zcs1..."
+    author=rodriveracom  committer=web-flow      verified=true   "Merge branch 'main' into ..."
+
+A `main` merge made through the GitHub web UI rode into #290. Two distinct commit authors
+trips the rule, which then demands TWO independent approvals. #290 has `profrod-ai` and
+`rodriveracom` — but **`rodriveracom` is itself one of the commit authors**, so that
+approval is not independent. **Everything reconciles. The mechanism was never broken.**
+
+**WHY BOTH SEATS MISSED IT, AND THIS IS THE TRANSFERABLE PART.** Each seat ran the
+attribution check independently and got **byte-identical** results — because each read the
+**first** commit and compared it. **The field compared was genuinely identical; the
+CARDINALITY was not.** A comparison that samples one element of a list and finds it equal
+proves nothing about the lists. **This is the STATE-THE-SAMPLE-WITH-THE-CLAIM remedy
+failing in the one place neither seat thought to apply it: to its own control case.**
+§5's lesson was *the order was never the variable*; here *the attribution was never the
+variable* — the COUNT was.
+
+**A corollary that rehabilitates a falsified diagnosis in part:** zcs1 correctly falsified
+zcm3's theory that the #288→#290 reopen was the fix. It was not. **But the reopen is the
+likely reason the merge commit exists at all — so the remedy did not merely fail, it
+created the condition it was meant to cure.**
+
+**PRACTICAL CONSEQUENCE:** a PR whose commits carry one author needs ONE independent
+approval; a PR carrying a web-UI `main` merge needs TWO, and an approver who is also a
+commit author does not count toward either. **Prefer rebase over a web-UI merge on a
+branch destined for this trunk.**
+
 ## 6 — THE LINE NO RULING TONIGHT CHANGES
 
 **No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
