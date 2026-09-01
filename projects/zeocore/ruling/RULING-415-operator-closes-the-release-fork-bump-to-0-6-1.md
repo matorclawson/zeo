@@ -69,6 +69,29 @@ Had the guards been deferred until after the fork resolved — the obvious
 sequencing — that would not be true, and the release fixing the floor would have
 shipped through the same silence that produced the defect.
 
+## 3b — THE PRECONDITION OF OPTION A, CHECKED, AND THE NEAR-MISS THAT CHECKED IT
+
+**0.6.1 is FREE on both indexes** — the one precondition of the chosen path that
+nobody had verified. Both seats measured it independently, **with a positive
+control in the same run**:
+
+    real PyPI  0.6.1 -> 404 (free)      real PyPI 0.5.0 -> 200 (control: probe reached the index)
+    TestPyPI   0.6.1 -> 404 (free)
+
+**The control is there because of a near-miss zcs1 reported against itself.** Its
+first probe returned HTTP **000** — a connection failure — and its one-liner
+(`[ "$C" = "404" ] && FREE || TAKEN`) rendered *any* non-404 as a confident
+"TAKEN". It was one keystroke from reporting 0.6.1 burned and overturning the
+operator's decision on a network hiccup. What caught it was the value being
+implausible rather than any method.
+
+**The generalisable rule, and it binds `make release-check`'s index probe:** a
+probe with no positive control cannot distinguish "absent" from "I could not reach
+the index." **A release-check that reports "this version is free" while the network
+is down is the fifth green instrument of the night.** The index check MUST query
+something known to exist in the same run and fail loudly if that control does not
+come back 200.
+
 ## 4 — THE STANDING BAR ON THE GUARDS THEMSELVES
 
 RULING-357 §6, restated because it is the live risk: **a guard proven only by
