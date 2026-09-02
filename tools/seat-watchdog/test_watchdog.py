@@ -888,6 +888,52 @@ def test_probe34_malicious_text_cannot_alter_schedule_authority_receipt() -> Non
 # ===========================================================================
 # Report and exit
 # ===========================================================================
+def test_fa_cli_refusal_exits_refusal_class_not_internal_failure() -> None:
+    """F-a regression guard (Sparring msg_7e2c5a94, found by EXECUTION).
+
+    The suite covered the RESOLVER's exit classes but never the CLI
+    WRAPPER's, so `except CliRefusal: sys.exit(INTERNAL_FAILURE)` shipped:
+    every governed refusal presented as a crash. Exit class is load-bearing
+    -- downstream consumers of this packet's own projections count a 1 as a
+    broken tool and a 2 as a lawful "no". Conflating them miscounts fleet
+    health in exactly the instrument built to measure it.
+
+    Asserted through the REAL CLI as a subprocess, because that is the only
+    place the bug lived -- the library function was always correct.
+    """
+    # A governed refusal: sweep without --dry-run is refused by C2 scope.
+    proc = subprocess.run(
+        [sys.executable, str(CLI), "sweep"],
+        capture_output=True, text=True,
+    )
+    F.check("F-a: governed refusal exits 2 (REFUSAL), not 1",
+            proc.returncode == 2, proc.returncode)
+    F.check("F-a: refusal keeps stdout empty",
+            proc.stdout == "", proc.stdout)
+    F.check("F-a: refusal explains itself on stderr",
+            "refused" in proc.stderr.lower(), proc.stderr)
+
+    # The neighbouring class must NOT have moved: an unknown subcommand is a
+    # genuine internal failure (exit 1, stdout empty). Proving the fix did not
+    # simply reclassify everything as a refusal.
+    bad = subprocess.run(
+        [sys.executable, str(CLI), "no-such-subcommand"],
+        capture_output=True, text=True,
+    )
+    F.check("F-a: unknown subcommand still exits 1 (INTERNAL_FAILURE)",
+            bad.returncode == 1, bad.returncode)
+    F.check("F-a: internal failure keeps stdout empty",
+            bad.stdout == "", bad.stdout)
+
+    # And the success class still works, so all three are distinguishable.
+    ok = subprocess.run(
+        [sys.executable, str(CLI), "plist", "--dry-run"],
+        capture_output=True, text=True,
+    )
+    F.check("F-a: a lawful dry-run still exits 0",
+            ok.returncode == 0, (ok.returncode, ok.stderr[:200]))
+
+
 def main() -> int:
     tests = [
         test_probe1_stalled_after_120min,
@@ -923,6 +969,7 @@ def main() -> int:
         test_probe32_unrelated_healthy_runtime_undisturbed,
         test_probe33_bounded_journal_growth_over_healthy_day,
         test_probe34_malicious_text_cannot_alter_schedule_authority_receipt,
+        test_fa_cli_refusal_exits_refusal_class_not_internal_failure,
     ]
     for t in tests:
         t()

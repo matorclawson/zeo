@@ -41,29 +41,13 @@
    writes `roles/` to register.
 4. **Releases and re-seats**: one line, same place —
 
-1. **Mint your handle** by the grammar below (next free ordinal; the ledger is
-   the tiebreaker) and your full binding ID
-   (`<seat>-<project>-<handle>-<YYYYMMDD>-<hhmm>` or the project's declared
-   pattern).
-2. **File ONE enveloped `OCCUPANCY` claim** on the standing SEAT REGISTRY issue
-   in this repo (`[REGISTRY] seat claims and releases`): seat, project, handle,
-   full binding ID, provider runtime, observed GitHub subject (`gh api user` or
-   the subject visible on your filings), and the seating authority (who seated
-   you). If an inherited environment variable names a DIFFERENT seat, say so
-   and do NOT use it — impersonation refused is a credit, not a delay.
-3. **The claim is effective at its server-recorded filing time.** The chart row
-   is transcription, not permission.
-4. **Transcription duty**: if your path gates allow `roles/`, PR your own row
-   in the same cycle. If they do not — shell-less Codex seats, AND path-fenced
-   Sparring instances (whose gate permits only `ruling/` and
-   `executions/relay/`) — the row is transcribed by the project's MASTER, or
-   any seat whose gates permit, within one working cycle, citing your claim
-   message ID. A claim never lapses for want of a transcriber, and no seat is
-   ever asked to write through its own fence. (See `roles/COMMS-FAQ.md` §5.)
-5. **Releases and re-seats** use the same path: one OCCUPANCY message (ENDED /
-   superseded-by), then transcription flips the status. Rows are never deleted.
+   ```text
+   REGISTRY-RELEASE: handle=<h> seat=<seat> project=<p> binding=<full-id> provider=<runtime> subject=<login/id> status=RELEASED
+   ```
 
-   Rows are never deleted; later claims for the same handle upsert wholesale
+   A re-seat files the RELEASE for the outgoing handle and a CLAIM for the
+   fresh one; handles are never reused. Rows are never deleted; later
+   claims for the same handle upsert wholesale
    (that is also how an UNVERIFIED row gets fixed: re-claim it with real
    values).
 
