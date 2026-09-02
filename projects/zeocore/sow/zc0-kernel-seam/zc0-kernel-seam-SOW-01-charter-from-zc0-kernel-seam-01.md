@@ -7,11 +7,11 @@ schema_rev: 17
 created: '2026-09-02'
 updated: '2026-09-02'
 supersedes:
-status: PROGRESS
+status: HELD
 lifecycle: DECISION-RECORD
 issue_first: true
 requested_by: "Principal (zeocore) zcp1 packet ZC0-KERNEL-SEAM-01, org issue #180 comment 5503626667, msg_5c1666fe-0f4f-498b-a705-a3b32b17e4c3"
-done_when: "SATISFIED 2026-09-02: Sparring zcs1 filed its sampled-descent review on org issue #180 with NO BLOCKING OBJECTION and two conditions, both folded into section 3b. Stream leased. Next predicate belongs to the stream SOW: make verify-full exits 0 from a clean worktree with every must-NOT in section 3 shown RED before green."
+done_when: "NOT YET SATISFIED - corrected 2026-09-02. Sparring zcs1 reviewed the Principal Rev 2 brief at 03:39; THIS SOW was authored at 03:41 and is UNREVIEWED. zcs1 has named the SOW-01 review as owed. Predicate: zcs1 files a sampled-descent review OF SOW-01 on org issue #180. Master leased a stream at 03:53 on the mistaken reading that a review existed therefore the predicate was met; the lease is HELD pending the actual review."
 restaufwand: 1
 sow_repo: zeroemployeeorg/org
 sow_worktree: /tmp/org-zcm4-zc0-sow
@@ -36,7 +36,7 @@ ledger:
 
 # ZC0-KERNEL-SEAM SOW-01 — charter, from Principal packet ZC0-KERNEL-SEAM-01
 
-**Created:** 2026-09-02 · **Last-updated:** 2026-09-02 · **Status:** `PROGRESS`
+**Created:** 2026-09-02 · **Last-updated:** 2026-09-02 · **Status:** `HELD`
 
 **Execution model: AGENT (RULING-206).** Authored by MASTER zcm4 from Principal
 zcp1's released packet, org issue #180 comment 5503626667. **The twenty domain
@@ -127,7 +127,30 @@ evidence of the probe FAILING against a deliberately broken variant before it is
 accepted green. **A test never observed failing is not known to be a test** — paid
 at RULING-415 §3c, re-paid twice last session.
 
-## 3b — SPARRING'S REVIEW: CLEARED, TWO CONDITIONS BINDING ON THE STREAM
+## 3a — CORRECTION: THIS SOW IS UNREVIEWED, AND THE LEASE WAS PREMATURE
+
+**Master marked §3b's review as satisfying this SOW's `done_when` and leased a
+stream. THAT WAS WRONG AND IS CORRECTED HERE RATHER THAN QUIETLY REVERSED.**
+
+    zcs1 sampled-descent review filed   03:39   <- covered the Principal's Rev 2 brief
+    SOW-01 authored                     03:41   <- TWO MINUTES LATER
+    Master leased a stream              03:53   <- on a review that predates the artifact
+
+**zcs1 has stated plainly that its pass covered Rev 2 only and that the SOW-01
+review is OWED by it.** The predicate names a review OF THIS SOW; a review existed,
+so Master marked the predicate met **without checking that the review covered the
+artifact the predicate names.**
+
+**This is §5c's restatement failure in its purest form** — a conclusion re-quoted
+instead of re-read — and it is the ninth instance on this seat's record. **The
+stream is HELD, not cancelled; its work is kept.** Status returns to `HELD` until
+zcs1's SOW-01 review lands.
+
+**§3b below remains accurate and binding — it records what zcs1 DID review (Rev 2)
+and the two conditions it attached. Nothing in it is withdrawn.** What is withdrawn
+is Master's claim that it cleared THIS document.
+
+## 3b — SPARRING'S REVIEW OF THE PRINCIPAL'S REV 2 BRIEF: CLEARED, TWO CONDITIONS BINDING ON THE STREAM
 
 **zcs1 filed its sampled descent on org issue #180: NO BLOCKING OBJECTION to
 authoring and leasing.** It triggered every finding rather than reading it, and
