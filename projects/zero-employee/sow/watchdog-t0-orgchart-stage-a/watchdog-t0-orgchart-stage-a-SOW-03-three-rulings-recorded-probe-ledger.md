@@ -192,10 +192,22 @@ strand a live seat: `zep4`, confirmed at org head as a currently-active
 Principal (authoring briefs 31–37, dated 2026-09-02, the same day as this
 SOW), operating in an environment consistent with the Codex-adapter tooling
 this corpus's own briefs describe (`src/zero_employee/runtimes/codex.py`,
-`codex queue`/`codex exec resume`). I did not find an explicit
-`provider: Codex` field on `zep4`'s own binding record to cite verbatim, so I
-am not asserting that literal tag — only that `zep4` is real, live, and its
-working environment is consistent with the shell-less-Codex case the
+`codex queue`/`codex exec resume`).
+
+**Provider tag confirmed by Master after this SOW was drafted.** The authoring
+seat searched the corpus and, finding no verbatim field, correctly declined to
+assert the literal tag. The byte exists in the seat registry journal rather
+than in the corpus — org issue #182 carries, verbatim:
+
+    REGISTRY-CLAIM: handle=zep4 seat=principal project=zero-employee
+    binding=principal-zeroemployee-zep4-20260902-codex provider=Codex
+    subject=matorclawson/261499607 status=ACTIVE
+
+So `zep4` **is** `provider=Codex`, and the shell-less case is not merely
+consistent with its environment but true of its registered binding. Recording
+the correction and its source rather than silently upgrading the claim: the
+right instinct was to hedge, and the missing step was that occupancy facts live
+in the #182 journal, not in `projects/`. Everything else here stands as the
 exception names. That distinction is stated here rather than smoothed over.
 
 **Accepted as a narrowing of the canonical gate, not a hole in it, with the
