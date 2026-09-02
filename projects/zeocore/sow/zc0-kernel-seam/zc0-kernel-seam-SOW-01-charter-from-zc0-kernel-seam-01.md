@@ -7,11 +7,11 @@ schema_rev: 17
 created: '2026-09-02'
 updated: '2026-09-02'
 supersedes:
-status: DRAFT
-lifecycle: DESIGN-MEMO
+status: PROGRESS
+lifecycle: DECISION-RECORD
 issue_first: true
 requested_by: "Principal (zeocore) zcp1 packet ZC0-KERNEL-SEAM-01, org issue #180 comment 5503626667, msg_5c1666fe-0f4f-498b-a705-a3b32b17e4c3"
-done_when: "Sparring zcs1 files a sampled-descent review of Rev 2 and this SOW against the five named must-NOT paths on org issue #180 -> review filed, then this SOW moves off DRAFT and one stream is leased. This SOW is a CHARTER; its stopping predicate is the review, not the implementation."
+done_when: "SATISFIED 2026-09-02: Sparring zcs1 filed its sampled-descent review on org issue #180 with NO BLOCKING OBJECTION and two conditions, both folded into section 3b. Stream leased. Next predicate belongs to the stream SOW: make verify-full exits 0 from a clean worktree with every must-NOT in section 3 shown RED before green."
 restaufwand: 1
 sow_repo: zeroemployeeorg/org
 sow_worktree: /tmp/org-zcm4-zc0-sow
@@ -36,7 +36,7 @@ ledger:
 
 # ZC0-KERNEL-SEAM SOW-01 — charter, from Principal packet ZC0-KERNEL-SEAM-01
 
-**Created:** 2026-09-02 · **Last-updated:** 2026-09-02 · **Status:** `DRAFT`
+**Created:** 2026-09-02 · **Last-updated:** 2026-09-02 · **Status:** `PROGRESS`
 
 **Execution model: AGENT (RULING-206).** Authored by MASTER zcm4 from Principal
 zcp1's released packet, org issue #180 comment 5503626667. **The twenty domain
@@ -126,6 +126,62 @@ proven by being observed RED before it is trusted green.**
 evidence of the probe FAILING against a deliberately broken variant before it is
 accepted green. **A test never observed failing is not known to be a test** — paid
 at RULING-415 §3c, re-paid twice last session.
+
+## 3b — SPARRING'S REVIEW: CLEARED, TWO CONDITIONS BINDING ON THE STREAM
+
+**zcs1 filed its sampled descent on org issue #180: NO BLOCKING OBJECTION to
+authoring and leasing.** It triggered every finding rather than reading it, and
+**two are worse than the packet filed.** Master re-verified both before folding
+them in:
+
+**(a) The AuthResult leak is REACHABLE, not latent, and leaks through FOUR paths:**
+
+    repr leaks:  True      str leaks:  True      model_dump: True      model_dump_json: True
+    google/auth.py:261  ->  token=str(getattr(creds, "token", None))
+
+`results.py:61` declares `token: str | None` — plain field, no `SecretStr`, no
+serializer. **A successful Google authentication returns an object holding a live
+OAuth access token that serializes in plaintext through all four paths**, so any
+log line, f-string or traceback carrying an `AuthResult` exposes it. No call site
+logs one today, which is **blast radius, not severity**.
+
+**(b) The HTTP/MCP seam is OPEN BY DEFAULT on both sides:**
+
+    HttpAdapterConfig()  ->  host = "0.0.0.0"      auth_token = None
+    http/auth.py:25      ->  if not cfg.auth_token: return    # FAILS OPEN
+    MCP adapter          ->  NO auth gate at all, not even a fail-open one
+
+The `noqa` on the bind reasons that the operator chooses reachability. **That is
+defensible for the bind alone and does not survive being paired with a fail-open
+gate.** Rev 2 names the shared HTTP/MCP OperationRegistry projection as *the reuse
+seam*, so **ZC0 work inheriting that seam inherits an unauthenticated surface.**
+
+**AND THE FINDING THAT IS IN NEITHER THE PACKET NOR MY SOW: THE GATE IS GREEN OVER
+ALL OF IT.** `make hygiene-secrets` reports OK; **zero tests assert `AuthResult`
+does not leak** — the three lines a grep attributes to it are `noqa: S106`
+suppressions on fixtures, not assertions. **A full doctrine gate, 2971 tests at
+90.14%, passes over a live credential-serialization defect.** That is
+presence-versus-behaviour at the gate layer and it is the strongest argument in the
+packet: **the existing gates would not have told us.**
+
+**TWO CONDITIONS, BINDING ON THE STREAM:**
+
+1. **The `AuthResult` leak is shown RED before it is shown fixed** — a test that
+   FAILS on today's bytes and passes after. Consistent with §3's bar.
+2. **Any ZC0 surface inheriting the HTTP/MCP seam states its auth posture
+   EXPLICITLY**, because the inherited default is open on both adapters and the MCP
+   side has no gate to configure.
+
+**UNPROBED-BECAUSE-ABSENT, recorded as such and NOT as clean:** persistence-before-
+effect, concurrent duplicate dispatch, timeout-after-dispatch. The durable-execution
+machinery does not exist, so there is no mechanism to trigger. **These become live
+review targets the moment the stream lands the aggregate that carries them**, and
+Sparring descends on them then. **The stream must not read their absence from this
+review as clearance.**
+
+**SCOPE NOTE:** Sparring reviewed the negative paths only, as ordered. **The twenty
+dispositions and the sixteen-deliverable index are UNREVIEWED by Sparring** — they
+are Principal-decided and not this SOW's to alter.
 
 ## 4 — ESCALATION BOUNDARY, VERBATIM FROM THE PACKET
 
