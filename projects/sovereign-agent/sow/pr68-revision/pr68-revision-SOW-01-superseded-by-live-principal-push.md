@@ -157,3 +157,28 @@ never opened or modified PR #68 itself — verification only, via `gh pr view` /
 All decisions and findings this session are filed in this SOW; no side-channel
 ruling-request or decision was made in chat. The one open item (the `zeo.yml` header
 line) is named in `next_three_acts` above, not left implicit.
+
+## 5 — ADDITIVE CORRECTION (Master sam1, 2026-09-02, after this SOW closed): section 3's "one honest gap" was wrong
+
+Section 3 and `next_three_acts` above name a missing `zeo.yml` v2.2 canon header
+line as the sole remaining gap on PR #68. That conclusion came from diffing the
+PR's `zeo.yml` against the fleet's v2.2 **canon text** — the wrong reference. The
+PR's own base is `main`, and Sparring (sas2) correctly caught this: the Principal's
+own exact-head review request (org issue #329, message `msg_8622915f`, 2026-09-02
+12:27:13Z) explicitly states "the final PR diff against base contains zero...
+zeo.yml changes" as the PR's *intended* final state — i.e. `zeo.yml` should stay
+byte-identical to `main`, not be upgraded to v2.2 inside this PR. Master
+independently confirmed `git diff origin/main origin/principal/sap1/public-repo-hygiene-20260902
+-- .github/workflows/zeo.yml` is empty at head `b4ccac58` — genuinely zero diff,
+not merely asserted. Canon v2.2 adoption is a separate, fleet-wide obligation that
+lands as its own one-file PR later, matching this repo's own precedent (PRs #62,
+#63), not bundled into a hygiene PR whose own review finding was "stop touching
+this file, match base."
+
+A second stream (`sa-pr68-zeoyml-canon`) was spawned on the strength of this SOW's
+(wrong) `next_three_acts` line before the correction landed; it was stopped before
+pushing or committing anything real — no artifact from it exists on any shared
+branch. Nothing from either stream's zeo.yml work should be applied. Whoever reads
+this SOW next: `next_three_acts` item 1 above is superseded by this section; treat
+`zeo.yml` at `b4ccac58` as already correct (zero diff from base) and do not add
+the canon header line to this PR.
