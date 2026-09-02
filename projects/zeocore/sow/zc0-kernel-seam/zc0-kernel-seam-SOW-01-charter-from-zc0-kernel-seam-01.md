@@ -1,0 +1,175 @@
+---
+sow: zc0-kernel-seam
+project: zeocore
+n: 1
+rev: 1
+schema_rev: 17
+created: '2026-09-02'
+updated: '2026-09-02'
+supersedes:
+status: DRAFT
+lifecycle: DESIGN-MEMO
+issue_first: true
+requested_by: "Principal (zeocore) zcp1 packet ZC0-KERNEL-SEAM-01, org issue #180 comment 5503626667, msg_5c1666fe-0f4f-498b-a705-a3b32b17e4c3"
+done_when: "Sparring zcs1 files a sampled-descent review of Rev 2 and this SOW against the five named must-NOT paths on org issue #180 -> review filed, then this SOW moves off DRAFT and one stream is leased. This SOW is a CHARTER; its stopping predicate is the review, not the implementation."
+restaufwand: 1
+sow_repo: zeroemployeeorg/org
+sow_worktree: /tmp/org-zcm4-zc0-sow
+work_repo: zeocore
+work_worktree: TBD-at-provisioning
+branch: main
+last_host: rodbot
+last_head_sow_repo: 4028cc251ef0358a9081c80b6e74d3ccff50d790
+last_head_work_repo: 4abc7f5717cdaec331a4bfbea2ab792cd150e584
+ledger:
+  - claim: principal-packet-received-and-verified-by-sha-not-by-claim
+    state: FINDING
+    commit: self
+    check: "shasum -a 256 on the Rev 2 artifact in the Principal takeover worktree AND again after copying into this clean worktree -> 0456771d79cf29ab24867cd41de9acdb43b783bf2bf123ce72713a794ea50658 both times, matching the Principal's stated digest; 1457 lines, no elision markers"
+  - claim: principal-hard-byte-findings-independently-reproduced-not-inherited
+    state: FINDING
+    commit: self
+    check: "AuthResult raw-token leak reproduced behaviourally in the project venv: AuthResult.model_fields includes 'token'; a synthetic canary passed to AuthResult(success=True, token=CANARY) SURVIVES model_dump(). Four database package files confirmed 0 bytes by wc -c. Canonical base re-resolved per packet instruction: profrodai/zeocore origin/main = 4abc7f57, matching the Principal's bound commit."
+---
+
+# ZC0-KERNEL-SEAM SOW-01 — charter, from Principal packet ZC0-KERNEL-SEAM-01
+
+**Created:** 2026-09-02 · **Last-updated:** 2026-09-02 · **Status:** `DRAFT`
+
+**Execution model: AGENT (RULING-206).** Authored by MASTER zcm4 from Principal
+zcp1's released packet, org issue #180 comment 5503626667. **The twenty domain
+dispositions and §21.5's contracts are NOT changed by this SOW.** Master authors
+and sequences; it does not redesign what the Principal decided.
+
+## 0 — WHAT WAS VERIFIED BEFORE THIS SOW WAS WRITTEN
+
+**A charter's stated PROBLEM is real; its stated CAUSE is a hypothesis.** The
+packet's hard-byte findings were re-derived rather than inherited:
+
+    Rev 2 SHA-256, in the Principal worktree AND after copy into this clean tree:
+      0456771d79cf29ab24867cd41de9acdb43b783bf2bf123ce72713a794ea50658   (matches)
+
+    AuthResult raw-token leak, reproduced behaviourally:
+      model_fields -> [success, message, error, token, expiry, credentials_path, content]
+      canary survives model_dump()  ->  True
+
+    database placeholders:  4 files, 0 bytes each  (wc -c)
+    canonical base re-resolved:  profrodai/zeocore origin/main = 4abc7f57
+
+**The Principal's grounding holds. Nothing in it was taken on its word.**
+
+## 1 — THE STREAM AND ITS ONE GOAL
+
+**Stream id:** `zc0-kernel-seam` · **one lease, one stream.**
+
+**GOAL, restated from §21.5 without alteration:** prove one synthetic effectful
+business operation can move through an opaque local secret, a persisted
+connection/revision, exact ZEO Go authorization, admission, dispatch and receipt
+**without exposing the secret or permitting a duplicate effect.**
+
+**NON-GOALS, Operator-authorized, and a stream may not quietly adopt them:** no
+live provider, hosted multitenancy, OAuth UI, webhook ingress, migration, broad
+connector catalogue, or legacy-integration rewrite. **Those are ZC1-ZC6.**
+
+## 2 — BINDING IMPLEMENTATION ORDER (one commit per numbered step)
+
+The order is binding **because each step creates the next step's proof surface.**
+A stream that reorders it destroys the evidence the following step depends on.
+
+    1. frozen pure contracts + transition table; NO adapter imports into contracts
+    2. SecretStore, ConnectionStore, EffectAuthorizationVerifier protocols;
+       NO permissive default implementation
+    3. macOS Keychain custody, injected subprocess runner, synthetic canary tests;
+       public values carry only SecretRef
+    4. versioned SQLite migrations + transactional uniqueness on
+       organization + connection + revision + operation + idempotency key
+    5. connector admission validation + fake provider adapter; admission REJECTS
+       missing origin, unconstrained path, undeclared secret, absent idempotency,
+       absent reconciliation for effectful operations
+    6. orchestration persisting through DISPATCH_STARTED BEFORE calling the fake
+       provider; records success, failure or ambiguity afterward
+    7. deliberate domain export, architecture constraints if needed, full gate,
+       resting SOW with exact evidence
+
+**Owned paths only** (`contracts/connections/`, `connections/`, its two adapters,
+`tests/connections/`) plus the minimum export and gate files to wire them.
+
+## 3 — THE ACCEPTANCE CHECKS ARE MOSTLY must-NOT, AND THAT IS THE POINT
+
+§21.5's checks are reproduced as the DoD. **Note their shape: the majority assert
+something NEVER happens.** Per doctrine §6 and RULING-415 §3c, **a must-NOT is only
+proven by being observed RED before it is trusted green.**
+
+- `make verify-full` exits 0 from a clean worktree
+- a synthetic canary NEVER appears in serialized request, response, exception, log
+  capture, receipt, SQLite file, or full pytest output
+- no public model carries `token`, `password`, `secret_value`, an auth header, or a
+  raw credential field
+- missing/mismatched/expired authorization -> ZERO provider calls, NO
+  `DISPATCH_STARTED` transition
+- caller-supplied organization, origin, path, auth header, callback URL -> REJECTED
+  as extra fields
+- two concurrent calls, same scoped idempotency identity -> ONE provider call, same
+  durable execution identity
+- two organizations sharing a caller key -> no collision, no cross-reads
+- injected timeout after dispatch -> `AMBIGUOUS`, NO blind retry, only the declared
+  reconciliation path
+- process restart between create and read -> connection, execution, receipt survive
+- Keychain deletion -> resolution fails closed WITHOUT deleting historical execution
+  evidence
+- full-tree search -> no production fake, no test-environment branch, no import from
+  ZEO Go/ZEOconnect into the public kernel
+
+**MASTER'S ADDITION, sequencing not design:** every must-NOT above ships with
+evidence of the probe FAILING against a deliberately broken variant before it is
+accepted green. **A test never observed failing is not known to be a test** — paid
+at RULING-415 §3c, re-paid twice last session.
+
+## 4 — ESCALATION BOUNDARY, VERBATIM FROM THE PACKET
+
+**Returns to the Principal for a ruling:** a design change, a new dependency, a
+non-macOS custody substitution, any legacy API deletion, or a domain-contract
+change. **Stays with Master:** implementation discoveries that do not alter these
+contracts.
+
+**A new dependency is a checkpoint by default** (doctrine §8) — models hallucinate
+package names and attackers squat them. `keyring`, if proposed, is a new dependency
+and returns for a ruling; the packet specifies an **injected subprocess runner**,
+not a library.
+
+## 5 — WHAT MASTER OWES BEFORE A STREAM IS LEASED
+
+1. **Sparring sampled-descent review** of Rev 2 and this SOW, against the five named
+   must-NOT paths: secret serialization, caller-selected tenant/origin,
+   persistence-before-effect, concurrent duplicate dispatch, timeout-after-dispatch.
+   **Positive-path coverage cannot compensate for a failed negative probe.**
+2. **No lease until that review lands.** This SOW is `DRAFT` until then.
+3. Provisioning re-resolves canonical `profrodai/zeocore` `origin/main` at that
+   moment — **the audit base is evidence, not an implementation base**, and it moved
+   twice in one session last time.
+
+## 6 — CARRIED HAZARDS THE STREAM INHERITS
+
+- **Canonical repo is `profrodai/zeocore`.** `zeroemployeeorg/zeocore` redirects;
+  `git` works silently over it while `gh pr create` fails.
+- **Required contexts are `zeo` and `verify-all`** (RULING-417 §5l). No
+  version-bearing context remains.
+- **`/commits/<sha>/status` is BLIND here** — it reports `pending, total_count 0`
+  for green, red and absent alike. Read `/check-runs`.
+- **Use the project venv.** Bare `python3` fails on missing deps; that is the
+  environment, not a repo defect, and it cost two seats time (RULING-417 §4).
+- **Do not commit to a branch under review** — new commits dismiss approvals;
+  `update-branch` does not (RULING-417 §5k).
+- **`release-check` is NOT in `make verify`.** The gate here is `make verify-full`.
+
+## 7 — OPEN, AND NOT THIS STREAM'S TO FIX
+
+`AuthResult`'s raw-token leak is REAL and REPRODUCED above. **It is a legacy
+surface; the packet rules legacy surfaces inadmissible for ZEOconnect but does not
+authorize their rewrite in ZC0.** Recorded, not fixed — circle of control. **It
+does mean the new kernel must not import or re-export it**, which the last
+acceptance check already covers.
+
+**REQUIRED NEXT ACTION (owner: Sparring zcs1):** sampled-descent review of Rev 2 and
+this SOW against the five must-NOT paths, filed on org issue #180.
+**OPERATOR ACTION:** none.
