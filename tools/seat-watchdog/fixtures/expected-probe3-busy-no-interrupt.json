@@ -1,0 +1,7 @@
+{
+  "_authoring_note": "HAND-AUTHORED against SOW-01 probe 3's own assertion text ('Runtime executing a declared long command when a probe becomes due -> no interruption; one queued probe after idle/deadline') and the SOW-01 SS5.5 schedule table (probe due at 60 min since last qualifying event). Derived BEFORE running the sweep against the input fixture (probe3-busy-no-interrupt-state.json). Arithmetic done by hand: last_runtime_heartbeat_at = 11:00:00Z, probe-due threshold = 60 min = 12:00:00Z. At now=12:00:30Z the probe IS due (30s past threshold) AND runtime.busy=true with no busy_deadline, so is_idle_or_deadline() must read false by the busy-exemption rule (R-HB4: clock starts only when IDLE-or-deadline). The correct behavior per the probe text is: no probe delivered at this tick (no interruption), and the missed-tick counter increments so a LATER idle tick can queue exactly one probe -- this fixture asserts on tick 1 (still busy, no delivery) and is paired with expected-probe3-busy-then-idle-queues-one.json for the follow-up idle tick, which is where 'one queued probe after idle/deadline' is actually observed.",
+  "now": "2026-09-01T12:00:30Z",
+  "probe_to_deliver": null,
+  "missed_ticks_after_tick": 1,
+  "binding_health": "HEALTHY"
+}

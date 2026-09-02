@@ -1,0 +1,9 @@
+{
+  "_authoring_note": "HAND-AUTHORED from probe 38's exact verbatim text (SOW-01 SS5): 'Heartbeat expires -> binding health STALE/UNRESPONSIVE while occupancy remains OCCUPIED until explicit release or replacement. A live claim plus recorded R-HB5 failure renders OCCUPIED-UNRESPONSIVE, never VACANT, never OCCUPIED-ACTIVE.' This is the G-D P-a gate and it is deliberately adversarial: the clocks fixture sets availability=AVAILABLE, which by file 28 SS1's table alone would map to OCCUPIED-QUIET -- the point of this fixture is that binding_health=UNRESPONSIVE (R-HB5 recorded failure) MUST override the availability-driven mapping, per file 28 SS1's own OCCUPIED-UNRESPONSIVE row ('One current occupant; R-HB5 recorded response failure. Occupancy remains in force') which names no exception for a concurrently-AVAILABLE receipt. There is exactly one ACTIVE claim (zsp1) and no RELEASE line, so occupancy structurally cannot become VACANT here either. Written before running presence.py to prove derive_presence checks binding_health BEFORE availability, not the reverse.",
+  "seat": "sparring",
+  "project": "zero-employee",
+  "public_state": "OCCUPIED-UNRESPONSIVE",
+  "expect_occupant_handles": ["zsp1"],
+  "expect_not_states": ["VACANT", "OCCUPIED-ACTIVE"],
+  "expect_exit_code": 0
+}
