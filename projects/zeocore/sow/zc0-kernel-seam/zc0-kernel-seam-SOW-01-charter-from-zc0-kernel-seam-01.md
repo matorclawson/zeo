@@ -26,10 +26,12 @@ ledger:
     state: FINDING
     commit: self
     check: "shasum -a 256 on the Rev 2 artifact in the Principal takeover worktree AND again after copying into this clean worktree -> 0456771d79cf29ab24867cd41de9acdb43b783bf2bf123ce72713a794ea50658 both times, matching the Principal's stated digest; 1457 lines, no elision markers"
+    gate: "artifact-identity: byte-identity of a Principal-released packet, verified in two locations. Not make verify - no code changed."
   - claim: principal-hard-byte-findings-independently-reproduced-not-inherited
     state: FINDING
     commit: self
     check: "AuthResult raw-token leak reproduced behaviourally in the project venv: AuthResult.model_fields includes 'token'; a synthetic canary passed to AuthResult(success=True, token=CANARY) SURVIVES model_dump(). Four database package files confirmed 0 bytes by wc -c. Canonical base re-resolved per packet instruction: profrodai/zeocore origin/main = 4abc7f57, matching the Principal's bound commit."
+    gate: "charter-cause-falsification (doctrine 3): the packet CAUSE re-derived against live bytes in the project venv before work was authored against it. Not make verify - this SOW lands no code."
 ---
 
 # ZC0-KERNEL-SEAM SOW-01 — charter, from Principal packet ZC0-KERNEL-SEAM-01
