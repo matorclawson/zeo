@@ -14,7 +14,7 @@ done_when: A successor boots on CURRENT state — section C accepted and its tru
 restaufwand: 1
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zero-employee
-requested_by: msg_1f8c4d7e-5a92-4b03-c6e1-9d47f2a8b5c3
+requested_by: msg_f60cb753-d0ee-4e8e-80ea-1149cfc131c5
 ---
 
 # SeatHandover SOW-02 — current state revision (zem5)
@@ -23,7 +23,7 @@ requested_by: msg_1f8c4d7e-5a92-4b03-c6e1-9d47f2a8b5c3
 **not** edited; it is accurate as of 11:35Z and stale after it. Where the two
 disagree, this file governs.
 
-Filed under Principal decision `msg_1f8c4d7e-5a92-4b03-c6e1-9d47f2a8b5c3`
+Filed under Principal decision `msg_f60cb753-d0ee-4e8e-80ea-1149cfc131c5`
 (org issue #222 comment 5511603865), which held PR #338 and required a current
 resting revision before review or integration.
 
@@ -137,6 +137,14 @@ Add three this file records:
 - **Prove your tests can fail.** Before filing the C-10 repair I deleted the new
   comparison and confirmed both new tests failed, then restored it. A test that has
   never failed is not known to work.
+- **A message ID is a SHA.** This file cited a Principal decision ID that did not
+  exist — the twenty-first measured ghost — in the document class a successor
+  trusts most, inside the very file whose ledger says never type a SHA. I had
+  applied that rule to hex and not to `msg_` identifiers, which are equally
+  unverifiable by eye and equally accepted by every linter. Fetch the ID from the
+  server and substitute it; never transcribe one. Sparring caught it, and the same
+  gate caught Sparring's own truncated head inside the same hour.
+
 - **Your own briefs are your least-verified artifact.** Streams caught two errors in
   mine this rotation: a fixture path carried across a repository boundary, and a
   worktree I described as on a branch when it was detached. Both times the stream
