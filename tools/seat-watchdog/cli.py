@@ -213,8 +213,13 @@ if __name__ == "__main__":
     try:
         sys.exit(main(sys.argv[1:]))
     except CliRefusal as exc:
+        # F-a (Sparring msg_7e2c5a94, found by EXECUTION not review): a governed
+        # refusal is exit 2, NOT 1. Exiting INTERNAL_FAILURE here made every
+        # refusal present as a crash, and the exit-class law (2 refusal /
+        # 1 internal with empty stdout / 0 ok) is load-bearing for every
+        # downstream consumer of this packet's own projections.
         print(f"seat-watchdog cli: refused: {exc}", file=sys.stderr)
-        sys.exit(INTERNAL_FAILURE)
+        sys.exit(REFUSAL)
     except Exception as exc:  # noqa: BLE001 — last-resort fail-closed catch
         print(f"seat-watchdog cli: unexpected internal failure: {exc}", file=sys.stderr)
         sys.exit(INTERNAL_FAILURE)
