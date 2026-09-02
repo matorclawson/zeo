@@ -12,7 +12,7 @@
 > an INVOLUNTARY CHECKPOINT on every act and it is GONE. The disciplines it used to enforce
 > - one purpose per act, read the result before choosing the next, stop at a perceptual
 > verdict - are now SELF-INVOKED. **State RELAY or AGENT in your first filing.**
-**Created:** 2026-07-17 - **Last-updated:** 2026-08-23 (rev 2: RULING-372 transactional session topology: Sparring reads the exact Master ref, owns no implementation branch, governs through exact relay/artifact provenance and final PR review) - **Status:** ACTIVE - the boot document for every Sparring
+**Created:** 2026-07-17 - **Last-updated:** 2026-09-01 (rev 3, C4/watchdog-t0-orgchart-stage-a: SESSION LIVENESS section added, routing to `roles/RUNBOOK-SESSION-LIVENESS.md`; the interim poll loop remains mandatory and unretired — the standing LaunchAgent is not yet proven in evidence; prior rev 2: RULING-372 transactional session topology: Sparring reads the exact Master ref, owns no implementation branch, governs through exact relay/artifact provenance and final PR review) - **Status:** ACTIVE - the boot document for every Sparring
 **Harvested, not invented** (DOCS-SORT-5, DS5-RECON-204): read off the live corpus -
 SPARRING-COSIGN-002-005, the three Sparring-to-Master Directives, and the two MASTER-TO-SPARRING
 rounds. Where this document and those artifacts disagree, THE ARTIFACTS WIN - report the drift.
@@ -211,7 +211,27 @@ unread mailbox is an idle seat, and an idle seat is not a safe seat.
 
 Handles resolve in `roles/ORG-CHART.md`; issues are the mailbox and PRs are
 the work (`ruling/SPARRING-DRAFT-COMMUNICATION-TOPOLOGY-2026-08-31.md`).
-Codex-hosted seats without shell access ask the Operator ONCE to start the
-poller for their session — that is environment setup, not message relay.
+The seat itself runs step 1 — starting a background loop for your own session
+is not something you ask the Operator to do. The one exception: a shell-less
+Codex-hosted seat with no way to background a process for its own session may
+ask the Operator ONCE to start the poller as environment setup — that is
+provisioning a missing capability, not message relay, and it is the only case
+where the Operator is asked to touch the loop at all.
 Native replacement: 2D-III delivery states + Unit 5 attention; this section
 expires with the interim-channel rule.
+
+## SESSION LIVENESS — canonical ensure/status gate (added 2026-09-01, C4)
+
+Full mechanism, clocks, fields and the no-authority boundary:
+`roles/RUNBOOK-SESSION-LIVENESS.md` — read it, do not re-derive it here.
+
+**Today the interim poll loop above IS the liveness mechanism** — run it every
+session, every boot, unconditionally. `tools/seat-watchdog/`'s standing
+LaunchAgent exists in dry-run only: no real `launchd` load, no restart-recovery
+cycle, and no plist installation have been demonstrated in evidence. The loop
+is not a fallback and is not deprecated; it remains the law until the
+LaunchAgent replaces it in evidence, not in prose (SOW-01 §5.5, R3).
+
+In one sentence: silence renders `OCCUPIED-UNRESPONSIVE`, never `VACANT`; a
+heartbeat grants no authority; presence is navigation, not evidence of
+authority, and it grants nothing downstream.

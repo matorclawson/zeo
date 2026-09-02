@@ -1,0 +1,10 @@
+{
+  "_authoring_note": "HAND-AUTHORED against Stage A probe 42's own assertion text ('Two exclusive occupants -> AMBIGUOUS, exit 2; neither is selected by freshness') BEFORE running the resolver. The input fixture (synthetic-probe42-ambiguous-dual-occupant.json) was constructed by hand to deliberately trip a freshness tiebreak if one existed: zex2's claim comment (08:05:00Z) is chronologically LATER than zex1's (08:00:00Z). A resolver that silently picked 'the freshest claim wins' would wrongly emit zex2 alone at exit 0. The correct fail-closed behavior per the probe is: both occupants listed, state=AMBIGUOUS, exit 2, with NO ordering that implies preference -- this fixture asserts on set membership (both handles present) and state/exit code, not on any occupants array order, precisely so the test cannot accidentally reward a freshness sort.",
+  "seat": "steward",
+  "project": "zero-employee",
+  "schema_version": 1,
+  "state": "AMBIGUOUS",
+  "expect_exit_code": 2,
+  "expect_occupant_handles": ["zex1", "zex2"],
+  "findings": ["2 distinct ACTIVE claims for the same exclusive seat"]
+}

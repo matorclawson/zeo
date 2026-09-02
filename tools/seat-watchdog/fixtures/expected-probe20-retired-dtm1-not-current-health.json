@@ -1,0 +1,8 @@
+{
+  "_authoring_note": "HAND-AUTHORED against probe 20's text and service_doctor.doctor()'s documented contract, applied to observation-probe20-retired-dtm1.json before running the code. Grounds: real corpus (tools/seat-registry/fixtures/real-issue182-zem3-relief-zem4-claim.json) states dtm1 is RELEASED. degraded must be true; findings must mention BOTH the epoch mismatch (epoch_in_desired_state=1 != current_lease_epoch=2, a stale enrollment left over from before release) and the known-stale-fixture override, since this fixture deliberately sets both triggers to prove either one alone would already have caught it (defense in depth, not a single fragile check).",
+  "degraded": true,
+  "findings_contains_any": [
+    "known stale fixture: excluded from current-seat health by construction",
+    "stale enrollment"
+  ]
+}
