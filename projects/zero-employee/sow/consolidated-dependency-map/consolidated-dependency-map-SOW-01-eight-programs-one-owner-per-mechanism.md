@@ -43,7 +43,28 @@ this fleet catalogued four times on 2026-09-02.
 
 ## 1. The map
 
-Ordered by brief 42's resumption order. `→` means "cannot start until".
+**Rows are numbered by program, NOT by execution order.** The execution order is
+brief 42's binding resumption order, which is not the table's row order — APP-V0
+D/E are rows 1–2 by program grouping but run LAST in brief 42's sequence. Read the
+cursor below for what executes when.
+
+### Execution cursor
+
+```text
+DONE     step 1  APP-V0 Section C integrated + certified   work main c0732cea…
+DONE     step 2  Master handover integrated                org main  6f2c8d48…
+DONE     step 3  this consolidated dependency map          org PR #353
+NOW  ►   step 4  T0 R1/R2/R3 pass → declare RESTING-DRY-RUN        (row 3)
+NEXT     step 5  RIM0 Rev 2 — exact-head preflight + new release   (row 7)
+THEN             APP-V0 D, then E                                  (rows 1–2)
+LATER            T0 live half / COORD-T0                           (row 4)
+                 AG1–AG7 after Principal release + lease           (row 5)
+                 MG-A after RIM0 disposes                          (row 6)
+UNOWNED          DD0/DD1 — needs a chartered executor              (row 8)
+```
+
+Exactly one row carries `NOW ►` at any time. If two ever do, the map is lying
+about capacity — see §0.
 
 | # | Program | Mechanism owner | Prerequisite | Path lease | Durable state |
 |---|---|---|---|---|---|
@@ -51,11 +72,11 @@ Ordered by brief 42's resumption order. `→` means "cannot start until".
 | 2 | **APP-V0 E** — registration artifacts + runbook | Master | D gates green | `packaging/github-app/**`, `docs/decisions/autonomous-delivery-app-v0.md` | not started |
 | 3 | **T0 ledger pass** — R-1/R-2/R-3 | Master | none (independent) | `projects/zero-employee/sow/watchdog-t0-orgchart-stage-a/` | C1–C4 + F-a all on org main |
 | 4 | **T0 live half = COORD-T0** | Master | ledger pass; T0 `RESTING-DRY-RUN` declared | `tools/seat-watchdog/**`, launchd plist | dry-run half integrated; **live half unbuilt** |
-| 5 | **AG1–AG7** — governed-artifact durability gates | Master, after Principal release | brief 38 G-deltas; lease issued **before AG1** | `tools/hooks/**`, CI workflow gate | brief 38 `REMOTE_PRESERVED` at PR #348 |
+| 5 | **AG1–AG7** — governed-artifact durability gates | Master, after Principal release | brief 38 G-deltas; lease issued **before AG1**; **AG4 → consumes A2** | `tools/hooks/**`, CI workflow gate | brief 38 `REMOTE_PRESERVED` at PR #348 |
 | 6 | **MG-A = COORD-T1** — governed message gateway | Master, after Principal release | RIM0 disposition | `internal/organization/**` | recon `REMOTE_PRESERVED` at PR #350, `2cc832e6…` |
 | 7 | **RIM0 Rev 2** | Master | exact-head preflight + new Principal release | runtime identity paths; PF1's four sites | held behind APP-V0 |
-| 8 | **DD0 / DD1** — doctrine distribution | **unassigned — needs a chartered executor** | G0 disposed ✅; signing-key custody = Operator | `zeo-runtime` distribution surface | brief 45 at PR #349, `82c7ea19…` |
-| — | **A2 managed-policy** | Master (proposal only) | queued behind C | not yet leased | proposed, unqueued |
+| 8 | **DD0 / DD1** — doctrine distribution | **unassigned — needs a chartered executor** | G0 disposed ✅; DD1 defines admission-lease expiry + fencing before critical releases; **manifest binds a source commit verified integrated on corpus trunk**; signing-key custody = Operator | `zeo-runtime` distribution surface; **corpus trunk remains the authority boundary** | brief 45 at PR #349, `82c7ea19…` |
+| A2 | **A2 managed-policy** — ZEO-managed policy distribution, trust, host admission, tamper refusal | **sovereign-agent** (owner of the mechanism) | — | sovereign-agent packet; **not leased by this project** | proposed; **AG4 consumes it, never rebuilds it** |
 
 ## 2. Collisions, and why there are none
 
@@ -69,6 +90,21 @@ Ordered by brief 42's resumption order. `→` means "cannot start until".
 - **`seat-poll`** — three claims exist: C4 made it law, C2 plans to supersede it,
   MG-A plans to supersede it. Ruled: **whichever lands first owns the boot-doc
   retirement, and states that obligation in its own done-when.** Rows 4 and 6.
+
+## 2b. APP-V1 workspace containment binds rows 1–2
+
+Documented and contained at org PR #349. It constrains work I own, so it is stated
+here rather than left in a brief:
+
+- **Forced local-worktree retirement is prohibited.**
+- **APP-V0 D and E must leave branches and worktrees intact.** Rows 1–2 carry this
+  as a hard constraint, not a preference.
+- **No bulk legacy cleanup is authorized.**
+- Any eventual reconciler must inventory, preserve unique bytes, certify
+  integration, and only then retire local resources conservatively — in that order.
+
+This is the same principle as brief 38 §6's *detection is not authority*: finding a
+stale worktree does not license removing it.
 
 ## 3. Row 8 is the honest one
 
