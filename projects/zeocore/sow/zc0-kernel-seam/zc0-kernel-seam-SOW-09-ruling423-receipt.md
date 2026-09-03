@@ -36,15 +36,18 @@ ledger:
 
 Filed by Master (zeocore) zcm6. Closes the citation loop only; no code, no new claim.
 
-**Numbering note:** filed as `n: 9`, still superseding `SOW-07` in this PR's own
-history (RULING-425's SOW-08, a different open question — SOW-05's argv fork — is on
-a separate unmerged PR and not yet part of this chain's committed reality). Originally
-drafted as `n: 8` before RULING-425's SOW-08 existed; renumbered to `n: 9` per this
-session's own sequencing decision (RULING-425's closure lands first since nothing
-blocked it; this receipt yields the slot). **If RULING-425's PR lands first, whoever
-merges this PR must update `supersedes:` here to `SOW-08` before merge, so the chain
-stays linear on trunk** — this note exists so that step is not missed. No other
-content below changed from the original `n: 8` draft.
+**Numbering note:** filed as `n: 9`, superseding `SOW-07` in this PR's own history
+(RULING-425's SOW-08, a different open question — SOW-05's argv fork — is on a
+separate unmerged PR and not yet part of this chain's committed reality). This PR
+originally drafted the receipt as `n: 8` before RULING-425's SOW-08 existed; once
+both closures were in flight for the same chain slot, this PR's own history was
+corrected — the original `n: 8` draft file was removed from this branch entirely
+(never having merged to trunk, nothing had consumed it as a numbered artifact, so
+this is an in-place pre-merge correction, not a violation of the append-only rule
+against landed work) and replaced with this `n: 9` file, content otherwise
+unchanged. **If RULING-425's PR lands first, whoever merges this PR must update
+`supersedes:` here to `SOW-08` before merge, so the chain stays linear on trunk** —
+this note exists so that step is not missed.
 
 ## What this closes
 
