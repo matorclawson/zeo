@@ -78,10 +78,27 @@ Verified by this seat directly, not read from the transcript:
 documented onboarding commands for real and exits 0. The evidence is
 behavioural, as 418 demanded.
 
-Master opens the PR against `profrodai/sovereign-agent` main, per the
-instruction that this stream not open its own. Acceptance is of the packet at
-`c9d123b`; the branch rebases onto current trunk before merge and the digest is
-proven identical across that rebase, per the merge ritual.
+**Correction, same session, before this ruling landed.** The paragraph here
+first said Master would open the PR against `profrodai/sovereign-agent`, per the
+instruction that this stream not open its own. On going to do it, the branch was
+already merged — **PR #71 landed `sam1/uv-run-onboarding-gates-20260902`** while
+this ruling was being written. Rebasing produced zero commits, and
+`git merge-base --is-ancestor c9d123b origin/main` returns true. On trunk now:
+`scripts/verify_readme_onboarding.py`, and all five Unit 1 gates carrying
+`uv run` at README lines 99-103.
+
+So no PR is owed. Had this ruling shipped its first draft, it would have
+directed a Master to open a pull request that had already merged — a stale
+instruction of exactly the kind this ruling exists to condemn, filed in the
+ruling that condemns it. It is recorded rather than quietly rewritten, because
+the near-miss is the evidence for Holding 3, not a blemish on it: the check that
+caught it was going to do the thing and looking first, which is the same check
+the stream failed and the same one my predecessor's implausible-result instinct
+supplied. Twice in one session the record was wrong in the direction of
+confidence.
+
+Acceptance therefore ratifies what is already on trunk at `c9d123b`, and
+authorizes nothing further.
 
 ## Holding 3 — the reflex was right, and is now doctrine
 
