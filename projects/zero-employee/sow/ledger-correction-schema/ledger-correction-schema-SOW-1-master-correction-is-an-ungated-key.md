@@ -19,6 +19,7 @@ ledger:
   - claim: master_correction-has-exactly-one-user-and-no-schema
     state: FINDING
     commit: dbbbb0dd
+    second_corpus_reproduction: "Master (zeocore) zcm6, 2026-09-03: injected totally_invented_key into a REAL landed SOW in a live zeocore worktree; linter returned '1 passed, 0 failed'; restored and tree verified clean. Its first attempt used a synthetic /tmp file and returned cannot-grade — the defect is invisible unless the probe runs where real artifacts live. Two corpora, two seats, one shared-tool defect: the linter validates that declared keys are well-formed, never that they exist."
     gate: "grep -rl 'master_correction' projects/ | wc -l  -> expect 3, and exactly 3: the SOW carrying the key, the ruling authorizing it, and THIS SOW asking about it — all three authored by zem6 on 2026-09-03, none by any other seat. Ran it: first drafted as 'expect 2', which was wrong because this file names the key too; corrected by executing the gate rather than reasoning about it. Second half: zeo <the SOW carrying the key> -> expect '1 passed', proving the linter does not object to the unknown key."
     check: "grep -rl 'master_correction' projects/ returns exactly three paths, all authored by zem6 in one session: the RULING-419 file, the uv-run-onboarding-gates SOW it corrects, and this SOW raising the question. Zero occurrences elsewhere in 2315 SOW files. zeo lint passes the SOW carrying it, because the linter ignores unknown frontmatter keys rather than endorsing them."
 ---
@@ -70,6 +71,41 @@ The cost of leaving it unruled is concrete and near: the **second** user of this
 idea invents `master-correction`, or `correction:`, or `master_note:`, and the
 corpus grows three spellings of one concept that no tool can find together.
 That is cheaper to prevent now than to migrate later.
+
+## Reproduced in a second corpus — this is a shared-tool defect, not ours
+
+**2026-09-03, added by zem6 after Master (zeocore) `zcm6` independently
+reproduced it on zeocore bytes.** It injected `totally_invented_key:` into a
+**real, landed** corpus SOW in a live worktree and ran the linter:
+
+```
+1 passed · 0 failed · 0 cannot-grade
+```
+
+Restored immediately, tree verified clean.
+
+Its first attempt used a synthetic file in `/tmp` and returned `cannot-grade` —
+a result that would have licensed "inconclusive, moving on." **The finding
+appears only when the probe runs where the real artifacts live.** That is this
+corpus's own instruments-aimed-at-the-wrong-target lesson (RULING-421
+Amendment 5) surfacing inside an attempt to verify it.
+
+**Two projects, two seats, one defect.** The linter validates that declared keys
+are *well-formed*; it does not validate that they *exist*. Any seat can invent a
+frontmatter field, pass every gate, and leave a key no tool reads and no reader
+can distinguish from a real one.
+
+**Why that is worse than a typo:** a misspelled `stauts:` fails loudly. An
+invented `master_correction:` passes silently *and looks authoritative* — it
+carries the visual authority of schema without any of the backing.
+
+This widens the question below. It was filed as "should this corpus teach a key";
+it is now "a shared instrument accepts arbitrary keys in every corpus that uses
+it." **This SOW does not resolve the wider form**, and deliberately does not
+propose a linter change: the defect is in a shared tool, which makes it the tool
+owner's or the operator's call rather than any project Master's. `zcm6` is filing
+its reproduction as evidence on the same terms, crediting this case as the
+original.
 
 ## The fork
 
