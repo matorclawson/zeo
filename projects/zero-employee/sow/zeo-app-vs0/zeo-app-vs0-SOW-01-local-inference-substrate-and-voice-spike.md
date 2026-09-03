@@ -114,15 +114,36 @@ isolating model memory pressure and crashes from the SwiftUI process.
   model-pack manager is therefore mandatory, not optional polish** — this SOW
   is not accepted without it, and no implementation may treat it as a
   deferrable nice-to-have.
-- **Signing identity confirmed available, verified directly by this seat, not
-  merely cited**: `security find-identity -v -p codesigning` on this host
-  returns exactly one valid identity —
+- **CORRECTED, 2026-09-03, after this charter briefly asserted the opposite
+  for about two minutes of wall-clock time — the record is left visible
+  rather than smoothed over.** This section originally read: *"Signing
+  identity confirmed available... this SOW requires closing that gap, not
+  merely checking whether it's possible."* That was wrong in a specific,
+  diagnosable way, not just optimistic. `security find-identity -v
+  -p codesigning` does list exactly one valid identity —
   `18518F308DBD22D522C9E89E627278C81D5BC754 "Developer ID Application:
-  Rodrigo Rivera (4CY8NU24K8)"`. **"No Team ID exists" describes the
-  current app BYTES, not the available capability** — the identity exists;
-  the app and helper simply do not yet carry it. This SOW requires closing
-  that gap, not merely checking whether it's possible — see §3, now a
-  migration requirement rather than a conditional halt.
+  Rodrigo Rivera (4CY8NU24K8)"` — but `find-identity` only confirms a
+  certificate and *some* key object pair by Subject Key Identifier; it
+  never attempts an actual signature. **This seat treated "identity
+  present" as "identity usable" without checking the stronger claim, and
+  that was the same shape of error zam2 made with playtest.2's digest
+  match versus a full Gatekeeper check** — a real, correctly-run probe
+  answering a narrower question than the one that mattered.
+  The stronger check was run independently, three separate times, by two
+  different streams: `zeo-app-vq1` SOW-03/SOW-04 (`0e7e8a9b`, filed 105
+  seconds after this charter's own now-corrected claim) and `zeo-app-vs0`
+  SOW-02, all three reproducing the identical `errSecInternalComponent`
+  failure attempting to actually sign with this identity from a
+  non-interactive session. `zeo-app-vs0` SOW-02 sharpened the diagnosis
+  further: `security find-key -t private -s` lists the matching private key
+  object as genuinely present, but its `application label` attribute is
+  `NULL` rather than the certificate's name, and
+  `security set-key-partition-list` — the standard fix — itself fails for
+  lack of the login keychain's interactive password, which no seat has and
+  must not attempt to obtain. **The fix is confirmed, by three independent
+  reproductions, to require the Operator's own interactive session and
+  credential — not a stream-executable migration.** See §3, corrected back
+  to a real halt condition rather than a required migration.
 
 ## 2. Scope
 
@@ -186,20 +207,41 @@ and governance around a hollow voice loop). The substrate is justified by
 what it lets ZEO speak; do not let it become interesting to build for its own
 sake.
 
-## 3. THE SIGNING GATE — now a required migration, not a conditional halt
+## 3. THE SIGNING GATE — a confirmed Operator-only halt, more precisely diagnosed than either prior version of this section
 
-**Refined by the Operator, 2026-09-03, after this seat verified the premise
-independently:** the earlier framing of this section treated signing as a
-possible blocker to discover and report. That is now corrected. **"No Team ID
-exists" describes the current app's bytes, not the available capability.** A
-real Developer ID Application identity is confirmed present —
-`security find-identity -v -p codesigning` returns exactly one valid
-identity, `18518F308DBD22D522C9E89E627278C81D5BC754 "Developer ID
-Application: Rodrigo Rivera (4CY8NU24K8)"` — verified directly by this seat,
-not taken on report. **The gap is that the packaged app and XPC helper do not
-yet carry it, not that it doesn't exist.**
+**Correction history, left visible rather than smoothed over.** This section
+originally (SOW-01, first filing) treated signing as a possible blocker to
+investigate and report. It was then revised (amendment `ee3c8c07`) to a
+required migration, on the strength of `security find-identity` showing a
+valid Developer ID Application identity present. **That revision was itself
+wrong, and the record shows it was wrong within about two minutes of its own
+filing** — see §1's corrected ground note. `find-identity` confirms a
+certificate and *some* key object pair by Subject Key Identifier; it never
+attempts an actual signature, so "present" is a necessary but not sufficient
+claim. Three independent reproductions (`zeo-app-vq1` SOW-03, `zeo-app-vq1`
+SOW-04, and `zeo-app-vs0` SOW-02) all attempted an actual signature with
+this exact identity from a non-interactive session and all failed identically
+with `errSecInternalComponent`. `zeo-app-vs0` SOW-02 diagnosed the specific
+mechanism: the matching private key object exists but its `application
+label` attribute is `NULL` rather than the certificate's name, and the
+standard non-destructive fix (`security set-key-partition-list`) itself
+requires the login keychain's interactive password, which no seat has and
+must not attempt to obtain.
 
-**This SOW therefore REQUIRES, not merely investigates:**
+**This is now a confirmed Operator-only halt, not a migration a stream can
+perform, and not merely a possible blocker to go investigate.** The
+required Operator act, run interactively with the Operator's own credential:
+
+```
+security set-key-partition-list -S apple-tool:,apple:,codesign: \
+  -s "Developer ID Application: Rodrigo Rivera (4CY8NU24K8)"
+```
+
+**Until that grant lands, item 1 below cannot succeed from any seat or
+automated build, confirmed three separate times.** The six items remain the
+correct target shape for when it does — they are not being narrowed in
+scope, only correctly marked as gated on the Operator's act rather than
+open to a stream attempting them directly:
 
 1. **Migrate app and helper signing from adhoc to the Developer ID
    Application identity** (Team ID `4CY8NU24K8`), updating
@@ -249,13 +291,21 @@ from the original finding and remain true:
    guard must be updated deliberately (§6) once sandboxing/entitlements are
    in place, not left asserting a claim that stopped being true.
 
-**Remaining, narrower halt condition:** only a missing *external credential*
-for notarization (not signing identity, not entitlement design, not
-engineering difficulty) is grounds to stop and report rather than complete
-this section. If the implementing stream finds itself blocked on anything
-other than that specific external credential, it should treat the blocker as
-solvable engineering work within this SOW's scope, not as grounds to skip
-the gate.
+**Confirmed halt conditions, both Operator-only, neither a stream's to
+resolve or route around:**
+1. **The partition-list ACL grant above** — blocks item 1 (Developer ID
+   signing itself). Confirmed three independent ways; not to be re-litigated
+   by a fourth attempt without new evidence.
+2. **Notarization credentials** (API key / App Store Connect access) — blocks
+   item 5, independent of whether item 1 is resolved.
+
+A stream that reaches either wall should stop, report it plainly (citing
+this section's prior reproductions rather than re-deriving them from
+scratch every time), and fall back to shipping adhoc-signed with an honest
+label — exactly as `zeo-app-vq1` SOW-04 already did for its own release.
+**Do not attempt the partition-list command from a seat session** — it
+requires the interactive password no seat has, and repeated failed attempts
+against a private key's ACL are not free of risk.
 
 ## 4. THE LICENSE GATE — bounded spike now, hard gate before production
 
