@@ -22,16 +22,17 @@ last_head_sow_repo: 348851bf5b9c232b8ac373771991865f8a5867b1
 last_head_work_repo: 348851bf5b9c232b8ac373771991865f8a5867b1
 issue_first: true
 done_when: 'Probe 19 names a synthetic stale fixture and probe 19b exists recording the healthy-conventionless-binding side of the same failure; probe 44 renders SPLIT as 44a (T0, green-eligible) / 44b (T1, chartered-not-waived, structurally refused); probe 31 renders CONDITIONAL-GREEN with the C2-live-proof expiry named in this ledger row and the two roles/-scope sites recorded as owed, not edited; all five RESTING-DRY-RUN ancestor SHAs are verified by this seat against origin/main, cited with their command output, and RESTING-DRY-RUN is stated as a scheduling state only — no standing LaunchAgent, no restart survival, no real sweep, no live half claimed.'
+resolved_by: "ruling: RULING-420"
 restaufwand: 8
 open_questions:
   - id: q1-boot-doc-exception-text
-    claim: "roles/BOOT-MASTER.md (and the four sibling boot docs) carry the shell-less-Codex Operator-poll exception inline in the INBOX POLLING section; that text needs a stated C2-live-proof expiry to match the ledger row this SOW adds. Out of this stream's leased directory (projects/zero-employee/sow/watchdog-t0-orgchart-stage-a/ only) — owed to whoever holds or is granted a roles/ lease."
-    status: OPEN
-    resolved_by: null
+    claim: "roles/BOOT-MASTER.md (and the four sibling boot docs) carry the shell-less-Codex Operator-poll exception inline in the INBOX POLLING section; that text needs a stated C2-live-proof expiry to match the ledger row this SOW adds. Out of this stream's leased directory (projects/zero-employee/sow/watchdog-t0-orgchart-stage-a/ only) — owed to whoever holds or is granted a roles/ lease. MASTER (zem6) 2026-09-03 per RULING-420: SITE COUNT CORRECTED — the exception is at SIX sites, not one-plus-four: BOOT-MASTER.md:322, BOOT-PRINCIPAL.md:88, BOOT-SUBAGENT.md:186, BOOT-STEWARD.md:75, BOOT-SPARRING.md:215, RUNBOOK-SESSION-LIVENESS.md:60. (COMMS-FAQ.md:52 mentions shell-less Codex seats in a different context and is NOT part of this edit.) ROUTED TO PRINCIPAL: lease grants are a scope act under BOOT-PRINCIPAL.md 14-19/53-55; Master declines to self-grant or to route around it by editing personally."
+    status: RESOLVED
+    resolved_by: "ruling: RULING-420"
   - id: q2-runbook-exception-text
-    claim: "roles/RUNBOOK-SESSION-LIVENESS.md §1.1 carries the same shell-less-Codex exception (lines ~57-63) and needs the identical expiry note. Same out-of-lease constraint as q1; owed to whoever holds or is granted a roles/ lease."
-    status: OPEN
-    resolved_by: null
+    claim: "roles/RUNBOOK-SESSION-LIVENESS.md §1.1 carries the same shell-less-Codex exception (verified at line 60) and needs the identical expiry note. Same out-of-lease constraint as q1; owed to whoever holds or is granted a roles/ lease. MASTER (zem6) 2026-09-03 per RULING-420: ROUTED TO PRINCIPAL with q1 — one lease, six sites, one act. DEADLINE NAMED: before the T0 live half (COORD-T0, map row 4) is declared live — NOT before RESTING-DRY-RUN. At live-proof the exception expires by its own terms, and a seat booting from an unamended doc would read a lapsed permission as current."
+    status: RESOLVED
+    resolved_by: "ruling: RULING-420"
 ledger:
   - claim: r1-probe19-synthetic-fixture-and-probe19b-added
     state: FINDING
