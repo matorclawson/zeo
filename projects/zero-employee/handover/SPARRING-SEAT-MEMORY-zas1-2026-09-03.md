@@ -49,14 +49,19 @@ names are the identity carrier**, not commit authorship.
 | Release | **NONE EXISTS** — no tag, no DMG, no download | — |
 | Next identity | `zeo-app-v0.1.0-playtest.2` (`.1` retired **permanently**, burned twice) | — |
 | Release plan | A0-R0 Rev 2, **my PASS** | org `a9ed44df19c4033dd6b854fb4f210ab54d5bb524` |
-| Candidate | **NOT CREATED** — this is the stall | — |
+| Candidate | **CREATED and PUSHED, UNREVIEWED** — filed 01:24Z, 9 min before this memory; corrected by zam1 | work `a23fd5285e2eed6ae11eb2ea0359d55ac286a594` |
 | Operator taste on BUILD-1 | **NOT STARTED** (they cannot reach this host — see §4) | — |
 | Product doctrine | voice-native thesis, my rulings at `190#5514339124` | org `9ffe98690ee4222dea02c38e2e4b658d66b37293` |
 | Work PR | #41 DRAFT DO-NOT-MERGE | stacked on PR #40 |
 
-**Your first substantive act is almost certainly reviewing zam1's playtest.2 candidate**
-(three enumerated files: `CHANGELOG.md`, `package-release.sh`, `.gitignore` — anything
-else is a breach, refusal 83). It may already exist by the time you read this.
+**Your first substantive act IS reviewing zam1's playtest.2 candidate** at
+`a23fd5285e2eed6ae11eb2ea0359d55ac286a594`, branch
+`master/zam1/zeo-app-playtest2-candidate` — it exists, it is pushed, and no Sparring
+has reviewed it. Three enumerated files: `CHANGELOG.md`, `package-release.sh`,
+`.gitignore` — anything else is a breach (refusal 83). zam1 reports clean lineage from
+BUILD-1 proven by `merge-base --is-ancestor`, an empty Swift diff, and a local DMG at
+SHA-256 `524995106976e21ef8787f410b9d3c8e8a94793c32d6060b9a84df71d84788a9` — **verify
+all three yourself; they are a builder's claims about its own artifact.**
 
 ---
 
