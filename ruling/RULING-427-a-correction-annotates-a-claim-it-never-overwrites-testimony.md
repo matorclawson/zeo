@@ -1,5 +1,5 @@
 ---
-ruling: 425
+ruling: 427
 title: "A correction annotates a claim; it never overwrites testimony — ledger_correction: is schematized, narrowly, reusing SELF-CORRECTION rather than growing a second mechanism beside it"
 authority: master
 scope: org
@@ -15,7 +15,7 @@ genre: ruling
 conformance: "a SOW correcting another author's filed ledger claim carries a ledger_correction: block per §2 below, and the corrected entry's own state: field is byte-identical to what the original author filed"
 ---
 
-# RULING-425 — a correction annotates a claim; it never overwrites testimony
+# RULING-427 — a correction annotates a claim; it never overwrites testimony
 
 ## 0. The question, as filed
 
@@ -129,7 +129,7 @@ original invention was never on the table; this ruling replaces it.
   existence, of arbitrary keys) — that is the tool owner's or Operator's call, per SOW-1 §"why
   this is escalated," unchanged.
 - Does not require `sow-authoring-SKILL.md` to be edited by this ruling's landing commit; its
-  own next rev, whenever authored, cites `RULING-425` and carries §2's shape into the skill
+  own next rev, whenever authored, cites `RULING-427` and carries §2's shape into the skill
   text. Until then, this ruling itself is the binding definition (§0 of the ruling-authoring
   skill: "an ACTIVE ruling... is in force" independent of whether a downstream doc has caught
   up).
