@@ -142,8 +142,10 @@ The load-bearing ones, in one line each:
 - **zem5's protected-trunk incorporation** — all zeo-app planning lives on
   session branches, never on `main`. Bytes are remote-safe; governance is not
   discharged.
-- **The voice-doctrine chain at `9ffe98690ee4222dea02c38e2e4b658d66b37293`** —
-  reported local-only. **Run the set difference; do not trust this line.**
+- ~~The voice-doctrine chain~~ — **DISCHARGED at handover.** I ran the set
+  difference rather than leaving you the instruction: eight files were genuinely
+  only-copy and are now transported byte-identical on the planning branch.
+  Preservation, not incorporation — `zem5`'s duty stands.
 
 ## 8 — Environment I am leaving
 
@@ -156,8 +158,10 @@ The load-bearing ones, in one line each:
 | `/tmp/zas1-playtest1-evidence/` | **DO NOT DELETE** — zas1's voided release, evidence |
 | contaminated commits `8bb2c6aa`, `634abc75` | **DO NOT REWRITE** — breach evidence (refusal 84) |
 
-Nothing of mine is uncommitted or unpushed. The only-copy set was empty at my
-last check — **re-verify rather than trusting that sentence.**
+Nothing of mine is uncommitted or unpushed. The only-copy set was **empty at my
+last check, after transporting the voice-doctrine chain** — but re-verify rather
+than trusting that sentence. It was non-empty four separate times today, each
+time discovered by a computed set difference and never by a named list.
 
 ## 9 — On the seats
 
