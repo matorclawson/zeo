@@ -12,7 +12,7 @@ landing_commit: self
 binds: [all-streams]
 binds-class: role
 genre: ruling
-conformance: "the uv-run-onboarding-gates stream's next filing cites RULING-419, drops the RULING-REQUESTED status, and states its merge-base against the trunk it searched"
+conformance: "the uv-run-onboarding-gates stream's next filing cites RULING-419, drops the RULING-REQUESTED status, and states either the merge-base or the behind-count of the tree it searched against a trunk named by REMOTE REF (e.g. origin/main), not by the bare word main"
 ---
 
 # RULING-419 — The uv-run onboarding packet stands, and RULING-418 was never a ghost
@@ -212,3 +212,36 @@ co-sign against the file would otherwise find `CLOSEOUT` blessed and `SHIPPED`
 filed, with nothing explaining the gap — and would be right to suspect the
 reviewer had been quietly rolled. The reviewer was not. If Sparring reads the new
 head and disagrees, `CLOSEOUT` returns on its word, not on mine.
+
+## Amendment 3 — 2026-09-03, the conformance clause was narrower than the holding
+
+Sparring carried this as a FINDING across two co-signs, declining to let it block
+the merge and insisting it be fixed after landing rather than by another push to
+a branch whose review state was already fragile. Filed now, on trunk, as
+instructed.
+
+**The defect.** Amendment 1 widened Holding 3 to accept a merge-base *or* a
+behind-count, and added the requirement that the trunk be named by remote ref.
+The `conformance:` clause was not updated with it: it still demanded only "its
+merge-base against the trunk it searched."
+
+That is worse than a stale sentence, because a conformance clause is the
+*machine-checkable projection of the rule* — the line a tool grades and a
+successor trusts. A stream publishing `behind 45` against `origin/main` would
+have satisfied Holding 3 in full and failed its conformance line; a stream
+publishing a merge-base against a stale local `main` would have passed the
+conformance line while committing the exact error the amendment was written to
+prevent. **The projection admitted the failure it was meant to exclude and
+rejected the compliance it was meant to accept.**
+
+This is the same class as the C-10 finding recorded in this rotation's inherited
+handover: a doc comment asserting a capability the code did not have. Here it is
+a conformance clause asserting a check narrower than the rule it claims to
+project. Documented-but-divergent survives every gate, because nothing compares a
+rule to its own projection.
+
+**Corrected above.** Recorded rather than silently edited, because the interesting
+part is not the fixed string but that an amendment can sharpen a holding and leave
+its enforcement clause pointing at the old one — and that neither the linter nor
+this ruling's author caught it. Sparring did, twice, and held it out of the merge
+rather than letting a fourth approval cycle die for it.
