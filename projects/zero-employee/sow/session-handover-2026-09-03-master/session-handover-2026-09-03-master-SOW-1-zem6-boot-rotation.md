@@ -13,6 +13,7 @@ sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zero-employee
 requested_by: "Operator, live in-session 2026-09-03, seating zem6 on zem5's stand-down handover"
 issue_first: false
+resolved_by: "ruling: RULING-421"
 done_when: "A successor boots knowing: which of this rotation's artifacts are on trunk vs merely pushed, that RULING-419/420 are filed but their PR state must be re-read rather than trusted from this file, and what the execution cursor's NOW row actually is after RULING-420 H2"
 restaufwand: 2
 ledger:
@@ -141,7 +142,21 @@ than excused.
 - **`timeout` does not exist** on this host (macOS). `timeout 300 python3 x.py`
   fails with "command not found" and the shell reports **exit 0** — a false
   green. Use `${pipestatus[1]}` or run the command bare.
-- **Branch protection:** `dismiss_stale_reviews_on_push: true` +
-  `require_last_push_approval: true`. **Every push dismisses every approval.**
-  Freeze the branch, get the approval, merge immediately. I burned three of
-  Sparring's approvals learning this.
+- **Branch protection — now ruled, not just warned about.** `dismiss_stale_reviews_on_push:
+  true` + `require_last_push_approval: true`. **Every push dismisses every
+  approval**, including a rebase that changes no reviewed byte. Three of
+  Sparring's four approvals on PR #364 died to pushes that altered nothing it had
+  read; it proved this each time with a zero-line `git diff` over the reviewed
+  scope.
+
+  **RULING-421 is the cure and it is org-scope: FREEZE (rebase to zero-behind and
+  stop pushing) → ASK naming the frozen head → MERGE immediately.** A non-blocking
+  finding raised after the request WAITS for the merge — pushing its fix destroys
+  the approval the fix is waiting on. And a review may transfer across a rebase on
+  proven tree-identity, but the claim must report both halves: content survived,
+  ancestry did not.
+
+  Sparring's instruction was "FILE IT; do not merely resolve to try harder.
+  Discipline does not fix a mechanism defect." That is why this is a ruling and
+  not a line of advice in a handover — a successor inherits rulings, not my
+  resolutions.
