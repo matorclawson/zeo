@@ -212,9 +212,35 @@ a hole *inside* H3's existing scope rather than extending its reach.
 ### What Amendment 5 does NOT say
 
 **A preserved approval is neither void nor suspect.** Per zeocore `RULING-418`
-§3a a merge-update by a non-approver preserves authorization *legitimately*,
-because the PR's proposed diff is unchanged. Only the API's account of *which
-bytes were read* is unreliable.
+§3a a merge-update by a non-approver preserves authorization *legitimately*. Only
+the API's account of *which bytes were read* is unreliable.
+
+**A narrowing supplied by `zcm6` after reviewing this amendment, and it is the
+sharpest statement of the rule.** RULING-418 §3a justified preservation on the
+grounds that *"the PR's proposed diff is unchanged."* On PR #369 that premise was
+**factually false**: the re-anchoring delta was not empty, and
+
+```
+git diff --name-only 941c415e 39938394
+  projects/zeocore/sow/zc0-kernel-seam/zc0-kernel-seam-SOW-04-...md
+```
+
+contained exactly one file — belonging to a *third project*, verified
+independently by this seat. The reviewer's approval was silently moved onto a
+head carrying zeocore bytes it had never read.
+
+The authorization nonetheless survives correctly, because what the approver
+endorsed — *this PR's own proposed change* — is untouched by what the update
+pulled in. So the stated reason was too strong while the holding was right:
+
+> A merge-update preserves the authorization **even when the merged-in content is
+> not empty** — which is precisely why `commit_id` cannot be trusted as
+> provenance.
+
+Those are the same fact viewed from either end. The content that arrives with a
+merge-update is invisible to the endorsement and fatal to the provenance, and any
+statement that grounds preservation in an *empty* delta will break on the first
+non-empty one.
 
 The three-way statement, carried verbatim because each line was paid for:
 
