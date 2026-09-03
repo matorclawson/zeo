@@ -56,7 +56,26 @@ DONE     step 2  Master handover integrated                org main  6f2c8d48…
 DONE     step 3  this consolidated dependency map          org PR #353
 NOW  ►   step 4  T0 R1/R2/R3 pass → declare RESTING-DRY-RUN        (row 3)
 NEXT     step 5  RIM0 Rev 2 — exact-head preflight + new release   (row 7)
-THEN             APP-V0 D, then E                                  (rows 1–2)
+THEN             G0     Integrate brief 47 candidate-freshness disposition
+                 APP-D  Concrete GitHub App provider clients,
+                        SHA-fenced merge effect                    (row 1)
+                 APP-E  Packaging, launchd/service boundary,
+                        key custody, runbook                       (row 2)
+                 APP-L0 Emit + re-fetch real App-owned checks
+                        on a no-merge fixture
+                 APP-L1 Execute one governed exact-head merge +
+                        post-merge certification fixture
+                 LC0-P0 Falsify Woodpecker APP-V0 addon seam
+                        against Buildbot fallback — read-only,
+                        no repo connect, no OAuth cred, no webhook,
+                        no persistent server, no live GitHub effect
+                 LC0-S  Create isolated `zeoci` Colima substrate +
+                        doctor + backup/retention — excludes
+                        `coolify`, never touches active user context
+                 LC1    Shadow local CI against hosted Actions
+                 LC2    VerificationReceipt + App-owned local-CI
+                        projections
+                 LC3    Required-check cutover
 LATER            T0 live half / COORD-T0                           (row 4)
                  AG1–AG7 after Principal release + lease           (row 5)
                  MG-A after RIM0 disposes                          (row 6)
@@ -64,7 +83,21 @@ UNOWNED          DD0/DD1 — needs a chartered executor              (row 8)
 ```
 
 Exactly one row carries `NOW ►` at any time. If two ever do, the map is lying
-about capacity — see §0.
+about capacity — see §0. The THEN block is brief 49's revised sequence
+(`projects/zero-employee/briefs/49-principal-local-ci-amendments-and-app-v0-sequence-2026-09-03.md`
+§5), added here per that brief's item 7.4 ("Runtime Master adds the sequence and
+exclusive ownership rows"). It replaces the prior two-item "APP-V0 D, then E"
+placeholder, which understated the distance between here and a live robot — nine
+named steps, not two, with LC0-P0 explicitly fenced to read-only research and no
+local-CI clock starting while APP-V0 remains a kernel without hands.
+
+**Exclusive ownership, stated once so no row is chartered twice:** APP-D and
+APP-E stay Master work under their existing packet — this update does not expand
+that lease. LC0-P0 through LC3 belong to the same executor sequence; no seat
+opens a parallel local-CI packet ahead of APP-L1 landing. Operator participation
+is limited to the key-custody/install verification and required-context settings
+ceremonies, at exact accepted bytes, when ready — the Operator does not hand a
+key to a model or run a routine effect.
 
 | # | Program | Mechanism owner | Prerequisite | Path lease | Durable state |
 |---|---|---|---|---|---|
