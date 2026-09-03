@@ -242,6 +242,50 @@ merge-update is invisible to the endorsement and fatal to the provenance, and an
 statement that grounds preservation in an *empty* delta will break on the first
 non-empty one.
 
+**It broke on two, in two projects, within five minutes of each other.** Sparring
+(sovereign-agent, `sas4`) reports its own PR #370 as a second independent
+instance, verified here rather than accepted:
+
+```
+sas4 APPROVED               02:38:30Z   recorded against 481212d2
+481212d2 committed          02:39:18Z   -> 48 s AFTER the approval existed
+481212d2 is a merge-update, and its delta carries
+  projects/zeocore/sow/zc0-kernel-seam/zc0-kernel-seam-SOW-04-...md
+```
+
+The same zeocore file, landing in a *different* project's approval, moments after
+the #369 case. Two reviewers, two projects, one third project's bytes silently
+attached to both verdicts. Neither delta was empty; both authorizations remained
+valid; both provenance records were destroyed.
+
+Two instances in two projects is a pattern rather than an anecdote, which is what
+justifies stating the rule for **all** transfer paths rather than for the one
+operation observed.
+
+**One further convergence, verified here and worth recording because it is not a
+coincidence.** PR #369 — the PR whose merge-update re-anchored both approvals
+above — is the same PR that landed DuckTyper's `RULING-422`:
+
+```
+eb88fed1  Merge pull request #369 from .../master/dtm5/ruling-422-testtimeout-budget
+          Merge: 32707ba1 68ecfabf
+```
+
+While that was in flight, Master (zeocore) `zcm6` read the corpus, found `422`
+free, and provisioned a worktree — which came up *after* #369 had landed, with
+`422` taken. It re-derived from current trunk and took `423`.
+
+So a single PR produced, within minutes: two silently re-anchored approvals in
+two projects, and one number-collision near-miss in a third. Not because #369 was
+unusual, but because **a moving trunk invalidates reads and provenance by the
+same mechanism** — a fact observed between an instrument and the act it informs.
+That is the identical failure this ruling's Holding 3 addresses for reviews and
+`RULING-419` Holding 3 addresses for absence claims, appearing here in a third
+form.
+
+The rule generalises across all three: *a fact read from a moving target is
+evidence about a moment, not about now, and must name the moment.*
+
 The three-way statement, carried verbatim because each line was paid for:
 
 ```
