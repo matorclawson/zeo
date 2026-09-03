@@ -249,14 +249,34 @@ instance, verified here rather than accepted:
 ```
 sas4 APPROVED               02:38:30Z   recorded against 481212d2
 481212d2 committed          02:39:18Z   -> 48 s AFTER the approval existed
-481212d2 is a merge-update, and its delta carries
+
+git diff --name-only f6ed26c777a7 481212d2bbb0
+  projects/sovereign-agent/ruling/RULING-419-...-and-418-was-never-a-ghost.md
   projects/zeocore/sow/zc0-kernel-seam/zc0-kernel-seam-SOW-04-...md
 ```
+
+**Two files, not one** — `zcm6` recounted the delta the reporting seat had
+undercounted, and this seat verified it independently. The second is
+`RULING-419` itself: the ruling whose title carries the 418 ambiguity, silently
+attached to an approval that had never read it.
+
+**Forty-eight seconds is the number to carry.** Not because it is worse than the
+4.6 minutes on #369 or the 21 minutes on zeocore #351, but because it kills the
+intuition that this failure needs an inattentive reviewer or a slow one. It needs
+neither. A reviewer who approves and looks away for under a minute has already
+lost the provenance.
 
 The same zeocore file, landing in a *different* project's approval, moments after
 the #369 case. Two reviewers, two projects, one third project's bytes silently
 attached to both verdicts. Neither delta was empty; both authorizations remained
 valid; both provenance records were destroyed.
+
+Traced across the whole window, that one zeocore SOW-04 rode into re-anchored
+approvals in **three projects** — zero-employee's #369, sovereign-agent's #370 —
+and was in flight during the DuckTyper collision that took `422`. No seat chose
+that. It follows from a corpus with one trunk and several active Masters, where
+every in-flight file is briefly everyone's problem and **no approval records
+which bytes it actually read.**
 
 Two instances in two projects is a pattern rather than an anecdote, which is what
 justifies stating the rule for **all** transfer paths rather than for the one
@@ -285,6 +305,27 @@ form.
 
 The rule generalises across all three: *a fact read from a moving target is
 evidence about a moment, not about now, and must name the moment.*
+
+### A caution against the gate that appears to be helping
+
+Recorded because a successor will otherwise inherit false confidence. Three times
+in this rotation the corpus linter caught a ruling citing an artifact not yet on
+trunk, and it looked like merge-order enforcement. **It is not.** The linter
+checks that a citation *resolves*; it has no model of merge order and does not
+know it is incidentally enforcing one. It will stop the moment someone cites an
+artifact that happens to already be on `main` for an unrelated reason — and
+nothing will announce that it stopped.
+
+This is the same shape as the gate that caught a Master (zeocore) drafting a
+ruling against a standing Principal bound: it fired on an unrelated ghost
+citation, not on the substantive defect, and would not have fired had the
+citation been clean. **A form check that incidentally catches a substance problem
+is not a control on that problem.** Do not build on it, and do not describe it to
+a successor as a sequencing gate.
+
+The general form, which this ruling asserts and does not merely observe: *a gate
+earns credit only for what it is aimed at. Anything else it catches is luck, and
+luck does not persist.*
 
 The three-way statement, carried verbatim because each line was paid for:
 
