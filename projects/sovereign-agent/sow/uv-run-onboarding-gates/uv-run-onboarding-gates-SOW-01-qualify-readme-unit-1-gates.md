@@ -10,7 +10,7 @@ updated: '2026-09-02'
 supersedes:
 genre: sow
 requested_by: "Spawn message naming stream id 'sa-uvrun-onboarding-1' and 'RULING-418' (closing org issue #184's Unit 12 track), directing every README dev/gate command onto `uv run` behind a clean-machine behavioral smoke test. Neither the named stream id nor RULING-418 exists anywhere on disk in this corpus (see s0/RULING-REQUESTED below) — this SOW is filed under an honest, unclaimed stream id instead, because the underlying technical defect the spawn message described is independently real and verifiable regardless of that framing."
-status: CLOSEOUT
+status: SHIPPED
 lifecycle: ESCALATION
 resolved_by: "ruling: RULING-419"
 sow_repo: zeroemployeeorg/org
@@ -23,7 +23,7 @@ last_head_sow_repo: n/a — see git log in org corpus at file time
 last_head_work_repo: c9d123b
 issue_first: false
 done_when: "make verify exits 0 in a fresh worktree off origin/main at the commit this SOW records, INCLUDING the new scripts/verify_readme_onboarding.py step; that script itself exits 0 against the corrected README and exits 1 (naming the broken step) against the original bare-command README, both independently re-run and captured below"
-restaufwand: "None on the technical scope: README fix, smoke test, Makefile/CI wiring, and both positive/negative behavioral proofs are complete and committed locally on the named branch (not pushed, per instruction). What is LEFT is entirely organizational: (1) RULING-REQUESTED on the disk/spawn-message identity mismatch below — Master or Principal must say whether 'sa-uvrun-onboarding-1' and RULING-418 should be minted for real, retconned onto this already-completed work, or treated as a misfire; (2) if this work is accepted, someone with authority opens the PR from branch sam1/uv-run-onboarding-gates-20260902 against profrodai/sovereign-agent main (this stream was told not to open its own PR)."
+restaufwand: "None on the technical scope: README fix, smoke test, Makefile/CI wiring, and both positive/negative behavioral proofs are complete and committed locally on the named branch (not pushed, per instruction). What is LEFT is entirely organizational: (1) RULING-REQUESTED on the disk/spawn-message identity mismatch below — Master or Principal must say whether 'sa-uvrun-onboarding-1' and RULING-418 should be minted for real, retconned onto this already-completed work, or treated as a misfire; (2) if this work is accepted, someone with authority opens the PR from branch sam1/uv-run-onboarding-gates-20260902 against profrodai/sovereign-agent main (this stream was told not to open its own PR). MASTER UPDATE 2026-09-03 per RULING-419: item (1) is answered — RULING-418 is real and on trunk, and it commissioned this packet; item (2) is MOOT — PR #71 already merged this branch. Verified: git merge-base --is-ancestor c9d123b origin/main returns true; scripts/verify_readme_onboarding.py is on trunk; README lines 99-103 carry uv run. Nothing is owed by anyone. Status raised CLOSEOUT -> SHIPPED."
 ledger:
   - claim: spawn-message-stream-id-and-ruling-do-not-exist-on-disk
     state: FALSIFIED-BY-MASTER
