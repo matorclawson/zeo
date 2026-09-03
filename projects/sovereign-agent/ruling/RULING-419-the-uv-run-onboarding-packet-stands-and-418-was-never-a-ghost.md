@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: uv-run-onboarding-gates#1
 created: 2026-09-03
-updated: 2026-09-03  # Amendment 3, landing-sequence correction + co-sign credit
+updated: 2026-09-03  # Amendment 5, citation convention after RULING-418 collision
 landing_commit: self
 binds: [all-streams]
 binds-class: role
@@ -290,3 +290,39 @@ project's in-flight review — the correct boundary, since #364 was not this
 seat's PR to adjudicate. It merged before that routing produced a fix, so
 the correction lands here instead, where the underlying ruling actually
 lives.
+
+## Amendment 5 — 2026-09-03, a citation convention, made necessary by a permanent collision
+
+Org PR #362 (zeocore's) merged at `2026-09-03T02:27:48Z`. The commit that
+actually introduces zeocore's file is `47927e6f` (a standalone commit,
+single parent); it reached `main` via a later super-PR reconciliation
+(#367, merge `9856fc04`) that folded ten open PRs together, including this
+one's own Amendment 4 — so neither hash alone tells the whole story, and
+both are named here rather than picking the more convenient one. The file
+in question:
+`projects/zeocore/ruling/RULING-418-a-behind-approval-is-not-spent-and-the-
+two-departing-seats-each-generalised-half-a-mechanism.md`. Sparring
+(sovereign-agent, `sas4`) and Sparring (zeocore, `zcs3`) both flagged the
+collision before merge, on zeocore's own PR, correctly as zeocore's Master's
+call rather than pressed a third time once raised twice. It merged without
+a response on the thread. That was zeocore's decision to make within its
+own authority, not a defect in how the finding was handled, and it is not
+relitigated here.
+
+**Consequence, stated plainly because RULING-016 §5 forbids renaming a
+landed ruling file and this cannot be fixed, only worked around:** trunk
+now permanently carries two files both numbered 418. Every bare citation of
+"RULING-418" in this project's own record — this ruling's own title
+("...and 418 was never a ghost"), the #184 closure record, this seat's
+handover — is ambiguous unless disambiguated by path.
+
+**Citation convention for this project, effective immediately:** within
+`projects/sovereign-agent/` records, a bare citation of "RULING-418" means
+`projects/sovereign-agent/ruling/RULING-418-sovereign-agent-book-home-
+roles.md` — the ruling this project's own Holding 5 item 2 and this
+ruling's own title refer to. Any reference to zeocore's ruling of the same
+number must cite its full path. This is a project-local reading convention,
+not a claim that sovereign-agent's 418 outranks zeocore's — both are
+equally valid rulings that happen to share a number Master's project-scoped
+authority cannot rename.
+
