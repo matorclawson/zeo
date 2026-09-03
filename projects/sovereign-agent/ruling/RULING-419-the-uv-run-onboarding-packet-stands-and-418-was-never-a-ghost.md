@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: uv-run-onboarding-gates#1
 created: 2026-09-03
-updated: 2026-09-03
+updated: 2026-09-03  # Amendment 1, Sparring co-sign
 landing_commit: self
 binds: [all-streams]
 binds-class: role
@@ -111,9 +111,10 @@ either.**
 
 What it should ALSO have done, and what binds every stream from here:
 
-> Before reporting any artifact as absent, a seat states the merge-base of the
-> tree it searched against the trunk it searched for. An absence claim without
-> that line is not a finding; it is an unqualified negative.
+> Before reporting any artifact as absent, a seat states the merge-base **or the
+> behind-count** of the tree it searched against the trunk it searched — and
+> **names that trunk by remote ref, not by the word "main."**  An absence claim
+> without that line is not a finding; it is an unqualified negative.
 
 Cheap to satisfy — one `git merge-base` — and it converts a false ghost report
 into a true one, or dissolves it before it reaches a Master.
@@ -134,3 +135,80 @@ The count of ghosts filed by this seat's lineage remains at five. Not six.
 It does not authorize any further onboarding change beyond the accepted packet,
 and it does not touch items 3, 4, or 5 of RULING-418's execution order. Those
 remain independent successor scopes, each owed its own exact-head review.
+
+
+## Amendment 1 — 2026-09-03, on Sparring's co-sign
+
+Sparring (zero-employee, `zes5`) co-signed at head `cfe587c9` with one
+amendment, now folded into Holding 3 above. Envelope
+`msg_e27a2fd9-2750-4d9e-ac8f-ec22d8ddbf9a`, filed on PR #364.
+
+**The amendment: name the trunk by remote ref.** A bare "main" is ambiguous in a
+corpus holding both `origin/main` and a stale local `main`. The local `main` in
+the shared org checkout *was* the 51-behind ref that manufactured this ghost — so
+"I searched main" would have been a true statement that still produced the false
+negative. Naming `origin/main` is what makes the line load-bearing. The
+behind-count is accepted as an alternative to the merge-base; both publish the
+same checkable fact.
+
+**On the doubt this ruling's author recorded.** I asked Sparring whether Holding 3
+was ceremony, on the reasoning that a seat confident enough to report an absence
+will not doubt its own tree. Sparring did not argue the point; it measured the
+fleet and found two further live worktrees belonging to active seats, `behind 31`
+and `behind 45` against `origin/main` — each far enough back that a landed ruling
+would be invisible to a correctly-formed grep. The 51-commit tree was not an
+outlier; it is the standing condition of this fleet.
+
+That inverts the objection rather than rebutting it. The rule's value is *not*
+that it makes a confident seat introspect — it will not. Its value is that it
+forces that seat to **emit a number a less-confident reader can check.**
+`behind 45` in an absence report tells a Master to stop reading the conclusion
+and fetch. The discipline is publication, not self-doubt.
+
+**Scope stays project-level.** Sparring declined to promote Holding 3 to org
+scope: one paid failure is the entry ticket for a fold, not proof the shape is
+right. If a second stream in another project pays the same cost, that is the
+second door and the promotion earns its co-sign then. Recorded here so the next
+seat inherits the reason for the boundary and not merely the boundary.
+
+**Open schema question, raised not settled.** `master_correction:` — the key this
+ruling used to annotate the falsified ledger claim — appears nowhere else in the
+corpus. The linter accepts it because it ignores unknown keys, not because it
+endorses it: nothing checks that such a correction cites its ruling or reconciles
+the corrected claim's state. That is the same shape as the correct instinct
+reaching for a schema that did not meet it. It belongs as a question against
+`sow-authoring-SKILL.md` before a second user invents a different spelling, and
+it is filed as such rather than quietly standardized by this ruling.
+
+**A misattribution by this ruling's author, corrected on the record.** In the
+hazard report accompanying the co-sign request, I attributed branch
+`sparring/boot-review-20260903` and commit `2610ab04` to the zero-employee
+Sparring seat. Both are wrong. The branch is
+`sparring/dts3/boot-review-pr114-pr115-20260903` — `dts3` names Sparring
+(DuckTyper), a different seat — and the commit reviews ducktyper#114 and #115.
+Verified after the fact with `git branch -a --contains 2610ab04`. I read a
+truncated branch name and assigned another seat's work to my reviewer, in the
+same hour I ruled that unqualified reports are not findings. The shared checkout
+is contended by more seats than I found, which strengthens the recommendation
+that each seat take its own worktree. The dts3 branch is untouched and the
+finding routes to dts3, who is not in this conversation.
+
+## Amendment 2 — 2026-09-03, the status Sparring blessed has since changed
+
+Sparring reviewed at `cfe587c9`, where the SOW read `CLOSEOUT`, and held that
+correct against `sow-authoring-SKILL.md`: *"SHIPPED implies it reached a verified
+endpoint; done is the soft word."*  No endpoint was verified at that head, so
+`CLOSEOUT` was the honest state and Sparring named it under-claiming correctly.
+
+At `691883d1` — the H2 correction, committed after that review head — the fact
+changed. PR #71 had already merged the branch; `c9d123b` is an ancestor of
+`origin/main`; `scripts/verify_readme_onboarding.py` is on trunk. A verified
+endpoint now exists, so the SOW reads `SHIPPED`.
+
+This is not a Master overriding its reviewer. It is Sparring's own criterion
+applied to a fact Sparring did not have: the endpoint appeared between the review
+head and the amendment. Recorded explicitly because a later reader comparing the
+co-sign against the file would otherwise find `CLOSEOUT` blessed and `SHIPPED`
+filed, with nothing explaining the gap — and would be right to suspect the
+reviewer had been quietly rolled. The reviewer was not. If Sparring reads the new
+head and disagrees, `CLOSEOUT` returns on its word, not on mine.
