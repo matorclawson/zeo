@@ -54,8 +54,8 @@ cursor below for what executes when.
 DONE     step 1  APP-V0 Section C integrated + certified   work main c0732cea…
 DONE     step 2  Master handover integrated                org main  6f2c8d48…
 DONE     step 3  this consolidated dependency map          org PR #353
-NOW  ►   step 4  T0 R1/R2/R3 pass → declare RESTING-DRY-RUN        (row 3)
-NEXT     step 5  RIM0 Rev 2 — exact-head preflight + new release   (row 7)
+DONE     step 4  T0 R1/R2/R3 pass → RESTING-DRY-RUN declared        watchdog-t0-orgchart-stage-a SOW-04 (n:4)
+NOW  ►   step 5  RIM0 Rev 2 — exact-head preflight + new release   (row 7)
 THEN             APP-V0 D, then E                                  (rows 1–2)
 LATER            T0 live half / COORD-T0                           (row 4)
                  AG1–AG7 after Principal release + lease           (row 5)
