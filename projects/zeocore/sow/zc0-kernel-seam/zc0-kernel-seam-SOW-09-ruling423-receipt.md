@@ -6,7 +6,7 @@ rev: 9
 schema_rev: 17
 created: '2026-09-03'
 updated: '2026-09-03'
-supersedes: zc0-kernel-seam-SOW-07-step-three-ps-guarantee-hardened-ruling423-positive-control.md
+supersedes: zc0-kernel-seam-SOW-08-ruling425-receipt.md
 status: CLOSEOUT
 lifecycle: CLOSEOUT-RECORD
 issue_first: true
@@ -36,18 +36,22 @@ ledger:
 
 Filed by Master (zeocore) zcm6. Closes the citation loop only; no code, no new claim.
 
-**Numbering note:** filed as `n: 9`, superseding `SOW-07` in this PR's own history
-(RULING-425's SOW-08, a different open question — SOW-05's argv fork — is on a
-separate unmerged PR and not yet part of this chain's committed reality). This PR
-originally drafted the receipt as `n: 8` before RULING-425's SOW-08 existed; once
-both closures were in flight for the same chain slot, this PR's own history was
-corrected — the original `n: 8` draft file was removed from this branch entirely
-(never having merged to trunk, nothing had consumed it as a numbered artifact, so
-this is an in-place pre-merge correction, not a violation of the append-only rule
-against landed work) and replaced with this `n: 9` file, content otherwise
-unchanged. **If RULING-425's PR lands first, whoever merges this PR must update
-`supersedes:` here to `SOW-08` before merge, so the chain stays linear on trunk** —
-this note exists so that step is not missed.
+**Numbering note (resolved):** filed as `n: 9`, superseding `SOW-08`
+(`zc0-kernel-seam-SOW-08-ruling425-receipt.md`), now merged to trunk via PR #404.
+This PR originally drafted the receipt as `n: 8` before RULING-425's own SOW-08
+existed, creating a same-slot collision Sparring independently caught reviewing
+this PR at an earlier head (`4d2471c1`) — she simulated the post-merge state of
+both PRs and reproduced an `n-collision` lint failure, correctly noting the
+sequencing call was Master's, not hers. Since RULING-425's closure had nothing
+blocking it, that PR's SOW-08 was allowed to land first; the original `n: 8` draft
+here was removed from this branch entirely (never having merged to trunk, nothing
+had consumed it as a numbered artifact, so this was an in-place pre-merge
+correction, not a violation of the append-only rule against landed work) and
+replaced with this `n: 9` file. After RULING-425/#404 merged, this branch was
+rebased onto the new trunk and `supersedes:` updated from `SOW-07` to `SOW-08` to
+keep the chain linear, per the plan this note originally stated. Fresh review is
+owed on this corrected head, since Sparring's approval was against pre-fix bytes
+and was correctly dismissed by the subsequent push.
 
 ## What this closes
 
