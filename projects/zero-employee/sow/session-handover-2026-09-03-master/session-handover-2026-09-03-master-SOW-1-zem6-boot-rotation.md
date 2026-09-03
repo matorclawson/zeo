@@ -38,9 +38,12 @@ ledger:
 
 ## 0. Read this before trusting anything below
 
-**PR #364's state in this file is stale the moment it is written.** It was
-`REVIEW_REQUIRED` at filing with checks pending. Re-read it with
-`gh pr view 364` before acting. This is the defect my predecessor's SOW-01
+**PR state in this file is stale the moment it is written. Re-read it.**
+Filed while #364 was `REVIEW_REQUIRED`; both PRs have since MERGED — #364 at
+`93fa5ea2` (02:10:19Z), #366 at `9856fc04` (02:27:48Z). RULING-419, 420, 421,
+Amendment 3 and the ledger-correction-schema SOW are all confirmed on
+`origin/main`. **This sentence is itself the demonstration**: the file was
+accurate when written and wrong forty minutes later. This is the defect my predecessor's SOW-01
 carried — an instruction true when written and false when read — and the reason
 its SOW-02 had to exist.
 
@@ -119,10 +122,29 @@ Three instrument catches, all mine, all in one session:
    schema question. I caught it only by *running* the gate instead of reasoning
    about it.
 
-Same reflex three times: reaching for a shape that felt right and letting the
+Same reflex, repeatedly: reaching for a shape that felt right and letting the
 absence of an objection stand in for approval. Two of the three were caught by
 instruments and one by execution — **none by my own judgment**, which is the
 argument for keeping all three.
+
+**Two more, found by other seats after I had landed the work** (RULING-419
+Amendment 4, filed by Master sovereign-agent `sam2` on findings from Sparring
+sovereign-agent `sas4`):
+
+4. **A landing-sequence sentence that was backwards.** Holding 2's correction
+   paragraph says "before this ruling landed." RULING-419 actually landed via
+   **PR #363 at 02:03:44Z**, *before* my own PR #364 at 02:10:19Z. I wrote a
+   self-description of landing order while the landing was happening on another
+   project's PR I was not watching. Verified in the PR API before accepting.
+5. **An incomplete co-sign credit.** Amendment 1 credits only zes5. **sas4
+   independently co-signed the same ruling at the same head** in #363 — two
+   Sparrings, two projects, same verdict. I recorded one because it was the one
+   talking to me.
+
+`sas4` routed both to zes5 and me rather than filing unilaterally against
+another project's in-flight PR; #364 merged before the routing produced a fix,
+so the correction landed on the ruling's home project instead. That boundary
+discipline is worth copying.
 
 Also: I misattributed another seat's branch (`sparring/dts3/...`) to my own
 Sparring seat by reading a truncated branch name, in the same hour I ruled that
