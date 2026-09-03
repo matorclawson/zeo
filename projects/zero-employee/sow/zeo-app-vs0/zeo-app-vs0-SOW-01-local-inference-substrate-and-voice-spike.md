@@ -8,20 +8,26 @@ lifecycle: DESIGN-MEMO
 created: '2026-09-03'
 updated: '2026-09-03'
 genre: sow
-done_when: 'A signed, out-of-process local-inference substrate exists in the
-  ZEO app (embedded llama.cpp backbone, ONNX NeuCodec decoder, AVAudioEngine
-  playback, XPC-isolated from the SwiftUI process) with a model-pack manager
-  that shows size and verifies digest before any model activation and never
-  activates an unverified model; the NeuTTS-2E backbone speaks the four
-  Operator-specified test lines plus one resolver-refusal line in both emily
-  and sophie, streamed rather than generated-then-played, with the license
-  gate, watermark state, and Outputs-clause exposure disclosed in the record
+done_when: 'A local-inference substrate exists in the ZEO app, signed with the
+  real Developer ID Application identity (Team ID 4CY8NU24K8) rather than
+  adhoc, with hardened runtime enabled, the XPC helper validated through its
+  signed designated requirement, and the app notarized and Gatekeeper-clean
+  on a clean Mac install; embedded llama.cpp backbone, ONNX NeuCodec decoder,
+  AVAudioEngine playback, XPC-isolated from the SwiftUI process; a model-pack
+  manager that shows size and verifies digest BEFORE parsing or loading any
+  model bytes, not merely before activation, and never loads an unverified
+  model; the NeuTTS-2E backbone speaks the four Operator-specified test lines
+  plus one resolver-refusal line in both emily and sophie, streamed rather
+  than generated-then-played, measured on the packaged native llama.cpp +
+  ONNX + AVAudioEngine path only (any Python-path measurement is exploratory,
+  never acceptance evidence); the license gate (Outputs-clause exposure,
+  commercial-agreement and termination/deletion treatment as separate
+  release gates), the Apache-2.0 decoder distinction, and the native
+  watermarking gap (unresolved pending Neuphonic) are disclosed in the record
   rather than discovered later; and the Operator has heard the output inside
-  the actual running app - not a standalone script - and rendered a listen
-  verdict. No seat may substitute for that verdict (refusals 30/50/63).
-  Real Developer ID signing and the entitlement decisions the XPC helper
-  requires are named as a blocking internal gate this SOW must clear and
-  report on, not a discovered surprise to route around.'
+  the actual running ZEO voice loop - not a standalone script, and not
+  infrastructure completion alone - and rendered a listen verdict. No seat
+  may substitute for that verdict (refusals 30/50/63).'
 restaufwand: 8
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zero-employee
@@ -37,7 +43,16 @@ requested_by: 'Operator directive 2026-09-03: NeuTTS-2E as the local voice-spike
   as a bounded spike, revisit before any real ship"). Reviewed and amended by
   Sparring zas3 at org 190#5530557471 (NeuTTS proposal, 3 amendments) and
   190#5530574305 (substrate design, 2 amendments), both CO-SIGNED WITH
-  AMENDMENTS, all five amendments adopted as binding constraints below.'
+  AMENDMENTS, all five amendments accepted into this charter per the
+  Operator''s explicit confirmation 2026-09-03. That confirmation also
+  refined the signing gate from an open question into a requirement: the
+  Developer ID Application identity for Team ID 4CY8NU24K8 is confirmed
+  available (verified by this seat via `security find-identity`, not merely
+  cited), so this SOW requires migrating from adhoc to that identity rather
+  than treating signing as a possible halt condition. PR #414
+  (codex/zeo-app-local-inference-neutts-brief-20260903) remains the
+  historical architecture proposal and is preserved unedited; these
+  amendments land here, in the charter, not by rewriting the reviewed brief.'
 ---
 
 # SOW-01: ZEO local-inference substrate + NeuTTS-2E voice spike
@@ -69,8 +84,8 @@ ZEO.app
     ├── signed manifests and hashes
     ├── versioning and compatibility
     ├── download / install / remove
-    └── local-only storage; size shown and digest verified BEFORE activation,
-        never after
+    └── local-only storage; size shown and digest verified BEFORE parsing or
+        loading model bytes, never merely before activation
 ```
 
 The inference service runs **out-of-process as a signed XPC helper**,
@@ -92,22 +107,22 @@ isolating model memory pressure and crashes from the SwiftUI process.
 - Current app bundle: **572 KB**. Published DMG: **161,663 bytes (0.15 MB)**.
   Proposed model payload: **613.0 MB exactly** (300.7 MB Q4 backbone +
   312.3 MB int8 decoder, both figures verified against the HuggingFace API by
-  zas3, not estimated). **That is ~1097x the current app bundle and ~4000x the
-  current published download** — zas3's own corrected figure, filed as a
-  self-correction of an earlier "~40x" estimate. This ratio is the reason the
-  model-pack manager exists in this design rather than bundling the models
-  into the app itself; state that reasoning in any implementation report
-  rather than treating the manager as ceremony.
-- Current app has **zero entitlements, no sandbox, `TeamIdentifier=not set`,
-  adhoc signature only**. The XPC helper this SOW charters cannot be
-  authenticated across the process boundary under that signature — see §3.
-- A real Developer ID signing identity now exists outside this app's own
-  history: `Developer ID Application: Rodrigo Rivera (4CY8NU24K8)`,
-  fingerprint `18518F308DBD22D522C9E89E627278C81D5BC754`, confirmed installed
-  and resolvable to one valid code-signing identity (org PR #408 context,
-  2026-09-03). **This does not mean the app is already using it** — verify at
-  implementation time whether this app's build/package scripts have been
-  updated to sign with it, or whether that remains a separate, unstarted step.
+  zas3, not estimated). **That is ~1097x the current app bundle and ~3976x the
+  current published DMG** — zas3's own corrected figure, filed as a
+  self-correction of an earlier "~40x" estimate, and reconfirmed by the
+  Operator as a category change, not a large-but-ordinary increase. **The
+  model-pack manager is therefore mandatory, not optional polish** — this SOW
+  is not accepted without it, and no implementation may treat it as a
+  deferrable nice-to-have.
+- **Signing identity confirmed available, verified directly by this seat, not
+  merely cited**: `security find-identity -v -p codesigning` on this host
+  returns exactly one valid identity —
+  `18518F308DBD22D522C9E89E627278C81D5BC754 "Developer ID Application:
+  Rodrigo Rivera (4CY8NU24K8)"`. **"No Team ID exists" describes the
+  current app BYTES, not the available capability** — the identity exists;
+  the app and helper simply do not yet carry it. This SOW requires closing
+  that gap, not merely checking whether it's possible — see §3, now a
+  migration requirement rather than a conditional halt.
 
 ## 2. Scope
 
@@ -141,9 +156,13 @@ delivery, per the Operator's own scoping.
   the helper can make its intended security claims.
 - **Model-pack manager**: signed manifests, hashes, versioning/compatibility,
   download/install/remove, local-only storage. **Digest verified BEFORE
-  activation, never after** — zas3 named this the strongest line in the
-  original proposal and it is binding, not aspirational: a corrupted or
-  substituted model that has already loaded has already run.
+  parsing or loading the model bytes — not merely before "activation."**
+  zas3 named this the strongest line in the original proposal, and the
+  Operator sharpened it further: activation is not the earliest point of
+  risk. A malformed or maliciously crafted file can exploit a parser before
+  any activation step runs at all, so the digest check must gate the very
+  first read of the bytes into any parsing/loading code path, not a later
+  "turn this on" step.
 - **Separate sessions, queues, memory budgets, and cancellation for TTS vs.
   reasoning** — reserve this shape in the session-management code even though
   no reasoning model is implemented in this SOW. Do not let TTS and a future
@@ -167,49 +186,76 @@ and governance around a hollow voice loop). The substrate is justified by
 what it lets ZEO speak; do not let it become interesting to build for its own
 sake.
 
-## 3. THE SIGNING GATE — an expected internal blocker, not a discovered one
+## 3. THE SIGNING GATE — now a required migration, not a conditional halt
 
-Per the Operator's explicit choice to charter the full substrate now rather
-than sequence signing ahead of it, this section names what that choice
-actually costs, so the implementing stream halts and reports rather than
-either stalling silently or shipping something that only looks signed.
+**Refined by the Operator, 2026-09-03, after this seat verified the premise
+independently:** the earlier framing of this section treated signing as a
+possible blocker to discover and report. That is now corrected. **"No Team ID
+exists" describes the current app's bytes, not the available capability.** A
+real Developer ID Application identity is confirmed present —
+`security find-identity -v -p codesigning` returns exactly one valid
+identity, `18518F308DBD22D522C9E89E627278C81D5BC754 "Developer ID
+Application: Rodrigo Rivera (4CY8NU24K8)"` — verified directly by this seat,
+not taken on report. **The gap is that the packaged app and XPC helper do not
+yet carry it, not that it doesn't exist.**
 
-zas3's finding, binding: **"the Apple Developer activation that doctrine
-correctly says does not block build-and-test DOES block this architecture."**
-The prior standing law — ad-hoc signing is sufficient, notarization is not on
-the critical path — was true for a local voice-presentation POC and **stops
-being true for this SOW**, for three concrete reasons:
+**This SOW therefore REQUIRES, not merely investigates:**
+
+1. **Migrate app and helper signing from adhoc to the Developer ID
+   Application identity** (Team ID `4CY8NU24K8`), updating
+   `package-release.sh` / `build-playground.sh` (or their successors) to sign
+   with that identity rather than `codesign --sign -`.
+2. **Enable hardened runtime** on both the main app and the XPC helper —
+   required for notarization and for `llama.cpp`'s JIT/executable-memory
+   operations to be correctly entitled rather than silently working by
+   accident in a debug-only configuration.
+3. **Validate the XPC helper through its signed designated requirement** —
+   not just "it has a signature," but a `SecRequirement`/designated-requirement
+   check on the connecting peer that actually asserts the Team ID and would
+   reject an impostor helper. Demonstrate this rejects a deliberately
+   mis-signed or unsigned helper binary, not merely that it accepts the real
+   one — the same "show it refusing something" standard that governs the
+   model-pack digest gate below.
+4. **`codesign --verify --deep --strict` must pass** on the packaged app —
+   this is the exact check that caught the playtest.2 resource-seal defect;
+   it applies here with the same weight.
+5. **Notarize and staple.** If Apple's notarization access is not yet
+   available in this environment (API key, App Store Connect access, etc.),
+   the implementing stream must **label this clearly as the specific missing
+   credential** rather than skip the step silently or substitute adhoc
+   signing and describe it as equivalent. This is the one sub-step that may
+   still legitimately halt and report, because notarization requires an
+   external credential this SOW cannot itself provision.
+6. **Verify Gatekeeper acceptance on a clean-Mac-equivalent install path** —
+   download the packaged artifact fresh (not run in place from the build
+   directory) and confirm it does not return the "damaged" verdict
+   (playtest.2's defect) and, once notarized, does not require the
+   right-click-Open workaround either.
+
+**These six items — Developer ID signing, hardened runtime, helper
+authentication via designated requirement, `--verify --deep --strict`,
+notarization/stapling, and clean-install Gatekeeper verification — are now
+explicitly ON THE CRITICAL PATH for this SOW.** They are not a follow-on and
+not optional polish. The three underlying reasons this matters are unchanged
+from the original finding and remain true:
 
 1. **XPC helpers require a real signing identity to be validated across the
-   process boundary.** Ad-hoc signing has no Team ID to pin; `SecCode`
-   requirement checks on the connecting peer have nothing durable to assert.
-   A "signed XPC helper" under ad-hoc signing is a helper that cannot
-   actually be authenticated — the word "signed" would be doing no real work.
-2. **Embedding `llama.cpp` interacts with the hardened runtime.** If the app
-   hardens for notarization, JIT-capable code may need
-   `com.apple.security.cs.allow-jit` or related memory entitlements. This
-   must be settled before the helper is written, not discovered at
-   notarization time.
-3. **Downloading model packs from a sandboxed app needs a network
-   entitlement**, and adding network egress capability changes the
-   no-network property the existing test suite currently enforces as a
-   guard. That guard's meaning changes the day this ships; the test suite
-   must be updated deliberately, not left asserting a claim that stopped
-   being true.
+   process boundary** — this is precisely what item 3 above now requires
+   demonstrating, not merely asserting.
+2. **Embedding `llama.cpp` interacts with the hardened runtime** — item 2
+   above requires this be enabled and correctly entitled from the start.
+3. **Downloading model packs needs a network entitlement**, which changes the
+   no-network property the existing test suite enforces as a guard — that
+   guard must be updated deliberately (§6) once sandboxing/entitlements are
+   in place, not left asserting a claim that stopped being true.
 
-**The Developer ID identity named in §1 may resolve some of this** — verify
-at implementation start whether it is sufficient for XPC helper signing and
-the entitlements above, or whether it only covers Developer ID Application
-signing for direct distribution and a separate step is still needed for XPC
-trust. Do not assume; check.
-
-**Required halt condition:** if the implementing stream reaches a point where
-XPC helper signing, hardened-runtime entitlements, or model-pack network
-entitlements cannot be resolved with what's currently available, it must
-**stop and report the specific blocker** rather than building an
-unauthenticated substitute and calling it done. A substrate whose "signed"
-claims don't hold is worse than no substrate — it is a false security
-property that a future seat may trust.
+**Remaining, narrower halt condition:** only a missing *external credential*
+for notarization (not signing identity, not entitlement design, not
+engineering difficulty) is grounds to stop and report rather than complete
+this section. If the implementing stream finds itself blocked on anything
+other than that specific external credential, it should treat the blocker as
+solvable engineering work within this SOW's scope, not as grounds to skip
+the gate.
 
 ## 4. THE LICENSE GATE — bounded spike now, hard gate before production
 
@@ -307,12 +353,13 @@ the near-miss on PR #45's retrieval-vs-presentation framing).
 - The XPC helper is genuinely out-of-process and isolates the main app from
   model crashes/OOM — demonstrated, not asserted (e.g. kill the helper
   process and confirm the SwiftUI app survives).
-- Model-pack manager shows size and verifies digest before activation on
-  every path — verified by attempting activation of a deliberately corrupted
-  or mismatched-digest pack and confirming it refuses. A verification gate
-  that has never been shown to refuse is a permanent success report — the
-  same standard zem6's fleet-wide finding on brief 48 applied to CI, applied
-  here to model integrity.
+- Model-pack manager shows size and verifies digest **before any byte of the
+  model is parsed or loaded**, on every path — verified by attempting to load
+  a deliberately corrupted or mismatched-digest pack and confirming it
+  refuses before any parsing occurs, not merely before a later activation
+  toggle. A verification gate that has never been shown to refuse is a
+  permanent success report — the same standard zem6's fleet-wide finding on
+  brief 48 applied to CI, applied here to model integrity.
 - No network call occurs except the explicit, disclosed model-pack download
   path — the existing no-network test guard must be updated to assert this
   precisely (network permitted ONLY for that path, still refused everywhere
@@ -331,6 +378,18 @@ the near-miss on PR #45's retrieval-vs-presentation framing).
   products can also ship, and neither should become a permanent identity
   from this spike alone (§4, and the Operator's own stated destination is a
   commissioned actor).
+
+**The substrate is accepted only through the working ZEO voice loop —
+infrastructure completion alone is not product completion.** A stream that
+reports "the XPC helper is signed and validated, the model-pack manager
+verifies digests correctly, notarization passes" has reported real,
+necessary, and verifiable progress — but has not reported an accepted SOW.
+This is the same lesson this program already paid for once, in a different
+layer: a rigorously verified prototype that does not do the thing a person
+actually wants is not the goal, however sound its mechanics. This SOW closes
+only when the Operator has heard NeuTTS speak, inside the running app,
+through the real substrate — not when every mechanical gate in §6 is green
+and the substrate merely stands ready to be heard.
 
 ## 7. Non-goals, named so this SOW's PASS cannot be over-read later
 
