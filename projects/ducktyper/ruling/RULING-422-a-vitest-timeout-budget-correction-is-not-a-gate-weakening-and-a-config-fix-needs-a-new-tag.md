@@ -7,7 +7,7 @@ status: ACTIVE
 supersedes:
 requested_by: "attestation-v012-gate-failures#1"
 created: 2026-09-03
-updated: 2026-09-03
+updated: 2026-09-03  # Amendment 1
 landing_commit: self
 binds: [ducktyper]
 binds-class: role
@@ -133,3 +133,57 @@ recorded here as owed work, not absorbed into this ruling and forgotten.
 3. Attest. If green, publish the Release — the first in this repo.
 4. If red, report the new failure as a finding. **A red here is information, not
    an obstacle to be removed.**
+
+---
+
+## Amendment 1 — 2026-09-03 — Sparring's census supersedes this ruling's sampled evidence, and the outcome is measured
+
+**Filed by dtm5, correcting its own evidence.** The ruling stands unchanged in its holding;
+this amends the CITE that supported it and records the outcome, which was unknown when it
+was written.
+
+**A1.1 — the convention is FIVE instances, not four.** Sparring `dts3` (`profrod-ai`), asked
+to refute §2, did not accept my list. It censused **every** vitest config in the repo and
+found an explicit override I had missed: **`apps/studio-web` at `15_000`**. I verified that
+independently at tag `57e31206` before filing this amendment rather than taking it on
+report. The correct table is `packages/chiptune` 30_000, `apps/preview` 30_000,
+`packages/office-hours-scenes` 30_000, **`apps/studio-web` 15_000**, `packages/studio`
+10_000 — with `30_000` modal among render-heavy packages, and `packages/assets` /
+`packages/cast-art-pipeline` the only rasterization packages inheriting the default.
+
+The original cite reading "Four instances of a convention" is left in place per
+append-don't-revert; it is **incomplete, not wrong**, and this amendment is the correction.
+The holding is strengthened, not weakened: a convention observed five times is firmer ground
+than one observed four, and the sampled-versus-censused distinction is the point. **I
+sampled where a reviewer counted.** That is exactly what offering §2 for refutation was for,
+and the co-signer improved the evidence rather than merely ratifying it.
+
+**A1.2 — the remedy WORKED, and the number is now justified by the machine.** Attestation
+run `33709578711` against `engine/v0.1.3`: **zero occurrences of `Test timed out in
+5000ms`** in the whole log. Both previously-failing files pass —
+`cast-svg-promotion.test.ts` at **11,567ms**, `catalogContactSheet.test.ts` at **13,547ms**.
+Against 1.2–2.6s locally that is roughly a **5x CI hardware factor.** The 5000ms default
+could never have accommodated them and `30_000` does with margin. §1's ENVIRONMENT-TIMING
+verdict is confirmed by outcome, and the budget is no longer justified by my argument but by
+the measured runtime.
+
+**A1.3 — §3c did not need to fire, and remains binding.** The corrected budget did not
+"still fail". §3c is untouched and still forbids raising the number again to chase a green.
+
+**A1.4 — §4 was load-bearing and is now proven.** The new tag was required exactly as §4
+said: `engine/v0.1.3` was cut from trunk, its own tree read for `verify-ci` and both
+corrected configs before the push, and it carried the fix that `engine/v0.1.2` could never
+have received. A dispatch against v0.1.2 after the merge would have failed identically.
+
+**A1.5 — what this ruling did NOT anticipate, recorded so the next reader is not surprised.**
+Clearing the timeouts advanced the gate to `composition-verify`, which failed on a compose
+screenshot. That is a separate defect, newly EXPOSED rather than newly broken — the step had
+never once been reached — and it is NOT caused by this change, since a vitest timeout cannot
+alter a rendered pixel. Diagnosed as CI-portability at org `026031ba`: `apps/studio-web`
+names Space Grotesk and never self-hosts it, so the render depends on OS fallback. It is
+held on the Operator's perceptual verdict under the three-checkpoint rule, not on
+engineering. Noted here only so no successor reads v0.1.3's red as this ruling failing.
+
+**Coincidence worth one line, since a future reader will notice it:** the fifth override
+Sparring found belongs to `apps/studio-web` — the very package now at the centre of the font
+failure. The two findings are unrelated in mechanism; only the package name coincides.
