@@ -40,6 +40,11 @@ ledger:
     commit: self
     check: "internal/organization/{organization.go,work.go,organization_test.go,work_test.go} confirmed present at zero-employee main c0732cea. This charter's lease explicitly excludes this path per brief 51 §3's own instruction ('must not touch the held runtime identity fence in internal/organization/** before RIM0 disposes that fence') and §8's negative list."
     gate: "find internal/organization -- confirms the fenced path exists and is named, not merely referenced"
+  - claim: brief-53-54-ROT0-read-in-full-and-confirmed-not-widening-this-charter
+    state: FINDING
+    commit: self
+    check: "Read brief 53 (projects/zero-employee/briefs/53-...md) and brief 54 (projects/zero-employee/briefs/54-...md) in full from org PR #405's branch, prompted by a live report that brief 54 found two more orphans (dtm1, dts2) and a new duplicate-poller class (zep4, two concurrent pollers) beyond the three this charter originally cited. Brief 53 section 13 states explicitly: 'Implementation: NOT AUTHORIZED by this brief... Existing T0-R0 and RIM0 sequence: unchanged.' Brief 54 amends brief 53 (ROT0's BindingActivityLease/ORPHANED-DUPLICATE-UNMANAGED object model, probes 29-40), not brief 51 -- this charter's actual spec. Conclusion: this charter's scope (brief 51's 14 probes, brief 51's receipts) is unchanged; only section 5's known-bad-fixture evidence is updated to include the two new orphans and the zep4 duplicate, per brief 54 section 3's own instruction that production orphans are captured as T0-R0 fixture evidence, not reconciled by T0-R0 itself."
+    gate: "grep -n 'NOT AUTHORIZED' brief 53; grep -n 'must consume this evidence before RIM0' brief 54 section 6 -- both read directly, not paraphrased"
 ---
 
 # CHARTER — watchdog-t0-orgchart-stage-a SOW-05: T0-R0 rotation cleanup and refusal fixture
@@ -165,14 +170,45 @@ pollers; the complete numbered probe result set; the negative-authority test
 result; model-call count for the unchanged-state fixture; and an explicit
 statement that no foreign session, poller, schedule or socket was mutated.
 
-**Live fixtures available, not synthetic:** Sparring `zes7`'s PR #403 review found
-three currently-live orphaned pollers (`zes2` pid 99151, `zes3` pid 43727, `zep3` pid
-44071) beyond the original `sas4` incident. Brief 51 §6.14 wants a known-bad control;
-these are real ones. **The stream does not terminate them** — brief 51 §8 forbids
-"killing a Claude process to make the symptom disappear" and detection is not
-authority; these belong to other lineages. The stream may OBSERVE and cite them as
-evidence (their existence, their handle/PID pairing, their released-but-live status)
-without touching them, exactly as `zes7` itself declined to sweep `zep3`'s poller.
+**Live fixtures available, not synthetic — updated per Principal brief 54's live
+census (PR #405, read in full before this rev), amending brief 53's ROT0
+architecture, not brief 51.** Sparring `zes7`'s PR #403 review found three
+released-and-live orphaned pollers (`zes2` pid 99151, `zes3` pid 43727, `zep3`
+pid 44071). Principal's own independent re-census at PR #405 corroborates those
+three and adds two more cross-project orphans (`dtm1` poller pid 32504, `dts2`
+poller pid 29360) plus a **new defect class this charter's original rev did not
+name: duplicate activity** — `zep4`, an ACTIVE (not released) binding, running
+two concurrent pollers (pids 57394 and 24260) for what should be one singleton
+duty.
+
+**Scope discipline, stated explicitly because brief 54 could be misread as
+widening this charter:** brief 54 amends brief 53 (ROT0 — the `BindingActivityLease`
+object model, `ORPHANED`/`DUPLICATE`/`UNMANAGED` states, probes 29-40). Brief 53
+§13 is explicit: *"Implementation: NOT AUTHORIZED by this brief... Existing T0-R0
+and RIM0 sequence: unchanged."* This charter does NOT adopt brief 54's object
+model, states, or additional probes — that is ROT0's scope, sequenced after
+RIM0/2D-II/2D-III/Units 4-7, still `SPARRING_REVIEW_REQUESTED`, not this stream's
+job. **What DOES carry over now:** the five orphans and the zep4 duplicate are
+real, present-tense evidence available to brief 51 §6.14's own known-bad-control
+requirement (T0-R0's OWN acceptance floor, unchanged, 14 probes, not 40) — a
+same-process rotation reproduction is stronger evidence when it can point at
+live examples of exactly the defect class it closes. **The stream does not
+terminate any of the five, or touch zep4's pollers** — brief 51 §8 forbids
+"killing a Claude process to make the symptom disappear," detection is not
+authority, and per brief 54's own §6 disposition these five/one are `DETECTED`,
+not `AUTHORIZED_FOR_TERMINATION`. The stream may OBSERVE and cite all of them as
+evidence without touching any, exactly as `zes7` itself declined to sweep
+`zep3`'s poller and as Principal declined to sweep any of the five.
+
+**One item explicitly deferred, not silently dropped:** brief 54 §6 states T0-R0
+"must consume this evidence before RIM0" — read narrowly, that obligation is
+satisfied by capturing the five-orphan/one-duplicate census as durable fixture
+evidence in this stream's closing SOW (per brief 54 §3's own instruction: *"Once
+their commands, registry classifications... are captured in a durable T0-R0
+fixture, the authorized cleanup owner should reconcile them"*), not by
+implementing ROT0's reconciliation machinery inside T0-R0. If Sparring disagrees
+with this reading, that is exactly the kind of judgment call this charter is
+being returned for review before an implementation clock starts.
 
 ## 6. What this charter explicitly does not authorize (brief 51 §8, unchanged)
 
