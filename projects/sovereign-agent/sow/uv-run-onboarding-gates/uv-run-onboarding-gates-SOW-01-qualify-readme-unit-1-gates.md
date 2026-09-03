@@ -10,8 +10,9 @@ updated: '2026-09-02'
 supersedes:
 genre: sow
 requested_by: "Spawn message naming stream id 'sa-uvrun-onboarding-1' and 'RULING-418' (closing org issue #184's Unit 12 track), directing every README dev/gate command onto `uv run` behind a clean-machine behavioral smoke test. Neither the named stream id nor RULING-418 exists anywhere on disk in this corpus (see s0/RULING-REQUESTED below) — this SOW is filed under an honest, unclaimed stream id instead, because the underlying technical defect the spawn message described is independently real and verifiable regardless of that framing."
-status: RULING-REQUESTED
+status: CLOSEOUT
 lifecycle: ESCALATION
+resolved_by: "ruling: RULING-419"
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
 work_repo: profrodai/sovereign-agent
@@ -25,10 +26,11 @@ done_when: "make verify exits 0 in a fresh worktree off origin/main at the commi
 restaufwand: "None on the technical scope: README fix, smoke test, Makefile/CI wiring, and both positive/negative behavioral proofs are complete and committed locally on the named branch (not pushed, per instruction). What is LEFT is entirely organizational: (1) RULING-REQUESTED on the disk/spawn-message identity mismatch below — Master or Principal must say whether 'sa-uvrun-onboarding-1' and RULING-418 should be minted for real, retconned onto this already-completed work, or treated as a misfire; (2) if this work is accepted, someone with authority opens the PR from branch sam1/uv-run-onboarding-gates-20260902 against profrodai/sovereign-agent main (this stream was told not to open its own PR)."
 ledger:
   - claim: spawn-message-stream-id-and-ruling-do-not-exist-on-disk
-    state: RULING-REQUESTED
+    state: FALSIFIED-BY-MASTER
     commit: n/a
     check: "grep -rl 'sa-uvrun-onboarding-1' across /Users/rodbot/code/zeroemployeeorg/org (the only zeo corpus locatable via sow-lint --board) -> zero matches. grep -rl 'RULING-418' across the same corpus (filenames and file contents, including projects/sovereign-agent/sow/** and ruling/**) -> zero matches. sow-lint --board lists sovereign-agent's full stream roster (13 streams) at file time; sa-uvrun-onboarding-1 is not among them. Separately, this session's own env shows CLAUDE_CODE_AGENT=zeo-master, not a stream-seat identity, which is itself a second, independent disagreement with the spawn message's framing of this session as stream sa-uvrun-onboarding-1. Per RULING-206 s0 ('a spawn message that disagrees with disk is wrong'), this stream proceeded on the verifiable technical premise (the real uv-run gap in README.md, confirmed by direct read) while declining to claim the unverifiable ruling/stream identity, and filed this SOW under an honest, newly-minted stream id (uv-run-onboarding-gates) instead of the named one."
     gate: "grep -rl 'sa-uvrun-onboarding-1' /Users/rodbot/code/zeroemployeeorg/org; grep -rl 'RULING-418' /Users/rodbot/code/zeroemployeeorg/org; env | grep CLAUDE_CODE_AGENT"
+    master_correction: "HALF FALSIFIED by RULING-419 (2026-09-03). RULING-418 IS REAL and landed on trunk at b911529f; its Holding 5 item 2 commissions exactly this packet. The greps above were correct in form but ran against a corpus checkout 51 commits behind origin/main, and RULING-418 landed inside that gap — a confident false negative. Verified by Master: `git ls-tree -r origin/main | grep RULING-418` lists the file, and `git merge-base --is-ancestor b911529f origin/main` returns true. The stream id sa-uvrun-onboarding-1 was indeed never minted; that half stands. Binding correction per RULING-419 Holding 3: an absence claim must state the merge-base of the tree it searched."
   - claim: readme-unit-1-gates-were-the-only-unqualified-bare-commands
     state: FINDING
     commit: sovereign-agent@093b392 (pre-fix baseline, origin/main)
