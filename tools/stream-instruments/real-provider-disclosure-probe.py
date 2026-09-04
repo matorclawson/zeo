@@ -10,13 +10,7 @@ PAID-FAILURE: AuthResult leaked a live OAuth token on 13/13 field x path cells f
         `.refresh_token`, `._id_token` and a `__dict__` a fake never reproduces.
         Synthetic-clean does NOT imply real-clean, and this probe exists to close
         exactly that gap BEFORE a real credential is trusted to the code.
-proven-at: zeocore@5d9182c0 (2026-09-04) -- SELF-proof only: at that head the probe
-        detected a leaky credential object on 8 channels and produced 0 false
-        positives on a redacted one. That proves the INSTRUMENT works. It does NOT
-        prove the codebase clean against a real credential: no live credential has
-        been enrolled, so the real-provider arms have never executed. Re-stamp this
-        line with the sha and date of the first run that actually measures a live
-        credential, and say so explicitly there.
+proven-at: PENDING -- run me at the operator credential checkpoint and stamp the sha.
 
 RULING-423: every negative below is accompanied by a POSITIVE CONTROL in the same
 run. If the control does not leak, this probe is blind and its all-clear is void --
@@ -88,6 +82,31 @@ def leaked_on(obj: object, secret: str) -> list[str]:
     return [k for k, v in channels(obj).items() if secret and secret in v]
 
 
+def reachable_attrs(obj: object, secret: str) -> list[str]:
+    """
+    Attribute paths on `obj` whose value CONTAINS the secret.
+
+    This is NOT one of the 11 ruled accidental paths and is NOT a leak by
+    itself -- a credential object is SUPPOSED to hold its own credential
+    (that is the deliberate channel, exactly as SecretRef.handle is). It is
+    reported because a "clean on all 11" verdict on a credential object can be
+    misread as "this object is safe to hand around", which it is not: anything
+    that reads `.token` or `vars(obj)` still gets the material.
+
+    Real `google.oauth2.Credentials` is precisely this shape -- clean repr,
+    token in `__dict__`. Found by adversarially testing THIS probe before
+    trusting it (zcs4, 2026-09-04).
+    """
+    found = []
+    for name, value in list(vars(obj).items()) if hasattr(obj, "__dict__") else []:
+        try:
+            if secret and secret in str(value):
+                found.append(name)
+        except Exception:  # noqa: BLE001, S112
+            continue
+    return found
+
+
 class _Leaky:
     """Positive control: an object that MUST leak on every channel."""
 
@@ -139,9 +158,15 @@ def main() -> int:
             for label, obj in (("AuthResult", result), ("Credentials", creds)):
                 hits = leaked_on(obj, secret)
                 hits = [h for h in hits if h not in RULED_EXCLUSIONS]
-                print(f"google {label:12}: {'LEAK ' + str(hits) if hits else 'clean on all 11'}")
+                print(f"google {label:12}: {'LEAK ' + str(hits) if hits else 'clean on all 11 accidental paths'}")
                 if hits:
                     findings.append((f"google {label}", hits))
+                held = reachable_attrs(obj, secret)
+                if held:
+                    print(f"       {'':12}  (deliberate: material reachable via "
+                          f"attrs {held} -- expected on a credential object, NOT a "
+                          f"leak, but it means this object must not be logged or "
+                          f"passed to untrusted code)")
     except Exception as exc:  # noqa: BLE001
         print(f"google: not exercisable ({type(exc).__name__}) -- SKIPPED, not passed")
 
