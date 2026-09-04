@@ -1,0 +1,252 @@
+schema: zeo.rotation-safety-assessment-batch/v1
+batch_id: frab_ducktyper_20260904T113258Z
+organization_id: zeroemployeeorg
+project_id: ducktyper
+assessment_state: HELD_PENDING_SCHEMA_REVIEW
+observed_at: '2026-09-04T11:32:58Z'
+principal:
+  seat_id: principal-ducktyper
+  handle: dtp1
+  binding_id: null
+  lease_epoch: null
+  evidence: >-
+    Issue #182 renders dtp1 ACTIVE but its binding remains '(owed by its next filing)';
+    this batch does not invent a binding or epoch.
+request_message_id: msg_f548c353-b29e-4cc6-8033-a3ba1541a963
+supersedes_response_to: msg_0c262b02-7131-4c5e-af3d-cba86d51f124
+policy_refs:
+  - >-
+    projects/zero-employee/briefs/63-principal-fleet-seat-rotation-safety-preflight-and-dogfood-checklist-2026-09-04.md
+    at org PR #438 head 190f1fdae0ddf8decff518893d3ea14ecf1f62cc
+  - >-
+    projects/zero-employee/briefs/64-principal-rotation-control-supersession-race-and-pre-effect-freshness-amendment-2026-09-04.md
+    at org PR #438 head 190f1fdae0ddf8decff518893d3ea14ecf1f62cc
+  - >-
+    projects/zero-employee/briefs/65-principal-fleet-seat-rotation-operating-runbook-2026-09-04.md
+    at org PR #438 head 190f1fdae0ddf8decff518893d3ea14ecf1f62cc; exact-head review pending
+canonical_seat_census:
+  expected_rows: 2
+  occupied_rows: 2
+  vacancy_rows: 0
+  seats:
+    - master-ducktyper
+    - sparring-ducktyper
+snapshot:
+  registry_cutoff: 'issue #182 record 5534169567 at 2026-09-04T01:01:58Z'
+  message_cutoff: 'issue #222 record 5539722143 at 2026-09-04T11:22:26Z'
+  project_message_cutoff: 'issue #412 record 5539179316 at 2026-09-04T10:31:12Z'
+  cutoff_verified_by: >-
+    GitHub REST issue-comments endpoint via gh api --paginate --slurp; arrays flattened;
+    record IDs checked unique; first/last records recorded; known-bad per_page=1 sort=created
+    direction=desc reproduced record 5486709628 from 2026-09-01 and missed the effective
+    correction; full issue #222 pagination found the original request at record 5539455324
+    and the superseding correction as the final record 5539722143.
+  page_count: 2
+  record_count: 153
+  final_record_id: 5539722143
+  project_page_count: 1
+  project_record_count: 36
+  project_final_record_id: 5539179316
+  registry_page_count: 2
+  registry_record_count: 126
+  registry_final_record_id: 5534169567
+  org_head: 82e3768fa0c06d3f087e7a06bc8601a8130a516b
+  work_heads:
+    - 'ducktyper main fd9ffe3dfe2095c53433464fcd82eeb9db62df4a'
+    - 'ducktyper PR #126 head 3131663a3bdbadd90bcefd510ea16969cab43c9b'
+    - 'org PR #430 head 48344fbb0ecfc13f37baf7a4d3fe73f74ae31f18'
+    - 'org PR #437 head 8f9fbf125e22b85baf5d7b02a6930ddf37027b5b'
+    - 'dts4 remote branch head fd6f9cb82e5d7ebce6f8a262cd605473d1b1af16'
+rows:
+  - seat_kind: MASTER
+    seat_id: master-ducktyper
+    handle: dtm6
+    binding_id: master-ducktyper-dtm6-20260903-1655
+    lease_epoch: null
+    occupancy_state: OCCUPIED
+    checks:
+      occupancy_exact:
+        status: UNKNOWN
+        evidence: >-
+          Issue #182 record 5529141484 declares the stable seat, handle, binding, provider,
+          subject and ACTIVE state, but the journal schema carries no lease epoch.
+      endpoint_exact:
+        status: UNKNOWN
+        evidence: >-
+          zeo relay status --json returned zero instances. Provider census exposes one busy
+          ducktyper cwd but no admitted binding or epoch mapping; cwd is not identity.
+      provider_idle_or_safe_boundary:
+        status: UNKNOWN
+        evidence: >-
+          No exact endpoint exists from which to prove dtm6 idle or at a declared safe turn boundary.
+      irreversible_effect_clear:
+        status: FAIL
+        evidence: >-
+          The Operator-approved v0.1.4 release lane is active: org PR #430 awaits final disposition,
+          font-pins/v1 is unpublished, DuckTyper PR #126 is DRAFT, and the engine release publication
+          sequence is intentionally unresolved.
+      durable_work_complete:
+        status: UNKNOWN
+        evidence: >-
+          Known dtm6 design work is remote at org PR #430 head
+          48344fbb0ecfc13f37baf7a4d3fe73f74ae31f18, but no exact provider binding or complete
+          binding-owned work inventory proves that this is all current work.
+      dirty_work_attributed:
+        status: UNKNOWN
+        evidence: >-
+          Every inspected DuckTyper release/Principal worktree and the inspected dts4 org worktrees
+          were clean, but no workspace registry maps every provider task or filesystem path to dtm6.
+      message_inbox_current:
+        status: PASS
+        evidence: >-
+          Issue #222 was paginated to exhaustion: 2 pages, 153 unique records, zero duplicates;
+          final record 5539722143 is the effective correction. Issue #412 was also exhausted:
+          1 page, 36 unique records, final record 5539179316.
+      peer_continuity_present:
+        status: PASS
+        evidence: >-
+          Issue #182 record 5529872223 renders dts4 ACTIVE as DuckTyper Sparring while dtm6 remains occupied.
+      successor_provisioning_proven:
+        status: UNKNOWN
+        evidence: >-
+          No admitted exact-session fresh-launch, delivery and termination conformance receipt exists;
+          claude agents enumeration alone is diagnostic.
+      binding_activity_inventory_complete:
+        status: UNKNOWN
+        evidence: >-
+          zeo workspace list returned an empty registry and relay status returned zero instances;
+          schedules, pollers, routes, sockets and provider tasks are not bound to dtm6 plus epoch.
+      cleanup_capability_proven:
+        status: UNKNOWN
+        evidence: >-
+          No receipt proves cleanup can target only dtm6-and-epoch-owned activity while preserving
+          foreign and unmanaged resources.
+      rotation_token_available:
+        status: UNKNOWN
+        evidence: >-
+          No implemented host-wide token owner or acquisition receipt is present; a queue entry is not a token.
+      instruction_stream_current:
+        status: PASS
+        evidence: >-
+          Exhaustive issue #222 retrieval shows msg_f548c353-b29e-4cc6-8033-a3ba1541a963
+          as the final server record and as a CORRECTION superseding msg_0c262b02-7131-4c5e-af3d-cba86d51f124.
+      supersession_fence_supported:
+        status: FAIL
+        evidence: >-
+          Repository search finds InstructionEffectFence only in briefs 64 and 65; no executable
+          pre-effect controller or acceptance fixture is present.
+    result: HOLD_UNSAFE
+    refusal_codes:
+      - LEASE_EPOCH_UNAVAILABLE
+      - ENDPOINT_UNMAPPED
+      - PROVIDER_BOUNDARY_UNPROVEN
+      - ACTIVE_IRREVERSIBLE_RELEASE_LANE
+      - DURABILITY_INVENTORY_INCOMPLETE
+      - DIRTY_OWNERSHIP_INCOMPLETE
+      - SUCCESSOR_PROVISIONING_UNPROVEN
+      - BINDING_ACTIVITY_INVENTORY_INCOMPLETE
+      - CLEANUP_CAPABILITY_UNPROVEN
+      - ROTATION_TOKEN_UNAVAILABLE
+      - SUPERSESSION_FENCE_UNIMPLEMENTED
+      - SCHEMA_REVIEW_PENDING
+    required_next_action: >-
+      Complete or explicitly place the v0.1.4 release lane at a durable resting boundary,
+      then re-run this row from fresh ground; no handover preparation is authorized.
+  - seat_kind: SPARRING
+    seat_id: sparring-ducktyper
+    handle: dts4
+    binding_id: sparring-ducktyper-dts4-20260903-1654
+    lease_epoch: null
+    occupancy_state: OCCUPIED
+    checks:
+      occupancy_exact:
+        status: UNKNOWN
+        evidence: >-
+          Issue #182 record 5529872223 declares the stable seat, handle, binding, provider,
+          account subject and ACTIVE state, but the journal schema carries no lease epoch.
+      endpoint_exact:
+        status: UNKNOWN
+        evidence: >-
+          zeo relay status --json returned zero instances. The busy ducktyper provider session
+          cannot be assigned to dts4 from cwd, process ID, recency or name.
+      provider_idle_or_safe_boundary:
+        status: UNKNOWN
+        evidence: >-
+          The only visible DuckTyper provider session reports busy and has no admitted dts4 binding receipt.
+      irreversible_effect_clear:
+        status: UNKNOWN
+        evidence: >-
+          dts4 has requested reviews on org PRs #430 and #437 and DuckTyper PR #126; no exact
+          provider mapping proves whether a review or other effect is currently in flight.
+      durable_work_complete:
+        status: UNKNOWN
+        evidence: >-
+          The current remote dts4 branch is preserved at
+          fd6f9cb82e5d7ebce6f8a262cd605473d1b1af16, but it has no PR and no complete
+          binding-owned inventory proves that it contains every current obligation.
+      dirty_work_attributed:
+        status: UNKNOWN
+        evidence: >-
+          The inspected dts4 worktree is clean, though behind its remote head; no workspace registry
+          maps every provider task or path to dts4 and its missing epoch.
+      message_inbox_current:
+        status: PASS
+        evidence: >-
+          Issue #222 and project issue #412 were both paginated to exhaustion with unique record IDs
+          and explicit final records; no preview, tail or per_page=1 result was trusted.
+      peer_continuity_present:
+        status: PASS
+        evidence: >-
+          Issue #182 record 5529141484 renders dtm6 ACTIVE as DuckTyper Master while dts4 remains occupied.
+      successor_provisioning_proven:
+        status: UNKNOWN
+        evidence: >-
+          No admitted exact-session fresh-launch, delivery and termination conformance receipt exists.
+      binding_activity_inventory_complete:
+        status: UNKNOWN
+        evidence: >-
+          No activity-lease registry attributes schedules, pollers, routes, sockets, workspaces and
+          provider tasks to dts4 plus epoch.
+      cleanup_capability_proven:
+        status: UNKNOWN
+        evidence: >-
+          No exact-owned cleanup receipt proves foreign and unmanaged resources would remain untouched.
+      rotation_token_available:
+        status: UNKNOWN
+        evidence: >-
+          No implemented host-wide token owner or acquisition receipt exists.
+      instruction_stream_current:
+        status: PASS
+        evidence: >-
+          Full issue #222 pagination establishes the corrected request as the final effective control message.
+      supersession_fence_supported:
+        status: FAIL
+        evidence: >-
+          InstructionEffectFence is documented but not executable; a running provider turn cannot
+          mechanically revalidate the effective message before every effect.
+    result: HOLD_UNSAFE
+    refusal_codes:
+      - LEASE_EPOCH_UNAVAILABLE
+      - ENDPOINT_UNMAPPED
+      - PROVIDER_BOUNDARY_UNPROVEN
+      - IRREVERSIBLE_EFFECT_STATE_UNKNOWN
+      - DURABILITY_INVENTORY_INCOMPLETE
+      - DIRTY_OWNERSHIP_INCOMPLETE
+      - SUCCESSOR_PROVISIONING_UNPROVEN
+      - BINDING_ACTIVITY_INVENTORY_INCOMPLETE
+      - CLEANUP_CAPABILITY_UNPROVEN
+      - ROTATION_TOKEN_UNAVAILABLE
+      - SUPERSESSION_FENCE_UNIMPLEMENTED
+      - SCHEMA_REVIEW_PENDING
+    required_next_action: >-
+      Register dts4's exact binding-to-provider endpoint and lease epoch, then re-run this row;
+      no handover preparation is authorized.
+project_result: HOLD_UNSAFE
+derived_by: conjunctive_all_rows
+derivation: >-
+  dtm6 and dts4 are HOLD_UNSAFE; no row is PREFLIGHT_PASS,
+  so the project cannot advance beyond SAFE_TO_PREFLIGHT.
+required_next_action: >-
+  Obtain exact-head Sparring review of org PR #438, then re-run the batch under the accepted schema;
+  no later rotation state is inferred.
+expires_at: '2026-09-04T11:47:58Z'
