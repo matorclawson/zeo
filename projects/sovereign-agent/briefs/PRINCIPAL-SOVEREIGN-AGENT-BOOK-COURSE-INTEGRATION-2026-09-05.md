@@ -143,4 +143,3 @@ Sample implementation claims against the cited production paths, rerun at least
 one mutated exercise, and render the diagrams rather than accepting parse green
 as a visual verdict. If either head moves, all exact-head conclusions in this
 brief become historical evidence, not a current verdict.
-
