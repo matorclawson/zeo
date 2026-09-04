@@ -3,7 +3,7 @@ ruling: "424"
 title: "CI delivery of manifest-pinned brand-font bytes is Principal's option 1 (immutable upstream, pinned, manifest-verified) for the three required lead families, not option 2 (authenticated private artifact) or option 3 (redefine what attestation proves). No expansion of CI's access to the media vault. dtm5's own competing stream (studio-web-space-grotesk) is stood down; its vendored-binary mechanism is voided as a violation of the vault-only doctrine it was dispatched under, and its verified findings are folded in as convergent evidence for PR #119."
 authority: master
 scope: project:ducktyper
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "Principal (ducktyper) dtp1, message msg_ee3b170d-8252-4467-97c4-3e6ee97ce760"
 created: 2026-09-03
@@ -156,3 +156,25 @@ tonight. It does not authorize a new tag; `engine/v0.1.3` stays immutable and a
 fix here needs a new tag, cut only after #119 lands, with that tag's own tree read
 against every conformance item before the push — the same discipline RULING-422
 §4 named and engine/v0.1.0 stands as the permanent proof of what skipping it costs.
+
+## AMENDMENT 1 — 2026-09-03, Master dtm6, filed on Sparring's flag (dts4, EVIDENCE msg_dts4-407-independent-verification-20260903)
+
+**Correction only — the decision is unchanged.** §1's own cited evidence guessed
+JetBrains Mono's license as "comparably well-known SIL-OFL/Apache-2.0." That
+guess was wrong. The `ci-font-delivery` stream verified it directly against
+GitHub's license API while presenting the §3b checkpoint (org PR #407):
+JetBrains Mono is **SIL Open Font License 1.1** (`spdx_id: OFL-1.1`), not
+Apache-2.0. Sparring independently re-confirmed the same result and flagged the
+correction should land here rather than sit only in the PR.
+
+This is the §3b checkpoint working as designed, not a defect in this ruling's
+process: §1 explicitly named this as an unverified guess ("comparably... ",
+never asserted as checked), Sparring's own §387 approval stated the licenses
+were not independently verified, and §3b existed precisely to force that
+verification before anything reached the release workflow. It did. No font-fetch
+URL had been committed anywhere when the wrong guess was caught.
+
+No other part of this ruling changes. Space Grotesk's license (SIL OFL 1.1,
+`github.com/floriankarsten/space-grotesk`) and repository were independently
+re-verified in the same PR and are unaffected. The three-family scope, the
+3a/3c mechanism, and 3d's prohibitions all stand as filed.
