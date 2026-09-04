@@ -225,4 +225,3 @@ receives exact-head review. Open record, dirty-byte, activity, cleanup,
 successor, token, and supersession-fence failures remain independent holds.
 
 **OPERATOR ACTION: None. Rotation remains held.**
-

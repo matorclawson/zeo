@@ -260,4 +260,3 @@ This artifact becomes `RECOVERY_ACCEPTED` only when an independent Sparring:
 - files an exact-head verdict.
 
 **RESTING STATE: `RECOVERY_REVIEW_REQUESTED / ZES6_ACTIVE / SUCCESSOR_NOT_PROVISIONED`.**
-

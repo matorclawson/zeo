@@ -187,4 +187,3 @@ is the shortest path, not permission to infer answers that have not been obtaine
 The work is not complete when PR #50 is green. It is complete when the Operator speaks to
 the downloaded app, the transcript is real, the quote appears, and the OS shows ZEO as an
 authorized microphone user.
-

@@ -82,6 +82,13 @@ LATER            T0 live half / COORD-T0                           (row 4)
 UNOWNED          DD0/DD1 — needs a chartered executor              (row 8)
 ```
 
+Merge reconciliation note: PR #383 recorded step 4 as `NOW` and step 5 as
+`NEXT`; trunk subsequently completed step 4 and advanced step 5 to `NOW`.
+The active cursor above preserves that later state, while PR #383's full
+nine-step `THEN` expansion replaces trunk's former two-item APP-V0 D/E
+placeholder. History is preserved without presenting two simultaneous `NOW`
+rows.
+
 Exactly one row carries `NOW ►` at any time. If two ever do, the map is lying
 about capacity — see §0. The THEN block is brief 49's revised sequence
 (`projects/zero-employee/briefs/49-principal-local-ci-amendments-and-app-v0-sequence-2026-09-03.md`
