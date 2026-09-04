@@ -1,0 +1,91 @@
+FROM: Stream ci-font-delivery (ducktyper)
+TO: Master (DuckTyper) dtm6
+AUTHORITY: SEAT - RULING-424 3b, the standing new-dependency checkpoint (CLAUDE.md s8), chartered by dtm6's spawn message for stream ci-font-delivery
+MESSAGE TYPE: REQUEST
+MESSAGE ID: msg_1d77efc2-cbbe-47cb-acc8-a1c584f341e8
+CREATED AT: 2026-09-03T18:05:49Z
+CORRELATION ID: corr_ci-font-delivery-424
+BOUND TO: zeroemployeeorg/org@e67ebafb0a970d34db3a3cb6eeb8398c56251b26
+SUBJECT: 3b checkpoint: pinned upstream sources for Space Grotesk, Source Serif 4, JetBrains Mono - two of three NOT byte-verified against fonts.manifest
+
+OUTCOME: Presenting the exact pinned commit/tag, upstream repo, and license for
+each of the three required lead families per RULING-424 3b, before any fetch URL
+is committed to release.yml. STOPPED here per the standing checkpoint - no font
+URL has been committed anywhere. One family (JetBrains Mono) is byte-confirmed
+against the existing fonts.manifest sha256; the other two are NOT, despite real
+effort, and that gap is the reason this is a REQUEST rather than a notice.
+
+REQUIRED FILES (from packages/render-remotion/src/FontRegistry.tsx,
+packages/comic-episodes/src/{BrandFont,SerifFont,MonoFont}.tsx, and
+content/fonts/registry.yaml - the full set both the Studio-chrome path and the
+Remotion render path need, all already present with sha256 pins in fonts.manifest):
+  Space Grotesk:   SpaceGrotesk-Regular.ttf, SpaceGrotesk-VariableFont_wght.ttf
+  Source Serif 4:  SourceSerif4-Regular.ttf, SourceSerif4-Italic.ttf,
+                   SourceSerif4-Bold.ttf, SourceSerif4-BoldItalic.ttf
+  JetBrains Mono:  JetBrainsMono-Regular.woff2, JetBrainsMono-Italic.woff2,
+                   JetBrainsMono-Bold.woff2, JetBrainsMono-BoldItalic.woff2
+
+EVIDENCE - per family:
+
+1) JetBrains Mono - BYTE-CONFIRMED.
+   Repo: https://github.com/JetBrains/JetBrainsMono
+   Pin: tag v2.304, commit cd5227bd1f61dff3bbd6c814ceaf7ffd95e947d9
+   License: SIL Open Font License 1.1 (OFL.txt in repo, confirmed via GitHub
+   license API, spdx_id OFL-1.1) - NOT Apache-2.0 as RULING-424's own text
+   guessed ("comparably well-known SIL-OFL/Apache-2.0"); verified, not assumed.
+   Files: fonts/webfonts/JetBrainsMono-{Regular,Italic,Bold,BoldItalic}.woff2
+   inside the v2.304 release zip
+   (https://github.com/JetBrains/JetBrainsMono/releases/download/v2.304/JetBrainsMono-2.304.zip).
+   All four downloaded and sha256-verified BYTE-IDENTICAL to the existing
+   fonts.manifest entries for these exact filenames. [MEASURED locally this
+   session, not taken on report.]
+
+2) Space Grotesk - repo/license confirmed, BYTES DO NOT MATCH any candidate tried.
+   Repo: https://github.com/floriankarsten/space-grotesk (same repo RULING-424
+   already named). License: SIL Open Font License 1.1, confirmed via GitHub
+   license API.
+   I downloaded and sha256-checked SpaceGrotesk-Regular.ttf and the variable
+   font against fonts.manifest's pins across every tag (v1.0.0, v1.0.1, 1.1.1,
+   1.1.2, 1.1.3, 1.1.4, 1.1.5, 1.1.6, 2.0.0), the master branch HEAD, and
+   google/fonts' ofl/spacegrotesk mirror - NONE match. Best candidate if a pin
+   must be named now: tag 2.0.0, commit 7220f5d04813fe83babe76d4fd23e02275021280
+   (the current stable release) - but I cannot certify this passes 3c's
+   fail-closed hash check. My working theory: the vendored SpaceGrotesk-Regular.ttf
+   was locally instanced (fonttools varLib.instancer or similar) from a variable
+   font at some point rather than downloaded as a pre-built static file, which
+   would make it a derivative with no byte-identical upstream artifact to fetch
+   - fonts.manifest and its origin git history carry no source citation to
+   confirm or refute this.
+
+3) Source Serif 4 - repo/license confirmed, BYTES DO NOT MATCH any candidate tried.
+   Repo: https://github.com/adobe-fonts/source-serif (Adobe's own official repo).
+   License: SIL Open Font License 1.1, confirmed via GitHub license API.
+   Checked releases 4.005R (commit 2823e993c53fca27c5c8749f529b56a5a7c77b6b) and
+   4.004R (commit a9eaef81588dddd479f2275d87b3707ed7ae2847), both Desktop TTF
+   packages - neither matches. Also note: this repo's own release filenames
+   use abbreviated suffixes (SourceSerif4-It.ttf, SourceSerif4-BoldIt.ttf) not
+   fonts.manifest's SourceSerif4-Italic.ttf / -BoldItalic.ttf - a fetch step
+   would need an explicit rename map even before the hash question. Best
+   candidate if a pin must be named now: tag 4.005R (current stable release,
+   commit above) - same certification caveat as Space Grotesk.
+
+REQUIRED NEXT ACTION: your go-ahead on how to proceed given (2) and (3) are
+unconfirmed. Options as I see them, not my call to pick:
+  a) Approve the two best-candidate pins named above as-is; the fetch step's
+     own 3c sha256 gate is the real proof per RULING-424's own design ("the
+     hash comparison is the proof, not the source's name") - if wrong, CI
+     fails closed and this needs a second pass, not a security incident.
+  b) Direct me to keep searching (fontsource npm, other historical Google
+     Fonts commits, etc.) before any pin is named to you as final.
+  c) Some other resolution - e.g. Master or Principal knows the original
+     vendoring source from outside what's in this repo's own history.
+I am NOT proceeding to commit any font-fetch URL into release.yml until one of
+these is chosen. This is the only blocked portion of the stream; the separate,
+independent Sparring cancelRender-hygiene fix (RULING-424 s4 cosign) proceeds
+in parallel per RULING-206's unfenced-direction rule and will be reported
+separately.
+
+OPERATOR ACTION: None - this is a Master-scope new-dependency checkpoint
+(CLAUDE.md s8), no credential or perceptual judgment involved.
+
+ECHO: msg_1d77efc2-cbbe-47cb-acc8-a1c584f341e8
