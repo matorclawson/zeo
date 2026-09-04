@@ -18,8 +18,10 @@ test_resolve_membership.py).
 
 from __future__ import annotations
 
+import functools
 import pathlib
 import sys
+from typing import Callable
 
 HERE = pathlib.Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
@@ -39,6 +41,34 @@ class Failures:
 
 
 F = Failures()
+
+
+def _probe(fn: Callable[[], None]) -> Callable[[], None]:
+    """Harness-level cure for the pytest-blindness defect Sparring found on
+    PR #423 (org repo): F.check() only PRINTS and COUNTS, it never raises,
+    and F.count was consulted only in main() -- which pytest never calls.
+    Reproduced independently: stubbing rotation.is_positively_owned to
+    `return True` left all 14 probes PASSED under `pytest`, even though the
+    same mutation makes the script-mode run (`python3 test_rotation.py`)
+    exit 1. Every test_probe_N is wrapped with this decorator so pytest
+    (which imports this module and calls each test_* function directly,
+    never through main()) sees the SAME pass/fail signal the script-mode
+    entrypoint already had: this snapshots F.count before the probe body
+    runs and asserts no NEW failure was recorded by the time it returns.
+    main()'s own aggregate report (count across all 14, printed once at the
+    end) is untouched -- this only adds the missing per-probe assertion."""
+
+    @functools.wraps(fn)
+    def wrapper() -> None:
+        before = F.count
+        fn()
+        after = F.count
+        assert after == before, (
+            f"{fn.__name__} recorded {after - before} new F.check() failure(s) "
+            "-- see FAIL lines on stderr above for detail"
+        )
+
+    return wrapper
 
 
 # ---------------------------------------------------------------------------
@@ -134,6 +164,7 @@ class FakeRegistry:
 # rotation; the old prompt cannot enter the successor after release begins.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_1() -> None:
     predecessor = _predecessor()
     successor = _successor()
@@ -178,6 +209,7 @@ def test_probe_1() -> None:
 # RELEASE_PENDING_CLEANUP, not RELEASED.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_2() -> None:
     predecessor = _predecessor()
     # Known-bad shape: an ACTIVE task still owned by the releasing binding,
@@ -200,6 +232,7 @@ def test_probe_2() -> None:
 # cancellation is idempotent.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_3() -> None:
     predecessor = _predecessor()
     active_task = _job_3474d453_task(predecessor, state=rot.TaskState.ACTIVE.value)
@@ -228,6 +261,7 @@ def test_probe_3() -> None:
 # or lease epoch is refused as foreign; it is never adopted.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_4() -> None:
     predecessor = _predecessor()
     successor = _successor()  # same session_id and seat_kind, different binding_id/lease_epoch
@@ -271,6 +305,7 @@ def test_probe_4() -> None:
 # become a kill target.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_5() -> None:
     # Known-bad: PID-only matching would treat pid reuse as ownership.
     pid_only_match = rot.check_pid_ownership(
@@ -309,6 +344,7 @@ def test_probe_5() -> None:
 # records the half-door; it does not claim absence.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_6() -> None:
     predecessor = _predecessor()
     provider = FakeProvider([])
@@ -332,6 +368,7 @@ def test_probe_6() -> None:
 # predecessor poller is retired.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_7() -> None:
     predecessor = _predecessor()
     successor = _successor()
@@ -378,6 +415,7 @@ def test_probe_7() -> None:
 # released binding each fail independently with typed diagnostics.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_8() -> None:
     successor = _successor()
 
@@ -427,6 +465,7 @@ def test_probe_8() -> None:
 # is never contacted.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_9() -> None:
     successor = _successor()
     contacted: list[str] = []
@@ -458,6 +497,7 @@ def test_probe_9() -> None:
 # calls.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_10() -> None:
     ticks = rot.run_unchanged_ticks(60)
     F.check("probe10-sixty-ticks-length", len(ticks) == 60, f"expected 60 tick results, got {len(ticks)}")
@@ -470,6 +510,7 @@ def test_probe_10() -> None:
 # while the actor is busy.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_11() -> None:
     # Known-bad shape: five qualifying deltas arrive while busy; a naive
     # per-delta wake policy would queue five wakes. Assert the repaired
@@ -489,6 +530,7 @@ def test_probe_11() -> None:
 # any activity not positively owned by the releasing binding.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_12() -> None:
     predecessor = _predecessor()
     other_binding = rot.BindingIdentity(binding_id="binding-zep4", lease_epoch=1, session_id="session-other", handle="zep4", seat_kind="master")
@@ -535,6 +577,7 @@ def test_probe_12() -> None:
 # liveness, release a seat, or acquire authority.
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_13() -> None:
     successor = _successor()
     registry = FakeRegistry([successor])
@@ -593,6 +636,7 @@ def test_probe_13() -> None:
 # none renumbered.")
 # ---------------------------------------------------------------------------
 
+@_probe
 def test_probe_14() -> None:
     predecessor = _predecessor()
     successor = _successor()
@@ -627,6 +671,95 @@ def test_probe_14() -> None:
         "probe14-negative-authority-task-cancelled",
         all(r.state == rot.TaskState.CANCELLED.value for r in post),
         f"expected the stale task cancelled after repair, got {[r.as_dict() if hasattr(r, 'as_dict') else r for r in post]}" if post else "no post-state",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Meta-probe — the harness itself must be able to fail UNDER PYTEST
+# specifically, not merely in script mode. Added per Sparring's
+# CHANGES_REQUESTED review on PR #423 (org repo): the fourteen probes above
+# proved rotation.py's logic is correct, and main()'s own aggregate check
+# (`return 1 if F.count else 0`) was ALWAYS correct in script mode — the
+# defect was narrower and easy to re-introduce by accident: pytest collects
+# and calls each test_probe_N directly, never through main(), so unless
+# each probe itself raises on failure (the @_probe wrapper's job), pytest
+# reports green regardless of what F.check() observed. A meta-probe that
+# shells out to `python3 test_rotation.py` (i.e. re-runs main()) would
+# therefore stay green even if @_probe were deleted tomorrow — main() was
+# never the broken path. This probe instead re-invokes the suite THE SAME
+# WAY THE REAL BUG WAS FOUND: as `pytest` against this same file, in a
+# subprocess, with is_positively_owned stubbed to unconditionally
+# `return True` beforehand via a conftest-free sitecustomize-style import
+# hook (PYTHONPATH-injected shim module imported before pytest collects).
+#
+# Runs in a fresh subprocess, never in-process, for two reasons: (1) a
+# monkeypatch of rot.is_positively_owned made in this process would leak
+# into every OTHER probe sharing this same module's `rot` import and the
+# shared `F` counter, corrupting results this probe is supposed to be
+# independent of; (2) a real `pytest` subprocess is the exact posture
+# Sparring's and Master's own reproductions used, so this probe exercises
+# the identical collection path that produced the finding, not an
+# in-process approximation of it.
+# ---------------------------------------------------------------------------
+
+_OWNERSHIP_STUB_SHIM = """\
+import rotation as rot
+rot.is_positively_owned = lambda record, claimant: True
+"""
+
+
+def _run_mutated_pytest_subprocess(tmp_path: pathlib.Path) -> "subprocess.CompletedProcess[str]":
+    """Writes a sitecustomize.py that stubs is_positively_owned before any
+    test module imports rotation, then runs the real `pytest` entrypoint
+    against this same file with that sitecustomize on PYTHONPATH — the
+    mutation lands before collection, exactly like Sparring's and Master's
+    manual reproductions, but via the pytest entrypoint specifically
+    (`python -m pytest`), the path the real bug lived on."""
+    import os
+    import subprocess
+
+    shim_dir = tmp_path / "ownership_stub_shim"
+    shim_dir.mkdir()
+    (shim_dir / "sitecustomize.py").write_text(_OWNERSHIP_STUB_SHIM)
+
+    env = dict(os.environ)
+    env["PYTHONPATH"] = os.pathsep.join([str(shim_dir), str(HERE), env.get("PYTHONPATH", "")])
+
+    # Exclude this meta-probe itself from the inner run via -k, not
+    # --deselect: --deselect's node-id matching is sensitive to path form
+    # (absolute vs rootdir-relative) and silently fails to match against
+    # the absolute path this function passes, which would let the inner
+    # pytest re-collect and re-run this very probe, spawning another
+    # subprocess, recursively, forever. -k matches on test name alone and
+    # is robust to how the path was spelled.
+    return subprocess.run(
+        [
+            sys.executable, "-m", "pytest", str(HERE / "test_rotation.py"), "-v",
+            "-k", "not test_meta_harness_catches_disabled_ownership_check",
+        ],
+        capture_output=True,
+        text=True,
+        cwd=str(HERE),
+        env=env,
+        timeout=60,
+    )
+
+
+def test_meta_harness_catches_disabled_ownership_check(tmp_path: pathlib.Path) -> None:
+    """Reproduces Sparring's exact finding on PR #423 as a permanent,
+    collected regression probe: with is_positively_owned stubbed to
+    unconditionally `return True` BEFORE pytest collects, a real `pytest`
+    subprocess run against this file must exit non-zero and must report at
+    least one FAILED test — proof the suite, run the way it is really run,
+    can catch a real regression, not just pass when nothing is broken."""
+    result = _run_mutated_pytest_subprocess(tmp_path)
+    assert result.returncode != 0, (
+        "pytest must FAIL when is_positively_owned is disabled, but the "
+        f"mutated pytest subprocess exited 0. stdout={result.stdout!r} stderr={result.stderr!r}"
+    )
+    assert "FAILED" in result.stdout, (
+        "expected at least one FAILED test in pytest's own report, "
+        f"got stdout={result.stdout!r}"
     )
 
 
