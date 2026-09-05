@@ -1,4 +1,4 @@
-<!-- DOCTRINE-REV: 18 · UPDATED: 2026-09-05 · CHANGE: advance continuity to the Sovereign Agent 1.4.0 release handover -->
+<!-- DOCTRINE-REV: 18 · UPDATED: 2026-09-05 · CHANGE: close 1.4.0 publication and hand over the resources migration -->
 
 # briefs/ — Principal documents for sovereign-agent
 
@@ -8,7 +8,7 @@ no envelope in files; decisions extracted from them travel as enveloped durable
 messages that cite the brief. Binds nobody by itself.
 
 Current continuity entry point:
-[`PRINCIPAL-SOVEREIGN-AGENT-RELEASE-1.4.0-HANDOVER-2026-09-05.md`](PRINCIPAL-SOVEREIGN-AGENT-RELEASE-1.4.0-HANDOVER-2026-09-05.md).
-It records the 1.4.0 candidate, exact verification, release boundary, and
-post-merge publication sequence. The publisher-quality merge closeout remains
-the terminal record for the implementation and live-book wave it versions.
+[`PRINCIPAL-SOVEREIGN-AGENT-RELEASE-1.4.0-PUBLICATION-CLOSEOUT-AND-RESOURCES-HANDOVER-2026-09-05.md`](PRINCIPAL-SOVEREIGN-AGENT-RELEASE-1.4.0-PUBLICATION-CLOSEOUT-AND-RESOURCES-HANDOVER-2026-09-05.md).
+It records the immutable GitHub and PyPI release, fresh registry-install proof,
+and the exact-head maintained-resource migration awaiting review. The preceding
+1.4.0 release handover remains the candidate and gate record.
