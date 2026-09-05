@@ -9,6 +9,8 @@ set -euo pipefail
 REPO_ROOT="$(git rev-parse --show-toplevel)"
 cd "$REPO_ROOT"
 
+python3 tools/brief-registry/check_brief_numbers.py "$REPO_ROOT"
+
 if command -v zeo >/dev/null 2>&1; then
   ZEO=(zeo)
 elif command -v uv >/dev/null 2>&1; then
