@@ -55,9 +55,21 @@ digest. A numeric prefix remains navigation only.
 4. a registry entry without its durable disposition.
 
 The exact four historical pairs above are recorded in `tools/brief-registry/known-collisions.json`.
-Those exceptions record history; none is a wildcard for its number. The checker runs in the local
-pre-push gate and the one retained hosted `zeo` job. No new workflow, job or required context is
-introduced.
+Those exceptions record history; none is a wildcard for its number. The checker runs in the one
+retained hosted `zeo` job.
+
+The first review falsified the local half of that claim at candidate
+`40e60fb6cc1592dedb5e0df091a414f1a07af4f8`: the tracked hook contained the checker, but this
+clone's `core.hooksPath` was unset, so Git used an older unmanaged 242-byte hook which returned
+success without running any corpus gate. A tracked hook that Git never selects is ornamental.
+
+The repair adds `tools/brief-registry/install_hooks.py`. It refuses activation while the corpus
+gate is red, selects `.githooks` through repository-local Git configuration, and re-reads the
+configured value. Its integration test creates a real repository and bare remote, activates the
+tracked hook, pushes a clean baseline, commits an unregistered collision, invokes real `git push`,
+and proves both the nonzero refusal and the unchanged remote ref. The installer has also been run
+against the live shared org repository before this revision is presented for delta review.
+No new workflow, job or required context is introduced.
 
 ## 3. Review gate that merge did not satisfy
 
@@ -102,7 +114,7 @@ identity and review prerequisites so the next bounded packet can be issued hones
 | B95-2 | The exact four registered historical pairs exit zero. |
 | B95-3 | Adding a third claimant to any registered number exits nonzero. |
 | B95-4 | Removing the disposition or changing its path set exits nonzero. |
-| B95-5 | Local pre-push and retained hosted `zeo` job invoke the same checker. |
+| B95-5 | Installed local pre-push and retained hosted `zeo` job invoke the same checker; a real known-bad `git push` leaves its remote ref unchanged. |
 | B95-6 | Independent verdict binds the CI digest and repair head; no self-review satisfies it. |
 
 ## 6. Boundary

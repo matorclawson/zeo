@@ -1,6 +1,10 @@
+import os
+import shutil
+import subprocess
 from pathlib import Path
 
 from check_brief_numbers import findings
+from install_hooks import activate
 
 
 def write(path: Path, text: str = "x") -> None:
@@ -47,3 +51,46 @@ def test_stale_registry_refuses(tmp_path: Path) -> None:
         '{"reconciled_collisions":{"p/1":{"paths":[],"disposition":"missing.md"}}}',
     )
     assert "STALE collision registry entry p/1" in findings(tmp_path)[0]
+
+
+def run(*args: str, cwd: Path, check: bool = True) -> subprocess.CompletedProcess[str]:
+    return subprocess.run(args, cwd=cwd, check=check, text=True, capture_output=True)
+
+
+def test_installed_real_pre_push_hook_refuses_collision(tmp_path: Path) -> None:
+    source_root = Path(__file__).resolve().parents[2]
+    repo = tmp_path / "repo"
+    remote = tmp_path / "remote.git"
+    repo.mkdir()
+    run("git", "init", "--bare", str(remote), cwd=tmp_path)
+    run("git", "init", "-b", "main", cwd=repo)
+    run("git", "config", "user.name", "Test", cwd=repo)
+    run("git", "config", "user.email", "test@example.invalid", cwd=repo)
+    run("git", "remote", "add", "origin", str(remote), cwd=repo)
+
+    (repo / ".githooks").mkdir()
+    shutil.copy2(source_root / ".githooks/pre-push", repo / ".githooks/pre-push")
+    os.chmod(repo / ".githooks/pre-push", 0o755)
+    (repo / "tools/brief-registry").mkdir(parents=True)
+    for name in ("check_brief_numbers.py", "install_hooks.py"):
+        shutil.copy2(source_root / f"tools/brief-registry/{name}", repo / f"tools/brief-registry/{name}")
+    write(repo / "tools/brief-registry/known-collisions.json", '{"reconciled_collisions":{}}')
+    write(repo / "README.md")
+
+    ok, message = activate(repo)
+    assert ok, message
+    assert run("git", "config", "--get", "core.hooksPath", cwd=repo).stdout.strip() == ".githooks"
+
+    run("git", "add", ".", cwd=repo)
+    run("git", "commit", "-m", "baseline", cwd=repo)
+    run("git", "push", "-u", "origin", "main", cwd=repo)
+    remote_before = run("git", "rev-parse", "refs/heads/main", cwd=remote).stdout.strip()
+
+    write(repo / "projects/p/briefs/1-one.md")
+    write(repo / "projects/p/briefs/01-two.md")
+    run("git", "add", ".", cwd=repo)
+    run("git", "commit", "-m", "known bad collision", cwd=repo)
+    pushed = run("git", "push", "origin", "main", cwd=repo, check=False)
+    assert pushed.returncode != 0
+    assert "UNRESOLVED brief-number collision p/1" in pushed.stderr
+    assert run("git", "rev-parse", "refs/heads/main", cwd=remote).stdout.strip() == remote_before

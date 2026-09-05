@@ -15,5 +15,9 @@ is shared. The reconciled historical collision and its canonical identities are 
 Before pushing, run:
 
 ```bash
-python3 tools/brief-registry/check_brief_numbers.py .
+python3 tools/brief-registry/install_hooks.py .
+git config --get core.hooksPath  # must print .githooks
 ```
+
+The installer refuses to activate over an unresolved collision. A tracked hook that is not
+selected by `core.hooksPath` is present but inert.
