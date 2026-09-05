@@ -1,9 +1,6 @@
 name: zeo-sow-ruling-gate
 
 on:
-  pull_request:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       deep_governance:
@@ -13,71 +10,9 @@ on:
         default: false
 
 jobs:
-  zeo-sow-ruling-gate:
-    name: zeo-sow-ruling-gate
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v5
-        with:
-          enable-cache: true
-
-      - name: Install zero-employee (zeo)
-        run: |
-          uv tool install zero-employee
-          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-
-      - name: ZEO CLI smoke
-        run: zeo --version
-
-      - name: Changed governance files summary
-        run: |
-          set -euo pipefail
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            BASE="${{ github.event.pull_request.base.sha }}"
-            HEAD="${{ github.event.pull_request.head.sha }}"
-            RANGE="${BASE}...${HEAD}"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            git fetch origin main
-            BASE="$(git merge-base origin/main HEAD)"
-            RANGE="${BASE}...HEAD"
-          else
-            BEFORE="${{ github.event.before }}"
-            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
-              git fetch origin main
-              BASE="$(git merge-base origin/main HEAD)"
-              RANGE="${BASE}...HEAD"
-            else
-              RANGE="${BEFORE}...${{ github.sha }}"
-            fi
-          fi
-
-          if [ -n "$RANGE" ]; then
-            CHANGED=$(git diff --name-only --diff-filter=ACDMR "$RANGE" -- | grep -E '(^|/)(sow|ruling)/.*\.md$' || true)
-          else
-            CHANGED=$(git diff --cached --name-only --diff-filter=ACDMR -- | grep -E '(^|/)(sow|ruling)/.*\.md$' || true)
-          fi
-
-          if [ -z "$CHANGED" ]; then
-            echo "No changed sow/ or ruling/ .md files in this range."
-          else
-            echo "Changed governance files:"
-            echo "$CHANGED"
-          fi
-
-          echo ""
-          echo "PR CI intentionally does not run per-file SOW/ruling validation."
-          echo "Run the deep gate locally through .githooks/pre-push, or dispatch this workflow with deep_governance=true."
-
   zeo-deep-governance:
     name: zeo-deep-governance
-    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deep_governance }}
+    if: ${{ inputs.deep_governance }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
