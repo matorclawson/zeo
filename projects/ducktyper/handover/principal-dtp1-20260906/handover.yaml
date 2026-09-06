@@ -1,0 +1,70 @@
+schema: zeo.seat-handover/v1
+handover_id: handover_48a533ec-229d-4914-980a-1c41bc4a2691
+organization_id: zeroemployeeorg
+project_id: ducktyper
+seat_id: principal-ducktyper
+outgoing_binding_id: principal-ducktyper-dtp1-20260905-codex-unregistered
+cutoff_record_id: org-issue-412-comment-5554957101
+cutoff_recorded_at: "2026-09-06T00:56:07Z"
+supersedes_handover_id: null
+occupancy_at_cutoff: ACTIVE
+active_correlations:
+  - correlation_id: corr_ducktyper-principal-seat-handover-20260905
+    obligation: successor verifies this bundle and mutable observations, then files a ResumeReceipt before action
+    authority_source: Operator directives to prepare and execute a successor handover
+    exact_bindings:
+      - org PR 521 merge f409b4a5ab0c95ee7fb68eed99e9fad40506e482
+      - org issue 412 comment 5554957101
+      - ducktyper main adaefe33b98a1b20b84494888c86b4ce046dfed0
+      - ducktyper PR 141 head dc8ef854a66067f01683b8e0f79286bd82086d31
+      - engine/v0.1.8 tag object 20ad33fb40b98b5dda7798925a58cb7ae0f8c828
+    clock:
+      state: HELD_FOR_SUCCESSOR
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+  - correlation_id: corr_zeo-creator-causal-proof
+    obligation: merge PR 141, freeze exact v0.1.9 release identity, execute immutable P0B proof and all negative controls
+    authority_source: projects/ducktyper/sow/zeo-creator-causal-proof/zeo-creator-causal-proof-SOW-04-p0b-exit-and-causal-proof.md
+    exact_bindings:
+      - ducktyper PR 141 head dc8ef854a66067f01683b8e0f79286bd82086d31
+      - engine/v0.1.8 tag object 20ad33fb40b98b5dda7798925a58cb7ae0f8c828
+      - engine/v0.1.8 peeled commit a387ca3b05a30333d5c7852ac415f9d8caecaea5
+      - engine-release Actions run 33990500367
+    clock:
+      state: HELD_ON_REVIEW_AND_RELEASE_FREEZE
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+open_packets:
+  - ducktyper PR 141 at dc8ef854a66067f01683b8e0f79286bd82086d31
+repository_observations:
+  - rodriveracom/org-zeroemployeeorg main 20fd80922ae33d91eba6c25ac9a9d7cc0d9c0c7a at bundle authoring start; PR 521 merged as f409b4a5ab0c95ee7fb68eed99e9fad40506e482
+  - rodriveracom/ducktyper main adaefe33b98a1b20b84494888c86b4ce046dfed0; PR 141 is the sole open PR
+  - engine/v0.1.8 is immutable, attested and published; engine/v0.1.9 does not exist
+known_blockers:
+  - code: P0B_RELEASE_NOT_FROZEN
+    evidence: ducktyper PR 141 remains OPEN and REVIEW_REQUIRED at exact head dc8ef854a66067f01683b8e0f79286bd82086d31
+    unblock_authority: exact-head review and merge, then Operator-authorized release sequence
+falsified_premises:
+  - claim: invoking the producer source file directly proves the product entry point
+    disproving_evidence: the direct invocation bypassed packages/cli/bin/dt.mjs and its environment loading
+  - claim: engine/v0.1.8 can complete P0B with the former Nebius default
+    disproving_evidence: canonical attempt reached Nebius and returned HTTP 404 for retired NousResearch/Hermes-4-70B
+  - claim: a merged producer implementation is itself immutable causal production evidence
+    disproving_evidence: SOW-04 separates P0A code admission from P0B release execution and evidence acceptance
+must_not_restart:
+  - P0A producer-boundary implementation already merged
+  - either retained v0.1.8 failed attempt or its output directory
+  - blink implementation and Operator visual acceptance
+  - engine/v0.1.8 tag, attestation or GitHub Release
+  - paused Master or Sparring workflows without new Operator direction
+pending_decisions:
+  - exact-head disposition and merge of ducktyper PR 141
+  - P0B acceptance only after immutable v0.1.9 evidence satisfies every SOW-04 conjunct
+limitations:
+  - No canonical registry claim or native relay binding for dtp1 was found; outgoing_binding_id is explicitly unregistered.
+  - Installed ZEO 0.12.0 exposes no handover command, so GitHub and this governed repository bundle are the bootstrap substrate.
+  - Mutable repository, pull request, workflow and issue observations must be re-fetched by the successor.
+  - No P0B success, provider publication effect, successor identity or cutover authority is claimed.
+manifest_sha256: 59f1e3c6ecee5845935dfdf812d22215d81b51a5d5ddc9d9b50fc42e8350f293
