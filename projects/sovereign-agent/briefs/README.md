@@ -1,4 +1,4 @@
-<!-- DOCTRINE-REV: 18 · UPDATED: 2026-09-06 · CHANGE: record merged ZeoCreator integration and fresh current-trunk proof -->
+<!-- DOCTRINE-REV: 18 · UPDATED: 2026-09-06 · CHANGE: route the ZeoCreator postmerge receipt through its independent-approval block -->
 
 # briefs/ — Principal documents for sovereign-agent
 
@@ -8,8 +8,8 @@ no envelope in files; decisions extracted from them travel as enveloped durable
 messages that cite the brief. Binds nobody by itself.
 
 Current continuity entry point:
-[`PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-RESOURCES-POSTMERGE-RECEIPT-2026-09-06.md`](PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-RESOURCES-POSTMERGE-RECEIPT-2026-09-06.md).
-It records the Operator-approved merge objects, the later catalog migration to
-Zeocore 0.9.0, fresh verification from current resources trunk, the temporary
-offline-seat operating instruction, and the exact resumption path. The two
-preceding integration briefs preserve scope and pre-merge evidence.
+[`PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-POSTMERGE-RECEIPT-MERGE-BLOCK-2026-09-06.md`](PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-POSTMERGE-RECEIPT-MERGE-BLOCK-2026-09-06.md).
+It records the exact GitHub independent-approval refusal on org PR #551 and the
+single Operator action required to land the completed post-merge receipt. That
+receipt preserves the Operator-approved merge objects, later Zeocore 0.9.0
+drift, fresh current-trunk proof, and offline-seat continuity instruction.
