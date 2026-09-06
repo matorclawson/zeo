@@ -29,9 +29,22 @@ freely, cut and remove elements, and the MCS author used raster only because the
 (Nano Banana, Astra) cannot emit real SVG. That is their limitation, not a feature. No studio
 works in raster rather than vectors.*
 
-**Verdict: substantially correct, with one measured qualification that changes the work
-plan** — our SVGs are vector but carry **no part semantics**, so decomposition is real work,
-just far cheaper and more reversible than raster decomposition.
+**Verdict: correct.**
+
+**CORRECTION, 2026-09-06, by the Operator — this seat misread the claim.** My first draft
+answered *"are our CURRENT SVGs suited for rigging?"* and reported a "qualification." **That
+was not the claim.** The Operator: *"I am not arguing that our CURRENT svgs are suited for
+this, I am saying that SVG as a format is superior, we will need to regenerate all our
+individual svgs into an exploded diagram view and get each relevant body part."*
+
+**The format argument and the current-asset state are independent, and I conflated them.**
+§3's measurements stand as data — they characterise the assets we hold today — but they
+qualify nothing about SVG-as-a-format, and framing them as a caveat to the Operator's position
+was wrong. **Regeneration into exploded parts was the stated plan from the start; measuring
+that today's whole-figure files are not already decomposed argues against nobody.**
+
+The §3 numbers are in fact evidence FOR regenerating: 22.2 MB of 100%-duplicated whole-figure
+variants is the cost of not having parts.
 
 ## 1 — what MCS's own prompts prove about their constraint [BYTES-READ]
 
@@ -86,7 +99,7 @@ part's true painted extent is a function of its path data, stroke widths, and fi
 vector cast art. **It does not eliminate it** (filters, strokes and blurs still need care), and
 saying otherwise would repeat r1's withdrawn §8.2. **Phase 2 must test this properly.**
 
-## 3 — the measured qualification: our SVGs are vector but NOT decomposed [MEASURED]
+## 3 — state of the CURRENT assets (not a qualification — see §0) [MEASURED]
 
 `packages/assets/src/assets/quackster/quackster-default.svg` @ `da2c5895`:
 
@@ -119,21 +132,44 @@ precisely MCS's `layers` + `assetByProfile` model, and precisely what our IR's
 inherent to SVG, it is inherent to *whole-figure* assets. SVG makes the fix cheap; raster makes
 it a re-generation program.
 
-### 3b — so what does decomposition actually cost us?
+### 3b — so what does REGENERATION into exploded parts actually cost us?
 
-**Not a re-generation program.** MCS must prompt a model, chroma-key, slice on hard-coded
-rectangles, and hand-tune registration. **We must group existing paths and name them** — a
-transformation of files we already own, losslessly, with the original recoverable.
+**The Operator's stated plan is REGENERATION into an exploded-diagram view, one relevant body
+part at a time — the same workflow MCS used, but emitting real SVG.** That is a program, and
+this section scopes it rather than proposing an alternative.
 
-It is still real work: 1,726 paths per character must be partitioned into a part hierarchy, and
-that partition needs to be *correct* (which paths are "the left eye"). Plausible approaches —
-**not yet evaluated, Phase 2 owes this**: geometric clustering by bounding box and fill,
-diffing sibling variants (the `blink` diff already isolates exactly the 2 eye-lid paths
-mechanically), or authoring-time structure in the source art.
+**We already own most of the expensive machinery** [BYTES-READ], `packages/cast-art-pipeline/src/adapters/`:
 
-**The `blink` measurement above is the strongest lead:** variant diffing already yields a
-correct part boundary with zero human judgement. `default → blink` = 2 paths = the eyelids.
-Thirty-nine more variants exist for this character alone.
+    recraftImageAdapter.ts            image generation from a seed
+    recraftVectorizeAdapter.ts        raster -> genuine SVG
+    recraftRemoveBackgroundAdapter.ts background removal
+    credentialCheck.ts
+
+**And `recraftVectorizeAdapter.ts` already carries the admission gate this program needs** —
+`verifyGenuineVector(svgBytes)`, described in its own comments as *"Real, structural check on
+the downloaded bytes"* against art that is merely *"re-wrapped in an `<svg><image>` tag, which
+is EXACTLY what every existing [asset] is."* **A regeneration program's central risk — getting
+a raster wrapper back and calling it a vector part — already has a fail-closed check in this
+repo.**
+
+So the cost decomposes into three parts, only one of which is novel:
+
+1. **Generation of exploded part sheets** — the MCS prompt pattern, adapted. Their record shows
+   the failure modes to design against: a generator that ignores the requested layout, and
+   parts that do not register against the assembly.
+2. **Vectorization + admission** — existing adapter, existing structural gate.
+3. **Part identity and registration** — **the novel work.** Each part needs a stable id, a
+   pivot, and a bind transform that composites at 1:1 against the assembly. MCS's own note
+   ("headBase skull is longer and narrower than the head painted in the assembled panel") is
+   the warning: **registration is where raster pipelines lose, and where SVG should win,
+   because a part's extent is derivable from its path data rather than eyeballed.**
+
+**One asset worth keeping as a bridge, not a plan:** variant diffing on the CURRENT files
+already isolates correct part boundaries mechanically — `default → blink` = exactly the two
+eyelid paths, zero human judgement, 39 more variants available for this character. That will
+not build a skeleton, but it is free evidence about which paths constitute a feature, and it
+could validate a regenerated part against the art we already ship. **Phase 2 should test it as
+a cross-check on regeneration, not as a substitute for it.**
 
 ## 4 — "no studio works in raster rather than vectors"
 
@@ -163,20 +199,21 @@ Recorded as accepted direction:
 
 ## 6 — Phase 1a finding
 
-**MCS's raster decomposition is a documented workaround for a generator that cannot emit
-structure — their own prompt record shows hard-coded cell rectangles and hand-tuned
-registration as the cost. SVG makes every rig operation exact and reversible, and may reduce
-the painted-bounds burden because painted extent is derivable from path data rather than
-pixels. But our SVGs carry NO part semantics — 1,726 paths in one flat group with five gradient
-ids — and we pay for that today at 22.2 MB across 40 whole-figure variants of one character,
-where `blink` duplicates `default` 100% and differs by two paths. Decomposition is real work,
-but it is a lossless restructuring of assets we own rather than a re-generation program, and
-variant-diffing already isolates correct part boundaries mechanically.**
+**SVG is the correct substrate for rigging and MCS's raster parts are a documented generator
+limitation, not a design choice — their own prompt record shows hard-coded cell rectangles and
+hand-tuned registration as the price. Every rig operation is exact and reversible in SVG, and
+painted extent is derivable from path data rather than measured from pixels, which may reduce
+the D5 burden (Phase 2 must test that). The plan is REGENERATION into exploded parts, and we
+already own the expensive half: an image adapter, a vectorize adapter, and a fail-closed
+`verifyGenuineVector` structural gate that rejects raster-wrapped fakes. The novel work is part
+identity and registration. Today's whole-figure assets — 1,726 paths in one flat group, 22.2 MB
+across 40 variants of one character, `blink` duplicating `default` 100% and differing by two
+paths — are not an obstacle to that plan; they are the measured cost of not having done it.**
 
 ## 7 — what I did NOT check
 
-- **Did not attempt a decomposition.** The clustering approaches in §3b are candidates, not
-  results.
+- **Did not attempt a regeneration or a decomposition.** §3b scopes the program; it does not
+  execute or cost it. The variant-diff bridge is an untested candidate cross-check.
 - **Did not evaluate Spine / DragonBones / Rive / Live2D** beyond the shape of the argument in
   §4. **Phase 4 owes this and it is still the largest open gap.**
 - **Did not measure other cast members** — Quackster only. Mator and ProfRod may differ.
