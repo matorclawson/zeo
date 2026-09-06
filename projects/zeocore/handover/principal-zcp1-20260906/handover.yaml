@@ -1,0 +1,97 @@
+schema: zeo.seat-handover/v1
+handover_id: handover_f92951a4-dc6f-4fee-b766-682a1b7f29b3
+organization_id: zeroemployeeorg
+project_id: zeocore
+seat_id: principal-zeocore
+outgoing_binding_id: principal-zeocore-zcp1-20260902-0120
+cutoff_record_id: org-issue-533
+cutoff_recorded_at: "2026-09-06T04:34:13Z"
+supersedes_handover_id: null
+occupancy_at_cutoff: ACTIVE
+active_correlations:
+  - correlation_id: corr_zeocore-principal-seathandover-20260906
+    obligation: successor verifies this bundle and mutable observations, then files a ResumeReceipt after Operator seating and before action
+    authority_source: Operator directive to prepare and execute a SeatHandover
+    exact_bindings:
+      - org issue 533 created 2026-09-06T04:30:35Z
+      - org main 3f213d6615ecc53b0c5fb605ed04d4b9f4b9c5ad
+      - zeocore main 0a65423154c0d25384c19f534e88ee3598fef89e
+      - zeoconnect main fc82b60c0d22c1e0cf4702142e4459f3ac28e198
+      - sovereign-agent-resources main 79ad97f1282e0d072a574c0e9b1b31c072ecf852
+    clock:
+      state: HELD_FOR_SUCCESSOR
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+  - correlation_id: corr_native-zeoconnect-profile
+    obligation: preserve and merge the accepted org record, then implement private server Slice B before resources Slice C and live acceptance Slice D
+    authority_source: msg_7f791d2d-f447-4ee6-a3cd-e4f69987fa3e and native-zeoconnect-profile SOW chain
+    exact_bindings:
+      - zeocore PR 52 reviewed head efbeb941e75db1a8f40b05c2a9d3c0bcbad5c69b
+      - zeocore PR 52 merge 0a65423154c0d25384c19f534e88ee3598fef89e
+      - org PR 532 head e702d0dfce0236e5dc8e80886f52fa7788fa8e1c
+      - org PR 532 status OPEN APPROVED CLEAN with zeo SUCCESS at cutoff
+    clock:
+      state: SLICE_A_MERGED_SLICE_B_NEXT
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+  - correlation_id: corr_zeoconnect-foundation
+    obligation: compose the controlled member journey and satisfy custody, tenancy, revocation, ambiguity, canary, restore and rollback gates before credential admission
+    authority_source: hosted-readiness-zeoconnect-alpha SOW chain and Operator Supabase and repository-ownership decisions
+    exact_bindings:
+      - zeoconnect PR 4 reviewed head 9cbf3b43d9c63745fe2e3dcddca4393fb0e19f93
+      - zeoconnect PR 4 merge fc82b60c0d22c1e0cf4702142e4459f3ac28e198
+      - zeocore release v0.9.0 published 2026-09-06T03:10:17Z
+    clock:
+      state: CREDENTIAL_ADMISSION_HELD
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+open_packets:
+  - org PR 532 at e702d0dfce0236e5dc8e80886f52fa7788fa8e1c
+repository_observations:
+  - rodriveracom/org-zeroemployeeorg main 3f213d6615ecc53b0c5fb605ed04d4b9f4b9c5ad at bundle authoring start; PR 532 is the sole open zcp1 org PR
+  - profrodai/zeocore main 0a65423154c0d25384c19f534e88ee3598fef89e; no open PRs; native profile Slice A is merged but unreleased
+  - rodriveracom/zeoconnect main fc82b60c0d22c1e0cf4702142e4459f3ac28e198; no open PRs; repository transfer is prohibited by Operator decision
+  - profrodai/sovereign-agent-resources main 79ad97f1282e0d072a574c0e9b1b31c072ecf852; no open PRs; Slice C has not started
+known_blockers:
+  - code: ZC_SLICE_B_ABSENT
+    evidence: ZEOconnect does not yet implement the complete server contract consumed by merged Zeocore Slice A
+    unblock_authority: successor implementation and exact-head review in rodriveracom/zeoconnect
+  - code: ZC_CREDENTIAL_ADMISSION_HELD
+    evidence: live member journey, cross-tenant, callback, revocation, ambiguity, canary, restore and rollback gates are not yet accepted
+    unblock_authority: Principal disposition after live controlled evidence and applicable independent review
+  - code: ZC_RESOURCES_AND_LIVE_ACCEPTANCE_ABSENT
+    evidence: Sovereign Agent Resources Slice C and cross-repository Slice D have not started
+    unblock_authority: successor sequencing after Slice B compatibility
+falsified_premises:
+  - claim: the incoming native-profile decision was bound to a reachable exact SOW-01 commit
+    disproving_evidence: the named commit did not exist; SOW-02 preserves the quoted decision as causation without laundering the invalid binding
+  - claim: nine initial full-gate Notion and Bluesky failures proved defects in those integrations
+    disproving_evidence: a new test changed cwd before cached filesystem service creation; injecting the write boundary restored 65 of 65 relevant tests and the full gate
+  - claim: direct provider-secret storage in Supabase Vault satisfies the accepted custody boundary
+    disproving_evidence: the application role could reach decrypted material; PR 4 replaced the path with AES-256-GCM envelopes and per-envelope Vault DEKs
+  - claim: a native ZEOconnect bridge means automatic networking or a mandatory hosted dependency
+    disproving_evidence: Slice A resolves locally and begins networked pairing only through an explicit consent-bound action
+must_not_restart:
+  - AuthResult credential-transport repair
+  - durable execution kernel and Keychain custody
+  - complete current Notion API including notion.page.upsert dispatch and reconciliation
+  - comprehensive Supabase integration and Zeocore 0.8.0 or 0.9.0 releases
+  - ZEOconnect foundation, PostgreSQL broker or envelope custody correction
+  - native ZEOconnect profile Slice A
+  - paused Master or Sparring workflows without new Operator direction
+  - direct Supabase Vault provider-secret storage
+  - repository transfer away from rodriveracom/zeoconnect
+pending_decisions:
+  - normal merge disposition for approved org PR 532 without moving its head
+  - exact post-0.9.0 Zeocore version and release timing after Slice B compatibility is known
+  - exact-head acceptance of ZEOconnect Slice B, Resources Slice C and live Slice D
+  - credential admission only after every named security and live-provider gate is proven
+limitations:
+  - Installed ZEO 0.12.0 exposes no handover command, so GitHub and this governed repository bundle are the bootstrap substrate.
+  - Mutable repository, pull request, workflow, registry, issue and deployment observations must be re-fetched by the successor.
+  - This bundle does not provision a successor, release zcp1, merge PR 532, publish a release, deploy ZEOconnect or authorize credentials.
+  - No live ZEOconnect member journey, customer credential, Google observation or Bluesky publication effect is claimed.
+manifest_sha256: f8959074b95178819df837361e5532d1d17194d029a0c3fe13cd4dd953f3a922
