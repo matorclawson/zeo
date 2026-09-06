@@ -8,7 +8,7 @@ status: HELD
 authority: "Sparring (zero-employee) zes7 read-only recon on Operator instruction, grounded in a live fabricated-identity observation. It authorizes no implementation, no seating, no rotation, and no provider change."
 correlation_id: corr_actor_lifecycle_puppeteer
 org_ground: current trunk at filing
-supersedes: "none; extends brief 109"
+supersedes: "none; extends brief 109. §2 type claim retracted 2026-09-06 after external review, see issue #585"
 ---
 
 # Brief 110 — Actor identity is controller-assigned. A self-reported ID is not evidence.
@@ -30,7 +30,7 @@ the runtime:
 | incarnation `efe23755` | **0 occurrences** in the seat registry |
 | organization `zeonewsroom` | **0 rows** in the org chart; no `projects/` directory |
 | project `zeoconnect-integration` | **not a registered project code** |
-| the *shape* `efe23755` | **wrong type** — see §2 |
+| the *shape* `efe23755` | **no controller provenance** — see §2 (corrected) |
 
 This is not a lying actor. **It is an actor asked a question it has no
 instrument to answer**, doing what a language model does with an unanswerable
@@ -70,9 +70,30 @@ run event via `Store.ClaimEndpointRun`, and verified by
 function returns an incarnation to the actor, and nothing in the actor's
 environment carries one.
 
-So `efe23755` is not merely the wrong value — **it is the wrong type.** An actor
-reporting an 8-hex incarnation is reporting a thing the runtime does not
-produce.
+> **⛔ CORRECTION, 2026-09-06, after external review (issue #585).** This brief
+> originally claimed `efe23755` was "the wrong type entirely" because
+> `ProcessIncarnation` is a `uint64`. **That claim was WRONG and is withdrawn.**
+> A `uint64` is perfectly representable in hex: `int('efe23755',16)` =
+> `4024579925`, which fits. I inferred impossibility from surface shape without
+> testing it — the same failure this brief accuses the actor of. The original
+> sentence is struck below rather than deleted.
+>
+> ~~So `efe23755` is not merely the wrong value — it is the wrong type.~~
+
+**The corrected argument, which the code makes STRONGER than the retracted one.**
+`incarnation.go:41-47` mints a **monotonic per-endpoint counter starting at 1**:
+
+```go
+var incarnation uint64 = 1
+if len(events) > 0 { incarnation = last.ProcessIncarnation + 1 }
+```
+
+So `efe23755` would be the **4,024,579,925th claim of a single endpoint**, on a
+fleet where `zeo actor endpoint list` returns `[]` and no endpoint has ever been
+claimed once.
+
+**The disqualifier is absent provenance, not impossible type:** no controller
+issued it, no registry row matches, and no run event exists.
 
 The identity fields the controller owns are equally explicit (`types.go:65-80`):
 `EndpointID`, `BindingID`, `CapsuleID`, `ProviderSessionID`. **All controller
@@ -151,6 +172,41 @@ The actor's self-reported org (`zeonewsroom`) and the name the Operator used
 of the same problem: the authoritative list is not the one being used, so names
 get invented at the edges.
 
+## 6a. FINDING added after external review — the fencing token is dead code
+
+External review (issue #585) argued that controller-assigned identity is
+insufficient without **enforced fencing at the point of effect**. Verified, and
+it is worse than argued:
+
+```text
+grep -rn "VerifyEndpointRun(" --include=*.go .
+  internal/lifecycle/incarnation_test.go:22
+  internal/lifecycle/incarnation_test.go:28
+  internal/lifecycle/incarnation_test.go:40
+```
+
+**Three call sites, all tests.** `VerifyEndpointRun` is defined, unit-tested, and
+**called by no production code path.**
+
+And the boundary that matters is unfenced:
+
+```text
+grep -c "VerifyEndpointRun\|ProcessIncarnation" internal/delivery/*.go
+  -> no matches
+```
+
+`internal/delivery` performs the **real GitHub writes** — check runs, merges. It
+never consults incarnation. **A superseded actor holding valid credentials can
+write after cutover and nothing in the write path refuses it.**
+
+The generation must be checked *at the resource receiving the write*, not at the
+registry that issued it. We have the counter and not the check — the difference
+between a fencing token and a fencing comment.
+
+**This is a prerequisite to any automated rotation**, not a follow-up: rotation
+is make-before-break, so there is a deliberate window where two actors hold one
+seat, and the fence is the only thing that makes that window safe.
+
 ## 7. Evidence limits
 
 I verified absence in the seat registry and the org chart, read
@@ -158,6 +214,8 @@ I verified absence in the seat registry and the org chart, read
 provider-validation line. **I did not run any lifecycle command that mutates
 state.** I did not interview the actor that produced the fabricated ID and do
 not know what it was asked or what context it held — I attest only that the
-values it reported do not exist and that its incarnation value is the wrong type.
+values it reported have no controller provenance. I do NOT claim the value is
+an impossible type — that claim was made in this brief's first revision and is
+withdrawn above.
 
 **RESTING STATE: `SPARRING_RECON_FILED / NO_IMPLEMENTATION_AUTHORIZED`.**
