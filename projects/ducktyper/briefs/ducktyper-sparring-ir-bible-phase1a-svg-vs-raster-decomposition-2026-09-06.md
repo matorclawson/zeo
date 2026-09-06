@@ -113,6 +113,14 @@ saying otherwise would repeat r1's withdrawn §8.2. **Phase 2 must test this pro
 
 ### 3a — the cost of that, measured
 
+> **SUPERSEDED by Phase 1b (`…phase1b-cast-geometry-census-2026-09-06.md`).** This section
+> measured quackster and mator and generalised to "two variant classes." The full-cast census
+> shows the high-share class is **exactly one file per character** (`*-blink`): **148 of 151
+> non-base cast files share ~0% geometry with their base.** The duplication argument below is
+> WITHDRAWN — the saving is 3 files, not a class. The correct finding is that there is no
+> character model at all. Read Phase 1b.
+
+
     quackster-default.svg   778,818 B   1,726 paths
     quackster-blink.svg     779,237 B   1,728 paths
 
