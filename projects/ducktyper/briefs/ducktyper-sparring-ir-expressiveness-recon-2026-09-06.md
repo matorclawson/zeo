@@ -6,7 +6,8 @@ project: ducktyper
 genre: brief
 created: '2026-09-06'
 updated: '2026-09-06'
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: ducktyper-sparring-ir-expressiveness-recon-r2-2026-09-06.md
 prepared_by: 'Sparring (DuckTyper) dts4, profrod-ai'
 requested_by: >-
   Operator, 2026-09-06: "our IR is not expressive enough ... we need to do a hard
@@ -22,6 +23,15 @@ provenance: >-
 ---
 
 # DuckTyper IR expressiveness recon
+
+> **SUPERSEDED 2026-09-06 by `ducktyper-sparring-ir-expressiveness-recon-r2-2026-09-06.md`.**
+> Two independent reviews (org issue #580) accepted the central diagnosis and found five
+> defects. **Do not cite §8.2 of this document**: it proposed promoting a NOMINAL box into the
+> IR as containment truth, which the D5 painted-bounds chain had already rejected in writing
+> (`painted-bounds-principal-research SOW-01 §G`, with a reproducible 14.686px overflow).
+> §10's universal, §4's pacing-as-quality, and §5's "occlusion" are likewise corrected in r2,
+> and §7's prior art was a bibliography rather than recon.
+> **This file is kept unedited as the record of how this seat was wrong.** Read r2.
 
 **Execution model: AGENT (RULING-206).** Sparring `dts4`.
 
