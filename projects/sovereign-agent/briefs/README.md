@@ -1,4 +1,4 @@
-<!-- DOCTRINE-REV: 18 · UPDATED: 2026-09-06 · CHANGE: hand over the verified Sovereign Agent to ZEO Creator resources integration -->
+<!-- DOCTRINE-REV: 18 · UPDATED: 2026-09-06 · CHANGE: record merged ZeoCreator integration and fresh current-trunk proof -->
 
 # briefs/ — Principal documents for sovereign-agent
 
@@ -8,8 +8,8 @@ no envelope in files; decisions extracted from them travel as enveloped durable
 messages that cite the brief. Binds nobody by itself.
 
 Current continuity entry point:
-[`PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-RESOURCES-INTEGRATION-CLOSEOUT-2026-09-06.md`](PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-RESOURCES-INTEGRATION-CLOSEOUT-2026-09-06.md).
-It records the exact Sovereign Agent to ZEO Creator application seam, runnable
-resource and refusal controls, immutable dependency exception, complete local
-and CI evidence, and the independent-review debt on resources PR #15. The
-preceding integration brief records the Operator-authorized scope and design.
+[`PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-RESOURCES-POSTMERGE-RECEIPT-2026-09-06.md`](PRINCIPAL-SOVEREIGN-AGENT-ZEOCREATOR-RESOURCES-POSTMERGE-RECEIPT-2026-09-06.md).
+It records the Operator-approved merge objects, the later catalog migration to
+Zeocore 0.9.0, fresh verification from current resources trunk, the temporary
+offline-seat operating instruction, and the exact resumption path. The two
+preceding integration briefs preserve scope and pre-merge evidence.
