@@ -80,18 +80,33 @@ jobs:
             exit 1
           fi
 
-          FAILED=0
+          # ONE invocation, every changed file. This loop used to run
+          # `zeo --commit-check "$f"` per file, and each invocation rebuilds the
+          # corpus-wide known-stems/sow-n index over all ~2750 sow/ruling files
+          # before linting anything. MEASURED: 8.02s for one file, and a 19-file
+          # change spent 154s re-walking the same corpus 19 times. Batched, the
+          # same 19 files take 8s — the walk happens once. Verdicts are
+          # identical either way (proven equivalent before this change landed);
+          # this is purely the removal of repeated work.
+          #
+          # Deleted files are filtered out here rather than inside zeo: the
+          # batch refuses on ANY missing path by design, so a rename/delete in
+          # the range must not fail the run for a file that is legitimately gone.
+          EXISTING=""
           while IFS= read -r f; do
             [ -z "$f" ] && continue
             [ -f "$f" ] || continue
-            echo "-- checking $f --"
-            if ! zeo --commit-check "$f"; then
-              echo "-- FAILED: $f --"
-              FAILED=1
-            fi
+            EXISTING="${EXISTING}${f}"$'\n'
           done <<< "$CHANGED"
 
-          if [ "$FAILED" -ne 0 ]; then
+          if [ -z "$EXISTING" ]; then
+            echo "No existing sow/ or ruling/ files to lint (all changed paths were deleted)."
+            exit 0
+          fi
+
+          echo "-- checking $(printf '%s' "$EXISTING" | grep -c . ) file(s) in one pass --"
+          # shellcheck disable=SC2046  # word-splitting is intended: one arg per path
+          if ! zeo --commit-check $(printf '%s' "$EXISTING" | tr '\n' ' '); then
             echo "One or more sow/ruling files failed zeo --commit-check." >&2
             exit 1
           fi
