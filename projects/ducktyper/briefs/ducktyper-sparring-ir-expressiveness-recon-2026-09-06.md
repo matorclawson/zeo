@@ -31,9 +31,11 @@ I attest **what I read and computed**: schema fields at `da2c5895`, layout const
 render packages, and pacing statistics from a real compiled IR. Marked `[BYTES-READ]` or
 `[MEASURED]` throughout.
 
-**I do not claim that a sufficiently expressive IR removes every human checkpoint.** §6 names
-what I believe stays irreducible and why. A recon that promised total automation would be the
-same overclaim this seat exists to catch.
+**I do not claim that a sufficiently expressive IR removes every human checkpoint** — but the
+irreducible set is SMALLER than my first draft said. §6 records a correction the Operator made
+to this memo on the day it was filed: I had listed "is it boring?" as irreducible, and that was
+wrong for exactly the reason the memo itself diagnoses. The correction is kept in place, not
+smoothed away, because how this seat was wrong is more useful than a clean draft.
 
 ## 1 — the thesis, stated as a testable proposition
 
@@ -174,11 +176,36 @@ eyes on renders.
 partly conventional (rule-of-thirds, headroom, lead-room) and those conventions ARE computable
 once boxes exist — but "does this composition serve THIS beat" is not obviously reducible.
 
-**Narrative quality — "is it boring?"** I flagged this before the Operator asked and I hold to
-it: **shot-length variance is a PROXY, and a proxy that passes while the content is dull is a
-gate that is green for the wrong reason** — the same failure class as every other false-green
-in this corpus. A pacing gate should be framed as *detecting a specific pathology* (monotony,
-dead air, runaway holds), never as *certifying that content is interesting*.
+**Narrative quality — "is it boring?" — CORRECTED 2026-09-06 by the Operator, and the
+correction is right.** My first draft listed this as irreducible. That was wrong, and the error
+is worth naming because it is the same mistake this whole memo diagnoses.
+
+The Operator: *"boring is the result of dialogue, elements on scene, what happens on it, etc,
+all that is readable from the IR, it is an outcome and not necessarily one specific thing."*
+
+**I had smuggled in an assumption that "boring" is a single unmeasurable quality.** It is not —
+it is an OUTCOME of things the IR already names or could name: who speaks and for how long,
+how often the visual state changes, whether characters act or idle, whether the scene varies,
+whether anything enters or leaves, whether camera moves, whether the same configuration
+persists across moments. Those are IR-readable facts, and several are metric TODAY
+(`durationMs`, `action`, `camera`, `sceneVariant`, `WordTimingSchema`).
+
+**What I got right and keep:** a SINGLE proxy — shot-length variance alone — passing while
+content is dull would be a gate green for the wrong reason. **What I got wrong:** concluding
+from that that the outcome is unreachable. The correct reading is that it needs a COMPOSITE of
+several IR-derived signals, not one, and that composite is a legitimate engineering target
+rather than an eyes checkpoint.
+
+Candidate constituent signals, all IR-derivable (several already present):
+speaker turn distribution and longest single-speaker run; visual-state change rate per minute;
+ratio of `action:"idle"` to active actions; scene/background variation across the episode;
+element churn (entries/exits per moment); camera-move density; words-per-second against
+on-screen dwell; and run-length of structurally identical moments.
+
+**This does NOT mean "certify that content is interesting."** It means: detect the specific,
+nameable pathologies that produce boredom — static staging, monotone turn-taking, unchanging
+scene, no element churn, flat pacing — each falsifiable, each with a negative control. That is
+a tractable composite gate, not a taste oracle.
 
 **Brand-voice and character-canon fidelity.** Whether Quackster would say this line is a canon
 question, not a geometry one.
@@ -254,6 +281,12 @@ able to automate falls on the metric side and every judgment it routes to human 
 the symbolic side — so the eyes dependency is an artifact of IR expressiveness, not a fact
 about perception, and the geometry needed to fix it already exists one layer downstream in the
 renderer.**
+
+**And the corollary the Operator supplied (§6), which this seat initially missed:** qualities
+that feel irreducible — "boring" chief among them — are usually OUTCOMES of many IR-readable
+facts rather than single unmeasurable properties. The test to apply to any proposed
+"needs-eyes" judgment is not *"can one metric capture this?"* but *"is this an outcome of
+things the IR names or could name?"* By that test, far less needs eyes than we have assumed.
 
 ---
 
