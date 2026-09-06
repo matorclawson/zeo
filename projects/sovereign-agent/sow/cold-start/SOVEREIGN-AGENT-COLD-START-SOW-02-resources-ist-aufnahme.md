@@ -140,4 +140,3 @@ Evidence (exact command run, literal output, real exit code):
 ## 3 — no judgement, per RULING-278 s1
 
 Nothing above is a recommendation. This filing records only what is true, checked, and runnable against this repo at survey time (2026-09-06T06:16:31). A Soll-Vorschlag reading this filing is a separate, later act (RULING-278 s4/s5), not built here.
-
