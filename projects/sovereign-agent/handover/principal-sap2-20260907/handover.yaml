@@ -1,0 +1,70 @@
+schema: zeo.seat-handover/v1
+handover_id: handover_75757df3-5a98-4b05-a7cf-f7f6015c7027
+organization_id: zeroemployeeorg
+project_id: sovereign-agent
+seat_id: principal-sovereign-agent
+outgoing_binding_id: principal-sovereign-agent-sap2-20260906-codex
+cutoff_record_id: org-issue-595
+cutoff_recorded_at: "2026-09-07T00:48:05Z"
+supersedes_handover_id: handover_5b5aff8c-4272-46b3-ab33-987a9dcd71e0
+occupancy_at_cutoff: ACTIVE
+active_correlations:
+  - correlation_id: corr_sovereign-agent-principal-seathandover-20260907
+    obligation: merge and remotely receipt this bundle, release sap2, then require the Operator-seated successor to verify and file a ResumeReceipt before action
+    authority_source: Operator directive in the sap2 session on 2026-09-07 and org issue 595 message msg_37349a2d-6077-4924-801c-af0ab50f1ab6
+    exact_bindings:
+      - org issue 595 created 2026-09-07T00:48:05Z
+      - org main 352209a674f23270af728aba0955c6c2abdecc28
+      - sovereign-agent main 3ad8e52788b9c10902e166cf3ddc6fa108e22a12
+      - sovereign-agent-resources main 0aa22c10df440ff0d9f156c2ff24904551a3a4f1
+      - profrod-site main 351dc3f585b7818499a85785ef5126b2028549a1
+      - resources PR 15 merge 2d99c622b8bd155255b0956323c316b34640792f
+      - org PR 538 merge 4d3feabdadad48641c1789f498cef47a0c74814c
+      - org PR 551 incorporation 038981c217d6e06dd78695ac448f64392eb9c5d9
+    clock:
+      state: HANDOVER_BUILDING
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+open_packets:
+  - sovereign-agent PR 86 head 3f7634eae84ebfeb0fbcd5dafed4862bc7157bde; external psp1 book decision; not accepted by sap2
+  - profrod-site PR 57 head 15f04bb19ad774805c69f6aedf4819cbe54c7813; external psp1 book stack; Vercel failure
+  - profrod-site PR 58 head 80adb40785147caefcd219342d915c49df5cb040; stacked on PR 57; external psp1 book stack; Vercel blocked
+  - sovereign-agent-resources PR 14 head 209f99f5d419c5232d7df9de000cd3fcfee92a4b; Zeocore Supabase resource; not sap2 scope
+  - sovereign-agent-resources PR 16 head 39379b3690ffec0117cf40ce90eca1d872cfcab6; Zeocore Notion resource; not sap2 scope
+repository_observations:
+  - rodriveracom/org-zeroemployeeorg main 352209a674f23270af728aba0955c6c2abdecc28; registry resolves sap2 ACTIVE; issue 595 is the handover thread
+  - profrodai/sovereign-agent main 3ad8e52788b9c10902e166cf3ddc6fa108e22a12; v1.4.0 remains published; PR 86 is open and review-required
+  - profrodai/sovereign-agent-resources main 0aa22c10df440ff0d9f156c2ff24904551a3a4f1; Zeocore 0.9.0 shared pin; PRs 14 and 16 open
+  - rodriveracom/profrod-site main 351dc3f585b7818499a85785ef5126b2028549a1; PRs 57 and 58 open as the external book stack
+known_blockers:
+  - code: SAP2_HANDOVER_NOT_YET_MERGED
+    evidence: this bundle exists only on principal/sap2/seathandover-20260907 at authoring cutoff
+    unblock_authority: protected-trunk review and merge under the Operator's handover direction
+  - code: SUCCESSOR_NOT_YET_SEATED
+    evidence: issue 182 has no post-sap2 Sovereign Agent Principal claim at cutoff
+    unblock_authority: Operator provisions a fresh runtime; incoming binding self-files the next free handle claim after verification
+falsified_premises:
+  - claim: org PR 551 remains blocked awaiting approval
+    disproving_evidence: GitHub records PR 551 MERGED through super-PR 559 merge object 038981c217d6e06dd78695ac448f64392eb9c5d9
+  - claim: an ACTIVE Master or Sparring registry row proves the corresponding runtime is currently available
+    disproving_evidence: registry occupancy and liveness are separate signals; the Operator reported the peer runtimes down
+  - claim: the Sovereign Agent to ZEO Creator example records Sovereign Agent acceptance
+    disproving_evidence: the example reports acceptance_recorded false because Sovereign Agent 1.4.0 exposes no generic external receipt import
+must_not_restart:
+  - Sovereign Agent 1.4.0 release, tag, PyPI publication or release proof
+  - Sovereign Agent to ZEO Creator integration and resources PR 15
+  - org PR 538 or org PR 551 integration records
+  - Zeocore 0.9.0 catalog migration
+  - Unit 12 or completed six-mechanism implementation and book integration
+  - publisher-grade book stack under sap2 authority
+  - Zeocore resources PR 14 or PR 16 under Sovereign Agent authority
+  - Master or Sparring rotation based on availability language alone
+  - foreign worktree cleanup
+pending_decisions: []
+limitations:
+  - The installed ZEO CLI has no native Principal handover verb; GitHub issues, the registry journal and this bundle are the bootstrap substrate.
+  - Mutable repository, PR, release, registry and liveness observations must be re-fetched by the successor.
+  - This bundle does not provision or claim sap3, accept any external open packet, or prove sam3 or sas5 liveness.
+  - CI and contract tests do not prove editorial, visual, live-provider, publication or human acceptance.
+manifest_sha256: 57ee49b886c94322df418a4242b5f7b9a0f3bbc9342296684a638ac6c6f7d339
