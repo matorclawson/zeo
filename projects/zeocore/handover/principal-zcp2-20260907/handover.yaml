@@ -1,0 +1,112 @@
+schema: zeo.seat-handover/v1
+handover_id: handover_48cc5567-57c4-416d-80d2-237bec34b566
+organization_id: zeroemployeeorg
+project_id: zeocore
+seat_id: principal-zeocore
+outgoing_binding_id: principal-zeocore-zcp2-20260906-0458
+cutoff_record_id: org-issue-533
+cutoff_recorded_at: "2026-09-07T00:45:24Z"
+supersedes_handover_id: handover_f92951a4-dc6f-4fee-b766-682a1b7f29b3
+occupancy_at_cutoff: ACTIVE
+active_correlations:
+  - correlation_id: corr_zeocore-principal-seathandover-20260907
+    obligation: successor verifies this bundle and mutable observations, claims a fresh Principal handle under Operator seating, and files a ResumeReceipt before action
+    authority_source: Operator directive on 2026-09-07 to prepare a successor handover and execute a SeatHandover
+    exact_bindings:
+      - org issue 533
+      - org main 352209a674f23270af728aba0955c6c2abdecc28
+      - zcp2 registry claim comment 5557056313
+      - predecessor handover handover_f92951a4-dc6f-4fee-b766-682a1b7f29b3
+    clock:
+      state: HANDOVER_ISSUED_RELEASE_NEXT
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+  - correlation_id: corr_zeocore-resources-v090-showcase
+    obligation: independently review and merge Notion PR 16, re-evaluate and independently review Supabase PR 14, verify both paths on fresh main, run the full catalog gate, and file closeout
+    authority_source: operator directives on 2026-09-06 and zeocore-resources-integration-showcase SOW chain
+    exact_bindings:
+      - sovereign-agent-resources main 0aa22c10df440ff0d9f156c2ff24904551a3a4f1
+      - sovereign-agent-resources PR 16 head 39379b3690ffec0117cf40ce90eca1d872cfcab6
+      - sovereign-agent-resources PR 14 head 209f99f5d419c5232d7df9de000cd3fcfee92a4b
+      - org PR 553 merge 038981c217d6e06dd78695ac448f64392eb9c5d9
+    clock:
+      state: IMPLEMENTED_REVIEW_REQUIRED
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+  - correlation_id: corr_native-zeoconnect-profile
+    obligation: preserve the merged public client and implement the private ZEOconnect Slice B before Resources Slice C and live acceptance Slice D
+    authority_source: predecessor handover and native-zeoconnect-profile SOW chain
+    exact_bindings:
+      - zeocore main 0a65423154c0d25384c19f534e88ee3598fef89e
+      - zeoconnect main fc82b60c0d22c1e0cf4702142e4459f3ac28e198
+      - zeocore public release v0.9.0
+    clock:
+      state: SLICE_A_MERGED_SLICE_B_NEXT
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+  - correlation_id: corr_zeoconnect-foundation
+    obligation: retain credential admission false until the controlled live member journey and every named custody, tenancy, revocation, ambiguity, canary, restore, and rollback gate are accepted
+    authority_source: hosted-readiness-zeoconnect-alpha SOW chain and predecessor handover
+    exact_bindings:
+      - zeoconnect main fc82b60c0d22c1e0cf4702142e4459f3ac28e198
+      - zeocore main 0a65423154c0d25384c19f534e88ee3598fef89e
+    clock:
+      state: CREDENTIAL_ADMISSION_HELD
+      armed_at: null
+      elapsed_ms: 0
+      next_deadline: null
+open_packets:
+  - sovereign-agent-resources PR 16 at 39379b3690ffec0117cf40ce90eca1d872cfcab6
+  - sovereign-agent-resources PR 14 at 209f99f5d419c5232d7df9de000cd3fcfee92a4b
+repository_observations:
+  - rodriveracom/org-zeroemployeeorg main 352209a674f23270af728aba0955c6c2abdecc28; no open zcp2 org PRs; PR 553 merged as 038981c217d6e06dd78695ac448f64392eb9c5d9
+  - profrodai/zeocore main 0a65423154c0d25384c19f534e88ee3598fef89e; no open PRs; v0.9.0 remains latest public release
+  - rodriveracom/zeoconnect main fc82b60c0d22c1e0cf4702142e4459f3ac28e198; no open PRs
+  - profrodai/sovereign-agent-resources main 0aa22c10df440ff0d9f156c2ff24904551a3a4f1; Notion and Supabase resource paths absent; PRs 16 and 14 open with required hosted checks green and review required
+  - registry renders zcp2 ACTIVE and zcs4 ACTIVE; relay returns no Master or Sparring instances; Operator reports both execution seats down
+known_blockers:
+  - code: ZC_RESOURCES_INDEPENDENT_REVIEW
+    evidence: Resources PRs 16 and 14 target main with required hosted checks green but reviewDecision REVIEW_REQUIRED
+    unblock_authority: independent reviewer at each exact head followed by normal protected merge
+  - code: ZC_SUCCESSOR_UNSEATED
+    evidence: no Principal relay address exists and no zcp3 registry claim exists at cutoff
+    unblock_authority: Operator starts the successor runtime; successor verifies this packet and claims a fresh handle
+  - code: ZC_SLICE_B_ABSENT
+    evidence: Zeocore native client Slice A is on main but ZEOconnect main has no complete matching Slice B implementation
+    unblock_authority: successor sequencing plus implementation and exact-head review
+  - code: ZC_CREDENTIAL_ADMISSION_HELD
+    evidence: live member journey and named security, tenancy, revocation, ambiguity, recovery, and rollback gates remain unaccepted
+    unblock_authority: Principal disposition after fresh live evidence and applicable independent review
+falsified_premises:
+  - claim: a GitHub PR marked MERGED necessarily delivered its resource to protected main
+    disproving_evidence: Notion PR 13 merged as 726ae03f23513214037a9f39c9b3687e55ea2012 into an already-merged feature branch and both new resource paths remained absent from fresh Resources origin/main
+  - claim: the catalog migration writer and green gates synchronized every tutorial version statement
+    disproving_evidence: dependency and lock moved to 0.9.0 while the displayed runtime output remained 0.6.0; direct execution returned 0.9.0
+  - claim: an active registry row proves a reachable seat runtime
+    disproving_evidence: zcs4 renders ACTIVE while relay resolution returns no Sparring instances and the Operator reports the runtime down
+must_not_restart:
+  - Zeocore releases 0.8.0 and 0.9.0
+  - Resources Zeocore 0.9 catalog migration
+  - Notion and Supabase resource implementation; continue PRs 16 and 14
+  - AuthResult credential transport repair
+  - durable execution kernel and Keychain custody
+  - complete public Notion and Supabase integrations
+  - ZEOconnect foundation, PostgreSQL broker, and envelope custody correction
+  - native ZEOconnect profile Slice A
+  - direct Supabase Vault provider-secret storage
+  - repository transfer away from rodriveracom/zeoconnect
+pending_decisions:
+  - exact-head acceptance and normal merge disposition for Resources PR 16, followed by re-evaluation and disposition of PR 14
+  - post-merge catalog acceptance after both resource paths are present on fresh main and make check-all KEEP_GOING=1 passes
+  - sequence the inherited meeting-v1 adapter packet against the already-ruled Slice B through D path
+  - exact post-0.9.0 Zeocore version and release timing after Slice B compatibility evidence
+  - credential admission only after every named security and live-provider gate is proven
+limitations:
+  - Installed ZEO 0.12.0 exposes no native Principal handover command.
+  - zeo relay has no Principal seat type, so no successor instance can be resolved or directly addressed through it.
+  - Mutable repository, PR, workflow, release, registry, issue, relay, and deployment observations must be re-fetched by the successor.
+  - This bundle does not select or provision a successor, approve or merge Resources PRs, publish a release, deploy ZEOconnect, authorize credentials, or resolve meeting-v1 sequencing.
+manifest_sha256: e14158401c9aff2c77b31cb7f882e2e9060ef615c30299d0a27be9e3159df1df
