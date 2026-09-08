@@ -25,7 +25,7 @@ def setup_repo(tmp_path):
     git("init", "-b", "main")
     git("config", "user.name", "Hook test")
     git("config", "user.email", "hook@example.invalid")
-    for name in [".githooks/pre-push", "tools/hooks/pre-push-batch-v2.sh"]:
+    for name in [".githooks/pre-push", "tools/hooks/pre-push-batch-v3.sh"]:
         dest = root / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / name, dest)
@@ -48,6 +48,8 @@ def setup_repo(tmp_path):
         "#!/usr/bin/env python3\n"
         "import json,os,sys\n"
         "if sys.argv[1:]==['--help']:\n"
+        " print('Typer commands: doctor, artifact'); sys.exit(0)\n"
+        "if sys.argv[1:]==['help','--all']:\n"
         " print('--commit-check PATH' if os.environ.get('HOOK_LEGACY') else '--commit-check PATH [PATH ...]'); sys.exit(0)\n"
         "with open(os.environ['HOOK_CALL_LOG'],'a') as f: "
         "f.write(json.dumps(sys.argv[1:])+'\\n')\n"

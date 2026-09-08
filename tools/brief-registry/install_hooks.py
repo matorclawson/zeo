@@ -27,8 +27,8 @@ def activate(root: Path) -> tuple[bool, str]:
     hook = root / ".githooks" / "pre-push"
     if not hook.is_file():
         return False, "tracked .githooks/pre-push is absent"
-    if not (root / "tools/hooks/pre-push-batch-v2.sh").is_file():
-        return False, "tracked tools/hooks/pre-push-batch-v2.sh is absent"
+    if not (root / "tools/hooks/pre-push-batch-v3.sh").is_file():
+        return False, "tracked tools/hooks/pre-push-batch-v3.sh is absent"
     if errors := findings(root):
         return False, "brief-number gate is red: " + "; ".join(errors)
     configured = git(root, "config", "core.hooksPath", ".githooks")
