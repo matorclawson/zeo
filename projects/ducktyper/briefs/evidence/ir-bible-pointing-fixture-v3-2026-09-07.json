@@ -1,0 +1,550 @@
+{
+  "fixtureId": "dt-ir-review-pointing-v3",
+  "purpose": "Complete synthetic arithmetic fixture; no cast or pixel-quality acceptance",
+  "profile": "DT-2D-1",
+  "ticksPerSecond": 48000,
+  "delivery": {
+    "widthPx": 64,
+    "heightPx": 64,
+    "fps": {
+      "num": 30,
+      "den": 1
+    },
+    "originTick": 0,
+    "sampleOffsetTick": 0,
+    "shutter": "none",
+    "sceneToDelivery": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ]
+  },
+  "rig": {
+    "actorToScene": [
+      1,
+      0,
+      0,
+      1,
+      0,
+      0
+    ],
+    "bones": [
+      {
+        "id": "root",
+        "parent": null,
+        "bind": {
+          "translation": [
+            10,
+            20
+          ],
+          "rotationRad": 0,
+          "scale": [
+            1,
+            1
+          ],
+          "reflection": "none"
+        }
+      },
+      {
+        "id": "arm",
+        "parent": "root",
+        "bind": {
+          "translation": [
+            2,
+            0
+          ],
+          "rotationRad": 0,
+          "scale": [
+            1,
+            1
+          ],
+          "reflection": "none"
+        }
+      }
+    ],
+    "parts": [
+      {
+        "id": "arm-art",
+        "bone": "arm",
+        "attachment": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "polygon": [
+          [
+            0,
+            -0.5
+          ],
+          [
+            4,
+            -0.5
+          ],
+          [
+            4,
+            0.5
+          ],
+          [
+            0,
+            0.5
+          ]
+        ],
+        "drawOrder": 0
+      },
+      {
+        "id": "hand-art",
+        "bone": "arm",
+        "attachment": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "polygon": [
+          [
+            4,
+            -1
+          ],
+          [
+            6,
+            -1
+          ],
+          [
+            6,
+            1
+          ],
+          [
+            4,
+            1
+          ]
+        ],
+        "drawOrder": 1
+      },
+      {
+        "id": "foot-art",
+        "bone": "root",
+        "attachment": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ],
+        "polygon": [
+          [
+            0,
+            -1
+          ],
+          [
+            2,
+            -1
+          ],
+          [
+            2,
+            0
+          ],
+          [
+            0,
+            0
+          ]
+        ],
+        "drawOrder": 2
+      }
+    ],
+    "anchors": {
+      "sole": {
+        "bone": "root",
+        "point": [
+          1,
+          0
+        ]
+      },
+      "rayOrigin": {
+        "bone": "arm",
+        "point": [
+          4,
+          0
+        ]
+      },
+      "rayThrough": {
+        "bone": "arm",
+        "point": [
+          6,
+          0
+        ]
+      }
+    },
+    "rotationChannels": {
+      "armRotation": {
+        "bone": "arm",
+        "channel": "rotationDelta",
+        "angleDomain": "unwrapped",
+        "windingReferenceRad": 0
+      }
+    }
+  },
+  "scene": {
+    "floor": {
+      "id": "floor",
+      "segment": [
+        [
+          0,
+          20
+        ],
+        [
+          64,
+          20
+        ]
+      ]
+    },
+    "label": {
+      "id": "bottleneck",
+      "box": [
+        11,
+        29,
+        13,
+        31
+      ],
+      "anchor": [
+        12,
+        30
+      ],
+      "revealTick": 38400
+    }
+  },
+  "performance": {
+    "interval": [
+      0,
+      96000
+    ],
+    "timeMap": {
+      "kind": "play",
+      "destination": [
+        0,
+        96000
+      ],
+      "sourceTrim": [
+        0,
+        96000
+      ],
+      "rate": {
+        "num": 1,
+        "den": 1
+      },
+      "repeatCount": 1
+    },
+    "tracks": {
+      "armRotation": {
+        "bone": "arm",
+        "channel": "rotationDelta",
+        "angleDomain": "unwrapped",
+        "interpolation": "linear",
+        "operation": "replace",
+        "weight": 1,
+        "priority": 0,
+        "keys": [
+          {
+            "id": "initial",
+            "tick": 0,
+            "valueRad": 0
+          },
+          {
+            "id": "stroke-start",
+            "tick": 24000,
+            "valueRad": 0
+          },
+          {
+            "id": "apex",
+            "tick": 48000,
+            "valueRad": "pi/2"
+          },
+          {
+            "id": "hold-end",
+            "tick": 72000,
+            "valueRad": "pi/2"
+          },
+          {
+            "id": "settled",
+            "tick": 96000,
+            "valueRad": 0
+          }
+        ],
+        "rotationChannelRef": "armRotation"
+      }
+    },
+    "phases": {
+      "preparation": [
+        0,
+        24000
+      ],
+      "stroke": [
+        "stroke-start",
+        "apex"
+      ],
+      "hold": [
+        "apex",
+        "hold-end"
+      ],
+      "retraction": [
+        "hold-end",
+        "settled"
+      ]
+    },
+    "solverConstraints": []
+  },
+  "events": {
+    "word-stress": {
+      "tick": 48000,
+      "uncertaintyTicks": [
+        -480,
+        480
+      ],
+      "provenance": "Synthetic fixture annotation, not measured speech"
+    },
+    "gesture-apex": {
+      "trackKey": "apex"
+    },
+    "label-reveal": {
+      "tick": 38400
+    },
+    "gesture-hold-end": {
+      "trackKey": "hold-end"
+    }
+  },
+  "evaluationContract": {
+    "id": "point-bottleneck-ec1",
+    "requiredPointing": {
+      "targetRef": "bottleneck",
+      "originAnchor": "rayOrigin",
+      "throughAnchor": "rayThrough",
+      "maxAngleErrorRad": 0.01,
+      "forwardOnly": true,
+      "intervalRef": "gesture-hold",
+      "coverage": "every-presented-sample-plus-start-event"
+    },
+    "temporalRelations": [
+      {
+        "a": "gesture-apex",
+        "b": "word-stress",
+        "offsetWindowTicks": [
+          -2400,
+          2400
+        ]
+      },
+      {
+        "a": "gesture-apex",
+        "b": "label-reveal",
+        "offsetWindowTicks": [
+          0,
+          57600
+        ]
+      }
+    ],
+    "minimumPreparationTicks": 12000,
+    "minimumStrokeTicks": 12000,
+    "assertions": [
+      {
+        "kind": "kinematicContact",
+        "source": "sole",
+        "target": "floor",
+        "maxDistancePx": 1e-09
+      },
+      {
+        "kind": "noUnpermittedCrop",
+        "part": "hand-art",
+        "viewport": [
+          0,
+          0,
+          64,
+          64
+        ]
+      }
+    ],
+    "patchAuthority": {
+      "baseFixture": "dt-ir-review-pointing-v3",
+      "expectedSelectionRevision": "selection-r0",
+      "allow": [
+        {
+          "op": "replace",
+          "path": "/performance/tracks/armRotation/keys/2/tick",
+          "expected": 48000,
+          "range": [
+            45600,
+            50400
+          ]
+        }
+      ],
+      "protect": [
+        "/evaluationContract",
+        "/rig",
+        "/scene",
+        "/events/word-stress",
+        "/events/gesture-hold-end",
+        "/phaseIntervals"
+      ]
+    },
+    "numericTolerance": 1e-09,
+    "productionPaintQualification": "UNKNOWN: synthetic geometry is not a qualified renderer tuple"
+  },
+  "expected": {
+    "atTick24000": {
+      "armWorld": [
+        1,
+        0,
+        0,
+        1,
+        12,
+        20
+      ],
+      "rayThrough": [
+        18,
+        20
+      ],
+      "sole": [
+        11,
+        20
+      ]
+    },
+    "atTick48000": {
+      "armWorld": [
+        0,
+        1,
+        -1,
+        0,
+        12,
+        20
+      ],
+      "rayOrigin": [
+        12,
+        24
+      ],
+      "rayThrough": [
+        12,
+        26
+      ],
+      "handCorners": [
+        [
+          13,
+          24
+        ],
+        [
+          13,
+          26
+        ],
+        [
+          11,
+          26
+        ],
+        [
+          11,
+          24
+        ]
+      ],
+      "pointingAngleErrorRad": 0,
+      "soleFloorDistancePx": 0,
+      "apexMinusWordStressIntervalTicks": [
+        -480,
+        480
+      ]
+    },
+    "acceptedArithmeticPatch": {
+      "op": "replace",
+      "path": "/performance/tracks/armRotation/keys/2/tick",
+      "value": 48480,
+      "resultOffsetIntervalTicks": [
+        0,
+        960
+      ],
+      "state": "NUMERICALLY_ELIGIBLE; production selection held"
+    },
+    "rejectedPatch": {
+      "op": "replace",
+      "path": "/evaluationContract/requiredPointing/targetRef",
+      "value": "floor",
+      "reason": "PROTECTED_SUCCESS_CONDITION"
+    },
+    "rejectedSelection": {
+      "expectedParent": "selection-r0",
+      "actualParent": "selection-r1",
+      "reason": "STALE_EXPECTED_PARENT"
+    },
+    "cropProbeAtApex": {
+      "actorTranslateX": 52,
+      "preHandBox": [
+        63,
+        24,
+        65,
+        26
+      ],
+      "postViewportBox": [
+        63,
+        24,
+        64,
+        26
+      ],
+      "lostArea": 2,
+      "result": "UNPERMITTED_CROP"
+    },
+    "fullyOutsideProbeAtApex": {
+      "actorTranslateX": 54,
+      "preHandBox": [
+        65,
+        24,
+        67,
+        26
+      ],
+      "postViewportBox": null,
+      "lostArea": 4,
+      "result": "UNPERMITTED_CROP"
+    },
+    "holdSwingCounterexample": {
+      "candidateExtraKey": {
+        "id": "hold-swing",
+        "tick": 60000,
+        "valueRad": "pi"
+      },
+      "instantaneousApexAngleErrorRad": 0,
+      "sampleFrameIndex": 37,
+      "sampleTick": 59200,
+      "sampleArmRotationRad": "29*pi/30",
+      "samplePointingAngleErrorRad": 1.8595896033106174,
+      "expectedAssertion": "FAIL_POINTING_INTERVAL",
+      "patchAdmission": "REFUSED_NOT_IN_LEAF_ALLOWLIST",
+      "purpose": "Tests the assertion independently on a schema-shaped candidate; normal patch authority independently refuses this added key"
+    },
+    "shiftedWordStress": {
+      "wordStressTick": 96000,
+      "possibleOffsetTicks": [
+        -48480,
+        -47520
+      ],
+      "expectedVerdict": "FAIL"
+    },
+    "uncertainWordStress": {
+      "possibleOffsetTicks": [
+        -3000,
+        0
+      ],
+      "expectedVerdict": "UNKNOWN"
+    },
+    "missingWordStress": {
+      "expectedVerdict": "EVIDENCE_UNAVAILABLE"
+    }
+  },
+  "phaseIntervals": {
+    "gesture-hold": {
+      "startEvent": "gesture-apex",
+      "endEvent": "gesture-hold-end",
+      "endExclusive": true
+    }
+  }
+}

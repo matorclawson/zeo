@@ -1,0 +1,11 @@
+{
+  "codeCommit": "a317be40ac2b17b683b0620698f8b71f3ad6c03c",
+  "probeSource": "import { readFileSync } from \"node:fs\";\nimport assert from \"node:assert/strict\";\nimport { CompiledMomentSchema } from \"../../packages/episode-ir/src/schema.ts\";\nconst fixture = JSON.parse(readFileSync(new URL(\"../../packages/episode-ir/tests/fixtures/minimal-ir.json\", import.meta.url), \"utf8\"));\nassert.equal(CompiledMomentSchema.safeParse(fixture.moments[0]).success, true);\nconst result = CompiledMomentSchema.safeParse({ ...fixture.moments[0], articulated: {} });\nassert.equal(result.success, false);\nif (!result.success) assert.ok(result.error.issues.some(issue => issue.code === \"unrecognized_keys\" && issue.keys.includes(\"articulated\")));\nconsole.log(JSON.stringify({baselineMomentAccepted:true, articulatedFieldRefused:true, cause:\"unrecognized_keys\", source:\"CompiledMomentSchema\", nextStep:\"first-class authored/compiled contract and renderer adapter, not an orphan optional prop\"}));\n",
+  "result": {
+    "baselineMomentAccepted": true,
+    "articulatedFieldRefused": true,
+    "cause": "unrecognized_keys",
+    "source": "CompiledMomentSchema",
+    "nextStep": "first-class authored/compiled contract and renderer adapter, not an orphan optional prop"
+  }
+}

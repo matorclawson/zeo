@@ -1,0 +1,7 @@
+The native app currently cannot display an existing actor's terminal. This opt-in Operator build adds explicitly admitted, read-only tmux screen snapshots through the existing runtime Unix socket. It renders them with pinned SwiftTerm, hides unmapped panes, and refuses changed process identities, expiry and withdrawn admissions. Viewing neither attaches a tmux client nor changes actor lifetime or geometry.
+
+This is issue 614's permitted **read-only feasibility result**, not interactive terminal support or daily-use admission. Input and other effect routes refuse; process observations confer no seat authority. Same-user processes remain within the local trust boundary. The ordinary app is separate, and no live fleet admission or installed runtime change is included.
+
+Validation: full `make verify` with `umask 022`, `make verify-app`, `make verify-console`, plus the native socket/renderer smoke on the rebased runtime. The existing launchd unsafe-permission fixture fails under `umask 077` on untouched trunk as well; `022` constructs the intended fixture. Real tmux tests use a dedicated synthetic server, verify ten fresh captures, sibling-pane exclusion, replacement refusal and actor survival. Perceptual acceptance and Claude/Codex interaction remain unperformed.
+
+Reproduction and exact next-stage limits: `docs/operator-console-feasibility.md`. Operator authorized the Principal to execute and self-review while Master/Sparring are unavailable. This is not an independent review or a bypass of GitHub's protected-branch requirements.
