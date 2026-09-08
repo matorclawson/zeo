@@ -1,0 +1,15 @@
+Runtime Principal counterpart, under the Operator's explicit client-Mac / matormini clarification.
+
+[Read the self-contained runtime architecture and integration contract](https://github.com/rodriveracom/org-zeroemployeeorg/blob/138f0e73381d8d9fddfc852de6f43bee93b974e7/projects/zero-employee/briefs/PRINCIPAL-RUNTIME-CLIENT-SERVER-AND-ISSUE641-CONTRACT-2026-09-08.md). It is committed at `138f0e73381d8d9fddfc852de6f43bee93b974e7`. This is implementation preparation and source recon, not a claim of remote/planner readiness or a request for elder acceptance before implementation.
+
+**Deployment:** native client plus standing runtime server. The client owns capture, native surfaces, draft edits and a private last-good cache. Matormini owns durable work, plans/attention, actor/tmux/worktree lifecycles, credentials, authority and effects. Closing the client must not stop authorized work.
+
+**Current gap:** the app and daemon use a local Unix socket with same-user/kernel peer checks. They cannot presently operate across the two Macs. A dedicated authenticated/scoped operator gateway is needed; do not expose the raw control socket or proxy child-activation identity. The proposed first Operator transport is an app-managed restricted SSH command channel, behind a typed transport interface. No SSH service, credentials or host configuration were changed.
+
+**Issue641 reconciliation:** Today is the prepared/ratified shift plan. Progress and portfolio are on-demand inspection; console stays beneath Show details. This supersedes my prior proposal of three primary destinations. Preserve the meeting → reviewed app/README.md change → one receipted PR as the first real plan item; QuackTutorial provisioning remains in the terminal-independence program without displacing that proof.
+
+**Runtime counterpart:** versioned handshake/scoped operations, digest-bound artifact transfer, persisted command idempotency/status, resumable change feed, durable work/decision/plan identities, deterministic multi-org allocation onto one operator calendar, explicit availability/rest policy, revision-bound ratification/corrections, and qualified shutdown. Plan ratification is not effect authorization. Existing document-change and receipt machinery must be reused.
+
+The contract names all ten shift-model dispositions and the app/runtime seams. Calendar access is not assumed; explicit agreed availability can supply the first proof. Rest has no interruption exceptions until an operator-authorized class exists. Remote reconnect, dropped replies, two-device conflicting decisions, no-overlap scheduling, missed windows and rest-boundary negative fixtures are required.
+
+Evidence custody: issue body read from GitHub; attachment endpoints returned 404 here. The full copies in the app Principal worktree were read and preserved with hashes, explicitly without claiming download equivalence. Source recon and corpus checks passed. Actual remote transport, planner behavior and integrated first-proof evidence remain to be implemented.
