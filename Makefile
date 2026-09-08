@@ -31,7 +31,8 @@ test:
 		tools/seat-registry/test_presence.py \
 		tools/seat-registry/test_resolve_membership.py \
 		tools/seat-watchdog/test_watchdog.py \
-		tools/seat-watchdog/test_rotation.py
+		tools/seat-watchdog/test_rotation.py \
+		tools/hooks/test_pre_push_batch.py
 	@"$(PYTHON)" tools/message-envelope/lint_envelope.py --self-test
 	@"$(PYTHON)" tools/stream-instruments/zeo-mirror-sync.py --selftest
 
