@@ -1,0 +1,7 @@
+An app on another Mac could not safely call the host-local runtime socket or carry an operator plan across reconnects. Add a scoped device gateway with a framed stdio protocol, durable request/effect reconciliation, and runtime-owned shift planning. Actual stored meeting document proposals now enter the plan, while review confirmation and GitHub submission retain the existing content-bound authority checks.
+
+The app can read work, update declared availability, ratify/correct a plan, respect protected rest, inspect and confirm meeting-derived changes, and reconcile a lost submission response. Host deployment uses a dedicated restricted SSH key/forced command; client identity is never taken from remote JSON. Unknown/native lifecycle methods refuse.
+
+Validation: make verify passed with 1156 Python tests and one existing skip, Go vet, race tests and crash checks. The real compiled CLI plus a disposable real coordinator passed dropped-reply replay, gateway death, daemon restart and active-channel revocation. Socket integration proved a stored README proposal enters the plan and provider response loss reconciles without a second PR call.
+
+Deployment limit: no real SSH pairing or real-provider end-to-end app acceptance is claimed. This is the runtime counterpart for https://github.com/rodriveracom/org-zeroemployeeorg/issues/641. See docs/operator-gateway-v1.md for the exact protocol, deployment restrictions and remaining app integration. PR97 capacity work is already merged and is preserved.
