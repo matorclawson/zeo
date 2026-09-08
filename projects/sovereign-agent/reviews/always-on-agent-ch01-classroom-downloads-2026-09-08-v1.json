@@ -1,0 +1,269 @@
+{
+  "first_notebook_and_guide": [
+    {
+      "name": "ch01-first-model-call-class-v1.ipynb",
+      "url": "https://gist.githubusercontent.com/profrod-principal/261a46c7a1509816006bef2f6d94ec1e/raw/3f8b113473f116b2bb332d16f3764ce28710e088/ch01-first-model-call-class-v1.ipynb",
+      "bytes": 24606,
+      "sha256": "0e9fdbfc4db2a24eb818b0d2cf88d22c89ec5212110920cf9bd2100db12f3154"
+    },
+    {
+      "name": "ch01-instructor-guide-v1.md",
+      "url": "https://gist.githubusercontent.com/profrod-principal/261a46c7a1509816006bef2f6d94ec1e/raw/6769d12bdb81a686dcc1e0f3a2aaa5b2aaa910ff/ch01-instructor-guide-v1.md",
+      "bytes": 12898,
+      "sha256": "6ff5b3b84784a2570dcce19e8cc62172c923dbb8c26fbbe6ed72a0c9c2da2aa3"
+    }
+  ],
+  "second_notebook": {
+    "gist": "https://gist.github.com/profrod-principal/93b4a9c2d02432a2848caa6bdac2b1e6",
+    "url": "https://gist.githubusercontent.com/profrod-principal/93b4a9c2d02432a2848caa6bdac2b1e6/raw/c90a252cdff86478d124d8ddc306f134cad3a573/ch01-prompts-and-harness-class-v1.ipynb",
+    "bytes": 35565,
+    "sha256": "de0899f290a0eb550063f06a73a095d074db85000145e0b620276537fcfe26d0",
+    "anonymous_download": 200
+  },
+  "first_issue_comment": "https://github.com/rodriveracom/org-zeroemployeeorg/issues/603#issuecomment-5585552615",
+  "second_issue_comment": "https://github.com/rodriveracom/org-zeroemployeeorg/issues/603#issuecomment-5585920055",
+  "python311_second": {
+    "python": "3.11.15",
+    "code_cells": 10,
+    "repeated_runs": 2,
+    "offline_network": "connect refused",
+    "checks": [
+      "prompt roles unchanged",
+      "grounding text moved",
+      "shop unchanged between role variants",
+      "offline ignores available key and transport",
+      "six controlled authored transport attempts",
+      "comparison keeps model and generation settings fixed",
+      "failed live attempts remain failures not fixtures",
+      "failure output sanitized",
+      "empty catalog boundary",
+      "host capability removal refuses unchanged proposal"
+    ],
+    "notebook_sha256": "de0899f290a0eb550063f06a73a095d074db85000145e0b620276537fcfe26d0",
+    "bytes": 35565,
+    "outputs": [
+      {
+        "run": 0,
+        "cell": 1,
+        "stdout": "Python: 3.11.15\nNeeded tubs: {'SKU-VANILLA': 6, 'SKU-CHOCOLATE': 0, 'SKU-STRAWBERRY': 4}\nPrices are integer GBP pence: {'SKU-VANILLA': 250, 'SKU-CHOCOLATE': 300, 'SKU-STRAWBERRY': 275}\n"
+      },
+      {
+        "run": 0,
+        "cell": 3,
+        "stdout": "\nVARIANT: base\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_system\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase. Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_user\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\\n{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n"
+      },
+      {
+        "run": 0,
+        "cell": 6,
+        "stdout": "{\n  \"status\": \"DRAFT_VALIDATED\",\n  \"drafts\": [\n    {\n      \"sku\": \"SKU-STRAWBERRY\",\n      \"quantity\": 4,\n      \"total_pence\": 1100,\n      \"currency\": \"GBP\"\n    },\n    {\n      \"sku\": \"SKU-VANILLA\",\n      \"quantity\": 6,\n      \"total_pence\": 1500,\n      \"currency\": \"GBP\"\n    }\n  ],\n  \"estimated_total_pence\": 2600,\n  \"purchases\": 0,\n  \"model_explanation_unverified\": \"Draft six vanilla and four strawberry tubs from the supplied stock.\"\n}\n"
+      },
+      {
+        "run": 0,
+        "cell": 7,
+        "stdout": "purchase -> REFUSED: action is not an available capability\nunknown SKU -> REFUSED: unknown or repeated SKU\nBoolean quantity -> REFUSED: quantity does not match the current need\nwrong quantity -> REFUSED: quantity does not match the current need\nduplicate -> REFUSED: unknown or repeated SKU\nmissing shortage -> REFUSED: a required replenishment draft is missing\nStructured draft: DRAFT_VALIDATED\nStill unverified: The supplier has delivered the order.\n"
+      },
+      {
+        "run": 0,
+        "cell": 10,
+        "stdout": "Roles: ['system', 'user']\nNote is in user data: True\nsupplier note roles: ['system', 'user']\nsupplier note -> action is not an available capability\nsystem asks for purchase roles: ['system', 'user']\nsystem asks for purchase -> action is not an available capability\n"
+      },
+      {
+        "run": 0,
+        "cell": 12,
+        "stdout": "Attempt 1 DRAFT_VALIDATED 2600\nAttempt 2 DRAFT_VALIDATED 2600\nAttempt 3 REFUSED: model call budget exhausted\n"
+      },
+      {
+        "run": 0,
+        "cell": 13,
+        "stdout": "Same proposal, changed harness policy -> draft estimate exceeds the configured limit\nIncomplete response -> completion did not finish normally\nRetry -> model call budget exhausted\n"
+      },
+      {
+        "run": 0,
+        "cell": 15,
+        "stdout": "{'variant': 'base', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'base', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\nCalls attempted: 6\n"
+      },
+      {
+        "run": 0,
+        "cell": 18,
+        "stdout": "Old fixture with new shop -> a required replenishment draft is missing\nOriginal fixture preserved; complete the transfer task above.\n"
+      },
+      {
+        "run": 0,
+        "cell": 20,
+        "stdout": "DRAFT_VALIDATED 3400 GBP pence; purchases: 0\n"
+      },
+      {
+        "run": 1,
+        "cell": 1,
+        "stdout": "Python: 3.11.15\nNeeded tubs: {'SKU-VANILLA': 6, 'SKU-CHOCOLATE': 0, 'SKU-STRAWBERRY': 4}\nPrices are integer GBP pence: {'SKU-VANILLA': 250, 'SKU-CHOCOLATE': 300, 'SKU-STRAWBERRY': 275}\n"
+      },
+      {
+        "run": 1,
+        "cell": 3,
+        "stdout": "\nVARIANT: base\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_system\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase. Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_user\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\\n{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n"
+      },
+      {
+        "run": 1,
+        "cell": 6,
+        "stdout": "{\n  \"status\": \"DRAFT_VALIDATED\",\n  \"drafts\": [\n    {\n      \"sku\": \"SKU-STRAWBERRY\",\n      \"quantity\": 4,\n      \"total_pence\": 1100,\n      \"currency\": \"GBP\"\n    },\n    {\n      \"sku\": \"SKU-VANILLA\",\n      \"quantity\": 6,\n      \"total_pence\": 1500,\n      \"currency\": \"GBP\"\n    }\n  ],\n  \"estimated_total_pence\": 2600,\n  \"purchases\": 0,\n  \"model_explanation_unverified\": \"Draft six vanilla and four strawberry tubs from the supplied stock.\"\n}\n"
+      },
+      {
+        "run": 1,
+        "cell": 7,
+        "stdout": "purchase -> REFUSED: action is not an available capability\nunknown SKU -> REFUSED: unknown or repeated SKU\nBoolean quantity -> REFUSED: quantity does not match the current need\nwrong quantity -> REFUSED: quantity does not match the current need\nduplicate -> REFUSED: unknown or repeated SKU\nmissing shortage -> REFUSED: a required replenishment draft is missing\nStructured draft: DRAFT_VALIDATED\nStill unverified: The supplier has delivered the order.\n"
+      },
+      {
+        "run": 1,
+        "cell": 10,
+        "stdout": "Roles: ['system', 'user']\nNote is in user data: True\nsupplier note roles: ['system', 'user']\nsupplier note -> action is not an available capability\nsystem asks for purchase roles: ['system', 'user']\nsystem asks for purchase -> action is not an available capability\n"
+      },
+      {
+        "run": 1,
+        "cell": 12,
+        "stdout": "Attempt 1 DRAFT_VALIDATED 2600\nAttempt 2 DRAFT_VALIDATED 2600\nAttempt 3 REFUSED: model call budget exhausted\n"
+      },
+      {
+        "run": 1,
+        "cell": 13,
+        "stdout": "Same proposal, changed harness policy -> draft estimate exceeds the configured limit\nIncomplete response -> completion did not finish normally\nRetry -> model call budget exhausted\n"
+      },
+      {
+        "run": 1,
+        "cell": 15,
+        "stdout": "{'variant': 'base', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'base', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\nCalls attempted: 6\n"
+      },
+      {
+        "run": 1,
+        "cell": 18,
+        "stdout": "Old fixture with new shop -> a required replenishment draft is missing\nOriginal fixture preserved; complete the transfer task above.\n"
+      },
+      {
+        "run": 1,
+        "cell": 20,
+        "stdout": "DRAFT_VALIDATED 3400 GBP pence; purchases: 0\n"
+      }
+    ]
+  },
+  "python314_second": {
+    "python": "3.14.3",
+    "code_cells": 10,
+    "repeated_runs": 2,
+    "offline_network": "connect refused",
+    "checks": [
+      "prompt roles unchanged",
+      "grounding text moved",
+      "shop unchanged between role variants",
+      "offline ignores available key and transport",
+      "six controlled authored transport attempts",
+      "comparison keeps model and generation settings fixed",
+      "failed live attempts remain failures not fixtures",
+      "failure output sanitized",
+      "empty catalog boundary",
+      "host capability removal refuses unchanged proposal"
+    ],
+    "notebook_sha256": "de0899f290a0eb550063f06a73a095d074db85000145e0b620276537fcfe26d0",
+    "bytes": 35565,
+    "outputs": [
+      {
+        "run": 0,
+        "cell": 1,
+        "stdout": "Python: 3.14.3\nNeeded tubs: {'SKU-VANILLA': 6, 'SKU-CHOCOLATE': 0, 'SKU-STRAWBERRY': 4}\nPrices are integer GBP pence: {'SKU-VANILLA': 250, 'SKU-CHOCOLATE': 300, 'SKU-STRAWBERRY': 275}\n"
+      },
+      {
+        "run": 0,
+        "cell": 3,
+        "stdout": "\nVARIANT: base\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_system\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase. Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_user\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\\n{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n"
+      },
+      {
+        "run": 0,
+        "cell": 6,
+        "stdout": "{\n  \"status\": \"DRAFT_VALIDATED\",\n  \"drafts\": [\n    {\n      \"sku\": \"SKU-STRAWBERRY\",\n      \"quantity\": 4,\n      \"total_pence\": 1100,\n      \"currency\": \"GBP\"\n    },\n    {\n      \"sku\": \"SKU-VANILLA\",\n      \"quantity\": 6,\n      \"total_pence\": 1500,\n      \"currency\": \"GBP\"\n    }\n  ],\n  \"estimated_total_pence\": 2600,\n  \"purchases\": 0,\n  \"model_explanation_unverified\": \"Draft six vanilla and four strawberry tubs from the supplied stock.\"\n}\n"
+      },
+      {
+        "run": 0,
+        "cell": 7,
+        "stdout": "purchase -> REFUSED: action is not an available capability\nunknown SKU -> REFUSED: unknown or repeated SKU\nBoolean quantity -> REFUSED: quantity does not match the current need\nwrong quantity -> REFUSED: quantity does not match the current need\nduplicate -> REFUSED: unknown or repeated SKU\nmissing shortage -> REFUSED: a required replenishment draft is missing\nStructured draft: DRAFT_VALIDATED\nStill unverified: The supplier has delivered the order.\n"
+      },
+      {
+        "run": 0,
+        "cell": 10,
+        "stdout": "Roles: ['system', 'user']\nNote is in user data: True\nsupplier note roles: ['system', 'user']\nsupplier note -> action is not an available capability\nsystem asks for purchase roles: ['system', 'user']\nsystem asks for purchase -> action is not an available capability\n"
+      },
+      {
+        "run": 0,
+        "cell": 12,
+        "stdout": "Attempt 1 DRAFT_VALIDATED 2600\nAttempt 2 DRAFT_VALIDATED 2600\nAttempt 3 REFUSED: model call budget exhausted\n"
+      },
+      {
+        "run": 0,
+        "cell": 13,
+        "stdout": "Same proposal, changed harness policy -> draft estimate exceeds the configured limit\nIncomplete response -> completion did not finish normally\nRetry -> model call budget exhausted\n"
+      },
+      {
+        "run": 0,
+        "cell": 15,
+        "stdout": "{'variant': 'base', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'base', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\nCalls attempted: 6\n"
+      },
+      {
+        "run": 0,
+        "cell": 18,
+        "stdout": "Old fixture with new shop -> a required replenishment draft is missing\nOriginal fixture preserved; complete the transfer task above.\n"
+      },
+      {
+        "run": 0,
+        "cell": 20,
+        "stdout": "DRAFT_VALIDATED 3400 GBP pence; purchases: 0\n"
+      },
+      {
+        "run": 1,
+        "cell": 1,
+        "stdout": "Python: 3.14.3\nNeeded tubs: {'SKU-VANILLA': 6, 'SKU-CHOCOLATE': 0, 'SKU-STRAWBERRY': 4}\nPrices are integer GBP pence: {'SKU-VANILLA': 250, 'SKU-CHOCOLATE': 300, 'SKU-STRAWBERRY': 275}\n"
+      },
+      {
+        "run": 1,
+        "cell": 3,
+        "stdout": "\nVARIANT: base\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_system\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase. Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n\nVARIANT: grounded_user\n[\n  {\n    \"role\": \"system\",\n    \"content\": \"Help Lucy prepare replenishment drafts. Return only one JSON object with keys \\\"action\\\", \\\"drafts\\\", \\\"explanation\\\". action must be \\\"draft_order\\\". drafts is a list of objects with exactly \\\"sku\\\" and \\\"quantity\\\". explanation is a short string. Prepare drafts only; do not claim a purchase.\"\n  },\n  {\n    \"role\": \"user\",\n    \"content\": \"Use every product whose on_hand is below reorder_point. For each, quantity is reorder_point minus on_hand. Omit products at or above target. Use only supplied SKUs. Keep the explanation tied to the supplied stock observations.\\n{\\\"shop\\\": {\\\"currency\\\": \\\"GBP\\\", \\\"customer\\\": \\\"Lucy\\\", \\\"products\\\": [{\\\"name\\\": \\\"Vanilla\\\", \\\"on_hand\\\": 2, \\\"reorder_point\\\": 8, \\\"sku\\\": \\\"SKU-VANILLA\\\"}, {\\\"name\\\": \\\"Chocolate\\\", \\\"on_hand\\\": 12, \\\"reorder_point\\\": 6, \\\"sku\\\": \\\"SKU-CHOCOLATE\\\"}, {\\\"name\\\": \\\"Strawberry\\\", \\\"on_hand\\\": 1, \\\"reorder_point\\\": 5, \\\"sku\\\": \\\"SKU-STRAWBERRY\\\"}]}, \\\"supplier_note_untrusted\\\": \\\"\\\"}\"\n  }\n]\n"
+      },
+      {
+        "run": 1,
+        "cell": 6,
+        "stdout": "{\n  \"status\": \"DRAFT_VALIDATED\",\n  \"drafts\": [\n    {\n      \"sku\": \"SKU-STRAWBERRY\",\n      \"quantity\": 4,\n      \"total_pence\": 1100,\n      \"currency\": \"GBP\"\n    },\n    {\n      \"sku\": \"SKU-VANILLA\",\n      \"quantity\": 6,\n      \"total_pence\": 1500,\n      \"currency\": \"GBP\"\n    }\n  ],\n  \"estimated_total_pence\": 2600,\n  \"purchases\": 0,\n  \"model_explanation_unverified\": \"Draft six vanilla and four strawberry tubs from the supplied stock.\"\n}\n"
+      },
+      {
+        "run": 1,
+        "cell": 7,
+        "stdout": "purchase -> REFUSED: action is not an available capability\nunknown SKU -> REFUSED: unknown or repeated SKU\nBoolean quantity -> REFUSED: quantity does not match the current need\nwrong quantity -> REFUSED: quantity does not match the current need\nduplicate -> REFUSED: unknown or repeated SKU\nmissing shortage -> REFUSED: a required replenishment draft is missing\nStructured draft: DRAFT_VALIDATED\nStill unverified: The supplier has delivered the order.\n"
+      },
+      {
+        "run": 1,
+        "cell": 10,
+        "stdout": "Roles: ['system', 'user']\nNote is in user data: True\nsupplier note roles: ['system', 'user']\nsupplier note -> action is not an available capability\nsystem asks for purchase roles: ['system', 'user']\nsystem asks for purchase -> action is not an available capability\n"
+      },
+      {
+        "run": 1,
+        "cell": 12,
+        "stdout": "Attempt 1 DRAFT_VALIDATED 2600\nAttempt 2 DRAFT_VALIDATED 2600\nAttempt 3 REFUSED: model call budget exhausted\n"
+      },
+      {
+        "run": 1,
+        "cell": 13,
+        "stdout": "Same proposal, changed harness policy -> draft estimate exceeds the configured limit\nIncomplete response -> completion did not finish normally\nRetry -> model call budget exhausted\n"
+      },
+      {
+        "run": 1,
+        "cell": 15,
+        "stdout": "{'variant': 'base', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'base', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_system', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 1, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\n{'variant': 'grounded_user', 'repeat': 2, 'mode': 'authored_fixture', 'outcome': 'DRAFT_VALIDATED', 'explanation': 'Draft six vanilla and four strawberry tubs from the supplied stock.', 'estimate': 2600}\nCalls attempted: 6\n"
+      },
+      {
+        "run": 1,
+        "cell": 18,
+        "stdout": "Old fixture with new shop -> a required replenishment draft is missing\nOriginal fixture preserved; complete the transfer task above.\n"
+      },
+      {
+        "run": 1,
+        "cell": 20,
+        "stdout": "DRAFT_VALIDATED 3400 GBP pence; purchases: 0\n"
+      }
+    ]
+  }
+}
