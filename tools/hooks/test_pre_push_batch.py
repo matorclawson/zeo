@@ -25,7 +25,7 @@ def setup_repo(tmp_path):
     git("init", "-b", "main")
     git("config", "user.name", "Hook test")
     git("config", "user.email", "hook@example.invalid")
-    for name in [".githooks/pre-push", "tools/hooks/pre-push-batch-v1.sh"]:
+    for name in [".githooks/pre-push", "tools/hooks/pre-push-batch-v2.sh"]:
         dest = root / name
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(SOURCE / name, dest)
@@ -47,6 +47,8 @@ def setup_repo(tmp_path):
     fake.write_text(
         "#!/usr/bin/env python3\n"
         "import json,os,sys\n"
+        "if sys.argv[1:]==['--help']:\n"
+        " print('--commit-check PATH' if os.environ.get('HOOK_LEGACY') else '--commit-check PATH [PATH ...]'); sys.exit(0)\n"
         "with open(os.environ['HOOK_CALL_LOG'],'a') as f: "
         "f.write(json.dumps(sys.argv[1:])+'\\n')\n"
         "raise SystemExit(int(os.environ.get('HOOK_CHECK_EXIT','0')))\n"
@@ -55,11 +57,11 @@ def setup_repo(tmp_path):
     env = dict(os.environ, PATH=str(bin_dir) + os.pathsep + os.environ["PATH"])
     env["HOOK_CALL_LOG"] = str(log)
 
-    def run(code=0):
+    def run(code=0, legacy=False):
         return subprocess.run(
             ["bash", str(root / ".githooks/pre-push")],
             cwd=root,
-            env=dict(env, HOOK_CHECK_EXIT=str(code)),
+            env=dict(env, HOOK_CHECK_EXIT=str(code), HOOK_LEGACY="1" if legacy else ""),
             capture_output=True,
             text=True,
             timeout=10,
@@ -102,3 +104,16 @@ def test_deleting_governed_history_still_refuses_before_validation(tmp_path):
     assert result.returncode == 1
     assert "append-only governance violations" in result.stderr
     assert not log.exists()
+
+
+def test_legacy_cli_still_checks_every_path_and_propagates_failures(tmp_path):
+    root, first, git, run, log = setup_repo(tmp_path)
+    first.write_text("updated\n")
+    second = root / "projects/p/sow/one/second.md"
+    second.write_text("new\n")
+    git("add", ".")
+    git("commit", "-m", "Legacy compatibility")
+    result = run(2, legacy=True)
+    assert result.returncode == 1
+    calls = [json.loads(line) for line in log.read_text().splitlines()]
+    assert calls == [["--commit-check", str(first.relative_to(root))], ["--commit-check", str(second.relative_to(root))]]

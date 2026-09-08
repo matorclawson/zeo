@@ -72,7 +72,7 @@ def test_installed_real_pre_push_hook_refuses_collision(tmp_path: Path) -> None:
     shutil.copy2(source_root / ".githooks/pre-push", repo / ".githooks/pre-push")
     os.chmod(repo / ".githooks/pre-push", 0o755)
     (repo / "tools/hooks").mkdir(parents=True)
-    shutil.copy2(source_root / "tools/hooks/pre-push-batch-v1.sh", repo / "tools/hooks/pre-push-batch-v1.sh")
+    shutil.copy2(source_root / "tools/hooks/pre-push-batch-v2.sh", repo / "tools/hooks/pre-push-batch-v2.sh")
     (repo / "tools/brief-registry").mkdir(parents=True)
     for name in ("check_brief_numbers.py", "install_hooks.py"):
         shutil.copy2(source_root / f"tools/brief-registry/{name}", repo / f"tools/brief-registry/{name}")
@@ -103,4 +103,4 @@ def test_hook_activation_refuses_missing_versioned_implementation(tmp_path: Path
     write(tmp_path / ".githooks/pre-push", "#!/bin/sh\n")
     ok, message = activate(tmp_path)
     assert not ok
-    assert "pre-push-batch-v1.sh is absent" in message
+    assert "pre-push-batch-v2.sh is absent" in message
