@@ -1,0 +1,7 @@
+Postmerge review of PR 90 exposed two concrete failures: one expired admission hid every valid roster entry, and embedding `bytes.Buffer` promoted `ReadFrom`, allowing subprocess output to bypass the intended 256 KiB cap. This change fixes both, refreshes admission visibility, and retries transient geometry changes while keeping input disabled and configured authority explicit.
+
+New tests fail against the merged baseline and pass with the fixes. Additional fixtures cover replacing the server at the same socket with a reused pane ID, moving the same pane between sessions, an oversized subprocess, a stalled subprocess, and actual SwiftTerm clipboard/reply/bell callbacks. The read-only native harness rendered one explicitly admitted real Codex session twice without input, actor replacement or termination.
+
+Validation: full `make verify` with the disclosed `umask 022` fixture workaround, `make verify-app`, and `make verify-console`. Sixteen synthetic panes producing at 50 Hz gave 20 selected captures averaging 16.6 ms, p95 17.8 ms, with roster reads averaging 0.9 ms. This measures a short latency trial, not all-day CPU or responsiveness.
+
+Read-only feasibility remains the scope: admission fields do not resolve an authority source; no writable transport or daily-use acceptance is claimed. Rod's perceptual verdict remains pending. Reviewer source/evidence is self-contained in org issue 614; the unrelated umask fixture is tracked separately in org issue 620.
