@@ -2,6 +2,8 @@
 
 **Created:** 2026-09-08 · **Last-updated:** 2026-09-08 · **Status:** FINDING
 
+**Appended scope update, 2026-09-08:** The proposed default navigation and first-release sequence in sections 4 and 6 are superseded by `PRINCIPAL-RUNTIME-CLIENT-SERVER-AND-ISSUE641-CONTRACT-2026-09-08.md`. Issue 641 places the ratified shift plan in Today and preserves meeting-to-README-to-PR as the first proof; this report's source findings and terminal-independence objective remain evidence.
+
 Principal zeo-runtime, under the Operator's continuing authority. Scope: source-grounded recon and an implementation sequence for operating development, media and education across organizations through zeo-app. This document does not claim the proposed integration is implemented or grant new actor authority. Companion stream: `operator-portfolio-provisioning` in the existing `zero-employee` corpus project, which governs both runtime and app.
 
 The next product commission should make ZEO the place Rod opens projects, commissions and supervises work, answers decisions, inspects evidence, and handles recovery. An organization-wide board and an interactive console are both necessary. A read-only dashboard would leave execution outside the app; a terminal alone would leave Rod assembling the organization in his head.
