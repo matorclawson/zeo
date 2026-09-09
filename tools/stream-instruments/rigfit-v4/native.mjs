@@ -1,0 +1,8 @@
+// PROVES: Exported crop/source transforms render through the existing Sharp SVG backend.
+// PAID-FAILURE: A fitting renderer alone can certify its own coordinate errors.
+// proven-at: pending independent pixel-center and source-over fixtures.
+import{readFile,writeFile}from'node:fs/promises';import{createRequire}from'node:module';
+const[code,jobPath,out]=process.argv.slice(2),sharp=createRequire(code+'/package.json')('sharp'),job=JSON.parse(await readFile(jobPath,'utf8'));
+let body='';for(const layer of job.layers){const a=layer.affine.flat(),src='data:image/png;base64,'+(await readFile(layer.file)).toString('base64');body+=`<g data-slot="${layer.slot}"><image width="${layer.width}" height="${layer.height}" href="${src}" transform="matrix(${a[0]} ${a[3]} ${a[1]} ${a[4]} ${a[2]} ${a[5]})"/></g>`;}
+let defs='';if(job.assembled_outline){const s=job.assembled_outline,r=s.radius_pixels,color='rgb('+s.color.map(c=>Math.round(c*255)).join(',')+')';defs=`<defs><filter id="assembled" x="0" y="0" width="${job.width}" height="${job.height}" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB"><feMorphology in="SourceAlpha" operator="dilate" radius="${r}" result="expanded"/><feFlood flood-color="${color}"/><feComposite in2="expanded" operator="in"/><feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;body=`<g filter="url(#assembled)">${body}</g>`;}
+const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="${job.width}" height="${job.height}" viewBox="0 0 ${job.width} ${job.height}">${defs}${body}</svg>`;await writeFile(out+'.svg',svg,{flag:'wx'});await sharp(Buffer.from(svg)).png().toFile(out+'.png');console.log(JSON.stringify({renderer:'Sharp SVG',sharp:sharp.versions,output:out+'.png'}));
