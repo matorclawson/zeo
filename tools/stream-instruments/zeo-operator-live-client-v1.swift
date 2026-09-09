@@ -1,0 +1,58 @@
+// PROVES: production Swift state actions against an explicitly configured live gateway.
+// PAID-FAILURE: a provider fixture cannot establish a real GitHub effect receipt.
+// proven-at: pending first execution; graphical review is a separate required proof.
+import Foundation
+
+@main
+struct OperatorLiveClient {
+    @MainActor
+    static func main() async throws {
+        let args = CommandLine.arguments
+        guard args.count >= 3 else { throw OperatorClientError.invalidConfiguration }
+        let root = URL(fileURLWithPath: args[1])
+        let store = OperatorStore(cacheDirectory: root)
+        await store.refresh()
+        guard store.connected else { throw OperatorClientError.unavailable }
+        switch args[2] {
+        case "import":
+            guard args.count == 4 else { throw OperatorClientError.invalidConfiguration }
+            store.importText = try String(contentsOf: URL(fileURLWithPath: args[3]), encoding: .utf8)
+            store.importFilename = "operator-written-commission.txt"
+            store.importScope = .init(organization_id: "zeroemployeeorg", project_id: "zero-employee")
+            store.consent = true
+            await store.importMeeting()
+            guard store.importedMeeting["artifact"]["meeting_id"].text != "" else { throw OperatorClientError.refused("qualification.import_missing") }
+        case "confirm":
+            guard args.count == 4 else { throw OperatorClientError.invalidConfiguration }
+            await store.refreshMeeting()
+            await store.confirmUnderstanding(actionID: args[3])
+        case "review", "submit":
+            guard args.count == 4, let work = store.decisions.first(where: { $0.work_id == args[3] }) else { throw OperatorClientError.invalidConfiguration }
+            await store.open(work)
+            guard store.material["proposal"]["proposal_id"].text == work.work_id else { throw OperatorClientError.invalidReply }
+            if args[2] == "submit" {
+                guard ProcessInfo.processInfo.environment["ZEO_OPERATOR_DELEGATED_EFFECT"] == "sow34-real-readme-review" else { throw OperatorClientError.refused("qualification.delegation_required") }
+                await store.submitReviewedChange()
+                guard !store.history.isEmpty else { throw OperatorClientError.refused("qualification.receipt_pending") }
+            }
+        case "ratify": await store.ratify()
+        case "refresh": break
+        default: throw OperatorClientError.invalidConfiguration
+        }
+        let record: OperatorJSON = .object([
+            "connected": .bool(store.connected),
+            "operator_id": store.hello["operator_id"],
+            "meeting_id": store.importedMeeting["artifact"]["meeting_id"],
+            "artifact_sha256": store.importedMeeting["artifact"]["sha256"],
+            "plan_id": .string(store.plan?.id ?? ""),
+            "plan_state": .string(store.plan?.state ?? ""),
+            "decision_count": .number(Double(store.decisions.count)),
+            "selected_work": .string(store.selected?.work_id ?? ""),
+            "preview_digest": store.material["proposal"]["preview_digest"],
+            "history": try .encode(store.history),
+            "message": .string(store.message)
+        ])
+        let encoder = JSONEncoder(); encoder.outputFormatting = [.prettyPrinted, .sortedKeys]
+        print(String(decoding: try encoder.encode(record), as: UTF8.self))
+    }
+}
