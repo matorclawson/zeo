@@ -1,0 +1,673 @@
+diff --git a/docs/continuous-capacity-corrections-v2.md b/docs/continuous-capacity-corrections-v2.md
+new file mode 100644
+index 0000000..f97b7b5
+--- /dev/null
++++ b/docs/continuous-capacity-corrections-v2.md
+@@ -0,0 +1,13 @@
++# Continuous operations residual corrections
++
++Created: 2026-09-09. Status: implementation pending final verification. This append-only revision supplements continuous-capacity-corrections-v1.md after acceptance of checkpoint f4f1b7807a10f4b41ee69e72321e3fe1c0814d37. Authority restrictions from that revision remain in force.
++
++Corrupt policy siblings remain visible as HELD diagnostics. Identified healthy policy ingestion, provider observations and account-change invalidation use the valid active policies from the tolerant scan. Creating a new policy still refuses when corruption prevents establishing uniqueness. Exact epoch, endpoint, generation, provider session and invalidation checks remain required; tolerant scanning cannot revive a known superseded policy.
++
++The first observed exhaustion is selected by policy, credential epoch, window and reset. Recovery from durable samples and later publication of the missing metric now select the same earliest observation. Previously, status could recover the first observation correctly and then a subsequent ingestion persisted a later timestamp, losing that recovered actual. The new tests reproduce the crash boundary by writing samples without the corresponding metric, retain foreign epoch/window/reset records, restart the controller and ingest twice. Samples are bounded to512 retained observations; absent older evidence is not reconstructed.
++
++Behavioral coverage now drives a real capacity controller Tick into a durable batch and handover receipt, then calls rotation Create with a distinct rotation ID. Both legacy and sequence batch layouts adopt without another handover; absent or mismatched batch IDs, sequence, policy digest, command content and policy authority refuse. A prepared handover cannot be adopted twice after either HELD or COMPLETE. Provider receipts use the established fake driver/verifier; COMPLETE is a valid durable event fixture, not a claim of live credential cutover.
++
++The Codex overflow test blocks the observer, drives65 further events against the64-entry buffer, proves the reader returns and then verifies that overflow invalidates the actual bound policy. High-water tests distinguish matching quota from other policies, epochs, windows, resets, stale and future observations. Persisted occurrences across two loops and restart flow through the actual operations.status handler and JSON response; HELD counts separately from recorded, dispatched, completed and failed, while accepted business outcomes stays null.
++
++No production provider login, account switch, seat restoration, authenticated release service, durable commission resolver or business outcome acceptance is established by these changes. The next review packet records exact-source full-gate and CI evidence after implementation is complete.
+diff --git a/internal/lifecycle/capacity_adoption_test.go b/internal/lifecycle/capacity_adoption_test.go
+new file mode 100644
+index 0000000..4162afe
+--- /dev/null
++++ b/internal/lifecycle/capacity_adoption_test.go
+@@ -0,0 +1,176 @@
++package lifecycle
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"testing"
++	"time"
++)
++
++func capacityAdoptionFixture(t *testing.T) (*RotationController, RotationPlan, CapacityPolicy, CapacityBatch, string) {
++	t.Helper()
++	now := time.Now().UTC()
++	driver := &fakeDriver{}
++	control, ep := controllerAt(t, &now, driver)
++	c := &CapacityController{Store: control.Store, Control: control, Now: func() time.Time { return now }}
++	p := capacityPolicyAt(ep, now)
++	if err := c.Create(p); err != nil {
++		t.Fatal(err)
++	}
++	if err := c.Ingest(capacitySampleAt(p, now, 95, now.Add(time.Hour))); err != nil {
++		t.Fatal(err)
++	}
++	if err := c.Tick(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	var batch CapacityBatch
++	if err := c.loadBatch(p.PolicyID, &batch); err != nil {
++		t.Fatal(err)
++	}
++	if len(batch.Commands) != 1 {
++		t.Fatalf("capacity batch: %+v", batch)
++	}
++	command := batch.Commands[0]
++	completeControl(t, control, driver, command.CommandID, "HANDOVER_READY", now, "org/handover.md", "sha256:abc")
++	driver.result = nil
++	reviewer := endpointAt(now)
++	reviewer.Seat = "sparring"
++	reviewer.ProjectID = ep.ProjectID
++	reviewer.OrganizationID = ep.OrganizationID
++	reviewer.ProviderSessionID = "reviewer-session"
++	if err := control.RegisterEndpoint(reviewer); err != nil {
++		t.Fatal(err)
++	}
++	successor := endpointAt(now)
++	successor.State = EndpointProvisional
++	successor.Worktree = "/tmp/capacity-successor"
++	successor.ProviderSessionID = "successor-session"
++	successor.Generation++
++	successor.ProjectID = ep.ProjectID
++	successor.OrganizationID = ep.OrganizationID
++	plan := NewRotationPlan(ep, reviewer, successor, p.AuthorityRef, .5, now)
++	plan.PreparedHandoverCommandID = command.CommandID
++	if plan.RotationID == command.RotationID || command.RotationID != batch.ID {
++		t.Fatal("fixture bypasses capacity provenance")
++	}
++	r := &RotationController{Store: control.Store, Control: control, Now: c.Now}
++	return r, plan, p, batch, filepath.Join(c.dir(p.PolicyID), "batches", batch.ID+".json")
++}
++
++func TestCapacityBatchHandoverAdoptionAndReplay(t *testing.T) {
++	for _, layout := range []string{"batches", "legacy"} {
++		t.Run(layout, func(t *testing.T) {
++			r, plan, p, _, path := capacityAdoptionFixture(t)
++			if layout == "legacy" {
++				if err := os.Rename(path, filepath.Join(r.Store.Root, "capacity", p.PolicyID, "batch.json")); err != nil {
++					t.Fatal(err)
++				}
++			}
++			before, err := r.Store.CommandIDs()
++			if err != nil {
++				t.Fatal(err)
++			}
++			for i := 0; i < 2; i++ {
++				recovered := &RotationController{Store: r.Store, Control: r.Control, Now: r.Now}
++				status, err := recovered.Create(plan)
++				if err != nil || status.State != RotationHandoverRequested || status.HandoverCommand != plan.PreparedHandoverCommandID {
++					t.Fatalf("adoption/replay: %+v %v", status, err)
++				}
++			}
++			after, err := r.Store.CommandIDs()
++			if err != nil {
++				t.Fatal(err)
++			}
++			if len(before) != len(after) {
++				t.Fatal("adoption requested a second handover")
++			}
++		})
++	}
++}
++
++func TestCapacityBatchHandoverRefusesForeignOrMismatchedProvenance(t *testing.T) {
++	for _, damage := range []string{"missing-batch", "foreign-id", "wrong-policy-digest", "wrong-sequence", "different-command", "missing-policy", "policy-authority"} {
++		t.Run(damage, func(t *testing.T) {
++			r, plan, p, batch, path := capacityAdoptionFixture(t)
++			policyPath := filepath.Join(r.Store.Root, "capacity", p.PolicyID, "policy.json")
++			switch damage {
++			case "missing-batch":
++				if err := os.Remove(path); err != nil {
++					t.Fatal(err)
++				}
++			case "foreign-id":
++				batch.ID = "rotation_foreign"
++			case "wrong-policy-digest":
++				batch.PolicyID = "other-policy"
++			case "wrong-sequence":
++				batch.Sequence++
++			case "different-command":
++				batch.Commands[0].Instruction = "different committed request"
++			case "missing-policy":
++				if err := os.Remove(policyPath); err != nil {
++					t.Fatal(err)
++				}
++			case "policy-authority":
++				p.AuthorityRef = "foreign-authority"
++				if err := atomicJSON(policyPath, p); err != nil {
++					t.Fatal(err)
++				}
++			}
++			// Deliberately corrupt test-owned durable files after a real batch and receipt.
++			if damage != "missing-batch" {
++				if err := atomicJSON(path, batch); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if _, err := r.Create(plan); err == nil || err.Error() != "lifecycle.prepared_handover_mismatch" {
++				t.Fatalf("%s admitted: %v", damage, err)
++			}
++			ids, err := r.Store.RotationIDs()
++			if err != nil || len(ids) != 0 {
++				t.Fatalf("refusal persisted rotation: %v %v", ids, err)
++			}
++		})
++	}
++}
++
++func TestCapacityPreparedHandoverCannotBeAdoptedTwiceAfterTerminalState(t *testing.T) {
++	for _, state := range []RotationState{RotationHeld, RotationComplete} {
++		t.Run(string(state), func(t *testing.T) {
++			r, plan, _, _, _ := capacityAdoptionFixture(t)
++			status, err := r.Create(plan)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if state == RotationHeld {
++				if err := r.hold(status, "operator held original rotation"); err != nil {
++					t.Fatal(err)
++				}
++			} else {
++				// Valid durable transition fixture isolates adoption from cutover/provider IO.
++				for _, next := range []RotationState{RotationHandoverReady, RotationReviewRequested, RotationReviewAccepted, RotationSuccessorProvisioned, RotationSuccessorReady, RotationCutoverAuthorized, RotationPredecessorReleased, RotationPredecessorStopped, RotationComplete} {
++					if err := r.advance(status, next, "terminal-state fixture", ""); err != nil {
++						t.Fatal(err)
++					}
++					status, err = r.Status(plan.RotationID)
++					if err != nil {
++						t.Fatal(err)
++					}
++				}
++			}
++			oldID := plan.RotationID
++			predecessor, _ := r.Store.Endpoint(plan.PredecessorEndpointID)
++			reviewer, _ := r.Store.Endpoint(plan.ReviewerEndpointID)
++			second := NewRotationPlan(predecessor, reviewer, plan.Successor, plan.AuthorityRef, .5, r.now())
++			second.PreparedHandoverCommandID = plan.PreparedHandoverCommandID
++			recovered := &RotationController{Store: r.Store, Control: r.Control, Now: r.Now}
++			if _, err := recovered.Create(second); err == nil || err.Error() != "lifecycle.prepared_handover_already_adopted" {
++				t.Fatalf("reused terminal handover: %v", err)
++			}
++			ids, err := r.Store.RotationIDs()
++			if err != nil || len(ids) != 1 || ids[0] != oldID {
++				t.Fatalf("second adoption persisted: %v %v", ids, err)
++			}
++		})
++	}
++}
+diff --git a/internal/lifecycle/capacity_controller.go b/internal/lifecycle/capacity_controller.go
+index 041ae89..3081fd4 100644
+--- a/internal/lifecycle/capacity_controller.go
++++ b/internal/lifecycle/capacity_controller.go
+@@ -199,7 +199,7 @@ func (c *CapacityController) samples(id string) ([]CapacitySample, error) {
+ func (c *CapacityController) Ingest(s CapacitySample) error {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+-	active, err := c.policies()
++	active, _, err := c.scanPolicies()
+ 	if err != nil {
+ 		return err
+ 	}
+@@ -286,7 +286,7 @@ func (c *CapacityController) Ingest(s CapacitySample) error {
+ 		path := c.exhaustionPath(p, w.ID, w.ResetsAt)
+ 		var first time.Time
+ 		if err := readJSON(path, &first); errors.Is(err, os.ErrNotExist) {
+-			data, err := canonicalJSON(s.ObservedAt)
++			data, err := canonicalJSON(firstCapacityExhaustion(samples, p, w.ID, w.ResetsAt))
+ 			if err != nil {
+ 				return err
+ 			}
+@@ -309,7 +309,7 @@ func (c *CapacityController) ObserveProvider(endpointID, sessionID string, provi
+ 		return err
+ 	}
+ 	c.mu.Lock()
+-	policies, err := c.policies()
++	policies, _, err := c.scanPolicies()
+ 	c.mu.Unlock()
+ 	if err != nil {
+ 		return err
+@@ -340,18 +340,7 @@ func (c *CapacityController) status(p CapacityPolicy) (CapacityStatus, error) {
+ 			return s, err
+ 		} else {
+ 			// Recover a crash after sample durability but before the metric.
+-			for _, sample := range samples {
+-				for _, w := range sample.Windows {
+-					if sample.Epoch == p.Epoch && w.ID == s.Forecast.WindowID && w.ResetsAt.Equal(*s.Forecast.ResetsAt) && w.UsedPercent >= 100 {
+-						at := sample.ObservedAt
+-						s.ObservedExhaustionAt = &at
+-						break
+-					}
+-				}
+-				if s.ObservedExhaustionAt != nil {
+-					break
+-				}
+-			}
++			s.ObservedExhaustionAt = firstCapacityExhaustion(samples, p, s.Forecast.WindowID, *s.Forecast.ResetsAt)
+ 		}
+ 	}
+ 	invalid := false
+@@ -534,7 +523,7 @@ func (c *CapacityController) tick(p CapacityPolicy) error {
+ func (c *CapacityController) InvalidateEndpoint(endpointID, sessionID string) error {
+ 	c.mu.Lock()
+ 	defer c.mu.Unlock()
+-	policies, err := c.policies()
++	policies, _, err := c.scanPolicies()
+ 	if err != nil {
+ 		return err
+ 	}
+diff --git a/internal/lifecycle/capacity_recovery.go b/internal/lifecycle/capacity_recovery.go
+index 00015e7..f21f300 100644
+--- a/internal/lifecycle/capacity_recovery.go
++++ b/internal/lifecycle/capacity_recovery.go
+@@ -120,3 +120,21 @@ func (r *RotationController) preparedBatchMatches(command LifecycleCommand) bool
+ 	}
+ 	return false
+ }
++
++// Use the same earliest matching durable observation before and after metric
++// publication. A later ingest after crash recovery must not move the actual.
++func firstCapacityExhaustion(samples []CapacitySample, p CapacityPolicy, window string, reset time.Time) *time.Time {
++	var first *time.Time
++	for _, sample := range samples {
++		if sample.PolicyID != p.PolicyID || sample.Epoch != p.Epoch {
++			continue
++		}
++		for _, w := range sample.Windows {
++			if w.ID == window && w.ResetsAt.Equal(reset) && w.UsedPercent >= 100 && (first == nil || sample.ObservedAt.Before(*first)) {
++				at := sample.ObservedAt
++				first = &at
++			}
++		}
++	}
++	return first
++}
+diff --git a/internal/lifecycle/capacity_residual_test.go b/internal/lifecycle/capacity_residual_test.go
+new file mode 100644
+index 0000000..93f91ee
+--- /dev/null
++++ b/internal/lifecycle/capacity_residual_test.go
+@@ -0,0 +1,276 @@
++package lifecycle
++
++import (
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"sync"
++	"testing"
++	"time"
++)
++
++func TestHealthyCapacityTelemetrySurvivesCorruptSibling(t *testing.T) {
++	for _, corrupt := range []string{"{", `{"policy_id":"invalid"}`} {
++		t.Run(corrupt, func(t *testing.T) {
++			now := time.Now().UTC()
++			control, ep := controllerAt(t, &now, &fakeDriver{})
++			c := &CapacityController{Store: control.Store, Control: control, Now: func() time.Time { return now }}
++			p := capacityPolicyAt(ep, now)
++			if err := c.Create(p); err != nil {
++				t.Fatal(err)
++			}
++			path := filepath.Join(c.dir("broken"), "policy.json")
++			if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, []byte(corrupt), 0600); err != nil {
++				t.Fatal(err)
++			}
++			if err := c.Ingest(capacitySampleAt(p, now, 40, now.Add(time.Hour))); err != nil {
++				t.Fatal(err)
++			}
++			now = now.Add(time.Second)
++			if err := c.ObserveProvider(ep.EndpointID, ep.ProviderSessionID, ep.Provider, fmtCapacityPayload(now.Add(time.Hour).Unix()), now); err != nil {
++				t.Fatal(err)
++			}
++			recovered := &CapacityController{Store: control.Store, Control: control, Now: c.Now}
++			status, err := recovered.status(p)
++			if err != nil || status.Forecast.State != "PREPARE" {
++				t.Fatalf("healthy telemetry: %+v %v", status, err)
++			}
++			list, err := recovered.List()
++			if err != nil || len(list) != 2 {
++				t.Fatalf("diagnostic lost: %+v %v", list, err)
++			}
++			found := false
++			for _, item := range list {
++				if item.Policy.PolicyID == "broken" && item.State == "HELD" && item.Diagnostic != "" {
++					found = true
++				}
++			}
++			if !found {
++				t.Fatal("corrupt sibling not held visibly")
++			}
++			other := p
++			other.PolicyID = "new-policy"
++			if err := c.Create(other); err == nil || err.Error() != "lifecycle.capacity_policy_corrupt" {
++				t.Fatalf("uniqueness admission stopped failing closed: %v", err)
++			}
++			wrong := capacitySampleAt(p, now.Add(time.Second), 99, now.Add(time.Hour))
++			wrong.Epoch++
++			if err := c.Ingest(wrong); err == nil || err.Error() != "lifecycle.capacity_epoch_not_active" {
++				t.Fatalf("wrong epoch admitted: %v", err)
++			}
++			if err := c.ObserveProvider(ep.EndpointID, "foreign-session", ep.Provider, fmtCapacityPayload(now.Add(time.Hour).Unix()), now); err == nil {
++				t.Fatal("foreign session admitted")
++			}
++			if err := c.InvalidateEndpoint(ep.EndpointID, ep.ProviderSessionID); err != nil {
++				t.Fatal(err)
++			}
++			status, err = recovered.status(p)
++			if err != nil || status.State != "HELD" || status.Forecast.State != "UNKNOWN" {
++				t.Fatalf("account change lost: %+v %v", status, err)
++			}
++			now = now.Add(time.Second)
++			if err := recovered.Ingest(capacitySampleAt(p, now, 10, now.Add(time.Hour))); err == nil || err.Error() != "lifecycle.capacity_auth_changed" {
++				t.Fatalf("invalidated policy resurrected: %v", err)
++			}
++		})
++	}
++}
++
++func TestCapacityHighWaterFiltersForeignAndStaleSamples(t *testing.T) {
++	now := time.Now().UTC()
++	p := capacityPolicyAt(endpointAt(now), now)
++	reset := now.Add(24 * time.Hour)
++	for _, tc := range []struct {
++		name   string
++		change func(*CapacitySample)
++	}{
++		{"same-account", func(s *CapacitySample) {}},
++		{"other-policy", func(s *CapacitySample) { s.PolicyID = "other-policy" }},
++		{"other-epoch", func(s *CapacitySample) { s.Epoch++ }},
++		{"other-window", func(s *CapacitySample) { s.Windows[0].ID = "five_hour" }},
++		{"other-reset", func(s *CapacitySample) { s.Windows[0].ResetsAt = reset.Add(time.Second) }},
++		{"stale", func(s *CapacitySample) { s.ObservedAt = now.Add(-p.MaxAge - time.Second) }},
++		{"future", func(s *CapacitySample) { s.ObservedAt = now.Add(time.Second) }},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			high := capacitySampleAt(p, now.Add(-time.Minute), 100, reset)
++			tc.change(&high)
++			current := capacitySampleAt(p, now, 40, reset)
++			f := ForecastCapacity(p, []CapacitySample{high, current}, now)
++			want := 40.0
++			state := "UNKNOWN"
++			if tc.name == "same-account" {
++				want = 100
++				state = "EXHAUSTED"
++			}
++			if f.UsedPercent == nil || *f.UsedPercent != want || f.State != state {
++				t.Fatalf("foreign/stale quota contaminated forecast: %+v", f)
++			}
++		})
++	}
++}
++
++func TestExhaustionMetricUsesEpochWindowAndResetAndRecoversSample(t *testing.T) {
++	for _, dimension := range []string{"epoch", "window", "reset", "sample-only"} {
++		t.Run(dimension, func(t *testing.T) {
++			now := time.Now().UTC()
++			control, ep := controllerAt(t, &now, &fakeDriver{})
++			c := &CapacityController{Store: control.Store, Control: control, Now: func() time.Time { return now }}
++			p := capacityPolicyAt(ep, now)
++			if err := c.Create(p); err != nil {
++				t.Fatal(err)
++			}
++			reset := now.Add(time.Hour)
++			prior := capacitySampleAt(p, now.Add(-2*time.Minute), 100, reset)
++			switch dimension {
++			case "epoch":
++				prior.Epoch++
++			case "window":
++				prior.Windows[0].ID = "five_hour"
++			case "reset":
++				prior.Windows[0].ResetsAt = reset.Add(time.Minute)
++			}
++			// Crash/old-generation fixture: direct durable samples and metric, not a claim
++			// that public admission permits changing an immutable policy's epoch.
++			oldPolicy := p
++			oldPolicy.Epoch = prior.Epoch
++			if dimension != "sample-only" {
++				data, _ := canonicalJSON(prior.ObservedAt)
++				if err := writeImmutable(c.exhaustionPath(oldPolicy, prior.Windows[0].ID, prior.Windows[0].ResetsAt), data); err != nil {
++					t.Fatal(err)
++				}
++			}
++			first := capacitySampleAt(p, now.Add(-time.Minute), 100, reset)
++			samples := []CapacitySample{prior, first, capacitySampleAt(p, now, 100, reset)}
++			if dimension == "sample-only" {
++				samples = samples[1:]
++			}
++			if err := atomicJSON(filepath.Join(c.dir(p.PolicyID), "samples.json"), samples); err != nil {
++				t.Fatal(err)
++			}
++			recovered := &CapacityController{Store: control.Store, Control: control, Now: c.Now}
++			status, err := recovered.status(p)
++			if err != nil || status.ObservedExhaustionAt == nil || !status.ObservedExhaustionAt.Equal(first.ObservedAt) {
++				t.Fatalf("wrong recovered first exhaustion: %+v %v", status, err)
++			}
++			// Public ingestion persists and preserves the first metric within this key.
++			now = now.Add(time.Minute)
++			if err := recovered.Ingest(capacitySampleAt(p, now, 100, reset)); err != nil {
++				t.Fatal(err)
++			}
++			now = now.Add(time.Minute)
++			if err := recovered.Ingest(capacitySampleAt(p, now, 100, reset)); err != nil {
++				t.Fatal(err)
++			}
++			recovered = &CapacityController{Store: control.Store, Control: control, Now: c.Now}
++			status, err = recovered.status(p)
++			if err != nil || status.ObservedExhaustionAt == nil || !status.ObservedExhaustionAt.Equal(first.ObservedAt) {
++				t.Fatalf("metric overwritten or foreign key reused: %+v %v", status, err)
++			}
++		})
++	}
++}
++
++func TestCodexCapacityOverflowDoesNotBlockReaderAndInvalidatesPolicy(t *testing.T) {
++	now := time.Now().UTC()
++	store, err := NewStore(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	ep := endpointAt(now)
++	ep.Provider = ProviderCodex
++	control := &Controller{Store: store, Bindings: &fakeBindingVerifier{}}
++	if err := control.RegisterEndpoint(ep); err != nil {
++		t.Fatal(err)
++	}
++	c := &CapacityController{Store: store, Control: control}
++	p := capacityPolicyAt(ep, now)
++	if err := c.Create(p); err != nil {
++		t.Fatal(err)
++	}
++	entered := make(chan struct{})
++	release := make(chan struct{})
++	invalidated := make(chan error, 1)
++	var first sync.Once
++	var unblock sync.Once
++	var invalidation sync.Once
++	s := &codexSession{closed: make(chan struct{}), endpoint: ep, capacityObserver: func(endpoint ActorEndpoint, method string, _ json.RawMessage, _ time.Time) {
++		first.Do(func() { close(entered); <-release })
++		if method == "account/updated" {
++			invalidation.Do(func() { invalidated <- c.InvalidateEndpoint(endpoint.EndpointID, endpoint.ProviderSessionID) })
++		}
++	}}
++	defer close(s.closed)
++	defer unblock.Do(func() { close(release) })
++	returned := make(chan struct{})
++	go func() {
++		s.handleNotification("account/rateLimits/updated", map[string]any{})
++		<-entered
++		for i := 0; i < 65; i++ {
++			s.handleNotification("account/rateLimits/updated", map[string]any{})
++		}
++		close(returned)
++	}()
++	select {
++	case <-returned:
++	case <-time.After(2 * time.Second):
++		t.Fatal("full notification queue blocked RPC reader")
++	}
++	unblock.Do(func() { close(release) })
++	select {
++	case err := <-invalidated:
++		if err != nil {
++			t.Fatal(err)
++		}
++	case <-time.After(2 * time.Second):
++		t.Fatal("overflow did not invalidate bound policy")
++	}
++	status, err := c.status(p)
++	if err != nil || status.State != "HELD" || status.Forecast.State != "UNKNOWN" {
++		t.Fatalf("overflow identity remained trusted: %+v %v", status, err)
++	}
++}
++
++func TestCorruptSiblingDoesNotReviveKnownSupersededPolicy(t *testing.T) {
++	now := time.Now().UTC()
++	control, ep := controllerAt(t, &now, &fakeDriver{})
++	c := &CapacityController{Store: control.Store, Control: control, Now: func() time.Time { return now }}
++	old := capacityPolicyAt(ep, now)
++	if err := c.Create(old); err != nil {
++		t.Fatal(err)
++	}
++	fresh := endpointAt(now)
++	fresh.ProviderSessionID = "fresh-account-session"
++	if err := control.RegisterEndpoint(fresh); err != nil {
++		t.Fatal(err)
++	}
++	current := capacityPolicyAt(fresh, now)
++	current.PolicyID = "account-a-epoch2"
++	current.Epoch = 2
++	current.Supersedes = old.PolicyID
++	if err := c.Create(current); err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(c.dir("broken"), "policy.json")
++	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if err := c.Ingest(capacitySampleAt(old, now, 100, now.Add(time.Hour))); err == nil || err.Error() != "lifecycle.capacity_epoch_not_active" {
++		t.Fatalf("superseded policy revived: %v", err)
++	}
++	if err := c.ObserveProvider(ep.EndpointID, ep.ProviderSessionID, ep.Provider, fmtCapacityPayload(now.Add(time.Hour).Unix()), now); err == nil || err.Error() != "lifecycle.capacity_provider_unbound" {
++		t.Fatalf("superseded session revived: %v", err)
++	}
++	if err := c.InvalidateEndpoint(ep.EndpointID, ep.ProviderSessionID); err == nil || err.Error() != "lifecycle.capacity_provider_unbound" {
++		t.Fatalf("old session invalidated current policy: %v", err)
++	}
++	if err := c.Ingest(capacitySampleAt(current, now, 40, now.Add(time.Hour))); err != nil {
++		t.Fatal(err)
++	}
++}
+diff --git a/internal/service/operations_occurrences_test.go b/internal/service/operations_occurrences_test.go
+new file mode 100644
+index 0000000..4a366b9
+--- /dev/null
++++ b/internal/service/operations_occurrences_test.go
+@@ -0,0 +1,98 @@
++package service
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/autonomy"
++	"github.com/zeroemployeeorg/zero-employee/internal/capabilities"
++	"github.com/zeroemployeeorg/zero-employee/internal/delivery"
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++)
++
++func TestOperationsReportsHeldOccurrencesSeparatelyAcrossRestart(t *testing.T) {
++	root := t.TempDir()
++	now := time.Now().UTC()
++	as, err := autonomy.NewStore(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	loop := autonomy.OutcomeLoop{SchemaVersion: 1, LoopID: "loop_metrics", OrganizationID: "org_zero", ProjectID: "project_metrics", DepartmentMandateID: "mandate_metrics", ExecutorEndpointID: "endpoint_master", AuthorityRef: "packet_metrics", CapabilityLeaseID: "lease_metrics", RequiredOperation: "reconcile", RequiredResource: "backlog", Isolation: capabilities.IsolationReport{Filesystem: capabilities.Enforced, Network: capabilities.Enforced, Credentials: capabilities.Enforced, Tools: capabilities.Enforced, ObservedAt: now.Add(-time.Hour), ExpiresAt: now.Add(time.Hour), Evidence: []string{"test-filesystem", "test-network", "test-credentials", "test-tools"}}, Instruction: "reconcile backlog", Trigger: autonomy.Trigger{Kind: autonomy.TriggerInterval, Every: time.Hour}, OverlapPolicy: "REFUSE", MisfirePolicy: "SKIP", FailureLimit: 3, AttentionTTL: time.Hour, Enabled: true, CreatedAt: now}
++	for _, id := range []string{"loop_metrics", "loop_second"} {
++		loop.LoopID = id
++		if err := as.PutLoop(loop); err != nil {
++			t.Fatal(err)
++		}
++	}
++	// Different counts discriminate missing cases, aliases, history-counting and
++	// confusing a completed execution receipt with an accepted business outcome.
++	states := []autonomy.OccurrenceState{autonomy.OccurrenceRecorded, autonomy.OccurrenceDispatched, autonomy.OccurrenceCompleted, autonomy.OccurrenceHeld, autonomy.OccurrenceFailed}
++	for index, state := range states {
++		for n := 0; n <= index; n++ {
++			loopID := "loop_metrics"
++			if n%2 == 1 {
++				loopID = "loop_second"
++			}
++			o := autonomy.Occurrence{SchemaVersion: 1, OccurrenceID: fmt.Sprintf("occurrence_%d_%d", index, n), LoopID: loopID, DueAt: now, IdempotencyKey: fmt.Sprintf("key_%d_%d", index, n), State: autonomy.OccurrenceRecorded, UpdatedAt: now}
++			if err := as.PutOccurrence(o); err != nil {
++				t.Fatal(err)
++			}
++			if err := as.Transition(o); err != nil {
++				t.Fatal(err)
++			}
++			if state == autonomy.OccurrenceRecorded {
++				continue
++			}
++			if state != autonomy.OccurrenceHeld || n%2 == 1 {
++				o.State = autonomy.OccurrenceDispatched
++				if err := as.Transition(o); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if state != autonomy.OccurrenceDispatched {
++				o.State = state
++				if err := as.Transition(o); err != nil {
++					t.Fatal(err)
++				}
++			}
++		}
++	}
++	// Unregistered loop data does not inflate registered operating activity.
++	if err := as.PutOccurrence(autonomy.Occurrence{OccurrenceID: "orphan", LoopID: "unregistered", State: autonomy.OccurrenceHeld}); err != nil {
++		t.Fatal(err)
++	}
++	as, err = autonomy.NewStore(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ls, err := lifecycle.NewStore(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	c := &Coordinator{RuntimeRoot: root, capacity: &lifecycle.CapacityController{Store: ls}, autonomy: &autonomy.Engine{Store: as}, deliveryQueue: &delivery.DeliveryQueue{Root: root}}
++	response := c.handle(context.Background(), RequestEnvelope{Method: "operations.status"})
++	if response.Error != nil {
++		t.Fatal(response.Error)
++	}
++	data, err := json.Marshal(response.Result)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var report OperationsReport
++	if err := json.Unmarshal(data, &report); err != nil {
++		t.Fatal(err)
++	}
++	if report.RecordedOccurrences != 1 || report.DispatchedOccurrences != 2 || report.CompletedExecutionReceipts != 3 || report.HeldOccurrences != 4 || report.FailedOccurrences != 5 || report.AcceptedBusinessOutcomes != nil {
++		t.Fatalf("wrong persisted operating counts: %s", data)
++	}
++	var wire map[string]any
++	if err := json.Unmarshal(data, &wire); err != nil {
++		t.Fatal(err)
++	}
++	if wire["held_occurrences"] != float64(4) {
++		t.Fatalf("app-facing held count missing: %s", data)
++	}
++}
