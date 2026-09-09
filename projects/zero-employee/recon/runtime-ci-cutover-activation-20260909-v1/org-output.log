@@ -1,0 +1,66 @@
+Note: switching to '8ada3abe61a82fda8d821a810c200e98326f1014'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "8ada3abe61a82fda8d821a810c200e98326f1014"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 161de43ffbb7289ddf9dd33aafb2cb87b6bba212
+[verification:L5:0s] + make verify
+[verification:L6:0s] FORMAT: NOT CONFIGURED — this stdlib corpus has no formatter configuration
+[verification:L7:0s] LINT: NOT CONFIGURED — this stdlib corpus has no linter configuration
+[verification:L8:0s] TYPECHECK: NOT CONFIGURED — this stdlib corpus has no typechecker configuration
+[verification:L9:0s] ........................................................................ [ 64%]
+[verification:L10:1s] .......................................                                  [100%]
+[verification:L11:1s] 111 passed in 1.43s
+[verification:L12:1s] PASS generated-template
+[verification:L13:1s] PASS truncated-echo
+[verification:L14:1s] PASS bad-type
+[verification:L15:1s] PASS abbrev-sha
+[verification:L16:1s] PASS commentary-created-at
+[verification:L17:1s] PASS binding-in-from
+[verification:L18:1s] PASS supersedes-on-evidence
+[verification:L19:1s] REFUSED: no-flag-SOW-1.md: no opt-in: zeo_mirror='' (must be literal 'true') — default is stays org/-only
+[verification:L20:1s] REFUSED: RULING-999-should-never-mirror.md: HARD-BLOCK: genre='ruling' is never eligible for .zeo/ (RULING-321 §2(c)), regardless of any flag
+[verification:L21:1s] MIRRORED: /tmp/tmp1mq9pwv6/good-SOW-1.md -> /tmp/tmp1mq9pwv6/work-repo/.zeo/work-repo/sow/some-stream/good-SOW-1.md  (opted in: zeo_mirror: true, genre not in the never-eligible set)
+[verification:L22:1s] SELFTEST PASSED: 8/8 cases — opt-in default-deny holds, ruling/charter/intake hard-block holds, walk-up composes
+[verification:L23:1s] BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+[verification:L24:5s] COMMIT-CHECK-CORPUS: 0 ruling-number collisions across 374 ruling file(s), 0 SOW n-collisions across 2974 SOW file(s)
+[verification:L25:5s] doctrine identity: canonical bridges, declared revisions, and cold-start mirrors are consistent
+[verification:L26:5s] doctor: no changed SOW/ruling markdown
+[verification:L27:5s] make verify GREEN: every configured corpus gate passed
+[verification:L28:5s] + python3 /opt/zeo-ci/org-gate.py --base "$(git rev-parse origin/main)" --head "$(git rev-parse HEAD)"
+[verification:L29:5s] BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+[verification:L30:15s] === zeo 0.12.0 · canonical Rev 17 ===
+[verification:L31:15s] 
+[verification:L32:15s] GOVERNANCE (graded first — the currency-enforcer):
+[verification:L33:15s]     ✓ design-authoring-SKILL.md current at Rev 17
+[verification:L34:15s]     ✓ learnings-authoring-SKILL.md current at Rev 17
+[verification:L35:15s]     ✓ message-envelope-SKILL.md current at Rev 17
+[verification:L36:15s]     ✓ ruling-authoring-SKILL.md current at Rev 17
+[verification:L37:15s]     ✓ sow-authoring-SKILL.md current at Rev 17
+[verification:L38:15s]     ✓ stream-instruments-SKILL.md current at Rev 17
+[verification:L39:15s]     ✓ BOOT-MASTER.md current at Rev 17
+[verification:L40:15s]     ⚠ [skill-rev-missing] skill has no 'Teaches CLAUDE.md Rev N' header - cannot determine its era
+[verification:L41:15s]     ✓ BOOT-SPARRING.md current at Rev 17
+[verification:L42:15s]     ⚠ [skill-rev-missing] skill has no 'Teaches CLAUDE.md Rev N' header - cannot determine its era
+[verification:L43:15s]     ⚠ [skill-rev-missing] skill has no 'Teaches CLAUDE.md Rev N' header - cannot determine its era
+[verification:L44:15s] 
+[verification:L45:15s] 2 passed · 0 failed · 0 cannot-grade
+[verification:L46:15s] Required governance passed for 2 changed artifacts in one invocation
+
