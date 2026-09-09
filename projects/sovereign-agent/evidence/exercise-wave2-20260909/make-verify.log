@@ -1,0 +1,223 @@
+uv run --python 3.14 ruff format --check src tests scripts book
+575 files already formatted
+uv run --python 3.14 ruff check src tests scripts book
+All checks passed!
+uv run --python 3.14 mypy src/sovereign_agent
+Success: no issues found in 48 source files
+uv run --python 3.14 python -m pytest -q
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+........................................................................ [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+........................................................................ [ 87%]
+........................................................................ [ 95%]
+........................................                                 [100%]
+904 passed, 18 deselected in 172.95s (0:02:52)
+uv run --python 3.14 python scripts/verify_runtime_dependencies.py
+pydantic
+uv run --python 3.14 python scripts/verify_source_budget_v2.py
+modules=48/55 nonblank_lines=10130/11000 root_exports=7/30
+installed_modules=66/80 installed_nonblank_lines=13361/14000
+uv run --python 3.14 python scripts/verify_curriculum.py
+curriculum sound: 13 chapters, 13 exercises executed, all links resolve
+uv run --python 3.14 python scripts/verify_book_snippets.py
+
+book snippet report:
+  ch00_first_shift: 0 python block(s), 0 text-pair(s) checked -- ok
+  ch01_organization_remembers: 17 python block(s), 16 text-pair(s) checked -- ok
+  ch02_work_needs_governance: 11 python block(s), 10 text-pair(s) checked -- ok
+  ch03_actor_is_not_a_model: 12 python block(s), 9 text-pair(s) checked -- ok
+  ch04_work_stays_inside_its_boundary: 7 python block(s), 7 text-pair(s) checked -- ok
+  ch05_authority_needs_a_fence: 7 python block(s), 6 text-pair(s) checked -- ok
+  ch06_the_organization_recovers: 5 python block(s), 4 text-pair(s) checked -- ok
+  ch07_the_organization_wakes_itself: 8 python block(s), 7 text-pair(s) checked -- ok
+  ch08_the_store_becomes_a_catalog: 7 python block(s), 7 text-pair(s) checked -- ok
+  ch09_each_product_has_its_own_threshold: 7 python block(s), 6 text-pair(s) checked -- ok
+  ch10_one_signal_wakes_one_need: 10 python block(s), 9 text-pair(s) checked -- ok
+  ch11_replenishment_scales_without_losing_governance: 5 python block(s), 5 text-pair(s) checked -- ok
+  ch12_the_pilot_begins_with_a_receipt: 6 python block(s), 6 text-pair(s) checked -- ok
+
+book snippets sound: 13 chapters, 102 python block(s) executed, 92 text-pair(s) checked, all matched
+uv run --python 3.14 python scripts/verify_book_depth.py
+book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending (exempt from depth gates, leak-scanned), 0 explicit known gap(s) on record
+BOOK-DEPTH-COMPLETE chapters=13
+uv run --python 3.14 python scripts/verify_book_structure_v1.py
+verify_book_structure_v1: 8 surfaces, 13 chapters, 39 captions, and 13 key listings are coherent
+uv run --python 3.14 python scripts/verify_always_on_v1.py
+ALWAYS-ON CONSTRUCTION: 16/16 chapters checked, 0 planned; 143 Python examples, 135 matching output pairs.
+This is draft verification, not whole-book publication acceptance.
+uv run --python 3.14 python scripts/verify_publication_v2.py
+PUBLICATION CONTRACT: 16 chapters, 4 parts, declared surfaces and furniture checked.
+DRAFT remains draft; this is not editorial acceptance.
+uv run --python 3.14 python scripts/verify_exercise_release_v5.py
+EXERCISE RELEASE: 32 units, committed bytes, execution and instructor holdouts verified.
+Classroom outcomes and pedagogical acceptance remain separate human evidence.
+uv run --python 3.14 python scripts/verify_book_labs.py
+PASS ch00_first_shift
+PASS ch01_organization_remembers
+PASS ch02_work_needs_governance
+PASS ch03_actor_is_not_a_model
+PASS ch04_work_stays_inside_its_boundary
+PASS ch05_authority_needs_a_fence
+PASS ch06_the_organization_recovers
+PASS ch07_the_organization_wakes_itself
+PASS ch08_the_store_becomes_a_catalog
+PASS ch09_each_product_has_its_own_threshold
+PASS ch10_one_signal_wakes_one_need
+PASS ch11_replenishment_scales_without_losing_governance
+PASS ch12_the_pilot_begins_with_a_receipt
+
+book labs: PASS (13 labs, solutions deterministic twice)
+uv run --python 3.14 sovereign-agent --help >/dev/null
+uv run --python 3.14 sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.14.3 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.231 (Claude Code) (streaming, resume, workspace-write)
+    codex    available codex-cli 0.153.4 (streaming, resume, workspace-write, sandbox)
+    cursor   available 2026.08.04-aaa8809 (streaming, resume, workspace-selection, workspace-write)
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+uv run --python 3.14 sovereign-agent demo store --mode simulated --root /tmp/sovereign-agent-demo
+out_20260909T111229Z_5ca1bbed ACCEPTED Keep the tea jar stocked
+  sow_20260909T111229Z_46a5c125 ACCEPTED Manually dispatched replenishment after signal sig_20260909T111229Z_f1dc458a
+outcome ACCEPTED
+uv run --python 3.14 python scripts/verify_readme_onboarding_v3.py
+Using CPython 3.14.3
+Creating virtual environment at: /var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-k4u7h6yr/.venv
+Resolved 62 packages in 3ms
+   Building sovereign-agent @ file:///private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-k4u7h6yr/repo
+Downloading pygments (1.2MiB)
+Downloading ast-serialize (1.1MiB)
+Downloading mypy (13.3MiB)
+Downloading ruff (9.4MiB)
+Downloading pydantic-core (1.9MiB)
+ Downloaded ast-serialize
+ Downloaded pygments
+ Downloaded pydantic-core
+      Built sovereign-agent @ file:///private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-k4u7h6yr/repo
+ Downloaded ruff
+ Downloaded mypy
+Prepared 19 packages in 3.19s
+Installed 19 packages in 25ms
+ + annotated-types==0.8.0
+ + ast-serialize==0.8.0
+ + build==1.5.0
+ + iniconfig==2.3.0
+ + librt==0.15.0
+ + mypy==2.3.1
+ + mypy-extensions==1.1.0
+ + packaging==26.3
+ + pathspec==1.1.1
+ + pluggy==1.6.0
+ + pydantic==2.13.4
+ + pydantic-core==2.46.4
+ + pygments==2.21.0
+ + pyproject-hooks==1.2.0
+ + pytest==9.1.1
+ + ruff==0.16.4
+ + sovereign-agent==1.4.0 (from file:///private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-k4u7h6yr/repo)
+ + typing-extensions==4.16.0
+ + typing-inspection==0.4.4
+Materializing a clean clone-equivalent tree at /var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sovereign-agent-onboarding-smoke-k4u7h6yr/repo
+--- uv sync: uv sync
+    OK (exit 0)
+--- documented gate: uv run python -m pytest -q: uv run python -m pytest -q
+........................................................................ [  7%]
+........................................................................ [ 15%]
+........................................................................ [ 23%]
+........................................................................ [ 31%]
+........................................................................ [ 39%]
+........................................................................ [ 47%]
+...........sssssss...................................................... [ 55%]
+........................................................................ [ 63%]
+........................................................................ [ 71%]
+........................................................................ [ 79%]
+..........sssss......................................................... [ 87%]
+........................................................................ [ 95%]
+........................................                                 [100%]
+=========================== short test summary info ============================
+SKIPPED [1] tests/test_exercise_release_v5.py:20: Git object verification needs repository history; onboarding archive lacks it
+SKIPPED [6] tests/test_exercise_release_v5.py:24: Git object verification needs repository history; onboarding archive lacks it
+SKIPPED [1] tests/test_repository_hygiene.py:56: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:61: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:68: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:76: repository-structure checks require a Git checkout
+SKIPPED [1] tests/test_repository_hygiene.py:88: repository-structure checks require a Git checkout
+892 passed, 12 skipped, 18 deselected in 151.47s (0:02:31)
+    OK (exit 0)
+--- documented gate: uv run python scripts/verify_runtime_dependencies.py: uv run python scripts/verify_runtime_dependencies.py
+pydantic
+    OK (exit 0)
+--- documented gate: uv run python scripts/verify_source_budget_v2.py: uv run python scripts/verify_source_budget_v2.py
+modules=48/55 nonblank_lines=10130/11000 root_exports=7/30
+installed_modules=66/80 installed_nonblank_lines=13361/14000
+    OK (exit 0)
+--- documented gate: uv run sovereign-agent --help: uv run sovereign-agent --help
+usage: sovereign-agent [-h] [--root ROOT] [--version]
+                       {doctor,init,actor,outcome,plan,run,status,inspect,inbox,ruling,verify,accept,demo,supervisor,heartbeat,pulse,mechanisms,agent} ...
+
+Learn how outcomes become governed, evidence-backed work.
+
+positional arguments:
+  {doctor,init,actor,outcome,plan,run,status,inspect,inbox,ruling,verify,accept,demo,supervisor,heartbeat,pulse,mechanisms,agent}
+    doctor              check the offline learning environment
+    init                create sovereign.toml and the local ledger
+    actor               inspect actors
+    outcome             define outcomes
+    plan                activate an outcome and add a SOW
+    run                 assign and invoke one actor
+    status              explain outcome and SOW state
+    inspect             show inventory, cash, events and outcomes
+    inbox               list an actor's durable mailbox
+    ruling              record a decision
+    verify              run deterministic verification
+    accept              accept an outcome under authority
+    demo                run a scripted teaching scenario
+    supervisor          reconcile leases, expired claims, and hard-killed
+                        assignments (the runtime loop; not 'service' [future
+                        OS hosting, unimplemented] or 'pulse' [the separate
+                        proactive-wake command below, never called from here])
+    heartbeat           record or read durable liveness beats (NOT the pulse:
+                        proves the runtime was alive at a moment, never that
+                        work happened)
+    pulse               sale -> signal -> deterministic wake gate -> proactive
+                        governed work, created without a human prompt
+                        (distinct from 'supervisor'; '--once' is the only
+                        shape this command has)
+    mechanisms          run the isolation, scheduling, context, fencing, tool,
+                        and memory lesson
+    agent               build and operate Lucy's always-on teaching agent
+
+options:
+  -h, --help            show this help message and exit
+  --root ROOT           organization directory
+  --version             show program's version number and exit
+    OK (exit 0)
+--- documented gate: uv run sovereign-agent doctor: uv run sovereign-agent doctor
+Sovereign Agent doctor
+  Python:   3.14.3 OK
+  Pydantic: 2.13.4 OK
+  Network:  not required
+  Tokens:   not required
+  Providers:
+    scripted available (streaming, workspace-write)
+    claude   available 2.1.231 (Claude Code) (streaming, resume, workspace-write)
+    codex    available codex-cli 0.153.4 (streaming, resume, workspace-write, sandbox)
+    cursor   available 2026.08.04-aaa8809 (streaming, resume, workspace-selection, workspace-write)
+    ollama   available qwen3 @ http://localhost:11434/v1 (streaming, workspace-write)
+Ready for the offline curriculum. Live providers are optional.
+    OK (exit 0)
+
+All documented onboarding steps executed for real, from a clean
+state, hostile PATH included, and every one exited 0.
