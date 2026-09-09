@@ -77,7 +77,7 @@ jobs:
           echo "$CHANGED"
           echo ""
 
-          FAILED=0
+          FILES=()
           while IFS= read -r f; do
             [ -z "$f" ] && continue
             [ -f "$f" ] || continue
@@ -85,14 +85,29 @@ jobs:
               echo "-- skipping $f (RULING-368: known pre-existing debt, see $EXEMPT_FILE) --"
               continue
             fi
-            echo "-- checking $f --"
-            if ! uv tool run --from zero-employee zeo --commit-check "$f"; then
-              echo "-- FAILED: $f --"
-              FAILED=1
-            fi
+            FILES+=("$f")
           done <<< "$CHANGED"
 
-          if [ "$FAILED" -ne 0 ]; then
-            echo "One or more sow/ruling files failed zeo --commit-check." >&2
-            exit 1
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "All changed governance files are explicitly exempt."
+            exit 0
+          fi
+
+          HELP_OUTPUT="$(uv tool run --from zero-employee zeo help --all 2>/dev/null || true)"
+          if [[ "$HELP_OUTPUT" == *'--commit-check PATH [PATH ...]'* ]]; then
+            echo "Checking ${#FILES[@]} governance files in one canonical batch."
+            uv tool run --from zero-employee zeo --commit-check "${FILES[@]}"
+          else
+            FAILED=0
+            for f in "${FILES[@]}"; do
+              echo "-- checking $f --"
+              if ! uv tool run --from zero-employee zeo --commit-check "$f"; then
+                echo "-- FAILED: $f --"
+                FAILED=1
+              fi
+            done
+            if [ "$FAILED" -ne 0 ]; then
+              echo "One or more sow/ruling files failed zeo --commit-check." >&2
+              exit 1
+            fi
           fi
