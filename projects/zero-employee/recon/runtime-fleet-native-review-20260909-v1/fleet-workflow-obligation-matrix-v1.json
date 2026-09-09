@@ -1,0 +1,3775 @@
+[
+  {
+    "repository": "rodriveracom/org-zeroemployeeorg",
+    "workflow_path": ".github/workflows/seat-watchdog-fixtures.yml",
+    "source_blob_sha": "0df8b627466801403fcb4eaba7c12b2f2d8b9037",
+    "name": "seat-watchdog-fixtures",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "tools/seat-watchdog/**",
+          ".github/workflows/seat-watchdog-fixtures.yml"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "tools/seat-watchdog/**",
+          ".github/workflows/seat-watchdog-fixtures.yml"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "seat-watchdog-fixtures-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "seat-watchdog-fixtures",
+        "name": "seat-watchdog-fixtures",
+        "runs_on": "ubuntu-slim",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Set up Python",
+            "uses": "actions/setup-python@v5",
+            "with": {
+              "python-version": "3.12"
+            }
+          },
+          {
+            "name": "Run seat-watchdog fixture tests (dry-run only -- no launchd, no live sweep)",
+            "run": "set -euo pipefail\npython3 tools/seat-watchdog/test_watchdog.py\n"
+          },
+          {
+            "name": "Confirm no live LaunchAgent verb was exercised",
+            "run": "set -euo pipefail\n# Defense in depth for CI itself: this checkpoint's CLI refuses\n# `sweep`/`plist` without --dry-run (SOW-01 C2: dry-run\n# evaluation first, no runtime injection in this checkpoint).\n# Prove the refusal still holds at the exact commit under test,\n# so a future edit cannot silently loosen it without this gate\n# failing loudly.\nif python3 tools/seat-watchdog/cli.py sweep --state-file /dev/null 2>/dev/null; then\n  echo \"sweep without --dry-run unexpectedly succeeded -- C2 scope violation\" >&2\n  exit 1\nfi\necho \"confirmed: sweep refuses to run without --dry-run\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-zeroemployeeorg",
+    "workflow_path": ".github/workflows/zeo-sow-ruling-gate.yml",
+    "source_blob_sha": "efd4d34de1b28efefe5d810cca81b356d9bfbc92",
+    "name": "zeo-sow-ruling-gate",
+    "triggers": {
+      "workflow_dispatch": {
+        "inputs": {
+          "deep_governance": {
+            "description": "Run explicit changed-file SOW/ruling validation",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo-deep-governance",
+        "name": "zeo-deep-governance",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ inputs.deep_governance }}",
+        "needs": null,
+        "timeout_minutes": 30,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee\necho \"$HOME/.local/bin\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "zeo --commit-check-corpus"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelif [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then\n  git fetch origin main\n  BASE=\"$(git merge-base origin/main HEAD)\"\n  RANGE=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACDMR \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git diff --cached --name-only --diff-filter=ACDMR -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nDESTRUCTIVE=$(git diff --name-status --diff-filter=DR \"$RANGE\" -- | grep -E '(^|[[:space:]])([^[:space:]]+/)?(sow|ruling)/.*\\.md([[:space:]]|$)' || true)\nif [ -n \"$DESTRUCTIVE\" ]; then\n  echo \"SOW/ruling deletes or renames are append-only governance violations:\" >&2\n  echo \"$DESTRUCTIVE\" >&2\n  exit 1\nfi\n\n# ONE invocation, every changed file. This loop used to run\n# `zeo --commit-check \"$f\"` per file, and each invocation rebuilds the\n# corpus-wide known-stems/sow-n index over all ~2750 sow/ruling files\n# before linting anything. MEASURED: 8.02s for one file, and a 19-file\n# change spent 154s re-walking the same corpus 19 times. Batched, the\n# same 19 files take 8s \u2014 the walk happens once. Verdicts are\n# identical either way (proven equivalent before this change landed);\n# this is purely the removal of repeated work.\n#\n# Deleted files are filtered out here rather than inside zeo: the\n# batch refuses on ANY missing path by design, so a rename/delete in\n# the range must not fail the run for a file that is legitimately gone.\nEXISTING=\"\"\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  EXISTING=\"${EXISTING}${f}\"$'\\n'\ndone <<< \"$CHANGED\"\n\nif [ -z \"$EXISTING\" ]; then\n  echo \"No existing sow/ or ruling/ files to lint (all changed paths were deleted).\"\n  exit 0\nfi\n\necho \"-- checking $(printf '%s' \"$EXISTING\" | grep -c . ) file(s) in one pass --\"\n# shellcheck disable=SC2046  # word-splitting is intended: one arg per path\nif ! zeo --commit-check $(printf '%s' \"$EXISTING\" | tr '\\n' ' '); then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-zeroemployeeorg",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "343b1051daf3ba1338bde48b62e4fb4e41108ef6",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "zeo-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "timeout_minutes": 15,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "ZEO CLI smoke",
+            "run": "uv tool run --from zero-employee zeo --version"
+          },
+          {
+            "name": "Required changed-governance gate",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    BASE=\"$BEFORE\"\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nZEO_BIN=\"$(uv tool dir)/zero-employee/bin/zeo\"\npython3 tools/corpus-verify/ci_changed_governance_v2.py --base \"$BASE\" --head \"$(git rev-parse HEAD)\" --zeo \"$ZEO_BIN\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/zero-employee",
+    "workflow_path": ".github/workflows/ci.yml",
+    "source_blob_sha": "bdb55be7b47103d130dd7023e82d0550b1e807ae",
+    "name": "CI",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": {
+        "branches": [
+          "main"
+        ],
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "ci-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "python",
+        "name": "python",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Sync",
+            "run": "uv sync --group dev"
+          },
+          {
+            "name": "Monorepo project registry",
+            "run": "make verify-projects"
+          },
+          {
+            "name": "Python verification and distribution coexistence",
+            "run": "make verify-python"
+          }
+        ]
+      },
+      {
+        "id": "go",
+        "name": "go",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "uses": "actions/setup-go@v5",
+            "with": {
+              "go-version": "1.27.0",
+              "cache": true
+            }
+          },
+          {
+            "name": "Go verification and portable crash recovery",
+            "run": "make verify-go"
+          }
+        ]
+      },
+      {
+        "id": "macos-unit1",
+        "name": "macos-unit1",
+        "runs_on": "macos-14",
+        "if": "${{ (vars.ZEO_CI_PROVIDER != 'local' || github.event_name == 'pull_request') && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "uses": "actions/setup-go@v5",
+            "with": {
+              "go-version": "1.27.0",
+              "cache": true
+            }
+          },
+          {
+            "name": "Require Apple Silicon",
+            "run": "test \"$(uname -m)\" = \"arm64\""
+          },
+          {
+            "name": "Real launchd Unit 1 gate",
+            "run": "make go-unit1-gate-macos"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/zero-employee",
+    "workflow_path": ".github/workflows/publish.yml",
+    "source_blob_sha": "cfe6ebb7ff273cadce8d37c8ff63c052db42ca2f",
+    "name": "Publish",
+    "triggers": {
+      "workflow_dispatch": {
+        "inputs": {
+          "target": {
+            "description": "Where to publish",
+            "required": true,
+            "type": "choice",
+            "options": [
+              "testpypi",
+              "pypi",
+              "both"
+            ],
+            "default": "testpypi"
+          }
+        }
+      },
+      "push": {
+        "tags": [
+          "v*"
+        ]
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "test",
+        "name": "test",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Sync and test",
+            "run": "uv sync --group dev\nuv run python -m pytest -q\n"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "name": "build",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": "test",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Build sdist and wheel",
+            "run": "uv build"
+          },
+          {
+            "name": "Upload dist artifact",
+            "uses": "actions/upload-artifact@v4",
+            "with": {
+              "name": "python-package-distributions",
+              "path": "dist/"
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": "Publish to TestPyPI",
+        "runs_on": "ubuntu-latest",
+        "if": "github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'testpypi' || github.event.inputs.target == 'both')",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": "testpypi",
+        "env": null,
+        "steps": [
+          {
+            "name": "Download dist artifact",
+            "uses": "actions/download-artifact@v4",
+            "with": {
+              "name": "python-package-distributions",
+              "path": "dist/"
+            }
+          },
+          {
+            "name": "Publish to TestPyPI",
+            "uses": "pypa/gh-action-pypi-publish@release/v1",
+            "with": {
+              "repository-url": "https://test.pypi.org/legacy/"
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-pypi",
+        "name": "Publish to PyPI",
+        "runs_on": "ubuntu-latest",
+        "if": "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' &&\n (github.event.inputs.target == 'pypi' || github.event.inputs.target == 'both'))",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": "pypi",
+        "env": null,
+        "steps": [
+          {
+            "name": "Download dist artifact",
+            "uses": "actions/download-artifact@v4",
+            "with": {
+              "name": "python-package-distributions",
+              "path": "dist/"
+            }
+          },
+          {
+            "name": "Publish to PyPI",
+            "uses": "pypa/gh-action-pypi-publish@release/v1"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/zero-employee",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "985f6fa3eb8f9ab40b798c866c5e90ee12d120dc",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "deep_governance": {
+            "description": "Run explicit changed-file SOW/ruling validation",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "zeo-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-slim",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "timeout_minutes": 5,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo) from checkout",
+            "run": "uv tool install ."
+          },
+          {
+            "name": "ZEO CLI smoke",
+            "run": "uv tool run --from zero-employee zeo --version"
+          },
+          {
+            "name": "Required changed-governance gate",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelif [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then\n  git fetch origin main\n  BASE=\"$(git merge-base origin/main HEAD)\"\n  RANGE=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nCHANGED=$(uv run python scripts/changed_governance.py --range \"$RANGE\")\nif [ -z \"$CHANGED\" ]; then\n  echo \"No changed sow/ or ruling/ .md files in this range.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nCOMMIT_CHECK_PATHS=()\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  COMMIT_CHECK_PATHS+=(\"$f\")\ndone <<< \"$CHANGED\"\n\nif [ \"${#COMMIT_CHECK_PATHS[@]}\" -gt 0 ] && ! uv run zeo --commit-check \"${COMMIT_CHECK_PATHS[@]}\"; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n\necho \"\"\necho \"Required CI validated changed SOW/ruling files. The manual deep gate remains available through workflow dispatch.\"\n"
+          }
+        ]
+      },
+      {
+        "id": "zeo-deep-governance",
+        "name": "zeo-deep-governance",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ github.event_name == 'workflow_dispatch' && inputs.deep_governance }}",
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo) from checkout",
+            "run": "uv tool install ."
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelif [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then\n  git fetch origin main\n  BASE=\"$(git merge-base origin/main HEAD)\"\n  RANGE=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nCHANGED=$(uv run python scripts/changed_governance.py --range \"$RANGE\")\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/profrod-site",
+    "workflow_path": ".github/workflows/scheduled-publication.yml",
+    "source_blob_sha": "0899ee146a045f2ee88b6dc605a26d4a955255d8",
+    "name": "scheduled publication",
+    "triggers": {
+      "schedule": [
+        {
+          "cron": "0 * * * *"
+        }
+      ],
+      "workflow_dispatch": {
+        "inputs": {
+          "now_utc": {
+            "description": "Optional UTC ISO time for a controlled rehearsal on an eligible London publication date.",
+            "required": false,
+            "type": "string"
+          }
+        }
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": {
+      "group": "scheduled-publication-deploy",
+      "cancel-in-progress": false
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "deploy-published-articles",
+        "name": "deploy-published-articles",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": "24",
+              "cache": "npm"
+            }
+          },
+          {
+            "run": "npm ci"
+          },
+          {
+            "id": "decision",
+            "name": "Decide publication window",
+            "run": "if [ -n \"${{ inputs.now_utc }}\" ]; then\n  node scripts/publication-deploy-window.mjs --now \"${{ inputs.now_utc }}\"\nelse\n  node scripts/publication-deploy-window.mjs\nfi\n"
+          },
+          {
+            "id": "marker",
+            "if": "steps.decision.outputs.should_deploy == 'true'",
+            "uses": "actions/cache/restore@v4",
+            "with": {
+              "path": ".publication-deploy-marker",
+              "key": "publication-deploy-${{ steps.decision.outputs.date }}"
+            }
+          },
+          {
+            "name": "Require production deploy hook",
+            "if": "steps.decision.outputs.should_deploy == 'true' && steps.marker.outputs.cache-hit != 'true'",
+            "env": {
+              "VERCEL_DEPLOY_HOOK_URL": "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
+            },
+            "run": "if [ -z \"$VERCEL_DEPLOY_HOOK_URL\" ]; then\n  echo \"::error::VERCEL_DEPLOY_HOOK_URL is required for a scheduled publication date.\"\n  exit 1\nfi\n"
+          },
+          {
+            "name": "Invoke production deploy hook",
+            "if": "steps.decision.outputs.should_deploy == 'true' && steps.marker.outputs.cache-hit != 'true'",
+            "env": {
+              "VERCEL_DEPLOY_HOOK_URL": "${{ secrets.VERCEL_DEPLOY_HOOK_URL }}"
+            },
+            "run": "node --input-type=module <<'NODE'\nconst response = await fetch(process.env.VERCEL_DEPLOY_HOOK_URL, {\n  method: \"POST\",\n});\nif (!response.ok) {\n  console.error(`Deploy hook returned HTTP ${response.status}.`);\n  process.exit(1);\n}\nNODE\n"
+          },
+          {
+            "name": "Record successful deployment for this London date",
+            "if": "steps.decision.outputs.should_deploy == 'true' && steps.marker.outputs.cache-hit != 'true'",
+            "run": "printf '%s\\n' '${{ steps.decision.outputs.date }}' > .publication-deploy-marker"
+          },
+          {
+            "name": "Persist successful-date marker",
+            "if": "steps.decision.outputs.should_deploy == 'true' && steps.marker.outputs.cache-hit != 'true'",
+            "uses": "actions/cache/save@v4",
+            "with": {
+              "path": ".publication-deploy-marker",
+              "key": "publication-deploy-${{ steps.decision.outputs.date }}"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/profrod-site",
+    "workflow_path": ".github/workflows/social-card-layout.yml",
+    "source_blob_sha": "51dd935dc6d4f4f02bc1f77af19b3d96a4971ff0",
+    "name": "social-card-layout",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "social-card-layout",
+        "name": "social-card-layout",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 5,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "persist-credentials": false
+            }
+          },
+          {
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Locked renderer regression and strict book-card validation",
+            "run": "uv run --frozen python scripts/social_card_layout_test_v1.py\nuv run --frozen python scripts/book-social-card-v2.py --check\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/profrod-site",
+    "workflow_path": ".github/workflows/verify.yml",
+    "source_blob_sha": "a2ba4f69c2a2bf4c30c52f86d68795a8480f3c5d",
+    "name": "verify",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main",
+          "master"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "verify-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "verify",
+        "name": "verify",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": "24",
+              "cache": "npm"
+            }
+          },
+          {
+            "run": "npm ci"
+          },
+          {
+            "name": "Boundary check",
+            "run": "make check-boundary"
+          },
+          {
+            "name": "Lint & test",
+            "run": "npm run lint:ci && npm test"
+          },
+          {
+            "name": "Content ready",
+            "run": "make check-content-ready"
+          },
+          {
+            "name": "Content lint",
+            "run": "make lint-content"
+          },
+          {
+            "name": "Build",
+            "run": "npm run build"
+          },
+          {
+            "name": "Request-time thought publication and readable not-found responses",
+            "run": "make check-thought-publication"
+          },
+          {
+            "name": "Server-rendered book bodies and navigation",
+            "run": "make check-book-reader-payload"
+          },
+          {
+            "name": "Discovery contracts",
+            "run": "make check-discovery"
+          },
+          {
+            "name": "JS budget",
+            "run": "make check-js-budget"
+          }
+        ]
+      },
+      {
+        "id": "book-contract",
+        "name": "book-contract",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "contents": "read"
+        },
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "persist-credentials": false
+            }
+          },
+          {
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": "24",
+              "cache": "npm"
+            }
+          },
+          {
+            "run": "npm ci"
+          },
+          {
+            "name": "Read exact source pin",
+            "id": "source",
+            "run": "node --input-type=module -e 'import fs from \"node:fs\"; const {sourceSha} = JSON.parse(fs.readFileSync(\"content/book/BOOK.json\", \"utf8\")); if (!/^[0-9a-f]{40}$/.test(sourceSha)) throw Error(\"Invalid source pin\"); fs.appendFileSync(process.env.GITHUB_OUTPUT, \"sha=\" + sourceSha + \"\\n\");'\n"
+          },
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "repository": "profrodai/sovereign-agent",
+              "ref": "${{ steps.source.outputs.sha }}",
+              "path": ".book-source",
+              "persist-credentials": false
+            }
+          },
+          {
+            "name": "Exact projection and both edition contracts",
+            "run": "node scripts/check-book-sync-v3.mjs --source .book-source\nnode scripts/check-book-diagrams-v2.mjs\nnode scripts/check-book-legacy-v1.mjs\nnode scripts/sync-book-v3.mjs --check-only\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-profrodai",
+    "workflow_path": ".github/workflows/editorial-parser.yml",
+    "source_blob_sha": "47da2618408d37907261e33f05f307429c545a51",
+    "name": "editorial-parser",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "tools/stream-instruments/profrod-editorial-*",
+          "projects/profrod-site/sow/persona-review-runner/**",
+          "tools/stream-instruments/fixtures/**",
+          ".github/workflows/editorial-parser.yml"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "tools/stream-instruments/profrod-editorial-*",
+          "projects/profrod-site/sow/persona-review-runner/**",
+          "tools/stream-instruments/fixtures/**",
+          ".github/workflows/editorial-parser.yml"
+        ]
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "editorial-parser",
+        "name": "editorial-parser",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 5,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "persist-credentials": false
+            }
+          },
+          {
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": "24"
+            }
+          },
+          {
+            "uses": "actions/setup-python@v5",
+            "with": {
+              "python-version": "3.13"
+            }
+          },
+          {
+            "name": "Verify and unpack the pinned private source fixture",
+            "run": "echo \"3d02d0cfcecda00116244693594f727c65c9605c816f13821ffcd9007fbfdabb  tools/stream-instruments/fixtures/profrod-editorial-site-v1.tar.gz\" | sha256sum --check\ntar -xzf tools/stream-instruments/fixtures/profrod-editorial-site-v1.tar.gz\n"
+          },
+          {
+            "name": "Original rejection and reference parser regressions without provider credentials",
+            "run": "python3 -B tools/stream-instruments/profrod-editorial-diagnose-test-v3.py\npython3 -B tools/stream-instruments/profrod-editorial-references-test-v1.py .editorial-site-fixture\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-profrodai",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "d15feaa3445595ff4112550e117443f494963f0b",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "zeo-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-slim",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "uv tool run --from zero-employee zeo --commit-check-corpus"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow_path": ".github/workflows/content-lint.yml",
+    "source_blob_sha": "89eaf04444a09df23c914e62d3fe06053e9d5245",
+    "name": "content-lint",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "content/**",
+          "packages/content-lint/**",
+          "packages/episode-compiler/**",
+          "packages/lint-moments/**",
+          "content-collections.ts",
+          "scripts/content-lint-changed.mjs",
+          ".github/workflows/content-lint.yml",
+          "packages/assets/public/episodes/**"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "content/**",
+          "packages/content-lint/**",
+          "packages/episode-compiler/**",
+          "packages/lint-moments/**",
+          "content-collections.ts",
+          "scripts/content-lint-changed.mjs",
+          ".github/workflows/content-lint.yml",
+          "packages/assets/public/episodes/**"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "content-lint-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "content-lint",
+        "name": "content-lint",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "timeout_minutes": 15,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Setup Node",
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": "22",
+              "cache": "npm"
+            }
+          },
+          {
+            "name": "Install",
+            "run": "npm ci --include=optional"
+          },
+          {
+            "name": "Lint changed content",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  node scripts/content-lint-changed.mjs --range=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  # New branch / force-push / empty before \u2192 full content trees\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    node scripts/content-lint-changed.mjs --all-content\n  else\n    node scripts/content-lint-changed.mjs --range=\"${BEFORE}...HEAD\"\n  fi\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow_path": ".github/workflows/release.yml",
+    "source_blob_sha": "3ed8d726ede5454ea6d968e42dfa45a40d05a37e",
+    "name": "engine-release",
+    "triggers": {
+      "push": {
+        "tags": [
+          "engine/v*"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "tag": {
+            "description": "Existing engine/vX.Y.Z tag to verify and attest",
+            "required": true
+          }
+        }
+      }
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": {
+      "RELEASE_TAG": "${{ github.event.inputs.tag || github.ref_name }}"
+    },
+    "jobs": [
+      {
+        "id": "verify-publish",
+        "name": "verify-publish",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 45,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Check out the exact release tag",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "ref": "${{ github.event.inputs.tag || github.ref }}",
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Restore real annotated tags and detach at the release tag",
+            "run": "git fetch --force --tags origin\ngit checkout --detach \"refs/tags/${RELEASE_TAG}^{commit}\"\ntest \"$(git cat-file -t \"refs/tags/${RELEASE_TAG}\")\" = \"tag\"\n"
+          },
+          {
+            "name": "Use supported Node",
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": 24,
+              "cache": "npm"
+            }
+          },
+          {
+            "name": "Install locked dependencies",
+            "run": "npm ci"
+          },
+          {
+            "name": "Repair npm optional-deps omission (npm/cli 4828, lock-derived)",
+            "run": "ROLLUP_V=\"$(node -p \"require('./package-lock.json').packages['node_modules/rollup'].version\")\"\ntest -n \"$ROLLUP_V\"\nBEFORE=\"$(sha256sum package.json package-lock.json)\"\nnpm i --no-save --no-package-lock \"@rollup/rollup-linux-x64-gnu@${ROLLUP_V}\"\nAFTER=\"$(sha256sum package.json package-lock.json)\"\ntest \"$BEFORE\" = \"$AFTER\"\nNATIVE_V=\"$(node -p \"require('@rollup/rollup-linux-x64-gnu/package.json').version\")\"\ntest \"$NATIVE_V\" = \"$ROLLUP_V\"\n"
+          },
+          {
+            "name": "Install Playwright browser for composition screenshots",
+            "run": "npx playwright install --with-deps chromium"
+          },
+          {
+            "name": "Materialize immutable DuckTyper assets",
+            "env": {
+              "ASSET_DEPLOY_KEY": "${{ secrets.DUCKTYPER_ASSETS_DEPLOY_KEY }}",
+              "EXPECTED_DEPLOY_KEY_FINGERPRINT": "${{ vars.DUCKTYPER_ASSETS_DEPLOY_KEY_FINGERPRINT }}"
+            },
+            "run": "set -euo pipefail\nif [ -z \"${ASSET_DEPLOY_KEY:-}\" ] || [ -z \"${EXPECTED_DEPLOY_KEY_FINGERPRINT:-}\" ]; then\n  echo \"::error::run make assets-deploy-key-bootstrap to provision the private asset deploy key\" >&2\n  exit 1\nfi\n\nASSET_REPOSITORY=\"$(node -p \"require('./ducktyper-assets.lock.json').repository\")\"\nASSET_TAG=\"$(node -p \"require('./ducktyper-assets.lock.json').tag\")\"\nASSET_COMMIT=\"$(node -p \"require('./ducktyper-assets.lock.json').commit\")\"\ntest \"$ASSET_REPOSITORY\" = \"rodriveracom/ducktyper-assets\"\nprintf '%s' \"$ASSET_TAG\" | grep -Eq '^assets/v[0-9]+\\.[0-9]+\\.[0-9]+$'\nprintf '%s' \"$ASSET_COMMIT\" | grep -Eq '^[0-9a-f]{40}$'\n\nASSET_KEY_FILE=\"${RUNNER_TEMP}/ducktyper-assets-deploy-key\"\nASSET_KNOWN_HOSTS=\"${RUNNER_TEMP}/ducktyper-assets-known-hosts\"\nprintf '%s\\n' \"$ASSET_DEPLOY_KEY\" > \"$ASSET_KEY_FILE\"\nchmod 600 \"$ASSET_KEY_FILE\"\nssh-keygen -y -f \"$ASSET_KEY_FILE\" > \"${ASSET_KEY_FILE}.pub\"\nACTUAL_DEPLOY_KEY_FINGERPRINT=\"$(ssh-keygen -lf \"${ASSET_KEY_FILE}.pub\" -E sha256 | awk '{print $2}')\"\ntest \"$ACTUAL_DEPLOY_KEY_FINGERPRINT\" = \"$EXPECTED_DEPLOY_KEY_FINGERPRINT\"\n\n# Pinned from GitHub's published SSH host keys; never trust a dynamic\n# ssh-keyscan result inside the same connection it is meant to prove.\nprintf '%s\\n' \\\n  'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' \\\n  > \"$ASSET_KNOWN_HOSTS\"\nexport GIT_SSH_COMMAND=\"ssh -i $ASSET_KEY_FILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ASSET_KNOWN_HOSTS\"\n\nASSET_SOURCE=\"${RUNNER_TEMP}/ducktyper-assets\"\ngit clone --filter=blob:none --no-checkout \\\n  \"git@github.com:${ASSET_REPOSITORY}.git\" \"$ASSET_SOURCE\"\ngit -C \"$ASSET_SOURCE\" fetch --force origin \\\n  \"refs/tags/${ASSET_TAG}:refs/tags/${ASSET_TAG}\"\ngit -C \"$ASSET_SOURCE\" checkout --detach \"$ASSET_COMMIT\"\nnpx dt asset-materialize --source=\"$ASSET_SOURCE\" --mode=copy\nnpx dt asset-doctor\n"
+          },
+          {
+            "name": "Prove immutable release identity",
+            "run": "npx dt release-current --json > engine-release-attestation.json"
+          },
+          {
+            "name": "Materialize manifest-pinned private brand fonts",
+            "env": {
+              "GH_TOKEN": "${{ github.token }}"
+            },
+            "run": "make fonts-materialize"
+          },
+          {
+            "name": "Run the complete repository gate (CI shape)",
+            "env": {
+              "SA_MEDIA_ROOT": "${{ runner.temp }}/sa-media"
+            },
+            "run": "mkdir -p \"$SA_MEDIA_ROOT\"\n# .env is machine-local config by definition (gitignored); an empty\n# file is a valid machine state. Providing it is ENVIRONMENT\n# provisioning, not gate modification \u2014 required because frozen\n# trees may invoke node --env-file=.env, which hard-fails when the\n# file is absent (observed on the first v0.1.1 attestation).\ntouch .env\nmake verify-ci\n"
+          },
+          {
+            "name": "Retain compose screenshot diff evidence on gate failure",
+            "if": "failure()",
+            "uses": "actions/upload-artifact@v4",
+            "with": {
+              "name": "ducktyper-compose-screenshot-diffs",
+              "retention-days": 90,
+              "if-no-files-found": "ignore",
+              "path": ".studio/compose-screenshot-diffs/**\n"
+            }
+          },
+          {
+            "name": "Build reproducible source receipt",
+            "run": "git archive --format=tar.gz --prefix=\"ducktyper-${RELEASE_TAG#engine/}/\" \"$RELEASE_TAG\" > \"ducktyper-${RELEASE_TAG#engine/}.tar.gz\"\nsha256sum \"ducktyper-${RELEASE_TAG#engine/}.tar.gz\" engine-release-attestation.json > SHA256SUMS\n"
+          },
+          {
+            "name": "Retain release proof bundle",
+            "uses": "actions/upload-artifact@v4",
+            "with": {
+              "name": "ducktyper-engine-release-proof",
+              "retention-days": 90,
+              "path": "engine-release-attestation.json\nducktyper-*.tar.gz\nSHA256SUMS\n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow_path": ".github/workflows/rigging.yml",
+    "source_blob_sha": "df20782b6cc74692b6a22dbb5bbd4b3ce86d3ad4",
+    "name": "rigging",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "packages/rigging/**",
+          "content/rigging/**",
+          "packages/episode-ir/**",
+          "packages/episode-compiler/**",
+          "packages/comic-episodes/**",
+          "packages/comic-slides/src/articulated.ts",
+          "packages/hud-sm-shorts/src/articulated.ts",
+          "packages/render-remotion/src/Articulated*",
+          "packages/render-remotion/src/articulated.ts",
+          "packages/cli/src/commands/rigging-surface.ts",
+          "packages/cli/src/render/**",
+          "packages/cli/tests/rigging-surface.test.ts",
+          "packages/run-contract/**",
+          "package-lock.json",
+          "package.json",
+          "tsconfig.base.json",
+          ".github/workflows/rigging.yml"
+        ]
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": {
+      "group": "rigging-${{ github.event.pull_request.number }}",
+      "cancel-in-progress": true
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "rigging-linux",
+        "name": "rigging-linux",
+        "runs_on": "ubuntu-24.04",
+        "if": "${{ github.event.pull_request.draft == false }}",
+        "needs": null,
+        "timeout_minutes": 15,
+        "strategy": {
+          "fail-fast": false,
+          "matrix": {
+            "node": [
+              22,
+              24
+            ]
+          }
+        },
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "persist-credentials": false
+            }
+          },
+          {
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": "${{ matrix.node }}",
+              "cache": "npm"
+            }
+          },
+          {
+            "name": "Install locked rigging workspace dependencies",
+            "run": "npm ci --ignore-scripts --include=optional --workspace=@sa/rigging --workspace=@sa/run-contract --workspace=@sa/episode-ir --workspace=@sa/episode-compiler --include-workspace-root=false"
+          },
+          {
+            "name": "Load the workspace Sharp and report the actual renderer tuple",
+            "working-directory": "packages/rigging",
+            "run": "node --input-type=module -e 'import sharp from \"sharp\"; if (sharp.versions.sharp !== \"0.33.5\") throw new Error(\"Unexpected renderer version\"); console.log(JSON.stringify({platform:process.platform,arch:process.arch,node:process.version,renderer:sharp.versions}));'"
+          },
+          {
+            "name": "Typecheck the owned source closure",
+            "run": "npm run typecheck -w @sa/rigging -w @sa/episode-ir -w @sa/episode-compiler"
+          },
+          {
+            "name": "Run numerical and materialization regressions",
+            "run": "npm run test -w @sa/rigging -w @sa/episode-ir -w @sa/episode-compiler"
+          }
+        ]
+      },
+      {
+        "id": "scene-cli",
+        "name": "scene-cli",
+        "runs_on": "ubuntu-24.04",
+        "if": "${{ github.event.pull_request.draft == false }}",
+        "needs": null,
+        "timeout_minutes": 15,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4",
+            "with": {
+              "persist-credentials": false
+            }
+          },
+          {
+            "uses": "actions/setup-node@v4",
+            "with": {
+              "node-version": "24",
+              "cache": "npm"
+            }
+          },
+          {
+            "run": "npm ci --ignore-scripts --include=optional"
+          },
+          {
+            "name": "Verify scene CLI refusal and output preservation",
+            "run": "npm test -w @ducktyper/cli -- --run tests/rigging-surface.test.ts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "0cdc6c4fe81942442f82c66949f53b8e5ecb1222",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "zeo-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-slim",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-ducktyper-ai",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "d15feaa3445595ff4112550e117443f494963f0b",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "zeo-${{ github.event.pull_request.number || github.run_id }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-slim",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "uv tool run --from zero-employee zeo --commit-check-corpus"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent",
+    "workflow_path": ".github/workflows/ci.yml",
+    "source_blob_sha": "304975bf57dfd46aa61574fcc6faf7ec00d363b5",
+    "name": "CI",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "unit-1",
+        "name": "Python 3.14 educational skeleton",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v7",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "uses": "actions/setup-python@v7",
+            "with": {
+              "python-version": "3.14",
+              "cache": "pip"
+            }
+          },
+          {
+            "name": "Install package and development tools",
+            "run": "python -m pip install -e . --group dev"
+          },
+          {
+            "name": "Verify the lockfile matches pyproject",
+            "run": "python -m pip install --upgrade uv\nuv lock --check\n"
+          },
+          {
+            "name": "Format",
+            "run": "ruff format --check src tests scripts book"
+          },
+          {
+            "name": "Lint",
+            "run": "ruff check src tests scripts book"
+          },
+          {
+            "name": "Type check",
+            "run": "mypy src/sovereign_agent"
+          },
+          {
+            "name": "Test",
+            "run": "python -m pytest -q"
+          },
+          {
+            "name": "Verify sole runtime dependency",
+            "run": "python scripts/verify_runtime_dependencies.py"
+          },
+          {
+            "name": "Verify source budgets",
+            "run": "python scripts/verify_source_budget_v2.py"
+          },
+          {
+            "name": "Verify public repository structure",
+            "run": "python -m pytest -q tests/test_repository_hygiene.py"
+          },
+          {
+            "name": "Verify the curriculum is runnable",
+            "run": "python scripts/verify_curriculum_v2.py"
+          },
+          {
+            "name": "Verify the book's python snippets actually run",
+            "run": "python scripts/verify_book_snippets.py"
+          },
+          {
+            "name": "Verify the book's depth-coverage manifest",
+            "run": "python scripts/verify_book_depth.py"
+          },
+          {
+            "name": "Verify the new edition construction checkpoints",
+            "run": "python scripts/verify_always_on_v1.py"
+          },
+          {
+            "name": "Verify complete practical course evidence and downloads",
+            "run": "python scripts/verify_practical_course_v1.py\npython scripts/package_practical_course_v1.py --verify\n"
+          },
+          {
+            "name": "Verify all companion labs from fresh roots",
+            "run": "python scripts/verify_book_labs.py"
+          },
+          {
+            "name": "Verify offline commands",
+            "run": "sovereign-agent --help\nsovereign-agent doctor\nsovereign-agent demo store --mode simulated --root \"$RUNNER_TEMP/store-demo\"\n"
+          },
+          {
+            "name": "Verify the README's documented uv onboarding sequence behaviorally",
+            "run": "python scripts/verify_readme_onboarding_v3.py"
+          },
+          {
+            "name": "Verify the accepted outcome is actually TRUE",
+            "run": "python scripts/verify_store_outcome.py \"$RUNNER_TEMP/store-demo\""
+          },
+          {
+            "name": "Verify governance projections match the ledger",
+            "run": "python scripts/verify_projections.py \"$RUNNER_TEMP/store-demo\""
+          },
+          {
+            "name": "Prove projection verification reports drift without repairing it",
+            "run": "python - <<'CHECK'\nimport glob, json, os, subprocess, sys\nroot = os.environ[\"RUNNER_TEMP\"] + \"/store-demo\"\npath = glob.glob(root + \"/governance/outcomes/*/sows/*.json\")[0]\nrecord = json.load(open(path)); record[\"scope\"] = \"HAND EDITED FALSE SCOPE\"\ntampered = json.dumps(record, indent=2)\nopen(path, \"w\").write(tampered)\nresult = subprocess.run(\n    [sys.executable, \"scripts/verify_projections.py\", root],\n    capture_output=True, text=True,\n)\nprint(result.stdout)\nif result.returncode == 0:\n    sys.exit(\"FAIL: drift was not reported\")\nif open(path).read() != tampered:\n    sys.exit(\"FAIL: verification rewrote the file it was checking\")\nsubprocess.run(\n    [sys.executable, \"scripts/verify_projections.py\", root, \"--reconcile\"], check=True\n)\nprint(\"drift reported, file untouched, --reconcile repaired it\")\nCHECK\n"
+          },
+          {
+            "name": "Prove core and the truth verifier agree on a MULTI-SOW organization",
+            "run": "python - <<'CHECK'\nimport pathlib, subprocess, sys, tempfile\nsys.path.insert(0, \"src\")\nfrom reference_organizations.store import (\n    RestockProposal, apply_restock, record_sale, seed,\n)\nfrom sovereign_agent.models import Role\nfrom sovereign_agent.organization import Organization\n\nroot = pathlib.Path(tempfile.mkdtemp()) / \"multi-sow\"\norg = Organization.init(root)\nseed(org.db)\noutcome = org.create_outcome(\n    \"Keep the tea jar stocked\",\n    \"On-hand tea stays at or above the reorder point.\",\n    [\"inventory_at_or_above_reorder_point\", \"cash_reconciles\",\n     \"replenishment_event_exists\"],\n    \"principal-human\", \"SKU-TEA\",\n)\norg.activate(outcome.id, \"master-course\")\nsignal = record_sale(org.db, \"SKU-TEA\", 2, 400)\n\neffectful = org.create_sow(\n    outcome.id, \"replenish\", Role.OPERATOR, \"master-course\", \"replenishment\")\norg.ready_sow(effectful.id)\nworker = org.run_assignment(\n    org.assign(effectful.id, \"operator-course\", \"master-course\").id)\napply_restock(org.db, RestockProposal(\"SKU-TEA\", 6), worker.id, signal.id)\n\ninvestigation = org.create_sow(\n    outcome.id, \"investigate\", Role.OPERATOR, \"master-course\")\norg.ready_sow(investigation.id)\norg.run_assignment(\n    org.assign(investigation.id, \"operator-course\", \"master-course\").id)\n\n# Verify the investigation FIRST, move the world with a legitimate\n# sale, then verify the effectful SOW. Verifying both only after all\n# business mutations cannot detect an ordering-dependent oracle,\n# which is how a real disagreement shipped past this gate once.\norg.verify_sow(investigation.id, \"verifier-course\")\nrecord_sale(org.db, \"SKU-TEA\", 1, 400)\norg.verify_sow(effectful.id, \"verifier-course\")\nfor sow_id in (effectful.id, investigation.id):\n    org.review(sow_id, \"sparring-course\")\norg.verify_outcome_condition(outcome.id, \"verifier-course\")\norg.accept(outcome.id, \"principal-human\")\norg.db.close()\nprint(\"core: ACCEPTED\")\n\nresult = subprocess.run(\n    [sys.executable, \"scripts/verify_store_outcome.py\", str(root)],\n    capture_output=True, text=True,\n)\nprint(result.stdout)\nif result.returncode != 0:\n    sys.exit(\"FAIL: core accepted what its own verifier rejects\")\nprint(\"core and oracle agree on a multi-SOW organization\")\nCHECK\n"
+          },
+          {
+            "name": "Verify a learner can reach a truthful outcome cold",
+            "run": "python scripts/evaluate_andrea_alpha.py"
+          },
+          {
+            "name": "Prove acceptance still refuses a false claim",
+            "run": "python - <<'CHECK'\nimport sqlite3, subprocess, sys, os\nroot = os.environ[\"RUNNER_TEMP\"] + \"/store-demo\"\ndb = sqlite3.connect(root + \"/.sovereign/organization.db\")\ndb.execute(\"UPDATE inventory SET on_hand = 0 WHERE sku = 'SKU-TEA'\")\ndb.commit(); db.close()\nresult = subprocess.run(\n    [sys.executable, \"scripts/verify_store_outcome.py\", root],\n    capture_output=True, text=True,\n)\nprint(result.stdout)\nif result.returncode == 0:\n    sys.exit(\"FAIL: the verifier passed an emptied shelf\")\nprint(\"verifier correctly refused an emptied shelf\")\nCHECK\n"
+          },
+          {
+            "name": "Prove events are append-only from an outside connection",
+            "run": "python - <<'CHECK'\nimport sqlite3, os, sys\nroot = os.environ[\"RUNNER_TEMP\"] + \"/store-demo\"\ndb = sqlite3.connect(root + \"/.sovereign/organization.db\")\nevent_id = db.execute(\"SELECT id FROM events LIMIT 1\").fetchone()[0]\nfor statement in (\n    \"INSERT OR REPLACE INTO events(id,kind,payload,created_at) VALUES (?,'HACKED','{}','t')\",\n    \"UPDATE events SET kind='HACKED' WHERE id=?\",\n    \"DELETE FROM events WHERE id=?\",\n):\n    try:\n        db.execute(statement, (event_id,)); db.commit()\n        sys.exit(f\"FAIL: append-only bypassed by: {statement}\")\n    except sqlite3.IntegrityError as error:\n        db.rollback()\n        print(f\"refused: {error}\")\nCHECK\n"
+          },
+          {
+            "name": "Verify wheel metadata and clean install",
+            "run": "python -m build\npython -m venv /tmp/sovereign-agent-wheel\n/tmp/sovereign-agent-wheel/bin/pip install dist/*.whl\n/tmp/sovereign-agent-wheel/bin/sovereign-agent doctor\n/tmp/sovereign-agent-wheel/bin/python -c \"import importlib.metadata as m; reqs=[r for r in (m.requires('sovereign-agent') or []) if 'extra ==' not in r]; assert len(reqs) == 1 and reqs[0].lower().startswith('pydantic')\"\n/tmp/sovereign-agent-wheel/bin/python -c \"import importlib.resources as r; assert r.files('sovereign_agent').joinpath('py.typed').is_file()\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent",
+    "workflow_path": ".github/workflows/publish.yml",
+    "source_blob_sha": "c3fcd14e12766a0ed5c412ed2798bc087ab1e88f",
+    "name": "publish",
+    "triggers": {
+      "push": {
+        "tags": [
+          "v*.*.*",
+          "v*.*.*a*",
+          "v*.*.*b*",
+          "v*.*.*rc*"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "build",
+        "name": "build",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v7"
+          },
+          {
+            "uses": "actions/setup-python@v7",
+            "with": {
+              "python-version": "3.14"
+            }
+          },
+          {
+            "name": "Build and verify",
+            "run": "python -m pip install build\npython -m build\npython -m venv /tmp/verify\n/tmp/verify/bin/pip install dist/*.whl\n/tmp/verify/bin/sovereign-agent doctor\n"
+          },
+          {
+            "uses": "actions/upload-artifact@v4",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": "publish-testpypi",
+        "runs_on": "ubuntu-latest",
+        "if": "contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc')",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": {
+          "name": "testpypi",
+          "url": "https://test.pypi.org/project/sovereign-agent/"
+        },
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/download-artifact@v4",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          },
+          {
+            "uses": "pypa/gh-action-pypi-publish@release/v1",
+            "with": {
+              "repository-url": "https://test.pypi.org/legacy/"
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-pypi",
+        "name": "publish-pypi",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ !contains(github.ref_name, 'a') && !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write",
+          "attestations": "write"
+        },
+        "environment": {
+          "name": "pypi",
+          "url": "https://pypi.org/project/sovereign-agent/"
+        },
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/download-artifact@v4",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          },
+          {
+            "uses": "pypa/gh-action-pypi-publish@release/v1",
+            "with": {
+              "attestations": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "7c823c94f1ab520ca54754169ee34fbe4224de13",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "schedule": [
+        {
+          "cron": "17 3 * * *"
+        }
+      ]
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "zeo-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ github.event_name != 'schedule' }}",
+        "needs": null,
+        "timeout_minutes": 8,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": {
+          "NO_COLOR": "1"
+        },
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v7",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install Go (only when the repo has a Go module)",
+            "if": "${{ hashFiles('go.mod') != '' }}",
+            "uses": "actions/setup-go@v5",
+            "with": {
+              "go-version-file": "go.mod",
+              "cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo) \u2014 PINNED",
+            "run": "uv tool install 'zero-employee==0.12.0'"
+          },
+          {
+            "name": "Corpus-wide integrity check",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check-corpus\nelse\n  echo \"Not a zeo corpus root; corpus check not applicable.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  RANGE=\"${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then RANGE=\"\"; else RANGE=\"${BEFORE}...${{ github.sha }}\"; fi\nfi\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACMR \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n[ -z \"$CHANGED\" ] && { echo \"No sow/ruling files in range.\"; exit 0; }\necho \"$CHANGED\"\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue; [ -f \"$f\" ] || continue\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check \"$f\" || FAILED=1\ndone <<< \"$CHANGED\"\n[ \"$FAILED\" -ne 0 ] && exit 1 || true\n"
+          },
+          {
+            "name": "Fast lane \u2014 declared gate check (anti-hollow, honest scope)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify-fast:' Makefile; then\n  echo \"SCOPE: fast lane runs verify-fast; FULL gate is seat-side + certify lane.\"\n  make verify-fast\nelif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  echo \"SCOPE: gate DECLARED (verify target present); fast subset not declared.\"\n  echo \"Behavior proof lives in seat-side receipts + the certify lane on main.\"\nelif [ -f \"claude-md/CLAUDE.md\" ]; then\n  echo \"SCOPE: corpus repo \u2014 corpus checks above are the gate.\"\nelse\n  echo \"DEFECT: no corpus marker AND no verify target (CLAUDE.md s6a).\" >&2\n  echo \"Refusing green-by-absence.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      },
+      {
+        "id": "zeo-certify",
+        "name": "zeo-certify",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ github.event_name != 'pull_request' }}",
+        "needs": null,
+        "timeout_minutes": 45,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": {
+          "NO_COLOR": "1"
+        },
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v7",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install Go (only when the repo has a Go module)",
+            "if": "${{ hashFiles('go.mod') != '' }}",
+            "uses": "actions/setup-go@v5",
+            "with": {
+              "go-version-file": "go.mod",
+              "cache": true
+            }
+          },
+          {
+            "name": "Full gate \u2014 make verify (post-merge certification)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  make verify\nelse\n  echo \"No verify target \u2014 certification not applicable to this repo.\"\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent-resources",
+    "workflow_path": ".github/workflows/validate.yml",
+    "source_blob_sha": "4aae4b20f4fcbb7f77511584d158e6818442e0f3",
+    "name": "validate",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null,
+      "workflow_dispatch": null,
+      "schedule": [
+        {
+          "cron": "0 6 * * 1"
+        }
+      ]
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "validate-${{ github.ref }}",
+      "cancel-in-progress": true
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "validate",
+        "name": "offline gate",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "actions/setup-python@v5",
+            "with": {
+              "python-version": "3.12"
+            }
+          },
+          {
+            "name": "make validate",
+            "run": "make validate STRICT=1"
+          },
+          {
+            "name": "lint report",
+            "if": "always()",
+            "run": "python3 scripts/lint_repo.py --json > lint-report.json || true"
+          },
+          {
+            "uses": "actions/upload-artifact@v4",
+            "if": "always()",
+            "with": {
+              "name": "lint-report",
+              "path": "lint-report.json"
+            }
+          }
+        ]
+      },
+      {
+        "id": "install",
+        "name": "install every project",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "make check-all",
+            "run": "make check-all KEEP_GOING=1"
+          }
+        ]
+      },
+      {
+        "id": "upstream",
+        "name": "upstream release check",
+        "runs_on": "ubuntu-latest",
+        "if": "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "actions/setup-python@v5",
+            "with": {
+              "python-version": "3.12"
+            }
+          },
+          {
+            "name": "make outdated",
+            "run": "make outdated"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent-resources",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "d027089351f6132cce5a72bfbeee0489e98b6009",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "schedule": [
+        {
+          "cron": "17 3 * * *"
+        }
+      ]
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "zeo-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}",
+      "cancel-in-progress": "${{ github.event_name == 'pull_request' }}"
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ github.event_name != 'schedule' }}",
+        "needs": null,
+        "timeout_minutes": 8,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": {
+          "NO_COLOR": "1"
+        },
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install Go (only when the repo has a Go module)",
+            "if": "${{ hashFiles('go.mod') != '' }}",
+            "uses": "actions/setup-go@v5",
+            "with": {
+              "go-version-file": "go.mod",
+              "cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo) \u2014 PINNED",
+            "run": "uv tool install 'zero-employee==0.12.0'"
+          },
+          {
+            "name": "Corpus-wide integrity check",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check-corpus\nelse\n  echo \"Not a zeo corpus root; corpus check not applicable.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  RANGE=\"${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then RANGE=\"\"; else RANGE=\"${BEFORE}...${{ github.sha }}\"; fi\nfi\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACMR \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n[ -z \"$CHANGED\" ] && { echo \"No sow/ruling files in range.\"; exit 0; }\necho \"$CHANGED\"\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue; [ -f \"$f\" ] || continue\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check \"$f\" || FAILED=1\ndone <<< \"$CHANGED\"\n[ \"$FAILED\" -ne 0 ] && exit 1 || true\n"
+          },
+          {
+            "name": "Fast lane \u2014 declared gate check (anti-hollow, honest scope)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify-fast:' Makefile; then\n  echo \"SCOPE: fast lane runs verify-fast; FULL gate is seat-side + certify lane.\"\n  make verify-fast\nelif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  echo \"SCOPE: gate DECLARED (verify target present); fast subset not declared.\"\n  echo \"Behavior proof lives in seat-side receipts + the certify lane on main.\"\nelif [ -f \"claude-md/CLAUDE.md\" ]; then\n  echo \"SCOPE: corpus repo \u2014 corpus checks above are the gate.\"\nelse\n  echo \"DEFECT: no corpus marker AND no verify target (CLAUDE.md s6a).\" >&2\n  echo \"Refusing green-by-absence.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      },
+      {
+        "id": "zeo-certify",
+        "name": "zeo-certify",
+        "runs_on": "ubuntu-latest",
+        "if": "${{ github.event_name != 'pull_request' }}",
+        "needs": null,
+        "timeout_minutes": 45,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": {
+          "NO_COLOR": "1"
+        },
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install Go (only when the repo has a Go module)",
+            "if": "${{ hashFiles('go.mod') != '' }}",
+            "uses": "actions/setup-go@v5",
+            "with": {
+              "go-version-file": "go.mod",
+              "cache": true
+            }
+          },
+          {
+            "name": "Full gate \u2014 make verify (post-merge certification)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  make verify\nelse\n  echo \"No verify target \u2014 certification not applicable to this repo.\"\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow_path": ".github/workflows/ci.yml",
+    "source_blob_sha": "dd5000ccd58da2d464353289f8859fde91c091b2",
+    "name": "CI",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null
+    },
+    "permissions": null,
+    "concurrency": {
+      "group": "ci-${{ github.workflow }}-${{ github.ref }}",
+      "cancel-in-progress": true
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "verify",
+        "name": "verify (py${{ matrix.python-version }})",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": {
+          "fail-fast": false,
+          "matrix": {
+            "python-version": [
+              "3.14"
+            ]
+          }
+        },
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Check out repository",
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v3",
+            "with": {
+              "enable-cache": true,
+              "cache-dependency-glob": "pyproject.toml"
+            }
+          },
+          {
+            "name": "Install Pandoc for real authoring receipt tests",
+            "run": "sudo apt-get update && sudo apt-get install -y pandoc"
+          },
+          {
+            "name": "make setup (env + install-all + install-dev + install-lint)",
+            "run": "make setup PYTHON_VERSION=${{ matrix.python-version }}"
+          },
+          {
+            "name": "make verify (format-check, lint, mypy strict, arch-check, hygiene-check, hygiene-secrets, plugin-boundary, tests+coverage)",
+            "run": "make verify"
+          }
+        ]
+      },
+      {
+        "id": "verify-all",
+        "name": "verify-all",
+        "runs_on": "ubuntu-latest",
+        "if": "always()",
+        "needs": "verify",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Fail unless every verify matrix leg succeeded",
+            "run": "if [ \"${{ needs.verify.result }}\" != \"success\" ]; then\n  echo \"verify did not succeed (result: ${{ needs.verify.result }}) -- failing verify-all\"\n  exit 1\nfi\necho \"verify-all -- every verify (py...) matrix leg reported success\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow_path": ".github/workflows/docs.yml",
+    "source_blob_sha": "670205b8c87f8e61ff4803c5fd23cebb9aff00d3",
+    "name": "Documentation",
+    "triggers": {
+      "pull_request": {
+        "paths": [
+          "docs/**",
+          "examples/**",
+          "src/**",
+          "*.md",
+          "mkdocs.yml",
+          "pyproject.toml",
+          "uv.lock",
+          "tools/mkdocs_hooks_v1.py",
+          "tests/docs_site/**",
+          "Makefile",
+          ".github/workflows/docs.yml"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "docs/**",
+          "examples/**",
+          "src/**",
+          "*.md",
+          "mkdocs.yml",
+          "pyproject.toml",
+          "uv.lock",
+          "tools/mkdocs_hooks_v1.py",
+          "tests/docs_site/**",
+          "Makefile",
+          ".github/workflows/docs.yml"
+        ]
+      },
+      "workflow_dispatch": null
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": {
+      "group": "documentation-${{ github.ref }}",
+      "cancel-in-progress": true
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "documentation",
+        "name": "documentation",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "contents": "write",
+          "pages": "write"
+        },
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "uses": "astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+            "with": {
+              "enable-cache": true,
+              "python-version": "3.14"
+            }
+          },
+          {
+            "name": "Install the locked documentation toolchain",
+            "run": "uv sync --frozen --only-group documentation"
+          },
+          {
+            "name": "Build and validate documentation",
+            "run": "make docs-build"
+          },
+          {
+            "name": "Publish to gh-pages",
+            "if": "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'",
+            "run": "uv run --no-sync mkdocs gh-deploy --strict"
+          },
+          {
+            "name": "Request the Pages build explicitly",
+            "if": "github.ref == 'refs/heads/main' && github.event_name != 'pull_request'",
+            "env": {
+              "GH_TOKEN": "${{ github.token }}"
+            },
+            "run": "expected=$(git ls-remote origin refs/heads/gh-pages | cut -f1)\ntest -n \"$expected\"\ngh api --method POST \"repos/${GITHUB_REPOSITORY}/pages/builds\"\nfor attempt in $(seq 1 60); do\n  gh api \"repos/${GITHUB_REPOSITORY}/pages/builds/latest\" > /tmp/pages-build.json\n  commit=$(jq -r .commit /tmp/pages-build.json)\n  status=$(jq -r .status /tmp/pages-build.json)\n  if [ \"$commit\" = \"$expected\" ]; then\n    if [ \"$status\" = built ]; then exit 0; fi\n    if [ \"$status\" = errored ]; then\n      jq .error /tmp/pages-build.json\n      exit 1\n    fi\n  fi\n  sleep 5\ndone\necho \"::error::Pages did not publish the expected gh-pages commit within five minutes\"\nexit 1\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow_path": ".github/workflows/publish.yml",
+    "source_blob_sha": "a158736350d01e041577b59d425204eb72316528",
+    "name": "Publish",
+    "triggers": {
+      "workflow_dispatch": {
+        "inputs": {
+          "target": {
+            "description": "Where to publish",
+            "required": true,
+            "type": "choice",
+            "options": [
+              "testpypi",
+              "pypi",
+              "both"
+            ],
+            "default": "testpypi"
+          }
+        }
+      },
+      "push": {
+        "tags": [
+          "v*.*.*"
+        ]
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "verify",
+        "name": "verify before publish",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Check out repository",
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v3",
+            "with": {
+              "enable-cache": true,
+              "cache-dependency-glob": "pyproject.toml"
+            }
+          },
+          {
+            "name": "Install Pandoc for real authoring receipt tests",
+            "run": "sudo apt-get update && sudo apt-get install -y pandoc"
+          },
+          {
+            "name": "make setup",
+            "run": "make setup"
+          },
+          {
+            "name": "Check release metadata and tag identity",
+            "run": ".venv/bin/python tools/check-release-identity-v1.py"
+          },
+          {
+            "name": "make verify (the doctrine gate -- must pass before publish)",
+            "run": "make verify"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "name": "build sdist + wheel",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": "verify",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Check out repository",
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v3",
+            "with": {
+              "enable-cache": true,
+              "cache-dependency-glob": "pyproject.toml"
+            }
+          },
+          {
+            "name": "make setup",
+            "run": "make setup"
+          },
+          {
+            "name": "make build (python -m build -> sdist + wheel in dist/)",
+            "run": "make build"
+          },
+          {
+            "name": "Read the version this run actually built",
+            "id": "built-version",
+            "run": "shopt -s nullglob\nsdists=(dist/*.tar.gz)\nif [ \"${#sdists[@]}\" -ne 1 ]; then\n  echo \"::error::expected exactly one sdist in dist/, found ${#sdists[@]}: ${sdists[*]}\"\n  exit 1\nfi\nfilename=$(basename \"${sdists[0]}\")\n# zeocore-0.6.1.tar.gz -> 0.6.1\nversion=\"${filename#zeocore-}\"\nversion=\"${version%.tar.gz}\"\nif [ -z \"$version\" ]; then\n  echo \"::error::could not extract a version from sdist filename: ${filename}\"\n  exit 1\nfi\necho \"built version: ${version} (from ${filename})\"\necho \"version=${version}\" >> \"$GITHUB_OUTPUT\"\n"
+          },
+          {
+            "name": "Read the Python floor this version declares",
+            "id": "python-floor",
+            "run": "spec=$(grep -E '^requires-python' pyproject.toml | sed -E 's/.*\"(.*)\"/\\1/')\nfloor=$(echo \"$spec\" | sed -E 's/>=([0-9]+\\.[0-9]+).*/\\1/')\nif ! [[ \"$floor\" =~ ^[0-9]+\\.[0-9]+$ ]]; then\n  echo \"::error::could not parse a >=X.Y floor out of requires-python = \\\"${spec}\\\"\"\n  exit 1\nfi\necho \"python floor: ${floor} (from requires-python = \\\"${spec}\\\")\"\necho \"floor=${floor}\" >> \"$GITHUB_OUTPUT\"\n"
+          },
+          {
+            "name": "Upload build artifacts",
+            "uses": "actions/upload-artifact@v4",
+            "with": {
+              "name": "dist",
+              "path": "dist/",
+              "if-no-files-found": "error"
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": "publish to TestPyPI (trusted publishing)",
+        "runs_on": "ubuntu-latest",
+        "if": "(github.event_name == 'workflow_dispatch' &&\n (github.event.inputs.target == 'testpypi' || github.event.inputs.target == 'both'))",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": {
+          "name": "testpypi",
+          "url": "https://test.pypi.org/project/zeocore/"
+        },
+        "env": null,
+        "steps": [
+          {
+            "name": "Download build artifacts",
+            "uses": "actions/download-artifact@v4",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          },
+          {
+            "name": "Publish to TestPyPI",
+            "uses": "pypa/gh-action-pypi-publish@release/v1",
+            "with": {
+              "repository-url": "https://test.pypi.org/legacy/",
+              "verbose": true,
+              "print-hash": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-pypi",
+        "name": "publish to PyPI (trusted publishing)",
+        "runs_on": "ubuntu-latest",
+        "if": "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' &&\n (github.event.inputs.target == 'pypi' || github.event.inputs.target == 'both'))",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": {
+          "name": "pypi",
+          "url": "https://pypi.org/project/zeocore/"
+        },
+        "env": null,
+        "steps": [
+          {
+            "name": "Download build artifacts",
+            "uses": "actions/download-artifact@v4",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          },
+          {
+            "name": "Publish to PyPI",
+            "uses": "pypa/gh-action-pypi-publish@release/v1",
+            "with": {
+              "verbose": true,
+              "print-hash": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "smoke-test",
+        "name": "smoke-test the published package",
+        "runs_on": "ubuntu-latest",
+        "if": "always() &&\n(needs.publish-testpypi.result == 'success' || needs.publish-pypi.result == 'success')\n",
+        "needs": [
+          "build",
+          "publish-testpypi",
+          "publish-pypi"
+        ],
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": {
+          "EXPECTED_VERSION": "${{ needs.build.outputs.version }}",
+          "PYTHON_FLOOR": "${{ needs.build.outputs.python-floor }}"
+        },
+        "steps": [
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v3"
+          },
+          {
+            "name": "Fail loudly if the expected version or floor is missing",
+            "run": "if [ -z \"${EXPECTED_VERSION}\" ]; then\n  echo \"::error::build job produced no version output -- cannot smoke-test without knowing what was published\"\n  exit 1\nfi\nif [ -z \"${PYTHON_FLOOR}\" ]; then\n  echo \"::error::build job produced no python-floor output -- cannot smoke-test without knowing the published floor\"\n  exit 1\nfi\necho \"expecting zeocore==${EXPECTED_VERSION} on Python >=${PYTHON_FLOOR}\"\n"
+          },
+          {
+            "name": "Wait for index propagation",
+            "run": "sleep 30"
+          },
+          {
+            "name": "Install from PyPI and smoke-test",
+            "if": "needs.publish-pypi.result == 'success'",
+            "run": "# Pinned to the FLOOR, never a bare `uv venv` -- a bare venv\n# takes the runner's default interpreter (3.12 on\n# ubuntu-latest today), which is BELOW every floor zeocore has\n# ever shipped except 0.1.0's, so an unpinned interpreter lets\n# uv's resolver silently backsolve to the oldest release that\n# still satisfies 3.12 instead of failing outright. That\n# silent backsolve is the exact defect this job exists to\n# catch, so the job's own interpreter must not be capable of\n# triggering it.\nuv venv --python \"${PYTHON_FLOOR}\" /tmp/smoke-pypi\n# Pinned to the exact version this run published, never\n# unpinned/\"latest\" -- see EXPECTED_VERSION's comment above.\nuv pip install --python /tmp/smoke-pypi/bin/python --no-cache \"zeocore==${EXPECTED_VERSION}\"\n/tmp/smoke-pypi/bin/python -c \"\nimport sys\nimport zeo_core\nexpected = '${EXPECTED_VERSION}'\ninstalled = zeo_core.__version__\nprint('expected version:', expected)\nprint('installed version:', installed)\nif installed != expected:\n    print(f'MISMATCH: this run published {expected} but the index installed {installed} -- DO NOT trust this release', file=sys.stderr)\n    sys.exit(1)\nfrom zeo_core.tools import BaseZeoTool, ToolContext\nfrom zeo_core.contracts import CapabilityResult\nfrom zeo_core.integrations.hosted import ServiceResolver, ExecutionProfile\nfrom zeo_core.integrations.hubspot import HubSpotIntegration\nfrom zeo_core.integrations.kit import KitIntegration\nfrom zeo_core.integrations.gemini import ImageGenerationRequest\nfrom zeo_core.integrations.environments import IntegrationEnvironment\nprint('import OK: authoring, native profiles, marketing, Gemini and environments')\nprint('SMOKE TEST PASSED: zeocore==' + installed + ' installs and imports on the published floor')\n\"\n"
+          },
+          {
+            "name": "Install from TestPyPI and smoke-test",
+            "if": "needs.publish-testpypi.result == 'success' && needs.publish-pypi.result != 'success'",
+            "run": "uv venv --python \"${PYTHON_FLOOR}\" /tmp/smoke-testpypi\ncurl --fail --silent --show-error \\\n  \"https://test.pypi.org/pypi/zeocore/${EXPECTED_VERSION}/json\" \\\n  --output /tmp/zeocore-testpypi.json\nwheel_url=$(/tmp/smoke-testpypi/bin/python -c \"\nimport json\ndata = json.load(open('/tmp/zeocore-testpypi.json'))\nexpected = 'zeocore-${EXPECTED_VERSION}-py3-none-any.whl'\nmatches = [item['url'] for item in data['urls'] if item['filename'] == expected]\nif len(matches) != 1:\n    raise SystemExit(f'expected exactly one {expected}, found {len(matches)}')\nprint(matches[0])\n\")\ncase \"${wheel_url}\" in\n  https://test-files.pythonhosted.org/*/zeocore-${EXPECTED_VERSION}-py3-none-any.whl) ;;\n  *) echo \"::error::unexpected TestPyPI wheel URL: ${wheel_url}\"; exit 1 ;;\nesac\n# Address the staged ZeoCore wheel directly and resolve its\n# dependencies only from PyPI. uv's safe first-index strategy makes\n# --index-url/--extra-index-url unsuitable here: PyPI can hide the\n# staged ZeoCore version, while reversing the indexes lets stale or\n# hostile TestPyPI dependency names hide valid PyPI dependencies.\nuv pip install --python /tmp/smoke-testpypi/bin/python --no-cache \\\n  --default-index https://pypi.org/simple/ \\\n  \"${wheel_url}\"\n/tmp/smoke-testpypi/bin/python -c \"\nimport sys\nimport zeo_core\nexpected = '${EXPECTED_VERSION}'\ninstalled = zeo_core.__version__\nprint('expected version:', expected)\nprint('installed version:', installed)\nif installed != expected:\n    print(f'MISMATCH: this run published {expected} but the index installed {installed} -- DO NOT trust this release', file=sys.stderr)\n    sys.exit(1)\nfrom zeo_core.tools import BaseZeoTool, ToolContext\nfrom zeo_core.contracts import CapabilityResult\nfrom zeo_core.integrations.hosted import ServiceResolver, ExecutionProfile\nfrom zeo_core.integrations.hubspot import HubSpotIntegration\nfrom zeo_core.integrations.kit import KitIntegration\nfrom zeo_core.integrations.gemini import ImageGenerationRequest\nfrom zeo_core.integrations.environments import IntegrationEnvironment\nprint('import OK: authoring, native profiles, marketing, Gemini and environments')\nprint('SMOKE TEST PASSED: zeocore==' + installed + ' installs and imports on the published floor')\n\"\n"
+          }
+        ]
+      },
+      {
+        "id": "github-release",
+        "name": "create the GitHub Release",
+        "runs_on": "ubuntu-latest",
+        "if": "needs.publish-pypi.result == 'success' && startsWith(github.ref, 'refs/tags/v')",
+        "needs": "publish-pypi",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "contents": "write"
+        },
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "name": "Fail loudly if RELEASE_NOTES.md is missing",
+            "run": "if [ ! -f RELEASE_NOTES.md ]; then\n  echo \"::error::RELEASE_NOTES.md not found -- refusing to publish an\"\n  echo \"::error::empty GitHub Release. The package is already on PyPI;\"\n  echo \"::error::create the release by hand and fix this file.\"\n  exit 1\nfi\n"
+          },
+          {
+            "name": "Create the release",
+            "env": {
+              "GH_TOKEN": "${{ github.token }}"
+            },
+            "run": "TAG=\"${GITHUB_REF_NAME}\"\necho \"Creating GitHub Release for ${TAG} from RELEASE_NOTES.md\"\ngh release create \"${TAG}\" \\\n  --repo \"${GITHUB_REPOSITORY}\" \\\n  --title \"zeocore ${TAG#v}\" \\\n  --notes-file RELEASE_NOTES.md \\\n  --verify-tag\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "476dd04cb7be69720be313645353606e9aef9834",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocreator",
+    "workflow_path": ".github/workflows/ci.yml",
+    "source_blob_sha": "a80ffb14909cdec5fce93833b6604495f03b82df",
+    "name": "Verify",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "verify",
+        "name": "verify",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 15,
+        "strategy": {
+          "fail-fast": false,
+          "matrix": {
+            "python-version": [
+              "3.14"
+            ]
+          }
+        },
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+            "with": {
+              "enable-cache": true,
+              "python-version": "${{ matrix.python-version }}"
+            }
+          },
+          {
+            "name": "Sync dependencies",
+            "run": "uv sync --frozen"
+          },
+          {
+            "name": "Verify",
+            "run": "make verify"
+          },
+          {
+            "name": "Agent check",
+            "run": "make doctor"
+          },
+          {
+            "name": "CLI smoke test",
+            "run": "make version && make capabilities && make help"
+          },
+          {
+            "name": "Install and smoke-test the built wheel outside the source tree",
+            "shell": "bash",
+            "run": "uv venv --python 3.14 .wheel-smoke\nuv pip install --python .wheel-smoke/bin/python dist/*.whl\nsmoke_dir=\"$(mktemp -d)\"\ncd \"$smoke_dir\"\n\"$GITHUB_WORKSPACE/.wheel-smoke/bin/python\" -c \"from zeo_creator.registry import capability_manifests; assert len(capability_manifests()) == 29\"\n\"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" doctor --json\n\"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" contracts list --json\n\"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" contract-schema --name=content-brief --version=1\n\"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" contracts export --output=\"$smoke_dir/schemas\"\ntest -f \"$smoke_dir/schemas/artifact-manifest.v1.schema.json\"\nversion=$(\"$GITHUB_WORKSPACE/.wheel-smoke/bin/python\" -c \"import zeo_creator; print(zeo_creator.__version__)\")\n\"$GITHUB_WORKSPACE/.wheel-smoke/bin/python\" \"$GITHUB_WORKSPACE/scripts/smoke_installed_v1.py\" \"$version\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocreator",
+    "workflow_path": ".github/workflows/docs.yml",
+    "source_blob_sha": "1797aceccbb4bc36d9e19777ce7b07d46c6ee444",
+    "name": "Documentation",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "docs/**",
+          "examples/**",
+          "src/**",
+          "mkdocs.yml",
+          "pyproject.toml",
+          "uv.lock",
+          ".github/workflows/docs.yml"
+        ]
+      },
+      "workflow_dispatch": null
+    },
+    "permissions": {
+      "contents": "write"
+    },
+    "concurrency": {
+      "group": "documentation",
+      "cancel-in-progress": true
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "publish",
+        "name": "publish",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+            "with": {
+              "enable-cache": true,
+              "python-version": "3.14"
+            }
+          },
+          {
+            "name": "Sync locked environment",
+            "run": "uv sync --frozen"
+          },
+          {
+            "name": "Build documentation strictly",
+            "run": "uv run mkdocs build --strict"
+          },
+          {
+            "name": "Publish generated site branch",
+            "run": "uv run mkdocs gh-deploy --force"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocreator",
+    "workflow_path": ".github/workflows/publish.yml",
+    "source_blob_sha": "ff2bf05128b377088c013a48c00aa479cf56025e",
+    "name": "Publish",
+    "triggers": {
+      "push": {
+        "tags": [
+          "v*.*.*"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "target": {
+            "description": "Index target; production requires a matching version tag ref",
+            "required": true,
+            "type": "choice",
+            "options": [
+              "testpypi",
+              "pypi",
+              "both"
+            ],
+            "default": "testpypi"
+          }
+        }
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": {
+      "group": "publish-${{ github.ref }}",
+      "cancel-in-progress": false
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "build",
+        "name": "verify and build distributions",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 20,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "uses": "astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+            "with": {
+              "python-version": "3.14",
+              "enable-cache": true
+            }
+          },
+          {
+            "run": "make setup"
+          },
+          {
+            "name": "Check release identity and production tag",
+            "env": {
+              "TARGET": "${{ inputs.target || 'pypi' }}"
+            },
+            "run": "if [[ \"$GITHUB_REF\" == refs/tags/* ]]; then\n  uv run python -m scripts.check_release_v1 --tag \"$GITHUB_REF_NAME\"\n  git merge-base --is-ancestor HEAD origin/main\nelif [[ \"$TARGET\" != testpypi ]]; then\n  echo \"::error::Production publication requires a matching version tag on main\"\n  exit 1\nelse\n  uv run python -m scripts.check_release_v1\nfi\n"
+          },
+          {
+            "run": "make verify"
+          },
+          {
+            "run": "make doctor"
+          },
+          {
+            "name": "Smoke-test the wheel outside the source tree",
+            "run": "uv venv --python 3.14 \"$RUNNER_TEMP/creator-wheel\"\nuv pip install --python \"$RUNNER_TEMP/creator-wheel/bin/python\" dist/*.whl\nversion=$(uv run python -c 'from scripts.check_release_v1 import metadata; from pathlib import Path; print(metadata(Path.cwd())[0])')\nsmoke_dir=$(mktemp -d)\ncd \"$smoke_dir\"\n\"$RUNNER_TEMP/creator-wheel/bin/zeo-creator\" doctor --json\n\"$RUNNER_TEMP/creator-wheel/bin/python\" \"$GITHUB_WORKSPACE/scripts/smoke_installed_v1.py\" \"$version\"\n"
+          },
+          {
+            "name": "Read and verify built release metadata",
+            "id": "metadata",
+            "run": "uv run python -m scripts.check_release_v1 --dist\nuv run python - <<'PY' >> \"$GITHUB_OUTPUT\"\nfrom pathlib import Path\nfrom scripts.check_release_v1 import metadata, distributions\nversion, floor = metadata(Path.cwd())\ndistributions(Path.cwd(), version, floor)\nprint(f\"version={version}\")\nprint(f\"python-floor={floor}\")\nPY\n"
+          },
+          {
+            "uses": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+            "with": {
+              "name": "dist",
+              "path": "dist/",
+              "if-no-files-found": "error"
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-pypi",
+        "name": "publish to PyPI with OIDC",
+        "runs_on": "ubuntu-latest",
+        "if": "github.event_name == 'push' || inputs.target == 'pypi' || inputs.target == 'both'",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          },
+          {
+            "uses": "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+            "with": {
+              "print-hash": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": "publish to TestPyPI with OIDC",
+        "runs_on": "ubuntu-latest",
+        "if": "github.event_name == 'workflow_dispatch' && (inputs.target == 'testpypi' || inputs.target == 'both')",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          },
+          {
+            "uses": "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+            "with": {
+              "repository-url": "https://test.pypi.org/legacy/",
+              "print-hash": true
+            }
+          }
+        ]
+      },
+      {
+        "id": "smoke-test",
+        "name": "verify the exact indexed release",
+        "runs_on": "ubuntu-latest",
+        "if": "always() && (needs.publish-pypi.result == 'success' || needs.publish-testpypi.result == 'success')",
+        "needs": [
+          "build",
+          "publish-pypi",
+          "publish-testpypi"
+        ],
+        "timeout_minutes": 15,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": {
+          "EXPECTED_VERSION": "${{ needs.build.outputs.version }}",
+          "PYTHON_FLOOR": "${{ needs.build.outputs.python-floor }}"
+        },
+        "steps": [
+          {
+            "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+          },
+          {
+            "uses": "astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9",
+            "with": {
+              "python-version": "${{ env.PYTHON_FLOOR }}"
+            }
+          },
+          {
+            "name": "Wait for index propagation",
+            "run": "sleep 30"
+          },
+          {
+            "name": "Smoke-test PyPI",
+            "if": "needs.publish-pypi.result == 'success'",
+            "run": "uv run --no-project --python \"$PYTHON_FLOOR\" python scripts/smoke_index_v1.py pypi \"$EXPECTED_VERSION\" \"$PYTHON_FLOOR\""
+          },
+          {
+            "name": "Smoke-test TestPyPI",
+            "if": "needs.publish-testpypi.result == 'success'",
+            "run": "uv run --no-project --python \"$PYTHON_FLOOR\" python scripts/smoke_index_v1.py testpypi \"$EXPECTED_VERSION\" \"$PYTHON_FLOOR\""
+          }
+        ]
+      },
+      {
+        "id": "github-release",
+        "name": "create the GitHub Release",
+        "runs_on": "ubuntu-latest",
+        "if": "always() && needs.publish-pypi.result == 'success' && needs.smoke-test.result == 'success' && startsWith(github.ref, 'refs/tags/v')",
+        "needs": [
+          "build",
+          "publish-pypi",
+          "smoke-test"
+        ],
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "contents": "write"
+        },
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803"
+          },
+          {
+            "uses": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+            "with": {
+              "name": "dist",
+              "path": "dist/"
+            }
+          },
+          {
+            "name": "Create release with notes and the published artifacts",
+            "env": {
+              "GH_TOKEN": "${{ github.token }}"
+            },
+            "run": "sha256sum dist/* > SHA256SUMS\nif gh release view \"$GITHUB_REF_NAME\" --repo \"$GITHUB_REPOSITORY\" >/dev/null 2>&1; then\n  echo \"::error::Release already exists; inspect it instead of overwriting\"\n  exit 1\nfi\ngh release create \"$GITHUB_REF_NAME\" dist/* SHA256SUMS \\\n  --repo \"$GITHUB_REPOSITORY\" --verify-tag \\\n  --title \"zeocreator ${GITHUB_REF_NAME#v}\" --notes-file RELEASE_NOTES.md\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "zeroemployeeorg/ffmpeg-zeo",
+    "workflow_path": ".github/workflows/ci.yml",
+    "source_blob_sha": "7adaee6ec38a8d3aa8193ed03109f63928503325",
+    "name": "CI",
+    "triggers": {
+      "push": null,
+      "pull_request": null
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "test",
+        "name": "test",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": {
+          "fail-fast": false,
+          "matrix": {
+            "python-version": [
+              "3.12",
+              "3.13"
+            ]
+          }
+        },
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Check out repository",
+            "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "name": "Set up uv and Python",
+            "uses": "astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d",
+            "with": {
+              "enable-cache": true,
+              "python-version": "${{ matrix.python-version }}"
+            }
+          },
+          {
+            "name": "Install ffmpeg",
+            "run": "sudo apt-get update && sudo apt-get install -y ffmpeg"
+          },
+          {
+            "name": "Sync and test",
+            "run": "uv sync --locked --extra dev --extra mcp\nuv run ruff check src tests examples\nuv run ruff format --check src tests examples\nuv run ty check\nuv run pytest\n"
+          },
+          {
+            "name": "Build distributions",
+            "run": "uv build"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "zeroemployeeorg/ffmpeg-zeo",
+    "workflow_path": ".github/workflows/publish.yml",
+    "source_blob_sha": "f2cc6f48414615eec872dabb9c271ac6961f8e94",
+    "name": "Publish",
+    "triggers": {
+      "workflow_dispatch": {
+        "inputs": {
+          "target": {
+            "description": "Where to publish",
+            "required": true,
+            "type": "choice",
+            "options": [
+              "testpypi",
+              "pypi",
+              "both"
+            ],
+            "default": "testpypi"
+          }
+        }
+      },
+      "push": {
+        "tags": [
+          "v*"
+        ]
+      }
+    },
+    "permissions": {
+      "contents": "read"
+    },
+    "concurrency": {
+      "group": "publish-${{ github.ref }}",
+      "cancel-in-progress": false
+    },
+    "env": null,
+    "jobs": [
+      {
+        "id": "test",
+        "name": "test",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Check out repository",
+            "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "name": "Set up uv and Python",
+            "uses": "astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d",
+            "with": {
+              "enable-cache": true,
+              "python-version": "3.12"
+            }
+          },
+          {
+            "name": "Install ffmpeg",
+            "run": "sudo apt-get update && sudo apt-get install -y ffmpeg"
+          },
+          {
+            "name": "Sync and test",
+            "run": "uv sync --locked --extra dev --extra mcp\nuv run ruff check src tests examples\nuv run ruff format --check src tests examples\nuv run ty check\nuv run pytest\n"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "name": "build",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": "test",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Check out repository",
+            "uses": "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1"
+          },
+          {
+            "name": "Set up uv and Python",
+            "uses": "astral-sh/setup-uv@20cfd1bf945f4377ade1205e4dbc17946fc9a30d",
+            "with": {
+              "enable-cache": true,
+              "python-version": "3.12"
+            }
+          },
+          {
+            "name": "Verify tag matches package version",
+            "if": "github.event_name == 'push'",
+            "run": "package_version=\"$(uv run python -c 'import ffmpeg_zeo; print(ffmpeg_zeo.__version__)')\"\ntest \"${GITHUB_REF_NAME}\" = \"v${package_version}\"\n"
+          },
+          {
+            "name": "Build sdist and wheel",
+            "run": "uv build"
+          },
+          {
+            "name": "Validate distribution metadata",
+            "run": "uvx --from twine twine check dist/*"
+          },
+          {
+            "name": "Smoke-test installed wheel",
+            "run": "uv venv --python 3.12 .release-venv\nuv pip install --python .release-venv/bin/python dist/*.whl\n.release-venv/bin/python -c 'import ffmpeg_zeo; assert ffmpeg_zeo.__version__ == \"0.1.0\"'\n.release-venv/bin/ffmpeg-zeo version\n"
+          },
+          {
+            "name": "Upload distribution artifact",
+            "uses": "actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+            "with": {
+              "name": "python-package-distributions",
+              "path": "dist/",
+              "if-no-files-found": "error",
+              "retention-days": 7
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": "Publish to TestPyPI",
+        "runs_on": "ubuntu-latest",
+        "if": "github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'testpypi' || github.event.inputs.target == 'both')",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": {
+          "name": "testpypi",
+          "url": "https://test.pypi.org/p/ffmpeg-zeo"
+        },
+        "env": null,
+        "steps": [
+          {
+            "name": "Download distribution artifact",
+            "uses": "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+            "with": {
+              "name": "python-package-distributions",
+              "path": "dist/"
+            }
+          },
+          {
+            "name": "Publish to TestPyPI",
+            "uses": "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33",
+            "with": {
+              "repository-url": "https://test.pypi.org/legacy/"
+            }
+          }
+        ]
+      },
+      {
+        "id": "publish-pypi",
+        "name": "Publish to PyPI",
+        "runs_on": "ubuntu-latest",
+        "if": "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' &&\n (github.event.inputs.target == 'pypi' || github.event.inputs.target == 'both'))",
+        "needs": "build",
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "id-token": "write"
+        },
+        "environment": {
+          "name": "pypi",
+          "url": "https://pypi.org/p/ffmpeg-zeo"
+        },
+        "env": null,
+        "steps": [
+          {
+            "name": "Download distribution artifact",
+            "uses": "actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c",
+            "with": {
+              "name": "python-package-distributions",
+              "path": "dist/"
+            }
+          },
+          {
+            "name": "Publish to PyPI",
+            "uses": "pypa/gh-action-pypi-publish@dc37677b2e1c63e2034f94d8a5b11f265b73ba33"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "zeroemployeeorg/ffmpeg-zeo",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "476dd04cb7be69720be313645353606e9aef9834",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "zeroemployeeorg/homework-pub-booking",
+    "workflow_path": ".github/workflows/ci.yml",
+    "source_blob_sha": "14820a9467e4036179e89ff6649769c087df7f61",
+    "name": "CI",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "lint-and-test",
+        "name": "Lint, format-check, public tests",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v3"
+          },
+          {
+            "name": "Set up Python 3.12",
+            "run": "uv python install 3.12"
+          },
+          {
+            "name": "Install dependencies",
+            "run": "uv sync --all-groups"
+          },
+          {
+            "name": "Ruff lint",
+            "run": "uv run ruff check starter/ grader/ tests/ scripts/"
+          },
+          {
+            "name": "Ruff format --check",
+            "run": "uv run ruff format --check starter/ grader/ tests/ scripts/"
+          },
+          {
+            "name": "Pytest \u2014 public tests only",
+            "env": {
+              "NEBIUS_KEY": "fake-key-for-ci-public-tests"
+            },
+            "run": "uv run pytest tests/public -v --tb=short"
+          }
+        ]
+      },
+      {
+        "id": "scaffolds-run",
+        "name": "Offline scaffold runs green",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "astral-sh/setup-uv@v3"
+          },
+          {
+            "run": "uv python install 3.12"
+          },
+          {
+            "run": "uv sync --all-groups"
+          },
+          {
+            "name": "Ex5 offline",
+            "continue-on-error": true,
+            "run": "uv run python -m starter.edinburgh_research.run"
+          },
+          {
+            "name": "Grader check-submit (local, advisory)",
+            "continue-on-error": true,
+            "run": "uv run python -m grader.check_submit"
+          }
+        ]
+      },
+      {
+        "id": "preflight",
+        "name": "Preflight scripts don't crash on import",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "astral-sh/setup-uv@v3"
+          },
+          {
+            "run": "uv python install 3.12"
+          },
+          {
+            "run": "uv sync --all-groups"
+          },
+          {
+            "name": "Compile preflight + nebius_smoke",
+            "run": "uv run python -c \"import py_compile; py_compile.compile('scripts/preflight.py', doraise=True)\"\nuv run python -c \"import py_compile; py_compile.compile('scripts/nebius_smoke.py', doraise=True)\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "zeroemployeeorg/homework-pub-booking",
+    "workflow_path": ".github/workflows/grade.yml",
+    "source_blob_sha": "79779e51bb4711348ce0e6460bd6b3921a8ebf5d",
+    "name": "Grade",
+    "triggers": {
+      "workflow_dispatch": {
+        "inputs": {
+          "commit_sha": {
+            "description": "Commit to grade (defaults to main HEAD)",
+            "required": false,
+            "default": ""
+          }
+        }
+      }
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "grade",
+        "name": "Full grading run",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": {
+          "contents": "read",
+          "pull-requests": "write"
+        },
+        "environment": {
+          "name": "grading"
+        },
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout student repo",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "ref": "${{ github.event.inputs.commit_sha || github.ref }}",
+              "fetch-depth": 1
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v3"
+          },
+          {
+            "name": "Set up Python 3.12",
+            "run": "uv python install 3.12"
+          },
+          {
+            "name": "Install dependencies",
+            "run": "uv sync --all-groups"
+          },
+          {
+            "name": "Materialise private tests",
+            "env": {
+              "DEPLOY_KEY": "${{ secrets.PRIVATE_TESTS_DEPLOY_KEY }}",
+              "GRADER_REPO": "${{ vars.GRADER_REPO }}"
+            },
+            "run": "if [ -z \"$DEPLOY_KEY\" ]; then\n  echo \"::warning::PRIVATE_TESTS_DEPLOY_KEY not configured \u2014 private tests will be empty\"\n  exit 0\nfi\nmkdir -p ~/.ssh\necho \"$DEPLOY_KEY\" > ~/.ssh/id_ed25519\nchmod 600 ~/.ssh/id_ed25519\nssh-keyscan github.com >> ~/.ssh/known_hosts\ngit clone --depth 1 \"$GRADER_REPO\" /tmp/grader-repo\ncp -r /tmp/grader-repo/private_tests/* tests/private/\n"
+          },
+          {
+            "name": "Run the full grader",
+            "env": {
+              "NEBIUS_KEY": "${{ secrets.NEBIUS_KEY }}",
+              "SPEECHMATICS_KEY": "${{ secrets.SPEECHMATICS_KEY }}",
+              "JUDGE_API_KEY": "${{ secrets.JUDGE_API_KEY }}"
+            },
+            "run": "uv run python -m grader.run_full \\\n  --student-repo . \\\n  --output grade-report.json\n"
+          },
+          {
+            "name": "Upload grading artifacts",
+            "if": "always()",
+            "uses": "actions/upload-artifact@v4",
+            "with": {
+              "name": "grade-report-${{ github.sha }}",
+              "path": "grade-report.json\nsessions/\n",
+              "retention-days": 90
+            }
+          },
+          {
+            "name": "Post report as commit comment",
+            "if": "always()",
+            "uses": "actions/github-script@v7",
+            "with": {
+              "script": "const fs = require('fs');\nlet body;\ntry {\n  const report = JSON.parse(fs.readFileSync('grade-report.json', 'utf8'));\n  body = `## Grading result\\n\\n**Final score:** ${report.final_score} / ${report.possible}\\n\\nSee the artifact \\`grade-report-${{ github.sha }}\\` for the full report.`;\n} catch (e) {\n  body = `## Grading failed to complete\\n\\n\\`\\`\\`\\n${e}\\n\\`\\`\\``;\n}\nawait github.rest.repos.createCommitComment({\n  owner: context.repo.owner,\n  repo: context.repo.repo,\n  commit_sha: context.sha,\n  body: body,\n});\n"
+            }
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "zeroemployeeorg/homework-pub-booking",
+    "workflow_path": ".github/workflows/zeo.yml",
+    "source_blob_sha": "476dd04cb7be69720be313645353606e9aef9834",
+    "name": "zeo",
+    "triggers": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": 10,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "name": "Checkout",
+            "uses": "actions/checkout@v4",
+            "with": {
+              "fetch-depth": 0
+            }
+          },
+          {
+            "name": "Install uv",
+            "uses": "astral-sh/setup-uv@v5",
+            "with": {
+              "enable-cache": true
+            }
+          },
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "env": {
+              "NO_COLOR": "1"
+            },
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "zeroemployeeorg/quackvideo",
+    "workflow_path": ".github/workflows/verify.yml",
+    "source_blob_sha": "642ffeb6eba36dbd2179881fabc180820e5e5ac3",
+    "name": "verify",
+    "triggers": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null
+    },
+    "permissions": null,
+    "concurrency": null,
+    "env": null,
+    "jobs": [
+      {
+        "id": "verify",
+        "name": "verify",
+        "runs_on": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "timeout_minutes": null,
+        "strategy": null,
+        "permissions": null,
+        "environment": null,
+        "env": null,
+        "steps": [
+          {
+            "uses": "actions/checkout@v4"
+          },
+          {
+            "uses": "astral-sh/setup-uv@v4"
+          },
+          {
+            "uses": "actions/setup-python@v5",
+            "with": {
+              "python-version": "3.12"
+            }
+          },
+          {
+            "run": "sudo apt-get update && sudo apt-get install -y ffmpeg"
+          },
+          {
+            "run": "uv sync --extra dev"
+          },
+          {
+            "run": "make verify"
+          }
+        ]
+      }
+    ]
+  }
+]
