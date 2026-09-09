@@ -14,9 +14,9 @@ jobs:
   zeo:
     name: zeo
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
-    # Lightweight governance only. The 1-core runner is intentionally canaried
-    # here; heavyweight build/test jobs remain on standard or native runners.
-    runs-on: ubuntu-slim
+    # Published legacy CLIs rescan the corpus per file; the slim runner timed out.
+    # Standard capacity keeps the full validation set within the existing limit.
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
