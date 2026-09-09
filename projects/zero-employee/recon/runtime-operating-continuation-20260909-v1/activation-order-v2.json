@@ -1,0 +1,52 @@
+{
+  "state": "PREPARED_NOT_APPLIED",
+  "runtime_proof_head": "35b7d99f29d065c33f9df055dfa4d5051e94f57b",
+  "org_proof_head": "161de43ffbb7289ddf9dd33aafb2cb87b6bba212",
+  "reason_for_v2": "All four currently active policies must agree with the replacement required checks; preserve Principal recovery policies as well as Master policies. No scope or expiry extension.",
+  "policies": [
+    {
+      "old_policy": "org-master-zeoruntime-01",
+      "new_policy": "org-master-zeoruntime-localci-02",
+      "file": "/Users/rodbot/.local/share/zeo/runtime-operating-continuation-20260909-v1/ci-cutover-ready-v2/org-master-zeoruntime-localci-02.json",
+      "old_policy_sha256": "7bbc442bffe250016e7af260caa5f55df24678e50d2185c5ae20b0ecead3a258",
+      "new_policy_sha256": "bd2a8081f136ac7405a985aaaa8225262c9d84579f1c2b87ff523d323446e6b9",
+      "schema_validation": "PASSED in isolated authority store; no daemon or production install",
+      "unchanged_fields": "All other fields, including authority scope, identities, paths, issue/expiry times, ruleset and Keychain references"
+    },
+    {
+      "old_policy": "runtime-master-zeoruntime-01",
+      "new_policy": "runtime-master-zeoruntime-localci-02",
+      "file": "/Users/rodbot/.local/share/zeo/runtime-operating-continuation-20260909-v1/ci-cutover-ready-v2/runtime-master-zeoruntime-localci-02.json",
+      "old_policy_sha256": "578d838fdc14deca946616709bfc461203a479973303e6c291895cb0e80ca259",
+      "new_policy_sha256": "1f627483686479446a2e84cc6793885eed6a927d82685ca5529a1d31f4d28050",
+      "schema_validation": "PASSED in isolated authority store; no daemon or production install",
+      "unchanged_fields": "All other fields, including authority scope, identities, paths, issue/expiry times, ruleset and Keychain references"
+    },
+    {
+      "old_policy": "org-principal-recovery-02",
+      "new_policy": "org-principal-recovery-localci-02",
+      "file": "/Users/rodbot/.local/share/zeo/runtime-operating-continuation-20260909-v1/ci-cutover-ready-v2/org-principal-recovery-localci-02.json",
+      "old_policy_sha256": "83d585744681645220994da484574ddc7148a7a68ad681420f2526d499a60add",
+      "new_policy_sha256": "965983b7719de5411b2d8a1b2be85d98cad2a1c25de2c7695f3203a77bc4d69b",
+      "schema_validation": "PASSED in isolated authority store; no daemon or production install",
+      "unchanged_fields": "All other fields, including authority scope, identities, paths, issue/expiry times, ruleset and Keychain references"
+    },
+    {
+      "old_policy": "runtime-principal-recovery-02",
+      "new_policy": "runtime-principal-recovery-localci-02",
+      "file": "/Users/rodbot/.local/share/zeo/runtime-operating-continuation-20260909-v1/ci-cutover-ready-v2/runtime-principal-recovery-localci-02.json",
+      "old_policy_sha256": "6d38523eeefe6035827272596a6e577bf654131758c88088187ca6153385722c",
+      "new_policy_sha256": "6645619ac69887387e9353f8e3bbeb583e50fc93369cbd71676b4c1d126a0c8b",
+      "schema_validation": "PASSED in isolated authority store; no daemon or production install",
+      "unchanged_fields": "All other fields, including authority scope, identities, paths, issue/expiry times, ruleset and Keychain references"
+    }
+  ],
+  "order": [
+    "Administrator prepares complete current ruleset preimages and rollback for both repositories using ci-cutover-v1.py and these exact successful proof heads.",
+    "Revalidate current active policy inventory and all captured policy hashes. Stop only the operating daemon.",
+    "Apply both protected check transitions and local workflow variables with verified readback.",
+    "While the daemon remains stopped, revoke each old active policy and install its matching replacement. Preserve historical receipts and existing revocations.",
+    "Probe all replacements and resume the daemon. Verify unambiguous publishers and absence of active holds.",
+    "On failure, retain receipts; rollback restores hosted workflow mode before required checks, and restore original policy fields under fresh IDs because revocations are permanent."
+  ]
+}
