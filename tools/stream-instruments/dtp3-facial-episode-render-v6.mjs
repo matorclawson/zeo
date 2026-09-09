@@ -1,0 +1,31 @@
+// PROVES: Real EpisodeComposition renders the newly wired face plates, mouth cels and existing audio.
+// PAID-FAILURE: A standalone sprite video cannot establish the production episode consumer path.
+// proven-at: rodriveracom/ducktyper@85631309e04b3153f971aaefb77149a5d17ebe43
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {createHash} from 'node:crypto';
+import {spawnSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+const [code,source,out,browserExecutable]=process.argv.slice(2);assert(code&&source&&out&&browserExecutable);
+const require=createRequire(code+'/package.json'),{renderMedia,selectComposition}=require('@remotion/renderer');
+await mkdir(out);
+const serveUrl=out+'/bundle';
+const bundled=spawnSync(code+'/node_modules/.bin/remotion',['bundle',code+'/.llm/rigging/cast-consumer-v1/root.tsx','--out-dir='+serveUrl,'--log=error'],{cwd:code+'/packages/comic-episodes',encoding:'utf8',maxBuffer:16*1024*1024});
+assert.equal(bundled.status,0,bundled.stderr+'\n'+bundled.stdout);
+await readFile(serveUrl+'/index.html');
+const records=[];
+for(const key of ['mator-100']){
+ const inputProps=JSON.parse(await readFile(source+'/'+key+'/props.json','utf8'));
+ const report=JSON.parse(await readFile(source+'/'+key+'/report.json','utf8'));
+ const composition=await selectComposition({serveUrl,id:'CastSpeech',inputProps,browserExecutable});
+ const outputLocation=out+'/'+key+'.mp4';
+ await renderMedia({serveUrl,composition:{...composition,durationInFrames:Math.max(composition.durationInFrames,report.frames+120)},frameRange:[0,report.frames-1],inputProps,outputLocation,
+  codec:'h264',pixelFormat:'yuv420p',crf:18,imageFormat:'png',concurrency:2,overwrite:false,browserExecutable,logLevel:'error'});
+ const bytes=await readFile(outputLocation),probe=spawnSync('ffprobe',['-v','error','-show_streams','-show_format','-of','json',outputLocation],{encoding:'utf8'});assert.equal(probe.status,0);
+ const info=JSON.parse(probe.stdout),video=info.streams.find(s=>s.codec_type==='video'),audio=info.streams.find(s=>s.codec_type==='audio');
+ assert(video&&audio);assert.equal(video.width,1024);assert.equal(video.height,1024);assert.equal(Number(video.nb_frames),report.frames);
+ const receipt={key,file:key+'.mp4',bytes:bytes.length,sha256:createHash('sha256').update(bytes).digest('hex'),frames:report.frames,audioCodec:audio.codec_name,
+  audioDuration:audio.duration,videoDuration:video.duration,compositionDuration:Math.max(composition.durationInFrames,report.frames+120),frameRange:[0,report.frames-1],firstTwoFrames:'Existing EpisodeCover remains; native ledger separately checks all speech frames',codeCommit:'85631309e04b3153f971aaefb77149a5d17ebe43',consumer:'EpisodeComposition',qualification:'UNKNOWN',browserExecutable};
+ records.push(receipt);await writeFile(out+'/'+key+'-receipt.json',JSON.stringify(receipt,null,2)+'\n',{flag:'wx'});console.log(JSON.stringify(receipt));
+}
+await writeFile(out+'/report.json',JSON.stringify(records,null,2)+'\n',{flag:'wx'});
