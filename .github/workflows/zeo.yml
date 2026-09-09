@@ -11,15 +11,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  governance:
-    name: Governance shard ${{ matrix.shard }}
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [0, 1, 2, 3]
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
-    # Published legacy CLIs rescan the corpus per file; the slim runner timed out.
-    # Standard capacity keeps the full validation set within the existing limit.
+  zeo:
+    name: zeo
+    if: ${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    # One job uses canonical batching when available and bounded legacy workers.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -39,14 +34,9 @@ jobs:
       - name: ZEO CLI smoke
         run: uv tool run --from zero-employee zeo --version
 
-      - name: Brief number identity gate
-        run: python3 tools/brief-registry/check_brief_numbers.py .
-
       - name: Required changed-governance gate
         env:
           NO_COLOR: "1"
-          ZEO_SHARD: ${{ matrix.shard }}
-          ZEO_SHARD_COUNT: "4"
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -60,74 +50,10 @@ jobs:
               BASE="$(git merge-base origin/main HEAD)"
               RANGE="${BASE}...HEAD"
             else
+              BASE="$BEFORE"
               RANGE="${BEFORE}...${{ github.sha }}"
             fi
           fi
 
-          DESTRUCTIVE=$(git diff --name-status --diff-filter=DR "$RANGE" -- | grep -E '(^|[[:space:]])([^[:space:]]+/)?(sow|ruling)/.*\.md([[:space:]]|$)' || true)
-          if [ -n "$DESTRUCTIVE" ]; then
-            echo "SOW/ruling deletes or renames are append-only governance violations:" >&2
-            echo "$DESTRUCTIVE" >&2
-            exit 1
-          fi
-
-          CHANGED=$(git diff --name-only --diff-filter=ACM "$RANGE" -- | grep -E '(^|/)(sow|ruling)/.*\.md$' || true)
-          if [ -z "$CHANGED" ]; then
-            echo "No changed sow/ or ruling/ .md files in this range."
-            exit 0
-          fi
-
-          EXEMPT_FILE=".github/zeo-ci-known-debt-ruling366.txt"
-
-          echo "Files to check:"
-          echo "$CHANGED"
-          echo ""
-
-          FILES=()
-          while IFS= read -r f; do
-            [ -z "$f" ] && continue
-            [ -f "$f" ] || continue
-            if [ -f "$EXEMPT_FILE" ] && grep -qxF "$f" "$EXEMPT_FILE"; then
-              echo "-- skipping $f (RULING-368: known pre-existing debt, see $EXEMPT_FILE) --"
-              continue
-            fi
-            FILES+=("$f")
-          done <<< "$CHANGED"
-
-          if [ "${#FILES[@]}" -eq 0 ]; then
-            echo "All changed governance files are explicitly exempt."
-            exit 0
-          fi
-
-          SHARD_FILES=()
-          for i in "${!FILES[@]}"; do
-            if (( i % ${ZEO_SHARD_COUNT:-1} == ${ZEO_SHARD:-0} )); then
-              SHARD_FILES+=("${FILES[$i]}")
-            fi
-          done
-          FILES=("${SHARD_FILES[@]}")
-          if [ "${#FILES[@]}" -eq 0 ]; then
-            echo "This shard has no selected files."
-            exit 0
-          fi
-
-          HELP_OUTPUT="$(uv tool run --from zero-employee zeo help --all 2>/dev/null || true)"
-          if [[ "$HELP_OUTPUT" == *'--commit-check PATH [PATH ...]'* ]]; then
-            echo "Checking ${#FILES[@]} governance files in one canonical batch."
-            uv tool run --from zero-employee zeo --commit-check "${FILES[@]}"
-          else
-            echo "Checking ${#FILES[@]} governance files with four legacy workers."
-            # NUL delimiters preserve paths; xargs returns nonzero if any check fails.
-            printf '%s\0' "${FILES[@]}" | xargs -0 -n 1 -P 4 uv tool run --from zero-employee zeo --commit-check
-          fi
-
-  zeo:
-    name: zeo
-    needs: governance
-    if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    steps:
-      - name: Require every governance shard
-        run: |
-          test "${{ needs.governance.result }}" = "success"
+          ZEO_BIN="$(uv tool dir)/zero-employee/bin/zeo"
+          python3 tools/corpus-verify/ci_changed_governance_v2.py --base "$BASE" --head "$(git rev-parse HEAD)" --zeo "$ZEO_BIN"

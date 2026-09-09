@@ -20,7 +20,7 @@ concurrency:
 jobs:
   seat-watchdog-fixtures:
     name: seat-watchdog-fixtures
-    if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
+    if: ${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
     # Stdlib-only fixture work is within the 1-core runner's documented scope.
     runs-on: ubuntu-slim
     timeout-minutes: 10

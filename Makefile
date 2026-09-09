@@ -28,12 +28,13 @@ test:
 	@"$(PYTHON)" -m pytest -q \
 		tools/brief-registry/test_check_brief_numbers.py \
 		tools/corpus-verify/test_check_doctrine.py \
+		tools/corpus-verify/test_ci_changed_governance.py \
 		tools/seat-registry/test_presence.py \
 		tools/seat-registry/test_resolve_membership.py \
 		tools/seat-watchdog/test_watchdog.py \
 		tools/seat-watchdog/test_rotation.py \
 		tools/hooks/test_pre_push_batch.py \
-		tools/hooks/test_ci_governance_batch_v4.py
+		tools/hooks/test_ci_governance_batch_v5.py
 	@"$(PYTHON)" tools/message-envelope/lint_envelope.py --self-test
 	@"$(PYTHON)" tools/stream-instruments/zeo-mirror-sync.py --selftest
 
