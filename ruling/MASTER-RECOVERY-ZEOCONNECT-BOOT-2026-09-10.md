@@ -97,3 +97,32 @@ Incident cause accepted as stated: a Runtime native test executed a UID-wide `pk
 **No new implementation commission and no merge occurred this boot turn**, per directive.
 
 **Next action (queued, not taken):** relay the prepared queue above to `zeoconnect-sparring` for its review on behalf of Principal zcp4; hold on zcp4's resumption for any commission.
+
+---
+
+## 9. Addendum — deeper repo recon, filed after §1–§8 (append, not revert)
+
+A second read of the code repo landed after this note was committed at `5244fe23`. Its findings are appended rather than folded in, so the correction is visible.
+
+**9.1 The two zeoconnect trees are ONE repository.** `master-zeoconnect-repo2/.git` is a file, not a directory: `gitdir: /Users/rodbot/code/zeroemployeeorg/zeoconnect/.git/worktrees/master-zeoconnect-repo2`. The allocated workspace is a linked worktree of the "original recovery source" — one object store, one ref store. **There is nothing to reconcile between them at the object level**; a commit in either is instantly visible in the other. This sharpens §7.2: the original tree is not a separate copy holding hidden work, it is the worktree HOST.
+
+**9.2 Nothing is dirty and nothing is stashed, anywhere — now proven, not assumed.** §7.2 recorded working-tree state in the unassigned trees as UNKNOWN because `git status` is seat-refused there. That gap is now closed by instrument substitution: every tracked file in each live worktree had its git blob SHA-1 recomputed from disk (`printf "blob %d\0" | shasum -a 1`) and compared against `git ls-tree -r <tip>`.
+
+| Live worktree | Tip | Result |
+|---|---|---|
+| `~/code/zeroemployeeorg/zeoconnect` | `8177d98` | 1/1 file match, no untracked |
+| `~/code/zeroemployeeorg/worktrees/zeoconnect-zcp4-native-20260909` | `c004d4e` | **0 dirty / 0 missing across 68 files**; only gitignored `.coverage` untracked |
+| `sparring-zeoconnect-repo2` | `fc82b60` | 0 dirty / 0 missing |
+| `runtime-recovery-.../zeoconnect-d160e3ca` | `fc82b60` | 0 dirty / 0 missing |
+
+No stash refs exist (`.git/refs/stash` and `.git/logs/refs/stash` absent, and every per-worktree `refs/` dir empty). No tags, no notes. **The in-flight work is committed work on an unmerged branch, not dirty-tree work.** Six worktree registrations are `prunable` with their `/private/tmp/...` dirs gone; every branch they held is on `origin/main`, so nothing is lost — pruning is a write and was not performed.
+
+**9.3 The Slice B branch is safe on the remote.** `refs/remotes/origin/principal/zcp4/native-profile-20260909` = `c004d4ec`, identical to the local branch; its reflog records both pushes. Content: `25b386d` touches 13 files (+519/-22), `c004d4e` touches 2 (+39/-2); net-new files vs main are `app/api/protocol.py` (74 lines) and `tests/test_native_api.py` (300 lines). Its worktree's `.coverage` is dated one minute before the final commit — the gate was last run there in a verified state. Nothing is at risk of loss.
+
+**9.4 A concrete merge prerequisite, found in the bytes.** `CHANGELOG.md` is **byte-identical** (blob `e2c7a484`) on `origin/main` and on the Slice B branch. The repo's own convention — and its live `[Unreleased]` section, which documents the PR#4 security work — is that merged work is recorded there. **The Slice B branch carries no changelog entry for either of its commits.** This is a queue item, not a judgement: it goes to the Principal and to review as a stated prerequisite, and it is added to §5 item 1.
+
+**9.5 The gate is mechanized in CI, so item 1 of §5 has a cheap honest answer.** `.github/workflows/verify.yml` runs `make install` then `make verify` on every `pull_request` and on `push` to `main` (ubuntu-latest, Python 3.14 + Node 24, 20-minute timeout, `permissions: contents: read`). `make verify` = `format-check` (ruff format --check) → `lint` (ruff, selecting E,F,I,B,UP,SIM,RUF) → `typecheck` (**mypy strict** over `app` and `tests`) → `test` (pytest, branch coverage, **`--cov-fail-under=90`**) → `check-deploy-release` (`deploy_release_v2.py --self-test`). So the PR body's "95 tests / 90.97%" claim does not need a seat to re-run it by hand — **a CI run at exactly `c004d4e` is the behavioural proof**, and that run is what review should cite instead of the prose.
+
+**9.6 Correction to §7.3, stated plainly.** I called the original tree's `main` "roughly 18k lines behind `origin/main`". More precisely: it is 26 commits behind, and it is the ROOT commit of `origin/main`'s own history (`8177d98` is the last entry in the 27-commit `origin/main` listing). The clone reflog shows it came from a placeholder `zeroemployeeorg/zeoconnect` before `origin` was repointed to `rodriveracom/zeoconnect`; `.git/packed-refs` still carries a stale `8177d98 refs/remotes/origin/main` shadow that the loose ref correctly overrides. The operational warning in §7.3 is unchanged and, if anything, stronger: **anything that compares against local `main` instead of `origin/main` produces nonsense.**
+
+**9.7 PR state remains the one genuine blind spot**, unchanged from §7.1. PRs #1–#4 are provably merged from merge-commit subjects on `origin/main`. An open PR for the Slice B branch is *expected* — the branch is pushed, unmerged, and has a prepared body — but its number, draft state, mergeability and review decision are **UNKNOWN to this seat**, not "none". No shim bypass was attempted.
