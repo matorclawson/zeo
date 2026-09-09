@@ -1,0 +1,3 @@
+Both elders accepted Rev9’s bounded console proof. This records their acceptance and delivers the requested trial-polish source and evidence as one 425 KB Markdown file, with all 24 embedded files verified by hash. Native implementation is review-ready in https://github.com/rodriveracom/zero-employee/pull/100.
+
+Runtime and native console checks passed. The desktop is locked, so updated actual-window evidence and the new selected-row accessibility check remain HELD. The packet labels its earlier screenshot as historical and preserves the initial formatter rejection and exact archived script. Real-seat and laptop acceptance remain human gates. Delivery is on issue614; the wider issue641 runtime integration remains a separate handoff.
