@@ -11,8 +11,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  zeo:
-    name: zeo
+  governance:
+    name: Governance shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
     # Published legacy CLIs rescan the corpus per file; the slim runner timed out.
     # Standard capacity keeps the full validation set within the existing limit.
@@ -41,6 +45,8 @@ jobs:
       - name: Required changed-governance gate
         env:
           NO_COLOR: "1"
+          ZEO_SHARD: ${{ matrix.shard }}
+          ZEO_SHARD_COUNT: "4"
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -93,6 +99,18 @@ jobs:
             exit 0
           fi
 
+          SHARD_FILES=()
+          for i in "${!FILES[@]}"; do
+            if (( i % ${ZEO_SHARD_COUNT:-1} == ${ZEO_SHARD:-0} )); then
+              SHARD_FILES+=("${FILES[$i]}")
+            fi
+          done
+          FILES=("${SHARD_FILES[@]}")
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "This shard has no selected files."
+            exit 0
+          fi
+
           HELP_OUTPUT="$(uv tool run --from zero-employee zeo help --all 2>/dev/null || true)"
           if [[ "$HELP_OUTPUT" == *'--commit-check PATH [PATH ...]'* ]]; then
             echo "Checking ${#FILES[@]} governance files in one canonical batch."
@@ -102,3 +120,14 @@ jobs:
             # NUL delimiters preserve paths; xargs returns nonzero if any check fails.
             printf '%s\0' "${FILES[@]}" | xargs -0 -n 1 -P 4 uv tool run --from zero-employee zeo --commit-check
           fi
+
+  zeo:
+    name: zeo
+    needs: governance
+    if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every governance shard
+        run: |
+          test "${{ needs.governance.result }}" = "success"
