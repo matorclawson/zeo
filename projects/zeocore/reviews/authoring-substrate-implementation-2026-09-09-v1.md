@@ -1,0 +1,10508 @@
+# ZeoCore authoring substrate: implementation review v1
+
+**Created:** 2026-09-09 · **Status:** REVIEW · **Principal:** ZeoTutorial revival
+
+This is one flat implementation packet for the separately chartered ZeoCore work in [organization issue 639](https://github.com/rodriveracom/org-zeroemployeeorg/issues/639). It includes the implementation, fixtures, tests, documentation, dependency lock, observed gate results and remaining evidence boundaries. It is not an announcement that ZeoTutorial or the book companions are complete.
+
+## Ruling applied and delivery boundary
+
+The operator appointed the QuackTutorial principal to execute the boot handoff under Zeo doctrine. The dated boot initially sequenced three ZeoCore PRs before consumer migration. During implementation, two elder findings and the reconciled [book-first v3 direction](https://gist.githubusercontent.com/profrod-principal/e6e6bbc564fe2d201d1d2e11fd7f9b58/raw/22cb6635a064f8f1a3db919538b1bcaf83ddc84d/exercises-companion-elders-direction-2026-09-09-v3.md) corrected that sequence. The principal read all three in full and incorporated them before freezing this packet.
+
+The already-underway ZeoCore charter continues independently. Sovereign Agent builds Chapters 1, 3 and 9 with its locked CLI authoring tooling and small verifier; this substrate is not a prerequisite. ZeoTutorial adoption/publication waits for one classroom use of each successor bundle and measured per-chapter release cost, followed by a supported dependency release and an explicit adoption decision. No authoring adapter enters the learner's agent runtime.
+
+| Owner | Responsibility |
+| --- | --- |
+| Sovereign Agent | Canonical lessons, student interfaces, fixtures, solutions, independent graders and holdouts, generated learner artifacts, student/site release manifest |
+| ZeoCore | Generic conversion and execution, their factual receipts and semantic comparison |
+| ZeoTutorial | Future authoring orchestration, required-gate policy, assembly and final atomic publication |
+| profrod-site | Existing book rendering, navigation and downloads |
+
+The student/site manifest has one owner: Sovereign Agent. A future ZeoTutorial orchestration receipt does not replace that ownership.
+
+## Concrete deliveries
+
+- **PR A — [ZeoCore 59](https://github.com/profrodai/zeocore/pull/59):** public conversion receipts, complete SHA-256 facts, strict conversion staging and notebook semantic comparison. Merged upstream at `e630cc5c785f7e527bd597bde6d0949f4a7cc9a9` after green checks.
+- **PR B — [ZeoCore 60](https://github.com/profrodai/zeocore/pull/60):** optional fresh-kernel executor, bounded output and deadlines, filtered environment, resolved kernel/executable/environment identity, declared lock reference, cell accounting and observed-descendant cleanup. Final local full gate: 3,989 passed, four skipped, 90.08% coverage.
+- **PR C — [ZeoCore 62](https://github.com/profrodai/zeocore/pull/62):** complete public-API staging example, independently authored fixture expectations, test/production environment runs, optional DOCX, full receipt example, versioned semantic digests, staging/publication labels and authoring/migration documentation. Final local full gate: 3,995 passed, four skipped, 90.08% coverage. The exact PR URL and observed remote checks are in the immutable-source section below.
+
+The QuackTutorial baseline still has its known silent-success defects; it has not been relabeled safe. The annotated tag `archive/quacktutorial-pre-zeotutorial-20260909` preserves commit `9c6e07ee510058d90f5ef26a5a0b39b10b621eb9`. GitHub reported an external transfer from `ducktyper-ai/quacktutorial` to `rodriveracom/quacktutorial`; this principal did not transfer or rename the repository. Searches of Sovereign Agent, profrod-site, ZeoCore, QuackSlides and QuackResearch found no QuackTutorial references in the searched source/configuration trees. Any eventual migration must recheck live consumers before removal.
+
+## Reproduced starting findings
+
+At the inspected anchors, the QuackTutorial gate passed 14 tests on Python 3.14.3, while its pipeline tests disabled execution. Its notebook helper caught execution errors and returned an unevaluated notebook; the generated companion verifier contained `|| true`; the score measured editorial/SEO dimensions rather than assessment; runs used mutable slug/LATEST locations and 16-character source fingerprints. The historical rebuild deleted 22,648 lines. None of that archived implementation was restored wholesale.
+
+ZeoCore's existing low-level Jupytext operations produced ConversionDetails that the public converter reduced to a path; legacy batches allowed partial success. Conversion did not execute notebooks. The focused baseline passed 121 Jupytext plus 217 Pandoc tests with Pandoc 3.11. A real Git-rooted Markdown/IPYNB round trip preserved ordered cells, exercise tags, noeval content and reflection metadata; generated tool-version/ID behavior required explicit semantic treatment rather than byte-equivalence assumptions.
+
+The existing path-returning and exploratory partial-batch methods remain compatible. New release-oriented callers must select the strict receipt APIs explicitly.
+
+## Elder finding disposition
+
+| Finding | Implemented evidence | Remaining boundary |
+| --- | --- | --- |
+| One publication boundary | Batch receipt scope is CONVERSION_STAGE. Reference receipt is NOT_PUBLISHED. All required reference gates precede its staging-directory rename; failures remove the pending staging tree. | This example has no public current-release pointer. ZeoTutorial concurrent-publisher/interrupted-publication tests are deferred with adoption and are not claimed complete. |
+| Output/startup/execution/cleanup bounds | Retained stdout/stderr/rich output and widget buffers consume a cumulative byte budget; clearing outputs cannot reset it. Code-cell inventory is limited. Parent deadline covers startup/execution; readiness has an additional bound; cleanup uses one separate bounded allowance. | The worker RSS fuse is polled, not an OS peak-memory limit. Arbitrary trusted kernel allocations require external OS limits for a strict memory boundary. |
+| Process ownership | Real normal and detached observed child PIDs are checked after kernel success/failure/timeouts/crash. Cleanup receipt names observed identities and sessions. | Complete descendant cleanup is UNAVAILABLE: deliberate escape between observations or hostile daemonization is not claimed contained. |
+| Resolved kernel/environment | Generated private kernelspec, interpreter binary, Python version and installed distributions are fingerprinted; consumer lock path/full hash can be recorded. Unexpected combined environment identity fails before any course cell. Competing ambient same-name specs with a synthetic secret are ignored. | A declared lock reference does not itself prove all installations match a lock. Production policy must pin an approved actual identity. Absolute provenance paths require opt-in. |
+| Reproducibility layers | Exact bytes retain full hashes. Notebook semantic digests carry `zeocore.notebook-semantics.v1`. A test changes execution observations while preserving semantic digest, then rejects unknown metadata drift. | Arbitrary execution observations need not be identical. The repeatable reference fixture does not authorize output scrubbing or universal byte-repeatability claims. |
+| Error/skip accounting | Attempted, completed, failed and intentionally skipped counts are explicit. All-skipped/no-code fail. Errors cannot be accepted with allow_errors=True. Reference policy rejects undeclared skips and unexpected errors. | A future course policy must declare expected skips and assess exact expected failures. Supplied-code execution is not learning evidence. |
+| Isolation claims | Process and network isolation remain UNAVAILABLE; nobody may set ENFORCED merely by supplying a claim. | No enforced egress/OS boundary was supplied or measured here. External runner evidence is required for such a release. |
+| Book-first sequence and pedagogy | Ownership and adoption conditions are reflected in docs and the SOW chain; no reader-runtime seam was added. | Classroom observations, measured release minutes, hidden student holdouts and real cumulative-system wiring remain Sovereign Agent work. No proxy score substitutes for them. |
+
+## Original adversarial checklist
+
+| # | Required proof | Evidence/status |
+| --- | --- | --- |
+| 1 | Syntax/assertion/ordinary error, missing kernel, crash, cell/whole timeout fail | Real executor test matrix; no promoted output on failure |
+| 2 | Unevaluated notebook cannot look executed | Stale outputs/counters cleared; empty executable content fails |
+| 3 | Second execution has fresh state | Two actual distinct kernels, global-state assertion and different observed PIDs |
+| 4 | Parent secrets absent | Synthetic credential/proxy/ambient kernelspec controls check outputs, receipts and captured logs |
+| 5 | Kernel and owned child cleanup | Actual PIDs checked after normal/failure/timeout/crash; detached observed child included; complete containment explicitly unavailable |
+| 6 | Cell order/type/ID/tag/source/unknown metadata drift fails | Nine independent mutations, including attachments and notebook metadata |
+| 7 | Named version normalization only | Declared Jupytext version drift passes; adjacent unknown metadata drift fails |
+| 8 | Empty/zero/no-code fail distinctly | Structured EMPTY_INPUT, ZERO_CELLS, NO_CODE_CELLS and NO_EXECUTABLE_CODE controls |
+| 9 | Required batch failure promotes nothing | Mixed real required conversion, plus false-success and missing-output controls |
+| 10 | Optional failure remains visible | Ordered optional failure remains in successful required aggregate |
+| 11 | Duplicate IDs/destinations/traversal/symlink/alias fail before writes | Preflight tests including nested/case-folded destination collisions |
+| 12 | Repeating cannot mix/overwrite | Existing output refusal; separate reference runs and full hash rechecks |
+| 13 | Wrong student solution fails independent assessment | DEFERRED: belongs to successor book bundles; generic wrong-output/input/assertion fixture controls are not substituted for a student grader |
+| 14 | Visible-case answer lookup fails holdout/transfer | DEFERRED: required by the book-first chapter contract; no student-learning claim is made here |
+| 15 | Supplied code cannot imply learning | Reference JSON explicitly records student_learning_evidence UNAVAILABLE |
+| 16 | DOCX structure cannot imply visual approval | Receipt Literal False; real DOCX structural checks and explicit unavailable human review |
+| 17 | Imports cannot overwrite canonical Markdown | New receipt conversion outputs refuse aliases/collisions; HTML imports are new REVIEW_DRAFT artifacts. No automatic IPYNB/DOCX canonical-import policy is added. |
+
+The generic reference includes a solution-only tagged author cell specifically to prove metadata preservation. It is not a learner bundle. Student solution separation is deferred consumer/book work and must pass before any student publication.
+
+## Reproduction and operating limits
+
+Use the combined source commit below with Python 3.14 and the checked-in uv lock. Install the declared extras with `uv sync --frozen --all-extras`; provide Git and Pandoc, then run `make verify`. The source checkout is necessary while a supported release containing these APIs is pending. Package metadata still says 0.9.0; that version string is recorded truthfully but is not represented as a released build containing these new APIs.
+
+The complete reference recipe and actual example receipt are included below. It performs Markdown -> clean IPYNB -> diagnostic Markdown -> versioned parity -> independent expected structure -> fresh-kernel execution -> independent expected output -> optional DOCX -> hashed NOT_PUBLISHED staging receipt. Two test runs and one production run are compared, excluding only declared conversion-duration diagnostics. Each artifact is independently rehashed. Relative assets accompany both notebook locations. Pandoc's fixed SOURCE_DATE_EPOCH is explicit and documented; visual appearance remains unreviewed.
+
+The optional execution dependencies were inspected before installation: nbclient 0.11.0, ipykernel 7.3.0 and psutil 7.2.2. PyPI project metadata/history and recent package usage were examined; the principal's dependency checkpoint is filed in authoring-substrate SOW02. They are optional authoring dependencies, not learner runtime requirements. The complete resolved lock is included below.
+
+The first PR A CI run exposed missing Pandoc on Ubuntu; the workflow now installs the executable and reran green. No availability skip or lower coverage threshold was introduced. The executor amendment initially reached 89.96% coverage; a meaningful cumulative-output/widget-buffer control was added, with a correctly initialized Jupyter message fixture, and the full gate returned to 90.08%. Reference negative controls were strengthened to assert exact fixed gate codes; a formatting-sensitive edit miss was repaired and the stronger checks retained. These intermediate failures are disclosed in the SOW chain rather than presented as successful runs.
+
+Governance has its own green corpus gate: 88 tests plus identity/doctrine checks. The SOW02/SOW03 generator's example-org governance locator is superseded by SOW04: the actual tracker is rodriveracom/org-zeroemployeeorg. Historical decision records were not rewritten. All new issue discussion lives in that organization tracker; product repositories receive reviewable PRs only.
+
+## Immutable source and observed checks
+
+As of 2026-09-09T00:05:56.411536+00:00.
+
+Combined source head: `bc7b3d737a0d2b2af7d523a6f74a30510724c113`. Baseline: `93a1c0280763295a795ac09473532e7be721a9b3`.
+
+````json
+[
+  {
+    "headRefOid": "a542afe42266dee2d79ace64ba30717899618d0e",
+    "mergeCommit": {
+      "oid": "e630cc5c785f7e527bd597bde6d0949f4a7cc9a9"
+    },
+    "number": 59,
+    "reviewDecision": "APPROVED",
+    "state": "MERGED",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-08T23:27:00Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34290549929/job/102275895712",
+        "name": "verify (py3.14)",
+        "startedAt": "2026-09-08T23:25:07Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-08T23:25:20Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34290549769/job/102275894537",
+        "name": "zeo",
+        "startedAt": "2026-09-08T23:25:08Z",
+        "status": "COMPLETED",
+        "workflowName": "zeo"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-08T23:27:05Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34290549929/job/102276341450",
+        "name": "verify-all",
+        "startedAt": "2026-09-08T23:27:02Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      }
+    ],
+    "url": "https://github.com/profrodai/zeocore/pull/59"
+  },
+  {
+    "headRefOid": "4fc56b46a75d653663077b8d912bbba8d24f4d90",
+    "mergeCommit": null,
+    "number": 60,
+    "reviewDecision": "REVIEW_REQUIRED",
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-09T00:00:25Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34292938952/job/102283263175",
+        "name": "verify (py3.14)",
+        "startedAt": "2026-09-08T23:58:02Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-08T23:58:02Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34292938969/job/102283241254",
+        "name": "zeo",
+        "startedAt": "2026-09-08T23:57:55Z",
+        "status": "COMPLETED",
+        "workflowName": "zeo"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-09T00:00:31Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34292938952/job/102283780063",
+        "name": "verify-all",
+        "startedAt": "2026-09-09T00:00:27Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      }
+    ],
+    "url": "https://github.com/profrodai/zeocore/pull/60"
+  },
+  {
+    "headRefOid": "bc7b3d737a0d2b2af7d523a6f74a30510724c113",
+    "mergeCommit": null,
+    "number": 62,
+    "reviewDecision": "",
+    "state": "OPEN",
+    "statusCheckRollup": [
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-09T00:04:56Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34293230708/job/102284142926",
+        "name": "verify (py3.14)",
+        "startedAt": "2026-09-09T00:02:01Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-09T00:02:10Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34293231249/job/102284143706",
+        "name": "zeo",
+        "startedAt": "2026-09-09T00:02:01Z",
+        "status": "COMPLETED",
+        "workflowName": "zeo"
+      },
+      {
+        "__typename": "CheckRun",
+        "completedAt": "2026-09-09T00:05:00Z",
+        "conclusion": "SUCCESS",
+        "detailsUrl": "https://github.com/profrodai/zeocore/actions/runs/34293230708/job/102284817311",
+        "name": "verify-all",
+        "startedAt": "2026-09-09T00:04:58Z",
+        "status": "COMPLETED",
+        "workflowName": "CI"
+      }
+    ],
+    "url": "https://github.com/profrodai/zeocore/pull/62"
+  }
+]
+````
+
+## Full-file inventory
+
+These are complete files at the combined source head, not isolated hunks. The lockfile is included to make the dependency selection inspectable. Existing unrelated repository files remain at the linked baseline.
+
+| File | Bytes | SHA-256 |
+| --- | ---: | --- |
+| .github/workflows/ci.yml | 4663 | `13a8266276a0242f6b3af29731d3ba5ba94a41e1b8133146545cceccc3fc0909` |
+| Makefile | 17450 | `374cb5f58a0ac641a084276962c39de520c0e6d8f0cb60c0750a822b6af48903` |
+| docs/integrations/README.md | 3177 | `a541d6a61a9b0856a5ecdc41970789a535992f712315c30631d1e4d4166ac89d` |
+| docs/integrations/authoring-receipts.md | 5685 | `1df8ddcbe2a8fae2ba560e440655eb0c716c7ac8bd0ff4b16ac695fd440c50f1` |
+| docs/integrations/authoring-reference.md | 7915 | `0a93518103aab799f76a4a184fcceea5c4a75c26ce5121f47a547c764ec6cc21` |
+| docs/integrations/notebook-execution.md | 6762 | `559ae2cf9cc89900717c643e13621c100337536a2433c7482d43747e0da4d397` |
+| examples/authoring_reference/fixture/asset.txt | 14 | `dc3d4277c40a080b5f5f2cad371625fbb56d4eca7c0c31c587bc1185e75842ba` |
+| examples/authoring_reference/fixture/expected.json | 220 | `c58b89ded80cdbf55362939c64dfe09d93fb88b424752552ad5860164e4eb7e5` |
+| examples/authoring_reference/fixture/source.md | 790 | `6f067bda100556f67ea89a3ebafba86fe5e2a3b93268d83daf3d0eac1957425e` |
+| examples/authoring_reference/receipt.example.json | 14106 | `50c2b8fd0998aaccb9a0d8690d06511ef19aa136b614da0106c5497d9a9c9714` |
+| examples/authoring_reference/run.py | 8891 | `74d4c727d7e29bc08ebdadefe522f2d32741954c26c62b0ebe492d9ef0be86de` |
+| pyproject.toml | 13853 | `981ebaa00729abfd0881ea53d8f19c667cd1136c34b9431d1c9d60c6b65ce68b` |
+| src/zeo_core/integrations/core/artifacts.py | 4151 | `197d109e14b60b7316c74d14837478bc25c587b1b5897110af5158f601860e15` |
+| src/zeo_core/integrations/core/conversion_receipts.py | 4170 | `fc5e8748053492a8c72bd0a22edbbd67e3c53c3cac7622605eb6ef0aa074814b` |
+| src/zeo_core/integrations/core/strict_batch.py | 6773 | `becc9656c30c4b2a65c7bc991a6edf1daeef9c4cd9fd439c9c8142704395ac87` |
+| src/zeo_core/integrations/jupytext/__init__.py | 2301 | `46bb1c6089e209b37f822ac03c819e9f242af1ad08dd01e71bf84d7a6a51edbf` |
+| src/zeo_core/integrations/jupytext/converter.py | 9809 | `5bea1275751f15275090a5e30eb470c922cf9622a3551a26d6c119f07639fd16` |
+| src/zeo_core/integrations/jupytext/operations/to_notebook.py | 9413 | `1a065d268a8d22d56f22ace02a2758e849c96924e6513307863bbf39b39cc66c` |
+| src/zeo_core/integrations/jupytext/parity.py | 5287 | `92213608a4d22e3283ecd2209e1c1e50603b66ee95d85075d54d92d705b20e03` |
+| src/zeo_core/integrations/jupytext/protocols.py | 6421 | `efdf575212b46dc0d1c8b15723a3ba048194175f6e24e4d854e5e5e6302cd998` |
+| src/zeo_core/integrations/jupytext/service.py | 23182 | `e2fea3aab3f2d8aa0994c576a66ca4a168c47e06a1061c0cfa612337a85ba900` |
+| src/zeo_core/integrations/notebook/__init__.py | 514 | `d523d51930659faadcc4be42ee5c6f2df6015cf88f78a919872a7236ca2708af` |
+| src/zeo_core/integrations/notebook/bounded_client.py | 3142 | `0ed6dab22b326e3e9792eac4ac0ab8e4d3f2fa764ab05a85bfcec2dfe07d4efb` |
+| src/zeo_core/integrations/notebook/identity.py | 1548 | `bb1ed142e8ef3d30e4a79d4c5f23a822eebc79093dccd77c8a3dac36fe2fabd4` |
+| src/zeo_core/integrations/notebook/models.py | 2480 | `9f2f5ebe21aced0f7b38d030eb7f996dc2b872ab6c29376db2dbe8d0435ce0e5` |
+| src/zeo_core/integrations/notebook/processes.py | 3282 | `0e588b68257b4188b3c3d487683f2b753e6659b2b0f4f585eae688bd8e4ed493` |
+| src/zeo_core/integrations/notebook/service.py | 10598 | `76d82be120b73651d3baa33247a17c755dad4019977aeaa4665c69773ae3f44e` |
+| src/zeo_core/integrations/notebook/worker.py | 3901 | `b656d4f8aeb7d08005559d7b7993a0b04c7d054e01a81a03050b14e364ba7b3c` |
+| src/zeo_core/integrations/pandoc/converter.py | 20533 | `3119c9426beac435231cfa99380fc205d8933689d4899f617b0f23c77f3d56af` |
+| src/zeo_core/integrations/pandoc/protocols.py | 5663 | `eef788a27b9b30bc2dbcab4c13e14ff3ab21f37ef0cac2faaba53a85bbab1c58` |
+| src/zeo_core/integrations/pandoc/service.py | 22648 | `9d31e5ebf0480c1ac6ca0cf8c9300c8e3d8e598975787ae3ff2466a37aa9cb5a` |
+| tests/authoring/test_execution_bounds.py | 8577 | `151d25090961ef476ba30d68ac1b4f4df7f9b245ff47f795fcbf798ca09c8568` |
+| tests/authoring/test_notebook_execution.py | 7134 | `8b007ef299fc9aab7d4a6e4489ef0000b5b27508f62881e6244c3ffc3738dea1` |
+| tests/authoring/test_receipt_failures.py | 7673 | `5e4763d769b66a2d8b1a4e1caf484dbd8ffddba7c15c79fdbebb12726792317d` |
+| tests/authoring/test_receipts.py | 10756 | `0bc97517bd2420175f7b361ee1ed9ff95970117597da7d8ef6127ba5c7fbd356` |
+| tests/authoring/test_reference_consumer.py | 5875 | `45a49a6c1de4062ff1249767f4088bf0cbe14c369c136cc2b9bc6643ba9f1ab1` |
+| uv.lock | 436541 | `628df00d2c281a4f5f994985fcaa519d30bce506143e41d5229072c34cc27a96` |
+
+## Gate log identities and results
+
+`zeotutorial-zeocore-pr-a-gate-20260909-r7.log` — 544628 bytes; SHA-256 `3bc759dc775d1b10d0167e862b1c6a578163eaf2c646e83060804bfd27209931`.
+
+````text
+All checks passed!
+TOTAL                                                              21530   2095  90.27%
+================ 3962 passed, 4 skipped, 16 warnings in 36.27s =================
+[32m✓ verify complete: doctrine gate passes(B[m
+````
+
+`zeocore-pr-b-identity-gate.log` — 548633 bytes; SHA-256 `b84aef34659c3e6771636555a1ebbb91b2c4bc10ad7ea90c42b1fab385fc3187`.
+
+````text
+All checks passed!
+TOTAL                                                              21888   2172  90.08%
+=========== 3989 passed, 4 skipped, 16 warnings in 60.46s (0:01:00) ============
+[32m✓ verify complete: doctrine gate passes(B[m
+````
+
+`zeocore-pr-c-final-gate.log` — 549369 bytes; SHA-256 `5e7effc2ff2083e35ca3ff838f3bf38a6e3b4f3a953608e8eecfb4d5dfced7a2`.
+
+````text
+All checks passed!
+TOTAL                                                              21890   2172  90.08%
+=========== 3995 passed, 4 skipped, 16 warnings in 69.91s (0:01:09) ============
+[32m✓ verify complete: doctrine gate passes(B[m
+````
+
+`zeotutorial-org-gate-20260909.log` — 1595 bytes; SHA-256 `237776718371fe93e37f76da1c3aa54bd53af9db8551e63be2ce3044409bfc94`.
+
+````text
+88 passed in 1.43s
+COMMIT-CHECK-CORPUS: 0 ruling-number collisions across 374 ruling file(s), 0 SOW n-collisions across 2860 SOW file(s)
+make verify GREEN: every configured corpus gate passed
+````
+
+`quacktutorial-history-tag-push.log` — 295 bytes; SHA-256 `4cdac5ba3a0df2669e0ec9221efa619b194f2193886dfe3706cde15c9246fb79`.
+
+````text
+ * [new tag]         archive/quacktutorial-pre-zeotutorial-20260909 -> archive/quacktutorial-pre-zeotutorial-20260909
+````
+
+## Source: .github/workflows/ci.yml
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/.github/workflows/ci.yml)
+
+````````yaml
+name: CI
+
+# The doctrine gate, run in CI the same way contributors run it locally:
+# `make verify` (see CONTRIBUTING.md / Makefile). We shell out to the same
+# `make` targets rather than reimplementing each tool invocation in YAML,
+# so local and CI behavior cannot drift apart. The only per-job deviation is
+# selecting the matrix Python version, which has to happen before `make setup`
+# creates the venv -- done via `PYTHON_VERSION=<matrix version>` on the make
+# command line, which overrides the Makefile's own `PYTHON_VERSION := 3.14`
+# default (make command-line assignments win over `:=` in the makefile).
+#
+# RULING-413: a required status-check context must not carry a version,
+# because a legitimate matrix change (dropping an old Python floor) then
+# emits a context the branch ruleset can never see, deadlocking the repo
+# against its own required check with no error message anywhere. The
+# `verify` job below is left completely alone -- its context stays
+# `verify (py3.14)`, which the branch ruleset requires today, so this
+# change itself is never blocked by the condition it is fixing.
+#
+# `verify-all` is a NEW, ADDITIONAL `needs:` aggregation job (RULING-413
+# s1's own named shape) whose context is the fixed string `verify-all`.
+# A bare `needs: verify` with no `if:` was tried first and rejected: GitHub
+# skips a job whose `needs:` dependency did not succeed, and a SKIPPED
+# required check is indistinguishable in the UI from one still running --
+# it never emits `failure`, only silently stops existing, which is exactly
+# the failure mode RULING-413 exists to close (a required context that
+# blocks forever without announcing itself). So this job carries `if:
+# always()` (the same pattern publish.yml's smoke-test job already uses
+# and documents in this repo) plus a step that inspects
+# `needs.verify.result` itself and exits non-zero when it is not `success`
+# -- so this required context can actually EMIT a `failure` conclusion,
+# not merely go quiet. PROVEN behaviorally, not merely asserted from
+# GitHub's documented needs:/if: semantics, on this same branch -- see the
+# PR description for both the passing-run and the failing-run check-run
+# names, read from the check-runs API, not the legacy combined-status
+# endpoint (which is unconditionally blind in this repo -- it reports
+# only legacy commit statuses, and this repo emits check-runs
+# exclusively, so /status reads `pending` on both a fully green merged
+# commit and a genuinely failing one).
+#
+# Because this PR only ADDS a context and touches no required one, it
+# closes with zero deadlock window: `verify-all` starts reporting on
+# this PR's own run, and Master can then switch the ruleset's required
+# context from `verify (py3.14)` to `verify-all` (out of band -- a
+# branch-ruleset edit is outside this workflow's authority and outside a
+# stream's, per CLAUDE.md s8) once it is already live, never before.
+# A later, optional cleanup may simplify the matrix job's own context
+# once nothing requires the old string -- not part of closing this item.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: verify (py${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.14"]
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v3
+        with:
+          enable-cache: true
+          cache-dependency-glob: "pyproject.toml"
+
+      - name: Install Pandoc for real authoring receipt tests
+        run: sudo apt-get update && sudo apt-get install -y pandoc
+
+      - name: make setup (env + install-all + install-dev + install-lint)
+        run: make setup PYTHON_VERSION=${{ matrix.python-version }}
+
+      - name: make verify (format-check, lint, mypy strict, arch-check, hygiene-check, hygiene-secrets, plugin-boundary, tests+coverage)
+        run: make verify
+
+  verify-all:
+    name: verify-all
+    needs: verify
+    # See the RULING-413 comment above jobs: for why this needs if: always()
+    # plus an explicit needs.verify.result check rather than a bare needs:.
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fail unless every verify matrix leg succeeded
+        run: |
+          if [ "${{ needs.verify.result }}" != "success" ]; then
+            echo "verify did not succeed (result: ${{ needs.verify.result }}) -- failing verify-all"
+            exit 1
+          fi
+          echo "verify-all -- every verify (py...) matrix leg reported success"
+````````
+
+## Source: Makefile
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/Makefile)
+
+````````text
+# ============================================================
+# zeocore Makefile
+# ============================================================
+# Standalone package (this repo IS the package root -- no monorepo prefix).
+# The one gate that matters is `make verify-full`:
+#   format-check -> ruff -> mypy (strict) -> arch-check -> hygiene-check ->
+#   hygiene-secrets -> plugin-boundary -> pytest+coverage
+# run against a clean editable install with fresh caches.
+#
+# Doctrine this gate enforces (carried over from the quackverse monorepo
+# this package was extracted from):
+#   - mypy is the closest thing Python has to `tsc`. It only checks what
+#     is annotated, so NEW/CHANGED code must be fully typed or it is not
+#     actually gated.
+#   - The test run is the verdict. Green mypy is necessary, not sufficient.
+#   - Production code must NEVER detect that it is under test
+#     (no inspect.stack(), no "pytest" in sys.modules in shipped paths).
+#     hygiene-check fails the build if it finds this.
+# ============================================================
+
+# Terminal colors
+GREEN  := $(shell tput -Txterm setaf 2)
+YELLOW := $(shell tput -Txterm setaf 3)
+WHITE  := $(shell tput -Txterm setaf 7)
+RESET  := $(shell tput -Txterm sgr0)
+BLUE   := $(shell tput -Txterm setaf 4)
+RED    := $(shell tput -Txterm setaf 1)
+
+SHELL := /bin/bash
+
+# Project settings
+PYTHON_VERSION := 3.14
+VENV_NAME := .venv
+PROJECT_NAME := zeocore
+REPO_ROOT := $(shell pwd)
+PYTHON := $(REPO_ROOT)/$(VENV_NAME)/bin/python
+SRC := src
+PKG_SRC := src/zeo_core
+TESTS := tests
+
+# Prefer venv python if present, otherwise fall back to system python3/python
+PYTHON_BIN := $(shell \
+  if [ -x "$(PYTHON)" ]; then echo "$(PYTHON)"; \
+  elif command -v python3 >/dev/null 2>&1; then echo python3; \
+  elif command -v python >/dev/null 2>&1; then echo python; \
+  else echo ""; fi)
+
+# Test settings
+PYTEST_ARGS ?= -v
+COVERAGE_THRESHOLD := 90
+
+.DEFAULT_GOAL := help
+
+help: ## Show this help message
+	@echo ''
+	@echo '${YELLOW}zeocore — Development Guide${RESET}'
+	@echo ''
+	@echo '${YELLOW}Setup:${RESET}'
+	@echo '  ${GREEN}make setup${RESET}            - Full dev environment (env + install + dev tools)'
+	@echo '  ${GREEN}make check-env${RESET}        - Verify installation'
+	@echo '  ${GREEN}make doctor${RESET}           - Is this machine ready? Checks everything, reports every finding + fix'
+	@echo ''
+	@echo '${YELLOW}THE GATE (run before every commit):${RESET}'
+	@echo '  ${GREEN}make verify${RESET}           - format-check + ruff + mypy + hygiene + tests (fast gate)'
+	@echo '  ${GREEN}make verify-full${RESET}      - clean install + the full gate (slow, complete, trustworthy)'
+	@echo ''
+	@echo '${YELLOW}Individual checks:${RESET}'
+	@echo '  ${GREEN}make format${RESET}           - Auto-fix formatting (ruff + isort) — mutates files'
+	@echo '  ${GREEN}make format-check${RESET}     - Check formatting only — never mutates'
+	@echo '  ${GREEN}make lint${RESET}             - ruff check + ruff format --check'
+	@echo '  ${GREEN}make typecheck${RESET}        - mypy (strict)'
+	@echo '  ${GREEN}make hygiene-check${RESET}    - fail if production code detects tests'
+	@echo '  ${GREEN}make test${RESET}             - pytest with coverage (runs ONCE)'
+	@echo '  ${GREEN}make test-fast${RESET}        - pytest without coverage (quick inner loop)'
+	@echo '  ${GREEN}make test-docs${RESET}        - documentation links + safe example smoke tests'
+	@echo '  ${GREEN}make build${RESET}            - python -m build (sdist + wheel)'
+	@echo '  ${GREEN}make release-check${RESET}    - Pre-tag gate: version/floor agreement, CHANGELOG, index availability'
+	@echo ''
+	@echo '${YELLOW}Inspection:${RESET}'
+	@echo '  ${GREEN}make structure${RESET}        - Project structure + hotspots'
+	@echo ''
+	@echo '${YELLOW}All targets:${RESET}'
+	@awk 'BEGIN {FS = ":.*## "} /^[a-zA-Z0-9_.-]+:.*## / {printf "  ${YELLOW}%-18s${GREEN}%s${RESET}\n", $$1, $$2}' $(MAKEFILE_LIST)
+	@echo ''
+
+# ============================================================
+# Environment
+# ============================================================
+.PHONY: env
+env: ## Create virtual environment using uv
+	@echo "${BLUE}Creating virtual environment...${RESET}"
+	uv venv --python $(PYTHON_VERSION)
+	@echo "${GREEN}Virtual environment created. Activate: source $(VENV_NAME)/bin/activate${RESET}"
+
+.PHONY: install
+install: ## Install zeocore (editable)
+	@echo "${BLUE}Installing zeocore...${RESET}"
+	@if [ ! -f "$(PYTHON)" ]; then \
+	   echo "${YELLOW}Virtual environment not found. Creating it first...${RESET}"; \
+	   $(MAKE) --no-print-directory env; \
+	fi
+	uv pip install -e . --python $(PYTHON)
+	@echo "${GREEN}zeocore installed${RESET}"
+	@echo "${BLUE}Verifying import (no sys.path hacks allowed)...${RESET}"
+	@$(PYTHON) -c "import zeo_core; print(f'OK: zeo_core at {zeo_core.__file__}')" || \
+	  (echo "${RED}Import failed — package is not cleanly installable. This is a doctrine failure, not a warning.${RESET}" && exit 1)
+
+.PHONY: install-all
+install-all: install ## Install zeocore with all optional integrations
+	@echo "${BLUE}Installing optional integration dependencies...${RESET}"
+	uv pip install -e ".[gmail,notion,supabase,google,drive,calendar,pandoc,llms,github,bluesky,http,ffmpeg,jupytext,notebook,mcp,mcp-dev]" --python $(PYTHON)
+	@echo "${GREEN}All integration dependencies installed${RESET}"
+
+.PHONY: install-dev
+install-dev: ## Install development dependencies
+	@echo "${BLUE}Installing development tools...${RESET}"
+	@if [ ! -f "$(PYTHON)" ]; then $(MAKE) --no-print-directory env; fi
+	uv pip install -e ".[dev]" --python $(PYTHON)
+	@echo "${GREEN}Development dependencies installed${RESET}"
+
+.PHONY: install-lint
+install-lint: ## Install Tier-1 architecture linters (.[lint] extra — import-linter)
+	@echo "${BLUE}Installing architecture linters (.[lint])...${RESET}"
+	@if [ ! -f "$(PYTHON)" ]; then $(MAKE) --no-print-directory env; fi
+	uv pip install -e ".[lint]" --python $(PYTHON)
+	@echo "${GREEN}Architecture linters installed${RESET}"
+
+.PHONY: setup
+setup: ## Create environment and install full development dependencies
+	@echo "${BLUE}Creating complete development environment...${RESET}"
+	$(MAKE) --no-print-directory env
+	$(MAKE) --no-print-directory install-all
+	$(MAKE) --no-print-directory install-dev
+	$(MAKE) --no-print-directory install-lint
+	@echo ""
+	@echo "${GREEN}Setup complete. Activate: source .venv/bin/activate${RESET}"
+
+.PHONY: check-env
+check-env: ## Check that the virtual environment is active and working
+	@echo "${BLUE}Checking environment...${RESET}"
+	@if [ ! -f "$(PYTHON)" ]; then \
+	   echo "${RED}Virtual environment not found at $(PYTHON). Run 'make setup'.${RESET}"; exit 1; \
+	fi
+	@$(PYTHON) --version
+	@$(PYTHON) -c "import sys; print(f'Python executable: {sys.executable}')"
+	@$(PYTHON) -c "import zeo_core; print(f'zeo_core: {zeo_core.__file__}')" 2>/dev/null || \
+	  echo "${YELLOW}zeo_core not importable yet — run 'make install'${RESET}"
+	@echo "${GREEN}Environment check complete${RESET}"
+
+# ============================================================
+# DOCTOR — "is my machine ready to work on/release zeocore?"
+# ============================================================
+# Unlike every other target here, doctor NEVER stops at the first problem
+# (KEEP_GOING by construction, not a flag): it runs every check, counts the
+# failures, and prints a full report so a beginner sees everything wrong in
+# ONE pass instead of playing whack-a-mole with `make setup` one error at a
+# time. Each finding is printed with its FIX right next to it — the
+# audience is someone who has never debugged a Python environment before.
+.PHONY: doctor
+doctor: ## Check this machine is ready to develop/release zeocore (never stops at the first problem)
+	@bash tools/doctor.sh "$(REPO_ROOT)" "$(PYTHON)" "$(VENV_NAME)"
+
+# ============================================================
+# RELEASE-CHECK — the pre-tag gate (RULING-414)
+# ============================================================
+# Answers: is trunk actually ready to tag and publish? Version agreement,
+# floor agreement, a CHANGELOG entry for the version about to ship, and
+# whether that version is already burned on either index -- the exact
+# check that would have caught RULING-414's TestPyPI collision in one
+# second instead of two failed publish runs. Same KEEP_GOING contract as
+# `make doctor`: every check runs, the report is complete, exit code is
+# the failure count.
+.PHONY: release-check
+release-check: ## Pre-tag gate: version + floor agreement, CHANGELOG entry, index availability
+	@bash tools/release-check.sh "$(REPO_ROOT)" "$(PYTHON)"
+
+# ============================================================
+# THE GATE — verify / verify-full
+# ============================================================
+# verify       = the fast doctrine gate (no reinstall). Run before every commit.
+# verify-full  = the complete gate: clean caches + fresh editable install first,
+#                so it cannot pass on stale bytecode or a broken package layout.
+
+.PHONY: verify
+verify: ## The doctrine gate: format-check + ruff + mypy + hygiene + tests
+	@echo "${BLUE}Running doctrine gate...${RESET}"
+	@echo ""
+	@echo "${BLUE}[1/8] format-check${RESET}"
+	@$(MAKE) --no-print-directory format-check
+	@echo ""
+	@echo "${BLUE}[2/8] ruff lint${RESET}"
+	@$(MAKE) --no-print-directory lint
+	@echo ""
+	@echo "${BLUE}[3/8] mypy (strict)${RESET}"
+	@$(MAKE) --no-print-directory typecheck
+	@echo ""
+	@echo "${BLUE}[4/8] arch-check (import-linter directional contracts)${RESET}"
+	@$(MAKE) --no-print-directory arch-check
+	@echo ""
+	@echo "${BLUE}[5/8] hygiene-check (no test-detection in production code)${RESET}"
+	@$(MAKE) --no-print-directory hygiene-check
+	@echo ""
+	@echo "${BLUE}[6/8] hygiene-secrets${RESET}"
+	@$(MAKE) --no-print-directory hygiene-secrets
+	@echo ""
+	@echo "${BLUE}[7/8] plugin-boundary${RESET}"
+	@$(MAKE) --no-print-directory plugin-boundary
+	@echo ""
+	@echo "${BLUE}[8/8] tests + coverage${RESET}"
+	@$(MAKE) --no-print-directory test
+	@echo ""
+	@echo "${GREEN}✓ verify complete: doctrine gate passes${RESET}"
+
+.PHONY: verify-full
+verify-full: ## verify, preceded by clean caches + fresh editable install (slow, complete)
+	@echo "${BLUE}Running FULL verification (fresh install, no stale state)...${RESET}"
+	@$(MAKE) --no-print-directory clean-caches
+	@$(MAKE) --no-print-directory install-all
+	@$(MAKE) --no-print-directory install-dev
+	@$(MAKE) --no-print-directory install-lint
+	@$(MAKE) --no-print-directory verify
+	@echo ""
+	@echo "${GREEN}✓ verify-full complete: system is healthy on a clean install${RESET}"
+
+# --- Individual gate steps ---------------------------------
+
+.PHONY: format
+format: ## Format code with Ruff + isort (MUTATES files — not part of the gate)
+	@echo "${BLUE}Formatting code...${RESET}"
+	$(PYTHON) -m ruff check $(SRC) $(TESTS) --fix
+	$(PYTHON) -m ruff format $(SRC) $(TESTS)
+	$(PYTHON) -m isort $(SRC) $(TESTS)
+
+.PHONY: format-check
+format-check: ## Check formatting only (never mutates — gate-safe)
+	@echo "${BLUE}Checking formatting...${RESET}"
+	$(PYTHON) -m ruff format --check $(SRC) $(TESTS)
+
+.PHONY: lint
+lint: ## Run ruff lint + format-check
+	@echo "${BLUE}Running ruff...${RESET}"
+	$(PYTHON) -m ruff check $(SRC) $(TESTS)
+
+.PHONY: typecheck
+typecheck: ## Run mypy in strict mode (the closest thing to tsc)
+	@echo "${BLUE}Running mypy (strict)...${RESET}"
+	# explicit_package_bases + mypy_path = "src" are set in pyproject.toml's
+	# [tool.mypy] (not here as CLI flags/env vars): without them mypy's CLI-target
+	# walk names these files "src.zeo_core.*" while the editable install's
+	# py.typed route names them "zeo_core.*", aborting with "Source file found
+	# twice under different module names". This repo's flat, non-hyphenated
+	# layout (no more quack-core/ prefix) means the monorepo's separate
+	# RULING-111 hyphenated-directory workaround (a narrower src-only mypy
+	# target) does not apply here -- full src+tests scope, no special-casing.
+	$(PYTHON) -m mypy $(SRC) $(TESTS)
+
+.PHONY: hygiene-check
+hygiene-check: ## Fail if production code detects that it is under test
+	@echo "${BLUE}Checking for test-detection in production code...${RESET}"
+	@offenders=$$(grep -rEn 'inspect\.stack\(\)|["'"'"']pytest["'"'"'] +in +sys\.modules|_is_test_environment|f_locals|_mock_name|__name__ *== *["'"'"']MagicMock["'"'"']' $(PKG_SRC) 2>/dev/null || true); \
+	if [ -n "$$offenders" ]; then \
+	  echo "${RED}✗ Production code must not detect tests (green instrument, wrong render):${RESET}"; \
+	  echo "$$offenders" | sed 's/^/    /'; \
+	  echo "${YELLOW}  Move the behavior into the test, or inject it.${RESET}"; \
+	  exit 1; \
+	fi
+	@echo "${GREEN}✓ hygiene OK — no mechanism-based or mock-duck-typed test-detection in production paths${RESET}"
+
+.PHONY: test
+test: ## Run tests with coverage (ONCE)
+	@echo "${BLUE}Running tests with coverage...${RESET}"
+	$(PYTHON) -m pytest $(TESTS) $(PYTEST_ARGS) \
+	  --cov=zeo_core --cov-report=term-missing \
+	  --cov-fail-under=$(COVERAGE_THRESHOLD)
+
+.PHONY: test-fast
+test-fast: ## Run tests without coverage (quick inner-loop feedback)
+	@echo "${BLUE}Running tests (no coverage)...${RESET}"
+	$(PYTHON) -m pytest $(TESTS) $(PYTEST_ARGS)
+
+.PHONY: test-docs
+test-docs: ## Check documentation links and safe beginner examples
+	@echo "${BLUE}Checking documentation and beginner examples...${RESET}"
+	$(PYTHON) -m pytest $(TESTS)/test_docs $(PYTEST_ARGS)
+
+.PHONY: test-module
+test-module: ## Run one module's tests: make test-module M=test_integrations/pandoc
+	@test -n "$(M)" || (echo "Usage: make test-module M=test_integrations/pandoc" && exit 1)
+	$(PYTHON) -m pytest $(TESTS)/$(M) $(PYTEST_ARGS) --cov=zeo_core --cov-report=term-missing
+
+.PHONY: arch-check
+arch-check: ## Enforce directional import contracts (.importlinter via import-linter)
+	@echo "${BLUE}Checking import architecture (.importlinter)...${RESET}"
+	@$(VENV_NAME)/bin/lint-imports || $(PYTHON) -m importlinter lint
+	@echo "${GREEN}✓ arch OK — directional import contracts kept${RESET}"
+
+.PHONY: build
+build: ## Build sdist + wheel (python -m build)
+	@echo "${BLUE}Building sdist + wheel...${RESET}"
+	$(PYTHON) -m build
+	@echo "${GREEN}✓ build complete — see dist/${RESET}"
+
+# ============================================================
+# HTTP adapter
+# ============================================================
+.PHONY: api-run
+api-run: ## Run HTTP adapter server
+	@echo "${BLUE}Starting zeo_core HTTP adapter...${RESET}"
+	$(VENV_NAME)/bin/uvicorn zeo_core.adapters.http.app:create_app --factory --host 0.0.0.0 --port 8080
+
+.PHONY: api-run-reload
+api-run-reload: ## Run HTTP adapter with auto-reload
+	$(VENV_NAME)/bin/uvicorn zeo_core.adapters.http.app:create_app --factory --reload --host 0.0.0.0 --port 8080
+
+.PHONY: api-test
+api-test: ## Run HTTP adapter tests
+	@echo "${BLUE}Running HTTP adapter tests...${RESET}"
+	$(PYTHON) -m pytest $(TESTS)/test_http $(PYTEST_ARGS) \
+	  --cov=zeo_core.adapters.http --cov-report=term-missing
+
+# ============================================================
+# Clean
+# ============================================================
+.PHONY: clean-caches
+clean-caches: ## Remove test/type/lint caches and compiled bytecode (fast, safe)
+	@echo "${BLUE}Clearing caches...${RESET}"
+	@rm -rf .coverage .mypy_cache .pytest_cache .ruff_cache
+	@find . -type d -name "__pycache__" -not -path "./$(VENV_NAME)/*" -exec rm -rf {} + 2>/dev/null || true
+	@find . -type f -name "*.pyc" -not -path "./$(VENV_NAME)/*" -delete 2>/dev/null || true
+	@echo "${GREEN}✓ caches cleared${RESET}"
+
+.PHONY: clean
+clean: clean-caches ## Remove build artifacts + caches (keeps venv)
+	@echo "${BLUE}Cleaning build artifacts...${RESET}"
+	@rm -rf build/ dist/ *.egg-info
+	@echo "${GREEN}✓ cleaned${RESET}"
+
+.PHONY: clean-all
+clean-all: clean ## Remove everything including the virtual environment
+	@echo "${BLUE}Removing virtual environment...${RESET}"
+	@rm -rf $(VENV_NAME)
+	@echo "${GREEN}✓ cleaned all (venv removed — run 'make setup' to rebuild)${RESET}"
+
+# ============================================================
+# Inspection / navigation
+# ============================================================
+.PHONY: structure
+structure: ## Show project structure + hotspots
+	@echo "${YELLOW}Project Summary:${RESET}"
+	@echo "  Python: $$( [ -n "$(PYTHON_BIN)" ] && $(PYTHON_BIN) -V 2>/dev/null || echo 'n/a')"
+	@echo "  Git branch: $$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo 'n/a')"
+	@echo "  Files: $$(find . -type f -not -path './.git/*' -not -path './.venv/*' -not -path './.hypothesis/*' | wc -l | tr -d ' ')"
+	@echo ""
+	@$(MAKE) --no-print-directory structure-insights
+
+.PHONY: structure-insights
+structure-insights: ## Repo hotspots (largest dirs / file counts)
+	@echo "${YELLOW}Hotspots (by file count):${RESET}"
+	@find . -type f \
+	   -not -path './.git/*' -not -path './.venv/*' \
+	   -not -path './.hypothesis/*' \
+	   | sed 's|^\./||' | awk -F/ '{print $$1}' \
+	   | sort | uniq -c | sort -nr | head -n 12 \
+	   | awk '{printf "  %-6s %s\n", $$1, $$2}'
+
+.PHONY: structure-tree
+structure-tree: ## Directory tree (filtered)
+	@IGNORE='\.git|\.venv|__pycache__|\.DS_Store|\.hypothesis|\.pytest_cache|\.ruff_cache|\.mypy_cache|build|dist|.*\.egg-info'; \
+	if command -v tree > /dev/null; then tree -a -I "$$IGNORE"; \
+	else find . -not -path './.git/*' -not -path './.venv/*' -not -path './__pycache__/*' | sort; fi
+
+# Tier-1 grep-ban gate targets
+include hygiene-grepbans.mk
+````````
+
+## Source: docs/integrations/README.md
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/docs/integrations/README.md)
+
+````````markdown
+# Integration account setup
+
+<!-- Teaches CLAUDE.md Rev 17; user documentation reviewed 2026-09-08. -->
+
+Start with [test and production environments](environments.md). It explains the
+launcher, secure key prompts, file locations, offline fixtures, and promotion.
+Then follow your provider's complete account guide. These instructions apply to
+the source checkout containing this feature; do not assume an older published
+wheel includes the environment launcher.
+
+| Integration ID | Get credentials and configure accounts | Test track |
+|---|---|---|
+| `hubspot.marketing` | [HubSpot](hubspot.md) | Developer test account; restricted recipients |
+| `kit.marketing` | [Kit](kit.md) | Dedicated creator account and designated subscribers |
+| `github` | [GitHub](github.md) | Separate token limited to a disposable repository |
+| `google.mail` | [Gmail](google.md#gmail) | Dedicated Google user and seeded mailbox |
+| `google.drive` | [Drive](google.md#drive) | Dedicated user and test folder/files |
+| `google.calendar` | [Calendar](google.md#calendar) | Dedicated user and secondary calendar |
+| `google.docs` | [Docs](google.md#docs) | Dedicated user and disposable document |
+| `google.sheets` | [Sheets](google.md#sheets) | Dedicated user and disposable spreadsheet |
+| `google.slides` | [Slides](google.md#slides) | Dedicated user and disposable presentation |
+| `notion` | [Notion](notion.md) | Test workspace or separately shared test parent |
+| `supabase` | [Supabase](supabase.md) | Local stack or separate hosted project |
+| `social.bluesky` | [Bluesky](bluesky.md) | Dedicated account; posts remain public |
+| `llms` | [OpenAI, Anthropic, Ollama and mock](llms.md) | Separate provider project/workspace or local model; explicit fixture |
+| `pandoc` | [Pandoc](local-tools.md#pandoc) | Local sample documents and separate output directory |
+| `ffmpeg` | [FFmpeg](local-tools.md#ffmpeg) | Local synthetic media and separate output directory |
+| `jupytext` | [Jupytext](local-tools.md#jupytext) | Local sample notebooks and separate output directory |
+| `zeoconnect` | [Hosted connection and pairing](zeoconnect.md) | Fake service or separately paired test identity/resources |
+
+The first sixteen rows are package entry points. ZEOconnect is an additional
+composition surface. The `database.sqlite` and `database.bigquery` directories
+are placeholders with no implemented service or credential workflow; they are
+not supported integrations. HTTP/MCP are adapters for exposing capabilities,
+not additional provider accounts. Future integrations must join this inventory
+and provide both tracks before their setup is considered complete.
+
+Test mode is a ZeoCore environment selection. It does not turn an ordinary
+provider account into a vendor sandbox. Provider credentials, account permissions,
+selected resources and recipients still determine what the provider can change.
+
+For staged notebook/document releases, use [authoring conversion receipts](authoring-receipts.md).
+
+Trusted notebook execution is a separate [optional local API](notebook-execution.md).
+
+Run the [complete authoring reference](authoring-reference.md) for a staged, independently checked release.
+````````
+
+## Source: docs/integrations/authoring-receipts.md
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/docs/integrations/authoring-receipts.md)
+
+````````markdown
+# Authoring conversion receipts
+
+**Updated:** 2026-09-09. ZeoCore 0.9.0 development API, pending release.
+
+Receipt APIs are additive. Existing path-returning methods and legacy partial
+batch behavior keep their return shapes. Use the strict API for required releases.
+
+## Convert and compare
+
+Initialize `JupytextIntegration`, then use `script_to_notebook_with_receipt`
+and `notebook_to_script_with_receipt`. Both require explicit input, output and
+`workspace_root`. The output must not exist. Relative paths resolve from the
+workspace root. `NotebookConverter.convert_file_with_receipt` also allows
+`absolute_paths=True`; portable relative paths are the default.
+
+```python
+from zeo_core.integrations.jupytext import JupytextIntegration
+
+integration = JupytextIntegration()
+assert integration.initialize().success
+clean = integration.script_to_notebook_with_receipt(
+    "source.md", "lesson.ipynb", workspace_root="/path/to/git/workspace"
+)
+assert clean.success
+diagnostic = integration.notebook_to_script_with_receipt(
+    "lesson.ipynb", "diagnostic.md", workspace_root="/path/to/git/workspace"
+)
+assert diagnostic.success
+parity = integration.compare_notebook_semantics(
+    "/path/to/git/workspace/source.md", "/path/to/git/workspace/diagnostic.md"
+)
+assert parity.success
+```
+
+For strict authoring, declare the kernel and Jupytext text representation in
+canonical Markdown. Use `md` with explicit code fences, metadata regions and
+`.noeval` listings. Canonical Markdown and round-tripped diagnostic Markdown are
+compared; IPYNB-to-IPYNB pairs are also supported. Cross-format comparison may
+fail because Jupytext strips its text representation from notebook JSON. It
+does not silently ignore that metadata difference.
+
+Comparison checks ordered cell type, declared ID, tags, source hash, every
+metadata field and attachments. Receipts carry metadata hashes, not potentially
+sensitive metadata contents. Named normalizations are CRLF to LF and the
+`jupytext.text_representation.jupytext_version` field. Unknown drift fails.
+Text readers create random nbformat IDs; these are not declared source IDs and
+do not enter text-pair comparison. Notebook JSON IDs are compared exactly.
+Receipt-bearing text-to-notebook conversion assigns deterministic IDs from
+ordinal, type and source. The legacy converter retains its existing behavior.
+
+Empty input, zero cells and unsupported cell types produce separate parity
+errors. Conversion is not execution: a clean notebook is never execution evidence.
+
+## Required release batches
+
+```python
+from zeo_core.integrations.jupytext import RequiredConversionTask
+
+result = integration.convert_batch_strict(
+    [
+        RequiredConversionTask(
+            task_id="lesson", source_path="source.md",
+            output_path="lesson.ipynb", target_format="ipynb", required=True
+        )
+    ],
+    "release-001",
+    workspace_root="/path/to/git/workspace",
+)
+assert result.success and result.content.promoted
+```
+
+The destination directory must be absent, and its parent must already exist.
+Each output is relative to that directory. Preflight rejects empty batches,
+duplicate IDs and outputs, path traversal, symlinks, nested output collisions,
+source/output aliasing and paths outside the workspace before conversion.
+Missing input files remain ordered failed item results. Optional failure remains
+visible; any required failure prevents promotion. Failed staging is cleaned.
+An exclusive sibling promotion lock coordinates cooperating builds. Success
+renames one complete directory; rerunning into the same destination refuses.
+This is a caller-owned filesystem transaction, not an adversarial OS sandbox
+or protection against a hostile process changing filesystem paths concurrently.
+
+Every success receipt contains full source/output SHA-256, sizes, format facts,
+converter version, preserved low-level ConversionDetails, structural validation
+and cell facts where applicable. `reproducibility_digest()` excludes only the
+named `details.conversion_time` diagnostic; use portable paths for comparison.
+Any output/source/version difference still changes that digest.
+
+## Pandoc review artifacts
+
+`PandocIntegration.markdown_to_docx_with_receipt` and
+`html_to_markdown_with_receipt` expose the same explicit path/root contract.
+Initialize with an explicit Pandoc configuration as documented in the Pandoc
+integration guide. `DocumentConverter.convert_file_with_receipt` is available
+for an already validated `PandocConfig`.
+
+DOCX receipt conversion independently checks archive structure even if legacy
+configuration disables structural checks. It always records
+`human_visual_approval=false`. A human render review is a separate receipt.
+HTML import creates a new `REVIEW_DRAFT`; existing Markdown is never overwritten.
+Pandoc absence is an explicit unavailable failure. Source and parser exception
+contents are not copied into receipt errors.
+
+## Ownership and evidence limits
+
+ZeoCore owns generic conversion, comparison and required-item aggregation.
+ZeoTutorial owns objective/task/assessment manifests and release orchestration.
+Book repositories own the canonical content and independent learner checks.
+Learners consume committed artifacts without this authoring dependency.
+A converter success proves neither notebook execution nor learning, classroom
+effectiveness, publisher acceptance or visual approval. Fresh-kernel execution
+is a separate capability and release prerequisite.
+
+Run `make verify` and `.venv/bin/pytest -q tests/authoring`. The real conversion
+tests use a child process to avoid the legacy suite's filesystem mocks; expected
+cell structure, metadata, output hashes and failure outcomes are asserted
+independently.
+````````
+
+## Source: docs/integrations/authoring-reference.md
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/docs/integrations/authoring-reference.md)
+
+````````markdown
+# Authoring reference consumer
+
+**Updated:** 2026-09-09. Development API: use the reviewed source checkout until
+these changes are released. Do not assume an older published wheel has them.
+
+The [self-contained consumer](../../examples/authoring_reference/run.py) uses
+only public ZeoCore conversion, comparison, execution and environment APIs.
+It contains a small generic fixture, not a book chapter or an exercise grader.
+
+From this checkout, with Python 3.14, Git, uv and Pandoc installed:
+
+```sh
+uv sync --frozen --extra jupytext --extra pandoc --extra notebook
+.venv/bin/python examples/authoring_reference/run.py --state-root /tmp/authoring-example --mode test --run-id one --docx
+.venv/bin/python examples/authoring_reference/run.py --state-root /tmp/authoring-example --mode test --run-id two --docx
+.venv/bin/python examples/authoring_reference/run.py --state-root /tmp/authoring-example --mode production --run-id one --docx
+```
+
+The three runs occupy separate `test/work/one`, `test/work/two` and
+`production/work/one` directories beneath the state root. Each mode has its own
+configuration, credentials and temporary directory through the existing
+`IntegrationEnvironment`. Explicit `JupytextConfig()` and `PandocConfig()`
+select local conversion behavior; no provider credentials are needed. An
+**author profile** means ZeoTutorial policy composed over these test/production
+modes. It is not a third environment mode.
+
+Each run copies the canonical fixture into a disposable Git-rooted workspace,
+converts an explicitly required notebook batch, writes diagnostic round-trip
+Markdown, checks semantic parity, checks hand-authored fixture expectations,
+and executes a separate notebook in a new kernel. It checks the actual output
+against the independent expected value. Relative assets accompany both notebook
+locations. Optional DOCX conversion remains visibly SUCCEEDED/FAILED, or
+UNAVAILABLE with NOT_REQUESTED when `--docx` is omitted. It cannot turn failed
+required checks into success.
+
+The outer staging directory is renamed into the absent run directory only
+after every required gate passes. A failed required check removes its staging
+workspace. Reusing a run ID is refused without changing the old run. A sibling
+exclusive lock prevents simultaneous example builds to that destination.
+These are caller-owned directories, not a boundary against hostile filesystem
+mutation. JSON errors contain a fixed failure code, not raw notebook exceptions.
+
+Inspect `release.json` for complete source/output byte sizes and SHA-256 hashes,
+conversion receipts, parity, execution, independent checks and optional export.
+The [complete example receipt](../../examples/authoring_reference/receipt.example.json)
+is an observed local run, not a golden file or a promise that different tool
+versions produce the same bytes. Its tool versions describe that run.
+
+The repeatability test runs all three commands and independently rehashes every
+artifact. It compares the entire release object after excluding only each
+conversion receipt's named `details.conversion_time` diagnostic. No timestamps,
+paths, metadata or output identities are broadly scrubbed. New receipt APIs
+supply deterministic cell IDs. The example sets `SOURCE_DATE_EPOCH=315532800`
+in its child process for [Pandoc's documented reproducible archive timestamps](https://pandoc.org/demo/example33/18-reproducible-builds.html).
+Repeatability applies to matching tools and inputs; version changes remain visible.
+
+The fixture includes prose, Unicode, a relative asset, executable exercise code,
+a `.noeval` illustration, a `solution-only` tag and reflection metadata.
+`expected.json` is hand-authored. Deliberate assertion failure, wrong input and
+a wrong independent expected output each prove a required gate can reject a run.
+The broader [conversion](authoring-receipts.md) and
+[execution](notebook-execution.md) suites exercise drift, partial batches,
+collisions, secrets, timeouts, kernel failures and descendant cleanup.
+Run the full `make verify` gate with the development/all extras installed.
+
+## Ownership and migration
+
+ZeoCore supplies mechanical evidence. ZeoTutorial owns objective-task-assessment
+maps, independent student/transfer graders, solution separation, immutable
+chapter manifests, brands, author policy and release orchestration. The
+reference fixture deliberately retains its solution-only cell to prove metadata
+preservation; it is an author fixture and must not be published as a student
+bundle. Student solution separation belongs to the consuming application.
+
+After classroom use of the Chapter 1, 3 and 9 successor bundles and measured
+per-chapter release cost justify adoption, and these capabilities are in a
+supported ZeoCore release, QuackTutorial's
+consumer migration must pin that release, rename package/import/CLI consistently
+to `zeotutorial`, replace swallowed errors and mutable runs, and use these public
+receipt APIs without private-import fallback. Preserve existing Git history and
+search real consumers before removing compatibility. Keep old path-returning
+and exploratory partial-batch ZeoCore APIs compatible; use the new strict APIs
+for authoring releases.
+
+Sovereign Agent owns canonical lesson Markdown, learner artifacts and the
+student/site release manifest; learners
+need neither authoring package. profrod-site remains the sole book renderer.
+This reference run is not evidence of learner success, classroom effectiveness,
+publisher acceptance or human visual approval. Fresh execution is trusted code,
+not process/network isolation; use externally enforced containers when required.
+HTML import creates a separate review draft. Importing generated artifacts must
+never automatically overwrite canonical Markdown.
+
+## Staging, publication and evidence layers
+
+The reference's `release.json` is explicitly NOT_PUBLISHED. Conversion batches
+report CONVERSION_STAGE; their promotion makes a complete converted staging
+bundle, not an accepted chapter release. Only a future ZeoTutorial publisher
+may update an atomic current-release reference after all required gates. This
+example has no public current pointer and performs no publication. Concurrent
+publisher and interrupted current-pointer controls remain part of that deferred
+application, not a claim made by this substrate.
+
+The example records the checkout's lockfile and checks the actual installed
+inventory identity at execution. This recipe approves the current environment
+for its local demonstration; production author policy must supply its separately
+approved inventory identity and lock, rather than trusting a new environment
+merely because it can describe itself. The kernel receipt also identifies the
+actual generated spec and interpreter binary. Undeclared skips and unexpected
+errors are required-gate failures in this fixture.
+
+Exact artifact hashes, versioned notebook semantics and execution observations
+are different evidence. The semantic schema `zeocore.notebook-semantics.v1`
+includes ordered cell types, declared IDs, tags, source, unknown metadata and
+attachments; it names the limited CRLF/tool-version/text-parser-ID normalization
+and explicitly excludes execution counters and outputs. No code whitespace or
+unknown metadata is broadly normalized. A test changes execution output and
+retains different exact hashes with the same semantic digest, then changes
+unknown metadata and proves parity rejects it. The three-run byte equality test
+is a property of this deliberately deterministic fixture, not a requirement for
+arbitrary executed notebooks or a license to scrub their observations.
+
+The book proceeds independently with its locked CLI tooling. Neither these APIs
+nor the deferred ZeoTutorial migration blocks its successor chapters. Adoption
+requires the classroom and release-cost evidence in organization issue 639's
+elder direction; the reference consumer does not claim to supply that evidence.
+````````
+
+## Source: docs/integrations/notebook-execution.md
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/docs/integrations/notebook-execution.md)
+
+````````markdown
+# Fresh-kernel notebook execution
+
+**Updated:** 2026-09-09. Development API, pending release.
+
+Install the optional `zeocore[notebook]` extra. It includes nbclient, the Python
+kernel and psutil for descendant tracking. Ordinary ZeoCore consumers do not
+need it. The learner runtime must not depend on this authoring tool.
+
+```python
+from zeo_core.integrations.notebook import NotebookExecutionRequest, execute_notebook
+
+result = execute_notebook(NotebookExecutionRequest(
+    source_path="clean.ipynb",
+    output_path="executed.ipynb",
+    workspace_root="/path/to/workspace",
+    working_directory="/path/to/workspace",
+    kernel_name="python3",
+    timeout_seconds=120,
+    cell_timeout_seconds=30,
+))
+assert result.success
+assert result.content is not None
+assert result.content.status == "SUCCEEDED"
+print(result.model_dump_json(indent=2))
+```
+
+Each call creates a new worker, a new Python kernel, an isolated HOME and a
+private Python kernelspec using this environment's interpreter. Only the
+explicitly provisioned `python3` kernel is available; another name produces
+`KERNEL_UNAVAILABLE`. The kernel uses local IPC transport. Notebook code runs
+in the declared working directory. Source and output must remain within the
+workspace and must differ; existing output is refused.
+
+The parent enforces the whole-run deadline independently of nbclient's cell
+timeout. Syntax errors, assertions, exceptions, missing/crashed kernels, cell
+timeouts and whole-run timeouts cannot return success. Stale execution counters
+and outputs are cleared before running. Empty executable cells cannot turn
+unevaluated output into execution evidence. A notebook with no code cannot
+provide execution evidence even when `require_code_cells=False`. Code tagged
+`no-execute` is skipped and counted separately; an entirely skipped notebook
+cannot pass.
+
+The parent retains observed process identities and kernel sessions, freezes
+ordinary descendant spawning during final cleanup, kills descendants and reaps
+the worker after success, failure or timeout. A cleanup failure prevents output
+promotion. Executed output is written separately and exclusively promoted only
+after successful execution and cleanup. Source changes during execution fail.
+
+The environment starts from explicit PATH and temporary HOME/Jupyter/IPython/XDG
+directories. Parent credentials, proxies and unrelated variables are omitted.
+An allowlist may carry LANG, LC_ALL, TZ or non-secret COURSE_* variables; names
+containing secret/token/password/key/credential/proxy markers are refused.
+Do not put secrets in COURSE_* values. Kernel discovery uses only the freshly
+created kernelspec directory, not ambient user kernel configuration.
+
+This executes **trusted course code**. It is not an operating-system sandbox:
+code can still read accessible files, start processes and use the network.
+Receipts explicitly record process/network isolation as UNAVAILABLE. Ordinary
+kernel/child cleanup is tested; deliberate hostile daemonization, privilege
+changes and unrelated processes are outside this containment claim. Use an
+external container with enforced network policy for releases that require it.
+
+Receipts contain source/executed hashes, kernel and executor versions, actual
+executed/skipped code-cell counts, fixed failure categories and cleanup status.
+They do not contain source, output text or raw tracebacks. No successful
+execution establishes student learning or human visual approval.
+
+Run `make verify`. The real-kernel tests include stale-output, fresh-state,
+synthetic-secret and child-process controls after every important exit path.
+
+## Execution contract after elder review
+
+`max_output_bytes` bounds retained stream, stderr and rich-output message content
+before nbclient accumulates it (default 10 MiB). `max_code_cells` bounds code-cell
+inventory (default 1000). Exceeding either limit fails. A polled worker-RSS fuse
+(default 512 MiB) protects against oversized incoming messages while the receiver
+is decoding them; it is not an OS-enforced peak-memory bound. Trusted kernel code
+can still allocate memory, and strict memory isolation requires an external OS
+boundary. The receipt's captured byte count never exceeds the retention limit.
+
+`timeout_seconds` covers worker/kernel startup and cell execution.
+`startup_timeout_seconds` additionally bounds Jupyter's readiness wait. Cleanup
+has its own declared `cleanup_timeout_seconds` allowance (default 5, maximum 30).
+The total advertised process lifetime is startup/execution deadline plus cleanup
+allowance, with ordinary scheduler/syscall overhead. Receipts name the cleanup
+scope as observed process identities and sessions; complete descendant cleanup
+is explicitly UNAVAILABLE. A detached child observed before kernel exit is
+covered. Hostile daemonization between observations is outside that guarantee.
+
+Kernel identity records the actual generated kernelspec SHA-256, interpreter
+binary SHA-256, and a versioned environment SHA-256 covering that executable,
+Python version and the installed-distribution inventory. The
+kernelspec location is a managed logical path. Absolute local provenance paths
+require `absolute_provenance_paths=True`. Only the generated private Python spec
+is used; ambient same-name specs and their environment values are excluded.
+`expected_environment_sha256` refuses unexpected installed environments before
+executing cells. `environment_lock_path` records the full hash and relative path
+of the consumer's declared lockfile; when omitted its evidence is unavailable.
+A lock reference alone does not certify that every installed dependency matches
+that lock: compare the recorded actual inventory identity with an approved one.
+Course-release policy should require both the lock and expected identity.
+
+Receipts count attempted, completed, failed and intentionally skipped cells.
+A timeout or crash marks unfinished attempted cells failed. `no-execute` cells
+are intentional skips; the generic executor reports them, while the consumer
+must reject undeclared skips. All-skipped and no-code inputs fail. `allow_errors`
+accepts only False; continuing for diagnostics is not a release-acceptance mode.
+Expected-failure exercises should catch and assert their precise expected
+exception and evidence, then complete normally.
+
+Execution receipts describe individual observations. Exact output hashes may
+legitimately differ across runs; they identify the bytes observed, not semantic
+equivalence or learning. Stable-content semantic comparison is a separate gate.
+Network isolation remains UNAVAILABLE because this executor does not enforce or
+measure egress policy. An external runner must supply separate measured network
+policy evidence; callers cannot turn an unverified assertion into ENFORCED here.
+````````
+
+## Source: examples/authoring_reference/fixture/asset.txt
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/examples/authoring_reference/fixture/asset.txt)
+
+````````text
+fixture input
+````````
+
+## Source: examples/authoring_reference/fixture/expected.json
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/examples/authoring_reference/fixture/expected.json)
+
+````````json
+{
+  "cell_types": ["markdown", "code", "markdown", "code", "markdown"],
+  "tags": {"1": ["exercise"], "3": ["solution-only"]},
+  "reflection": {"purpose": "reflection"},
+  "output": "total=10\n",
+  "executed_cells": 2
+}
+````````
+
+## Source: examples/authoring_reference/fixture/source.md
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/examples/authoring_reference/fixture/source.md)
+
+````````markdown
+---
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .md
+      format_name: markdown
+      format_version: '1.3'
+  kernelspec:
+    display_name: Python 3
+    language: python
+    name: python3
+---
+
+# A small reproducible exercise
+
+Read the [relative asset](asset.txt). Café, λ and 東京 survive conversion.
+
+```python tags=["exercise"]
+from pathlib import Path
+assert Path("asset.txt").read_text().strip() == "fixture input"
+values = [2, 3, 5]
+assert sum(values) == 10
+print("total=10")
+```
+
+```python .noeval
+raise RuntimeError("illustration only; never execute")
+```
+
+```python tags=["solution-only"]
+assert sum([7, 11]) == 18
+```
+
+<!-- #region purpose="reflection" -->
+Predict what changes when a new value is added, then explain the observed total.
+<!-- #endregion -->
+````````
+
+## Source: examples/authoring_reference/receipt.example.json
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/examples/authoring_reference/receipt.example.json)
+
+````````json
+{
+  "artifacts": [
+    {
+      "format": "txt",
+      "path": "asset.txt",
+      "sha256": "dc3d4277c40a080b5f5f2cad371625fbb56d4eca7c0c31c587bc1185e75842ba",
+      "size_bytes": 14
+    },
+    {
+      "format": "txt",
+      "path": "clean/asset.txt",
+      "sha256": "dc3d4277c40a080b5f5f2cad371625fbb56d4eca7c0c31c587bc1185e75842ba",
+      "size_bytes": 14
+    },
+    {
+      "format": "ipynb",
+      "path": "clean/lesson.ipynb",
+      "sha256": "f9d1c3cbfce669997b0f210cc4f575f701796ab11d251500608640849cc679df",
+      "size_bytes": 1696
+    },
+    {
+      "format": "lock",
+      "path": "environment.lock",
+      "sha256": "628df00d2c281a4f5f994985fcaa519d30bce506143e41d5229072c34cc27a96",
+      "size_bytes": 436541
+    },
+    {
+      "format": "ipynb",
+      "path": "executed.ipynb",
+      "sha256": "e376d5c80348aeb183e0d59d37cf9572f74ea4cc7bc7fd9e94997dfe75a54c90",
+      "size_bytes": 2069
+    },
+    {
+      "format": "json",
+      "path": "expected.json",
+      "sha256": "c58b89ded80cdbf55362939c64dfe09d93fb88b424752552ad5860164e4eb7e5",
+      "size_bytes": 220
+    },
+    {
+      "format": "docx",
+      "path": "review.docx",
+      "sha256": "46af1fdfa53ac3a64dfa67eefb5b066529fd02dfd1b4ea44456a44449d81c30f",
+      "size_bytes": 11018
+    },
+    {
+      "format": "md",
+      "path": "roundtrip.md",
+      "sha256": "7b45fadf792ccb00956705feae306181e614a59dfa07d9cfc849c57dbaff6f3e",
+      "size_bytes": 821
+    },
+    {
+      "format": "md",
+      "path": "source.md",
+      "sha256": "6f067bda100556f67ea89a3ebafba86fe5e2a3b93268d83daf3d0eac1957425e",
+      "size_bytes": 790
+    }
+  ],
+  "human_visual_approval": false,
+  "normalization": [
+    "conversion receipts: details.conversion_time only"
+  ],
+  "pandoc_source_date_epoch": "315532800",
+  "publication_status": "NOT_PUBLISHED",
+  "receipts": {
+    "batch": {
+      "content": {
+        "failure_policy": "CLEAN",
+        "items": [
+          {
+            "error": null,
+            "receipt": {
+              "cells": [
+                {
+                  "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                  "cell_id": "e43718656781534eb713232aa0615b9179c39676924bba7199893e778345ae85",
+                  "cell_type": "markdown",
+                  "metadata_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                  "ordinal": 0,
+                  "source_sha256": "33b29ba05fb959944cea2690305aed55802e7fe4092c5ed2ff9a66596923c84b",
+                  "tags": []
+                },
+                {
+                  "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                  "cell_id": "ecf9392dd94b33071b043c35e9f35e4cae2b9ee17239e063a0c9205f651f6715",
+                  "cell_type": "code",
+                  "metadata_sha256": "56a44527d2a19f7468ea2be89011f48d71eca17fbf6bfe60fe8721c78c186370",
+                  "ordinal": 1,
+                  "source_sha256": "98f8a470e851353a96daebaaf330eae1f4ef136c2287d4fc7c81a5764e0d5386",
+                  "tags": [
+                    "exercise"
+                  ]
+                },
+                {
+                  "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                  "cell_id": "ffcc866af356dd8e31032f81ba7b491dfabeff5bde23dfffe99e5d891b1646d2",
+                  "cell_type": "markdown",
+                  "metadata_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                  "ordinal": 2,
+                  "source_sha256": "056a63ed08a4373bbca282120c658821ba8198b8d8877909a32a984fd4cc8897",
+                  "tags": []
+                },
+                {
+                  "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                  "cell_id": "f2ca50524f4722500767149968f4e9fadd3aae5d9695f8446fefb9c03c1cb0e9",
+                  "cell_type": "code",
+                  "metadata_sha256": "c1a364701aa1d2acf0d5305d0dacccbb4f46c301430479673dd48406a1927110",
+                  "ordinal": 3,
+                  "source_sha256": "b7c5104539351ac9d6c589d85120371b393b95c9949aefe298f484c26f1692dd",
+                  "tags": [
+                    "solution-only"
+                  ]
+                },
+                {
+                  "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+                  "cell_id": "5e9ad2ed78c6001a45f284b9f0c575cd0339d918ac5f046e66f82ec1fc851063",
+                  "cell_type": "markdown",
+                  "metadata_sha256": "d5bef942da46f734607b200a152199ee073dc9c39e7534f16b27b7e3c7e4e8a5",
+                  "ordinal": 4,
+                  "source_sha256": "e8dfaf77a6cd21c8eaef726ab2892d5cb8fab1129920db4ee8025afef6a4070e",
+                  "tags": []
+                }
+              ],
+              "converter_version": "1.19.5",
+              "details": {
+                "cell_count": 5,
+                "conversion_time": 0.01832127571105957,
+                "input_size": 790,
+                "output_size": 1696,
+                "source_format": "md:markdown",
+                "target_format": "ipynb",
+                "validation_errors": []
+              },
+              "human_visual_approval": false,
+              "integration_id": "jupytext",
+              "integration_version": "1.0.0",
+              "intended_use": "DERIVED_ARTIFACT",
+              "output": {
+                "format": "ipynb",
+                "path": "clean/lesson.ipynb",
+                "sha256": "f9d1c3cbfce669997b0f210cc4f575f701796ab11d251500608640849cc679df",
+                "size_bytes": 1696
+              },
+              "source": {
+                "format": "md",
+                "path": "source.md",
+                "sha256": "6f067bda100556f67ea89a3ebafba86fe5e2a3b93268d83daf3d0eac1957425e",
+                "size_bytes": 790
+              },
+              "status": "SUCCEEDED",
+              "structural_validation": "PASSED",
+              "validation_errors": [],
+              "warnings": []
+            },
+            "required": true,
+            "status": "SUCCEEDED",
+            "task_id": "notebook"
+          }
+        ],
+        "output_directory": "clean",
+        "promoted": true,
+        "scope": "CONVERSION_STAGE",
+        "status": "SUCCEEDED"
+      },
+      "error": null,
+      "message": null,
+      "success": true
+    },
+    "execution": {
+      "content": {
+        "captured_output_bytes": 40,
+        "cleanup": "SUCCEEDED",
+        "cleanup_scope": "OBSERVED_IDENTITIES_AND_SESSIONS",
+        "cleanup_timeout_seconds": 5.0,
+        "code_cells_attempted": 2,
+        "code_cells_completed": 2,
+        "code_cells_executed": 2,
+        "code_cells_failed": 0,
+        "code_cells_skipped": 0,
+        "code_cells_total": 2,
+        "complete_descendant_cleanup": "UNAVAILABLE",
+        "environment_lock": {
+          "format": "lock",
+          "path": "environment.lock",
+          "sha256": "628df00d2c281a4f5f994985fcaa519d30bce506143e41d5229072c34cc27a96",
+          "size_bytes": 436541
+        },
+        "executed_output": {
+          "format": "ipynb",
+          "path": "executed.ipynb",
+          "sha256": "e376d5c80348aeb183e0d59d37cf9572f74ea4cc7bc7fd9e94997dfe75a54c90",
+          "size_bytes": 2069
+        },
+        "executor_version": "0.11.0",
+        "failed_cell_id": null,
+        "failure_kind": null,
+        "kernel_identity": {
+          "environment_identity_schema": "python-environment-v1",
+          "environment_sha256": "720efa651628235d37d7552d9a33f0fe0efc414110c953cf84054de75c5f7503",
+          "executable_sha256": "5e7cec3fb68a25f439c81d0a8510f8e2e0309ef194e68f916aa0443cd8506657",
+          "kernelspec_location": "managed/data/kernels/python3/kernel.json",
+          "kernelspec_sha256": "82da4b817d2cd493807e91efb384a35183a527f906149f5a648d601b14e649d8"
+        },
+        "kernel_name": "python3",
+        "network_isolation": "UNAVAILABLE",
+        "output_limit_bytes": 10485760,
+        "process_isolation": "UNAVAILABLE",
+        "python_version": "3.14.3",
+        "sanitized_error": null,
+        "source": {
+          "format": "ipynb",
+          "path": "clean/lesson.ipynb",
+          "sha256": "f9d1c3cbfce669997b0f210cc4f575f701796ab11d251500608640849cc679df",
+          "size_bytes": 1696
+        },
+        "status": "SUCCEEDED"
+      },
+      "error": null,
+      "message": null,
+      "success": true
+    },
+    "independent_fixture_checks": "PASSED",
+    "optional_docx": {
+      "receipt": {
+        "content": {
+          "cells": null,
+          "converter_version": "3.11",
+          "details": {
+            "conversion_time": 0.09541177749633789,
+            "input_size": 790,
+            "output_size": 11018,
+            "source_format": "markdown",
+            "target_format": "docx",
+            "validation_errors": []
+          },
+          "human_visual_approval": false,
+          "integration_id": "pandoc",
+          "integration_version": "1.0.0",
+          "intended_use": "DERIVED_ARTIFACT",
+          "output": {
+            "format": "docx",
+            "path": "review.docx",
+            "sha256": "46af1fdfa53ac3a64dfa67eefb5b066529fd02dfd1b4ea44456a44449d81c30f",
+            "size_bytes": 11018
+          },
+          "source": {
+            "format": "markdown",
+            "path": "source.md",
+            "sha256": "6f067bda100556f67ea89a3ebafba86fe5e2a3b93268d83daf3d0eac1957425e",
+            "size_bytes": 790
+          },
+          "status": "SUCCEEDED",
+          "structural_validation": "PASSED",
+          "validation_errors": [],
+          "warnings": []
+        },
+        "error": null,
+        "message": null,
+        "success": true
+      },
+      "status": "SUCCEEDED"
+    },
+    "parity": {
+      "content": {
+        "derived_digest": "745707fb41a841a4b840cf191b21c1e835a297d7814889b5c561a5da99869500",
+        "equivalent": true,
+        "mismatch": null,
+        "normalizations": [
+          "jupytext.text_representation.jupytext_version",
+          "line endings CRLF to LF",
+          "execution counters and outputs excluded from semantic content",
+          "parser-generated IDs in text representations are not declared IDs"
+        ],
+        "semantic_schema": "zeocore.notebook-semantics.v1",
+        "source_digest": "745707fb41a841a4b840cf191b21c1e835a297d7814889b5c561a5da99869500"
+      },
+      "error": null,
+      "message": null,
+      "success": true
+    },
+    "roundtrip": {
+      "content": {
+        "cells": [
+          {
+            "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cell_id": null,
+            "cell_type": "markdown",
+            "metadata_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "ordinal": 0,
+            "source_sha256": "33b29ba05fb959944cea2690305aed55802e7fe4092c5ed2ff9a66596923c84b",
+            "tags": []
+          },
+          {
+            "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cell_id": null,
+            "cell_type": "code",
+            "metadata_sha256": "56a44527d2a19f7468ea2be89011f48d71eca17fbf6bfe60fe8721c78c186370",
+            "ordinal": 1,
+            "source_sha256": "98f8a470e851353a96daebaaf330eae1f4ef136c2287d4fc7c81a5764e0d5386",
+            "tags": [
+              "exercise"
+            ]
+          },
+          {
+            "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cell_id": null,
+            "cell_type": "markdown",
+            "metadata_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "ordinal": 2,
+            "source_sha256": "056a63ed08a4373bbca282120c658821ba8198b8d8877909a32a984fd4cc8897",
+            "tags": []
+          },
+          {
+            "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cell_id": null,
+            "cell_type": "code",
+            "metadata_sha256": "c1a364701aa1d2acf0d5305d0dacccbb4f46c301430479673dd48406a1927110",
+            "ordinal": 3,
+            "source_sha256": "b7c5104539351ac9d6c589d85120371b393b95c9949aefe298f484c26f1692dd",
+            "tags": [
+              "solution-only"
+            ]
+          },
+          {
+            "attachments_sha256": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+            "cell_id": null,
+            "cell_type": "markdown",
+            "metadata_sha256": "d5bef942da46f734607b200a152199ee073dc9c39e7534f16b27b7e3c7e4e8a5",
+            "ordinal": 4,
+            "source_sha256": "e8dfaf77a6cd21c8eaef726ab2892d5cb8fab1129920db4ee8025afef6a4070e",
+            "tags": []
+          }
+        ],
+        "converter_version": "1.19.5",
+        "details": {
+          "cell_count": 5,
+          "conversion_time": 0.001055002212524414,
+          "input_size": 1696,
+          "output_size": 821,
+          "source_format": "ipynb",
+          "target_format": "md",
+          "validation_errors": []
+        },
+        "human_visual_approval": false,
+        "integration_id": "jupytext",
+        "integration_version": "1.0.0",
+        "intended_use": "DERIVED_ARTIFACT",
+        "output": {
+          "format": "md",
+          "path": "roundtrip.md",
+          "sha256": "7b45fadf792ccb00956705feae306181e614a59dfa07d9cfc849c57dbaff6f3e",
+          "size_bytes": 821
+        },
+        "source": {
+          "format": "ipynb",
+          "path": "clean/lesson.ipynb",
+          "sha256": "f9d1c3cbfce669997b0f210cc4f575f701796ab11d251500608640849cc679df",
+          "size_bytes": 1696
+        },
+        "status": "SUCCEEDED",
+        "structural_validation": "PASSED",
+        "validation_errors": [],
+        "warnings": []
+      },
+      "error": null,
+      "message": null,
+      "success": true
+    }
+  },
+  "scope": "AUTHORING_SUBSTRATE_REFERENCE",
+  "status": "SUCCEEDED",
+  "student_learning_evidence": "UNAVAILABLE",
+  "zeocore_version": "0.9.0"
+}
+````````
+
+## Source: examples/authoring_reference/run.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/examples/authoring_reference/run.py)
+
+````````python
+"""A small public-API consumer, not a tutorial application or learning grader."""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+from importlib.metadata import version
+from pathlib import Path
+
+from zeo_core.integrations.core.artifacts import artifact_fact
+from zeo_core.integrations.environments import IntegrationEnvironment
+from zeo_core.integrations.jupytext import (
+    JupytextConfig,
+    NotebookConverter,
+    RequiredConversionTask,
+    compare_notebook_semantics,
+)
+from zeo_core.integrations.notebook import (
+    NotebookExecutionRequest,
+    execute_notebook,
+    get_notebook_environment_identity,
+)
+from zeo_core.integrations.pandoc import DocumentConverter, PandocConfig
+
+FIXTURE = Path(__file__).resolve().parent / "fixture"
+
+
+class ReferenceGateError(ValueError):
+    """Only fixed application gate codes, never external exception text."""
+
+
+def require(condition: bool, code: str) -> None:
+    """Keep gates active even under python -O."""
+    if not condition:
+        raise ReferenceGateError(code)
+
+
+def inspect_fixture(root: Path, expected: dict) -> None:
+    """Independent hand-authored expectations, not a round-trip self-comparison."""
+    nb = json.loads((root / "clean/lesson.ipynb").read_text())
+    cells = nb["cells"]
+    require([c["cell_type"] for c in cells] == expected["cell_types"], "CELL_TYPES")
+    for index, tags in expected["tags"].items():
+        require(cells[int(index)]["metadata"]["tags"] == tags, "TAGS")
+    require(cells[4]["metadata"] == expected["reflection"], "REFLECTION")
+    require(".noeval" in "".join(cells[2]["source"]), "NOEVAL")
+    prose = "".join(cells[0]["source"])
+    require("Café, λ and 東京" in prose and "(asset.txt)" in prose, "PROSE_ASSET")
+    require(all(not c.get("outputs") for c in cells), "STALE_OUTPUTS")
+
+
+def convert(root: Path, docx: bool) -> dict:
+    converter = NotebookConverter(JupytextConfig())
+    task = RequiredConversionTask(
+        task_id="notebook",
+        source_path="source.md",
+        output_path="lesson.ipynb",
+        target_format="ipynb",
+    )
+    batch = converter.convert_batch_strict([task], "clean", workspace_root=str(root))
+    require(batch.success and batch.content is not None, "REQUIRED_CONVERSION")
+    back = converter.convert_file_with_receipt(
+        "clean/lesson.ipynb", "roundtrip.md", "md", workspace_root=str(root)
+    )
+    require(back.success, "ROUNDTRIP")
+    parity = compare_notebook_semantics("source.md", "roundtrip.md")
+    require(parity.success, "PARITY")
+    expected = json.loads((root / "expected.json").read_text())
+    inspect_fixture(root, expected)
+    execution = execute_notebook(
+        NotebookExecutionRequest(
+            source_path="clean/lesson.ipynb",
+            output_path="executed.ipynb",
+            workspace_root=str(root),
+            working_directory=str(root),
+            environment_lock_path="environment.lock",
+            expected_environment_sha256=get_notebook_environment_identity()[
+                "environment_sha256"
+            ],
+        )
+    )
+    require(execution.success and execution.content is not None, "EXECUTION")
+    require(
+        execution.content.code_cells_executed == expected["executed_cells"],
+        "EXECUTED_COUNT",
+    )
+    require(execution.content.code_cells_skipped == 0, "UNDECLARED_SKIP")
+    require(execution.content.code_cells_failed == 0, "UNEXPECTED_ERROR")
+    require(
+        execution.content.code_cells_completed == expected["executed_cells"],
+        "COMPLETED_COUNT",
+    )
+    executed = json.loads((root / "executed.ipynb").read_text())
+    output = "".join(executed["cells"][1]["outputs"][0]["text"])
+    require(output == expected["output"], "INDEPENDENT_OUTPUT_CHECK")
+    # Keep the relative asset valid beside BOTH notebook paths.
+    shutil.copyfile(root / "asset.txt", root / "clean/asset.txt")
+    optional: dict = {"status": "UNAVAILABLE", "reason": "NOT_REQUESTED"}
+    if docx:
+        # Pandoc documents this fixed epoch for reproducible archive timestamps.
+        os.environ["SOURCE_DATE_EPOCH"] = "315532800"
+        export = DocumentConverter(PandocConfig()).convert_file_with_receipt(
+            "source.md", "review.docx", "docx", workspace_root=str(root)
+        )
+        optional = {
+            "status": "SUCCEEDED" if export.success else "FAILED",
+            "receipt": export.model_dump(mode="json"),
+        }
+    return {
+        "batch": batch.model_dump(mode="json"),
+        "roundtrip": back.model_dump(mode="json"),
+        "parity": parity.model_dump(mode="json"),
+        "execution": execution.model_dump(mode="json"),
+        "independent_fixture_checks": "PASSED",
+        "optional_docx": optional,
+    }
+
+
+def build(destination: Path, fixture: Path, docx: bool) -> None:
+    require(not destination.exists() and not destination.is_symlink(), "OUTPUT_EXISTS")
+    # Exclusive sibling lock prevents concurrent reference builds to one destination.
+    lock = destination.with_name("." + destination.name + ".lock")
+    lock.mkdir()
+    previous = Path.cwd()
+    try:
+        with tempfile.TemporaryDirectory(
+            prefix=".reference-", dir=destination.parent
+        ) as tmp:
+            root = Path(tmp).resolve()
+            for name in ("source.md", "asset.txt", "expected.json"):
+                shutil.copyfile(fixture / name, root / name)
+            shutil.copyfile(
+                Path(__file__).resolve().parents[2] / "uv.lock",
+                root / "environment.lock",
+            )
+            subprocess.run(  # noqa: S603 -- explicit local repository setup
+                ["/usr/bin/git", "init", "-q", str(root)], check=True
+            )
+            os.chdir(root)
+            receipts = convert(root, docx)
+            artifacts = [
+                artifact_fact(p, p.suffix.lstrip("."), root).model_dump()
+                for p in sorted(root.rglob("*"))
+                if p.is_file() and ".git" not in p.relative_to(root).parts
+            ]
+            release = {
+                "status": "SUCCEEDED",
+                "scope": "AUTHORING_SUBSTRATE_REFERENCE",
+                "publication_status": "NOT_PUBLISHED",
+                "zeocore_version": version("zeocore"),
+                "artifacts": artifacts,
+                "receipts": receipts,
+                "human_visual_approval": False,
+                "student_learning_evidence": "UNAVAILABLE",
+                "normalization": ["conversion receipts: details.conversion_time only"],
+                "pandoc_source_date_epoch": "315532800" if docx else None,
+            }
+            (root / "release.json").write_text(
+                json.dumps(release, indent=2, sort_keys=True) + "\n"
+            )
+            shutil.rmtree(root / ".git")
+            os.chdir(previous)
+            require(not destination.exists(), "OUTPUT_EXISTS")
+            root.rename(destination)
+    finally:
+        os.chdir(previous)
+        lock.rmdir()
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--state-root", type=Path, required=True)
+    parser.add_argument("--mode", choices=("test", "production"), required=True)
+    parser.add_argument("--run-id", required=True)
+    parser.add_argument("--fixture", type=Path, default=FIXTURE)
+    parser.add_argument("--docx", action="store_true")
+    parser.add_argument("--child", action="store_true", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    require(
+        args.run_id.isascii() and args.run_id.replace("-", "").isalnum(),
+        "INVALID_RUN_ID",
+    )
+    fixture = args.fixture.resolve(strict=True)
+    environment = IntegrationEnvironment(
+        args.mode, args.state_root, ("jupytext", "pandoc")
+    )
+    if not args.child:
+        command = [
+            sys.executable,
+            str(Path(__file__).resolve()),
+            "--child",
+            "--state-root",
+            str(environment.root),
+            "--mode",
+            args.mode,
+            "--run-id",
+            args.run_id,
+            "--fixture",
+            str(fixture),
+        ]
+        if args.docx:
+            command.append("--docx")
+        return environment.run(command)
+    require(
+        os.environ.get("ZEO_INTEGRATION_STATE_DIR") == str(environment.state_dir),
+        "ENVIRONMENT",
+    )
+    build(environment.work_dir / args.run_id, fixture, args.docx)
+    print(json.dumps({"status": "SUCCEEDED", "run": args.run_id, "mode": args.mode}))
+    return 0
+
+
+if __name__ == "__main__":
+    try:
+        raise SystemExit(main())
+    except ReferenceGateError as exc:
+        print(json.dumps({"status": "FAILED", "error": str(exc)}), file=sys.stderr)
+        raise SystemExit(1) from None
+    except ValueError, OSError, KeyError, TypeError:
+        print('{"status":"FAILED","error":"REFERENCE_GATE_FAILED"}', file=sys.stderr)
+        raise SystemExit(1) from None
+````````
+
+## Source: pyproject.toml
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/pyproject.toml)
+
+````````toml
+# zeocore/pyproject.toml
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "zeocore"
+version = "0.9.0"
+description = "Typed capability-authoring framework for Python — contracts, @capability tools, and adapters"
+keywords = [
+    "automation",
+    "capabilities",
+    "content-creation",
+    "media-production",
+    "tools",
+    "workflows",
+]
+readme = "README.md"
+requires-python = ">=3.14"
+license = { text = "MIT" }
+authors = [
+    { name = "Rod Rivera", email = "rod@aiproduct.engineer" }
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3.14",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+]
+dependencies = [
+    "pydantic>=2.6.0",
+    "pyyaml>=6.0.1",
+    "rich>=13.6.0",
+    "tqdm",
+    "Jinja2",
+    "pydantic[email]",
+    # RULING-407 item 4 (zeocore org corpus, 2026-08-31): .env.example has
+    # always documented `.env` as "the documented home for secrets in
+    # ZeoCore," but nothing loaded it -- python-dotenv makes that real via
+    # zeo_core.config.load_dotenv_file(). Core, not an extra: every
+    # integration reads its own secrets from os.environ, not just Google's.
+    "python-dotenv>=1.0.0",
+    # Native ZEOconnect transport: normal installs are connection-ready, but
+    # importing and local resolution remain zero-network.
+    "httpx>=0.27",
+]
+
+[project.optional-dependencies]
+# HTTP Adapter dependencies
+http = [
+    "fastapi>=0.112",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2"
+]
+http-dev = [
+    "fastapi>=0.112",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2",
+    "pytest-asyncio>=0.21"
+]
+# MCP Adapter dependencies.
+# Pinned to the 2.x line deliberately, not left to "whatever `pip install
+# mcp` resolves today": mcp's own package README states `pip install mcp`
+# installs 2.x by default as of the 2026-07-28 MCP spec, that 2.x is a
+# from-scratch rework of 1.x's API (mcp.server.fastmcp.FastMCP is gone;
+# mcp.server.MCPServer replaces it), and that callers not yet migrated
+# should pin `<2`. zeocore is new (0.1.0, beta) with zero existing MCP
+# callers to break, so it targets the actively-developed 2.x line rather
+# than the legacy-maintenance-only 1.x branch.
+mcp = [
+    "mcp>=2.0.0,<3",
+]
+mcp-dev = [
+    "mcp>=2.0.0,<3",
+    "pytest-asyncio>=0.21",
+]
+dev = [
+    "pytest>=7.0.0",
+    "pytest-cov>=4.1.0",
+    "ruff>=0.2.0",
+    "mypy>=1.8.0",
+    "isort",
+    "hatchling",
+    "build>=1.0.0",
+    "black>=23.0.0",
+    "hypothesis",
+    "python-docx",
+    "types-PyYAML"
+]
+lint = [
+    # Tier-1 architecture linters (Master ruling: dedicated .[lint] extra).
+    # import-linter enforces the directional import contracts in .importlinter.
+    "import-linter>=2.5",
+]
+# All four Google-family extras below share `platformdirs`: RULING-408
+# (DESIGN-01 approach C) computes the credentials/client-secret default
+# location through it (zeo_core.integrations.google.credential_paths),
+# and that module is imported unconditionally by google/config.py and
+# google/auth.py -- shared by drive, mail (the `gmail` extra), and calendar.
+gmail = [
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+]
+notion = [
+    "notion-client>=3.1.0",
+]
+supabase = [
+    "supabase>=2.31.0,<3",
+]
+google = [
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+]
+# Connector-name aliases for the shared Google Workspace dependency family.
+# `google` is the canonical umbrella extra; these keep direct installs legible.
+docs = [
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+]
+sheets = [
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+]
+slides = [
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+]
+drive = [
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+]
+calendar = [
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+]
+pandoc = ["pypandoc", "beautifulsoup4"]
+llms = ["tiktoken", "openai", "anthropic"]
+github = ["requests"]
+# `platformdirs` here for the same reason the four Google-family extras
+# above declare it: BlueskyConfigProvider/BlueskyAuthProvider resolve their
+# default credentials path through it unconditionally
+# (zeo_core.integrations.social.bluesky.credential_paths), same computation,
+# same shared per-user root.
+bluesky = ["requests", "platformdirs>=4.0.0"]
+ffmpeg = ["ffmpeg-zeo>=0.1.0"]
+jupytext = ["jupytext>=1.16.0", "nbformat>=5.10.0"]
+notebook = ["nbclient>=0.11,<0.12", "ipykernel>=7.3,<8", "psutil>=7.2,<8"]
+all = [
+    "nbclient>=0.11,<0.12",
+    "ipykernel>=7.3,<8",
+    "psutil>=7.2,<8",
+    "google-api-python-client>=2.0.0",
+    "google-auth-httplib2>=0.1.0",
+    "google-auth-oauthlib>=0.4.0",
+    "platformdirs>=4.0.0",
+    "notion-client>=3.1.0",
+    "supabase>=2.31.0,<3",
+    "pypandoc",
+    "beautifulsoup4",
+    "tiktoken",
+    "openai",
+    "anthropic",
+    "jupytext>=1.16.0",
+    "nbformat>=5.10.0",
+    "requests",
+    "ffmpeg-zeo>=0.1.0",
+]
+
+[project.urls]
+"Homepage" = "https://github.com/profrodai/zeocore"
+"Bug Tracker" = "https://github.com/profrodai/zeocore/issues"
+"Documentation" = "https://github.com/profrodai/zeocore/blob/main/docs/README.md"
+"Changelog" = "https://github.com/profrodai/zeocore/blob/main/CHANGELOG.md"
+
+[tool.hatch.version]
+path = "src/zeo_core/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/zeo_core"]
+
+[tool.hatch.build.targets.sdist]
+# Explicit excludes, not just a .gitignore mirror: hatchling's sdist
+# target does not reliably defer to .gitignore, and this repo's own
+# .gitignore only matches the literal ".venv/" name, not variant-named
+# per-Python-version venvs (.venv310/, .venv311/, etc) that local
+# multi-version testing creates. A stray venv's own symlinks (e.g.
+# bin/python -> an absolute interpreter path) can make the sdist
+# tarball fail to build/extract entirely, and a venv should never ship
+# inside a source distribution regardless.
+exclude = [
+    ".venv*",
+    "dist",
+    ".pytest_cache",
+    ".mypy_cache",
+    ".ruff_cache",
+    ".hypothesis",
+    "*.egg-info",
+]
+
+[project.entry-points."zeo_core.modules"]
+paths = "zeo_core.core.paths.plugin:create_plugin"
+fs = "zeo_core.core.fs.plugin:create_plugin"
+config = "zeo_core.config.plugin:create_plugin"
+prompt = "zeo_core.prompt.plugin:create_plugin"
+
+[project.entry-points."zeo_core.integrations"]
+github = "zeo_core.integrations.github:create_integration"
+"google.mail" = "zeo_core.integrations.google.mail:create_integration"
+"google.drive" = "zeo_core.integrations.google.drive:create_integration"
+"google.calendar" = "zeo_core.integrations.google.calendar:create_integration"
+"google.docs" = "zeo_core.integrations.google.docs:create_integration"
+"google.sheets" = "zeo_core.integrations.google.sheets:create_integration"
+"google.slides" = "zeo_core.integrations.google.slides:create_integration"
+pandoc = "zeo_core.integrations.pandoc:create_integration"
+llms = "zeo_core.integrations.llms:create_integration"
+ffmpeg = "zeo_core.integrations.ffmpeg:create_integration"
+notion = "zeo_core.integrations.notion:create_integration"
+supabase = "zeo_core.integrations.database.supabase:create_integration"
+"hubspot.marketing" = "zeo_core.integrations.hubspot:create_integration"
+"kit.marketing" = "zeo_core.integrations.kit:create_integration"
+jupytext = "zeo_core.integrations.jupytext:create_integration"
+"social.bluesky" = "zeo_core.integrations.social.bluesky:create_integration"
+
+
+[tool.isort]
+profile = "black"
+line_length = 88
+
+[tool.ruff]
+line-length = 88
+target-version = "py314"
+
+[tool.ruff.format]
+quote-style = "double"
+indent-style = "space"
+skip-magic-trailing-comma = false
+line-ending = "auto"
+
+[tool.ruff.lint]
+select = [
+    "E",   # pycodestyle errors
+    "W",   # pycodestyle warnings
+    "F",   # pyflakes
+    "I",   # isort
+    "C",   # flake8-comprehensions
+    "B",   # flake8-bugbear
+    "UP",  # pyupgrade
+    "N",   # pep8-naming
+    "ANN", # flake8-annotations
+    "S",   # flake8-bandit
+    "A",   # flake8-builtins
+]
+# `target-version = "py313"` (the version floor bump) newly activates four
+# pyupgrade rules that recommend PEP 695 / 3.12+ syntax the codebase does
+# not use yet: UP040 (`type` statement for aliases), UP042 (`StrEnum` in
+# place of `class X(str, Enum)`), UP046/UP047 (PEP 695 generic-class/
+# -function type-parameter syntax in place of `Generic[T]` / a standalone
+# TypeVar). These are real, ruff-detected modernization opportunities, not
+# compatibility shims -- the opposite direction of what the floor bump
+# removes. None are `--fix`-safe (StrEnum changes `__str__`/`__format__`
+# behavior vs `str, Enum`; PEP 695 syntax is a semantic rewrite, not a
+# no-op), so applying all 25 findings across 10 files is scoped OUT of the
+# floor-bump change and left for a dedicated follow-up pass rather than
+# done speculatively here. Ignored explicitly, not silently uncaught: a
+# future `select` cleanup removes this block once that pass lands.
+# `target-version = "py314"` (toolchain-floor-drift-20260901: ruff/black
+# had been left at py313 when requires-python moved to >=3.14) newly
+# activates one more: UP037 (drop now-unnecessary quotes from a forward-
+# reference type annotation). 64 findings across 24 files in src/ and
+# tests/. It IS `--fix`-safe, unlike the four above, but landing 64
+# mechanical edits across 24 files is out of scope for a toolchain-config
+# fix and belongs in its own reviewable pass -- same reasoning as the
+# UP040/042/046/047 deferral above, added to the same ignore list rather
+# than silently absorbed into this change.
+ignore = ["UP037", "UP040", "UP042", "UP046", "UP047"]
+
+[tool.ruff.lint.per-file-ignores]
+"**/tests/**/*.py" = ["S101"]  # Disable S101 (assert warning) in test files
+"src/zeo_core/integrations/google/drive/protocols.py" = ["N803"]  # N803: structurally types the real googleapiclient Resource object, whose fileId keyword we do not control -- monorepo RULING-233, ported as-is (still applies: same file, same third-party contract)
+"tests/test_integrations/google/drive/mocks/*.py" = ["N803"]  # N803: subclasses/mocks protocols.py's real-API-matching Protocol, and live tests call fileId= as a keyword today -- monorepo RULING-233, ported as-is
+"src/zeo_core/integrations/google/calendar/protocols.py" = ["N803"]  # N803: structurally types the real googleapiclient Calendar v3 Resource object, whose calendarId/eventId keywords we do not control -- same RULING-233 rationale as drive/protocols.py, calendarId/eventId are camelCase in the real API too
+"tests/test_integrations/google/calendar/*.py" = ["N803"]  # N803: mocks call calendarId=/eventId= as keywords, matching the real googleapiclient Resource shape -- same RULING-233 rationale as the drive mocks equivalent
+
+[tool.black]
+line-length = 88
+target-version = ["py314"]
+
+[tool.mypy]
+plugins = ["pydantic.mypy"]
+python_version = "3.14"
+# explicit_package_bases + mypy_path = "src": without this, mypy's CLI-target
+# walk finds src/__init__.py (this repo has one, a hatch-build artifact of
+# the flat src/ layout) and treats "src" as a package-name segment, naming
+# these files "src.zeo_core.*" -- while the editable install's py.typed-
+# driven site-packages route names the SAME files "zeo_core.*". Two module
+# identities for one file aborts with "Source file found twice under
+# different module names". Listing "src" as an explicit package base makes
+# mypy's is_explicit_package_base check stop the walk AT src instead of
+# folding it into the module name, so both routes agree on "zeo_core.*".
+# Config-only fix (same mechanism as the monorepo's prior RULING-230 s4),
+# ported without the monorepo's separate quack-core/ prefix since this
+# repo's root already IS that directory.
+explicit_package_bases = true
+mypy_path = "src"
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_return_any = true
+strict_optional = true
+
+[[tool.mypy.overrides]]
+# Ported from the monorepo root pyproject.toml (RULING-251 s1 / round19):
+# googleapiclient and google_auth_oauthlib ship no py.typed marker and no
+# bundled stubs, firing an identical import-untyped finding at every one of
+# their import sites across the google integration's src and test trees.
+# Scoped config fix, not N inline ignores and not a new stub-package
+# dependency.
+module = ["googleapiclient.*", "google_auth_oauthlib.*"]
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["zeo_core"]
+omit = ["tests/*"]
+
+[tool.coverage.report]
+precision = 2
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]
+
+# Add pytest configuration
+[tool.pytest.ini_options]
+filterwarnings = [
+    "error:coroutine .* was never awaited:RuntimeWarning",
+    "error:Cell is missing an id field:nbformat.warnings.MissingIDFieldWarning",
+]
+markers = [
+    "integration: marks tests as integration tests (may require external services)",
+    "slow: marks tests as slow (may take longer to run)",
+    "e2e: marks tests as end-to-end tests (testing complete workflows)",
+    "unit: marks tests as unit tests",
+    "smoke: marks tests as smoke tests (basic functionality tests)"
+]
+````````
+
+## Source: src/zeo_core/integrations/core/artifacts.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/core/artifacts.py)
+
+````````python
+"""Portable facts shared by conversion and execution receipts."""
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, JsonValue
+
+
+class ArtifactFact(BaseModel):
+    """Content identity; paths are relative unless explicitly requested otherwise."""
+
+    model_config = ConfigDict(frozen=True)
+    path: str
+    format: str
+    size_bytes: int
+    sha256: str
+
+
+class NotebookCellFact(BaseModel):
+    """Semantic cell identity without source or output contents."""
+
+    ordinal: int
+    cell_type: Literal["markdown", "code", "raw"]
+    cell_id: str | None
+    tags: tuple[str, ...]
+    source_sha256: str
+    metadata_sha256: str
+    attachments_sha256: str
+
+
+class ConversionReceipt(BaseModel):
+    """Conversion evidence. Structural validity never constitutes visual approval."""
+
+    integration_id: str
+    integration_version: str = "1.0.0"
+    converter_version: str
+    source: ArtifactFact
+    output: ArtifactFact | None = None
+    cells: tuple[NotebookCellFact, ...] | None = None
+    details: dict[str, JsonValue] = Field(default_factory=dict)
+    warnings: tuple[str, ...] = ()
+    validation_errors: tuple[str, ...] = ()
+    status: Literal["SUCCEEDED", "FAILED"]
+    structural_validation: Literal["PASSED", "FAILED", "UNAVAILABLE"]
+    human_visual_approval: Literal[False] = False
+    intended_use: Literal["DERIVED_ARTIFACT", "REVIEW_DRAFT"] = "DERIVED_ARTIFACT"
+
+    def reproducibility_digest(self) -> str:
+        """Hash portable facts, excluding the named conversion-time diagnostic."""
+        payload = self.model_dump(mode="json")
+        payload["details"].pop("conversion_time", None)
+        return hashlib.sha256(
+            json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+
+
+class RequiredConversionTask(BaseModel):
+    """A stable task with an explicit destination relative to its release directory."""
+
+    model_config = ConfigDict(extra="forbid")
+    task_id: str = Field(min_length=1)
+    source_path: str
+    output_path: str
+    target_format: str
+    required: bool = True
+
+
+class ConversionBatchItem(BaseModel):
+    """One ordered result for every requested task, including failures."""
+
+    task_id: str
+    required: bool
+    status: Literal["SUCCEEDED", "FAILED", "NOT_RUN"]
+    receipt: ConversionReceipt | None = None
+    error: str | None = None
+
+
+class ConversionBatchReceipt(BaseModel):
+    """A staged conversion transaction; never chapter release acceptance."""
+
+    scope: Literal["CONVERSION_STAGE"] = "CONVERSION_STAGE"
+    items: tuple[ConversionBatchItem, ...]
+    status: Literal["SUCCEEDED", "FAILED"]
+    promoted: bool = False
+    output_directory: str
+    failure_policy: Literal["CLEAN"] = "CLEAN"
+
+
+def artifact_fact(
+    path: Path, format_name: str, workspace_root: Path, *, absolute_paths: bool = False
+) -> ArtifactFact:
+    """Hash the full bytes and refuse paths outside the declared workspace."""
+    resolved = path.resolve(strict=True)
+    portable = (
+        resolved if absolute_paths else resolved.relative_to(workspace_root.resolve())
+    )
+    data = resolved.read_bytes()
+    return ArtifactFact(
+        path=str(portable),
+        format=format_name,
+        size_bytes=len(data),
+        sha256=hashlib.sha256(data).hexdigest(),
+    )
+
+
+def validate_output(source: Path, output: Path, root: Path) -> None:
+    """Refuse aliases, traversal, symlinks and collisions before any write."""
+    root = root.resolve(strict=True)
+    if ".." in source.parts or ".." in output.parts:
+        raise ValueError("PATH_TRAVERSAL")
+    source.resolve(strict=True).relative_to(root)
+    output.resolve().relative_to(root)
+    for candidate in (source, output):
+        current = candidate.absolute()
+        while current != root and current != current.parent:
+            if current.is_symlink():
+                raise ValueError("SYMLINK_PATH")
+            current = current.parent
+    if source.resolve() == output.resolve():
+        raise ValueError("SOURCE_OUTPUT_ALIAS")
+    if output.exists() or output.is_symlink():
+        raise ValueError("OUTPUT_EXISTS")
+````````
+
+## Source: src/zeo_core/integrations/core/conversion_receipts.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/core/conversion_receipts.py)
+
+````````python
+"""Receipt construction around existing low-level conversion operations."""
+
+import os
+import tempfile
+from collections.abc import Callable
+from pathlib import Path
+
+from pydantic import BaseModel, JsonValue
+
+from zeo_core.integrations.core.artifacts import (
+    ConversionReceipt,
+    artifact_fact,
+    validate_output,
+)
+from zeo_core.integrations.core.results import IntegrationResult
+
+type ConversionOperation = Callable[[str], IntegrationResult]
+type CellReader = Callable[[Path], tuple]
+
+
+def _details(result: IntegrationResult) -> dict[str, JsonValue]:
+    if not result.success or result.content is None:
+        raise ValueError("CONVERSION_FAILED")
+    details = result.content[1]
+    if not isinstance(details, BaseModel):
+        raise ValueError("MISSING_CONVERSION_DETAILS")
+    values = details.model_dump(mode="json")
+    if values.get("validation_errors"):
+        raise ValueError("VALIDATION_FAILED")
+    return values
+
+
+def convert_with_receipt(
+    input_path: str,
+    output_path: str,
+    *,
+    workspace_root: str,
+    source_format: str,
+    target_format: str,
+    integration_id: str,
+    converter_version: str,
+    operation: ConversionOperation,
+    cells: CellReader | None = None,
+    absolute_paths: bool = False,
+    review_draft: bool = False,
+    validator: Callable[[str], bool] | None = None,
+) -> IntegrationResult[ConversionReceipt]:
+    """Preserve details and validate bytes before exclusively publishing output."""
+    source, output, root = Path(input_path), Path(output_path), Path(workspace_root)
+    source = source if source.is_absolute() else root / source
+    output = output if output.is_absolute() else root / output
+    try:
+        validate_output(source, output, root)
+        source_fact = artifact_fact(
+            source, source_format, root, absolute_paths=absolute_paths
+        )
+        if not source_fact.size_bytes or not source.read_bytes().strip():
+            return IntegrationResult.error_result("EMPTY_INPUT")
+    except OSError, ValueError:
+        return IntegrationResult.error_result("INVALID_PATH_OR_COLLISION")
+    receipt = ConversionReceipt(
+        integration_id=integration_id,
+        converter_version=converter_version,
+        source=source_fact,
+        status="FAILED",
+        structural_validation="UNAVAILABLE",
+        intended_use="REVIEW_DRAFT" if review_draft else "DERIVED_ARTIFACT",
+    )
+    try:
+        # The workspace is caller-owned. Nothing is written to a canonical input.
+        output.parent.mkdir(parents=True, exist_ok=True)
+        with tempfile.TemporaryDirectory(
+            prefix=".conversion-", dir=output.parent
+        ) as staging:
+            staged = Path(staging) / output.name
+            result = operation(str(staged))
+            receipt.details = _details(result)
+            if not staged.is_file() or staged.is_symlink() or not staged.stat().st_size:
+                raise ValueError("MISSING_OUTPUT")
+            if validator is not None and not validator(str(staged)):
+                raise ValueError("STRUCTURAL_VALIDATION_FAILED")
+            if cells:
+                receipt.cells = cells(staged)
+            if artifact_fact(source, source_format, root).sha256 != source_fact.sha256:
+                raise ValueError("SOURCE_CHANGED")
+            # link is exclusive: a racing writer cannot be silently overwritten.
+            fact = artifact_fact(staged, target_format, root)
+            final_path = (
+                str(output.resolve())
+                if absolute_paths
+                else str(output.resolve().relative_to(root.resolve()))
+            )
+            receipt.output = fact.model_copy(update={"path": final_path})
+            os.link(staged, output)
+            receipt.status = "SUCCEEDED"
+            receipt.structural_validation = "PASSED"
+            return IntegrationResult.success_result(receipt)
+    except Exception:
+        receipt.output = None
+        receipt.validation_errors = ("CONVERSION_OR_VALIDATION_FAILED",)
+        receipt.structural_validation = "FAILED"
+        return IntegrationResult(
+            success=False, content=receipt, error="CONVERSION_OR_VALIDATION_FAILED"
+        )
+````````
+
+## Source: src/zeo_core/integrations/core/strict_batch.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/core/strict_batch.py)
+
+````````python
+"""Required-item aggregation with one directory promotion after validation."""
+
+import hashlib
+import shutil
+import tempfile
+import unicodedata
+from collections.abc import Callable, Sequence
+from pathlib import Path
+
+from zeo_core.integrations.core.artifacts import (
+    ConversionBatchItem,
+    ConversionBatchReceipt,
+    ConversionReceipt,
+    RequiredConversionTask,
+)
+from zeo_core.integrations.core.results import IntegrationResult
+
+type ReceiptConverter = Callable[[str, str, str], IntegrationResult[ConversionReceipt]]
+
+
+def _contained(path: Path, root: Path) -> None:
+    path.resolve().relative_to(root)
+    if ".." in path.parts:
+        raise ValueError("PATH_TRAVERSAL")
+    current = path.absolute()
+    while current != root and current != current.parent:
+        if current.is_symlink():
+            raise ValueError("SYMLINK_PATH")
+        current = current.parent
+
+
+def _destinations(
+    tasks: Sequence[RequiredConversionTask],
+    destination: Path,
+    root: Path,
+) -> None:
+    ids: set[str] = set()
+    outputs: set[Path] = set()
+    portable_outputs: set[str] = set()
+    sources: set[Path] = set()
+    for task in tasks:
+        source = Path(task.source_path)
+        source = source if source.is_absolute() else root / source
+        _contained(source, root)
+        sources.add(source.resolve())
+        output = Path(task.output_path)
+        if output.is_absolute() or ".." in output.parts or not output.parts:
+            raise ValueError("INVALID_OUTPUT_PATH")
+        final = (destination / output).resolve()
+        final.relative_to(destination.resolve())
+        if task.task_id in ids:
+            raise ValueError("DUPLICATE_TASK_ID")
+        portable = unicodedata.normalize("NFC", str(final)).casefold()
+        if portable in portable_outputs:
+            raise ValueError("DUPLICATE_OUTPUT")
+        ids.add(task.task_id)
+        outputs.add(final)
+        portable_outputs.add(portable)
+    if sources & outputs:
+        raise ValueError("SOURCE_OUTPUT_ALIAS")
+    if any(a != b and a in b.parents for a in outputs for b in outputs):
+        raise ValueError("NESTED_OUTPUT_COLLISION")
+
+
+def _preflight(
+    tasks: Sequence[RequiredConversionTask],
+    destination: Path,
+    root: Path,
+) -> None:
+    if not tasks:
+        raise ValueError("EMPTY_BATCH")
+    _contained(destination, root)
+    if destination.resolve() == root:
+        raise ValueError("INVALID_DESTINATION")
+    if not destination.parent.is_dir() or destination.exists():
+        raise ValueError("DESTINATION_EXISTS_OR_PARENT_MISSING")
+    _destinations(tasks, destination, root)
+
+
+def _convert(
+    task: RequiredConversionTask,
+    staged: Path,
+    converter: ReceiptConverter,
+) -> ConversionBatchItem:
+    item = ConversionBatchItem(
+        task_id=task.task_id, required=task.required, status="FAILED"
+    )
+    try:
+        result = converter(task.source_path, str(staged), task.target_format)
+        item.receipt = result.content
+        if (
+            result.success
+            and result.content is not None
+            and result.content.status == "SUCCEEDED"
+            and result.content.output is not None
+            and staged.is_file()
+            and not staged.is_symlink()
+            and hashlib.sha256(staged.read_bytes()).hexdigest()
+            == result.content.output.sha256
+        ):
+            item.status = "SUCCEEDED"
+        else:
+            item.error = "CONVERSION_FAILED"
+    except Exception:
+        item.error = "CONVERTER_EXCEPTION"
+    if item.status == "FAILED" and (staged.exists() or staged.is_symlink()):
+        if staged.is_dir() and not staged.is_symlink():
+            shutil.rmtree(staged)
+        else:
+            staged.unlink()
+    return item
+
+
+def _stage_and_promote(
+    tasks: Sequence[RequiredConversionTask],
+    destination: Path,
+    root: Path,
+    converter: ReceiptConverter,
+    receipt: ConversionBatchReceipt,
+) -> None:
+    with tempfile.TemporaryDirectory(prefix=".batch-", dir=destination.parent) as temp:
+        staging = Path(temp) / "release"
+        staging.mkdir()
+        receipt.items = tuple(
+            _convert(t, staging / t.output_path, converter) for t in tasks
+        )
+        if any(i.required and i.status != "SUCCEEDED" for i in receipt.items):
+            raise ValueError("REQUIRED_ITEM_FAILED")
+        if destination.exists() or destination.is_symlink():
+            raise ValueError("DESTINATION_EXISTS")
+        # Compute final facts before the only promotion, so success cannot become
+        # false merely because bookkeeping after a successful rename failed.
+        for task, item in zip(tasks, receipt.items, strict=True):
+            if item.receipt is not None and item.receipt.output is not None:
+                fact = item.receipt.output
+                portable = str((destination / task.output_path).relative_to(root))
+                item.receipt.output = fact.model_copy(update={"path": portable})
+        staging.rename(destination)
+        receipt.status = "SUCCEEDED"
+        receipt.promoted = True
+
+
+def convert_batch_strict(
+    tasks: Sequence[RequiredConversionTask],
+    output_dir: str,
+    *,
+    workspace_root: str,
+    converter: ReceiptConverter,
+) -> IntegrationResult[ConversionBatchReceipt]:
+    """Require an absent destination. Clean failed staging and promote nothing."""
+    root = Path(workspace_root).resolve()
+    destination = Path(output_dir)
+    destination = destination if destination.is_absolute() else root / destination
+    receipt = ConversionBatchReceipt(
+        items=tuple(
+            ConversionBatchItem(
+                task_id=t.task_id, required=t.required, status="NOT_RUN"
+            )
+            for t in tasks
+        ),
+        status="FAILED",
+        output_directory=output_dir,
+    )
+    try:
+        _preflight(tasks, destination, root)
+    except (OSError, ValueError) as exc:
+        code = (
+            str(exc)
+            if isinstance(exc, ValueError) and str(exc).isupper()
+            else "INVALID_PATH"
+        )
+        return IntegrationResult(success=False, content=receipt, error=code)
+    lock = destination.parent / ("." + destination.name + ".promotion-lock")
+    try:
+        lock.mkdir()
+    except OSError:
+        return IntegrationResult(
+            success=False, content=receipt, error="DESTINATION_BUSY"
+        )
+    try:
+        _stage_and_promote(tasks, destination, root, converter, receipt)
+        return IntegrationResult.success_result(receipt)
+    except (OSError, ValueError) as exc:
+        code = (
+            str(exc)
+            if isinstance(exc, ValueError) and str(exc).isupper()
+            else "PROMOTION_FAILED"
+        )
+        return IntegrationResult(success=False, content=receipt, error=code)
+    finally:
+        lock.rmdir()
+````````
+
+## Source: src/zeo_core/integrations/jupytext/__init__.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/jupytext/__init__.py)
+
+````````python
+"""
+Jupytext integration for zeo_core.
+
+This package provides an integration for paired notebook/script conversion
+using jupytext -- converting between Jupyter notebooks (``.ipynb``) and
+paired plain-text formats (percent-format ``.py``, markdown, etc.) and back.
+
+This is the operation the org's own quackslides app (ducktyper-ai/quackslides)
+hand-rolls today via a direct ``jupytext``/``nbformat`` dependency
+(``quackslides/notebook/converter.py``): ``jupytext.reads(text,
+fmt="py:percent")`` to parse percent-format exercise files, then
+``jupytext.writes(notebook, fmt="ipynb")`` to serialize the result. This
+integration wraps the same two calls with zeocore's usual integration
+conventions (config, error handling, entry-point registration) and adds the
+inverse direction (notebook -> script) for a complete, reusable wrapper.
+"""
+
+from zeo_core.integrations.core.artifacts import (
+    ConversionBatchReceipt,
+    ConversionReceipt,
+    RequiredConversionTask,
+)
+from zeo_core.integrations.core.protocols import IntegrationProtocol
+from zeo_core.integrations.jupytext.config import JupytextConfig, JupytextConfigProvider
+from zeo_core.integrations.jupytext.converter import NotebookConverter
+from zeo_core.integrations.jupytext.models import (
+    ConversionDetails,
+    ConversionTask,
+    NotebookInfo,
+)
+from zeo_core.integrations.jupytext.parity import (
+    NotebookParityReceipt,
+    compare_notebook_semantics,
+)
+from zeo_core.integrations.jupytext.service import JupytextIntegration
+
+__all__ = [
+    "ConversionReceipt",
+    "ConversionBatchReceipt",
+    "RequiredConversionTask",
+    "NotebookParityReceipt",
+    "compare_notebook_semantics",
+    # Main integration class
+    "JupytextIntegration",
+    # Configuration
+    "JupytextConfig",
+    "JupytextConfigProvider",
+    # Core converter
+    "NotebookConverter",
+    # Models
+    "ConversionDetails",
+    "ConversionTask",
+    "NotebookInfo",
+    # Factory function for integration discovery
+    "create_integration",
+]
+
+
+def create_integration() -> IntegrationProtocol:
+    """
+    Create and return a jupytext integration instance.
+
+    This function is used as an entry point for automatic integration discovery.
+
+    Returns:
+        IntegrationProtocol: Configured jupytext integration
+    """
+    return JupytextIntegration()
+````````
+
+## Source: src/zeo_core/integrations/jupytext/converter.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/jupytext/converter.py)
+
+````````python
+"""
+Notebook converter for the jupytext integration.
+
+Mirrors the pandoc integration's ``DocumentConverter`` shape: a thin
+dispatch layer that resolves a source/target format pair to the right
+``operations`` function, wraps the result, and offers a batch entry point.
+The actual jupytext calls live in ``operations/to_notebook.py`` and
+``operations/to_script.py``, never here -- matching pandoc's own separation
+between ``converter.py`` (dispatch) and ``operations/*.py`` (the pypandoc
+calls).
+"""
+
+import logging
+import os
+from collections.abc import Sequence
+from datetime import datetime
+from pathlib import Path
+
+from zeo_core.integrations.core.artifacts import (
+    ConversionBatchReceipt,
+    ConversionReceipt,
+    RequiredConversionTask,
+)
+from zeo_core.integrations.core.conversion_receipts import convert_with_receipt
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.core.strict_batch import convert_batch_strict
+from zeo_core.integrations.jupytext.config import JupytextConfig
+from zeo_core.integrations.jupytext.models import ConversionDetails, ConversionTask
+from zeo_core.integrations.jupytext.operations.to_notebook import convert_to_notebook
+from zeo_core.integrations.jupytext.operations.to_script import convert_to_script
+from zeo_core.integrations.jupytext.operations.utils import verify_jupytext
+from zeo_core.integrations.jupytext.parity import notebook_semantics
+from zeo_core.integrations.jupytext.protocols import (
+    BatchConverterProtocol,
+    NotebookConverterProtocol,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class NotebookConverter(NotebookConverterProtocol, BatchConverterProtocol):
+    """Converts between jupytext-paired script/markdown formats and .ipynb."""
+
+    def __init__(self, config: JupytextConfig) -> None:
+        self.config: JupytextConfig = config
+        self.start_time: datetime = datetime.now()
+        try:
+            self._jupytext_version: str = verify_jupytext()
+        except Exception as e:
+            logger.warning(f"jupytext availability check failed: {e}")
+            self._jupytext_version = "unknown"
+
+    @property
+    def jupytext_version(self) -> str:
+        """The detected jupytext package version, or "unknown"."""
+        return self._jupytext_version
+
+    def convert_file(
+        self,
+        input_path: str,
+        output_path: str,
+        output_format: str | None = None,
+    ) -> IntegrationResult[str]:
+        """
+        Convert a file to the given target format, dispatching on whether
+        the target is a notebook (``ipynb``) or a paired script/markdown
+        format.
+
+        Args:
+            input_path: Path to the source file.
+            output_path: Path to write the converted file.
+            output_format: Target jupytext format id. Guessed from
+                ``output_path``'s extension when omitted.
+
+        Returns:
+            IntegrationResult[str]: The output path on success.
+        """
+        target = output_format or self._guess_target_format(output_path)
+
+        if target == "ipynb" or output_path.endswith(".ipynb"):
+            result = convert_to_notebook(input_path, output_path, self.config)
+        else:
+            result = convert_to_script(
+                input_path, output_path, self.config, target_format=target
+            )
+
+        return self._unwrap(result)
+
+    def convert_file_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        output_format: str | None = None,
+        *,
+        workspace_root: str,
+        absolute_paths: bool = False,
+    ) -> IntegrationResult[ConversionReceipt]:
+        """Retain low-level details and certify fresh, separately written output."""
+        target = output_format or self._guess_target_format(output_path)
+        source = Path(input_path)
+        source = source if source.is_absolute() else Path(workspace_root) / source
+
+        def operation(staged: str) -> IntegrationResult:
+            if target == "ipynb":
+                return convert_to_notebook(
+                    str(source),
+                    staged,
+                    self.config,
+                    deterministic_cell_ids=True,
+                )
+            return convert_to_script(
+                str(source), staged, self.config, target_format=target
+            )
+
+        return convert_with_receipt(
+            str(source),
+            output_path,
+            workspace_root=workspace_root,
+            source_format=source.suffix.lstrip("."),
+            target_format=target,
+            integration_id="jupytext",
+            converter_version=self.jupytext_version,
+            operation=operation,
+            cells=lambda p: notebook_semantics(p)[1],
+            absolute_paths=absolute_paths,
+        )
+
+    def convert_batch_strict(
+        self,
+        tasks: Sequence[RequiredConversionTask],
+        output_dir: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionBatchReceipt]:
+        """Stage a required release set and atomically promote its directory."""
+        return convert_batch_strict(
+            tasks,
+            output_dir,
+            workspace_root=workspace_root,
+            converter=lambda source, output, fmt: self.convert_file_with_receipt(
+                source,
+                output,
+                fmt,
+                workspace_root=workspace_root,
+            ),
+        )
+
+    def convert_batch(
+        self,
+        tasks: Sequence[ConversionTask],
+        output_dir: str | None = None,
+    ) -> IntegrationResult[list[str]]:
+        """
+        Convert a batch of files.
+
+        Args:
+            tasks: Conversion tasks to run.
+            output_dir: Optional directory to write all outputs into,
+                overriding each task's own output_path directory.
+
+        Returns:
+            IntegrationResult[list[str]]: Output paths for every task that
+            succeeded. Succeeds with a "Partially successful" message if
+            some tasks failed, and only fails outright if every task failed.
+        """
+        successful: list[str] = []
+        failed: list[str] = []
+
+        for task in tasks:
+            output_path = self._resolve_batch_output_path(task, output_dir)
+            result = self.convert_file(
+                task.source.path, output_path, task.target_format
+            )
+            if result.success and result.content:
+                successful.append(result.content)
+            else:
+                failed.append(f"{task.source.path}: {result.error}")
+
+        if not tasks:
+            return IntegrationResult.success_result([], message="No tasks to convert")
+
+        if successful and not failed:
+            return IntegrationResult.success_result(
+                successful, message=f"Converted {len(successful)} file(s)"
+            )
+        if successful and failed:
+            return IntegrationResult(
+                success=True,
+                content=successful,
+                message=(
+                    f"Partially successful: {len(successful)} converted, "
+                    f"{len(failed)} failed"
+                ),
+                error="; ".join(failed[:5])
+                + (f" (and {len(failed) - 5} more)" if len(failed) > 5 else ""),
+            )
+        return IntegrationResult.error_result(
+            "; ".join(failed[:5])
+            + (f" (and {len(failed) - 5} more)" if len(failed) > 5 else "")
+        )
+
+    def validate_conversion(self, output_path: str, input_path: str) -> bool:
+        """
+        Validate that a conversion produced a real, non-trivial output file.
+
+        Args:
+            output_path: Path to the converted output file.
+            input_path: Path to the original source file (unused directly,
+                kept for protocol-shape parity with pandoc's converter).
+
+        Returns:
+            bool: True if the output file exists and meets the minimum size.
+        """
+        del input_path  # protocol parity only, see docstring
+        try:
+            size = os.path.getsize(output_path)
+        except OSError:
+            return False
+        return size >= self.config.validation.min_file_size
+
+    def _guess_target_format(self, output_path: str) -> str:
+        """Guess a jupytext format id from the output path's extension."""
+        from zeo_core.integrations.jupytext.operations.utils import (
+            guess_format_from_path,
+        )
+
+        return guess_format_from_path(
+            output_path, default=self.config.default_script_format
+        )
+
+    def _resolve_batch_output_path(
+        self, task: ConversionTask, batch_output_dir: str | None
+    ) -> str:
+        """Resolve a task's effective output path, honoring a batch override dir."""
+        if task.output_path:
+            if batch_output_dir:
+                return os.path.join(
+                    batch_output_dir, os.path.basename(task.output_path)
+                )
+            return task.output_path
+
+        extension = ".ipynb" if task.target_format == "ipynb" else ".py"
+        name, _ = os.path.splitext(os.path.basename(task.source.path))
+        directory = batch_output_dir or os.path.dirname(task.source.path)
+        return os.path.join(directory, name + extension)
+
+    @staticmethod
+    def _unwrap(
+        result: IntegrationResult[tuple[str, ConversionDetails]],
+    ) -> IntegrationResult[str]:
+        """Narrow an operations-layer (path, details) result to a bare path result."""
+        if not result.success or result.content is None:
+            return IntegrationResult.error_result(
+                error=result.error or "Conversion failed",
+                message=result.message,
+            )
+        output_path, _details = result.content
+        return IntegrationResult.success_result(output_path, message=result.message)
+````````
+
+## Source: src/zeo_core/integrations/jupytext/operations/to_notebook.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/jupytext/operations/to_notebook.py)
+
+````````python
+"""
+Script/markdown -> Jupyter notebook conversion _ops.
+
+This module provides the conversion this integration exists for: parsing a
+paired jupytext-format source (percent-format .py, markdown, etc.) into an
+``.ipynb`` file. This is the exact operation the org's own quackslides app
+hand-rolls today (``quackslides/notebook/converter.py``: ``jupytext.reads(text,
+fmt="py:percent")`` then ``jupytext.writes(notebook, fmt="ipynb")``), lifted
+into zeocore with the same two calls at its core plus zeocore's error-handling
+and result-envelope conventions (matching the pandoc integration's operations
+modules).
+"""
+
+import hashlib
+import importlib
+import time
+from typing import Any
+
+from zeo_core.core.errors import ZeoIntegrationError
+from zeo_core.core.logging import get_logger
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.jupytext.config import JupytextConfig
+from zeo_core.integrations.jupytext.models import ConversionDetails
+from zeo_core.integrations.jupytext.operations.utils import detect_format
+
+logger = get_logger(__name__)
+
+# Import fs module with error handling, matching pandoc/operations/*.py's own
+# fs-stub precedent -- `Any`-typed so it works against either the real
+# zeo_core.core.fs.service.standalone module or the SimpleNamespace fallback.
+fs: Any
+try:
+    from zeo_core.core.fs.service import standalone as fs
+except ImportError:
+    logger.error("Could not import zeo_core.core.fs.service")
+    from types import SimpleNamespace
+
+    fs = SimpleNamespace(
+        get_file_info=lambda path: SimpleNamespace(
+            success=False, exists=False, error="Module not available"
+        ),
+        create_directory=lambda path, exist_ok=True: SimpleNamespace(success=True),
+        write_text=lambda path, content, encoding=None: SimpleNamespace(
+            success=True, bytes_written=len(content) if isinstance(content, str) else 0
+        ),
+        read_text=lambda path, encoding=None: SimpleNamespace(success=True, content=""),
+    )
+
+
+def _read_source(input_path: str) -> tuple[str, int]:
+    """
+    Read the source file's text content and size.
+
+    Args:
+        input_path: Path to the source script/markdown file.
+
+    Returns:
+        tuple: (text content, size in bytes).
+
+    Raises:
+        ZeoIntegrationError: If the file cannot be found or read.
+    """
+    file_info = fs.get_file_info(input_path)
+    if not getattr(file_info, "success", False) or not getattr(
+        file_info, "exists", False
+    ):
+        raise ZeoIntegrationError(f"Input file not found: {input_path}")
+
+    try:
+        size = int(getattr(file_info, "size", 0) or 0)
+    except TypeError, ValueError:
+        size = 0
+
+    read_result = fs.read_text(input_path, encoding="utf-8")
+    if not getattr(read_result, "success", False):
+        read_error = getattr(read_result, "error", "Unknown error")
+        raise ZeoIntegrationError(f"Could not read source file: {read_error}")
+
+    content = getattr(read_result, "content", "")
+    if not isinstance(content, str):
+        raise ZeoIntegrationError(f"Source file did not decode to text: {input_path}")
+    return content, size
+
+
+def _parse_notebook(text: str, source_format: str) -> Any:  # noqa: ANN401 -- returns nbformat.NotebookNode, a third-party type this module deliberately does not hard-depend on at the type-annotation level (jupytext is lazily imported, matching pandoc's pypandoc precedent)
+    """
+    Parse source text into an nbformat notebook via jupytext.
+
+    Args:
+        text: Source file content.
+        source_format: jupytext format id (e.g. "py:percent", "md").
+
+    Returns:
+        nbformat.NotebookNode: The parsed notebook.
+
+    Raises:
+        ZeoIntegrationError: If jupytext is not installed or parsing fails.
+    """
+    try:
+        jupytext = importlib.import_module("jupytext")
+    except ImportError as e:
+        raise ZeoIntegrationError(f"jupytext module is not installed: {str(e)}") from e
+
+    try:
+        return jupytext.reads(text, fmt=source_format)
+    except Exception as e:
+        raise ZeoIntegrationError(
+            f"jupytext failed to parse source as '{source_format}': {str(e)}"
+        ) from e
+
+
+def _apply_default_metadata(notebook: Any, config: JupytextConfig) -> None:  # noqa: ANN401 -- nbformat.NotebookNode, see _parse_notebook
+    """
+    Ensure the parsed notebook carries a kernelspec/language_info, matching
+    quackslides' own ``_py_to_notebook`` convention of filling in sane
+    defaults when the source format carries none.
+
+    Args:
+        notebook: The parsed nbformat notebook (mutated in place).
+        config: Conversion configuration.
+    """
+    notebook.setdefault("metadata", {})
+    notebook["metadata"].setdefault(
+        "kernelspec", dict(config.metadata.default_kernelspec)
+    )
+
+
+def _write_notebook_file(notebook: Any, output_path: str) -> int:  # noqa: ANN401 -- nbformat.NotebookNode, see _parse_notebook
+    """
+    Serialize a notebook to ``.ipynb`` JSON and write it to disk.
+
+    Args:
+        notebook: The notebook to serialize.
+        output_path: Destination path for the ``.ipynb`` file.
+
+    Returns:
+        int: Number of bytes written.
+
+    Raises:
+        ZeoIntegrationError: If serialization or writing fails.
+    """
+    try:
+        jupytext = importlib.import_module("jupytext")
+        ipynb_text = jupytext.writes(notebook, fmt="ipynb")
+    except Exception as e:
+        raise ZeoIntegrationError(
+            f"jupytext failed to serialize notebook: {str(e)}"
+        ) from e
+
+    import os as _os
+
+    output_dir = _os.path.dirname(output_path)
+    if output_dir:
+        dir_result = fs.create_directory(output_dir, exist_ok=True)
+        if not getattr(dir_result, "success", False):
+            dir_error = getattr(dir_result, "error", "Unknown error")
+            raise ZeoIntegrationError(f"Failed to create output directory: {dir_error}")
+
+    write_result = fs.write_text(output_path, ipynb_text, encoding="utf-8")
+    if not getattr(write_result, "success", False):
+        write_error = getattr(write_result, "error", "Unknown error")
+        raise ZeoIntegrationError(f"Failed to write output file: {write_error}")
+
+    bytes_written = getattr(write_result, "bytes_written", None)
+    if bytes_written is not None:
+        try:
+            return int(bytes_written)
+        except TypeError, ValueError:
+            pass
+    return len(ipynb_text.encode("utf-8"))
+
+
+def convert_to_notebook(
+    input_path: str,
+    output_path: str,
+    config: JupytextConfig,
+    source_format: str | None = None,
+    *,
+    deterministic_cell_ids: bool = False,
+) -> IntegrationResult[tuple[str, ConversionDetails]]:
+    """
+    Convert a paired script/markdown source file to a Jupyter notebook.
+
+    This is the operation quackslides needs: percent-format ``.py`` (or any
+    other jupytext-supported paired format) in, ``.ipynb`` out. Never mutates
+    the source file.
+
+    Args:
+        input_path: Path to the source file, as a string.
+        output_path: Path to write the ``.ipynb`` file, as a string.
+        config: Conversion configuration.
+        source_format: Optional jupytext format id override. Detected from
+            the source content/extension when omitted.
+
+    Returns:
+        IntegrationResult containing a tuple of (output_path, ConversionDetails).
+    """
+    start = time.time()
+    try:
+        text, input_size = _read_source(input_path)
+        fmt = source_format or detect_format(text, input_path)
+
+        notebook = _parse_notebook(text, fmt)
+        if deterministic_cell_ids and fmt != "ipynb":
+            # Text formats do not persist nbformat IDs. Generate repeatable IDs
+            # from ordinal, type and exact source for the receipt-bearing API.
+            for index, cell in enumerate(notebook.cells):
+                identity = f"{index}:{cell.cell_type}:{cell.source}"
+                cell["id"] = hashlib.sha256(identity.encode()).hexdigest()
+        if config.metadata.inject_provenance:
+            _apply_default_metadata(notebook, config)
+
+        cell_count = len(getattr(notebook, "cells", []) or [])
+        if config.validation.verify_structure and cell_count == 0:
+            return IntegrationResult.error_result(
+                f"Parsed notebook has no cells: {input_path}"
+            )
+
+        output_size = _write_notebook_file(notebook, output_path)
+
+        if output_size < config.validation.min_file_size:
+            return IntegrationResult.error_result(
+                f"Converted file size ({output_size}B) is below the minimum "
+                f"threshold ({config.validation.min_file_size}B): {output_path}"
+            )
+
+        details = ConversionDetails(
+            source_format=fmt,
+            target_format="ipynb",
+            conversion_time=time.time() - start,
+            output_size=output_size,
+            input_size=input_size,
+            cell_count=cell_count,
+        )
+        return IntegrationResult.success_result(
+            (output_path, details),
+            message=f"Successfully converted {input_path} to notebook",
+        )
+    except Exception as e:
+        error_msg = (
+            f"Integration error: {str(e)}"
+            if isinstance(e, ZeoIntegrationError)
+            else f"Failed to convert to notebook: {str(e)}"
+        )
+        logger.warning(f"Notebook conversion failed: {str(e)}")
+        return IntegrationResult.error_result(error_msg)
+````````
+
+## Source: src/zeo_core/integrations/jupytext/parity.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/jupytext/parity.py)
+
+````````python
+"""Fail-closed semantic comparison for constrained notebook authoring."""
+
+import hashlib
+import importlib
+import json
+from pathlib import Path
+from typing import Any, Literal
+
+from pydantic import BaseModel
+
+from zeo_core.integrations.core.artifacts import NotebookCellFact
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.jupytext.operations.utils import detect_format
+
+
+class NotebookParityReceipt(BaseModel):
+    """Semantic equality excluding execution outputs and named tool version metadata."""
+
+    semantic_schema: Literal["zeocore.notebook-semantics.v1"] = (
+        "zeocore.notebook-semantics.v1"
+    )
+    equivalent: bool
+    source_digest: str
+    derived_digest: str
+    mismatch: str | None = None
+    normalizations: tuple[str, ...] = (
+        "jupytext.text_representation.jupytext_version",
+        "line endings CRLF to LF",
+        "execution counters and outputs excluded from semantic content",
+        "parser-generated IDs in text representations are not declared IDs",
+    )
+
+
+def _digest(value: object) -> str:
+    return hashlib.sha256(
+        json.dumps(
+            value, sort_keys=True, ensure_ascii=False, separators=(",", ":")
+        ).encode()
+    ).hexdigest()
+
+
+def notebook_semantics(
+    path: Path,
+) -> tuple[dict[str, Any], tuple[NotebookCellFact, ...]]:
+    """Parse declared IDs and retain every unknown metadata field."""
+    text = path.read_text(encoding="utf-8")
+    if not text.strip():
+        raise ValueError("EMPTY_INPUT")
+    if path.suffix == ".ipynb":
+        notebook = json.loads(text)
+    else:
+        jupytext = importlib.import_module("jupytext")
+        notebook = jupytext.reads(text, fmt=detect_format(text, str(path)))
+    cells = notebook.get("cells")
+    if not isinstance(cells, list):
+        raise ValueError("INVALID_NOTEBOOK")
+    if not cells:
+        raise ValueError("ZERO_CELLS")
+    metadata = json.loads(json.dumps(notebook.get("metadata", {})))
+    representation = metadata.get("jupytext", {}).get("text_representation", {})
+    representation.pop("jupytext_version", None)
+    facts: list[NotebookCellFact] = []
+    for index, cell in enumerate(cells):
+        if cell.get("cell_type") not in ("markdown", "code", "raw"):
+            raise ValueError("UNSUPPORTED_CELL_TYPE")
+        source = cell.get("source", "")
+        if isinstance(source, list):
+            source = "".join(source)
+        cell_metadata = cell.get("metadata", {})
+        # Jupytext assigns a fresh random id when parsing text. Only IDs stored
+        # in notebook JSON are declared nbformat IDs; text metadata remains exact.
+        cell_id = cell.get("id") if path.suffix == ".ipynb" else None
+        facts.append(
+            NotebookCellFact(
+                ordinal=index,
+                cell_type=cell["cell_type"],
+                cell_id=cell_id,
+                tags=tuple(cell_metadata.get("tags", [])),
+                source_sha256=hashlib.sha256(
+                    source.replace("\r\n", "\n").encode("utf-8")
+                ).hexdigest(),
+                metadata_sha256=_digest(cell_metadata),
+                attachments_sha256=_digest(cell.get("attachments", {})),
+            )
+        )
+    return {
+        "metadata": metadata,
+        "cells": [f.model_dump(mode="json") for f in facts],
+    }, tuple(facts)
+
+
+def compare_notebook_semantics(
+    source_path: str, derived_path: str
+) -> IntegrationResult[NotebookParityReceipt]:
+    """Compare semantic pairs, naming the first mismatch; never ignore unknown drift."""
+    try:
+        left, _ = notebook_semantics(Path(source_path))
+        right, _ = notebook_semantics(Path(derived_path))
+        mismatch = None
+        if left["metadata"] != right["metadata"]:
+            mismatch = "NOTEBOOK_METADATA"
+        elif len(left["cells"]) != len(right["cells"]):
+            mismatch = "CELL_COUNT"
+        else:
+            for index, (a, b) in enumerate(
+                zip(left["cells"], right["cells"], strict=True)
+            ):
+                for key in a:
+                    if a[key] != b[key]:
+                        mismatch = f"CELL_{index}:{key}"
+                        break
+                if mismatch:
+                    break
+        receipt = NotebookParityReceipt(
+            equivalent=mismatch is None,
+            source_digest=_digest(
+                {"schema": "zeocore.notebook-semantics.v1", "content": left}
+            ),
+            derived_digest=_digest(
+                {"schema": "zeocore.notebook-semantics.v1", "content": right}
+            ),
+            mismatch=mismatch,
+        )
+        return IntegrationResult(
+            success=receipt.equivalent, content=receipt, error=mismatch
+        )
+    except (
+        OSError,
+        ValueError,
+        TypeError,
+        KeyError,
+        AttributeError,
+        ImportError,
+    ) as exc:
+        # Never echo source contents or parser exceptions into a portable receipt.
+        code = (
+            str(exc)
+            if str(exc)
+            in {
+                "EMPTY_INPUT",
+                "ZERO_CELLS",
+                "UNSUPPORTED_CELL_TYPE",
+                "INVALID_NOTEBOOK",
+            }
+            else "PARITY_READ_FAILED"
+        )
+        return IntegrationResult.error_result(code)
+````````
+
+## Source: src/zeo_core/integrations/jupytext/protocols.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/jupytext/protocols.py)
+
+````````python
+"""
+Protocol definitions for the jupytext integration.
+
+This module defines protocol classes for notebook conversion services,
+ensuring proper typing throughout the codebase. All file path parameters
+and return types are represented as strings rather than pathlib.Path
+objects, matching the pandoc integration's convention.
+"""
+
+from collections.abc import Sequence
+from typing import Protocol, runtime_checkable
+
+from zeo_core.integrations.core.artifacts import (
+    ConversionBatchReceipt,
+    ConversionReceipt,
+    RequiredConversionTask,
+)
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.jupytext.models import ConversionTask
+from zeo_core.integrations.jupytext.parity import NotebookParityReceipt
+
+
+@runtime_checkable
+class NotebookConverterProtocol(Protocol):
+    """
+    Protocol for notebook converter implementations.
+    All file path parameters and return types are strings.
+    """
+
+    def convert_file(
+        self, input_path: str, output_path: str, output_format: str | None = None
+    ) -> IntegrationResult[str]:
+        """
+        Convert a file from one jupytext-supported format to another.
+
+        Args:
+            input_path: The absolute path to the input file (as a string).
+            output_path: The absolute path to the output file (as a string).
+            output_format: The target jupytext format id (e.g. "ipynb",
+                "py:percent"). Guessed from output_path's extension if None.
+
+        Returns:
+            IntegrationResult[str]: Result of the conversion, with the output file path.
+        """
+        ...
+
+    def validate_conversion(self, output_path: str, input_path: str) -> bool:
+        """
+        Validate the converted file.
+
+        Args:
+            output_path: The absolute path to the output file (as a string).
+            input_path: The absolute path to the input file (as a string).
+
+        Returns:
+            bool: True if validation passed, False otherwise.
+        """
+        ...
+
+
+@runtime_checkable
+class BatchConverterProtocol(Protocol):
+    """
+    Protocol for batch notebook conversion.
+    File path parameters and results are represented as strings.
+    """
+
+    def convert_batch(
+        self, tasks: Sequence[ConversionTask], output_dir: str | None = None
+    ) -> IntegrationResult[list[str]]:
+        """
+        Convert a batch of files.
+
+        Args:
+            tasks: A list of conversion tasks.
+            output_dir: A directory (absolute path as a string) where to save
+                        converted files or None to use each task's output
+                        configuration.
+
+        Returns:
+            IntegrationResult[list[str]]: Result of the batch conversion, with
+            a list of output file paths.
+        """
+        ...
+
+
+@runtime_checkable
+class JupytextConversionProtocol(Protocol):
+    """
+    Protocol for the main jupytext conversion _ops.
+    File path parameters and return types are represented as strings.
+    """
+
+    def script_to_notebook(
+        self, script_path: str, output_path: str | None = None
+    ) -> IntegrationResult[str]:
+        """
+        Convert a paired script/markdown file (.py, .md, ...) to a Jupyter
+        notebook (.ipynb).
+
+        Args:
+            script_path: The absolute path to the source script/markdown file.
+            output_path: Optional absolute path to save the .ipynb file.
+
+        Returns:
+            IntegrationResult[str]: Result of the conversion with the output file path.
+        """
+        ...
+
+    def notebook_to_script(
+        self,
+        notebook_path: str,
+        output_path: str | None = None,
+        script_format: str | None = None,
+    ) -> IntegrationResult[str]:
+        """
+        Convert a Jupyter notebook (.ipynb) to a paired script/markdown file.
+
+        Args:
+            notebook_path: The absolute path to the source .ipynb file.
+            output_path: Optional absolute path to save the script file.
+            script_format: Optional jupytext format id (e.g. "py:percent").
+                Defaults to the integration's configured default script format.
+
+        Returns:
+            IntegrationResult[str]: Result of the conversion with the output file path.
+        """
+        ...
+
+    def convert_directory(
+        self,
+        input_dir: str,
+        output_format: str,
+        output_dir: str | None = None,
+        pattern: str = "*",
+    ) -> IntegrationResult[list[str]]:
+        """
+        Convert all matching files in a directory.
+
+        Args:
+            input_dir: The absolute path to the directory containing files to
+                convert (as a string).
+            output_format: The target jupytext format id (e.g. "ipynb").
+            output_dir: Optional absolute path to the directory in which to
+                save converted files.
+            pattern: Glob pattern used to select input files.
+
+        Returns:
+            IntegrationResult[list[str]]: Result of the conversion with a list
+            of output file paths.
+        """
+        ...
+
+
+@runtime_checkable
+class JupytextReceiptProtocol(Protocol):
+    """Additive receipt surface; legacy path protocols remain unchanged."""
+
+    def script_to_notebook_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]: ...
+
+    def notebook_to_script_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        script_format: str = "md",
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]: ...
+
+    def convert_batch_strict(
+        self,
+        tasks: Sequence[RequiredConversionTask],
+        output_dir: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionBatchReceipt]: ...
+
+    def compare_notebook_semantics(
+        self,
+        source_path: str,
+        derived_path: str,
+    ) -> IntegrationResult[NotebookParityReceipt]: ...
+
+
+@runtime_checkable
+class NotebookReceiptConverterProtocol(Protocol):
+    """Receipt-bearing converter, separate from the legacy converter protocol."""
+
+    def convert_file_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        output_format: str | None = None,
+        *,
+        workspace_root: str,
+        absolute_paths: bool = False,
+    ) -> IntegrationResult[ConversionReceipt]: ...
+````````
+
+## Source: src/zeo_core/integrations/jupytext/service.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/jupytext/service.py)
+
+````````python
+"""Jupytext Integration Service
+
+This module provides the main integration service for jupytext notebook
+conversion. It handles initialization, configuration, and delegates
+conversion _ops to the ``NotebookConverter``. Structurally mirrors
+``zeo_core.integrations.pandoc.service.PandocIntegration``.
+"""
+
+import logging
+import os
+from collections.abc import Sequence
+from typing import Any
+
+from zeo_core.core.errors import ZeoConfigurationError, ZeoIntegrationError
+from zeo_core.core.fs.service import FileSystemService
+from zeo_core.core.logging import LOG_LEVELS, LogLevel
+from zeo_core.core.paths.service import PathService
+from zeo_core.integrations.core.artifacts import (
+    ConversionBatchReceipt,
+    ConversionReceipt,
+    RequiredConversionTask,
+)
+from zeo_core.integrations.core.base import BaseIntegrationService
+from zeo_core.integrations.core.protocols import ConfigProviderProtocol
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.jupytext.config import JupytextConfig, JupytextConfigProvider
+from zeo_core.integrations.jupytext.converter import NotebookConverter
+from zeo_core.integrations.jupytext.operations.utils import verify_jupytext
+from zeo_core.integrations.jupytext.parity import (
+    NotebookParityReceipt,
+    compare_notebook_semantics,
+)
+
+logger = logging.getLogger(__name__)
+
+
+class JupytextIntegration(BaseIntegrationService):
+    """Main integration service for jupytext notebook conversion.
+
+    Provides a high-level interface for converting between paired
+    jupytext script/markdown formats and Jupyter notebooks (``.ipynb``).
+    This is the concrete operation the org's own quackslides app hand-rolls
+    today via a direct ``jupytext``/``nbformat`` dependency
+    (``quackslides/notebook/converter.py``); this integration gives future
+    (and, potentially, migrated) consumers the same capability through
+    zeocore's integration surface instead.
+
+    Attributes:
+        converter: Notebook converter instance (available after initialization)
+        _config_loaded: Flag indicating if configuration was loaded successfully
+        _jupytext_version: Cached jupytext version string
+    """
+
+    def __init__(
+        self,
+        config_path: str | None = None,
+        output_dir: str | None = None,
+        config_provider: JupytextConfigProvider | None = None,
+        paths_service: PathService | None = None,
+        fs_service: FileSystemService | None = None,
+        log_level: int = LOG_LEVELS[LogLevel.INFO],
+    ) -> None:
+        """Initialize the jupytext integration service.
+
+        Args:
+            config_path: Optional path to configuration file
+            output_dir: Optional output directory override
+            config_provider: Optional custom config provider
+            paths_service: Optional paths service instance
+            fs_service: Optional filesystem service instance
+            log_level: Logging level
+        """
+        if config_provider is None:
+            config_provider = JupytextConfigProvider(log_level=log_level)
+
+        super().__init__(
+            config_provider=config_provider,
+            auth_provider=None,
+            config=None,
+            config_path=config_path,
+            log_level=log_level,
+        )
+
+        self.paths_service = paths_service or PathService()
+
+        # Use /tmp as fallback base_dir to avoid issues when cwd is deleted
+        # (common in tests) -- same precedent as PandocIntegration.__init__.
+        try:
+            self.fs_service = fs_service or FileSystemService()
+        except FileNotFoundError, OSError:
+            import tempfile
+
+            self.fs_service = fs_service or FileSystemService(
+                base_dir=tempfile.gettempdir()
+            )
+
+        self._init_output_dir = output_dir
+        self._config_path = config_path
+
+        self.converter: NotebookConverter | None = None
+        self._config_loaded = False
+        self._jupytext_version: str | None = None
+
+    @property
+    def name(self) -> str:
+        """Name of the integration."""
+        return "Jupytext"
+
+    @property
+    def version(self) -> str:
+        """Version of the integration."""
+        return "1.0.0"
+
+    def _ensure_initialized(self) -> IntegrationResult | None:
+        """Ensure the integration is initialized.
+
+        Returns:
+            IntegrationResult error if not initialized, None if initialized
+        """
+        if not self._initialized:
+            logger.error("Jupytext integration is not initialized")
+            not_initialized_msg = (
+                "Jupytext integration is not initialized. Call initialize() first."
+            )
+            return IntegrationResult.error_result(
+                error=not_initialized_msg,
+                message=not_initialized_msg,
+            )
+        return None
+
+    def _resolve_path_str(self, path: str) -> str:
+        """Resolve a path to the project root, falling back to the original string.
+
+        Args:
+            path: Path to resolve.
+
+        Returns:
+            str: The resolved path as a string, or the original `path` unchanged.
+        """
+        result = self.paths_service.resolve_project_path(path)
+        if result.success and result.path is not None:
+            return str(result.path)
+        return path
+
+    def _default_output_path(self, input_path: str, extension: str) -> str:
+        """Synthesize an output path when the caller did not supply one.
+
+        Same directory and base filename as `input_path`, with `extension`
+        (e.g. ".ipynb", ".py") swapped in.
+
+        Args:
+            input_path: Resolved path to the source file.
+            extension: Target extension, including the leading dot.
+
+        Returns:
+            str: The synthesized output path.
+        """
+        directory = os.path.dirname(input_path)
+        name, _ = os.path.splitext(os.path.basename(input_path))
+        return os.path.join(directory, name + extension)
+
+    def _require_config_provider(self) -> ConfigProviderProtocol:
+        """Return `self.config_provider`, narrowed to non-None.
+
+        `__init__` always sets a concrete `JupytextConfigProvider` (never
+        `None`) -- the base class types `config_provider` nullable for the
+        general integration case. Raises if that invariant is ever violated
+        (defensive, not expected).
+        """
+        if self.config_provider is None:
+            raise ZeoIntegrationError(
+                "JupytextIntegration.config_provider is unexpectedly None"
+            )
+        return self.config_provider
+
+    def _load_config_dict(self) -> dict[str, Any]:
+        """Load the raw jupytext config dict from the config provider.
+
+        No config file present is the common case for this integration --
+        jupytext is a pure-Python library with no external binary to gate on
+        (unlike pandoc, whose own step 1 fails first in that scenario and
+        never reaches this point) -- so a missing config file falls back to
+        an empty dict (later validated into `JupytextConfig()`'s defaults)
+        rather than raising. A real, present-but-invalid config file still
+        surfaces via `JupytextConfig(**config_dict)` validation downstream.
+
+        Returns:
+            dict[str, Any]: Raw config data (possibly empty).
+        """
+        config_provider = self._require_config_provider()
+        try:
+            config_result = config_provider.load_config(config_path=self._config_path)
+        except ZeoConfigurationError as e:
+            logger.info(f"No config file found, using defaults: {e}")
+            return {}
+
+        if not config_result.success:
+            logger.warning(f"Failed to load config: {config_result.error}")
+            return {}
+        return config_result.content or {}
+
+    def _initialize_config(self) -> IntegrationResult | None:
+        """Step 2 of initialize(): load, override, and validate configuration.
+
+        Returns:
+            IntegrationResult error if configuration is invalid, None on success.
+        """
+        try:
+            config_dict = self._load_config_dict()
+
+            if self._init_output_dir:
+                config_dict["output_dir"] = self._init_output_dir
+
+            notebook_config = JupytextConfig(**config_dict)
+            self._config_loaded = True
+
+            # Base class types this dict[str, Any] | None for the general
+            # integration case; this subclass deliberately stores the
+            # validated JupytextConfig object instead (same pattern as
+            # PandocIntegration.initialize()).
+            self.config = notebook_config  # type: ignore[assignment]
+            return None
+        except Exception as e:
+            error_msg = f"Invalid configuration: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+    def initialize(self) -> IntegrationResult:
+        """Initialize the jupytext integration.
+
+        This method:
+        1. Verifies jupytext is available
+        2. Loads and validates jupytext-specific configuration
+        3. Creates output directory if needed
+        4. Initializes the notebook converter
+
+        Returns:
+            IntegrationResult with success status and any error messages
+        """
+        # 1. Verify jupytext availability
+        try:
+            jupytext_version = verify_jupytext()
+            self._jupytext_version = jupytext_version
+            logger.info(f"jupytext version {jupytext_version} detected")
+        except Exception as e:
+            error_msg = f"jupytext not available: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+        # 2. Load configuration
+        config_error = self._initialize_config()
+        if config_error:
+            return config_error
+        if not isinstance(self.config, JupytextConfig):
+            # Defensive: _initialize_config() only returns None (success) after
+            # setting self.config to a validated JupytextConfig; this narrows
+            # that invariant for mypy without an assert-as-control-flow.
+            error_msg = (
+                "JupytextIntegration.config is unexpectedly not a JupytextConfig"
+            )
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+        notebook_config: JupytextConfig = self.config
+
+        # 3. Setup file system (output directory)
+        try:
+            output_dir = notebook_config.output_dir
+            if output_dir:
+                expanded_dir_result = self.fs_service.expand_user_vars(output_dir)
+
+                if expanded_dir_result.success and expanded_dir_result.data:
+                    expanded_dir = expanded_dir_result.data
+                else:
+                    expanded_dir = output_dir
+
+                create_result = self.fs_service.create_directory(expanded_dir)
+                if not create_result.success:
+                    error_msg = (
+                        f"Failed to create output directory: {create_result.error}"
+                    )
+                    logger.error(error_msg)
+                    self._initialized = False
+                    return IntegrationResult.error_result(
+                        error=error_msg, message=error_msg
+                    )
+
+                logger.info(f"Output directory ready: {expanded_dir}")
+
+        except Exception as e:
+            error_msg = f"File system initialization failed: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+        # 4. Initialize converter
+        try:
+            self.converter = NotebookConverter(config=notebook_config)
+
+            self._initialized = True
+            logger.info("Jupytext integration initialized successfully")
+
+            return IntegrationResult(
+                success=True,
+                message="Jupytext integration initialized successfully",
+                content={"version": jupytext_version},
+            )
+        except Exception as e:
+            error_msg = f"Failed to initialize converter: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+    def is_available(self) -> bool:
+        """Check if the jupytext integration is available.
+
+        Returns:
+            True if available, False otherwise
+        """
+        return self._initialized and self.converter is not None
+
+    def get_jupytext_version(self) -> str | None:
+        """Get the version of jupytext being used.
+
+        Returns:
+            jupytext version string, or None if not initialized
+        """
+        return self._jupytext_version
+
+    def is_jupytext_available(self) -> bool:
+        """Check if jupytext is available on the system.
+
+        Returns:
+            True if jupytext is available, False otherwise
+        """
+        try:
+            version = verify_jupytext()
+            if not self._jupytext_version:
+                self._jupytext_version = version
+            return True
+        except Exception:
+            return False
+
+    def convert_batch_strict(
+        self,
+        tasks: Sequence[RequiredConversionTask],
+        output_dir: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionBatchReceipt]:
+        """Promote only a complete required set through the supported service."""
+        if not self._initialized or self.converter is None:
+            return IntegrationResult.error_result("NOT_INITIALIZED")
+        return self.converter.convert_batch_strict(
+            tasks,
+            output_dir,
+            workspace_root=workspace_root,
+        )
+
+    def compare_notebook_semantics(
+        self,
+        source_path: str,
+        derived_path: str,
+    ) -> IntegrationResult[NotebookParityReceipt]:
+        """Compare diagnostic text pairs or notebook pairs without executing cells."""
+        return compare_notebook_semantics(source_path, derived_path)
+
+    def script_to_notebook_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]:
+        """Convert to a new notebook with portable provenance."""
+        if not self._initialized or self.converter is None:
+            return IntegrationResult.error_result("NOT_INITIALIZED")
+        return self.converter.convert_file_with_receipt(
+            input_path,
+            output_path,
+            "ipynb",
+            workspace_root=workspace_root,
+        )
+
+    def notebook_to_script_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        script_format: str = "md",
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]:
+        """Convert to a new diagnostic text artifact with portable provenance."""
+        if not self._initialized or self.converter is None:
+            return IntegrationResult.error_result("NOT_INITIALIZED")
+        return self.converter.convert_file_with_receipt(
+            input_path,
+            output_path,
+            script_format,
+            workspace_root=workspace_root,
+        )
+
+    def script_to_notebook(
+        self,
+        input_path: str,
+        output_path: str | None = None,
+    ) -> IntegrationResult:
+        """Convert a paired script/markdown file to a Jupyter notebook.
+
+        This is the exact operation quackslides needs today: percent-format
+        ``.py`` in, ``.ipynb`` out.
+
+        Args:
+            input_path: Path to input script/markdown file
+            output_path: Optional output path for the .ipynb file
+
+        Returns:
+            IntegrationResult with output path or error
+        """
+        init_error = self._ensure_initialized()
+        if init_error:
+            return init_error
+
+        try:
+            input_path = self._resolve_path_str(input_path)
+            if output_path:
+                output_path = self._resolve_path_str(output_path)
+            else:
+                output_path = self._default_output_path(input_path, ".ipynb")
+
+            if self.converter is None:
+                raise ZeoIntegrationError(
+                    "JupytextIntegration.converter is unexpectedly None after "
+                    "_ensure_initialized() passed"
+                )
+            return self.converter.convert_file(input_path, output_path, "ipynb")
+
+        except Exception as e:
+            error_msg = f"Script to notebook conversion failed: {str(e)}"
+            logger.error(error_msg)
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+    def notebook_to_script(
+        self,
+        input_path: str,
+        output_path: str | None = None,
+        script_format: str | None = None,
+    ) -> IntegrationResult:
+        """Convert a Jupyter notebook to a paired script/markdown file.
+
+        Args:
+            input_path: Path to input .ipynb file
+            output_path: Optional output path for the script/markdown file
+            script_format: Optional jupytext format id (defaults to the
+                configured default_script_format)
+
+        Returns:
+            IntegrationResult with output path or error
+        """
+        init_error = self._ensure_initialized()
+        if init_error:
+            return init_error
+
+        try:
+            input_path = self._resolve_path_str(input_path)
+            fmt = script_format or (
+                self.converter.config.default_script_format
+                if self.converter
+                else "py:percent"
+            )
+            extension = ".md" if fmt.startswith("md") else ".py"
+
+            if output_path:
+                output_path = self._resolve_path_str(output_path)
+            else:
+                output_path = self._default_output_path(input_path, extension)
+
+            if self.converter is None:
+                raise ZeoIntegrationError(
+                    "JupytextIntegration.converter is unexpectedly None after "
+                    "_ensure_initialized() passed"
+                )
+            return self.converter.convert_file(input_path, output_path, fmt)
+
+        except Exception as e:
+            error_msg = f"Notebook to script conversion failed: {str(e)}"
+            logger.error(error_msg)
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+    def _verify_convert_directory(self, input_dir: str) -> IntegrationResult | None:
+        """Verify that the input directory exists and is a directory."""
+        dir_info = self.fs_service.get_file_info(input_dir)
+        if not dir_info.success or not dir_info.exists:
+            return IntegrationResult.error_result(
+                error=f"Input directory not found: {input_dir}",
+                message=f"Input directory not found: {input_dir}",
+            )
+        if not dir_info.is_dir:
+            return IntegrationResult.error_result(
+                error=f"Path is not a directory: {input_dir}",
+                message=f"Path is not a directory: {input_dir}",
+            )
+        return None
+
+    def _build_conversion_tasks(
+        self, input_files: list[str], output_format: str
+    ) -> list[Any]:
+        """Build ConversionTask objects for each discovered input file."""
+        from zeo_core.integrations.jupytext.models import ConversionTask
+        from zeo_core.integrations.jupytext.operations import get_file_info
+
+        tasks = []
+        for file_path in input_files:
+            try:
+                file_info = get_file_info(file_path)
+                tasks.append(
+                    ConversionTask(
+                        source=file_info,
+                        target_format=output_format,
+                        output_path=None,
+                    )
+                )
+            except Exception as e:
+                logger.warning(f"Failed to create task for {file_path}: {e}")
+                continue
+        return tasks
+
+    def convert_directory(
+        self,
+        input_dir: str,
+        output_format: str,
+        output_dir: str | None = None,
+        pattern: str = "*",
+    ) -> IntegrationResult:
+        """Convert all matching files in a directory.
+
+        Args:
+            input_dir: Directory containing input files
+            output_format: Target jupytext format id (e.g. "ipynb")
+            output_dir: Optional output directory (uses config default if not provided)
+            pattern: File pattern to match (default: "*")
+
+        Returns:
+            IntegrationResult with list of output paths or error
+        """
+        init_error = self._ensure_initialized()
+        if init_error:
+            return init_error
+
+        try:
+            input_dir = self._resolve_path_str(input_dir)
+            if output_dir:
+                output_dir = self._resolve_path_str(output_dir)
+
+            verify_error = self._verify_convert_directory(input_dir)
+            if verify_error:
+                return verify_error
+
+            find_result = self.fs_service.find_files(path=input_dir, pattern=pattern)
+            if not find_result.success:
+                return IntegrationResult.error_result(
+                    error=f"Failed to find files: {find_result.error}",
+                    message=f"Failed to find files: {find_result.error}",
+                )
+
+            input_files = [str(p) for p in (find_result.files or [])]
+            if not input_files:
+                return IntegrationResult(
+                    success=True, message="No files found matching pattern", content=[]
+                )
+
+            tasks = self._build_conversion_tasks(input_files, output_format)
+            if not tasks:
+                return IntegrationResult.error_result(
+                    error="No valid conversion tasks could be created",
+                    message="No valid conversion tasks could be created",
+                )
+
+            if self.converter is None:
+                raise ZeoIntegrationError(
+                    "JupytextIntegration.converter is unexpectedly None after "
+                    "_ensure_initialized() passed"
+                )
+            return self.converter.convert_batch(tasks=tasks, output_dir=output_dir)
+
+        except Exception as e:
+            error_msg = f"Directory conversion failed: {str(e)}"
+            logger.error(error_msg)
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+
+# Factory function for creating integration instance
+def create_integration(**kwargs: Any) -> JupytextIntegration:  # noqa: ANN401 -- forwarded verbatim to JupytextIntegration.__init__
+    """Create a new jupytext integration instance.
+
+    Args:
+        **kwargs: Arguments to pass to JupytextIntegration constructor
+
+    Returns:
+        Configured JupytextIntegration instance
+    """
+    return JupytextIntegration(**kwargs)
+````````
+
+## Source: src/zeo_core/integrations/notebook/__init__.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/notebook/__init__.py)
+
+````````python
+"""Optional fresh-kernel execution for trusted course notebooks."""
+
+from zeo_core.integrations.notebook.identity import (
+    environment_identity as get_notebook_environment_identity,
+)
+from zeo_core.integrations.notebook.models import (
+    NotebookExecutionReceipt,
+    NotebookExecutionRequest,
+)
+from zeo_core.integrations.notebook.service import execute_notebook
+
+__all__ = [
+    "NotebookExecutionReceipt",
+    "NotebookExecutionRequest",
+    "execute_notebook",
+    "get_notebook_environment_identity",
+]
+````````
+
+## Source: src/zeo_core/integrations/notebook/bounded_client.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/notebook/bounded_client.py)
+
+````````python
+"""Worker-only nbclient specialization: bounded capture and explicit accounting."""
+
+import json
+from pathlib import Path
+from typing import Any
+
+from nbclient import NotebookClient
+from nbformat import NotebookNode
+
+
+class OutputLimitError(RuntimeError):
+    """Captured output exceeded the declared limit."""
+
+
+class BoundedNotebookClient(NotebookClient):
+    """Bound retained output and persist progress for parent deadlines."""
+
+    def __init__(
+        self,
+        nb: NotebookNode,
+        *,
+        output_limit: int,
+        progress: Path,
+        **kwargs: Any,  # noqa: ANN401 -- nbclient forwards trait configuration
+    ) -> None:
+        super().__init__(nb, **kwargs)
+        self.output_limit = output_limit
+        self.progress = progress
+        self.observations: dict[str, Any] = {
+            "code_cells_attempted": 0,
+            "code_cells_completed": 0,
+            "code_cells_failed": 0,
+            "captured_output_bytes": 0,
+        }
+
+    def save_progress(self) -> None:
+        """Atomic diagnostics; the parent never reads half-written progress."""
+        pending = self.progress.with_suffix(".pending")
+        pending.write_text(json.dumps(self.observations))
+        pending.replace(self.progress)
+
+    async def async_execute_cell(
+        self,
+        cell: NotebookNode,
+        cell_index: int,
+        execution_count: int | None = None,
+        store_history: bool = True,
+    ) -> NotebookNode:
+        tracked = (
+            cell.cell_type == "code"
+            and bool(cell.source.strip())
+            and "no-execute" not in cell.metadata.get("tags", [])
+        )
+        if tracked:
+            self.observations["code_cells_attempted"] += 1
+            self.observations["active_cell_id"] = cell.get("id")
+            self.save_progress()
+        try:
+            result = await super().async_execute_cell(
+                cell, cell_index, execution_count, store_history
+            )
+        except Exception:
+            if tracked:
+                self.observations["code_cells_failed"] += 1
+                self.save_progress()
+            raise
+        if tracked:
+            self.observations["code_cells_completed"] += 1
+            self.observations.pop("active_cell_id", None)
+            self.save_progress()
+        return result
+
+    def process_message(
+        self, msg: dict[str, Any], cell: NotebookNode, cell_index: int
+    ) -> NotebookNode | None:
+        if msg["msg_type"] in {
+            "stream",
+            "display_data",
+            "execute_result",
+            "update_display_data",
+            "error",
+            "comm_open",
+            "comm_msg",
+            "comm_close",
+        }:
+            size = len(json.dumps(msg["content"], ensure_ascii=False).encode())
+            size += sum(len(buffer) for buffer in msg.get("buffers", []))
+            if self.observations["captured_output_bytes"] + size > self.output_limit:
+                self.save_progress()
+                raise OutputLimitError("OUTPUT_LIMIT")
+            self.observations["captured_output_bytes"] += size
+        return super().process_message(msg, cell, cell_index)
+````````
+
+## Source: src/zeo_core/integrations/notebook/identity.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/notebook/identity.py)
+
+````````python
+"""Resolved Python/kernel identity, without ambient kernelspec discovery."""
+
+import hashlib
+import json
+import sys
+from importlib.metadata import distributions
+from pathlib import Path
+
+
+def environment_identity() -> dict[str, str]:
+    """Hash the actual interpreter and installed distribution inventory."""
+    inventory = sorted((d.metadata["Name"].lower(), d.version) for d in distributions())
+    with Path(sys.executable).open("rb") as handle:
+        executable_hash = hashlib.file_digest(handle, "sha256").hexdigest()
+    return {
+        "executable_sha256": executable_hash,
+        "environment_sha256": hashlib.sha256(
+            json.dumps(
+                {
+                    "distributions": inventory,
+                    "executable_sha256": executable_hash,
+                    "python": sys.version,
+                },
+                sort_keys=True,
+            ).encode()
+        ).hexdigest(),
+        "environment_identity_schema": "python-environment-v1",
+    }
+
+
+def resolved_identity(spec: Path, *, absolute_paths: bool = False) -> dict[str, str]:
+    """Local paths are explicit opt-in; the managed location is otherwise logical."""
+    result = environment_identity()
+    result.update(
+        kernelspec_sha256=hashlib.sha256(spec.read_bytes()).hexdigest(),
+        kernelspec_location="managed/data/kernels/python3/kernel.json",
+    )
+    if absolute_paths:
+        result.update(
+            executable_path=str(Path(sys.executable).resolve()),
+            kernelspec_path=str(spec),
+        )
+    return result
+````````
+
+## Source: src/zeo_core/integrations/notebook/models.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/notebook/models.py)
+
+````````python
+"""Execution requests and secret-free operational receipts."""
+
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from zeo_core.integrations.core.artifacts import ArtifactFact
+
+
+class NotebookExecutionRequest(BaseModel):
+    """Explicit paths and deadlines. This is trusted execution, not an OS sandbox."""
+
+    model_config = ConfigDict(extra="forbid")
+    source_path: str
+    output_path: str
+    workspace_root: str
+    working_directory: str
+    kernel_name: str = "python3"
+    timeout_seconds: float = Field(default=120, gt=0)
+    cell_timeout_seconds: int = Field(default=30, gt=0)
+    startup_timeout_seconds: int = Field(default=30, gt=0)
+    cleanup_timeout_seconds: float = Field(default=5, gt=0, le=30)
+    max_output_bytes: int = Field(default=10 * 1024 * 1024, gt=0)
+    max_code_cells: int = Field(default=1000, gt=0)
+    max_worker_memory_bytes: int = Field(default=512 * 1024 * 1024, gt=0)
+    environment_lock_path: str | None = None
+    expected_environment_sha256: str | None = None
+    absolute_provenance_paths: bool = False
+    require_code_cells: bool = True
+    allow_errors: Literal[False] = False
+    environment_allowlist: tuple[str, ...] = ()
+
+
+class NotebookExecutionReceipt(BaseModel):
+    """No notebook source, outputs, credentials or raw exception text."""
+
+    source: ArtifactFact
+    executed_output: ArtifactFact | None = None
+    kernel_name: str
+    python_version: str | None = None
+    executor_version: str
+    code_cells_total: int
+    code_cells_attempted: int = 0
+    code_cells_completed: int = 0
+    code_cells_failed: int = 0
+    code_cells_executed: int = 0
+    captured_output_bytes: int = 0
+    output_limit_bytes: int = 0
+    cleanup_timeout_seconds: float = 5
+    kernel_identity: dict[str, str] = Field(default_factory=dict)
+    environment_lock: ArtifactFact | None = None
+    complete_descendant_cleanup: Literal["UNAVAILABLE"] = "UNAVAILABLE"
+    cleanup_scope: Literal["OBSERVED_IDENTITIES_AND_SESSIONS"] = (
+        "OBSERVED_IDENTITIES_AND_SESSIONS"
+    )
+    code_cells_skipped: int = 0
+    failed_cell_id: str | None = None
+    failure_kind: str | None = None
+    sanitized_error: str | None = None
+    status: Literal["SUCCEEDED", "FAILED", "TIMED_OUT", "KERNEL_UNAVAILABLE"] = "FAILED"
+    cleanup: Literal["SUCCEEDED", "FAILED", "NOT_STARTED"] = "NOT_STARTED"
+    process_isolation: Literal["UNAVAILABLE"] = "UNAVAILABLE"
+    network_isolation: Literal["UNAVAILABLE"] = "UNAVAILABLE"
+````````
+
+## Source: src/zeo_core/integrations/notebook/processes.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/notebook/processes.py)
+
+````````python
+"""Bounded cleanup of the worker and its observed kernel/process descendants."""
+
+import importlib
+import os
+import signal
+import subprocess
+import time
+from typing import Any
+
+
+class ProcessTracker:
+    """Track process identity, including descendants before their parent exits."""
+
+    def __init__(self, process: subprocess.Popen) -> None:
+        self.process = process
+        self.psutil = importlib.import_module("psutil")
+        self.observed: dict[int, Any] = {}
+        self.groups: set[int] = set()
+
+    def observe(self) -> None:
+        """Remember descendants while the worker is still alive."""
+        try:
+            parent = self.psutil.Process(self.process.pid)
+            for child in [parent, *parent.children(recursive=True)]:
+                self.observed.setdefault(child.pid, child)
+                if os.name == "posix":
+                    group = os.getpgid(child.pid)
+                    if group != os.getpgrp():
+                        self.groups.add(group)
+        except self.psutil.Error, ProcessLookupError:
+            return
+
+    def _freeze(self) -> None:
+        """Prevent ordinary descendants spawning during the final cleanup scan."""
+        # Stop spawning before taking the final descendant snapshots. Kernels
+        # own a separate session, so freezing only the worker is insufficient.
+        for _ in range(3):
+            self.observe()
+            for group in self.groups:
+                try:
+                    os.killpg(group, signal.SIGSTOP)
+                except ProcessLookupError:
+                    pass
+        self.observe()
+
+    def worker_memory(self) -> int:
+        """A polled RSS fuse; this is not an OS-enforced peak-memory limit."""
+        try:
+            return int(self.psutil.Process(self.process.pid).memory_info().rss)
+        except self.psutil.Error:
+            return 0
+
+    def cleanup(self, timeout: float = 5) -> bool:
+        """Kill known sessions and reap our worker on every exit path."""
+        deadline = time.monotonic() + timeout
+        self._freeze()
+        for group in self.groups:
+            try:
+                os.killpg(group, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
+        for process in self.observed.values():
+            try:
+                process.kill()
+            except self.psutil.NoSuchProcess:
+                pass
+        self.process.kill()
+        try:
+            self.process.wait(timeout=max(0.001, deadline - time.monotonic()))
+        except subprocess.TimeoutExpired:
+            return False
+        return self._wait_for_descendants(deadline)
+
+    def _wait_for_descendants(self, deadline: float) -> bool:
+        """Observe termination within the remaining cleanup allowance."""
+        while time.monotonic() < deadline:
+            alive = []
+            for process in self.observed.values():
+                try:
+                    if (
+                        process.is_running()
+                        and process.status() != self.psutil.STATUS_ZOMBIE
+                    ):
+                        alive.append(process)
+                except self.psutil.NoSuchProcess:
+                    pass
+            if not alive:
+                return True
+            time.sleep(0.01)
+        return False
+````````
+
+## Source: src/zeo_core/integrations/notebook/service.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/notebook/service.py)
+
+````````python
+"""Parent-enforced deadlines and separately promoted execution output."""
+
+import importlib.util
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+import time
+from importlib.metadata import version
+from pathlib import Path
+from typing import Any
+
+from zeo_core.integrations.core.artifacts import artifact_fact, validate_output
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.notebook.identity import resolved_identity
+from zeo_core.integrations.notebook.models import (
+    NotebookExecutionReceipt,
+    NotebookExecutionRequest,
+)
+from zeo_core.integrations.notebook.processes import ProcessTracker
+
+
+def _environment(home: Path, allowlist: tuple[str, ...]) -> dict[str, str]:
+    env = {
+        "PATH": os.defpath,
+        "HOME": str(home),
+        "JUPYTER_CONFIG_DIR": str(home / "config"),
+        "JUPYTER_DATA_DIR": str(home / "data"),
+        "JUPYTER_RUNTIME_DIR": str(home / "runtime"),
+        "IPYTHONDIR": str(home / "ipython"),
+        "XDG_CONFIG_HOME": str(home / "config"),
+        "XDG_DATA_HOME": str(home / "data"),
+        "XDG_CACHE_HOME": str(home / "cache"),
+        "PYTHONNOUSERSITE": "1",
+    }
+    for key in allowlist:
+        if not re.fullmatch(r"(LANG|LC_ALL|TZ|COURSE_[A-Z0-9_]+)", key) or re.search(
+            r"SECRET|TOKEN|PASSWORD|KEY|CREDENTIAL|PROXY", key
+        ):
+            raise ValueError("UNSAFE_ENVIRONMENT_ALLOWLIST")
+        if key in os.environ:
+            env[key] = os.environ[key]
+    return env
+
+
+def _kernel(home: Path) -> None:
+    directory = home / "data" / "kernels" / "python3"
+    directory.mkdir(parents=True)
+    (directory / "kernel.json").write_text(
+        json.dumps(
+            {
+                "argv": [
+                    sys.executable,
+                    "-I",
+                    "-m",
+                    "ipykernel_launcher",
+                    "-f",
+                    "{connection_file}",
+                ],
+                "display_name": "ZeoCore Python",
+                "language": "python",
+                "env": {},
+            }
+        )
+    )
+
+
+def _paths(request: NotebookExecutionRequest) -> tuple[Path, Path, Path, Path]:
+    root = Path(request.workspace_root).resolve(strict=True)
+    values = [
+        Path(p)
+        for p in (
+            request.source_path,
+            request.output_path,
+            request.working_directory,
+        )
+    ]
+    source, output, cwd = [p if p.is_absolute() else root / p for p in values]
+    validate_output(source, output, root)
+    cwd.resolve(strict=True).relative_to(root)
+    if not cwd.is_dir():
+        raise ValueError("INVALID_WORKING_DIRECTORY")
+    return source, output, cwd, root
+
+
+def _run_worker(
+    request: NotebookExecutionRequest,
+    source: Path,
+    cwd: Path,
+    temp: Path,
+) -> tuple[dict[str, Any], bool]:
+    env = _environment(temp, request.environment_allowlist)
+    _kernel(temp)
+    identity = resolved_identity(
+        temp / "data/kernels/python3/kernel.json",
+        absolute_paths=request.absolute_provenance_paths,
+    )
+    if request.expected_environment_sha256 is not None and (
+        identity["environment_sha256"] != request.expected_environment_sha256
+    ):
+        return {
+            "status": "FAILED",
+            "failure_kind": "ENVIRONMENT_MISMATCH",
+            "kernel_identity": identity,
+        }, True
+    result_path, executed = temp / "result.json", temp / "executed.ipynb"
+    payload = request.model_dump()
+    payload.update(
+        source_path=str(source),
+        working_directory=str(cwd),
+        result_path=str(result_path),
+        executed_path=str(executed),
+    )
+    request_path = temp / "request.json"
+    request_path.write_text(json.dumps(payload))
+    process = subprocess.Popen(  # noqa: S603 -- fixed installed worker, no shell
+        [
+            sys.executable,
+            "-I",
+            "-m",
+            "zeo_core.integrations.notebook.worker",
+            str(request_path),
+        ],
+        env=env,
+        cwd=cwd,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+    tracker = ProcessTracker(process)
+    result: dict[str, Any] = {"status": "FAILED", "failure_kind": "WORKER_FAILED"}
+    deadline = time.monotonic() + request.timeout_seconds
+    try:
+        while process.poll() is None:
+            tracker.observe()
+            if tracker.worker_memory() > request.max_worker_memory_bytes:
+                result = {"status": "FAILED", "failure_kind": "WORKER_MEMORY_LIMIT"}
+                break
+            if result_path.exists():
+                result = json.loads(result_path.read_text())
+                break
+            if time.monotonic() >= deadline:
+                result = {"status": "TIMED_OUT", "failure_kind": "WHOLE_RUN_TIMEOUT"}
+                break
+            time.sleep(0.01)
+    finally:
+        cleaned = tracker.cleanup(request.cleanup_timeout_seconds)
+        if process.stdin:
+            process.stdin.close()
+    progress = temp / "progress.json"
+    if progress.exists():
+        observations = json.loads(progress.read_text())
+        for name in (
+            "code_cells_attempted",
+            "code_cells_completed",
+            "code_cells_failed",
+            "captured_output_bytes",
+        ):
+            result.setdefault(name, observations.get(name, 0))
+        result.setdefault("failed_cell_id", observations.get("active_cell_id"))
+    result["kernel_identity"] = identity
+    return result, cleaned
+
+
+def _inventory(source: Path) -> tuple[int, int]:
+    text = source.read_text()
+    if not text.strip():
+        raise ValueError("EMPTY_INPUT")
+    notebook = json.loads(text)
+    cells = notebook.get("cells", [])
+    if not cells:
+        raise ValueError("ZERO_CELLS")
+    if any(c.get("cell_type") not in ("code", "markdown", "raw") for c in cells):
+        raise ValueError("UNSUPPORTED_CELL_TYPE")
+    code = [c for c in cells if c["cell_type"] == "code"]
+    if not code:
+        raise ValueError("NO_CODE_CELLS")
+    skipped = sum("no-execute" in c.get("metadata", {}).get("tags", []) for c in code)
+    if len(code) == skipped:
+        raise ValueError("NO_EXECUTABLE_CODE")
+    return len(code), skipped
+
+
+def _accounting(receipt: NotebookExecutionReceipt, result: dict[str, Any]) -> None:
+    """Timeout and crash leave attempted cells failed, never completed."""
+    for name in (
+        "code_cells_attempted",
+        "code_cells_completed",
+        "code_cells_failed",
+        "captured_output_bytes",
+    ):
+        setattr(receipt, name, result.get(name, 0))
+    if result["status"] != "SUCCEEDED":
+        receipt.code_cells_failed = max(
+            receipt.code_cells_failed,
+            receipt.code_cells_attempted - receipt.code_cells_completed,
+        )
+
+
+def execute_notebook(
+    request: NotebookExecutionRequest,
+) -> IntegrationResult[NotebookExecutionReceipt]:
+    """Execute trusted course code with a fresh Python kernel and bounded cleanup."""
+    if os.name != "posix":
+        return IntegrationResult.error_result("PROCESS_CLEANUP_UNAVAILABLE")
+    if any(
+        importlib.util.find_spec(name) is None
+        for name in ("nbclient", "ipykernel", "psutil")
+    ):
+        return IntegrationResult.error_result("NOTEBOOK_EXTRA_UNAVAILABLE")
+    try:
+        source, output, cwd, root = _paths(request)
+        _environment(root, request.environment_allowlist)  # validate before writes
+        total, skipped = _inventory(source)
+        if total > request.max_code_cells:
+            raise ValueError("CODE_CELL_LIMIT")
+        lock = None
+        if request.environment_lock_path is not None:
+            lock_path = Path(request.environment_lock_path)
+            lock = artifact_fact(
+                lock_path if lock_path.is_absolute() else root / lock_path, "lock", root
+            )
+        receipt = NotebookExecutionReceipt(
+            source=artifact_fact(source, "ipynb", root),
+            kernel_name=request.kernel_name,
+            executor_version=version("nbclient"),
+            code_cells_total=total,
+            code_cells_skipped=skipped,
+            environment_lock=lock,
+            output_limit_bytes=request.max_output_bytes,
+            cleanup_timeout_seconds=request.cleanup_timeout_seconds,
+        )
+        with tempfile.TemporaryDirectory(prefix=".execution-", dir=root) as temporary:
+            temp = Path(temporary)
+            result, cleaned = _run_worker(request, source, cwd, temp)
+            _accounting(receipt, result)
+            receipt.kernel_identity = result.get("kernel_identity", {})
+            receipt.cleanup = "SUCCEEDED" if cleaned else "FAILED"
+            receipt.status = result["status"]
+            receipt.failure_kind = result.get("failure_kind")
+            receipt.sanitized_error = receipt.failure_kind
+            receipt.code_cells_executed = result.get("code_cells_executed", 0)
+            receipt.failed_cell_id = result.get("failed_cell_id")
+            receipt.python_version = result.get("python_version")
+            if not cleaned:
+                receipt.status, receipt.failure_kind = "FAILED", "CLEANUP_FAILED"
+            if receipt.status == "SUCCEEDED":
+                if artifact_fact(source, "ipynb", root).sha256 != receipt.source.sha256:
+                    receipt.status, receipt.failure_kind = "FAILED", "SOURCE_CHANGED"
+                else:
+                    staged = temp / "executed.ipynb"
+                    fact = artifact_fact(staged, "ipynb", root)
+                    output.parent.mkdir(parents=True, exist_ok=True)
+                    os.link(staged, output)
+                    receipt.executed_output = fact.model_copy(
+                        update={"path": str(output.relative_to(root))}
+                    )
+            receipt.sanitized_error = receipt.failure_kind
+            return IntegrationResult(
+                success=receipt.status == "SUCCEEDED",
+                content=receipt,
+                error=receipt.failure_kind,
+            )
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        code = (
+            str(exc)
+            if str(exc)
+            in {
+                "CODE_CELL_LIMIT",
+                "EMPTY_INPUT",
+                "ZERO_CELLS",
+                "NO_CODE_CELLS",
+                "NO_EXECUTABLE_CODE",
+                "UNSUPPORTED_CELL_TYPE",
+                "UNSAFE_ENVIRONMENT_ALLOWLIST",
+            }
+            else "EXECUTION_REQUEST_OR_WORKER_FAILED"
+        )
+        return IntegrationResult.error_result(code)
+````````
+
+## Source: src/zeo_core/integrations/notebook/worker.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/notebook/worker.py)
+
+````````python
+"""Private worker; imported only by the optional execution subprocess."""
+
+import importlib
+import json
+import sys
+from pathlib import Path
+from typing import Any
+
+from zeo_core.integrations.notebook.bounded_client import BoundedNotebookClient
+
+
+def _failure(exc: Exception) -> dict[str, str]:
+    kind = {
+        "OutputLimitError": ("FAILED", "OUTPUT_LIMIT"),
+        "NoSuchKernel": ("KERNEL_UNAVAILABLE", "MISSING_KERNEL"),
+        "CellTimeoutError": ("TIMED_OUT", "CELL_TIMEOUT"),
+        "DeadKernelError": ("FAILED", "KERNEL_CRASH"),
+    }.get(type(exc).__name__, ("FAILED", "CELL_EXCEPTION"))
+    if type(exc).__name__ == "CellExecutionError":
+        kind = (
+            "FAILED",
+            {
+                "SyntaxError": "SYNTAX_ERROR",
+                "_IncompleteInputError": "SYNTAX_ERROR",
+                "IndentationError": "SYNTAX_ERROR",
+                "AssertionError": "ASSERTION_FAILURE",
+            }.get(getattr(exc, "ename", ""), "CELL_EXCEPTION"),
+        )
+    return {"status": kind[0], "failure_kind": kind[1]}
+
+
+def main() -> None:
+    """Execute once, report fixed error codes, then wait for parent cleanup."""
+    request = json.loads(Path(sys.argv[1]).read_text())
+    nbformat = importlib.import_module("nbformat")
+    notebook = nbformat.read(request["source_path"], as_version=4)
+    for cell in notebook.cells:
+        if cell.cell_type == "code":
+            cell.execution_count = None
+            cell.outputs = []
+    managers = importlib.import_module("jupyter_client")
+    specs = importlib.import_module("jupyter_client.kernelspec")
+    manager = managers.AsyncKernelManager(
+        kernel_name=request["kernel_name"],
+        transport="ipc",
+        kernel_spec_manager=specs.KernelSpecManager(
+            kernel_dirs=[str(Path(request["result_path"]).parent / "data" / "kernels")],
+            ensure_native_kernel=False,
+        ),
+    )
+    client = BoundedNotebookClient(
+        output_limit=request["max_output_bytes"],
+        progress=Path(request["result_path"]).with_name("progress.json"),
+        startup_timeout=request["startup_timeout_seconds"],
+        nb=notebook,
+        km=manager,
+        timeout=request["cell_timeout_seconds"],
+        kernel_name=request["kernel_name"],
+        allow_errors=False,
+        force_raise_errors=True,
+        skip_cells_with_tag="no-execute",
+        record_timing=False,
+    )
+    result: dict[str, Any] = {
+        "status": "FAILED",
+        "failure_kind": "EXECUTION_FAILED",
+        "code_cells_executed": 0,
+        "failed_cell_id": None,
+    }
+    try:
+        client.execute(cwd=request["working_directory"], cleanup_kc=True)
+        runnable = [
+            cell
+            for cell in notebook.cells
+            if cell.cell_type == "code"
+            and "no-execute" not in cell.metadata.get("tags", [])
+        ]
+        executed = sum(cell.execution_count is not None for cell in runnable)
+        result["code_cells_executed"] = executed
+        if executed != len(runnable):
+            result["failure_kind"] = "UNEVALUATED_CODE"
+        else:
+            nbformat.write(notebook, request["executed_path"])
+            result.update(status="SUCCEEDED", failure_kind=None)
+    except Exception as exc:
+        result.update(_failure(exc))
+        for cell in notebook.cells:
+            if cell.cell_type == "code" and cell.execution_count is not None:
+                result["code_cells_executed"] += 1
+                result["failed_cell_id"] = cell.get("id")
+    result.update(client.observations)
+    result["failed_cell_id"] = client.observations.get("active_cell_id")
+    result["python_version"] = notebook.metadata.get("language_info", {}).get("version")
+    Path(request["result_path"]).write_text(json.dumps(result))
+    # Parent retains a live ancestry root until all observed descendants are gone.
+    sys.stdin.read(1)
+
+
+if __name__ == "__main__":
+    main()
+````````
+
+## Source: src/zeo_core/integrations/pandoc/converter.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/pandoc/converter.py)
+
+````````python
+"""
+Core converter implementation for Pandoc integration.
+
+This module provides the main DocumentConverter class that implements
+the document conversion functionality using Pandoc. In this refactored
+version, all file paths are represented as strings. Filesystem _ops
+such as reading file info, creating directories, writing output files, etc.,
+are delegated to the zeo_core.core.fs service functions.
+"""
+
+import os
+from collections.abc import Sequence
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+from zeo_core.core.errors import ZeoIntegrationError
+from zeo_core.core.logging import get_logger
+from zeo_core.integrations.core.artifacts import ConversionReceipt
+from zeo_core.integrations.core.conversion_receipts import convert_with_receipt
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.pandoc import PandocConfig
+from zeo_core.integrations.pandoc.models import ConversionMetrics, ConversionTask
+from zeo_core.integrations.pandoc.operations import (
+    get_file_info,
+    verify_pandoc,
+)
+from zeo_core.integrations.pandoc.operations.utils import (
+    safe_convert_to_int,
+    validate_docx_structure,
+)
+from zeo_core.integrations.pandoc.protocols import (
+    BatchConverterProtocol,
+    DocumentConverterProtocol,
+)
+
+logger = get_logger(__name__)
+
+# Import fs module with error handling. `fs` is deliberately duck-typed here: the
+# except branch swaps in a SimpleNamespace mimicking the real module's callable
+# surface, not its precise per-function return types -- annotated `Any` at the
+# declaration site, matching operations/utils.py's own fs-stub precedent.
+fs: Any
+try:
+    from zeo_core.core.fs.service import standalone as fs
+except ImportError:
+    logger.error("Could not import zeo_core.core.fs.service")
+    from types import SimpleNamespace
+
+    # Create a minimal fs stub if the module isn't available (for tests)
+    fs = SimpleNamespace(
+        get_file_info=lambda path: SimpleNamespace(success=True, exists=True, size=100),
+        create_directory=lambda path, exist_ok=True: SimpleNamespace(success=True),
+        join_path=lambda *parts: SimpleNamespace(
+            success=True, data=os.path.join(*parts)
+        ),
+        split_path=lambda path: SimpleNamespace(
+            success=True, data=path.split(os.sep) if isinstance(path, str) else []
+        ),
+        get_extension=lambda path: SimpleNamespace(
+            success=True,
+            data=path.split(".")[-1] if isinstance(path, str) and "." in path else "",
+        ),
+        read_text=lambda path, encoding=None: SimpleNamespace(success=True, content=""),
+    )
+
+
+class DocumentConverter(DocumentConverterProtocol, BatchConverterProtocol):
+    """
+    Handles document conversion using Pandoc with retry and validation.
+
+    All file paths throughout this class are handled as strings.
+    """
+
+    def __init__(self, config: PandocConfig) -> None:
+        """
+        Initialize the document converter.
+
+        Args:
+            config: The Pandoc conversion configuration.
+
+        Raises:
+            ZeoIntegrationError: If Pandoc is not available.
+        """
+        self.config: PandocConfig = config
+        self.metrics: ConversionMetrics = ConversionMetrics(start_time=datetime.now())
+        try:
+            self._pandoc_version: str = verify_pandoc()
+        except Exception as e:
+            logger.warning(f"Failed to verify pandoc version: {e}")
+            self._pandoc_version = "unknown"
+
+    @property
+    def pandoc_version(self) -> str:
+        """Get the Pandoc version."""
+        return self._pandoc_version
+
+    def _create_output_directory_for_file(
+        self, output_path: str
+    ) -> IntegrationResult[str] | None:
+        """
+        Create the parent directory for a single output file.
+
+        Args:
+            output_path: Output file path whose parent directory is created.
+
+        Returns:
+            IntegrationResult error on failure, None on success.
+        """
+        try:
+            output_dir = os.path.dirname(output_path)
+            if not output_dir:
+                output_dir = "."  # Default to current directory
+
+            dir_result = fs.create_directory(output_dir, exist_ok=True)
+            if not getattr(dir_result, "success", False):
+                dir_error = getattr(dir_result, "error", "Unknown error")
+                return IntegrationResult.error_result(
+                    f"Failed to create output directory: {dir_error}"
+                )
+        except Exception as e:
+            logger.error(f"Failed to create output directory: {e}")
+            return IntegrationResult.error_result(
+                f"Failed to create output directory: {str(e)}"
+            )
+        return None
+
+    def _run_format_conversion(
+        self,
+        input_path: str,
+        output_path: str,
+        input_format: str,
+        output_format: str,
+    ) -> IntegrationResult[str]:
+        """
+        Dispatch to the appropriate Pandoc operation for a format pair.
+
+        Args:
+            input_path: Input file path.
+            output_path: Output file path.
+            input_format: Detected format of the input file.
+            output_format: Target format requested by the caller.
+
+        Returns:
+            IntegrationResult containing the output file path on success.
+        """
+        if input_format == "html" and output_format == "markdown":
+            from zeo_core.integrations.pandoc.operations import (
+                convert_html_to_markdown,
+            )
+
+            result = convert_html_to_markdown(
+                input_path, output_path, self.config, self.metrics
+            )
+            return self._wrap_conversion_result(result, input_path, "Markdown")
+
+        elif input_format == "markdown" and output_format == "docx":
+            from zeo_core.integrations.pandoc.operations import (
+                convert_markdown_to_docx,
+            )
+
+            result = convert_markdown_to_docx(
+                input_path, output_path, self.config, self.metrics
+            )
+            return self._wrap_conversion_result(result, input_path, "DOCX")
+
+        else:
+            return IntegrationResult.error_result(
+                f"Unsupported conversion: {input_format} to {output_format}"
+            )
+
+    def _wrap_conversion_result(
+        self, result: IntegrationResult, input_path: str, format_label: str
+    ) -> IntegrationResult[str]:
+        """
+        Unpack a Pandoc operation result into the public convert_file result.
+
+        Args:
+            result: Result returned by the underlying conversion operation.
+            input_path: Input file path, used only for the success message.
+            format_label: Human readable target format for the success
+                message, e.g. "Markdown" or "DOCX".
+
+        Returns:
+            IntegrationResult containing the output file path on success.
+        """
+        if result.success and result.content:
+            # Unpack the returned tuple to get the output path string
+            output_path_str = (
+                result.content[0]
+                if isinstance(result.content, tuple)
+                else result.content
+            )
+            return IntegrationResult.success_result(
+                output_path_str,
+                message=f"Successfully converted {input_path} to {format_label}",
+            )
+        return IntegrationResult.error_result(result.error or "Conversion failed")
+
+    def convert_file(
+        self, input_path: str, output_path: str, output_format: str
+    ) -> IntegrationResult[str]:
+        """
+        Convert a file from one format to another.
+
+        Args:
+            input_path: Input file path (as a string).
+            output_path: Output file path (as a string).
+            output_format: Target format (e.g. "markdown" or "docx").
+
+        Returns:
+            IntegrationResult containing the output file path (string).
+        """
+        try:
+            # Get file info
+            try:
+                input_info = get_file_info(input_path)
+            except ZeoIntegrationError as e:
+                logger.error(f"Integration error during conversion: {str(e)}")
+                return IntegrationResult.error_result(str(e))
+
+            # Create output directory
+            dir_error = self._create_output_directory_for_file(output_path)
+            if dir_error is not None:
+                return dir_error
+
+            # Perform conversion based on file format
+            return self._run_format_conversion(
+                input_path, output_path, input_info.format, output_format
+            )
+
+        except ZeoIntegrationError as e:
+            logger.error(f"Integration error during conversion: {str(e)}")
+            return IntegrationResult.error_result(str(e))
+        except Exception as e:
+            logger.error(f"Unexpected error during conversion: {str(e)}")
+            return IntegrationResult.error_result(f"Conversion error: {str(e)}")
+
+    def convert_file_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        output_format: str,
+        *,
+        workspace_root: str,
+        absolute_paths: bool = False,
+    ) -> IntegrationResult[ConversionReceipt]:
+        """Retain Pandoc details. Markdown imports are new review drafts only."""
+        from zeo_core.integrations.pandoc.operations import (
+            convert_html_to_markdown,
+            convert_markdown_to_docx,
+        )
+
+        source = Path(input_path)
+        source = source if source.is_absolute() else Path(workspace_root) / source
+        try:
+            source_format = get_file_info(str(source)).format
+            version = verify_pandoc()
+        except Exception:
+            return IntegrationResult.error_result("PANDOC_OR_SOURCE_UNAVAILABLE")
+        if (source_format, output_format) not in (
+            ("html", "markdown"),
+            ("markdown", "docx"),
+        ):
+            return IntegrationResult.error_result("UNSUPPORTED_CONVERSION")
+
+        def operation(staged: str) -> IntegrationResult:
+            if output_format == "docx":
+                return convert_markdown_to_docx(
+                    str(source), staged, self.config, self.metrics
+                )
+            return convert_html_to_markdown(
+                str(source), staged, self.config, self.metrics
+            )
+
+        return convert_with_receipt(
+            str(source),
+            output_path,
+            workspace_root=workspace_root,
+            source_format=source_format,
+            target_format=output_format,
+            integration_id="pandoc",
+            converter_version=version,
+            operation=operation,
+            absolute_paths=absolute_paths,
+            review_draft=output_format == "markdown",
+            validator=(
+                lambda path: validate_docx_structure(
+                    path, self.config.validation.check_links
+                )[0]
+            )
+            if output_format == "docx"
+            else None,
+        )
+
+    def _resolve_batch_output_path(
+        self, task: ConversionTask, batch_output_dir: str
+    ) -> str | None:
+        """
+        Determine the output path for a batch conversion task.
+
+        Args:
+            task: The conversion task, may already specify an output path.
+            batch_output_dir: Directory to place derived output files in.
+
+        Returns:
+            The resolved output path, or None if it could not be
+            determined, in which case the failure has already been logged.
+        """
+        if task.output_path is not None:
+            return task.output_path
+
+        # Extract filename from source path
+        try:
+            split_result = fs.split_path(task.source.path)
+            if not getattr(split_result, "success", False):
+                split_error = getattr(split_result, "error", "Unknown error")
+                logger.error(f"Failed to split path: {split_error}")
+                return None
+
+            # Get the filename and extension
+            filename = split_result.data[-1]
+            name, _ = os.path.splitext(filename)
+
+            # Determine the new extension based on target format
+            ext = (
+                ".md" if task.target_format == "markdown" else f".{task.target_format}"
+            )
+            return os.path.join(batch_output_dir, name + ext)
+        except Exception as e:
+            logger.error(f"Failed to determine output path: {e}")
+            return None
+
+    def _process_batch_task(
+        self,
+        task: ConversionTask,
+        batch_output_dir: str,
+        successful_files: list[str],
+        failed_files: list[str],
+    ) -> None:
+        """
+        Convert a single batch task, recording the outcome.
+
+        Args:
+            task: The conversion task to process.
+            batch_output_dir: Directory to place derived output files in.
+            successful_files: List to append the output path to on success.
+            failed_files: List to append the source path to on failure.
+        """
+        try:
+            output_path = self._resolve_batch_output_path(task, batch_output_dir)
+            if output_path is None:
+                failed_files.append(task.source.path)
+                return
+
+            # Perform the conversion
+            result = self.convert_file(
+                task.source.path, output_path, task.target_format
+            )
+
+            if result.success and result.content:
+                successful_files.append(result.content)
+                self.metrics.successful_conversions += 1
+            else:
+                failed_files.append(task.source.path)
+                logger.error(
+                    f"Failed to convert {task.source.path} to "
+                    f"{task.target_format}: {result.error}"
+                )
+                self.metrics.failed_conversions += 1
+                self.metrics.errors[task.source.path] = result.error or "Unknown error"
+        except Exception as e:
+            failed_files.append(task.source.path)
+            logger.error(f"Error processing task for {task.source.path}: {str(e)}")
+            self.metrics.errors[task.source.path] = str(e)
+            self.metrics.failed_conversions += 1
+
+    def convert_batch(
+        self, tasks: Sequence[ConversionTask], output_dir: str | None = None
+    ) -> IntegrationResult[list[str]]:
+        """
+        Convert a batch of files.
+
+        Args:
+            tasks: Sequence of conversion tasks.
+            output_dir: Directory to save converted files (as a string).
+                        If not provided, the value from the configuration is used.
+
+        Returns:
+            IntegrationResult containing a list of successfully converted file
+            paths (as strings).
+        """
+        # Use the provided output_dir, or fallback to the config value
+        batch_output_dir: str = (
+            output_dir if output_dir is not None else self.config.output_dir
+        )
+
+        # Create the output directory
+        try:
+            dir_result = fs.create_directory(batch_output_dir, exist_ok=True)
+            if not getattr(dir_result, "success", False):
+                dir_error = getattr(dir_result, "error", "Unknown error")
+                return IntegrationResult.error_result(
+                    f"Failed to create output directory: {dir_error}"
+                )
+        except Exception as e:
+            logger.error(f"Failed to create output directory: {e}")
+            return IntegrationResult.error_result(
+                f"Failed to create output directory: {str(e)}"
+            )
+
+        # Initialize tracking variables
+        successful_files: list[str] = []
+        failed_files: list[str] = []
+        self.metrics.total_attempts += len(tasks)
+
+        # Process each task
+        for task in tasks:
+            self._process_batch_task(
+                task, batch_output_dir, successful_files, failed_files
+            )
+
+        # Return appropriate result based on success/failure
+        if not failed_files:
+            return IntegrationResult.success_result(
+                successful_files,
+                message=f"Successfully converted {len(successful_files)} files",
+            )
+        elif successful_files:
+            return IntegrationResult.success_result(
+                successful_files,
+                message=(
+                    f"Partially successful: converted {len(successful_files)} "
+                    f"files, failed to convert {len(failed_files)} files"
+                ),
+            )
+        else:
+            failed_files_str: str = ", ".join(failed_files[:5])
+            if len(failed_files) > 5:
+                failed_files_str += f" and {len(failed_files) - 5} more"
+            error_msg: str = (
+                f"Failed to convert any files. Failed files: {failed_files_str}"
+            )
+            return IntegrationResult.error_result(
+                error=error_msg,
+                message=(
+                    f"All {len(failed_files)} conversion tasks failed. "
+                    "See logs for details."
+                ),
+            )
+
+    def validate_conversion(self, output_path: str, input_path: str) -> bool:
+        """
+        Validate the converted document.
+
+        Args:
+            output_path: Output file path (as a string).
+            input_path: Input file path (as a string).
+
+        Returns:
+            True if validation passes, otherwise False.
+        """
+        try:
+            # Get file info for input and output files
+            output_info = fs.get_file_info(output_path)
+            input_info = fs.get_file_info(input_path)
+
+            # Check if files exist
+            if not getattr(output_info, "success", False) or not getattr(
+                output_info, "exists", False
+            ):
+                logger.error(f"Output file does not exist: {output_path}")
+                return False
+
+            if not getattr(input_info, "success", False) or not getattr(
+                input_info, "exists", False
+            ):
+                logger.error(f"Input file does not exist: {input_path}")
+                return False
+
+            # Get file sizes
+            input_size = safe_convert_to_int(getattr(input_info, "size", 0), 0)
+            output_size = safe_convert_to_int(getattr(output_info, "size", 0), 0)
+
+            # Calculate size change
+            size_change_percentage = (
+                (output_size / input_size * 100) if input_size > 0 else 0
+            )
+            logger.debug(
+                f"Conversion size change: {input_size} → {output_size} bytes "
+                f"({size_change_percentage:.1f}%)"
+            )
+
+            # Get file extension
+            try:
+                ext_result = fs.get_extension(output_path)
+                ext = (
+                    getattr(ext_result, "data", "")
+                    if getattr(ext_result, "success", False)
+                    else ""
+                )
+            except Exception as e:
+                logger.error(f"Failed to get extension: {e}")
+                ext = output_path.split(".")[-1] if "." in output_path else ""
+
+            # Validate based on file type
+            if ext in ("md", "markdown"):
+                try:
+                    read_result = fs.read_text(output_path, encoding="utf-8")
+                    if not getattr(read_result, "success", False):
+                        read_error = getattr(read_result, "error", "Unknown error")
+                        logger.error(f"Failed to read markdown file: {read_error}")
+                        return False
+                    return len(getattr(read_result, "content", "").strip()) > 0
+                except Exception as e:
+                    logger.error(f"Failed to read markdown file: {e}")
+                    return False
+            elif ext == "docx":
+                try:
+                    is_valid, _ = validate_docx_structure(
+                        output_path, self.config.validation.check_links
+                    )
+                    return is_valid
+                except Exception as e:
+                    logger.error(f"Failed to validate DOCX structure: {e}")
+                    return False
+            else:
+                # For unknown extensions, just check file size
+                return output_size > self.config.validation.min_file_size
+
+        except Exception as e:
+            logger.error(f"Error during validation: {str(e)}")
+            return False
+````````
+
+## Source: src/zeo_core/integrations/pandoc/protocols.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/pandoc/protocols.py)
+
+````````python
+"""
+Protocol definitions for Pandoc integration.
+
+This module defines protocol classes for document conversion services,
+ensuring proper typing throughout the codebase. In this refactored version,
+all file paths are represented as strings rather than pathlib.Path objects.
+File resolution and normalization are delegated to zeo_core.core.fs.
+"""
+
+from collections.abc import Sequence
+from typing import Protocol, TypeVar, runtime_checkable
+
+from zeo_core.integrations.core.artifacts import ConversionReceipt
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.pandoc.models import ConversionTask
+
+# Generic type variables for flexible return types
+T = TypeVar("T")
+R = TypeVar("R")
+
+
+@runtime_checkable
+class DocumentConverterProtocol(Protocol):
+    """
+    Protocol for document converter implementations.
+    All file path parameters and return types are strings.
+    """
+
+    def convert_file(
+        self, input_path: str, output_path: str, output_format: str
+    ) -> IntegrationResult[str]:
+        """
+        Convert a file from one format to another.
+
+        Args:
+            input_path: The absolute path to the input file (as a string).
+            output_path: The absolute path to the output file (as a string).
+            output_format: The target output format.
+
+        Returns:
+            IntegrationResult[str]: Result of the conversion, with the output file path.
+        """
+        ...
+
+    def validate_conversion(self, output_path: str, input_path: str) -> bool:
+        """
+        Validate the converted document.
+
+        Args:
+            output_path: The absolute path to the output file (as a string).
+            input_path: The absolute path to the input file (as a string).
+
+        Returns:
+            bool: True if validation passed, False otherwise.
+        """
+        ...
+
+
+@runtime_checkable
+class BatchConverterProtocol(Protocol):
+    """
+    Protocol for batch document conversion.
+    File path parameters and results are represented as strings.
+    """
+
+    def convert_batch(
+        self, tasks: Sequence[ConversionTask], output_dir: str | None = None
+    ) -> IntegrationResult[list[str]]:
+        """
+        Convert a batch of files.
+
+        Args:
+            tasks: A list of conversion tasks.
+            output_dir: A directory (absolute path as a string) where to save
+                        converted files or None to use each task's output
+                        configuration.
+
+        Returns:
+            IntegrationResult[list[str]]: Result of the batch conversion, with
+            a list of output file paths.
+        """
+        ...
+
+
+@runtime_checkable
+class PandocConversionProtocol(Protocol):
+    """
+    Protocol for the main pandoc conversion _ops.
+    File path parameters and return types are represented as strings.
+    """
+
+    def html_to_markdown(
+        self, html_path: str, output_path: str | None = None
+    ) -> IntegrationResult[str]:
+        """
+        Convert HTML to Markdown.
+
+        Args:
+            html_path: The absolute path to the HTML file (as a string).
+            output_path: Optional absolute path to save the Markdown file (as a string).
+
+        Returns:
+            IntegrationResult[str]: Result of the conversion with the output file path.
+        """
+        ...
+
+    def markdown_to_docx(
+        self, markdown_path: str, output_path: str | None = None
+    ) -> IntegrationResult[str]:
+        """
+        Convert Markdown to DOCX.
+
+        Args:
+            markdown_path: The absolute path to the Markdown file (as a string).
+            output_path: Optional absolute path to save the DOCX file (as a string).
+
+        Returns:
+            IntegrationResult[str]: Result of the conversion with the output file path.
+        """
+        ...
+
+    def convert_directory(
+        self,
+        input_dir: str,
+        output_format: str,
+        output_dir: str | None = None,
+        file_pattern: str | None = None,
+        recursive: bool = False,
+    ) -> IntegrationResult[list[str]]:
+        """
+        Convert all files in a directory.
+
+        Args:
+            input_dir: The absolute path to the directory containing files to
+                convert (as a string).
+            output_format: The target output format (e.g., "markdown" or "docx").
+            output_dir: Optional absolute path to the directory in which to
+                save converted files (as a string).
+            file_pattern: Optional glob pattern to match specific files.
+            recursive: Whether to search subdirectories.
+
+        Returns:
+            IntegrationResult[list[str]]: Result of the conversion with a list
+            of output file paths.
+        """
+        ...
+
+
+@runtime_checkable
+class PandocReceiptProtocol(Protocol):
+    """Additive receipt surface; legacy path protocols remain unchanged."""
+
+    def markdown_to_docx_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]: ...
+
+    def html_to_markdown_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]: ...
+
+
+@runtime_checkable
+class DocumentReceiptConverterProtocol(Protocol):
+    """Receipt-bearing converter, separate from the legacy converter protocol."""
+
+    def convert_file_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        output_format: str,
+        *,
+        workspace_root: str,
+        absolute_paths: bool = False,
+    ) -> IntegrationResult[ConversionReceipt]: ...
+````````
+
+## Source: src/zeo_core/integrations/pandoc/service.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/src/zeo_core/integrations/pandoc/service.py)
+
+````````python
+"""Pandoc Integration Service
+
+This module provides the main integration service for Pandoc document conversion.
+It handles initialization, configuration, and delegates conversion _ops to
+specialized converters.
+"""
+
+import logging
+import os
+from typing import Any
+
+from zeo_core.core.errors import ZeoIntegrationError
+from zeo_core.core.fs.service import FileSystemService
+from zeo_core.core.logging import LOG_LEVELS, LogLevel
+from zeo_core.core.paths.service import PathService
+from zeo_core.integrations.core.artifacts import ConversionReceipt
+from zeo_core.integrations.core.base import BaseIntegrationService
+from zeo_core.integrations.core.protocols import ConfigProviderProtocol
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.pandoc.config import PandocConfig, PandocConfigProvider
+from zeo_core.integrations.pandoc.converter import DocumentConverter
+from zeo_core.integrations.pandoc.operations.utils import verify_pandoc
+
+logger = logging.getLogger(__name__)
+
+
+class PandocIntegration(BaseIntegrationService):
+    """Main integration service for Pandoc document conversion.
+
+    This service provides a high-level interface for converting documents
+    using Pandoc. It manages configuration, initialization, and delegates
+    conversion _ops to specialized converters.
+
+    Attributes:
+        converter: Document converter instance (available after initialization)
+        _config_loaded: Flag indicating if configuration was loaded successfully
+        _pandoc_version: Cached Pandoc version string
+    """
+
+    def __init__(
+        self,
+        config_path: str | None = None,
+        output_dir: str | None = None,
+        config_provider: PandocConfigProvider | None = None,
+        paths_service: PathService | None = None,
+        fs_service: FileSystemService | None = None,
+        log_level: int = LOG_LEVELS[LogLevel.INFO],
+    ) -> None:
+        """Initialize the Pandoc integration service.
+
+        Args:
+            config_path: Optional path to configuration file
+            output_dir: Optional output directory override
+            config_provider: Optional custom config provider
+            paths_service: Optional paths service instance
+            fs_service: Optional filesystem service instance
+            log_level: Logging level
+        """
+        # Initialize config provider
+        if config_provider is None:
+            config_provider = PandocConfigProvider(log_level=log_level)
+
+        # Initialize base with proper parameters
+        super().__init__(
+            config_provider=config_provider,
+            auth_provider=None,
+            config=None,
+            config_path=config_path,
+            log_level=log_level,
+        )
+
+        # Store service instances
+        self.paths_service = paths_service or PathService()
+
+        # Use /tmp as fallback base_dir to avoid issues when cwd is deleted
+        # (common in tests)
+        try:
+            self.fs_service = fs_service or FileSystemService()
+        except FileNotFoundError, OSError:
+            # If cwd() fails (e.g., in tests), use /tmp as base directory
+            import tempfile
+
+            self.fs_service = fs_service or FileSystemService(
+                base_dir=tempfile.gettempdir()
+            )
+
+        # Store initialization parameters
+        self._init_output_dir = output_dir
+        self._config_path = config_path
+
+        # Will be set during initialization
+        self.converter: DocumentConverter | None = None
+        self._config_loaded = False
+        self._pandoc_version: str | None = None
+
+    @property
+    def name(self) -> str:
+        """Name of the integration."""
+        return "Pandoc"
+
+    @property
+    def version(self) -> str:
+        """Version of the integration."""
+        return "1.0.0"
+
+    def _ensure_initialized(self) -> IntegrationResult | None:
+        """Ensure the integration is initialized.
+
+        Returns:
+            IntegrationResult error if not initialized, None if initialized
+        """
+        if not self._initialized:
+            logger.error("Pandoc integration is not initialized")
+            not_initialized_msg = (
+                "Pandoc integration is not initialized. Call initialize() first."
+            )
+            return IntegrationResult.error_result(
+                error=not_initialized_msg,
+                message=not_initialized_msg,
+            )
+        return None
+
+    def _resolve_path_str(self, path: str) -> str:
+        """Resolve a path to the project root, falling back to the original string.
+
+        `PathService.resolve_project_path` returns a `PathResult` whose `.path` is
+        `Path | None` even on success (the model's general contract); this coerces
+        to `str` and falls back to the original input on failure or a missing path.
+
+        Args:
+            path: Path to resolve.
+
+        Returns:
+            str: The resolved path as a string, or the original `path` unchanged.
+        """
+        result = self.paths_service.resolve_project_path(path)
+        if result.success and result.path is not None:
+            return str(result.path)
+        return path
+
+    def _default_output_path(self, input_path: str, extension: str) -> str:
+        """Synthesize an output path when the caller did not supply one.
+
+        Same directory and base filename as `input_path`, with `extension`
+        (e.g. ".md", ".docx") swapped in -- the same "derive from source
+        filename, target-format extension" rule `DocumentConverter.
+        _resolve_batch_output_path` already uses for batch conversions
+        (RULING-277 Bug 4).
+
+        Args:
+            input_path: Resolved path to the source file.
+            extension: Target extension, including the leading dot.
+
+        Returns:
+            str: The synthesized output path.
+        """
+        directory = os.path.dirname(input_path)
+        name, _ = os.path.splitext(os.path.basename(input_path))
+        return os.path.join(directory, name + extension)
+
+    def _require_config_provider(self) -> ConfigProviderProtocol:
+        """Return `self.config_provider`, narrowed to non-None.
+
+        `__init__` always sets a concrete `PandocConfigProvider` (never `None`) --
+        the base class types `config_provider` nullable for the general integration
+        case. Raises if that invariant is ever violated (defensive, not expected).
+        """
+        if self.config_provider is None:
+            raise ZeoIntegrationError(
+                "PandocIntegration.config_provider is unexpectedly None"
+            )
+        return self.config_provider
+
+    def initialize(self) -> IntegrationResult:
+        """Initialize the Pandoc integration.
+
+        This method:
+        1. Verifies Pandoc is available
+        2. Loads and validates Pandoc-specific configuration
+        3. Creates output directory if needed
+        4. Initializes the document converter
+
+        Returns:
+            IntegrationResult with success status and any error messages
+        """
+        # 1. Verify Pandoc Availability
+        try:
+            pandoc_version = verify_pandoc()
+            self._pandoc_version = pandoc_version
+            logger.info(f"Pandoc version {pandoc_version} detected")
+        except Exception as e:
+            # Catch ALL exceptions here (ImportError, OSError, ZeoIntegrationError)
+            # to ensure we return a result object rather than crashing
+            error_msg = f"Pandoc not available: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+        # 2. Load Configuration
+        try:
+            config_provider = self._require_config_provider()
+            config_result = config_provider.load_config(config_path=self._config_path)
+
+            if not config_result.success:
+                logger.warning(f"Failed to load config: {config_result.error}")
+
+            # Assign directly to avoid unused variable warning
+            config_dict = config_result.content or {}
+
+            # Apply initialization overrides
+            if self._init_output_dir:
+                config_dict["output_dir"] = self._init_output_dir
+
+            # Validate and create PandocConfig
+            conversion_config = PandocConfig(**config_dict)
+            self._config_loaded = True
+
+            # Store config in self.config for compatibility. Base class types this
+            # dict[str, Any] | None for the general integration case; this subclass
+            # deliberately stores the validated PandocConfig object instead.
+            self.config = conversion_config  # type: ignore[assignment]
+
+        except Exception as e:
+            error_msg = f"Invalid configuration: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+        # 3. Setup File System (Output Directory)
+        try:
+            output_dir = conversion_config.output_dir
+            if output_dir:
+                # Use fs_service for expand_user_vars
+                expanded_dir_result = self.fs_service.expand_user_vars(output_dir)
+
+                # Extract path string from DataResult
+                if expanded_dir_result.success and expanded_dir_result.data:
+                    expanded_dir = expanded_dir_result.data
+                else:
+                    # Fallback to original if expansion fails
+                    expanded_dir = output_dir
+
+                # Create directory
+                create_result = self.fs_service.create_directory(expanded_dir)
+                if not create_result.success:
+                    error_msg = (
+                        f"Failed to create output directory: {create_result.error}"
+                    )
+                    logger.error(error_msg)
+                    self._initialized = False
+                    return IntegrationResult.error_result(
+                        error=error_msg, message=error_msg
+                    )
+
+                logger.info(f"Output directory ready: {expanded_dir}")
+
+        except Exception as e:
+            error_msg = f"File system initialization failed: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+        # 4. Initialize Converter
+        try:
+            self.converter = DocumentConverter(config=conversion_config)
+
+            # Mark as initialized BEFORE returning success
+            self._initialized = True
+            logger.info("Pandoc integration initialized successfully")
+
+            return IntegrationResult(
+                success=True,
+                message="Pandoc integration initialized successfully",
+                content={"version": pandoc_version},
+            )
+        except Exception as e:
+            # Catch-all for unexpected errors during final converter setup
+            error_msg = f"Failed to initialize converter: {str(e)}"
+            logger.error(error_msg)
+            self._initialized = False
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+    def is_available(self) -> bool:
+        """Check if the Pandoc integration is available.
+
+        Returns:
+            True if available, False otherwise
+        """
+        return self._initialized and self.converter is not None
+
+    def get_pandoc_version(self) -> str | None:
+        """Get the version of Pandoc being used.
+
+        Returns:
+            Pandoc version string, or None if not initialized
+        """
+        return self._pandoc_version
+
+    def is_pandoc_available(self) -> bool:
+        """Check if Pandoc is available on the system.
+
+        Returns:
+            True if Pandoc is available, False otherwise
+        """
+        try:
+            version = verify_pandoc()
+            if not self._pandoc_version:
+                self._pandoc_version = version
+            return True
+        except Exception:
+            return False
+
+    def markdown_to_docx_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]:
+        """Convert Markdown with structural evidence and no visual approval claim."""
+        if not self._initialized or self.converter is None:
+            return IntegrationResult.error_result("NOT_INITIALIZED")
+        return self.converter.convert_file_with_receipt(
+            input_path,
+            output_path,
+            "docx",
+            workspace_root=workspace_root,
+        )
+
+    def html_to_markdown_with_receipt(
+        self,
+        input_path: str,
+        output_path: str,
+        *,
+        workspace_root: str,
+    ) -> IntegrationResult[ConversionReceipt]:
+        """Import HTML into a new review draft, never over canonical Markdown."""
+        if not self._initialized or self.converter is None:
+            return IntegrationResult.error_result("NOT_INITIALIZED")
+        return self.converter.convert_file_with_receipt(
+            input_path,
+            output_path,
+            "markdown",
+            workspace_root=workspace_root,
+        )
+
+    def html_to_markdown(
+        self,
+        input_path: str,
+        output_path: str | None = None,
+    ) -> IntegrationResult:
+        """Convert HTML file to Markdown.
+
+        Args:
+            input_path: Path to input HTML file
+            output_path: Optional output path for Markdown file
+
+        Returns:
+            IntegrationResult with output path or error
+        """
+        init_error = self._ensure_initialized()
+        if init_error:
+            return init_error
+
+        try:
+            # Resolve paths
+            input_path = self._resolve_path_str(input_path)
+            if output_path:
+                output_path = self._resolve_path_str(output_path)
+            else:
+                output_path = self._default_output_path(input_path, ".md")
+
+            # Use converter - signature is:
+            # convert_file(input_path, output_path, output_format)
+            if self.converter is None:
+                raise ZeoIntegrationError(
+                    "PandocIntegration.converter is unexpectedly None after "
+                    "_ensure_initialized() passed"
+                )
+            return self.converter.convert_file(input_path, output_path, "markdown")
+
+        except Exception as e:
+            error_msg = f"HTML to Markdown conversion failed: {str(e)}"
+            logger.error(error_msg)
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+    def markdown_to_docx(
+        self,
+        input_path: str,
+        output_path: str | None = None,
+    ) -> IntegrationResult:
+        """Convert Markdown file to DOCX.
+
+        Args:
+            input_path: Path to input Markdown file
+            output_path: Optional output path for DOCX file
+
+        Returns:
+            IntegrationResult with output path or error
+        """
+        init_error = self._ensure_initialized()
+        if init_error:
+            return init_error
+
+        try:
+            # Resolve paths
+            input_path = self._resolve_path_str(input_path)
+            if output_path:
+                output_path = self._resolve_path_str(output_path)
+            else:
+                output_path = self._default_output_path(input_path, ".docx")
+
+            # Use converter - signature is:
+            # convert_file(input_path, output_path, output_format)
+            if self.converter is None:
+                raise ZeoIntegrationError(
+                    "PandocIntegration.converter is unexpectedly None after "
+                    "_ensure_initialized() passed"
+                )
+            return self.converter.convert_file(input_path, output_path, "docx")
+
+        except Exception as e:
+            error_msg = f"Markdown to DOCX conversion failed: {str(e)}"
+            logger.error(error_msg)
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+    def _resolve_convert_directory_paths(
+        self, input_dir: str, output_dir: str | None
+    ) -> tuple[str, str | None]:
+        """Resolve the input and output directories to project paths.
+
+        Args:
+            input_dir: Directory containing input files.
+            output_dir: Optional output directory.
+
+        Returns:
+            Tuple of (resolved_input_dir, resolved_output_dir).
+        """
+        input_dir = self._resolve_path_str(input_dir)
+        if output_dir:
+            output_dir = self._resolve_path_str(output_dir)
+
+        return input_dir, output_dir
+
+    def _verify_convert_directory(self, input_dir: str) -> IntegrationResult | None:
+        """Verify that the input directory exists and is a directory.
+
+        Args:
+            input_dir: Resolved directory containing input files.
+
+        Returns:
+            IntegrationResult error if verification fails, None if valid.
+        """
+        dir_info = self.fs_service.get_file_info(input_dir)
+        if not dir_info.success or not dir_info.exists:
+            return IntegrationResult.error_result(
+                error=f"Input directory not found: {input_dir}",
+                message=f"Input directory not found: {input_dir}",
+            )
+
+        if not dir_info.is_dir:
+            return IntegrationResult.error_result(
+                error=f"Path is not a directory: {input_dir}",
+                message=f"Path is not a directory: {input_dir}",
+            )
+
+        return None
+
+    def _build_conversion_tasks(
+        self, input_files: list[str], output_format: str, options: dict[str, Any]
+    ) -> list[Any]:
+        """Build ConversionTask objects for each discovered input file.
+
+        Args:
+            input_files: Paths to files to convert.
+            output_format: Target format (e.g., 'markdown', 'docx').
+            options: Additional conversion options passed to each task.
+
+        Returns:
+            list[ConversionTask]: Tasks successfully built. Files that fail
+            to yield file info are skipped with a warning.
+        """
+        from zeo_core.integrations.pandoc.models import ConversionTask
+        from zeo_core.integrations.pandoc.operations import get_file_info
+
+        tasks = []
+        for file_path in input_files:
+            try:
+                file_info = get_file_info(file_path)
+                # Pass **options into the task
+                task = ConversionTask(
+                    source=file_info,
+                    target_format=output_format,
+                    output_path=None,  # Let converter determine output path
+                    options=options,  # Pass user provided options
+                )
+                tasks.append(task)
+            except Exception as e:
+                logger.warning(f"Failed to create task for {file_path}: {e}")
+                continue
+
+        return tasks
+
+    def convert_directory(
+        self,
+        input_dir: str,
+        output_format: str,
+        output_dir: str | None = None,
+        pattern: str = "*",
+        **options: Any,  # noqa: ANN401 -- arbitrary passthrough conversion options
+    ) -> IntegrationResult:
+        """Convert all matching files in a directory.
+
+        Args:
+            input_dir: Directory containing input files
+            output_format: Target format (e.g., 'markdown', 'docx')
+            output_dir: Optional output directory (uses config default if not provided)
+            pattern: File pattern to match (default: "*")
+            **options: Additional conversion options passed to the conversion task
+
+        Returns:
+            IntegrationResult with list of output paths or error
+        """
+        init_error = self._ensure_initialized()
+        if init_error:
+            return init_error
+
+        try:
+            # Resolve paths
+            input_dir, output_dir = self._resolve_convert_directory_paths(
+                input_dir, output_dir
+            )
+
+            # Verify input directory exists
+            verify_error = self._verify_convert_directory(input_dir)
+            if verify_error:
+                return verify_error
+
+            # Find files matching pattern
+            find_result = self.fs_service.find_files(path=input_dir, pattern=pattern)
+
+            if not find_result.success:
+                return IntegrationResult.error_result(
+                    error=f"Failed to find files: {find_result.error}",
+                    message=f"Failed to find files: {find_result.error}",
+                )
+
+            # RULING-241: find_result.files is list[Path]; coerce to str here
+            # (the single point of entry) so _build_conversion_tasks's
+            # list[str]-typed pipeline gets what it actually expects --
+            # get_file_info's strict pydantic FileInfo.path field rejects a
+            # PosixPath with a ValidationError otherwise, on every real file.
+            input_files = [str(p) for p in (find_result.files or [])]
+            if not input_files:
+                return IntegrationResult(
+                    success=True, message="No files found matching pattern", content=[]
+                )
+
+            # Create ConversionTask objects for each file
+            tasks = self._build_conversion_tasks(input_files, output_format, options)
+
+            if not tasks:
+                return IntegrationResult.error_result(
+                    error="No valid conversion tasks could be created",
+                    message="No valid conversion tasks could be created",
+                )
+
+            # Use converter for batch processing
+            if self.converter is None:
+                raise ZeoIntegrationError(
+                    "PandocIntegration.converter is unexpectedly None after "
+                    "_ensure_initialized() passed"
+                )
+            return self.converter.convert_batch(tasks=tasks, output_dir=output_dir)
+
+        except Exception as e:
+            error_msg = f"Directory conversion failed: {str(e)}"
+            logger.error(error_msg)
+            return IntegrationResult.error_result(error=error_msg, message=error_msg)
+
+
+# Factory function for creating integration instance
+def create_integration(**kwargs: Any) -> PandocIntegration:  # noqa: ANN401 -- forwarded verbatim to PandocIntegration.__init__
+    """Create a new Pandoc integration instance.
+
+    Args:
+        **kwargs: Arguments to pass to PandocIntegration constructor
+
+    Returns:
+        Configured PandocIntegration instance
+    """
+    return PandocIntegration(**kwargs)
+````````
+
+## Source: tests/authoring/test_execution_bounds.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/tests/authoring/test_execution_bounds.py)
+
+````````python
+"""Elder positive controls for output, startup, identity and accounting limits."""
+
+import hashlib
+import importlib
+import json
+import subprocess
+import sys
+import time
+from pathlib import Path
+from typing import Any
+
+import pytest
+
+from tests.authoring.test_notebook_execution import notebook, request
+from zeo_core.integrations.notebook import execute_notebook
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "print('x' * 20000)",
+        "import sys; print('x' * 20000, file=sys.stderr)",
+        "from IPython.display import HTML, display; display(HTML('x' * 20000))",
+    ],
+)
+def test_output_flood_is_bounded(tmp_path: Path, code: str) -> None:
+    notebook(tmp_path / "source.ipynb", code)
+    result = execute_notebook(request(tmp_path, max_output_bytes=512))
+    assert not result.success and result.content is not None, result
+    assert result.content.failure_kind == "OUTPUT_LIMIT"
+    assert result.content.captured_output_bytes <= 512
+    assert result.content.cleanup == "SUCCEEDED"
+    assert result.content.code_cells_attempted == 1
+    assert result.content.code_cells_failed == 1
+    assert result.content.code_cells_completed == 0
+    assert not (tmp_path / "executed.ipynb").exists()
+
+
+def test_startup_deadline_and_memory_fuse(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    service = importlib.import_module("zeo_core.integrations.notebook.service")
+    real_popen = subprocess.Popen
+    notebook(tmp_path / "source.ipynb", "raise AssertionError('must never start')")
+
+    def stalled(*args: object, **kwargs: Any) -> subprocess.Popen:  # noqa: ANN401 -- pass Popen configuration through unchanged
+        return real_popen(  # noqa: S603 -- fixed injected stalled-startup process
+            [sys.executable, "-c", "import time; time.sleep(60)"], **kwargs
+        )
+
+    monkeypatch.setattr(service.subprocess, "Popen", stalled)
+    start = time.monotonic()
+    result = execute_notebook(
+        request(tmp_path, timeout_seconds=0.2, cleanup_timeout_seconds=1)
+    )
+    assert time.monotonic() - start < 3
+    assert result.content is not None, result
+    assert result.content.failure_kind == "WHOLE_RUN_TIMEOUT"
+    assert result.content.code_cells_attempted == 0
+    assert result.content.cleanup == "SUCCEEDED"
+    result = execute_notebook(request(tmp_path, max_worker_memory_bytes=1))
+    assert result.content is not None, result
+    assert result.content.failure_kind == "WORKER_MEMORY_LIMIT"
+    assert result.content.cleanup == "SUCCEEDED"
+
+
+def test_detached_observed_child_after_kernel_exit(tmp_path: Path) -> None:
+    notebook(
+        tmp_path / "source.ipynb",
+        """
+import os, subprocess, sys, time
+from pathlib import Path
+from typing import Any
+child = subprocess.Popen(
+    [sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True
+)
+Path("detached.pid").write_text(str(child.pid))
+time.sleep(0.25)
+os._exit(17)
+""",
+    )
+    result = execute_notebook(request(tmp_path))
+    assert not result.success and result.content is not None, result
+    assert result.content.cleanup == "SUCCEEDED"
+    assert result.content.complete_descendant_cleanup == "UNAVAILABLE"
+    psutil = importlib.import_module("psutil")
+    pid = int((tmp_path / "detached.pid").read_text())
+    try:
+        process = psutil.Process(pid)
+        assert not process.is_running() or process.status() == psutil.STATUS_ZOMBIE
+    except psutil.NoSuchProcess:
+        pass
+
+
+def test_managed_kernel_identity_ignores_poisoned_ambient_specs(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    secret = "SYNTHETIC_KERNELSPEC_VALUE"  # noqa: S105 -- test sentinel
+    for name in ("first", "second"):
+        directory = tmp_path / name / "kernels/python3"
+        directory.mkdir(parents=True)
+        (directory / "kernel.json").write_text(
+            json.dumps(
+                {
+                    "argv": [sys.executable, "-c", "raise SystemExit(99)"],
+                    "display_name": "Conflicting Python",
+                    "language": "python",
+                    "env": {"INJECTED_SECRET": secret},
+                }
+            )
+        )
+    monkeypatch.setenv(
+        "JUPYTER_PATH", str(tmp_path / "first") + ":" + str(tmp_path / "second")
+    )
+    notebook(
+        tmp_path / "source.ipynb",
+        "import os; assert 'INJECTED_SECRET' not in os.environ; print(42)",
+    )
+    lock = tmp_path / "environment.lock"
+    lock.write_bytes((Path(__file__).resolve().parents[2] / "uv.lock").read_bytes())
+    result = execute_notebook(
+        request(tmp_path, environment_lock_path="environment.lock")
+    )
+    assert result.success and result.content is not None, result
+    identity = result.content.kernel_identity
+    assert len(identity["kernelspec_sha256"]) == 64
+    assert "executable_path" not in identity and "kernelspec_path" not in identity
+    assert (
+        identity["executable_sha256"]
+        == hashlib.sha256(Path(sys.executable).read_bytes()).hexdigest()
+    )
+    assert result.content.environment_lock is not None
+    assert (
+        result.content.environment_lock.sha256
+        == hashlib.sha256(lock.read_bytes()).hexdigest()
+    )
+    assert secret not in result.model_dump_json()
+    assert secret not in (tmp_path / "executed.ipynb").read_text()
+    result = execute_notebook(
+        request(
+            tmp_path, output_path="refused.ipynb", expected_environment_sha256="0" * 64
+        )
+    )
+    assert not result.success and result.content is not None, result
+    assert result.content.failure_kind == "ENVIRONMENT_MISMATCH"
+    assert result.content.code_cells_attempted == 0
+    assert not (tmp_path / "refused.ipynb").exists()
+    accepted = execute_notebook(
+        request(
+            tmp_path,
+            output_path="accepted.ipynb",
+            expected_environment_sha256=identity["environment_sha256"],
+            absolute_provenance_paths=True,
+        )
+    )
+    assert accepted.success and accepted.content is not None
+    assert accepted.content.kernel_identity["executable_path"] == str(
+        Path(sys.executable).resolve()
+    )
+
+
+def test_accounting_and_cell_limit(tmp_path: Path) -> None:
+    source = tmp_path / "source.ipynb"
+    notebook(source, "print(42)")
+    nb = json.loads(source.read_text())
+    skipped = dict(
+        nb["cells"][0],
+        id="intentionally-skipped",
+        source="raise AssertionError()",
+        metadata={"tags": ["no-execute"]},
+    )
+    nb["cells"].append(skipped)
+    source.write_text(json.dumps(nb))
+    refused = execute_notebook(request(tmp_path, max_code_cells=1))
+    assert refused.error == "CODE_CELL_LIMIT"
+    result = execute_notebook(request(tmp_path))
+    assert result.success and result.content is not None, result
+    assert (
+        result.content.code_cells_attempted == result.content.code_cells_completed == 1
+    )
+    assert result.content.code_cells_failed == 0
+    assert result.content.code_cells_skipped == 1
+    nb["cells"] = [skipped]
+    source.write_text(json.dumps(nb))
+    assert (
+        execute_notebook(request(tmp_path, output_path="allskipped.ipynb")).error
+        == "NO_EXECUTABLE_CODE"
+    )
+
+
+def test_clear_output_cannot_reset_capture_budget(tmp_path: Path) -> None:
+    from jupyter_client.session import Session
+    from nbformat.v4 import new_code_cell, new_notebook
+
+    from zeo_core.integrations.notebook.bounded_client import (
+        BoundedNotebookClient,
+        OutputLimitError,
+    )
+
+    cell = new_code_cell("print('an output')")
+    client = BoundedNotebookClient(
+        new_notebook(cells=[cell]),
+        output_limit=200,
+        progress=tmp_path / "progress.json",
+    )
+    client.clear_before_next_output = False  # nbclient initializes this at cell start
+    message = Session().msg("stream", content={"name": "stdout", "text": "x" * 100})
+    client.process_message(message, cell, 0)
+    assert len(cell.outputs) == 1
+    client.process_message(
+        {"msg_type": "clear_output", "parent_header": {}, "content": {"wait": False}},
+        cell,
+        0,
+    )
+    assert not cell.outputs
+    with pytest.raises(OutputLimitError):
+        client.process_message(message, cell, 0)
+    assert not cell.outputs
+    assert (
+        100
+        <= json.loads((tmp_path / "progress.json").read_text())["captured_output_bytes"]
+        <= 200
+    )
+    # Widget buffers also consume the same cumulative budget before processing.
+    with pytest.raises(OutputLimitError):
+        client.process_message(
+            {"msg_type": "comm_msg", "content": {}, "buffers": [b"x" * 500]}, cell, 0
+        )
+````````
+
+## Source: tests/authoring/test_notebook_execution.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/tests/authoring/test_notebook_execution.py)
+
+````````python
+"""Real fresh-kernel execution and cleanup positive controls."""
+
+import importlib
+import json
+import os
+from pathlib import Path
+
+import pytest
+
+from zeo_core.integrations.notebook import NotebookExecutionRequest, execute_notebook
+
+
+def notebook(path: Path, code: str, *, stale: bool = False) -> None:
+    path.write_text(
+        json.dumps(
+            {
+                "nbformat": 4,
+                "nbformat_minor": 5,
+                "metadata": {},
+                "cells": [
+                    {
+                        "id": "exercise",
+                        "cell_type": "code",
+                        "source": code,
+                        "metadata": {},
+                        "execution_count": 99 if stale else None,
+                        "outputs": [
+                            {
+                                "output_type": "stream",
+                                "name": "stdout",
+                                "text": "STALE_OUTPUT",
+                            }
+                        ]
+                        if stale
+                        else [],
+                    }
+                ],
+            }
+        )
+    )
+
+
+def request(root: Path, **kwargs: object) -> NotebookExecutionRequest:
+    values: dict[str, object] = {
+        "source_path": "source.ipynb",
+        "output_path": "executed.ipynb",
+        "workspace_root": str(root),
+        "working_directory": str(root),
+        "timeout_seconds": 20,
+        "cell_timeout_seconds": 5,
+    }
+    values.update(kwargs)
+    return NotebookExecutionRequest.model_validate(values)
+
+
+@pytest.mark.parametrize(
+    "code,kind,options",
+    [
+        ("def broken(", "SYNTAX_ERROR", {}),
+        ("assert False", "ASSERTION_FAILURE", {}),
+        ("raise RuntimeError('failure')", "CELL_EXCEPTION", {}),
+        ("import os; os._exit(17)", "KERNEL_CRASH", {}),
+        ("import time; time.sleep(10)", "CELL_TIMEOUT", {"cell_timeout_seconds": 1}),
+        ("import time; time.sleep(10)", "WHOLE_RUN_TIMEOUT", {"timeout_seconds": 2}),
+        (
+            "print('never starts')",
+            "MISSING_KERNEL",
+            {"kernel_name": "missing-zeocore-kernel"},
+        ),
+        ("", "UNEVALUATED_CODE", {}),
+    ],
+)
+def test_failure_cannot_succeed(
+    tmp_path: Path,
+    code: str,
+    kind: str,
+    options: dict,
+) -> None:
+    notebook(tmp_path / "source.ipynb", code, stale=True)
+    result = execute_notebook(request(tmp_path, **options))
+    assert not result.success
+    assert result.content is not None, result
+    assert result.content.failure_kind == kind, result
+    assert result.content.cleanup == "SUCCEEDED"
+    assert result.content.executed_output is None
+    assert not (tmp_path / "executed.ipynb").exists()
+    assert not list(tmp_path.glob(".execution-*"))
+
+
+def test_fresh_kernel_and_secret_filter(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture,
+) -> None:
+    secret = "NEVER_INHERIT_THIS_SYNTHETIC_CREDENTIAL"  # noqa: S105 -- synthetic sentinel
+    monkeypatch.setenv("PROVIDER_TOKEN", secret)
+    monkeypatch.setenv("UNRELATED_VALUE", secret)
+    monkeypatch.setenv("HTTP_PROXY", secret)
+    notebook(
+        tmp_path / "source.ipynb",
+        """
+import os
+assert "FRESH_STATE" not in globals()
+assert "PROVIDER_TOKEN" not in os.environ
+assert "UNRELATED_VALUE" not in os.environ
+assert "HTTP_PROXY" not in os.environ
+FRESH_STATE = 5
+print(os.getpid())
+print(dict(os.environ))
+""",
+        stale=True,
+    )
+    source = (tmp_path / "source.ipynb").read_bytes()
+    first = execute_notebook(request(tmp_path))
+    second = execute_notebook(request(tmp_path, output_path="second.ipynb"))
+    assert first.success and second.success, (first, second)
+    assert first.content is not None and second.content is not None
+    for receipt in (first.content, second.content):
+        assert receipt.code_cells_executed == 1
+        assert receipt.python_version
+        assert receipt.cleanup == "SUCCEEDED"
+        assert receipt.process_isolation == "UNAVAILABLE"
+        assert receipt.network_isolation == "UNAVAILABLE"
+        assert receipt.executed_output is not None
+        assert receipt.source.sha256 != receipt.executed_output.sha256
+    first_bytes = (tmp_path / "executed.ipynb").read_text()
+    second_bytes = (tmp_path / "second.ipynb").read_text()
+    for evidence in (
+        first_bytes,
+        second_bytes,
+        first.model_dump_json(),
+        second.model_dump_json(),
+        capsys.readouterr().out,
+    ):
+        assert secret not in evidence
+        assert "STALE_OUTPUT" not in evidence
+    a = json.loads(first_bytes)["cells"][0]["outputs"][0]["text"]
+    b = json.loads(second_bytes)["cells"][0]["outputs"][0]["text"]
+    assert a != b  # contains distinct kernel PIDs and temporary HOME directories
+    assert (tmp_path / "source.ipynb").read_bytes() == source
+
+
+@pytest.mark.parametrize(
+    "ending,options",
+    [
+        ("print('done')", {}),
+        ("raise RuntimeError('fail')", {}),
+        ("import time; time.sleep(10)", {"cell_timeout_seconds": 1}),
+        ("import time; time.sleep(10)", {"timeout_seconds": 2}),
+        ("os._exit(23)", {}),
+    ],
+)
+def test_descendant_cleanup(tmp_path: Path, ending: str, options: dict) -> None:
+    code = (
+        """
+import os, subprocess, sys
+from pathlib import Path
+child = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"])
+Path("child.pid").write_text(str(child.pid))
+Path("kernel.pid").write_text(str(os.getpid()))
+"""
+        + ending
+    )
+    notebook(tmp_path / "source.ipynb", code)
+    result = execute_notebook(request(tmp_path, **options))
+    assert result.content is not None, result
+    assert result.content.cleanup == "SUCCEEDED", result
+    psutil = importlib.import_module("psutil")
+    for name in ("child.pid", "kernel.pid"):
+        pid = int((tmp_path / name).read_text())
+        try:
+            process = psutil.Process(pid)
+            assert not process.is_running() or process.status() == psutil.STATUS_ZOMBIE
+        except psutil.NoSuchProcess:
+            pass
+    assert result.success == (ending == "print('done')")
+
+
+@pytest.mark.parametrize(
+    "document,code",
+    [
+        ("", "EMPTY_INPUT"),
+        ('{"cells":[]}', "ZERO_CELLS"),
+        ('{"cells":[{"cell_type":"markdown"}]}', "NO_CODE_CELLS"),
+        ('{"cells":[{"cell_type":"alien"}]}', "UNSUPPORTED_CELL_TYPE"),
+    ],
+)
+def test_empty_preflight(tmp_path: Path, document: str, code: str) -> None:
+    (tmp_path / "source.ipynb").write_text(document)
+    result = execute_notebook(request(tmp_path))
+    assert result.error == code
+    assert list(tmp_path.iterdir()) == [tmp_path / "source.ipynb"]
+
+
+def test_allowlist_and_overwrite_refusal(tmp_path: Path) -> None:
+    notebook(tmp_path / "source.ipynb", "print(1)")
+    result = execute_notebook(
+        request(tmp_path, environment_allowlist=("PROVIDER_TOKEN",))
+    )
+    assert result.error == "UNSAFE_ENVIRONMENT_ALLOWLIST"
+    result = execute_notebook(request(tmp_path, output_path="source.ipynb"))
+    assert not result.success
+    assert os.path.exists(tmp_path / "source.ipynb")
+````````
+
+## Source: tests/authoring/test_receipt_failures.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/tests/authoring/test_receipt_failures.py)
+
+````````python
+"""Positive controls for the receipt write gate and real Pandoc operations."""
+
+import json
+import subprocess
+import sys
+import zipfile
+from pathlib import Path
+
+import pytest
+
+from zeo_core.integrations.core.artifacts import artifact_fact, validate_output
+from zeo_core.integrations.core.conversion_receipts import convert_with_receipt
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.jupytext.models import ConversionDetails
+from zeo_core.integrations.jupytext.service import JupytextIntegration
+from zeo_core.integrations.pandoc.service import PandocIntegration
+
+
+@pytest.mark.parametrize(
+    "mode",
+    [
+        "false_success",
+        "exception",
+        "failed",
+        "bad_details",
+        "invalid",
+        "empty_output",
+        "source_changed",
+        "validator",
+        "racing_output",
+    ],
+)
+def test_conversion_failure_never_publishes(tmp_path: Path, mode: str) -> None:
+    source, output = tmp_path / "source.md", tmp_path / "output.md"
+    source.write_text("# Canonical")
+
+    def operation(staged: str) -> IntegrationResult:
+        if mode == "exception":
+            raise RuntimeError("SECRET_SENTINEL")
+        if mode == "failed":
+            return IntegrationResult.error_result("SECRET_SENTINEL")
+        if mode != "false_success":
+            Path(staged).write_text("" if mode == "empty_output" else "# Converted")
+        if mode == "source_changed":
+            source.write_text("# Concurrent change")
+        if mode == "racing_output":
+            output.write_text("owned by another writer")
+        if mode == "bad_details":
+            return IntegrationResult.success_result((staged, "not a model"))
+        details = ConversionDetails(
+            validation_errors=["SECRET_SENTINEL"] if mode == "invalid" else [],
+        )
+        return IntegrationResult.success_result((staged, details))
+
+    result = convert_with_receipt(
+        str(source),
+        str(output),
+        workspace_root=str(tmp_path),
+        source_format="md",
+        target_format="md",
+        integration_id="test",
+        converter_version="1",
+        operation=operation,
+        validator=(lambda _: False) if mode == "validator" else None,
+    )
+    assert not result.success
+    assert "SECRET_SENTINEL" not in result.model_dump_json()
+    assert result.content is not None
+    assert result.content.output is None
+    if mode == "racing_output":
+        assert output.read_text() == "owned by another writer"
+    else:
+        assert not output.exists()
+    assert not list(tmp_path.glob(".conversion-*"))
+
+
+def test_deterministic_receipt_and_opt_in_paths(tmp_path: Path) -> None:
+    source = tmp_path / "source.md"
+    source.write_text("# Canonical")
+
+    def operation(staged: str) -> IntegrationResult:
+        Path(staged).write_text("# Converted")
+        return IntegrationResult.success_result(
+            (staged, ConversionDetails(conversion_time=5))
+        )
+
+    result = convert_with_receipt(
+        str(source),
+        str(tmp_path / "output.md"),
+        workspace_root=str(tmp_path),
+        source_format="md",
+        target_format="md",
+        integration_id="test",
+        converter_version="1",
+        operation=operation,
+        absolute_paths=True,
+    )
+    assert result.success and result.content is not None
+    assert result.content.source.path == str(source)
+    digest = result.content.reproducibility_digest()
+    result.content.details["conversion_time"] = 123
+    assert result.content.reproducibility_digest() == digest
+    result.content.converter_version = "2"
+    assert result.content.reproducibility_digest() != digest
+
+
+@pytest.mark.parametrize(
+    "mode", ["alias", "collision", "symlink", "traversal", "outside"]
+)
+def test_path_refusal(tmp_path: Path, mode: str) -> None:
+    source = tmp_path / "source.md"
+    source.write_text("# Source")
+    output = tmp_path / "out.md"
+    if mode == "alias":
+        output = source
+    elif mode == "collision":
+        output.write_text("old")
+    elif mode == "symlink":
+        output.symlink_to(source)
+    elif mode == "traversal":
+        output = tmp_path / "x" / ".." / "out.md"
+    else:
+        output = tmp_path.parent / "outside.md"
+    with pytest.raises(ValueError):
+        validate_output(source, output, tmp_path)
+
+
+def test_service_refuses_uninitialized() -> None:
+    j = JupytextIntegration()
+    p = PandocIntegration()
+    assert not j.script_to_notebook_with_receipt("a", "b", workspace_root=".").success
+    assert not j.notebook_to_script_with_receipt("a", "b", workspace_root=".").success
+    assert not j.convert_batch_strict([], "out", workspace_root=".").success
+    assert not p.markdown_to_docx_with_receipt("a", "b", workspace_root=".").success
+    assert not p.html_to_markdown_with_receipt("a", "b", workspace_root=".").success
+
+
+def test_real_pandoc_receipts(tmp_path: Path) -> None:
+    # Actual converter and actual files in a separate Git-rooted process.
+    subprocess.run(  # noqa: S603 -- fixed fixture command
+        ["/usr/bin/git", "init", "-q", str(tmp_path)],
+        check=True,
+    )
+    (tmp_path / "source.md").write_text("# A lesson\n\nReceipt-bearing DOCX.")
+    (tmp_path / "input.html").write_text(
+        "<html><body><h1>A review draft</h1><p>This is a review draft. "
+        "It cannot overwrite canonical Markdown.</p></body></html>"
+    )
+    program = """
+import json
+from pathlib import Path
+from unittest.mock import patch
+from zeo_core.integrations.pandoc import DocumentConverter, PandocConfig
+c = DocumentConverter(PandocConfig())
+root = str(Path.cwd())
+results = {}
+results["docx"] = c.convert_file_with_receipt(
+    "source.md", "review.docx", "docx", workspace_root=root
+).model_dump(mode="json")
+results["draft"] = c.convert_file_with_receipt(
+    "input.html", "draft.md", "markdown", workspace_root=root
+).model_dump(mode="json")
+results["overwrite"] = c.convert_file_with_receipt(
+    "input.html", "source.md", "markdown", workspace_root=root
+).model_dump(mode="json")
+results["unsupported"] = c.convert_file_with_receipt(
+    "source.md", "a.pdf", "pdf", workspace_root=root
+).model_dump(mode="json")
+with patch("zeo_core.integrations.pandoc.converter.verify_pandoc",
+           side_effect=RuntimeError("unavailable")):
+    results["missing"] = c.convert_file_with_receipt(
+        "source.md", "unavailable.docx", "docx", workspace_root=root
+    ).model_dump(mode="json")
+Path("results.json").write_text(json.dumps(results))
+"""
+    child = subprocess.run(  # noqa: S603 -- fixed fixture program
+        [sys.executable, "-c", program],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+    )
+    assert child.returncode == 0, child.stderr
+    results = json.loads((tmp_path / "results.json").read_text())
+    assert results["docx"]["success"], results
+    receipt = results["docx"]["content"]
+    assert receipt["structural_validation"] == "PASSED"
+    assert receipt["human_visual_approval"] is False
+    assert receipt["converter_version"] != "unknown"
+    assert (
+        receipt["output"]
+        == artifact_fact(tmp_path / "review.docx", "docx", tmp_path).model_dump()
+    )
+    with zipfile.ZipFile(tmp_path / "review.docx") as archive:
+        assert b"A lesson" in archive.read("word/document.xml")
+    assert results["draft"]["success"]
+    assert results["draft"]["content"]["intended_use"] == "REVIEW_DRAFT"
+    assert not results["overwrite"]["success"]
+    assert not results["unsupported"]["success"]
+    assert not results["missing"]["success"]
+    assert not (tmp_path / "unavailable.docx").exists()
+    assert (tmp_path / "source.md").read_text().startswith("# A lesson")
+````````
+
+## Source: tests/authoring/test_receipts.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/tests/authoring/test_receipts.py)
+
+````````python
+"""Adversarial controls and real conversions, outside legacy integration FS stubs."""
+
+import copy
+import hashlib
+import json
+import subprocess
+import sys
+from pathlib import Path
+from typing import Any, NoReturn
+
+import pytest
+
+from zeo_core.integrations.core.artifacts import RequiredConversionTask
+from zeo_core.integrations.core.results import IntegrationResult
+from zeo_core.integrations.core.strict_batch import convert_batch_strict
+from zeo_core.integrations.jupytext.parity import compare_notebook_semantics
+
+NOTEBOOK: dict[str, Any] = {
+    "nbformat": 4,
+    "nbformat_minor": 5,
+    "metadata": {
+        "kernelspec": {
+            "name": "python3",
+            "language": "python",
+            "display_name": "Python 3",
+        }
+    },
+    "cells": [
+        {
+            "id": "intro",
+            "cell_type": "markdown",
+            "source": "Café [asset](asset.txt)",
+            "metadata": {"purpose": "reflection"},
+        },
+        {
+            "id": "exercise",
+            "cell_type": "code",
+            "source": "assert 2 + 2 == 4",
+            "metadata": {"tags": ["exercise"]},
+            "execution_count": None,
+            "outputs": [],
+        },
+    ],
+}
+
+
+def write_nb(path: Path, notebook: dict) -> None:
+    path.write_text(json.dumps(notebook))
+
+
+@pytest.mark.parametrize(
+    "change,expected",
+    [
+        ("order", "cell_type"),
+        ("type", "cell_type"),
+        ("id", "cell_id"),
+        ("tags", "tags"),
+        ("source", "source_sha256"),
+        ("cell_metadata", "metadata_sha256"),
+        ("metadata", "NOTEBOOK_METADATA"),
+        ("count", "CELL_COUNT"),
+        ("attachment", "attachments_sha256"),
+    ],
+)
+def test_parity_positive_controls(tmp_path: Path, change: str, expected: str) -> None:
+    left, right = tmp_path / "a.ipynb", tmp_path / "b.ipynb"
+    write_nb(left, NOTEBOOK)
+    write_nb(right, NOTEBOOK)
+    assert compare_notebook_semantics(str(left), str(right)).success
+    changed = copy.deepcopy(NOTEBOOK)
+    if change == "order":
+        changed["cells"].reverse()
+    elif change == "type":
+        changed["cells"][0]["cell_type"] = "raw"
+    elif change == "id":
+        changed["cells"][0]["id"] = "different"
+    elif change == "tags":
+        changed["cells"][1]["metadata"]["tags"] = ["solution"]
+    elif change == "source":
+        changed["cells"][0]["source"] += " drift"
+    elif change == "cell_metadata":
+        changed["cells"][0]["metadata"]["unknown"] = "drift"
+    elif change == "metadata":
+        changed["metadata"]["unknown"] = "drift"
+    elif change == "count":
+        changed["cells"].pop()
+    else:
+        changed["cells"][0]["attachments"] = {"a": {"text/plain": "changed"}}
+    write_nb(right, changed)
+    result = compare_notebook_semantics(str(left), str(right))
+    assert not result.success
+    assert result.error is not None
+    assert expected in result.error
+
+
+def test_named_version_normalization_only(tmp_path: Path) -> None:
+    a, b = tmp_path / "a.ipynb", tmp_path / "b.ipynb"
+    nb = copy.deepcopy(NOTEBOOK)
+    nb["metadata"]["jupytext"] = {"text_representation": {"extension": ".md"}}
+    write_nb(a, nb)
+    nb["metadata"]["jupytext"]["text_representation"]["jupytext_version"] = "9.9.9"
+    write_nb(b, nb)
+    assert compare_notebook_semantics(str(a), str(b)).success
+    nb["metadata"]["jupytext"]["text_representation"]["unknown"] = "never ignore"
+    write_nb(b, nb)
+    assert not compare_notebook_semantics(str(a), str(b)).success
+
+
+@pytest.mark.parametrize(
+    "content,code",
+    [
+        ("", "EMPTY_INPUT"),
+        ('{"cells":[]}', "ZERO_CELLS"),
+        ('{"cells":[{"cell_type":"unexpected"}]}', "UNSUPPORTED_CELL_TYPE"),
+    ],
+)
+def test_invalid_notebooks(tmp_path: Path, content: str, code: str) -> None:
+    path = tmp_path / "a.ipynb"
+    path.write_text(content)
+    assert compare_notebook_semantics(str(path), str(path)).error == code
+
+
+def task(
+    identity: str, output: str, source: str = "source.md", required: bool = True
+) -> RequiredConversionTask:
+    return RequiredConversionTask(
+        task_id=identity,
+        source_path=source,
+        output_path=output,
+        target_format="ipynb",
+        required=required,
+    )
+
+
+@pytest.mark.parametrize(
+    "tasks,code",
+    [
+        ([], "EMPTY_BATCH"),
+        ([task("a", "a.ipynb"), task("a", "b.ipynb")], "DUPLICATE_TASK_ID"),
+        ([task("a", "a.ipynb"), task("b", "a.ipynb")], "DUPLICATE_OUTPUT"),
+        ([task("a", "a.ipynb"), task("b", "A.ipynb")], "DUPLICATE_OUTPUT"),
+        ([task("a", "../outside.ipynb")], "INVALID_OUTPUT_PATH"),
+        ([task("a", "/outside.ipynb")], "INVALID_OUTPUT_PATH"),
+        ([task("a", "a.ipynb", "release/a.ipynb")], "SOURCE_OUTPUT_ALIAS"),
+        ([task("a", "a"), task("b", "a/b")], "NESTED_OUTPUT_COLLISION"),
+    ],
+)
+def test_preflight_before_writes(tmp_path: Path, tasks: list, code: str) -> None:
+    def forbidden(*args: object) -> NoReturn:
+        raise AssertionError("converter must not run")
+
+    before = list(tmp_path.iterdir())
+    result = convert_batch_strict(
+        tasks, "release", workspace_root=str(tmp_path), converter=forbidden
+    )
+    assert result.error == code
+    assert result.content is not None
+    assert len(result.content.items) == len(tasks)
+    assert list(tmp_path.iterdir()) == before
+
+
+def test_symlink_destination(tmp_path: Path) -> None:
+    (tmp_path / "link").symlink_to(tmp_path.parent, target_is_directory=True)
+    result = convert_batch_strict(
+        [task("a", "a.ipynb")],
+        "link/release",
+        workspace_root=str(tmp_path),
+        converter=lambda *_: IntegrationResult.error_result("UNEXPECTED_CALL"),
+    )
+    assert not result.success
+    assert not (tmp_path.parent / "release").exists()
+
+
+def test_real_public_pipeline(tmp_path: Path) -> None:
+    # This child uses real fs services, not the parent suite's global FS mocks.
+    subprocess.run(  # noqa: S603 -- fixed fixture command
+        ["/usr/bin/git", "init", "-q", str(tmp_path)], check=True
+    )  # noqa: S603 -- fixed test command
+    source = tmp_path / "source.md"
+    source.write_text("""---
+jupyter:
+  jupytext:
+    text_representation:
+      extension: .md
+      format_name: markdown
+      format_version: '1.3'
+  kernelspec:
+    display_name: Python 3
+    language: python
+    name: python3
+---
+
+# A lesson
+
+```python tags=["exercise"]
+assert 2 + 2 == 4
+```
+
+```python .noeval
+raise RuntimeError("not executed")
+```
+
+<!-- #region purpose="reflection" -->
+Café [asset](asset.txt).
+<!-- #endregion -->
+""")
+    program = """
+import json
+from pathlib import Path
+from zeo_core.integrations.jupytext import JupytextConfig, NotebookConverter
+from zeo_core.integrations.jupytext.parity import compare_notebook_semantics
+from zeo_core.integrations.core.artifacts import RequiredConversionTask as Task
+
+c = NotebookConverter(JupytextConfig())
+root = str(Path.cwd())
+results = {}
+
+
+def run(tasks, name):
+    return c.convert_batch_strict(tasks, name, workspace_root=root)
+
+
+good = Task(
+    task_id="good",
+    source_path="source.md",
+    output_path="lesson.ipynb",
+    target_format="ipynb",
+)
+bad = Task(
+    task_id="bad",
+    source_path="missing.md",
+    output_path="bad.ipynb",
+    target_format="ipynb",
+)
+results["required"] = run([good, bad], "failed").model_dump(mode="json")
+results["optional"] = run(
+    [good, bad.model_copy(update={"required": False})], "optional"
+).model_dump(mode="json")
+results["repeat"] = run([good], "optional").model_dump(mode="json")
+results["second"] = run([good], "second").model_dump(mode="json")
+service = __import__(
+    "zeo_core.integrations.jupytext", fromlist=["JupytextIntegration"]
+).JupytextIntegration()
+assert service.initialize().success
+results["service"] = service.script_to_notebook_with_receipt(
+    "source.md", "service.ipynb", workspace_root=root
+).model_dump(mode="json")
+results["service_back"] = service.notebook_to_script_with_receipt(
+    "service.ipynb", "service.md", workspace_root=root
+).model_dump(mode="json")
+results["service_batch"] = service.convert_batch_strict(
+    [good], "service-release", workspace_root=root
+).model_dump(mode="json")
+results["service_parity"] = service.compare_notebook_semantics(
+    "source.md", "service.md"
+).model_dump(mode="json")
+
+results["back"] = c.convert_file_with_receipt(
+    "optional/lesson.ipynb", "roundtrip.md", "md", workspace_root=root
+).model_dump(mode="json")
+results["parity"] = compare_notebook_semantics("source.md", "roundtrip.md").model_dump(
+    mode="json"
+)
+results["collision"] = c.convert_file_with_receipt(
+    "source.md", "source.md", "md", workspace_root=root
+).model_dump(mode="json")
+Path("results.json").write_text(json.dumps(results))
+"""
+    completed = subprocess.run(  # noqa: S603 -- fixed fixture program
+        [sys.executable, "-c", program], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert completed.returncode == 0, completed.stderr
+    results = json.loads((tmp_path / "results.json").read_text())
+    assert not results["required"]["success"]
+    assert not (tmp_path / "failed").exists()
+    assert results["optional"]["success"], results
+    items = results["optional"]["content"]["items"]
+    assert [item["status"] for item in items] == ["SUCCEEDED", "FAILED"]
+    assert not (tmp_path / "optional" / "bad.ipynb").exists()
+    assert not results["repeat"]["success"]
+    assert results["second"]["success"]
+    assert (tmp_path / "second" / "lesson.ipynb").read_bytes() == (
+        tmp_path / "optional" / "lesson.ipynb"
+    ).read_bytes()
+    for key in ("service", "service_back", "service_batch", "service_parity"):
+        assert results[key]["success"], results[key]
+
+    assert results["back"]["success"], results["back"]
+    assert results["parity"]["success"], results["parity"]
+    assert not results["collision"]["success"]
+    receipt = items[0]["receipt"]
+    notebook = tmp_path / "optional" / "lesson.ipynb"
+    assert (
+        receipt["source"]["sha256"] == hashlib.sha256(source.read_bytes()).hexdigest()
+    )
+    assert (
+        receipt["output"]["sha256"] == hashlib.sha256(notebook.read_bytes()).hexdigest()
+    )
+    assert receipt["output"]["path"] == "optional/lesson.ipynb"
+    assert receipt["details"]["cell_count"] == 4
+    nb = json.loads(notebook.read_text())
+    assert [c["cell_type"] for c in nb["cells"]] == [
+        "markdown",
+        "code",
+        "markdown",
+        "markdown",
+    ]
+    assert nb["cells"][1]["metadata"]["tags"] == ["exercise"]
+    assert ".noeval" in "".join(nb["cells"][2]["source"])
+    assert nb["cells"][3]["metadata"] == {"purpose": "reflection"}
+    assert not receipt["human_visual_approval"]
+    assert not list(tmp_path.glob(".batch-*"))
+    assert not list(tmp_path.glob(".*promotion-lock"))
+````````
+
+## Source: tests/authoring/test_reference_consumer.py
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/tests/authoring/test_reference_consumer.py)
+
+````````python
+"""Exercise the reference consumer as a real independent installed application."""
+
+import hashlib
+import json
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+SCRIPT = Path(__file__).resolve().parents[2] / "examples/authoring_reference/run.py"
+FIXTURE = SCRIPT.parent / "fixture"
+
+
+def run(root: Path, mode: str, run_id: str, *extra: str) -> subprocess.CompletedProcess:
+    return subprocess.run(  # noqa: S603 -- fixed reference application
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--state-root",
+            str(root),
+            "--mode",
+            mode,
+            "--run-id",
+            run_id,
+            *extra,
+        ],
+        capture_output=True,
+        text=True,
+        timeout=90,
+    )
+
+
+def normalized(release: dict) -> dict:
+    """The ONLY excluded receipt field is the documented conversion timer."""
+    receipts = release["receipts"]
+    for item in receipts["batch"]["content"]["items"]:
+        item["receipt"]["details"].pop("conversion_time", None)
+    receipts["roundtrip"]["content"]["details"].pop("conversion_time", None)
+    optional = receipts["optional_docx"]
+    if optional["status"] == "SUCCEEDED":
+        optional["receipt"]["content"]["details"].pop("conversion_time", None)
+    return release
+
+
+def test_reference_repeated_and_separate_environments(tmp_path: Path) -> None:
+    payloads = []
+    for mode, name in [("test", "one"), ("test", "two"), ("production", "one")]:
+        result = run(tmp_path, mode, name, "--docx")
+        assert result.returncode == 0, result.stderr
+        directory = tmp_path / mode / "work" / name
+        release = json.loads((directory / "release.json").read_text())
+        for fact in release["artifacts"]:
+            data = (directory / fact["path"]).read_bytes()
+            assert fact["size_bytes"] == len(data)
+            assert fact["sha256"] == hashlib.sha256(data).hexdigest()
+        assert release["receipts"]["optional_docx"]["status"] == "SUCCEEDED"
+        assert release["receipts"]["execution"]["content"]["cleanup"] == "SUCCEEDED"
+        assert release["publication_status"] == "NOT_PUBLISHED"
+        assert release["receipts"]["batch"]["content"]["scope"] == "CONVERSION_STAGE"
+        assert (
+            release["receipts"]["parity"]["content"]["semantic_schema"]
+            == "zeocore.notebook-semantics.v1"
+        )
+        assert release["student_learning_evidence"] == "UNAVAILABLE"
+        assert release["human_visual_approval"] is False
+        assert "solution-only" in (directory / "clean/lesson.ipynb").read_text()
+        assert (directory / "clean/asset.txt").is_file()
+        payloads.append(normalized(release))
+    assert payloads[0] == payloads[1] == payloads[2]
+    previous = (tmp_path / "test/work/one/release.json").read_bytes()
+    assert run(tmp_path, "test", "one").returncode != 0
+    assert (tmp_path / "test/work/one/release.json").read_bytes() == previous
+    for mode in ("test", "production"):
+        assert (tmp_path / mode / "config/integrations.yaml").is_file()
+        assert not list((tmp_path / mode / "work").glob(".*"))
+
+
+@pytest.mark.parametrize("change", ["assertion", "oracle", "asset"])
+def test_reference_gate_positive_controls(tmp_path: Path, change: str) -> None:
+    fixture = tmp_path / "fixture"
+    shutil.copytree(FIXTURE, fixture)
+    if change == "assertion":
+        source = fixture / "source.md"
+        source.write_text(
+            source.read_text().replace("sum(values) == 10", "sum(values) == 999")
+        )
+    elif change == "oracle":
+        oracle = fixture / "expected.json"
+        expected = json.loads(oracle.read_text())
+        expected["output"] = "a plausible but wrong output"
+        oracle.write_text(json.dumps(expected))
+    else:
+        (fixture / "asset.txt").write_text("wrong input")
+    result = run(tmp_path, "test", "failed", "--fixture", str(fixture))
+    assert result.returncode != 0
+    expected = "INDEPENDENT_OUTPUT_CHECK" if change == "oracle" else "EXECUTION"
+    assert json.loads(result.stderr.splitlines()[-1])["error"] == expected
+    assert not (tmp_path / "test/work/failed").exists()
+    assert not list((tmp_path / "test/work").iterdir())
+
+
+def test_reference_optional_export_is_explicit(tmp_path: Path) -> None:
+    result = run(tmp_path, "test", "withoutdocx")
+    assert result.returncode == 0, result.stderr
+    release = json.loads((tmp_path / "test/work/withoutdocx/release.json").read_text())
+    assert release["receipts"]["optional_docx"] == {
+        "status": "UNAVAILABLE",
+        "reason": "NOT_REQUESTED",
+    }
+    assert not (tmp_path / "test/work/withoutdocx/review.docx").exists()
+
+
+def test_semantic_digest_retains_exact_observation_differences(tmp_path: Path) -> None:
+    from tests.authoring.test_receipts import NOTEBOOK
+    from zeo_core.integrations.jupytext import compare_notebook_semantics
+
+    left, right = tmp_path / "left.ipynb", tmp_path / "right.ipynb"
+    original = json.dumps(NOTEBOOK)
+    left.write_text(original)
+    observed = json.loads(original)
+    observed["cells"][1]["execution_count"] = 1
+    observed["cells"][1]["outputs"] = [
+        {"output_type": "stream", "name": "stdout", "text": "run-specific observation"}
+    ]
+    right.write_text(json.dumps(observed))
+    assert (
+        hashlib.sha256(left.read_bytes()).digest()
+        != hashlib.sha256(right.read_bytes()).digest()
+    )
+    result = compare_notebook_semantics(str(left), str(right))
+    assert result.success and result.content is not None
+    assert result.content.semantic_schema == "zeocore.notebook-semantics.v1"
+    assert result.content.source_digest == result.content.derived_digest
+    observed["cells"][1]["metadata"]["undeclared"] = "drift"
+    right.write_text(json.dumps(observed))
+    assert not compare_notebook_semantics(str(left), str(right)).success
+````````
+
+## Source: uv.lock
+
+[Immutable repository file](https://github.com/profrodai/zeocore/blob/bc7b3d737a0d2b2af7d523a6f74a30510724c113/uv.lock)
+
+````````text
+version = 1
+revision = 3
+requires-python = ">=3.14"
+resolution-markers = [
+    "python_full_version >= '3.15'",
+    "python_full_version < '3.15'",
+]
+
+[[package]]
+name = "annotated-doc"
+version = "0.0.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/8e/38aa427ed5402449e226975b649c5dc73ccadfefeb95e6aecb8f8ea4b6b6/annotated_doc-0.0.5.tar.gz", hash = "sha256:c7e58ce09192557605d8bbd92836d7e1d520ac9580096042c0bfd197efacf1bb", size = 10758, upload-time = "2026-07-28T13:50:58.129Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3e/30/e900b21425a860e195f32e37657aa1f7c7f2b1bfb26f03ca209b90933c06/annotated_doc-0.0.5-py3-none-any.whl", hash = "sha256:117bac03a25ede5df5440e855b32d556049ca169ead221505badf432fed4b101", size = 5302, upload-time = "2026-07-28T13:50:57.239Z" },
+]
+
+[[package]]
+name = "annotated-types"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5f/56/a8120250d128bed162cd73c76d45f6ef9991f3e068f62a8ee060afa3104a/annotated_types-0.8.0.tar.gz", hash = "sha256:13b2beaad985e05e2d6407ee4c4f35590b11f8d693a258a561055cac8f64cab7", size = 15893, upload-time = "2026-07-23T20:16:13.995Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/99/91/8acff4f5e50511b911bbccb72b8628a49c68ce14148cd9f6431094859a90/annotated_types-0.8.0-py3-none-any.whl", hash = "sha256:f072f4d804ea359e4eaf198b1af7a8b0943881a87f31bb764f8bf219bb9419e0", size = 13427, upload-time = "2026-07-23T20:16:12.938Z" },
+]
+
+[[package]]
+name = "anthropic"
+version = "0.122.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "distro" },
+    { name = "docstring-parser" },
+    { name = "httpx" },
+    { name = "jiter" },
+    { name = "pydantic" },
+    { name = "sniffio" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fa/23/9987d70b74e3481d5bc5d2021d3e10fd5f60c1f7b54088ea86506d9b7f2b/anthropic-0.122.0.tar.gz", hash = "sha256:ffec56ae96657c8d19fa575ec96f140f380c353a07ab7d61b92eb18ee6536601", size = 1021535, upload-time = "2026-08-13T18:36:00.307Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/26/5b/f5c87e71097a9f89f1b414d1ef7ae8439051fae57d5e4ee90946082982b8/anthropic-0.122.0-py3-none-any.whl", hash = "sha256:45ec906452ffae6b5f7f0c53d01f50bfb7e4ce878d7ae8e4309d13171e557e67", size = 1041853, upload-time = "2026-08-13T18:36:01.831Z" },
+]
+
+[[package]]
+name = "anyio"
+version = "4.14.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "idna" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/61/cc/a381afa6efea9f496eff839d4a6a1aed3bfafc7b3ab4b0d1b243a12573dd/anyio-4.14.2.tar.gz", hash = "sha256:cfa139f3ed1a23ee8f88a145ddb5ac7605b8bbfd8592baacd7ce3d8bb4313c7f", size = 260176, upload-time = "2026-07-12T20:29:07.082Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/da/35/f2287558c17e29fafc8ef3daf819bb9834061cfa43bff8014f7df7f63bdc/anyio-4.14.2-py3-none-any.whl", hash = "sha256:9f505dda5ac9f0c8309b5e8bd445a8c2bf7246f3ce950121e45ea15bc41d1494", size = 125813, upload-time = "2026-07-12T20:29:05.763Z" },
+]
+
+[[package]]
+name = "appnope"
+version = "1.0.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/11/f7/a82489c2b6ebe32d3e2831895ae19c77861f0eadf3bb16034484d965dbb2/appnope-1.0.0.tar.gz", hash = "sha256:685db59cb6043c3c2e528adc0b3bce3a5f8d09bcf7492c6ea650d1b7421f3c49", size = 5454, upload-time = "2026-08-20T21:36:13.748Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/46/c7/6b687cb0f83d2a51017d47953f2ee430ffad6fec2a8ebc964e0718a33eb1/appnope-1.0.0-py3-none-any.whl", hash = "sha256:6fe0c04218aab65c54c4ff81638cdbf848d89f5653b74d68638a137f200dd16e", size = 4158, upload-time = "2026-08-20T21:36:12.444Z" },
+]
+
+[[package]]
+name = "ast-serialize"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e1/a9/11851c3e02a3fea2ddc9932d1fdc7d2edaeecc0d2e11bc5f2a7fde2b0934/ast_serialize-0.8.0.tar.gz", hash = "sha256:6c37c43e4004dfb42d321ddedc569dc17ff4259296f3af577c9ea46a809bc010", size = 845638, upload-time = "2026-08-07T11:29:02.152Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/34/16/6e520b57cd8c75914b38c670ad4593d13c22911e4306cc7165dab8b0789b/ast_serialize-0.8.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:3d822605fa7bb326ef868d25fafced7fc660fa46d9b90c02ea86d5e2f5d325f7", size = 863924, upload-time = "2026-08-07T11:27:34.579Z" },
+    { url = "https://files.pythonhosted.org/packages/03/e1/48802de9b22a2bcad42ec80601a17e3f69172fe4f590e6311bcc2b323aeb/ast_serialize-0.8.0-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:2efa40b068197d5efb62655b43baadb842ed71c4958cccd3e8b86a35726f0119", size = 1177662, upload-time = "2026-08-07T11:27:36.196Z" },
+    { url = "https://files.pythonhosted.org/packages/38/d4/323438db76bded3a1f3523a3167b8325916b2ddceb2107a330c6ec9fcf4d/ast_serialize-0.8.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:db1b957291bca08c7e72f43a12357b2948e20775d970e3fc3dac0aa3160ab725", size = 1167072, upload-time = "2026-08-07T11:27:37.646Z" },
+    { url = "https://files.pythonhosted.org/packages/77/82/53c5400b54144b56de8ed7f957fd1ccd97e42482009292ab46121d15f8dd/ast_serialize-0.8.0-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:fdc0d5b18ff8fb364e87923e47c0a91d0d69dbcaeaa274591f7fd26892cc3a3a", size = 1225497, upload-time = "2026-08-07T11:27:39.225Z" },
+    { url = "https://files.pythonhosted.org/packages/44/5f/36c07327a8b91303fbf1382c7c3e8a2902072dbe1b9546138a5288e75ff0/ast_serialize-0.8.0-cp314-cp314t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:9da7330f3e235bf7da89b8d39205c6350fc0c08a85379743f2df9fff87d6d980", size = 1227101, upload-time = "2026-08-07T11:27:40.799Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/48/5adf5c67addc7ddb328122208c6d375a84cf154984f412b4087330a157bd/ast_serialize-0.8.0-cp314-cp314t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:f3186969ee66a9863b00acc6523ace44c56974eecb348a7ea4b228d9f0b80e19", size = 1424001, upload-time = "2026-08-07T11:27:42.708Z" },
+    { url = "https://files.pythonhosted.org/packages/38/a1/70074dd3869d2b0e934f91891d8d6b734361cd3b80f85ca7ece2e668ecdd/ast_serialize-0.8.0-cp314-cp314t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:40a57b73731be45da4fa41430c4d5dc94a24b3a4faba7b9e069978c0402064ea", size = 1245545, upload-time = "2026-08-07T11:27:44.4Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/be/53b9c0a8a6399950c2e3546bdfab96d2b299d5b114b47eb94fd3c49c4054/ast_serialize-0.8.0-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:5075b9da3ef807eda752502446dfecea3b381c4900b7e27a5d5f4f899eb39951", size = 1248961, upload-time = "2026-08-07T11:27:45.781Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/13/3651d3812548a2bda15e26e5dd51aadb48cf682d0865370255fcf0e367dd/ast_serialize-0.8.0-cp314-cp314t-manylinux_2_31_riscv64.whl", hash = "sha256:293cc1c5bfa741f8e3fbe8175b9c07beee487c9a6fdbb25a5acad9f1df2d30a9", size = 1243877, upload-time = "2026-08-07T11:27:47.325Z" },
+    { url = "https://files.pythonhosted.org/packages/21/a0/521f0bf000f675e9312a4aae2c8ba7a992405d072a85c485e08fd59433b9/ast_serialize-0.8.0-cp314-cp314t-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:e0910c3442a75216dde0f102d854ba2aaa71d2482e0ee213630b9bf29584fba3", size = 1293903, upload-time = "2026-08-07T11:27:49.264Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/7e/402fc902568aa2ee65865a3e151f000db0153da8ce6b1be4c9c349025f8d/ast_serialize-0.8.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:43dd6d596879bb1cb8a12cc9dae7bb10090a39a35883026c24f82488a195619a", size = 1401070, upload-time = "2026-08-07T11:27:50.947Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/7c/97d4b66c057f1706fc8be6dd532cc77c988794357c8f4ffdb6adabb39562/ast_serialize-0.8.0-cp314-cp314t-musllinux_1_2_armv7l.whl", hash = "sha256:8c9d537f59e936392cfd3597789d1390304dd659efc3c486ce7f40fb6b8a9f53", size = 1502602, upload-time = "2026-08-07T11:27:52.364Z" },
+    { url = "https://files.pythonhosted.org/packages/89/6f/72cc3b71562001bba46e898ccfbf1844f7939b3e28912736206102f2e5a8/ast_serialize-0.8.0-cp314-cp314t-musllinux_1_2_i686.whl", hash = "sha256:f0190a33d7f97c65e9069f7a7f40499eea6b5cbe260c558378109caf20ce934b", size = 1495848, upload-time = "2026-08-07T11:27:53.803Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/53/d6f629d1e49308b2f363dae028baa213ec222c9106fa1f7f0d1f7b41499a/ast_serialize-0.8.0-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:77308ae6c5cf5264cc0f01a7c556ec77a9e68eb1f61b093534d698139fdc3b14", size = 1556556, upload-time = "2026-08-07T11:27:55.342Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/22/340f35dd8dfc6d412d53dc20699ca014b8d228db923e8ed4759c512b162c/ast_serialize-0.8.0-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:8d53a23f27e1ed3a36b2d26fd2a1a6228c8e85a1ed62ff7cdb44bd610769f20a", size = 1417822, upload-time = "2026-08-07T11:27:56.712Z" },
+    { url = "https://files.pythonhosted.org/packages/11/29/6dde5c13fbebc051d3a6df4ec0a6fd1d5359333cc1193f7f609f3410b4d8/ast_serialize-0.8.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:ffa5e7cb08f96fed9121f77b224151e41caf88feab9d652bb46c78202b6fbeda", size = 1445153, upload-time = "2026-08-07T11:27:58.275Z" },
+    { url = "https://files.pythonhosted.org/packages/62/c5/f473a8ed030f7a0ca24b9849cca184677a50c053867a7b808c2e1289bbd3/ast_serialize-0.8.0-cp314-cp314t-win32.whl", hash = "sha256:fa70ed4dea0bb18b30a1789c77baa701d0ef30c474f2ccabdea61e25623a8827", size = 1063711, upload-time = "2026-08-07T11:27:59.793Z" },
+    { url = "https://files.pythonhosted.org/packages/23/63/39e171fcd38ca057c2e1979d5ee81ac7a3502784abe3d83df7454f7a0978/ast_serialize-0.8.0-cp314-cp314t-win_amd64.whl", hash = "sha256:d8b3c8eee4c1baef9d4e84d2a59a805501617127be42615cb48970b15b0892b6", size = 1103740, upload-time = "2026-08-07T11:28:01.405Z" },
+    { url = "https://files.pythonhosted.org/packages/21/1c/d00762b399e7726d68d0a088cc946e3a4c60f1c6176f557608f672f627f3/ast_serialize-0.8.0-cp314-cp314t-win_arm64.whl", hash = "sha256:ac4f0a83c55a9b782f79ad55a5247b7db123c1db405959791c2ef886e9710c9f", size = 1076021, upload-time = "2026-08-07T11:28:02.947Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/11/911210c3c78923273a9211a2b6cfc4c8aa723b30dab3e1c8d19afb983b40/ast_serialize-0.8.0-cp315-abi3.abi3t-macosx_10_12_x86_64.whl", hash = "sha256:86b8a1e6d90467345356098b040150e82fbc26d24a7a202224b13dc1f6264ca0", size = 1177715, upload-time = "2026-08-07T11:28:04.654Z" },
+    { url = "https://files.pythonhosted.org/packages/77/89/6282881c8587606638db153cbe21e1e0c4d1f3970dee1aa0610a1c62a026/ast_serialize-0.8.0-cp315-abi3.abi3t-macosx_11_0_arm64.whl", hash = "sha256:39e92ff8e8cb45947fe9007174b2950e1fb098e6abd00266a13cd3bcf6675068", size = 1169347, upload-time = "2026-08-07T11:28:06.1Z" },
+    { url = "https://files.pythonhosted.org/packages/97/78/a9f846a03a340ff3728c915f23338ca742742f3292700559cdb3ad999b1e/ast_serialize-0.8.0-cp315-abi3.abi3t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:c85d8d18db5b2dfcb3b7e38a4d600ca35504c0ed8a6f75cd1c811e4ffe248a15", size = 1225916, upload-time = "2026-08-07T11:28:07.654Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/15/aba6ef8a988a6eceb6f0359589aac509e29ae2dba67fd9bfd5af0c3f13e7/ast_serialize-0.8.0-cp315-abi3.abi3t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:9830ff7e764f74d9eefb01170c61a9f0fd2c027dac5fcb72e064decd57d56371", size = 1227135, upload-time = "2026-08-07T11:28:09.504Z" },
+    { url = "https://files.pythonhosted.org/packages/94/29/3f63d696ea7c5b8abadcecc3505be51bd900daaccc522ed8322fa5b05a93/ast_serialize-0.8.0-cp315-abi3.abi3t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:6479d9722a4cd21b578f5478074c41e6169f04811996ec881655560f703a5bba", size = 1425040, upload-time = "2026-08-07T11:28:11.044Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/5d/0aac338604ff59df5774d4304307898982252f325ff7cafe31d52fedcb65/ast_serialize-0.8.0-cp315-abi3.abi3t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:a63bed264e818cd83eec11feed0f50aa162542b91132ef58afebc857182763a5", size = 1246278, upload-time = "2026-08-07T11:28:12.519Z" },
+    { url = "https://files.pythonhosted.org/packages/23/ca/9f1ef795bb724719532bd86dbec11e5b66857d3fbe9b6772baec0191a6ed/ast_serialize-0.8.0-cp315-abi3.abi3t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:9d187197d234aa45d6cfa2b096be5f666e8cc2e7eb3722d0ab8926293cf5720c", size = 1250029, upload-time = "2026-08-07T11:28:13.896Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/25/5e061372d2ed953b9ba3b9c4f73de3b8e9234cda3f6c088db4686801d0e1/ast_serialize-0.8.0-cp315-abi3.abi3t-manylinux_2_31_riscv64.whl", hash = "sha256:2d39a56282cfcc0d8eeea37267c754be59c98d48505c23b1dae5c6011f3813dd", size = 1243575, upload-time = "2026-08-07T11:28:15.37Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/c1/ae7da218053120635a4ca802366c69f707203641af95372eeb83f70dfd52/ast_serialize-0.8.0-cp315-abi3.abi3t-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:f7cc5f10386994c0f4844f1e6d6a97127e9b478660eb6dec2b257644f0acab64", size = 1294396, upload-time = "2026-08-07T11:28:16.813Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/89/271d1f49c5269fcddcc789ea3f25be401f6723fc1138aeda539f4d05516d/ast_serialize-0.8.0-cp315-abi3.abi3t-musllinux_1_2_aarch64.whl", hash = "sha256:6102f2f985c2e542be85cd857678ec9356fefa792b93cadfadd31139f5696f27", size = 1401987, upload-time = "2026-08-07T11:28:18.333Z" },
+    { url = "https://files.pythonhosted.org/packages/55/be/4e7d77fcf571ac7cb5cf7115a20c36642bd7d29473b45dfaaefeb9618f90/ast_serialize-0.8.0-cp315-abi3.abi3t-musllinux_1_2_armv7l.whl", hash = "sha256:3a8660fe66667b76a6e9dccd1d33e66b229fde3b308db991c041609226c005b6", size = 1502904, upload-time = "2026-08-07T11:28:20.039Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/ae/ed1de2db7e019d4236fbc164ffa5ef9a6022a300a342bbf142d21b7c141e/ast_serialize-0.8.0-cp315-abi3.abi3t-musllinux_1_2_i686.whl", hash = "sha256:e7266307e5fba39836edb79def8608887af48820508bff3c5f2941e1e04d1534", size = 1496967, upload-time = "2026-08-07T11:28:21.734Z" },
+    { url = "https://files.pythonhosted.org/packages/92/89/5fea507fae5c5f18b7dc7f95e5c00956574b8c717b8fd2049c504fab0b18/ast_serialize-0.8.0-cp315-abi3.abi3t-musllinux_1_2_ppc64le.whl", hash = "sha256:4ca7e6fd1ad845d1cc649dc2ecd499db2f8f46af5bf8da7b70dd858774cc038b", size = 1559041, upload-time = "2026-08-07T11:28:23.194Z" },
+    { url = "https://files.pythonhosted.org/packages/42/71/478d69df21b64e064554a68134c94be304270316ca676a94e63c389a636a/ast_serialize-0.8.0-cp315-abi3.abi3t-musllinux_1_2_riscv64.whl", hash = "sha256:2880350b13d3eae69a0d70bc1fb6c9bfaca4dbd0e20ba8cd1aa483080b56ff06", size = 1417367, upload-time = "2026-08-07T11:28:24.601Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/2d/8962dc8d5b3a9dc27b36f9db199afa25264c741505469d9ec10ffbfd2ba7/ast_serialize-0.8.0-cp315-abi3.abi3t-musllinux_1_2_x86_64.whl", hash = "sha256:ab0f9a59f7d63d0d441b56b9a818b273705264352d5115cfee12e940e816d958", size = 1446178, upload-time = "2026-08-07T11:28:26.152Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/22/14d2ad4fd1d1bcd0dc687ca268e0630069f45162496260c0efb70ee0ea72/ast_serialize-0.8.0-cp315-abi3.abi3t-win32.whl", hash = "sha256:0485a25ef519c62e749ee3c1ad8070e591b380d67226349eb5a70b228dc1ac4a", size = 1063811, upload-time = "2026-08-07T11:28:27.864Z" },
+    { url = "https://files.pythonhosted.org/packages/18/1d/84a327c0202a41aa5fdba3ade33904d6d8f3b9e6806fa83568d835395850/ast_serialize-0.8.0-cp315-abi3.abi3t-win_amd64.whl", hash = "sha256:bd84d60bca7079e741be4ac5dbe237751a59d7f6f9f0126b11880d63822cbe16", size = 1105518, upload-time = "2026-08-07T11:28:29.691Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/92/74556dec52fde85a2ad84ed159991b916241043788609c15d8b77e14570b/ast_serialize-0.8.0-cp315-abi3.abi3t-win_arm64.whl", hash = "sha256:057769b5921336eb2d9124f2a731b42ed05ffdac559b840dbdf6f3937cf153dc", size = 1076319, upload-time = "2026-08-07T11:28:31.282Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/5d/c650b1f2cc1e75193358da95a080261422e8cd10b66d7370b1688c9915c5/ast_serialize-0.8.0-cp315-cp315-pyemscripten_2026_5_wasm32.whl", hash = "sha256:a02cbed7d8bfdcdee88edaac12bd50d53d9953aaa2e1852ef078625be5f1c0b5", size = 852914, upload-time = "2026-08-07T11:28:32.929Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/e3/6142e920fec6ef7bccabd8c24ed8ed99f8bdc6cb8b065e1df7c6a3b2d667/ast_serialize-0.8.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:e1bd223df0f6c96b396975fa604cb33bce53d9b4a0185490be4c4a289f7c9c87", size = 1184007, upload-time = "2026-08-07T11:28:34.654Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/e9/6e8be8df02b35d85e2b8809f7f1cfa290bdf5882b55127a539d049482db0/ast_serialize-0.8.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:ddd3b61f45c132da66c5476b281891e08c1fd87fbdabe8a6973e1622efc85f06", size = 1177588, upload-time = "2026-08-07T11:28:36.318Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/80/7e0fd2e2e2aba257820db4a8657c4c356844d36b914b20a4af294bcfb902/ast_serialize-0.8.0-cp39-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:1f9caa63fad8241257ae401b5ff0a64026c6adb36b8e86cbe8782d9ea505daf6", size = 1234575, upload-time = "2026-08-07T11:28:37.772Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/6a/3bae0af06f9b1bae3001c44d64215f5b567877e7aae9ffd45db11c3a7647/ast_serialize-0.8.0-cp39-abi3-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:3926fa117b5e65019853a2969966d11c7175af377a3425991f3fe73784412405", size = 1236015, upload-time = "2026-08-07T11:28:39.14Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/c4/ce2d41a1bc22508e82618901f7e10f2a5e2f9556553fea90624daf9875e2/ast_serialize-0.8.0-cp39-abi3-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:485f1113af805e9e170b95ef993ca3fbd4f89c04bab25c58b4fc632d854801ab", size = 1432808, upload-time = "2026-08-07T11:28:40.664Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/90/f5058f209756dd70e958b7538aaa82d25d24944baf9ec8ae6f27b06fcacc/ast_serialize-0.8.0-cp39-abi3-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:3ccebbed24f1281062d5852353c72c47502955926cfcb8345ffb3a44d87ff3d3", size = 1256251, upload-time = "2026-08-07T11:28:42.223Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/32/7f77ea87fa0836daab706ed5cb7f903bb25fa26a77439011aee626af11d8/ast_serialize-0.8.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:252f883290d1cdb728eb7fe1d9a7221b88af5a329aae0bc91ddee4dafb820331", size = 1258574, upload-time = "2026-08-07T11:28:43.751Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/5a/75b82ad2725b5e8e8c742732f9e76c6738a292d0709e1f60d10a973730b4/ast_serialize-0.8.0-cp39-abi3-manylinux_2_31_riscv64.whl", hash = "sha256:96abc072ad29db8d02194afd47d68987322622787daceae82398d7b69f3ba2e6", size = 1254075, upload-time = "2026-08-07T11:28:45.28Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/54/8c20ed4eea805516a3fd23dd4a721ce28c64f50f0e4b359969f60a8c97a6/ast_serialize-0.8.0-cp39-abi3-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:9118ad3e369727060b2696fc4078f250ecffca4248ba87f537f55cea9f9dce06", size = 1301018, upload-time = "2026-08-07T11:28:46.851Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/5b/9f14430f12fe830b656fb38f8e2e05ee13b02a88967660bef46af0ab22a8/ast_serialize-0.8.0-cp39-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:f359df4bd921918af8bebd142a376c77511d7151cc8ba852760b587b5a4a54f3", size = 1409951, upload-time = "2026-08-07T11:28:48.312Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/3d/084882eca93c842bd4262591a071ec7f825340644035e51501208cc5a8d4/ast_serialize-0.8.0-cp39-abi3-musllinux_1_2_armv7l.whl", hash = "sha256:e94f9121d13fa36cbf21314783c77d05ae3a0868decd18cf5233fdcc6de49ac8", size = 1509544, upload-time = "2026-08-07T11:28:49.847Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/73/ea84852096c2036c61cc0b2f97b90242207419f534dc671060ee1c8e05cb/ast_serialize-0.8.0-cp39-abi3-musllinux_1_2_i686.whl", hash = "sha256:54f95b486018d262bcb387a9afd96f0da74508b442762b80c769454a6fbb3ee3", size = 1505671, upload-time = "2026-08-07T11:28:51.239Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/88/287b9a5300c1f2f651d259f670931b63110adc265b7613c885b44c5bc53d/ast_serialize-0.8.0-cp39-abi3-musllinux_1_2_ppc64le.whl", hash = "sha256:4c38b915511e32bc718c49dbce98ff9af36bac0ad6a604f58000cd5e3aecdba7", size = 1563685, upload-time = "2026-08-07T11:28:53.112Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/f3/1bc3a79afcf0c2a8d2c37182d0d659d1545a9d7f7f6dc9cf3e63d6c17135/ast_serialize-0.8.0-cp39-abi3-musllinux_1_2_riscv64.whl", hash = "sha256:9a2ef9cf12f2de4f1028c42c1dd7d775255e0fb3e5bb48896c97e35ef52366fe", size = 1427977, upload-time = "2026-08-07T11:28:54.418Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/cd/440c798957e14e31776bfeb024d8fafe0bb1d5b89c51c2f067e69938f7b0/ast_serialize-0.8.0-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:6f18048fe9f6dd266bd577cdec48bdcecb74faaa01fe941324435483b013ed2a", size = 1454335, upload-time = "2026-08-07T11:28:55.968Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/4a/587eb36dcc240a54c8660f599464516b469ecad96f0dbdb6bccbedb50745/ast_serialize-0.8.0-cp39-abi3-win32.whl", hash = "sha256:31883542dd6c94d178f5db3d32fbd69c5eb88b3a7c018e7ac8cc0c45195ddbed", size = 1068858, upload-time = "2026-08-07T11:28:57.541Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/a4/3e887bbd92164e183cb6e412c6a3e9198ddd446d7fe405958293ef5ef49c/ast_serialize-0.8.0-cp39-abi3-win_amd64.whl", hash = "sha256:861794565b06337005c1447ef23103a3d5a627d08bdc827870d00d0b28ef5f51", size = 1111839, upload-time = "2026-08-07T11:28:59Z" },
+    { url = "https://files.pythonhosted.org/packages/25/6c/b400476d3ceba681ab929787edc9554f6d88fcc69435eb681b00fc0457a5/ast_serialize-0.8.0-cp39-abi3-win_arm64.whl", hash = "sha256:b2a5978662fd4db463dfb4b974d2b10ac6430b98f5333aabc7051909df3561d0", size = 1083655, upload-time = "2026-08-07T11:29:00.349Z" },
+]
+
+[[package]]
+name = "asttokens"
+version = "3.0.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/25/1e/faf0f247f6f881b98fc4d6d07e14085cb89d13665084e6d6ac1dc2c03d0b/asttokens-3.0.2.tar.gz", hash = "sha256:3ecdbd8f2cc195f53ccada3a613538bb5f9ef6f6869129f13e03c30a677b8fe2", size = 63136, upload-time = "2026-07-12T03:31:49.084Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d4/2b/04b8a15f3a1c77bc79ddf5c73875327f34b4fa75982df2b76e45e402d364/asttokens-3.0.2-py3-none-any.whl", hash = "sha256:9da13157f5b28becde0bd374fc677dcd3c290614264eff096f167c469cd9f933", size = 28702, upload-time = "2026-07-12T03:31:47.542Z" },
+]
+
+[[package]]
+name = "attrs"
+version = "26.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/9a/8e/82a0fe20a541c03148528be8cac2408564a6c9a0cc7e9171802bc1d26985/attrs-26.1.0.tar.gz", hash = "sha256:d03ceb89cb322a8fd706d4fb91940737b6642aa36998fe130a9bc96c985eff32", size = 952055, upload-time = "2026-03-19T14:22:25.026Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/64/b4/17d4b0b2a2dc85a6df63d1157e028ed19f90d4cd97c36717afef2bc2f395/attrs-26.1.0-py3-none-any.whl", hash = "sha256:c647aa4a12dfbad9333ca4e71fe62ddc36f4e63b2d260a37a8b83d2f043ac309", size = 67548, upload-time = "2026-03-19T14:22:23.645Z" },
+]
+
+[[package]]
+name = "beautifulsoup4"
+version = "4.15.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "soupsieve" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/43/65/318323f98dbee45d42dff61d8f047181bc6f2268a9068cfad035a46be5af/beautifulsoup4-4.15.0.tar.gz", hash = "sha256:288e3ca7d54b06f2ac191970bc275c1939cb46d450b255bf6718b04aa37ab4f7", size = 632571, upload-time = "2026-06-07T16:44:20.453Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/c6/92fcd42f1ba33e1184263f25bfabf3d27c383410470f169e4b8163bf9c17/beautifulsoup4-4.15.0-py3-none-any.whl", hash = "sha256:d6f88de62e1d4e38ecb1077eb9724cd0eff29d2a08ca16a401e9b9e93f117cf9", size = 109924, upload-time = "2026-06-07T16:44:21.566Z" },
+]
+
+[[package]]
+name = "black"
+version = "26.5.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "mypy-extensions" },
+    { name = "packaging" },
+    { name = "pathspec" },
+    { name = "platformdirs" },
+    { name = "pytokens" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c0/37/5628dd55bf2b34257fc7603f0fe97c40e3aaf24265f416a9c85c95ca1436/black-26.5.1.tar.gz", hash = "sha256:dd321f668053961824bcc1be1cc1df748b2d7e4fa28086b08331e577b0100a73", size = 679439, upload-time = "2026-05-18T16:53:36.107Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a6/16/a8da8eb208c51c7f4ce74609a45d0dcc6d8a2141e45e81ee5289d1bb0d59/black-26.5.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:e88976690a64b0af98312ca958415849cb42423423c5f2ee74af4b49a97a2168", size = 2004800, upload-time = "2026-05-18T17:05:38.182Z" },
+    { url = "https://files.pythonhosted.org/packages/11/8a/a479296a19e383b70a725882a6cf3d786540601ff03cabbaaf1cce864c5a/black-26.5.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:32d5ea7f6c8bdfa6e648326ebca1f02b0764e2a029edc6f8dce2627e19d468c3", size = 1815576, upload-time = "2026-05-18T17:05:40.309Z" },
+    { url = "https://files.pythonhosted.org/packages/81/6b/cfaf3d39f25132c156a068f6b805576c9103a84086019507c70e1911ee7d/black-26.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:ea8d16dc41655aa113cd64665e7219446cd7e4ff2248d7178eaa905190c86b18", size = 1877927, upload-time = "2026-05-18T17:05:42.463Z" },
+    { url = "https://files.pythonhosted.org/packages/66/76/302e313964bcff7e28df329d39f84f5270095730d85ff0acc260610a0d82/black-26.5.1-cp314-cp314-win_amd64.whl", hash = "sha256:577f21094ea469ef92ec1adaf2c9441a226d2144d01a5be2fa823cecf6543e50", size = 1511860, upload-time = "2026-05-18T17:05:43.943Z" },
+    { url = "https://files.pythonhosted.org/packages/27/4e/a3827e35e0e567f9f9ee59e2a0ab979267dca98718f25547ca8c6733afd4/black-26.5.1-cp314-cp314-win_arm64.whl", hash = "sha256:ed1a20af114c301a0269bf01163d51dbef72737fd65f850001e7cbe7f3c7abae", size = 1316632, upload-time = "2026-05-18T17:05:45.521Z" },
+    { url = "https://files.pythonhosted.org/packages/94/51/f975cae76d44274cc2868dc9040ac5d58d464784610234455b4e7b19c6ef/black-26.5.1-py3-none-any.whl", hash = "sha256:4ed7f7da04046d2e488437170797d3b4a4ad83906683bcb7dfc68b673bbce5e2", size = 213693, upload-time = "2026-05-18T16:53:33.964Z" },
+]
+
+[[package]]
+name = "build"
+version = "1.5.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama", marker = "os_name == 'nt'" },
+    { name = "packaging" },
+    { name = "pyproject-hooks" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/78/e0/df5e171f685f82f37b12e1f208064e24244911079d7b767447d1af7e0d70/build-1.5.0.tar.gz", hash = "sha256:302c22c3ba2a0fd5f3911918651341ebb3896176cbdec15bd421f80b1afc7647", size = 89796, upload-time = "2026-04-30T03:18:25.17Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0d/fe/6bea5c9162869c5beba5d9c8abbed835ec85bf1ec1fba05a3822325c45f3/build-1.5.0-py3-none-any.whl", hash = "sha256:13f3eecb844759ab66efec90ca17639bbf14dc06cb2fdf37a9010322d9c50a6f", size = 26018, upload-time = "2026-04-30T03:18:23.644Z" },
+]
+
+[[package]]
+name = "certifi"
+version = "2026.7.22"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a3/c2/24167ea9858356b47a87a50d39908bfdb72ceeefe0041586e704e5376b3a/certifi-2026.7.22.tar.gz", hash = "sha256:741e2c3b351ddf169a738da9f2c048608ff7f2c5cc02f1ebc6b118bb090d5d55", size = 138112, upload-time = "2026-07-22T03:35:12.644Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0b/a7/71ac2cff56fec219ed242bb11b8efb69fcc4bec75db06fb7bfe35de520e6/certifi-2026.7.22-py3-none-any.whl", hash = "sha256:62f22742b58a1a33014a2b6b706588a8d7e2a88ae7bd1a6ebe8c992928483775", size = 136983, upload-time = "2026-07-22T03:35:11.276Z" },
+]
+
+[[package]]
+name = "cffi"
+version = "2.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pycparser", marker = "implementation_name != 'PyPy'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9e/ef/008a1939e372c06329a3fce4279c02f328488f3526744906eeec3da7ad5f/cffi-2.1.1.tar.gz", hash = "sha256:dd31f52ea1086513bb9df30f8fcee9b8918323ae067a3d5b78bc826a000712be", size = 530807, upload-time = "2026-08-03T21:21:18.939Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d3/7b/d6bbf82b8b96e7391438898c42f5bd96dd02030fd5b64937d248220003e2/cffi-2.1.1-cp314-cp314-ios_13_0_arm64_iphoneos.whl", hash = "sha256:7dbb61fe3a7699468030f71bbe5f8a0e326a151daa91beb11a6fc1f980c55e1c", size = 194064, upload-time = "2026-08-03T21:20:17.148Z" },
+    { url = "https://files.pythonhosted.org/packages/94/e6/bcc91b283be94735e268487a054004f0aa19947b6348fa367db53230abc8/cffi-2.1.1-cp314-cp314-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:f24fb43132a4c6b4cb4eb029492919b2db645be6808d738f244fd146c03c32cb", size = 196720, upload-time = "2026-08-03T21:20:18.268Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/99/c4b0c17cacdc9c3b8f280026286a9826d6a208c0f047591a3c3ce99b91fd/cffi-2.1.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:d28630f5854ab07ab1fd4aba756de52326c82e6be15d414b12793f1975048b54", size = 184964, upload-time = "2026-08-03T21:20:19.708Z" },
+    { url = "https://files.pythonhosted.org/packages/b3/a9/9db617d05d7367c1ad0ab00b3aa6e6f9281edd689b4ee9ea0e5a84e89c97/cffi-2.1.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:661c298b4821edebead0c91edd2b00374d67ad7c5a1f7a91d4442633b79d6a72", size = 184962, upload-time = "2026-08-03T21:20:20.833Z" },
+    { url = "https://files.pythonhosted.org/packages/67/b8/b42132ca113dc567d37684437b46ca1dafc885902b02a110a02d5b511857/cffi-2.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:58acb8ab8e295e6c5ea12f888cbb13cf21511ef2a3303a23f4325c29d17fe5c1", size = 222328, upload-time = "2026-08-03T21:20:22.118Z" },
+    { url = "https://files.pythonhosted.org/packages/80/10/c5c0cbf0a657aecf59ef511409734230bf556f05a0d6c9eed7aa5c0a0166/cffi-2.1.1-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:456a61fa52d579ebf9df2e9552ead5129855dbaff6c1e5a9b1bc408809bdc062", size = 209985, upload-time = "2026-08-03T21:20:23.401Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/6c/bfa0b87b03b9238148beca990292843c9396ba069b54496596594173de7b/cffi-2.1.1-cp314-cp314-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:a4f00aa42f75d6e4595e8866e748cc1705adc0cddfeb2ca86d0d03993d63ba03", size = 208530, upload-time = "2026-08-03T21:20:24.628Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/02/4e7d553a7ac4b4238b38b3c1b80d486e9d4436f8d2acbf87a0997fe3f402/cffi-2.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:b0431303acaea1089ad4b3e9ce4e6518193def1118d4073ca848635ee4ea2e96", size = 221525, upload-time = "2026-08-03T21:20:25.758Z" },
+    { url = "https://files.pythonhosted.org/packages/82/1d/a4aaf9babd75acb4d5f223bff71533bee748dd770a382619a798960ee9ba/cffi-2.1.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:64faea20f4e2613363a1a9b9c7dd73058f3ecd00133a511e72ad7c511658f527", size = 225053, upload-time = "2026-08-03T21:20:26.985Z" },
+    { url = "https://files.pythonhosted.org/packages/81/10/5dc0e7bdd18e22107054288283380fc97a06ae3f1656a106908d666a3c88/cffi-2.1.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:5c58fe613dc5e5336357eff555824a314d8e43282600435c8d1cb6a7a2fedd13", size = 223213, upload-time = "2026-08-03T21:20:28.277Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/e9/d0061c364cde06ee43168a0d076ac1da512cbc380d44767b844ba34fe2b6/cffi-2.1.1-cp314-cp314-win32.whl", hash = "sha256:1a18a57b58cfb21fc28d72e876acf10eaed67a1ed96226f92af4df681d571c4c", size = 177682, upload-time = "2026-08-03T21:20:44.288Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/06/1c3e01e3ba14c39f6d10bfbac52753b7e22259e38088e5cfe1d704918690/cffi-2.1.1-cp314-cp314-win_amd64.whl", hash = "sha256:3222ba5d678f80a030e6afbcc33dc1ae5cb45facabb61cee2c7016b8432fde48", size = 187949, upload-time = "2026-08-03T21:20:45.623Z" },
+    { url = "https://files.pythonhosted.org/packages/87/5b/da4e39efe18eeb89cf580ea9cfc66b6a7c3eadb808fc0cc1d3a295cb5a5d/cffi-2.1.1-cp314-cp314-win_arm64.whl", hash = "sha256:ab36d55f9ed2d067327667c2fea18dda018eb628dd6347aa01dda6cf1f5d3836", size = 182947, upload-time = "2026-08-03T21:20:46.955Z" },
+    { url = "https://files.pythonhosted.org/packages/23/59/40338bf421c5accea1d45158170c87006ef1cd371b05c077e76476949728/cffi-2.1.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:7750c6449dff7864bb9bb27ddfb0267756189201a3afc911d82b3caacd70dfc3", size = 188504, upload-time = "2026-08-03T21:20:29.495Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/47/5ecf1023850036e674c77ec4de86182d309ae344e39e7cba984b7df5d647/cffi-2.1.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:0beceaabe56af686895136a2de78db54ecd8e4046b236b8fd6d6cb61389e9bf2", size = 188259, upload-time = "2026-08-03T21:20:31.291Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/9c/92934c3bea9f785b23eba304538c0b4d37a2a96d2431eb3a1bc87a11aa19/cffi-2.1.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:49cbc70e6542d4ccccb936558d1064a8012541e78f821f955cff24e357776c94", size = 223864, upload-time = "2026-08-03T21:20:32.571Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/45/ba4c93527bc38616a8bd36488acb69a2212d60486794f0c1f318949bbb76/cffi-2.1.1-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:e2d65b31f36619cda3999b78b2aa9632e76b78448e7a56fc4240824200e7c4fc", size = 211538, upload-time = "2026-08-03T21:20:33.808Z" },
+    { url = "https://files.pythonhosted.org/packages/80/e9/b6ef565e452acb932fb0cb5443f44a78efbd1233e566f02b5a83855e9115/cffi-2.1.1-cp314-cp314t-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:28907ab9bfb6aa13184cfc17c6b8e1023c5ab6fd7076d8c20a35e59fe04f8f29", size = 210688, upload-time = "2026-08-03T21:20:34.974Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/95/eff5f0cee78d2eabc7eebffec40d3fc1876b5f3c95582e018bb4b99601f2/cffi-2.1.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:51b31d1c98274844cfd7838ce00bfc27c7423a4dc00fc0772fc3331c2cc90676", size = 223803, upload-time = "2026-08-03T21:20:36.564Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/01/579d39fb8bef00a335a23d83757b44feb24cd6345a2c451b64cb67b9c362/cffi-2.1.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:5e7cecbaadb83884793e05828cee59b210b24583b9c7425d0ba6a754fe22eb4e", size = 226763, upload-time = "2026-08-03T21:20:37.816Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/b0/0b44f47c60b01b57b6e2bbd92343f13a85a1d93bc46ccf6e47e244acd99c/cffi-2.1.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:25792eac27877609e7bb06d42ff88278a6624fff2ba9bbb523c09616b117e80f", size = 225688, upload-time = "2026-08-03T21:20:38.959Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/d2/3b7176cb570a1d3e27faf67b72f591af508036e0d8b2be2ef9af9e8c84bb/cffi-2.1.1-cp314-cp314t-win32.whl", hash = "sha256:8ef53b2de9bcb9197d31854256575d59dbac0cba72ac627bb291ef5eceb74be4", size = 182868, upload-time = "2026-08-03T21:20:40.388Z" },
+    { url = "https://files.pythonhosted.org/packages/56/78/31f00c1bcd97c9bbf55f1bfdf5bc809a5de8887473e90bb9960dca825e80/cffi-2.1.1-cp314-cp314t-win_amd64.whl", hash = "sha256:616f097f2fe415bc92a247f02e11f634e1f9e9a83d327e3c915c15089c87869e", size = 194104, upload-time = "2026-08-03T21:20:41.725Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/1b/58496f2ed0a35de575250c02a43ab3cc2c04d494a88fed31c1cabc0fd176/cffi-2.1.1-cp314-cp314t-win_arm64.whl", hash = "sha256:ad2c86c495b899d862ea0f4b42891b8713a3bd45dd4105c7fd51c2a72f39f3a5", size = 186402, upload-time = "2026-08-03T21:20:43.042Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/8f/9ebe220eab48a093d1a5a5e339ab0dc7316eef3bb04d63c42f0251b61f50/cffi-2.1.1-cp315-cp315-ios_13_0_arm64_iphoneos.whl", hash = "sha256:dddad92b554513a31f272570678ba307fb9f618f05e3d4a5eacafff9eae03e1d", size = 194043, upload-time = "2026-08-03T21:20:48.179Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/69/844bad3ece306c4782c2ecb93597035b6690d48704b803914c199da1e8b3/cffi-2.1.1-cp315-cp315-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:da0e573f9f97159390c89d9f1a9e41908b66d408cc5b58d08cf3847d844c531b", size = 196737, upload-time = "2026-08-03T21:20:49.457Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/8a/af668013284634733f02d683458a0728739c7d6ddb5e14cb0c20832266fe/cffi-2.1.1-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:fb92203a88b3d3053034db775110081c49d28be6551923805e039924093761e4", size = 184933, upload-time = "2026-08-03T21:20:50.639Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/75/2f5207ff6d1a613133b23a5203cc0c2a628313b5eb3974d7956ae3c57950/cffi-2.1.1-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:2ae64be792b8966f2c69538199728b290e34726562896df1e5dc8ffd8d8188e8", size = 185002, upload-time = "2026-08-03T21:20:52.173Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/31/9e1313b0a6e30e91b3b3d3fff51ae99c857c07738e3afcce1f7334e1b7ab/cffi-2.1.1-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:507a24c282e0f42f8ed737cf048572cbf580468da5555764a8331735e9c736b6", size = 222271, upload-time = "2026-08-03T21:20:53.462Z" },
+    { url = "https://files.pythonhosted.org/packages/50/e3/f6234a833e6e08c7007003074723c406559eecf9b48dfc97471e5a8eb7a0/cffi-2.1.1-cp315-cp315-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:246fa40ce8645a614ff682e0b70f37134e460eaf93a775e0cbe3cca585a67a80", size = 209919, upload-time = "2026-08-03T21:20:54.783Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/fc/5f74e293fced6edb51af3a46c4ccf6c23c9943774ecb375ddbd522c76add/cffi-2.1.1-cp315-cp315-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:471cee653ae88de62096552e6d24ccb4a5adb8c8c9f10b5054d0122c15bf2779", size = 208529, upload-time = "2026-08-03T21:20:56.066Z" },
+    { url = "https://files.pythonhosted.org/packages/44/16/29e6d01b388bef055ecd6ca8244b3f4d336bd09e92d5d892187b9601084e/cffi-2.1.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:aeae0e330c9f6acd681f647d46cefd30c29f93e3392882e792e82080c9691399", size = 221630, upload-time = "2026-08-03T21:20:57.336Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/18/fa7f1f6857d5eb88a4ca99ffcbfb7c387a287ccc154c64a73e86314745d7/cffi-2.1.1-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:42a494cee34437f05546455144f2b5d9ac09b1face62bcfce597d2e521066688", size = 225134, upload-time = "2026-08-03T21:20:58.675Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/9f/e8e3dfa04a1b4c241f8c91faacad872b4d4efd051d49764ad4e2fd4b9fea/cffi-2.1.1-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:cc572dace3f60ef98d7b12ff411d20f5362feb31a0439eab0085bbfd349982d7", size = 223197, upload-time = "2026-08-03T21:20:59.968Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/7e/8debeb04f1ab9fe2a6963964cd6f1aaf7192627b83926586a6a4e089c9fa/cffi-2.1.1-cp315-cp315-win32.whl", hash = "sha256:4f42141fc14250de6dde5ee7ea4432be017252d91f19c5ad043c084cea629cac", size = 177683, upload-time = "2026-08-03T21:21:14.901Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/31/5158704cc474ab65c1647932e88be78dc0873f47130e253be38bcaf13d01/cffi-2.1.1-cp315-cp315-win_amd64.whl", hash = "sha256:e6e8cff14d6fb0be70a09c0bdc58096f501952d04624ebf867e0e56da2df8960", size = 187897, upload-time = "2026-08-03T21:21:16.108Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/4b/b3a2da8570c704ffc0f9762cdc3ec0f02c8573798e0b5cf7f11c82bbb70f/cffi-2.1.1-cp315-cp315-win_arm64.whl", hash = "sha256:27350daa11d4f10c540e6e89dada4c54feb7256ad03e9a4dc075ebad7ba360d1", size = 182935, upload-time = "2026-08-03T21:21:17.271Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/ef/5443574510a1207e6f6bc38ba6e1f1de36cb48fef07b2728bb896a21f430/cffi-2.1.1-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:c26608d2222fb1e94487e4a387d85f13eb55d5ed725cb25a0c589ac4ee60e7bc", size = 188464, upload-time = "2026-08-03T21:21:01.163Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/ae/a56fa8c4686ad50e148fcbc8d3ae0d03915ff5c30d795058988c24118cef/cffi-2.1.1-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:4be96343e422f2dfcd12ab5c9f5aebe03f82f737c6bffeca6830b3875cb44aab", size = 188262, upload-time = "2026-08-03T21:21:02.382Z" },
+    { url = "https://files.pythonhosted.org/packages/53/b2/6187f46f2912276a3ae284076109cc5c8680482f11f766ccf26db4a86427/cffi-2.1.1-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:937c0052c05a31ca1daf18de3158eed4dbfcb9cc107adbea227728d647be701e", size = 223779, upload-time = "2026-08-03T21:21:03.553Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/f6/c3ad28bd19f77047a03084424fbd4cbe997303267c14423737324be0385d/cffi-2.1.1-cp315-cp315t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.whl", hash = "sha256:df423d40ee8654634421812bc3b196da3f9bd7d32929da813f8394c4348a5358", size = 211520, upload-time = "2026-08-03T21:21:04.863Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/cd/ccac9013a5bd9fd764de118674ab9c805b5ca10c19270d90ee273f8b2240/cffi-2.1.1-cp315-cp315t-manylinux2014_s390x.manylinux_2_17_s390x.whl", hash = "sha256:a730a083190634c65cca36ba5f489531576ebd79bcd5c8e172130f6453127231", size = 210673, upload-time = "2026-08-03T21:21:06.223Z" },
+    { url = "https://files.pythonhosted.org/packages/52/86/2976131c639aead931c5bee5aba67e4b09fbeb8018b6f282f70803f923a7/cffi-2.1.1-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:363e05fa78e15116c3c32c210ee36884fd6b9afa6d440e47112c3bd511d64cb6", size = 223835, upload-time = "2026-08-03T21:21:07.539Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/0c/33a7aeab2f9c76918c52e084beb39c570db3588133412929e8ec06fab90b/cffi-2.1.1-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:770de9db11e84213beec501cfcaa013b019820ca881e03344dea5844f7876d94", size = 226705, upload-time = "2026-08-03T21:21:08.774Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/26/2cde30fdde421130bfc18f70395731a6e6b2053c6a1978a5258ff04e72fa/cffi-2.1.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:7da0c5eff80f0197f3b3d1232ec5a682a9325f4ae9016a78f5f5ca35f9ced1f5", size = 225539, upload-time = "2026-08-03T21:21:09.911Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/cd/a361394c94b2129d604bb846f624a8e88255a3ee33129c434a00d715e64f/cffi-2.1.1-cp315-cp315t-win32.whl", hash = "sha256:06c72bb76605a4b0cd0aad6930b69d4baf7dd5d806cfc409b824191099700e66", size = 182707, upload-time = "2026-08-03T21:21:11.226Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/b5/ba2b299993c26577d529b6ae29841f9e15b9fcf004d65f423f4fcf94ade9/cffi-2.1.1-cp315-cp315t-win_amd64.whl", hash = "sha256:d9c275eaacd24aa73f94ffd6de08fc3f932424d8b6c376f4bed7cde376fe7bc3", size = 193772, upload-time = "2026-08-03T21:21:12.39Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/29/35e016098c814cd93de9cd320c66b5bfba14dc6ecedd3cb518fa7c408c69/cffi-2.1.1-cp315-cp315t-win_arm64.whl", hash = "sha256:d18e5ac0f2f03f4f518d3e23db0f0cad7faa1da8620e9c09461d443bbf6e6692", size = 186360, upload-time = "2026-08-03T21:21:13.636Z" },
+]
+
+[[package]]
+name = "charset-normalizer"
+version = "3.5.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e5/3f/143b048436775b0f76ac3eec145c019e8173ccc2885c8f20319b996d5e83/charset_normalizer-3.5.1.tar.gz", hash = "sha256:6117b84ea48435e5356dc737f5121485c30920ba43375fa7b434fd753df0eac3", size = 171764, upload-time = "2026-08-15T08:20:44.807Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/29/cd/2b812ce5e888f1ce69a5350281e58aab07ae64a958ecae8912f30865718e/charset_normalizer-3.5.1-cp314-cp314-android_24_arm64_v8a.whl", hash = "sha256:774d157f112367ff4abd29019f38f023c24e00e56edc7829c20e358a5a913ad8", size = 212318, upload-time = "2026-08-15T08:18:04.403Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/4a/a6ee107430768a5334e6d63f31f148a04a1a491ef161a1ac9415a73f2fa8/charset_normalizer-3.5.1-cp314-cp314-android_24_x86_64.whl", hash = "sha256:26422d45fd13551cf564c58932f7d72b4f58b93b0fcf18c35ba6be12b46bb102", size = 224897, upload-time = "2026-08-15T08:18:05.997Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/d9/35ae3f64f29d0179c35c3baefe575904df2913dde519129c7f75995a2b1d/charset_normalizer-3.5.1-cp314-cp314-ios_13_0_arm64_iphoneos.whl", hash = "sha256:09a7bba9f739468c8e78c36a75c33768e53cb1959fc638f510454c14683f00d5", size = 194848, upload-time = "2026-08-15T08:18:07.397Z" },
+    { url = "https://files.pythonhosted.org/packages/74/76/f2fc7380f056cc273a53af37f50d08ad54b2c59f61078f31432edcf1c2bd/charset_normalizer-3.5.1-cp314-cp314-ios_13_0_arm64_iphonesimulator.whl", hash = "sha256:4c9548dc78002099910abaebc0a72ac58b7d30931869e0351c09b507dff4ece3", size = 198163, upload-time = "2026-08-15T08:18:08.989Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/40/095ce62fa078483cccc1fa2b36e6bc9580b85422a20ee9f925341c50e44f/charset_normalizer-3.5.1-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:c428c6c31eb5f4277d7f8eccaf767fbd548ddd5ce3c8b4f4cbbfab3d96b5904c", size = 341823, upload-time = "2026-08-15T08:18:10.458Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/5a/0e58b1c04a1596e0256f407274a92d5fb2ee21324409d1fab1da48a65b5b/charset_normalizer-3.5.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2f06b7eae9dbe77fe1d644ca244dad508de8d302870a43f3c559b521270938a0", size = 242458, upload-time = "2026-08-15T08:18:11.989Z" },
+    { url = "https://files.pythonhosted.org/packages/22/95/b4618ce912e6db0b1aae89ba788e38e8a7eba0f3025cc66e8c0699f977b2/charset_normalizer-3.5.1-cp314-cp314-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:6b7430cf5728e68f6c462254009a6ef4086e1bea43cf2f57aa9c55fb4f50ff96", size = 226717, upload-time = "2026-08-15T08:18:13.401Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/76/c681192bbda3d55356db5dadd64381d5202b37c6b598fcda5282e88b5d3d/charset_normalizer-3.5.1-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:ab743e9bc90c1f73552ec33e10e3331315acd2c397b36065b591b0181de533cc", size = 266111, upload-time = "2026-08-15T08:18:14.961Z" },
+    { url = "https://files.pythonhosted.org/packages/88/be/55127bfca72c0cff6c022488d140d7c5b04c771e3b72e9bdb4836d54979d/charset_normalizer-3.5.1-cp314-cp314-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:f6f7deae3feb4edfa2efaf7c574fe88cbf055038a6abdb40188e4fff66d5699f", size = 263128, upload-time = "2026-08-15T08:18:16.515Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/91/39c3af510b0aa32bbda03374259200f28430febfd1bf5e511fe765282ce5/charset_normalizer-3.5.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:15f024313246a4ed976c60f440bb8d257815513a681d212ff74fd46f7d715a90", size = 251240, upload-time = "2026-08-15T08:18:18.127Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/a5/cbe418bbc6ecdfc3e05a0116002897c4b403a5e838d697e64c78e9f0190d/charset_normalizer-3.5.1-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:823f82903d189af463d7df250ef1f7f696f3cee08cc8d91deb565e8d425f6506", size = 245282, upload-time = "2026-08-15T08:18:19.625Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/a4/689bb42e8e7cd492f3cb64907c6bc00ad247ec9a3628cd3f8eed126e8ae1/charset_normalizer-3.5.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:01e93745f7f219b703b60ba7afead36cfc4242782be5af484673fc500df12da5", size = 244597, upload-time = "2026-08-15T08:18:21.121Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/ce/9962938e179cf9f699d3f1e7b3114b5d7642dee6a893745229f9dd04f274/charset_normalizer-3.5.1-cp314-cp314-musllinux_1_2_armv7l.whl", hash = "sha256:329fc3ccb63ad22d867d84c2adea759a64079a37ba4a343433b02c7a2816871e", size = 231376, upload-time = "2026-08-15T08:18:22.57Z" },
+    { url = "https://files.pythonhosted.org/packages/85/54/46000450ada53bd9eac5429a2c8c54cd2d9b39c0c255f229aea9af0948a5/charset_normalizer-3.5.1-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:bb57753e36e4855b8ca375069482250a6246372331a3e4f3407eaebb007443f5", size = 266715, upload-time = "2026-08-15T08:18:24.235Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/bb/618749d70f792b44252a777bf89bfb86823b9bbc1ea13fe8ce759b07f38a/charset_normalizer-3.5.1-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:fce8cbd4997efeb450bd298b54f755dcdff18d496f7a5ddbb4867c6d7c88fdc3", size = 245848, upload-time = "2026-08-15T08:18:25.726Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/3f/ffb64458527c7668031d5eb095d978de561958dc9f5b53f8e488a533e603/charset_normalizer-3.5.1-cp314-cp314-musllinux_1_2_s390x.whl", hash = "sha256:6c9cdde8becb25a7fde49924511aa2644d6f8081cc8df8e9452724303348d8e3", size = 264521, upload-time = "2026-08-15T08:18:27.193Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/ab/74a55fd803916a35ac461daf002708191aac19b546b80dc8cabfedc63d98/charset_normalizer-3.5.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:9ac4444d8d4fd4c4bd08bf451ed3167aa9e7ec6cdb41b648794f1d1103652e36", size = 253054, upload-time = "2026-08-15T08:18:28.568Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/2a/6a9034b7d3c60b17499afb482df5878bf9fa20b50cc3887d5ef017a833db/charset_normalizer-3.5.1-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:f03ac127268b43ef4fe9e6ab6794a6794b49485a0cc0c1db79876d2f33f75bc7", size = 140580, upload-time = "2026-08-15T08:18:30.214Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/46/1d362e1a00d035d66b9869e1281eee115907f7e390a16a07824ab5737360/charset_normalizer-3.5.1-cp314-cp314-win32.whl", hash = "sha256:1f5883d77fd409a261abb5dc8ccbe335720d798b1de4abb3b1d47ccbbc76b53b", size = 180325, upload-time = "2026-08-15T08:18:31.877Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/7c/4938c329b6a9d446f6a59aa2092ff7118f274209b5ed0e26893d1d30a63c/charset_normalizer-3.5.1-cp314-cp314-win_amd64.whl", hash = "sha256:c658c50ac0c98cd755a2dd50b7977d3bca7df401dcc47fbdfa87db53ef7d4e8b", size = 204175, upload-time = "2026-08-15T08:18:33.466Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/33/eeb384dbd8dec570661354592f4f2e1b2fcc92585624d146a000caf53841/charset_normalizer-3.5.1-cp314-cp314-win_arm64.whl", hash = "sha256:4bea7f8ebe90bbd7f0e4a2de42ca6924ba23e3e76418c408ff82f1d46fabd687", size = 184123, upload-time = "2026-08-15T08:18:34.913Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/6c/c73fa9d5a85f6ab05395de61c5f6984e0a9ff40bb5ff888d46dff02526c6/charset_normalizer-3.5.1-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:fbc597639158fd7c14d55e808718848319540f51b0e6746e3eefa59723a4a348", size = 381682, upload-time = "2026-08-15T08:18:36.349Z" },
+    { url = "https://files.pythonhosted.org/packages/30/c7/63565f860921457feba93bae6c86fb7746deb4cffeed2f375cb845318146/charset_normalizer-3.5.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e71c909f353863b2b89c83de2ebed71ea6d0df8a6ef65a128193c5e650766bef", size = 240826, upload-time = "2026-08-15T08:18:37.887Z" },
+    { url = "https://files.pythonhosted.org/packages/06/ae/7ae8807410dfa33f8e6f1715740adeaafa8a816cc4cb33508f54b1f7c896/charset_normalizer-3.5.1-cp314-cp314t-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:7ac76cf9afd34929d76eb7fcb63be476a4853d8a96f0dcf2d0db68a0cbdf9885", size = 227861, upload-time = "2026-08-15T08:18:39.315Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/a3/887c1642f0da26000b0e0652d91071113c0e72cea33952e225cf589f49a9/charset_normalizer-3.5.1-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:a3a370082ce34d0612f421e15fe011c53bb1feff21a26d06ad4fb244dab5a375", size = 260758, upload-time = "2026-08-15T08:18:40.88Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/11/e6f5b9a3d0e55b0ef7505cd3765cdd48f22db89994c947b316f52f801fd8/charset_normalizer-3.5.1-cp314-cp314t-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:256dd4d85d9e4dc595e2bc983c980e73f62ddeb3165c58b4c3dfe78c5c8548c1", size = 259950, upload-time = "2026-08-15T08:18:42.351Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/ee/e4e10a94d51cd1ee638aa7e00b65399e6b2a4e8376ab6d2eac9f95586671/charset_normalizer-3.5.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:58d4aa13a59c969dbfdf9e6a9560e242cbfd9e8a8f50c2747714df1a423adf65", size = 249329, upload-time = "2026-08-15T08:18:43.914Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/25/d5f4198819e6059735a84e8d0bfb72dc33976da67b97adcd3fb5a5e07ec6/charset_normalizer-3.5.1-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:0c6dfb5ca6723eeed15aa8e564a014d69fcb8812f94eef11fe3631e0508199f5", size = 243137, upload-time = "2026-08-15T08:18:45.368Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/e9/e925ca7569cf9fb9701fd82503fee73eea5268fdb856bdd64947092d3daa/charset_normalizer-3.5.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:c010f5581d9c612804cc59fcf7b524b707fbcb72828551237ab545bb5c7034af", size = 242820, upload-time = "2026-08-15T08:18:46.842Z" },
+    { url = "https://files.pythonhosted.org/packages/34/17/672c251a888ed2aebcdd2fe830ad0104e25ff83c43f5c4f9c15e9fc6853c/charset_normalizer-3.5.1-cp314-cp314t-musllinux_1_2_armv7l.whl", hash = "sha256:52ec005752a56ae79547a05c0139ca2501a0c866390b6115008456b9f0e7cde1", size = 230504, upload-time = "2026-08-15T08:18:48.353Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/fc/f6a85abebd42ce4da2f1db0aa56cc6a0df1995e318b3875d14401b8381d1/charset_normalizer-3.5.1-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:2bced4061f000f7187254a02ad3433ae17eaf991747ceea2f478422590a5bba9", size = 263087, upload-time = "2026-08-15T08:18:49.859Z" },
+    { url = "https://files.pythonhosted.org/packages/98/66/7c42677e739ba66746b297e2046918d793078094dc239e1e72768cffccc6/charset_normalizer-3.5.1-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:9eea3ab2597a5e65fe65296e2d6a84570845a6b55532d90333d740d48bbc850a", size = 243269, upload-time = "2026-08-15T08:18:51.601Z" },
+    { url = "https://files.pythonhosted.org/packages/de/d8/a50b79237f417af10f8c2a501ce8d1ca87829a22e69117891ca4ba20a69e/charset_normalizer-3.5.1-cp314-cp314t-musllinux_1_2_s390x.whl", hash = "sha256:496846868fea80e479324862fa877f02411f2fd0f83b79ccee2607aa68b2a032", size = 258766, upload-time = "2026-08-15T08:18:53.23Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/1d/0fc91aeaeb3c83b748f532399ce67cf84604b48297405d740000f7a9e786/charset_normalizer-3.5.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:85d5855daafc240cc045c026d7a15fd198a09b0fc8ff6f5ecbb5297b509cb11e", size = 250814, upload-time = "2026-08-15T08:18:54.768Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/10/3d8c777cf9024615295aa1b808324ad5b4a77855869c00824bad74ffaf8a/charset_normalizer-3.5.1-cp314-cp314t-win32.whl", hash = "sha256:58d3e12c88e0950bca850ae1f7c256055c097639c2edb9eb123af9807d8b15e4", size = 191074, upload-time = "2026-08-15T08:18:56.305Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/81/ae557d3c44d1a1d688696d60563413a0866a91b7ebc50f20df838be3d8c8/charset_normalizer-3.5.1-cp314-cp314t-win_amd64.whl", hash = "sha256:acaf604462bf330b0d07e7a07c1d6e4adac79e5fb13e9c5140590542cafacc00", size = 216476, upload-time = "2026-08-15T08:18:57.889Z" },
+    { url = "https://files.pythonhosted.org/packages/27/e9/61c01fb8b804692569c036b3fc50495814502dcf13a60649c6055390b02c/charset_normalizer-3.5.1-cp314-cp314t-win_arm64.whl", hash = "sha256:fdb8a068947befafba9952162645dc2fecaeb400e64584829ed5e9b2fbe21a7f", size = 194115, upload-time = "2026-08-15T08:18:59.418Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/4e/8544831ef59d8f27ce92c80871380fdacc8076a8a56ed62f82e54f991333/charset_normalizer-3.5.1-cp315-cp315-macosx_10_15_universal2.whl", hash = "sha256:9085f87b0e38a2b92b8923059b4e8789fe40d9279712d15dcc670048d77079af", size = 342048, upload-time = "2026-08-15T08:19:01.054Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/a6/e3b46852424246065355644f4fb6dbccc0239a42a2eee27ecfc8957f0bcd/charset_normalizer-3.5.1-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2679de311c7946dde5d3b6f44941844133ff5c7cb86099c0061ab1e8901c20a8", size = 242997, upload-time = "2026-08-15T08:19:02.492Z" },
+    { url = "https://files.pythonhosted.org/packages/03/3b/0cc9a26777334ab2f2e3089b948bbf4e4fe72ea70b897715ef6415043ec8/charset_normalizer-3.5.1-cp315-cp315-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:baf3775a2635e5a11fbd5e4e64ee69c7e86875d224a5c72aca4c141064589a90", size = 237014, upload-time = "2026-08-15T08:19:03.943Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/c2/027335f0aa337a2a2e121bac1ad88c4f02ba6053ea0926802784f3db11af/charset_normalizer-3.5.1-cp315-cp315-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:8ac8c94b6539074e0f40899301273ac8402b9b3e01c7b7ba269ff30340aaaf20", size = 266174, upload-time = "2026-08-15T08:19:05.598Z" },
+    { url = "https://files.pythonhosted.org/packages/86/d3/e367787febe4e74769dec0f406f2c3c8d1b955fce5aee1fd0f94e8367a45/charset_normalizer-3.5.1-cp315-cp315-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:8fe532b3c966d1fb794e0698e4589d0444017ae77fc0b31edea13c0e35bcc449", size = 263361, upload-time = "2026-08-15T08:19:07.251Z" },
+    { url = "https://files.pythonhosted.org/packages/af/3d/391b193eb9f3e84b02f9314088c386debdc0debee843535aaea2e2c6715d/charset_normalizer-3.5.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:5c84bec0ab5ae0c64bfe73a7d2adcb5ce73b467523fc27fd6a28ab2aa6cbe35a", size = 252143, upload-time = "2026-08-15T08:19:08.816Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/57/de221f1745a90d418199761967e2776bfe2c275a1194220985e8c1d37833/charset_normalizer-3.5.1-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:854066be00447fa8de2ccbbe893e2ffc4b123ef16d897af794c1e18bd4a714b0", size = 252086, upload-time = "2026-08-15T08:19:10.255Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/e3/d119f86a01f9331e8186175f24873b1d74a7ee9e2e4b4d68f9947dae5afd/charset_normalizer-3.5.1-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:21b82d8082f6f5e7f456ef0bd16323d08de1266efbfeb476e64b2a91d1471a4e", size = 245231, upload-time = "2026-08-15T08:19:11.807Z" },
+    { url = "https://files.pythonhosted.org/packages/26/de/d8e48c135ae480879539cdb179c8d3b50c7879497d75dd899b5763b69cee/charset_normalizer-3.5.1-cp315-cp315-musllinux_1_2_armv7l.whl", hash = "sha256:838648accb3a7fd9803fd45c87bce8509648eb0c11bc34e216141300977244f2", size = 241546, upload-time = "2026-08-15T08:19:13.416Z" },
+    { url = "https://files.pythonhosted.org/packages/67/c4/217755fd1abc50d326c252922cd642002758095a81ff45010337b8b3ef65/charset_normalizer-3.5.1-cp315-cp315-musllinux_1_2_ppc64le.whl", hash = "sha256:195ce897c6153c0700078142cf8efe3e6454ca4cf4357499e4078dfd83396626", size = 267033, upload-time = "2026-08-15T08:19:14.981Z" },
+    { url = "https://files.pythonhosted.org/packages/b8/d7/34d8e404e358d2adcc5a228c2134643af00104c8fb0bf525f3688d756f05/charset_normalizer-3.5.1-cp315-cp315-musllinux_1_2_riscv64.whl", hash = "sha256:978eab16f55b4ab2c2a745be9a0a840bf8f09a7f227d9c76eb30214d078865a5", size = 252045, upload-time = "2026-08-15T08:19:16.618Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/fa/40414471acf0aa0692ca77305aa00e434fcd8288f0941c93c30e9a5f8f2f/charset_normalizer-3.5.1-cp315-cp315-musllinux_1_2_s390x.whl", hash = "sha256:cc0329df4caaceb950d2f580b5ac716a377f7059624a0bafaeaf8a218c6ed774", size = 264866, upload-time = "2026-08-15T08:19:18.101Z" },
+    { url = "https://files.pythonhosted.org/packages/32/90/fcc850bae791abd2e0c041847f13e270aa08692a79f3e00de6d2dce1cb50/charset_normalizer-3.5.1-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:687c9ca3035544b113bea2055e180af96fb63c0c476e22a9180f51925186e7b7", size = 253932, upload-time = "2026-08-15T08:19:19.734Z" },
+    { url = "https://files.pythonhosted.org/packages/af/af/53afe99068b3c10b4cbae592a52ef72a7c92c0188440e83ee3a078fd8f75/charset_normalizer-3.5.1-cp315-cp315-win32.whl", hash = "sha256:706bfd38730a5ac7a365793269a00f4e988178cec121391f4248d84ad8c972e9", size = 180320, upload-time = "2026-08-15T08:19:21.37Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/bc/f46a132041b29e4a8779ed712d3df1bf112e94ca8de58b66d7ec2c0cf8b9/charset_normalizer-3.5.1-cp315-cp315-win_amd64.whl", hash = "sha256:92caef967d287a407085d61176fce4012b1dd62daed4eb6d5ceb26d3d2538712", size = 204174, upload-time = "2026-08-15T08:19:23.088Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/5d/9ed554480eda8e447b673648628fdc29574d23dbad01fe11837adedd1cae/charset_normalizer-3.5.1-cp315-cp315-win_arm64.whl", hash = "sha256:5fc45d653ea8c9a20479167e11d4a0f8cb2fa3470737ab6f9c827532313187b7", size = 184126, upload-time = "2026-08-15T08:19:24.471Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/32/9b8929bf384061ee1fe5d9c27c6f9776d3d824039ad4e14c88ec00c7808e/charset_normalizer-3.5.1-cp315-cp315t-macosx_10_15_universal2.whl", hash = "sha256:59171c6e45bf07d0d5cab3b0bf81d945035530f6873398b3b531c31184d46663", size = 381441, upload-time = "2026-08-15T08:19:26.038Z" },
+    { url = "https://files.pythonhosted.org/packages/96/10/e9aa7923d3ddac652c99a1c5f7be494e737e151566a44abe018daf757f2c/charset_normalizer-3.5.1-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:9dbdd9205662134957cf0c324f639bdc5031c0ca056e2369e238db75187c0f11", size = 241742, upload-time = "2026-08-15T08:19:27.532Z" },
+    { url = "https://files.pythonhosted.org/packages/28/53/a2d249ebddf47b889a100c0bdcb61a2f9dbb8bc24ef325cc062e4f476877/charset_normalizer-3.5.1-cp315-cp315t-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:e4b018dc5a0eee4676e38fe84a47a427816c590b93b55d9025274ec4d6ffc2dc", size = 235298, upload-time = "2026-08-15T08:19:29.274Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/07/469f78af590f7d5cd48e20d8dbfa3d66deeff9ba37768c04d886b5afd45c/charset_normalizer-3.5.1-cp315-cp315t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:ced3fdd71aaa83ce593746c2edb42b7a59cb4c19c8b5c407781c72e493aae55a", size = 262500, upload-time = "2026-08-15T08:19:30.955Z" },
+    { url = "https://files.pythonhosted.org/packages/55/66/3bb56a47f7dcba014055b1a1d33c6f08bbe9c1e74dba154cfa25f90ae885/charset_normalizer-3.5.1-cp315-cp315t-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:19a3dd5aa73cef1c99687c4fc57db016a9c17104ae1185da88ba566a5d3bebe4", size = 258888, upload-time = "2026-08-15T08:19:32.458Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/c1/2adc2800903fb013210349313b710a5376856578d9e33e6b9a1d8b36714a/charset_normalizer-3.5.1-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:cc5d36d96478aa9c60654bd932525bf32964c62a7281eafdf16d85003a8d6004", size = 250243, upload-time = "2026-08-15T08:19:33.94Z" },
+    { url = "https://files.pythonhosted.org/packages/95/b5/a18d0dd1157ab655cc2cb14a545f4a4784bbad70ab3502412e36097502d9/charset_normalizer-3.5.1-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:04368edf83514385ffc3e1cfd4546e595f4f1272dd23ba437a93a9cc3741d47b", size = 249871, upload-time = "2026-08-15T08:19:35.413Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/c3/525f508cd1e58d0450ac55ed40ac75bc3a97482c59def5278456a5fbf03c/charset_normalizer-3.5.1-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:9b5db6052055d34d41230fb78d7c439c23dc536a9896f6cb039e8dd92cfc1263", size = 243580, upload-time = "2026-08-15T08:19:36.886Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/c1/49a91fe7e97c8140094ca5c64161ab623a70d9f636bf834eace14048acb5/charset_normalizer-3.5.1-cp315-cp315t-musllinux_1_2_armv7l.whl", hash = "sha256:252d099029bcbea642f2a06c4ed5046bdf8b5a8150b64afa5e027e88b106e5ee", size = 239807, upload-time = "2026-08-15T08:19:38.392Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/58/56a48c296601274c4689b864a8e2dfb209b81dfcb39472753ce95eea662b/charset_normalizer-3.5.1-cp315-cp315t-musllinux_1_2_ppc64le.whl", hash = "sha256:6199d5606e2bbf2b096cf64d03f8b6790c91081d5ac866b8e7bb6422738cc60c", size = 264083, upload-time = "2026-08-15T08:19:39.856Z" },
+    { url = "https://files.pythonhosted.org/packages/10/4c/dc48409274a1817ff349711d26c62aa0c597df865d4d69ef79160c859193/charset_normalizer-3.5.1-cp315-cp315t-musllinux_1_2_riscv64.whl", hash = "sha256:77efcff2b23071c349402ac1066667a3d011f62398d81408c9b88ad991747c9e", size = 250317, upload-time = "2026-08-15T08:19:41.53Z" },
+    { url = "https://files.pythonhosted.org/packages/81/58/d325912115caec62d6bdd77bbab5e0b7da5d234a9f20affdffcbcb530d0b/charset_normalizer-3.5.1-cp315-cp315t-musllinux_1_2_s390x.whl", hash = "sha256:a5cbd90ecf0fc62e64726917ad083b73001f0563657a87ec3c0b504e277dc90d", size = 258173, upload-time = "2026-08-15T08:19:43.07Z" },
+    { url = "https://files.pythonhosted.org/packages/34/f7/b13b1ccae2c8ec63980d13be1890eb73f8aeabbfce02a24aabc0908788f5/charset_normalizer-3.5.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:4d26f14f041e83dd8edfd61f4cd4fa7285d31798b5bf1f28e70c367ba6c41d61", size = 251960, upload-time = "2026-08-15T08:19:44.587Z" },
+    { url = "https://files.pythonhosted.org/packages/1e/25/ed3f9919c5aef8cc818be1f972f565f7610d7b2076b8ebb98839516ffc3c/charset_normalizer-3.5.1-cp315-cp315t-win32.whl", hash = "sha256:ac13b004224fb341e1e25a1ed5e19d32f57cdb2a403e01f003b46f051a550f6f", size = 191186, upload-time = "2026-08-15T08:19:46.293Z" },
+    { url = "https://files.pythonhosted.org/packages/69/d5/43c2b3e9d8267092b913eb8b0603f0f71993c395632886bd37a7223f96cf/charset_normalizer-3.5.1-cp315-cp315t-win_amd64.whl", hash = "sha256:35aea775dc2bd5f54cd84a1cd2696cc3207c479cb9cf0bd346f0d343e4300ddb", size = 215947, upload-time = "2026-08-15T08:19:47.853Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/76/9aad3e9c8865e5e0efa9a7f6f81c37a67635a985145ecd44528a81e088ee/charset_normalizer-3.5.1-cp315-cp315t-win_arm64.whl", hash = "sha256:fb78f6e7fcd8ad785d28cd577168bc1aaee827b25bb8755638f694794ea98f0a", size = 193909, upload-time = "2026-08-15T08:19:49.383Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/97/fb4e82231aba271ffd775a1b4993b0defc4e3059f286ae41d9433409fe85/charset_normalizer-3.5.1-cp37-abi3-macosx_10_9_universal2.whl", hash = "sha256:41876ee62a3dddf48ff1121ad8f0798032aa03f2fd35f21f34a4cab14f18d8d2", size = 331467, upload-time = "2026-08-15T08:19:50.959Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/2f/fe3f187327aac18e2d54e9d2b08e15d27bf9b642d9e51c219f130fc34d1a/charset_normalizer-3.5.1-cp37-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:a6dac12ff6b846103483683f60c5f8fee205121adc58ffd87e90a90a3af69e99", size = 253057, upload-time = "2026-08-15T08:19:52.654Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/c7/9e48cee5c161fe24da823b61bf381921d77cb994a0a4de148e95018c1984/charset_normalizer-3.5.1-cp37-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:cee5dd7c6fb5dd52a0fe2a740f9bc6e3593f5f8b1788bde49de02086f30182b2", size = 240930, upload-time = "2026-08-15T08:19:54.163Z" },
+    { url = "https://files.pythonhosted.org/packages/49/e0/716601f3cc69be7b198951150c75ead1ece33c3c8036ff6ffa46029659a0/charset_normalizer-3.5.1-cp37-abi3-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:343fb4f2821043bd87095f7b08a1a181febc8e36ac64212143bbfd0a0e1bc235", size = 230822, upload-time = "2026-08-15T08:19:55.807Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/05/71bfc5caa0abcc45aea1f6a4d50ac68e59605ddc7666fe8494f4cd229665/charset_normalizer-3.5.1-cp37-abi3-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:ae4a097991662cd4fff0ddc74e0fe7874f82e00042fa0ea00855645ed0c79598", size = 260037, upload-time = "2026-08-15T08:19:57.312Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/92/de7e32ed05341e7a9c4c877c318418197b7f2d66a3b68d561bf2ac57ca3e/charset_normalizer-3.5.1-cp37-abi3-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:4b599739b93b2cbeded49645ae3c8d1405c29ddfbceac1545c87a3f9580a9e96", size = 255097, upload-time = "2026-08-15T08:19:59.056Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/7b/ade0a122600319dfa0b1000ab0f9731c94a817904cf3c5de408c73a4ede7/charset_normalizer-3.5.1-cp37-abi3-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:b39b69b347e5e47a3b5b8cfc005c68c1ba347474e3960236c4944a8ecd174962", size = 250166, upload-time = "2026-08-15T08:20:00.612Z" },
+    { url = "https://files.pythonhosted.org/packages/75/9c/019fbb9f4834491a160951349b1a3714439376f66e5f7cf18b4f18f0c7aa/charset_normalizer-3.5.1-cp37-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:a2028475ba855475b8b4d3cfeb4994269c967aea8b9892dfba907f4263a863a3", size = 241821, upload-time = "2026-08-15T08:20:02.321Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/b8/11d4840bfc99330cc7fbcc2681ee5a044553a6e77655508d8f9b2bff7b34/charset_normalizer-3.5.1-cp37-abi3-musllinux_1_2_armv7l.whl", hash = "sha256:36047af20e17097c3bb9476c2b7655f2f7aa51322c0ba58c07695bedf755a950", size = 232529, upload-time = "2026-08-15T08:20:04.008Z" },
+    { url = "https://files.pythonhosted.org/packages/18/96/2b3a21492d9f65171ac75d872f5018260013d00bfa0ff70ec9f179148cbd/charset_normalizer-3.5.1-cp37-abi3-musllinux_1_2_ppc64le.whl", hash = "sha256:4c4fb141a727957c93edfe5c32a26ceb6b5f6461d67146e2d39f51e16170bea8", size = 260348, upload-time = "2026-08-15T08:20:05.877Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/aa/a69a2028e8bd052476c245460ab19d7de595de084dd968f2d75cd50c3e25/charset_normalizer-3.5.1-cp37-abi3-musllinux_1_2_riscv64.whl", hash = "sha256:2f293479cce755c75f1697e87c409b7ae4c555c7dfecb6e988ad13abba943031", size = 247234, upload-time = "2026-08-15T08:20:07.487Z" },
+    { url = "https://files.pythonhosted.org/packages/35/8a/3d130aeabcaf3d2466af76b7b141c08d9e89c9016ab4b7cdd0f7dc2d1c62/charset_normalizer-3.5.1-cp37-abi3-musllinux_1_2_s390x.whl", hash = "sha256:3588e376b3ea2eea84976f67273d679f229e24c66dce7b82ae45aef04ff6e072", size = 256917, upload-time = "2026-08-15T08:20:09.142Z" },
+    { url = "https://files.pythonhosted.org/packages/80/c2/a7379b840292d0c1ab9fbd17d1f3967aa81794dc95bc74be8999d7fedcf7/charset_normalizer-3.5.1-cp37-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:e199fb99720074809a7720f1c0b4d919eea8b87e88713e0f8f602f7bef543d9d", size = 254846, upload-time = "2026-08-15T08:20:10.727Z" },
+    { url = "https://files.pythonhosted.org/packages/01/65/d43b714731bb2f40d4053dfa00ecfc1c5a301f8e3316c5db3a09af59fe94/charset_normalizer-3.5.1-cp37-abi3-win32.whl", hash = "sha256:dd732602a7009217f658d5863d12d79d373a4de0eebc111094bcdd3bb8e0a6cc", size = 174216, upload-time = "2026-08-15T08:20:12.334Z" },
+    { url = "https://files.pythonhosted.org/packages/35/4f/b911ed898b26a09789eba9c9200c999aff6c61b4bafaf4838e56d1a1e1a3/charset_normalizer-3.5.1-cp37-abi3-win_amd64.whl", hash = "sha256:70055ff39b97c99e7ae40ea3e393fb62aa2e44dbd9b29f8d14f42fb0025c3959", size = 199764, upload-time = "2026-08-15T08:20:13.908Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/a7/920baf467bfd9bf689f3b318340f37aee4572a71f162bd8db51da55ba4fa/charset_normalizer-3.5.1-cp37-abi3-win_arm64.whl", hash = "sha256:87e4f41d375c0b9be2fb5251aee4b8a689169e134535aed81bf085c3b647451e", size = 287318, upload-time = "2026-08-15T08:20:15.551Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/61/d01fc49b8dea277640b55a9e15960dbca9fdc8c9fde18e572d39c59f4019/charset_normalizer-3.5.1-py3-none-any.whl", hash = "sha256:6df0ec430f9a831772c23ca5a224cba36517a58a84bb32c32bb59a9fa67c47f6", size = 68658, upload-time = "2026-08-15T08:20:43.306Z" },
+]
+
+[[package]]
+name = "click"
+version = "8.4.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/76/d4/81420972a676e8ffea40450d8c8c92943e7218a78fe9b64359836cc9876b/click-8.4.2.tar.gz", hash = "sha256:9a6cea6e60b17ebe0a44c5cc636d94f09bd66142c1cd7d8b4cd731c4917a15f6", size = 338000, upload-time = "2026-06-24T17:45:15.148Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fb/e2/79c688af8b210d232694e31e59da9f6ec747bae31c3f5946e4e9b98860d5/click-8.4.2-py3-none-any.whl", hash = "sha256:e6f9f66136c816745b9d65817da91d61d957fb16e02e4dcd0552553c5a197b76", size = 119243, upload-time = "2026-06-24T17:45:13.73Z" },
+]
+
+[[package]]
+name = "colorama"
+version = "0.4.6"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d8/53/6f443c9a4a8358a93a6792e2acffb9d9d5cb0a5cfd8802644b7b1c9a02e4/colorama-0.4.6.tar.gz", hash = "sha256:08695f5cb7ed6e0531a20572697297273c47b8cae5a63ffc6d6ed5c201be6e44", size = 27697, upload-time = "2022-10-25T02:36:22.414Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d1/d6/3965ed04c63042e047cb6a3e6ed1a63a35087b6a609aa3a15ed8ac56c221/colorama-0.4.6-py2.py3-none-any.whl", hash = "sha256:4f1d9991f5acc0ca119f9d443620b77f9d6b33703e51011c16baf57afb285fc6", size = 25335, upload-time = "2022-10-25T02:36:20.889Z" },
+]
+
+[[package]]
+name = "comm"
+version = "0.2.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/4c/13/7d740c5849255756bc17888787313b61fd38a0a8304fc4f073dfc46122aa/comm-0.2.3.tar.gz", hash = "sha256:2dc8048c10962d55d7ad693be1e7045d891b7ce8d999c97963a5e3e99c055971", size = 6319, upload-time = "2025-07-25T14:02:04.452Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/60/97/891a0971e1e4a8c5d2b20bbe0e524dc04548d2307fee33cdeba148fd4fc7/comm-0.2.3-py3-none-any.whl", hash = "sha256:c615d91d75f7f04f095b30d1c1711babd43bdc6419c1be9886a85f2f4e489417", size = 7294, upload-time = "2025-07-25T14:02:02.896Z" },
+]
+
+[[package]]
+name = "coverage"
+version = "7.15.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/be/c3/4f2195f512fb172aa425a8803a874b2baa9ba7f80ff7b6080998761fc701/coverage-7.15.4.tar.gz", hash = "sha256:0548198fff07ccf4faf469520bce1c2eceb1ce3e62891921138dec10907f9d00", size = 936952, upload-time = "2026-08-06T13:50:24.442Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ea/ac/748cf29eeb2d6be34a3176ce26a4f49e38085ee08e8935f05f6f26ed7e0f/coverage-7.15.4-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:770e9325ab5ea6d56f77e59b29ecfe0ac20b57a82a601876f90494a4dda0386f", size = 222608, upload-time = "2026-08-06T13:48:26.806Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/02/1abbf5c984677b0aa439cdacaccbf38d248939d8ef8fe1cc7a50d73edb77/coverage-7.15.4-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:d12b33a3a50a1676b7784dc8d00a0c6d66a9f2add4b85a041c19b6a7e53ef23c", size = 222940, upload-time = "2026-08-06T13:48:28.432Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/e1/ff8f9f53d9fcf586125b55d0b1f04ec1c14955fee41e83d5814bee141bb5/coverage-7.15.4-cp314-cp314-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:5669c8378ebde86f5def7a25d29586631b58acc27ffde04399f678f3dfc6e082", size = 253985, upload-time = "2026-08-06T13:48:29.995Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/26/595759762e514e81be1d7d01ed03444303bcd152226a6529998d253f9201/coverage-7.15.4-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:ff97a14362eef486483ed44042ca2027ea257df6ff768e62358ee0c9776925ac", size = 256492, upload-time = "2026-08-06T13:48:31.634Z" },
+    { url = "https://files.pythonhosted.org/packages/24/68/b79aabac54d482be23b5fcdd4f4662bff24a78edc4ee29201726929936d5/coverage-7.15.4-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5a325e815318638aed1655d9c06e6d7c2d3d46c09231ce988070428a8762d734", size = 257837, upload-time = "2026-08-06T13:48:33.186Z" },
+    { url = "https://files.pythonhosted.org/packages/09/0f/bf7f297885a5bf6fd71e5782404e0ff059ca09e8711ceb3a08544abde45a/coverage-7.15.4-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:474223409d88eb20d2d6a0d37ea60e8647a65a90cc008dc1f0410af5f64f1e0d", size = 260152, upload-time = "2026-08-06T13:48:34.75Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/f1/296744e854ff8368542343457414380465e9ceefb9192342feb9d3bc461d/coverage-7.15.4-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:7f2f62ae3cd189dd2e13aece758c57b3eecbd27be070dbd4cbd10936049e5dbf", size = 253978, upload-time = "2026-08-06T13:48:36.434Z" },
+    { url = "https://files.pythonhosted.org/packages/55/b0/bbdb2e9057493e66220a2e149ca2d301ba0e3a58a83bd6b90de9826d16f3/coverage-7.15.4-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:39ece820e29e0a2ba34b3ecb3be83c27e997eed8926f2ba6fe7ce7a0bda5843b", size = 255846, upload-time = "2026-08-06T13:48:38.317Z" },
+    { url = "https://files.pythonhosted.org/packages/96/e4/38015b2b6d21258713bd17e76b59d033b191efb5703589cffd037dfbca20/coverage-7.15.4-cp314-cp314-musllinux_1_2_i686.whl", hash = "sha256:f21b56dcace11dfe013014201f577dcd592b2a9b72182d930361b47cf6f73f25", size = 253808, upload-time = "2026-08-06T13:48:39.993Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/64/0d515c1e60ee6fbfd1a0e79c07cd87d388a233b7adc37758735677203808/coverage-7.15.4-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:93a3a0b662abcc10c73a47cbc72cd60f63618d6989fb2d1286e50eacd974f303", size = 258081, upload-time = "2026-08-06T13:48:41.971Z" },
+    { url = "https://files.pythonhosted.org/packages/91/71/04d9e7a3642146c6351338aef4ef85ab11dbbb54744c13245caba1aad1c0/coverage-7.15.4-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:141fae2cabf5569b782c10afc4c850ce10f618c13f8db54765cba99cc839da1f", size = 253624, upload-time = "2026-08-06T13:48:43.731Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/a7/6c28b74c81ebff66987b0e2522ba5cffa3e90b0c33cb6a2eb264d4ee8cf1/coverage-7.15.4-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:81294c7e6ab30c5f74c0353b11b2fd6320e72d9bee6ac73b357caa8b916323a5", size = 255280, upload-time = "2026-08-06T13:48:45.58Z" },
+    { url = "https://files.pythonhosted.org/packages/52/af/bc19996a7014b98d7bbb0f0939453c67074af65784a3aa16a789a07381fa/coverage-7.15.4-cp314-cp314-win32.whl", hash = "sha256:7bbd7d6418e0dab31a206af5203bd43ae36edb8e7fba1940b055d3e9249290d7", size = 224768, upload-time = "2026-08-06T13:48:47.525Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/90/219484e476d6e101ba0a444852579e05f5b75c37c611a42ed1190f73ef62/coverage-7.15.4-cp314-cp314-win_amd64.whl", hash = "sha256:f0204ed122758782970526057093f448051a39db9d810d4e344bb87a3546f425", size = 225259, upload-time = "2026-08-06T13:48:49.513Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/66/fa77daf4e383e5f776dac62c2409b6af81910ae6fe326bd5170dba74cc63/coverage-7.15.4-cp314-cp314-win_arm64.whl", hash = "sha256:9e71e7bc71c686a123347ae47a0de33a175e797a85bb57b791492adf4eec8ed8", size = 224684, upload-time = "2026-08-06T13:48:51.235Z" },
+    { url = "https://files.pythonhosted.org/packages/58/5b/f03bf0ce362bbf3f785fa5219620d00778d4ac6fc9e407734828e9c672f6/coverage-7.15.4-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:7c922735321eef3f87c280a3d39afff6b646723a2880b862cda4ac7a093b8aa8", size = 223338, upload-time = "2026-08-06T13:48:52.896Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/76/e77d0ae22501831cc9f92193e8a957a5caa1dd177f90a6d1d9b106242d92/coverage-7.15.4-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:f41c17c4668a655ce96d090d8d5ffdc24ef64b5a02f9753884d08483e8a4a41a", size = 223609, upload-time = "2026-08-06T13:48:54.688Z" },
+    { url = "https://files.pythonhosted.org/packages/82/1a/b1f089da8d38ac612fa2dd6dc7f4a1a7657d12f3e261d2996edd3a838d0b/coverage-7.15.4-cp314-cp314t-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:46822e9b6ff1c6a72b518c162c44a8f45a61a1d609c51084bf5b16c023c5037b", size = 264970, upload-time = "2026-08-06T13:48:56.403Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/31/e66d98d6e9c7fcc88470f1e234eaf6b1950dc0dfbf797f7282c1c861da24/coverage-7.15.4-cp314-cp314t-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:3d6f4955b73b5445271379a59e3792b0d978f42d4a01e0cf7a67d9c33a3bb0a5", size = 267088, upload-time = "2026-08-06T13:48:58.41Z" },
+    { url = "https://files.pythonhosted.org/packages/59/a1/ae94eb2c541add426378408379f233591e069040b1e2cdb33df9498a0682/coverage-7.15.4-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3fc9e047706fb4a9abb54f719d3aa643e80e5bb3818182c40aee01ac0f0247ba", size = 269508, upload-time = "2026-08-06T13:49:00.42Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/c7/88a10694a1c6a213569766aba9f25847b28155d4ac731b13226db216356d/coverage-7.15.4-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:05e491d4f3165d62d4f5c8fd48dfeabf2ae8f42cbbd484319af33ea851b78982", size = 270629, upload-time = "2026-08-06T13:49:02.234Z" },
+    { url = "https://files.pythonhosted.org/packages/b3/34/d8b8232e5e55169933b59aabcef2fedfa4b9d8897361bb80fcbda146505f/coverage-7.15.4-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:226c66e80ec0598d3b9b4874123df167ccca342aca8714f77cac6829688ee09c", size = 264043, upload-time = "2026-08-06T13:49:04.102Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/35/58b009dbf8c471c7224716478b9fed4a7e1af15320e1ed41660978504663/coverage-7.15.4-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:ac41cc14bebda0dbfb0628036b7f75706935c95bcc07fefe9a0f93614aa60a57", size = 266963, upload-time = "2026-08-06T13:49:05.821Z" },
+    { url = "https://files.pythonhosted.org/packages/62/aa/57fbda1b42c892968273c56b6ee9dc0f1310850859230a507bc7873b1f65/coverage-7.15.4-cp314-cp314t-musllinux_1_2_i686.whl", hash = "sha256:8af623e5cd92080acddd02b38f2f406a2c3a0893c38950b211890361448fbf26", size = 264569, upload-time = "2026-08-06T13:49:07.706Z" },
+    { url = "https://files.pythonhosted.org/packages/98/8a/360e6e7f24d477b7e889703af0afa878d15b6d4d8d2a822b2835c169a879/coverage-7.15.4-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:07545711d4f0f32852a18f18ad11f76f0109909d09e78b9008b4cfc67e829429", size = 268299, upload-time = "2026-08-06T13:49:09.587Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/89/6f701261aee21b6b5fa8f7872229406dc917e125069448292223bf213606/coverage-7.15.4-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:a0865421cfdc53654b342d515e5a233187590882d20b95752150e53f65460017", size = 263413, upload-time = "2026-08-06T13:49:11.604Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/0f/6f04036edc260ed425af83e834f627fad48941ce97b50bfe6edd8b6fa623/coverage-7.15.4-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:460115e32ee40566476db5048f9bec1e842c127ad8e6f8be745aad3ac9cbc839", size = 265725, upload-time = "2026-08-06T13:49:13.38Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/ce/d19b5d4d5c49a7bfb925fd74310fee7d28bc99520ac3367ccbc54e662518/coverage-7.15.4-cp314-cp314t-win32.whl", hash = "sha256:cbde877ef9dd7baf272b9bfef2b8a25edd45d9170fc326951dd20eb480335e85", size = 225079, upload-time = "2026-08-06T13:49:15.265Z" },
+    { url = "https://files.pythonhosted.org/packages/26/bb/7aa1b3b173faee0679037ca950bbbe1247273656697994d8d13f80f8d4b4/coverage-7.15.4-cp314-cp314t-win_amd64.whl", hash = "sha256:3da9e92d1c551fd7563833e9ade686efb0c4b7363ab7681a94283958c950bf5e", size = 225911, upload-time = "2026-08-06T13:49:17.279Z" },
+    { url = "https://files.pythonhosted.org/packages/81/1c/4ea9e47426d80038d9222db3c4534cb6021a74b237d3ff97ffd33b6600dd/coverage-7.15.4-cp314-cp314t-win_arm64.whl", hash = "sha256:3a54f5a0d85050c73a38f6793090ee83974531e67fe5e57a1da9bee11398aa5e", size = 225219, upload-time = "2026-08-06T13:49:19.293Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/c4/dc5d2ac8f9142e7ec7de66e7bf0591db29d78955a040bd915870d9c0e657/coverage-7.15.4-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:2c9872e4d9dc5d3cf616bf4b382f5a00359305a5be666a3dd0b5cdb4e49597f9", size = 222604, upload-time = "2026-08-06T13:49:21.279Z" },
+    { url = "https://files.pythonhosted.org/packages/70/39/33e63df81fe2ee100897451841c821467635923e58e37c6bd4b46dd8106c/coverage-7.15.4-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:e101dbb4b9b72f0cddd8cdc8c9c5b47f456766f5e0ac82dbfb75e5c55409b78a", size = 222944, upload-time = "2026-08-06T13:49:23.187Z" },
+    { url = "https://files.pythonhosted.org/packages/99/1f/ef3ffb5557febc75a0d97aa459d0266d7d741110265121cc6d8539343d44/coverage-7.15.4-cp315-cp315-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:7d1abebdb047729e852b9c77a00497dfbeb11eb3a117e037d7dbc3ac8e5f5c54", size = 254050, upload-time = "2026-08-06T13:49:25.008Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/f5/1f0f6f77698c3601ca0ae7431e34b24c62ca2f06fecb23b73ed1f651d2be/coverage-7.15.4-cp315-cp315-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:d28a4a899354d0ea6214cc59b4fa19eefbce1b9ff1688ab579acf49e894bd3fb", size = 256967, upload-time = "2026-08-06T13:49:26.896Z" },
+    { url = "https://files.pythonhosted.org/packages/03/7a/2ed9bed79925f4367c83c77f66a89e5ca7229c288d2d19ad5f36d1ca0070/coverage-7.15.4-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ffb3c2aacea411cc7e1d27712490c11108e2de1d39019ae32915493a59a8b9ed", size = 258587, upload-time = "2026-08-06T13:49:28.692Z" },
+    { url = "https://files.pythonhosted.org/packages/45/8c/fa34044f71b7cc4ecb6da9c2408770959b0591fa9b5fb6fb6bca38f94298/coverage-7.15.4-cp315-cp315-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:a9447978a92f405d301123cfd39ff49895490efb769a758fe2734c7f631bf8ce", size = 260785, upload-time = "2026-08-06T13:49:30.472Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/54/d5727ce36b4524a7394ab9f5f1df378e1f23affcdab01037dc8655185cc7/coverage-7.15.4-cp315-cp315-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:050467a7983b8e2fe7dd41a78bb30c3e7f8c0b8cafda14b1c46f8b5e3cf2dd3c", size = 254545, upload-time = "2026-08-06T13:49:32.271Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/e6/6e3783e576719590194bdffb6dd6d85490801785b7c331e35a245d8cb8b5/coverage-7.15.4-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:d003b7a5708ddad5c206c79607a6b92abb6fc13c57d99d8a4468cc03a2941ced", size = 256682, upload-time = "2026-08-06T13:49:34.089Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/f2/bacdbde18b69ed2de424fcf64d9fb0a4913753d4f0eca8bae9daad69f4bd/coverage-7.15.4-cp315-cp315-musllinux_1_2_i686.whl", hash = "sha256:c38efe30fd74e5c19e9433f11fb1f5dc9c6522770971b7c6145bbaa413dc8800", size = 254560, upload-time = "2026-08-06T13:49:36.052Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/a3/1fb927196e3477c1b48831169ab58ba08f451ba87ae311ff1de68b26a616/coverage-7.15.4-cp315-cp315-musllinux_1_2_ppc64le.whl", hash = "sha256:1f4f826d70f772ab8b0c052329580d7fe8b8abd191e4ce0c8f81aec6614665d3", size = 258792, upload-time = "2026-08-06T13:49:38.01Z" },
+    { url = "https://files.pythonhosted.org/packages/41/58/30d4c149c69053de0edfe325614c1d28d508f62b1783e0e4a234d2e49136/coverage-7.15.4-cp315-cp315-musllinux_1_2_riscv64.whl", hash = "sha256:4a4bf917c9953f57c957be31c1cd504e3bd2f34d4a352b9d391a3025336f6768", size = 253968, upload-time = "2026-08-06T13:49:39.934Z" },
+    { url = "https://files.pythonhosted.org/packages/89/e4/77f639371b918aad30dda4051f95404b43578f7f2e2f87ba73e02ed1ff37/coverage-7.15.4-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:1c9bf40ebef178a45192c75c4964760bb261b0e6ad725da5fc4c93f674f19753", size = 255893, upload-time = "2026-08-06T13:49:41.825Z" },
+    { url = "https://files.pythonhosted.org/packages/5c/62/13be29b3ddab35f14c87967a4820a05106d2a3eccb4fa4ff550bf30b75e0/coverage-7.15.4-cp315-cp315-win32.whl", hash = "sha256:43619d04c3671792d2c4706ae8bf45e265dc87bbd4078189ef8b847ea1e74be2", size = 224768, upload-time = "2026-08-06T13:49:44.08Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/70/af0c6be0f964af6954f6b74bc109b0dbca02824696d2520fb17fe1ab06e3/coverage-7.15.4-cp315-cp315-win_amd64.whl", hash = "sha256:be619439dbcd31a2eab10b32de9fff62c26ed4bab69dc32b8363fdaaa0882809", size = 225242, upload-time = "2026-08-06T13:49:45.899Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/2d/f3bd3aab899fc9efc18b53133ee68f5f98574ef480649b23e12962226387/coverage-7.15.4-cp315-cp315-win_arm64.whl", hash = "sha256:def597967dafc2e8d97c9097ea453c464e0bb8ed38f193a43070f10dc623bb6d", size = 224674, upload-time = "2026-08-06T13:49:48.322Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/ca/f69251cd63eabc6438321aea22148754cce758a26bde07dd490e3fe7cfc5/coverage-7.15.4-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:c7dbc748ac8a1e3e59a2b28bea47675e6e778081dbbf081bde0d75def2fcbe1d", size = 223333, upload-time = "2026-08-06T13:49:50.293Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/a7/037b53b2885b0d8447064432491a4d5a1014cd9f97a594d53acd0c04541a/coverage-7.15.4-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:2413074a5ecbb61a01a7888fc72db0ca324d13588c5b38bc0dd8564cdcdfea26", size = 223630, upload-time = "2026-08-06T13:49:52.637Z" },
+    { url = "https://files.pythonhosted.org/packages/80/4f/152b8a4779ae90da11bb24f7467df8a59f0be48a5c52acb856325ca48289/coverage-7.15.4-cp315-cp315t-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:4e6f6f632b7b2f714bf7a1346e8f97b650ee71f3c298aaad42a2ab60f0f07645", size = 264489, upload-time = "2026-08-06T13:49:54.52Z" },
+    { url = "https://files.pythonhosted.org/packages/10/2d/84b4b9e0e1dd6528a51920ff7031f35b789382e467a28ec6a5a578cb8812/coverage-7.15.4-cp315-cp315t-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:8df457da2249d3c75ca2e5e835d59c725abfe92d27fdff6cd99eed85b51d5e9a", size = 267567, upload-time = "2026-08-06T13:49:56.721Z" },
+    { url = "https://files.pythonhosted.org/packages/53/fc/ba01cc25299f9f8a2c8b02d3b28c53f3543d9fbfbe4e74fa2760b48f163e/coverage-7.15.4-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:050f66a08805acb5b8a23c6d4a517b1ecf82c08e81ed0e4bd727df065e5c6624", size = 270123, upload-time = "2026-08-06T13:49:58.736Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/d0/db2647cbf40b14f8c308f94ff7bf89c06d564e59f396906edf50086ec788/coverage-7.15.4-cp315-cp315t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:1587fb771d1ccceef708fdde1e5af8c7ed24b486b61d13a321acb7d8145390aa", size = 271107, upload-time = "2026-08-06T13:50:00.811Z" },
+    { url = "https://files.pythonhosted.org/packages/70/ff/4d2d17924552c458bb4f77dd631f0e3bc92fbbdf2d2d916cd4b33bbfd5b1/coverage-7.15.4-cp315-cp315t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:8b4f1c3a69ca580f3fbd6b2046915f536d7f586874f25c1bb23add2a3c88d50f", size = 264955, upload-time = "2026-08-06T13:50:03.023Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/de/dc010c7a3691f396d93bbc26bfcafa1c2a3a351cd520470f15faf5795bd5/coverage-7.15.4-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:ffb58d7eff5b7f6ecc6fa21d6288ab7f968a212cb67d682c269c09b9eba3b66f", size = 267949, upload-time = "2026-08-06T13:50:05.557Z" },
+    { url = "https://files.pythonhosted.org/packages/78/ea/dc96a11375e83c045c2f7c61fb6918277cfe9401db7c0f7b1d111a84b2e5/coverage-7.15.4-cp315-cp315t-musllinux_1_2_i686.whl", hash = "sha256:d9df165544774574ee004b953023d1bebada1894a80b1052a43d798b0f676e67", size = 264421, upload-time = "2026-08-06T13:50:07.612Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/86/b77131a0f9503ce461cd577076147d7a9040f0c5dda772686f729e2cc9cb/coverage-7.15.4-cp315-cp315t-musllinux_1_2_ppc64le.whl", hash = "sha256:f9de0a24a4079b53e523b5c5e2c5945ec251ab486652659955187cf255a259bc", size = 269121, upload-time = "2026-08-06T13:50:09.58Z" },
+    { url = "https://files.pythonhosted.org/packages/24/24/944bc35007862955e7ebf05754e645419dcf5d7526c52735cfa2715e8ebf/coverage-7.15.4-cp315-cp315t-musllinux_1_2_riscv64.whl", hash = "sha256:150089274bdc9f940628552cb92844e0223c987f1902ab8efe9f45a2ec758d88", size = 264565, upload-time = "2026-08-06T13:50:11.722Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/cc/a3bb9f93e7e740659163e2ea584f8196ddcd2c456a5dbe15f6c50105fec1/coverage-7.15.4-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:a58a94fed5da6997d258e8f7668c1e195fbd04a691d781b7558f1e468f9e68bc", size = 266522, upload-time = "2026-08-06T13:50:13.786Z" },
+    { url = "https://files.pythonhosted.org/packages/49/dd/e0e40f3560d878d888c580698ff5ad1179f5e1c3ac949684ef66b41a3817/coverage-7.15.4-cp315-cp315t-win32.whl", hash = "sha256:ebd5a6d8466ff30836572f3ba2cae8a5e8f85029b1c6d5e2ed338dc472a5166a", size = 225068, upload-time = "2026-08-06T13:50:15.825Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/7e/37732ea80eebc30e976e4cdab15c190bc42d96959a42e38ddf6f8c60468f/coverage-7.15.4-cp315-cp315t-win_amd64.whl", hash = "sha256:288bde2a2d7ab6b6c2d7252fcde8b524387f2d970bdba9658fc6f8bbcaef0f9b", size = 225895, upload-time = "2026-08-06T13:50:17.928Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/08/1e00f7923eaaba45fb3d51dd794125fc766304b1df264f3a9c6557bfb30e/coverage-7.15.4-cp315-cp315t-win_arm64.whl", hash = "sha256:68be5e1de60ff13c9095bbec0e5a7fa45b33b101752215b91345ea1f61c4a278", size = 225213, upload-time = "2026-08-06T13:50:19.981Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/d9/e70c286c979378f061d8266e279b686ab0b0b688e1fe0af864684f23a77d/coverage-7.15.4-py3-none-any.whl", hash = "sha256:964730a1e9de9c0cf11be6a1a3c79ce419c34882842abd256086ba4698705e84", size = 214332, upload-time = "2026-08-06T13:50:22.192Z" },
+]
+
+[[package]]
+name = "cryptography"
+version = "50.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cffi", marker = "platform_python_implementation != 'PyPy'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/de/41/6cbdcf9142d00fe82836fbb51e503e58088575cf7a0fe1dbff6695bf0840/cryptography-50.0.0.tar.gz", hash = "sha256:eeac2acb5a20ed25e0ad6d1df9891a520b78b404266b6d11778f25d5d691a6c9", size = 880201, upload-time = "2026-07-31T14:25:10.11Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/5c/59086b4aac5e879d38ddbcf74e4be7ade89cebc3eb199a55da998c3bb46a/cryptography-50.0.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:031e2d5dd4bb9caa3ca9c82e5a197fd8ae680232cee62603d1a813f3f07e3d03", size = 4001252, upload-time = "2026-07-31T14:23:33.331Z" },
+    { url = "https://files.pythonhosted.org/packages/57/ef/8f2df13c7216bcad3e1c74e07f6e193d93e998e114f524a53877c9af27ad/cryptography-50.0.0-cp311-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:fd9192b7b70c573d7f214eb1ae35e00d359f6f5e4b27c7e21e30de1fc6204645", size = 4719554, upload-time = "2026-07-31T14:23:35.611Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/41/029086c34d91052fc3b88bcc8056f709a7c915c7a23b235a54eb800b1c97/cryptography-50.0.0-cp311-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:06a32a980526a6ab9a4b9bf8f7385800791e2bb960903cb6b530e4817509a3b7", size = 4702130, upload-time = "2026-07-31T14:23:37.635Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/ff/b6ce0954962e7f7b969f850a883744197bb3910bdfd7b6da162eab7d9f68/cryptography-50.0.0-cp311-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:a1b30560f2acc95aa8b2e06e716a13dbfc97314747b80d9707e307f77b40d6b3", size = 4725244, upload-time = "2026-07-31T14:23:39.471Z" },
+    { url = "https://files.pythonhosted.org/packages/06/1e/63a1027cb7fec360a182208e1b7767d5aa1fe57be3d6aa856e69a321edc0/cryptography-50.0.0-cp311-abi3-manylinux_2_28_ppc64le.whl", hash = "sha256:8d89f3976b10b4ce31118de72329025f70d2c6ead14a8217c5514dd2c6d5a78f", size = 5342265, upload-time = "2026-07-31T14:23:41.286Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/72/a1116d683a6d7ece94590013882515de087edf9ef0e6292aae615a44df73/cryptography-50.0.0-cp311-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:b42a28c1844fd9de8f3f7d540e36b66f3a9c83fceac7170ebc7a6a19edd9dcae", size = 4734609, upload-time = "2026-07-31T14:23:43.139Z" },
+    { url = "https://files.pythonhosted.org/packages/15/37/36a9c479bbe49acea2636c7fd3360d20f7b7e079c300352011c44850b181/cryptography-50.0.0-cp311-abi3-manylinux_2_31_armv7l.whl", hash = "sha256:900131fafd8aead39ac7dd3a7e833be754c17a95cfd91221636949fe4eb0aa8a", size = 4356517, upload-time = "2026-07-31T14:23:44.939Z" },
+    { url = "https://files.pythonhosted.org/packages/32/98/8a151d64367204cbc63ec65d37502f1d9c53cf4bfc6ec3c532614dbec60d/cryptography-50.0.0-cp311-abi3-manylinux_2_34_aarch64.whl", hash = "sha256:07949c449a1abcf60d1ee6e88956d89404c7df3c8258f46589e912988e551987", size = 4724529, upload-time = "2026-07-31T14:23:46.93Z" },
+    { url = "https://files.pythonhosted.org/packages/22/f6/ec13b470172126464a86bf54d2294a46d29837fc51ba3e45d4047946fb5e/cryptography-50.0.0-cp311-abi3-manylinux_2_34_ppc64le.whl", hash = "sha256:f89831ef99dd7dd169ab06d63a831adb9e20a87aac6d380266bbda5823349169", size = 5299852, upload-time = "2026-07-31T14:23:48.851Z" },
+    { url = "https://files.pythonhosted.org/packages/da/3a/f05e32c99d440c9bb891ea0e36c9091891e36be5a9a87ab2ee6ea20729f6/cryptography-50.0.0-cp311-abi3-manylinux_2_34_x86_64.whl", hash = "sha256:82148ec5bddac30b51a5b3c1945075f896fa022cb93f8e4a01e9f6ee95292c5f", size = 4734462, upload-time = "2026-07-31T14:23:50.861Z" },
+    { url = "https://files.pythonhosted.org/packages/ca/dc/bd72b26be8953f80625f63151efd38eee71c76ca6cf591c08ff34615a79e/cryptography-50.0.0-cp311-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:1489e263a8048bb8b6a8bac662eb2d402ea5d2b7b4699b72f385f1e2772db105", size = 4852708, upload-time = "2026-07-31T14:23:52.715Z" },
+    { url = "https://files.pythonhosted.org/packages/27/20/c930314a2ab476d15dec966ec87e2e9637bb02b06106b12c0396c57bb603/cryptography-50.0.0-cp311-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:7cec5b856506da6defb290f30c9ee687d5f5e8cb0bd3f6459dde43b0b4fa40ef", size = 5004179, upload-time = "2026-07-31T14:23:54.887Z" },
+    { url = "https://files.pythonhosted.org/packages/32/2e/c9db68a0c4bfa28e310707527c0ee3a2bd254104d2e02e68f368e197aa4c/cryptography-50.0.0-cp311-abi3-win_amd64.whl", hash = "sha256:bd1c592e4d5974f0d08d4888e432157adba757c66da0246918e43677fafa2d30", size = 3840395, upload-time = "2026-07-31T14:23:56.677Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/fb/951032a3bf22a5697c83183fb6294a4843772947a70e616c57b3ff5f522e/cryptography-50.0.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:49e7d93abdbd2990caced757e5fade25302f719c3c8fb6e6fff2dde98999fc41", size = 3989258, upload-time = "2026-07-31T14:23:58.881Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/67/91eb047e69c5e845f2f14b8a2e4a1aab0f283cb885531e9e22c8adb176bc/cryptography-50.0.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:19736989797678c6af1e55cd49055cdbcb55d8f6b5583ac5335f933aba9101dc", size = 4700648, upload-time = "2026-07-31T14:24:00.702Z" },
+    { url = "https://files.pythonhosted.org/packages/30/82/85f0f7425c856b9f96459411eb12e74ef72df9caf6f8f15bf23a33ff131f/cryptography-50.0.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:80b63928fa35083b33966ce1efb70e5b9607181e49dcd1c22c8c005e319f667f", size = 4682442, upload-time = "2026-07-31T14:24:02.538Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/28/b555a365adff1cca2fbe7b9e487d68a40de6bc67ff2cb587473eb43de0e7/cryptography-50.0.0-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:d58c3db7cd6eed54e6c06744db55456b65ebd7492ddeae9c1e93cfca7aa857d3", size = 4707596, upload-time = "2026-07-31T14:24:04.394Z" },
+    { url = "https://files.pythonhosted.org/packages/72/d8/f52538140cc719df62a01cf87d1c7142318d235817109d6f4054d7c352d6/cryptography-50.0.0-cp314-cp314t-manylinux_2_28_ppc64le.whl", hash = "sha256:df2a58a472f332225671c35b0a830208b86d004f82baa8530fa3782c85646533", size = 5314552, upload-time = "2026-07-31T14:24:06.31Z" },
+    { url = "https://files.pythonhosted.org/packages/38/14/6120e5bd7c5aa022ad15424ba4d5c5269d0d9448ed4d55e492ea91e3c1c4/cryptography-50.0.0-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:11b74db56cdbe3cdee6e3f6982ecb70334fa10dce99ed58bf7894aaaa3b2a037", size = 4717113, upload-time = "2026-07-31T14:24:08.349Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/71/190bf38c3ee2e0f8efc9860ae100c9df4169742eef274b91e7aa1cb133b9/cryptography-50.0.0-cp314-cp314t-manylinux_2_31_armv7l.whl", hash = "sha256:f59e38625469987d7ef6d495323c55e7db6c212eaf6112267e0d3b565a2e9c9f", size = 4338580, upload-time = "2026-07-31T14:24:10.227Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/63/504ccfbbe61fd8aa983f7f146399cdf034c72c2fc55f5b2dfdcdcdb20c99/cryptography-50.0.0-cp314-cp314t-manylinux_2_34_aarch64.whl", hash = "sha256:ecfed7367f965a0328cfbdd70da860f15441f002f613185668c6e6ebf5a0ac11", size = 4707038, upload-time = "2026-07-31T14:24:12.169Z" },
+    { url = "https://files.pythonhosted.org/packages/01/77/2cf79bbfc4d12ca106437a6e170d6aaa01a373e93093118aaaef0e801bd4/cryptography-50.0.0-cp314-cp314t-manylinux_2_34_ppc64le.whl", hash = "sha256:9aa87839c383bdbab6ef865787a1fb877af8dd03464c4400322726feaaadfc6d", size = 5273110, upload-time = "2026-07-31T14:24:14.38Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/45/8aae2972c520145377ea3559a605a899bebe227bf070b33cdb445929a9b9/cryptography-50.0.0-cp314-cp314t-manylinux_2_34_x86_64.whl", hash = "sha256:6ba6a53445bd3cfa809ef3ef5f1589aa6ba08784a1d962bf47d0940e871dab1c", size = 4716439, upload-time = "2026-07-31T14:24:16.415Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/20/4fe50b619a48c2525cc46e2dbc1ac490708d704be5d467bdaac6dc955682/cryptography-50.0.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:3f5735ffe4996d28b809371756219f5354864902a3b9e7c0b9ee87041209fc9c", size = 4837383, upload-time = "2026-07-31T14:24:18.553Z" },
+    { url = "https://files.pythonhosted.org/packages/92/91/3a31366e183343d3703f8995c095f5734676bd6938118047e50fcf279eb4/cryptography-50.0.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:1b4a266766514614f8aa60416e71f2fc6e575d36e7bdc90f644fadb2f4b75b95", size = 4985772, upload-time = "2026-07-31T14:24:20.385Z" },
+    { url = "https://files.pythonhosted.org/packages/74/9a/02ffe35b2853d121689871eb5dce862092562b3a1ed5cc98f1aaed441506/cryptography-50.0.0-cp314-cp314t-win_amd64.whl", hash = "sha256:12b9c6996425c76ea6c457ace4f3073e715b8c545add07cd1a8f3a4f90691269", size = 3816291, upload-time = "2026-07-31T14:24:22.125Z" },
+    { url = "https://files.pythonhosted.org/packages/03/37/73d005be173aff344af30e9fd2a576575cb2391a7101d9cd3842e1fa8cce/cryptography-50.0.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:ccdc4a71a4dabae05de219404f9f4abc38e3b58422177ff93d0da05967dafa07", size = 4036009, upload-time = "2026-07-31T14:24:24.122Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/c6/7a6202a534e32103a285b7834a120869557fe198d51d7cfe59754c8bda9c/cryptography-50.0.0-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:910e1d2668e7de9648f2bcee30e180db2a6b15c30f887d7c4c93ddf96e3992e3", size = 4745252, upload-time = "2026-07-31T14:24:26.118Z" },
+    { url = "https://files.pythonhosted.org/packages/85/4f/0fa8c2f4428198f15d9ff8d63400e27afbf94ce833f6108da1eb3753f945/cryptography-50.0.0-cp39-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:a91296cb61e8df6f86d0c19cc4068228da256bf59bf86049fbd821084565327f", size = 4728939, upload-time = "2026-07-31T14:24:27.994Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/63/54dd723490ba2dc09b299682c10b38db38f159728bcaae8c591b8af2f22d/cryptography-50.0.0-cp39-abi3-manylinux_2_28_aarch64.whl", hash = "sha256:e722f16708d854fe924790e051061f6704a472c3bac347b6fd88033ea8dd0dc5", size = 4748483, upload-time = "2026-07-31T14:24:30.254Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/dd/7c77d26285cc7f6991efce64a0f5b4f9383bfa5dd8c5033003eaf7db4cdb/cryptography-50.0.0-cp39-abi3-manylinux_2_28_ppc64le.whl", hash = "sha256:d764dcf130c428ef66786f866dd750f53182bc608813489915e9fc106bb0c82f", size = 5367599, upload-time = "2026-07-31T14:24:32.457Z" },
+    { url = "https://files.pythonhosted.org/packages/46/c9/f60aed34c013f317f92817b6c171c2d22a78270fa41109bd4b08af26b194/cryptography-50.0.0-cp39-abi3-manylinux_2_28_x86_64.whl", hash = "sha256:105110f43a471dbd0060b9c9516cb8a6a79233631a04cc2ba16f28323ac6e025", size = 4762647, upload-time = "2026-07-31T14:24:34.599Z" },
+    { url = "https://files.pythonhosted.org/packages/be/f3/f9a0173b139372c3a48ed98154b45cc6b9de17c789d5ab552e621c293609/cryptography-50.0.0-cp39-abi3-manylinux_2_31_armv7l.whl", hash = "sha256:828743d939e9629bc267b8e2d08d8bb67cd4319c771a33d4b18b22dd8fb7440a", size = 4385197, upload-time = "2026-07-31T14:24:36.647Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/36/83bb81f6e569bc38e1e4a7bc80f29b46bb9601920bc455fc8e888f5d5742/cryptography-50.0.0-cp39-abi3-manylinux_2_34_aarch64.whl", hash = "sha256:2a8183b489dc1f7f80f135780fadc1108f14b31b8a40411c7a5b17425f65f28b", size = 4748095, upload-time = "2026-07-31T14:24:39.493Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/16/d3008eff98c764979865834c3d386d4fd041b5f52e7f34fc29ac1a5eb515/cryptography-50.0.0-cp39-abi3-manylinux_2_34_ppc64le.whl", hash = "sha256:6e7d61120573a7f2cd94cc095f9e81f6967c61ccdf194285aa143ecec8e0b708", size = 5325948, upload-time = "2026-07-31T14:24:41.556Z" },
+    { url = "https://files.pythonhosted.org/packages/9c/f8/d97f9603efda3888187bfdb893f26c41be4735c10631d05d284ee6b047c4/cryptography-50.0.0-cp39-abi3-manylinux_2_34_x86_64.whl", hash = "sha256:37fdb0d0111f1e2ff07139dfb79f1b49531f8e213c46f1163dd7642979b58c47", size = 4762400, upload-time = "2026-07-31T14:24:43.636Z" },
+    { url = "https://files.pythonhosted.org/packages/64/a2/4615c8f7d81a00b1d6e6afe19f694e1543582349fb5f4076f6cb5dc36485/cryptography-50.0.0-cp39-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:c87f62a3d3b9888ed0fdde100ec06aa61ca9cd44bad9057d1dff9a516b5f5bb9", size = 4878208, upload-time = "2026-07-31T14:24:45.522Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/1a/efcfb02f91407149a0dacffffab791f7e19bf6385f63b3666dc8b5e5c9c8/cryptography-50.0.0-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:65c2c3add92b45fd0709db8594536aea39c2a67af0e27ffcf049c498501140b7", size = 5037050, upload-time = "2026-07-31T14:24:47.697Z" },
+    { url = "https://files.pythonhosted.org/packages/57/30/4a22984d4f1bdfb8c054f07a92bc176b97a3134cc1d6c4b3bffb1f3688b4/cryptography-50.0.0-cp39-abi3-win_amd64.whl", hash = "sha256:d24fead1d4d076e1bfb006dcec392074a3cd8d7b4fc8a595aa64073b2b7a96ba", size = 3874135, upload-time = "2026-07-31T14:24:50.085Z" },
+]
+
+[[package]]
+name = "debugpy"
+version = "1.8.21"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f2/aa/12037145b7a56eaa5b29b41872f7a21b538e807e13f32c4d3c46e59be084/debugpy-1.8.21.tar.gz", hash = "sha256:a3c53278e84c94e11bd87c53970ec391d1a67396c8b22609fcac576520e611a6", size = 1697577, upload-time = "2026-06-01T19:30:35.156Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ce/3d/f4bbb323a548bfab2af3d6b4ffd9bf22636e55956a1285d317a1de643aad/debugpy-1.8.21-cp314-cp314-macosx_15_0_universal2.whl", hash = "sha256:9bb2a685287a2ac9b181cde89edcec64845cb51de7faaa75badb9a698bc24782", size = 2477209, upload-time = "2026-06-01T19:31:04.157Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/2d/6e7ec524984a1702777868de49a4c53202bddac2a432a76a093469587750/debugpy-1.8.21-cp314-cp314-manylinux_2_34_x86_64.whl", hash = "sha256:3d6922439bf33fd38a3e2c447869ebc7b97da5cd3d329ff1ef9bc06c4903437e", size = 3927115, upload-time = "2026-06-01T19:31:05.863Z" },
+    { url = "https://files.pythonhosted.org/packages/97/47/d1aa6d64005a98a9144647d99306b419396f9ad7bf1d73c119e17a81fb4d/debugpy-1.8.21-cp314-cp314-win32.whl", hash = "sha256:15d4963bd5ffa48f0da0947fd06757fa7621945048a14ad7705431566d3c0e7c", size = 5336724, upload-time = "2026-06-01T19:31:07.711Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/67/b905b90d163af11878c1af8abafa4a25206335e112e284e413454543a6da/debugpy-1.8.21-cp314-cp314-win_amd64.whl", hash = "sha256:fe0744a12353406de0ae8ccff0d0a4a666f00801a3db8fd04e7a5f761cd520e8", size = 5373803, upload-time = "2026-06-01T19:31:09.469Z" },
+    { url = "https://files.pythonhosted.org/packages/95/51/67e7cf11a53e40694f720457d5b3a1cdaaa3d5a9a633e482f225456b93ff/debugpy-1.8.21-py2.py3-none-any.whl", hash = "sha256:b1e37d333663c8851516a47364ef473da127f9caebe4417e6df6f5825a7e9a92", size = 5352888, upload-time = "2026-06-01T19:31:25.186Z" },
+]
+
+[[package]]
+name = "deprecation"
+version = "2.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5a/d3/8ae2869247df154b64c1884d7346d412fed0c49df84db635aab2d1c40e62/deprecation-2.1.0.tar.gz", hash = "sha256:72b3bde64e5d778694b0cf68178aed03d15e15477116add3fb773e581f9518ff", size = 173788, upload-time = "2020-04-20T14:23:38.738Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/02/c3/253a89ee03fc9b9682f1541728eb66db7db22148cd94f89ab22528cd1e1b/deprecation-2.1.0-py2.py3-none-any.whl", hash = "sha256:a10811591210e1fb0e768a8c25517cabeabcba6f0bf96564f8ff45189f90b14a", size = 11178, upload-time = "2020-04-20T14:23:36.581Z" },
+]
+
+[[package]]
+name = "distro"
+version = "1.9.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/fc/f8/98eea607f65de6527f8a2e8885fc8015d3e6f5775df186e443e0964a11c3/distro-1.9.0.tar.gz", hash = "sha256:2fa77c6fd8940f116ee1d6b94a2f90b13b5ea8d019b98bc8bafdcabcdd9bdbed", size = 60722, upload-time = "2023-12-24T09:54:32.31Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/12/b3/231ffd4ab1fc9d679809f356cebee130ac7daa00d6d6f3206dd4fd137e9e/distro-1.9.0-py3-none-any.whl", hash = "sha256:7bffd925d65168f85027d8da9af6bddab658135b840670a223589bc0c8ef02b2", size = 20277, upload-time = "2023-12-24T09:54:30.421Z" },
+]
+
+[[package]]
+name = "dnspython"
+version = "2.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/8c/8b/57666417c0f90f08bcafa776861060426765fdb422eb10212086fb811d26/dnspython-2.8.0.tar.gz", hash = "sha256:181d3c6996452cb1189c4046c61599b84a5a86e099562ffde77d26984ff26d0f", size = 368251, upload-time = "2025-09-07T18:58:00.022Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ba/5a/18ad964b0086c6e62e2e7500f7edc89e3faa45033c71c1893d34eed2b2de/dnspython-2.8.0-py3-none-any.whl", hash = "sha256:01d9bbc4a2d76bf0db7c1f729812ded6d912bd318d3b1cf81d30c0f845dbf3af", size = 331094, upload-time = "2025-09-07T18:57:58.071Z" },
+]
+
+[[package]]
+name = "docstring-parser"
+version = "0.18.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e0/4d/f332313098c1de1b2d2ff91cf2674415cc7cddab2ca1b01ae29774bd5fdf/docstring_parser-0.18.0.tar.gz", hash = "sha256:292510982205c12b1248696f44959db3cdd1740237a968ea1e2e7a900eeb2015", size = 29341, upload-time = "2026-04-14T04:09:19.867Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a7/5f/ed01f9a3cdffbd5a008556fc7b2a08ddb1cc6ace7effa7340604b1d16699/docstring_parser-0.18.0-py3-none-any.whl", hash = "sha256:b3fcbed555c47d8479be0796ef7e19c2670d428d72e96da63f3a40122860374b", size = 22484, upload-time = "2026-04-14T04:09:18.638Z" },
+]
+
+[[package]]
+name = "email-validator"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "dnspython" },
+    { name = "idna" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f5/22/900cb125c76b7aaa450ce02fd727f452243f2e91a61af068b40adba60ea9/email_validator-2.3.0.tar.gz", hash = "sha256:9fc05c37f2f6cf439ff414f8fc46d917929974a82244c20eb10231ba60c54426", size = 51238, upload-time = "2025-08-26T13:09:06.831Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/de/15/545e2b6cf2e3be84bc1ed85613edd75b8aea69807a71c26f4ca6a9258e82/email_validator-2.3.0-py3-none-any.whl", hash = "sha256:80f13f623413e6b197ae73bb10bf4eb0908faf509ad8362c5edeb0be7fd450b4", size = 35604, upload-time = "2025-08-26T13:09:05.858Z" },
+]
+
+[[package]]
+name = "executing"
+version = "2.2.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cc/28/c14e053b6762b1044f34a13aab6859bbf40456d37d23aa286ac24cfd9a5d/executing-2.2.1.tar.gz", hash = "sha256:3632cc370565f6648cc328b32435bd120a1e4ebb20c77e3fdde9a13cd1e533c4", size = 1129488, upload-time = "2025-09-01T09:48:10.866Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c1/ea/53f2148663b321f21b5a606bd5f191517cf40b7072c0497d3c92c4a13b1e/executing-2.2.1-py2.py3-none-any.whl", hash = "sha256:760643d3452b4d777d295bb167ccc74c64a81df23fb5e08eff250c425a4b2017", size = 28317, upload-time = "2025-09-01T09:48:08.5Z" },
+]
+
+[[package]]
+name = "fastapi"
+version = "0.141.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "annotated-doc" },
+    { name = "pydantic" },
+    { name = "starlette" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/8a/02/91e3416a8fdd715abb903a952a6bec7cdd8d14eed55d415fc8595524c319/fastapi-0.141.1.tar.gz", hash = "sha256:e8822fc40db1e1858054d7a949a888695bc9bdce70139178e33bd2871a453ca1", size = 425799, upload-time = "2026-07-29T17:18:05.568Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cb/03/10388a42375ee7e4ac9b94eb2c5c569c8b5795e377e701c9ac3ad63de890/fastapi-0.141.1-py3-none-any.whl", hash = "sha256:bfb91aa2d334c61cb35ba9a116fc123b3d3df31640b801cf57a7a78ec3f603b3", size = 131954, upload-time = "2026-07-29T17:18:04.364Z" },
+]
+
+[[package]]
+name = "fastjsonschema"
+version = "2.22.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/33/a4/9473c7c3b87009d9c1d74034e4a0f6a35ff0d42dd0f9866d0c3ec4e9217b/fastjsonschema-2.22.2.tar.gz", hash = "sha256:72064e12356a7d6ef02165be2946b9abadbdf238536e07eb587e3dbaa33099cf", size = 385171, upload-time = "2026-08-15T19:47:08.853Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/49/82/2755c7c982086f00d4dab85bc120ec35045a9fc2191893a6ce79afe94443/fastjsonschema-2.22.2-py3-none-any.whl", hash = "sha256:0fb3915616adac85ccfdd737d26be1089845d2019819505b42d39888458f74d4", size = 27413, upload-time = "2026-08-15T19:47:04.406Z" },
+]
+
+[[package]]
+name = "ffmpeg-zeo"
+version = "0.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "typer" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/72/36/7ab2ded689109086b2bc29c4f6623447a2b20ea8afbef09c6419162ac833/ffmpeg_zeo-0.1.0.tar.gz", hash = "sha256:c2acfdd4b61abd4f53d77a6836798e0365c2664666bb8d05fb48c25baeedc2ba", size = 1349267, upload-time = "2026-08-19T22:31:05.577Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1f/61/7689cbc13e9aa56cf34dfdb287e46359c1207e9c8273fbfdfb594ccdac31/ffmpeg_zeo-0.1.0-py3-none-any.whl", hash = "sha256:03c83c0153d5e84f4e8885d59b44c64b70b223d9f59b7f1236a6f9acd4588bcb", size = 30917, upload-time = "2026-08-19T22:31:04.241Z" },
+]
+
+[[package]]
+name = "google-api-core"
+version = "2.34.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-auth" },
+    { name = "googleapis-common-protos" },
+    { name = "proto-plus" },
+    { name = "protobuf" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7b/7c/9be3903e3d45415e8ca493c75f8990a0f6f579d168015d44c379350d0ab0/google_api_core-2.34.0.tar.gz", hash = "sha256:98a779fe72de956eb1c9c2f47ff4c4432a668ece1a002ec38bed07ec2698ae59", size = 187953, upload-time = "2026-08-06T06:23:58.128Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bc/c1/a8a92ae1bc4b1a8f804c776d7d3f0c771b78a62c3ad4df1be41b3fd8c767/google_api_core-2.34.0-py3-none-any.whl", hash = "sha256:cdf9c67e7ca2402d86ccbfde5f2503fc83e3cc3f58cc78456ae96cad24a6d2de", size = 180545, upload-time = "2026-08-06T06:22:47.502Z" },
+]
+
+[[package]]
+name = "google-api-python-client"
+version = "2.198.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-api-core" },
+    { name = "google-auth" },
+    { name = "google-auth-httplib2" },
+    { name = "httplib2" },
+    { name = "uritemplate" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/6b/53/0cd38e3a29d72ce45e27feba2ce1cd8049d69af9c48cb14fb164f1be9133/google_api_python_client-2.198.0.tar.gz", hash = "sha256:dfe3e16fb241af6e9c460a33f65085b3450e05cea09364f6b5d8997fb7e43e2a", size = 15060142, upload-time = "2026-06-25T14:32:42.953Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d5/92/0fc9e7a09eb240c31b879bd8d2e43f81ed1f86c4798b79ead4a083921ab3/google_api_python_client-2.198.0-py3-none-any.whl", hash = "sha256:fabac935474e817da5e662ff61bf7139439d6f92b32d332a7318a2d45931e03e", size = 15644203, upload-time = "2026-06-25T14:32:39.963Z" },
+]
+
+[[package]]
+name = "google-auth"
+version = "2.56.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cryptography" },
+    { name = "pyasn1-modules" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/db/4c/fa42116a48bab3f7a143cf5042ecff7df9c8b73f8a376203cd534d1dc966/google_auth-2.56.3.tar.gz", hash = "sha256:40e229fc901f0a305b553050e5fce562d509bee0435be053abfa91582b51b90c", size = 367110, upload-time = "2026-08-06T06:24:01.36Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bc/b3/6117b2f24065cd7e2c4f140e9a193e215f089ca8ba314cf91eb9d0b7fe0a/google_auth-2.56.3-py3-none-any.whl", hash = "sha256:8ec438808f813ad034535000261eed1067475d229d05bbf4216e78c3f2362e53", size = 259116, upload-time = "2026-08-06T06:22:51.788Z" },
+]
+
+[[package]]
+name = "google-auth-httplib2"
+version = "0.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-auth" },
+    { name = "httplib2" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/11/46/79983cb738f0eb14e6ab4f43457aa9652f8d46bc4376b178f676b68c5c37/google_auth_httplib2-0.4.1.tar.gz", hash = "sha256:125b1bb4fcfdd2d97f19b673c1f46f831603d0acaffe415c8a35dadb312552a1", size = 11158, upload-time = "2026-08-06T06:24:00.452Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/68/8a/96410d0c3e02b584d1e7f5d4000b2e1710855650b226cd0601f2b154940a/google_auth_httplib2-0.4.1-py3-none-any.whl", hash = "sha256:67088a8387dc3f66016a690634f1cb9b7a48a31406f8998e088efc64203e7a12", size = 9529, upload-time = "2026-08-06T06:22:50.53Z" },
+]
+
+[[package]]
+name = "google-auth-oauthlib"
+version = "1.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "google-auth" },
+    { name = "requests-oauthlib" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/70/18/90c7fac516e63cf2058166fce0c88c353647c677b51cc036c09c49bb5cbb/google_auth_oauthlib-1.4.0.tar.gz", hash = "sha256:18b5e28880eb8eba9065c436becdc0ee8e4b59117a73a510679c82f70cd363d2", size = 21675, upload-time = "2026-05-07T08:03:47.816Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/37/d3/d7dff0d58a9e9244b48044bfb6a898bfcc8ecc42e0031d1bebc695344725/google_auth_oauthlib-1.4.0-py3-none-any.whl", hash = "sha256:251314f213a9ee46a5ae73988e84fd7cca8bb68e7ecf4bfd45940f9e7f51d070", size = 19261, upload-time = "2026-05-07T08:02:13.798Z" },
+]
+
+[[package]]
+name = "googleapis-common-protos"
+version = "1.75.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/72/73/74bcab964c9a7a61f2bb71e8179b0f13e6fa98f7ce00fd168aab291e4a2e/googleapis_common_protos-1.75.1.tar.gz", hash = "sha256:d3042c6c5a2d4e67113104d6b6818b59b6bd92a197f2a91508e801fe815cf071", size = 150967, upload-time = "2026-08-06T06:24:51.972Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9a/51/186c02b8549b69ccda44429cf6ff5081e4b61a602ddfe6a8020d1be31d1b/googleapis_common_protos-1.75.1-py3-none-any.whl", hash = "sha256:28a1934bcd33b9c9da66ac301a0a4227e3367f095a17d0375cb98f0a09d93b79", size = 300626, upload-time = "2026-08-06T06:23:46.696Z" },
+]
+
+[[package]]
+name = "grimp"
+version = "3.15"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b2/73/ce58881177b003def779c87b5e10f396deef068933c97d6d206bd46d4cb7/grimp-3.15.tar.gz", hash = "sha256:91b57d4d801dc107ebfb5a7040d4777a152c579b5dc202426e1185e50931fe1e", size = 831734, upload-time = "2026-07-03T12:09:36.244Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/4f/311bd40c02d61eee0182cb8c9b6ded37d42bed9a334e5ba4dacbe1c4c997/grimp-3.15-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:6db0b30683612be4571b6b6208e1b39b77faa54566c5ca4f086d64cc783e4864", size = 2144799, upload-time = "2026-07-03T12:08:53.215Z" },
+    { url = "https://files.pythonhosted.org/packages/42/ce/86e941cc26bd3419b5e2abb8b48fa35b850e5508f14e033f3ce28bfce608/grimp-3.15-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:e731a1f8a192a802e04d4018d6cce9f4a12ce48b6b73f43014bd4e0a5d04a8e9", size = 2090802, upload-time = "2026-07-03T12:08:45.489Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/09/bcb4e380596e533ef9ebb3f164ad3cc113fde62318ca5af71a27886b1612/grimp-3.15-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:5cb607ee3e16440fc59ec2b49eef1b6dbbe701af9e99990b6491e6f120bd60b5", size = 2255870, upload-time = "2026-07-03T12:07:37.207Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/84/361cebbd7b14ce15d93bfb65e2b0ff30287252ffa6ab0b7fe08e029eae6c/grimp-3.15-cp314-cp314-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:f0492b9f1120176146d81e51aa0691aa6c004cdf5192ab309a221f9b223dedfc", size = 2193359, upload-time = "2026-07-03T12:07:47.548Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/d6/c4dd785e149c3c66494822c8b46f0a36cbdf5a5400eeb2172e0a8b029d0f/grimp-3.15-cp314-cp314-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:1bb3dbb0471179e732400fdf31c8c8d0299c88d13dd3a3bbe77ce54fb3f1b545", size = 2346350, upload-time = "2026-07-03T12:08:20.653Z" },
+    { url = "https://files.pythonhosted.org/packages/97/4b/470922cb9d0a4b0436bb298801f770c98c6953374ff84e545dd7a196aa66/grimp-3.15-cp314-cp314-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:1b578512dbaee7eba2900d8078eaf1f7f78aa7616c609b0849b8403012ffddda", size = 2604959, upload-time = "2026-07-03T12:07:58.924Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/e1/061dd80f5f0abb3ac53b29ade25ffac3e464e6853e8ce31dc6c6a33a06a9/grimp-3.15-cp314-cp314-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:d1a550a14cd2f8123fb06814b705f3af093fa1728b244f21ebcccc8d0da0f851", size = 2327185, upload-time = "2026-07-03T12:08:10.142Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/a3/32281e7b5fcd5622f4666b36003b9931ca0e112f2955f09458f198a30f65/grimp-3.15-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:db5ebb94ec356eaa5242145c993bc84c4b52d0d2c6980dfcd12b22d51c5b2c46", size = 2273241, upload-time = "2026-07-03T12:08:33.247Z" },
+    { url = "https://files.pythonhosted.org/packages/15/4b/b4f6ae15484541decbe4f12cf39a4a769352cb06332e428cc8e64aed4a32/grimp-3.15-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:e03331418d7fee746e2447ecf5296986e6f094ef15fd25125efad2328844edf7", size = 2433114, upload-time = "2026-07-03T12:09:00.351Z" },
+    { url = "https://files.pythonhosted.org/packages/93/a2/7bdc628435a1e908aa53b351ce031a6134efd18245c4a5a4c28e1e6d19aa/grimp-3.15-cp314-cp314-musllinux_1_2_armv7l.whl", hash = "sha256:4cc91cb69e73e7899feb6ce73747f4dc092c2bfe2653f6cba69a398cd1dfc6ea", size = 2467235, upload-time = "2026-07-03T12:09:10.677Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/18/77853f5693d607d5f49c7e3cd58e482ef8362ea9cf86d0fcb108e4168195/grimp-3.15-cp314-cp314-musllinux_1_2_i686.whl", hash = "sha256:a848d5b4b656c1e3a28cce0d399f2790ecbeb2eeb78bb49896018614c87219f3", size = 2506552, upload-time = "2026-07-03T12:09:20.908Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/bd/a094d7dd7115e8764e8069d5d3a44045c333b41d98a5746e99ec712b4b18/grimp-3.15-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:208ef56397cabfab52864b3d8a461fb5015a056fede1be4587e4453b13aa8c2f", size = 2514255, upload-time = "2026-07-03T12:09:31.383Z" },
+    { url = "https://files.pythonhosted.org/packages/85/68/013c640df50968b5d25802a5f01b157514d4e0ccd48c37c63947610a0e05/grimp-3.15-cp314-cp314-win32.whl", hash = "sha256:74d32fae3d222888f6b61579998043579dd810ed948785896e552906cbfdfcb7", size = 1856182, upload-time = "2026-07-03T12:09:51.178Z" },
+    { url = "https://files.pythonhosted.org/packages/cc/0b/648a1d77dfc5c2fd24fbdca0a45ee1c24669d981d12652424f5c34e3352c/grimp-3.15-cp314-cp314-win_amd64.whl", hash = "sha256:6b36e179d485c797e7fa234803620af752039fa27a8c7e3182333d7c96041f70", size = 1985451, upload-time = "2026-07-03T12:09:43.731Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/c6/fd88ea799d181c22ab47c6cb328e7be3e196c8395444af89fd8da401cf6b/grimp-3.15-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:b9107d1037ee6e250ab7a15e1b758e0af76c841c19838b3cc688885a0b3817b5", size = 2253182, upload-time = "2026-07-03T12:07:39.351Z" },
+    { url = "https://files.pythonhosted.org/packages/da/d9/25377ba259772edfa97e35e265d89eb89b966a82652967c8479902741067/grimp-3.15-cp314-cp314t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:b88975b2882edc55e8946640f7b36dfb83cce1303cff5f8528c3f4819d7fbb07", size = 2191822, upload-time = "2026-07-03T12:07:48.721Z" },
+    { url = "https://files.pythonhosted.org/packages/23/64/cae8ca43e05aa5217ca2e17ffbda77e86cb215c1a9a03592c110c0162f27/grimp-3.15-cp314-cp314t-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:0fe01a5393e415e3d99b22c7dc6c6a9cc1b633714707d1c6b56ecbaccc2132f5", size = 2344413, upload-time = "2026-07-03T12:08:21.976Z" },
+    { url = "https://files.pythonhosted.org/packages/39/32/feea8fec71e62394013865314854ccb3d7bb54f226564fd267e6662f509a/grimp-3.15-cp314-cp314t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:dd4d70a0de010a9b452b59326a00574f7488dd1333d003df624114e5e00e877e", size = 2602856, upload-time = "2026-07-03T12:08:00.263Z" },
+    { url = "https://files.pythonhosted.org/packages/63/ab/46ccdeb698398264d774273a9b8d9b013c8d23127d05371489b22dcf3ea5/grimp-3.15-cp314-cp314t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:204beed673ff43ab4ebe52ff4efd29b80025ec777136a62109afb69792d7fae0", size = 2326095, upload-time = "2026-07-03T12:08:11.432Z" },
+    { url = "https://files.pythonhosted.org/packages/69/ae/f98c2c964a850ab80341d02576ef8681e75178f893ba2c73dc03e6563925/grimp-3.15-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:1602be339f8a4d368d71758814e5505200cf665818eb0f9a2cc74d71ecc8cf1c", size = 2274375, upload-time = "2026-07-03T12:08:34.598Z" },
+    { url = "https://files.pythonhosted.org/packages/bb/38/9355cdb28fab458fb8defca6406de303d78af617aa0d8c9ae5253b4e5a8b/grimp-3.15-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:077c27a1e6ff3baf23a8caaa1d74cbbac27024b069956dd6ca5fc3acd43ddb4b", size = 2430307, upload-time = "2026-07-03T12:09:02.447Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/06/edfa7f8064c1a3502fe4aba56c07bd122e94e329188939d52c02bd7e85b6/grimp-3.15-cp314-cp314t-musllinux_1_2_armv7l.whl", hash = "sha256:5516fc38899f4396eff68e6b1997310b4de2d0155e3fad9f545e666c993985b3", size = 2464014, upload-time = "2026-07-03T12:09:12.185Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/c2/153b5cc3106814504b4195c7d4c178d85732d35b8895185a02112b8f9a03/grimp-3.15-cp314-cp314t-musllinux_1_2_i686.whl", hash = "sha256:dbe8e14cc61af4eea8e7ed6f2108828101f57fe86273d5b61cff044b69e6c6b5", size = 2502010, upload-time = "2026-07-03T12:09:22.431Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/3f/ae4ba51cf484030e3d15b3304eb7ab9039fe91fb35ff5e90d60fde135bff/grimp-3.15-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:1763b7b48ed6c9e6de838d0d64f19510a392235266cf2240c9be9cc25ca7c54b", size = 2514787, upload-time = "2026-07-03T12:09:33Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/5f/0fb2d2bc9fe6bce899947802c94531c24e581c715db19216b941c1b2422f/grimp-3.15-cp315-cp315-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:116c3a6dba61bd302919b82cb5d603f5977e321d80d7de3c7a1265357ab9dd66", size = 2345635, upload-time = "2026-07-03T12:08:23.406Z" },
+    { url = "https://files.pythonhosted.org/packages/00/ac/05d859a62ed9282f43a0f0962da230c46a2eb3d3ecb5b39117b3b4888405/grimp-3.15-cp315-cp315-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:fcc2e5065d35047729e41a55c9c3eb99810cf322fe3b3e89fa126f306ce6b3b5", size = 2273647, upload-time = "2026-07-03T12:08:36.139Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/dd/f726316f54e29da4f24d545d6299e1ea0accfbbf52729077fd4a619de055/grimp-3.15-cp315-cp315t-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:b38327673df49203cff0ebcbbf078999a80f0b11bb654760059f6f00f56f64d6", size = 2344080, upload-time = "2026-07-03T12:08:25.044Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/56/523a8f969f0a0b0a8ce43fbe8bc7a04e90f52724efc85f3305f1e07ae626/grimp-3.15-cp315-cp315t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:965b37dad2f73164a103381c9fd1255bb3b2f6021ca2f38ffe70dd00fdc0fc55", size = 2275041, upload-time = "2026-07-03T12:08:37.582Z" },
+]
+
+[[package]]
+name = "h11"
+version = "0.16.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/01/ee/02a2c011bdab74c6fb3c75474d40b3052059d95df7e73351460c8588d963/h11-0.16.0.tar.gz", hash = "sha256:4e35b956cf45792e4caa5885e69fba00bdbc6ffafbfa020300e549b208ee5ff1", size = 101250, upload-time = "2025-04-24T03:35:25.427Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/04/4b/29cac41a4d98d144bf5f6d33995617b185d14b22401f75ca86f384e87ff1/h11-0.16.0-py3-none-any.whl", hash = "sha256:63cf8bbe7522de3bf65932fda1d9c2772064ffb3dae62d55932da54b31cb6c86", size = 37515, upload-time = "2025-04-24T03:35:24.344Z" },
+]
+
+[[package]]
+name = "h2"
+version = "4.4.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "hpack" },
+    { name = "hyperframe" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e7/85/7c366e69d84c17bb778fe41419e1fbcce3033d5b7ce29bbffff0a98b859f/h2-4.4.1.tar.gz", hash = "sha256:4e866ffb1a869ae14dd9b5e6beb5c24a13da0495ad72b65925ded182521c1516", size = 2157281, upload-time = "2026-08-03T11:45:09.509Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7e/22/e85faf23bd72a92d1921e37d674ca56eb298a3c8be31fdecef0ff2b3aaac/h2-4.4.1-py3-none-any.whl", hash = "sha256:0e25f1462b23c9cb82d9eb02e28bc706dac2a68cb457c6a0d74d63c8a2a5d0e6", size = 62636, upload-time = "2026-08-03T11:44:59.164Z" },
+]
+
+[[package]]
+name = "hatchling"
+version = "1.32.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "packaging" },
+    { name = "pathspec" },
+    { name = "pluggy" },
+    { name = "tomlkit" },
+    { name = "trove-classifiers" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/69/08/33331757185504aae48b8d9bd78cec03a76e3aecfb52e549d05a2347c0dd/hatchling-1.32.0.tar.gz", hash = "sha256:0bdbde4a52b06c37e3eca395f85a762bf0ef06fe374fd8ae429dc6be10230f5f", size = 57783, upload-time = "2026-08-11T05:03:44.114Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a9/84/1798b6d85ecde0e31546004efd25c5de1b1f49250644a60cce460e12593a/hatchling-1.32.0-py3-none-any.whl", hash = "sha256:0e17c9c3b9aa7c625acc8d0f5b622f107d5049af9ecf5ada4de1aada5be7cdbc", size = 78435, upload-time = "2026-08-11T05:03:42.644Z" },
+]
+
+[[package]]
+name = "hpack"
+version = "4.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/26/5b/fcabf6028144a8723726318b07a32c2f3314acdff6265743cf08a344b18e/hpack-4.2.0.tar.gz", hash = "sha256:0895cfa3b5531fc65fe439c05eb65144f123bf7a394fcaa56aa423548d8e45c0", size = 51300, upload-time = "2026-06-23T18:34:46.667Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/b4/4a9fcfb2aef6ba44d9073ecd301443aa00b3dac95de5619f2a7de7ec8a91/hpack-4.2.0-py3-none-any.whl", hash = "sha256:858ac0b02280fa582b5080d68db0899c62a80375e0e5413a74970c5e518b6986", size = 34246, upload-time = "2026-06-23T18:34:45.472Z" },
+]
+
+[[package]]
+name = "httpcore"
+version = "1.0.9"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "certifi" },
+    { name = "h11" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/06/94/82699a10bca87a5556c9c59b5963f2d039dbd239f25bc2a63907a05a14cb/httpcore-1.0.9.tar.gz", hash = "sha256:6e34463af53fd2ab5d807f399a9b45ea31c3dfa2276f15a2c3f00afff6e176e8", size = 85484, upload-time = "2025-04-24T22:06:22.219Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7e/f5/f66802a942d491edb555dd61e3a9961140fd64c90bce1eafd741609d334d/httpcore-1.0.9-py3-none-any.whl", hash = "sha256:2d400746a40668fc9dec9810239072b40b4484b640a8c38fd654a024c7a1bf55", size = 78784, upload-time = "2025-04-24T22:06:20.566Z" },
+]
+
+[[package]]
+name = "httpcore2"
+version = "2.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "h11" },
+    { name = "truststore" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a9/83/a896fc59940fc5a6e2aff3a4be1d92fa890112936803b331cae75a993c34/httpcore2-2.10.0.tar.gz", hash = "sha256:13c0cc3d1919d4f28457f60cd2c2abe04113a8af184ccf1142811beba936f9dc", size = 67427, upload-time = "2026-08-09T09:11:32.123Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e5/4f/d149104195a35e2853a2fc203a8e3477747e58c80e17dda686dace174383/httpcore2-2.10.0-py3-none-any.whl", hash = "sha256:7df06cfb34070cae4f7c89be69dc1095eca138e9704ceffb98d25c1912ab6f01", size = 83000, upload-time = "2026-08-09T09:11:29.555Z" },
+]
+
+[[package]]
+name = "httplib2"
+version = "0.32.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyparsing" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/84/f5/ccf58de92d61e3ad921119668f54ed36ca1d0cf5dcc5c1657dfb164fd78b/httplib2-0.32.0.tar.gz", hash = "sha256:48a0ef30a42db65d8f3399045e1d09ab0ba66e3b9efc360d07f80ea55d286025", size = 254283, upload-time = "2026-06-26T10:13:56.265Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/a0/550eec327e5f5c7b732531c489f5307efec41f047b0d703bd4ca1e5ad2db/httplib2-0.32.0-py3-none-any.whl", hash = "sha256:dc6705cacdf3fb0a2aba7629fa33c90fd93e30035db0c157325826be177e4816", size = 93148, upload-time = "2026-06-26T10:13:54.985Z" },
+]
+
+[[package]]
+name = "httptools"
+version = "0.8.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/43/e5/d471fcb0e14523fe1c3f4ba58ca52480e7bd70ad7109a3846bc75892f7fb/httptools-0.8.0.tar.gz", hash = "sha256:6b2a32f18d97e16e90827d7a819ffa8dbd8cc245fc4e1fa9d1095b54ef4bd999", size = 271342, upload-time = "2026-05-25T22:17:48.841Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1a/12/fa3fbf5f9517b273edea2dc982aa82a8c634091e67c590792b729017bc6f/httptools-0.8.0-cp314-cp314-macosx_10_13_universal2.whl", hash = "sha256:de242a49b5d18e0a8776e654e9f6bf6d89f3875a5c35b425a0e7ce940feb3fd6", size = 206183, upload-time = "2026-05-25T22:17:24.004Z" },
+    { url = "https://files.pythonhosted.org/packages/30/fc/5e7c4cb443370f2090a3aba0453a07384d29ff66b7435bb90e77e1037599/httptools-0.8.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:159e9ab5f701ccd42e555a12f1ad8ff69702910fc1c996cf2bb66e5fcb7a231b", size = 112079, upload-time = "2026-05-25T22:17:25.216Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/53/771bd891eb0f236f32145d6a1775777ec85745f3cc983a1f23d1a3b8ddfe/httptools-0.8.0-cp314-cp314-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:c4a9f1707e4823d54dfec6c33fa3697d302aed536ed352a7ebb5a061ddb869d0", size = 481596, upload-time = "2026-05-25T22:17:26.186Z" },
+    { url = "https://files.pythonhosted.org/packages/62/42/94e15bc68ce3d423243c45d7f1b0c7561f13844f97dc52ae23182fb65628/httptools-0.8.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d76ad7b951387e3632c8716a9bb03ac5b45c5f16119aa409db0459520887944e", size = 480865, upload-time = "2026-05-25T22:17:27.542Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/7c/fe2980fc03723272e30f135b62360b075f513dfe7cc73aef36c7f04012bd/httptools-0.8.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:a3b7387147361c3fd47a0bde763c5c91b5b4cd4dc9989b8ece84ff436c99843b", size = 463189, upload-time = "2026-05-25T22:17:28.546Z" },
+    { url = "https://files.pythonhosted.org/packages/15/1b/47fc5fff68acd1bfa20b4734059c9a06cadb88119dcd5258b5b0d21d91c8/httptools-0.8.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:f256d6ce930c52ca1cb2a960b7da03548c454e7d28b06059ad41bfe789036ce0", size = 466610, upload-time = "2026-05-25T22:17:29.816Z" },
+    { url = "https://files.pythonhosted.org/packages/60/bd/07b13c93ffd9bec9546e0d43f8e19378dd696dbd278511406bc07371ef1f/httptools-0.8.0-cp314-cp314-win_amd64.whl", hash = "sha256:19d1ee275bb59ba2643ba9a3a1e51cc0c788caf2b8df506368e03f56fdd08527", size = 92705, upload-time = "2026-05-25T22:17:31.133Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/c4/121648f68ce066d7bd762d6b6d97e620847642d38d54f3d90ff11d947629/httptools-0.8.0-cp314-cp314t-macosx_10_13_universal2.whl", hash = "sha256:de1ed58a974e75d56560acc7e7fed01a454994429456f65209789992e41f2568", size = 215023, upload-time = "2026-05-25T22:17:32.401Z" },
+    { url = "https://files.pythonhosted.org/packages/b9/b0/312a062ae741ae3e8baa8c8bf20be81b2e67337b259ab4349bebc7b6142e/httptools-0.8.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:e93c227b595c6926c1acee96891dd9da4be338cfbe82e5cd3bb9d8dd7dc4ac0b", size = 117405, upload-time = "2026-05-25T22:17:33.742Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/37/fccd705f795386bb05bf413012fecff2a33e5aa8c2f069096de3e9fd8702/httptools-0.8.0-cp314-cp314t-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:2a021c3a8e65cc125390d72f59b968afca3bdcaff25bd67965e0a055a14946ca", size = 558497, upload-time = "2026-05-25T22:17:34.732Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/39/f172e8003576de35f5ba77ff417cf0e34429d35dc014deef15afa337a72c/httptools-0.8.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:48774d39cbb70e2b1f71f88852a3087ae1d3a1eb80482bb48c13067ab080c14f", size = 571585, upload-time = "2026-05-25T22:17:35.813Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/b9/f5564760af99f3dbbf3f9104dc00e5da27e96cf433c6bdcf77617f70bf3f/httptools-0.8.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:88eead8ec8680a9f146c655bc88445a325bd7921cfd8194c7337e9467282427d", size = 543297, upload-time = "2026-05-25T22:17:37.08Z" },
+    { url = "https://files.pythonhosted.org/packages/99/67/8d9f2c313618e161b82f3873188e7196126da1d6e29688df40eb3997c77a/httptools-0.8.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:2c032fa028f46871ec7e1fc59fc15e8023eab3e6bbe6ece786a1611719a5d081", size = 539535, upload-time = "2026-05-25T22:17:38.032Z" },
+    { url = "https://files.pythonhosted.org/packages/48/63/b906c01e53f50d432c0defe43ce52764a111dc1bdd028bafbeb54dcfd008/httptools-0.8.0-cp314-cp314t-win_amd64.whl", hash = "sha256:384c17174464c8e873398b7af24f0b1f44d992c820328413951a625323155d77", size = 108209, upload-time = "2026-05-25T22:17:39.473Z" },
+]
+
+[[package]]
+name = "httpx"
+version = "0.28.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "certifi" },
+    { name = "httpcore" },
+    { name = "idna" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b1/df/48c586a5fe32a0f01324ee087459e112ebb7224f646c0b5023f5e79e9956/httpx-0.28.1.tar.gz", hash = "sha256:75e98c5f16b0f35b567856f597f06ff2270a374470a5c2392242528e3e3e42fc", size = 141406, upload-time = "2024-12-06T15:37:23.222Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2a/39/e50c7c3a983047577ee07d2a9e53faf5a69493943ec3f6a384bdc792deb2/httpx-0.28.1-py3-none-any.whl", hash = "sha256:d909fcccc110f8c7faf814ca82a9a4d816bc5a6dbfea25d6591d6985b8ba59ad", size = 73517, upload-time = "2024-12-06T15:37:21.509Z" },
+]
+
+[package.optional-dependencies]
+http2 = [
+    { name = "h2" },
+]
+
+[[package]]
+name = "httpx2"
+version = "2.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio", marker = "sys_platform != 'emscripten'" },
+    { name = "httpcore2", marker = "sys_platform != 'emscripten'" },
+    { name = "httpx2-jsfetch", marker = "sys_platform == 'emscripten'" },
+    { name = "idna" },
+    { name = "truststore", marker = "sys_platform != 'emscripten'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bd/3d/f9a8c07a3884f3e5b26205e8436a18b3af61c5d53192c3bea235574dbbec/httpx2-2.10.0.tar.gz", hash = "sha256:8741d7329fe2c7885fc9ceb61c8217acfb87a85f75723714b89ebf7ad7196338", size = 98749, upload-time = "2026-08-09T09:11:33.24Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b9/6d/a637d52449d98a6892d9a4dc0262587afdb6a66f201871842dce5a97b1c1/httpx2-2.10.0-py3-none-any.whl", hash = "sha256:5e3194a432701e1cc6f69a8b1b2fa199ef907013fede8d9a09a2c5b7b8141a18", size = 94355, upload-time = "2026-08-09T09:11:30.882Z" },
+]
+
+[[package]]
+name = "httpx2-jsfetch"
+version = "1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/c4/0e5636363151a2a1795e0a77617168b9ca438e1748ec05fc9b5687f93d64/httpx2_jsfetch-1.0.tar.gz", hash = "sha256:70a0e3eabfef7cce5ad9c629f7d01ca05e418f586646f4ddf14782e4c1454c60", size = 6872, upload-time = "2026-08-07T00:13:07.492Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9b/43/832f631d32e4f1211caa2ba368317739fe71f0b8530e4c9d15dc454bac2a/httpx2_jsfetch-1.0-py3-none-any.whl", hash = "sha256:cb916b707601e69a07721aabc8f3f6659be3a6893bc1ff5c6f9e02241df2da32", size = 6382, upload-time = "2026-08-07T00:13:06.567Z" },
+]
+
+[[package]]
+name = "hyperframe"
+version = "6.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/02/e7/94f8232d4a74cc99514c13a9f995811485a6903d48e5d952771ef6322e30/hyperframe-6.1.0.tar.gz", hash = "sha256:f630908a00854a7adeabd6382b43923a4c4cd4b821fcb527e6ab9e15382a3b08", size = 26566, upload-time = "2025-01-22T21:41:49.302Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/48/30/47d0bf6072f7252e6521f3447ccfa40b421b6824517f82854703d0f5a98b/hyperframe-6.1.0-py3-none-any.whl", hash = "sha256:b03380493a519fce58ea5af42e4a42317bf9bd425596f7a0835ffce80f1a42e5", size = 13007, upload-time = "2025-01-22T21:41:47.295Z" },
+]
+
+[[package]]
+name = "hypothesis"
+version = "6.165.10"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "sortedcontainers" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5c/e2/0fad246d2b6330e1f78479bfc566b5c22be82aee8a865cde9a08f648487d/hypothesis-6.165.10.tar.gz", hash = "sha256:68b45e09834cd80523cb1eb274463073c7a9af4e4ef7cff34d9615f355572d32", size = 503703, upload-time = "2026-08-16T22:56:15.404Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/05/c1/9a9538e6d185baf5cc7f15bc3b76e08efbb3de4b3c782f234356449c0dd7/hypothesis-6.165.10-cp310-abi3-macosx_10_12_x86_64.whl", hash = "sha256:f839d29d0cc12048cf073d88ca4fdf94d420bc2b8afd69641ff6d496422ccd4f", size = 783243, upload-time = "2026-08-16T22:55:44.058Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/30/b70d9d79e871a75cbdeccd9067f20ecdb9eb2a1dfa03c630be3ad13b8b30/hypothesis-6.165.10-cp310-abi3-macosx_11_0_arm64.whl", hash = "sha256:e10858f57ed0e74baa04393845f469fe8ad502c16ece4499bef7700c575611bd", size = 778815, upload-time = "2026-08-16T22:55:46.948Z" },
+    { url = "https://files.pythonhosted.org/packages/db/52/6f0a9b7aab24b0635e2238f3fbddea5b54b17879ac813df42a3cc3384c5c/hypothesis-6.165.10-cp310-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:76a7be86d986223b9f1bdb7e7cbcdb048649901fdb956c598ef73bdab1786cd5", size = 1108009, upload-time = "2026-08-16T22:54:53.082Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/06/8d0d4e11ff02350d09ec9f9e90af354158e59e16a8907ba5199a4ff2d7e8/hypothesis-6.165.10-cp310-abi3-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:717aea574e0e5edba2868aa66b1caae335d8f1ad3fb29f01dd6502953fa823a1", size = 1136596, upload-time = "2026-08-16T22:54:54.443Z" },
+    { url = "https://files.pythonhosted.org/packages/59/dd/01a1e440f2e38dc1ccf5d597af5b8a0bee5f21b674c99c123b5554de9690/hypothesis-6.165.10-cp310-abi3-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:4334058033e0214475f019e15492a50f3854fe8728cf51fe25c6191a2c3f8e52", size = 1135234, upload-time = "2026-08-16T22:55:08.911Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/18/8a26c24d3d9db20265f39df341ab265858c094e209571e3179cf237935f4/hypothesis-6.165.10-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:2abb50cf1cf77d721de0a24c3f99d9c4ffdeb2cbd1e12aebb5a7a93e2b6b6d1f", size = 1157528, upload-time = "2026-08-16T22:56:02.159Z" },
+    { url = "https://files.pythonhosted.org/packages/ea/8e/ce3c829b1937402d7944420ca26a05a0c8563e894dcff03d34ffa279d306/hypothesis-6.165.10-cp310-abi3-manylinux_2_31_riscv64.whl", hash = "sha256:3de69aa8b924b400291a3cc42aaf78e6ab65c905a3e7e1a5dc39d95ef1b428cb", size = 1112870, upload-time = "2026-08-16T22:54:55.919Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/1b/4c4926d6c9a2b5d7cc090cc1e91219d6796102aa2a2c4b8f961c939e60b5/hypothesis-6.165.10-cp310-abi3-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:5841331c504e02d7c334591681cb8587cdd59dee7e149db6d3db8e3f9e9f02eb", size = 1149683, upload-time = "2026-08-16T22:55:30.567Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/f9/df24eb28412f82465e2b7707f0ff1ec274d580bce389d4d9156617dc7bba/hypothesis-6.165.10-cp310-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:2d0e0f8263d34dd8fa3b39eaa9a50bba56a8470b3dd9ebf6672d10840abe063e", size = 1283402, upload-time = "2026-08-16T22:54:18.054Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/07/c2b2a761300cf60b90ccebba4328175331e67d34f4fbd39429a7ddcdce49/hypothesis-6.165.10-cp310-abi3-musllinux_1_2_armv7l.whl", hash = "sha256:0c4e6869817c3cfdf5a2b4d348497b95159bdecb3365be732c9b8570e36a4eef", size = 1409948, upload-time = "2026-08-16T22:54:22.343Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/ec/1c2bf1acdd0e273d81f833f85caf0ae5423db68a783554992fca36e6c541/hypothesis-6.165.10-cp310-abi3-musllinux_1_2_ppc64le.whl", hash = "sha256:9f07ae36c3b093e13687a894e79fe69e98a94c0b67fef656c575247682218143", size = 1265023, upload-time = "2026-08-16T22:54:41.402Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/a8/7f984908b7391160c7801b84e51ca8e4ba88c89e8d8811aa1aa7c03de73c/hypothesis-6.165.10-cp310-abi3-musllinux_1_2_riscv64.whl", hash = "sha256:aff1f584c9538e8979cd180b1d70bf99bc16be19d4666414f49e5942b21a4f2c", size = 1282698, upload-time = "2026-08-16T22:56:06.998Z" },
+    { url = "https://files.pythonhosted.org/packages/48/78/3a5d91c2d0250521736c42dfa2402b75049bc5fe2fb716c10bc84bb91ed1/hypothesis-6.165.10-cp310-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:1f2c4db25fb8ec1a16a8dba580666337b8ffb1887c4cf1750cc954313897cef7", size = 1324816, upload-time = "2026-08-16T22:54:46.675Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/99/27450763853a034bca1574d3e0a315164b33ff49c3862df6872dda45e25e/hypothesis-6.165.10-cp310-abi3-win32.whl", hash = "sha256:b33dc30170a7402e03c180f2c5ef69dc077152f35b91621e9cebcde9c7d71746", size = 669039, upload-time = "2026-08-16T22:55:11.962Z" },
+    { url = "https://files.pythonhosted.org/packages/2c/fc/ff2988b72b5705ad9ca500444bf3f43e3c2f41edfa034bbfeb23b215791a/hypothesis-6.165.10-cp310-abi3-win_amd64.whl", hash = "sha256:e9f924aa610c0618445e1e8738c822c3190ce2a2699a0cb48ec3a351a96761f2", size = 675213, upload-time = "2026-08-16T22:55:01.697Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/8b/821810d36f78d9d9421cd2c5d9d36983b45bb3575c3086276cc5c76f9f73/hypothesis-6.165.10-cp310-abi3-win_arm64.whl", hash = "sha256:1d305448e9bd8e2f4f3cea0eafd809efdaab4e998a0019bc615650c8463e42f1", size = 673537, upload-time = "2026-08-16T22:54:47.898Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/77/55e020c9c576532ff7d20bf8b1dfa052ecbd5ada1949b02f76c44c966f7e/hypothesis-6.165.10-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:9ccac776b2ca93b324806facd526ccb45da0fd035001c899a35b02c44431e209", size = 784833, upload-time = "2026-08-16T22:55:21.255Z" },
+    { url = "https://files.pythonhosted.org/packages/4f/f2/01da2adf829cf549eaddcabb8e8072077fb3d26da4275f4c1e89b2c0af74/hypothesis-6.165.10-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:e5f95f7b622e4171096d92175dda0a560f0955ade9b8a3a07bdcf151f7359611", size = 776545, upload-time = "2026-08-16T22:56:10.159Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/8e/58d4f842895220b793c53fc94a6489705b3665bb4d0ae4d338ce03fdf9fb/hypothesis-6.165.10-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:f76d1562643693b8a40066f1f96af795b93fd9bcfc9690a1af2ff4c5867ee29e", size = 1107271, upload-time = "2026-08-16T22:54:50.266Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/b8/206468912d2153306bb8a41afdfc59e45b7a73a0495bbe4b9cb4f0e79c1d/hypothesis-6.165.10-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:60cab3ab4ea468d31a33739ffd7e94ec3e37dea891d65a6582ecc8a477175191", size = 1156915, upload-time = "2026-08-16T22:54:25.89Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/d3/bf5a22929b70a4cfd3edf69c5642b029b27ddb5cfda48fa295d384b01abb/hypothesis-6.165.10-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:22cf19388f0ff6ced8eb3e49c903d14938e4ed909d93bf28383eef451511e424", size = 1281205, upload-time = "2026-08-16T22:54:44.083Z" },
+    { url = "https://files.pythonhosted.org/packages/07/a2/d7b2ba444d36fc84d4779f4431e74dd9b023dc63bcf282199f6e48ad39f4/hypothesis-6.165.10-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:057d0232f1224dcd0b7698902551a4341a7399f90670b036db6c4376715fe889", size = 1324243, upload-time = "2026-08-16T22:55:41.123Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/95/afe6b531fd01928c6f63d394ee413fa2338d088b2b44efcc23596b54477e/hypothesis-6.165.10-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:ab0f2e9d7d7d4db257f7cf53de3706c2baf124269571f20ffc2bcd6781f03063", size = 616382, upload-time = "2026-08-16T22:55:18.449Z" },
+    { url = "https://files.pythonhosted.org/packages/48/86/9b4fb75f520a028edec50ffc904a94d724180395d71feb6d7a0ce7bb6f00/hypothesis-6.165.10-cp314-cp314-win_amd64.whl", hash = "sha256:d1ea02fa8ab3d33eb1125eade81f7136341eb429152c6dbe2ae6f8bc33b3fbdd", size = 672145, upload-time = "2026-08-16T22:54:24.831Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/ba/f7bbaae0c789bab7ddb764d2056ee1a463cc95a8acbccc90d4184e48b242/hypothesis-6.165.10-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:ed1a5891e59472884a03cb9875483e8fc131c80a275c60967f8afc5458a0c8ff", size = 783287, upload-time = "2026-08-16T22:54:23.751Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/83/01ef80772b4abd335c49405576dc503cede94fb5da30ba2643a119013aea/hypothesis-6.165.10-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:09772e328a26e50486ac572be34f9887f9aa185efe7ebb16bde4e8f6038db1f4", size = 774991, upload-time = "2026-08-16T22:55:25.987Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/0b/f47506241f9d5a5a2efe4c65b6bf4830e9d9576e5d3779007a260699e608/hypothesis-6.165.10-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:5cf3b612542ba174c9da4000b59a4f4c81e8d66f87509be85d3a1b71b5c36413", size = 1105499, upload-time = "2026-08-16T22:54:51.864Z" },
+    { url = "https://files.pythonhosted.org/packages/84/fe/abb3909b7089835112fbe75bf00d817d733b3a8032759783db0a24ff1e56/hypothesis-6.165.10-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:f69ec5be85ef508e206153bed8eafd03f7995dc464356c8bbb279a1e2b7d56f3", size = 1155685, upload-time = "2026-08-16T22:54:30.94Z" },
+    { url = "https://files.pythonhosted.org/packages/73/2f/1964738921640184067121ae77414522fc3f0463fc26c6e25a4f3b8e42ca/hypothesis-6.165.10-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:dd207497bb985918409a1bb5db85d1875f74e1269487332113b73d1ee7c77647", size = 1279177, upload-time = "2026-08-16T22:54:40.179Z" },
+    { url = "https://files.pythonhosted.org/packages/34/c5/312af8ae038d3af9cf3f7f1021c1abfe31c0d9035e4cf63519e0a7dc983e/hypothesis-6.165.10-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:00de0abdcf8c05c9d0eab735a3c49a276376b55151e6fcb903c2b39a90e5e5c3", size = 1322921, upload-time = "2026-08-16T22:54:42.7Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/e7/b0a2fde7570c090a1b914026266a421c751ef10138fffe37fe0ef9e675c0/hypothesis-6.165.10-cp314-cp314t-win_amd64.whl", hash = "sha256:cc2da5aa4edf14743fa9257e5ba3513963999f01211635702479d8e92b8207c8", size = 672147, upload-time = "2026-08-16T22:55:27.527Z" },
+    { url = "https://files.pythonhosted.org/packages/47/fd/985aa564d6ffd06483d45a62b40d319df0a703cd8bc1d041de17d102fbaa/hypothesis-6.165.10-cp315-abi3.abi3t-macosx_10_12_x86_64.whl", hash = "sha256:eeab73050ea58c13dd56e329f594c1dfe32ebd7bb169bbdf4f8ceefbc31ec6b5", size = 782882, upload-time = "2026-08-16T22:55:37.93Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/2c/6cc11151e450f72353a490940cd0db704680d07b78dc75dcc9f480e0d0e1/hypothesis-6.165.10-cp315-abi3.abi3t-macosx_11_0_arm64.whl", hash = "sha256:4c68e983d0007d014bb01ad4bcbba78bc432c73a1755ff36d5102ceefa18299a", size = 774584, upload-time = "2026-08-16T22:55:51.822Z" },
+    { url = "https://files.pythonhosted.org/packages/10/39/ef26fa79c1738dfe9cdb1a3584fb6717d26429ca6c9d011cc4fdf08130c2/hypothesis-6.165.10-cp315-abi3.abi3t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:7730d8197086f65d8969a991d6728a1d420a51b19fea06535c896cb43a1e05d0", size = 1104876, upload-time = "2026-08-16T22:54:58.937Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/f4/3fcc84e7637f42bf00d987093b9418083ac8db81b87392608a60f4b7c5fd/hypothesis-6.165.10-cp315-abi3.abi3t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:7a7980a898a3e6ebe4de1896a0507e3d519edb53fb9b4bda478c9fbeb6514558", size = 1133353, upload-time = "2026-08-16T22:54:28.635Z" },
+    { url = "https://files.pythonhosted.org/packages/35/59/21c5c14179c38f8d0de3560e7f1825c083311b3013b63f817d7dc78dfcbd/hypothesis-6.165.10-cp315-abi3.abi3t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:b5820d009aedb7ae9cfd32f98b1ab0c0bbd6268379c4fab042218b6b655c63f8", size = 1132300, upload-time = "2026-08-16T22:56:08.539Z" },
+    { url = "https://files.pythonhosted.org/packages/14/af/fbb56059961e416b2de7b9dc5352db2e8572bd5ea46892957e4c1e5548ab/hypothesis-6.165.10-cp315-abi3.abi3t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:37a7ac3d34220800e1107871cc391bca1b00439875925d7d821878b8b791f245", size = 1155175, upload-time = "2026-08-16T22:55:19.824Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/53/77fb0c2dad445858555429c4e06cf94a59ae8d2407dd6426b5af97c84828/hypothesis-6.165.10-cp315-abi3.abi3t-manylinux_2_31_riscv64.whl", hash = "sha256:dafa7c9dbe3d802f9bcdf261b29c8a70700fb22839947f06e471f62c46b6257f", size = 1109881, upload-time = "2026-08-16T22:55:32.029Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/7b/d187f673ff30e6ada640953636f978ffe64a6332f756b64163c2277f8d0c/hypothesis-6.165.10-cp315-abi3.abi3t-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:90915635b9648071129b0f72c0673cf8eac9eb84cfd445c5bedef30c714b1ec2", size = 1144963, upload-time = "2026-08-16T22:56:13.428Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/60/31d504e364134d60af23e5f6365db0da3cf4a51b3ed3d4836e5a2cff12cf/hypothesis-6.165.10-cp315-abi3.abi3t-musllinux_1_2_aarch64.whl", hash = "sha256:e1bbeb7c506b07ee0422cf9b2f7212fefa4240957f03526d38d27bc6743a0a48", size = 1278684, upload-time = "2026-08-16T22:55:22.971Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/e6/89d26834a08c02f8da149e541dd40d7a96f68d9722f43146e69a77436ed7/hypothesis-6.165.10-cp315-abi3.abi3t-musllinux_1_2_armv7l.whl", hash = "sha256:2b36aaffc88625a44f91074c5bbedfdefb9b376c38d1b3c342edcd2e4c8ed16c", size = 1407202, upload-time = "2026-08-16T22:55:14.949Z" },
+    { url = "https://files.pythonhosted.org/packages/dc/61/20d1e72246867ea195440092e8bb422c7ddc2f271b87b5b65679d5532719/hypothesis-6.165.10-cp315-abi3.abi3t-musllinux_1_2_ppc64le.whl", hash = "sha256:18a3ea838ddea183388f8788750afa8494d79abb5358823be9782585f34445d3", size = 1261395, upload-time = "2026-08-16T22:56:05.448Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/9b/ebab6c3c2b90a16abb4119198178652d12aff83cc8ec2cfde5276c69fb1e/hypothesis-6.165.10-cp315-abi3.abi3t-musllinux_1_2_riscv64.whl", hash = "sha256:2a2567b3a03a4a5a7c575c191cfcce321a967df3727803817e75bffbbeaecabe", size = 1279213, upload-time = "2026-08-16T22:55:35.066Z" },
+    { url = "https://files.pythonhosted.org/packages/23/78/69b219b524231d36eb20c792e1f01e7cb037e02bd0af1c29f77ed9a969c0/hypothesis-6.165.10-cp315-abi3.abi3t-musllinux_1_2_x86_64.whl", hash = "sha256:8001925fa3dde51cb574e4c9de4c7efe77c4e4d64bd2fd2ef61d5651f9d04f3d", size = 1322367, upload-time = "2026-08-16T22:54:21.279Z" },
+    { url = "https://files.pythonhosted.org/packages/55/63/ad5cc153dcc72ae5e7905fb9b3585f3e48ce892a2d6366f90163e867a69d/hypothesis-6.165.10-cp315-abi3.abi3t-win32.whl", hash = "sha256:c6559380469295c4009215fe1cab561301591a3bee2e2fb3f4f96d2273a3affc", size = 666038, upload-time = "2026-08-16T22:56:11.797Z" },
+    { url = "https://files.pythonhosted.org/packages/80/32/b62307b73fbc99f0a4381d6f9456df76fbcbb7a27ef7256e26f0376f48ea/hypothesis-6.165.10-cp315-abi3.abi3t-win_amd64.whl", hash = "sha256:30797f20ca45e57f526d2df872f63ba453cb4e1091ad542184a7a951af8da79d", size = 671941, upload-time = "2026-08-16T22:55:00.235Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/dd/e0f98add0548ef73ea7afac45da1fb8efc854d7f9931db568754d0f963f3/hypothesis-6.165.10-cp315-abi3.abi3t-win_arm64.whl", hash = "sha256:c53e9b1c36350df9965ec44d6c0d4e0bbbb38f720dd2b0e1256dc6524d411015", size = 669931, upload-time = "2026-08-16T22:55:50.205Z" },
+]
+
+[[package]]
+name = "idna"
+version = "3.18"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/63/9496c57188a2ee585e0f1db071d75089a11e98aa86eb99d9d7618fc1edce/idna-3.18.tar.gz", hash = "sha256:ffb385a7e039654cef1ab9ef32c6fafe283c0c0467bba1d9029738ce4a14a848", size = 196711, upload-time = "2026-06-02T14:34:07.794Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1e/5e/d4e9f1a599fb8e573b7b87160658329fbf28d19eac2718f51fc3def3aa5a/idna-3.18-py3-none-any.whl", hash = "sha256:7f952cbe720b688055e3f87de14f5c3e5fdaa8bc3928985c4077ca689de849a2", size = 65455, upload-time = "2026-06-02T14:34:06.319Z" },
+]
+
+[[package]]
+name = "import-linter"
+version = "2.13"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "grimp" },
+    { name = "rich" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/97/c6/42962eb043df4d6984c1540220735b20442572fe37dab5e65ac807c939b9/import_linter-2.13.tar.gz", hash = "sha256:13af4a1d6b06044c58ea784e8732fd7fe48eec821a75feb4d6a1a2de36dd5c27", size = 1279761, upload-time = "2026-07-03T14:00:31.285Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/88/13/e7725e6eb32607fd4af51ccf3edfe835826e5cdf783b4d7fdc8f459196ae/import_linter-2.13-py3-none-any.whl", hash = "sha256:c0372e7ee5e15657bc06a8e841445e13237afd738a672d26863dc927af9f0bf5", size = 638185, upload-time = "2026-07-03T14:00:29.676Z" },
+]
+
+[[package]]
+name = "iniconfig"
+version = "2.3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/72/34/14ca021ce8e5dfedc35312d08ba8bf51fdd999c576889fc2c24cb97f4f10/iniconfig-2.3.0.tar.gz", hash = "sha256:c76315c77db068650d49c5b56314774a7804df16fee4402c1f19d6d15d8c4730", size = 20503, upload-time = "2025-10-18T21:55:43.219Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/cb/b1/3846dd7f199d53cb17f49cba7e651e9ce294d8497c8c150530ed11865bb8/iniconfig-2.3.0-py3-none-any.whl", hash = "sha256:f631c04d2c48c52b84d0d0549c99ff3859c98df65b3101406327ecc7d53fbf12", size = 7484, upload-time = "2025-10-18T21:55:41.639Z" },
+]
+
+[[package]]
+name = "ipykernel"
+version = "7.3.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "appnope", marker = "sys_platform == 'darwin'" },
+    { name = "comm" },
+    { name = "debugpy" },
+    { name = "ipython" },
+    { name = "jupyter-client" },
+    { name = "jupyter-core" },
+    { name = "matplotlib-inline" },
+    { name = "nest-asyncio2" },
+    { name = "packaging" },
+    { name = "psutil" },
+    { name = "pyzmq" },
+    { name = "tornado" },
+    { name = "traitlets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/3d/c4/e4a38f579de4225a561305666f7541cdabb30075def2aa1ac17bd73c1fb5/ipykernel-7.3.0.tar.gz", hash = "sha256:9acaaaf97d16355166e4085afe9d225bfbdf2b7ef520f9df3be8f2b248275e09", size = 184899, upload-time = "2026-06-10T08:41:25.481Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3d/02/77b271f5dc58bfbc0b577c877b2365d1ffea2afe66a80c13f2312820348c/ipykernel-7.3.0-py3-none-any.whl", hash = "sha256:897eb64da762549ef610698fca5e9675195ec6ac8ec7f19d81ce1ca20c876057", size = 120583, upload-time = "2026-06-10T08:41:23.648Z" },
+]
+
+[[package]]
+name = "ipython"
+version = "9.17.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "ipython-pygments-lexers" },
+    { name = "jedi" },
+    { name = "matplotlib-inline" },
+    { name = "pexpect", marker = "sys_platform != 'emscripten' and sys_platform != 'win32'" },
+    { name = "prompt-toolkit" },
+    { name = "psutil", marker = "sys_platform != 'cygwin' and sys_platform != 'emscripten'" },
+    { name = "pygments" },
+    { name = "stack-data" },
+    { name = "traitlets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b9/32/99451b1283ec5d92ad77073f12e1c667dc10775384d8f15c2914207149dd/ipython-9.17.1.tar.gz", hash = "sha256:8919be8c27f20a6f4423145028063f6637b42a03ce57665bb12015ee1f073529", size = 4539289, upload-time = "2026-09-01T08:29:32.6Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2d/1e/65b59cf518c106aa755e7f7da3099027738687a862ec785060702a481320/ipython-9.17.1-py3-none-any.whl", hash = "sha256:6d1645743cfd1a07eb695d85aa2b5fa66721f8cbae9431d4049f7084bbf06509", size = 639038, upload-time = "2026-09-01T08:29:30.673Z" },
+]
+
+[[package]]
+name = "ipython-pygments-lexers"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pygments" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ef/4c/5dd1d8af08107f88c7f741ead7a40854b8ac24ddf9ae850afbcf698aa552/ipython_pygments_lexers-1.1.1.tar.gz", hash = "sha256:09c0138009e56b6854f9535736f4171d855c8c08a563a0dcd8022f78355c7e81", size = 8393, upload-time = "2025-01-17T11:24:34.505Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d9/33/1f075bf72b0b747cb3288d011319aaf64083cf2efef8354174e3ed4540e2/ipython_pygments_lexers-1.1.1-py3-none-any.whl", hash = "sha256:a9462224a505ade19a605f71f8fa63c2048833ce50abc86768a0d81d876dc81c", size = 8074, upload-time = "2025-01-17T11:24:33.271Z" },
+]
+
+[[package]]
+name = "isort"
+version = "8.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ef/7c/ec4ab396d31b3b395e2e999c8f46dec78c5e29209fac49d1f4dace04041d/isort-8.0.1.tar.gz", hash = "sha256:171ac4ff559cdc060bcfff550bc8404a486fee0caab245679c2abe7cb253c78d", size = 769592, upload-time = "2026-02-28T10:08:20.685Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3e/95/c7c34aa53c16353c56d0b802fba48d5f5caa2cdee7958acbcb795c830416/isort-8.0.1-py3-none-any.whl", hash = "sha256:28b89bc70f751b559aeca209e6120393d43fbe2490de0559662be7a9787e3d75", size = 89733, upload-time = "2026-02-28T10:08:19.466Z" },
+]
+
+[[package]]
+name = "jedi"
+version = "0.20.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "parso" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/46/b7/a3635f6a2d7cf5b5dd98064fc1d5fbbafcb25477bcea204a3a92145d158b/jedi-0.20.0.tar.gz", hash = "sha256:c3f4ccbd276696f4b19c54618d4fb18f9fc24b0aef02acf704b23f487daa1011", size = 3119416, upload-time = "2026-05-01T23:38:47.814Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9a/93/242e2eab5fe682ffcb8b0084bde703a41d51e17ee0f3a31ff0d9d813620a/jedi-0.20.0-py2.py3-none-any.whl", hash = "sha256:7bdd9c2634f56713299976f4cbd59cb3fa92165cc5e05ea811fb253480728b67", size = 4884812, upload-time = "2026-05-01T23:38:43.919Z" },
+]
+
+[[package]]
+name = "jinja2"
+version = "3.1.6"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "markupsafe" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/df/bf/f7da0350254c0ed7c72f3e33cef02e048281fec7ecec5f032d4aac52226b/jinja2-3.1.6.tar.gz", hash = "sha256:0137fb05990d35f1275a587e9aee6d56da821fc83491a0fb838183be43f66d6d", size = 245115, upload-time = "2025-03-05T20:05:02.478Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/62/a1/3d680cbfd5f4b8f15abc1d571870c5fc3e594bb582bc3b64ea099db13e56/jinja2-3.1.6-py3-none-any.whl", hash = "sha256:85ece4451f492d0c13c5dd7c13a64681a86afae63a5f347908daf103ce6d2f67", size = 134899, upload-time = "2025-03-05T20:05:00.369Z" },
+]
+
+[[package]]
+name = "jiter"
+version = "0.16.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1d/1f/10936e16d8860c70698a1aa939a46aa0224813b782bce4e000e637da0b2d/jiter-0.16.0.tar.gz", hash = "sha256:7b24c3492c5f4f84a37946ad9cf504910cf6a782d6a4e0689b6673c5894b4a1c", size = 176431, upload-time = "2026-06-29T13:05:13.657Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a7/89/bc4f1b57d5da938fd344a466396541e586d161320d70bffd929aaafcd8f4/jiter-0.16.0-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:b2c61484666ad42726029af0c00ef4541f0f3b5cdc550221f56c2343208018ee", size = 308239, upload-time = "2026-06-29T13:03:57.205Z" },
+    { url = "https://files.pythonhosted.org/packages/65/7a/c415453e5213001bf3b411ff65dec3d303b0e76a4a2cfea9768cd4960994/jiter-0.16.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:63efadc657488f45db1c676d81e704cac2abf3fdb892def1faea61db053127e2", size = 308928, upload-time = "2026-06-29T13:03:58.643Z" },
+    { url = "https://files.pythonhosted.org/packages/11/fc/1f4fb7ebf9a724c7741994f4aae18fba1e2f3133df14521a79194952c34a/jiter-0.16.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:cf0d73f50e7b6935677854f6e8e31d499ca7064dd24734f703e060f5b237d883", size = 336998, upload-time = "2026-06-29T13:04:00.071Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/8d/72cadaac05ccfa7cc3a0a2232862e6c72443ca40cf300ba8b57f9f18b69b/jiter-0.16.0-cp314-cp314-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:bf3ea07d9bc8e7d03a9fbc051295462e6dbc295b894fd72457c3136e3e43d898", size = 362112, upload-time = "2026-06-29T13:04:01.52Z" },
+    { url = "https://files.pythonhosted.org/packages/58/4a/c4b0d5f651fda90a24ffce9f8d56cde462a2e09d31ae3de3c68cef34c04e/jiter-0.16.0-cp314-cp314-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:26798522707abb47d767db536e4148ceac1b14446bf028ee85e579a2e043cfe5", size = 459807, upload-time = "2026-06-29T13:04:03.214Z" },
+    { url = "https://files.pythonhosted.org/packages/80/58/ef77879ea9aa56b50824edc5a445e226422c7a8d211f3fd2a56bcb9493cf/jiter-0.16.0-cp314-cp314-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:bc837c1b9631be10abfe0191537fe8009838204cec7e44827401ace390ddb567", size = 373181, upload-time = "2026-06-29T13:04:04.629Z" },
+    { url = "https://files.pythonhosted.org/packages/49/2e/ffbc3f254e4d8a66da3062c624a7df4b7c2b2cf9e1fe43cf394b3e104041/jiter-0.16.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:49060fd70737fad59d33ba9dcc0d83247dc9e77187de26053a19c16c9f32bd69", size = 344927, upload-time = "2026-06-29T13:04:06.067Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/f6/0be5dc6d64a89f80aa8fec984f94dedb2973e251edcae55841d60786d578/jiter-0.16.0-cp314-cp314-manylinux_2_31_riscv64.whl", hash = "sha256:adbb8edeadd431bc4477879d5d371ece7cb1334486584e0f252656dd7ffada29", size = 352754, upload-time = "2026-06-29T13:04:07.477Z" },
+    { url = "https://files.pythonhosted.org/packages/da/6e/7d31243b3b91cd261dd19e9d3557fc3251a80883d3d8049c86174e7ab7af/jiter-0.16.0-cp314-cp314-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:31aaee5b80f672c1dc21272bcfb9cbdcfc1ea04ff50f00ed5af500b80c44fa93", size = 390553, upload-time = "2026-06-29T13:04:08.92Z" },
+    { url = "https://files.pythonhosted.org/packages/25/33/51ae371fde3c88897520f62b4d5f8b27ad7103e2bb10812ff52195609853/jiter-0.16.0-cp314-cp314-musllinux_1_1_aarch64.whl", hash = "sha256:6722bcef4ffc86c835574b1b2fac6b33b9fb4a889c781e67950e891591f3c55a", size = 516900, upload-time = "2026-06-29T13:04:10.407Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/45/6449b3d123ea439ba79507c657288f461d55049e7bcbdc2cf8eb8210f491/jiter-0.16.0-cp314-cp314-musllinux_1_1_x86_64.whl", hash = "sha256:5ab4f50ff971b611d656554ea10b75f80097392c827bc32923c6eeb6386c8b00", size = 548754, upload-time = "2026-06-29T13:04:12.046Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/e7/fd2fb11ae3e2649333da3aa170d04d7b3000bbdc3b270f6513382fdf4e04/jiter-0.16.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:710cc51d4ebdcd3c1f70b232c1db1ea1344a075770422bbd4bede5708335acbe", size = 122381, upload-time = "2026-06-29T13:04:13.413Z" },
+    { url = "https://files.pythonhosted.org/packages/26/80/f0b147a62c315a164ed2168908286ca302310824c218d3aae52b06c0c9a9/jiter-0.16.0-cp314-cp314-win32.whl", hash = "sha256:57b37fc887a32d44798e4d8ebfa7c9683ff3da1d5bf38f08d1bb3573ccb39106", size = 204578, upload-time = "2026-06-29T13:04:14.813Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/e6/4758a14304b4523a6f5adb2419340086aa3593bd4327c2b25b5948a90548/jiter-0.16.0-cp314-cp314-win_amd64.whl", hash = "sha256:cbd18dd5e2df96b580487b5745adf57ef64ad89ba2d9662fc3c19386acce7db8", size = 198154, upload-time = "2026-06-29T13:04:16.272Z" },
+    { url = "https://files.pythonhosted.org/packages/26/be/41fa54a2e7ea41d6c99f1dc5b1f0fd4cb474680304b5d268dd518e81da3a/jiter-0.16.0-cp314-cp314-win_arm64.whl", hash = "sha256:a32d2027a9fa67f109ff245a3252ece3ccc32cc56703e1deab6cc846a59e0585", size = 191458, upload-time = "2026-06-29T13:04:17.707Z" },
+    { url = "https://files.pythonhosted.org/packages/81/6b/59127338b86d9fe4d99418f5a15118bea778103ee0fe9d9dd7e0af174e95/jiter-0.16.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:2577196f4474ef3fc4779a088a23b0897bbf86f9ea3679c372d45b8383b43207", size = 316739, upload-time = "2026-06-29T13:04:19.663Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/95/49461034d5388196d3dabf98748935f017b7785d8f3f5349f834bcc4ed0d/jiter-0.16.0-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:616e89e008a93c01104161c75b4988e58716b01d62307ebfe161e52a56d2a818", size = 340911, upload-time = "2026-06-29T13:04:21.257Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/97/a4369f2fb82cb3dda13b98622f31249b2e014b223fe64ee534413ad72294/jiter-0.16.0-cp314-cp314t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:0e2e9efbe042210df657bade597f66d6d75723e3d8f45a12ea6d8167ff8bbce3", size = 361747, upload-time = "2026-06-29T13:04:22.677Z" },
+    { url = "https://files.pythonhosted.org/packages/28/51/49b6ed456261646e1906016a6760367a28aacd3c24805e4e5fe64116c1db/jiter-0.16.0-cp314-cp314t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:3f4d9e473a5ce7d27fef8b848df4dc16e283893d3f53b4a585e72c9595f3c284", size = 460225, upload-time = "2026-06-29T13:04:24.441Z" },
+    { url = "https://files.pythonhosted.org/packages/33/b5/5689aff4f66c5b60be63106e591dbfcba2190df97d2c9c7cf052361ddb98/jiter-0.16.0-cp314-cp314t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:8d30a4a1c87713060c8d1cc59a7b6c8fb6b8ef0a6900368014c76c87922a2929", size = 373169, upload-time = "2026-06-29T13:04:25.884Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/96/3ae1b85ee0d6d6cab254fb7f8da018272b932bbf2d69b07e98aa2a96c746/jiter-0.16.0-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:bae96332410f866e5900d809298b1ed82735932986c672495f9701daacd80620", size = 350332, upload-time = "2026-06-29T13:04:27.302Z" },
+    { url = "https://files.pythonhosted.org/packages/15/32/c99d7bafd78986556c95bf60ce84c6cc98786eac56066c12d7f828bb6747/jiter-0.16.0-cp314-cp314t-manylinux_2_31_riscv64.whl", hash = "sha256:da3d7ec75dc83bb18bca888b5edfae0656a26849056c59e05a7728badd17e7af", size = 353377, upload-time = "2026-06-29T13:04:28.731Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/4b/f99a8e571287c3dec766bcc18528bbe8e8fb5365522ab5e6d64c93e87066/jiter-0.16.0-cp314-cp314t-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:ee6162b77d49a9939229df666dfa8af3e656b6701b54c4c84966d740e189264e", size = 387746, upload-time = "2026-06-29T13:04:30.319Z" },
+    { url = "https://files.pythonhosted.org/packages/75/69/c78a5b3f71040e34eb5917df26fb7ae9a2174cad1ccbf277512507c53a6e/jiter-0.16.0-cp314-cp314t-musllinux_1_1_aarch64.whl", hash = "sha256:63ffdbdae7d4499f4cda14eadc12ddcabef0fc0c081191bdc2247489cb698077", size = 517292, upload-time = "2026-06-29T13:04:31.709Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/f7/095b38eda4c70d03651c403f29a5590f16d12ddc5d544aac9f9cddf72277/jiter-0.16.0-cp314-cp314t-musllinux_1_1_x86_64.whl", hash = "sha256:a111256a7193bea0759267b10385e5870949c239ed7b6ddbaaf57573edb38734", size = 549259, upload-time = "2026-06-29T13:04:33.721Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/c5/6a0207d90e5f656d95af98ebd0934f382d37674416f215aeda2ff8063e51/jiter-0.16.0-cp314-cp314t-win32.whl", hash = "sha256:de5ba8763e56b793561f43bed197c9ea55776daa5e9a6b91eed68a909bc9cdbf", size = 206523, upload-time = "2026-06-29T13:04:35.068Z" },
+    { url = "https://files.pythonhosted.org/packages/a5/31/c757d5f30a8980fd945ce7b98be10be9e4ff59c7c42f5fd86804c2e87db8/jiter-0.16.0-cp314-cp314t-win_amd64.whl", hash = "sha256:b8a3f9a6008048fe9def7bf465180564a6e458047d2ce499149cfbe73c3ae9db", size = 200366, upload-time = "2026-06-29T13:04:36.61Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/a2/d88de6d313d734a544a7901353ad5db67cb38dcfcd91713b7979dafc345d/jiter-0.16.0-cp314-cp314t-win_arm64.whl", hash = "sha256:0fa25b09b13075c46f5bc174f2690525a925a4fc2f7c82969a2bbabff22386ce", size = 190516, upload-time = "2026-06-29T13:04:38.004Z" },
+]
+
+[[package]]
+name = "jsonschema"
+version = "4.26.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "jsonschema-specifications" },
+    { name = "referencing" },
+    { name = "rpds-py" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b3/fc/e067678238fa451312d4c62bf6e6cf5ec56375422aee02f9cb5f909b3047/jsonschema-4.26.0.tar.gz", hash = "sha256:0c26707e2efad8aa1bfc5b7ce170f3fccc2e4918ff85989ba9ffa9facb2be326", size = 366583, upload-time = "2026-01-07T13:41:07.246Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/69/90/f63fb5873511e014207a475e2bb4e8b2e570d655b00ac19a9a0ca0a385ee/jsonschema-4.26.0-py3-none-any.whl", hash = "sha256:d489f15263b8d200f8387e64b4c3a75f06629559fb73deb8fdfb525f2dab50ce", size = 90630, upload-time = "2026-01-07T13:41:05.306Z" },
+]
+
+[[package]]
+name = "jsonschema-specifications"
+version = "2025.9.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "referencing" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/19/74/a633ee74eb36c44aa6d1095e7cc5569bebf04342ee146178e2d36600708b/jsonschema_specifications-2025.9.1.tar.gz", hash = "sha256:b540987f239e745613c7a9176f3edb72b832a4ac465cf02712288397832b5e8d", size = 32855, upload-time = "2025-09-08T01:34:59.186Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/41/45/1a4ed80516f02155c51f51e8cedb3c1902296743db0bbc66608a0db2814f/jsonschema_specifications-2025.9.1-py3-none-any.whl", hash = "sha256:98802fee3a11ee76ecaca44429fda8a41bff98b00a0f2838151b113f210cc6fe", size = 18437, upload-time = "2025-09-08T01:34:57.871Z" },
+]
+
+[[package]]
+name = "jupyter-client"
+version = "8.10.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jupyter-core" },
+    { name = "python-dateutil" },
+    { name = "pyzmq" },
+    { name = "tornado" },
+    { name = "traitlets" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c5/2a/906772148a06e48885039e0250c340b770a55bbf37b08d6ee0449df369c3/jupyter_client-8.10.0.tar.gz", hash = "sha256:9f7116294dca55f1785be880057d44544db9b1567718d92cb33c58886afb9497", size = 360653, upload-time = "2026-08-28T12:17:10.854Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0f/88/7c548de1f6c2ade7c931a3282da73f9274fa6a1531091be682f89c85efb9/jupyter_client-8.10.0-py3-none-any.whl", hash = "sha256:5f73f24f22fa25192cfff6b23c051932a2473a797b05734aff495b392103e14e", size = 110184, upload-time = "2026-08-28T12:17:09.028Z" },
+]
+
+[[package]]
+name = "jupyter-core"
+version = "5.9.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "platformdirs" },
+    { name = "traitlets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/02/49/9d1284d0dc65e2c757b74c6687b6d319b02f822ad039e5c512df9194d9dd/jupyter_core-5.9.1.tar.gz", hash = "sha256:4d09aaff303b9566c3ce657f580bd089ff5c91f5f89cf7d8846c3cdf465b5508", size = 89814, upload-time = "2025-10-16T19:19:18.444Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e7/e7/80988e32bf6f73919a113473a604f5a8f09094de312b9d52b79c2df7612b/jupyter_core-5.9.1-py3-none-any.whl", hash = "sha256:ebf87fdc6073d142e114c72c9e29a9d7ca03fad818c5d300ce2adc1fb0743407", size = 29032, upload-time = "2025-10-16T19:19:16.783Z" },
+]
+
+[[package]]
+name = "jupytext"
+version = "1.19.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "markdown-it-py" },
+    { name = "mdit-py-plugins" },
+    { name = "nbformat" },
+    { name = "packaging" },
+    { name = "pyyaml" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a1/ca/473f8ebb101553fb2ea6ab1d34324d6677844c968947ac050c759d539f2c/jupytext-1.19.5.tar.gz", hash = "sha256:605026446d605aa54fd7f7fc69df6ae51c7a46053d4cebf05afdc64d66de3df0", size = 4600916, upload-time = "2026-07-21T22:00:29.198Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7c/c6/76ee9dacedcd8c67d8fa53dd975613733bdd28242a4c41518ff1c8aeaa64/jupytext-1.19.5-py3-none-any.whl", hash = "sha256:af22351202171116b986fe1f4f9233a13ca4a85d5eec57a87900ed48521dbae4", size = 229246, upload-time = "2026-07-21T22:00:27.218Z" },
+]
+
+[[package]]
+name = "librt"
+version = "0.15.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/9b/356320fbae2ac8467e21c5e73e1389c80468e4998c62cc7d3536cc51b614/librt-0.15.0.tar.gz", hash = "sha256:4e66cbe84437497d951b799d3e1551291b6fb3d643820a7014b3655d57a59162", size = 214338, upload-time = "2026-08-07T10:49:42.663Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a8/93/949053fb462eecc4a9a5ee770a81f4b40be7b79538b245545d4aebc6b58b/librt-0.15.0-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:f5de7feedc56337a088eb15cd9fafa9938367362221d8cc62c642b7f94821993", size = 149833, upload-time = "2026-08-07T10:47:39.86Z" },
+    { url = "https://files.pythonhosted.org/packages/61/ca/8281aa6cd560a3420e4497729f6b704b53be3eeaaef82d5aeadddaf7441f/librt-0.15.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:6c0eb900c0e91f4aebe680845242e614f1864edfd44106380d0752ac29522bf8", size = 154088, upload-time = "2026-08-07T10:47:41.065Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/02/1a1662dceaba6a086360891448d5ce9a7d3555976cae59a31a39d744b9c7/librt-0.15.0-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e8c9a650a188e38bac005048cbe6342e81407782944d01934540ab75e417df21", size = 494215, upload-time = "2026-08-07T10:47:42.388Z" },
+    { url = "https://files.pythonhosted.org/packages/69/84/99211619dc656370a3740c33d2b0b6d5a3fb1e73689314f6ed477a397dc4/librt-0.15.0-cp314-cp314-manylinux2014_i686.manylinux_2_17_i686.manylinux_2_28_i686.whl", hash = "sha256:92bfed8deec93df30286b9fe9e3b1dd17329cc076a192b4ee5ec223841d54953", size = 491173, upload-time = "2026-08-07T10:47:43.683Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/aa/5448d0b05f4579b635d3899176817ebf561af0e57bacd425b5b1887264c1/librt-0.15.0-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:ec4b19788f835711a2072f9dbe6b03b3bf32ed1f0fb30cf399bdd59d9f0c33fa", size = 505512, upload-time = "2026-08-07T10:47:45.314Z" },
+    { url = "https://files.pythonhosted.org/packages/95/82/01940e40b83c43a546c4a3c896cf34ca272a9690899d55914e4827b3dcce/librt-0.15.0-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d4c7bacb70930f3d0a56f4ecf1be474a1f0d941b01dd73b756f3c256d42cb879", size = 523073, upload-time = "2026-08-07T10:47:46.66Z" },
+    { url = "https://files.pythonhosted.org/packages/88/fa/759c0030f3ee371439eb26de34fc745807caf0abb878af7af4b8b7c3dd3d/librt-0.15.0-cp314-cp314-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:3e79f05e4a08b4d880342673312bbc895b56df7765605796f15902eb5367d3ae", size = 515080, upload-time = "2026-08-07T10:47:48.319Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/27/894e072228fcb159703c655da69f8cd10dbed489c36e3df7dd032a2483be/librt-0.15.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:a417149c0cba4d50b61e992e5a15e69eaf96746609b461cc4ed168aeef6b79dd", size = 534164, upload-time = "2026-08-07T10:47:49.875Z" },
+    { url = "https://files.pythonhosted.org/packages/98/a3/0078e91c1f36f8815db17827de15650b9a3fe56c55fbf998c854b34e40d3/librt-0.15.0-cp314-cp314-musllinux_1_2_i686.whl", hash = "sha256:da7a94d6a3411f579d72aa3e3bc5fbca7ed4549f3dbd7e5de3aa567333374285", size = 540616, upload-time = "2026-08-07T10:47:51.408Z" },
+    { url = "https://files.pythonhosted.org/packages/86/33/81a29b796dd52a45e9ef7974c7732926e8f10f15b8d2be505665979f896d/librt-0.15.0-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:856f743ae607f2c1380eccb566c0038a9fb3eabf0fc2be2704d76d9f73557239", size = 545890, upload-time = "2026-08-07T10:47:52.818Z" },
+    { url = "https://files.pythonhosted.org/packages/05/82/8be1baa1350e5d30cfd70ae79d0a6f4dc5862ef47f7bb2808aabc9bb86e5/librt-0.15.0-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:779a6e7c894737e5983e7790a9c78c4000c30e23c9aada08081bdbea53b0fa60", size = 523287, upload-time = "2026-08-07T10:47:54.165Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/4f/d1be6a01a35c20ef734e0e44113f87d4af756a9354a89dcfbe3b4f8af5e1/librt-0.15.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:96bb17dbe8bab3c0954fbebfc69ed395599de75b6bbc35e3270a878e15d4dd65", size = 565868, upload-time = "2026-08-07T10:47:55.566Z" },
+    { url = "https://files.pythonhosted.org/packages/67/88/649cfa33f5825927b160610f670bdab012a64d627eddb94fa795ea4292fd/librt-0.15.0-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:7220697efaa6e5348fc3d18ee7f8563d4bfecd9872b37ffb915bfc1d08840622", size = 81619, upload-time = "2026-08-07T10:47:56.886Z" },
+    { url = "https://files.pythonhosted.org/packages/22/31/8e88a8d5e48fc8d1a817787fb6811dfff6499acd6c8683dd83934aa6ede0/librt-0.15.0-cp314-cp314-win32.whl", hash = "sha256:f54598964d357b1c5ab77cf5d92f21e598fe0e23cdbe9618480807f81b4eba15", size = 100138, upload-time = "2026-08-07T10:47:58.093Z" },
+    { url = "https://files.pythonhosted.org/packages/80/92/20fd6c4b6a1b1a564b076d55cd3d427d8428217d7638dc25a654cc4791d4/librt-0.15.0-cp314-cp314-win_amd64.whl", hash = "sha256:3ff5893a2c23d886aa9ce786de5ac6ddc74aeeaf90743682b74d920e117d2e28", size = 121258, upload-time = "2026-08-07T10:47:59.564Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/28/6af430b44d9ebb897b865a3c363b6dcace51357be2347cc0f8f869656a86/librt-0.15.0-cp314-cp314-win_arm64.whl", hash = "sha256:3722a099730704c9a3d70c879fc0f51daec25fe5f1555672d97bc595abeafb95", size = 106467, upload-time = "2026-08-07T10:48:01.097Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/aa/b42bb798942ced219f6d63b27e07f91237887a8d0bd0921666db79a13790/librt-0.15.0-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:38c0c7d4b6fc06c3324b3f9162c8391bfc4fd9dde53afe1033ce7edb48d5a714", size = 159523, upload-time = "2026-08-07T10:48:02.442Z" },
+    { url = "https://files.pythonhosted.org/packages/75/03/1b53cd4ef904e73b1d828a5f90143bf94a2967d7cfff0b9ccf93e12aa9b4/librt-0.15.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:8b2fdd7ead3c995c37940a790690660d0ca006c302db26cc51933f6766866fc3", size = 161638, upload-time = "2026-08-07T10:48:03.725Z" },
+    { url = "https://files.pythonhosted.org/packages/ac/c4/9f9c9fba097d49e9e694c2b4dc331df31884645ecbc58a93b4b5fc69d2c5/librt-0.15.0-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:2fde98cf1fc4bac144ce23c2c4c017b924ba714509ea9334977b0b27050c837d", size = 701795, upload-time = "2026-08-07T10:48:05.135Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/05/0966840bda0380c8ae167b9043c6230202941cc90ea29c48e096964c765e/librt-0.15.0-cp314-cp314t-manylinux2014_i686.manylinux_2_17_i686.manylinux_2_28_i686.whl", hash = "sha256:e3b461183c5fa7681b48560f91515f53a953122fb30c71e07abc67d7ddf58c38", size = 682147, upload-time = "2026-08-07T10:48:06.555Z" },
+    { url = "https://files.pythonhosted.org/packages/18/af/1c47ca573c30ea47d195aec26133af522fea1104afaace028d7b32247ea8/librt-0.15.0-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:4bbcc257e3babea20a91715c361b24554ec4e8f51aa578568afc230799fe1a19", size = 696397, upload-time = "2026-08-07T10:48:08.03Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/0f/1aed6223d4f9f9d1171a8596ff100ea4c3f7699fea7a4ba657c3e60daa6c/librt-0.15.0-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b845b8d48088fad0cadc84be4b8fda63203be7e9237b71015b3925443c1f35ab", size = 722542, upload-time = "2026-08-07T10:48:09.569Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/22/9e3a929aea456c97d69e6ef3884efea56d4807f97399471cc946baebd8af/librt-0.15.0-cp314-cp314t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:b30e600e8f337b9bd7f39b86d9fdfedc73cc46e3d0f745931a23a234220bb7e2", size = 729709, upload-time = "2026-08-07T10:48:11.129Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/1b/c327ef6018e3a9ca0b8e7c5eddeeb331ba8f9b76c24e126d37d0f6d62faf/librt-0.15.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:64b0c8c35aa4c4ed79896359f3e0b285cbe4e610042106500da4811c322cc108", size = 752891, upload-time = "2026-08-07T10:48:12.558Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/d1/d5f1ea02c56930087009e39db9b70660a663e76c730b27b925d786718457/librt-0.15.0-cp314-cp314t-musllinux_1_2_i686.whl", hash = "sha256:0da0d94cb802f32a0524653e7201f2cef72d5f700a5407678f5290483d4fcd08", size = 745301, upload-time = "2026-08-07T10:48:14.55Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/3c/5f7c585d15ebb2250c73e7c0ee4e9e47be72c65d520c07ddbcdc62037674/librt-0.15.0-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:4a6369168d371207339b1e50d4532b06a7121586141f82599505a3f315751d47", size = 747921, upload-time = "2026-08-07T10:48:16.453Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/52/1443a446486eba966bcbca1696b472e4f210320ec42f490a47f48fbf0fdc/librt-0.15.0-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:c434e072557ade9cbc642d052c89d031efe47d5c9614523619d0d74a02378e81", size = 727561, upload-time = "2026-08-07T10:48:18.089Z" },
+    { url = "https://files.pythonhosted.org/packages/79/91/2270a9380f11725cf83ce1925a5e32dd1dde2be9bba597f25c10a38644e7/librt-0.15.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:c7eec6a42018bc1d45763b1c162d3d2bf7c3b9a1b0ed30d3e91dcba390efefcc", size = 774417, upload-time = "2026-08-07T10:48:19.611Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/3b/f4b1548d4f5b99186737fe27aec238e9823e8d5d23bf4df007c030689dc5/librt-0.15.0-cp314-cp314t-win32.whl", hash = "sha256:6912fa5e635d74529ac7cdb1bdf6ca3af4453da8d1edbe0110ee1cb4ad407ebf", size = 104381, upload-time = "2026-08-07T10:48:21.048Z" },
+    { url = "https://files.pythonhosted.org/packages/80/b6/134afad262def1de04c0843c376d02135f1168af43f22e09a52bd8394727/librt-0.15.0-cp314-cp314t-win_amd64.whl", hash = "sha256:8e11699ed745931c395acd3621b07062e0f840efa6935aad87a64ed0995f0915", size = 127034, upload-time = "2026-08-07T10:48:22.561Z" },
+    { url = "https://files.pythonhosted.org/packages/99/5f/1b6846b20572bd699c9e9ec321a5f781845bee477df2aa2a43b28bc40119/librt-0.15.0-cp314-cp314t-win_arm64.whl", hash = "sha256:5d2a91724463bfed4f573cd7a9fdc856d2e230d0c0e5a61416a93481dccd8605", size = 110827, upload-time = "2026-08-07T10:48:23.804Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/44/4de9f4ddadb009a55c7758eb5736d62534a7daaf27bd71bc50e64b606b06/librt-0.15.0-cp315-cp315-macosx_10_15_x86_64.whl", hash = "sha256:8443e38dcfcfdbcf5add5118c623efd788d65ac2e25756d6251a54a06a4d0aca", size = 149843, upload-time = "2026-08-07T10:48:25.148Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/eb/5d9ab71e30119c44094e0275f38b47dd327aea0f843a080396677029d508/librt-0.15.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:6d15a29033c57490cfe2069097c6fc4049e4e65ffbb749be7dc453b7c4c68965", size = 154510, upload-time = "2026-08-07T10:48:26.485Z" },
+    { url = "https://files.pythonhosted.org/packages/d0/9c/8505d1b8f5e8c19587bd03f7429993b3e9ce5c06819d856bfb11d919374c/librt-0.15.0-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d2c05c729b589e734c09578bf5964be48a911765484840d017bbc84f49d4c4ad", size = 497543, upload-time = "2026-08-07T10:48:28.045Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/9a/3a8390775cb095765aded027ac9c63e7c8ea74e731498607544c6505de0e/librt-0.15.0-cp315-cp315-manylinux2014_i686.manylinux_2_17_i686.manylinux_2_28_i686.whl", hash = "sha256:fa60887537e1d0cd2d9982269d33a709bf54b195cd2b9364fc0a758022af5bd9", size = 480452, upload-time = "2026-08-07T10:48:29.531Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/40/258a4a7117ee915d66de5cd9b8ade65a440993161107ce3a686f1859955c/librt-0.15.0-cp315-cp315-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:d8bc24219b24c0af375718942ab75e3544b2763085f40f965be4326734ae8328", size = 507768, upload-time = "2026-08-07T10:48:31.007Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/c6/2f4dd296c97a0b85b98894519b279408ec9dd602d4f692b1ea0e25dee670/librt-0.15.0-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:86a21a7bd3fe3a419512ef424cc1c020f6771d0b29cfddff36d1635a855e63f0", size = 525122, upload-time = "2026-08-07T10:48:32.7Z" },
+    { url = "https://files.pythonhosted.org/packages/49/dd/29eab42be13b2bf0ea8cb227135a45d44693e30a7e8b92871981ff56b82b/librt-0.15.0-cp315-cp315-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:dbab647e88d90b3167b91efe7091e248653688ed4337e4f90907a722c7361bb9", size = 520371, upload-time = "2026-08-07T10:48:34.294Z" },
+    { url = "https://files.pythonhosted.org/packages/91/ed/4bad71adeca8fe208b775c2a35417fa5a2584c8f4791daaf89a89450fea1/librt-0.15.0-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:d8edcf6f550e918dca779c069b9e156385c60b406f99fc7641f32c52f7193659", size = 537258, upload-time = "2026-08-07T10:48:35.88Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/63/59dba6143fdcc7240c54458b629f3250000a61b8945890fc9efd451b19c5/librt-0.15.0-cp315-cp315-musllinux_1_2_i686.whl", hash = "sha256:8b62076030baa2d8b1501a46bf0e19c27a489aa90671c55665bff7887f7660b0", size = 527432, upload-time = "2026-08-07T10:48:37.466Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/21/21a24c6a2327d8362580efebe77286bf47b0f4062ec5ea41766e609d3c7d/librt-0.15.0-cp315-cp315-musllinux_1_2_ppc64le.whl", hash = "sha256:d00d20d1818e82a07a0ee0aa89a98b17ed7916b92441090b683719cb20a59b6d", size = 548108, upload-time = "2026-08-07T10:48:39.384Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/6d/fc68c89a7971418b41f9a873623ff935cb864097544c6a2f8ce491c8ef5d/librt-0.15.0-cp315-cp315-musllinux_1_2_riscv64.whl", hash = "sha256:4e6ee93fc3cf848dcbf0cce2eca73d8e7dcd0cc2b6df3a529d57750b30a4c55c", size = 529681, upload-time = "2026-08-07T10:48:41.392Z" },
+    { url = "https://files.pythonhosted.org/packages/65/7e/c2d98766124400d722063a630b0fde38a9fc768705d37eecca15c47dc192/librt-0.15.0-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:32896a0af72508ea979e0acb4e4c04cbeeae04938167950d535c83c45597167d", size = 567736, upload-time = "2026-08-07T10:48:43.124Z" },
+    { url = "https://files.pythonhosted.org/packages/55/6c/f8c34a95e3a515c6e1c192b89511e7253c89a7760c6b500d57ffdb8d2dc8/librt-0.15.0-cp315-cp315-pyemscripten_2026_5_wasm32.whl", hash = "sha256:ec3ba415afaf951f6951b1dd16d3c8e4f540065fc382d7e70b823a79567ca374", size = 81673, upload-time = "2026-08-07T10:48:44.645Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/9e/e23fa8e78679ec45728188650b39e8ff476c83b691c96f749217df3b1b7c/librt-0.15.0-cp315-cp315-win32.whl", hash = "sha256:d2813ba2503764f0450680c533d13df7cff9b49df1411062eded5f67db4195b9", size = 100081, upload-time = "2026-08-07T10:48:46.171Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/dc/3eb4c5e297343f0620a55532cd7c8d764d3001fa2159212dadf480464827/librt-0.15.0-cp315-cp315-win_amd64.whl", hash = "sha256:b87d67e33afaf265262f2a66db578284b88ee2e6fcd224579cb5c15518677ad8", size = 121228, upload-time = "2026-08-07T10:48:47.631Z" },
+    { url = "https://files.pythonhosted.org/packages/97/70/43abce19f04e49762f8ec834c8fafee13cc40fd6b94a72a24e534febfcd0/librt-0.15.0-cp315-cp315-win_arm64.whl", hash = "sha256:713bd7df21170b982e729e46870f31d6b437bd1a9b4648cffb529bd3c2ec5c4b", size = 106487, upload-time = "2026-08-07T10:48:49.095Z" },
+    { url = "https://files.pythonhosted.org/packages/de/15/83f2deddb9368b8951ec8c9477269b5b9b8bd9bbf15e57402d0f38817dca/librt-0.15.0-cp315-cp315t-macosx_10_15_x86_64.whl", hash = "sha256:3de789c82752730f94782a5ee518baf9c05edf85733aeaf73bb6e518755cdf54", size = 159448, upload-time = "2026-08-07T10:48:50.649Z" },
+    { url = "https://files.pythonhosted.org/packages/06/bf/043097353f9b3c73b583d07f6b8e552795463f4bfc8caf85e42eee50c26a/librt-0.15.0-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:e0b5deec9a8664eb722c797241970fd4aa1894d25fda36a1ddac0f7407606bd6", size = 161686, upload-time = "2026-08-07T10:48:52.174Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/2a/8ae77f9719d42ce71cd708560a3557b38ac3c17a0383e57f87084de45bbe/librt-0.15.0-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5563302a8359bc2295bb7084d1a8ed1519df96afb30eb2aa4e0bff7b54228988", size = 710668, upload-time = "2026-08-07T10:48:53.782Z" },
+    { url = "https://files.pythonhosted.org/packages/61/34/c0436ea134deb9a0d6da80a396a2739a81cb31e0418f7227239e23140898/librt-0.15.0-cp315-cp315t-manylinux2014_i686.manylinux_2_17_i686.manylinux_2_28_i686.whl", hash = "sha256:22d6263b9d39d7bbb286fa791945646e3218f1be2d693e36fb630f1d0e59cd13", size = 679396, upload-time = "2026-08-07T10:48:55.645Z" },
+    { url = "https://files.pythonhosted.org/packages/4a/9f/001e0d99aa9250d5cd5715a9081291a20656083459f9019cda15255329e1/librt-0.15.0-cp315-cp315t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:39ffd14646190c454f0d86e0d256b33f00a87a26ab410e619773b841d0e41416", size = 704313, upload-time = "2026-08-07T10:48:57.46Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/53/b34fa9d0ff00f136f4d58ebb4c411ff634baed1eb412bb602a2bc8dcafcb/librt-0.15.0-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c47318cd3a61401452de11282242937e3e057c4fd3dbaf601e269d0928a06c0a", size = 729847, upload-time = "2026-08-07T10:48:59.231Z" },
+    { url = "https://files.pythonhosted.org/packages/86/ac/fa4d7a424665040e95baf480a6d523446057684b6758624c85338e8a23b2/librt-0.15.0-cp315-cp315t-manylinux_2_34_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:a56a1d4f859a82ca5b99fc4b82c9b027b15e3c455c5cd99e7d0719f27bb20b6c", size = 742736, upload-time = "2026-08-07T10:49:01.151Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/f1/e17a9bb5de6fb8c3186ed1a7d68d21618b027ac2d3633e03d3b6109c67ae/librt-0.15.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:077471b3182db4e17c36ae91555f36a4d2c00080b267f749bcad34a478a9a302", size = 763454, upload-time = "2026-08-07T10:49:03.039Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/ec/ecd02cd30935b931b9cdbfed6ab5a099c51b280b4e7baa274da80978ed27/librt-0.15.0-cp315-cp315t-musllinux_1_2_i686.whl", hash = "sha256:411ca4d1b905b860ceba7570dd6717a71dedaddcc4b0f77ece710aa41ee11f8d", size = 743296, upload-time = "2026-08-07T10:49:04.941Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/b5/b3c2b8353ce820a4854f78d19321344242f89fa71c975b71132ba9bf242a/librt-0.15.0-cp315-cp315t-musllinux_1_2_ppc64le.whl", hash = "sha256:1256589e0b0adb31751d685a68bce29d73407ddf4ef05d4188f49d5dcf9566d9", size = 756217, upload-time = "2026-08-07T10:49:06.825Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/52/6cc22542ba59146b05cca2a656f9ff8bb67e38e63d12c3b0cc183d837bf1/librt-0.15.0-cp315-cp315t-musllinux_1_2_riscv64.whl", hash = "sha256:f42b74a53e5f26a0ba0007411a7455b66c67ce4022a39cc1f56fc4efd65bcbab", size = 741934, upload-time = "2026-08-07T10:49:08.839Z" },
+    { url = "https://files.pythonhosted.org/packages/40/32/a04b72b1aa86e3be23b2ecff8c1aad2dcc955bd3956d6d26e7e34267e57a/librt-0.15.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:291bf73caf78b9e88d6fae9bfd693207ff7d832e2fdbe2cf8e746bc13f5f892b", size = 783763, upload-time = "2026-08-07T10:49:10.661Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/f0/89eb11dffbe9279ff37144dec786927314502ae0b114f1449dc78c458aab/librt-0.15.0-cp315-cp315t-win32.whl", hash = "sha256:c16d15ee371643ab48dc8248a3e680ebbeca573a13af2c3dd0c985b142d77162", size = 104313, upload-time = "2026-08-07T10:49:12.305Z" },
+    { url = "https://files.pythonhosted.org/packages/6d/4a/1f1978c200f563beda63c36adff2d65bbecb81e365e8e69e572f5f70fbc6/librt-0.15.0-cp315-cp315t-win_amd64.whl", hash = "sha256:dbd605739f228912dc49027cb764456b9757750bdc2b6b7773164db7096c6fd1", size = 126889, upload-time = "2026-08-07T10:49:13.881Z" },
+    { url = "https://files.pythonhosted.org/packages/38/a6/800800bfed7b1fb10fc3f3d557785c3854e80d3f7a9800d784b176a1fc2d/librt-0.15.0-cp315-cp315t-win_arm64.whl", hash = "sha256:84d244b00604d17df3fc7736c327892d6bba66181254aa4087be807b6c342bdc", size = 110700, upload-time = "2026-08-07T10:49:15.499Z" },
+]
+
+[[package]]
+name = "lxml"
+version = "6.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/05/3b/aab6728cae887456f409b4d75e8a01856e4f04bd510de38052a47768b680/lxml-6.1.1.tar.gz", hash = "sha256:ba96ae44888e0185281e937633a743ea90d5a196c6000f82565ebb0580012d40", size = 4197430, upload-time = "2026-05-18T19:19:06.424Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/13/e2/2e325795566de01d0d7c3bb57d3c370616b2d07b01214e84eec5d3b10963/lxml-6.1.1-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:19b7ab10b210b0b3ad7985d9ac4eb66ab09a90b20fe6e2f7ba55d01a234345d0", size = 8577146, upload-time = "2026-05-18T19:18:17.765Z" },
+    { url = "https://files.pythonhosted.org/packages/93/cf/5630b5e4be7d2e6bee8efe83865c925221103cf0221303b104ce134b01e2/lxml-6.1.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:c08e5c694306507275f2290073350c4f32e383db15213b2c69e7ff39c1193840", size = 4623866, upload-time = "2026-05-18T19:18:30.669Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/51/3904907c063451cf8d4a5c9fe0cad95fa1f4ec57f4e3884fa0731bd7a305/lxml-6.1.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:74a9717fd0d82effef5c2854f0d917231d5324b5a3eb7275c43ac9fa32f97a14", size = 4950022, upload-time = "2026-05-18T19:19:31.958Z" },
+    { url = "https://files.pythonhosted.org/packages/94/cd/9c7611a51c37a2830928405817cc5d56a97f64fab83cc3f628748b135749/lxml-6.1.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:efe0374196335f93b53269acd811b944f2e6bdc88e8894f214bd636455484909", size = 5086695, upload-time = "2026-05-18T19:19:34.764Z" },
+    { url = "https://files.pythonhosted.org/packages/da/d6/24e3b5906abb0b674ff2ae195bc3ce59708df2bcd17cf17703b2d7dd643a/lxml-6.1.1-cp314-cp314-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ac931cdc9442c1763b8a8f6cd62c0c938737eafc5be75eff88df55fc73bc0d00", size = 5031642, upload-time = "2026-05-18T19:19:37.771Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/db/6ec54f99019838bff54785c51da07f189eb4676861c5f2730962b0d8d665/lxml-6.1.1-cp314-cp314-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:aee395f5d0927f947758b4ec119fd5fc8ec71f07a1c5c52077b30b04c0fa6955", size = 5647338, upload-time = "2026-05-18T19:19:40.553Z" },
+    { url = "https://files.pythonhosted.org/packages/42/3d/ef4dcfffd22d27a61805d8ed9f7fb888495bc6aa88648fa07c1eaa5586b6/lxml-6.1.1-cp314-cp314-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9395002973c827b3ed67db77e6ec09f092919a587022174554096a269378fb13", size = 5239528, upload-time = "2026-05-18T19:19:43.657Z" },
+    { url = "https://files.pythonhosted.org/packages/62/bb/37fb3f0dff146bdcfa78eec47879273820b2a0bf350ec236ce14bd0b1c26/lxml-6.1.1-cp314-cp314-manylinux_2_28_i686.whl", hash = "sha256:73bc2086f141224ebddb7fc5c6a36ca58b31b94b561e1dfe8e073e3270fad1e7", size = 5350730, upload-time = "2026-05-18T19:19:46.307Z" },
+    { url = "https://files.pythonhosted.org/packages/90/42/43253f168388df4fae1f38c01df36ddb9bee39e2048167b54cdcbae85ea3/lxml-6.1.1-cp314-cp314-manylinux_2_31_armv7l.whl", hash = "sha256:3779def59032b81e44a5f70096ef6bf2082f8d901937dca354474ba09782e245", size = 4697530, upload-time = "2026-05-18T19:19:49.889Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/a8/c5a8504f81bbdfc8e7094c2c850cdb4ed6777fc4d5ddd9e5ab819f3b0d54/lxml-6.1.1-cp314-cp314-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:86c89b9d55ebf820ad7c90bc533410f0d098054f293351f10603c0c46ff598f5", size = 5250670, upload-time = "2026-05-18T19:19:53.199Z" },
+    { url = "https://files.pythonhosted.org/packages/77/b7/c7e76ab18744d75e21f320ebf9ff9d1ceae2b54dd431ea5a64caf26c9672/lxml-6.1.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:19607c6bbff2a44cf3fe8250abccd20942d3462473e0a721d01d379ed017e462", size = 5084485, upload-time = "2026-05-18T19:19:08.422Z" },
+    { url = "https://files.pythonhosted.org/packages/31/31/b35c53f8ef7b7c31cacd23d3638652fff7bcd1deb6eedb709ab43b685908/lxml-6.1.1-cp314-cp314-musllinux_1_2_armv7l.whl", hash = "sha256:c6ed5141a5c7507cf3ee76bd363b0d6f801e3321adc35b5d825a23115faa5465", size = 4737635, upload-time = "2026-05-18T19:19:12.321Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/06/31f23c813a7fe8e0cb1b175e915b08c9bf4e86d225b210feadbdbe519667/lxml-6.1.1-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:62aeb7e85b5d60320b9d77eef2e773994e2c0ce10121b277e0a19804e1654a5a", size = 5670681, upload-time = "2026-05-18T19:19:15.001Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/bc/ce619bccc89b1fd9ad8a8e1330ee3f3beff9f2ff95b712d7bbcdd6e22fc3/lxml-6.1.1-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:b1b963fd8f5caa68e99dfae060d54de1fe9cba899b8718b44a00cdca53c3e590", size = 5238229, upload-time = "2026-05-18T19:19:18.131Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/5d/b329acbbedc0b619ebc2be6cf7ee9ed07e80892c88d4dfd612c33805789a/lxml-6.1.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:63876be28efefa04a1df615b46770e82042cce445cfdce55160522f57b231ccb", size = 5264191, upload-time = "2026-05-18T19:19:21.118Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/85/be36fb1425b30db3c3f9df75fe86343ebffb79e6320bd7f588e25bfeac39/lxml-6.1.1-cp314-cp314-win32.whl", hash = "sha256:7f7a92e8583f06b1fd49d01158143b8461cfcd135dcb10ec807270a3051bd603", size = 3657202, upload-time = "2026-05-18T19:17:39.509Z" },
+    { url = "https://files.pythonhosted.org/packages/b8/ce/3cf9a827342269f54d405a6202397de63f07c69cbd6ce7d183a3f0cba1e9/lxml-6.1.1-cp314-cp314-win_amd64.whl", hash = "sha256:b2d444f2e66624d68e9c6b211e28a76e22fff5fcabcfff4deac18b529b7d4137", size = 4064497, upload-time = "2026-05-18T19:18:14.662Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/3e/1a957bde8f0760039e627f94699f82caa782c9d838d86c3d28245ee67212/lxml-6.1.1-cp314-cp314-win_arm64.whl", hash = "sha256:3fd9728a2735fda14f4e8235830c86b539e9661e849665bf926d3f867943b4bf", size = 3741991, upload-time = "2026-05-19T19:22:59.111Z" },
+    { url = "https://files.pythonhosted.org/packages/78/b2/00ed55b3a2efa4658fb795c38d1090ec9b3e8a6c3683d4441fa517f09c3b/lxml-6.1.1-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:787b2496d0dbe8cd180984e8d29e3a6f76e7ea34db781cb3bd55e4ba1ef8b4ee", size = 8827545, upload-time = "2026-05-18T19:18:41.193Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/73/74573db19baa618d5f266f2407898b087ff6927115b00b71e5fc1b700847/lxml-6.1.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:2c8daa471358dc2d6fcf02165e80ec68f77871a286df95bc5cc3816153b0fd2c", size = 4735736, upload-time = "2026-05-18T19:18:46.761Z" },
+    { url = "https://files.pythonhosted.org/packages/16/02/6f7061f4f95f51e545d48e87647c54791d204a4e881be4156e7a26ba5338/lxml-6.1.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:acd7d70b64c0aae0c7922cca83d288a16f5f6da523637697872253415269baef", size = 4970291, upload-time = "2026-05-18T19:19:56.215Z" },
+    { url = "https://files.pythonhosted.org/packages/b0/02/55fc057d8283427dea7d6edb102e7a840239c77a64a983d92f62a304c0e9/lxml-6.1.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:4f0dd2f01f9f8a89f565d000e03abcf0a13d692a346c8d22f628d49af098777a", size = 5102822, upload-time = "2026-05-18T19:19:59.223Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/48/8e1cf78d89d66850121d9255a2a24414c98f775da93b90cf976956c24b14/lxml-6.1.1-cp314-cp314t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:0b7e8a14c8634bf6f7a568634cb395305a6d964aeb5b7ee32248094bed3a7e2c", size = 5027923, upload-time = "2026-05-18T19:20:01.549Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/00/0632a0647612c8af24d26997b3b961397daa9d5b2581444805933629a4cb/lxml-6.1.1-cp314-cp314t-manylinux_2_26_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:86281fbdd6a8162756f8d603f37e3435bfa38043adb79c6dc6a2dfee065e7525", size = 5595843, upload-time = "2026-05-18T19:20:03.93Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/86/ab008a7dc360711b66858d61c80a5979a70a09f2aa2b05d9698df80b803d/lxml-6.1.1-cp314-cp314t-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c5d7152ec39ca7c402d8fb9bad86140a15b9503bd0c54484e3f1bbe3dd37ceca", size = 5224515, upload-time = "2026-05-18T19:20:06.381Z" },
+    { url = "https://files.pythonhosted.org/packages/75/c6/2702ff375e728e34f56d9a45339a9cf7e4427e917f542225242d63a05afa/lxml-6.1.1-cp314-cp314t-manylinux_2_28_i686.whl", hash = "sha256:88d8cb75b9d82858497a5393e3c63cfbf03035225e4b35a49ed7ccb151e4dc0e", size = 5312511, upload-time = "2026-05-18T19:20:09.308Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/57/a5807c98f87a86f10ef9ffab35516df7c0f0c4b6d5d33e9f608ab9c04a31/lxml-6.1.1-cp314-cp314t-manylinux_2_31_armv7l.whl", hash = "sha256:f64ec5397ea6a41fc1b4af0380d79b44a755b5531dcaccd9940fb260dca93038", size = 4639206, upload-time = "2026-05-18T19:20:11.704Z" },
+    { url = "https://files.pythonhosted.org/packages/1f/e1/8a0a2c35734812395f4da4eaf33748a7e5705bfb2a58b128da764339d5ec/lxml-6.1.1-cp314-cp314t-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:d34bbf07dbc7ca5970671b1512e928991fb5e9d95365636c9b2d8b4f53af405e", size = 5232404, upload-time = "2026-05-18T19:20:14.064Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/e2/0e6a4dd5ad84d01d99aa7bae7cfefd4a760a0e0f8176818241de17d9b6c0/lxml-6.1.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:17e0e18d4ad8adbd0399291bc44845b69d9dd68439a3cdebdf35ff902ec05072", size = 5083769, upload-time = "2026-05-18T19:19:23.758Z" },
+    { url = "https://files.pythonhosted.org/packages/a0/7e/161f33d463f6ffc1c7679104b65086dea120080d49dde4d238f015aaee2f/lxml-6.1.1-cp314-cp314t-musllinux_1_2_armv7l.whl", hash = "sha256:3ab541146f1f6968c462d6c2ac495148e8cdba2f8347700b2141b6ec5a75bf52", size = 4758936, upload-time = "2026-05-18T19:19:27.256Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/fb/2369825e3f6ca99305bf9f7b7085fda91c8b0922a89e54d900974aa3ef85/lxml-6.1.1-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:2a0217714657e023ef4293500f65aa20fce6164c8fd6b08fa5bd4a859fb14b9b", size = 5620296, upload-time = "2026-05-18T19:19:29.993Z" },
+    { url = "https://files.pythonhosted.org/packages/30/90/d61e383146f74c5ab683947ea14dc7b82778838ab9b95ea73a23b60d0191/lxml-6.1.1-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:05a82eb6e1530a64f26225b55cbd178113bd0b5af1c2b625f25e5296742c26d2", size = 5228598, upload-time = "2026-05-18T19:19:33.523Z" },
+    { url = "https://files.pythonhosted.org/packages/76/2d/2dafd8149e94b05bb070690efd5bb2680720681e03ff03fc57d2b70a1105/lxml-6.1.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:9e36f163528fc50cbef305f02a5fd66d404edf7049cdaff211dbc2cba5a7013e", size = 5247845, upload-time = "2026-05-18T19:19:36.649Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/68/b30e913340c380ddac9580c6e6230991fc37240ec4f64704833e4f3e2769/lxml-6.1.1-cp314-cp314t-win32.whl", hash = "sha256:649dda677cf3bd6ac9ae14007ba0c824ded8ce5808b53fc7431d9140399118c1", size = 3897345, upload-time = "2026-05-18T19:17:33.562Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/4e/9eb2af5335545f9fbcd7af57bcf87c6025d31eaa31b14ec184a6c8675328/lxml-6.1.1-cp314-cp314t-win_amd64.whl", hash = "sha256:793033d6c5cdf33a573f910d9bea14ef8f5771820411d118da8e1182edb53d5e", size = 4393350, upload-time = "2026-05-18T19:18:10.076Z" },
+    { url = "https://files.pythonhosted.org/packages/7f/2c/0f1e93c636720e8a3eb59af2bfda99d98b55891e1c53bc30c2e0e865f01b/lxml-6.1.1-cp314-cp314t-win_arm64.whl", hash = "sha256:58bb955caba94e467d2a96da17660d2d704e0675894cba21ab8a775b8621fd1c", size = 3817223, upload-time = "2026-05-19T19:22:56.823Z" },
+]
+
+[[package]]
+name = "markdown-it-py"
+version = "4.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "mdurl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/06/ff/7841249c247aa650a76b9ee4bbaeae59370dc8bfd2f6c01f3630c35eb134/markdown_it_py-4.2.0.tar.gz", hash = "sha256:04a21681d6fbb623de53f6f364d352309d4094dd4194040a10fd51833e418d49", size = 82454, upload-time = "2026-05-07T12:08:28.36Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/81/4da04ced5a082363ecfa159c010d200ecbd959ae410c10c0264a38cac0f5/markdown_it_py-4.2.0-py3-none-any.whl", hash = "sha256:9f7ebbcd14fe59494226453aed97c1070d83f8d24b6fc3a3bcf9a38092641c4a", size = 91687, upload-time = "2026-05-07T12:08:27.182Z" },
+]
+
+[[package]]
+name = "markupsafe"
+version = "3.0.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7e/99/7690b6d4034fffd95959cbe0c02de8deb3098cc577c67bb6a24fe5d7caa7/markupsafe-3.0.3.tar.gz", hash = "sha256:722695808f4b6457b320fdc131280796bdceb04ab50fe1795cd540799ebe1698", size = 80313, upload-time = "2025-09-27T18:37:40.426Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/33/8a/8e42d4838cd89b7dde187011e97fe6c3af66d8c044997d2183fbd6d31352/markupsafe-3.0.3-cp314-cp314-macosx_10_13_x86_64.whl", hash = "sha256:eaa9599de571d72e2daf60164784109f19978b327a3910d3e9de8c97b5b70cfe", size = 11619, upload-time = "2025-09-27T18:37:06.342Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/64/7660f8a4a8e53c924d0fa05dc3a55c9cee10bbd82b11c5afb27d44b096ce/markupsafe-3.0.3-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:c47a551199eb8eb2121d4f0f15ae0f923d31350ab9280078d1e5f12b249e0026", size = 12029, upload-time = "2025-09-27T18:37:07.213Z" },
+    { url = "https://files.pythonhosted.org/packages/da/ef/e648bfd021127bef5fa12e1720ffed0c6cbb8310c8d9bea7266337ff06de/markupsafe-3.0.3-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f34c41761022dd093b4b6896d4810782ffbabe30f2d443ff5f083e0cbbb8c737", size = 24408, upload-time = "2025-09-27T18:37:09.572Z" },
+    { url = "https://files.pythonhosted.org/packages/41/3c/a36c2450754618e62008bf7435ccb0f88053e07592e6028a34776213d877/markupsafe-3.0.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:457a69a9577064c05a97c41f4e65148652db078a3a509039e64d3467b9e7ef97", size = 23005, upload-time = "2025-09-27T18:37:10.58Z" },
+    { url = "https://files.pythonhosted.org/packages/bc/20/b7fdf89a8456b099837cd1dc21974632a02a999ec9bf7ca3e490aacd98e7/markupsafe-3.0.3-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:e8afc3f2ccfa24215f8cb28dcf43f0113ac3c37c2f0f0806d8c70e4228c5cf4d", size = 22048, upload-time = "2025-09-27T18:37:11.547Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/a7/591f592afdc734f47db08a75793a55d7fbcc6902a723ae4cfbab61010cc5/markupsafe-3.0.3-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:ec15a59cf5af7be74194f7ab02d0f59a62bdcf1a537677ce67a2537c9b87fcda", size = 23821, upload-time = "2025-09-27T18:37:12.48Z" },
+    { url = "https://files.pythonhosted.org/packages/7d/33/45b24e4f44195b26521bc6f1a82197118f74df348556594bd2262bda1038/markupsafe-3.0.3-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:0eb9ff8191e8498cca014656ae6b8d61f39da5f95b488805da4bb029cccbfbaf", size = 21606, upload-time = "2025-09-27T18:37:13.485Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/0e/53dfaca23a69fbfbbf17a4b64072090e70717344c52eaaaa9c5ddff1e5f0/markupsafe-3.0.3-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:2713baf880df847f2bece4230d4d094280f4e67b1e813eec43b4c0e144a34ffe", size = 23043, upload-time = "2025-09-27T18:37:14.408Z" },
+    { url = "https://files.pythonhosted.org/packages/46/11/f333a06fc16236d5238bfe74daccbca41459dcd8d1fa952e8fbd5dccfb70/markupsafe-3.0.3-cp314-cp314-win32.whl", hash = "sha256:729586769a26dbceff69f7a7dbbf59ab6572b99d94576a5592625d5b411576b9", size = 14747, upload-time = "2025-09-27T18:37:15.36Z" },
+    { url = "https://files.pythonhosted.org/packages/28/52/182836104b33b444e400b14f797212f720cbc9ed6ba34c800639d154e821/markupsafe-3.0.3-cp314-cp314-win_amd64.whl", hash = "sha256:bdc919ead48f234740ad807933cdf545180bfbe9342c2bb451556db2ed958581", size = 15341, upload-time = "2025-09-27T18:37:16.496Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/18/acf23e91bd94fd7b3031558b1f013adfa21a8e407a3fdb32745538730382/markupsafe-3.0.3-cp314-cp314-win_arm64.whl", hash = "sha256:5a7d5dc5140555cf21a6fefbdbf8723f06fcd2f63ef108f2854de715e4422cb4", size = 14073, upload-time = "2025-09-27T18:37:17.476Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/f0/57689aa4076e1b43b15fdfa646b04653969d50cf30c32a102762be2485da/markupsafe-3.0.3-cp314-cp314t-macosx_10_13_x86_64.whl", hash = "sha256:1353ef0c1b138e1907ae78e2f6c63ff67501122006b0f9abad68fda5f4ffc6ab", size = 11661, upload-time = "2025-09-27T18:37:18.453Z" },
+    { url = "https://files.pythonhosted.org/packages/89/c3/2e67a7ca217c6912985ec766c6393b636fb0c2344443ff9d91404dc4c79f/markupsafe-3.0.3-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:1085e7fbddd3be5f89cc898938f42c0b3c711fdcb37d75221de2666af647c175", size = 12069, upload-time = "2025-09-27T18:37:19.332Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/00/be561dce4e6ca66b15276e184ce4b8aec61fe83662cce2f7d72bd3249d28/markupsafe-3.0.3-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:1b52b4fb9df4eb9ae465f8d0c228a00624de2334f216f178a995ccdcf82c4634", size = 25670, upload-time = "2025-09-27T18:37:20.245Z" },
+    { url = "https://files.pythonhosted.org/packages/50/09/c419f6f5a92e5fadde27efd190eca90f05e1261b10dbd8cbcb39cd8ea1dc/markupsafe-3.0.3-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:fed51ac40f757d41b7c48425901843666a6677e3e8eb0abcff09e4ba6e664f50", size = 23598, upload-time = "2025-09-27T18:37:21.177Z" },
+    { url = "https://files.pythonhosted.org/packages/22/44/a0681611106e0b2921b3033fc19bc53323e0b50bc70cffdd19f7d679bb66/markupsafe-3.0.3-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:f190daf01f13c72eac4efd5c430a8de82489d9cff23c364c3ea822545032993e", size = 23261, upload-time = "2025-09-27T18:37:22.167Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/57/1b0b3f100259dc9fffe780cfb60d4be71375510e435efec3d116b6436d43/markupsafe-3.0.3-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:e56b7d45a839a697b5eb268c82a71bd8c7f6c94d6fd50c3d577fa39a9f1409f5", size = 24835, upload-time = "2025-09-27T18:37:23.296Z" },
+    { url = "https://files.pythonhosted.org/packages/26/6a/4bf6d0c97c4920f1597cc14dd720705eca0bf7c787aebc6bb4d1bead5388/markupsafe-3.0.3-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:f3e98bb3798ead92273dc0e5fd0f31ade220f59a266ffd8a4f6065e0a3ce0523", size = 22733, upload-time = "2025-09-27T18:37:24.237Z" },
+    { url = "https://files.pythonhosted.org/packages/14/c7/ca723101509b518797fedc2fdf79ba57f886b4aca8a7d31857ba3ee8281f/markupsafe-3.0.3-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:5678211cb9333a6468fb8d8be0305520aa073f50d17f089b5b4b477ea6e67fdc", size = 23672, upload-time = "2025-09-27T18:37:25.271Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/df/5bd7a48c256faecd1d36edc13133e51397e41b73bb77e1a69deab746ebac/markupsafe-3.0.3-cp314-cp314t-win32.whl", hash = "sha256:915c04ba3851909ce68ccc2b8e2cd691618c4dc4c4232fb7982bca3f41fd8c3d", size = 14819, upload-time = "2025-09-27T18:37:26.285Z" },
+    { url = "https://files.pythonhosted.org/packages/1a/8a/0402ba61a2f16038b48b39bccca271134be00c5c9f0f623208399333c448/markupsafe-3.0.3-cp314-cp314t-win_amd64.whl", hash = "sha256:4faffd047e07c38848ce017e8725090413cd80cbc23d86e55c587bf979e579c9", size = 15426, upload-time = "2025-09-27T18:37:27.316Z" },
+    { url = "https://files.pythonhosted.org/packages/70/bc/6f1c2f612465f5fa89b95bead1f44dcb607670fd42891d8fdcd5d039f4f4/markupsafe-3.0.3-cp314-cp314t-win_arm64.whl", hash = "sha256:32001d6a8fc98c8cb5c947787c5d08b0a50663d139f1305bac5885d98d9b40fa", size = 14146, upload-time = "2025-09-27T18:37:28.327Z" },
+]
+
+[[package]]
+name = "matplotlib-inline"
+version = "0.2.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "traitlets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bd/c0/9f7c9a46090390368a4d7bcb76bb87a4a36c421e4c0792cdb53486ffac7a/matplotlib_inline-0.2.2.tar.gz", hash = "sha256:72f3fe8fce36b70d4a5b612f899090cd0401deddc4ea90e1572b9f4bfb058c79", size = 8150, upload-time = "2026-05-08T17:33:33.49Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/41/09/5b161152e2d90f7b87f781c2e1267494aef9c32498df793f73ad0a0a494a/matplotlib_inline-0.2.2-py3-none-any.whl", hash = "sha256:3c821cf1c209f59fb2d2d64abbf5b23b67bcb2210d663f9918dd851c6da1fcf6", size = 9534, upload-time = "2026-05-08T17:33:32.055Z" },
+]
+
+[[package]]
+name = "mcp"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "httpx2" },
+    { name = "jsonschema" },
+    { name = "mcp-types" },
+    { name = "opentelemetry-api" },
+    { name = "pydantic" },
+    { name = "pyjwt", extra = ["crypto"] },
+    { name = "python-multipart" },
+    { name = "pywin32", marker = "sys_platform == 'win32'" },
+    { name = "sse-starlette" },
+    { name = "starlette" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
+    { name = "uvicorn", marker = "sys_platform != 'emscripten'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/74/33/32d4dff2c95bb5d897c3ef4c83649a08996b17b58f0a326d2495d4c81179/mcp-2.0.0.tar.gz", hash = "sha256:0f440e735c13ece8bb19bc62cf0b86f4313448432fbb77d35e14034f4e050728", size = 1662284, upload-time = "2026-07-28T13:45:32.346Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/67/72/7d7897418912c1d12e87556630dfb7bf0eac71160e9bef8b447960804ee3/mcp-2.0.0-py3-none-any.whl", hash = "sha256:1cb4c75d2d2c7b8c1d756355e5d82a39f2822cc7f13e22a2051d7ca3592349d6", size = 349980, upload-time = "2026-07-28T13:45:28.853Z" },
+]
+
+[[package]]
+name = "mcp-types"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/bb/56/9b8e1c152f61f6c6b07c4b5896c88c7d0ae90bac6ee6306f852fcc5c1eb0/mcp_types-2.0.0.tar.gz", hash = "sha256:d7d939b9285c9961ae8866ba75ef85da34d12bafe276efbf4eb6a131786d8379", size = 66632, upload-time = "2026-07-28T13:45:33.804Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f5/4c/c78d78c3d52b0ac594ad7cc8ef5972adfe070e3597a8a4c6ce0cd39196ea/mcp_types-2.0.0-py3-none-any.whl", hash = "sha256:6b2de797ca2797f568b79529e1b25948e34de511bcc0bd82fef1039a6d1b8eb0", size = 69649, upload-time = "2026-07-28T13:45:30.713Z" },
+]
+
+[[package]]
+name = "mdit-py-plugins"
+version = "0.6.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "markdown-it-py" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/59/fc/f8d0863f8862f25602c0404d75568e89fb6b4109804645e5cdfb1be5cf56/mdit_py_plugins-0.6.1.tar.gz", hash = "sha256:a2bca0f039f39dbd35fb74ae1b5f998608c437463371f0ff7f49a19a17a114d0", size = 56114, upload-time = "2026-05-13T09:03:38.91Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a5/69/6da5581c6a7fede7dc261bf4e67d6adca4196f176b43288b55b3db395b6e/mdit_py_plugins-0.6.1-py3-none-any.whl", hash = "sha256:214c82fb2ac524472ab6a5bcab1de80f73b50443e187f401bfd77efbc7c6481d", size = 66663, upload-time = "2026-05-13T09:03:37.76Z" },
+]
+
+[[package]]
+name = "mdurl"
+version = "0.1.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/d6/54/cfe61301667036ec958cb99bd3efefba235e65cdeb9c84d24a8293ba1d90/mdurl-0.1.2.tar.gz", hash = "sha256:bb413d29f5eea38f31dd4754dd7377d4465116fb207585f97bf925588687c1ba", size = 8729, upload-time = "2022-08-14T12:40:10.846Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b3/38/89ba8ad64ae25be8de66a6d463314cf1eb366222074cfda9ee839c56a4b4/mdurl-0.1.2-py3-none-any.whl", hash = "sha256:84008a41e51615a49fc9966191ff91509e3c40b939176e643fd50a5c2196b8f8", size = 9979, upload-time = "2022-08-14T12:40:09.779Z" },
+]
+
+[[package]]
+name = "multidict"
+version = "6.7.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1a/c2/c2d94cbe6ac1753f3fc980da97b3d930efe1da3af3c9f5125354436c073d/multidict-6.7.1.tar.gz", hash = "sha256:ec6652a1bee61c53a3e5776b6049172c53b6aaba34f18c9ad04f82712bac623d", size = 102010, upload-time = "2026-01-26T02:46:45.979Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/91/cc/db74228a8be41884a567e88a62fd589a913708fcf180d029898c17a9a371/multidict-6.7.1-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:8f333ec9c5eb1b7105e3b84b53141e66ca05a19a605368c55450b6ba208cb9ee", size = 75190, upload-time = "2026-01-26T02:45:10.651Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/22/492f2246bb5b534abd44804292e81eeaf835388901f0c574bac4eeec73c5/multidict-6.7.1-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:a407f13c188f804c759fc6a9f88286a565c242a76b27626594c133b82883b5c2", size = 44486, upload-time = "2026-01-26T02:45:11.938Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/4f/733c48f270565d78b4544f2baddc2fb2a245e5a8640254b12c36ac7ac68e/multidict-6.7.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:0e161ddf326db5577c3a4cc2d8648f81456e8a20d40415541587a71620d7a7d1", size = 43219, upload-time = "2026-01-26T02:45:14.346Z" },
+    { url = "https://files.pythonhosted.org/packages/24/bb/2c0c2287963f4259c85e8bcbba9182ced8d7fca65c780c38e99e61629d11/multidict-6.7.1-cp314-cp314-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:1e3a8bb24342a8201d178c3b4984c26ba81a577c80d4d525727427460a50c22d", size = 245132, upload-time = "2026-01-26T02:45:15.712Z" },
+    { url = "https://files.pythonhosted.org/packages/a7/f9/44d4b3064c65079d2467888794dea218d1601898ac50222ab8a9a8094460/multidict-6.7.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:97231140a50f5d447d3164f994b86a0bed7cd016e2682f8650d6a9158e14fd31", size = 252420, upload-time = "2026-01-26T02:45:17.293Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/13/78f7275e73fa17b24c9a51b0bd9d73ba64bb32d0ed51b02a746eb876abe7/multidict-6.7.1-cp314-cp314-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:6b10359683bd8806a200fd2909e7c8ca3a7b24ec1d8132e483d58e791d881048", size = 233510, upload-time = "2026-01-26T02:45:19.356Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/25/8167187f62ae3cbd52da7893f58cb036b47ea3fb67138787c76800158982/multidict-6.7.1-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:283ddac99f7ac25a4acadbf004cb5ae34480bbeb063520f70ce397b281859362", size = 264094, upload-time = "2026-01-26T02:45:20.834Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/e7/69a3a83b7b030cf283fb06ce074a05a02322359783424d7edf0f15fe5022/multidict-6.7.1-cp314-cp314-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:538cec1e18c067d0e6103aa9a74f9e832904c957adc260e61cd9d8cf0c3b3d37", size = 260786, upload-time = "2026-01-26T02:45:22.818Z" },
+    { url = "https://files.pythonhosted.org/packages/fe/3b/8ec5074bcfc450fe84273713b4b0a0dd47c0249358f5d82eb8104ffe2520/multidict-6.7.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7eee46ccb30ff48a1e35bb818cc90846c6be2b68240e42a78599166722cea709", size = 248483, upload-time = "2026-01-26T02:45:24.368Z" },
+    { url = "https://files.pythonhosted.org/packages/48/5a/d5a99e3acbca0e29c5d9cba8f92ceb15dce78bab963b308ae692981e3a5d/multidict-6.7.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:fa263a02f4f2dd2d11a7b1bb4362aa7cb1049f84a9235d31adf63f30143469a0", size = 248403, upload-time = "2026-01-26T02:45:25.982Z" },
+    { url = "https://files.pythonhosted.org/packages/35/48/e58cd31f6c7d5102f2a4bf89f96b9cf7e00b6c6f3d04ecc44417c00a5a3c/multidict-6.7.1-cp314-cp314-musllinux_1_2_armv7l.whl", hash = "sha256:2e1425e2f99ec5bd36c15a01b690a1a2456209c5deed58f95469ffb46039ccbb", size = 240315, upload-time = "2026-01-26T02:45:27.487Z" },
+    { url = "https://files.pythonhosted.org/packages/94/33/1cd210229559cb90b6786c30676bb0c58249ff42f942765f88793b41fdce/multidict-6.7.1-cp314-cp314-musllinux_1_2_i686.whl", hash = "sha256:497394b3239fc6f0e13a78a3e1b61296e72bf1c5f94b4c4eb80b265c37a131cd", size = 245528, upload-time = "2026-01-26T02:45:28.991Z" },
+    { url = "https://files.pythonhosted.org/packages/64/f2/6e1107d226278c876c783056b7db43d800bb64c6131cec9c8dfb6903698e/multidict-6.7.1-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:233b398c29d3f1b9676b4b6f75c518a06fcb2ea0b925119fb2c1bc35c05e1601", size = 258784, upload-time = "2026-01-26T02:45:30.503Z" },
+    { url = "https://files.pythonhosted.org/packages/4d/c1/11f664f14d525e4a1b5327a82d4de61a1db604ab34c6603bb3c2cc63ad34/multidict-6.7.1-cp314-cp314-musllinux_1_2_s390x.whl", hash = "sha256:93b1818e4a6e0930454f0f2af7dfce69307ca03cdcfb3739bf4d91241967b6c1", size = 251980, upload-time = "2026-01-26T02:45:32.603Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/9f/75a9ac888121d0c5bbd4ecf4eead45668b1766f6baabfb3b7f66a410e231/multidict-6.7.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:f33dc2a3abe9249ea5d8360f969ec7f4142e7ac45ee7014d8f8d5acddf178b7b", size = 243602, upload-time = "2026-01-26T02:45:34.043Z" },
+    { url = "https://files.pythonhosted.org/packages/9a/e7/50bf7b004cc8525d80dbbbedfdc7aed3e4c323810890be4413e589074032/multidict-6.7.1-cp314-cp314-win32.whl", hash = "sha256:3ab8b9d8b75aef9df299595d5388b14530839f6422333357af1339443cff777d", size = 40930, upload-time = "2026-01-26T02:45:36.278Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/bf/52f25716bbe93745595800f36fb17b73711f14da59ed0bb2eba141bc9f0f/multidict-6.7.1-cp314-cp314-win_amd64.whl", hash = "sha256:5e01429a929600e7dab7b166062d9bb54a5eed752384c7384c968c2afab8f50f", size = 45074, upload-time = "2026-01-26T02:45:37.546Z" },
+    { url = "https://files.pythonhosted.org/packages/97/ab/22803b03285fa3a525f48217963da3a65ae40f6a1b6f6cf2768879e208f9/multidict-6.7.1-cp314-cp314-win_arm64.whl", hash = "sha256:4885cb0e817aef5d00a2e8451d4665c1808378dc27c2705f1bf4ef8505c0d2e5", size = 42471, upload-time = "2026-01-26T02:45:38.889Z" },
+    { url = "https://files.pythonhosted.org/packages/e0/6d/f9293baa6146ba9507e360ea0292b6422b016907c393e2f63fc40ab7b7b5/multidict-6.7.1-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:0458c978acd8e6ea53c81eefaddbbee9c6c5e591f41b3f5e8e194780fe026581", size = 82401, upload-time = "2026-01-26T02:45:40.254Z" },
+    { url = "https://files.pythonhosted.org/packages/7a/68/53b5494738d83558d87c3c71a486504d8373421c3e0dbb6d0db48ad42ee0/multidict-6.7.1-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:c0abd12629b0af3cf590982c0b413b1e7395cd4ec026f30986818ab95bfaa94a", size = 48143, upload-time = "2026-01-26T02:45:41.635Z" },
+    { url = "https://files.pythonhosted.org/packages/37/e8/5284c53310dcdc99ce5d66563f6e5773531a9b9fe9ec7a615e9bc306b05f/multidict-6.7.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:14525a5f61d7d0c94b368a42cff4c9a4e7ba2d52e2672a7b23d84dc86fb02b0c", size = 46507, upload-time = "2026-01-26T02:45:42.99Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/fc/6800d0e5b3875568b4083ecf5f310dcf91d86d52573160834fb4bfcf5e4f/multidict-6.7.1-cp314-cp314t-manylinux1_i686.manylinux_2_28_i686.manylinux_2_5_i686.whl", hash = "sha256:17307b22c217b4cf05033dabefe68255a534d637c6c9b0cc8382718f87be4262", size = 239358, upload-time = "2026-01-26T02:45:44.376Z" },
+    { url = "https://files.pythonhosted.org/packages/41/75/4ad0973179361cdf3a113905e6e088173198349131be2b390f9fa4da5fc6/multidict-6.7.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7a7e590ff876a3eaf1c02a4dfe0724b6e69a9e9de6d8f556816f29c496046e59", size = 246884, upload-time = "2026-01-26T02:45:47.167Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/9c/095bb28b5da139bd41fb9a5d5caff412584f377914bd8787c2aa98717130/multidict-6.7.1-cp314-cp314t-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:5fa6a95dfee63893d80a34758cd0e0c118a30b8dcb46372bf75106c591b77889", size = 225878, upload-time = "2026-01-26T02:45:48.698Z" },
+    { url = "https://files.pythonhosted.org/packages/07/d0/c0a72000243756e8f5a277b6b514fa005f2c73d481b7d9e47cd4568aa2e4/multidict-6.7.1-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:a0543217a6a017692aa6ae5cc39adb75e587af0f3a82288b1492eb73dd6cc2a4", size = 253542, upload-time = "2026-01-26T02:45:50.164Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/6b/f69da15289e384ecf2a68837ec8b5ad8c33e973aa18b266f50fe55f24b8c/multidict-6.7.1-cp314-cp314t-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:f99fe611c312b3c1c0ace793f92464d8cd263cc3b26b5721950d977b006b6c4d", size = 252403, upload-time = "2026-01-26T02:45:51.779Z" },
+    { url = "https://files.pythonhosted.org/packages/a2/76/b9669547afa5a1a25cd93eaca91c0da1c095b06b6d2d8ec25b713588d3a1/multidict-6.7.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9004d8386d133b7e6135679424c91b0b854d2d164af6ea3f289f8f2761064609", size = 244889, upload-time = "2026-01-26T02:45:53.27Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/a9/a50d2669e506dad33cfc45b5d574a205587b7b8a5f426f2fbb2e90882588/multidict-6.7.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:e628ef0e6859ffd8273c69412a2465c4be4a9517d07261b33334b5ec6f3c7489", size = 241982, upload-time = "2026-01-26T02:45:54.919Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/bb/1609558ad8b456b4827d3c5a5b775c93b87878fd3117ed3db3423dfbce1b/multidict-6.7.1-cp314-cp314t-musllinux_1_2_armv7l.whl", hash = "sha256:841189848ba629c3552035a6a7f5bf3b02eb304e9fea7492ca220a8eda6b0e5c", size = 232415, upload-time = "2026-01-26T02:45:56.981Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/59/6f61039d2aa9261871e03ab9dc058a550d240f25859b05b67fd70f80d4b3/multidict-6.7.1-cp314-cp314t-musllinux_1_2_i686.whl", hash = "sha256:ce1bbd7d780bb5a0da032e095c951f7014d6b0a205f8318308140f1a6aba159e", size = 240337, upload-time = "2026-01-26T02:45:58.698Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/29/fdc6a43c203890dc2ae9249971ecd0c41deaedfe00d25cb6564b2edd99eb/multidict-6.7.1-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:b26684587228afed0d50cf804cc71062cc9c1cdf55051c4c6345d372947b268c", size = 248788, upload-time = "2026-01-26T02:46:00.862Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/14/a153a06101323e4cf086ecee3faadba52ff71633d471f9685c42e3736163/multidict-6.7.1-cp314-cp314t-musllinux_1_2_s390x.whl", hash = "sha256:9f9af11306994335398293f9958071019e3ab95e9a707dc1383a35613f6abcb9", size = 242842, upload-time = "2026-01-26T02:46:02.824Z" },
+    { url = "https://files.pythonhosted.org/packages/41/5f/604ae839e64a4a6efc80db94465348d3b328ee955e37acb24badbcd24d83/multidict-6.7.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:b4938326284c4f1224178a560987b6cf8b4d38458b113d9b8c1db1a836e640a2", size = 240237, upload-time = "2026-01-26T02:46:05.898Z" },
+    { url = "https://files.pythonhosted.org/packages/5f/60/c3a5187bf66f6fb546ff4ab8fb5a077cbdd832d7b1908d4365c7f74a1917/multidict-6.7.1-cp314-cp314t-win32.whl", hash = "sha256:98655c737850c064a65e006a3df7c997cd3b220be4ec8fe26215760b9697d4d7", size = 48008, upload-time = "2026-01-26T02:46:07.468Z" },
+    { url = "https://files.pythonhosted.org/packages/0c/f7/addf1087b860ac60e6f382240f64fb99f8bfb532bb06f7c542b83c29ca61/multidict-6.7.1-cp314-cp314t-win_amd64.whl", hash = "sha256:497bde6223c212ba11d462853cfa4f0ae6ef97465033e7dc9940cdb3ab5b48e5", size = 53542, upload-time = "2026-01-26T02:46:08.809Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/81/4629d0aa32302ef7b2ec65c75a728cc5ff4fa410c50096174c1632e70b3e/multidict-6.7.1-cp314-cp314t-win_arm64.whl", hash = "sha256:2bbd113e0d4af5db41d5ebfe9ccaff89de2120578164f86a5d17d5a576d1e5b2", size = 44719, upload-time = "2026-01-26T02:46:11.146Z" },
+    { url = "https://files.pythonhosted.org/packages/81/08/7036c080d7117f28a4af526d794aab6a84463126db031b007717c1a6676e/multidict-6.7.1-py3-none-any.whl", hash = "sha256:55d97cc6dae627efa6a6e548885712d4864b81110ac76fa4e534c03819fa4a56", size = 12319, upload-time = "2026-01-26T02:46:44.004Z" },
+]
+
+[[package]]
+name = "mypy"
+version = "2.3.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "ast-serialize" },
+    { name = "librt", marker = "platform_python_implementation != 'PyPy'" },
+    { name = "mypy-extensions" },
+    { name = "pathspec" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/82/6a/878cc1097d4035f82bd516658d0c528d2a9955bc7b363afcbd0b07fea11b/mypy-2.3.1.tar.gz", hash = "sha256:47c1b1207258513a9d93495f69c8be9de73916186f0e52703e8c461b7a623419", size = 3992554, upload-time = "2026-08-15T03:03:38.549Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/be/c4/42a49d44aeff804edf1b19acce0b49e8bd1a9c57dee9605dd8d980aa43d7/mypy-2.3.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:192abaedf75da1bc0b1cef104927e70ec49c1ef0031cc4825c7ee10a438ed24d", size = 13986778, upload-time = "2026-08-15T03:01:33.69Z" },
+    { url = "https://files.pythonhosted.org/packages/45/13/9331fd2dfed7194d66c5304072894a8be3e51e9deda6863c1eceaa35a43d/mypy-2.3.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:bf678dffd16efcda2c15cbd30e9ecc0081388e29ea23687a88e686ed92638dc3", size = 14188467, upload-time = "2026-08-15T03:02:40.554Z" },
+    { url = "https://files.pythonhosted.org/packages/78/f7/f4a34edab45667c5465855dc585a20e87978ffa8aee711445b7239d120c6/mypy-2.3.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:8e036f06b41630f4c8a1d48f9ac6aa26acc65f8be089973f5519da643318f03f", size = 15225538, upload-time = "2026-08-15T03:03:09.761Z" },
+    { url = "https://files.pythonhosted.org/packages/40/05/534b3590757bd05794f73e07f6666c2a77b8597ffed795c94ce570096aa0/mypy-2.3.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:71af9c8a894e862b58e92abb08e53b05a384a1e5e5d6dc7cda59126211a53d82", size = 15480805, upload-time = "2026-08-15T03:01:41.134Z" },
+    { url = "https://files.pythonhosted.org/packages/55/da/bdfba852e2562f599624af5bb7d29e36b0b4f526f2b8bac85efe0dd1803d/mypy-2.3.1-cp314-cp314-pyemscripten_2026_0_wasm32.whl", hash = "sha256:3c80cd23d85368bdd9f37d5231dfd97d35bcbf5bf41af96ef3a9b078ad1957f9", size = 7761712, upload-time = "2026-08-15T03:02:36.008Z" },
+    { url = "https://files.pythonhosted.org/packages/98/31/60fc64a74cdba4f2a5d642d32317993e479163e1ac7d91b695e5d15e2264/mypy-2.3.1-cp314-cp314-win_amd64.whl", hash = "sha256:4956f34d145e145562a0a0bf367f642bbc85c04ec2baf47ae015947c3169a85d", size = 11423968, upload-time = "2026-08-15T03:02:06.931Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/23/eb5950b24cd26ba3b78f87707a275568d633c77dae8e61c9661be6055ca6/mypy-2.3.1-cp314-cp314-win_arm64.whl", hash = "sha256:cfb12e360242d23d91f5e978d94f58ea66acf5804c4fb6f2f794a20d4cb1b595", size = 10399323, upload-time = "2026-08-15T03:02:33.671Z" },
+    { url = "https://files.pythonhosted.org/packages/82/c7/f80f4e46c0b9a00eb5f78a79d49dda8bdf56a5230f7257fb33e76be04da7/mypy-2.3.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:e5f1c50bb05b64e2026b52867e8d21106f01313c744a2c4ecc34c90d12e8d6e2", size = 15121308, upload-time = "2026-08-15T03:01:46.053Z" },
+    { url = "https://files.pythonhosted.org/packages/5d/74/9b04f17c7074cc5188f02fb63a2ca1d43fedf479e84fe3091c39061a1d7f/mypy-2.3.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:667196b352f4cf304ded4c10f90cfc179263a1acfb3cdcfa984bdfd340d498bc", size = 15536590, upload-time = "2026-08-15T03:01:35.941Z" },
+    { url = "https://files.pythonhosted.org/packages/26/04/c837ef6208e567774e2ed1f863f8ba6ec4817b1b6dd426315e5d559b6ec9/mypy-2.3.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b9c53e395c12cad2c6d4b67d5da7c6057638a132d85c08b73646b18f802a0045", size = 16791074, upload-time = "2026-08-15T03:01:31.073Z" },
+    { url = "https://files.pythonhosted.org/packages/37/68/48730230afa45192d5bd429a6a2ff24a6f8dedda90fdf2b221792b54518f/mypy-2.3.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:18162b128c3f9c703cd35f5537446900b0d21a2549aa7a95d21380d2ef643fb0", size = 17069183, upload-time = "2026-08-15T03:02:28.566Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/ea/ca23fc9c20eeda09a15c9cbcf50015d0e73f409f6ead059e42aa69a608ff/mypy-2.3.1-cp314-cp314t-win_amd64.whl", hash = "sha256:30c0477d4aab7b7f39c8397dc877f2c96b9fe5588ec379f372c56eb63d599f63", size = 12154679, upload-time = "2026-08-15T03:02:04.809Z" },
+    { url = "https://files.pythonhosted.org/packages/3b/67/8d982126034990869466f73b8db80dcb2234a7ac39b4dad093e047a79835/mypy-2.3.1-cp314-cp314t-win_arm64.whl", hash = "sha256:6941ab3619377bc3f32ca02876b07d27f216f5201604b664d3937ea0fdd23bb4", size = 10969159, upload-time = "2026-08-15T03:02:38.152Z" },
+    { url = "https://files.pythonhosted.org/packages/ee/f7/41e7f2d8117fbc7a7587286162ffe2f688984b69c46ed63cf5f2e4fc3bae/mypy-2.3.1-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:6f041a6de52c9217ca125e78ba0a335cb7fd98a1c0580978e49ab2b126f70b57", size = 13990694, upload-time = "2026-08-15T03:03:21.919Z" },
+    { url = "https://files.pythonhosted.org/packages/06/85/8f665811a0c8f3bf6fa1d9acd665ec2d97a2bcc453ae68dcd92340941cd6/mypy-2.3.1-cp315-cp315-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:5159ae60f5dbc3a498af5ba8365505808ac8031bc63f9e00304ad545d40bdd9b", size = 14203518, upload-time = "2026-08-15T03:01:48.455Z" },
+    { url = "https://files.pythonhosted.org/packages/2d/82/91b866c8546b120bff83b73a439d90d2d63ef3aff113599e6b8e4d566848/mypy-2.3.1-cp315-cp315-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:47a8a7a0a7f6f6e63995c0ac36fa0c07b127413fdc81f0439b7f3dccafd33561", size = 15220224, upload-time = "2026-08-15T03:01:23.577Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/78/c226c99208ee40de7c768369fa533f933afa003dfdc606ff021450724e91/mypy-2.3.1-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:2329c0501293d4e1f33bc15d04d6304d65a1cdda967ee93a05c1e681a3923133", size = 15501512, upload-time = "2026-08-15T03:02:09.453Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/e7/7cfb3f106c393979f4cc37ad6c0586044d50401e3c35b0c003e4f3ba6bc9/mypy-2.3.1-cp315-cp315-pyemscripten_2026_5_wasm32.whl", hash = "sha256:bb26deed807bdb0457cf3e3f1cd7c4a1cf9d66864eaf1b4a61e06805d4c6b1f9", size = 7761913, upload-time = "2026-08-15T03:01:55.65Z" },
+    { url = "https://files.pythonhosted.org/packages/99/3c/52affefa273b97939a1f474ae4a349c8718635c15b941112dfab4291b0c1/mypy-2.3.1-cp315-cp315-win_amd64.whl", hash = "sha256:375d7013876a8233b2d05be185bfa09f689696cd999ce8b1cfe6acac5c80e8a3", size = 11422533, upload-time = "2026-08-15T03:03:24.101Z" },
+    { url = "https://files.pythonhosted.org/packages/2a/b7/75643e70c72a5b346d8a9b1543c967ea8824df2ee3fb7ccba652c272b7bb/mypy-2.3.1-cp315-cp315-win_arm64.whl", hash = "sha256:586b3612214cceabb3c0f588c97e7d1e535393f06a60e912e994f6b3ace97523", size = 10397931, upload-time = "2026-08-15T03:02:55.265Z" },
+    { url = "https://files.pythonhosted.org/packages/10/ce/53be21f2d4adfcd26f63f1184a13ed797015ab463853f117e2e11e4d726f/mypy-2.3.1-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:ef0c6335cda9d807f8193d8ff6204a72bc909fa9882aacbca14f43cdb7188306", size = 15118669, upload-time = "2026-08-15T03:02:51.479Z" },
+    { url = "https://files.pythonhosted.org/packages/62/43/20de757cd42989d291a17fad607742c4c74e875ce5cea00e5a5225020ac1/mypy-2.3.1-cp315-cp315t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e598c8c66401d26b150872154a286e6d484cf2789c3bb28a7556806298423021", size = 15545627, upload-time = "2026-08-15T03:03:05.132Z" },
+    { url = "https://files.pythonhosted.org/packages/7e/fc/092bdf77ad280eaf501422f0f3b966012b528076cc13e41a774861c907d1/mypy-2.3.1-cp315-cp315t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:eda22fd4efa9dcd39331d1dede9b5b8b8a7fd69af07592e778433da98610d29e", size = 16764157, upload-time = "2026-08-15T03:02:23.958Z" },
+    { url = "https://files.pythonhosted.org/packages/94/5c/c94c4d62d909b07f552d0d9356d7acc943825558e602a64822ffa2231536/mypy-2.3.1-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:2a0ba2e57847849fb0d1fcdabb32786d223095ed8bc121dfe322bcdb3d9c46bc", size = 17073258, upload-time = "2026-08-15T03:02:14.573Z" },
+    { url = "https://files.pythonhosted.org/packages/c0/f7/511a88b89e478053c02d22039bb8f3ce4183efe8fd7a4f0a5910a8bb0a32/mypy-2.3.1-cp315-cp315t-win_amd64.whl", hash = "sha256:3f7e865dd51f235f60a2dbcd8728a1c095f5ca28f095d48a725b84cd935735c4", size = 12135505, upload-time = "2026-08-15T03:02:16.714Z" },
+    { url = "https://files.pythonhosted.org/packages/71/bf/02573b56964ecb0f7c644f915f53c325ae15c3faec521c5adf11599a32df/mypy-2.3.1-cp315-cp315t-win_arm64.whl", hash = "sha256:8ad80807dc3ab8ea978b1b2b6e4a657194ace1d4ef03e0e731aff1abd517da29", size = 10962647, upload-time = "2026-08-15T03:01:43.712Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/41/9675c7a1e78edecfba0b79e587a52594c56e189368261dc7b3a7fffb9527/mypy-2.3.1-py3-none-any.whl", hash = "sha256:6ed5c7e3419083268e5c9258bd1c1ef91af44a9e89374dbcaf37b775716e72eb", size = 2754338, upload-time = "2026-08-15T03:02:53.4Z" },
+]
+
+[[package]]
+name = "mypy-extensions"
+version = "1.1.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/6e/371856a3fb9d31ca8dac321cda606860fa4548858c0cc45d9d1d4ca2628b/mypy_extensions-1.1.0.tar.gz", hash = "sha256:52e68efc3284861e772bbcd66823fde5ae21fd2fdb51c62a211403730b916558", size = 6343, upload-time = "2025-04-22T14:54:24.164Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/79/7b/2c79738432f5c924bef5071f933bcc9efd0473bac3b4aa584a6f7c1c8df8/mypy_extensions-1.1.0-py3-none-any.whl", hash = "sha256:1be4cccdb0f2482337c4743e60421de3a356cd97508abadd57d47403e94f5505", size = 4963, upload-time = "2025-04-22T14:54:22.983Z" },
+]
+
+[[package]]
+name = "nbclient"
+version = "0.11.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "jupyter-client" },
+    { name = "jupyter-core" },
+    { name = "nbformat" },
+    { name = "traitlets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/28/a5/b3bae4b590c0cbcada2c63a34f7580024e834a8ba213e949a2f906705787/nbclient-0.11.0.tar.gz", hash = "sha256:04a134a5b087f2c5887f228aca155db50169b8cd9334dee6942c8e927e56081a", size = 62535, upload-time = "2026-06-05T07:52:41.746Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/36/c9/94d73e5a01c5b926c3fa2496e97d7a8dc28ed5a77c0b2ed712f1a62e6694/nbclient-0.11.0-py3-none-any.whl", hash = "sha256:ef7fa0d59d6e1d41103933d8a445a18d5de860ca6b613b87b8574accdb3c2895", size = 25288, upload-time = "2026-06-05T07:52:40.115Z" },
+]
+
+[[package]]
+name = "nbformat"
+version = "5.11.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "fastjsonschema" },
+    { name = "jsonschema" },
+    { name = "jupyter-core" },
+    { name = "traitlets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/31/72/b3446efab8756e7df4b8ec587f8e611cb5a7249e4323db480802f1d3be04/nbformat-5.11.1.tar.gz", hash = "sha256:32d4521c68c6e7d5b29c76defaeed9f42ea733142b9b19f88277ce10390b9c4d", size = 147775, upload-time = "2026-08-17T08:10:51.942Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/1a/69/ee613f74085ca7103f79cd08d579c4f3177d1d26e5d3d9528d2d6536a707/nbformat-5.11.1-py3-none-any.whl", hash = "sha256:cc6698fa75f4fab8755ead786317815f13a6fee3b53311c0abb1a8b51d52f7ec", size = 79849, upload-time = "2026-08-17T08:10:50.18Z" },
+]
+
+[[package]]
+name = "nest-asyncio2"
+version = "1.7.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b4/73/731debf26e27e0a0323d7bda270dc2f634b398e38f040a09da1f4351d0aa/nest_asyncio2-1.7.2.tar.gz", hash = "sha256:1921d70b92cc4612c374928d081552efb59b83d91b2b789d935c665fa01729a8", size = 14743, upload-time = "2026-02-13T00:34:04.386Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/3c/3179b85b0e1c3659f0369940200cd6d0fa900e6cefcc7ea0bc6dd0e29ffb/nest_asyncio2-1.7.2-py3-none-any.whl", hash = "sha256:f5dfa702f3f81f6a03857e9a19e2ba578c0946a4ad417b4c50a24d7ba641fe01", size = 7843, upload-time = "2026-02-13T00:34:02.691Z" },
+]
+
+[[package]]
+name = "notion-client"
+version = "3.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c0/e3/4ac01384e86e2c381c21b87a0fefcdfe6d65577ae3153fad27e7e96c5d9c/notion_client-3.1.0.tar.gz", hash = "sha256:516e31326f855ec34559289b57be4e27ad656062f51f594c8f4ee3a608ee333d", size = 38781, upload-time = "2026-05-12T08:54:44.363Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/08/08/12645b24044301cb0d7908ec068c55c0d5724f39372891a1a27d630fdf50/notion_client-3.1.0-py2.py3-none-any.whl", hash = "sha256:7e3935f4dbc11231d8ad1fe404112e278501520342eaa35f86456f0df44a8aca", size = 23092, upload-time = "2026-05-12T08:54:43.135Z" },
+]
+
+[[package]]
+name = "oauthlib"
+version = "3.3.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/5f/19930f824ffeb0ad4372da4812c50edbd1434f678c90c2733e1188edfc63/oauthlib-3.3.1.tar.gz", hash = "sha256:0f0f8aa759826a193cf66c12ea1af1637f87b9b4622d46e866952bb022e538c9", size = 185918, upload-time = "2025-06-19T22:48:08.269Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/be/9c/92789c596b8df838baa98fa71844d84283302f7604ed565dafe5a6b5041a/oauthlib-3.3.1-py3-none-any.whl", hash = "sha256:88119c938d2b8fb88561af5f6ee0eec8cc8d552b7bb1f712743136eb7523b7a1", size = 160065, upload-time = "2025-06-19T22:48:06.508Z" },
+]
+
+[[package]]
+name = "openai"
+version = "3.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "distro" },
+    { name = "httpx2" },
+    { name = "jiter" },
+    { name = "pydantic" },
+    { name = "sniffio" },
+    { name = "tqdm" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/58/9b/d45911bf9abfc5a754d800d79fe56e4dcf6e7b679d6ff4b7e9689b56bc02/openai-3.1.0.tar.gz", hash = "sha256:3ae7190da63f718727f9c525740d3f713e85553d2bf1d0cc9247346bd9063a4d", size = 1131016, upload-time = "2026-08-14T23:49:46.325Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d3/45/84b9e909968c0f4c3112a828bba9aa8be6a5ee322fcb3d781145ee53d88e/openai-3.1.0-py3-none-any.whl", hash = "sha256:f06d5a5c8d06a0aead3a67d33fe5a3c3c31540a0f7a8017b02ba8cd99bc5c736", size = 1670762, upload-time = "2026-08-14T23:49:43.998Z" },
+]
+
+[[package]]
+name = "opentelemetry-api"
+version = "1.44.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ee/8b/aa9e2d8b8dfa7c946f7dec5d1f8f6ba8eca062f43509a06bdb5ce93d26c0/opentelemetry_api-1.44.0.tar.gz", hash = "sha256:67647e5e9566edcf421166fdf022b3537f818635daa852b289e34604dc6fb33a", size = 72406, upload-time = "2026-07-16T15:25:32.678Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ca/6f/a04e900f465ff3221ccc395522503e2d10e79fa21f2723c8e177aae1e0d1/opentelemetry_api-1.44.0-py3-none-any.whl", hash = "sha256:94b98c893a91b88657eaac1e3ba89618cdb85be6918196705354f34728b2cdef", size = 60018, upload-time = "2026-07-16T15:25:11.657Z" },
+]
+
+[[package]]
+name = "packaging"
+version = "26.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/7d/fa/3944b40b07da9ce895c0e6303a5ab7d53da063554f534556b134a54d6093/packaging-26.3.tar.gz", hash = "sha256:94edc256424af38762eb31306eed28beb9f0efc50a8837492c9d6fd6004aed79", size = 313412, upload-time = "2026-08-04T18:15:28.737Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/63/34/ba1c580383c9eada3711951fef0795c80b829a078d72188184bcab9dd527/packaging-26.3-py3-none-any.whl", hash = "sha256:d7193f7c8e4e93f444fde0262bf90af30e16fa0ad0ad44cb553c87339b23cd1c", size = 129956, upload-time = "2026-08-04T18:15:27.159Z" },
+]
+
+[[package]]
+name = "parso"
+version = "0.8.7"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/30/4b/90c937815137d43ce71ba043cd3566221e9df6b9c805f24b5d138c9d40a7/parso-0.8.7.tar.gz", hash = "sha256:eaaac4c9fdd5e9e8852dc778d2d7405897ec510f2a298071453e5e3a07914bb1", size = 401824, upload-time = "2026-05-01T23:13:02.138Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/99/5d/8268b644392ee874ee82a635cd0df1773de230bde356c38de28e298392cc/parso-0.8.7-py2.py3-none-any.whl", hash = "sha256:a8926eb2a1b915486941fdbd31e86a4baf88fe8c210f25f2f35ecec5b574ca1c", size = 107025, upload-time = "2026-05-01T23:12:58.867Z" },
+]
+
+[[package]]
+name = "pathspec"
+version = "1.1.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5a/82/42f767fc1c1143d6fd36efb827202a2d997a375e160a71eb2888a925aac1/pathspec-1.1.1.tar.gz", hash = "sha256:17db5ecd524104a120e173814c90367a96a98d07c45b2e10c2f3919fff91bf5a", size = 135180, upload-time = "2026-04-27T01:46:08.907Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f1/d9/7fb5aa316bc299258e68c73ba3bddbc499654a07f151cba08f6153988714/pathspec-1.1.1-py3-none-any.whl", hash = "sha256:a00ce642f577bf7f473932318056212bc4f8bfdf53128c78bbd5af0b9b20b189", size = 57328, upload-time = "2026-04-27T01:46:07.06Z" },
+]
+
+[[package]]
+name = "pexpect"
+version = "4.9.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "ptyprocess" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/42/92/cc564bf6381ff43ce1f4d06852fc19a2f11d180f23dc32d9588bee2f149d/pexpect-4.9.0.tar.gz", hash = "sha256:ee7d41123f3c9911050ea2c2dac107568dc43b2d3b0c7557a33212c398ead30f", size = 166450, upload-time = "2023-11-25T09:07:26.339Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9e/c3/059298687310d527a58bb01f3b1965787ee3b40dce76752eda8b44e9a2c5/pexpect-4.9.0-py2.py3-none-any.whl", hash = "sha256:7236d1e080e4936be2dc3e326cec0af72acf9212a7e1d060210e70a47e253523", size = 63772, upload-time = "2023-11-25T06:56:14.81Z" },
+]
+
+[[package]]
+name = "platformdirs"
+version = "4.11.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b8/d7/e7bfbc86e9f99ff7807e24de7703f032e9c9ba80bb355cf26e0e9bc5a75e/platformdirs-4.11.3.tar.gz", hash = "sha256:66a73d38a849810252df809a3d8bcbda8e26f6c189920e7535ad608a48dbb5ab", size = 33050, upload-time = "2026-08-13T22:43:27.52Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/19/a9/c34aebedd3a4c9afe5101b1b8713710b3fec18087c8a36c35d2f909861bd/platformdirs-4.11.3-py3-none-any.whl", hash = "sha256:5ed065d443751de711da036041a7a214122efc4a4de393b3f4137ba5576540e7", size = 23491, upload-time = "2026-08-13T22:43:26.121Z" },
+]
+
+[[package]]
+name = "pluggy"
+version = "1.6.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f9/e2/3e91f31a7d2b083fe6ef3fa267035b518369d9511ffab804f839851d2779/pluggy-1.6.0.tar.gz", hash = "sha256:7dcc130b76258d33b90f61b658791dede3486c3e6bfb003ee5c9bfb396dd22f3", size = 69412, upload-time = "2025-05-15T12:30:07.975Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/54/20/4d324d65cc6d9205fabedc306948156824eb9f0ee1633355a8f7ec5c66bf/pluggy-1.6.0-py3-none-any.whl", hash = "sha256:e920276dd6813095e9377c0bc5566d94c932c33b27a3e3945d8389c374dd4746", size = 20538, upload-time = "2025-05-15T12:30:06.134Z" },
+]
+
+[[package]]
+name = "postgrest"
+version = "2.31.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "deprecation" },
+    { name = "httpx", extra = ["http2"] },
+    { name = "pydantic" },
+    { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e2/22/88c470d8838d2678a44e0172d061630b8837cba3fb7fb492e28f6578c309/postgrest-2.31.0.tar.gz", hash = "sha256:2f395d84b2ee34fc57622ff2f711df603e2ede625f98e5015240741888f7bd0c", size = 14419, upload-time = "2026-06-04T13:37:20.474Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ea/3e/41909586cb148db0259e0208310067afda4cc097f4c7a779e829c1e68c46/postgrest-2.31.0-py3-none-any.whl", hash = "sha256:c2fd47c94e13ee8335111c4f03c9a24ea9766ce9d35fc3cd7330057c9e7ea0c3", size = 23098, upload-time = "2026-06-04T13:37:19.452Z" },
+]
+
+[[package]]
+name = "prompt-toolkit"
+version = "3.0.53"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "wcwidth" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/7d/ea/39b988c938f75cb75d7045b5c69f8bfed47ee2152c8837fb403de29d6fb8/prompt_toolkit-3.0.53.tar.gz", hash = "sha256:9ec8a0ad96d5c56148b3f914aa79c1564c3fde5d2e6b876e7bc327e353cf8fa6", size = 435492, upload-time = "2026-07-26T20:56:14.758Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/54/6f/84908cad2d6aa5144abcf7b42709fe4fdb459bc640ec7ac5786e7693dabc/prompt_toolkit-3.0.53-py3-none-any.whl", hash = "sha256:01c0891d7f9237d5e339f7d3e42cdae80b7534abb1c7c0e3352efba6231492f2", size = 392288, upload-time = "2026-07-26T20:56:12.512Z" },
+]
+
+[[package]]
+name = "propcache"
+version = "0.5.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ec/44/c87281c333769159c50594f22610f77398a47ccbfbbf23074e744e86f87c/propcache-0.5.2.tar.gz", hash = "sha256:01c4fc7480cd0598bb4b57022df55b9ca296da7fc5a8760bd8451a7e63a7d427", size = 50208, upload-time = "2026-05-08T21:02:12.199Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e2/ea/23ee535d90ce8bcc465a3028eb3cc0ce3bd1005f4bb27710b30587de798d/propcache-0.5.2-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:46088abff4cba581dea21ae0467a480526cb25aa5f3c269e909f800328bc3999", size = 94662, upload-time = "2026-05-08T21:01:22.683Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/06/c5a52f419b5d8972f8d46a7577476090d8e3263ff589ce40b5ca4968d5be/propcache-0.5.2-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:fc88b26f08d634f7bc819a7852e5214f5802641ab8d9fd5326892292eee1993e", size = 53928, upload-time = "2026-05-08T21:01:23.986Z" },
+    { url = "https://files.pythonhosted.org/packages/63/b1/4260d67d6bd85e58a66b72d54ce15d5de789b6f3870cc6bedf8ff9667401/propcache-0.5.2-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:97797ebb098e670a2f92dd66f32897e30d7615b14e7f59711de23e30a9072539", size = 54650, upload-time = "2026-05-08T21:01:25.305Z" },
+    { url = "https://files.pythonhosted.org/packages/70/06/2f46c318e3307cd7a6a7481def374ce838c0fe20084b39dd54b0879d0e99/propcache-0.5.2-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:ba57fffe4ac99c5d30076161b5866336d97600769bad35cc68f7774b15298a4e", size = 59912, upload-time = "2026-05-08T21:01:26.545Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/29/fe1aebec2ce57ab985a9c382bded1124431f85078113aa222c5d278430d4/propcache-0.5.2-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:583c19759d9eec1e5b69e2fbef36a7d9c326041be9746cb822d335c8cedc2979", size = 63300, upload-time = "2026-05-08T21:01:27.937Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/18/2334b26768b6c82be8c69e83671b767d5ef426aa09b0cba6c2ea47816774/propcache-0.5.2-cp314-cp314-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:d0326e2e5e1f3163fa306c834e48e8d490e5fae607a097a40c0648109b47ba80", size = 64208, upload-time = "2026-05-08T21:01:29.484Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/76/7f1bfd6afff4c5e38e36a3c6d68eb5f4b7311ea80baf693db78d95b603c4/propcache-0.5.2-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:e00820e192c8dbebcafb383ebbf99030895f09905e7a0eb2e0340a0bcc2bc825", size = 61633, upload-time = "2026-05-08T21:01:31.068Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/46/b3ff8aba2b4953a3e50de2cf72f1b5748b8eca93b15f3dc2c84339084c09/propcache-0.5.2-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:c66afea89b1e43725731d2004732a046fe6fe955d51f952c3e95a7314a284a39", size = 61724, upload-time = "2026-05-08T21:01:32.374Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/01/814cfcafbcff954f94c01cf30e097ddc88a076b5440fbcf4570753437d40/propcache-0.5.2-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:d4dc37dec6c6cdad0b57881a5658fd14fbf53e333b1a86cf86559f190e1d9ec4", size = 60069, upload-time = "2026-05-08T21:01:33.67Z" },
+    { url = "https://files.pythonhosted.org/packages/da/68/5c6f7622d510cc666a300687e06fd060c1a43361c0c9b20d284f06d8096a/propcache-0.5.2-cp314-cp314-musllinux_1_2_armv7l.whl", hash = "sha256:5570dbcc97571c15f68068e529c92715a12f8d54030e272d264b377e22bd17a5", size = 57099, upload-time = "2026-05-08T21:01:34.915Z" },
+    { url = "https://files.pythonhosted.org/packages/55/27/9cb0b4c679124085327957d42521c99dba04c88c90c3e55a6f0b633ebccc/propcache-0.5.2-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:f814362777a9f841adddb200ecdf8f5cb1e5a3c4b7a86378edbd6ccb26edd702", size = 63391, upload-time = "2026-05-08T21:01:36.231Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/9d/7258aaa5bdf60fc6f27591eef6fe52768cb0beda7140be477c8b12c9794a/propcache-0.5.2-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:196913dea116aeb5a2ba95af4ddcb7ea85559ae07d8eee8751688310d09168c3", size = 61626, upload-time = "2026-05-08T21:01:37.545Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/0d/41c602003e8a9b16fe1e7eadf62c7bfba9d5474370b24200bf48b315f45f/propcache-0.5.2-cp314-cp314-musllinux_1_2_s390x.whl", hash = "sha256:6e7b8719005dd1175be4ab1cd25e9b98659a5e0347331506ec6760d2773a7fb5", size = 64781, upload-time = "2026-05-08T21:01:38.83Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/f3/38e66b1856e9bd079deea015bc4a55f7767c0e4db2f7dcf69e7e680ba4ce/propcache-0.5.2-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:51f96d685ab16e88cab128cd37a52c5da540809c8b879fa047731bfcb4ad35a4", size = 62570, upload-time = "2026-05-08T21:01:40.415Z" },
+    { url = "https://files.pythonhosted.org/packages/95/ca/bbfe9b910ce57dde8bb4876b4520fc02a4e89497c10de26be936758a3aaa/propcache-0.5.2-cp314-cp314-win32.whl", hash = "sha256:cc6fc3cc62e8501d3ed62894425040d2728ecddb1ed072737a5c70bd537aa9f0", size = 39436, upload-time = "2026-05-08T21:01:41.654Z" },
+    { url = "https://files.pythonhosted.org/packages/61/d2/45c9defbaa1ea297035d9d4cce9e8f80daafbf19319c6007f157c6256ea9/propcache-0.5.2-cp314-cp314-win_amd64.whl", hash = "sha256:81e3a30b0bb60caa22033dd0f8a3618d1d67356212514f62c57db75cb0ef410c", size = 42373, upload-time = "2026-05-08T21:01:43.041Z" },
+    { url = "https://files.pythonhosted.org/packages/44/68/9ea5103f41d5217d7d6ec24db90018e23aebec070c3f9a6e54d12b841fd8/propcache-0.5.2-cp314-cp314-win_arm64.whl", hash = "sha256:0d2c9bf8528f135dbb805ce027567e09164f7efa51a2be07458a2c0420f292d0", size = 38554, upload-time = "2026-05-08T21:01:44.336Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/81/fadf555f42d3b762eea8a53950b0489fdc0aa9da5f8ed9e10ce0a4e01b48/propcache-0.5.2-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:4bc8ff1feffc6a61c7002ffe84634c41b822e104990ae009f44a0834430070bb", size = 99395, upload-time = "2026-05-08T21:01:45.883Z" },
+    { url = "https://files.pythonhosted.org/packages/f5/c9/c61e134a686949cf7971af3a390148b1156f7be81c73bc0cd12c873e2d48/propcache-0.5.2-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:79aa3ff0a9b566633b642fa9caf7e21ed1c13d6feca718187873f199e1514078", size = 56653, upload-time = "2026-05-08T21:01:47.307Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/73/daf935ea7048ddd7ec8eec5345b4a40b619d2d178b3c0a0900796bc3c794/propcache-0.5.2-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:1b31822f4474c4036bae62de9402710051d431a606d6a0f907fec79935a071aa", size = 56914, upload-time = "2026-05-08T21:01:48.573Z" },
+    { url = "https://files.pythonhosted.org/packages/79/9f/aba959b435ea18617edd7cf0a7ad0b9c574b8fc7e3d2cd55fb59cb255d33/propcache-0.5.2-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:13fef48778b5a2a756523fdb781326b028ca75e32858b04f2cdd19f394564917", size = 62567, upload-time = "2026-05-08T21:01:49.903Z" },
+    { url = "https://files.pythonhosted.org/packages/6c/a1/859942de9a791ff42f6141736f5b37749b8f53e65edfa49638c67dd67e6a/propcache-0.5.2-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:8b73ab70f1a3351fbc71f663b3e645af6dd0329100c353081cf69c37433fc6fe", size = 65542, upload-time = "2026-05-08T21:01:51.204Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/61/315bc0fd6c0fc7f80a528b8afd209e5fc4a875ea79571b91b8f50f442907/propcache-0.5.2-cp314-cp314t-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:5538d2c13d93e4698af7e092b57bc7298fd35d1d58e656ae18f23ee0d0378e03", size = 66845, upload-time = "2026-05-08T21:01:52.539Z" },
+    { url = "https://files.pythonhosted.org/packages/47/f7/9f8122e3132e8e354ac41975ef8f1099be7d5a16bc7ae562734e993665c0/propcache-0.5.2-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:cd645f03898405cabe694fb8bc35241e3a9c332ec85627584fe3de201452b335", size = 63985, upload-time = "2026-05-08T21:01:53.847Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/54/c317819ec157cbf6f35df9df9657a6f82daf34d5faf15948b2f639c2192e/propcache-0.5.2-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:a473b3440261e0c60706e732b2ed2f517857344fc21bf48fdfe211e2d98eb285", size = 63999, upload-time = "2026-05-08T21:01:55.179Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/56/387e3f7dfce0a9233df41fb888aa1c30222cb4bbbf09537c02dd9bd85fe2/propcache-0.5.2-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:7afa37062e6650640e932e4cc9297d81f9f42d9944029cc386b8247dea4da837", size = 62779, upload-time = "2026-05-08T21:01:57.489Z" },
+    { url = "https://files.pythonhosted.org/packages/a1/9c/596784cb5824ed61ee960d3f8655a3f0993e107c6e98ab6c818b7fb92ccb/propcache-0.5.2-cp314-cp314t-musllinux_1_2_armv7l.whl", hash = "sha256:8a90efd5777e996e42d568db9ac740b944d691e565cbfd31b2f7832f9184b2b8", size = 59796, upload-time = "2026-05-08T21:01:58.736Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/3d/1a6cfa1726a48542c1e8784a0761421476a5b68e09b7f36bf95eb954aaba/propcache-0.5.2-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:f19bb891234d72535764d703bfed1153cc34f4214d5bd7150aee1eec9e8f4366", size = 66023, upload-time = "2026-05-08T21:02:00.228Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/0e/05fd6990369477076e4e280bcb970de760fddf0161a46e988bc95f7940ec/propcache-0.5.2-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:32775082acd2d807ee3db715c7770d38767b817870acfa08c29e057f3c4d5b56", size = 64448, upload-time = "2026-05-08T21:02:01.888Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/86/5f8da315a4309c62c10c0b2516b17492d5d3bbe1bb862b96604db67e2a37/propcache-0.5.2-cp314-cp314t-musllinux_1_2_s390x.whl", hash = "sha256:9282fb1a3bccd038da9f768b927b24a0c753e466c086b7c4f3c6982851eefb2d", size = 67329, upload-time = "2026-05-08T21:02:03.484Z" },
+    { url = "https://files.pythonhosted.org/packages/da/d3/3368efe79ab21f0cdf86ef49895811c9cc933131d4cde1f28a624e22e712/propcache-0.5.2-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:cc49723e2f60d6b32a0f0b08a3fd6d13203c07f1cd9566cfce0f12a917c967a2", size = 65172, upload-time = "2026-05-08T21:02:04.745Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/07/127e8b0bacfb325396196f9d976a22453049b89b9b2b08477cc3145faa44/propcache-0.5.2-cp314-cp314t-win32.whl", hash = "sha256:2d7aa89ebca5acc98cba9d1472d976e394782f587bad6661003602a619fd1821", size = 43813, upload-time = "2026-05-08T21:02:06.025Z" },
+    { url = "https://files.pythonhosted.org/packages/88/fb/46dad6c0ae49ed230ab1b16c890c2b6314e2403e6c412976f4a72d64a527/propcache-0.5.2-cp314-cp314t-win_amd64.whl", hash = "sha256:d447bb0b3054be5818458fbb171208b1d9ff11eba14e18ca18b90cbb45767370", size = 47764, upload-time = "2026-05-08T21:02:07.353Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/c4/a47d0a63aa309d10d59ede6e9d4cff03a344a79d1f0f4cd0cd74997b53e0/propcache-0.5.2-cp314-cp314t-win_arm64.whl", hash = "sha256:fe67a3d11cd9b4efabfa45c3d00ffba2b26811442a73a581a94b67c2b5faccf6", size = 41140, upload-time = "2026-05-08T21:02:09.065Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/ed/1cdcab6ba3d6ab7feca11fc14f0eeea80755bb53ef4e892079f31b10a25f/propcache-0.5.2-py3-none-any.whl", hash = "sha256:be1ddfcbb376e3de5d2e2db1d58d6d67463e6b4f9f040c000de8e300295465fe", size = 14036, upload-time = "2026-05-08T21:02:10.673Z" },
+]
+
+[[package]]
+name = "proto-plus"
+version = "1.28.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "protobuf" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/26/6a/056256feb4bd000869aba5c16cf2aa911572ca2a2feb185f86e457b5171e/proto_plus-1.28.3.tar.gz", hash = "sha256:5f91b30dafa6bb38d432c5557a6ee1d35ffd40b4b1e0e3ca27260448560b91d9", size = 58051, upload-time = "2026-08-06T06:24:55.581Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/61/3a/cfee3c50294f55a2f0f9575052dec2c2a48891ad4b1c2a133b05a87026cd/proto_plus-1.28.3-py3-none-any.whl", hash = "sha256:dc76880b8ee951cca002098574376cf71e055f9f16d9ba6570fb8a06f726d281", size = 50795, upload-time = "2026-08-06T06:23:50.653Z" },
+]
+
+[[package]]
+name = "protobuf"
+version = "7.35.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/da/01/9ef0afd7999eb9badb3a768b4aedd78c86d4c65cfaf1958ab276199e76b4/protobuf-7.35.1.tar.gz", hash = "sha256:ce115a26fe0c39a2c29973d914d327e516a6455464489fe3cd1e51a1b354f81a", size = 458717, upload-time = "2026-06-11T21:55:40.257Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/10/03/8aeeb7458d22546bf64b5250ca1daeb5ff757d900e8e4a7476c6f0db843e/protobuf-7.35.1-cp310-abi3-macosx_10_9_universal2.whl", hash = "sha256:24f857477359a85c0c235261b8ba905fd51b2562f4a64ca1df5473f29850cbf6", size = 433226, upload-time = "2026-06-11T21:55:31.719Z" },
+    { url = "https://files.pythonhosted.org/packages/37/4b/dfb89eb0e652a1ff073c39a59fb5e3a83cfe9b57a2c83fa6d78270101767/protobuf-7.35.1-cp310-abi3-manylinux2014_aarch64.whl", hash = "sha256:11d6b0ec246892d85215b0a13ca6e0233cf5284b68f0ac02646427f4ff88a799", size = 328847, upload-time = "2026-06-11T21:55:34.035Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/58/dc12f2cd484951524af6e3382c785869b9b3fb5e52ee95ae23add53ee8f9/protobuf-7.35.1-cp310-abi3-manylinux2014_s390x.whl", hash = "sha256:b73f9489a4b8b1c9cb1f8ed951c736392592edb24b9d6819f36d2e10b171d5b4", size = 344030, upload-time = "2026-06-11T21:55:34.941Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/be/5b3cfe508bfab6761414ff944e3366eb13be4fd71efcd69450f89ba39f43/protobuf-7.35.1-cp310-abi3-manylinux2014_x86_64.whl", hash = "sha256:74758715c53d7158fb76caf4f0cfdacc5329a4b1bb994f865d6cf302d413a1c4", size = 327130, upload-time = "2026-06-11T21:55:35.921Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/bc/6d6c7ba8709c85f8f2c390b2b118d6fb08a783676a572271851bf45a7d22/protobuf-7.35.1-cp310-abi3-win32.whl", hash = "sha256:353652e4efd0bca5b5fc2656abf8307ef351f0cf938c9eba09f0e09c20a25c30", size = 428945, upload-time = "2026-06-11T21:55:37.034Z" },
+    { url = "https://files.pythonhosted.org/packages/0a/19/8d0cb6f20a1ef7b18f1c8986ad5783f22f84cce39c6ce9a6e645ea55192e/protobuf-7.35.1-cp310-abi3-win_amd64.whl", hash = "sha256:230a75ddfc2de4806e56696ce9640c1cdfdb6543b7cfce98d42a4c0a0e7bdb87", size = 439996, upload-time = "2026-06-11T21:55:38.123Z" },
+    { url = "https://files.pythonhosted.org/packages/19/c7/5f7c636ec43e0c545e28d1f1db71990108306f7bdcb89f069ba97e428e7f/protobuf-7.35.1-py3-none-any.whl", hash = "sha256:4bc97768d8fe4ad6743c8a19403e314511ed9f6d13205b687e52421c023ac1b9", size = 171659, upload-time = "2026-06-11T21:55:39.155Z" },
+]
+
+[[package]]
+name = "psutil"
+version = "7.2.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/c6/d1ddf4abb55e93cebc4f2ed8b5d6dbad109ecb8d63748dd2b20ab5e57ebe/psutil-7.2.2.tar.gz", hash = "sha256:0746f5f8d406af344fd547f1c8daa5f5c33dbc293bb8d6a16d80b4bb88f59372", size = 493740, upload-time = "2026-01-28T18:14:54.428Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/81/69/ef179ab5ca24f32acc1dac0c247fd6a13b501fd5534dbae0e05a1c48b66d/psutil-7.2.2-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:eed63d3b4d62449571547b60578c5b2c4bcccc5387148db46e0c2313dad0ee00", size = 130664, upload-time = "2026-01-28T18:15:09.469Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/64/665248b557a236d3fa9efc378d60d95ef56dd0a490c2cd37dafc7660d4a9/psutil-7.2.2-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:7b6d09433a10592ce39b13d7be5a54fbac1d1228ed29abc880fb23df7cb694c9", size = 131087, upload-time = "2026-01-28T18:15:11.724Z" },
+    { url = "https://files.pythonhosted.org/packages/d5/2e/e6782744700d6759ebce3043dcfa661fb61e2fb752b91cdeae9af12c2178/psutil-7.2.2-cp314-cp314t-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:1fa4ecf83bcdf6e6c8f4449aff98eefb5d0604bf88cb883d7da3d8d2d909546a", size = 182383, upload-time = "2026-01-28T18:15:13.445Z" },
+    { url = "https://files.pythonhosted.org/packages/57/49/0a41cefd10cb7505cdc04dab3eacf24c0c2cb158a998b8c7b1d27ee2c1f5/psutil-7.2.2-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:e452c464a02e7dc7822a05d25db4cde564444a67e58539a00f929c51eddda0cf", size = 185210, upload-time = "2026-01-28T18:15:16.002Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/2c/ff9bfb544f283ba5f83ba725a3c5fec6d6b10b8f27ac1dc641c473dc390d/psutil-7.2.2-cp314-cp314t-win_amd64.whl", hash = "sha256:c7663d4e37f13e884d13994247449e9f8f574bc4655d509c3b95e9ec9e2b9dc1", size = 141228, upload-time = "2026-01-28T18:15:18.385Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/fc/f8d9c31db14fcec13748d373e668bc3bed94d9077dbc17fb0eebc073233c/psutil-7.2.2-cp314-cp314t-win_arm64.whl", hash = "sha256:11fe5a4f613759764e79c65cf11ebdf26e33d6dd34336f8a337aa2996d71c841", size = 136284, upload-time = "2026-01-28T18:15:19.912Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/36/5ee6e05c9bd427237b11b3937ad82bb8ad2752d72c6969314590dd0c2f6e/psutil-7.2.2-cp36-abi3-macosx_10_9_x86_64.whl", hash = "sha256:ed0cace939114f62738d808fdcecd4c869222507e266e574799e9c0faa17d486", size = 129090, upload-time = "2026-01-28T18:15:22.168Z" },
+    { url = "https://files.pythonhosted.org/packages/80/c4/f5af4c1ca8c1eeb2e92ccca14ce8effdeec651d5ab6053c589b074eda6e1/psutil-7.2.2-cp36-abi3-macosx_11_0_arm64.whl", hash = "sha256:1a7b04c10f32cc88ab39cbf606e117fd74721c831c98a27dc04578deb0c16979", size = 129859, upload-time = "2026-01-28T18:15:23.795Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/70/5d8df3b09e25bce090399cf48e452d25c935ab72dad19406c77f4e828045/psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:076a2d2f923fd4821644f5ba89f059523da90dc9014e85f8e45a5774ca5bc6f9", size = 155560, upload-time = "2026-01-28T18:15:25.976Z" },
+    { url = "https://files.pythonhosted.org/packages/63/65/37648c0c158dc222aba51c089eb3bdfa238e621674dc42d48706e639204f/psutil-7.2.2-cp36-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:b0726cecd84f9474419d67252add4ac0cd9811b04d61123054b9fb6f57df6e9e", size = 156997, upload-time = "2026-01-28T18:15:27.794Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/13/125093eadae863ce03c6ffdbae9929430d116a246ef69866dad94da3bfbc/psutil-7.2.2-cp36-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:fd04ef36b4a6d599bbdb225dd1d3f51e00105f6d48a28f006da7f9822f2606d8", size = 148972, upload-time = "2026-01-28T18:15:29.342Z" },
+    { url = "https://files.pythonhosted.org/packages/04/78/0acd37ca84ce3ddffaa92ef0f571e073faa6d8ff1f0559ab1272188ea2be/psutil-7.2.2-cp36-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:b58fabe35e80b264a4e3bb23e6b96f9e45a3df7fb7eed419ac0e5947c61e47cc", size = 148266, upload-time = "2026-01-28T18:15:31.597Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/90/e2159492b5426be0c1fef7acba807a03511f97c5f86b3caeda6ad92351a7/psutil-7.2.2-cp37-abi3-win_amd64.whl", hash = "sha256:eb7e81434c8d223ec4a219b5fc1c47d0417b12be7ea866e24fb5ad6e84b3d988", size = 137737, upload-time = "2026-01-28T18:15:33.849Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/c7/7bb2e321574b10df20cbde462a94e2b71d05f9bbda251ef27d104668306a/psutil-7.2.2-cp37-abi3-win_arm64.whl", hash = "sha256:8c233660f575a5a89e6d4cb65d9f938126312bca76d8fe087b947b3a1aaac9ee", size = 134617, upload-time = "2026-01-28T18:15:36.514Z" },
+]
+
+[[package]]
+name = "ptyprocess"
+version = "0.7.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/20/e5/16ff212c1e452235a90aeb09066144d0c5a6a8c0834397e03f5224495c4e/ptyprocess-0.7.0.tar.gz", hash = "sha256:5c5d0a3b48ceee0b48485e0c26037c0acd7d29765ca3fbb5cb3831d347423220", size = 70762, upload-time = "2020-12-28T15:15:30.155Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/22/a6/858897256d0deac81a172289110f31629fc4cee19b6f01283303e18c8db3/ptyprocess-0.7.0-py2.py3-none-any.whl", hash = "sha256:4b41f3967fce3af57cc7e94b888626c18bf37a083e3651ca8feeb66d492fef35", size = 13993, upload-time = "2020-12-28T15:15:28.35Z" },
+]
+
+[[package]]
+name = "pure-eval"
+version = "0.2.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/05/0a34433a064256a578f1783a10da6df098ceaa4a57bbeaa96a6c0352786b/pure_eval-0.2.3.tar.gz", hash = "sha256:5f4e983f40564c576c7c8635ae88db5956bb2229d7e9237d03b3c0b0190eaf42", size = 19752, upload-time = "2024-07-21T12:58:21.801Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8e/37/efad0257dc6e593a18957422533ff0f87ede7c9c6ea010a2177d738fb82f/pure_eval-0.2.3-py3-none-any.whl", hash = "sha256:1db8e35b67b3d218d818ae653e27f06c3aa420901fa7b081ca98cbedc874e0d0", size = 11842, upload-time = "2024-07-21T12:58:20.04Z" },
+]
+
+[[package]]
+name = "pyasn1"
+version = "0.6.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a4/9a/23310166d960def5897e91fe20e5b724601b02a22e84ba1f94232c0b7f67/pyasn1-0.6.4.tar.gz", hash = "sha256:9c447d8431c947fe4c8febc4ed9e760bc29011a5b01e5c74b67025bd9fb8ce81", size = 151262, upload-time = "2026-07-09T01:12:33.988Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9a/3b/6163796d69c3977d1e4287bea4a6979161cbbdd170ebb430511e8e1999ce/pyasn1-0.6.4-py3-none-any.whl", hash = "sha256:deda9277cfd454080ec40b207fb6df82206a3a2688735233cdcd8d3d565f088b", size = 84410, upload-time = "2026-07-09T01:12:32.92Z" },
+]
+
+[[package]]
+name = "pyasn1-modules"
+version = "0.4.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pyasn1" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e9/e6/78ebbb10a8c8e4b61a59249394a4a594c1a7af95593dc933a349c8d00964/pyasn1_modules-0.4.2.tar.gz", hash = "sha256:677091de870a80aae844b1ca6134f54652fa2c8c5a52aa396440ac3106e941e6", size = 307892, upload-time = "2025-03-28T02:41:22.17Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/47/8d/d529b5d697919ba8c11ad626e835d4039be708a35b0d22de83a269a6682c/pyasn1_modules-0.4.2-py3-none-any.whl", hash = "sha256:29253a9207ce32b64c3ac6600edc75368f98473906e8fd1043bd6b5b1de2c14a", size = 181259, upload-time = "2025-03-28T02:41:19.028Z" },
+]
+
+[[package]]
+name = "pycparser"
+version = "3.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/1b/7d/92392ff7815c21062bea51aa7b87d45576f649f16458d78b7cf94b9ab2e6/pycparser-3.0.tar.gz", hash = "sha256:600f49d217304a5902ac3c37e1281c9fe94e4d0489de643a9504c5cdfdfc6b29", size = 103492, upload-time = "2026-01-21T14:26:51.89Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/c3/44f3fbbfa403ea2a7c779186dc20772604442dde72947e7d01069cbe98e3/pycparser-3.0-py3-none-any.whl", hash = "sha256:b727414169a36b7d524c1c3e31839a521725078d7b2ff038656844266160a992", size = 48172, upload-time = "2026-01-21T14:26:50.693Z" },
+]
+
+[[package]]
+name = "pydantic"
+version = "2.13.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "annotated-types" },
+    { name = "pydantic-core" },
+    { name = "typing-extensions" },
+    { name = "typing-inspection" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/18/a5/b60d21ac674192f8ab0ba4e9fd860690f9b4a6e51ca5df118733b487d8d6/pydantic-2.13.4.tar.gz", hash = "sha256:c40756b57adaa8b1efeeced5c196f3f3b7c435f90e84ea7f443901bec8099ef6", size = 844775, upload-time = "2026-05-06T13:43:05.343Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fd/7b/122376b1fd3c62c1ed9dc80c931ace4844b3c55407b6fb2d199377c9736f/pydantic-2.13.4-py3-none-any.whl", hash = "sha256:45a282cde31d808236fd7ea9d919b128653c8b38b393d1c4ab335c62924d9aba", size = 472262, upload-time = "2026-05-06T13:43:02.641Z" },
+]
+
+[package.optional-dependencies]
+email = [
+    { name = "email-validator" },
+]
+
+[[package]]
+name = "pydantic-core"
+version = "2.46.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/9d/56/921726b776ace8d8f5db44c4ef961006580d91dc52b803c489fafd1aa249/pydantic_core-2.46.4.tar.gz", hash = "sha256:62f875393d7f270851f20523dd2e29f082bcc82292d66db2b64ea71f64b6e1c1", size = 471464, upload-time = "2026-05-06T13:37:06.98Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8d/74/228a26ddad29c6672b805d9fd78e8d251cd04004fa7eed0e622096cd0250/pydantic_core-2.46.4-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:428e04521a40150c85216fc8b85e8d39fece235a9cf5e383761238c7fa9b96fb", size = 2102079, upload-time = "2026-05-06T13:38:41.019Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/1f/8970b150a4b4365623ae00fc88603491f763c627311ae8031e3111356d6e/pydantic_core-2.46.4-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:23ace664830ee0bfe014a0c7bc248b1f7f25ed7ad103852c317624a1083af462", size = 1952179, upload-time = "2026-05-06T13:36:59.812Z" },
+    { url = "https://files.pythonhosted.org/packages/95/30/5211a831ae054928054b2f79731661087a2bc5c01e825c672b3a4a8f1b3e/pydantic_core-2.46.4-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:ce5c1d2a8b27468f433ca974829c44060b8097eedc39933e3c206a90ee49c4a9", size = 1978926, upload-time = "2026-05-06T13:37:39.933Z" },
+    { url = "https://files.pythonhosted.org/packages/57/e9/689668733b1eb67adeef047db3c2e8788fcf65a7fd9c9e2b46b7744fe245/pydantic_core-2.46.4-cp314-cp314-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:7283d57845ecf5a163403eb0702dfc220cc4fbdd18919cb5ccea4f95ee1cdab4", size = 2046785, upload-time = "2026-05-06T13:38:01.995Z" },
+    { url = "https://files.pythonhosted.org/packages/60/d9/6715260422ff50a2109878fd24d948a6c3446bb2664f34ee78cd972b3acd/pydantic_core-2.46.4-cp314-cp314-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:8daafc69c93ee8a0204506a3b6b30f586ef54028f52aeeeb5c4cfc5184fd5914", size = 2228733, upload-time = "2026-05-06T13:40:50.371Z" },
+    { url = "https://files.pythonhosted.org/packages/18/ae/fdb2f64316afca925640f8e70bb1a564b0ec2721c1389e25b8eb4bf9a299/pydantic_core-2.46.4-cp314-cp314-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:cd2213145bcc2ba85884d0ac63d222fece9209678f77b9b4d76f054c561adb28", size = 2307534, upload-time = "2026-05-06T13:37:21.531Z" },
+    { url = "https://files.pythonhosted.org/packages/89/1d/8eff589b45bb8190a9d12c49cfad0f176a5cbd1534908a6b5125e2886239/pydantic_core-2.46.4-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7a5f930472650a82629163023e630d160863fce524c616f4e5186e5de9d9a49b", size = 2099732, upload-time = "2026-05-06T13:39:31.942Z" },
+    { url = "https://files.pythonhosted.org/packages/06/d5/ee5a3366637fee41dee51a1fc91562dcf12ddbc68fda34e6b253da2324bb/pydantic_core-2.46.4-cp314-cp314-manylinux_2_31_riscv64.whl", hash = "sha256:c1b3f518abeca3aa13c712fd202306e145abf59a18b094a6bafb2d2bbf59192c", size = 2129627, upload-time = "2026-05-06T13:37:25.033Z" },
+    { url = "https://files.pythonhosted.org/packages/94/33/2414be571d2c6a6c4d08be21f9292b6d3fdb08949a97b6dfe985017821db/pydantic_core-2.46.4-cp314-cp314-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:1a7dd0b3ee80d90150e3495a3a13ac34dbcbfd4f012996a6a1d8900e91b5c0fb", size = 2179141, upload-time = "2026-05-06T13:37:14.046Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/79/7daa95be995be0eecc4cf75064cb33f9bbbfe3fe0158caf2f0d4a996a5c7/pydantic_core-2.46.4-cp314-cp314-musllinux_1_1_aarch64.whl", hash = "sha256:3fb702cd90b0446a3a1c5e470bfa0dd23c0233b676a9099ddcc964fa6ca13898", size = 2184325, upload-time = "2026-05-06T13:36:53.615Z" },
+    { url = "https://files.pythonhosted.org/packages/9f/cb/d0a382f5c0de8a222dc61c65348e0ce831b1f68e0a018450d31c2cace3a5/pydantic_core-2.46.4-cp314-cp314-musllinux_1_1_armv7l.whl", hash = "sha256:b8458003118a712e66286df6a707db01c52c0f52f7db8e4a38f0da1d3b94fc4e", size = 2323990, upload-time = "2026-05-06T13:40:29.971Z" },
+    { url = "https://files.pythonhosted.org/packages/05/db/d9ba624cc4a5aced1598e88c04fdbd8310c8a69b9d38b9a3d39ce3a61ed7/pydantic_core-2.46.4-cp314-cp314-musllinux_1_1_x86_64.whl", hash = "sha256:372429a130e469c9cd698925ce5fc50940b7a1336b0d82038e63d5bbc4edc519", size = 2369978, upload-time = "2026-05-06T13:37:23.027Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/20/d15df15ba918c423461905802bfd2981c3af0bfa0e40d05e13edbfa48bc3/pydantic_core-2.46.4-cp314-cp314-win32.whl", hash = "sha256:85bb3611ff1802f3ee7fdd7dbff26b56f343fb432d57a4728fdd49b6ef35e2f4", size = 1966354, upload-time = "2026-05-06T13:38:03.499Z" },
+    { url = "https://files.pythonhosted.org/packages/fc/b6/6b8de4c0a7d7ab3004c439c80c5c1e0a3e8d78bbae19379b01960383d9e5/pydantic_core-2.46.4-cp314-cp314-win_amd64.whl", hash = "sha256:811ff8e9c313ab425368bcbb36e5c4ebd7108c2bbf4e4089cfbb0b01eff63fac", size = 2072238, upload-time = "2026-05-06T13:39:40.807Z" },
+    { url = "https://files.pythonhosted.org/packages/32/36/51eb763beec1f4cf59b1db243a7dcc39cbb41230f050a09b9d69faaf0a48/pydantic_core-2.46.4-cp314-cp314-win_arm64.whl", hash = "sha256:bfec22eab3c8cc2ceec0248aec886624116dc079afa027ecc8ad4a7e62010f8a", size = 2018251, upload-time = "2026-05-06T13:37:26.72Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/91/855af51d625b23aa987116a19e231d2aaef9c4a415273ddc189b79a45fee/pydantic_core-2.46.4-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:af8244b2bef6aaad6d92cda81372de7f8c8d36c9f0c3ea36e827c60e7d9467a0", size = 2099593, upload-time = "2026-05-06T13:39:47.682Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/1b/8784a54c65edb5f49f0a14d6977cf1b209bba85a4c77445b255c2de58ab3/pydantic_core-2.46.4-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:5a4330cdbc57162e4b3aa303f588ba752257694c9c9be3e7ebb11b4aca659b5d", size = 1935226, upload-time = "2026-05-06T13:40:40.428Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/e7/1955d28d1afc56dd4b3ad7cc0cf39df1b9852964cf16e5d13912756d6d6b/pydantic_core-2.46.4-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:29c61fc04a3d840155ff08e475a04809278972fe6aef51e2720554e96367e34b", size = 1974605, upload-time = "2026-05-06T13:37:32.029Z" },
+    { url = "https://files.pythonhosted.org/packages/93/e2/3fedbf0ba7a22850e6e9fd78117f1c0f10f950182344d8a6c535d468fdd8/pydantic_core-2.46.4-cp314-cp314t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:c50f2528cf200c5eed56faf3f4e22fcd5f38c157a8b78576e6ba3168ec35f000", size = 2030777, upload-time = "2026-05-06T13:38:55.239Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/61/46be275fcaaba0b4f5b9669dd852267ce1ff616592dccf7a7845588df091/pydantic_core-2.46.4-cp314-cp314t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:0cbe8b01f948de4286c74cdd6c667aceb38f5c1e26f0693b3983d9d74887c65e", size = 2236641, upload-time = "2026-05-06T13:37:08.096Z" },
+    { url = "https://files.pythonhosted.org/packages/60/db/12e93e46a8bac9988be3c016860f83293daea8c716c029c9ace279036f2f/pydantic_core-2.46.4-cp314-cp314t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:617d7e2ca7dcb8c5cf6bcb8c59b8832c94b36196bbf1cbd1bfb56ed341905edd", size = 2286404, upload-time = "2026-05-06T13:40:20.221Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/4a/4d8b19008f38d31c53b8219cfedc2e3d5de5fe99d90076b7e767de29274f/pydantic_core-2.46.4-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:7027560ee92211647d0d34e3f7cd6f50da56399d26a9c8ad0da286d3869a53f3", size = 2109219, upload-time = "2026-05-06T13:38:12.153Z" },
+    { url = "https://files.pythonhosted.org/packages/88/70/3cbc40978fefb7bb09c6708d40d4ad1a5d70fd7213c3d17f971de868ec1f/pydantic_core-2.46.4-cp314-cp314t-manylinux_2_31_riscv64.whl", hash = "sha256:f99626688942fb746e545232e7726926f3be91b5975f8b55327665fafda991c7", size = 2110594, upload-time = "2026-05-06T13:40:02.971Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/20/b8d36736216e29491125531685b2f9e61aa5b4b2599893f8268551da3338/pydantic_core-2.46.4-cp314-cp314t-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:fc3e9034a63de20e15e8ade85358bc6efc614008cab72898b4b4952bea0509ff", size = 2159542, upload-time = "2026-05-06T13:39:27.506Z" },
+    { url = "https://files.pythonhosted.org/packages/1d/a2/367df868eb584dacf6bf82a389272406d7178e301c4ac82545ab98bc2dd9/pydantic_core-2.46.4-cp314-cp314t-musllinux_1_1_aarch64.whl", hash = "sha256:97e7cf2be5c77b7d1a9713a05605d49460d02c6078d38d8bef3cbe323c548424", size = 2168146, upload-time = "2026-05-06T13:38:31.93Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/b8/4460f77f7e201893f649a29ab355dddd3beee8a97bcb1a320db414f9a06e/pydantic_core-2.46.4-cp314-cp314t-musllinux_1_1_armv7l.whl", hash = "sha256:3bf92c5d0e00fefaab325a4d27828fe6b6e2a21848686b5b60d2d9eeb09d76c6", size = 2306309, upload-time = "2026-05-06T13:37:44.717Z" },
+    { url = "https://files.pythonhosted.org/packages/64/c4/be2639293acd87dc8ddbcec41a73cee9b2ebf996fe6d892a1a74e88ad3f7/pydantic_core-2.46.4-cp314-cp314t-musllinux_1_1_x86_64.whl", hash = "sha256:3ecbc122d18468d06ca279dc26a8c2e2d5acb10943bb35e36ae92096dc3b5565", size = 2369736, upload-time = "2026-05-06T13:37:05.645Z" },
+    { url = "https://files.pythonhosted.org/packages/30/a6/9f9f380dbb301f67023bf8f707aaa75daadf84f7152d95c410fd7e81d994/pydantic_core-2.46.4-cp314-cp314t-win32.whl", hash = "sha256:e846ae7835bf0703ae43f534ab79a867146dadd59dc9ca5c8b53d5c8f7c9ef02", size = 1955575, upload-time = "2026-05-06T13:38:51.116Z" },
+    { url = "https://files.pythonhosted.org/packages/40/1f/f1eb9eb350e795d1af8586289746f5c5677d16043040d63710e22abc43c9/pydantic_core-2.46.4-cp314-cp314t-win_amd64.whl", hash = "sha256:2108ba5c1c1eca18030634489dc544844144ee36357f2f9f780b93e7ddbb44b5", size = 2051624, upload-time = "2026-05-06T13:38:21.672Z" },
+    { url = "https://files.pythonhosted.org/packages/f6/d2/42dd53d0a85c27606f316d3aa5d2869c4e8470a5ed6dec30e4a1abe19192/pydantic_core-2.46.4-cp314-cp314t-win_arm64.whl", hash = "sha256:4fcbe087dbc2068af7eda3aa87634eba216dbda64d1ae73c8684b621d33f6596", size = 2017325, upload-time = "2026-05-06T13:40:52.723Z" },
+]
+
+[[package]]
+name = "pygments"
+version = "2.21.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/2e/ced460408999b33da6b31b0021b0f37d329e202d4169aeb164493778f25b/pygments-2.21.0.tar.gz", hash = "sha256:610ca751c9bc2492b38eb9a38a7fbc93edbbb2d7182edaf34e66ae493dee5c8c", size = 5005329, upload-time = "2026-08-17T08:02:48.824Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/71/46/17f022dd3e953bf20a04a028a21ec746d942f8d2af30fa0f124fa0e6a684/pygments-2.21.0-py3-none-any.whl", hash = "sha256:2363c69b61c4a97c838da3b130dcd6468f4848992b21a82f2a63ec34377137d9", size = 1250147, upload-time = "2026-08-17T08:02:44.912Z" },
+]
+
+[[package]]
+name = "pyjwt"
+version = "2.13.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/3b/81/58d0ac84e1ef3a3843791d6954d94c0b33d526c75eeb1efbce9d0a4c4077/pyjwt-2.13.0.tar.gz", hash = "sha256:41571c89ca91598c79e8ef18a2d07367d4810fbbd6f637794879baf1b7703423", size = 107515, upload-time = "2026-05-21T19:54:36.618Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a3/5e/ecf12fdb62546d64385c158514e9b2b671f7832108ef2ecd2020ce0af2d1/pyjwt-2.13.0-py3-none-any.whl", hash = "sha256:66adcc2aff09b3f1bbd95fc1e1577df8ac8723c978552fd43304c8a290ac5728", size = 31274, upload-time = "2026-05-21T19:54:35.362Z" },
+]
+
+[package.optional-dependencies]
+crypto = [
+    { name = "cryptography" },
+]
+
+[[package]]
+name = "pypandoc"
+version = "1.17"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/ea/d6/410615fc433e5d1eacc00db2044ae2a9c82302df0d35366fe2bd15de024d/pypandoc-1.17.tar.gz", hash = "sha256:51179abfd6e582a25ed03477541b48836b5bba5a4c3b282a547630793934d799", size = 69071, upload-time = "2026-03-14T22:39:07.21Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0c/86/e2ffa604eacfbec3f430b1d850e7e04c4101eca1a5828f9ae54bf51dfba4/pypandoc-1.17-py3-none-any.whl", hash = "sha256:01fdbffa61edb9f8e82e8faad6954efcb7b6f8f0634aead4d89e322a00225a67", size = 23554, upload-time = "2026-03-14T22:38:46.007Z" },
+]
+
+[[package]]
+name = "pyparsing"
+version = "3.3.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f3/91/9c6ee907786a473bf81c5f53cf703ba0957b23ab84c264080fb5a450416f/pyparsing-3.3.2.tar.gz", hash = "sha256:c777f4d763f140633dcb6d8a3eda953bf7a214dc4eff598413c070bcdc117cbc", size = 6851574, upload-time = "2026-01-21T03:57:59.36Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/10/bd/c038d7cc38edc1aa5bf91ab8068b63d4308c66c4c8bb3cbba7dfbc049f9c/pyparsing-3.3.2-py3-none-any.whl", hash = "sha256:850ba148bd908d7e2411587e247a1e4f0327839c40e2e5e6d05a007ecc69911d", size = 122781, upload-time = "2026-01-21T03:57:55.912Z" },
+]
+
+[[package]]
+name = "pyproject-hooks"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e7/82/28175b2414effca1cdac8dc99f76d660e7a4fb0ceefa4b4ab8f5f6742925/pyproject_hooks-1.2.0.tar.gz", hash = "sha256:1e859bd5c40fae9448642dd871adf459e5e2084186e8d2c2a79a824c970da1f8", size = 19228, upload-time = "2024-09-29T09:24:13.293Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bd/24/12818598c362d7f300f18e74db45963dbcb85150324092410c8b49405e42/pyproject_hooks-1.2.0-py3-none-any.whl", hash = "sha256:9e5c6bfa8dcc30091c74b0cf803c81fdd29d94f01992a7707bc97babb1141913", size = 10216, upload-time = "2024-09-29T09:24:11.978Z" },
+]
+
+[[package]]
+name = "pytest"
+version = "9.1.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "iniconfig" },
+    { name = "packaging" },
+    { name = "pluggy" },
+    { name = "pygments" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e4/47/b9efed96c114afcfa3c9d3fe98a76a1d14c74a9e266d397cf6eb64be5e01/pytest-9.1.1.tar.gz", hash = "sha256:1088fbde8f2b49d95a549a195707afa7a76a3ce9bcadc26b6d71f0ffda5fe313", size = 1636369, upload-time = "2026-06-19T10:58:32.857Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/24/25/1de2678b631f5a49215c6c96fff41ba892b0a34df68d6d80292b1b48aa7f/pytest-9.1.1-py3-none-any.whl", hash = "sha256:37a86b45efb9a47a61a36449063e8e18d0cab3161329fc099eb21783169c4f0c", size = 386536, upload-time = "2026-06-19T10:58:31.347Z" },
+]
+
+[[package]]
+name = "pytest-asyncio"
+version = "1.4.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/43/7c/d36d04db312ecf4298932ef77e6e4a9e8ad017906e24e34f0b0c361a2473/pytest_asyncio-1.4.0.tar.gz", hash = "sha256:c6c0d2259945122819f171a32ecea2c349ead889ee28176caaf492143424be42", size = 58514, upload-time = "2026-05-26T09:56:04.083Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/03/e2/08a497ef684b88559c9cc5f4ad53a37e7b99e727094a86d6ea32536d5d3c/pytest_asyncio-1.4.0-py3-none-any.whl", hash = "sha256:933ca923a23075a87fb7070c0ec272a6848489824d887c85c812670932835aa1", size = 16930, upload-time = "2026-05-26T09:56:02.576Z" },
+]
+
+[[package]]
+name = "pytest-cov"
+version = "7.1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "coverage" },
+    { name = "pluggy" },
+    { name = "pytest" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b1/51/a849f96e117386044471c8ec2bd6cfebacda285da9525c9106aeb28da671/pytest_cov-7.1.0.tar.gz", hash = "sha256:30674f2b5f6351aa09702a9c8c364f6a01c27aae0c1366ae8016160d1efc56b2", size = 55592, upload-time = "2026-03-21T20:11:16.284Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9d/7a/d968e294073affff457b041c2be9868a40c1c71f4a35fcc1e45e5493067b/pytest_cov-7.1.0-py3-none-any.whl", hash = "sha256:a0461110b7865f9a271aa1b51e516c9a95de9d696734a2f71e3e78f46e1d4678", size = 22876, upload-time = "2026-03-21T20:11:14.438Z" },
+]
+
+[[package]]
+name = "python-dateutil"
+version = "2.9.0.post0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "six" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/66/c0/0c8b6ad9f17a802ee498c46e004a0eb49bc148f2fd230864601a86dcf6db/python-dateutil-2.9.0.post0.tar.gz", hash = "sha256:37dd54208da7e1cd875388217d5e00ebd4179249f90fb72437e91a35459a0ad3", size = 342432, upload-time = "2024-03-01T18:36:20.211Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ec/57/56b9bcc3c9c6a792fcbaf139543cee77261f3651ca9da0c93f5c1221264b/python_dateutil-2.9.0.post0-py2.py3-none-any.whl", hash = "sha256:a8b2bc7bffae282281c8140a97d3aa9c14da0b136dfe83f850eea9a5f7470427", size = 229892, upload-time = "2024-03-01T18:36:18.57Z" },
+]
+
+[[package]]
+name = "python-docx"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "lxml" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a9/f7/eddfe33871520adab45aaa1a71f0402a2252050c14c7e3009446c8f4701c/python_docx-1.2.0.tar.gz", hash = "sha256:7bc9d7b7d8a69c9c02ca09216118c86552704edc23bac179283f2e38f86220ce", size = 5723256, upload-time = "2025-06-16T20:46:27.921Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d0/00/1e03a4989fa5795da308cd774f05b704ace555a70f9bf9d3be057b680bcf/python_docx-1.2.0-py3-none-any.whl", hash = "sha256:3fd478f3250fbbbfd3b94fe1e985955737c145627498896a8a6bf81f4baf66c7", size = 252987, upload-time = "2025-06-16T20:46:22.506Z" },
+]
+
+[[package]]
+name = "python-dotenv"
+version = "1.2.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/6a/53/ed9d74092561d4b01a2ef1349d52cdbc135e526c245f366b089cfca6de49/python_dotenv-1.2.3.tar.gz", hash = "sha256:a20a594dabeaa385725aa239d5244871c143ecb356add8a20fcf23773a6c3a35", size = 58945, upload-time = "2026-08-16T16:54:54.067Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/0d/17/c5c6b53ddc18f297992099b3d9ec16c855c0ccc83263a21fe4d1c625ec6c/python_dotenv-1.2.3-py3-none-any.whl", hash = "sha256:904552145e8bfed22162c09dab1c2b9b54fefa7b23ba780f4f26ca0316b0f0d9", size = 22780, upload-time = "2026-08-16T16:54:52.473Z" },
+]
+
+[[package]]
+name = "python-multipart"
+version = "0.0.32"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/5b/42/55c32bb9b12693c092ad250a0e82edb5b31ddeda6eb772de5f308b3804ad/python_multipart-0.0.32.tar.gz", hash = "sha256:be54b7f3fa167bb83e4fcd936b887b708f4e57fe75911c02aebf53efaf8d938e", size = 46881, upload-time = "2026-06-04T16:18:58.647Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e1/04/e8135ebd1ad02c56ec633277529b2602ff99ff634be76cdba5744cf554fd/python_multipart-0.0.32-py3-none-any.whl", hash = "sha256:ff6d3f776f16878c894e52e107296ffc890e913c611b1a4ec6c44e2821fe2e23", size = 30042, upload-time = "2026-06-04T16:18:57.319Z" },
+]
+
+[[package]]
+name = "pytokens"
+version = "0.4.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/b6/34/b4e015b99031667a7b960f888889c5bd34ef585c85e1cb56a594b92836ac/pytokens-0.4.1.tar.gz", hash = "sha256:292052fe80923aae2260c073f822ceba21f3872ced9a68bb7953b348e561179a", size = 23015, upload-time = "2026-01-30T01:03:45.924Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8f/a7/b470f672e6fc5fee0a01d9e75005a0e617e162381974213a945fcd274843/pytokens-0.4.1-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:4a14d5f5fc78ce85e426aa159489e2d5961acf0e47575e08f35584009178e321", size = 160821, upload-time = "2026-01-30T01:03:19.684Z" },
+    { url = "https://files.pythonhosted.org/packages/80/98/e83a36fe8d170c911f864bfded690d2542bfcfacb9c649d11a9e6eb9dc41/pytokens-0.4.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:97f50fd18543be72da51dd505e2ed20d2228c74e0464e4262e4899797803d7fa", size = 254263, upload-time = "2026-01-30T01:03:20.834Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/95/70d7041273890f9f97a24234c00b746e8da86df462620194cef1d411ddeb/pytokens-0.4.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:dc74c035f9bfca0255c1af77ddd2d6ae8419012805453e4b0e7513e17904545d", size = 268071, upload-time = "2026-01-30T01:03:21.888Z" },
+    { url = "https://files.pythonhosted.org/packages/da/79/76e6d09ae19c99404656d7db9c35dfd20f2086f3eb6ecb496b5b31163bad/pytokens-0.4.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:f66a6bbe741bd431f6d741e617e0f39ec7257ca1f89089593479347cc4d13324", size = 271716, upload-time = "2026-01-30T01:03:23.633Z" },
+    { url = "https://files.pythonhosted.org/packages/79/37/482e55fa1602e0a7ff012661d8c946bafdc05e480ea5a32f4f7e336d4aa9/pytokens-0.4.1-cp314-cp314-win_amd64.whl", hash = "sha256:b35d7e5ad269804f6697727702da3c517bb8a5228afa450ab0fa787732055fc9", size = 104539, upload-time = "2026-01-30T01:03:24.788Z" },
+    { url = "https://files.pythonhosted.org/packages/30/e8/20e7db907c23f3d63b0be3b8a4fd1927f6da2395f5bcc7f72242bb963dfe/pytokens-0.4.1-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:8fcb9ba3709ff77e77f1c7022ff11d13553f3c30299a9fe246a166903e9091eb", size = 168474, upload-time = "2026-01-30T01:03:26.428Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/81/88a95ee9fafdd8f5f3452107748fd04c24930d500b9aba9738f3ade642cc/pytokens-0.4.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:79fc6b8699564e1f9b521582c35435f1bd32dd06822322ec44afdeba666d8cb3", size = 290473, upload-time = "2026-01-30T01:03:27.415Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/35/3aa899645e29b6375b4aed9f8d21df219e7c958c4c186b465e42ee0a06bf/pytokens-0.4.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:d31b97b3de0f61571a124a00ffe9a81fb9939146c122c11060725bd5aea79975", size = 303485, upload-time = "2026-01-30T01:03:28.558Z" },
+    { url = "https://files.pythonhosted.org/packages/52/a0/07907b6ff512674d9b201859f7d212298c44933633c946703a20c25e9d81/pytokens-0.4.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:967cf6e3fd4adf7de8fc73cd3043754ae79c36475c1c11d514fc72cf5490094a", size = 306698, upload-time = "2026-01-30T01:03:29.653Z" },
+    { url = "https://files.pythonhosted.org/packages/39/2a/cbbf9250020a4a8dd53ba83a46c097b69e5eb49dd14e708f496f548c6612/pytokens-0.4.1-cp314-cp314t-win_amd64.whl", hash = "sha256:584c80c24b078eec1e227079d56dc22ff755e0ba8654d8383b2c549107528918", size = 116287, upload-time = "2026-01-30T01:03:30.912Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/78/397db326746f0a342855b81216ae1f0a32965deccfd7c830a2dbc66d2483/pytokens-0.4.1-py3-none-any.whl", hash = "sha256:26cef14744a8385f35d0e095dc8b3a7583f6c953c2e3d269c7f82484bf5ad2de", size = 13729, upload-time = "2026-01-30T01:03:45.029Z" },
+]
+
+[[package]]
+name = "pywin32"
+version = "312"
+source = { registry = "https://pypi.org/simple" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fc/2b/1f3cded5822fd49c02f40544cbb5f58c7cfd6b1694869fd476cb6170ee97/pywin32-312-cp314-cp314-win32.whl", hash = "sha256:a77a90fbb6881238d2ca9c6fd797b25817f3768fe78d214a90137ff055a75f5b", size = 6468928, upload-time = "2026-06-04T07:49:43.188Z" },
+    { url = "https://files.pythonhosted.org/packages/21/82/3bf86d2e2808902013132e1ce905a7da0da53790f3836c64bf44d55e24f3/pywin32-312-cp314-cp314-win_amd64.whl", hash = "sha256:a4dd3a848290ef724347b19f301045831d8e802fa4464f491b98b1e0a081432e", size = 7024157, upload-time = "2026-06-04T07:49:45.34Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/0e/73f6d6800b4f27655abd9e9f6aaeaefcddb2b946e4674efa2bab184a7f7b/pywin32-312-cp314-cp314-win_arm64.whl", hash = "sha256:9fce94568364e0155e6dfb781ac5d95903be8baf28670632beab1b523f300daa", size = 6839598, upload-time = "2026-06-04T07:49:47.613Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/61/caa39686032d2ebdd04ff0ab5cbe163126c0066d98e00c9018646e42393b/pywin32-312-cp315-cp315-win32.whl", hash = "sha256:5c1fbe4a937a73ae9297384a3da38518cbc694c68ad8a809b2e19acd350f03ed", size = 6471159, upload-time = "2026-06-04T07:49:50.035Z" },
+    { url = "https://files.pythonhosted.org/packages/0f/cd/7e1de64a4a6f69c04214169657ccab0d93a670ea50e35eb8f489d7378249/pywin32-312-cp315-cp315-win_amd64.whl", hash = "sha256:c2f03a0f73f804a13c2735b99392b0cd426bb4f2c4d0178e5ac966a0f21618d5", size = 7025293, upload-time = "2026-06-04T07:49:54.857Z" },
+    { url = "https://files.pythonhosted.org/packages/23/ed/4532e9388e65fa16b46776ef47ad631a64eda1631884488af707666350ed/pywin32-312-cp315-cp315-win_arm64.whl", hash = "sha256:a8597d28f267b39074aef51fa593530082b39cbe5a074226096857b1fed2dfb9", size = 6840337, upload-time = "2026-06-04T07:49:57.531Z" },
+]
+
+[[package]]
+name = "pyyaml"
+version = "6.0.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/05/8e/961c0007c59b8dd7729d542c61a4d537767a59645b82a0b521206e1e25c2/pyyaml-6.0.3.tar.gz", hash = "sha256:d76623373421df22fb4cf8817020cbb7ef15c725b9d5e45f17e189bfc384190f", size = 130960, upload-time = "2025-09-25T21:33:16.546Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/9d/8c/f4bd7f6465179953d3ac9bc44ac1a8a3e6122cf8ada906b4f96c60172d43/pyyaml-6.0.3-cp314-cp314-macosx_10_13_x86_64.whl", hash = "sha256:8d1fab6bb153a416f9aeb4b8763bc0f22a5586065f86f7664fc23339fc1c1fac", size = 181814, upload-time = "2025-09-25T21:32:35.712Z" },
+    { url = "https://files.pythonhosted.org/packages/bd/9c/4d95bb87eb2063d20db7b60faa3840c1b18025517ae857371c4dd55a6b3a/pyyaml-6.0.3-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:34d5fcd24b8445fadc33f9cf348c1047101756fd760b4dacb5c3e99755703310", size = 173809, upload-time = "2025-09-25T21:32:36.789Z" },
+    { url = "https://files.pythonhosted.org/packages/92/b5/47e807c2623074914e29dabd16cbbdd4bf5e9b2db9f8090fa64411fc5382/pyyaml-6.0.3-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:501a031947e3a9025ed4405a168e6ef5ae3126c59f90ce0cd6f2bfc477be31b7", size = 766454, upload-time = "2025-09-25T21:32:37.966Z" },
+    { url = "https://files.pythonhosted.org/packages/02/9e/e5e9b168be58564121efb3de6859c452fccde0ab093d8438905899a3a483/pyyaml-6.0.3-cp314-cp314-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:b3bc83488de33889877a0f2543ade9f70c67d66d9ebb4ac959502e12de895788", size = 836355, upload-time = "2025-09-25T21:32:39.178Z" },
+    { url = "https://files.pythonhosted.org/packages/88/f9/16491d7ed2a919954993e48aa941b200f38040928474c9e85ea9e64222c3/pyyaml-6.0.3-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c458b6d084f9b935061bc36216e8a69a7e293a2f1e68bf956dcd9e6cbcd143f5", size = 794175, upload-time = "2025-09-25T21:32:40.865Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/3f/5989debef34dc6397317802b527dbbafb2b4760878a53d4166579111411e/pyyaml-6.0.3-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:7c6610def4f163542a622a73fb39f534f8c101d690126992300bf3207eab9764", size = 755228, upload-time = "2025-09-25T21:32:42.084Z" },
+    { url = "https://files.pythonhosted.org/packages/d7/ce/af88a49043cd2e265be63d083fc75b27b6ed062f5f9fd6cdc223ad62f03e/pyyaml-6.0.3-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:5190d403f121660ce8d1d2c1bb2ef1bd05b5f68533fc5c2ea899bd15f4399b35", size = 789194, upload-time = "2025-09-25T21:32:43.362Z" },
+    { url = "https://files.pythonhosted.org/packages/23/20/bb6982b26a40bb43951265ba29d4c246ef0ff59c9fdcdf0ed04e0687de4d/pyyaml-6.0.3-cp314-cp314-win_amd64.whl", hash = "sha256:4a2e8cebe2ff6ab7d1050ecd59c25d4c8bd7e6f400f5f82b96557ac0abafd0ac", size = 156429, upload-time = "2025-09-25T21:32:57.844Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/f4/a4541072bb9422c8a883ab55255f918fa378ecf083f5b85e87fc2b4eda1b/pyyaml-6.0.3-cp314-cp314-win_arm64.whl", hash = "sha256:93dda82c9c22deb0a405ea4dc5f2d0cda384168e466364dec6255b293923b2f3", size = 143912, upload-time = "2025-09-25T21:32:59.247Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/f9/07dd09ae774e4616edf6cda684ee78f97777bdd15847253637a6f052a62f/pyyaml-6.0.3-cp314-cp314t-macosx_10_13_x86_64.whl", hash = "sha256:02893d100e99e03eda1c8fd5c441d8c60103fd175728e23e431db1b589cf5ab3", size = 189108, upload-time = "2025-09-25T21:32:44.377Z" },
+    { url = "https://files.pythonhosted.org/packages/4e/78/8d08c9fb7ce09ad8c38ad533c1191cf27f7ae1effe5bb9400a46d9437fcf/pyyaml-6.0.3-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:c1ff362665ae507275af2853520967820d9124984e0f7466736aea23d8611fba", size = 183641, upload-time = "2025-09-25T21:32:45.407Z" },
+    { url = "https://files.pythonhosted.org/packages/7b/5b/3babb19104a46945cf816d047db2788bcaf8c94527a805610b0289a01c6b/pyyaml-6.0.3-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:6adc77889b628398debc7b65c073bcb99c4a0237b248cacaf3fe8a557563ef6c", size = 831901, upload-time = "2025-09-25T21:32:48.83Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/cc/dff0684d8dc44da4d22a13f35f073d558c268780ce3c6ba1b87055bb0b87/pyyaml-6.0.3-cp314-cp314t-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:a80cb027f6b349846a3bf6d73b5e95e782175e52f22108cfa17876aaeff93702", size = 861132, upload-time = "2025-09-25T21:32:50.149Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/5e/f77dc6b9036943e285ba76b49e118d9ea929885becb0a29ba8a7c75e29fe/pyyaml-6.0.3-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:00c4bdeba853cc34e7dd471f16b4114f4162dc03e6b7afcc2128711f0eca823c", size = 839261, upload-time = "2025-09-25T21:32:51.808Z" },
+    { url = "https://files.pythonhosted.org/packages/ce/88/a9db1376aa2a228197c58b37302f284b5617f56a5d959fd1763fb1675ce6/pyyaml-6.0.3-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:66e1674c3ef6f541c35191caae2d429b967b99e02040f5ba928632d9a7f0f065", size = 805272, upload-time = "2025-09-25T21:32:52.941Z" },
+    { url = "https://files.pythonhosted.org/packages/da/92/1446574745d74df0c92e6aa4a7b0b3130706a4142b2d1a5869f2eaa423c6/pyyaml-6.0.3-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:16249ee61e95f858e83976573de0f5b2893b3677ba71c9dd36b9cf8be9ac6d65", size = 829923, upload-time = "2025-09-25T21:32:54.537Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/7a/1c7270340330e575b92f397352af856a8c06f230aa3e76f86b39d01b416a/pyyaml-6.0.3-cp314-cp314t-win_amd64.whl", hash = "sha256:4ad1906908f2f5ae4e5a8ddfce73c320c2a1429ec52eafd27138b7f1cbe341c9", size = 174062, upload-time = "2025-09-25T21:32:55.767Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/12/de94a39c2ef588c7e6455cfbe7343d3b2dc9d6b6b2f40c4c6565744c873d/pyyaml-6.0.3-cp314-cp314t-win_arm64.whl", hash = "sha256:ebc55a14a21cb14062aa4162f906cd962b28e2e9ea38f9b4391244cd8de4ae0b", size = 149341, upload-time = "2025-09-25T21:32:56.828Z" },
+]
+
+[[package]]
+name = "pyzmq"
+version = "27.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "cffi", marker = "implementation_name == 'pypy'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e7/8d/5b3d5631c2f4b4b8862f64cd0c9eb777b5710eeb5125b4be8dd0a200a4c0/pyzmq-27.2.0.tar.gz", hash = "sha256:54d4259d1bfae24ecdb5ca79f7acc2eac6c286a02d6a0ae617797cb45f0726d3", size = 292316, upload-time = "2026-08-20T19:08:21.19Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/57/8a/153532fa53db30e116118164f3af269a1f3966b3e2ba32c89b12fe864bd8/pyzmq-27.2.0-cp312-abi3-macosx_10_15_universal2.whl", hash = "sha256:591c8de5851c5ea372194469fe97587b97c3b641e9a70f31bb3474acbfde0241", size = 1431074, upload-time = "2026-08-20T19:06:40.601Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/ef/c08b91248bb90a9efa81fa00ba81b69c157c74d0c5efbb2c319d91babb62/pyzmq-27.2.0-cp312-abi3-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:00e73942ef12cecbc7951c4a9104bb8ffaed742abb13af2da6833d90dd368cef", size = 973915, upload-time = "2026-08-20T19:06:42.037Z" },
+    { url = "https://files.pythonhosted.org/packages/b4/78/a3a3a86c2b00fadb92ece1ca4f8f028d62b2ce9ac3526097239ab2d6fba9/pyzmq-27.2.0-cp312-abi3-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:1f8079d0521fe94bbb401fe9407578b28f3701627c8be2c9f7e0c5b77dcb0109", size = 697722, upload-time = "2026-08-20T19:06:43.325Z" },
+    { url = "https://files.pythonhosted.org/packages/62/2c/d5828306f795e8d34676d266823b74e2101e0ad3760d12083de3e02abbb2/pyzmq-27.2.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:dea74fd65f1fc5f7fe167916a473ebe6ed6174e5e5d9de11ea6583661be6cf43", size = 872258, upload-time = "2026-08-20T19:06:44.627Z" },
+    { url = "https://files.pythonhosted.org/packages/09/52/51253b78fd8739293e283407eeecb14215c02c71b6519af21f6eed8e69cd/pyzmq-27.2.0-cp312-abi3-manylinux_2_38_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:dcc99ca132b667a4ed750afd42db4ea73288f18425a9b2e3c0af095665c491f5", size = 739591, upload-time = "2026-08-20T19:06:46.214Z" },
+    { url = "https://files.pythonhosted.org/packages/e6/3e/142c85b67a4c9678629b0cf6d5125b29663d75be69bfaa57a3cac344d780/pyzmq-27.2.0-cp312-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:b8d5f66e4a8246cf77f7b8f7902af64f00553368fa0373c89d99b78f0ad79394", size = 1689031, upload-time = "2026-08-20T19:06:47.612Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/ee/0776fb0f98ed1eb74d77240087fef0ab045b6ad15cb09555c6c5134c98ad/pyzmq-27.2.0-cp312-abi3-musllinux_1_2_i686.whl", hash = "sha256:d1526b42a2e725b84ed226f37becedc250c6347594e5ed304e4e9aff68c9aec3", size = 2059547, upload-time = "2026-08-20T19:06:49.064Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/0e/ec77f691a4aebe29ab6329f996fb0e0270c876a3016086e3ca6ef733bcae/pyzmq-27.2.0-cp312-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:f707bcf2c1d007d14d70531d4dd7b41060881c73efa845580bf6faaf9ea24d42", size = 1910457, upload-time = "2026-08-20T19:06:50.783Z" },
+    { url = "https://files.pythonhosted.org/packages/30/97/1f5530ff4fc271b4597048371d5af972c2baab51be132ba15874e0327a6a/pyzmq-27.2.0-cp312-abi3-win32.whl", hash = "sha256:fdaaa4ea3242f6ad298eb5177eb042aea5c73c30e76d20caee7b15af20d24ec2", size = 563450, upload-time = "2026-08-20T19:06:52.307Z" },
+    { url = "https://files.pythonhosted.org/packages/02/8b/b83f7780dad22e0878e4c7bd9158ebd24ed12bc3d5e3a471cd0576f77ded/pyzmq-27.2.0-cp312-abi3-win_amd64.whl", hash = "sha256:2c218c6ab8bc447ba62054b581fd30209689d199c6ecb253f79615ca74a38e12", size = 628633, upload-time = "2026-08-20T19:06:53.809Z" },
+    { url = "https://files.pythonhosted.org/packages/52/aa/3918b5ac7f9987bd9c421b065074fd7409ded88f856f2c704a24341877ec/pyzmq-27.2.0-cp312-abi3-win_arm64.whl", hash = "sha256:348d6fd3e4b81ae4580622ea8c2ea60224e84b2ac1b3be4482e6edc7de06e7a3", size = 556006, upload-time = "2026-08-20T19:06:55.242Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/84/a849161ff88b2de9b991cc8ab332218824741122fdc4fdf222a5b822ac8c/pyzmq-27.2.0-cp314-cp314-android_24_arm64_v8a.whl", hash = "sha256:3d45189c0c3c99f817b7fefff0d32eeef684cf33e1e3c0fc4281515357c54702", size = 1134452, upload-time = "2026-08-20T19:06:59.898Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/34/ff4aaff0cfba2a4d7ad1a16ffedc52c6deb89fcf673d455085446b23f215/pyzmq-27.2.0-cp314-cp314-android_24_x86_64.whl", hash = "sha256:d61910b52be5b2cd8b248dbcbe3a1b0275556a7d99fb613fc43323b546e273b8", size = 1167520, upload-time = "2026-08-20T19:07:01.283Z" },
+    { url = "https://files.pythonhosted.org/packages/b6/07/42111e9dc1041d78b4443d6eb1b82b027f1a58178dc8a38385effbc72ad5/pyzmq-27.2.0-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:3ab6eb88590e510ab16715c32dbba12000da9bee989fdadd9ee19a234c492eb7", size = 1466289, upload-time = "2026-08-20T19:07:02.738Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/b4/def7a478458da78665840564161772e7e938600c32a89f28e8b221b54d2d/pyzmq-27.2.0-cp314-cp314t-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:1ecbdd131b9669f62d3a45afee5527c7ae9f141e4301267f21714c90bd21725f", size = 975868, upload-time = "2026-08-20T19:07:04.155Z" },
+    { url = "https://files.pythonhosted.org/packages/38/d5/e3e85f7fea37153097aaff49db9e33093909cc2a7b22c1ac4ebe546600fc/pyzmq-27.2.0-cp314-cp314t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:3146385b94a760236c5eceff468a66a296a716ca98a2e0f9217b1518118466b1", size = 706054, upload-time = "2026-08-20T19:07:05.623Z" },
+    { url = "https://files.pythonhosted.org/packages/1c/ef/3b7d9449b223183222bf517245e1e53d5f1ab8c10be8b45f6a301b2f994a/pyzmq-27.2.0-cp314-cp314t-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9846e881620dd62566ca76a53e384c3f37490faf4b9240aebc7498810dfca853", size = 878984, upload-time = "2026-08-20T19:07:07.153Z" },
+    { url = "https://files.pythonhosted.org/packages/be/a5/8b49dbd494f6dcfda69dc4cade322a4b02706ef4e3d30cc366d4e369899f/pyzmq-27.2.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:d9527e3dbaef1edaeeb2446fa7379446814a43ade8adc7c4a5ebe69437815ddd", size = 1697489, upload-time = "2026-08-20T19:07:08.945Z" },
+    { url = "https://files.pythonhosted.org/packages/da/5a/4bb8280901130c26ea25f0cbb4a6d39d94250860c6b3dbd912f1cf48fca7/pyzmq-27.2.0-cp314-cp314t-musllinux_1_2_i686.whl", hash = "sha256:56b48fa9d478a3af7254f397697a62f5ad3e1bb677e200b2701f0c290d97e5af", size = 2064236, upload-time = "2026-08-20T19:07:10.384Z" },
+    { url = "https://files.pythonhosted.org/packages/de/38/f433af66922554adb2b5f79e897018c8e19a90b9eaeb49c4814f8355ebe4/pyzmq-27.2.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:bf0b6e4ce1bb089751c504c5493d6b0557eabd02dd21b76e9086cf964234b103", size = 1917424, upload-time = "2026-08-20T19:07:11.909Z" },
+    { url = "https://files.pythonhosted.org/packages/36/81/ea1c1ae3f801d96ba2c269e056761ebcfe023476e651d3af2a7817962051/pyzmq-27.2.0-cp314-cp314t-win32.whl", hash = "sha256:fba8afcf265c6e9fbe1594cb045d4765c6c9a7d607653a8196067ef23566b843", size = 591103, upload-time = "2026-08-20T19:07:13.451Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/04/149a627707e780fa9f2c1ede3590c14fa6b18b5576d15744342622299a50/pyzmq-27.2.0-cp314-cp314t-win_amd64.whl", hash = "sha256:d1bc1d380a91d954ed5fc9f12915dba014eed0978d2de05ee7ca688bdaac144a", size = 670215, upload-time = "2026-08-20T19:07:15.069Z" },
+    { url = "https://files.pythonhosted.org/packages/30/ba/f9c3c1536c41ef3dbf765ea04218990e2056e558f98184ecd883767fc501/pyzmq-27.2.0-cp314-cp314t-win_arm64.whl", hash = "sha256:c7cfb75caa83f5153c687e9d2107f64b5ef0ef0d6edd260d3ff920baaaa69101", size = 582252, upload-time = "2026-08-20T19:07:16.582Z" },
+    { url = "https://files.pythonhosted.org/packages/fa/00/78fe097a304a408275747ce43f20428789130b059c5649956277c20f30cf/pyzmq-27.2.0-cp315-cp315-android_24_arm64_v8a.whl", hash = "sha256:c5129a8fe43ecc49b99eb75616603d483a3c2fcaef504988fafe8ea392aea98b", size = 1134295, upload-time = "2026-08-20T19:07:17.94Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/83/1c36270658d2ee56e23a3f9ef5fbcb94cbd2f9fe966a6641f2f38e697162/pyzmq-27.2.0-cp315-cp315-android_24_x86_64.whl", hash = "sha256:baa2ce3485145653194d6c8c5beedd1e9f0bf46a0919c9fa2fe2204fc35b74d9", size = 1167492, upload-time = "2026-08-20T19:07:19.476Z" },
+    { url = "https://files.pythonhosted.org/packages/58/b2/f0ae223438d7faa991f6feefdc823815f11cc604f898738376b59fd96515/pyzmq-27.2.0-cp315-cp315t-macosx_10_15_universal2.whl", hash = "sha256:e1ed46048d1920cabc96d952a0d5cfe4127ad8db572c335aae4e3c57b9278d7f", size = 1465992, upload-time = "2026-08-20T19:07:20.941Z" },
+    { url = "https://files.pythonhosted.org/packages/59/46/fb56f3f37a6a0937b0e1d2885e808b5eedc171320bac85573cfae78fa9bc/pyzmq-27.2.0-cp315-cp315t-manylinux2014_i686.manylinux_2_17_i686.whl", hash = "sha256:e0fa0bc6b1a184aee59b32efcd1b7f0e6d5b8f9387799e4c16a4cb66a86747d6", size = 976118, upload-time = "2026-08-20T19:07:22.577Z" },
+    { url = "https://files.pythonhosted.org/packages/21/82/a2c9bfd7c4d34eea1278493cd041bc000d41acb4463c89ceaad29dc813b6/pyzmq-27.2.0-cp315-cp315t-manylinux_2_26_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:0f4bd6743e8bf854c3bfce892dd6578a514aabf128e37a4b2eafcf01856f7e44", size = 705968, upload-time = "2026-08-20T19:07:24.019Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/12/b906b269116b6591dc15c0acc5d04c043957c8a531d336999731f4b1d899/pyzmq-27.2.0-cp315-cp315t-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:95369ed6626afcfe2ac89832fb1b917c077fbeb905fbbe5d918349ce0222b89b", size = 879011, upload-time = "2026-08-20T19:07:25.428Z" },
+    { url = "https://files.pythonhosted.org/packages/12/13/f96359534bfb77651c15f1fbfc4bfdd7ec3489d23f434706d39598dd0dcd/pyzmq-27.2.0-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:40124779c3a56ad5d91902df1ff89159cb414b6c1a0ee697abcc66cf5e6db62d", size = 1697496, upload-time = "2026-08-20T19:07:26.821Z" },
+    { url = "https://files.pythonhosted.org/packages/21/b4/2c007ae5f2fe5eca86cbfbc874ed86b5135f2f7812615dfd78606d3c93f6/pyzmq-27.2.0-cp315-cp315t-musllinux_1_2_i686.whl", hash = "sha256:ec8a318dfc27c7d946651b3d9e8025d5734f30c168a822195601827207bac09b", size = 2064347, upload-time = "2026-08-20T19:07:28.315Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/88/767af3a6630c15215f3a66700ec79598a375edd1fdc9d75a3ad522178c01/pyzmq-27.2.0-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:88c0fac061bac269076edeb3a209acefc96cd6167c239daf1c2b404ac48d7012", size = 1917360, upload-time = "2026-08-20T19:07:29.693Z" },
+    { url = "https://files.pythonhosted.org/packages/35/c1/80dd2d20d6e57bc68e1dce1e84bf3e76c9577c1bf728199985c8b4ea0fd1/pyzmq-27.2.0-cp315-cp315t-win32.whl", hash = "sha256:ac126d48cf18aa955daabef43bf0009ff76ad4deee437d09ecf15388214b5beb", size = 591073, upload-time = "2026-08-20T19:07:31.341Z" },
+    { url = "https://files.pythonhosted.org/packages/f8/b5/33b781666f3f52ae834bc9c8e38f4f0483a826c5a91cccc993292007bf10/pyzmq-27.2.0-cp315-cp315t-win_amd64.whl", hash = "sha256:edce90a1e588ec63adbf612cc0ad582de4169cd216c7ae53c15f42a2ee902f35", size = 670701, upload-time = "2026-08-20T19:07:32.895Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/97/bc4f0edefb992df4fdebcf9f0cc40f631cd4ed277e1ed59ef2cd99a5c8c5/pyzmq-27.2.0-cp315-cp315t-win_arm64.whl", hash = "sha256:a843094b4d3d633bc3623e47a2ff50742d6af02bc1f7606aa2e67e971e21878d", size = 581985, upload-time = "2026-08-20T19:07:34.19Z" },
+]
+
+[[package]]
+name = "realtime"
+version = "2.31.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "typing-extensions" },
+    { name = "websockets" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/df/34/54a1eaaefa24db5cb12596fd74792e08efa53ed30dc5bce2c0a68ded6146/realtime-2.31.0.tar.gz", hash = "sha256:9e641cb4d77ca0fe768515f8cf9f83550c79f49ce1550a95afc2dc0e252be8c9", size = 18716, upload-time = "2026-06-04T13:37:22.089Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/13/60/164246615e8b059f6d53d34648a0784260421ec98a07eb1e45160f063221/realtime-2.31.0-py3-none-any.whl", hash = "sha256:f6e494b53d6a6e80b6efcee6711c8dd40413a52e766271de1bce8ced6c36cc1d", size = 22374, upload-time = "2026-06-04T13:37:21.162Z" },
+]
+
+[[package]]
+name = "referencing"
+version = "0.37.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "attrs" },
+    { name = "rpds-py" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/22/f5/df4e9027acead3ecc63e50fe1e36aca1523e1719559c499951bb4b53188f/referencing-0.37.0.tar.gz", hash = "sha256:44aefc3142c5b842538163acb373e24cce6632bd54bdb01b21ad5863489f50d8", size = 78036, upload-time = "2025-10-13T15:30:48.871Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2c/58/ca301544e1fa93ed4f80d724bf5b194f6e4b945841c5bfd555878eea9fcb/referencing-0.37.0-py3-none-any.whl", hash = "sha256:381329a9f99628c9069361716891d34ad94af76e461dcb0335825aecc7692231", size = 26766, upload-time = "2025-10-13T15:30:47.625Z" },
+]
+
+[[package]]
+name = "regex"
+version = "2026.7.19"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/20/98/04b13f1ddfb63158025291c02e03eb42fbb7acb51d091d541050eb4e35e8/regex-2026.7.19.tar.gz", hash = "sha256:7e77b324909c1617cbb4c668677e2c6ae13f44d7c1de0d4f15f2e3c10f3315b5", size = 416440, upload-time = "2026-07-19T00:19:48.923Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d2/25/0c4c452f8ef3efe456745b2f33195f5904b573fb4c2ff3f0cb9ec188461e/regex-2026.7.19-cp314-cp314-macosx_10_13_universal2.whl", hash = "sha256:a81758ed242b861b72e778ba34d41366441a2e10b16b472784c88da2dea7e2dd", size = 496750, upload-time = "2026-07-19T00:18:39.633Z" },
+    { url = "https://files.pythonhosted.org/packages/24/9e/b70ca6c1704f6c7cd32a9e143c86cc5968d10981eca284bad670c245ea7d/regex-2026.7.19-cp314-cp314-macosx_10_13_x86_64.whl", hash = "sha256:4aa5435cdb3eb6f55fe98a171b05e3fbcd95fadaa4aa32acf62afd9b0cfdbcac", size = 297093, upload-time = "2026-07-19T00:18:41.583Z" },
+    { url = "https://files.pythonhosted.org/packages/87/74/0b692da2520d51fbff19c88b83d97e4c702909dd02386c585998b7e2dbed/regex-2026.7.19-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:60be8693a1dadc210bbcbc0db3e26da5f7d01d1d5a3da594e99b4fa42df404f5", size = 292043, upload-time = "2026-07-19T00:18:43.347Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/a7/1d478e614016045a33feae57446215f9fd65b665a5ceb2f891fb3183bc52/regex-2026.7.19-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:d19662dbedbe783d323196312d38f5ba53cf56296378252171985da6899887d3", size = 797214, upload-time = "2026-07-19T00:18:45.362Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/ae/11b9c9411d92c30e3d2db32df5a31133e4a99a8fc397a604fd08f6c4bffb/regex-2026.7.19-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:d15df07081d91b76ff20d43f94592ee110330152d617b730fdbe5ef9fb680053", size = 866433, upload-time = "2026-07-19T00:18:47.315Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/62/2b2efc4992f91d6d204b24c647c9f9412e85379d92b7c0ab9fdae622327e/regex-2026.7.19-cp314-cp314-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:56ad4d9f77df871a99e25c37091052a02528ec0eb059de928ee33956b854b45b", size = 911360, upload-time = "2026-07-19T00:18:49.588Z" },
+    { url = "https://files.pythonhosted.org/packages/14/71/986ceea9aa3da548bf1357cad89b63915ec6d21ec957c8113b29ece567df/regex-2026.7.19-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:7322ec6cc9fba9d49ab888bb82d67ac5625627aa168f0165139b17018df3fb8a", size = 801275, upload-time = "2026-07-19T00:18:51.767Z" },
+    { url = "https://files.pythonhosted.org/packages/15/be/ce9d9534b2cda96eab32c548261224b9b4e220a4126f098f60f42ae7b4cd/regex-2026.7.19-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:9c7472192ebfad53a6be7c4a8bfb2d64b81c0e93a1fc8c57e1dd0b638297b5d1", size = 777131, upload-time = "2026-07-19T00:18:54.053Z" },
+    { url = "https://files.pythonhosted.org/packages/61/2b/58b5c710f2c3929515a25f3a1ca0dad0dcd4518d4fff3cf23bc7adb8dcd2/regex-2026.7.19-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:c10b82c2634df08dfb13b1f04e38fe310d086ee092f4f69c0c8da234251e556e", size = 785020, upload-time = "2026-07-19T00:18:56.579Z" },
+    { url = "https://files.pythonhosted.org/packages/84/03/5fe091935b74f15fe0f97998c215cae418d1c0413f6258c7d4d2e83aa37f/regex-2026.7.19-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:17ed5692f6acc4183e98331101a5f9e4f64d72fe58b753da4d444a2c77d05b12", size = 861263, upload-time = "2026-07-19T00:18:58.64Z" },
+    { url = "https://files.pythonhosted.org/packages/d8/fa/d60bf82e10841eef62a9e32aac401468f05fddfbcb2942e342b1ba3d2433/regex-2026.7.19-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:22a992de9a0d91bda927bf02b94351d737a0302905432c88a53de7c4b9ce62e2", size = 766199, upload-time = "2026-07-19T00:19:00.705Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/5d/11e64d151b0662b81d6bf644c74dc118d461df85bdf2577fadbbf751788a/regex-2026.7.19-cp314-cp314-musllinux_1_2_s390x.whl", hash = "sha256:618a0aed532be87294c4477b0481f3aa0f1520f4014a4374dd4cf789b4cd2c97", size = 851317, upload-time = "2026-07-19T00:19:03.015Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/34/532efb87488d90807bae6a443d357ee5e2728a478c597619c8aaa17cc0bd/regex-2026.7.19-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:2ce9e679f776649746729b6c86382da519ef649c8e34cc41df0d2e5e0f6c36d4", size = 789557, upload-time = "2026-07-19T00:19:05.338Z" },
+    { url = "https://files.pythonhosted.org/packages/d6/90/3a8d5ca977171ec3ae21a71207d2228b2663bde14d7f7ef0e6363ecf9290/regex-2026.7.19-cp314-cp314-win32.whl", hash = "sha256:73f272fba87b8ccfe70a137d02a54af386f6d27aa509fbffdd978f5947aae1aa", size = 272531, upload-time = "2026-07-19T00:19:07.487Z" },
+    { url = "https://files.pythonhosted.org/packages/96/e1/8862885e70409de70e8c005f57fb2e7be8d9ef0317250d60f4c9660a300d/regex-2026.7.19-cp314-cp314-win_amd64.whl", hash = "sha256:d721e53758b2cca74990185eb0671dd466d7a388a1a45d0c6f4c13cef41a68ac", size = 280831, upload-time = "2026-07-19T00:19:09.46Z" },
+    { url = "https://files.pythonhosted.org/packages/08/82/2693e53e29f9104d9de95d37ce4dd826bd32d5f9c0085d3aa6ac042675c4/regex-2026.7.19-cp314-cp314-win_arm64.whl", hash = "sha256:65fa6cb38ed5e9c3637e68e544f598b39c3b86b808ed0627a67b68320384b459", size = 281099, upload-time = "2026-07-19T00:19:11.398Z" },
+    { url = "https://files.pythonhosted.org/packages/92/b7/9a01aa16461a18cde9d7b9c3ab21e501db2ce33725f53014342b91df2b0a/regex-2026.7.19-cp314-cp314t-macosx_10_13_universal2.whl", hash = "sha256:5a2721c8720e2cb3c209925dfb9200199b4b07361c9e01d321719404b21458b3", size = 501121, upload-time = "2026-07-19T00:19:13.425Z" },
+    { url = "https://files.pythonhosted.org/packages/f3/5e/bbaeca815dc9191c424c94a4fdc5c87c75748a64a6271821212ebdd4e1a3/regex-2026.7.19-cp314-cp314t-macosx_10_13_x86_64.whl", hash = "sha256:199535629f25caf89698039af3d1ad5fcae7f933e2112c73f1cdf49165c99518", size = 299415, upload-time = "2026-07-19T00:19:15.43Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/d6/0dd1a321afaab95eb7ff44aa0f637301786f1dc71c6b797b9ed236ed8890/regex-2026.7.19-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:9b60d7814174f059e5de4ab98271cc5ba9259cfea55273a81544dceea32dc8d9", size = 294483, upload-time = "2026-07-19T00:19:17.879Z" },
+    { url = "https://files.pythonhosted.org/packages/92/5f/40bacf91d0904f812e13bbbab3864604c463eced8afdc54aeaa50492ea95/regex-2026.7.19-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:dbece16025afda5e3031af0c4059207e61dcf73ef13af844964f57f387d1c435", size = 811833, upload-time = "2026-07-19T00:19:20.102Z" },
+    { url = "https://files.pythonhosted.org/packages/94/7c/4902744261f775aeede8b5627314b38482da29cf49a57b66a6fb753246c5/regex-2026.7.19-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:d24ecb4f5e009ea0bd275ee37ad9953b32005e2e5e60f8bbae16da0dbbf0d3a0", size = 871270, upload-time = "2026-07-19T00:19:22.365Z" },
+    { url = "https://files.pythonhosted.org/packages/16/70/6980c9be6bf21c0a60ed3e0aea39cf419ecf3b08d1d9947bc56e196ef186/regex-2026.7.19-cp314-cp314t-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:8cae6fd77a5b72dae505084b1a2ee0360139faf72fedbab667cd7cc65aae7a6a", size = 917534, upload-time = "2026-07-19T00:19:24.529Z" },
+    { url = "https://files.pythonhosted.org/packages/52/92/8b2bd872782ce8c42691e39acb38eb8efe014e5ddb78ad7d943d6f197ce9/regex-2026.7.19-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:9724e6cb5e478cd7d8cabf027826178739cb18cf0e117d0e32814d479fa02276", size = 816135, upload-time = "2026-07-19T00:19:26.919Z" },
+    { url = "https://files.pythonhosted.org/packages/de/2d/33a602f657bdc4041f17d79f92ab18261d255d91a06117a6e29df023e5e2/regex-2026.7.19-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:572fc57b0009c735ee56c175ea021b637a15551a312f56734277f923d6fd0f6c", size = 785492, upload-time = "2026-07-19T00:19:29.192Z" },
+    { url = "https://files.pythonhosted.org/packages/9e/36/0987cf4cb271680064a70d24a475873775a151d0b7058698a006cb0cae4a/regex-2026.7.19-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:20568e182eb82d39a6bf7cff3fd58566f14c75c6f74b2c8c96537eecf9010e3a", size = 800658, upload-time = "2026-07-19T00:19:31.392Z" },
+    { url = "https://files.pythonhosted.org/packages/a8/24/c14f31c135e1ba55fa4f9a58ca98d0842512bf6188230763c31c8f449e3b/regex-2026.7.19-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:1d58561843f0ff7dc78b4c28b5e2dc388f3eff94ebc8a232a3adba961fc00009", size = 865073, upload-time = "2026-07-19T00:19:33.485Z" },
+    { url = "https://files.pythonhosted.org/packages/14/85/181a12211f22469f24d2de1ebddfe397d2396e2c29013b9a58134a91069a/regex-2026.7.19-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:61bb1bd45520aacd56dd80943bd34991fb5350afdd1f36f2282230fd5154a218", size = 773684, upload-time = "2026-07-19T00:19:35.599Z" },
+    { url = "https://files.pythonhosted.org/packages/23/58/bd1a0c1a62251366f8d21f41b1ea3c76994962071b8b6ea42f72d505c0f0/regex-2026.7.19-cp314-cp314t-musllinux_1_2_s390x.whl", hash = "sha256:cd3584591ea4429026cdb931b054342c2bcf189b44ff367f8d5c15bc092a2966", size = 857769, upload-time = "2026-07-19T00:19:37.738Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/4f/f7e2dad6756b2fe1fe75dd90a628c3b45f249d39f948dd90cd2476325417/regex-2026.7.19-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:5cc26a66e212fa5d6c6170c3a40d99d888db3020c6fdab1523250d4341382e44", size = 804546, upload-time = "2026-07-19T00:19:40.229Z" },
+    { url = "https://files.pythonhosted.org/packages/2b/d7/01d31d5bdb09bc026fab77f59a371fdf8f9b292e4810546c56182ca70498/regex-2026.7.19-cp314-cp314t-win32.whl", hash = "sha256:2c4e61e2e1be56f63ec3cc618aa9e0de81ef6f43d177205451840022e24f5b78", size = 274526, upload-time = "2026-07-19T00:19:42.398Z" },
+    { url = "https://files.pythonhosted.org/packages/52/0e/cea4ce73bc0a8247a0748228ae6669984c7e1f8134b6fa66e59c0572e0ea/regex-2026.7.19-cp314-cp314t-win_amd64.whl", hash = "sha256:c639ea314df70a7b2811e8020448c75af8c9445f5a60f8a4ced81c306a9380c2", size = 283763, upload-time = "2026-07-19T00:19:44.644Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/b6/26e41975febae63b7a6e3e02f32cff6cff2e4f10d19c929082f56aebf7c6/regex-2026.7.19-cp314-cp314t-win_arm64.whl", hash = "sha256:9a15e785f244f3e07847b984ce8773fc3da10a9f3c131cc49a4c5b4d672b4547", size = 283451, upload-time = "2026-07-19T00:19:46.639Z" },
+]
+
+[[package]]
+name = "requests"
+version = "2.34.2"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "certifi" },
+    { name = "charset-normalizer" },
+    { name = "idna" },
+    { name = "urllib3" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ac/c3/e2a2b89f2d3e2179abd6d00ebd70bff6273f37fb3e0cc209f48b39d00cbf/requests-2.34.2.tar.gz", hash = "sha256:f288924cae4e29463698d6d60bc6a4da69c89185ad1e0bcc4104f584e960b9ed", size = 142856, upload-time = "2026-05-14T19:25:27.735Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a0/f4/c67b0b3f1b9245e8d266f0f112c500d50e5b4e83cb6f3b71b6528104182a/requests-2.34.2-py3-none-any.whl", hash = "sha256:2a0d60c172f83ac6ab31e4554906c0f3b3588d37b5cb939b1c061f4907e278e0", size = 73075, upload-time = "2026-05-14T19:25:26.443Z" },
+]
+
+[[package]]
+name = "requests-oauthlib"
+version = "2.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "oauthlib" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/42/f2/05f29bc3913aea15eb670be136045bf5c5bbf4b99ecb839da9b422bb2c85/requests-oauthlib-2.0.0.tar.gz", hash = "sha256:b3dffaebd884d8cd778494369603a9e7b58d29111bf6b41bdc2dcd87203af4e9", size = 55650, upload-time = "2024-03-22T20:32:29.939Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/3b/5d/63d4ae3b9daea098d5d6f5da83984853c1bbacd5dc826764b249fe119d24/requests_oauthlib-2.0.0-py2.py3-none-any.whl", hash = "sha256:7dd8a5c40426b779b0868c404bdef9768deccf22749cde15852df527e6269b36", size = 24179, upload-time = "2024-03-22T20:32:28.055Z" },
+]
+
+[[package]]
+name = "rich"
+version = "15.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "markdown-it-py" },
+    { name = "pygments" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/c0/8f/0722ca900cc807c13a6a0c696dacf35430f72e0ec571c4275d2371fca3e9/rich-15.0.0.tar.gz", hash = "sha256:edd07a4824c6b40189fb7ac9bc4c52536e9780fbbfbddf6f1e2502c31b068c36", size = 230680, upload-time = "2026-04-12T08:24:00.75Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/82/3b/64d4899d73f91ba49a8c18a8ff3f0ea8f1c1d75481760df8c68ef5235bf5/rich-15.0.0-py3-none-any.whl", hash = "sha256:33bd4ef74232fb73fe9279a257718407f169c09b78a87ad3d296f548e27de0bb", size = 310654, upload-time = "2026-04-12T08:24:02.83Z" },
+]
+
+[[package]]
+name = "rpds-py"
+version = "2026.6.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/aa/2a/9618a122aeb2a169a28b03889a2995fe297588964333d4a7d67bdf46e147/rpds_py-2026.6.3.tar.gz", hash = "sha256:1cebd1337c242e4ec2293e541f712b2da849b29f48f0c293684b71c0632625d4", size = 64051, upload-time = "2026-06-30T07:17:53.009Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b6/36/7fbe9dcdaf857fb3f63c2a2284b62492d95f5e8334e947e5fb6e7f68c9be/rpds_py-2026.6.3-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:931908d9fc855d8f74783377822be318edb6dcb19e47169dc038f9a1bf60b06e", size = 344510, upload-time = "2026-06-30T07:15:57.921Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/54/f785cc3d3f60839ca57a5af4927a9f347b07b2799c373fc20f7949f87c7e/rpds_py-2026.6.3-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:d7469697dce35be237db177d42e2a2ee26e6dcc5fc052078a6fefabd288c6edd", size = 339495, upload-time = "2026-06-30T07:15:59.238Z" },
+    { url = "https://files.pythonhosted.org/packages/63/ef/d4cdaf309e6b095b43597103cf8c0b951d6cca2acce68c474f75ec12e0c7/rpds_py-2026.6.3-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:bcfbcf66006befb9fd2aeaa9e01feaf881b4dc330a02ba07d2322b1c11be7b5d", size = 369454, upload-time = "2026-06-30T07:16:01.021Z" },
+    { url = "https://files.pythonhosted.org/packages/96/4a/9559a68b7ee15db09d7981212e8c2e219d2a1d6d4faa0391d813c3496a36/rpds_py-2026.6.3-cp314-cp314-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:847927daf4cffbd4e90e42bc890069897101edd015f956cb8721b3473372edda", size = 374583, upload-time = "2026-06-30T07:16:02.287Z" },
+    { url = "https://files.pythonhosted.org/packages/ef/75/8964aa7d2c6e8ac43eba8eb6e6b0fdda1f46d39f2fc3e6aa9f2cb17f485d/rpds_py-2026.6.3-cp314-cp314-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:aca6c1ef08a82bfe327cc156da694660f599923e2e6665b6d81c9c2d0ac9ffc8", size = 492919, upload-time = "2026-06-30T07:16:03.723Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/97/6908094ac804115e65aedfd90f1b5fee4eebebd3f6c4cfc5419939267565/rpds_py-2026.6.3-cp314-cp314-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:ae50181a047c871561212bb97f7932a2d45fb53e947bd9b57ebad85b529cbc53", size = 383725, upload-time = "2026-06-30T07:16:05.305Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/9c/0d1fdc2e7aba23e290d603bc494e97bd205bae262ce33c6b32a69768ed5e/rpds_py-2026.6.3-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:dc319e5a1de4b6913aac94bf6a2f9e847371e0a140a43dd4991db1a09bc2d504", size = 367255, upload-time = "2026-06-30T07:16:07.086Z" },
+    { url = "https://files.pythonhosted.org/packages/c4/fe/f0209ca4a9ed074bc8acb44dfd0e81c3122e94c9689f5645b7973a866719/rpds_py-2026.6.3-cp314-cp314-manylinux_2_31_riscv64.whl", hash = "sha256:e4316bf32babbed84e691e352faf967ce2f0f024174a8643c37c94a1080374fc", size = 379060, upload-time = "2026-06-30T07:16:08.525Z" },
+    { url = "https://files.pythonhosted.org/packages/c6/8d/f1cc54c616b9d8897de8738aac148d20afca93f68187475fe194d09a71b9/rpds_py-2026.6.3-cp314-cp314-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:8c6e5a2f750cc71c3e3b11d71661f21d6f9bc6cebc6564b1466417a1ec03ec77", size = 395960, upload-time = "2026-06-30T07:16:09.989Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/04/aafff00f73aeca2945f734f1d483c64ab8f472d0864ab02377fd8e89c3b2/rpds_py-2026.6.3-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:4470ce197d4090875cf6affbf1f853338387428df97c4fb7b7106317b8214698", size = 545356, upload-time = "2026-06-30T07:16:11.816Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/cc/e229663b9e4ddac5a4acbe9085dd80a71af2a5d356b8b39d6bff233f24b0/rpds_py-2026.6.3-cp314-cp314-musllinux_1_2_i686.whl", hash = "sha256:ea964164cc9afa72d4d9b23cc28dafae93693c0a53e0b42acbff15b22c3f9ddd", size = 612319, upload-time = "2026-06-30T07:16:13.586Z" },
+    { url = "https://files.pythonhosted.org/packages/e3/7a/8a0e6d3e6cd066af108b71b43122c3fe158dd9eb86acac626593a2582eb1/rpds_py-2026.6.3-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:639c8929aa0afe81be836b04de888460d6bed38b9c54cfc18da8f6bfabf5af5d", size = 573508, upload-time = "2026-06-30T07:16:15.23Z" },
+    { url = "https://files.pythonhosted.org/packages/87/03/2a69ab618a789cf6cf85c86bb844c62d090e700ab1a2aa676b3741b6c516/rpds_py-2026.6.3-cp314-cp314-win32.whl", hash = "sha256:882076c00c0a608b131187055ddc5ae29f2e7eaf870d6168980420d58528a5c8", size = 202504, upload-time = "2026-06-30T07:16:16.893Z" },
+    { url = "https://files.pythonhosted.org/packages/85/62/a3892ba945f4e24c78f352e5de3c7620d8479f73f211406a97263d13c7d2/rpds_py-2026.6.3-cp314-cp314-win_amd64.whl", hash = "sha256:0be972be84cfcaf46c8c6edf690ca0f154ac17babf1f6a955a51579b34ad2dc5", size = 220380, upload-time = "2026-06-30T07:16:18.108Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/e7/c2bd44dc831931815ad11ebb5f430b5a0a4d3caa9de837107876c30c3432/rpds_py-2026.6.3-cp314-cp314-win_arm64.whl", hash = "sha256:2a9c6f195058cb45335e8cc3802745c603d716eb96bc9625950c1aac71c0c703", size = 215976, upload-time = "2026-06-30T07:16:19.654Z" },
+    { url = "https://files.pythonhosted.org/packages/79/9c/fff7b74bce9a091ec9a012a03f9ff5f69364eaf9451060dfc4486da2ffdd/rpds_py-2026.6.3-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:f90938e92afda60266da758ee7d363447f7f0138c9559f9e1811629580582d90", size = 346840, upload-time = "2026-06-30T07:16:21.268Z" },
+    { url = "https://files.pythonhosted.org/packages/e9/44/77bcb1168b33704908295533d27f10eb811e9e3e193e8993dc99572211d3/rpds_py-2026.6.3-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:ec829541c45bca16e61c7ae50c20501f213605beb75d1aba91a6ee37fbbb56a4", size = 340282, upload-time = "2026-06-30T07:16:22.875Z" },
+    { url = "https://files.pythonhosted.org/packages/87/3c/7a9081c7c9e645b39efe19e4ffbeccd80add246327cd9b888aecffd72317/rpds_py-2026.6.3-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:afd70d95892096cdb26f15a00c45907b17817577aa8d1c76b2dcc2788391f9e9", size = 370403, upload-time = "2026-06-30T07:16:24.415Z" },
+    { url = "https://files.pythonhosted.org/packages/f7/69/af47021eb7dad6ff3396cb001c08f0f3c4d06c20253f75be6421a59fe6b7/rpds_py-2026.6.3-cp314-cp314t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:29dfa0533a5d4c94d4dfa1b694fcb56c9c63aad8330ffdd816fd225d0a7a162f", size = 376055, upload-time = "2026-06-30T07:16:26.111Z" },
+    { url = "https://files.pythonhosted.org/packages/81/fc/a3bcf517084396a6dd258c592567a3c011ba4557f2fde23dceaf26e74f2e/rpds_py-2026.6.3-cp314-cp314t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:af05d726809bff6b141be124d4c7ce998f9c9c7f30edb1f46c07aa103d540b41", size = 494419, upload-time = "2026-06-30T07:16:27.596Z" },
+    { url = "https://files.pythonhosted.org/packages/c9/eb/13d529d1788135425c7bf207f8463458ca5d92e43f3f701365b83e9dffc1/rpds_py-2026.6.3-cp314-cp314t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:9826217f048f620d9a712672818bf231442c1b35d96b227a07eabd11b4bb6945", size = 384848, upload-time = "2026-06-30T07:16:29.183Z" },
+    { url = "https://files.pythonhosted.org/packages/8e/f4/b7ac49f30013aba8f7b9566b1dd07e81de95e708c1374b7bacc5b9bc5c9c/rpds_py-2026.6.3-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:536bceea4fa4acf7e1c61da2b5786304367c816c8895be71b8f537c480b0ea1f", size = 371369, upload-time = "2026-06-30T07:16:30.912Z" },
+    { url = "https://files.pythonhosted.org/packages/31/86/6260bafa622f788b07ddec0e52d810305c8b9b0b8c27f58a2ab04bf62b4f/rpds_py-2026.6.3-cp314-cp314t-manylinux_2_31_riscv64.whl", hash = "sha256:bc0011654b91cc4fb2ae701bec0a0ba1e552c0714247fa7af6c59e0ccfa3a4e1", size = 379673, upload-time = "2026-06-30T07:16:32.486Z" },
+    { url = "https://files.pythonhosted.org/packages/19/c3/03f1ee79a047b48daeca157c89a18509cde22b6b951d642b9b0af1be660a/rpds_py-2026.6.3-cp314-cp314t-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:539d75de9e0d536c84ff18dfeb805398e58227001ce09231a26a08b9aed1ee0e", size = 397500, upload-time = "2026-06-30T07:16:34.471Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/95/8ed0cd8c377dca12aea498f119fe639fc474d1461545c39d2b5872eb1c0f/rpds_py-2026.6.3-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:166cf54d9f44fc6ceb53c7860258dde44a81406646de79f8ed3234fca3b6e538", size = 545978, upload-time = "2026-06-30T07:16:36.45Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/f2/0eb57f0eaa83f8fc152a7e03de968ab77e1f00732bebc892b190c6eebde7/rpds_py-2026.6.3-cp314-cp314t-musllinux_1_2_i686.whl", hash = "sha256:d34c20167764fbcf927194d532dd7e0c56772f0a5f943fa5ef9e9afbba8fb9db", size = 613350, upload-time = "2026-06-30T07:16:38.213Z" },
+    { url = "https://files.pythonhosted.org/packages/5b/de/e0674bdbc3ef7634989b3f854c3f34bc1f587d36e5bfdc5c378d57034619/rpds_py-2026.6.3-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:ea7bb13b7c9a29791f87a0387ba7d3ad3a6d783d827e4d3f27b40a0ff44495e2", size = 576486, upload-time = "2026-06-30T07:16:39.797Z" },
+    { url = "https://files.pythonhosted.org/packages/f2/f6/21101359743cd136ada781e8210a85769578422ba460672eea0e29739200/rpds_py-2026.6.3-cp314-cp314t-win32.whl", hash = "sha256:6de4744d05bd1aa1be4ed7ea1189e3979196808008113bbbf899a460966b925e", size = 201068, upload-time = "2026-06-30T07:16:41.316Z" },
+    { url = "https://files.pythonhosted.org/packages/a6/b2/9574d4d44f7760c2aa32d92a0a4f41698e33f5b204a0bf5c9758f52c79d5/rpds_py-2026.6.3-cp314-cp314t-win_amd64.whl", hash = "sha256:c7b9a2f8f4d8e90af72571d3d495deebdd7e3c75451f5b41719aee166e940fc2", size = 220600, upload-time = "2026-06-30T07:16:43.091Z" },
+    { url = "https://files.pythonhosted.org/packages/08/ae/f23a2697e6ee6340a578b0f136be6483657bef0c6f9497b752bb5c0964bb/rpds_py-2026.6.3-cp315-cp315-macosx_10_12_x86_64.whl", hash = "sha256:e059c5dde6452b44424bd1834557556c226b57781dee1227af23518459722b13", size = 344726, upload-time = "2026-06-30T07:16:44.5Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/63/e7b3a1a5358dd32c930a1062d8e15b67fd6e8922e81df9e91706d66ee5c8/rpds_py-2026.6.3-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:2f7c26fbc5acd2522b95d4177fe4710ffd8e9b20529e703ffbf8db4d93903f05", size = 339587, upload-time = "2026-06-30T07:16:46.255Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/64/10a85681916ca55fffb91b0a211f84e34297c109243484dd6394660a8a7c/rpds_py-2026.6.3-cp315-cp315-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:a3086b538543802f84c843911242db20447de00d8752dd0efc936dbcf02218ba", size = 369585, upload-time = "2026-06-30T07:16:48.101Z" },
+    { url = "https://files.pythonhosted.org/packages/76/c2/baf95c7c38823e12ba34407c5f5767a89e5cf2233895e56f608167ae9493/rpds_py-2026.6.3-cp315-cp315-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:8f2e5c5ee828d42cb11760761c0af6507927bec42d0ad5458f97c9203b054617", size = 375479, upload-time = "2026-06-30T07:16:49.93Z" },
+    { url = "https://files.pythonhosted.org/packages/6a/94/0aad06c72d65101e11d33528d438cda99a39ce0da99466e156158f2541d3/rpds_py-2026.6.3-cp315-cp315-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:ed0c1e5d10cdc7135537988c74a0188da68e2f3c30813ba3744ab1e42e0480f9", size = 492418, upload-time = "2026-06-30T07:16:51.641Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/17/de3f5a479a1f056535d7489819639d8cd591ea6281d700390b43b1abd745/rpds_py-2026.6.3-cp315-cp315-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:8c2642a7603ec0b16ed77da4555db3b4b472341904873788327c0b0d7b95f1bb", size = 384123, upload-time = "2026-06-30T07:16:53.622Z" },
+    { url = "https://files.pythonhosted.org/packages/46/7d/bf09bd1b145bb2671c03e1e6d1ab8651858d90d8c7dfeadd85a37a934fd8/rpds_py-2026.6.3-cp315-cp315-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:8e4320744c1ffdd95a603def63344bfab2d33edeab301c5007e7de9f9f5b3885", size = 367351, upload-time = "2026-06-30T07:16:55.241Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/ea/1bb734f314b8be319149ddee80b18bd41372bdcfbdf88d28131c0cd37719/rpds_py-2026.6.3-cp315-cp315-manylinux_2_31_riscv64.whl", hash = "sha256:a9f4645593036b81bbdb36b9c8e0ea0d1c3fee968c4d59db0344c14087ef143a", size = 378827, upload-time = "2026-06-30T07:16:56.841Z" },
+    { url = "https://files.pythonhosted.org/packages/4b/93/d9611e5b25e26df9a3649813ed66193ace9347a7c7fc4ab7cf70e94851c0/rpds_py-2026.6.3-cp315-cp315-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:e55d236be29255554da47abe5c577637db7c24a02b8b46f0ca9524c855801868", size = 395966, upload-time = "2026-06-30T07:16:58.557Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/cb/99d77e16e5534ae1d90629bbe419ba6ee170833a6a85e3aa1cc41726fbbc/rpds_py-2026.6.3-cp315-cp315-musllinux_1_2_aarch64.whl", hash = "sha256:24e9c5386e16669b674a69c156c8eeefcb578f3b3397b713b08e6d60f3c7b187", size = 545680, upload-time = "2026-06-30T07:17:00.164Z" },
+    { url = "https://files.pythonhosted.org/packages/59/15/11a29755f790cef7a2f755e8e14f4f0c33f39489e1893a632a2eee59672b/rpds_py-2026.6.3-cp315-cp315-musllinux_1_2_i686.whl", hash = "sha256:c60924535c75f1566b6eb75b5c31a48a43fef04fa2d0d201acbad8a9969c6107", size = 611853, upload-time = "2026-06-30T07:17:01.962Z" },
+    { url = "https://files.pythonhosted.org/packages/68/86/0c27547e21644da938fb530f7e1a8148dd24d02db07e7a5f2567a17ce710/rpds_py-2026.6.3-cp315-cp315-musllinux_1_2_x86_64.whl", hash = "sha256:38a2fea2787428f811719ceb9114cb78964a3138838320c29ac39526c79c16ba", size = 573715, upload-time = "2026-06-30T07:17:03.693Z" },
+    { url = "https://files.pythonhosted.org/packages/29/71/4d8fcf700931815594bce892255bbd973b94efaf0fc1932b0590df18d886/rpds_py-2026.6.3-cp315-cp315-win32.whl", hash = "sha256:d483fe17f01ad64b7bf7cc38fcefff1ca9fb83f8c2b2542b68f97ffe0611b369", size = 202864, upload-time = "2026-06-30T07:17:05.746Z" },
+    { url = "https://files.pythonhosted.org/packages/eb/62/b577562de0edbb55b2be85ce5fd09c33e386b9b13eee09833af4240fd5c4/rpds_py-2026.6.3-cp315-cp315-win_amd64.whl", hash = "sha256:67e3a721ffc5d8d2210d3671872298c4a84e4b8035cfe42ffd7cde35d772b146", size = 220430, upload-time = "2026-06-30T07:17:07.471Z" },
+    { url = "https://files.pythonhosted.org/packages/c8/95/d6d0b2509825141eef60669a5739eec88dbc6a48053d6c92993a5704defe/rpds_py-2026.6.3-cp315-cp315-win_arm64.whl", hash = "sha256:6e84adbcf4bf841aed8116a8264b9f50b4cb3e7bd89b516122e616ac56ca269e", size = 215877, upload-time = "2026-06-30T07:17:09.008Z" },
+    { url = "https://files.pythonhosted.org/packages/b7/bf/f3ea278f0afd615c1d0f19cb69043a41526e2bb600c2b536eb192218eb27/rpds_py-2026.6.3-cp315-cp315t-macosx_10_12_x86_64.whl", hash = "sha256:ae6dd8f10bd17aad820876d24caec9efdafd80a318d16c0a48edb5e136902c6b", size = 346933, upload-time = "2026-06-30T07:17:10.762Z" },
+    { url = "https://files.pythonhosted.org/packages/9d/29/9907bdf1c5346763cf10b7f6852aad86652168c259def904cbe0082c5864/rpds_py-2026.6.3-cp315-cp315t-macosx_11_0_arm64.whl", hash = "sha256:bdbd97738551fca3917c1bd7188bec1920bb520104f28e7e1007f9ceb17b7690", size = 340274, upload-time = "2026-06-30T07:17:12.266Z" },
+    { url = "https://files.pythonhosted.org/packages/6f/2c/8e03767b5778ef25cebf74a7a91a2c3806f8eced4c92cb7406bbe060756d/rpds_py-2026.6.3-cp315-cp315t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:8b95977e7211527ab0ba576e286d023389fbeeb32a6b7b771665d333c60e5342", size = 370763, upload-time = "2026-06-30T07:17:14.107Z" },
+    { url = "https://files.pythonhosted.org/packages/2e/e1/df2a7e1ba2efd796af26194250b8d42c821b46592311595162af9ef0528d/rpds_py-2026.6.3-cp315-cp315t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:d15fde0e6fb0d88a60d221204873743e5d9f0b7d29165e62cd86d0413ad74ba6", size = 376467, upload-time = "2026-06-30T07:17:15.76Z" },
+    { url = "https://files.pythonhosted.org/packages/6b/de/8a0814d1946af29cb068fb259aa8622f856df1d0bab58429448726b537f5/rpds_py-2026.6.3-cp315-cp315t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:a136d453475ac0fcbda502ef1e6504bd28d6d904700915d278deeab0d00fe140", size = 496689, upload-time = "2026-06-30T07:17:17.308Z" },
+    { url = "https://files.pythonhosted.org/packages/df/f3/f19e0c852ba13694f5a79f3b719331051573cb5693feacf8a88ffffc3a71/rpds_py-2026.6.3-cp315-cp315t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:f826877d462181e5eb1c26a0026b8d0cab05d99844ecb6d8bf3627a2ca0c0442", size = 385340, upload-time = "2026-06-30T07:17:18.928Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/ae/7ec3a9d2d4351f99e37bcb06b6b6f954512646bfdbf9742e1de727865daf/rpds_py-2026.6.3-cp315-cp315t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:79486287de1730dbaff3dbd124d0ca4d2ef7f9d29bf2544f1f93c09b5bcbbd12", size = 372179, upload-time = "2026-06-30T07:17:20.539Z" },
+    { url = "https://files.pythonhosted.org/packages/d3/ac/9cee911dff2aaa9a5a8354f6610bf2e6a616de9197c5fff4f54f82585f1e/rpds_py-2026.6.3-cp315-cp315t-manylinux_2_31_riscv64.whl", hash = "sha256:808345f53cb952433ca2816f1604ff3515608a81784954f38d4452acfe8e61d5", size = 379993, upload-time = "2026-06-30T07:17:22.212Z" },
+    { url = "https://files.pythonhosted.org/packages/83/6b/7c2a07ba88d1e9a936612f7a5d067467ed03d971d5a06f7d309dff044a7e/rpds_py-2026.6.3-cp315-cp315t-manylinux_2_5_i686.manylinux1_i686.whl", hash = "sha256:1967debc37f64f2c4dc90a7f563aec558b471966e12adcac4e1c4240496b6ebf", size = 398909, upload-time = "2026-06-30T07:17:23.66Z" },
+    { url = "https://files.pythonhosted.org/packages/97/0b/776ffcb66783637b0031f6d58d6fb55913c8b5abf00aeecd46bf933fb477/rpds_py-2026.6.3-cp315-cp315t-musllinux_1_2_aarch64.whl", hash = "sha256:f0840b5b17057f7fd918b76183a4b5a0635f43e14eb2ce60dce1d4ee4707ea00", size = 546584, upload-time = "2026-06-30T07:17:25.264Z" },
+    { url = "https://files.pythonhosted.org/packages/55/33/ba3bc04d7092bd553c9b2b195624992d2cc4f3de1f380b7b93cbee67bd79/rpds_py-2026.6.3-cp315-cp315t-musllinux_1_2_i686.whl", hash = "sha256:faa679d19a6696fd54259ad321251ad77a13e70e03dd834daa762a44fb6196ef", size = 614357, upload-time = "2026-06-30T07:17:26.888Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/71/14edf065f04630b1a8472f7653cad03f6c478bcf95ea0e6aed55451e33ea/rpds_py-2026.6.3-cp315-cp315t-musllinux_1_2_x86_64.whl", hash = "sha256:23a439f31ccbeff1574e24889128821d1f7917470e830cf6544dced1c662262a", size = 576533, upload-time = "2026-06-30T07:17:28.546Z" },
+    { url = "https://files.pythonhosted.org/packages/ba/76/65002b08596c389105720a8c0d22298b8dc25a4baf89b2ce431343c8b1de/rpds_py-2026.6.3-cp315-cp315t-win32.whl", hash = "sha256:913ca42ccad3f8cc6e292b587ae8ae49c8c823e5dce51a736252fc7c7cdfa577", size = 201204, upload-time = "2026-06-30T07:17:30.193Z" },
+    { url = "https://files.pythonhosted.org/packages/8c/97/d855d6b3c322d1f27e26f5241c42016b56cf01377ea8ed348285f54652f0/rpds_py-2026.6.3-cp315-cp315t-win_amd64.whl", hash = "sha256:ae3d4fe8c0b9213624fdce7279d70e3b148b682ca20719ebd193a23ebfa47324", size = 220719, upload-time = "2026-06-30T07:17:31.788Z" },
+]
+
+[[package]]
+name = "ruff"
+version = "0.16.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/61/b3/3213589383f8f1b3938781bd1278713f6d18621a14992b3e81fefb8a5ef9/ruff-0.16.3.tar.gz", hash = "sha256:e76d33a347661a84b5be6d043d0347fdc745dfdcf825a8f4fed64b5e26eebdf2", size = 4891904, upload-time = "2026-08-13T15:17:13.381Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/bf/96/493770daebd68c0a67f1549fdf519f53be51fc435186c0585bcc272fd76c/ruff-0.16.3-py3-none-linux_armv6l.whl", hash = "sha256:0c5710e247a58a4521e66e124ba9a74655b414f61ba3a2e9e3811e11098f48f7", size = 10902799, upload-time = "2026-08-13T15:16:27.382Z" },
+    { url = "https://files.pythonhosted.org/packages/5e/e6/2becf3942fddc29a29b8df47691d456fb1085391a694f74d84513251418c/ruff-0.16.3-py3-none-macosx_10_12_x86_64.whl", hash = "sha256:fe155130631a2471fd2e14a7a664a4dfbd7194b8229c3d7b2a40b21178639081", size = 11135539, upload-time = "2026-08-13T15:16:30.87Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/1e/4b8b72f0d006dbf19326aa99f9ca0ee2ff374187c4d301cf529a51aa06fe/ruff-0.16.3-py3-none-macosx_11_0_arm64.whl", hash = "sha256:e2ed719e14aa64d895c2ee922594a90a43c861a93f0575a95ff8c47cdbd13eb9", size = 10475095, upload-time = "2026-08-13T15:16:33.259Z" },
+    { url = "https://files.pythonhosted.org/packages/92/32/2201fa49ba1f6c101ee321e83f051ac7a4b8d07b0ef6b4d3f2772b302275/ruff-0.16.3-py3-none-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:9e0b1da805eb043654645d74d5de1e5ce2edc686e40790d2b86f56d71cc06a84", size = 10668771, upload-time = "2026-08-13T15:16:35.65Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/66/4afc5c8363bd04d45effce1b7c8713ca037d7a6740b7451a2403a6e3a972/ruff-0.16.3-py3-none-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:a37bdea0bbe21780f590bf437d6412c8c4e1b6cd010f91a65c2c40c5e5f5f870", size = 10699568, upload-time = "2026-08-13T15:16:38.195Z" },
+    { url = "https://files.pythonhosted.org/packages/53/fd/c67d246bf36bf1698551c56de39e95cd07f70e64433e0098e6267d77061b/ruff-0.16.3-py3-none-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:09571e6d1288ed9be475207a3ac04ada404f1cd898104be0f6ab8d7df438575b", size = 11499365, upload-time = "2026-08-13T15:16:40.623Z" },
+    { url = "https://files.pythonhosted.org/packages/67/0b/00ecbceb99a263af7b12f6f05ac3c92bc47b905e91adc3f207a836e3bc01/ruff-0.16.3-py3-none-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:2c18c5a101eb540010638cc1ff3c84944d3adb3df62b8d98ca8f22ba484d3413", size = 12311728, upload-time = "2026-08-13T15:16:43.564Z" },
+    { url = "https://files.pythonhosted.org/packages/54/b2/b7b3bb54f4d3f7db504e476ad4ab8de530dceebe2c061384b2757ee419e8/ruff-0.16.3-py3-none-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:8457c44f15033c85ddbb77b15d451df9e24e4bd03b628396dd3610cedc3b8f82", size = 11699896, upload-time = "2026-08-13T15:16:46.209Z" },
+    { url = "https://files.pythonhosted.org/packages/c7/30/4c468429ac195addc5ee1b717b6ab1b66632786737ca3b2ed3443fb0c26a/ruff-0.16.3-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:294b95c4ae0cda9388525c2047778aa758d6b8d4bb876fd4e9eaa3ebc92343eb", size = 11058736, upload-time = "2026-08-13T15:16:48.823Z" },
+    { url = "https://files.pythonhosted.org/packages/43/67/7a113cdaddf24b64d7f75b1242a99d04c82fcef4f6921fdbb832beaffb5f/ruff-0.16.3-py3-none-manylinux_2_31_riscv64.whl", hash = "sha256:3d0c7c40c87c2a820509c31ba007968da6e1306468c067b2d82fbfdbcd0e8474", size = 11586911, upload-time = "2026-08-13T15:16:51.913Z" },
+    { url = "https://files.pythonhosted.org/packages/f1/c1/2e66f24c0f3ead25a5e660111778685e505e5da353c82802bf49f0cbe7b9/ruff-0.16.3-py3-none-musllinux_1_2_aarch64.whl", hash = "sha256:9f738c0fdfa8eed0b2ce7fb27ee7258208a92a68d7949e62aa15164bc7b389da", size = 10954265, upload-time = "2026-08-13T15:16:54.763Z" },
+    { url = "https://files.pythonhosted.org/packages/c2/ba/4cee23bf52cba9a058d3726de623624daf50ef9638868edd86f4126157f6/ruff-0.16.3-py3-none-musllinux_1_2_armv7l.whl", hash = "sha256:fb785f0be25abe69d320415cd4f833b59e17ba7613d9ba6a958023b6bceb0a50", size = 10709886, upload-time = "2026-08-13T15:16:57.339Z" },
+    { url = "https://files.pythonhosted.org/packages/82/df/7da7194fa5d9dc0a285f7e6fa5a4722e7c63faac0b45b614ded9314363a1/ruff-0.16.3-py3-none-musllinux_1_2_i686.whl", hash = "sha256:c5536e3acfbf9563085aa2be7b13c629c3077e902afc5b941ac44024dbb9f506", size = 11210392, upload-time = "2026-08-13T15:17:00.171Z" },
+    { url = "https://files.pythonhosted.org/packages/35/85/7795f6e817af050e7517bf3e7aa9b061cce70ef33d280aad902c956c1ecf/ruff-0.16.3-py3-none-musllinux_1_2_x86_64.whl", hash = "sha256:a2d85c02f9b8e165d85e6779184d38c4132de12603dab59c51c28e22584f9e4d", size = 11626910, upload-time = "2026-08-13T15:17:03.299Z" },
+    { url = "https://files.pythonhosted.org/packages/78/9b/475b927cf27a5cbbda3c7bafb69ed6ff77e1d7923d5d85f17c2749d7ae32/ruff-0.16.3-py3-none-win32.whl", hash = "sha256:388cdf2166642bd9b13d52b5932d3170f34f8abed7e8d9a855f1d84b83645a0a", size = 10931415, upload-time = "2026-08-13T15:17:05.726Z" },
+    { url = "https://files.pythonhosted.org/packages/b2/99/e2a2bfc4fbf0a1e8a916bc9ebe6fe6c58cc34c28e0ffc6ce281d572d1c2e/ruff-0.16.3-py3-none-win_amd64.whl", hash = "sha256:e80a7d69ca2a6d1c4d352ec91458cdca6e56c83cdbcabd93e4abe1e53591d948", size = 11445993, upload-time = "2026-08-13T15:17:08.353Z" },
+    { url = "https://files.pythonhosted.org/packages/69/3e/4132e539aed78c148854d4997a2685b0ed4dc4e87110b59ce528564e184e/ruff-0.16.3-py3-none-win_arm64.whl", hash = "sha256:b8ca152da82c1acc1fa8d5874b15951935f0eef46f10e6954c83859011b6178a", size = 11399302, upload-time = "2026-08-13T15:17:10.908Z" },
+]
+
+[[package]]
+name = "shellingham"
+version = "1.5.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/58/15/8b3609fd3830ef7b27b655beb4b4e9c62313a4e8da8c676e142cc210d58e/shellingham-1.5.4.tar.gz", hash = "sha256:8dbca0739d487e5bd35ab3ca4b36e11c4078f3a234bfce294b0a0291363404de", size = 10310, upload-time = "2023-10-24T04:13:40.426Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e0/f9/0595336914c5619e5f28a1fb793285925a8cd4b432c9da0a987836c7f822/shellingham-1.5.4-py2.py3-none-any.whl", hash = "sha256:7ecfff8f2fd72616f7481040475a65b2bf8af90a56c89140852d1120324e8686", size = 9755, upload-time = "2023-10-24T04:13:38.866Z" },
+]
+
+[[package]]
+name = "six"
+version = "1.17.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/e7/b2c673351809dca68a0e064b6af791aa332cf192da575fd474ed7d6f16a2/six-1.17.0.tar.gz", hash = "sha256:ff70335d468e7eb6ec65b95b99d3a2836546063f63acc5171de367e834932a81", size = 34031, upload-time = "2024-12-04T17:35:28.174Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b7/ce/149a00dd41f10bc29e5921b496af8b574d8413afcd5e30dfa0ed46c2cc5e/six-1.17.0-py2.py3-none-any.whl", hash = "sha256:4721f391ed90541fddacab5acf947aa0d3dc7d27b2e1e8eda2be8970586c3274", size = 11050, upload-time = "2024-12-04T17:35:26.475Z" },
+]
+
+[[package]]
+name = "sniffio"
+version = "1.3.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/a2/87/a6771e1546d97e7e041b6ae58d80074f81b7d5121207425c964ddf5cfdbd/sniffio-1.3.1.tar.gz", hash = "sha256:f4324edc670a0f49750a81b895f35c3adb843cca46f0530f79fc1babb23789dc", size = 20372, upload-time = "2024-02-25T23:20:04.057Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e9/44/75a9c9421471a6c4805dbf2356f7c181a29c1879239abab1ea2cc8f38b40/sniffio-1.3.1-py3-none-any.whl", hash = "sha256:2f6da418d1f1e0fddd844478f41680e794e6051915791a034ff65e5f100525a2", size = 10235, upload-time = "2024-02-25T23:20:01.196Z" },
+]
+
+[[package]]
+name = "sortedcontainers"
+version = "2.4.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/e8/c4/ba2f8066cceb6f23394729afe52f3bf7adec04bf9ed2c820b39e19299111/sortedcontainers-2.4.0.tar.gz", hash = "sha256:25caa5a06cc30b6b83d11423433f65d1f9d76c4c6a0c90e3379eaa43b9bfdb88", size = 30594, upload-time = "2021-05-16T22:03:42.897Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/32/46/9cb0e58b2deb7f82b84065f37f3bffeb12413f947f9388e4cac22c4621ce/sortedcontainers-2.4.0-py2.py3-none-any.whl", hash = "sha256:a163dcaede0f1c021485e957a39245190e74249897e2ae4b2aa38595db237ee0", size = 29575, upload-time = "2021-05-16T22:03:41.177Z" },
+]
+
+[[package]]
+name = "soupsieve"
+version = "2.9.2"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/69/99/a6ca3beb3ccacb41fb3321d8a60e5566f9e6467601ef8eba6a17e1b89778/soupsieve-2.9.2.tar.gz", hash = "sha256:4a55d8cf158a9c2e587fa4922f1bbb91d68ac829e2d6f25403a85747c71daf74", size = 122445, upload-time = "2026-08-07T00:57:24.801Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/eb/dc/ad025c1ee131eba60c69f4dd5779b18fcf1e6b21a343e2162a84d5d133c7/soupsieve-2.9.2-py3-none-any.whl", hash = "sha256:8089a26fd974ca7a1f30276d3d8492ab266ab15af581642dfe8aa162e0c1c823", size = 37370, upload-time = "2026-08-07T00:57:23.524Z" },
+]
+
+[[package]]
+name = "sse-starlette"
+version = "3.4.8"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+    { name = "starlette" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/f8/00/b42a44342a054d58cb1115d7c8aa9cb4290dd9442f9c1b91a4b8173dba22/sse_starlette-3.4.8.tar.gz", hash = "sha256:ed89ffbb75cbf78a5fe2f2109cd584792ee7f9dfac96f791db546df8f15f3f9c", size = 32548, upload-time = "2026-08-05T11:19:49.982Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dd/3a/764912c58293d95b6dcdf4cc255f9d10de310580ced547b082eb9d72018c/sse_starlette-3.4.8-py3-none-any.whl", hash = "sha256:6e82314c786709a3cd9520f2285cf9fff90e181e598e8a357b0cf80f66afba0d", size = 16516, upload-time = "2026-08-05T11:19:48.748Z" },
+]
+
+[[package]]
+name = "stack-data"
+version = "0.6.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "asttokens" },
+    { name = "executing" },
+    { name = "pure-eval" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/28/e3/55dcc2cfbc3ca9c29519eb6884dd1415ecb53b0e934862d3559ddcb7e20b/stack_data-0.6.3.tar.gz", hash = "sha256:836a778de4fec4dcd1dcd89ed8abff8a221f58308462e1c4aa2a3cf30148f0b9", size = 44707, upload-time = "2023-09-30T13:58:05.479Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f1/7b/ce1eafaf1a76852e2ec9b22edecf1daa58175c090266e9f6c64afcd81d91/stack_data-0.6.3-py3-none-any.whl", hash = "sha256:d5558e0c25a4cb0853cddad3d77da9891a08cb85dd9f9f91b9f8cd66e511e695", size = 24521, upload-time = "2023-09-30T13:58:03.53Z" },
+]
+
+[[package]]
+name = "starlette"
+version = "1.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/b5/b4/205b0d5241d934e8add0c38aa924c4f9fb7330834ff11e5444db964ec3f9/starlette-1.6.0.tar.gz", hash = "sha256:d4e3ac5e546444960c710297a3c9fc3f7ebae1b7e963f3d36173b49da535be9b", size = 2716969, upload-time = "2026-08-08T18:27:57.512Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c8/cb/6a6a47d5b464bd08695d254f3da6e7986cc70c9fa5d778eda57538edfe56/starlette-1.6.0-py3-none-any.whl", hash = "sha256:a86dd39d14bb45f85a3d18525215a9ef0cfd1f192ac793220e72598c90335f0c", size = 75969, upload-time = "2026-08-08T18:27:56.196Z" },
+]
+
+[[package]]
+name = "storage3"
+version = "2.31.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "deprecation" },
+    { name = "httpx", extra = ["http2"] },
+    { name = "pydantic" },
+    { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/13/30/fee43d523d3f680a833a4aae5bf8094de0b9031b0c2bddb3e0bc6e829e1b/storage3-2.31.0.tar.gz", hash = "sha256:d2161e2ea650dc115a1787c30e09b118365589ac772f4dd8643e3a503ecfc667", size = 20348, upload-time = "2026-06-04T13:37:23.703Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2f/b2/60d86a3a99ae743e8a00a6df912f85269b3bc882ba217b8ce1690881c669/storage3-2.31.0-py3-none-any.whl", hash = "sha256:4bf46e8bea320743179a6beafdc7531c5242495e00e0cc22af7c7a9d69d4ed84", size = 28492, upload-time = "2026-06-04T13:37:22.792Z" },
+]
+
+[[package]]
+name = "strenum"
+version = "0.4.15"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/85/ad/430fb60d90e1d112a62ff57bdd1f286ec73a2a0331272febfddd21f330e1/StrEnum-0.4.15.tar.gz", hash = "sha256:878fb5ab705442070e4dd1929bb5e2249511c0bcf2b0eeacf3bcd80875c82eff", size = 23384, upload-time = "2023-06-29T22:02:58.399Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/81/69/297302c5f5f59c862faa31e6cb9a4cd74721cd1e052b38e464c5b402df8b/StrEnum-0.4.15-py3-none-any.whl", hash = "sha256:a30cda4af7cc6b5bf52c8055bc4bf4b2b6b14a93b574626da33df53cf7740659", size = 8851, upload-time = "2023-06-29T22:02:56.947Z" },
+]
+
+[[package]]
+name = "supabase"
+version = "2.31.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx" },
+    { name = "postgrest" },
+    { name = "realtime" },
+    { name = "storage3" },
+    { name = "supabase-auth" },
+    { name = "supabase-functions" },
+    { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/fe/8e/54a2f950629689b1613434a61fc3bff5f92f84ba6b20213f5b2add05c1bb/supabase-2.31.0.tar.gz", hash = "sha256:3467b09d00482b9a0138235bdbde7a350426f93cf2a1342372eaddfc669f1206", size = 9805, upload-time = "2026-06-04T13:37:25.22Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/95/06/5e6f4bf89dedadf81f893832115c1866da1aa093142c9989c2818780dae3/supabase-2.31.0-py3-none-any.whl", hash = "sha256:25f2a99207a75f2d9377e2332783b4389cf56b02cbebdaf0c1743112dcbb704e", size = 16728, upload-time = "2026-06-04T13:37:24.278Z" },
+]
+
+[[package]]
+name = "supabase-auth"
+version = "2.31.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx", extra = ["http2"] },
+    { name = "pydantic" },
+    { name = "pyjwt", extra = ["crypto"] },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/61/8a/408689cf39820f0d46d2731d6747ff94dbefc87ae977b4b5c4066da5b070/supabase_auth-2.31.0.tar.gz", hash = "sha256:0945b33fa96239c76dc8eaf96d7d2c94991950d24b4cfe4a5c2da9aa5e909663", size = 39151, upload-time = "2026-06-04T13:37:27.375Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ca/5e/22f3b0546bb1f0985f06fb1ebf5f6405a3b1bb7a5db01142c26cf148e988/supabase_auth-2.31.0-py3-none-any.whl", hash = "sha256:5e9c8b4ecdee6af04dbcb06455ce78cb15674806fcb6b425170455307d70b0ee", size = 48363, upload-time = "2026-06-04T13:37:26.26Z" },
+]
+
+[[package]]
+name = "supabase-functions"
+version = "2.31.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "httpx", extra = ["http2"] },
+    { name = "strenum" },
+    { name = "yarl" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/84/5d/61c2446ed26a57fa5543f9c270a731320911569202340d15341f72cdba7c/supabase_functions-2.31.0.tar.gz", hash = "sha256:4ad027b3ae3bd28b31233339f4db1da6965affd3546f655b421baf40cee2690f", size = 4683, upload-time = "2026-06-04T13:37:28.878Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/90/79/1a8162ce7d705381a4f2668c0da68e097b103c1aa701418a31da52905c7b/supabase_functions-2.31.0-py3-none-any.whl", hash = "sha256:3fdc4c4766152bfda63bdd0e286fc8a06f50e1280711fae4a1dfc9b7e9ebabc6", size = 8794, upload-time = "2026-06-04T13:37:28.022Z" },
+]
+
+[[package]]
+name = "tiktoken"
+version = "0.13.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "regex" },
+    { name = "requests" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/e4/e5/5f3cb2159769d0f4324c0e9e87f9de3c4b1cd45848a96b2eb3566ad5ca77/tiktoken-0.13.0.tar.gz", hash = "sha256:c9435714c3a84c2319499de9a300c0e604449dd0799ff246458b3bb6a7f433c1", size = 38986, upload-time = "2026-05-15T04:51:27.153Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/8c/93/0dd6adca026a616c3a92974566b43381eea4b475ce1f36c062b8271a9ac5/tiktoken-0.13.0-cp314-cp314-macosx_10_13_x86_64.whl", hash = "sha256:eaaaef47c2406277181d2086484c317bf7fc433e2d5d03ff94f56b0dcec87471", size = 1034977, upload-time = "2026-05-15T04:51:00.957Z" },
+    { url = "https://files.pythonhosted.org/packages/d9/77/5ec6e6bc5b30bed6d93f7f2162d8f6b32437b3ba27cb527cfe004f6109c9/tiktoken-0.13.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:ca8b310bd93b3772cb1b7922d915446864860f562bdfe4825c63a0aed3fb28cd", size = 983635, upload-time = "2026-05-15T04:51:02.629Z" },
+    { url = "https://files.pythonhosted.org/packages/94/b0/c8ae9aff00d625c50659b4513e707a0462c4bf5d4d6cc1b802103225c02e/tiktoken-0.13.0-cp314-cp314-manylinux_2_28_aarch64.whl", hash = "sha256:32e0c12305105002c047b3bb1070b0dd9a73b0cb3b2856a8972b810e7a4f5881", size = 1116036, upload-time = "2026-05-15T04:51:04.082Z" },
+    { url = "https://files.pythonhosted.org/packages/1b/ac/6a5dddd1d0a6018ecb389bd0353e6b4a515eb4d2286611bd0ace1937b9e1/tiktoken-0.13.0-cp314-cp314-manylinux_2_28_x86_64.whl", hash = "sha256:5ba5fd62507a932d1241346179e3b39bc7bf7408f03c272652d93b3bedf5db24", size = 1135544, upload-time = "2026-05-15T04:51:05.229Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/b8/585032b4384b2f7dcdaddcb52865c83a701a420d09e3c2b4a2be1c450c57/tiktoken-0.13.0-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:d108bc2d470fc53c8ecd24f2c0fd2b5f98c33e87cdb6aa2e9b8c5dced703d273", size = 1182217, upload-time = "2026-05-15T04:51:06.517Z" },
+    { url = "https://files.pythonhosted.org/packages/cd/b6/993ff1ded3958215fd341a847b8e5ffeb5de473f435296870d314fc91ac4/tiktoken-0.13.0-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:cb99cb5127449f58d0a2d5f5ccfb390d8dbdfd919c221246caaee29d8725ed51", size = 1239404, upload-time = "2026-05-15T04:51:07.843Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/3d/fef7e06e3b33e7538db0ced734cf9fe23b6832d2ac4990c119c377aec55e/tiktoken-0.13.0-cp314-cp314-win_amd64.whl", hash = "sha256:115c4f26ffa11caac8b54eea35c2ad38c612c20a48d35dd15d70a02ac6f51f58", size = 918686, upload-time = "2026-05-15T04:51:08.925Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/82/a7fc44582bc32ab00de988a2299bf77c077f59068b233109e34b7d6ca7e6/tiktoken-0.13.0-cp314-cp314t-macosx_10_13_x86_64.whl", hash = "sha256:472527e9132952f2fbf77cd290658bacf003d4d5a3fabc18e5fbd407cbae4d9b", size = 1034454, upload-time = "2026-05-15T04:51:10.035Z" },
+    { url = "https://files.pythonhosted.org/packages/37/d0/24d8a890c14f432a05cea669c17bebeaa99f96a7c79523b590f564246411/tiktoken-0.13.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:4e2f67d27c9626cdd25fe33d9313c5cdb3d8d82da646b68d6eb8e7e9c20e6448", size = 982976, upload-time = "2026-05-15T04:51:11.23Z" },
+    { url = "https://files.pythonhosted.org/packages/49/b7/2ab43f62788a9266187a9bfc1d3af99ad83e5eaa25fbef168a69cd5ad14f/tiktoken-0.13.0-cp314-cp314t-manylinux_2_28_aarch64.whl", hash = "sha256:2b920b35805cd64585a37c3dc7ce65fba4d2d36016be01e1d7942482ca29093a", size = 1115526, upload-time = "2026-05-15T04:51:12.608Z" },
+    { url = "https://files.pythonhosted.org/packages/64/39/1494321ed323ce7a14d88e3cd6cb9058625977df1c6961ddc492bd10a9f3/tiktoken-0.13.0-cp314-cp314t-manylinux_2_28_x86_64.whl", hash = "sha256:493af3aa28a4aaf2e3d2600a2ee717252c9bf5ab38fff94eb5a02db5ab77e5ad", size = 1136466, upload-time = "2026-05-15T04:51:13.926Z" },
+    { url = "https://files.pythonhosted.org/packages/96/d9/dfd086aa2d918c563a140720e0ce296cada1634efd2783d5cf51e05f984e/tiktoken-0.13.0-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:6644c9c2b5cf3916f5a3641d7d12fdb3f006a7b3d9ff6acdaec44e29ab1ff91e", size = 1181863, upload-time = "2026-05-15T04:51:15.025Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/68/a18b4f307086954fdae32714cb4f85562e34f9d34ab206e61f1816aa6018/tiktoken-0.13.0-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:5cb65b60b9408563676d874a3a4ee573370066f0dc4e29d84e82e989c6517424", size = 1239218, upload-time = "2026-05-15T04:51:16.103Z" },
+    { url = "https://files.pythonhosted.org/packages/16/5b/f2aa703a4fc5d2dff73460a7d46cc2f3f44aa0f3dd8eeb20d2a0ecf68862/tiktoken-0.13.0-cp314-cp314t-win_amd64.whl", hash = "sha256:85b78cc3a2c3d48723ca751fa981f1fedccd54194ca0471b957364353a898b07", size = 918110, upload-time = "2026-05-15T04:51:17.237Z" },
+]
+
+[[package]]
+name = "tomlkit"
+version = "0.15.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/94/96/e07752635b98536177fa1f37671c8f3cdde2e724c6bcf6034b2cfb571565/tomlkit-0.15.1.tar.gz", hash = "sha256:e25bbf38843005246210a12982776f27f99cb9be67160e14434d0c0d21ee1e97", size = 180129, upload-time = "2026-07-17T01:48:04.562Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/13/bc/8c13eb66537dce1d2bd3a57132902f38d0e7f5bb46fa9f4daed9fe9d76ee/tomlkit-0.15.1-py3-none-any.whl", hash = "sha256:177a05aece5a8ca5266fd3c448abb47b8d352f09d477d3ca8332db4d89b24304", size = 49449, upload-time = "2026-07-17T01:48:05.728Z" },
+]
+
+[[package]]
+name = "tornado"
+version = "6.5.8"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/10/d3/343e5bb989d6515b1646cf3d40135d73f3d5e45339bded401b56cdac24dd/tornado-6.5.8.tar.gz", hash = "sha256:9452e1b208a8bd771e2cb1f2ff564985b9b214bdebbe622793e1799e0a6bd23f", size = 520493, upload-time = "2026-08-07T02:12:42.971Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f2/d5/007086fd8df5489338e204f65adce33fd4f21a4999dbb2b9cff2f897b5f4/tornado-6.5.8-cp39-abi3-macosx_10_9_universal2.whl", hash = "sha256:cc6aa787d7cfab7c3d35189dc7a56fbd2399a569624c730c6b55b3d6531d0403", size = 449487, upload-time = "2026-08-07T02:12:28.682Z" },
+    { url = "https://files.pythonhosted.org/packages/70/c8/5a24a99495903f594f6a199dd7beead1cbc0a13e2cb9102727bcaaf2a997/tornado-6.5.8-cp39-abi3-macosx_10_9_x86_64.whl", hash = "sha256:9715b5eb79735b2bcd454ce216a9275b7c0470e64ea1bf5742f78b2f72b26eeb", size = 447649, upload-time = "2026-08-07T02:12:30.306Z" },
+    { url = "https://files.pythonhosted.org/packages/6e/de/f2e733f386b85962d1b1dc82cd63d169b5b4580062b35397eac9244a41fe/tornado-6.5.8-cp39-abi3-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl", hash = "sha256:547d63f450d570c14fe0e8db2cfb14c9bbd1c2503b4a6612586267955aa47b58", size = 450707, upload-time = "2026-08-07T02:12:31.95Z" },
+    { url = "https://files.pythonhosted.org/packages/0b/94/20efeee9a01c141e9ac47c397f81679dfda24b32768fc4fff24e76d36c2c/tornado-6.5.8-cp39-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:7e2360a0ffbe145eca8af0b19cb7203d79b1a98dd4cccdd6b368f6f49c2e3808", size = 451677, upload-time = "2026-08-07T02:12:33.512Z" },
+    { url = "https://files.pythonhosted.org/packages/42/ec/a96ccb8ccf0de2b7bc2c5fa1608a4803735018242e90c4882365a9fd418f/tornado-6.5.8-cp39-abi3-musllinux_1_2_aarch64.whl", hash = "sha256:5d242290bdf7ab3151bc1065fdd75c0dcc21cbc7b49f22a4c56329c2d6566d22", size = 451510, upload-time = "2026-08-07T02:12:35.346Z" },
+    { url = "https://files.pythonhosted.org/packages/29/b5/93185859245ad3f00e62175f29607346788b696369347f0146e0421286bb/tornado-6.5.8-cp39-abi3-musllinux_1_2_x86_64.whl", hash = "sha256:7b94ff0e128fe0542f3bd331fb44d06260fc4ac16881545159f34ef08aad4195", size = 450917, upload-time = "2026-08-07T02:12:36.963Z" },
+    { url = "https://files.pythonhosted.org/packages/97/cf/fe33cf062834487d34d1559746a4a12521033c22645b6d74d4bca702e018/tornado-6.5.8-cp39-abi3-win32.whl", hash = "sha256:67832909c4779c64942380cb5f044a5c6163d00831472d80e25e115de9917836", size = 451952, upload-time = "2026-08-07T02:12:38.512Z" },
+    { url = "https://files.pythonhosted.org/packages/cb/e1/468ad54333e92ccb62627e62cb88e5fc14a2171daa67ed47b1b8542d5b86/tornado-6.5.8-cp39-abi3-win_amd64.whl", hash = "sha256:11881db6b7c168494be2c2d12e65931451bdf7ee718535418ae1d8855dd5a0ee", size = 452391, upload-time = "2026-08-07T02:12:39.971Z" },
+    { url = "https://files.pythonhosted.org/packages/ad/3e/cd5e4f06e34cde33b8ef66cf36aa2b5ad46354cc1af7d2136bbe365fee1d/tornado-6.5.8-cp39-abi3-win_arm64.whl", hash = "sha256:68a7468c7e289f8514d7d664101753903217eff1bb6822c6b5994a0b5f5bcb26", size = 451411, upload-time = "2026-08-07T02:12:41.469Z" },
+]
+
+[[package]]
+name = "tqdm"
+version = "4.70.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/21/3b/6c24bec5be5e743ffd99576daa5cc077722fc7d5bbc00bd133fa0c698dc6/tqdm-4.70.0.tar.gz", hash = "sha256:55b0b0dbd97462d06ebee91e4dac24ed4d4702be82b24f07e6c1d27e08cea220", size = 795438, upload-time = "2026-07-27T11:33:15.271Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/f9/1c/01bfd571a64e7f270e6bab5e33777debe0edc56759233ce84f27dec92d14/tqdm-4.70.0-py3-none-any.whl", hash = "sha256:7f585706bfddbdebf89daac705b2dfcc16890130727d3197ca62c732b4310953", size = 80184, upload-time = "2026-07-27T11:33:13.167Z" },
+]
+
+[[package]]
+name = "traitlets"
+version = "5.16.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/2c/2e/a7fbfe268c8a3b32546930c0297c101d65a4a14c304ad5790a9f478f0e4e/traitlets-5.16.1.tar.gz", hash = "sha256:ed900c2b631aa3a112811139fa97b8d2c3bad5e989656bba4b7e52c7852c18c1", size = 166137, upload-time = "2026-08-03T08:32:36.848Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/ad/66/0d785f0bc5e4315a96c989bb476d0fc07ea4f85132550c7b156ca2035d52/traitlets-5.16.1-py3-none-any.whl", hash = "sha256:f775618166caa0396c8e337099240f2bd3e5e917d203b2e6fbe21a58d3cb1f6b", size = 86211, upload-time = "2026-08-03T08:32:34.48Z" },
+]
+
+[[package]]
+name = "trove-classifiers"
+version = "2026.6.1.19"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c2/e3/7ca82ee24c82d344584abd5b8637b3bd056f2900226e8d82fc22f1184b92/trove_classifiers-2026.6.1.19.tar.gz", hash = "sha256:c5132b4b61a829d11cfbd2d72e97f20a45ed6edb95e45c5efdeb5e00836b2745", size = 17059, upload-time = "2026-06-01T19:41:34.649Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7c/a4/81502f486f01db95bc8320646a8a12511f5e556cb63d5e224d91816605c4/trove_classifiers-2026.6.1.19-py3-none-any.whl", hash = "sha256:ab4c4ec93cc4a4e7815fa759906e05e6bb3f2fbd92ea0f897288c6a43efd15b3", size = 14211, upload-time = "2026-06-01T19:41:33.434Z" },
+]
+
+[[package]]
+name = "truststore"
+version = "0.10.4"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/53/a3/1585216310e344e8102c22482f6060c7a6ea0322b63e026372e6dcefcfd6/truststore-0.10.4.tar.gz", hash = "sha256:9d91bd436463ad5e4ee4aba766628dd6cd7010cf3e2461756b3303710eebc301", size = 26169, upload-time = "2025-08-12T18:49:02.73Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/19/97/56608b2249fe206a67cd573bc93cd9896e1efb9e98bce9c163bcdc704b88/truststore-0.10.4-py3-none-any.whl", hash = "sha256:adaeaecf1cbb5f4de3b1959b42d41f6fab57b2b1666adb59e89cb0b53361d981", size = 18660, upload-time = "2025-08-12T18:49:01.46Z" },
+]
+
+[[package]]
+name = "typer"
+version = "0.27.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "annotated-doc" },
+    { name = "colorama", marker = "sys_platform == 'win32'" },
+    { name = "rich" },
+    { name = "shellingham" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/ae/40/4a3db7990d1f62a53182aa96eaef57aeb2886a27f90a195bc66713565d31/typer-0.27.1.tar.gz", hash = "sha256:a79bef8469a79c45498e7b814ecf8d603cc7644e9acbd9e19cac0334240b18df", size = 203994, upload-time = "2026-08-03T14:41:03.438Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/43/89/9518bc0c3929bee36b3a4a8e3daddd6e03f92f9961c66d4983b837160543/typer-0.27.1-py3-none-any.whl", hash = "sha256:53150287edd11baeb4e4722c8e394fcdf8181c0ae89485cba8d25c778d5edd56", size = 122874, upload-time = "2026-08-03T14:41:04.391Z" },
+]
+
+[[package]]
+name = "types-pyyaml"
+version = "6.0.12.20260815"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/9f/72/b56089aeee6c496d969bac42376bedb6e3eeab4682e1018fa3137122f94b/types_pyyaml-6.0.12.20260815.tar.gz", hash = "sha256:28764110c9cf35846e733da32d8d734df7473c5dde9ef67c3b7332ec0e819858", size = 18545, upload-time = "2026-08-15T02:41:51.532Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/08/52/eefeba09be4ef2a1eb989eb92934561e8e502a6ee3c32654996e4be7e399/types_pyyaml-6.0.12.20260815-py3-none-any.whl", hash = "sha256:6f332212b7e191f3afd5016a713c510b6340593b7ebec573c7d5d20aa5386d3b", size = 21148, upload-time = "2026-08-15T02:41:50.555Z" },
+]
+
+[[package]]
+name = "typing-extensions"
+version = "4.16.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/f6/cc/6253133b5bb138fc3306cebfbda2c520f545d36b5be2c7255cc528bb45d6/typing_extensions-4.16.0.tar.gz", hash = "sha256:dc983d19a509c94dba722ee6abd33940f7c05a89e243c47e907eb4db6f1a43e5", size = 113555, upload-time = "2026-07-02T08:40:05.92Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/49/d3/b8441a820a491ddfc024b0b0cf0393375b75ea13866d9c66727e54c2fc80/typing_extensions-4.16.0-py3-none-any.whl", hash = "sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8", size = 45571, upload-time = "2026-07-02T08:40:04.659Z" },
+]
+
+[[package]]
+name = "typing-inspection"
+version = "0.4.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/a3/26/b09b8010994eccc3c09092e6b34058f36a460eea2d4c3e8b910c695975a0/typing_inspection-0.4.4.tar.gz", hash = "sha256:547274fa6b0a561ccf549cc9524b999a578e737d015d8709d021f9d0d13bea47", size = 76928, upload-time = "2026-08-12T12:37:25.997Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/67/81/4add07e5172b7ac40d8ed5ff580409a7801a4fe26d529bdd915401dabfbe/typing_inspection-0.4.4-py3-none-any.whl", hash = "sha256:65b8397ba37ccbce054456aaccddfc91e6e3083c92824df348d96ca832f3f147", size = 14750, upload-time = "2026-08-12T12:37:24.648Z" },
+]
+
+[[package]]
+name = "uritemplate"
+version = "4.2.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/98/60/f174043244c5306c9988380d2cb10009f91563fc4b31293d27e17201af56/uritemplate-4.2.0.tar.gz", hash = "sha256:480c2ed180878955863323eea31b0ede668795de182617fef9c6ca09e6ec9d0e", size = 33267, upload-time = "2025-06-02T15:12:06.318Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a9/99/3ae339466c9183ea5b8ae87b34c0b897eda475d2aec2307cae60e5cd4f29/uritemplate-4.2.0-py3-none-any.whl", hash = "sha256:962201ba1c4edcab02e60f9a0d3821e82dfc5d2d6662a21abd533879bdb8a686", size = 11488, upload-time = "2025-06-02T15:12:03.405Z" },
+]
+
+[[package]]
+name = "urllib3"
+version = "2.7.0"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/53/0c/06f8b233b8fd13b9e5ee11424ef85419ba0d8ba0b3138bf360be2ff56953/urllib3-2.7.0.tar.gz", hash = "sha256:231e0ec3b63ceb14667c67be60f2f2c40a518cb38b03af60abc813da26505f4c", size = 433602, upload-time = "2026-05-07T16:13:18.596Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/7f/3e/5db95bcf282c52709639744ca2a8b149baccf648e39c8cc87553df9eae0c/urllib3-2.7.0-py3-none-any.whl", hash = "sha256:9fb4c81ebbb1ce9531cce37674bbc6f1360472bc18ca9a553ede278ef7276897", size = 131087, upload-time = "2026-05-07T16:13:17.151Z" },
+]
+
+[[package]]
+name = "uvicorn"
+version = "0.52.3"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "click" },
+    { name = "h11" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/2e/28/64ca011edf31c715b4fad359c587ea52391aaffa125065695590241ff617/uvicorn-0.52.3.tar.gz", hash = "sha256:18857b9e6579300be55c91c0a1cfd37d9a2cf0cabea33b88275f199eb73b8b58", size = 100621, upload-time = "2026-08-13T16:50:02.899Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/dc/2b/ebd108734a8204c6b4b93c681c9a38c5273b3ccd5d129fee4ffc1d97772c/uvicorn-0.52.3-py3-none-any.whl", hash = "sha256:116af2710dbf47c80f463cd20ee4884b6662f4c9f227d797ddc7279d2fcc2c7c", size = 79859, upload-time = "2026-08-13T16:50:01.323Z" },
+]
+
+[package.optional-dependencies]
+standard = [
+    { name = "httptools" },
+    { name = "python-dotenv" },
+    { name = "pyyaml" },
+    { name = "uvloop", marker = "platform_python_implementation != 'PyPy' and sys_platform != 'cygwin' and sys_platform != 'win32'" },
+    { name = "watchfiles" },
+    { name = "websockets" },
+]
+
+[[package]]
+name = "uvloop"
+version = "0.22.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/06/f0/18d39dbd1971d6d62c4629cc7fa67f74821b0dc1f5a77af43719de7936a7/uvloop-0.22.1.tar.gz", hash = "sha256:6c84bae345b9147082b17371e3dd5d42775bddce91f885499017f4607fdaf39f", size = 2443250, upload-time = "2025-10-16T22:17:19.342Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/90/cd/b62bdeaa429758aee8de8b00ac0dd26593a9de93d302bff3d21439e9791d/uvloop-0.22.1-cp314-cp314-macosx_10_13_universal2.whl", hash = "sha256:3879b88423ec7e97cd4eba2a443aa26ed4e59b45e6b76aabf13fe2f27023a142", size = 1362067, upload-time = "2025-10-16T22:16:44.503Z" },
+    { url = "https://files.pythonhosted.org/packages/0d/f8/a132124dfda0777e489ca86732e85e69afcd1ff7686647000050ba670689/uvloop-0.22.1-cp314-cp314-macosx_10_13_x86_64.whl", hash = "sha256:4baa86acedf1d62115c1dc6ad1e17134476688f08c6efd8a2ab076e815665c74", size = 752423, upload-time = "2025-10-16T22:16:45.968Z" },
+    { url = "https://files.pythonhosted.org/packages/a3/94/94af78c156f88da4b3a733773ad5ba0b164393e357cc4bd0ab2e2677a7d6/uvloop-0.22.1-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:297c27d8003520596236bdb2335e6b3f649480bd09e00d1e3a99144b691d2a35", size = 4272437, upload-time = "2025-10-16T22:16:47.451Z" },
+    { url = "https://files.pythonhosted.org/packages/b5/35/60249e9fd07b32c665192cec7af29e06c7cd96fa1d08b84f012a56a0b38e/uvloop-0.22.1-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:c1955d5a1dd43198244d47664a5858082a3239766a839b2102a269aaff7a4e25", size = 4292101, upload-time = "2025-10-16T22:16:49.318Z" },
+    { url = "https://files.pythonhosted.org/packages/02/62/67d382dfcb25d0a98ce73c11ed1a6fba5037a1a1d533dcbb7cab033a2636/uvloop-0.22.1-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:b31dc2fccbd42adc73bc4e7cdbae4fc5086cf378979e53ca5d0301838c5682c6", size = 4114158, upload-time = "2025-10-16T22:16:50.517Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/7a/f1171b4a882a5d13c8b7576f348acfe6074d72eaf52cccef752f748d4a9f/uvloop-0.22.1-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:93f617675b2d03af4e72a5333ef89450dfaa5321303ede6e67ba9c9d26878079", size = 4177360, upload-time = "2025-10-16T22:16:52.646Z" },
+    { url = "https://files.pythonhosted.org/packages/79/7b/b01414f31546caf0919da80ad57cbfe24c56b151d12af68cee1b04922ca8/uvloop-0.22.1-cp314-cp314t-macosx_10_13_universal2.whl", hash = "sha256:37554f70528f60cad66945b885eb01f1bb514f132d92b6eeed1c90fd54ed6289", size = 1454790, upload-time = "2025-10-16T22:16:54.355Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/31/0bb232318dd838cad3fa8fb0c68c8b40e1145b32025581975e18b11fab40/uvloop-0.22.1-cp314-cp314t-macosx_10_13_x86_64.whl", hash = "sha256:b76324e2dc033a0b2f435f33eb88ff9913c156ef78e153fb210e03c13da746b3", size = 796783, upload-time = "2025-10-16T22:16:55.906Z" },
+    { url = "https://files.pythonhosted.org/packages/42/38/c9b09f3271a7a723a5de69f8e237ab8e7803183131bc57c890db0b6bb872/uvloop-0.22.1-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:badb4d8e58ee08dad957002027830d5c3b06aea446a6a3744483c2b3b745345c", size = 4647548, upload-time = "2025-10-16T22:16:57.008Z" },
+    { url = "https://files.pythonhosted.org/packages/c1/37/945b4ca0ac27e3dc4952642d4c900edd030b3da6c9634875af6e13ae80e5/uvloop-0.22.1-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:b91328c72635f6f9e0282e4a57da7470c7350ab1c9f48546c0f2866205349d21", size = 4467065, upload-time = "2025-10-16T22:16:58.206Z" },
+    { url = "https://files.pythonhosted.org/packages/97/cc/48d232f33d60e2e2e0b42f4e73455b146b76ebe216487e862700457fbf3c/uvloop-0.22.1-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:daf620c2995d193449393d6c62131b3fbd40a63bf7b307a1527856ace637fe88", size = 4328384, upload-time = "2025-10-16T22:16:59.36Z" },
+    { url = "https://files.pythonhosted.org/packages/e4/16/c1fd27e9549f3c4baf1dc9c20c456cd2f822dbf8de9f463824b0c0357e06/uvloop-0.22.1-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:6cde23eeda1a25c75b2e07d39970f3374105d5eafbaab2a4482be82f272d5a5e", size = 4296730, upload-time = "2025-10-16T22:17:00.744Z" },
+]
+
+[[package]]
+name = "watchfiles"
+version = "1.2.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "anyio" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/cd/41/5e1a4bb12aac5f1493fa1bdc11154eca3b258ca4eba65d39c473fe19d8e9/watchfiles-1.2.0.tar.gz", hash = "sha256:c995fba777f1ea992f090f9236e9284cf7a5d1a0130dd5a3d82c598cacd76838", size = 108252, upload-time = "2026-05-18T04:32:04.251Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/e7/54/a9c7ea9a82a4ac65e7004c0a03920b5cdd2f9c3b678757d9cd425aa51d53/watchfiles-1.2.0-cp314-cp314-macosx_10_12_x86_64.whl", hash = "sha256:b8c8358484d5fa12ef34f05b7f4168eaf1932f408725ff6d023c33ec17bd79d4", size = 400205, upload-time = "2026-05-18T04:32:05.153Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/5d/c9ab3534374a4a67450696905d6ef16a04405448b8dc52bd752ae50423d4/watchfiles-1.2.0-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:9f04b092229ad2c50126dd3c922c8822e51e605993764a33058d4a791ab42281", size = 392508, upload-time = "2026-05-18T04:30:54.849Z" },
+    { url = "https://files.pythonhosted.org/packages/26/ca/1ad30103535cf0cecd7b993e8d50edc5351b1820e38f2d22e3df58962feb/watchfiles-1.2.0-cp314-cp314-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:7a7ce236284f002a156f70add88efe5c70879cccbb658be0822c54b1306fc09d", size = 452448, upload-time = "2026-05-18T04:30:53.727Z" },
+    { url = "https://files.pythonhosted.org/packages/37/a1/ceee2cdf2afbd715fa07758d39c9859513eae411b23196f7fd039e5feedd/watchfiles-1.2.0-cp314-cp314-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:b9909cc2b48468b575eefa944919e1fe8a36c5849d5c7c168f80a8c1db69398e", size = 459605, upload-time = "2026-05-18T04:30:23.312Z" },
+    { url = "https://files.pythonhosted.org/packages/e8/f6/421e30fd1cb3907a84ed92ab3f1983e37ba2dca015e9a894a048418417a2/watchfiles-1.2.0-cp314-cp314-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:0a37faaed405c67e28e6be45a1fa4f206ef5a2860f27c237db9fa30704c38242", size = 490757, upload-time = "2026-05-18T04:30:47.358Z" },
+    { url = "https://files.pythonhosted.org/packages/41/b0/55ed1b97ed08be7bba6f9a541cac15f2a858e1d74d2b07b6da70a82aab00/watchfiles-1.2.0-cp314-cp314-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:9649193aa27bd9ff2e80ff29bfaa93085496c7a3a377592823cc58b77ee88add", size = 568672, upload-time = "2026-05-18T04:30:38.915Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/cf/d8ae8a80dd7bafab395ea7681c10237311bbf34d37704a8c744e7cf31fc7/watchfiles-1.2.0-cp314-cp314-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:4e4ff8e37f99cf1da89e255e07c9c4b37c214038c4283707bdec308cb1b0ea1f", size = 464197, upload-time = "2026-05-18T04:30:09.914Z" },
+    { url = "https://files.pythonhosted.org/packages/7c/8a/3076c496ca8dafe0e8cd03fcebdfc47be4b1174b4e5b24ff6e396e6b3af2/watchfiles-1.2.0-cp314-cp314-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:054dc20fd2e3132b4c3883b4a00d72fd6e1f56fdaf89fccd12e8057d74cd74d7", size = 453181, upload-time = "2026-05-18T04:30:14.829Z" },
+    { url = "https://files.pythonhosted.org/packages/e5/10/9745e17c98e7b8a86454df0a3c7b5686bd650383f1e9f26e4ebcbd6cc0c0/watchfiles-1.2.0-cp314-cp314-manylinux_2_31_riscv64.whl", hash = "sha256:e140ed30ebde76796b686e67c182cff10ea2fbab186fafd1560f74bb5a473a6e", size = 465109, upload-time = "2026-05-18T04:30:28.123Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/95/8ef4a95481d3e0cb52d62a06fa6e972e81424be2d9698b91a2fecca9904c/watchfiles-1.2.0-cp314-cp314-musllinux_1_1_aarch64.whl", hash = "sha256:bb7e52ecf68ba46d22df23467b87cffeb2146908aa523ebfe803019618cfda06", size = 630653, upload-time = "2026-05-18T04:31:49.304Z" },
+    { url = "https://files.pythonhosted.org/packages/fd/e4/3b3bf36b0f829b50c6ebcb8d031583863c59f923d6a6af3d485e470d0fac/watchfiles-1.2.0-cp314-cp314-musllinux_1_1_x86_64.whl", hash = "sha256:23282a321c8baf9b3a3c4afff673f9fe65eb7fdc2338d765ccad9d3d1916a5ba", size = 657838, upload-time = "2026-05-18T04:31:06.497Z" },
+    { url = "https://files.pythonhosted.org/packages/21/b1/6cbbb50c1f3002ab568777d44aa21206dfb8807a840990c4037523b51812/watchfiles-1.2.0-cp314-cp314-win32.whl", hash = "sha256:c0db965c5f79aa49fe672d297cf1febc5ad149b658594944f49a54a2b96270a7", size = 275108, upload-time = "2026-05-18T04:30:06.891Z" },
+    { url = "https://files.pythonhosted.org/packages/92/45/190ce6db8dcb4536682cf75d3889ff1a27182a58cb519d343cb6d9ea63d8/watchfiles-1.2.0-cp314-cp314-win_amd64.whl", hash = "sha256:71283b39fd17e5408eb123bd37aeecfd9d54c81fc184421943208aadb879d103", size = 288441, upload-time = "2026-05-18T04:32:12.901Z" },
+    { url = "https://files.pythonhosted.org/packages/74/0d/3eae1c2313ab08378431d907c3f8095ecca00f3eda33111cf4f0f2591799/watchfiles-1.2.0-cp314-cp314-win_arm64.whl", hash = "sha256:c5c19526f4e54a00f2666a6c0e9e40d582c09e865055ea7378bf0009aab857b3", size = 280684, upload-time = "2026-05-18T04:31:26.902Z" },
+    { url = "https://files.pythonhosted.org/packages/b1/75/fb64e6c25d6b5ca636d03df34ffb1c6e9873303e76d27967e045f8df088f/watchfiles-1.2.0-cp314-cp314t-macosx_10_12_x86_64.whl", hash = "sha256:d73a585accffa5ae39c17264c36ec3166d2fad7000c780f5ef83b2722afb9dd2", size = 398857, upload-time = "2026-05-18T04:32:17.108Z" },
+    { url = "https://files.pythonhosted.org/packages/73/4e/9f7adf01754cbf81843722ccfec169d8f26c69778281a302855cecd2ee08/watchfiles-1.2.0-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:ae99b14c5f21e026e0e9d96f40e07d8570ebee6cafd9d8fc318354606daa7a28", size = 392413, upload-time = "2026-05-18T04:31:07.911Z" },
+    { url = "https://files.pythonhosted.org/packages/47/c8/bec626bcc2d69f44b9acb24ce7d60ed7b16b73628eea747fcbd169d8edda/watchfiles-1.2.0-cp314-cp314t-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:4429f3b105524a10b72c3a819b091c495d2811d419c1e1e8df773a5a5974f831", size = 452409, upload-time = "2026-05-18T04:31:20.142Z" },
+    { url = "https://files.pythonhosted.org/packages/00/b7/b6362068e81e7c556d155a34c35d40ac3ef42d747b06d7f6e5bf58e359c2/watchfiles-1.2.0-cp314-cp314t-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:43d818978d06062d9b22c4fab2ebe44cf5213d42dc8e62bda8c2760cfa2eeb33", size = 458827, upload-time = "2026-05-18T04:32:06.219Z" },
+    { url = "https://files.pythonhosted.org/packages/67/f8/9a813fa42afb1e0b4625e75f0479826644d3ee8dc287e093799bc01f390c/watchfiles-1.2.0-cp314-cp314t-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:b9f732dc58b2dbe69e464ccf8fff7a03b0dd0be439da4c0720d3558527d3d6b4", size = 490104, upload-time = "2026-05-18T04:31:56.034Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/bf/27dfb6094ca4c9aad21298b5525b6c53cb36121ee454331d05161e58d130/watchfiles-1.2.0-cp314-cp314t-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:8f200104103feb097de4cab8fe4f5dd18a2026934c7dea98c55a2f5fd6d5a33b", size = 571360, upload-time = "2026-05-18T04:31:57.133Z" },
+    { url = "https://files.pythonhosted.org/packages/fb/39/44a096d67270ea93df91d33877dbe91fbda3aa4f8ec2edf799d93eda8736/watchfiles-1.2.0-cp314-cp314t-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:63ac26eefbf4af1741247d6fb68b11c49a25b2f7413fbd318a83a12aaa9cf666", size = 464644, upload-time = "2026-05-18T04:30:57.33Z" },
+    { url = "https://files.pythonhosted.org/packages/0e/80/c7472203bad6268e3ef1ad260739704847898938ad7ea8b63a5131f46b50/watchfiles-1.2.0-cp314-cp314t-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:0c4997d4e4a55f0d02b6cde327322daf3a0400e5df6c6b15948994bf72497925", size = 454771, upload-time = "2026-05-18T04:30:48.736Z" },
+    { url = "https://files.pythonhosted.org/packages/51/cf/3b10b268b4b7f0fc26e9debb5eef1998b515887840f444cd3ec80c688755/watchfiles-1.2.0-cp314-cp314t-manylinux_2_31_riscv64.whl", hash = "sha256:4c887eba18b7945ac73067a8b4a66f21cd46c2539b2bc68588f7be6c7eb6d26b", size = 463494, upload-time = "2026-05-18T04:31:33.826Z" },
+    { url = "https://files.pythonhosted.org/packages/3d/3e/a4302545cd589262a0dc7d140e86f7688eba3f9c72776c27f7e23b8864c4/watchfiles-1.2.0-cp314-cp314t-musllinux_1_1_aarch64.whl", hash = "sha256:3416ff151bb6b5a8d8d11664974fbef4d9305b9b2957839ab5a270468fd8df30", size = 629383, upload-time = "2026-05-18T04:31:15.596Z" },
+    { url = "https://files.pythonhosted.org/packages/db/99/d5649df0a9a410d45b7c882304d0b790903ac9b6e8f2cfd12114e0c6b9f2/watchfiles-1.2.0-cp314-cp314t-musllinux_1_1_x86_64.whl", hash = "sha256:0e831a271c035d89789cffc386b6aa1375f39f1cd25eb7ca0997e4970d152fc5", size = 656093, upload-time = "2026-05-18T04:31:58.707Z" },
+    { url = "https://files.pythonhosted.org/packages/92/b9/362702539275019a54dd2e94511b31a9b89c5f9e6a21966de7eb692549fc/watchfiles-1.2.0-cp315-cp315-macosx_10_12_x86_64.whl", hash = "sha256:37a6721cdf3f65dbb13aa9503510ccb4451603ac837e44d265d7992a597e1374", size = 400109, upload-time = "2026-05-18T04:31:16.879Z" },
+    { url = "https://files.pythonhosted.org/packages/8f/75/71d5ba62db781e5587bded1d944c675374bc4aa37ff33d5018d98e8b6538/watchfiles-1.2.0-cp315-cp315-macosx_11_0_arm64.whl", hash = "sha256:2b37d10b5a63bd4d87e18472d80fa525bd670586fae62e5dd580452764879b65", size = 392167, upload-time = "2026-05-18T04:31:28.058Z" },
+    { url = "https://files.pythonhosted.org/packages/3c/01/c66dd95d0423fe30d31820e2d1d5bda773764131bbb6ac0cb1cf303ac328/watchfiles-1.2.0-cp315-cp315-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:0a105bc2283f67e8fbec74253ec2d94925de92ed72c0393f1206bf326b7b7b69", size = 452372, upload-time = "2026-05-18T04:31:00.836Z" },
+    { url = "https://files.pythonhosted.org/packages/91/15/2fe99557e72f85627c6a8eed50d889e8d101623e060a22ad75b875cb932d/watchfiles-1.2.0-cp315-cp315-manylinux_2_17_armv7l.manylinux2014_armv7l.whl", hash = "sha256:5327989a465505f05cfe06f04fa9d0c2fd5432bb243e10e6f012b1bdca3c8579", size = 459596, upload-time = "2026-05-18T04:31:34.96Z" },
+    { url = "https://files.pythonhosted.org/packages/ed/23/d4acfa0023367428ed48351b3b9b267893037b6cadae55620c61c24bcfd4/watchfiles-1.2.0-cp315-cp315-manylinux_2_17_i686.manylinux2014_i686.whl", hash = "sha256:ecb47f183a8025b2aa18b546725c3657e542112ae9c0613a2af79b4fa8d04ad7", size = 490869, upload-time = "2026-05-18T04:31:59.923Z" },
+    { url = "https://files.pythonhosted.org/packages/a4/5f/3164cbdce06c9fb95c4f7b9e2f9760b5e2797af43a9ecc317ef42a23a278/watchfiles-1.2.0-cp315-cp315-manylinux_2_17_ppc64le.manylinux2014_ppc64le.whl", hash = "sha256:8520a4ab0e37f770afc34459c4f8f7019e153f9124dc101c15538365875d1ab2", size = 571641, upload-time = "2026-05-18T04:32:00.948Z" },
+    { url = "https://files.pythonhosted.org/packages/41/e6/85d3731c55e65cd7690f3f803d24c139588aaf863e4bf2148fe7a7fa1a19/watchfiles-1.2.0-cp315-cp315-manylinux_2_17_s390x.manylinux2014_s390x.whl", hash = "sha256:71cd71740ed2c15211ebb237ced4e39a1cdf6f80566e5fe95428da1626f4fde6", size = 464444, upload-time = "2026-05-18T04:30:34.298Z" },
+    { url = "https://files.pythonhosted.org/packages/f4/7d/562641012b8b09872742c3b8adf9629ec479fd78f8d68ae4a0c13da8add6/watchfiles-1.2.0-cp315-cp315-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:f88af53d6ddaf72179ef613ddc905e6f4785f712b49b80b3bef9f3525e6194b4", size = 453593, upload-time = "2026-05-18T04:31:23.464Z" },
+    { url = "https://files.pythonhosted.org/packages/56/fe/cb8ef3d6f929d14158fdaaad9925985b7310abc9384dcd4d82dd0016fb59/watchfiles-1.2.0-cp315-cp315-manylinux_2_31_riscv64.whl", hash = "sha256:cee9d5efd929efdac5f7e58f72b3376f676b64050a91c5b99a7094c5b2317488", size = 465096, upload-time = "2026-05-18T04:31:30.384Z" },
+    { url = "https://files.pythonhosted.org/packages/25/91/80908e835e100527a9267147b08c0eee1fa6ab0ffec15edc04d1d44885f7/watchfiles-1.2.0-cp315-cp315-musllinux_1_1_aarch64.whl", hash = "sha256:b718bf356bbc15e559bd8ef41782b573b8ae0e3f177ab244b440568d7ea02cfb", size = 630638, upload-time = "2026-05-18T04:30:49.89Z" },
+    { url = "https://files.pythonhosted.org/packages/46/4b/95ab2f256bb4af3cb2eb23b9317bda984ee6e0f11733a5c004a6c95b06e3/watchfiles-1.2.0-cp315-cp315-musllinux_1_1_x86_64.whl", hash = "sha256:922c0e019fe68b3ae392965a766b02a71ba1168c932cebc3733cd52c5fe5b377", size = 657684, upload-time = "2026-05-18T04:31:32.027Z" },
+]
+
+[[package]]
+name = "wcwidth"
+version = "0.8.3"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/36/57/ed58088fafdf4c55a0ad6bde846502567645424d7ebf325230b9237f4085/wcwidth-0.8.3.tar.gz", hash = "sha256:d128512515fbf4612e0ff21fd6380399210318b7b54a9af59dff8454cf9730eb", size = 1458450, upload-time = "2026-08-28T18:10:06.875Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c4/0e/57f6bb3024a597b2e8ec4aee710ffe62ddc95af2e2bb1ee7a7abdc22c68c/wcwidth-0.8.3-py3-none-any.whl", hash = "sha256:d5b73dba6158a595ec9370350e7f2637bcac8d6c5e4fde34f30fcffb6103a5e4", size = 331669, upload-time = "2026-08-28T18:10:04.909Z" },
+]
+
+[[package]]
+name = "websockets"
+version = "15.0.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/21/e6/26d09fab466b7ca9c7737474c52be4f76a40301b08362eb2dbc19dcc16c1/websockets-15.0.1.tar.gz", hash = "sha256:82544de02076bafba038ce055ee6412d68da13ab47f0c60cab827346de828dee", size = 177016, upload-time = "2025-03-05T20:03:41.606Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/fa/a8/5b41e0da817d64113292ab1f8247140aac61cbf6cfd085d6a0fa77f4984f/websockets-15.0.1-py3-none-any.whl", hash = "sha256:f7a866fbc1e97b5c617ee4116daaa09b722101d4a3c170c787450ba409f9736f", size = 169743, upload-time = "2025-03-05T20:03:39.41Z" },
+]
+
+[[package]]
+name = "yarl"
+version = "1.24.5"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "idna" },
+    { name = "multidict" },
+    { name = "propcache" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/31/33/ebe9e3d1f86c7a0b51094c0a146392045ca1631d2664889539dec8088a33/yarl-1.24.5.tar.gz", hash = "sha256:e81b83143bee16329c23db3c1b2d82b29892fcbcb849186d2f6e98a5abe9a57f", size = 228679, upload-time = "2026-07-20T02:07:45.435Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/a9/08/5f3085fef9564217074db9dd8573de1795bc82cde61a7ad10b6a7234a569/yarl-1.24.5-cp314-cp314-macosx_10_15_universal2.whl", hash = "sha256:2729fcfc4f6a596fb0c50f32090400aa9367774ac296a00387e65098c0befa76", size = 135680, upload-time = "2026-07-20T02:06:33.273Z" },
+    { url = "https://files.pythonhosted.org/packages/98/35/ba9436e579bd48a8801f2021d842d9ab4994c26e4c7dd3a4c1f1bcb57a9e/yarl-1.24.5-cp314-cp314-macosx_10_15_x86_64.whl", hash = "sha256:ff330d3c30db4eb6b01d79e29d2d0b407a7ecad39cfd9ec993ece57396a2ec0d", size = 97395, upload-time = "2026-07-20T02:06:35.259Z" },
+    { url = "https://files.pythonhosted.org/packages/18/a9/a07f76f3c44e02b25cc743af5ef93eef27f7013eadca770451b6a6ccb5db/yarl-1.24.5-cp314-cp314-macosx_11_0_arm64.whl", hash = "sha256:e42d75862735da90e7fc5a7b23db0c976f737113a54b3c9777a9b665e9cbff75", size = 97223, upload-time = "2026-07-20T02:06:37.216Z" },
+    { url = "https://files.pythonhosted.org/packages/77/f7/a9a1d6fa7dd9e388f95b30f6ad3ec4e285f6c8f61f44ce16070c3fcfe414/yarl-1.24.5-cp314-cp314-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:a3732e66413163e72508da9eff9ce9d2846fde51fae45d3605393d3e6cd303e9", size = 108777, upload-time = "2026-07-20T02:06:39.292Z" },
+    { url = "https://files.pythonhosted.org/packages/2f/44/e0b86c302471fabd6f02808ecf2ac52b8412b624787849d4bf2cdb466f6f/yarl-1.24.5-cp314-cp314-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:5b8ee53be440a0cffc991a27be3057e0530122548dbe7c0892df08822fce5ede", size = 103119, upload-time = "2026-07-20T02:06:41.456Z" },
+    { url = "https://files.pythonhosted.org/packages/d1/16/9c16d180bf8faaf223225eb50e1245870ff1ae0e302a27153988e65c51fd/yarl-1.24.5-cp314-cp314-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:af3aefa655adb5869491fa907e652290386800ae99cc50095cba71e2c6aefdca", size = 116471, upload-time = "2026-07-20T02:06:43.696Z" },
+    { url = "https://files.pythonhosted.org/packages/d2/8d/b219b9df28a02ce95cfbdd41d2f7caa5669d0ff979c1c9975697145e33c5/yarl-1.24.5-cp314-cp314-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:2120b96872df4a117cde97d270bac96aea7cc52205d305cf4611df694a487027", size = 115974, upload-time = "2026-07-20T02:06:45.874Z" },
+    { url = "https://files.pythonhosted.org/packages/9b/e8/f20557aca240d88e69850ad1ee91756821d094bb1310565c04d25c6682a2/yarl-1.24.5-cp314-cp314-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:66410eb6345d467151934b49bfa70fb32f5b35a6140baa40ad97d6436abea2e9", size = 110830, upload-time = "2026-07-20T02:06:47.852Z" },
+    { url = "https://files.pythonhosted.org/packages/db/18/199b85109a53eeca64ee19c9cca228287e8e4ab0cc1a09b28f530e65cce0/yarl-1.24.5-cp314-cp314-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:4af7b7e1be0a69bee8210735fe6dcfc38879adfac6d62e789d53ba432d1ffa41", size = 110054, upload-time = "2026-07-20T02:06:49.84Z" },
+    { url = "https://files.pythonhosted.org/packages/aa/2f/ed28147f8cd7f48c49367c90713b30a555284b6105a6a56f3a05568da795/yarl-1.24.5-cp314-cp314-musllinux_1_2_aarch64.whl", hash = "sha256:fa139875ff98ab97da323cfadfaff08900d1ad42f1b5087b0b812a55c5a06373", size = 108312, upload-time = "2026-07-20T02:06:51.835Z" },
+    { url = "https://files.pythonhosted.org/packages/c5/c5/55e16ae0a5c227cea8df1c6871ba57d614a34243146c05729caf2a1bd9c5/yarl-1.24.5-cp314-cp314-musllinux_1_2_armv7l.whl", hash = "sha256:0055afc45e864b92729ac7600e2d102c17bef060647e74bca75fa84d66b9ff36", size = 103662, upload-time = "2026-07-20T02:06:54.061Z" },
+    { url = "https://files.pythonhosted.org/packages/8d/ea/dbd7c2caec459c9a426f18b02688ecbfb58620d0f6a3422d24769fbaf8ab/yarl-1.24.5-cp314-cp314-musllinux_1_2_ppc64le.whl", hash = "sha256:f0e466ed7511fe9d459a819edbc6c2585c0b6eabde9fa8a8947552468a7a6ef0", size = 116090, upload-time = "2026-07-20T02:06:56.015Z" },
+    { url = "https://files.pythonhosted.org/packages/06/84/39ce4ce3059e07fece5fbdbee8c4053406af9aca911ce9fa5f8548aab6af/yarl-1.24.5-cp314-cp314-musllinux_1_2_riscv64.whl", hash = "sha256:f141474e85b7e54998ec5180530a7cda99ab29e282fa50e0756d89981a9b43c5", size = 109523, upload-time = "2026-07-20T02:06:57.926Z" },
+    { url = "https://files.pythonhosted.org/packages/a9/8b/71ff44137b405c64a7788075669c24010019f57a7464b78c3a6cbee539d9/yarl-1.24.5-cp314-cp314-musllinux_1_2_s390x.whl", hash = "sha256:e2935f8c39e3b03e83519292d78f075189978f3f4adc15a78144c7c8e2a1cba5", size = 116084, upload-time = "2026-07-20T02:06:59.868Z" },
+    { url = "https://files.pythonhosted.org/packages/62/c0/423078fdd4042e1862c11f0ffd977a0ffa393783c12bee94685923bc189e/yarl-1.24.5-cp314-cp314-musllinux_1_2_x86_64.whl", hash = "sha256:9d1216a7f6f77836617dba35687c5b78a4170afc3c3f18fc788f785ba26565c4", size = 111006, upload-time = "2026-07-20T02:07:01.907Z" },
+    { url = "https://files.pythonhosted.org/packages/cf/52/6daa2ee9d95e5c98b8128f8df91eb692eb423ab274b8cf08db52152fad26/yarl-1.24.5-cp314-cp314-win_amd64.whl", hash = "sha256:5ba4f78df2bcc19f764a4b26a8a4f5049c110090ad5825993aacb052bf8003ad", size = 99215, upload-time = "2026-07-20T02:07:03.852Z" },
+    { url = "https://files.pythonhosted.org/packages/ec/0e/464a847d7359e0da75dd9fc5c1d1aa35d0159ea31e5f8e66a3c1c29ff3d0/yarl-1.24.5-cp314-cp314-win_arm64.whl", hash = "sha256:9e4e16c73d717c5cf27626c524d0a2e261ad20e46932b2670f64ad5dde23e26f", size = 94566, upload-time = "2026-07-20T02:07:06.074Z" },
+    { url = "https://files.pythonhosted.org/packages/e2/55/e03acc4446772660bc335e86e41ef31e4d0d838fd641531a11a5ee33b493/yarl-1.24.5-cp314-cp314t-macosx_10_15_universal2.whl", hash = "sha256:e1ae548a9d901adca07899a4147a7c826bbcc06239d3ce9a59f57886a28a4c88", size = 142533, upload-time = "2026-07-20T02:07:08.284Z" },
+    { url = "https://files.pythonhosted.org/packages/ae/71/4acd3a1fc7cf14345cdb302665ecd2097f62c365b4f14ca17d4f37775cf9/yarl-1.24.5-cp314-cp314t-macosx_10_15_x86_64.whl", hash = "sha256:ff405d91509d88e8d44129cd87b18d70acd1f0c1aeabd7bc3c46792b1fe2acba", size = 100776, upload-time = "2026-07-20T02:07:10.197Z" },
+    { url = "https://files.pythonhosted.org/packages/ff/0b/cfb76b7fe99686db264bff829779a539d923e7564ffd7ef18da6c54c3774/yarl-1.24.5-cp314-cp314t-macosx_11_0_arm64.whl", hash = "sha256:47e98aab9d8d82ff682e7b0b5dded33bf138a32b817fcf7fa3b27b2d7c412928", size = 100913, upload-time = "2026-07-20T02:07:12.357Z" },
+    { url = "https://files.pythonhosted.org/packages/8b/3f/7116e782992abbd4fb6948488aec72078895e929a23078290739e8396fce/yarl-1.24.5-cp314-cp314t-manylinux2014_aarch64.manylinux_2_17_aarch64.manylinux_2_28_aarch64.whl", hash = "sha256:f0a658a6d3fafee5c6f63c58f3e785c8c43c93fbc02bf9f2b6663f8185e0971f", size = 106507, upload-time = "2026-07-20T02:07:14.173Z" },
+    { url = "https://files.pythonhosted.org/packages/33/90/d4d2d73ee78229cc889872eb8e085d8f5c6f51abdb178409fd9b23cf74fd/yarl-1.24.5-cp314-cp314t-manylinux2014_armv7l.manylinux_2_17_armv7l.manylinux_2_31_armv7l.whl", hash = "sha256:4377407001ca3c057773f44d8ddd6358fa5f691407c1ba92210bd3cf8d9e4c95", size = 99219, upload-time = "2026-07-20T02:07:16.019Z" },
+    { url = "https://files.pythonhosted.org/packages/3e/fa/a6df1a9bccd644eec00abee0dff4277416222cec435330fd1f2858523ec1/yarl-1.24.5-cp314-cp314t-manylinux2014_ppc64le.manylinux_2_17_ppc64le.manylinux_2_28_ppc64le.whl", hash = "sha256:7c0494a31a1ac5461a226e7947a9c9b78c44e1dc7185164fa7e9651557a5d9bc", size = 111804, upload-time = "2026-07-20T02:07:18.141Z" },
+    { url = "https://files.pythonhosted.org/packages/8a/9e/7b2a1f4bcc20e9447156dd2b1c4d01f70d9df0759025ee7d09a84ffae134/yarl-1.24.5-cp314-cp314t-manylinux2014_s390x.manylinux_2_17_s390x.manylinux_2_28_s390x.whl", hash = "sha256:a7cff474ab7cd149765bb784cf6d78b32e18e20473fb7bda860bce98ab58e9da", size = 110943, upload-time = "2026-07-20T02:07:20.06Z" },
+    { url = "https://files.pythonhosted.org/packages/08/ff/22c92affb0f9b623ca753d27d968b5625b868f12c6378d049d55ae247643/yarl-1.24.5-cp314-cp314t-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl", hash = "sha256:cbb833ccacdb5519eff9b8b71ee618cc2801c878e77e288775d77c3a2ced858a", size = 108251, upload-time = "2026-07-20T02:07:22.217Z" },
+    { url = "https://files.pythonhosted.org/packages/45/44/5769b96298c1e195fb412997b6090af2a84105cf59c17613558a2d011d1f/yarl-1.24.5-cp314-cp314t-manylinux_2_31_riscv64.manylinux_2_39_riscv64.whl", hash = "sha256:82f75e05912e84b7a0fe57075d9c59de3cb352b928330f2eb69b2e1f54c3e1f0", size = 106025, upload-time = "2026-07-20T02:07:24.083Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/40/009e8e791fd9762c0e1567e69248acb4f49064597e1680874c16dd8bb798/yarl-1.24.5-cp314-cp314t-musllinux_1_2_aarch64.whl", hash = "sha256:16a2f5010280020e90f5330257e6944bc33e73593b136cc5a241e6c1dc292498", size = 106573, upload-time = "2026-07-20T02:07:26.248Z" },
+    { url = "https://files.pythonhosted.org/packages/20/c6/b7480578f8a0a80946f36ad6df547ecec704f9ba69d2de60f8aa6f1c1cbf/yarl-1.24.5-cp314-cp314t-musllinux_1_2_armv7l.whl", hash = "sha256:ffcd54362564dc1a30fb74d8b8a6e5a6b11ebd5e27266adc3b7427a21a6c9104", size = 100751, upload-time = "2026-07-20T02:07:28.098Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/27/4476f3360b91a48c5cf125e91f59a3bd35299d84a431a258d57f5977bb11/yarl-1.24.5-cp314-cp314t-musllinux_1_2_ppc64le.whl", hash = "sha256:0465ec8cedc2349b97a6b595ace64084a50c6e839eca40aa0626f38b8350e331", size = 111643, upload-time = "2026-07-20T02:07:30.88Z" },
+    { url = "https://files.pythonhosted.org/packages/4c/4b/5cdd3e5ee944e8af31e52f6cd3d3af5fd7b937e036ccbbba2c9ffebede95/yarl-1.24.5-cp314-cp314t-musllinux_1_2_riscv64.whl", hash = "sha256:4db9aecb141cb7a5447171b57aa1ed3a8fee06af40b992ffc31206c0b0121550", size = 106312, upload-time = "2026-07-20T02:07:33.06Z" },
+    { url = "https://files.pythonhosted.org/packages/18/86/f406b0c2a6f99575de2da671ef47aa06f89a5be83a27a46971c3b86cecdb/yarl-1.24.5-cp314-cp314t-musllinux_1_2_s390x.whl", hash = "sha256:f540c013589084679a6c7fac07096b10159737918174f5dfc5e11bf5bca4dfe6", size = 110379, upload-time = "2026-07-20T02:07:35.155Z" },
+    { url = "https://files.pythonhosted.org/packages/f0/6c/9f3adfbd3b30b4fa0f7ccb3a83eba2c1152d3fff554d535e640ba0f7ba2b/yarl-1.24.5-cp314-cp314t-musllinux_1_2_x86_64.whl", hash = "sha256:a61834fb15d81322d872eaafd333838ae7c9cea84067f232656f75965933d047", size = 108497, upload-time = "2026-07-20T02:07:37.35Z" },
+    { url = "https://files.pythonhosted.org/packages/dd/37/91eb2e5ca883a529c1b390348a74cd9fc0512171727f547ce70bfe02be5c/yarl-1.24.5-cp314-cp314t-win_amd64.whl", hash = "sha256:5c88e5815a49d289e599f3513aa7fde0bc2092ff188f99c940f007f90f53d104", size = 102450, upload-time = "2026-07-20T02:07:39.578Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/f4/ed5c402ac8fde4403ed3366c2716bfddc8a6677ebd59f3d62772cc7fe468/yarl-1.24.5-cp314-cp314t-win_arm64.whl", hash = "sha256:cf139c02f5f23ef6532040a30ff662c00a318c952334f211046b8e60b7f17688", size = 97222, upload-time = "2026-07-20T02:07:41.55Z" },
+    { url = "https://files.pythonhosted.org/packages/61/02/962c1cbfc401a30c1d034dc67ff395f64b52302c6d62de556c1fca99acc0/yarl-1.24.5-py3-none-any.whl", hash = "sha256:a33700d13d9b7d84fd10947b09ff69fb9a792e519c8cb9764a3ca70baa6c23a7", size = 58612, upload-time = "2026-07-20T02:07:43.461Z" },
+]
+
+[[package]]
+name = "zeocore"
+version = "0.9.0"
+source = { editable = "." }
+dependencies = [
+    { name = "httpx" },
+    { name = "jinja2" },
+    { name = "pydantic", extra = ["email"] },
+    { name = "python-dotenv" },
+    { name = "pyyaml" },
+    { name = "rich" },
+    { name = "tqdm" },
+]
+
+[package.optional-dependencies]
+all = [
+    { name = "anthropic" },
+    { name = "beautifulsoup4" },
+    { name = "ffmpeg-zeo" },
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "ipykernel" },
+    { name = "jupytext" },
+    { name = "nbclient" },
+    { name = "nbformat" },
+    { name = "notion-client" },
+    { name = "openai" },
+    { name = "platformdirs" },
+    { name = "psutil" },
+    { name = "pypandoc" },
+    { name = "requests" },
+    { name = "supabase" },
+    { name = "tiktoken" },
+]
+bluesky = [
+    { name = "platformdirs" },
+    { name = "requests" },
+]
+calendar = [
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "platformdirs" },
+]
+dev = [
+    { name = "black" },
+    { name = "build" },
+    { name = "hatchling" },
+    { name = "hypothesis" },
+    { name = "isort" },
+    { name = "mypy" },
+    { name = "pytest" },
+    { name = "pytest-cov" },
+    { name = "python-docx" },
+    { name = "ruff" },
+    { name = "types-pyyaml" },
+]
+docs = [
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "platformdirs" },
+]
+drive = [
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "platformdirs" },
+]
+ffmpeg = [
+    { name = "ffmpeg-zeo" },
+]
+github = [
+    { name = "requests" },
+]
+gmail = [
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "platformdirs" },
+]
+google = [
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "platformdirs" },
+]
+http = [
+    { name = "fastapi" },
+    { name = "pydantic" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+http-dev = [
+    { name = "fastapi" },
+    { name = "pydantic" },
+    { name = "pytest-asyncio" },
+    { name = "uvicorn", extra = ["standard"] },
+]
+jupytext = [
+    { name = "jupytext" },
+    { name = "nbformat" },
+]
+lint = [
+    { name = "import-linter" },
+]
+llms = [
+    { name = "anthropic" },
+    { name = "openai" },
+    { name = "tiktoken" },
+]
+mcp = [
+    { name = "mcp" },
+]
+mcp-dev = [
+    { name = "mcp" },
+    { name = "pytest-asyncio" },
+]
+notebook = [
+    { name = "ipykernel" },
+    { name = "nbclient" },
+    { name = "psutil" },
+]
+notion = [
+    { name = "notion-client" },
+]
+pandoc = [
+    { name = "beautifulsoup4" },
+    { name = "pypandoc" },
+]
+sheets = [
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "platformdirs" },
+]
+slides = [
+    { name = "google-api-python-client" },
+    { name = "google-auth-httplib2" },
+    { name = "google-auth-oauthlib" },
+    { name = "platformdirs" },
+]
+supabase = [
+    { name = "supabase" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "anthropic", marker = "extra == 'all'" },
+    { name = "anthropic", marker = "extra == 'llms'" },
+    { name = "beautifulsoup4", marker = "extra == 'all'" },
+    { name = "beautifulsoup4", marker = "extra == 'pandoc'" },
+    { name = "black", marker = "extra == 'dev'", specifier = ">=23.0.0" },
+    { name = "build", marker = "extra == 'dev'", specifier = ">=1.0.0" },
+    { name = "fastapi", marker = "extra == 'http'", specifier = ">=0.112" },
+    { name = "fastapi", marker = "extra == 'http-dev'", specifier = ">=0.112" },
+    { name = "ffmpeg-zeo", marker = "extra == 'all'", specifier = ">=0.1.0" },
+    { name = "ffmpeg-zeo", marker = "extra == 'ffmpeg'", specifier = ">=0.1.0" },
+    { name = "google-api-python-client", marker = "extra == 'all'", specifier = ">=2.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'calendar'", specifier = ">=2.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'docs'", specifier = ">=2.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'drive'", specifier = ">=2.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'gmail'", specifier = ">=2.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'google'", specifier = ">=2.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'sheets'", specifier = ">=2.0.0" },
+    { name = "google-api-python-client", marker = "extra == 'slides'", specifier = ">=2.0.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'all'", specifier = ">=0.1.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'calendar'", specifier = ">=0.1.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'docs'", specifier = ">=0.1.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'drive'", specifier = ">=0.1.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'gmail'", specifier = ">=0.1.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'google'", specifier = ">=0.1.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'sheets'", specifier = ">=0.1.0" },
+    { name = "google-auth-httplib2", marker = "extra == 'slides'", specifier = ">=0.1.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'all'", specifier = ">=0.4.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'calendar'", specifier = ">=0.4.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'docs'", specifier = ">=0.4.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'drive'", specifier = ">=0.4.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'gmail'", specifier = ">=0.4.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'google'", specifier = ">=0.4.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'sheets'", specifier = ">=0.4.0" },
+    { name = "google-auth-oauthlib", marker = "extra == 'slides'", specifier = ">=0.4.0" },
+    { name = "hatchling", marker = "extra == 'dev'" },
+    { name = "httpx", specifier = ">=0.27" },
+    { name = "hypothesis", marker = "extra == 'dev'" },
+    { name = "import-linter", marker = "extra == 'lint'", specifier = ">=2.5" },
+    { name = "ipykernel", marker = "extra == 'all'", specifier = ">=7.3,<8" },
+    { name = "ipykernel", marker = "extra == 'notebook'", specifier = ">=7.3,<8" },
+    { name = "isort", marker = "extra == 'dev'" },
+    { name = "jinja2" },
+    { name = "jupytext", marker = "extra == 'all'", specifier = ">=1.16.0" },
+    { name = "jupytext", marker = "extra == 'jupytext'", specifier = ">=1.16.0" },
+    { name = "mcp", marker = "extra == 'mcp'", specifier = ">=2.0.0,<3" },
+    { name = "mcp", marker = "extra == 'mcp-dev'", specifier = ">=2.0.0,<3" },
+    { name = "mypy", marker = "extra == 'dev'", specifier = ">=1.8.0" },
+    { name = "nbclient", marker = "extra == 'all'", specifier = ">=0.11,<0.12" },
+    { name = "nbclient", marker = "extra == 'notebook'", specifier = ">=0.11,<0.12" },
+    { name = "nbformat", marker = "extra == 'all'", specifier = ">=5.10.0" },
+    { name = "nbformat", marker = "extra == 'jupytext'", specifier = ">=5.10.0" },
+    { name = "notion-client", marker = "extra == 'all'", specifier = ">=3.1.0" },
+    { name = "notion-client", marker = "extra == 'notion'", specifier = ">=3.1.0" },
+    { name = "openai", marker = "extra == 'all'" },
+    { name = "openai", marker = "extra == 'llms'" },
+    { name = "platformdirs", marker = "extra == 'all'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'bluesky'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'calendar'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'docs'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'drive'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'gmail'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'google'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'sheets'", specifier = ">=4.0.0" },
+    { name = "platformdirs", marker = "extra == 'slides'", specifier = ">=4.0.0" },
+    { name = "psutil", marker = "extra == 'all'", specifier = ">=7.2,<8" },
+    { name = "psutil", marker = "extra == 'notebook'", specifier = ">=7.2,<8" },
+    { name = "pydantic", specifier = ">=2.6.0" },
+    { name = "pydantic", marker = "extra == 'http'", specifier = ">=2" },
+    { name = "pydantic", marker = "extra == 'http-dev'", specifier = ">=2" },
+    { name = "pydantic", extras = ["email"] },
+    { name = "pypandoc", marker = "extra == 'all'" },
+    { name = "pypandoc", marker = "extra == 'pandoc'" },
+    { name = "pytest", marker = "extra == 'dev'", specifier = ">=7.0.0" },
+    { name = "pytest-asyncio", marker = "extra == 'http-dev'", specifier = ">=0.21" },
+    { name = "pytest-asyncio", marker = "extra == 'mcp-dev'", specifier = ">=0.21" },
+    { name = "pytest-cov", marker = "extra == 'dev'", specifier = ">=4.1.0" },
+    { name = "python-docx", marker = "extra == 'dev'" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
+    { name = "pyyaml", specifier = ">=6.0.1" },
+    { name = "requests", marker = "extra == 'all'" },
+    { name = "requests", marker = "extra == 'bluesky'" },
+    { name = "requests", marker = "extra == 'github'" },
+    { name = "rich", specifier = ">=13.6.0" },
+    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.2.0" },
+    { name = "supabase", marker = "extra == 'all'", specifier = ">=2.31.0,<3" },
+    { name = "supabase", marker = "extra == 'supabase'", specifier = ">=2.31.0,<3" },
+    { name = "tiktoken", marker = "extra == 'all'" },
+    { name = "tiktoken", marker = "extra == 'llms'" },
+    { name = "tqdm" },
+    { name = "types-pyyaml", marker = "extra == 'dev'" },
+    { name = "uvicorn", extras = ["standard"], marker = "extra == 'http'", specifier = ">=0.30" },
+    { name = "uvicorn", extras = ["standard"], marker = "extra == 'http-dev'", specifier = ">=0.30" },
+]
+provides-extras = ["http", "http-dev", "mcp", "mcp-dev", "dev", "lint", "gmail", "notion", "supabase", "google", "docs", "sheets", "slides", "drive", "calendar", "pandoc", "llms", "github", "bluesky", "ffmpeg", "jupytext", "notebook", "all"]
+````````
+
+## Source-of-truth and remaining evidence
+
+The source and factual receipts above are principal-supplied evidence for review. They do not constitute elder approval. Subsequent protected merges and a supported package release are external operator actions. ZeoTutorial adoption, final publication, learner graders, classroom effectiveness and site acceptance remain deferred under the explicit book-first direction. The governance SOW chain records each decision and failure repair; no baseline silent-success behavior has been relabeled safe.
