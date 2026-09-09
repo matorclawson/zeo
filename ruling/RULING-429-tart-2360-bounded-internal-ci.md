@@ -9,7 +9,7 @@ requested_by: "operator directive 2026-09-09 that every ZEO-installed repository
 created: 2026-09-09
 updated: 2026-09-09
 landing_commit: self
-binds: [runtime-fleet-ci, operator-runtime-restoration]
+binds: [operator-runtime-restoration]
 binds-class: stream
 genre: ruling
 conformance: "No install occurs except by the pinned-digest path in s4.1; no image is pulled except sha256:e2ebdfc4d354b336fe00d729c11a8136a019b8046f41cc183a2fe51b85d18f49; no VM is started before the s4.4 measure-then-cap gate has run and reported; and no VM is configured with a host mount, a forge credential, a Keychain entry or an App private key."
@@ -253,6 +253,16 @@ acceptance"* binds hardest exactly here.
   A/A-diagnose). `zeo mint` was never stuck: it walks all 647 remote refs with one
   `git ls-tree` each, took ~6 minutes, and exited cleanly with `nnn=429; homes=6;
   seen=371`.
+- **The pre-push gate corrected this ruling's own `binds:` and it was right to.**
+  It was first filed binding `[runtime-fleet-ci, operator-runtime-restoration]`;
+  `zeo --commit-check` refused the push because no directory on this branch
+  declares `runtime-fleet-ci` — that stream is mid-flight and has not yet filed
+  its first SOW. The gate exposed a substantive error, not a timing inconvenience:
+  §5 of this very ruling instructs `runtime-fleet-ci` **not to touch Tart**, so
+  binding it was incoherent on the merits. The install is Principal's act under
+  `operator-runtime-restoration`, and that is now the only binding target.
+  Amended before the push rather than bypassed — a `--no-verify` here would have
+  shipped the incoherence and called the gate the problem (RULING-292).
 - `gh api repos/...` and `gh pr view` are refused by this seat's profile
   (`seatprofile.action_remote_refused` / `tool_arguments_refused`); only
   `gh api user` passes, returning `matorclawson`. All forge verification above
