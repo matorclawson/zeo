@@ -51,4 +51,4 @@ The raw opaque preview includes a floor shadow. Its corner-background normalizat
 
 Shared multi-pose calibration, forward-kinematic pose fitting, deformation meshes, character-separated evaluation and GPU throughput are the specification's later stages. They remain gated by additional pose evidence and are not implied by this milestone's geometry pass.
 
-Earlier experimental source directories1–3 remain under `MEDIA_ROOT/prototype-sources-v1`; their failed and interrupted output directories remain in place. Version4 is the maintained private source for this benchmark. The next SOW records its tested commit and artifact hashes.
+Earlier experimental source directories1–3 remain under `MEDIA_ROOT/prototype-sources-v1`; their failed and interrupted output directories remain in place. Version4 is the maintained private source for this benchmark. [PROVEN-v1.md](PROVEN-v1.md), verification-v1.json and SOW71 record the tested commit and artifact hashes.
