@@ -28,6 +28,7 @@ test:
 	@"$(PYTHON)" -m pytest -q \
 		tools/brief-registry/test_check_brief_numbers.py \
 		tools/corpus-verify/test_check_doctrine.py \
+		tools/corpus-verify/test_ci_changed_governance.py \
 		tools/seat-registry/test_presence.py \
 		tools/seat-registry/test_resolve_membership.py \
 		tools/seat-watchdog/test_watchdog.py \
