@@ -1,0 +1,374 @@
+#!/usr/bin/env python3
+"""Actual signed Operator app proof; isolated synthetic runtime and tmux only.
+
+Requires an unlocked desktop and Accessibility. Screen capture is attempted
+only when macOS reports permission; missing capture is recorded, never PASS.
+The actual pane text, selected row, pause and recovery assertions are mandatory.
+"""
+
+import datetime
+import json
+import os
+from pathlib import Path
+import re
+import shutil
+import socket
+import struct
+import subprocess
+import tempfile
+import time
+import uuid
+
+repo = Path(__file__).resolve().parents[2]
+os.chdir(repo)
+output = repo / "build/console-window-20260908"
+output.mkdir(exist_ok=True)
+run_dir = output / ("window-run-" + datetime.datetime.now().strftime("%H%M%S"))
+run_dir.mkdir()
+probe = output / "window-probe"
+binary = output / "zeo"
+app_binary = repo / "app/build/ZEOOperator.app/Contents/MacOS/ZEOPlayground"
+tmux = shutil.which("tmux")
+assert tmux and probe.exists() and binary.exists() and app_binary.exists()
+receipts = []
+environment = json.loads(subprocess.check_output([str(probe), "0", "environment"], text=True))
+(run_dir / "environment.json").write_text(json.dumps(environment, indent=2) + "\n")
+if environment["screen_locked"] or not environment["ax_trusted"]:
+    print("HELD: unlock the authenticated desktop and allow Accessibility before actual-window proof", flush=True)
+    raise SystemExit(77)
+if os.environ.get("ZEO_REQUIRE_WINDOW_SCREENSHOTS") == "1" and not environment["screen_capture_allowed"]:
+    print("HELD: macOS Screen Recording permission is required for actual-window screenshots", flush=True)
+    raise SystemExit(77)
+
+with tempfile.TemporaryDirectory(prefix="zeo-window-", dir="/tmp") as scratch:
+    root = Path(scratch).resolve()
+    socket_path = str(root / "tmux.sock")
+    runtime = app = keep_awake = None
+    identity = None
+    logs = []
+    admissions = []
+    panes = []
+
+    def record(event, **fields):
+        row = {"event": event, "at": datetime.datetime.now(datetime.timezone.utc).isoformat(), **fields}
+        receipts.append(row)
+        (run_dir / "receipts.json").write_text(json.dumps(receipts, indent=2) + "\n")
+        print(json.dumps(row), flush=True)
+
+    def tm(*args):
+        return subprocess.check_output([tmux, "-S", socket_path, "-f", "/dev/null", *args], text=True).strip()
+
+    def ui(*args):
+        return subprocess.check_output(
+            [str(probe), str(app.pid), *args], text=True, stderr=subprocess.STDOUT, timeout=12
+        ).strip()
+
+    def call(method, admission_id=None):
+        payload = json.dumps(
+            {
+                "api_version": 1,
+                "request_id": str(uuid.uuid4()),
+                "method": method,
+                "params": {"id": admission_id} if admission_id else {},
+            }
+        ).encode()
+        with socket.socket(socket.AF_UNIX) as client:
+            client.settimeout(4)
+            client.connect(str(root / "service/zeo.sock"))
+            client.sendall(struct.pack(">I", len(payload)) + payload)
+
+            def read(n):
+                result = b""
+                while len(result) < n:
+                    part = client.recv(n - len(result))
+                    assert part, "runtime EOF"
+                    result += part
+                return result
+
+            n = struct.unpack(">I", read(4))[0]
+            assert n <= 1 << 20
+            return json.loads(read(n))
+
+    def diagnostics(stage):
+        if app:
+            for action in ["diagnose", "dump"]:
+                result = subprocess.run([str(probe), str(app.pid), action], capture_output=True, text=True, timeout=15)
+                (run_dir / (stage + "-" + action + ".txt")).write_text(result.stdout + result.stderr)
+                record("diagnostic", stage=stage, action=action, exit=result.returncode)
+            result = subprocess.run(
+                ["ps", "-p", str(app.pid), "-o", "pid,ppid,lstart,stat,args"], capture_output=True, text=True
+            )
+            (run_dir / (stage + "-process.txt")).write_text(result.stdout + result.stderr)
+        for method, aid in [("console.catalog", None), *[("console.snapshot", a["id"]) for a in admissions]]:
+            try:
+                value = call(method, aid)
+            except Exception as error:
+                value = {"error": str(error)}
+            (run_dir / (stage + "-" + method + "-" + str(aid) + ".json")).write_text(json.dumps(value, indent=2) + "\n")
+
+    def wait(condition, description, timeout=20):
+        end = time.monotonic() + timeout
+        last = ""
+        while time.monotonic() < end:
+            assert app.poll() is None, "test-owned Operator process stopped"
+            try:
+                value = condition()
+                if value:
+                    return value
+            except subprocess.CalledProcessError as error:
+                last = error.output
+                if error.returncode in (2, 3):
+                    raise AssertionError(last) from error
+            time.sleep(0.2)
+        raise AssertionError(description + "; last probe: " + last)
+
+    def start_runtime():
+        log = (run_dir / ("runtime-" + str(len(logs)) + ".log")).open("w")
+        logs.append(log)
+        return subprocess.Popen([str(binary), "daemon", "run", "--runtime-root", str(root)], stdout=log, stderr=log)
+
+    def frame(marker, phase=None):
+        text = ui("screen")
+        if marker not in text or (phase and phase not in text):
+            return None
+        other = "PANETWO" if marker == "PANEONE" else "PANEONE"
+        assert other not in text, "selected console contains sibling pane content"
+        found = re.search(marker + r" COUNT (\d+)", text)
+        return (int(found[1]), text) if found else None
+
+    def selected(index):
+        text = ui("selected")
+        return ["Corner fixture", "Second fixture"][index] in text and ui("selected-admission") == admissions[index]["id"]
+
+    def select(index):
+        label = ["Corner fixture", "Second fixture"][index]
+        marker = ["PANEONE", "PANETWO"][index]
+        ui("select", label)
+        wait(lambda: selected(index), "exact admission row was not selected")
+        observed = wait(lambda: frame(marker), "selected pane marker did not appear")
+        record("selected", admission_id=admissions[index]["id"], marker=marker, counter=observed[0])
+        return observed
+
+    try:
+        # Bound the display-idle assertion to this test; never alter lock settings
+        # or attempt to unlock an unauthenticated session.
+        keep_awake = subprocess.Popen(["/usr/bin/caffeinate", "-d", "-i", "-t", "120"])
+        for index, label in enumerate(["Corner fixture", "Second fixture"]):
+            marker = ["PANEONE", "PANETWO"][index]
+            phase = root / ("phase-" + str(index))
+            phase.write_text("INITIAL")
+            producer = (
+                "from pathlib import Path\nimport time\n"
+                "print('\033[2J\033[1;1HTOPLEFT\033[1;230HTOPRIGHT\033[60;1HBOTTOMLEFT\033[60;228HBOTTOMRIGHT',end='',flush=True)\n"
+                "for n in range(3600):\n"
+                " phase=Path(" + repr(str(phase)) + ").read_text()\n"
+                " print('\033[5;1H\033[2K" + marker + " COUNT '+str(n)+' PHASE '+phase,flush=True);time.sleep(.5)\n"
+            )
+            create = (
+                ["new-session", "-d", "-s", "fixture", "-x", "240", "-y", "60"]
+                if index == 0
+                else ["new-window", "-d", "-t", "fixture:"]
+            )
+            pane = tm(*create, "-P", "-F", "#{pane_id}", shutil.which("python3"), "-u", "-c", producer)
+            panes.append(pane)
+            if identity is None:
+                identity = tm("display-message", "-p", "#{pid}:#{start_time}")
+            expiry = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=30)).isoformat(
+                timespec="seconds"
+            )
+            admission = json.loads(
+                subprocess.check_output(
+                    [
+                        str(binary),
+                        "console-view",
+                        "admit",
+                        "--runtime-root",
+                        str(root),
+                        "--tmux",
+                        tmux,
+                        "--socket",
+                        socket_path,
+                        "--pane",
+                        pane,
+                        "--organization",
+                        "Synthetic proof",
+                        "--project",
+                        "Operator window",
+                        "--seat",
+                        label,
+                        "--evidence",
+                        "Test-owned pane",
+                        "--entitlement",
+                        "Synthetic data only; authority unverified",
+                        "--expires",
+                        expiry,
+                    ],
+                    text=True,
+                )
+            )
+            admissions.append(admission)
+        (run_dir / "admissions.json").write_text(json.dumps(admissions, indent=2) + "\n")
+        damaged = root / "console-view/view_00000000000000000000000000000001.json"
+        damaged.write_bytes(b"")
+        damaged.chmod(0o600)
+        before = [tm("display-message", "-p", "-t", p, "#{pane_pid}:#{pane_width}:#{pane_height}") for p in panes]
+        runtime = start_runtime()
+        for _ in range(100):
+            if (root / "service/zeo.sock").exists():
+                break
+            assert runtime.poll() is None
+            time.sleep(0.05)
+        subprocess.run(
+            ["/usr/bin/open", "-n", str(app_binary.parents[2]), "--args", "-operatorConsoleRuntimeRoot", str(root)],
+            check=True,
+        )
+
+        class LaunchedApp:
+            def __init__(self, pid):
+                self.pid = pid
+
+            def poll(self):
+                try:
+                    os.kill(self.pid, 0)
+                    return None
+                except ProcessLookupError:
+                    return 0
+
+            def terminate(self):
+                os.kill(self.pid, 15)
+
+            def wait(self, timeout):
+                end = time.monotonic() + timeout
+                while self.poll() is None and time.monotonic() < end:
+                    time.sleep(0.1)
+                assert self.poll() is not None, "test app did not terminate"
+
+        for _ in range(100):
+            lines = subprocess.check_output(["ps", "-axo", "pid=,args="], text=True).splitlines()
+            found = [int(line.split()[0]) for line in lines if str(app_binary) in line and str(root) in line]
+            if len(found) == 1:
+                app = LaunchedApp(found[0])
+                break
+            time.sleep(0.1)
+        assert app is not None, "test-owned app PID unavailable"
+        diagnostics("launch")
+        wait(lambda: ui("has-row", "Corner fixture") == "true", "admitted fixture row absent")
+        wait(lambda: ui("has", "need repair") == "true", "repair diagnostic absent")
+        wait(lambda: ui("has", "renew soon") == "true", "expiry warning absent")
+        first = select(0)
+        second = wait(
+            lambda: f if (f := frame("PANEONE")) and f[0] > first[0] else None, "display counter did not advance"
+        )
+        record("live-counter", before=first[0], after=second[0])
+        ui("press", "console-pause")
+        wait(lambda: ui("has", "Display paused.") == "true", "pause not applied")
+        frozen = frame("PANEONE")[0]
+        time.sleep(2.2)
+        assert frame("PANEONE")[0] == frozen, "paused display advanced"
+        source = tm("capture-pane", "-p", "-t", panes[0])
+        source_counter = int(re.search(r"PANEONE COUNT (\d+)", source)[1])
+        assert source_counter > frozen + 1, "source did not advance while display paused"
+        ui("press", "console-pause")
+        resumed = wait(
+            lambda: f if (f := frame("PANEONE")) and f[0] > frozen else None, "resume did not show fresh frame"
+        )
+        record("pause-resume", frozen=frozen, source_while_paused=source_counter, resumed=resumed[0])
+        select(1)
+        select(0)
+        observation_before = ui("observed")
+        runtime.terminate()
+        runtime.wait(timeout=10)
+        wait(lambda: ui("has", "No console displayed") == "true", "outage did not clear old display")
+        phase = "AFTERRESTART" + uuid.uuid4().hex[:8]
+        (root / "phase-0").write_text(phase)
+        runtime = start_runtime()
+        recovered = wait(lambda: frame("PANEONE", phase), "no post-restart marker on same pane")
+        assert selected(0), "recovery changed selected admission"
+        observation_after = ui("observed")
+        assert observation_after and observation_after != observation_before, (
+            "recovery reused old observation timestamp"
+        )
+        record(
+            "restart",
+            admission_id=admissions[0]["id"],
+            phase=phase,
+            counter=recovered[0],
+            before=observation_before,
+            after=observation_after,
+        )
+        ui("close")
+        # SwiftUI's single Window scene ends this viewer when its last window
+        # closes. Reopen the real app with the same explicit runtime mapping.
+        app.wait(timeout=5)
+        previous_pid = app.pid
+        subprocess.run(
+            ["/usr/bin/open", "-n", str(app_binary.parents[2]), "--args", "-operatorConsoleRuntimeRoot", str(root)],
+            check=True,
+        )
+        for _ in range(100):
+            lines = subprocess.check_output(["ps", "-axo", "pid=,args="], text=True).splitlines()
+            found = [int(line.split()[0]) for line in lines if str(app_binary) in line and str(root) in line]
+            if len(found) == 1 and found[0] != previous_pid:
+                app = LaunchedApp(found[0])
+                break
+            time.sleep(0.1)
+        assert app.pid != previous_pid, "viewer did not reopen as a new process"
+        wait(lambda: ui("has-row", "Corner fixture") == "true", "reopened roster absent")
+        select(0)
+        record("close-reopen", admission_id=admissions[0]["id"])
+        diagnostic = json.loads(ui("diagnose"))
+        if diagnostic["screen_capture_allowed"]:
+            window = ui("window")
+            for name, x, y, marker in [
+                ("top-left", "0", "0", "TOPLEFT"),
+                ("top-right", "1", "0", "TOPRIGHT"),
+                ("bottom-left", "0", "1", "BOTTOMLEFT"),
+                ("bottom-right", "1", "1", "BOTTOMRIGHT"),
+            ]:
+                ui("scroll", x, y)
+                time.sleep(0.3)
+                png = run_dir / (name + ".png")
+                subprocess.run(["/usr/sbin/screencapture", "-x", "-l", window, str(png)], check=True)
+                ocr = subprocess.check_output([str(probe), "ocr", str(png)], text=True)
+                (run_dir / (name + "-ocr.txt")).write_text(ocr)
+                assert marker in ocr.replace(" ", ""), "corner not readable in actual-window screenshot"
+                record("corner", name=name, marker=marker)
+        else:
+            record("screenshot-unavailable", reason="macOS screen capture permission absent; readability not accepted")
+        ui("press", "console-pause")
+        wait(lambda: ui("has", "Display paused.") == "true", "pause not applied before withdrawal")
+        subprocess.run(
+            [str(binary), "console-view", "withdraw", "--runtime-root", str(root), "--id", admissions[0]["id"]],
+            check=True,
+            stdout=subprocess.DEVNULL,
+        )
+        wait(
+            lambda: ui("observed") == "" and ui("has", "No console displayed") == "true",
+            "paused withdrawal left old screen",
+        )
+        assert ui("has-row", "Second fixture") == "true", "withdrawal hid healthy seat"
+        after = [tm("display-message", "-p", "-t", p, "#{pane_pid}:#{pane_width}:#{pane_height}") for p in panes]
+        assert before == after, "app changed source identity or geometry"
+        record(
+            "PASS",
+            scope="actual Operator window markers, pause, fresh restart, close/reopen and paused withdrawal",
+            source_before=before,
+            source_after=after,
+            readability_accepted=False,
+        )
+        diagnostics("completed")
+        if os.environ.get("ZEO_REQUIRE_WINDOW_SCREENSHOTS") == "1" and not diagnostic["screen_capture_allowed"]:
+            record("HELD", scope="actual-window screenshot proof", reason="macOS screen capture authorization required")
+            raise SystemExit(77)
+    except BaseException:
+        diagnostics("failure")
+        raise
+    finally:
+        for process in (app, runtime, keep_awake):
+            if process is not None and process.poll() is None:
+                process.terminate()
+                process.wait(timeout=10)
+        for log in logs:
+            log.close()
+        if identity is not None and tm("display-message", "-p", "#{pid}:#{start_time}") == identity:
+            tm("kill-server")

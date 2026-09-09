@@ -11,12 +11,16 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  zeo:
-    name: zeo
+  governance:
+    name: Governance shard ${{ matrix.shard }}
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3]
     if: ${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}
-    # Lightweight governance only. The 1-core runner is intentionally canaried
-    # here; heavyweight build/test jobs remain on standard or native runners.
-    runs-on: ubuntu-slim
+    # Published legacy CLIs rescan the corpus per file; the slim runner timed out.
+    # Standard capacity keeps the full validation set within the existing limit.
+    runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
       - name: Checkout
@@ -41,6 +45,8 @@ jobs:
       - name: Required changed-governance gate
         env:
           NO_COLOR: "1"
+          ZEO_SHARD: ${{ matrix.shard }}
+          ZEO_SHARD_COUNT: "4"
         run: |
           set -euo pipefail
           if [ "${{ github.event_name }}" = "pull_request" ]; then
@@ -77,7 +83,7 @@ jobs:
           echo "$CHANGED"
           echo ""
 
-          FAILED=0
+          FILES=()
           while IFS= read -r f; do
             [ -z "$f" ] && continue
             [ -f "$f" ] || continue
@@ -85,14 +91,43 @@ jobs:
               echo "-- skipping $f (RULING-368: known pre-existing debt, see $EXEMPT_FILE) --"
               continue
             fi
-            echo "-- checking $f --"
-            if ! uv tool run --from zero-employee zeo --commit-check "$f"; then
-              echo "-- FAILED: $f --"
-              FAILED=1
-            fi
+            FILES+=("$f")
           done <<< "$CHANGED"
 
-          if [ "$FAILED" -ne 0 ]; then
-            echo "One or more sow/ruling files failed zeo --commit-check." >&2
-            exit 1
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "All changed governance files are explicitly exempt."
+            exit 0
           fi
+
+          SHARD_FILES=()
+          for i in "${!FILES[@]}"; do
+            if (( i % ${ZEO_SHARD_COUNT:-1} == ${ZEO_SHARD:-0} )); then
+              SHARD_FILES+=("${FILES[$i]}")
+            fi
+          done
+          FILES=("${SHARD_FILES[@]}")
+          if [ "${#FILES[@]}" -eq 0 ]; then
+            echo "This shard has no selected files."
+            exit 0
+          fi
+
+          HELP_OUTPUT="$(uv tool run --from zero-employee zeo help --all 2>/dev/null || true)"
+          if [[ "$HELP_OUTPUT" == *'--commit-check PATH [PATH ...]'* ]]; then
+            echo "Checking ${#FILES[@]} governance files in one canonical batch."
+            uv tool run --from zero-employee zeo --commit-check "${FILES[@]}"
+          else
+            echo "Checking ${#FILES[@]} governance files with four legacy workers."
+            # NUL delimiters preserve paths; xargs returns nonzero if any check fails.
+            printf '%s\0' "${FILES[@]}" | xargs -0 -n 1 -P 4 uv tool run --from zero-employee zeo --commit-check
+          fi
+
+  zeo:
+    name: zeo
+    needs: governance
+    if: ${{ always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Require every governance shard
+        run: |
+          test "${{ needs.governance.result }}" = "success"
