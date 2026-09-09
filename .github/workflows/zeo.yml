@@ -14,7 +14,7 @@ jobs:
   zeo:
     name: zeo
     if: ${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
-    # One canonical batch avoids repeated corpus scans and matrix startup costs.
+    # One job uses canonical batching when available and bounded legacy workers.
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -56,4 +56,4 @@ jobs:
           fi
 
           ZEO_BIN="$(uv tool dir)/zero-employee/bin/zeo"
-          python3 tools/corpus-verify/ci_changed_governance_v1.py --base "$BASE" --head "$(git rev-parse HEAD)" --zeo "$ZEO_BIN"
+          python3 tools/corpus-verify/ci_changed_governance_v2.py --base "$BASE" --head "$(git rev-parse HEAD)" --zeo "$ZEO_BIN"
