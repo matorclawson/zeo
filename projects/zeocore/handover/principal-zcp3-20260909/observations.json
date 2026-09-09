@@ -1,0 +1,361 @@
+{
+  "observed_at": "2026-09-09T03:22:14.426769+00:00",
+  "org": {
+    "main": "1a1d676c11bcf472852ad930b12d512390616f08",
+    "open_prs": []
+  },
+  "zeocore": {
+    "main": "75c0270396aaf1489396406d81f9e1159e88e048",
+    "open_prs": []
+  },
+  "resources": {
+    "main": "11902167912fb0eef31089da3a75c2179971d4ed",
+    "open_prs": [
+      {
+        "number": 16,
+        "title": "Add governed Notion upsert example to main",
+        "head": "39379b3690ffec0117cf40ce90eca1d872cfcab6",
+        "base": "main"
+      }
+    ]
+  },
+  "zeoconnect": {
+    "main": "fc82b60c0d22c1e0cf4702142e4459f3ac28e198",
+    "open_prs": []
+  },
+  "pypi": {
+    "info": {
+      "author": null,
+      "author_email": "Rod Rivera <rod@aiproduct.engineer>",
+      "bugtrack_url": null,
+      "classifiers": [
+        "Development Status :: 4 - Beta",
+        "Intended Audience :: Developers",
+        "License :: OSI Approved :: MIT License",
+        "Programming Language :: Python :: 3.14",
+        "Topic :: Software Development :: Libraries :: Python Modules"
+      ],
+      "description": "# ZeoCore\n\n[![CI](https://github.com/profrodai/zeocore/workflows/CI/badge.svg)](https://github.com/profrodai/zeocore/actions/workflows/ci.yml)\n[![PyPI version](https://img.shields.io/pypi/v/zeocore.svg)](https://pypi.org/project/zeocore/)\n[![Python versions](https://img.shields.io/pypi/pyversions/zeocore.svg)](https://pypi.org/project/zeocore/)\n[![Coverage](https://img.shields.io/badge/coverage-90%25-brightgreen.svg)](https://github.com/profrodai/zeocore)\n[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)\n\n**ZeoCore is a Python framework for writing capabilities: small, typed,\nnamed units of work that anything can call.**\n\nYou write a function once \u2014 giving it an identity, a typed request and\nresponse, a declaration of its side effects, and a structured result \u2014 and\nthat same function can then be run by a script, served over HTTP, exposed to\nan MCP-native coding agent like Claude Code or Cursor, or handed to an LLM as\na callable tool. You don't rewrite it for each destination.\n\n**New here? Start with the [Quickstart](QUICKSTART.md).** It takes you from\nan empty folder to a running capability in about ten minutes, and assumes no\nprior knowledge of ZeoCore.\n\nConnect external services with the [integration account setup guides](docs/integrations/README.md):\ncredential acquisition, test accounts, production accounts and runnable checks\nfor every supported integration.\n\n## Who this is for\n\n- **Students and newcomers** learning how to structure real Python tools \u2014\n  typed inputs, explicit error handling, no hidden global state.\n- **Developers** building automation, content pipelines, or integrations who\n  don't want to re-solve configuration, filesystem, and error handling in\n  every project.\n- **Teams** in the Zero Employee ecosystem who need one authoring surface\n  that runners, HTTP services, and agents can all consume.\n\nYou should be comfortable writing Python functions and classes. You do *not*\nneed prior experience with Pydantic, MCP, or agent frameworks.\n\n## Requirements\n\n**Python 3.14 or newer.** That's the only hard requirement. (The floor moved\nto `>=3.14` in 0.6.0, matching sovereign-agent; if you're pinned to an older\ninterpreter, stay on 0.5.0, which requires `>=3.13`.)\n\nNot sure what you have? Run `python3 --version` on macOS/Linux or\n`py --version` on Windows. The [Quickstart](QUICKSTART.md#step-1-check-your-python-version)\nwalks through installing 3.14 if you need it.\n\n## Install\n\n```bash\nuv pip install zeocore\n# or, without uv\npip install zeocore\n```\n\nThe package is `zeocore`; the module you import is `zeo_core`.\n\nNormal installations also include the inert\n[ZEOconnect managed-profile client](docs/tutorials/zeoconnect-hosted-profile.md).\nIt performs no import-time or default-profile networking. Applications opt into\nhosted execution explicitly and pair through the browser; provider credentials\nnever enter application code.\n\n## Your first capability\n\n```python\nimport logging\nfrom tempfile import TemporaryDirectory\n\nfrom pydantic import BaseModel\n\nfrom zeo_core.contracts import CapabilityExample, CapabilityResult, EffectKind\nfrom zeo_core.core.fs import get_service as get_fs_service\nfrom zeo_core.tools import ToolContext, bound_capability_of, capability, invoke_sync\n\n\nclass GreetRequest(BaseModel):\n    name: str\n\n\nclass GreetResponse(BaseModel):\n    message: str\n\n\n@capability(\n    id=\"demo.greet@1.0.0\",\n    description=\"Greet a person by name.\",\n    effects={EffectKind.READ},\n    examples=(\n        CapabilityExample(\n            request={\"name\": \"World\"},\n            response={\"message\": \"Hello, World!\"},\n        ),\n    ),\n)\ndef greet(request: GreetRequest, ctx: ToolContext) -> CapabilityResult[GreetResponse]:\n    ctx.require_logger().info(\"greeting %s\", request.name)\n    return CapabilityResult.ok(data=GreetResponse(message=f\"Hello, {request.name}!\"))\n\n\nwith TemporaryDirectory() as tmp:\n    ctx = ToolContext(\n        run_id=\"demo-run-001\",\n        tool_name=\"greet\",\n        tool_version=\"1.0.0\",\n        logger=logging.getLogger(\"greet\"),\n        fs=get_fs_service(),\n        work_dir=tmp,\n        output_dir=tmp,\n    )\n    result = invoke_sync(bound_capability_of(greet), GreetRequest(name=\"World\"), ctx)\n    print(result.status.value, \"|\", result.data.message)\n```\n\nExpected output:\n\n```\nsuccess | Hello, World!\n```\n\nLine-by-line explanation of that script lives in\n[QUICKSTART.md](QUICKSTART.md#what-each-part-of-that-file-does).\n\n## The mental model\n\nFour ideas carry the whole framework.\n\n**1. A capability is identified, not just named.** Identity is\n`namespace.name@semver` (`demo.greet@1.0.0`), so versions can coexist and\ncallers can pin one.\n\n**2. The request and response are Pydantic models.** JSON Schema is generated\nfrom those models, which is how HTTP, MCP, and LLM adapters can call your\ncapability without you hand-writing schema for each.\n\n**3. Everything from the outside world arrives via `ToolContext`.** Logger,\nfilesystem, config, and any services the caller wired in \u2014 your capability\nasks the context instead of reaching for ambient global state. Absence of a\ndeclared service fails closed.\n\n**4. Expected failures are returned, not raised.** A `CapabilityResult` is\nsuccess, skip, or error, always structured. Exceptions are for what the\n*caller* didn't expect; a `CapabilityResult` is for what the *tool* expects\nand needs to report cleanly \u2014 validation failed, a downstream API errored, an\noptional integration wasn't configured. Callers get one shape to check\n(`result.status`, plus fine-grained `result.outcome`) instead of a\n`try`/`except` matrix, so a runner orchestrating many tools can log, retry,\nor persist every result the same way. For genuinely exceptional cases,\nZeoCore's typed `ZeoError` hierarchy gives you catchable types instead of\nstring parsing \u2014 see [`examples/error_handling.py`](examples/error_handling.py).\n\nClass-based tools are still supported: subclass `BaseZeoTool`, implement\n`run(request, ctx) -> CapabilityResult`, and adapt with `tool_to_capability`.\nSee [`examples/minimal_tool.py`](examples/minimal_tool.py) and\n[`examples/tool_to_capability.py`](examples/tool_to_capability.py).\n\nmypy checks all of it end to end.\n\n## Learn ZeoCore\n\n| Start here | What it gives you |\n|---|---|\n| [QUICKSTART.md](QUICKSTART.md) | Install Python 3.14, make a venv, write and run your first capability. No prior knowledge assumed. |\n| [docs/README.md](docs/README.md) | The learning hub: tutorials, a guided path through the examples, and reference material. |\n| [docs/tutorials/capability-authoring.md](docs/tutorials/capability-authoring.md) | The canonical authoring tutorial \u2014 registry, guards, manifests, adapter binding. |\n| [GET-STARTED.md](GET-STARTED.md) | The full manual: configuration, paths, filesystem, plugins, every integration, adapters, troubleshooting. |\n| [docs/reference/api.md](docs/reference/api.md) | The public API surface, symbol by symbol, and which import paths are supported. |\n| [llms.txt](llms.txt) | A condensed import map for coding agents. |\n\n## Examples\n\nEvery example under [`examples/`](examples/) is a real, runnable script \u2014\nnone are illustrative fragments. Run any of them with\n`uv run examples/<name>.py`.\n\n- [`capability_authoring.py`](examples/capability_authoring.py) \u2014 canonical\n  `@capability` authoring, registry, and `invoke_sync`.\n- [`minimal_tool.py`](examples/minimal_tool.py) \u2014 the smallest class tool: no\n  mixins, no services, just `run()`.\n- [`capability_guards.py`](examples/capability_guards.py) \u2014 a `RequestGuard`\n  rejecting a request before the handler runs.\n- [`error_handling.py`](examples/error_handling.py) \u2014 the `ZeoError` family.\n- [`config_usage.py`](examples/config_usage.py) \u2014 `load_config()`'s three\n  real behaviors.\n\nThe [docs hub](docs/README.md#runnable-examples) indexes the runnable examples,\ngrouped by topic.\n\nExamples that need a credential (`NOTION_TOKEN`, `GITHUB_TOKEN`, an LLM API\nkey, \u2026) read it from the process environment. Copy\n[`.env.example`](.env.example) to `.env`, fill in real values, and load it\nhowever your shell or tooling prefers (e.g. `uv run --env-file .env ...`) \u2014\nsee [GET-STARTED.md's \"Secrets and `.env`\"](GET-STARTED.md#secrets-and-env)\nsection.\n\n## Kit marketing\n\n[Kit newsletters and sequences](docs/tutorials/kit-marketing.md) provides\nbroadcasts, sequence authoring, subscriber consent, tags and reporting through\nthirteen registered agent capabilities. Run `python examples/kit_usage.py` offline.\n\n## HubSpot marketing\n\n[HubSpot newsletters and automation](docs/tutorials/hubspot-marketing.md) provides\nregistered capabilities for drafts, campaigns, subscription preferences and\nmarketing email sequences. Included in 0.10.0; no extra dependency is needed.\n\n## New in 0.10.0\n\n[Managed environments](docs/integrations/environments.md) keep test and production\ncredentials and state separate. The [account setup index](docs/integrations/README.md)\ncovers acquisition of keys, test accounts, real accounts and bounded E2E checks.\n[Gemini reference images](docs/integrations/gemini-images.md) use admitted effects,\nprivate artifacts and reconciliation. [Notebook execution](docs/integrations/notebook-execution.md)\nand [the authoring reference](docs/integrations/authoring-reference.md) provide\nfresh-kernel execution and independently checked staging receipts.\nSee [release notes](RELEASE_NOTES.md) for migration and remaining qualification limits.\n\n## Optional integrations\n\nOptional SDKs ship as extras. HubSpot, Kit, managed environments and the Gemini\nadapter are in the base package; their live operations still require configured\naccounts and authorization. Install additional dependencies only as needed:\n\n| Extra | What it adds |\n|---|---|\n| `zeocore[github]` | GitHub API integration |\n| `zeocore[drive]` | Google Drive |\n| `zeocore[gmail]` | Gmail |\n| `zeocore[calendar]` | Google Calendar (read + write) |\n| `zeocore[google]` | Drive + Gmail + **Docs** auth plumbing together |\n| `zeocore[bluesky]` | Bluesky posting via an app password \u2014 no OAuth, no developer app |\n| `zeocore[notion]` | Notion (read + write) |\n| `zeocore[supabase]` | Supabase Database, Auth, Storage, Edge Functions, and async Realtime |\n| `zeocore[pandoc]` | Document conversion via Pandoc |\n| `zeocore[llms]` | OpenAI / Anthropic / tiktoken clients \u2014 chat, tool-calling, prompt caching |\n| `zeocore[jupytext]` | Script \u2194 Jupyter notebook conversion and semantic receipts |\n| `zeocore[notebook]` | Fresh-kernel execution with bounded output and cleanup |\n| `zeocore[ffmpeg]` | Media probing/transcoding via the org's `ffmpeg-zeo` package |\n| `zeocore[http]` | FastAPI-based HTTP adapter for exposing tools over REST |\n| `zeocore[mcp]` | MCP adapter for exposing tools to Claude Code, Cursor, and other MCP-native agents |\n| `zeocore[all]` | Every integration above, no `http`/`mcp`/`dev`/`lint` |\n\n`mcp` and `mcp-dev` are real, separate extras \u2014 `zeocore[all]` does **not**\npull in the MCP adapter. Install it explicitly (e.g. `zeocore[all,mcp]`).\nThe `dev` and `lint` extras are for contributors; see\n[CONTRIBUTING.md](CONTRIBUTING.md).\n\n## What's in the package\n\n| Module | What it's for |\n|---|---|\n| `zeo_core.tools` | Authoring \u2014 `@capability`, `CapabilityRegistry`, `invoke_sync` / `invoke_async`, `BaseZeoTool`, `ToolContext`, `tool_to_capability`, optional mixins. |\n| `zeo_core.execution` | Host-side bounded execution \u2014 one total deadline, explicit retries/fallback, cancellation, truthful target identity, and sanitized attempt records for read-only/advisory work. |\n| `zeo_core.contracts` | Data contracts \u2014 `CapabilityId`, `CapabilityDefinition`, `CapabilityManifest`, `CapabilityResult`, `CapabilityOutcome`, guards, invocation records. See [contracts/README.md](src/zeo_core/contracts/README.md). |\n| `zeo_core.adapters` | Optional adapters: HTTP, MCP, and `llm_tools` (OpenAI-compatible function projection from one `CapabilityManifest`). |\n| `zeo_core.core` | Filesystem operations, path resolution, a typed error hierarchy, MIME detection, serialization, logging, an operation registry. |\n| `zeo_core.config` | YAML/env-var configuration loading and per-tool config models. |\n| `zeo_core.integrations` | Adapters for GitHub, Google Workspace, Supabase, LLM providers, Notion, HubSpot, Kit, Gemini images, Pandoc, jupytext, notebooks, ffmpeg, and Bluesky; managed environments and native service profiles. Supabase covers Database, Auth, Storage, Edge Functions, and async Realtime while deliberately excluding raw SQL and Vault plaintext access. |\n| `zeo_core.modules` | Plugin discovery and explicit-loading registry. |\n| `zeo_core.prompt` | Prompt template selection and enhancement utilities. |\n| `zeo_core.contract_pack` | Versioned consumption contract pack for ecosystem runners (no `sovereign_agent` import). |\n\n[GET-STARTED.md](GET-STARTED.md#core-modules-overview) walks through these\nmodule by module.\n\n## Quality bar\n\n- **mypy --strict**, clean across the whole source tree.\n- The **full test suite** runs on every change (a handful are environment-gated\n  and skip/run depending on credentials or OS behavior), with 90.00%+ coverage\n  enforced as a two-decimal hard CI floor\n  (`--cov-fail-under=90`) \u2014 a pull request that drops coverage fails the gate.\n- **CI runs the full suite on Python 3.14** (the minimum supported\n  interpreter) on every push.\n- Production code is not allowed to detect that it's under test (a dedicated\n  CI check fails the build if it finds `\"pytest\" in sys.modules` or similar).\n\n## Project status\n\nZeoCore **0.10.0** is a beta library: the API is typed and tested, and this\nrelease is the canonical capability-authoring surface for the Zero Employee\necosystem. The surface may still shift before 1.0. Issues, questions, and API\nfeedback are welcome.\n\n## Contributing\n\nNew contributors start at [CONTRIBUTING.md](CONTRIBUTING.md), which covers\ndev environment setup (`make setup`), the verification gate (`make verify`),\nand how to submit a change. This project follows the\n[Contributor Covenant](CODE_OF_CONDUCT.md). Security reports go through\n[SECURITY.md](SECURITY.md).\n\n## Project links\n\n[PyPI](https://pypi.org/project/zeocore/) \u00b7\n[Source](https://github.com/profrodai/zeocore) \u00b7\n[Issues](https://github.com/profrodai/zeocore/issues) \u00b7\n[Quickstart](QUICKSTART.md) \u00b7\n[Docs](docs/README.md) \u00b7\n[Manual](GET-STARTED.md) \u00b7\n[Changelog](CHANGELOG.md) \u00b7\n[Contributing](CONTRIBUTING.md) \u00b7\n[Security](SECURITY.md)\n\n## License\n\nMIT \u2014 see [LICENSE](LICENSE). SPDX: `MIT`.\n",
+      "description_content_type": "text/markdown",
+      "docs_url": null,
+      "download_url": null,
+      "downloads": {
+        "last_day": -1,
+        "last_month": -1,
+        "last_week": -1
+      },
+      "dynamic": null,
+      "home_page": null,
+      "keywords": "automation, capabilities, content-creation, media-production, tools, workflows",
+      "license": "MIT",
+      "license_expression": null,
+      "license_files": [
+        "LICENSE"
+      ],
+      "maintainer": null,
+      "maintainer_email": null,
+      "name": "zeocore",
+      "package_url": "https://pypi.org/project/zeocore/",
+      "platform": null,
+      "project_url": "https://pypi.org/project/zeocore/",
+      "project_urls": {
+        "Bug Tracker": "https://github.com/profrodai/zeocore/issues",
+        "Changelog": "https://github.com/profrodai/zeocore/blob/main/CHANGELOG.md",
+        "Documentation": "https://github.com/profrodai/zeocore/blob/main/docs/README.md",
+        "Homepage": "https://github.com/profrodai/zeocore"
+      },
+      "provides_extra": [
+        "all",
+        "bluesky",
+        "calendar",
+        "dev",
+        "docs",
+        "drive",
+        "ffmpeg",
+        "github",
+        "gmail",
+        "google",
+        "http",
+        "http-dev",
+        "jupytext",
+        "lint",
+        "llms",
+        "mcp",
+        "mcp-dev",
+        "notebook",
+        "notion",
+        "pandoc",
+        "sheets",
+        "slides",
+        "supabase"
+      ],
+      "release_url": "https://pypi.org/project/zeocore/0.10.0/",
+      "requires_dist": [
+        "httpx>=0.27",
+        "jinja2",
+        "pydantic>=2.6.0",
+        "pydantic[email]",
+        "python-dotenv>=1.0.0",
+        "pyyaml>=6.0.1",
+        "rich>=13.6.0",
+        "tqdm",
+        "anthropic; extra == \"all\"",
+        "beautifulsoup4; extra == \"all\"",
+        "ffmpeg-zeo>=0.1.0; extra == \"all\"",
+        "google-api-python-client>=2.0.0; extra == \"all\"",
+        "google-auth-httplib2>=0.1.0; extra == \"all\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"all\"",
+        "ipykernel<8,>=7.3; extra == \"all\"",
+        "jupytext>=1.16.0; extra == \"all\"",
+        "nbclient<0.12,>=0.11; extra == \"all\"",
+        "nbformat>=5.10.0; extra == \"all\"",
+        "notion-client>=3.1.0; extra == \"all\"",
+        "openai; extra == \"all\"",
+        "platformdirs>=4.0.0; extra == \"all\"",
+        "psutil<8,>=7.2; extra == \"all\"",
+        "pypandoc; extra == \"all\"",
+        "requests; extra == \"all\"",
+        "supabase<3,>=2.31.0; extra == \"all\"",
+        "tiktoken; extra == \"all\"",
+        "platformdirs>=4.0.0; extra == \"bluesky\"",
+        "requests; extra == \"bluesky\"",
+        "google-api-python-client>=2.0.0; extra == \"calendar\"",
+        "google-auth-httplib2>=0.1.0; extra == \"calendar\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"calendar\"",
+        "platformdirs>=4.0.0; extra == \"calendar\"",
+        "black>=23.0.0; extra == \"dev\"",
+        "build>=1.0.0; extra == \"dev\"",
+        "hatchling; extra == \"dev\"",
+        "hypothesis; extra == \"dev\"",
+        "isort; extra == \"dev\"",
+        "mypy>=1.8.0; extra == \"dev\"",
+        "pytest-cov>=4.1.0; extra == \"dev\"",
+        "pytest>=7.0.0; extra == \"dev\"",
+        "python-docx; extra == \"dev\"",
+        "ruff>=0.2.0; extra == \"dev\"",
+        "types-pyyaml; extra == \"dev\"",
+        "google-api-python-client>=2.0.0; extra == \"docs\"",
+        "google-auth-httplib2>=0.1.0; extra == \"docs\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"docs\"",
+        "platformdirs>=4.0.0; extra == \"docs\"",
+        "google-api-python-client>=2.0.0; extra == \"drive\"",
+        "google-auth-httplib2>=0.1.0; extra == \"drive\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"drive\"",
+        "platformdirs>=4.0.0; extra == \"drive\"",
+        "ffmpeg-zeo>=0.1.0; extra == \"ffmpeg\"",
+        "requests; extra == \"github\"",
+        "google-api-python-client>=2.0.0; extra == \"gmail\"",
+        "google-auth-httplib2>=0.1.0; extra == \"gmail\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"gmail\"",
+        "platformdirs>=4.0.0; extra == \"gmail\"",
+        "google-api-python-client>=2.0.0; extra == \"google\"",
+        "google-auth-httplib2>=0.1.0; extra == \"google\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"google\"",
+        "platformdirs>=4.0.0; extra == \"google\"",
+        "fastapi>=0.112; extra == \"http\"",
+        "pydantic>=2; extra == \"http\"",
+        "uvicorn[standard]>=0.30; extra == \"http\"",
+        "fastapi>=0.112; extra == \"http-dev\"",
+        "pydantic>=2; extra == \"http-dev\"",
+        "pytest-asyncio>=0.21; extra == \"http-dev\"",
+        "uvicorn[standard]>=0.30; extra == \"http-dev\"",
+        "jupytext>=1.16.0; extra == \"jupytext\"",
+        "nbformat>=5.10.0; extra == \"jupytext\"",
+        "import-linter>=2.5; extra == \"lint\"",
+        "anthropic; extra == \"llms\"",
+        "openai; extra == \"llms\"",
+        "tiktoken; extra == \"llms\"",
+        "mcp<3,>=2.0.0; extra == \"mcp\"",
+        "mcp<3,>=2.0.0; extra == \"mcp-dev\"",
+        "pytest-asyncio>=0.21; extra == \"mcp-dev\"",
+        "ipykernel<8,>=7.3; extra == \"notebook\"",
+        "nbclient<0.12,>=0.11; extra == \"notebook\"",
+        "psutil<8,>=7.2; extra == \"notebook\"",
+        "notion-client>=3.1.0; extra == \"notion\"",
+        "beautifulsoup4; extra == \"pandoc\"",
+        "pypandoc; extra == \"pandoc\"",
+        "google-api-python-client>=2.0.0; extra == \"sheets\"",
+        "google-auth-httplib2>=0.1.0; extra == \"sheets\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"sheets\"",
+        "platformdirs>=4.0.0; extra == \"sheets\"",
+        "google-api-python-client>=2.0.0; extra == \"slides\"",
+        "google-auth-httplib2>=0.1.0; extra == \"slides\"",
+        "google-auth-oauthlib>=0.4.0; extra == \"slides\"",
+        "platformdirs>=4.0.0; extra == \"slides\"",
+        "supabase<3,>=2.31.0; extra == \"supabase\""
+      ],
+      "requires_python": ">=3.14",
+      "summary": "Typed capability-authoring framework for Python \u2014 contracts, @capability tools, and adapters",
+      "version": "0.10.0",
+      "yanked": false,
+      "yanked_reason": null
+    },
+    "last_serial": 40877901,
+    "ownership": {
+      "organization": null,
+      "roles": [
+        {
+          "role": "Owner",
+          "user": "profrodai"
+        }
+      ]
+    },
+    "urls": [
+      {
+        "comment_text": null,
+        "core-metadata": {
+          "sha256": "5bf22a0cb90c369a751d55aaf544821b7c356dc9ab38a25a70485c1d55b7022b"
+        },
+        "digests": {
+          "blake2b_256": "f173a3c1bcd44fb0b5af2ca23bc27ac849cbba81e7ac83403f47ee9a93bfbf6d",
+          "md5": "977c05413b3313b59b30d67ab6378322",
+          "sha256": "8a7158e0bdf9183d496cf197893cb267094f1af5557c6c29875e89c4b08694ee"
+        },
+        "downloads": -1,
+        "filename": "zeocore-0.10.0-py3-none-any.whl",
+        "has_sig": false,
+        "md5_digest": "977c05413b3313b59b30d67ab6378322",
+        "packagetype": "bdist_wheel",
+        "python_version": "py3",
+        "requires_python": ">=3.14",
+        "size": 714371,
+        "upload_time": "2026-09-09T02:53:22",
+        "upload_time_iso_8601": "2026-09-09T02:53:22.401613Z",
+        "url": "https://files.pythonhosted.org/packages/f1/73/a3c1bcd44fb0b5af2ca23bc27ac849cbba81e7ac83403f47ee9a93bfbf6d/zeocore-0.10.0-py3-none-any.whl",
+        "yanked": false,
+        "yanked_reason": null
+      },
+      {
+        "comment_text": null,
+        "core-metadata": false,
+        "digests": {
+          "blake2b_256": "b4d295fe2c24ae1d058b3192f484a3e54313c47b818db4deb94fa4ef1da62081",
+          "md5": "fc45ee7b41530725613464a4a9e065fb",
+          "sha256": "c36cce3e90062537f3d677e7761fab4cbb696eecfeb785fad4bfc83259cf131e"
+        },
+        "downloads": -1,
+        "filename": "zeocore-0.10.0.tar.gz",
+        "has_sig": false,
+        "md5_digest": "fc45ee7b41530725613464a4a9e065fb",
+        "packagetype": "sdist",
+        "python_version": "source",
+        "requires_python": ">=3.14",
+        "size": 1495972,
+        "upload_time": "2026-09-09T02:53:24",
+        "upload_time_iso_8601": "2026-09-09T02:53:24.274819Z",
+        "url": "https://files.pythonhosted.org/packages/b4/d2/95fe2c24ae1d058b3192f484a3e54313c47b818db4deb94fa4ef1da62081/zeocore-0.10.0.tar.gz",
+        "yanked": false,
+        "yanked_reason": null
+      }
+    ],
+    "vulnerabilities": []
+  },
+  "github_release": {
+    "url": "https://api.github.com/repos/profrodai/zeocore/releases/385194420",
+    "assets_url": "https://api.github.com/repos/profrodai/zeocore/releases/385194420/assets",
+    "upload_url": "https://uploads.github.com/repos/profrodai/zeocore/releases/385194420/assets{?name,label}",
+    "html_url": "https://github.com/profrodai/zeocore/releases/tag/v0.10.0",
+    "id": 385194420,
+    "author": {
+      "login": "github-actions[bot]",
+      "id": 41898282,
+      "node_id": "MDM6Qm90NDE4OTgyODI=",
+      "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+      "html_url": "https://github.com/apps/github-actions",
+      "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "node_id": "RE_kwDOT7Mf6c4W9Zm0",
+    "tag_name": "v0.10.0",
+    "target_commitish": "main",
+    "name": "zeocore 0.10.0",
+    "draft": false,
+    "immutable": false,
+    "prerelease": false,
+    "created_at": "2026-09-09T02:15:37Z",
+    "updated_at": "2026-09-09T02:53:33Z",
+    "published_at": "2026-09-09T02:53:33Z",
+    "assets": [],
+    "tarball_url": "https://api.github.com/repos/profrodai/zeocore/tarball/v0.10.0",
+    "zipball_url": "https://api.github.com/repos/profrodai/zeocore/zipball/v0.10.0",
+    "body": "# zeocore 0.10.0\n\nZeoCore 0.10.0 brings marketing automation, explicit integration environments,\ngoverned image commissioning and receipt-bearing notebook authoring into one\nrelease. Python 3.14 or newer remains required. The complete history is in\n[CHANGELOG.md](CHANGELOG.md).\n\n## Newsletter and marketing automation\n\nHubSpot adds eleven registered agent capabilities for marketing email drafts,\nreviewed publishing/scheduling, campaigns, subscription preferences and marketing\nworkflows. Its scope is marketing automation; it does not expose a general CRM\nintegration. Account entitlements, beta access and recipient restrictions still\napply. [HubSpot setup](docs/integrations/hubspot.md) explains test and real accounts,\nprivate-app tokens, scopes, sender requirements and a bounded delivery check.\n\nKit adds thirteen registered capabilities for broadcasts, sequence authoring,\nconsent-bound subscribers, tags and reporting. Draft review binds the exact send;\nmutation results must identify the correct resource. A lost or malformed response\nremains uncertain rather than authorizing a blind retry.\n[Kit setup](docs/integrations/kit.md) covers API v4 keys versus OAuth, dedicated\ntest accounts, designated recipients and production sender setup.\n\nBoth ship in the base package. Their runnable examples use explicit simulated\nHTTP transports and send no real mail.\n\n## Separate test and production environments\n\nThe managed launcher selects one provider namespace and separate configuration,\ncredential caches, working directories and temporary files. Secure prompts do not\necho or save secrets. Missing credentials cannot fall back to ambient keys or the\nopposite track; managed live LLM calls cannot silently select a mock or another\nprovider. Fixtures are explicitly test-only and require injected test transports.\n\nThe [setup index](docs/integrations/README.md) links every supported service to\nkey acquisition, test-account creation, production setup, E2E checks and cleanup.\nProviders without a sandbox use dedicated accounts/resources. Gemini images and\nlocal notebook execution are now named launcher composition surfaces as well.\n\nIdentical Supabase project URLs across live tracks are refused even with distinct\nkeys. HTTP clients cannot replace a selected token with ambient netrc credentials.\nGoogle Drive pagination now uses the real SDK keyword. Preserved HOME can still\nexpose third-party Google ADC/AWS credential files; the guide states that limit.\nThis is a boundary for trusted code, not an operating-system sandbox.\n\n## Native ZEOconnect and Gemini images\n\nNative fake and hosted profiles import without optional local Google/Bluesky SDKs.\nNative ZEOconnect composition offers fake, local, hosted and governed profiles,\nexplicit pairing/session custody and consent-bound resolution. Governed authority\ncannot fall back to an ordinary paired member session. Existing hosted request\nrevision fields remain optional for compatibility; the server derives its bound\nrevision from the authenticated connection.\n\nGemini reference-image operations use admitted connections, exact authorization,\ndurable dispatch markers, private hashed artifacts and read-only reconciliation.\nKnown interactions are recovered without a second generation POST. Lost responses\nwithout a durable provider ID remain ambiguous. Returned images are unreviewed\ncandidates; provider acceptance does not establish artistic quality or zero cost.\n[Gemini setup](docs/integrations/gemini-images.md) explains Google project/key\nprovisioning and separate test/production host custody.\n\n## Document and notebook authoring\n\nJupytext and Pandoc expose conversion receipts, source/output identities and strict\nstaging batches. Notebook semantic digests carry a versioned schema and remain\nseparate from exact file hashes and individual execution observations.\n\nThe optional notebook executor creates a fresh Python kernel, removes stale output,\nuses parent-enforced deadlines, bounds output capture and tracks observed process\ncleanup. Receipts include interpreter/environment identity, declared lock provenance\nand attempted/completed/failed/skipped cells. Worker results are published atomically\nso a polling parent cannot see partially written JSON.\n\nThe [authoring reference](docs/integrations/authoring-reference.md) combines conversion,\nindependent fixture checks, parity, fresh execution and optional DOCX, with real runs\nin separate test and production roots. Its receipts mean **staged, not published**.\nThey do not establish chapter acceptance, learner success, complete descendant\ncontainment or OS/network isolation.\n\n## Install and upgrade\n\n```bash\nuv pip install --upgrade \"zeocore==0.10.0\"\nuv pip install \"zeocore[jupytext,pandoc,notebook]==0.10.0\"\n```\n\nThe second command is for local authoring. Pandoc itself must also be installed.\nInstall only the optional provider/adaptor extras you use; `httpx` is now a base\ndependency. The notebook extra adds nbclient, ipykernel and psutil. The base import\nremains usable without those optional packages.\n\nExisting direct integration construction keeps its historical configuration\nbehavior. Move the application entry point to the\n[managed launcher](docs/integrations/environments.md) to adopt the separate tracks.\nDo not reuse an initialized client across modes. Semantic digest consumers must\nretain the new schema label; old and new digest values are not interchangeable.\n\nThe [examples catalog](examples/README.md), [API reference](docs/reference/api.md)\nand [resources repository](https://github.com/profrodai/sovereign-agent-resources)\nprovide runnable paths. Resources migrate to this exact version after publication.\nNo live provider delivery, account entitlement, classroom result or visual image\nqualification is asserted by the package release.\n"
+  },
+  "pages": {
+    "url": "https://api.github.com/repos/profrodai/zeocore/pages",
+    "status": "built",
+    "cname": null,
+    "custom_404": true,
+    "html_url": "https://profrodai.github.io/zeocore/",
+    "build_type": "legacy",
+    "source": {
+      "branch": "gh-pages",
+      "path": "/"
+    },
+    "public": true,
+    "protected_domain_state": null,
+    "pending_domain_unverified_at": null,
+    "https_enforced": true
+  },
+  "pages_build": {
+    "url": "https://api.github.com/repos/profrodai/zeocore/pages/builds/1203238922",
+    "status": "built",
+    "error": {
+      "message": null
+    },
+    "pusher": {
+      "login": "github-actions[bot]",
+      "id": 41898282,
+      "node_id": "MDM6Qm90NDE4OTgyODI=",
+      "avatar_url": "https://avatars.githubusercontent.com/in/15368?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/github-actions%5Bbot%5D",
+      "html_url": "https://github.com/apps/github-actions",
+      "followers_url": "https://api.github.com/users/github-actions%5Bbot%5D/followers",
+      "following_url": "https://api.github.com/users/github-actions%5Bbot%5D/following{/other_user}",
+      "gists_url": "https://api.github.com/users/github-actions%5Bbot%5D/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/github-actions%5Bbot%5D/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/github-actions%5Bbot%5D/subscriptions",
+      "organizations_url": "https://api.github.com/users/github-actions%5Bbot%5D/orgs",
+      "repos_url": "https://api.github.com/users/github-actions%5Bbot%5D/repos",
+      "events_url": "https://api.github.com/users/github-actions%5Bbot%5D/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/github-actions%5Bbot%5D/received_events",
+      "type": "Bot",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "commit": "93c4472779f7b409ca34cb7864c9418b9f2a16ad",
+    "duration": 58477,
+    "created_at": "2026-09-09T02:52:36Z",
+    "updated_at": "2026-09-09T02:53:34Z"
+  },
+  "public_http": {
+    "": {
+      "status": 200,
+      "bytes": 42078
+    },
+    "integrations/hubspot/": {
+      "status": 200,
+      "bytes": 51982
+    },
+    "integrations/kit/": {
+      "status": 200,
+      "bytes": 50127
+    },
+    "search/search_index.json": {
+      "status": 200,
+      "bytes": 644180
+    }
+  }
+}
