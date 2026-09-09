@@ -18,8 +18,6 @@ branch: master/zeoruntime-repo2
 requested_by: Master zeoruntime-master-g5, operator-runtime-restoration-SOW-22
 last_head_sow_repo: 27e1ab16a75f740b5913e373e479413067608c54
 last_head_work_repo: 54dd7949128b454087a4263958d668dd4fb8bebb
-binds:
-  - RULING-431
 ledger:
   - claim: fleet-ci-enrollment-policy-core-mechanism
     state: SHIPPED
