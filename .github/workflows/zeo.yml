@@ -98,16 +98,7 @@ jobs:
             echo "Checking ${#FILES[@]} governance files in one canonical batch."
             uv tool run --from zero-employee zeo --commit-check "${FILES[@]}"
           else
-            FAILED=0
-            for f in "${FILES[@]}"; do
-              echo "-- checking $f --"
-              if ! uv tool run --from zero-employee zeo --commit-check "$f"; then
-                echo "-- FAILED: $f --"
-                FAILED=1
-              fi
-            done
-            if [ "$FAILED" -ne 0 ]; then
-              echo "One or more sow/ruling files failed zeo --commit-check." >&2
-              exit 1
-            fi
+            echo "Checking ${#FILES[@]} governance files with four legacy workers."
+            # NUL delimiters preserve paths; xargs returns nonzero if any check fails.
+            printf '%s\0' "${FILES[@]}" | xargs -0 -n 1 -P 4 uv tool run --from zero-employee zeo --commit-check
           fi
