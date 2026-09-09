@@ -1,0 +1,200 @@
+SHALLOW EXIT 1
+FFFF.F.                                                                  [100%]
+=================================== FAILURES ===================================
+_______________ test_complete_release_matches_actual_git_objects _______________
+
+    def test_complete_release_matches_actual_git_objects() -> None:
+>       verify()
+
+/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py:21: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+scripts/verify_exercise_release_v5.py:99: in verify
+    require(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+condition = False
+message = 'commit drift: book/always_on/exercises/ch01/unit-a-first-grounded-brief-v1.ipynb'
+
+    def require(condition: bool, message: str) -> None:
+        if not condition:
+>           raise AssertionError(message)
+E           AssertionError: commit drift: book/always_on/exercises/ch01/unit-a-first-grounded-brief-v1.ipynb
+
+scripts/verify_exercise_release_v5.py:19: AssertionError
+___ test_corrupted_receipt_refuses[runtime_omitted-runtime inventory drift] ____
+
+corruption = 'runtime_omitted', message = 'runtime inventory drift'
+tmp_path = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-650/test_corrupted_receipt_refuses0')
+
+    @pytest.mark.parametrize(
+        ("corruption", "message"),
+        [
+            ("runtime_omitted", "runtime inventory drift"),
+            ("holdout_omitted", "hidden case inventory drift"),
+            ("duplicated_unit", "unit set drift"),
+            ("unknown_field", "unknown or missing release field"),
+            ("boolean_counter", "invalid execution counter type"),
+            ("changed_byte_hash", "working file drift"),
+        ],
+    )
+    def test_corrupted_receipt_refuses(corruption: str, message: str, tmp_path: Path) -> None:
+        release = json.loads((EXERCISES / "release-v5.json").read_text())
+        if corruption == "runtime_omitted":
+            release["runtimeFiles"].pop()
+        elif corruption == "holdout_omitted":
+            release["instructorFiles"] = [
+                row for row in release["instructorFiles"] if "runtime-transfer" not in row["path"]
+            ]
+        elif corruption == "duplicated_unit":
+            release["units"][-1] = release["units"][0]
+        elif corruption == "unknown_field":
+            release["accepted_by_assertion"] = True
+        elif corruption == "boolean_counter":
+            release["units"][0]["execution"]["failed"] = False
+        elif corruption == "changed_byte_hash":
+            release["studentFiles"][0]["sha256"] = "0" * 64
+        path = tmp_path / "corrupted.json"
+        path.write_text(json.dumps(release))
+>       with pytest.raises(AssertionError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'runtime inventory drift'
+E         Actual message: 'commit drift: book/always_on/exercises/ch01/unit-a-first-grounded-brief-v1.ipynb'
+
+/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py:53: AssertionError
+_ test_corrupted_receipt_refuses[holdout_omitted-hidden case inventory drift] __
+
+corruption = 'holdout_omitted', message = 'hidden case inventory drift'
+tmp_path = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-650/test_corrupted_receipt_refuses1')
+
+    @pytest.mark.parametrize(
+        ("corruption", "message"),
+        [
+            ("runtime_omitted", "runtime inventory drift"),
+            ("holdout_omitted", "hidden case inventory drift"),
+            ("duplicated_unit", "unit set drift"),
+            ("unknown_field", "unknown or missing release field"),
+            ("boolean_counter", "invalid execution counter type"),
+            ("changed_byte_hash", "working file drift"),
+        ],
+    )
+    def test_corrupted_receipt_refuses(corruption: str, message: str, tmp_path: Path) -> None:
+        release = json.loads((EXERCISES / "release-v5.json").read_text())
+        if corruption == "runtime_omitted":
+            release["runtimeFiles"].pop()
+        elif corruption == "holdout_omitted":
+            release["instructorFiles"] = [
+                row for row in release["instructorFiles"] if "runtime-transfer" not in row["path"]
+            ]
+        elif corruption == "duplicated_unit":
+            release["units"][-1] = release["units"][0]
+        elif corruption == "unknown_field":
+            release["accepted_by_assertion"] = True
+        elif corruption == "boolean_counter":
+            release["units"][0]["execution"]["failed"] = False
+        elif corruption == "changed_byte_hash":
+            release["studentFiles"][0]["sha256"] = "0" * 64
+        path = tmp_path / "corrupted.json"
+        path.write_text(json.dumps(release))
+>       with pytest.raises(AssertionError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'hidden case inventory drift'
+E         Actual message: 'commit drift: book/always_on/exercises/ch01/unit-a-first-grounded-brief-v1.ipynb'
+
+/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py:53: AssertionError
+________ test_corrupted_receipt_refuses[duplicated_unit-unit set drift] ________
+
+corruption = 'duplicated_unit', message = 'unit set drift'
+tmp_path = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-650/test_corrupted_receipt_refuses2')
+
+    @pytest.mark.parametrize(
+        ("corruption", "message"),
+        [
+            ("runtime_omitted", "runtime inventory drift"),
+            ("holdout_omitted", "hidden case inventory drift"),
+            ("duplicated_unit", "unit set drift"),
+            ("unknown_field", "unknown or missing release field"),
+            ("boolean_counter", "invalid execution counter type"),
+            ("changed_byte_hash", "working file drift"),
+        ],
+    )
+    def test_corrupted_receipt_refuses(corruption: str, message: str, tmp_path: Path) -> None:
+        release = json.loads((EXERCISES / "release-v5.json").read_text())
+        if corruption == "runtime_omitted":
+            release["runtimeFiles"].pop()
+        elif corruption == "holdout_omitted":
+            release["instructorFiles"] = [
+                row for row in release["instructorFiles"] if "runtime-transfer" not in row["path"]
+            ]
+        elif corruption == "duplicated_unit":
+            release["units"][-1] = release["units"][0]
+        elif corruption == "unknown_field":
+            release["accepted_by_assertion"] = True
+        elif corruption == "boolean_counter":
+            release["units"][0]["execution"]["failed"] = False
+        elif corruption == "changed_byte_hash":
+            release["studentFiles"][0]["sha256"] = "0" * 64
+        path = tmp_path / "corrupted.json"
+        path.write_text(json.dumps(release))
+>       with pytest.raises(AssertionError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'unit set drift'
+E         Actual message: 'commit drift: book/always_on/exercises/ch01/unit-a-first-grounded-brief-v1.ipynb'
+
+/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py:53: AssertionError
+_ test_corrupted_receipt_refuses[boolean_counter-invalid execution counter type] _
+
+corruption = 'boolean_counter', message = 'invalid execution counter type'
+tmp_path = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-650/test_corrupted_receipt_refuses4')
+
+    @pytest.mark.parametrize(
+        ("corruption", "message"),
+        [
+            ("runtime_omitted", "runtime inventory drift"),
+            ("holdout_omitted", "hidden case inventory drift"),
+            ("duplicated_unit", "unit set drift"),
+            ("unknown_field", "unknown or missing release field"),
+            ("boolean_counter", "invalid execution counter type"),
+            ("changed_byte_hash", "working file drift"),
+        ],
+    )
+    def test_corrupted_receipt_refuses(corruption: str, message: str, tmp_path: Path) -> None:
+        release = json.loads((EXERCISES / "release-v5.json").read_text())
+        if corruption == "runtime_omitted":
+            release["runtimeFiles"].pop()
+        elif corruption == "holdout_omitted":
+            release["instructorFiles"] = [
+                row for row in release["instructorFiles"] if "runtime-transfer" not in row["path"]
+            ]
+        elif corruption == "duplicated_unit":
+            release["units"][-1] = release["units"][0]
+        elif corruption == "unknown_field":
+            release["accepted_by_assertion"] = True
+        elif corruption == "boolean_counter":
+            release["units"][0]["execution"]["failed"] = False
+        elif corruption == "changed_byte_hash":
+            release["studentFiles"][0]["sha256"] = "0" * 64
+        path = tmp_path / "corrupted.json"
+        path.write_text(json.dumps(release))
+>       with pytest.raises(AssertionError, match=message):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: Regex pattern did not match.
+E         Expected regex: 'invalid execution counter type'
+E         Actual message: 'commit drift: book/always_on/exercises/ch01/unit-a-first-grounded-brief-v1.ipynb'
+
+/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py:53: AssertionError
+=========================== short test summary info ============================
+FAILED ../../../../../../../../var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py::test_complete_release_matches_actual_git_objects
+FAILED ../../../../../../../../var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py::test_corrupted_receipt_refuses[runtime_omitted-runtime inventory drift]
+FAILED ../../../../../../../../var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py::test_corrupted_receipt_refuses[holdout_omitted-hidden case inventory drift]
+FAILED ../../../../../../../../var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py::test_corrupted_receipt_refuses[duplicated_unit-unit set drift]
+FAILED ../../../../../../../../var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/sa-release-history-l1c_c2c7/repo/tests/test_exercise_release_v5.py::test_corrupted_receipt_refuses[boolean_counter-invalid execution counter type]
+5 failed, 2 passed in 0.17s
+
+FULL HISTORY EXIT 0
+.......                                                                  [100%]
+7 passed in 7.47s
+
+PASS: missing source history reproduced; full history resolves identical receipt tests
