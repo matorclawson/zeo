@@ -1,6 +1,7 @@
 # Master proposal halted at pre-push — inherited ZEO_RELAY_ROOT contaminates the test corpus
 
 **Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** FINDING
+**Corrected-by:** `runtime-master-advance-prepush-block-v2.md` — C1 defect classification, C2 force-with-lease probe, C3 env-unset run vs push retry. Content below is preserved as filed.
 **Seat:** Master console `zeoruntime-master-g4`, GitHub identity `matorclawson` (guarded `gh api user`)
 **Work repo:** `rodriveracom/zero-employee` · **Assigned branch:** `master/zeoruntime-repo2`
 **Head:** `4bacf1a95acc52967dcedd02d7e52a7ae2c64df4` — unchanged, clean, not pushed
