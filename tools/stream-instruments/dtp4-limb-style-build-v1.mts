@@ -1,0 +1,70 @@
+// PROVES: Identical accepted speech and face assets reach shared playback with two explicit limb timing and appearance profiles.
+// PAID-FAILURE: Standing-cel hides the retained limb pieces; moving its bones alone renders a motionless arm.
+// proven-at: PENDING native and browser cast study on principal/dtp4-limb-motion-20260909
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import {createRequire} from 'node:module';
+import {pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import assert from 'node:assert/strict';
+const [code,source,profileFile,out]=process.argv.slice(2);assert(out);await mkdir(out);
+const sharp=createRequire(code+'/package.json')('sharp');
+const ep=await import(pathToFileURL(code+'/packages/episode-ir/src/index.ts').href);
+const rig=await import(pathToFileURL(code+'/packages/rigging/src/index.ts').href);
+const node=await import(pathToFileURL(code+'/packages/rigging/src/node/index.ts').href);
+const json=async f=>JSON.parse(await readFile(f,'utf8'));
+const save=async(f,v)=>writeFile(f,typeof v==='string'||Buffer.isBuffer(v)?v:JSON.stringify(v,null,2)+'\n',{flag:'wx'});
+const pin=async f=>({file:f,digest:node.byteDigest(await readFile(f))});
+const profiles=await json(profileFile),fps=profiles.fps,all=[];
+function envelope(phase){
+ const beats=profiles.phaseBeats;
+ for(let i=1;i<beats.length;i++){const[a,av]=beats[i-1],[b,bv]=beats[i];if(phase<=b){const u=Math.max(0,(phase-a)/(b-a)),e=u*u*(3-2*u);return av+(bv-av)*e;}}
+ return 0;
+}
+for(const spec of profiles.characters)for(const mode of profiles.modes){
+ const sourceFile=source+'/'+spec.id+'/'+mode+'/moment.json',original=await json(sourceFile);
+ const timing=original.timing,N=Math.round(timing.durationMs*fps/1000);
+ for(const style of profiles.styles){
+  const key=spec.id+'-'+mode+'-'+style,dest=out+'/'+key;await mkdir(dest);await mkdir(dest+'/stills');
+  const input=structuredClone(original.input),p=input.production,a=p.actors[0],end=p.delivery.interval[1],step=p.ticksPerSecond/fps;
+  assert(Number.isSafeInteger(step));p.id=key;p.revision++;a.rig.revision++;
+  const construction=a.visuals.regions.find(r=>r.id==='construction');assert(construction);
+  construction.initialStateRef='pieces';construction.material.jointStyle=style==='cutout'?'authored-edge':'concealed-overlap';
+  const limbs=a.rig.parts.filter(part=>part.bone==='proximal'||part.bone==='wrist').map(part=>part.id);assert.equal(limbs.length,2);
+  if(style==='cutout')for(const drawing of a.visuals.drawings)if(limbs.includes(drawing.partRef))drawing.paperAppearance=profiles.cutoutAppearance;
+  const poses=Array.from({length:N+1},(_,frame)=>{
+   const exposed=style==='cutout'?Math.floor(frame/2)*2:frame;
+   const lag=style==='cutout'?3:1;
+   return{frame,tick:frame*step,proximal:spec.proximalRad*envelope(exposed/(N-1)),wrist:spec.wristRad*envelope(Math.max(0,exposed-lag)/(N-1))};
+  });
+  // Exact final rest is visible before the half-open scene ends.
+  for(const pose of poses)if(pose.frame>=Math.ceil(.96*(N-1))){pose.proximal=0;pose.wrist=0;}
+  a.performances.push({id:'limb-style',interval:[0,end],segments:[{id:'gesture',kind:'play',destination:[0,end],sourceTrim:[0,end],rate:{num:'1',den:'1'},repeatCount:1}],tracks:['proximal','wrist'].map(bone=>({id:bone+'-gesture',bone,channel:'rotationDelta',rotationChannelRef:bone+'-rotation',operation:'replace',weight:1,priority:30,interpolation:'stepAfter',keys:poses.map(pose=>({id:'pose-'+pose.frame,tick:pose.tick,value:[pose[bone]]}))})),constraints:[],events:[{id:'start',kind:'boundary',edge:'start'},{id:'end',kind:'boundary',edge:'end'}],intervals:[]});
+  assert.deepEqual(input.speech,original.input.speech);assert.deepEqual(input.rasterAssets,original.input.rasterAssets);
+  assert.deepEqual(a.performances.find(p=>p.id==='standing-life'),original.input.production.actors[0].performances.find(p=>p.id==='standing-life'));
+  const scene={schemaVersion:'ducktyper-articulated-scene/1',experimentalArticulated:true,width:1024,height:1024,fps,moment:{id:key,...timing,articulated:input}};
+  const {playback,durationInFrames}=await ep.createArticulatedScenePlayback(scene);assert.equal(durationInFrames,N);
+  const admitted=ep.admitArticulatedMoment(input,timing,scene);
+  const stills=[...new Set([0,...[.18,.38,.49,.68,.81].map(t=>Math.round(t*(N-1))),N-1])];
+  const ledger=[];
+  for(let f=0;f<N;f++){
+   const resolved=rig.resolveFrame(admitted.production,rig.tick(f*step));
+   const actor=resolved.actors[0];assert.equal(actor.parts.filter(p=>limbs.includes(p.id)&&p.visible).length,2);
+   for(const id of ['proximal','wrist']){const m=actor.boneMatrices[id];assert(Math.abs(m[0]*m[3]-m[1]*m[2]-1)<1e-10,'Limb must stay rigid');}
+   ledger.push({frame:f,tick:f*step,...poses[f],resolvedDigest:node.byteDigest(Buffer.from(JSON.stringify(resolved))),limbMatrices:Object.fromEntries(limbs.map(id=>[id,actor.parts.find(p=>p.id===id).attachmentToDelivery]))});
+   if(stills.includes(f)){
+    const sample=playback.sample(f);assert(sample);const svg=sample.svg;
+    const bytes=await sharp(Buffer.from(svg)).png().toBuffer();
+    const raw=await sharp(bytes).ensureAlpha().raw().toBuffer();let minX=1024,minY=1024,maxX=-1,maxY=-1;
+    for(let y=0;y<1024;y++)for(let x=0;x<1024;x++)if(raw[(y*1024+x)*4+3]>=128){minX=Math.min(minX,x);minY=Math.min(minY,y);maxX=Math.max(maxX,x);maxY=Math.max(maxY,y);}
+    assert(minX>0&&minY>0&&maxX<1023&&maxY<1023,'Paint clipped at '+key+' frame '+f);
+    const file='stills/'+String(f).padStart(6,'0')+'.png';await save(dest+'/'+file,bytes);ledger[f].still={file,digest:node.byteDigest(bytes),paintBounds:[minX,minY,maxX,maxY]};
+   }
+  }
+  assert.equal(playback.sample(N),null);
+  for(const f of [N-1,0,stills[2],0]){const frame=rig.resolveFrame(admitted.production,rig.tick(f*step));assert.equal(node.byteDigest(Buffer.from(JSON.stringify(frame))),ledger[f].resolvedDigest);}
+  await save(dest+'/scene.json',scene);await save(dest+'/moment.json',{input,timing});
+  const report={key,id:spec.id,label:spec.label,mode,style,intent:spec.intent,frames:N,fps,source:await pin(sourceFile),profiles:await pin(profileFile),approvedSpeechAndRasterBytesUnchanged:true,approvedStandingTracksUnchanged:true,rigidLimbTransforms:true,entryAndExitRest:true,qualification:'UNKNOWN',stills,frameLedger:ledger};
+  await save(dest+'/report.json',report);all.push({...report,frameLedger:undefined});console.log(JSON.stringify({key,frames:N,stills,qualification:'UNKNOWN'}));
+ }
+}
+await save(out+'/report.json',{created:new Date().toISOString(),codeHead:execFileSync('git',['rev-parse','HEAD'],{cwd:code,encoding:'utf8'}).trim(),source,profiles:await pin(profileFile),sequences:all});
