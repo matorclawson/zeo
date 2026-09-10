@@ -151,3 +151,74 @@ better than shipping a permanent hold.
 
 **Neither option is authorization to bypass approval or refusal controls, and no
 courier is launched by this amendment.**
+
+## Amendment 2 — 2026-09-10 — the always-held adapter A1 warned about was ALREADY IN THE TREE; readiness returns to the critical path
+
+**Raised by Principal DECISION msg_1a688b58-72b2-44c5-a229-0a19d5cda6b6 under
+`corr_runtime-recovery-20260910`, from a goal-backward review of the active
+completion chain.**
+
+### The omission, in bytes
+
+`cmd/zeo/bridge_watcher.go` constructs `NewBoundTerminalTransport` **without
+setting `Readiness.Observe`**. `bound_terminal.go:378-409` **deliberately leaves
+it nil.** `Deliver` pastes and then **ALWAYS refuses submission at line 463**.
+**No non-test readiness implementation exists in `cmd/zeo` or in
+`internal/unattendedbridge`.**
+
+**Consequence, stated plainly: a final canonical resolver, plus the receiver
+result CLI, plus every adapter test green, STILL CANNOT PRODUCE UNATTENDED
+DELIVERY.** The production sender is structurally inert.
+
+### Why this belongs in THIS ruling and not only in a stream SOW
+
+**Amendment 1 already forbade the exact artifact that was sitting in the tree
+while it was written:** *"do not ship an always-held adapter ... An adapter that
+holds forever is a deliverable that cannot fail and cannot work."* A permanent
+nil observer is that adapter. **The ruling stated the prohibition in the
+abstract and neither Principal nor Master traced the send path to find the
+concrete instance already present.** A prohibition written without checking
+whether the thing prohibited already exists is a rule aimed at the future that
+misses the present.
+
+**This is HOLLOW under CLAUDE.md's Level-4 rule** — trace the data to its
+endpoint; a chain ending in a nil is hollow no matter how green the types are.
+**Master's own failure is specific: I reviewed and sequenced the receiver and
+resolver work for multiple rounds without once asking whether the sender they
+feed could send.** Grading the parts against their own tests is not grading the
+goal.
+
+### Disposition
+
+1. **R441 readiness / native-channel resolution returns to the EXPLICIT CRITICAL
+   PATH, ahead of any supervisor install.** Always-held is not a solution; that
+   is restated, not newly decided.
+2. **Reassess the previously proven actual Claude native courier one-way
+   delivery (SOW-66).** Its known limitation — no native reply awaited after
+   exit — **no longer blocks a roundtrip**, because the durable receiver-result
+   path is now authorized: **the native send completes and exits; the real
+   receiving Master, Sparring or Principal independently submits the exact
+   fence, attempt and result to canonical storage; the watcher reads it after
+   courier exit.** The proven one-way channel and the durable receiver result
+   **compose** into the roundtrip neither provides alone.
+3. **VERIFY THIS EXACT COMPOSITION BEFORE SELECTING IT.** If a different
+   supported channel is chosen, **file the concrete evidence and bring a
+   ruling** — no silent substitution.
+4. **Two hard prohibitions: no substring readiness heuristic, and no permanent
+   nil observer.** §2 already bans readiness by substring; a nil observer that
+   always refuses is the same evasion with the opposite sign — a safety
+   mechanism with no liveness.
+5. **Channel coverage is treated explicitly PER ACTUAL SEAT.** For the present
+   Codex TUI **there is still no demonstrated unattended inbound channel**; it
+   is not assumed. The Operator-requested Claude Principal is a **possible**
+   reviewed handover destination **once real identity, ResumeReceipt and
+   authority are verified**; until then the live root remains under active
+   oversight and **is never resumed or adopted through a new app-server**.
+
+### What this amendment does not license
+
+It claims **no unsupported external SendMessage API**, **impersonates no
+sender**, and **changes no permission mode**. The bounded courier invokes its own
+provider-native tool under the existing recipient and payload guard. **No courier
+is launched by this amendment.** Existing bound-terminal static and isolated
+tests remain useful but **are not deployment readiness**.
