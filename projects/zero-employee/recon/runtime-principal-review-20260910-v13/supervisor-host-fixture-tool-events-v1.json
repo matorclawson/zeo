@@ -1,0 +1,72 @@
+[
+  {
+    "timestamp": "2026-09-10T13:02:38.558Z",
+    "tool": {
+      "type": "tool_use",
+      "id": "toolu_01TVKqYSdds8GqjeLNHq5JAQ",
+      "name": "Bash",
+      "input": {
+        "command": "R2=/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\necho \"=== isolate and test write_manifest()/manifest_field() logic standalone, proving JSON validity this time ===\"\nTMP=$(mktemp -d)\nDIRECT_URL=\"$TMP/direct_url.json\"\necho '{\"url\":\"file:///some/path\",\"dir_info\":{\"editable\":true}}' > \"$DIRECT_URL\"\n\nMANIFEST_OUT=\"$TMP/manifest.json\" \\\nMANIFEST_SOURCE_COMMIT=\"deadbeefdeadbeefdeadbeefdeadbeefdeadbeef\" \\\nMANIFEST_SOURCE_TREE_SHA256=\"abc123\" \\\nMANIFEST_GO_BINARY_SHA256=\"def456\" \\\nMANIFEST_VENV_ZEO=\"/some/venv/bin/zeo\" \\\nMANIFEST_DIRECT_URL_PATH=\"$DIRECT_URL\" \\\nMANIFEST_CREATED_AT=\"2026-09-10T00:00:00Z\" \\\npython3 -c '\nimport json, os\n\ndirect_url_path = os.environ[\"MANIFEST_DIRECT_URL_PATH\"]\nwith open(direct_url_path) as f:\n    direct_url = json.load(f)\n\nmanifest = {\n    \"pin_schema\": 3,\n    \"created_at\": os.environ[\"MANIFEST_CREATED_AT\"],\n    \"source_commit\": os.environ[\"MANIFEST_SOURCE_COMMIT\"],\n    \"source_tree_sha256\": os.environ[\"MANIFEST_SOURCE_TREE_SHA256\"],\n    \"go_binary_sha256\": os.environ[\"MANIFEST_GO_BINARY_SHA256\"],\n    \"venv_zeo\": os.environ[\"MANIFEST_VENV_ZEO\"],\n    \"venv_direct_url\": direct_url,\n    \"honesty\": \"test\",\n}\nwith open(os.environ[\"MANIFEST_OUT\"], \"w\") as f:\n    json.dump(manifest, f, indent=2, sort_keys=True)\n    f.write(\"\\n\")\n'\necho \"--- raw file ---\"\ncat \"$TMP/manifest.json\"\necho \"--- re-parse to PROVE validity (not assert it) ---\"\npython3 -c \"import json; d=json.load(open('$TMP/manifest.json')); print('VALID JSON, keys:', sorted(d.keys()))\"\necho \"--- manifest_field-equivalent read-back ---\"\npython3 -c \"import json,sys; print(json.load(open(sys.argv[1])).get(sys.argv[2],''))\" \"$TMP/manifest.json\" \"source_commit\"\nrm -rf \"$TMP\""
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-10T13:02:54.129Z",
+    "tool": {
+      "type": "tool_use",
+      "id": "toolu_01LomvgDrHb7nKPMat1KFgnV",
+      "name": "Bash",
+      "input": {
+        "command": "echo \"=== mkdir-based atomic conflict-refusal proof ===\"\nTMP=$(mktemp -d)\nPIN_DIR=\"$TMP/abc12345\"\nmkdir \"$PIN_DIR\" && echo \"first mkdir: PASS (claimed)\"\nmkdir \"$PIN_DIR\" 2>&1; echo \"second mkdir exit=$? (should be nonzero, EEXIST)\"\nrm -rf \"$TMP\"\n\necho\necho \"=== launch wrapper drift-detection proof (synthetic source tree, not the real repo) ===\"\nTMP=$(mktemp -d)\nFAKE_WORK_REPO=\"$TMP/fake-repo\"\nmkdir -p \"$FAKE_WORK_REPO/src/zero_employee\"\necho \"print('hello')\" > \"$FAKE_WORK_REPO/src/zero_employee/mod.py\"\nFAKE_VENV_ZEO=\"$TMP/fake-venv-zeo\"\ncat > \"$FAKE_VENV_ZEO\" <<'EOF'\n#!/usr/bin/env bash\necho \"REAL ZEO RAN: $*\"\nEOF\nchmod +x \"$FAKE_VENV_ZEO\"\n\nHASH1=$(cd \"$FAKE_WORK_REPO\" && find src/zero_employee -type f -name '*.py' | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | awk '{print $1}')\necho \"initial hash: $HASH1\"\n\nPIN_DIR=\"$TMP/pin\"\nmkdir -p \"$PIN_DIR\"\necho \"{\\\"source_tree_sha256\\\": \\\"$HASH1\\\"}\" > \"$PIN_DIR/manifest.json\"\nmkdir -p \"$PIN_DIR/python\"\n\ncat > \"$PIN_DIR/python/zeo-verified\" <<WRAPPER\n#!/usr/bin/env bash\nset -euo pipefail\nHERE=\"\\$(cd \"\\$(dirname \"\\${BASH_SOURCE[0]}\")/..\" && pwd)\"\nMANIFEST=\"\\$HERE/manifest.json\"\nRECORDED=\"\\$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))[\"source_tree_sha256\"])' \"\\$MANIFEST\")\"\nCURRENT=\"\\$(cd \"$FAKE_WORK_REPO\" && find src/zero_employee -type f -name '*.py' | LC_ALL=C sort | xargs shasum -a 256 | shasum -a 256 | awk '{print \\$1}')\"\nif [[ \"\\$RECORDED\" != \"\\$CURRENT\" ]]; then\n  echo \"zeo-verified: source-tree hash drifted (recorded=\\$RECORDED current=\\$CURRENT) -- refusing\" >&2\n  exit 1\nfi\nexec \"$FAKE_VENV_ZEO\" \"\\$@\"\nWRAPPER\nchmod +x \"$PIN_DIR/python/zeo-verified\"\n\necho \"--- run BEFORE any source edit (should succeed, exec the real fake zeo) ---\"\n\"$PIN_DIR/python/zeo-verified\" --version; echo \"exit=$?\"\n\necho \"--- edit the source (simulating a later, unpinned change) ---\"\necho \"print('DRIFTED')\" >> \"$FAKE_WORK_REPO/src/zero_employee/mod.py\"\n\necho \"--- run AFTER the edit (should REFUSE, nonzero exit) ---\"\nset +e\n\"$PIN_DIR/python/zeo-verified\" --version\necho \"exit=$?\"\nset -e\nrm -rf \"$TMP\""
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-10T13:03:08.414Z",
+    "tool": {
+      "type": "tool_use",
+      "id": "toolu_018WwPh3cdqdfZZCyVeTBaWR",
+      "name": "Bash",
+      "input": {
+        "command": "SUP=/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/ops/bridge-watch-supervisor\nR2=/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nACTUAL=$(git -C \"$R2\" rev-parse HEAD)\necho \"=== v3 --check against real dirty tree (expect: pass 1-2, fail at 3) ===\"\n\"$SUP/pin-zeo-executables-v3.sh\" --work-repo \"$R2\" --expect-sha \"$ACTUAL\" --check; echo \"exit=$?\"\necho\necho \"=== adversarial: PIN_ROOT pointed INSIDE work_repo itself -- must refuse at precondition 4, before ever reaching the dirty-tree check ===\"\nset +e\n\"$SUP/pin-zeo-executables-v3.sh\" --work-repo \"$R2\" --expect-sha \"$ACTUAL\" --pin-root \"$R2/ops/bridge-watch-supervisor/bad-pin-root\" --check\necho \"exit=$?\"\nset -e"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-10T13:03:46.922Z",
+    "tool": {
+      "type": "tool_use",
+      "id": "toolu_0126WmcXJGvmMHT3AfFmBNQA",
+      "name": "Bash",
+      "input": {
+        "command": "R2=/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ntest_pin_root() {\n  local PIN_ROOT=\"$1\" WORK_REPO_REAL=\"$2\"\n  mkdir -p \"$PIN_ROOT\" 2>/dev/null\n  local PIN_ROOT_REAL; PIN_ROOT_REAL=\"$(cd \"$PIN_ROOT\" && pwd -P)\"\n  case \"$PIN_ROOT_REAL\" in\n    \"$WORK_REPO_REAL\"|\"$WORK_REPO_REAL\"/*) echo \"FAIL: PIN_ROOT ($PIN_ROOT_REAL) is inside WORK_REPO ($WORK_REPO_REAL)\"; return 1 ;;\n  esac\n  local walk=\"$PIN_ROOT_REAL\"\n  while [[ -n \"$walk\" && \"$walk\" != \"/\" ]]; do\n    if [[ -e \"$walk/.git\" ]]; then\n      echo \"FAIL: PIN_ROOT ($PIN_ROOT_REAL) is inside a git working tree at $walk\"\n      return 1\n    fi\n    walk=\"$(dirname \"$walk\")\"\n  done\n  echo \"PASS: PIN_ROOT ($PIN_ROOT_REAL) is outside WORK_REPO and outside any git tree\"\n}\n\nWORK_REPO_REAL=\"$(cd \"$R2\" && pwd -P)\"\necho \"--- adversarial 1: PIN_ROOT inside work_repo itself ---\"\ntest_pin_root \"$R2/ops/bridge-watch-supervisor/bad-pin-root\" \"$WORK_REPO_REAL\"; echo \"exit=$?\"\nrm -rf \"$R2/ops/bridge-watch-supervisor/bad-pin-root\"\n\necho \"--- adversarial 2: PIN_ROOT inside the SOWS repo (a different git tree entirely) ---\"\ntest_pin_root \"/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo1/some-bad-pin-root\" \"$WORK_REPO_REAL\"; echo \"exit=$?\"\nrm -rf \"/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo1/some-bad-pin-root\"\n\necho \"--- positive: the REAL, intended PIN_ROOT ---\"\ntest_pin_root \"/Users/rodbot/.local/lib/zeo/bridgewatch-pins\" \"$WORK_REPO_REAL\"; echo \"exit=$?\""
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-10T13:04:07.536Z",
+    "tool": {
+      "type": "tool_use",
+      "id": "toolu_01CjAra2XQQFx1Qee6RnYVWW",
+      "name": "Bash",
+      "input": {
+        "command": "ls -la /Users/rodbot/.local/lib/zeo/bridgewatch-pins 2>&1\nR2=/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ncd \"$R2\" && git status --short\ngit add -- ops/bridge-watch-supervisor/pin-zeo-executables-v3.sh\ngit diff --cached --name-only"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  }
+]

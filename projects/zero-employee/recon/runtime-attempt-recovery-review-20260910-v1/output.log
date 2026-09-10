@@ -1,0 +1,98 @@
+Note: switching to '99a6a694f35b5315d52e2cdab9fe8cec2a7d0ec8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "99a6a694f35b5315d52e2cdab9fe8cec2a7d0ec8"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading pygments (1.2MiB)
+[verification:L10:0s] Downloading pydantic-core (1.9MiB)
+[verification:L11:0s] Downloading ruff (10.5MiB)
+[verification:L12:0s] Downloading tiktoken (1.1MiB)
+[verification:L13:0s]  Downloaded tiktoken
+[verification:L14:0s]  Downloaded pygments
+[verification:L15:0s]  Downloaded pydantic-core
+[verification:L16:2s]  Downloaded ruff
+[verification:L17:2s]       Built zero-employee @ file:///woodpecker/src
+[verification:L18:2s] Prepared 28 packages in 2.10s
+[verification:L19:2s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:2s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:2s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:2s] Installed 28 packages in 18ms
+[verification:L23:2s]  + annotated-doc==0.0.5
+[verification:L24:2s]  + annotated-types==0.8.0
+[verification:L25:2s]  + certifi==2026.7.22
+[verification:L26:2s]  + charset-normalizer==3.4.9
+[verification:L27:2s]  + coverage==7.15.4
+[verification:L28:2s]  + idna==3.18
+[verification:L29:2s]  + iniconfig==2.3.0
+[verification:L30:2s]  + markdown-it-py==4.2.0
+[verification:L31:2s]  + mdurl==0.1.2
+[verification:L32:2s]  + packaging==26.2
+[verification:L33:2s]  + pluggy==1.6.0
+[verification:L34:2s]  + pydantic==2.13.4
+[verification:L35:2s]  + pydantic-core==2.46.4
+[verification:L36:2s]  + pygments==2.20.0
+[verification:L37:2s]  + pytest==9.1.1
+[verification:L38:2s]  + pytest-cov==7.1.0
+[verification:L39:2s]  + pyyaml==6.0.3
+[verification:L40:2s]  + regex==2026.7.19
+[verification:L41:2s]  + requests==2.34.2
+[verification:L42:2s]  + rich==15.0.0
+[verification:L43:2s]  + ruff==0.16.2
+[verification:L44:2s]  + shellingham==1.5.4
+[verification:L45:2s]  + tiktoken==0.13.0
+[verification:L46:2s]  + typer==0.27.1
+[verification:L47:2s]  + typing-extensions==4.16.0
+[verification:L48:2s]  + typing-inspection==0.4.2
+[verification:L49:2s]  + urllib3==2.7.0
+[verification:L50:2s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:2s] + python3 -c "import base64;open('/tmp/attempt-recovery-review-v1.py','wb').write(base64.b64decode('IiIiSXNvbGF0ZWQgYXR0ZW1wdCByZWNvdmVyeSByZXZpZXc6IHJlYWwgY2hpbGQgbGlmZXRpbWVzIGFuZCBhY3R1YWwgcmVwbGF5IENMSS4KTm8gbGl2ZSBwcm92aWRlciBjYWxscy4gVHJhbnNwb3J0IGRvdWJsZSByZWNvcmRzIG9ubHkgYWN0dWFsIHRpY2sgZWZmZWN0cy4KIiIiCmltcG9ydCBqc29uLG9zLHN5cyx0ZW1wZmlsZSxzdWJwcm9jZXNzLHRyYWNlYmFjawpmcm9tIHBhdGhsaWIgaW1wb3J0IFBhdGgKZnJvbSB6ZXJvX2VtcGxveWVlIGltcG9ydCByZWxheQpmcm9tIHplcm9fZW1wbG95ZWUucnVudGltZXMuY29kZXggaW1wb3J0IHRpY2sKZnJvbSB6ZXJvX2VtcGxveWVlLnNjYWZmb2xkIGltcG9ydCBpbml0X2NvcnB1cwoKZGVmIGZpeHR1cmUoKToKICAgIHJvb3Q9UGF0aCh0ZW1wZmlsZS5ta2R0ZW1wKHByZWZpeD0iYXR0ZW1wdC1yZWNvdmVyeS0iKSkvIm9yZyI7aW5pdF9jb3JwdXMocm9vdCkKICAgIHJlbGF5LnJlZ2lzdGVyKHJvb3Qsc2VhdD0ibWFzdGVyIixpbnN0YW5jZV9pZD0ic2VuZGVyIixydW50aW1lPSJjb2RleCIsdGhyZWFkX2lkPSJzZW5kZXItYSIpCiAgICByZWxheS5yZWdpc3Rlcihyb290LHNlYXQ9InNwYXJyaW5nIixpbnN0YW5jZV9pZD0icmVjZWl2ZXIiLHJ1bnRpbWU9ImNvZGV4Iix0aHJlYWRfaWQ9InJlY2VpdmVyLWEiKQogICAgbT1yZWxheS5zZW5kKHJvb3QsZnJvbV9pbnN0YW5jZT0ic2VuZGVyIix0b19pbnN0YW5jZT0icmVjZWl2ZXIiLGtpbmQ9ImNhbmFyeSIsYm9keT0icmVjb3ZlcnkgcHJvb2YiLG1lc3NhZ2VfaWQ9Im1zZ19yZWNvdmVyeSIpCiAgICByZXR1cm4gcm9vdCxtLm1lc3NhZ2VfaWQKZGVmIGNoaWxkX2JlZ2luKHJvb3QsbWlkKToKICAgIGNvZGU9ImZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aDtpbXBvcnQgc3lzLGpzb247ZnJvbSB6ZXJvX2VtcGxveWVlIGltcG9ydCByZWxheTtwcmludChyZWxheS5iZWdpbl9kZWxpdmVyeV9hdHRlbXB0KFBhdGgoc3lzLmFyZ3ZbMV0pLHN5cy5hcmd2WzJdKS5tb2RlbF9kdW1wX2pzb24oKSkiCiAgICByPXN1YnByb2Nlc3MucnVuKFtzeXMuZXhlY3V0YWJsZSwiLWMiLGNvZGUsc3RyKHJvb3QpLG1pZF0sY2FwdHVyZV9vdXRwdXQ9VHJ1ZSx0ZXh0PVRydWUsdGltZW91dD0xNSkKICAgIGFzc2VydCByLnJldHVybmNvZGU9PTAsKHIuc3Rkb3V0LHIuc3RkZXJyKQogICAgcmV0dXJuIGpzb24ubG9hZHMoci5zdGRvdXQpCmRlZiByZWZ1c2UoZm4pOgogICAgdHJ5OmZuKCkKICAgIGV4Y2VwdCByZWxheS5SZWxheUVycm9yOnJldHVybgogICAgcmFpc2UgQXNzZXJ0aW9uRXJyb3IoImV4cGVjdGVkIHR5cGVkIHJlZnVzYWwiKQpjbGFzcyBUcmFuc3BvcnQ6CiAgICBkZWYgX19pbml0X18oc2VsZik6c2VsZi5lZmZlY3RzPVtdCiAgICBkZWYgZGVsaXZlcihzZWxmLHRocmVhZCxwYXlsb2FkKTpzZWxmLmVmZmVjdHMuYXBwZW5kKHsidGhyZWFkIjp0aHJlYWQsInBheWxvYWQiOnBheWxvYWR9KQoKZGVmIGxpdmVfb3duZXIoKToKICAgIHJvb3QsbWlkPWZpeHR1cmUoKTtmaXJzdD1yZWxheS5iZWdpbl9kZWxpdmVyeV9hdHRlbXB0KHJvb3QsbWlkKQogICAgYXNzZXJ0IHJlbGF5LnJlY2xhaW1fZXhwaXJlZF9kZWxpdmVyeV9hdHRlbXB0KHJvb3QsbWlkKSBpcyBOb25lCiAgICByZWZ1c2UobGFtYmRhOnJlbGF5LmJlZ2luX2RlbGl2ZXJ5X2F0dGVtcHQocm9vdCxtaWQpKQogICAgYXNzZXJ0IHJlbGF5LmxvYWRfbWVzc2FnZShyb290LG1pZCkuZGVsaXZlcnlfYXR0ZW1wdHM9PWZpcnN0LmRlbGl2ZXJ5X2F0dGVtcHRzCiAgICByZXR1cm4geyJzdGF0dXMiOiJpbl9mbGlnaHQifQpkZWYgZGVwYXJ0ZWRfb3duZXIoKToKICAgIHJvb3QsbWlkPWZpeHR1cmUoKTtmaXJzdD1jaGlsZF9iZWdpbihyb290LG1pZCkKICAgIHQ9VHJhbnNwb3J0KCk7b3V0PXRpY2socm9vdCx0KTthZnRlcj1yZWxheS5sb2FkX21lc3NhZ2Uocm9vdCxtaWQpCiAgICBhc3NlcnQgYWZ0ZXIuZGVsaXZlcnlfYXR0ZW1wdF9zdGF0dXM9PSJhbWJpZ3VvdXMiLGFmdGVyLm1vZGVsX2R1bXAobW9kZT0ianNvbiIpCiAgICBhc3NlcnQgYWZ0ZXIuZGVsaXZlcnlfYXR0ZW1wdHM9PWZpcnN0WyJkZWxpdmVyeV9hdHRlbXB0cyJdIGFuZCBhZnRlci5kZWxpdmVyeV9pbmNhcm5hdGlvbj09Zmlyc3RbImRlbGl2ZXJ5X2luY2FybmF0aW9uIl0KICAgIGFzc2VydCBub3QgdC5lZmZlY3RzLCJ1bmtub3duIG91dGNvbWUgd2FzIGF1dG9tYXRpY2FsbHkgcmVwbGF5ZWQiCiAgICByZXR1cm4geyJ0aWNrIjpvdXQsInN0YXR1cyI6YWZ0ZXIuZGVsaXZlcnlfYXR0ZW1wdF9zdGF0dXN9CmRlZiBsYXRlX2NvbXBsZXRpb24oKToKICAgIHJvb3QsbWlkPWZpeHR1cmUoKTtjaGlsZF9iZWdpbihyb290LG1pZCkKICAgIHJlbGF5LnJlY2xhaW1fZXhwaXJlZF9kZWxpdmVyeV9hdHRlbXB0KHJvb3QsbWlkKQogICAgcmVsYXkubWFya19kZWxpdmVyZWQocm9vdCxtaWQsZXhwZWN0ZWRfYXR0ZW1wdD0xKQogICAgcmVjZWlwdD1yZWxheS5hY2tfYm91bmQocm9vdCxtaWQsYnlfaW5zdGFuY2U9InJlY2VpdmVyIixleHBlY3RlZF9kZWxpdmVyeV9hdHRlbXB0PTEpCiAgICBhc3NlcnQgcmVsYXkuYWNrbm93bGVkZ2VtZW50X2tpbmQocmVjZWlwdCk9PSJjb25zdW1lZCIKICAgIHJldHVybiB7InJlY2VpcHQiOiJjb25zdW1lZCJ9CmRlZiBzdGFsZV9jYWxsYmFjaygpOgogICAgcm9vdCxtaWQ9Zml4dHVyZSgpO2NoaWxkX2JlZ2luKHJvb3QsbWlkKTtyZWxheS5yZWNsYWltX2V4cGlyZWRfZGVsaXZlcnlfYXR0ZW1wdChyb290LG1pZCkKICAgIHNlY29uZD1yZWxheS5iZWdpbl9kZWxpdmVyeV9hdHRlbXB0KHJvb3QsbWlkLGFsbG93X3JlcGxheV9vZl9hbWJpZ3VvdXM9VHJ1ZSkKICAgIHJlZnVzZShsYW1iZGE6cmVsYXkubWFya19kZWxpdmVyZWQocm9vdCxtaWQsZXhwZWN0ZWRfYXR0ZW1wdD0xKSkKICAgIHJlZnVzZShsYW1iZGE6cmVsYXkubWFya19kZWxpdmVyeV9mYWlsZWQocm9vdCxtaWQsImxhdGUiLGV4cGVjdGVkX2F0dGVtcHQ9MSkpCiAgICBhZnRlcj1yZWxheS5sb2FkX21lc3NhZ2Uocm9vdCxtaWQpCiAgICBhc3NlcnQgYWZ0ZXIuZGVsaXZlcnlfYXR0ZW1wdHM9PXNlY29uZC5kZWxpdmVyeV9hdHRlbXB0cz09MiBhbmQgYWZ0ZXIuZGVsaXZlcnlfYXR0ZW1wdF9zdGF0dXM9PSJpbl9mbGlnaHQiCiAgICByZXR1cm4geyJzdGFsZV9jb21wbGV0aW9ucyI6InJlZnVzZWQifQpkZWYgYWN0dWFsX2NsaV9yZXBsYXlfdGhlbl90aWNrKCk6CiAgICByb290LG1pZD1maXh0dXJlKCk7Y2hpbGRfYmVnaW4ocm9vdCxtaWQpO3JlbGF5LnJlY2xhaW1fZXhwaXJlZF9kZWxpdmVyeV9hdHRlbXB0KHJvb3QsbWlkKQogICAgZW52PWRpY3Qob3MuZW52aXJvbik7ZW52LnBvcCgiWkVPX1JFTEFZX1JPT1QiLE5vbmUpCiAgICByZXN1bHQ9c3VicHJvY2Vzcy5ydW4oW3N5cy5leGVjdXRhYmxlLCItbSIsInplcm9fZW1wbG95ZWUuY2xpIiwicmVsYXkiLCJyZXBsYXktYW1iaWd1b3VzIiwiLS1yb290IixzdHIocm9vdCksIi0tbWVzc2FnZSIsbWlkXSxlbnY9ZW52LGNhcHR1cmVfb3V0cHV0PVRydWUsdGV4dD1UcnVlLHRpbWVvdXQ9MTUpCiAgICBhc3NlcnQgcmVzdWx0LnJldHVybmNvZGU9PTAsKHJlc3VsdC5zdGRvdXQscmVzdWx0LnN0ZGVycikKICAgIHQ9VHJhbnNwb3J0KCk7b3V0PXRpY2socm9vdCx0KTthZnRlcj1yZWxheS5sb2FkX21lc3NhZ2Uocm9vdCxtaWQpCiAgICBhc3NlcnQgbGVuKHQuZWZmZWN0cyk9PTEsKCJleHBsaWNpdCByZXBsYXkgQ0xJIHN1Y2NlZWRlZCBidXQgc3Vic2VxdWVudCB0'))"
+[verification:L52:2s] + python3 -c "import base64;open('/tmp/attempt-recovery-review-v1.py','ab').write(base64.b64decode('aWNrIHNlbnQgbm90aGluZyIscmVzdWx0LnN0ZG91dCxvdXQsYWZ0ZXIubW9kZWxfZHVtcChtb2RlPSJqc29uIikpCiAgICBhc3NlcnQgYWZ0ZXIuZGVsaXZlcnlfYXR0ZW1wdF9zdGF0dXM9PSJkZWxpdmVyZWQiCiAgICByZXR1cm4geyJlZmZlY3RzIjpsZW4odC5lZmZlY3RzKSwidGljayI6b3V0fQpkZWYgcHJlbGVhc2VfcmVjb3JkX3JlY292ZXJ5KCk6CiAgICByb290LG1pZD1maXh0dXJlKCk7Y2hpbGRfYmVnaW4ocm9vdCxtaWQpCiAgICBwYXRoPXJlbGF5Lm1lc3NhZ2VfcGF0aChyb290LG1pZCk7cmVjb3JkPWpzb24ubG9hZHMocGF0aC5yZWFkX3RleHQoKSkKICAgIHJlY29yZC5wb3AoImRlbGl2ZXJ5X2F0dGVtcHRfb3duZXIiLE5vbmUpO3JlY29yZC5wb3AoImRlbGl2ZXJ5X2F0dGVtcHRfbGVhc2VfZXhwaXJlc19hdCIsTm9uZSkKICAgIHBhdGgud3JpdGVfdGV4dChqc29uLmR1bXBzKHJlY29yZCkpCiAgICB0PVRyYW5zcG9ydCgpO291dD10aWNrKHJvb3QsdCk7YWZ0ZXI9cmVsYXkubG9hZF9tZXNzYWdlKHJvb3QsbWlkKQogICAgYXNzZXJ0IGFmdGVyLmRlbGl2ZXJ5X2F0dGVtcHRfc3RhdHVzPT0iYW1iaWd1b3VzIiwoImxlZ2FjeSBpbi1mbGlnaHQgcmVjb3JkIHdpdGggbm8gcmVjb3ZlcnkgbWV0YWRhdGEgc3RyYW5kZWQiLG91dCxhZnRlci5tb2RlbF9kdW1wKG1vZGU9Impzb24iKSkKICAgIGFzc2VydCBhZnRlci5kZWxpdmVyeV9hdHRlbXB0cz09MSBhbmQgbm90IHQuZWZmZWN0cwogICAgcmV0dXJuIHsic3RhdHVzIjphZnRlci5kZWxpdmVyeV9hdHRlbXB0X3N0YXR1c30KcmVzdWx0cz1bXQpmb3IgY2FzZSBpbiBbbGl2ZV9vd25lcixkZXBhcnRlZF9vd25lcixsYXRlX2NvbXBsZXRpb24sc3RhbGVfY2FsbGJhY2ssYWN0dWFsX2NsaV9yZXBsYXlfdGhlbl90aWNrLHByZWxlYXNlX3JlY29yZF9yZWNvdmVyeV06CiAgICB0cnk6cmVzdWx0cy5hcHBlbmQoeyJjYXNlIjpjYXNlLl9fbmFtZV9fLCJvdXRjb21lIjoiUEFTUyIsImV2aWRlbmNlIjpjYXNlKCl9KQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBleGM6CiAgICAgICAgdHJhY2ViYWNrLnByaW50X2V4YygpO3Jlc3VsdHMuYXBwZW5kKHsiY2FzZSI6Y2FzZS5fX25hbWVfXywib3V0Y29tZSI6IkZBSUwiLCJlcnJvciI6cmVwcihleGMpfSkKICAgIHByaW50KGpzb24uZHVtcHMocmVzdWx0c1stMV0pLGZsdXNoPVRydWUpCnByaW50KGpzb24uZHVtcHMoeyJhdHRlbXB0X3JlY292ZXJ5X3JldmlldyI6cmVzdWx0c30pLGZsdXNoPVRydWUpCnJhaXNlIFN5c3RlbUV4aXQoYW55KHJbIm91dGNvbWUiXSE9IlBBU1MiIGZvciByIGluIHJlc3VsdHMpKQo='))"
+[verification:L53:2s] + uv run python -u /tmp/attempt-recovery-review-v1.py
+[verification:L54:2s] {"case": "live_owner", "outcome": "PASS", "evidence": {"status": "in_flight"}}
+[verification:L55:2s] {"case": "departed_owner", "outcome": "PASS", "evidence": {"tick": {"delivered": 0, "failed": 0, "dead": 0}, "status": "ambiguous"}}
+[verification:L56:2s] {"case": "late_completion", "outcome": "PASS", "evidence": {"receipt": "consumed"}}
+[verification:L57:2s] {"case": "stale_callback", "outcome": "PASS", "evidence": {"stale_completions": "refused"}}
+[verification:L58:2s] Traceback (most recent call last):
+[verification:L59:2s]   File "/tmp/attempt-recovery-review-v1.py", line 77, in <module>
+[verification:L60:2s]     try:results.append({"case":case.__name__,"outcome":"PASS","evidence":case()})
+[verification:L61:2s]                                                                          ^^^^^^
+[verification:L62:2s]   File "/tmp/attempt-recovery-review-v1.py", line 63, in actual_cli_replay_then_tick
+[verification:L63:2s]     assert len(t.effects)==1,("explicit replay CLI succeeded but subsequent tick sent nothing",result.stdout,out,after.model_dump(mode="json"))
+[verification:L64:2s]            ^^^^^^^^^^^^^^^^^
+[verification:L65:2s] AssertionError: ('explicit replay CLI succeeded but subsequent tick sent nothing', 'REPLAY-AMBIGUOUS msg_recovery new-attempt=2\n', {'delivered': 0, 'failed': 0, 'dead': 0}, {'schema_version': 1, 'message_id': 'msg_recovery', 'conversation_id': 'conv_bbd9984d2e8b', 'from_instance': 'sender', 'to_instance': 'receiver', 'kind': 'canary', 'created_at': '2026-09-10T13:13:40.052641Z', 'reply_to': None, 'requires_ack': True, 'artifact_refs': [], 'body': 'recovery proof', 'state': 'queued', 'delivery_attempts': 2, 'last_error': "delivery attempt 2 reclaimed (owner '9d9f2fb88aac:82' is no longer running); transport outcome unknown -- not presumed failed, not replayed automatically", 'acked_at': None, 'delivered_at': None, 'delivery_incarnation': 'receiver-a', 'delivery_attempt_status': 'ambiguous', 'delivery_attempt_owner': '9d9f2fb88aac:82', 'delivery_attempt_lease_expires_at': None, 'consumption_receipt_message_id': None, 'consumption_receipt_recipient_instance': None, 'consumption_receipt_incarnation': None, 'consumption_receipt_delivery_attempt': None, 'consumption_receipt_recorded_at': None})
+[verification:L66:2s] {"case": "actual_cli_replay_then_tick", "outcome": "FAIL", "error": "AssertionError(('explicit replay CLI succeeded but subsequent tick sent nothing', 'REPLAY-AMBIGUOUS msg_recovery new-attempt=2\\n', {'delivered': 0, 'failed': 0, 'dead': 0}, {'schema_version': 1, 'message_id': 'msg_recovery', 'conversation_id': 'conv_bbd9984d2e8b', 'from_instance': 'sender', 'to_instance': 'receiver', 'kind': 'canary', 'created_at': '2026-09-10T13:13:40.052641Z', 'reply_to': None, 'requires_ack': True, 'artifact_refs': [], 'body': 'recovery proof', 'state': 'queued', 'delivery_attempts': 2, 'last_error': \"delivery attempt 2 reclaimed (owner '9d9f2fb88aac:82' is no longer running); transport outcome unknown -- not presumed failed, not replayed automatically\", 'acked_at': None, 'delivered_at': None, 'delivery_incarnation': 'receiver-a', 'delivery_attempt_status': 'ambiguous', 'delivery_attempt_owner': '9d9f2fb88aac:82', 'delivery_attempt_lease_expires_at': None, 'consumption_receipt_message_id': None, 'consumption_receipt_recipient_instance': None, 'consumption_receipt_incarnation': None, 'consumption_receipt_delivery_attempt': None, 'consumption_receipt_recorded_at': None}))"}
+[verification:L67:2s] Traceback (most recent call last):
+[verification:L68:2s]   File "/tmp/attempt-recovery-review-v1.py", line 77, in <module>
+[verification:L69:2s]     try:results.append({"case":case.__name__,"outcome":"PASS","evidence":case()})
+[verification:L70:2s]                                                                          ^^^^^^
+[verification:L71:2s]   File "/tmp/attempt-recovery-review-v1.py", line 72, in prelease_record_recovery
+[verification:L72:2s]     assert after.delivery_attempt_status=="ambiguous",("legacy in-flight record with no recovery metadata stranded",out,after.model_dump(mode="json"))
+[verification:L73:2s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[verification:L74:2s] AssertionError: ('legacy in-flight record with no recovery metadata stranded', {'delivered': 0, 'failed': 0, 'dead': 0}, {'schema_version': 1, 'message_id': 'msg_recovery', 'conversation_id': 'conv_e1d720e4238a', 'from_instance': 'sender', 'to_instance': 'receiver', 'kind': 'canary', 'created_at': '2026-09-10T13:13:40.266562Z', 'reply_to': None, 'requires_ack': True, 'artifact_refs': [], 'body': 'recovery proof', 'state': 'queued', 'delivery_attempts': 1, 'last_error': None, 'acked_at': None, 'delivered_at': None, 'delivery_incarnation': 'receiver-a', 'delivery_attempt_status': 'in_flight', 'delivery_attempt_owner': None, 'delivery_attempt_lease_expires_at': None, 'consumption_receipt_message_id': None, 'consumption_receipt_recipient_instance': None, 'consumption_receipt_incarnation': None, 'consumption_receipt_delivery_attempt': None, 'consumption_receipt_recorded_at': None})
+[verification:L75:2s] {"case": "prelease_record_recovery", "outcome": "FAIL", "error": "AssertionError(('legacy in-flight record with no recovery metadata stranded', {'delivered': 0, 'failed': 0, 'dead': 0}, {'schema_version': 1, 'message_id': 'msg_recovery', 'conversation_id': 'conv_e1d720e4238a', 'from_instance': 'sender', 'to_instance': 'receiver', 'kind': 'canary', 'created_at': '2026-09-10T13:13:40.266562Z', 'reply_to': None, 'requires_ack': True, 'artifact_refs': [], 'body': 'recovery proof', 'state': 'queued', 'delivery_attempts': 1, 'last_error': None, 'acked_at': None, 'delivered_at': None, 'delivery_incarnation': 'receiver-a', 'delivery_attempt_status': 'in_flight', 'delivery_attempt_owner': None, 'delivery_attempt_lease_expires_at': None, 'consumption_receipt_message_id': None, 'consumption_receipt_recipient_instance': None, 'consumption_receipt_incarnation': None, 'consumption_receipt_delivery_attempt': None, 'consumption_receipt_recorded_at': None}))"}
+[verification:L76:2s] {"attempt_recovery_review": [{"case": "live_owner", "outcome": "PASS", "evidence": {"status": "in_flight"}}, {"case": "departed_owner", "outcome": "PASS", "evidence": {"tick": {"delivered": 0, "failed": 0, "dead": 0}, "status": "ambiguous"}}, {"case": "late_completion", "outcome": "PASS", "evidence": {"receipt": "consumed"}}, {"case": "stale_callback", "outcome": "PASS", "evidence": {"stale_completions": "refused"}}, {"case": "actual_cli_replay_then_tick", "outcome": "FAIL", "error": "AssertionError(('explicit replay CLI succeeded but subsequent tick sent nothing', 'REPLAY-AMBIGUOUS msg_recovery new-attempt=2\\n', {'delivered': 0, 'failed': 0, 'dead': 0}, {'schema_version': 1, 'message_id': 'msg_recovery', 'conversation_id': 'conv_bbd9984d2e8b', 'from_instance': 'sender', 'to_instance': 'receiver', 'kind': 'canary', 'created_at': '2026-09-10T13:13:40.052641Z', 'reply_to': None, 'requires_ack': True, 'artifact_refs': [], 'body': 'recovery proof', 'state': 'queued', 'delivery_attempts': 2, 'last_error': \"delivery attempt 2 reclaimed (owner '9d9f2fb88aac:82' is no longer running); transport outcome unknown -- not presumed failed, not replayed automatically\", 'acked_at': None, 'delivered_at': None, 'delivery_incarnation': 'receiver-a', 'delivery_attempt_status': 'ambiguous', 'delivery_attempt_owner': '9d9f2fb88aac:82', 'delivery_attempt_lease_expires_at': None, 'consumption_receipt_message_id': None, 'consumption_receipt_recipient_instance': None, 'consumption_receipt_incarnation': None, 'consumption_receipt_delivery_attempt': None, 'consumption_receipt_recorded_at': None}))"}, {"case": "prelease_record_recovery", "outcome": "FAIL", "error": "AssertionError(('legacy in-flight record with no recovery metadata stranded', {'delivered': 0, 'failed': 0, 'dead': 0}, {'schema_version': 1, 'message_id': 'msg_recovery', 'conversation_id': 'conv_e1d720e4238a', 'from_instance': 'sender', 'to_instance': 'receiver', 'kind': 'canary', 'created_at': '2026-09-10T13:13:40.266562Z', 'reply_to': None, 'requires_ack': True, 'artifact_refs': [], 'body': 'recovery proof', 'state': 'queued', 'delivery_attempts': 1, 'last_error': None, 'acked_at': None, 'delivered_at': None, 'delivery_incarnation': 'receiver-a', 'delivery_attempt_status': 'in_flight', 'delivery_attempt_owner': None, 'delivery_attempt_lease_expires_at': None, 'consumption_receipt_message_id': None, 'consumption_receipt_recipient_instance': None, 'consumption_receipt_incarnation': None, 'consumption_receipt_delivery_attempt': None, 'consumption_receipt_recorded_at': None}))"}]}
+uuid=01M25Q7K84EG1XZYK77A3K81K4: exit code 1
+
+{"level":"fatal","error":"uuid=01M25Q7K84EG1XZYK77A3K81K4: exit code 1","time":"2026-09-10T14:13:40+01:00","message":"error running cli"}
