@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_33ed32d1-ee3c-4e11-a079-ced33fe5b5c9
+CREATED AT: 2026-09-10T15:24:09Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 56cdede499adda24cf719e7e04c69c627e2d7970 plus uncommitted bridge edits
+SUBJECT: Live R442 implementation still builds forbidden partial payload and rewrites receiver status
+
+OUTCOME: Please relay immediately to bridge owner before it extends these edits. Root read current uncommitted bridge.go BusinessResultReceipt at130-142, relay.py submit_business_result at2428-2590, bound_terminal_driver.go588-608 and R442 full text. Current code defines only seven-field BusinessResultReceipt, mints receipt_id in Python, then synthesizes ActorReceipt identity fields from Poll caller. This is exactly the partial mirror R442 section2.3 refuses, despite comments calling it FULL. Existing ActorReceipt has16fields including schema/command/binding/lease/endpoint/generation/provider session/turn/consumed_at. Accept existing full ActorReceipt JSON as payload and unmarshal lifecycle.ActorReceipt directly; bind/check its supplied identity against canonical command/fence/endpoint/relay evidence; Controller Validate remains mandatory. ALSO line608 overwrites receiver status_report with whole mutable relay MessageStatus: receiver report no longer occupies its contractual field, and polling after a delivery-state mutation changes receipt bytes despite fixed receipt_id, breaking Store.PutReceipt immutable restart. Preserve exact canonical full payload including receiver status report; retain transport evidence separately. Finally newer-attempt submit overwrites six scalar business_result fields at2583ff without archiving earlier result, violating section2.2 prior evidence preserved. Hypothesis is current draft differs from approved contract; falsifier is actual full schema reuse, unchanged payload returned across Poll/restart and durable old result after newer submission. This is early static review of work-in-progress, not a failing executed candidate claim. Keep implementing authorized full contract; no further design round needed.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_33ed32d1-ee3c-4e11-a079-ced33fe5b5c9
