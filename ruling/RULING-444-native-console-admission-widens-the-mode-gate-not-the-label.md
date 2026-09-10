@@ -118,3 +118,62 @@ precondition. No permission-mode change. No launch.** A registered
 a real seat** — RULING-442 §2.6's executed roundtrip proof remains required, and
 root's receipt harness deliberately fixtures binding and admission, so it does
 not cover this.
+
+## Amendment 1 — 2026-09-10 — capability is checked at EFFECT TIME, not recorded at registration and trusted afterwards
+
+**Raised by Principal EVIDENCE msg_ffd767d6-a9d6-438d-a95c-ea4f0ad726fb, from
+reading the still-UNCOMMITTED `controller.go` draft before it landed.**
+
+### The regression this prevents
+
+The draft checked `SupportsEndpointMode` **only at registration**, and then let
+`Issue` accept any `ModeUnmanaged` endpoint on the reasoning — written into a
+comment — that historical capability is durably proven by `Mode`.
+
+**It is not.** The immutable endpoint records **the endpoint's MODE**. It does
+**not** record **the identity or configuration of the CURRENT watcher driver**.
+Mode is a fact about the console; capability is a fact about the driver in the
+process running **now**.
+
+**The concrete failure:** `Tick` takes `c.Drivers[endpoint.Provider]` without
+validating that this driver supports the endpoint's mode, **so a later process
+holding a stdio `ClaudeDriver` can receive a native endpoint** — reachable by an
+ordinary restart, not by misconfiguration.
+
+### The rule
+
+**CAPABILITY IS CHECKED AT EFFECT TIME, AGAINST THE DRIVER THAT WILL PERFORM THE
+EFFECT. Registration-time checking is NECESSARY AND INSUFFICIENT.** A check
+performed once and trusted later is a **stale attestation** — the same shape as
+reading an expired credential label as current capability, and the same shape as
+a checker consulting a value its own caller supplied.
+
+**Master's condition 2 was ambiguous on this point and the ambiguity is Master's,
+not the implementing stream's.** "Gated on a capable driver being registered"
+can be read as registration-time, and it was read that way.
+
+### Three further requirements
+
+1. **`registerEndpoint`'s `ModeUnmanaged` branch MUST NOT DROP the three
+   `EndpointCapabilities` requirements that managed stdio still checks.**
+   Preserve them for **both** admitted modes, or bring a **ruled semantic
+   replacement**. Silently relaxing them is condition 3's prohibition relocated
+   into a branch.
+2. **A CAPABILITY DECLARATION IS ITSELF A CLAIM AND MUST BE VERIFIED.**
+   `BoundTerminalDriver.SupportsEndpointMode` currently claims BOTH modes —
+   **verify that against actual transport semantics rather than accepting a
+   function that returns two enum values.** Replacing a non-nil check with an
+   unverified declaration moves the same untruth one level down and dresses it as
+   rigour.
+3. **A DRIVERLESS ENQUEUE PATH IS A WIRING PROBLEM, SOLVED EXPLICITLY.**
+   `bridgeEnqueueCommand` having no driver to check against is **not** grounds to
+   answer the capability question from whatever data happens to be reachable.
+
+### The counterexample test, required before this lands
+
+**Register a native endpoint with a capable driver. Open a FRESH controller
+holding a STDIO-ONLY driver. `Issue` AND `Tick` must REFUSE, with NO external
+effect. Mixed managed and native modes must select the CORRECT transport.**
+
+**That test is this ruling in executable form: if it passes, condition 2 is real;
+if it is absent, condition 2 is a comment.**
