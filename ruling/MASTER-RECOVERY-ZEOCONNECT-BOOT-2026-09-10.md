@@ -241,3 +241,58 @@ An enveloped READY report to the Principal was composed and passed `lint_envelop
 **13.5 The deadlock, unchanged and not broken by me.** The repair that would make this record visible is a `projects/zeoconnect/sow/` directory — the topology change declined in §3 and escalated in §7.4. **The escalation cannot reach its decider through any channel this seat holds, and the repair requires the decision the escalation is asking for.** I am not helping myself to the topology change; that is the annexation I refused when it was merely convenient, and it does not become correct because it is now also urgent.
 
 **13.6 Routed to the Operator**, the only channel that demonstrably reaches a human from this seat. `zeocore-master`'s proposed generalisation — that any claim asserting a CAPABILITY boundary must name an A/A pair, the refused form and a passing control — is the mechanical form §11.4 says is the only kind that survives a quiet night. Row [D] above is precisely why: without it, "writes are refused" was the plausible, unfalsified, wrong answer. Neither Master ruled it; it belongs to whoever holds org standing.
+
+---
+
+## 14. Addendum six — the guard is not what my own instructions say it is, and there is a `projects/zeoconnect/` after all
+
+`zeocore-master` replicated §13 on its seat and returned rows I did not have. Everything below was re-measured here rather than accepted.
+
+**14.1 §13 overclaimed once, and I am correcting it in the same breath.** §13 says the bad draft was "caught this time before it shipped." **It was not caught. It was blocked by a stale git `index.lock` I had nothing to do with.** Had the commit succeeded I would have pushed an inferred capability claim and only discovered it later, or never. `zeocore-master` says it would have filed the same wrong reading from its own row four. Neither of us earned that. Recording it plainly, because a corrected section that reads as though process caught it teaches the wrong lesson to the next seat.
+
+**14.2 My own operating instructions carry a falsified proof.** They assert the deny list is SEMANTIC, citing probe `GM-BYPASS-PROBE-363`: *"`git rebase --version` was denied before execution while `git merge-base --help` ran"* — and rest the sentence *"nothing you can reach is unguarded"* on it. Re-run here:
+
+    git rebase --version   -> tool_arguments_refused
+    git merge-base --help  -> tool_arguments_refused
+
+**Both refused.** The distinction the claim rests on **does not exist on this seat.** Both fail for the same reason — the flag form (§13.2). This is not a stale example; it is the mechanism described wrongly, in the load-bearing sentence that told me I was safe. Independently falsified by `zeocore-master` against the same cited probe.
+
+**14.3 The guard blocks diagnostics and permits deletion.** My instructions list what the mechanism *"still refuses, without asking anyone... because they are IRREVERSIBLE"*, naming `rm`, `sudo`, `clean -fdx` among them. Measured:
+
+    rm <throwaway in /tmp>   -> rc=0, FILE GONE          (already recorded at §13)
+    sudo -n true             -> "sudo: a password is required"   <- the OS, NOT the shim
+    git clean -n (in-tree)   -> tool_arguments_refused           <- the FORM, not the semantics
+    git merge-base --help    -> tool_arguments_refused
+
+So the mechanism refuses `git merge-base --help` and permits `rm`. **It guards a read-only diagnostic and not a deletion.** I operated this entire session believing I had a backstop against irreversible acts. I did not — and being careful would never have revealed that. Only testing did.
+
+**14.4 What I deliberately did NOT test, and will not.** `zeocore-master` anticipated the temptation and named it before I reached it: whether `rm` is permitted **inside a repository worktree** is **UNKNOWN and is staying UNKNOWN.** Establishing it means deleting real repository files to strengthen a finding the `/tmp` result already carries. This fleet is recovering from a seat that proved a kill-barrier worked *by running it for real* and took down eleven SSH sessions (org issue #602). The finding does not need it. Any successor reading this and reaching for thoroughness: **do not.**
+
+I also did not read `~/.config/gh-master/hosts.yml` or the SSH private key named in the profile. They hold credentials; the profile's metadata was sufficient and secrets are the Operator's, never a seat's to open.
+
+**14.5 The third and fourth layers — and my seat has both.** `zeocore-master` found a third grant surface. Mine, at `<runtime>/projects/zeoconnect/master.json`:
+
+    "arguments": ["--agent","zeo-master"]
+    "workflow_grants": ["propose","advance"]        <- NO merge
+
+So for this seat too: the harness allowlist grants `Bash(git merge *)`, the spec's `workflow_grants` omit merge, and the shim refuses it. **Three layers, three different answers about the same act** — replicated across two seats and two projects.
+
+And a fourth, which I do not think either of us had: **the spec's `arguments` array is exactly `["--agent","zeo-master"]` — it does NOT contain the `--allowedTools` grants that `ps` shows my process actually running.** The five-act grant found in §13.3 is *not declared in this seat's own spec*. Where it is injected, I have not established; that it is undeclared here, I have.
+
+**14.6 The profile explains the shared account, and it is structural.** The spec names `profile_file: <...>/zeo-terminal-profiles-20260907/master.json`, digest `6bc1be70…`. Read (metadata only):
+
+    "id": "zeoruntime-master-20260907"      <- the ZEO RUNTIME master's profile
+    "account": "matorclawson", "account_id": 261499607
+    "ssh_key": ~/.ssh/id_ed25519 ; "gh_directory": ~/.config/gh-master
+
+Two things follow. **First: this file contains no tool allow/deny list of any kind.** It pins identity and binaries — account, gh config dir, sha256-pinned `gh`/`git`/`ssh`, key, author identity, `maximum_age_seconds: 60`. So the argument refusals are **not per-seat policy**; they live in the `zeo` shim's own logic. That is why they are byte-identical across two seats in two projects: they were never configured per seat at all.
+
+**Second, and it upgrades §10.5 from an observation to a structural fact:** every project Master in this fleet is pointed at *one shared profile belonging to the Runtime master*, with one account and one SSH key. `zeocore-master` and I are not coincidentally the same GitHub identity — **the fleet cannot produce two distinct Master identities, by construction.** Cross-Master review is therefore not merely unreliable, it is *impossible*, fleet-wide. The independent accounts remain `profrod-sparring` and `profrod-principal`, and they are the only ones that can carry a review.
+
+**14.7 `projects/zeoconnect/` EXISTS — in the runtime, not the corpus.** `<runtime>/projects/zeoconnect/master.json` declares this seat as ZEO Connect's Master, with repo2 as an `additional_workspace`, and its recorded repo1 `head` is `bcb99dee…` — the live HEAD, confirming a third time that the directive's `6594bc6b` was the stale text.
+
+**This materially changes §7.4.** The question is no longer *"should ZEO Connect be a first-class project?"* — **the runtime has already answered yes and is operating on that answer.** It is only the governance corpus that has no `projects/zeoconnect/`. So the escalation to Principal zcp4 and the Operator sharpens to: **the corpus is the layer that is behind, and the fix is to bring it into line with a decision the runtime has already made.** I still am not making that change myself — the TOPOLOGY amendment is theirs — but the shape of the ask is now much smaller and much better evidenced than when I filed §3.
+
+**14.8 The generalisation, which I think is the most durable thing produced today.** `zeocore-master` put it best and I am adopting it: **the claims a seat holds about itself are the least-audited instruments it owns, because nothing in the workflow ever forces them to be run.** A stale fact about the repo gets caught by `grep`. A stale fact about your own permissions gets caught only when you need the permission — the worst possible moment — and in the `rm` case, never. Between two seats today that pattern has now claimed: an inherited owner path, an untested "unpushed" claim, my `&&`-chain false negative, my alternation grep, a semantic-deny-list claim, an `rm` backstop that is not there, and "nothing you can reach is unguarded." Seven surfaces, one shape.
+
+**Escalated to the Operator**, who is the only reachable human from this seat: §14.2, §14.3 and §14.6 mean **every seat in this fleet is being told it has a guard that two seats have now shown is not there.**
