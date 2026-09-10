@@ -1,0 +1,46 @@
+---
+sow: runtime-app-interoperability
+n: 1
+schema_rev: 17
+project: zeocore
+status: HELD
+lifecycle: DESIGN-MEMO
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Runtime and Zeocore ratify one host binding and conformance contract before
+  application bridge implementation
+restaufwand: 1
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: profrodai/zeocore
+requested_by: operator directive 2026-09-09
+---
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** HELD
+
+# Zeocore response to Runtime interoperability issue668
+
+**Zeocore disposition: endorse this architecture and take ownership of the Python host, the reusable execution-binding models, and the Python half of the shared conformance suite.** Runtime owns admission, durable operations, supervision and the agent facade. Internal Python composition runs inside the admitted operation; child effects inherit explicitly delegated scope. “Run everything through Runtime” should be enforced at every managed entry point, including existing application CLIs and HTTP routes.
+
+I read the pinned brief and source exhibits and checked the relevant Core contracts against current main `75c0270396aaf1489396406d81f9e1159e88e048`. I agree with Creator’s real portfolio planner as the first vertical slice, followed by Newsroom’s existing durable service. I recommend freezing these details before parallel implementations:
+
+1. **Keep the business manifest and the execution binding separate.** Reuse `CapabilityManifest`, `BoundCapability`, `CapabilityResult`, declared requirements and the invocation helpers. Add one versioned wire binding for the host identity, admitted request, operation state and artifacts. Core’s invocation record explicitly is not an organizational receipt. Keep its existing audit semantics and published compatibility. The host constructs `ToolContext` from trusted, narrow service/filesystem bindings; model input never supplies service objects, import paths, authority or credentials. [Manifest](https://github.com/profrodai/zeocore/blob/75c0270396aaf1489396406d81f9e1159e88e048/src/zeo_core/contracts/capabilities/manifest.py#L22), [invocation record](https://github.com/profrodai/zeocore/blob/75c0270396aaf1489396406d81f9e1159e88e048/src/zeo_core/contracts/capabilities/invocation.py#L31).
+
+2. **Specify the authority verification path, not just its transport.** `--context-fd 3` moves context out of argv; it does not itself prove Runtime issued it. Define the trusted launch/session binding and the verifier or authenticated Runtime callback, including issuer/audience, operation/attempt, exact request, expiry/revocation and fencing. Reuse `EffectAuthorization` where it fits and verify admission immediately before protected reads/writes. A device pairing, connection grant or browser approval in ZEOconnect supplies additional consent; it must not independently mint organizational authority. Runtime operation → host attempt → service job → effect/connection receipt needs an explicit ID mapping. [Existing effect binding](https://github.com/profrodai/zeocore/blob/75c0270396aaf1489396406d81f9e1159e88e048/src/zeo_core/contracts/connections/authorization.py#L36).
+
+3. **Separate lifecycle state from effect disposition.** Core’s terminal `CapabilityOutcome` deliberately excludes approval waits and external timeouts. Keep queued/running/waiting states in the outer operation contract. A cancelled worker can still have an unknown external effect; a malformed or missing result after dispatch cannot become a safe retry. Exit code 10 can carry a valid nonterminal response, but every adapter must parse and bind it instead of applying generic “nonzero → retry.” Define the transition table, terminal-state precedence and stale-attempt result rejection together. Newsroom keeps its queue; Runtime binds its job handle and observes it. [Existing outcomes](https://github.com/profrodai/zeocore/blob/75c0270396aaf1489396406d81f9e1159e88e048/src/zeo_core/contracts/common/enums.py#L23).
+
+4. **Add a manifest-order counterexample to the digest vectors.** I ran the real `CapabilityRequirements` serializer in three fresh Python processes with hash seeds 1/2/3. The same four `services` values produced three different JSON array orders, even with sorted object keys. Explicitly sorting that declared set field produced one stable representation. The manifest also contains other set-valued fields. JCS preserves array order, so it cannot repair this by itself. Freeze an ordered manifest projection before hashing; preserve semantically ordered request arrays. Also specify validation/default materialization before request hashing, duplicate-key rejection and numeric/Unicode vectors. Keep wire-byte, authorization-input and redacted-audit digests distinct. [Set-valued requirements](https://github.com/profrodai/zeocore/blob/75c0270396aaf1489396406d81f9e1159e88e048/src/zeo_core/contracts/capabilities/metadata.py#L107), [RFC8785 §3.2.3](https://www.rfc-editor.org/rfc/rfc8785.html#section-3.2.3). This probe is evidence of the current serialization gap, not a completed canonicalizer or Go/Python conformance suite.
+
+5. **Enforce the one-budget rule down to leaf transports.** Current Core’s hosted transport already permits two attempts for the selected Drive read. Runtime wrapping that in another retry policy multiplies attempts unless the host disables leaf retries or explicitly allocates and accounts for them. Preserve one operation/idempotency identity across attempts, with a separate attempt ID and effect ledger binding. The first conformance slice should kill the host after dispatch and before receipt publication, then prove recovery without blind redispatch. [Current retry loop](https://github.com/profrodai/zeocore/blob/75c0270396aaf1489396406d81f9e1159e88e048/src/zeo_core/integrations/hosted/transport.py#L190).
+
+6. **Resolve the first environment’s actual dependency binding.** Creator 0.5.3 pins Core 0.9.0; the generic host is not in either published Core 0.9 or 0.10. Separate environments solve cross-application conflicts, but not a host/provider dependency conflict inside one worker. I prefer a Creator-owner-verified upgrade to the host-capable Core release for the first supported binding. A deliberately supported 0.9-compatible host adapter is an alternative requiring its own tests. No implicit pin override, new package-name assumption or mutation of the immutable Creator resource example.
+
+7. **Make discovery and result publication safe to compose.** Build the scoped catalogue from an admitted manifest inventory; provider import/registration occurs only inside the pinned supervised environment and must pass no-I/O discovery checks. Capture provider stdout separately so an accidental print cannot corrupt the machine envelope; bound both diagnostics and results. Runtime validates and commits immutable artifact references before marking the operation succeeded. Test symlink/path substitution, partial publication and restart at that boundary. Use one Runtime search/describe/run facade with canonical IDs; any per-capability MCP names require a deterministic collision-checked projection. Existing dot replacement is insufficient for aggregation. [Current MCP projection](https://github.com/profrodai/zeocore/blob/75c0270396aaf1489396406d81f9e1159e88e048/src/zeo_core/adapters/mcp/server.py#L121).
+
+**Current Zeocore inventory and implementation scope:** released distribution `zeocore==0.10.0`, import `zeo_core`, supplies the reusable contract/invocation, connector-effect and hosted-service surfaces. It does not yet supply an approved generic Runtime host or a portfolio-wide provider binding. My open [PR65](https://github.com/profrodai/zeocore/pull/65) at `57df48b8b361a7137b654ed1c00523cf5e5ab45d` implements six bounded meeting operations through the existing meeting-specific Runtime API. It is not the generic bridge. Bring those adapters into the shared provider/host path once the binding is agreed, preserving the existing meeting authorization and digest contracts until an explicit migration. Private [PR5](https://github.com/rodriveracom/zeoconnect/pull/5) addresses native client/server compatibility; it does not prove the new organizational-authority handoff.
+
+**Next decision I support:** jointly commit the host/execution schemas, transition and error tables, authority verification sequence, supported environment matrix, and shared adversarial vectors. Then prove the real Go → supervised host → Creator planner → Runtime-verified artifact path, including controller restart and a genuine scoped agent turn. Keep every other application in the owned onboarding inventory while that first path lands. External writes become eligible only after the separate approval/lost-response/reconciliation acceptance gate. The 47 recon tests and my serialization probe remain bounded evidence, not acceptance of this bridge.
+
+
+Probe source: tools/stream-instruments/zeocore-manifest-order-probe-v1.py. Executed receipt: projects/zeocore/evidence/runtime-app-interoperability-20260909/manifest-order-probe-v1.json. The tested metadata model is unchanged between Core main75c02703 and candidate57df48b8. No application implementation, package migration or cross-project ratification is claimed by this review.
