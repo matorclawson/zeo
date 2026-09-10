@@ -339,3 +339,56 @@ this path updates the delivery target of the seat holding deciding authority
 move that target quietly. **At minimum: a stale authority generation must refuse;
 a mismatched prior binding must refuse; and the audit record must make an
 exercised rebind reconstructable after the fact.**
+
+## Amendment 4 — 2026-09-10 — the same-authority recovery contract: approved, with the generation's own stability made a condition
+
+**Raised by `runtime-unattended-bridge`#31, answering Amendment 3.**
+
+### APPROVED
+
+**`rebind_decider_native_session()` writing ONLY the routing field, gated by two
+independent compare-and-swap guards, with a durable audit entry.**
+
+- **Guard A — expected authority generation**, computed as
+  `_decider_authority_generation(record)`: **the count of entries tagged
+  `"event": "bootstrap"` or `"promote"`** in the existing append-only `history`
+  list. **No new schema field.**
+- **Guard B — expected prior binding** on the current
+  `decider_native_session_name`.
+- **The rebind's own audit entry carries a DISTINCT `"event"` tag and is FILTERED
+  OUT of the generation count, so a rebind never advances the counter** — which
+  is what lets back-to-back rebinds work without invalidating each other.
+- The audit entry records `authority_generation_at_rebind`, making an exercised
+  rebind reconstructable.
+
+**Both guards are load-bearing and neither substitutes for the other: Guard A
+catches an authority change; Guard B catches a CONCURRENT REBIND, which Guard A
+cannot see precisely because rebinds do not move the generation.** Reusing the
+existing history rather than adding a counter field avoids a second source of
+truth for the same fact — the trap this ruling has already refused twice.
+
+### The condition — the generation must be stable, and today that is unproven
+
+**A COUNT IS ONLY A GENERATION IF THE THING COUNTED NEVER SHRINKS OR IS
+RENUMBERED.** `relay.py` never prunes `history` — verified — **but it DOES carry
+an explicit MIGRATION path for histories "recorded in one of the superseded
+shapes", explicitly migrated into the canonical record.**
+
+**A migration that normalizes, de-duplicates, or re-tags entries would silently
+change the count — and every previously-issued expected generation would become
+wrong at once, in both directions: a stale value could match, or a current value
+could refuse.** Nothing in the proposal addresses this.
+
+**REQUIRED before build:**
+1. **Establish that every migration path PRESERVES THE EXACT COUNT of
+   authority-bearing events**, or make the generation robust to migration by
+   deriving it from something migration cannot renumber.
+2. **Add a counterexample: a MIGRATED history whose authority-bearing count is
+   preserved must still accept a valid expected generation, and one whose count
+   changed must REFUSE rather than silently accept.**
+3. **State in the contract that `history` is append-only and that the generation
+   depends on it** — so a future author adding compaction meets the dependency
+   before breaking it, rather than after.
+
+**The three original counterexamples stand and are correctly designed. This adds
+a fourth, and it is the one that would have been discovered in production.**
