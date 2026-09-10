@@ -22,9 +22,18 @@ conformance: "A business-result submission binds the frozen delivery incarnation
 ## 0 — Disposition
 
 **`runtime-unattended-bridge` SOW-15's §2 schema and §4 native-courier
-composition are APPROVED IN DIRECTION and NOT YET APPROVED TO BUILD.** The
-contract below is the complete one; build against it, not against SOW-15 as
-written.
+composition are AUTHORIZED TO IMPLEMENT under the contract in §2 below, with
+normal review and isolated testing.** The contract below is the complete one;
+**build against it, not against SOW-15 as written.**
+
+**No further design-only round is required for implementation choices that
+satisfy this exact contract.** A choice that DEPARTS from the shared contract
+comes back for a ruling; a choice that merely realizes it does not. **The
+canonical mapping (§2.5) is implemented and reviewed — it is never replaced by
+endpoint or name guessing.**
+
+**This is implementation authorization ONLY. It is never a live native send, a
+launch, a supervisor install, or any permission-control release.**
 
 **The proposal's real merits stand:** it reuses `ack_bound`'s proven refusal
 discipline instead of inventing a second one, keeps consumption and completion as
@@ -110,11 +119,12 @@ transition crashes** — the second write cannot replace the first.
 submission.** Carry the **actual receiver `NextAction`/`SafeBoundary` where
 applicable — never invented business assertions.**
 
-**Preference, and settle it in the build: reuse the existing FULL `ActorReceipt`
-JSON payload plus envelope identity metadata, rather than a second partially
-equivalent result schema.** Two nearly-identical schemas is the two-sources-of-
-truth trap; **if the stream concludes the full payload cannot be reused, it
-returns with the specific reason before building the partial mirror.**
+**SETTLED, not deferred: implement the existing FULL `ActorReceipt` JSON payload
+PLUS explicit envelope recipient, attempt, incarnation and fence metadata.** A
+second, partially equivalent result schema is REFUSED — two nearly-identical
+schemas is the two-sources-of-truth trap. **If implementation shows the full
+payload genuinely cannot be reused, that is a shared-contract departure: return
+with the specific reason before building any partial mirror.**
 
 ### 2.4 — Wire the validation or defer it; never claim it
 
