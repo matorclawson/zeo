@@ -4,7 +4,7 @@ n: 19
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-20-closeout-five-behavioural-closures-proven.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
@@ -57,7 +57,7 @@ ledger:
 
 # SOW-19 — legacy reader fixture pinned to an independently supplied Linux hash, per Master's ruling
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** HANDOVER
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** SUPERSEDED-BY SOW-20 (closeout, five behavioural closures proven)
 (lifecycle: HANDOVER) · **Resolved by:** `RULING-439` (unchanged)
 
 Supersedes SOW-18 (append-don't-revert). Binds `operator-runtime-restoration`.
