@@ -4,7 +4,7 @@ n: 10
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-11-items-a-b-c-relay-release-and-end-to-end-replacement-rehearsal.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
