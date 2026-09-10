@@ -4,7 +4,7 @@ n: 1
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-02-build-vcs-stamp-finding-and-handover.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
@@ -59,9 +59,14 @@ ledger:
 
 # SOW-01 — a bounded single-seat identity replacement for the terminal-activation project generation store
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** HANDOVER (lifecycle: HANDOVER)
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:**
+SUPERSEDED-BY `runtime-seat-replacement-SOW-02-build-vcs-stamp-finding-and-handover.md`
+(lifecycle: HANDOVER)
 
-First SOW in this chain. Binds `operator-runtime-restoration`.
+First SOW in this chain. Binds `operator-runtime-restoration`. Superseded
+only in the append-don't-revert sense — nothing here is wrong; SOW-02 is the
+chain's later word, restating this SOW's proof plan for a handover and
+adding one unrelated finding.
 
 ## 0 — FINDING FIRST: this session's own runtime identity disagreed with its spawn message
 
