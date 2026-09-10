@@ -1,0 +1,81 @@
+Note: switching to 'b50f553df9af6b9dbb316cb66dcc647aff9498d2'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "b50f553df9af6b9dbb316cb66dcc647aff9498d2"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading tiktoken (1.1MiB)
+[verification:L10:0s] Downloading pygments (1.2MiB)
+[verification:L11:0s] Downloading pydantic-core (1.9MiB)
+[verification:L12:0s] Downloading ruff (10.5MiB)
+[verification:L13:0s]  Downloaded tiktoken
+[verification:L14:0s]  Downloaded pygments
+[verification:L15:0s]  Downloaded pydantic-core
+[verification:L16:1s]  Downloaded ruff
+[verification:L17:1s]       Built zero-employee @ file:///woodpecker/src
+[verification:L18:1s] Prepared 28 packages in 1.94s
+[verification:L19:1s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:1s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:1s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:2s] Installed 28 packages in 24ms
+[verification:L23:2s]  + annotated-doc==0.0.5
+[verification:L24:2s]  + annotated-types==0.8.0
+[verification:L25:2s]  + certifi==2026.7.22
+[verification:L26:2s]  + charset-normalizer==3.4.9
+[verification:L27:2s]  + coverage==7.15.4
+[verification:L28:2s]  + idna==3.18
+[verification:L29:2s]  + iniconfig==2.3.0
+[verification:L30:2s]  + markdown-it-py==4.2.0
+[verification:L31:2s]  + mdurl==0.1.2
+[verification:L32:2s]  + packaging==26.2
+[verification:L33:2s]  + pluggy==1.6.0
+[verification:L34:2s]  + pydantic==2.13.4
+[verification:L35:2s]  + pydantic-core==2.46.4
+[verification:L36:2s]  + pygments==2.20.0
+[verification:L37:2s]  + pytest==9.1.1
+[verification:L38:2s]  + pytest-cov==7.1.0
+[verification:L39:2s]  + pyyaml==6.0.3
+[verification:L40:2s]  + regex==2026.7.19
+[verification:L41:2s]  + requests==2.34.2
+[verification:L42:2s]  + rich==15.0.0
+[verification:L43:2s]  + ruff==0.16.2
+[verification:L44:2s]  + shellingham==1.5.4
+[verification:L45:2s]  + tiktoken==0.13.0
+[verification:L46:2s]  + typer==0.27.1
+[verification:L47:2s]  + typing-extensions==4.16.0
+[verification:L48:2s]  + typing-inspection==0.4.2
+[verification:L49:2s]  + urllib3==2.7.0
+[verification:L50:2s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:2s] + uv run pytest tests/test_rebind_decider_native_session.py tests/test_bind_native_session.py -q
+[verification:L52:2s] ...........................                                              [100%]
+[verification:L53:2s] 27 passed in 0.26s
+[verification:L54:2s] + bash ops/bridge-watch-supervisor/bridgewatch-uninstall-v3-guest-harness-test-v2.sh
+[verification:L55:2s] PASS: guest copy differs from production by exactly the two intended lines (LAUNCHCTL, PLIST_DEST); every branch condition is byte-identical to the real, committed source
+[verification:L56:2s] PASS: scenario A: Operation not permitted correctly classified unknown, script failed closed (exit 1), never CONFIRMED ABSENT
+[verification:L57:2s] PASS: scenario B: dangling symlink actually removed from disk (lexists now false) AND CONFIRMED ABSENT correctly reported (exit 0)
+[verification:L58:2s] PASS: scenario C: real present-then-terminated incarnation (pid 104) correctly captured by pid+birth before bootout and confirmed gone after
+[verification:L59:2s] PASS: scenario D: registration reported absent but the specific captured incarnation (pid 138) was still genuinely alive with the same birth -- correctly failed closed (exit 1), never CONFIRMED ABSENT
+[verification:L60:2s] 
+[verification:L61:2s] ALL SCENARIOS PASSED (4/4), against production branch conditions proven byte-identical to bridgewatch-uninstall-v3.sh.
+
