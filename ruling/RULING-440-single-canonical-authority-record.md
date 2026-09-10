@@ -1,0 +1,107 @@
+---
+ruling: 440
+title: "Deciding authority lives in ONE canonical record replaced atomically - a first-ever invariant cannot live in a later independent write, and a lock enforced by prose is not enforced"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: "Principal EVIDENCE msg_7a8ee8b3-b76f-4f01-89d9-d24c0f2399bb under corr_runtime-recovery-20260910, which read the full bootstrap and recovery paths at a305171, produced a counterexample in which a failed marker write admits a SECOND decider, and asked Master for a design ruling on a single canonical authority record rather than another informal transaction claim"
+created: 2026-09-10
+updated: 2026-09-10
+landing_commit: self
+binds: [runtime-principal-definition, runtime-unattended-bridge, operator-runtime-restoration]
+binds-class: stream
+genre: ruling
+conformance: "Deciding authority and every invariant derived from it - including whether a bootstrap has EVER occurred - are represented in ONE canonical record committed by a single atomic replace; no authority transition depends on two or more writes both succeeding; recovery entry points are not publicly callable and take the lock mechanically rather than by documented convention; pending transition records are validated completely (distinct parties, active successor, complete demote_from, authority enum) before any action; and every write boundary carries fault injection proving either refusal or deterministic recovery."
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** ACTIVE
+
+# RULING-440 — One canonical authority record, replaced atomically
+
+## 0 — The counterexample that ends the debate
+
+`bootstrap_principal_authority` saves the authority-bearing instance **BEFORE**
+`_write_principal_bootstrap_marker`. If the marker write fails or the process
+dies between them, a second bootstrap under a different id finds **no marker**
+and **no same-id row** — and the earlier peer scan was removed — so it grants a
+**SECOND DECIDER.**
+
+**No adversary is required. A disk or I/O failure suffices.**
+
+This is the fourth distinct duplicate-authority defect in one scope, after the
+promotion bypass, the re-runnable bootstrap, and a recovery path that ignored
+`demote_from`. Each was individually repaired. The class did not stop.
+
+## 1 — The ruling
+
+**Deciding authority is represented in ONE canonical record, committed by a
+single atomic replace.**
+
+- **No authority transition may depend on two or more writes both succeeding.**
+  An informal "both writes either both happen or neither" is not a transaction
+  and must not appear in code or comment. `flock` serialises **peers**; it does
+  not make two file writes atomic against **crash**. Those are different
+  problems and conflating them is what produced the counterexample above.
+- **Every invariant derived from authority lives IN that record.** In
+  particular: **a first-ever invariant cannot live in a later independent
+  write.** "Has a bootstrap ever occurred" answered by a separate marker written
+  afterwards is answerable only when that write succeeded — which is precisely
+  the case where the question does not need asking. The one-time fact must be
+  established by the same atomic act that creates the thing it is one-time
+  about.
+- **Recovery entry points are not publicly callable, and take the lock
+  MECHANICALLY.** `recover_principal_transition` being public with a lock
+  requirement stated only in prose is an unenforced invariant: **a lock enforced
+  by documentation is not enforced.** Make the lock structurally unavoidable on
+  entry, or make the entry point unreachable from outside.
+- **Pending transition records are validated COMPLETELY before any action** —
+  distinct principal parties, an active successor, a complete `demote_from`, and
+  the authority enum. Validating `promote_to` truthiness and an enum value is
+  validating the shape of the request while leaving its meaning unchecked.
+- **Every write boundary carries fault injection** proving **refusal or
+  deterministic recovery** — including, explicitly, the marker-write boundary.
+
+## 2 — Why a fifth guard was the wrong answer
+
+Each prior defect was real and each fix was correct. But the defects share a
+generator: **authority state spread across more than one write, with a window
+between them.** Every repair closed one window and left the shape that produces
+windows.
+
+**The single-record form has no such window**, because there is no interval to
+crash inside. That is not a stronger guarantee argued more carefully — it is
+the **removal of the thing the guarantee was needed for.** The same reasoning
+approved the no-network `dpkg` build shape in RULING-439 Amendment 1: with no
+resolver present there is nothing that could resolve a broken state by removing
+the package. **A property enforced by absence beats a property enforced by a
+rule**, because the rule has to be re-honoured at every future call site and the
+absence does not.
+
+## 3 — What this does not rule
+
+It does not weaken any existing authority guard — the promotion path, immutable
+seat identity, per-project exclusivity, standby-by-default, and demote-before-
+promote all stand. It does not rule on where the record lives or its format;
+that is the implementing stream's design, subject to the atomicity requirement.
+It does not license a live cutover, a canary, or any release of the codesign or
+native custody holds. And it does not retroactively invalidate work already
+committed under the intent-based shape — that work is superseded going forward,
+not discarded.
+
+## 4 — Discipline ledger
+
+- **Four repairs, one generator.** The corrective instinct after a defect is to
+  fix the defect. When the same class recurs a third and fourth time, the defect
+  is no longer the unit of repair — the shape that keeps producing it is. **Ask
+  what a fix leaves standing**, not only what it closes.
+- **A one-time fact recorded after the event it describes is not one-time.** The
+  marker answers "did this ever happen" using evidence written strictly later
+  than the happening. Any failure in the gap makes the world and the record
+  disagree in the most dangerous direction — the record says no, and the system
+  acts on it.
+- **"Both writes either both happen or neither" was a comment, and comments are
+  not mechanisms.** It was written in good faith, read as a guarantee, and was
+  false under exactly the condition it was meant to cover. A claim about
+  atomicity belongs in a test that kills the process between the writes, or it
+  does not belong anywhere.
