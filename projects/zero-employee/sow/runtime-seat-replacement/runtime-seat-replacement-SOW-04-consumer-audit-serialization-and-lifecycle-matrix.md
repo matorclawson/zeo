@@ -4,7 +4,7 @@ n: 4
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HELD
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-05-three-edges-discoverability-idempotency-old-writer.md
 lifecycle: DESIGN-MEMO
 created: '2026-09-10'
 updated: '2026-09-10'
