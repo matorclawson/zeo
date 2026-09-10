@@ -4,7 +4,7 @@ n: 3
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HELD
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-04-consumer-audit-serialization-and-lifecycle-matrix.md
 lifecycle: DESIGN-MEMO
 created: '2026-09-10'
 updated: '2026-09-10'
