@@ -183,3 +183,66 @@ ref with a per-ref subprocess, exceeding 120s and never completing across two
 attempts. The id is the canonical value `next_ruling_id` itself computed. **This
 blocks any seat filing a new ruling, not only Master**; the advisory scan should
 be bounded or skippable.
+
+## Amendment 1 — 2026-09-10 — the terminal-binding field that implements §2.5, and default-deny by seat type
+
+**Raised by `runtime-unattended-bridge`#26, resubmitted after Master returned
+#25 for an incomplete consumer enumeration.**
+
+§2.5 required an explicit canonical `endpoint_` → relay-instance → provider-ref
+mapping, never guessed from a name or suffix. **This amendment rules on the
+field that carries the terminal half of it.**
+
+### APPROVED
+
+**`native_session_name: str | None` plus `native_session_bound_at` on relay.py's
+`SeatInstance`**, written only by a new `bind_native_session()` and its CLI verb,
+with `ack_bound`'s refusal ladder: first bind sets, an identical repeat is
+idempotent, a conflicting repeat is refused. Consumers limited to
+`relayResolveInstance`/`ResolveInstance`, a `NativeSessionNameCorrelationKey`,
+and audit output. **The Go side is untouched.**
+
+### Why the orthogonality argument now holds
+
+`runtime_address` carries **two different meanings in two clusters**, which is
+precisely what the incomplete first enumeration hid:
+- **Delivery cluster** — current provider-session identity, **expected to change
+  on replacement**; `begin_delivery_attempt` freezes it, and `ack_bound` and
+  `submit_business_result` compare against `delivery_incarnation`.
+- **Authority cluster** — one third of a reviewed, approved ownership binding
+  that `register()`'s principal branch treats as **DELIBERATELY IMMUTABLE once
+  granted**, refusing any change outright, with the code's own comment naming
+  RULING-438's silent-redirect pattern one layer up. **The non-principal branch
+  of the SAME function rebinds it freely.**
+
+`native_session_name` answers a third question — **which physical terminal a seat
+is bound to, a routing fact meant to SURVIVE provider replacement** — and
+participates in neither. **The orthogonality holds because the new field is
+absent from both semantics, not because the two clusters agree.**
+
+### Four binding conditions
+
+1. **`native_session_name` IS NEVER READ BY ANY AUTHORITY-PATH FUNCTION.** Not
+   by `write_authority` computation, not by `decider_instance_id` resolution, not
+   by the three-field approved binding. **This is enforced and tested, not
+   intended.**
+2. **The refusal for principal rows lives in `bind_native_session()` ITSELF, not
+   only in the CLI**, and carries a test. A CLI-only guard is bypassed by the
+   next caller.
+3. **DEFAULT-DENY BY SEAT TYPE. Refusing only `principal` is an ALLOW-LIST
+   INVERTED:** any privileged `seat_type` added later becomes silently bindable
+   because nobody remembered to forbid it. **Enumerate the seat types that MAY be
+   bound and refuse everything else** — absence must never read as permission.
+4. **A rebind PRESERVES THE PRIOR VALUE DURABLY** — appended, never overwritten —
+   so a redirect is reconstructable after the fact. An audited write whose prior
+   value is gone is an audit trail with one entry.
+
+### Recorded, because the stream found it and Master did not
+
+Master's return named an incomplete enumeration. **The stream then found a
+misattribution inside even the four originally named: `mark_delivered` was
+credited with freezing `runtime_address` and contains ZERO references to it —
+the freeze is in `begin_delivery_attempt`, a function the first proposal never
+named.** Master's own grep established that `mark_delivered` was absent; **it did
+not establish where the behaviour actually lived.** Finding the real site
+required reading the functions, not the field.
