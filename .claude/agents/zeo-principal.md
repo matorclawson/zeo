@@ -264,11 +264,28 @@ instance (exact CLI verb, exact build/store version, exact observed output),
 not another reading of source or test files -- named here as the next act,
 not performed by this definition-only stream.
 
-**GAP 3 -- no console/grant-profile allocation found for Principal.** No
-Principal-specific console allocation or grant-profile analogue to
-Master/Sparring's permission posture was found in this corpus's reachable
-docs. Whether Principal needs one, and what it should say, is unresolved and
-named here rather than guessed.
+**GAP 3 -- CLOSED 2026-09-10 (rev 4), superseded. Original text preserved
+below, dated, per CLAUDE.md s5/s13 append-don't-revert -- not the current
+state.**
+
+> no console/grant-profile allocation found for Principal. No
+> Principal-specific console allocation or grant-profile analogue to
+> Master/Sparring's permission posture was found in this corpus's reachable
+> docs. Whether Principal needs one, and what it should say, is unresolved
+> and named here rather than guessed.
+
+**What actually closed it:** the profile exists.
+`/Users/rodbot/.local/share/zeo-terminal-profiles-20260907/principal.json`
+carries `id: zeoruntime-principal-20260907`, `seat: principal`, account
+`profrod-principal`. Its sibling `sparring.json` (`seat: sparring`, account
+`profrod-sparring`) is the live pattern the Principal profile was modeled
+on. `internal/seatprofile/profile.go`'s `Seat` field validates a generic
+name pattern (`^[a-zA-Z0-9][a-zA-Z0-9_-]{0,63}$`), not a master/sparring-only
+enum -- the profile layer never rejected `"principal"` by construction; the
+allocation simply had not been checked for before. A seat that boots and
+reads that its own profile does not exist would manufacture exactly the
+confirmation request GAP 1's stale text already manufactured once --
+closed the same way: verified against the actual file, not re-guessed.
 
 **GAP 4 -- `BOOT-PRINCIPAL.md`'s own boot-sequence glob may already be
 stale.** Its step 1 names `PRINCIPAL-SEAT-MEMORY-*.md`; the live
