@@ -7,7 +7,7 @@ status: AMENDED
 supersedes:
 requested_by: "projects/zero-employee/sow/runtime-seat-replacement/runtime-seat-replacement-SOW-11-items-a-b-c-relay-release-and-end-to-end-replacement-rehearsal.md, whose isolated replacement proof cannot run because the pinned worker image has no tmux; Principal EVIDENCE msg_1574585e-8c05-4374-b3dc-520c9dc8ebff established the absence and assigned the dependency decision to Master, and msg_1acc7c15-749a-4c40-90be-770b9e1dbc43 read bootstrap-isolated-ci-v3.sh and found an install path that can remove an unconfigured tmux and still exit zero"
 created: 2026-09-10
-updated: 2026-09-10  # amended same day, see Amendment 1
+updated: 2026-09-10
 landing_commit: self
 binds: [runtime-seat-replacement, runtime-fleet-ci, operator-runtime-restoration]
 binds-class: stream
@@ -15,7 +15,7 @@ genre: ruling
 conformance: "Every worker-image dependency is installed from an artifact pinned by exact version AND verified SHA256 before use; no floating fetch, no unpinned repository resolution, and no `apt install -f` style fallback that can satisfy itself by REMOVING the requested package; the image build asserts the tool's own version output (e.g. `tmux -V` matching the pinned version) as a required build step rather than relying on an installer exit status; and no dependency is installed on the host or at run time."
 ---
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** ACTIVE
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** AMENDED (Amendment 1, same day)
 
 # RULING-439 — A worker dependency is pinned, digest-verified, and version-asserted
 
