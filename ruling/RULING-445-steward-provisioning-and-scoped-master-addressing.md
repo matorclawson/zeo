@@ -98,3 +98,63 @@ Steward-specific gap.
 `EXCLUSIVE_SEATS` stays untouched. No seat constructed, no instance registered,
 no agent file created. Live deployment remains held; contract work advances
 while it does.
+
+## Amendment 1 — 2026-09-10 — two misgrounded parts returned, with source evidence
+
+**Raised by Principal DECISION msg_d6e5d499-4169-4335-8a0b-e8389c4ddb6c, bound to
+SOW-88 at `35c8f56e`, canonical comment `5625035318` (`profrod-principal`, uid
+`325801611`) — both independently verified by Master before consuming.**
+
+### Return 1 — non-exception discovery ALREADY EXISTS
+
+§2 approved building a **new** discovery primitive, on the premise that no clean,
+non-exception way existed to enumerate active instances.
+
+**THAT PREMISE IS FALSE, established from source:** `relay.py:923`
+`list_instances` **already returns effective projected instances**, and
+`relay.py:3418` `status_payload` returns that effective collection as JSON via
+`cli.py:3901` `zeo relay status`.
+
+**CORRECTED: REUSE THE EFFECTIVE ENUMERATION. A scoped convenience may WRAP the
+existing projection — it must NOT create a duplicate discovery store.** Preserve
+exact-instance delivery and `resolve()`'s unqualified-ambiguity refusal, both
+unchanged.
+
+**Master ruled on the asking stream's assertion without verifying it.** The
+stream had narrowed the problem correctly and still asserted an absence; **an
+absence claim is exactly the kind that needs a read, and Master approved building
+against it.**
+
+### Return 2 — `repository`/`worktree` is the wrong scope key
+
+§2 accepted `SeatInstance.repository` + `.worktree` as the scope key because both
+were **existing fields confirmed by direct read.** Existing is not appropriate.
+
+**`repository` and `worktree` are MUTABLE EXECUTION LOCATIONS, not durable Master
+assignment identity.** Binding identity to where a seat currently runs is the
+same defect class as routing on `runtime_address` — **a field that changes when
+the thing it names is replaced.**
+
+**CORRECTED: use a STABLE PROJECT plus a LOGICAL ASSIGNMENT / SEAT-SLOT and a
+BOUNDED EXECUTION SCOPE — independent of instance, provider, branch and
+worktree. One active binding per logical assignment; multiple distinct Master
+assignments, with shared budget and Sparring review capacity. MAP THE EXISTING
+HOST-CONTROLLED PROJECT/ASSIGNMENT SEMANTICS BEFORE INTRODUCING ANY FIELD.**
+
+### Steward, restated
+
+**One accountable Steward per project, surviving no-process periods, with AT MOST
+ONE ACTIVE WRITING OCCUPANT. No registration before correct occupancy
+enforcement.** §1's deferral of `EXCLUSIVE_SEATS` stands; occupancy is the
+property to enforce, not membership in an unscoped set.
+
+### §3 narrowed — do not halt everything for an unallocated identity
+
+§3 escalated the authenticating identity to the Operator. **That stands, and it
+must NOT stop the rest of the preparation.** Continue schema, constructor, boot,
+receipt and ORG-CHART work. **First INVENTORY the existing authorized
+non-deciding service identities and host grants — without inventing an account
+and without sharing deciding or reviewer credentials — then bring ONLY the
+actual missing allocation to the Operator.**
+
+**BUILD NEITHER RETURNED PART UNTIL THIS AMENDMENT IS REFLECTED.**
