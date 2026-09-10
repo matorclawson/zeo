@@ -3,7 +3,7 @@ ruling: 440
 title: "Deciding authority lives in ONE canonical record replaced atomically - a first-ever invariant cannot live in a later independent write, and a lock enforced by prose is not enforced"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "Principal EVIDENCE msg_7a8ee8b3-b76f-4f01-89d9-d24c0f2399bb under corr_runtime-recovery-20260910, which read the full bootstrap and recovery paths at a305171, produced a counterexample in which a failed marker write admits a SECOND decider, and asked Master for a design ruling on a single canonical authority record rather than another informal transaction claim"
 created: 2026-09-10
@@ -105,3 +105,48 @@ not discarded.
   false under exactly the condition it was meant to cover. A claim about
   atomicity belongs in a test that kills the process between the writes, or it
   does not belong anywhere.
+
+## Amendment 1 — 2026-09-10 — consumer, migration, encoding and durability obligations
+
+**Raised by Principal EVIDENCE msg_cd139918-f5bd-4a5b-96da-7806d47ddbd9**, which
+read this ruling in full and accepted the canonical-record direction under
+continued Principal oversight, subject to four obligations. The decision is
+unchanged; these are conditions on any implementation that claims to satisfy it.
+
+**A — EVERY DECISION CONSUMER READS THE RECORD, or derives a consistent
+snapshot from it.** Adding a canonical record while `resolve`, `load` and other
+readers still trust stale per-seat `write_authority` rows **preserves split
+authority** — and does so while every artifact required by §1 is present. This
+is CLAUDE.md §6's Level-4 trace applied to a governance invariant: the record
+existing, imported and written is Levels 1 through 3; **the consumers actually
+deriving their answer from it is Level 4**, and short of that the ruling is
+satisfied on paper by a system that still has two sources of truth.
+
+**B — EXISTING EVIDENCE IS NOT PRISTINE ABSENCE.** Registry rows, bootstrap
+markers and transition intents already on disk **cannot be discarded, and cannot
+be interpreted as though nothing had ever been recorded.** A migration reads
+them and carries their meaning forward, or it **refuses explicitly**. There is no
+third option in which prior evidence is simply not consulted.
+
+This is the same inference that has now failed five times in this scope — an
+absent or unread row taken as vacancy. **A migration is the most dangerous place
+for it**, because it is the one moment when a system is expected to find an empty
+canonical record and proceed.
+
+**C — ONE COMMIT ENCODES BOTH `ever-bootstrapped` AND `current owner`.** They are
+not two facts stored together; they are one atomic act. **Row views become
+PROJECTIONS of that record**, never independent sources. A projection may be
+rebuilt from the record; the record is never rebuilt from a projection.
+
+**D — THE OWNER NAMES THE DURABILITY BOUNDARY, crash versus power loss,
+INCLUDING PARENT-DIRECTORY FSYNC.** "Atomic replace" is a claim about a
+filesystem's behaviour under a stated failure mode, and the two modes differ:
+surviving a process crash and surviving power loss are not the same guarantee,
+and a renamed file whose parent directory was never fsynced can vanish under the
+second. **State which boundary is claimed, and do not claim the stronger one by
+implication.** An unstated durability boundary is the same defect as the
+"both writes either both happen or neither" comment §1 already bans — an
+atomicity claim with no mechanism behind it.
+
+**Also recorded, not a change:** no current runtime republish or cutover is
+needed while these corrections are underway.
