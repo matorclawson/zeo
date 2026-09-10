@@ -47,7 +47,37 @@ bare colon ("Inert until seated: authority"), which YAML reads as starting a
      actually parsing the full frontmatter with
      /Users/rodbot/.local/share/uv/tools/zero-employee/bin/python3 (has
      `yaml`) rather than by counting delimiters -- see the correcting SOW
-     revision for the parser output. -->
+     revision for the parser output.
+
+     rev 4, 2026-09-10, by runtime-principal-definition, cadence repair on
+     Master's finding (pre-boot check for the standby-seating restoration):
+     GAP 1 below and the "Exactly one live deciding binding" paragraph were
+     STALE, not merely incomplete -- they described a `SeatKind` with no
+     `"principal"` value and a `register()`/`resolve()` that reject it
+     outright. That was true when rev 1-3 were written; it is false now.
+     RULING-440's single-canonical-authority-record design is committed,
+     gated, and published (`zero-employee@50d28c5`, full `make verify`
+     green, receipt digest `sha256:11df852c...`): `SeatKind` includes
+     `"principal"` (`src/zero_employee/schemas/relay.py:10`), and
+     `zeo relay resolve --seat principal` / `--instance <id>` now performs
+     exactly the single-live-decider check this file said was impossible --
+     backed by the canonical record's schema (at most one
+     `decider_instance_id`), not a per-row peer scan. Left stale, a newly
+     seated Principal reading its own role definition would believe
+     resolution is impossible and demand manual Operator confirmation for a
+     launch that is already mechanically checkable -- an interrupt
+     manufactured by an out-of-date sentence, not a real gap. Both passages
+     below are corrected in place per this file's own fixed-name-index
+     exception (CLAUDE.md s5); GAP 1's original text is preserved, appended
+     and marked CLOSED with this date, per s5's append-don't-revert
+     corollary and s13's temporal-validity marker -- not deleted, so a
+     future reader still sees why it existed and when it stopped applying.
+     GAP 2 (Go-native-runtime provisioning/discovery), GAP 3 (grant-profile
+     allocation), and GAP 4 (boot-glob undercount) are UNCHANGED by this
+     revision -- none of them were touched or verified by the work that
+     closed GAP 1, and claiming otherwise would repeat the exact "shape
+     confirmed, meaning unchecked" failure this whole session's work was
+     spent closing, aimed at this document instead of the code. -->
 
 ## Inert until seated -- not inert forever
 
@@ -70,10 +100,17 @@ acting on this definition with the INTENT of being the seated Principal --
 never merely to read it for reference, or to understand a Principal's
 authority boundary while briefing or reviewing one -- confirm with the
 Operator that this IS the sanctioned handover and that no conflicting live
-binding exists for the same project. The mechanical check every other seat
-uses (`zeo relay resolve --seat <type>`) cannot perform this check for
-Principal today (GAP 1 below); until it can, that confirmation is manual and
-the Operator's word is the fence.
+binding exists for the same project. **As of rev 4 (2026-09-10, GAP 1
+closed): the mechanical check every other seat uses now covers Principal
+too.** `zeo relay resolve --seat principal` (and `zeo relay resolve
+--instance <your-id>`) reads through RULING-440's single canonical
+authority record -- at most one `decider_instance_id` can exist for the
+project BY CONSTRUCTION, not by a per-row peer scan, so a genuine second
+live decider is structurally unrepresentable, not merely unlikely. Run
+that check as part of orientation, the same as any other seat would; it is
+evidence, not a substitute for the Operator's own confirmation that this
+IS the sanctioned handover -- the two are complementary, and neither
+alone is the fence.
 
 ## Who you are, once properly seated
 
@@ -176,14 +213,41 @@ must be read in full and quoted, never numbered from memory.
 
 ## RUNTIME SUPPORT GAPS -- named here, closed by nobody in this session
 
-**GAP 1 -- the old Python relay's `SeatKind` has no `"principal"` value, and
-must not be read as authority over the running managed instances it predates.**
-`src/zero_employee/schemas/relay.py:10` types
-`SeatKind = Literal["master", "sparring", "stream"]`; `src/zero_employee/relay.py:44-48`
-rejects any other value at both `register()` (`relay.py:189`) and `resolve()`
-(`relay.py:271-272`). This is real and narrow: it means the OLD relay's
-instance registry cannot hold or discover a Principal. It does NOT mean no
-managed runtime exists -- see GAP 2.
+**GAP 1 -- CLOSED 2026-09-10 (rev 4), superseded by
+`zero-employee@50d28c5`. Original text preserved below, dated, per
+CLAUDE.md s5/s13 append-don't-revert -- not the current state.**
+
+> the old Python relay's `SeatKind` has no `"principal"` value, and must not
+> be read as authority over the running managed instances it predates.
+> `src/zero_employee/schemas/relay.py:10` types
+> `SeatKind = Literal["master", "sparring", "stream"]`;
+> `src/zero_employee/relay.py:44-48` rejects any other value at both
+> `register()` (`relay.py:189`) and `resolve()` (`relay.py:271-272`). This
+> is real and narrow: it means the OLD relay's instance registry cannot
+> hold or discover a Principal. It does NOT mean no managed runtime exists
+> -- see GAP 2.
+
+**What actually closed it:** `SeatKind` is now
+`Literal["master", "sparring", "stream", "principal"]`
+(`src/zero_employee/schemas/relay.py:10`). `register()` and `resolve()`
+fully support `"principal"`, backed by RULING-440's single canonical
+authority record (`principal-authority.json`, schema version 2) rather than
+the per-row peer scan `EXCLUSIVE_SEATS` uses for master/sparring: at most
+one `decider_instance_id` can exist for the project by construction, every
+public reader (`load_instance`, `list_instances`, `resolve`,
+`status_payload`, `whoami`) derives effective authority, status, and
+identity from that one record rather than trusting a row, and a missing or
+corrupted row is either deterministically reconstructed from recorded
+canonical evidence or explicitly refused -- never silently treated as
+vacant. Landed across `zero-employee@e62ba06`..`50d28c5` (six review
+rounds, ten independent behavioural authority checks passing at the
+published head, full `make verify` green, receipt digest
+`sha256:11df852c...`). The OLD relay's instance registry this gap
+described no longer exists in the form described -- it does not merely
+tolerate `"principal"`, its whole authority model for that seat kind was
+rebuilt around one canonical record. This does NOT close GAP 2 (Go-native
+provisioning/discovery), GAP 3 (grant-profile allocation), or GAP 4
+(boot-glob undercount) -- none of those were touched by this work.
 
 **GAP 2 -- the real, bounded gap: Principal provisioning and discovery
 through the now-running Go managed runtime.** The Go native coordinator is
