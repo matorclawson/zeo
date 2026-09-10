@@ -246,3 +246,60 @@ the freeze is in `begin_delivery_attempt`, a function the first proposal never
 named.** Master's own grep established that `mark_delivered` was absent; **it did
 not establish where the behaviour actually lived.** Finding the real site
 required reading the functions, not the field.
+
+## Amendment 2 — 2026-09-10 — the Principal route: approved, with the mirror case required
+
+**Raised by `runtime-unattended-bridge`#28.**
+
+### APPROVED IN DESIGN
+
+The Principal seat is excluded from `bind_native_session()` by Amendment 1, and
+that exclusion stands. **The proposed route does not touch it.** Instead a
+distinct authority-record field, **`decider_native_session_name`**, is written
+**only** by `bootstrap_principal_authority` / `promote_principal_authority` — the
+two already-reviewed authority-transition functions that already own
+`runtime_address` — nulled on demotion inside the **same atomic write** as every
+other `_DECIDER_ADDRESS_FIELDS` entry, and carried forward from the incoming
+decider's own pre-promotion row in that same write.
+
+**Authority and the decider's terminal binding transition TOGETHER, as one fact,
+never independently and never silently.** That is the correct shape, and it is
+the property Amendment 1's exclusion made necessary rather than a way around it.
+
+### Condition 1 is CLARIFIED, not waived
+
+Amendment 1 required that **`native_session_name` is never read by any
+authority-path function.** That condition **stands unchanged for
+`SeatInstance.native_session_name`** — the per-seat routing fact.
+
+**`decider_native_session_name` is a DIFFERENT field on the AUTHORITY RECORD**,
+and it is authority-path **by construction**. Extending `register()`'s
+principal-branch ownership-binding comparison to treat it as a fourth immutable
+component **makes that check MORE restrictive, relaxes nothing, and is
+permitted.** **The two fields must never be merged, and the routing field must
+never acquire authority meaning by being copied into one.**
+
+### REQUIRED before build: the mirror case
+
+§4 traces **provider replaced, pane survives**. **It does not trace the mirror:
+PANE REPLACED, AUTHORITY UNCHANGED** — the decider's terminal dies and is
+recreated with a new session name while the same seat legitimately holds
+authority.
+
+Under the proposal as written, `decider_native_session_name` is immutable except
+through bootstrap/promote. **So recovering a decider's terminal would require an
+AUTHORITY TRANSITION — coupling ordinary terminal maintenance to a change of who
+decides.** The alternative is a decider that is simply unreachable by courier
+until one is performed.
+
+**Resolve it explicitly, either way:**
+- **Accept the coupling** — state plainly that a decider's terminal cannot be
+  re-bound without an authority act, and that this is a deliberate cost; or
+- **Propose a reviewed re-bind path** that updates the decider's terminal without
+  changing authority — which is itself governed, audited, preserves the prior
+  value, and **cannot become a way to move the deciding seat's delivery target
+  quietly.**
+
+**Do not leave it untraced.** The original design died on a case nobody walked;
+**this is that case, mirrored, and it is the one an ordinary tmux restart
+produces.**
