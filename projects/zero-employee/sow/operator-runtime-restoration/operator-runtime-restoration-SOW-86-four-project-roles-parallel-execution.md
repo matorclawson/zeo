@@ -1,0 +1,44 @@
+---
+sow: operator-runtime-restoration
+n: 86
+schema_rev: 17
+project: zero-employee
+status: HELD
+lifecycle: RECON
+created: '2026-09-10'
+updated: '2026-09-10'
+genre: sow
+restaufwand: 5
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator 2026-09-10 four roles parallel Masters app liaison and autonomous
+  business workflows
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** HELD
+
+Continues SOW85 at 7deca1c8d9231874ecfcc55a9f4ef7500a0e41cb. Operator directs continuation of live restoration and clarifies the intended organization: every project has at least Principal, Steward, Sparring and Master; a Sparring can oversee multiple parallel Masters. A separate liaison responsibility connects project organizations to ZEO app. This corrects SOW84's working use of Steward for the cross-project operator interface and narrows SOW85's unspecified standing role: project Steward keeps long-term direction and memory; the app liaison is separate. No new role name is imposed on the operator.
+
+Existing doctrine supports the four responsibilities: roles/BOOT-PRINCIPAL.md defines the deciding advisor and judgment over verified facts; roles/BOOT-STEWARD.md defines per-project long-term vision, roadmap, deferred obligations and non-goals, excluding execution and release authority. This turn re-read both. Existing .claude/agents/zeo-principal.md has a concrete Claude role definition and an explicit inert-until-seated distinction; a corresponding .claude/agents/zeo-steward.md is absent in the active Master org worktree. Source absence is a provisioning gap, not evidence that Steward is an invented role. Its declared role already exists.
+
+The operator's desired parallelism promotes one-Sparring-to-many-Masters into the operating contract. Each Master needs an independently addressable scope, worktree/branch ownership, budget, deadlines and receipts. Sparring review capacity is a resource constraint; parallel execution must not silently become parallel unchecked release. Principal resolves cross-scope forks and progression; Steward maintains coherence with the project's long-term goals. Preserve independent review and one canonical deciding authority while permitting multiple executing scopes. Do not turn every internal step into a sequential Principal round trip.
+
+The app liaison accepts operator intent and returns consolidated outcomes across project organizations. It routes deliberate memos, rants, spoken thoughts, class recordings, receipts and media into durable source artifacts and interpreted proposals. Source capture, interpretation, project admission, budget allocation and irreversible publication are distinct states. A recording can contain discussion, hypotheses or somebody else's speech; capture alone cannot authorize every statement as an action. Previously approved policies should admit routine work automatically. Ask the operator only for missing intent or authority that materially affects the outcome, in a focused app interaction.
+
+Accepted product lifecycle: capture source; retain its provenance; identify an existing project or create one within approved policy; establish intended outcome, accountable project organization, deadline and resource envelope; provision the required seats and durable memory; execute concurrent bounded work; review outputs; recover failed seats and uncertain operations; return truthful progress, previews, decisions and outcome evidence to the app. Routine capture of a second item must continue the existing project rather than duplicate its org, budget or downstream effect.
+
+German controlling must connect planning to action: objectives, milestones and deadlines; planned versus committed versus actual expenditure; remaining budget and resource capacity; variance, forecast and corrective action. Define accountable ownership and evidence for each quantity. A token cap alone is not project controlling, and a generated dashboard is not operational accounting. Budget changes outside approved envelopes require a consolidated decision; routine allocations within approved envelopes should not require worker-specific prompts. The implementation must distinguish an estimate from an actual cost and track elapsed time and operator effort as well as model spending.
+
+Acceptance scenario A, recurring finance and accounting intake: add a PDF receipt, an image receipt, and a later duplicate or correction through ZEO app. Preserve source provenance, extract structured evidence with uncertainty visible, reconcile duplicates, route missing facts for review, and advance the project's accounting work and close/reporting calendar. Books, reporting and AGM readiness must trace to completed underlying obligations, not extraction counts. Establish the actual entity, accounting period, jurisdiction and applicable obligations during project admission before asserting legal deadlines or compliance. This document provides product requirements, not accounting or legal advice or authorization to file anything externally.
+
+Acceptance scenario B, media production: capture a video and brief in ZEO app; use the project's organization to produce edits, captions and supporting copy for the intended channels. Present actual previews for the operator's votes or approval, persist the selected version and authorization, publish only the authorized artifacts to the intended destinations, and reconcile publication receipts before retrying uncertain responses. Continue from a later revision without losing approvals or reusing them for materially changed output. Track production cadence, time to preview, approved-to-live latency and the operator's manual coordination cost.
+
+Both scenarios must pass with the operator absent after admission, client closed, one project seat replaced, the liaison replaced, a reply lost after an effect and a new source item arriving while work is active. Recover durable intent, pending decisions, budgets and delivery state; prevent duplicate effects. Exercise two concurrent Master scopes and a second project to expose single-Master and single-project assumptions. Native UI and actual preview quality still require real-window artifacts and the operator's perceptual verdict. Routine internal recovery requires zero operator console visits, manual relays, configuration edits or repeated grants.
+
+Commercial intent is captured as the operator's ambition: a one-person business capable of substantial revenue and a commercially useful unattended software/operations factory. A 10M revenue outcome is not a claim about current capability or a forecast. Grade present delivery on completed real workflows, sustainable cadence, review quality, operator minutes, cost, deadline reliability and recovery behavior.
+
+Live recovery observations at this turn's start: org head 460471136b75f347220285a155eb52a1a945eed4; runtime head f120e4077ae31687b5a3a355519277e3dcc77dec. Master 93826 remains present with the existing bridge owner working. fdbfedee18f9b8c833ad1d4dc786003a2d6a1378 restores the consumed supervisor harness and introduces its corrected v2 artifact. f120e407 adds the Principal terminal-rebind writer and tests; Master has correctly returned missing bootstrap/promote lifecycle coupling for repair. Root's gate30 provider fixture failure remains unresolved at this head: courier_call_driver_test.go uses independently generated endpoints but targets from validBoundTarget, and the prior isolated run recorded zero courier calls. These are concrete live blockers, separate from product architecture.
+
+Required Master execution: resume the existing seating owner and add the already-declared Steward to its provisioning inventory and bounded constructor/profile/boot/receipt work; retain the existing Principal and Sparring restoration queue. Have existing bridge and supervisor owners complete routing lifecycle, failing provider fixture, actual delivery/consumption and unattended recovery proofs. Assign a bounded parallel role/topology and controlling integration scope using existing registered owners where available, with named app counterpart and explicit shared contracts. Do not create competing Masters for the same scope or count constructor files as staffed roles. Root owns independent acceptance and isolated CI, with judge dredd oversight continuing until functioning seats and communication evidence discharge it.
+
+The previously rejected daemon transition remains subject to its exact outstanding operator permission proposal. This direction does not change any permission setting or approve a new attempt through another actor. Signing remains complete. Restoration and the app workflows remain incomplete; this report records the governing role correction, grounded gaps and proof obligations. Native delivery and owner incorporation will be recorded separately after actual observation.
