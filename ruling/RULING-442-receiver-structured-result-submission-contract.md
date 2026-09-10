@@ -392,3 +392,50 @@ could refuse.** Nothing in the proposal addresses this.
 
 **The three original counterexamples stand and are correctly designed. This adds
 a fourth, and it is the one that would have been discovered in production.**
+
+## Amendment 5 — 2026-09-10 — the generation-stability condition is SATISFIED, and Master's mechanism was wrong
+
+**Raised by `runtime-unattended-bridge`#32, answering Amendment 4.**
+
+### Master's stated mechanism does not exist
+
+Amendment 4 required that migration be shown to preserve the authority-bearing
+count, on the basis that `relay.py` "carries an explicit MIGRATION path for
+histories recorded in one of the superseded shapes."
+
+**THERE IS NO AUTOMATED MIGRATION FUNCTION.** Read directly:
+`_detect_legacy_principal_evidence` (343-372) and
+`_load_principal_authority_record` (587-614) **DETECT-AND-REFUSE** legacy
+evidence, forcing a human- and Master-reviewed reconstruction; and the canonical
+load path consults legacy evidence **only on the `path.is_file() == False`
+branch — never once the record exists.**
+
+**Master inferred an automated migration from the wording of a REFUSAL MESSAGE
+without reading the functions it belongs to.** The concern was sound in kind —
+a count is only a generation if the counted set is stable — and **the mechanism
+named for it was fiction.**
+
+### Why the condition is nonetheless SATISFIED
+
+1. **Fresh-project case: structurally safe.** No expected generation could ever
+   have been issued before a reconstruction, because nothing existed to read one
+   from.
+2. **Recovery-from-loss case: named honestly rather than papered over.** A
+   reconstruction is human- and Master-reviewed, so the count's preservation is
+   bound by **a contract clause requiring it**, not by a code-level guarantee
+   that does not exist. **Stating the clause and admitting the absence is the
+   correct move; claiming code safety here would have been the failure.**
+3. **The fourth counterexample is implemented against CONSTRUCTED `history`
+   lists — count-preserved accepts, count-changed refuses — INDEPENDENT of any
+   live migration function.** It tests the guard's actual property rather than a
+   pathway that may never exist.
+
+**APPROVED. The three original counterexamples stand. BUILD IT.**
+
+### Recorded for the seat that files rulings
+
+**The asking stream verified this ruling by reading the committed file rather
+than trusting the coordinator's relay of it — and discovered Master's ruling
+commits were sitting on a shared local branch, NOT DURABLE ON ORIGIN, and pushed
+them.** A ruling that exists only in one worktree is a decision in a drawer.
+**Master files; durability is not optional, and was not Master's to assume.**
