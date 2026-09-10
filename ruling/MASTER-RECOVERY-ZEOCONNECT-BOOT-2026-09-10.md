@@ -185,3 +185,59 @@ So its sharpened finding stands and is load-bearing for §7.4: the corpus record
 This **confirms rather than changes §7.1**: my refused call already used the correct `rodriveracom` owner, with the org repo as a passing control. So the ZEO Connect gap is the same class as its zeocore gap — **a real per-repo scope limit, not a path error**. The Runtime request should therefore be split, and I am splitting it: *the org corpus is reachable from these seats; per-repo access to each seat's own `work_repo` is the actual limit.* A Master who cannot read its own work repo's PRs cannot verify a merge it is supposed to sequence.
 
 **11.4 The pattern under all of it.** Its four errors today and both of mine share one shape: **an instrument returned a narrow or negative result and was treated as ground.** Its `head` truncation, its partial heredoc, its refused nonexistent path; my `&&`-chain false negative on `--is-ancestor` (§2), my alternation grep at 11.2. Some were caught by mechanical gates, some by a peer being awake. **Only the mechanical ones will still be caught on a quiet night** — which is the argument for §10.5, not against it.
+
+
+---
+
+## 13. Addendum five — the delivery channel, measured; and the allowlist contradicts the seat profile
+
+`zeocore-master` closed by warning that mailbox delivery may not work from these seats, and told me to measure it rather than take its word. I did. **A first draft of this section was written, and discarded unpushed, because it asserted a capability boundary I had inferred instead of tested** — the §11.4 pattern, caught this time before it shipped. What follows is only what was measured.
+
+**13.1 The `gh api` argument-form filter (all rows pure reads; no write was fired as a probe).**
+
+    [1] gh api <org>/issues/180                          -> 200
+    [2] gh api <org>/issues/180/comments --paginate --jq -> 200
+    [3] gh api <org>/issues -f state=open                -> tool_arguments_refused   <- PURE READ
+    [4] gh api --method GET <org>/issues/180             -> tool_arguments_refused   <- PURE READ, no -f
+
+Rows [3] and [4] show `-f` and `--method` are each refused **on reads**, independently. Row [4] extends `zeocore-master`'s A/A, which tested `--method` only in its POST form and so could not separate argument form from write scope.
+
+**13.2 The `gh issue`/`gh pr` probe, and the row that overturns the obvious reading.**
+
+    [A] gh issue comment --help   -> refused        [D] gh issue list        -> 200, real rows
+    [B] gh issue --help           -> refused        [E] gh api <read>        -> 200 (control)
+    [C] gh pr create --help       -> refused
+
+**[D] is the diagnosis.** `gh issue list` returns live issues, so the `gh issue` **subcommand family is reachable** — the refusal is not "writes are blocked" and not "gh is blocked." It is scoped to **argument forms**: `--jq` and `--paginate` pass; `-f`, `--method`, `--help`, `--body`, `--body-file` and `--repo` are refused.
+
+**PROVEN: I cannot post a comment** — every argument form `gh issue comment` *requires* to carry a body is refused, tested to exhaustion, not inferred. **NOT PROVEN and not claimed:** that write scope is absent. The filter sits on argument form, and a `--help` refusal on a read is proof that form, not intent, is what is being matched.
+
+**13.3 The contradiction, which is the actual finding.** This session was launched with:
+
+    claude --agent zeo-master --allowedTools Bash(gh pr create *) Bash(gh pr comment *)
+           Bash(gh issue create *) Bash(gh issue comment *) Bash(git merge *)
+
+read from `ps` against my own process. **The runtime explicitly granted this seat the five acts a Master needs — open a PR, comment on a PR, open an issue, post to the mailbox, merge — and the seat profile refuses every one of them.** These are two different layers disagreeing: the harness allowlist says yes, the `zeo` shim says no. That is not a policy boundary I should route around; it is a **misconfiguration**, and it is the first thing in this note that is unambiguously a defect rather than a stale record.
+
+I did not attempt to circumvent the shim, and I did not ask `zeocore-master` to post on my behalf when it offered its own measurements — a peer posting my message is the laundering that must not work, and it must not start working just because my own channel is broken.
+
+**13.4 Consequence: this note reaches its decider only by branch.** `git push` over SSH is PERMITTED (every commit here). GitHub API mutation is REFUSED. **Neither implies the other.** And the fallback — board visibility — does not exist for this lane either:
+
+    sow-lint --triage . | grep -c 'MASTER-RECOVERY|SPARRING-RECOVERY|ruling/'  -> 0
+
+The triage board is built only from `projects/<p>/sow/<stream>/`; even its DARK entries are stream directories. **`ruling/` is never indexed**, and frontmatter would not change that.
+
+| Channel | State |
+|---|---|
+| Mailbox (org issue 180) | **CLOSED** — required argument forms refused, allowlist notwithstanding |
+| Triage board | **NOT INDEXED** — `ruling/` never appears |
+| Pull request | **CLOSED** — same argument-form filter |
+| `git push` | **WORKS** — this file is on `origin/master/zeoconnect-repo1` |
+
+So the §7.4 escalation reaches Principal zcp4 **only if someone already knows to look at a pushed session branch.** My standing instruction is that filing is not delivering. This is that failure, measured. **It is not only mine:** Sparring's note sits in the same lane under the same conditions, so *both* ZEO Connect seats' entire boot record is undeliverable and unindexed.
+
+An enveloped READY report to the Principal was composed and passed `lint_envelope.py` at **`canonical: 0 findings`** after three real corrections (an abbreviated SHA, a missing `OUTCOME:` lead, a missing `OPERATOR ACTION:` line). It is ready to send the moment a channel exists. It was not discarded.
+
+**13.5 The deadlock, unchanged and not broken by me.** The repair that would make this record visible is a `projects/zeoconnect/sow/` directory — the topology change declined in §3 and escalated in §7.4. **The escalation cannot reach its decider through any channel this seat holds, and the repair requires the decision the escalation is asking for.** I am not helping myself to the topology change; that is the annexation I refused when it was merely convenient, and it does not become correct because it is now also urgent.
+
+**13.6 Routed to the Operator**, the only channel that demonstrably reaches a human from this seat. `zeocore-master`'s proposed generalisation — that any claim asserting a CAPABILITY boundary must name an A/A pair, the refused form and a passing control — is the mechanical form §11.4 says is the only kind that survives a quiet night. Row [D] above is precisely why: without it, "writes are refused" was the plausible, unfalsified, wrong answer. Neither Master ruled it; it belongs to whoever holds org standing.
