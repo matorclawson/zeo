@@ -1,0 +1,7 @@
+// PROVES: Native part alpha is measured against the source PNG, independently of the character sampler.
+// PAID-FAILURE: Matching joint anchors can hide a changed drawing silhouette.
+// proven-at: pending native cast fidelity measurement
+import{readFile,writeFile}from'node:fs/promises';import{createRequire}from'node:module';
+const[product,source,root]=process.argv.slice(2),sharp=createRequire(product+'/package.json')('sharp'),parts=[];
+for(const character of['quackster','mator']){const k=JSON.parse(await readFile(source+'/'+character+'/kit.json','utf8'));for(const d of Object.values(k.drawings) as any[]){const a=await sharp(source+'/'+character+'/'+d.file).ensureAlpha().raw().toBuffer(),b=await sharp(root+'/vector-parts-v1/'+character+'/'+d.id+'.svg').resize(d.width,d.height,{fit:'fill'}).ensureAlpha().raw().toBuffer();let intersection=0,union=0,rgbaError=0;for(let i=0;i<a.length;i+=4){const x=a[i+3]>=128,y=b[i+3]>=128;intersection+=Number(x&&y);union+=Number(x||y);for(let c=0;c<4;c++)rgbaError+=Math.abs(a[i+c]-b[i+c]);}parts.push({character,drawing:d.id,alphaIoU:intersection/union,rgbaMAE:rgbaError/a.length});}}
+await writeFile(root+'/part-fidelity-v1.json',JSON.stringify({qualification:'UNKNOWN',note:'Source-referenced measurements; material excluded. These measurements do not award drawing approval.',parts},null,2),{flag:'wx'});console.log(JSON.stringify({parts:parts.length,minimumAlphaIoU:Math.min(...parts.map(p=>p.alphaIoU))}));
