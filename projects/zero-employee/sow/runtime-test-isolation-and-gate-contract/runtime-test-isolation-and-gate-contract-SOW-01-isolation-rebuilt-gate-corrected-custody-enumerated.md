@@ -44,7 +44,7 @@ ledger:
     state: FINDING
     commit: self
     gate: "read-only enumeration; no gate target applies, this claim is an observation and its commit is the recon's own record"
-    check: "find /Users/rodbot/.local/share/zeo/runtime-operating-20260909/projects/zeoruntime/relay -type f | sort  ->  16 files; shasum -a 256 over each reproduces the digests in section 5; for d in projects/*/relay, every OTHER project holds exactly master+sparring rows and messages, no principal-authority.json, no lock, no fixture-shaped row."
+    check: "find /Users/rodbot/.local/share/zeo/runtime-operating-20260909/projects/zeoruntime/relay -type f | sort  ->  15 files, being 12 instance rows plus 1 message plus principal-authority.json plus principal.lock; shasum -a 256 over each reproduces the digests in section 5; for d in projects/*/relay, every OTHER project holds exactly master+sparring rows and messages, no principal-authority.json, no lock, no fixture-shaped row."
 open_questions:
   - id: q1-hook-check-set-allocation
     status: OPEN
@@ -277,8 +277,14 @@ stream's own read. **The record has not moved since 22:10:12.736674Z.**
 
 ### 5.1 The whole tree, not the row that raised the alarm
 
-`/Users/rodbot/.local/share/zeo/runtime-operating-20260909/projects/zeoruntime/relay` holds 16
-files: 12 instance rows, 1 message, `principal-authority.json`, `principal.lock`. Digests:
+`/Users/rodbot/.local/share/zeo/runtime-operating-20260909/projects/zeoruntime/relay` holds **15
+files**: 12 instance rows, 1 message, `principal-authority.json`, `principal.lock`. Digests:
+
+*(Corrected in place, same rev, 2026-09-11: the first filed text said "16 files" beside a
+breakdown that sums to 15. The breakdown was right and the total was an arithmetic slip. It is
+corrected here rather than by a rev bump because no decision changed, and it is recorded rather
+than quietly fixed because a wrong number inside a keystone check is exactly the kind of thing
+that should discredit an audit. The full post-audit digest pass is at section 5.6.)*
 
 | artifact | sha256 | first evidence of write |
 |---|---|---|
@@ -304,6 +310,10 @@ A second such signal: `p-live` and `p-second` carry `native_session_bound_at`,
 `native_session_history` and `native_session_name`; `dryrun-principal` and `test-1` do not.
 Both groups declare `schema_version: 1`. **The shape split tracks source pin, and
 `schema_version` does not track it** — recorded as a finding in its own right.
+
+**`principal.lock` is 0 bytes**, sha `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`,
+which is the sha256 of the empty string — an independent confirmation of the size, not a
+restatement of it.
 
 ### 5.2 Per-artifact attribution, kept separate from disposition
 
@@ -456,6 +466,31 @@ sovereignagentresources, zeoapp, zeoconnect, zeocore, zeocreator, zeonewsroom, z
 holds exactly its `<project>-master.json` and `<project>-sparring.json` plus messages. **No
 `principal-authority.json`, no lock, no fixture-shaped row anywhere else.** The blast radius is
 confined to the `zeoruntime` root. This is a checked negative, not an assumed one.
+
+### 5.6 Post-audit integrity pass
+
+Re-read after every read in this audit, digest by digest, all 15 files:
+
+```
+9ab2f83ca289bd97271c83ab072b1330e063691a06f92b58eebae51442db3773  instances/dryrun-principal.json
+e7c2bdac0408e6f80b662df21d76afc12756421a2aaa0667b8726394cfd0bd13  instances/p-live.json
+7e191eb986ec0140a5939630036979239ee4b392097b92fd3916705673a423d1  instances/p-second.json
+c6a85b5f504092e5a178eabe831f84e9c663f6f0e1912e1135698ea753764d11  instances/test-1.json
+f3f11ea6988059fc2533560f7b637264cf44579f470ddc7e6b3b4a5b4eec77f3  instances/zeoruntime-master-g2.json
+c834d02742acf52a0a42809ae88b0fc1724c603103b79944ac9494efdcd9c03f  instances/zeoruntime-master-g3.json
+dbeed23be99dc6dd318691429eaddf80fd0b0e08d1a50b970752a11d0802454a  instances/zeoruntime-master-g4.json
+d373553fc3d2303463573298f48131feed650b5a387d84507ebfe3506b28208a  instances/zeoruntime-master-g5.json
+8166f7a20b446737b5f6682e0c8ae7aa1b15b07f3c7cc4927226fe062684aa47  instances/zeoruntime-sparring-g2.json
+4c35c0473ca6f3cc9f575f3944dffeeab9eed72de2c3ff34476560881b26daf3  instances/zeoruntime-sparring-g3.json
+15b91ee705be50fdfecd61bbd274d09144ddac3d23d05f6d6fc49c7107da7774  instances/zeoruntime-sparring-g4.json
+56f2bd2a200ea7e85dc95360160c44b748834bf4380787e853350de22b723daa  instances/zeoruntime-sparring-g5.json
+db10a487ab3b7c1c2ffe31b4be5d5c2bb6b80ea99f19fce35b7fa90d42492bfd  messages/msg_7636114f872d45af.json
+21c21209ad5a83a66ea558d354fbaeeab73405b5cb17ec1c3f50c267bc9f50db  principal-authority.json
+e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  principal.lock
+```
+
+`principal-authority.json` matches root's own 2026-09-10T23:31:31.113040Z read exactly, and every
+other digest matches this document's own first read. **This audit changed nothing.**
 
 ## 6 — What this stream did not do, deliberately
 
