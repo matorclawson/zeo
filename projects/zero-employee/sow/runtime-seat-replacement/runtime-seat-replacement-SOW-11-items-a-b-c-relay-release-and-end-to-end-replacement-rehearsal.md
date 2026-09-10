@@ -4,7 +4,7 @@ n: 11
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-12-contrast-restored-relay-defects-fixed-tmux-pin-ratified.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
