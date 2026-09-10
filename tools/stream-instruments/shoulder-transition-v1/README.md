@@ -1,16 +1,16 @@
 # ProfRod local shoulder construction study
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Doctrine:** CLAUDE.md Rev17 · **Revision:** 2.
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Doctrine:** CLAUDE.md Rev17 · **Revision:** 3.
 
 SOW81 follows the elders' diagnosis: SOW80's front overlap exposed a capsule-shaped cut edge. This study compares current, angle-only, local-span-only, cap/outline-only and combined constructions. The accepted source supplies shoulder landmarks and the canonical sleeve section. The assembled poses are comparison baselines, not drawing targets.
 
-The current chain is prepare-v6, fit-v2, player-v8, export-v3 and verify-v3. SOW83 adds verify-fill-v2, review-fill-v2 and verify-fill-review-v1. All earlier numbered modules are rejected development history, not alternate supported entry points. Their outputs remain in SA_Media. Run with the existing Node24, Sharp and Playwright dependency checkout; no package installation or Spine runtime is required.
+The current chain is prepare-v6, fit-v2, player-v12, export-v4 and verify-v4. SOW83 adds verify-fill-v2, review-fill-v2 and verify-fill-review-v1. All earlier numbered modules are rejected development history, not alternate supported entry points. Their outputs remain in SA_Media. Run with the existing Node24, Sharp and Playwright dependency checkout; no package installation or Spine runtime is required.
 
 ```sh
 node prepare-v6.mjs PRODUCT BASELINE_REVIEW NEW_SOURCE_BUILD
 node fit-v2.mjs NEW_SOURCE_BUILD NEW_FITTED_BUILD
-node export-v3.mjs PRODUCT NEW_FITTED_BUILD BASELINE_REVIEW NEW_DELIVERY
-node verify-v3.mjs PRODUCT BASELINE_REVIEW NEW_FITTED_BUILD NEW_DELIVERY NEW_REPORT
+node export-v4.mjs PRODUCT NEW_FITTED_BUILD BASELINE_REVIEW NEW_DELIVERY
+node verify-v4.mjs PRODUCT BASELINE_REVIEW NEW_FITTED_BUILD NEW_DELIVERY NEW_REPORT
 ```
 
 All build/output paths must be new. The baseline kit hash is pinned to SOW80. The verifier adds a unique wrong-source fixture, measurements and diagnostic frames; reruns require a fresh copied build/delivery or a new numbered verifier.
@@ -36,3 +36,9 @@ SOW83 preserves the operator-preferred cap/outline drawing and fixes excessive t
 Review-fill-v1 first copies the preceding cap movie; review-fill-v2 verifies that copy and emits the current fill-review-v2.html plus corrected per-family pivot measurements. It uses node.pivot rather than the part-level fallback, which differs for presentation wrists. The earlier review and coordinates remain history. The current review offers synchronized prior/corrected motion, corrected cap/combined, actual240px width, source MP4s, and measured anchor/pixel-difference overlays. Verify-fill-review-v1 checks both browser columns against native rendering at pose transitions and held-out times.
 
 FTP-SC was evaluated from Yang et al.2018, sections2–4 and6, following the operator's pointer. It operates on vector strokes, establishes correspondence and supports interpolation; hidden artwork and ambiguous topology still require authoring. Our shoulder landmarks already have identities. A future local contour interpolation experiment can use that correspondence directly, with explicit silhouette, fold and visibility semantics. This renderer does not implement FTP-SC, and its torso coverage fix does not depend on it. Research and limits are filed in SOW83.
+
+SOW84 refines inner-arm visibility and distal contour continuity. After fit-v2, run prepare-contours-v1 PRODUCT FITTED_BUILD NEW_CONTOUR_BUILD, then export-v4/verify-v4 against that build. The preparation measures the centers of both black sleeve borders at canonical depths100–140 in both authored poses. Player-v12 draws the visible inner arm contour without the torso mask, extends it into the measured sleeve border, and fits the final outer cubic tangent to that border. The separate torso-side construction edge remains occluded. No bone, face or lettering change is hidden in this correction. Players9–11 retain the detached-line and preliminary collar experiments.
+
+Player-v12 includes an optional native SVG collar using head-side neck and torso-side rim anchors. Set options.collar=false to preserve the preceding collar. The primary review-contours-v1 exporter defaults to the arm-only refinement and allows the collar separately. It also exports pure-path arm-contour and collar SVGs, the preceding video, and the contour-only video. verify-contours-v2 samples actual visible dark pixels and reads actual rendered cubic endpoints/tangents against source-derived border coordinates; its first version's zero endpoint error was an analytical assumption, superseded by the actual-command test. verify-fill-v3 retains the missing-paint negative control. verify-contour-review-v1 checks both actual browser panels. The old neck preservation assertion runs with the optional collar disabled; actual revised head/lettering/lower-body preservation still runs with it enabled.
+
+The complete assembly remains HYBRID_REVIEW_CANDIDATE_NOT_PRODUCTION_VECTOR. Existing production default.svg has203 genuine paths; ready-to-work has585 and neither contains images. The new frontal build-v3 instead cropped generated PNGs and embedded them through SVG image elements, bypassing the existing vectorizeWithCache/Recraft vectorization stage. This was an experimental identity-preservation choice, not a pipeline requirement. Merely exporting SVG does not vectorize those pixels. The new local paths are genuine vectors; full native artwork conversion and production promotion are not performed by this refinement. SOW84 and format-audit-v1.json explicitly record the boundary and existing migration route.
