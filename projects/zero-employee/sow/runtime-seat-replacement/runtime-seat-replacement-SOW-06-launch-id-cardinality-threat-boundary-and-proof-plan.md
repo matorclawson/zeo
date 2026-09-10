@@ -4,7 +4,7 @@ n: 6
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HELD
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-07-proof-1-split-and-bounded-first-use-proposal.md
 lifecycle: DESIGN-MEMO
 created: '2026-09-10'
 updated: '2026-09-10'
