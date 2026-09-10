@@ -4,7 +4,7 @@ n: 12
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-13-two-fixture-defects-fixed-before-behaviour.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
