@@ -271,3 +271,46 @@ same call.
 **Unchanged:** the native route has **no Codex coverage**, so the bound-terminal
 adapter remains necessary for root regardless of how the Claude-side question
 resolves, and crash persistence is established for neither transport.
+
+## Amendment 5 — 2026-09-10 — the rule covers every fact an authority decision or recovery depends on
+
+**Raised by Principal EVIDENCE msg_fbd4310c-a356-439e-8429-6fb46b689870.** Twice
+now a fact OUTSIDE the authority field itself has escaped §1 and reproduced the
+exact failure §1 removed: first the heartbeat's **status**, then the **terminal
+lifecycle note**. §1 said "no AUTHORITY transition may depend on two or more
+writes both succeeding," and the wording invited the reading that only the
+authority field was covered.
+
+**§1 EXTENDS TO EVERY FACT THAT AN AUTHORITY DECISION OR A RECOVERY PATH DEPENDS
+ON.** If `resolve`, `promote`, provisioning teardown or reconstruction reads it,
+it is in scope — status, lifecycle, binding, whatever else is added later. The
+test is not which field it lives in; it is **whether a wrong answer about it
+produces a wrong authority outcome.**
+
+**Ordering, stated because the current defect inverts it: COMMIT THE CANONICAL
+FACT FIRST, DERIVE THE PROJECTION SECOND.** A projection written before its
+canonical fact leaves a state only the projection knows — and projections get
+lost, at which point reconstruction reads the stale canonical value and
+resurrects what was retired. The canonical record is the thing that must survive
+alone.
+
+**A FAILED CANONICAL COMMIT MUST REFUSE EXPLICITLY. It may never become a
+best-effort note.** Swallowing the exception converts a failure into a silent
+inconsistency, and the accompanying comment claiming a lock prevents record and
+row disagreeing is **the third instance of an atomicity guarantee asserted in
+prose that the mechanism does not provide** (after "both writes either both
+happen or neither" and "any error leaves the old bytes"). **A lock serialises
+concurrent writers; it does not make a swallowed failure not have happened.**
+
+**A failed PROJECTION write after a committed terminal fact must remain
+RECONSTRUCTABLY terminal** — which follows directly once the ordering above
+holds.
+
+**Required fault injection:** canonical-write failure, projection-write failure,
+and **later row loss.**
+
+**No globally expanded transaction system is needed** — the decider record
+already carries `decider_last_known_status`. Shared locking still protects
+concurrent whole-row mutations, and **`last_heartbeat = None` on reconstruction
+is honest and acceptable; it must NOT be replaced with a reader timestamp**
+(Amendment-adjacent to the fabricated-heartbeat correction already issued).
