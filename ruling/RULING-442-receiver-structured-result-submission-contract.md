@@ -439,3 +439,51 @@ than trusting the coordinator's relay of it — and discovered Master's ruling
 commits were sitting on a shared local branch, NOT DURABLE ON ORIGIN, and pushed
 them.** A ruling that exists only in one worktree is a decision in a drawer.
 **Master files; durability is not optional, and was not Master's to assume.**
+
+## Amendment 6 — 2026-09-10 — "distinct successor" is not "never was the decider"; Amendment 2's wording predates canonical-only rebind
+
+**Raised by Principal EVIDENCE msg_144360b7-69a4-45f9-9b5d-ff0eae4deeab, from an
+independent source review at `runtime@9b939c25`.**
+
+### The defect Amendment 2's own wording produces
+
+Amendment 2 required that **"distinct-successor promotion uses its reviewed
+registration binding."** **That sentence was written BEFORE the canonical-only
+rebind existed**, when the instance row was the only carrier. Applied literally
+now — read the incoming row — **it resurrects a superseded terminal.**
+
+**The sequence:** bootstrap A with `terminal-obsolete` → rebind A to
+`terminal-current` **in the canonical record only, never the instance row** →
+then **demote A and promote A again**, or **promote B and later promote back to
+A**. **A's raw row still carries `terminal-obsolete`, and the distinct-successor
+branch copies it back into canonical authority.**
+
+**The predicate establishes only `instance_id != current_decider`. IT DOES NOT
+ESTABLISH THAT THE TARGET WAS NEVER THE DECIDER.** Nothing in promote forbids a
+**formerly-deciding active instance**, and the existing tests use only a
+**never-promoted** successor, so the fixture space cannot reach the case.
+
+### The rule
+
+**NEVER SILENTLY RESURRECT A SUPERSEDED TERMINAL BINDING.**
+
+**A "distinct successor" that is a RETURNING FORMER DECIDER is a THIRD CASE**,
+not an instance of the second. Its own row may be arbitrarily stale precisely
+because the rebind mechanism deliberately does not write instance rows.
+
+**Two resolutions are permitted; the implementing stream proposes one and does
+not pick silently:** require an **EXPLICIT FRESH BINDING** before such a
+promotion may carry a terminal, or **promote with the binding CLEARED** and route
+safely until one is established.
+
+### Recorded against Master
+
+**Amendment 2 was applied faithfully and produced a defect.** A ruling written
+against one carrier and left unrevised when the carrier changed is a stale
+attestation of exactly the kind this ruling elsewhere forbids. **Amendment 2's
+incoming-row wording is superseded by this amendment wherever the two conflict**
+— and the lesson generalizes: **when a mechanism's storage location changes, every
+ruling that named the old location must be re-read, not assumed still correct.**
+
+**A green core suite is NOT coverage of this case.** CI-33 continues on its fixed
+plan; **the public gate stays closed until this is resolved.**
