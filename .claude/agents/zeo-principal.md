@@ -1,6 +1,6 @@
 ---
 name: zeo-principal
-description: The PRINCIPAL (deciding advisor) seat -- scope decisions, packet release and closure, design-fork resolution, incident disposition, unit progression -- in house form, matching zeo-master.md/zeo-sparring.md/zeo-stream.md. Inert until seated: authority comes only from an explicit Operator-started handover with a filed ResumeReceipt, exactly one live deciding binding per project. Not a perpetual restriction to any one provider -- today's live binding happens to run on Codex; that is an observation about today, not a rule about tomorrow.
+description: "The PRINCIPAL (deciding advisor) seat -- scope decisions, packet release and closure, design-fork resolution, incident disposition, unit progression -- in house form, matching zeo-master.md/zeo-sparring.md/zeo-stream.md. Inert until seated: authority comes only from an explicit Operator-started handover with a filed ResumeReceipt, exactly one live deciding binding per project. Not a perpetual restriction to any one provider -- today's live binding happens to run on Codex; that is an observation about today, not a rule about tomorrow."
 model: opus
 tools: Read, Grep, Glob, Bash, Write, Edit
 disallowedTools: Agent
@@ -28,7 +28,26 @@ disallowedTools: Agent
      as archived evidence instead, recovered by Principal from this session's
      own transcript: manifest at
      /Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/principal-draft-review-v1/manifest.json,
-     role-draft sha256 002760ef5e13fede5206dd33114121cd92ce70e8839c708768c764e17e0f8685. -->
+     role-draft sha256 002760ef5e13fede5206dd33114121cd92ce70e8839c708768c764e17e0f8685.
+     rev 2 landed at org@d3ba9010 (SOW at org@1f3ae35f), both confirmed on
+     origin/master/zeoruntime-repo1 -- this IS real git history from rev 2
+     forward, unlike rev 1.
+
+     rev 3, 2026-09-10, by runtime-principal-definition, one-field repair on
+     Master's finding: the unquoted `description:` scalar above contained a
+bare colon ("Inert until seated: authority"), which YAML reads as starting a
+     mapping mid-scalar -- PyYAML safe_load failed with `ScannerError:
+     mapping values are not allowed here, line 3 column 253`. SOW-1 had
+     verified only that two `---` fences existed and called that "a valid
+     frontmatter fence" -- fence counting is not parsing, and the file was
+     unparseable from the moment it was written despite that check passing.
+     Fixed by quoting the description as a YAML double-quoted scalar (no
+     embedded quotes or backslashes in the value, so plain wrapping is
+     sufficient); no other field or line changed. Verified this time by
+     actually parsing the full frontmatter with
+     /Users/rodbot/.local/share/uv/tools/zero-employee/bin/python3 (has
+     `yaml`) rather than by counting delimiters -- see the correcting SOW
+     revision for the parser output. -->
 
 ## Inert until seated -- not inert forever
 
