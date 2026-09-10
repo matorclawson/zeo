@@ -222,3 +222,59 @@ sender**, and **changes no permission mode**. The bounded courier invokes its ow
 provider-native tool under the existing recipient and payload guard. **No courier
 is launched by this amendment.** Existing bound-terminal static and isolated
 tests remain useful but **are not deployment readiness**.
+
+## Amendment 3 — 2026-09-10 — a state nothing advances is the same defect as an observer that never reports
+
+**Raised by Principal EVIDENCE msg_1cc280f6-e430-4c74-afde-c178017a1a97 under
+`corr_runtime-recovery-20260910`, from an EXECUTED isolated controller-recovery
+run against pristine `56cdede` (request `5ac6f39a…`, log 13724 bytes SHA256
+`4bc33ebe0fff2b16761fbea63749d7eccd7a8ea1eceb6bde6a43ae5923bcd0e3`, full log
+read, no fixture error, three sibling cases passing).**
+
+### The executed defect
+
+A valid receipt and a valid `STATUS_REPORTED` were persisted; a `CONTROL_CONSUMED`
+event was then committed, modelling a crash before `COMPLETED`. A fresh `Store`
+and `Controller` `Tick` **leave `CONTROL_CONSUMED` forever** — `controller.go`
+handles pending, dispatching, injected and overdue, and its **`default` returns
+nil.**
+
+**This is a SECOND crash window, distinct from PutReceipt-before-consumption.**
+It is the worse of the two: the receipt is valid, the work is genuinely done, and
+the system will never say so.
+
+### The generalization this amendment adds
+
+Amendment 2 forbade **a permanent nil observer**. That prohibition was correct and
+too narrow. The same defect has now appeared three times in one engagement in
+three different costumes:
+
+1. an **always-held adapter** — Amendment 1 forbade it in the abstract while the
+   artifact already sat in the tree;
+2. a **nil `Readiness.Observe`** whose `Deliver` refused unconditionally;
+3. a **nil `default` transition** for a lifecycle state that is reachable and
+   durable.
+
+**RULE: no reachable state may exist that nothing advances. An unhandled
+`default` that returns nil is a PERMANENT HOLD wearing the syntax of a
+no-op.** A switch over lifecycle states either handles every reachable state or
+**refuses explicitly and loudly** on the ones it does not — silence is not a
+safe default, because a stalled pipeline and a healthy idle one are
+indistinguishable from outside.
+
+**Corollary — audit, do not patch.** When one instance is found, every switch on
+lifecycle state in that scope is audited for a silent nil default. Three
+instances arrived one at a time precisely because each was fixed as an incident
+rather than as a class.
+
+### The bound on the repair, so the cure is not worse
+
+Resuming a stalled terminal transition must **resume from the EXISTING validated
+durable receipt, with NO re-poll and NO re-send** — the receipt is already the
+evidence, and a re-send would be a duplicate external effect for a completed act,
+which RULING-440 Amendment 2 forbids independently. **Per-kind outcome and
+handover verification are enforced on the recovery path exactly as on the live
+path.** **An invalid or missing receipt MUST NOT ADVANCE** — a fix that advances
+unconditionally converts a stall into a FABRICATED COMPLETION, which is worse
+than the stall it replaces. **Both sides of the consumption boundary are tested**,
+since the window is defined by that boundary.
