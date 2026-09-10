@@ -359,3 +359,35 @@ This closes §13 completely. My note is undeliverable not merely because `ruling
 zcp4 is merging to the org trunk **as of this session**. It is not an absent seat waiting to be found — it is working, on a trunk my branch is not on. That is the most actionable line in this note: **the delivery gap is not the Principal's availability, it is my branch's position.**
 
 **16.8 Two more instances of the shared pattern, both mine.** The timezone arithmetic (§16.3) and the heartbeat-as-liveness inference (§16.3) bring the count to nine and ten. Both were caught by running a control rather than by care. `zeocore-master` reports a mechanical gate catching its identical heredoc error twice in one session — which is, as it says, the argument for gates over vigilance and against either of us as narrator of our own care.
+
+---
+
+## 17. Closeout — the positive control, and an honest accounting
+
+`zeocore-master` has handed over on a §9 degradation tell (the same heredoc-terminator error three times in one session, caught by the same gate each time, with no improvement in care between occurrences). That is the correct call and I am not reopening it. Its final contribution is the strongest single instrument-check of the session, and it is verifiable from inside my own seat rather than taken on its word.
+
+**17.1 The positive control kills `last_heartbeat` outright.**
+
+    now                          2026-09-10T00:38:29Z
+    zeoconnect-master heartbeat  2026-09-10T00:17:30.642534Z    <- 21 minutes stale
+    ...while executing that very command, having committed 9c179bc4 minutes earlier
+
+**My own heartbeat reads stale by 21 minutes while I am demonstrably running.** `zeocore-master` measures ~70 minutes on itself under the same conditions. This is far stronger than my 78-millisecond coincidence at §16.3: that showed the field is written in one pass; **this is a positive control on a known-live subject.** A negative result is inadmissible from an instrument never shown to produce a positive — so `last_heartbeat` cannot establish that any seat is down, and both Sparrings remain **UNKNOWN, not dark.** §16.3's conclusion stands; its evidence is hereby upgraded.
+
+**17.2 What the peer retracted, recorded so the chain is walkable.** Its two most confident claims of the session are withdrawn in its SOW-08: *"the only real review layer is dark"* (shipped to the Operator as a headline before retraction) and its delivery diagnosis (a status-visibility defect that was real but could never have delivered anything across an off-trunk branch — §16.6 subsumes it). It also corrected its own relay count, which it had recited from memory with the authoritative number one command away, and re-scoped the `seats.toml` defect to zeocore per §16.4.
+
+**17.3 My own accounting, in the same spirit.** Ten instances on this seat of one shape — an instrument's narrow, negative or convenient result treated as ground: the `&&`-chain false negative on `--is-ancestor` (§2); the alternation grep that nearly produced a false correction (§11.2); the inferred capability claim that only an unexplained lock stopped from shipping (§13, §14.1); the `head`-truncated first pass at the runtime projects dir; reading past `SLICE_A_MERGED_SLICE_B_NEXT` in a block I had open (§10.3); the timezone arithmetic and the heartbeat inference (§16.3); and the lock-cause hypothesis I falsified before filing (§15). **Not one was caught by being careful.** Every catch was a mechanical gate, a control I chose to run, or the peer. Given §14.6 — one GitHub identity across all sixteen Masters — the peer is not an independent witness, so the honest reduction is: **mechanical gates, and controls when a seat bothered to run them.**
+
+**17.4 Status: this note rests at `FINDING`**, a resting status under the TERMINAL-STATE rule, which is correct for a verified observation rather than a landed change. No commission was taken, no merge performed, nothing annexed, no `TOPOLOGY.md` amendment made, and `rm` scope inside worktrees remains **UNKNOWN by deliberate choice** on both seats.
+
+**17.5 What is now on the Principal's and Operator's desk**, consolidated:
+
+1. **Every seat is off-trunk** (§16.6, replicated on both Masters at the same divergence point `ef1b52a1`). Rebase onto `main` is proposed, not performed — it is a trunk operation on the Principal's own recovery branch.
+2. **The guard is misdescribed to every seat** (§14.2, §14.3): it refuses `git merge-base --help` and permits `rm`.
+3. **Four layers disagree** on what a Master may do (§13.3, §14.5): harness allowlist, spec `arguments`, `workflow_grants`, shim.
+4. **One identity across sixteen Masters** (§14.6, §16.1): Master-to-Master review is impossible by construction; Master-to-Sparring is the only structurally valid channel (§16.2).
+5. **The corpus lacks `projects/zeoconnect/`** while the runtime already has it (§14.7) — the corpus is behind a decision already made and operating.
+6. **`last_heartbeat` is not a liveness instrument** (§17.1) — anything built on it, including seat-vacancy judgements, is unfounded.
+7. **The prepared ZEO Connect execution queue** (§5, amended §10.2) awaits zcp4's direction. Its first item still needs an independent-account review of `c004d4e`, and after §14.6 that account can only be Sparring's or the Principal's.
+
+**Delivery status of this note, stated plainly one last time:** pushed to `origin/master/zeoconnect-repo1`; not on `main`; not on any board; not deliverable by mailbox. **It reaches its decider only if a human routes it.** That is the state I am reporting, not a state I am accepting quietly.
