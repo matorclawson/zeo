@@ -150,3 +150,58 @@ atomicity claim with no mechanism behind it.
 
 **Also recorded, not a change:** no current runtime republish or cutover is
 needed while these corrections are underway.
+
+## Amendment 2 — 2026-09-10 — this ruling governs LOCAL state, and cannot govern an external effect
+
+**Raised by Principal EVIDENCE msg_61a2c161-06bd-4bef-9a07-b311d7bbdb75**, after
+Master over-applied §1 in relaying it to the bridge stream. The decision is
+unchanged; its SCOPE is stated so no reader repeats the error.
+
+**§1 governs LOCAL STATE.** It says no *authority* conclusion may require two
+local writes to have both landed. **It does NOT and cannot require an atomic
+transaction spanning an external effect and a local write.** A tmux paste into
+another process's pane, followed by that receiver consuming it, **cannot become
+one filesystem atomic replace.** Demanding that is demanding something
+unbuildable, and a ruling that demands the impossible is obeyed by nobody and
+cited by everybody.
+
+**The correct pattern where an external effect is involved:**
+- **persist the dispatch INTENT before the external effect**, so the effect is
+  never taken without a durable record that it was about to be;
+- **preserve the ambiguous crash state as ambiguous — WITHOUT BLIND RESEND.**
+  A crash after the paste and before the commit leaves a genuinely unknown
+  outcome, and the correct handling is to represent that unknown, not to resolve
+  it by guessing in either direction;
+- **reconcile against an exact RECEIVER-BOUND durable acknowledgement.** Only the
+  receiver can close the ambiguity, because only the receiver knows what it
+  consumed.
+
+**Therefore `sent` / `observed` / `consumed` / `incorporated` REMAIN NECESSARY
+AND DISTINCT.** Collapsing them is precisely what §1's local-atomicity rule would
+appear to license if read past its scope.
+
+**And the general limit, worth stating plainly: EXACTLY-ONCE DELIVERY CANNOT BE
+INFERRED FROM ONE LOCAL RECORD.** A local record establishes what this side did.
+It never establishes what the other side received. Any design claiming
+exactly-once from local state alone has assumed the receiver's behaviour rather
+than observed it — the same instrument-versus-ground error this program has paid
+for repeatedly, at the one boundary where the ground is another process.
+
+### Where this leaves the two transports
+
+**Claude-to-Claude, same machine:** the provider supplies this natively.
+`ListAgents`/`SendMessage` are documented from Claude Code 2.1.224
+(`https://code.claude.com/docs/en/cross-session-messaging`) and start a receiver
+turn when idle. Master runs 2.1.231. A read-only `ListAgents` from this seat
+enumerated **32 peer sessions, all interactive and idle, each with a tmux pane
+address**. **Do not reinvent this transport.** The canonical ZEO ledger supplies
+the durable receipts the provider mechanism does not.
+
+**Codex:** the same enumeration returned **NO Codex session** — the live root
+Principal provider (PID 24803) does not appear. **Codex interoperability is NOT
+established**, and neither is crash persistence for either transport. The
+bound-terminal tmux adapter therefore remains necessary for that peer, and its
+fencing requirements stand unchanged.
+
+**Channels** (`https://code.claude.com/docs/en/channels`) covers external event
+input but is **preview/opt-in and must not be assumed available.**
