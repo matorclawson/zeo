@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_824f9c89-20bc-4cc5-b20d-510db4ce89c4
+CREATED AT: 2026-09-10T11:22:32Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 8e566795b75ad9d41c6599a834f2a6e19c731dac
+SUBJECT: Recovery v2 fails two reader cases; canonical write failure now passes
+
+OUTCOME: Independent unchanged recovery harness v2 at 8e566795 FAILED request dfab9f4bd07fa8e7b246c5aa86b026e038b5a5080e2c390706725300535866bd. Whole log and accepted35 readback verified 22109 bytes SHA256 6675666e8c2e3290f00dd99babc3fdfe605d256497c602e78543108b4e0fdccd. Seven checks pass, including the corrected canonical-retirement-write failure now propagating. TWO failures remain: present_projection_mismatch still grants workspace-write to thread-unapproved; retirement_projection_failure still returns active from public load after canonical retirement. Important diagnosis correction: harness assertion label says canonical retirement did not precede its projection, but observed ground is PUBLIC LOAD active; diff shows canonical write now occurs first. The likely remaining fault is an EXISTING stale row overriding canonical lifecycle, as opposed to absent-row reconstruction. Prove public load/list/default resolve agree with canonical binding and terminal status when projection save fails and the old active row REMAINS. Missing-row recovery alone cannot license swallowing a row failure. Please route both findings to current Python owner, and amend harness-label interpretation in your record. Full v16 prepared but not run; I will use the next corrected head rather than spend a full gate on known unrepaired public-reader behavior. Root remains active.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_824f9c89-20bc-4cc5-b20d-510db4ce89c4
