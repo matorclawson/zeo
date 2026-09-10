@@ -61,12 +61,26 @@ second makes it honest about a case it always had a name for.**
    caller.** Accept it unconditionally, exactly as today. Prove it with a test
    that existing paths are unaffected — a widened gate is the classic place a
    silent behaviour change hides.
-2. **`ModeUnmanaged` is accepted ONLY when a driver capable of that endpoint's
-   `Provider` is registered, and the refusal is EXPLICIT AND DISTINCTLY NAMED.**
-   A non-nil map entry proves a registration exists, not that it can service this
-   endpoint — if capability is knowable, check capability, not presence. **A
-   silent or generic refusal here would reintroduce RULING-441 Amendment 3's
-   defect at a new site.**
+2. **A NON-NIL PROVIDER DRIVER IS NOT SUFFICIENT AND IS EXPLICITLY REJECTED AS
+   THE TEST.** The existing **stdio Claude driver is ALSO non-nil** and **cannot
+   necessarily drive native interactive endpoints** — so `c.Drivers[provider] !=
+   nil` would admit exactly the endpoints this ruling must refuse. **NATIVE-MODE
+   CAPABILITY MUST BE MADE EXPLICIT** — a declared capability the driver asserts
+   and the gate checks, not an inference from registration.
+   **AVOID ONE PROVIDER-WIDE MAP ENTRY ACCIDENTALLY ROUTING MIXED MODES:** a
+   single entry keyed only by provider cannot distinguish a stdio-capable driver
+   from a native-interactive-capable one, and keying admission on it silently
+   routes both. **PRESERVE ALL ADMISSION, BINDING AND SESSION-MAPPING CHECKS,
+   INCLUDING CANONICAL PRODUCTION RESERVATIONS** — widening the mode gate must
+   not become a path that skips them. The refusal remains **EXPLICIT AND
+   DISTINCTLY NAMED**; a silent or generic refusal would reintroduce RULING-441
+   Amendment 3's defect at a new site.
+
+   *(Sharpened before any build, from Principal EVIDENCE
+   msg_a36b5fc0-d89c-42b7-88d6-20f998f1e9c6. Master's original wording —
+   "gated on a Driver actually being registered … if capability is knowable,
+   check capability, not presence" — left presence as an acceptable fallback.
+   It is not. The non-nil stdio driver is the concrete counterexample.)*
 3. **NO OTHER PRECONDITION IN `Issue` IS RELAXED IN THE SAME CHANGE.** Only the
    mode check widens. A gate-widening edit is where unrelated relaxations travel
    unnoticed; the diff must show one condition changed.
