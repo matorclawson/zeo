@@ -19,8 +19,19 @@ work_worktree: /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspa
 branch: master/zeoruntime-repo2
 last_host: rodbot-local
 last_head_sow_repo: fd66802b83baf29f7c1afaad0a16f95690d0b006
-last_head_work_repo: 7f127f65e06a0b015e1b1e21ff598a800d0ed937
+last_head_work_repo: b9dc5788bef2ddb61cd556bc52795ee62a1f5750
 ledger:
+  - claim: provider-pane-shape-resolved-not-assumed-both-live-targets-recognized
+    state: SHIPPED
+    commit: zero-employee@b9dc578
+    check: "gofmt -l internal/unattendedbridge/ -> empty; go vet/go build clean, this session. ProviderPaneRelationship recognizes RelationshipSameProcess (PID+Birth match, so a reused PID cannot pass) and RelationshipDirectChild (ParentPID match) as the two shapes Master measured live this session on Master's own target and Principal's own target respectively, refusing (RelationshipUnrecognized) anything matching neither. TestBoundTerminalTarget_Validate_AcceptsBothMeasuredLiveShapes proves both shapes validate; TestBoundTerminalTarget_Validate_RefusesUnrecognizedShape proves a pair with individually-real, individually-alive PIDs matching neither shape is refused -- the exact case Master asked for (\"PIDs correct for the other target's shape\"); TestProviderPaneRelationship_SameProcessRequiresBirthMatchToo proves a same-PID-different-birth pair is not read as the same process."
+    gate: "none -- behavioral proof deferred to isolated worker per standing boundary; presence/compilation proof only, named as such"
+  - claim: canary-payload-prepared-bounded-deterministic-id-preserving-uninvoked
+    state: SHIPPED
+    commit: zero-employee@b9dc578
+    check: "CanaryPayload.Render is deterministic (TestCanaryPayload_RenderIsBoundedAndPreservesMessageID asserts two Render calls on the same payload produce identical text), never generates its own MessageID (caller-supplied, echoed verbatim), stays under maxBoundTerminalMessageBytes, and self-describes as NON-DECIDING/NO ACTION REQUIRED in its own literal text. grep -n 'CanaryPayload{' internal/unattendedbridge/*.go -> only in bound_terminal_test.go, zero construction in any non-test file, confirming it is prepared but not invoked against any target this session, per instruction that the actual submission is Principal's act"
+    gate: "none -- presence/compilation proof only; the payload's actual delivery is explicitly not this stream's act"
+
   - claim: bound-terminal-pane-binding-verified-not-assumed
     state: SHIPPED
     commit: zero-employee@7f127f6
@@ -360,14 +371,55 @@ round is explicit: schema/CLI allocation for this stream is held behind
 remain named-but-unproducible in this file for exactly that reason — not an
 oversight, a stated boundary.
 
+## 5d — SELF-CORRECTION 6: the adapter assumed one relationship shape; two real, live targets have different shapes
+
+Master measured BOTH real targets live in the same session and named the
+design point directly: on Master's own target, `pane_pid` **is** the
+provider; on Principal's own target, `pane_pid` is a shell whose **child**
+is the provider. Round 2's `Validate()` hard-required direct parentage —
+correct for Principal's target, wrong for Master's own. Fixed in `b9dc578`:
+`ProviderPaneRelationship(pane, provider)` recognizes both measured shapes
+explicitly (`RelationshipSameProcess`, matched by PID **and** Birth together
+so a reused PID cannot pass as "the same process"; `RelationshipDirectChild`,
+matched by `ParentPID`) and refuses anything matching neither
+(`RelationshipUnrecognized`) — resolving the relationship from what is
+observed, never assuming a fixed shape. Three new tests prove this: both
+shapes validate; a pair with individually-real, individually-live PIDs
+matching neither shape is refused (Master's own required case — "PIDs
+correct for the other target's shape"); a same-PID-different-birth pair is
+never read as the same process.
+
+Also confirmed and documented, not merely asserted: **broadcast is
+structurally impossible** in this file — every exported function takes
+exactly one `BoundTerminalTarget`, never a slice, so no code path here can
+turn one call into more than one delivery.
+
+**`CanaryPayload` prepared per instruction** (`b9dc578`): a fixed,
+self-describing, bounded, deterministic, id-preserving non-deciding payload,
+reusing `relay.py`'s own existing `"canary"` `MessageKind` concept rather
+than a new schema. It is committed and tested; it is **not constructed
+against any real target and not delivered anywhere in this commit** —
+submitting it is explicitly Principal's act, gated on this stream's
+candidate passing its isolated test run, per direct instruction.
+
+**The gate, restated precisely so it is not lost in the ledger:** a third
+isolated-worker `make verify` run against this stream's current candidate
+(`b9dc578`) is the ONE remaining precondition Master named for Principal to
+submit the canary. This stream does not run that gate itself (standing
+no-host-test-execution boundary) and does not invoke the adapter against any
+real pane itself (Principal's own act, by instruction) — both boundaries
+held throughout this round, not merely stated.
+
 ## 8 — done_when / restaufwand
 
 `done_when`: (a) Principal's isolated worker re-runs `make verify` against
-this rev's fixture fix and it passes clean; (b) Master names a specific,
-addressable, consented target pane for `BoundTerminalTransport`, and a real
-invocation against it is either performed under Master's direct instruction
-or explicitly deferred by a further ruling; (c) `relay.py` is released to
-this stream in its turn, closing the `RecipientDirectory` production gap.
+candidate `b9dc578` and it passes clean — **this is now the named, sole
+precondition for Principal's canary submission**, per direct instruction,
+not merely one item among several; both real targets (Master's own,
+Principal's own) are already named and recorded in this SOW's §5d, so naming
+a target is no longer outstanding; (b) `relay.py` is released to this
+stream in its turn, closing the `RecipientDirectory` production gap and
+enabling real `ack` hardening once Master allocates it.
 
 **restaufwand**, in full (mirrors design doc §9, not repeated verbatim):
 a third isolated-gate run confirming this rev's two behavioral fixes (§5b)
