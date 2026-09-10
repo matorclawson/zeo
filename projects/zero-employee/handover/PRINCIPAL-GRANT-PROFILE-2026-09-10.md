@@ -1,6 +1,8 @@
 # PRINCIPAL GRANT PROFILE — 2026-09-10
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** ACTIVE
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** SUPERSEDED-BY `PRINCIPAL-GRANT-PROFILE-2026-09-10-Rev2.md`
+
+> **Correction annotation (added, nothing below removed):** Principal's review (`msg_d374e904`) found this document's §3 suggested a different provider or Principal perform the TCC query this stream's own classifier had refused — the standing prohibited bypass. The corrected document, with that suggestion struck and the real already-held TCC-grant evidence cited in its place, is `PRINCIPAL-GRANT-PROFILE-2026-09-10-Rev2.md`. This file's full original body follows UNCHANGED below, per CLAUDE.md §5 (append-don't-revert) — a corrected document is a new file, not an edit that removes the old one's testimony.
 
 > Authored by `runtime-principal-definition`, item 4 of Principal continuation
 > `msg_6c0f2683`. Companion to `roles/BOOT-PRINCIPAL.md` (authority) and
