@@ -3,7 +3,7 @@ ruling: 441
 title: "Verified identity establishes WHO is at a pane, never WHAT a keystroke will do there - an unattended sender that can submit into an approval dialog can manufacture the operator's consent"
 authority: master
 scope: org
-status: ACTIVE
+status: AMENDED
 supersedes:
 requested_by: "Principal REQUEST msg_64daa790-3dd2-474d-8402-b11a79a4c587 under corr_runtime-recovery-20260910, which read BoundTerminalTransport.Deliver and RealSendKeys in full and found that a correctly fenced target is submitted into unconditionally, whatever input state that provider process is actually in"
 created: 2026-09-10
@@ -98,3 +98,56 @@ removing them removes it.
 - **The dangerous version of this defect is the one that works.** A delivery
   that fails is noticed immediately. A delivery that succeeds by answering a
   prompt looks exactly like a delivery that succeeded.
+
+## Amendment 1 — 2026-09-10 — correcting a fabricated human, and two supported channels to assess
+
+**Raised by Principal REQUEST msg_d25155bb-4e7b-4246-8632-93c93fdc6ac5.**
+
+**WITHDRAWN from §3:** "root's presently supervised relay is MANUALLY
+STATE-OBSERVED ... A human watching the pane is the reason today's sends are
+safe." **No operator watches each send.** Root performs them **in an active tool
+turn with explicit UI-state inspection.** Principal's phrase
+"supervised/manual observation" was ambiguous and Master resolved the ambiguity
+by inventing a person. The original text stands above per append-don't-revert.
+
+**THE RULING IS UNCHANGED, and the corrected fact does not soften it:** neither
+**agent-observed normal input** nor **process liveness** is a general unattended
+guarantee. What made those sends safe was an agent inspecting state inside its
+own turn — which is exactly the thing an unattended watcher does not have.
+
+**The discipline point, third instance for this seat:** an ambiguous report was
+resolved toward the more reassuring reading, and the reassuring reading named a
+human. **When a summary is ambiguous, the correct move is to ask what was
+actually done, not to pick the interpretation that makes the current state look
+better governed.**
+
+### Two SUPPORTED channels to assess — not readiness tokens to invent
+
+**A — Claude, via a bounded non-deciding COURIER.** `claude -p` with `--tools`,
+`--max-turns` and structured output is documented at
+`https://code.claude.com/docs/en/cli-reference`; non-bare `-p` sessions have
+native messaging per `https://code.claude.com/docs/en/cross-session-messaging`.
+A courier can invoke the **native `SendMessage` tool from its own actual provider
+turn**, with a provider **`PreToolUse` guard restricting exact recipient and
+payload**, retaining normal approval policy and native identity.
+
+**This satisfies §2's PREFERRED form structurally:** a message channel that
+**cannot type into receiver controls at all**, rather than a check that must
+correctly detect an approval dialog every time. It costs a small provider turn
+per dispatch. It does **not** acquire another session token, forge events, or
+presume an external `SendMessage` HTTP API. **Avoid `--bare` — the docs say it
+disables messaging.** **Verify installed 2.1.231 capability before selecting it.**
+
+**B — Codex, via the existing lifecycle managed app-server driver**, which
+already has a **structurally separate message channel**. It is usable **only for
+the actual endpoint/controller that owns the thread**. **Do not resume the live
+root from a new server.**
+
+**If no supported ready indication exists for the present Codex TUI, DISPOSITION
+A REVIEWED NATIVE-CHANNEL ENDPOINT OR HANDOVER PATH EXPLICITLY** — do not ship an
+always-held adapter, and do not guess from terminal text. An adapter that holds
+forever is a deliverable that cannot fail and cannot work; naming the gap is
+better than shipping a permanent hold.
+
+**Neither option is authorization to bypass approval or refusal controls, and no
+courier is launched by this amendment.**
