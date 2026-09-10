@@ -4,7 +4,7 @@ n: 18
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-19-legacy-fixture-pinned-to-linux-hash-per-ruling.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
@@ -47,7 +47,7 @@ ledger:
 
 # SOW-18 — goal-backward assessment: four of five observable truths proven, one remains
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** HANDOVER
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** SUPERSEDED-BY SOW-19 (legacy fixture pinned to Linux hash per ruling)
 (lifecycle: HANDOVER) · **Resolved by:** `RULING-439` (unchanged)
 
 Supersedes SOW-17 (append-don't-revert). Binds `operator-runtime-restoration`.
