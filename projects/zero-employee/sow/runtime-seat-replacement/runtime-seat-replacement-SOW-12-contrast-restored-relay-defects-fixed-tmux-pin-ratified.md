@@ -9,7 +9,7 @@ lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
 supersedes: runtime-seat-replacement-SOW-11-items-a-b-c-relay-release-and-end-to-end-replacement-rehearsal.md
-resolved_by: "ruling: ruling/RULING-439-worker-image-dependency-pinned-and-asserted.md"
+resolved_by: "ruling: RULING-439"
 restaufwand: 8
 binds: [operator-runtime-restoration]
 requested_by: "Master zeoruntime-master-g5 relaying Principal's full read of terminal_live_replacement_test.go and the traced real relay production path (msg_1574585e: orphaned relay registry, missing origin, automatic Go projection already exists); Master's own correction that deleting the managed-endpoint contrast test was an unauthorized unilateral scope reduction under section 7 rather than the fix actually asked for; RULING-439 (worker-image tmux dependency, pinned/digest-verified/version-asserted, and the apt-install-minus-f fallback defect in v3.sh's first draft) and its Amendment 1 (two further transitive dependencies ratified - libevent-core-2.1-7, libutempter0 - and the approved no-network/no-apt COPY+dpkg build shape, plus Master's own correction of a fabricated narrative in the ruling's own discipline ledger)"
