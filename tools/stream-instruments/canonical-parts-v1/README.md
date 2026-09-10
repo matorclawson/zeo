@@ -1,6 +1,6 @@
 # Canonical ProfRod paper parts
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Revision:** 1 · **Doctrine:** CLAUDE.md Rev 17
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Revision:** 2 — clarified private-release access · **Doctrine:** CLAUDE.md Rev 17
 
 Executes articulated-production SOW74 and SOW75 after the operator rejected the previous fitting benchmark. The original face, lettering, clothing paint and proportions are retained in nine separately movable pieces. Shoulders, wrists, neck, waist and hips share a parent transform graph. The same graph drives smooth timing and whole-pose sampling at six steps per second.
 
@@ -34,4 +34,4 @@ Verification compares the full canonical matte and silhouette, plus independentl
 
 The initial verifier produced two false reds: its trouser rectangle crossed the intentionally changed backing between the legs, and its browser screenshot was 1022 by 1023 instead of 1024 square. Version 2 splits the trouser paint regions and fixes screenshot coordinates. Version 3 additionally checks transitions, full video decoding, mask polarity, source refusal and repeat-run preservation. Prior reports remain available; no failure is silently overwritten.
 
-The private repository owns build and proof machinery under org RULING-049. The public delivery contains artwork, manifests and the reusable runtime player. Instrument success is construction and behavioral evidence. The operator's visual verdict remains separate.
+The private repository owns build and proof machinery under org RULING-049. The delivery contains artwork, manifests and the reusable runtime player. The GitHub release is in the private DuckTyper repository; reviewers without repository access should receive the complete ZIP directly. Instrument success is construction and behavioral evidence. The operator's visual verdict remains separate.
