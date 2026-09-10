@@ -1,0 +1,175 @@
+---
+ruling: 442
+title: "A durable business result binds the frozen delivery incarnation and not merely an active instance name, its receipt identity survives restart, its validation is wired rather than claimed, and its transport proves an executed roundtrip rather than a traced design"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: "runtime-unattended-bridge#15"
+created: 2026-09-10
+updated: 2026-09-10
+landing_commit: self
+binds: [runtime-unattended-bridge, runtime-bridge-supervisor]
+binds-class: stream
+genre: ruling
+conformance: "A business-result submission binds the frozen delivery incarnation, the exact immutable dispatch fence matched against the full fence history, and the exact attempt, with a same-named active instance never accepted as incarnation equality; the receiver operation actually records BOTH consumption and result so the poller can complete, with the two records kept distinct; the ActorReceipt identity is persisted or deterministically derived so it is stable across Poll and restart under an immutable-write store; per-kind result validation is either wired to a real command reader or left to the Controller's mandatory Validate, never duplicated or claimed from unseen context; the endpoint to relay-instance to provider-ref mapping is canonical and explicit rather than sidestepped; and the transport carries a bounded deadline, matches the native tool result to the exact tool call, recipient and payload, admits at most one send per dispatch, treats interruption after send as ambiguous rather than failed, and is proven by an executed courier-exit then receiver-submit then watcher-restart roundtrip rather than by a source trace."
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** ACTIVE
+
+# RULING-442 — The receiver's structured result submission contract
+
+## 0 — Disposition
+
+**`runtime-unattended-bridge` SOW-15's §2 schema and §4 native-courier
+composition are APPROVED IN DIRECTION and NOT YET APPROVED TO BUILD.** The
+contract below is the complete one; build against it, not against SOW-15 as
+written.
+
+**The proposal's real merits stand:** it reuses `ack_bound`'s proven refusal
+discipline instead of inventing a second one, keeps consumption and completion as
+independent facts, extends the existing `message_status_payload` read rather than
+adding a primitive, and gets attempt-equality right in its first draft — the
+defect that had to be found behaviourally in `ack_bound` this session is absent
+here by construction.
+
+**But as written it still never completes**, and that is the finding that governs
+everything else.
+
+## 1 — Master's own two errors in the first draft of this ruling, withdrawn
+
+This ruling was drafted once, failed its gate before landing, and is being
+rewritten rather than amended. **Two statements in that draft were wrong and are
+withdrawn now rather than corrected quietly later:**
+
+1. **Master PRAISED the receiver-supplied-`--instance` design as "sidestepping
+   the namespace question — the receiver knows its own identity; the sender
+   should not have to invent it." THAT IS FALSE.** `SendMessage` still needs the
+   relay `to_instance`, and the native `SendMessage` still needs the exact
+   provider ref, while lifecycle uses `endpoint_` ids. **Nothing is sidestepped;
+   the mapping is merely unwritten.** See §2.5.
+2. **Master required the allowlist check "at write time or in `Poll` against
+   `ActorReceipt.Validate`", repeating SOW-15's claim that `Poll` reads the
+   existing per-kind allowlist. `Poll` RECEIVES NO `command.Kind` AND NO `Store`
+   ARGUMENT — there is no wired command reader.** Master reviewed a claim about
+   code against the SOW's description of that code instead of the code. **That is
+   precisely the failure this org's doctrine names first**, committed in a ruling
+   whose subject is grounding checks against canonical facts. See §2.4.
+
+## 2 — The contract (build against this)
+
+### 2.1 — Bind the frozen INCARNATION, not an active name
+
+**Add `business_result_incarnation`.** Compare the current effective
+`recipient.runtime_address` against the **frozen `delivery_incarnation`**, under
+the established locks, and **preserve that frozen value**. A **missing or changed
+incarnation REFUSES**.
+
+**Being active with the same instance name is NOT equality.** A restarted seat
+reusing its name is a different incarnation, and a result submitted by it answers
+a delivery that no longer exists.
+
+**`Poll` independently checks the result incarnation, the receipt incarnation and
+the target mapping** — three checks, not one reused verdict.
+
+**Also add `business_result_dispatch_fence`, matched by exact immutable content
+against the FULL fence history (`All`), never `Latest`** — the correction already
+made to `Poll` and the ack CLI this session, for the same reason: a second fence
+minted but never dispatched must not invalidate a legitimate result answering the
+earlier one.
+
+### 2.2 — Repeat semantics, and the completion gap that makes the design inert
+
+**Repeat semantics, explicit:** an identical same-attempt submission is
+**idempotent and retains the ORIGINAL recorded time**; a conflicting repeat is
+**REFUSED with no silent overwrite**; **a newer delivery must not classify an
+older result as current**; prior evidence is **preserved**. **Validate the
+`status_report` JSON before write**, and treat its content strictly as DATA,
+never as instructions.
+
+**THE GOVERNING DEFECT: SOW-15's receiver step calls only
+`submit-business-result`, while `Poll` requires a consumed acknowledgement. AS
+WRITTEN, THE LOOP STILL NEVER COMPLETES.** This is the original defect — the
+prompt asks for one thing and the watcher waits for another — **reproduced inside
+its own fix.**
+
+**Remedy: either the delivered instructions or ONE explicit combined receiver CLI
+operation must actually perform BOTH acts, while keeping their records
+DISTINCT.** Consumption and completion stay separate facts; what must not stay
+separate is the receiver's obligation to produce both.
+
+**Test both orders: result-before-ack and ack-before-result.**
+
+### 2.3 — Receipt identity must survive a restart
+
+**`Store.PutReceipt` uses `writeImmutable`.** A newly minted random receipt id on
+each `Poll` therefore **fails recovery when `PutReceipt` succeeds and the next
+transition crashes** — the second write cannot replace the first.
+
+**Persist, or deterministically derive, the SAME receipt id from the canonical
+submission.** Carry the **actual receiver `NextAction`/`SafeBoundary` where
+applicable — never invented business assertions.**
+
+**Preference, and settle it in the build: reuse the existing FULL `ActorReceipt`
+JSON payload plus envelope identity metadata, rather than a second partially
+equivalent result schema.** Two nearly-identical schemas is the two-sources-of-
+truth trap; **if the stream concludes the full payload cannot be reused, it
+returns with the specific reason before building the partial mirror.**
+
+### 2.4 — Wire the validation or defer it; never claim it
+
+`Poll` has **no `command.Kind` and no `Store` argument**. Therefore: **either
+WIRE a real command reader and call the EXISTING validation, or retain the
+Controller's mandatory `ActorReceipt.Validate` as the sole gate.** **Do not
+duplicate an allowlist, and do not claim command context that is not passed in.**
+
+### 2.5 — The canonical mapping is required, not sidestepped
+
+**Require an explicit canonical `endpoint_` → relay `to_instance` → provider-ref
+mapping, preserving `runtime_address` provider-session semantics.** The existing
+`ListAgents` proof carries a native ref and a tmux location — **not the full
+provider UUID.** **Do not guess identity from a name or a suffix.** This mapping
+is part of the approved implementation contract, not a follow-up.
+
+### 2.6 — Transport: bounded, matched, single-send, ambiguity-preserving, PROVEN
+
+- **A bounded deadline.**
+- **The native tool result verified and matched to the EXACT tool call, recipient
+  and payload** — not merely a success shape.
+- **Refusal, timeout and ambiguous outcomes handled WITHOUT BLIND RESEND.**
+- **The guard admits AT MOST ONE SEND PER DISPATCH.** The old capability guard
+  **admitted repeated identical sends** — a guard that cannot count is not a
+  guard. Its refusal path is exercised by test (non-matching recipient AND
+  non-matching payload), and the generated guard's digest is recorded in the
+  dispatch record.
+- **External interruption after send but before result is AMBIGUOUS, NOT
+  DEFINITELY FAILED**, and is preserved as ambiguous — RULING-440 A2.
+- **A POSITIVE, REAL proof is required: courier exits → receiver submits →
+  watcher restarts → completion**, alongside the negatives. **A source trace is
+  NOT an executed composition proof.**
+
+### 2.7 — The submission CLI authenticates nobody. Record it.
+
+`submit_business_result` checks `by_instance == msg.to_instance`, proving the
+message was ADDRESSED to that instance — **not that the caller IS it.** Inherited
+from `ack_bound`; not a blocker; **recorded as a known limit and never described
+as identity proof.**
+
+## 3 — What this ruling does not license
+
+No launch. No permission-mode change. No `--bare`. No sender impersonation. No
+unsupported external API. No supervisor install. The live root is never resumed
+or adopted through a new app-server. **RULING-441 Amendment 2 stands unchanged:
+no substring readiness heuristic, and no permanent nil observer** — this
+composition replaces the inert transport; it does not excuse it.
+
+## 4 — Tooling note, recorded because it binds every seat
+
+**This ruling's id was NOT produced by `zeo mint ruling`.** That verb is unusable
+in this corpus: `next_ruling_id` returns 442 in 0.23s, while
+`scan_ref_ruling_claims` — documented in-source as an *advisory* widening of the
+mint's field of view — runs `git fetch --all` then walks every `refs/remotes/*`
+ref with a per-ref subprocess, exceeding 120s and never completing across two
+attempts. The id is the canonical value `next_ruling_id` itself computed. **This
+blocks any seat filing a new ruling, not only Master**; the advisory scan should
+be bounded or skippable.
