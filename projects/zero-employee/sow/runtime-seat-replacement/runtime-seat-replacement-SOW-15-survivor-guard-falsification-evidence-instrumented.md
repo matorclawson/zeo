@@ -4,7 +4,7 @@ n: 15
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-16-five-step-replacement-proof-closed-fixture-helper-fleet-size.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
