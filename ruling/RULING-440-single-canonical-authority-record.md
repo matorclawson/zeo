@@ -246,3 +246,28 @@ identical in kind to the ones this program keeps paying for — **a summary
 trusted over the bytes it summarises** — with the aggravating detail that the
 bytes were not merely available, they were already read. **Restating a result is
 a place to re-count, not to recall.**
+
+## Amendment 4 — 2026-09-10 — tool availability is not an externally callable transport
+
+**Raised by Principal EVIDENCE msg_9b4287be-e241-4aa4-a1af-27c1ac1d8e25.**
+Amendments 2 and 3 recorded that native `ListAgents`/`SendMessage` cover
+Claude-to-Claude transport and told the bridge not to reinvent it. **That
+guidance was stated too strongly and is narrowed here.**
+
+**A successful `ListAgents` call from a Claude agent proves the TOOL IS
+AVAILABLE TO THAT AGENT. It does NOT prove an externally callable watcher
+transport exists.** An unattended daemon is not a Claude session; a capability
+reachable from inside a model turn is not thereby reachable from a background
+process that has no turn at all. **Prove the documented external integration
+before SELECTING that route** — do not choose a transport on the strength of a
+discovery call succeeding in a context that is not the consuming context.
+
+This is the same error the ruling keeps naming, at the level of a build
+decision rather than a claim: **an observation made in one context read as a
+property of another.** Amendment 3 already withdrew a mis-stated count from the
+same tool result; this withdraws a mis-stated *capability inference* from the
+same call.
+
+**Unchanged:** the native route has **no Codex coverage**, so the bound-terminal
+adapter remains necessary for root regardless of how the Claude-side question
+resolves, and crash persistence is established for neither transport.
