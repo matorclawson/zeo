@@ -119,3 +119,32 @@ state.**
 operator must NOT be required to supply actor instructions or manual recovery
 steps** — a design that resolves an ambiguity by asking a human has failed this
 ruling's purpose.
+
+## Amendment 1 — 2026-09-10 — §8's final sentence is too broad; a business question is not a chore
+
+**Raised by Principal DECISION msg_e02b40d2-ab6b-4768-af05-408a9d042932.**
+
+§8 ended: *"the operator must NOT be required to supply actor instructions or
+manual recovery steps — a design that resolves an ambiguity by asking a human has
+failed this ruling's purpose."* **The second clause is too broad and is
+AMENDED.**
+
+**WHAT STANDS: the operator must NOT provide ACTOR INSTRUCTIONS, RELAYS, or
+ROUTINE RECOVERY.** Dispatch chores, manual re-binding steps, and "someone must
+run this command" are failures of the design, not requests for judgement.
+
+**WHAT WAS WRONGLY EXCLUDED: MATERIALLY AMBIGUOUS BUSINESS INTENT and
+CONSEQUENTIAL AUTHORITY DECISIONS MUST STILL REACH THE OPERATOR THROUGH ZEO, as
+the elders specify.** A system that cannot ask *"did you mean the March deadline
+or the April one?"* has not achieved autonomy — it has achieved silence, and it
+will guess.
+
+**THE LINE: ROUTINE MECHANICAL WORK NEVER REACHES THE OPERATOR. GENUINE BUSINESS
+AMBIGUITY AND CONSEQUENTIAL AUTHORITY ALWAYS DO — through the product, not
+through a chat relay or a hand-run command.**
+
+**Recorded against Master: this is the third absolute in this session's rulings
+that had to be narrowed** — after "Master never mints authorization" and the
+erasure of standing delegation. **A correction pushed to an absolute stops being
+a correction and becomes a new defect**, and the failure mode is consistent:
+hardening against one abuse until the legitimate case is forbidden too.
