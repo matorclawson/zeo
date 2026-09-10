@@ -205,3 +205,44 @@ fencing requirements stand unchanged.
 
 **Channels** (`https://code.claude.com/docs/en/channels`) covers external event
 input but is **preview/opt-in and must not be assumed available.**
+
+## Amendment 3 — 2026-09-10 — correction: the peer enumeration was mis-stated
+
+**Raised by Principal EVIDENCE msg_e92bbb77-2616-43d7-8722-36be87cae20c**, which
+read the actual `ListAgents` tool result of 10:11:39.334Z rather than Master's
+summary of it.
+
+**WITHDRAWN from Amendment 2:** "32 peer sessions, all interactive and idle,
+each with a tmux pane address." **That is false.** The original text stands above
+per append-don't-revert; this is the accurate reading:
+
+- **32 rows total**, composed of **THIRTY interactive-idle local tmux peers** and
+  **TWO `Remote Control` rows that are OFFLINE** ("Unblock zas1 fetch…",
+  "Awaiting zap1 charter…").
+- **Master is not itself a peer row.** With Master, that is **31 live local
+  fleet consoles**.
+- **The runtime Sparring seat is ABSENT from the enumeration.**
+- **No Codex row appears** — that part of Amendment 2 stands unchanged, and the
+  bound-terminal adapter remains necessary for root.
+
+**Three consequences, each binding on the bridge design:**
+
+1. **OFFLINE ROWS ARE NOT READY DESTINATIONS.** An enumeration is a list of
+   things that exist, not a list of things reachable. A design that treats every
+   returned row as deliverable will address two offline Remote Control sessions
+   as though they were idle local peers.
+2. **DISCOVERY IS NOT BEHAVIOURAL WAKE PROOF.** Native cross-session support is
+   *present*; that a receiver turn actually starts on delivery is a separate
+   claim requiring a separate observation. Amendment 2 came close to reading an
+   enumeration as evidence of a wake — **presence versus behaviour, in the exact
+   ruling that keeps insisting on the distinction.**
+3. **The absent Sparring row is a fact about the fleet, not a gap in the tool.**
+   Restoring Sparring is step 4 of the launch order; nothing in the enumeration
+   is evidence about it either way.
+
+**The discipline point.** Master had the tool output in context and summarised
+it wrongly, then wrote the summary into a ruling and a SOW. The error is
+identical in kind to the ones this program keeps paying for — **a summary
+trusted over the bytes it summarises** — with the aggravating detail that the
+bytes were not merely available, they were already read. **Restating a result is
+a place to re-count, not to recall.**
