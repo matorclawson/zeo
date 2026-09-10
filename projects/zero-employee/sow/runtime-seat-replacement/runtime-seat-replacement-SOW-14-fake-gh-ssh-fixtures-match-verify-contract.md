@@ -4,7 +4,7 @@ n: 14
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-15-survivor-guard-falsification-evidence-instrumented.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
