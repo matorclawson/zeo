@@ -1,0 +1,215 @@
+{
+  "recorded_at": "2026-09-09T23:11:33.103153+00:00",
+  "status": "CANDIDATE_BLOCKED_ON_KEYCHAIN_AND_JOINT_WIRE_REVIEW",
+  "core_base": "75c0270396aaf1489396406d81f9e1159e88e048",
+  "core_branch": "principal/zcp4/runtime-host-20260909",
+  "code_committed": false,
+  "patch_sha256": "91a49864b7e0f6790643d5cc1cba4dfdda224a02c454e52a2cd44160b1163170",
+  "environment": {
+    "os": "macOS-26.6.2-arm64-arm-64bit-Mach-O",
+    "python": "Python 3.14.3",
+    "linux_ci": "not run for this candidate"
+  },
+  "focused_tests": {
+    "passed": 128,
+    "host_tests": 55,
+    "legacy_existing_and_regression_tests": 73
+  },
+  "unrestricted_gate": {
+    "command": "make verify PYTEST_ARGS=-q",
+    "status": "FAILED",
+    "log": "runtime-host-verify-v3.log.json",
+    "passed": 4076,
+    "failed": 3,
+    "skipped": 4,
+    "coverage_percent": 89.91,
+    "failure": "macOS security exit 36 User interaction is not allowed; this run predates subprocess coverage measurement"
+  },
+  "interrupted_gate": {
+    "log": "runtime-host-verify-v1.log.json",
+    "status": "INTERRUPTED",
+    "signal": 15,
+    "not_a_pass": true
+  },
+  "supplemental_gate": {
+    "status": "PASS_WITH_THREE_EXPLICIT_DESELECTIONS_NOT_FULL_GATE",
+    "command": "make verify PYTEST_ARGS='-q --deselect=tests/connections/adapters/test_macos_keychain.py::TestStdinTransportProvenOnRealExecutable::test_single_stdin_value_is_the_control_case_and_fails_red --deselect=tests/connections/adapters/test_macos_keychain.py::TestStdinTransportProvenOnRealExecutable::test_twice_fed_stdin_value_is_the_corrected_shape_and_passes_green --deselect=tests/connections/adapters/test_macos_keychain.py::TestStdinTransportProvenOnRealExecutable::test_keychain_secret_store_put_never_leaks_material_via_ps_positive_guarantee'",
+    "exit": 0,
+    "passed": 4086,
+    "skipped": 4,
+    "deselected": 3,
+    "coverage_percent": 90.57,
+    "log": "runtime-host-verify-nonkeychain-v2.log.json",
+    "includes": [
+      "format-check",
+      "lint",
+      "typecheck",
+      "architecture",
+      "hygiene",
+      "secrets",
+      "plugin boundary",
+      "pytest coverage",
+      "strict docs build"
+    ]
+  },
+  "selector_correction": {
+    "previous_log": "runtime-host-verify-nonkeychain-v1.log.json",
+    "previous_deselected": 5,
+    "final_deselected": 3,
+    "reason": "whole class excluded two more tests than the three auth failures; exact selectors restored them"
+  },
+  "wheel_build": {
+    "command": ".venv/bin/python -m build --wheel --no-isolation",
+    "exit": 0,
+    "log": "runtime-host-build-v2.log.json",
+    "artifact": "zeocore-0.10.0-py3-none-any.whl",
+    "sha256": "c93702818bcfba7cf0ac51e83349420a0fef5a7f572ba690bdf482a51225dbd1",
+    "published": false
+  },
+  "schema_currency": {
+    "command": ".venv/bin/python tools/export-runtime-host-contract-v1.py --check",
+    "exit": 0
+  },
+  "patch_round_trip": {
+    "status": "PASS",
+    "files_compared": 26,
+    "method": "isolated Git index at base, apply cached check, apply cached, compare resulting blobs with source files"
+  },
+  "acceptance_not_claimed": [
+    "Runtime Go conformance",
+    "durable bootstrap replay and attempt fencing",
+    "ZEOconnect authorization consumption",
+    "real Creator execution",
+    "Newsroom parity",
+    "real agent turn",
+    "independently confirmed external effect"
+  ],
+  "files": [
+    {
+      "path": "Makefile",
+      "sha256": "d68a6f3c77f35cbb07f87f7d3e8135ffff2f90e7f012a3376e65a9c366bb9d90"
+    },
+    {
+      "path": "contracts/runtime-host-v1/canonical-vectors.json",
+      "sha256": "0a8e8ce9af01134181d464997c7dc9172bc9a468a261ce7f02232e712b75fdb5"
+    },
+    {
+      "path": "contracts/runtime-host-v1/effect-request.schema.json",
+      "sha256": "ab0392af101d6f12ca92948135c2c25b7be67a85e6ad1f3e4b43e3c776758a66"
+    },
+    {
+      "path": "contracts/runtime-host-v1/host-result.schema.json",
+      "sha256": "8c5a0b7770e8768fc9edbc105ed5f1600483e8d79d9fda66bc1dc6aa3a7f1368"
+    },
+    {
+      "path": "contracts/runtime-host-v1/invocation-request.schema.json",
+      "sha256": "b0b746be0097dfbc3f8160915d1e092a1b71a61a6d308c7b7570c2089db29e46"
+    },
+    {
+      "path": "contracts/runtime-host-v1/launch-context.schema.json",
+      "sha256": "5b2eccd9c379ad03cf42ea500edb0daee1d309e4352bae7037f0a7e86866b19f"
+    },
+    {
+      "path": "contracts/runtime-host-v1/provider-binding.schema.json",
+      "sha256": "09bc9a713c1c784715580794cf6dfd682ce13dca460a889042b43b1cc46952f1"
+    },
+    {
+      "path": "contracts/runtime-host-v1/runtime-reply.schema.json",
+      "sha256": "13e695f183212cc6898050d44c2088605af3ab81057cd9d9357bd3c6a8e8204e"
+    },
+    {
+      "path": "docs/how-to/runtime-host.md",
+      "sha256": "cb228095d0548d842cd22cacfc35e416a5e65f73443f156fc9a51f44d2baac9e"
+    },
+    {
+      "path": "mkdocs.yml",
+      "sha256": "718ad2c3e350aeac6ca1af23982775fd2edcbd84499c6d053dd888c3854c8b35"
+    },
+    {
+      "path": "pyproject.toml",
+      "sha256": "c21dd07bd64d0386798244c5f7c0eaf1575e3f46ba3effd527f9b1cd664fd576"
+    },
+    {
+      "path": "src/zeo_core/adapters/runtime_host/__init__.py",
+      "sha256": "8e3be9b5aecea478efb81da4ad53c76af41e679b1c42dd6ba86aa9621827ea3e"
+    },
+    {
+      "path": "src/zeo_core/adapters/runtime_host/__main__.py",
+      "sha256": "049f6e43575cb8e7bdebd9bdb29ca1772a2bba8b549f6af44e24290e1064b52c"
+    },
+    {
+      "path": "src/zeo_core/adapters/runtime_host/canonical.py",
+      "sha256": "670254f7f72b6eca1305342839244c6171c7112dd6fc26823de8079044b52548"
+    },
+    {
+      "path": "src/zeo_core/adapters/runtime_host/catalogue.py",
+      "sha256": "82fe266abbc4753edb5fb93d184a145c509544cc98057890b22f322f7fda8c79"
+    },
+    {
+      "path": "src/zeo_core/adapters/runtime_host/channel.py",
+      "sha256": "bcbfebea1d1bc41aefa7388253e8a2cd3663be4d60537d26eaff633acc97f286"
+    },
+    {
+      "path": "src/zeo_core/adapters/runtime_host/host.py",
+      "sha256": "64a5065aaf4ce11ff9c2c25d286f4c28e9f1a2f4f55d9f61c6752e785fb076d7"
+    },
+    {
+      "path": "src/zeo_core/contracts/runtime.py",
+      "sha256": "d075cfa9065e10580e7f370de1aee5f1e856e0b6f7289553d4c598c0e2ba848d"
+    },
+    {
+      "path": "src/zeo_core/core/managed_execution.py",
+      "sha256": "184cbd9209a65bdd2ad67d1602d8242abe7e0198400faf6b3174c3880bdcecd7"
+    },
+    {
+      "path": "src/zeo_core/integrations/hosted/transport.py",
+      "sha256": "3aa681e13a8cf79cea11fb972348a7e6a2cc56b3534be9b25a2901e9d86ce189"
+    },
+    {
+      "path": "src/zeo_core/modules/discovery.py",
+      "sha256": "9cfeef396df30d7f9c865619f7ca9c421a7636092d97d18fa0e4e5c51e0c1b1b"
+    },
+    {
+      "path": "src/zeo_core/modules/registry.py",
+      "sha256": "6dd4ff547e0c2cca11ea96ba86a45cde2118c089e5ef8420c59022331986c6ff"
+    },
+    {
+      "path": "tests/test_adapters/test_runtime_host.py",
+      "sha256": "bfb7fd0f14cfa8f6b02a4bcdaa2f8f8574f09a4c6eae146e8ca28d335293e955"
+    },
+    {
+      "path": "tests/test_plugins/test_registration_transactions.py",
+      "sha256": "26ac1e29bbaf62570b92531d5af58ebe7bbe3db36f2201ad7b223941ca9886e8"
+    },
+    {
+      "path": "tools/export-runtime-host-contract-v1.py",
+      "sha256": "48954dbd28331dd4a4433c86bd3054fc4e817af541c78f01baa74df2dbaf5274"
+    },
+    {
+      "path": "uv.lock",
+      "sha256": "56670c220dbedd4772a7e1e94f42da481912e291345d76395ce772a694fa656e"
+    }
+  ],
+  "logs": [
+    {
+      "artifact": "projects/zeocore/evidence/runtime-host-implementation-20260910/runtime-host-verify-v1.log.json",
+      "sha256": "dd7cd40eb2ed50bf21fa44950fbb35499daa4f9ff72e5f5331e93db22fed4b58"
+    },
+    {
+      "artifact": "projects/zeocore/evidence/runtime-host-implementation-20260910/runtime-host-verify-v3.log.json",
+      "sha256": "60b56df9b7051ec75e06db3491d6b6d77a1cacc296afd401964bde48cfbb178a"
+    },
+    {
+      "artifact": "projects/zeocore/evidence/runtime-host-implementation-20260910/runtime-host-verify-nonkeychain-v1.log.json",
+      "sha256": "325d8c5655dfebd043bdce51fefe6ed497a75faf700f10901955424c4dae832b"
+    },
+    {
+      "artifact": "projects/zeocore/evidence/runtime-host-implementation-20260910/runtime-host-verify-nonkeychain-v2.log.json",
+      "sha256": "0f45a41b8589f0f75a1325b786c9a7885a2d65aa55a6e809d898807939b695d1"
+    },
+    {
+      "artifact": "projects/zeocore/evidence/runtime-host-implementation-20260910/runtime-host-build-v2.log.json",
+      "sha256": "51de5dbc7756bad1c92497166cc79628bb5f01663f61dd3e802c42c1c9c94be1"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "date": "2026-09-09",
+  "commit": "95cfcba353a1f8955dee38e5005f51981e8ff05f",
+  "supported_run": {
+    "python": "3.13.7",
+    "files": 9,
+    "passed": 186,
+    "failed": 0,
+    "existing_tests": 184,
+    "owned_counterexamples": 2,
+    "exit_code": 0,
+    "log": "supported-python-tests-v1.log",
+    "runner": "scripts/run_tests.sh",
+    "workers": 2,
+    "file_retries": 0,
+    "file_timeout_seconds": 120
+  },
+  "preliminary_runs": [
+    {
+      "python": "3.14.3",
+      "passed": 67,
+      "failed": 0,
+      "exit_code": 0,
+      "log": "targeted-tests-v1.log",
+      "qualification": "Outside the declared Python range; superseded by supported run."
+    },
+    {
+      "python": "3.14.3",
+      "passed": 46,
+      "failed": 44,
+      "exit_code": 1,
+      "log": "additional-tests-v1.log.json",
+      "log_encoding": "Lossless JSON envelope; decode raw_log as UTF-8. Original SHA-256 is recorded in the envelope.",
+      "diagnosis": "38 direct snowballstemmer import failures and six downstream missing-result/unknown-tool failures. The full file passes after installing locked dependencies in the supported interpreter; no Hermes source changed."
+    }
+  ],
+  "dependencies": "47 packages from the supplied uv.lock with exact versions and hash verification; isolated external venv. No installation into Hermes checkout or Core environment. This is a selected-test environment, not the full product dependency set.",
+  "tracked_checkout_changes": false,
+  "counterexample_meaning": [
+    "Direct plugin dispatch executes an availability-hidden tool without the agent pre-tool hook.",
+    "A registered candidate is callable before its registration callback later raises."
+  ],
+  "limits": "No malicious plugin sandbox evaluation, live account, remote effect, full suite or complete product runtime certification."
+}

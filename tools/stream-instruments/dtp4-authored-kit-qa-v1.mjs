@@ -1,0 +1,29 @@
+// PROVES: Kit pixels, channel holds, socket swaps, browser controls and offline downloads behave on delivered artifacts.
+// PAID-FAILURE: File-origin canvas export taints even when assembly images display correctly.
+// proven-at: UNPROVEN until qa-report.json exit zero.
+import{readFile,writeFile,stat}from'node:fs/promises';import{createRequire}from'node:module';import{createHash}from'node:crypto';import assert from'node:assert/strict';import{resolve,sample}from'./dtp4-authored-kit-player-v3.mjs';
+const[code,root]=process.argv.slice(2),require=createRequire(code+'/package.json'),sharp=require('sharp'),{chromium}=require('playwright'),hash=b=>createHash('sha256').update(b).digest('hex'),evidence=[];
+for(const id of ['profrod','mator','quackster']){
+ const kit=JSON.parse(await readFile(root+'/'+id+'/kit.json','utf8'));
+ for(const d of Object.values(kit.drawings)){
+  const file=await readFile(root+'/'+id+'/'+d.file);assert.equal(hash(file),d.sha256);const{data,info}=await sharp(file).ensureAlpha().raw().toBuffer({resolveWithObject:true});assert.equal(info.channels,4);let clear=0,solid=0,key=0;for(let p=0;p<data.length;p+=4){if(data[p+3]===0)clear++;if(data[p+3]>=240)solid++;if(data[p+3]>32&&Math.min(data[p],data[p+2])-data[p+1]>90)key++;}assert(clear>0);assert.equal(solid,d.solidPixels,id+' '+d.id+' contains another atlas piece');assert.equal(key,0,id+' '+d.id+' has key-color contamination');
+ }
+ const a=resolve(kit,.2,'cutout'),b=resolve(kit,1.1,'cutout');assert.deepEqual(a.nodes,b.nodes,'whole-body hold changed before boundary');assert.notDeepEqual(resolve(kit,.2,'natural').nodes,resolve(kit,1.1,'natural').nodes,'natural playback did not interpolate');
+ const at=t=>resolve(kit,t,'cutout').nodes.map(n=>({id:n.part.id,position:n.position,angle:n.angle,drawing:n.drawingId}));assert.deepEqual(at(0),at(7.9),'last delivered frame must rest');assert.equal(sample(1.29,'cutout').pose,0);assert.equal(sample(1.30,'cutout').pose,1);
+ const normal=resolve(kit,0,'cutout'),open=resolve(kit,0,'cutout',{hand:'open'});for(const side of ['l','r']){const name='hand-'+side;assert.deepEqual(normal.nodes.find(n=>n.part.id===name).position,open.nodes.find(n=>n.part.id===name).position,'hand swap moved its attachment');}
+ // Stage containment against all geometry corners for every delivered time, independently computed from resolved transforms.
+ for(let f=0;f<192;f++)for(const style of ['natural','cutout'])for(const n of resolve(kit,f/24,style).nodes){const d=n.drawing,a=(n.angle+d.imageAngle)*Math.PI/180;for(const x of [0,d.width])for(const y of [0,d.height]){const dx=(x-d.pivotPixels[0])*d.scale,dy=(y-d.pivotPixels[1])*d.scale,X=n.position[0]+dx*Math.cos(a)-dy*Math.sin(a),Y=n.position[1]+dx*Math.sin(a)+dy*Math.cos(a);assert(Number.isFinite(X)&&Number.isFinite(Y));assert(X>=-40&&X<=1060&&Y>=100&&Y<=1140,id+' clipped stage at '+f);}}
+ evidence.push({id,drawings:16,alphaAndComponentOwnership:true,wholeBodyHold:true,naturalInterpolation:true,handSwapSocketStable:true,stageContainsEveryFrame:true,exactFinalRest:true});
+}
+const browser=await chromium.launch({headless:true});
+try{
+ const page=await browser.newPage({viewport:{width:1440,height:1100},acceptDownloads:true}),errors=[];page.on('pageerror',e=>errors.push(e.message));await page.goto('file://'+root+'/review-v2.html');
+ for(const id of ['profrod','mator','quackster']){
+  await page.locator('[data-character="'+id+'"]').click();assert.equal(await page.locator('#parts .tile').count(),16);assert.equal(await page.locator('#natural [data-part]').count(),id==='mator'?12:11);await page.locator('#hand').selectOption('open');assert.equal(await page.locator('#cutout [data-part="hand-l"]').getAttribute('data-drawing'),'hand-l-open');await page.locator('#pose').selectOption('2');if(id==='quackster'){await page.locator('#sleeve').selectOption('straight');assert.equal(await page.locator('#cutout [data-part="sleeve-l"]').getAttribute('data-drawing'),'sleeve-l-straight');await page.locator('#sleeve').selectOption('bent');}await page.locator('#sockets').check();assert(await page.locator('#cutout circle').count()>0);await page.locator('#sockets').uncheck();
+ }
+ await page.locator('[data-character="profrod"]').click();await page.locator('#blink').check();assert.equal(await page.locator('#cutout [data-part="head"]').getAttribute('data-drawing'),'head-blink');await page.locator('#blink').uncheck();await page.locator('#play').click();await page.waitForFunction(()=>window.reviewState.time>.35);await page.locator('#play').click();
+ const downloadEvent=page.waitForEvent('download');await page.locator('#snapshot').click();const downloaded=await downloadEvent;const svg=await readFile(await downloaded.path(),'utf8');assert(svg.startsWith('<svg'));assert(svg.includes('data:image/png;base64,'));await writeFile(root+'/downloaded-review-pose.svg',svg,{flag:'wx'});
+ const links=await page.locator('a[download]').evaluateAll(es=>es.map(e=>e.getAttribute('href')));for(const href of links)if(!href.endsWith('.zip'))assert((await stat(root+'/'+href)).isFile(),href);
+ await page.screenshot({path:root+'/review-desktop.png'});await page.setViewportSize({width:390,height:900});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));await page.screenshot({path:root+'/review-mobile.png'});assert.deepEqual(errors,[]);
+ await writeFile(root+'/qa-report.json',JSON.stringify({created:new Date().toISOString(),browser:await browser.version(),evidence,offlineFileOrigin:true,snapshotDownloadEmbedsImages:true,allCharacterControlsExercised:true,playbackAdvanced:true,mobileFits:true,pageErrors:errors},null,2)+'\n',{flag:'wx'});console.log('PASS 48 alpha assets, component ownership, every video frame in stage, discrete whole-body holds, registered swaps, file-origin controls and self-contained SVG download');
+}finally{await browser.close();}

@@ -1,0 +1,7 @@
+// PROVES: Existing assembly supplies a declared construction prior with exact source identity.
+// PAID-FAILURE: Invented generic anchors can refer to the wrong end of a sleeve.
+// proven-at: pending source/hash and reassembly checks.
+import{readFile,writeFile}from'node:fs/promises';import{createRequire}from'node:module';import{resolve,sceneSVG}from'../dtp4-canonical-fit-player-v2.mjs';
+const[code,current,target,out]=process.argv.slice(2),sharp=createRequire(code+'/package.json')('sharp');const k=JSON.parse(await readFile(current+'/kit.json','utf8'));k.assets={};for(const d of Object.values(k.drawings))k.assets[d.id]='data:image/png;base64,'+(await readFile(current+'/'+d.file)).toString('base64');
+const raw=await sharp(Buffer.from(sceneSVG(k,0,'cutout',{transparent:true}))).ensureAlpha().raw().toBuffer({resolveWithObject:true});let x0=Infinity,y0=Infinity,x1=0,y1=0;for(let y=0;y<raw.info.height;y++)for(let x=0;x<raw.info.width;x++)if(raw.data[(y*raw.info.width+x)*4+3]>1){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x+1);y1=Math.max(y1,y+1);}
+const view=k.canvas.viewBox??[-40,100,1100,1040],nodes=resolve(k).nodes.map(n=>({id:n.part.id,drawing:n.drawingId,position:n.position.map((v,i)=>v-view[i]),angle:n.angle,part:n.part,drawingInfo:n.drawing}));await writeFile(out,JSON.stringify({source:current,canvas:k.canvas,rendered_bounds:[x0,y0,x1,y1],nodes,drawings:k.drawings,provenance:'Existing candidate prior; not target-derived labels or calibrated anatomy'},null,2)+'\n',{flag:'wx'});
