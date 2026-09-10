@@ -19,8 +19,13 @@ work_worktree: /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspa
 branch: master/zeoruntime-repo2
 last_host: rodbot-local
 last_head_sow_repo: fd66802b83baf29f7c1afaad0a16f95690d0b006
-last_head_work_repo: fb06bf659566d93667079985666575e7417d1d26
+last_head_work_repo: 7f127f65e06a0b015e1b1e21ff598a800d0ed937
 ledger:
+  - claim: bound-terminal-pane-binding-verified-not-assumed
+    state: SHIPPED
+    commit: zero-employee@7f127f6
+    check: "gofmt -l internal/unattendedbridge/ → empty; go vet/go build clean, this session. TargetObserver.Confirm now calls ObservePaneBoundPID (real impl queries tmux list-panes) and refuses unless the pane's actually-reported PID equals the recorded PaneProcess.PID — TestTargetObserver_Confirm_WrongPaneRightPIDs (committed, unexecuted per standing boundary) constructs exactly the case Principal named: both identities independently confirmed alive, wrong pane, and asserts Confirm refuses. BoundTerminalTarget.Validate now also requires direct parentage (ProviderProcess.ParentPID == PaneProcess.PID). Delivery is serialized through one transport-wide mutex, every real tmux call takes a context with a bounded default timeout, and a failed paste explicitly deletes its own load-buffer. NewBoundTerminalTransport wires the real tmux-backed functions as a real constructor's defaults (still never invoked against any target in this commit)."
+    gate: "none — behavioral proof deferred to isolated worker per standing boundary; presence/compilation proof only, named as such"
   - claim: isolated-gate-run-2-two-behavioral-failures-diagnosed-and-fixed-at-source
     state: PROGRESS
     commit: zero-employee@fb06bf6
@@ -326,6 +331,35 @@ logic — both are traced to and land in this bridge's own table/test code,
 per instruction. Commit `fb06bf6`; a third isolated-worker run has not
 happened yet this session, and no `go test` PASS claim is made pending it.
 
+## 5c — SELF-CORRECTION 5: the relationship check was still not verified
+
+Principal's round-2 read of `bound_terminal.go` found the round-1 fix
+incomplete: `TargetObserver.Confirm` verified two process identities
+independently but never queried tmux to confirm `PaneID` actually reports
+`PaneProcess` as its controlling process — "a target with correct live PIDs
+but the WRONG PANE passes today." Fixed in `7f127f6`: `ObservePaneBoundPID`
+(real implementation queries `tmux list-panes`) is now a required, refusing
+check inside `Confirm`, proven by a new test
+(`TestTargetObserver_Confirm_WrongPaneRightPIDs`) that constructs exactly
+Principal's named case — both identities confirmed alive, wrong pane — and
+asserts refusal. Also added: direct-parentage validation, per-transport
+delivery serialization, a bounded context timeout on every real tmux call,
+load-buffer cleanup on a failed paste, and a real constructor
+(`NewBoundTerminalTransport`) that wires the real tmux functions so the
+production path is genuinely wired rather than merely present — still never
+invoked against any target in this commit.
+
+**Named, not built, because this stream does not hold the allocation:**
+Principal also found `relay.py`'s existing `ack` accepts no
+recipient/incarnation binding — "anyone can ack anyone's message by id" — and
+directed that the durable consumption acknowledgement (`OutcomeConsumed`)
+reuse and harden that exact route, no new schema. Master's own message this
+round is explicit: schema/CLI allocation for this stream is held behind
+`runtime-principal-definition`'s release, and this stream does not edit
+`relay.py`/`cli.py` without it. `OutcomeConsumed`/`OutcomeIncorporated`
+remain named-but-unproducible in this file for exactly that reason — not an
+oversight, a stated boundary.
+
 ## 8 — done_when / restaufwand
 
 `done_when`: (a) Principal's isolated worker re-runs `make verify` against
@@ -336,12 +370,18 @@ or explicitly deferred by a further ruling; (c) `relay.py` is released to
 this stream in its turn, closing the `RecipientDirectory` production gap.
 
 **restaufwand**, in full (mirrors design doc §9, not repeated verbatim):
-second isolated-gate run; real target-pane wiring for the bound-terminal
-adapter (the actual critical path per Principal); `relay.py` release for a
-real `RecipientDirectory`; a real receipt-observation contract beyond raw
-pane-capture text; a self-spawned-process restart-recovery test (buildable,
-not yet built); a standalone rehearsal of the three-way Readiness/authority
-state machine beyond what `bridge_test.go` already covers.
+a third isolated-gate run confirming this rev's two behavioral fixes (§5b)
+and the pane-binding fix (§5c) actually pass; real target-pane wiring for
+the bound-terminal adapter against a target Master has not yet named (the
+actual critical path per Principal); `relay.py`/`cli.py` `ack` hardening
+(recipient + incarnation binding) to make `OutcomeConsumed` real — explicitly
+NOT this stream's to build until Master allocates it, per §5c; real sender-
+exit and genuinely-restarted-bridge-process proof (a second Go `Controller`
+object, which this stream has, is composition proof only, not this); a
+self-spawned-process restart-recovery test for the managed-driver path
+specifically (buildable, not yet built); a standalone rehearsal of the
+three-way Readiness/authority state machine beyond what `bridge_test.go`
+already covers.
 
 **HELD, not BLOCKED**: every open item above is a chosen wait on sequencing
 Master already set (isolated-worker turnaround; a target Master has not yet
