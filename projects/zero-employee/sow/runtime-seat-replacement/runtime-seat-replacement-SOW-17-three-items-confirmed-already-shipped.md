@@ -4,7 +4,7 @@ n: 17
 schema_rev: 17
 project: zero-employee
 genre: sow
-status: HANDOVER
+status: SUPERSEDED-BY runtime-seat-replacement-SOW-18-goal-backward-assessment-one-item-remains.md
 lifecycle: HANDOVER
 created: '2026-09-10'
 updated: '2026-09-10'
@@ -47,7 +47,7 @@ ledger:
 
 # SOW-17 — three items confirmed already shipped; the exec-defect fix closed by isolated evidence
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** HANDOVER
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** SUPERSEDED-BY SOW-18 (goal-backward assessment - one chartered item remains unconfirmed)
 (lifecycle: HANDOVER) · **Resolved by:** `RULING-439` (unchanged)
 
 Supersedes SOW-16 (append-don't-revert). Binds `operator-runtime-restoration`.
