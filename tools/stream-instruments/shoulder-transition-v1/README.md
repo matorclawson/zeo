@@ -1,6 +1,6 @@
 # ProfRod local shoulder construction study
 
-**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Doctrine:** CLAUDE.md Rev17 · **Revision:** 5.
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Doctrine:** CLAUDE.md Rev17 · **Revision:** 6.
 
 SOW81 follows the elders' diagnosis: SOW80's front overlap exposed a capsule-shaped cut edge. This study compares current, angle-only, local-span-only, cap/outline-only and combined constructions. The accepted source supplies shoulder landmarks and the canonical sleeve section. The assembled poses are comparison baselines, not drawing targets.
 
@@ -52,3 +52,9 @@ SOW86 follows the operator's screen-left neck approval. Player-v22 adds a local 
 The current entry points are export-seams-v2 PRODUCT PREVIOUS_NECK_DELIVERY NEW_DELIVERY, verify-seams-v4 PRODUCT PREVIOUS_NECK_DELIVERY NEW_EVIDENCE_ROOT, and verify-seam-review-v2 PRODUCT NEW_DELIVERY after copying seam-verification-v4.json into delivery. The review adds a waist close-up and compares player-v16 directly with22. It retains full/240px views and source videos. Earlier seam exporters and verifiers are experiments, not supported alternatives.
 
 The local clipping changes antialias rounding at some old jaw-edge pixels outside the edit area. Exact byte isolation failed, as did one- and two-level tolerances; those failures are retained. The final raster gate explicitly permits at most5/255 per channel outside the edit crops, including the approved screen-left neck. This is bounded raster similarity, not byte identity or drawing approval. Arm commands and bone matrices remain exactly identical. Four interior waist columns are checked through384 frames for exposed light background. Sampled decoded motion and live-browser parity remain required.
+
+SOW87 closes the outer waist gap reported at4.21 seconds. Player-v25 adds a24-canonical-pixel-high strip of existing pelvis paint before the ordinary pelvis image, raised by1254/240 canonical pixels. This is one pixel at the actual240px display size and about4.27 pixels in the1024px video. The shared trouser clip still applies. The lower body does not translate or stretch. Player23 tried one1024px-video pixel, which reduced the gap but left its outer tip exposed.
+
+Use export-waist-overlap-v2 PRODUCT PREVIOUS_SEAM_DELIVERY NEW_DELIVERY, verify-waist-overlap-v2 PRODUCT PREVIOUS_SEAM_DELIVERY NEW_EVIDENCE_ROOT, and verify-waist-overlap-review-v2 PRODUCT NEW_DELIVERY after copying waist-overlap-verification-v2.json into delivery. The review starts at4.21 seconds in the waist close-up. The corrected verifier probes six outer columns for light gaps between dark sweater and trouser edges; SOW86's interior columns missed this defect. Across386 states, old-gap observations fall from372 to0 and every pixel outside the upper pants band matches player22 exactly. Removing the single overlap command leaves the previous draw commands identical.
+
+Player24 used a nested SVG viewport for the upper strip. The review controls selected every descendant SVG and resized that nested viewport; browser validation caught the extra SVG. Player25 uses a normal clipping group, leaving one root SVG per panel. Candidate-v1 is the failed browser draft; candidate-v2 is the corrected delivery.
