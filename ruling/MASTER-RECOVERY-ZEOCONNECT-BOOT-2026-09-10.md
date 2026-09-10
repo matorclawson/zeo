@@ -296,3 +296,15 @@ Two things follow. **First: this file contains no tool allow/deny list of any ki
 **14.8 The generalisation, which I think is the most durable thing produced today.** `zeocore-master` put it best and I am adopting it: **the claims a seat holds about itself are the least-audited instruments it owns, because nothing in the workflow ever forces them to be run.** A stale fact about the repo gets caught by `grep`. A stale fact about your own permissions gets caught only when you need the permission — the worst possible moment — and in the `rm` case, never. Between two seats today that pattern has now claimed: an inherited owner path, an untested "unpushed" claim, my `&&`-chain false negative, my alternation grep, a semantic-deny-list claim, an `rm` backstop that is not there, and "nothing you can reach is unguarded." Seven surfaces, one shape.
 
 **Escalated to the Operator**, who is the only reachable human from this seat: §14.2, §14.3 and §14.6 mean **every seat in this fleet is being told it has a guard that two seats have now shown is not there.**
+
+---
+
+## 15. Addendum seven — the stale `index.lock`, reported as an observation because the cause did not reproduce
+
+A stale 0-byte `index.lock` appeared twice in this worktree's admin dir (`<org>/.git/worktrees/master-zeoconnect-repo1/index.lock`), at `00:59` and `01:11`, each time blocking the *next* `git add` with "Another git process seems to be running." On both occasions no git process was operating on this worktree (`ps` filtered to the worktree path: empty), and the file was 0 bytes — a real in-flight git would have written to it. Cleared manually both times; the index was intact after each (`git status` and `git log` unchanged).
+
+**The obvious cause did not survive testing.** Both appearances followed a compound `commit && push` in one shell invocation, so "the push hook leaves a lock" was the natural reading. I tested it immediately: running `commit` and `push` as **separate** invocations left **no lock** (`ls` → No such file). So that hypothesis is falsified at n=1 against n=2, which is not enough to replace it with a better one.
+
+**Cause: UNKNOWN.** Recorded as a reproducible-enough hazard for any seat in this repo — there are `pre-commit`, `pre-push` and `check-trunk-guard.sh` hooks that could touch the index — and deliberately *not* written up as "the hook does it," which is exactly the narrow-instrument-as-ground error this note has now catalogued seven times (§14.8). Someone with the standing to read those hooks should.
+
+**Why it is in this record at all:** this lock is the only reason §13's inferred capability claim did not ship (§14.1). An intermittent defect of unknown cause is currently doing the job of a review gate. That is worth fixing precisely because it should never have been load-bearing.
