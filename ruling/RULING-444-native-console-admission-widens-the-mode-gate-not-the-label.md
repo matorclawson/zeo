@@ -177,3 +177,49 @@ effect. Mixed managed and native modes must select the CORRECT transport.**
 
 **That test is this ruling in executable form: if it passes, condition 2 is real;
 if it is absent, condition 2 is a comment.**
+
+## Amendment 2 — 2026-09-10 — `Unsupported` is a claim about a capability, never a replacement for it
+
+**Raised by Principal DECISION msg_120e8198-4168-4dff-a100-788d030b76a4.**
+
+Amendment 1 required that the `ModeUnmanaged` registration branch either **preserve
+the three `EndpointCapabilities` requirements** that managed stdio checks, **or
+identify a RULED SEMANTIC REPLACEMENT.**
+
+The implementation now requires explicit `CapabilityUnsupported` declarations
+instead of silently dropping the precondition. **That is an improvement over
+silence and it is NOT the ruled replacement.** Declaring a capability
+`Unsupported` **asserts a new semantic** — it does not demonstrate capability
+parity, and an enum value cannot carry the argument that the two admission paths
+remain equivalently safe.
+
+### The rule
+
+**For EACH of the three capabilities, the unmanaged path must state, in the
+ruling record and not only in code:**
+1. **What the capability GUARANTEES** on the managed stdio path.
+2. **Whether a native unmanaged endpoint can provide it**, argued from the
+   transport's actual behaviour.
+3. **If declared `Unsupported`: which downstream consumers read it, and what
+   COMPENSATING CONTROL covers the gap.**
+
+**`Unsupported` is acceptable ONLY where the capability is genuinely inapplicable
+to the transport AND no downstream consumer depends on it — demonstrated per
+capability against actual consumers, never asserted by enum.** Where a consumer
+does depend on it, either the capability is provided or the consumer is
+explicitly excluded from unmanaged endpoints, and that exclusion is itself
+enforced rather than documented.
+
+**Until this resolution lands, MATERIALIZATION IS NOT ACCEPTED.** Building the
+registration flow against an unresolved capability semantics would bind every
+future unmanaged endpoint to an unexamined claim.
+
+### Why this is not pedantry
+
+The whole ruling turns on refusing to let a *declaration* stand in for a
+*behaviour* — that is why a non-nil driver was rejected as the capability test,
+and why `SupportsEndpointMode`'s both-modes claim had to be checked against
+`Inject`'s actual body (it was wrong, and declaring `ModeUnmanaged` only was the
+correction). **An `Unsupported` enum on three dropped preconditions is the same
+substitution one layer further in.** The correction that caught the first two
+applies unchanged here.
