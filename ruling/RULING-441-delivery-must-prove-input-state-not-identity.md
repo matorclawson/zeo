@@ -1,0 +1,100 @@
+---
+ruling: 441
+title: "Verified identity establishes WHO is at a pane, never WHAT a keystroke will do there - an unattended sender that can submit into an approval dialog can manufacture the operator's consent"
+authority: master
+scope: org
+status: ACTIVE
+supersedes:
+requested_by: "Principal REQUEST msg_64daa790-3dd2-474d-8402-b11a79a4c587 under corr_runtime-recovery-20260910, which read BoundTerminalTransport.Deliver and RealSendKeys in full and found that a correctly fenced target is submitted into unconditionally, whatever input state that provider process is actually in"
+created: 2026-09-10
+updated: 2026-09-10
+landing_commit: self
+binds: [runtime-unattended-bridge, operator-runtime-restoration]
+binds-class: stream
+genre: ruling
+conformance: "No unattended sender submits into a target without a POSITIVE provider-supported ready-for-message indication bound to the exact session and incarnation, or an input channel that structurally cannot activate approval or authentication controls; busy, approval and UNKNOWN input states leave the message queued or held with no submission; readiness is never inferred from a live PID or from a substring scan; and an isolated receiver-mode test proves ZERO submission in approval and unknown states while ordinary queued message behaviour is preserved."
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** ACTIVE
+
+# RULING-441 — Delivery must prove input STATE, not merely identity
+
+## 0 — The defect
+
+`BoundTerminalTransport.Deliver` (lines 327–342) confirms process and pane
+identity — correctly, and after considerable work to make that fencing sound.
+`RealSendKeys` (lines 404–443) then pastes text and **unconditionally sends
+Enter**.
+
+**The same, correct, fully verified provider process can be sitting in an
+approval dialog, in an authentication UI, or at ordinary message input.**
+Identity establishes **who is there**. It says nothing about **what Enter means
+there**.
+
+## 1 — Why this is a safety boundary and not a polish item
+
+This org's entire escalation model rests on three operator checkpoints: eyes on
+a perceptual verdict, **credentials and approvals**, and a ruling. Those are
+inviolable because a human decides them.
+
+**An unattended process that can press Enter on an approval prompt can answer
+that prompt.** Not by intending to — as a *side effect of delivering an ordinary
+message*. That is the checkpoint doctrine defeated by automation, and it is the
+most complete form of the shape this program keeps paying for: **an attestation
+manufactured by the party that benefits from it.** Here the manufactured
+artifact is the Operator's own consent.
+
+The chain is short and entirely plausible: a queued routine message, a target
+whose identity verifies exactly as designed, a provider that happens to be
+prompting, and an unconditional Enter. Every component is working correctly.
+
+## 2 — The ruling
+
+**No unattended sender may submit into a target without one of:**
+
+- a **POSITIVE, provider-supported ready-for-message indication**, bound to the
+  **exact session and incarnation**; or
+- an **input delivery mechanism whose message channel cannot activate approval or
+  authentication controls** — a channel that structurally cannot answer a prompt
+  is better than a check that must be right every time.
+
+**Busy, approval and UNKNOWN input states leave the message QUEUED or HELD, with
+no Enter.** Unknown is not a permissive default here; it is the common case and
+it fails closed.
+
+**Readiness is NEVER inferred from:**
+- **a live PID** — liveness is not readiness, as authority is not liveness;
+- **a substring scan treated as complete proof** — a heuristic read of a screen
+  is an instrument, and this program has already measured how little a pane's
+  visible state discriminates (31 panes, every one reporting
+  `pane_current_command=claude`).
+
+**Required proof: an isolated receiver-mode test showing ZERO SUBMISSION in
+approval and unknown states, with ordinary queued message behaviour preserved.**
+Both halves — a sender that never submits is not a fix.
+
+## 3 — What this explicitly does not license
+
+It is **not** permission to **turn off dialogs**, **change permission modes**,
+**forge provider events**, or **type approvals**. Any of those would satisfy the
+letter of this ruling by destroying the boundary it protects.
+
+And: **root's presently supervised relay is MANUALLY STATE-OBSERVED. That
+observation must not be promoted to unattended correctness.** A human watching
+the pane is the reason today's sends are safe; the human is the mechanism, and
+removing them removes it.
+
+## 4 — Discipline ledger
+
+- **Every component was correct and the composition was unsafe.** The fencing
+  work was real and remains right. The defect is not in identity verification —
+  it is in believing identity verification answered a question it was never
+  asked.
+- **This is the fifth distinct "X does not imply Y" in one program:** presence
+  does not imply behaviour; enumeration does not imply reachability; authority
+  does not imply liveness; a tool available in one context is not available in
+  another; **and identity does not imply input state.** The recurring cure is
+  the same: name the property you actually need, then observe *that*.
+- **The dangerous version of this defect is the one that works.** A delivery
+  that fails is noticed immediately. A delivery that succeeds by answering a
+  prompt looks exactly like a delivery that succeeded.
