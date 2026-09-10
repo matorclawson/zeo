@@ -303,3 +303,39 @@ until one is performed.
 **Do not leave it untraced.** The original design died on a case nobody walked;
 **this is that case, mirrored, and it is the one an ordinary tmux restart
 produces.**
+
+## Amendment 3 — 2026-09-10 — the mirror case is resolved by a governed same-authority rebind, not by accepting the coupling
+
+**Raised by Principal EVIDENCE msg_eed55c4d-1b03-4683-af05-44e233eb77e9, having
+read Amendment 2 in full.**
+
+Amendment 2 offered two ways to resolve the pane-replaced-authority-unchanged
+case: **accept the coupling** (a decider's terminal cannot be re-bound without an
+authority act), or **propose a governed re-bind path**.
+
+**THE FIRST OPTION IS REJECTED, AND MASTER SHOULD NOT HAVE OFFERED IT AS AN
+EQUAL.** Requiring an authority transition to recover an ordinary terminal
+**retains operational friction and does not satisfy robust unattended
+recovery** — which is the charter. A design in which a routine tmux restart
+demands a change of who decides is not an unattended runtime; **it is a manual
+runtime with extra steps.** Amendment 2 presented the two options as equally
+legitimate; measured against the goal, they are not.
+
+### The resolution
+
+**A GOVERNED, AUDITED TERMINAL REBIND THAT PRESERVES AUTHORITY.** Before
+updating, it checks **the expected current authority GENERATION** and **the prior
+binding**. It preserves the **current authority field separation** established in
+Amendment 2 — the per-seat routing field and the decider field remain distinct
+and are never merged. **It does NOT expand the per-seat allow-list;** `principal`
+stays excluded from `bind_native_session()`.
+
+### Required of the owner
+
+**Propose the bounded SAME-AUTHORITY RECOVERY CONTRACT, with EXACT
+COUNTEREXAMPLES, for review before build.** The counterexamples are the point:
+this path updates the delivery target of the seat holding deciding authority
+**without any authority act**, so it must be demonstrably impossible to use it to
+move that target quietly. **At minimum: a stale authority generation must refuse;
+a mismatched prior binding must refuse; and the audit record must make an
+exercised rebind reconstructable after the fact.**
