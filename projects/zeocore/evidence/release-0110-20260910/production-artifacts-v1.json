@@ -1,0 +1,27 @@
+{
+  "version": "0.11.0",
+  "artifacts": [
+    {
+      "filename": "zeocore-0.11.0-py3-none-any.whl",
+      "sha256": "5b17cb2d04c11a6c6a43f180bf1be797021b5475b83055e43ad8270843f18e25",
+      "bytes": 739169,
+      "matches_testpypi_bytes": true
+    },
+    {
+      "filename": "zeocore-0.11.0.tar.gz",
+      "sha256": "a241edc0a43cd8e69f1ee2796c578eee056d7243d06f1ce0c8b146619481fd79",
+      "bytes": 1558609,
+      "matches_testpypi_bytes": true
+    }
+  ],
+  "github_release": {
+    "body": "# zeocore 0.11.0\n\nZeoCore 0.11.0 adds a supervised Runtime capability host, Runtime-admitted meeting\noperations, safer legacy plugin registration and searchable documentation.\nPython 3.14 or newer remains required. See [CHANGELOG.md](CHANGELOG.md) for the\ncomplete history.\n\n## Runtime capability host\n\nThe optional `runtime-host` extra provides the `zeo-capability` CLI, explicit\nprovider factories, manifest inventories, canonical request validation and a\nversion-1 protocol over private inherited Unix descriptors. The host validates\nprovider bindings and invokes admitted capabilities; Runtime owns admission,\ndurable operations and accepted artifacts, while ZEOconnect owns protected\nconnector dispatch. Registration alone never authorizes execution.\n\nThis is a packaged implementation candidate. Joint Runtime/ZEOconnect wire\nagreement, the Go adapter and real application/effect acceptance remain required.\nThe package release does not certify deployment interoperability. The exercised\nhost environments are macOS and Linux; no Windows launcher is provided.\n\nStart with [provider registration](docs/how-to/provider-registration.md) and the\n[Runtime host guide](docs/how-to/runtime-host.md). `runtime-host` is deliberately\nseparate from the `all` extra. Existing Python, HTTP and MCP paths remain available.\n\n## Meeting operations\n\nThe base package includes `zeo_core.integrations.meetings` for six closed operations:\nNotion page upsert, bounded Sheets reads, Calendar event reads, and Gmail draft\ncreation, retrieval and reconciliation. The existing meeting-v1 protocol binds the\nexact request and resource to Runtime authority before dispatch and requires an\nadmitted receipt. It has separate bindings from the generic host protocol.\n\nThere is no Gmail send operation or Calendar mutation route. Lost or ambiguous\nprovider responses do not authorize another mutation. Credentials stay with the\nhost. See the [meeting guide](docs/integrations/meetings.md) for limits and setup.\n\n## Registration fixes and documentation\n\nLegacy plugin registration now publishes transactionally, restores surviving\nshadowed contributions on unload, uses registration snapshots for cleanup, and\nrefuses ambiguous selected entry points before importing them.\n\nThe documentation adds searchable navigation, generated API references, a clear\nprovider/integration/adapter terminology guide and two offline examples. The\ncatalogue example constructs manifests and a normalized request; the meeting\nexample demonstrates exact resource and digest binding. Neither calls a provider\nor manufactures Runtime authority.\n\n## Install and upgrade\n\n```bash\nuv pip install --upgrade \"zeocore==0.11.0\"\nuv pip install \"zeocore[runtime-host]==0.11.0\"\n```\n\nThe first command includes meeting request/receipt APIs. The second adds canonical\nwire validation and the supervised host. Install other provider extras only as\nneeded. To run the new examples, use the matching `v0.11.0` repository checkout:\n\n```bash\npython examples/runtime_host_catalogue_v1.py\npython examples/meeting_request_v1.py\n```\n\nExamples are repository assets, not installed shell commands. A trusted Runtime\nsupervisor must provide the inherited descriptors for actual `zeo-capability`\ninvocation. The [example catalog](examples/README.md) and\n[API reference](docs/reference/api.md) describe the supported public imports.\n",
+    "isDraft": false,
+    "isPrerelease": false,
+    "publishedAt": "2026-09-10T01:33:05Z",
+    "tagName": "v0.11.0",
+    "url": "https://github.com/profrodai/zeocore/releases/tag/v0.11.0"
+  },
+  "release_notes_match_tagged_file": true,
+  "remote_tag_refs": "789ca81e9529ba9308c3cf5feb3d04e012ce1259\trefs/tags/v0.11.0\n4fb6dc9cbc7ad54b47ca74614f4f34c740a573e1\trefs/tags/v0.11.0^{}\n"
+}
