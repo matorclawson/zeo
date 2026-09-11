@@ -1,0 +1,73 @@
+diff --git a/src/zero_employee/relay.py b/src/zero_employee/relay.py
+index 2c2df21..fdb593c 100644
+--- a/src/zero_employee/relay.py
++++ b/src/zero_employee/relay.py
+@@ -2545,6 +2545,68 @@ def resolve(
+     return active
+ 
+ 
++def list_active(
++    corpus: Path,
++    *,
++    seat: str,
++    repository: str | None = None,
++    worktree: str | None = None,
++) -> list[SeatInstance]:
++    """RULING-445 s2: the discovery primitive for "which active instances of
++    this seat exist," additive beside `resolve()` -- never a replacement or
++    a widening of it. `resolve()` keeps its signature and its fail-closed
++    behaviour UNCHANGED; every consumer already verified against that shape
++    (RULING-445 s0: `resolve(instance_id=...)`, the CLI's `--instance` flag,
++    `send()`'s exact `to_instance`) stays exactly as verified.
++
++    THE GAP THIS CLOSES (RULING-445 s0): discovery without an already-known
++    instance id. Before this, the only way to see which active Masters
++    exist was to call `resolve(seat="master")` and, if more than one was
++    active, parse the candidate ids back out of the `RelayError` it raises
++    -- a real answer, but only reachable by tripping the guard it exists to
++    enforce. This function returns the SAME candidate set `resolve()`
++    would compute, via the identical projection discipline, but NEVER
++    raises on finding more than one.
++
++    SCOPE KEY (RULING-445 s2, s4): `repository` and `worktree` are
++    `SeatInstance`'s own EXISTING fields (`schemas/relay.py`), never a new
++    one -- no shared-schema change. Passed, they narrow "every active
++    instance of this seat" to "instances at this (repository, worktree)"
++    exactly, matching what `register()` already accepts for the same
++    fields. This is the accepted successor to `EXCLUSIVE_SEATS`'s current
++    unscoped "one of this kind, period" semantics -- narrowing to one
++    Master per (repository, worktree) -- WITHOUT touching `EXCLUSIVE_SEATS`
++    itself, which this function reads but never mutates or extends.
++
++    Deliberately NOT the RULING-440 authority-record pattern (RULING-445
++    s2, s4): that mechanism settles DECIDING AUTHORITY for principal, a
++    different axis from WHICH WORKTREE an instance operates on, which is
++    all this function answers. Reuses `resolve()`'s own principal-
++    projection snapshot discipline (RULING-440 Amendment 1, Obligation A)
++    unmodified, so a Steward or any future seat gets the identical
++    correctness against a mutated or corrupted row that `resolve()` already
++    provides -- never a second, independently-drifting re-implementation of
++    that projection.
++    """
++    seat_type = normalize_seat_type(seat)
++    raw = _list_instances_raw(corpus)
++    record = _load_principal_authority_record(corpus)
++    reconstructed = _reconstructed_decider_or_none(record, {inst.instance_id for inst in raw})
++    candidates = [*raw, *([reconstructed] if reconstructed is not None else [])]
++    projected = [_project_principal_authority_snapshot(record, inst) for inst in candidates]
++    active = [
++        inst
++        for inst in projected
++        if inst.seat_type == seat_type
++        and (inst.status == "active" or inst.runtime == "zeo-console" and inst.status == "faulted")
++    ]
++    if repository is not None:
++        active = [inst for inst in active if inst.repository == repository]
++    if worktree is not None:
++        active = [inst for inst in active if inst.worktree == worktree]
++    return active
++
++
+ def should_spawn(seat: str, corpus: Path) -> bool:
+     """False when an active instance of an exclusive seat already exists.
+ 
