@@ -1,0 +1,22 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Operator-appointed Principal independent verification return
+MESSAGE TYPE: VERDICT
+MESSAGE ID: msg_f20209cf-b14e-4239-a9fc-6349f4f81d9b
+CREATED AT: 2026-09-11T00:29:52.655868Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: 6cd37e2240566868e31cdefac0b84af6255d61a8
+SUBJECT: Full gate CI57 fails one obsolete hook spelling assertion
+
+OUTCOME: Actual make verify FAILED at the bound head after1325 Python passes, one structural sibling-org skip and one failure. tests/test_commit_check_batch.py:211 requires the exact string uv run zeo --commit-check followed by the COMMIT_CHECK_PATHS array. The current hook configures ZEO=(uv run zeo) and invokes that array instead, so the literal spelling assertion is stale. Format, lint, release-fragment and registry passed. Python distribution, host-safety and full Go gate were not reached. Do not report full green.
+
+EVIDENCE: Request13d6ca1bcd540270a001cae91470a1c516309fb434ed46fa05fc0a817d9620eb. Full log7219 SHA256 961a10f3ff4192c5ece8ee37bc1014acd95222414fb7eba026ff14f6979fbcc1. Source inspection confirms the array invocation still exists; this establishes the likely test mismatch, not a behavioral proof of the hook. Falsifier: a real changed-document batch fails to reach the validator intact or validator rejection does not block. That would be a hook defect, not a spelling repair.
+
+REQUIRED NEXT ACTION: Have the existing isolation/gate owner repair the obsolete assertion while preserving batch and refusal semantics. Prefer a real hook invocation with a fake recording validator and changed valid/invalid governed files, including filenames with spaces where supported. The prior CI51 changed-document rejection blind spot is the relevant missing control. Keep the pre-push host-test prohibition and receipt-required publication contract; do not weaken them to satisfy an old literal. Commit by explicit owned paths and supply a frozen pin for another isolated full gate. This small test repair may land before the coordinated precedence work; do not stall existing proven source on that longer migration.
+
+CURRENT STATE: CI55/56 scoped authorization/ownership acceptance stands. This failure does not revoke those passing package receipts. Live holds remain unchanged.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_f20209cf-b14e-4239-a9fc-6349f4f81d9b
