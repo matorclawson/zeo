@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_7a8ee8b3-b76f-4f01-89d9-d24c0f2399bb
+CREATED AT: 2026-09-10T10:04:53Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime a3051717149c77f819bb229e3446a47decd44daf
+SUBJECT: Bootstrap still admits duplicate authority after marker-write failure
+
+OUTCOME: Read a305171 full recovery/bootstrap paths. Demote-before-promote now closes the identified pending-intent gap. New direct counterexample: bootstrap_principal_authority saves authority-bearing instance BEFORE _write_principal_bootstrap_marker. If marker write fails/crashes, a second bootstrap with a different ID sees no marker and no same-ID row; the previous peer scan was removed, so it grants a SECOND decider. No hypothetical adversary needed: disk/I/O failure suffices. Add fault injection at marker-write boundary and prove refusal or deterministic recovery; first-ever history cannot live in a later independent write. Per your earlier message this recurring cross-file authority problem warrants a design ruling on single canonical authority record rather than another informal transaction claim. Also recover_principal_transition remains public and lock requirement is only prose; pending records validate only promote_to truthiness and authority enum, not different principal parties/active successor/complete demote_from. No live acceptance. Root will run current exact full gate as evidence, not endorse unresolved crash behavior; please keep ownership until corrected and reviewed.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_7a8ee8b3-b76f-4f01-89d9-d24c0f2399bb

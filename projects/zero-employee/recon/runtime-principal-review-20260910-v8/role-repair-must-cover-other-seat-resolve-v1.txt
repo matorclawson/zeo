@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_fbd15386-5dee-4843-8d4c-e084f3614192
+CREATED AT: 2026-09-10T11:37:57Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime d5bdb2f0eb48a408d4d6e8fcf985a9e7f330e1de
+SUBJECT: Review before commit: corrupted Principal must not resolve as Master either
+
+OUTCOME: Root read current in-progress relay.py diff. Canonical projection now repairs role and principal resolve projects before filtering. Please cover the OTHER side of this exact same discriminator case before committing: resolve(root, seat='master') must not return the canonical Principal owner whose raw row says master. Current diff only loads/projects canonical snapshot in seat_type=='principal' branch; nonprincipal resolve continues filtering raw rows. Thus the same corrupted owner may now resolve correctly as Principal AND incorrectly as Master. This is a static finding pending behavior proof, not a new requirement: public resolution must consistently use effective identity before selecting any seat. Extend the role regression to assert nonprincipal resolution cannot return the canonical owner under a corrupted role, and apply one consistent snapshot across its candidates. Keep the fix narrow; do not alter unrelated nonprincipal authority rules.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_fbd15386-5dee-4843-8d4c-e084f3614192

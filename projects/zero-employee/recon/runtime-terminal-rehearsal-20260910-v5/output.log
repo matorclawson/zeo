@@ -1,0 +1,106 @@
+Note: switching to 'da61873a0c5c47b1505ff3f4acbe4baec6b5620e'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "da61873a0c5c47b1505ff3f4acbe4baec6b5620e"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading pygments (1.2MiB)
+[verification:L10:0s] Downloading ruff (10.5MiB)
+[verification:L11:0s] Downloading tiktoken (1.1MiB)
+[verification:L12:0s] Downloading pydantic-core (1.9MiB)
+[verification:L13:0s]       Built zero-employee @ file:///woodpecker/src
+[verification:L14:1s]  Downloaded tiktoken
+[verification:L15:1s]  Downloaded pygments
+[verification:L16:1s]  Downloaded pydantic-core
+[verification:L17:2s]  Downloaded ruff
+[verification:L18:2s] Prepared 28 packages in 1.96s
+[verification:L19:2s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:2s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:2s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:2s] Installed 28 packages in 23ms
+[verification:L23:2s]  + annotated-doc==0.0.5
+[verification:L24:2s]  + annotated-types==0.8.0
+[verification:L25:2s]  + certifi==2026.7.22
+[verification:L26:2s]  + charset-normalizer==3.4.9
+[verification:L27:2s]  + coverage==7.15.4
+[verification:L28:2s]  + idna==3.18
+[verification:L29:2s]  + iniconfig==2.3.0
+[verification:L30:2s]  + markdown-it-py==4.2.0
+[verification:L31:2s]  + mdurl==0.1.2
+[verification:L32:2s]  + packaging==26.2
+[verification:L33:2s]  + pluggy==1.6.0
+[verification:L34:2s]  + pydantic==2.13.4
+[verification:L35:2s]  + pydantic-core==2.46.4
+[verification:L36:2s]  + pygments==2.20.0
+[verification:L37:2s]  + pytest==9.1.1
+[verification:L38:2s]  + pytest-cov==7.1.0
+[verification:L39:2s]  + pyyaml==6.0.3
+[verification:L40:2s]  + regex==2026.7.19
+[verification:L41:2s]  + requests==2.34.2
+[verification:L42:2s]  + rich==15.0.0
+[verification:L43:2s]  + ruff==0.16.2
+[verification:L44:2s]  + shellingham==1.5.4
+[verification:L45:2s]  + tiktoken==0.13.0
+[verification:L46:2s]  + typer==0.27.1
+[verification:L47:2s]  + typing-extensions==4.16.0
+[verification:L48:2s]  + typing-inspection==0.4.2
+[verification:L49:2s]  + urllib3==2.7.0
+[verification:L50:2s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:2s] + go build -o /tmp/zeo-terminal-candidate ./cmd/zeo
+[verification:L52:2s] go: downloading golang.org/x/sys v0.47.0
+[verification:L53:2s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L54:2s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L55:2s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L56:6s] go: downloading modernc.org/libc v1.74.4
+[verification:L57:9s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L58:9s] go: downloading github.com/google/uuid v1.6.0
+[verification:L59:9s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L60:9s] go: downloading modernc.org/memory v1.11.0
+[verification:L61:9s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L62:25s] + ZEO_RUN_CONSOLE_TEST=1 ZEO_TEST_CANDIDATE_BINARY=/tmp/zeo-terminal-candidate ZEO_TEST_TMUX=/usr/bin/tmux ZEO_TEST_PYTHON_SRC=/woodpecker/src/src ZEO_TEST_EXPECTED_SHA=da61873a0c5c47b1505ff3f4acbe4baec6b5620e PATH=/woodpecker/src/.venv/bin:$PATH go test ./internal/service -run "TestLiveSeatReplacementThroughActualProjectPath|TestLiveManagedEndpointRestoreCallIsPinnedAndDeterministic" -count=1 -v
+[verification:L63:31s] === RUN   TestLiveManagedEndpointRestoreCallIsPinnedAndDeterministic
+[verification:L64:31s]     terminal_live_fleet_test.go:560: ENDPOINT_CONTRAST_RESTORE_CALL_OBSERVED endpoint_id=endpoint_4414dfbb68e442c2e562 invocation="--print --input-format stream-json --output-format stream-json --replay-user-messages --include-hook-events --verbose --session-id fleet-contrast-session-fixed-id"
+[verification:L65:31s]     terminal_live_fleet_test.go:578: ENDPOINT_CONTRAST_STATE_UNCHANGED_ON_SUCCESS state=PROVISIONAL
+[verification:L66:31s]     terminal_live_fleet_test.go:579: this observed call, with the expected arguments, and the unchanged PROVISIONAL state together are the visible difference a managed endpoint has and a detached console (TestLiveFleetSurvivesOldToCandidateCoordinatorRestart) does not
+[verification:L67:31s] --- PASS: TestLiveManagedEndpointRestoreCallIsPinnedAndDeterministic (0.04s)
+[verification:L68:31s] === RUN   TestLiveSeatReplacementThroughActualProjectPath
+[verification:L69:32s]     terminal_live_replacement_test.go:310: REPLACEMENT_BOTH_SEATS_RUNNING=true
+[verification:L70:32s]     terminal_live_replacement_test.go:330: REPLACEMENT_TARGET_RETIRED=true
+[verification:L71:32s]     terminal_live_replacement_test.go:376: SURVIVOR_IDENTITY_CHECK label=master_server expected={PID:3153 UID:0 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:4025512 Executable:/usr/bin/tmux} observed={PID:3153 UID:0 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:4025512 Executable:/usr/bin/tmux} observe_err=<nil> verify_err=<nil> pid_match=true birth_match=true parent_pid_match=true executable_match=true uid_match=true
+[verification:L72:32s]     terminal_live_replacement_test.go:377: SURVIVOR_IDENTITY_CHECK label=master_child expected={PID:3155 UID:0 ParentPID:3153 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:4025512 Executable:/tmp/zeo-terminal-candidate} observed={PID:3155 UID:0 ParentPID:3153 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:4025512 Executable:/tmp/zeo-replacement-3251764112/consoleprobe} observe_err=<nil> verify_err=processidentity.incarnation_changed pid_match=true birth_match=true parent_pid_match=true executable_match=false uid_match=true
+[verification:L73:32s]     terminal_live_replacement_test.go:378: SURVIVOR_IDENTITY_CHECK label=sparring_server_post_retirement expected={PID:3153 UID:0 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:4025512 Executable:/usr/bin/tmux} observed={PID:3153 UID:0 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:4025512 Executable:/usr/bin/tmux} observe_err=<nil> verify_err=<nil> pid_match=true birth_match=true parent_pid_match=true executable_match=true uid_match=true
+[verification:L74:32s]     terminal_live_replacement_test.go:379: SURVIVOR_IDENTITY_CHECK label=sparring_child_post_retirement expected={PID:3284 UID:0 ParentPID:3153 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:4025529 Executable:/tmp/zeo-terminal-candidate} observed={PID:0 UID:0 ParentPID:0 Birth: Executable:} observe_err=processidentity.process_unavailable verify_err=processidentity.incarnation_changed pid_match=false birth_match=false parent_pid_match=false executable_match=false uid_match=true
+[verification:L75:32s]     terminal_live_replacement_test.go:396: REPLACEMENT_REPLACE_SEAT_MINTED console_id=replacement-canary-sparring-g0-replaced
+[verification:L76:32s]     terminal_live_replacement_test.go:415: REPLACEMENT_SUCCESSOR_LAUNCHED_THROUGH_PROJECT_PATH=true
+[verification:L77:32s]     terminal_live_replacement_test.go:422: REPLACEMENT_SURVIVOR_UNCHANGED=true
+[verification:L78:32s]     terminal_live_replacement_test.go:479: REPLACEMENT_SUCCESSOR_REATTACHED=true
+[verification:L79:32s]     terminal_live_replacement_test.go:515: REPLACEMENT_SUCCESSOR_REAL_ENV ZEO_RELAY_ROOT=/tmp/zeo-replacement-3251764112/projects/replacement-canary/relay ZEO_INSTANCE_ID=replacement-canary-sparring-g0-replaced
+[verification:L80:41s]     terminal_live_replacement_test.go:548: REPLACEMENT_GO_PROJECTION_OBSERVED {InstanceID:replacement-canary-sparring-g0-replaced SeatType:sparring Status:active WriteAuthority:none Repository:fixture/repo}
+[verification:L81:42s]     terminal_live_replacement_test.go:592: REPLACEMENT_GO_AND_PYTHON_AGREE_SAME_BYTES=true
+[verification:L82:42s]     terminal_live_replacement_test.go:602: REPLACEMENT_NO_FALLBACK_REGISTRY_CREATED=true
+[verification:L83:42s]     terminal_live_replacement_test.go:603: all five steps of the actual project-path replacement sequence completed
+[verification:L84:42s] --- PASS: TestLiveSeatReplacementThroughActualProjectPath (10.82s)
+[verification:L85:42s] PASS
+[verification:L86:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	10.859s
+

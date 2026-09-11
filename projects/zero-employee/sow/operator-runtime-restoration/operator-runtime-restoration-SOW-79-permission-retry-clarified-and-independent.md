@@ -1,0 +1,33 @@
+---
+sow: operator-runtime-restoration
+n: 79
+schema_rev: 17
+project: zero-employee
+status: HELD
+lifecycle: RECON
+created: '2026-09-10'
+updated: '2026-09-10'
+genre: sow
+restaufwand: 5
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator continuation 2026-09-10 with judge dredd oversight
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** HELD
+
+Continues SOW78 at c83b10070f72c6ee3cd4b3ce83737412018067c8, independently origin-matched. Root remains operator-appointed Principal in judge dredd oversight. The operator reported completing /permissions approvals, including the exact signing action and an earlier Sparring launch. Root verified the original Master pane showed that approval, reverified manifest/script/input digests and pristine12d source with output/record absent, and relayed it via comment5622886351, envelope msg_38309508-859e-4f0d-80e8-95ad7229bf02. Master sent original signing seat aa69e2371249f0b39 to execute under original controls. No agent changed permission settings.
+
+The original seat's tool toolu_019PCbYkRQ1u3TbBGJcyNx3f, attempted17:40:41.516Z, was rejected17:41:19.536Z before execution with only Blocked by classifier. No log, signed binary or signing record was created; no macOS Keychain consent was reached. Root preserved the original UI approval events and exact rejected command/result in signing-after-permissions-retry-refusal-v1.json. Signing authorization persists. No further retry is authorized by this report.
+
+Root self-correction: the earlier assertion that the runtime permission gate had been resolved was too strong. The actual original transcript at17:37:43.223Z emitted a meta user message ending You may now retry these commands if you would like. Anthropic's auto-mode-config documentation, Review denials, describes precisely this Recently denied retry mechanism; it does not install a permissions.allow rule. The inspected ordinary user/project settings have no signing Allow block, and no changed user settings mtime. Original Claude2.1.231 supported read-only auto-mode config also shows user-global environment entries describing an unrelated RasaHQ public repository and no ZEO repository entry. That configuration mismatch is real but is not a proven cause of the generic signing refusal. Root did not alter it. signing-permission-ui-proposal-v2.md now explicitly distinguishes the Allow rules tab and Add a new rule from Recently denied retry; exact signing scope is unchanged. Verify the actual rule exists before requesting any original-seat retry. Preserve any later deny or blocking hook rather than changing it.
+
+Full pristine isolated gate26 PASSED runtime2927a7b58faf50cc0fb03b943460628b07233710. Request97e73ab3653f30040ddac4d7720f4bec6136be240cf95cbb830dcb25288a1afe, pland06e58a994a907b03002ad9dbfe9fd0f624f89fa7b1b27150269435cf1a5d8e5, source439f1c1e53882c7948b68b294acd878145f82aec86b39dc427e2b51c6426e329. Completed17:42:07.596326Z, raw22807bytes SHA2561db86f219f9a2ea0863053f2add7add2a233f6d389766d77e6bfb74a55cf75b9 verified against receipt and read in full.1277Python tests passed, one known sibling-hook skip; packaging and all Go packages passed, including the repaired real-process bridge crash/restart test. This replaces invalid host-test claims with actual isolated baseline-suite evidence. It does not establish the entire unattended goal.
+
+Root then authored a new independent Go harness, go-nativecourier-root-review-v1_test.go, replaying the exact nine captured PhaseB JSONL lines from the proven12:41:37 native delivery. Host work only wrote/formatted the harness; candidate behavior ran in isolated CI. Request4e130b49a5c569076fd0d463f7b31541fd6ede67bd4d027567a581a6cbad1784, pland47a2f0855f62d559f4f50d55d340caee807d7eab3c59e0ca2d527edc40952f3, same source/head. Completed17:43:06.632321Z FAILED. Full31991-byte log SHA256f4c0b872adedf3b61023cd1656a47b66eae527a0a871650f063d36dea205414c verified/read; only exact base64 transfer lines collapsed for display after whole-byte verification. The actual recorded delivery baseline passed with real msg_id4b0e5733-6856-4951-9319-e777dbe1fbcb. Four counterexamples incorrectly returned SUCCESS: removing hook_started while keeping hook_response; placing all event-shaped objects under diagnostic/untrusted_payload data; appending malformed JSONL; changing the joined native receipt success:true to false while retaining msg_id. A fifth case used an otherwise exact authorized payload containing the claim-path placeholder token; sequential template substitution generated invalid Python, exiting1 before its try/except. This disproves the claimed arbitrary-payload, fail-closed guard behavior. No live courier was executed by root.
+
+The same isolated job independently ran the owner's scripts/phased-daemon-transition-v6-harness-test.py.17tests passed and test_full_success errored before bootstrap: fake_runner_factory reports a registered candidate before bootstrap has occurred, so old_daemon_gone correctly refuses. Fix the fake lifecycle state, not the production assertion. Root's separate static review also returned substring executable-identity comparison and an in-memory phase log that does not persist the attempted bootstrap boundary before the call. No actual deployment was executed. The owner's prior v6 acceptance is insufficient after these observations.
+
+Root returned all executed counterexamples through comment5622960177 and the earlier gate26/permission correction through comment5622944425, echoed msg_081eb455-2928-4eec-91fe-76b517d741ca. Master resumed the original courier, seating and bridge owners. They own production corrections; root owns independent isolated proof. Native ListAgents resolution, actual CLI runner wiring, live seat ResumeReceipts and an unattended roundtrip remain necessary. Original Master93826 and accepted35daemon89190 continue; prepared Principal/Sparring v2 specs remain unlaunched. No code adoption, runtime publication beyond12d, TCC mutation, supervisor installation or authority transfer occurred.
+
+All artifacts for this interval are preserved under projects/zero-employee/recon/runtime-permission-retry-and-courier-review-20260910-v1: original approval/refusal events, permission proposal/readback, full gate26 and adversarial logs/receipts/plans, independent harness and relay envelopes. Next: actual user-controlled signing Allow rule and verification; corrected courier and transition commits through independent CI; completed runtime wiring and real seat/bridge validation. No completion claim until those observable behaviors are proven.

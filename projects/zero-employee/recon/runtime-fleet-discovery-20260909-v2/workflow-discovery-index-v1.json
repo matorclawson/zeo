@@ -1,0 +1,2210 @@
+{
+  "observed_at": "2026-09-09T20:49:32.382636+00:00",
+  "source_sha256": "48f5727527eca55e5d7b5b76ef1e869a666e8567130d9211491948ed057b33cf",
+  "scanned_workflow_blobs": 279,
+  "api_failures": 0,
+  "results": [
+    {
+      "repo": "rodriveracom/org-zeroemployeeorg",
+      "path": ".github/workflows/seat-watchdog-fixtures.yml",
+      "blob_sha": "0df8b627466801403fcb4eaba7c12b2f2d8b9037",
+      "zeo_hits": [
+        {
+          "line": 34,
+          "text": "      # No astral-sh/setup-uv or `zeo` install needed here -- this gate"
+        },
+        {
+          "line": 35,
+          "text": "      # never touches the zeo package, only tools/seat-watchdog/'s own flat"
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/org-zeroemployeeorg",
+      "path": ".github/workflows/zeo-sow-ruling-gate.yml",
+      "blob_sha": "efd4d34de1b28efefe5d810cca81b356d9bfbc92",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo-sow-ruling-gate"
+        },
+        {
+          "line": 13,
+          "text": "  zeo-deep-governance:"
+        },
+        {
+          "line": 14,
+          "text": "    name: zeo-deep-governance"
+        },
+        {
+          "line": 29,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 31,
+          "text": "          uv tool install zero-employee"
+        },
+        {
+          "line": 35,
+          "text": "        run: zeo --commit-check-corpus"
+        },
+        {
+          "line": 84,
+          "text": "          # `zeo --commit-check \"$f\"` per file, and each invocation rebuilds the"
+        },
+        {
+          "line": 92,
+          "text": "          # Deleted files are filtered out here rather than inside zeo: the"
+        },
+        {
+          "line": 109,
+          "text": "          if ! zeo --commit-check $(printf '%s' \"$EXISTING\" | tr '\\n' ' '); then"
+        },
+        {
+          "line": 110,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/org-zeroemployeeorg",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "343b1051daf3ba1338bde48b62e4fb4e41108ef6",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 10,
+          "text": "  group: zeo-${{ github.event.pull_request.number || github.run_id }}"
+        },
+        {
+          "line": 14,
+          "text": "  zeo:"
+        },
+        {
+          "line": 15,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 31,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 32,
+          "text": "        run: uv tool install zero-employee"
+        },
+        {
+          "line": 34,
+          "text": "      - name: ZEO CLI smoke"
+        },
+        {
+          "line": 35,
+          "text": "        run: uv tool run --from zero-employee zeo --version"
+        },
+        {
+          "line": 58,
+          "text": "          ZEO_BIN=\"$(uv tool dir)/zero-employee/bin/zeo\""
+        },
+        {
+          "line": 59,
+          "text": "          python3 tools/corpus-verify/ci_changed_governance_v2.py --base \"$BASE\" --head \"$(git rev-parse HEAD)\" --zeo \"$ZEO_BIN\""
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/zero-employee",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "bdb55be7b47103d130dd7023e82d0550b1e807ae",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/zero-employee",
+      "path": ".github/workflows/publish.yml",
+      "blob_sha": "cfe6ebb7ff273cadce8d37c8ff63c052db42ca2f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/zero-employee",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "985f6fa3eb8f9ab40b798c866c5e90ee12d120dc",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 17,
+          "text": "  group: zeo-${{ github.event.pull_request.number || github.run_id }}"
+        },
+        {
+          "line": 21,
+          "text": "  zeo:"
+        },
+        {
+          "line": 22,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 37,
+          "text": "      - name: Install zero-employee (zeo) from checkout"
+        },
+        {
+          "line": 40,
+          "text": "      - name: ZEO CLI smoke"
+        },
+        {
+          "line": 41,
+          "text": "        run: uv tool run --from zero-employee zeo --version"
+        },
+        {
+          "line": 84,
+          "text": "          if [ \"${#COMMIT_CHECK_PATHS[@]}\" -gt 0 ] && ! uv run zeo --commit-check \"${COMMIT_CHECK_PATHS[@]}\"; then"
+        },
+        {
+          "line": 85,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        },
+        {
+          "line": 92,
+          "text": "  zeo-deep-governance:"
+        },
+        {
+          "line": 93,
+          "text": "    name: zeo-deep-governance"
+        },
+        {
+          "line": 108,
+          "text": "      - name: Install zero-employee (zeo) from checkout"
+        },
+        {
+          "line": 114,
+          "text": "            uv tool run --from zero-employee zeo --commit-check-corpus"
+        },
+        {
+          "line": 116,
+          "text": "            echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\""
+        },
+        {
+          "line": 159,
+          "text": "            if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then"
+        },
+        {
+          "line": 166,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/profrod-site",
+      "path": ".github/workflows/scheduled-publication.yml",
+      "blob_sha": "0899ee146a045f2ee88b6dc605a26d4a955255d8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/profrod-site",
+      "path": ".github/workflows/social-card-layout.yml",
+      "blob_sha": "51dd935dc6d4f4f02bc1f77af19b3d96a4971ff0",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/profrod-site",
+      "path": ".github/workflows/verify.yml",
+      "blob_sha": "a2ba4f69c2a2bf4c30c52f86d68795a8480f3c5d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/org-profrodai",
+      "path": ".github/workflows/editorial-parser.yml",
+      "blob_sha": "47da2618408d37907261e33f05f307429c545a51",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/org-profrodai",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "d15feaa3445595ff4112550e117443f494963f0b",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 10,
+          "text": "  group: zeo-${{ github.event.pull_request.number || github.run_id }}"
+        },
+        {
+          "line": 14,
+          "text": "  zeo:"
+        },
+        {
+          "line": 15,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 30,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 31,
+          "text": "        run: uv tool install zero-employee"
+        },
+        {
+          "line": 34,
+          "text": "        run: uv tool run --from zero-employee zeo --commit-check-corpus"
+        },
+        {
+          "line": 74,
+          "text": "            if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then"
+        },
+        {
+          "line": 81,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/case-collision-check.yml",
+      "blob_sha": "946feb0a34e93669a47fe50bfbc9bffddc66fcb7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/ci-review-comment.yml",
+      "blob_sha": "216d0c05dbdb55acf10608c0a3827a4601426f22",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/ci.yaml",
+      "blob_sha": "aaa8da03863def29ee80949bfab23f36a4baf284",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/contributor-check.yml",
+      "blob_sha": "b532d3551222540308bfc3a12742337329d984a7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/deploy-site.yml",
+      "blob_sha": "b75bbaed008d5623fdf20b5bb30fc0e6614b7e86",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/docker-lint.yml",
+      "blob_sha": "89b80fa10e09943e217e21b3c8723962629b275e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/docker.yml",
+      "blob_sha": "7e6b916f2ae9651ef9508e81380c46cec62325ff",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/docs-site-checks.yml",
+      "blob_sha": "1e82698218e411c2776dae90ff671799d10da1b7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/e2e-desktop.yml",
+      "blob_sha": "8692f05d7a41305c476d61526bf76c08d3084aa9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/history-check.yml",
+      "blob_sha": "f679007810f07e71254aede00c4242f4e1f9aac8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/infographic-check.yml",
+      "blob_sha": "288f6f493a05a7d2e75d1583305cca18b7039282",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/install-e2e-macos-run.yml",
+      "blob_sha": "46245b73c54fec3114b60d1a8a9babd1f358d596",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/install-e2e-run.yml",
+      "blob_sha": "8a0f41ea70c74f2f9fadf54b9f34c4fe9d1afa94",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/install-e2e-windows-run.yml",
+      "blob_sha": "223ae9f6ab6ac8d4466b0c8dde28d166ec2a76ad",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/install-e2e.yml",
+      "blob_sha": "84817d4dbb683bd9dd3e7c83435dbfbdc05c78f9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/installer-tests.yml",
+      "blob_sha": "109db526ff1ee090febe134636d09bc0cc11e74a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/js-autofix.yml",
+      "blob_sha": "bd4ee6d1c92dc57c4eb63ae86d8f304785d00d46",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/js-tests.yml",
+      "blob_sha": "956908293c247a0bbd86661422e5ab4b53f78e33",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/label-rerun.yml",
+      "blob_sha": "6eb1a4445e723ac51701f1e5b428162d7ba7b91c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/lint.yml",
+      "blob_sha": "6b4023ebe5060b790955f05e4401386d3489239f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/lockfile-diff.yml",
+      "blob_sha": "aa72e3190459ef257d4eb09d72527befd2db814d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/nix.yml",
+      "blob_sha": "ccd47d1b09d24737a0ed69a66586b954daa2c94a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/osv-scanner.yml",
+      "blob_sha": "671eecb9474a387df05c6c1fa8a9ee591bf90720",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/plugin-catalog-ci.yml",
+      "blob_sha": "84efbc076187e1510b23d2d473b320aba24ea192",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/profile-artifact-check.yml",
+      "blob_sha": "0e3ff286e9524d44ff1bb5183f73f05c207687e8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/publish-e2e-evidence.yml",
+      "blob_sha": "c4f22c21d4645f31a3ac4cc97b544d9902be6617",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/review-labels.yml",
+      "blob_sha": "8b40fcaad229ec8f37dc8b0eb954002f9716e81d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/rust-tests.yml",
+      "blob_sha": "5c91e1a3528f9e5b10fcee8af80d3e7ad767a131",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/skills-index-freshness.yml",
+      "blob_sha": "ff2bc393aa28ae529979db40a5f5d00fb1922ad1",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/skills-index.yml",
+      "blob_sha": "cf6812630ebdd3018751a17cf3f7b655a4fb15be",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/supply-chain-audit.yml",
+      "blob_sha": "d73b749ab489ea2c475fb6e5cf187b60f148e669",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/tests-os.yml",
+      "blob_sha": "2477c839f45bb7909c7fee024bb9c54ce1c4f24d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/tests.yml",
+      "blob_sha": "a0dca54ad0030aeff9e9d7eb86c0246a4ee94c7d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/uv-lockfile-check.yml",
+      "blob_sha": "d258ad731d0ef518cfa353ca9e5e08434da42167",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/hermes-agent",
+      "path": ".github/workflows/windows-venv-e2e.yml",
+      "blob_sha": "a09b2f2d45377ad3efe50ecac7477cce482fb318",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/ducktyper",
+      "path": ".github/workflows/content-lint.yml",
+      "blob_sha": "89eaf04444a09df23c914e62d3fe06053e9d5245",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/ducktyper",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "3ed8d726ede5454ea6d968e42dfa45a40d05a37e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/ducktyper",
+      "path": ".github/workflows/rigging.yml",
+      "blob_sha": "df20782b6cc74692b6a22dbb5bbd4b3ce86d3ad4",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/ducktyper",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "0cdc6c4fe81942442f82c66949f53b8e5ecb1222",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 10,
+          "text": "  group: zeo-${{ github.event.pull_request.number || github.run_id }}"
+        },
+        {
+          "line": 14,
+          "text": "  zeo:"
+        },
+        {
+          "line": 15,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 30,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 31,
+          "text": "        run: uv tool install zero-employee"
+        },
+        {
+          "line": 36,
+          "text": "            uv tool run --from zero-employee zeo --commit-check-corpus"
+        },
+        {
+          "line": 38,
+          "text": "            echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\""
+        },
+        {
+          "line": 79,
+          "text": "            if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then"
+        },
+        {
+          "line": 86,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/zeoconnect",
+      "path": ".github/workflows/verify.yml",
+      "blob_sha": "f3acc7d24dd3690fb800290df32eff5900ff8719",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/ducktyper-assets",
+      "path": ".github/workflows/verify.yml",
+      "blob_sha": "998668fcb38ddbdca8f8bf53f8530a5b75a91961",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/noclip.website",
+      "path": ".github/workflows/build.yml",
+      "blob_sha": "2e842af6d63b04540f04c357d90c1d2e7e17bd73",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/zeonewsroom",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "f8bccc5e2747f2920dc74e4afd59a5081dd17634",
+      "zeo_hits": [
+        {
+          "line": 33,
+          "text": "        run: uv run zeo-newsroom demo"
+        },
+        {
+          "line": 36,
+          "text": "        run: docker build --build-arg VCS_REF=${{ github.sha }} --iidfile image-id.txt -t zeo-newsroom:${{ github.sha }} ."
+        },
+        {
+          "line": 42,
+          "text": "          docker run --rm zeo-newsroom:${{ github.sha }} doctor --json"
+        },
+        {
+          "line": 43,
+          "text": "          test \"$(docker image inspect zeo-newsroom:${{ github.sha }} --format '{{ index .Config.Labels \"org.opencontainers.image.revision\" }}')\" = \"${{ github.sha }}\""
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/org-ducktyper-ai",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "d15feaa3445595ff4112550e117443f494963f0b",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 10,
+          "text": "  group: zeo-${{ github.event.pull_request.number || github.run_id }}"
+        },
+        {
+          "line": 14,
+          "text": "  zeo:"
+        },
+        {
+          "line": 15,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 30,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 31,
+          "text": "        run: uv tool install zero-employee"
+        },
+        {
+          "line": 34,
+          "text": "        run: uv tool run --from zero-employee zeo --commit-check-corpus"
+        },
+        {
+          "line": 74,
+          "text": "            if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then"
+        },
+        {
+          "line": 81,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "rodriveracom/emdash",
+      "path": ".github/workflows/code-consistency-check.yml",
+      "blob_sha": "0a1580ec2a2a886ffc49911ad604786ed58f5336",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/emdash",
+      "path": ".github/workflows/release-canary.yml",
+      "blob_sha": "3e79896f2550529dcba4e7b9baa10e16390bf09f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/emdash",
+      "path": ".github/workflows/release-linux.yml",
+      "blob_sha": "70b80969c946ebfc5c3be85526355979782ae9a3",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/emdash",
+      "path": ".github/workflows/release-prod.yml",
+      "blob_sha": "4d2376f43732d837afa188c242229bc7837bad16",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/emdash",
+      "path": ".github/workflows/release-workspace-server.yml",
+      "blob_sha": "46a4b896583a088f6abc07cf59bd322378b52c9b",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/emdash",
+      "path": ".github/workflows/workspace-server-package-check.yml",
+      "blob_sha": "3263604ff449e7c498e77289703ebed167de9d82",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/modular-character-studio",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "1fd7b965136a4761728d845c0cf17825ae5c9ec3",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Recordly",
+      "path": ".github/workflows/auto-translate-zh.yml",
+      "blob_sha": "62846e9d15511f11ffb2d067ae76ea7d40107b30",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Recordly",
+      "path": ".github/workflows/build.yml",
+      "blob_sha": "78f1ddae1dff903d63b328bf3a41d16cec9d505a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Recordly",
+      "path": ".github/workflows/homebrew-tap.yml",
+      "blob_sha": "5f8549ec91ca586cb7028984649674887fa6dcf6",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Recordly",
+      "path": ".github/workflows/macos-release-candidate.yml",
+      "blob_sha": "51af13cfe1bb51b4d5146139b2a74df83432bb51",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Recordly",
+      "path": ".github/workflows/quality.yml",
+      "blob_sha": "45e5f6512890a2e1523b876af1c6e6d4d501f9fc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Recordly",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "dea29ea6d19529599a15d897fc2ecddbaa97af74",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Recordly",
+      "path": ".github/workflows/winget-releaser.yml",
+      "blob_sha": "741d48fd32a1641eaa8a6b18fa554bcd741b59a7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sprite_h3",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "a0be3ed33593e3286dcced442ce2739ae9fcfdde",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sprite_h3",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "7cb7384961387b5015e3564dfcaddd771c82c863",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/ainews-web-2025",
+      "path": ".github/workflows/vercel-build-retry.yml",
+      "blob_sha": "48657494c7c239c79789827814afc3cba846d5d7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/nitter",
+      "path": ".github/workflows/build-docker.yml",
+      "blob_sha": "20a15a01ff044da52f47f9914043d39e6facb2f8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/nitter",
+      "path": ".github/workflows/run-tests.yml",
+      "blob_sha": "33dcba51a742083056812109b4a320f7529c8cfe",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/auto-backmerge.yml",
+      "blob_sha": "d651505dbd2ba409187667f37a7d3ae0885faeba",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/auto-branch.yml",
+      "blob_sha": "d1318dec2f0b4a075bc2a422038d9fd255a8ea03",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/auto-close-unsolicited-prs.yml",
+      "blob_sha": "85626131693a76063a899afe9c3063cdd0fc5984",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/auto-label-issues.yml",
+      "blob_sha": "109a25c2b011f855bc4111a1416262a44fd1b3b2",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/branch-cleanup.yml",
+      "blob_sha": "cc19ead90d061ab6c12655c160ce962aaa3b1544",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/branch-naming.yml",
+      "blob_sha": "59bf1b7d7fab0c6cdcbc7d03a923041ccdc6df62",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/changeset-required.yml",
+      "blob_sha": "6f01a638f89c984116c143a777e1e3f7242308af",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/close-draft-prs-sweep.yml",
+      "blob_sha": "160bea5f7948052a0220bdb4d1764f8e194828ef",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/close-draft-prs.yml",
+      "blob_sha": "6f8eda5cfa038be2bd6a4cb9315790e941c2ee3c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/default-flip-documentation.yml",
+      "blob_sha": "f572ee9674f37513d2f6438ee1c695ab9fb43b85",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/discord-changelog.yml",
+      "blob_sha": "768fb488195faa8e3dc206cfce78e749cbe566a5",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/dismiss-unauthorized-pr-approvals.yml",
+      "blob_sha": "cb4b8d0c2a15d8226468ec8bdb5638ae5520fac9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/docs-required.yml",
+      "blob_sha": "7b05c50cbf7d9a09883e2758da9a765950e50d3e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/duplicate-check.yml",
+      "blob_sha": "0931c4575a95fd0502440eef12ffc8d56a16f9a8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/duplicate-sweep.yml",
+      "blob_sha": "083c32118060be8fe865cd4f6ac23288a05b57cf",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/install-smoke.yml",
+      "blob_sha": "a487873ef2d8119e474706c99d124a26e561286d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/mutation.yml",
+      "blob_sha": "5dd836bd058dcaf929969d2da7b7e19e4d73df8d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/pr-target-validator.yml",
+      "blob_sha": "d22cef1f0d86ff6933621c67ddef3b347e320820",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/pr-template-format.yml",
+      "blob_sha": "c006209b1722d2f664a14b373d44e569471a7f2e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/pr-title-validator.yml",
+      "blob_sha": "d89cb2045a58a9d9a07339146472938a1ad0c895",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "a90efe9bb6eda6b9010cd3cf6b2a5a74254f6d66",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/remove-duplicate-label.yml",
+      "blob_sha": "af71abd9ebad30134e44ec7a965534eff76dea00",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/require-issue-link.yml",
+      "blob_sha": "a23c3d12cebe57aaa377663c46cb5f2af08915ca",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/security-scan.yml",
+      "blob_sha": "d25c3c9e4fd9e495e2a03e24dac65fa411f47147",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/stale.yml",
+      "blob_sha": "2d6208229d040a9ebe6db77c2f3b7a90e10e2780",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/test.yml",
+      "blob_sha": "dbbf3ac3310545611e6e0522d62b6b9cdd0b1d2a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gsd-core",
+      "path": ".github/workflows/version-gate.yml",
+      "blob_sha": "e093550a47cd41bd6d1c7ae4c21f9e544c5f59d4",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/writebook",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "eb3deb36058a0d69dc6936e7032e8fd75e6e5b0f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/writebook",
+      "path": ".github/workflows/publish-image.yml",
+      "blob_sha": "f098f89d65a2ace0329045bd96ffc69e229b11e9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/postiz-app",
+      "path": ".github/workflows/build-containers.yml",
+      "blob_sha": "a6932814c7e78cc8b60399eca51adf6fcb9bdade",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/postiz-app",
+      "path": ".github/workflows/build-extension.yaml",
+      "blob_sha": "d6ab5ffa2e93e3349397a965d4fbb9584eca507a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/postiz-app",
+      "path": ".github/workflows/build.yml",
+      "blob_sha": "4738b6307920bff7ce3442345ac959e098f08fa9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/postiz-app",
+      "path": ".github/workflows/codeql.yml",
+      "blob_sha": "c419bce3bb2118bd26d91e2ec123479864c804cb",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/postiz-app",
+      "path": ".github/workflows/issue-label-triggers.yml",
+      "blob_sha": "0f0f49ee7b01bb6447f1fd7cff0b1505c89d1aa8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/postiz-app",
+      "path": ".github/workflows/publish-extension.yml",
+      "blob_sha": "f9b4e4e43a39758ffa9732b06ef19405cc97c0fc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/postiz-app",
+      "path": ".github/workflows/stale.yml",
+      "blob_sha": "f846428c96c3ccc0c8a06cb50c8018f252940797",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/agent-runtime-images.yml",
+      "blob_sha": "02b68fce9a20d32888ad833c896fb2c868e937dc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/commitperclip-review.yml",
+      "blob_sha": "4fe43a1d5e238db7f1e1ca04cd3b0b896d1611a4",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/docker.yml",
+      "blob_sha": "7d340f352ee78581230b1f8518ebb795ae78a389",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/e2e.yml",
+      "blob_sha": "1d1100ffde0f04b0998d1dd32aac0d7b7686a93a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/pr.yml",
+      "blob_sha": "abfe65bd106168d80a47880a3ed2af3868d500b5",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/refresh-lockfile.yml",
+      "blob_sha": "062ce48af915e284a5dfecec309d8e7e43fa818e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/release-smoke.yml",
+      "blob_sha": "05847fa68a12a16a4c019ea46d8321b41000c230",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/release-verify.yml",
+      "blob_sha": "08bac6e4c8e9883996464f1c0f507ba44fcaa1cd",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "17233901f230520c024567c9bfe7e7168d74829e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/paperclip",
+      "path": ".github/workflows/storybook-visual.yml",
+      "blob_sha": "325ca62696a0cdc0363caca2d83e0df5749907ff",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/OpenSpec",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "f983fc2749e1291a63203b7002f310ac0908aadc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/OpenSpec",
+      "path": ".github/workflows/deploy-docs.yml",
+      "blob_sha": "02ddbfa86a6f8d5175fd6616ae546e32db987988",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/OpenSpec",
+      "path": ".github/workflows/release-prepare.yml",
+      "blob_sha": "f51f506c133592f304b8c041d2b6f49213b64fae",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sandcastle",
+      "path": ".github/workflows/agent-explore.yml",
+      "blob_sha": "e196ab8a0bcca0dafc0ebb66001ba12194a94e57",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sandcastle",
+      "path": ".github/workflows/agent-implement-pr.yml",
+      "blob_sha": "1b84ec25ac965afc3baca564017b33d296923822",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sandcastle",
+      "path": ".github/workflows/agent-implement.yml",
+      "blob_sha": "85947cb116065f4ff3ec1eab901c51ceb5a23fd2",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sandcastle",
+      "path": ".github/workflows/agent-review.yml",
+      "blob_sha": "a77f09f5024af10469983bdfdd6a7bac5827cf68",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sandcastle",
+      "path": ".github/workflows/agent-update-branch.yml",
+      "blob_sha": "aa5cae5f18a92b2e64228ffee7e20dfcbe1b8a6b",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sandcastle",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "acb24abfef6fbf949d0ddb977f9601adbdacbfba",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/sandcastle",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "f9882c233370f72085340f6a925f9f9bea526ce6",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/nanoclaw",
+      "path": ".github/workflows/bump-version.yml",
+      "blob_sha": "eaecb62162f8d4839f70be246109f5839cb976b8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/nanoclaw",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "41a3a5edb1dcf4089774a2a518fa9965cfd42fc4",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/nanoclaw",
+      "path": ".github/workflows/label-pr.yml",
+      "blob_sha": "ebfe3f3ac6a530abdb3f6769c03d4637efabdba9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/nanoclaw",
+      "path": ".github/workflows/update-tokens.yml",
+      "blob_sha": "3f290f700d07c82681a89eb8522f88ab65f9c82c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/build-test.yml",
+      "blob_sha": "9ab97cc32c52933b888a3c81f16891f8683d0613",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/build.yml",
+      "blob_sha": "530addf65091a4ca489262b5e674417f32480b4f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/code-quality.yml",
+      "blob_sha": "ae8e8649798b28f5858b9c6553561acc08f1c33c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/main-build.yml",
+      "blob_sha": "fcbfaf06626c5f3103da73ba8ed1ad16ff2f700f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/nix-check.yml",
+      "blob_sha": "5814b4a690f1a82d3100065378bc70bf39cda39c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/playwright.yml",
+      "blob_sha": "02fde6eb40a0376883c60fb06c4dc5fc30423fee",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/pr-test-build.yml",
+      "blob_sha": "3e214ea559eafffa3212bc34694e634ff921b9c7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "739c278cbfde0c3e98aae764bc9b88531b354e37",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Handy",
+      "path": ".github/workflows/test.yml",
+      "blob_sha": "4598eba6ca9489bf57f823d2927f0437cd8d81ef",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/faust",
+      "path": ".github/workflows/codeql-analysis.yml",
+      "blob_sha": "4f6360b71c619547768c27e8b4dce8030902c912",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/faust",
+      "path": ".github/workflows/gh-pages.yml",
+      "blob_sha": "8ac306d813be94effc03b8aaff35a40c7cfd713b",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/faust",
+      "path": ".github/workflows/python-package.yml",
+      "blob_sha": "f3b02a839203d282394b18c0f4bd5e55847d65a4",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/clawdbot",
+      "path": ".github/workflows/auto-response.yml",
+      "blob_sha": "b610e1718379d069cc261907c0019e6c262e45b8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/clawdbot",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "8cc86bd63099d9725cc2e42096f34fc8d22195f6",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/clawdbot",
+      "path": ".github/workflows/docker-release.yml",
+      "blob_sha": "aa175961df2f10a023be43255775b6f6bec22d93",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/clawdbot",
+      "path": ".github/workflows/install-smoke.yml",
+      "blob_sha": "16eba4eed7b6bad1f84339b660ffcd1b319f3d9f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/clawdbot",
+      "path": ".github/workflows/labeler.yml",
+      "blob_sha": "2b2f80130d4653eeb9c99a9e4760dbd5b5cfe1dd",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/clawdbot",
+      "path": ".github/workflows/workflow-sanity.yml",
+      "blob_sha": "b8ce0879a0c72eba9f3bcce3a799f9366cbc305d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pr-agent",
+      "path": ".github/workflows/build-and-test.yaml",
+      "blob_sha": "64592b781f63a3fb603026f185877c4788624af6",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pr-agent",
+      "path": ".github/workflows/code_coverage.yaml",
+      "blob_sha": "44d614ef77d84f8a2390c2d56eba406b847f93d9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pr-agent",
+      "path": ".github/workflows/docs-ci.yaml",
+      "blob_sha": "3e59de111db14ba40a24707eb594777371f1caa6",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pr-agent",
+      "path": ".github/workflows/e2e_tests.yaml",
+      "blob_sha": "375aea54d2bfb23fb240842b30faf657b45f2069",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pr-agent",
+      "path": ".github/workflows/pr-agent-review.yaml",
+      "blob_sha": "4d2a04acb3148623069dbcbe492543e6c2ca5526",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pr-agent",
+      "path": ".github/workflows/pre-commit.yml",
+      "blob_sha": "37d7ee66e13c62ab1b984aa029d53c651330fae7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/oak",
+      "path": ".github/workflows/auto-arazzo.yaml",
+      "blob_sha": "d7fb8b6bf0c027886fffc7908ccbd9633213f58f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/oak",
+      "path": ".github/workflows/import-openapi-to-oak.yaml",
+      "blob_sha": "ce7d3f5b6f7d6dd4ef4de8f22da6bb73c44a52e7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/rowy",
+      "path": ".github/workflows/codeql-analysis.yml",
+      "blob_sha": "c12a6955c9b60eae8e201433c2622d39ae2b76b8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/rowy",
+      "path": ".github/workflows/deploy-preview.yml",
+      "blob_sha": "5b13cc5140f3d031b61049eb858a601f4af0b922",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/rowy",
+      "path": ".github/workflows/tweet_release.yml",
+      "blob_sha": "e6a78507a786b34de8b3bfe81ca9f5ba2a32c17f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Auto_Jobs_Applier_AIHawk",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "6ef73ca3f253b437973c675a0450ad05b72a8017",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "b1b8425d84e7c067ae632968469f4ef947aa612c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/codeql-analysis.yml",
+      "blob_sha": "cd56e65dccc4f5f0363c0d8d705566fdc0f6ad01",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/lint-fixer.yml",
+      "blob_sha": "49cce0cdcf77018660d70193a79246ca10df4a8a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/lock.yml",
+      "blob_sha": "a2334efdb25ba097d0e687176c0b0ba32dc44054",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/rebase.yml",
+      "blob_sha": "1e81260211580f9d6c12cf2f150b21074c9357c8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/release.yml",
+      "blob_sha": "1f955ea5997565d6cf35e489bed7e102e27e8af8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/stale.yml",
+      "blob_sha": "8d1151fa6fdedb24a12cd5aab84f1f81bb228c28",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/update-challenges-www.yml",
+      "blob_sha": "8e0e6084a2f7160c1a945fbcf1dc3a47c84a47e2",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/update-news-www.yml",
+      "blob_sha": "2077a9807e82283126e36a851851cb2488097a41",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/juice-shop",
+      "path": ".github/workflows/zap_scan.yml",
+      "blob_sha": "e18fd174a0b1a4723c7971ca5b250fb6c457c37a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/ffmpeg-python",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "90ae317cbb607c220d965d9b1e39283a2ea492e8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/haystack-integrations",
+      "path": ".github/workflows/CI_project.yml",
+      "blob_sha": "792937be4ea054377dc1a27b0fd1b062ec858260",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/haystack-integrations",
+      "path": ".github/workflows/publish_integrations.yml",
+      "blob_sha": "b85cc4903c5cc9009b91145b28f9c121e2afcaea",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Rath",
+      "path": ".github/workflows/auto-build.yml",
+      "blob_sha": "d6c0c2af0748ccac4913f5095e8a3d774dead83b",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Rath",
+      "path": ".github/workflows/prod-publish.yml",
+      "blob_sha": "3dfdf952ea15ec235f51fc8b896362809866aacb",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/Rath",
+      "path": ".github/workflows/todo.yml",
+      "blob_sha": "bbe7c28f5329943f746efb81a743fc3109e11047",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/cli-test.yml",
+      "blob_sha": "37fabe4aa649d0ac7b046855c9792d4baab1b994",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/e2e-tests.yml",
+      "blob_sha": "dfe7467232be33221c7d16b2a6761b9714151126",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/main.yml",
+      "blob_sha": "7ea1f9294f8ab1c8731250b3ae84d7256a238e04",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/manual-trigger-e2e-tests.yml",
+      "blob_sha": "c75dc9b55f1742a18e602d66c9993e346af4646e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/release-on-merge.yml",
+      "blob_sha": "07ddf5f6ee0f0a2dd78dd7d3755b344986708b47",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/security.yml",
+      "blob_sha": "65133b8c7919b81482aecd037c9acb6da356fe6c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/test-and-build.yml",
+      "blob_sha": "cd5d694c73dfee388df77ca791eed42ce70302cd",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/timezone-tests.yml",
+      "blob_sha": "fb5b49dad1125d6ac1602a1ef0c3c5f1d4d1fddc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/lightdash",
+      "path": ".github/workflows/validate-pr-title.yml",
+      "blob_sha": "208ddc042aa0600250ebb8911a87c5a5b7fd58e9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/AutoProfiler",
+      "path": ".github/workflows/build.yml",
+      "blob_sha": "d97fb66d09e38245709a7a850bfed30d3291a844",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/AutoProfiler",
+      "path": ".github/workflows/deploy_juplite.yml",
+      "blob_sha": "a5897790801b326f27348db0ba4b4cdfeb59b420",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/supaglue",
+      "path": ".github/workflows/api_build_docker.yml",
+      "blob_sha": "7311c537c75a81503eff20f6e19ac604971f5101",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/supaglue",
+      "path": ".github/workflows/check_conventional_commit.yml",
+      "blob_sha": "cb2ad8575b4e005cc05f9ab31ab16f317bacd369",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/supaglue",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "00a789043b874f1f9483e128bae79acd7a9eb953",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/supaglue",
+      "path": ".github/workflows/docker_build_and_push.yml",
+      "blob_sha": "aed39db523240a51aa791eb4492149f6e07bc1af",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/grouparoo",
+      "path": ".github/workflows/publish-docs.yml",
+      "blob_sha": "ca38d1e6f97cdc56ab7af4d9276f4d421443e4af",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/grouparoo",
+      "path": ".github/workflows/publish.yml",
+      "blob_sha": "4325ccb182d12f97a406c1d2f296a4770589734f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/grouparoo",
+      "path": ".github/workflows/timed-run.yml",
+      "blob_sha": "e5f4b9f3268b29d9be29d8fcf2649ed6550c3d34",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/grouparoo",
+      "path": ".github/workflows/update-branch.yml",
+      "blob_sha": "b6ebf230a2ef711402d259bb09a3bab0e4f5e7f8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/grouparoo",
+      "path": ".github/workflows/update-lockfile.yml",
+      "blob_sha": "b0c1f1a82ce487c907c38f906be7d35029ba309f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/py-finstmt",
+      "path": ".github/workflows/automerge.yml",
+      "blob_sha": "0a5de965d7ddf85ce75be5f0108cb479769b9340",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/py-finstmt",
+      "path": ".github/workflows/docs.yml",
+      "blob_sha": "93c0821efc6aae75f4f3b5aa92896ee372c46770",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/py-finstmt",
+      "path": ".github/workflows/package.yml",
+      "blob_sha": "c13a356ca25f9a5afe6be01e0307b5f4541e888e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/py-finstmt",
+      "path": ".github/workflows/template-update.yml",
+      "blob_sha": "2f5164c6ab2c8a8eef68f3d7bb102df6491d5e5d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/py-finstmt",
+      "path": ".github/workflows/test-pr-close.yml",
+      "blob_sha": "3a5dcdbb7a45f1faf4ba294f699769699d89e177",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/google-api-support",
+      "path": ".github/workflows/python-publish.yml",
+      "blob_sha": "f55528c5a5afaa9388dfed017712b6109cbe4f9b",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pygsheets",
+      "path": ".github/workflows/pypi-publish.yml",
+      "blob_sha": "2ebd03aedea006fbbdb4cf180eb8546fe18f1e3c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pygsheets",
+      "path": ".github/workflows/test.yml",
+      "blob_sha": "8b7d3b7170b758b4a6c43a95ad4cb4a404a3d655",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/CI-node.yaml",
+      "blob_sha": "d0089dd802bd6070450aaa5ea528ca856405d25f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/DB-sync-migrations.yaml",
+      "blob_sha": "06278e2328a649e8d850ad977807ffdc8e2acaac",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/api-docs.yaml",
+      "blob_sha": "885b97a92b0680569b34013d76464e841d8ed0dc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/codeball.yaml",
+      "blob_sha": "0367cebde81139420b3cb050b8a60819a623dcf9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/docker-image-build-publish.yaml",
+      "blob_sha": "3d6b7ad894cd719835795b3e163267c7a82f6e84",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/lint-frontend.yml",
+      "blob_sha": "c6669ecd0c0db2a82f2e94535f388bc12278d72c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/python-eagle-eye-manual-build-publish.yaml",
+      "blob_sha": "a2c7e8fef3909719ad509a8b8a93abf66e98dfbf",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/python-microservices-manual-build-publish.yaml",
+      "blob_sha": "9fb5aee9de455803c507fe01731ef0610716bbd0",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/release-drafter.yaml",
+      "blob_sha": "72d6769c4089846a343411930244e79774a73fe4",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/test-frontend.yml",
+      "blob_sha": "aa32499ddd0e5b726fbee1c12dc5c76ef710b437",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/crowd.dev",
+      "path": ".github/workflows/update-changelog.yaml",
+      "blob_sha": "c36e330a6bd5f3f2d57a95e369f12f2dfd1891dc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/awesome-notebooks",
+      "path": ".github/workflows/ensure_issue_is_linked.yaml",
+      "blob_sha": "58fa2b3acc88e3f8e6f279510cde5c8573b428e3",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/awesome-notebooks",
+      "path": ".github/workflows/generate_readme.yaml",
+      "blob_sha": "625f247d5633e55d3154d87176f1dbbe63e6a6f9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/awesome-notebooks",
+      "path": ".github/workflows/lint_notebooks.yaml",
+      "blob_sha": "6b98c55725c7eafe49de952016ed8cc89d89e5c9",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/awesome-notebooks",
+      "path": ".github/workflows/update_documentation.yaml",
+      "blob_sha": "f08e2f8a1c177c389dcf1f31850abb8219a7d458",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/drivers",
+      "path": ".github/workflows/bump_version.yml",
+      "blob_sha": "fcb7c4eb6e7b4c1cd5b5a13df60dad5944bef179",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/drivers",
+      "path": ".github/workflows/bump_version_dev.yml",
+      "blob_sha": "b240a76a8cd687b37a6dbe67bbcbb8876bb87bcc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/drivers",
+      "path": ".github/workflows/deploy_packages.yml",
+      "blob_sha": "ed1e4b13f2e3f1a86bb01ee1fb05723cf16bfb32",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/drivers",
+      "path": ".github/workflows/pull_request.yml",
+      "blob_sha": "61cd5058f499921a3fc82b8c4a8e9bb63194f5f8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/naas",
+      "path": ".github/workflows/bump_version.yml",
+      "blob_sha": "5249447ba0ff91590fceae82ee922f7f67a52a79",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/naas",
+      "path": ".github/workflows/bump_version_dev.yml",
+      "blob_sha": "77cfe40dd623c82e34853817b3cddb3a115b4642",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/naas",
+      "path": ".github/workflows/codeql-analysis.yml",
+      "blob_sha": "ba9d61da188bab57c53585a7fa125551f2fa81dc",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/naas",
+      "path": ".github/workflows/deploy_docker.yml",
+      "blob_sha": "2cd03c5a191404b068b436f7b18a00ef908f8d0e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/naas",
+      "path": ".github/workflows/deploy_packages.yml",
+      "blob_sha": "55a2747a7b6b9fe5d8aa56e47cdc6c873432f79d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/naas",
+      "path": ".github/workflows/pull_request.yml",
+      "blob_sha": "daa3ecf0b014d5bef0bbfaeb18d8339267c7d9d2",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/fastapi-nano",
+      "path": ".github/workflows/build_push.yml",
+      "blob_sha": "8b023681b3b407570914006bbbb360ee5dea1c9e",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/jitsu",
+      "path": ".github/workflows/backend-ci.yml",
+      "blob_sha": "3957570289787edb1f484a58d5ad5e90cede07bf",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/jitsu",
+      "path": ".github/workflows/frontend-ci.yml",
+      "blob_sha": "026e1972c78400c4afdceac3e8428ef514fe023c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/jitsu",
+      "path": ".github/workflows/issue-states.yml",
+      "blob_sha": "89e382ae57a0a765e5dd8022d9bf9ec2441972a7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/jitsu",
+      "path": ".github/workflows/lerna-ci.yml",
+      "blob_sha": "3ceb4ce3c29c31aa6da41030389df339c2af582a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/evidently",
+      "path": ".github/workflows/main.yml",
+      "blob_sha": "1416d0846a58be8eaaa4c75441e7de6bd00d42f6",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gslides",
+      "path": ".github/workflows/build-docs.yml",
+      "blob_sha": "66423544122a0f89d8babd3a87f7568ee00d92aa",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gslides",
+      "path": ".github/workflows/pypi_publish.yml",
+      "blob_sha": "214e43945cfe88cd9d84533771e01edd97e0021a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/gslides",
+      "path": ".github/workflows/python-app.yml",
+      "blob_sha": "1eb6b98672d8bbafaee83f6d2824bdeb93a78be1",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/rudder-transformer",
+      "path": ".github/workflows/notion-sync.yaml",
+      "blob_sha": "3240ce0ae84a35d7d45180effc174e3cf430c3d6",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/rudder-transformer",
+      "path": ".github/workflows/test.yml",
+      "blob_sha": "3479ff2d667f02d92eed720e8e452bf85607ce68",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/cdtm_appliednlp",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "c65828580609193a958ab1e40d580098870e27c7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/HMLTS",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "c65828580609193a958ab1e40d580098870e27c7",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/PyDMD",
+      "path": ".github/workflows/pypi-publish.yml",
+      "blob_sha": "9fb5c70ab978ed5ca68fc65080018b7beaef0ee2",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/PyDMD",
+      "path": ".github/workflows/sphinx-build.yml",
+      "blob_sha": "c7c981070cb1781cd3faa795b23a20fe383a4e59",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pytorch-forecasting",
+      "path": ".github/workflows/code_quality.yml",
+      "blob_sha": "222ecff7ff76b1c599b0d3a120798bb2843b5ad3",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pytorch-forecasting",
+      "path": ".github/workflows/pypi_release.yml",
+      "blob_sha": "8eadc92eaed730bfdb061c42f57b865cfcc66d32",
+      "zeo_hits": []
+    },
+    {
+      "repo": "rodriveracom/pytorch-forecasting",
+      "path": ".github/workflows/test.yml",
+      "blob_sha": "78a2fe1121375ff788b87acb25a91d0dd332b70b",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/sovereign-agent",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "304975bf57dfd46aa61574fcc6faf7ec00d363b5",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/sovereign-agent",
+      "path": ".github/workflows/publish.yml",
+      "blob_sha": "c3fcd14e12766a0ed5c412ed2798bc087ab1e88f",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/sovereign-agent",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "7c823c94f1ab520ca54754169ee34fbe4224de13",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "# canon: zeo.yml v2.2 (org issue #276; byte-identical adoption mandatory)"
+        },
+        {
+          "line": 2,
+          "text": "name: zeo"
+        },
+        {
+          "line": 12,
+          "text": "  group: zeo-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+        },
+        {
+          "line": 16,
+          "text": "  zeo:"
+        },
+        {
+          "line": 17,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 41,
+          "text": "      - name: Install zero-employee (zeo) \u2014 PINNED"
+        },
+        {
+          "line": 42,
+          "text": "        run: uv tool install 'zero-employee==0.12.0'"
+        },
+        {
+          "line": 47,
+          "text": "            uv tool run --from 'zero-employee==0.12.0' zeo --commit-check-corpus"
+        },
+        {
+          "line": 49,
+          "text": "            echo \"Not a zeo corpus root; corpus check not applicable.\""
+        },
+        {
+          "line": 71,
+          "text": "            uv tool run --from 'zero-employee==0.12.0' zeo --commit-check \"$f\" || FAILED=1"
+        },
+        {
+          "line": 92,
+          "text": "  zeo-certify:"
+        },
+        {
+          "line": 93,
+          "text": "    name: zeo-certify"
+        }
+      ]
+    },
+    {
+      "repo": "profrodai/sovereign-agent-resources",
+      "path": ".github/workflows/validate.yml",
+      "blob_sha": "4aae4b20f4fcbb7f77511584d158e6818442e0f3",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/sovereign-agent-resources",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "d027089351f6132cce5a72bfbeee0489e98b6009",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 11,
+          "text": "  group: zeo-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}"
+        },
+        {
+          "line": 15,
+          "text": "  zeo:"
+        },
+        {
+          "line": 16,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 40,
+          "text": "      - name: Install zero-employee (zeo) \u2014 PINNED"
+        },
+        {
+          "line": 41,
+          "text": "        run: uv tool install 'zero-employee==0.12.0'"
+        },
+        {
+          "line": 46,
+          "text": "            uv tool run --from 'zero-employee==0.12.0' zeo --commit-check-corpus"
+        },
+        {
+          "line": 48,
+          "text": "            echo \"Not a zeo corpus root; corpus check not applicable.\""
+        },
+        {
+          "line": 70,
+          "text": "            uv tool run --from 'zero-employee==0.12.0' zeo --commit-check \"$f\" || FAILED=1"
+        },
+        {
+          "line": 91,
+          "text": "  zeo-certify:"
+        },
+        {
+          "line": 92,
+          "text": "    name: zeo-certify"
+        }
+      ]
+    },
+    {
+      "repo": "profrodai/zeocore",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "dd5000ccd58da2d464353289f8859fde91c091b2",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/zeocore",
+      "path": ".github/workflows/docs.yml",
+      "blob_sha": "670205b8c87f8e61ff4803c5fd23cebb9aff00d3",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/zeocore",
+      "path": ".github/workflows/publish.yml",
+      "blob_sha": "a158736350d01e041577b59d425204eb72316528",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/zeocore",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "476dd04cb7be69720be313645353606e9aef9834",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 9,
+          "text": "  zeo:"
+        },
+        {
+          "line": 10,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 24,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 25,
+          "text": "        run: uv tool install zero-employee"
+        },
+        {
+          "line": 30,
+          "text": "            uv tool run --from zero-employee zeo --commit-check-corpus"
+        },
+        {
+          "line": 32,
+          "text": "            echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\""
+        },
+        {
+          "line": 73,
+          "text": "            if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then"
+        },
+        {
+          "line": 80,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "profrodai/zeocreator",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "a80ffb14909cdec5fce93833b6604495f03b82df",
+      "zeo_hits": [
+        {
+          "line": 49,
+          "text": "          \"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" doctor --json"
+        },
+        {
+          "line": 50,
+          "text": "          \"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" contracts list --json"
+        },
+        {
+          "line": 51,
+          "text": "          \"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" contract-schema --name=content-brief --version=1"
+        },
+        {
+          "line": 52,
+          "text": "          \"$GITHUB_WORKSPACE/.wheel-smoke/bin/zeo-creator\" contracts export --output=\"$smoke_dir/schemas\""
+        }
+      ]
+    },
+    {
+      "repo": "profrodai/zeocreator",
+      "path": ".github/workflows/docs.yml",
+      "blob_sha": "1797aceccbb4bc36d9e19777ce7b07d46c6ee444",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/zeocreator",
+      "path": ".github/workflows/publish.yml",
+      "blob_sha": "ff2bf05128b377088c013a48c00aa479cf56025e",
+      "zeo_hits": [
+        {
+          "line": 68,
+          "text": "          \"$RUNNER_TEMP/creator-wheel/bin/zeo-creator\" doctor --json"
+        }
+      ]
+    },
+    {
+      "repo": "profrodai/profrodai-resources",
+      "path": ".github/workflows/trusted-provenance.yml",
+      "blob_sha": "dbcfbdeb6659ce0e27f17f0f6af92156bf94be18",
+      "zeo_hits": []
+    },
+    {
+      "repo": "profrodai/profrodai-resources",
+      "path": ".github/workflows/verify.yml",
+      "blob_sha": "a4d490ce2a015666a145e8bcdbf3de16639ab641",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/ffmpeg-zeo",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "7adaee6ec38a8d3aa8193ed03109f63928503325",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/ffmpeg-zeo",
+      "path": ".github/workflows/publish.yml",
+      "blob_sha": "f2cc6f48414615eec872dabb9c271ac6961f8e94",
+      "zeo_hits": [
+        {
+          "line": 72,
+          "text": "          .release-venv/bin/ffmpeg-zeo version"
+        },
+        {
+          "line": 90,
+          "text": "      url: https://test.pypi.org/p/ffmpeg-zeo"
+        },
+        {
+          "line": 114,
+          "text": "      url: https://pypi.org/p/ffmpeg-zeo"
+        }
+      ]
+    },
+    {
+      "repo": "zeroemployeeorg/ffmpeg-zeo",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "476dd04cb7be69720be313645353606e9aef9834",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 9,
+          "text": "  zeo:"
+        },
+        {
+          "line": 10,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 24,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 25,
+          "text": "        run: uv tool install zero-employee"
+        },
+        {
+          "line": 30,
+          "text": "            uv tool run --from zero-employee zeo --commit-check-corpus"
+        },
+        {
+          "line": 32,
+          "text": "            echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\""
+        },
+        {
+          "line": 73,
+          "text": "            if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then"
+        },
+        {
+          "line": 80,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "zeroemployeeorg/homework-pub-booking",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "14820a9467e4036179e89ff6649769c087df7f61",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/homework-pub-booking",
+      "path": ".github/workflows/grade.yml",
+      "blob_sha": "79779e51bb4711348ce0e6460bd6b3921a8ebf5d",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/homework-pub-booking",
+      "path": ".github/workflows/zeo.yml",
+      "blob_sha": "476dd04cb7be69720be313645353606e9aef9834",
+      "zeo_hits": [
+        {
+          "line": 1,
+          "text": "name: zeo"
+        },
+        {
+          "line": 9,
+          "text": "  zeo:"
+        },
+        {
+          "line": 10,
+          "text": "    name: zeo"
+        },
+        {
+          "line": 24,
+          "text": "      - name: Install zero-employee (zeo)"
+        },
+        {
+          "line": 25,
+          "text": "        run: uv tool install zero-employee"
+        },
+        {
+          "line": 30,
+          "text": "            uv tool run --from zero-employee zeo --commit-check-corpus"
+        },
+        {
+          "line": 32,
+          "text": "            echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\""
+        },
+        {
+          "line": 73,
+          "text": "            if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then"
+        },
+        {
+          "line": 80,
+          "text": "            echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2"
+        }
+      ]
+    },
+    {
+      "repo": "zeroemployeeorg/quackvideo",
+      "path": ".github/workflows/verify.yml",
+      "blob_sha": "642ffeb6eba36dbd2179881fabc180820e5e5ac3",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/sovereign-agent-private",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "e3bb1e409fd5f28bad48871d28f8a5927c2526cd",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/sovereign-agent-private",
+      "path": ".github/workflows/publish.yml",
+      "blob_sha": "12b9bfd063510d6b0420bb33b7fb7770b439981a",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/heist",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "ac7bccca622f219b2b9cbc7d496e2ccd089bdee8",
+      "zeo_hits": []
+    },
+    {
+      "repo": "zeroemployeeorg/heist",
+      "path": ".github/workflows/lint.yml",
+      "blob_sha": "59002e8245c18dc1f74d5db80bace62f1f8d831c",
+      "zeo_hits": []
+    },
+    {
+      "repo": "ducktyper-ai/tldw",
+      "path": ".github/workflows/claude.yml",
+      "blob_sha": "ae36c007f36934936df72862cfa10b577d692f54",
+      "zeo_hits": []
+    },
+    {
+      "repo": "ducktyper-ai/tldw",
+      "path": ".github/workflows/cleanup-supabase-branch.yml",
+      "blob_sha": "602090a432758608f8a06467206d69b49cc04e65",
+      "zeo_hits": []
+    },
+    {
+      "repo": "ducktyper-ai/ffmpeg-python3",
+      "path": ".github/workflows/ci.yml",
+      "blob_sha": "90ae317cbb607c220d965d9b1e39283a2ea492e8",
+      "zeo_hits": []
+    }
+  ]
+}

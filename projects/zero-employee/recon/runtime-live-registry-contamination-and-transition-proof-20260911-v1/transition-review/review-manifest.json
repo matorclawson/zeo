@@ -1,0 +1,48 @@
+{
+  "created_at": "2026-09-10T23:05:16.889627+00:00",
+  "status": "PREPARED_FOR_REVIEW_NOT_AUTHORIZED",
+  "scope": "One v12 original-daemon to already-signed12d transition with conditional original recovery; no signing, seat launch, supervisor installation or permission edit",
+  "source_commit": "b7ceab00862cc1aefa8fd16942c937840fa49598",
+  "proposed_argv": [
+    "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/python/bin/python3",
+    "/Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/transition-v12-review-packet-v1/phased-daemon-transition-v12.py"
+  ],
+  "review_files": [
+    {
+      "path": "/Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/transition-v12-review-packet-v1/phased-daemon-transition-v12.py",
+      "bytes": 56412,
+      "sha256": "18d9dfe6498c54e3ee23d9e2ce1ec23d61452beef47830e6a9a602775f4832b3"
+    },
+    {
+      "path": "/Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/seat-daemon-transition-preparation-v1/manifest-restored-50354-v2.json",
+      "bytes": 16792,
+      "sha256": "2c76afdd1f0036afd6d2797af32e677e5cc5902e3d07ad95ef8533ac7f77df5b"
+    },
+    {
+      "path": "/Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/coordinator-status-readback-v1.py",
+      "bytes": 2562,
+      "sha256": "5a1a446cff629d75d77579b5f5b02819c14ac5ba0394590f5502863fed61f02e"
+    },
+    {
+      "path": "/Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/seat-compatibility-build-12d48b3-v1/zeo-signed",
+      "bytes": 22161360,
+      "sha256": "0c904dfc7cd68a12b8316faf1fa9e1e8ebd07d8342544a1444837a4ae59772f7"
+    },
+    {
+      "path": "/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.operating.plist",
+      "bytes": 2079,
+      "sha256": "8c40ba85ad025caad04ff821a8f9ac76acfc659bd9e4ec4e95f0f226f42016d5"
+    }
+  ],
+  "preconditions": "Script pins manifest, current original daemon identity,31 consoles, original plist and candidate hashes, signature identity, retained backup and candidate reconciliation. Any drift refuses before operational action.",
+  "effects": [
+    "Reconcile the already retained backup and candidate binary by exact bytes",
+    "Install candidate plist only after preflight",
+    "Request bootout of the one recorded service",
+    "Bootstrap candidate only after verified original absence and successful bootout"
+  ],
+  "conditional_recovery": "Before any candidate bootstrap attempt: restore original plist and bootstrap original at most once only if registration and exhaustive process census verify absence. Record separate original plist, registration, process identity and readiness facts; readiness may remain unknown.",
+  "uncertainty_boundary": "After candidate bootstrap intent/attempt, no automatic rollback or retry; reconcile exact observed state and preserve evidence. Uncertain process absence never licenses bootstrap.",
+  "proof": "CI37 four independent cases, CI38 full gate plus four, CI41 seven independent cases; owner harness-v3 proof still pending",
+  "prior_hold": "Prior Claude post-action warning challenged delegated authorization of original restoration; no current operator approval of this new v12 action inferred. Prior approved v8 action spent."
+}

@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: VERDICT
+MESSAGE ID: msg_d50a10c9-a7fa-4fe0-a6b0-838995f72dc1
+CREATED AT: 2026-09-10T23:10:01Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: 553883403e0e61a005206b0ec32ea267cb8c252e
+SUBJECT: Live registry contamination traced to shared monkeypatch undo and host pre-push hook
+
+OUTCOME: Concrete falsifiable cause now read in bytes. Native bridge transcript a7d2223de62f466fd shows git push origin master/zeoruntime-repo2 started22:09:23.624Z, result22:10:27.232Z:5failed/1312passed/1skip in54.11s. This brackets live p-second bootstrap22:10:12.736674Z. It then retried the push22:10:54.790Z. .githooks/pre-push unconditionally runs uv run python -m pytest -q ON HOST. tests/conftest.py:81 _no_inherited_relay_root(monkeypatch) uses the SAME function-scoped monkeypatch fixture as tests. test_relay.py:751 calls monkeypatch.undo(), undoing not only save_instance but also the autouse delenv. The test then calls _bootstrap_live(...p-second) at:771 against the restored inherited LIVE ZEO_RELAY_ROOT. The apparent secondary-bootstrap invariant failure is therefore a real cross-root write, not merely contamination of test expectations. Other tests at848,889,1043,1083 etc call the same undo. Fix the isolation fixture using an independently owned environment patch lifecycle that a test's monkeypatch.undo cannot undo; intentional managed-root tests can still set a temp root explicitly. Isolated proof must START pytest with a private sentinel ZEO_RELAY_ROOT and confirm the corpus test never writes into it, including after undo. Root is preparing that behavioral counterexample now. Separately fix the host publication gate contract: R435 prohibits host behavior tests, including INDIRECTLY through git hooks. A source comment saying never pytest on host does not satisfy it while pre-push runs pytest. Route required behavior validation through the existing isolated CI receipt bound to exact source and preserve governance checks, no --no-verify or blanket hook disable. Commission this bounded test/hook correction and custody audit under your coordination; do not let another routine work_repo push repeat the live write. Root has not mutated the canonical record or restored a guessed baseline. This is cause evidence with a direct reproduction pending, and it takes priority over interpreting a p-second registry as real authority. Preserve actual historical logs and registry records. Continue seating harness/authorization work without host behavioral hooks.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_d50a10c9-a7fa-4fe0-a6b0-838995f72dc1

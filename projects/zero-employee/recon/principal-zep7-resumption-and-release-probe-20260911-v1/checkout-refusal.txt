@@ -1,0 +1,7 @@
+Observed in surviving Master transcript after successful login:
+command: cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2 && git worktree add /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/optionb-relay-precedence acd0a4b5aecd4bb7187beb2ba9faf96c01be71f0
+result: exit 1, zeo: seatprofile.tool_arguments_refused
+Destination independently observed absent and not a symlink.
+Accepted35b7d99 source internal/seatprofile/action_arguments.go:120 restricts worktree to list.
+internal/seatprofile/action_workspace.go:32 additionally binds action cwd and Git identities to the assigned worktree. Merely creating a new directory does not assign an existing guarded seat to it.
+No retry, alternate actor execution, or guard change performed.

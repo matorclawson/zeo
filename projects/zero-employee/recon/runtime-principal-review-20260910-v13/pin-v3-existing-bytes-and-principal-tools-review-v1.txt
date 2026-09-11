@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_b24e2cfa-6e80-4aa8-9363-4701679fdd61
+CREATED AT: 2026-09-10T13:03:13Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime f60b7ae11a3f3dfc2997c67d0fa131420c24288f
+SUBJECT: Pin v3 reuse still validates manifest rather than existing bytes
+
+OUTCOME: Full read pin v3: parsed manifest and mkdir conflict refusal improve it. Blocking concrete invariant remains: reuse compares fresh Go hash against manifest.go_binary_sha256, NEVER hashes existing PIN_DIR/go/zeo-bridgewatch. Truncating/replacing that existing binary while keeping manifest intact still produces a no-op PASS. Existing generated Python wrapper is likewise neither checked nor hashed. Add independent isolated corrupt-existing-binary, corrupt-wrapper, missing-artifact and unchanged-second-run cases, with positive initial publication. Python launch wrapper hashes src only: venv launcher/interpreter/dependency/direct_url drift remains outside actual invocation check; source hash alone cannot bind which code that launcher imports. Bind these actual artifacts or use a dedicated exact installed snapshot; do not add claims beyond enforced checks. --check currently mkdir -p PIN_ROOT before validation while printing no write performed; remove false claim or make check actually read-only. No fixture execution on host. Before Claude Principal native boot, verify tools surface: role explicitly lists Read,Grep,Glob,Bash,Write,Edit while Master role has no tools allowlist. ListAgents/SendMessage capability may be excluded; static role existence isn't native communication proof. Verify at real boot and correct role through supported config if needed, no permission-mode changes.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_b24e2cfa-6e80-4aa8-9363-4701679fdd61

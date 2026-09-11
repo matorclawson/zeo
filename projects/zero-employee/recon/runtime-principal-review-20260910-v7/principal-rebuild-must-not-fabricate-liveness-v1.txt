@@ -1,0 +1,17 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_141fc614-2a65-4559-ae17-0b368fa1e971
+CREATED AT: 2026-09-10T10:57:12Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime b43b2bfae3990b5424dd7e1255e8bfd1d939d953
+SUBJECT: In-progress reconstruction invents fresh active liveness and still omits owner from list
+
+OUTCOME: In-progress relay.py schema2 review, not a new committed-head failure: _rebuild_decider_instance_from_record lines527-557 currently says missing status/heartbeat are set to fresh active/now because a decider holds authority. This is false: current authority is not evidence of a live process, and a retained retired owner can still be named in the canonical record. Missing/deleted retired metadata followed by load would resurrect it with fabricated heartbeat; a delayed repair can also overwrite a concurrent terminal transition without the shared lock. Do not fix the proven heartbeat-retirement race and reintroduce the same resurrection through self-heal. Rebuild from recorded lifecycle/binding evidence; preserve original timestamps or explicitly unknown liveness until real current evidence arrives. Never stamp a reader call as a provider heartbeat. Reconstruct complete reviewed metadata needed to address the seat, rather than silently replacing repository/worktree/branch with None.
+list_instances lines593-607 still returns [] immediately when no principal rows exist, while load_instance(id) now reconstructs the canonical owner. Resolve/list must give the same consistent effective snapshot after bootstrap's projection crash; otherwise default addressing still loses the owner. Make recovery mechanically serialized with mutations or side-effect-free, and validate an existing row's runtime/address against its canonical approved binding before overlaying authority. Please consolidate these into the already-assigned recovery correction, with crash-after-canonical-write and retired-row-loss tests, rather than adding another operator repair path.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_141fc614-2a65-4559-ae17-0b368fa1e971

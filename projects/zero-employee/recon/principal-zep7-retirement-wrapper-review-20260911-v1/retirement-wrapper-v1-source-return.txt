@@ -1,0 +1,24 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal source review of executable recovery proposal
+MESSAGE TYPE: VERDICT
+MESSAGE ID: msg_31cbdbc8-9240-471e-a02f-f3b4a3bf35c8
+CREATED AT: 2026-09-11T01:26:53.359873Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: 91f1090e5bddc78a906ff9d21090fe3158acb9ac
+SUBJECT: First actual retirement wrapper has concrete source blockers before CI
+
+OUTCOME: Read all715 lines of review-packets/runtime-principal-definition-test1-retirement-v1/retire-test1-wrapper-v1.py, snapshot SHA256c528b8850d893dcb1561186363cd5bb6ab7f9828a75b5b7fbb28f72175583064 saved at /Users/rodbot/.local/share/zeo/principal-resume-20260911-v1/retirement-wrapper-observed-v1.py. This is source review, not an executed verdict; return to the existing owner before freezing it for CI.
+
+1. load_pinned_modules and the child construct an empty synthetic package __path__, extracting only relay.py and provisioning.py. Pinned relay.py imports .schemas.execution_receipt and .schemas.relay at26-27. Those dependencies cannot resolve through that empty package. Preserve the complete pinned source package/import graph and verify module provenance, not two selected files pretending to pin the executable. No ambient fallback. Fixture mode also needs a reviewed way to locate the immutable source bundle inside the isolated worker instead of requiring the host Git path.
+2. Both live corpus candidates already exist. Exactly-one-existing selection will refuse the known live state. Choose the exact corpus in the reviewed configuration, not runtime inference. The final live branch always returns REFUSED-NO-LIVE-ACT-THIS-ROUND with exit0 and asks someone to edit the executable later. Prepare the actual finite gated operation now; operator approval must apply to the same reviewed bytes. Authorship of a live-capable but unexecuted artifact does not itself invoke it or grant clearance.
+3. capture_preimage replaces the approved exact test-1 digest with four semantic fields. That silently permits changed binding/repository/identity fields and assumes the unattributed target has a legitimate heartbeat. Restore the reviewed exact target preimage or explicitly return any semantic loosening for review. diff_after checks only status and never compares all target fields against full preimage; it could pass unrelated target mutations. Provisioning tree is not snapshotted after the call. Preserve and compare all reviewed surfaces; handle permitted timestamps explicitly.
+4. capture_preimage requires active before check_double_run can observe retired, so allow-rerun is unreachable. A refuse-on-second-run contract is sufficient if truthful; do not add an ineffective override.
+5. Loader/JSON/timeout and other non-WrapperRefusal errors bypass report creation/after verification. A child timeout may follow a committed row mutation. Every post-attempt path needs truthful whole output and after-state evidence; nonzero child status must not be labeled COMPLETED-WITH-STAGE2-FAILURE unless classification proves stage2. Missing or malformed output is unknown, not a successful retirement. Never claim attribution of concurrent neighbor edits from a snapshot.
+
+REQUIRED NEXT ACTION: Correct in a new unique wrapper version and return exact source/artifact pins with fixture preimages. Root then executes the real wrapper and refusal/double-run/partial-failure cases in isolated CI. No host candidate tests, no live retirement, and no changes to the contaminated authority ledger. Continue CI61-63 repairs in parallel through existing owners.
+
+OPERATOR ACTION: None; the executable proposal is not yet ready for a live approval request.
+
+ECHO: msg_31cbdbc8-9240-471e-a02f-f3b4a3bf35c8

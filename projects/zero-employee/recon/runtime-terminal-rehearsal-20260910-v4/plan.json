@@ -1,0 +1,21 @@
+{
+  "schema": "zeo.ci-plan/v1",
+  "id": "runtime-terminal-rehearsal-v4",
+  "repository": "rodriveracom/zero-employee",
+  "repository_path": "/Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/candidate-60af52e",
+  "check_name": "ci/zeo/runtime-fleet-review",
+  "colima": {
+    "path": "/Users/rodbot/.local/share/zeo/operating-proof-20260909/bin/colima",
+    "sha256": "55278419bd4288e4ab11eb30be13f5e655f3886c0979b68e435df910dbc9bbdf"
+  },
+  "profile": "zeoci",
+  "worker_binary": ".local/bin/woodpecker-cli",
+  "worker_sha256": "576052efdfe4d6d1effa1f113892eebfdcbf2de558a610012d7c406c73b93ab6",
+  "image": "sha256:93d0d69b1ca8d0aaca00014f76c4b721b503b50e17ca674bfaa5ce27fadcdd64",
+  "commands": [
+    "uv sync --frozen --group dev",
+    "go build -o /tmp/zeo-terminal-candidate ./cmd/zeo",
+    "ZEO_RUN_CONSOLE_TEST=1 ZEO_TEST_CANDIDATE_BINARY=/tmp/zeo-terminal-candidate ZEO_TEST_TMUX=/usr/bin/tmux ZEO_TEST_PYTHON_SRC=/woodpecker/src/src ZEO_TEST_EXPECTED_SHA=60af52e50dcc45a3843cfa6cb67f6c2af3608674 PATH=/woodpecker/src/.venv/bin:$PATH go test ./internal/service -run \"TestLiveSeatReplacementThroughActualProjectPath|TestLiveManagedEndpointRestoreCallIsPinnedAndDeterministic\" -count=1 -v"
+  ],
+  "timeout_seconds": 3600
+}

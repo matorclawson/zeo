@@ -1,0 +1,103 @@
+Note: switching to 'f60b7ae11a3f3dfc2997c67d0fa131420c24288f'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "f60b7ae11a3f3dfc2997c67d0fa131420c24288f"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading ruff (10.5MiB)
+[verification:L10:0s] Downloading pydantic-core (1.9MiB)
+[verification:L11:0s] Downloading pygments (1.2MiB)
+[verification:L12:0s] Downloading tiktoken (1.1MiB)
+[verification:L13:1s]  Downloaded tiktoken
+[verification:L14:1s]  Downloaded pygments
+[verification:L15:1s]  Downloaded pydantic-core
+[verification:L16:2s]  Downloaded ruff
+[verification:L17:2s]       Built zero-employee @ file:///woodpecker/src
+[verification:L18:2s] Prepared 28 packages in 2.35s
+[verification:L19:2s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:2s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:2s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:2s] Installed 28 packages in 26ms
+[verification:L23:2s]  + annotated-doc==0.0.5
+[verification:L24:2s]  + annotated-types==0.8.0
+[verification:L25:2s]  + certifi==2026.7.22
+[verification:L26:2s]  + charset-normalizer==3.4.9
+[verification:L27:2s]  + coverage==7.15.4
+[verification:L28:2s]  + idna==3.18
+[verification:L29:2s]  + iniconfig==2.3.0
+[verification:L30:2s]  + markdown-it-py==4.2.0
+[verification:L31:2s]  + mdurl==0.1.2
+[verification:L32:2s]  + packaging==26.2
+[verification:L33:2s]  + pluggy==1.6.0
+[verification:L34:2s]  + pydantic==2.13.4
+[verification:L35:2s]  + pydantic-core==2.46.4
+[verification:L36:2s]  + pygments==2.20.0
+[verification:L37:2s]  + pytest==9.1.1
+[verification:L38:2s]  + pytest-cov==7.1.0
+[verification:L39:2s]  + pyyaml==6.0.3
+[verification:L40:2s]  + regex==2026.7.19
+[verification:L41:2s]  + requests==2.34.2
+[verification:L42:2s]  + rich==15.0.0
+[verification:L43:2s]  + ruff==0.16.2
+[verification:L44:2s]  + shellingham==1.5.4
+[verification:L45:2s]  + tiktoken==0.13.0
+[verification:L46:2s]  + typer==0.27.1
+[verification:L47:2s]  + typing-extensions==4.16.0
+[verification:L48:2s]  + typing-inspection==0.4.2
+[verification:L49:2s]  + urllib3==2.7.0
+[verification:L50:2s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:2s] + make verify
+[verification:L52:2s] project registry valid
+[verification:L53:2s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L54:2s]   zeo-app: PLANNED (verify-app)
+[verification:L55:2s] [34mRunning Python doctrine gate...(B[m
+[verification:L56:2s] 
+[verification:L57:2s] [34m[1/6] format-check(B[m
+[verification:L58:2s] [34mChecking formatting with ruff...(B[m
+[verification:L59:2s] 174 files already formatted
+[verification:L60:2s] 
+[verification:L61:2s] [34m[2/6] lint(B[m
+[verification:L62:2s] [34mRunning ruff linter...(B[m
+[verification:L63:2s] All checks passed!
+[verification:L64:2s] 
+[verification:L65:2s] [34m[3/6] release-fragment(B[m
+[verification:L66:2s] release-fragment: minor covers 12 public path(s)
+[verification:L67:2s] 
+[verification:L68:2s] [34m[4/6] test(B[m
+[verification:L69:2s] [34mRunning pytest suite via uv...(B[m
+[verification:L70:5s] ........................................................................ [  5%]
+[verification:L71:5s] ........................................................................ [ 11%]
+[verification:L72:8s] ........................................................................ [ 16%]
+[verification:L73:11s] ........................................................................ [ 22%]
+[verification:L74:12s] .............................s.......................................... [ 28%]
+[verification:L75:14s] ........................................................................ [ 33%]
+[verification:L76:14s] ........................................................................ [ 39%]
+[verification:L77:14s] ........................................................................ [ 45%]
+[verification:L78:14s] ........................................................................ [ 50%]
+[verification:L79:15s] ........................................................................ [ 56%]
+[verification:L80:555s] make[1]: *** [Makefile:318: test] Error 143
+[verification:L81:555s] make: *** [Makefile:184: verify-python] Error 2
+[verification:L82:555s] ..............uuid=01M25PDS4MVDT47VQQ85REPWD5: exit code 2
+
+{"level":"fatal","error":"uuid=01M25PDS4MVDT47VQQ85REPWD5: exit code 2","time":"2026-09-10T14:08:47+01:00","message":"error running cli"}

@@ -1,0 +1,118 @@
+Note: switching to 'e70be185dc95543715b4b6a9fd531f2de95d5ed8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "e70be185dc95543715b4b6a9fd531f2de95d5ed8"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + git config --global --add safe.directory /woodpecker/src/.git
+[verification:L6:0s] + uv sync --frozen --group dev
+[verification:L7:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L8:0s] Creating virtual environment at: .venv
+[verification:L9:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L10:0s] Downloading pygments (1.2MiB)
+[verification:L11:0s] Downloading tiktoken (1.1MiB)
+[verification:L12:0s] Downloading pydantic-core (1.9MiB)
+[verification:L13:0s] Downloading ruff (10.5MiB)
+[verification:L14:1s]       Built zero-employee @ file:///woodpecker/src
+[verification:L15:1s]  Downloaded tiktoken
+[verification:L16:1s]  Downloaded pygments
+[verification:L17:2s]  Downloaded pydantic-core
+[verification:L18:4s]  Downloaded ruff
+[verification:L19:4s] Prepared 28 packages in 4.22s
+[verification:L20:4s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L21:4s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L22:4s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L23:4s] Installed 28 packages in 19ms
+[verification:L24:4s]  + annotated-doc==0.0.5
+[verification:L25:4s]  + annotated-types==0.8.0
+[verification:L26:4s]  + certifi==2026.7.22
+[verification:L27:4s]  + charset-normalizer==3.4.9
+[verification:L28:4s]  + coverage==7.15.4
+[verification:L29:4s]  + idna==3.18
+[verification:L30:4s]  + iniconfig==2.3.0
+[verification:L31:4s]  + markdown-it-py==4.2.0
+[verification:L32:4s]  + mdurl==0.1.2
+[verification:L33:4s]  + packaging==26.2
+[verification:L34:4s]  + pluggy==1.6.0
+[verification:L35:4s]  + pydantic==2.13.4
+[verification:L36:4s]  + pydantic-core==2.46.4
+[verification:L37:4s]  + pygments==2.20.0
+[verification:L38:4s]  + pytest==9.1.1
+[verification:L39:4s]  + pytest-cov==7.1.0
+[verification:L40:4s]  + pyyaml==6.0.3
+[verification:L41:4s]  + regex==2026.7.19
+[verification:L42:4s]  + requests==2.34.2
+[verification:L43:4s]  + rich==15.0.0
+[verification:L44:4s]  + ruff==0.16.2
+[verification:L45:4s]  + shellingham==1.5.4
+[verification:L46:4s]  + tiktoken==0.13.0
+[verification:L47:4s]  + typer==0.27.1
+[verification:L48:4s]  + typing-extensions==4.16.0
+[verification:L49:4s]  + typing-inspection==0.4.2
+[verification:L50:4s]  + urllib3==2.7.0
+[verification:L51:4s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L52:4s] + python3 -c "import base64;open('/tmp/provisioner-review-v1.py','wb').write(base64.b64decode('IiIiSW5kZXBlbmRlbnQgcHJvdmlzaW9uZXIgcmV2aWV3OyBleGVjdXRlIG9ubHkgaW4gaXNvbGF0ZWQgQ0kuClRoZSBHaXQgY2xvbmUgdHJhbnNwb3J0IGlzIGEgZml4dHVyZSBtYXBwaW5nIG9mIHRoZSBwaW5uZWQgSFRUUFMgcmVwb3NpdG9yeSB0bwp0aGUgdmVyaWZpZWQgQ0kgY2hlY2tvdXQuIFJlYWwgZ2l0IGNoZWNrb3V0LCB1diBzeW5jLCBlbnZpcm9ubWVudCBhbmQgQ0xJIHJ1bi4KVGhpcyBkb2VzIG5vdCBjZXJ0aWZ5IG5ldHdvcmsgYXV0aGVudGljYXRpb24gb3IgbWFjT1Mgc2VydmljZSBpbnN0YWxsYXRpb24uCiIiIgppbXBvcnQganNvbiwgb3MsIHBhdGhsaWIsIHNodXRpbCwgc3VicHJvY2Vzcywgc3lzLCB0ZW1wZmlsZSwgdHJhY2ViYWNrClNPVVJDRT1wYXRobGliLlBhdGguY3dkKCkKU0NSSVBUPVNPVVJDRS8ib3BzL2JyaWRnZS13YXRjaC1zdXBlcnZpc29yIi9zeXMuYXJndlsxXQpSRUFMX0dJVD1zaHV0aWwud2hpY2goImdpdCIpCkhFQUQ9c3VicHJvY2Vzcy5jaGVja19vdXRwdXQoW1JFQUxfR0lULCJyZXYtcGFyc2UiLCJIRUFEIl0sdGV4dD1UcnVlKS5zdHJpcCgpClBJTk5FRD0iaHR0cHM6Ly9naXRodWIuY29tL3JvZHJpdmVyYWNvbS96ZXJvLWVtcGxveWVlLmdpdCIKZGVmIGZpeHR1cmUoKToKICAgIGJhc2U9cGF0aGxpYi5QYXRoKHRlbXBmaWxlLm1rZHRlbXAocHJlZml4PSJwcm92aXNpb24tcmV2aWV3LSIpKQogICAgcmVmZXJlbmNlPWJhc2UvInJlZmVyZW5jZSI7IHJlZmVyZW5jZS5ta2RpcigpCiAgICBzdWJwcm9jZXNzLnJ1bihbUkVBTF9HSVQsImluaXQiLCItcSIsc3RyKHJlZmVyZW5jZSldLGNoZWNrPVRydWUpCiAgICBzdWJwcm9jZXNzLnJ1bihbUkVBTF9HSVQsIi1DIixzdHIocmVmZXJlbmNlKSwicmVtb3RlIiwiYWRkIiwib3JpZ2luIixQSU5ORURdLGNoZWNrPVRydWUpCiAgICBiaW5kaXI9YmFzZS8iYmluIjtiaW5kaXIubWtkaXIoKQogICAgd3JhcHBlcj1iaW5kaXIvImdpdCIKICAgIHdyYXBwZXIud3JpdGVfdGV4dCgiIyEiK3N5cy5leGVjdXRhYmxlKyJcbiIrIiIiCmltcG9ydCBvcyxzeXMKYXJncz1zeXMuYXJndlsxOl0KaWYgYXJncyBhbmQgYXJnc1swXT09J2Nsb25lJzoKICAgIGFzc2VydCBhcmdzPT1bJ2Nsb25lJywnLS1xdWlldCcsb3MuZW52aXJvblsnRklYVFVSRV9QSU5ORUQnXSxhcmdzWy0xXV0sYXJncwogICAgYXJncz1bJ2Nsb25lJywnLS1xdWlldCcsJy0tbm8tbG9jYWwnLG9zLmVudmlyb25bJ0ZJWFRVUkVfU09VUkNFJ10sYXJnc1stMV1dCm9zLmV4ZWN2KG9zLmVudmlyb25bJ0ZJWFRVUkVfUkVBTF9HSVQnXSxbb3MuZW52aXJvblsnRklYVFVSRV9SRUFMX0dJVCddXSthcmdzKQoiIiIpCiAgICB3cmFwcGVyLmNobW9kKDBvNzAwKQogICAgZW52PWRpY3Qob3MuZW52aXJvbixQQVRIPXN0cihiaW5kaXIpK29zLnBhdGhzZXArb3MuZW52aXJvblsiUEFUSCJdLEZJWFRVUkVfU09VUkNFPXN0cihTT1VSQ0UpLAogICAgICAgICAgICAgRklYVFVSRV9SRUFMX0dJVD1SRUFMX0dJVCxGSVhUVVJFX1BJTk5FRD1QSU5ORUQsVVZfTElOS19NT0RFPSJjb3B5IikKICAgIGVudi5wb3AoIlpFT19SRUxBWV9ST09UIixOb25lKTtlbnYucG9wKCJaRU9fSU5TVEFOQ0VfSUQiLE5vbmUpCiAgICBkZXN0PWJhc2UvImRlZGljYXRlZCIKICAgIGNvbW1hbmQ9WyJiYXNoIixzdHIoU0NSSVBUKSwiLS1yZWZlcmVuY2UtcmVwbyIsc3RyKHJlZmVyZW5jZSksIi0tZXhwZWN0LXNoYSIsSEVBRCwiLS1kZXN0LXJvb3QiLHN0cihkZXN0KSwiLS1hcHBseSJdCiAgICByZXR1cm4gYmFzZSxlbnYsZGVzdCxjb21tYW5kCmRlZiBpbnN0YWxsKCk6CiAgICBiYXNlLGVudixkZXN0LGNvbW1hbmQ9Zml4dHVyZSgpCiAgICByZXN1bHQ9c3VicHJvY2Vzcy5ydW4oY29tbWFuZCxlbnY9ZW52LHRleHQ9VHJ1ZSxjYXB0dXJlX291dHB1dD1UcnVlLHRpbWVvdXQ9MTIwKQogICAgYXNzZXJ0IHJlc3VsdC5yZXR1cm5jb2RlPT0wLChyZXN1bHQucmV0dXJuY29kZSxyZXN1bHQuc3Rkb3V0Wy0zMDAwOl0scmVzdWx0LnN0ZGVyclstMzAwMDpdKQogICAgcmVwb3M9bGlzdChkZXN0Lmdsb2IoIiovcmVwbyIpKQogICAgYXNzZXJ0IGxlbihyZXBvcyk9PTEscmVwcihyZXBvcykKICAgIHJldHVybiBiYXNlLGVudixkZXN0LGNvbW1hbmQscmVwb3NbMF0KZGVmIGluc3RhbGxlZF9lbnRyeXBvaW50X3dvcmtzKCk6CiAgICBiYXNlLGVudixkZXN0LGNvbW1hbmQscmVwbz1pbnN0YWxsKCkKICAgIGVudHJ5PXJlcG8vIi52ZW52L2Jpbi96ZW8iCiAgICByZXN1bHQ9c3VicHJvY2Vzcy5ydW4oW3N0cihlbnRyeSksIi0taGVscCJdLGVudj1lbnYsdGV4dD1UcnVlLGNhcHR1cmVfb3V0cHV0PVRydWUsdGltZW91dD0yMCkKICAgIGFzc2VydCByZXN1bHQucmV0dXJuY29kZT09MCwocmVzdWx0LnJldHVybmNvZGUscmVzdWx0LnN0ZG91dFstMjAwMDpdLHJlc3VsdC5zdGRlcnJbLTIwMDA6XSkKICAgIGFzc2VydCAiVXNhZ2UiIGluIHJlc3VsdC5zdGRvdXQgb3IgInVzYWdlIiBpbiByZXN1bHQuc3Rkb3V0LHJlc3VsdC5zdGRvdXQKICAgIHJldHVybiB7ImVudHJ5cG9pbnQiOnN0cihlbnRyeSksImV4aXRfY29kZSI6cmVzdWx0LnJldHVybmNvZGV9CmRlZiBpbnN0YWxsZWRfaW1wb3J0X3Jlc29sdmVzX2ZpbmFsX3NvdXJjZSgpOgogICAgYmFzZSxlbnYsZGVzdCxjb21tYW5kLHJlcG89aW5zdGFsbCgpCiAgICByZXN1bHQ9c3VicHJvY2Vzcy5ydW4oW3N0cihyZXBvLyIudmVudi9iaW4vcHl0aG9uIiksIi1JIiwiLWMiLAogICAgICAiaW1wb3J0IHplcm9fZW1wbG95ZWU7IHByaW50KHplcm9fZW1wbG95ZWUuX19maWxlX18pIl0sZW52PWVudix0ZXh0PVRydWUsY2FwdHVyZV9vdXRwdXQ9VHJ1ZSx0aW1lb3V0PTIwKQogICAgYXNzZXJ0IHJlc3VsdC5yZXR1cm5jb2RlPT0wLChyZXN1bHQucmV0dXJuY29kZSxyZXN1bHQuc3Rkb3V0LHJlc3VsdC5zdGRlcnIpCiAgICBhY3R1YWw9cGF0aGxpYi5QYXRoKHJlc3VsdC5zdGRvdXQuc3RyaXAoKSkucmVzb2x2ZSgpCiAgICBhc3NlcnQgYWN0dWFsLmlzX3JlbGF0aXZlX3RvKHJlcG8ucmVzb2x2ZSgpKSwoc3RyKGFjdHVhbCksc3RyKHJlcG8pKQogICAgcmV0dXJuIHsic291cmNlIjpzdHIoYWN0dWFsKX0KZGVmIHNlY29uZF9ydW5fcHJlc2VydmVzX3dvcmtpbmdfaW5zdGFsbCgpOgogICAgYmFzZSxlbnYsZGVzdCxjb21tYW5kLHJlcG89aW5zdGFsbCgpCiAgICBiZWZvcmU9KHJlcG8vIi52ZW52L2Jpbi96ZW8iKS5yZWFkX2J5dGVzKCkKICAgIHJlc3VsdD1zdWJwcm9jZXNzLnJ1bihjb21tYW5kLGVudj1lbnYsdGV4dD1UcnVlLGNhcHR1cmVfb3V0cHV0PVRydWUsdGltZW91dD0xMjApCiAgICAjIFJlZnVzZSBvciBpZGVtcG90ZW50IGJvdGggbWVldCBkb2N0cmluZSwgYnV0IG9yaWdpbmFsIGluc3RhbGwgbXVzdCB3b3JrLgogICAgYXNzZXJ0IHJlc3VsdC5yZXR1cm5jb2RlIGluICgwLDEpLChyZXN1bHQucmV0dXJuY29kZSxyZXN1bHQuc3RkZXJyWy0yMDAwOl0pCiAgICBhc3NlcnQgKHJlcG8vIi52ZW52L2Jpbi96ZW8iKS5yZWFkX2J5dGVzKCk9PWJlZm9yZQogICAgcnVuPXN1YnByb2Nlc3MucnVuKFtzdHIocmVwby8iLnZlbnYvYmluL3plbyIpLCItLWhlbHAiXSxlbnY9ZW52LHRleHQ9VHJ1ZSxjYXB0dXJlX291dHB1dD1UcnVlLHRpbWVvdXQ9MjApCiAgICBhc3NlcnQgcnVuLnJldHVybmNvZGU9PTAsKHJ1bi5yZXR1cm5jb2RlLHJ1bi5zdGRlcnJbLTIwMDA6XSkKICAgIHJldHVybiB7InJlcGVhdF9leGl0IjpyZXN1bHQucmV0dXJuY29kZSwicHJlc2VydmVk'))"
+[verification:L53:4s] + python3 -c "import base64;open('/tmp/provisioner-review-v1.py','ab').write(base64.b64decode('X2VudHJ5cG9pbnRfZXhpdCI6cnVuLnJldHVybmNvZGV9CnJlc3VsdHM9W10KZm9yIGNhc2UgaW4gKGluc3RhbGxlZF9lbnRyeXBvaW50X3dvcmtzLGluc3RhbGxlZF9pbXBvcnRfcmVzb2x2ZXNfZmluYWxfc291cmNlLHNlY29uZF9ydW5fcHJlc2VydmVzX3dvcmtpbmdfaW5zdGFsbCk6CiAgICB0cnk6cmVzdWx0cy5hcHBlbmQoeyJjYXNlIjpjYXNlLl9fbmFtZV9fLCJvdXRjb21lIjoiUEFTUyIsImV2aWRlbmNlIjpjYXNlKCl9KQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBleGM6CiAgICAgICAgdHJhY2ViYWNrLnByaW50X2V4YygpO3Jlc3VsdHMuYXBwZW5kKHsiY2FzZSI6Y2FzZS5fX25hbWVfXywib3V0Y29tZSI6IkZBSUwiLCJlcnJvciI6cmVwcihleGMpfSkKICAgIHByaW50KGpzb24uZHVtcHMocmVzdWx0c1stMV0pLGZsdXNoPVRydWUpCnByaW50KGpzb24uZHVtcHMoeyJwcm92aXNpb25lcl9yZXZpZXciOnJlc3VsdHN9KSxmbHVzaD1UcnVlKQpyYWlzZSBTeXN0ZW1FeGl0KGFueSh4WyJvdXRjb21lIl0hPSJQQVNTIiBmb3IgeCBpbiByZXN1bHRzKSkK'))"
+[verification:L54:4s] + python3 -u /tmp/provisioner-review-v1.py provision-dedicated-source-v2.sh
+[verification:L55:4s] Traceback (most recent call last):
+[verification:L56:4s]   File "/tmp/provisioner-review-v1.py", line 68, in <module>
+[verification:L57:4s]     try:results.append({"case":case.__name__,"outcome":"PASS","evidence":case()})
+[verification:L58:4s]                                                                          ^^^^^^
+[verification:L59:4s]   File "/tmp/provisioner-review-v1.py", line 44, in installed_entrypoint_works
+[verification:L60:4s]     result=subprocess.run([str(entry),"--help"],env=env,text=True,capture_output=True,timeout=20)
+[verification:L61:4s]            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[verification:L62:4s]   File "/usr/lib/python3.11/subprocess.py", line 548, in run
+[verification:L63:4s]     with Popen(*popenargs, **kwargs) as process:
+[verification:L64:4s]          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[verification:L65:4s]   File "/usr/lib/python3.11/subprocess.py", line 1024, in __init__
+[verification:L66:4s]     self._execute_child(args, executable, preexec_fn, close_fds,
+[verification:L67:4s]   File "/usr/lib/python3.11/subprocess.py", line 1901, in _execute_child
+[verification:L68:4s]     raise child_exception_type(errno_num, err_msg, err_filename)
+[verification:L69:4s] {"case": "installed_entrypoint_works", "outcome": "FAIL", "error": "FileNotFoundError(2, 'No such file or directory')"}
+[verification:L70:4s] FileNotFoundError: [Errno 2] No such file or directory: '/tmp/provision-review-tuje6mur/dedicated/e70be185/repo/.venv/bin/zeo'
+[verification:L71:5s] Traceback (most recent call last):
+[verification:L72:5s]   File "/tmp/provisioner-review-v1.py", line 68, in <module>
+[verification:L73:5s]     try:results.append({"case":case.__name__,"outcome":"PASS","evidence":case()})
+[verification:L74:5s]                                                                          ^^^^^^
+[verification:L75:5s]   File "/tmp/provisioner-review-v1.py", line 52, in installed_import_resolves_final_source
+[verification:L76:5s]     assert result.returncode==0,(result.returncode,result.stdout,result.stderr)
+[verification:L77:5s]            ^^^^^^^^^^^^^^^^^^^^
+[verification:L78:5s] AssertionError: (1, '', 'Traceback (most recent call last):\n  File "<string>", line 1, in <module>\nModuleNotFoundError: No module named \'zero_employee\'\n')
+[verification:L79:5s] {"case": "installed_import_resolves_final_source", "outcome": "FAIL", "error": "AssertionError((1, '', 'Traceback (most recent call last):\\n  File \"<string>\", line 1, in <module>\\nModuleNotFoundError: No module named \\'zero_employee\\'\\n'))"}
+[verification:L80:6s] Traceback (most recent call last):
+[verification:L81:6s]   File "/tmp/provisioner-review-v1.py", line 68, in <module>
+[verification:L82:6s]     try:results.append({"case":case.__name__,"outcome":"PASS","evidence":case()})
+[verification:L83:6s]                                                                          ^^^^^^
+[verification:L84:6s]   File "/tmp/provisioner-review-v1.py", line 63, in second_run_preserves_working_install
+[verification:L85:6s]     run=subprocess.run([str(repo/".venv/bin/zeo"),"--help"],env=env,text=True,capture_output=True,timeout=20)
+[verification:L86:6s]         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[verification:L87:6s]   File "/usr/lib/python3.11/subprocess.py", line 548, in run
+[verification:L88:6s]     with Popen(*popenargs, **kwargs) as process:
+[verification:L89:6s]          ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+[verification:L90:6s]   File "/usr/lib/python3.11/subprocess.py", line 1024, in __init__
+[verification:L91:6s]     self._execute_child(args, executable, preexec_fn, close_fds,
+[verification:L92:6s]   File "/usr/lib/python3.11/subprocess.py", line 1901, in _execute_child
+[verification:L93:6s]     raise child_exception_type(errno_num, err_msg, err_filename)
+[verification:L94:6s] FileNotFoundError: [Errno 2] No such file or directory: '/tmp/provision-review-f9ckqm8t/dedicated/e70be185/repo/.venv/bin/zeo'
+[verification:L95:6s] {"case": "second_run_preserves_working_install", "outcome": "FAIL", "error": "FileNotFoundError(2, 'No such file or directory')"}
+[verification:L96:6s] {"provisioner_review": [{"case": "installed_entrypoint_works", "outcome": "FAIL", "error": "FileNotFoundError(2, 'No such file or directory')"}, {"case": "installed_import_resolves_final_source", "outcome": "FAIL", "error": "AssertionError((1, '', 'Traceback (most recent call last):\\n  File \"<string>\", line 1, in <module>\\nModuleNotFoundError: No module named \\'zero_employee\\'\\n'))"}, {"case": "second_run_preserves_working_install", "outcome": "FAIL", "error": "FileNotFoundError(2, 'No such file or directory')"}]}
+uuid=01M25SQAR0ZFRWA29ENM17T1BY: exit code 1
+
+{"level":"fatal","error":"uuid=01M25SQAR0ZFRWA29ENM17T1BY: exit code 1","time":"2026-09-10T14:57:16+01:00","message":"error running cli"}

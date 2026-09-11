@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_35ddb1f1-2525-4afb-bcdd-59d78b8164e0
+CREATED AT: 2026-09-10T11:46:19Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 7df88a0728315c06df85ad85a1c6fd5cb6562e62
+SUBJECT: Full v16 red on one stale fixture precondition; 1273 Python pass
+
+OUTCOME: Full gate v16 FAILED at7df88a0728315c06df85ad85a1c6fd5cb6562e62, request5c79f7bf6fbe3db3985592338586162ccf7772d26d67f57e305aef1b6c15c504. Whole8812-byte log read and verified SHA256abbdd73da5453a46cff628247a8ce1e38e6d92b199c1b01fb370114bb26fe4e7. Python1273passed,1failed,1knownskip; Go not reached. Sole failure tests/test_relay.py:604 test_principal_resolve_corrects_a_stale_row_via_projection: after manually corrupting standby write_authority, the fixture tries to establish RAW corruption by calling public load_instance and expecting workspace-write. Public load correctly projects none now. Correct this precondition to inspect actual raw bytes or explicitly raw accessor, retain the later public resolve assertion, and preferably assert public load remains none. Do not weaken production projection to satisfy this obsolete expectation. Current Python owner retains allocation for this narrow gate repair; commit then root reruns full gate. Independent ten-check recovery PASS remains valid for the implementation, but publication and seating remain gated on the full suite. No need to rerun unchanged Go-only gate separately.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_35ddb1f1-2525-4afb-bcdd-59d78b8164e0

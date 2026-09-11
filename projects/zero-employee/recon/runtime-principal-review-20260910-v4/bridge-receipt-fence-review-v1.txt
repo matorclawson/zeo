@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_30d9051b-011e-4358-b714-6ca0bf996d30
+CREATED AT: 2026-09-10T10:19:46Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 60af52e50dcc45a3843cfa6cb67f6c2af3608674
+SUBJECT: Bound-terminal driver must disclose its receipt fence before sending
+
+OUTCOME: Early review of new uncommitted bound_terminal_driver.go: Inject currently calls Transport.Deliver(prompt) then creates ProviderTurnID via MustNewID. RenderControlPrompt requires the receiver to copy PROVIDER RECEIPT FENCE, but this adapter never sends that value; it cannot be acknowledged honestly because it does not exist until AFTER delivery. Allocate a clearly labelled transport dispatch fence before effect, persist/bind it to exact command+recipient attempt, and include the exact expected receipt binding in the message using established driver prompt convention. Never present synthetic ID as provider-issued turn identity. Poll returning nil is honest for current incomplete code, but eventual receipt source must be actually wired before acceptance; CLI must supply registered target resolver/authority source, not fixtures. Do not claim cross-process serialization from Controller.mu (per-process only); actual watcher restart/concurrent-watcher test must prove one dispatcher or fail-closed exclusive ownership. These are review observations while code is still underway, not a request to close the work early. Root fleet proof retry has corrected harness-only quoting then exact trusted scratch Git ownership setup; no runtime proof from failed attempts.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_30d9051b-011e-4358-b714-6ca0bf996d30

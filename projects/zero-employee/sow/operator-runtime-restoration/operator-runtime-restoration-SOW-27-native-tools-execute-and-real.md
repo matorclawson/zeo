@@ -1,0 +1,43 @@
+---
+sow: operator-runtime-restoration
+n: 27
+schema_rev: 17
+project: zero-employee
+status: HELD
+lifecycle: DESIGN-MEMO
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+restaufwand: 4
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: operator-runtime-restoration#22
+branch: master/zeoruntime-repo2
+last_head_work_repo: b86367878b5bae1f60bc495df4e79323db6073f7
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-runtime-recovery-20260907
+work_worktree: /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2
+---
+
+# Native tools execute and real fleet gates expose acceptance blockers
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** HELD
+
+Continues SOW26 and full SOW22. Original mega merge and g5 rotation are complete; fleet migration is not. The fixed inventory remains18active and2archived. A parsed obligation matrix now preserves all35live workflow files and64jobs, including source blob identities, triggers, conditions, matrices, permissions, dependencies, environment, action invocations and run commands. It is an observed contract matrix, not an installed fleet plan or completed translation. Publication/deployment effects remain explicit obligations and are not silently disabled. Nine App repository additions remain pending with the Operator on the separate admin host.
+
+RULING432 at org efa9132d ratifies1GiB per source and8GiB aggregate pending fleet sources, configured and bounded during streaming with explicit fetch timeout. Legacy256MiB remains unchanged. It amends the native cap to min(80GiB, measured post-pull free minus30GiB floor minus8GiB fleet reserve), reconciling both consumers on one disk. Principal read the full ruling before provisioning. The approved exact macOS image pull completed exit0. Post-pull measurement at21:46:20UTC found127366701056bytes free,118.6194839477539GiB, with29716248KiB allocated to the dedicated Tart home. The derived cap is80GiB; Principal conservatively configured80decimalGB,4CPU,12288MiB, and a new random MAC. Actual local VM storage is TART_HOME/vms/zeo-native-template-20260909-v1 with config.json,disk.img,nvram.bin.
+
+The guest booted headless with no audio, clipboard or host directory mounts. The host command received only a small explicit environment and no forge/signing credentials. Actual sw_vers: macOS14.8.7, build23J520; uname arm64; useradminuid501; HOME=/Users/admin; AppleGit2.39.5; CommandLineTools present. Absolute /sbin/mount showed only APFS,devfs,autofs. A first observation failed because bare mount was absent from the guest-agent PATH; the corrected probe exposed an own-guest SSH_AUTH_SOCK variable. A separate actual ssh-add -l reported no identities. No host agent socket or keys were forwarded. These observations were routed to the native stream: explicitly scrub guest-agent environment at execution boundary, use a known PATH and fail-closed absolute mount observation, and retain the inside-script no-credential checks. A failed pipeline must never be interpreted as evidence that no mount exists.
+
+A140840960byte tool-only tar stream matched SHA256b3a024161281feaea9a7d079a669dbf12a085ab45e475633dd6b724570802600 inside the guest before extraction. Both enclosed approved artifacts were independently rehashed. Installed tools executed successfully at21:49:18UTC: Go1.27.0 darwin/arm64 and WoodpeckerCLI3.18.1. Installed WPbinary digest is d3b31b10b5836c7d9d3cfa414e01db1eaeec16c9e6432d048e7b3266967e5571; installed Gobinary digest a19a71df81715c12d9a7e81bab036c12696fec1ddbd4258b48a2131a9080b267. The VM was cleanly stopped at21:52:19UTC, pending final execution-identity/outcome-custody design. It has not run PR code, been sealed as an accepted worker, or produced a native CI receipt.
+
+Principal found a further native integrity defect: the candidate worker and outcome script run as the same guestadmin identity, and actual sudo -n true succeeds. Sentinel files outside the checkout remain writable by that identity; their location is not a security boundary. The source comments claim inaccessible outcome/OS sentinels without a corresponding permission boundary. Initial sealed disk identity does not prove post-execution sentinel custody. The finding is routed to Master and independent Sparring; acceptance needs a corrected trusted-controller/unprivileged-build design or behavioral proof of equivalent custody. No unilateral weakening or native success claim is made.
+
+The first fleet unit was committed and pushed at Runtime54dd7949128b454087a4263958d668dd4fb8bebb under the poor subject test commit. Master recorded that defect and is preserving forward history. Guarded PR creation initially failed. Principal read the accepted workflow parser and found an existing supported propose path: exact --title/--body-file/--base/--head with optional --draft, no --repo because workspace binds the target, and the body must be committed. That repair was routed through the SAME guard; Principal did not repeat a refused effect through another tool/account. The production actor shell remains constrained; its git-fixture restrictions are addressed by intended isolated CI, not by widening authority.
+
+Real full-gate proof1: accepted35b7d99 local-CI mechanism froze a clean separate checkout of54dd794 against35b7d99. Signed request/receipt107c9cac78a08adf9a3d22180fadad1c325b0c702a9953f7999e7053c264e0ac executed uv sync --frozen --group dev and make verify in pinned isolated Woodpecker. Receipt FAILED exit1 after26seconds: public CLI paths lacked a current-diff release fragment. Full log4631bytes SHA2565bbcc432ab02e5309fa508a2da35ae21b47e5d992b069c583c7b4c5c74ef4af9. CLI transport exited0 because it successfully returned a FAILED receipt; that exit was not mistaken for gate success. Master routed a real release-fragment repair.
+
+Real full-gate proof2: clean exact Runtimeb86367878b5bae1f60bc495df4e79323db6073f7, now including native commit6ba5ac1 and disk correctionbed9c67, ran under request5a0d22bf866c5028df1caa6213f1ddc3792dc0466f7c3f95f0bf11f2e9fd913f. Release and Python gates passed. Go race suites delivery,localci,seatprofile,service and other listed packages passed. New nativeci tests failed: exact-head/idempotent receipt and all failure/lost-outcome cases returned nativeci.receipt_invalid. Full log15418bytes SHA25693d7456eb81428a61b3bf59f3539d0e5dd523d2138ec1de09ebc197583f11f64; final receipt FAILED exit1 at21:49:33UTC. Exact code inspection found runner Receipt initializer omits TemplateContentDigest while Verify requires equality with the plan. Master received this concrete hypothesis, its falsifier and the failing tests for forward repair. Full source-fetch App behavior remains unproved despite passing mocked delivery tests.
+
+Independent Sparringg5 filed verdictbbbaa786 in ruling/SPARRING-VERDICT-FLEET-CI-FIRST-UNIT-54dd794-2026-09-09.md. Principal read it in full and routed four blockers: B1 independently read the live base ref rather than assume PR base.sha tracks it; B2 persist/log production ticker held findings; B3 enumerate every live ruleset rather than only policy-named rulesets; B4 prove bound plan installation and repository before Promote, and expose missing-plan holds in discovery. Enrollment requirements additionally cover same-policy cross-host receipt collisions, actual bounds semantics, streaming source budget, real App exact-SHA fetch/checks-only publication/live PR669 shape, and an accurate PR record. Its conditional approval is not acceptance while blockers remain. Native code has entered the shared candidate branch, so a PR title/body must be rewritten to its actual final scope rather than retaining a native-excluded description. Existing Sparring is now reviewing committed native outcome/lifecycle/publication code too.
+
+Evidence: projects/zero-employee/recon/runtime-fleet-native-review-20260909-v1 contains27explicit nonsecret artifacts and a manifest, including both full failed gate logs and signed receipts, actual native observations and tool proof, and the64job obligation matrix. Next work: fix and review the actual defects, rerun exact-source full gates, settle native outcome custody and seal actual template bytes, prove native execution, implement remaining source/event units, stage all accessible repositories and obtain App additions, then prepare proof-bound promotion/cutovers. Hosted checks remain authoritative until real replacements prove coverage. All decisions/ruling-requests this session are filed in the SOW chain: yes. This checkpoint does not terminate the active commission.
