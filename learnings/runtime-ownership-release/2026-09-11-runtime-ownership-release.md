@@ -108,3 +108,50 @@
     that root, so ../../Library/LaunchAgents/com.attacker.plist was outside what
     my detector could ever see. Replaced with an assertion on the exact path the
     pre-change code would have written, derived from the attack string itself.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-09
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A test that asserts only refusals passes on an implementation that refuses
+    EVERYTHING, so it cannot tell a working guard from a total outage. Pair every
+    negative suite with a positive control using inputs production actually sends.
+  ground: >
+    My three validator tests asserted only that bad identifiers were refused. A
+    validateOwnershipKey rejecting rasa/outreach, the key the meetings API really
+    passes, would have broken every meeting-released packet while every assertion
+    in the file still held. Added positive controls for the four key shapes
+    production uses.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-09
+  kind: craft
+  genre: learnings
+  lesson: >
+    Do not over-apply the empty-loop rule. It governs populations computed at
+    runtime, where the count is a fact about the world; a loop over a source
+    literal has its count visible to the reader and needs no length guard.
+  ground: >
+    After SOW-08 required a length assertion before ranging over os.ReadDir
+    output, the same guard on a five-element literal in the same file would have
+    been noise that trains readers to skip guards. Recorded the distinction so the
+    rule is not applied mechanically.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-09
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    An acceptance is bound to the PIN it ran at, not to your branch. If your tree
+    moved past that pin, say so before the acceptance is read as covering the
+    newer commit, especially when the decider wrote it without sight of yours.
+  ground: >
+    CI-59 passed at d2f871d and Master declared completion. My test file was
+    already at acd0a4b, nineteen lines of positive controls added after that pin,
+    which Master had not seen because I had not filed them yet. Letting the
+    completion stand unqualified would have been a skip reported in the colour of
+    a pass, one layer up, and mine rather than the harness's.
