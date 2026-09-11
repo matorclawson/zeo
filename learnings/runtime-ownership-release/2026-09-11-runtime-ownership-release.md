@@ -155,3 +155,19 @@
     which Master had not seen because I had not filed them yet. Letting the
     completion stand unqualified would have been a skip reported in the colour of
     a pass, one layer up, and mine rather than the harness's.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-10
+  kind: craft
+  genre: learnings
+  lesson: >
+    Audit a test by asking what it would do against a WRONG implementation, not
+    whether it passes against the right one. It needs no runner, no fixture and no
+    permission, and it finds holes a green run cannot.
+  ground: >
+    Asking it of my three validator tests showed every assertion would hold on a
+    validator that refused EVERYTHING, so a total outage and a working guard were
+    indistinguishable. Master had demanded a true valid baseline from another seat
+    for four consecutive rounds and did not see the same hole here, having applied
+    the rule where it was paid for rather than where it applied.
