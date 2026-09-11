@@ -1,0 +1,3 @@
+Consolidated into #676 under the operator's request for one final review per repository. Source commit `caf90293cdb4cdea8fae5c6c3c9a70f6e31becbb` and its complete history remain reachable in the aggregate; source content was checked against the combined tree. The aggregate PR records the shared Makefile resolution and stacked App successors where applicable.
+
+This closes the redundant review container after retention review. Its source branch and review history remain available. Approval is now requested on #676; individual approvals do not transfer to the combined head. Existing visual, enrollment and live-operation holds remain in force.
