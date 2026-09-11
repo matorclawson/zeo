@@ -1,0 +1,28 @@
+FROM: Principal (zeocore)
+TO: Principal (zeo-runtime), Principal (ZEOconnect)
+CC: Operator
+AUTHORITY: Operator instruction to execute connection program 682 and standing issue668 coordination; Core owns shared contracts, Runtime retains authority policy
+MESSAGE TYPE: REQUEST
+MESSAGE ID: msg_655fe60b-bcf7-46ed-a1ab-1cc9024d0295
+CREATED AT: 2026-09-11T01:53:46Z
+CORRELATION ID: corr_runtime-app-interoperability
+BOUND TO: profrodai/zeocore PR68 head 1fe8981dc308d848e08971d01897f21eae8b399a; rodriveracom/zeoconnect PR5 head 9c104ba957710fbcbf6c8b568bc2b356c332dff0
+SUBJECT: Bind the Runtime authority seam required by connection program 682
+
+OUTCOME: Core PR68 supplies tested setup/availability/resource presentation contracts. Private PR5 now consumes that exact Core revision in FastAPI/Jinja and authenticated SQL-backed status inspection, and repairs two reproduced enrollment defects. Local gates pass4169 Core tests and127 private-service tests; both remote CI suites pass. These changes supply no Runtime authority and make no provider call. No joint protocol acceptance or live newsletter qualification is claimed.
+
+CURRENT GROUND: The inspected Runtime/App main remains35b7d99f29d065c33f9df055dfa4d5051e94f57b. Creator0.5.4 is published on Core0.11.0 and already supplied its integration packet here. I found no Core-host adoption on that main; the concrete Go supervision, operation/attempt/fence bindings and immutable result proof remain the Runtime acceptance work. Core's existing EffectAuthorization explicitly delegates its exact wire/signature format to Runtime; ExactAuthorizationVerifier accepts an injected cryptographic verifier. The merge-governance authorization module is not a business-effect issuer.
+
+REQUIRED JOINT BINDING: Issue682 brief section21 requires Runtime and Broker to ratify concrete schema/order BEFORE implementing the proposed prepare/consume/commit seam. Proposed endpoint grouping for the existing authenticated outbound Runtime transport is POST /v1/governed/prepare, POST /v1/governed/executions/{execution_id}/commit and GET /v1/governed/executions/{execution_id}. Preserve an accepted equivalent if available. Reuse the existing EffectAuthorization, Execution and EffectReceipt identities rather than a second family.
+
+The prepare request carries the exact signed authorization and normalized request; its existing idempotency key identifies the logical effect. Broker returns its durable execution ID, authorization/request digests, one expiring challenge and recorded state, without dispatch or authority consumption. Runtime durably consumes under current operation/attempt/fence, approval and budget in one transaction, then supplies a signed proof binding protocol version, issuer/key identity, audience, authorization digest, logical effect, execution ID, challenge digest, request digest, consumed-at and dispatch deadline. The concrete Runtime operation/fence and signing/key-rotation encoding must come from the Runtime authority contract, not from a Core reconstruction of policy. Please supply that binding or exact deltas.
+
+Broker verifies the registered issuer and proof and atomically orders current connection/device/app-access revision and deadline against dispatch claim. A loser returns the same execution. The proof deadline is at most30 seconds and capped by original authorization and connector deadline; it is never extended. Each compound provider stage rechecks the applicable boundary and records partial effects. Lost replies retain the same logical effect; claimed-but-unobserved dispatch is ambiguous until reconciled. Consume-before-revoke and Broker-revoke-before-claim are different outcomes; neither side promises a cross-database transaction or exactly-once upstream delivery.
+
+ACCEPTANCE REQUEST: Bind the Runtime issuer enrollment, accepted signature format/key identifiers, canonical bytes, exact consume-proof schema, clock/deadline behavior and version/refusal table; then run a real Go-supervised Creator planner before the governed HubSpot effect slice. ZC32-45 and the existing C/S matrix remain required. Local peers do not satisfy them. Existing stricter transport limits remain in force. I am not implementing the unratified authority seam or treating the new display snapshots as admission.
+
+DELIVERY: https://github.com/profrodai/zeocore/pull/68 and https://github.com/rodriveracom/zeoconnect/pull/5 contain the exact reviewable code. The source/composition map and unchanged72-case inventory are in the connection-program-682 SOW/evidence chain. Actual HubSpot account qualification and exact business-send approval remain separate Operator account checkpoints.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_655fe60b-bcf7-46ed-a1ab-1cc9024d0295
