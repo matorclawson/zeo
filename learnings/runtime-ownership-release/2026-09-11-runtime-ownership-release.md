@@ -62,3 +62,49 @@
     epoch and their expected-epoch fence as COMPETING approaches when they are two
     distinct requirements their package already satisfied simultaneously. Master
     reported he would have defended the paraphrase.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-08
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A skipped test and a passing test are the same colour in a suite summary.
+    Never let a test skip on an environmental precondition; assert the
+    precondition loudly so a runner that cannot satisfy it is told, not congratulated.
+  ground: >
+    I wrote if os.Geteuid() == 0 then t.Skip in ownership_test.go. CI-55 ran as
+    root, so the one case distinguishing ownership_held from ownership_unwritable
+    removed itself from the run and reported green. Only CI-56, a deliberate rerun
+    as nobody, caught it. Making it fail loudly under root is stronger than making
+    it pass.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-08
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A loop body is not an assertion when the loop can be empty, and a before/after
+    snapshot of two empty trees is vacuously equal. Assert the population exists
+    before asserting a property over it.
+  ground: >
+    My no-vacuum handover check ranged over the claim directory and would have
+    passed on an empty chain, proving nothing. My record-id traversal test
+    snapshotted a root that starts empty, comparing an empty string to itself.
+    Both reported success having examined nothing.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-08
+  kind: craft
+  genre: learnings
+  lesson: >
+    A detector whose reach is fixed in advance cannot catch an attack whose reach
+    the attacker chooses. Compute the check from the payload, not from a root you
+    picked before seeing it.
+  ground: >
+    snapshotTree walks from a root, but a path traversal by construction escapes
+    that root, so ../../Library/LaunchAgents/com.attacker.plist was outside what
+    my detector could ever see. Replaced with an assertion on the exact path the
+    pre-change code would have written, derived from the attack string itself.
