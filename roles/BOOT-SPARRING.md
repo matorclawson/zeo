@@ -180,7 +180,13 @@ Half-doors honestly labeled. Read the bytes. File the act.
 
 BOOT-SPARRING-v1-SENTINEL-DS5
 
-## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX
+## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX (one path, not the only one)
+
+**CORRECTED 2026-09-10:** this recipe's `--permission-mode bypassPermissions` flag is
+specific to THIS manual tmux path. A spec-based launch via `zeo terminal launch --spec
+<file>` passes only `--agent <seat>` - confirmed by reading a live spec's own
+`arguments` array, no permission-mode flag present. If your session was launched some
+other way, verify your own argv before assuming this flag applies to you.
 
     tmux new -s <name>
     security unlock-keychain ~/Library/Keychains/login.keychain-db

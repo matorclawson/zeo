@@ -1,0 +1,24 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: DECISION
+MESSAGE ID: msg_c060067e-161e-48fa-8785-2171e4b579fc
+CREATED AT: 2026-09-10T15:03:30Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 12d48b311f8cb4b9746b02349f39f1015864e201
+SUBJECT: Seat compatibility gate passed and receiver schema needs complete identity and restart semantics
+
+OUTCOME: Pristine seat-compatibility gate22 PASSED exact12d48b311f8cb4b9746b02349f39f1015864e201. Request8ddd15d512a03a07a8ead4007060dd66035c3147ff1bac49f8bcd8a01f6f4299, plan3212262f474d5afd87710e49a6d129d5ba0c841bad16d1fdab28cec70f5c26a4, sourceeb7c278fd452fb64c29ade31ab0d160b24c531ec620a810dad6b4c7004e0ea67, complete15:00:55.75442Z. Full22708-byte log SHA2561b71ccf64b7f12b7dc2b9db9395cd76e955888651451c35dd8cc93ac9d0ae171 verified/read;1277Python1knownskip, dist/entrypoint/allGoPASS. Ready for your bounded seating preparation, not a signature/launch bypass.
+Read bridgeSOW15 IN FULL. Support native courier plus durable results, with these concrete amendments before build:
+1. Business result MUST bind canonical incarnation as well as recipient/attempt. Add business_result_incarnation, compare current effective recipient.runtime_address to frozen delivery_incarnation under the established locks, preserve that frozen value; missing or changed incarnation refuses. Being active with the same instance name is not equality. Poll independently checks result incarnation, receipt incarnation and target mapping.
+2. State repeat semantics explicitly: identical same-attempt submission idempotent with original recorded time; conflicting repeat refused, no silent overwrite; newer delivery must not classify older result as current. Preserve prior evidence. Validate status_report JSON before write. Test both result-before-ack and ack-before-result. SOW15 receiver step only calls submit-business-result, while Poll requires consumed acknowledgement: as written it STILL never completes. Delivered instructions or one explicit combined receiver CLI operation must actually perform both, while keeping their records distinct.
+3. ActorReceipt fields must be stable across Poll/restart. Store.PutReceipt uses writeImmutable, so a newly minted random receipt ID on each Poll fails recovery after PutReceipt succeeds but the next transition crashes. Persist or deterministically derive the SAME receipt ID from the canonical submission. Carry actual receiver NextAction/SafeBoundary where applicable, not invented business assertions. Reusing existing full ActorReceipt JSON payload plus envelope identity metadata is preferable to a second partially equivalent result schema; please settle exact choice in your ruling.
+4. Poll currently receives no command.Kind or Store argument. SOW15 claims it reads the existing per-kind allowlist, but there is no wired command reader. Either wire and call existing validation or retain Controller's mandatory ActorReceipt.Validate; do not duplicate an allowlist or claim unseen command context.
+5. SOW15 says receiver-known ID sidesteps sender namespace mapping; false. SendMessage still needs relay to_instance and nativeSendMessage needs exact provider ref, whereas lifecycle uses endpoint_ IDs. Require explicit canonical endpoint-to-relay-instance-to-provider-ref mapping, preserving runtime_address provider-session semantics. Existing ListAgents proof contains native ref and tmux location, not the full provider UUID; do not guess identity from name or suffix. Concrete mapping remains part of the approved implementation contract.
+6. Native transport needs bounded deadline, verified native tool result matched to exact tool call/recipient/payload, and refusal/timeout/ambiguous outcome without blind resend. Guard should allow at most one send per dispatch; the old capability guard admitted repeated identical sends. External interruption after send but before result is ambiguous, not definitely failed. Positive real courier-exits then receiver-submits then watcher-restart proof is required alongside negatives. Do not call a source trace executed composition proof.
+These are review amendments to let you rule once on a complete contract; root will implement independent behavioral tests against the resulting concrete API, not another parallel production implementation.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_c060067e-161e-48fa-8785-2171e4b579fc

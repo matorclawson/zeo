@@ -1,0 +1,15 @@
+// PROVES: Identified foreign chassis/pelvis/boot paint is removed from the moving Mator layers without changing motion.
+// PAID-FAILURE: A source reconstruction score missed visible foreign contour fragments at joints.
+// proven-at: pending local contour gate
+import{readFile,writeFile}from'node:fs/promises';import{createRequire}from'node:module';import{pathToFileURL}from'node:url';import assert from'node:assert/strict';
+const[product,before,after,out]=process.argv.slice(2),sharp=createRequire(product+'/package.json')('sharp'),old=JSON.parse(await readFile(before+'/character.json','utf8')),kit=JSON.parse(await readFile(after+'/character.json','utf8'));
+const{createNativeVectorPlayback}=await import(pathToFileURL(product+'/packages/rigging/src/native-vector.ts').href),{createNativeCharacterPlayer}=await import(pathToFileURL(product+'/packages/rigging/src/native-character.ts').href);
+assert.deepEqual(old.views,kit.views);assert.deepEqual(old.drawings,kit.drawings);assert.deepEqual(old.cardboardMaterial,kit.cardboardMaterial);assert.deepEqual(old.assets.find(a=>a.id==='asset-master'),kit.assets.find(a=>a.id==='asset-master'));
+const regions=[{id:'upper-r',box:[303,463,12,25],foreign:'chassis sliver'},{id:'upper-l',box:[939,463,12,25],foreign:'chassis sliver'},{id:'thigh-r',box:[456,760,22,5],foreign:'pelvis paint above thigh cap'},{id:'thigh-l',box:[776,760,22,5],foreign:'pelvis paint above thigh cap'},{id:'thigh-r',box:[414,895,70,16],foreign:'boot panel on thigh'},{id:'thigh-l',box:[770,895,70,16],foreign:'boot panel on thigh'}],checks=[];
+async function count(k,r){const scene={schemaVersion:'ducktyper-native-vector-scene/1',experimentalArticulated:true,id:'local-proof',width:r.box[2]*8,height:r.box[3]*8,viewBox:r.box,fps:24,durationInFrames:1,assets:k.assets,frames:[{tag:'use',attrs:{href:'#asset-'+r.id},children:[]}],provenance:k.provenance};const svg=(await createNativeVectorPlayback(scene)).sample(0).svg;const bytes=await sharp(Buffer.from(svg)).ensureAlpha().raw().toBuffer();let n=0;for(let i=3;i<bytes.length;i+=4)if(bytes[i]>=128)n++;return n;}
+for(const r of regions){const a=await count(old,r),b=await count(kit,r);checks.push({...r,beforeOpaquePixels:a,afterOpaquePixels:b});}
+const a=await createNativeCharacterPlayer(old),b=await createNativeCharacterPlayer(kit);for(const timing of['smooth','paper'])for(let frame=0;frame<192;frame++){const request={view:'canonical',action:'gesture-demo',timing,time:frame/24,equipment:[]};assert.deepEqual(a.sample(request).parts.map(p=>({id:p.id,frame:p.frame,sockets:p.sockets})),b.sample(request).parts.map(p=>({id:p.id,frame:p.frame,sockets:p.sockets})));}
+console.log(JSON.stringify(checks));
+for(const c of checks){assert(c.beforeOpaquePixels>0,'Probe did not contain the reported defect: '+c.id+' '+c.foreign);assert.equal(c.afterOpaquePixels,0,'Foreign paint remains: '+c.id+' '+c.foreign);}
+
+await writeFile(out,JSON.stringify({checks,sourceArtUnchanged:true,jointAndMotionSamplesUnchanged:384,materialUnchanged:true,qualification:'Local paint measurement, not visual approval'},null,2),{flag:'wx'});

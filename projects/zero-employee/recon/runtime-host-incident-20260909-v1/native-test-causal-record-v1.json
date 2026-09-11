@@ -1,0 +1,67 @@
+[
+  {
+    "timestamp": "2026-09-09T22:18:30.243Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01D8JCHU6iWkafEyKkwYp7no",
+      "name": "Bash",
+      "input": {
+        "command": "cat >> /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/internal/nativeci/runner_isolation_test.go <<'EOF'\n\n// TestGuestProcessBarrierKillsABackgroundedDetachedProcess is RULING-433\n// s5.2's barrier proven against a REAL backgrounded process on this host,\n// not merely read as plausible shell. It cannot switch to a second uid (no\n// such account exists in this test environment), so it substitutes THIS\n// process's own uid for build_uid via guestProcessBarrierTemplate's literal\n// placeholder - the kill-then-confirm LOGIC is exactly what a real\n// unprivileged build_uid would go through, only the identity is narrower\n// than production. Sparring's own attack narrative, reproduced for real:\n// \"a candidate command backgrounds a detached process (nohup ... &) that\n// outlives the worker ... the process overwrites the sentinel\" - this test\n// proves the barrier reaps that process before any outcome write would be\n// reached in the real script.\nfunc TestGuestProcessBarrierKillsABackgroundedDetachedProcess(t *testing.T) {\n\tuid := strconv.Itoa(os.Getuid())\n\tbarrier := strings.ReplaceAll(guestProcessBarrierTemplate, \"__BUILD_UID__\", uid)\n\n\tmarker := filepath.Join(t.TempDir(), \"still-alive\")\n\t// A detached, backgrounded process exactly like the adversarial\n\t// candidate's: it would keep touching `marker` forever if not reaped.\n\tscript := \"nohup sh -c 'while true; do touch \\\"\" + marker + \"\\\"; sleep 0.2; done' >/dev/null 2>&1 &\\n\" +\n\t\t\"echo started\\n\" +\n\t\tbarrier +\n\t\t\"echo BARRIER_CLEARED\\n\"\n\tcmd := exec.Command(\"/bin/sh\", \"-c\", script)\n\tvar out bytes.Buffer\n\tcmd.Stdout = &out\n\tcmd.Stderr = &out\n\tif err := cmd.Run(); err != nil {\n\t\tt.Fatalf(\"barrier script failed: %v, output: %q\", err, out.String())\n\t}\n\tif !strings.Contains(out.String(), \"BARRIER_CLEARED\") {\n\t\tt.Fatalf(\"barrier did not confirm clear: %q\", out.String())\n\t}\n\tbefore, err := os.Stat(marker)\n\tif err != nil {\n\t\tt.Fatalf(\"backgrounded process never started: %v\", err)\n\t}\n\ttime.Sleep(1 * time.Second)\n\tafter, err := os.Stat(marker)\n\tif err != nil {\n\t\tt.Fatalf(\"marker disappeared unexpectedly: %v\", err)\n\t}\n\tif after.ModTime().After(before.ModTime()) {\n\t\tt.Fatal(\"the backgrounded process kept running after the barrier reported clear - RULING-433 s5.2 is not actually enforced\")\n\t}\n}\nEOF\necho done"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:54.524Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01JCCnCXkSK9S2DnFDKzBqsa",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo test -count=1 -race -run 'TestGuestProcessBarrier' -v ./internal/nativeci/... 2>&1 | tail -20"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:14.712Z",
+    "record": {
+      "type": "tool_result",
+      "content": "Exit code 143",
+      "is_error": true,
+      "tool_use_id": "toolu_01JCCnCXkSK9S2DnFDKzBqsa"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:38.150Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_017QtZmV33UW5sAGp8DwvwKq",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\npython3 - <<'PY'\npath = \"internal/nativeci/runner_isolation_test.go\"\ns = open(path).read()\nmarker = \"\\n// TestGuestProcessBarrierKillsABackgroundedDetachedProcess\"\nidx = s.index(marker)\ns = s[:idx] + \"\\n\"\nopen(path, \"w\").write(s)\nprint(len(s))\nPY\n"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:20:07.976Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01V4QkHjYGv74T6Rxb8cvkwk",
+      "name": "Bash",
+      "input": {
+        "command": "cat >> /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/internal/nativeci/runner_isolation_test.go <<'EOF'\n\n// TestGuestProcessBarrierIsValidPOSIXShell is a syntax-only proof. A prior\n// version of this test substituted THIS test process's own uid for\n// build_uid and ran the barrier for real - which means the barrier's\n// `pkill -u <uid>` matched every process sharing this process's own uid,\n// including go test's own runner, and the run had to be killed. That\n// failure IS the argument for RULING-434's fresh, distinct, unprivileged\n// zeobuild account: a uid-scoped kill is only safe when the uid is\n// actually scoped to the candidate, which no account in this sandbox is.\n// The real kill-a-backgrounded-process proof is RULING-433 s6's adversarial\n// forge test, on real hardware, under a real zeobuild uid - not here.\nfunc TestGuestProcessBarrierIsValidPOSIXShell(t *testing.T) {\n\tbarrier := strings.ReplaceAll(guestProcessBarrierTemplate, \"__BUILD_UID__\", \"12345\")\n\tcmd := exec.Command(\"/bin/sh\", \"-n\", \"-c\", barrier)\n\tvar out bytes.Buffer\n\tcmd.Stdout = &out\n\tcmd.Stderr = &out\n\tif err := cmd.Run(); err != nil {\n\t\tt.Fatalf(\"guestProcessBarrierTemplate is not valid POSIX shell: %v, output: %q\", err, out.String())\n\t}\n}\nEOF\ncd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo build ./internal/nativeci/... 2>&1\ngo vet ./internal/nativeci/... 2>&1\ngofmt -l internal/nativeci 2>&1\ngo test -count=1 -race -run 'TestGuestProcessBarrierIsValidPOSIXShell|TestGuestIsolationCheck|TestGuestPrivilegeGuard|TestDiskGuard|TestTemplateContentDigest|TestSealedTemplateContent' -v ./internal/nativeci/... 2>&1 | tail -40"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  }
+]

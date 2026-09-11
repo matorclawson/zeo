@@ -1,0 +1,189 @@
+{
+  "date": "2026-09-11",
+  "repositories": [
+    {
+      "path": "/Users/rodbot/code/zeroemployeeorg/zeocore-worktrees/principal-zcp4-runtime-host-20260909",
+      "head": "4fb6dc9cbc7ad54b47ca74614f4f34c740a573e1",
+      "main": "4fb6dc9cbc7ad54b47ca74614f4f34c740a573e1",
+      "branch": "principal/zcp4/runtime-host-20260909",
+      "clean": true
+    },
+    {
+      "path": "/Users/rodbot/code/zeroemployeeorg/worktrees/zeoconnect-zcp4-native-20260909",
+      "head": "c004d4ecfb526ec5c7d316012696fa14550c9df9",
+      "main": "fc82b60c0d22c1e0cf4702142e4459f3ac28e198",
+      "branch": "principal/zcp4/native-profile-20260909",
+      "clean": true
+    },
+    {
+      "path": "/Users/rodbot/code/profrodai/zeocreator",
+      "head": "3aed47cc92840c330803862c327db4c91bb17730",
+      "main": "3aed47cc92840c330803862c327db4c91bb17730",
+      "branch": "main",
+      "clean": true
+    },
+    {
+      "path": "/Users/rodbot/code/zeroemployeeorg/zero-employee",
+      "head": "35b7d99f29d065c33f9df055dfa4d5051e94f57b",
+      "main": "35b7d99f29d065c33f9df055dfa4d5051e94f57b",
+      "branch": "main",
+      "clean": true
+    }
+  ],
+  "private_main_zeocore": "zeocore[bluesky,google]==0.8.0",
+  "private_review_zeocore": "zeocore[bluesky,google]==0.10.0",
+  "routes": [
+    {
+      "method": "GET",
+      "path": "/",
+      "source": "app/main.py:36",
+      "composition": "default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "source": "app/main.py:40",
+      "composition": "default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "GET",
+      "path": "/healthz",
+      "source": "app/api/application.py:135",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/device/authorizations",
+      "source": "app/api/application.py:139",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/device/token",
+      "source": "app/api/application.py:151",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/device/token/refresh",
+      "source": "app/api/application.py:157",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/device/revoke",
+      "source": "app/api/application.py:165",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/connections",
+      "source": "app/api/application.py:170",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "POST",
+      "path": "/v1/operations/{operation_id}:invoke",
+      "source": "app/api/application.py:183",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    },
+    {
+      "method": "GET",
+      "path": "/v1/artifacts/{artifact_id}",
+      "source": "app/api/application.py:193",
+      "composition": "explicit ApiServices required; absent in default entrypoint",
+      "deployed": "UNKNOWN"
+    }
+  ],
+  "components": [
+    {
+      "component": "Web and broker composition",
+      "source": "app/main.py:13",
+      "present": true,
+      "composed": "Default Web mounts root and database health only. Broker requires supplied ApiServices.",
+      "deployed": "UNKNOWN; no GitHub deployment records returned",
+      "behavioral_proof": "95 existing private branch tests passed, coverage90.97%; default/browser customer flow not proved",
+      "work": "Compose Web and Broker through explicit production factories with distinct identities"
+    },
+    {
+      "component": "Native member API",
+      "source": "app/api/application.py:86",
+      "present": true,
+      "composed": "create_api mounted only when ApiServices supplied to broker profile",
+      "deployed": "UNKNOWN",
+      "behavioral_proof": "tests/test_native_api.py in95-test baseline; provider boundary simulated",
+      "work": "Retain PR5 native compatibility and test Core0.11 upgrade"
+    },
+    {
+      "component": "Browser connection journeys",
+      "source": "app/main.py; app/api/application.py; repository tracked file inventory",
+      "present": false,
+      "composed": false,
+      "deployed": "UNKNOWN",
+      "behavioral_proof": "NOT RUN",
+      "work": "Existing package has no templates or sign-in/account/resource/repair screens; implement within FastAPI/Jinja2 stack"
+    },
+    {
+      "component": "Provider OAuth enrollment",
+      "source": "app/enrollment/oauth.py:184",
+      "present": true,
+      "composed": false,
+      "deployed": "UNKNOWN",
+      "behavioral_proof": "Existing Google enrollment unit tests in95-test baseline",
+      "work": "Generalize existing lifecycle safely; HubSpot adapter and callback crash/replay handling"
+    },
+    {
+      "component": "Custody and SQL stores",
+      "source": "app/custody; app/broker; supabase/migrations",
+      "present": true,
+      "composed": "Explicit service injection only",
+      "deployed": "UNKNOWN",
+      "behavioral_proof": "Existing unit tests pass; current real role/restore verification NOT RUN",
+      "work": "Reuse three existing migrations; qualify deployed roles and restore before admission"
+    },
+    {
+      "component": "Core setup and resolution",
+      "source": "src/zeo_core/integrations/environments/catalog.py; integrations/hosted/profile.py; resolution.py",
+      "present": true,
+      "composed": "Local service resolver and 19-track setup inventory",
+      "deployed": "PyPI0.11.0 published; hosted product acceptance absent",
+      "behavioral_proof": "Prior0.11 full gate and published package checks",
+      "work": "Extend inert setup/readiness/resource metadata without duplicate connection or authorization families"
+    },
+    {
+      "component": "Creator newsletter preparation",
+      "source": "src/zeo_creator/registry.py; provider.py; reference/email_simulation.py",
+      "present": true,
+      "composed": "Released typed registry; provider-shaped simulation distinct from real HubSpot mapping",
+      "deployed": "Released0.5.4 source observed; local Runtime invocation NOT RUN",
+      "behavioral_proof": "Current program qualification NOT RUN",
+      "work": "Real Go-supervised planner and typed HubSpot mapping"
+    },
+    {
+      "component": "Runtime and native app",
+      "source": "zero-employee/internal; app/Operator",
+      "present": true,
+      "composed": "Shared monorepo main35b7d99; pending app/runtime PRs108-110 retain separate work",
+      "deployed": "UNKNOWN exact active binary",
+      "behavioral_proof": "Connection-program current qualification NOT RUN",
+      "work": "Inspect accepted local auth, host and issuer interfaces; preserve unrelated native financial work"
+    }
+  ],
+  "tests": {
+    "command": "make verify",
+    "repo": "/Users/rodbot/code/zeroemployeeorg/worktrees/zeoconnect-zcp4-native-20260909",
+    "head": "c004d4ecfb526ec5c7d316012696fa14550c9df9",
+    "passed": 95,
+    "coverage_percent": 90.97,
+    "log": "/private/tmp/zcp4-connection682-private-baseline-v1.log"
+  }
+}

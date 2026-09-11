@@ -1,0 +1,47 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load remote build context
+#1 DONE 0.0s
+
+#2 copy /context /
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/zeo-ci-base:08bc43b48f88
+#3 DONE 0.0s
+
+#4 [1/3] FROM docker.io/library/zeo-ci-base:08bc43b48f88@sha256:08bc43b48f881f67e27f156d0942506fe4bbd3d876779b5e3365f646ac3b803f
+#4 resolve docker.io/library/zeo-ci-base:08bc43b48f88@sha256:08bc43b48f881f67e27f156d0942506fe4bbd3d876779b5e3365f646ac3b803f 0.0s done
+#4 CACHED
+
+#5 [2/3] COPY *.deb SHA256SUMS /tmp/zeo-pinned-debs/
+#5 DONE 0.0s
+
+#6 [3/3] RUN cd /tmp/zeo-pinned-debs && sha256sum -c SHA256SUMS && dpkg -i libevent-core-2.1-7_2.1.12-stable-8_arm64.deb libutempter0_1.2.1-3_arm64.deb tmux_3.3a-3_arm64.deb && test "$(dpkg-query -W -f='${Version}' tmux)" = '3.3a-3' && test "$(dpkg-query -W -f='${Version}' libevent-core-2.1-7)" = '2.1.12-stable-8' && test "$(dpkg-query -W -f='${Version}' libutempter0)" = '1.2.1-3' && test "$(tmux -V)" = 'tmux 3.3a' && dpkg --audit && rm -r /tmp/zeo-pinned-debs
+#6 0.027 tmux_3.3a-3_arm64.deb: OK
+#6 0.028 libevent-core-2.1-7_2.1.12-stable-8_arm64.deb: OK
+#6 0.028 libutempter0_1.2.1-3_arm64.deb: OK
+#6 0.049 Selecting previously unselected package libevent-core-2.1-7:arm64.
+#6 0.071 (Reading database ... 15976 files and directories currently installed.)
+#6 0.072 Preparing to unpack libevent-core-2.1-7_2.1.12-stable-8_arm64.deb ...
+#6 0.073 Unpacking libevent-core-2.1-7:arm64 (2.1.12-stable-8) ...
+#6 0.090 Selecting previously unselected package libutempter0:arm64.
+#6 0.091 Preparing to unpack libutempter0_1.2.1-3_arm64.deb ...
+#6 0.091 Unpacking libutempter0:arm64 (1.2.1-3) ...
+#6 0.103 Selecting previously unselected package tmux.
+#6 0.104 Preparing to unpack tmux_3.3a-3_arm64.deb ...
+#6 0.104 Unpacking tmux (3.3a-3) ...
+#6 0.128 Setting up libevent-core-2.1-7:arm64 (2.1.12-stable-8) ...
+#6 0.130 Setting up libutempter0:arm64 (1.2.1-3) ...
+#6 0.131 Setting up tmux (3.3a-3) ...
+#6 0.140 Processing triggers for libc-bin (2.36-9+deb12u14) ...
+#6 DONE 0.2s
+
+#7 exporting to image
+#7 exporting layers 0.1s done
+#7 exporting manifest sha256:7e2ab88ec772633b4d04b47b0ad74ef05c4f79c56263be8fc50c455848874fad done
+#7 exporting config sha256:02d920101d1221e627b03b3c74b3bb60f4d4af585539229c220c76fe763399bb done
+#7 exporting attestation manifest sha256:3127669b6d2352d0a48703d5ff0ca1880b282597f698eda6b8e6b8fdd4c0c779 done
+#7 exporting manifest list sha256:93d0d69b1ca8d0aaca00014f76c4b721b503b50e17ca674bfaa5ce27fadcdd64 done
+#7 naming to docker.io/library/zeo-ci-toolchain:principal-tmux-20260910-v1 done
+#7 unpacking to docker.io/library/zeo-ci-toolchain:principal-tmux-20260910-v1 0.0s done
+#7 DONE 0.1s

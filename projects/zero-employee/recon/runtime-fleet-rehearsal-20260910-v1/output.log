@@ -1,0 +1,110 @@
+Note: switching to 'a3051717149c77f819bb229e3446a47decd44daf'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "a3051717149c77f819bb229e3446a47decd44daf"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading pygments (1.2MiB)
+[verification:L10:0s] Downloading pydantic-core (1.9MiB)
+[verification:L11:0s] Downloading ruff (10.5MiB)
+[verification:L12:0s] Downloading tiktoken (1.1MiB)
+[verification:L13:1s]  Downloaded tiktoken
+[verification:L14:1s]  Downloaded pygments
+[verification:L15:1s]  Downloaded pydantic-core
+[verification:L16:3s]  Downloaded ruff
+[verification:L17:3s]       Built zero-employee @ file:///woodpecker/src
+[verification:L18:3s] Prepared 28 packages in 3.35s
+[verification:L19:3s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:3s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:3s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:3s] Installed 28 packages in 18ms
+[verification:L23:3s]  + annotated-doc==0.0.5
+[verification:L24:3s]  + annotated-types==0.8.0
+[verification:L25:3s]  + certifi==2026.7.22
+[verification:L26:3s]  + charset-normalizer==3.4.9
+[verification:L27:3s]  + coverage==7.15.4
+[verification:L28:3s]  + idna==3.18
+[verification:L29:3s]  + iniconfig==2.3.0
+[verification:L30:3s]  + markdown-it-py==4.2.0
+[verification:L31:3s]  + mdurl==0.1.2
+[verification:L32:3s]  + packaging==26.2
+[verification:L33:3s]  + pluggy==1.6.0
+[verification:L34:3s]  + pydantic==2.13.4
+[verification:L35:3s]  + pydantic-core==2.46.4
+[verification:L36:3s]  + pygments==2.20.0
+[verification:L37:3s]  + pytest==9.1.1
+[verification:L38:3s]  + pytest-cov==7.1.0
+[verification:L39:3s]  + pyyaml==6.0.3
+[verification:L40:3s]  + regex==2026.7.19
+[verification:L41:3s]  + requests==2.34.2
+[verification:L42:3s]  + rich==15.0.0
+[verification:L43:3s]  + ruff==0.16.2
+[verification:L44:3s]  + shellingham==1.5.4
+[verification:L45:3s]  + tiktoken==0.13.0
+[verification:L46:3s]  + typer==0.27.1
+[verification:L47:3s]  + typing-extensions==4.16.0
+[verification:L48:3s]  + typing-inspection==0.4.2
+[verification:L49:3s]  + urllib3==2.7.0
+[verification:L50:3s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:3s] + python3 -c 'exec('"'"'import pathlib, subprocess, os, json, hashlib
+[verification:L52:3s] base=pathlib.Path("/tmp/zeo-fleet-proof-inputs-v1")
+[verification:L53:3s] base.mkdir(mode=0o700)
+[verification:L54:3s] old=base/"old-source"
+[verification:L55:3s] subprocess.run(["git","clone","--no-hardlinks","--no-checkout","/woodpecker/src",str(old)],check=True)
+[verification:L56:3s] subprocess.run(["git","checkout","--detach","35b7d99f29d065c33f9df055dfa4d5051e94f57b"],cwd=old,check=True)
+[verification:L57:3s] subprocess.run(["go","build","-o",str(base/"zeo-old"),"./cmd/zeo"],cwd=old,check=True)
+[verification:L58:3s] subprocess.run(["go","build","-o",str(base/"zeo-candidate"),"./cmd/zeo"],cwd="/woodpecker/src",check=True)
+[verification:L59:3s] home=base/"home"; home.mkdir(mode=0o700)
+[verification:L60:3s] def ref(path):
+[verification:L61:3s]  return {"path":str(path),"sha256":hashlib.sha256(path.read_bytes()).hexdigest()}
+[verification:L62:3s] def artifact(name,text,mode):
+[verification:L63:3s]  p=home/name;p.write_text(text);p.chmod(mode);return ref(p)
+[verification:L64:3s] profile={"schema":"zeo.seat-profile/v1","id":"fleet","seat":"master","enabled":True,"account":"fixture-fleet","account_id":101,"home":str(home),"gh_directory":str(home),"gh_files":[artifact("hosts.yml","fixture
+[verification:L65:3s] ",0o600),artifact("config.yml","fixture
+[verification:L66:3s] ",0o600)],"gh":artifact("gh","#!/bin/sh
+[verification:L67:3s] printf '"'"'{\"login\":\"fixture-fleet\",\"id\":101}\n'"'"'
+[verification:L68:3s] ",0o700),"git":ref(pathlib.Path("/usr/bin/git").resolve()),"ssh":artifact("ssh","#!/bin/sh
+[verification:L69:3s] printf \"Hi fixture-fleet! You'"'"'ve successfully authenticated, but GitHub does not provide shell access.\n\"
+[verification:L70:3s] exit 1
+[verification:L71:3s] ",0o700),"ssh_key":artifact("key","fixture
+[verification:L72:3s] ",0o600),"known_hosts":artifact("known","fixture
+[verification:L73:3s] ",0o600),"ssh_remote_host":"github-fixture","author_name":"Fixture Fleet","author_email":"fixture-fleet@example.invalid","maximum_age_seconds":60}
+[verification:L74:3s] profile_path=home/"profile.json";profile_path.write_text(json.dumps(profile));profile_path.chmod(0o600)
+[verification:L75:3s] socket=str(base/"preserve.sock")
+[verification:L76:3s] subprocess.run(["/usr/bin/tmux","-S",socket,"new-session","-d","-s","preserved","sleep 3600"],check=True)
+[verification:L77:3s] pane=subprocess.check_output(["/usr/bin/tmux","-S",socket,"display-message","-p","-t","preserved","#{pane_id}"],text=True).strip()
+[verification:L78:3s] env=os.environ.copy();env.update({"ZEO_RUN_CONSOLE_TEST":"1","ZEO_TEST_OLD_BINARY":str(base/"zeo-old"),"ZEO_TEST_CANDIDATE_BINARY":str(base/"zeo-candidate"),"ZEO_TEST_TMUX":"/usr/bin/tmux","ZEO_TEST_PROFILE":str(profile_path),"ZEO_TEST_PRESERVE_SOCKET":socket,"ZEO_TEST_PRESERVE_PANE":pane})
+[verification:L79:3s] try:
+[verification:L80:3s]  result=subprocess.run(["go","test","./internal/service","-run","^TestLiveFleetSurvivesOldToCandidateCoordinatorRestart$","-count=1","-v"],cwd="/woodpecker/src",env=env)
+[verification:L81:3s] finally:
+[verification:L82:3s]  subprocess.run(["/usr/bin/tmux","-S",socket,"kill-server"],check=False)
+[verification:L83:3s] raise SystemExit(result.returncode)
+[verification:L84:3s] '"'"')'
+[verification:L85:3s]   File "<string>", line 1
+[verification:L86:3s]     exec('import pathlib, subprocess, os, json, hashlib
+[verification:L87:3s]          ^
+[verification:L88:3s] SyntaxError: unterminated string literal (detected at line 1)
+uuid=01M25CZPRVE1M8Y35NXTDV3FS4: exit code 1
+
+{"level":"fatal","error":"uuid=01M25CZPRVE1M8Y35NXTDV3FS4: exit code 1","time":"2026-09-10T11:14:36+01:00","message":"error running cli"}

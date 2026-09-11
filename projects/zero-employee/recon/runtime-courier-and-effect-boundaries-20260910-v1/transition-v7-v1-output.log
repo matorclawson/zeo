@@ -1,0 +1,153 @@
+Note: switching to 'fafddbf9f7ba711f039a3419f85e96038122dcc2'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "fafddbf9f7ba711f039a3419f85e96038122dcc2"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading tiktoken (1.1MiB)
+[verification:L10:0s] Downloading ruff (10.5MiB)
+[verification:L11:0s] Downloading pygments (1.2MiB)
+[verification:L12:0s] Downloading pydantic-core (1.9MiB)
+[verification:L13:0s]  Downloaded tiktoken
+[verification:L14:0s]  Downloaded pygments
+[verification:L15:1s]  Downloaded pydantic-core
+[verification:L16:1s]       Built zero-employee @ file:///woodpecker/src
+[verification:L17:2s]  Downloaded ruff
+[verification:L18:2s] Prepared 28 packages in 2.01s
+[verification:L19:2s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:2s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:2s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:2s] Installed 28 packages in 22ms
+[verification:L23:2s]  + annotated-doc==0.0.5
+[verification:L24:2s]  + annotated-types==0.8.0
+[verification:L25:2s]  + certifi==2026.7.22
+[verification:L26:2s]  + charset-normalizer==3.4.9
+[verification:L27:2s]  + coverage==7.15.4
+[verification:L28:2s]  + idna==3.18
+[verification:L29:2s]  + iniconfig==2.3.0
+[verification:L30:2s]  + markdown-it-py==4.2.0
+[verification:L31:2s]  + mdurl==0.1.2
+[verification:L32:2s]  + packaging==26.2
+[verification:L33:2s]  + pluggy==1.6.0
+[verification:L34:2s]  + pydantic==2.13.4
+[verification:L35:2s]  + pydantic-core==2.46.4
+[verification:L36:2s]  + pygments==2.20.0
+[verification:L37:2s]  + pytest==9.1.1
+[verification:L38:2s]  + pytest-cov==7.1.0
+[verification:L39:2s]  + pyyaml==6.0.3
+[verification:L40:2s]  + regex==2026.7.19
+[verification:L41:2s]  + requests==2.34.2
+[verification:L42:2s]  + rich==15.0.0
+[verification:L43:2s]  + ruff==0.16.2
+[verification:L44:2s]  + shellingham==1.5.4
+[verification:L45:2s]  + tiktoken==0.13.0
+[verification:L46:2s]  + typer==0.27.1
+[verification:L47:2s]  + typing-extensions==4.16.0
+[verification:L48:2s]  + typing-inspection==0.4.2
+[verification:L49:2s]  + urllib3==2.7.0
+[verification:L50:2s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:2s] + printf %s aW1wb3J0IGltcG9ydGxpYi51dGlsCmltcG9ydCBzeXMKaW1wb3J0IHVuaXR0ZXN0CmZyb20gcGF0aGxpYiBpbXBvcnQgUGF0aAoKc3BlYyA9IGltcG9ydGxpYi51dGlsLnNwZWNfZnJvbV9maWxlX2xvY2F0aW9uKCJvd25lcl92N19oYXJuZXNzIiwgUGF0aCgic2NyaXB0cy9waGFzZWQtZGFlbW9uLXRyYW5zaXRpb24tdjctaGFybmVzcy10ZXN0LnB5IikpCm93bmVyID0gaW1wb3J0bGliLnV0aWwubW9kdWxlX2Zyb21fc3BlYyhzcGVjKQpzeXMubW9kdWxlc1tzcGVjLm5hbWVdID0gb3duZXIKc3BlYy5sb2FkZXIuZXhlY19tb2R1bGUob3duZXIpCgpjbGFzcyBSb290VmVyaWZpY2F0aW9uRmFpbHVyZXModW5pdHRlc3QuVGVzdENhc2UpOgogICAgZGVmIHNldFVwKHNlbGYpOgogICAgICAgIHNlbGYuZml4dHVyZSA9IG93bmVyLlRlc3RWZXJpZnlTaWduZWRCaW5hcnkoKQogICAgICAgIHNlbGYuZml4dHVyZS5zZXRVcCgpCiAgICAgICAgc2VsZi5hZGRDbGVhbnVwKHNlbGYuZml4dHVyZS5kb0NsZWFudXBzKQoKICAgIGRlZiBydW5fY2hlY2soc2VsZiwgYWx0ZXJlZD1Ob25lKToKICAgICAgICBiYXNlLCBjYWxscyA9IHNlbGYuZml4dHVyZS5fZmFrZV9ydW5uZXIoKQogICAgICAgIGRlZiBydW5uZXIoY21kLCAqKmt3YXJncyk6CiAgICAgICAgICAgIHJlc3VsdCA9IGJhc2UoY21kLCAqKmt3YXJncykKICAgICAgICAgICAgaWYgYWx0ZXJlZCA9PSAib3BlbnNzbF9ub256ZXJvIiBhbmQgY21kWzBdID09ICIvdXNyL2Jpbi9vcGVuc3NsIjoKICAgICAgICAgICAgICAgIHJlc3VsdC5yZXR1cm5jb2RlID0gMQogICAgICAgICAgICBpZiBhbHRlcmVkID09ICJkaXNwbGF5X25vbnplcm8iIGFuZCBjbWRbOjJdID09IFsiL3Vzci9iaW4vY29kZXNpZ24iLCAiLWR2dnYiXToKICAgICAgICAgICAgICAgIHJlc3VsdC5yZXR1cm5jb2RlID0gMQogICAgICAgICAgICBpZiBjbWRbOjRdID09IFsiL3Vzci9iaW4vY29kZXNpZ24iLCAiLWQiLCAiLXIiLCAiLSJdOgogICAgICAgICAgICAgICAgaWYgYWx0ZXJlZCA9PSAiZHJfbm9uemVyb19lbXB0eSI6CiAgICAgICAgICAgICAgICAgICAgcmVzdWx0LnJldHVybmNvZGUgPSAxCiAgICAgICAgICAgICAgICAgICAgcmVzdWx0LnN0ZG91dCA9ICIiCiAgICAgICAgICAgICAgICAgICAgcmVzdWx0LnN0ZGVyciA9ICJjYW5ub3QgcmVhZCByZXF1aXJlbWVudCIKICAgICAgICAgICAgICAgIGVsaWYgYWx0ZXJlZCA9PSAiZHJfZW1wdHlfc3VjY2VzcyI6CiAgICAgICAgICAgICAgICAgICAgcmVzdWx0LnN0ZG91dCA9ICIiCiAgICAgICAgICAgICAgICBlbHNlOgogICAgICAgICAgICAgICAgICAgIHJlc3VsdC5zdGRvdXQgPSAnZGVzaWduYXRlZCA9PiBpZGVudGlmaWVyICJjb20uemVyb2VtcGxveWVlb3JnLnplcm8tZW1wbG95ZWUuemVvIiBhbmQgYW5jaG9yIGFwcGxlIGdlbmVyaWMgYW5kIGNlcnRpZmljYXRlIGxlYWZbc3ViamVjdC5PVV0gPSAiNENZOE5VMjRLOCInCiAgICAgICAgICAgIHJldHVybiByZXN1bHQKICAgICAgICByZXR1cm4gb3duZXIubW9kLnZlcmlmeV9zaWduZWRfYmluYXJ5KHNlbGYuZml4dHVyZS5iaW5hcnksIHNlbGYuZml4dHVyZS5JREVOVElGSUVSLCBzZWxmLmZpeHR1cmUuVEVBTSwgc2VsZi5maXh0dXJlLkZJTkdFUlBSSU5ULCBydW5uZXIpCgogICAgZGVmIHRlc3RfdW5jaGFuZ2VkX3Bvc2l0aXZlX2NvbnRyb2woc2VsZik6CiAgICAgICAgc2VsZi5hc3NlcnRFcXVhbChzZWxmLnJ1bl9jaGVjaygpLCBvd25lci5tb2Quc2hhMjU2KHNlbGYuZml4dHVyZS5iaW5hcnkpKQoKICAgIGRlZiB0ZXN0X2ZhaWxlZF9vcl9lbXB0eV9ldmlkZW5jZV9tdXN0X2Fib3J0KHNlbGYpOgogICAgICAgIGZvciBtdXRhdGlvbiBpbiBbIm9wZW5zc2xfbm9uemVybyIsICJkaXNwbGF5X25vbnplcm8iLCAiZHJfbm9uemVyb19lbXB0eSIsICJkcl9lbXB0eV9zdWNjZXNzIl06CiAgICAgICAgICAgIHdpdGggc2VsZi5zdWJUZXN0KG11dGF0aW9uPW11dGF0aW9uKToKICAgICAgICAgICAgICAgIHdpdGggc2VsZi5hc3NlcnRSYWlzZXMob3duZXIubW9kLlRyYW5zaXRpb25BYm9ydCk6CiAgICAgICAgICAgICAgICAgICAgc2VsZi5ydW5fY2hlY2sobXV0YXRpb24pCgppZiBfX25hbWVfXyA9PSAiX19tYWluX18iOgogICAgdW5pdHRlc3QubWFpbih2ZXJib3NpdHk9MikK | base64 -d > /tmp/root-transition-review.py
+[verification:L52:2s] + python3 -c 'import subprocess; a=subprocess.run(['"'"'python3'"'"','"'"'scripts/phased-daemon-transition-v7-harness-test.py'"'"','"'"'-v'"'"']); b=subprocess.run(['"'"'python3'"'"','"'"'/tmp/root-transition-review.py'"'"']); raise SystemExit(int(a.returncode != 0 or b.returncode != 0))'
+[verification:L53:2s] test_creates_new_file (__main__.TestExclusiveCopy.test_creates_new_file) ... ok
+[verification:L54:2s] test_refuses_broken_symlink_fix3 (__main__.TestExclusiveCopy.test_refuses_broken_symlink_fix3)
+[verification:L55:2s] The defect: a prior exists()-then-copy check can be bypassed by a ... ok
+[verification:L56:2s] test_refuses_existing_regular_file (__main__.TestExclusiveCopy.test_refuses_existing_regular_file) ... ok
+[verification:L57:2s] test_identifies_pid_and_comm (__main__.TestIndependentServiceIdentity.test_identifies_pid_and_comm) ... ok
+[verification:L58:2s] test_returns_none_when_not_registered (__main__.TestIndependentServiceIdentity.test_returns_none_when_not_registered) ... ok
+[verification:L59:2s] test_gone_false_when_still_registered (__main__.TestOldDaemonGone.test_gone_false_when_still_registered) ... ok
+[verification:L60:2s] test_gone_false_when_unregistered_but_process_still_alive (__main__.TestOldDaemonGone.test_gone_false_when_unregistered_but_process_still_alive) ... ok
+[verification:L61:2s] test_gone_true_when_unregistered_and_no_live_process (__main__.TestOldDaemonGone.test_gone_true_when_unregistered_and_no_live_process) ... ok
+[verification:L62:2s] test_classify_roles_from_live_command_never_from_pid (__main__.TestPureHelpers.test_classify_roles_from_live_command_never_from_pid) ... ok
+[verification:L63:2s] test_extract_birth_handles_single_and_double_digit_days (__main__.TestPureHelpers.test_extract_birth_handles_single_and_double_digit_days) ... ok
+[verification:L64:2s] test_extract_birth_returns_none_when_unparseable (__main__.TestPureHelpers.test_extract_birth_returns_none_when_unparseable) ... ok
+[verification:L65:2s] test_normalize_ws_collapses_padding (__main__.TestPureHelpers.test_normalize_ws_collapses_padding) ... ok
+[verification:L66:2s] test_bootstrap_nonzero_does_not_auto_revert (__main__.TestRunTransitionFix1NoAutoRevertOnBootstrapFailure.test_bootstrap_nonzero_does_not_auto_revert) ... ok
+[verification:L67:2s] test_bootout_zero_but_old_daemon_still_registered_aborts_before_bootstrap (__main__.TestRunTransitionFix4BootoutNotProven.test_bootout_zero_but_old_daemon_still_registered_aborts_before_bootstrap) ... ok
+[verification:L68:2s] test_full_success (__main__.TestRunTransitionHappyPath.test_full_success) ... ok
+[verification:L69:2s] test_reports_false_when_copy_silently_fails (__main__.TestVerifiedRevert.test_reports_false_when_copy_silently_fails)
+[verification:L70:2s] Simulates the exact bug: copyfile raises, must not be swallowed ... ok
+[verification:L71:2s] test_reports_false_when_digest_mismatches_after_copy (__main__.TestVerifiedRevert.test_reports_false_when_digest_mismatches_after_copy) ... ok
+[verification:L72:2s] test_reports_true_only_when_digest_actually_matches (__main__.TestVerifiedRevert.test_reports_true_only_when_digest_actually_matches) ... ok
+[verification:L73:2s] test_cdhash_in_designated_requirement_aborts (__main__.TestVerifySignedBinary.test_cdhash_in_designated_requirement_aborts) ... ok
+[verification:L74:2s] test_extraction_failure_aborts (__main__.TestVerifySignedBinary.test_extraction_failure_aborts) ... ok
+[verification:L75:2s] test_fingerprint_mismatch_aborts_and_preserves_evidence (__main__.TestVerifySignedBinary.test_fingerprint_mismatch_aborts_and_preserves_evidence) ... ok
+[verification:L76:2s] test_success_returns_verified_digest (__main__.TestVerifySignedBinary.test_success_returns_verified_digest) ... ok
+[verification:L77:2s] 
+[verification:L78:2s] ----------------------------------------------------------------------
+[verification:L79:2s] Ran 22 tests in 0.014s
+[verification:L80:2s] 
+[verification:L81:2s] OK
+[verification:L82:2s] PRE-FLIGHT COMPLETE, INCLUDING THE PLIST SWAP. Only launchctl bootout/bootstrap remain.
+[verification:L83:2s] bootstrap exit=1; past this point auto-revert is unconditionally unavailable.
+[verification:L84:2s] PRE-FLIGHT COMPLETE, INCLUDING THE PLIST SWAP. Only launchctl bootout/bootstrap remain.
+[verification:L85:2s] PRE-FLIGHT COMPLETE, INCLUDING THE PLIST SWAP. Only launchctl bootout/bootstrap remain.
+[verification:L86:2s] bootstrap exit=0; past this point auto-revert is unconditionally unavailable.
+[verification:L87:2s] PASSED. New daemon serving deadbeef -- independent PID/executable identity, fleet, panes and protected (root+master) identities all confirmed.
+[verification:L88:2s] Evidence at /tmp/zeo-daemon-transition-yg2_wwve
+[verification:L89:2s] test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) ... 
+[verification:L90:2s]   test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='openssl_nonzero') ... FAIL
+[verification:L91:2s]   test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='display_nonzero') ... FAIL
+[verification:L92:2s]   test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='dr_nonzero_empty') ... FAIL
+[verification:L93:2s]   test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='dr_empty_success') ... FAIL
+[verification:L94:2s] test_unchanged_positive_control (__main__.RootVerificationFailures.test_unchanged_positive_control) ... ok
+[verification:L95:2s] 
+[verification:L96:2s] ======================================================================
+[verification:L97:2s] FAIL: test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='openssl_nonzero')
+[verification:L98:2s] ----------------------------------------------------------------------
+[verification:L99:2s] Traceback (most recent call last):
+[verification:L100:2s]   File "/tmp/root-transition-review.py", line 43, in test_failed_or_empty_evidence_must_abort
+[verification:L101:2s]     with self.assertRaises(owner.mod.TransitionAbort):
+[verification:L102:2s] AssertionError: TransitionAbort not raised
+[verification:L103:2s] 
+[verification:L104:2s] ======================================================================
+[verification:L105:2s] FAIL: test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='display_nonzero')
+[verification:L106:2s] ----------------------------------------------------------------------
+[verification:L107:2s] Traceback (most recent call last):
+[verification:L108:2s]   File "/tmp/root-transition-review.py", line 43, in test_failed_or_empty_evidence_must_abort
+[verification:L109:2s]     with self.assertRaises(owner.mod.TransitionAbort):
+[verification:L110:2s] AssertionError: TransitionAbort not raised
+[verification:L111:2s] 
+[verification:L112:2s] ======================================================================
+[verification:L113:2s] FAIL: test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='dr_nonzero_empty')
+[verification:L114:2s] ----------------------------------------------------------------------
+[verification:L115:2s] Traceback (most recent call last):
+[verification:L116:2s]   File "/tmp/root-transition-review.py", line 43, in test_failed_or_empty_evidence_must_abort
+[verification:L117:2s]     with self.assertRaises(owner.mod.TransitionAbort):
+[verification:L118:2s] AssertionError: TransitionAbort not raised
+[verification:L119:2s] 
+[verification:L120:2s] ======================================================================
+[verification:L121:2s] FAIL: test_failed_or_empty_evidence_must_abort (__main__.RootVerificationFailures.test_failed_or_empty_evidence_must_abort) (mutation='dr_empty_success')
+[verification:L122:2s] ----------------------------------------------------------------------
+[verification:L123:2s] Traceback (most recent call last):
+[verification:L124:2s]   File "/tmp/root-transition-review.py", line 43, in test_failed_or_empty_evidence_must_abort
+[verification:L125:2s]     with self.assertRaises(owner.mod.TransitionAbort):
+[verification:L126:2s] AssertionError: TransitionAbort not raised
+[verification:L127:2s] 
+[verification:L128:2s] ----------------------------------------------------------------------
+[verification:L129:2s] Ran 2 tests in 0.001s
+[verification:L130:2s] 
+[verification:L131:2s] FAILED (failures=4)
+uuid=01M26A1MSSQ5NGGX0BEMESXH0Z: exit code 1
+
+{"level":"fatal","error":"uuid=01M26A1MSSQ5NGGX0BEMESXH0Z: exit code 1","time":"2026-09-10T19:42:27+01:00","message":"error running cli"}

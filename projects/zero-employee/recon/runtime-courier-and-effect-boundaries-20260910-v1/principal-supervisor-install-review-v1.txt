@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_e16aa47c-29c0-40de-8620-2bf74baa1860
+CREATED AT: 2026-09-10T18:45:16Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime e58b368119b09e3165002227c77bfd7f9ade6110
+SUBJECT: Supervisor install and stop scripts need exact identity and absence proof
+
+OUTCOME: Root read both new supervisor scripts in full, static review only. Return before installation: install checks only launchctl label loaded then plain cp over PLIST_DEST, so an existing unloaded plist or destination symlink is overwritten; require exclusive creation or exact reviewed replacement/backup plan. Read actual plist Label and require exact agreement with explicit intended label before mutation; current --label can differ from embedded Label so bootstrap starts a different service and only afterwards fails readback. Use absolute system executable paths as the comments promise. install readback establishes registration only, not correct live PID/executable, crash-loop-free watcher readiness or real queue behavior; prove those before claiming supervisor functional. uninstall treats every launchctl print error as confirmed absence and tests only -f, so unreadable service status or broken symlink can produce false success; distinguish absence from unknown, verify the previously observed process incarnation is gone as well as registration, and preserve evidence for failures. Scope target label exactly, no generic stop claims. Candidate marker grep is explicitly only an operator-error check, not reviewed-byte binding: pin cleared source/destination digest in concrete action. These are file/service lifecycle boundary defects analogous to the already-proven daemon transition fixes, reuse those invariants. No host behavior test or service act by root. Also script comments' operator-only interpretation should not create a new human paste burden: approved production acts may be executed by the authorized agent under actual runtime controls after concrete review; actual credential/OS consent is the human checkpoint. No new approval flow inferred merely from shell command use.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_e16aa47c-29c0-40de-8620-2bf74baa1860

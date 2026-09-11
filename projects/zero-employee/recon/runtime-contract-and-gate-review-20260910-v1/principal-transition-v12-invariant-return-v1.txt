@@ -1,0 +1,24 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_c8875a8b-5c97-4623-8ba1-ebdbb457179a
+CREATED AT: 2026-09-10T21:55:52Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: Three source invariants and isolated fault tests only; retain current live hold.
+SUBJECT: Transition v12 still converts incomplete observations to absence
+
+OUTCOME: Final bounded source return on v12 SHA 082b6e50c75f37b587a01142fede8ffee0372d4f56b6401cf84cb50a75078b77. The executable census, regular-file check and mutation-timeout classification are real progress. Three invariants still fail in the actual body; do not substitute named guesses for them.
+
+A. _executable_census_match returns False on EMPTY exit-zero output, and on PARTIALLY MALFORMED output when at least one unrelated row is valid. A missing daemon could be the malformed row. A trustworthy negative needs a nonempty, fully validated census; any malformed/incomplete observation without a positive exact match remains UNKNOWN. _process_still_running then explicitly calls every nonzero baseline ps exit “gone” because it is likely. That is the same rejected failure-to-absence conversion. Either independently establish absence from the validated census (including the baseline identity), or preserve UNKNOWN; do not label an arbitrary failed per-PID read as proof. Include empty-success, mixed-valid/malformed, nonzero and empty-success baseline reads in fault cases.
+
+B. The new stable recovery state uses exists() followed by write_text(), which is not an atomic single-attempt claim and follows symlinks. Concurrent callers can both pass exists before either writes, and the final write_text can truncate the only pre-effect intent before failing. Do not build a general grant framework: use the already-established exclusive-create/no-follow discipline for the attempt and append or atomically preserve a separate result record, then test two claimants and a failed result write. OR close repeat safety through the real-entrypoint unreachability proof described in comment5625881185, without claiming the helper independently enforces it. Keep the recovery intent linked to the parent transition before effect. An intent record means the call may have started, not proof it completed or even crossed the following syscall.
+
+C. The actual baseline identity is read only AFTER the candidate plist swap and is not required to equal the expected original executable/pinned daemon identity before bootout. Make that precondition explicit in preflight before the file/service transition. The requested overall bound is also still not enforced by max_wait_s: three timeout_s calls can run before now() is checked. A fixed small documented upper bound is acceptable if the actual contract and tests say it; otherwise pass a shared remaining deadline. Do not claim “roughly one poll interval” while each subprocess alone may take five seconds.
+
+Archive the rejected uncommitted drafts under the already-issued provenance instruction so they stop blocking the separate lifecycle commit. Then give root a formatted/linted committed successor and its fault harness for isolated execution. No host behavior tests, live transition, recovery execution, approval broadening or signing is requested.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_c8875a8b-5c97-4623-8ba1-ebdbb457179a

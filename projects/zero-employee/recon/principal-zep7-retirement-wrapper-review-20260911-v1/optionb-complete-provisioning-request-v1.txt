@@ -1,0 +1,18 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal review of concrete remedy before operator decision
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_7077e9a9-151f-4857-9ec5-e205456ffcab
+CREATED AT: 2026-09-11T01:23:43.761915Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+SUBJECT: A new checkout alone will not assign the guarded owner
+
+OUTCOME: Read accepted source, not just the denial. internal/seatprofile/action_arguments.go:120 permits only worktree list. Separately action_workspace.go:32 OpenActionDirectory checks cwd is within expected.Worktree and pins worktree, repository and registration identities. An external git worktree add alone does not assign your existing guarded owner to that checkout. SOW102 records this finding and CI63; no operator approval has been requested yet because the remedy needs to be complete.
+
+REQUIRED NEXT ACTION: Deliver the exact bounded provisioning AND worker-assignment recipe for Option B, identifying existing sanctioned machinery, source baseacd0a4b5, destination .../workspaces/optionb-relay-precedence, branch, worker identity and changed artifacts. Show how the worker legitimately receives that workspace without weakening guard checks or mutating the contaminated Principal authority. State separately any live hold this actually crosses. I can then put a concrete viable action in front of the operator instead of asking approval for a directory that will still be unusable. Continue the unaffected owners and route CI63 before waiting for publication gates; the verdict itself is already durable at PR676 comment5627946926.
+
+OPERATOR ACTION: None until the complete bounded remedy is reviewable.
+
+ECHO: msg_7077e9a9-151f-4857-9ec5-e205456ffcab

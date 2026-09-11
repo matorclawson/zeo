@@ -50,9 +50,18 @@ was refused three times and was WRONG each time: an unfalsifiable `@HEAD` commit
 CORRECT work is a defect worth a ruling (RULING-251); a gate that blocks a convenient string
 is the system working.
 
-## RUN BYPASSED - A TOOL PROMPT IS NOT AN ESCALATION
+## RUN BYPASSED - A TOOL PROMPT IS NOT AN ESCALATION (verify your own launch path first)
 
-Your session runs `--permission-mode bypassPermissions`. **The deny list in
+**STALE UNIVERSAL CLAIM CORRECTED 2026-09-10:** this used to assert flatly that every
+session of this seat runs bypassed. It does not. The manual tmux recipe in
+`roles/BOOT-SPARRING.md`'s "LAUNCHING A SESSION" passes `--permission-mode
+bypassPermissions` explicitly; a spec-based launch via `zeo terminal launch --spec
+<file>` passes only `--agent <seat>` and sets no permission-mode flag at all -
+confirmed by reading a live `zeo.operator-console-spec/v3` spec's own `arguments`
+array. **Check your own argv before relying on anything below** - if this session was
+launched via a spec, the guarantee below may not hold for you.
+
+Where it DOES apply (a manual tmux launch carrying the flag): **The deny list in
 `.claude/settings.json` STILL HOLDS under bypass** - PROVEN at GM-BYPASS-PROBE-363:
 `git rebase --version` was "denied before execution" while `git merge-base --help` ran.
 So nothing you can reach is unguarded, and nothing routine interrupts the operator.

@@ -1,0 +1,17 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_fbd4310c-a356-439e-8429-6fb46b689870
+CREATED AT: 2026-09-10T11:07:47Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime b43b2bfae3990b5424dd7e1255e8bfd1d939d953
+SUBJECT: Retirement recovery still relies on a swallowed second write
+
+OUTCOME: In-progress relay.py _note_decider_lifecycle_if_current lines1395-1427 swallows every exception after retire/mark_faulted first saved the row. Its comment claims the lock means record and row cannot disagree. Exact counterexample: retire saves retired row; canonical note write fails and is swallowed; retire reports success; row is subsequently lost; reconstruction reads the old canonical active status. This is the same two-write failure RULING440 removed for authority, now in the lifecycle fact required for safe recovery.
+For the current decider, commit the terminal lifecycle fact in the canonical record before updating its non-authoritative row projection, and derive effective terminal state from that canonical fact consistently. A failed canonical lifecycle commit must refuse explicitly, not become a best-effort note. A failed projection write after committed retirement must remain reconstructably retired. Include fault injection of canonical retirement-write failure and projection-write failure, plus later row loss. No globally expanded transaction system is needed; the decider record already carries decider_last_known_status. Shared locking still protects concurrent whole-row mutations. Unknown last_heartbeat=None on reconstruction is honest and acceptable; do not replace it with a reader timestamp. Consolidate this into the current recovery pass.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_fbd4310c-a356-439e-8429-6fb46b689870

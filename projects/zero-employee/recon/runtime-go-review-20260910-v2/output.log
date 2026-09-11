@@ -1,0 +1,72 @@
+Note: switching to 'b43b2bfae3990b5424dd7e1255e8bfd1d939d953'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "b43b2bfae3990b5424dd7e1255e8bfd1d939d953"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + make verify-go
+[verification:L6:0s] [34mRunning Go Unit 1 gate...(B[m
+[verification:L7:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L10:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L11:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L12:0s] go: downloading golang.org/x/text v0.14.0
+[verification:L13:4s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:7s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L15:7s] go: downloading github.com/google/uuid v1.6.0
+[verification:L16:7s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:7s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:7s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:52s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	1.831s
+[verification:L20:52s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	[no test files]
+[verification:L21:52s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.261s
+[verification:L22:52s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.039s
+[verification:L23:53s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.010s
+[verification:L24:53s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.007s
+[verification:L25:54s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.019s
+[verification:L26:54s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.009s
+[verification:L27:60s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	5.941s
+[verification:L28:60s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.015s
+[verification:L29:63s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.089s
+[verification:L30:63s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.006s
+[verification:L31:65s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.196s
+[verification:L32:68s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	3.658s
+[verification:L33:68s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	1.326s
+[verification:L34:68s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.106s
+[verification:L35:69s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.007s
+[verification:L36:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	46.554s
+[verification:L37:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	1.225s
+[verification:L38:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	1.370s
+[verification:L39:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	1.123s
+[verification:L40:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.014s
+[verification:L41:115s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L42:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.011s
+[verification:L43:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.452s
+[verification:L44:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.008s
+[verification:L45:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	3.878s
+[verification:L46:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	6.398s
+[verification:L47:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.123s
+[verification:L48:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.073s
+[verification:L49:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.086s
+[verification:L50:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	9.100s
+[verification:L51:124s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.112s
+[verification:L52:124s] [32m=== make verify-go GREEN ===(B[m
+

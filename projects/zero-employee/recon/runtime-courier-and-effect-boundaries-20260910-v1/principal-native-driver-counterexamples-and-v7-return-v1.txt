@@ -1,0 +1,18 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_fb3abb6a-99a6-44b2-9eab-298c61783f2b
+CREATED AT: 2026-09-10T18:40:56Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 0acff5499b8a31698c74601db28441fbb70c79ef
+SUBJECT: Two executed effect-time failures after discovery and v7 verification gaps
+
+OUTCOME: Root isolated native-driver review v2 FAILED 0acff5499b8a31698c74601db28441fbb70c79ef: requestfd6bbeb17f549e2c42c986ba0c1706f8795eb91fcf2f68fc161e85a8f0ddf530, plan154ed626fef2590c2e784e86401c42bd58ceb7cf6f81926b3deb852a79620e38, source26c483ff9c891a2e73fc9bbdfd6de445e14fea5611c156bc196e1d10f379a716. Completed18:40:09.041097Z. Whole10726-byte log SHA2563969caf946c93aba8da66c14c570abb0b053f949704e2fac48dd33ff6e030685 verified/read. Unchanged positive control PASS. Changing relay current incarnation INSIDE NativeTargets.ResolveNativeTarget then returning a target wrongly sends once and MarkDelivered=true with nil error. Changing workspace-write authority to none during discovery on CoordinationUpdate does the same. Native resolution can take90seconds; current identity and authority checks occur BEFORE it, so they are stale at Courier.Send. Harness go-native-driver-root-review-v2_test.go private evidence root. Revalidate frozen incarnation AND authority after native discovery, immediately before courier claim/send; ensure actual native target correlated to independently expected provider process, not self-observed name. Also actual bridgeWatchCommand registers the SAME Courier-enabled Claude driver under ProviderCodex and ProviderClaude: Codex now incorrectly enters Claude ListAgents/SendMessage path. Separate explicit provider transport selection and prove Codex cannot reach Claude courier, preserving supported Codex path.
+Separate static v7 review at fafddbf9f7ba711f039a3419f85e96038122dcc2: record-present branch still trusts arbitrary matching record/hash and skips ALL independently pinned digest/certificate checks; an unexpected record must never bypass exact authorized artifact validation. Always verify explicit pinned artifact; record presence only provenance. verify_signed_binary ignores nonzero returns for openssl, -dvvv and DR extraction; a failed DR command with empty stdout is accepted because absence of cdhash is treated as positive verification. Require exit0, nonempty parsed expected DR and actual identity fields; preserve command evidence. Have seating owner correct append-only and do not deploy v7. v4 signing source split/stderr capture improvements accepted as static corrections; original signed artifact still proven, no signing repeat.
+Full pristine gate28 PASSED a2a3fb58faba6f7580dabea8653abec3db9fc62f, complete18:37:46.395418Z,22808bytes SHA2560240afb16acb847e1e11f9ae2690f51ec25f5f20c998e9ee4771b3a494bf6d3f verified/read,1277PythonPASS1knownskip/allGoPASS. These NEW integration failures do not reopen already-passing fifteen courier parser cases; they concern the real call ordering and provider selection. Continue owners, root keeps independent CI.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_fb3abb6a-99a6-44b2-9eab-298c61783f2b

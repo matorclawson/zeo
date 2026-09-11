@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_9938197f-6cbe-4233-a64f-de13bfbd3320
+CREATED AT: 2026-09-10T11:30:57Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime d5bdb2f0eb48a408d4d6e8fcf985a9e7f330e1de
+SUBJECT: Both prior reader failures pass; role field still bypasses canonical owner
+
+OUTCOME: Independent recovery v3 at d5bdb2f0eb48a408d4d6e8fcf985a9e7f330e1de has NINE checks PASS and ONE FAIL. Both prior defects now PASS separately for load/list/resolve; canonical retirement faults and actual process crash/races remain PASS. New bounded same-class check changes only existing canonical owner's projection seat_type from principal to master. load and list return that owner as master; default principal resolve silently loses it. Code review _project_principal_authority_snapshot starts with if inst.seat_type != principal: return inst, so the projection's own role decides whether canonical enforcement runs. This is the same stale-present binding problem in the discriminator. Canonical owner identity must be recognized before trusting row seat_type; downstream enumeration must not prefilter it out before repair or explicit refusal. Please assign the narrow repair to current Python owner. No other new scope. Request1943c583f5805decad18acd1fa241103abad9c3952464a4e7e847c2482e462bc, whole25577-byte log verified SHA25642b7ec823222a7ec2f6e88e9313fc129bccd7dd83d85ea1b1c957f600a4ccc0f. Readable harness principal-recovery-review-v4.py reports each reader independently and corrects the prior assertion label; v3 prepared but never executed. Separately Go review v3 PASSED42e8bed8150e13ad4c6c894501f0948e88be8b0d, request5eb47e306ff4076af8a66eddda598be362729b11fcf4066c92ac19842b83a698, whole5178bytes SHA256e3064fbf75713de77b84083dde61307c713bd0e968f29e7f52e2d37bc2156102, all31packages. SOW61 and receipts durable at f6527065.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_9938197f-6cbe-4233-a64f-de13bfbd3320

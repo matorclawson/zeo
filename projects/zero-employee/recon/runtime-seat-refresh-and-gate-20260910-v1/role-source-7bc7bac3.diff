@@ -1,0 +1,50 @@
+commit 7bc7bac3caf6351f82769ceea504b4a596d589ec
+Author: matorclawson <261499607+matorclawson@users.noreply.github.com>
+Date:   Thu Sep 10 17:16:34 2026 +0100
+
+    Correct roles/BOOT-SPARRING.md launching-session recipe and .claude/agents/zeo-sparring.md RUN BYPASSED header: both previously asserted bypassPermissions as universal for this seat, but a spec-based zeo terminal launch passes only --agent zeo-sparring with no permission-mode flag, confirmed by reading a live spec's arguments array. Corrects a defect named while preparing the runtime-principal-definition signing and launch packet.
+
+diff --git a/.claude/agents/zeo-sparring.md b/.claude/agents/zeo-sparring.md
+index 17a7d868..2e870344 100644
+--- a/.claude/agents/zeo-sparring.md
++++ b/.claude/agents/zeo-sparring.md
+@@ -50,9 +50,18 @@ was refused three times and was WRONG each time: an unfalsifiable `@HEAD` commit
+ CORRECT work is a defect worth a ruling (RULING-251); a gate that blocks a convenient string
+ is the system working.
+ 
+-## RUN BYPASSED - A TOOL PROMPT IS NOT AN ESCALATION
++## RUN BYPASSED - A TOOL PROMPT IS NOT AN ESCALATION (verify your own launch path first)
+ 
+-Your session runs `--permission-mode bypassPermissions`. **The deny list in
++**STALE UNIVERSAL CLAIM CORRECTED 2026-09-10:** this used to assert flatly that every
++session of this seat runs bypassed. It does not. The manual tmux recipe in
++`roles/BOOT-SPARRING.md`'s "LAUNCHING A SESSION" passes `--permission-mode
++bypassPermissions` explicitly; a spec-based launch via `zeo terminal launch --spec
++<file>` passes only `--agent <seat>` and sets no permission-mode flag at all -
++confirmed by reading a live `zeo.operator-console-spec/v3` spec's own `arguments`
++array. **Check your own argv before relying on anything below** - if this session was
++launched via a spec, the guarantee below may not hold for you.
++
++Where it DOES apply (a manual tmux launch carrying the flag): **The deny list in
+ `.claude/settings.json` STILL HOLDS under bypass** - PROVEN at GM-BYPASS-PROBE-363:
+ `git rebase --version` was "denied before execution" while `git merge-base --help` ran.
+ So nothing you can reach is unguarded, and nothing routine interrupts the operator.
+diff --git a/roles/BOOT-SPARRING.md b/roles/BOOT-SPARRING.md
+index 853ac769..894ded4e 100644
+--- a/roles/BOOT-SPARRING.md
++++ b/roles/BOOT-SPARRING.md
+@@ -180,7 +180,13 @@ Half-doors honestly labeled. Read the bytes. File the act.
+ 
+ BOOT-SPARRING-v1-SENTINEL-DS5
+ 
+-## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX
++## LAUNCHING A SESSION - THE UNLOCK GOES INSIDE THE TMUX (one path, not the only one)
++
++**CORRECTED 2026-09-10:** this recipe's `--permission-mode bypassPermissions` flag is
++specific to THIS manual tmux path. A spec-based launch via `zeo terminal launch --spec
++<file>` passes only `--agent <seat>` - confirmed by reading a live spec's own
++`arguments` array, no permission-mode flag present. If your session was launched some
++other way, verify your own argv before assuming this flag applies to you.
+ 
+     tmux new -s <name>
+     security unlock-keychain ~/Library/Keychains/login.keychain-db

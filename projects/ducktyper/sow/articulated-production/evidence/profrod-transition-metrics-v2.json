@@ -1,0 +1,159 @@
+{
+  "metrics": [
+    {
+      "variant": "current",
+      "constructionShoulderSilhouetteIoU": 0.9784511179044536,
+      "poseMetrics": [
+        {
+          "pose": 0,
+          "darkInteriorPixels": 0,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 1.2666666666666666
+        },
+        {
+          "pose": 1,
+          "darkInteriorPixels": 242,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 1.4
+        }
+      ]
+    },
+    {
+      "variant": "angle",
+      "constructionShoulderSilhouetteIoU": 0.9526078669208109,
+      "poseMetrics": [
+        {
+          "pose": 0,
+          "darkInteriorPixels": 18,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 0.9333333333333333
+        },
+        {
+          "pose": 1,
+          "darkInteriorPixels": 269,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 1.2666666666666666
+        }
+      ]
+    },
+    {
+      "variant": "span",
+      "constructionShoulderSilhouetteIoU": 0.9434691715112117,
+      "poseMetrics": [
+        {
+          "pose": 0,
+          "darkInteriorPixels": 304,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 1.4666666666666666
+        },
+        {
+          "pose": 1,
+          "darkInteriorPixels": 995,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 0.8
+        }
+      ]
+    },
+    {
+      "variant": "cap",
+      "constructionShoulderSilhouetteIoU": 0.9665455419081654,
+      "poseMetrics": [
+        {
+          "pose": 0,
+          "darkInteriorPixels": 0,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 1.1333333333333333
+        },
+        {
+          "pose": 1,
+          "darkInteriorPixels": 0,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 0.9333333333333333
+        }
+      ]
+    },
+    {
+      "variant": "combined",
+      "constructionShoulderSilhouetteIoU": 0.9328281677301732,
+      "poseMetrics": [
+        {
+          "pose": 0,
+          "darkInteriorPixels": 0,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 1.1333333333333333
+        },
+        {
+          "pose": 1,
+          "darkInteriorPixels": 0,
+          "interiorSamples": 3400,
+          "outerContourSecondDifference": 0.8666666666666667
+        }
+      ]
+    }
+  ],
+  "sourceWidths": {
+    "r": 98.49999196949169,
+    "l": 96.99999209178364
+  },
+  "fit": {
+    "parameters": [
+      "armpitWeight",
+      "upperInteriorWeight",
+      "lowerInteriorWeight"
+    ],
+    "sharedAcross": "both sides, relaxed and present, cap-only and combined",
+    "selected": {
+      "F": 0.85,
+      "J": 0.75,
+      "K": 0.4,
+      "minAreaRatio": 0.2096553346473485,
+      "maxAreaRatio": 1.5152727577579972,
+      "meanLogAreaPenalty": 0.0832571784680377
+    },
+    "fitTimes": [
+      0,
+      0.75,
+      1.5,
+      2,
+      2.75,
+      4.25,
+      5.5,
+      6.5
+    ],
+    "objective": "Reject inversion and area ratio below 0.1, then minimize squared log area change. This is mechanical feasibility, not visual acceptance.",
+    "drawingTarget": "Canonical outer shoulder landmarks; assembled pose images are excluded as targets",
+    "bounds": {
+      "F": [
+        0.6,
+        1
+      ],
+      "J": [
+        0.4,
+        0.9
+      ],
+      "K": [
+        0.2,
+        0.6
+      ],
+      "step": 0.05
+    },
+    "evaluated": 891,
+    "feasible": 109
+  },
+  "stress": {
+    "minAreaRatio": 0.32229772030090464,
+    "invertedTriangles": 0,
+    "status": "MECHANICALLY_NONINVERTING_VISUALLY_UNAPPROVED"
+  },
+  "acceptance": {
+    "drawing": "PENDING_OPERATOR",
+    "reconstruction": "SHOULDER_METRICS_ONLY",
+    "motion": "PENDING_OPERATOR"
+  },
+  "limitations": [
+    "Silhouette IoU is measured only in the construction pose against the accepted source.",
+    "Posed shoulder interiors and contour roughness are diagnostics, not approval scores.",
+    "The source sleeve width is shared; distal authored drawing widths differ and are fitted by each pose binding.",
+    "Large raised-arm poses have no approved drawing target."
+  ]
+}

@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_159fce28-6f03-45b2-a3fe-a16598b45d9b
+CREATED AT: 2026-09-10T22:21:59Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: Static review of the in-progress private transition draft; no execution.
+SUBJECT: A shared timeout value still permits three times the claimed deadline
+
+OUTCOME: While original seating owner finishes v12 privately, one remaining source issue is definite at current SHA fa1890596394aab0d339782741d634b2cbb9839f7fe759cb21a722c1a88db0ea: old_daemon_gone computes call_timeout ONCE per iteration, passes it to _service_registered and then _process_still_running, which passes that same value to both census and baseline calls. A repeated timeout value is not a shared remaining budget. Three calls can each consume it. The new docstring explicitly claims the opposite. Recompute remaining time before each subprocess (including inside _process_still_running) and cap sleep to remaining time, or honestly specify and test a fixed finite overall bound. max_wait_s=0 single-shot currently gives each observation only0.05sec despite timeout_s=5; define its one-observation budget deliberately. Add a fake runner that advances a fake monotonic clock by the passed timeout before raising TimeoutExpired: with max_wait_s5, current three calls consume15. This is AST/source inspection only; root has not run host behavior tests and does not call this mutable draft the final reviewed pin. Please fix before finished artifact handover, so the next review can test actual control flow rather than repeat this return.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_159fce28-6f03-45b2-a3fe-a16598b45d9b

@@ -1,0 +1,95 @@
+Note: switching to '437385804e3ca184a27ed2e0754b7cfd201eaea2'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "437385804e3ca184a27ed2e0754b7cfd201eaea2"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading pydantic-core (1.9MiB)
+[verification:L10:0s] Downloading pygments (1.2MiB)
+[verification:L11:0s] Downloading ruff (10.5MiB)
+[verification:L12:0s] Downloading tiktoken (1.1MiB)
+[verification:L13:1s]  Downloaded tiktoken
+[verification:L14:1s]       Built zero-employee @ file:///woodpecker/src
+[verification:L15:1s]  Downloaded pygments
+[verification:L16:1s]  Downloaded pydantic-core
+[verification:L17:3s]  Downloaded ruff
+[verification:L18:3s] Prepared 28 packages in 3.13s
+[verification:L19:3s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:3s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:3s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:3s] Installed 28 packages in 19ms
+[verification:L23:3s]  + annotated-doc==0.0.5
+[verification:L24:3s]  + annotated-types==0.8.0
+[verification:L25:3s]  + certifi==2026.7.22
+[verification:L26:3s]  + charset-normalizer==3.4.9
+[verification:L27:3s]  + coverage==7.15.4
+[verification:L28:3s]  + idna==3.18
+[verification:L29:3s]  + iniconfig==2.3.0
+[verification:L30:3s]  + markdown-it-py==4.2.0
+[verification:L31:3s]  + mdurl==0.1.2
+[verification:L32:3s]  + packaging==26.2
+[verification:L33:3s]  + pluggy==1.6.0
+[verification:L34:3s]  + pydantic==2.13.4
+[verification:L35:3s]  + pydantic-core==2.46.4
+[verification:L36:3s]  + pygments==2.20.0
+[verification:L37:3s]  + pytest==9.1.1
+[verification:L38:3s]  + pytest-cov==7.1.0
+[verification:L39:3s]  + pyyaml==6.0.3
+[verification:L40:3s]  + regex==2026.7.19
+[verification:L41:3s]  + requests==2.34.2
+[verification:L42:3s]  + rich==15.0.0
+[verification:L43:3s]  + ruff==0.16.2
+[verification:L44:3s]  + shellingham==1.5.4
+[verification:L45:3s]  + tiktoken==0.13.0
+[verification:L46:3s]  + typer==0.27.1
+[verification:L47:3s]  + typing-extensions==4.16.0
+[verification:L48:3s]  + typing-inspection==0.4.2
+[verification:L49:3s]  + urllib3==2.7.0
+[verification:L50:3s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:3s] + go build -o /tmp/zeo-terminal-candidate ./cmd/zeo
+[verification:L52:3s] go: downloading golang.org/x/sys v0.47.0
+[verification:L53:3s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L54:4s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L55:4s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L56:7s] go: downloading modernc.org/libc v1.74.4
+[verification:L57:11s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L58:11s] go: downloading github.com/google/uuid v1.6.0
+[verification:L59:11s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L60:11s] go: downloading modernc.org/memory v1.11.0
+[verification:L61:11s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L62:26s] + ZEO_RUN_CONSOLE_TEST=1 ZEO_TEST_CANDIDATE_BINARY=/tmp/zeo-terminal-candidate ZEO_TEST_TMUX=/usr/bin/tmux ZEO_TEST_PYTHON_SRC=/woodpecker/src/src ZEO_TEST_EXPECTED_SHA=437385804e3ca184a27ed2e0754b7cfd201eaea2 PATH=/woodpecker/src/.venv/bin:$PATH go test ./internal/service -run "TestLiveSeatReplacementThroughActualProjectPath|TestLiveManagedEndpointRestoreCallIsPinnedAndDeterministic" -count=1 -v
+[verification:L63:31s] === RUN   TestLiveManagedEndpointRestoreCallIsPinnedAndDeterministic
+[verification:L64:31s]     terminal_live_fleet_test.go:560: ENDPOINT_CONTRAST_RESTORE_CALL_OBSERVED endpoint_id=endpoint_83491a829f8536cce3ec invocation="--print --input-format stream-json --output-format stream-json --replay-user-messages --include-hook-events --verbose --session-id fleet-contrast-session-fixed-id"
+[verification:L65:31s]     terminal_live_fleet_test.go:578: ENDPOINT_CONTRAST_STATE_UNCHANGED_ON_SUCCESS state=PROVISIONAL
+[verification:L66:31s]     terminal_live_fleet_test.go:579: this observed call, with the expected arguments, and the unchanged PROVISIONAL state together are the visible difference a managed endpoint has and a detached console (TestLiveFleetSurvivesOldToCandidateCoordinatorRestart) does not
+[verification:L67:31s] --- PASS: TestLiveManagedEndpointRestoreCallIsPinnedAndDeterministic (0.03s)
+[verification:L68:31s] === RUN   TestLiveSeatReplacementThroughActualProjectPath
+[verification:L69:31s]     terminal_live_replacement_test.go:289: replacement terminal.launch refused: seatprofile.api_identity_mismatch
+[verification:L70:31s] --- FAIL: TestLiveSeatReplacementThroughActualProjectPath (0.34s)
+[verification:L71:31s] FAIL
+[verification:L72:31s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/service	0.365s
+[verification:L73:31s] FAIL
+uuid=01M25BSMS5K5DZSBQK6KPX4794: exit code 1
+
+{"level":"fatal","error":"uuid=01M25BSMS5K5DZSBQK6KPX4794: exit code 1","time":"2026-09-10T10:54:18+01:00","message":"error running cli"}

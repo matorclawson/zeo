@@ -1,0 +1,1579 @@
+[
+  {
+    "repository": "profrodai/sovereign-agent",
+    "workflow": ".github/workflows/ci.yml",
+    "events": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null
+    },
+    "jobs": [
+      {
+        "id": "unit-1",
+        "name": "Python 3.14 educational skeleton",
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v7",
+          "actions/setup-python@v7"
+        ],
+        "run_steps": [
+          {
+            "name": "Install package and development tools",
+            "run": "python -m pip install -e . --group dev"
+          },
+          {
+            "name": "Verify the lockfile matches pyproject",
+            "run": "python -m pip install --upgrade uv\nuv lock --check\n"
+          },
+          {
+            "name": "Format",
+            "run": "ruff format --check src tests scripts book"
+          },
+          {
+            "name": "Lint",
+            "run": "ruff check src tests scripts book"
+          },
+          {
+            "name": "Type check",
+            "run": "mypy src/sovereign_agent"
+          },
+          {
+            "name": "Test",
+            "run": "python -m pytest -q"
+          },
+          {
+            "name": "Verify sole runtime dependency",
+            "run": "python scripts/verify_runtime_dependencies.py"
+          },
+          {
+            "name": "Verify source budgets",
+            "run": "python scripts/verify_source_budget_v2.py"
+          },
+          {
+            "name": "Verify public repository structure",
+            "run": "python -m pytest -q tests/test_repository_hygiene.py"
+          },
+          {
+            "name": "Verify the curriculum is runnable",
+            "run": "python scripts/verify_curriculum_v2.py"
+          },
+          {
+            "name": "Verify the book's python snippets actually run",
+            "run": "python scripts/verify_book_snippets.py"
+          },
+          {
+            "name": "Verify the book's depth-coverage manifest",
+            "run": "python scripts/verify_book_depth.py"
+          },
+          {
+            "name": "Verify the new edition construction checkpoints",
+            "run": "python scripts/verify_always_on_v1.py"
+          },
+          {
+            "name": "Verify complete practical course evidence and downloads",
+            "run": "python scripts/verify_practical_course_v1.py\npython scripts/package_practical_course_v1.py --verify\n"
+          },
+          {
+            "name": "Verify all companion labs from fresh roots",
+            "run": "python scripts/verify_book_labs.py"
+          },
+          {
+            "name": "Verify offline commands",
+            "run": "sovereign-agent --help\nsovereign-agent doctor\nsovereign-agent demo store --mode simulated --root \"$RUNNER_TEMP/store-demo\"\n"
+          },
+          {
+            "name": "Verify the README's documented uv onboarding sequence behaviorally",
+            "run": "python scripts/verify_readme_onboarding_v3.py"
+          },
+          {
+            "name": "Verify the accepted outcome is actually TRUE",
+            "run": "python scripts/verify_store_outcome.py \"$RUNNER_TEMP/store-demo\""
+          },
+          {
+            "name": "Verify governance projections match the ledger",
+            "run": "python scripts/verify_projections.py \"$RUNNER_TEMP/store-demo\""
+          },
+          {
+            "name": "Prove projection verification reports drift without repairing it",
+            "run": "python - <<'CHECK'\nimport glob, json, os, subprocess, sys\nroot = os.environ[\"RUNNER_TEMP\"] + \"/store-demo\"\npath = glob.glob(root + \"/governance/outcomes/*/sows/*.json\")[0]\nrecord = json.load(open(path)); record[\"scope\"] = \"HAND EDITED FALSE SCOPE\"\ntampered = json.dumps(record, indent=2)\nopen(path, \"w\").write(tampered)\nresult = subprocess.run(\n    [sys.executable, \"scripts/verify_projections.py\", root],\n    capture_output=True, text=True,\n)\nprint(result.stdout)\nif result.returncode == 0:\n    sys.exit(\"FAIL: drift was not reported\")\nif open(path).read() != tampered:\n    sys.exit(\"FAIL: verification rewrote the file it was checking\")\nsubprocess.run(\n    [sys.executable, \"scripts/verify_projections.py\", root, \"--reconcile\"], check=True\n)\nprint(\"drift reported, file untouched, --reconcile repaired it\")\nCHECK\n"
+          },
+          {
+            "name": "Prove core and the truth verifier agree on a MULTI-SOW organization",
+            "run": "python - <<'CHECK'\nimport pathlib, subprocess, sys, tempfile\nsys.path.insert(0, \"src\")\nfrom reference_organizations.store import (\n    RestockProposal, apply_restock, record_sale, seed,\n)\nfrom sovereign_agent.models import Role\nfrom sovereign_agent.organization import Organization\n\nroot = pathlib.Path(tempfile.mkdtemp()) / \"multi-sow\"\norg = Organization.init(root)\nseed(org.db)\noutcome = org.create_outcome(\n    \"Keep the tea jar stocked\",\n    \"On-hand tea stays at or above the reorder point.\",\n    [\"inventory_at_or_above_reorder_point\", \"cash_reconciles\",\n     \"replenishment_event_exists\"],\n    \"principal-human\", \"SKU-TEA\",\n)\norg.activate(outcome.id, \"master-course\")\nsignal = record_sale(org.db, \"SKU-TEA\", 2, 400)\n\neffectful = org.create_sow(\n    outcome.id, \"replenish\", Role.OPERATOR, \"master-course\", \"replenishment\")\norg.ready_sow(effectful.id)\nworker = org.run_assignment(\n    org.assign(effectful.id, \"operator-course\", \"master-course\").id)\napply_restock(org.db, RestockProposal(\"SKU-TEA\", 6), worker.id, signal.id)\n\ninvestigation = org.create_sow(\n    outcome.id, \"investigate\", Role.OPERATOR, \"master-course\")\norg.ready_sow(investigation.id)\norg.run_assignment(\n    org.assign(investigation.id, \"operator-course\", \"master-course\").id)\n\n# Verify the investigation FIRST, move the world with a legitimate\n# sale, then verify the effectful SOW. Verifying both only after all\n# business mutations cannot detect an ordering-dependent oracle,\n# which is how a real disagreement shipped past this gate once.\norg.verify_sow(investigation.id, \"verifier-course\")\nrecord_sale(org.db, \"SKU-TEA\", 1, 400)\norg.verify_sow(effectful.id, \"verifier-course\")\nfor sow_id in (effectful.id, investigation.id):\n    org.review(sow_id, \"sparring-course\")\norg.verify_outcome_condition(outcome.id, \"verifier-course\")\norg.accept(outcome.id, \"principal-human\")\norg.db.close()\nprint(\"core: ACCEPTED\")\n\nresult = subprocess.run(\n    [sys.executable, \"scripts/verify_store_outcome.py\", str(root)],\n    capture_output=True, text=True,\n)\nprint(result.stdout)\nif result.returncode != 0:\n    sys.exit(\"FAIL: core accepted what its own verifier rejects\")\nprint(\"core and oracle agree on a multi-SOW organization\")\nCHECK\n"
+          },
+          {
+            "name": "Verify a learner can reach a truthful outcome cold",
+            "run": "python scripts/evaluate_andrea_alpha.py"
+          },
+          {
+            "name": "Prove acceptance still refuses a false claim",
+            "run": "python - <<'CHECK'\nimport sqlite3, subprocess, sys, os\nroot = os.environ[\"RUNNER_TEMP\"] + \"/store-demo\"\ndb = sqlite3.connect(root + \"/.sovereign/organization.db\")\ndb.execute(\"UPDATE inventory SET on_hand = 0 WHERE sku = 'SKU-TEA'\")\ndb.commit(); db.close()\nresult = subprocess.run(\n    [sys.executable, \"scripts/verify_store_outcome.py\", root],\n    capture_output=True, text=True,\n)\nprint(result.stdout)\nif result.returncode == 0:\n    sys.exit(\"FAIL: the verifier passed an emptied shelf\")\nprint(\"verifier correctly refused an emptied shelf\")\nCHECK\n"
+          },
+          {
+            "name": "Prove events are append-only from an outside connection",
+            "run": "python - <<'CHECK'\nimport sqlite3, os, sys\nroot = os.environ[\"RUNNER_TEMP\"] + \"/store-demo\"\ndb = sqlite3.connect(root + \"/.sovereign/organization.db\")\nevent_id = db.execute(\"SELECT id FROM events LIMIT 1\").fetchone()[0]\nfor statement in (\n    \"INSERT OR REPLACE INTO events(id,kind,payload,created_at) VALUES (?,'HACKED','{}','t')\",\n    \"UPDATE events SET kind='HACKED' WHERE id=?\",\n    \"DELETE FROM events WHERE id=?\",\n):\n    try:\n        db.execute(statement, (event_id,)); db.commit()\n        sys.exit(f\"FAIL: append-only bypassed by: {statement}\")\n    except sqlite3.IntegrityError as error:\n        db.rollback()\n        print(f\"refused: {error}\")\nCHECK\n"
+          },
+          {
+            "name": "Verify wheel metadata and clean install",
+            "run": "python -m build\npython -m venv /tmp/sovereign-agent-wheel\n/tmp/sovereign-agent-wheel/bin/pip install dist/*.whl\n/tmp/sovereign-agent-wheel/bin/sovereign-agent doctor\n/tmp/sovereign-agent-wheel/bin/python -c \"import importlib.metadata as m; reqs=[r for r in (m.requires('sovereign-agent') or []) if 'extra ==' not in r]; assert len(reqs) == 1 and reqs[0].lower().startswith('pydantic')\"\n/tmp/sovereign-agent-wheel/bin/python -c \"import importlib.resources as r; assert r.files('sovereign_agent').joinpath('py.typed').is_file()\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent",
+    "workflow": ".github/workflows/publish.yml",
+    "events": {
+      "push": {
+        "tags": [
+          "v*.*.*",
+          "v*.*.*a*",
+          "v*.*.*b*",
+          "v*.*.*rc*"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "build",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v7",
+          "actions/setup-python@v7",
+          "actions/upload-artifact@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "Build and verify",
+            "run": "python -m pip install build\npython -m build\npython -m venv /tmp/verify\n/tmp/verify/bin/pip install dist/*.whl\n/tmp/verify/bin/sovereign-agent doctor\n"
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": "contains(github.ref_name, 'a') || contains(github.ref_name, 'b') || contains(github.ref_name, 'rc')",
+        "needs": "build",
+        "matrix": null,
+        "uses": [
+          "actions/download-artifact@v4",
+          "pypa/gh-action-pypi-publish@release/v1"
+        ],
+        "run_steps": []
+      },
+      {
+        "id": "publish-pypi",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": "${{ !contains(github.ref_name, 'a') && !contains(github.ref_name, 'b') && !contains(github.ref_name, 'rc') }}",
+        "needs": "build",
+        "matrix": null,
+        "uses": [
+          "actions/download-artifact@v4",
+          "pypa/gh-action-pypi-publish@release/v1"
+        ],
+        "run_steps": []
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "schedule": [
+        {
+          "cron": "17 3 * * *"
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-latest",
+        "if": "${{ github.event_name != 'schedule' }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v7",
+          "astral-sh/setup-uv@v5",
+          "actions/setup-go@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo) \u2014 PINNED",
+            "run": "uv tool install 'zero-employee==0.12.0'"
+          },
+          {
+            "name": "Corpus-wide integrity check",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check-corpus\nelse\n  echo \"Not a zeo corpus root; corpus check not applicable.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  RANGE=\"${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then RANGE=\"\"; else RANGE=\"${BEFORE}...${{ github.sha }}\"; fi\nfi\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACMR \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n[ -z \"$CHANGED\" ] && { echo \"No sow/ruling files in range.\"; exit 0; }\necho \"$CHANGED\"\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue; [ -f \"$f\" ] || continue\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check \"$f\" || FAILED=1\ndone <<< \"$CHANGED\"\n[ \"$FAILED\" -ne 0 ] && exit 1 || true\n"
+          },
+          {
+            "name": "Fast lane \u2014 declared gate check (anti-hollow, honest scope)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify-fast:' Makefile; then\n  echo \"SCOPE: fast lane runs verify-fast; FULL gate is seat-side + certify lane.\"\n  make verify-fast\nelif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  echo \"SCOPE: gate DECLARED (verify target present); fast subset not declared.\"\n  echo \"Behavior proof lives in seat-side receipts + the certify lane on main.\"\nelif [ -f \"claude-md/CLAUDE.md\" ]; then\n  echo \"SCOPE: corpus repo \u2014 corpus checks above are the gate.\"\nelse\n  echo \"DEFECT: no corpus marker AND no verify target (CLAUDE.md s6a).\" >&2\n  echo \"Refusing green-by-absence.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      },
+      {
+        "id": "zeo-certify",
+        "name": "zeo-certify",
+        "runner": "ubuntu-latest",
+        "if": "${{ github.event_name != 'pull_request' }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v7",
+          "astral-sh/setup-uv@v5",
+          "actions/setup-go@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Full gate \u2014 make verify (post-merge certification)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  make verify\nelse\n  echo \"No verify target \u2014 certification not applicable to this repo.\"\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent-resources",
+    "workflow": ".github/workflows/validate.yml",
+    "events": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null,
+      "workflow_dispatch": null,
+      "schedule": [
+        {
+          "cron": "0 6 * * 1"
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "id": "validate",
+        "name": "offline gate",
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-python@v5",
+          "actions/upload-artifact@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "make validate",
+            "run": "make validate STRICT=1"
+          },
+          {
+            "name": "lint report",
+            "run": "python3 scripts/lint_repo.py --json > lint-report.json || true"
+          }
+        ]
+      },
+      {
+        "id": "install",
+        "name": "install every project",
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "make check-all",
+            "run": "make check-all KEEP_GOING=1"
+          }
+        ]
+      },
+      {
+        "id": "upstream",
+        "name": "upstream release check",
+        "runner": "ubuntu-latest",
+        "if": "github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-python@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "make outdated",
+            "run": "make outdated"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/sovereign-agent-resources",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "schedule": [
+        {
+          "cron": "17 3 * * *"
+        }
+      ]
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-latest",
+        "if": "${{ github.event_name != 'schedule' }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5",
+          "actions/setup-go@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo) \u2014 PINNED",
+            "run": "uv tool install 'zero-employee==0.12.0'"
+          },
+          {
+            "name": "Corpus-wide integrity check",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check-corpus\nelse\n  echo \"Not a zeo corpus root; corpus check not applicable.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  RANGE=\"${{ github.event.pull_request.base.sha }}...${{ github.event.pull_request.head.sha }}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then RANGE=\"\"; else RANGE=\"${BEFORE}...${{ github.sha }}\"; fi\nfi\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACMR \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n[ -z \"$CHANGED\" ] && { echo \"No sow/ruling files in range.\"; exit 0; }\necho \"$CHANGED\"\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue; [ -f \"$f\" ] || continue\n  uv tool run --from 'zero-employee==0.12.0' zeo --commit-check \"$f\" || FAILED=1\ndone <<< \"$CHANGED\"\n[ \"$FAILED\" -ne 0 ] && exit 1 || true\n"
+          },
+          {
+            "name": "Fast lane \u2014 declared gate check (anti-hollow, honest scope)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify-fast:' Makefile; then\n  echo \"SCOPE: fast lane runs verify-fast; FULL gate is seat-side + certify lane.\"\n  make verify-fast\nelif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  echo \"SCOPE: gate DECLARED (verify target present); fast subset not declared.\"\n  echo \"Behavior proof lives in seat-side receipts + the certify lane on main.\"\nelif [ -f \"claude-md/CLAUDE.md\" ]; then\n  echo \"SCOPE: corpus repo \u2014 corpus checks above are the gate.\"\nelse\n  echo \"DEFECT: no corpus marker AND no verify target (CLAUDE.md s6a).\" >&2\n  echo \"Refusing green-by-absence.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      },
+      {
+        "id": "zeo-certify",
+        "name": "zeo-certify",
+        "runner": "ubuntu-latest",
+        "if": "${{ github.event_name != 'pull_request' }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5",
+          "actions/setup-go@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Full gate \u2014 make verify (post-merge certification)",
+            "run": "set -euo pipefail\nif [ -f Makefile ] && grep -qE '^verify:' Makefile; then\n  make verify\nelse\n  echo \"No verify target \u2014 certification not applicable to this repo.\"\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow": ".github/workflows/ci.yml",
+    "events": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": null
+    },
+    "jobs": [
+      {
+        "id": "verify",
+        "name": "verify (py${{ matrix.python-version }})",
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": {
+          "python-version": [
+            "3.14"
+          ]
+        },
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v3"
+        ],
+        "run_steps": [
+          {
+            "name": "Install Pandoc for real authoring receipt tests",
+            "run": "sudo apt-get update && sudo apt-get install -y pandoc"
+          },
+          {
+            "name": "make setup (env + install-all + install-dev + install-lint)",
+            "run": "make setup PYTHON_VERSION=${{ matrix.python-version }}"
+          },
+          {
+            "name": "make verify (format-check, lint, mypy strict, arch-check, hygiene-check, hygiene-secrets, plugin-boundary, tests+coverage)",
+            "run": "make verify"
+          }
+        ]
+      },
+      {
+        "id": "verify-all",
+        "name": "verify-all",
+        "runner": "ubuntu-latest",
+        "if": "always()",
+        "needs": "verify",
+        "matrix": null,
+        "uses": [],
+        "run_steps": [
+          {
+            "name": "Fail unless every verify matrix leg succeeded",
+            "run": "if [ \"${{ needs.verify.result }}\" != \"success\" ]; then\n  echo \"verify did not succeed (result: ${{ needs.verify.result }}) -- failing verify-all\"\n  exit 1\nfi\necho \"verify-all -- every verify (py...) matrix leg reported success\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow": ".github/workflows/docs.yml",
+    "events": {
+      "pull_request": {
+        "paths": [
+          "docs/**",
+          "examples/**",
+          "src/**",
+          "*.md",
+          "mkdocs.yml",
+          "pyproject.toml",
+          "uv.lock",
+          "tools/mkdocs_hooks_v1.py",
+          "tests/docs_site/**",
+          "Makefile",
+          ".github/workflows/docs.yml"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "docs/**",
+          "examples/**",
+          "src/**",
+          "*.md",
+          "mkdocs.yml",
+          "pyproject.toml",
+          "uv.lock",
+          "tools/mkdocs_hooks_v1.py",
+          "tests/docs_site/**",
+          "Makefile",
+          ".github/workflows/docs.yml"
+        ]
+      },
+      "workflow_dispatch": null
+    },
+    "jobs": [
+      {
+        "id": "documentation",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803",
+          "astral-sh/setup-uv@c771a70e6277c0a99b617c7a806ffedaca235ff9"
+        ],
+        "run_steps": [
+          {
+            "name": "Install the locked documentation toolchain",
+            "run": "uv sync --frozen --only-group documentation"
+          },
+          {
+            "name": "Build and validate documentation",
+            "run": "make docs-build"
+          },
+          {
+            "name": "Publish to gh-pages",
+            "run": "uv run --no-sync mkdocs gh-deploy --strict"
+          },
+          {
+            "name": "Request the Pages build explicitly",
+            "run": "expected=$(git ls-remote origin refs/heads/gh-pages | cut -f1)\ntest -n \"$expected\"\ngh api --method POST \"repos/${GITHUB_REPOSITORY}/pages/builds\"\nfor attempt in $(seq 1 60); do\n  gh api \"repos/${GITHUB_REPOSITORY}/pages/builds/latest\" > /tmp/pages-build.json\n  commit=$(jq -r .commit /tmp/pages-build.json)\n  status=$(jq -r .status /tmp/pages-build.json)\n  if [ \"$commit\" = \"$expected\" ]; then\n    if [ \"$status\" = built ]; then exit 0; fi\n    if [ \"$status\" = errored ]; then\n      jq .error /tmp/pages-build.json\n      exit 1\n    fi\n  fi\n  sleep 5\ndone\necho \"::error::Pages did not publish the expected gh-pages commit within five minutes\"\nexit 1\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow": ".github/workflows/publish.yml",
+    "events": {
+      "workflow_dispatch": {
+        "inputs": {
+          "target": {
+            "description": "Where to publish",
+            "required": true,
+            "type": "choice",
+            "options": [
+              "testpypi",
+              "pypi",
+              "both"
+            ],
+            "default": "testpypi"
+          }
+        }
+      },
+      "push": {
+        "tags": [
+          "v*.*.*"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "verify",
+        "name": "verify before publish",
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v3"
+        ],
+        "run_steps": [
+          {
+            "name": "Install Pandoc for real authoring receipt tests",
+            "run": "sudo apt-get update && sudo apt-get install -y pandoc"
+          },
+          {
+            "name": "make setup",
+            "run": "make setup"
+          },
+          {
+            "name": "Check release metadata and tag identity",
+            "run": ".venv/bin/python tools/check-release-identity-v1.py"
+          },
+          {
+            "name": "make verify (the doctrine gate -- must pass before publish)",
+            "run": "make verify"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "name": "build sdist + wheel",
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": "verify",
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v3",
+          "actions/upload-artifact@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "make setup",
+            "run": "make setup"
+          },
+          {
+            "name": "make build (python -m build -> sdist + wheel in dist/)",
+            "run": "make build"
+          },
+          {
+            "name": "Read the version this run actually built",
+            "run": "shopt -s nullglob\nsdists=(dist/*.tar.gz)\nif [ \"${#sdists[@]}\" -ne 1 ]; then\n  echo \"::error::expected exactly one sdist in dist/, found ${#sdists[@]}: ${sdists[*]}\"\n  exit 1\nfi\nfilename=$(basename \"${sdists[0]}\")\n# zeocore-0.6.1.tar.gz -> 0.6.1\nversion=\"${filename#zeocore-}\"\nversion=\"${version%.tar.gz}\"\nif [ -z \"$version\" ]; then\n  echo \"::error::could not extract a version from sdist filename: ${filename}\"\n  exit 1\nfi\necho \"built version: ${version} (from ${filename})\"\necho \"version=${version}\" >> \"$GITHUB_OUTPUT\"\n"
+          },
+          {
+            "name": "Read the Python floor this version declares",
+            "run": "spec=$(grep -E '^requires-python' pyproject.toml | sed -E 's/.*\"(.*)\"/\\1/')\nfloor=$(echo \"$spec\" | sed -E 's/>=([0-9]+\\.[0-9]+).*/\\1/')\nif ! [[ \"$floor\" =~ ^[0-9]+\\.[0-9]+$ ]]; then\n  echo \"::error::could not parse a >=X.Y floor out of requires-python = \\\"${spec}\\\"\"\n  exit 1\nfi\necho \"python floor: ${floor} (from requires-python = \\\"${spec}\\\")\"\necho \"floor=${floor}\" >> \"$GITHUB_OUTPUT\"\n"
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": "publish to TestPyPI (trusted publishing)",
+        "runner": "ubuntu-latest",
+        "if": "(github.event_name == 'workflow_dispatch' &&\n (github.event.inputs.target == 'testpypi' || github.event.inputs.target == 'both'))",
+        "needs": "build",
+        "matrix": null,
+        "uses": [
+          "actions/download-artifact@v4",
+          "pypa/gh-action-pypi-publish@release/v1"
+        ],
+        "run_steps": []
+      },
+      {
+        "id": "publish-pypi",
+        "name": "publish to PyPI (trusted publishing)",
+        "runner": "ubuntu-latest",
+        "if": "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' &&\n (github.event.inputs.target == 'pypi' || github.event.inputs.target == 'both'))",
+        "needs": "build",
+        "matrix": null,
+        "uses": [
+          "actions/download-artifact@v4",
+          "pypa/gh-action-pypi-publish@release/v1"
+        ],
+        "run_steps": []
+      },
+      {
+        "id": "smoke-test",
+        "name": "smoke-test the published package",
+        "runner": "ubuntu-latest",
+        "if": "always() &&\n(needs.publish-testpypi.result == 'success' || needs.publish-pypi.result == 'success')\n",
+        "needs": [
+          "build",
+          "publish-testpypi",
+          "publish-pypi"
+        ],
+        "matrix": null,
+        "uses": [
+          "astral-sh/setup-uv@v3"
+        ],
+        "run_steps": [
+          {
+            "name": "Fail loudly if the expected version or floor is missing",
+            "run": "if [ -z \"${EXPECTED_VERSION}\" ]; then\n  echo \"::error::build job produced no version output -- cannot smoke-test without knowing what was published\"\n  exit 1\nfi\nif [ -z \"${PYTHON_FLOOR}\" ]; then\n  echo \"::error::build job produced no python-floor output -- cannot smoke-test without knowing the published floor\"\n  exit 1\nfi\necho \"expecting zeocore==${EXPECTED_VERSION} on Python >=${PYTHON_FLOOR}\"\n"
+          },
+          {
+            "name": "Wait for index propagation",
+            "run": "sleep 30"
+          },
+          {
+            "name": "Install from PyPI and smoke-test",
+            "run": "# Pinned to the FLOOR, never a bare `uv venv` -- a bare venv\n# takes the runner's default interpreter (3.12 on\n# ubuntu-latest today), which is BELOW every floor zeocore has\n# ever shipped except 0.1.0's, so an unpinned interpreter lets\n# uv's resolver silently backsolve to the oldest release that\n# still satisfies 3.12 instead of failing outright. That\n# silent backsolve is the exact defect this job exists to\n# catch, so the job's own interpreter must not be capable of\n# triggering it.\nuv venv --python \"${PYTHON_FLOOR}\" /tmp/smoke-pypi\n# Pinned to the exact version this run published, never\n# unpinned/\"latest\" -- see EXPECTED_VERSION's comment above.\nuv pip install --python /tmp/smoke-pypi/bin/python --no-cache \"zeocore==${EXPECTED_VERSION}\"\n/tmp/smoke-pypi/bin/python -c \"\nimport sys\nimport zeo_core\nexpected = '${EXPECTED_VERSION}'\ninstalled = zeo_core.__version__\nprint('expected version:', expected)\nprint('installed version:', installed)\nif installed != expected:\n    print(f'MISMATCH: this run published {expected} but the index installed {installed} -- DO NOT trust this release', file=sys.stderr)\n    sys.exit(1)\nfrom zeo_core.tools import BaseZeoTool, ToolContext\nfrom zeo_core.contracts import CapabilityResult\nfrom zeo_core.integrations.hosted import ServiceResolver, ExecutionProfile\nfrom zeo_core.integrations.hubspot import HubSpotIntegration\nfrom zeo_core.integrations.kit import KitIntegration\nfrom zeo_core.integrations.gemini import ImageGenerationRequest\nfrom zeo_core.integrations.environments import IntegrationEnvironment\nprint('import OK: authoring, native profiles, marketing, Gemini and environments')\nprint('SMOKE TEST PASSED: zeocore==' + installed + ' installs and imports on the published floor')\n\"\n"
+          },
+          {
+            "name": "Install from TestPyPI and smoke-test",
+            "run": "uv venv --python \"${PYTHON_FLOOR}\" /tmp/smoke-testpypi\ncurl --fail --silent --show-error \\\n  \"https://test.pypi.org/pypi/zeocore/${EXPECTED_VERSION}/json\" \\\n  --output /tmp/zeocore-testpypi.json\nwheel_url=$(/tmp/smoke-testpypi/bin/python -c \"\nimport json\ndata = json.load(open('/tmp/zeocore-testpypi.json'))\nexpected = 'zeocore-${EXPECTED_VERSION}-py3-none-any.whl'\nmatches = [item['url'] for item in data['urls'] if item['filename'] == expected]\nif len(matches) != 1:\n    raise SystemExit(f'expected exactly one {expected}, found {len(matches)}')\nprint(matches[0])\n\")\ncase \"${wheel_url}\" in\n  https://test-files.pythonhosted.org/*/zeocore-${EXPECTED_VERSION}-py3-none-any.whl) ;;\n  *) echo \"::error::unexpected TestPyPI wheel URL: ${wheel_url}\"; exit 1 ;;\nesac\n# Address the staged ZeoCore wheel directly and resolve its\n# dependencies only from PyPI. uv's safe first-index strategy makes\n# --index-url/--extra-index-url unsuitable here: PyPI can hide the\n# staged ZeoCore version, while reversing the indexes lets stale or\n# hostile TestPyPI dependency names hide valid PyPI dependencies.\nuv pip install --python /tmp/smoke-testpypi/bin/python --no-cache \\\n  --default-index https://pypi.org/simple/ \\\n  \"${wheel_url}\"\n/tmp/smoke-testpypi/bin/python -c \"\nimport sys\nimport zeo_core\nexpected = '${EXPECTED_VERSION}'\ninstalled = zeo_core.__version__\nprint('expected version:', expected)\nprint('installed version:', installed)\nif installed != expected:\n    print(f'MISMATCH: this run published {expected} but the index installed {installed} -- DO NOT trust this release', file=sys.stderr)\n    sys.exit(1)\nfrom zeo_core.tools import BaseZeoTool, ToolContext\nfrom zeo_core.contracts import CapabilityResult\nfrom zeo_core.integrations.hosted import ServiceResolver, ExecutionProfile\nfrom zeo_core.integrations.hubspot import HubSpotIntegration\nfrom zeo_core.integrations.kit import KitIntegration\nfrom zeo_core.integrations.gemini import ImageGenerationRequest\nfrom zeo_core.integrations.environments import IntegrationEnvironment\nprint('import OK: authoring, native profiles, marketing, Gemini and environments')\nprint('SMOKE TEST PASSED: zeocore==' + installed + ' installs and imports on the published floor')\n\"\n"
+          }
+        ]
+      },
+      {
+        "id": "github-release",
+        "name": "create the GitHub Release",
+        "runner": "ubuntu-latest",
+        "if": "needs.publish-pypi.result == 'success' && startsWith(github.ref, 'refs/tags/v')",
+        "needs": "publish-pypi",
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "Fail loudly if RELEASE_NOTES.md is missing",
+            "run": "if [ ! -f RELEASE_NOTES.md ]; then\n  echo \"::error::RELEASE_NOTES.md not found -- refusing to publish an\"\n  echo \"::error::empty GitHub Release. The package is already on PyPI;\"\n  echo \"::error::create the release by hand and fix this file.\"\n  exit 1\nfi\n"
+          },
+          {
+            "name": "Create the release",
+            "run": "TAG=\"${GITHUB_REF_NAME}\"\necho \"Creating GitHub Release for ${TAG} from RELEASE_NOTES.md\"\ngh release create \"${TAG}\" \\\n  --repo \"${GITHUB_REPOSITORY}\" \\\n  --title \"zeocore ${TAG#v}\" \\\n  --notes-file RELEASE_NOTES.md \\\n  --verify-tag\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "profrodai/zeocore",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": null,
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow": ".github/workflows/content-lint.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "content/**",
+          "packages/content-lint/**",
+          "packages/episode-compiler/**",
+          "packages/lint-moments/**",
+          "content-collections.ts",
+          "scripts/content-lint-changed.mjs",
+          ".github/workflows/content-lint.yml",
+          "packages/assets/public/episodes/**"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "content/**",
+          "packages/content-lint/**",
+          "packages/episode-compiler/**",
+          "packages/lint-moments/**",
+          "content-collections.ts",
+          "scripts/content-lint-changed.mjs",
+          ".github/workflows/content-lint.yml",
+          "packages/assets/public/episodes/**"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "content-lint",
+        "name": "content-lint",
+        "runner": "ubuntu-latest",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-node@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "Install",
+            "run": "npm ci --include=optional"
+          },
+          {
+            "name": "Lint changed content",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  node scripts/content-lint-changed.mjs --range=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  # New branch / force-push / empty before \u2192 full content trees\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    node scripts/content-lint-changed.mjs --all-content\n  else\n    node scripts/content-lint-changed.mjs --range=\"${BEFORE}...HEAD\"\n  fi\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow": ".github/workflows/release.yml",
+    "events": {
+      "push": {
+        "tags": [
+          "engine/v*"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "tag": {
+            "description": "Existing engine/vX.Y.Z tag to verify and attest",
+            "required": true
+          }
+        }
+      }
+    },
+    "jobs": [
+      {
+        "id": "verify-publish",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-node@v4",
+          "actions/upload-artifact@v4",
+          "actions/upload-artifact@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "Restore real annotated tags and detach at the release tag",
+            "run": "git fetch --force --tags origin\ngit checkout --detach \"refs/tags/${RELEASE_TAG}^{commit}\"\ntest \"$(git cat-file -t \"refs/tags/${RELEASE_TAG}\")\" = \"tag\"\n"
+          },
+          {
+            "name": "Install locked dependencies",
+            "run": "npm ci"
+          },
+          {
+            "name": "Repair npm optional-deps omission (npm/cli 4828, lock-derived)",
+            "run": "ROLLUP_V=\"$(node -p \"require('./package-lock.json').packages['node_modules/rollup'].version\")\"\ntest -n \"$ROLLUP_V\"\nBEFORE=\"$(sha256sum package.json package-lock.json)\"\nnpm i --no-save --no-package-lock \"@rollup/rollup-linux-x64-gnu@${ROLLUP_V}\"\nAFTER=\"$(sha256sum package.json package-lock.json)\"\ntest \"$BEFORE\" = \"$AFTER\"\nNATIVE_V=\"$(node -p \"require('@rollup/rollup-linux-x64-gnu/package.json').version\")\"\ntest \"$NATIVE_V\" = \"$ROLLUP_V\"\n"
+          },
+          {
+            "name": "Install Playwright browser for composition screenshots",
+            "run": "npx playwright install --with-deps chromium"
+          },
+          {
+            "name": "Materialize immutable DuckTyper assets",
+            "run": "set -euo pipefail\nif [ -z \"${ASSET_DEPLOY_KEY:-}\" ] || [ -z \"${EXPECTED_DEPLOY_KEY_FINGERPRINT:-}\" ]; then\n  echo \"::error::run make assets-deploy-key-bootstrap to provision the private asset deploy key\" >&2\n  exit 1\nfi\n\nASSET_REPOSITORY=\"$(node -p \"require('./ducktyper-assets.lock.json').repository\")\"\nASSET_TAG=\"$(node -p \"require('./ducktyper-assets.lock.json').tag\")\"\nASSET_COMMIT=\"$(node -p \"require('./ducktyper-assets.lock.json').commit\")\"\ntest \"$ASSET_REPOSITORY\" = \"rodriveracom/ducktyper-assets\"\nprintf '%s' \"$ASSET_TAG\" | grep -Eq '^assets/v[0-9]+\\.[0-9]+\\.[0-9]+$'\nprintf '%s' \"$ASSET_COMMIT\" | grep -Eq '^[0-9a-f]{40}$'\n\nASSET_KEY_FILE=\"${RUNNER_TEMP}/ducktyper-assets-deploy-key\"\nASSET_KNOWN_HOSTS=\"${RUNNER_TEMP}/ducktyper-assets-known-hosts\"\nprintf '%s\\n' \"$ASSET_DEPLOY_KEY\" > \"$ASSET_KEY_FILE\"\nchmod 600 \"$ASSET_KEY_FILE\"\nssh-keygen -y -f \"$ASSET_KEY_FILE\" > \"${ASSET_KEY_FILE}.pub\"\nACTUAL_DEPLOY_KEY_FINGERPRINT=\"$(ssh-keygen -lf \"${ASSET_KEY_FILE}.pub\" -E sha256 | awk '{print $2}')\"\ntest \"$ACTUAL_DEPLOY_KEY_FINGERPRINT\" = \"$EXPECTED_DEPLOY_KEY_FINGERPRINT\"\n\n# Pinned from GitHub's published SSH host keys; never trust a dynamic\n# ssh-keyscan result inside the same connection it is meant to prove.\nprintf '%s\\n' \\\n  'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' \\\n  > \"$ASSET_KNOWN_HOSTS\"\nexport GIT_SSH_COMMAND=\"ssh -i $ASSET_KEY_FILE -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$ASSET_KNOWN_HOSTS\"\n\nASSET_SOURCE=\"${RUNNER_TEMP}/ducktyper-assets\"\ngit clone --filter=blob:none --no-checkout \\\n  \"git@github.com:${ASSET_REPOSITORY}.git\" \"$ASSET_SOURCE\"\ngit -C \"$ASSET_SOURCE\" fetch --force origin \\\n  \"refs/tags/${ASSET_TAG}:refs/tags/${ASSET_TAG}\"\ngit -C \"$ASSET_SOURCE\" checkout --detach \"$ASSET_COMMIT\"\nnpx dt asset-materialize --source=\"$ASSET_SOURCE\" --mode=copy\nnpx dt asset-doctor\n"
+          },
+          {
+            "name": "Prove immutable release identity",
+            "run": "npx dt release-current --json > engine-release-attestation.json"
+          },
+          {
+            "name": "Materialize manifest-pinned private brand fonts",
+            "run": "make fonts-materialize"
+          },
+          {
+            "name": "Run the complete repository gate (CI shape)",
+            "run": "mkdir -p \"$SA_MEDIA_ROOT\"\n# .env is machine-local config by definition (gitignored); an empty\n# file is a valid machine state. Providing it is ENVIRONMENT\n# provisioning, not gate modification \u2014 required because frozen\n# trees may invoke node --env-file=.env, which hard-fails when the\n# file is absent (observed on the first v0.1.1 attestation).\ntouch .env\nmake verify-ci\n"
+          },
+          {
+            "name": "Build reproducible source receipt",
+            "run": "git archive --format=tar.gz --prefix=\"ducktyper-${RELEASE_TAG#engine/}/\" \"$RELEASE_TAG\" > \"ducktyper-${RELEASE_TAG#engine/}.tar.gz\"\nsha256sum \"ducktyper-${RELEASE_TAG#engine/}.tar.gz\" engine-release-attestation.json > SHA256SUMS\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow": ".github/workflows/rigging.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "packages/rigging/**",
+          "content/rigging/**",
+          "packages/episode-ir/**",
+          "packages/episode-compiler/**",
+          "packages/comic-episodes/**",
+          "packages/comic-slides/src/articulated.ts",
+          "packages/hud-sm-shorts/src/articulated.ts",
+          "packages/render-remotion/src/Articulated*",
+          "packages/render-remotion/src/articulated.ts",
+          "packages/cli/src/commands/rigging-surface.ts",
+          "packages/cli/src/render/**",
+          "packages/cli/tests/rigging-surface.test.ts",
+          "packages/run-contract/**",
+          "package-lock.json",
+          "package.json",
+          "tsconfig.base.json",
+          ".github/workflows/rigging.yml"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "rigging-linux",
+        "name": null,
+        "runner": "ubuntu-24.04",
+        "if": "${{ github.event.pull_request.draft == false }}",
+        "needs": null,
+        "matrix": {
+          "node": [
+            22,
+            24
+          ]
+        },
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-node@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "Install locked rigging workspace dependencies",
+            "run": "npm ci --ignore-scripts --include=optional --workspace=@sa/rigging --workspace=@sa/run-contract --workspace=@sa/episode-ir --workspace=@sa/episode-compiler --include-workspace-root=false"
+          },
+          {
+            "name": "Load the workspace Sharp and report the actual renderer tuple",
+            "run": "node --input-type=module -e 'import sharp from \"sharp\"; if (sharp.versions.sharp !== \"0.33.5\") throw new Error(\"Unexpected renderer version\"); console.log(JSON.stringify({platform:process.platform,arch:process.arch,node:process.version,renderer:sharp.versions}));'"
+          },
+          {
+            "name": "Typecheck the owned source closure",
+            "run": "npm run typecheck -w @sa/rigging -w @sa/episode-ir -w @sa/episode-compiler"
+          },
+          {
+            "name": "Run numerical and materialization regressions",
+            "run": "npm run test -w @sa/rigging -w @sa/episode-ir -w @sa/episode-compiler"
+          }
+        ]
+      },
+      {
+        "id": "scene-cli",
+        "name": null,
+        "runner": "ubuntu-24.04",
+        "if": "${{ github.event.pull_request.draft == false }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-node@v4"
+        ],
+        "run_steps": [
+          {
+            "name": null,
+            "run": "npm ci --ignore-scripts --include=optional"
+          },
+          {
+            "name": "Verify scene CLI refusal and output preservation",
+            "run": "npm test -w @ducktyper/cli -- --run tests/rigging-surface.test.ts"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/ducktyper",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-slim",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-ducktyper-ai",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-slim",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "uv tool run --from zero-employee zeo --commit-check-corpus"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-profrodai",
+    "workflow": ".github/workflows/editorial-parser.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "tools/stream-instruments/profrod-editorial-*",
+          "projects/profrod-site/sow/persona-review-runner/**",
+          "tools/stream-instruments/fixtures/**",
+          ".github/workflows/editorial-parser.yml"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "tools/stream-instruments/profrod-editorial-*",
+          "projects/profrod-site/sow/persona-review-runner/**",
+          "tools/stream-instruments/fixtures/**",
+          ".github/workflows/editorial-parser.yml"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "editorial-parser",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-node@v4",
+          "actions/setup-python@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Verify and unpack the pinned private source fixture",
+            "run": "echo \"3d02d0cfcecda00116244693594f727c65c9605c816f13821ffcd9007fbfdabb  tools/stream-instruments/fixtures/profrod-editorial-site-v1.tar.gz\" | sha256sum --check\ntar -xzf tools/stream-instruments/fixtures/profrod-editorial-site-v1.tar.gz\n"
+          },
+          {
+            "name": "Original rejection and reference parser regressions without provider credentials",
+            "run": "python3 -B tools/stream-instruments/profrod-editorial-diagnose-test-v3.py\npython3 -B tools/stream-instruments/profrod-editorial-references-test-v1.py .editorial-site-fixture\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-profrodai",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-slim",
+        "if": "${{ github.event_name != 'pull_request' || github.event.pull_request.draft == false }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "uv tool run --from zero-employee zeo --commit-check-corpus"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    RANGE=\"\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACM \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git ls-files | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-zeroemployeeorg",
+    "workflow": ".github/workflows/seat-watchdog-fixtures.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ],
+        "paths": [
+          "tools/seat-watchdog/**",
+          ".github/workflows/seat-watchdog-fixtures.yml"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ],
+        "paths": [
+          "tools/seat-watchdog/**",
+          ".github/workflows/seat-watchdog-fixtures.yml"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "seat-watchdog-fixtures",
+        "name": "seat-watchdog-fixtures",
+        "runner": "ubuntu-slim",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-python@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Run seat-watchdog fixture tests (dry-run only -- no launchd, no live sweep)",
+            "run": "set -euo pipefail\npython3 tools/seat-watchdog/test_watchdog.py\n"
+          },
+          {
+            "name": "Confirm no live LaunchAgent verb was exercised",
+            "run": "set -euo pipefail\n# Defense in depth for CI itself: this checkpoint's CLI refuses\n# `sweep`/`plist` without --dry-run (SOW-01 C2: dry-run\n# evaluation first, no runtime injection in this checkpoint).\n# Prove the refusal still holds at the exact commit under test,\n# so a future edit cannot silently loosen it without this gate\n# failing loudly.\nif python3 tools/seat-watchdog/cli.py sweep --state-file /dev/null 2>/dev/null; then\n  echo \"sweep without --dry-run unexpectedly succeeded -- C2 scope violation\" >&2\n  exit 1\nfi\necho \"confirmed: sweep refuses to run without --dry-run\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-zeroemployeeorg",
+    "workflow": ".github/workflows/zeo-sow-ruling-gate.yml",
+    "events": {
+      "workflow_dispatch": {
+        "inputs": {
+          "deep_governance": {
+            "description": "Run explicit changed-file SOW/ruling validation",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "jobs": [
+      {
+        "id": "zeo-deep-governance",
+        "name": "zeo-deep-governance",
+        "runner": "ubuntu-latest",
+        "if": "${{ inputs.deep_governance }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee\necho \"$HOME/.local/bin\" >> \"$GITHUB_PATH\"\n"
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "zeo --commit-check-corpus"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelif [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then\n  git fetch origin main\n  BASE=\"$(git merge-base origin/main HEAD)\"\n  RANGE=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nif [ -n \"$RANGE\" ]; then\n  CHANGED=$(git diff --name-only --diff-filter=ACDMR \"$RANGE\" -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nelse\n  CHANGED=$(git diff --cached --name-only --diff-filter=ACDMR -- | grep -E '(^|/)(sow|ruling)/.*\\.md$' || true)\nfi\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nDESTRUCTIVE=$(git diff --name-status --diff-filter=DR \"$RANGE\" -- | grep -E '(^|[[:space:]])([^[:space:]]+/)?(sow|ruling)/.*\\.md([[:space:]]|$)' || true)\nif [ -n \"$DESTRUCTIVE\" ]; then\n  echo \"SOW/ruling deletes or renames are append-only governance violations:\" >&2\n  echo \"$DESTRUCTIVE\" >&2\n  exit 1\nfi\n\n# ONE invocation, every changed file. This loop used to run\n# `zeo --commit-check \"$f\"` per file, and each invocation rebuilds the\n# corpus-wide known-stems/sow-n index over all ~2750 sow/ruling files\n# before linting anything. MEASURED: 8.02s for one file, and a 19-file\n# change spent 154s re-walking the same corpus 19 times. Batched, the\n# same 19 files take 8s \u2014 the walk happens once. Verdicts are\n# identical either way (proven equivalent before this change landed);\n# this is purely the removal of repeated work.\n#\n# Deleted files are filtered out here rather than inside zeo: the\n# batch refuses on ANY missing path by design, so a rename/delete in\n# the range must not fail the run for a file that is legitimately gone.\nEXISTING=\"\"\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  EXISTING=\"${EXISTING}${f}\"$'\\n'\ndone <<< \"$CHANGED\"\n\nif [ -z \"$EXISTING\" ]; then\n  echo \"No existing sow/ or ruling/ files to lint (all changed paths were deleted).\"\n  exit 0\nfi\n\necho \"-- checking $(printf '%s' \"$EXISTING\" | grep -c . ) file(s) in one pass --\"\n# shellcheck disable=SC2046  # word-splitting is intended: one arg per path\nif ! zeo --commit-check $(printf '%s' \"$EXISTING\" | tr '\\n' ' '); then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/org-zeroemployeeorg",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-latest",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo)",
+            "run": "uv tool install zero-employee"
+          },
+          {
+            "name": "ZEO CLI smoke",
+            "run": "uv tool run --from zero-employee zeo --version"
+          },
+          {
+            "name": "Required changed-governance gate",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    BASE=\"$BEFORE\"\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nZEO_BIN=\"$(uv tool dir)/zero-employee/bin/zeo\"\npython3 tools/corpus-verify/ci_changed_governance_v2.py --base \"$BASE\" --head \"$(git rev-parse HEAD)\" --zeo \"$ZEO_BIN\"\n"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/zero-employee",
+    "workflow": ".github/workflows/ci.yml",
+    "events": {
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "pull_request": {
+        "branches": [
+          "main"
+        ],
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "python",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Sync",
+            "run": "uv sync --group dev"
+          },
+          {
+            "name": "Monorepo project registry",
+            "run": "make verify-projects"
+          },
+          {
+            "name": "Python verification and distribution coexistence",
+            "run": "make verify-python"
+          }
+        ]
+      },
+      {
+        "id": "go",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-go@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Go verification and portable crash recovery",
+            "run": "make verify-go"
+          }
+        ]
+      },
+      {
+        "id": "macos-unit1",
+        "name": null,
+        "runner": "macos-14",
+        "if": "${{ (vars.ZEO_CI_PROVIDER != 'local' || github.event_name == 'pull_request') && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "actions/setup-go@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Require Apple Silicon",
+            "run": "test \"$(uname -m)\" = \"arm64\""
+          },
+          {
+            "name": "Real launchd Unit 1 gate",
+            "run": "make go-unit1-gate-macos"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/zero-employee",
+    "workflow": ".github/workflows/publish.yml",
+    "events": {
+      "workflow_dispatch": {
+        "inputs": {
+          "target": {
+            "description": "Where to publish",
+            "required": true,
+            "type": "choice",
+            "options": [
+              "testpypi",
+              "pypi",
+              "both"
+            ],
+            "default": "testpypi"
+          }
+        }
+      },
+      "push": {
+        "tags": [
+          "v*"
+        ]
+      }
+    },
+    "jobs": [
+      {
+        "id": "test",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Sync and test",
+            "run": "uv sync --group dev\nuv run python -m pytest -q\n"
+          }
+        ]
+      },
+      {
+        "id": "build",
+        "name": null,
+        "runner": "ubuntu-latest",
+        "if": null,
+        "needs": "test",
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5",
+          "actions/upload-artifact@v4"
+        ],
+        "run_steps": [
+          {
+            "name": "Build sdist and wheel",
+            "run": "uv build"
+          }
+        ]
+      },
+      {
+        "id": "publish-testpypi",
+        "name": "Publish to TestPyPI",
+        "runner": "ubuntu-latest",
+        "if": "github.event_name == 'workflow_dispatch' && (github.event.inputs.target == 'testpypi' || github.event.inputs.target == 'both')",
+        "needs": "build",
+        "matrix": null,
+        "uses": [
+          "actions/download-artifact@v4",
+          "pypa/gh-action-pypi-publish@release/v1"
+        ],
+        "run_steps": []
+      },
+      {
+        "id": "publish-pypi",
+        "name": "Publish to PyPI",
+        "runner": "ubuntu-latest",
+        "if": "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.event_name == 'workflow_dispatch' &&\n (github.event.inputs.target == 'pypi' || github.event.inputs.target == 'both'))",
+        "needs": "build",
+        "matrix": null,
+        "uses": [
+          "actions/download-artifact@v4",
+          "pypa/gh-action-pypi-publish@release/v1"
+        ],
+        "run_steps": []
+      }
+    ]
+  },
+  {
+    "repository": "rodriveracom/zero-employee",
+    "workflow": ".github/workflows/zeo.yml",
+    "events": {
+      "pull_request": {
+        "types": [
+          "opened",
+          "synchronize",
+          "reopened",
+          "ready_for_review"
+        ]
+      },
+      "push": {
+        "branches": [
+          "main"
+        ]
+      },
+      "workflow_dispatch": {
+        "inputs": {
+          "deep_governance": {
+            "description": "Run explicit changed-file SOW/ruling validation",
+            "required": false,
+            "type": "boolean",
+            "default": false
+          }
+        }
+      }
+    },
+    "jobs": [
+      {
+        "id": "zeo",
+        "name": "zeo",
+        "runner": "ubuntu-slim",
+        "if": "${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo) from checkout",
+            "run": "uv tool install ."
+          },
+          {
+            "name": "ZEO CLI smoke",
+            "run": "uv tool run --from zero-employee zeo --version"
+          },
+          {
+            "name": "Required changed-governance gate",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelif [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then\n  git fetch origin main\n  BASE=\"$(git merge-base origin/main HEAD)\"\n  RANGE=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nCHANGED=$(uv run python scripts/changed_governance.py --range \"$RANGE\")\nif [ -z \"$CHANGED\" ]; then\n  echo \"No changed sow/ or ruling/ .md files in this range.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nCOMMIT_CHECK_PATHS=()\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  COMMIT_CHECK_PATHS+=(\"$f\")\ndone <<< \"$CHANGED\"\n\nif [ \"${#COMMIT_CHECK_PATHS[@]}\" -gt 0 ] && ! uv run zeo --commit-check \"${COMMIT_CHECK_PATHS[@]}\"; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n\necho \"\"\necho \"Required CI validated changed SOW/ruling files. The manual deep gate remains available through workflow dispatch.\"\n"
+          }
+        ]
+      },
+      {
+        "id": "zeo-deep-governance",
+        "name": "zeo-deep-governance",
+        "runner": "ubuntu-latest",
+        "if": "${{ github.event_name == 'workflow_dispatch' && inputs.deep_governance }}",
+        "needs": null,
+        "matrix": null,
+        "uses": [
+          "actions/checkout@v4",
+          "astral-sh/setup-uv@v5"
+        ],
+        "run_steps": [
+          {
+            "name": "Install zero-employee (zeo) from checkout",
+            "run": "uv tool install ."
+          },
+          {
+            "name": "Corpus-wide integrity check (ruling/SOW n-collisions)",
+            "run": "if [ -f \"claude-md/CLAUDE.md\" ]; then\n  uv tool run --from zero-employee zeo --commit-check-corpus\nelse\n  echo \"No claude-md/CLAUDE.md marker \u2014 this repo is not a zeo corpus root, nothing to check.\"\nfi\n"
+          },
+          {
+            "name": "Per-file commit-check (changed sow/ and ruling/ files)",
+            "run": "set -euo pipefail\nif [ \"${{ github.event_name }}\" = \"pull_request\" ]; then\n  BASE=\"${{ github.event.pull_request.base.sha }}\"\n  HEAD=\"${{ github.event.pull_request.head.sha }}\"\n  RANGE=\"${BASE}...${HEAD}\"\nelif [ \"${{ github.event_name }}\" = \"workflow_dispatch\" ]; then\n  git fetch origin main\n  BASE=\"$(git merge-base origin/main HEAD)\"\n  RANGE=\"${BASE}...HEAD\"\nelse\n  BEFORE=\"${{ github.event.before }}\"\n  if [ -z \"$BEFORE\" ] || [ \"$BEFORE\" = \"0000000000000000000000000000000000000000\" ]; then\n    git fetch origin main\n    BASE=\"$(git merge-base origin/main HEAD)\"\n    RANGE=\"${BASE}...HEAD\"\n  else\n    RANGE=\"${BEFORE}...${{ github.sha }}\"\n  fi\nfi\n\nCHANGED=$(uv run python scripts/changed_governance.py --range \"$RANGE\")\n\nif [ -z \"$CHANGED\" ]; then\n  echo \"No sow/ or ruling/ .md files changed in this range \u2014 nothing to lint.\"\n  exit 0\nfi\n\necho \"Files to check:\"\necho \"$CHANGED\"\necho \"\"\n\nFAILED=0\nwhile IFS= read -r f; do\n  [ -z \"$f\" ] && continue\n  [ -f \"$f\" ] || continue\n  echo \"-- checking $f --\"\n  if ! uv tool run --from zero-employee zeo --commit-check \"$f\"; then\n    echo \"-- FAILED: $f --\"\n    FAILED=1\n  fi\ndone <<< \"$CHANGED\"\n\nif [ \"$FAILED\" -ne 0 ]; then\n  echo \"One or more sow/ruling files failed zeo --commit-check.\" >&2\n  exit 1\nfi\n"
+          }
+        ]
+      }
+    ]
+  }
+]

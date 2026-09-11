@@ -1,0 +1,78 @@
+Note: switching to 'a7198ff44bd0d31b3952e019c00accdadc6a0495'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "a7198ff44bd0d31b3952e019c00accdadc6a0495"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + git config --global --add safe.directory /woodpecker/src/.git
+[verification:L6:0s] + uv sync --frozen --group dev
+[verification:L7:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L8:0s] Creating virtual environment at: .venv
+[verification:L9:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L10:0s] Downloading ruff (10.5MiB)
+[verification:L11:0s] Downloading pygments (1.2MiB)
+[verification:L12:0s] Downloading tiktoken (1.1MiB)
+[verification:L13:0s] Downloading pydantic-core (1.9MiB)
+[verification:L14:1s]  Downloaded tiktoken
+[verification:L15:1s]  Downloaded pygments
+[verification:L16:1s]  Downloaded pydantic-core
+[verification:L17:2s]  Downloaded ruff
+[verification:L18:3s]       Built zero-employee @ file:///woodpecker/src
+[verification:L19:3s] Prepared 28 packages in 3.14s
+[verification:L20:3s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L21:3s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L22:3s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L23:3s] Installed 28 packages in 19ms
+[verification:L24:3s]  + annotated-doc==0.0.5
+[verification:L25:3s]  + annotated-types==0.8.0
+[verification:L26:3s]  + certifi==2026.7.22
+[verification:L27:3s]  + charset-normalizer==3.4.9
+[verification:L28:3s]  + coverage==7.15.4
+[verification:L29:3s]  + idna==3.18
+[verification:L30:3s]  + iniconfig==2.3.0
+[verification:L31:3s]  + markdown-it-py==4.2.0
+[verification:L32:3s]  + mdurl==0.1.2
+[verification:L33:3s]  + packaging==26.2
+[verification:L34:3s]  + pluggy==1.6.0
+[verification:L35:3s]  + pydantic==2.13.4
+[verification:L36:3s]  + pydantic-core==2.46.4
+[verification:L37:3s]  + pygments==2.20.0
+[verification:L38:3s]  + pytest==9.1.1
+[verification:L39:3s]  + pytest-cov==7.1.0
+[verification:L40:3s]  + pyyaml==6.0.3
+[verification:L41:3s]  + regex==2026.7.19
+[verification:L42:3s]  + requests==2.34.2
+[verification:L43:3s]  + rich==15.0.0
+[verification:L44:3s]  + ruff==0.16.2
+[verification:L45:3s]  + shellingham==1.5.4
+[verification:L46:3s]  + tiktoken==0.13.0
+[verification:L47:3s]  + typer==0.27.1
+[verification:L48:3s]  + typing-extensions==4.16.0
+[verification:L49:3s]  + typing-inspection==0.4.2
+[verification:L50:3s]  + urllib3==2.7.0
+[verification:L51:3s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L52:3s] + python3 -c "import base64;open('/tmp/provisioner-review-v1.py','wb').write(base64.b64decode('IiIiSW5kZXBlbmRlbnQgcHJvdmlzaW9uZXIgcmV2aWV3OyBleGVjdXRlIG9ubHkgaW4gaXNvbGF0ZWQgQ0kuClRoZSBHaXQgY2xvbmUgdHJhbnNwb3J0IGlzIGEgZml4dHVyZSBtYXBwaW5nIG9mIHRoZSBwaW5uZWQgSFRUUFMgcmVwb3NpdG9yeSB0bwp0aGUgdmVyaWZpZWQgQ0kgY2hlY2tvdXQuIFJlYWwgZ2l0IGNoZWNrb3V0LCB1diBzeW5jLCBlbnZpcm9ubWVudCBhbmQgQ0xJIHJ1bi4KVGhpcyBkb2VzIG5vdCBjZXJ0aWZ5IG5ldHdvcmsgYXV0aGVudGljYXRpb24gb3IgbWFjT1Mgc2VydmljZSBpbnN0YWxsYXRpb24uCiIiIgppbXBvcnQganNvbiwgb3MsIHBhdGhsaWIsIHNodXRpbCwgc3VicHJvY2Vzcywgc3lzLCB0ZW1wZmlsZSwgdHJhY2ViYWNrClNPVVJDRT1wYXRobGliLlBhdGguY3dkKCkKU0NSSVBUPVNPVVJDRS8ib3BzL2JyaWRnZS13YXRjaC1zdXBlcnZpc29yIi9zeXMuYXJndlsxXQpSRUFMX0dJVD1zaHV0aWwud2hpY2goImdpdCIpCkhFQUQ9c3VicHJvY2Vzcy5jaGVja19vdXRwdXQoW1JFQUxfR0lULCJyZXYtcGFyc2UiLCJIRUFEIl0sdGV4dD1UcnVlKS5zdHJpcCgpClBJTk5FRD0iaHR0cHM6Ly9naXRodWIuY29tL3JvZHJpdmVyYWNvbS96ZXJvLWVtcGxveWVlLmdpdCIKZGVmIGZpeHR1cmUoKToKICAgIGJhc2U9cGF0aGxpYi5QYXRoKHRlbXBmaWxlLm1rZHRlbXAocHJlZml4PSJwcm92aXNpb24tcmV2aWV3LSIpKQogICAgcmVmZXJlbmNlPWJhc2UvInJlZmVyZW5jZSI7IHJlZmVyZW5jZS5ta2RpcigpCiAgICBzdWJwcm9jZXNzLnJ1bihbUkVBTF9HSVQsImluaXQiLCItcSIsc3RyKHJlZmVyZW5jZSldLGNoZWNrPVRydWUpCiAgICBzdWJwcm9jZXNzLnJ1bihbUkVBTF9HSVQsIi1DIixzdHIocmVmZXJlbmNlKSwicmVtb3RlIiwiYWRkIiwib3JpZ2luIixQSU5ORURdLGNoZWNrPVRydWUpCiAgICBiaW5kaXI9YmFzZS8iYmluIjtiaW5kaXIubWtkaXIoKQogICAgd3JhcHBlcj1iaW5kaXIvImdpdCIKICAgIHdyYXBwZXIud3JpdGVfdGV4dCgiIyEiK3N5cy5leGVjdXRhYmxlKyJcbiIrIiIiCmltcG9ydCBvcyxzeXMKYXJncz1zeXMuYXJndlsxOl0KaWYgYXJncyBhbmQgYXJnc1swXT09J2Nsb25lJzoKICAgIGFzc2VydCBhcmdzPT1bJ2Nsb25lJywnLS1xdWlldCcsb3MuZW52aXJvblsnRklYVFVSRV9QSU5ORUQnXSxhcmdzWy0xXV0sYXJncwogICAgYXJncz1bJ2Nsb25lJywnLS1xdWlldCcsJy0tbm8tbG9jYWwnLG9zLmVudmlyb25bJ0ZJWFRVUkVfU09VUkNFJ10sYXJnc1stMV1dCm9zLmV4ZWN2KG9zLmVudmlyb25bJ0ZJWFRVUkVfUkVBTF9HSVQnXSxbb3MuZW52aXJvblsnRklYVFVSRV9SRUFMX0dJVCddXSthcmdzKQoiIiIpCiAgICB3cmFwcGVyLmNobW9kKDBvNzAwKQogICAgZW52PWRpY3Qob3MuZW52aXJvbixQQVRIPXN0cihiaW5kaXIpK29zLnBhdGhzZXArb3MuZW52aXJvblsiUEFUSCJdLEZJWFRVUkVfU09VUkNFPXN0cihTT1VSQ0UpLAogICAgICAgICAgICAgRklYVFVSRV9SRUFMX0dJVD1SRUFMX0dJVCxGSVhUVVJFX1BJTk5FRD1QSU5ORUQsVVZfTElOS19NT0RFPSJjb3B5IikKICAgIGVudi5wb3AoIlpFT19SRUxBWV9ST09UIixOb25lKTtlbnYucG9wKCJaRU9fSU5TVEFOQ0VfSUQiLE5vbmUpCiAgICBkZXN0PWJhc2UvImRlZGljYXRlZCIKICAgIGNvbW1hbmQ9WyJiYXNoIixzdHIoU0NSSVBUKSwiLS1yZWZlcmVuY2UtcmVwbyIsc3RyKHJlZmVyZW5jZSksIi0tZXhwZWN0LXNoYSIsSEVBRCwiLS1kZXN0LXJvb3QiLHN0cihkZXN0KSwiLS1hcHBseSJdCiAgICByZXR1cm4gYmFzZSxlbnYsZGVzdCxjb21tYW5kCmRlZiBpbnN0YWxsKCk6CiAgICBiYXNlLGVudixkZXN0LGNvbW1hbmQ9Zml4dHVyZSgpCiAgICByZXN1bHQ9c3VicHJvY2Vzcy5ydW4oY29tbWFuZCxlbnY9ZW52LHRleHQ9VHJ1ZSxjYXB0dXJlX291dHB1dD1UcnVlLHRpbWVvdXQ9MTIwKQogICAgYXNzZXJ0IHJlc3VsdC5yZXR1cm5jb2RlPT0wLChyZXN1bHQucmV0dXJuY29kZSxyZXN1bHQuc3Rkb3V0Wy0zMDAwOl0scmVzdWx0LnN0ZGVyclstMzAwMDpdKQogICAgcmVwb3M9bGlzdChkZXN0Lmdsb2IoIiovcmVwbyIpKQogICAgYXNzZXJ0IGxlbihyZXBvcyk9PTEscmVwcihyZXBvcykKICAgIHJldHVybiBiYXNlLGVudixkZXN0LGNvbW1hbmQscmVwb3NbMF0KZGVmIGluc3RhbGxlZF9lbnRyeXBvaW50X3dvcmtzKCk6CiAgICBiYXNlLGVudixkZXN0LGNvbW1hbmQscmVwbz1pbnN0YWxsKCkKICAgIGVudHJ5PXJlcG8vIi52ZW52L2Jpbi96ZW8iCiAgICByZXN1bHQ9c3VicHJvY2Vzcy5ydW4oW3N0cihlbnRyeSksIi0taGVscCJdLGVudj1lbnYsdGV4dD1UcnVlLGNhcHR1cmVfb3V0cHV0PVRydWUsdGltZW91dD0yMCkKICAgIGFzc2VydCByZXN1bHQucmV0dXJuY29kZT09MCwocmVzdWx0LnJldHVybmNvZGUscmVzdWx0LnN0ZG91dFstMjAwMDpdLHJlc3VsdC5zdGRlcnJbLTIwMDA6XSkKICAgIGFzc2VydCAiVXNhZ2UiIGluIHJlc3VsdC5zdGRvdXQgb3IgInVzYWdlIiBpbiByZXN1bHQuc3Rkb3V0LHJlc3VsdC5zdGRvdXQKICAgIHJldHVybiB7ImVudHJ5cG9pbnQiOnN0cihlbnRyeSksImV4aXRfY29kZSI6cmVzdWx0LnJldHVybmNvZGV9CmRlZiBpbnN0YWxsZWRfaW1wb3J0X3Jlc29sdmVzX2ZpbmFsX3NvdXJjZSgpOgogICAgYmFzZSxlbnYsZGVzdCxjb21tYW5kLHJlcG89aW5zdGFsbCgpCiAgICByZXN1bHQ9c3VicHJvY2Vzcy5ydW4oW3N0cihyZXBvLyIudmVudi9iaW4vcHl0aG9uIiksIi1JIiwiLWMiLAogICAgICAiaW1wb3J0IHplcm9fZW1wbG95ZWU7IHByaW50KHplcm9fZW1wbG95ZWUuX19maWxlX18pIl0sZW52PWVudix0ZXh0PVRydWUsY2FwdHVyZV9vdXRwdXQ9VHJ1ZSx0aW1lb3V0PTIwKQogICAgYXNzZXJ0IHJlc3VsdC5yZXR1cm5jb2RlPT0wLChyZXN1bHQucmV0dXJuY29kZSxyZXN1bHQuc3Rkb3V0LHJlc3VsdC5zdGRlcnIpCiAgICBhY3R1YWw9cGF0aGxpYi5QYXRoKHJlc3VsdC5zdGRvdXQuc3RyaXAoKSkucmVzb2x2ZSgpCiAgICBhc3NlcnQgYWN0dWFsLmlzX3JlbGF0aXZlX3RvKHJlcG8ucmVzb2x2ZSgpKSwoc3RyKGFjdHVhbCksc3RyKHJlcG8pKQogICAgcmV0dXJuIHsic291cmNlIjpzdHIoYWN0dWFsKX0KZGVmIHNlY29uZF9ydW5fcHJlc2VydmVzX3dvcmtpbmdfaW5zdGFsbCgpOgogICAgYmFzZSxlbnYsZGVzdCxjb21tYW5kLHJlcG89aW5zdGFsbCgpCiAgICBiZWZvcmU9KHJlcG8vIi52ZW52L2Jpbi96ZW8iKS5yZWFkX2J5dGVzKCkKICAgIHJlc3VsdD1zdWJwcm9jZXNzLnJ1bihjb21tYW5kLGVudj1lbnYsdGV4dD1UcnVlLGNhcHR1cmVfb3V0cHV0PVRydWUsdGltZW91dD0xMjApCiAgICAjIFJlZnVzZSBvciBpZGVtcG90ZW50IGJvdGggbWVldCBkb2N0cmluZSwgYnV0IG9yaWdpbmFsIGluc3RhbGwgbXVzdCB3b3JrLgogICAgYXNzZXJ0IHJlc3VsdC5yZXR1cm5jb2RlIGluICgwLDEpLChyZXN1bHQucmV0dXJuY29kZSxyZXN1bHQuc3RkZXJyWy0yMDAwOl0pCiAgICBhc3NlcnQgKHJlcG8vIi52ZW52L2Jpbi96ZW8iKS5yZWFkX2J5dGVzKCk9PWJlZm9yZQogICAgcnVuPXN1YnByb2Nlc3MucnVuKFtzdHIocmVwby8iLnZlbnYvYmluL3plbyIpLCItLWhlbHAiXSxlbnY9ZW52LHRleHQ9VHJ1ZSxjYXB0dXJlX291dHB1dD1UcnVlLHRpbWVvdXQ9MjApCiAgICBhc3NlcnQgcnVuLnJldHVybmNvZGU9PTAsKHJ1bi5yZXR1cm5jb2RlLHJ1bi5zdGRlcnJbLTIwMDA6XSkKICAgIHJldHVybiB7InJlcGVhdF9leGl0IjpyZXN1bHQucmV0dXJuY29kZSwicHJlc2VydmVk'))"
+[verification:L53:3s] + python3 -c "import base64;open('/tmp/provisioner-review-v1.py','ab').write(base64.b64decode('X2VudHJ5cG9pbnRfZXhpdCI6cnVuLnJldHVybmNvZGV9CnJlc3VsdHM9W10KZm9yIGNhc2UgaW4gKGluc3RhbGxlZF9lbnRyeXBvaW50X3dvcmtzLGluc3RhbGxlZF9pbXBvcnRfcmVzb2x2ZXNfZmluYWxfc291cmNlLHNlY29uZF9ydW5fcHJlc2VydmVzX3dvcmtpbmdfaW5zdGFsbCk6CiAgICB0cnk6cmVzdWx0cy5hcHBlbmQoeyJjYXNlIjpjYXNlLl9fbmFtZV9fLCJvdXRjb21lIjoiUEFTUyIsImV2aWRlbmNlIjpjYXNlKCl9KQogICAgZXhjZXB0IEV4Y2VwdGlvbiBhcyBleGM6CiAgICAgICAgdHJhY2ViYWNrLnByaW50X2V4YygpO3Jlc3VsdHMuYXBwZW5kKHsiY2FzZSI6Y2FzZS5fX25hbWVfXywib3V0Y29tZSI6IkZBSUwiLCJlcnJvciI6cmVwcihleGMpfSkKICAgIHByaW50KGpzb24uZHVtcHMocmVzdWx0c1stMV0pLGZsdXNoPVRydWUpCnByaW50KGpzb24uZHVtcHMoeyJwcm92aXNpb25lcl9yZXZpZXciOnJlc3VsdHN9KSxmbHVzaD1UcnVlKQpyYWlzZSBTeXN0ZW1FeGl0KGFueSh4WyJvdXRjb21lIl0hPSJQQVNTIiBmb3IgeCBpbiByZXN1bHRzKSkK'))"
+[verification:L54:3s] + python3 -u /tmp/provisioner-review-v1.py provision-dedicated-source-v3.sh
+[verification:L55:4s] {"case": "installed_entrypoint_works", "outcome": "PASS", "evidence": {"entrypoint": "/tmp/provision-review-ypjz9x7i/dedicated/a7198ff4/repo/.venv/bin/zeo", "exit_code": 0}}
+[verification:L56:4s] {"case": "installed_import_resolves_final_source", "outcome": "PASS", "evidence": {"source": "/tmp/provision-review-dkfz01jz/dedicated/a7198ff4/repo/src/zero_employee/__init__.py"}}
+[verification:L57:5s] {"case": "second_run_preserves_working_install", "outcome": "PASS", "evidence": {"repeat_exit": 0, "preserved_entrypoint_exit": 0}}
+[verification:L58:5s] {"provisioner_review": [{"case": "installed_entrypoint_works", "outcome": "PASS", "evidence": {"entrypoint": "/tmp/provision-review-ypjz9x7i/dedicated/a7198ff4/repo/.venv/bin/zeo", "exit_code": 0}}, {"case": "installed_import_resolves_final_source", "outcome": "PASS", "evidence": {"source": "/tmp/provision-review-dkfz01jz/dedicated/a7198ff4/repo/src/zero_employee/__init__.py"}}, {"case": "second_run_preserves_working_install", "outcome": "PASS", "evidence": {"repeat_exit": 0, "preserved_entrypoint_exit": 0}}]}
+

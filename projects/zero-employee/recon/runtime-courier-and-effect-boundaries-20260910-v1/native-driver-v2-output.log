@@ -1,0 +1,97 @@
+Note: switching to '0acff5499b8a31698c74601db28441fbb70c79ef'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "0acff5499b8a31698c74601db28441fbb70c79ef"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 35b7d99f29d065c33f9df055dfa4d5051e94f57b
+[verification:L5:0s] + uv sync --frozen --group dev
+[verification:L6:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L7:0s] Creating virtual environment at: .venv
+[verification:L8:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L9:0s] Downloading pygments (1.2MiB)
+[verification:L10:0s] Downloading pydantic-core (1.9MiB)
+[verification:L11:0s] Downloading tiktoken (1.1MiB)
+[verification:L12:0s] Downloading ruff (10.5MiB)
+[verification:L13:1s]  Downloaded tiktoken
+[verification:L14:1s]  Downloaded pygments
+[verification:L15:1s]  Downloaded pydantic-core
+[verification:L16:2s]  Downloaded ruff
+[verification:L17:2s]       Built zero-employee @ file:///woodpecker/src
+[verification:L18:2s] Prepared 28 packages in 2.26s
+[verification:L19:2s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L20:2s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L21:2s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L22:2s] Installed 28 packages in 20ms
+[verification:L23:2s]  + annotated-doc==0.0.5
+[verification:L24:2s]  + annotated-types==0.8.0
+[verification:L25:2s]  + certifi==2026.7.22
+[verification:L26:2s]  + charset-normalizer==3.4.9
+[verification:L27:2s]  + coverage==7.15.4
+[verification:L28:2s]  + idna==3.18
+[verification:L29:2s]  + iniconfig==2.3.0
+[verification:L30:2s]  + markdown-it-py==4.2.0
+[verification:L31:2s]  + mdurl==0.1.2
+[verification:L32:2s]  + packaging==26.2
+[verification:L33:2s]  + pluggy==1.6.0
+[verification:L34:2s]  + pydantic==2.13.4
+[verification:L35:2s]  + pydantic-core==2.46.4
+[verification:L36:2s]  + pygments==2.20.0
+[verification:L37:2s]  + pytest==9.1.1
+[verification:L38:2s]  + pytest-cov==7.1.0
+[verification:L39:2s]  + pyyaml==6.0.3
+[verification:L40:2s]  + regex==2026.7.19
+[verification:L41:2s]  + requests==2.34.2
+[verification:L42:2s]  + rich==15.0.0
+[verification:L43:2s]  + ruff==0.16.2
+[verification:L44:2s]  + shellingham==1.5.4
+[verification:L45:2s]  + tiktoken==0.13.0
+[verification:L46:2s]  + typer==0.27.1
+[verification:L47:2s]  + typing-extensions==4.16.0
+[verification:L48:2s]  + typing-inspection==0.4.2
+[verification:L49:2s]  + urllib3==2.7.0
+[verification:L50:2s]  + zero-employee==0.12.0 (from file:///woodpecker/src)
+[verification:L51:2s] + : > /tmp/root-native-driver.b64
+[verification:L52:2s] + printf %s cGFja2FnZSB1bmF0dGVuZGVkYnJpZGdlCgppbXBvcnQgKAoJImNvbnRleHQiCgkiZ2l0aHViLmNvbS96ZXJvZW1wbG95ZWVvcmcvemVyby1lbXBsb3llZS9pbnRlcm5hbC9saWZlY3ljbGUiCgkiZ2l0aHViLmNvbS96ZXJvZW1wbG95ZWVvcmcvemVyby1lbXBsb3llZS9pbnRlcm5hbC9uYXRpdmVjb3VyaWVyIgoJInRlc3RpbmciCgkidGltZSIKKQoKdHlwZSByb290UmViaW5kaW5nUmVzb2x2ZXIgZnVuYyhsaWZlY3ljbGUuQWN0b3JFbmRwb2ludCkgKHN0cmluZywgZXJyb3IpCgpmdW5jIChmIHJvb3RSZWJpbmRpbmdSZXNvbHZlcikgUmVzb2x2ZU5hdGl2ZVRhcmdldChlIGxpZmVjeWNsZS5BY3RvckVuZHBvaW50KSAoc3RyaW5nLCBlcnJvcikgewoJcmV0dXJuIGYoZSkKfQoKdHlwZSByb290RnJvemVuUmVsYXkgc3RydWN0IHsKCVJlbGF5TWVzc2FnZUJyaWRnZQoJY3VycmVudCBzdHJpbmcKCWZyb3plbiAgc3RyaW5nCgltYXJrZWQgIGJvb2wKfQoKZnVuYyAociAqcm9vdEZyb3plblJlbGF5KSBTZW5kTWVzc2FnZShjb250ZXh0LkNvbnRleHQsIHN0cmluZywgc3RyaW5nLCBzdHJpbmcsIHN0cmluZywgc3RyaW5nKSBlcnJvciB7CglyZXR1cm4gbmlsCn0KZnVuYyAociAqcm9vdEZyb3plblJlbGF5KSBCZWdpbkRlbGl2ZXJ5KGNvbnRleHQuQ29udGV4dCwgc3RyaW5nLCBzdHJpbmcpIChSZWxheUJlZ2luRGVsaXZlcnlSZXN1bHQsIGVycm9yKSB7Cgl2IDo9IHIuZnJvemVuCglyZXR1cm4gUmVsYXlCZWdpbkRlbGl2ZXJ5UmVzdWx0e0RlbGl2ZXJ5QXR0ZW1wdHM6IDEsIERlbGl2ZXJ5SW5jYXJuYXRpb246ICZ2fSwgbmlsCn0KZnVuYyAociAqcm9vdEZyb3plblJlbGF5KSBDdXJyZW50SW5jYXJuYXRpb25PZihjb250ZXh0LkNvbnRleHQsIHN0cmluZykgKCpzdHJpbmcsIGVycm9yKSB7Cgl2IDo9IHIuY3VycmVudAoJcmV0dXJuICZ2LCBuaWwKfQpmdW5jIChyICpyb290RnJvemVuUmVsYXkpIE1hcmtEZWxpdmVyZWQoY29udGV4dC5Db250ZXh0LCBzdHJpbmcsIHVpbnQ2NCkgZXJyb3IgewoJci5tYXJrZWQgPSB0cnVlCglyZXR1cm4gbmlsCn0KZnVuYyAociAqcm9vdEZyb3plblJlbGF5KSBNYXJrRGVsaXZlcnlGYWlsZWQoY29udGV4dC5Db250ZXh0LCBzdHJpbmcsIHVpbnQ2NCwgc3RyaW5nKSBlcnJvciB7CglyZXR1cm4gbmlsCn0KCmZ1bmMgVGVzdFJvb3ROYXRpdmVEcml2ZXJSZXZhbGlkYXRlc0FmdGVyRGlzY292ZXJ5KHQgKnRlc3RpbmcuVCkgewoJZm9yIF8sIG11dGF0aW9uIDo9IHJhbmdlIFtdc3RyaW5neyJ1bmNoYW5nZWRfY29udHJvbCIsICJyZWNpcGllbnRfcmVwbGFjZWRfZHVyaW5nX2Rpc2NvdmVyeSIsICJhdXRob3JpdHlfcmV2b2tlZF9kdXJpbmdfZGlzY292ZXJ5In0gewoJCXQuUnVuKG11dGF0aW9uLCBmdW5jKHQgKnRlc3RpbmcuVCkgewoJCQlub3cgOj0gdGltZS5EYXRlKDIwMjYsIDksIDEwLCAxMiwgMCwgMCwgMCwgdGltZS5VVEMpCgkJCWNvdXJpZXIgOj0gJmZha2VDb3VyaWVyU2VuZGVye291dGNvbWU6IG5hdGl2ZWNvdXJpZXIuT3V0Y29tZXtLaW5kOiBuYXRpdmVjb3VyaWVyLk91dGNvbWVTdWNjZXNzLCBNZXNzYWdlSUQ6ICJ3cm9uZ2x5LXNlbnQifX0KCQkJZHJpdmVyLCBlbmRwb2ludCA6PSBjb3VyaWVyRHJpdmVyQXQodCwgbm93LCBjb3VyaWVyLCBmYWtlTmF0aXZlVGFyZ2V0UmVzb2x2ZXJ7cmVmOiAibmF0aXZlLW9yaWdpbmFsIn0pCgkJCWVuZHBvaW50LlByb3ZpZGVyID0gbGlmZWN5Y2xlLlByb3ZpZGVyQ2xhdWRlCgkJCWVuZHBvaW50Lk1vZGUgPSBsaWZlY3ljbGUuTW9kZVVubWFuYWdlZAoJCQllbmRwb2ludC5DYXBhYmlsaXRpZXMuU3RlZXJBY3RpdmVUdXJuID0gbGlmZWN5Y2xlLkNhcGFiaWxpdHlVbnN1cHBvcnRlZAoJCQllbmRwb2ludC5DYXBhYmlsaXRpZXMuT2JzZXJ2ZUNvbnRleHQgPSBsaWZlY3ljbGUuQ2FwYWJpbGl0eVVuc3VwcG9ydGVkCgkJCWVuZHBvaW50LkNhcGFiaWxpdGllcy5UZXJtaW5hdGVTZXNzaW9uID0gbGlmZWN5Y2xlLkNhcGFiaWxpdHlVbnN1cHBvcnRlZAoJCQl0YXJnZXQgOj0gdmFsaWRCb3VuZFRhcmdldCgpCgkJCXRhcmdldC5TZWF0SW5zdGFuY2VJRCA9IGVuZHBvaW50LkVuZHBvaW50SUQKCQkJZHJpdmVyLlRhcmdldHMgPSBmaXhlZFRhcmdldHt0YXJnZXQ6IHRhcmdldH0KCQkJbXVzdFZhbGlkKHQsIGVuZHBvaW50LCBub3cpCgkJCWVuZHBvaW50LlJlbGF5SW5zdGFuY2VJRCA9ICJyZWdpc3RlcmVkLXJlY2VpdmVyIgoJCQlyZWxheSA6PSAmcm9vdEZyb3plblJlbGF5e2N1cnJlbnQ6IGVuZHBvaW50LlByb3ZpZGVyU2Vzc2lvbklELCBmcm96ZW46IGVuZHBvaW50LlByb3ZpZGVyU2Vzc2lvbklEfQoJCQlkcml2ZXIuTWVzc2FnZXMgPSByZWxheQoJCQlkcml2ZXIuUmVsYXlTZW5kZXJJbnN0YW5jZUlEID0gInJlZ2lzdGVyZWQtc2VuZGVyIgoJCQlhdXRob3JpdGllcyA6PSBmaXhlZFJlY2lwaWVudHN7ZW5kcG9pbnQuRW5kcG9pbnRJRDogV3JpdGVBdXRob3JpdHlXb3Jrc3BhY2VXcml0ZX0KCQkJZHJpdmVyLlJlY2lwaWVudHMgPSBhdXRob3JpdGllcwoJCQljb21tYW5kIDo9IGxpZmVjeWNsZS5OZXdDb21tYW5kKGVuZHBvaW50LCBsaWZlY3ljbGUuQ29tbWFuZENvb3JkaW5hdGlvblVwZGF0ZSwgImF1dGhvcml0eV9yZWYiLCAiY29vcmRpbmF0aW9uIiwgbm93KQoJCQlkcml2ZXIuTmF0aXZlVGFyZ2V0cyA9IHJvb3RSZWJpbmRpbmdSZXNvbHZlcihmdW5jKGxpZmVjeWNsZS5BY3RvckVuZHBvaW50KSAoc3RyaW5nLCBlcnJvcikgewoJCQkJaWYgbXV0YXRpb24gPT0gInJlY2lwaWVudF9yZXBsYWNlZF9kdXJpbmdfZGlzY292ZXJ5IiB7CgkJCQkJcmVsYXkuY3VycmVudCA9ICJyZXBsYWNlbWVudC1zZXNzaW9uIgoJCQkJfSBlbHNlIGlmIG11dGF0aW9uID09ICJhdXRob3JpdHlfcmV2b2tlZF9kdXJpbmdfZGlzY292ZXJ5IiB7CgkJCQkJYXV0aG9yaXRpZXNbZW5kcG9pbnQuRW5kcG9pbnRJRF0gPSBXcml0ZUF1dGhvcml0eU5vbmUKCQkJCX0KCQkJCXJldHVybiAibmF0aXZlLWFmdGVyLWRpc2NvdmVyeSIsIG5pbAoJCQl9KQoJCQlfLCBlcnIgOj0gZHJpdmVyLkluamVjdChjb250ZXh0LkJhY2tncm91bmQoKSwgZW5kcG9pbnQsIGNvbW1hbmQsIGAicHJvdmlkZXJfdHVybl9pZCI6ImArcmVjZWlwdEZlbmNlUGxhY2Vob2xkZXIrYCJgKQoJCQlpZiBtdXRhdGlvbiA9PSAidW5jaGFuZ2VkX2NvbnRyb2wiIHsKCQkJCWlmIGVyciAhPSBuaWwgfHwgbGVuKGNvdXJpZXIuZGlzcGF0Y2hlcykgIT0gMSB8fCAhcmVsYXkubWFya2VkIHsKCQkJCQl0LkZhdGFsZigiYmFzZWxpbmUgZmFpbGVkOiBzZW5kcz0lZCBtYXJrZWQ9JXYgZXJyPSV2IiwgbGVuKGNvdXJpZXIuZGlzcGF0Y2hlcyksIHJlbGF5Lm1hcmtlZCwgZXJyKQoJCQkJfQoJCQkJcmV0dXJuCgkJCX0KCQkJaWYgbGVuKGNvdXJpZXIuZGlzcGF0Y2hlcykgIT0gMCB8fCByZWxheS5tYXJrZWQgewoJCQkJdC5GYXRhbGYoImV4dGVybmFsIHNlbmQgYWZ0ZXIgZGlzY292ZXJ5IGludmFsaWRhdGVkIGZyb3plbiB0YXJnZXQvYXV0aG9yaXR5OiBzZW5kcz0lZCBtYXJrZWQ9JXYgZXJyPSV2IiwgbGVuKGNvdXJpZXIuZGlzcGF0Y2hlcyksIHJlbGF5Lm1hcmtlZCwgZXJyKQoJCQl9CgkJCWlmIGVyciA9PSBuaWwgewoJCQkJdC5GYXRhbCgiZXhwZWN0ZWQgcmVmdXNhbCBiZWZvcmUgY291cmllciBlZmZlY3QiKQoJCQl9CgkJfSkKCX0KfQo= >> /tmp/root-native-driver.b64
+[verification:L53:2s] + base64 -d /tmp/root-native-driver.b64 > internal/unattendedbridge/root_native_driver_test.go
+[verification:L54:2s] + go test -race ./internal/unattendedbridge -run TestRootNativeDriver -v -timeout 180s
+[verification:L55:2s] go: downloading golang.org/x/sys v0.47.0
+[verification:L56:2s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L57:6s] go: downloading modernc.org/libc v1.74.4
+[verification:L58:9s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L59:9s] go: downloading github.com/google/uuid v1.6.0
+[verification:L60:9s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L61:9s] go: downloading modernc.org/memory v1.11.0
+[verification:L62:9s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L63:29s] === RUN   TestRootNativeDriverRevalidatesAfterDiscovery
+[verification:L64:29s] === RUN   TestRootNativeDriverRevalidatesAfterDiscovery/unchanged_control
+[verification:L65:29s] === RUN   TestRootNativeDriverRevalidatesAfterDiscovery/recipient_replaced_during_discovery
+[verification:L66:29s]     root_native_driver_test.go:81: external send after discovery invalidated frozen target/authority: sends=1 marked=true err=<nil>
+[verification:L67:29s] === RUN   TestRootNativeDriverRevalidatesAfterDiscovery/authority_revoked_during_discovery
+[verification:L68:29s]     root_native_driver_test.go:81: external send after discovery invalidated frozen target/authority: sends=1 marked=true err=<nil>
+[verification:L69:29s] --- FAIL: TestRootNativeDriverRevalidatesAfterDiscovery (0.04s)
+[verification:L70:29s]     --- PASS: TestRootNativeDriverRevalidatesAfterDiscovery/unchanged_control (0.04s)
+[verification:L71:29s]     --- FAIL: TestRootNativeDriverRevalidatesAfterDiscovery/recipient_replaced_during_discovery (0.00s)
+[verification:L72:29s]     --- FAIL: TestRootNativeDriverRevalidatesAfterDiscovery/authority_revoked_during_discovery (0.00s)
+[verification:L73:29s] FAIL
+[verification:L74:29s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	0.046s
+[verification:L75:29s] FAIL
+uuid=01M269WJR625BE137HWNG8PHXX: exit code 1
+
+{"level":"fatal","error":"uuid=01M269WJR625BE137HWNG8PHXX: exit code 1","time":"2026-09-10T19:40:08+01:00","message":"error running cli"}

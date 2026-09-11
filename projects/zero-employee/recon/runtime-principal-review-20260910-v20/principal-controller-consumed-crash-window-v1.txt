@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_1cc280f6-e430-4c74-afde-c178017a1a97
+CREATED AT: 2026-09-10T15:30:42Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 56cdede499adda24cf719e7e04c69c627e2d7970
+SUBJECT: Isolated behavior proves recovery stalls after durable consumption and before completion
+
+OUTCOME: Root executed independent controller recovery harness in isolated accepted35/Colima CI against pristine56cdede. Request5ac6f39aa6810bff426a13501c85569c33ec5292633e6991654cf1be17d5857b FAILED one positive; three other cases passed including valid endpoint/command/receipt fixture check. Exact receipt JSON and valid STATUS_REPORTED persisted, then CONTROL_CONSUMED event committed to model crash before COMPLETED. New Store and Controller Tick leaves CONTROL_CONSUMED forever: controller.go only handles pending/dispatching/injected/overdue; default returns nil. This is a second crash window beyond PutReceipt-before-consumption. Need resume terminal transition from existing validated durable receipt without re-poll/re-send, preserving per-kind outcome and handover verification. Invalid/missing receipt must not advance. Test before and after consumption boundary. Harness /Users/rodbot/.local/share/zeo/runtime-principal-boot-20260910-v2/go-receiver-result-review-v1_test.go; verified receipt controller-recovery-v1-verified-receipt.json; log13724 bytes SHA2564bc33ebe0fff2b16761fbea63749d7eccd7a8ea1eceb6bde6a43ae5923bcd0e3. Full log read, no fixture error. Route repair ownership as concrete bridge restart DoD work; root will independently rerun exact candidate. No live operations. Root SOW73 durable origin c6985bd5f2690d15496e1c7874f976974dbeae84 covers preceding publication/build/review; this newly executed defect follows it.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_1cc280f6-e430-4c74-afde-c178017a1a97

@@ -1,0 +1,744 @@
+diff --color -urN base/cmd/zeo/bridge_relay_authority.go work/cmd/zeo/bridge_relay_authority.go
+--- base/cmd/zeo/bridge_relay_authority.go	2026-09-11 02:56:18
++++ work/cmd/zeo/bridge_relay_authority.go	2026-09-11 02:56:37
+@@ -150,20 +150,26 @@
+ 	// variable, confirmed by reading relay_root()'s own source this round
+ 	// -- "managed relay root must be private, owned, and canonical").
+ 	//
+-	// runRelay's env-stripping fix (closing the live-fixture incident:
+-	// ZEO_RELAY_ROOT silently inherited from a caller's shell overriding
+-	// an explicit --root) REMOVES ZEO_RELAY_ROOT from this process's OWN
+-	// inherited environment before every child call, UNCONDITIONALLY. If
+-	// ManagedRelayRoot is set here, runRelay puts ZEO_RELAY_ROOT back,
+-	// EXPLICITLY, to EXACTLY this value -- never ambient, never inherited,
+-	// always this struct's own deliberate configuration. A caller that
+-	// needs the managed root (the runtime-bridge-supervisor service,
+-	// which previously relied on inheriting ZEO_RELAY_ROOT from its own
+-	// launchd environment) sets ManagedRelayRoot explicitly via the new
+-	// --managed-relay-root flag; a caller that does not is UNCHANGED from
+-	// before this field existed (no ZEO_RELAY_ROOT reaches the child at
+-	// all, --root's own corpus-relative default governs, exactly as every
+-	// existing test and caller already assumes).
++	// runRelay REMOVES ZEO_RELAY_ROOT from this process's own inherited
++	// environment before every child call, UNCONDITIONALLY, and -- since
++	// Principal msg_5854fa27, Option B -- NEVER PUTS IT BACK.
++	//
++	// THIS PARAGRAPH USED TO SAY THE OPPOSITE, and the correction is the
++	// point: it said runRelay "puts ZEO_RELAY_ROOT back, EXPLICITLY" when
++	// ManagedRelayRoot was set, using the environment as the transport for
++	// a deliberate redirect. That made this one caller safe and left the
++	// contract untouched, so every other caller still inherited the
++	// defect. The environment cannot distinguish a deliberate redirect
++	// from an ambient leftover; only an explicit argument can.
++	//
++	// ManagedRelayRoot is now passed to the child as the explicit
++	// --managed-relay-root FLAG, which relay.py reads as a DECLARATION of
++	// the intended ledger. It is not authority to escape a different
++	// inherited ledger: relay.py refuses that case rather than preferring
++	// either side. A caller that leaves this empty is unchanged -- no
++	// ZEO_RELAY_ROOT reaches the child at all and --root's own
++	// corpus-relative default governs, exactly as every existing test and
++	// caller already assumes.
+ 	ManagedRelayRoot string
+ }
+ 
+diff --color -urN base/cmd/zeo/bridge_relay_messages.go work/cmd/zeo/bridge_relay_messages.go
+--- base/cmd/zeo/bridge_relay_messages.go	2026-09-11 02:53:53
++++ work/cmd/zeo/bridge_relay_messages.go	2026-09-11 02:55:55
+@@ -77,19 +77,36 @@
+ 	if d.ZeoBin == "" {
+ 		return nil, ErrRelayAuthorityZeoBinUnconfigured
+ 	}
+-	full := append([]string{"relay", subcommand, "--root", d.RelayRoot}, args...)
+-	cmd := exec.CommandContext(ctx, d.ZeoBin, full...)
+-	// THE ROOT CONTRACT (relayAuthorityDirectory.ManagedRelayRoot's own
+-	// doc comment states it in full): strip whatever ZEO_RELAY_ROOT this
+-	// Go process itself inherited (closing the live-fixture-incident
+-	// hazard -- an AMBIENT value silently overriding --root), then, if
+-	// ManagedRelayRoot is explicitly configured, set ZEO_RELAY_ROOT back
+-	// to EXACTLY that value -- a deliberate, caller-specified redirect to
+-	// the canonical managed relay ledger, never an inherited one.
+-	cmd.Env = filteredEnviron(relayEnvOverrideVars)
++	full := []string{"relay", subcommand, "--root", d.RelayRoot}
+ 	if d.ManagedRelayRoot != "" {
+-		cmd.Env = append(cmd.Env, "ZEO_RELAY_ROOT="+d.ManagedRelayRoot)
++		full = append(full, "--managed-relay-root", d.ManagedRelayRoot)
+ 	}
++	full = append(full, args...)
++	cmd := exec.CommandContext(ctx, d.ZeoBin, full...)
++	// THE ROOT CONTRACT, second revision (Principal msg_5854fa27, Option B).
++	//
++	// WHAT CHANGED AND WHY. This function used to strip ZEO_RELAY_ROOT and
++	// then, when ManagedRelayRoot was configured, SET IT BACK -- using the
++	// environment as the transport for a deliberate redirect. That worked
++	// for THIS caller and left the contract alone, so every other caller
++	// (the CLI, a test, a human at a shell) still had the defect this
++	// file's own comment above documents. Three contaminations of a live
++	// ledger followed, by two different routes.
++	//
++	// The deliberate/ambient distinction is now carried by an EXPLICIT
++	// FLAG that relay.py reads as a declaration -- the same distinction
++	// bridge_watcher.go's own --managed-relay-root flag already made,
++	// finally crossing the language boundary instead of being re-invented
++	// per caller.
++	//
++	// ZEO_RELAY_ROOT IS NEVER SET BY THIS FUNCTION ANY MORE. It is only
++	// stripped. A value in the child's environment could therefore only be
++	// an inherited one, and relay.py refuses that against an explicit
++	// --root rather than silently preferring it. There is deliberately no
++	// interval in which the old env-transport still works: a permissive
++	// window is exactly the period in which ambient precedence silently
++	// returns, so the Python and Go halves move as ONE unit.
++	cmd.Env = filteredEnviron(relayEnvOverrideVars)
+ 	var stdout, stderr bytes.Buffer
+ 	cmd.Stdout = &stdout
+ 	cmd.Stderr = &stderr
+diff --color -urN base/src/zero_employee/cli.py work/src/zero_employee/cli.py
+--- base/src/zero_employee/cli.py	2026-09-11 02:53:48
++++ work/src/zero_employee/cli.py	2026-09-11 02:58:30
+@@ -3341,6 +3341,59 @@
+     return 2
+ 
+ 
++# Sentinel: the caller NAMED a root that cannot be used. Distinct from None,
++# which means "no corpus was found and none was named" -- the difference is the
++# whole point of RULING msg_5854fa27 and is why this is not a bool.
++_RELAY_ROOT_REFUSED = "relay-root-refused"
++
++
++def _relay_corpus_ref(rest: list[str]):
++    """Resolve a relay corpus WITH its provenance, refusing an unusable explicit root.
++
++    THE SECOND SUBSTITUTION (Principal msg_5854fa27). `_discover_root(explicit)`
++    returns None when the named path has no `claude-md/CLAUDE.md` at or above it,
++    and every relay caller then wrote `... or _discover_root(None)`, which walks up
++    from the CURRENT WORKING DIRECTORY. A caller who named `/tmp/scratch` silently
++    got the corpus they happened to be standing in, with nothing printed.
++
++    Fixing only `relay_root()` would have RELOCATED that write rather than
++    preventing it, so both substitutions are corrected as one unit.
++
++    The cwd walk-up is NOT removed in general -- it is deliberate ergonomics for a
++    caller who named nothing, and `_discover_root`'s own comment records the silent
++    failure it was introduced to fix. It is removed only for the case where a
++    caller DID name a root, because that is the case where it overrides an
++    explicit instruction.
++
++    Returns a relay.CorpusRef, or None when nothing was named and nothing was
++    found, or _RELAY_ROOT_REFUSED when a named root cannot be used.
++    """
++    from . import relay as relay_mod
++
++    raw_root = _relay_flag(rest, "root")
++    declared_raw = _relay_flag(rest, "managed-relay-root")
++    declared = pathlib.Path(declared_raw) if declared_raw else None
++
++    if raw_root is not None:
++        resolved = _discover_root(raw_root)
++        if resolved is None:
++            print(
++                f"zeo: --root {raw_root} does not resolve to a corpus (no claude-md/CLAUDE.md at or above it).",
++                file=sys.stderr,
++            )
++            print(
++                "  Refusing. An explicitly named root is never silently replaced by the current directory.",
++                file=sys.stderr,
++            )
++            return _RELAY_ROOT_REFUSED
++        return relay_mod.CorpusRef(path=resolved, explicit=True, declared_managed=declared)
++
++    resolved = _discover_root(None)
++    if resolved is None:
++        return None
++    return relay_mod.CorpusRef(path=resolved, explicit=False, declared_managed=declared)
++
++
+ def _relay_flag(argv: list[str], name: str, default: str | None = None) -> str | None:
+     key = f"--{name}"
+     if key in argv:
+@@ -3373,6 +3426,14 @@
+         "  zeo relay message-status --message ID [--json]\n"
+         "  zeo relay begin-delivery --message ID [--lease-seconds N] [--owner ID] [--json]\n"
+         "  zeo relay mark-delivered --message ID --expected-attempt N\n"
++        "\n"
++        "Root selection, every subcommand:\n"
++        "  --root PATH                 the corpus. If named and it is not a corpus, the\n"
++        "                              call is REFUSED; it is never replaced by the cwd.\n"
++        "  --managed-relay-root PATH   DELIBERATELY declare the managed relay ledger.\n"
++        "                              Explicitly passed, never inherited. It declares the\n"
++        "                              intended ledger; it is NOT authority to escape a\n"
++        "                              different inherited one, which is refused.\n"
+         "  zeo relay mark-delivery-failed --message ID --error TEXT [--expected-attempt N]\n"
+         "  zeo relay status [--json]\n"
+         "  zeo relay retire --instance ID\n"
+@@ -3393,7 +3454,9 @@
+     sub = argv[0]
+     rest = argv[1:]
+     want_json = "--json" in rest or "--json" in argv
+-    root = _discover_root(_relay_flag(rest, "root")) or _discover_root(None)
++    root = _relay_corpus_ref(rest)
++    if root is _RELAY_ROOT_REFUSED:
++        return 2
+     if root is None and sub != "start":
+         print("zeo relay: run from inside a corpus (or pass --root PATH)", file=sys.stderr)
+         return 2
+@@ -3981,7 +4044,9 @@
+         return 0 if argv and argv[0] in ("-h", "--help") else 2
+     sub = argv[0]
+     rest = argv[1:]
+-    root = _discover_root(_relay_flag(rest, "root")) or _discover_root(None)
++    root = _relay_corpus_ref(rest)
++    if root is _RELAY_ROOT_REFUSED:
++        return 2
+     if root is None:
+         print("zeo workspace: run from inside a corpus", file=sys.stderr)
+         return 2
+@@ -4042,7 +4107,11 @@
+         return 2
+     rest = argv[1:]
+     scenario = _relay_flag(rest, "scenario") or "master-sparring-relay"
+-    root = _discover_root(_relay_flag(rest, "root")) or _discover_root(None) or pathlib.Path(".").resolve()
++    root = _relay_corpus_ref(rest)
++    if root is _RELAY_ROOT_REFUSED:
++        return 2
++    if root is None:
++        root = pathlib.Path(".").resolve()
+     live = os.environ.get("ZEO_CODEX_CANARY") == "1" and "--live" in rest
+     runtime = LiveCodexRuntime() if live else FakeCodexRuntime()
+     result = run_scenario(root, scenario, runtime)
+diff --color -urN base/src/zero_employee/relay.py work/src/zero_employee/relay.py
+--- base/src/zero_employee/relay.py	2026-09-11 02:53:43
++++ work/src/zero_employee/relay.py	2026-09-11 02:55:26
+@@ -17,6 +17,7 @@
+ import time
+ import uuid
+ from collections.abc import Callable, Iterator
++from dataclasses import dataclass
+ from datetime import datetime, timedelta, timezone
+ from pathlib import Path
+ from typing import Any, get_args
+@@ -188,24 +189,181 @@
+     return f"msg_{uuid.uuid4().hex[:16]}"
+ 
+ 
+-def relay_root(corpus: Path) -> Path:
+-    configured = os.environ.get("ZEO_RELAY_ROOT")
+-    if configured:
+-        root = Path(configured)
+-        try:
+-            info = root.lstat()
+-        except OSError as exc:
+-            raise RelayError("managed relay root is unavailable") from exc
+-        if (
+-            not root.is_absolute()
+-            or root.resolve() != root
+-            or not root.is_dir()
+-            or info.st_uid != os.geteuid()
+-            or info.st_mode & 0o077
+-        ):
+-            raise RelayError("managed relay root must be private, owned, and canonical")
+-        return root
+-    return Path(corpus) / "executions" / "relay"
++@dataclass(frozen=True)
++class CorpusRef:
++    """HOW a caller addressed the relay ledger, carried WITH the value.
++
++    RULING, Principal msg_5854fa27 (2026-09-11), Option B. Before this type existed,
++    `relay_root()` silently discarded a caller's explicit root whenever
++    ZEO_RELAY_ROOT was set, and three contaminations of a live ledger followed. The
++    provenance that makes the difference -- did a caller NAME this root, or was it
++    merely discovered? -- was known at the CLI boundary and thrown away one frame
++    later.
++
++    Provenance therefore travels WITH the value and never as module or contextvar
++    state: ambient state would recreate the exact deliberate-versus-ambient ambiguity
++    this change exists to remove, one layer up.
++
++    A BARE `Path` IS STILL ACCEPTED EVERYWHERE AND STILL MEANS WHAT IT MEANT: not
++    explicit, no declaration, environment wins. That is deliberate -- it is what makes
++    this migration FAIL SAFE. An un-migrated call site behaves exactly as it does
++    today; it can never silently escape a managed ledger, which is the failure mode
++    that disqualified the argument-wins design.
++
++    Fields:
++      path              the corpus.
++      explicit          True only when a caller NAMED this root (e.g. `--root`).
++      declared_managed  a DELIBERATE managed-ledger declaration (`--managed-relay-root`),
++                        never read from the environment. It DECLARES the intended
++                        ledger; it is NOT authority to escape a different inherited
++                        one -- see relay_root().
++    """
++
++    path: Path
++    explicit: bool = False
++    declared_managed: Path | None = None
++
++    def __fspath__(self) -> str:
++        return str(self.path)
++
++    def __str__(self) -> str:
++        # Without this, str() and f-strings would render the dataclass repr, so a
++        # caller that formats a corpus into a path or an error message would get
++        # "CorpusRef(path=...)" instead of a path. A drop-in for Path must print
++        # like one.
++        return str(self.path)
++
++    def __truediv__(self, other: Any) -> Path:
++        return self.path / other
++
++
++def _as_corpus_ref(corpus: Any) -> CorpusRef:
++    """Accept a CorpusRef or anything path-like; path-like means NOT explicit."""
++    if isinstance(corpus, CorpusRef):
++        return corpus
++    return CorpusRef(Path(corpus))
++
++
++_LEDGER_SAME = "same"
++_LEDGER_DIFFERENT = "different"
++_LEDGER_UNDETERMINED = "undetermined"
++
++
++def _ledger_identity(path: Path) -> tuple[int, int] | None:
++    """(st_dev, st_ino) of an EXISTING path, else None. Identity, not spelling."""
++    try:
++        info = os.stat(path)
++    except (OSError, ValueError):
++        return None
++    return (info.st_dev, info.st_ino)
++
++
++def _compare_ledgers(a: Path, b: Path) -> str:
++    """Do two ledger claims denote the same destination? Tri-state, never a guess.
++
++    SAME is a verdict that ALLOWS a write, so it must be PROVEN, never inferred.
++    Two proofs are accepted and no others:
++
++      1. byte-identical spelling -- the same string is the same path, trivially;
++      2. verified filesystem identity, (st_dev, st_ino), which holds across
++         symlinks, hard links, dotted segments, trailing slashes and case variants.
++
++    NO CASEFOLDING, NO NORMALISATION (Principal's refinement, msg_5854fa27, which
++    narrowed this stream's own earlier design): a casefolded match between two
++    MISSING paths would be a false SAME on a case-sensitive filesystem, where they
++    may be genuinely DIFFERENT DESTINATIONS. The casefold fallback in
++    tests/conftest.py is sound there precisely because a match FAILS a test loudly;
++    here a match PERMITS a write, so the same mechanism fails in the opposite
++    direction. Identity cannot be established when a path does not exist, so this
++    returns UNDETERMINED and the caller REFUSES rather than proceeding.
++    """
++    if str(a) == str(b):
++        return _LEDGER_SAME
++    identity_a, identity_b = _ledger_identity(a), _ledger_identity(b)
++    if identity_a is None or identity_b is None:
++        return _LEDGER_UNDETERMINED
++    return _LEDGER_SAME if identity_a == identity_b else _LEDGER_DIFFERENT
++
++
++def _validated_managed_root(root: Path) -> Path:
++    """The managed-root safety contract, unchanged in substance from before."""
++    try:
++        info = root.lstat()
++    except OSError as exc:
++        raise RelayError("managed relay root is unavailable") from exc
++    if (
++        not root.is_absolute()
++        or root.resolve() != root
++        or not root.is_dir()
++        or info.st_uid != os.geteuid()
++        or info.st_mode & 0o077
++    ):
++        raise RelayError("managed relay root must be private, owned, and canonical")
++    return root
++
++
++def _corpus_ledger(ref: CorpusRef) -> Path:
++    """The ledger a corpus CLAIMS, so claims are compared as values of one kind.
++
++    Principal's refinement: a corpus and a ledger are different KINDS of value and
++    are EXPECTED to differ, so a predicate comparing them directly would fire on a
++    type mismatch rather than a genuine conflict and would refuse every managed
++    console call in the fleet. Normalise to the ledger claim first, always.
++    """
++    return ref.path / "executions" / "relay"
++
++
++def relay_root(corpus: Any) -> Path:
++    """Resolve the relay ledger, refusing a conflict instead of silently picking.
++
++    THE RULE (Principal msg_5854fa27, Option B). An explicit claim that conflicts
++    with the ambient environment is never silently discarded: either it agrees, or
++    the call is REFUSED. The managed ledger is a CONTAINMENT BOUNDARY -- the policy
++    question was answered -- so a caller does not get to argue its way out of one.
++
++      declared | inherited | explicit corpus | outcome
++      ---------|-----------|-----------------|----------------------------------
++      yes      | yes       | -               | REFUSE unless provably the same
++      yes      | no        | -               | the declared ledger
++      no       | yes       | yes             | REFUSE unless provably the same
++      no       | yes       | no              | the inherited ledger (UNCHANGED)
++      no       | no        | -               | the corpus-derived ledger (UNCHANGED)
++
++    Only the two REFUSE rows change behaviour, and they are the contaminations. The
++    fleet's normal case -- a managed console with an inherited ledger and no explicit
++    root -- is untouched, and matching identities are NOT a conflict.
++    """
++    ref = _as_corpus_ref(corpus)
++    inherited_raw = os.environ.get("ZEO_RELAY_ROOT")
++    inherited = Path(inherited_raw) if inherited_raw else None
++
++    if ref.declared_managed is not None:
++        declared = Path(ref.declared_managed)
++        if inherited is not None:
++            verdict = _compare_ledgers(declared, inherited)
++            if verdict != _LEDGER_SAME:
++                # A declaration DECLARES the intended ledger. It is NOT authority to
++                # escape a DIFFERENT inherited one; that needs an independently
++                # authorized configuration change, not a flag on this call.
++                raise RelayError(
++                    "declared managed relay root conflicts with the inherited managed "
++                    f"relay root ({verdict}): declared {declared}, inherited {inherited}"
++                )
++        return _validated_managed_root(declared)
++
++    if inherited is not None:
++        if ref.explicit:
++            verdict = _compare_ledgers(_corpus_ledger(ref), inherited)
++            if verdict != _LEDGER_SAME:
++                raise RelayError(
++                    "explicit corpus root conflicts with the inherited managed relay "
++                    f"root ({verdict}): corpus {ref.path} implies {_corpus_ledger(ref)}, "
++                    f"inherited {inherited}. Declare the intended ledger with "
++                    "--managed-relay-root if this redirect is deliberate."
++                )
++        return _validated_managed_root(inherited)
++
++    return _corpus_ledger(ref)
+ 
+ 
+ def instances_dir(corpus: Path) -> Path:
+diff --color -urN base/tests/test_relay_root_precedence.py work/tests/test_relay_root_precedence.py
+--- base/tests/test_relay_root_precedence.py	1970-01-01 01:00:00
++++ work/tests/test_relay_root_precedence.py	2026-09-11 02:58:30
+@@ -0,0 +1,321 @@
++"""relay_root() precedence: an explicit claim is honoured or refused, never discarded.
++
++Principal DECISION msg_5854fa27-7ec7-41db-ba1f-fc8c52c41cdc (PR676 comment 5627408897,
++durable in operator-runtime-restoration SOW-98 at cc38fe5a). THE MANAGED RELAY LEDGER IS A
++CONTAINMENT BOUNDARY, so a caller does not get to argue its way out of one; what changes is
++that a conflicting claim now REFUSES instead of being silently dropped.
++
++THE DEFECT THIS CLOSES, from three live contaminations of one ledger by two routes:
++`relay_root()` preferred ZEO_RELAY_ROOT over the corpus it was handed and never mentioned
++the corpus again, and `cli._discover_root` replaced an unusable explicit --root with a walk
++up from the current working directory. Both substitutions were silent, and fixing only one
++RELOCATES the write rather than preventing it -- so both are exercised here.
++
++EVERY CASE CARRIES ITS OPPOSITE. A suite that only proves refusals proves nothing passes
++legitimately, and a containment boundary that refuses the fleet's normal call is not a fix.
++"""
++
++from __future__ import annotations
++
++import pathlib
++
++import pytest
++
++from zero_employee import cli, relay
++
++
++def _private(path: pathlib.Path) -> pathlib.Path:
++    """A directory shaped the way relay_root's own safety contract demands."""
++    path.mkdir(parents=True, exist_ok=True)
++    path.chmod(0o700)
++    return path.resolve()
++
++
++def _corpus(tmp_path: pathlib.Path, name: str = "corpus") -> pathlib.Path:
++    root = _private(tmp_path / name)
++    marker = root / "claude-md"
++    marker.mkdir(exist_ok=True)
++    (marker / "CLAUDE.md").write_text("# doctrine\n", encoding="utf-8")
++    return root
++
++
++def _tree(path: pathlib.Path) -> set[str]:
++    if not path.exists():
++        return set()
++    return {str(p.relative_to(path)) for p in path.rglob("*")}
++
++
++# --------------------------------------------------------------------------
++# CASE 1 -- a valid deliberate redirect is honoured, and its control
++# --------------------------------------------------------------------------
++
++
++def test_case1_declared_managed_root_is_honoured(tmp_path, monkeypatch):
++    """The Go bridge's shape: --root <corpus> plus an explicit declaration."""
++    monkeypatch.delenv("ZEO_RELAY_ROOT", raising=False)
++    corpus = _corpus(tmp_path)
++    managed = _private(tmp_path / "managed")
++
++    ref = relay.CorpusRef(path=corpus, explicit=True, declared_managed=managed)
++    assert relay.relay_root(ref) == managed
++
++
++def test_case1_control_without_the_declaration_the_corpus_governs(tmp_path, monkeypatch):
++    """CONTROL: the declaration is what redirects. Remove it and nothing redirects."""
++    monkeypatch.delenv("ZEO_RELAY_ROOT", raising=False)
++    corpus = _corpus(tmp_path)
++    _private(tmp_path / "managed")
++
++    ref = relay.CorpusRef(path=corpus, explicit=True)
++    assert relay.relay_root(ref) == corpus / "executions" / "relay"
++
++
++# --------------------------------------------------------------------------
++# CASE 2 -- existing aliases are the SAME ledger and must NOT refuse
++# --------------------------------------------------------------------------
++
++
++def test_case2_alias_of_the_same_existing_ledger_is_not_a_conflict(tmp_path, monkeypatch):
++    """MATCHING EXISTING IDENTITIES ARE NOT A CONFLICT -- the fleet must not be refused.
++
++    The corpus is reached through a symlink, so the corpus-derived ledger and the
++    inherited ledger are DIFFERENT STRINGS naming ONE directory. Identity, not
++    spelling, decides.
++    """
++    corpus = _corpus(tmp_path)
++    ledger = _private(corpus / "executions" / "relay")
++    alias = tmp_path / "corpus-alias"
++    alias.symlink_to(corpus, target_is_directory=True)
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(ledger))
++
++    ref = relay.CorpusRef(path=alias, explicit=True)
++    assert relay.relay_root(ref) == ledger
++
++
++def test_case2_control_identity_is_what_passes_not_string_equality(tmp_path, monkeypatch):
++    """CONTROL: the two spellings really are different strings, so the pass above
++    was produced by identity and not by a string comparison that happened to match."""
++    corpus = _corpus(tmp_path)
++    ledger = _private(corpus / "executions" / "relay")
++    alias = tmp_path / "corpus-alias"
++    alias.symlink_to(corpus, target_is_directory=True)
++
++    assert str(alias / "executions" / "relay") != str(ledger)
++    assert relay._compare_ledgers(alias / "executions" / "relay", ledger) == relay._LEDGER_SAME
++
++
++# --------------------------------------------------------------------------
++# CASE 3 -- truly different roots refuse
++# --------------------------------------------------------------------------
++
++
++def test_case3_two_different_existing_ledgers_refuse(tmp_path, monkeypatch):
++    corpus = _corpus(tmp_path)
++    _private(corpus / "executions" / "relay")
++    other = _private(tmp_path / "somewhere-else")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(other))
++
++    ref = relay.CorpusRef(path=corpus, explicit=True)
++    with pytest.raises(relay.RelayError, match="explicit corpus root conflicts"):
++        relay.relay_root(ref)
++
++
++def test_case3_a_declaration_may_not_escape_a_different_inherited_ledger(tmp_path, monkeypatch):
++    """A declaration DECLARES the intended ledger. It is NOT an escape hatch.
++
++    This is the containment boundary itself: the caller is inside a managed ledger and
++    explicitly asks for a different one. That is refused, pending an independently
++    authorized configuration change.
++    """
++    corpus = _corpus(tmp_path)
++    inherited = _private(tmp_path / "inherited")
++    declared = _private(tmp_path / "declared")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(inherited))
++
++    ref = relay.CorpusRef(path=corpus, explicit=True, declared_managed=declared)
++    with pytest.raises(relay.RelayError, match="declared managed relay root conflicts"):
++        relay.relay_root(ref)
++
++
++def test_case3_control_a_declaration_matching_the_inherited_ledger_passes(tmp_path, monkeypatch):
++    """CONTROL: it is the DIFFERENCE that refuses, not the declaration's presence."""
++    corpus = _corpus(tmp_path)
++    managed = _private(tmp_path / "managed")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(managed))
++
++    ref = relay.CorpusRef(path=corpus, explicit=True, declared_managed=managed)
++    assert relay.relay_root(ref) == managed
++
++
++# --------------------------------------------------------------------------
++# CASE 4 -- an explicit invalid root REFUSES and never falls back to cwd
++# --------------------------------------------------------------------------
++
++
++def test_case4_explicit_non_corpus_root_is_refused_not_replaced_by_cwd(tmp_path, monkeypatch, capsys):
++    """THE SECOND SUBSTITUTION. Before this change the caller silently got the corpus
++    they were standing in."""
++    not_a_corpus = _private(tmp_path / "not-a-corpus")
++    standing_in = _corpus(tmp_path, "cwd-corpus")
++    monkeypatch.chdir(standing_in)
++
++    verdict = cli._relay_corpus_ref(["--root", str(not_a_corpus)])
++
++    assert verdict is cli._RELAY_ROOT_REFUSED
++    err = capsys.readouterr().err
++    assert "does not resolve to a corpus" in err
++    assert "never silently replaced" in err
++
++
++def test_case4_control_a_valid_explicit_root_resolves_and_is_marked_explicit(tmp_path, monkeypatch):
++    """CONTROL: the refusal is about UNUSABLE roots, not about naming one."""
++    named = _corpus(tmp_path, "named-corpus")
++    standing_in = _corpus(tmp_path, "cwd-corpus")
++    monkeypatch.chdir(standing_in)
++
++    ref = cli._relay_corpus_ref(["--root", str(named)])
++
++    assert ref is not cli._RELAY_ROOT_REFUSED and ref is not None
++    assert ref.explicit is True
++    assert ref.path == named
++    assert ref.path != standing_in
++
++
++def test_case4_control_naming_nothing_still_discovers_from_cwd(tmp_path, monkeypatch):
++    """CONTROL: the cwd walk-up is deliberate ergonomics and survives for the
++    caller who named nothing. Only the override of an explicit instruction is gone."""
++    standing_in = _corpus(tmp_path, "cwd-corpus")
++    monkeypatch.chdir(standing_in)
++
++    ref = cli._relay_corpus_ref([])
++
++    assert ref is not cli._RELAY_ROOT_REFUSED and ref is not None
++    assert ref.explicit is False
++    assert ref.path == standing_in
++
++
++# --------------------------------------------------------------------------
++# CASE 5 -- an absent root, and the binding constraint on MISSING paths
++# --------------------------------------------------------------------------
++
++
++def test_case5_absent_managed_root_is_refused_as_unavailable(tmp_path, monkeypatch):
++    corpus = _corpus(tmp_path)
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(tmp_path / "does-not-exist"))
++
++    with pytest.raises(relay.RelayError, match="managed relay root is unavailable"):
++        relay.relay_root(relay.CorpusRef(path=corpus, explicit=False))
++
++
++def test_case5_identity_cannot_be_established_for_a_missing_ledger_so_it_refuses(tmp_path, monkeypatch):
++    """THE 12:24 CONTAMINATION, and the Principal's binding refinement.
++
++    A fresh corpus has no `executions/relay` yet, so its ledger claim does not exist
++    and its identity CANNOT be established against the inherited one. That is
++    UNDETERMINED, and UNDETERMINED REFUSES.
++    """
++    corpus = _corpus(tmp_path)
++    assert not (corpus / "executions" / "relay").exists()
++    inherited = _private(tmp_path / "inherited")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(inherited))
++
++    ref = relay.CorpusRef(path=corpus, explicit=True)
++    with pytest.raises(relay.RelayError, match="undetermined"):
++        relay.relay_root(ref)
++
++
++def test_case5_casefold_must_not_prove_two_missing_paths_are_the_same_ledger(tmp_path):
++    """BINDING CONSTRAINT, stated by the Principal against this stream's own earlier design.
++
++    In tests/conftest.py a casefolded match FAILS a test loudly, so it is sound there.
++    HERE a match PERMITS a write, so the same mechanism fails in the opposite
++    direction: on a case-sensitive filesystem two missing paths differing only in
++    case may be genuinely DIFFERENT DESTINATIONS.
++    """
++    a = tmp_path / "missing-ledger"
++    b = tmp_path / "MISSING-LEDGER"
++    assert not a.exists() and not b.exists()
++
++    assert relay._compare_ledgers(a, b) == relay._LEDGER_UNDETERMINED
++
++
++def test_case5_control_identical_spelling_is_still_the_same_ledger(tmp_path):
++    """CONTROL: byte-identical spelling is the same path trivially, even when missing,
++    so the rule above rejects INFERENCE and not the obvious case."""
++    a = tmp_path / "missing-ledger"
++    assert relay._compare_ledgers(a, pathlib.Path(str(a))) == relay._LEDGER_SAME
++
++
++# --------------------------------------------------------------------------
++# CASE 6 -- environment-only managed calls are UNCHANGED
++# --------------------------------------------------------------------------
++
++
++def test_case6_environment_only_managed_call_is_unchanged(tmp_path, monkeypatch):
++    """THE FLEET'S NORMAL CASE: a managed console, an inherited ledger, no explicit
++    root. It must behave exactly as it did before this change."""
++    corpus = _corpus(tmp_path)
++    managed = _private(tmp_path / "managed")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(managed))
++
++    assert relay.relay_root(relay.CorpusRef(path=corpus, explicit=False)) == managed
++
++
++def test_case6_control_a_bare_path_keeps_its_old_meaning(tmp_path, monkeypatch):
++    """CONTROL, and the property that makes this migration FAIL SAFE: an un-migrated
++    call site passing a bare Path is NOT explicit, so it can never escape a managed
++    ledger and can never be refused by the new rule."""
++    corpus = _corpus(tmp_path)
++    managed = _private(tmp_path / "managed")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(managed))
++
++    assert relay.relay_root(corpus) == managed
++
++    monkeypatch.delenv("ZEO_RELAY_ROOT", raising=False)
++    assert relay.relay_root(corpus) == corpus / "executions" / "relay"
++
++
++# --------------------------------------------------------------------------
++# CASE 7 -- a refusal leaves BOTH destination trees unchanged
++# --------------------------------------------------------------------------
++
++
++def test_case7_refusal_writes_to_neither_destination(tmp_path, monkeypatch):
++    """A refusal must not be a partial write. Both candidate trees are snapshotted
++    before and after, because "it refused" and "it refused without touching anything"
++    are different claims and only the second one is safe."""
++    corpus = _corpus(tmp_path)
++    corpus_ledger = _private(corpus / "executions" / "relay")
++    (corpus_ledger / "pre-existing").write_text("corpus side\n", encoding="utf-8")
++    inherited = _private(tmp_path / "inherited")
++    (inherited / "pre-existing").write_text("managed side\n", encoding="utf-8")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(inherited))
++
++    before_corpus, before_inherited = _tree(corpus_ledger), _tree(inherited)
++
++    ref = relay.CorpusRef(path=corpus, explicit=True)
++    with pytest.raises(relay.RelayError):
++        relay.register(ref, seat="stream", instance_id="refused-probe", runtime="codex")
++
++    assert _tree(corpus_ledger) == before_corpus
++    assert _tree(inherited) == before_inherited
++    assert (corpus_ledger / "pre-existing").read_text(encoding="utf-8") == "corpus side\n"
++    assert (inherited / "pre-existing").read_text(encoding="utf-8") == "managed side\n"
++
++
++def test_case7_control_an_accepted_call_does_write(tmp_path, monkeypatch):
++    """CONTROL: the tree-unchanged assertion above must be caused by the REFUSAL and
++    not by a registration path that never writes anything anyway."""
++    corpus = _corpus(tmp_path)
++    managed = _private(tmp_path / "managed")
++    monkeypatch.setenv("ZEO_RELAY_ROOT", str(managed))
++
++    relay.register(
++        relay.CorpusRef(path=corpus, explicit=False),
++        seat="stream",
++        instance_id="accepted-probe",
++        runtime="codex",
++    )
++
++    assert (managed / "instances" / "accepted-probe.json").is_file()
++    assert _tree(corpus / "executions" / "relay") == set()

@@ -1,0 +1,16 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+CC: Operator
+AUTHORITY: Principal operator-appointed recovery oversight
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_dcf32bdc-4eea-467d-bf04-f4285cbd8450
+CREATED AT: 2026-09-10T10:20:28Z
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: runtime 60af52e50dcc45a3843cfa6cb67f6c2af3608674
+SUBJECT: Canonical authority projection must use one snapshot for all returned rows
+
+OUTCOME: Early review of in-progress relay.py redesign: resolve(principal) maps _project_principal_authority separately over each active instance, and each call rereads canonical record. A concurrent A-to-B handoff between those reads can return A deciding from old record AND B deciding from new record in one resolve response. Take ONE validated authority snapshot for the whole read, or lock the entire lookup; atomic record replacement alone does not give a multi-read snapshot. Current load_instance/list_instances also still deserialize raw projection write_authority; Obligation A requires audit all actual consumers, not just resolve. Raw-reader helpers may be internal for migration, but public effective readers must not expose stale authority as current. New _load_principal_authority_record returns unvalidated dict when file exists; malformed schema/bootstrapped/owner/authority/history combinations need fail-closed validation. These are live review findings while worker edits, supplied early to avoid another completed-but-unwired revision; do not stop implementation for a report.
+
+OPERATOR ACTION: None.
+
+ECHO: msg_dcf32bdc-4eea-467d-bf04-f4285cbd8450

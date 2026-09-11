@@ -1,0 +1,36 @@
+F                                                                        [100%]
+=================================== FAILURES ===================================
+________________ test_revoke_is_idempotent_and_blocks_next_use _________________
+
+repository = <app.connections.repository.SqlConnectionRepository object at 0x10c40dd30>
+
+    def test_revoke_is_idempotent_and_blocks_next_use(
+        repository: SqlConnectionRepository,
+    ) -> None:
+        connection = _connection()
+        repository.create(connection)
+    
+        first = revoke_connection(
+            repository,
+            organization_id="org-a",
+            connection_id=connection.connection_id,
+            revoked_at=NOW,
+        )
+        second = revoke_connection(
+            repository,
+            organization_id="org-a",
+            connection_id=connection.connection_id,
+            revoked_at=NOW,
+        )
+    
+        assert first == second
+>       assert first.secret_ref.handle == connection.secret_ref.handle
+E       AssertionError: assert '<redacted>' == 'zeoconnect:v1:opaque-google'
+E         
+E         - zeoconnect:v1:opaque-google
+E         + <redacted>
+
+tests/test_connections.py:140: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_connections.py::test_revoke_is_idempotent_and_blocks_next_use
+1 failed in 0.16s
