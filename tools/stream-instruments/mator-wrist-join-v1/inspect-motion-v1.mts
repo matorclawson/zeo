@@ -1,0 +1,4 @@
+// PROVES: Extreme wrist poses expose the concealed thumb contour in native compositing.
+// PAID-FAILURE: Source parts alone did not reveal a thumb contour break under the cuff.
+// proven-at: pending
+import{readFile,mkdir}from'node:fs/promises';import{createRequire}from'node:module';import{pathToFileURL}from'node:url';const[product,source,out]=process.argv.slice(2),sharp=createRequire(product+'/package.json')('sharp'),{createNativeVectorPlayback}=await import(pathToFileURL(product+'/packages/rigging/src/native-vector.ts').href);await mkdir(out);const scene=JSON.parse(await readFile(source+'/smooth-scene.json','utf8'));scene.width=900;scene.height=900;scene.viewBox=[925,710,380,380];const playback=await createNativeVectorPlayback(scene);for(const f of[0,62,96,101])await sharp(Buffer.from(playback.sample(f).svg)).png().toFile(out+'/frame-'+f+'.png');
