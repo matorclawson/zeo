@@ -1,0 +1,62 @@
+FORMAT: NOT CONFIGURED — this stdlib corpus has no formatter configuration
+LINT: NOT CONFIGURED — this stdlib corpus has no linter configuration
+TYPECHECK: NOT CONFIGURED — this stdlib corpus has no typechecker configuration
+........................................................................ [ 64%]
+...........................F...........                                  [100%]
+=================================== FAILURES ===================================
+______ test_all_paths_once_and_failure_propagation[pull_request-0-False] _______
+
+tmp_path = PosixPath('/private/var/folders/4r/rgcwygr916g968vr2937yx8c0000gn/T/pytest-of-rodbot/pytest-976/test_all_paths_once_and_failur0')
+code = 0, event = 'pull_request', legacy = False
+
+    @pytest.mark.parametrize("legacy", [False, True])
+    @pytest.mark.parametrize("code", [0, 2])
+    @pytest.mark.parametrize("event", ["pull_request", "push"])
+    def test_all_paths_once_and_failure_propagation(tmp_path, code, event, legacy):
+        root, first, git, run, log = setup_ci(tmp_path)
+        first.write_text("changed\n")
+        expected = [str(first.relative_to(root))]
+        for name in ["second.md", "third space.md", "fourth.md", "fifth.md"]:
+            path = first.with_name(name)
+            path.write_text("new record\n")
+            expected.append(str(path.relative_to(root)))
+        git("add", ".")
+        git("commit", "-m", "Five records")
+>       result = run(code, event, legacy)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^
+
+tools/hooks/test_ci_governance_batch_v5.py:68: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+tools/hooks/test_ci_governance_batch_v5.py:48: in run
+    return subprocess.run(["bash", "-c", script], cwd=root, capture_output=True, text=True,
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:556: in run
+    stdout, stderr = process.communicate(input, timeout=timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1222: in communicate
+    stdout, stderr = self._communicate(input, endtime, timeout)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:2129: in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+self = <Popen: returncode: -9 args: ['bash', '-c', 'set -euo pipefail\nif [ "pull_r...>
+endtime = 298358.223438625, orig_timeout = 10, stdout_seq = [], stderr_seq = []
+skip_check_and_raise = False
+
+    def _check_timeout(self, endtime, orig_timeout, stdout_seq, stderr_seq,
+                       skip_check_and_raise=False):
+        """Convenience for checking if a timeout has expired."""
+        if endtime is None:
+            return
+        if skip_check_and_raise or _time() > endtime:
+>           raise TimeoutExpired(
+                    self.args, orig_timeout,
+                    output=b''.join(stdout_seq) if stdout_seq else None,
+                    stderr=b''.join(stderr_seq) if stderr_seq else None)
+E           subprocess.TimeoutExpired: Command '['bash', '-c', 'set -euo pipefail\nif [ "pull_request" = "pull_request" ]; then\n  BASE="2c7f2477d2a3fa6032b40bae314e13e2fde190a7"\n  HEAD="dec33d58e089835d303dbedfb3625b97dd0d82a4"\n  RANGE="${BASE}...${HEAD}"\nelse\n  BEFORE="2c7f2477d2a3fa6032b40bae314e13e2fde190a7"\n  if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then\n    git fetch origin main\n    BASE="$(git merge-base origin/main HEAD)"\n    RANGE="${BASE}...HEAD"\n  else\n    BASE="$BEFORE"\n    RANGE="${BEFORE}...dec33d58e089835d303dbedfb3625b97dd0d82a4"\n  fi\nfi\n\nZEO_BIN="$(uv tool dir)/zero-employee/bin/zeo"\npython3 tools/corpus-verify/ci_changed_governance_v2.py --base "$BASE" --head "$(git rev-parse HEAD)" --zeo "$ZEO_BIN"\n']' timed out after 10 seconds
+
+/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/subprocess.py:1269: TimeoutExpired
+=========================== short test summary info ============================
+FAILED tools/hooks/test_ci_governance_batch_v5.py::test_all_paths_once_and_failure_propagation[pull_request-0-False]
+1 failed, 110 passed in 287.61s (0:04:47)
+make: *** [test] Error 1

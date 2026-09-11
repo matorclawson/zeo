@@ -1,0 +1,20 @@
+// PROVES: Live DOM paint matches freshly resolved native SVG across poses, equipment states and timing.
+// PAID-FAILURE: Updating only the visible image could leave generated material on the old silhouette.
+// proven-at: pending native cast browser parity gate
+import{readFile,writeFile,mkdir}from'node:fs/promises';import{createRequire}from'node:module';import{pathToFileURL}from'node:url';import assert from'node:assert/strict';
+const[product,review]=process.argv.slice(2),require=createRequire(product+'/package.json'),{chromium}=require('playwright'),sharp=require('sharp');const browser=await chromium.launch(),page=await browser.newPage({viewport:{width:1180,height:1000}}),reference=await browser.newPage({viewport:{width:512,height:512}});const errors=[],checks=[];page.on('pageerror',e=>errors.push(e.message));await mkdir(review+'/evidence',{recursive:true});
+try{await page.goto(pathToFileURL(review+'/index.html').href);await page.waitForFunction(()=>window.nativeCastReview?.ready,{timeout:60000});await page.locator('#stage').evaluate(el=>{el.style.width='512px';el.style.height='512px';});
+for(const character of ['quackster','mator'])for(const timing of ['smooth','paper'])for(const time of[0,1.3,2.6,4.21,5.4,6.19,7.96]){
+ await page.evaluate(p=>window.nativeCastReview.set({...p,playing:false,action:'gesture-demo',equipment:true}),{character,timing,time});const svg=await page.evaluate(()=>window.nativeCastReview.exact());
+ await reference.setContent('<style>body{margin:0;background:#f3eee4}svg{display:block;width:512px;height:512px}</style>'+svg);
+ const actual=await page.locator('#stage').screenshot(),expected=await reference.screenshot();const a=await sharp(actual).removeAlpha().raw().toBuffer(),b=await sharp(expected).removeAlpha().raw().toBuffer();assert.equal(a.length,b.length);let sum=0;for(let i=0;i<a.length;i++)sum+=Math.abs(a[i]-b[i]);const mae=sum/a.length;assert(mae<.05,JSON.stringify({character,timing,time,mae}));checks.push({character,timing,time,liveNativeMAE:mae});
+ if(timing==='smooth'&&time===4.21)await writeFile(review+'/evidence/'+character+'-4.21.png',actual);
+}
+await page.evaluate(()=>window.nativeCastReview.set({character:'quackster',equipment:false,time:2.6}));const off=await page.locator('#stage').screenshot();const svg=await page.evaluate(()=>window.nativeCastReview.exact());await reference.setContent('<style>body{margin:0;background:#f3eee4}svg{display:block;width:512px;height:512px}</style>'+svg);const a=await sharp(off).removeAlpha().raw().toBuffer(),b=await sharp(await reference.screenshot()).removeAlpha().raw().toBuffer();let sum=0;for(let i=0;i<a.length;i++)sum+=Math.abs(a[i]-b[i]);assert(sum/a.length<.05);checks.push({equipmentRemovalMAE:sum/a.length});
+await page.evaluate(()=>window.nativeCastReview.set({equipment:true,playing:true,time:0}));await page.waitForTimeout(600);assert(await page.evaluate(()=>window.nativeCastReview.state.time)>0);await page.evaluate(()=>window.nativeCastReview.set({playing:false}));checks.push({playbackAdvances:true});
+for(const action of['idle','present','point','explain']){await page.evaluate(action=>window.nativeCastReview.set({action,time:0}),action);assert.equal(await page.locator('#action').inputValue(),action);}checks.push({allActionsSelectable:true});
+await page.evaluate(()=>window.nativeCastReview.set({action:'gesture-demo',time:0}));await page.locator('#stage').evaluate(el=>{el.style.width='';el.style.height='';});await page.screenshot({path:review+'/evidence/desktop.png',fullPage:true});
+await page.setViewportSize({width:390,height:844});await page.screenshot({path:review+'/evidence/mobile.png',fullPage:true});assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));checks.push({mobileNoOverflow:true});
+assert.equal(await page.locator('#stage image').count(),0);assert.deepEqual(errors,[]);checks.push({noRasterInNativeStage:true,noBrowserErrors:true});
+await writeFile(review+'/verification-browser.json',JSON.stringify({checks,passed:checks.length,errors,qualification:'UNKNOWN'},null,2));console.log('browser checks '+checks.length);
+}finally{await browser.close()}
