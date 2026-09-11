@@ -171,3 +171,36 @@
     indistinguishable. Master had demanded a true valid baseline from another seat
     for four consecutive rounds and did not see the same hole here, having applied
     the rule where it was paid for rather than where it applied.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-11
+  kind: craft
+  genre: learnings
+  lesson: >
+    On a shared branch the line is the COMMIT BOUNDARY, not the authorship. Never
+    commit another actor's staged content; always publish their committed content
+    when it falls in your push range. A commit is the author's own filing act.
+  ground: >
+    I held a push carrying runtime-principal-definition's committed SOW-69, on the
+    earlier ratified rule against publishing a co-actor's work. Master ruled it is
+    one rule and not two: staging is not yet a declaration, a commit is, and the
+    message, authorship and gate result are all already the author's, so
+    publishing cannot misattribute. My SOW-10 and SOW-11 both reached origin
+    carried by other seats' pushes, so the branch is mutually carried both ways.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-11
+  kind: gotcha
+  genre: learnings
+  lesson: >
+    A ruling-request asked in chat prose and answered in chat prose leaves NOTHING
+    durable. If you are asking for a decision, it belongs in open_questions where
+    the answer can be cited back as a receipt.
+  ground: >
+    I asked whether a committed SOW in my push range was publishable in a report
+    message rather than as an open_questions row, and the ruling came back in a
+    message too. My chain was at CLOSEOUT with no row to close, so the craft half
+    is banked here and the binding half is Master's to file. Both halves would
+    otherwise have died with the session.
