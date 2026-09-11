@@ -45,3 +45,20 @@
     session record is de-facto authority to begin an attempt and is safe ONLY
     because the claim precedes it; reordering would let a session that lost the race
     begin an attempt. Fixed by re-entrancy instead, with the reason in a code comment.
+
+- date: 2026-09-11
+  stream: runtime-ownership-release
+  sow-ref: SOW-05
+  kind: craft
+  genre: learnings
+  lesson: >
+    Transmit a cross-stream contract by POINTING at the filed artifact, never by
+    paraphrasing it in a message. A paraphrase drifts silently and its author is
+    the least able to see the drift, because they will defend their own summary.
+  ground: >
+    Master declined to relay SOW-05 section 4 and pointed runtime-bridge-supervisor
+    at the chain on origin instead. Reading it at the source, that seat corrected an
+    error in Master's own paraphrase: Master had framed this stream's store-minted
+    epoch and their expected-epoch fence as COMPETING approaches when they are two
+    distinct requirements their package already satisfied simultaneously. Master
+    reported he would have defended the paraphrase.
