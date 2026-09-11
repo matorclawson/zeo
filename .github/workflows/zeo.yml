@@ -28,8 +28,14 @@ jobs:
         with:
           enable-cache: true
 
-      - name: Install zero-employee (zeo)
-        run: uv tool install zero-employee
+      - name: Install pinned zero-employee batch CLI
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' \
+            'ef34871b06ff4e0f1e073d1bfb801831fb279cb348ae700ee8c549764847a846' \
+            '.github/ci-toolchain/zero-employee-e786b8f-v1/zero_employee-0.12.0-py3-none-any.whl' \
+            | sha256sum --check --strict
+          uv tool install .github/ci-toolchain/zero-employee-e786b8f-v1/zero_employee-0.12.0-py3-none-any.whl
 
       - name: ZEO CLI smoke
         run: uv tool run --from zero-employee zeo --version
