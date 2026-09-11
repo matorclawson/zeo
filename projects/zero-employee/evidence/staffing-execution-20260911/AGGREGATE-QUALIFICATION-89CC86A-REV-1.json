@@ -1,0 +1,76 @@
+{
+  "schema": "zeo.aggregate-verification/v1",
+  "recorded_at": "2026-09-11T17:21:15.995065+00:00",
+  "head": "89cc86a14a32ab18fc65d4f5a90511499d4be18c",
+  "branch": "principal/zeoapp-aggregate-verify-20260911",
+  "worktree": "/Users/rodbot/.local/share/zeo/staffing-execution-20260911/workspaces/principal-zeoapp-aggregate-verify-20260911",
+  "allocation_plan_digest": "b4a696747b64b2675aea8d53bccb03b42ec5b32dacf7e0965662fa796309b598",
+  "clean_before": true,
+  "clean_after": true,
+  "uv_sync_locked_exit_code": 0,
+  "results": {
+    "make-verify": {
+      "command": [
+        "make",
+        "verify"
+      ],
+      "exit_code": 0,
+      "elapsed_seconds": 306.3366189002991
+    },
+    "make-native": {
+      "command": [
+        "make",
+        "verify-operator-shell"
+      ],
+      "NO_LAUNCH": "1",
+      "exit_code": 0,
+      "elapsed_seconds": 200.4606761932373
+    },
+    "team-native": [
+      {
+        "command": [
+          "swiftc",
+          "-warnings-as-errors",
+          "-o",
+          "build/aggregate-verification-20260911/operator-team-tests",
+          "app/Operator/OperatorTeamConfiguration.swift",
+          "app/OperatorTests/OperatorTeamTests.swift"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.6502361297607422
+      },
+      {
+        "command": [
+          "build/aggregate-verification-20260911/operator-team-tests"
+        ],
+        "exit_code": 0,
+        "elapsed_seconds": 0.2300412654876709
+      }
+    ],
+    "digest-fidelity": {
+      "command": [
+        "uv",
+        "run",
+        "pytest",
+        "-q",
+        "-rs",
+        "tests/test_digest_item4.py::test_digest_matches_the_real_bash_script_on_the_same_commit_range"
+      ],
+      "ZEO_ORG_REPO": "/Users/rodbot/code/zeroemployeeorg/org",
+      "exit_code": 0,
+      "elapsed_seconds": 4.535566091537476
+    }
+  },
+  "log_sha256": {
+    "digest-fidelity.log": "86660781813aecb6bb0cb58224d3c98deae5a4528394d81e29457edbe17db5e3",
+    "make-native.log": "b674acb7fd8d62300686283f47dd39648f3c96020c97de9869a53e0c7ccd61c2",
+    "make-verify.log": "dc2c8f67472169bc4c81c24d02310d7b7f433efe5dde8172d8fe93d0f0486157",
+    "team-native.log": "ff09431b5242cbc05e49338d6c4aaa30ec175e33aded2cc280884c96cf5ed411",
+    "uv-sync.log": "7fafaf686724d5f95db58bb35186b7b691f3886cc9b802676a4fc27802c23368"
+  },
+  "python_suite": "1371 passed, 1 path-dependent skip; exact skipped test subsequently passed with documented ZEO_ORG_REPO setting",
+  "baseline_failures": "all previously failing bridge and replacement tests passed as part of full Go race suite; no waivers",
+  "source_mutations": false,
+  "deployment": false,
+  "visual_acceptance": "not performed"
+}
