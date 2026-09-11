@@ -4,10 +4,11 @@ design: zeo-staffing-identity-admission-rev-1
 project: zero-employee
 created: '2026-09-11'
 updated: '2026-09-11'
-status: OPEN
+status: SUPERSEDED
+decided_into: ZEO-STAFFING-IDENTITY-AND-ADMISSION-DESIGN-REV-2-2026-09-11.md
 ---
 
-**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** OPEN — concrete shared implementation contract for Master and runtime-owner review
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** SUPERSEDED-BY ZEO-STAFFING-IDENTITY-AND-ADMISSION-DESIGN-REV-2-2026-09-11.md
 **Author:** zeoapp Principal, combining bounded source proposals from team_configuration and team_api. No implementation or activation is certified here.
 
 QUESTION: How should the commissioned multi-organisation staffing extend existing identity, work ownership and admission so one accepted outcome receives scoped assignments and atomically reserved resources?
