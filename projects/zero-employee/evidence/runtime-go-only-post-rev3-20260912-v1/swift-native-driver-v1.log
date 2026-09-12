@@ -1,0 +1,26 @@
+app/Support/InstallerLayout.swift:138:26: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+136 |     // Convert only a verification copy. The original AliasRecord bytes are
+137 |     // returned unchanged for the DS_Store; resolution must not mount or show UI.
+138 |     guard let bookmark = CFURLCreateBookmarkDataFromAliasRecord(nil, record as CFData)?.takeRetainedValue() else {
+    |                          `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+139 |         throw LayoutError(description: "System rejected the background alias record")
+140 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+app/Support/InstallerLayoutTests.swift:99:27: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+ 97 | }
+ 98 | func requireAliasIdentity(_ alias: Data, _ expected: URL) throws {
+ 99 |     guard let unmanaged = CFURLCreateBookmarkDataFromAliasRecord(nil, alias as CFData) else {
+    |                           `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+100 |         throw FixtureError(description: "Stored bytes are not a resolvable AliasRecord")
+101 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+background_alias verification_bookmark_stale=true resolved_is_file=true
+background_alias canonical_path_matches=true canonical_url_equal=true volume_matches=true inode_matches=true
+background_alias verification_bookmark_stale=true resolved_is_file=true
+background_alias canonical_path_matches=true canonical_url_equal=true volume_matches=true inode_matches=true
+FAIL: Error Domain=NSOSStatusErrorDomain Code=-43 "fnfErr: File not found"
+OBSERVED: readback verification_bookmark_stale=true volume_matches=true inode_matches=true canonical_path_matches=true
+OBSERVED: readback verification_bookmark_stale=true volume_matches=true inode_matches=true canonical_path_matches=true
+PASS: helper runs twice and layout AliasRecord resolves to the owned background inode
