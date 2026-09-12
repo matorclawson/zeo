@@ -1,0 +1,35 @@
+pins=[];held=[];outcome=nil
+begin
+  packet='/tmp/zeo-runtime-727-installed-mcp-witness-outer-20260912-v1.json'
+  packet_sha='3855506c792afea4a817c84d208968b6d6874453004f8589c7ae4492d3c3a1b2'
+  f,st=pinned_file(packet,packet_sha);held<<f;pins<<[packet,f,st,packet_sha]
+  p=JSON.parse(f.read)
+  [[p.fetch('runner'),p.fetch('runner_sha256')],[p.fetch('packet'),p.fetch('packet_sha256')],[p.fetch('request_data'),p.fetch('request_sha256')]].each do |path,sha|
+    f,st=pinned_file(path,sha);held<<f;pins<<[path,f,st,sha]
+  end
+  ruby=File.open(p.fetch('interpreter'),File::RDONLY|File::NOFOLLOW|File::NONBLOCK);held<<ruby;st=ruby.stat
+  raise 'interpreter identity mismatch' unless st.file? && st.uid==0 && (st.mode&07777)==0555 && st.size==134912 && digest_io(ruby)==p.fetch('interpreter_sha256')
+  pins<<[p.fetch('interpreter'),ruby,st,p.fetch('interpreter_sha256')]
+  check=lambda do
+    pins.each do |path,f,st,sha|
+      current=File.lstat(path)
+      raise 'outer input namespace drift' unless current.file? && !current.symlink? && [current.dev,current.ino]==[st.dev,st.ino] && stamp(f.stat)==stamp(st)
+      raise 'outer input byte drift' unless digest_io(f)==sha && stamp(f.stat)==stamp(st)
+    end
+  end
+  check.call
+  private_ancestry(p.fetch('cwd'))
+  raise 'existing outer evidence' if [p.fetch('stdout'),p.fetch('stderr'),'/tmp/zeo-runtime-727-installed-mcp-witness-execution-20260912-v1-call.json'].any?{|path|File.exist?(path)||File.symlink?(path)}
+  Signal.trap('INT'){raise Interrupt,'outer interrupted'}
+  Signal.trap('TERM'){raise Interrupt,'outer terminated'}
+  outcome=run_exact(p.fetch('argv'),p.fetch('environment'),p.fetch('cwd'),p.fetch('stdout'),p.fetch('stderr'),monotonic+90,65536)
+  check.call
+rescue Exception=>e
+  outcome||={}
+  outcome[:outer_error]=e.class.name+': '+e.message
+ensure
+  json_new('/tmp/zeo-runtime-727-installed-mcp-witness-execution-20260912-v1-call.json',outcome||{outer_error:'no outcome'})
+  held.each{|f|f.close unless f.closed?}
+end
+STDOUT.write(JSON.generate(outcome)+"\n")
+exit(outcome[:exit_code]==0 && outcome[:signal].nil? && outcome[:error].nil? && outcome[:outer_error].nil? && outcome[:logs_truncated]==false ? 0 : 1)
