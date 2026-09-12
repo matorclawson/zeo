@@ -1,0 +1,546 @@
+{
+  "created": "2026-09-12T19:35:47Z",
+  "scope": "Frozen Git source data only, no sibling execution",
+  "sources": [
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/main.py",
+      "blob": "7965b0ead3b8abaf7efc907ba4c609b7732d9625",
+      "bytes": 4591,
+      "sha256": "c568ee672d4c555586633b5ae142add5642da18972997b1a8a151b52be723c7f",
+      "symbols": [
+        {
+          "line": 24,
+          "text": "def create_app("
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/api/application.py",
+      "blob": "6c5214f044dc879f1557a549c9f2795f11df7604",
+      "bytes": 10067,
+      "sha256": "a36cd00d686db494128c09fbd52a49a96b18b3edd5e9e9385ba801c3a4790fea",
+      "symbols": [
+        {
+          "line": 35,
+          "text": "class DeviceAuthorizationBody(BaseModel):"
+        },
+        {
+          "line": 40,
+          "text": "class DeviceAuthorizationResponse(BaseModel):"
+        },
+        {
+          "line": 50,
+          "text": "class DeviceTokenBody(BaseModel):"
+        },
+        {
+          "line": 55,
+          "text": "class DeviceRefreshBody(BaseModel):"
+        },
+        {
+          "line": 60,
+          "text": "class DeviceTokenResponse(BaseModel):"
+        },
+        {
+          "line": 69,
+          "text": "class ConnectionSummary(BaseModel):"
+        },
+        {
+          "line": 82,
+          "text": "class AvailabilityBody(BaseModel):"
+        },
+        {
+          "line": 90,
+          "text": "class ApiServices:"
+        },
+        {
+          "line": 97,
+          "text": "def create_api(services: ApiServices) -> FastAPI:"
+        },
+        {
+          "line": 103,
+          "text": "@app.exception_handler(DeviceAuthorizationPending)"
+        },
+        {
+          "line": 109,
+          "text": "@app.exception_handler(DeviceAuthError)"
+        },
+        {
+          "line": 116,
+          "text": "@app.exception_handler(MemberBrokerError)"
+        },
+        {
+          "line": 122,
+          "text": "@app.exception_handler(ArtifactError)"
+        },
+        {
+          "line": 128,
+          "text": "@app.exception_handler(CustodyError)"
+        },
+        {
+          "line": 134,
+          "text": "@app.exception_handler(RequestValidationError)"
+        },
+        {
+          "line": 150,
+          "text": "@app.get(\"/healthz\")"
+        },
+        {
+          "line": 154,
+          "text": "@app.post(\"/v1/device/authorizations\", response_model=DeviceAuthorizationResponse)"
+        },
+        {
+          "line": 155,
+          "text": "def begin_device(body: DeviceAuthorizationBody) -> DeviceAuthorizationResponse:"
+        },
+        {
+          "line": 166,
+          "text": "@app.post(\"/v1/device/token\", response_model=DeviceTokenResponse)"
+        },
+        {
+          "line": 172,
+          "text": "@app.post(\"/v1/device/token/refresh\", response_model=DeviceTokenResponse)"
+        },
+        {
+          "line": 173,
+          "text": "def refresh_token(body: DeviceRefreshBody) -> DeviceTokenResponse:"
+        },
+        {
+          "line": 180,
+          "text": "@app.post(\"/v1/device/revoke\", status_code=204)"
+        },
+        {
+          "line": 181,
+          "text": "def revoke_device(grant: DeviceGrant = device_dependency) -> Response:"
+        },
+        {
+          "line": 185,
+          "text": "@app.get(\"/v1/connections\", response_model=list[ConnectionSummary])"
+        },
+        {
+          "line": 195,
+          "text": "@app.post("
+        },
+        {
+          "line": 217,
+          "text": "@app.post("
+        },
+        {
+          "line": 230,
+          "text": "@app.get(\"/v1/artifacts/{artifact_id}\")"
+        },
+        {
+          "line": 260,
+          "text": "def _token_response(issue: DeviceTokenIssue) -> DeviceTokenResponse:"
+        },
+        {
+          "line": 270,
+          "text": "def _connection_summary(connection: ConnectionRecord) -> ConnectionSummary:"
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/api/protocol.py",
+      "blob": "7621306354d849e4c3635e2ce00d7b47af633614",
+      "bytes": 2827,
+      "sha256": "11ae529d05d45154421a0fe3aea7af057a38893713dc8f0074f24f23cf7a2136",
+      "symbols": [
+        {
+          "line": 12,
+          "text": "class MemberProtocolMiddleware:"
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/identity/devices.py",
+      "blob": "ef7e45d768e5c3c6aaa1cd1fe1be9749e370d469",
+      "bytes": 12885,
+      "sha256": "1d13bd8f01dece9ff36b852e53973655d70b367051f9730707bd9366b33e27a8",
+      "symbols": [
+        {
+          "line": 17,
+          "text": "class DeviceAuthError(RuntimeError):"
+        },
+        {
+          "line": 21,
+          "text": "class DeviceAuthorizationPending(DeviceAuthError):"
+        },
+        {
+          "line": 25,
+          "text": "class PairingStatus(StrEnum):"
+        },
+        {
+          "line": 32,
+          "text": "class DevicePairing(BaseModel):"
+        },
+        {
+          "line": 45,
+          "text": "class PairingRecord(BaseModel):"
+        },
+        {
+          "line": 59,
+          "text": "class DeviceGrant(BaseModel):"
+        },
+        {
+          "line": 75,
+          "text": "class DeviceTokenIssue(BaseModel):"
+        },
+        {
+          "line": 88,
+          "text": "class DeviceRepository(Protocol):"
+        },
+        {
+          "line": 93,
+          "text": "def approve_pairing("
+        },
+        {
+          "line": 97,
+          "text": "def consume_pairing("
+        },
+        {
+          "line": 101,
+          "text": "def save_grant(self, grant: DeviceGrant) -> None: ..."
+        },
+        {
+          "line": 107,
+          "text": "def replace_grant(self, old: DeviceGrant, new: DeviceGrant) -> None: ..."
+        },
+        {
+          "line": 110,
+          "text": "class InMemoryDeviceRepository:"
+        },
+        {
+          "line": 129,
+          "text": "def approve_pairing("
+        },
+        {
+          "line": 147,
+          "text": "def consume_pairing("
+        },
+        {
+          "line": 168,
+          "text": "def save_grant(self, grant: DeviceGrant) -> None:"
+        },
+        {
+          "line": 184,
+          "text": "def replace_grant(self, old: DeviceGrant, new: DeviceGrant) -> None:"
+        },
+        {
+          "line": 193,
+          "text": "class DeviceService:"
+        },
+        {
+          "line": 211,
+          "text": "def begin(self, *, device_name: str) -> DevicePairing:"
+        },
+        {
+          "line": 234,
+          "text": "def approve(self, *, user_code: str, organization_id: str, account_id: str) -> None:"
+        },
+        {
+          "line": 241,
+          "text": "def token(self, *, device_code: str) -> DeviceTokenIssue:"
+        },
+        {
+          "line": 268,
+          "text": "def refresh(self, *, refresh_token: str) -> DeviceTokenIssue:"
+        },
+        {
+          "line": 286,
+          "text": "def revoke(self, *, access_token: str) -> None:"
+        },
+        {
+          "line": 292,
+          "text": "def revoke_by_grant(self, grant: DeviceGrant) -> None:"
+        },
+        {
+          "line": 346,
+          "text": "def _digest(value: str) -> str:"
+        },
+        {
+          "line": 350,
+          "text": "def _user_code(entropy: str) -> str:"
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/identity/repository.py",
+      "blob": "8c34f5b21e4834d1874a2a9953fc068d8a7d6f6b",
+      "bytes": 6895,
+      "sha256": "b046af530153aabbd897404f9237d438358bb359a9b4a22cecf1d3bfcae18ba2",
+      "symbols": [
+        {
+          "line": 20,
+          "text": "class SqlDeviceRepository:"
+        },
+        {
+          "line": 33,
+          "text": "def approve_pairing("
+        },
+        {
+          "line": 62,
+          "text": "def consume_pairing("
+        },
+        {
+          "line": 92,
+          "text": "def save_grant(self, grant: DeviceGrant) -> None:"
+        },
+        {
+          "line": 113,
+          "text": "def replace_grant(self, old: DeviceGrant, new: DeviceGrant) -> None:"
+        },
+        {
+          "line": 155,
+          "text": "def _pairing(record: PairingRecord) -> dict[str, object]:"
+        },
+        {
+          "line": 166,
+          "text": "def _grant(grant: DeviceGrant) -> dict[str, object]:"
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/identity/human.py",
+      "blob": "1710a38488bb40cd37f77f87b7b942172c2f8886",
+      "bytes": 5521,
+      "sha256": "4dce6a0b64d004564a8231b138230c5333557ac611277ad4aea72b6a69ba4334",
+      "symbols": [
+        {
+          "line": 17,
+          "text": "class HumanAuthError(RuntimeError):"
+        },
+        {
+          "line": 21,
+          "text": "class VerifiedHuman(BaseModel):"
+        },
+        {
+          "line": 30,
+          "text": "def _object(raw: bytes) -> dict[str, Any]:"
+        },
+        {
+          "line": 45,
+          "text": "def _claims(token: str) -> dict[str, Any]:"
+        },
+        {
+          "line": 56,
+          "text": "class SupabaseHumanVerifier:"
+        },
+        {
+          "line": 143,
+          "text": "def _bounded_chunks(response: httpx.Response) -> Iterator[bytes]:"
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/identity/memberships.py",
+      "blob": "4909a240698586e544be65bb5291ea3ab813b53b",
+      "bytes": 3880,
+      "sha256": "0a206cfcfebf693bcf76f2ca14216f3d6353eabca194cf504042ac9dce47d602",
+      "symbols": [
+        {
+          "line": 42,
+          "text": "class OrganizationMembership(BaseModel):"
+        },
+        {
+          "line": 55,
+          "text": "class SqlMembershipRepository:"
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/identity/browser_auth.py",
+      "blob": "067e54bfdfaaf6df922e229d8611e1c16541d6b6",
+      "bytes": 6080,
+      "sha256": "005e7a60babe8d39bf61b0e487f3de098bee700dd104aac92bf69c3b62d63574",
+      "symbols": [
+        {
+          "line": 26,
+          "text": "class HumanTokens(BaseModel):"
+        },
+        {
+          "line": 36,
+          "text": "def pkce_challenge(verifier: SecretStr) -> str:"
+        },
+        {
+          "line": 47,
+          "text": "class SupabaseBrowserAuth(SupabaseHumanVerifier):"
+        },
+        {
+          "line": 98,
+          "text": "def refresh("
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/web/browser.py",
+      "blob": "1030f5d65d4923b92c51618ee82215773be6c666",
+      "bytes": 14872,
+      "sha256": "181cfd8261419dfc202f2f21b618ddec2c1222c9187ab20755d71315d3c556b1",
+      "symbols": [
+        {
+          "line": 30,
+          "text": "def _secret_cookie(request: Request, name: str, *, opaque: bool = True) -> SecretStr:"
+        },
+        {
+          "line": 48,
+          "text": "def _csrf(secret: SecretStr) -> str:"
+        },
+        {
+          "line": 54,
+          "text": "def _cookie(response: Response, name: str, value: SecretStr, max_age: int) -> None:"
+        },
+        {
+          "line": 66,
+          "text": "def _pkce_cookie(flow: UUID) -> str:"
+        },
+        {
+          "line": 100,
+          "text": "def browser_router("
+        },
+        {
+          "line": 139,
+          "text": "@router.get(\"/signin\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 151,
+          "text": "@router.post(\"/signin/start\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 181,
+          "text": "@router.post(\"/signin/cancel\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 198,
+          "text": "@router.get(\"/auth/callback\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 262,
+          "text": "@router.get(\"/signin/result\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 269,
+          "text": "@router.get(\"/account\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 304,
+          "text": "@router.post(\"/account/refresh\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 351,
+          "text": "@router.post(\"/account/logout\", response_class=HTMLResponse)"
+        },
+        {
+          "line": 374,
+          "text": "def _set_session(response: Response, session: SecretStr, tokens: HumanTokens) -> None:"
+        }
+      ]
+    },
+    {
+      "repository": "zeoconnect",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zeoconnect",
+      "commit": "5ec8dc37eb09948bef0e901f328ade3bd791b053",
+      "path": "app/web/identity.py",
+      "blob": "cda5cb70310740f9f8a82b78c144dd0122315f66",
+      "bytes": 2975,
+      "sha256": "d731f3313533e8f551d9595a3cdc4d2f6317f72f96986b194ca887d326cb3f9a",
+      "symbols": [
+        {
+          "line": 12,
+          "text": "class OrganizationSummary(BaseModel):"
+        },
+        {
+          "line": 20,
+          "text": "class HumanOrganizations(BaseModel):"
+        },
+        {
+          "line": 27,
+          "text": "def identity_router("
+        },
+        {
+          "line": 33,
+          "text": "@router.get(\"/v1/human/organizations\", response_model=HumanOrganizations)"
+        },
+        {
+          "line": 73,
+          "text": "def _summary(record: OrganizationMembership) -> OrganizationSummary:"
+        }
+      ]
+    },
+    {
+      "repository": "runtime",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zero-employee",
+      "commit": "195f97e4e740401a3829141c7b4918626b69d7f9",
+      "path": "cmd/zeo/operator.go",
+      "blob": "1788368dd55e6b5f471ce1a103ae4818d2760d0b",
+      "bytes": 5023,
+      "sha256": "5a0ce82990caa8c972e8989501d04a44d948ba16c711b7bccd49bf7da228cc72",
+      "symbols": [
+        {
+          "line": 19,
+          "text": "func gatewayCommand(args []string) error {"
+        },
+        {
+          "line": 38,
+          "text": "func gatewayCall(root, device string, r operator.Request) operator.Reply {"
+        },
+        {
+          "line": 60,
+          "text": "func operatorCommand(args []string) error {"
+        }
+      ]
+    },
+    {
+      "repository": "runtime",
+      "repository_path": "/Users/rodbot/code/zeroemployeeorg/zero-employee",
+      "commit": "195f97e4e740401a3829141c7b4918626b69d7f9",
+      "path": "internal/operator/store.go",
+      "blob": "36a7b8a29cc4d7d8ec676195b442cb368f6aa314",
+      "bytes": 19860,
+      "sha256": "49d03cddb9819a873fb3a0665f180fa355f2025ffd700a52568e857e59e54a76",
+      "symbols": [
+        {
+          "line": 278,
+          "text": "func (s Store) Enroll(d Device, now time.Time) error {"
+        },
+        {
+          "line": 340,
+          "text": "func (s Store) Handle(deviceID string, r Request, now time.Time, backend Backend) Reply {"
+        },
+        {
+          "line": 511,
+          "text": "func methodCapability(m string) (string, bool) {"
+        },
+        {
+          "line": 611,
+          "text": "func (s Store) Revoke(id string, now time.Time) error {"
+        }
+      ]
+    }
+  ]
+}
