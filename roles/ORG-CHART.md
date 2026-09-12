@@ -1,6 +1,11 @@
 # ORG CHART — who is who, as a JOURNAL (the tables are gone, on purpose)
 
-> **Last-updated:** 2026-09-01 (C4/watchdog-t0-orgchart-stage-a: added the SESSION LIVENESS
+> **Last-updated:** 2026-09-12 · **Status:** ACTIVE · CLAUDE.md Rev 17 diagnostic
+> authority boundary retained. Operational examples now use runtime-owned Go.
+> Original source and this replacement are recorded in
+> `tools/corpus-verify/org-support-python-retirement-stage-b-20260912-v1.md`.
+>
+> **Previous update:** 2026-09-01 (C4/watchdog-t0-orgchart-stage-a: added the SESSION LIVENESS
 > presence-lookup pointer below; no table, claim step or handle-grammar text changed).
 
 > Restructured 2026-08-31 after one day of hand-maintained tables produced
@@ -13,12 +18,17 @@
 > (snapshot msg_350e04e2). **The current chart is a generated view**:
 >
 > ```bash
-> python3 tools/seat-registry/render_orgchart.py            # print
-> python3 tools/seat-registry/render_orgchart.py --write .zeo/orgchart.md
+> : "${ZEO:?Set the explicit absolute admitted Go runtime path}"
+> "$ZEO" org-tools registry orgchart            # print
+> "$ZEO" org-tools registry orgchart --write .zeo/orgchart.md
 > ```
 >
 > Views are local and disposable (the STATE.md board precedent); `.zeo/` is
 > already gitignored. NOBODY edits chart tables in git again — there are none.
+> These commands read the existing issue journal through the configured provider;
+> `--from-file PATH` selects explicit fixture data instead. Use a qualified Go
+> artifact admitted for the current venue, with the org Makefile's digest/source
+> requirements; this documentation does not grant new host or provider authority.
 
 ## Claiming a seat (self-service, effective at claim time)
 
@@ -57,7 +67,8 @@ This journal (org issue #182) and its renderer answer "who claims this seat."
 They do **not** answer "is that actor alive right now" — that is a different,
 diagnostic question with its own mechanism: `roles/RUNBOOK-SESSION-LIVENESS.md`.
 The presence projection built on top of this journal
-(`tools/seat-registry/presence.py`) renders liveness/contact/progress state
+(`zeo org-tools registry render`, runtime-owned `internal/orgseatregistry`)
+renders liveness/contact/progress state
 without ever granting, releasing or re-seating anything — silence renders
 `OCCUPIED-UNRESPONSIVE`, never `VACANT`, and a heartbeat carries no authority.
 Claiming and releasing a seat still happens only on org issue #182, exactly as

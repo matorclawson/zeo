@@ -5,6 +5,11 @@ description: "Use this skill whenever you author, revise, or close a SOW (Statem
 
 # Authoring a canonical SOW
 
+> **Last-updated:** 2026-09-12 · **Status:** ACTIVE · Go convenience-mirror fold.
+> The Rev 17 SOW doctrine below is unchanged. The mirror implementation and
+> authoring-model pointers now name runtime-owned Go; original support source is
+> preserved by `tools/corpus-verify/org-support-python-retirement-stage-b-20260912-v1.md`.
+
 > **Teaches CLAUDE.md Rev 17 (re-synced 2026-08-02: RULING-099 - the projects/ layout, the org/project ruling scope, and the tool's verbs; prior re-sync 2026-07-22: Rev 16 added the §5 terminal-state rule; prior re-syncs 2026-07-21 Rev 15 instrument-home, 2026-07-18 Rev 14 identity/routing; seat: field folded same-day per the seat-definition ruling)** · synced 2026-07-14. This skill encodes the SOW schema as of canonical CLAUDE.md Rev 13 (§14/§15 — unchanged by Rev 12/13: those revisions added governance rules, NOT new frontmatter fields, so the field set below is current). If canonical is past Rev 13 and this line has not moved, treat the skill as STALE and re-sync before authoring — the §13 staleness discipline applied to the skill itself (pairs with each SOW's `schema_rev:`).
 > **Field-level fold, 2026-08-20 (RULING-325, does not bump the Rev line above — RULING-096's fold-currency distinction):** `requested_by:` documented as a required field for the first time — it was always required by `zeo doctor`'s write-side model but never taught here and never gated by `zeo --commit-check` until this fold. No canonical CLAUDE.md revision changed; only this skill's coverage of an already-real field did.
 
@@ -70,7 +75,7 @@ ledger:
 
 > **On `n:` and `schema_rev:` (Rev 11):** `n:` is the SOW's identity number — the `<NN>` in the filename — as first-class data; the linter reads the real filename off disk and checks it matches `<sow>-SOW-<n>-<slug>.md`, that `n` is a fresh increment for the stream's dir, and that there is no `-RevN` suffix. `schema_rev:` is the CLAUDE.md Rev you authored against (this skill teaches Rev 11, so `schema_rev: 11`); it lets the linter grade a SOW against its own era and flags `schema_rev < current` as STALE-SCHEMA. Both are required from Rev 11 on.
 
-> **On `requested_by:` (RULING-325 — REQUIRED, previously untaught).** `requested_by:` names WHO OR WHAT asked for the work this SOW records — a stream, a chain, a ruling, an operator instruction. `zeo doctor`'s write-side model (`SowWriteFrontmatter` in `zero_employee/sow_authoring.py`) has always required it with no default; `zeo --commit-check` now enforces it too (previously it did not — the two-checker gap RULING-325 closes). It accepts exactly the same gradeable forms `check_requested_by`/`check_ruling_receipts` in `core.py` already parse — nothing new to invent, just documented for the first time:
+> **On `requested_by:` (RULING-325 — REQUIRED, previously untaught).** `requested_by:` names WHO OR WHAT asked for the work this SOW records — a stream, a chain, a ruling, an operator instruction. The write-side authoring model and `zeo --commit-check` both enforce it; the current implementations live in runtime-owned Go `internal/authoring` and `internal/corpus`. The earlier two-checker gap and its correction remain the history of RULING-325. The same gradeable forms are retained:
 > - **`<stream>#<n>`** (RULING-214) — the asking SOW's own stream id and identity number, e.g. `requested_by: worldprops#4`. This is the preferred form: it resolves to a real file on disk via the corpus-wide `sow_index` and is what most citations should look like.
 > - **`<stream>#<n>#<question-id>`** (RULING-268 s1) — one level finer, addressing a specific `open_questions:` row, e.g. `requested_by: worldprops#4#q1-seat`.
 > - **A path, optionally with a stated reason** — `requested_by: path/to/FILE.md` or, when the target predates `n:` entirely, `requested_by: path/to/FILE.md (pre-schema, no n: yet)`. A bare path with no `n:` and no stated reason WARNs (`requested_by-unexplained-path`) — state why it lacks `n:`.
@@ -195,46 +200,47 @@ Note how the check on `ls-12b` is not "tests pass" but names the *specific falsi
 this-repo-relevant slice of a stream's record — chartered narrowly by `RULING-321`
 (ADAPT, not ADOPT, not REJECT) with three binding constraints: (a) invisible to
 `--board`/`--triage`/`--inbox`, the canonical fleet-visible copy stays `org/`-only;
-(b) resolved via the *same* upward-directory-walk `zero_employee.orient
-.discover_corpus_root` already implements for `claude-md/CLAUDE.md`, never a second
-lookup path; (c) an **opt-in allowlist, never an opt-out denylist** — the default for
+(b) the convenience view is found by walking upward from the starting directory
+to the nearest `.zeo/`, with physical path resolution in the Go mirror command;
+it does not add `.zeo/` to canonical fleet corpus discovery; (c) an **opt-in
+allowlist, never an opt-out denylist** — the default for
 a SOW that does nothing is **stays `org/`-only**.
 
 **How a stream actually marks a SOW as "ships to `.zeo/`" — two signals, both
 required, belt-and-suspenders:**
-1. The SOW's own frontmatter carries `zeo_mirror: true` (literal, lowercase; anything
-   else — absent, `false`, empty — means "no").
+1. Author the canonical scalar `zeo_mirror: true`. Absent, `false` and empty mean
+   "no". The compatibility parser retains quoted/case-folded true values, but
+   those are not a reason to author a different canonical spelling.
 2. The authoring stream itself runs the copy as an **explicit act**, same session as
-   filing: `python3 tools/stream-instruments/zeo-mirror-sync.py sync <sow-file>
-   <work-repo-root>` (org-repo-relative invocation, per the stream-instruments
-   reference-at-use pattern — the instrument is never copied into the work repo).
+   filing: `"$ZEO" org-tools sow-mirror sync <sow-file> <work-repo-root>`.
+   `ZEO` is the explicit absolute qualified Go binary admitted for this execution
+   venue, with the digest/source requirements recorded in the org Makefile.
+   The implementation stays in the runtime; do not copy it into org or a work repo.
 
 Neither signal alone ships anything: a flag with no copy act is inert (the SOW
 simply stays in `org/`, same as any un-flagged SOW), and the instrument refuses to
-copy a file that lacks the flag. **A SOW with no `zeo_mirror: true` line is
+copy a file that lacks the flag. **A SOW with no accepted true opt-in is
 processed by the instrument exactly like every other SOW in the corpus — it never
 appears in any work repo's `.zeo/`, under any code path.**
 
 **Hard-blocked regardless of any flag, checked before the opt-in check, every
-time:** a `genre: ruling`, `genre: charter`, or `genre: intake` file (or, absent a
-`genre:` field, a file under a `ruling/`, `charter/`, or `intake/` path) is refused
+time:** a `genre: ruling`, `genre: charter`, or `genre: intake` file, or a file
+under a `ruling/`, `charter/`, or `intake/` path regardless of its genre, is refused
 loudly — nonzero exit, no file written — even if `zeo_mirror: true` is mistakenly
 set on it. Rulings, charters, and intake are inherently cross-project; they stay
 `org/`-exclusive, full stop (`RULING-321` §2(c)).
 
-**The instrument is a stream proof-instrument, not product tooling** — lives at
-`tools/stream-instruments/zeo-mirror-sync.py` per `authoring/stream-instruments-SKILL.md`,
-never shipped into a public work repo. `--selftest` runs the opt-in
-default-deny and hard-block cases against a disposable tmp tree; a stream opting a
-SOW in should run it (or re-verify against real repo content, the stronger form) as
-part of its own filing discipline, same spirit as SELF-LINT-BEFORE-YOU-FILE.
+**The Go command replaces the archived convenience-copy script.** Runtime-owned
+`internal/sowmirror` provides `sync`, `resolve [START_DIR]` and `--selftest` through
+`zeo org-tools sow-mirror`. `"$ZEO" org-tools sow-mirror --selftest` runs eight
+opt-in, default-deny and hard-block controls against a disposable temporary tree.
+The command refuses absolute/dot stream components and target symlink escapes;
+it does not grant publication authority or expand the opt-in set.
 
-**No new `zeo` CLI verb exists for `.zeo/`, deliberately.** Reading `.zeo/<repo>/`
-once populated is pure convention — `ls`/`git grep`/`Read` inside the work repo's
-own checkout, no tool invocation required. This is the entire point: `RULING-321`
-§1 names the gap `.zeo/` closes as a seat inside a work repo having no
-*zero-configuration, physically-present* slice of its memory; shipping a verb to
-read it back would reintroduce the friction the mechanism exists to remove.
+**Reading a populated `.zeo/<repo>/` still needs no tool.** Use
+`ls`/`git grep`/`Read` in the work repo. The new command supports explicit copying
+and finding that directory, not a second canonical fleet query or mandatory
+reading layer. This retains RULING-321's physically present convenience view.
 
 
 - **`done_when:` - REQUIRED on a WORKING status (RULING-202 s4).** A RUNNABLE
