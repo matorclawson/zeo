@@ -1,0 +1,26 @@
+app/Support/InstallerLayout.swift:138:26: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+136 |     // Convert only a verification copy. The original AliasRecord bytes are
+137 |     // returned unchanged for the DS_Store; resolution must not mount or show UI.
+138 |     guard let bookmark = CFURLCreateBookmarkDataFromAliasRecord(nil, record as CFData)?.takeRetainedValue() else {
+    |                          `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+139 |         throw LayoutError(description: "System rejected the background alias record")
+140 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+app/Support/InstallerLayoutTests.swift:122:27: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+120 | }
+121 | func requireAliasIdentity(_ alias: Data, _ expected: URL, _ captured: FileIdentity) throws {
+122 |     guard let unmanaged = CFURLCreateBookmarkDataFromAliasRecord(nil, alias as CFData) else {
+    |                           `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+123 |         throw FixtureError(description: "Stored bytes are not a resolvable AliasRecord")
+124 |     }
+
+app/Support/InstallerLayoutTests.swift:480:50: error: argument passed to call that takes no arguments
+478 |     let path = canonical.path
+479 |     var filesystem = statfs()
+480 |     let status = path.withCString { Darwin.statfs($0, &filesystem) }
+    |                                                  `- error: argument passed to call that takes no arguments
+481 |     try require(status == 0, "Legacy statfs refused errno=\(errno)")
+482 |     func fixedCString<T>(_ value: inout T) throws -> String {
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>

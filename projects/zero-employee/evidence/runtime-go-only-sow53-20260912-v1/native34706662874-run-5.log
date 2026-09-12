@@ -1,0 +1,60 @@
+﻿2026-09-12T16:55:12.8160770Z ##[group]Run set -euo pipefail
+2026-09-12T16:55:12.8161040Z [36;1mset -euo pipefail[0m
+2026-09-12T16:55:12.8161270Z [36;1mexec > "$EVIDENCE_DIR/native-driver.log" 2>&1[0m
+2026-09-12T16:55:12.8161610Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/native-gates.exit"' EXIT[0m
+2026-09-12T16:55:12.8161990Z [36;1mgit rev-parse HEAD > "$EVIDENCE_DIR/source-before.sha"[0m
+2026-09-12T16:55:12.8162330Z [36;1mtest "$(cat "$EVIDENCE_DIR/source-before.sha")" = "$SOURCE_SHA"[0m
+2026-09-12T16:55:12.8162760Z [36;1mgit status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-before.status"[0m
+2026-09-12T16:55:12.8163250Z [36;1mtest ! -s "$EVIDENCE_DIR/source-before.status"[0m
+2026-09-12T16:55:12.8163690Z [36;1mshasum -a 256 .github/workflows/operator-native.yml app/ConsoleRenderer/Package.resolved \[0m
+2026-09-12T16:55:12.8164200Z [36;1m  Makefile app/Operator/build-operator-shell-v3.sh \[0m
+2026-09-12T16:55:12.8164710Z [36;1m  app/ZEOPlayground/build-operator-console-v2.sh app/ZEOPlayground/build-playground.sh \[0m
+2026-09-12T16:55:12.8165210Z [36;1m  app/Operator/OperatorWorkViews.swift app/Support/InstallerLayout.swift \[0m
+2026-09-12T16:55:12.8165820Z [36;1m  app/Support/InstallerLayoutTests.swift app/Support/test-installer-layout-venues-v2.sh > "$EVIDENCE_DIR/source-inputs.sha256"[0m
+2026-09-12T16:55:12.8166280Z [36;1mrun_logged() {[0m
+2026-09-12T16:55:12.8166440Z [36;1m  local label="$1"[0m
+2026-09-12T16:55:12.8166610Z [36;1m  shift[0m
+2026-09-12T16:55:12.8166830Z [36;1m  printf '%q ' "$@" > "$EVIDENCE_DIR/$label.command"[0m
+2026-09-12T16:55:12.8167120Z [36;1m  printf '\n' >> "$EVIDENCE_DIR/$label.command"[0m
+2026-09-12T16:55:12.8167350Z [36;1m  set +e[0m
+2026-09-12T16:55:12.8167540Z [36;1m  "$@" 2>&1 | tee "$EVIDENCE_DIR/$label.log"[0m
+2026-09-12T16:55:12.8167770Z [36;1m  local outcomes=("${PIPESTATUS[@]}")[0m
+2026-09-12T16:55:12.8167990Z [36;1m  set -e[0m
+2026-09-12T16:55:12.8168330Z [36;1m  printf 'command_exit=%s\nlog_exit=%s\n' "${outcomes[0]}" "${outcomes[1]}" > "$EVIDENCE_DIR/$label.exit"[0m
+2026-09-12T16:55:12.8168760Z [36;1m  if [ "${outcomes[0]}" -ne 0 ]; then return "${outcomes[0]}"; fi[0m
+2026-09-12T16:55:12.8169020Z [36;1m  return "${outcomes[1]}"[0m
+2026-09-12T16:55:12.8169200Z [36;1m}[0m
+2026-09-12T16:55:12.8169400Z [36;1mmkdir -p build/operator-client[0m
+2026-09-12T16:55:12.8169740Z [36;1m# The native Finder metadata writer replaces the external image-layout dependency.[0m
+2026-09-12T16:55:12.8170150Z [36;1m# The owned temporary fixture exercises AliasRecord/layout bytes and[0m
+2026-09-12T16:55:12.8170560Z [36;1m# refusal behavior. Signed installer and Finder render acceptance remain separate.[0m
+2026-09-12T16:55:12.8170970Z [36;1mrun_logged installer-layout-compile xcrun swiftc \[0m
+2026-09-12T16:55:12.8171340Z [36;1m  app/Support/InstallerLayout.swift -o build/operator-client/installer-layout[0m
+2026-09-12T16:55:12.8171830Z [36;1mshasum -a 256 build/operator-client/installer-layout > "$EVIDENCE_DIR/installer-layout.sha256"[0m
+2026-09-12T16:55:12.8172290Z [36;1mrun_logged installer-layout-tests-compile xcrun swiftc \[0m
+2026-09-12T16:55:12.8172700Z [36;1m  app/Support/InstallerLayoutTests.swift -o build/operator-client/installer-layout-tests[0m
+2026-09-12T16:55:12.8173280Z [36;1mshasum -a 256 build/operator-client/installer-layout-tests > "$EVIDENCE_DIR/installer-layout-tests.sha256"[0m
+2026-09-12T16:55:12.8173840Z [36;1mrun_logged installer-layout-tests /bin/bash app/Support/test-installer-layout-venues-v2.sh \[0m
+2026-09-12T16:55:12.8174370Z [36;1m  "$GITHUB_WORKSPACE/build/operator-client/installer-layout-tests" \[0m
+2026-09-12T16:55:12.8174790Z [36;1m  "$GITHUB_WORKSPACE/build/operator-client/installer-layout"[0m
+2026-09-12T16:55:12.8175310Z [36;1m# The retained Swift suites and the complete Operator compile, including[0m
+2026-09-12T16:55:12.8175780Z [36;1m# OperatorWorkViews.swift. Build scripts use ad-hoc signatures and never open the app.[0m
+2026-09-12T16:55:12.8176180Z [36;1mrun_logged operator-shell make verify-operator-shell[0m
+2026-09-12T16:55:12.8176720Z [36;1mrun_logged team-compile swiftc -warnings-as-errors \[0m
+2026-09-12T16:55:12.8177020Z [36;1m  -o build/operator-client/team-tests \[0m
+2026-09-12T16:55:12.8177410Z [36;1m  app/Operator/OperatorTeamConfiguration.swift app/OperatorTests/OperatorTeamTests.swift[0m
+2026-09-12T16:55:12.8177930Z [36;1mrun_logged team-tests build/operator-client/team-tests[0m
+2026-09-12T16:55:12.8178370Z [36;1mrun_logged renderer-tests swift test --package-path app/ConsoleRenderer \[0m
+2026-09-12T16:55:12.8178730Z [36;1m  -c release --disable-automatic-resolution[0m
+2026-09-12T16:55:12.8207790Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T16:55:12.8208130Z env:
+2026-09-12T16:55:12.8208340Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T16:55:12.8213520Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T16:55:12.8213820Z   SOURCE_SHA: 117e8972a1cd5270ac757191d34d3ba8a81e9b83
+2026-09-12T16:55:12.8214210Z   WORKFLOW_SHA: f80951b45d5c199753ed80678e054a66af95c848
+2026-09-12T16:55:12.8214640Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T16:55:12.8215030Z   NO_LAUNCH: 1
+2026-09-12T16:55:12.8215180Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T16:55:12.8215420Z   EVIDENCE_DIR: /Users/runner/work/_temp/operator-native-evidence
+2026-09-12T16:55:12.8215680Z ##[endgroup]
+2026-09-12T16:55:16.0043260Z ##[error]Process completed with exit code 1.

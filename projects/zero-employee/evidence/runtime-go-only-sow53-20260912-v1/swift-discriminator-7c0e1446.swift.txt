@@ -1,0 +1,822 @@
+// Runtime fixture for the headless Finder layout writer. Run only in the
+// qualified native venue: installer-layout-tests /absolute/path/installer-layout
+// [/absolute/owned/fixture-parent]. The optional parent selects a mounted venue.
+// This checks file identity and layout bytes; it does not grade a Finder render.
+import Foundation
+import CoreFoundation
+import Darwin
+
+struct FixtureError: Error, CustomStringConvertible {
+    let description: String
+}
+func require(_ condition: Bool, _ message: String) throws {
+    if !condition { throw FixtureError(description: message) }
+}
+struct Reader {
+    let data: Data
+    var offset: Int
+    mutating func bytes(_ count: Int) throws -> Data {
+        guard count >= 0, offset >= 0, offset <= data.count,
+              count <= data.count - offset else { throw FixtureError(description: "Truncated DS_Store") }
+        defer { offset += count }
+        return data.subdata(in: offset..<(offset + count))
+    }
+    mutating func word() throws -> UInt32 {
+        try bytes(4).reduce(UInt32(0)) { ($0 << 8) | UInt32($1) }
+    }
+}
+func run(_ executable: String, _ arguments: [String], success: Bool) throws {
+    let process = Process()
+    process.executableURL = URL(fileURLWithPath: executable)
+    process.arguments = arguments
+    try process.run()
+    process.waitUntilExit()
+    try require(process.terminationReason == .exit, "Layout helper did not exit normally")
+    try require(success ? process.terminationStatus == 0 : process.terminationStatus != 0,
+                "Unexpected layout helper status: \(process.terminationStatus)")
+}
+func readLayout(_ root: URL) throws -> Data {
+    let data = try Data(contentsOf: root.appendingPathComponent(".DS_Store"))
+    var header = Reader(data: data, offset: 0)
+    try require(try header.word() == 1, "DS_Store version")
+    try require(try header.bytes(4) == Data("Bud1".utf8), "DS_Store magic")
+    let allocatorOffset = Int(try header.word()) + 4
+    let allocatorSize = Int(try header.word())
+    try require(try header.word() == UInt32(allocatorOffset - 4), "Allocator offset copy")
+    try require(allocatorSize > 0 && allocatorSize <= 2048, "Allocator size")
+    var allocator = Reader(data: data, offset: allocatorOffset)
+    try require(try allocator.word() == 3, "Allocator block count")
+    try require(try allocator.word() == 0, "Allocator reserved word")
+    let blocks = try [allocator.word(), allocator.word(), allocator.word()]
+    let treeOffset = Int(blocks[1] & ~UInt32(31)) + 4
+    var tree = Reader(data: data, offset: treeOffset)
+    let rootBlock = Int(try tree.word())
+    try require(rootBlock == 2, "Tree root block")
+    try require(try tree.word() == 0, "Tree level")
+    try require(try tree.word() == 6, "Tree record count")
+    try require(try tree.word() == 1, "Tree node count")
+    try require(try tree.word() == 4096, "Tree page size")
+    var leaf = Reader(data: data, offset: Int(blocks[rootBlock] & ~UInt32(31)) + 4)
+    try require(try leaf.word() == 0, "Leaf next pointer")
+    try require(try leaf.word() == 6, "Leaf record count")
+    var records: [String: Data] = [:]
+    for _ in 0..<6 {
+        let nameSize = Int(try leaf.word())
+        guard let name = String(data: try leaf.bytes(nameSize * 2), encoding: .utf16BigEndian),
+              let code = String(data: try leaf.bytes(4), encoding: .ascii),
+              let type = String(data: try leaf.bytes(4), encoding: .ascii) else {
+            throw FixtureError(description: "Invalid record name or type")
+        }
+        try require(["blob", "long", "type"].contains(type), "Unexpected record type")
+        let count = type == "blob" ? Int(try leaf.word()) : 4
+        let key = "\(name):\(code)"
+        try require(records[key] == nil, "Duplicate layout record")
+        records[key] = try leaf.bytes(count)
+    }
+    try require(Set(records.keys) == Set([".:bwsp", ".:icvl", ".:icvp", ".:vSrn", "Applications:Iloc", "ZEO.app:Iloc"]),
+                "Unexpected layout inventory")
+    try require(records[".:icvl"] == Data("icnv".utf8), "Icon view")
+    try require(records[".:vSrn"] == Data([0, 0, 0, 1]), "View version")
+    for (name, x) in [("Applications", UInt32(495)), ("ZEO.app", UInt32(165))] {
+        var location = Reader(data: records["\(name):Iloc"]!, offset: 0)
+        try require(try location.word() == x, "\(name) horizontal position")
+        try require(try location.word() == 237, "\(name) vertical position")
+        try require(try location.word() == 0xffffffff, "\(name) location sentinel")
+        try require(try location.word() == 0xffff0000, "\(name) location flags")
+    }
+    guard let window = try PropertyListSerialization.propertyList(from: records[".:bwsp"]!, options: [], format: nil) as? [String: Any],
+          let icons = try PropertyListSerialization.propertyList(from: records[".:icvp"]!, options: [], format: nil) as? [String: Any],
+          let alias = icons["backgroundImageAlias"] as? Data else {
+        throw FixtureError(description: "Missing window, icon or alias property list")
+    }
+    try require(window["WindowBounds"] as? String == "{{120, 120}, {660, 420}}", "Window bounds")
+    try require(window["ShowToolbar"] as? Bool == false, "Hidden toolbar")
+    try require(icons["backgroundType"] as? Int == 2, "Background image enabled")
+    try require(icons["iconSize"] as? Double == 112, "Icon size")
+    try require(icons["textSize"] as? Double == 13, "Text size")
+    try require(!alias.isEmpty && alias.prefix(4) != Data("book".utf8), "AliasRecord must not be replaced by bookmark bytes")
+    return alias
+}
+struct FileIdentity: Equatable {
+    let volume: UInt64
+    let inode: UInt64
+    init(_ url: URL) throws {
+        let attributes = try FileManager.default.attributesOfItem(atPath: url.path)
+        guard attributes[.type] as? FileAttributeType == .typeRegular,
+              let volume = attributes[.systemNumber] as? NSNumber,
+              let inode = attributes[.systemFileNumber] as? NSNumber else {
+            throw FixtureError(description: "Missing regular-file identity evidence")
+        }
+        self.volume = volume.uint64Value
+        self.inode = inode.uint64Value
+    }
+}
+func requireResolvedIdentity(_ resolved: URL, _ expected: URL, _ captured: FileIdentity) throws {
+    try require(resolved.isFileURL, "Alias resolved to non-file URL")
+    try require(try FileIdentity(expected) == captured, "Expected file lost its captured device or inode")
+    try require(try FileIdentity(resolved) == captured, "Resolved alias device or inode differs from captured target")
+    try require(resolved.resolvingSymlinksInPath().standardizedFileURL.path == expected.resolvingSymlinksInPath().standardizedFileURL.path,
+                "Alias path differs")
+}
+func requireAliasIdentity(_ alias: Data, _ expected: URL, _ captured: FileIdentity) throws {
+    guard let unmanaged = CFURLCreateBookmarkDataFromAliasRecord(nil, alias as CFData) else {
+        throw FixtureError(description: "Stored bytes are not a resolvable AliasRecord")
+    }
+    let bookmark = unmanaged.takeRetainedValue()
+    print("OBSERVED: CF AliasRecord conversion returned bookmark data")
+    var stale = false
+    let resolved: URL
+    do {
+        resolved = try URL(resolvingBookmarkData: bookmark as Data,
+            options: [.withoutUI, .withoutMounting], relativeTo: nil, bookmarkDataIsStale: &stale)
+    } catch {
+        let failure = error as NSError
+        print("OBSERVED: CF bookmark resolution failed domain=\(failure.domain) code=\(failure.code)")
+        throw error
+    }
+    print("OBSERVED: CF bookmark resolution returned URL")
+    try requireResolvedIdentity(resolved, expected, captured)
+    print("OBSERVED: readback verification_bookmark_stale=\(stale) volume_matches=true inode_matches=true canonical_path_matches=true")
+}
+func requireDirectAliasIdentity(_ record: Data, _ expected: URL, _ captured: FileIdentity, rules: UInt = 0x902) throws {
+    try require(rules == 0x902 || rules == 0x102, "Unadmitted Alias Manager search rules")
+    // Resolve the actual AliasRecord through its native public API, independently
+    // of the disposable CF bookmark conversion. SDK Aliases.h / Files.h declare
+    // these C ABIs; FSRef is an opaque 80-byte value and is never interpreted here.
+    typealias AliasMemoryHandle = UnsafeMutablePointer<UnsafeMutableRawPointer?>
+    typealias Allocate = @convention(c) (Int) -> AliasMemoryHandle?
+    typealias Dispose = @convention(c) (AliasMemoryHandle) -> Void
+    typealias Filter = @convention(c) (UnsafeRawPointer?, UnsafeMutablePointer<UInt8>?, UnsafeMutableRawPointer?) -> UInt8
+    typealias Match = @convention(c) (
+        UnsafeRawPointer?, UInt, AliasMemoryHandle, UnsafeMutablePointer<Int16>?,
+        UnsafeMutableRawPointer?, UnsafeMutablePointer<UInt8>?, Filter?, UnsafeMutableRawPointer?
+    ) -> Int32
+    typealias MakePath = @convention(c) (UnsafeRawPointer?, UnsafeMutablePointer<UInt8>?, UInt32) -> Int32
+    guard let framework = dlopen(
+        "/System/Library/Frameworks/CoreServices.framework/CoreServices", RTLD_NOW | RTLD_LOCAL
+    ) else { throw FixtureError(description: "Cannot load direct Alias Manager resolver") }
+    defer { dlclose(framework) }
+    guard let allocateSymbol = dlsym(framework, "NewHandle"),
+          let disposeSymbol = dlsym(framework, "DisposeHandle"),
+          let lockSymbol = dlsym(framework, "HLock"),
+          let unlockSymbol = dlsym(framework, "HUnlock"),
+          let matchSymbol = dlsym(framework, "FSMatchAliasBulk"),
+          let pathSymbol = dlsym(framework, "FSRefMakePath") else {
+        throw FixtureError(description: "Missing public direct Alias Manager API")
+    }
+    let allocate = unsafeBitCast(allocateSymbol, to: Allocate.self)
+    let dispose = unsafeBitCast(disposeSymbol, to: Dispose.self)
+    let lock = unsafeBitCast(lockSymbol, to: Dispose.self)
+    let unlock = unsafeBitCast(unlockSymbol, to: Dispose.self)
+    let match = unsafeBitCast(matchSymbol, to: Match.self)
+    let makePath = unsafeBitCast(pathSymbol, to: MakePath.self)
+    try require((6...Int(UInt16.max)).contains(record.count), "Invalid direct AliasRecord size")
+    guard let handle = allocate(record.count) else { throw FixtureError(description: "Cannot allocate real alias handle") }
+    defer { dispose(handle) }
+    do {
+        lock(handle)
+        defer { unlock(handle) }
+        guard let storage = handle.pointee else { throw FixtureError(description: "Missing alias handle storage") }
+        record.withUnsafeBytes { storage.copyMemory(from: $0.baseAddress!, byteCount: record.count) }
+    }
+    let reference = UnsafeMutableRawPointer.allocate(byteCount: 80, alignment: MemoryLayout<UInt64>.alignment)
+    defer { reference.deallocate() }
+    reference.initializeMemory(as: UInt8.self, repeating: 0, count: 80)
+    var count: Int16 = 1
+    var needsUpdate: UInt8 = 0
+    // kARMNoUI | kARMSearch, optionally kARMTryFileIDFirst. No kARMMountVol,
+    // kARMMultVols or kARMSearchMore: no UI, mounting or exhaustive volume scan.
+    let status = match(nil, rules, handle, &count, reference, &needsUpdate, nil, nil)
+    print("OBSERVED: direct_alias status=\(status) matches=\(count) needs_update=\(needsUpdate) rules=0x\(String(rules, radix: 16))")
+    try require(status == 0 && count == 1, "Direct AliasRecord resolution refused status=\(status) matches=\(count)")
+    var path = [UInt8](repeating: 0, count: 4096)
+    let pathStatus = path.withUnsafeMutableBufferPointer { makePath(reference, $0.baseAddress, UInt32($0.count)) }
+    try require(pathStatus == 0, "Direct AliasRecord path conversion refused status=\(pathStatus)")
+    guard let end = path.firstIndex(of: 0), end > 0,
+          let decoded = String(bytes: path[..<end], encoding: .utf8), decoded.hasPrefix("/") else {
+        throw FixtureError(description: "Direct AliasRecord returned an invalid bounded path")
+    }
+    try requireResolvedIdentity(URL(fileURLWithPath: decoded), expected, captured)
+    print("OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true")
+}
+func observeAliasMetadata(_ record: Data) throws {
+    typealias Handle = UnsafeMutablePointer<UnsafeMutableRawPointer?>
+    typealias Allocate = @convention(c) (Int) -> Handle?
+    typealias HandleOperation = @convention(c) (Handle) -> Void
+    // Aliases.h558: OSStatus, AliasHandle, three nullable output pointers,
+    // FSAliasInfoBitmap (UInt32) output, FSAliasInfo output. No strings requested.
+    typealias CopyInfo = @convention(c) (
+        Handle, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?, UnsafeMutableRawPointer?,
+        UnsafeMutablePointer<UInt32>?, UnsafeMutableRawPointer?
+    ) -> Int32
+    guard let framework = dlopen(
+        "/System/Library/Frameworks/CoreServices.framework/CoreServices", RTLD_NOW | RTLD_LOCAL
+    ) else { throw FixtureError(description: "Cannot load public alias metadata API") }
+    defer { dlclose(framework) }
+    guard let allocateSymbol = dlsym(framework, "NewHandle"),
+          let disposeSymbol = dlsym(framework, "DisposeHandle"),
+          let lockSymbol = dlsym(framework, "HLock"),
+          let unlockSymbol = dlsym(framework, "HUnlock"),
+          let infoSymbol = dlsym(framework, "FSCopyAliasInfo") else {
+        throw FixtureError(description: "Missing public alias metadata API")
+    }
+    let allocate = unsafeBitCast(allocateSymbol, to: Allocate.self)
+    let dispose = unsafeBitCast(disposeSymbol, to: HandleOperation.self)
+    let lock = unsafeBitCast(lockSymbol, to: HandleOperation.self)
+    let unlock = unsafeBitCast(unlockSymbol, to: HandleOperation.self)
+    let copyInfo = unsafeBitCast(infoSymbol, to: CopyInfo.self)
+    try require((6...Int(UInt16.max)).contains(record.count), "Invalid metadata AliasRecord size")
+    guard let handle = allocate(record.count) else { throw FixtureError(description: "Cannot allocate metadata alias handle") }
+    defer { dispose(handle) }
+    do {
+        lock(handle)
+        defer { unlock(handle) }
+        guard let storage = handle.pointee else { throw FixtureError(description: "Missing metadata alias storage") }
+        record.withUnsafeBytes { storage.copyMemory(from: $0.baseAddress!, byteCount: record.count) }
+    }
+    // Public OUTPUT structure, not the opaque AliasRecord. SDK Aliases.h34/100
+    // and UTCUtils.h38 declare pack(2); two 8-byte UTCDateTime values precede
+    // two UInt32 OSTypes, UInt32 parent/node IDs, UInt16 filesystem/signature,
+    // five UInt8 Booleans and one padding byte: 42 bytes in total.
+    let info = UnsafeMutableRawPointer.allocate(byteCount: 42, alignment: 2)
+    defer { info.deallocate() }
+    info.initializeMemory(as: UInt8.self, repeating: 0, count: 42)
+    var valid: UInt32 = 0
+    let status = copyInfo(handle, nil, nil, nil, &valid, info)
+    print("METADATA: status=\(status) valid_bitmap=0x\(String(valid, radix: 16))")
+    try require(status == 0, "Alias metadata refused status=\(status)")
+    // FSCopyAliasInfo performs no disk I/O. Validity describes recorded data,
+    // never proof of the current inode, and legacy UInt32 IDs are not POSIX IDs.
+    let idsValid = valid & 0x10 != 0
+    let flagsValid = valid & 0x40 != 0
+    print("METADATA: ids_valid=\(idsValid) volume_flags_valid=\(flagsValid)")
+    if idsValid {
+        let parent = info.loadUnaligned(fromByteOffset: 24, as: UInt32.self)
+        let node = info.loadUnaligned(fromByteOffset: 28, as: UInt32.self)
+        print("METADATA: recorded_parent_id=\(parent) recorded_node_id=\(node)")
+    }
+    if flagsValid {
+        let persistent = info.load(fromByteOffset: 39, as: UInt8.self)
+        print("METADATA: recorded_volume_has_persistent_file_ids=\(persistent != 0)")
+    }
+}
+func observeAliasSearches(_ record: Data, label: String, phase: String, expected: URL, captured: FileIdentity) {
+    print("METADATA: phase=\(phase) factory=\(label)")
+    do { try observeAliasMetadata(record) } catch {
+        let detail = (error as? FixtureError)?.description ?? "metadata_error"
+        print("METADATA: phase=\(phase) factory=\(label) refused=true \(detail)")
+    }
+    for rules in [UInt(0x902), UInt(0x102)] {
+        print("SEARCH: phase=\(phase) factory=\(label) rules=0x\(String(rules, radix: 16))")
+        do {
+            // Each resolver call allocates a fresh real handle from original bytes.
+            try requireDirectAliasIdentity(record, expected, captured, rules: rules)
+            print("SEARCH: captured_identity_matches=true")
+        } catch {
+            let detail = (error as? FixtureError)?.description ?? "resolution_error"
+            print("SEARCH: captured_identity_matches=false \(detail)")
+        }
+    }
+}
+// Test-only manual producer: mac_alias 2.2.3 alias.py for_file/_to_fd,
+// upstream https://github.com/dmgbuild/mac_alias/blob/v2.2.3/src/mac_alias/alias.py.
+// H+ and zero flags below are legacy FORMAT constants, never measured APFS facts.
+// This discriminator does not feed makeLayout or satisfy the production gate.
+struct LegacyAliasDate {
+    var seconds: Int64
+    var nanoseconds: Int64
+    func encoded() throws -> (seconds: UInt32, ticks: UInt64) {
+        let (macSeconds, overflow) = seconds.addingReportingOverflow(2_082_844_800)
+        try require(!overflow && macSeconds >= 0 && macSeconds <= Int64(UInt32.max),
+                    "Legacy v2 date seconds are unrepresentable")
+        try require((0..<1_000_000_000).contains(nanoseconds), "Invalid metadata nanoseconds")
+        // Exact integer 16.16 quantization; no floating-point or invented date.
+        let fraction = UInt64(nanoseconds) * 65_536 / 1_000_000_000
+        return (UInt32(macSeconds), UInt64(macSeconds) * 65_536 + fraction)
+    }
+}
+struct LegacyAliasInput {
+    var volumeName: String
+    var filename: String
+    var folderName: String
+    var volumeDate: LegacyAliasDate
+    var targetDate: LegacyAliasDate
+    var parentID: UInt64
+    var fileID: UInt64
+    var cnidPath: [UInt64]
+    var relativeComponents: [String]
+    var mountPath: String
+    var finderInfo: Data
+}
+struct LegacyAliasWriter {
+    var data = Data()
+    mutating func integer(_ value: UInt64, width: Int) {
+        for shift in (0..<width).reversed() { data.append(UInt8(truncatingIfNeeded: value >> (shift * 8))) }
+    }
+    mutating func pascal(_ text: String, width: Int) throws {
+        let bytes = Data(text.utf8)
+        try require(bytes.count < width && bytes.count <= 255, "Legacy Pascal name would truncate")
+        integer(UInt64(bytes.count), width: 1)
+        data.append(bytes)
+        data.append(Data(count: width - 1 - bytes.count))
+    }
+    mutating func tag(_ number: UInt16, _ bytes: Data) throws {
+        try require(bytes.count <= Int(Int16.max), "Legacy tag length is unrepresentable")
+        integer(UInt64(number), width: 2)
+        integer(UInt64(bytes.count), width: 2)
+        data.append(bytes)
+        if bytes.count % 2 != 0 { data.append(0) }
+    }
+}
+func legacyV2Record(_ input: LegacyAliasInput) throws -> Data {
+    func component(_ value: String) throws {
+        try require(!value.isEmpty && value != "." && value != ".."
+                    && !value.contains("/") && !value.utf8.contains(0), "Invalid legacy path component")
+    }
+    for value in [input.volumeName, input.filename, input.folderName] + input.relativeComponents {
+        try component(value)
+    }
+    try require(input.relativeComponents.last == input.filename && input.relativeComponents.count >= 2,
+                "Legacy relative path must name the owned target below its folder")
+    try require(input.relativeComponents[input.relativeComponents.count - 2] == input.folderName,
+                "Legacy folder differs from relative path")
+    try require(input.cnidPath.count == input.relativeComponents.count - 1, "Legacy CNID path length differs")
+    try require(input.mountPath.hasPrefix("/") && !input.mountPath.utf8.contains(0)
+                && !input.mountPath.split(separator: "/").contains("..")
+                && !input.mountPath.split(separator: "/").contains("."),
+                "Invalid legacy mount path")
+    for id in [input.parentID, input.fileID] + input.cnidPath {
+        try require(id > 0 && id < UInt64(UInt32.max), "Legacy v2 ID is zero, sentinel or unrepresentable")
+    }
+    try require(input.cnidPath.first == input.parentID, "Legacy parent ID differs from CNID path")
+    try require(input.finderInfo.count == 32, "FinderInfo must contain exactly 32 measured bytes")
+    let volumeDate = try input.volumeDate.encoded()
+    let targetDate = try input.targetDate.encoded()
+    let carbonVolume = input.volumeName.replacingOccurrences(of: ":", with: "/")
+    let carbonFile = input.filename.replacingOccurrences(of: ":", with: "/")
+    var writer = LegacyAliasWriter()
+    writer.integer(0, width: 4) // Application info.
+    writer.integer(0, width: 2) // Final signed-short record length is checked below.
+    writer.integer(2, width: 2)
+    writer.integer(0, width: 2) // Measured regular file.
+    try writer.pascal(carbonVolume, width: 28)
+    writer.integer(UInt64(volumeDate.seconds), width: 4)
+    writer.data.append(Data("H+".utf8))
+    writer.integer(0, width: 2) // Legacy fixed-disk format.
+    writer.integer(input.parentID, width: 4)
+    try writer.pascal(carbonFile, width: 64)
+    writer.integer(input.fileID, width: 4)
+    writer.integer(UInt64(targetDate.seconds), width: 4)
+    // Legacy serializes creator then type. FinderInfo stores type then creator.
+    writer.data.append(input.finderInfo.subdata(in: 4..<8))
+    writer.data.append(input.finderInfo.subdata(in: 0..<4))
+    writer.integer(0xffff, width: 2)
+    writer.integer(0xffff, width: 2)
+    writer.integer(0, width: 4) // Legacy volume attributes, not capability evidence.
+    writer.integer(0, width: 2)
+    writer.data.append(Data(count: 10))
+    try require(writer.data.count == 150, "Incorrect legacy fixed-header size")
+
+    try writer.tag(0, Data(input.folderName.replacingOccurrences(of: ":", with: "/").utf8))
+    for (tag, ticks) in [(UInt16(16), volumeDate.ticks), (UInt16(17), targetDate.ticks)] {
+        var value = LegacyAliasWriter()
+        value.integer(ticks, width: 8)
+        try writer.tag(tag, value.data)
+    }
+    var cnids = LegacyAliasWriter()
+    for id in input.cnidPath { cnids.integer(id, width: 4) }
+    try writer.tag(1, cnids.data)
+    let carbonPath = carbonVolume + ":" + input.relativeComponents.map {
+        $0.replacingOccurrences(of: ":", with: "/")
+    }.joined(separator: ":\0")
+    try writer.tag(2, Data(carbonPath.utf8))
+    for (tag, text) in [(UInt16(14), carbonFile), (UInt16(15), carbonVolume)] {
+        let bytes = Data(text.utf16.flatMap { [UInt8($0 >> 8), UInt8($0 & 0xff)] })
+        try require(bytes.count <= Int(Int16.max) - 2, "Legacy Unicode name is unrepresentable")
+        var value = LegacyAliasWriter()
+        value.integer(UInt64(bytes.count / 2), width: 2)
+        value.data.append(bytes)
+        try writer.tag(tag, value.data)
+    }
+    let relativePath = input.relativeComponents.joined(separator: "/")
+    try writer.tag(18, Data(((input.mountPath == "/" ? "" : "/") + relativePath).utf8))
+    try writer.tag(19, Data(input.mountPath.utf8))
+    writer.integer(0xffff, width: 2)
+    writer.integer(0, width: 2)
+    try require(writer.data.count <= Int(Int16.max), "Legacy record length is unrepresentable")
+    writer.data[4] = UInt8(writer.data.count >> 8)
+    writer.data[5] = UInt8(writer.data.count & 0xff)
+    return writer.data
+}
+// Darwin SDK sys/attr.h defines ordered, four-byte-packed attribute payloads;
+// do not load a naturally aligned Swift struct from the offset-four buffer.
+func legacyAttribute(_ path: String, common: UInt32 = 0, volume: UInt32 = 0) throws -> Data {
+    var request = attrlist()
+    request.bitmapcount = UInt16(ATTR_BIT_MAP_COUNT)
+    request.commonattr = common | UInt32(ATTR_CMN_RETURNED_ATTRS)
+    request.volattr = volume == 0 ? 0 : volume | UInt32(ATTR_VOL_INFO)
+    let capacity = 4096
+    let storage = UnsafeMutableRawPointer.allocate(byteCount: capacity, alignment: 8)
+    defer { storage.deallocate() }
+    storage.initializeMemory(as: UInt8.self, repeating: 0, count: capacity)
+    let status = path.withCString {
+        getattrlist($0, &request, storage, capacity, UInt32(FSOPT_NOFOLLOW | FSOPT_REPORT_FULLSIZE))
+    }
+    try require(status == 0, "Legacy metadata getattrlist refused errno=\(errno)")
+    let count = Int(storage.load(as: UInt32.self))
+    try require(count >= 24 && count <= capacity, "Legacy metadata returned length outside bounded buffer")
+    let returnedCommon = storage.loadUnaligned(fromByteOffset: 4, as: UInt32.self)
+    let returnedVolume = storage.loadUnaligned(fromByteOffset: 8, as: UInt32.self)
+    try require(returnedCommon & common == common && returnedVolume & volume == volume,
+                "Legacy requested metadata unavailable")
+    for offset in [12, 16, 20] {
+        try require(storage.loadUnaligned(fromByteOffset: offset, as: UInt32.self) == 0,
+                    "Unexpected legacy metadata attribute group")
+    }
+    return Data(bytes: storage.advanced(by: 24), count: count - 24)
+}
+func legacyDate(_ path: String) throws -> LegacyAliasDate {
+    let data = try legacyAttribute(path, common: UInt32(ATTR_CMN_CRTIME))
+    try require(data.count == 16, "Unexpected 64-bit Darwin timespec size")
+    return data.withUnsafeBytes {
+        LegacyAliasDate(seconds: $0.loadUnaligned(as: Int64.self),
+                        nanoseconds: $0.loadUnaligned(fromByteOffset: 8, as: Int64.self))
+    }
+}
+func legacyID(_ path: String, _ attribute: UInt32 = UInt32(ATTR_CMN_FILEID)) throws -> UInt64 {
+    let data = try legacyAttribute(path, common: attribute)
+    try require(data.count == 8, "Unexpected Darwin file-ID size")
+    return data.withUnsafeBytes { $0.loadUnaligned(as: UInt64.self) }
+}
+func legacyVolume(_ mount: String) throws -> (name: String, date: LegacyAliasDate) {
+    // Match the original combined volume request, including ATTR_VOL_INFO.
+    // Do not substitute a separate root-directory creation-time query.
+    let data = try legacyAttribute(mount, common: UInt32(ATTR_CMN_CRTIME), volume: UInt32(ATTR_VOL_NAME))
+    try require(data.count >= 24, "Truncated volume date or name reference")
+    let date = data.withUnsafeBytes {
+        LegacyAliasDate(seconds: $0.loadUnaligned(as: Int64.self),
+                        nanoseconds: $0.loadUnaligned(fromByteOffset: 8, as: Int64.self))
+    }
+    let (offset, length) = data.withUnsafeBytes {
+        (Int($0.loadUnaligned(fromByteOffset: 16, as: Int32.self)),
+         Int($0.loadUnaligned(fromByteOffset: 20, as: UInt32.self)))
+    }
+    // attr_dataoffset is relative to the attribute reference at offset 16.
+    try require(offset >= 8 && length > 1 && offset <= data.count - 16
+                && length <= data.count - 16 - offset,
+                "Volume-name reference escapes metadata buffer")
+    let bytes = data.subdata(in: (16 + offset)..<(16 + offset + length))
+    try require(bytes.last == 0 && !bytes.dropLast().contains(0), "Malformed NUL-terminated volume name")
+    guard let name = String(data: bytes.dropLast(), encoding: .utf8) else {
+        throw FixtureError(description: "Volume name is not UTF-8")
+    }
+    return (name, date)
+}
+func measuredLegacyRecord(_ background: URL) throws -> Data {
+    let captured = try FileIdentity(background)
+    let canonical = background.resolvingSymlinksInPath().standardizedFileURL
+    let path = canonical.path
+    var filesystem = statfs()
+    let status = path.withCString { Darwin.statfs($0, &filesystem) }
+    try require(status == 0, "Legacy statfs refused errno=\(errno)")
+    func fixedCString<T>(_ value: inout T) throws -> String {
+        try withUnsafeBytes(of: &value) {
+            guard let end = $0.firstIndex(of: 0), end > 0,
+                  let text = String(bytes: $0[..<end], encoding: .utf8) else {
+                throw FixtureError(description: "Invalid bounded statfs string")
+            }
+            return text
+        }
+    }
+    let mount = try fixedCString(&filesystem.f_mntonname)
+    let filesystemName = try fixedCString(&filesystem.f_fstypename)
+    print("LEGACY: measured_filesystem=\(filesystemName) encoded_signature=H+ encoded_volume_flags=0")
+    let mountURL = URL(fileURLWithPath: mount).standardizedFileURL
+    try require(mount == mountURL.path && mountURL.resolvingSymlinksInPath().path == mount,
+                "Legacy mount path is not canonical")
+    let prefix = mount == "/" ? "/" : mount + "/"
+    try require(path.hasPrefix(prefix), "Canonical target is outside statfs mount ancestry")
+    let components = path.dropFirst(prefix.count).split(separator: "/", omittingEmptySubsequences: false).map(String.init)
+    let parentID = try legacyID(path, UInt32(ATTR_CMN_PARENTID))
+    let fileID = try legacyID(path)
+    var cnids: [UInt64] = []
+    var ancestor = canonical.deletingLastPathComponent()
+    while ancestor.path != mount {
+        try require(cnids.count < 64 && ancestor.path.hasPrefix(prefix), "Legacy ancestor walk escaped measured mount")
+        let attributes = try FileManager.default.attributesOfItem(atPath: ancestor.path)
+        try require(attributes[.type] as? FileAttributeType == .typeDirectory
+                    && (attributes[.systemNumber] as? NSNumber)?.uint64Value == captured.volume,
+                    "Legacy ancestor is not a same-volume directory")
+        cnids.append(try legacyID(ancestor.path))
+        ancestor.deleteLastPathComponent()
+    }
+    let volume = try legacyVolume(mount)
+    let input = LegacyAliasInput(
+        volumeName: volume.name, filename: canonical.lastPathComponent,
+        folderName: canonical.deletingLastPathComponent().lastPathComponent,
+        volumeDate: volume.date, targetDate: try legacyDate(path),
+        parentID: parentID, fileID: fileID, cnidPath: cnids,
+        relativeComponents: components, mountPath: mount,
+        finderInfo: try legacyAttribute(path, common: UInt32(ATTR_CMN_FNDRINFO)))
+    // Metadata identity is re-read; POSIX device/inode remains an independent oracle.
+    try require(try legacyID(path) == fileID && legacyID(path, UInt32(ATTR_CMN_PARENTID)) == parentID,
+                "Legacy measured file or parent ID changed during capture")
+    try require(try FileIdentity(background) == captured && FileIdentity(canonical) == captured,
+                "Legacy target identity changed during metadata capture")
+    print("LEGACY: measured_file_id=\(fileID) measured_parent_id=\(parentID) ancestor_ids=\(cnids.count)")
+    return try legacyV2Record(input)
+}
+func testLegacyV2Encoding() throws {
+    let epoch = Int64(-2_082_844_800)
+    let fixture = LegacyAliasInput(
+        volumeName: "V", filename: "F", folderName: "D",
+        volumeDate: LegacyAliasDate(seconds: epoch + 1, nanoseconds: 0),
+        targetDate: LegacyAliasDate(seconds: epoch + 2, nanoseconds: 0),
+        parentID: 0x01020304, fileID: 0x11223344, cnidPath: [0x01020304],
+        relativeComponents: ["D", "F"], mountPath: "/V",
+        finderInfo: Data("ABCDWXYZ".utf8) + Data(count: 24))
+    // Independently hand-laid 150-byte header plus 82 bytes of ordered tags.
+    // Length=232; parent offset46, target offset114, creator offset122.
+    let hex = """
+    00000000 00e8 0002 0000
+    0156 0000000000000000000000000000000000000000000000000000
+    00000001 482b 0000 01020304
+    0146
+    00000000000000000000000000000000
+    00000000000000000000000000000000
+    00000000000000000000000000000000
+    0000000000000000000000000000
+    11223344 00000002 5758595a 41424344 ffff ffff 00000000 0000 00000000000000000000
+    0000 0001 44 00
+    0010 0008 0000000000010000
+    0011 0008 0000000000020000
+    0001 0004 01020304
+    0002 0006 563a443a0046
+    000e 0004 00010046
+    000f 0004 00010056
+    0012 0004 2f442f46
+    0013 0002 2f56
+    ffff 0000
+    """
+    let digits = hex.filter { !$0.isWhitespace }
+    try require(digits.count == 464, "Independent legacy known-vector transcription length")
+    var expected = Data()
+    var cursor = digits.startIndex
+    while cursor < digits.endIndex {
+        let next = digits.index(cursor, offsetBy: 2)
+        guard let byte = UInt8(digits[cursor..<next], radix: 16) else {
+            throw FixtureError(description: "Invalid known-vector hex")
+        }
+        expected.append(byte)
+        cursor = next
+    }
+    try require(try legacyV2Record(fixture) == expected, "Legacy v2 differs from independent complete known vector")
+    var odd = LegacyAliasWriter()
+    try odd.tag(7, Data([0x41, 0x42, 0x43]))
+    try require(odd.data == Data([0, 7, 0, 3, 0x41, 0x42, 0x43, 0]), "Odd tag padding")
+    let date = try LegacyAliasDate(seconds: epoch + 1, nanoseconds: 500_000_000).encoded()
+    try require(date.seconds == 1 && date.ticks == 0x18000, "Exact 16.16 date fraction")
+    func refused(_ label: String, _ change: (inout LegacyAliasInput) -> Void) throws {
+        var invalid = fixture
+        change(&invalid)
+        do {
+            _ = try legacyV2Record(invalid)
+        } catch is FixtureError { return }
+        throw FixtureError(description: "Legacy rejection control accepted \(label)")
+    }
+    try refused("file ID overflow") { $0.fileID = UInt64(UInt32.max) + 1 }
+    try refused("parent ID overflow") { $0.parentID = UInt64(UInt32.max) + 1 }
+    try refused("CNID overflow") { $0.cnidPath = [UInt64(UInt32.max) + 1] }
+    try refused("sentinel ID") { $0.fileID = UInt64(UInt32.max) }
+    try refused("zero ID") { $0.fileID = 0 }
+    try refused("date integer overflow") { $0.targetDate.seconds = Int64.max }
+    try refused("date below epoch") { $0.targetDate.seconds = epoch - 1 }
+    try refused("date beyond UInt32") { $0.targetDate.seconds = epoch + Int64(UInt32.max) + 1 }
+    try refused("invalid fraction") { $0.targetDate.nanoseconds = 1_000_000_000 }
+    try refused("negative fraction") { $0.targetDate.nanoseconds = -1 }
+    try refused("volume Pascal truncation") { $0.volumeName = String(repeating: "V", count: 28) }
+    try refused("file Pascal truncation") {
+        $0.filename = String(repeating: "F", count: 64); $0.relativeComponents[1] = $0.filename
+    }
+    try refused("FinderInfo short") { $0.finderInfo = Data(count: 31) }
+    try refused("path escape") { $0.relativeComponents = ["..", "F"] }
+    try refused("NUL name") { $0.volumeName = "V\0x" }
+    try refused("parent mismatch") { $0.cnidPath = [2] }
+    try refused("tag overflow") { $0.mountPath = "/" + String(repeating: "M", count: 32768) }
+    try refused("record overflow") { $0.mountPath = "/" + String(repeating: "M", count: 32600) }
+    print("PASS: legacy v2 independent 232-byte vector, padding, date fraction and 18 refusal controls")
+}
+struct FactoryMatrix {
+    let records: [String: Data]
+    let creationFailures: [String: String]
+    let retainedReference: Data?
+}
+func makeFactoryMatrix(_ background: URL) throws -> FactoryMatrix {
+    typealias Handle = UnsafeMutablePointer<UnsafeMutableRawPointer?>
+    typealias FromPath = @convention(c) (
+        UnsafePointer<CChar>?, UnsafePointer<CChar>?, UInt32,
+        UnsafeMutablePointer<Handle?>?, UnsafeMutablePointer<UInt8>?
+    ) -> Int32
+    typealias PathToReference = @convention(c) (UnsafePointer<UInt8>?, UnsafeMutableRawPointer?, UnsafeMutablePointer<UInt8>?) -> Int32
+    // FSNewAlias returns OSErr (16 bits), unlike FSNewAliasFromPath's OSStatus.
+    typealias FromReference = @convention(c) (UnsafeRawPointer?, UnsafeRawPointer?, UnsafeMutablePointer<Handle?>?) -> Int16
+    typealias HandleOperation = @convention(c) (Handle) -> Void
+    typealias HandleSize = @convention(c) (Handle) -> Int
+    guard let framework = dlopen(
+        "/System/Library/Frameworks/CoreServices.framework/CoreServices", RTLD_NOW | RTLD_LOCAL
+    ) else { throw FixtureError(description: "Cannot load factory matrix APIs") }
+    defer { dlclose(framework) }
+    guard let pathSymbol = dlsym(framework, "FSNewAliasFromPath"),
+          let referenceSymbol = dlsym(framework, "FSPathMakeRef"),
+          let aliasSymbol = dlsym(framework, "FSNewAlias"),
+          let disposeSymbol = dlsym(framework, "DisposeHandle"),
+          let lockSymbol = dlsym(framework, "HLock"),
+          let unlockSymbol = dlsym(framework, "HUnlock"),
+          let sizeSymbol = dlsym(framework, "GetHandleSize") else {
+        throw FixtureError(description: "Missing public factory matrix API")
+    }
+    let fromPath = unsafeBitCast(pathSymbol, to: FromPath.self)
+    let toReference = unsafeBitCast(referenceSymbol, to: PathToReference.self)
+    let fromReference = unsafeBitCast(aliasSymbol, to: FromReference.self)
+    let dispose = unsafeBitCast(disposeSymbol, to: HandleOperation.self)
+    let lock = unsafeBitCast(lockSymbol, to: HandleOperation.self)
+    let unlock = unsafeBitCast(unlockSymbol, to: HandleOperation.self)
+    let size = unsafeBitCast(sizeSymbol, to: HandleSize.self)
+    var records: [String: Data] = [:]
+    var failures: [String: String] = [:]
+    func capture(_ label: String, _ create: (UnsafeMutablePointer<Handle?>) -> Int32) {
+        var alias: Handle?
+        let status = create(&alias)
+        defer { if let alias { dispose(alias) } }
+        print("MATRIX: factory=\(label) creation_status=\(status)")
+        guard status == 0, let alias else {
+            failures[label] = "creation_status=\(status) handle_present=\(alias != nil)"
+            return
+        }
+        lock(alias)
+        defer { unlock(alias) }
+        let count = size(alias)
+        guard (6...Int(UInt16.max)).contains(count), let bytes = alias.pointee else {
+            failures[label] = "invalid_alias_storage"
+            return
+        }
+        records[label] = Data(bytes: bytes, count: count)
+        print("MATRIX: factory=\(label) record_bytes=\(count)")
+    }
+    let raw = background.path
+    let canonical = background.resolvingSymlinksInPath().standardizedFileURL.path
+    print("MATRIX: raw_path_equals_canonical=\(raw == canonical)")
+    capture("raw_from_path") { output in raw.withCString { fromPath(nil, $0, 0, output, nil) } }
+    capture("canonical_from_path") { output in canonical.withCString { fromPath(nil, $0, 0, output, nil) } }
+    let reference = UnsafeMutableRawPointer.allocate(byteCount: 80, alignment: MemoryLayout<UInt64>.alignment)
+    defer { reference.deallocate() }
+    reference.initializeMemory(as: UInt8.self, repeating: 0, count: 80)
+    let path = Array(canonical.utf8) + [UInt8(0)]
+    var isDirectory: UInt8 = 0
+    let referenceStatus = path.withUnsafeBufferPointer { toReference($0.baseAddress, reference, &isDirectory) }
+    print("MATRIX: retained_reference creation_status=\(referenceStatus) is_directory=\(isDirectory)")
+    var retained: Data?
+    if referenceStatus == 0 && isDirectory == 0 {
+        // FSRef is an opaque value, copied without interpreting its 80 bytes.
+        retained = Data(bytes: reference, count: 80)
+        capture("canonical_from_reference") { Int32(fromReference(nil, reference, $0)) }
+    } else {
+        failures["canonical_from_reference"] = "reference_status=\(referenceStatus) is_directory=\(isDirectory)"
+    }
+    do {
+        let record = try measuredLegacyRecord(background)
+        records["legacy_v2_manual"] = record
+        print("MATRIX: factory=legacy_v2_manual creation_status=0 record_bytes=\(record.count)")
+    } catch {
+        let detail = (error as? FixtureError)?.description ?? "metadata_capture_error"
+        failures["legacy_v2_manual"] = detail
+        print("MATRIX: factory=legacy_v2_manual creation_refused=true \(detail)")
+    }
+    return FactoryMatrix(records: records, creationFailures: failures, retainedReference: retained)
+}
+func requireRetainedReferenceIdentity(_ reference: Data, _ expected: URL, _ captured: FileIdentity) throws {
+    typealias MakePath = @convention(c) (UnsafeRawPointer?, UnsafeMutablePointer<UInt8>?, UInt32) -> Int32
+    try require(reference.count == 80, "Invalid retained opaque FSRef size")
+    guard let framework = dlopen(
+        "/System/Library/Frameworks/CoreServices.framework/CoreServices", RTLD_NOW | RTLD_LOCAL
+    ) else { throw FixtureError(description: "Cannot load retained FSRef resolver") }
+    defer { dlclose(framework) }
+    guard let symbol = dlsym(framework, "FSRefMakePath") else {
+        throw FixtureError(description: "Missing public retained FSRef resolver")
+    }
+    let makePath = unsafeBitCast(symbol, to: MakePath.self)
+    var path = [UInt8](repeating: 0, count: 4096)
+    let status = reference.withUnsafeBytes { ref in
+        path.withUnsafeMutableBufferPointer { makePath(ref.baseAddress, $0.baseAddress, UInt32($0.count)) }
+    }
+    print("MATRIX: retained_reference path_status=\(status)")
+    try require(status == 0, "Retained FSRef path refused status=\(status)")
+    guard let end = path.firstIndex(of: 0), end > 0,
+          let decoded = String(bytes: path[..<end], encoding: .utf8), decoded.hasPrefix("/") else {
+        throw FixtureError(description: "Invalid retained FSRef path")
+    }
+    try requireResolvedIdentity(URL(fileURLWithPath: decoded), expected, captured)
+}
+func observeFactoryMatrix(_ matrix: FactoryMatrix, phase: String, expected: URL, captured: FileIdentity) {
+    func observe(_ label: String, _ operation: () throws -> Void) {
+        do {
+            try operation()
+            print("MATRIX: phase=\(phase) factory=\(label) captured_identity_matches=true")
+        } catch {
+            let detail = (error as? FixtureError)?.description ?? "domain=\((error as NSError).domain) code=\((error as NSError).code)"
+            print("MATRIX: phase=\(phase) factory=\(label) captured_identity_matches=false \(detail)")
+        }
+    }
+    for label in ["raw_from_path", "canonical_from_path", "canonical_from_reference", "legacy_v2_manual"] {
+        if let record = matrix.records[label] {
+            observeAliasSearches(record, label: label, phase: phase, expected: expected, captured: captured)
+        } else {
+            let detail = matrix.creationFailures[label] ?? "factory_record_missing"
+            print("MATRIX: phase=\(phase) factory=\(label) captured_identity_matches=false \(detail)")
+        }
+    }
+    observe("retained_reference_control") {
+        guard let reference = matrix.retainedReference else { throw FixtureError(description: "reference_missing") }
+        try requireRetainedReferenceIdentity(reference, expected, captured)
+    }
+}
+do {
+    try require((2...3).contains(CommandLine.arguments.count) && CommandLine.arguments[1].hasPrefix("/"),
+                "usage: installer-layout-tests /absolute/path/installer-layout [/absolute/owned/fixture-parent]")
+    let executable = CommandLine.arguments[1]
+    try testLegacyV2Encoding()
+    var parent = FileManager.default.temporaryDirectory
+    if CommandLine.arguments.count == 3 {
+        let path = CommandLine.arguments[2]
+        try require(path.hasPrefix("/"), "Fixture parent must be absolute")
+        parent = URL(fileURLWithPath: path, isDirectory: true)
+        let attributes = try FileManager.default.attributesOfItem(atPath: path)
+        try require(attributes[.type] as? FileAttributeType == .typeDirectory,
+                    "Fixture parent must be an existing directory")
+        try require(parent.resolvingSymlinksInPath().standardizedFileURL.path == parent.standardizedFileURL.path,
+                    "Fixture parent must be canonical without symlinks")
+    }
+    let root = parent.appendingPathComponent("zeo-installer-layout-\(UUID().uuidString)", isDirectory: true)
+    try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false,
+        attributes: [.posixPermissions: 0o700])
+    defer { try? FileManager.default.removeItem(at: root) }
+    // Public Foundation volume capability, independently observed from the
+    // AliasRecord-only FSCopyAliasInfo flags. Unknown is never reported as false.
+    let volume = try root.resourceValues(forKeys: [.volumeSupportsPersistentIDsKey])
+    if let persistent = volume.volumeSupportsPersistentIDs {
+        print("VENUE: volume_supports_persistent_ids_known=true volume_supports_persistent_ids=\(persistent)")
+    } else {
+        print("VENUE: volume_supports_persistent_ids_known=false")
+    }
+    let background = root.appendingPathComponent(".background.png")
+    try Data("owned installer alias fixture\n".utf8).write(to: background)
+    let capturedIdentity = try FileIdentity(background)
+    let factoryMatrix = try makeFactoryMatrix(background)
+    observeFactoryMatrix(factoryMatrix, phase: "before_rename", expected: background, captured: capturedIdentity)
+    try FileManager.default.createDirectory(at: root.appendingPathComponent("ZEO.app"), withIntermediateDirectories: false)
+    let applications = root.appendingPathComponent("Applications")
+    try FileManager.default.createSymbolicLink(atPath: applications.path, withDestinationPath: "/Applications")
+    try run(executable, [root.path], success: true)
+    let firstAlias = try readLayout(root)
+    try requireAliasIdentity(firstAlias, background, capturedIdentity)
+    try requireDirectAliasIdentity(firstAlias, background, capturedIdentity)
+    try run(executable, [root.path], success: true)
+    let alias = try readLayout(root)
+    try requireAliasIdentity(alias, background, capturedIdentity)
+    try requireDirectAliasIdentity(alias, background, capturedIdentity)
+    observeAliasSearches(alias, label: "production_stored_record", phase: "before_rename", expected: background, captured: capturedIdentity)
+    let layoutURL = root.appendingPathComponent(".DS_Store")
+    let existingLayout = try Data(contentsOf: layoutURL)
+    print("PASS: helper runs twice and layout AliasRecord resolves to the owned background inode")
+    let renamed = root.appendingPathComponent("renamed-background.png")
+    try FileManager.default.moveItem(at: background, to: renamed)
+    // Enumerate every comparison and the retained-FSRef control before the
+    // production AliasRecord's mandatory gate can terminate the fixture.
+    observeFactoryMatrix(factoryMatrix, phase: "after_rename", expected: renamed, captured: capturedIdentity)
+    observeAliasSearches(alias, label: "production_stored_record", phase: "after_rename", expected: renamed, captured: capturedIdentity)
+    do {
+        try requireAliasIdentity(alias, renamed, capturedIdentity)
+        print("OBSERVED: CF conversion/resolution after rename matches captured identity")
+    } catch {
+        let failure = error as NSError
+        print("OBSERVED: CF conversion/resolution after rename refused domain=\(failure.domain) code=\(failure.code)")
+    }
+    // Mandatory rename gate: the unchanged stored AliasRecord itself must find
+    // the exact captured file. A CF success or failure cannot satisfy this gate.
+    try requireDirectAliasIdentity(alias, renamed, capturedIdentity)
+    try require(try Data(contentsOf: layoutURL) == existingLayout, "Direct alias resolution changed stored layout bytes")
+    print("PASS: original stored AliasRecord directly resolves the captured inode after a same-volume rename")
+    try run(executable, [root.path], success: false)
+    try require(try Data(contentsOf: layoutURL) == existingLayout, "Missing background refusal changed the layout")
+    try FileManager.default.moveItem(at: renamed, to: background)
+    try FileManager.default.removeItem(at: applications)
+    try FileManager.default.createSymbolicLink(atPath: applications.path, withDestinationPath: "/tmp")
+    try run(executable, [root.path], success: false)
+    try require(try Data(contentsOf: layoutURL) == existingLayout, "Applications link refusal changed the layout")
+    try run(executable, [], success: false)
+    try require(try Data(contentsOf: layoutURL) == existingLayout, "Missing argument refusal changed the layout")
+    print("PASS: missing background, incorrect Applications link and missing argument refuse without changing existing layout bytes")
+} catch {
+    FileHandle.standardError.write(Data("FAIL: \(error)\n".utf8))
+    exit(1)
+}
