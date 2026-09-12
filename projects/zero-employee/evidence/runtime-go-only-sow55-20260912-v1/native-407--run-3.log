@@ -1,0 +1,31 @@
+﻿2026-09-12T18:12:21.7285490Z ##[group]Run set -euo pipefail
+2026-09-12T18:12:21.7285990Z [36;1mset -euo pipefail[0m
+2026-09-12T18:12:21.7286480Z [36;1mexport EVIDENCE_DIR="$RUNNER_TEMP/operator-native-evidence"[0m
+2026-09-12T18:12:21.7287090Z [36;1mprintf 'EVIDENCE_DIR=%s\n' "$EVIDENCE_DIR" >> "$GITHUB_ENV"[0m
+2026-09-12T18:12:21.7287580Z [36;1mmkdir -p "$EVIDENCE_DIR"[0m
+2026-09-12T18:12:21.7288010Z [36;1mexec > "$EVIDENCE_DIR/qualification.log" 2>&1[0m
+2026-09-12T18:12:21.7288590Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/qualification.exit"' EXIT[0m
+2026-09-12T18:12:21.7289360Z [36;1mprintf 'source_sha=%s\nworkflow_sha=%s\nworkflow_ref=%s\n' "$SOURCE_SHA" "$WORKFLOW_SHA" "$WORKFLOW_REF"[0m
+2026-09-12T18:12:21.7290340Z [36;1mprintf 'run_id=%s\nrun_attempt=%s\nimage_os=%s\nimage_version=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${ImageOS:-}" "${ImageVersion:-}"[0m
+2026-09-12T18:12:21.7291090Z [36;1muname -m[0m
+2026-09-12T18:12:21.7291390Z [36;1msw_vers[0m
+2026-09-12T18:12:21.7291770Z [36;1mprintf 'developer_dir=%s\n' "$DEVELOPER_DIR"[0m
+2026-09-12T18:12:21.7292240Z [36;1mtest -d "$DEVELOPER_DIR"[0m
+2026-09-12T18:12:21.7292620Z [36;1mxcodebuild -version[0m
+2026-09-12T18:12:21.7293020Z [36;1mxcrun --sdk macosx --show-sdk-version[0m
+2026-09-12T18:12:21.7293440Z [36;1mxcrun swiftc --version[0m
+2026-09-12T18:12:21.7293970Z [36;1m# Capture actual versions first. Hosted labels move; refuse unreviewed drift.[0m
+2026-09-12T18:12:21.7294540Z [36;1mtest "$(uname -m)" = arm64[0m
+2026-09-12T18:12:21.7295040Z [36;1mtest "${ImageVersion:-}" = "$EXPECTED_IMAGE_VERSION"[0m
+2026-09-12T18:12:21.7295620Z [36;1mtest "$(xcodebuild -version)" = $'Xcode 26.3\nBuild version 17C529'[0m
+2026-09-12T18:12:21.7296210Z [36;1mtest "$(xcrun --sdk macosx --show-sdk-version)" = 26.2[0m
+2026-09-12T18:12:21.7348860Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T18:12:21.7349460Z env:
+2026-09-12T18:12:21.7349880Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T18:12:21.7350830Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T18:12:21.7351250Z   SOURCE_SHA: 407d7a757454fee1c608723a26c8783a1247620d
+2026-09-12T18:12:21.7351740Z   WORKFLOW_SHA: dfcd691733d94b3a424ac7b6e4cb25272109ea2c
+2026-09-12T18:12:21.7352380Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T18:12:21.7353180Z   NO_LAUNCH: 1
+2026-09-12T18:12:21.7353540Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T18:12:21.7353870Z ##[endgroup]

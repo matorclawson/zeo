@@ -1,0 +1,26 @@
+﻿2026-09-12T17:49:02.8083240Z ##[group]Run set -euo pipefail
+2026-09-12T17:49:02.8083530Z [36;1mset -euo pipefail[0m
+2026-09-12T17:49:02.8083810Z [36;1m# This step must also work if qualification failed before GITHUB_ENV[0m
+2026-09-12T17:49:02.8084200Z [36;1m# or its log/exit trap was initialized. Missing evidence is a refusal.[0m
+2026-09-12T17:49:02.8084550Z [36;1mEVIDENCE_DIR="$RUNNER_TEMP/operator-native-evidence"[0m
+2026-09-12T17:49:02.8084830Z [36;1mmkdir -p "$EVIDENCE_DIR"[0m
+2026-09-12T17:49:02.8085000Z [36;1mevidence_missing=0[0m
+2026-09-12T17:49:02.8085210Z [36;1mif [ ! -f "$EVIDENCE_DIR/qualification.exit" ]; then[0m
+2026-09-12T17:49:02.8085820Z [36;1m  printf 'Qualification did not record an exit status; inspect the Actions step log. No native qualification is established.\n' > "$EVIDENCE_DIR/qualification-incomplete.txt"[0m
+2026-09-12T17:49:02.8086440Z [36;1m  evidence_missing=1[0m
+2026-09-12T17:49:02.8086580Z [36;1mfi[0m
+2026-09-12T17:49:02.8086700Z [36;1mcd "$EVIDENCE_DIR"[0m
+2026-09-12T17:49:02.8086980Z [36;1mshasum -a 256 ./* > "$RUNNER_TEMP/operator-native-evidence.sha256"[0m
+2026-09-12T17:49:02.8087320Z [36;1mmv "$RUNNER_TEMP/operator-native-evidence.sha256" ./evidence.sha256[0m
+2026-09-12T17:49:02.8087580Z [36;1mtest "$evidence_missing" -eq 0[0m
+2026-09-12T17:49:02.8116700Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:49:02.8116920Z env:
+2026-09-12T17:49:02.8117100Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:49:02.8117350Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:49:02.8117550Z   SOURCE_SHA: eb7bb9473afb4fce12e74eb0c95c791235a1636c
+2026-09-12T17:49:02.8117790Z   WORKFLOW_SHA: 1c78dce4d60bacada0aebfeb27d8e02197544ca6
+2026-09-12T17:49:02.8118150Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:49:02.8118510Z   NO_LAUNCH: 1
+2026-09-12T17:49:02.8118650Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:49:02.8118860Z   EVIDENCE_DIR: /Users/runner/work/_temp/operator-native-evidence
+2026-09-12T17:49:02.8119140Z ##[endgroup]

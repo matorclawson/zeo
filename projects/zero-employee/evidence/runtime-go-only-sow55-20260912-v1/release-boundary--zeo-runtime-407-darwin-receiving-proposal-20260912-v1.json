@@ -1,0 +1,92 @@
+{
+  "schema": "zeo.principal-receiving-proposal/v1",
+  "state": "PREPARED_NOT_EXECUTED_NOT_ADMISSION",
+  "source": "407d7a757454fee1c608723a26c8783a1247620d",
+  "purpose": "Qualified runtime installation candidate; not stable release or migration completion",
+  "qualification_request": "6c7628568f49b02192b4d1eb4c7045ffa05b5d625ac927efe2e53f619cac728a",
+  "qualification_receipt_file_sha256": "c3b5c76daa4674ab67dc059d7e62fd4b65c4b02103ad506fe0d0d73a0da0295a",
+  "qualification_log_sha256": "2f0c04ca78ed90dd8853f830c3b426771f3a88f3fd643cffbebe6205096bf1a0",
+  "destination": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-407-darwin-receiving-20260912-v1",
+  "guest": {
+    "profile": "zeoci",
+    "colima": "/Users/rodbot/.local/share/zeo/operating-proof-20260909/bin/colima",
+    "colima_sha256": "55278419bd4288e4ab11eb30be13f5e655f3886c0979b68e435df910dbc9bbdf",
+    "image": "sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a",
+    "retained_input_relative_to_guest_home": "zeo-ci-jobs/6c7628568f49b02192b4d1eb4c7045ffa05b5d625ac927efe2e53f619cac728a/work/build/ci-image-qualification/bin",
+    "script": "/tmp/zeo-runtime-407-darwin-assemble-20260912-v1.sh",
+    "script_sha256": "f1afa6a7fb304e0fecc06b67493f31940cba4ce049d0e3c3b6654a5af0f1a4b6",
+    "invocation_argv": [
+      "docker",
+      "run",
+      "--rm",
+      "-i",
+      "--network",
+      "none",
+      "--read-only",
+      "--user",
+      "65534:65534",
+      "--cap-drop",
+      "ALL",
+      "--security-opt",
+      "no-new-privileges",
+      "--tmpfs",
+      "/tmp:rw,nosuid,nodev,noexec,mode=1777",
+      "--mount",
+      "type=bind,src=VALIDATED_GUEST_INPUT,dst=/input,readonly",
+      "sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a",
+      "/bin/bash",
+      "-s"
+    ],
+    "stdin": "Exact SHA-pinned script",
+    "stdout": "Exclusive fresh transport.tar",
+    "stderr": "Exclusive fresh guest-assembly.log",
+    "preflight": "Measure canonical guest HOME-derived path and refuse symlink ancestry; verify exact completed request outcome and actual retained files. No source checkout/host mounts or credentials. VALIDATED_GUEST_INPUT is the measured absolute path, not a guessed HOME."
+  },
+  "receiving": {
+    "max_transport_bytes": 100000000,
+    "max_members": 9,
+    "regular_members": [
+      "zeo",
+      "zeo-bootstrap",
+      "zeo-cutover",
+      "build-metadata/zeo.txt",
+      "build-metadata/zeo-bootstrap.txt",
+      "build-metadata/zeo-cutover.txt",
+      "build-manifest.json",
+      "producer-binding.json",
+      "SHA256SUMS.txt"
+    ],
+    "method": "Independent strict USTAR parser with held-descriptor exclusive writes; no shell tar extraction",
+    "modes": "Directories0700 regularfiles0600",
+    "checks": [
+      "Exact allowlist, no duplicates/links/devices/PAX/traversal/trailing payload; bounded sizes",
+      "Rehash every received byte against guest hashes; three executables must match v27 log hashes",
+      "Read Mach-O/Go identity as data: exact source/platform/import path/clean",
+      "Manifest each binary/sidecar hash matches; version0.13.0 is actual source default, not an invented tag",
+      "Retain original qualification request/receipt/log, full transport logs/hash and independent receiving receipt",
+      "No executable chmod, helper/runtime execution or signing"
+    ]
+  },
+  "separate_helper": {
+    "source": "8b9363f6231857e5f34a93dc0a038364e2ec2692",
+    "qualification_request": "9512c4f5e20088a21f303cc9a08909bdd1b71670ed4d6381b854983a66225c65",
+    "archive": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/distribution-artifacts-8b9363f-v1/dist/zeo_0.13.0-distribution-qualification-20260912_darwin_arm64.tar.gz",
+    "archive_sha256": "c0f2fe1417e4cfdf7cd597c89e5ac1aea7cc4aa1c43d99977c8eac728138afc2",
+    "member": "./zeo-release-support",
+    "sha256": "c6173cbf75b909f4a9ca41738358d0037075634ed55abe6078def1e71f189852",
+    "metadata_member": "./build-metadata/zeo-release-support.txt",
+    "metadata_sha256": "0b6798b7def5c36ed706a6cb11ecf7880f426350a89cb985f021371f9234176a",
+    "receive_directory": "helper-8b",
+    "rule": "Rehash archive and exact regular member/sidecar; retain original8b manifest/qualification in separate custody. Never describe helper as407 companion. Copy0600 only.",
+    "new_host_execution_admission": null
+  },
+  "excluded": [
+    "Rebuild existing qualified binaries",
+    "Host candidate builds/tests/execution",
+    "Swift gate waiver",
+    "Signing/notarization/installation",
+    "Launcher/MCP/service changes",
+    "Ed25519/provider admission",
+    "Full nine-command package claim"
+  ]
+}
