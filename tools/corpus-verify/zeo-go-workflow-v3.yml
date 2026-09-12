@@ -1,0 +1,76 @@
+# Activation candidate only: replace .github/workflows/zeo.yml after the
+# separately reviewed provenance and binary pin have been qualified and filed.
+name: zeo
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zeo-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  zeo:
+    name: zeo
+    if: ${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Install qualified Go governance artifact
+        env:
+          PIN: .github/ci-toolchain/zeo-go-governance-v1/provenance-v1.json
+        run: |
+          set -euo pipefail
+          test "$(uname -m)" = x86_64
+          test -f "$PIN" && test ! -L "$PIN"
+          jq -e '
+            .schema == "zeo.org-governance-pin/v1" and
+            .state == "qualified" and
+            .goos == "linux" and .goarch == "amd64" and
+            .binary_path == ".github/ci-toolchain/zeo-go-governance-v1/zeo-org-governance-linux-amd64" and
+            (.source_commit | type == "string" and test("^[a-f0-9]{40}$")) and
+            ([.binary_sha256, .distribution_manifest_sha256,
+              .source_gate_receipt, .received_artifact_receipt, .org_gate_receipt] |
+             all(.[]; type == "string" and test("^[a-f0-9]{64}$")))
+          ' "$PIN" > /dev/null
+          BINARY=$(jq -er '.binary_path' "$PIN")
+          DIGEST=$(jq -er '.binary_sha256' "$PIN")
+          test -f "$BINARY" && test ! -L "$BINARY"
+          printf '%s  %s\n' "$DIGEST" "$BINARY" | sha256sum --check --strict
+          TOOL_DIR=$(mktemp -d "$RUNNER_TEMP/zeo-governance.XXXXXX")
+          install -m 0700 "$BINARY" "$TOOL_DIR/zeo-org-governance"
+          printf '%s  %s\n' "$DIGEST" "$TOOL_DIR/zeo-org-governance" | sha256sum --check --strict
+          printf 'ZEO_ORG_GOVERNANCE=%s\n' "$TOOL_DIR/zeo-org-governance" >> "$GITHUB_ENV"
+
+      - name: Go governance CLI smoke
+        run: '"$ZEO_ORG_GOVERNANCE" --help'
+
+      - name: Required changed-governance gate
+        env:
+          NO_COLOR: "1"
+          EVENT_NAME: ${{ github.event_name }}
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PUSH_BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          if [ "$EVENT_NAME" = pull_request ]; then
+            BASE="$PR_BASE"
+          elif [ -z "$PUSH_BEFORE" ] || [ "$PUSH_BEFORE" = 0000000000000000000000000000000000000000 ]; then
+            git fetch origin main
+            BASE="$(git merge-base origin/main HEAD)"
+          else
+            BASE="$PUSH_BEFORE"
+          fi
+          "$ZEO_ORG_GOVERNANCE" --root . --base "$BASE" --head "$(git rev-parse HEAD)"
