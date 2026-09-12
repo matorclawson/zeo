@@ -1,0 +1,44 @@
+{
+  "hypothesis": "User zsh startup prepends Homebrew and shadows console guard PATH",
+  "source": {
+    "path": "/Users/rodbot/.zshenv",
+    "line": 3,
+    "text": "export PATH=\"/opt/homebrew/bin:/opt/homebrew/sbin:$HOME/.local/bin:$PATH\""
+  },
+  "tests": [
+    {
+      "shell": "/bin/zsh",
+      "mode": "-c",
+      "input_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1:/Users/rodbot/.local/share/zeo/runtime-operating-20260909/python/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/Users/rodbot/.local/bin",
+      "exit_code": 0,
+      "stdout": "/opt/homebrew/bin/git\n/opt/homebrew/bin/gh\n",
+      "stderr": ""
+    },
+    {
+      "shell": "/bin/zsh",
+      "mode": "-lc",
+      "input_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1:/Users/rodbot/.local/share/zeo/runtime-operating-20260909/python/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/Users/rodbot/.local/bin",
+      "exit_code": 0,
+      "stdout": "/opt/homebrew/bin/git\n/opt/homebrew/bin/gh\n",
+      "stderr": ""
+    },
+    {
+      "shell": "/bin/zsh",
+      "mode": "-fc",
+      "input_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1:/Users/rodbot/.local/share/zeo/runtime-operating-20260909/python/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/Users/rodbot/.local/bin",
+      "exit_code": 0,
+      "stdout": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1/git\n/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1/gh\n",
+      "stderr": ""
+    },
+    {
+      "shell": "/bin/bash",
+      "mode": "-c",
+      "input_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1:/Users/rodbot/.local/share/zeo/runtime-operating-20260909/python/bin:/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/Users/rodbot/.local/bin",
+      "exit_code": 0,
+      "stdout": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1/git\n/Users/rodbot/.local/share/zeo/runtime-operating-20260909/terminal-tools/zeoruntime-master-codex-g1/gh\n",
+      "stderr": ""
+    }
+  ],
+  "conclusion": "Same guard-first input loses precedence with ordinary zsh and preserves it with zsh -f or bash -c; no startup file changed",
+  "blind_spot": "Full Codex launch fix not implemented; no assertion of enforcement against arbitrary explicit binaries"
+}
