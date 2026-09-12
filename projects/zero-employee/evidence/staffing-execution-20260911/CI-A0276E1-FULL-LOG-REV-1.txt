@@ -1,0 +1,221 @@
+Note: switching to 'a0276e140b2000fce56f9f4e5765e216848d8567'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "a0276e140b2000fce56f9f4e5765e216848d8567"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-super-pr-user
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && HOME=/tmp/zeo-super-pr-user GOCACHE=/tmp/zeo-super-pr-user/cache GOMODCACHE=/tmp/zeo-super-pr-user/mod UV_CACHE_DIR=/tmp/zeo-super-pr-user/uv-cache make verify'
+[verification:L8:0s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L9:0s] Creating virtual environment at: .venv
+[verification:L10:0s]    Building zero-employee @ file:///woodpecker/src
+[verification:L11:0s] Downloading pygments (1.2MiB)
+[verification:L12:0s] Downloading ruff (10.5MiB)
+[verification:L13:0s] Downloading tiktoken (1.1MiB)
+[verification:L14:0s] Downloading pydantic-core (1.9MiB)
+[verification:L15:1s]  Downloaded tiktoken
+[verification:L16:1s]  Downloaded pygments
+[verification:L17:1s]       Built zero-employee @ file:///woodpecker/src
+[verification:L18:1s]  Downloaded pydantic-core
+[verification:L19:2s]  Downloaded ruff
+[verification:L20:2s] warning: Failed to hardlink files; falling back to full copy. This may lead to degraded performance.
+[verification:L21:2s]          If the cache and target directories are on different filesystems, hardlinking may not be supported.
+[verification:L22:2s]          If this is intentional, set `export UV_LINK_MODE=copy` or use `--link-mode=copy` to suppress this warning.
+[verification:L23:2s] Installed 28 packages in 16ms
+[verification:L24:2s] project registry valid
+[verification:L25:2s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L26:2s]   zeo-app: PLANNED (verify-app)
+[verification:L27:2s] [34mRunning Python doctrine gate...(B[m
+[verification:L28:2s] 
+[verification:L29:2s] [34m[1/6] format-check(B[m
+[verification:L30:2s] [34mChecking formatting with ruff...(B[m
+[verification:L31:2s] 179 files already formatted
+[verification:L32:2s] 
+[verification:L33:2s] [34m[2/6] lint(B[m
+[verification:L34:2s] [34mRunning ruff linter...(B[m
+[verification:L35:2s] All checks passed!
+[verification:L36:2s] 
+[verification:L37:2s] [34m[3/6] release-fragment(B[m
+[verification:L38:2s] release-fragment: minor covers 13 public path(s)
+[verification:L39:2s] 
+[verification:L40:2s] [34m[4/6] test(B[m
+[verification:L41:2s] [34mRunning pytest suite via uv...(B[m
+[verification:L42:4s] ........................................................................ [  5%]
+[verification:L43:5s] ........................................................................ [ 10%]
+[verification:L44:6s] ........................................................................ [ 15%]
+[verification:L45:8s] ........................................................................ [ 20%]
+[verification:L46:10s] ....................................................................s... [ 26%]
+[verification:L47:11s] ........................................................................ [ 31%]
+[verification:L48:12s] ........................................................................ [ 36%]
+[verification:L49:12s] ........................................................................ [ 41%]
+[verification:L50:12s] ........................................................................ [ 47%]
+[verification:L51:12s] ........................................................................ [ 52%]
+[verification:L52:13s] ........................................................................ [ 57%]
+[verification:L53:15s] ........................................................................ [ 62%]
+[verification:L54:16s] ........................................................................ [ 68%]
+[verification:L55:16s] ........................................................................ [ 73%]
+[verification:L56:16s] ........................................................................ [ 78%]
+[verification:L57:17s] ........................................................................ [ 83%]
+[verification:L58:17s] ........................................................................ [ 89%]
+[verification:L59:18s] ........................................................................ [ 94%]
+[verification:L60:18s] ........................................................................ [ 99%]
+[verification:L61:18s] ....                                                                     [100%]
+[verification:L62:18s] =========================== short test summary info ============================
+[verification:L63:18s] SKIPPED [1] tests/test_digest_item4.py:200: sibling org repo's tools/hooks/zeo-digest.sh not found - structural tests above still cover the port
+[verification:L64:18s] 1371 passed, 1 skipped in 16.10s
+[verification:L65:19s] 
+[verification:L66:19s] [34m[5/6] Python distribution coexistence(B[m
+[verification:L67:19s] Building source distribution...
+[verification:L68:19s] Building wheel from source distribution...
+[verification:L69:19s] Successfully built /tmp/zeo-python-dist-s7lis37q/dist/zero_employee-0.12.0.tar.gz
+[verification:L70:19s] Successfully built /tmp/zeo-python-dist-s7lis37q/dist/zero_employee-0.12.0-py3-none-any.whl
+[verification:L71:19s] Using CPython 3.11.2 interpreter at: /usr/bin/python3
+[verification:L72:19s] Creating virtual environment at: /tmp/zeo-python-dist-s7lis37q/venv
+[verification:L73:19s] Using Python 3.11.2 environment at: /tmp/zeo-python-dist-s7lis37q/venv
+[verification:L74:19s] Resolved 21 packages in 411ms
+[verification:L75:19s] Downloading pygments (1.2MiB)
+[verification:L76:19s] Downloading tiktoken (1.1MiB)
+[verification:L77:19s] Downloading pydantic-core (1.9MiB)
+[verification:L78:20s]  Downloaded tiktoken
+[verification:L79:20s]  Downloaded pygments
+[verification:L80:20s]  Downloaded pydantic-core
+[verification:L81:20s] Prepared 10 packages in 781ms
+[verification:L82:20s] Installed 21 packages in 20ms
+[verification:L83:20s]  + annotated-doc==0.0.5
+[verification:L84:20s]  + annotated-types==0.8.0
+[verification:L85:20s]  + certifi==2026.7.22
+[verification:L86:20s]  + charset-normalizer==3.5.1
+[verification:L87:20s]  + idna==3.19
+[verification:L88:20s]  + markdown-it-py==4.2.0
+[verification:L89:20s]  + mdurl==0.1.2
+[verification:L90:20s]  + pydantic==2.13.5
+[verification:L91:20s]  + pydantic-core==2.46.5
+[verification:L92:20s]  + pygments==2.21.0
+[verification:L93:20s]  + pyyaml==6.0.3
+[verification:L94:20s]  + regex==2026.9.10
+[verification:L95:20s]  + requests==2.34.2
+[verification:L96:20s]  + rich==15.0.0
+[verification:L97:20s]  + shellingham==1.5.4
+[verification:L98:20s]  + tiktoken==0.14.0
+[verification:L99:20s]  + typer==0.27.2
+[verification:L100:20s]  + typing-extensions==4.16.0
+[verification:L101:20s]  + typing-inspection==0.4.4
+[verification:L102:20s]  + urllib3==2.7.0
+[verification:L103:20s]  + zero-employee==0.12.0 (from file:///tmp/zeo-python-dist-s7lis37q/dist/zero_employee-0.12.0-py3-none-any.whl)
+[verification:L104:20s] 0.12.0
+[verification:L105:20s] python-distribution: wheel/sdist isolated; installed zeo entry point works
+[verification:L106:20s] 
+[verification:L107:20s] [34m[6/6] test host safety (RULING-435)(B[m
+[verification:L108:21s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:82: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L109:21s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:106: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L110:21s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:127: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L111:21s] ADVISORY /woodpecker/src/internal/consolegeometry/geometry_test.go:112: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L112:21s] ADVISORY /woodpecker/src/internal/delivery/effect_concurrent_test.go:70: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L113:21s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:37: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L114:21s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:45: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L115:21s] ADVISORY /woodpecker/src/internal/processidentity/identity_test.go:54: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L116:21s] ADVISORY /woodpecker/src/internal/service/launchd/real_darwin_test.go:112: exec.Command(...) reaches banned host verb 'launchctl' (direct literal or same-file identifier/Sprintf resolution) — this is the exact RULING-435 shape: a destructive command executed against the HOST from a test. Read-only launchctl subcommand ('print') — not gate-failing. Enclosing test is ENV-GATED OPT-IN (os.Getenv(...) guards a t.Skip(...)) — does not run in a default `go test`/`make verify` pass; recognised as a distinct, reported category, not generalised to other banned verbs.
+[verification:L117:21s] ADVISORY /woodpecker/src/internal/service/project_start_replacement_test.go:56: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L118:21s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:169: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L119:21s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:253: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L120:21s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:190: .Process.Signal(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L121:21s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:561: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L122:21s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:582: .Process.Signal(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L123:21s] ADVISORY /woodpecker/src/internal/service/terminal_live_fleet_test.go:214: .Process.Signal(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L124:21s] ADVISORY /woodpecker/src/internal/service/terminal_live_replacement_test.go:476: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L125:21s] ADVISORY /woodpecker/src/internal/service/terminal_live_test.go:309: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L126:21s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:132: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L127:21s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:193: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L128:21s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:61: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L129:21s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:84: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L130:21s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:122: syscall.Kill(os.Getpid(), ...) is SELF-SCOPED — the target is provably the caller's own pid, so blast radius is exactly one process by construction. Not gate-failing; an explicit boundary comment documenting this (why it is self-scoped, and that it is expected to run only inside a re-exec'd child, not the parent `go test` runner) is expected nearby.
+[verification:L131:21s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:22: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L132:21s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:54: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L133:21s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:145: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L134:21s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:183: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L135:21s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:200: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L136:21s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:63: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L137:21s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:123: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L138:21s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:135: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L139:21s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:294: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L140:21s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:563: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L141:21s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:619: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L142:21s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:778: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L143:21s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:63: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L144:21s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:79: .Process.Kill(...) reaps a process handle — safe when the process is one this test itself spawned; not gate-failing, flagged for human awareness only.
+[verification:L145:21s] check_test_host_safety: clean — 360 test file(s) scanned, no destructive host verb reachable via a direct exec/subprocess route. See this script's module docstring for named coverage limits.
+[verification:L146:21s] 
+[verification:L147:21s] [32m=== make verify-python GREEN ===(B[m
+[verification:L148:21s] [34mRunning Go Unit 1 gate...(B[m
+[verification:L149:21s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L150:21s] go: downloading golang.org/x/sys v0.47.0
+[verification:L151:21s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L152:22s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L153:22s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L154:22s] go: downloading golang.org/x/text v0.14.0
+[verification:L155:29s] go: downloading modernc.org/libc v1.74.4
+[verification:L156:33s] go: downloading github.com/google/uuid v1.6.0
+[verification:L157:33s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L158:33s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L159:33s] go: downloading modernc.org/memory v1.11.0
+[verification:L160:33s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L161:82s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	5.533s
+[verification:L162:82s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	[no test files]
+[verification:L163:82s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.251s
+[verification:L164:82s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.122s
+[verification:L165:82s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.035s
+[verification:L166:82s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.014s
+[verification:L167:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.009s
+[verification:L168:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.080s
+[verification:L169:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.007s
+[verification:L170:89s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	5.962s
+[verification:L171:89s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.013s
+[verification:L172:92s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.173s
+[verification:L173:92s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.006s
+[verification:L174:94s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.168s
+[verification:L175:98s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	4.724s
+[verification:L176:98s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	1.323s
+[verification:L177:98s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.409s
+[verification:L178:99s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.005s
+[verification:L179:145s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	46.484s
+[verification:L180:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	139.071s
+[verification:L181:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	1.203s
+[verification:L182:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	1.124s
+[verification:L183:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	1.675s
+[verification:L184:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	1.154s
+[verification:L185:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.064s
+[verification:L186:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.013s
+[verification:L187:239s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L188:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.007s
+[verification:L189:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.475s
+[verification:L190:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.006s
+[verification:L191:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.223s
+[verification:L192:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	9.705s
+[verification:L193:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.123s
+[verification:L194:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.068s
+[verification:L195:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.093s
+[verification:L196:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	17.962s
+[verification:L197:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.118s
+[verification:L198:239s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.734s
+[verification:L199:239s] [32m=== make verify-go GREEN ===(B[m
+[verification:L200:239s] 
+[verification:L201:239s] [32m=== make verify GREEN (registry + active projects) ===(B[m
+
