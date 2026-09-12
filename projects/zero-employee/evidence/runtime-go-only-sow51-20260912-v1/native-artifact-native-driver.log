@@ -1,0 +1,138 @@
+app/Support/InstallerLayout.swift:138:26: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+136 |     // Convert only a verification copy. The original AliasRecord bytes are
+137 |     // returned unchanged for the DS_Store; resolution must not mount or show UI.
+138 |     guard let bookmark = CFURLCreateBookmarkDataFromAliasRecord(nil, record as CFData)?.takeRetainedValue() else {
+    |                          `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+139 |         throw LayoutError(description: "System rejected the background alias record")
+140 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+app/Support/InstallerLayoutTests.swift:121:27: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+119 | }
+120 | func requireAliasIdentity(_ alias: Data, _ expected: URL, _ captured: FileIdentity) throws {
+121 |     guard let unmanaged = CFURLCreateBookmarkDataFromAliasRecord(nil, alias as CFData) else {
+    |                           `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+122 |         throw FixtureError(description: "Stored bytes are not a resolvable AliasRecord")
+123 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>
+background_alias verification_bookmark_stale=true resolved_is_file=true
+background_alias canonical_path_matches=true canonical_url_equal=true volume_matches=true inode_matches=true
+background_alias verification_bookmark_stale=true resolved_is_file=true
+background_alias canonical_path_matches=true canonical_url_equal=true volume_matches=true inode_matches=true
+FAIL: Direct AliasRecord resolution refused status=-43 matches=0
+MATRIX: raw_path_equals_canonical=true
+MATRIX: factory=raw_from_path creation_status=0
+MATRIX: factory=raw_from_path record_bytes=532
+MATRIX: factory=canonical_from_path creation_status=0
+MATRIX: factory=canonical_from_path record_bytes=532
+MATRIX: retained_reference creation_status=0 is_directory=0
+MATRIX: factory=canonical_from_reference creation_status=0
+MATRIX: factory=canonical_from_reference record_bytes=532
+METADATA: phase=before_rename factory=raw_from_path
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=before_rename factory=raw_from_path rules=0x902
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x902
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+SEARCH: phase=before_rename factory=raw_from_path rules=0x102
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x102
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+METADATA: phase=before_rename factory=canonical_from_path
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=before_rename factory=canonical_from_path rules=0x902
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x902
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+SEARCH: phase=before_rename factory=canonical_from_path rules=0x102
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x102
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+METADATA: phase=before_rename factory=canonical_from_reference
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=before_rename factory=canonical_from_reference rules=0x902
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x902
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+SEARCH: phase=before_rename factory=canonical_from_reference rules=0x102
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x102
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+MATRIX: retained_reference path_status=0
+MATRIX: phase=before_rename factory=retained_reference_control captured_identity_matches=true
+OBSERVED: CF AliasRecord conversion returned bookmark data
+OBSERVED: CF bookmark resolution returned URL
+OBSERVED: readback verification_bookmark_stale=true volume_matches=true inode_matches=true canonical_path_matches=true
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x902
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+OBSERVED: CF AliasRecord conversion returned bookmark data
+OBSERVED: CF bookmark resolution returned URL
+OBSERVED: readback verification_bookmark_stale=true volume_matches=true inode_matches=true canonical_path_matches=true
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x902
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+METADATA: phase=before_rename factory=production_stored_record
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=before_rename factory=production_stored_record rules=0x902
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x902
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+SEARCH: phase=before_rename factory=production_stored_record rules=0x102
+OBSERVED: direct_alias status=0 matches=1 needs_update=1 rules=0x102
+OBSERVED: direct_alias volume_matches=true inode_matches=true canonical_path_matches=true
+SEARCH: captured_identity_matches=true
+PASS: helper runs twice and layout AliasRecord resolves to the owned background inode
+METADATA: phase=after_rename factory=raw_from_path
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=after_rename factory=raw_from_path rules=0x902
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x902
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+SEARCH: phase=after_rename factory=raw_from_path rules=0x102
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x102
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+METADATA: phase=after_rename factory=canonical_from_path
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=after_rename factory=canonical_from_path rules=0x902
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x902
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+SEARCH: phase=after_rename factory=canonical_from_path rules=0x102
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x102
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+METADATA: phase=after_rename factory=canonical_from_reference
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=after_rename factory=canonical_from_reference rules=0x902
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x902
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+SEARCH: phase=after_rename factory=canonical_from_reference rules=0x102
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x102
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+MATRIX: retained_reference path_status=0
+MATRIX: phase=after_rename factory=retained_reference_control captured_identity_matches=true
+METADATA: phase=after_rename factory=production_stored_record
+METADATA: status=0 valid_bitmap=0x6b
+METADATA: ids_valid=false volume_flags_valid=true
+METADATA: recorded_volume_has_persistent_file_ids=false
+SEARCH: phase=after_rename factory=production_stored_record rules=0x902
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x902
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+SEARCH: phase=after_rename factory=production_stored_record rules=0x102
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x102
+SEARCH: captured_identity_matches=false Direct AliasRecord resolution refused status=-43 matches=0
+OBSERVED: CF AliasRecord conversion returned bookmark data
+OBSERVED: CF bookmark resolution failed domain=NSOSStatusErrorDomain code=-43
+OBSERVED: CF conversion/resolution after rename refused domain=NSOSStatusErrorDomain code=-43
+OBSERVED: direct_alias status=-43 matches=0 needs_update=1 rules=0x902
