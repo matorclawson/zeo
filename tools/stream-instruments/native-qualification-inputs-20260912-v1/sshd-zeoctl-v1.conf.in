@@ -1,0 +1,22 @@
+# INERT reviewed fragment; never install without actual guest sshd admission.
+# PROVES: intended bounded control account policy only; not current service state.
+# PAID-FAILURE: RULING-436 and native-worker SOW-12 per-key and PermitTunnel gaps.
+# proven-at: UNPROVEN in a fresh guest.
+# Include from global scope before any Match block; this directive is global-only.
+PermitUserEnvironment no
+Match User zeoctl
+    AuthenticationMethods publickey
+    PubkeyAuthentication yes
+    PasswordAuthentication no
+    KbdInteractiveAuthentication no
+    AuthorizedKeysFile /private/etc/zeo-native/zeoctl_authorized_keys
+    AuthorizedKeysCommand none
+    ForceCommand /usr/bin/sudo -n /opt/zeo-native/bin/zeo-native-controller
+    PermitTTY no
+    PermitUserRC no
+    AllowAgentForwarding no
+    AllowStreamLocalForwarding no
+    AllowTcpForwarding no
+    X11Forwarding no
+    PermitTunnel no
+Match all

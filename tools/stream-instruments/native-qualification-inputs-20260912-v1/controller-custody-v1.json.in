@@ -1,0 +1,29 @@
+{
+  "schema": "zeo.native-controller-config/v1",
+  "jobs_root": "/private/var/lib/zeo-native-jobs",
+  "controller_home": "/private/var/lib/zeo-native-controller",
+  "build_user": "zeobuild",
+  "build_uid": "__FRESH_GUEST_OBSERVED_UID__",
+  "build_gid": "__FRESH_GUEST_OBSERVED_GID__",
+  "build_home": "__FRESH_GUEST_CANONICAL_HOME__",
+  "runner": {
+    "path": "/opt/zeo-native/bin/zeo-native-runner",
+    "sha256": "babd05bda50c135257e3515e6bb5687649919f8d4e4344601dcddf1af39f3d0c"
+  },
+  "worker": {
+    "path": "/opt/zeo-native-tools/bin/woodpecker-cli",
+    "sha256": "d3b31b10b5836c7d9d3cfa414e01db1eaeec16c9e6432d048e7b3266967e5571"
+  },
+  "manifest": {
+    "path": "/private/etc/zeo-native/template-manifest.json",
+    "sha256": "__REVIEWED_ACTUAL_MANIFEST_SHA256__"
+  },
+  "policy": {
+    "repository": "rodriveracom/zero-employee",
+    "commands": [
+      "/opt/zeo-native/probes/guest-probe-v1 credentials",
+      "/opt/zeo-native/probes/guest-probe-v1 vsock"
+    ],
+    "timeout_seconds": 300
+  }
+}
