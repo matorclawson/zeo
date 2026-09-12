@@ -1,5 +1,10 @@
 # PRINCIPAL SEATING KIT — how any project seats (or re-seats) a Principal
 
+> **Last-updated:** 2026-09-12 · **Status:** ACTIVE · CLAUDE.md Rev 17 protocol
+> retained; envelope linter pointer migrated to the qualified Go command.
+> Original support-source custody and replacement commands are recorded in
+> `tools/corpus-verify/org-support-python-retirement-stage-b-20260912-v1.md`.
+
 > Created 2026-08-31 under Operator directive: every project gets its own Principal
 > (per the seat-architecture restructure,
 > `ruling/SPARRING-SEAT-ARCHITECTURE-RESTRUCTURE-2026-08-31.md`). The pattern below
@@ -20,7 +25,8 @@ on its face, and the repo wins on any conflict with it.
 1. **Identity**: project, org repo, work repo(s), the seat being filled, the
    compiling seat, and the sender-vs-durable rule (envelope protocol,
    msg_01a053b0; skill `authoring/message-envelope-SKILL.md`; linter
-   `tools/message-envelope/lint_envelope.py`).
+   `"$ZEO" envelope lint`, using the explicit absolute admitted Go binary as
+   described by that skill).
 2. **Durable-record anchors**: where the governance actually lives — ruling
    directories, latest operative rulings/charters, live PRs, protected branches
    with exact heads at compile time (re-fetch on boot; anchors orient, bytes rule).

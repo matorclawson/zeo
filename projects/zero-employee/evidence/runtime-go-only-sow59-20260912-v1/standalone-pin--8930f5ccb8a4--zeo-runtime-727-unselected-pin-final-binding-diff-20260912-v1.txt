@@ -1,0 +1,112 @@
+INPUT /tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v2.json SHA256 ab3a235035c98c0ef414e6b73b2c1fcfaa28bdc62bf85ebd3952bec4bd7045af
+INPUT /tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v3.json SHA256 2dd4bf379e53e9123845cdbb7534714d88dc52817c24ea8ad51ed85fb1f09719
+diff --git a/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v2.json b/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v3.json
+index 7af117a4..a6d1f6b1 100644
+--- a/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v2.json
++++ b/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v3.json
+@@ -1,14 +1,14 @@
+ {
+   "schema": "zeo.principal-prepared-operation/v1",
+-  "state": "PREPARED_ACTUAL_727_BINDINGS_AWAITING_NATIVE_NOTARIZATION_OBSERVATION",
+-  "created_at": "2026-09-12T21:21:49Z",
++  "state": "BOUND_PREPARED_NOT_ADMITTED_NOT_EXECUTED",
++  "created_at": "2026-09-12T21:25:44Z",
+   "source": "727ac7cb32e70bfea4220a7c90a38fa6f324ae2c",
+   "signing_result": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-signed-native-readback-20260912-v1/result.json",
+   "signed_artifact": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-darwin-package-signing-20260912-v1/package/zeo-signed",
+   "signed_sha256": "23835ce2be03d726384aa0d56853725888ea7f19f7499cf0e6c466ed0a92afbd",
+   "signing_record_sha256": "17ccf693a2b9eed6f3b891f355d08a150af8df53d864d34391fa10d2f9b28f0b",
+   "unresolved": [
+-    "Actual independently read native codesign notarized-requirement result digest remains null; new final packet must bind it before admission"
++    "Final exact Principal admission; no source, receipt or observation binding remains unknown"
+   ],
+   "operation": "unselected immutable zeo-only pin through qualified727 product bootstrap; no activation",
+   "received_manifest": {
+@@ -55,7 +55,7 @@
+     "lock_after_success": "absent"
+   },
+   "refusal_contract": [
+-    "Any missing bootstrap source/digest/path/receipt/sidecar pin refuses before evidence effects or mode change; this proposal has explicit null placeholders and is not executable",
++    "Any missing or changed source/digest/path/receipt/sidecar/observation pin refuses before evidence effects or mode change; this final packet is fully bound but requires separate exact Principal admission",
+     "Corrected source must retain strict signature verification, exact single TeamIdentifier, explicit online notarized requirement, clean Go command/source metadata and artifact digest before private pin-root creation",
+     "Any native verification or identity failure refuses; no skip flag, failover, environment override or old-assessor fallback",
+     "Source-corrected bootstrap requires independent qualification/receiving/admission, never a wrapper that substitutes success for old bootstrap verification",
+@@ -185,7 +185,7 @@
+   },
+   "standalone_notarization_observation": {
+     "result": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-codesign-notarization-20260912-v1/result.json",
+-    "result_sha256": null,
++    "result_sha256": "001a80750c148803001bc076f5cd8d3048adddf5793e774607b2301b7581e3e8",
+     "state": "NOTARIZATION_REQUIREMENT_EXIT_ZERO_REVIEW_REQUIRED",
+     "argv": [
+       "/usr/bin/codesign",
+@@ -195,7 +195,11 @@
+       "-R=notarized",
+       "--check-notarization",
+       "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-darwin-package-signing-20260912-v1/package/zeo-signed"
+-    ]
++    ],
++    "report": "/tmp/zeo-runtime-727-codesign-notarization-result-20260912-v1.md",
++    "report_sha256": "9e2d693d4d19b8651231c4ae9a8c899ed57e9e8a174f52cd0399eec37b76c866",
++    "index": "/tmp/zeo-runtime-727-codesign-notarization-readback-index-20260912-v1.json",
++    "index_sha256": "d57815933289280376ba18e6740ec8356d2052a5a1cfbc8f8241d29bcfb9181e"
+   },
+   "original_held_sha256": "a74812517b8d3069825144d9a71f2b220ed785ce703dc6b65e7a3d8c6152f326",
+   "full_gate": {
+INPUT /tmp/zeo-runtime-727-unselected-pin-runner-20260912-v2.rb SHA256 a3f869b0e7bae51f2af3207db65c65db721082833731c76156d6f20d9886fc3b
+INPUT /tmp/zeo-runtime-727-unselected-pin-runner-20260912-v3.rb SHA256 f2c6cd07c50a85d95c3421a845619304a9acb883feb17bab3fa4665228efbe73
+diff --git a/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v2.rb b/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v3.rb
+index 3ab4202e..3e0a8a35 100644
+--- a/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v2.rb
++++ b/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v3.rb
+@@ -6,8 +6,8 @@ raise "no arguments" unless ARGV.empty?
+ File.umask(0077)
+ ROOT="/Users/rodbot/.local/share/zeo/go-only-migration-20260911/runtime-727-pin-install-20260912-v1"
+ PIN_ROOT="/Users/rodbot/.local/lib/zeo-go-only-20260912-v1"
+-PROPOSAL="/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v2.json"
+-PROPOSAL_SHA="ab3a235035c98c0ef414e6b73b2c1fcfaa28bdc62bf85ebd3952bec4bd7045af"
++PROPOSAL="/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v3.json"
++PROPOSAL_SHA="2dd4bf379e53e9123845cdbb7534714d88dc52817c24ea8ad51ed85fb1f09719"
+ 
+ def stamp(st)
+   [st.dev,st.ino,st.size,st.uid,st.mode,st.mtime,st.ctime]
+INPUT /tmp/zeo-runtime-727-unselected-pin-outer-20260912-v1.json SHA256 e6a93c0c74cdbda8bb46cdd7ad95a7af2c537736cf0d668062c743c091a0c570
+INPUT /tmp/zeo-runtime-727-unselected-pin-outer-20260912-v2.json SHA256 7a36cbba345e24c7a73e363280105e5962041660d1712caf4699303eca4a332c
+diff --git a/tmp/zeo-runtime-727-unselected-pin-outer-20260912-v1.json b/tmp/zeo-runtime-727-unselected-pin-outer-20260912-v2.json
+index 5914a660..d53e1d3a 100644
+--- a/tmp/zeo-runtime-727-unselected-pin-outer-20260912-v1.json
++++ b/tmp/zeo-runtime-727-unselected-pin-outer-20260912-v2.json
+@@ -1,13 +1,13 @@
+ {
+   "schema": "zeo.principal-finite-outer-invocation/v1",
+-  "state": "PREPARED_WITH_UNBOUND_NATIVE_OBSERVATION_NO_EXECUTION",
+-  "runner": "/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v2.rb",
+-  "runner_sha256": "a3f869b0e7bae51f2af3207db65c65db721082833731c76156d6f20d9886fc3b",
++  "state": "BOUND_PREPARED_NOT_ADMITTED_NOT_EXECUTED",
++  "runner": "/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v3.rb",
++  "runner_sha256": "f2c6cd07c50a85d95c3421a845619304a9acb883feb17bab3fa4665228efbe73",
+   "interpreter": "/usr/bin/ruby",
+   "interpreter_sha256": "4d57327e7abe67e1c3f84a0869f4239b3324a3d7ea20a70077450e688282fe4f",
+   "argv": [
+     "/usr/bin/ruby",
+-    "/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v2.rb"
++    "/tmp/zeo-runtime-727-unselected-pin-runner-20260912-v3.rb"
+   ],
+   "environment": {
+     "HOME": "/Users/rodbot",
+@@ -17,12 +17,12 @@
+   },
+   "environment_rule": "unsetenv_others true; null stdin; no Ruby/Git/loader/provider environment",
+   "cwd": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911",
+-  "packet": "/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v2.json",
+-  "packet_sha256": "ab3a235035c98c0ef414e6b73b2c1fcfaa28bdc62bf85ebd3952bec4bd7045af",
++  "packet": "/tmp/zeo-runtime-727-unselected-pin-proposal-20260912-v3.json",
++  "packet_sha256": "2dd4bf379e53e9123845cdbb7534714d88dc52817c24ea8ad51ed85fb1f09719",
+   "stdout": "/tmp/zeo-runtime-727-unselected-pin-execution-20260912-v1.stdout",
+   "stderr": "/tmp/zeo-runtime-727-unselected-pin-execution-20260912-v1.stderr",
+   "log_rule": "fresh exclusive0600, private ownership, refuse existing output; source code only emits bounded result",
+-  "scope": "One independently reviewed qualified727 bootstrap install-binary --apply, omit --activate, only zeo unselected pin. Correct explicit codesign notarized observation must be actual and separately bound first. No target runtime invocation, selector/MCP/service/companion installation.",
++  "scope": "One independently reviewed qualified727 bootstrap install-binary --apply, omit --activate, only zeo unselected pin. Actual notarized requirement result001a8075 is now bound. No target runtime invocation, selector/MCP/service/companion installation.",
+   "effect_boundary": "Original unsigned bootstrap0600->0500 after every evidence preflight and exclusive intent; qualified product bootstrap controls native verification and pin writing. No manual installed-copy substitute.",
+   "limits": "180s outer child budget with F1 deadline arbitration,2MiB per outer stream, bounded5s own-group cleanup. Product internally buffers its three fixed trusted codesign child outputs; outer capture limit does not impose an internal memory ceiling. Private ancestry plus held descriptor/path checks are not openat confinement against hostile same-UID namespace mutation."
+ }

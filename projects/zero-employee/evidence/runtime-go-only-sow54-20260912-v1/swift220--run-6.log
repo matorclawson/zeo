@@ -1,0 +1,28 @@
+﻿2026-09-12T17:30:24.0536760Z ##[group]Run set -euo pipefail
+2026-09-12T17:30:24.0537000Z [36;1mset -euo pipefail[0m
+2026-09-12T17:30:24.0537220Z [36;1mEVIDENCE_DIR="$RUNNER_TEMP/operator-native-evidence"[0m
+2026-09-12T17:30:24.0537540Z [36;1mexec > "$EVIDENCE_DIR/final-evidence.log" 2>&1[0m
+2026-09-12T17:30:24.0537930Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/final-evidence.exit"' EXIT[0m
+2026-09-12T17:30:24.0538400Z [36;1mgit rev-parse HEAD > "$EVIDENCE_DIR/source-after.sha"[0m
+2026-09-12T17:30:24.0538820Z [36;1mgit status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-after.status"[0m
+2026-09-12T17:30:24.0539270Z [36;1mgit diff --binary > "$EVIDENCE_DIR/source-after.diff"[0m
+2026-09-12T17:30:24.0539760Z [36;1mshasum -a 256 app/ConsoleRenderer/Package.resolved > "$EVIDENCE_DIR/lockfile-after.sha256"[0m
+2026-09-12T17:30:24.0540180Z [36;1mif [ -f app/build/Zeo.app/Contents/MacOS/ZEOPlayground ]; then[0m
+2026-09-12T17:30:24.0540520Z [36;1m  shasum -a 256 app/build/Zeo.app/Contents/MacOS/ZEOPlayground \[0m
+2026-09-12T17:30:24.0540920Z [36;1m    app/build/Zeo.app/Contents/Frameworks/libZEOConsoleRenderer.dylib \[0m
+2026-09-12T17:30:24.0541320Z [36;1m    app/build/Zeo.app/Contents/Info.plist > "$EVIDENCE_DIR/build-output.sha256"[0m
+2026-09-12T17:30:24.0541620Z [36;1mfi[0m
+2026-09-12T17:30:24.0541800Z [36;1mtest "$(cat "$EVIDENCE_DIR/source-after.sha")" = "$SOURCE_SHA"[0m
+2026-09-12T17:30:24.0542080Z [36;1mtest ! -s "$EVIDENCE_DIR/source-after.status"[0m
+2026-09-12T17:30:24.0542310Z [36;1mgit diff --exit-code[0m
+2026-09-12T17:30:24.0580040Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:30:24.0580310Z env:
+2026-09-12T17:30:24.0580510Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:30:24.0580800Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:30:24.0581030Z   SOURCE_SHA: 220affa9b1f5f4fcf1a98d771e73e18ee194c78c
+2026-09-12T17:30:24.0581290Z   WORKFLOW_SHA: 2e328bb60710a201b8dd6ca238a8276877c182d1
+2026-09-12T17:30:24.0581680Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:30:24.0583050Z   NO_LAUNCH: 1
+2026-09-12T17:30:24.0583210Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:30:24.0583840Z   EVIDENCE_DIR: /Users/runner/work/_temp/operator-native-evidence
+2026-09-12T17:30:24.0584090Z ##[endgroup]

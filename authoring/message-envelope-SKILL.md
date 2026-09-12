@@ -5,6 +5,11 @@ description: "Use this skill EVERY TIME you author an organizational message in 
 
 # Authoring a canonical organizational message envelope
 
+> **Last-updated:** 2026-09-12 · **Status:** ACTIVE · Go runtime command fold.
+> Replaces the archived support-script invocation with the qualified Go envelope
+> command; the Rev 17 protocol below is unchanged. Exact old source and retirement
+> provenance: `tools/corpus-verify/org-support-python-retirement-stage-b-20260912-v1.md`.
+
 > **Teaches CLAUDE.md Rev 17 + Operator DECISION msg_01a053b0-1d8c-78a6-a2f0-55c97ef27b14
 > (fleet message-envelope protocol, effective 2026-08-30)** · synced 2026-08-31.
 > The protocol's canonical durable copy lives VERBATIM in
@@ -14,17 +19,33 @@ description: "Use this skill EVERY TIME you author an organizational message in 
 
 ## The one-command path (make the governed path the cheap path)
 
-```bash
-# generate a canonical skeleton with a fresh ID and UTC timestamp:
-python3 tools/message-envelope/lint_envelope.py new \
-  --type VERDICT --from "Sparring (zero-employee)" --to "Principal, Master" \
-  --cc Operator --correlation corr_unit2d-implementation \
-  --bound "zeroemployeeorg/zero-employee PR #36 head <40-hex-sha>" \
-  --subject "..."
+Use an explicit absolute `ZEO` path to the qualified Go runtime admitted for the
+current execution venue. A qualification receipt alone does not grant host
+execution authority. The org Makefile's environment gate documents the required
+binary digest and matching clean runtime source; there is no interpreter fallback.
 
-# lint before sending (exit 2 = findings, matching the refusal exit class):
-python3 tools/message-envelope/lint_envelope.py lint mymessage.txt
+```bash
+: "${ZEO:?Set the explicit absolute admitted Go runtime path}"
+: "${REVIEWED_HEAD:?Set the full reviewed commit SHA}"
+# Generate a draft with a fresh ID and UTC timestamp. Compose its body next.
+"$ZEO" envelope new \
+  --type VERDICT --from "Sparring (zero-employee)" --to "Principal, Master" \
+  --authority "Sparring (zero-employee) - commissioned implementation review" \
+  --cc Operator --correlation corr_unit2d-implementation \
+  --bound "zeroemployeeorg/zero-employee commit $REVIEWED_HEAD" \
+  --subject "Review of the bound implementation" > mymessage.txt
+
+# After composing OUTCOME and checking OPERATOR ACTION, lint before sending:
+"$ZEO" envelope lint mymessage.txt
 ```
+
+`new` permits its generated outcome placeholder and can exit 0 for a structurally
+valid draft; that is not a ready-to-send verdict. Replace the placeholder with a
+substantive outcome, retain the same message ID/ECHO, and set the actual Operator
+action. `lint` returns 0 with `canonical: 0 findings` on success and 2 for governed
+findings, including an empty or untouched placeholder outcome. Generation can
+still fail on invalid supplied headers. `"$ZEO" envelope --self-test` runs the
+seven retained defect-category controls; it does not send a message.
 
 If composing by hand, mint the ID FIRST, exactly once:
 
@@ -119,6 +140,6 @@ provider turn) are delivery evidence, never message identity.
 
 This skill and linter are BOOTSTRAP tooling for the interim durable channels. The
 native mailbox (Unit 2D-III+) replaces form-filling with generated envelopes; this
-skill then teaches the semantics, not the typing. Integration of the linter into
-`zeo hooks pre-commit` is a zeo Python package change and routes through the
-zeo-release stream under RULING-379 — this file does not claim that wiring exists.
+skill then teaches the semantics, not the typing. The implementation now lives
+in runtime-owned Go `internal/tooling`; no implementation copy belongs in org.
+This command update does not assert or activate pre-commit hook integration.

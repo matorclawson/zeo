@@ -1,0 +1,12 @@
+**Created:** 2026-09-12 | **Last-updated:** 2026-09-12 | **Status:** HELD
+
+Prepared only. Exact source727ac7cb32e70bfea4220a7c90a38fa6f324ae2c is clean in runtime-stable-publication worktree. Parent fullv31 request82e7d5d27e304fa184283af6b4f52ed9e469f9d4186a1b8256761fc2ab8b32a9 is running; this build has not been installed/prepared/run and awaits separate Principal admission after PASS.
+
+Plan /tmp/runtime-727-darwin-package-input-20260912-v1.json SHAd34e9e093e236a8425e425af8269b6e91ff3425ff348a03464f613affdf767cf.
+Script /tmp/zeo-runtime-727-darwin-package-input-build-20260912-v1.sh SHAad333934baff4987c1ff7dc482a81457fca1cfce2bdb5feb7325c6bbec8730e1.
+
+Compared to actualPASSED fdd plan/script, only exactsource assertion/comment and published archive-guideRev5 change in the shell. Plan id and embedded script/hash change and check_name is now ci/zeo/build/runtime-distribution/darwin-arm64, deliberately distinct from ci/zeo/runtime. This prevents another artifact build superseding the fullgate publication request. Canonical installedplan/request/sourcebundle remain uncreated; prior signed plans are immutable.
+
+Same ba9 image/qualifiedcontroller/Colima/worker/lockeddeps/nobody/currentWT/base89 scope; five commands maximum2611bytes,2700s. Full source delta read, decoded embeddedscript compared exactly, Bash syntaxPASS without candidate execution. Original package-input inventory, fullarchive helper validation, cleanVCS/source/platform metadata, all9commands+alias and outputchecks unchanged. Version0.13.0 reflects qualified source default/linker value, no stabletag invented. Read README/Rev5 bytes and fresh artifactmanifest only after actual source-specific build. No oldartifact/source relabeling.
+
+New production package-v2 source08482be5 now explicitly stages OUT0700 and all4payloaddirs0755. Preparation prefix /tmp/zeo-runtime-727-package-presubmit-stage-20260912-v1.sh SHA34d4463eca531a405da495c05d3b0c0d8f4576724952f1148f65c33d00c3872c is exactv2 before NOTARY_AUTH plus the same stop/outputline as previouslyreviewedprefix. It passed syntax only, no signing/package invocation. Actual727receiving/helper/signature/pkg pins remain unavailable until build+receiving. A separate finite supervisor with unresolved admission sentinel is preparation only, never an execution authorization. Package decodedpayload/BOM proof and notary/suffix remain subsequent separatelyreviewed stages. Earlier195/fdd/407 artifacts remain inert historicalproof.

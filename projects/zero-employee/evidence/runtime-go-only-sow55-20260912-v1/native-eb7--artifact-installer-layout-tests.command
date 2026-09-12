@@ -1,0 +1,1 @@
+/bin/bash app/Support/test-installer-layout-venues-v2.sh /Users/runner/work/zero-employee/zero-employee/build/operator-client/installer-layout-tests /Users/runner/work/zero-employee/zero-employee/build/operator-client/installer-layout 

@@ -1,0 +1,23 @@
+**Created:** 2026-09-12 · **Last-updated:** 2026-09-12 · **Status:** FINDING
+
+# Independent review of the finite 407 signing runner v1
+
+Verdict: no concrete source blocker found in the complete final runner and outer invocation for this one signing attempt. Execution still belongs to the Principal after explicit admission; this review performed only source and inert hash reads. No signing, helper mode change, candidate execution, credentials read or installation occurred.
+
+Exact reviewed files and independently rechecked SHA256:
+
+- /tmp/zeo-runtime-407-signing-runner-20260912-v4.rb — e92de13e2c794091d452808ded874022b386353d0cc130ddb310d6ee61382bcc.
+- /tmp/zeo-runtime-407-signing-outer-invocation-20260912-v2.json — 67b46fe4efb2bc89204600f24a587ea70ef2b693ad39f06379dc37a48d51ec0c.
+- Fixed system interpreter /usr/bin/ruby — 4d57327e7abe67e1c3f84a0869f4239b3324a3d7ea20a70077450e688282fe4f.
+
+The unchanged signing packet b75ce40b17d2ffd8a38ae2dcd939b656e07a95d3b0f0c1b9e9f18cd62f50af3e and helper/source bindings remain governed by /tmp/zeo-runtime-407-signing-independent-review-20260912-v1.md, SHA256 97e2a12e685b0348c739bfd5100c978c6cf72314a8d29e0c58ed7280bca4240f. This follow-up closes the earlier unreviewed-supervisor-source limitation; it does not convert source review into observed behavior.
+
+The runner accepts no arguments and admits commands only from the exact SHA-pinned packet. Outer environment excludes Ruby startup/library injection and provider inputs. Inner Process.spawn uses direct argv, an explicit cleared environment, null stdin, close_others, and a newly created process group. The one monotonic 180-second budget covers the signer and three native readbacks. Both output streams are drained nonblockingly and clipped to 2MiB each; exceeding that bound records failure, not success. The leader is deliberately not reaped while streams remain. Timeout or interruption cleanup checks its group equals its still-owned PID, signals only that group, allows two seconds TERM grace, then KILL and at most three seconds stream draining and nonblocking reap. A missing process or an unreaped leader produces retained bounded outcome or refusal, never a substituted PID or broad process search. A live child that closes pipes early is still polled against the deadline.
+
+Inputs are opened nofollow/nonblocking, required regular/private/owned, read with an enforced 40,000,000-byte bound, and checked against exact digests and path-to-descriptor identities. The exact member index binds all nine runtime receiving files; helper provenance remains separate8b. The fresh signing root is exclusive. Intent is retained before the sole helper mode transition, and repeated invocation refuses an existing root. Immediate pre-invocation and post-success input pin checks remain present. The copied original script is hash checked before and after execution.
+
+All four native calls must finish with exit zero and no recorded error. Signed output and record are opened nofollow/nonblocking, bounded and required private regular files. Stable descriptor metadata, path-to-descriptor identity and hashes are checked before and after record/readback comparison. The exact record key set, source407, input/output paths and hashes, stable identifier, team, pinned certificate fingerprint and truthful unknown signer-script commit are checked. The independently captured designated requirement must equal the decoded record value, and native display must supply the expected identity, timestamp and hardened-runtime flags. A record alone cannot pass. Failure is HELD with automatic_retry false; failed output remains available for reconciliation.
+
+The actual complete native execution and cleanup behavior have not been tested by this reviewer; tooling reports a syntax-only check. The 180-second figure does not bound trusted regular-file preflight, hashing, log writes/fsync or the whole instrument wall clock. Checked private ancestors and descriptor identity are not openat confinement against a hostile same-UID namespace writer. The outer invocation expressly states these limits. Existing source-bound helper admission and fresh controller verification of its qualification receipt remain external prerequisites; the runner does not self-authorize from a receipt hash.
+
+Only the Principal may launch the exact outer invocation after admission and fresh pin checks, capturing exclusive outer stdout/stderr. Read the full actual result and retained native logs before claiming signing success. Neither this source verdict nor a future successful signature establishes notarization, Gatekeeper acceptance, runtime execution, MCP/service activation, a full installer release, or resolution of the separate Swift alias limitation.

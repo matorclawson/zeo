@@ -1,0 +1,11 @@
+**Created:** 2026-09-12 · **Last-updated:** 2026-09-12 · **Status:** FINDING
+
+Principal reviewed the complete original MCP supervisor, proposal, request data, source trace, both independent reviews and the outer cleanup correction. Independent review77d4aabc24403a17df60f643ef68a5800ab8e34589ae6b3ac0bc61c496f7d66d remains applicable to the unchanged installed Go process and three-method protocol boundary.
+
+The first attempt failed in the system Ruby prelude before the executor or Go runtime ran. Principal read the complete retained startup failure and owner finding, then the complete outer v2-to-v3 changes. The correction gives both trusted Ruby interpreter layers PATH=/usr/bin:/bin and adds explicit pins for their observed uname/rbconfig startup inputs. The actual Go child still has empty PATH, private HOME/TMPDIR/cwd, exactly initialize/tools/list/ping, and unchanged finite supervision. No client, launcher, corpus handler or daemon operation is added.
+
+Before admission, Principal independently rehashed and inspected the system inputs: Ruby4d57327e7abe67e1c3f84a0869f4239b3324a3d7ea20a70077450e688282fe4f root0555/134912B; uname e12b51fe01f02007b15dfd9ee72d273d553656fa75d2e2800e13ec7714c5d615 root0755/101264B; rbconfig eedb12cd66cbfcf07f9444273b3087ba44698ddbc5faad7e756bf120f357d1a4 root0644/15887B. The actual rbconfig architecture-selection statement invokes uname -m. No credentials or loader overrides are supplied.
+
+Principal admits ONE corrected attempt through executor /tmp/zeo-runtime-727-installed-mcp-witness-outer-executor-20260912-v3.rb SHA256 deb138e4700563314ee7485cca5dabcae97a41db2f754c13aced44e8459adb4b and packet /tmp/zeo-runtime-727-installed-mcp-witness-outer-20260912-v3.json SHA256 e2b3e5d4a782b232ce90416877e6f9ea11acbc55d162a0a0b8d1d01d46f23427. Its fresh-output refusal remains mandatory. This is an explicit RETRY after diagnosis and review, not an automatic retry, a new test suite, or live-client adoption. Complete result and logs must be read afterward. No outcome is claimed by this admission record.
+
+The worker usage limit prevented a further worker round; Principal independently reviewed the new worker-authored delta. The earlier independent product/supervisor review is preserved, not relabeled as review of later bytes.

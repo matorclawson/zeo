@@ -1,0 +1,9 @@
+app/Support/InstallerLayoutTests.swift:122:27: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+ 120 | }
+ 121 | func requireAliasIdentity(_ alias: Data, _ expected: URL, _ captured: FileIdentity) throws {
+ 122 |     guard let unmanaged = CFURLCreateBookmarkDataFromAliasRecord(nil, alias as CFData) else {
+     |                           `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+ 123 |         throw FixtureError(description: "Stored bytes are not a resolvable AliasRecord")
+ 124 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>

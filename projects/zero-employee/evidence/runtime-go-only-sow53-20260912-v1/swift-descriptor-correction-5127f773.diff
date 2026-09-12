@@ -1,0 +1,25 @@
+diff --git a/app/Support/InstallerLayoutTests.swift b/app/Support/InstallerLayoutTests.swift
+index 7bbfa8f..025e713 100644
+--- a/app/Support/InstallerLayoutTests.swift
++++ b/app/Support/InstallerLayoutTests.swift
+@@ -476,8 +476,19 @@ func measuredLegacyRecord(_ background: URL) throws -> Data {
+     let captured = try FileIdentity(background)
+     let canonical = background.resolvingSymlinksInPath().standardizedFileURL
+     let path = canonical.path
++    // Swift imports statfs as the structure name. The public descriptor-based
++    // fstatfs function avoids that collision and queries this opened target.
++    let descriptor = path.withCString { open($0, O_RDONLY | O_NOFOLLOW | O_CLOEXEC) }
++    try require(descriptor >= 0, "Legacy read-only metadata open refused errno=\(errno)")
++    defer { close(descriptor) }
++    var opened = stat()
++    try require(fstat(descriptor, &opened) == 0, "Legacy opened-file identity refused errno=\(errno)")
++    try require((opened.st_mode & mode_t(S_IFMT)) == mode_t(S_IFREG) && opened.st_dev >= 0,
++                "Legacy opened target is not a regular file with representable device identity")
++    try require(UInt64(opened.st_dev) == captured.volume && UInt64(opened.st_ino) == captured.inode,
++                "Legacy opened target differs from captured device or inode")
+     var filesystem = statfs()
+-    let status = path.withCString { Darwin.statfs($0, &filesystem) }
++    let status = fstatfs(descriptor, &filesystem)
+     try require(status == 0, "Legacy statfs refused errno=\(errno)")
+     func fixedCString<T>(_ value: inout T) throws -> String {
+         try withUnsafeBytes(of: &value) {

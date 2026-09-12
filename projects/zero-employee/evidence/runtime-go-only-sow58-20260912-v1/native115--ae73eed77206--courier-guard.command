@@ -1,0 +1,1 @@
+go test -count=1 -v -timeout=3m ./internal/nativecourier -run \^\(TestGeneratedGuardAllowsExactCallAndRefusesSecond\|TestGeneratedGuardRefusalCasesNeverConsumeClaim\|TestGeneratedGuardPayloadIsInertData\|TestGeneratedGuardSpecificationMutationRefused\|TestGeneratedGuardConcurrentClaimsAllowExactlyOne\|TestGeneratedGuardDoesNotOverwritePriorEvidence\)\$ 

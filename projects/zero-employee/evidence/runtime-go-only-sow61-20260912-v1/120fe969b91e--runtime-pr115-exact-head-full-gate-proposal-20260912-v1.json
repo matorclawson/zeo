@@ -1,0 +1,190 @@
+{
+  "schema": "zeo.principal-exact-head-full-gate-proposal/v1",
+  "state": "PREPARED_NOT_EXECUTED",
+  "source": "9cbe1904444e7d3e2f58da9c4d541af0f8a08829",
+  "base": "07238c919d865e40e75d1f55e5b308ebe81066f8",
+  "tree": "692cee7e0246b813b19f6f0befdadb0bae20b10e",
+  "installer_source_unchanged": "727ac7cb32e70bfea4220a7c90a38fa6f324ae2c",
+  "plan": "/tmp/runtime-go-only-full-gate-20260912-v32.json",
+  "plan_file_sha256": "6e7c3db9f0854af3dba126212fa62549af3fe2d45a877cfb16f5c8c76f2cedfd",
+  "plan_canonical_digest": null,
+  "request_id": null,
+  "source_bundle_sha256": null,
+  "qualification_script_sha256": "ab230a03221848447500a725b76dad9e70791ad95b85235fb80bbe2c4963050b",
+  "worktree": "/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-pr115-merge-head-20260912",
+  "policy_proposal": "/tmp/runtime-pr115-merge-localci-policy-proposal-20260912-v1.json",
+  "policy_sha256": "6d753c89eef305c74dfc918003b1ddf7e72c5aff085f6a8b684129aefd3fe33b",
+  "policy_prior": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/delivery-authority/policies/runtime-fdd-localci-20260912-v1.json",
+  "policy_prior_sha256": "24a194df80e060ca7953e3b4cf35abeefd923a7de8076b4ce696776ff40284b4",
+  "controller": "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/controller-fb92ed06-v1/zeo-controller",
+  "controller_sha256": "9217788a82ccc919eca098e20981fbef9b917b499a0a15e040c32fe5f7c78f0f",
+  "environment": {
+    "HOME": "/Users/rodbot",
+    "PATH": "/opt/homebrew/bin:/usr/bin:/bin:/usr/sbin:/sbin",
+    "LC_ALL": "C",
+    "TZ": "UTC"
+  },
+  "steps": [
+    {
+      "name": "fetch_exact_head_to_new_ref",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/rodbot/code/zeroemployeeorg/zero-employee",
+        "-c",
+        "credential.helper=",
+        "-c",
+        "credential.helper=!/opt/homebrew/bin/gh auth git-credential",
+        "fetch",
+        "--no-tags",
+        "https://github.com/rodriveracom/zero-employee.git",
+        "9cbe1904444e7d3e2f58da9c4d541af0f8a08829:refs/remotes/pr115-qualification-20260912/head"
+      ],
+      "additional_environment": {
+        "GH_CONFIG_DIR": "/Users/rodbot/.config/gh-principal",
+        "GIT_TERMINAL_PROMPT": "0"
+      },
+      "guard": "Ref absent before fetch, exactcommit/tree/twoparents match evidence; no force"
+    },
+    {
+      "name": "provision_new_detached_worktree",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/rodbot/code/zeroemployeeorg/zero-employee",
+        "worktree",
+        "add",
+        "--detach",
+        "/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-pr115-merge-head-20260912",
+        "9cbe1904444e7d3e2f58da9c4d541af0f8a08829"
+      ],
+      "guard": "Path absent, no change to existing727 worktree"
+    },
+    {
+      "name": "verify_checkout",
+      "argv": [
+        "/usr/bin/git",
+        "-C",
+        "/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-pr115-merge-head-20260912",
+        "status",
+        "--porcelain",
+        "--untracked-files=all"
+      ],
+      "guard": "Empty status; exactHEAD9cbe/tree692; no tracked Python; origin recognized; base ancestor; index flags ordinary"
+    },
+    {
+      "name": "install_plan",
+      "argv": [
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/controller-fb92ed06-v1/zeo-controller",
+        "ci",
+        "local",
+        "install",
+        "--runtime-root",
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911",
+        "--file",
+        "/tmp/runtime-go-only-full-gate-20260912-v32.json"
+      ],
+      "guard": "Root admission and venue free; capture actualcanonical digest"
+    },
+    {
+      "name": "prepare_exact_head",
+      "argv": [
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/controller-fb92ed06-v1/zeo-controller",
+        "ci",
+        "local",
+        "prepare",
+        "--runtime-root",
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911",
+        "--plan",
+        "runtime-go-only-full-gate-20260912-v32",
+        "--head",
+        "9cbe1904444e7d3e2f58da9c4d541af0f8a08829",
+        "--base",
+        "07238c919d865e40e75d1f55e5b308ebe81066f8",
+        "--generation",
+        "full-pr115-merge-v32"
+      ],
+      "guard": "Capture request/sourcebundle from actual output; never synthesize receipt"
+    },
+    {
+      "name": "run",
+      "argv": [
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/controller-fb92ed06-v1/zeo-controller",
+        "ci",
+        "local",
+        "run",
+        "--runtime-root",
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911",
+        "--id",
+        null
+      ],
+      "guard": "Fill exact newly prepared ID; one execution; bounded existing1800s venue"
+    },
+    {
+      "name": "verify_receipt",
+      "argv": [
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/controller-fb92ed06-v1/zeo-controller",
+        "ci",
+        "local",
+        "receipt",
+        "--runtime-root",
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911",
+        "--id",
+        null
+      ],
+      "guard": "Trusted actualPASSED signature/exacthead/plan plus complete log read"
+    },
+    {
+      "name": "install_narrow_policy_binding",
+      "argv": [
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/controller-fb92ed06-v1/zeo-controller",
+        "delivery",
+        "policy",
+        "install",
+        "--runtime-root",
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911",
+        "--file",
+        "/tmp/runtime-pr115-merge-localci-policy-proposal-20260912-v1.json"
+      ],
+      "guard": "Separate Principal review of bindingproposal; existing App identity and grants unchanged"
+    },
+    {
+      "name": "publish_app_check",
+      "argv": [
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911/controller-fb92ed06-v1/zeo-controller",
+        "ci",
+        "local",
+        "publish",
+        "--runtime-root",
+        "/Users/rodbot/.local/share/zeo/go-only-migration-20260911",
+        "--plan",
+        "runtime-pr115-merge-localci-20260912-v1",
+        "--id",
+        null
+      ],
+      "guard": "Only verified new request; --plan here is DELIVERY POLICY ID, not CI plan. App4796237 check scope only; no branchpush/merge"
+    },
+    {
+      "name": "readback_app_check",
+      "argv": [
+        "/opt/homebrew/bin/gh",
+        "api",
+        "--hostname",
+        "github.com",
+        "repos/rodriveracom/zero-employee/commits/9cbe1904444e7d3e2f58da9c4d541af0f8a08829/check-runs?check_name=ci%2Fzeo%2Fruntime"
+      ],
+      "additional_environment": {
+        "GH_CONFIG_DIR": "/Users/rodbot/.config/gh-principal"
+      },
+      "guard": "ExactApp4796237/head/checkname/success/durable signedreceipt digest; actualPR stillsamehead/approved; parentnormalmerge separate"
+    }
+  ],
+  "exclusions": [
+    "No receipt replay from727",
+    "No installer/artifact relabeling or new signing",
+    "No changes to stable727WT",
+    "No branch push or merge",
+    "No new credential/grants/CI architecture",
+    "No source execution on host"
+  ]
+}

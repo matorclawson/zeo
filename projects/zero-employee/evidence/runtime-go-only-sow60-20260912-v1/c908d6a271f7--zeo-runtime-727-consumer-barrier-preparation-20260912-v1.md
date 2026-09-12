@@ -1,0 +1,11 @@
+**Created:** 2026-09-12 · **Last-updated:** 2026-09-12 · **Status:** HELD
+
+# Consumer barrier preparation for the installed727 launcher plan
+
+Created 2026-09-12T21:45:05Z; PREPARATION ONLY. Consumer barrier status: NOT_ESTABLISHED. No consumer has been stopped, paused, restarted or declared quiescent by this record. No launcher/MCP configuration was changed. This record is not execution authority.
+
+Principal reports existing Python MCP children across multiple Codex parent sessions, based on orientation's read-only display census. The durable census input and exact owner inventory are still being located; exact counts are not asserted here. The existing zeo and sow-lint user launchers still point to the reviewed uv-managed installation. Changing them does not replace already-running MCP processes. A live-session coordination step is needed with the operator who owns those sessions: preserve ongoing work, identify which clients must pause, prevent respawn for the agreed change window, and establish when consumers may resume after both launcher entries are complete or recovered. No broad kill or automatic client shutdown is authorized by this preparation.
+
+The pending read-only product launchers plan will name this file as quiescence-reference solely to make the missing barrier explicit in the reviewable plan. Source727 accepts that field as a nonempty reference string; it does not read this document, establish a barrier, stop consumers or grant authority. There is deliberately no --consumers-quiesced acknowledgement and no apply/recover command in the plan-generation packet.
+
+A later consumer coordination record must establish the real barrier and bind the reviewed canonical plan, current owner inventory and resumption conditions before separately admitted apply/recovery. If launcher preimages or the installed pin drift, the product must refuse or a fresh plan must be prepared. The two directory entries are not changed atomically as a pair; consumers must remain paused through completion or forward recovery. Existing fixed configuration references and user-session lifetime are separate from the launcher mechanism. No additional signing key or VM is a prerequisite for this read-only plan.

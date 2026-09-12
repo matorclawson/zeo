@@ -1,7 +1,13 @@
 # RUNBOOK — SESSION LIVENESS (canonical, all five boot roles route here)
 
-**Created:** 2026-09-01 (C4, watchdog-t0-orgchart-stage-a) — **Status:** ACTIVE — the single
+**Created:** 2026-09-01 · **Last-updated:** 2026-09-12 · **Status:** ACTIVE — the single
 canonical liveness runbook every boot document points to instead of each carrying its own copy.
+
+> **Go command fold, 2026-09-12:** CLAUDE.md Rev 17 diagnostic/no-authority
+> semantics retained. Current examples and source pointers now name the Go runtime;
+> the archived C4 support code and replacement evidence are recorded in
+> `tools/corpus-verify/org-support-python-retirement-stage-b-20260912-v1.md`.
+> This update does not activate a standing service or retire the interim poll loop.
 
 > **What this file is for.** Every arriving actor — Principal, Master, Sparring, Steward, or an
 > executing Subagent/Stream — needs one answer to "how do I prove I'm alive and reachable, and
@@ -12,19 +18,20 @@ canonical liveness runbook every boot document points to instead of each carryin
 
 ## 0. The state of the mechanism today — read this before anything else
 
-`tools/seat-watchdog/` (T0 core, checkpoint C2) implements the sweep/reconciliation engine, the
+Runtime-owned Go `internal/orgwatchdog` implements the sweep/reconciliation engine, the
 typed `StatusProbe`/`StatusReceipt` contract, the 10-minute receipt SLA with the busy exemption,
-and the `zeo watch ensure|status|doctor|retire` command surface — **but only in dry-run**.
-Verified against the code, not asserted from memory: `cli.py`'s `doctor` subcommand refuses
-without `--observation-file` because there is "no live launchd introspection wired yet," and
-`sweep`/`plist` refuse outright without `--dry-run` because "no live runtime injection" and "no
-live launchd load" exist in this checkpoint. There has been no real `launchd` load, no real
-restart-recovery cycle, no real `gh` `AUTH_REQUIRED` observed live, and no plist installed on any
-host.
+and the `zeo org-tools watchdog ensure|status|doctor|retire` command surface —
+**a fixture-driven diagnostic model, not a live supervisor**. `doctor` requires
+`--observation-file`; `status` accepts that fixture and otherwise reports from an
+empty observation, never a live launchd probe. `sweep` and `plist` refuse without
+`--dry-run`. `ensure` and `retire` return modeled results without loading or retiring
+a host service. A dry-run `plist --out PATH` can write the explicitly requested
+private output file but does not load it. The Go port's qualification proves none
+of a real standing watchdog launchd load, restart-recovery cycle or installed plist.
 
-**This means: there is no standing LaunchAgent today.** The mechanism exists and is tested
-end-to-end against typed fixtures — see `tools/seat-watchdog/test_watchdog.py` (33 test
-functions) — but "the code exists and passes its own tests" is not "the service is running and
+**This means: this command does not establish a standing LaunchAgent.** The model
+has 35 named controls in `zeo org-tools watchdog selftest`, plus runtime-owned Go
+package tests, but "the code exists and passes its own tests" is not "the service is running and
 survives a logout," and this runbook will not blur that line. SOW-01 §6 is explicit that a check
 proving a file exists while the claim asserts survival-through-logout is the banned middle
 ground, and file 25 §9's acceptance floor requires a real `launchd` gate plus a restart test
@@ -64,24 +71,32 @@ for the seat's own liveness duty.
 
 ### 1.2 What the watchdog module already knows how to check (dry-run today, live later)
 
-Once the standing service exists, the same shape of check applies without a person running a
-loop: `zeo watch status --seat <qualified-seat> --instance <instance-id> --json` reports whether
-the plist exists, the service is loaded, the process is running, the inbox poll is current and
-the heartbeat is recent — five separate fields, because "installed" alone does not satisfy the
-gate (`tools/seat-watchdog/service_doctor.py`; SOW-01 §5.5, probes 11 and 28). `zeo watch doctor`
-reports and can repair safe drift. **Today, both subcommands only evaluate a supplied
-`--observation-file` fixture** — they do not yet introspect a real `launchd` job, because none is
-installed. When the real gate lands, this section is the one place that changes; no boot document
-needs a second edit.
+Use an explicit absolute `ZEO` path to the qualified Go artifact admitted for the
+execution venue; the org Makefile records its digest/source requirements. These
+examples do not grant host execution or provider authority:
+
+```bash
+: "${ZEO:?Set the explicit absolute admitted Go runtime path}"
+"$ZEO" org-tools watchdog status --seat "<qualified-seat>" \
+  --instance "<instance-id>" --observation-file observation.json --json
+"$ZEO" org-tools watchdog doctor --observation-file observation.json --json
+```
+
+The supplied observations distinguish plist presence, loaded service, running
+process, inbox freshness and heartbeat freshness; "installed" alone cannot prove
+the gate (SOW-01 §5.5, probes 11 and 28). `doctor --repair` models safe repair
+results but performs no live repair. The actual Go implementation is
+`internal/orgwatchdog/doctor.go`; neither command introspects launchd. A future
+real observation adapter requires its own qualification before this section changes.
 
 ## 2. What a StatusReceipt is, and what it proves
 
-`tools/seat-watchdog/watchdog.py` defines the typed contract. A `StatusProbe` goes out when a
+`internal/orgwatchdog/watchdog.go` in the runtime defines the typed contract. A `StatusProbe` goes out when a
 seat is due (60 minutes since the last qualifying event, or two due causes coalesced into one
 probe — never two separate probes for one seat). A `StatusReceipt` answers it, and is accepted
 only if every typed field is present — an `AVAILABLE`/`BUSY`/`BLOCKED` state, evidence, and (for
 `BLOCKED`) a blocker owner and a next-wake commitment. A receipt that omits a required field is
-refused, not guessed into (probe 13, probe 22 — this is why `ollama_parse.py` exists only to
+refused, not guessed into (probe 13, probe 22 — this is why the Go parser in `internal/orgwatchdog/support.go` exists only to
 parse free text into typed fields and refuses rather than invents one it cannot fill).
 
 A `NO_MATERIAL_CHANGE` receipt is valid and healthy — it says "I checked, nothing changed" — and
@@ -112,7 +127,7 @@ only one of these a compact board label may call "last active."** A heartbeat is
 act, and no boot document or dashboard should present one as though it were.
 
 `last_inbox_read_at` advances only after a complete, successful provider scan
-(`tools/seat-watchdog/inbox_scan.py`). A provider or credential failure renders inbox health
+(`internal/orgwatchdog/support.go` in the runtime). A provider or credential failure renders inbox health
 `AUTH_REQUIRED` (or `UNKNOWN` for other failures), leaves the cursor exactly where it was, and
 adds a finding — it can never claim the inbox was read (probe 29, probe 49). This is exactly the
 busy-exemption logic applied to reading, not just to answering: a failure to check is recorded
@@ -120,7 +135,7 @@ honestly, never rendered as if the check had happened and come back clean.
 
 ## 5. Presence: what silence means, and what heartbeat authorizes (both, precisely)
 
-`tools/seat-registry/presence.py` (C3) projects five public states plus the two fail-closed
+Runtime-owned `internal/orgseatregistry/presence.go` projects five public states plus the two fail-closed
 outcomes: `VACANT`, `OCCUPIED-ACTIVE`, `OCCUPIED-QUIET`, `OCCUPIED-UNRESPONSIVE`,
 `RELEASED-AWAITING-SUCCESSOR`, and `AMBIGUOUS`/`UNKNOWN` on refusal.
 
@@ -133,36 +148,43 @@ occupied.
 **A heartbeat grants no authority, ever.** `PONG`, `NO_MATERIAL_CHANGE`, and every field this
 runbook describes are diagnostic. They render and they refuse; none of them can approve, merge,
 grant a lease, release a seat, re-seat an occupant, or accept an Operator decision (SOW-01 probe
-14, probe 47; `resolve_membership.py`'s docstring states directly that it has "NO verb that grants
-a lease, allocates a handle, accepts an event, releases, re-seats, merges, or mutates any
-repository"). The presence projection is **navigation** — it tells a reader where to look — **not
+14, probe 47; the Go registry CLI exposes only `status`, `render`, `orgchart` and
+`selftest`, with no authority mutation verb). The presence projection is **navigation** — it tells a reader where to look — **not
 evidence of authority**, and it grants nothing downstream. Every remote observation it folds is
 labeled `LEGACY_UNLEASED` for exactly this reason: so no consumer mistakes a rendered row for a
 lease grant.
 
 ## 6. Presence lookup — where to look, and what it's for
 
-`python3 tools/seat-registry/render_orgchart.py` prints the current best-effort chart from org
-issue #182 (the append-only journal `roles/ORG-CHART.md` describes). `resolve_membership.py`
-gives the fail-closed strict view — exit 0 clean, exit 2 governed refusal (`AMBIGUOUS`,
-`AUTH_REQUIRED`, `UNKNOWN`) with typed JSON still on stdout, exit 1 only for an internal defect
-with stdout left empty. `presence.py` writes the local, disposable, gitignored
-`.zeo/orgchart-presence.md` and `.zeo/orgchart-presence.json` views. None of the three is a
-place to claim, release, or re-seat anything — that happens on org issue #182 itself, per
-`roles/ORG-CHART.md`.
+`"$ZEO" org-tools registry orgchart` prints the best-effort chart from org issue
+#182 (the append-only journal `roles/ORG-CHART.md` describes). The strict view is
+`"$ZEO" org-tools registry status --seat "<Seat>" --project "<project>"`:
+exit 0 for a clean result and exit 2 for a governed refusal (`AMBIGUOUS`,
+`AUTH_REQUIRED`, `UNKNOWN`), with typed JSON still on stdout. Input/internal
+errors return 1 with a diagnostic, not a fabricated clean view.
+
+`"$ZEO" org-tools registry render --seat "<Seat>" --project "<project>"`
+writes local, disposable `.zeo/orgchart-presence.md` and
+`.zeo/orgchart-presence.json`; `--no-write` suppresses those files and
+`--out-dir DIR` chooses a different view directory. With `--from-file comments.json`,
+`render` also requires `--clocks-file clocks.json`; that selects explicit fixture
+inputs without a provider read. `orgchart` and `status` accept `--from-file` too.
+Without it, the registry reads the existing provider journal; absent credentials
+cannot establish a successful observation. No command claims, releases or re-seats
+anything — that remains an explicit event on org issue #182.
 
 ## 7. The no-authority boundary, stated once more because it is the whole point
 
-Nothing in this runbook, in `tools/seat-watchdog/`, or in `tools/seat-registry/` can grant,
+Nothing in this runbook's Go watchdog or registry commands can grant,
 release, re-seat, merge, or mutate a work repository, accept an Operator decision, or expand a
 seat's scope. Every module cited above is diagnostic by construction and is tested to stay that
-way (`tools/seat-watchdog/test_watchdog.py` probe 34/35 coverage; `resolve_membership.py`'s
-Stage A probe 16 contract). If a future edit to any of these modules adds a verb that grants,
+way (runtime-owned watchdog selftest authority controls and registry fixture tests
+retain the original Stage A probe 16 contract). If a future edit to any of these modules adds a verb that grants,
 approves, or mutates, that edit breaks this packet's acceptance and must not land under this SOW.
 
 ## 8. When this runbook changes
 
 This file changes when: (a) a real `launchd` load and restart-recovery cycle are demonstrated in
 evidence (SOW-01 §6), at which point §0 and §1.1's "today" framing update together, in one place;
-or (b) the probe/receipt contract itself changes upstream in `tools/seat-watchdog/`. It does not
+or (b) the probe/receipt contract itself changes upstream in the Go runtime. It does not
 change per boot-document resync — that is the point of routing five docs to one file.
