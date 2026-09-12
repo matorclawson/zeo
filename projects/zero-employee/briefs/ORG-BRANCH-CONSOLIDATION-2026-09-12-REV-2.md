@@ -1,0 +1,15 @@
+**Created:** 2026-09-12 · **Last-updated:** 2026-09-12 · **Status:** FINDING — one historical metadata repair prepared for Principal integration
+
+# Consolidation correction after the actual Go gate
+
+This additive correction supersedes only the active-tree disposition of one path in [Rev1](ORG-BRANCH-CONSOLIDATION-2026-09-12-REV-1.md) and its [ledger](ORG-BRANCH-CONSOLIDATION-2026-09-12-REV-1.json). All other provenance and branch decisions remain unchanged. Rev1 is preserved as the report of the original local merge, not silently rewritten after qualification.
+
+The Principal's qualified Go commit lint over the 172 actual imported/new paths returned 43 PASS, 128 SKIP, and one FAIL. Receipt `/tmp/org-branch-consolidation-root-lint-20260912-v1.json` identifies `ruling/SPARRING-RECOVERY-NOTE-SOVEREIGNAGENTRESOURCES-2026-09-10.md`: frontmatter YAML line4 reports mapping values not allowed. Source inspection confirms the unquoted `project` scalar embeds a colon followed by a space. The parse failure occurs before the grader can interpret the record; it does not establish a defect in the historical body or its claims.
+
+The original source is commit `869ee8e50adbbde154a4052ffb7b016555a64eb3`, blob `780418bde07f82745170166f6da65827fd93cc9d`, mode100644. It is preserved through merge `6ac5ec2707732300fbbdffa6ec92712770aadf37` and its original Sparring parent. The Principal will omit this malformed original path from the resulting active tree. No original commit or blob is removed or rewritten.
+
+The replacement is [SPARRING-RECOVERY-NOTE-SOVEREIGNAGENTRESOURCES-2026-09-10-REV-2.md](../../../ruling/SPARRING-RECOVERY-NOTE-SOVEREIGNAGENTRESOURCES-2026-09-10-REV-2.md). Its only YAML change is quoting the full existing `project` value. Original `created` and `updated` dates remain 2026-09-10 and status remains CLOSEOUT. An explicitly dated September12 correction note records provenance before the complete original body; every byte after the original closing frontmatter delimiter is retained unchanged as the replacement suffix. No historical claim, observation, command, attestation, or signature is updated to the present.
+
+The admitted finite Go controller lint returned exit0 for both new files: zero failures, zero ungradeable records, two SKIP. The replacement parses as `genre: recovery-note`, which has no grader; its explicit `genre-unknown` warning is preserved rather than changing the historical genre to manufacture a PASS. Three existing role doctrine-header warnings remain. The original body is 5,882 bytes and is an exact suffix of the replacement. Original SHA256 is `08afb097d8e89a2bb6d88fb28da7f35a37afcc2a3f3c552f69d61c2c82a51f90`; replacement SHA256 is `ca8f9c6d518e28adbc1007a3904e86d2ffc348cb3459218ce4580f9ce016b872`.
+
+The child leaves the consumed original file untouched. The Principal owns the staged omission after reviewing this new revision and must rerun the complete qualified gate against the final combined index. Successful parsing of the recovery note is the narrow repair claim, not evidence that historical observations were re-executed or reapproved.
