@@ -61,6 +61,7 @@ type appendixSpec struct {
 	NewObjects            []expectedObject `json:"new_objects"`
 	OrgRefs               []pinnedRef      `json:"org_refs"`
 	OrgInputRef           pinnedRef        `json:"org_input_ref"`
+	OrgProvenanceSHA256   string           `json:"org_provenance_sha256"`
 	OrgFiles              []orgFile        `json:"org_files"`
 	OrgOutputRef          string           `json:"org_output_ref"`
 	InformationRef        string           `json:"information_ref"`
@@ -78,6 +79,7 @@ type appendixManifest struct {
 	OrgFiles               []orgFile        `json:"org_original_files"`
 	OrgInputRef            pinnedRef        `json:"org_input_ref"`
 	OrgOriginalRefs        []pinnedRef      `json:"org_original_refs"`
+	OrgProvenanceSHA256    string           `json:"org_provenance_sha256"`
 	OrgSnapshot            pinnedRef        `json:"org_snapshot"`
 	Information            pinnedRef        `json:"information"`
 	OutputObjects          []expectedObject `json:"output_objects"`
@@ -129,7 +131,7 @@ func validRefName(ref string) bool {
 	return strings.HasPrefix(ref, "refs/heads/") && !strings.ContainsAny(ref, " \t\r\n~^:?*[\\") && !strings.Contains(ref, "..") && !strings.Contains(ref, "@{") && !strings.HasSuffix(ref, "/") && !strings.HasSuffix(ref, ".")
 }
 func validateAppendixSpec(s appendixSpec) error {
-	if s.Schema != "zeo.archive-appendix-spec/v1" || !validHex(s.SelectionSHA256, 64) || !validHex(s.InventorySHA256, 64) || !validHex(s.AcceptedMappingSHA256, 64) || !validHex(s.DisclosureSHA256, 64) {
+	if s.Schema != "zeo.archive-appendix-spec/v1" || !validHex(s.SelectionSHA256, 64) || !validHex(s.InventorySHA256, 64) || !validHex(s.AcceptedMappingSHA256, 64) || !validHex(s.DisclosureSHA256, 64) || !validHex(s.OrgProvenanceSHA256, 64) {
 		return errors.New("appendix input bindings incomplete")
 	}
 	if len(s.AcceptedRefs) == 0 || s.AcceptedObjects < 1 || s.AcceptedObjects > maxAppendixObjects || len(s.RuntimeRefs) == 0 || len(s.RuntimeRefs) > 32 || len(s.OrgFiles) == 0 || len(s.OrgFiles) > 64 || len(s.OrgRefs) == 0 {

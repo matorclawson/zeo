@@ -327,9 +327,11 @@ func computeAppendix(runtimeSource, acceptedSource, orgSource *source, s appendi
 	m := appendixManifest{Schema: "zeo.archive-appendix-manifest/v1", SpecSHA256: specPin, InstrumentSHA256: toolPin, AcceptedMappingSHA256: s.AcceptedMappingSHA256, AcceptedMappingObjects: len(accepted.Objects), AcceptedRefs: s.AcceptedRefs, RuntimeRefs: refs, NewMappings: newMappings, OrgFiles: orgFiles, OrgSnapshot: pinnedRef{Name: s.OrgOutputRef, OID: orgTip}, DisclosureSHA256: s.DisclosureSHA256}
 	m.OrgInputRef = s.OrgInputRef
 	m.OrgOriginalRefs = s.OrgRefs
+	m.OrgProvenanceSHA256 = s.OrgProvenanceSHA256
 	information := map[string]any{"schema": "zeo.archive-appendix-information/v1", "spec_sha256": specPin, "instrument_sha256": toolPin, "accepted_mapping_sha256": s.AcceptedMappingSHA256, "accepted_mapping_objects": len(accepted.Objects), "accepted_refs": s.AcceptedRefs, "runtime_refs": refs, "new_mappings": newMappings, "org_original_files": orgFiles, "org_snapshot": m.OrgSnapshot, "disclosure_sha256": s.DisclosureSHA256}
 	information["org_input_ref"] = s.OrgInputRef
 	information["org_original_refs"] = s.OrgRefs
+	information["org_provenance_sha256"] = s.OrgProvenanceSHA256
 	info := map[string][]byte{"APPENDIX.json": canonicalJSON(information), "README.md": []byte("# Additive historical appendix\n\nOriginal accepted history and landing refs are unchanged. Runtime mappings extend their pinned original-to-filtered map. The org evidence branch is a path-scoped orphan snapshot, not a full org history export. Original org provenance was independently verified before specification admission; this instrument verifies only the exact synthetic input and its original blob identities. Original signatures and full org histories remain reconstructable only from separately restricted original custody. No archived program is authorized for execution.\n")}
 	infoTip, err := snapshotCommit(info, nil, "Add independently reviewed historical appendix information\n", payload)
 	if err != nil {

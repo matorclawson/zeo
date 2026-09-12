@@ -133,6 +133,7 @@ func makeAppendixFixture(t *testing.T) appendixFixture {
 	}
 	sort.Slice(newObjects, func(i, j int) bool { return newObjects[i].OID < newObjects[j].OID })
 	s := appendixSpec{Schema: "zeo.archive-appendix-spec/v1", SelectionSHA256: strings.Repeat("1", 64), InventorySHA256: strings.Repeat("2", 64), AcceptedMappingSHA256: digest(manifestBytes(tx.Manifest)), AcceptedRefs: []pinnedRef{{"refs/heads/archive-info", landing}, {base.spec.SourceRef, tx.Manifest.Refs[0].Filtered}}, AcceptedObjects: 11, RuntimeBase: pinnedRef{base.spec.SourceRef, base.head}, RuntimeRefs: runtimeRefs, RuntimeObjects: map[string]int{"blob": 4, "tree": 2, "commit": 7}, NewObjects: newObjects, OrgRefs: []pinnedRef{{"refs/heads/original-org", strings.Repeat("b", 40)}}, OrgInputRef: inputRef, OrgFiles: orgFiles, OrgOutputRef: "refs/heads/appendix-org", InformationRef: "refs/heads/appendix-info", DisclosureSHA256: digest([]byte("Independent synthetic source-specific disclosure review includes inert binary and archive.\n"))}
+	s.OrgProvenanceSHA256 = digest([]byte("Independent original org provenance fixture.\n"))
 	return appendixFixture{base, tx.Manifest, s, src, fixtureSource(t, priorPath), fixtureSource(t, orgPath), left, right, head, landing, files}
 }
 func computeAppendixFixture(f appendixFixture) (appendixResult, error) {
@@ -306,12 +307,13 @@ func TestAppendixCLIReviewAndPlanBindingsPrecedeAllExportEffects(t *testing.T) {
 	root := f.base.root
 	disclosure := filepath.Join(root, "disclosure.md")
 	review := []byte("Independent synthetic source-specific disclosure review includes inert binary and archive.\n")
-	for name, body := range map[string][]byte{"mapping.json": manifestBytes(f.accepted), "spec.json": canonicalJSON(f.spec), "disclosure.md": review} {
+	for name, body := range map[string][]byte{"mapping.json": manifestBytes(f.accepted), "spec.json": canonicalJSON(f.spec), "disclosure.md": review, "provenance.json": []byte("Independent original org provenance fixture.\n")} {
 		if err := os.WriteFile(filepath.Join(root, name), body, 0600); err != nil {
 			t.Fatal(err)
 		}
 	}
 	common := []string{"--runtime", f.runtime.path, "--accepted", f.prior.path, "--org", f.org.path, "--accepted-mapping", filepath.Join(root, "mapping.json"), "--spec", filepath.Join(root, "spec.json"), "--spec-sha256", digest(canonicalJSON(f.spec)), "--disclosure", disclosure}
+	common = append(common, "--org-provenance", filepath.Join(root, "provenance.json"))
 	planPath := filepath.Join(root, "prepared.json")
 	args := append([]string{"plan"}, common...)
 	args = append(args, "--output", planPath)
@@ -337,6 +339,18 @@ func TestAppendixCLIReviewAndPlanBindingsPrecedeAllExportEffects(t *testing.T) {
 		t.Fatal("plan refusal wrote export")
 	}
 	exportArgs[len(exportArgs)-1] = digest(plan)
+	if err := os.WriteFile(filepath.Join(root, "provenance.json"), []byte("changed original provenance"), 0600); err != nil {
+		t.Fatal(err)
+	}
+	if runAppendix(exportArgs, &out, &errOut) == 0 {
+		t.Fatal("changed original provenance accepted")
+	}
+	if _, err := os.Lstat(output); !os.IsNotExist(err) {
+		t.Fatal("provenance refusal wrote export")
+	}
+	if err := os.WriteFile(filepath.Join(root, "provenance.json"), []byte("Independent original org provenance fixture.\n"), 0600); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.Remove(disclosure); err != nil {
 		t.Fatal(err)
 	}

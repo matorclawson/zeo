@@ -117,7 +117,7 @@ func exportAppendix(ctx context.Context, inputs []*source, output string, result
 func runAppendix(args []string, out, errOut io.Writer) int {
 	fail := func(err error) int { fmt.Fprintln(errOut, err); return 1 }
 	if len(args) == 1 && (args[0] == "help" || args[0] == "--help") {
-		fmt.Fprintln(out, "archive-appendix plan|export --runtime ABS_BARE --accepted ABS_BARE --org ABS_BARE --accepted-mapping ABS_JSON --spec ABS_JSON --spec-sha256 HEX --disclosure ABS_REVIEW --output ABS_NEW_PATH [--plan-sha256 HEX]")
+		fmt.Fprintln(out, "archive-appendix plan|export --runtime ABS_BARE --accepted ABS_BARE --org ABS_BARE --org-provenance ABS_JSON --accepted-mapping ABS_JSON --spec ABS_JSON --spec-sha256 HEX --disclosure ABS_REVIEW --output ABS_NEW_PATH [--plan-sha256 HEX]")
 		return 0
 	}
 	if len(args) == 0 || (args[0] != "plan" && args[0] != "export") {
@@ -128,6 +128,7 @@ func runAppendix(args []string, out, errOut io.Writer) int {
 	runtimePath := f.String("runtime", "", "")
 	acceptedPath := f.String("accepted", "", "")
 	orgPath := f.String("org", "", "")
+	provenancePath := f.String("org-provenance", "", "")
 	mapPath := f.String("accepted-mapping", "", "")
 	specPath := f.String("spec", "", "")
 	specPin := f.String("spec-sha256", "", "")
@@ -137,12 +138,12 @@ func runAppendix(args []string, out, errOut io.Writer) int {
 	if f.Parse(args[1:]) != nil || f.NArg() != 0 {
 		return fail(errors.New("invalid appendix arguments"))
 	}
-	for _, p := range []string{*runtimePath, *acceptedPath, *orgPath, *mapPath, *specPath, *disclosurePath, *output} {
+	for _, p := range []string{*runtimePath, *acceptedPath, *orgPath, *provenancePath, *mapPath, *specPath, *disclosurePath, *output} {
 		if !absoluteClean(p) {
 			return fail(errors.New("absolute canonical paths required"))
 		}
 	}
-	for _, p := range []string{*runtimePath, *acceptedPath, *orgPath, *mapPath, *specPath, *disclosurePath} {
+	for _, p := range []string{*runtimePath, *acceptedPath, *orgPath, *provenancePath, *mapPath, *specPath, *disclosurePath} {
 		if !separatePaths(p, *output) {
 			return fail(errors.New("output overlaps input"))
 		}
@@ -166,6 +167,9 @@ func runAppendix(args []string, out, errOut io.Writer) int {
 	var accepted manifest
 	if err := readPinnedJSON(*mapPath, spec.AcceptedMappingSHA256, &accepted); err != nil {
 		return fail(err)
+	}
+	if err := readPinnedEvidence(*provenancePath, spec.OrgProvenanceSHA256); err != nil {
+		return fail(errors.New("original org provenance binding unavailable or changed"))
 	}
 	// The caller's reviewed specification pins the exact separate source-specific
 	// disclosure review. A filename, an old privacy pass or provider data cannot
@@ -219,4 +223,16 @@ func runAppendix(args []string, out, errOut io.Writer) int {
 	}
 	fmt.Fprintln(out, "manifest_sha256="+digest(plan))
 	return 0
+}
+
+func readPinnedEvidence(path, pin string) error {
+	st, err := os.Lstat(path)
+	if err != nil || !st.Mode().IsRegular() || st.Size() > 8<<20 || !noSymlinkPath(path) {
+		return errors.New("evidence unavailable")
+	}
+	b, err := os.ReadFile(path)
+	if err != nil || digest(b) != pin {
+		return errors.New("evidence digest mismatch")
+	}
+	return nil
 }
