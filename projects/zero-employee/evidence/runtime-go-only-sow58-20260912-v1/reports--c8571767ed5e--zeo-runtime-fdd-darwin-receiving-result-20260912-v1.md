@@ -1,0 +1,9 @@
+**Created:** 2026-09-12 | **Last-updated:** 2026-09-12 | **Status:** FINDING
+
+One admitted fdd receiving completed20:11:12Z. Fresh trustedcontroller receipt f357 verifiedPASSED before effects; exact outereffb1/runnerb811/receiverce70 pins and absentdestination checked. PID50607 exited0; preflight50617, transfer50648, receiver50683 all exited0 without error/timeout/truncation. Complete result/memberindex and every textual stream read. Binary archive stdout fully consumed by strict receiver, not printed. Every23regularoutput rehashed independently againstindex, mode0600/currentUID/size/nonsymlink verified; solealias sow-lint->zeo inspected. All6childstreamhashes independently recomputed; child/outerstderr empty.
+
+ROOT/runtime-fdd-darwin-package-receiving-20260912-v1/result-v1.json SHAb10dd05ab9949abf87b16df331e1642a27cf2a7754e4ef99f17593218da2e4fc.
+Memberindex received-member-index-v1.json SHAbf6ff3237a66abe2d7b1fe3f07e4ffd1a3eca82ec215e90e1b229b200513ceee.
+Archive56474903B SHAca9531fb7bb564e04e3972d3cfd3e9c6ac8166cce9825ccc20d44de037faa4c1; expanded100986880B; exact26members. Manifest9de81e3bc4b3c1057d3c69dd50f385bcce4f9c0279278529a27eb13ad3434d74. Nine sourcefdd binaries+metadata, identity/docs and solealias accepted. No candidate/helper invocation or chmod, signing, package, notarization, install or activation. Qualified helper remains0600 and needs separate admission before execution.
+
+Independent allfile evidence index /tmp/zeo-runtime-fdd-darwin-receiving-readback-index-20260912-v1.json SHA1076b999db47819c366bcb5d01459caa5947b35e076da4b2423218d611e6bdac. Root may read every complete file/log there. Previous195/407 proof and refusal/supersession records preserved unchanged. This read does not advance any CI plan or publication request, and sourcefree receiving alone does not close G20. Prepare next finite allnine signing/presubmit packet only; final notary/suffix belongs session_migration.
