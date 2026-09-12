@@ -1,0 +1,33 @@
+---
+created: "2026-09-12"
+genre: sow
+lifecycle: RECON
+"n": 40
+project: zero-employee
+requested_by: operator
+schema_rev: 17
+sow: runtime-go-only
+sow_repo: rodriveracom/org-zeroemployeeorg
+status: FINDING
+supersedes: runtime-go-only-SOW-39-record-archive-fixture-qualification-and.md
+updated: "2026-09-12"
+work_repo: rodriveracom/zero-employee
+---
+
+**Created:** 2026-09-12 · **Last-updated:** 2026-09-12 · **Status:** FINDING — principal-account archive custody completed
+
+The Operator-directed Python archive is now published, independently retrieved and archived at https://github.com/profrod-principal/zero-employee-python-archive, repositoryID1366839070. A fresh API read at2026-09-12T03:10:34Z verified private=true, archived=true, default_branch=archive-info, Actions enabled=false, and exactly the two expected branch refs. Ownership transfer elsewhere remains a separate later Operator action. This closes the archive preservation/publication obligation, not the entire runtime migration or installed replacement acceptance.
+
+The historical branch refs/heads/python-final-20260911 is exact accepted filtered tip320291acafd9a8c73c89ebfaa84ee8a842d8f4bf. The independent orphan landing refs/heads/archive-info is a1f04734e569d4eb7aee0ba7049e776003b74bc3, tree1bb6edce70e29f82172ff1da9b2b0898d3179bbb, zero parents. It contains the31-file reviewed landing packet v3,3,108,298bytes, checksum-index SHA256acb5c201eca33d4860ac2736128c2f7038f6f4227a93942d5598fb7e82be42c0. The landing includes the exact export/spec/mapping reviews and actual seven-test/five-package affected Go fixture qualification recorded in SOW39. Its pending-publication statements are preserved as the dated pre-publication snapshot; this later record supplies actual remote observations without silently rewriting consumed evidence.
+
+Independent packet reviewab184735687097a51cd85ee890f4fb04f1f7b490 verified every file/checksum/inventory row, all17 Git-origin source copies, the56 actual test events, result archive member correspondence, links and complete bounded disclosure scan. No opaque held sequence occurs in the landing or decoded result members; three O06 occurrences are individually classified ordinary explanatory prose in preserved reviews. Principal independently checked the packet payload and staged an empty-template private bare repository containing only accepted filtered history and that orphan landing. Local strict fsck and complete stored-versus-reachable comparison passed. Preparation manifests are migration-root/archive-publish-preparation-v1/preparation.json SHA256aa8eab9cd083e75322c862a3dbeb778dba67da3faf75cf2533d8584c47649e52 and local-readback.json. No original restricted history bundle was uploaded.
+
+The atomic authenticated HTTPS push returned exit0 and created both branches together. It used only the existing principal credential helper after the Operator's workflow-scope authorization was verified. No workflow was enabled. Independent review6075efe0edc5b355cf1934e1cf1472d1570c5a7a then populated a fresh empty-template private bare repository solely by remote HTTPS fetch and independently enumerated advertised refs. Every one of6,969 stored/reachable objects was read through raw Git batch data, independently SHA1-recomputed and compared by type and bytes with staging. All6,924 historical objects also match the independently accepted export. Counts are749commits,2,853trees,3,367blobs,zero tags; the history itself retains748commits, and the landing adds45objects. Every landing path/mode/blob matches the reviewed31-file packet. There are no extra refs/objects, alternates, grafts, shallow boundaries or symlinks. Full strict fsck exited0; its expected fresh-local-unborn-HEAD notice is distinguished from the remote default setting.
+
+The complete remote-body held-context scan matched only the previously classified incidental ordinary-text counts: O06=1,530 and O11=168; every opaque group remains absent. No held value or individual held-value hash was exposed, and no credential validity probe occurred. Original bundle SHA2567f213b4f369ae1104eca38f586a6ca65ed5f1ebed2d18fd743957cd9c38a888b remains separately restricted. The fresh independent Git repository and reports are under migration-root/archive-remote-independent-20260912-v1. Its sorted object inventory SHA256 is3cea636894a86395e5724ff4c92ee845cefec54fcd7195debd9f15642db226aa; its raw landing tree inventory isb95133993ecc5188673dd3a1d2f28e7ab9f55a9d752a408d522485525435278b. Local copies are on the same filesystem; no independent physical-backup claim is made.
+
+Only after independent remote PASS did Principal set default_branch=archive-info, then archived=true. Separate GET readbacks are retained under migration-root/archive-final-readback-v1: repository.json6,949bytes SHA256922dd22e5c3bfeab9d8409457d5739f25131565f4428d5a4a9b382108b35f615; actions.json46bytes SHA25632700f5e09febdcc97d40b65c42a1c4b981b4b96af6eb1b8e87c932aba0a71ca; refs.json869bytes SHA25630c18b2dc2318677201e1b61e1b890fa3ab3bea7a0b9fdfe5776985391114777. acceptance.json binds the observed time, settings and exact refs. All history and landing bytes remain unchanged after publication.
+
+Product main was re-read from GitHub and remains2bcc12f18f182a69b15cac6a2a24814565e58953. The product integration still retains Python pending the remaining replacement gates; no historical preservation receipt is promoted into live runtime acceptance. Permanent Go CI caller review2b698b1 identifies root-owned input staging, durable pre-effect remote attempt custody and expired-attempt read-only reconciliation defects at e6e5a24. Corrections and exact-C local receipt production continue. An existing release-artifact mismatch was also found: the reusable verifier needs top-level Linux verifier and gh files, whereas current publishing produces nested runtime distribution archives without gh. The concrete producer/bootstrap sequence is being resolved before any artifact identity is admitted.
+
+The next flat elders packet is prepared as a new immutable revision with all prior bytes, new SOWs/reviews and actual passed and failed receipts; it will add this archive closure and corrected caller evidence before publication to issue688. Native capacity remains below the existing floor and no extra volume is mounted. The Operator has specific pending information questions for an approved capacity location and the existing cutover signing-key path/public fingerprint. No new authority key or credential is substituted. Native recovery, final combined gate/distribution, installed alias/MCP/runtime transition, actual CI-provider acceptance and final release remain outstanding; independent implementation continues.
