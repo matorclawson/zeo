@@ -1,0 +1,32 @@
+﻿2026-09-12T17:08:47.4905010Z ##[group]Run set -euo pipefail
+2026-09-12T17:08:47.4905540Z [36;1mset -euo pipefail[0m
+2026-09-12T17:08:47.4906040Z [36;1mEVIDENCE_DIR="$RUNNER_TEMP/native-kernel-courier-evidence"[0m
+2026-09-12T17:08:47.4906690Z [36;1mprintf 'EVIDENCE_DIR=%s\n' "$EVIDENCE_DIR" >> "$GITHUB_ENV"[0m
+2026-09-12T17:08:47.4907210Z [36;1mmkdir -p "$EVIDENCE_DIR"[0m
+2026-09-12T17:08:47.4907660Z [36;1mexec > "$EVIDENCE_DIR/qualification.log" 2>&1[0m
+2026-09-12T17:08:47.4908280Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/qualification.exit"' EXIT[0m
+2026-09-12T17:08:47.4916200Z [36;1mprintf 'source_sha=%s\nworkflow_sha=%s\nworkflow_ref=%s\n' "$SOURCE_SHA" "$WORKFLOW_SHA" "$WORKFLOW_REF"[0m
+2026-09-12T17:08:47.4917260Z [36;1mprintf 'run_id=%s\nrun_attempt=%s\nimage_os=%s\nimage_version=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${ImageOS:-}" "${ImageVersion:-}"[0m
+2026-09-12T17:08:47.4918040Z [36;1muname -m[0m
+2026-09-12T17:08:47.4918360Z [36;1msw_vers[0m
+2026-09-12T17:08:47.4918730Z [36;1mprintf 'developer_dir=%s\n' "$DEVELOPER_DIR"[0m
+2026-09-12T17:08:47.4919230Z [36;1mtest -d "$DEVELOPER_DIR"[0m
+2026-09-12T17:08:47.4919620Z [36;1mxcodebuild -version[0m
+2026-09-12T17:08:47.4920020Z [36;1mxcrun --sdk macosx --show-sdk-version[0m
+2026-09-12T17:08:47.4920450Z [36;1mtest "$(uname -m)" = arm64[0m
+2026-09-12T17:08:47.4920910Z [36;1mtest "${ImageVersion:-}" = "$EXPECTED_IMAGE_VERSION"[0m
+2026-09-12T17:08:47.4921500Z [36;1mtest "$(xcodebuild -version)" = $'Xcode 26.3\nBuild version 17C529'[0m
+2026-09-12T17:08:47.4922090Z [36;1mtest "$(xcrun --sdk macosx --show-sdk-version)" = 26.2[0m
+2026-09-12T17:08:47.4966070Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:08:47.4966780Z env:
+2026-09-12T17:08:47.4967240Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:08:47.4968230Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:08:47.4968700Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:47.4969220Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:08:47.4969960Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:08:47.4970620Z   NO_LAUNCH: 1
+2026-09-12T17:08:47.4970970Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:08:47.4971350Z   GOTOOLCHAIN: local
+2026-09-12T17:08:47.4971700Z   GOWORK: off
+2026-09-12T17:08:47.4972030Z   GOFLAGS: -mod=readonly
+2026-09-12T17:08:47.4972390Z ##[endgroup]

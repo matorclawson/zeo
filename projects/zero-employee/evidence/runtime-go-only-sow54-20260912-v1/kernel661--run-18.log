@@ -1,0 +1,26 @@
+﻿2026-09-12T17:09:19.7665660Z ##[group]Run set -euo pipefail
+2026-09-12T17:09:19.7665910Z [36;1mset -euo pipefail[0m
+2026-09-12T17:09:19.7666160Z [36;1mEVIDENCE_DIR="$RUNNER_TEMP/native-kernel-courier-evidence"[0m
+2026-09-12T17:09:19.7666480Z [36;1mexec > "$EVIDENCE_DIR/final-evidence.log" 2>&1[0m
+2026-09-12T17:09:19.7666800Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/final-evidence.exit"' EXIT[0m
+2026-09-12T17:09:19.7667750Z [36;1mgit rev-parse HEAD > "$EVIDENCE_DIR/source-after.sha"[0m
+2026-09-12T17:09:19.7668130Z [36;1mgit status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-after.status"[0m
+2026-09-12T17:09:19.7668490Z [36;1mgit diff --binary > "$EVIDENCE_DIR/source-after.diff"[0m
+2026-09-12T17:09:19.7668800Z [36;1mshasum -a 256 go.mod go.sum > "$EVIDENCE_DIR/lockfiles-after.sha256"[0m
+2026-09-12T17:09:19.7669160Z [36;1mtest "$(cat "$EVIDENCE_DIR/source-after.sha")" = "$SOURCE_SHA"[0m
+2026-09-12T17:09:19.7669460Z [36;1mtest ! -s "$EVIDENCE_DIR/source-after.status"[0m
+2026-09-12T17:09:19.7669910Z [36;1mgit diff --exit-code[0m
+2026-09-12T17:09:19.7703090Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:09:19.7703450Z env:
+2026-09-12T17:09:19.7710450Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:09:19.7710710Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:09:19.7710950Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:09:19.7711220Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:09:19.7711700Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:09:19.7712090Z   NO_LAUNCH: 1
+2026-09-12T17:09:19.7712220Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:09:19.7712380Z   GOTOOLCHAIN: local
+2026-09-12T17:09:19.7712510Z   GOWORK: off
+2026-09-12T17:09:19.7712640Z   GOFLAGS: -mod=readonly
+2026-09-12T17:09:19.7712870Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:09:19.7713150Z ##[endgroup]

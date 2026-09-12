@@ -1,0 +1,113 @@
+﻿2026-09-12T17:09:02.1461330Z ##[group]Run set -euo pipefail
+2026-09-12T17:09:02.1461600Z [36;1mset -euo pipefail[0m
+2026-09-12T17:09:02.1461790Z [36;1mexec > "$EVIDENCE_DIR/test-driver.log" 2>&1[0m
+2026-09-12T17:09:02.1462090Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/tests.exit"' EXIT[0m
+2026-09-12T17:09:02.1462430Z [36;1mgit rev-parse HEAD > "$EVIDENCE_DIR/source-before.sha"[0m
+2026-09-12T17:09:02.1462740Z [36;1mtest "$(cat "$EVIDENCE_DIR/source-before.sha")" = "$SOURCE_SHA"[0m
+2026-09-12T17:09:02.1463120Z [36;1mgit status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-before.status"[0m
+2026-09-12T17:09:02.1463470Z [36;1mtest ! -s "$EVIDENCE_DIR/source-before.status"[0m
+2026-09-12T17:09:02.1463870Z [36;1mshasum -a 256 .github/workflows/operator-native.yml go.mod go.sum > "$EVIDENCE_DIR/source-inputs.sha256"[0m
+2026-09-12T17:09:02.1464340Z [36;1mexport GOMODCACHE="$RUNNER_TEMP/native-kernel-courier-modcache"[0m
+2026-09-12T17:09:02.1464720Z [36;1mexport GOCACHE="$RUNNER_TEMP/native-kernel-courier-buildcache"[0m
+2026-09-12T17:09:02.1465060Z [36;1mmkdir -p "$GOMODCACHE" "$GOCACHE"[0m
+2026-09-12T17:09:02.1465290Z [36;1mgo version > "$EVIDENCE_DIR/go-version.txt"[0m
+2026-09-12T17:09:02.1465530Z [36;1mtest "$(go env GOVERSION)" = go1.27.0[0m
+2026-09-12T17:09:02.1465740Z [36;1mtest "$(go env GOOS)" = darwin[0m
+2026-09-12T17:09:02.1465950Z [36;1mtest "$(go env GOARCH)" = arm64[0m
+2026-09-12T17:09:02.1466220Z [36;1mshasum -a 256 "$(command -v go)" > "$EVIDENCE_DIR/go-binary.sha256"[0m
+2026-09-12T17:09:02.1466520Z [36;1mrun_logged() {[0m
+2026-09-12T17:09:02.1466710Z [36;1m  local label="$1"[0m
+2026-09-12T17:09:02.1466870Z [36;1m  shift[0m
+2026-09-12T17:09:02.1467050Z [36;1m  printf '%q ' "$@" > "$EVIDENCE_DIR/$label.command"[0m
+2026-09-12T17:09:02.1467320Z [36;1m  printf '\n' >> "$EVIDENCE_DIR/$label.command"[0m
+2026-09-12T17:09:02.1467540Z [36;1m  set +e[0m
+2026-09-12T17:09:02.1468010Z [36;1m  "$@" 2>&1 | tee "$EVIDENCE_DIR/$label.log"[0m
+2026-09-12T17:09:02.1468260Z [36;1m  local outcomes=("${PIPESTATUS[@]}")[0m
+2026-09-12T17:09:02.1468460Z [36;1m  set -e[0m
+2026-09-12T17:09:02.1468770Z [36;1m  printf 'command_exit=%s\nlog_exit=%s\n' "${outcomes[0]}" "${outcomes[1]}" > "$EVIDENCE_DIR/$label.exit"[0m
+2026-09-12T17:09:02.1469190Z [36;1m  if [ "${outcomes[0]}" -ne 0 ]; then return "${outcomes[0]}"; fi[0m
+2026-09-12T17:09:02.1469450Z [36;1m  return "${outcomes[1]}"[0m
+2026-09-12T17:09:02.1469620Z [36;1m}[0m
+2026-09-12T17:09:02.1469860Z [36;1m# Seed only the existing lockfile, then prohibit dependency resolution[0m
+2026-09-12T17:09:02.1470240Z [36;1m# during candidate tests. Do not grant a live provider or signing key.[0m
+2026-09-12T17:09:02.1470830Z [36;1mrun_logged modules env GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org GONOPROXY=none GONOSUMDB=none GOPRIVATE=none go mod download[0m
+2026-09-12T17:09:02.1471340Z [36;1mrun_logged modules-verify go mod verify[0m
+2026-09-12T17:09:02.1471570Z [36;1mgit diff --exit-code -- go.mod go.sum[0m
+2026-09-12T17:09:02.1471890Z [36;1mexport GOPROXY=off GOSUMDB=off GONOPROXY=none GONOSUMDB=none GOPRIVATE=none[0m
+2026-09-12T17:09:02.1472190Z [36;1mrun_selected() {[0m
+2026-09-12T17:09:02.1472380Z [36;1m  local label="$1" package="$2" pattern="" name[0m
+2026-09-12T17:09:02.1472600Z [36;1m  shift 2[0m
+2026-09-12T17:09:02.1472780Z [36;1m  printf '%s\n' "$@" > "$EVIDENCE_DIR/$label.tests"[0m
+2026-09-12T17:09:02.1473010Z [36;1m  for name in "$@"; do[0m
+2026-09-12T17:09:02.1473220Z [36;1m    if [ -n "$pattern" ]; then pattern="$pattern|"; fi[0m
+2026-09-12T17:09:02.1473450Z [36;1m    pattern="$pattern$name"[0m
+2026-09-12T17:09:02.1473620Z [36;1m  done[0m
+2026-09-12T17:09:02.1473870Z [36;1m  run_logged "$label" go test -count=1 -v -timeout=3m "$package" -run "^($pattern)$"[0m
+2026-09-12T17:09:02.1474260Z [36;1m  # A renamed, missing or skipped required test cannot silently pass.[0m
+2026-09-12T17:09:02.1474540Z [36;1m  for name in "$@"; do[0m
+2026-09-12T17:09:02.1474790Z [36;1m    grep -F -- "--- PASS: $name (" "$EVIDENCE_DIR/$label.log" > /dev/null[0m
+2026-09-12T17:09:02.1475240Z [36;1m  done[0m
+2026-09-12T17:09:02.1475370Z [36;1m}[0m
+2026-09-12T17:09:02.1475580Z [36;1mrun_selected processidentity ./internal/processidentity \[0m
+2026-09-12T17:09:02.1475890Z [36;1m  TestKernelProcessIdentityAndBirthRefusal \[0m
+2026-09-12T17:09:02.1476170Z [36;1m  TestUnixPeerIdentityComesFromConnectingChild \[0m
+2026-09-12T17:09:02.1476420Z [36;1m  TestProcessPeerChild \[0m
+2026-09-12T17:09:02.1476700Z [36;1m  TestIncarnationAbsenceIsIndependentOfExecutableAndParent[0m
+2026-09-12T17:09:02.1477030Z [36;1mrun_selected service-peer ./internal/service \[0m
+2026-09-12T17:09:02.1477330Z [36;1m  TestConsoleRecordsKernelCallerAndDisconnectCancels[0m
+2026-09-12T17:09:02.1477650Z [36;1mrun_selected courier-guard ./internal/nativecourier \[0m
+2026-09-12T17:09:02.1477960Z [36;1m  TestGeneratedGuardAllowsExactCallAndRefusesSecond \[0m
+2026-09-12T17:09:02.1478290Z [36;1m  TestGeneratedGuardRefusalCasesNeverConsumeClaim \[0m
+2026-09-12T17:09:02.1478580Z [36;1m  TestGeneratedGuardPayloadIsInertData \[0m
+2026-09-12T17:09:02.1478870Z [36;1m  TestGeneratedGuardSpecificationMutationRefused \[0m
+2026-09-12T17:09:02.1479180Z [36;1m  TestGeneratedGuardConcurrentClaimsAllowExactlyOne \[0m
+2026-09-12T17:09:02.1479510Z [36;1m  TestGeneratedGuardDoesNotOverwritePriorEvidence[0m
+2026-09-12T17:09:02.1479830Z [36;1mrun_selected courier-send ./internal/nativecourier \[0m
+2026-09-12T17:09:02.1480090Z [36;1m  TestSendRefusesUnboundedDeadline \[0m
+2026-09-12T17:09:02.1480340Z [36;1m  TestSendRefusesIncompleteDispatch \[0m
+2026-09-12T17:09:02.1480590Z [36;1m  TestSendRefusesUnverifiedClaudeBinary \[0m
+2026-09-12T17:09:02.1485150Z [36;1m  TestSendRefusesClaudeBinaryDigestMismatch \[0m
+2026-09-12T17:09:02.1485540Z [36;1m  TestSendRunsAFixtureBinaryAndClassifiesUnrecognizedOutputAsAmbiguous[0m
+2026-09-12T17:09:02.1486060Z [36;1mrun_selected courier-classify ./internal/nativecourier \[0m
+2026-09-12T17:09:02.1486360Z [36;1m  TestClassifySuccessOnFullCorrelatedMatch \[0m
+2026-09-12T17:09:02.1486610Z [36;1m  TestClassifyRefusalOnBlockingHook \[0m
+2026-09-12T17:09:02.1486830Z [36;1m  TestClassifyAmbiguousOnDeadline \[0m
+2026-09-12T17:09:02.1487080Z [36;1m  TestClassifyAmbiguousOnContextCancellation \[0m
+2026-09-12T17:09:02.1487360Z [36;1m  TestClassifyAmbiguousOnNoEvidenceAtAll \[0m
+2026-09-12T17:09:02.1487660Z [36;1m  TestClassifyAmbiguousOnCorrelationMismatchNeverSuccess \[0m
+2026-09-12T17:09:02.1488010Z [36;1m  TestClassifyAmbiguousOnMatchedToolUseButNoAllowingHook \[0m
+2026-09-12T17:09:02.1488370Z [36;1m  TestClassifyAmbiguousOnMatchedAndAllowedButNoToolResult \[0m
+2026-09-12T17:09:02.1488760Z [36;1m  TestClassifyAmbiguousOnExitErrorAfterOtherwiseCompleteEvidence \[0m
+2026-09-12T17:09:02.1489180Z [36;1m  TestClassifyAmbiguousOnLaterRefusedDuplicateAfterEarlierSuccess \[0m
+2026-09-12T17:09:02.1489590Z [36;1m  TestClassifyAmbiguousOnMultipleToolUsesEvenWhenAllMatch \[0m
+2026-09-12T17:09:02.1489980Z [36;1m  TestClassifyAmbiguousOnBlockedHookWithContradictoryToolUse \[0m
+2026-09-12T17:09:02.1490310Z [36;1m  TestClassifyAmbiguousOnTruncatedCapture \[0m
+2026-09-12T17:09:02.1490620Z [36;1m  TestClassifyIgnoresToolResultNotJoinedToThisAttempt \[0m
+2026-09-12T17:09:02.1490990Z [36;1m  TestClassifyAmbiguousOnHookResponseWithNoMatchingStarted \[0m
+2026-09-12T17:09:02.1491360Z [36;1m  TestClassifyIgnoresEventsNestedUnderAnUntrustedPayloadKey \[0m
+2026-09-12T17:09:02.1491770Z [36;1m  TestClassifyAmbiguousOnMalformedLineAppendedToOtherwiseCleanCapture \[0m
+2026-09-12T17:09:02.1492180Z [36;1m  TestClassifyAmbiguousOnSuccessFalseWithMsgIDPresent \[0m
+2026-09-12T17:09:02.1492560Z [36;1m  TestClassifyAmbiguousOnConflictingSuccessBetweenContentAndTopLevel \[0m
+2026-09-12T17:09:02.1492990Z [36;1m  TestClassifyAmbiguousOnExplicitIsErrorContradictingSuccess \[0m
+2026-09-12T17:09:02.1493310Z [36;1m  TestClassifyAmbiguousOnConflictingMsgID \[0m
+2026-09-12T17:09:02.1493640Z [36;1m  TestClassifyAmbiguousOnDuplicateHookIDWithDisagreeingContent \[0m
+2026-09-12T17:09:02.1494140Z [36;1m  TestClassifyIdenticalDuplicateHookHalfIsNotAConflict \[0m
+2026-09-12T17:09:02.1494540Z [36;1m  TestClassifyAmbiguousOnDuplicateToolResultWithDisagreeingContent \[0m
+2026-09-12T17:09:02.1494930Z [36;1m  TestClassifyAmbiguousOnDuplicatesInBothArrivalOrders \[0m
+2026-09-12T17:09:02.1495260Z [36;1m  TestClassifyAmbiguousOnMalformedReceiptContent \[0m
+2026-09-12T17:09:02.1495580Z [36;1m  TestClassifyAmbiguousOnToolResultWithNoSuccessField \[0m
+2026-09-12T17:09:02.1495890Z [36;1m  TestClassifySuccessOnRealCaptureReplay[0m
+2026-09-12T17:09:02.1538600Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:09:02.1538850Z env:
+2026-09-12T17:09:02.1539060Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:09:02.1539330Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:09:02.1539570Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:09:02.1539820Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:09:02.1540230Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:09:02.1540570Z   NO_LAUNCH: 1
+2026-09-12T17:09:02.1540710Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:09:02.1540870Z   GOTOOLCHAIN: local
+2026-09-12T17:09:02.1541020Z   GOWORK: off
+2026-09-12T17:09:02.1541150Z   GOFLAGS: -mod=readonly
+2026-09-12T17:09:02.1541400Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:09:02.1541670Z ##[endgroup]

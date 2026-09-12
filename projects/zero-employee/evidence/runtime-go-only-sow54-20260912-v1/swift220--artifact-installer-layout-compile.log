@@ -1,0 +1,9 @@
+app/Support/InstallerLayout.swift:138:26: warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+136 |     // Convert only a verification copy. The original AliasRecord bytes are
+137 |     // returned unchanged for the DS_Store; resolution must not mount or show UI.
+138 |     guard let bookmark = CFURLCreateBookmarkDataFromAliasRecord(nil, record as CFData)?.takeRetainedValue() else {
+    |                          `- warning: 'CFURLCreateBookmarkDataFromAliasRecord' was deprecated in macOS 11.0: The Carbon Alias Manager is deprecated. This function should only be used to convert Carbon AliasRecords to bookmark data. [#DeprecatedDeclaration]
+139 |         throw LayoutError(description: "System rejected the background alias record")
+140 |     }
+
+[#DeprecatedDeclaration]: <https://docs.swift.org/compiler/documentation/diagnostics/deprecated-declaration>

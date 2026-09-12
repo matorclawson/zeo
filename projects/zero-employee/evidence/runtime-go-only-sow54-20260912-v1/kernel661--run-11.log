@@ -1,0 +1,470 @@
+﻿2026-09-12T17:08:46.2119390Z Current runner version: '2.337.0'
+2026-09-12T17:08:46.2131360Z ##[group]Runner Image Provisioner
+2026-09-12T17:08:46.2131830Z Hosted Compute Agent
+2026-09-12T17:08:46.2132190Z Version: 20260828.587
+2026-09-12T17:08:46.2132560Z Commit: abac92662cab4cc7352de4f9f9d2e2419aad9c29
+2026-09-12T17:08:46.2132990Z Build Date: 2026-08-28T16:44:25Z
+2026-09-12T17:08:46.2133420Z Worker ID: {bdcd1741-0512-4511-ba8c-f44edc08e323}
+2026-09-12T17:08:46.2133850Z Azure Region: westus
+2026-09-12T17:08:46.2144910Z ##[endgroup]
+2026-09-12T17:08:46.2145660Z ##[group]Operating System
+2026-09-12T17:08:46.2146020Z macOS
+2026-09-12T17:08:46.2146330Z 15.7.9
+2026-09-12T17:08:46.2146620Z 24G830
+2026-09-12T17:08:46.2146910Z ##[endgroup]
+2026-09-12T17:08:46.2147210Z ##[group]Runner Image
+2026-09-12T17:08:46.2147550Z Image: macos-15-arm64
+2026-09-12T17:08:46.2147870Z Version: 20260907.0337.1
+2026-09-12T17:08:46.2148580Z Included Software: https://github.com/actions/runner-images/blob/macos-15-arm64/20260907.0337/images/macos/macos-15-arm64-Readme.md
+2026-09-12T17:08:46.2149520Z Image Release: https://github.com/actions/runner-images/releases/tag/macos-15-arm64%2F20260907.0337
+2026-09-12T17:08:46.2150090Z ##[endgroup]
+2026-09-12T17:08:46.2150710Z ##[group]GITHUB_TOKEN Permissions
+2026-09-12T17:08:46.2151590Z Contents: read
+2026-09-12T17:08:46.2151890Z Metadata: read
+2026-09-12T17:08:46.2152190Z ##[endgroup]
+2026-09-12T17:08:46.2153270Z Secret source: Actions
+2026-09-12T17:08:46.2153750Z Cache mode: write
+2026-09-12T17:08:46.2154110Z Prepare workflow directory
+2026-09-12T17:08:46.2431590Z Prepare all required actions
+2026-09-12T17:08:46.2462450Z Getting action download info
+2026-09-12T17:08:46.4432370Z Download action repository 'actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683' (SHA:11bd71901bbe5b1630ceea73d27597364c9af683)
+2026-09-12T17:08:46.5776580Z Download action repository 'actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff' (SHA:40f1582b2485089dde7abd97c1529aa768e1baff)
+2026-09-12T17:08:47.3210880Z Download action repository 'actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02' (SHA:ea165f8d65b6e75b540449e92b4886f43607fa02)
+2026-09-12T17:08:47.4590820Z Complete job name: native-kernel-courier
+2026-09-12T17:08:47.4905040Z ##[group]Run set -euo pipefail
+2026-09-12T17:08:47.4905540Z [36;1mset -euo pipefail[0m
+2026-09-12T17:08:47.4906040Z [36;1mEVIDENCE_DIR="$RUNNER_TEMP/native-kernel-courier-evidence"[0m
+2026-09-12T17:08:47.4906690Z [36;1mprintf 'EVIDENCE_DIR=%s\n' "$EVIDENCE_DIR" >> "$GITHUB_ENV"[0m
+2026-09-12T17:08:47.4907210Z [36;1mmkdir -p "$EVIDENCE_DIR"[0m
+2026-09-12T17:08:47.4907660Z [36;1mexec > "$EVIDENCE_DIR/qualification.log" 2>&1[0m
+2026-09-12T17:08:47.4908280Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/qualification.exit"' EXIT[0m
+2026-09-12T17:08:47.4916210Z [36;1mprintf 'source_sha=%s\nworkflow_sha=%s\nworkflow_ref=%s\n' "$SOURCE_SHA" "$WORKFLOW_SHA" "$WORKFLOW_REF"[0m
+2026-09-12T17:08:47.4917260Z [36;1mprintf 'run_id=%s\nrun_attempt=%s\nimage_os=%s\nimage_version=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${ImageOS:-}" "${ImageVersion:-}"[0m
+2026-09-12T17:08:47.4918050Z [36;1muname -m[0m
+2026-09-12T17:08:47.4918360Z [36;1msw_vers[0m
+2026-09-12T17:08:47.4918760Z [36;1mprintf 'developer_dir=%s\n' "$DEVELOPER_DIR"[0m
+2026-09-12T17:08:47.4919230Z [36;1mtest -d "$DEVELOPER_DIR"[0m
+2026-09-12T17:08:47.4919620Z [36;1mxcodebuild -version[0m
+2026-09-12T17:08:47.4920020Z [36;1mxcrun --sdk macosx --show-sdk-version[0m
+2026-09-12T17:08:47.4920460Z [36;1mtest "$(uname -m)" = arm64[0m
+2026-09-12T17:08:47.4920910Z [36;1mtest "${ImageVersion:-}" = "$EXPECTED_IMAGE_VERSION"[0m
+2026-09-12T17:08:47.4921500Z [36;1mtest "$(xcodebuild -version)" = $'Xcode 26.3\nBuild version 17C529'[0m
+2026-09-12T17:08:47.4922100Z [36;1mtest "$(xcrun --sdk macosx --show-sdk-version)" = 26.2[0m
+2026-09-12T17:08:47.4966100Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:08:47.4966790Z env:
+2026-09-12T17:08:47.4967250Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:08:47.4968230Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:08:47.4968710Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:47.4969230Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:08:47.4969960Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:08:47.4970620Z   NO_LAUNCH: 1
+2026-09-12T17:08:47.4970970Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:08:47.4971360Z   GOTOOLCHAIN: local
+2026-09-12T17:08:47.4971700Z   GOWORK: off
+2026-09-12T17:08:47.4972030Z   GOFLAGS: -mod=readonly
+2026-09-12T17:08:47.4972400Z ##[endgroup]
+2026-09-12T17:08:50.7128090Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-09-12T17:08:50.7134430Z ##[group]Run actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+2026-09-12T17:08:50.7134790Z with:
+2026-09-12T17:08:50.7134990Z   ref: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:50.7135240Z   persist-credentials: false
+2026-09-12T17:08:50.7135450Z   fetch-depth: 1
+2026-09-12T17:08:50.7135640Z   repository: rodriveracom/zero-employee
+2026-09-12T17:08:50.7137760Z   token: ***
+2026-09-12T17:08:50.7137940Z   ssh-strict: true
+2026-09-12T17:08:50.7138120Z   ssh-user: git
+2026-09-12T17:08:50.7138280Z   clean: true
+2026-09-12T17:08:50.7138470Z   sparse-checkout-cone-mode: true
+2026-09-12T17:08:50.7138680Z   fetch-tags: false
+2026-09-12T17:08:50.7138930Z   show-progress: true
+2026-09-12T17:08:50.7139120Z   lfs: false
+2026-09-12T17:08:50.7139310Z   submodules: false
+2026-09-12T17:08:50.7139480Z   set-safe-directory: true
+2026-09-12T17:08:50.7139680Z env:
+2026-09-12T17:08:50.7139890Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:08:50.7140200Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:08:50.7140440Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:50.7140730Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:08:50.7141160Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:08:50.7141530Z   NO_LAUNCH: 1
+2026-09-12T17:08:50.7141710Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:08:50.7141910Z   GOTOOLCHAIN: local
+2026-09-12T17:08:50.7142090Z   GOWORK: off
+2026-09-12T17:08:50.7142250Z   GOFLAGS: -mod=readonly
+2026-09-12T17:08:50.7142530Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:08:50.7142850Z ##[endgroup]
+2026-09-12T17:08:50.8237930Z Syncing repository: rodriveracom/zero-employee
+2026-09-12T17:08:50.8238890Z ##[group]Getting Git version info
+2026-09-12T17:08:50.8239240Z Working directory is '/Users/runner/work/zero-employee/zero-employee'
+2026-09-12T17:08:50.8251520Z [command]/opt/homebrew/bin/git version
+2026-09-12T17:08:50.8684060Z git version 2.55.0
+2026-09-12T17:08:50.8694870Z ##[endgroup]
+2026-09-12T17:08:50.8701210Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/59ef3010-59f3-4d76-a80e-57c8fdbe56ec/.gitconfig'
+2026-09-12T17:08:50.8712350Z Temporarily overriding HOME='/Users/runner/work/_temp/59ef3010-59f3-4d76-a80e-57c8fdbe56ec' before making global git config changes
+2026-09-12T17:08:50.8714930Z Adding repository directory to the temporary git global config as a safe directory
+2026-09-12T17:08:50.8715580Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/zero-employee/zero-employee
+2026-09-12T17:08:50.8819000Z Deleting the contents of '/Users/runner/work/zero-employee/zero-employee'
+2026-09-12T17:08:50.8819650Z ##[group]Initializing the repository
+2026-09-12T17:08:50.8820030Z [command]/opt/homebrew/bin/git init /Users/runner/work/zero-employee/zero-employee
+2026-09-12T17:08:50.8948310Z hint: Using 'master' as the name for the initial branch. This default branch name
+2026-09-12T17:08:50.9016120Z hint: will change to "main" in Git 3.0. To configure the initial branch name
+2026-09-12T17:08:50.9026180Z hint: to use in all of your new repositories, which will suppress this warning,
+2026-09-12T17:08:50.9026540Z hint: call:
+2026-09-12T17:08:50.9026700Z hint:
+2026-09-12T17:08:50.9026970Z hint: 	git config --global init.defaultBranch <name>
+2026-09-12T17:08:50.9027230Z hint:
+2026-09-12T17:08:50.9027490Z hint: Names commonly chosen instead of 'master' are 'main', 'trunk' and
+2026-09-12T17:08:50.9027920Z hint: 'development'. The just-created branch can be renamed via this command:
+2026-09-12T17:08:50.9028810Z hint:
+2026-09-12T17:08:50.9029020Z hint: 	git branch -m <name>
+2026-09-12T17:08:50.9029220Z hint:
+2026-09-12T17:08:50.9029490Z hint: Disable this message with "git config set advice.defaultBranchName false"
+2026-09-12T17:08:50.9030020Z Initialized empty Git repository in /Users/runner/work/zero-employee/zero-employee/.git/
+2026-09-12T17:08:50.9057020Z [command]/opt/homebrew/bin/git remote add origin https://github.com/rodriveracom/zero-employee
+2026-09-12T17:08:50.9074190Z ##[endgroup]
+2026-09-12T17:08:50.9090960Z ##[group]Disabling automatic garbage collection
+2026-09-12T17:08:50.9091410Z [command]/opt/homebrew/bin/git config --local gc.auto 0
+2026-09-12T17:08:50.9157400Z ##[endgroup]
+2026-09-12T17:08:50.9157750Z ##[group]Setting up auth
+2026-09-12T17:08:50.9158140Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-09-12T17:08:50.9159210Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-09-12T17:08:50.9743740Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-09-12T17:08:50.9787870Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-09-12T17:08:51.0335280Z [command]/opt/homebrew/bin/git config --local http.https://github.com/.extraheader AUTHORIZATION: basic ***
+2026-09-12T17:08:51.0385140Z ##[endgroup]
+2026-09-12T17:08:51.0385540Z ##[group]Fetching the repository
+2026-09-12T17:08:51.0389780Z [command]/opt/homebrew/bin/git -c protocol.version=2 fetch --no-tags --prune --no-recurse-submodules --depth=1 origin 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:52.5103020Z From https://github.com/rodriveracom/zero-employee
+2026-09-12T17:08:52.5103510Z  * branch            661400e7a3216c9de6143e09c75563e372ebefa7 -> FETCH_HEAD
+2026-09-12T17:08:52.5106010Z ##[endgroup]
+2026-09-12T17:08:52.5106310Z ##[group]Determining the checkout info
+2026-09-12T17:08:52.5107270Z ##[endgroup]
+2026-09-12T17:08:52.5110880Z [command]/opt/homebrew/bin/git sparse-checkout disable
+2026-09-12T17:08:52.5168190Z [command]/opt/homebrew/bin/git config --local --unset-all extensions.worktreeConfig
+2026-09-12T17:08:52.5215400Z ##[group]Checking out the ref
+2026-09-12T17:08:52.5218850Z [command]/opt/homebrew/bin/git checkout --progress --force 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:52.6749640Z HEAD is now at 661400e Verify opened alias fixture identity before filesystem query
+2026-09-12T17:08:52.6759910Z ##[endgroup]
+2026-09-12T17:08:52.6827780Z [command]/opt/homebrew/bin/git log -1 --format=%H
+2026-09-12T17:08:52.6877390Z 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:52.6883260Z ##[group]Removing auth
+2026-09-12T17:08:52.6885830Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-09-12T17:08:52.6933100Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-09-12T17:08:52.7572740Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-09-12T17:08:52.7610590Z http.https://github.com/.extraheader
+2026-09-12T17:08:52.7614950Z [command]/opt/homebrew/bin/git config --local --unset-all http.https://github.com/.extraheader
+2026-09-12T17:08:52.7665650Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-09-12T17:08:52.8283410Z ##[endgroup]
+2026-09-12T17:08:52.8409460Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-09-12T17:08:52.8410600Z ##[group]Run actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+2026-09-12T17:08:52.8410860Z with:
+2026-09-12T17:08:52.8410990Z   go-version: 1.27.0
+2026-09-12T17:08:52.8411120Z   cache: false
+2026-09-12T17:08:52.8411250Z   check-latest: false
+2026-09-12T17:08:52.8413170Z   token: ***
+2026-09-12T17:08:52.8413300Z env:
+2026-09-12T17:08:52.8413470Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:08:52.8413720Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:08:52.8413930Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:08:52.8414200Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:08:52.8414570Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:08:52.8414900Z   NO_LAUNCH: 1
+2026-09-12T17:08:52.8415040Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:08:52.8415180Z   GOTOOLCHAIN: local
+2026-09-12T17:08:52.8415310Z   GOWORK: off
+2026-09-12T17:08:52.8415440Z   GOFLAGS: -mod=readonly
+2026-09-12T17:08:52.8415670Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:08:52.8421650Z ##[endgroup]
+2026-09-12T17:08:52.9419480Z Setup go version spec 1.27.0
+2026-09-12T17:08:52.9423380Z Attempting to download 1.27.0...
+2026-09-12T17:08:52.9512970Z (node:34332) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-09-12T17:08:52.9513580Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-09-12T17:08:53.8266470Z matching 1.27.0...
+2026-09-12T17:08:53.8282850Z Acquiring 1.27.0 from https://github.com/actions/go-versions/releases/download/1.27.0-32325163857/go-1.27.0-darwin-arm64.tar.gz
+2026-09-12T17:08:54.8987860Z Extracting Go...
+2026-09-12T17:08:54.9043720Z [command]/usr/bin/tar xz -C /Users/runner/work/_temp/9a032417-b19f-4d36-b38e-13da9e985ff7 -f /Users/runner/work/_temp/ddfb4a4a-e72c-41b2-bad4-a27ac9cde8dc
+2026-09-12T17:08:56.6893990Z Successfully extracted go to /Users/runner/work/_temp/9a032417-b19f-4d36-b38e-13da9e985ff7
+2026-09-12T17:08:56.6894480Z Adding to the cache ...
+2026-09-12T17:09:00.6805580Z Successfully cached go to /Users/runner/hostedtoolcache/go/1.27.0/arm64
+2026-09-12T17:09:00.6807200Z Added go to the path
+2026-09-12T17:09:00.6808870Z Successfully set up Go version 1.27.0
+2026-09-12T17:09:00.7160930Z go version go1.27.0 darwin/arm64
+2026-09-12T17:09:00.7161150Z 
+2026-09-12T17:09:00.7254130Z ##[group]go env
+2026-09-12T17:09:02.1376440Z AR='ar'
+2026-09-12T17:09:02.1376680Z CC='clang'
+2026-09-12T17:09:02.1389600Z CGO_CFLAGS='-O2 -g'
+2026-09-12T17:09:02.1389780Z CGO_CPPFLAGS=''
+2026-09-12T17:09:02.1389940Z CGO_CXXFLAGS='-O2 -g'
+2026-09-12T17:09:02.1390090Z CGO_ENABLED='1'
+2026-09-12T17:09:02.1390270Z CGO_FFLAGS='-O2 -g'
+2026-09-12T17:09:02.1390420Z CGO_LDFLAGS='-O2 -g'
+2026-09-12T17:09:02.1390550Z CXX='clang++'
+2026-09-12T17:09:02.1390670Z GCCGO='gccgo'
+2026-09-12T17:09:02.1390790Z GO111MODULE=''
+2026-09-12T17:09:02.1390910Z GOARCH='arm64'
+2026-09-12T17:09:02.1391030Z GOARM64='v8.0'
+2026-09-12T17:09:02.1391170Z GOAUTH='netrc'
+2026-09-12T17:09:02.1391640Z GOBIN='/Users/runner/go/bin'
+2026-09-12T17:09:02.1391830Z GOCACHE='/Users/runner/Library/Caches/go-build'
+2026-09-12T17:09:02.1392050Z GOCACHEPROG=''
+2026-09-12T17:09:02.1392190Z GODEBUG=''
+2026-09-12T17:09:02.1392360Z GOENV='/Users/runner/Library/Application Support/go/env'
+2026-09-12T17:09:02.1392570Z GOEXE=''
+2026-09-12T17:09:02.1392690Z GOEXPERIMENT=''
+2026-09-12T17:09:02.1392840Z GOFIPS140='off'
+2026-09-12T17:09:02.1392980Z GOFLAGS='-mod=readonly'
+2026-09-12T17:09:02.1394130Z GOGCCFLAGS='-fPIC -arch arm64 -pthread -fno-caret-diagnostics -Qunused-arguments -fmessage-length=0 -ffile-prefix-map=/var/folders/nj/vtw8zd2j31d1gdrtntc5y4600000gn/T/go-build476394668=/tmp/go-build -gno-record-gcc-switches -fno-common'
+2026-09-12T17:09:02.1394880Z GOHOSTARCH='arm64'
+2026-09-12T17:09:02.1395040Z GOHOSTOS='darwin'
+2026-09-12T17:09:02.1395190Z GOINSECURE=''
+2026-09-12T17:09:02.1395390Z GOMOD='/Users/runner/work/zero-employee/zero-employee/go.mod'
+2026-09-12T17:09:02.1395650Z GOMODCACHE='/Users/runner/go/pkg/mod'
+2026-09-12T17:09:02.1395860Z GONOPROXY=''
+2026-09-12T17:09:02.1396010Z GONOSUMDB=''
+2026-09-12T17:09:02.1396150Z GOOS='darwin'
+2026-09-12T17:09:02.1396300Z GOPACKAGESDRIVER=''
+2026-09-12T17:09:02.1396470Z GOPATH='/Users/runner/go'
+2026-09-12T17:09:02.1396620Z GOPRIVATE=''
+2026-09-12T17:09:02.1396800Z GOPROXY='https://proxy.golang.org,direct'
+2026-09-12T17:09:02.1397050Z GOROOT='/Users/runner/hostedtoolcache/go/1.27.0/arm64'
+2026-09-12T17:09:02.1397270Z GOSUMDB='sum.golang.org'
+2026-09-12T17:09:02.1397420Z GOTELEMETRY='local'
+2026-09-12T17:09:02.1397660Z GOTELEMETRYDIR='/Users/runner/Library/Application Support/go/telemetry'
+2026-09-12T17:09:02.1397920Z GOTMPDIR=''
+2026-09-12T17:09:02.1398050Z GOTOOLCHAIN='local'
+2026-09-12T17:09:02.1398300Z GOTOOLDIR='/Users/runner/hostedtoolcache/go/1.27.0/arm64/pkg/tool/darwin_arm64'
+2026-09-12T17:09:02.1398560Z GOVCS=''
+2026-09-12T17:09:02.1398700Z GOVERSION='go1.27.0'
+2026-09-12T17:09:02.1398840Z GOWORK='off'
+2026-09-12T17:09:02.1398970Z PKG_CONFIG='pkg-config'
+2026-09-12T17:09:02.1399070Z 
+2026-09-12T17:09:02.1399360Z ##[endgroup]
+2026-09-12T17:09:02.1461340Z ##[group]Run set -euo pipefail
+2026-09-12T17:09:02.1461600Z [36;1mset -euo pipefail[0m
+2026-09-12T17:09:02.1461790Z [36;1mexec > "$EVIDENCE_DIR/test-driver.log" 2>&1[0m
+2026-09-12T17:09:02.1462090Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/tests.exit"' EXIT[0m
+2026-09-12T17:09:02.1462430Z [36;1mgit rev-parse HEAD > "$EVIDENCE_DIR/source-before.sha"[0m
+2026-09-12T17:09:02.1462740Z [36;1mtest "$(cat "$EVIDENCE_DIR/source-before.sha")" = "$SOURCE_SHA"[0m
+2026-09-12T17:09:02.1463120Z [36;1mgit status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-before.status"[0m
+2026-09-12T17:09:02.1463480Z [36;1mtest ! -s "$EVIDENCE_DIR/source-before.status"[0m
+2026-09-12T17:09:02.1463880Z [36;1mshasum -a 256 .github/workflows/operator-native.yml go.mod go.sum > "$EVIDENCE_DIR/source-inputs.sha256"[0m
+2026-09-12T17:09:02.1464350Z [36;1mexport GOMODCACHE="$RUNNER_TEMP/native-kernel-courier-modcache"[0m
+2026-09-12T17:09:02.1464750Z [36;1mexport GOCACHE="$RUNNER_TEMP/native-kernel-courier-buildcache"[0m
+2026-09-12T17:09:02.1465060Z [36;1mmkdir -p "$GOMODCACHE" "$GOCACHE"[0m
+2026-09-12T17:09:02.1465290Z [36;1mgo version > "$EVIDENCE_DIR/go-version.txt"[0m
+2026-09-12T17:09:02.1465530Z [36;1mtest "$(go env GOVERSION)" = go1.27.0[0m
+2026-09-12T17:09:02.1465750Z [36;1mtest "$(go env GOOS)" = darwin[0m
+2026-09-12T17:09:02.1465950Z [36;1mtest "$(go env GOARCH)" = arm64[0m
+2026-09-12T17:09:02.1466220Z [36;1mshasum -a 256 "$(command -v go)" > "$EVIDENCE_DIR/go-binary.sha256"[0m
+2026-09-12T17:09:02.1466520Z [36;1mrun_logged() {[0m
+2026-09-12T17:09:02.1466720Z [36;1m  local label="$1"[0m
+2026-09-12T17:09:02.1466870Z [36;1m  shift[0m
+2026-09-12T17:09:02.1467060Z [36;1m  printf '%q ' "$@" > "$EVIDENCE_DIR/$label.command"[0m
+2026-09-12T17:09:02.1467320Z [36;1m  printf '\n' >> "$EVIDENCE_DIR/$label.command"[0m
+2026-09-12T17:09:02.1467610Z [36;1m  set +e[0m
+2026-09-12T17:09:02.1468020Z [36;1m  "$@" 2>&1 | tee "$EVIDENCE_DIR/$label.log"[0m
+2026-09-12T17:09:02.1468270Z [36;1m  local outcomes=("${PIPESTATUS[@]}")[0m
+2026-09-12T17:09:02.1468460Z [36;1m  set -e[0m
+2026-09-12T17:09:02.1468780Z [36;1m  printf 'command_exit=%s\nlog_exit=%s\n' "${outcomes[0]}" "${outcomes[1]}" > "$EVIDENCE_DIR/$label.exit"[0m
+2026-09-12T17:09:02.1469200Z [36;1m  if [ "${outcomes[0]}" -ne 0 ]; then return "${outcomes[0]}"; fi[0m
+2026-09-12T17:09:02.1469450Z [36;1m  return "${outcomes[1]}"[0m
+2026-09-12T17:09:02.1469620Z [36;1m}[0m
+2026-09-12T17:09:02.1469870Z [36;1m# Seed only the existing lockfile, then prohibit dependency resolution[0m
+2026-09-12T17:09:02.1470250Z [36;1m# during candidate tests. Do not grant a live provider or signing key.[0m
+2026-09-12T17:09:02.1470830Z [36;1mrun_logged modules env GOPROXY=https://proxy.golang.org GOSUMDB=sum.golang.org GONOPROXY=none GONOSUMDB=none GOPRIVATE=none go mod download[0m
+2026-09-12T17:09:02.1471340Z [36;1mrun_logged modules-verify go mod verify[0m
+2026-09-12T17:09:02.1471580Z [36;1mgit diff --exit-code -- go.mod go.sum[0m
+2026-09-12T17:09:02.1471890Z [36;1mexport GOPROXY=off GOSUMDB=off GONOPROXY=none GONOSUMDB=none GOPRIVATE=none[0m
+2026-09-12T17:09:02.1472190Z [36;1mrun_selected() {[0m
+2026-09-12T17:09:02.1472390Z [36;1m  local label="$1" package="$2" pattern="" name[0m
+2026-09-12T17:09:02.1472600Z [36;1m  shift 2[0m
+2026-09-12T17:09:02.1472780Z [36;1m  printf '%s\n' "$@" > "$EVIDENCE_DIR/$label.tests"[0m
+2026-09-12T17:09:02.1473010Z [36;1m  for name in "$@"; do[0m
+2026-09-12T17:09:02.1473220Z [36;1m    if [ -n "$pattern" ]; then pattern="$pattern|"; fi[0m
+2026-09-12T17:09:02.1473450Z [36;1m    pattern="$pattern$name"[0m
+2026-09-12T17:09:02.1473620Z [36;1m  done[0m
+2026-09-12T17:09:02.1473870Z [36;1m  run_logged "$label" go test -count=1 -v -timeout=3m "$package" -run "^($pattern)$"[0m
+2026-09-12T17:09:02.1474270Z [36;1m  # A renamed, missing or skipped required test cannot silently pass.[0m
+2026-09-12T17:09:02.1474540Z [36;1m  for name in "$@"; do[0m
+2026-09-12T17:09:02.1474970Z [36;1m    grep -F -- "--- PASS: $name (" "$EVIDENCE_DIR/$label.log" > /dev/null[0m
+2026-09-12T17:09:02.1475240Z [36;1m  done[0m
+2026-09-12T17:09:02.1475380Z [36;1m}[0m
+2026-09-12T17:09:02.1475580Z [36;1mrun_selected processidentity ./internal/processidentity \[0m
+2026-09-12T17:09:02.1475890Z [36;1m  TestKernelProcessIdentityAndBirthRefusal \[0m
+2026-09-12T17:09:02.1476170Z [36;1m  TestUnixPeerIdentityComesFromConnectingChild \[0m
+2026-09-12T17:09:02.1476420Z [36;1m  TestProcessPeerChild \[0m
+2026-09-12T17:09:02.1476700Z [36;1m  TestIncarnationAbsenceIsIndependentOfExecutableAndParent[0m
+2026-09-12T17:09:02.1477030Z [36;1mrun_selected service-peer ./internal/service \[0m
+2026-09-12T17:09:02.1477330Z [36;1m  TestConsoleRecordsKernelCallerAndDisconnectCancels[0m
+2026-09-12T17:09:02.1477650Z [36;1mrun_selected courier-guard ./internal/nativecourier \[0m
+2026-09-12T17:09:02.1477960Z [36;1m  TestGeneratedGuardAllowsExactCallAndRefusesSecond \[0m
+2026-09-12T17:09:02.1478300Z [36;1m  TestGeneratedGuardRefusalCasesNeverConsumeClaim \[0m
+2026-09-12T17:09:02.1478590Z [36;1m  TestGeneratedGuardPayloadIsInertData \[0m
+2026-09-12T17:09:02.1478870Z [36;1m  TestGeneratedGuardSpecificationMutationRefused \[0m
+2026-09-12T17:09:02.1479190Z [36;1m  TestGeneratedGuardConcurrentClaimsAllowExactlyOne \[0m
+2026-09-12T17:09:02.1479520Z [36;1m  TestGeneratedGuardDoesNotOverwritePriorEvidence[0m
+2026-09-12T17:09:02.1479830Z [36;1mrun_selected courier-send ./internal/nativecourier \[0m
+2026-09-12T17:09:02.1480090Z [36;1m  TestSendRefusesUnboundedDeadline \[0m
+2026-09-12T17:09:02.1480340Z [36;1m  TestSendRefusesIncompleteDispatch \[0m
+2026-09-12T17:09:02.1480590Z [36;1m  TestSendRefusesUnverifiedClaudeBinary \[0m
+2026-09-12T17:09:02.1485160Z [36;1m  TestSendRefusesClaudeBinaryDigestMismatch \[0m
+2026-09-12T17:09:02.1485540Z [36;1m  TestSendRunsAFixtureBinaryAndClassifiesUnrecognizedOutputAsAmbiguous[0m
+2026-09-12T17:09:02.1486070Z [36;1mrun_selected courier-classify ./internal/nativecourier \[0m
+2026-09-12T17:09:02.1486360Z [36;1m  TestClassifySuccessOnFullCorrelatedMatch \[0m
+2026-09-12T17:09:02.1486610Z [36;1m  TestClassifyRefusalOnBlockingHook \[0m
+2026-09-12T17:09:02.1486830Z [36;1m  TestClassifyAmbiguousOnDeadline \[0m
+2026-09-12T17:09:02.1487080Z [36;1m  TestClassifyAmbiguousOnContextCancellation \[0m
+2026-09-12T17:09:02.1487360Z [36;1m  TestClassifyAmbiguousOnNoEvidenceAtAll \[0m
+2026-09-12T17:09:02.1487660Z [36;1m  TestClassifyAmbiguousOnCorrelationMismatchNeverSuccess \[0m
+2026-09-12T17:09:02.1488010Z [36;1m  TestClassifyAmbiguousOnMatchedToolUseButNoAllowingHook \[0m
+2026-09-12T17:09:02.1488370Z [36;1m  TestClassifyAmbiguousOnMatchedAndAllowedButNoToolResult \[0m
+2026-09-12T17:09:02.1488760Z [36;1m  TestClassifyAmbiguousOnExitErrorAfterOtherwiseCompleteEvidence \[0m
+2026-09-12T17:09:02.1489180Z [36;1m  TestClassifyAmbiguousOnLaterRefusedDuplicateAfterEarlierSuccess \[0m
+2026-09-12T17:09:02.1489590Z [36;1m  TestClassifyAmbiguousOnMultipleToolUsesEvenWhenAllMatch \[0m
+2026-09-12T17:09:02.1489980Z [36;1m  TestClassifyAmbiguousOnBlockedHookWithContradictoryToolUse \[0m
+2026-09-12T17:09:02.1490310Z [36;1m  TestClassifyAmbiguousOnTruncatedCapture \[0m
+2026-09-12T17:09:02.1490630Z [36;1m  TestClassifyIgnoresToolResultNotJoinedToThisAttempt \[0m
+2026-09-12T17:09:02.1490990Z [36;1m  TestClassifyAmbiguousOnHookResponseWithNoMatchingStarted \[0m
+2026-09-12T17:09:02.1491360Z [36;1m  TestClassifyIgnoresEventsNestedUnderAnUntrustedPayloadKey \[0m
+2026-09-12T17:09:02.1491770Z [36;1m  TestClassifyAmbiguousOnMalformedLineAppendedToOtherwiseCleanCapture \[0m
+2026-09-12T17:09:02.1492180Z [36;1m  TestClassifyAmbiguousOnSuccessFalseWithMsgIDPresent \[0m
+2026-09-12T17:09:02.1492560Z [36;1m  TestClassifyAmbiguousOnConflictingSuccessBetweenContentAndTopLevel \[0m
+2026-09-12T17:09:02.1492990Z [36;1m  TestClassifyAmbiguousOnExplicitIsErrorContradictingSuccess \[0m
+2026-09-12T17:09:02.1493310Z [36;1m  TestClassifyAmbiguousOnConflictingMsgID \[0m
+2026-09-12T17:09:02.1493750Z [36;1m  TestClassifyAmbiguousOnDuplicateHookIDWithDisagreeingContent \[0m
+2026-09-12T17:09:02.1494140Z [36;1m  TestClassifyIdenticalDuplicateHookHalfIsNotAConflict \[0m
+2026-09-12T17:09:02.1494540Z [36;1m  TestClassifyAmbiguousOnDuplicateToolResultWithDisagreeingContent \[0m
+2026-09-12T17:09:02.1494930Z [36;1m  TestClassifyAmbiguousOnDuplicatesInBothArrivalOrders \[0m
+2026-09-12T17:09:02.1495270Z [36;1m  TestClassifyAmbiguousOnMalformedReceiptContent \[0m
+2026-09-12T17:09:02.1495590Z [36;1m  TestClassifyAmbiguousOnToolResultWithNoSuccessField \[0m
+2026-09-12T17:09:02.1495890Z [36;1m  TestClassifySuccessOnRealCaptureReplay[0m
+2026-09-12T17:09:02.1538610Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:09:02.1538850Z env:
+2026-09-12T17:09:02.1539060Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:09:02.1539340Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:09:02.1539580Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:09:02.1539830Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:09:02.1540230Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:09:02.1540570Z   NO_LAUNCH: 1
+2026-09-12T17:09:02.1540710Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:09:02.1540870Z   GOTOOLCHAIN: local
+2026-09-12T17:09:02.1541020Z   GOWORK: off
+2026-09-12T17:09:02.1541150Z   GOFLAGS: -mod=readonly
+2026-09-12T17:09:02.1541400Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:09:02.1541670Z ##[endgroup]
+2026-09-12T17:09:19.7665670Z ##[group]Run set -euo pipefail
+2026-09-12T17:09:19.7665910Z [36;1mset -euo pipefail[0m
+2026-09-12T17:09:19.7666160Z [36;1mEVIDENCE_DIR="$RUNNER_TEMP/native-kernel-courier-evidence"[0m
+2026-09-12T17:09:19.7666480Z [36;1mexec > "$EVIDENCE_DIR/final-evidence.log" 2>&1[0m
+2026-09-12T17:09:19.7666810Z [36;1mtrap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/final-evidence.exit"' EXIT[0m
+2026-09-12T17:09:19.7667750Z [36;1mgit rev-parse HEAD > "$EVIDENCE_DIR/source-after.sha"[0m
+2026-09-12T17:09:19.7668130Z [36;1mgit status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-after.status"[0m
+2026-09-12T17:09:19.7668490Z [36;1mgit diff --binary > "$EVIDENCE_DIR/source-after.diff"[0m
+2026-09-12T17:09:19.7668800Z [36;1mshasum -a 256 go.mod go.sum > "$EVIDENCE_DIR/lockfiles-after.sha256"[0m
+2026-09-12T17:09:19.7669170Z [36;1mtest "$(cat "$EVIDENCE_DIR/source-after.sha")" = "$SOURCE_SHA"[0m
+2026-09-12T17:09:19.7669590Z [36;1mtest ! -s "$EVIDENCE_DIR/source-after.status"[0m
+2026-09-12T17:09:19.7669920Z [36;1mgit diff --exit-code[0m
+2026-09-12T17:09:19.7703100Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:09:19.7703460Z env:
+2026-09-12T17:09:19.7710460Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:09:19.7710710Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:09:19.7710950Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:09:19.7711220Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:09:19.7711710Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:09:19.7712090Z   NO_LAUNCH: 1
+2026-09-12T17:09:19.7712220Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:09:19.7712380Z   GOTOOLCHAIN: local
+2026-09-12T17:09:19.7712510Z   GOWORK: off
+2026-09-12T17:09:19.7712640Z   GOFLAGS: -mod=readonly
+2026-09-12T17:09:19.7712870Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:09:19.7713160Z ##[endgroup]
+2026-09-12T17:09:19.8593660Z ##[group]Run set -euo pipefail
+2026-09-12T17:09:19.8593950Z [36;1mset -euo pipefail[0m
+2026-09-12T17:09:19.8594250Z [36;1mEVIDENCE_DIR="$RUNNER_TEMP/native-kernel-courier-evidence"[0m
+2026-09-12T17:09:19.8595120Z [36;1mmkdir -p "$EVIDENCE_DIR"[0m
+2026-09-12T17:09:19.8595580Z [36;1mprintf 'checkout=%s\nsetup_go=%s\ntests=%s\n' "$SOURCE_OUTCOME" "$GO_OUTCOME" "$TEST_OUTCOME" > "$EVIDENCE_DIR/steps.txt"[0m
+2026-09-12T17:09:19.8596400Z [36;1mprintf '%s\n' 'Hosted mechanical evidence only: no native custody, launchd, live send, daemon cutover, signing or receiving acceptance.' > "$EVIDENCE_DIR/coverage.txt"[0m
+2026-09-12T17:09:19.8596950Z [36;1mevidence_missing=0[0m
+2026-09-12T17:09:19.8597240Z [36;1mfor required in qualification.exit tests.exit final-evidence.exit; do[0m
+2026-09-12T17:09:19.8597660Z [36;1m  if [ ! -f "$EVIDENCE_DIR/$required" ]; then[0m
+2026-09-12T17:09:19.8598490Z [36;1m    printf 'Missing %s; no completed mechanical qualification. Inspect Actions step logs.\n' "$required" >> "$EVIDENCE_DIR/incomplete.txt"[0m
+2026-09-12T17:09:19.8598970Z [36;1m    evidence_missing=1[0m
+2026-09-12T17:09:19.8599150Z [36;1m  fi[0m
+2026-09-12T17:09:19.8599290Z [36;1mdone[0m
+2026-09-12T17:09:19.8599440Z [36;1mcd "$EVIDENCE_DIR"[0m
+2026-09-12T17:09:19.8599710Z [36;1mshasum -a 256 ./* > "$RUNNER_TEMP/native-kernel-courier-evidence.sha256"[0m
+2026-09-12T17:09:19.8600130Z [36;1mmv "$RUNNER_TEMP/native-kernel-courier-evidence.sha256" ./evidence.sha256[0m
+2026-09-12T17:09:19.8600470Z [36;1mtest "$evidence_missing" -eq 0[0m
+2026-09-12T17:09:19.8652280Z shell: /bin/bash --noprofile --norc -e -o pipefail {0}
+2026-09-12T17:09:19.8652520Z env:
+2026-09-12T17:09:19.8652720Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:09:19.8652980Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:09:19.8653200Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:09:19.8653490Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:09:19.8653880Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:09:19.8654210Z   NO_LAUNCH: 1
+2026-09-12T17:09:19.8654460Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:09:19.8654620Z   GOTOOLCHAIN: local
+2026-09-12T17:09:19.8654770Z   GOWORK: off
+2026-09-12T17:09:19.8655110Z   GOFLAGS: -mod=readonly
+2026-09-12T17:09:19.8655340Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:09:19.8655690Z   SOURCE_OUTCOME: success
+2026-09-12T17:09:19.8655930Z   GO_OUTCOME: success
+2026-09-12T17:09:19.8656090Z   TEST_OUTCOME: success
+2026-09-12T17:09:19.8656290Z ##[endgroup]
+2026-09-12T17:09:19.9425690Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-09-12T17:09:19.9426800Z ##[group]Run actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+2026-09-12T17:09:19.9427090Z with:
+2026-09-12T17:09:19.9427440Z   name: native-kernel-courier-661400e7a3216c9de6143e09c75563e372ebefa7-34707336456-1
+2026-09-12T17:09:19.9434780Z   path: /Users/runner/work/_temp/native-kernel-courier-evidence/
+2026-09-12T17:09:19.9435130Z   if-no-files-found: error
+2026-09-12T17:09:19.9435290Z   retention-days: 14
+2026-09-12T17:09:19.9435430Z   compression-level: 6
+2026-09-12T17:09:19.9435580Z   overwrite: false
+2026-09-12T17:09:19.9435720Z   include-hidden-files: false
+2026-09-12T17:09:19.9435870Z env:
+2026-09-12T17:09:19.9436080Z   DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+2026-09-12T17:09:19.9436340Z   EXPECTED_IMAGE_VERSION: 20260907.0337.1
+2026-09-12T17:09:19.9436540Z   SOURCE_SHA: 661400e7a3216c9de6143e09c75563e372ebefa7
+2026-09-12T17:09:19.9436800Z   WORKFLOW_SHA: 6ebea1527606a4679c0e3af53edc540a3814814d
+2026-09-12T17:09:19.9437300Z   WORKFLOW_REF: rodriveracom/zero-employee/.github/workflows/operator-native.yml@refs/pull/113/merge
+2026-09-12T17:09:19.9437630Z   NO_LAUNCH: 1
+2026-09-12T17:09:19.9437760Z   ZEO_SIGNING_IDENTITY: -
+2026-09-12T17:09:19.9437910Z   GOTOOLCHAIN: local
+2026-09-12T17:09:19.9438320Z   GOWORK: off
+2026-09-12T17:09:19.9438650Z   GOFLAGS: -mod=readonly
+2026-09-12T17:09:19.9438950Z   EVIDENCE_DIR: /Users/runner/work/_temp/native-kernel-courier-evidence
+2026-09-12T17:09:19.9439230Z ##[endgroup]
+2026-09-12T17:09:20.0724700Z (node:36036) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-09-12T17:09:20.0725340Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-09-12T17:09:20.0785710Z With the provided path, there will be 44 files uploaded
+2026-09-12T17:09:20.0786110Z Artifact name is valid!
+2026-09-12T17:09:20.0786300Z Root directory input is valid!
+2026-09-12T17:09:20.3335860Z Beginning upload of artifact content to blob storage
+2026-09-12T17:09:20.3655960Z (node:36036) [DEP0169] DeprecationWarning: `url.parse()` behavior is not standardized and prone to errors that have security implications. Use the WHATWG URL API instead. CVEs are not issued for `url.parse()` vulnerabilities.
+2026-09-12T17:09:20.4892050Z Uploaded bytes 13939
+2026-09-12T17:09:20.5217310Z Finished uploading artifact content to blob storage!
+2026-09-12T17:09:20.5217870Z SHA256 digest of uploaded artifact zip is e357030097a8e629ae0a50c859d4b0f419efc1ae2f4f7ac2472bf6cd2ef88df1
+2026-09-12T17:09:20.5218260Z Finalizing artifact upload
+2026-09-12T17:09:20.7794950Z Artifact native-kernel-courier-661400e7a3216c9de6143e09c75563e372ebefa7-34707336456-1.zip successfully finalized. Artifact ID 10302626321
+2026-09-12T17:09:20.7795870Z Artifact native-kernel-courier-661400e7a3216c9de6143e09c75563e372ebefa7-34707336456-1 has been successfully uploaded! Final size is 13939 bytes. Artifact ID is 10302626321
+2026-09-12T17:09:20.7799000Z Artifact download URL: https://github.com/rodriveracom/zero-employee/actions/runs/34707336456/artifacts/10302626321
+2026-09-12T17:09:20.7898560Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-09-12T17:09:20.7899830Z Post job cleanup.
+2026-09-12T17:09:20.8884420Z (node:36038) [DEP0040] DeprecationWarning: The `punycode` module is deprecated. Please use a userland alternative instead.
+2026-09-12T17:09:20.8885070Z (Use `node --trace-deprecation ...` to show where the warning was created)
+2026-09-12T17:09:20.8973620Z Node 20 is being deprecated. This workflow is running with Node 24 by default. If you need to temporarily use Node 20, you can set the ACTIONS_ALLOW_USE_UNSECURE_NODE_VERSION=true environment variable. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
+2026-09-12T17:09:20.8974570Z Post job cleanup.
+2026-09-12T17:09:20.9685240Z [command]/opt/homebrew/bin/git version
+2026-09-12T17:09:20.9736130Z git version 2.55.0
+2026-09-12T17:09:20.9751010Z Copying '/Users/runner/.gitconfig' to '/Users/runner/work/_temp/d1b65afe-849c-4796-9698-9f6293a7e6cb/.gitconfig'
+2026-09-12T17:09:20.9757230Z Temporarily overriding HOME='/Users/runner/work/_temp/d1b65afe-849c-4796-9698-9f6293a7e6cb' before making global git config changes
+2026-09-12T17:09:20.9757850Z Adding repository directory to the temporary git global config as a safe directory
+2026-09-12T17:09:20.9760940Z [command]/opt/homebrew/bin/git config --global --add safe.directory /Users/runner/work/zero-employee/zero-employee
+2026-09-12T17:09:20.9811590Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp core\.sshCommand
+2026-09-12T17:09:20.9859280Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'core\.sshCommand' && git config --local --unset-all 'core.sshCommand' || :"
+2026-09-12T17:09:21.0489960Z [command]/opt/homebrew/bin/git config --local --name-only --get-regexp http\.https\:\/\/github\.com\/\.extraheader
+2026-09-12T17:09:21.0536240Z [command]/opt/homebrew/bin/git submodule foreach --recursive sh -c "git config --local --name-only --get-regexp 'http\.https\:\/\/github\.com\/\.extraheader' && git config --local --unset-all 'http.https://github.com/.extraheader' || :"
+2026-09-12T17:09:21.1182570Z Cleaning up orphan processes
+2026-09-12T17:09:21.2352150Z ##[warning]Node.js 20 is deprecated. The following actions target Node.js 20 but are being forced to run on Node.js 24: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683, actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff, actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02. For more information see: https://github.blog/changelog/2025-09-19-deprecation-of-node-20-on-github-actions-runners/
