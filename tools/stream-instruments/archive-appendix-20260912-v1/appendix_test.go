@@ -120,7 +120,7 @@ func makeAppendixFixture(t *testing.T) appendixFixture {
 		}
 		row := orgFile{Path: name, Mode: mode, OID: gitOID("blob", body), SHA256: digest(body), Bytes: len(body), SourceCommit: strings.Repeat("a", 40), SourceRefs: []string{"refs/heads/original-org"}}
 		if strings.HasSuffix(name, ".tar.gz") {
-			row.Members = []memberRecord{{Path: "legacy-source.txt", Mode: 0644, Bytes: 23, SHA256: digest([]byte("inert historical source\n"))}}
+			row.Members = []memberRecord{{Path: "legacy-source.txt", Mode: 0644, Bytes: 24, SHA256: digest([]byte("inert historical source\n"))}}
 		}
 		orgFiles = append(orgFiles, row)
 	}
