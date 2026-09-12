@@ -1,0 +1,7 @@
+The runtime gains a Go publisher for stable releases, a correct notarization check for command-line binaries, and an installer that preserves usable directory permissions under a private build umask. The publisher journals writes, verifies uploaded bytes, and supports read-only reconciliation after uncertain responses.
+
+The bootstrap now checks the notarized-code requirement with an online notarization check, after validating signature, team, source and digest. Package script v2 explicitly creates payload directories with mode 0755 while keeping build output private; regression tests exercise the actual script under umasks 0077 and 0022 and verify that existing output is refused before signing.
+
+Validation: the full isolated Go verification gate and race tests passed for 727ac7cb32e70bfea4220a7c90a38fa6f324ae2c. Receipt SHA256: abc60923514431cc32b03b66832cb87c5a2335b74ac73cd1186792c67371a476. Independent review covers publisher descriptor ownership, CLI notarization and package permissions. Native macOS unit and kernel qualification checks also passed on this head.
+
+Runtime-only PR #114 is merged. Production release and activation still require protected release configuration, qualified helper pins, platform artifacts and installer receiving. Package signing remains a separate manual step; this change does not add an automatic package-production job. Swift app releases and Social Connect onboarding retain separate contracts.

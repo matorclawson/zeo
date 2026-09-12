@@ -1,0 +1,139 @@
+name: Operator native qualification
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: operator-native-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  operator-native:
+    # Draft PRs deliberately qualify here; no production host or Tart guest is used.
+    runs-on: macos-15
+    timeout-minutes: 30
+    defaults:
+      run:
+        shell: bash
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      EXPECTED_IMAGE_VERSION: '20260907.0337.1'
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+      WORKFLOW_SHA: ${{ github.workflow_sha }}
+      WORKFLOW_REF: ${{ github.workflow_ref }}
+      EVIDENCE_DIR: ${{ runner.temp }}/operator-native-evidence
+      NO_LAUNCH: '1'
+      ZEO_SIGNING_IDENTITY: '-'
+
+    steps:
+      - name: Qualify hosted image and toolchain before candidate execution
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIR"
+          exec > "$EVIDENCE_DIR/qualification.log" 2>&1
+          trap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/qualification.exit"' EXIT
+          printf 'source_sha=%s\nworkflow_sha=%s\nworkflow_ref=%s\n' "$SOURCE_SHA" "$WORKFLOW_SHA" "$WORKFLOW_REF"
+          printf 'run_id=%s\nrun_attempt=%s\nimage_os=%s\nimage_version=%s\n' "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${ImageOS:-}" "${ImageVersion:-}"
+          uname -m
+          sw_vers
+          printf 'developer_dir=%s\n' "$DEVELOPER_DIR"
+          test -d "$DEVELOPER_DIR"
+          xcodebuild -version
+          xcrun --sdk macosx --show-sdk-version
+          xcrun swiftc --version
+          # Capture actual versions first. Hosted labels move; refuse unreviewed drift.
+          test "$(uname -m)" = arm64
+          test "${ImageVersion:-}" = "$EXPECTED_IMAGE_VERSION"
+          test "$(xcodebuild -version)" = $'Xcode 26.3\nBuild version 17C529'
+          test "$(xcrun --sdk macosx --show-sdk-version)" = 26.2
+
+      - name: Check out exact PR source without persisting credentials
+        id: source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+          fetch-depth: 1
+
+      - name: Verify source identity and run native gates
+        run: |
+          set -euo pipefail
+          exec > "$EVIDENCE_DIR/native-driver.log" 2>&1
+          trap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/native-gates.exit"' EXIT
+          git rev-parse HEAD > "$EVIDENCE_DIR/source-before.sha"
+          test "$(cat "$EVIDENCE_DIR/source-before.sha")" = "$SOURCE_SHA"
+          git status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-before.status"
+          test ! -s "$EVIDENCE_DIR/source-before.status"
+          shasum -a 256 .github/workflows/operator-native.yml app/ConsoleRenderer/Package.resolved \
+            Makefile app/Operator/build-operator-shell-v3.sh \
+            app/ZEOPlayground/build-operator-console-v2.sh app/ZEOPlayground/build-playground.sh \
+            app/Operator/OperatorWorkViews.swift app/Support/InstallerLayout.swift > "$EVIDENCE_DIR/source-inputs.sha256"
+          run_logged() {
+            local label="$1"
+            shift
+            printf '%q ' "$@" > "$EVIDENCE_DIR/$label.command"
+            printf '\n' >> "$EVIDENCE_DIR/$label.command"
+            set +e
+            "$@" 2>&1 | tee "$EVIDENCE_DIR/$label.log"
+            local outcomes=("${PIPESTATUS[@]}")
+            set -e
+            printf 'command_exit=%s\nlog_exit=%s\n' "${outcomes[0]}" "${outcomes[1]}" > "$EVIDENCE_DIR/$label.exit"
+            if [ "${outcomes[0]}" -ne 0 ]; then return "${outcomes[0]}"; fi
+            return "${outcomes[1]}"
+          }
+          # Seven existing Swift suites and the complete Operator compile, including
+          # OperatorWorkViews.swift. Build scripts use ad-hoc signatures and never open the app.
+          run_logged operator-shell make verify-operator-shell
+          run_logged team-compile swiftc -warnings-as-errors \
+            -o build/operator-client/team-tests \
+            app/Operator/OperatorTeamConfiguration.swift app/OperatorTests/OperatorTeamTests.swift
+          run_logged team-tests build/operator-client/team-tests
+          # The native Finder metadata writer replaces the external image-layout dependency.
+          # Compilation is evidence of SDK compatibility; signed installer and Finder
+          # acceptance require their separate release and receiving-machine checks.
+          run_logged installer-layout-compile xcrun swiftc \
+            app/Support/InstallerLayout.swift -o build/operator-client/installer-layout
+          shasum -a 256 build/operator-client/installer-layout > "$EVIDENCE_DIR/installer-layout.sha256"
+          run_logged renderer-tests swift test --package-path app/ConsoleRenderer \
+            -c release --disable-automatic-resolution
+
+      - name: Record final source and build evidence even after failure
+        if: ${{ always() && steps.source.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          exec > "$EVIDENCE_DIR/final-evidence.log" 2>&1
+          trap 'result=$?; printf "%s\n" "$result" > "$EVIDENCE_DIR/final-evidence.exit"' EXIT
+          git rev-parse HEAD > "$EVIDENCE_DIR/source-after.sha"
+          git status --porcelain --untracked-files=all > "$EVIDENCE_DIR/source-after.status"
+          git diff --binary > "$EVIDENCE_DIR/source-after.diff"
+          shasum -a 256 app/ConsoleRenderer/Package.resolved > "$EVIDENCE_DIR/lockfile-after.sha256"
+          if [ -f app/build/Zeo.app/Contents/MacOS/ZEOPlayground ]; then
+            shasum -a 256 app/build/Zeo.app/Contents/MacOS/ZEOPlayground \
+              app/build/Zeo.app/Contents/Frameworks/libZEOConsoleRenderer.dylib \
+              app/build/Zeo.app/Contents/Info.plist > "$EVIDENCE_DIR/build-output.sha256"
+          fi
+          test "$(cat "$EVIDENCE_DIR/source-after.sha")" = "$SOURCE_SHA"
+          test ! -s "$EVIDENCE_DIR/source-after.status"
+          git diff --exit-code
+
+      - name: Digest evidence including qualification failures
+        if: ${{ always() }}
+        run: |
+          set -euo pipefail
+          cd "$EVIDENCE_DIR"
+          shasum -a 256 ./* > "$RUNNER_TEMP/operator-native-evidence.sha256"
+          mv "$RUNNER_TEMP/operator-native-evidence.sha256" ./evidence.sha256
+
+      - name: Preserve qualification evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: operator-native-${{ github.event.pull_request.head.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/operator-native-evidence/
+          if-no-files-found: error
+          retention-days: 14
