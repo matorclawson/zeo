@@ -1,0 +1,46 @@
+require 'json'
+require 'digest'
+require 'open3'
+org = '/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeoruntime-go-only-20260911'
+runtime = '/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-local-inference-20260913'
+head = '469f06b8730dcd5a61d30926f0cfb0eec43b2f29'
+root = '/Users/rodbot/.local/share/zeo/go-only-migration-20260911'
+request = '3dd10f05079350412b6ddb52687ee1b8529a519539940afc54a70e12ccd613b0'
+receipt = JSON.parse(File.binread('/tmp/runtime-inference-transactions-full-run-20260913-v4.json'))
+raise 'receipt not passed or wrong head' unless receipt['state'] == 'PASSED' && receipt.dig('request', 'head_sha') == head
+output = File.binread('/tmp/runtime-inference-writer-review-body-20260913-v5.md')
+output << "\n## Exact-head verification\n\nCommit `#{head}` passed the complete isolated Go gate at #{receipt['completed_at']}. Request `#{request}`; plan digest `#{receipt['plan_digest']}`; complete log SHA256 `#{receipt['log_digest']}`, #{receipt['log_bytes']} bytes. This includes make verify, the no-Python content gate, race tests, CLI self-tests and Darwin cross-builds. No native macOS execution or model qualification is inferred.\n"
+bodies = []
+bodies << ['elders decision', File.binread('/tmp/runtime-inference-elders-review-20260913-v1.json')]
+%w[internal/authorization/resolve.go internal/authorization/types.go internal/lifecycle/store.go internal/lifecycle/staffing_resource.go internal/lifecycle/staffing_resource_test.go internal/runtimecutover/custody_epoch_test.go .release/cutover-custody-epoch-test.md internal/lifecycle/evidence_transaction.go internal/lifecycle/evidence_transaction_test.go .release/evidence-transaction-writer.md].each do |path|
+  data, err, status = Open3.capture3('git', '-C', runtime, 'show', "#{head}:#{path}")
+  raise err unless status.success?
+  bodies << ["#{head}:#{path}", data.b]
+end
+%w[/tmp/runtime-inference-transactions-full-20260913-v1.json /tmp/runtime-inference-transactions-full-request-20260913-v1.json /tmp/runtime-inference-transactions-full-run-20260913-v1.json /tmp/runtime-inference-transactions-full-request-20260913-v2.json /tmp/runtime-inference-transactions-full-run-20260913-v2.json /tmp/runtime-inference-transactions-full-verified-20260913-v2.json /tmp/runtime-inference-transactions-full-run-20260913-v4.json /tmp/runtime-inference-transactions-full-request-20260913-v4.json /tmp/runtime-inference-transactions-full-verified-20260913-v4.json /tmp/runtime-inference-transactions-full-request-20260913-v3.json /tmp/runtime-custody-interruption-diagnostic-20260913-v1.json /tmp/runtime-custody-interruption-diagnostic-request-20260913-v1.json /tmp/runtime-custody-interruption-diagnostic-run-20260913-v1.json /tmp/runtime-inference-transactions-run-20260913-v1.json /tmp/runtime-inference-transactions-run-20260913-v2.json /tmp/runtime-inference-cleanup-custody-20260913-v1.txt /tmp/runtime-inference-cleanup-guest-before-20260913-v1.txt /tmp/runtime-inference-cleanup-execution-20260913-v1.txt /tmp/runtime-inference-cleanup-custody-after-20260913-v1.txt].each do |path|
+  bodies << [File.basename(path), File.binread(path)]
+end
+log = File.binread("#{root}/local-ci/requests/#{request}/output.log")
+raise 'log mismatch' unless Digest::SHA256.hexdigest(log) == receipt['log_digest'] && log.bytesize == receipt['log_bytes']
+bodies << ['complete exact-head PASSED output.log', log]
+%w[20fbaaf7e1db0f284625a94e3e57ee653c8a91ecaca29ab2cf516997630cf419 c82692e01faa37085b04292825c4890d949ff57f8c702a8f79efbabf03e49c69 a2caae551adeac6b80479cdf8974bb192fa021fee67885e14cc69ab99e7bc6ee c04d87c8312f974e0bac9c3ec630336b4e2c6ee0bfbcefc1a9f4581c729e1e14 57d07749193e925a6c0a72b90360433b204fb464bf0134cfeece92c15f409be3].each do |id|
+  bodies << ["prior request #{id} complete log", File.binread("#{root}/local-ci/requests/#{id}/output.log")]
+end
+bodies << ['prior complete source map and original commission', File.binread("#{org}/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-SOURCE-MAP-2026-09-13-REV-1.md")]
+manifest = []
+bodies.each do |name, data|
+  digest = Digest::SHA256.hexdigest(data)
+  fence = '`' * ([data.scan(/`+/).map(&:length).max || 0, 3].max + 1)
+  output << "\n## Embedded body: #{name}\n\nBytes: #{data.bytesize}; SHA256: `#{digest}`.\n\n#{fence}text\n"
+  offset = output.bytesize
+  output << data << "\n#{fence}\n"
+  manifest << {name: name, offset: offset, bytes: data.bytesize, sha256: digest}
+end
+dest = "#{org}/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-1.md"
+raise 'refuse overwrite' if File.exist?(dest)
+File.binwrite(dest, output)
+readback = File.binread(dest)
+manifest.each { |m| raise 'body mismatch' unless Digest::SHA256.hexdigest(readback.byteslice(m[:offset], m[:bytes])) == m[:sha256] }
+record = {schema: 'zeo.flat-review-manifest/v1', runtime_head: head, bytes: readback.bytesize, sha256: Digest::SHA256.hexdigest(readback), bodies: manifest}
+File.write(dest.sub('.md', '-MANIFEST.json'), JSON.pretty_generate(record) + "\n")
+puts JSON.pretty_generate(record.reject { |k, _| k == :bodies })
