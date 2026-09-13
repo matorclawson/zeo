@@ -1,0 +1,35 @@
+require 'json';require 'digest';require 'securerandom'
+org='/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeoruntime-go-only-20260911'
+runtime='/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-local-inference-20260913'
+ci='/Users/rodbot/.local/share/zeo/go-only-migration-20260911/local-ci/requests/'
+entries=[
+ ['Current exec correction','/tmp/runtime-inference-ownership-exec-review-20260913-v1.md'],
+ ['Final qualification result','/tmp/runtime-inference-ownership-result-20260913-v3.json'],
+ ['Complete prior ownership packet',org+'/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-8.md'],
+ ['Corrected ownership source',runtime+'/internal/lifecycle/evidence_ownership.go'],
+ ['Expanded behavioral regressions',runtime+'/internal/lifecycle/evidence_ownership_test.go'],
+ ['Exact final diff','/tmp/runtime-inference-ownership-diff-20260913-v3.patch'],
+ ['Final qualification plan','/tmp/runtime-inference-ownership-full-20260913-v3.json'],
+ ['Decoded final script','/tmp/runtime-inference-ownership-full-script-20260913-v3.sh'],
+ ['Final verified receipt','/tmp/runtime-inference-ownership-verified-20260913-v3.json'],
+ ['Complete final log',ci+'50561282d9e129efb32415804e4f370ecf88b793533c92ea81f35bf732f91f91/output.log'],
+ ['CI public key','/tmp/runtime-qwen-ci-public-key-20260913-v1.json'],
+ ['Final runtime publication','/tmp/runtime-inference-ownership-published-20260913-v3.json'],
+ ['Final GitHub CI publication','/tmp/runtime-inference-ownership-app-check-20260913-v3.json'],
+ ['Final PR readback','/tmp/runtime-inference-ownership-pr-readback-20260913-v3.json'],
+ ['Published self-review finding','/tmp/runtime-inference-ownership-exec-finding-comment-20260913-v1.md']
+]
+
+output="**Created:** 2026-09-13 · **Last-updated:** 2026-09-13 · **Status:** FINDING\n\n# Local inference implementation review revision 9\n\nCurrent results govern this increment. The prior packet preserves its historical claims. Production and end-to-end usefulness remain unqualified.\n".b
+manifest=[]
+entries.each do |label,path|
+ b=File.binread(path);marker=SecureRandom.hex(16)
+ output<<"\n## #{label}\n\nSource: #{path}\nBytes: #{b.bytesize}; SHA256: #{Digest::SHA256.hexdigest(b)}\n\n<!-- BEGIN DATA #{marker} -->\n".b
+ offset=output.bytesize;output<<b<<"\n<!-- END DATA #{marker} -->\n".b
+ manifest<<{label:label,source:path,offset:offset,bytes:b.bytesize,sha256:Digest::SHA256.hexdigest(b),marker:marker}
+end
+stem=org+'/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-9'
+raise 'exists' if File.exist?(stem+'.md')||File.exist?(stem+'-MANIFEST.json')
+File.binwrite(stem+'.md',output);File.write(stem+'-MANIFEST.json',JSON.pretty_generate({bytes:output.bytesize,sha256:Digest::SHA256.hexdigest(output),entries:manifest})+"\n")
+received=File.binread(stem+'.md');manifest.each{|m|raise 'body mismatch' unless received.byteslice(m[:offset],m[:bytes])==File.binread(m[:source])}
+puts JSON.generate({path:stem+'.md',bytes:received.bytesize,sha256:Digest::SHA256.hexdigest(received),entries:entries.length,verified:true})
