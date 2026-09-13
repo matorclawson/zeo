@@ -1,0 +1,63 @@
+require 'json'
+require 'digest'
+require 'securerandom'
+org='/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeoruntime-go-only-20260911'
+runtime='/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-local-inference-20260913'
+ci='/Users/rodbot/.local/share/zeo/go-only-migration-20260911/local-ci/requests'
+entries=[
+ ['Current result and limits','/tmp/runtime-qwen-final-review-20260913-v1.md'],
+ ['Python archive current state','/tmp/runtime-python-archive-status-20260913-v2.json'],
+ ['Active runtime Go-only tree observation','/tmp/runtime-qwen-go-only-tree-20260913-v1.json'],
+ ['Separate PR113 native qualification status','/tmp/runtime-pr113-status-20260913-v2.json'],
+ ['Elders decision','/tmp/runtime-inference-elders-qwen-20260913-v1.json'],
+ ['Complete prior commission and implementation packet',org+'/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-4.md'],
+ ['Preparation and corrections','/tmp/runtime-qwen-preparation-record-20260913-v3.md'],
+ ['Exact continuation diff','/tmp/runtime-inference-dedicated-venues-final-diff-20260913-v2.patch'],
+ ['Explicit test reservation','/tmp/runtime-inference-qwen-reservation-20260913-v1.json'],
+ ['Venue before model execution','/tmp/runtime-inference-qwen-venue-20260913-v1/venue-before-model.txt'],
+ ['Venue and protected-process teardown observations','/tmp/runtime-qwen-teardown-observations-20260913-v2.json'],
+ ['Archived completed-job retirement','/tmp/runtime-inference-qwen-venue-20260913-v1/retirement-summary.json'],
+ ['Private controller receiving','/tmp/runtime-qwen-controller-received-20260913-v2.json'],
+ ['Received controller build metadata','/tmp/runtime-qwen-controller-received-buildinfo-20260913-v1.txt'],
+ ['CI public key','/tmp/runtime-qwen-ci-public-key-20260913-v1.json'],
+ ['Original full qualification plan','/tmp/runtime-inference-recovery-full-20260913-v1.json'],
+ ['Current full qualification plan','/tmp/runtime-qwen-full-20260913-v1.json'],
+ ['Current full qualification decoded script','/tmp/runtime-qwen-full-script-20260913-v1.sh'],
+ ['Current full verified receipt','/tmp/runtime-qwen-full-verified-20260913-v1.json'],
+ ['Current full log',ci+'/8f2e4948e13911205929470eaa68e1250221308857acff3bec58673647b43085/output.log'],
+ ['Runtime publication','/tmp/runtime-qwen-published-20260913-v1.json'],
+ ['App check publication','/tmp/runtime-qwen-app-check-20260913-v2.json'],
+ ['Runtime PR checks','/tmp/runtime-qwen-pr118-readback-20260913-v1.json'],
+ ['Prediction limit source finding','/tmp/runtime-qwen-prediction-limit-finding-20260913-v1.md'],
+ ['First failed Qwen execution plan','/tmp/runtime-inference-qwen-execution-20260913-v5.json'],
+ ['Exact Go execution harness','/tmp/runtime-inference-qwen-harness-20260913-v5.go'],
+ ['Exact engine build script','/tmp/runtime-inference-engine-build-20260913-v1.sh'],
+ ['Exact model receiving and execution script','/tmp/runtime-inference-qwen-execute-20260913-v1.sh'],
+ ['First failed model execution receipt','/tmp/runtime-qwen-execution-verified-20260913-v1.json'],
+ ['Complete first failed model execution log',ci+'/635143d6685fc92390ae7cab2a50b6587a7025b4400b992a4abe3a07acba315e/output.log'],
+ ['Retry Qwen execution plan','/tmp/runtime-inference-qwen-execution-20260913-v6.json'],
+ ['Retry Go harness','/tmp/runtime-inference-qwen-harness-20260913-v6.go'],
+ ['Retry verified execution receipt','/tmp/runtime-qwen-execution-verified-20260913-v2.json'],
+ ['Complete retry execution log',ci+'/711ddf654344a72117c5210721cc824bdcf1831022408d04128ab6a3474e57b1/output.log'],
+ ['Measured result summary','/tmp/runtime-qwen-result-summary-20260913-v1.json']
+]
+%w[model.go runner.go recovery.go profile_test.go].each{|n|entries<<["Current localci #{n}",runtime+'/internal/localci/'+n]}
+entries<<['Corrected signed policy fixture',runtime+'/internal/cipolicygate/evaluate_test.go']
+[['66b4303a0ca2b9397997237c6a0748bd8281e1ce17fc1fb53cda13349fec291e','/tmp/runtime-inference-venues-failed-verified-20260913-v1.json'],['658ad83263b17599a077d933b51247a5ec7941565a596d600ca30b2351253c97','/tmp/runtime-inference-venues-verified-20260913-v2.json'],['69f475d823612904d20fd878db0e62c244ddabf90bc3f7f103183c4c67c26612','/tmp/runtime-inference-venues-verified-20260913-v3.json'],['750659331fad6150ba1f5edfbb9e1a10edee111c9aaabcd68502561d3c27ed0d','/tmp/runtime-inference-venues-verified-20260913-v4.json']].each{|id,receipt|entries<<["Preparation receipt #{id}",receipt];entries<<["Complete preparation log #{id}",ci+'/'+id+'/output.log']}
+%w[qualification.jsonl server.log CMakeCache.txt help.txt installed-packages.tsv linkage.txt version.txt].each{|n|entries<<["Received #{n}",'/tmp/runtime-qwen-artifacts-20260913-v1/'+n]}
+%w[qualification.jsonl server.log CMakeCache.txt help.txt installed-packages.tsv linkage.txt version.txt received.json].each{|n|entries<<["Retry received #{n}",'/tmp/runtime-qwen-artifacts-20260913-v2/'+n]}
+output="**Created:** 2026-09-13 · **Last-updated:** 2026-09-13 · **Status:** FINDING\n\n# Local inference implementation review revision 5\n\nCurrent results govern this increment; embedded prior packets retain their historical claims. Production admission remains closed.\n".b
+manifest=[]
+entries.each do |label,path|
+ body=File.binread(path);marker=SecureRandom.hex(16)
+ output << "\n## #{label}\n\nSource: #{path}\nBytes: #{body.bytesize}; SHA256: #{Digest::SHA256.hexdigest(body)}\n\n<!-- BEGIN DATA #{marker} -->\n".b
+ offset=output.bytesize
+ output << body << "\n<!-- END DATA #{marker} -->\n".b
+ manifest<<{label:label,source:path,offset:offset,bytes:body.bytesize,sha256:Digest::SHA256.hexdigest(body),marker:marker}
+end
+stem=org+'/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-5'
+raise 'exists' if File.exist?(stem+'.md')||File.exist?(stem+'-MANIFEST.json')
+File.binwrite(stem+'.md',output)
+File.write(stem+'-MANIFEST.json',JSON.pretty_generate({bytes:output.bytesize,sha256:Digest::SHA256.hexdigest(output),entries:manifest})+"\n")
+received=File.binread(stem+'.md');manifest.each{|m|raise 'body mismatch' unless received.byteslice(m[:offset],m[:bytes])==File.binread(m[:source])}
+puts JSON.generate({path:stem+'.md',bytes:received.bytesize,sha256:Digest::SHA256.hexdigest(received),entries:manifest.length,verified:true})
