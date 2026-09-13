@@ -1,0 +1,37 @@
+require 'json'
+require 'digest'
+org = '/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeoruntime-go-only-20260911'
+runtime = '/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-local-inference-20260913'
+ci = '/Users/rodbot/.local/share/zeo/go-only-migration-20260911/local-ci/requests'
+entries = [
+ ['Pinned engine source receiving', '/tmp/runtime-inference-engine-source-received-20260913-v1.json'],
+ ['Current review', '/tmp/runtime-inference-multistep-review-body-20260913-v1.md'],
+ ['Elders decision', '/tmp/runtime-inference-elders-multistep-20260913-v1.json'],
+ ['Prior complete commission and implementation packet', org + '/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-2.md'],
+ ['New multi-step recovery test', runtime + '/internal/lifecycle/evidence_recovery_multistep_test.go'],
+ ['Complete change from reviewed head', '/tmp/runtime-inference-multistep-diff-20260913-v1.txt'],
+ ['Existing Darwin incarnation observation', runtime + '/internal/processidentity/absence_darwin.go'],
+ ['Existing Linux incarnation observation', runtime + '/internal/processidentity/absence_linux.go'],
+ ['Focused plan', '/tmp/runtime-inference-recovery-focused-20260913-v2.json'],
+ ['Focused verified receipt', '/tmp/runtime-inference-multistep-focused-verified-20260913-v1.json'],
+ ['Focused full log', ci + '/87a7bb99eaf44886b9baa2bed2f41ae41eed506c756e19271355847f79478511/output.log'],
+ ['Full plan', '/tmp/runtime-inference-recovery-full-20260913-v1.json'],
+ ['Full verified receipt', '/tmp/runtime-inference-multistep-full-verified-20260913-v1.json'],
+ ['Full qualification log', ci + '/64024b0a0379e4265519cbdf158d7276cd854174f06ccb032d2e6dde61b3426e/output.log']
+]
+output = "**Created:** 2026-09-13 · **Last-updated:** 2026-09-13 · **Status:** FINDING\n\n# Local inference implementation review revision 3\n\nThis self-contained packet incorporates the elders incremental-recovery verification request. Embedded prior packets retain their historical status and claims; the current review and exact-head receipts govern this increment. Production admission remains closed.\n".b
+manifest = []
+entries.each do |label,path|
+ body = File.binread(path)
+ output << "\n## #{label}\n\nSource: #{path}\nBytes: #{body.bytesize}; SHA256: #{Digest::SHA256.hexdigest(body)}\n\n<!-- BEGIN EMBEDDED BODY -->\n".b
+ offset = output.bytesize
+ output << body << "\n<!-- END EMBEDDED BODY -->\n".b
+ manifest << {label:label,source:path,offset:offset,bytes:body.bytesize,sha256:Digest::SHA256.hexdigest(body)}
+end
+stem = org + '/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-3'
+raise 'exists' if File.exist?(stem+'.md') || File.exist?(stem+'-MANIFEST.json')
+File.binwrite(stem+'.md',output)
+File.write(stem+'-MANIFEST.json',JSON.pretty_generate({bytes:output.bytesize,sha256:Digest::SHA256.hexdigest(output),entries:manifest})+"\n")
+received=File.binread(stem+'.md')
+manifest.each { |m| raise 'body mismatch' unless received.byteslice(m[:offset],m[:bytes]) == File.binread(m[:source]) }
+puts JSON.generate({path:stem+'.md',bytes:received.bytesize,sha256:Digest::SHA256.hexdigest(received),entries:manifest.length,verified:true})
