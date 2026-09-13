@@ -1,0 +1,28 @@
+require 'json'
+require 'digest'
+org='/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeoruntime-go-only-20260911'
+entries=[
+ ['Current build finding','/tmp/runtime-inference-engine-review-20260913-v1.md'],
+ ['Prior complete commission and implementation packet',org+'/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-3.md'],
+ ['Exact isolated build plan','/tmp/runtime-inference-engine-build-20260913-v1.json'],
+ ['Decoded exact build script','/tmp/runtime-inference-engine-build-20260913-v1.sh'],
+ ['Verified signed build receipt','/tmp/runtime-inference-engine-build-verified-20260913-v1.json'],
+ ['Complete build log','/Users/rodbot/.local/share/zeo/go-only-migration-20260911/local-ci/requests/53a5b86ee2018d74c400b66b34b2551b01e8b06db56503688311f2790110d8da/output.log']
+]
+%w[CMakeCache.txt help.txt installed-packages.tsv linkage.txt version.txt].each { |n| entries << [n,'/tmp/runtime-inference-engine-artifacts-20260913-v1/'+n] }
+output="**Created:** 2026-09-13 · **Last-updated:** 2026-09-13 · **Status:** FINDING\n\n# Local inference implementation review revision 4\n\nThe current finding records the isolated CPU build experiment. Prior embedded packets retain historical claims. Production admission remains closed.\n".b
+manifest=[]
+entries.each do |label,path|
+ body=File.binread(path)
+ output << "\n## #{label}\n\nSource: #{path}\nBytes: #{body.bytesize}; SHA256: #{Digest::SHA256.hexdigest(body)}\n\n<!-- BEGIN EMBEDDED BODY -->\n".b
+ offset=output.bytesize
+ output << body << "\n<!-- END EMBEDDED BODY -->\n".b
+ manifest << {label:label,source:path,offset:offset,bytes:body.bytesize,sha256:Digest::SHA256.hexdigest(body)}
+end
+stem=org+'/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-4'
+raise 'exists' if File.exist?(stem+'.md') || File.exist?(stem+'-MANIFEST.json')
+File.binwrite(stem+'.md',output)
+File.write(stem+'-MANIFEST.json',JSON.pretty_generate({bytes:output.bytesize,sha256:Digest::SHA256.hexdigest(output),entries:manifest})+"\n")
+received=File.binread(stem+'.md')
+manifest.each { |m| raise 'body mismatch' unless received.byteslice(m[:offset],m[:bytes])==File.binread(m[:source]) }
+puts JSON.generate({path:stem+'.md',bytes:received.bytesize,sha256:Digest::SHA256.hexdigest(received),entries:manifest.length,verified:true})
