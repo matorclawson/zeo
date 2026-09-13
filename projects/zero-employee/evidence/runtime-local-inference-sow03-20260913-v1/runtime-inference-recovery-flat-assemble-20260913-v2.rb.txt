@@ -1,0 +1,42 @@
+require 'json'
+require 'digest'
+org = '/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeoruntime-go-only-20260911'
+runtime = '/Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/runtime-local-inference-20260913'
+ci = '/Users/rodbot/.local/share/zeo/go-only-migration-20260911/local-ci/requests'
+entries = [
+ ['Review', '/tmp/runtime-inference-recovery-review-body-20260913-v1.md'],
+ ['Elders decision', '/tmp/runtime-inference-elders-recovery-20260913-v1.json'],
+ ['Prior complete commission and implementation packet', org + '/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-1.md'],
+ ['Final writer', runtime + '/internal/lifecycle/evidence_transaction.go'],
+ ['Final tests', runtime + '/internal/lifecycle/evidence_transaction_test.go'],
+ ['Complete change', '/tmp/runtime-inference-recovery-diff-20260913-v2.txt'],
+ ['Failed candidate test source', '/tmp/runtime-inference-recovery-test-failed-head-20260913-v1.go.txt'],
+ ['Full isolated plan', '/tmp/runtime-inference-recovery-full-20260913-v1.json'],
+ ['Failed receipt independently read back', '/tmp/runtime-inference-recovery-verified-20260913-v1.json'],
+ ['Failed full log', ci + '/d69c38511c415932896ccd6817e717e558d5109d248ad8bbaf43578fce3c0487/output.log'],
+ ['Second failed receipt independently read back', '/tmp/runtime-inference-recovery-verified-20260913-v2.json'],
+ ['Second failed full log', ci + '/b0e223ba2192975c1df7f299d7b2e1f9d5627eadab19a2d42421e3ae2a9464e6/output.log'],
+ ["Second failed candidate test source", "/tmp/runtime-inference-recovery-test-second-failed-head-20260913-v1.go.txt"],
+ ["Focused plan", "/tmp/runtime-inference-recovery-focused-20260913-v2.json"],
+ ["Focused verified receipt", "/tmp/runtime-inference-recovery-focused-verified-20260913-v2.json"],
+ ["Focused full log", ci + "/63bbaffc6875f1d45a2abf6c299e358d2247123dcc89ffae68137982b90cd73d/output.log"],
+ ["Final verified receipt", "/tmp/runtime-inference-recovery-verified-20260913-v3.json"],
+ ["Final full log", ci + "/63899504a5795c0da6023d7793cdf80da9342085c9a3a59954aadac15c2ada1d/output.log"],
+ ['Model receiving observation', '/tmp/runtime-inference-model-received-20260913-v1.json']
+]
+output = "**Created:** 2026-09-13 · **Last-updated:** 2026-09-13 · **Status:** FINDING\n\n# Local inference implementation review revision 2\n\nThis self-contained packet incorporates the elders storage-recovery decision. Embedded prior packets retain their historical status and claims; the current review and exact-head receipts govern this increment. Production admission remains closed.\n".b
+manifest = []
+entries.each do |label,path|
+ body = File.binread(path)
+ output << "\n## #{label}\n\nSource: #{path}\nBytes: #{body.bytesize}; SHA256: #{Digest::SHA256.hexdigest(body)}\n\n<!-- BEGIN EMBEDDED BODY -->\n".b
+ offset = output.bytesize
+ output << body << "\n<!-- END EMBEDDED BODY -->\n".b
+ manifest << {label:label,source:path,offset:offset,bytes:body.bytesize,sha256:Digest::SHA256.hexdigest(body)}
+end
+stem = org + '/projects/zero-employee/briefs/ZEO-RUNTIME-LOCAL-INFERENCE-IMPLEMENTATION-2026-09-13-REV-2'
+raise 'exists' if File.exist?(stem+'.md') || File.exist?(stem+'-MANIFEST.json')
+File.binwrite(stem+'.md',output)
+File.write(stem+'-MANIFEST.json',JSON.pretty_generate({bytes:output.bytesize,sha256:Digest::SHA256.hexdigest(output),entries:manifest})+"\n")
+received=File.binread(stem+'.md')
+manifest.each { |m| raise 'body mismatch' unless received.byteslice(m[:offset],m[:bytes]) == File.binread(m[:source]) }
+puts JSON.generate({path:stem+'.md',bytes:received.bytesize,sha256:Digest::SHA256.hexdigest(received),entries:manifest.length,verified:true})
