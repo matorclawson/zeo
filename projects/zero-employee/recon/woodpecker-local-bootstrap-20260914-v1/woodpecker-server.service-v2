@@ -1,0 +1,23 @@
+[Unit]
+Description=ZEO Woodpecker control plane
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=simple
+User=501
+WorkingDirectory=/home/rodbot.guest/woodpecker
+EnvironmentFile=/home/rodbot.guest/woodpecker/server.env
+ExecStart=/home/rodbot.guest/woodpecker/bin/woodpecker-server
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/rodbot.guest/woodpecker
+MemoryMax=536870912
+CPUQuota=75%
+TasksMax=128
+UMask=0077
+[Install]
+WantedBy=multi-user.target

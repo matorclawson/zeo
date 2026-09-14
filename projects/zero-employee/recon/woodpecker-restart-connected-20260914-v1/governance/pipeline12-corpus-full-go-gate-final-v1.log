@@ -1,0 +1,29 @@
++ test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
++ test ! -e /var/run/docker.sock
++ test ! -e /Users
++ test -z ""
++ sha256sum -c /opt/zeo-tools/binary.sha256 /opt/zeo-tools/governance.sha256
+/opt/zeo-tools/zeo: OK
+/opt/zeo-tools/zeo-org-governance: OK
++ chown -R 65534:65534 .
++ su -s /bin/bash nobody -c 'set -euo pipefail; test "$(id -u)" -ne 0; export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod; export ZEO=/opt/zeo-tools/zeo ZEO_RUNTIME_SOURCE=/opt/zeo-runtime; export ZEO_EXPECTED_SHA256=88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d; /opt/zeo-tools/zeo-org-governance --root "$PWD" --base 565b491ac1155f1c7842a943de8503670edc8e8e --head "$CI_COMMIT_SHA"; make verify'
+BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+one or more required governance validations failed: exit 1
+
+GOVERNANCE (graded first — the currency-enforcer):
+    ✓ design-authoring-SKILL.md current at Rev 17
+    ✓ learnings-authoring-SKILL.md current at Rev 17
+    ✓ message-envelope-SKILL.md current at Rev 17
+    ✓ ruling-authoring-SKILL.md current at Rev 17
+    ✓ sow-authoring-SKILL.md current at Rev 17
+    ✓ stream-instruments-SKILL.md current at Rev 17
+    ✓ BOOT-MASTER.md current at Rev 17
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-PRINCIPAL.md: missing doctrine revision header
+    ✓ BOOT-SPARRING.md current at Rev 17
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-STEWARD.md: missing doctrine revision header
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-SUBAGENT.md: missing doctrine revision header
+
+FAIL: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/runtime-woodpecker-retirement/runtime-woodpecker-retirement-SOW-13-exercise-commissioned-invalid-governance-documen.md
+    ✗ [status-enum] invalid SOW status: INVALID_CANARY
+
+12 passed · 1 failed · 0 cannot-grade

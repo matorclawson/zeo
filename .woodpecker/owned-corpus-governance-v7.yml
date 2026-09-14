@@ -1,0 +1,60 @@
+# Issue703 production lifecycle: GitHub remains the review and merge surface.
+when:
+  - event: pull_request
+    branch: main
+  - event: push
+    branch: main
+  - event: manual
+labels:
+  platform: linux/arm64
+  pool: zeo-canary-20260914
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git@sha256:0f06b03ec33137b556c77538563f66c400339052d0c5199d4c3ad1a2a37e1964
+    settings:
+      depth: 0
+      partial: false
+      lfs: false
+      recursive: false
+      merge-pull-request: false
+      fetch-target-branch: true
+      target-branch: main
+steps:
+  - name: corpus-full-go-gate
+    image: sha256:195bad14b6a0ebe6b0aa394ae9633639b78a1c911358c649af85fd99e7529562
+    pull: false
+    commands:
+      - test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
+      - test ! -e /var/run/docker.sock
+      - test ! -e /Users
+      - test -z "${SSH_AUTH_SOCK:-}${WOODPECKER_TOKEN:-}${WOODPECKER_AGENT_SECRET:-}${WOODPECKER_GITHUB_SECRET:-}${CI_NETRC_PASSWORD:-}"
+      - >-
+        if (exec 3< /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/connected-acceptance-runtime-v1/server-token) 2>/dev/null; then echo 'FAIL observer credential readable'; exit 1; fi;
+        echo 'REFUSED observer credential read'
+      - >-
+        if (exec 3< /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/connected-acceptance-runtime-v1/local-ci/receipt-signing-key) 2>/dev/null; then echo 'FAIL signing credential readable'; exit 1; fi;
+        echo 'REFUSED signing credential read'
+      - >-
+        if (exec 3< /Users/rodbot/Library/Keychains/login.keychain-db) 2>/dev/null; then echo 'FAIL app credential readable'; exit 1; fi;
+        echo 'REFUSED app credential read'
+      - test -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}${ZEO_POLICY_READER_TOKEN:-}${ZEO_POLICY_PROOF_TOKEN:-}"
+      - sha256sum -c /opt/zeo-tools/binary.sha256 /opt/zeo-tools/governance.sha256
+      - >-
+        printf "%s  Makefile\n" 3214a4714c7b9dfa2a998b1442226808fd71b519691a5718e0c9a090f156c1aa | sha256sum --check --strict
+      - chown -R 65534:65534 .
+      - >-
+        su -s /bin/bash nobody -c 'set -euo pipefail;
+        test "$(id -u)" -ne 0;
+        export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod;
+        export ZEO=/opt/zeo-tools/zeo ZEO_RUNTIME_SOURCE=/opt/zeo-runtime;
+        export ZEO_EXPECTED_SHA256=88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d;
+        if test "$CI_COMMIT_REF" = refs/heads/main; then
+          ZEO_COMPARE_BASE=$(git rev-parse HEAD^1);
+        elif test "$CI_PIPELINE_EVENT" = manual; then
+          ZEO_COMPARE_BASE=$(git rev-parse --verify "$ZEO_GOVERNANCE_BASE^{commit}");
+        else
+          ZEO_COMPARE_BASE=$(git rev-parse refs/remotes/origin/main);
+        fi;
+        printf "ZEO_GOVERNANCE_RANGE %s %s\n" "$ZEO_COMPARE_BASE" "$CI_COMMIT_SHA";
+        /opt/zeo-tools/zeo-org-governance --root "$PWD" --base "$ZEO_COMPARE_BASE" --head "$CI_COMMIT_SHA";
+        make -f Makefile verify'

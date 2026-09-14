@@ -1,0 +1,95 @@
+name: Qualify Linux policy tools v1
+
+on:
+  workflow_dispatch:
+  # Bootstrap works before this new workflow is registered on the default branch.
+  # Principal publishes only the reviewed exact commit to this dedicated prefix.
+  push:
+    branches: ["principal/ci-policy-release/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    outputs:
+      artifact_id: ${{ steps.payload.outputs.artifact-id }}
+      sums_sha256: ${{ steps.identity.outputs.sums_sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: "1.27.0"
+          cache: false
+      - name: Build from the exact clean source and run complete gates
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+        run: bash scripts/ci-policy-release-v1.sh "$SOURCE_SHA" "$RUNNER_TEMP/policy-tools-v1" HEAD^
+      - name: Bind the receiving job to this payload inventory
+        id: identity
+        run: |
+          set -euo pipefail
+          SUMS_SHA="$(sha256sum "$RUNNER_TEMP/policy-tools-v1/payload/SHA256SUMS")"
+          printf 'sums_sha256=%s\n' "${SUMS_SHA%% *}" >> "$GITHUB_OUTPUT"
+      - name: Preserve candidate payload for independent receiving
+        id: payload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-policy-tools-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/policy-tools-v1/payload/
+          if-no-files-found: error
+          retention-days: 30
+      - name: Preserve full build evidence even on failure
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-policy-tools-build-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/policy-tools-v1/evidence/
+          if-no-files-found: warn
+          retention-days: 30
+
+  receive:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact_id }}
+          merge-multiple: true
+          path: ${{ runner.temp }}/received-policy-tools
+      - name: Verify received bytes and exercise tools without checkout or credentials
+        env:
+          EXPECTED_SUMS_SHA256: ${{ needs.build.outputs.sums_sha256 }}
+          SOURCE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP/received-policy-tools"
+          test "$(find . -mindepth 1 -maxdepth 1 | wc -l)" -eq 5
+          for file in zeo gh zeo-org-governance provenance.json SHA256SUMS; do
+            test -f "$file" && test ! -L "$file"
+          done
+          printf '%s  SHA256SUMS\n' "$EXPECTED_SUMS_SHA256" | sha256sum --check -
+          test "$(wc -l < SHA256SUMS)" -eq 4
+          sha256sum --check SHA256SUMS
+          jq -e --arg source "$SOURCE_SHA" '.schema == "zeo.ci-policy-tools/v1" and .source_commit == $source and .goos == "linux" and .goarch == "amd64" and ([.binaries[].name] | sort) == ["gh","zeo","zeo-org-governance"]' provenance.json
+          chmod 700 zeo gh zeo-org-governance
+          mkdir -m 700 "$RUNNER_TEMP/policy-recipient-home" "$RUNNER_TEMP/receiving-evidence"
+          env -i HOME="$RUNNER_TEMP/policy-recipient-home" PATH=/usr/bin:/bin ./zeo --version > "$RUNNER_TEMP/receiving-evidence/zeo-version.txt"
+          env -i HOME="$RUNNER_TEMP/policy-recipient-home" PATH=/usr/bin:/bin ./zeo-org-governance --help > "$RUNNER_TEMP/receiving-evidence/governance-help.txt" 2>&1
+          env -i HOME="$RUNNER_TEMP/policy-recipient-home" PATH=/usr/bin:/bin ./gh --version > "$RUNNER_TEMP/receiving-evidence/gh-version.txt"
+          cp SHA256SUMS provenance.json "$RUNNER_TEMP/receiving-evidence/"
+      - name: Preserve independent receiving evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ci-policy-tools-receiving-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/receiving-evidence/
+          if-no-files-found: error
+          retention-days: 30

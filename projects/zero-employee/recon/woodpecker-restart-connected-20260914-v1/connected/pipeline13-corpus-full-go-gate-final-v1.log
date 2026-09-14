@@ -1,0 +1,157 @@
++ test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
++ test ! -e /var/run/docker.sock
++ test ! -e /Users
++ test -z ""
++ sha256sum -c /opt/zeo-tools/binary.sha256 /opt/zeo-tools/governance.sha256
+/opt/zeo-tools/zeo: OK
+/opt/zeo-tools/zeo-org-governance: OK
++ chown -R 65534:65534 .
++ su -s /bin/bash nobody -c 'set -euo pipefail; test "$(id -u)" -ne 0; export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod; export ZEO=/opt/zeo-tools/zeo ZEO_RUNTIME_SOURCE=/opt/zeo-runtime; export ZEO_EXPECTED_SHA256=88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d; /opt/zeo-tools/zeo-org-governance --root "$PWD" --base 565b491ac1155f1c7842a943de8503670edc8e8e --head "$CI_COMMIT_SHA"; make verify'
+BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+
+GOVERNANCE (graded first — the currency-enforcer):
+    ✓ design-authoring-SKILL.md current at Rev 17
+    ✓ learnings-authoring-SKILL.md current at Rev 17
+    ✓ message-envelope-SKILL.md current at Rev 17
+    ✓ ruling-authoring-SKILL.md current at Rev 17
+    ✓ sow-authoring-SKILL.md current at Rev 17
+    ✓ stream-instruments-SKILL.md current at Rev 17
+    ✓ BOOT-MASTER.md current at Rev 17
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-PRINCIPAL.md: missing doctrine revision header
+    ✓ BOOT-SPARRING.md current at Rev 17
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-STEWARD.md: missing doctrine revision header
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-SUBAGENT.md: missing doctrine revision header
+
+14 passed · 0 failed · 0 cannot-grade
+Required governance passed for 14 changed artifacts
+qualified Go corpus runtime: 6ceb2389f2d823947300061ffa8dccbc3c3c5f06 88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d
+syntax-check: runtime Go compilation is covered by typecheck
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.014s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.376s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.029s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.017s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.027s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.037s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.024s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.423s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.324s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.623s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	34.952s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.051s
+PASS generated-template
+PASS truncated-echo
+PASS bad-type
+PASS abbrev-sha
+PASS commentary-created-at
+PASS binding-in-from
+PASS supersedes-on-evidence
+MIRRORED: /tmp/zeo-sow-mirror-selftest-4054954626/good-SOW-1.md -> /tmp/zeo-sow-mirror-selftest-4054954626/work-repo/.zeo/work-repo/sow/some-stream/good-SOW-1.md  (opted in: zeo_mirror: true, genre not in the never-eligible set)
+SELFTEST PASSED: 8/8 cases — opt-in default-deny holds, ruling/charter/intake hard-block holds, walk-up composes
+REFUSED: no-flag-SOW-1.md: no opt-in: zeo_mirror="" (must be literal 'true') — default is stays org/-only
+REFUSED: RULING-999-should-never-mirror.md: HARD-BLOCK: genre="ruling" is never eligible for .zeo/ (RULING-321 §2(c)), regardless of any flag
+PASS synthetic-released-predecessor-current-claim.json
+PASS synthetic-probe42-ambiguous-dual-occupant.json
+PASS probe36-vacant-no-occupancy.json
+PASS probe37-occupied-available.json
+PASS probe38-live-claim-hb5-failure.json
+PASS probe43-late-old-epoch-evidence.json
+6 independent registry fixture cases, 0 failures; no provider calls or view writes
+PASS probe1_stall_boundary
+PASS probe2_contact_without_progress
+PASS probe3_busy_then_idle
+PASS probe4_missed_ticks_coalesce
+PASS probe5_restart_same_occurrence
+PASS probe6_reconcile_and_repeat
+PASS probe7_wrong_epoch
+PASS probe8_opaque_mailbox_only
+PASS probe9_one_incident_per_stall
+PASS probe10_dead_process_degraded
+PASS probe11_configured_not_running
+PASS probe12_recent_no_probe
+PASS probe13_blocked_fields
+PASS probe14_pong_no_authority_or_progress
+PASS probe15_multiple_reasons_one_probe
+PASS probe16_late_evidence_no_reactivation
+PASS probe17_quiet_hours_and_override
+PASS probe18_healthy_day_zero_calls_notifications
+PASS probe19_stale_fixture_never_healthy
+PASS probe20_retired_epoch_degraded
+PASS probe21_model_free_sweep
+PASS probe22_injected_parse_complete_or_refuse
+PASS probes23_35_no_authority_verbs
+PASS probe24_ensure_observes_not_installs
+PASS probe25_isolated_enrollment
+PASS probe26_epoch_bump_fences_old
+PASS probe27_durable_cursor_gap_visible
+PASS probe28_safe_repair_is_proposal
+PASS probe29_scan_failure_no_cursor
+PASS probe30_secret_free_plist_and_desired
+PASS probe32_healthy_observer_no_restart
+PASS probe33_healthy_day_bounded_probe_growth
+PASS probe34_body_cannot_change_epoch
+PASS fa_cli_exit_classes_and_live_refusals
+PASS additional_60_90_minute_boundaries
+35 fixture cases, 0 failures; no live observers, providers or models
+BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-SOW-1-charter-layers-1-3-per-ruling-304.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-1-cluster-level-fix-landed-cast-wide-tables-profrod-starvation-found.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-2-profrod-cast-wide-f1-starvation-escalated.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-3-master-verifies-merges.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-4-master-receives-f1-separable-mass-ruling.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-5-schema-fix-status-field-was-missing.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-6-closed-sow2-triage-tool-gap-answered-by-sow4.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-f1-prime-SOW-1-landed-902-survives-floors-restored.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-f1-prime-SOW-2-master-verifies-merges.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-1-recon-three-options-quantified-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-2-master-independently-reverifies-relays-to-sparring.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-3-identity-check-run-lands-in-no-cell.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-4-closed-extraction-blindness-ruling-received.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-5-correction-fourth-cell-answered-anchor-fork-stays-frozen.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-6-closed-triage-tool-gap-sow1-2-3-already-superseded.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/COVERS-SOW-1-hud-thumbnail-wiring-blocked.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/covers-SOW-37-ruling-316-s5-s6-preference-gp-selection-composeworld.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/covers-pose-vocab-SOW-1-real-pool-depth-measured-two-options-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/covers-pose-vocab-build-SOW-37-4-poses-wired-by-measured-marginal-gain-gate-mechanized.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-16-comic-flagship-contract-fixture.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-16-ruling-392-engine-control-contract-hold.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-40-d5p0-four-blocker-correction-packet-2026-08-31.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-40-d5p0-verdict-incorporated-p0-closed-2026-08-31.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-02-registry-data-region-and-orbital-prop-tranche.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-02-sputnik-recraft-pilot-held-for-eyes.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-03-data-surfaces-shipped-sputnik-source-blocked.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-03-two-track-prop-batch-authorized.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-04-sputnik-wrapper-conversion-and-orbital-promotion.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-04-two-track-batch-complete-held-for-eyes.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-05-explicit-side-to-front-display-batch-authorized.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-05-sputnik-genuine-svg-orbitals-promoted-held.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-06-front-display-batch-stopped-on-recraft-credit-exhaustion.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-06-sputnik-pseudo-3d-depth-and-sparring-request.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-07-credit-restored-resume-five-remaining-display-sources.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-07-sputnik-pseudo-3d-depth-held-for-sparring.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/rasa-hud/rasa-hud-SOW-8-2026-08-22-profrod-render-held-media-link.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/rasa-hud/rasa-hud-SOW-8-visual-first-pilot-rendered-held-for-operator-eyes.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-02-approved-blink-behavior-integration-active.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-02-direct-svg-blink-pilot-finding.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-02-nano-banana-profrod-blink-pilot-endpoint-finding.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-03-nano-banana-jpeg-correction-active.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-03-profrod-blink-model-matrix-finding.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/coverage-90/quackverse-coverage-90-SOW-10-round7-82pct-to-90pct-floor-reached-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/coverage-90/quackverse-coverage-90-SOW-10-round7-90pct-floor-reached-two-new-bugs-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/lint-mypy-backlog/quackverse-lint-mypy-backlog-SOW-64-round27-1b-superseded-by-round28-drive-confirmed-n63-collision-corrected.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/lint-mypy-backlog/quackverse-lint-mypy-backlog-SOW-64-round28-pandoc-tools-misc-cluster-shipped-190-to-147-plus-one-bug-found.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/sovereign-agent/sow/unit-7-workspaces/unit-7-workspaces-SOW-03-changes-requested-two-p1-findings.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/sovereign-agent/sow/unit-7-workspaces/unit-7-workspaces-SOW-03-four-p1-review-findings-fixed.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/runtime-canary1/UNFILED-MASTER-HANDOVER-ORIGINAL-BYTES-2026-09-05.md: WARN [n-collision-premigration] number reused across flat legacy stream namespaces
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/recon/runtime-outcome-decision-and-lifecycle-fix-20260910-v1/reviewed-authorization-sow33.md: WARN [n-gap] project number sequence has 27 gaps
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/review-packets/issue-602-continuous-operations-v2/sow-requirements-and-status-v1.md: WARN [n-collision-premigration] number reused across flat legacy stream namespaces
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/cold-start/ZERO-EMPLOYEE-COLD-START-SOW-01-ist-aufnahme.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/emdash-hard-byte-recon/projects/zero-employee/sow/cold-start/ZERO-EMPLOYEE-COLD-START-SOW-01-ist-aufnahme-full.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/meeting-to-department-dogfood/meeting-to-department-dogfood-SOW-02-meet-g0-receipt-and-implementation.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/meeting-to-department-dogfood/meeting-to-department-dogfood-SOW-02-zeo-runtime-meeting-kernel-remote.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+doctrine identity: canonical bridges, declared revisions, and cold-start mirrors are consistent
+{
+  "message": "doctor: no changed SOW/ruling markdown",
+  "ready": true
+}
+qualified Go corpus runtime: 6ceb2389f2d823947300061ffa8dccbc3c3c5f06 88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d
+make verify GREEN: every configured Go corpus gate passed

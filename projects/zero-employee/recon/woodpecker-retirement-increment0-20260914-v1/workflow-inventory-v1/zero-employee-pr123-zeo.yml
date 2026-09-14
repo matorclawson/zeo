@@ -1,0 +1,174 @@
+name: zeo
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      deep_governance:
+        description: "Run explicit changed-file SOW/ruling validation"
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: zeo-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  zeo:
+    name: zeo
+    if: ${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.0"
+          cache: true
+
+      - name: Build Go runtime from checkout
+        run: make build-go
+
+      - name: ZEO CLI smoke
+        run: ./bin/zeo --version
+
+      - name: Required changed-governance gate
+        env:
+          NO_COLOR: "1"
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+            RANGE="${BASE}...${HEAD}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            git fetch origin main
+            BASE="$(git merge-base origin/main HEAD)"
+            RANGE="${BASE}...HEAD"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              git fetch origin main
+              BASE="$(git merge-base origin/main HEAD)"
+              RANGE="${BASE}...HEAD"
+            else
+              RANGE="${BEFORE}...${{ github.sha }}"
+            fi
+          fi
+
+          CHANGED=$(./bin/zeo check changed-governance --range "$RANGE")
+          if [ -z "$CHANGED" ]; then
+            echo "No changed sow/ or ruling/ .md files in this range."
+            exit 0
+          fi
+
+          echo "Files to check:"
+          echo "$CHANGED"
+          echo ""
+
+          COMMIT_CHECK_PATHS=()
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            [ -f "$f" ] || { echo "Changed governance file is missing: $f" >&2; exit 1; }
+            COMMIT_CHECK_PATHS+=("$f")
+          done <<< "$CHANGED"
+
+          if [ "${#COMMIT_CHECK_PATHS[@]}" -gt 0 ] && ! ./bin/zeo --commit-check "${COMMIT_CHECK_PATHS[@]}"; then
+            echo "One or more sow/ruling files failed zeo --commit-check." >&2
+            exit 1
+          fi
+
+          echo ""
+          echo "Required CI validated changed SOW/ruling files. The manual deep gate remains available through workflow dispatch."
+
+  zeo-deep-governance:
+    name: zeo-deep-governance
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.deep_governance }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.0"
+          cache: true
+
+      - name: Build Go runtime from checkout
+        run: make build-go
+
+      - name: Corpus-wide integrity check (ruling/SOW n-collisions)
+        run: |
+          set -euo pipefail
+          if [ -f "claude-md/CLAUDE.md" ]; then
+            ./bin/zeo --commit-check-corpus
+          else
+            echo "No claude-md/CLAUDE.md marker — this repo is not a zeo corpus root, nothing to check."
+          fi
+
+      - name: Per-file commit-check (changed sow/ and ruling/ files)
+        env:
+          NO_COLOR: "1"
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+            RANGE="${BASE}...${HEAD}"
+          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            git fetch origin main
+            BASE="$(git merge-base origin/main HEAD)"
+            RANGE="${BASE}...HEAD"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              git fetch origin main
+              BASE="$(git merge-base origin/main HEAD)"
+              RANGE="${BASE}...HEAD"
+            else
+              RANGE="${BEFORE}...${{ github.sha }}"
+            fi
+          fi
+
+          CHANGED=$(./bin/zeo check changed-governance --range "$RANGE")
+
+          if [ -z "$CHANGED" ]; then
+            echo "No sow/ or ruling/ .md files changed in this range — nothing to lint."
+            exit 0
+          fi
+
+          echo "Files to check:"
+          echo "$CHANGED"
+          echo ""
+
+          FAILED=0
+          while IFS= read -r f; do
+            [ -z "$f" ] && continue
+            [ -f "$f" ] || { echo "Changed governance file is missing: $f" >&2; exit 1; }
+            echo "-- checking $f --"
+            if ! ./bin/zeo --commit-check "$f"; then
+              echo "-- FAILED: $f --"
+              FAILED=1
+            fi
+          done <<< "$CHANGED"
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "One or more sow/ruling files failed zeo --commit-check." >&2
+            exit 1
+          fi
