@@ -3,7 +3,7 @@ sow: runtime-woodpecker-retirement
 n: 13
 schema_rev: 17
 project: zero-employee
-status: INVALID_CANARY
+status: FINDING
 lifecycle: RECON
 created: "2026-09-14"
 updated: "2026-09-14"
