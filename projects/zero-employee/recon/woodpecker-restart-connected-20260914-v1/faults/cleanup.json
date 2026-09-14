@@ -1,0 +1,29 @@
+{
+  "at": "2026-09-14T17:38:18.488353+00:00",
+  "stopped": [
+    {
+      "port": 18001,
+      "pid": 72736,
+      "helper": "proxy-v2.py"
+    }
+  ],
+  "funnel_after": {
+    "TCP": {
+      "8443": {
+        "HTTPS": true
+      }
+    },
+    "Web": {
+      "mac-mini.tail29b7b0.ts.net:8443": {
+        "Handlers": {
+          "/": {
+            "Proxy": "http://127.0.0.1:48000"
+          }
+        }
+      }
+    },
+    "AllowFunnel": {
+      "mac-mini.tail29b7b0.ts.net:8443": true
+    }
+  }
+}
