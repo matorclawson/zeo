@@ -1,0 +1,204 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile-v2
+#1 transferring dockerfile: 1.15kB done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/zeo-ci-toolchain:bootstrap-ba9cbfa
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM docker.io/library/zeo-ci-toolchain:bootstrap-ba9cbfa@sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a
+#4 resolve docker.io/library/zeo-ci-toolchain:bootstrap-ba9cbfa@sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 37B done
+#5 DONE 0.0s
+
+#6 [2/7] COPY source.bundle /tmp/runtime-source.bundle
+#6 CACHED
+
+#7 [3/7] RUN echo '535cc0c57d64a9381d42111406c0f9404c9789901998bffa19e4fe0424c4466c  /tmp/runtime-source.bundle' | sha256sum -c - && git clone /tmp/runtime-source.bundle /opt/zeo-runtime && git -C /opt/zeo-runtime checkout --detach 6ceb2389f2d823947300061ffa8dccbc3c3c5f06 && git -C /opt/zeo-runtime update-ref refs/remotes/origin/main c77a44a220deb242d8146c6ac3c7f8360a712d24 && rm /tmp/runtime-source.bundle
+#7 CACHED
+
+#8 [4/7] RUN install -d -o 65534 -g 65534 /opt/zeo-tools /opt/zeo-home && chown -R 65534:65534 /opt/zeo-runtime
+#8 DONE 0.9s
+
+#9 [5/7] WORKDIR /opt/zeo-runtime
+#9 DONE 0.0s
+
+#10 [6/7] RUN test "$(id -u)" -ne 0 && go build -buildvcs=true -o /opt/zeo-tools/zeo ./cmd/zeo && make verify ZEO=/opt/zeo-tools/zeo RELEASE_BASE=c77a44a220deb242d8146c6ac3c7f8360a712d24 && test -z "$(git status --porcelain --untracked-files=all)" && sha256sum /opt/zeo-tools/zeo > /opt/zeo-tools/binary.sha256
+#10 0.114 go: downloading golang.org/x/sys v0.47.0
+#10 0.146 go: downloading gopkg.in/yaml.v3 v3.0.1
+#10 0.488 go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+#10 0.667 go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+#10 0.668 go: downloading modernc.org/sqlite v1.57.0
+#10 0.713 go: downloading github.com/mattn/go-isatty v0.0.24
+#10 0.731 go: downloading github.com/google/uuid v1.6.0
+#10 0.765 go: downloading golang.org/x/text v0.14.0
+#10 7.950 go: downloading modernc.org/libc v1.74.4
+#10 11.07 go: downloading modernc.org/mathutil v1.7.1
+#10 11.07 go: downloading github.com/dustin/go-humanize v1.0.1
+#10 11.10 go: downloading modernc.org/memory v1.11.0
+#10 11.11 go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+#10 29.22 project registry valid
+#10 29.22   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+#10 29.22   zeo-app: PLANNED (verify-app)
+#10 29.22 [34mRunning Go Unit 1 gate...(B[m
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	35.855s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.016s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.027s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.022s
+#10 97.99 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+#10 97.99 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+#10 97.99 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.066s
+#10 97.99 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.011s
+#10 97.99 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.016s
+#10 97.99 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.235s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.327s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.251s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.574s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.155s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.035s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	1.412s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.008s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.008s
+#10 97.99 ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.635s
+#10 97.99 ?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	35.982s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	1.081s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.027s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.008s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.011s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.013s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.348s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.130s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.486s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.029s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.010s
+#10 128.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.013s
+#10 130.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	2.932s
+#10 130.2 ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.023s
+#10 130.7 ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.072s
+#10 131.4 ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.006s
+#10 171.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	38.900s
+#10 171.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	2.059s
+#10 171.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.040s
+#10 171.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.413s
+#10 171.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.008s
+#10 185.7 ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	46.860s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/money	130.564s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	1.371s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	1.075s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.271s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	1.738s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	3.390s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.015s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.391s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.020s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.035s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.096s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.099s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.007s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.013s
+#10 302.6 ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.006s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.484s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.007s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.766s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.087s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.229s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.775s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.389s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.457s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/service	9.954s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.121s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	1.759s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.022s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.076s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.110s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	18.034s
+#10 302.6 ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.458s
+#10 313.4 ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.340s
+#10 313.4 ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.167s
+#10 313.4 ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.896s
+#10 313.5 [32m=== make verify-go GREEN ===(B[m
+#10 313.6 ADVISORY /opt/zeo-runtime/cmd/zeo/operator_test.go:82: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/cmd/zeo/operator_test.go:106: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/cmd/zeo/operator_test.go:127: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/authoritygate/gate_test.go:390: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/consolegeometry/geometry_test.go:112: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/delivery/effect_concurrent_test.go:70: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_launch_test.go:109: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_launch_test.go:145: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_map_test.go:69: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_ownership_test.go:58: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_ownership_test.go:109: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_ownership_test.go:244: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_ownership_test.go:313: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_ownership_test.go:346: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_timer_test.go:44: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_transaction_test.go:342: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/lifecycle/evidence_transaction_test.go:348: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/organization/scope_index_test.go:619: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/processidentity/absence_test.go:37: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/processidentity/absence_test.go:45: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/processidentity/identity_test.go:54: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/relay/project_projection_test.go:318: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/launchd/real_darwin_test.go:112: test command reaches host verb launchctl
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/project_relay_projection_test.go:77: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/project_relay_projection_test.go:105: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/project_start_replacement_test.go:56: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/project_team_test.go:169: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/project_team_test.go:253: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/recovery_test.go:190: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/recovery_test.go:561: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/recovery_test.go:582: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/terminal_live_fleet_test.go:214: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/terminal_live_replacement_test.go:511: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/service/terminal_live_test.go:309: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/legacy_reader_proof_test.go:132: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/legacy_reader_proof_test.go:193: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/project_generation_test.go:61: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/project_generation_test.go:84: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/retire_test.go:22: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/retire_test.go:54: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/retire_test.go:122: self-scoped signal; verify child-test guard
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/retire_test.go:145: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/retire_test.go:183: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/retire_test.go:200: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/seat_replacement_test.go:63: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/seat_replacement_test.go:123: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/seat_replacement_test.go:135: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/seat_replacement_test.go:294: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/seat_replacement_test.go:563: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/seat_replacement_test.go:619: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/seat_replacement_test.go:778: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/workspace_retirement_test.go:63: process-handle signal; verify test owns the child
+#10 313.6 ADVISORY /opt/zeo-runtime/internal/terminalactivation/workspace_retirement_test.go:79: process-handle signal; verify test owns the child
+#10 314.1 
+#10 314.1 [32m=== make verify GREEN (registry + active projects) ===(B[m
+#10 DONE 314.2s
+
+#11 [7/7] WORKDIR /woodpecker/src
+#11 DONE 0.1s
+
+#12 exporting to image
+#12 exporting layers
+#12 exporting layers 20.9s done
+#12 exporting manifest sha256:a97a92cb85f211a595aaab98d76d889c20d43eb082dd2d9c27b33ec0203683c1 done
+#12 exporting config sha256:9d0d2119c57f047d7f50a3d234e9b0d49e3f16cd7832aaaed6107b585590204d done
+#12 exporting attestation manifest sha256:0b21abed0ccfed2c985bb8f80263aaa695ac8111f1242d9c1d288de60880f4f1 done
+#12 exporting manifest list sha256:43960c68cf2debed5216951b435e0cace53d02b9a6bb6b57d70ce0f68bfac535 done
+#12 naming to docker.io/library/zeo-corpus-toolchain:6ceb2389-v2 done
+#12 unpacking to docker.io/library/zeo-corpus-toolchain:6ceb2389-v2
+#12 unpacking to docker.io/library/zeo-corpus-toolchain:6ceb2389-v2 4.5s done
+#12 DONE 25.4s

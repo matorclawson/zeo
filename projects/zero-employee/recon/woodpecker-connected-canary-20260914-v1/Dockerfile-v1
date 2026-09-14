@@ -1,0 +1,7 @@
+FROM zeo-ci-toolchain:bootstrap-ba9cbfa
+COPY source.bundle /tmp/runtime-source.bundle
+RUN echo '535cc0c57d64a9381d42111406c0f9404c9789901998bffa19e4fe0424c4466c  /tmp/runtime-source.bundle' | sha256sum -c - && git clone /tmp/runtime-source.bundle /opt/zeo-runtime && git -C /opt/zeo-runtime checkout --detach 6ceb2389f2d823947300061ffa8dccbc3c3c5f06 && git -C /opt/zeo-runtime update-ref refs/remotes/origin/main c77a44a220deb242d8146c6ac3c7f8360a712d24 && rm /tmp/runtime-source.bundle
+WORKDIR /opt/zeo-runtime
+RUN go build -buildvcs=true -o /usr/local/bin/zeo ./cmd/zeo && make verify ZEO=/usr/local/bin/zeo RELEASE_BASE=c77a44a220deb242d8146c6ac3c7f8360a712d24 && test -z "$(git status --porcelain --untracked-files=all)" && sha256sum /usr/local/bin/zeo > /opt/zeo-runtime-binary.sha256
+ENV ZEO=/usr/local/bin/zeo ZEO_RUNTIME_SOURCE=/opt/zeo-runtime
+WORKDIR /woodpecker/src
