@@ -1,0 +1,178 @@
+#0 building with "default" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 916B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/zeo-ci-toolchain:bootstrap-ba9cbfa
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [internal] load build context
+#4 transferring context: 9.21MB 0.0s done
+#4 DONE 0.0s
+
+#5 [1/6] FROM docker.io/library/zeo-ci-toolchain:bootstrap-ba9cbfa@sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a
+#5 resolve docker.io/library/zeo-ci-toolchain:bootstrap-ba9cbfa@sha256:ba9cbfa014e2aa62a40f7b82c85212d5238f634df64da189d346686bacbdf64a 0.0s done
+#5 DONE 0.1s
+
+#6 [2/6] COPY source.bundle /tmp/runtime-source.bundle
+#6 DONE 0.1s
+
+#7 [3/6] RUN echo '535cc0c57d64a9381d42111406c0f9404c9789901998bffa19e4fe0424c4466c  /tmp/runtime-source.bundle' | sha256sum -c - && git clone /tmp/runtime-source.bundle /opt/zeo-runtime && git -C /opt/zeo-runtime checkout --detach 6ceb2389f2d823947300061ffa8dccbc3c3c5f06 && git -C /opt/zeo-runtime update-ref refs/remotes/origin/main c77a44a220deb242d8146c6ac3c7f8360a712d24 && rm /tmp/runtime-source.bundle
+#7 0.098 /tmp/runtime-source.bundle: OK
+#7 0.100 Cloning into '/opt/zeo-runtime'...
+#7 0.318 Note: switching to '6ceb2389f2d823947300061ffa8dccbc3c3c5f06'.
+#7 0.318 
+#7 0.318 You are in 'detached HEAD' state. You can look around, make experimental
+#7 0.318 changes and commit them, and you can discard any commits you make in this
+#7 0.318 state without impacting any branches by switching back to a branch.
+#7 0.318 
+#7 0.318 If you want to create a new branch to retain commits you create, you may
+#7 0.318 do so (now or later) by using -c with the switch command. Example:
+#7 0.318 
+#7 0.318   git switch -c <new-branch-name>
+#7 0.318 
+#7 0.318 Or undo this operation with:
+#7 0.318 
+#7 0.318   git switch -
+#7 0.318 
+#7 0.318 Turn off this advice by setting config variable advice.detachedHead to false
+#7 0.318 
+#7 0.416 HEAD is now at 6ceb238 Restore owned actor delivery after coordinator restart
+#7 DONE 0.5s
+
+#8 [4/6] WORKDIR /opt/zeo-runtime
+#8 DONE 0.0s
+
+#9 [5/6] RUN go build -buildvcs=true -o /usr/local/bin/zeo ./cmd/zeo && make verify ZEO=/usr/local/bin/zeo RELEASE_BASE=c77a44a220deb242d8146c6ac3c7f8360a712d24 && test -z "$(git status --porcelain --untracked-files=all)" && sha256sum /usr/local/bin/zeo > /opt/zeo-runtime-binary.sha256
+#9 0.108 go: downloading golang.org/x/sys v0.47.0
+#9 0.129 go: downloading gopkg.in/yaml.v3 v3.0.1
+#9 0.393 go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+#9 0.563 go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+#9 0.564 go: downloading modernc.org/sqlite v1.57.0
+#9 0.599 go: downloading github.com/mattn/go-isatty v0.0.24
+#9 0.616 go: downloading github.com/google/uuid v1.6.0
+#9 0.654 go: downloading golang.org/x/text v0.14.0
+#9 5.866 go: downloading modernc.org/libc v1.74.4
+#9 9.742 go: downloading github.com/dustin/go-humanize v1.0.1
+#9 9.742 go: downloading modernc.org/mathutil v1.7.1
+#9 9.780 go: downloading modernc.org/memory v1.11.0
+#9 9.785 go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+#9 28.16 project registry valid
+#9 28.16   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+#9 28.16   zeo-app: PLANNED (verify-app)
+#9 28.17 [34mRunning Go Unit 1 gate...(B[m
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	36.346s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.010s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.018s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.014s
+#9 97.33 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+#9 97.33 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+#9 97.33 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.057s
+#9 97.33 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.015s
+#9 97.33 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.018s
+#9 97.33 ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.241s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.333s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.229s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.540s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.133s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.033s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	1.422s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.008s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.011s
+#9 97.33 ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.615s
+#9 97.33 ?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	35.707s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	1.056s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.066s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.015s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.029s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.014s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.386s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.133s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.453s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.028s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.006s
+#9 126.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.020s
+#9 129.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.124s
+#9 129.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.025s
+#9 129.5 ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.074s
+#9 130.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.007s
+#9 169.8 ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	38.763s
+#9 169.8 ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	2.088s
+#9 169.8 ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.029s
+#9 169.8 ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.357s
+#9 169.8 ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.007s
+#9 185.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	47.151s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/money	130.492s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	1.396s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	1.082s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.263s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	1.732s
+#9 301.0 --- FAIL: TestOwnershipRefusalSeparatesHeldFromUnwritable (0.00s)
+#9 301.0     ownership_test.go:152: precondition: this test requires a NONZERO uid. As root every path is writable, so the unwritable case cannot be constructed. Run the suite as a non-root user.
+#9 301.0 FAIL
+#9 301.0 FAIL	github.com/zeroemployeeorg/zero-employee/internal/organization	2.411s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.013s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.408s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.023s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.034s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.094s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.089s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.006s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.014s
+#9 301.0 ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.006s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.494s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.006s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.741s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.067s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.220s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.805s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.382s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.191s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/service	9.801s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.119s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	1.786s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.023s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.086s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.087s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	17.927s
+#9 301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.475s
+#9 311.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.320s
+#9 311.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.155s
+#9 311.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.965s
+#9 311.3 FAIL
+#9 311.3 make: *** [Makefile:201: verify-go] Error 1
+#9 ERROR: process "/bin/sh -c go build -buildvcs=true -o /usr/local/bin/zeo ./cmd/zeo && make verify ZEO=/usr/local/bin/zeo RELEASE_BASE=c77a44a220deb242d8146c6ac3c7f8360a712d24 && test -z \"$(git status --porcelain --untracked-files=all)\" && sha256sum /usr/local/bin/zeo > /opt/zeo-runtime-binary.sha256" did not complete successfully: exit code: 2
+------
+ > [5/6] RUN go build -buildvcs=true -o /usr/local/bin/zeo ./cmd/zeo && make verify ZEO=/usr/local/bin/zeo RELEASE_BASE=c77a44a220deb242d8146c6ac3c7f8360a712d24 && test -z "$(git status --porcelain --untracked-files=all)" && sha256sum /usr/local/bin/zeo > /opt/zeo-runtime-binary.sha256:
+301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.023s
+301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.086s
+301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.087s
+301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	17.927s
+301.0 ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.475s
+311.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.320s
+311.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.155s
+311.3 ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.965s
+311.3 FAIL
+311.3 make: *** [Makefile:201: verify-go] Error 1
+------
+Dockerfile:5
+--------------------
+   3 |     RUN echo '535cc0c57d64a9381d42111406c0f9404c9789901998bffa19e4fe0424c4466c  /tmp/runtime-source.bundle' | sha256sum -c - && git clone /tmp/runtime-source.bundle /opt/zeo-runtime && git -C /opt/zeo-runtime checkout --detach 6ceb2389f2d823947300061ffa8dccbc3c3c5f06 && git -C /opt/zeo-runtime update-ref refs/remotes/origin/main c77a44a220deb242d8146c6ac3c7f8360a712d24 && rm /tmp/runtime-source.bundle
+   4 |     WORKDIR /opt/zeo-runtime
+   5 | >>> RUN go build -buildvcs=true -o /usr/local/bin/zeo ./cmd/zeo && make verify ZEO=/usr/local/bin/zeo RELEASE_BASE=c77a44a220deb242d8146c6ac3c7f8360a712d24 && test -z "$(git status --porcelain --untracked-files=all)" && sha256sum /usr/local/bin/zeo > /opt/zeo-runtime-binary.sha256
+   6 |     ENV ZEO=/usr/local/bin/zeo ZEO_RUNTIME_SOURCE=/opt/zeo-runtime
+   7 |     WORKDIR /woodpecker/src
+--------------------
+ERROR: failed to build: failed to solve: process "/bin/sh -c go build -buildvcs=true -o /usr/local/bin/zeo ./cmd/zeo && make verify ZEO=/usr/local/bin/zeo RELEASE_BASE=c77a44a220deb242d8146c6ac3c7f8360a712d24 && test -z \"$(git status --porcelain --untracked-files=all)\" && sha256sum /usr/local/bin/zeo > /opt/zeo-runtime-binary.sha256" did not complete successfully: exit code: 2
+time="2026-09-14T12:20:43+01:00" level=fatal msg="exit status 1"

@@ -1,0 +1,132 @@
+name: Stable Go runtime publication v1
+# Created 2026-09-12. No build, signing, installation, or activation in this workflow.
+on:
+  workflow_dispatch:
+    inputs:
+      payload_run_id:
+        description: Existing reviewed publication input run
+        required: true
+        type: string
+      payload_artifact_id:
+        description: Existing artifact containing plan.json and assets
+        required: true
+        type: string
+      plan_sha256:
+        description: Independently reviewed canonical plan SHA256
+        required: true
+        type: string
+
+permissions: {}
+concurrency:
+  group: runtime-stable-publication
+  cancel-in-progress: false
+
+jobs:
+  receive:
+    if: github.repository == 'rodriveracom/zero-employee' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: runtime-release
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact_id: ${{ steps.received.outputs.artifact-id }}
+    steps:
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff
+        with:
+          go-version: '1.27.0'
+          cache: false
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ vars.RUNTIME_RELEASE_HELPER_ARTIFACT_ID }}
+          run-id: ${{ vars.RUNTIME_RELEASE_HELPER_RUN_ID }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/publication-helper
+          merge-multiple: true
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ inputs.payload_artifact_id }}
+          run-id: ${{ inputs.payload_run_id }}
+          github-token: ${{ github.token }}
+          path: ${{ runner.temp }}/publication-received
+          merge-multiple: true
+      - name: Receive qualified helper and check pinned inputs without writer authority
+        env:
+          HELPER_SHA256: ${{ vars.RUNTIME_RELEASE_HELPER_SHA256 }}
+          HELPER_SOURCE: ${{ vars.RUNTIME_RELEASE_HELPER_SOURCE }}
+          PLAN_SHA256: ${{ inputs.plan_sha256 }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$HELPER_SHA256" =~ ^[0-9a-f]{64}$ && "$HELPER_SOURCE" =~ ^[0-9a-f]{40}$ && "$PLAN_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          cd "$RUNNER_TEMP/publication-helper"
+          test -f zeo-release-support && test ! -L zeo-release-support
+          printf '%s  zeo-release-support\n' "$HELPER_SHA256" | sha256sum --check -
+          go version -m zeo-release-support > "$RUNNER_TEMP/helper-build-identity.txt"
+          awk -v revision="vcs.revision=$HELPER_SOURCE" '$1 == "build" && $2 == revision { n++ } END { exit n != 1 }' "$RUNNER_TEMP/helper-build-identity.txt"
+          for setting in vcs.modified=false GOOS=linux GOARCH=amd64; do
+            awk -v expected="$setting" '$1 == "build" && $2 == expected { n++ } END { exit n != 1 }' "$RUNNER_TEMP/helper-build-identity.txt"
+          done
+          chmod 700 zeo-release-support
+          test ! -e "$RUNNER_TEMP/publication-received/zeo-release-support"
+          cp zeo-release-support "$RUNNER_TEMP/publication-received/zeo-release-support"
+          env -i PATH=/usr/bin:/bin ./zeo-release-support runtime-publication check \
+            --plan "$RUNNER_TEMP/publication-received/plan.json" --plan-sha256 "$PLAN_SHA256" \
+            --assets "$RUNNER_TEMP/publication-received/assets"
+      - name: Preserve exact received input for separate publication job
+        id: received
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: received-runtime-publication-${{ github.run_id }}
+          path: ${{ runner.temp }}/publication-received/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: receive
+    if: github.repository == 'rodriveracom/zero-employee' && github.ref == 'refs/heads/main' && github.run_attempt == 1
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    environment: runtime-release
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          artifact-ids: ${{ needs.receive.outputs.artifact_id }}
+          path: ${{ runner.temp }}/publication-received
+          merge-multiple: true
+      - name: Publish with qualified Go helper and existing settings read authority
+        env:
+          HELPER_SHA256: ${{ vars.RUNTIME_RELEASE_HELPER_SHA256 }}
+          PLAN_SHA256: ${{ inputs.plan_sha256 }}
+          ZEO_RUNTIME_PUBLICATION_TOKEN: ${{ github.token }}
+          ZEO_RUNTIME_PUBLICATION_SETTINGS_TOKEN: ${{ secrets.RUNTIME_RELEASE_SETTINGS_READER_TOKEN }}
+        run: |
+          set -euo pipefail
+          umask 077
+          [[ "$HELPER_SHA256" =~ ^[0-9a-f]{64}$ && "$PLAN_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          cd "$RUNNER_TEMP/publication-received"
+          test -f zeo-release-support && test ! -L zeo-release-support
+          printf '%s  zeo-release-support\n' "$HELPER_SHA256" | sha256sum --check -
+          chmod 700 zeo-release-support
+          env -i PATH=/usr/bin:/bin \
+            ZEO_RUNTIME_PUBLICATION_TOKEN="$ZEO_RUNTIME_PUBLICATION_TOKEN" \
+            ZEO_RUNTIME_PUBLICATION_SETTINGS_TOKEN="$ZEO_RUNTIME_PUBLICATION_SETTINGS_TOKEN" \
+            ./zeo-release-support runtime-publication publish \
+            --plan "$RUNNER_TEMP/publication-received/plan.json" --plan-sha256 "$PLAN_SHA256" \
+            --assets "$RUNNER_TEMP/publication-received/assets" --state "$RUNNER_TEMP/publication-attempt" \
+            > "$RUNNER_TEMP/publication-observation.json"
+      - name: Preserve intent journal even after a refused or uncertain outcome
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: runtime-publication-observation-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/publication-attempt/
+            ${{ runner.temp }}/publication-observation.json
+            ${{ runner.temp }}/publication-received/plan.json
+          if-no-files-found: error
+          retention-days: 30

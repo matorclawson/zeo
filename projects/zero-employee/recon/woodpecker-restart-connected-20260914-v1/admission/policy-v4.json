@@ -1,0 +1,299 @@
+{
+  "schema": "zeo.worker-admission-policy/v1",
+  "id": "org-worker-20260914-v4",
+  "repository": "rodriveracom/org-zeroemployeeorg",
+  "repository_id": 3,
+  "agent_id": 1,
+  "url": "https://mac-mini.tail29b7b0.ts.net:8443",
+  "token_file": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/connected-acceptance-runtime-v1/server-token",
+  "storage": {
+    "colima_home": "/Volumes/ZeoCI20260914/runtime-ci/colima",
+    "mount_point": "/Volumes/ZeoCI20260914",
+    "volume_uuid": "0CACC66A-796E-415E-9DA4-96EABE85136E",
+    "reserved_bytes": 77309411328,
+    "parent_mount_point": "/Volumes/AIPEMedia1",
+    "parent_volume_uuid": "8A5FA18C-96EE-3D0E-85CB-26CEF0389E85",
+    "parent_reserved_bytes": 137438953472
+  },
+  "ssh": {
+    "path": "/usr/bin/ssh",
+    "sha256": "17542914a3fb55e7efeb35a90d594a21c84bf6a4cfe1fc8ddff5606dc2658fc3"
+  },
+  "ssh_config": {
+    "path": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-policy-v1/wp-linux-canary.conf",
+    "sha256": "78ca6d55f0cc7b69dbb960284abc05a6be6f53c69bfd5d90b6992dac8623aef0"
+  },
+  "control_ssh_config": {
+    "path": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-policy-v1/wp-control.conf",
+    "sha256": "f7c8b7189dfc1d793d83cea250d8941dbe8983368af9de25b26c95ca2e86c9c6"
+  },
+  "known_hosts": {
+    "path": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-policy-v1/known_hosts",
+    "sha256": "d7d8904c7679a5ed983e54e27db341e5afbe4d3c81edca3f4dc87eee61f0ac2b"
+  },
+  "ssh_host": "lima-colima-wp-linux-canary",
+  "control_ssh_host": "lima-colima-wp-control",
+  "worker_port_file": "/Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-linux-canary/ssh.config",
+  "control_port_file": "/Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-control/ssh.config",
+  "guest_root": "/home/rodbot.guest/woodpecker-agent",
+  "agent_sha256": "0ba05b5f593295ef07e516b942df675eef18f50c1c1e5fc4de279c05ef8f4831",
+  "environment_sha256": "240785d03f34ffe3e047c543ab7bfdcd9a78aeb6db3c6225502cb12664d3d865",
+  "service_sha256": "a890afbbe2bca8f04890b40eef53e3bf80f2b6cdaa0d51ff3b711ea5dc4bd012",
+  "firewall_sha256": "778e14356e86b58aa97f8d7d9decf8e39e1d0e321217bd4c2a0d5f03d123a7f0",
+  "labels": "platform=linux/arm64,pool=zeo-canary-20260914,repo=rodriveracom/org-zeroemployeeorg",
+  "memory_bytes": 1610612736,
+  "cpu_quota": 150000,
+  "proxy_port": 49002,
+  "control_port": 49003,
+  "control_remote_port": 49000,
+  "worker_port": 49001,
+  "socket_directory": "/Users/rodbot/.local/share/zeo/wps",
+  "firewall": [
+    {
+      "family": "iptables",
+      "chain": "ZEO_CI_EGRESS",
+      "rules": [
+        [
+          "-m",
+          "conntrack",
+          "--ctstate",
+          "RELATED,ESTABLISHED",
+          "-j",
+          "RETURN"
+        ],
+        [
+          "-d",
+          "192.168.5.3/32",
+          "-p",
+          "udp",
+          "-m",
+          "udp",
+          "--dport",
+          "53",
+          "-j",
+          "RETURN"
+        ],
+        [
+          "-d",
+          "192.168.5.3/32",
+          "-p",
+          "tcp",
+          "-m",
+          "tcp",
+          "--dport",
+          "53",
+          "-j",
+          "RETURN"
+        ],
+        [
+          "-d",
+          "0.0.0.0/8",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-d",
+          "10.0.0.0/8",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-d",
+          "100.64.0.0/10",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-d",
+          "127.0.0.0/8",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-d",
+          "169.254.0.0/16",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-d",
+          "172.16.0.0/12",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-d",
+          "192.168.0.0/16",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-d",
+          "224.0.0.0/4",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-j",
+          "RETURN"
+        ]
+      ]
+    },
+    {
+      "family": "iptables",
+      "chain": "DOCKER-USER",
+      "rules": [
+        [
+          "-i",
+          "br+",
+          "-j",
+          "ZEO_CI_EGRESS"
+        ],
+        [
+          "-i",
+          "docker0",
+          "-j",
+          "ZEO_CI_EGRESS"
+        ]
+      ]
+    },
+    {
+      "family": "iptables",
+      "chain": "INPUT",
+      "rules": [
+        [
+          "-d",
+          "192.168.5.3/32",
+          "-i",
+          "br+",
+          "-p",
+          "tcp",
+          "-m",
+          "tcp",
+          "--dport",
+          "53",
+          "-j",
+          "ACCEPT"
+        ],
+        [
+          "-d",
+          "192.168.5.3/32",
+          "-i",
+          "br+",
+          "-p",
+          "udp",
+          "-m",
+          "udp",
+          "--dport",
+          "53",
+          "-j",
+          "ACCEPT"
+        ],
+        [
+          "-d",
+          "192.168.5.3/32",
+          "-i",
+          "docker0",
+          "-p",
+          "tcp",
+          "-m",
+          "tcp",
+          "--dport",
+          "53",
+          "-j",
+          "ACCEPT"
+        ],
+        [
+          "-d",
+          "192.168.5.3/32",
+          "-i",
+          "docker0",
+          "-p",
+          "udp",
+          "-m",
+          "udp",
+          "--dport",
+          "53",
+          "-j",
+          "ACCEPT"
+        ],
+        [
+          "-i",
+          "br+",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ],
+        [
+          "-i",
+          "docker0",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp-port-unreachable"
+        ]
+      ]
+    },
+    {
+      "family": "ip6tables",
+      "chain": "INPUT",
+      "rules": [
+        [
+          "-i",
+          "br+",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp6-port-unreachable"
+        ],
+        [
+          "-i",
+          "docker0",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp6-port-unreachable"
+        ]
+      ]
+    },
+    {
+      "family": "ip6tables",
+      "chain": "FORWARD",
+      "rules": [
+        [
+          "-i",
+          "br+",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp6-port-unreachable"
+        ],
+        [
+          "-i",
+          "docker0",
+          "-j",
+          "REJECT",
+          "--reject-with",
+          "icmp6-port-unreachable"
+        ]
+      ]
+    }
+  ]
+}

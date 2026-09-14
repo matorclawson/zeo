@@ -1,0 +1,65 @@
+name: zeo
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: [main]
+
+concurrency:
+  group: zeo-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  zeo:
+    name: zeo
+    if: ${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    # One job uses canonical batching when available and bounded legacy workers.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+
+      - name: Install pinned zero-employee batch CLI
+        run: |
+          set -euo pipefail
+          printf '%s  %s\n' \
+            'ef34871b06ff4e0f1e073d1bfb801831fb279cb348ae700ee8c549764847a846' \
+            '.github/ci-toolchain/zero-employee-e786b8f-v1/zero_employee-0.12.0-py3-none-any.whl' \
+            | sha256sum --check --strict
+          uv tool install .github/ci-toolchain/zero-employee-e786b8f-v1/zero_employee-0.12.0-py3-none-any.whl
+
+      - name: ZEO CLI smoke
+        run: uv tool run --from zero-employee zeo --version
+
+      - name: Required changed-governance gate
+        env:
+          NO_COLOR: "1"
+        run: |
+          set -euo pipefail
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            BASE="${{ github.event.pull_request.base.sha }}"
+            HEAD="${{ github.event.pull_request.head.sha }}"
+            RANGE="${BASE}...${HEAD}"
+          else
+            BEFORE="${{ github.event.before }}"
+            if [ -z "$BEFORE" ] || [ "$BEFORE" = "0000000000000000000000000000000000000000" ]; then
+              git fetch origin main
+              BASE="$(git merge-base origin/main HEAD)"
+              RANGE="${BASE}...HEAD"
+            else
+              BASE="$BEFORE"
+              RANGE="${BEFORE}...${{ github.sha }}"
+            fi
+          fi
+
+          ZEO_BIN="$(uv tool dir)/zero-employee/bin/zeo"
+          python3 tools/corpus-verify/ci_changed_governance_v2.py --base "$BASE" --head "$(git rev-parse HEAD)" --zeo "$ZEO_BIN"

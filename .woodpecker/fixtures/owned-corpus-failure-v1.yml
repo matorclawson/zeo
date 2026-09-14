@@ -1,0 +1,25 @@
+# Issue703 negative fixture. Select explicitly during the bounded canary only.
+# Expected result: failure. This must never satisfy a protected qualification.
+when:
+  event: push
+  branch: principal/runtime-woodpecker-20260914
+
+labels:
+  platform: linux/arm64
+  pool: zeo-canary-20260914
+
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git@sha256:0f06b03ec33137b556c77538563f66c400339052d0c5199d4c3ad1a2a37e1964
+    settings:
+      depth: 50
+
+steps:
+  - name: deliberate-failure
+    image: sha256:43960c68cf2debed5216951b435e0cace53d02b9a6bb6b57d70ce0f68bfac535
+    pull: false
+    commands:
+      - test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
+      - test ! -e /var/run/docker.sock
+      - echo 'Issue703 deliberate failure witness; expected exit 17'
+      - exit 17
