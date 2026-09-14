@@ -1,0 +1,93 @@
+name: Pinned native inference engine
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - '.github/workflows/inference-native-engine-v1.yml'
+      - 'internal/lifecycle/evidence_worker*'
+      - 'internal/inferenceadapter/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: inference-native-engine-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  native-engine-build:
+    runs-on: macos-15
+    timeout-minutes: 25
+    env:
+      DEVELOPER_DIR: /Applications/Xcode_26.3.app/Contents/Developer
+      EXPECTED_IMAGE_VERSION: '20260907.0337.1'
+      SOURCE_SHA: ${{ github.event.pull_request.head.sha }}
+    steps:
+      - name: Qualify the existing native venue and build only the pinned CPU engine
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          evidence="$RUNNER_TEMP/inference-native-engine"
+          mkdir -m 0700 "$evidence"
+          exec > "$evidence/build.log" 2>&1
+          trap 'result=$?; printf "%s\n" "$result" > "$evidence/build.exit"' EXIT
+          printf 'runtime_source=%s\nrun_id=%s\nrun_attempt=%s\nimage=%s\n' "$SOURCE_SHA" "$GITHUB_RUN_ID" "$GITHUB_RUN_ATTEMPT" "${ImageVersion:-}"
+          test "$(uname -m)" = arm64
+          test "${ImageVersion:-}" = "$EXPECTED_IMAGE_VERSION"
+          test "$(xcodebuild -version)" = $'Xcode 26.3\nBuild version 17C529'
+          test "$(xcrun --sdk macosx --show-sdk-version)" = 26.2
+          sw_vers
+          xcrun clang++ --version
+          cmake --version
+          shasum -a 256 "$(command -v cmake)" "$(xcrun --find clang++)"
+          source="$RUNNER_TEMP/inference-native-source"
+          build="$RUNNER_TEMP/inference-native-build"
+          mkdir -m 0700 "$source"
+          git -C "$source" init
+          git -C "$source" -c credential.helper= fetch --depth=1 https://github.com/ggml-org/llama.cpp.git 8e330954adb6e86c329c9d7e338f01f93ffe4b88
+          git -C "$source" checkout --detach FETCH_HEAD
+          test "$(git -C "$source" rev-parse HEAD)" = 8e330954adb6e86c329c9d7e338f01f93ffe4b88
+          test "$(git -C "$source" rev-parse 'HEAD^{tree}')" = c00edf23979d645125c82c81900a82c920ed16e6
+          git -C "$source" fsck --full --strict
+          cmake -S "$source" -B "$build" -DCMAKE_BUILD_TYPE=Release -DBUILD_SHARED_LIBS=OFF -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_APP=OFF -DLLAMA_BUILD_COMMON=ON -DLLAMA_BUILD_TOOLS=ON -DLLAMA_BUILD_SERVER=ON -DLLAMA_BUILD_UI=OFF -DLLAMA_USE_PREBUILT_UI=OFF -DLLAMA_UI_GZIP=OFF -DLLAMA_OPENSSL=OFF -DLLAMA_SUBPROCESS=OFF -DLLAMA_LLGUIDANCE=OFF -DLLAMA_BUILD_BORINGSSL:BOOL=OFF -DLLAMA_BUILD_LIBRESSL:BOOL=OFF -DGGML_CPU=ON -DGGML_NATIVE=OFF -DGGML_OPENMP=OFF -DGGML_CPU_KLEIDIAI=OFF -DGGML_BLAS=OFF -DGGML_CUDA=OFF -DGGML_METAL=OFF -DGGML_VULKAN=OFF -DGGML_RPC=OFF -DGGML_BACKEND_DL=OFF -DCMAKE_OSX_DEPLOYMENT_TARGET=15.0
+          for option in BUILD_SHARED_LIBS LLAMA_BUILD_UI LLAMA_USE_PREBUILT_UI LLAMA_OPENSSL LLAMA_SUBPROCESS LLAMA_LLGUIDANCE LLAMA_BUILD_BORINGSSL LLAMA_BUILD_LIBRESSL GGML_NATIVE GGML_OPENMP GGML_CPU_KLEIDIAI GGML_BLAS GGML_CUDA GGML_METAL GGML_VULKAN GGML_RPC GGML_BACKEND_DL; do
+            grep -Fx "$option:BOOL=OFF" "$build/CMakeCache.txt"
+          done
+          cmake --build "$build" --target llama-server --parallel 2
+          cp "$build/bin/llama-server" "$evidence/llama-server"
+          cp "$build/CMakeCache.txt" "$evidence/CMakeCache.txt"
+          cp "$source/LICENSE" "$evidence/LICENSE"
+          codesign --verify --verbose "$evidence/llama-server"
+          otool -L "$evidence/llama-server" > "$evidence/linkage.txt"
+          cat "$evidence/linkage.txt"
+          # No model is loaded. These calls establish command surface only.
+          "$evidence/llama-server" --version > "$evidence/version.txt" 2>&1
+          "$evidence/llama-server" --help > "$evidence/help.txt" 2>&1
+          cat "$evidence/version.txt"
+          for flag in --api-key-file --offline --no-webui --no-agent --no-ui-mcp-proxy --no-slots --no-context-shift --no-cache-prompt --no-cache-idle-slots --reasoning; do
+            grep -F -- "$flag" "$evidence/help.txt"
+          done
+          git -C "$source" diff --exit-code
+          printf '%s\n' 'Native CPU engine build only. No Qwen inference, memory capacity, Metal, actor consumption or production restoration is qualified by this artifact.' > "$evidence/coverage.txt"
+          chmod 0500 "$evidence/llama-server"
+      - name: Digest all retained evidence
+        if: ${{ always() }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          evidence="$RUNNER_TEMP/inference-native-engine"
+          test -d "$evidence"
+          cd "$evidence"
+          shasum -a 256 ./* > "$RUNNER_TEMP/inference-native-engine.sha256"
+          mv "$RUNNER_TEMP/inference-native-engine.sha256" ./SHA256SUMS
+      - name: Retain native build evidence and executable
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: inference-native-engine-${{ github.event.pull_request.head.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/inference-native-engine/
+          if-no-files-found: error
+          retention-days: 14

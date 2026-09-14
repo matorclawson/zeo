@@ -1,0 +1,343 @@
+name: Versioned Go artifacts
+# Distribution revision 4, 2026-09-12: include separately packaged CI policy tools.
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing version tag to qualify and build
+        required: true
+        type: string
+  push:
+    tags: ["v*"]
+
+# Candidate source is compiled and tested only on isolated hosted workers, with
+# no signing keys or publication credentials. Artifacts are qualification inputs.
+# Public distribution follows the separately qualified trusted signing and
+# publication path, including macOS notarization and receiving-machine proof.
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.27.0"
+          cache: true
+      - name: Verify exact clean version source and complete gates
+        run: |
+          set -euo pipefail
+          [[ "$RELEASE_TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$ ]]
+          test "$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")" = "$(git rev-parse HEAD)"
+          test -z "$(git status --porcelain --untracked-files=all)"
+          make verify RELEASE_BASE=HEAD^
+          test -z "$(git status --porcelain --untracked-files=all)"
+      - name: Build portable runtime archives with source identity
+        run: |
+          set -euo pipefail
+          VERSION="${RELEASE_TAG#v}"
+          SOURCE_SHA="$(git rev-parse HEAD)"
+          SOURCE_DATE_EPOCH="$(git show -s --format=%ct HEAD)"
+          BUILD_HOST_OS="$(go env GOHOSTOS)"
+          BUILD_HOST_ARCH="$(go env GOHOSTARCH)"
+          case "$BUILD_HOST_OS/$BUILD_HOST_ARCH" in
+            linux/amd64|linux/arm64) ;;
+            *) echo "unsupported packaging worker: $BUILD_HOST_OS/$BUILD_HOST_ARCH" >&2; exit 1 ;;
+          esac
+          mkdir -p dist
+          # Build both Linux helpers before either Darwin archive is inspected.
+          for platform in linux/amd64 linux/arm64 darwin/amd64 darwin/arm64; do
+            TARGET_OS="${platform%/*}"
+            TARGET_ARCH="${platform#*/}"
+            NAME="zeo_${VERSION}_${TARGET_OS}_${TARGET_ARCH}"
+            STAGE="$RUNNER_TEMP/$NAME"
+            test ! -e "$STAGE"
+            mkdir "$STAGE"
+            COMMANDS=(zeo zeo-bootstrap zeo-cutover zeo-repo-check zeo-app-support zeo-release-support zeo-archive-audit zeo-org-governance)
+            if [ "$TARGET_OS" = linux ]; then
+              COMMANDS+=(zeo-ci-guest)
+            else
+              COMMANDS+=(zeo-native-runner)
+            fi
+            COMPANIONS='[]'
+            mkdir "$STAGE/build-metadata"
+            for COMMAND in "${COMMANDS[@]}"; do
+              LINK_FLAGS=()
+              if [ "$COMMAND" = zeo ]; then
+                LINK_FLAGS=(-ldflags "-X main.productVersion=$VERSION")
+              fi
+              CGO_ENABLED=0 GOOS="$TARGET_OS" GOARCH="$TARGET_ARCH" \
+                go build -trimpath -buildvcs=true "${LINK_FLAGS[@]}" \
+                -o "$STAGE/$COMMAND" "./cmd/$COMMAND"
+              METADATA="$STAGE/build-metadata/$COMMAND.txt"
+              go version -m "$STAGE/$COMMAND" > "$METADATA"
+              awk -v expected="vcs.revision=$SOURCE_SHA" \
+                '$1 == "build" && $2 == expected { found++ } END { exit found != 1 }' "$METADATA"
+              awk '$1 == "build" && $2 == "vcs.modified=false" { found++ } END { exit found != 1 }' "$METADATA"
+              awk -v expected="GOOS=$TARGET_OS" \
+                '$1 == "build" && $2 == expected { found++ } END { exit found != 1 }' "$METADATA"
+              awk -v expected="GOARCH=$TARGET_ARCH" \
+                '$1 == "build" && $2 == expected { found++ } END { exit found != 1 }' "$METADATA"
+              COMMAND_SHA="$(sha256sum "$STAGE/$COMMAND" | cut -d ' ' -f 1)"
+              METADATA_SHA="$(sha256sum "$METADATA" | cut -d ' ' -f 1)"
+              if [ "$COMMAND" = zeo ]; then
+                BINARY_SHA="$COMMAND_SHA"
+                MAIN_METADATA_SHA="$METADATA_SHA"
+                cp "$METADATA" "$STAGE/build-identity.txt"
+              else
+                COMPANIONS="$(jq -cn --argjson previous "$COMPANIONS" \
+                  --arg name "$COMMAND" --arg sha "$COMMAND_SHA" --arg source "$SOURCE_SHA" \
+                  --arg os "$TARGET_OS" --arg arch "$TARGET_ARCH" --arg metadata "build-metadata/$COMMAND.txt" \
+                  --arg metadata_sha "$METADATA_SHA" \
+                  '$previous + [{name:$name,binary_sha256:$sha,source_commit:$source,goos:$os,goarch:$arch,build_metadata:$metadata,build_metadata_sha256:$metadata_sha}]')"
+              fi
+            done
+            ln -s zeo "$STAGE/sow-lint"
+            jq -n --arg source "$SOURCE_SHA" --arg sha "$BINARY_SHA" --arg version "$VERSION" \
+              --arg os "$TARGET_OS" --arg arch "$TARGET_ARCH" --argjson companions "$COMPANIONS" \
+              --arg metadata_sha "$MAIN_METADATA_SHA" \
+              '{schema_version:1,source_commit:$source,binary_sha256:$sha,version:$version,goos:$os,goarch:$arch,build_metadata:"build-metadata/zeo.txt",build_metadata_sha256:$metadata_sha,companions:$companions,aliases:[{name:"sow-lint",target:"zeo"}]}' \
+              > "$STAGE/build-manifest.json"
+            cp LICENSE README.md "$STAGE/"
+            cp docs/runtime-release-distribution-2026-09-12-REV-5.md "$STAGE/DISTRIBUTION.md"
+            tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+              -cf - -C "$STAGE" . | gzip -n > "dist/$NAME.tar.gz"
+            ./bin/zeo check inspect-artifact --file "dist/$NAME.tar.gz"
+            if [ "$TARGET_OS" = linux ]; then
+              POLICY_NAME="zeo-ci-policy-tooling_${VERSION}_linux_${TARGET_ARCH}"
+              POLICY_STAGE="$RUNNER_TEMP/$POLICY_NAME"
+              test ! -e "$POLICY_STAGE"
+              mkdir -p "$POLICY_STAGE/build-metadata"
+              for COMMAND in zeo-ci-policy-release zeo-ci-policy-mirror; do
+                CGO_ENABLED=0 GOOS=linux GOARCH="$TARGET_ARCH" \
+                  go build -trimpath -buildvcs=true -o "$POLICY_STAGE/$COMMAND" "./cmd/$COMMAND"
+                go version -m "$POLICY_STAGE/$COMMAND" > "$POLICY_STAGE/build-metadata/$COMMAND.txt"
+              done
+              POLICY_PRIMARY_SHA="$(sha256sum "$POLICY_STAGE/zeo-ci-policy-release" | cut -d ' ' -f 1)"
+              POLICY_PRIMARY_METADATA_SHA="$(sha256sum "$POLICY_STAGE/build-metadata/zeo-ci-policy-release.txt" | cut -d ' ' -f 1)"
+              POLICY_MIRROR_SHA="$(sha256sum "$POLICY_STAGE/zeo-ci-policy-mirror" | cut -d ' ' -f 1)"
+              POLICY_MIRROR_METADATA_SHA="$(sha256sum "$POLICY_STAGE/build-metadata/zeo-ci-policy-mirror.txt" | cut -d ' ' -f 1)"
+              jq -n --arg source "$SOURCE_SHA" --arg version "$VERSION" --arg arch "$TARGET_ARCH" \
+                --arg primary "$POLICY_PRIMARY_SHA" --arg primary_metadata "$POLICY_PRIMARY_METADATA_SHA" \
+                --arg mirror "$POLICY_MIRROR_SHA" --arg mirror_metadata "$POLICY_MIRROR_METADATA_SHA" \
+                '{schema_version:1,distribution:"ci-policy-tooling",primary_name:"zeo-ci-policy-release",source_commit:$source,binary_sha256:$primary,version:$version,goos:"linux",goarch:$arch,build_metadata:"build-metadata/zeo-ci-policy-release.txt",build_metadata_sha256:$primary_metadata,companions:[{name:"zeo-ci-policy-mirror",binary_sha256:$mirror,source_commit:$source,goos:"linux",goarch:$arch,build_metadata:"build-metadata/zeo-ci-policy-mirror.txt",build_metadata_sha256:$mirror_metadata}],aliases:[]}' \
+                > "$POLICY_STAGE/build-manifest.json"
+              cp LICENSE "$POLICY_STAGE/"
+              cp docs/runtime-release-distribution-2026-09-12-REV-4.md "$POLICY_STAGE/DISTRIBUTION.md"
+              cp docs/ci-policy-release-bootstrap-20260912-v1.md docs/ci-policy-release-bootstrap-20260912-v2.md docs/ci-policy-mirror-bootstrap-20260912-v1.md "$POLICY_STAGE/"
+              tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+                -cf - -C "$POLICY_STAGE" . | gzip -n > "dist/$POLICY_NAME.tar.gz"
+              ./bin/zeo check inspect-artifact --file "dist/$POLICY_NAME.tar.gz"
+            fi
+            if [ "$TARGET_OS" = darwin ]; then
+              # Privileged guest provisioning input, never part of the host pkg.
+              PROTECTED_NAME="zeo-native-controller_${VERSION}_${TARGET_OS}_${TARGET_ARCH}"
+              PROTECTED_STAGE="$RUNNER_TEMP/$PROTECTED_NAME"
+              test ! -e "$PROTECTED_STAGE"
+              mkdir -p "$PROTECTED_STAGE/build-metadata"
+              CGO_ENABLED=0 GOOS="$TARGET_OS" GOARCH="$TARGET_ARCH" \
+                go build -trimpath -buildvcs=true -o "$PROTECTED_STAGE/zeo-native-controller" ./cmd/zeo-native-controller
+              cp "$STAGE/zeo-native-runner" "$PROTECTED_STAGE/"
+              cp "$STAGE/build-metadata/zeo-native-runner.txt" "$PROTECTED_STAGE/build-metadata/"
+              go version -m "$PROTECTED_STAGE/zeo-native-controller" > "$PROTECTED_STAGE/build-metadata/zeo-native-controller.txt"
+              CONTROLLER_SHA="$(sha256sum "$PROTECTED_STAGE/zeo-native-controller" | cut -d ' ' -f 1)"
+              CONTROLLER_METADATA_SHA="$(sha256sum "$PROTECTED_STAGE/build-metadata/zeo-native-controller.txt" | cut -d ' ' -f 1)"
+              RUNNER="$(jq -c '.companions[] | select(.name == "zeo-native-runner")' "$STAGE/build-manifest.json")"
+              jq -n --arg source "$SOURCE_SHA" --arg sha "$CONTROLLER_SHA" --arg version "$VERSION" \
+                --arg arch "$TARGET_ARCH" --arg metadata_sha "$CONTROLLER_METADATA_SHA" --argjson runner "$RUNNER" \
+                '{schema_version:1,distribution:"protected-native-controller",primary_name:"zeo-native-controller",source_commit:$source,binary_sha256:$sha,version:$version,goos:"darwin",goarch:$arch,build_metadata:"build-metadata/zeo-native-controller.txt",build_metadata_sha256:$metadata_sha,companions:[$runner],aliases:[]}' \
+                > "$PROTECTED_STAGE/build-manifest.json"
+              RELEASE_HELPER="$RUNNER_TEMP/zeo_${VERSION}_linux_${BUILD_HOST_ARCH}/zeo-release-support"
+              test -x "$RELEASE_HELPER"
+              for COMMAND in zeo-native-controller zeo-native-runner; do
+                test "$("$RELEASE_HELPER" manifest-source "$PROTECTED_STAGE/build-manifest.json" "$PROTECTED_STAGE/$COMMAND" darwin "$TARGET_ARCH")" = "$SOURCE_SHA"
+              done
+              if "$RELEASE_HELPER" package-input "$PROTECTED_STAGE/build-manifest.json" "$PROTECTED_STAGE/zeo-native-controller" "$VERSION" "$TARGET_ARCH"; then
+                echo 'protected controller unexpectedly admitted to runtime installer' >&2
+                exit 1
+              fi
+              cp LICENSE "$PROTECTED_STAGE/"
+              cp docs/runtime-release-distribution-2026-09-12-REV-5.md "$PROTECTED_STAGE/DISTRIBUTION.md"
+              tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner \
+                -cf - -C "$PROTECTED_STAGE" . | gzip -n > "dist/$PROTECTED_NAME.tar.gz"
+              ./bin/zeo check inspect-artifact --file "dist/$PROTECTED_NAME.tar.gz"
+            fi
+          done
+          # Both Linux architectures now exist, including the host-arch helper.
+          POLICY_VALIDATOR="$RUNNER_TEMP/zeo_${VERSION}_linux_${BUILD_HOST_ARCH}/zeo-release-support"
+          for TARGET_ARCH in amd64 arm64; do
+            POLICY_STAGE="$RUNNER_TEMP/zeo-ci-policy-tooling_${VERSION}_linux_${TARGET_ARCH}"
+            for COMMAND in zeo-ci-policy-release zeo-ci-policy-mirror; do
+              POLICY_SOURCE="$("$POLICY_VALIDATOR" manifest-source "$POLICY_STAGE/build-manifest.json" "$POLICY_STAGE/$COMMAND" linux "$TARGET_ARCH")"
+              test "$POLICY_SOURCE" = "$SOURCE_SHA"
+            done
+          done
+          test -z "$(git status --porcelain --untracked-files=all)"
+          printf '%s\n' "$SOURCE_SHA" > dist/SOURCE_COMMIT
+          printf '%s\n' "$RELEASE_TAG" > dist/VERSION_TAG
+          (cd dist && sha256sum ./*.tar.gz SOURCE_COMMIT VERSION_TAG > SHA256SUMS)
+      - name: Preserve versioned qualification artifacts
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: go-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: dist/
+          if-no-files-found: error
+          retention-days: 30
+
+  linux-recipient:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Deliberately no source checkout or Go setup: exercise the received binary.
+      - uses: actions/download-artifact@v4
+        with:
+          name: go-runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: received
+      - name: Verify received archive and execute without source or toolchain on PATH
+        run: |
+          set -euo pipefail
+          cd received
+          sha256sum --check SHA256SUMS
+          SOURCE_SHA="$(cat SOURCE_COMMIT)"
+          TAG="$(cat VERSION_TAG)"
+          VERSION="${TAG#v}"
+          mkdir "$RUNNER_TEMP/recipient" "$RUNNER_TEMP/recipient-home" "$RUNNER_TEMP/recipient-evidence"
+          tar -xzf "zeo_${VERSION}_linux_amd64.tar.gz" -C "$RUNNER_TEMP/recipient"
+          cd "$RUNNER_TEMP/recipient"
+          EXPECTED_BINARY_SHA="$(jq -er .binary_sha256 build-manifest.json)"
+          test "$(sha256sum zeo | cut -d ' ' -f 1)" = "$EXPECTED_BINARY_SHA"
+          jq -e --arg sha "$SOURCE_SHA" --arg version "$VERSION" \
+            '.source_commit == $sha and .version == $version and .goos == "linux" and .goarch == "amd64" and (.companions | map(.name) | sort) == ["zeo-app-support","zeo-archive-audit","zeo-bootstrap","zeo-ci-guest","zeo-cutover","zeo-org-governance","zeo-release-support","zeo-repo-check"] and .aliases == [{name:"sow-lint",target:"zeo"}]' build-manifest.json
+          jq -r '[{name:"zeo",binary_sha256,build_metadata,build_metadata_sha256}] + .companions | .[] | [.name,.binary_sha256,.build_metadata,.build_metadata_sha256] | @tsv' build-manifest.json > "$RUNNER_TEMP/recipient-evidence/binaries.tsv"
+          while IFS=$'\t' read -r binary digest metadata metadata_digest; do
+            test "$(sha256sum "$binary" | cut -d ' ' -f 1)" = "$digest"
+            test "$(sha256sum "$metadata" | cut -d ' ' -f 1)" = "$metadata_digest"
+          done < "$RUNNER_TEMP/recipient-evidence/binaries.tsv"
+          test "$(readlink sow-lint)" = zeo
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo-release-support sha256 ./zeo > "$RUNNER_TEMP/recipient-evidence/release-helper-sha256.txt"
+          test "$(cat "$RUNNER_TEMP/recipient-evidence/release-helper-sha256.txt")" = "$EXPECTED_BINARY_SHA"
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo-archive-audit --version > "$RUNNER_TEMP/recipient-evidence/archive-audit-version.txt"
+          test -s "$RUNNER_TEMP/recipient-evidence/archive-audit-version.txt"
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo-org-governance --help > "$RUNNER_TEMP/recipient-evidence/org-governance-help.txt" 2>&1
+          test -s "$RUNNER_TEMP/recipient-evidence/org-governance-help.txt"
+          ORG_FIXTURE="$RUNNER_TEMP/org-governance-receiving-fixture"
+          git init --initial-branch=main "$ORG_FIXTURE"
+          mkdir -p "$ORG_FIXTURE/claude-md" "$ORG_FIXTURE/ruling"
+          printf '# CLAUDE.md (Rev 17)\n' > "$ORG_FIXTURE/claude-md/CLAUDE.md"
+          git -C "$ORG_FIXTURE" add -- claude-md/CLAUDE.md
+          git -C "$ORG_FIXTURE" -c user.name=receiving-test -c user.email=receiving-test@example.invalid commit -m baseline
+          ORG_BASE="$(git -C "$ORG_FIXTURE" rev-parse HEAD)"
+          printf '%s\n' '---' 'genre: ruling' "ruling: '301'" 'status: ACTIVE' 'landing_commit: self' 'requested_by: operator directive 2026-09-11' '---' > "$ORG_FIXTURE/ruling/RULING-301-example.md"
+          git -C "$ORG_FIXTURE" add -- ruling/RULING-301-example.md
+          git -C "$ORG_FIXTURE" -c user.name=receiving-test -c user.email=receiving-test@example.invalid commit -m ruling
+          ORG_HEAD="$(git -C "$ORG_FIXTURE" rev-parse HEAD)"
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo-org-governance --root "$ORG_FIXTURE" --base "$ORG_BASE" --head "$ORG_HEAD" > "$RUNNER_TEMP/recipient-evidence/org-governance-pass.txt" 2>&1
+          grep -F 'Required governance passed for 1 changed artifacts' "$RUNNER_TEMP/recipient-evidence/org-governance-pass.txt"
+          mkdir -p "$ORG_FIXTURE/projects/p/briefs"
+          printf 'first brief\n' > "$ORG_FIXTURE/projects/p/briefs/1-one.md"
+          printf 'second brief\n' > "$ORG_FIXTURE/projects/p/briefs/01-two.md"
+          git -C "$ORG_FIXTURE" add -- projects/p/briefs/1-one.md projects/p/briefs/01-two.md
+          git -C "$ORG_FIXTURE" -c user.name=receiving-test -c user.email=receiving-test@example.invalid commit -m collision
+          if env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo-org-governance --root "$ORG_FIXTURE" --base "$ORG_HEAD" --head "$(git -C "$ORG_FIXTURE" rev-parse HEAD)" > "$RUNNER_TEMP/recipient-evidence/org-governance-refusal.txt" 2>&1; then
+            echo 'brief collision accepted by received governance binary' >&2
+            exit 1
+          fi
+          grep -F 'UNRESOLVED brief-number collision p/1' "$RUNNER_TEMP/recipient-evidence/org-governance-refusal.txt"
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo --version --json > "$RUNNER_TEMP/recipient-evidence/version.json"
+          jq -e --arg sha "$SOURCE_SHA" --arg version "$VERSION" \
+            '.language == "go" and .version == $version and .source.runtime_release_sha == $sha and .source.build_identity_available == true and .source.build_identity_modified == false' \
+            "$RUNNER_TEMP/recipient-evidence/version.json"
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo --help > "$RUNNER_TEMP/recipient-evidence/help.txt"
+          test -s "$RUNNER_TEMP/recipient-evidence/help.txt"
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./sow-lint --version --json > "$RUNNER_TEMP/recipient-evidence/alias-version.json"
+          cmp "$RUNNER_TEMP/recipient-evidence/version.json" "$RUNNER_TEMP/recipient-evidence/alias-version.json"
+          # Inspect received Mach-O bytes on Linux; this is not Darwin execution proof.
+          for TARGET_ARCH in amd64 arm64; do
+            PROTECTED_ARCHIVE="$GITHUB_WORKSPACE/received/zeo-native-controller_${VERSION}_darwin_${TARGET_ARCH}.tar.gz"
+            PROTECTED_DEST="$RUNNER_TEMP/protected-native-$TARGET_ARCH"
+            mkdir "$PROTECTED_DEST"
+            tar -xzf "$PROTECTED_ARCHIVE" -C "$PROTECTED_DEST"
+            jq -e --arg source "$SOURCE_SHA" --arg version "$VERSION" --arg arch "$TARGET_ARCH" \
+              '.schema_version == 1 and .distribution == "protected-native-controller" and .primary_name == "zeo-native-controller" and .source_commit == $source and .version == $version and .goos == "darwin" and .goarch == $arch and (.companions | map(.name)) == ["zeo-native-runner"] and .aliases == []' \
+              "$PROTECTED_DEST/build-manifest.json"
+            for COMMAND in zeo-native-controller zeo-native-runner; do
+              test "$(./zeo-release-support manifest-source "$PROTECTED_DEST/build-manifest.json" "$PROTECTED_DEST/$COMMAND" darwin "$TARGET_ARCH")" = "$SOURCE_SHA"
+            done
+            if ./zeo-release-support package-input "$PROTECTED_DEST/build-manifest.json" "$PROTECTED_DEST/zeo-native-controller" "$VERSION" "$TARGET_ARCH" > "$RUNNER_TEMP/recipient-evidence/protected-$TARGET_ARCH-refusal.txt" 2>&1; then
+              echo 'protected distribution admitted to runtime installer' >&2
+              exit 1
+            fi
+            grep -F 'explicit guest provisioning' "$RUNNER_TEMP/recipient-evidence/protected-$TARGET_ARCH-refusal.txt"
+            cp "$PROTECTED_DEST/build-manifest.json" "$RUNNER_TEMP/recipient-evidence/protected-$TARGET_ARCH-manifest.json"
+          done
+          # CI tooling has its own Linux-only archives and no runtime installer path.
+          for TARGET_ARCH in amd64 arm64; do
+            POLICY_DEST="$RUNNER_TEMP/policy-tooling-$TARGET_ARCH"
+            mkdir "$POLICY_DEST"
+            tar -xzf "$GITHUB_WORKSPACE/received/zeo-ci-policy-tooling_${VERSION}_linux_${TARGET_ARCH}.tar.gz" -C "$POLICY_DEST"
+            jq -e --arg source "$SOURCE_SHA" --arg version "$VERSION" --arg arch "$TARGET_ARCH" \
+              '.schema_version == 1 and .distribution == "ci-policy-tooling" and .primary_name == "zeo-ci-policy-release" and .source_commit == $source and .version == $version and .goos == "linux" and .goarch == $arch and (.companions | map(.name)) == ["zeo-ci-policy-mirror"] and .aliases == []' \
+              "$POLICY_DEST/build-manifest.json"
+            for COMMAND in zeo-ci-policy-release zeo-ci-policy-mirror; do
+              POLICY_SOURCE="$(./zeo-release-support manifest-source "$POLICY_DEST/build-manifest.json" "$POLICY_DEST/$COMMAND" linux "$TARGET_ARCH")"
+              test "$POLICY_SOURCE" = "$SOURCE_SHA"
+            done
+            if ./zeo-release-support package-input "$POLICY_DEST/build-manifest.json" "$POLICY_DEST/zeo-ci-policy-release" "$VERSION" "$TARGET_ARCH" > "$RUNNER_TEMP/recipient-evidence/policy-$TARGET_ARCH-installer-refusal.txt" 2>&1; then
+              echo 'CI tooling admitted to runtime installer' >&2
+              exit 1
+            fi
+            grep -F 'isolated CI workers' "$RUNNER_TEMP/recipient-evidence/policy-$TARGET_ARCH-installer-refusal.txt"
+            cp "$POLICY_DEST/build-manifest.json" "$RUNNER_TEMP/recipient-evidence/policy-$TARGET_ARCH-manifest.json"
+          done
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            "$RUNNER_TEMP/policy-tooling-amd64/zeo-ci-policy-release" vendor-url > "$RUNNER_TEMP/recipient-evidence/policy-vendor-url.txt"
+          test "$(cat "$RUNNER_TEMP/recipient-evidence/policy-vendor-url.txt")" = 'https://github.com/cli/cli/releases/download/v2.100.0/gh_2.100.0_linux_amd64.tar.gz'
+          printf '{}\n' > "$RUNNER_TEMP/invalid-mirror-plan.json"
+          set +e
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            "$RUNNER_TEMP/policy-tooling-amd64/zeo-ci-policy-mirror" "$RUNNER_TEMP/invalid-mirror-plan.json" > "$RUNNER_TEMP/recipient-evidence/policy-mirror-output.txt" 2> "$RUNNER_TEMP/recipient-evidence/policy-mirror-refusal.txt"
+          POLICY_MIRROR_STATUS=$?
+          set -e
+          test "$POLICY_MIRROR_STATUS" -eq 1
+          test ! -s "$RUNNER_TEMP/recipient-evidence/policy-mirror-output.txt"
+          grep -F 'canonical prepared plan required' "$RUNNER_TEMP/recipient-evidence/policy-mirror-refusal.txt"
+          # A readiness response exercises the separately shipped checker.
+          printf '{"installed":true,"loaded":true,"running":true}\n' | \
+            env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin ./zeo-repo-check daemon-ready
+          set +e
+          env -i HOME="$RUNNER_TEMP/recipient-home" PATH=/usr/bin:/bin \
+            ./zeo check app-v0-transaction --file relative.json > "$RUNNER_TEMP/recipient-evidence/refusal.txt" 2>&1
+          result=$?
+          set -e
+          test "$result" -ne 0
+          grep -F 'transaction path must be absolute' "$RUNNER_TEMP/recipient-evidence/refusal.txt"
+          cp build-manifest.json "$RUNNER_TEMP/recipient-evidence/"
+          printf 'platform=linux/amd64\nsource_commit=%s\nbinary_sha256=%s\nversion_and_help_exit=0\ninvalid_transaction_exit=%s\n' \
+            "$SOURCE_SHA" "$EXPECTED_BINARY_SHA" "$result" > "$RUNNER_TEMP/recipient-evidence/receipt.txt"
+      - name: Preserve receiving-worker evidence
+        if: ${{ always() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: linux-recipient-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/recipient-evidence/
+          if-no-files-found: error
+          retention-days: 30
