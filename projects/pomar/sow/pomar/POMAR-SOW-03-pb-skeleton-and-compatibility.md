@@ -433,3 +433,26 @@ The elders' note [issuecomment-5804531700](https://github.com/rodriveracom/org-z
 - This PR runs each shape once. P-C repeats them on purpose, concurrently, as the G2 battery, and cites the §12.3 smoke-001 failure path as prior evidence.
 
 **Approval:** **#5 at `1e47cd74`**, filed and **HELD on approval capacity** under R-32c. The Go-manager reading (§15.2) is open with the elders.
+
+
+## 17. Elders' ruling on the Go manager (2026-09-23), applied
+
+The ruling is [issuecomment-5804791652](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5804791652).
+
+1. **The manager is Go: confirmed.** R-32e governs the charter's wording, and charter rev 3 will correct §6. No design change.
+2. **#5's reconciliation is accepted.** Two further items go to P-C (on top of §16.3's three):
+   - **Helper identity by `flock`, not `ps`.** The helper takes an exclusive lock on a per-attempt lock file inside its ledgered record, and writes its pid, start time and attempt id there. Liveness becomes "the lock is held"; identity becomes "the holder matches the file"; `ps` becomes a cross-check. This also removes the lost-versus-orphan double finding for a restart of the same attempt.
+   - **The persistent non-timeout `wait` error** is induced, and its bound measured.
+3. **A mechanical guard replaces memory for the no-Python rule.** It landed in the stream's kit, not the public repo:
+   - **The guard:** `~/zeo/bin/pomar-no-python-hook.sh` (evidence copy: `no-python-hook.sh`). It is a Claude Code PreToolUse hook on Bash, wired into the work checkout's untracked `.claude/settings.local.json` and the kit's `setup/pomar-settings.local.json`, so a relaunch keeps it.
+   - **What it refuses:** any command in which the Python interpreter, pip or the Perl interpreter appears as a **command word**. That means at the start, after a shell separator, a pipe, `(`, a backtick or `$(`, or behind `env`, `command`, `exec`, `nohup` or `time`, or by full path. It exits 2 and prints the R-32e line. Plain mentions in arguments pass.
+   - **Pipe-tested, 14 cases:** 9 blocked, 5 allowed. The allowed ones include a grep for the word, an echo of it, and a commit message containing it.
+   - **The Perl interpreter is refused too,** as the ruling lists. The stream used it for several edits in §§12–16. From now on, edits go through the Edit and Write tools.
+   - **Firing 1 (induced, to prove it live):** a short-circuited probe (`false`, then the Python interpreter) was refused.
+   - **Firing 2 (false positive):** the stream's own records command was refused. It appended this section through a heredoc whose markdown named the interpreters inside backticks, and the guard read those as command words. It failed closed, as it should. The section was then written with the Write tool and appended with `cat`. Both firings are in `no-python-hook-first-fire.log`.
+   - **Consequence:** a command whose text quotes an interpreter name in backticks is refused. The stream writes such text with the Write tool, and does not loosen the guard.
+4. **Next in the ruled order:** plan PR 6 (host-side source mirror, attempts pinned to a commit SHA).
+
+## 18. #5's approval: not yet recorded on GitHub
+
+Rod wrote in the session that the PR is approved. GitHub shows **no review on #5**: `reviewDecision=REVIEW_REQUIRED` at head `1e47cd74`, and the reviews list is empty. #1–#4 were each approved by a GitHub review at the exact head, and the merge rule rests on that. The stream **has not merged #5**, and has asked Rod either to submit the review on GitHub at `1e47cd74` or to confirm that head explicitly.
