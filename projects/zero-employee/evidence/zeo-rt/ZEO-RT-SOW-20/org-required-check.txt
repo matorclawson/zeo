@@ -1,0 +1,51 @@
+# ci/zeo/org: who posts it, and why no open org PR can get it (read-only, 2026-09-23T20:51:55Z)
+
+## main's ruleset (id 21196718)
+{"bypass_actors":null,"conditions":{"ref_name":{"exclude":[],"include":["refs/heads/main"]}},"current_user_can_bypass":"never","enforcement":"active","name":"main","rules":[{"parameters":null,"type":"deletion"},{"parameters":null,"type":"non_fast_forward"},{"parameters":{"do_not_enforce_on_create":true,"required_status_checks":[{"context":"ci/zeo/org","integration_id":4796237}],"strict_required_status_checks_policy":true},"type":"required_status_checks"},{"parameters":{"allowed_merge_methods":["merge"],"dismiss_stale_reviews_on_push":true,"require_code_owner_review":false,"require_extra_approval_for_unattributed_changes":true,"require_last_push_approval":true,"required_approving_review_count":1,"required_review_thread_resolution":false,"required_reviewers":[]},"type":"pull_request"}]}
+
+## check runs and statuses on origin/main (ae2f9108)
+ci/zeo/org success app=4796237 2026-09-16T14:15:02Z
+
+## PR 733 head 798cddb9: reviews and statuses
+{"head":"798cddb9364ab384244b7caa1e880d2fcd26bc5a","merge":"BLOCKED","reviews":[{"a":"rodriveracom","c":"798cddb9364ab384244b7caa1e880d2fcd26bc5a","s":"APPROVED","t":"2026-09-23T20:39:03Z"}]}
+ci/woodpecker/pr/owned-corpus-governance-v7 success 2026-09-23T20:37:26Z
+check-runs: 0
+
+## the only ci/zeo/org publisher: launchd org.zeroemployee.zeo.ci.server.org.20260914
+["\/Users\/rodbot\/.local\/share\/zeo\/woodpecker-retirement-20260914-v1\/qualified-build-server-lifecycle-v14\/zeo-darwin-arm64","ci","server","serve","--runtime-root","\/Volumes\/ZeoCI20260914\/runtime-ci\/org-server-runtime-20260914-v2","--policy","org-production-20260914-v2","--interval","60"]
+6504668debf438133ccae38e527ca47b285c5225cfdee83b355a2161b73dd602  /Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.server.org.20260914.plist
+	state = not running
+	runs = 1
+	last exit code = 0
+		state = active
+		state = active
+
+## its hold (/Volumes/ZeoCI20260914/runtime-ci/org-server-runtime-20260914-v2/server-ci/held/)
+total 8
+-rw-------@ 1 rodbot  staff  62 Sep 16 15:16 org-production-20260914-v2.json
+{"reason":"github_app.provider_unavailable","state":"BLOCKED"}
+last stdout line: {"policy_id":"org-production-20260914-v2","reason":"github_app.provider_unavailable","state":"BLOCKED"}
+last candidate report at: "at":"2026-09-16T14:14:54.488603Z"
+
+## its template plan org-server-production-20260914-v1 (server block; credential path only, no contents)
+{"id":"org-server-production-20260914-v1","check_name":"ci/zeo/org","repository":"rodriveracom/org-zeroemployeeorg","server":{"source":{"pipeline_number":0,"target_branch":"main","pull_request":0,"range_leaf":"corpus-full-go-gate"},"credential_file":"/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/connected-acceptance-runtime-v1/server-token","url":"https://mac-mini.tail29b7b0.ts.net:8443","repository_id":3,"agent_id":1,"version":"3.18.1","workflow":"owned-corpus-governance-v7","configuration_sha256":"cd27dac7d06d5f27208e4464f44bb545ebf341b19be96a01a0bcbe197f5dca4a","base_sha":"565b491ac1155f1c7842a943de8503670edc8e8e","event":"push","ref":"refs/heads/main","required_leaves":["git","corpus-full-go-gate"]}}
+0659451f19ed69f8f59884a4d2e9b1b9f916ac4a19207d6595b19a04a165173a  /Volumes/ZeoCI20260914/runtime-ci/org-server-runtime-20260914-v2/local-ci/plans/org-server-production-20260914-v1.json
+
+## its publisher policy (identity ids only)
+{"id":"org-server-production-20260914-v1","repository":"rodriveracom/org-zeroemployeeorg","base_branch":"main","author_logins":["profrod-principal"],"reviewer_logins":["profrod-sparring"],"branch_prefixes":["principal/"],"paths":[".woodpecker/**","projects/zero-employee/**"],"required_checks":["ci/zeo/org"],"check_publishers":{"ci/zeo/org":4796237},"evidence_url":"https://github.com/rodriveracom/org-zeroemployeeorg/issues/703#issuecomment-5668927268","issued_at":"2026-09-14T19:31:38.704043Z","expires_at":"2026-10-14T19:31:38.704043Z"}
+d967688e9124ec4296a1addeb6242645541114fdbc25d7daef5d22e4aa3c430c  /Volumes/ZeoCI20260914/runtime-ci/org-server-runtime-20260914-v2/delivery-authority/policies/org-server-production-20260914-v1.json
+
+## the configuration check (zero-employee a53c7767, internal/localci/server_policy.go:136)
+	if len(configs) != 1 || configs[0].Name != s.Workflow || BytesDigest(configs[0].Data) != s.ConfigurationSHA256 {
+		return 0, errors.New("ci.server_configuration_not_authorized")
+	}
+
+## workflow digests (sha256 of .woodpecker/owned-corpus-governance-v7.yml)
+origin/main cd27dac7d06d5f27208e4464f44bb545ebf341b19be96a01a0bcbe197f5dca4a  -
+798cddb9 735e9d293843c13006a1297ad196ba4b69dbdace8f0c92e2287df3a6635c95ab  -
+
+## open org PRs (read-only)
+#726 2026-09-22T14:37:02Z matorclawson master/sovereign-agent-ch05-colab-evidence-20260922 69f1d7a9 APPROVED MERGEABLE paths=projects/sovereign-agent
+#727 2026-09-22T15:46:43Z matorclawson master/sovereign-agent-book-colab-llm-evidence-20260922 1fd2e39b APPROVED MERGEABLE paths=projects/sovereign-agent
+#731 2026-09-23T17:44:34Z matorclawson codex/profrod-comic-recon-20260923 5dfe7a45 APPROVED MERGEABLE paths=projects/ducktyper,projects/profrod-site
+#733 2026-09-23T20:34:54Z matorclawson zeo-rt/org-ci-venue-20260923 798cddb9 APPROVED MERGEABLE paths=.woodpecker/owned-corpus-governance-v7.yml
