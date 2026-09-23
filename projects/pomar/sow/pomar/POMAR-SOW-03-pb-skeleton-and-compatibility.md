@@ -166,3 +166,5 @@ This SOW was summarized on #728 as [issuecomment-5802031148](https://github.com/
   - r2 of the elders' review (§1), and the network-shape ask (§3.2);
   - operator items 2 through 8 and 10 from r1 §4.
 - **Next:** PR 5, first boot, which needs no approval.
+
+The merge record was posted on #728 as [issuecomment-5802332686](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802332686).
