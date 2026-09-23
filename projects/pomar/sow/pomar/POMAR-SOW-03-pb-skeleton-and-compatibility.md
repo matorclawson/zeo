@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #3 (plan PR 3) and #4 (plan PR 5) await approval; HELD on approval capacity, R-32c
+resting: HELD   # #3 @ 9b2ae0a6 and #4 @ 36f47e31 await approval; HELD on approval capacity, R-32c
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -47,12 +47,12 @@ ledger:
     check: "zeroemployeeorg/pomar#2 (stacked on #1); pr2-make-verify-e8d5957fd52d.log GREEN; pr2-vmnet-probe-at-head-e8d5957fd52d.txt"
   - claim: "PR 3: data root and cleanup ledger (internal/venue, pomar venue status)"
     state: PR-OPEN-AWAITING-APPROVAL
-    commit: 43f3766f428edc44e600f8941b82a4d914d61586
-    check: "zeroemployeeorg/pomar#3; pr3-make-verify-43f3766f428e.log GREEN"
+    commit: 9b2ae0a68e240c957da0ca1646baa518f548ef4e
+    check: "zeroemployeeorg/pomar#3; pr3-make-verify-9b2ae0a68e24.log GREEN (earlier head 43f3766f superseded by §13)"
   - claim: "plan PR 5 (GitHub #4): first boot, vsock-only guest from pinned kernel, vminit and base image"
     state: PR-OPEN-AWAITING-APPROVAL
-    commit: a9683f71ce48829c6399b0549669ff9ccb2ca8ba
-    check: "zeroemployeeorg/pomar#4 (stacked on #3); pr5-make-verify-a9683f71ce48.log GREEN; pr5-first-boot-a9683f71ce48.log exit 0"
+    commit: 36f47e315e04eac54b1ef25a34b11872be47c0b1
+    check: "zeroemployeeorg/pomar#4 (stacked on #3); pr5-make-verify-36f47e315e04.log GREEN; boot evidence at a9683f71 (pr5-first-boot-a9683f71ce48.log), unchanged by §13"
   - claim: "plan PRs 4, 6, 7, 8, 9, 10, 11"
     state: PLANNED
     commit: none
@@ -313,3 +313,29 @@ The stream sent SIGTERM to its own `pomar-host` process. **The failure path work
 **Approvals:** **#3 at `43f3766f`**, then **#4 at `a9683f71`**. Both are filed and **HELD on approval capacity** under R-32c.
 
 **Next without approval:** plan PR 4 (process shape: coordinator, manager, one helper per attempt, ledger reconciliation). It builds on #3's venue and #4's boot, so it stacks on #4.
+
+## 13. Elders' ruling on structural directories (2026-09-23), applied
+
+The ruling is [issuecomment-5803308290](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5803308290). **Structural directories are not ledgered.** Three conditions stand in for that, plus a class on every ledger entry. Each landed as follows.
+
+| Ruling | Where it landed |
+|---|---|
+| **Structure is declared**: one fixed list and one idempotent `init` | `venue.Structure = [downloads, kernels]`; `Venue.Init()`; `pomar venue init`. The smoke steps call `Init()` on every start. |
+| **Structure holds only ledgered objects**: `status` reports **unaccounted** entries; tests fail on them; runtime reports and never deletes | `Venue.Unaccounted()` walks the root without following symlinks. A directory on the way to an open object is not flagged, but its other contents are still checked. `pomar venue status` lists unaccounted entries and **exits 3** when there are any. Tests cover strays at the top, strays inside structure, strays beside an object on its path, the leftover of a torn-down object, a symlink, and that nothing is deleted. |
+| **The root is never torn down by Pomar** | The root is not a valid object path (`.`, `./`, `a/..` refused, and tested). `Teardown` reaches ledgered objects only. |
+| **Object class on every entry**: `attempt` or `cache` | An `Entry.Class` or `Object.Class` field. `Intent()` requires a valid class. `Classify()` assigns one exactly once to an object ledgered before classes existed. `status` shows `UNCLASSIFIED` for such objects. |
+
+- **Naming.** The ruling calls this field "kind", but `Kind` already names the object type in the code (`vm`, `image`, `volume`, `download`, `network`). The lifecycle field is therefore called **`Class`**. The meaning is exactly the ruling's.
+- **`tmp/`.** The ruling's list of structure includes `tmp/`, and it also keeps the `d1fa61ed` fix of ledgering `tmp/`. The stream keeps `tmp/` as a ledgered **cache** object, because it is created for `pomar-host`'s use and not as the shape of the root. Structure is `downloads` and `kernels` only.
+- **`store/containers/`** lies inside the ledgered `store` cache, so it is accounted without being listed as structure.
+
+**Where it landed, and why.** The venue work went into **#3**, which is the venue's own concern and was still unapproved. Its new head is **`9b2ae0a6`**, GREEN (`pr3-make-verify-9b2ae0a68e24.log`). **#4** took it through a **merge commit**, not a rebase, and adapted the smoke code: the tarball and the VM are `attempt`; the kernel, the store and `tmp` are `cache`. Its new head is **`36f47e31`**, GREEN (`pr5-make-verify-36f47e315e04.log`). Both PR descriptions carry an update note. **The heads Rod is asked to approve have changed accordingly.**
+
+**Applied to the real data root** (`structural-dirs-apply-36f47e315e04.log`):
+- **before:** 3 open objects, all `UNCLASSIFIED`, 0 unaccounted;
+- **applied:** `classify` set the kernel, the image store and `tmp` to `cache` (ledger seq 16–18), and `init` ran idempotently;
+- **after:** 3 cache objects, **0 unaccounted**.
+
+**Carried forward:** the deadlock's failure-path evidence (§12.3) goes into the P-C SOW as prior evidence for G2, as the ruling asks. The class field is in place before PR 9 and the §3a.3 test.
+
+**Approvals:** **#3 at `9b2ae0a6`**, then **#4 at `36f47e31`**. Both are HELD on approval capacity under R-32c.
