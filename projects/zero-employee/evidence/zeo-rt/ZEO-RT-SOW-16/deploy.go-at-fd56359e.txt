@@ -1,0 +1,439 @@
+package selfdeploy
+
+import (
+	"context"
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"strconv"
+	"time"
+
+	"github.com/zeroemployeeorg/zero-employee/internal/localci"
+)
+
+// Job is one runtime launchd job the deploy switches.
+type Job struct {
+	Label string `json:"label"`
+	// Plist is the job's installed plist, the file launchd bootstraps.
+	Plist string `json:"plist"`
+	// Kind is "server" (a controller) or "worker".
+	Kind      string `json:"kind"`
+	Heartbeat string `json:"heartbeat"`
+	// Hold is the server's hold file; a hold written after the switch fails
+	// health. Workers leave it empty.
+	Hold string `json:"hold,omitempty"`
+	// Stdout is where the job's progress lines go.
+	Stdout string `json:"stdout"`
+	// Slot is the job's one fixed binary path. Its plist runs it, and a
+	// deploy replaces the bytes, never the path. macOS keys a volume-access
+	// grant by path and signing requirement (ZEO-RT-SOW-13), so a fixed path
+	// plus a stable identity keeps the grant across builds.
+	Slot string `json:"slot"`
+	// WindowSeconds bounds how long health may take to show.
+	WindowSeconds int `json:"window_seconds"`
+}
+
+// Config is the deploy engine's installed configuration.
+type Config struct {
+	Schema    string `json:"schema"`
+	StateRoot string `json:"state_root"`
+	BinRoot   string `json:"bin_root"`
+	// Jobs switch in this order: org worker, org controller, DuckTyper
+	// worker, DuckTyper server (R-31b).
+	Jobs []Job `json:"jobs"`
+	// Trigger, when present, lets `zeo ci deploy watch` build and deploy
+	// deployable commits by itself.
+	Trigger *Trigger `json:"trigger,omitempty"`
+	// Signing is the identity every deployed binary must carry.
+	Signing Signing `json:"signing"`
+}
+
+// Signing pins the code-signing identity of every runtime build
+// (ZEO-RT-SOW-13): the keychain identity codesign signs with, the fixed
+// identifier, and the designated requirement each binary must satisfy.
+type Signing struct {
+	Identity    string `json:"identity"`
+	Identifier  string `json:"identifier"`
+	Requirement string `json:"requirement"`
+}
+
+var requirementPattern = regexp.MustCompile(`^identifier "([A-Za-z0-9.-]+)" and certificate root = H"[0-9a-f]{40}"$`)
+
+func (s Signing) Validate() error {
+	m := requirementPattern.FindStringSubmatch(s.Requirement)
+	if s.Identity == "" || len(s.Identity) > 128 || m == nil || m[1] != s.Identifier {
+		return errors.New("selfdeploy.signing_invalid")
+	}
+	return nil
+}
+
+// Verifier checks that a binary satisfies a designated requirement.
+type Verifier interface {
+	Verify(ctx context.Context, path, requirement string) error
+}
+
+var (
+	shaPattern   = regexp.MustCompile(`^[0-9a-f]{40}$`)
+	digestHex    = regexp.MustCompile(`^[0-9a-f]{64}$`)
+	labelPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$`)
+)
+
+func (c Config) Validate() error {
+	if c.Schema != "zeo.ci-deploy/v1" || !filepath.IsAbs(c.StateRoot) || !filepath.IsAbs(c.BinRoot) || len(c.Jobs) == 0 || len(c.Jobs) > 16 {
+		return errors.New("selfdeploy.config_invalid")
+	}
+	seen, slots := map[string]bool{}, map[string]bool{}
+	for _, j := range c.Jobs {
+		if !labelPattern.MatchString(j.Label) || seen[j.Label] || !filepath.IsAbs(j.Plist) || !filepath.IsAbs(j.Heartbeat) || !filepath.IsAbs(j.Stdout) || (j.Kind != "server" && j.Kind != "worker") || (j.Kind == "server") != (j.Hold != "") || (j.Hold != "" && !filepath.IsAbs(j.Hold)) || j.WindowSeconds < 60 || j.WindowSeconds > 3600 {
+			return errors.New("selfdeploy.config_invalid")
+		}
+		if !filepath.IsAbs(j.Slot) || filepath.Clean(j.Slot) != j.Slot || slots[j.Slot] {
+			return errors.New("selfdeploy.config_invalid")
+		}
+		seen[j.Label], slots[j.Slot] = true, true
+	}
+	if err := c.Signing.Validate(); err != nil {
+		return err
+	}
+	if c.Trigger != nil {
+		return c.Trigger.Validate()
+	}
+	return nil
+}
+
+// Launchd switches a job's plist.
+type Launchd interface {
+	Bootout(ctx context.Context, label string) error
+	Bootstrap(ctx context.Context, plist string) error
+}
+
+// Health reports whether job, running binary, has been healthy since the
+// switch at since. It waits up to the job's window.
+type Health interface {
+	Check(ctx context.Context, job Job, binary string, since time.Time) error
+}
+
+// Engine performs one deploy.
+type Engine struct {
+	Config   Config
+	Launchd  Launchd
+	Health   Health
+	Verifier Verifier
+	Now      func() time.Time
+	Say      func(line string)
+}
+
+// Result summarizes a deploy.
+type Result struct {
+	ID       string   `json:"id"`
+	Commit   string   `json:"commit"`
+	Binary   string   `json:"binary"`
+	SHA256   string   `json:"sha256"`
+	Switched []string `json:"switched"`
+	Skipped  []string `json:"skipped,omitempty"`
+}
+
+var (
+	// ErrFrozen: the operator's freeze file exists (R-31b, R-31e.7).
+	ErrFrozen = errors.New("selfdeploy.frozen")
+	// ErrCommitStopped: this commit already failed twice (R-31b).
+	ErrCommitStopped = errors.New("selfdeploy.commit_stopped")
+)
+
+// FailuresBeforeStop is R-31b's limit: two failed deploys of one commit stop
+// deploys of that commit and notify.
+const FailuresBeforeStop = 2
+
+func (e Engine) say(line string) {
+	if e.Say != nil {
+		e.Say(line)
+	}
+}
+
+func (e Engine) event(kind, subject string, detail map[string]string) error {
+	return localci.AppendEvent(e.Config.StateRoot, localci.Event{At: e.Now().UTC(), Kind: kind, Subject: subject, Detail: detail})
+}
+
+// Deploy installs binary (built from commit, sha256 sum) and switches every
+// configured job to it, one at a time, by replacing the bytes in the job's fixed
+// slot, each gated on health. The first unhealthy job gets its previous bytes
+// back, and the deploy stops.
+func (e Engine) Deploy(ctx context.Context, commit, binary, sum string) (Result, error) {
+	res := Result{Commit: commit, SHA256: sum}
+	if err := e.Config.Validate(); err != nil {
+		return res, err
+	}
+	if !shaPattern.MatchString(commit) || !digestHex.MatchString(sum) {
+		return res, errors.New("selfdeploy.request_invalid")
+	}
+	if _, err := os.Lstat(filepath.Join(e.Config.StateRoot, "FREEZE")); err == nil {
+		_ = e.event("deploy.frozen", commit, nil)
+		return res, ErrFrozen
+	}
+	failures, err := e.failures(commit)
+	if err != nil {
+		return res, err
+	}
+	if failures >= FailuresBeforeStop {
+		return res, ErrCommitStopped
+	}
+	installed, err := e.install(commit, binary, sum)
+	if err != nil {
+		return res, err
+	}
+	res.Binary = installed
+	// A binary without the pinned signature would need a new macOS grant on
+	// its first external-volume read and hang on a prompt (ZEO-RT-SOW-09).
+	if err := e.Verifier.Verify(ctx, installed, e.Config.Signing.Requirement); err != nil {
+		_ = e.event("deploy.signature_refused", commit, map[string]string{"binary": installed, "error": err.Error()})
+		return res, errors.New("selfdeploy.signature_invalid")
+	}
+	res.ID = e.Now().UTC().Format("20060102T150405Z") + "-" + commit[:12]
+	dir := filepath.Join(e.Config.StateRoot, "deploys", res.ID)
+	if err := os.MkdirAll(filepath.Join(dir, "previous"), 0700); err != nil {
+		return res, err
+	}
+	if err := e.event("deploy.started", res.ID, map[string]string{"commit": commit, "binary": installed, "sha256": sum}); err != nil {
+		return res, err
+	}
+	for _, job := range e.Config.Jobs {
+		switched, err := e.switchJob(ctx, dir, res.ID, job, installed, sum)
+		if err != nil {
+			count, cerr := e.recordFailure(commit)
+			detail := map[string]string{"commit": commit, "job": job.Label, "error": err.Error(), "failures_of_commit": strconv.Itoa(count)}
+			_ = e.event("deploy.failed", res.ID, detail)
+			if count >= FailuresBeforeStop {
+				_ = e.notify("deploy_failed_twice", commit, detail)
+			}
+			return res, errors.Join(err, cerr)
+		}
+		if switched {
+			res.Switched = append(res.Switched, job.Label)
+		} else {
+			res.Skipped = append(res.Skipped, job.Label)
+		}
+	}
+	b, _ := json.Marshal(res)
+	if err := os.WriteFile(filepath.Join(dir, "result.json"), b, 0600); err != nil {
+		return res, err
+	}
+	return res, e.event("deploy.completed", res.ID, map[string]string{"commit": commit, "sha256": sum, "switched": strconv.Itoa(len(res.Switched))})
+}
+
+// switchJob moves one job to binary by replacing the bytes in its fixed slot
+// (ZEO-RT-SOW-13): the path, and so the plist, never change. It returns false
+// when the slot already holds the binary. On an unhealthy switch it restores
+// the previous bytes and returns the cause.
+func (e Engine) switchJob(ctx context.Context, dir, id string, job Job, binary, sum string) (bool, error) {
+	plistBytes, err := os.ReadFile(job.Plist)
+	if err != nil {
+		return false, err
+	}
+	live, err := ParsePlist(plistBytes)
+	if err != nil {
+		return false, err
+	}
+	if ProgramOf(live) != job.Slot {
+		return false, errors.New("selfdeploy.job_not_on_slot")
+	}
+	current, err := fileDigest(job.Slot)
+	if err != nil {
+		return false, errors.New("selfdeploy.slot_unreadable")
+	}
+	if current == sum {
+		return false, e.event("deploy.job_current", id, map[string]string{"job": job.Label})
+	}
+	previous := filepath.Join(dir, "previous", job.Label+".bin")
+	if err := copyFile(job.Slot, previous, current); err != nil {
+		return false, err
+	}
+	_ = e.event("deploy.switching", id, map[string]string{"job": job.Label, "slot": job.Slot, "previous_sha256": current, "next_sha256": sum, "plist_sha256": digestOf(plistBytes)})
+	e.say("zeo-ci DEPLOY switching job=" + job.Label + " slot=" + job.Slot + " sha256=" + sum[:12])
+	since := e.Now().UTC()
+	if err := e.swap(ctx, job, plistBytes, binary, sum); err != nil {
+		return false, e.rollback(ctx, id, job, plistBytes, previous, current, err)
+	}
+	if err := e.Health.Check(ctx, job, job.Slot, since); err != nil {
+		return false, e.rollback(ctx, id, job, plistBytes, previous, current, err)
+	}
+	return true, e.event("deploy.job_healthy", id, map[string]string{"job": job.Label, "sha256": sum})
+}
+
+// swap boots the job out, atomically replaces the slot's bytes with src
+// (digest sum), and boots the job back in from its unchanged plist.
+func (e Engine) swap(ctx context.Context, job Job, plist []byte, src, sum string) error {
+	if err := e.Launchd.Bootout(ctx, job.Label); err != nil {
+		return err
+	}
+	tmp := job.Slot + ".deploy"
+	os.Remove(tmp)
+	if err := copyFile(src, tmp, sum); err != nil {
+		return err
+	}
+	if err := os.Rename(tmp, job.Slot); err != nil {
+		return err
+	}
+	if got, err := os.ReadFile(job.Plist); err != nil || digestOf(got) != digestOf(plist) {
+		return errors.New("selfdeploy.plist_changed")
+	}
+	return e.Launchd.Bootstrap(ctx, job.Plist)
+}
+
+// copyFile copies src to a new file dst (mode 0700) and proves its digest.
+func copyFile(src, dst, sum string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	out, err := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0700)
+	if err != nil {
+		return err
+	}
+	if _, err := io.Copy(out, in); err != nil {
+		out.Close()
+		return err
+	}
+	if err := out.Sync(); err != nil {
+		out.Close()
+		return err
+	}
+	if err := out.Close(); err != nil {
+		return err
+	}
+	if got, err := fileDigest(dst); err != nil || got != sum {
+		return errors.New("selfdeploy.copy_digest_mismatch")
+	}
+	return nil
+}
+
+// rollback puts the previous bytes back into the slot, confirms the job is
+// healthy again and records the outcome. It returns the original cause.
+func (e Engine) rollback(ctx context.Context, id string, job Job, plist []byte, previous, previousSum string, cause error) error {
+	e.say("zeo-ci DEPLOY rollback job=" + job.Label + " cause=" + cause.Error())
+	since := e.Now().UTC()
+	program := job.Slot
+	if err := e.swap(ctx, job, plist, previous, previousSum); err != nil {
+		detail := map[string]string{"job": job.Label, "cause": cause.Error(), "error": err.Error()}
+		_ = e.event("deploy.rollback_failed", id, detail)
+		// R-31 amendment 1: a rollback that does not restore health notifies at once.
+		_ = e.notify("rollback_unhealthy", job.Label, detail)
+		return errors.Join(cause, err)
+	}
+	if err := e.Health.Check(ctx, job, program, since); err != nil {
+		detail := map[string]string{"job": job.Label, "cause": cause.Error(), "error": err.Error()}
+		_ = e.event("deploy.rollback_unhealthy", id, detail)
+		_ = e.notify("rollback_unhealthy", job.Label, detail)
+		return errors.Join(cause, err)
+	}
+	_ = e.event("deploy.rolled_back", id, map[string]string{"job": job.Label, "cause": cause.Error(), "program": program})
+	return cause
+}
+
+// install copies binary to a new versioned path, never overwriting one, and
+// verifies its digest. A retry of the same commit and digest reuses it.
+func (e Engine) install(commit, binary, sum string) (string, error) {
+	if got, err := fileDigest(binary); err != nil || got != sum {
+		return "", errors.New("selfdeploy.binary_digest_mismatch")
+	}
+	dir := filepath.Join(e.Config.BinRoot, "zeo-"+commit[:12]+"-"+sum[:12])
+	dest := filepath.Join(dir, "zeo-darwin-arm64")
+	if got, err := fileDigest(dest); err == nil {
+		if got != sum {
+			return "", errors.New("selfdeploy.installed_binary_mismatch")
+		}
+		return dest, nil
+	}
+	if err := os.MkdirAll(dir, 0700); err != nil {
+		return "", err
+	}
+	src, err := os.Open(binary)
+	if err != nil {
+		return "", err
+	}
+	defer src.Close()
+	out, err := os.OpenFile(dest, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0700)
+	if err != nil {
+		return "", err
+	}
+	if _, err := io.Copy(out, src); err != nil {
+		out.Close()
+		return "", err
+	}
+	if err := out.Close(); err != nil {
+		return "", err
+	}
+	if got, err := fileDigest(dest); err != nil || got != sum {
+		return "", errors.New("selfdeploy.installed_binary_mismatch")
+	}
+	return dest, e.event("deploy.binary_installed", commit, map[string]string{"path": dest, "sha256": sum})
+}
+
+func (e Engine) failuresPath(commit string) string {
+	return filepath.Join(e.Config.StateRoot, "failed", commit+".json")
+}
+
+func (e Engine) failures(commit string) (int, error) {
+	b, err := os.ReadFile(e.failuresPath(commit))
+	if errors.Is(err, os.ErrNotExist) {
+		return 0, nil
+	}
+	if err != nil {
+		return 0, err
+	}
+	var v struct {
+		Failures int `json:"failures"`
+	}
+	if err := json.Unmarshal(b, &v); err != nil {
+		return 0, err
+	}
+	return v.Failures, nil
+}
+
+func (e Engine) recordFailure(commit string) (int, error) {
+	n, err := e.failures(commit)
+	if err != nil {
+		return n, err
+	}
+	n++
+	if err := os.MkdirAll(filepath.Dir(e.failuresPath(commit)), 0700); err != nil {
+		return n, err
+	}
+	b, _ := json.Marshal(map[string]int{"failures": n})
+	return n, os.WriteFile(e.failuresPath(commit), b, 0600)
+}
+
+// notify writes one notification record and a NOTIFY line (R-31d).
+func (e Engine) notify(kind, subject string, detail map[string]string) error {
+	path := filepath.Join(e.Config.StateRoot, "notifications", strconv.FormatInt(e.Now().UnixNano(), 10)+"-"+kind+".json")
+	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
+		return err
+	}
+	b, _ := json.Marshal(map[string]any{"kind": kind, "subject": subject, "detail": detail, "at": e.Now().UTC()})
+	e.say(fmt.Sprintf("zeo-ci NOTIFY kind=%s subject=%s", kind, subject))
+	return os.WriteFile(path, b, 0600)
+}
+
+func digestOf(b []byte) string {
+	s := sha256.Sum256(b)
+	return hex.EncodeToString(s[:])
+}
+
+func fileDigest(path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
+	}
+	defer f.Close()
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		return "", err
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
