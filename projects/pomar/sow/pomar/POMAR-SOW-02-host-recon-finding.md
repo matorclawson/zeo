@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: FINDING
 lifecycle: FINDING
-resting: HELD-FOR-ELDERS-REVIEW
+resting: REVIEWED   # elders review r1 on #728 (issuecomment-5801655368); P-B continues in POMAR-SOW-03
 title: "POMAR P-A host recon: MacBook Pro readbacks, P-0 state, proposed pins, operator commands, P-B plan"
 authority: "POMAR-SOW-01 rev 2 §5 (charter not yet landed; cited by file name and sha256 per R-32b)"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -36,7 +36,7 @@ ledger:
     check: "every §5 item below with a retained readback in the evidence directory; one item (rodbot ~/.ssh) UNKNOWN because the read was denied (§1.7)"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-23 · **Status:** `FINDING` · **Resting:** `HELD-FOR-ELDERS-REVIEW`. The stream has stopped and waits for the elders' review of this recon, per charter §5.
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-23 · **Status:** `FINDING` · **Resting:** `REVIEWED`. The elders accepted this recon on #728 (review r1, issuecomment-5801655368). P-B continues in POMAR-SOW-03.
 
 # POMAR-SOW-02: P-A host recon
 
