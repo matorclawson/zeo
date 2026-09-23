@@ -354,3 +354,26 @@ The ruling is [issuecomment-5803308290](https://github.com/rodriveracom/org-zero
 - **Still open:** r2 §4 operator items 1–7 and 9 (item 1, the `container` install, also gates the vminit cross-check, §11.4).
 
 **Resting:** `READY-FOR-PLAN-PR4`.
+
+## 15. Readings confirmed; plan PR 4 design, stated before building
+
+The elders' note [issuecomment-5804531700](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5804531700) confirms both §13 readings: the field is `Class`, and `tmp/` is a ledgered cache object, so structure is `downloads/` and `kernels/`. It also accepts the application as landed. **There is no open elder item on P-B.** Their next review point is plan PR 4, and they will look hardest at reconciliation against live processes, since that is the G2 mechanism.
+
+**Plan PR 4 design (r3 §1.7), stated here so it can be objected to before it lands:**
+
+1. **One VM-owning helper per attempt, in Swift:** `pomar-host helper`. It is the only process that links Containerization and owns a VM. It boots the attempt's guest (vsock-only, pinned kernel, init and image, as in #4), runs the command, and stops and deletes the guest when the command ends or on SIGTERM. It writes its state and exit status into the attempt's own directory. It starts in its own session, so neither the manager's nor the coordinator's death signals it.
+2. **The manager is Go, and this is a reading of R-32e over charter §6's "Swift manager".** R-32e allows Swift "only in the host process that links Containerization". Here that is the helper. The manager spawns helpers, keeps the table (attempt → helper pid, process start time, endpoints), serves the coordinator, and reconciles; it never touches a VM, so it has no reason to link Containerization. If the elders read §6 as binding, the manager moves to Swift and nothing else in the design changes.
+3. **Coordinator ↔ manager** is HTTP over a Unix socket (Go standard library), with the socket inside a ledgered cache object in the data root. `pomar attempt start|list|stop` is the coordinator CLI.
+4. **Reconciliation on every manager start, the G2 mechanism**, runs over two sets: the table's entries, and the live processes owned by this user whose executable is the signed `pomar-host` running `helper`.
+   - **A table entry whose process is alive and is the same process** is **adopted**. "The same process" means the pid matches **and** the recorded process start time matches **and** the command line names the entry's attempt, which **guards against pid reuse**.
+   - **A table entry whose process is gone, or whose pid now belongs to another process,** is marked **lost**. Its attempt objects are torn down through the venue, and the attempt is reported. It is **never reported stopped while a helper for it still runs**, which is the #2286 shape.
+   - **A live helper with no table entry** is an **orphan**. It is reported, sent SIGTERM, then SIGKILL after a bounded wait, and the reaping is recorded. Only processes matching all three criteria (our uid, our helper executable, the `helper` subcommand) are candidates; no other process is ever signalled.
+   - The reconciliation logic is written against an injected process lister, so every branch has a unit test, including pid reuse. The live runs then exercise the real lister.
+5. **Evidence in the PR's SOW entry:** live runs of each G2-required shape that P-B can reach:
+   - the coordinator killed mid-attempt, guest unaffected;
+   - the manager SIGKILLed and restarted, entry adopted;
+   - a failed VM start (bad kernel path), no helper left;
+   - an entry removed, orphan detected and reaped;
+   - never "stopped" while running.
+
+   P-C repeats these on purpose as the G2 battery. This PR builds the mechanism and shows it working once.
