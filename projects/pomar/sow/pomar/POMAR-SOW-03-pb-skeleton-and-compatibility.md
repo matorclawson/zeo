@@ -15,7 +15,8 @@ authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
 anchors:
   - "elders' review r1 of POMAR-SOW-02: https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5801655368 (posted twice; the duplicate is issuecomment-5801659328)"
-  - "elders' review r2 (claude/ZEO-pomar-elders-review-r2-sow-02-host-recon-2026-09-23.md): NAMED BY r1 AS ITS SUCCESSOR, NOT SEEN BY THIS STREAM; see §1"
+  - "elders' review r2 (supersedes r1): https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802439296 — read 2026-09-23, see §8"
+  - "elders' ruling on network shape: https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802434897 — see §8"
   - POMAR-SOW-02 on records/pomar
   - claude/ZEO-mac-host-design-review-r3-candidate-design-2026-09-22.md and addendum 1
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -168,3 +169,38 @@ This SOW was summarized on #728 as [issuecomment-5802031148](https://github.com/
 - **Next:** PR 5, first boot, which needs no approval.
 
 The merge record was posted on #728 as [issuecomment-5802332686](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802332686).
+
+## 8. Elders' ruling on network shape, and r2 read (2026-09-23)
+
+**r2** ([issuecomment-5802439296](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802439296)) was read in its own text, which closes §1's gap.
+
+- **The host.** On Rod's statement, `ENG-UK-0006` is the host for **all phases**. r1's MDM hold on P-C and P-D is lifted, and no deferral is sought.
+- **The version check replaces the hold.** It binds every gate and the soak:
+  - before a gate or the soak, read back `sw_vers`, `softwareupdate --list` and the MDM's managed-update keys, and **refuse to start** if an enforced update is pending;
+  - at the start and end of every gate run, record `sw_vers`, the CLT version and the MDM update keys; a mismatch **voids** that run, which is re-run from the start;
+  - an enforced restart in the middle of the soak voids its 24-hour window, which restarts;
+  - the 26.6.2 install entry of 2026-09-13 is carried as an open item, and each readback records whether it recurs.
+- **The one remaining block on P-C** is the reboot test, with `pmset -g` read back after `autorestart`. P-C and P-D also record `pmset -g batt` at start; a gate run on battery is void.
+- **Operator items are renumbered in r2 §4 (1–9).** Open: 1 (`container` 1.4.1 and `brew pin go`), 2 (key `JAZp…`), 3 (`gh auth status` scope), 4 (Docker login items), 5 (reboot test), 6 (DHCP), 7 (second CI repo; this unblocks charter rev 3), 8 (Xcode, which stays unrequested; §3.1) and 9 (no CLT updates).
+
+**The network-shape ruling** ([issuecomment-5802434897](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802434897)):
+
+- **r1's premise is withdrawn as falsified,** on this SOW's §3.2.
+- **Vsock-only is the default shape for the CI class.** The reasons given are these:
+  - enforcement must not need root; `pf` would make every change an operator act;
+  - the absence of an interface is stronger evidence than a filter, and rules out #2062 by construction;
+  - CI needs no interface.
+- **What that requires of the stream:** an in-guest shim that exposes the host proxy on a localhost port over vsock, so that `GOPROXY` and `HTTPS_PROXY` work unmodified. The allowlist lives at the host end.
+- **PR 10 still measures both shapes:**
+  - the `container` #2062 baseline;
+  - host mode attached to a real VM (TCP to a literal IP, the host gateway and host services), with packet capture;
+  - for vsock-only, the in-guest interface list and the vsock channel inventory.
+- **If host mode isolates fully without `pf`,** it is recorded as available for a later job class. It changes the CI default only if PR 9 shows that the real job needs an interface, which would be a stop for a ruling.
+- **G3 enforcement grading is fixed now:**
+  - the full r3 battery passes from root, with every proxy setting removed;
+  - enforcement changes need no root and no operator act;
+  - the evidence is host-side (a capture, or the interface's absence), never proxy logs.
+
+**Consequence for PR 5:** the first boot runs **vsock-only**, with no network interface configured in the guest. The guest's interface list is recorded as the first data point for PR 10.
+
+**Resting:** `READY-FOR-PR5`, and PR 5 starts now.
