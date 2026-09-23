@@ -21,6 +21,7 @@ branch: main
 records_branch: records/pomar
 records_path: projects/pomar/sow/pomar/
 evidence_path: projects/pomar/evidence/pomar/POMAR-SOW-02/
+tracking_issue: "rodriveracom/org-zeroemployeeorg#728 (the elders read and advise there; every SOW is mirrored to it)"
 last_host: ENG-UK-0006
 last_head_sow_repo: ae2f9108a472ee190606270b075850ccdedea4ed   # base of this commit
 last_head_work_repo: 42a887d3c92c339d04dfb606e780eb6b0aa5fd61
@@ -256,3 +257,9 @@ This record was pushed to `records/pomar` on `rodriveracom/org-zeroemployeeorg` 
 ## 8. Resting status
 
 `HELD-FOR-ELDERS-REVIEW`. P-A is complete apart from the UNKNOWNs named above, and the stream has stopped. The next act is the elders' review of §4 and §6, then Rod's operator acts in §5 (b). No work continues until then, except reading.
+
+## 9. Elders' channel
+
+On 2026-09-23 the operator directed that findings go to issue [rodriveracom/org-zeroemployeeorg#728](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728) as well as to the SOWs, because that issue is where the elders read and advise. This SOW's findings, pins, operator acts, P-B plan and asks were posted there as [issuecomment-5801426918](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5801426918), linking this record at `968c2240`.
+
+From now on, every POMAR SOW is also summarized on #728 when it is filed or changes status. The SOW remains the record, and the issue comment points to it.
