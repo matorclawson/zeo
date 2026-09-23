@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #5 (plan PR 4) awaits approval; HELD on approval capacity, R-32c
+resting: READY-FOR-PLAN-PR6   # #5 merged 2026-09-23; next work needs no approval
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -26,7 +26,7 @@ records_branch: records/pomar
 evidence_path: projects/pomar/evidence/pomar/POMAR-SOW-03/
 tracking_issue: "rodriveracom/org-zeroemployeeorg#728"
 last_host: ENG-UK-0006
-last_head_work_repo: "main @ 71f823f32da96d06634e8dedb1aa6e1b99a6aa94 (merge of #4); feature branches deleted"
+last_head_work_repo: "main @ 6fa4432ae880e55e28a3f4439f7f2742f8776aa7 (merge of #5); feature branches deleted"
 pins:                                       # elders' review r1 §2.1; repeated in every gate SOW
   macos: "26.4 (25E246) — P-B baseline, a record not a freeze"
   swift: "Apple Swift 6.2.1 (swiftlang-6.2.1.4.8), Command Line Tools package 26.1.0.0.1.1761104275; no Xcode"
@@ -456,3 +456,17 @@ The ruling is [issuecomment-5804791652](https://github.com/rodriveracom/org-zero
 ## 18. #5's approval: not yet recorded on GitHub
 
 Rod wrote in the session that the PR is approved. GitHub shows **no review on #5**: `reviewDecision=REVIEW_REQUIRED` at head `1e47cd74`, and the reviews list is empty. #1–#4 were each approved by a GitHub review at the exact head, and the merge rule rests on that. The stream **has not merged #5**, and has asked Rod either to submit the review on GitHub at `1e47cd74` or to confirm that head explicitly.
+
+
+## 19. #5 merged (2026-09-23)
+
+| GitHub PR | Plan PR | Approved head (= gated head) | Approved by | Merged | Merge commit |
+|---|---|---|---|---|---|
+| [#5](https://github.com/zeroemployeeorg/pomar/pull/5) | 4, process shape | `1e47cd74` | rodriveracom (APPROVED review, 23:46:13Z) | 23:46:20Z | `6fa4432a` |
+
+- **§18 is closed.** The GitHub review now exists at the exact head. Rod merged #5 and deleted the branch, and the local branch was deleted after the fast-forward.
+- **Post-merge:** `make verify` on `main` @ `6fa4432a` is GREEN, with hygiene at 35 files and 0 findings. `pomar venue status` shows 4 cache objects and 0 unaccounted (`main-make-verify-6fa4432ae880.log`).
+- R-32c: POMAR has no PR waiting on Rod.
+- **Plan PRs merged: 1, 2, 3, 4, 5.** Remaining, in ruled order: **6** (host-side source mirror, attempts pinned to a commit SHA), then 7, 8, 9, 10, 11.
+
+**Resting:** `READY-FOR-PLAN-PR6`.
