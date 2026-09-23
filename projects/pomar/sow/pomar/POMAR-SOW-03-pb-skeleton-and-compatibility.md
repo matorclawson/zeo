@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #3 @ 9b2ae0a6 and #4 @ 36f47e31 await approval; HELD on approval capacity, R-32c
+resting: READY-FOR-PLAN-PR4   # #3 and #4 merged 2026-09-23; next work needs no approval
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -26,7 +26,7 @@ records_branch: records/pomar
 evidence_path: projects/pomar/evidence/pomar/POMAR-SOW-03/
 tracking_issue: "rodriveracom/org-zeroemployeeorg#728"
 last_host: ENG-UK-0006
-last_head_work_repo: "main @ 9bff8a75f9e050298d6c4aaf11b730da89f15f50 (merge of #2); feature branches deleted"
+last_head_work_repo: "main @ 71f823f32da96d06634e8dedb1aa6e1b99a6aa94 (merge of #4); feature branches deleted"
 pins:                                       # elders' review r1 §2.1; repeated in every gate SOW
   macos: "26.4 (25E246) — P-B baseline, a record not a freeze"
   swift: "Apple Swift 6.2.1 (swiftlang-6.2.1.4.8), Command Line Tools package 26.1.0.0.1.1761104275; no Xcode"
@@ -46,12 +46,12 @@ ledger:
     commit: "head e8d5957fd52d92aef6aad10b9d68f1f6535fa549; merge 9bff8a75f9e050298d6c4aaf11b730da89f15f50"
     check: "zeroemployeeorg/pomar#2 (stacked on #1); pr2-make-verify-e8d5957fd52d.log GREEN; pr2-vmnet-probe-at-head-e8d5957fd52d.txt"
   - claim: "PR 3: data root and cleanup ledger (internal/venue, pomar venue status)"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: 9b2ae0a68e240c957da0ca1646baa518f548ef4e
+    state: MERGED
+    commit: "head 9b2ae0a68e240c957da0ca1646baa518f548ef4e; merge fbc1e9ccee89a85cc84597678994f5427ceff1a5"
     check: "zeroemployeeorg/pomar#3; pr3-make-verify-9b2ae0a68e24.log GREEN (earlier head 43f3766f superseded by §13)"
   - claim: "plan PR 5 (GitHub #4): first boot, vsock-only guest from pinned kernel, vminit and base image"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: 36f47e315e04eac54b1ef25a34b11872be47c0b1
+    state: MERGED
+    commit: "head 36f47e315e04eac54b1ef25a34b11872be47c0b1; merge 71f823f32da96d06634e8dedb1aa6e1b99a6aa94"
     check: "zeroemployeeorg/pomar#4 (stacked on #3); pr5-make-verify-36f47e315e04.log GREEN; boot evidence at a9683f71 (pr5-first-boot-a9683f71ce48.log), unchanged by §13"
   - claim: "plan PRs 4, 6, 7, 8, 9, 10, 11"
     state: PLANNED
@@ -339,3 +339,18 @@ The ruling is [issuecomment-5803308290](https://github.com/rodriveracom/org-zero
 **Carried forward:** the deadlock's failure-path evidence (§12.3) goes into the P-C SOW as prior evidence for G2, as the ruling asks. The class field is in place before PR 9 and the §3a.3 test.
 
 **Approvals:** **#3 at `9b2ae0a6`**, then **#4 at `36f47e31`**. Both are HELD on approval capacity under R-32c.
+
+## 14. #3 and #4 merged (2026-09-23)
+
+| GitHub PR | Plan PR | Approved head (= gated head) | Approved by | Merged | Merge commit |
+|---|---|---|---|---|---|
+| [#3](https://github.com/zeroemployeeorg/pomar/pull/3) | 3, venue and ledger | `9b2ae0a6` | rodriveracom (APPROVED) | 22:47:19Z | `fbc1e9cc` |
+| [#4](https://github.com/zeroemployeeorg/pomar/pull/4) | 5, first boot | `36f47e31` | rodriveracom (APPROVED) | 22:49:06Z | `71f823f3` |
+
+- Rod merged both PRs and deleted the branches. The local branches were deleted after the fast-forward.
+- **Post-merge:** `make verify` on `main` @ `71f823f3` is GREEN, with hygiene at 27 files and 0 findings. `pomar venue status` on the data root shows 3 cache objects and **0 unaccounted** (`main-make-verify-71f823f32da9.log`).
+- R-32c: POMAR has no PR waiting on Rod.
+- **Plan PRs merged: 1, 2, 3, 5.** Remaining, in ruled order: **4** (process shape), then 6, 7, 8, 9, 10, 11.
+- **Still open:** r2 §4 operator items 1–7 and 9 (item 1, the `container` install, also gates the vminit cross-check, §11.4).
+
+**Resting:** `READY-FOR-PLAN-PR4`.
