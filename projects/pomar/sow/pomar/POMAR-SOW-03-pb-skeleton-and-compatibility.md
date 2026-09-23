@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # PR 3 awaits approval (HELD on approval capacity, R-32c); PR 5 awaits the elders' init-image ruling (§9)
+resting: HELD   # #3 (plan PR 3) and #4 (plan PR 5) await approval; HELD on approval capacity, R-32c
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -33,8 +33,9 @@ pins:                                       # elders' review r1 §2.1; repeated 
   go: "go1.27.0 darwin/arm64 (GOTOOLCHAIN=local in make verify)"
   containerization: "0.45.0 @ 9eacc197d7c3663eb29cbab6d51244ede6d1cd7d, exact:, graph of 29 packages in host/Package.resolved"
   container_cli: "1.4.1 @ 9a8917ca2da5cd6ba059b9ba5ca5a74892e9bb7d — instrument only; NOT YET INSTALLED (operator item 2)"
-  kernel: "Kata 3.32.0 kata-static-3.32.0-arm64.tar.zst, vmlinux-6.18.35-197-debug as container 1.4.1 ships it; sha256 recorded before use (PR 5)"
-  base_image: "docker.io/library/golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452; arm64 child digest at first pull (PR 5)"
+  kernel: "Kata 3.32.0 kata-static-3.32.0-arm64.tar.zst (sha256 8736c054d9223974735394f822000823baef509e1c33405ec798240fa9b6e4b5, 696573576 bytes) -> vmlinux-6.18.35-197-debug sha256 fb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d — guest trust root"
+  base_image: "docker.io/library/golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452; arm64 manifest sha256:4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724"
+  vminit: "ghcr.io/apple/containerization/vminit:0.45.0@sha256:aa6ab59d0938f7fadb54ac27e80959bdd2f1dafa8050011086d5f8ab1350fd6c; arm64 manifest sha256:1fd7044462959fdb8851ceff94c172bb46f0e1635319f805e1ef9d8b1fe8bd73 — PAIRED with containerization 0.45.0; guest trust root"
 ledger:
   - claim: "PR 1: Go skeleton, make verify, public hygiene gate, NOTICE, DCO"
     state: MERGED
@@ -48,7 +49,11 @@ ledger:
     state: PR-OPEN-AWAITING-APPROVAL
     commit: 43f3766f428edc44e600f8941b82a4d914d61586
     check: "zeroemployeeorg/pomar#3; pr3-make-verify-43f3766f428e.log GREEN"
-  - claim: "PR 5 (waits on the init-image ruling, §9), then 4, 6, 7, 8, 9, 10, 11"
+  - claim: "plan PR 5 (GitHub #4): first boot, vsock-only guest from pinned kernel, vminit and base image"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: a9683f71ce48829c6399b0549669ff9ccb2ca8ba
+    check: "zeroemployeeorg/pomar#4 (stacked on #3); pr5-make-verify-a9683f71ce48.log GREEN; pr5-first-boot-a9683f71ce48.log exit 0"
+  - claim: "plan PRs 4, 6, 7, 8, 9, 10, 11"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
@@ -250,3 +255,61 @@ Nothing has been downloaded yet.
 - PR 3 waits for approval;
 - PR 5 waits for the init-image ruling (§9);
 - PR 4 (process shape) needs PR 2's host and PR 3's ledger on `main`, so it follows the PR 3 merge.
+
+## 11. Elders' ruling on the init image (2026-09-23), applied
+
+The ruling is [issuecomment-5802656133](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802656133): **option A is approved, and B is rejected for this charter.** Its conditions, and how each is met:
+
+1. **Pairing rule.** `vminit` is versioned with Containerization and moves only with it, to the matching tag. The pins table lists the pair, and `internal/smoke/pins.go` says so.
+2. **The tag never floats.** Before booting, `pomar smoke boot` asks each registry which digest the tag points at, and fails unless it is the pinned one (`CheckPinned`, tested against a fake registry for both the match and a moved tag). The pull itself goes by digest reference (`repo@sha256:…`), and `pomar-host` fails if the pulled digest differs from the pin.
+3. **The guest's trust roots.** The **kernel** and **`vminit`** are recorded as the guest's trust roots: the kernel runs the guest, and `vminitd` is PID 1 with the vsock channel to the host. That is why both are held to digest pins from their publishers (Kata's release, and Apple's registry), more strictly than a base image.
+4. **Cross-check at install. OPEN.** When `container` 1.4.1 is installed (operator item 1), the stream reads back which `vminit` digest it pulls and records whether it matches.
+
+## 12. Plan PR 5, first boot — [zeroemployeeorg/pomar#4](https://github.com/zeroemployeeorg/pomar/pull/4), stacked on #3
+
+**Numbering:** GitHub numbers PRs in order of opening. Plan PR 3 is **#3**, and plan PR 5 is **#4**. From here, this SOW names each by both.
+
+**Branch and head:** `pb-05-first-boot` @ `a9683f71`, based on `pb-03-venue-ledger` @ `43f3766f`. `make verify` is GREEN, with hygiene at 27 files and 0 findings (`pr5-make-verify-a9683f71ce48.log`).
+
+### 12.1 Kernel fetch (`pr5-fetch-kernel-63edfe47d6ee.log`, at `63edfe47`)
+
+- The tarball `kata-static-3.32.0-arm64.tar.zst` is **696,573,576 bytes, sha256 `8736c054d9223974735394f822000823baef509e1c33405ec798240fa9b6e4b5`**. It downloaded in 74 s.
+- The extracted `vmlinux-6.18.35-197-debug` is **30,423,552 bytes, sha256 `fb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d`**. That is now the kernel pin, and `boot` refuses any other.
+- The tarball was **torn down** after extraction (ledger seq 5).
+- **Extraction used ContainerizationArchive**, which is already in the pinned graph. The host's `bsdtar` 3.5.3 lacks zstd, and Homebrew's `zstd` was not used.
+
+### 12.2 A ledger-order violation, found and fixed
+
+At `63edfe47`, `fetch-kernel` created `<root>/tmp` (`pomar-host`'s `TMPDIR`) **before** writing its ledger intent. The directory was empty afterwards, because the decompressor cleaned up. The next run ledgered it (seq 8-9), but it had existed without an intent from 20:53 to 20:55Z. That breaks the intent-first rule for about two minutes, for one empty directory.
+
+`92b…` fixes it: every use of the temp directory goes through `ensureCache`, which ledgers before creating, and a test covers it. The parent directories `downloads/`, `kernels/` and `store/containers/` are structure holding ledgered objects. They are created unledgered, and that is recorded here as a known gap for the elders to rule on if they want it closed.
+
+### 12.3 A deadlock, found and fixed (`smoke-001`)
+
+At `92b…`, `pomar-host boot-smoke` blocked its main thread on a semaphore while the task doing the work was queued on the main actor (Swift 6 top-level code is main-actor isolated). **Nothing ever ran.** The store stayed at 0 bytes for about 10 minutes, and a stack sample showed only the main thread, waiting (`pr5-first-boot-deadlock-sample.txt`).
+
+The stream sent SIGTERM to its own `pomar-host` process. **The failure path worked:** the ledger recorded `failed` (seq 11) and then `removed` (seq 12) for `smoke-001`. No container directory or VM process remained (`pr5-first-boot-92b….log`, the tail). `a9683f71` fixes it with top-level `await`.
+
+### 12.4 The boot (`smoke-002`, `pr5-first-boot-a9683f71ce48.log`, exit 0)
+
+| Item | Value |
+|---|---|
+| host and versions | macOS 26.4 (25E246); `pomar-host` ad-hoc signed with only `com.apple.security.virtualization`; run as `rodbot` (non-admin) |
+| pins checked | kernel sha256 matches; `vminit:0.45.0` and `golang:1.27.0-bookworm` tags still point at their pinned digests; pulled digests equal the pins |
+| arm64 manifests (now pinned) | image `sha256:4220c5d8…0be724`; vminit `sha256:1fd70444…8bd73` |
+| network | `ContainerManager(network: nil)`, `create(networking: false)`, 0 interfaces configured. **Inside the guest, `/sys/class/net` lists only `lo`, and `/proc/net/dev` shows only `lo`.** This is PR 10's first vsock-only data point. |
+| guest | `Linux smoke-002 6.18.35 #1 SMP … aarch64 GNU/Linux`, 2 vCPU, 1 GiB, 2 GiB rootfs |
+| **time from VM create/start to first command output** | **298 ms** (whole command run: 300 ms) |
+| cold image pull (vminit + golang) | 182.9 s |
+| cold rootfs unpack (2 GiB ext4) | 131.4 s |
+| total | 314.7 s, dominated by the cold pull and unpack; warm runs come with PR 7/8 |
+| teardown | the ledger shows the VM `created` then `removed`; `store/containers/` is empty; **no `Virtualization.VirtualMachine` process remains**; the host's `ifconfig -l` is identical before and after |
+| left in place, ledgered and open | `kernels/…` (29 MB), `store` (1.8 GB image cache), `tmp` (0 B). These are the host-side caches the ruling asks for. |
+
+**What this establishes for the plan:** ad-hoc signing with only the virtualization entitlement **boots a VM** on this host. That was the high-uncertainty item the elders moved PR 5 forward to test (r2 §2.3), and it is now answered with evidence. A vsock-only guest has no interface but loopback.
+
+**Not yet shown:** a command talking to the host over vsock (the proxy shim, later), warm-path timings (PR 7/8), and `zero-employee`'s job (PR 9).
+
+**Approvals:** **#3 at `43f3766f`**, then **#4 at `a9683f71`**. Both are filed and **HELD on approval capacity** under R-32c.
+
+**Next without approval:** plan PR 4 (process shape: coordinator, manager, one helper per attempt, ledger reconciliation). It builds on #3's venue and #4's boot, so it stacks on #4.
