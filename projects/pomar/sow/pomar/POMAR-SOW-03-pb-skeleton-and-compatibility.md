@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: READY-FOR-PR5   # PR 1 and PR 2 merged 2026-09-23; next work needs no approval
+resting: HELD   # PR 3 awaits approval (HELD on approval capacity, R-32c); PR 5 awaits the elders' init-image ruling (§9)
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -44,7 +44,11 @@ ledger:
     state: MERGED
     commit: "head e8d5957fd52d92aef6aad10b9d68f1f6535fa549; merge 9bff8a75f9e050298d6c4aaf11b730da89f15f50"
     check: "zeroemployeeorg/pomar#2 (stacked on #1); pr2-make-verify-e8d5957fd52d.log GREEN; pr2-vmnet-probe-at-head-e8d5957fd52d.txt"
-  - claim: "PRs 5, 3, 4, 6, 7, 8, 9, 10, 11 (in the ruled order)"
+  - claim: "PR 3: data root and cleanup ledger (internal/venue, pomar venue status)"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: 43f3766f428edc44e600f8941b82a4d914d61586
+    check: "zeroemployeeorg/pomar#3; pr3-make-verify-43f3766f428e.log GREEN"
+  - claim: "PR 5 (waits on the init-image ruling, §9), then 4, 6, 7, 8, 9, 10, 11"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
@@ -222,3 +226,27 @@ The artifact is not among the approved pins. Charter §3 sends every OCI image t
 - this is a reorder forced by a pending ruling, 1, 2, 3 while 5 waits, and not a change to the ruled plan.
 
 Nothing has been downloaded yet.
+
+## 10. PR 3: data root and cleanup ledger — [zeroemployeeorg/pomar#3](https://github.com/zeroemployeeorg/pomar/pull/3)
+
+**Branch and head:** `pb-03-venue-ledger` @ `43f3766f`, based on `main` @ `9bff8a75`. `make verify` is GREEN, with hygiene at 21 files and 0 findings (`pr3-make-verify-43f3766f428e.log`).
+
+**What it adds (`internal/venue`):**
+- **Intent before creation.** The intent entry is fsynced to `<root>/ledger.jsonl` before the object is created. That is R-32d.3 and charter §3, made mechanical.
+- **Ledgered-only teardown, inside the root only.** It refuses `..`, absolute paths, the root itself, the ledger file and symlinked parents. It never touches anything the ledger doesn't show as Pomar's.
+- **Replay across restarts,** so sequence numbers continue.
+- **The 85% refusal** (`CheckHeavy`).
+- **`pomar venue status`.** The data root has no default, so no internal path is compiled into public code.
+
+**Found while writing it:** when an ID was reused after teardown, the ledger kept the old path. This was fixed before the commit, and a test covers it.
+
+**Fill measurement.** On the real data root, `pomar venue status` reads **61%** where `df` Capacity reads **59%**. On APFS, `Blocks - Bfree` counts every volume in the container, and the free space is shared. The stream keeps the higher figure because it predicts exhaustion, and documents why in the code. For the 85% rule this errs toward refusing.
+
+**The first-boot work will use this ledger.** The earlier `venue-ledger.txt` text entries in this SOW's evidence were the stand-in until the ledger existed.
+
+**Approval:** approval of **#3 at `43f3766f`** is filed, and **HELD on approval capacity** under R-32c (elders r2 §3 counts three streams waiting on Rod).
+
+**Resting:** `HELD`:
+- PR 3 waits for approval;
+- PR 5 waits for the init-image ruling (§9);
+- PR 4 (process shape) needs PR 2's host and PR 3's ledger on `main`, so it follows the PR 3 merge.
