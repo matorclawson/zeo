@@ -251,7 +251,7 @@ Along the way, P-B also: compares the `container` CLI with Pomar's own path once
 
 ## 7. Push record
 
-This record is pushed to `records/pomar` on `rodriveracom/org-zeroemployeeorg`. The outcome is in the commit that follows this one, or, if the push is refused, the refusal is quoted below.
+This record was pushed to `records/pomar` on `rodriveracom/org-zeroemployeeorg` on 2026-09-23: commit `a76ace80`, creating the new remote branch (`* [new branch] records/pomar -> records/pomar`, exit 0). Nothing was refused.
 
 ## 8. Resting status
 
