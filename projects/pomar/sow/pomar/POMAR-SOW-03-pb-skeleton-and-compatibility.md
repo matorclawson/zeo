@@ -282,13 +282,13 @@ The ruling is [issuecomment-5802656133](https://github.com/rodriveracom/org-zero
 
 At `63edfe47`, `fetch-kernel` created `<root>/tmp` (`pomar-host`'s `TMPDIR`) **before** writing its ledger intent. The directory was empty afterwards, because the decompressor cleaned up. The next run ledgered it (seq 8-9), but it had existed without an intent from 20:53 to 20:55Z. That breaks the intent-first rule for about two minutes, for one empty directory.
 
-`92b…` fixes it: every use of the temp directory goes through `ensureCache`, which ledgers before creating, and a test covers it. The parent directories `downloads/`, `kernels/` and `store/containers/` are structure holding ledgered objects. They are created unledgered, and that is recorded here as a known gap for the elders to rule on if they want it closed.
+`d1fa61ed` fixes it: every use of the temp directory goes through `ensureCache`, which ledgers before creating, and a test covers it. The parent directories `downloads/`, `kernels/` and `store/containers/` are structure holding ledgered objects. They are created unledgered, and that is recorded here as a known gap for the elders to rule on if they want it closed.
 
 ### 12.3 A deadlock, found and fixed (`smoke-001`)
 
-At `92b…`, `pomar-host boot-smoke` blocked its main thread on a semaphore while the task doing the work was queued on the main actor (Swift 6 top-level code is main-actor isolated). **Nothing ever ran.** The store stayed at 0 bytes for about 10 minutes, and a stack sample showed only the main thread, waiting (`pr5-first-boot-deadlock-sample.txt`).
+At `d1fa61ed`, `pomar-host boot-smoke` blocked its main thread on a semaphore while the task doing the work was queued on the main actor (Swift 6 top-level code is main-actor isolated). **Nothing ever ran.** The store stayed at 0 bytes for about 10 minutes, and a stack sample showed only the main thread, waiting (`pr5-first-boot-deadlock-sample.txt`).
 
-The stream sent SIGTERM to its own `pomar-host` process. **The failure path worked:** the ledger recorded `failed` (seq 11) and then `removed` (seq 12) for `smoke-001`. No container directory or VM process remained (`pr5-first-boot-92b….log`, the tail). `a9683f71` fixes it with top-level `await`.
+The stream sent SIGTERM to its own `pomar-host` process. **The failure path worked:** the ledger recorded `failed` (seq 11) and then `removed` (seq 12) for `smoke-001`. No container directory or VM process remained (`pr5-first-boot-d1fa61ed13fb.log`, the tail). `a9683f71` fixes it with top-level `await`.
 
 ### 12.4 The boot (`smoke-002`, `pr5-first-boot-a9683f71ce48.log`, exit 0)
 
