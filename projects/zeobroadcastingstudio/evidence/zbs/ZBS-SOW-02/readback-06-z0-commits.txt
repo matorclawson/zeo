@@ -1,0 +1,55 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && echo old-main=$(git rev-parse main) && git rev-parse origin/feat/mantle-context-and-director-network && git merge-base --is-ancestor main origin/main && echo 'main IS ancestor of origin/main'; git log --oneline origin/main..main; echo '(above: commits on old main not on origin/main)'; git reflog show main -n 8 --date=iso; git log --format='%H %P %an %ad%n    %s' --date=iso -4 origin/main; for c in b59aa46 37ef2d1 435e9b4; do git show --stat --format='== %H %s' $c; done
+# at 2026-09-23T23:38:33Z on Mac-mini
+
+old-main=435e9b46d3e2270f431f736c900fa32e2e48d741
+435e9b46d3e2270f431f736c900fa32e2e48d741
+main IS ancestor of origin/main
+(above: commits on old main not on origin/main)
+435e9b4 main@{2026-09-23 12:21:29 +0100}: commit: Serve the studio on the network from make today
+37ef2d1 main@{2026-09-23 12:18:58 +0100}: commit: Add a show switcher and newest-first episode list to the Director
+b59aa46 main@{2026-09-23 12:01:50 +0100}: commit: Add Rasa Office Hours episode on Mantle context management
+7d9cdf5 main@{2026-09-18 22:23:12 +0100}: pull: Fast-forward
+43ff815 main@{2026-09-18 19:43:59 +0100}: pull --ff-only: Fast-forward
+27a7040 main@{2026-09-18 19:24:25 +0100}: pull --ff-only: Fast-forward
+5247fa5 main@{2026-09-18 19:13:29 +0100}: pull --ff-only: Fast-forward
+7e975d6 main@{2026-09-17 21:54:42 +0100}: clone: from github.com:rodriveracom/zeobroadcastingstudio.git
+a3326a993e4239ca56418da06679588613bdd162 7d9cdf5aca9832a1401fa5c47f6a29ff853720eb 435e9b46d3e2270f431f736c900fa32e2e48d741 Rod Rivera 2026-09-23 13:52:05 +0100
+    Merge pull request #10 from rodriveracom/feat/mantle-context-and-director-network
+435e9b46d3e2270f431f736c900fa32e2e48d741 37ef2d12de02e347823baf64cb9f2602dc516b35 Mator Clawson 2026-09-23 12:21:29 +0100
+    Serve the studio on the network from make today
+37ef2d12de02e347823baf64cb9f2602dc516b35 b59aa467926ca8aee43c5788f55b68d639c57e34 Mator Clawson 2026-09-23 12:18:58 +0100
+    Add a show switcher and newest-first episode list to the Director
+b59aa467926ca8aee43c5788f55b68d639c57e34 7d9cdf5aca9832a1401fa5c47f6a29ff853720eb Mator Clawson 2026-09-23 12:01:50 +0100
+    Add Rasa Office Hours episode on Mantle context management
+== b59aa467926ca8aee43c5788f55b68d639c57e34 Add Rasa Office Hours episode on Mantle context management
+
+ .../episodes/rasa/2026-09-23-mantle-context.yaml   | 128 +++++++++++++++++++++
+ .../rasa/2026-09-23-mantle-context/01-standby.md   |  12 ++
+ .../rasa/2026-09-23-mantle-context/02-hook.md      |  31 +++++
+ .../2026-09-23-mantle-context/03-three-levels.md   | 107 +++++++++++++++++
+ .../2026-09-23-mantle-context/04-diary-vs-note.md  |  43 +++++++
+ .../2026-09-23-mantle-context/05-skill-code.md     |  50 ++++++++
+ .../2026-09-23-mantle-context/06-predict-stolen.md |  33 ++++++
+ .../07-strip-simulation.md                         |  77 +++++++++++++
+ .../rasa/2026-09-23-mantle-context/08-groundhog.md |  36 ++++++
+ .../09-memory-lifetime.md                          |  98 ++++++++++++++++
+ .../2026-09-23-mantle-context/10-three-drawers.md  |  44 +++++++
+ .../rasa/2026-09-23-mantle-context/11-fix.md       |  42 +++++++
+ .../rasa/2026-09-23-mantle-context/12-place-it.md  |  34 ++++++
+ .../2026-09-23-mantle-context/13-references.md     |  97 ++++++++++++++++
+ .../2026-09-23-mantle-context/14-placement-card.md |  33 ++++++
+ .../rasa/2026-09-23-mantle-context/15-payoff.md    |  25 ++++
+ .../rasa/2026-09-23-mantle-context/16-community.md |  13 +++
+ .../rasa/2026-09-23-mantle-context/17-outro.md     |  11 ++
+ 18 files changed, 914 insertions(+)
+== 37ef2d12de02e347823baf64cb9f2602dc516b35 Add a show switcher and newest-first episode list to the Director
+
+ src/components/director/Director.tsx | 31 ++++++++++++++++++++++++++-----
+ src/lib/manifest.ts                  |  3 ++-
+ src/styles/director.css              | 12 ++++++++++++
+ 3 files changed, 40 insertions(+), 6 deletions(-)
+== 435e9b46d3e2270f431f736c900fa32e2e48d741 Serve the studio on the network from make today
+
+ Makefile       |  8 +++++---
+ server/live.ts | 23 +++++++++++++++++++----
+ 2 files changed, 24 insertions(+), 7 deletions(-)

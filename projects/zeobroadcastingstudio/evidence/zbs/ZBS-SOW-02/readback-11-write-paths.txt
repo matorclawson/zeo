@@ -1,0 +1,43 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && cat .gitignore; grep -nE 'studio\.db|data/|\.run/|chromium\.launch|part-\$|homedir' server/store.ts server/live.ts scripts/cuts.mjs scripts/yt.mjs scripts/phonecheck.mjs Makefile | cut -c1-200; grep -n 'Movies' CLASS-ITAM-2026-09-17.md
+# at 2026-09-23T23:38:34Z on Mac-mini
+
+node_modules
+dist
+dist-server
+.astro
+.run
+data
+.env
+
+# Generated visual review artifacts
+/previews/
+
+# Local import archive and workstation metadata
+/broadcast-studio-*.zip
+.DS_Store
+scripts/cuts.mjs:2:/** Cut the full recording into one video per SECTION cue, using the studio's memory (data/studio.db).
+scripts/cuts.mjs:22:const db = new DatabaseSync(resolve(root, 'data/studio.db'), { readOnly: true });
+scripts/cuts.mjs:48:  const out = `${base}-part-${c.n}${extname(input)}`;
+server/store.ts:1:/** The studio's memory: one SQLite file, data/studio.db, via Node's built-in `node:sqlite` (Node ≥ 22.13 — no dependency).
+server/store.ts:4: *  If node:sqlite is unavailable the store degrades to a JSON file per episode (data/log-<episode>.json) so a show is never blocked by persistence. */
+server/store.ts:24:    const db = new DatabaseSync(resolve(dataDir, 'studio.db'));
+server/store.ts:36:    log('store: sqlite data/studio.db');
+server/store.ts:48:    log('store: node:sqlite unavailable (' + e.message + ') — falling back to JSON logs in data/');
+server/live.ts:2: *  Loopback by default; BROADCAST_HOST=0.0.0.0 (make today) also serves the LAN. Mutations need the X-Broadcast-Control header. State is persisted atomically to data/. */
+server/live.ts:38:/** The studio's memory (SQLite, data/studio.db): sessions, every cue on/off air, markers, go-live, poll results, chat. `make publish` reads chapters from it. */
+scripts/phonecheck.mjs:8:const b = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' }));
+scripts/yt.mjs:12: * Tokens: data/youtube-oauth-<channel>.json (gitignored). An episode's channels: `channels: [rasahq]`, `[profrodai]`, or both for a shared format.
+scripts/yt.mjs:32:const tokenPath = (channel) => resolve(root, `data/youtube-oauth-${channel}.json`);
+scripts/yt.mjs:59:  say(`Connected to ${handle || '@' + channel} ("${title}"). Token saved to data/youtube-oauth-${channel}.json (gitignored). Next: make schedule id=<episode>`);
+scripts/yt.mjs:154:/* ───────── the cue log: SQLite studio.db (the controller's memory), JSON fallback ───────── */
+scripts/yt.mjs:159:    const db = new DatabaseSync(resolve(root, 'data/studio.db'), { readOnly: true });
+scripts/yt.mjs:164:      return { source: 'studio.db session ' + session.id, liveAt: session.liveAt, log: rows.map(r => ({ at: r.at, cueId: r.cueId, kind: r.kind === 'clear' ? 'clear' : r.cueKind, lab
+scripts/yt.mjs:170:  return { source: 'data/log json', liveAt: log.find(e => e.kind === 'live')?.at ?? null, log: norm };
+scripts/yt.mjs:176:  const b = await chromium.launch({ channel: 'chrome' }).catch(() => chromium.launch({ channel: 'msedge' })).catch(e => { throw Error('Could not start Chrome for the thumbnail (' + 
+scripts/yt.mjs:239:  if (!log.length) say('no cue log for this episode (the controller records every cue in data/studio.db as it goes on air) — description without chapters'); else say(`cue log: ${log
+Makefile:11:	@echo; echo "BROADCAST STUDIO";  echo "  .env: YOUTUBE_API_KEY=… YOUTUBE_VIDEO_ID=…   live chat + polls from YouTube (public stream, API key only)"; echo "  make setup            first ti
+Makefile:17:	@mkdir -p .run; ($(NODE) dist-server/live.mjs > .run/server.log 2>&1 & echo $$! > .run/server.pid); sleep 1; cat .run/server.log
+Makefile:23:	@if [ -f .run/server.pid ]; then kill $$(cat .run/server.pid) 2>/dev/null || true; rm -f .run/server.pid; fi; pids=$$(lsof -ti tcp:4310 2>/dev/null); [ -z "$$pids" ] || kill $$pids 2>/dev
+Makefile:27:	@tail -50 .run/server.log 2>/dev/null || echo "No log yet."
+Makefile:45:yt-auth: ## Once per channel: make yt-auth channel=rasahq|profrodai (opens Google consent, saves data/youtube-oauth-<channel>.json)
+32:make cuts id=profrod/2026-09-17-agent-loop in=~/Movies/Ecamm\ Live/<recording>.mp4      # review the cut times
