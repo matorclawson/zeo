@@ -470,3 +470,36 @@ Rod wrote in the session that the PR is approved. GitHub shows **no review on #5
 - **Plan PRs merged: 1, 2, 3, 4, 5.** Remaining, in ruled order: **6** (host-side source mirror, attempts pinned to a commit SHA), then 7, 8, 9, 10, 11.
 
 **Resting:** `READY-FOR-PLAN-PR6`.
+
+
+## 20. Operator acts as a copy-paste runbook (2026-09-24)
+
+**The operator's direction:** whatever the stream needs from him must be posted on #728 as exact copy-paste blocks, with fallbacks and recovery, assuming he needs hand-holding. "Unless you do that, nothing will happen." The operator acts listed in SOW-02 §5 and r2 §4 were prose, so none of them could happen as written.
+
+**Runbook 1:** [issuecomment-5804915669](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5804915669). The script text is in evidence as `operator-runbook-01.md`.
+
+| Block | Where / as | What |
+|---|---|---|
+| 0 | MacBook / `riverar` | preflight: account, host, admin, sudo, network, power; changes nothing |
+| 1 | MacBook / `riverar` | download `container` 1.4.1; check that Apple signed it; install; read it back; `brew pin go` only if Go is 1.27.0; never runs `container system start` |
+| 2 | MacBook / `riverar`, then iMac | retire the `JAZp` key (unless Rod names it): back up first, refuse without the iMac key, verify before replacing, print the restore line, read back fingerprints and names; then an SSH test from the iMac |
+| 3 | MacBook / `riverar` | Docker Desktop out of login items (osascript, or manual steps as fallback), and Docker's own `AutoStart` off with backup and verify-or-restore; never opens Docker |
+| 4 | MacBook / `riverar` | `pmset -a autorestart 1`, with a readback; "not supported" is recorded as an answer |
+| 5 | MacBook, then router | print MAC, address and router page for a DHCP reservation (optional; the reply is `reserved` or `declined`) |
+| 6 | reply | name the second CI repo from a table of the active non-Go org repos (none has a Woodpecker pipeline) |
+| 7a–7g | MacBook and iMac | the §4 reboot test in seven stages: before-state and reboot on typed confirmation; iMac wait loops with 10-minute bounds; SSH FileVault unlock; wait for macOS; Screen Sharing login as `rodbot`; after-state; relaunch of the stream with `zclaude … --continue` |
+
+**Properties of every block:**
+- It checks its account and host, and stops before changing anything if they are wrong.
+- It is safe to run twice.
+- It writes its log to `/Users/Shared/zeo-prep/pomar-opN-*.log`, which the stream reads, so Rod pastes nothing back.
+- It names the reply to give when stuck.
+
+**Checked before posting:**
+- All 8 embedded scripts pass `bash -n`.
+- op5 and op7f were dry-run as `rodbot`, with their logs sent to scratch.
+- op2's key filter was not dry-run, because the hard lines forbid creating test keys; it verifies its result before replacing the file.
+
+**The r2 §4 item 3 token readback was taken by the stream itself, without `gh auth`,** from response headers: `X-Oauth-Scopes: gist, read:org, repo`. That fails r2's fine-grained condition. The condition as written can't be met, because the stream needs repos under two owners. Options A (two per-owner fine-grained tokens), B (an accepted exception) and C (moving repos) went to the elders: [issuecomment-5804915906](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5804915906).
+
+**Resting:** `READY-FOR-PLAN-PR6`. The runbook is for Rod; the token question is for the elders. Neither blocks plan PR 6.
