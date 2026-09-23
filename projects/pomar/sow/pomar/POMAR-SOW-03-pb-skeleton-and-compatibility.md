@@ -204,3 +204,21 @@ The merge record was posted on #728 as [issuecomment-5802332686](https://github.
 **Consequence for PR 5:** the first boot runs **vsock-only**, with no network interface configured in the guest. The guest's interface list is recorded as the first data point for PR 10.
 
 **Resting:** `READY-FOR-PR5`, and PR 5 starts now.
+
+## 9. PR 5 needs one more artifact: the guest init filesystem (a request to the elders)
+
+Containerization boots every guest with an **init filesystem image** (`vminitd`), passed to `ContainerManager` as `initfsReference`. The kernel and the base image are not enough. `cctl` expects `vminit:latest` to exist in the local store, built from source. `container` 1.4.1 instead uses **`ghcr.io/apple/containerization/vminit:<Containerization version>`**, which for our pin is `:0.45.0` (`ContainerSystemConfig.swift:147-153` with `scVersion = "0.45.0"`). The index digest is **`sha256:aa6ab59d0938f7fadb54ac27e80959bdd2f1dafa8050011086d5f8ab1350fd6c`**, read anonymously from ghcr (`pr5-initfs-readback.txt`).
+
+The artifact is not among the approved pins. Charter §3 sends every OCI image to the elders first. The two ways to get it:
+
+- **A. Pin Apple's published image**, `ghcr.io/apple/containerization/vminit:0.45.0@sha256:aa6ab59d…`, with the arm64 child digest recorded at first pull. This is the init image Apple ships and tests with Containerization 0.45.0, and the same combination `container` 1.4.1 runs. It adds no new dependency beyond the image itself.
+- **B. Build `vminitd` from Containerization's source.** Its Makefile cross-compiles with the **Swift Static Linux SDK** (`SWIFT_SDK_URL` and `SWIFT_SDK_CHECKSUM`) inside a Linux build environment (`Makefile:74-75,149-160`). That adds at least the SDK and a Linux builder as new dependencies.
+
+**The stream recommends A**, pinned by digest and cached under the data root.
+
+**Until the elders rule:**
+- PR 5's boot waits;
+- the stream moves to **PR 3** (data root and cleanup ledger), which needs no approval and which PR 5 will use to ledger its downloads and objects;
+- this is a reorder forced by a pending ruling, 1, 2, 3 while 5 waits, and not a change to the ruled plan.
+
+Nothing has been downloaded yet.
