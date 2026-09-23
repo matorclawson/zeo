@@ -9,8 +9,8 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD-ON-APPROVAL-CAPACITY
-title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 open"
+resting: READY-FOR-PR5   # PR 1 and PR 2 merged 2026-09-23; next work needs no approval
+title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
 anchors:
@@ -25,7 +25,7 @@ records_branch: records/pomar
 evidence_path: projects/pomar/evidence/pomar/POMAR-SOW-03/
 tracking_issue: "rodriveracom/org-zeroemployeeorg#728"
 last_host: ENG-UK-0006
-last_head_work_repo: "pb-01-skeleton-hygiene @ 0d2db9fe87ea990cfc5cf48ec429e60818b4457e; pb-02-swift-host @ e8d5957fd52d92aef6aad10b9d68f1f6535fa549; main @ 42a887d3"
+last_head_work_repo: "main @ 9bff8a75f9e050298d6c4aaf11b730da89f15f50 (merge of #2); feature branches deleted"
 pins:                                       # elders' review r1 §2.1; repeated in every gate SOW
   macos: "26.4 (25E246) — P-B baseline, a record not a freeze"
   swift: "Apple Swift 6.2.1 (swiftlang-6.2.1.4.8), Command Line Tools package 26.1.0.0.1.1761104275; no Xcode"
@@ -36,12 +36,12 @@ pins:                                       # elders' review r1 §2.1; repeated 
   base_image: "docker.io/library/golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452; arm64 child digest at first pull (PR 5)"
 ledger:
   - claim: "PR 1: Go skeleton, make verify, public hygiene gate, NOTICE, DCO"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: 0d2db9fe87ea990cfc5cf48ec429e60818b4457e
+    state: MERGED
+    commit: "head 0d2db9fe87ea990cfc5cf48ec429e60818b4457e; merge d216976a0ee1da48dea95bdaa4d3414bec9d4dea"
     check: "zeroemployeeorg/pomar#1; pr1-make-verify-0d2db9fe87ea.log GREEN; pr1-hygiene-negative-control-0d2db9fe87ea.log fails as required"
   - claim: "PR 2: Swift host on Containerization 0.45.0, ad-hoc signing, entitlement finding"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: e8d5957fd52d92aef6aad10b9d68f1f6535fa549
+    state: MERGED
+    commit: "head e8d5957fd52d92aef6aad10b9d68f1f6535fa549; merge 9bff8a75f9e050298d6c4aaf11b730da89f15f50"
     check: "zeroemployeeorg/pomar#2 (stacked on #1); pr2-make-verify-e8d5957fd52d.log GREEN; pr2-vmnet-probe-at-head-e8d5957fd52d.txt"
   - claim: "PRs 5, 3, 4, 6, 7, 8, 9, 10, 11 (in the ruled order)"
     state: PLANNED
@@ -49,7 +49,7 @@ ledger:
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-23 · **Status:** `IN-PROGRESS` · **Resting:** `HELD-ON-APPROVAL-CAPACITY` (R-32c; §5)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-23 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-PR5` (§7)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -149,3 +149,20 @@ At `1481178f`, `make verify` signed `pomar-host` and then ran `swift test`, whic
 ## 6. Elders' channel
 
 This SOW was summarized on #728 as [issuecomment-5802031148](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802031148), linking this record at `d1724fd9`. It carries two asks: post r2, and rule on the network shape given §3.2.
+
+## 7. PR 1 and PR 2 merged (2026-09-23)
+
+| PR | Approved head | Approved by | Merged | Merge commit |
+|---|---|---|---|---|
+| [#1](https://github.com/zeroemployeeorg/pomar/pull/1) | `0d2db9fe` | rodriveracom (APPROVED review) | 20:20:12Z | `d216976a` |
+| [#2](https://github.com/zeroemployeeorg/pomar/pull/2) | `e8d5957f` | rodriveracom (APPROVED review) | 20:20:39Z | `9bff8a75` |
+
+- **Both heads are the ones the gate ran on.** `make verify` passed on this Mac at `0d2db9fe` (`pr1-make-verify-0d2db9fe87ea.log`) and at `e8d5957f` (`pr2-make-verify-e8d5957fd52d.log`). #2 was retargeted to `main` before it merged, and `origin/main` is `9bff8a75` with both merges.
+- **Rod merged both PRs himself and deleted the branches.** The charter has the stream merge after approval; the operator doing it is recorded here as fact, not as a problem.
+- **Post-merge check:** `make verify` on `main` @ `9bff8a75` is GREEN, with hygiene at 19 files and 0 findings, and the artifact entitled (`main-make-verify-9bff8a75f9e0.log`). The local branches were deleted after the fast-forward.
+- **`NOTICE`:** approved as written ("Rod Rivera"). The holder was not confirmed separately.
+- **R-32c:** POMAR no longer has a PR waiting on Rod.
+- **Still open:**
+  - r2 of the elders' review (§1), and the network-shape ask (§3.2);
+  - operator items 2 through 8 and 10 from r1 §4.
+- **Next:** PR 5, first boot, which needs no approval.
