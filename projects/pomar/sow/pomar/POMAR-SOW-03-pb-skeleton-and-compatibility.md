@@ -145,3 +145,7 @@ At `1481178f`, `make verify` signed `pomar-host` and then ran `swift test`, whic
 - **Operator items still open** (r1 §4): 1 (answered according to r1's outcome line; the r2 text is unseen), 2 (`container` 1.4.1 and `brew pin go`), and 3 through 8 and 10.
 
 **Resting:** `HELD-ON-APPROVAL-CAPACITY` for #1 and #2. PR 5 is the next work.
+
+## 6. Elders' channel
+
+This SOW was summarized on #728 as [issuecomment-5802031148](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802031148), linking this record at `d1724fd9`. It carries two asks: post r2, and rule on the network shape given §3.2.
