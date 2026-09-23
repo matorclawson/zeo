@@ -1,0 +1,39 @@
+# AIPEMedia1 capacity stops both CI workers, 2026-09-23T23:37:36Z
+
+rule: internal/localci/external_storage.go:50-59 (free - ceil(total/5) >= reserve)
+Filesystem    1024-blocks      Used Available Capacity iused      ifree %iused  Mounted on
+/dev/disk4s1    976760032 658508312 318251720    68% 6634973 4288332306    0%   /Volumes/AIPEMedia1
+/dev/disk12s1   201326592  37122316 164073768    19%      44 1640737680    0%   /Volumes/ZeoOrg20260920
+/dev/disk6s1    134012888  27620108 106268508    21%     149 1062685080    0%   /Volumes/ZeoCI20260914
+
+== org-runtime-worker-20260920-v3
+{"mount_point":"/Volumes/ZeoOrg20260920","reserved_bytes":103079215104,"parent_mount_point":"/Volumes/AIPEMedia1","parent_reserved_bytes":171798691840}
+1790206243267816000-BLOCKED.json
+1790206387522466000-BLOCKED.json
+1790206448440976000-BLOCKED.json
+1790206569147067000-BLOCKED.json
+{"state":"BLOCKED","reason":"ci.storage_capacity_refused","at":"2026-09-23T23:34:08.440976Z"}
+{"state":"BLOCKED","reason":"ci.storage_capacity_refused","at":"2026-09-23T23:36:09.147067Z"}
+== ducktyper-worker-20260919-v2
+{"mount_point":"/Volumes/ZeoCI20260914","reserved_bytes":77309411328,"parent_mount_point":"/Volumes/AIPEMedia1","parent_reserved_bytes":137438953472}
+1790183948054170000-ENABLED.json
+1790206422226504000-BLOCKED.json
+1790206482806608000-BLOCKED.json
+1790206603484599000-BLOCKED.json
+{"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-23T23:34:42.806608Z"}
+{"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-23T23:36:43.484599Z"}
+
+parent AIPEMedia1: total 976760032 KiB, floor ceil(total/5) = 195352007 KiB (186.3 GiB); org worker needs free >= 186.3 + 160 = 346.3 GiB; DuckTyper worker needs >= 186.3 + 128 = 314.3 GiB
+
+images on AIPEMedia1 (du):
+  zeo-org-20260920/venue.sparsebundle 36G (18.0 GiB in bands touched since 17:15Z)
+  zeo-ci-private-20260914-v1.sparsebundle 107G (26.7 GiB in bands touched since 17:15Z)
+  zeo-native-ci-20260915-v1/native-ci.sparsebundle 29G (none touched)
+  zeo-independent/architect-native-20260917/allocation-v1/proof-volume-v1.raw 128G, attached, mounted at .../allocation-v1/qualification-volume, last written 2026-09-23 12:42 local
+
+live jobs after the run:
+  org.zeroemployee.zeo.ci.worker.org.20260920.v3 state = running program = /Users/rodbot/.local/share/zeo/bin/zeo-standing-main-e0892043-20260923/zeo-darwin-arm64 
+  org.zeroemployee.zeo.ci.controller.org.20260920 state = running program = /Users/rodbot/.local/share/zeo/bin/zeo-standing-main-e0892043-20260923/zeo-darwin-arm64 
+  org.zeroemployee.zeo.ci.worker.ducktyper.20260919 state = running program = /Users/rodbot/.local/share/zeo/bin/zeo-standing-main-e0892043-20260923/zeo-darwin-arm64 
+  org.zeroemployee.zeo.ci.server.ducktyper.20260919 state = running program = /Users/rodbot/.local/share/zeo/bin/zeo-standing-main-e0892043-20260923/zeo-darwin-arm64 
+  plist sha256 org worker: 5f6e3562b3eef3ac (re-pin 1's 5f6e3562…)
