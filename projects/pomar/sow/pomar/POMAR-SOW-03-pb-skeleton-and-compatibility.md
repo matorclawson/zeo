@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: READY-FOR-PLAN-PR4   # #3 and #4 merged 2026-09-23; next work needs no approval
+resting: HELD   # #5 (plan PR 4) awaits approval; HELD on approval capacity, R-32c
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -53,7 +53,11 @@ ledger:
     state: MERGED
     commit: "head 36f47e315e04eac54b1ef25a34b11872be47c0b1; merge 71f823f32da96d06634e8dedb1aa6e1b99a6aa94"
     check: "zeroemployeeorg/pomar#4 (stacked on #3); pr5-make-verify-36f47e315e04.log GREEN; boot evidence at a9683f71 (pr5-first-boot-a9683f71ce48.log), unchanged by §13"
-  - claim: "plan PRs 4, 6, 7, 8, 9, 10, 11"
+  - claim: "plan PR 4 (GitHub #5): process shape; per-attempt Swift helper, Go manager, reconciliation against live processes"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: 1e47cd743f60e22cd1c5fe230b3604aa33a0c11b
+    check: "zeroemployeeorg/pomar#5; pr4-make-verify-1e47cd743f60.log GREEN; pr4-g2-shapes.log (six live shapes); pr4-manager-run1..4.log; pr4-manager-events.jsonl"
+  - claim: "plan PRs 6, 7, 8, 9, 10, 11"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
@@ -377,3 +381,55 @@ The elders' note [issuecomment-5804531700](https://github.com/rodriveracom/org-z
    - never "stopped" while running.
 
    P-C repeats these on purpose as the G2 battery. This PR builds the mechanism and shows it working once.
+
+## 16. Plan PR 4, process shape — [zeroemployeeorg/pomar#5](https://github.com/zeroemployeeorg/pomar/pull/5)
+
+**Branch and head:** `pb-04-process-shape` @ `1e47cd74`, based on `main` @ `71f823f3`. `make verify` is GREEN, with hygiene at 35 files and 0 findings (`pr4-make-verify-1e47cd743f60.log`). The design is as stated in §15; the Go manager is reading 2, and the elders have not yet answered on it.
+
+### 16.1 What was built
+
+- **`pomar-host helper` (Swift)**, one per attempt. It is the only process that links Containerization. It boots a vsock-only guest from the pinned kernel, `vminit` and image, runs the command, and stops and deletes the guest on exit or SIGTERM. It writes `status.json` and `output.log` into the attempt's record directory, and runs in its own session.
+- **`internal/manager` (Go)**, which has:
+  - the attempt table (`attempt → pid, lstart, state`), saved atomically;
+  - a `flock`, so one manager holds a data root;
+  - `Start`, which ledgers the attempt record and VM objects before spawning a helper with `Setsid` and `TMPDIR` inside the root;
+  - a liveness watcher;
+  - `Stop`, which moves the attempt to `stopping` and makes it terminal only when the helper exits;
+  - `Remove`, for terminal attempts only;
+  - an HTTP API on a Unix socket (mode 600) inside the ledgered `manager` cache object;
+  - an append-only event log.
+- **`internal/manager/reconcile.go`**: the pure reconciliation function of §15.4.
+- **`internal/proc`**: the process lister over `ps`.
+- **The venue:** `attempts` joined `Structure`, and `EnsureCache` moved into `venue`.
+- **The CLI:** `pomar manager` and `pomar attempt start|list|stop|rm|reconcile`.
+
+### 16.2 Found while building
+
+1. **Signalling a reused pid.** My first version could have signalled a pid that had been reused: `Stop` sent SIGTERM from the table alone, and `reap` escalated to SIGKILL without re-checking. Both now re-verify identity (uid, exact binary, `helper`, attempt) immediately before any signal. Caught in self-review before any run.
+2. **A test expectation that was wrong.** When a pid's start time differs **and** that process is a helper for the same attempt, reconciliation reports the entry **lost** and the process an **orphan**. That is right, because the newer process is not the recorded one, and the test now asserts both.
+3. **Tooling slips, recorded as they happened.**
+   - A `perl` one-line edit aborted, which skipped a chained `cat`; it was redone by hand, and `go vet` caught the gap.
+   - **A pointless `python3 -c 1` was run once** while I was switching tools. It did no work, but it breaks R-32e's "no Python", after §4 recorded the same slip. The stream now edits with the editor tool or `perl` and runs nothing that invokes Python.
+   - The harness's ad-hoc `pgrep -f 'helper --attempt a1'` also matched my own shell, so two "helper before" lines in shape 2 list the zsh subshell. The manager is immune to this because it requires the exact binary path; the harness used exact-path patterns from then on.
+
+### 16.3 Live evidence: every G2 shape P-B can reach (`pr4-g2-shapes.log`, `pr4-manager-run{1..4}.log`, `pr4-manager-events.jsonl`)
+
+| Shape (r3 G2 / charter §6 P-C) | What happened | Result |
+|---|---|---|
+| The coordinator is killed mid-attempt | a loop of `pomar attempt list` (every 0.2 s) was SIGKILLed | the helper kept pid 84531 and ticks continued (16 → 19) |
+| The manager is SIGKILLed mid-attempt | `kill -9` of manager run 1 | the helper and the VM process stayed alive, and ticks continued with no manager (19 → 25); the socket refused |
+| The manager restarts, and the ledger reconciles | manager run 2 | **`reconcile-adopted a1 pid=84531 alive, same process`**; the attempt continued (tick 41) |
+| Never reported stopped while running (#2286) | `attempt stop a1`, then state sampled every 0.25 s against the exact-path helper check | `stopping` while alive, `stopped` only after exit; **0 violations**; no VM process; the containers directory empty |
+| An induced failed VM start | kernel `chmod 000` after the manager verified it; `attempt start a2` | `failed`: VZErrorDomain Code=2, "Failed to open the kernel file" (EACCES). **No helper, no VM process, no container directory left.** Kernel mode restored; its sha256 is unchanged (`fb2cfb79…`). |
+| A helper orphaned (its entry removed) | manager run 2 SIGKILLed, `table.json` moved aside, manager run 3 started | **`reconcile-orphan a3 pid=86924` → `reap-sigterm` → `reap-exited` within about 1 s.** The helper stopped its guest (`phase: stopped`), and the VM object was removed (ledger seq 35). |
+| A stale entry for a dead helper | run 3 stopped gracefully; the old table (a3 `running`, pid 86924) restored; manager run 4 | **`reconcile-lost a3 … no process with this pid`**, then `ended-lost` |
+| Afterwards | `attempt rm` for a1, a2 and a3 | 0 attempts, **0 helpers, 0 VM processes**, 4 cache objects, **0 unaccounted**; manager stopped |
+
+**Timing note:** every attempt still unpacks its own 2 GiB rootfs, about 130 s before boot, so the failed-start case reported `failed` after 134 s. Removing that is plan PR 7/8.
+
+**Known limits, for P-C:**
+- The helper's wait loop retries `wait` once a second and treats any error as "not yet". A persistent error other than a timeout would keep it waiting until it is stopped. That is bounded by stop/reap, but P-C should induce it.
+- Helper identity relies on `ps` command lines. A binary path containing spaces would not match; ours has none, and this is documented.
+- This PR runs each shape once. P-C repeats them on purpose, concurrently, as the G2 battery, and cites the §12.3 smoke-001 failure path as prior evidence.
+
+**Approval:** **#5 at `1e47cd74`**, filed and **HELD on approval capacity** under R-32c. The Go-manager reading (§15.2) is open with the elders.
