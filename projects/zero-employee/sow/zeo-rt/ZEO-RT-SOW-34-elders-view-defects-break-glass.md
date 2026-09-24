@@ -16,16 +16,16 @@ lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
 work_repo: zeroemployeeorg/zero-employee
-work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-release-0.13.0
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-rerun-20260924
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 3d55626e
-last_head_work_repo: 42e77b39
+last_head_sow_repo: 17361cfd
+last_head_work_repo: c05a2112
 issue_first: true
 next_three_acts:
-  - "ZEO-RT: SOW-35, the read-only FINDING on clone credentials (Woodpecker 3.18.1 docs and live config; hypothesis on the lost token; GitHub App tokens vs deploy keys)"
-  - "ZEO-RT: one runtime PR: bounded auto re-run of pre-test failures (max 2 per commit per check, cause recorded), the one-sentence R-31d notice (once per cause, again after 24 h), and the internal/service flake fixed; opened after #158 merges so #158 stays up to date"
-  - "elders: the ruling on items 1, 2, 4 and 5 once the operator confirms"
+  - "operator: review and merge #159 on c05a2112 (items 1 and 2); merging is his act under R-36f"
+  - "ZEO-RT: after #159 deploys, watch the first real pre-test failure and record its re-run and notice here"
+  - "ZEO-RT: the gold mirror and the token watch (R-36k, R-36i), each after its R-36j finding (SOW-36)"
 ledger:
   - claim: break-glass-156
     state: SHIPPED
@@ -63,3 +63,14 @@ The operator's message is kept verbatim in evidence.
 - **main:** passed on `a58ecde9`, pipeline 151, at 19:59Z.
 - **#157:** merged, so it needs no re-run.
 - **#737:** re-requested by ZEO-RT through a one-shot job, and PASSED on pipeline 63 at 20:18:07Z. ZEO-LEDGER has been told.
+
+## Update, 22:30Z: items 1 and 2 are PR #159
+
+- **#159** (`c05a2112`, on main `3f2197aa`, which is 0.13.0):
+  - the bounded pre-test re-run;
+  - the one-sentence notice;
+  - the flake fix.
+- **zeoci PASSED:** request `8f10d5a6…`, log `92d7243c…`, `make verify` GREEN. The fixed recovery test passed 10 of 10 under race. Retired (`3ce22975…`) and published.
+- **An earlier attempt** (`640e660d…`) failed before any code ran, on a quoting mistake in ZEO-RT's plan. It is retired and kept in evidence. It was ZEO-RT's error, not a gate fault.
+- **Item 3 is answered by R-36 amendment 1 §R-36i:** neither option. The runtime watches Woodpecker's token instead, which is now in ZEO-RT's queue after SOW-36's findings.
+- **Stopped under R-36f:** ZEO-RT's background jobs that merged approved PRs (22:00Z). The v0.13.0 tag is held and asked of the elders in #729.
