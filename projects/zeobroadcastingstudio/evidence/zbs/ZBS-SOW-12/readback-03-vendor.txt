@@ -1,0 +1,8 @@
+# readback-03: vendored copy and its drift gate
+check-vendor: 18 files match commit 054dd0466a51dac65050eb14fbba680e2d178b31
+# ducktyper-visuals, vendored. Do not edit these files here; change the library and materialize again.
+source rodriveracom/ducktyper-visuals
+commit 054dd0466a51dac65050eb14fbba680e2d178b31
+peer react ^19, zod ^3.25 || ^4 (imports zod/v4), katex ^0.17
+
+materialize.sh bug found and fixed before the studio copy (library commit 054dd04): a relative target was resolved after cd into the library, so the first attempt wrote into the library clone's untracked src/vendor; removed there with rm -r on that path (git status clean after). The script now resolves the target against the caller and refuses targets inside the library.
