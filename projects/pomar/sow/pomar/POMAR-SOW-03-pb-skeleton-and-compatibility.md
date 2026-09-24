@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #8 (plan PR A) awaits approval; HELD on approval capacity, R-32c; next PR 7 needs none; token ruling with the elders (§29)
+resting: READY-FOR-PLAN-PR7   # #8 merged 2026-09-24 (§31); token ruling with the elders (§29)
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -66,8 +66,8 @@ ledger:
     commit: "head 0032f4ef3edbcfcd3b79518a2390b16b58179026; merge 673f15a16ed18f5a5de78d4ed95bddb0a401b974"
     check: "zeroemployeeorg/pomar#7 (stacked on #6); pr8-make-verify-0032f4ef3edb-run{1,2,3}.log GREEN; pr8-base-and-clones (clone <1 ms, attempt 1–2 s)"
   - claim: "plan PR A (GitHub #8): claim-time admission, CPU and memory slots, cache budgets with ledgered eviction, host-disk-full"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: "head 7e210381780e3d0defed137e9b0118bb4d593e34"
+    state: MERGED
+    commit: "head 7e210381780e3d0defed137e9b0118bb4d593e34; merge e9d324ba69040e451d84361310337ab50ccdc531"
     check: "zeroemployeeorg/pomar#8; prA-make-verify-7e210381780e.log GREEN (deny-list required, 17 entries, 0 findings); prA-host-disk-full-runs.log runs 1–4"
   - claim: "plan PRs 7, 9, 10, 11 (R-34 order)"
     state: PLANNED
@@ -75,7 +75,7 @@ ledger:
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§30)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-PLAN-PR7` (§31)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -886,3 +886,12 @@ This was taken by the stream from the token itself, with `gh api user/repos` (no
 `prA-make-verify-7e210381780e.log`; `prA-host-disk-full-runs.log`; `prA-host-disk-full-manager-run{1,2,34}.log`; `prA-host-disk-full/` (per-run events, status, output, attempt lists, cache report); `prA-real-root-capacity-and-caches.json`. All are in `SHA256SUMS`.
 
 **Next, needing no approval:** PR 7 (vsock copy-in). **Waiting:** approval of #8 at `7e210381`, and the elders' ruling on the seat token (§29).
+
+
+## 31. #8 merged (2026-09-24)
+
+| GitHub PR | Plan | Approved head (= gated head) | Review | Merged | Merge commit |
+|---|---|---|---|---|---|
+| [#8](https://github.com/zeroemployeeorg/pomar/pull/8) | A, admission, slots, cache budgets, host-disk-full | `7e210381` | rodriveracom APPROVED at `7e210381` | 12:08:42Z | `e9d324ba` |
+
+Post-merge, `make verify` on `main` @ `e9d324ba` with the deny-list required is **GREEN** (`main-make-verify-e9d324ba6904.log`), and the local branch is deleted. **Plan PRs merged: 1–6, 8′ and A.** The elders have not yet replied on §30's two notes (exit 0 on a full host is failed; the provisional budgets), nor on the seat token (§29). Next: **PR 7** (transfer mechanism A, vsock copy-in), then 9, 10, 11.
