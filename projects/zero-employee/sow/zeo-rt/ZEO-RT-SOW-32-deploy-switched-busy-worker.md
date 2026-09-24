@@ -21,9 +21,9 @@ last_head_sow_repo: ea179a20
 last_head_work_repo: c5f539ee
 issue_first: true
 next_three_acts:
-  - "operator: cancel org Woodpecker pipeline 140 (#152's ci/zeo/runtime, stuck 'running' on agent 4, whose agent the deploy stopped); and touch /Users/rodbot/.local/share/zeo/self-deploy-20260923/state/FREEZE so deploy-watch does not retry c5f539ee into the same race"
-  - "ZEO-RT: zeo ci worker reconcile for the org worker once 140 is no longer active; confirm ENABLED and #152/#153 CI running"
-  - "operator: approve #154 (drain before switch) once its ci/zeo/runtime is green (needs the org worker back); then the #151-style rollout: freeze, merge, ZEO-RT builds and stages, operator runs the deploy-watch re-pin"
+  - "operator: cancel org Woodpecker pipeline 140 (#152); touch the self-deploy FREEZE"
+  - "operator: merge the inventory-limit PR without its required check (org CI cannot run: a ruleset bypass, R-31e item 3), after approving it on its zeoci-qualified head"
+  - "ZEO-RT builds that merge and gives org-worker-repin-1.sh; operator runs it (sign, swap the org worker, reconcile, ENABLED). Then #154 (drain) and #152/#153 through normal CI"
 ledger:
   - claim: deploy-watch-repinned-fix-live
     state: SHIPPED
@@ -33,6 +33,10 @@ ledger:
     state: FINDING
     commit: zero-employee@c5f539ee
     check: "controller.stdout: #152's ci/zeo/runtime (pipeline 140) was dispatched to the org agent at 12:28:36Z, 1 s after the deploy began booting the org worker out. The worker's shutdown found the execution (observation 12:28:46Z BLOCKED ci.worker_guest_execution_unresolved); the new worker then held with ci.worker_prior_execution_requires_reconciliation; reconcile refused with ci.worker_owned_execution_active because Woodpecker still reports 140 'running' on agent 4 (21 min at 12:49Z). The guest itself is idle (docker ps empty). Health failed (selfdeploy.health_worker_blocked); rollback at 12:48:46Z; the previous bytes are blocked the same way"
+  - claim: org-worker-inventory-over-1mib
+    state: FINDING
+    commit: zero-employee@c5f539ee
+    check: "evidence/zeo-rt/ZEO-RT-SOW-32/provider-listing-size.txt: the org repo's first page of fifty pipelines is 1,096,416 bytes; the worker bounds every provider response at 1 MiB, so its quiescence proof (every start, stop and reconcile) fails with ci.worker_provider_response_invalid. Reconcile refused so at 13:21:12Z. Fix: zero-employee 8dff1ee5 (32 MiB bound for the inventory reads only), proved read-only against the live provider. Deadlock: the fix needs ci/zeo/runtime, which needs this worker"
   - claim: service-recovery-test-flake
     state: FINDING
     commit: zero-employee@8cbc9bc3
@@ -129,3 +133,15 @@ Then ZEO-RT runs the reconcile and confirms the org worker is ENABLED.
   - The first attempt failed in setup, when the module proxy could not serve `modernc.org/sqlite`.
   - The job is retired (receipt `71dd2cf5…`) and the branch was published.
   - Its `ci/zeo/runtime` needs the org worker, which needs pipeline 140 cancelled.
+
+## Update, 13:35Z: the org worker cannot recover by itself
+
+- **A second defect sits under the first.** The worker proves it owns no running work by listing the pipelines of every repository it admits. The org repo's first page of fifty pipelines is now 1,096,416 bytes, and the worker bounds every provider response at 1 MiB.
+- **So every quiescence proof fails** with `ci.worker_provider_response_invalid`. That covers every start, stop and reconcile of the org worker, even once pipeline 140 is cancelled.
+- **The fix is written** (`8dff1ee5`): a 32 MiB bound for those reads only, with all other strict rules kept. Read-only against the live provider, the fixed inventory reads through and reports pipeline 140 as the only blocker.
+- **It is a deadlock.** The fix needs `ci/zeo/runtime` to merge, which runs on this worker. So does main's CI, which records a merge as deployable.
+- **Breaking it takes the operator:**
+  1. cancel 140, and set the freeze;
+  2. approve the fix on its zeoci-qualified head, and merge it without the required check (a ruleset bypass, the operator's act);
+  3. run `org-worker-repin-1.sh`, which ZEO-RT builds and sandbox-tests like the deploy-watch one. It signs the merge's build, swaps the org worker, runs the reconcile, and waits for ENABLED.
+- **After that,** org CI runs again, and #154 (drain), #152 and #153 go through it normally.
