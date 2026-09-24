@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #6 (plan PR 6) awaits approval; HELD on approval capacity, R-32c; next PR 8′ needs none
+resting: HELD   # #6 and #7 (plan PRs 6, 8′) await approval; HELD on approval capacity, R-32c; next PR A needs none
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -61,7 +61,11 @@ ledger:
     state: PR-OPEN-AWAITING-APPROVAL
     commit: 8a81d54d409bbf8129a61f39bb35b7128ada18cf
     check: "zeroemployeeorg/pomar#6; pr6-make-verify-8a81d54d409b-run{1,2,3}.log GREEN; pr6-mirror-live, pr6-source-attempt, pr6-entitlement-controls"
-  - claim: "plan PRs 8′, A, 7, 9, 10, 11 (R-34 order)"
+  - claim: "plan PR 8′ (GitHub #7): read-only base rootfs per image digest, APFS clone per attempt"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: 0032f4ef3edbcfcd3b79518a2390b16b58179026
+    check: "zeroemployeeorg/pomar#7 (stacked on #6); pr8-make-verify-0032f4ef3edb-run{1,2,3}.log GREEN; pr8-base-and-clones (clone <1 ms, attempt 1–2 s)"
+  - claim: "plan PRs A, 7, 9, 10, 11 (R-34 order)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
@@ -726,3 +730,48 @@ Ad-hoc signed, virtualization entitlement only, as non-admin. **Host-mode and sh
 **One inconsistency, flagged and not acted on:** §3b says the seat token "is a fine-grained token scoped to `zeroemployeeorg/pomar` (and read on the test-source repos)". A fine-grained token is bound to **one** resource owner. The test sources (`rodriveracom/zero-employee`, `rodriveracom/zeoconnect`) and the records repo (`rodriveracom/org-zeroemployeeorg`) are owned by `rodriveracom`, so a single token cannot cover them. The same section says the seat-token request "is ruled separately", so the stream keeps the live token as it is (scopes `gist, read:org, repo`, §20) until that ruling. It points the elders at the conflict.
 
 **Resting:** `HELD`: #6 (plan PR 6) awaits approval. Next without approval: **PR 8′**.
+
+
+## 28. Plan PR 8′ (base rootfs + APFS clone per attempt) — [zeroemployeeorg/pomar#7](https://github.com/zeroemployeeorg/pomar/pull/7), stacked on #6 (2026-09-24)
+
+**Branch and head:** `pb-08-apfs-clone` @ `0032f4ef`, based on `pb-06-source-mirror` @ `8a81d54d`, 3 commits. **`make verify` GREEN ×3 in a row** (`pr8-make-verify-0032f4ef3edb-run{1,2,3}.log`): hygiene 44 files, 0 findings, about 92 s each from clean.
+
+### 28.1 Against the elders' condition 1 (ruling issuecomment-5806407748 §2.1)
+
+| Condition | How it is met |
+|---|---|
+| base = a `cache` object keyed by the arm64 manifest digest, built once from the unpacked layers | `bases/<4220c5d8…>/rootfs.ext4`, ledgered `image/cache/base-4220c5d84f68` before it exists. `pomar-host build-base` uses Containerization's public `EXT4Unpacker`, and the manifest it reports **must equal the pin** or the build is torn down. |
+| never written to after it is built; read-only; hash verified on first use per boot | mode `0444`; sha256 recorded in `rootfs.sha256` (0400): `3c767435…b9c8`. `Verify` refuses a writable base and **re-hashes on the first use after each machine boot** (`kern.boottime` sec in `verified-boot`); later uses in that boot skip the hash. Unit tests: tampering is caught on the next boot, a writable base is refused, and a failed build leaves nothing unaccounted. |
+| each attempt's clone is an `attempt` object made with `clonefile`, torn down with the attempt | The clone sits at `store/containers/<attempt>/rootfs.ext4`, inside the attempt's ledgered `vm` object, so `manager.delete` and venue teardown remove it with the container. The directory was empty after both live runs. |
+| evidence: clone time and bytes written per attempt, beside the 133 s unpack | below |
+
+### 28.2 Live (`pr8-base-and-clones-0032f4ef3edb.log`, `pr8-manager-run.log`)
+
+| Measure | Unpack per attempt (§12, §23) | Clone per attempt (now) |
+|---|---|---|
+| root filesystem per attempt | ≈133 s (2 GiB ext4 unpack) | **`clone_ms` 0** (< 1 ms) |
+| start request → exit, trivial command | ≈135 s | **2 s** (`c1`, echo + `uname -r`) |
+| start request → exit, 100 MiB write | — | **1 s** (`c2`) |
+| bytes written (approx., from the volume's free space) | the whole unpacked image | **c1 ≈ 315,392 B (308 KiB); c2 ≈ 105,340,928 B (100.5 MiB)**, against the 104,857,600-byte file c2 wrote |
+| one-time base build | — | 132 s; 2 GiB logical, 917 MiB allocated |
+| afterwards | — | `store/containers` empty; no VM process; **0 unaccounted**; manager stopped cleanly |
+
+The `bytes_written_approx` figure counts other writers on the volume too, which is fine for one attempt at a time on an otherwise idle host. PR A's admission will use the job class's **measured** peak. This number is a measurement input, not an admission figure.
+
+### 28.3 The Swift Testing flake, second round
+
+- **#6's build-order fix did not close it.** At `28b80b7`, the first `make verify` after source edits failed, and **one clean build in three** failed as well (`pr8-make-verify-05e94f14c307-run2.log`). So the cause is not only stale state.
+- **Evidence for the likely cause:** in a failing compile, the command line loads `ObservationMacros` and `SwiftMacros` but **not** `plugins/testing/libTestingMacros.dylib`. Passing runs print no command lines, so this is a strong hypothesis, not a proof.
+- **Mitigation:**
+  - an explicit `-plugin-path` to the testing plugin directory, with **identical flags for build and test**, plus a clean build per gate;
+  - trial: **5/5 clean builds passed** (`pr8-plugin-path-trial.log`), then 3/3 full gates;
+  - before it, about one clean build in three failed.
+- **#6's own three GREEN gates are real**, but #6 carries only the partial fix. The full mitigation lands with #7. If Rod merges #6 alone, its gate may flake until #7 lands.
+
+### 28.4 Slips
+
+- A log line in `pr8-base-and-clones-…` prints `kern.boottime sec: 876591`. That is the stream's `sed`, which picked the `usec` field. The code's own pattern takes the first `sec =` and recorded the correct `1790211316`.
+
+**Approvals:** **#6 at `8a81d54d`**, then **#7 at `0032f4ef`**. Both are filed and HELD on approval capacity (R-32c).
+
+**Next without approval:** **PR A**: claim-time admission by peak plus 10 GiB, CPU and memory slots, cache budgets with ledgered eviction, and the host-disk-full test on a bounded volume. It stacks on #7.
