@@ -27,9 +27,9 @@ last_head_sow_repo: ae2f9108a472ee190606270b075850ccdedea4ed   # base of this co
 last_head_work_repo: 42a887d3c92c339d04dfb606e780eb6b0aa5fd61
 ledger:
   - claim: P-0 host prepared, and the reboot procedure proven
-    state: PARTIAL
+    state: RUN-ONCE-AWAITING-ELDERS-ACCEPTANCE
     commit: none
-    check: "power, SSH, update policy and rodbot account applied per the operator's logs (p0-setup-log-excerpt.txt); reboot test NOT run (readback-16-boot.txt:3, boot precedes P-0); MDM update risk open (§2.3)"
+    check: "power, SSH, update policy and rodbot account per the operator's logs (p0-setup-log-excerpt.txt); reboot test run 2026-09-24 by runbook 2 block 7, with FileVault unlocked over SSH ≈69 s after the reboot command and the rodbot GUI login not applicable (no password): POMAR-SOW-03 §22; MDM risk now concrete (macOS 27 offered, §22 finding 2)"
   - claim: P-A host recon
     state: DONE-PENDING-REVIEW
     commit: this commit
