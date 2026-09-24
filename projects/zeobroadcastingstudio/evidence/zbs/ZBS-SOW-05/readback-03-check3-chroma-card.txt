@@ -1,0 +1,99 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && cat src/content/slides/profrod/2026-09-24-vector-databases/45-chroma.md && echo ---- && sed -n '120,160p' /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zbs/projects/zeobroadcastingstudio/evidence/zbs/ZBS-SOW-05/chroma-docs/docs_overview_getting-started.md
+# at 2026-09-24T04:40:58Z on Mac-mini
+
+---
+episode: profrod/2026-09-24-vector-databases
+kind: code
+mode: wide
+lang: python
+file: docs.trychroma.com · Getting Started (verbatim; comments moved below)
+label: CHROMA’S OWN QUICKSTART
+title: 'Chroma’s quickstart: the same verbs, its own model and its own default distance'
+duration: '2:00'
+steps:
+  - lines: 1-3
+    title: A collection with default settings
+    text: 'This collection uses Chroma’s default space: l2, “squared L2 norm” per its docs. Our store used cosine.'
+  - lines: 4-10
+    title: 'add(): ids and documents, like ours'
+    text: Chroma embeds these documents with its own model, all-MiniLM-L6-v2 by default. Not our 2-number vectors.
+  - lines: 11-14
+    title: 'query(): “Chroma will embed this for you”'
+    text: 'For cosine, its docs set configuration={"hnsw": {"space": "cosine"}}. It searches an HNSW index.'
+notes: >-
+  This is Chroma’s own quickstart, copied from its documentation; only the two trailing comments are moved to
+  the captions. The verbs match ours: add with ids and documents, query with text and a number of results.
+  Three differences, all from its docs. This collection uses the default distance, squared L2, not the cosine
+  we used. Chroma embeds the documents and the query with its own model, all-MiniLM-L6-v2 by default, not our
+  two-number vectors. And it searches an approximate HNSW index. We are not running Chroma tonight.
+teaching:
+  role: lesson
+  beat: transfer
+  objectives:
+    - transfer
+  evidence:
+    - chroma
+    - lab
+  takeaway: Chroma exposes the same verbs, with its own model, default distance and approximate index.
+  visual:
+    form: code
+    encodes: Chroma’s documented quickstart and what differs from our store.
+    focus: Chroma exposes the same verbs, with its own model, default distance and approximate index.
+    change: Highlight the collection, add, then query.
+---
+import chromadb
+chroma_client = chromadb.Client()
+collection = chroma_client.create_collection(name="my_collection")
+collection.add(
+    ids=["id1", "id2"],
+    documents=[
+        "This is a document about pineapple",
+        "This is a document about oranges"
+    ]
+)
+results = collection.query(
+    query_texts=["This is a query document about hawaii"],
+    n_results=2
+)
+----
+      <Step title="Create a Chroma Client">
+        ```python Python theme={null}
+        import chromadb
+        chroma_client = chromadb.Client()
+        ```
+      </Step>
+
+      <Step title="Create a collection">
+        Collections are where you'll store your embeddings, documents, and any additional metadata. Collections index your embeddings and documents, and enable efficient retrieval and filtering. You can create a collection with a name:
+
+        ```python Python theme={null}
+        collection = chroma_client.create_collection(name="my_collection")
+        ```
+      </Step>
+
+      <Step title="Add some text documents to the collection">
+        Chroma will store your text and handle embedding and indexing automatically. You can also customize the embedding model. You must provide unique string IDs for your documents.
+
+        ```python Python theme={null}
+        collection.add(
+            ids=["id1", "id2"],
+            documents=[
+                "This is a document about pineapple",
+                "This is a document about oranges"
+            ]
+        )
+        ```
+      </Step>
+
+      <Step title="Query the collection">
+        You can query the collection with a list of query texts, and Chroma will return the n most similar results. It's that easy!
+
+        ```python Python theme={null}
+        results = collection.query(
+            query_texts=["This is a query document about hawaii"], # Chroma will embed this for you
+            n_results=2 # how many results to return
+        )
+        print(results)
+        ```
+
+        If n\_results is not provided, Chroma will return 10 results by default. Here we only added 2 documents, so we set n\_results=2.
