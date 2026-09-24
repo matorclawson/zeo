@@ -21,7 +21,6 @@ last_head_sow_repo: 019d2409
 last_head_work_repo: 25967602
 issue_first: true
 next_three_acts:
-  - "DuckTyper stream or operator: cancel DuckTyper main pipeline 122 (repos/21), which has been running since 23:24:31Z with no live agent; then ZEO-RT runs ci worker reconcile for ducktyper-worker-20260919-v2 and confirms it ENABLED"
   - "operator, after his class on 2026-09-24: repin-2-v3.sh --preflight-only, then the run, at the screen"
   - "after re-pin 2: the R-26b step 4 SOW (org venue, then ci-private, then DuckTyper's venue, to ZeoWork, one at a time, each with its own plan and policy; ZeoWork's capacity plan first) with a capacity watch on AIPEMedia1; the tmux-seats finding; the PR after #148 with the storage-refused notification"
 ledger:
@@ -41,6 +40,10 @@ ledger:
     state: SHIPPED
     commit: zero-employee@25967602
     check: "/Volumes/ZeoWork/zeo-evidence/zero-employee/zeo-rt/ZEO-RT-SOW-21/repin-2-v3.sh (24 files verify; v1 and v2 in superseded/). Preflight requires each worker's newest observation to be ENABLED and applies external_storage.go's rule to both volumes from the worker's own policy; the rollback reason and NEXT line name a worker that runs its previous version but is blocked. Against the live blocked state at 23:50:51Z it refused correctly (44 and 12 GiB short). Eleven simulations: pass 0, worker-blocked 2, storage-refused 2, keychain-fail 1, keychain-held 1, fail-controller 1, hold-server 3, fail-supervisor 1, block-worker 1, preflight-mismatch 2, old-not-enabled 3"
+  - claim: ducktyper-worker-reconciled-and-enabled
+    state: SHIPPED
+    commit: zero-employee@e0892043
+    check: "DuckTyper stream cancelled main pipeline 122 on the operator's request (killed, finished 00:59:10Z; noted on #730). ci worker reconcile then exited 0 (observation 1790213679610212000-RECONCILED); worker.reserve ok and worker.enable ok at 2026-09-24T01:36:00Z (1790213760631030000-ENABLED). Both workers ENABLED; evidence/zeo-rt/ZEO-RT-SOW-24/ducktyper-enabled.txt"
 ---
 
 # ZEO-RT-SOW-24: AIPEMedia1 unblocked, the org worker is back, the DuckTyper worker waits on one stuck pipeline; re-pin 2 v3 is ready
@@ -112,3 +115,12 @@ Proven:
 - `sha256-both.txt`;
 - `after.txt`: checks, ACLs, the final listings, df, and both workers' observations;
 - `ducktyper-reconcile.txt`.
+
+## Update: both workers ready (appended 01:40Z)
+
+On the operator's request, the DuckTyper stream cancelled pipeline 122. It reads killed, finished
+at 00:59:10Z, and the cancel is noted on #730. ZEO-RT's `ci worker reconcile` then succeeded
+(`RECONCILED`), and the DuckTyper worker reserved and **ENABLED at 01:36:00Z**.
+
+**Both workers are ENABLED.** PR #196's pipeline 123 can now run, and DuckTyper merges #196 when
+it is green.
