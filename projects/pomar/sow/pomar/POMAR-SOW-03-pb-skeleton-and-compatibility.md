@@ -58,12 +58,12 @@ ledger:
     commit: "head 1e47cd743f60e22cd1c5fe230b3604aa33a0c11b; merge 6fa4432ae880e55e28a3f4439f7f2742f8776aa7"
     check: "zeroemployeeorg/pomar#5; pr4-make-verify-1e47cd743f60.log GREEN; pr4-g2-shapes.log (six live shapes); pr4-manager-run1..4.log; pr4-manager-events.jsonl"
   - claim: "plan PR 6 (GitHub #6): source mirrors pinned at admission; entitlement self-check; stable Swift test builds"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: 8a81d54d409bbf8129a61f39bb35b7128ada18cf
+    state: MERGED
+    commit: "head 8a81d54d409bbf8129a61f39bb35b7128ada18cf; merge b2db3cd75209d25185e5ba3f15195629496257b6"
     check: "zeroemployeeorg/pomar#6; pr6-make-verify-8a81d54d409b-run{1,2,3}.log GREEN; pr6-mirror-live, pr6-source-attempt, pr6-entitlement-controls"
   - claim: "plan PR 8′ (GitHub #7): read-only base rootfs per image digest, APFS clone per attempt"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: 0032f4ef3edbcfcd3b79518a2390b16b58179026
+    state: MERGED
+    commit: "head 0032f4ef3edbcfcd3b79518a2390b16b58179026; merge 673f15a16ed18f5a5de78d4ed95bddb0a401b974"
     check: "zeroemployeeorg/pomar#7 (stacked on #6); pr8-make-verify-0032f4ef3edb-run{1,2,3}.log GREEN; pr8-base-and-clones (clone <1 ms, attempt 1–2 s)"
   - claim: "plan PRs A, 7, 9, 10, 11 (R-34 order)"
     state: PLANNED
