@@ -85,11 +85,12 @@ worker must be idle first. The engine needs a drain step for workers:
 
 1. **The engine asks the worker to drain.** For example, it writes a request file beside the
    worker's heartbeat.
-2. **The worker stops taking work:** it closes the transport, so its agent can't claim new tasks.
+2. **The worker stops taking work:** it pauses its agent in the provider (`no_schedule`), so nothing
+   new is scheduled to it. Its transport stays up, so a running job finishes (as built in #154).
 3. **The worker confirms it is idle:**
    - no workflow is assigned to its agent (the provider inventory the worker already reads);
    - no container is running in the guest.
-   If either check fails, it reopens the transport, finishes that work, and tries again.
+   Until both hold it reports `draining`, and it re-proves them on every check.
 4. **The worker reports `drained`** in its heartbeat.
 5. **Only then does the engine switch it.**
    - A worker that is still busy after a bound defers the deploy (`waiting_on_drain`, recorded).
