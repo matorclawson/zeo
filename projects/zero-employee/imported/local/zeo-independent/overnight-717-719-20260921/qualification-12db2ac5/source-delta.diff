@@ -1,0 +1,374 @@
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 7615f91f..01ca47cf 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -433,6 +433,33 @@ func receiptFor(scope Scope, id, want string, record Record, commit string) Appe
+ // authority. Its uniqueness constraints and joins validate the complete chain
+ // without retaining all record bodies or imposing a maximum history length.
+ func (s *GitStore) scanLane(ctx context.Context, head string, scope Scope, operation string) (*Record, *Record, error) {
++	return s.withLaneIndex(ctx, head, scope, func(db *sql.DB, maxSeq int64) (*Record, *Record, error) {
++		load := func(query string, arg any) (*Record, error) {
++			var path string
++			err := db.QueryRowContext(ctx, query, arg).Scan(&path)
++			if errors.Is(err, sql.ErrNoRows) {
++				return nil, nil
++			}
++			if err != nil {
++				return nil, ErrStore
++			}
++			data, err := s.object(ctx, head, path)
++			if err != nil {
++				return nil, err
++			}
++			r, err := ReadSOWRecord(s.root, scope, path, data)
++			return &r, err
++		}
++		tip, err := load(`SELECT path FROM records WHERE seq=?`, maxSeq)
++		if err != nil {
++			return nil, nil, err
++		}
++		existing, err := load(`SELECT path FROM records WHERE operation=?`, operation)
++		return tip, existing, err
++	})
++}
++
++func (s *GitStore) withLaneIndex(ctx context.Context, head string, scope Scope, use func(*sql.DB, int64) (*Record, *Record, error)) (*Record, *Record, error) {
+ 	temp, err := os.CreateTemp(s.control, "scan-*.sqlite")
+ 	if err != nil {
+ 		return nil, nil, ErrStore
+@@ -491,28 +518,7 @@ func (s *GitStore) scanLane(ctx context.Context, head string, scope Scope, opera
+ 	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records r LEFT JOIN records p ON p.seq=r.seq-1 WHERE (r.seq=1 AND (r.previous!='' OR r.rev!=1)) OR (r.seq>1 AND (p.seq IS NULL OR r.previous!=p.digest OR r.rev!=p.rev+1 OR r.seconds<p.seconds OR (r.seconds=p.seconds AND r.nanos<p.nanos)))`).Scan(&bad); err != nil || bad != 0 {
+ 		return nil, nil, ErrRecord
+ 	}
+-	load := func(query string, arg any) (*Record, error) {
+-		var path string
+-		err := db.QueryRowContext(ctx, query, arg).Scan(&path)
+-		if errors.Is(err, sql.ErrNoRows) {
+-			return nil, nil
+-		}
+-		if err != nil {
+-			return nil, ErrStore
+-		}
+-		data, err := s.object(ctx, head, path)
+-		if err != nil {
+-			return nil, err
+-		}
+-		r, err := ReadSOWRecord(s.root, scope, path, data)
+-		return &r, err
+-	}
+-	tip, err := load(`SELECT path FROM records WHERE seq=?`, maxSeq)
+-	if err != nil {
+-		return nil, nil, err
+-	}
+-	existing, err := load(`SELECT path FROM records WHERE operation=?`, operation)
+-	return tip, existing, err
++	return use(db, maxSeq)
+ }
+ 
+ func (s *GitStore) walkTree(ctx context.Context, head, dir string, visit func(string, string) error) error {
+diff --git a/internal/workledger/query.go b/internal/workledger/query.go
+new file mode 100644
+index 00000000..8b6d57a3
+--- /dev/null
++++ b/internal/workledger/query.go
+@@ -0,0 +1,132 @@
++package workledger
++
++import (
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++)
++
++var ErrCursor = errors.New("workledger.cursor_refused")
++
++const MaxPageRecords = 64
++const MaxPageBytes = 4 << 20
++
++// ChainCursor names a verified record at an immutable Git snapshot. It is a
++// locator, not an authorization token; the runtime must admit and log reads.
++type ChainCursor struct {
++	Commit      string `json:"commit"`
++	ScopeDigest string `json:"scope_digest"`
++	After       string `json:"after"`
++}
++
++type ChainQuery struct {
++	Limit int `json:"limit"`
++	// Since starts a new snapshot after an exact record digest. Cursor resumes
++	// an existing snapshot. They are mutually exclusive.
++	Since  string       `json:"since,omitempty"`
++	Cursor *ChainCursor `json:"cursor,omitempty"`
++}
++
++type ChainPage struct {
++	Schema  string       `json:"schema"`
++	Scope   Scope        `json:"scope"`
++	Commit  string       `json:"commit"`
++	Records []Record     `json:"records"`
++	Next    *ChainCursor `json:"next,omitempty"`
++}
++
++// QueryChain reads committed SOW records without a provider call. A complete
++// disk-backed chain validation precedes every page; malformed history outside
++// the returned page also refuses the query. Only a bounded page resides in
++// memory. Rebuilding the disposable index is currently linear in raw history.
++// Callers must authorize/log the read separately, including cross-lane reads.
++// Records prove committed content, not append-receipt completion or execution.
++func (s *GitStore) QueryChain(ctx context.Context, scope Scope, query ChainQuery) (ChainPage, error) {
++	if scope.Validate() != nil || scope.Organization != s.organization || scope.RecordRepository != s.repository {
++		return ChainPage{}, ErrScope
++	}
++	if query.Limit < 1 || query.Limit > MaxPageRecords || (query.Since != "" && !hash.MatchString(query.Since)) || (query.Since != "" && query.Cursor != nil) {
++		return ChainPage{}, ErrCursor
++	}
++	scope.Issues = append([]int(nil), scope.Issues...)
++	scopeBytes, _ := json.Marshal(scope)
++	scopeDigest := digest(scopeBytes)
++	var cursor ChainCursor
++	if query.Cursor != nil {
++		cursor = *query.Cursor
++		if !gitObjectID.MatchString(cursor.Commit) || cursor.ScopeDigest != scopeDigest || !hash.MatchString(cursor.After) {
++			return ChainPage{}, ErrCursor
++		}
++	}
++	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return ChainPage{}, err
++	}
++	defer unlock()
++	head, err := s.head(ctx)
++	if err != nil {
++		return ChainPage{}, err
++	}
++	after := query.Since
++	if query.Cursor != nil {
++		if _, err := s.run(ctx, nil, nil, 4096, "merge-base", "--is-ancestor", cursor.Commit, head); err != nil {
++			return ChainPage{}, ErrCursor
++		}
++		head, after = cursor.Commit, cursor.After
++	}
++	if err := privateDirectory(s.control); err != nil {
++		return ChainPage{}, err
++	}
++	page := ChainPage{Schema: "zeo.work-ledger-chain/v1", Scope: scope, Commit: head, Records: []Record{}}
++	_, _, err = s.withLaneIndex(ctx, head, scope, func(db *sql.DB, maxSeq int64) (*Record, *Record, error) {
++		var sequence int64
++		if after != "" {
++			if err := db.QueryRowContext(ctx, `SELECT seq FROM records WHERE digest=?`, after).Scan(&sequence); err != nil {
++				return nil, nil, ErrCursor
++			}
++		}
++		rows, err := db.QueryContext(ctx, `SELECT path FROM records WHERE seq>? ORDER BY seq LIMIT ?`, sequence, query.Limit)
++		if err != nil {
++			return nil, nil, ErrStore
++		}
++		defer rows.Close()
++		for rows.Next() {
++			var path string
++			if err := rows.Scan(&path); err != nil {
++				return nil, nil, ErrStore
++			}
++			data, err := s.object(ctx, head, path)
++			if err != nil {
++				return nil, nil, err
++			}
++			record, err := ReadSOWRecord(s.root, scope, path, data)
++			if err != nil {
++				return nil, nil, err
++			}
++			previousNext := page.Next
++			page.Records = append(page.Records, record)
++			page.Next = nil
++			if record.Envelope.Sequence < uint64(maxSeq) {
++				page.Next = &ChainCursor{Commit: head, ScopeDigest: scopeDigest, After: record.Digest}
++			}
++			encoded, err := json.Marshal(page)
++			if err != nil {
++				return nil, nil, ErrStore
++			}
++			if len(encoded) > MaxPageBytes {
++				page.Records = page.Records[:len(page.Records)-1]
++				page.Next = previousNext
++				if len(page.Records) == 0 {
++					return nil, nil, ErrStore
++				}
++				break
++			}
++		}
++		return nil, nil, rows.Err()
++	})
++	if err != nil {
++		return ChainPage{}, err
++	}
++	return page, nil
++}
+diff --git a/internal/workledger/query_test.go b/internal/workledger/query_test.go
+new file mode 100644
+index 00000000..9a1baf65
+--- /dev/null
++++ b/internal/workledger/query_test.go
+@@ -0,0 +1,162 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++)
++
++func TestChainSnapshotResumeAndOfflineClone(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	second, err := s.AppendSOW(context.Background(), scope, "master", transition("second"), appendMarker("second"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1})
++	if err != nil || len(page.Records) != 1 || page.Records[0].Digest != first.RecordDigest || page.Next == nil {
++		t.Fatalf("first page: %+v %v", page, err)
++	}
++	third, err := s.AppendSOW(context.Background(), scope, "sparring", transition("third"), appendMarker("third"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	resumed, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1, Cursor: page.Next})
++	if err != nil || len(resumed.Records) != 1 || resumed.Records[0].Digest != second.RecordDigest || resumed.Next != nil || resumed.Commit != page.Commit {
++		t.Fatalf("snapshot changed: %+v %v", resumed, err)
++	}
++	delta, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: MaxPageRecords, Since: second.RecordDigest})
++	if err != nil || len(delta.Records) != 1 || delta.Records[0].Digest != third.RecordDigest || delta.Next != nil {
++		t.Fatalf("delta: %+v %v", delta, err)
++	}
++	clone := filepath.Join(t.TempDir(), "clone")
++	storeGit(t, s.root, "clone", "--no-hardlinks", s.root, clone)
++	clone, err = filepath.EvalSymlinks(clone)
++	if err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
++	offline, err := NewGitStore(context.Background(), GitStoreConfig{Root: clone, GitBinary: s.git, Ref: s.ref, Organization: scope.Organization, RecordRepository: scope.RecordRepository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	copied, err := offline.QueryChain(context.Background(), scope, ChainQuery{Limit: 1, Cursor: page.Next})
++	if err != nil || !reflect.DeepEqual(copied, resumed) {
++		t.Fatalf("offline resume differs: %+v %v", copied, err)
++	}
++	// The derived scan index is disposable; queries never leave one as authority.
++	entries, err := os.ReadDir(offline.control)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if len(entries) != 0 {
++		t.Fatalf("query retained sidecars: %v", entries)
++	}
++}
++
++func TestChainRejectsCursorScopeAndMissingRecord(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	_, err := s.AppendSOW(context.Background(), scope, "master", transition("second"), appendMarker("second"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1})
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, query := range []ChainQuery{{Limit: 0}, {Limit: MaxPageRecords + 1}, {Limit: 1, Since: "bad"}, {Limit: 1, Since: first.RecordDigest, Cursor: page.Next}, {Limit: 1, Since: "sha256:" + strings.Repeat("0", 64)}} {
++		if _, err := s.QueryChain(context.Background(), scope, query); !errors.Is(err, ErrCursor) {
++			t.Fatalf("accepted bad query %+v: %v", query, err)
++		}
++	}
++	changed := scope
++	changed.Issues = append(append([]int(nil), scope.Issues...), scope.Issues[len(scope.Issues)-1]+1)
++	if _, err := s.QueryChain(context.Background(), changed, ChainQuery{Limit: 1, Cursor: page.Next}); !errors.Is(err, ErrCursor) {
++		t.Fatalf("cross-scope cursor: %v", err)
++	}
++	// Cursor commits must remain ancestors of the current admitted ref.
++	storeGit(t, s.root, "reset", "--hard", first.Commit)
++	if _, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1, Cursor: page.Next}); !errors.Is(err, ErrCursor) {
++		t.Fatalf("removed snapshot accepted: %v", err)
++	}
++}
++
++func TestChainValidatesBeyondRequestedPage(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	openFixture(t, s, scope, source)
++	second, err := s.AppendSOW(context.Background(), scope, "master", transition("second"), appendMarker("second"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	_, err = s.AppendSOW(context.Background(), scope, "master", transition("third"), appendMarker("third"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, s.root, "rm", second.RecordPath)
++	storeGit(t, s.root, "commit", "-m", "Broken history fixture")
++	page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1})
++	if !errors.Is(err, ErrRecord) || len(page.Records) != 0 {
++		t.Fatalf("partial success for broken tail: %+v %v", page, err)
++	}
++}
++
++func TestChainPageByteBoundDoesNotDropRecords(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	source = append(source, []byte("\n"+strings.Repeat("x", 700000)+"\n")...)
++	openFixture(t, s, scope, source)
++	for _, id := range []string{"two", "three", "four", "five"} {
++		if _, err := s.AppendSOW(context.Background(), scope, "master", transition(id), appendMarker(id)); err != nil {
++			t.Fatal(err)
++		}
++	}
++	var cursor *ChainCursor
++	var seen int
++	for pages := 0; ; pages++ {
++		if pages > 5 {
++			t.Fatal("cursor failed to advance")
++		}
++		page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: MaxPageRecords, Cursor: cursor})
++		if err != nil {
++			t.Fatal(err)
++		}
++		encoded, err := json.Marshal(page)
++		if err != nil || len(encoded) > MaxPageBytes {
++			t.Fatalf("unbounded response: %d %v", len(encoded), err)
++		}
++		for _, record := range page.Records {
++			seen++
++			if record.Envelope.Sequence != uint64(seen) {
++				t.Fatalf("skipped/duplicate sequence: %d", record.Envelope.Sequence)
++			}
++		}
++		if pages == 0 && page.Next == nil {
++			t.Fatal("fixture did not exercise byte pagination")
++		}
++		cursor = page.Next
++		if cursor == nil {
++			break
++		}
++	}
++	if seen != 5 {
++		t.Fatalf("lost records: %d", seen)
++	}
++}
++
++func TestChainEmptyAndCanceledRead(t *testing.T) {
++	s, scope, _ := storeFixture(t)
++	page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1})
++	if err != nil || len(page.Records) != 0 || page.Next != nil || page.Commit == "" {
++		t.Fatalf("empty: %+v %v", page, err)
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	if _, err := s.QueryChain(ctx, scope, ChainQuery{Limit: 1}); err == nil {
++		t.Fatal("canceled query succeeded")
++	}
++}

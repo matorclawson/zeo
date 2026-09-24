@@ -1,0 +1,9 @@
+# Message record codec preparation
+
+Head b8cb12bc92a8e8d071e968a641624a83f7517211 is committed but not yet qualified/published. Adds a pure message codec, not an enabled ledger verb or independent store.
+
+Envelope.validateIdentity extracts existing common scope/identity/sequence/source-hash checks; Envelope.validate retains the same six SOW-kind whitelist. Existing SOW rendering and path rules are unchanged. Message records use the same envelope version and global sequence/previous fields, require sequence>=2 and kind=message, and have closed genre/created/updated/message frontmatter. Metadata has sorted unique recipient identities, an optional same-lane reply locator and bounded unique scoped source locators. Body bytes (including CRLF) remain exact. Canonical frontmatter, date/envelope agreement, full record/path hash and original-source digest are checked. New filenames are stream-EVENT-n-message-sequence-hash.md in the same stream directory; this is a runtime message extension, not a SOW revision or a claimed preexisting SOW filename rule.
+
+Tests check an offline-root round trip, unchanged inputs/body, absence of SOW/rev fields, refusal by the SOW-only reader, and rejection of changed body/path/scope/date/source hash, extra fields, first-record messages, ambiguous recipients, cross-lane thread locators, duplicate source locators and NUL body bytes.
+
+The codec only validates locator shape/scope; canonical runtime role/admission, recipient existence, referenced record existence and chain continuity require the upcoming shared writer/index integration. Current GitStore/query/socket still only admit six SOW record kinds. No message is enabled live or written to an organization checkout. Ruling/learning/mirror types remain to be implemented against their existing shapes. This is not completion of #719 or #717.

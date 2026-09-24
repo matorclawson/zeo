@@ -1,0 +1,57 @@
+# 2026-09-23T19:48:35Z read-only observations
+## open PR checks
+org-zeroemployeeorg#731 5dfe7a45
+   status ci/woodpecker/pr/owned-corpus-governance-v7 pending 2026-09-23T17:44:39Z
+org-zeroemployeeorg#727 1fd2e39b
+   status ci/woodpecker/pr/owned-corpus-governance-v7 pending 2026-09-22T20:45:41Z
+org-zeroemployeeorg#726 69f1d7a9
+   status ci/woodpecker/pr/owned-corpus-governance-v7 pending 2026-09-22T14:37:08Z
+ducktyper#193 5c4e3f3f
+   check ci/zeo/ducktyper completed action_required Runtime qualification blocked
+   status ci/woodpecker/pr/ducktyper success 2026-09-23T19:30:57Z
+ducktyper#192 a04e4f5a
+   check ci/zeo/ducktyper completed action_required Runtime qualification blocked
+   status ci/woodpecker/pr/ducktyper success 2026-09-23T19:08:20Z
+ducktyper#190 5cd4914c
+   check ci/zeo/ducktyper completed action_required Runtime qualification blocked
+   status ci/woodpecker/pr/ducktyper pending 2026-09-23T19:42:05Z
+ducktyper#189 fa166b06
+   check ci/zeo/ducktyper completed action_required Runtime qualification blocked
+   status ci/woodpecker/pr/ducktyper pending 2026-09-23T19:41:57Z
+## org repo pipeline labels (.woodpecker/owned-corpus-governance-v7.yml)
+labels:
+  platform: linux/arm64
+  pool: zeo-canary-20260914
+clone:
+## worker policies (agent, labels, venue)
+{"agent_id":1,"labels":"platform=linux/arm64,pool=zeo-canary-20260914,repo=rodriveracom/org-zeroemployeeorg","worker_port_file":"/Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-linux-canary/ssh.config"}
+{"agent_id":2,"labels":"platform=linux/arm64,pool=zeo-canary-20260914,repo=rodriveracom/ducktyper","worker_port_file":"/Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-linux-canary/ssh.config"}
+{"agent_id":4,"labels":"platform=linux/arm64,!pool=zeo-org-20260920,repo=*","worker_port_file":"/Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/ssh.config"}
+## canary worker (agent 1) observations
+1789482752924441000-ENABLED.json
+1789683787139367000-BLOCKED.json
+1789776378277619000-BLOCKED.json
+1789776422747077000-RECONCILED.json
+## canary worker launchd
+	state = not running
+	runs = 11
+	last exit code = 0
+## canary worker stdout tail
+{"plan_id":"org-worker-20260914-v4","reason":"ci.worker_running_identity_mismatch","state":"BLOCKED"}
+{"plan_id":"org-worker-20260914-v4","reason":"ci.storage_identity_unavailable","state":"BLOCKED"}
+{"plan_id":"org-worker-20260914-v4","reason":"ci.worker_provider_unavailable\nci.worker_provider_http_401","state":"BLOCKED"}
+## DuckTyper server report
+{"pull_request":189,"head":"fa166b06","state":"BLOCKED","reason":"ci.server_source_capacity_refused"}
+{"pull_request":190,"head":"5cd4914c","state":"BLOCKED","reason":"ci.server_source_capacity_refused"}
+{"pull_request":192,"head":"a04e4f5a","state":"BLOCKED","reason":"ci.server_source_capacity_refused"}
+{"pull_request":193,"head":"5c4e3f3f","state":"BLOCKED","reason":"ci.server_source_capacity_refused"}
+{"pull_request":0,"head":"e2648a9a","state":"PASSED","reason":null}
+## eviction dry-run
+2026-09-23T19:48:47Z store before: 7 requests, 3303908 KiB
+2026-09-23T19:48:47Z WOULD MOVE 5397bc7fac226e3187f47ee554543acfb92a8bc51ca20a25e3a021cbc5508f72 head=3c6c03d7 base=4836d17a bytes=482569803
+2026-09-23T19:48:47Z WOULD MOVE e33f4db671dd02a06b4ead49ee29e95c7688614c0fe919be3bb86545aa92f66d head=82e1930f base=3c6c03d7 bytes=482566756
+2026-09-23T19:48:47Z WOULD MOVE e3c5c2456015e7c8d802321513d785bdf2466fb79fd9e44e97d567685bed5968 head=38c14186 base=4b6d3e4e bytes=482576834
+2026-09-23T19:48:47Z WOULD MOVE 8ec07092abe74bb7c3d1e33c27d17682b6caa78294efbd7561aa9eff6ab2e306 head=4b6d3e4e base=3c6c03d7 bytes=482567694
+2026-09-23T19:48:47Z WOULD MOVE 33a755b86d3ff42a523ae87a303d7d45d1d7de627078c738cb7e3acfb9bdc320 head=6fbe659d base=e2648a9a bytes=482569039
+2026-09-23T19:48:47Z store after: 7 requests, 3303908 KiB; moved 0 (dry-run=1)
+2026-09-23T19:48:47Z The DuckTyper server picks up the room on its next cycle (about 60 s); no restart is needed.

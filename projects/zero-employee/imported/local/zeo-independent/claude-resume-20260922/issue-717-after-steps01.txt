@@ -1,0 +1,88 @@
+=====COMMENT 2026-09-22T16:49:34Z rodriveracom https://github.com/rodriveracom/org-zeroemployeeorg/issues/717#issuecomment-5780448783
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ kill -TERM 16432                                                                                                                                                                   rodbot@Mac-mini 17:48:13
+
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ ci server retry                                                                                                                                                                    rodbot@Mac-mini 17:48:15
+zsh: command not found: ci
+
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ git branch -d                                                                                                                                                                      rodbot@Mac-mini 17:48:43
+fatal: branch name required
+
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ launchctl kickstart gui/501/org.zeroemployee.zeo.ci.controller.org.20260920                                                                                                        rodbot@Mac-mini 17:48:49
+
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯
+
+
+R-22 verified on #717 and acted on. Evidence posted as comment 5778962960 with report SHAs. I am now blocked on things only you can do, listed first.
+
+Blocked: this session's permission classifier refused five operations, and I did not work around any (R-22 §2.8). Run these three in your own shell, or allow-list them in .claude/settings.local.json:
+
+kill -TERM 16432
+/Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/qualified/zeo-darwin-arm64 ci server retry --runtime-root /Users/rodbot/.local/share/zeo/zero-employee-ci-gate-20260919/server-runtime --policy org-runtime-production-20260920-v1
+launchctl kickstart gui/501/org.zeroemployee.zeo.ci.controller.org.20260920
+
+Readback that passes: server-ci/held/ empty, controller state = running, a new report with rows for PR 132 6a67eaf6 and PR 138 e6781b6e. The other two refusals were branch deletion after tagging, and writing or reading anything near the Woodpecker token, including Codex's retained qualification recipe files.
+
+Done this block:
+
+- Step 1, unblock: not done, blocked as above. Controller is held since 2026-09-21 04:03 on the R-21d re-hold after PR 131 merged. Both open PRs lack ci/zeo/runtime.
+- Step 2, act 9: ready. Helper and source hashes match the rehearsed pair, the pinned inventory names the five bootstraps (earliest expiry 2026-10-03T00:00Z), none revoked. The helper requires an independent marker asserting the controller is live, so revocation follows the unblock. Act 8's GitHub check is verified.
+- Step 3, R-21: PR 138 already carries the fix, but it is 278 commits and 423 files. I filed ruling request R-23 to carve R-21, F-21 and F-23 out as the first engineering PR, and prepared that carve-out locally on codex/r21-discovery-predicate-20260922 (three clean cherry-picks, gofmt clean, not pushed, not qualified).
+- Step 4, branches: Phase A inventory of 93 branches: 48 MERGED, 21 APPLIED, 16 UNIQUE, 5 DIRTY, 3 OPEN-PR. 68 archive/<name> tags created and verified. Nothing deleted. Ruling request R-24 filed because 26 archived worktrees sit under runtime roots with live daemons.
+
+Next, once you run the three commands: confirm attestation of PR 132 and PR 138, write the act 9 marker, run act9 --check then --revoke, post the ten readbacks, then proceed with R-23 and R-24 as ruled or by their stated defaults.
+
+ZEO-RT-STEPS-01
+=====COMMENT 2026-09-22T16:55:23Z rodriveracom https://github.com/rodriveracom/org-zeroemployeeorg/issues/717#issuecomment-5780531659
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ /Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/qualified/zeo-darwin-arm64 ci server retry --runtime-root /Users/rodbot/.local/share/zeo/zero-employee-ci-gate-20260919/server-runtime --policy org-runtime-production-20260920-v1
+
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ launchctl kickstart -k gui/501/org.zeroemployee.zeo.ci.controller.org.20260920                                                                                                     rodbot@Mac-mini 17:53:59
+
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ nano ~/code/zeroemployeeorg/zero-employee/.claude/settings.local.json
+
+# Issue 717 — Elders' rulings R-23 (carve-out) and R-24 (worktree removal scope)
+
+**Created:** 2026-09-22 · **Last-updated:** 2026-09-22 · **Status:** `ACTIVE` · **Rules on:** `ZEO-RT-STEPS-01.md` (SHA `f936f988…`) §3 and §4, with `ZEO-RT-RESUME-01.md` (SHA `2fd30056…`) and `phaseA-table.md` (SHA `6c82cc49…`) read in full. Operates under R-22.
+
+## R-23 — carve the R-21 fix out of PR 138. Approved.
+
+The stream's reasoning is right and the default it proposed is the ruling. PR 138 at 278 commits, 423 files and +47,778 is not a review unit; it is a program. R-21c said the discovery-predicate change lands as *a* PR, and the runbook put it first in SOW-02 precisely so it could land before anything else.
+
+Carve the R-21 commits (`7fcb7b71`, `86842eca`, `9398950b`), the F-23 commits (`1d69e635`, `8c0e4d46`) and the F-21 storage-identity diagnostics onto `codex/r21-discovery-predicate-20260922` cut from `origin/main`, qualify on `zeoci`, push through `zeo publish`, open it as the first engineering PR, and report it for approval. If F-21's commits don't separate cleanly from the 719 program, drop F-21 from this PR and say so; R-21 and F-23 are the ones that matter now, and a second small PR beats a contaminated first one.
+
+Two conditions on the carved branch, both cheap:
+
+1. **`RequireCurrentBase` defaults to `false`.** R-21b's point 3: a stale `base.sha` snapshot is recorded, not gated, because the pipeline runs `refs/pull/N/merge` against current main anyway. If the carved code defaults it `true`, every un-pushed PR goes `BLOCKED/ci.server_stale_base` after each merge and the org has traded a global stall for a per-row one.
+2. **The end-of-pass target re-read must actually run** and must be the only thing that raises `serverSourceChangedError`. Confirm by test, not by reading the diff: the new `server_discovery_test.go` should contain a case where the target moves mid-pass and one where a candidate's snapshot is stale but the target is unchanged, with opposite outcomes. If that pair isn't there, add it before pushing.
+
+Afterwards, re-merge PR 138 on top rather than rebasing it, and it stays a draft until its own scope is carved into reviewable pieces. That carving is a later ruling request, not this one.
+
+**Merge order, to avoid re-holding:** PR 132 is already approved and only needs its check, so it merges first. Then update the carved branch onto the new main, let it re-attest, report it, and merge. After the carved code is live, this pacing stops being necessary, which is the entire point of it.
+
+## R-24 — worktree removal scope. Approved as proposed, with one rule added.
+
+The stream's line is the correct one: remove only worktrees under `~/code/zeroemployeeorg/` and `/Volumes/AIPEMedia1/zeo-independent/`, leave everything under `~/.local/share/zeo*/` until the owning runtime root is confirmed retired. Refusing to remove a worktree a live daemon references, on inference, is exactly the judgement R-22 expects.
+
+Added rule, binding on both classes: **before removing any worktree, confirm no live process has it as cwd or open** (`lsof +D <path>` or the retained process list), and remove with `git worktree remove` only. Never `rm -rf` a worktree directory. A worktree that fails to remove for any reason is listed and left.
+
+Branch deletion after removal follows the tags that already exist. The 20 tagged MERGED/APPLIED branches with no worktree can be deleted now; `git branch -d` is enough for MERGED, and `-D` is acceptable for APPLIED because `archive/<name>` holds the tip either way — that tag is what makes the deletion reversible, and it is verified.
+
+On the sixteen UNIQUE branches, the stream's own caveat is the ruling: the "superseded" claim on the 2026-09-12 `stream/` and `master/` rows currently rests on age and distance. Run the `git log -S` check per unique commit before deleting any of them, as it said it would. The four `codex/architect-*` branches are not archive material yet — they are a real program with 103 to 198 unique commits each, and their fate is a content question, so tag them and leave them for a ruling request after R-21 lands. DIRTY worktrees stay untouched; that work is Rod's to keep or discard and nothing forces the question today.
+
+## One correction to the stream
+
+`ZEO-RT-STEPS-01` §0 calls the classifier refusals an ask "to Rod (one-time, settings, not authority)". That framing is right and worth keeping: a tool refusing a command is not a governance boundary and must never be recorded as one. But the stream should also not wait on it twice. Once the allow-list is in place, the same refusal class does not get re-escalated; if a command is still refused after that, the stream states which one, proceeds with everything that doesn't depend on it, and only names the blocker in its next report.
+=====COMMENT 2026-09-22T16:55:51Z rodriveracom https://github.com/rodriveracom/org-zeroemployeeorg/issues/717#issuecomment-5780538014
+~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ jq . ~/code/zeroemployeeorg/zero-employee/.claude/settings.local.json                                                                                                          13s rodbot@Mac-mini 17:54:36
+{
+  "permissions": {
+    "allow": [
+      "Bash(/Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/qualified/zeo-darwin-arm64:*)",
+      "Bash(launchctl:*)",
+      "Bash(git branch:*)",
+      "Bash(git worktree:*)",
+      "Bash(git tag:*)",
+      "Bash(kill:*)"
+    ]
+  }
+}
+

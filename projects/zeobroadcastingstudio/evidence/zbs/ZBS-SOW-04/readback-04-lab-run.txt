@@ -1,0 +1,29 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && python3 --version && python3 -B public/lessons/vector_db_lab.py --self-test && python3 -B public/lessons/vector_db_lab.py && python3 -B -c 'import ast,sys; t=ast.parse(open("public/lessons/vector_db_lab.py").read()); print("imports:", sorted({a.name for n in ast.walk(t) if isinstance(n,(ast.Import,ast.ImportFrom)) for a in n.names} | {n.module for n in ast.walk(t) if isinstance(n,ast.ImportFrom)} - {None}))'
+# at 2026-09-24T04:07:29Z on Mac-mini
+
+Python 3.14.3
+PASS: vocabulary 24, loss 2.720 -> 1.617, retrieval and refusals checked
+SYNTHETIC NOTES, seeded training run; not a model benchmark
+
+vocabulary: 24 words: cents chocolate cone customers dairy-free delivers friday invoice kids mango monday oat order pay scoop sends sorbet strawberry sugar supplier tubs vanilla vegan waffle
+one-hot(vanilla) has a single 1 at index 21
+loss per pair: epoch 1 2.720 -> epoch 120 1.617
+cos('vegan', 'dairy-free') = +0.99
+cos('vanilla', 'chocolate') = +0.97
+cos('vegan', 'invoice') = +0.50
+
+query: 'a vegan treat'
+keyword search: ['mango sorbet is dairy-free and vegan', 'oat vanilla is dairy-free and vegan', 'vegan customers ask for sorbet']
+vector search #1: n3  vegan customers ask for sorbet  (cos 0.9999)
+vector search #2: n1  mango sorbet is dairy-free and vegan  (cos 0.9998)
+vector search #3: n2  oat vanilla is dairy-free and vegan  (cos 0.9848)
+vector search #4: n4  dairy-free customers ask for oat vanilla  (cos 0.9828)
+
+the delivery day moved to friday:
+  nearest two: ['n9', 'n13'] ['the supplier delivers tubs on monday', 'the supplier delivers tubs on friday']
+  where current=True: ['the supplier delivers tubs on friday']
+  after delete n9: ['the supplier delivers tubs on friday']
+
+by hand: query vegan oat kids pooled ['1.00', '0.33', '1.00', '0.00']
+dot products: {'h1': '25/9', 'h2': '9/9', 'h3': '3/9'} -> nearest h1 oat vanilla vegan
+imports: ['argparse', 'json', 'math', 'random']

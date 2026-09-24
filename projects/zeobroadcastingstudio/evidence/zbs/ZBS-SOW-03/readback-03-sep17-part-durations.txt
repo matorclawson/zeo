@@ -1,0 +1,11 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs/src/content/slides/profrod/2026-09-17-agent-loop && for f in *.md; do k=$(sed -n 's/^kind: *//p' $f | head -1); d=$(sed -n "s/^duration: *//p" $f | head -1 | tr -d "'\""); echo "$f $k $d"; done | awk '{ if($2=="section"){p++} d=$3; if(d ~ /:/){split(d,a,":"); m=a[1]+a[2]/60} else {m=d+0} s[p]+=m; n[p]++; t+=m } END { for(i=0;i<=p;i++) printf "part %d: %d cards, %.2f planned min
+", i, n[i], s[i]; printf "total timed: %.2f min
+", t }'
+# at 2026-09-24T03:03:09Z on Mac-mini
+
+part 0: 0 cards, 0.00 planned min
+part 1: 12 cards, 16.00 planned min
+part 2: 15 cards, 20.25 planned min
+part 3: 15 cards, 18.00 planned min
+part 4: 18 cards, 21.00 planned min
+total timed: 76.75 min

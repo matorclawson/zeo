@@ -1,0 +1,94 @@
+Note: switching to '7f4fbf15c2dcf69f4a79de75c942b6bfe460da54'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "7f4fbf15c2dcf69f4a79de75c942b6bfe460da54"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/corpus ./internal/workledger ./internal/contextledger ./contracts ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/contextledger-darwin.test ./internal/contextledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/workledger-darwin.test ./internal/workledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/organization-darwin.test ./internal/organization; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L10:1s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L11:1s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L12:1s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L13:2s] go: downloading github.com/google/uuid v1.6.0
+[verification:L14:2s] go: downloading golang.org/x/text v0.14.0
+[verification:L15:9s] go: downloading modernc.org/libc v1.74.4
+[verification:L16:13s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L17:13s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L18:13s] go: downloading modernc.org/memory v1.11.0
+[verification:L19:13s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L20:27s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.364s
+[verification:L21:37s] --- FAIL: TestGitStoreAppendReplayAndOfflineClone (0.08s)
+[verification:L22:37s]     git_store_test.go:95: workledger.record_invalid
+[verification:L23:37s] --- FAIL: TestGitStoreConcurrentProcessesRetainBothTransitions (0.08s)
+[verification:L24:37s]     git_store_test.go:189: child: exit status 1 --- FAIL: TestGitStoreProcessHelper (0.02s)
+[verification:L25:37s]             git_store_test.go:158: workledger.record_invalid
+[verification:L26:37s]         FAIL
+[verification:L27:37s] --- FAIL: TestGitStoreProcessDeathReconcilesSameOperation (0.35s)
+[verification:L28:37s]     --- FAIL: TestGitStoreProcessDeathReconcilesSameOperation/intent (0.10s)
+[verification:L29:37s]         git_store_test.go:231: child did not exit at intent: exit status 1 --- FAIL: TestGitStoreProcessHelper (0.03s)
+[verification:L30:37s]                 git_store_test.go:158: workledger.record_invalid
+[verification:L31:37s]             FAIL
+[verification:L32:37s]     --- FAIL: TestGitStoreProcessDeathReconcilesSameOperation/git-ref (0.07s)
+[verification:L33:37s]         git_store_test.go:231: child did not exit at git-ref: exit status 1 --- FAIL: TestGitStoreProcessHelper (0.02s)
+[verification:L34:37s]                 git_store_test.go:158: workledger.record_invalid
+[verification:L35:37s]             FAIL
+[verification:L36:37s]     --- FAIL: TestGitStoreProcessDeathReconcilesSameOperation/record (0.07s)
+[verification:L37:37s]         git_store_test.go:231: child did not exit at record: exit status 1 --- FAIL: TestGitStoreProcessHelper (0.02s)
+[verification:L38:37s]                 git_store_test.go:158: workledger.record_invalid
+[verification:L39:37s]             FAIL
+[verification:L40:37s]     --- FAIL: TestGitStoreProcessDeathReconcilesSameOperation/receipt (0.10s)
+[verification:L41:37s]         git_store_test.go:231: child did not exit at receipt: exit status 1 --- FAIL: TestGitStoreProcessHelper (0.02s)
+[verification:L42:37s]                 git_store_test.go:158: workledger.record_invalid
+[verification:L43:37s]             FAIL
+[verification:L44:37s] --- FAIL: TestGitStorePreservesForeignIndexAndRef (0.16s)
+[verification:L45:37s]     --- FAIL: TestGitStorePreservesForeignIndexAndRef/index (0.07s)
+[verification:L46:37s]         git_store_test.go:270: interruption: exit status 1 --- FAIL: TestGitStoreProcessHelper (0.02s)
+[verification:L47:37s]                 git_store_test.go:158: workledger.record_invalid
+[verification:L48:37s]             FAIL
+[verification:L49:37s]     --- FAIL: TestGitStorePreservesForeignIndexAndRef/ref (0.09s)
+[verification:L50:37s]         git_store_test.go:270: interruption: exit status 1 --- FAIL: TestGitStoreProcessHelper (0.02s)
+[verification:L51:37s]                 git_store_test.go:158: workledger.record_invalid
+[verification:L52:37s]             FAIL
+[verification:L53:37s] --- FAIL: TestGitStoreKeepsCanonicalPredecessorAcrossTransformation (0.06s)
+[verification:L54:37s]     git_store_test.go:380: workledger.record_invalid
+[verification:L55:37s] FAIL
+[verification:L56:37s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/workledger	1.154s
+[verification:L57:39s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	2.092s
+[verification:L58:42s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.353s
+[verification:L59:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.024s
+[verification:L60:52s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	10.064s
+[verification:L61:52s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	7.235s
+[verification:L62:53s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.033s
+[verification:L63:69s] --- FAIL: TestTwoAdmittedSeatProcessesAppendOrderedGitRecords (0.11s)
+[verification:L64:69s]     work_ledger_git_test.go:157: admitted child: exit status 1 --- FAIL: TestAdmittedLedgerProcessHelper (0.02s)
+[verification:L65:69s]             work_ledger_git_test.go:100: workledger.record_invalid
+[verification:L66:69s]         FAIL
+[verification:L67:69s] FAIL
+[verification:L68:69s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/organization	15.494s
+[verification:L69:126s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	70.604s
+[verification:L70:126s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.128s
+[verification:L71:126s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	36.158s
+[verification:L72:126s] FAIL
+uuid=01M32780E8VFR13E3M2T29SN8E: exit code 1
+
+{"level":"fatal","error":"uuid=01M32780E8VFR13E3M2T29SN8E: exit code 1","time":"2026-09-21T15:54:19+01:00","message":"error running cli"}

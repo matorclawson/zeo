@@ -1,0 +1,364 @@
+diff --git a/internal/organization/ruling_finalization_process_test.go b/internal/organization/ruling_finalization_process_test.go
+new file mode 100644
+index 00000000..8d0aa78c
+--- /dev/null
++++ b/internal/organization/ruling_finalization_process_test.go
+@@ -0,0 +1,148 @@
++package organization
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"syscall"
++	"testing"
++	"time"
++)
++
++type rulingFinalizationProcessInput struct {
++	Store    Store
++	Project  Project
++	Binding  BindingEvent
++	Delivery RulingDelivery
++	Proof    RulingCompletion
++}
++
++// These are storage/locking tests with a stub verifier. They do not establish
++// provider provenance, full daemon recovery, or power-loss durability.
++func TestRulingFinalizationRecoveryAcrossProcesses(t *testing.T) {
++	for _, stage := range []string{"intent", "release", "receipt"} {
++		t.Run(stage, func(t *testing.T) {
++			s, p, b, delivery, proof := rulingFinalizationFixture(t)
++			input := rulingFinalizationProcessInput{s, p, b, delivery, proof}
++			raw, err := json.Marshal(input)
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := filepath.Join(t.TempDir(), "input.json")
++			if err := os.WriteFile(path, raw, 0600); err != nil {
++				t.Fatal(err)
++			}
++			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
++			defer cancel()
++			command := func(crash string) *exec.Cmd {
++				cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRulingFinalizationProcessHelper$")
++				cmd.Env = append(os.Environ(), "ZEO_RULING_FINALIZATION_INPUT="+path, "ZEO_RULING_FINALIZATION_CRASH="+crash)
++				return cmd
++			}
++			out, err := command(stage).CombinedOutput()
++			var exited *exec.ExitError
++			if !errors.As(err, &exited) || ctx.Err() != nil {
++				t.Fatalf("child did not reach termination boundary: %v %s", err, out)
++			}
++			status, ok := exited.Sys().(syscall.WaitStatus)
++			if !ok || !status.Signaled() || status.Signal() != syscall.SIGKILL {
++				t.Fatalf("unexpected child exit: %v %s", err, out)
++			}
++			var intent RulingFinalization
++			if err := s.readRulingWork("ruling-finalization-intents", delivery.ID, &intent); err != nil {
++				t.Fatal(err)
++			}
++			head, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present {
++				t.Fatal(head, present, err)
++			}
++			expected := intent.Release
++			if stage == "intent" {
++				expected = rulingDeliveryClaim(delivery)
++			}
++			if !reflect.DeepEqual(head, expected) {
++				t.Fatal("termination crossed wrong release boundary", head)
++			}
++			var boundaryReceipt RulingFinalization
++			receiptErr := s.readRulingWork("ruling-finalizations", delivery.ID, &boundaryReceipt)
++			if stage == "receipt" {
++				if receiptErr != nil || !reflect.DeepEqual(boundaryReceipt, intent) {
++					t.Fatal("termination did not retain exact final receipt", receiptErr)
++				}
++			} else if !errors.Is(receiptErr, os.ErrNotExist) {
++				t.Fatal("final receipt appeared before its boundary", receiptErr)
++			}
++			type outcome struct {
++				raw []byte
++				err error
++			}
++			results := make(chan outcome, 4)
++			for i := 0; i < cap(results); i++ {
++				go func() { raw, err := command("").CombinedOutput(); results <- outcome{raw, err} }()
++			}
++			for i := 0; i < cap(results); i++ {
++				result := <-results
++				if result.err != nil {
++					t.Fatalf("competing recovery: %v %s", result.err, result.raw)
++				}
++			}
++			var completed RulingFinalization
++			if err := s.readRulingWork("ruling-finalizations", delivery.ID, &completed); err != nil || !reflect.DeepEqual(completed, intent) {
++				t.Fatal("recovery changed retained finalization", err)
++			}
++			head, present, err = s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present || !reflect.DeepEqual(head, intent.Release) {
++				t.Fatal("recovery changed release", head, err)
++			}
++			dir, err := s.ownershipClaimsDir(delivery.Packet.OwnershipKey)
++			if err != nil {
++				t.Fatal(err)
++			}
++			entries, err := os.ReadDir(dir)
++			if err != nil || len(entries) != 2 {
++				t.Fatal("recovery added ownership epochs", err)
++			}
++			if _, err := s.ReadRulingDelivery(p, b, delivery.ID); err == nil {
++				t.Fatal("released delivery regained dispatch permission")
++			}
++		})
++	}
++}
++
++func TestRulingFinalizationProcessHelper(t *testing.T) {
++	path := os.Getenv("ZEO_RULING_FINALIZATION_INPUT")
++	if path == "" {
++		t.Skip("owned child only")
++	}
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var input rulingFinalizationProcessInput
++	if err := json.Unmarshal(raw, &input); err != nil {
++		t.Fatal(err)
++	}
++	crash := os.Getenv("ZEO_RULING_FINALIZATION_CRASH")
++	got, err := input.Store.finalizeRulingDelivery(input.Project, input.Binding, input.Delivery.ID, input.Proof, func() error { return nil }, func(stage string) {
++		if crash == stage {
++			if err := syscall.Kill(os.Getpid(), syscall.SIGKILL); err != nil {
++				t.Fatal(err)
++			}
++			t.Fatal("SIGKILL returned without terminating child")
++		}
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if crash != "" {
++		t.Fatal("termination boundary not reached")
++	}
++	var intent RulingFinalization
++	if err := input.Store.readRulingWork("ruling-finalization-intents", input.Delivery.ID, &intent); err != nil || !reflect.DeepEqual(got, intent) {
++		t.Fatal("recovered result differs from retained intent", err)
++	}
++}
+diff --git a/internal/service/ruling_delivery_test.go b/internal/service/ruling_delivery_test.go
+index 9ecf5bd0..5a5fa8f4 100644
+--- a/internal/service/ruling_delivery_test.go
++++ b/internal/service/ruling_delivery_test.go
+@@ -24,7 +24,7 @@ func (d *rulingLostReplyDriver) Inject(context.Context, lifecycle.ActorEndpoint,
+ 	return lifecycle.Injection{}, errors.New("fixture provider accepted request but reply was lost")
+ }
+ 
+-func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *Coordinator, driver *lifecycle.ClaudeDriver, socket, root string, manifest workLedgerStoreConfig, target workledger.PendingRuling) {
++func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *Coordinator, driver *lifecycle.ClaudeDriver, socket, root string, manifest workLedgerStoreConfig, target workledger.PendingRuling, mode string) {
+ 	t.Helper()
+ 	now := time.Now().UTC()
+ 	project := organization.Project{SchemaVersion: 2, OrganizationID: target.Request.Scope.Organization, ProjectID: organization.OrganizationScope, Seats: []string{"operator", "architect"}}
+@@ -79,7 +79,7 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	if _, err := journal.ReadRulingDelivery(project, binding, command.CausationRef); err != nil {
+ 		t.Fatal("pending completion sweep changed admission", err)
+ 	}
+-	fixture := ledgerSocketFixture{Socket: socket, Result: filepath.Join(root, "automatic-result.json"), AutomaticRule: true}
++	fixture := ledgerSocketFixture{Socket: socket, Result: filepath.Join(root, "automatic-result.json"), AutomaticRule: true, AutomaticOutcome: mode}
+ 	raw, _ := json.Marshal(fixture)
+ 	fixturePath := filepath.Join(root, "automatic-fixture.json")
+ 	if err := os.WriteFile(fixturePath, raw, 0600); err != nil {
+@@ -103,17 +103,33 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 		if status.State.Terminal() {
+ 			break
+ 		}
++		if mode == "lost-receipt" {
++			if raw, err := os.ReadFile(fixture.Result); err == nil {
++				var completed ledgerSocketOutcome
++				if json.Unmarshal(raw, &completed) == nil && len(completed.Replies) == 8 {
++					break
++				}
++			}
++		}
+ 		if time.Now().After(deadline) {
+ 			t.Fatal("automatic provider round trip did not finish", status.State)
+ 		}
+ 		time.Sleep(10 * time.Millisecond)
+ 	}
+-	if status.State != lifecycle.StateCompleted || status.Receipt == nil || len(status.Injections) != 1 {
++	if mode == "lost-receipt" {
++		if status.Receipt != nil || status.State != lifecycle.StateControlInjected || len(status.Injections) != 1 {
++			t.Fatal("withheld receipt became completion", status.State)
++		}
++	} else if status.State != lifecycle.StateCompleted || status.Receipt == nil || len(status.Injections) != 1 {
+ 		t.Fatal("automatic provider receipt not proven", status.State)
+ 	}
+ 	var outcome ledgerSocketOutcome
+ 	raw, err = os.ReadFile(fixture.Result)
+-	if err != nil || json.Unmarshal(raw, &outcome) != nil || outcome.Error != "" || len(outcome.Replies) != 8 || len(outcome.Reads) != 2 {
++	wantReplies := 8
++	if mode == "no-answer" {
++		wantReplies = 0
++	}
++	if err != nil || json.Unmarshal(raw, &outcome) != nil || outcome.Error != "" || len(outcome.Replies) != wantReplies || len(outcome.Reads) != 2 {
+ 		t.Fatal("automatic socket evidence incomplete", outcome.Error, err)
+ 	}
+ 	for i, reply := range outcome.Replies {
+@@ -121,7 +137,7 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 			t.Fatal("automatic answer authority mismatch", i, reply.Error)
+ 		}
+ 	}
+-	if !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
++	if wantReplies != 0 && !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
+ 		t.Fatal("automatic answer replay changed")
+ 	}
+ 	var document workledger.DocumentChunk
+@@ -134,6 +150,52 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	if json.Unmarshal([]byte(strings.TrimPrefix(command.Instruction, rulingInstruction)), &dispatched) != nil {
+ 		t.Fatal("invalid dispatched payload")
+ 	}
++	if mode != "answered" {
++		for i := 0; i < 3; i++ {
++			restarted = reopen()
++			bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
++			err := restarted.finalizeRulingDelivery(bounded)
++			cancel()
++			if err == nil {
++				t.Fatal("incomplete proof finalized ownership", mode)
++			}
++			claim, present, err := journal.OwnershipStatusFor(command.CausationRef)
++			if err != nil || !present || claim.Epoch != 1 || claim.State != organization.OwnershipHeld {
++				t.Fatal("incomplete completion changed owner", claim, err)
++			}
++			queueErr := restarted.queueRulingDelivery(ctx)
++			if mode == "no-answer" && queueErr == nil {
++				t.Fatal("completed provider without answer lost reconciliation obligation")
++			}
++			if mode == "lost-receipt" && queueErr != nil {
++				t.Fatal(queueErr)
++			}
++			if err := restarted.lifecycle.Tick(ctx); err != nil {
++				t.Fatal(err)
++			}
++		}
++		pending, err := writer.QueryPendingRulings(ctx, target.Request.Scope)
++		wantPending, wantRecords := 0, 5
++		if mode == "no-answer" {
++			wantPending, wantRecords = 1, 3
++		}
++		if err != nil || len(pending.Requests) != wantPending {
++			t.Fatal("wrong incomplete ledger outcome", mode, err)
++		}
++		page, err := writer.QueryChain(ctx, target.Request.Scope, workledger.ChainQuery{Limit: 64})
++		if err != nil || len(page.Records) != wantRecords || page.Records[1].Digest != target.Request.Digest {
++			t.Fatal("incomplete completion repeated or lost ledger effects", mode, err)
++		}
++		_, originErr := writer.ReadRulingAnswerOrigin(ctx, target, dispatched.SessionID)
++		if (originErr == nil) != (mode == "lost-receipt") {
++			t.Fatal("wrong private answer provenance", mode, originErr)
++		}
++		after, err := restarted.lifecycle.List()
++		if err != nil || len(after) != 1 || len(after[0].Injections) != 1 || (after[0].Receipt == nil) != (mode == "lost-receipt") {
++			t.Fatal("incomplete completion repeated dispatch", err)
++		}
++		return
++	}
+ 	origin, err := writer.ReadRulingAnswerOrigin(ctx, target, dispatched.SessionID)
+ 	if err != nil || origin.SessionID != dispatched.SessionID || len(origin.Receipt.Records) != 2 {
+ 		t.Fatal("automatic answer lacks completed local provenance", err)
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index 2d4c92e5..c9c4c3fa 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -24,13 +24,14 @@ import (
+ )
+ 
+ type ledgerSocketFixture struct {
+-	Socket, Result string
+-	AuditDirectory string
+-	Input          workLedgerRequest
+-	LargeScope     workledger.Scope
+-	Ask            bool
+-	Rule           *workLedgerRuleRequest
+-	AutomaticRule  bool
++	Socket, Result   string
++	AuditDirectory   string
++	Input            workLedgerRequest
++	LargeScope       workledger.Scope
++	Ask              bool
++	Rule             *workLedgerRuleRequest
++	AutomaticRule    bool
++	AutomaticOutcome string
+ }
+ type ledgerSocketOutcome struct {
+ 	Replies       []ResponseEnvelope
+@@ -135,7 +136,7 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 		if err := os.WriteFile(fixture.Result, encoded, 0600); err != nil {
+ 			t.Fatal(err)
+ 		}
+-		if automaticReceipt != nil {
++		if automaticReceipt != nil && fixture.AutomaticOutcome != "lost-receipt" {
+ 			automaticReceipt.ConsumedAt = time.Now().UTC()
+ 			raw, _ := json.Marshal(automaticReceipt)
+ 			output, _ := json.Marshal(map[string]any{"type": "result", "result": string(raw)})
+@@ -144,6 +145,10 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 		// Keep this managed provider alive through response/readback.
+ 		scanner.Scan()
+ 	}
++	if fixture.AutomaticRule && fixture.AutomaticOutcome == "no-answer" {
++		finish()
++		return
++	}
+ 	if fixture.Rule != nil {
+ 		for i, mode := range []string{"answer", "replay", "question", "digest", "scope", "changed-answer", "second-answer"} {
+ 			input := *fixture.Rule
+@@ -330,7 +335,13 @@ func TestManagedSeatRequestsRulingOverActualSocket(t *testing.T) {
+ }
+ 
+ func TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer(t *testing.T) {
+-	testManagedLedgerSocketMode(t, true, false, true)
++	testManagedLedgerSocketMode(t, true, false, "answered")
++}
++
++func TestManagedSeatRequestsRulingOverActualSocketWithIncompleteCompletion(t *testing.T) {
++	for _, mode := range []string{"no-answer", "lost-receipt"} {
++		t.Run(mode, func(t *testing.T) { testManagedLedgerSocketMode(t, true, false, mode) })
++	}
+ }
+ 
+ func testManagedLedgerSocket(t *testing.T, ask bool) {
+@@ -341,7 +352,7 @@ func TestManagedArchitectAnswersRulingOverActualSocket(t *testing.T) {
+ 	testManagedLedgerSocketMode(t, false, true)
+ }
+ 
+-func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...bool) {
++func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...string) {
+ 	t.Helper()
+ 	root, err := os.MkdirTemp("/tmp", "zeo-ledger-")
+ 	if err != nil {
+@@ -611,7 +622,7 @@ func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...bool
+ 		if _, err := c.pendingRulingSource(ctx, 1, scope); err == nil {
+ 			t.Fatal("unconfigured source admitted")
+ 		}
+-		if len(automatic) == 0 || !automatic[0] {
++		if len(automatic) == 0 {
+ 			exerciseRulingDispatchLostReply(t, root, manifest, pending.Requests[0])
+ 		}
+ 		if outcome.Error != "" || len(outcome.Replies) != 8 {
+@@ -654,8 +665,8 @@ func testManagedLedgerSocketMode(t *testing.T, ask, rule bool, automatic ...bool
+ 		if !ok || len(questions) != 1 || questions[0].(map[string]any)["status"] != "OPEN" || questions[0].(map[string]any)["requested_from"] != "architect" {
+ 			t.Fatal("handover resolved or misrouted the request")
+ 		}
+-		if len(automatic) > 0 && automatic[0] {
+-			exerciseAutomaticRulingAnswer(t, ctx, c, driver, api.SocketPath(), root, manifest, pending.Requests[0])
++		if len(automatic) > 0 {
++			exerciseAutomaticRulingAnswer(t, ctx, c, driver, api.SocketPath(), root, manifest, pending.Requests[0], automatic[0])
+ 		}
+ 		return
+ 	}

@@ -1,0 +1,725 @@
+diff --git a/docs/work-ledger-runtime.md b/docs/work-ledger-runtime.md
+index 38826eaa..4fe41b61 100644
+--- a/docs/work-ledger-runtime.md
++++ b/docs/work-ledger-runtime.md
+@@ -1,9 +1,9 @@
+ # Runtime work ledger
+ 
+ The ledger writes attributed, immutable SOW records to an existing organization
+-record checkout. Git remains authoritative; SQLite indexes are disposable. Six
++record checkout. Git remains authoritative; SQLite indexes are disposable. Seven
+ private-socket write methods are implemented: `ledger.open`, `ledger.transition`,
+-`ledger.claim`, `ledger.bind`, `ledger.find`, and `ledger.close`. Other ledger kinds
++`ledger.claim`, `ledger.bind`, `ledger.find`, `ledger.close`, and `ledger.say`. Other ledger kinds
+ and mirrors remain unfinished.
+ 
+ ## Protected startup configuration
+@@ -60,6 +60,31 @@ interruption never discards that intent. An exact retry needs current admission
+ and reconciles the same record/commit; a changed request conflicts. Cross-binding
+ administrative recovery policy remains to be implemented.
+ 
++## Messages and mixed history
++
++`ledger.say` accepts a body, sorted unique recipient seat IDs, optional same-lane
++reply reference and scoped source references. The canonical project must declare
++each recipient; operator recipients are refused. Declaration does not establish
++current provider occupancy. A message is stored data, not provider injection or
++GitHub publication. Source locators convey no authority.
++
++Messages have a closed frontmatter schema and content-addressed `EVENT` filenames.
++This is an explicit runtime extension; existing SOW records still use schema 17
++and SOW/corpus validation. All records share one sequence and predecessor chain.
++SOW revisions also retain a separate predecessor when a message intervenes. A
++transition transforms the latest SOW, never the message body. Legacy serialized
++SOW records remain unchanged when no message intervenes.
++
++Message append, retained-intent recovery and fresh-clone operation replay resolve source/reply references in
++committed configured-repository content under the checkout lock. Historical reads
++also validate the complete histories of referenced lanes at the same Git snapshot,
++including references in records outside the requested page. An iterative traversal
++uses a disposable disk index for nodes and edges and visits each lane once. Missing
++or foreign targets, same-lane forward references and targets dated after their
++source refuse the whole operation. The in-memory frontier is capped at 256 lanes;
++exceeding this resource budget refuses without returning a truncated result. The
++index is still rebuilt for each operation; reusable indexes remain unfinished.
++
+ ## Read routing and audit
+ 
+ `ledger.chain` and `ledger.since` return metadata pages using the existing
+@@ -89,13 +114,25 @@ are runtime evidence and are not required for reading an offline Git clone.
+ 
+ The isolated Linux fixture loads a pinned private configuration, launches an
+ actual managed protocol-helper process, writes through Unix sockets and reads
+-three resulting records from a fresh local clone without a GitHub call. It tests
+-stable retry and refusal of an unrelated same-UID parent and a foreign lane.
++four resulting records, including a message, from a fresh local clone without a
++GitHub call. It tests stable retry, undeclared recipients, missing sources, and
++refusal of an unrelated same-UID parent and a foreign lane.
+ It is not a paid provider/model test or a live organization charter. Darwin
+ cross-compilation does not establish native runtime or window behavior.
+ 
++Storage fixtures terminate message child processes at intent, Git-ref, working
++record and receipt boundaries. They require a competing operation to wait for
++exact recovery, retain one commit and stable receipts, then continue the SOW.
++A fresh clone without private journals must replay the same message receipt and
++refuse a changed body, seat or session. Separate child processes race two messages
++and a message against a SOW transition, checking both bodies and revision lineage.
++These storage children use trusted fixture admission; canonical session/peer
++authorization is tested separately through the managed socket fixture. Process
++exit coverage is not power-loss qualification. Imported-message replay also checks
++valid, missing and foreign source references without changing Git history.
++
+ The internal full-document chain API retains its 4 MiB page limit; socket routes
+ use metadata and bounded document chunks instead. Reusable indexes, lane/blocked/
+-ruling/project projections, rulings/messages/learnings/mirrors and distillation
++ruling/project projections, rulings/learnings/mirrors and distillation
+ remain outstanding. Loading storage configuration alone does not complete either
+ issue #717 or #719.
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 01b779e6..a1fbb7da 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -357,6 +357,13 @@ func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op S
+ 			if existing.Envelope.RequestDigest != want || existing.Envelope.Seat != seat || existing.Envelope.Kind != op.Kind {
+ 				return AppendReceipt{}, ErrOperationConflict
+ 			}
++			// A fresh clone has no private intent to validate. Resolve the
++			// existing message's references before acknowledging its replay.
++			if existing.Envelope.Kind == "message" {
++				if err := s.validatePreparedRecord(ctx, head, scope, *existing); err != nil {
++					return AppendReceipt{}, err
++				}
++			}
+ 			commit, err := s.run(ctx, nil, nil, 4096, "log", "-1", "--format=%H", head, "--", existing.RelativePath)
+ 			if err != nil {
+ 				return AppendReceipt{}, err
+@@ -449,6 +456,17 @@ func (s *GitStore) scanLane(ctx context.Context, head string, scope Scope, opera
+ }
+ 
+ func (s *GitStore) withLaneIndex(ctx context.Context, head string, scope Scope, use func(*sql.DB, int64) (*Record, *Record, error)) (*Record, *Record, error) {
++	return s.withLaneIndexRaw(ctx, head, scope, func(db *sql.DB, maxSeq int64) (*Record, *Record, error) {
++		if err := s.validateReferenceClosure(ctx, head, scope, db); err != nil {
++			return nil, nil, err
++		}
++		return use(db, maxSeq)
++	})
++}
++
++// withLaneIndexRaw validates record bytes and both lineages. Only the closure
++// validator may use this without also resolving the lane's message references.
++func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scope, use func(*sql.DB, int64) (*Record, *Record, error)) (*Record, *Record, error) {
+ 	temp, err := os.CreateTemp(s.control, "scan-*.sqlite")
+ 	if err != nil {
+ 		return nil, nil, ErrStore
+diff --git a/internal/workledger/git_store_test.go b/internal/workledger/git_store_test.go
+index d537f703..327d6a3e 100644
+--- a/internal/workledger/git_store_test.go
++++ b/internal/workledger/git_store_test.go
+@@ -162,7 +162,16 @@ func TestGitStoreProcessHelper(t *testing.T) {
+ 	}
+ 	id := os.Getenv("ZEO_WORK_LEDGER_TEST_ID")
+ 	seat := os.Getenv("ZEO_WORK_LEDGER_TEST_SEAT")
+-	result, err := s.AppendSOW(context.Background(), scope, seat, transition(id), appendMarker(id))
++	var result AppendReceipt
++	if raw := os.Getenv("ZEO_WORK_LEDGER_TEST_MESSAGE"); raw != "" {
++		var message MessageContent
++		if err := json.Unmarshal([]byte(raw), &message); err != nil {
++			t.Fatal(err)
++		}
++		result, err = s.AppendGuardedMessage(context.Background(), scope, seat, "runtime-session:"+seat, id, message, func() error { return nil })
++	} else {
++		result, err = s.AppendSOW(context.Background(), scope, seat, transition(id), appendMarker(id))
++	}
+ 	if err != nil {
+ 		t.Fatal(err)
+ 	}
+diff --git a/internal/workledger/message_process_test.go b/internal/workledger/message_process_test.go
+new file mode 100644
+index 00000000..0c3c2c12
+--- /dev/null
++++ b/internal/workledger/message_process_test.go
+@@ -0,0 +1,198 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func messageChild(t *testing.T, ctx context.Context, s *GitStore, id, seat, crash string, content MessageContent) *exec.Cmd {
++	t.Helper()
++	raw, err := json.Marshal(content)
++	if err != nil {
++		t.Fatal(err)
++	}
++	cmd := storeChild(ctx, s, id, seat, crash)
++	cmd.Env = append(cmd.Env, "ZEO_WORK_LEDGER_TEST_MESSAGE="+string(raw))
++	return cmd
++}
++
++func fixtureMessage(scope Scope, first AppendReceipt, body string) MessageContent {
++	ref := RecordReference{Scope: scope, Digest: first.RecordDigest}
++	return MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, ReplyTo: &ref, Sources: []RecordReference{ref}}, Body: []byte(body)}
++}
++
++func TestMessageProcessDeathAndOfflineReplay(t *testing.T) {
++	for _, stage := range []string{"intent", "git-ref", "record", "receipt"} {
++		t.Run(stage, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++			defer cancel()
++			id := "message-" + stage
++			message := fixtureMessage(scope, first, "Retain exact message across process death: "+stage)
++			raw, err := messageChild(t, ctx, s, id, "sparring", stage, message).CombinedOutput()
++			var exited *exec.ExitError
++			if !errors.As(err, &exited) || exited.ExitCode() != 17 {
++				t.Fatalf("missing crash boundary: %v %s", err, raw)
++			}
++			guard := func() error { return nil }
++			if _, err := s.AppendGuardedMessage(ctx, scope, "master", "runtime-session:master", "other", message, guard); !errors.Is(err, ErrPendingOperation) {
++				t.Fatal("pending message bypassed", err)
++			}
++			receipt, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", id, message, guard)
++			if err != nil {
++				t.Fatal("message recovery", err)
++			}
++			again, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", id, message, guard)
++			if err != nil || !reflect.DeepEqual(receipt, again) {
++				t.Fatal("unstable recovery receipt", err)
++			}
++			if count := storeGit(t, s.root, "rev-list", "--count", first.Commit+"..HEAD"); count != "1" {
++				t.Fatal("duplicate recovery commit", count)
++			}
++			if storeGit(t, s.root, "status", "--porcelain") != "" {
++				t.Fatal("partial recovery checkout")
++			}
++			if _, err := os.Stat(filepath.Join(s.control, "active.json")); !os.IsNotExist(err) {
++				t.Fatal("active intent remains", err)
++			}
++			transitionReceipt, err := s.AppendCommand(ctx, scope, "master", "runtime-session:master", "progress", "transition", commandJSON(t, StateCommand{Status: "PROGRESS", Reason: "Continue SOW after recovered message."}))
++			if err != nil {
++				t.Fatal(err)
++			}
++
++			clone := filepath.Join(t.TempDir(), "offline-clone")
++			storeGit(t, s.root, "clone", "--no-local", s.root, clone)
++			clone, err = filepath.EvalSymlinks(clone)
++			if err != nil {
++				t.Fatal(err)
++			}
++			storeGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
++			reopened, err := NewGitStore(ctx, GitStoreConfig{Root: clone, GitBinary: s.git, Ref: s.ref, Organization: scope.Organization, RecordRepository: scope.RecordRepository})
++			if err != nil {
++				t.Fatal(err)
++			}
++			replay, err := reopened.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", id, message, guard)
++			if err != nil || !reflect.DeepEqual(receipt, replay) {
++				t.Fatal("offline clone lost operation receipt", replay, err)
++			}
++			for _, change := range []string{"body", "seat", "session"} {
++				altered, seat, session := message, "sparring", "runtime-session:sparring"
++				switch change {
++				case "body":
++					altered.Body = []byte("changed")
++				case "seat":
++					seat = "master"
++				case "session":
++					session = "runtime-session:different"
++				}
++				if _, err := reopened.AppendGuardedMessage(ctx, scope, seat, session, id, altered, guard); !errors.Is(err, ErrOperationConflict) {
++					t.Fatal("changed offline replay accepted", change, err)
++				}
++			}
++			page, err := reopened.QueryChain(ctx, scope, ChainQuery{Limit: 64})
++			if err != nil || len(page.Records) != 3 {
++				t.Fatal("offline chain", err)
++			}
++			_, body, err := corpus.ParseFrontmatter(page.Records[1].Document)
++			if err != nil || !bytes.Equal(body, message.Body) {
++				t.Fatal("message body lost", err)
++			}
++			last := page.Records[2]
++			fields, _, err := corpus.ParseFrontmatter(last.Document)
++			if err != nil || fields["rev"] != 2 || last.Envelope.Previous != receipt.RecordDigest || last.Envelope.SOWPrevious != first.RecordDigest {
++				t.Fatal("SOW recovery lineage", err)
++			}
++			if storeGit(t, clone, "rev-parse", "HEAD") != transitionReceipt.Commit || storeGit(t, clone, "status", "--porcelain") != "" {
++				t.Fatal("offline replay mutated Git")
++			}
++		})
++	}
++}
++
++func TestConcurrentMessageProcessesKeepBothKinds(t *testing.T) {
++	for _, mixed := range []bool{false, true} {
++		t.Run(fmt.Sprint("mixed-", mixed), func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++			defer cancel()
++			message := fixtureMessage(scope, first, "Concurrent message body")
++			children := []*exec.Cmd{messageChild(t, ctx, s, "message-a", "sparring", "", message), messageChild(t, ctx, s, "message-b", "master", "", message)}
++			if mixed {
++				children[1] = storeChild(ctx, s, "state-b", "master", "")
++			}
++			type result struct {
++				raw []byte
++				err error
++			}
++			done := make(chan result, 2)
++			for _, child := range children {
++				go func(cmd *exec.Cmd) { raw, err := cmd.CombinedOutput(); done <- result{raw, err} }(child)
++			}
++			receipts := map[string]AppendReceipt{}
++			for range children {
++				out := <-done
++				if out.err != nil {
++					t.Fatalf("child: %v %s", out.err, out.raw)
++				}
++				var receipt AppendReceipt
++				if json.Unmarshal(bytes.TrimSpace(out.raw), &receipt) != nil {
++					t.Fatalf("bad receipt: %s", out.raw)
++				}
++				receipts[receipt.RecordDigest] = receipt
++			}
++			if len(receipts) != 2 || storeGit(t, s.root, "rev-list", "--count", first.Commit+"..HEAD") != "2" {
++				t.Fatal("concurrent operations collapsed")
++			}
++			page, err := s.QueryChain(ctx, scope, ChainQuery{Limit: 64})
++			if err != nil || len(page.Records) != 3 {
++				t.Fatal("concurrent chain", err)
++			}
++			messages, states := 0, 0
++			for i, record := range page.Records[1:] {
++				if record.Envelope.Sequence != uint64(i+2) || record.Envelope.Previous != page.Records[i].Digest {
++					t.Fatal("global ordering lost")
++				}
++				if _, ok := receipts[record.Digest]; !ok {
++					t.Fatal("unacknowledged record")
++				}
++				fields, body, err := corpus.ParseFrontmatter(record.Document)
++				if err != nil {
++					t.Fatal(err)
++				}
++				switch record.Envelope.Kind {
++				case "message":
++					messages++
++					if !bytes.Equal(body, message.Body) {
++						t.Fatal("message body changed")
++					}
++				case "transition":
++					states++
++					if fields["rev"] != 2 || record.Envelope.sowPredecessor() != first.RecordDigest {
++						t.Fatal("SOW revision changed by message")
++					}
++				default:
++					t.Fatal("unexpected record kind")
++				}
++			}
++			if (mixed && (messages != 1 || states != 1)) || (!mixed && messages != 2) {
++				t.Fatal("lost record kind", messages, states)
++			}
++			if storeGit(t, s.root, "status", "--porcelain") != "" {
++				t.Fatal("concurrent writes left conflicts")
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/message_replay_test.go b/internal/workledger/message_replay_test.go
+new file mode 100644
+index 00000000..6ae6ee50
+--- /dev/null
++++ b/internal/workledger/message_replay_test.go
+@@ -0,0 +1,87 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++)
++
++// Imported Git records have no local intent. A matching operation digest must
++// not turn a message with a missing/foreign source into a successful replay.
++func TestImportedMessageReplayResolvesReferences(t *testing.T) {
++	for _, mode := range []string{"valid", "missing", "foreign"} {
++		t.Run(mode, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			ctx := context.Background()
++			data, err := s.object(ctx, first.Commit, first.RecordPath)
++			if err != nil {
++				t.Fatal(err)
++			}
++			prior, err := ReadRecord(s.root, scope, first.RecordPath, data)
++			if err != nil {
++				t.Fatal(err)
++			}
++			content := fixtureMessage(scope, first, "Imported attributed message")
++			if mode == "missing" {
++				content.Metadata.Sources[0].Digest = "sha256:" + strings.Repeat("0", 64)
++			}
++			if mode == "foreign" {
++				content.Metadata.Sources[0].Scope.Organization = "foreign"
++			}
++			raw, err := json.Marshal(content)
++			if err != nil {
++				t.Fatal(err)
++			}
++			payload, err := json.Marshal(struct {
++				Session string          `json:"session"`
++				Message json.RawMessage `json:"message"`
++			}{"runtime-session:sparring", raw})
++			if err != nil {
++				t.Fatal(err)
++			}
++			op := SOWOperation{ID: "imported", Kind: "message", Payload: payload}
++			e := prior.Envelope
++			e.Kind = "message"
++			e.Sequence = 2
++			e.Previous = prior.Digest
++			e.OperationID = op.ID
++			e.Seat = "sparring"
++			e.RecordedAt = e.RecordedAt.Add(time.Second)
++			e.SourceDigest = ""
++			e.RequestDigest = requestDigest(scope, e.Seat, op)
++			record, err := BuildMessageRecord(s.root, e, content)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(filepath.Join(s.root, record.RelativePath), record.Document, 0644); err != nil {
++				t.Fatal(err)
++			}
++			storeGit(t, s.root, "add", record.RelativePath)
++			storeGit(t, s.root, "commit", "-m", "Import message without private intent")
++			before := storeGit(t, s.root, "rev-parse", "HEAD")
++			receipt, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", op.ID, content, func() error { return nil })
++			if mode == "valid" {
++				if err != nil || receipt.RecordDigest != record.Digest || receipt.Commit != before {
++					t.Fatal("valid imported replay refused", receipt, err)
++				}
++			} else {
++				expected := ErrRecord
++				if mode == "foreign" {
++					expected = ErrScope
++				}
++				if !errors.Is(err, expected) || receipt.RecordDigest != "" {
++					t.Fatal("invalid reference acknowledged", receipt, err)
++				}
++			}
++			if storeGit(t, s.root, "rev-parse", "HEAD") != before || storeGit(t, s.root, "status", "--porcelain") != "" {
++				t.Fatal("replay changed imported history")
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/mixed_append.go b/internal/workledger/mixed_append.go
+index fb4da779..a35a5fed 100644
+--- a/internal/workledger/mixed_append.go
++++ b/internal/workledger/mixed_append.go
+@@ -77,8 +77,8 @@ func (s *GitStore) validatePreparedRecord(ctx context.Context, head string, scop
+ 				return ErrScope
+ 			}
+ 			_, _, err := s.withLaneIndex(ctx, head, ref.Scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
+-				var count int
+-				if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records WHERE digest=?`, ref.Digest).Scan(&count); err != nil || count != 1 {
++				var seconds, nanos int64
++				if err := db.QueryRowContext(ctx, `SELECT seconds,nanos FROM records WHERE digest=?`, ref.Digest).Scan(&seconds, &nanos); err != nil || seconds > record.Envelope.RecordedAt.Unix() || (seconds == record.Envelope.RecordedAt.Unix() && nanos > int64(record.Envelope.RecordedAt.Nanosecond())) {
+ 					return nil, nil, ErrRecord
+ 				}
+ 				return nil, nil, nil
+diff --git a/internal/workledger/reference_closure.go b/internal/workledger/reference_closure.go
+new file mode 100644
+index 00000000..dfc8e830
+--- /dev/null
++++ b/internal/workledger/reference_closure.go
+@@ -0,0 +1,124 @@
++package workledger
++
++import (
++	"context"
++	"database/sql"
++	"encoding/json"
++	"net/url"
++	"os"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// MaxReferenceLanes bounds the in-memory traversal frontier. Exceeding the
++// budget refuses the entire operation; it never returns a truncated success.
++const MaxReferenceLanes = 256
++
++// validateReferenceClosure walks lanes iteratively, once each, at one Git
++// snapshot. Nodes and edges live in a disposable disk index, not in memory.
++// Validating referenced lanes includes their complete histories and references,
++// so corruption outside the requested page cannot be hidden behind a locator.
++func (s *GitStore) validateReferenceClosure(ctx context.Context, head string, scope Scope, initial *sql.DB) error {
++	var messages int64
++	if err := initial.QueryRowContext(ctx, `SELECT count(*) FROM records WHERE kind='message'`).Scan(&messages); err != nil {
++		return ErrStore
++	}
++	if messages == 0 {
++		return nil
++	}
++	file, err := os.CreateTemp(s.control, "references-*.sqlite")
++	if err != nil {
++		return ErrStore
++	}
++	name := file.Name()
++	file.Close()
++	defer os.Remove(name)
++	graph, err := sql.Open("sqlite", (&url.URL{Scheme: "file", Path: name}).String())
++	if err != nil {
++		return ErrStore
++	}
++	defer graph.Close()
++	graph.SetMaxOpenConns(1)
++	if _, err = graph.ExecContext(ctx, `CREATE TABLE nodes(lane TEXT NOT NULL,digest TEXT NOT NULL,seq INTEGER NOT NULL,seconds INTEGER NOT NULL,nanos INTEGER NOT NULL,PRIMARY KEY(lane,digest)); CREATE TABLE edges(lane TEXT NOT NULL,seq INTEGER NOT NULL,seconds INTEGER NOT NULL,nanos INTEGER NOT NULL,target_lane TEXT NOT NULL,target_digest TEXT NOT NULL)`); err != nil {
++		return ErrStore
++	}
++	tx, err := graph.BeginTx(ctx, nil)
++	if err != nil {
++		return ErrStore
++	}
++	defer tx.Rollback()
++	encode := func(scope Scope) string { raw, _ := json.Marshal(scope); return string(raw) }
++	queue := []Scope{scope}
++	seen := map[string]bool{encode(scope): true}
++	ingest := func(lane Scope, index *sql.DB) error {
++		key := encode(lane)
++		rows, err := index.QueryContext(ctx, `SELECT seq,digest,seconds,nanos,path,kind FROM records ORDER BY seq`)
++		if err != nil {
++			return ErrStore
++		}
++		defer rows.Close()
++		for rows.Next() {
++			var seq, seconds, nanos int64
++			var digest, path, kind string
++			if rows.Scan(&seq, &digest, &seconds, &nanos, &path, &kind) != nil {
++				return ErrStore
++			}
++			if _, err := tx.ExecContext(ctx, `INSERT INTO nodes VALUES(?,?,?,?,?)`, key, digest, seq, seconds, nanos); err != nil {
++				return ErrStore
++			}
++			if kind != "message" {
++				continue
++			}
++			data, err := s.object(ctx, head, path)
++			if err != nil {
++				return err
++			}
++			fields, _, err := corpus.ParseFrontmatter(data)
++			if err != nil {
++				return ErrRecord
++			}
++			raw, err := json.Marshal(fields["message"])
++			var metadata MessageMetadata
++			if err != nil || authorityjson.Decode(raw, &metadata) != nil {
++				return ErrRecord
++			}
++			refs := append([]RecordReference(nil), metadata.Sources...)
++			if metadata.ReplyTo != nil {
++				refs = append(refs, *metadata.ReplyTo)
++			}
++			for _, ref := range refs {
++				if ref.Scope.Organization != s.organization || ref.Scope.RecordRepository != s.repository {
++					return ErrScope
++				}
++				target := encode(ref.Scope)
++				if !seen[target] {
++					if len(queue) >= MaxReferenceLanes {
++						return ErrStore
++					}
++					seen[target] = true
++					queue = append(queue, ref.Scope)
++				}
++				if _, err := tx.ExecContext(ctx, `INSERT INTO edges VALUES(?,?,?,?,?,?)`, key, seq, seconds, nanos, target, ref.Digest); err != nil {
++					return ErrStore
++				}
++			}
++		}
++		return rows.Err()
++	}
++	if err := ingest(scope, initial); err != nil {
++		return err
++	}
++	for i := 1; i < len(queue); i++ {
++		lane := queue[i]
++		_, _, err := s.withLaneIndexRaw(ctx, head, lane, func(index *sql.DB, _ int64) (*Record, *Record, error) { return nil, nil, ingest(lane, index) })
++		if err != nil {
++			return err
++		}
++	}
++	var bad int
++	if err := tx.QueryRowContext(ctx, `SELECT count(*) FROM edges e LEFT JOIN nodes n ON n.lane=e.target_lane AND n.digest=e.target_digest WHERE n.digest IS NULL OR (e.lane=e.target_lane AND n.seq>=e.seq) OR n.seconds>e.seconds OR (n.seconds=e.seconds AND n.nanos>e.nanos)`).Scan(&bad); err != nil || bad != 0 {
++		return ErrRecord
++	}
++	return nil
++}
+diff --git a/internal/workledger/reference_closure_test.go b/internal/workledger/reference_closure_test.go
+new file mode 100644
+index 00000000..fb4db2ef
+--- /dev/null
++++ b/internal/workledger/reference_closure_test.go
+@@ -0,0 +1,142 @@
++package workledger
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestHistoricalReferencesValidateBeyondPageAndAcrossLanes(t *testing.T) {
++	for _, mode := range []string{"valid", "missing-transitive", "future-target"} {
++		t.Run(mode, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			ctx := context.Background()
++			data, err := s.object(ctx, first.Commit, first.RecordPath)
++			if err != nil {
++				t.Fatal(err)
++			}
++			prior, err := ReadRecord(s.root, scope, first.RecordPath, data)
++			if err != nil {
++				t.Fatal(err)
++			}
++			other := scope
++			other.Stream = "other"
++			otherSource := modify(t, prior.Document, func(fm map[string]any) { delete(fm, envelopeField); fm["sow"] = "other" })
++			e := prior.Envelope
++			e.Scope = other
++			e.SourceDigest = ""
++			e.RequestDigest = digest([]byte("other-charter"))
++			e.OperationID = "other-charter"
++			e.RecordedAt = e.RecordedAt.Add(time.Second)
++			otherFirst, err := BuildSOWRecord(s.root, e, otherSource)
++			if err != nil {
++				t.Fatal(err)
++			}
++			e.Kind = "message"
++			e.Sequence = 2
++			e.Previous = otherFirst.Digest
++			e.SourceDigest = ""
++			e.OperationID = "other-message"
++			e.RequestDigest = digest([]byte("other-message"))
++			e.RecordedAt = e.RecordedAt.Add(time.Second)
++			reference := RecordReference{Scope: other, Digest: otherFirst.Digest}
++			if mode == "missing-transitive" {
++				reference.Digest = "sha256:" + strings.Repeat("0", 64)
++			}
++			otherMessage, err := BuildMessageRecord(s.root, e, MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, Sources: []RecordReference{reference, {Scope: scope, Digest: first.RecordDigest}}}, Body: []byte("Referenced message with its own source.")})
++			if err != nil {
++				t.Fatal(err)
++			}
++			e.Scope = scope
++			e.Previous = prior.Digest
++			e.OperationID = "root-message"
++			e.SourceDigest = ""
++			e.RequestDigest = digest([]byte("root-message"))
++			e.RecordedAt = e.RecordedAt.Add(time.Second)
++			if mode == "future-target" {
++				e.RecordedAt = prior.Envelope.RecordedAt.Add(time.Millisecond)
++			}
++			message, err := BuildMessageRecord(s.root, e, MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, Sources: []RecordReference{{Scope: other, Digest: otherMessage.Digest}}}, Body: []byte("Root points to another lane.")})
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, record := range []Record{otherFirst, otherMessage, message} {
++				path := filepath.Join(s.root, record.RelativePath)
++				if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(path, record.Document, 0644); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "add", record.RelativePath)
++			}
++			storeGit(t, s.root, "commit", "-m", "Import cross-lane reference graph")
++			head := storeGit(t, s.root, "rev-parse", "HEAD")
++			page, err := s.QueryChain(ctx, scope, ChainQuery{Limit: 1})
++			if mode == "valid" {
++				if err != nil || len(page.Records) != 1 || page.Next == nil {
++					t.Fatal("valid closure refused", err)
++				}
++			} else if err == nil || len(page.Records) != 0 {
++				t.Fatal("invalid unreturned reference disclosed", err)
++			}
++			chunk, err := s.QueryDocument(ctx, scope, DocumentQuery{Commit: head, Digest: first.RecordDigest, Limit: MaxChunkBytes})
++			if mode == "valid" {
++				if err != nil || len(chunk.Data) == 0 {
++					t.Fatal("valid document refused", err)
++				}
++			} else if err == nil || len(chunk.Data) != 0 {
++				t.Fatal("document bypassed reference closure", err)
++			}
++		})
++	}
++}
++
++func TestReferenceClosureRefusesLaneBudgetBeforeDisclosure(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	ctx := context.Background()
++	data, err := s.object(ctx, first.Commit, first.RecordPath)
++	if err != nil {
++		t.Fatal(err)
++	}
++	previous, err := ReadRecord(s.root, scope, first.RecordPath, data)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for batch := 0; batch < 2; batch++ {
++		refs := make([]RecordReference, 128)
++		for i := range refs {
++			other := scope
++			other.Number = 2 + batch*128 + i
++			refs[i] = RecordReference{Scope: other, Digest: first.RecordDigest}
++		}
++		e := previous.Envelope
++		e.Kind = "message"
++		e.Sequence++
++		e.Previous = previous.Digest
++		e.SourceDigest = ""
++		e.OperationID = []string{"fanout-a", "fanout-b"}[batch]
++		e.RequestDigest = digest([]byte(e.OperationID))
++		e.RecordedAt = e.RecordedAt.Add(time.Second)
++		record, err := BuildMessageRecord(s.root, e, MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, Sources: refs}, Body: []byte("Too many referenced lanes must refuse, never truncate.")})
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(s.root, record.RelativePath), record.Document, 0644); err != nil {
++			t.Fatal(err)
++		}
++		storeGit(t, s.root, "add", record.RelativePath)
++		previous = record
++	}
++	storeGit(t, s.root, "commit", "-m", "Import reference fanout beyond traversal budget")
++	page, err := s.QueryChain(ctx, scope, ChainQuery{Limit: 1})
++	if !errors.Is(err, ErrStore) || len(page.Records) != 0 {
++		t.Fatal("reference budget did not refuse entire page", err)
++	}
++}

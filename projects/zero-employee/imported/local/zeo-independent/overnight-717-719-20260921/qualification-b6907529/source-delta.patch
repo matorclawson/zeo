@@ -1,0 +1,1496 @@
+diff --git a/internal/organization/review_attempt.go b/internal/organization/review_attempt.go
+index b3072662..4a4ac3e5 100644
+--- a/internal/organization/review_attempt.go
++++ b/internal/organization/review_attempt.go
+@@ -40,6 +40,14 @@ func reviewAttemptID(input reviewartifact.Input, generation uint64) (string, err
+ // observe/reconcile the original execution; it never means run the model again.
+ // A claim records work only. Execution still needs the admitted runtime bridge.
+ func (s Store) BeginReviewAttempt(project Project, request ReviewAttemptRequest, capsule string, subject int64) (ReviewAttemptClaim, error) {
++	return s.beginReviewAttempt(project, request, capsule, subject, nil)
++}
++
++func (s Store) beginReviewAttempt(project Project, request ReviewAttemptRequest, capsule string, subject int64, beforeGuard func(string)) (ReviewAttemptClaim, error) {
++	return s.beginReviewAttemptWithQueue(project, request, capsule, subject, beforeGuard, nil)
++}
++
++func (s Store) beginReviewAttemptWithQueue(project Project, request ReviewAttemptRequest, capsule string, subject int64, beforeGuard func(string), queue *ReviewQueueAdmission) (ReviewAttemptClaim, error) {
+ 	out := ReviewAttemptClaim{State: "REFUSED"}
+ 	requestDigest := ""
+ 	if request.SourceRequest != nil {
+@@ -59,13 +67,24 @@ func (s Store) BeginReviewAttempt(project Project, request ReviewAttemptRequest,
+ 	if request.Supersedes != "" && (validateRecordID(request.Supersedes) != nil || request.Supersedes == id) {
+ 		return out, errors.New("organization.review_supersession_invalid")
+ 	}
+-	permission, err := s.withReviewSession(project, request.SessionID, capsule, subject, func(packet WorkPacket, session DeliverySession) error {
++	permission, err := s.withGuardedCanonicalWorkSession(project, request.SessionID, capsule, subject, "review", func(packet WorkPacket, session DeliverySession, guard func() error) error {
++		check := func(stage string) error {
++			if beforeGuard != nil {
++				beforeGuard(stage)
++			}
++			return guard()
++		}
+ 		if packet.ReviewAdmission == nil || !packet.ReviewAdmission.Allows(request.Input) {
+ 			return errors.New("organization.review_not_admitted")
+ 		}
+ 		if request.SourceRequest != nil && !reviewRequestAllowed(packet, *request.SourceRequest, requestDigest) {
+ 			return errors.New("organization.review_source_not_admitted")
+ 		}
++		if queue != nil {
++			if err := s.validateReviewQueueClaim(project, packet, session, request, *queue); err != nil {
++				return err
++			}
++		}
+ 		if request.Generation > 1 && request.Supersedes == "" {
+ 			return errors.New("organization.review_supersession_required")
+ 		}
+@@ -97,11 +116,14 @@ func (s Store) BeginReviewAttempt(project Project, request ReviewAttemptRequest,
+ 					return err
+ 				}
+ 			}
+-			out.State, out.Attempt = "EXISTING", prior
+ 			b, err := canonical(prior)
+ 			if err != nil {
+ 				return err
+ 			}
++			if err := check("existing"); err != nil {
++				return err
++			}
++			out.State, out.Attempt = "EXISTING", prior
+ 			out.Receipt = authorized(id, b)
+ 			return nil
+ 		} else if !errors.Is(err, os.ErrNotExist) {
+@@ -116,6 +138,9 @@ func (s Store) BeginReviewAttempt(project Project, request ReviewAttemptRequest,
+ 		// an unreferenced source record, never an executable claim without bytes.
+ 		if request.SourceRequest != nil {
+ 			requestID := "request-" + strings.TrimPrefix(requestDigest, "sha256:")
++			if err := check("source"); err != nil {
++				return err
++			}
+ 			if _, err := s.writeWork("review-requests", requestID, *request.SourceRequest); err != nil {
+ 				return err
+ 			}
+@@ -127,6 +152,9 @@ func (s Store) BeginReviewAttempt(project Project, request ReviewAttemptRequest,
+ 				return errors.New("organization.review_request_identity")
+ 			}
+ 		}
++		if err := check("claim"); err != nil {
++			return err
++		}
+ 		receipt, err := s.writeWork("attempts", id, a)
+ 		if err != nil {
+ 			return err
+diff --git a/internal/organization/review_observation.go b/internal/organization/review_observation.go
+new file mode 100644
+index 00000000..970878e0
+--- /dev/null
++++ b/internal/organization/review_observation.go
+@@ -0,0 +1,201 @@
++package organization
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"golang.org/x/sys/unix"
++)
++
++var ErrReviewObservation = errors.New("organization.review_observation_invalid")
++
++// ReviewObservationReservation orders runtime source reads before they begin.
++// Probe is the admitted lane selector, not a claim about currently observed
++// source. A reservation grants no attempt, execution, supersession or publication.
++// Consumers must compare against the latest reservation under the same canonical
++// locks when committing an observation; an unlocked read is not a dispatch gate.
++type ReviewObservationReservation struct {
++	SchemaVersion  int                  `json:"schema_version"`
++	ObservationID  string               `json:"observation_id"`
++	OrganizationID string               `json:"organization_id"`
++	ProjectID      string               `json:"project_id"`
++	LaneKey        string               `json:"lane_key"`
++	Sequence       uint64               `json:"sequence"`
++	PreviousDigest string               `json:"previous_digest"`
++	SessionID      string               `json:"session_id"`
++	BindingEventID string               `json:"binding_event_id"`
++	Probe          reviewartifact.Input `json:"probe"`
++	RecordedAt     string               `json:"recorded_at"`
++}
++
++func reviewObservationLane(project Project, input reviewartifact.Input) (string, error) {
++	key, err := input.SchedulingKey()
++	if err != nil || project.OrganizationID == "" || project.ProjectID == "" {
++		return "", ErrReviewObservation
++	}
++	raw, err := canonical(struct{ Schema, Organization, Project, Lane string }{"zeo.review-observation-lane/v1", project.OrganizationID, project.ProjectID, key})
++	if err != nil {
++		return "", err
++	}
++	sum := sha256.Sum256(raw)
++	return hex.EncodeToString(sum[:]), nil
++}
++
++func reviewObservationDigest(record ReviewObservationReservation) (string, error) {
++	raw, err := canonical(record)
++	if err != nil {
++		return "", err
++	}
++	sum := sha256.Sum256(raw)
++	return "sha256:" + hex.EncodeToString(sum[:]), nil
++}
++
++// Caller holds the canonical binding -> ownership locks. Every record and name
++// is validated before returning history. Partial records and capacity exhaustion
++// refuse rather than discarding an older read's reconciliation evidence.
++func (s Store) reviewObservationHistory(project Project, input reviewartifact.Input) ([]ReviewObservationReservation, error) {
++	lane, err := reviewObservationLane(project, input)
++	if err != nil {
++		return nil, err
++	}
++	dir := filepath.Join(s.Root, "work", "review-observations", lane)
++	for _, p := range []string{s.Root, filepath.Join(s.Root, "work"), filepath.Join(s.Root, "work", "review-observations"), dir} {
++		if _, err := os.Lstat(p); errors.Is(err, os.ErrNotExist) {
++			return nil, nil
++		} else if err != nil {
++			return nil, err
++		}
++		if seatprofile.ValidatePrivateDirectory(p) != nil {
++			return nil, ErrReviewObservation
++		}
++	}
++	f, err := os.OpenFile(dir, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_DIRECTORY, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	entries, err := f.ReadDir(4097)
++	if err != nil && !errors.Is(err, io.EOF) {
++		return nil, err
++	}
++	if len(entries) > 4096 {
++		return nil, ErrReviewObservation
++	}
++	for _, entry := range entries {
++		n, err := strconv.ParseUint(strings.TrimSuffix(entry.Name(), ".json"), 10, 64)
++		if err != nil || n < 1 || n > uint64(len(entries)) || entry.Name() != strconv.FormatUint(n, 10)+".json" || !entry.Type().IsRegular() {
++			return nil, ErrReviewObservation
++		}
++	}
++	records := make([]ReviewObservationReservation, 0, len(entries))
++	previous := ""
++	var lastTime time.Time
++	seen := map[string]bool{}
++	for n := 1; n <= len(entries); n++ {
++		var r ReviewObservationReservation
++		if err := readPrivateWorkRecord(filepath.Join(dir, strconv.Itoa(n)+".json"), &r); err != nil {
++			return nil, err
++		}
++		selected, err := reviewObservationLane(project, r.Probe)
++		at, timeErr := parseRecordedTime(r.RecordedAt)
++		if err != nil || timeErr != nil || selected != lane || r.SchemaVersion != 1 || r.OrganizationID != project.OrganizationID || r.ProjectID != project.ProjectID || r.LaneKey != lane || r.Sequence != uint64(n) || r.PreviousDigest != previous || validateRecordID(r.ObservationID) != nil || validateRecordID(r.SessionID) != nil || validateRecordID(r.BindingEventID) != nil || seen[r.ObservationID] || at.Before(lastTime) {
++			return nil, ErrReviewObservation
++		}
++		seen[r.ObservationID] = true
++		lastTime = at
++		previous, err = reviewObservationDigest(r)
++		if err != nil {
++			return nil, err
++		}
++		records = append(records, r)
++	}
++	return records, nil
++}
++
++// ReserveReviewObservation is called by the trusted runtime before a forge read,
++// never by a model. Repeating an operation ID returns its original reservation;
++// it does not make an old read current again. A new operation advances the lane
++// even when its eventual read fails, so older in-flight reads cannot win later.
++func (s Store) ReserveReviewObservation(project Project, sessionID, operationID string, probe reviewartifact.Input, capsule string, subject int64) (ReviewObservationReservation, error) {
++	var result ReviewObservationReservation
++	if validateRecordID(operationID) != nil {
++		return result, ErrReviewObservation
++	}
++	lane, err := reviewObservationLane(project, probe)
++	if err != nil {
++		return result, err
++	}
++	permission, err := s.withGuardedCanonicalWorkSession(project, sessionID, capsule, subject, "review_observation", func(packet WorkPacket, session DeliverySession, guard func() error) error {
++		if packet.ReviewAdmission == nil || !packet.ReviewAdmission.Allows(probe) {
++			return ErrReviewObservation
++		}
++		history, err := s.reviewObservationHistory(project, probe)
++		if err != nil {
++			return err
++		}
++		for _, prior := range history {
++			if prior.ObservationID != operationID {
++				continue
++			}
++			if prior.SessionID != sessionID || prior.BindingEventID != session.BindingEventID || !reflect.DeepEqual(prior.Probe, probe) {
++				return ErrReviewObservation
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			result = prior
++			return nil
++		}
++		if len(history) >= 4096 {
++			return ErrReviewObservation
++		}
++		now := time.Now().UTC()
++		previous := ""
++		if len(history) > 0 {
++			latest := history[len(history)-1]
++			at, err := parseRecordedTime(latest.RecordedAt)
++			if err != nil || now.Before(at) {
++				return ErrReviewObservation
++			}
++			previous, err = reviewObservationDigest(latest)
++			if err != nil {
++				return err
++			}
++		}
++		proposed := ReviewObservationReservation{SchemaVersion: 1, ObservationID: operationID, OrganizationID: project.OrganizationID, ProjectID: project.ProjectID, LaneKey: lane, Sequence: uint64(len(history) + 1), PreviousDigest: previous, SessionID: sessionID, BindingEventID: session.BindingEventID, Probe: probe, RecordedAt: now.Format(time.RFC3339Nano)}
++		if err := guard(); err != nil {
++			return err
++		}
++		dir := filepath.Join(s.Root, "work", "review-observations", lane)
++		for _, p := range []string{s.Root, filepath.Join(s.Root, "work"), filepath.Join(s.Root, "work", "review-observations"), dir} {
++			if err := ensureRulingDirectory(p); err != nil {
++				return err
++			}
++		}
++		if err := guard(); err != nil {
++			return err
++		}
++		if err := persistRulingRecord(filepath.Join(dir, strconv.FormatUint(proposed.Sequence, 10)+".json"), proposed); err != nil {
++			return err
++		}
++		result = proposed
++		return nil
++	})
++	if err != nil {
++		return ReviewObservationReservation{}, err
++	}
++	if permission.Decision != "AUTHORIZED" {
++		return ReviewObservationReservation{}, ErrReviewObservation
++	}
++	return result, nil
++}
+diff --git a/internal/organization/review_observation_result.go b/internal/organization/review_observation_result.go
+new file mode 100644
+index 00000000..021d71f3
+--- /dev/null
++++ b/internal/organization/review_observation_result.go
+@@ -0,0 +1,121 @@
++package organization
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strconv"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++// ReviewSourceObservation is a trusted runtime's retained provider observation,
++// not independently verified source membership or execution authority. The
++// provider evidence digest identifies the caller's separately retained readback.
++// CLOSED and DRAFT remain observable outcomes, never runnable queue candidates.
++type ReviewSourceObservation struct {
++	SchemaVersion          int                          `json:"schema_version"`
++	Reservation            ReviewObservationReservation `json:"reservation"`
++	Input                  reviewartifact.Input         `json:"input"`
++	SourceState            string                       `json:"source_state"`
++	ProviderEvidenceDigest string                       `json:"provider_evidence_digest"`
++	RecordedAt             string                       `json:"recorded_at"`
++}
++
++// CompleteReviewObservation commits only the latest reserved read under the
++// canonical locks. A newer reservation fences an older response even if the
++// newer provider read is incomplete or failed. Never fall back to old evidence.
++// No provider callback executes while holding these locks.
++func (s Store) CompleteReviewObservation(project Project, reservation ReviewObservationReservation, observed reviewartifact.Input, sourceState, providerEvidenceDigest, capsule string, subject int64) (ReviewSourceObservation, error) {
++	var result ReviewSourceObservation
++	lane, err := reviewObservationLane(project, observed)
++	if err != nil || lane != reservation.LaneKey || !reviewRequestDigestPattern.MatchString(providerEvidenceDigest) || (sourceState != "OPEN" && sourceState != "CLOSED" && sourceState != "DRAFT") {
++		return result, ErrReviewObservation
++	}
++	permission, err := s.withGuardedCanonicalWorkSession(project, reservation.SessionID, capsule, subject, "review_observation_result", func(packet WorkPacket, session DeliverySession, guard func() error) error {
++		if packet.ReviewAdmission == nil || !packet.ReviewAdmission.Allows(observed) || session.BindingEventID != reservation.BindingEventID {
++			return ErrReviewObservation
++		}
++		history, err := s.reviewObservationHistory(project, reservation.Probe)
++		if err != nil {
++			return err
++		}
++		if len(history) == 0 || !reflect.DeepEqual(history[len(history)-1], reservation) {
++			return ErrReviewObservation
++		}
++		reservedAt, err := parseRecordedTime(reservation.RecordedAt)
++		if err != nil {
++			return ErrReviewObservation
++		}
++		dir := filepath.Join(s.Root, "work", "review-observation-results", lane)
++		paths := []string{s.Root, filepath.Join(s.Root, "work"), filepath.Join(s.Root, "work", "review-observation-results"), dir}
++		for _, path := range paths {
++			if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
++				break
++			} else if err != nil {
++				return err
++			}
++			if seatprofile.ValidatePrivateDirectory(path) != nil {
++				return ErrReviewObservation
++			}
++		}
++		path := filepath.Join(dir, strconv.FormatUint(reservation.Sequence, 10)+".json")
++		proposed := ReviewSourceObservation{SchemaVersion: 1, Reservation: reservation, Input: observed, SourceState: sourceState, ProviderEvidenceDigest: providerEvidenceDigest}
++		var prior ReviewSourceObservation
++		if err := readPrivateWorkRecord(path, &prior); err == nil {
++			at, err := parseRecordedTime(prior.RecordedAt)
++			if err != nil || at.Before(reservedAt) {
++				return ErrReviewObservation
++			}
++			proposed.RecordedAt = prior.RecordedAt
++			if !reflect.DeepEqual(proposed, prior) {
++				return ErrReviewObservation
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			raw, err := canonical(prior)
++			if err != nil {
++				return err
++			}
++			if err := verifyRulingRecord(path, raw); err != nil {
++				return err
++			}
++			result = prior
++			return nil
++		} else if !errors.Is(err, os.ErrNotExist) {
++			return err
++		}
++		now := time.Now().UTC()
++		if now.Before(reservedAt) {
++			return ErrReviewObservation
++		}
++		proposed.RecordedAt = now.Format(time.RFC3339Nano)
++		if err := guard(); err != nil {
++			return err
++		}
++		for _, path := range paths {
++			if err := ensureRulingDirectory(path); err != nil {
++				return err
++			}
++		}
++		if err := guard(); err != nil {
++			return err
++		}
++		if err := persistRulingRecord(path, proposed); err != nil {
++			return err
++		}
++		result = proposed
++		return nil
++	})
++	if err != nil {
++		return ReviewSourceObservation{}, err
++	}
++	if permission.Decision != "AUTHORIZED" {
++		return ReviewSourceObservation{}, ErrReviewObservation
++	}
++	return result, nil
++}
+diff --git a/internal/organization/review_observation_result_test.go b/internal/organization/review_observation_result_test.go
+new file mode 100644
+index 00000000..0b5d2740
+--- /dev/null
++++ b/internal/organization/review_observation_result_test.go
+@@ -0,0 +1,96 @@
++package organization
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"strconv"
++	"strings"
++	"testing"
++)
++
++func TestReviewObservationCompletionFencesOlderReadsAndHeadABA(t *testing.T) {
++	s, p, b, session, input := reviewWorkFixture(t)
++	evidence := "sha256:" + strings.Repeat("a", 64)
++	first, err := s.ReserveReviewObservation(p, session.SessionID, "first", input, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	second, err := s.ReserveReviewObservation(p, session.SessionID, "second", input, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// Even an incomplete newer read prevents the older response becoming current.
++	if got, err := s.CompleteReviewObservation(p, first, input, "OPEN", evidence, b.CapsuleID, b.GitHubSubjectID); err == nil || !reflect.DeepEqual(got, ReviewSourceObservation{}) {
++		t.Fatal("late response accepted", got, err)
++	}
++	changed := input
++	changed.HeadSHA = strings.Repeat("e", 40)
++	completed, err := s.CompleteReviewObservation(p, second, changed, "OPEN", evidence, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	replay, err := (Store{Root: s.Root}).CompleteReviewObservation(p, second, changed, "OPEN", evidence, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil || !reflect.DeepEqual(replay, completed) {
++		t.Fatal("completion replay changed", replay, err)
++	}
++	if _, err := s.CompleteReviewObservation(p, second, input, "OPEN", evidence, b.CapsuleID, b.GitHubSubjectID); err == nil {
++		t.Fatal("completed observation rewritten")
++	}
++	third, err := s.ReserveReviewObservation(p, session.SessionID, "third", changed, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	// A -> B -> A is a new observation, not resurrection of sequence one.
++	latest, err := s.CompleteReviewObservation(p, third, input, "OPEN", evidence, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil || latest.Reservation.Sequence != 3 {
++		t.Fatal("ABA sequence", latest, err)
++	}
++	if _, err := s.CompleteReviewObservation(p, second, changed, "OPEN", evidence, b.CapsuleID, b.GitHubSubjectID); err == nil {
++		t.Fatal("historical replay reported current")
++	}
++	dir := filepath.Join(s.Root, "work", "review-observation-results", first.LaneKey)
++	if _, err := os.Lstat(filepath.Join(dir, "1.json")); !os.IsNotExist(err) {
++		t.Fatal("late read retained current result", err)
++	}
++	var historical ReviewSourceObservation
++	if err := readPrivateWorkRecord(filepath.Join(dir, "2.json"), &historical); err != nil || !reflect.DeepEqual(historical, completed) {
++		t.Fatal("supersession erased history", err)
++	}
++	for _, kind := range []string{"attempts", "occupancy", "review-executions", "review-call-intents"} {
++		if _, err := os.Lstat(filepath.Join(s.Root, "work", kind)); !os.IsNotExist(err) {
++			t.Fatal("observation created work", kind, err)
++		}
++	}
++}
++
++func TestReviewObservationCompletionRetainsNonRunnableStatesAndRefusesCorruption(t *testing.T) {
++	for _, state := range []string{"CLOSED", "DRAFT"} {
++		t.Run(state, func(t *testing.T) {
++			s, p, b, session, input := reviewWorkFixture(t)
++			reservation, err := s.ReserveReviewObservation(p, session.SessionID, "observe", input, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			evidence := "sha256:" + strings.Repeat("b", 64)
++			result, err := s.CompleteReviewObservation(p, reservation, input, state, evidence, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil || result.SourceState != state {
++				t.Fatal("provider state lost", result, err)
++			}
++			if _, err := s.CompleteReviewObservation(p, reservation, input, "OPEN", evidence, b.CapsuleID, b.GitHubSubjectID); err == nil {
++				t.Fatal("non-runnable result became open")
++			}
++			path := filepath.Join(s.Root, "work", "review-observation-results", reservation.LaneKey, strconv.FormatUint(reservation.Sequence, 10)+".json")
++			if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
++				t.Fatal(err)
++			}
++			if _, err := s.CompleteReviewObservation(p, reservation, input, state, evidence, b.CapsuleID, b.GitHubSubjectID); err == nil {
++				t.Fatal("corrupt result repaired")
++			}
++			raw, err := os.ReadFile(path)
++			if err != nil || string(raw) != "{" {
++				t.Fatal("corruption lost", err)
++			}
++		})
++	}
++}
+diff --git a/internal/organization/review_observation_test.go b/internal/organization/review_observation_test.go
+new file mode 100644
+index 00000000..e8703ade
+--- /dev/null
++++ b/internal/organization/review_observation_test.go
+@@ -0,0 +1,102 @@
++package organization
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++)
++
++func TestReviewObservationReservationOrdersAndReplaysWithoutExecution(t *testing.T) {
++	s, p, b, session, input := reviewWorkFixture(t)
++	type outcome struct {
++		record ReviewObservationReservation
++		err    error
++	}
++	results := make(chan outcome, 8)
++	for n := 0; n < 8; n++ {
++		go func(n int) {
++			r, err := (Store{Root: s.Root}).ReserveReviewObservation(p, session.SessionID, fmt.Sprintf("observation-%d", n), input, b.CapsuleID, b.GitHubSubjectID)
++			results <- outcome{r, err}
++		}(n)
++	}
++	records := map[string]ReviewObservationReservation{}
++	sequences := map[uint64]bool{}
++	for n := 0; n < 8; n++ {
++		got := <-results
++		if got.err != nil || got.record.Sequence < 1 || got.record.Sequence > 8 || sequences[got.record.Sequence] {
++			t.Fatal("reservation order", got, got.err)
++		}
++		sequences[got.record.Sequence] = true
++		records[got.record.ObservationID] = got.record
++	}
++	for operation, original := range records {
++		replay, err := (Store{Root: s.Root}).ReserveReviewObservation(p, session.SessionID, operation, input, b.CapsuleID, b.GitHubSubjectID)
++		if err != nil || !reflect.DeepEqual(replay, original) {
++			t.Fatal("replay changed reservation", replay, err)
++		}
++	}
++	changed := input
++	changed.HeadSHA = strings.Repeat("e", 40)
++	latest, err := s.ReserveReviewObservation(p, session.SessionID, "new-head", changed, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil || latest.Sequence != 9 {
++		t.Fatal("head change reset observation order", latest, err)
++	}
++	if _, err := s.ReserveReviewObservation(p, session.SessionID, "new-head", input, b.CapsuleID, b.GitHubSubjectID); err == nil {
++		t.Fatal("operation identity reused for different probe")
++	}
++	history, err := s.reviewObservationHistory(p, input)
++	if err != nil || len(history) != 9 || !reflect.DeepEqual(history[8], latest) {
++		t.Fatal("retained history changed", err)
++	}
++	for _, kind := range []string{"attempts", "review-executions", "review-call-intents", "occupancy"} {
++		if _, err := os.Lstat(filepath.Join(s.Root, "work", kind)); !os.IsNotExist(err) {
++			t.Fatal("reservation created executable work", kind, err)
++		}
++	}
++}
++
++func TestReviewObservationReservationRefusesCorruptOrUnadmittedHistory(t *testing.T) {
++	for _, mode := range []string{"corrupt", "gap", "alias", "policy"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, session, input := reviewWorkFixture(t)
++			first, err := s.ReserveReviewObservation(p, session.SessionID, "first", input, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			dir := filepath.Join(s.Root, "work", "review-observations", first.LaneKey)
++			path := filepath.Join(dir, "1.json")
++			switch mode {
++			case "corrupt":
++				if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "gap":
++				if err := os.Rename(path, filepath.Join(dir, "2.json")); err != nil {
++					t.Fatal(err)
++				}
++			case "alias":
++				saved := filepath.Join(t.TempDir(), "saved")
++				if os.Rename(path, saved) != nil || os.Symlink(saved, path) != nil {
++					t.Fatal("alias fixture")
++				}
++			case "policy":
++				input.ReviewPolicyDigest = "sha256:" + strings.Repeat("e", 64)
++			}
++			before, err := os.ReadDir(dir)
++			if err != nil {
++				t.Fatal(err)
++			}
++			result, err := s.ReserveReviewObservation(p, session.SessionID, "second", input, b.CapsuleID, b.GitHubSubjectID)
++			if err == nil || !reflect.DeepEqual(result, ReviewObservationReservation{}) {
++				t.Fatal("unproven reservation accepted", result, err)
++			}
++			after, err := os.ReadDir(dir)
++			if err != nil || len(after) != len(before) {
++				t.Fatal("refusal changed history", err)
++			}
++		})
++	}
++}
+diff --git a/internal/organization/review_queue.go b/internal/organization/review_queue.go
+new file mode 100644
+index 00000000..28a3be6d
+--- /dev/null
++++ b/internal/organization/review_queue.go
+@@ -0,0 +1,191 @@
++package organization
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++var ErrReviewQueue = errors.New("organization.review_queue_invalid")
++
++// ReviewQueueAdmission is immutable evidence of initial queue admission, not
++// current queue state or permission to dispatch. Promotion must independently
++// revalidate source freshness, ownership, budgets and execution custody under
++// the canonical locks. Retry generations are not admitted by this API.
++type ReviewQueueAdmission struct {
++	SchemaVersion     int                     `json:"schema_version"`
++	AdmissionID       string                  `json:"admission_id"`
++	Observation       ReviewSourceObservation `json:"observation"`
++	AttemptID         string                  `json:"attempt_id"`
++	PacketID          string                  `json:"packet_id"`
++	ProviderSessionID string                  `json:"provider_session_id"`
++	SourceDigest      string                  `json:"source_digest"`
++	RecordedAt        string                  `json:"recorded_at"`
++}
++
++// reviewQueueDirectory checks every existing parent before returning a path.
++// Missing directories are acceptable only for subsequent guarded creation.
++func (s Store) reviewQueueDirectory(kind string) (string, error) {
++	dir := filepath.Join(s.Root, "work", kind)
++	for _, path := range []string{s.Root, filepath.Join(s.Root, "work"), dir} {
++		if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
++			return dir, nil
++		} else if err != nil {
++			return "", err
++		}
++		if seatprofile.ValidatePrivateDirectory(path) != nil {
++			return "", ErrReviewQueue
++		}
++	}
++	return dir, nil
++}
++
++// QueueObservedReview retains exact packet-admitted source bytes before an
++// initial queue record. It creates no attempt, occupancy, job, grant or model
++// call. Any existing attempt or execution evidence refuses admission, including
++// partial evidence: ACTIVE and UNKNOWN work cannot be relabelled as queued.
++func (s Store) QueueObservedReview(project Project, observation ReviewSourceObservation, source reviewartifact.Request, capsule string, subject int64) (ReviewQueueAdmission, error) {
++	var result ReviewQueueAdmission
++	if observation.SchemaVersion != 1 || observation.SourceState != "OPEN" || source.Input != observation.Input || !reviewRequestDigestPattern.MatchString(observation.ProviderEvidenceDigest) {
++		return result, ErrReviewQueue
++	}
++	if _, err := reviewartifact.BuildWithOutputLimit(source, 1); err != nil {
++		return result, err
++	}
++	digest, err := source.Digest()
++	if err != nil {
++		return result, err
++	}
++	id, err := reviewAttemptID(source.Input, 1)
++	if err != nil {
++		return result, err
++	}
++	lane, err := reviewObservationLane(project, source.Input)
++	if err != nil || lane != observation.Reservation.LaneKey {
++		return result, ErrReviewQueue
++	}
++	permission, err := s.withGuardedCanonicalWorkSession(project, observation.Reservation.SessionID, capsule, subject, "review_queue", func(packet WorkPacket, session DeliverySession, guard func() error) error {
++		if session.BindingEventID != observation.Reservation.BindingEventID || !reviewRequestAllowed(packet, source, digest) {
++			return ErrReviewQueue
++		}
++		history, err := s.reviewObservationHistory(project, source.Input)
++		if err != nil {
++			return err
++		}
++		if len(history) == 0 || !reflect.DeepEqual(history[len(history)-1], observation.Reservation) {
++			return ErrReviewQueue
++		}
++		results, err := s.reviewQueueDirectory("review-observation-results")
++		if err != nil {
++			return err
++		}
++		if seatprofile.ValidatePrivateDirectory(filepath.Join(results, lane)) != nil {
++			return ErrReviewQueue
++		}
++		var retained ReviewSourceObservation
++		if err := readPrivateWorkRecord(filepath.Join(results, lane, strconv.FormatUint(observation.Reservation.Sequence, 10)+".json"), &retained); err != nil {
++			return err
++		}
++		reservedAt, reservationErr := parseRecordedTime(observation.Reservation.RecordedAt)
++		observedAt, observationErr := parseRecordedTime(observation.RecordedAt)
++		if !reflect.DeepEqual(retained, observation) || reservationErr != nil || observationErr != nil || observedAt.Before(reservedAt) {
++			return ErrReviewQueue
++		}
++		for _, kind := range []string{"attempts", "review-executions", "review-call-intents"} {
++			dir, err := s.reviewQueueDirectory(kind)
++			if err != nil {
++				return err
++			}
++			if _, err := os.Lstat(filepath.Join(dir, id+".json")); !errors.Is(err, os.ErrNotExist) {
++				return ErrReviewQueue
++			}
++		}
++		queueDir, err := s.reviewQueueDirectory("review-queue-admissions")
++		if err != nil {
++			return err
++		}
++		sourceDir, err := s.reviewQueueDirectory("review-requests")
++		if err != nil {
++			return err
++		}
++		// A later read of the same head needs a distinct admission. It cannot
++		// resurrect this observation. All such entries retain the SAME attempt
++		// identity, whose exclusive claim must still deduplicate promotion.
++		admissionID := id + "-o" + lane + "-" + strconv.FormatUint(observation.Reservation.Sequence, 10)
++		path := filepath.Join(queueDir, admissionID+".json")
++		sourcePath := filepath.Join(sourceDir, "request-"+strings.TrimPrefix(digest, "sha256:")+".json")
++		proposed := ReviewQueueAdmission{SchemaVersion: 1, AdmissionID: admissionID, Observation: observation, AttemptID: id, PacketID: packet.PacketID, ProviderSessionID: session.ProviderSessionID, SourceDigest: digest}
++		var prior ReviewQueueAdmission
++		if err := readPrivateWorkRecord(path, &prior); err == nil {
++			at, err := parseRecordedTime(prior.RecordedAt)
++			if err != nil || at.Before(observedAt) {
++				return ErrReviewQueue
++			}
++			proposed.RecordedAt = prior.RecordedAt
++			if !reflect.DeepEqual(proposed, prior) {
++				return ErrReviewQueue
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			for path, value := range map[string]any{sourcePath: source, path: prior} {
++				raw, err := canonical(value)
++				if err != nil {
++					return err
++				}
++				if err := verifyRulingRecord(path, raw); err != nil {
++					return err
++				}
++			}
++			if err := guard(); err != nil {
++				return err
++			}
++			result = prior
++			return nil
++		} else if !errors.Is(err, os.ErrNotExist) {
++			return err
++		} else {
++			now := time.Now().UTC()
++			if now.Before(observedAt) {
++				return ErrReviewQueue
++			}
++			proposed.RecordedAt = now.Format(time.RFC3339Nano)
++		}
++		if err := guard(); err != nil {
++			return err
++		}
++		for _, dir := range []string{s.Root, filepath.Join(s.Root, "work"), sourceDir, queueDir} {
++			if err := ensureRulingDirectory(dir); err != nil {
++				return err
++			}
++		}
++		if err := guard(); err != nil {
++			return err
++		}
++		if err := persistRulingRecord(sourcePath, source); err != nil {
++			return err
++		}
++		if err := guard(); err != nil {
++			return err
++		}
++		if err := persistRulingRecord(path, proposed); err != nil {
++			return err
++		}
++		result = proposed
++		return nil
++	})
++	if err != nil {
++		return ReviewQueueAdmission{}, err
++	}
++	if permission.Decision != "AUTHORIZED" {
++		return ReviewQueueAdmission{}, ErrReviewQueue
++	}
++	return result, nil
++}
+diff --git a/internal/organization/review_queue_claim.go b/internal/organization/review_queue_claim.go
+new file mode 100644
+index 00000000..f185eda7
+--- /dev/null
++++ b/internal/organization/review_queue_claim.go
+@@ -0,0 +1,104 @@
++package organization
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strconv"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++// BeginQueuedReviewAttempt claims initial work only. It grants no job, budget,
++// worker or model-call authority. The current observation, immutable queue
++// admission and exact source are revalidated inside the same canonical locks
++// as the exclusive attempt write; a newer reservation fences old admissions.
++// EXISTING always means reconcile the original attempt, never execute again.
++func (s Store) BeginQueuedReviewAttempt(project Project, queue ReviewQueueAdmission, source reviewartifact.Request, capsule string, subject int64) (ReviewAttemptClaim, error) {
++	request := ReviewAttemptRequest{SourceRequest: &source, SessionID: queue.Observation.Reservation.SessionID, Input: source.Input, Generation: 1}
++	return s.beginReviewAttemptWithQueue(project, request, capsule, subject, nil, &queue)
++}
++
++// The caller holds canonical binding -> ownership locks until the attempt is
++// written. Do not expose this check as an unlocked dispatch predicate.
++func (s Store) validateReviewQueueClaim(project Project, packet WorkPacket, session DeliverySession, request ReviewAttemptRequest, queue ReviewQueueAdmission) error {
++	o := queue.Observation
++	id, err := reviewAttemptID(request.Input, 1)
++	if err != nil || queue.SchemaVersion != 1 || request.Generation != 1 || request.Supersedes != "" || request.SourceRequest == nil || queue.AttemptID != id || queue.PacketID != packet.PacketID || queue.ProviderSessionID != session.ProviderSessionID || o.Reservation.SessionID != session.SessionID || o.Reservation.BindingEventID != session.BindingEventID || o.SchemaVersion != 1 || o.SourceState != "OPEN" || o.Input != request.Input || !reviewRequestDigestPattern.MatchString(o.ProviderEvidenceDigest) {
++		return ErrReviewQueue
++	}
++	digest, err := request.SourceRequest.Digest()
++	if err != nil || digest != queue.SourceDigest || !reviewRequestAllowed(packet, *request.SourceRequest, digest) {
++		return ErrReviewQueue
++	}
++	lane, err := reviewObservationLane(project, request.Input)
++	if err != nil || lane != o.Reservation.LaneKey || queue.AdmissionID != id+"-o"+lane+"-"+strconv.FormatUint(o.Reservation.Sequence, 10) {
++		return ErrReviewQueue
++	}
++	history, err := s.reviewObservationHistory(project, request.Input)
++	if err != nil {
++		return err
++	}
++	if len(history) == 0 || !reflect.DeepEqual(history[len(history)-1], o.Reservation) {
++		return ErrReviewQueue
++	}
++	reservedAt, err := parseRecordedTime(o.Reservation.RecordedAt)
++	if err != nil {
++		return err
++	}
++	observedAt, err := parseRecordedTime(o.RecordedAt)
++	if err != nil || observedAt.Before(reservedAt) {
++		return ErrReviewQueue
++	}
++	queuedAt, err := parseRecordedTime(queue.RecordedAt)
++	if err != nil || queuedAt.Before(observedAt) {
++		return ErrReviewQueue
++	}
++	for _, record := range []struct {
++		kind, name string
++		value      any
++	}{
++		{"review-observation-results", filepath.Join(lane, strconv.FormatUint(o.Reservation.Sequence, 10)+".json"), o},
++		{"review-requests", "request-" + strings.TrimPrefix(digest, "sha256:") + ".json", *request.SourceRequest},
++		{"review-queue-admissions", queue.AdmissionID + ".json", queue},
++	} {
++		dir, err := s.reviewQueueDirectory(record.kind)
++		if err != nil {
++			return err
++		}
++		path := filepath.Join(dir, record.name)
++		if seatprofile.ValidatePrivateDirectory(filepath.Dir(path)) != nil {
++			return ErrReviewQueue
++		}
++		raw, err := canonical(record.value)
++		if err != nil {
++			return err
++		}
++		if err := verifyRulingRecord(path, raw); err != nil {
++			return err
++		}
++	}
++	// A lost attempt with retained execution evidence is UNKNOWN, not a
++	// fresh claim opportunity. Preserve even incomplete downstream records.
++	attemptDir, err := s.reviewQueueDirectory("attempts")
++	if err != nil {
++		return err
++	}
++	if _, err := os.Lstat(filepath.Join(attemptDir, id+".json")); errors.Is(err, os.ErrNotExist) {
++		for _, kind := range []string{"review-executions", "review-call-intents"} {
++			dir, err := s.reviewQueueDirectory(kind)
++			if err != nil {
++				return err
++			}
++			if _, err := os.Lstat(filepath.Join(dir, id+".json")); !errors.Is(err, os.ErrNotExist) {
++				return ErrReviewQueue
++			}
++		}
++	} else if err != nil {
++		return err
++	}
++	return nil
++}
+diff --git a/internal/organization/review_queue_claim_test.go b/internal/organization/review_queue_claim_test.go
+new file mode 100644
+index 00000000..2c763047
+--- /dev/null
++++ b/internal/organization/review_queue_claim_test.go
+@@ -0,0 +1,125 @@
++package organization
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++func TestReviewQueueClaimSerializesExactAttempt(t *testing.T) {
++	source := reviewSourceFixture()
++	s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Now().Add(time.Hour), &source, true)
++	r, err := s.ReserveReviewObservation(p, session.SessionID, "read", input, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	o, err := s.CompleteReviewObservation(p, r, input, "OPEN", "sha256:"+strings.Repeat("a", 64), b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	q, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var wg sync.WaitGroup
++	claims := make([]ReviewAttemptClaim, 8)
++	errs := make([]error, len(claims))
++	for i := range claims {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			claims[i], errs[i] = (Store{Root: s.Root}).BeginQueuedReviewAttempt(p, q, source, b.CapsuleID, b.GitHubSubjectID)
++		}(i)
++	}
++	wg.Wait()
++	created := 0
++	for i, claim := range claims {
++		if errs[i] != nil || claim.Receipt.Decision != "AUTHORIZED" || !reflect.DeepEqual(claim.Attempt, claims[0].Attempt) {
++			t.Fatal(i, claim, errs[i])
++		}
++		switch claim.State {
++		case "CLAIMED":
++			created++
++		case "EXISTING":
++		default:
++			t.Fatal(claim)
++		}
++	}
++	if created != 1 {
++		t.Fatal("exclusive attempt claim count", created)
++	}
++	for _, kind := range []string{"occupancy", "review-executions", "review-call-intents"} {
++		if _, err := os.Lstat(filepath.Join(s.Root, "work", kind)); !os.IsNotExist(err) {
++			t.Fatal("claim executed work", kind, err)
++		}
++	}
++}
++
++func TestReviewQueueClaimRefusesStaleOrLostEvidence(t *testing.T) {
++	for _, scenario := range []string{"newer-read", "missing-source", "missing-admission", "altered-admission", "review-executions", "review-call-intents"} {
++		t.Run(scenario, func(t *testing.T) {
++			source := reviewSourceFixture()
++			s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Now().Add(time.Hour), &source, true)
++			r, err := s.ReserveReviewObservation(p, session.SessionID, "read", input, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			o, err := s.CompleteReviewObservation(p, r, input, "OPEN", "sha256:"+strings.Repeat("a", 64), b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			q, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			var missingPath, retainedPath string
++			switch scenario {
++			case "newer-read":
++				if _, err := s.ReserveReviewObservation(p, session.SessionID, "newer", input, b.CapsuleID, b.GitHubSubjectID); err != nil {
++					t.Fatal(err)
++				}
++			case "missing-source":
++				missingPath = filepath.Join(s.Root, "work", "review-requests", "request-"+strings.TrimPrefix(q.SourceDigest, "sha256:")+".json")
++			case "missing-admission":
++				missingPath = filepath.Join(s.Root, "work", "review-queue-admissions", q.AdmissionID+".json")
++			case "altered-admission":
++				q.ProviderSessionID += "-different"
++			case "review-executions", "review-call-intents":
++				dir := filepath.Join(s.Root, "work", scenario)
++				if err := os.MkdirAll(dir, 0700); err != nil {
++					t.Fatal(err)
++				}
++				retainedPath = filepath.Join(dir, q.AttemptID+".json")
++				if err := os.WriteFile(retainedPath, []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if missingPath != "" {
++				if err := os.Remove(missingPath); err != nil {
++					t.Fatal(err)
++				}
++			}
++			got, err := s.BeginQueuedReviewAttempt(p, q, source, b.CapsuleID, b.GitHubSubjectID)
++			if err == nil || got.State != "REFUSED" || got.Attempt.AttemptID != "" || got.Receipt.Decision == "AUTHORIZED" {
++				t.Fatal("unsafe queue claim", got, err)
++			}
++			if _, err := os.Lstat(filepath.Join(s.Root, "work", "attempts", q.AttemptID+".json")); !os.IsNotExist(err) {
++				t.Fatal("refusal created attempt", err)
++			}
++			if missingPath != "" {
++				if _, err := os.Lstat(missingPath); !os.IsNotExist(err) {
++					t.Fatal("refusal repaired missing evidence", err)
++				}
++			}
++			if retainedPath != "" {
++				if raw, err := os.ReadFile(retainedPath); err != nil || string(raw) != "{" {
++					t.Fatal("refusal altered partial execution evidence", err)
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/organization/review_queue_test.go b/internal/organization/review_queue_test.go
+new file mode 100644
+index 00000000..9fa92551
+--- /dev/null
++++ b/internal/organization/review_queue_test.go
+@@ -0,0 +1,246 @@
++package organization
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++func TestReviewQueueConcurrentAdmissionAndReplay(t *testing.T) {
++	source := reviewSourceFixture()
++	s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Now().Add(time.Hour), &source, true)
++	r, err := s.ReserveReviewObservation(p, session.SessionID, "read", input, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	o, err := s.CompleteReviewObservation(p, r, input, "OPEN", "sha256:"+strings.Repeat("a", 64), b.CapsuleID, b.GitHubSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var wg sync.WaitGroup
++	results := make([]ReviewQueueAdmission, 8)
++	errs := make([]error, len(results))
++	for i := range results {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			results[i], errs[i] = (Store{Root: s.Root}).QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID)
++		}(i)
++	}
++	wg.Wait()
++	for i := range results {
++		if errs[i] != nil || !reflect.DeepEqual(results[i], results[0]) || results[i].AttemptID == "" {
++			t.Fatal(i, results[i], errs[i])
++		}
++	}
++	entries, err := os.ReadDir(filepath.Join(s.Root, "work", "review-queue-admissions"))
++	if err != nil || len(entries) != 1 {
++		t.Fatal("duplicate admissions", entries, err)
++	}
++	for _, kind := range []string{"attempts", "occupancy", "review-executions", "review-call-intents"} {
++		if _, err := os.Lstat(filepath.Join(s.Root, "work", kind)); !os.IsNotExist(err) {
++			t.Fatal("admission created execution", kind, err)
++		}
++	}
++	// Replay must not repair source loss after a committed admission.
++	sourcePath := filepath.Join(s.Root, "work", "review-requests", "request-"+strings.TrimPrefix(results[0].SourceDigest, "sha256:")+".json")
++	if err := os.Remove(sourcePath); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID); err == nil {
++		t.Fatal("repaired lost source")
++	}
++	if _, err := os.Lstat(sourcePath); !os.IsNotExist(err) {
++		t.Fatal("source recreated", err)
++	}
++}
++
++func TestReviewQueueRefusesStaleUnadmittedAndExistingExecution(t *testing.T) {
++	for _, scenario := range []string{"newer-incomplete", "closed", "draft", "unadmitted", "attempts", "review-executions", "review-call-intents", "corrupt-observation"} {
++		t.Run(scenario, func(t *testing.T) {
++			source := reviewSourceFixture()
++			s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Now().Add(time.Hour), &source, scenario != "unadmitted")
++			r, err := s.ReserveReviewObservation(p, session.SessionID, "read", input, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			state := "OPEN"
++			if scenario == "closed" || scenario == "draft" {
++				state = strings.ToUpper(scenario)
++			}
++			o, err := s.CompleteReviewObservation(p, r, input, state, "sha256:"+strings.Repeat("a", 64), b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			id, err := reviewAttemptID(input, 1)
++			if err != nil {
++				t.Fatal(err)
++			}
++			var retainedPath string
++			switch scenario {
++			case "newer-incomplete":
++				if _, err := s.ReserveReviewObservation(p, session.SessionID, "newer", input, b.CapsuleID, b.GitHubSubjectID); err != nil {
++					t.Fatal(err)
++				}
++			case "attempts", "review-executions", "review-call-intents":
++				dir := filepath.Join(s.Root, "work", scenario)
++				if err := os.MkdirAll(dir, 0700); err != nil {
++					t.Fatal(err)
++				}
++				retainedPath = filepath.Join(dir, id+".json")
++			case "corrupt-observation":
++				retainedPath = filepath.Join(s.Root, "work", "review-observation-results", r.LaneKey, "1.json")
++			}
++			if retainedPath != "" {
++				if err := os.WriteFile(retainedPath, []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			got, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID)
++			if err == nil || !reflect.DeepEqual(got, ReviewQueueAdmission{}) {
++				t.Fatal("unsafe queue admission", got, err)
++			}
++			if _, err := os.Lstat(filepath.Join(s.Root, "work", "review-queue-admissions")); !os.IsNotExist(err) {
++				t.Fatal("refused admission wrote queue", err)
++			}
++			if retainedPath != "" {
++				data, err := os.ReadFile(retainedPath)
++				if err != nil || string(data) != "{" {
++					t.Fatal("evidence altered", err)
++				}
++			}
++		})
++	}
++}
++
++func TestReviewQueueAdmissionCannotReplayAfterClaimOrNewObservation(t *testing.T) {
++	for _, scenario := range []string{"claim", "new-observation"} {
++		t.Run(scenario, func(t *testing.T) {
++			source := reviewSourceFixture()
++			s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Now().Add(time.Hour), &source, true)
++			r, err := s.ReserveReviewObservation(p, session.SessionID, "read", input, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			o, err := s.CompleteReviewObservation(p, r, input, "OPEN", "sha256:"+strings.Repeat("a", 64), b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			q, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID)
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := filepath.Join(s.Root, "work", "review-queue-admissions", q.AdmissionID+".json")
++			before, err := os.ReadFile(path)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if scenario == "claim" {
++				claim, err := s.BeginReviewAttempt(p, ReviewAttemptRequest{SourceRequest: &source, SessionID: session.SessionID, Input: input, Generation: 1}, b.CapsuleID, b.GitHubSubjectID)
++				if err != nil || claim.State != "CLAIMED" {
++					t.Fatal(claim, err)
++				}
++			} else {
++				r, err := s.ReserveReviewObservation(p, session.SessionID, "new-read", input, b.CapsuleID, b.GitHubSubjectID)
++				if err != nil {
++					t.Fatal(err)
++				}
++				newObservation, err := s.CompleteReviewObservation(p, r, input, "OPEN", "sha256:"+strings.Repeat("b", 64), b.CapsuleID, b.GitHubSubjectID)
++				if err != nil {
++					t.Fatal(err)
++				}
++				latest, err := s.QueueObservedReview(p, newObservation, source, b.CapsuleID, b.GitHubSubjectID)
++				if err != nil || latest.AdmissionID == q.AdmissionID || latest.AttemptID != q.AttemptID {
++					t.Fatal("later read must have distinct admission but same exclusive attempt", latest, err)
++				}
++			}
++			if _, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID); err == nil {
++				t.Fatal("stale admission replay succeeded")
++			}
++			after, err := os.ReadFile(path)
++			if err != nil || string(before) != string(after) {
++				t.Fatal("initial admission changed", err)
++			}
++		})
++	}
++}
++
++func TestReviewQueueReplayRefusesChangedCustody(t *testing.T) {
++	for _, target := range []string{"source", "admission", "observation"} {
++		for _, mutation := range []string{"symlink", "hardlink", "public", "noncanonical"} {
++			t.Run(target+"/"+mutation, func(t *testing.T) {
++				source := reviewSourceFixture()
++				s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Now().Add(time.Hour), &source, true)
++				r, err := s.ReserveReviewObservation(p, session.SessionID, "read", input, b.CapsuleID, b.GitHubSubjectID)
++				if err != nil {
++					t.Fatal(err)
++				}
++				o, err := s.CompleteReviewObservation(p, r, input, "OPEN", "sha256:"+strings.Repeat("a", 64), b.CapsuleID, b.GitHubSubjectID)
++				if err != nil {
++					t.Fatal(err)
++				}
++				q, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID)
++				if err != nil {
++					t.Fatal(err)
++				}
++				path := filepath.Join(s.Root, "work", "review-queue-admissions", q.AdmissionID+".json")
++				switch target {
++				case "source":
++					path = filepath.Join(s.Root, "work", "review-requests", "request-"+strings.TrimPrefix(q.SourceDigest, "sha256:")+".json")
++				case "observation":
++					path = filepath.Join(s.Root, "work", "review-observation-results", r.LaneKey, "1.json")
++				}
++				original, err := os.ReadFile(path)
++				if err != nil {
++					t.Fatal(err)
++				}
++				expected := original
++				switch mutation {
++				case "symlink":
++					other := filepath.Join(t.TempDir(), "record.json")
++					if err := os.Rename(path, other); err != nil {
++						t.Fatal(err)
++					}
++					if err := os.Symlink(other, path); err != nil {
++						t.Fatal(err)
++					}
++				case "hardlink":
++					if err := os.Link(path, filepath.Join(t.TempDir(), "record.json")); err != nil {
++						t.Fatal(err)
++					}
++				case "public":
++					if err := os.Chmod(path, 0644); err != nil {
++						t.Fatal(err)
++					}
++				case "noncanonical":
++					expected = append(append([]byte(nil), original...), '\n')
++					if err := os.WriteFile(path, expected, 0600); err != nil {
++						t.Fatal(err)
++					}
++				}
++				got, err := s.QueueObservedReview(p, o, source, b.CapsuleID, b.GitHubSubjectID)
++				if err == nil || !reflect.DeepEqual(got, ReviewQueueAdmission{}) {
++					t.Fatal("unsafe replay", got, err)
++				}
++				after, err := os.ReadFile(path)
++				if err != nil || string(after) != string(expected) {
++					t.Fatal("refusal repaired retained bytes", err)
++				}
++				stat, err := os.Lstat(path)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if mutation == "symlink" && stat.Mode()&os.ModeSymlink == 0 {
++					t.Fatal("refusal replaced alias")
++				}
++				if mutation == "public" && stat.Mode().Perm() != 0644 {
++					t.Fatal("refusal repaired permissions")
++				}
++			})
++		}
++	}
++}
+diff --git a/internal/organization/review_request_test.go b/internal/organization/review_request_test.go
+index 52bec8bb..84f108ab 100644
+--- a/internal/organization/review_request_test.go
++++ b/internal/organization/review_request_test.go
+@@ -1,6 +1,7 @@
+ package organization
+ 
+ import (
++	"bytes"
+ 	"crypto/sha256"
+ 	"fmt"
+ 	"os"
+@@ -12,6 +13,65 @@ import (
+ 	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
+ )
+ 
++func TestReviewClaimExpiryAfterInitialAdmission(t *testing.T) {
++	for _, stage := range []string{"source", "claim", "existing"} {
++		t.Run(stage, func(t *testing.T) {
++			source := reviewSourceFixture()
++			expiry := time.Now().Add(2 * time.Second)
++			s, p, b, session, input := reviewWorkFixtureWithSource(t, expiry, &source, true)
++			request := ReviewAttemptRequest{SourceRequest: &source, SessionID: session.SessionID, Input: input, Generation: 1}
++			id, err := reviewAttemptID(input, 1)
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := filepath.Join(s.Root, "work", "attempts", id+".json")
++			var original []byte
++			if stage == "existing" {
++				if claim, err := s.BeginReviewAttempt(p, request, b.CapsuleID, b.GitHubSubjectID); err != nil || claim.State != "CLAIMED" {
++					t.Fatal("initial claim fixture", claim, err)
++				}
++				original, err = os.ReadFile(path)
++				if err != nil {
++					t.Fatal(err)
++				}
++			}
++			reached := false
++			claim, err := s.beginReviewAttempt(p, request, b.CapsuleID, b.GitHubSubjectID, func(at string) {
++				if at == stage {
++					reached = true
++					time.Sleep(time.Until(expiry) + time.Millisecond)
++				}
++			})
++			if !reached || err == nil || claim.State != "REFUSED" || claim.Attempt.AttemptID != "" || claim.Receipt.Decision == "AUTHORIZED" {
++				t.Fatal("expired mid-admission binding authorized claim", reached, claim, err)
++			}
++			retained, readErr := os.ReadFile(path)
++			if stage == "existing" {
++				if readErr != nil || !bytes.Equal(retained, original) {
++					t.Fatal("refused replay changed original claim", readErr)
++				}
++			} else if !os.IsNotExist(readErr) {
++				t.Fatal("expired binding wrote claim", readErr)
++			}
++			digest, err := source.Digest()
++			if err != nil {
++				t.Fatal(err)
++			}
++			retained, readErr = os.ReadFile(filepath.Join(s.Root, "work", "review-requests", "request-"+strings.TrimPrefix(digest, "sha256:")+".json"))
++			if stage == "source" {
++				if !os.IsNotExist(readErr) {
++					t.Fatal("expired binding retained new source", readErr)
++				}
++			} else {
++				expected, err := canonical(source)
++				if err != nil || readErr != nil || !bytes.Equal(retained, expected) {
++					t.Fatal("expiry erased or changed already retained source", err, readErr)
++				}
++			}
++		})
++	}
++}
++
+ func reviewSourceFixture() reviewartifact.Request {
+ 	i := reviewWorkInput()
+ 	i.PromptDigest = reviewartifact.RequestPromptDigest()
+diff --git a/internal/reviewartifact/scheduling.go b/internal/reviewartifact/scheduling.go
+new file mode 100644
+index 00000000..085c7fdd
+--- /dev/null
++++ b/internal/reviewartifact/scheduling.go
+@@ -0,0 +1,34 @@
++package reviewartifact
++
++import (
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++)
++
++// SchedulingKey groups source revisions within one admitted review lane.
++// Callers must additionally scope storage and locks by organization/project.
++// This key establishes neither source order nor permission to supersede work;
++// only pre-dispatch queued work can be considered for coalescing. Input.Key
++// remains the identity for exact attempts, execution and publication evidence.
++func (i Input) SchedulingKey() (string, error) {
++	if err := i.Validate(); err != nil {
++		return "", err
++	}
++	// Policy, role, model and prompt changes form separate lanes. They must
++	// not cancel an independently required reviewer or silently weaken policy.
++	data, err := json.Marshal(struct {
++		Schema             string `json:"schema"`
++		Repository         string `json:"repository"`
++		PullRequest        int    `json:"pull_request"`
++		ReviewPolicyDigest string `json:"review_policy_digest"`
++		ReviewerRole       string `json:"reviewer_role"`
++		ModelID            string `json:"model_id"`
++		PromptDigest       string `json:"prompt_digest"`
++	}{"zeo.review-scheduling-key/v1", i.Repository, i.PullRequest, i.ReviewPolicyDigest, i.ReviewerRole, i.ModelID, i.PromptDigest})
++	if err != nil {
++		return "", err
++	}
++	sum := sha256.Sum256(data)
++	return hex.EncodeToString(sum[:]), nil
++}
+diff --git a/internal/reviewartifact/scheduling_test.go b/internal/reviewartifact/scheduling_test.go
+new file mode 100644
+index 00000000..e233bea9
+--- /dev/null
++++ b/internal/reviewartifact/scheduling_test.go
+@@ -0,0 +1,57 @@
++package reviewartifact
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestSchedulingLanePreservesIndependentReviewRequirements(t *testing.T) {
++	input := fixtureInput()
++	lane, err := input.SchedulingKey()
++	if err != nil {
++		t.Fatal(err)
++	}
++	exact, err := input.Key()
++	if err != nil || lane == exact {
++		t.Fatal("scheduling identity substituted for exact evidence", err)
++	}
++	for _, field := range []string{"head", "base", "repository", "pull", "policy", "role", "model", "prompt", "invalid-head"} {
++		t.Run(field, func(t *testing.T) {
++			changed := input
++			switch field {
++			case "head":
++				changed.HeadSHA = strings.Repeat("e", 40)
++			case "base":
++				changed.ComparisonBaseSHA = strings.Repeat("e", 40)
++			case "repository":
++				changed.Repository = "other/repository"
++			case "pull":
++				changed.PullRequest++
++			case "policy":
++				changed.ReviewPolicyDigest = "sha256:" + strings.Repeat("e", 64)
++			case "role":
++				changed.ReviewerRole = "security-reviewer"
++			case "model":
++				changed.ModelID = "other-model"
++			case "prompt":
++				changed.PromptDigest = "sha256:" + strings.Repeat("e", 64)
++			case "invalid-head":
++				changed.HeadSHA = "unobserved"
++			}
++			got, err := changed.SchedulingKey()
++			if field == "invalid-head" {
++				if err == nil || got != "" {
++					t.Fatal("invalid exact input entered scheduling lane")
++				}
++				return
++			}
++			if err != nil || (got == lane) != (field == "head" || field == "base") {
++				t.Fatal("incorrect coalescing boundary", got, err)
++			}
++			changedExact, err := changed.Key()
++			if err != nil || changedExact == exact {
++				t.Fatal("source or review requirement lost exact identity", err)
++			}
++		})
++	}
++}

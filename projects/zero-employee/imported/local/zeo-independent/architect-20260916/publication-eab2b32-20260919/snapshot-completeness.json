@@ -1,0 +1,52 @@
+{
+  "snapshot": "c2cfbfd129a3d59ff8ac8b015b14d1f19ea507fd",
+  "excluded_paths": 504,
+  "direct_references": [
+    {
+      "source": "docs/architect-operator-reliability-20260916.md",
+      "excluded": "docs/architect-independent-admission-20260916.md",
+      "lines": [
+        28
+      ]
+    },
+    {
+      "source": "docs/architect-supervisor-shutdown-20260917.md",
+      "excluded": "docs/architect-native-execution-prerequisites-20260917.md",
+      "lines": [
+        88
+      ]
+    }
+  ],
+  "markdown_links_to_excluded": [
+    {
+      "document": "docs/architect-operator-reliability-20260916.md",
+      "target": "docs/acceptance/architect-20260916/venue.md",
+      "classification": "explanatory evidence/reference, not gate input"
+    },
+    {
+      "document": "docs/architect-operator-reliability-20260916.md",
+      "target": "docs/architect-independent-admission-20260916.md",
+      "classification": "explanatory evidence/reference, not gate input"
+    },
+    {
+      "document": "docs/architect-supervisor-shutdown-20260917.md",
+      "target": "docs/architect-native-execution-prerequisites-20260917.md",
+      "classification": "explanatory evidence/reference, not gate input"
+    }
+  ],
+  "build_test_inputs_retained": [
+    "Makefile",
+    "go.mod",
+    "go.sum",
+    "all tracked cmd/internal/contracts/protocol files",
+    "all testdata and go:embed inputs from base and development source",
+    "all manifests and release fragments",
+    "all 47 administrator scripts"
+  ],
+  "qualification_inputs_not_in_snapshot": [
+    "site-specific controller.json, sudoers and authorized_keys supplied via reviewed_input",
+    "installed pinned binaries and external VM/runtime custody records referenced by administrator scripts",
+    "trusted CI plan, signing custody and exact-source signed publication receipt"
+  ],
+  "conclusion": "Static audit found no excluded build/test fixture dependency. Linux make verify requires its normal Go 1.27 toolchain, Git, make, race-capable C toolchain and locked modules. Administrator provisioning/qualification is deliberately not independently executable. No exact-snapshot full gate was run or inferred."
+}

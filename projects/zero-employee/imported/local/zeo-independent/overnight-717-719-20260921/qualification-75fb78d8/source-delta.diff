@@ -1,0 +1,300 @@
+diff --git a/internal/workledger/ruling_intent.go b/internal/workledger/ruling_intent.go
+new file mode 100644
+index 00000000..0cf6d35b
+--- /dev/null
++++ b/internal/workledger/ruling_intent.go
+@@ -0,0 +1,167 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"database/sql"
++	"encoding/json"
++	"math"
++	"reflect"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++type RuleCommand struct {
++	Title string `json:"title"`
++	Body  string `json:"body"`
++}
++
++type rulingPayload struct {
++	Session   string          `json:"session"`
++	Admission RulingAdmission `json:"admission"`
++	Command   RuleCommand     `json:"command"`
++}
++
++type rulingIntent struct {
++	Schema        string       `json:"schema"`
++	Scope         Scope        `json:"scope"`
++	Seat          string       `json:"seat"`
++	Operation     SOWOperation `json:"operation"`
++	RequestDigest string       `json:"request_digest"`
++	OldHead       string       `json:"old_head"`
++	Records       []Record     `json:"records"`
++}
++
++// BatchAppendReceipt acknowledges both immutable records in one commit. It is
++// not a single-record receipt and cannot be used as one on replay.
++type BatchAppendReceipt struct {
++	Schema        string               `json:"schema"`
++	Scope         Scope                `json:"scope"`
++	OperationID   string               `json:"operation_id"`
++	RequestDigest string               `json:"request_digest"`
++	Records       []BatchRecordReceipt `json:"records"`
++	Commit        string               `json:"commit"`
++	RecordedAt    time.Time            `json:"recorded_at"`
++}
++
++type BatchRecordReceipt struct {
++	Digest string `json:"digest"`
++	Path   string `json:"path"`
++}
++
++func decodeRulingPayload(scope Scope, op SOWOperation) (rulingPayload, error) {
++	var payload rulingPayload
++	if scope.Validate() != nil || !opaque.MatchString(op.ID) || op.Kind != "ruling" || len(op.Payload) == 0 || len(op.Payload) > MaxRecordBytes || authorityjson.Decode(op.Payload, &payload) != nil || !commandText(payload.Session, 256) || payload.Admission.Validate() != nil || !reflect.DeepEqual(scope, payload.Admission.Request.Scope) || !commandText(payload.Command.Title, 256) || !commandText(payload.Command.Body, MaxCommandBytes) {
++		return rulingPayload{}, ErrCommand
++	}
++	return payload, nil
++}
++
++// prepareRulingRecords is deterministic for the supplied old snapshot and time.
++// It runs under the checkout/admission locks. It neither writes nor calls a
++// provider; retained intent later fixes all of these bytes for exact recovery.
++func (s *GitStore) prepareRulingRecords(ctx context.Context, head string, scope Scope, op SOWOperation, at time.Time) ([]Record, error) {
++	payload, err := decodeRulingPayload(scope, op)
++	if err != nil {
++		return nil, err
++	}
++	if scope.Organization != s.organization || scope.RecordRepository != s.repository || at.IsZero() || !gitObjectID.MatchString(head) {
++		return nil, ErrStore
++	}
++	tip, existing, err := s.scanLane(ctx, head, scope, op.ID)
++	if err != nil {
++		return nil, err
++	}
++	if tip == nil || existing != nil || tip.Envelope.Sequence > math.MaxInt64-2 || at.Before(tip.Envelope.RecordedAt) {
++		return nil, ErrOperationConflict
++	}
++	var request Record
++	_, _, err = s.withLaneIndex(ctx, head, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
++		var reused int
++		if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records WHERE transaction_id=?`, op.ID).Scan(&reused); err != nil || reused != 0 {
++			return nil, nil, ErrOperationConflict
++		}
++		var path string
++		if err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE digest=?`, payload.Admission.Request.Digest).Scan(&path); err != nil {
++			return nil, nil, ErrRecord
++		}
++		data, err := s.object(ctx, head, path)
++		if err != nil {
++			return nil, nil, err
++		}
++		request, err = ReadSOWRecord(s.root, scope, path, data)
++		return nil, nil, err
++	})
++	if err != nil {
++		return nil, err
++	}
++	previous, err := s.latestSOW(ctx, head, scope)
++	if err != nil || previous == nil {
++		return nil, ErrRecord
++	}
++	number, err := s.nextCommittedRulingNumber(ctx, head)
++	if err != nil {
++		return nil, err
++	}
++	source, err := prepareRulingClosure(s.root, payload.Admission, request, *previous, number)
++	if err != nil {
++		return nil, err
++	}
++	want := requestDigest(scope, "architect", op)
++	e := Envelope{Schema: "zeo.work-ledger-record/v1", Scope: scope, Kind: "ruling", Sequence: tip.Envelope.Sequence + 1, Previous: tip.Digest, Seat: "architect", RecordedAt: at, RequestDigest: want, Transaction: &TransactionPart{Schema: "zeo.work-ledger-transaction-part/v1", OperationID: op.ID, Ordinal: 1, Count: 2}}
++	e.OperationID = transactionRecordOperation(scope, op.ID, want, 1)
++	answer, err := BuildRulingRecord(s.root, e, RulingContent{Number: number, Title: payload.Command.Title, Target: RulingTarget{Request: payload.Admission.Request, QuestionID: payload.Admission.QuestionID}, Body: []byte(payload.Command.Body)})
++	if err != nil {
++		return nil, err
++	}
++	fields, body, err := corpus.ParseFrontmatter(source)
++	if err != nil {
++		return nil, ErrRecord
++	}
++	rev, ok := fields["rev"].(int)
++	if !ok || rev == math.MaxInt {
++		return nil, ErrRecord
++	}
++	fields["rev"], fields["supersedes"], fields["updated"] = rev+1, previous.Digest, at.UTC().Format("2006-01-02")
++	source, err = corpus.RenderFrontmatter(fields, body)
++	if err != nil {
++		return nil, ErrRecord
++	}
++	e.Kind, e.Sequence, e.Previous, e.SOWPrevious = "transition", e.Sequence+1, answer.Digest, previous.Digest
++	e.Transaction = copyTransaction(e.Transaction)
++	e.Transaction.Ordinal = 2
++	e.OperationID = transactionRecordOperation(scope, op.ID, want, 2)
++	closure, err := BuildSOWRecord(s.root, e, source)
++	if err != nil || VerifyRecordLink(s.root, scope, answer, closure) != nil {
++		return nil, ErrRecord
++	}
++	return []Record{answer, closure}, nil
++}
++
++func (s *GitStore) decodeRulingIntent(ctx context.Context, data []byte) (rulingIntent, error) {
++	var intent rulingIntent
++	if len(data) == 0 || len(data) > 4*MaxRecordBytes || authorityjson.Decode(data, &intent) != nil || intent.Schema != "zeo.work-ledger-intent/v2" || intent.Seat != "architect" || !gitObjectID.MatchString(intent.OldHead) || len(intent.Records) != 2 || intent.RequestDigest != requestDigest(intent.Scope, intent.Seat, intent.Operation) {
++		return rulingIntent{}, ErrStore
++	}
++	canonical, err := json.Marshal(intent)
++	if err != nil || !bytes.Equal(canonical, data) {
++		return rulingIntent{}, ErrStore
++	}
++	expected, err := s.prepareRulingRecords(ctx, intent.OldHead, intent.Scope, intent.Operation, intent.Records[0].Envelope.RecordedAt)
++	if err != nil || !reflect.DeepEqual(expected, intent.Records) {
++		return rulingIntent{}, ErrRecord
++	}
++	return intent, nil
++}
++
++func batchReceiptFor(intent rulingIntent, commit string) BatchAppendReceipt {
++	records := make([]BatchRecordReceipt, len(intent.Records))
++	for i, record := range intent.Records {
++		records[i] = BatchRecordReceipt{Digest: record.Digest, Path: record.RelativePath}
++	}
++	scope := intent.Scope
++	scope.Issues = append([]int(nil), scope.Issues...)
++	return BatchAppendReceipt{Schema: "zeo.work-ledger-append/v2", Scope: scope, OperationID: intent.Operation.ID, RequestDigest: intent.RequestDigest, Records: records, Commit: commit, RecordedAt: intent.Records[0].Envelope.RecordedAt}
++}
+diff --git a/internal/workledger/ruling_intent_test.go b/internal/workledger/ruling_intent_test.go
+new file mode 100644
+index 00000000..b47fc587
+--- /dev/null
++++ b/internal/workledger/ruling_intent_test.go
+@@ -0,0 +1,121 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func rulingIntentFixture(t *testing.T) (*GitStore, rulingIntent) {
++	t.Helper()
++	s, scope, head, _ := rulingHistoryFixture(t)
++	page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 4})
++	if err != nil {
++		t.Fatal(err)
++	}
++	grant := RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: RecordReference{Scope: scope, Digest: page.Records[1].Digest}, QuestionID: "capacity"}
++	raw, err := json.Marshal(rulingPayload{Session: "canonical-architect-session", Admission: grant, Command: RuleCommand{Title: "Capacity ruling", Body: "Retain the existing admitted capacity.\n"}})
++	if err != nil {
++		t.Fatal(err)
++	}
++	op := SOWOperation{ID: "durable-answer", Kind: "ruling", Payload: raw}
++	records, err := s.prepareRulingRecords(context.Background(), head, scope, op, time.Now().UTC())
++	if err != nil {
++		t.Fatal(err)
++	}
++	return s, rulingIntent{Schema: "zeo.work-ledger-intent/v2", Scope: scope, Seat: "architect", Operation: op, RequestDigest: requestDigest(scope, "architect", op), OldHead: head, Records: records}
++}
++
++func TestRulingIntentRetainsBothRecordsAndDeterministicPreparation(t *testing.T) {
++	s, intent := rulingIntentFixture(t)
++	before := storeGit(t, s.root, "status", "--porcelain")
++	raw, err := json.Marshal(intent)
++	if err != nil {
++		t.Fatal(err)
++	}
++	decoded, err := s.decodeRulingIntent(context.Background(), raw)
++	if err != nil || !reflect.DeepEqual(decoded, intent) {
++		t.Fatal("retained intent changed", err)
++	}
++	fields, _, err := corpus.ParseFrontmatter(intent.Records[0].Document)
++	if err != nil || fields["ruling"] != "200" {
++		t.Fatal("incorrect retained allocation", fields, err)
++	}
++	prepared, err := s.prepareRulingRecords(context.Background(), intent.OldHead, intent.Scope, intent.Operation, intent.Records[0].Envelope.RecordedAt)
++	if err != nil || !reflect.DeepEqual(prepared, intent.Records) {
++		t.Fatal("preparation changed bytes", err)
++	}
++	if storeGit(t, s.root, "status", "--porcelain") != before || storeGit(t, s.root, "rev-parse", "HEAD") != intent.OldHead {
++		t.Fatal("preparation had checkout effects")
++	}
++	receipt := batchReceiptFor(intent, intent.OldHead)
++	if len(receipt.Records) != 2 || receipt.Records[0].Digest != intent.Records[0].Digest || receipt.Records[1].Path != intent.Records[1].RelativePath {
++		t.Fatal("receipt lost a member")
++	}
++	encoded, err := json.Marshal(receipt)
++	var single AppendReceipt
++	if err != nil || authorityjson.Decode(encoded, &single) == nil {
++		t.Fatal("batch receipt accepted as single append")
++	}
++	receipt.Scope.Issues[0] = 1
++	if intent.Scope.Issues[0] != 717 {
++		t.Fatal("receipt aliases retained scope")
++	}
++}
++
++func TestRulingIntentRefusesChangedRetainedEffectsAndCommand(t *testing.T) {
++	s, original := rulingIntentFixture(t)
++	raw, err := json.Marshal(original)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, mode := range []string{"schema", "seat", "missing", "reversed", "body", "operation", "session", "unknown", "noncanonical"} {
++		t.Run(mode, func(t *testing.T) {
++			var intent rulingIntent
++			if err := json.Unmarshal(raw, &intent); err != nil {
++				t.Fatal(err)
++			}
++			switch mode {
++			case "schema":
++				intent.Schema = "zeo.work-ledger-intent/v1"
++			case "seat":
++				intent.Seat = "master"
++			case "missing":
++				intent.Records = intent.Records[:1]
++			case "reversed":
++				intent.Records[0], intent.Records[1] = intent.Records[1], intent.Records[0]
++			case "body":
++				intent.Records[0].Document = append(intent.Records[0].Document, 'x')
++			case "operation":
++				intent.Operation.ID = "other-answer"
++			case "session":
++				var payload rulingPayload
++				if err := json.Unmarshal(intent.Operation.Payload, &payload); err != nil {
++					t.Fatal(err)
++				}
++				payload.Session = "another-session"
++				intent.Operation.Payload, _ = json.Marshal(payload)
++				intent.RequestDigest = requestDigest(intent.Scope, intent.Seat, intent.Operation)
++			}
++			data, err := json.Marshal(intent)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if mode == "unknown" {
++				data = bytes.Replace(data, []byte(`{"schema":`), []byte(`{"caller_authority":true,"schema":`), 1)
++			}
++			if mode == "noncanonical" {
++				data = append(data, '\n')
++			}
++			if _, err := s.decodeRulingIntent(context.Background(), data); err == nil {
++				t.Fatal("changed retained intent accepted")
++			}
++		})
++	}
++}

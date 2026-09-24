@@ -1,0 +1,121 @@
+commit 86842ecad860a57a65ccb09e7a269f3d6875490a
+Author: Mator Clawson <mator@aiautomators.club>
+Date:   Mon Sep 21 11:47:17 2026 +0100
+
+    Retain exact target revisions when CI discovery observes movement
+
+diff --git a/docs/ci-review-reliability-20260921.md b/docs/ci-review-reliability-20260921.md
+index 65b0554d..d80770ee 100644
+--- a/docs/ci-review-reliability-20260921.md
++++ b/docs/ci-review-reliability-20260921.md
+@@ -1474,3 +1474,21 @@ reservation and operator observation, without claiming an atomic filesystem view
+ Prepared fixtures cover the 64-entry boundary, 65-entry refusal and symlink
+ refusal. They are UNRUN. Installed gofmt and diff-check pass; no candidate
+ execution or live operations occurred. Full integration/qualification remains open.
++
++### Exact target-movement diagnostics prepared
++
++The observed PR132 operational gap was an old passing report beside a
++ci.github_source_observation_changed hold with no revision pair. Discovery now
++returns a typed error whose message remains the same fixed code, with validated
++before/after target SHAs and observation time. Tick retains that structured data
++in the hold and returns it in its report; the previous persisted candidate report
++is preserved. Read-only lifecycle projection exposes the hold's source_change
++separately from historical candidate rows. Legacy holds omit it and remain valid;
++no old revisions are reconstructed. Projection refuses invalid/equal revisions,
++future timestamps or a source_change attached to a different hold reason.
++
++Prepared discovery/projection assertions cover exact movement, legacy hold
++compatibility, history retention and malformed diagnostic refusal. Tests remain
++UNRUN. Formatting/diff checks pass. No live hold/report was edited, and no
++controller retry or App publication occurred. Current PR132 attestation remains
++missing; this improves future diagnosis without claiming its operational closure.
+diff --git a/internal/delivery/server_discovery_test.go b/internal/delivery/server_discovery_test.go
+index 51e4d842..717daeaf 100644
+--- a/internal/delivery/server_discovery_test.go
++++ b/internal/delivery/server_discovery_test.go
+@@ -3,6 +3,7 @@ package delivery
+ import (
+ 	"context"
+ 	"encoding/json"
++	"errors"
+ 	"fmt"
+ 	"net/http"
+ 	"net/http/httptest"
+@@ -84,6 +85,12 @@ func TestServerDiscoverySeparatesSnapshotFromTarget(t *testing.T) {
+ 				if err == nil || !strings.Contains(err.Error(), tc.wantErr) || rows != nil {
+ 					t.Fatalf("rows=%v err=%v", rows, err)
+ 				}
++				if tc.moving {
++					var changed *serverSourceChangedError
++					if !errors.As(err, &changed) || !changed.observation.valid() || changed.observation.Before != target || changed.observation.After != stale {
++						t.Fatal("source movement lost exact revisions", err)
++					}
++				}
+ 				return
+ 			}
+ 			if err != nil {
+diff --git a/internal/delivery/server_lifecycle.go b/internal/delivery/server_lifecycle.go
+index d2e89280..e5ea2fc3 100644
+--- a/internal/delivery/server_lifecycle.go
++++ b/internal/delivery/server_lifecycle.go
+@@ -81,9 +81,32 @@ type ServerLifecycleResult struct {
+ 	Reason       string `json:"reason,omitempty"`
+ }
+ type ServerLifecycleReport struct {
+-	PolicyID   string                  `json:"policy_id"`
+-	At         time.Time               `json:"at"`
+-	Candidates []ServerLifecycleResult `json:"candidates"`
++	PolicyID     string                  `json:"policy_id"`
++	At           time.Time               `json:"at"`
++	Candidates   []ServerLifecycleResult `json:"candidates"`
++	SourceChange *ServerSourceChange     `json:"source_change,omitempty"`
++}
++
++// ServerSourceChange retains only validated target revisions and observation
++// time. It is diagnostic evidence, never a candidate or permission to retry.
++type ServerSourceChange struct {
++	Before     string    `json:"before"`
++	After      string    `json:"after"`
++	ObservedAt time.Time `json:"observed_at"`
++}
++
++func (s ServerSourceChange) valid() bool {
++	return validSHA(s.Before) && validSHA(s.After) && s.Before != s.After && !s.ObservedAt.IsZero()
++}
++
++type serverSourceChangedError struct{ observation ServerSourceChange }
++
++func (e *serverSourceChangedError) Error() string { return "ci.github_source_observation_changed" }
++
++type serverLifecycleHold struct {
++	State        string              `json:"state"`
++	Reason       string              `json:"reason"`
++	SourceChange *ServerSourceChange `json:"source_change,omitempty"`
+ }
+ type serverCandidate struct {
+ 	pull               int
+@@ -129,7 +152,13 @@ func TickServerLifecycle(ctx context.Context, root, id string) (ServerLifecycleR
+ 	}
+ 	report, err := tickServerLifecycle(ctx, root, id)
+ 	if err != nil && ctx.Err() == nil {
+-		if persistErr := queueJSON(hold, map[string]string{"state": "BLOCKED", "reason": err.Error()}, true); persistErr != nil {
++		held := serverLifecycleHold{State: "BLOCKED", Reason: err.Error()}
++		var changed *serverSourceChangedError
++		if errors.As(err, &changed) && changed.observation.valid() {
++			observation := changed.observation
++			held.SourceChange, report.SourceChange = &observation, &observation
++		}
++		if persistErr := queueJSON(hold, held, true); persistErr != nil {
+ 			return report, errors.Join(err, persistErr)
+ 		}
+ 	}
+@@ -281,7 +310,7 @@ func (c GitHubAppClient) discoverServerCandidates(ctx context.Context, p Deliver
+ 		return nil, err
+ 	}
+ 	if current != target {
+-		return nil, errors.New("ci.github_source_observation_changed")
++		return nil, &serverSourceChangedError{observation: ServerSourceChange{Before: target, After: current, ObservedAt: time.Now().UTC()}}
+ 	}
+ 	return candidates, nil
+ }

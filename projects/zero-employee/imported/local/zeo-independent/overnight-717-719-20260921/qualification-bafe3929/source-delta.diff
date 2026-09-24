@@ -1,0 +1,828 @@
+diff --git a/docs/work-ledger-runtime.md b/docs/work-ledger-runtime.md
+index 0de90bef..38826eaa 100644
+--- a/docs/work-ledger-runtime.md
++++ b/docs/work-ledger-runtime.md
+@@ -3,8 +3,8 @@
+ The ledger writes attributed, immutable SOW records to an existing organization
+ record checkout. Git remains authoritative; SQLite indexes are disposable. Six
+ private-socket write methods are implemented: `ledger.open`, `ledger.transition`,
+-`ledger.claim`, `ledger.bind`, `ledger.find`, and `ledger.close`. Other ledger kinds,
+-read socket methods and mirrors remain unfinished.
++`ledger.claim`, `ledger.bind`, `ledger.find`, and `ledger.close`. Other ledger kinds
++and mirrors remain unfinished.
+ 
+ ## Protected startup configuration
+ 
+@@ -60,6 +60,31 @@ interruption never discards that intent. An exact retry needs current admission
+ and reconciles the same record/commit; a changed request conflicts. Cross-binding
+ administrative recovery policy remains to be implemented.
+ 
++## Read routing and audit
++
++`ledger.chain` and `ledger.since` return metadata pages using the existing
++snapshot cursor. `ledger.document` returns exact document bytes in chunks of
++at most 256 KiB; its locator is an exact commit, record digest, offset and limit.
++Every query validates the complete lane history at an ancestral snapshot.
++Serialized results are limited to 512 KiB, leaving room in the service frame.
++Locators do not confer authority. These APIs currently rebuild the disposable
++index for every page or chunk, with linear cost in lane history.
++
++Reads require the same managed peer and exact current session custody as writes.
++They may cross lanes and projects within the canonical admission's organization
++record repository. They cannot select a foreign organization or record repository.
++The reader's original lane and the target lane are both retained in a private
++disclosure audit under the configured checkout's Git control directory. Audits
++contain identity references, timestamp, snapshot, method, exact request/result
++hashes and result byte count, without copying raw document bodies.
++
++Authority is rechecked after query work and before the durable audit, then again
++before returning the result. Audit failure refuses disclosure. Each read attempt,
++including a retransmission, has a distinct audit ID. An audit records an attempted
++disclosure; it cannot prove the peer received the response. The result digest
++covers the encoded result object, excluding the outer RPC envelope. Audit sidecars
++are runtime evidence and are not required for reading an offline Git clone.
++
+ ## Qualification limits
+ 
+ The isolated Linux fixture loads a pinned private configuration, launches an
+@@ -69,9 +94,8 @@ stable retry and refusal of an unrelated same-UID parent and a foreign lane.
+ It is not a paid provider/model test or a live organization charter. Darwin
+ cross-compilation does not establish native runtime or window behavior.
+ 
+-The internal chain query API is count/byte bounded but its current 4 MiB result
+-limit exceeds the service frame limit. Read routing needs an appropriate wire
+-representation and durable cross-lane audit before exposure. Reusable indexes,
+-rulings/messages/learnings/mirrors, full lifecycle projections and distillation
++The internal full-document chain API retains its 4 MiB page limit; socket routes
++use metadata and bounded document chunks instead. Reusable indexes, lane/blocked/
++ruling/project projections, rulings/messages/learnings/mirrors and distillation
+ remain outstanding. Loading storage configuration alone does not complete either
+ issue #717 or #719.
+diff --git a/internal/organization/work_ledger_read.go b/internal/organization/work_ledger_read.go
+new file mode 100644
+index 00000000..2a763613
+--- /dev/null
++++ b/internal/organization/work_ledger_read.go
+@@ -0,0 +1,44 @@
++package organization
++
++import (
++	"errors"
++	"slices"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++// LedgerReader is derived from a retained packet and exact current binding.
++// Target lanes may differ from Lane within this organization record repository;
++// the adopted ledger policy permits cross-lane reads and requires their audit.
++type LedgerReader struct {
++	SessionID         string           `json:"session_id"`
++	PacketID          string           `json:"packet_id"`
++	Seat              string           `json:"seat"`
++	BindingID         string           `json:"binding_id"`
++	ProviderSessionID string           `json:"provider_session_id"`
++	Lane              workledger.Scope `json:"lane"`
++}
++
++// WithBoundWorkLedgerRead holds canonical binding/ownership fences while the
++// caller reads and durably audits the result. It supplies no publication or
++// write authority. The callback must recheck after waits and before disclosure;
++// it must not return data to the peer unless durable read auditing succeeds.
++func (s Store) WithBoundWorkLedgerRead(project Project, sessionID string, target workledger.Scope, capsule string, subject int64, bindingID, providerSessionID string, readAndAudit func(LedgerReader, func() error) error) (Receipt, error) {
++	if readAndAudit == nil || target.Validate() != nil || bindingID == "" || providerSessionID == "" {
++		return refused(sessionID, errors.New("organization.work_ledger_read_request_invalid")), nil
++	}
++	return s.withGuardedCanonicalWorkSession(project, sessionID, capsule, subject, "work_ledger_read", func(packet WorkPacket, session DeliverySession, recheck func() error) error {
++		if session.BindingEventID != bindingID || session.ProviderSessionID != providerSessionID {
++			return errors.New("organization.work_ledger_read_actor_mismatch")
++		}
++		if packet.WorkLedgerAdmission == nil {
++			return errors.New("organization.work_ledger_read_scope_refused")
++		}
++		lane := packet.WorkLedgerAdmission.Scope
++		if lane.Organization != target.Organization || lane.RecordRepository != target.RecordRepository {
++			return errors.New("organization.work_ledger_read_scope_refused")
++		}
++		lane.Issues = slices.Clone(lane.Issues)
++		return readAndAudit(LedgerReader{SessionID: session.SessionID, PacketID: packet.PacketID, Seat: session.Seat, BindingID: session.BindingEventID, ProviderSessionID: session.ProviderSessionID, Lane: lane}, recheck)
++	})
++}
+diff --git a/internal/organization/work_ledger_read_test.go b/internal/organization/work_ledger_read_test.go
+new file mode 100644
+index 00000000..498aeb3b
+--- /dev/null
++++ b/internal/organization/work_ledger_read_test.go
+@@ -0,0 +1,56 @@
++package organization
++
++import (
++	"reflect"
++	"testing"
++	"time"
++)
++
++func TestLedgerReadAdmissionAllowsCrossLaneButNotForeignCustody(t *testing.T) {
++	for _, scenario := range []string{"same", "other-lane", "other-project", "foreign-org", "foreign-repository", "foreign-binding", "foreign-provider", "foreign-capsule", "expired"} {
++		t.Run(scenario, func(t *testing.T) {
++			s, p, b, packet, session := workLedgerFixture(t, time.Time{})
++			target := packet.WorkLedgerAdmission.Scope
++			bindingID, provider, capsule := b.EventID, b.ProviderSessionID, b.CapsuleID
++			switch scenario {
++			case "other-lane":
++				target.Stream = "another"
++				target.Issues = []int{999}
++			case "other-project":
++				target.Project = "another-project"
++			case "foreign-org":
++				target.Organization = "foreign"
++			case "foreign-repository":
++				target.RecordRepository = "owner/foreign"
++			case "foreign-binding":
++				bindingID = "foreign"
++			case "foreign-provider":
++				provider = "foreign"
++			case "foreign-capsule":
++				capsule = "foreign"
++			case "expired":
++				s, p, b, packet, session = workLedgerFixture(t, time.Now().Add(2*time.Second))
++				target = packet.WorkLedgerAdmission.Scope
++				bindingID, provider, capsule = b.EventID, b.ProviderSessionID, b.CapsuleID
++				time.Sleep(2100 * time.Millisecond)
++			}
++			calls := 0
++			receipt, err := s.WithBoundWorkLedgerRead(p, session.SessionID, target, capsule, b.GitHubSubjectID, bindingID, provider, func(reader LedgerReader, recheck func() error) error {
++				calls++
++				if reader.SessionID != session.SessionID || reader.PacketID != packet.PacketID || reader.Seat != b.Seat || reader.BindingID != b.EventID || reader.ProviderSessionID != b.ProviderSessionID || !reflect.DeepEqual(reader.Lane, packet.WorkLedgerAdmission.Scope) {
++					t.Fatal("reader attribution was not canonical")
++				}
++				reader.Lane.Issues[0] = 888
++				return recheck()
++			})
++			accepted := scenario == "same" || scenario == "other-lane" || scenario == "other-project"
++			if accepted {
++				if err != nil || receipt.Decision != "AUTHORIZED" || calls != 1 {
++					t.Fatal(receipt, err, calls)
++				}
++			} else if err == nil && receipt.Decision == "AUTHORIZED" || calls != 0 {
++				t.Fatal("foreign custody admitted", receipt, err, calls)
++			}
++		})
++	}
++}
+diff --git a/internal/service/work_ledger.go b/internal/service/work_ledger.go
+index 2e7a73a1..baf6398c 100644
+--- a/internal/service/work_ledger.go
++++ b/internal/service/work_ledger.go
+@@ -32,6 +32,8 @@ func (c *Coordinator) handleWorkLedger(ctx context.Context, request RequestEnvel
+ 	}
+ 	verb := strings.TrimPrefix(request.Method, "ledger.")
+ 	switch verb {
++	case "chain", "since", "document":
++		return c.handleWorkLedgerRead(ctx, request)
+ 	case "open", "transition", "claim", "bind", "find", "close":
+ 	default:
+ 		return responseError("ledger.method_refused", errWorkLedgerRefused)
+diff --git a/internal/service/work_ledger_read.go b/internal/service/work_ledger_read.go
+new file mode 100644
+index 00000000..aae3ed36
+--- /dev/null
++++ b/internal/service/work_ledger_read.go
+@@ -0,0 +1,138 @@
++package service
++
++import (
++	"context"
++	"encoding/json"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++type workLedgerReadRequest struct {
++	EndpointID string           `json:"endpoint_id"`
++	SessionID  string           `json:"session_id"`
++	Scope      workledger.Scope `json:"scope"`
++	Query      json.RawMessage  `json:"query"`
++}
++
++func (c *Coordinator) handleWorkLedgerRead(ctx context.Context, request RequestEnvelope) ResponseEnvelope {
++	peer, ok := ctx.Value(workLedgerPeerKey{}).(processidentity.Identity)
++	if !ok {
++		return responseError("ledger.peer_required", errWorkLedgerRefused)
++	}
++	method := strings.TrimPrefix(request.Method, "ledger.")
++	var input workLedgerReadRequest
++	if authorityjson.Decode(request.Params, &input) != nil || domain.ValidateID(input.EndpointID, "endpoint") != nil || input.SessionID == "" || input.Scope.Validate() != nil || len(request.RequestID) > 128 || len(input.Query) > 64<<10 {
++		return responseError("ledger.request_invalid", errWorkLedgerRefused)
++	}
++	var chain workledger.ChainQuery
++	var document workledger.DocumentQuery
++	switch method {
++	case "chain", "since":
++		if authorityjson.Decode(input.Query, &chain) != nil || (method == "since" && chain.Since == "" && chain.Cursor == nil) {
++			return responseError("ledger.request_invalid", errWorkLedgerRefused)
++		}
++	case "document":
++		if authorityjson.Decode(input.Query, &document) != nil {
++			return responseError("ledger.request_invalid", errWorkLedgerRefused)
++		}
++	default:
++		return responseError("ledger.method_refused", errWorkLedgerRefused)
++	}
++	if c.lifecycle == nil || c.lifecycle.Store == nil || c.controllerInstanceID == "" {
++		return responseError("ledger.unavailable", errWorkLedgerRefused)
++	}
++	selected, err := c.lifecycle.Store.Endpoint(input.EndpointID)
++	if err != nil {
++		return responseError("ledger.refused", errWorkLedgerRefused)
++	}
++	driver, ok := c.lifecycle.Drivers[selected.Provider].(lifecycle.PeerSessionDriver)
++	if !ok {
++		return responseError("ledger.refused", errWorkLedgerRefused)
++	}
++	var result json.RawMessage
++	err = driver.WithPeerSession(ctx, input.EndpointID, peer, func(owned lifecycle.ActorEndpoint, peerCurrent func() error) error {
++		if owned.ControllerInstanceID != c.controllerInstanceID || owned.Seat == "operator" {
++			return errWorkLedgerRefused
++		}
++		return c.lifecycle.Store.WithPeerEndpoint(ctx, owned, func(endpoint lifecycle.ActorEndpoint, endpointCurrent func() error) error {
++			if endpoint.OrganizationID != input.Scope.Organization || endpoint.BindingRoot == "" {
++				return errWorkLedgerRefused
++			}
++			store := c.WorkLedgerStores[endpoint.OrganizationID]
++			if store == nil {
++				return errWorkLedgerRefused
++			}
++			version := endpoint.BindingSchemaVersion
++			if version == 0 {
++				version = organization.SchemaVersion
++			}
++			project := organization.Project{SchemaVersion: version, OrganizationID: endpoint.OrganizationID, ProjectID: endpoint.ProjectID, Seats: endpoint.DeclaredSeats}
++			journal := organization.Store{Root: endpoint.BindingRoot}
++			admission, err := journal.WithBoundWorkLedgerRead(project, input.SessionID, input.Scope, endpoint.CapsuleID, endpoint.ExternalSubjectID, endpoint.BindingID, endpoint.ProviderSessionID, func(reader organization.LedgerReader, bindingCurrent func() error) error {
++				if reader.Seat != endpoint.Seat {
++					return errWorkLedgerRefused
++				}
++				guard := func() error {
++					if err := ctx.Err(); err != nil {
++						return err
++					}
++					if err := bindingCurrent(); err != nil {
++						return err
++					}
++					if err := endpointCurrent(); err != nil {
++						return err
++					}
++					return peerCurrent()
++				}
++				if err := guard(); err != nil {
++					return err
++				}
++				var value any
++				var commit string
++				if method == "document" {
++					page, err := store.QueryDocument(ctx, input.Scope, document)
++					if err != nil {
++						return err
++					}
++					value, commit = page, page.Commit
++				} else {
++					page, err := store.QuerySummaries(ctx, input.Scope, chain)
++					if err != nil {
++						return err
++					}
++					value, commit = page, page.Commit
++				}
++				encoded, err := json.Marshal(value)
++				if err != nil || len(encoded) > workledger.MaxWireBytes {
++					return errWorkLedgerRefused
++				}
++				identity := workledger.ReadIdentity{SessionID: reader.SessionID, PacketID: reader.PacketID, Seat: reader.Seat, BindingID: reader.BindingID, ProviderSessionID: reader.ProviderSessionID, Lane: reader.Lane}
++				if _, err := store.AuditRead(ctx, identity, input.Scope, method, commit, request.Params, encoded, guard); err != nil {
++					return err
++				}
++				if err := guard(); err != nil {
++					return err
++				}
++				result = encoded
++				return nil
++			})
++			if err != nil {
++				return err
++			}
++			if admission.Decision != "AUTHORIZED" {
++				return errWorkLedgerRefused
++			}
++			return nil
++		})
++	})
++	if err != nil {
++		return responseError("ledger.refused", errWorkLedgerRefused)
++	}
++	return ResponseEnvelope{Result: result}
++}
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index a042a62b..9223c75d 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -20,10 +20,12 @@ import (
+ 
+ type ledgerSocketFixture struct {
+ 	Socket, Result string
++	AuditDirectory string
+ 	Input          workLedgerRequest
+ }
+ type ledgerSocketOutcome struct {
+ 	Replies []ResponseEnvelope
++	Reads   []ResponseEnvelope
+ 	Error   string
+ }
+ 
+@@ -68,6 +70,34 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 		var receipt workledger.AppendReceipt
+ 		_ = json.Unmarshal(encoded, &receipt)
+ 		call("close", "close", workledger.StateCommand{Status: "CLOSEOUT", Reason: "Retain the fixture source chain.", Evidence: []string{receipt.RecordDigest}}, false)
++		read := func(method string, scope workledger.Scope, query any) ResponseEnvelope {
++			q, _ := json.Marshal(query)
++			params, _ := json.Marshal(workLedgerReadRequest{EndpointID: fixture.Input.EndpointID, SessionID: fixture.Input.SessionID, Scope: scope, Query: q})
++			reply, err := Call(context.Background(), fixture.Socket, RequestEnvelope{APIVersion: 1, RequestID: "read-" + method, Method: "ledger." + method, Params: params})
++			if err != nil {
++				result.Error = err.Error()
++			}
++			result.Reads = append(result.Reads, reply)
++			return reply
++		}
++		r := read("chain", fixture.Input.Scope, workledger.ChainQuery{Limit: 64})
++		data, _ := json.Marshal(r.Result)
++		var page workledger.SummaryPage
++		if json.Unmarshal(data, &page) == nil && len(page.Records) == 3 {
++			read("document", fixture.Input.Scope, workledger.DocumentQuery{Commit: page.Commit, Digest: page.Records[0].Digest, Limit: workledger.MaxChunkBytes})
++		}
++		other := fixture.Input.Scope
++		other.Stream = "another-lane"
++		read("chain", other, workledger.ChainQuery{Limit: 1})
++		other.Organization = "foreign"
++		read("chain", other, workledger.ChainQuery{Limit: 1})
++		if err := os.Chmod(fixture.AuditDirectory, 0777); err != nil {
++			t.Fatal(err)
++		}
++		read("chain", fixture.Input.Scope, workledger.ChainQuery{Limit: 1})
++		if err := os.Chmod(fixture.AuditDirectory, 0700); err != nil {
++			t.Fatal(err)
++		}
+ 	}
+ 	encoded, _ := json.Marshal(result)
+ 	if err := os.WriteFile(fixture.Result, encoded, 0600); err != nil {
+@@ -173,7 +203,7 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	served := make(chan error, 1)
+ 	go func() { served <- api.Serve(ctx) }()
+ 	defer func() { cancel(); api.Close(); <-served }()
+-	fixture := ledgerSocketFixture{Socket: api.SocketPath(), Result: filepath.Join(root, "result.json"), Input: workLedgerRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope}}
++	fixture := ledgerSocketFixture{Socket: api.SocketPath(), Result: filepath.Join(root, "result.json"), AuditDirectory: filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads"), Input: workLedgerRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope}}
+ 	encoded, _ := json.Marshal(fixture)
+ 	fixturePath := filepath.Join(root, "fixture.json")
+ 	if err := os.WriteFile(fixturePath, encoded, 0600); err != nil {
+@@ -220,6 +250,32 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
+ 		t.Fatal("socket replay changed receipt")
+ 	}
++	if len(outcome.Reads) != 5 {
++		t.Fatalf("missing socket reads: %+v", outcome)
++	}
++	for i, r := range outcome.Reads {
++		if (r.Error != nil) != (i >= 3) {
++			t.Fatalf("read %d: %+v", i, r)
++		}
++	}
++	audits, err := filepath.Glob(filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads", "*", "*.json"))
++	if err != nil || len(audits) != 3 {
++		t.Fatalf("unaudited disclosure: %v %v", audits, err)
++	}
++	crossLane := false
++	for _, path := range audits {
++		data, err := os.ReadFile(path)
++		var audit workledger.ReadAudit
++		if err != nil || json.Unmarshal(data, &audit) != nil || audit.Reader.Seat != "master" || audit.Reader.SessionID != fixture.Input.SessionID {
++			t.Fatal("invalid reader audit", err)
++		}
++		if audit.Target.Stream == "another-lane" && audit.Reader.Lane.Stream == scope.Stream {
++			crossLane = true
++		}
++	}
++	if !crossLane {
++		t.Fatal("cross-lane read was not logged")
++	}
+ 	clone := filepath.Join(root, "clone")
+ 	ledgerSocketGit(t, recordRoot, "clone", "--no-hardlinks", recordRoot, clone)
+ 	ledgerSocketGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
+@@ -237,4 +293,9 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 			t.Fatal("lost canonical seat/sequence")
+ 		}
+ 	}
++	encoded, _ := json.Marshal(outcome.Reads[1].Result)
++	var chunk workledger.DocumentChunk
++	if json.Unmarshal(encoded, &chunk) != nil || !reflect.DeepEqual(chunk.Data, page.Records[0].Document) || chunk.Digest != page.Records[0].Digest {
++		t.Fatal("socket document differs from offline clone")
++	}
+ }
+diff --git a/internal/workledger/read_audit.go b/internal/workledger/read_audit.go
+new file mode 100644
+index 00000000..7ab008de
+--- /dev/null
++++ b/internal/workledger/read_audit.go
+@@ -0,0 +1,100 @@
++package workledger
++
++import (
++	"context"
++	"crypto/rand"
++	"encoding/hex"
++	"encoding/json"
++	"path/filepath"
++	"time"
++)
++
++// ReadIdentity is supplied by canonical runtime admission, never by the peer.
++// Lane identifies the reader's charter, distinct from the requested target lane.
++type ReadIdentity struct {
++	SessionID         string `json:"session_id"`
++	PacketID          string `json:"packet_id"`
++	Seat              string `json:"seat"`
++	BindingID         string `json:"binding_id"`
++	ProviderSessionID string `json:"provider_session_id"`
++	Lane              Scope  `json:"lane"`
++}
++type ReadAudit struct {
++	Schema         string       `json:"schema"`
++	ID             string       `json:"id"`
++	Reader         ReadIdentity `json:"reader"`
++	Target         Scope        `json:"target"`
++	Method         string       `json:"method"`
++	Commit         string       `json:"commit"`
++	RequestDigest  string       `json:"request_digest"`
++	ResponseDigest string       `json:"response_digest"`
++	ResponseBytes  int          `json:"response_bytes"`
++	RecordedAt     time.Time    `json:"recorded_at"`
++}
++
++// AuditRead durably records a disclosure attempt before the runtime sends data.
++// Retransmissions get distinct audit IDs: this is a read log, not an exactly-once
++// delivery claim. A successful audit cannot prove that the peer received bytes.
++// Raw request/response bodies are hashed, not copied into the audit journal.
++func (s *GitStore) AuditRead(ctx context.Context, reader ReadIdentity, target Scope, method, commit string, request, response []byte, guard func() error) (ReadAudit, error) {
++	if guard == nil || reader.Lane.Validate() != nil || target.Validate() != nil || reader.Lane.Organization != s.organization || target.Organization != s.organization || reader.Lane.RecordRepository != s.repository || target.RecordRepository != s.repository || !gitObjectID.MatchString(commit) || len(request) == 0 || len(request) > 64<<10 || len(response) == 0 || len(response) > MaxWireBytes {
++		return ReadAudit{}, ErrScope
++	}
++	for _, id := range []string{reader.SessionID, reader.PacketID, reader.Seat, reader.BindingID, reader.ProviderSessionID} {
++		if !opaque.MatchString(id) {
++			return ReadAudit{}, ErrScope
++		}
++	}
++	if method != "chain" && method != "since" && method != "document" {
++		return ReadAudit{}, ErrScope
++	}
++	reader.Lane.Issues = append([]int(nil), reader.Lane.Issues...)
++	target.Issues = append([]int(nil), target.Issues...)
++	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return ReadAudit{}, err
++	}
++	defer unlock()
++	if err = guard(); err != nil {
++		return ReadAudit{}, err
++	}
++	head, err := s.head(ctx)
++	if err != nil {
++		return ReadAudit{}, err
++	}
++	if _, err = s.run(ctx, nil, nil, 4096, "merge-base", "--is-ancestor", commit, head); err != nil {
++		return ReadAudit{}, ErrCursor
++	}
++	if err = ctx.Err(); err != nil {
++		return ReadAudit{}, err
++	}
++	if err = guard(); err != nil {
++		return ReadAudit{}, err
++	}
++	var nonce [16]byte
++	if _, err = rand.Read(nonce[:]); err != nil {
++		return ReadAudit{}, err
++	}
++	now := time.Now().UTC()
++	audit := ReadAudit{Schema: "zeo.work-ledger-read-audit/v1", ID: hex.EncodeToString(nonce[:]), Reader: reader, Target: target, Method: method, Commit: commit, RequestDigest: digest(request), ResponseDigest: digest(response), ResponseBytes: len(response), RecordedAt: now}
++	data, err := json.Marshal(audit)
++	if err != nil || len(data) > 16<<10 {
++		return ReadAudit{}, ErrStore
++	}
++	dir := s.control
++	for _, part := range []string{"", "reads", now.Format("2006-01-02")} {
++		if part != "" {
++			dir = filepath.Join(dir, part)
++		}
++		if err = privateDirectory(dir); err != nil {
++			return ReadAudit{}, err
++		}
++	}
++	if err = guard(); err != nil {
++		return ReadAudit{}, err
++	}
++	if err = writeImmutable(filepath.Join(dir, audit.ID+".json"), data, 0600); err != nil {
++		return ReadAudit{}, err
++	}
++	return audit, nil
++}
+diff --git a/internal/workledger/read_audit_test.go b/internal/workledger/read_audit_test.go
+new file mode 100644
+index 00000000..d618a697
+--- /dev/null
++++ b/internal/workledger/read_audit_test.go
+@@ -0,0 +1,57 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++)
++
++func TestReadAuditRetainsAttributionAndHashesBeforeDisclosure(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	reader := ReadIdentity{SessionID: "session", PacketID: "packet", Seat: "master", BindingID: "binding", ProviderSessionID: "provider", Lane: scope}
++	reader.Lane.Stream = "another-lane"
++	request, response := []byte(`{"query":"chain"}`), []byte(`{"private_body":"not duplicated in audit"}`)
++	calls := 0
++	guard := func() error { calls++; return nil }
++	a, err := s.AuditRead(context.Background(), reader, scope, "chain", first.Commit, request, response, guard)
++	if err != nil || calls < 2 {
++		t.Fatal(a, err, calls)
++	}
++	if !reflect.DeepEqual(a.Reader, reader) || !reflect.DeepEqual(a.Target, scope) || a.RequestDigest != digest(request) || a.ResponseDigest != digest(response) || a.ResponseBytes != len(response) || a.RecordedAt.IsZero() {
++		t.Fatal("audit lost attribution or exact bytes")
++	}
++	path := filepath.Join(s.control, "reads", a.RecordedAt.Format("2006-01-02"), a.ID+".json")
++	data, err := os.ReadFile(path)
++	if err != nil || strings.Contains(string(data), "private_body") {
++		t.Fatal("raw body retained or audit missing", err)
++	}
++	var retained ReadAudit
++	if err = json.Unmarshal(data, &retained); err != nil || !reflect.DeepEqual(a, retained) {
++		t.Fatal("audit differs", err)
++	}
++	b, err := s.AuditRead(context.Background(), reader, scope, "chain", first.Commit, request, response, guard)
++	if err != nil || a.ID == b.ID || a.ResponseDigest != b.ResponseDigest {
++		t.Fatal("second disclosure attempt was not logged", err)
++	}
++	before, _ := os.ReadDir(filepath.Dir(path))
++	refused := errors.New("custody expired")
++	if _, err := s.AuditRead(context.Background(), reader, scope, "chain", first.Commit, request, response, func() error { return refused }); !errors.Is(err, refused) {
++		t.Fatal("guard ignored", err)
++	}
++	after, _ := os.ReadDir(filepath.Dir(path))
++	if len(before) != len(after) {
++		t.Fatal("refused read produced a disclosure audit")
++	}
++	if err := os.Chmod(filepath.Dir(path), 0777); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.AuditRead(context.Background(), reader, scope, "chain", first.Commit, request, response, guard); err == nil {
++		t.Fatal("unsafe audit destination accepted")
++	}
++}
+diff --git a/internal/workledger/wire_query.go b/internal/workledger/wire_query.go
+new file mode 100644
+index 00000000..862f49cb
+--- /dev/null
++++ b/internal/workledger/wire_query.go
+@@ -0,0 +1,121 @@
++package workledger
++
++import (
++	"context"
++	"database/sql"
++	"encoding/json"
++)
++
++// MaxWireBytes leaves room for the service response envelope within its 1 MiB
++// frame. These storage locators do not authenticate or audit a reader.
++const MaxWireBytes = 512 << 10
++const MaxChunkBytes = 256 << 10
++
++type RecordSummary struct {
++	Envelope Envelope `json:"envelope"`
++	Digest   string   `json:"digest"`
++	Path     string   `json:"path"`
++	Bytes    int      `json:"bytes"`
++}
++type SummaryPage struct {
++	Schema  string          `json:"schema"`
++	Scope   Scope           `json:"scope"`
++	Commit  string          `json:"commit"`
++	Records []RecordSummary `json:"records"`
++	Next    *ChainCursor    `json:"next,omitempty"`
++}
++
++// QuerySummaries preserves the complete-history validation and snapshot cursor
++// semantics of QueryChain, while omitting document bytes from the wire page.
++func (s *GitStore) QuerySummaries(ctx context.Context, scope Scope, query ChainQuery) (SummaryPage, error) {
++	page, err := s.QueryChain(ctx, scope, query)
++	if err != nil {
++		return SummaryPage{}, err
++	}
++	result := SummaryPage{Schema: "zeo.work-ledger-summaries/v1", Scope: page.Scope, Commit: page.Commit, Records: []RecordSummary{}, Next: page.Next}
++	for _, record := range page.Records {
++		result.Records = append(result.Records, RecordSummary{Envelope: record.Envelope, Digest: record.Digest, Path: record.RelativePath, Bytes: len(record.Document)})
++	}
++	encoded, err := json.Marshal(result)
++	if err != nil || len(encoded) > MaxWireBytes {
++		return SummaryPage{}, ErrStore
++	}
++	return result, nil
++}
++
++type DocumentQuery struct {
++	Commit string `json:"commit"`
++	Digest string `json:"digest"`
++	Offset int    `json:"offset"`
++	Limit  int    `json:"limit"`
++}
++type DocumentChunk struct {
++	Schema     string `json:"schema"`
++	Scope      Scope  `json:"scope"`
++	Commit     string `json:"commit"`
++	Digest     string `json:"digest"`
++	Offset     int    `json:"offset"`
++	Total      int    `json:"total"`
++	Data       []byte `json:"data"`
++	NextOffset *int   `json:"next_offset,omitempty"`
++}
++
++// QueryDocument returns exact committed bytes, never a text reserialization.
++// Every chunk validates the full lane at the selected ancestral snapshot. A
++// caller must separately authorize and durably audit reads before disclosure.
++func (s *GitStore) QueryDocument(ctx context.Context, scope Scope, query DocumentQuery) (DocumentChunk, error) {
++	if scope.Validate() != nil || scope.Organization != s.organization || scope.RecordRepository != s.repository {
++		return DocumentChunk{}, ErrScope
++	}
++	if !gitObjectID.MatchString(query.Commit) || !hash.MatchString(query.Digest) || query.Offset < 0 || query.Offset >= MaxRecordBytes || query.Limit < 1 || query.Limit > MaxChunkBytes {
++		return DocumentChunk{}, ErrCursor
++	}
++	scope.Issues = append([]int(nil), scope.Issues...)
++	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return DocumentChunk{}, err
++	}
++	defer unlock()
++	head, err := s.head(ctx)
++	if err != nil {
++		return DocumentChunk{}, err
++	}
++	if _, err = s.run(ctx, nil, nil, 4096, "merge-base", "--is-ancestor", query.Commit, head); err != nil {
++		return DocumentChunk{}, ErrCursor
++	}
++	if err = privateDirectory(s.control); err != nil {
++		return DocumentChunk{}, err
++	}
++	var result DocumentChunk
++	_, _, err = s.withLaneIndex(ctx, query.Commit, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
++		var path string
++		if err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE digest=?`, query.Digest).Scan(&path); err != nil {
++			return nil, nil, ErrCursor
++		}
++		data, err := s.object(ctx, query.Commit, path)
++		if err != nil {
++			return nil, nil, err
++		}
++		record, err := ReadSOWRecord(s.root, scope, path, data)
++		if err != nil {
++			return nil, nil, err
++		}
++		if record.Digest != query.Digest || query.Offset >= len(record.Document) {
++			return nil, nil, ErrCursor
++		}
++		end := min(query.Offset+query.Limit, len(record.Document))
++		result = DocumentChunk{Schema: "zeo.work-ledger-document/v1", Scope: scope, Commit: query.Commit, Digest: query.Digest, Offset: query.Offset, Total: len(record.Document), Data: append([]byte(nil), record.Document[query.Offset:end]...)}
++		if end < len(record.Document) {
++			result.NextOffset = &end
++		}
++		encoded, err := json.Marshal(result)
++		if err != nil || len(encoded) > MaxWireBytes {
++			return nil, nil, ErrStore
++		}
++		return nil, nil, nil
++	})
++	if err != nil {
++		return DocumentChunk{}, err
++	}
++	return result, nil
++}
+diff --git a/internal/workledger/wire_query_test.go b/internal/workledger/wire_query_test.go
+new file mode 100644
+index 00000000..28625b40
+--- /dev/null
++++ b/internal/workledger/wire_query_test.go
+@@ -0,0 +1,93 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"strings"
++	"testing"
++)
++
++func TestWireQueriesReconstructLargeSnapshotWithoutDroppingBytes(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	source = append(source, []byte("\n"+strings.Repeat("é\x3c", 290000)+"\n")...)
++	first := openFixture(t, s, scope, source)
++	page, err := s.QuerySummaries(context.Background(), scope, ChainQuery{Limit: 1})
++	if err != nil || len(page.Records) != 1 || page.Records[0].Digest != first.RecordDigest {
++		t.Fatalf("summary: %+v %v", page, err)
++	}
++	encoded, err := json.Marshal(page)
++	if err != nil || len(encoded) > MaxWireBytes || bytes.Contains(encoded, []byte("Document")) {
++		t.Fatalf("summary wire budget: %d %v", len(encoded), err)
++	}
++	// A later append must not change the bytes selected by the earlier snapshot.
++	if _, err := s.AppendSOW(context.Background(), scope, "master", transition("later"), appendMarker("later")); err != nil {
++		t.Fatal(err)
++	}
++	var reconstructed []byte
++	offset := 0
++	for count := 0; ; count++ {
++		if count > 8 {
++			t.Fatal("chunk cursor did not advance")
++		}
++		chunk, err := s.QueryDocument(context.Background(), scope, DocumentQuery{Commit: page.Commit, Digest: first.RecordDigest, Offset: offset, Limit: MaxChunkBytes})
++		if err != nil {
++			t.Fatal(err)
++		}
++		encoded, err := json.Marshal(chunk)
++		if err != nil || len(encoded) > MaxWireBytes || chunk.Total != page.Records[0].Bytes || chunk.Offset != offset {
++			t.Fatalf("chunk bounds: %d %v", len(encoded), err)
++		}
++		reconstructed = append(reconstructed, chunk.Data...)
++		if chunk.NextOffset == nil {
++			break
++		}
++		if *chunk.NextOffset != offset+len(chunk.Data) {
++			t.Fatal("noncontiguous chunk")
++		}
++		offset = *chunk.NextOffset
++	}
++	if digest(reconstructed) != first.RecordDigest || len(reconstructed) != page.Records[0].Bytes {
++		t.Fatal("lost or changed document bytes")
++	}
++	if len(reconstructed) < MaxChunkBytes*3 {
++		t.Fatal("fixture does not exercise large document")
++	}
++	for _, q := range []DocumentQuery{
++		{Commit: page.Commit, Digest: first.RecordDigest, Offset: -1, Limit: 1},
++		{Commit: page.Commit, Digest: first.RecordDigest, Offset: len(reconstructed), Limit: 1},
++		{Commit: page.Commit, Digest: first.RecordDigest, Limit: 0},
++		{Commit: page.Commit, Digest: first.RecordDigest, Limit: MaxChunkBytes + 1},
++		{Commit: page.Commit, Digest: "sha256:" + strings.Repeat("0", 64), Limit: 1},
++		{Commit: "bad", Digest: first.RecordDigest, Limit: 1},
++	} {
++		if _, err := s.QueryDocument(context.Background(), scope, q); !errors.Is(err, ErrCursor) {
++			t.Fatalf("accepted invalid locator: %+v %v", q, err)
++		}
++	}
++	foreign := scope
++	foreign.Stream = "other"
++	if _, err := s.QueryDocument(context.Background(), foreign, DocumentQuery{Commit: page.Commit, Digest: first.RecordDigest, Limit: 1}); err == nil {
++		t.Fatal("digest crossed lane")
++	}
++}
++
++func TestDocumentChunkValidatesUnreturnedHistory(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	second, err := s.AppendSOW(context.Background(), scope, "master", transition("two"), appendMarker("two"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.AppendSOW(context.Background(), scope, "master", transition("three"), appendMarker("three")); err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, s.root, "rm", second.RecordPath)
++	storeGit(t, s.root, "commit", "-m", "corrupt unreturned history")
++	head := storeGit(t, s.root, "rev-parse", "HEAD")
++	chunk, err := s.QueryDocument(context.Background(), scope, DocumentQuery{Commit: strings.TrimSpace(head), Digest: first.RecordDigest, Limit: 1})
++	if !errors.Is(err, ErrRecord) || len(chunk.Data) != 0 {
++		t.Fatalf("disclosed broken history: %+v %v", chunk, err)
++	}
++}

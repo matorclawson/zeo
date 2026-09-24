@@ -1,0 +1,119 @@
++ test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
++ test ! -e /var/run/docker.sock
++ test ! -e /Users
++ test -z ""
++ chown -R 65534:65534 .
++ su -s /bin/bash nobody -c 'set -euo pipefail; test "$(id -u)" -ne 0; export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod; export GOTOOLCHAIN=local GOMAXPROCS=2 GOFLAGS=-p=2; if test "$CI_COMMIT_REF" = refs/heads/main; then
+  RELEASE_BASE=$(git rev-parse HEAD^1);
+elif test "$CI_PIPELINE_EVENT" = manual; then
+  RELEASE_BASE=$(git rev-parse --verify "$ZEO_GOVERNANCE_BASE^{commit}");
+else
+  RELEASE_BASE=$(git rev-parse refs/remotes/origin/main);
+fi; export RELEASE_BASE; printf "ZEO_GOVERNANCE_RANGE %s %s
+" "$RELEASE_BASE" "$CI_COMMIT_SHA"; make verify; printf "make verify GREEN: every configured Go corpus gate passed
+"'
+ZEO_GOVERNANCE_RANGE 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b e52b6ee55e54a7b7f664aff18adea4c3df31c250
+project registry valid
+  zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+  zeo-app: PLANNED (verify-app)
+[34mRunning Go Unit 1 gate...(B[m
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	37.772s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.018s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.033s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.019s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.051s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.023s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.025s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.323s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.390s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.321s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.583s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.033s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.253s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.062s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	11.481s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/boundedtool	5.886s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.007s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.012s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.711s
+?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	50.090s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	4.764s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.089s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.072s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.105s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	2.245s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.594s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.592s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/custodianrecovery	14.805s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	8.830s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.029s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.007s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.013s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.065s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.025s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.079s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.013s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	64.663s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	10.832s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.031s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.395s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.015s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	48.692s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/money	138.431s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	3.108s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	2.683s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.309s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	2.220s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/operatorinteraction	1.136s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	44.404s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.017s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.514s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.020s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.031s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.171s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.126s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.012s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.017s
+?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.008s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.635s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.006s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.911s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.093s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.266s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.062s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	7.527s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.583s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.943s
+2026/09/22 01:34:02 ERROR restore Codex lifecycle endpoint failed endpoint_id=endpoint_restore error="test startup failed"
+2026/09/22 01:34:02 ERROR local CI held request=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa error=ci.recovery_outcome_unavailable
+{"time":"2026-09-22T01:34:12.299537121Z","level":"INFO","msg":"coordinator ready","socket":"/tmp/zeo-boot-872935812/service/zeo.sock"}
+{"time":"2026-09-22T01:34:12.403553371Z","level":"ERROR","msg":"restore Codex lifecycle endpoint failed","endpoint_id":"blocked","error":"context canceled"}
+2026/09/22 01:34:12 ERROR restore Codex lifecycle endpoint failed endpoint_id=endpoint_fixture error="synthetic unrestorable seat"
+--- FAIL: TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer (13.67s)
+    work_ledger_socket_test.go:338: automatic completion sweep failed ledger.ruling_answer_unproven
+        workledger.store_refused
+        context deadline exceeded
+FAIL
+FAIL	github.com/zeroemployeeorg/zero-employee/internal/service	81.981s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.147s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	1.997s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.058s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/standingrecovery	5.481s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.086s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.111s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	21.042s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.529s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.260s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	78.195s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.224s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	2.027s
+FAIL
+make: *** [Makefile:201: verify-go] Error 1

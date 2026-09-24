@@ -1,0 +1,19 @@
+#!/bin/bash
+set -euo pipefail
+umask 077
+test "$(/usr/bin/shasum -a 256 /opt/homebrew/bin/git | /usr/bin/cut -d ' ' -f1)" = 5f0351f649aa1321345229d5256fc8043517778b134a3b4571ecdc3818f124b2
+zeo_capture=0
+for zeo_argument in "$@"; do
+  if test "$zeo_argument" = push; then zeo_capture=1; fi
+done
+if test "$zeo_capture" = 1; then
+  zeo_diagnostic=/Users/rodbot/.local/share/zeo/go-only-migration-20260911/publisher-diagnostic-v1/stderr/git-${BASHPID}.stderr
+  set -C
+  exec 4> "$zeo_diagnostic"
+  exec /opt/homebrew/bin/git "$@" 2> >(
+    exec 1>/dev/null
+    /usr/bin/head -c 65536 >&4
+    /bin/cat >/dev/null
+  ) 4>&-
+fi
+exec /opt/homebrew/bin/git "$@"

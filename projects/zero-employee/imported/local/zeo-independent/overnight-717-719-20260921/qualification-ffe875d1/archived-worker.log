@@ -1,0 +1,49 @@
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "ffe875d1386ce4b9dada8ec77f6cf1e661860db6"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/reviewartifact -run TestSchedulingLane -count=1; go test -race ./internal/organization -run "TestReviewObservation|TestReviewQueue|TestReviewClaimExpiryAfterInitialAdmission" -count=1; go test -race ./internal/organization -run TestRulingFinalization -count=1; go test -race ./internal/organization -run TestReviewOccupancy -count=1; go test -race ./internal/lifecycle -run TestReviewGenerationAdmission -count=1; go test -race ./internal/service -run TestReviewSource -count=1; go test -race ./internal/service -run TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer -count=5; go test -race ./internal/workledger -run "TestPreparedTransaction|TestRuling|TestTransactionIdentity" -count=1; go test -race ./contracts -count=1; go test -race ./internal/organization -run TestRuling -count=1; go test -race ./internal/workledger -run TestRuling -count=1; go test -race ./internal/lifecycle -run TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection -count=5; go test -race ./internal/lifecycle -run TestReceiptPollingDefersTransitionAndRechecksSession -count=5; go test -race ./internal/service -run "TestManagedSeatRequestsRulingOverActualSocket|TestManagedArchitectAnswersRulingOverActualSocket" -count=1; go test -race ./internal/processidentity ./internal/corpus ./internal/workledger ./internal/contextledger ./contracts ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/contextledger-darwin.test ./internal/contextledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/workledger-darwin.test ./internal/workledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/organization-darwin.test ./internal/organization; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/lifecycle-darwin.test ./internal/lifecycle; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/service-darwin.test ./internal/service; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:33s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.013s
+[verification:L10:33s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L11:33s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L12:35s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L13:47s] go: downloading github.com/google/uuid v1.6.0
+[verification:L14:109s] go: downloading modernc.org/libc v1.74.4
+[verification:L15:115s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L16:115s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L17:116s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:116s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:139s] --- FAIL: TestReviewQueueSupersessionConcurrentReplayAndReplacementClaim (0.00s)
+[verification:L20:139s]     review_queue_supersession_test.go:47: review.source_view_invalid
+[verification:L21:139s] --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork (0.04s)
+[verification:L22:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/active (0.00s)
+[verification:L23:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L24:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/attempts (0.00s)
+[verification:L25:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L26:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/review-executions (0.00s)
+[verification:L27:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L28:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/review-call-intents (0.00s)
+[verification:L29:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L30:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/occupancy (0.00s)
+[verification:L31:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L32:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/orphan-occupancy (0.00s)
+[verification:L33:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L34:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/stale-replacement (0.00s)
+[verification:L35:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L36:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/partial-supersession (0.00s)
+[verification:L37:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L38:139s]     --- FAIL: TestReviewQueueSupersessionRefusesActiveUnknownOrStaleWork/different-lane (0.00s)
+[verification:L39:139s]         review_queue_supersession_test.go:93: review.source_view_invalid
+[verification:L40:139s] --- FAIL: TestReviewQueueSupersessionMarkerFencesClaimAndHistoryLoss (0.00s)
+[verification:L41:139s]     review_queue_supersession_test.go:158: review.source_view_invalid
+[verification:L42:139s] FAIL
+[verification:L43:139s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/organization	6.934s
+[verification:L44:139s] FAIL
+uuid=01M33R0SQD0KH4R68YP5J97FH8: exit code 1
+
+{"level":"fatal","error":"uuid=01M33R0SQD0KH4R68YP5J97FH8: exit code 1","time":"2026-09-22T06:06:55+01:00","message":"error running cli"}

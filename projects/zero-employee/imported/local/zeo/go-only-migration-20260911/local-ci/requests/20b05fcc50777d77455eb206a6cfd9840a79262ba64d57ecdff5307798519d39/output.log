@@ -1,0 +1,76 @@
+Note: switching to '189e7d743eb37308efea65871a18ee8a25c4b10a'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "189e7d743eb37308efea65871a18ee8a25c4b10a"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/workledger -run "TestPreparedTransaction|TestRuling|TestTransactionIdentity" -count=1; go test -race ./contracts -count=1; go test -race ./internal/organization -run TestRuling -count=1; go test -race ./internal/workledger -run TestRuling -count=1; go test -race ./internal/lifecycle -run TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection -count=5; go test -race ./internal/service -run "TestManagedSeatRequestsRulingOverActualSocket|TestManagedArchitectAnswersRulingOverActualSocket" -count=1; go test -race ./internal/processidentity ./internal/corpus ./internal/workledger ./internal/contextledger ./contracts ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/contextledger-darwin.test ./internal/contextledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/workledger-darwin.test ./internal/workledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/organization-darwin.test ./internal/organization; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/lifecycle-darwin.test ./internal/lifecycle; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/service-darwin.test ./internal/service; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L10:2s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L11:2s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L12:3s] go: downloading github.com/google/uuid v1.6.0
+[verification:L13:16s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:24s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L15:24s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L16:24s] go: downloading modernc.org/memory v1.11.0
+[verification:L17:24s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L18:83s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workledger	36.318s
+[verification:L19:83s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L20:84s] go: downloading golang.org/x/text v0.14.0
+[verification:L21:112s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.335s
+[verification:L22:113s] --- FAIL: TestRulingDeliveryRetainsAdmissionAcrossInterruptions (0.04s)
+[verification:L23:113s]     --- FAIL: TestRulingDeliveryRetainsAdmissionAcrossInterruptions/intent (0.03s)
+[verification:L24:113s]         ruling_delivery_test.go:28: missing interruption
+[verification:L25:113s]     --- FAIL: TestRulingDeliveryRetainsAdmissionAcrossInterruptions/packet (0.01s)
+[verification:L26:113s]         ruling_delivery_test.go:28: missing interruption
+[verification:L27:113s]     --- FAIL: TestRulingDeliveryRetainsAdmissionAcrossInterruptions/claim (0.01s)
+[verification:L28:113s]         ruling_delivery_test.go:28: missing interruption
+[verification:L29:113s]     --- FAIL: TestRulingDeliveryRetainsAdmissionAcrossInterruptions/session (0.01s)
+[verification:L30:113s]         ruling_delivery_test.go:28: missing interruption
+[verification:L31:113s] --- FAIL: TestRulingDeliveryNeverReclaimsReleasedOwnership (0.00s)
+[verification:L32:113s]     ruling_delivery_test.go:81: organization.ruling_delivery_refused
+[verification:L33:113s] --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent (0.04s)
+[verification:L34:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/guard (0.01s)
+[verification:L35:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L36:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/nil-guard (0.01s)
+[verification:L37:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L38:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/binding (0.01s)
+[verification:L39:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L40:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/operator (0.01s)
+[verification:L41:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L42:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/foreign (0.00s)
+[verification:L43:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L44:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/symlink (0.01s)
+[verification:L45:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L46:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/partial (0.01s)
+[verification:L47:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L48:113s]     --- FAIL: TestRulingDeliveryRefusesChangedAuthorityAndUnsafeIntent/changed-packet (0.00s)
+[verification:L49:113s]         ruling_delivery_test.go:110: organization.ruling_delivery_refused
+[verification:L50:113s] --- FAIL: TestRulingDeliveryConcurrentRetryAndRelease (0.01s)
+[verification:L51:113s]     ruling_delivery_test.go:172: concurrent admission diverged organization.ruling_delivery_refused organization.ruling_delivery_refused
+[verification:L52:113s] FAIL
+[verification:L53:113s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/organization	0.168s
+[verification:L54:113s] FAIL
+uuid=01M32XBAXSESECAY4199F4Q2GT: exit code 1
+
+{"level":"fatal","error":"uuid=01M32XBAXSESECAY4199F4Q2GT: exit code 1","time":"2026-09-21T22:20:24+01:00","message":"error running cli"}

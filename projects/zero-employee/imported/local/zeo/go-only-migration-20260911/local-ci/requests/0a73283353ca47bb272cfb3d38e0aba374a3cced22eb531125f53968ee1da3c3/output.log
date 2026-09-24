@@ -1,0 +1,56 @@
+Note: switching to 'e673ec975657d1acde9352b2db521c8249302690'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "e673ec975657d1acde9352b2db521c8249302690"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/organization -run TestReviewOccupancy -count=1; go test -race ./internal/service -run TestReviewSource -count=1; go test -race ./internal/service -run TestManagedSeatRequestsRulingOverActualSocketAndAutomaticAnswer -count=5; go test -race ./internal/workledger -run "TestPreparedTransaction|TestRuling|TestTransactionIdentity" -count=1; go test -race ./contracts -count=1; go test -race ./internal/organization -run TestRuling -count=1; go test -race ./internal/workledger -run TestRuling -count=1; go test -race ./internal/lifecycle -run TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection -count=5; go test -race ./internal/lifecycle -run TestReceiptPollingDefersTransitionAndRechecksSession -count=5; go test -race ./internal/service -run "TestManagedSeatRequestsRulingOverActualSocket|TestManagedArchitectAnswersRulingOverActualSocket" -count=1; go test -race ./internal/processidentity ./internal/corpus ./internal/workledger ./internal/contextledger ./contracts ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/contextledger-darwin.test ./internal/contextledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/workledger-darwin.test ./internal/workledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/organization-darwin.test ./internal/organization; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/lifecycle-darwin.test ./internal/lifecycle; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/service-darwin.test ./internal/service; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L10:25s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L11:26s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L12:29s] go: downloading github.com/google/uuid v1.6.0
+[verification:L13:171s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:189s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L15:189s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L16:189s] go: downloading modernc.org/memory v1.11.0
+[verification:L17:189s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L18:213s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	1.191s
+[verification:L19:220s] --- FAIL: TestReviewSourceAdmissionRetainsOneJobAndAccountingAcrossReload (0.04s)
+[verification:L20:220s]     review_source_test.go:303: open /tmp/TestReviewSourceAdmissionRetainsOneJobAndAccountingAcrossReload316651850/001/evidence-work-state.json: no such file or directory
+[verification:L21:220s] --- FAIL: TestReviewSourceAdmissionDoesNotResumeBlockedWork (0.03s)
+[verification:L22:220s]     review_source_test.go:333: open /tmp/TestReviewSourceAdmissionDoesNotResumeBlockedWork1559899198/001/evidence-work-state.json: no such file or directory
+[verification:L23:220s] --- FAIL: TestReviewSourceAdmissionCannotReconstructUnknownCall (0.03s)
+[verification:L24:220s]     review_source_test.go:381: remove /tmp/TestReviewSourceAdmissionCannotReconstructUnknownCall2611429032/001/evidence-work-state.json: no such file or directory
+[verification:L25:220s] --- FAIL: TestReviewSourceAdmissionRefusesInvalidRetainedGrantBeforeOccupancy (0.10s)
+[verification:L26:220s]     --- FAIL: TestReviewSourceAdmissionRefusesInvalidRetainedGrantBeforeOccupancy/corrupt (0.03s)
+[verification:L27:220s]         review_source_test.go:423: invalid retained grant admitted
+[verification:L28:220s]     --- FAIL: TestReviewSourceAdmissionRefusesInvalidRetainedGrantBeforeOccupancy/dangling (0.03s)
+[verification:L29:220s]         review_source_test.go:423: invalid retained grant admitted
+[verification:L30:220s]     --- FAIL: TestReviewSourceAdmissionRefusesInvalidRetainedGrantBeforeOccupancy/parent-alias (0.03s)
+[verification:L31:220s]         review_source_test.go:423: invalid retained grant admitted
+[verification:L32:220s] FAIL
+[verification:L33:220s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/service	0.345s
+[verification:L34:220s] FAIL
+uuid=01M33FWEPPV3XC3JCE1KAQ0GCH: exit code 1
+
+{"level":"fatal","error":"uuid=01M33FWEPPV3XC3JCE1KAQ0GCH: exit code 1","time":"2026-09-22T03:46:06+01:00","message":"error running cli"}

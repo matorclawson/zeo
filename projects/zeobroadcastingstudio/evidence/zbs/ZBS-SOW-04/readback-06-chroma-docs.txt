@@ -1,0 +1,14 @@
+# Chroma documentation facts used on the cards, read with WebFetch on 2026-09-24 (summaries returned by the fetch tool; not a verbatim page copy)
+https://docs.trychroma.com/docs/overview/getting-started
+  pip install chromadb; chroma_client = chromadb.Client(); collection = chroma_client.create_collection(name="my_collection")
+  collection.add(ids=[...], documents=[...]); collection.query(query_texts=[...], n_results=2) returns ids, documents, distances, metadatas
+https://docs.trychroma.com/docs/collections/configure
+  spaces: l2 (default, squared L2 d = sum (A_i - B_i)^2), cosine (d = 1 - cos), ip (d = 1 - A·B)
+  configuration={"hnsw": {"space": "cosine"}}; HNSW is approximate nearest neighbor; ef_construction default 100, ef_search default 100, max_neighbors default 16; SPANN for distributed/cloud
+https://docs.trychroma.com/docs/embeddings/embedding-functions
+  default embedding function all-MiniLM-L6-v2 (Sentence Transformers); runs locally; downloads model files automatically; output dimension not stated on that page
+https://docs.trychroma.com/docs/collections/update-data
+  collection.update(ids, embeddings, metadatas, documents); unknown id: error logged, update ignored; collection.upsert
+https://docs.trychroma.com/docs/querying-collections/metadata-filtering
+  where={"metadata_field": "search_string"} equals {"$eq": ...}; collection.query(query_texts=[...], where={"page": 10})
+Chroma was not installed or executed by ZBS.

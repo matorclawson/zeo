@@ -1,0 +1,311 @@
+diff --git a/internal/lifecycle/evidence_generation.go b/internal/lifecycle/evidence_generation.go
+index b7a67a38..6ac0f1bd 100644
+--- a/internal/lifecycle/evidence_generation.go
++++ b/internal/lifecycle/evidence_generation.go
+@@ -77,6 +77,7 @@ func (w *EvidenceWorker) authorizeGeneration(j EvidenceJob) error {
+ }
+ 
+ type evidenceGenerationRecord struct {
++	MeasurementSHA256  string                   `json:"measurement_sha256,omitempty"`
+ 	SchemaVersion      int                      `json:"schema_version,omitempty"`
+ 	RequestSHA256      string                   `json:"request_sha256,omitempty"`
+ 	ProfileSHA256      string                   `json:"profile_sha256,omitempty"`
+@@ -125,6 +126,13 @@ func runRetainedGenerations(ctx context.Context, request []byte, dir string, pro
+ // locks, and releases all locks before returning. No backend call runs inside it.
+ // An intent is a spent-or-unknown call after a crash, never a retry permission.
+ func runRetainedGenerationsWithAdmission(ctx context.Context, request []byte, dir string, profile EvidenceProfile, admit func(func() error) error, generate func(context.Context, []byte, int) (inferenceadapter.Result, error), validate func(inferenceadapter.Result) error) (inferenceadapter.Result, error) {
++	return runMeasuredGenerationsWithAdmission(ctx, request, dir, profile, "", admit, generate, validate)
++}
++
++func runMeasuredGenerationsWithAdmission(ctx context.Context, request []byte, dir string, profile EvidenceProfile, measurementDigest string, admit func(func() error) error, generate func(context.Context, []byte, int) (inferenceadapter.Result, error), validate func(inferenceadapter.Result) error) (inferenceadapter.Result, error) {
++	if measurementDigest != "" && !validEvidenceDigest(measurementDigest) {
++		return inferenceadapter.Result{}, ErrEvidenceInvalid
++	}
+ 	if profile.validateGenerationPolicy() != nil || admit == nil || generate == nil || validate == nil {
+ 		return inferenceadapter.Result{}, ErrEvidenceInvalid
+ 	}
+@@ -140,7 +148,7 @@ func runRetainedGenerationsWithAdmission(ctx context.Context, request []byte, di
+ 		}
+ 		var start time.Time
+ 		requestSum := sha256.Sum256(request)
+-		record := evidenceGenerationRecord{SchemaVersion: 1, RequestSHA256: hex.EncodeToString(requestSum[:]), ProfileSHA256: profile.Digest(), Ordinal: ordinal, Phase: phase, OutputLimit: profile.outputTokenLimit()}
++		record := evidenceGenerationRecord{SchemaVersion: 1, MeasurementSHA256: measurementDigest, RequestSHA256: hex.EncodeToString(requestSum[:]), ProfileSHA256: profile.Digest(), Ordinal: ordinal, Phase: phase, OutputLimit: profile.outputTokenLimit()}
+ 		name := fmt.Sprintf("generation-%02d", ordinal)
+ 		commits := 0
+ 		var intentErr error
+diff --git a/internal/lifecycle/evidence_request.go b/internal/lifecycle/evidence_request.go
+index 89e75514..bd5bbf38 100644
+--- a/internal/lifecycle/evidence_request.go
++++ b/internal/lifecycle/evidence_request.go
+@@ -49,7 +49,11 @@ func (p preparedEvidenceRequest) generate(ctx context.Context, j EvidenceJob, di
+ 		if j.Capability != ReviewFindingsCapability || admitReview == nil {
+ 			return inferenceadapter.Result{}, ErrEvidenceAuthority
+ 		}
+-		return runReviewGenerationWithAdmission(ctx, *p.review, "sha256:"+j.RequestSHA256, dir, profile, admitReview, adapter.Generate)
++		measurementDigest, err := readEvidencePromptMeasurementDigest(dir, j, profile, p.wire)
++		if err != nil {
++			return inferenceadapter.Result{}, err
++		}
++		return runMeasuredReviewGeneration(ctx, *p.review, "sha256:"+j.RequestSHA256, dir, profile, measurementDigest, admitReview, adapter.Generate)
+ 	}
+ 	if j.Capability != "" {
+ 		return inferenceadapter.Result{}, ErrEvidenceAuthority
+diff --git a/internal/lifecycle/evidence_usage.go b/internal/lifecycle/evidence_usage.go
+index d01397c0..5cf67824 100644
+--- a/internal/lifecycle/evidence_usage.go
++++ b/internal/lifecycle/evidence_usage.go
+@@ -1,13 +1,17 @@
+ package lifecycle
+ 
+ import (
++	"bytes"
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"encoding/json"
++	"io"
++	"os"
+ 	"path/filepath"
+ 	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++	"golang.org/x/sys/unix"
+ )
+ 
+ // This is a measured input count from the owned pinned engine, not provider
+@@ -27,6 +31,46 @@ type evidencePromptMeasurement struct {
+ 	OutputLimit   int                      `json:"output_limit"`
+ }
+ 
++// Read only the named accounting record through its private directory handle.
++// No backend credential or other execution file is opened. The digest binds
++// generation evidence to this exact measurement/attempt even when another job
++// has identical model, profile and request bytes. This is not settlement authority.
++func readEvidencePromptMeasurementDigest(dir string, job EvidenceJob, profile EvidenceProfile, request []byte) (string, error) {
++	if !validEvidenceJobID(job.ID) || job.AccountingClosed || job.Ownership == nil || job.Ownership.Engine == nil || job.Execution == nil || job.Execution.ProfileSHA256 != profile.Digest() || len(request) == 0 {
++		return "", ErrEvidenceAuthority
++	}
++	d, err := os.OpenFile(dir, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
++	if err != nil {
++		return "", err
++	}
++	defer d.Close()
++	var st unix.Stat_t
++	if unix.Fstat(int(d.Fd()), &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFDIR || st.Mode&0777 != 0700 || st.Uid != uint32(os.Geteuid()) {
++		return "", ErrEvidenceAuthority
++	}
++	fd, err := unix.Openat(int(d.Fd()), "prompt-budget.json", unix.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK|unix.O_CLOEXEC, 0)
++	if err != nil {
++		return "", err
++	}
++	f := os.NewFile(uintptr(fd), "prompt-budget.json")
++	defer f.Close()
++	if unix.Fstat(fd, &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFREG || st.Mode&0777 != 0600 || st.Uid != uint32(os.Geteuid()) || st.Nlink != 1 || st.Size < 1 || st.Size > 8192 {
++		return "", ErrEvidenceAuthority
++	}
++	raw, err := io.ReadAll(io.LimitReader(f, 8193))
++	var m evidencePromptMeasurement
++	if err != nil || len(raw) > 8192 || json.Unmarshal(raw, &m) != nil {
++		return "", ErrEvidenceInvalid
++	}
++	canonical, err := json.Marshal(m)
++	requestSum := sha256.Sum256(request)
++	if err != nil || !bytes.Equal(canonical, raw) || m.SchemaVersion != 1 || m.JobID != job.ID || m.GrantID != job.Ownership.GrantID || m.AttemptID != job.Ownership.AttemptID || m.InputSHA256 != job.RequestSHA256 || m.RequestSHA256 != hex.EncodeToString(requestSum[:]) || m.ProfileSHA256 != profile.Digest() || m.Engine != *job.Ownership.Engine || m.MeasuredAt.IsZero() || m.MeasuredAt.Before(job.Execution.AdmittedAt) || !m.MeasuredAt.Before(job.Execution.Deadline) || m.Tokens < 1 || m.Tokens > 6144 || m.Limit != 6144 || m.OutputLimit != profile.outputTokenLimit() {
++		return "", ErrEvidenceAuthority
++	}
++	sum := sha256.Sum256(raw)
++	return hex.EncodeToString(sum[:]), nil
++}
++
+ // The worker calls this only after authenticated template/token measurement.
+ // Recheck the exact retained incarnation before making the measurement durable.
+ // Exclusive publication prevents a later count from replacing old evidence.
+diff --git a/internal/lifecycle/evidence_usage_test.go b/internal/lifecycle/evidence_usage_test.go
+index da7232dd..f615d6ac 100644
+--- a/internal/lifecycle/evidence_usage_test.go
++++ b/internal/lifecycle/evidence_usage_test.go
+@@ -2,14 +2,18 @@ package lifecycle
+ 
+ import (
+ 	"bytes"
++	"context"
+ 	"crypto/sha256"
+ 	"encoding/json"
+ 	"fmt"
+ 	"os"
+ 	"path/filepath"
+ 	"testing"
++	"time"
+ 
++	"github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
+ )
+ 
+ func TestEvidencePromptMeasurementPreservesExactAttemptAndRefusesReplacement(t *testing.T) {
+@@ -53,3 +57,124 @@ func TestEvidencePromptMeasurementPreservesExactAttemptAndRefusesReplacement(t *
+ 		t.Fatal("absent incarnation produced measurement")
+ 	}
+ }
++
++func TestReviewGenerationBindsExactPromptMeasurement(t *testing.T) {
++	child := ownedChild(t)
++	identity, err := processidentity.Observe(child.Process.Pid)
++	if err != nil {
++		t.Fatal(err)
++	}
++	input, generated := reviewGenerationFixture()
++	profile := EvidenceProfile{ReviewModelID: input.Input.ModelID, OutputTokens: 512}
++	wire, err := reviewartifact.BuildWithOutputLimit(input, profile.outputTokenLimit())
++	if err != nil {
++		t.Fatal(err)
++	}
++	inputDigest, _ := input.Digest()
++	job := ownedJob("usage-job")
++	job.Capability = ReviewFindingsCapability
++	job.RequestSHA256 = inputDigest[len("sha256:"):]
++	job.Execution = &EvidenceExecution{ProfileSHA256: profile.Digest(), AdmittedAt: time.Now().Add(-time.Minute), Deadline: time.Now().Add(time.Minute)}
++	job.Ownership = &EvidenceOwnership{GrantID: "usage-grant", AttemptID: "usage-attempt", Engine: &identity}
++	dir := t.TempDir()
++	if err := retainEvidencePromptMeasurement(dir, job, profile, wire, 29); err != nil {
++		t.Fatal(err)
++	}
++	digest, err := readEvidencePromptMeasurementDigest(dir, job, profile, wire)
++	if err != nil {
++		t.Fatal(err)
++	}
++	raw, _ := os.ReadFile(filepath.Join(dir, "prompt-budget.json"))
++	if digest != fmt.Sprintf("%x", sha256.Sum256(raw)) {
++		t.Fatal("not the exact retained measurement digest")
++	}
++	_, err = runMeasuredReviewGeneration(context.Background(), input, inputDigest, dir, profile, digest, func(commit func() error) error { return commit() }, func(context.Context, []byte, int) (inferenceadapter.Result, error) { return generated, nil })
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, name := range []string{"generation-01-intent.json", "generation-01-result.json"} {
++		b, err := os.ReadFile(filepath.Join(dir, name))
++		var record evidenceGenerationRecord
++		if err != nil || json.Unmarshal(b, &record) != nil || record.MeasurementSHA256 != digest {
++			t.Fatal("generation lost measurement binding", name, err)
++		}
++	}
++	other := job
++	other.ID = "other-job"
++	otherOwnership := *job.Ownership
++	otherOwnership.AttemptID = "other-attempt"
++	other.Ownership = &otherOwnership
++	otherDir := t.TempDir()
++	if err := retainEvidencePromptMeasurement(otherDir, other, profile, wire, 29); err != nil {
++		t.Fatal(err)
++	}
++	otherDigest, err := readEvidencePromptMeasurementDigest(otherDir, other, profile, wire)
++	if err != nil || otherDigest == digest {
++		t.Fatal("identical requests lost distinct attempt provenance", err)
++	}
++	if _, err := readEvidencePromptMeasurementDigest(otherDir, job, profile, wire); err == nil {
++		t.Fatal("foreign attempt measurement accepted")
++	}
++	prepared := preparedEvidenceRequest{wire: wire, review: &input}
++	for _, mode := range []string{"missing", "symlink", "hardlink", "public", "duplicate", "changed-engine", "expired", "changed-wire", "directory-symlink"} {
++		t.Run(mode, func(t *testing.T) {
++			badDir := t.TempDir()
++			path := filepath.Join(badDir, "prompt-budget.json")
++			if mode != "missing" {
++				if err := os.WriteFile(path, raw, 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			badJob, badPrepared := job, prepared
++			switch mode {
++			case "symlink":
++				if err := os.Remove(path); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Symlink(filepath.Join(dir, "prompt-budget.json"), path); err != nil {
++					t.Fatal(err)
++				}
++			case "hardlink":
++				if err := os.Link(path, filepath.Join(badDir, "alias")); err != nil {
++					t.Fatal(err)
++				}
++			case "public":
++				if err := os.Chmod(path, 0644); err != nil {
++					t.Fatal(err)
++				}
++			case "duplicate":
++				b := append([]byte(`{"schema_version":1,`), raw[1:]...)
++				if err := os.WriteFile(path, b, 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "changed-engine":
++				o := *job.Ownership
++				i := identity
++				i.PID++
++				o.Engine = &i
++				badJob.Ownership = &o
++			case "expired":
++				e := *job.Execution
++				e.Deadline = e.AdmittedAt
++				badJob.Execution = &e
++			case "changed-wire":
++				badPrepared.wire = []byte("different request")
++			case "directory-symlink":
++				link := filepath.Join(t.TempDir(), "linked")
++				if err := os.Symlink(badDir, link); err != nil {
++					t.Fatal(err)
++				}
++				badDir = link
++			}
++			admitted := false
++			// Nil adapter deliberately proves refusal occurs before generation.
++			_, err := badPrepared.generate(context.Background(), badJob, badDir, profile, nil, func(commit func() error) error { admitted = true; return commit() }, nil)
++			if err == nil || admitted {
++				t.Fatal("invalid measurement reached admission", err)
++			}
++			if _, err := os.Lstat(filepath.Join(badDir, "generation-01-intent.json")); !os.IsNotExist(err) {
++				t.Fatal("refusal wrote intent", err)
++			}
++		})
++	}
++}
+diff --git a/internal/lifecycle/evidence_worker.go b/internal/lifecycle/evidence_worker.go
+index aaa98999..154c92e7 100644
+--- a/internal/lifecycle/evidence_worker.go
++++ b/internal/lifecycle/evidence_worker.go
+@@ -389,7 +389,12 @@ func (w *EvidenceWorker) execute(parent context.Context, j EvidenceJob) (resultE
+ 		case <-time.After(250 * time.Millisecond):
+ 		}
+ 	}
+-	generated, generationErr := prepared.generate(ctx, j, dir, w.Profile, func() error { return w.authorizeGeneration(j) }, func(commit func() error) error { return w.admitReviewGeneration(ctx, j, commit) }, adapter)
++	// Bind retained measurement to the registered engine, not the pre-launch job.
++	measuredJobs, err := w.Store.EvidenceJobs()
++	if err != nil {
++		return err
++	}
++	generated, generationErr := prepared.generate(ctx, measuredJobs[j.ID], dir, w.Profile, func() error { return w.authorizeGeneration(j) }, func(commit func() error) error { return w.admitReviewGeneration(ctx, j, commit) }, adapter)
+ 	// Stop and join the observer before releasing its capacity reservation.
+ 	cancel()
+ 	<-monitorDone
+diff --git a/internal/lifecycle/review_generation.go b/internal/lifecycle/review_generation.go
+index ef95a2c1..7cd9d7ec 100644
+--- a/internal/lifecycle/review_generation.go
++++ b/internal/lifecycle/review_generation.go
+@@ -25,6 +25,10 @@ func runReviewGeneration(ctx context.Context, input reviewartifact.Request, expe
+ }
+ 
+ func runReviewGenerationWithAdmission(ctx context.Context, input reviewartifact.Request, expectedDigest string, dir string, profile EvidenceProfile, admit func(func() error) error, generate func(context.Context, []byte, int) (inferenceadapter.Result, error)) (inferenceadapter.Result, error) {
++	return runMeasuredReviewGeneration(ctx, input, expectedDigest, dir, profile, "", admit, generate)
++}
++
++func runMeasuredReviewGeneration(ctx context.Context, input reviewartifact.Request, expectedDigest string, dir string, profile EvidenceProfile, measurementDigest string, admit func(func() error) error, generate func(context.Context, []byte, int) (inferenceadapter.Result, error)) (inferenceadapter.Result, error) {
+ 	digest, err := input.Digest()
+ 	if err != nil || digest != expectedDigest || profile.ReviewModelID == "" || profile.ReviewModelID != input.Input.ModelID || profile.validateReviewPolicy() != nil || evidenceGenerationCalls(profile.GenerationCalls) != 1 || profile.Sampling != inferenceadapter.EvidenceSamplingGreedy {
+ 		return inferenceadapter.Result{}, ErrEvidenceInvalid
+@@ -33,7 +37,7 @@ func runReviewGenerationWithAdmission(ctx context.Context, input reviewartifact.
+ 	if err != nil {
+ 		return inferenceadapter.Result{}, ErrEvidenceInvalid
+ 	}
+-	return runRetainedGenerationsWithAdmission(ctx, request, dir, profile, admit, generate, func(result inferenceadapter.Result) error {
++	return runMeasuredGenerationsWithAdmission(ctx, request, dir, profile, measurementDigest, admit, generate, func(result inferenceadapter.Result) error {
+ 		if result.FinishReason != "stop" {
+ 			return inferenceadapter.ErrReviewTruncated
+ 		}

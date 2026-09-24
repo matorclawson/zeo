@@ -1,0 +1,17 @@
+# #717/#719 retained lane inventory qualification
+
+Published head 576aea39cf734f0e89a62893ea8717dd5c67869e, base 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b, in https://github.com/rodriveracom/zero-employee/pull/138.
+
+QueryLanes derives runtime scopes from current records and all reachable historical additions at one immutable Git snapshot. A private disposable disk index deduplicates records and holds verified lane pages. Every discovered lane and reference closure is validated before selection, including unreturned lanes and lanes outside the requested project. Deleted or replaced scope history cannot silently vanish. Malformed recognized runtime records and incomplete/shallow ancestry refuse. Legacy unmarked documents do not become invented runtime charters.
+
+Pages contain at most eight lanes within the existing wire budget. Ordering is project/stream/number. Continuations bind the exact commit, project and verified preceding lane; later writes cannot change old pages. Full offline clones rebuild identical views. This is currently a store API, not socket disclosure or a complete blocked/project lifecycle view. Runtime integration must audit actual targets and resolve current permitted actors independently from historical authors. Rebuilding remains proportional to retained history/reference validation.
+
+Full isolated zeoci PASSED, 2026-09-22T11:28:20.999463Z–11:45:56.082377Z. Request da99234c3acbc66ba86c0ae8fab0ded81de8b2b8be1c354a548a95107d324c26; plan ci-review-576aea39-v1, digest 6c931ca7737ad158999409208cf563c62c7926b7be53b614b88cc75c23f96fcd. Source SHA256 015684915ea329060022604cbd6f6c93ffc7ff0312d8c4677f6b1a029ee0a00b; output 28849 bytes, SHA256 f14047c1c1573fdcee67106750ea3125f0829e702b4191abe8e6aba5e2852202.
+
+Focused inventory/history/lane/state/learning tests passed in 29.056s; actual managed socket in 8.242s. All other focused suites, repeated ruling completion, thirteen race packages, six Darwin cross-compiles and make verify GREEN passed. Tests cover multi-project discovery, stable pagination across append, offline equality, cursor refusal, deleted/recreated/corrupt unreturned scopes, empty repositories, shallow refusal and cancellation. Native execution acceptance is not claimed.
+
+Qualified signature and exact source/output hashes and size verified. External retained-da99234c/guest.tar.gz SHA256 327b51598abd376f63893ef0c691449b72cc38f693a27ed6d73229ac157a5cf5: source byte-identical, outcome0, worker28269 bytes exactly matches the signed output suffix. Capacity/clock/capability/pins passed preflight. Post11:47:37Z NTP synchronized/noCAP_SYS_TIME/idle; qualified retirement11:48:00.789349Z.
+
+Receipt-bound PUBLISHED sha256:c8b159c1ee1a5b1c8b303a530de7c8c7c5e78584f643398cfadd9467ae9c2752; independent GitHub ref exact. At readback, authenticated Woodpecker listing contains no pipeline for this head and GitHub has no reported status entries. No current provider run, provider terminal success or runtime App attestation is claimed. No retry or provider administration was performed.
+
+Both issues remain incomplete. The next head2f951872 combines multi-target disclosure auditing and non-mutating ownership inspection and is separately under isolated qualification, unpublished. Admitted blocked/project queries, current actor policy and endpoint custody, full lifecycle projection/CLI/UI, scheduled distillation/boot/doctrine/mirror, production review integration and remaining cost/native/recovery/operator acceptance remain. No merge, activation or reserved operator act occurred.

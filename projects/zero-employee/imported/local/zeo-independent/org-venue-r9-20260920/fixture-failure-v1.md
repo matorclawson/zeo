@@ -1,0 +1,1 @@
+The initial isolated characterization gate FAILED because the new F14 fixture passed a non-private temporary directory to production Claim. The existing transitionFixture establishes canonical private roots; da801d11 uses it. F16 passed in that same run. Production guards remain unchanged. New full gate has a new plan/request; failed receipt retained.

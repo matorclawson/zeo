@@ -1,0 +1,519 @@
+diff --git a/cmd/zeo/main.go b/cmd/zeo/main.go
+index 85b72536..75495f66 100644
+--- a/cmd/zeo/main.go
++++ b/cmd/zeo/main.go
+@@ -601,6 +601,8 @@ func daemon(args []string) error {
+ 	ciObservationDigest := flags.String("ci-observations-sha256", "", "pinned observation map digest (run only)")
+ 	workLedgerConfig := flags.String("work-ledger-stores", "", "private reviewed ledger store configuration (run only)")
+ 	workLedgerDigest := flags.String("work-ledger-stores-sha256", "", "pinned ledger store configuration digest (run only)")
++	reviewSources := flags.String("review-sources", "", "private exact sources for already admitted review sessions (run only)")
++	reviewSourcesDigest := flags.String("review-sources-sha256", "", "pinned review source configuration digest (run only)")
+ 	if err := flags.Parse(args[1:]); err != nil {
+ 		return err
+ 	}
+@@ -613,6 +615,9 @@ func daemon(args []string) error {
+ 	if action != "run" && (*workLedgerConfig != "" || *workLedgerDigest != "") {
+ 		return errors.New("ledger stores require explicit daemon run; service installation is separate")
+ 	}
++	if action != "run" && (*reviewSources != "" || *reviewSourcesDigest != "") {
++		return errors.New("review sources require explicit daemon run; service installation is separate")
++	}
+ 	executable, err := os.Executable()
+ 	if err != nil {
+ 		return err
+@@ -623,7 +628,7 @@ func daemon(args []string) error {
+ 	case "run":
+ 		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+ 		defer cancel()
+-		return (&service.Coordinator{RuntimeRoot: *root, Debug: *debugMode, Executable: executable, ClaudePermissionMode: *claudePermissionMode, RecoveryProposalPath: *recoveryProposal, RecoveryProposalSHA256: *recoveryDigest, CIObservationPath: *ciObservations, CIObservationSHA256: *ciObservationDigest, WorkLedgerConfigPath: *workLedgerConfig, WorkLedgerConfigSHA256: *workLedgerDigest}).Run(ctx)
++		return (&service.Coordinator{RuntimeRoot: *root, Debug: *debugMode, Executable: executable, ClaudePermissionMode: *claudePermissionMode, RecoveryProposalPath: *recoveryProposal, RecoveryProposalSHA256: *recoveryDigest, CIObservationPath: *ciObservations, CIObservationSHA256: *ciObservationDigest, WorkLedgerConfigPath: *workLedgerConfig, WorkLedgerConfigSHA256: *workLedgerDigest, ReviewSourcesPath: *reviewSources, ReviewSourcesSHA256: *reviewSourcesDigest}).Run(ctx)
+ 	case "install":
+ 		return manager.Install()
+ 	case "start":
+diff --git a/internal/service/coordinator.go b/internal/service/coordinator.go
+index ef483bb3..95714474 100644
+--- a/internal/service/coordinator.go
++++ b/internal/service/coordinator.go
+@@ -34,6 +34,11 @@ import (
+ )
+ 
+ type Coordinator struct {
++	ReviewSourcesPath   string
++	ReviewSourcesSHA256 string
++	reviewSources       []reviewSource
++	reviewSourceMu      sync.Mutex
++	reviewSourceCursor  uint64
+ 	// WorkLedgerStores is installed by protected runtime startup, keyed by
+ 	// organization. Socket callers cannot supply or replace store configuration.
+ 	WorkLedgerStores       map[string]*workledger.GitStore
+@@ -127,6 +132,9 @@ func (c *Coordinator) Run(ctx context.Context) (runErr error) {
+ 	if err := c.loadCIObservations(); err != nil {
+ 		return err
+ 	}
++	if err := c.loadReviewSources(); err != nil {
++		return err
++	}
+ 	if err := c.loadWorkLedgerStores(ctx); err != nil {
+ 		return err
+ 	}
+diff --git a/internal/service/review_source.go b/internal/service/review_source.go
+new file mode 100644
+index 00000000..19873044
+--- /dev/null
++++ b/internal/service/review_source.go
+@@ -0,0 +1,140 @@
++package service
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"path/filepath"
++	"strconv"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++// Protected startup supplies exact source bytes and an existing admitted
++// session. This map cannot create packets, bindings, execution grants or jobs.
++// It is not a current-head observer or a pre-dispatch coalescing queue.
++type reviewSource struct {
++	EndpointID string                 `json:"endpoint_id"`
++	SessionID  string                 `json:"session_id"`
++	Generation uint64                 `json:"generation"`
++	Supersedes string                 `json:"supersedes,omitempty"`
++	Request    reviewartifact.Request `json:"request"`
++}
++
++type reviewSourceConfig struct {
++	Schema  string         `json:"schema"`
++	Sources []reviewSource `json:"sources"`
++}
++
++var errReviewSource = errors.New("review.source_configuration_invalid")
++
++func (c *Coordinator) readPinnedReviewSources() ([]byte, error) {
++	if !filepath.IsAbs(c.ReviewSourcesPath) || filepath.Clean(c.ReviewSourcesPath) != c.ReviewSourcesPath {
++		return nil, errReviewSource
++	}
++	raw, err := seatprofile.ReadPrivateDocument(c.ReviewSourcesPath)
++	if err != nil {
++		return nil, errReviewSource
++	}
++	digest := sha256.Sum256(raw)
++	if hex.EncodeToString(digest[:]) != c.ReviewSourcesSHA256 {
++		return nil, errReviewSource
++	}
++	return raw, nil
++}
++
++// Loading validates the whole mapping before installing it and writes nothing.
++func (c *Coordinator) loadReviewSources() error {
++	if c.ReviewSourcesPath == "" && c.ReviewSourcesSHA256 == "" {
++		return nil
++	}
++	if len(c.reviewSources) != 0 {
++		return errReviewSource
++	}
++	raw, err := c.readPinnedReviewSources()
++	if err != nil {
++		return err
++	}
++	var config reviewSourceConfig
++	if authorityjson.Decode(raw, &config) != nil || config.Schema != "zeo.review-sources/v1" || len(config.Sources) == 0 || len(config.Sources) > 32 {
++		return errReviewSource
++	}
++	seen := map[string]bool{}
++	for _, source := range config.Sources {
++		key, err := source.Request.Input.Key()
++		if err != nil || domain.ValidateID(source.EndpointID, "endpoint") != nil || source.SessionID == "" || source.Generation < 1 || source.Generation > 1000 || (source.Generation > 1 && source.Supersedes == "") {
++			return errReviewSource
++		}
++		if _, err := reviewartifact.BuildWithOutputLimit(source.Request, 1); err != nil {
++			return errReviewSource
++		}
++		// A duplicate exact claim may not be assigned two source sessions. The
++		// journal also enforces exclusive identity across configuration changes.
++		key += "/" + strconv.FormatUint(source.Generation, 10)
++		if seen[key] {
++			return errReviewSource
++		}
++		seen[key] = true
++	}
++	c.reviewSources = config.Sources
++	return nil
++}
++
++// Each pass considers one configured source, including after an earlier source
++// was refused. The cursor is disposable; exact claims are durable and replay
++// through BeginReviewAttempt. Claiming does not dispatch or reserve resources.
++func (c *Coordinator) claimReviewSource(ctx context.Context) error {
++	c.reviewSourceMu.Lock()
++	defer c.reviewSourceMu.Unlock()
++	if len(c.reviewSources) == 0 {
++		return nil
++	}
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	if c.stopping.Load() || c.lifecycle == nil || c.lifecycle.Store == nil {
++		return errors.New("review.source_runtime_unavailable")
++	}
++	if _, err := c.readPinnedReviewSources(); err != nil {
++		return err
++	}
++	source := c.reviewSources[c.reviewSourceCursor%uint64(len(c.reviewSources))]
++	c.reviewSourceCursor++
++	ep, err := c.lifecycle.Store.Endpoint(source.EndpointID)
++	if err != nil || ep.State != lifecycle.EndpointActive || ep.Validate(time.Now().UTC()) != nil || ep.Seat != source.Request.Input.ReviewerRole {
++		return errors.New("review.source_endpoint_unavailable")
++	}
++	// Invoke the canonical verifier directly: no provider callback or socket
++	// payload supplies binding authority to this source-only bridge.
++	if err := (lifecycle.OrganizationBindingVerifier{}).VerifyBinding(ep); err != nil {
++		return errors.New("review.source_binding_unavailable")
++	}
++	if !filepath.IsAbs(ep.BindingRoot) || filepath.Clean(ep.BindingRoot) != ep.BindingRoot || seatprofile.ValidatePrivateDirectory(ep.BindingRoot) != nil {
++		return errors.New("review.source_binding_unavailable")
++	}
++	version := ep.BindingSchemaVersion
++	if version == 0 {
++		version = organization.SchemaVersion
++	}
++	project := organization.Project{SchemaVersion: version, OrganizationID: ep.OrganizationID, ProjectID: ep.ProjectID, Seats: ep.DeclaredSeats}
++	if err := ctx.Err(); err != nil {
++		return err
++	}
++	// The journal rechecks current binding and held ownership under their
++	// canonical locks, including the session and exact request/head/base grant.
++	claim, err := (organization.Store{Root: ep.BindingRoot}).BeginReviewAttempt(project, organization.ReviewAttemptRequest{SourceRequest: &source.Request, SessionID: source.SessionID, Input: source.Request.Input, Generation: source.Generation, Supersedes: source.Supersedes}, ep.CapsuleID, ep.ExternalSubjectID)
++	if err != nil || claim.Receipt.Decision != "AUTHORIZED" || (claim.State != "CLAIMED" && claim.State != "EXISTING") {
++		return errors.New("review.source_claim_refused")
++	}
++	if claim.Attempt.SessionID != source.SessionID || claim.Attempt.BindingEventID != ep.BindingID || claim.Attempt.ProviderSessionID != ep.ProviderSessionID {
++		return errors.New("review.source_claim_identity_changed")
++	}
++	return nil
++}
+diff --git a/internal/service/review_source_test.go b/internal/service/review_source_test.go
+new file mode 100644
+index 00000000..f651e839
+--- /dev/null
++++ b/internal/service/review_source_test.go
+@@ -0,0 +1,258 @@
++package service
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/domain"
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++)
++
++type reviewSourceFixture struct {
++	c       *Coordinator
++	journal organization.Store
++	project organization.Project
++	binding organization.BindingEvent
++	config  reviewSourceConfig
++	packet  organization.WorkPacket
++}
++
++func reviewSourceConfigFile(t *testing.T, path string, config reviewSourceConfig) (string, string) {
++	t.Helper()
++	raw, err := json.Marshal(config)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	return path, fmt.Sprintf("%x", sha256.Sum256(raw))
++}
++
++func newReviewSourceFixture(t *testing.T) reviewSourceFixture {
++	t.Helper()
++	root, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chmod(root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	journal := organization.Store{Root: filepath.Join(root, "organization")}
++	if err := os.Mkdir(journal.Root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	now := time.Now().UTC()
++	project := organization.Project{SchemaVersion: 1, OrganizationID: "org-review", ProjectID: "project-review", Seats: []string{"operator", "principal", "master", "sparring"}}
++	binding := organization.BindingEvent{SchemaVersion: 1, EventID: "binding-review", OrganizationID: project.OrganizationID, ProjectID: project.ProjectID, Seat: "sparring", LeaseEpoch: 1, RuntimeID: "runtime-review", ProviderSessionID: "provider-review", CapsuleID: "capsule-review", GitHubSubjectID: 12345, RecordedAt: now.Format(time.RFC3339Nano)}
++	check := func(r organization.Receipt, err error) {
++		t.Helper()
++		if err != nil || r.Decision != "AUTHORIZED" {
++			t.Fatal(r, err)
++		}
++	}
++	check(journal.Bind(project, binding))
++	input := reviewartifact.Input{Repository: "owner/repo", PullRequest: 132, HeadSHA: strings.Repeat("a", 40), ComparisonBaseSHA: strings.Repeat("b", 40), ReviewPolicyDigest: "sha256:" + strings.Repeat("c", 64), ReviewerRole: binding.Seat, ModelID: "fixture", PromptDigest: reviewartifact.RequestPromptDigest()}
++	text := "package candidate\n"
++	request := reviewartifact.Request{Schema: "zeo.review-request/v1", Input: input, Scope: "bounded_source_view", Sources: []reviewartifact.SourceView{{RevisionSHA: input.HeadSHA, Path: "candidate.go", Digest: fmt.Sprintf("sha256:%x", sha256.Sum256([]byte(text))), Text: text}}}
++	digest, err := request.Digest()
++	if err != nil {
++		t.Fatal(err)
++	}
++	packet := organization.WorkPacket{SchemaVersion: 1, PacketID: "packet-review", Organization: project.OrganizationID, ProjectID: project.ProjectID, OwnerSeat: binding.Seat, MandateRefs: []string{"review-mandate"}, Scope: []string{lifecycle.ReviewFindingsCapability, "review.deliver_to_assignment.v1"}, AcceptanceRefs: []string{"retained-findings"}, Targets: []string{"review-request:" + digest}, Baselines: []string{input.HeadSHA, input.ComparisonBaseSHA}, OwnershipKey: "review-lane", AuthorizationID: "review-admission", ReviewAdmission: &reviewartifact.Admission{Repository: input.Repository, PullRequests: []int{input.PullRequest}, ReviewPolicyDigest: input.ReviewPolicyDigest, ReviewerRole: input.ReviewerRole, ModelID: input.ModelID, PromptDigest: input.PromptDigest}}
++	check(journal.AdmitPacket(project, packet, binding.CapsuleID, binding.GitHubSubjectID))
++	session := organization.DeliverySession{SchemaVersion: 1, SessionID: "session-review", PacketID: packet.PacketID, Seat: binding.Seat, BindingEventID: binding.EventID, ProviderSessionID: binding.ProviderSessionID, OpenedAt: now.Format(time.RFC3339Nano)}
++	check(journal.OpenSession(project, packet, session, binding.CapsuleID, binding.GitHubSubjectID))
++	store, err := lifecycle.NewStore(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ep := lifecycle.ActorEndpoint{SchemaVersion: 1, EndpointID: domain.MustNewID("endpoint"), OrganizationID: project.OrganizationID, ProjectID: project.ProjectID, Seat: binding.Seat, BindingID: binding.EventID, BindingRoot: journal.Root, BindingSchemaVersion: 1, DeclaredSeats: project.Seats, LeaseEpoch: 1, RuntimeID: binding.RuntimeID, CapsuleID: binding.CapsuleID, ExternalSubjectID: binding.GitHubSubjectID, Provider: lifecycle.ProviderClaude, ProviderSessionID: binding.ProviderSessionID, Mode: lifecycle.ModeManagedStdio, ControllerID: domain.MustNewID("controller"), Generation: 1, Worktree: root, Model: "sonnet", State: lifecycle.EndpointActive, RegisteredAt: now, OwnershipExpiresAt: now.Add(time.Hour)}
++	if err := store.PutEndpoint(ep); err != nil {
++		t.Fatal(err)
++	}
++	config := reviewSourceConfig{Schema: "zeo.review-sources/v1", Sources: []reviewSource{{EndpointID: ep.EndpointID, SessionID: session.SessionID, Generation: 1, Request: request}}}
++	path, digest := reviewSourceConfigFile(t, filepath.Join(root, "review-sources.json"), config)
++	c := &Coordinator{RuntimeRoot: root, ReviewSourcesPath: path, ReviewSourcesSHA256: digest, lifecycle: &lifecycle.Controller{Store: store}}
++	if err := c.loadReviewSources(); err != nil {
++		t.Fatal(err)
++	}
++	return reviewSourceFixture{c, journal, project, binding, config, packet}
++}
++
++func reviewSourceAttempts(t *testing.T, f reviewSourceFixture) []os.DirEntry {
++	t.Helper()
++	entries, err := os.ReadDir(filepath.Join(f.journal.Root, "work", "attempts"))
++	if os.IsNotExist(err) {
++		return nil
++	}
++	if err != nil {
++		t.Fatal(err)
++	}
++	return entries
++}
++
++func TestReviewSourceClaimReopensWithoutExecution(t *testing.T) {
++	f := newReviewSourceFixture(t)
++	var first organization.Attempt
++	for i := 0; i < 4; i++ {
++		if err := f.c.claimReviewSource(context.Background()); err != nil {
++			t.Fatal(err)
++		}
++		entries := reviewSourceAttempts(t, f)
++		if len(entries) != 1 {
++			t.Fatal("claim count", len(entries))
++		}
++		got, err := f.journal.LoadAttempt(strings.TrimSuffix(entries[0].Name(), ".json"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if i == 0 {
++			first = got
++		} else if !reflect.DeepEqual(first, got) {
++			t.Fatal("replay changed retained attempt")
++		}
++		f.c = &Coordinator{RuntimeRoot: f.c.RuntimeRoot, ReviewSourcesPath: f.c.ReviewSourcesPath, ReviewSourcesSHA256: f.c.ReviewSourcesSHA256, lifecycle: f.c.lifecycle}
++		if err := f.c.loadReviewSources(); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if first.SessionID != "session-review" || first.ReviewInput == nil || *first.ReviewInput != f.config.Sources[0].Request.Input {
++		t.Fatal("wrong attribution", first)
++	}
++	for _, path := range []string{filepath.Join(f.c.RuntimeRoot, "evidence-work-state.json"), filepath.Join(f.c.RuntimeRoot, "evidence-grants"), filepath.Join(f.journal.Root, "work", "review-executions"), filepath.Join(f.journal.Root, "work", "review-call-intents")} {
++		if _, err := os.Lstat(path); !os.IsNotExist(err) {
++			t.Fatal("source claim created execution state", path, err)
++		}
++	}
++	claim, present, err := f.journal.OwnershipStatusFor(f.packet.OwnershipKey)
++	if err != nil || !present || claim.Epoch != 1 || claim.State != organization.OwnershipHeld {
++		t.Fatal(claim, present, err)
++	}
++}
++
++func TestReviewSourceRefusesChangedAuthority(t *testing.T) {
++	for _, kind := range []string{"file", "unadmitted-base", "replacement", "cancelled"} {
++		t.Run(kind, func(t *testing.T) {
++			f := newReviewSourceFixture(t)
++			ctx := context.Background()
++			switch kind {
++			case "file":
++				if err := os.WriteFile(f.c.ReviewSourcesPath, []byte("{}\n"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			case "unadmitted-base":
++				f.config.Sources[0].Request.Input.ComparisonBaseSHA = strings.Repeat("e", 40)
++				path, digest := reviewSourceConfigFile(t, f.c.ReviewSourcesPath, f.config)
++				f.c.ReviewSourcesPath, f.c.ReviewSourcesSHA256, f.c.reviewSources = path, digest, nil
++				if err := f.c.loadReviewSources(); err != nil {
++					t.Fatal(err)
++				}
++			case "replacement":
++				replacement := f.binding
++				replacement.EventID = "binding-replacement"
++				replacement.SupersedesEventID = f.binding.EventID
++				replacement.LeaseEpoch = 2
++				replacement.ProviderSessionID = "provider-replacement"
++				replacement.RecordedAt = time.Now().UTC().Format(time.RFC3339Nano)
++				r, err := f.journal.Bind(f.project, replacement)
++				if err != nil || r.Decision != "AUTHORIZED" {
++					t.Fatal(r, err)
++				}
++			case "cancelled":
++				var cancel context.CancelFunc
++				ctx, cancel = context.WithCancel(ctx)
++				cancel()
++			}
++			if err := f.c.claimReviewSource(ctx); err == nil {
++				t.Fatal("invalid source claimed")
++			}
++			if entries := reviewSourceAttempts(t, f); len(entries) != 0 {
++				t.Fatal("refusal created attempt", entries)
++			}
++		})
++	}
++}
++
++func TestReviewSourceConfigurationIsAtomic(t *testing.T) {
++	f := newReviewSourceFixture(t)
++	f.config.Sources = append(f.config.Sources, f.config.Sources[0])
++	path, digest := reviewSourceConfigFile(t, f.c.ReviewSourcesPath, f.config)
++	c := &Coordinator{ReviewSourcesPath: path, ReviewSourcesSHA256: digest}
++	if err := c.loadReviewSources(); err == nil || len(c.reviewSources) != 0 {
++		t.Fatal("duplicate installed", err)
++	}
++	if len(reviewSourceAttempts(t, f)) != 0 {
++		t.Fatal("loader wrote attempt")
++	}
++}
++
++func TestReviewSourceRefusedEntryDoesNotStarveLaterSource(t *testing.T) {
++	f := newReviewSourceFixture(t)
++	bad := f.config.Sources[0]
++	bad.Generation = 2
++	bad.Supersedes = "missing-attempt"
++	f.config.Sources = append([]reviewSource{bad}, f.config.Sources...)
++	path, digest := reviewSourceConfigFile(t, f.c.ReviewSourcesPath, f.config)
++	f.c.ReviewSourcesPath, f.c.ReviewSourcesSHA256, f.c.reviewSources = path, digest, nil
++	if err := f.c.loadReviewSources(); err != nil {
++		t.Fatal(err)
++	}
++	if err := f.c.claimReviewSource(context.Background()); err == nil {
++		t.Fatal("missing predecessor accepted")
++	}
++	if err := f.c.claimReviewSource(context.Background()); err != nil {
++		t.Fatal("later source starved", err)
++	}
++	if len(reviewSourceAttempts(t, f)) != 1 {
++		t.Fatal("wrong claim count")
++	}
++}
++
++func TestReviewSourceConfigurationRejectsUntrustedFile(t *testing.T) {
++	for _, kind := range []string{"digest", "public", "alias", "schema", "unknown"} {
++		t.Run(kind, func(t *testing.T) {
++			f := newReviewSourceFixture(t)
++			c := &Coordinator{ReviewSourcesPath: f.c.ReviewSourcesPath, ReviewSourcesSHA256: f.c.ReviewSourcesSHA256}
++			switch kind {
++			case "digest":
++				c.ReviewSourcesSHA256 = strings.Repeat("0", 64)
++			case "public":
++				if err := os.Chmod(c.ReviewSourcesPath, 0644); err != nil {
++					t.Fatal(err)
++				}
++			case "alias":
++				path := c.ReviewSourcesPath + "-link"
++				if err := os.Symlink(c.ReviewSourcesPath, path); err != nil {
++					t.Fatal(err)
++				}
++				c.ReviewSourcesPath = path
++			case "schema":
++				f.config.Schema = "future"
++				c.ReviewSourcesPath, c.ReviewSourcesSHA256 = reviewSourceConfigFile(t, c.ReviewSourcesPath, f.config)
++			case "unknown":
++				raw := []byte(`{"schema":"zeo.review-sources/v1","sources":[],"execution":true}`)
++				if err := os.WriteFile(c.ReviewSourcesPath, raw, 0600); err != nil {
++					t.Fatal(err)
++				}
++				c.ReviewSourcesSHA256 = fmt.Sprintf("%x", sha256.Sum256(raw))
++			}
++			if err := c.loadReviewSources(); err == nil || len(c.reviewSources) != 0 {
++				t.Fatal("untrusted mapping installed", err)
++			}
++			if len(reviewSourceAttempts(t, f)) != 0 {
++				t.Fatal("loader wrote attempt")
++			}
++		})
++	}
++}
+diff --git a/internal/service/ruling_delivery_test.go b/internal/service/ruling_delivery_test.go
+index baa97e90..140b081c 100644
+--- a/internal/service/ruling_delivery_test.go
++++ b/internal/service/ruling_delivery_test.go
+@@ -290,9 +290,31 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	// discover its retained delivery independently and release exactly once.
+ 	for i := 0; i < 2; i++ {
+ 		restarted = reopen()
+-		bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
+-		err := restarted.finalizeRulingDelivery(bounded)
+-		cancel()
++		// The supervisor revisits a retained obligation after a bounded pass
++		// expires. Full-package race builds may contend with this Git proof;
++		// require bounded eventual recovery, not completion in the first tick.
++		// Keep the production five-second budget and never retry other errors.
++		var err error
++		for pass := 0; pass < 3; pass++ {
++			bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
++			err = restarted.finalizeRulingDelivery(bounded)
++			cancel()
++			if !errors.Is(err, context.DeadlineExceeded) {
++				break
++			}
++			claim, present, claimErr := journal.OwnershipStatusFor(command.CausationRef)
++			if claimErr != nil || !present || !((claim.Epoch == 1 && claim.State == organization.OwnershipHeld) || (claim.Epoch == 2 && claim.State == organization.OwnershipReleased && claim.AuthorizationID == command.CausationRef)) {
++				t.Fatal("bounded completion changed ownership identity", claim, claimErr)
++			}
++			retained, statusErr := restarted.lifecycle.List()
++			if statusErr != nil || len(retained) != 1 || len(retained[0].Injections) != 1 || retained[0].FollowUpCount != 0 || !reflect.DeepEqual(retained[0].Command, command) {
++				t.Fatal("bounded completion repeated dispatch", statusErr)
++			}
++			t.Log("completion deadline retained the original obligation; observing next bounded pass")
++		}
++		if errors.Is(err, context.DeadlineExceeded) {
++			t.Fatal("completion did not converge within three bounded passes", err)
++		}
+ 		if (err != nil) != corruptObservation {
+ 			t.Fatal("automatic completion sweep failed", err)
+ 		}
+diff --git a/internal/service/supervisor_isolation.go b/internal/service/supervisor_isolation.go
+index aed1df69..e9d1484d 100644
+--- a/internal/service/supervisor_isolation.go
++++ b/internal/service/supervisor_isolation.go
+@@ -19,6 +19,7 @@ func (c *Coordinator) supervise(ctx context.Context, key string, fn func(context
+ func (c *Coordinator) scheduleSupervisor(ctx context.Context) {
+ 	runtimeCtx := ctx
+ 	c.scheduleRecoveryScopes(ctx)
++	c.supervise(ctx, "review-sources", c.claimReviewSource)
+ 	c.supervise(ctx, "ruling-deliveries", c.queueRulingDelivery)
+ 	c.supervise(ctx, "ruling-completions", c.finalizeRulingDelivery)
+ 	c.supervise(ctx, "ownership", func(context.Context) error { return c.renewOwnedLifecycleEndpoints(time.Now().UTC()) })

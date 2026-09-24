@@ -1,0 +1,15 @@
+# #717/#719 project-budget qualification and publication
+
+Exact head8381d3e1ab3ede99e98dd80849d7becf4689ac10, base9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b, PR https://github.com/rodriveracom/zero-employee/pull/138.
+
+Full isolated zeoci qualification PASSED 2026-09-22T05:56:55.651629Z–06:12:14.812016Z. Requestadc1f883703ffcf10b114c0d71396d68b9e874fae2f01f04ced3dc415d8d7036; plan ci-review-8381d3e1-v1 / digest8927ef36fd44a8473bdb4fc663b228597748bce78660b720452b8be226ad22ec. Source SHA256 a3631e23e07f5e54d381e6184ef93dcdf4628de672d8380f7738633ee7119b25. Qualified CLI verified signed receipt; retained source/output hashes matched. Output27281bytes/SHA256549964439064cf640321ed144e961a04f7e62fca2167031b9f29b949035f7e63.
+
+Expanded focused budget/launch/recovery/selection/generic-closure regressions, observation/queue/source/generation tests, five automatic ruling-completion repetitions, ledger/provider/socket suites,13 race packages,6 Darwin cross-compilations and full make verify all PASSED. Candidate ran as nobody in the admitted pinned zeoci image. Cross-compilation is not native macOS execution qualification.
+
+Guest archive retained externally as retained-adc1f883/guest.tar.gz SHA256ecea7c69fcff0bf0ceb49be005cad9850afaf7186dbd6a2152907be49fce6202. Archived source hash matched, outcome0, worker26701bytes exactly matched signed-output suffix. Post06:13:03Z NTP synchronized, lima-guestagent lacked CAP_SYS_TIME, no containers. Qualified retirement06:13:28.430621Z retained host evidence.
+
+Receipt-bound publication PUBLISHED digestsha256:d44e64484838334569540cb4cc1fd115f70584b504bdf880203058c4e674efd3. Independent GitHub ref matched exact head. Woodpecker83/pipeline990/workflow202/agent4 is RUNNING: clone991SUCCESS, fullgate992RUNNING. Authenticated pipeline HTTP200; GitHub independently pending. https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/83/1. No current-head App check. This provider snapshot is not terminal success.
+
+The first budget run2cec2a7b/request28ad7ab4 FAILED full lifecycle cleanup because operational closure still required usage reservations to reach zero. Its receipt/output/source/archive were verified and retained before qualified retirement05:55:56.842136Z. Failed-head archiveSHA b6bce13647364edd3a207a272c19ac09550614eead948ee561c86c075b05cc65. No failed-head publication occurred. The correction preserves only exact protected token/time obligations under independent recovery authority; physical balances and exposures must still clear. Generic authority cannot bypass closure. Full corrected qualification is separate from that failed evidence.
+
+The user explicitly delegated existing-zeoci qualification and receipt-bound publication, including fixes. Both issues remain incomplete. See implementation-notes for behavior/source references and remaining usage settlement, production observer/queue/worker, panels/cost/author-fix, ledger/distillation/retention and native/recovery/operator work. No merge, production activation, controller retry, credential/ruleset change, owner or reserved venue/DuckTyper act occurred. Original operator checkout untouched.

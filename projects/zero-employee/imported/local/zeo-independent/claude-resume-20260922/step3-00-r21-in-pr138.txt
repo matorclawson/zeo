@@ -1,0 +1,18 @@
+== PR138 branch vs main: files touching server lifecycle/trigger/source
+== R-21 markers in PR138 head
+origin/principal/ci-review-reliability-20260921:internal/localci/model.go:136:	BaseSnapshot string    `json:"base_snapshot,omitempty"`
+origin/principal/ci-review-reliability-20260921:internal/localci/model.go:156:		snapshot = p.Server.Source.BaseSnapshot
+origin/principal/ci-review-reliability-20260921:internal/localci/model.go:158:	if r.BaseSnapshot != snapshot {
+origin/principal/ci-review-reliability-20260921:internal/localci/runner.go:126:		receipt.BaseSnapshot = p.Server.Source.BaseSnapshot
+origin/principal/ci-review-reliability-20260921:internal/localci/server_policy.go:33:	BaseSnapshot   string `json:"base_snapshot,omitempty"`
+origin/principal/ci-review-reliability-20260921:internal/localci/server_policy.go:42:	if s.Source != nil && s.Source.BaseSnapshot != "" && !shaPattern.MatchString(s.Source.BaseSnapshot) {
+origin/principal/ci-review-reliability-20260921:internal/localci/server_range_test.go:44:		v.Server.Source = &ServerSource{TargetBranch: "main", PullRequest: 12, PipelineNumber: 7, RangeLeaf: "governance", BaseSnapshot: strings.Repeat("e", 40)}
+origin/principal/ci-review-reliability-20260921:internal/localci/server_range_test.go:65:	if receipt.BaseSnapshot != plan.Server.Source.BaseSnapshot {
+== same markers on origin/main
+== predicate on origin/main
+fatal: path 'internal/localci/server_lifecycle.go' does not exist in 'origin/main'
+== predicate on PR138 head
+fatal: path 'internal/localci/server_lifecycle.go' does not exist in 'origin/principal/ci-review-reliability-20260921'
+== PR138 commit count / files
+278
+ 423 files changed, 47778 insertions(+), 380 deletions(-)

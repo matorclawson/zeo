@@ -1,0 +1,189 @@
+# $ cat /Volumes/ZeoWork/tmp/zbs/runs/npm-ci.log; echo '---- make check (run at /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs HEAD '$(git -C /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs rev-parse --short HEAD)', exit 0) ----'; cat /Volumes/ZeoWork/tmp/zbs/runs/make-check.log
+# at 2026-09-23T23:38:33Z on Mac-mini
+
+npm warn deprecated tsconfck@3.1.6: unmaintained
+
+added 461 packages in 10s
+npm warn allow-scripts 5 packages have install scripts not yet covered by allowScripts:
+npm warn allow-scripts   esbuild@0.27.7 (postinstall: node install.js)
+npm warn allow-scripts   esbuild@0.25.12 (postinstall: node install.js)
+npm warn allow-scripts   fsevents@2.3.3 (install: (install scripts present))
+npm warn allow-scripts   sharp@0.34.5 (install: node install/check.js || npm run build)
+npm warn allow-scripts   esbuild@0.28.2 (postinstall: node install.js)
+npm warn allow-scripts
+npm warn allow-scripts Run `npm approve-scripts --allow-scripts-pending` to review, or `npm approve-scripts <pkg>` to allow.
+npm notice
+npm notice New major version of npm available! 11.17.0 -> 12.1.0
+npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.1.0
+npm notice To update run: npm install -g npm@12.1.0
+npm notice
+---- make check (run at /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs HEAD a3326a9, exit 0) ----
+npm run check && npm test && npm run content:market
+
+> broadcast-studio@1.0.0 check
+> astro check
+
+00:36:40 [content] Syncing content
+00:36:41 [content] Synced content
+00:36:41 [types] Generated 562ms
+00:36:41 [check] Getting diagnostics for Astro files in /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs...
+[96msrc/content.config.ts[0m:[93m43[0m:[93m12[0m - [93mwarning[0m[90m ts(6133): [0m'image' is declared but its value is never read.
+
+[7m43[0m   schema: ({ image }) => z.object({
+[7m  [0m [93m           ~~~~~~~~~[0m
+
+[96msrc/components/director/Director.tsx[0m:[93m107[0m:[93m147[0m - [93mwarning[0m[90m ts(6133): [0m'o' is declared but its value is never read.
+
+[7m107[0m           {s.poll && <div className="pollmini"><b>{s.poll.open ? '● POLL OPEN' : 'POLL CLOSED'}</b> · {s.poll.total} votes · {s.poll.options.map((o, i) => `${i + 1}: ${s.poll!.counts[i]}`).join(' · ')}</div>}
+[7m   [0m [93m                                                                                                                                                  ~[0m
+
+[96msrc/components/overlay/Frames.tsx[0m:[93m56[0m:[93m30[0m - [93mwarning[0m[90m ts(6133): [0m'show' is declared but its value is never read.
+
+[7m56[0m export function FullBackdrop({ show }: { show: string }) {
+[7m  [0m [93m                             ~~~~~~~~[0m
+
+[96msrc/components/overlay/Panels.tsx[0m:[93m84[0m:[93m42[0m - [93mwarning[0m[90m ts(6133): [0m'total' is declared but its value is never read.
+
+[7m84[0m export function SlidePanel({ cue, index, total, show, step = 0 }: { cue: Cue; index: number; total: number; show: string; step?: number }) {
+[7m  [0m [93m                                         ~~~~~[0m
+[96msrc/components/overlay/Panels.tsx[0m:[93m84[0m:[93m35[0m - [93mwarning[0m[90m ts(6133): [0m'index' is declared but its value is never read.
+
+[7m84[0m export function SlidePanel({ cue, index, total, show, step = 0 }: { cue: Cue; index: number; total: number; show: string; step?: number }) {
+[7m  [0m [93m                                  ~~~~~[0m
+
+[96msrc/components/overlay/Terminal.tsx[0m:[93m20[0m:[93m39[0m - [93mwarning[0m[90m ts(6133): [0m'show' is declared but its value is never read.
+
+[7m20[0m export function Terminal({ cue, step, show, prompt: promptIn }: { cue: Cue; step: number; show: string; prompt?: string }) {
+[7m  [0m [93m                                      ~~~~[0m
+
+[96msrc/components/overlay/Tutorial.tsx[0m:[93m250[0m:[93m28[0m - [93mwarning[0m[90m ts(6133): [0m'show' is declared but its value is never read.
+
+[7m250[0m export function CTA({ cue, show }: { cue: Cue; show: string }) {
+[7m   [0m [93m                           ~~~~[0m
+[96msrc/components/overlay/Tutorial.tsx[0m:[93m7[0m:[93m29[0m - [93mwarning[0m[90m ts(6196): [0m'Replay' is declared but never used.
+
+[7m7[0m import type { Cue, Episode, Replay } from '../../lib/live-model';
+[7m [0m [93m                            ~~~~~~[0m
+
+Result (78 files): 
+- 0 errors
+- 0 warnings
+- 8 hints
+
+
+> broadcast-studio@1.0.0 test
+> node --import tsx --test src/lib/live-model.test.ts src/lib/focus.test.ts src/lib/diagram-layout.test.ts src/lib/build-cues.test.ts src/components/audio/sfx.test.ts scripts/yt.test.mjs src/editorial/schema.test.ts src/editorial/lint.test.ts scripts/editorial/source.test.mjs scripts/editorial/lessons.test.mjs src/visuals/schema.test.ts src/book-series/schema.test.ts src/editorial/market.test.ts
+
+✔ latency companion checks fixtures and executes the on-screen mutation exercise (206.334833ms)
+✔ response companion and displayed assertions agree on denial, failure and success (105.484417ms)
+✔ source loader joins all linked cue paths, normalizes time and detects source/asset edits (64.280625ms)
+✔ CLI exports reports and packets, refuses stale rankings and malformed flags (453.540417ms)
+✔ chapters: first appearance per section, 0:00 start, ≥10 s apart, pre-start dropped (0.943167ms)
+✔ chapters: a log that starts late still gets a 0:00 chapter (0.09525ms)
+✔ fmtTime (0.063833ms)
+✔ zonedISO: London in BST is UTC+1, Mexico City is UTC-6, DST boundary handled (8.830459ms)
+✔ description: agenda without durations, chapters, cheat headlines, links, extra, hashtags; under the 5000 limit (0.346959ms)
+✔ description without a log has no Chapters block (0.087583ms)
+✔ withVideoId: adds videoIds block, adds a second channel, replaces in place, refuses flow form (0.385916ms)
+✔ videoIdsOf: per-channel ids, legacy videoId counts as the first channel (0.096875ms)
+✔ sectionTitle (0.079083ms)
+✔ nineteen distinct chapters each have six complete fifteen-minute cuts (1223.601583ms)
+✔ ledger requires complete independent observations and exposes visible evidence (54.283208ms)
+✔ one sfx per event; themes own their moments; steps tick; swaps whoosh (1.899292ms)
+✔ raw content without a brief gets findings but no inferred audience score (2.194125ms)
+✔ actual spoken fields are checked; metadata and code cannot fake human voice (2.385ms)
+✔ missing scripts, density, rushing and repeated text scenes produce revision actions (4.83225ms)
+✔ Spanish rules run in Spanish and unsupported languages remain explicit (1.085791ms)
+✔ evidence excludes author intent and preserves step-specific speech (0.173083ms)
+✔ scores are computed; unknowns remain unranked and bottlenecks cannot be averaged away (2.948083ms)
+✔ stale content, changed sources, unsupported quotes and duplicate gates cannot rank (3.994792ms)
+✔ voice requires speech evidence and low ratings require actionable fixes (1.2035ms)
+✔ absence of automatic findings never generates a quality verdict; invalid contract blocks reviewed rank (0.979958ms)
+✔ operator feedback is cue-bound, fresh and prioritized without editing scores (0.701459ms)
+✔ complete short diagram labels are evidence; tiny excerpts from longer prose are rejected (0.648917ms)
+✔ integer cents format independently checked line items and totals (10.433958ms)
+✔ flags currency in code, American prose, ambiguous dates and decimal commas (0.990166ms)
+✔ exceptions bind a real rule hit, exact current text and delivered disclosure (0.466042ms)
+✔ collects nested cut distribution and simulation copy, including resources (164.127208ms)
+✔ each standalone cut identifies USD rather than borrowing another opening (0.476209ms)
+✔ retained executions match the current adapter and independent USD expectations (6.658166ms)
+✔ USD adaptation preserves the foreign-currency negative control (165.808542ms)
+✔ main lint CLI puts a currency error in the actionable revision queue (76.493875ms)
+✔ both show-specific worked examples satisfy the joined contract (2.561334ms)
+✔ audience families cannot bleed across shows or repeat (0.5045ms)
+✔ legacy episodes are unassessed, while orphaned teaching metadata fails (0.102458ms)
+✔ unknown metadata, empty evidence and duplicate stable IDs fail (0.253083ms)
+✔ adoption requires every cue and real references; unused objectives cannot pad a brief (0.664958ms)
+✔ visual claims must match the renderer and text treatments need a reason (0.349292ms)
+✔ teaching cannot be waived as utility or omit speech and timing (0.373042ms)
+✔ diffLines: kept/added/removed with positions (0.822208ms)
+✔ parseCast: asciinema v2 events and markers; .log lines with --- markers (0.316458ms)
+✔ parseStat: label | value | unit | compare | compareLabel, with k/M/% suffixes (0.2385ms)
+✔ buildCode: snapshots highlighted and diffed; first has no focus (65.32625ms)
+✔ buildQR: a stroked path in a square viewBox (4.231333ms)
+✔ dense authored columns retain gutters, readable boxes and status space (0.644583ms)
+✔ labels find clear paper away from nodes and prior labels (0.171625ms)
+✔ word wrapping preserves authored text and explicit line breaks (0.352334ms)
+✔ a vertical lesson outline uses broad cards instead of a narrow text tower (0.101125ms)
+✔ focus: the frame never leaves the image; depth maps to recordly scales (0.665167ms)
+✔ focus: in is slower than out; region→region pans (0.101625ms)
+✔ groupLines: consecutive code lines are one group, bullets are their own (0.117541ms)
+✔ advance steps inside a cue before moving on; back reverses (1.710292ms)
+✔ goto jumps and resets step; clear removes ticker (0.195ms)
+✔ validation: kinds need their fields; duplicates rejected (0.132125ms)
+✔ markers use session time and preserve on-air label (0.073333ms)
+✔ bed toggles independently of graphics; clear leaves it alone (0.077625ms)
+✔ poll: opens on take, counts one vote per author (last wins), closes on step, clears on leave (0.597167ms)
+✔ parseVote accepts numbers, letters, option text; rejects the rest (0.056958ms)
+✔ comment goes on and off air independently of the cue (0.127875ms)
+✔ studio clocks: liveAt starts on the first non-standby cue or on G, never resets; cueAt follows every take and clear; markers count from liveAt (0.1525ms)
+✔ pacing and clock helpers; duration and zoom validation (0.265375ms)
+✔ editorial limits: a wall of bullets is refused for new episodes, tolerated for aired ones (0.129667ms)
+✔ break sets a countdown over whatever is on air, leaves a marker, and resume clears it; bad minutes rejected (0.113375ms)
+✔ all five instruments compile complete snapshots into normal controller steps (5.073083ms)
+✔ flow rejects ambiguous identity, incomplete states and blocked transfers (0.410375ms)
+✔ context overflow is visible and computed from the selected blocks, not an authored total (0.172083ms)
+✔ retrieval sorting is deterministic, does not mutate the snapshot, and selection is explicit (0.160167ms)
+✔ token probability mass and scripted sampling must be mathematically possible (0.344084ms)
+✔ voice rejects impossible time, unknown lanes, and future evidence leaking past the playhead (0.89625ms)
+✔ imported episodes reject payloads that bypass the authoring compiler (0.2865ms)
+✔ editorial packets include actual simulation speech and screen copy, and flag invalid payloads (1.561292ms)
+✔ simulation evidence cannot be smuggled into a different cue kind (0.147875ms)
+ℹ tests 75
+ℹ suites 0
+ℹ pass 75
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1441.098
+
+> broadcast-studio@1.0.0 content:market
+> node --import tsx scripts/editorial/market.mjs
+
+PASS profrod/2026-09-17-agent-loop: 0 U.S. convention findings
+PASS profrod/2026-09-24-voice-agent-latency: 0 U.S. convention findings
+PASS profrod/book-ch01-first-model-call: 0 U.S. convention findings
+PASS profrod/book-ch02-typed-shop-tools: 0 U.S. convention findings
+PASS profrod/book-ch03-bounded-agent-loop: 0 U.S. convention findings
+PASS profrod/book-ch04-sqlite-state: 0 U.S. convention findings
+PASS profrod/book-ch05-durable-memory: 0 U.S. convention findings
+PASS profrod/book-ch06-versioned-skills: 0 U.S. convention findings
+PASS profrod/book-ch07-inbox-outbox: 0 U.S. convention findings
+PASS profrod/book-ch08-telegram-messaging: 0 U.S. convention findings
+PASS profrod/book-ch09-schedules-events: 0 U.S. convention findings
+PASS profrod/book-ch10-spending-permissions: 0 U.S. convention findings
+PASS profrod/book-ch11-ambiguous-orders: 0 U.S. convention findings
+PASS profrod/book-ch12-worker-recovery: 0 U.S. convention findings
+PASS profrod/book-ch13-mcp-tools: 0 U.S. convention findings
+PASS profrod/book-ch14-tool-isolation: 0 U.S. convention findings
+PASS profrod/book-ch15-agent-evaluation: 0 U.S. convention findings
+PASS profrod/book-ch16-controlled-improvement: 0 U.S. convention findings
+PASS profrod/book-ch17-bounded-delegation: 0 U.S. convention findings
+PASS profrod/book-ch18-deployment-restoration: 0 U.S. convention findings
+PASS profrod/book-ch19-integrated-shop-day: 0 U.S. convention findings
+PASS rasa/2026-09-16-mantle-responses: 0 U.S. convention findings
+PASS rasa/2026-09-17-latency-budget: 0 U.S. convention findings
+PASS rasa/2026-09-23-mantle-context: 0 U.S. convention findings
+22808 fields checked. Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review.
+Report: .run/editorial/market/report.json

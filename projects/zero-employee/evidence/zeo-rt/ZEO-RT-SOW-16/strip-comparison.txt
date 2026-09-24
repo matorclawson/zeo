@@ -1,0 +1,11 @@
+# signature-strip comparison: build-A (unsigned, linker-signed) vs the same build signed with the identity
+cmp -l after codesign --remove-signature on both copies:
+  2185  42   0
+  2186 123 300
+  2187  37  34
+
+otool -l diff:
+330c330
+<    vmsize 0x00000000001f5322
+---
+>    vmsize 0x00000000001cc000

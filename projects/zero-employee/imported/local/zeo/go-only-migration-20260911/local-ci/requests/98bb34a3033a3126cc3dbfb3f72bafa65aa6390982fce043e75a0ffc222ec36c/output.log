@@ -1,0 +1,35 @@
+Note: switching to '6d0373008149f26f65fc5affbc73405672880aa2'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "6d0373008149f26f65fc5affbc73405672880aa2"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-image
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19JHtET0NLRVJfSE9TVDotfSIKbWtkaXIgLXAgYnVpbGQKbWtkaXIgLW0gMDcwMCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uCmNhdCAvcHJvYy9zZWxmL21vdW50aW5mbyA+IGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vbW91bnRpbmZvLnR4dAppZiBncmVwIC1FICcoL1VzZXJzfHZpcnRpb2ZzfGZ1c2Uuc3NoZnN8IC0gOXAgKScgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9tb3VudGluZm8udHh0OyB0aGVuCiAgZWNobyAndW5leHBlY3RlZCBzaGFyZWQgaG9zdCBmaWxlc3lzdGVtJyA+JjIKICBleGl0IDEKZmkKZm9yIGV4ZWN1dGFibGUgaW4gcHl0aG9uIHB5dGhvbjIgcHl0aG9uMyBweXB5IHB5cHkzIHV2IHV2eDsgZG8KICBpZiBjb21tYW5kIC12ICIkZXhlY3V0YWJsZSI7IHRoZW4KICAgIGVjaG8gInJldGlyZWQgaW50ZXJwcmV0ZXIvdG9vbCBwcmVzZW50OiAkZXhlY3V0YWJsZSIgPiYyCiAgICBleGl0IDEKICBmaQpkb25lCmRwa2ctcXVlcnkgLVcgLWYgJyR7YmluYXJ5OlBhY2thZ2V9XHQke1ZlcnNpb259XG4nID4gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9wYWNrYWdlcy50c3YKaWYgZ3JlcCAtRWkgJyhefFstOl0pKHB5dGhvbnxweXB5KVswLTktXSonIGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vcGFja2FnZXMudHN2OyB0aGVuCiAgZWNobyAnUHl0aG9uIHBhY2thZ2VzIHByZXNlbnQnID4mMgogIGV4aXQgMQpmaQpmb3IgZGlyZWN0b3J5IGluIC91c3IgL29wdCAvYmluIC9zYmluIC9saWIgL2xpYjY0OyBkbwogIGlmIHRlc3QgLWQgIiRkaXJlY3RvcnkiOyB0aGVuCiAgICBmaW5kICIkZGlyZWN0b3J5IiAtdHlwZSBmIFwoIC1uYW1lICdweXRob24nIC1vIC1uYW1lICdweXRob25bMC05XScgLW8gLW5hbWUgJ3B5dGhvblswLTldLlswLTldKicgLW8gLW5hbWUgJ3B5cHkqJyAtbyAtbmFtZSAnbGlicHl0aG9uKi5zbyonIFwpCiAgZmkKZG9uZSA+IGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vaW50ZXJwcmV0ZXItZmlsZXMudHh0CnRlc3QgISAtcyBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2ludGVycHJldGVyLWZpbGVzLnR4dApnbyB2ZXJzaW9uCnRlc3QgIiQoZ28gdmVyc2lvbikiID0gJ2dvIHZlcnNpb24gZ28xLjI3LjAgbGludXgvYXJtNjQnCmdpdCAtLXZlcnNpb24KZ2ggLS12ZXJzaW9uCnRlc3QgIiQoanEgLS12ZXJzaW9uKSIgPSBqcS0xLjYKdGVzdCAiJCh0bXV4IC1WKSIgPSAndG11eCAzLjNhJwpqcSAtciAnLmZpbGVzW10gfCAuc2hhMjU2ICsgIiAgIiArIC50YXJnZXQnIGludGVybmFsL2Jvb3RzdHJhcHRvb2xzL21hbmlmZXN0cy9jaS10b29scy1saW51eC1hcm02NC0yMDI2MDkxMS12MS5qc29uIHwgc2hhMjU2c3VtIC1jIC0KbGRkIC91c3IvYmluL2doIC91c3IvYmluL2pxIC91c3IvYmluL3RtdXggPiBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2xpbmthZ2UudHh0CmNhdCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2xpbmthZ2UudHh0CmlmIGdyZXAgLUYgJ25vdCBmb3VuZCcgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9saW5rYWdlLnR4dDsgdGhlbiBleGl0IDE7IGZpCnNoYTI1NnN1bSBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uLyoKZWNobyBHT19PTkxZX0lNQUdFX0lOVkVOVE9SWV9QQVNTRUQK | base64 -d > /tmp/zeo-image/qualify.sh
+[verification:L8:0s] + printf "%s  %s
+[verification:L9:0s] " 82f6069776c5181a63aeb979718d9d79db433a677cb3e2269a11f3a8ecccbc4c /tmp/zeo-image/qualify.sh | sha256sum -c -
+[verification:L10:0s] /tmp/zeo-image/qualify.sh: OK
+[verification:L11:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-image GOCACHE=/tmp/zeo-image/cache GOMODCACHE=/tmp/zeo-image/mod; bash /tmp/zeo-image/qualify.sh'
+[verification:L12:0s] /usr/bin/python3
+[verification:L13:0s] retired interpreter/tool present: python3
+uuid=01M295KX3AMX6HE6ZN29ZVVPBP: exit code 1
+
+{"level":"fatal","error":"uuid=01M295KX3AMX6HE6ZN29ZVVPBP: exit code 1","time":"2026-09-11T22:22:44+01:00","message":"error running cli"}

@@ -1,0 +1,49 @@
+Note: switching to '76641fe6f88907bf25c38c5c66a4a051f676c7e0'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "76641fe6f88907bf25c38c5c66a4a051f676c7e0"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main bb4ef83957b07a82ccf19b0e85887726af73c81b
+[verification:L5:0s] + mkdir -m 0777 /tmp/ducktyper-qualification
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/ducktyper-qualification GOCACHE=/tmp/ducktyper-qualification/cache GOMODCACHE=/tmp/ducktyper-qualification/mod; make verify RELEASE_BASE=bb4ef83957b07a82ccf19b0e85887726af73c81b; mkdir -p build/ducktyper-ci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -buildvcs=true -o build/ducktyper-ci/zeo-darwin-arm64 ./cmd/zeo; sha256sum build/ducktyper-ci/zeo-darwin-arm64'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:2s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L11:3s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L12:3s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L13:3s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L14:3s] go: downloading github.com/google/uuid v1.6.0
+[verification:L15:3s] go: downloading golang.org/x/text v0.14.0
+[verification:L16:26s] go: downloading modernc.org/libc v1.74.4
+[verification:L17:32s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L18:32s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L19:32s] go: downloading modernc.org/memory v1.11.0
+[verification:L20:32s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L21:51s] project registry valid
+[verification:L22:51s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L23:51s]   zeo-app: PLANNED (verify-app)
+[verification:L24:51s] [34mRunning Go Unit 1 gate...(B[m
+[verification:L25:56s] internal/localci/source_bound_test.go:11:5: suspect or: maxSourceBytes != cibounds.MaxSourceBytes || maxSourceBytes != 1<<30
+[verification:L26:57s] internal/nativeci/source_bound_test.go:11:5: suspect or: maxSourceBytes != cibounds.MaxSourceBytes || maxSourceBytes != 1<<30
+[verification:L27:57s] make: *** [Makefile:200: verify-go] Error 1
+uuid=01M2VGARV8YDFS5YBQMNNEPDV7: exit code 2
+
+{"level":"fatal","error":"uuid=01M2VGARV8YDFS5YBQMNNEPDV7: exit code 2","time":"2026-09-19T01:17:17+01:00","message":"error running cli"}

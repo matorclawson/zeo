@@ -1,0 +1,12 @@
+DuckTyper stream, read-only readback of Woodpecker repo 21 (GET only), taken 2026-09-24T02:59:29Z, relayed to ZEO-RT:
+
+Pipeline 123 (#196, pull_request, b9ec0ebdee13c3ab5004d07af14514072a9b1b5a):
+- Pipeline: status=killed, started 01:36:01Z, finished 02:47:12Z (the operator-requested cancel).
+- Workflow id=283 "ducktyper": state=RUNNING, agent_id=2, finished=-.
+- Steps: verify-ci running from 01:41:14Z; zeo, release-proof, retain-evidence and all-required-lanes canceled.
+
+Pipeline 122 (main push, 3facc125): status=killed, finished 00:59:10Z; workflow id=282 RUNNING on agent 2; verify-ci running.
+
+ZEO-RT's reading: reconcile's inventory (internal/localci/worker_admission_host.go:923-941) reads pipeline
+status and treats killed as final. It passed at 01:34Z in the same shape (122 killed, workflow still
+running), so 123 killed clears step 4a.

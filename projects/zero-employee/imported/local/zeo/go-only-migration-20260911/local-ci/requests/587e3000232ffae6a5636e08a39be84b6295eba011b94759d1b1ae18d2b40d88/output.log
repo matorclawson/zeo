@@ -1,0 +1,100 @@
+Note: switching to 'b71bd5141102d98a63002b5c57d07dba62c7f9e7'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "b71bd5141102d98a63002b5c57d07dba62c7f9e7"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-ci-caller
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19JHtET0NLRVJfSE9TVDotfSIKdGVzdCAiJChnbyB2ZXJzaW9uKSIgPSAnZ28gdmVyc2lvbiBnbzEuMjcuMCBsaW51eC9hcm02NCcKZXhwb3J0IEdPVE9PTENIQUlOPWxvY2FsIEdPV09SSz1vZmYgR09GTEFHUz0tbW9kPXJlYWRvbmx5CmdvIHRlc3QgLXJhY2UgLWNvdW50PTEgLi9pbnRlcm5hbC9ydW50aW1lY3V0b3ZlciAuL2ludGVybmFsL2NpcG9saWN5Z2F0ZSAuL2ludGVybmFsL2xvY2FsY2kgLi9pbnRlcm5hbC9kZWxpdmVyeSAuL2ludGVybmFsL3NlcnZpY2UgLi9jbWQvemVvIC4vY21kL3plby1jdXRvdmVyCm1rZGlyIC1wIGJ1aWxkL2NpLWNhbGxlci1xdWFsaWZpY2F0aW9uCkNHT19FTkFCTEVEPTAgR09PUz1kYXJ3aW4gR09BUkNIPWFybTY0IGdvIGJ1aWxkIC10cmltcGF0aCAtYnVpbGR2Y3M9dHJ1ZSAtbyBidWlsZC9jaS1jYWxsZXItcXVhbGlmaWNhdGlvbi96ZW8tZGFyd2luLWFybTY0IC4vY21kL3plbwpnbyB2ZXJzaW9uIC1tIGJ1aWxkL2NpLWNhbGxlci1xdWFsaWZpY2F0aW9uL3plby1kYXJ3aW4tYXJtNjQKc2hhMjU2c3VtIGJ1aWxkL2NpLWNhbGxlci1xdWFsaWZpY2F0aW9uL3plby1kYXJ3aW4tYXJtNjQKc3RhdHVzPSQoZ2l0IHN0YXR1cyAtLXBvcmNlbGFpbikKdGVzdCAteiAiJHN0YXR1cyIKZWNobyBDSV9DQUxMRVJfRk9DVVNFRF9QQVNTRUQK | base64 -d > /tmp/zeo-ci-caller/qualify.sh
+[verification:L8:0s] + printf '%s  %s
+[verification:L9:0s] ' 2922c3d4b3f0192a14c95e9a5f11e38beccee54ce02975665c1d3347d0ee56d7 /tmp/zeo-ci-caller/qualify.sh | sha256sum -c -
+[verification:L10:0s] /tmp/zeo-ci-caller/qualify.sh: OK
+[verification:L11:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-ci-caller GOCACHE=/tmp/zeo-ci-caller/cache GOMODCACHE=/tmp/zeo-ci-caller/mod; bash /tmp/zeo-ci-caller/qualify.sh'
+[verification:L12:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L13:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L14:0s] go: downloading golang.org/x/text v0.14.0
+[verification:L15:1s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L16:1s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L17:1s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L18:1s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L19:2s] go: downloading github.com/google/uuid v1.6.0
+[verification:L20:5s] go: downloading modernc.org/libc v1.74.4
+[verification:L21:8s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L22:8s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L23:8s] go: downloading modernc.org/memory v1.11.0
+[verification:L24:8s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L25:21s] --- FAIL: TestCIPolicyProofStageAndReplayDoNotActivate (0.00s)
+[verification:L26:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L27:21s] --- FAIL: TestCIPolicyProofConflictsAndBaseRaces (0.00s)
+[verification:L28:21s]     --- FAIL: TestCIPolicyProofConflictsAndBaseRaces/existing (0.00s)
+[verification:L29:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L30:21s]     --- FAIL: TestCIPolicyProofConflictsAndBaseRaces/racing-proof (0.00s)
+[verification:L31:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L32:21s]     --- FAIL: TestCIPolicyProofConflictsAndBaseRaces/stale-base (0.00s)
+[verification:L33:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L34:21s]     --- FAIL: TestCIPolicyProofConflictsAndBaseRaces/racing-base (0.00s)
+[verification:L35:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L36:21s]     --- FAIL: TestCIPolicyProofConflictsAndBaseRaces/approval-present (0.00s)
+[verification:L37:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L38:21s] --- FAIL: TestCIPolicyProofLostResponseAndUnresolvedIntent (0.00s)
+[verification:L39:21s]     --- FAIL: TestCIPolicyProofLostResponseAndUnresolvedIntent/before-effect (0.00s)
+[verification:L40:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L41:21s]     --- FAIL: TestCIPolicyProofLostResponseAndUnresolvedIntent/after-effect (0.00s)
+[verification:L42:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L43:21s] --- FAIL: TestCIPolicyApprovedProofUsesCopiedAuthorityWithoutRemoteDirectory (0.00s)
+[verification:L44:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L45:21s] --- FAIL: TestCIPolicyProofExpiryAfterFinalProviderReadRefusesMutation (0.00s)
+[verification:L46:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L47:21s] --- FAIL: TestCIPolicyAtomicActivationAndPreparationSeparation (0.00s)
+[verification:L48:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L49:21s] --- FAIL: TestCIPolicyConcurrentWriterAndAtomicTagConflict (0.00s)
+[verification:L50:21s]     --- FAIL: TestCIPolicyConcurrentWriterAndAtomicTagConflict/branch (0.00s)
+[verification:L51:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L52:21s]     --- FAIL: TestCIPolicyConcurrentWriterAndAtomicTagConflict/tag (0.00s)
+[verification:L53:21s]         ci_policy_test.go:313: directory must be private and owned
+[verification:L54:21s] --- FAIL: TestCIPolicyLostResponseReconcilesWithoutResubmission (0.00s)
+[verification:L55:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L56:21s] --- FAIL: TestCIPolicyRollbackPreservesNewSourceAndUnionsProof (0.00s)
+[verification:L57:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L58:21s] --- FAIL: TestCIPolicyRejectsOldBlobReintroductionButAllowsHistoricalBuild (0.00s)
+[verification:L59:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L60:21s] --- FAIL: TestCIPolicyRejectsInvalidAuthorityAndOuterSelfDependency (0.00s)
+[verification:L61:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L62:21s] --- FAIL: TestCIPolicyFailedOuterProofHasZeroActivationEffects (0.00s)
+[verification:L63:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L64:21s] --- FAIL: TestCIPolicyMergeRetainingNewGenerationAndOrphanTagRefusal (0.00s)
+[verification:L65:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L66:21s] --- FAIL: TestCIPolicyTargetMustOnlyChangePolicyAndJSONIsBounded (0.00s)
+[verification:L67:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L68:21s] --- FAIL: TestCIPolicyUnresolvedIntentNeverRetries (0.00s)
+[verification:L69:21s]     ci_policy_test.go:313: directory must be private and owned
+[verification:L70:21s] FAIL
+[verification:L71:21s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	4.560s
+[verification:L72:25s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.433s
+[verification:L73:25s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	1.489s
+[verification:L74:45s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.291s
+[verification:L75:69s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	27.437s
+[verification:L76:82s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	35.128s
+[verification:L77:82s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.021s
+[verification:L78:82s] FAIL
+uuid=01M29ST3ZR4GDF2JDSD2468EM8: exit code 1
+
+{"level":"fatal","error":"uuid=01M29ST3ZR4GDF2JDSD2468EM8: exit code 1","time":"2026-09-12T04:17:02+01:00","message":"error running cli"}

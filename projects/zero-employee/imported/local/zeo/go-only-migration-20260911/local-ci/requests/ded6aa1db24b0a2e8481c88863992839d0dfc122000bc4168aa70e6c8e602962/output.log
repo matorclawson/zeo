@@ -1,0 +1,86 @@
+Note: switching to '251ca577062e230e94df24cb4d8b11ba65240bce'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "251ca577062e230e94df24cb4d8b11ba65240bce"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 89bda71f293cbd571f0088fa50a3417ab508f40c
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-image
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19JHtET0NLRVJfSE9TVDotfSIKbWtkaXIgLXAgYnVpbGQKbWtkaXIgLW0gMDcwMCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uCmNhdCAvcHJvYy9zZWxmL21vdW50aW5mbyA+IGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vbW91bnRpbmZvLnR4dAppZiBncmVwIC1FICcoL1VzZXJzfHZpcnRpb2ZzfGZ1c2Uuc3NoZnN8IC0gOXAgKScgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9tb3VudGluZm8udHh0OyB0aGVuCiAgZWNobyAndW5leHBlY3RlZCBzaGFyZWQgaG9zdCBmaWxlc3lzdGVtJyA+JjIKICBleGl0IDEKZmkKZm9yIGV4ZWN1dGFibGUgaW4gcHl0aG9uIHB5dGhvbjIgcHl0aG9uMyBweXB5IHB5cHkzIHV2IHV2eDsgZG8KICBpZiBjb21tYW5kIC12ICIkZXhlY3V0YWJsZSI7IHRoZW4KICAgIGVjaG8gInJldGlyZWQgaW50ZXJwcmV0ZXIvdG9vbCBwcmVzZW50OiAkZXhlY3V0YWJsZSIgPiYyCiAgICBleGl0IDEKICBmaQpkb25lCmRwa2ctcXVlcnkgLVcgLWYgJyR7YmluYXJ5OlBhY2thZ2V9XHQke1ZlcnNpb259XG4nID4gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9wYWNrYWdlcy50c3YKaWYgZ3JlcCAtRWkgJyhefFstOl0pKHB5dGhvbnxweXB5KVswLTktXSonIGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vcGFja2FnZXMudHN2OyB0aGVuCiAgZWNobyAnUHl0aG9uIHBhY2thZ2VzIHByZXNlbnQnID4mMgogIGV4aXQgMQpmaQpmb3IgZGlyZWN0b3J5IGluIC91c3IgL29wdCAvYmluIC9zYmluIC9saWIgL2xpYjY0OyBkbwogIGlmIHRlc3QgLWQgIiRkaXJlY3RvcnkiOyB0aGVuCiAgICBmaW5kICIkZGlyZWN0b3J5IiAtdHlwZSBmIFwoIC1uYW1lICdweXRob24nIC1vIC1uYW1lICdweXRob25bMC05XScgLW8gLW5hbWUgJ3B5dGhvblswLTldLlswLTldKicgLW8gLW5hbWUgJ3B5cHkqJyAtbyAtbmFtZSAnbGlicHl0aG9uKi5zbyonIFwpCiAgZmkKZG9uZSA+IGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vaW50ZXJwcmV0ZXItZmlsZXMudHh0CnRlc3QgISAtcyBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2ludGVycHJldGVyLWZpbGVzLnR4dApnbyB2ZXJzaW9uCnRlc3QgIiQoZ28gdmVyc2lvbikiID0gJ2dvIHZlcnNpb24gZ28xLjI3LjAgbGludXgvYXJtNjQnCmdpdCAtLXZlcnNpb24KZ2ggLS12ZXJzaW9uCnRlc3QgIiQoanEgLS12ZXJzaW9uKSIgPSBqcS0xLjYKdGVzdCAiJCh0bXV4IC1WKSIgPSAndG11eCAzLjNhJwpqcSAtciAnLmZpbGVzW10gfCAuc2hhMjU2ICsgIiAgIiArIC50YXJnZXQnIGludGVybmFsL2Jvb3RzdHJhcHRvb2xzL21hbmlmZXN0cy9jaS10b29scy1saW51eC1hcm02NC0yMDI2MDkxMS12MS5qc29uIHwgc2hhMjU2c3VtIC1jIC0KbGRkIC91c3IvYmluL2doIC91c3IvYmluL2pxIC91c3IvYmluL3RtdXggPiBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2xpbmthZ2UudHh0CmNhdCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2xpbmthZ2UudHh0CmlmIGdyZXAgLUYgJ25vdCBmb3VuZCcgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9saW5rYWdlLnR4dDsgdGhlbiBleGl0IDE7IGZpCgp1bWFzayAwMDc3CmdvIHRlc3QgLXJhY2UgLWNvdW50PTEgLi9pbnRlcm5hbC9kb2N0cmluZWNoZWNrIC4vaW50ZXJuYWwvc293bWlycm9yIC4vaW50ZXJuYWwvb3Jnc2VhdHJlZ2lzdHJ5IC4vY21kL3plbwpnbyB2ZXQgLi9pbnRlcm5hbC9kb2N0cmluZWNoZWNrIC4vaW50ZXJuYWwvc293bWlycm9yIC4vaW50ZXJuYWwvb3Jnc2VhdHJlZ2lzdHJ5IC4vY21kL3plbwpnbyBidWlsZCAtdHJpbXBhdGggLW8gL3RtcC96ZW8taW1hZ2UvemVvIC4vY21kL3plbwovdG1wL3plby1pbWFnZS96ZW8gb3JnLXRvb2xzIHNvdy1taXJyb3IgLS1zZWxmdGVzdAovdG1wL3plby1pbWFnZS96ZW8gb3JnLXRvb2xzIHJlZ2lzdHJ5IC0taGVscApmb3IgYXJjaCBpbiBhcm02NCBhbWQ2NDsgZG8KIENHT19FTkFCTEVEPTAgR09PUz1kYXJ3aW4gR09BUkNIPSIkYXJjaCIgZ28gdGVzdCAtYyAtbyAiL3RtcC96ZW8taW1hZ2Uvc293bWlycm9yLWRhcndpbi0kYXJjaC50ZXN0IiAuL2ludGVybmFsL3Nvd21pcnJvcgogQ0dPX0VOQUJMRUQ9MCBHT09TPWRhcndpbiBHT0FSQ0g9IiRhcmNoIiBnbyBidWlsZCAtdHJpbXBhdGggLW8gIi90bXAvemVvLWltYWdlL3plby1kYXJ3aW4tJGFyY2giIC4vY21kL3plbwpkb25lCnRlc3QgLXogIiQoZ2l0IHN0YXR1cyAtLXBvcmNlbGFpbikiCmVjaG8gT1JHX1NVUFBPUlRfRk9DVVNFRF9HQVRFX1BBU1NFRAo= | base64 -d > /tmp/zeo-image/qualify.sh
+[verification:L8:0s] + echo 7f31f769597e6612bae1c66b2c46c9a36342b430ec60be34adbaa45e0c97b7b8 /tmp/zeo-image/qualify.sh | sha256sum -c -
+[verification:L9:0s] /tmp/zeo-image/qualify.sh: OK
+[verification:L10:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-image GOCACHE=/tmp/zeo-image/cache GOMODCACHE=/tmp/zeo-image/mod; bash /tmp/zeo-image/qualify.sh'
+[verification:L11:0s] go version go1.27.0 linux/arm64
+[verification:L12:0s] git version 2.39.5
+[verification:L13:0s] gh version 2.23.0 (2023-02-27 Debian 2.23.0+dfsg1-1)
+[verification:L14:0s] https://github.com/cli/cli/releases/tag/v2.23.0
+[verification:L15:0s] /usr/bin/gh: OK
+[verification:L16:0s] /usr/bin/jq: OK
+[verification:L17:0s] /lib/aarch64-linux-gnu/libjq.so.1: OK
+[verification:L18:0s] /lib/aarch64-linux-gnu/libc.so.6: OK
+[verification:L19:0s] /lib/aarch64-linux-gnu/libm.so.6: OK
+[verification:L20:0s] /lib/aarch64-linux-gnu/libonig.so.5: OK
+[verification:L21:0s] /lib/ld-linux-aarch64.so.1: OK
+[verification:L22:0s] /usr/bin/gh:
+[verification:L23:0s] 	linux-vdso.so.1 (0x0000efd354436000)
+[verification:L24:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000efd354240000)
+[verification:L25:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000efd3543f0000)
+[verification:L26:0s] /usr/bin/jq:
+[verification:L27:0s] 	linux-vdso.so.1 (0x0000f09e723fd000)
+[verification:L28:0s] 	libjq.so.1 => /lib/aarch64-linux-gnu/libjq.so.1 (0x0000f09e72320000)
+[verification:L29:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f09e72170000)
+[verification:L30:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000f09e723c0000)
+[verification:L31:0s] 	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000f09e720c0000)
+[verification:L32:0s] 	libonig.so.5 => /lib/aarch64-linux-gnu/libonig.so.5 (0x0000f09e72010000)
+[verification:L33:0s] /usr/bin/tmux:
+[verification:L34:0s] 	linux-vdso.so.1 (0x0000f10eedeea000)
+[verification:L35:0s] 	libutempter.so.0 => /lib/aarch64-linux-gnu/libutempter.so.0 (0x0000f10eedd60000)
+[verification:L36:0s] 	libtinfo.so.6 => /lib/aarch64-linux-gnu/libtinfo.so.6 (0x0000f10eedd10000)
+[verification:L37:0s] 	libevent_core-2.1.so.7 => /lib/aarch64-linux-gnu/libevent_core-2.1.so.7 (0x0000f10eedcb0000)
+[verification:L38:0s] 	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000f10eedc00000)
+[verification:L39:0s] 	libresolv.so.2 => /lib/aarch64-linux-gnu/libresolv.so.2 (0x0000f10eedbd0000)
+[verification:L40:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f10eeda20000)
+[verification:L41:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000f10eedea0000)
+[verification:L42:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L43:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L44:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L45:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L46:1s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L47:1s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L48:1s] go: downloading github.com/google/uuid v1.6.0
+[verification:L49:1s] go: downloading golang.org/x/text v0.14.0
+[verification:L50:7s] go: downloading modernc.org/libc v1.74.4
+[verification:L51:12s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L52:12s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L53:12s] go: downloading modernc.org/memory v1.11.0
+[verification:L54:12s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L55:20s] ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.032s
+[verification:L56:20s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.025s
+[verification:L57:21s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.022s
+[verification:L58:93s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	51.697s
+[verification:L59:115s] REFUSED: no-flag-SOW-1.md: no opt-in: zeo_mirror="" (must be literal 'true') — default is stays org/-only
+[verification:L60:115s] MIRRORED: /tmp/zeo-sow-mirror-selftest-67642848/good-SOW-1.md -> /tmp/zeo-sow-mirror-selftest-67642848/work-repo/.zeo/work-repo/sow/some-stream/good-SOW-1.md  (opted in: zeo_mirror: true, genre not in the never-eligible set)
+[verification:L61:115s] REFUSED: RULING-999-should-never-mirror.md: HARD-BLOCK: genre="ruling" is never eligible for .zeo/ (RULING-321 §2(c)), regardless of any flag
+[verification:L62:115s] SELFTEST PASSED: 8/8 cases — opt-in default-deny holds, ruling/charter/intake hard-block holds, walk-up composes
+[verification:L63:115s] zeo org-tools registry status|render|orgchart [--seat S --project P] [--from-file PATH] [--repo O/N --issue N]
+[verification:L64:115s] render requires --clocks-file with --from-file; --no-write suppresses disposable views. No authority mutation verbs.
+[verification:L65:119s] go: downloading github.com/ncruces/go-strftime v1.0.0
+[verification:L66:156s] ORG_SUPPORT_FOCUSED_GATE_PASSED
+
