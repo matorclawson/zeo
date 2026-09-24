@@ -10,8 +10,8 @@ updated: 2026-09-24
 supersedes: af
 requested_by: "operator 2026-09-24: 'we need something more institutional and stable than little crappy scripts with numbers that we improve over time, idk it should be zeo repin or something else and internally we keep control of the version, and in theory, we should be doing version releases but all this deluge of strange scripts that we execute is not very effective'"
 status: PROGRESS
-done_when: "#157 merged and self-deployed; deploy-watch brought up to date with zeo ci deploy repin; 0.13.0 cut with zeo release cut, merged and tagged v0.13.0"
-restaufwand: "operator approval of #157 and of the release PR; about 2 h of ZEO-RT work"
+done_when: "#157 merged and self-deployed; deploy-watch brought up to date with zeo ci deploy repin; 0.13.0 cut, merged and deployed (done); the v0.13.0 tag created by whoever the elders name under R-36"
+restaufwand: "the elders naming who creates release tags under R-36; the tag itself, minutes"
 lifecycle: DESIGN-MEMO
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
@@ -19,13 +19,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-ops-20260924
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 3ed66dfd
-last_head_work_repo: 38d937d7
+last_head_sow_repo: 56cc33dd
+last_head_work_repo: 3f2197aa
 issue_first: true
 next_three_acts:
-  - "operator: approve #158 (Release 0.13.0) on 42e77b39; ZEO-RT merges it once green"
-  - "ZEO-RT (automatic): zeo release tag v0.13.0 on the merge; deploy-watch deploys it to the six jobs with drains, recording 0.13.0+<revision>"
-  - "ZEO-RT: bring deploy-watch to the release with zeo ci deploy repin --kind watch, run as a one-shot gui-domain job (no operator act)"
+  - "elders: who creates release tags on gold now that R-36f ends automated tagging (asked in #729)"
+  - "that actor: tag v0.13.0 on 3f2197aa"
+  - "ZEO-RT: cut the next release the same way once #159 and later work merge"
 ledger:
   - claim: ops-commands-pr
     state: SHIPPED
@@ -70,3 +70,14 @@ ledger:
   - zeoci PASSED: `90760668…`, log `2f2ea47b…`, `make verify GREEN`.
 - **Merged normally, it is the first deployable merge containing #156 and #157.** deploy-watch installs everything to the six jobs, draining each worker, as 0.13.0. A background chain merges it once approved and green, runs `zeo release tag --version 0.13.0`, and follows the deploy.
 - **ZEO-RT now does operator-side acts itself where it can.** #737's re-request ran as a one-shot gui-domain job, with no operator act.
+
+## Update, 22:45Z: 0.13.0 is live on all seven jobs
+
+- **#158 merged by the operator** at 21:48:41Z, as `3f2197aa`. Main CI passed, and the controller recorded it as deployable.
+- **Deploy-watch deployed it with no operator act** (22:00Z build, then 22:10–22:41Z). The six jobs switched one at a time, each healthy:
+  - the org worker drained first;
+  - the DuckTyper worker switched without a drain, as expected (legacy), and came back cleanly with no orphaned pipeline;
+  - `deploy.completed`.
+- **Deploy-watch itself** was brought to 0.13.0 with `zeo ci deploy repin --kind watch`, run as a one-shot GUI-session launchd job (the plist is in evidence). Preflight passed, the switch was healthy, `repin.completed`, exit 0. There was no script and no operator act.
+- **All seven slots report** `zeo 0.13.0 (Go; 3f2197aa…)` (`evidence/.../deploy-0.13.0/slot-versions.txt`).
+- **The v0.13.0 tag is not created.** R-36 amendment 1 (active 21:55Z) ends automated tagging on gold. ZEO-RT stopped its merge-and-tag job before it reached the tag, and asked the elders in #729 who tags now.
