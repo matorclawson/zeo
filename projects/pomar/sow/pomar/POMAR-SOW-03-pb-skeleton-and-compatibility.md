@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #9 (plan PR 7) awaits approval; HELD on approval capacity, R-32c; next PR 9 needs none; token ruling with the elders (§29)
+resting: HELD   # #9 (plan PR 7) awaits approval; runbook 3 (A-zeo) with Rod; -rod half of A with the elders (§33.2); next PR 11′ needs none but is held at review (r9 §1.3)
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -73,13 +73,13 @@ ledger:
     state: PR-OPEN-AWAITING-APPROVAL
     commit: "head c1d92d272060936c4b9cb305e398dc0c0de636e3"
     check: "zeroemployeeorg/pomar#9; pr7-make-verify-c1d92d272060.log GREEN (deny-list required); pr7-copy-in-runs.log"
-  - claim: "plan PRs 9, 10, 11 (R-34 order)"
+  - claim: "plan PRs 11′, 9, 10, 11 (order per ruling r9 §3)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§32)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§33)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -942,3 +942,91 @@ Post-merge, `make verify` on `main` @ `e9d324ba` with the deny-list required is 
 The first driver command for the cleanup timing contained a stray call to the language that R-32e bans alongside Python. The hook refused the whole command before anything ran. It was rewritten with `/usr/bin/time`, and nothing banned ever ran.
 
 **Next, needing no approval:** PR 9. `zero-employee`'s `make verify` in a guest, then `zeoconnect`'s, measures the peaks (disk, memory, CPU) and produces the capacity plan per host. **Waiting:** approval of #9 at `c1d92d27`; the elders on §30's notes and on the seat token (§29).
+
+
+## 33. Elders' ruling r9 (seat token re-grounded; PR 11′ before PR 9): the stream's first acts (2026-09-24)
+
+**The ruling** is [issuecomment-5820361054](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5820361054), kept as `ruling-r9-as-posted.md`. In brief:
+
+- r8's interim premise is withdrawn, and A's two-directory shape is confirmed with four conditions.
+- The interim is re-grounded on a mechanical four-repository allowlist and ends before PR 11′ merges.
+- **Charter rev 3 addendum 2** replaces §3b (landed by ZEO-LEDGER).
+- §30's rule is generalised: an attempt whose host condition was compromised is `failed` with that condition, whatever its exit code.
+- The XPC finding brings two consequences: PR 9 reads memory peaks from the XPC service, and P-C checks for orphaned VM services.
+- **The order is now 6, 8′, A, 7, 11′, 9, 10, 11.**
+
+### 33.1 The wrapper and remote allowlist (r9 §1.2.3, §1.3): in place, enforced by a hook
+
+These live in the stream's kit, not the public repo; copies are in `kit-r9/`.
+
+- **`~/zeo/bin/zgh`** is the stream's only way to call `gh`.
+  - It takes the repository from `-R`/`--repo`, or for `gh api` from a `repos/<owner>/<repo>` path.
+  - It refuses a call with neither, or with a repository outside `pomar-repo-allowlist.txt`: `zeroemployeeorg/pomar`, `rodriveracom/org-zeroemployeeorg`, `rodriveracom/zero-employee`, `rodriveracom/zeoconnect`.
+  - It refuses `gh auth` in any form.
+  - It sets `GH_CONFIG_DIR` from the owner through `pomar-gh-dirs.conf`. **In the interim, both owners map to the classic token's directory.**
+- **`~/zeo/bin/pomar-gh-hook.sh`** is a PreToolUse hook, wired beside the no-Python hook in the live settings and the setup copy (identical). It refuses:
+  - `gh` run as a command word;
+  - any command naming a `github.com` repository outside the allowlist;
+  - any `git push/fetch/pull/clone`, `git remote add/set-url` or `mirror sync` while `pomar-remote-check` finds a remote outside the allowlist.
+- **`~/zeo/bin/pomar-remote-check`** checks every remote of both worktrees and both mirrors. All four are **ok**, and it reads config only.
+- **Tests** (`gh-guard-tests-20260924.txt`):
+  - 11 hook cases, all as expected;
+  - 7 wrapper refusals: `auth`, no repository, `users/…`, bare `pr list`, `RasaHQ/rasa`, `rodriveracom/other`, `zeroemployeeorg/secret`;
+  - 3 allowed reads.
+- **Live:** a bare `gh api …` from the stream's shell was refused by the hook (`BLOCKED by ruling r9 §1.2.3`).
+- **So from here the stream's reach is the four repositories by mechanism**, although the classic token still reaches 79.
+
+### 33.2 The owner-type pre-check (r9 §1.2.1): FINDING, the `-rod` half stops for a ruling
+
+Readback: `owner-type-precheck-20260924.txt`, read-only `gh api`, taken before the wrapper landed.
+
+| Owner | Type | Repositories of the four it owns |
+|---|---|---|
+| `zeroemployeeorg` | **Organization** | `pomar` |
+| `rodriveracom` | **User** | `org-zeroemployeeorg`, **`zero-employee`**, **`zeoconnect`** |
+
+- `zeroemployeeorg/zero-employee` and `zeroemployeeorg/zeoconnect` are **redirects**: both repositories are owned by the personal account `rodriveracom`. The mirrors' remotes already read `rodriveracom/…`.
+- The seat has `pull,push,triage` on all four, and is an active `member` (not owner) of `zeroemployeeorg`.
+- The organization's fine-grained-token policy is **UNKNOWN**: both token-policy endpoints return 404 to a member. Rod can read it under Organization settings → Personal access tokens.
+- **Therefore the `-rod` half of A cannot exist as written.** A fine-grained token of `matorclawson` cannot reach a personal account's repositories through collaborator access, which is the ruling's own premise, as GitHub documents it. Three of the four repositories are on that side.
+- Per §1.2.1 the stream **stops that half for a ruling** and does not design around it. The shapes the elders could weigh are listed without a pick:
+  - (i) a fine-grained token owned by `rodriveracom` itself, scoped to the three: this changes whose name writes appear under;
+  - (ii) a GitHub App installed on `rodriveracom` for the three repositories, with short-lived installation tokens: this puts an App private key on the MacBook;
+  - (iii) per-repository deploy keys for git: these don't cover issues;
+  - (iv) keeping the interim for `rodriveracom` under the wrapper: r9 §1.3 ends the interim before PR 11′ merges, so this would need a new ruling.
+- **Consequence:** under r9 §1.3, **PR 11′ is held at review** until the `-rod` question is settled and switched.
+
+### 33.3 Rod's runbook for the `-zeo` half (r9 §1.2.2, §1.2.4)
+
+`operator-runbook-03.md` and the placed script `pomar-ops/opA1-login-zeo.sh` (sha256 `246f8aa7…afc7`).
+
+- **Token:** a fine-grained token with resource owner `zeroemployeeorg`, only `pomar`; Contents and Pull requests read/write, Checks and Commit statuses read, Metadata read.
+- **Login:** it is logged in to `~/.config/zeo-seats/matorclawson-zeo` by `pbpaste | ssh … bash opA1-login-zeo.sh`, which passes the hash check first. The token travels on stdin and is never printed, logged or stored outside `gh`'s own file.
+- **The script checks:** a `github_pat_` prefix, the login `matorclawson`, and push on `pomar`.
+- **Revert:** delete the token in the web UI and move the directory aside. The classic directory is untouched.
+- **The stream's test and switch follow:** `gh api user`, one `ls-remote`, one refused write outside the grant, then the `zeroemployeeorg` line of `pomar-gh-dirs.conf` and a URL-prefix git helper.
+- **Not yet done:** the syntax check passed. A dry run was refused by the permission layer because it listed `~/.config/zeo-seats`, which the stream may not read. The script has therefore not been run by the stream.
+
+### 33.4 `zeoconnect`'s gate, read ahead of PR 9 (r9 §3, last paragraph)
+
+At the pinned `main` `4fccfc9b`: `verify` = `format-check lint typecheck test check-deploy-release`, all through `uv run` (ruff, mypy, pytest with coverage ≥ 90, a release script's `--self-test`), after `uv sync --frozen` from `uv.lock`, with `requires-python >= 3.14`. It needs three things beyond `zero-employee`'s:
+
+1. **A job image with Python 3.14 and `uv`.** The pinned `golang:1.27.0-bookworm` has neither, so this is **a new image pin**, a charter §8 approval.
+2. **PyPI**, through the same read-paths-only pattern as the Go module proxy: the index and file hosts, at the host end. This is a follow-up to 11′, not inside it: 11′ stays the Go module protocol, as r9 §3.1 defines it.
+3. **A git dependency outside the four:** `zeocore` from `github.com/profrodai/zeocore` at a pinned rev (`[tool.uv.sources]`, marked "replace with the reviewed PyPI release before production"). The allowlist refuses that repository, so fetching it is **a stop for a ruling**. The shapes are a fifth repository on the allowlist mirrored on the host, or waiting for the PyPI release the file itself anticipates.
+
+These are the needs of the job, which runs in a guest. R-32e governs Pomar's own code, not the jobs it runs.
+
+### 33.5 Other items from r9
+
+- **The host-condition rule:** the observable is stated as the code has it (§30).
+  - Free space on the data root's filesystem below `DiskFullBytes` (1 GiB) at any manager poll while the attempt is live.
+  - Or the helper's reading of free space as the guest ends, before deleting the guest frees its clone.
+  - The code's general slot (a named host condition rather than a disk-only flag) lands with 11′.
+- **Cold copy-in** is measured as the first attempt after boot in the P-C reboot test.
+- **The driver's wait loop** now polls each attempt's own `status.json` (§32).
+
+**Next:**
+- **Waiting on Rod:** runbook 3 (`A-zeo done`) and approval of #9 at `c1d92d27`.
+- **Waiting on the elders:** the `-rod` half (§33.2) and `zeoconnect`'s three needs (§33.4).
+- **Needing no approval:** PR 11′, which is built and filed but held at review under r9 §1.3.
