@@ -1,0 +1,17 @@
+hook: .git/hooks/pre-push (committed v1)
+repo: /Users/rodbot/code/zeroemployeeorg/sovereign-agent
+branch: master/book-colab-llm-20260922
+head: 579992ae5d816bb6e6531f6baf3d23be23ded146
+ssh keepalive: 30s interval, 40 max
+started: 2026-09-22T17:50:33Z
+-----
+zeo pre-push: full gate (make verify) before push.
+uv run --python 3.14 ruff format --check src tests scripts book
+592 files already formatted
+uv run --python 3.14 ruff check src tests scripts book
+All checks passed!
+uv run --python 3.14 mypy src/sovereign_agent
+Success: no issues found in 48 source files
+uv run --python 3.14 python -m pytest -q
+........................................................................ [ 10%]
+.....................................................make: *** [test] Error 143
