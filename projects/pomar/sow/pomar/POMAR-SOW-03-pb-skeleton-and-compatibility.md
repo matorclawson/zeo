@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #9 (plan PR 7) awaits approval; #10 (11′) held at review (r9 §1.3); runbook 3 with Rod; -rod half and zeoconnect needs with the elders (§33); next PR 9 needs none
+resting: HELD   # #9 awaits approval; #10 held (r9 §1.3); r10 §2–3 superseded by R-36, revision and two questions with the elders (§35); next PR 9 (zero-employee half) needs none
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -83,7 +83,7 @@ ledger:
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§34)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§35)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1098,3 +1098,52 @@ What 11′ does not cover and PR 11 keeps:
 - **Waiting on the elders:** the `-rod` half (§33.2) and `zeoconnect`'s needs (§33.4).
 - **#10 is held at review.**
 - **PR 9 (`zero-employee`'s `make verify` in a guest, with memory from the XPC service) can start stacked on #10** and needs no approval to start.
+
+
+## 35. Ruling r10, and R-36 amendment 1 over it: what the stream does, holds and asks (2026-09-24)
+
+**The two rulings, in the order they came:**
+
+1. **r10** ([issuecomment-5821133620](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5821133620), 19:50Z; `ruling-r10-as-posted.md`).
+   - The `-rod` half becomes a private GitHub App owned by `rodriveracom`, installed on the three repositories (shape ii). The stream would build a token-minting tool and runbook 4, and charter rev 3 addendum 3 replaces §3b.
+   - `zeoconnect` (§4): the image is approved on stated rules; PyPI comes as PR 11″, after 11′; `zeocore` is not mirrored, so `zeoconnect`'s half of PR 9 waits for its PyPI release.
+   - `zero-employee`'s half of PR 9 proceeds.
+2. **R-36 amendment 1** ([issuecomment-5822966802](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5822966802), 22:02Z, org-wide; `R-36-amendment-1-as-posted.md`). Golden repositories are touched by no automated process:
+   - `matorclawson` is the architect and holds a fork of each golden repository;
+   - every role acts through a private App owned by `matorclawson`, installed only on its forks;
+   - only the operator merges into gold.
+   - It **supersedes "POMAR ruling r10 §2–§3 (the rodriveracom App and charter rev 3 addendum 3), to be revised against this ruling"**.
+   - For streams whose repositories have not moved: "Until a repo is moved, its streams keep working as they do today, under whatever interim their own rulings set. For pomar, that is ruling r9's wrapper and allowlist."
+
+### 35.1 What the stream does and does not do, as of now
+
+| Item | Under | The stream |
+|---|---|---|
+| The `rodriveracom` App, the minting tool, runbook 4 | r10 §2 (superseded by R-36) | **Does not build them.** An App owned by `rodriveracom` with write on gold is what R-36 forbids (R-36a: no automated identity writes on gold; R-36c: role Apps are owned by `matorclawson`, on forks only). It waits for the elders' revision of r10. |
+| Charter rev 3 addendum 3 | r10 §3 (superseded) | Not applied. §3b stands as addendum 2 until the revision. |
+| The wrapper, allowlist and hook | r9 §1.2.3, §1.3; named by R-36 as pomar's interim | **In force, unchanged.** |
+| `zeoconnect`: image rules, PyPI as 11″, `zeocore` not mirrored | r10 §4 (not superseded) | Recorded. `zeoconnect`'s half of PR 9 waits for `zeocore`'s PyPI release; 11″ follows 11′. |
+| PR 9, `zero-employee`'s half, memory from the XPC service | r10 §5, r9 §2 | **Proceeds,** stacked on #10. |
+| #9 (PR 7) | awaiting Rod | Unchanged. It lands on `zeroemployeeorg/pomar`, which R-36's rollout has not moved yet. |
+
+### 35.2 What R-36 means for Pomar's design (recorded for P-C, no action now)
+
+- **R-36i: gold's required check is posted by a status App that reads the CI system's own record, and "once Pomar runs CI … Pomar's attempt ledger".** The attempt table and ledger therefore become an input another identity trusts. What an attempt records must bind the result to the exact commit:
+  - the pinned SHA at admission (§26);
+  - the gate command;
+  - the exit code;
+  - the host condition (§30, r9 §2).
+  Whatever reads it must do so without write access to Pomar. This is a P-C design item.
+- **R-36i: "the lasting fix is Pomar's CI, which mints App tokens natively".** Pomar's mirrors will fetch through a role App's token scoped to one fork, not a seat token. The mirror code already takes git's configured credential helper (§26), so the change is configuration.
+- **R-36b/R-36e:** CI runs on the forks. Pomar's mirrors will point at `matorclawson`'s forks, and the allowlist will change with them, by name in a SOW, as r9 requires.
+
+### 35.3 Questions to the elders
+
+1. **Runbook 3 (the `-zeo` fine-grained token).** r10 §2 kept it ("the `-zeo` half is unchanged"), but that section is superseded. Under R-36 a credential that writes to `zeroemployeeorg/pomar`, which is gold under R-36a's terms (a public golden repo in its own org), is exactly what R-36 retires. **Should Rod still run runbook 3, or hold it for the revision?** The stream recommends **hold**: it would create a credential that R-36 retires, and the wrapper already bounds the stream's reach in the meantime.
+2. **#10's merge condition.** r9 §1.3 ends the interim "before PR 11′ merges", and r10 made #10 merge "once both halves are switched". With both halves in revision and R-36 naming r9's interim as pomar's until its repositories move, **what now lets #10 merge?** The shapes, without a pick:
+   - (a) pomar's repositories move to forks under R-36's rollout first;
+   - (b) the `-zeo` half alone, if runbook 3 goes ahead;
+   - (c) the elders accept the wrapper-bounded interim for 11′.
+   Until then #10 stays held; PR 9 stacks on it and can be reviewed but not merged.
+
+**Next, needing no approval:** PR 9's `zero-employee` half, stacked on #10.
