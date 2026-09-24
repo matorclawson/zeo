@@ -1,0 +1,25 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && git rev-parse HEAD && grep -n "kind = 'cue'\|cueKind === 'section'\|sections\[i + 1\]" scripts/cuts.mjs && sed -n '/## Timing/,/## How the class/p' CLASS-ITAM-2026-09-24.md && grep -n 'CUT = new Set\|YOUR TURN · 3 MIN\|duration: .1:00.,' scripts/authoring/vector-db-class.mjs | head -8
+# at 2026-09-24T05:15:35Z on Mac-mini
+
+99f770c13a5c39da1ecb1f0eaeb685cd1054740e
+23:const session = db.prepare(`SELECT s.id, s.live_at AS liveAt, COUNT(e.id) AS n FROM sessions s JOIN events e ON e.session = s.id AND e.kind = 'cue' WHERE s.episode = ? GROUP BY s.id ORDER BY n DESC, s.started_at DESC LIMIT 1`).get(id) || die('no session with cue events for ' + id);
+24:const events = db.prepare(`SELECT at, kind, cue_id AS cueId, cue_kind AS cueKind, text FROM events WHERE session = ? AND kind = 'cue' ORDER BY at, id`).all(session.id);
+36:const sections = events.filter(e => e.cueKind === 'section');
+41:  const next = sections[i + 1] ? rel(sections[i + 1].at) - lead : outro ? rel(outro.at) + 8 : null;
+## Timing
+
+- **76 planned minutes** on timed cards; untimed: intro, subscribe, community, outro.
+**The break floats.** The class always has a 10-minute break, at a point nobody can predict. There is no break card and no break position: press ☕ BREAK 10 in the Director wherever it falls, and ■ RESUME when you are back. Every card's label starts with its part (“PART 2 · …”), so the screen alone says where the class is when you resume. The prompter's drift reads about +10:00 after the break; that is expected.
+- **Content fits 80 minutes:** 76 planned minutes on timed cards, plus about a minute of untimed cards.
+- **If you run long:** more than +3:00 entering Part 3 → give each remaining “your turn” 2 minutes instead of 3.
+- **The recording:** `make cuts` cuts by section cards and ignores the break marker (`scripts/cuts.mjs:24`, `:36-41`), so the part in which you take the break will contain those 10 minutes. Trim them from that one file.
+
+## How the class reads with the sound off
+44:const CUT = new Set(['order', 'by-hand-rest']);   // elders' ruling on ZBS-SOW-06 §2: illustration before derivation
+76:card('question', { kind: 'question', label: 'THE QUESTION', title: 'A customer asks for “a vegan treat”. Which of Lucy’s notes answer it?', duration: '1:00',
+216:  kind: 'code', mode: 'wide', lang: 'python', file, label: 'YOUR TURN · 3 MIN', title, duration: '3:00', steps, notes,
+231:card('mango-answer', { kind: 'simulation', mode: 'wide', label: 'CHECK YOUR ANSWER', title: 'mango points with vegan, away from invoice', duration: '1:00',
+318:card('loss', { kind: 'stat', label: 'THE LOSS FELL', title: 'How wrong the vectors are, before and after training', duration: '1:00',
+455:card('your-turn-3', { kind: 'simulation', mode: 'wide', label: 'YOUR TURN · 3 MIN · PAPER', title: `Your turn: pool “${H.query}” by hand`, duration: '3:00',
+495:card('real-encoder', { kind: 'compare', mode: 'wide', label: 'HAND VS TRAINED MODEL', title: 'What a real sentence model does differently', duration: '1:00',
+529:card('crowded', { kind: 'simulation', mode: 'wide', label: 'PROPOSED · KEEP OR CUT', title: 'Two numbers per word crowd everything together', duration: '1:00',
