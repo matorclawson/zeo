@@ -28,7 +28,7 @@ ledger:
   - claim: r30-amendment-3-saved
     state: FINDING
     commit: 31e70db7
-    check: "evidence/zeo-rt/ZEO-RT-SOW-20/R-30-amendment-3-as-received.md sha256 d0a1122b8104918440235d9bf4cea7bc34d495140efb8cf8836abf513d31370a, the elders' value"
+    check: "evidence/zeo-rt/ZEO-RT-SOW-20/R-30-amendment-3-as-received.txt sha256 d0a1122b8104918440235d9bf4cea7bc34d495140efb8cf8836abf513d31370a, the elders' value"
   - claim: org-queue-blocked-on-ci-zeo-org
     state: FINDING
     commit: 31e70db7

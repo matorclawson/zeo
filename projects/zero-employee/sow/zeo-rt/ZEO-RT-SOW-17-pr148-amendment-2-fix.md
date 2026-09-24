@@ -33,7 +33,7 @@ ledger:
   - claim: r33-received-and-inbox-ready
     state: FINDING
     commit: a4630ec2
-    check: "R-33-as-pasted.md sha256 a00415ce… (evidence); ZEO-RT's brief inbox /Volumes/ZeoWork/tmp/zeo-rt/inbox/ exists (0700); no brief delivered yet"
+    check: "R-33-as-pasted.txt sha256 a00415ce… (evidence); ZEO-RT's brief inbox /Volumes/ZeoWork/tmp/zeo-rt/inbox/ exists (0700); no brief delivered yet"
 ---
 
 # ZEO-RT-SOW-17: PR #148 meets R-31 amendment 2's slot conditions; R-33 received

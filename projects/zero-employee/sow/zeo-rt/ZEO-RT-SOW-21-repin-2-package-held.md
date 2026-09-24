@@ -28,7 +28,7 @@ ledger:
   - claim: r31-amendment-5-saved
     state: FINDING
     commit: 61df0d68
-    check: "evidence/zeo-rt/ZEO-RT-SOW-21/R-31-amendment-5-as-received.md sha256 2ae9950d612f92ec9868f79ba22041b8117784613b6f03ca9dfe8d907a2703b5 (#729 comment 5803300862 body, byte for byte)"
+    check: "evidence/zeo-rt/ZEO-RT-SOW-21/R-31-amendment-5-as-received.txt sha256 2ae9950d612f92ec9868f79ba22041b8117784613b6f03ca9dfe8d907a2703b5 (#729 comment 5803300862 body, byte for byte)"
   - claim: zeo-ledger-told-org-merges-wait-for-repin-2
     state: SHIPPED
     commit: 61df0d68

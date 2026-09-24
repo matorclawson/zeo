@@ -28,7 +28,7 @@ ledger:
   - claim: r34-saved
     state: FINDING
     commit: 7b49153b
-    check: "evidence/zeo-rt/ZEO-RT-SOW-26/R-34-as-received.md sha256 083fc0e7c85a7ec93d3e5c1941591d0dc2e12a5de1b609a5ac45ee5690506bf2"
+    check: "evidence/zeo-rt/ZEO-RT-SOW-26/R-34-as-received.txt sha256 083fc0e7c85a7ec93d3e5c1941591d0dc2e12a5de1b609a5ac45ee5690506bf2"
   - claim: job-peaks-measured
     state: FINDING
     commit: 7b49153b
