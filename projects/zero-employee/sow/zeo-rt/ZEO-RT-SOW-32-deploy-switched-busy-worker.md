@@ -23,7 +23,7 @@ issue_first: true
 next_three_acts:
   - "operator: cancel org Woodpecker pipeline 140 (#152's ci/zeo/runtime, stuck 'running' on agent 4, whose agent the deploy stopped); and touch /Users/rodbot/.local/share/zeo/self-deploy-20260923/state/FREEZE so deploy-watch does not retry c5f539ee into the same race"
   - "ZEO-RT: zeo ci worker reconcile for the org worker once 140 is no longer active; confirm ENABLED and #152/#153 CI running"
-  - "ZEO-RT: a zero-employee PR so a worker is drained before the engine switches it (finding below); the freeze comes off once that is deployed"
+  - "operator: approve #154 (drain before switch) once its ci/zeo/runtime is green (needs the org worker back); then the #151-style rollout: freeze, merge, ZEO-RT builds and stages, operator runs the deploy-watch re-pin"
 ledger:
   - claim: deploy-watch-repinned-fix-live
     state: SHIPPED
@@ -119,3 +119,12 @@ Then ZEO-RT runs the reconcile and confirms the org worker is ENABLED.
 - **The ruling-collision on `records/zeo-rt` is fixed** (`ea179a20`). ZEO-LEDGER can integrate
   the branch again.
 - **A flaky test is recorded:** `internal/service` `TestRecoveryCanonicalCheckpointThroughAuthenticatedRuntimeSocket`.
+
+## Update, 13:25Z
+
+- **The rollback came up blocked** (13:08:49Z, `rollback_unhealthy`, failure 1). The retry at 13:13:50Z is switching the org worker again. No freeze was set, but a blocked worker admits no work, so nothing more can be cut off. It will stop `c5f539ee`.
+- **The drain fix is #154** (`24f70734`).
+  - zeoci PASSED on the rerun: `729946b6…`, log `8cafce83…`, `make verify GREEN`.
+  - The first attempt failed in setup, when the module proxy could not serve `modernc.org/sqlite`.
+  - The job is retired (receipt `71dd2cf5…`) and the branch was published.
+  - Its `ci/zeo/runtime` needs the org worker, which needs pipeline 140 cancelled.
