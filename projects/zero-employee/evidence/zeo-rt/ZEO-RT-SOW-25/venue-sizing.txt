@@ -1,0 +1,45 @@
+# DuckTyper venue volume sizing, 2026-09-24T02:11:57Z
+
+rule: external_storage.go:22-25 (twenty-percent floor plus admitted growth reserves), :50-59
+Filesystem   1024-blocks     Used Available Capacity iused      ifree %iused  Mounted on
+/dev/disk6s1   134012888 30160740 103727876    23%     149 1037278760    0%   /Volumes/ZeoCI20260914
+{"colima_home":"/Volumes/ZeoCI20260914/runtime-ci/colima","mount_point":"/Volumes/ZeoCI20260914","volume_uuid":"0CACC66A-796E-415E-9DA4-96EABE85136E","reserved_bytes":77309411328,"parent_mount_point":"/Volumes/AIPEMedia1","parent_volume_uuid":"8A5FA18C-96EE-3D0E-85CB-26CEF0389E85","parent_reserved_bytes":137438953472}
+
+2.7G	/Volumes/ZeoCI20260914/runtime-ci/archives
+ 26G	/Volumes/ZeoCI20260914/runtime-ci/colima
+8.8M	/Volumes/ZeoCI20260914/runtime-ci/governance-image-20260914-v1
+8.8M	/Volumes/ZeoCI20260914/runtime-ci/implementation-52acd7e-v1.bundle
+8.8M	/Volumes/ZeoCI20260914/runtime-ci/implementation-9943327-v1.bundle
+8.8M	/Volumes/ZeoCI20260914/runtime-ci/implementation-9a46af3-v1.bundle
+8.8M	/Volumes/ZeoCI20260914/runtime-ci/implementation-base-bbed09f-v1.bundle
+ 17M	/Volumes/ZeoCI20260914/runtime-ci/implementation-overlay-v1.tar
+179M	/Volumes/ZeoCI20260914/runtime-ci/org-server-runtime-20260914-v2
+289M	/Volumes/ZeoCI20260914/runtime-ci/toolchain-ba9cbfa-v1.tar
+ 31M	/Volumes/ZeoCI20260914/runtime-ci/woodpecker-3.18.1
+
+NAME                      STATUS     SSH                VMTYPE    ARCH       CPUS    MEMORY    DISK    DIR
+colima-wp-control         Running    127.0.0.1:58903    vz        aarch64    1       2GiB      8GiB    /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-control
+colima-wp-linux-canary    Running    127.0.0.1:59510    vz        aarch64    2       4GiB      8GiB    /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-linux-canary
+   17224 -rw-------@ 1 rodbot  staff   8589934592 Sep 24 02:47 /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/_disks/colima-wp-control/datadisk
+43120472 -rw-------@ 1 rodbot  staff  42949672960 Sep 24 03:09 /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/_disks/colima-wp-linux-canary/datadisk
+
+observations since the reconcile:
+1790213760631030000-ENABLED.json {"state":"ENABLED","at":"2026-09-24T01:36:00.63103Z"} 
+1790214091770357000-BLOCKED.json {"state":"BLOCKED","reason":"ci.storage_capacity_refused
+ci.worker_guest_execution_unresolved","at":"2026-09-24T01:41:31.770357Z"} 
+1790214392345266000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-24T01:46:32.345266Z"} 
+1790214692829526000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-24T01:51:32.829526Z"} 
+1790214993312907000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-24T01:56:33.312907Z"} 
+1790215293786570000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-24T02:01:33.78657Z"} 
+1790215594265393000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-24T02:06:34.265393Z"} 
+1790215894756665000-BLOCKED.json {"state":"BLOCKED","reason":"ci.worker_prior_execution_requires_reconciliation","at":"2026-09-24T02:11:34.756665Z"} 
+
+zeo-ci at=2026-09-24T01:35:55Z phase=worker.reserve outcome=ok duration=0.418s
+zeo-ci at=2026-09-24T01:35:55Z phase=worker.claim outcome=ok duration=0.060s
+zeo-ci at=2026-09-24T01:36:00Z phase=worker.enable outcome=ok duration=0.642s
+
+both workers' policies name the control VM's ssh config on this volume:
+/Users/rodbot/.local/share/zeo/org-runtime-worker-20260920/local-ci/workers/org-runtime-worker-20260920-v3/policy.json:"/Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-control/ssh.config"
+/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-runtime-v1/local-ci/workers/ducktyper-worker-20260919-v2/policy.json:"/Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-control/ssh.config"
+
+#196 ci/woodpecker/pr/ducktyper pending 2026-09-24T01:36:02Z https://mac-mini.tail29b7b0.ts.net:8443/repos/21/pipeline/123/1
