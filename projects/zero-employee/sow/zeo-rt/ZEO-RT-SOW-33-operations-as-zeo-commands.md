@@ -23,12 +23,12 @@ last_head_sow_repo: 3ed66dfd
 last_head_work_repo: 38d937d7
 issue_first: true
 next_three_acts:
-  - "operator: approve #157 on 38d937d7; ZEO-RT merges it once ci/zeo/runtime is green (org CI is back)"
-  - "self-deploy installs it (draining workers); operator runs zeo ci deploy repin --plist <deploy-watch plist> --kind watch to bring deploy-watch up to date: the first command, not a script"
-  - "ZEO-RT: zeo release cut (0.13.0, 223 fragments) as a release PR; after merge, zeo release tag v0.13.0"
+  - "operator: approve #158 (Release 0.13.0) on 42e77b39; ZEO-RT merges it once green"
+  - "ZEO-RT (automatic): zeo release tag v0.13.0 on the merge; deploy-watch deploys it to the six jobs with drains, recording 0.13.0+<revision>"
+  - "ZEO-RT: bring deploy-watch to the release with zeo ci deploy repin --kind watch, run as a one-shot gui-domain job (no operator act)"
 ledger:
   - claim: ops-commands-pr
-    state: PROGRESS
+    state: SHIPPED
     commit: zero-employee@38d937d7
     check: "evidence/zeo-rt/ZEO-RT-SOW-33/pr157-38d937d7/: zeoci c0100d01… PASSED 18:57:38Z-19:10:20Z, log e995077f…, make verify GREEN; retired bfcb1b87…; published; https://github.com/rodriveracom/zero-employee/pull/157. Live read-only preflight of zeo ci deploy repin for deploy-watch and the org worker against 05bb71f5: all checks pass but the Aqua session"
   - claim: release-machinery-survey
@@ -59,3 +59,14 @@ ledger:
 1. #157 through normal org CI. The operator approves it, and it self-deploys, draining workers.
 2. deploy-watch is brought up to date with `zeo ci deploy repin --plist … --kind watch`. That is the first use of the command instead of a script.
 3. `zeo release cut` produces the 0.13.0 release PR (223 fragments since 0.12.0). After merge, `zeo release tag` tags `v0.13.0`. `runtimepublication` can publish it as an immutable GitHub release when the operator wants that.
+
+## Update, 20:20Z: #157 merged; release 0.13.0 is #158
+
+- **The operator merged #157** at 19:49:09Z (`a58ecde9`), and main's CI passed.
+- **Neither #156 nor #157 self-deploys.** Both were merged past failing checks, so by design they are not deployable.
+- **#158, "Release 0.13.0", cut with `zeo release cut`:**
+  - 225 fragments become 208 CHANGELOG entries, with the fragments moved to `.release/released/0.13.0/`.
+  - It includes a small fix: fragment summaries are read cleanly whatever their shape.
+  - zeoci PASSED: `90760668…`, log `2f2ea47b…`, `make verify GREEN`.
+- **Merged normally, it is the first deployable merge containing #156 and #157.** deploy-watch installs everything to the six jobs, draining each worker, as 0.13.0. A background chain merges it once approved and green, runs `zeo release tag --version 0.13.0`, and follows the deploy.
+- **ZEO-RT now does operator-side acts itself where it can.** #737's re-request ran as a one-shot gui-domain job, with no operator act.
