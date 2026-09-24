@@ -605,3 +605,20 @@ Ad-hoc signed, virtualization entitlement only, as non-admin. **Host-mode and sh
 `container system start` documents `--app-root` and `--log-root`, so the instrument's data **can** live under the data root, and r1 §2.4's recorded-exception path is not needed. Doing that properly means the venue must ledger the instrument directory before it exists, and `pomar` has no command for that yet. That is a small code change and lands in plan PR 10, which uses the `container` CLI for the #2062 baseline anyway. It is also where the daemon question gets a free data point: `container` registers its own launchd services, and `rodbot` has no GUI domain.
 
 **Resting:** `READY-FOR-PLAN-PR6`. The P-C prerequisites now outstanding are the VZ-from-daemon test (a runbook, prepared when P-C opens), the reboot test on 27 with the daemon, and the token ruling (§20).
+
+
+## 24. R-34 (CI capacity is per job and ephemeral): the steward's answer, and the reordered P-B plan (2026-09-24)
+
+**Source:** R-34 was delivered by the operator in the session on 2026-09-24. It is not yet landed, so it is cited by title: "CI capacity is per job and ephemeral: no standing reserves, no growing VM disks". Its R-34a is binding on Pomar. **The answer** is [issuecomment-5806367640](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5806367640).
+
+**Fit:** the CI job class is already Pomar's first class (charter §1, R-32f). R-34a matches r3 and §3a in principle. Five things move:
+
+1. **A clone per job (R-34a.1).** Today each attempt unpacks a full 2 GiB ext4 rootfs (133 s). **PR 8 is promoted and redefined:** a base rootfs per image digest, as a budgeted cache, plus an APFS `clonefile` per attempt, destroyed with it.
+2. **Budgeted caches with oldest-first eviction (R-34a.3)** are pulled forward from P-C into P-B.
+3. **Claim-time admission by measured peak plus 10 GiB, and CPU/memory slots (R-34a.5)**, go in a new PR A. The 85% floor (R-32d.2) stays only where the data root is on a shared disk, as on the MacBook's internal disk. It is off on a dedicated CI volume.
+4. **Never refused mid-run (R-34a.6).** Pomar never refuses a running attempt today. What happens when the host volume fills under a clone (a guest I/O error, or a VZ pause) is tested in §3a.3, with the named reason `host-disk-full`.
+5. **Per-job peaks** are measured in PR 9 (`zero-employee`, then `zeoconnect`). The capacity plan then states concurrent jobs = min(CPU slots, memory slots, free ÷ (peak + 10 GiB)) with measured numbers. **Whether 10 or more jobs fit on the MacBook's 48 GB depends on the measured memory peak.** It is stated as measured, not estimated.
+
+**The new P-B order:** 6 (mirror; a throwaway source clone per job) → **8′** (APFS clone per attempt) → **A** (admission, slots, cache budgets) → 7 (vsock copy-in) → 9 (the jobs, measuring peaks) → 10 → 11 (the Go module proxy as a budgeted cache).
+
+**Open question, to Rod:** where the ZeoWork 2 TB SSD is. R-34a puts the pool there. Pomar may run only on the MacBook (R-32d), and nothing on matormini (R-32d.6). If ZeoWork can attach to the MacBook, it becomes the data root, a dedicated volume with no floor, via one runbook. If it stays on matormini, Pomar's production pool there needs a new ruling, and the gates re-run there (charter §2.1).
