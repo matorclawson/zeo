@@ -1,0 +1,20 @@
+# Swift Testing macro-plugin experiments, CLT 27.2 / Swift 6.4, 2026-09-24T02:49:43Z
+A: clean; swift build --product pomar-host: exit 64
+A: then swift test: exit 64 macro-errors=0
+B: clean; swift build --build-tests: exit 64
+B: then swift test: exit 64 macro-errors=0
+B: then swift build --product pomar-host: exit 64
+B: then swift test again: exit 64 macro-errors=0
+
+# redo with literal flags (the run above passed $P unsplit under zsh: every exit 64 was a usage error), 2026-09-24T02:49:58Z
+A: clean; swift build --product pomar-host: exit 0
+A: then swift test: exit 0 macro-errors=0
+B: clean; swift build --build-tests: exit 0
+B: then swift test: exit 0 macro-errors=0
+B: then swift build --product pomar-host: exit 0
+B: then swift test again: exit 1 macro-errors=16
+
+# C: 'swift build --build-tests' then 'swift test --skip-build', three times in a row, starting from B's broken state, 2026-09-24T02:56:23Z
+C run 1: build-tests exit 1 (macro-errors=4); test --skip-build exit 0 (macro-errors=0)
+C run 2: build-tests exit 0 (macro-errors=0); test --skip-build exit 0 (macro-errors=0)
+C run 3: build-tests exit 0 (macro-errors=0); test --skip-build exit 0 (macro-errors=0)

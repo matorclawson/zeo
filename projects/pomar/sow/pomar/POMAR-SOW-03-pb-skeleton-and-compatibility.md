@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: READY-FOR-PLAN-PR6   # #5 merged 2026-09-23; next work needs no approval
+resting: HELD   # #6 (plan PR 6) awaits approval; HELD on approval capacity, R-32c; next PR 8′ needs none
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
@@ -57,7 +57,11 @@ ledger:
     state: MERGED
     commit: "head 1e47cd743f60e22cd1c5fe230b3604aa33a0c11b; merge 6fa4432ae880e55e28a3f4439f7f2742f8776aa7"
     check: "zeroemployeeorg/pomar#5; pr4-make-verify-1e47cd743f60.log GREEN; pr4-g2-shapes.log (six live shapes); pr4-manager-run1..4.log; pr4-manager-events.jsonl"
-  - claim: "plan PRs 6, 7, 8, 9, 10, 11"
+  - claim: "plan PR 6 (GitHub #6): source mirrors pinned at admission; entitlement self-check; stable Swift test builds"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: 8a81d54d409bbf8129a61f39bb35b7128ada18cf
+    check: "zeroemployeeorg/pomar#6; pr6-make-verify-8a81d54d409b-run{1,2,3}.log GREEN; pr6-mirror-live, pr6-source-attempt, pr6-entitlement-controls"
+  - claim: "plan PRs 8′, A, 7, 9, 10, 11 (R-34 order)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
@@ -652,3 +656,59 @@ Ad-hoc signed, virtualization entitlement only, as non-admin. **Host-mode and sh
   - Charter rev 3 waits only for the ZeoWork answer.
 
 **Resting:** `READY-FOR-PLAN-PR6`. PR 6 now also carries the entitlement self-check.
+
+
+## 26. ZeoWork answered; plan PR 6 (source mirrors and entitlement check) — [zeroemployeeorg/pomar#6](https://github.com/zeroemployeeorg/pomar/pull/6) (2026-09-24)
+
+### 26.1 ZeoWork
+
+**Rod, in the session:** "zeowork is a drive of matormini, the mbp has almost 1tb of space".
+- The prototype pool stays on the MacBook's **internal disk**: 926 GiB total, **≈369 GiB free**, 61–62% used.
+- Because that disk is shared with macOS and the operator's data, **the 85% floor stays on** (R-32d.2), alongside R-34's per-job peak plus 10 GiB.
+- A production pool on ZeoWork would sit on matormini, so it **needs the new ruling R-32d requires, at cutover**, with the gates re-run there (charter §2.1).
+- The elders said charter rev 3 waited only for this answer.
+
+### 26.2 What #6 adds (branch `pb-06-source-mirror` @ `8a81d54d`, 3 commits)
+
+1. **`internal/mirror`** and **`pomar mirror sync|resolve`**:
+   - bare mirrors under `mirrors/` (new venue structure), each ledgered as a `cache` before it exists;
+   - fetching uses git's configured credential helper (`gh auth git-credential`, invoked by git, never by the stream), so guests never see a remote or a credential;
+   - a failed first clone is torn down.
+2. **Pinned at admission:** `attempt start -mirror -ref` resolves the ref to a full SHA **before anything is created**. It writes `source.tar` (a `git archive` of that commit) and `source.json` into the attempt record, and the table entry carries `source.sha`. This is the foundation for §3a.2 supersession.
+3. **Entitlement self-check** (the elders' ruling §1):
+   - Go `internal/sign`: `codesign` readback before `smoke boot` and before a helper spawn, refusing before anything is created;
+   - Swift `Entitlement.hasVirtualization()` (`SecTaskCopyValueForEntitlement`) in the helper and `boot-smoke`; the vmnet probe self-reports.
+4. **A Start-path leak fixed while there:** a failure after the attempt record was created used to leave the record open with no table entry. Every failure now tears down what `Start` made.
+5. **Swift test stability** (2 commits): see §26.4.
+
+### 26.3 Evidence
+
+| What | Result | File |
+|---|---|---|
+| unsigned binary: Go-side refusal | `smoke boot` refused with `sign: binary lacks the … entitlement`; **0 ledger lines** for the attempt; 0 unaccounted | `pr6-entitlement-controls-ffa19ef6e483.log` |
+| unsigned binary: Swift-side refusal | `boot-smoke` fails with `missing-entitlement …` **before touching the store**; probe says `UNENTITLED` (status 1002) | same |
+| mirrors, live | `rodriveracom/zero-employee` synced in 5.2 s (13 MB) and `rodriveracom/zeoconnect` in 2.0 s (1.4 MB); `main` resolves to **exactly** the SHA the forge reports (`25967602…`, `4fccfc9b…`) | `pr6-mirror-live-8a81d54d409b.log` |
+| pinned attempt, live | `s1` pinned to `259676026202e032be12652eff79badb9d1ff7f7`; record holds `source.json` and a 21 MB `source.tar` (2,456 entries); guest printed `pinned-attempt-ok`; exited; removed; **0 unaccounted**; no VM process | `pr6-source-attempt-8a81d54d409b.log`, `pr6-manager-run.log` |
+| refusals, live | an unknown ref and an unsynced mirror are refused with **nothing created** | same |
+| `make verify` | **GREEN ×3 in a row** at `8a81d54d` (run 1 after `swift package clean`); hygiene 41 files, 0 findings | `pr6-make-verify-8a81d54d409b-run{1,2,3}.log` |
+
+### 26.4 A build flake found and fixed: Swift Testing macro plugin "not found" (CLT 27.2)
+
+- **The failure:** at `ffa19ef6`, `make verify` failed in `swift test` with `plugin for module 'TestingMacros' not found` (`pr6-make-verify-ffa19ef6e483.log`). This is the same family as §23.2's "run 1".
+- **Controlled runs** (`pr6-swift-test-plugin-experiments.log`):
+  - from clean, `swift build --product`, then `swift test`: passes;
+  - `--build-tests`, then `test`, **then `build --product`, then `test`: fails** (16 errors);
+  - changing the flag set between builds fails the same way.
+- **The fix:**
+  - `make verify` builds everything once (`swift build --build-tests`), tests with `--skip-build`, and signs last;
+  - the Testing search-path flags (workaround 1) are removed, being obsolete on 27.2 (§23.2) and one of the flag switches.
+- **Result:** three consecutive GREEN runs.
+- **One experiment run was invalid and is recorded as such:** the first A/B attempt exited 64 on every command, because zsh does not split `$P`. Nothing ran.
+
+### 26.5 Harness slips, recorded
+
+- **Stopping the manager:** `pgrep -f "pomar manager -root"` again matched the launching shell as well as the manager. `kill` rejected the two-pid string, **so nothing was signalled**. The manager was then stopped by exact binary path, and exited cleanly (exit 0). The memory rule (exact-path patterns) was not followed here, and is re-affirmed.
+
+**Approval:** **#6 at `8a81d54d`**, filed; R-32c: the elders last counted three streams waiting on Rod, so it is **HELD** on approval capacity.
+
+**Next without approval:** **PR 8′** (base rootfs per image digest plus an APFS clone per attempt). It stacks on #6, because the attempt record path is shared.
