@@ -45,6 +45,10 @@ ledger:
     state: FINDING
     commit: zero-employee@25967602
     check: "DuckTyper server candidates #196 (pipeline 123) and main (pipeline 122) are BLOCKED with ci.server_execution_killed; they need new pipelines. DuckTyper has asked the operator to authorize the restart writes"
+  - claim: grants-reconciled
+    state: FINDING
+    commit: zero-employee@25967602
+    check: "evidence/zeo-rt/ZEO-RT-SOW-28/grants-reconciled.txt: six grant records on disk, one per deploy job, each with the pinned requirement and the slot's current sha256 (5a9413d2…). deploy-watch's first pass recorded them (grant.recorded events 03:49:58Z-03:50:02Z); the script's later record-grants printed recorded:null (none new in that call), without_grant:null (none missing). The engine's record-grants rerun at the operator's request reports without_grant:null. Corrects the table row below, which implied the script recorded them"
 ---
 
 # ZEO-RT-SOW-28: re-pin 2 is live. The last manual re-pin, exit 0
@@ -89,3 +93,17 @@ The operator ran `repin-2-v5.sh` at matormini's screen at 03:13:09Z. It ended at
 - `reconcile.txt`;
 - `after-repin-2.txt`: jobs, plists, slots, signature, retired labels, grants, marker, venue
   owners, #733's check, DuckTyper's candidates, and the capacity watch.
+
+## Correction: who recorded the grants (appended on the operator's question)
+
+The table above says "written; 6 of 6 recorded", which implied that the script recorded the
+grants. **It did not.** The run log's result line reads
+`grants {"recorded":null,"without_grant":null}`:
+- `recorded` lists records made *in that call*;
+- `without_grant` lists jobs still lacking one.
+
+The six records on disk were made about 35 seconds earlier by **deploy-watch's first pass**
+(`grant.recorded` events 03:49:58Z–03:50:02Z), which runs `RecordGrants` before anything else.
+Each record carries the pinned requirement and its slot's current bytes (`5a9413d2…`). Rerun now,
+the engine's `zeo ci deploy record-grants` reports `without_grant: null`. So no slot waits on a
+grant, and the storage PR's self-deploy will not stop on one. Evidence: `grants-reconciled.txt`.
