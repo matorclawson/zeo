@@ -1,0 +1,47 @@
+Note: switching to '8d106893db9fee38d4eb54e13cb3a5d78ef6b644'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "8d106893db9fee38d4eb54e13cb3a5d78ef6b644"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main df65a6c714497e45f1b7b7ed8f25824173de0caa
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-image
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19Igp0ZXN0IC16ICIkKGdpdCBzdGF0dXMgLS1wb3JjZWxhaW4pIgptYWtlIHZlcmlmeSBSRUxFQVNFX0JBU0U9NmQ0ZTljMDUzYmQ0MzBmMDcyNWJiZmFiOGQyZmU3NzNmMzA2YjIzYwp0ZXN0IC16ICIkKGdpdCBzdGF0dXMgLS1wb3JjZWxhaW4pIgpta2RpciAtcCBidWlsZC93b29kcGVja2VyLXF1YWxpZmljYXRpb24KQ0dPX0VOQUJMRUQ9MCBHT09TPWRhcndpbiBHT0FSQ0g9YXJtNjQgZ28gYnVpbGQgLXRyaW1wYXRoIC1idWlsZHZjcz10cnVlIC1vIGJ1aWxkL3dvb2RwZWNrZXItcXVhbGlmaWNhdGlvbi96ZW8tZGFyd2luLWFybTY0IC4vY21kL3plbwpDR09fRU5BQkxFRD0wIEdPT1M9bGludXggR09BUkNIPWFybTY0IGdvIGJ1aWxkIC10cmltcGF0aCAtYnVpbGR2Y3M9dHJ1ZSAtbyBidWlsZC93b29kcGVja2VyLXF1YWxpZmljYXRpb24vemVvLWxpbnV4LWFybTY0IC4vY21kL3plbwpDR09fRU5BQkxFRD0wIEdPT1M9bGludXggR09BUkNIPWFybTY0IGdvIGJ1aWxkIC10cmltcGF0aCAtYnVpbGR2Y3M9dHJ1ZSAtbyBidWlsZC93b29kcGVja2VyLXF1YWxpZmljYXRpb24vemVvLWNpLWd1ZXN0IC4vY21kL3plby1jaS1ndWVzdApnbyB2ZXJzaW9uIC1tIGJ1aWxkL3dvb2RwZWNrZXItcXVhbGlmaWNhdGlvbi96ZW8tZGFyd2luLWFybTY0IGJ1aWxkL3dvb2RwZWNrZXItcXVhbGlmaWNhdGlvbi96ZW8tbGludXgtYXJtNjQgYnVpbGQvd29vZHBlY2tlci1xdWFsaWZpY2F0aW9uL3plby1jaS1ndWVzdApzaGEyNTZzdW0gYnVpbGQvd29vZHBlY2tlci1xdWFsaWZpY2F0aW9uLyoKdGVzdCAteiAiJChnaXQgc3RhdHVzIC0tcG9yY2VsYWluKSIK | base64 -d > /tmp/zeo-image/qualify.sh
+[verification:L8:0s] + echo c4c5f3a66b4c8a9a59075c2243e9d3df84b1bc3913e7e8c47739febec602020b /tmp/zeo-image/qualify.sh | sha256sum -c -
+[verification:L9:0s] /tmp/zeo-image/qualify.sh: OK
+[verification:L10:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-image GOCACHE=/tmp/zeo-image/cache GOMODCACHE=/tmp/zeo-image/mod; bash /tmp/zeo-image/qualify.sh'
+[verification:L11:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L12:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L13:1s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L14:2s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L15:2s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L16:2s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L17:2s] go: downloading github.com/google/uuid v1.6.0
+[verification:L18:2s] go: downloading golang.org/x/text v0.14.0
+[verification:L19:13s] go: downloading modernc.org/libc v1.74.4
+[verification:L20:17s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L21:17s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L22:18s] go: downloading modernc.org/memory v1.11.0
+[verification:L23:18s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L24:36s] github.com/zeroemployeeorg/zero-employee/cmd/zeo: go build github.com/zeroemployeeorg/zero-employee/cmd/zeo: copying /tmp/go-build4137076451/b001/exe/a.out to /woodpecker/src/bin/zeo: write /woodpecker/src/bin/zeo: no space left on device
+[verification:L25:36s] make: *** [Makefile:117: build-go] Error 1
+uuid=01M2KZRC2CDRDCDBHKCW3VHCCF: exit code 2
+
+{"level":"fatal","error":"uuid=01M2KZRC2CDRDCDBHKCW3VHCCF: exit code 2","time":"2026-09-16T03:12:34+01:00","message":"error running cli"}

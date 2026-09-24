@@ -1,0 +1,12 @@
+{
+  "_authoring_note": "HAND-AUTHORED, grounded in REAL corpus bytes: tools/seat-registry/fixtures/real-issue182-zem3-relief-zem4-claim.json (already in this repo from C1) contains, inside a real GitHub comment body (id 5492676288, created_at 2026-09-01T10:38:11Z, verbatim), the line '...dtm1 (master/ducktyper, released)...' -- i.e. dtm1 is REAL-CORPUS RELEASED, not a synthetic invention. This observation models probe 20's assertion ('Retired dtm1 poller fixture cannot produce current-seat health') by hand: a retired/released seat's watchdog enrollment would, if its old plist/desired-state lingered on disk (the exact drift probe 28 also covers), still show plist_exists/desired_state_exists=true from before release, but MUST NOT be read as current health. desired_state_exists=true (old artifact lingers) but process_running=false and last_heartbeat_recent=false (the actor is gone, per the real RELEASED status) -- these two facts ALONE (without needing the known_stale_fixture override) are sufficient for doctor() to report degraded=true, which is the point: a retired poller fails health for the ordinary reason (not running, no recent heartbeat), not because of a special-cased name check. known_stale_fixture is additionally set true here to also exercise the override path with dtm1, mirroring probe 32's pairing of dtm1 and sparring-ducktyper-1 as two examples of the same rule.",
+  "plist_exists": true,
+  "service_loaded": false,
+  "process_running": false,
+  "desired_state_exists": true,
+  "last_inbox_scan_ok": false,
+  "last_heartbeat_recent": false,
+  "epoch_in_desired_state": 1,
+  "current_lease_epoch": 2,
+  "known_stale_fixture": true
+}

@@ -1,0 +1,164 @@
+Note: switching to '35ea1afc738f68d8853e15cbd9f052371d45a809'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "35ea1afc738f68d8853e15cbd9f052371d45a809"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + sha256sum /usr/bin/gh /usr/bin/jq
+[verification:L6:0s] b993beaeb63e8295059b6c224a24f91df4fcf4d6254941bfbdc4f5f7c40a0058  /usr/bin/gh
+[verification:L7:0s] 7783b0cb91736bb073d0cdeac6e3e05464abb0a5bddc235d03dd2cabad4aa080  /usr/bin/jq
+[verification:L8:0s] + ldd /usr/bin/jq
+[verification:L9:0s] 	linux-vdso.so.1 (0x0000eefcac916000)
+[verification:L10:0s] 	libjq.so.1 => /lib/aarch64-linux-gnu/libjq.so.1 (0x0000eefcac830000)
+[verification:L11:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000eefcac680000)
+[verification:L12:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000eefcac8d0000)
+[verification:L13:0s] 	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000eefcac5d0000)
+[verification:L14:0s] 	libonig.so.5 => /lib/aarch64-linux-gnu/libonig.so.5 (0x0000eefcac520000)
+[verification:L15:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L16:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L17:0s] + su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod go test -count=1 ./...'
+[verification:L18:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L19:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L20:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L21:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L22:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L23:0s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L24:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L25:0s] go: downloading golang.org/x/text v0.14.0
+[verification:L26:7s] go: downloading modernc.org/libc v1.74.4
+[verification:L27:10s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L28:10s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L29:10s] go: downloading modernc.org/memory v1.11.0
+[verification:L30:10s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L31:23s] # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L32:23s] internal/corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L33:23s] internal/corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L34:29s] FAIL	github.com/zeroemployeeorg/zero-employee/cmd/zeo [build failed]
+[verification:L35:29s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	0.003s
+[verification:L36:29s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+[verification:L37:29s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	[no test files]
+[verification:L38:29s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	[no test files]
+[verification:L39:29s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+[verification:L40:30s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	0.068s
+[verification:L41:30s] --- FAIL: TestCreateIdentityAndCollision (0.00s)
+[verification:L42:30s]     authoring_test.go:52: wrong identity {Path:projects/project/sow/stream/stream-SOW-01-a-useful.md Project:project SOW:stream N:1 Status:FINDING Lifecycle:RECON SchemaRev:17 Checks:[filename matches stream + n YAML parses required fields present canonical Rev 17 no collision zeo lint passes]}
+[verification:L43:30s] --- FAIL: TestMutationPreservesBodyExactly (0.01s)
+[verification:L44:30s]     authoring_test.go:191: lost file permissions
+[verification:L45:30s] --- FAIL: TestGreenfieldIdentityIsExplicitlyUnconfigured (0.01s)
+[verification:L46:30s]     authoring_test.go:607: stat /tmp/TestGreenfieldIdentityIsExplicitlyUnconfigured836840352/001/projects/project/sow/stream/stream-SOW-01-start-here.md: no such file or directory
+[verification:L47:30s] FAIL
+[verification:L48:30s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/authoring	0.147s
+[verification:L49:30s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	0.429s
+[verification:L50:30s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	0.063s
+[verification:L51:30s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	0.007s
+[verification:L52:31s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	0.001s
+[verification:L53:31s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	0.002s
+[verification:L54:31s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	0.005s
+[verification:L55:31s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	0.002s
+[verification:L56:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	4.916s
+[verification:L57:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	0.002s
+[verification:L58:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	0.023s
+[verification:L59:36s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation [build failed]
+[verification:L60:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	1.923s
+[verification:L61:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	0.001s
+[verification:L62:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	0.933s
+[verification:L63:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	0.003s
+[verification:L64:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	2.039s
+[verification:L65:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	0.263s
+[verification:L66:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	0.001s
+[verification:L67:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	0.168s
+[verification:L68:38s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	0.001s
+[verification:L69:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	43.336s
+[verification:L70:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	8.282s
+[verification:L71:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	0.127s
+[verification:L72:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	0.048s
+[verification:L73:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	0.130s
+[verification:L74:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	0.111s
+[verification:L75:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	0.042s
+[verification:L76:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	0.036s
+[verification:L77:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	0.003s
+[verification:L78:81s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L79:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	0.001s
+[verification:L80:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	0.359s
+[verification:L81:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	0.001s
+[verification:L82:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	0.396s
+[verification:L83:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	0.003s
+[verification:L84:81s] --- FAIL: TestCICutoverPreservesProtectionAndRollbackOrdersVariableFirst (0.00s)
+[verification:L85:81s]     ci_test.go:92: directory must be private and owned
+[verification:L86:81s] --- FAIL: TestCICutoverRejectsLatestFailedProofAndExternalDrift (0.00s)
+[verification:L87:81s]     --- FAIL: TestCICutoverRejectsLatestFailedProofAndExternalDrift/proof (0.00s)
+[verification:L88:81s]         ci_test.go:125: directory must be private and owned
+[verification:L89:81s]     --- FAIL: TestCICutoverRejectsLatestFailedProofAndExternalDrift/drift (0.00s)
+[verification:L90:81s]         ci_test.go:125: directory must be private and owned
+[verification:L91:81s] --- FAIL: TestCICutoverRecoversAmbiguousRulesetEffectBeforeDisablingHosted (0.00s)
+[verification:L92:81s]     ci_test.go:143: directory must be private and owned
+[verification:L93:81s] FAIL
+[verification:L94:81s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	0.045s
+[verification:L95:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	2.305s
+[verification:L96:81s] 2026/09/11 19:42:12 ERROR local CI held request=aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa error=ci.recovery_outcome_unavailable
+[verification:L97:81s] --- FAIL: TestCrashRecoveryMatrix (0.14s)
+[verification:L98:81s]     recovery_test.go:205: # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L99:81s]         ../corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L100:81s]         ../corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L101:81s]         
+[verification:L102:81s] --- FAIL: TestRecoveryPreservesValidReceiptBytes (0.00s)
+[verification:L103:81s]     recovery_test.go:278: # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L104:81s]         ../corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L105:81s]         ../corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L106:81s]         
+[verification:L107:81s] --- FAIL: TestRecoveryQuarantinesReceiptThatContradictsJournal (0.00s)
+[verification:L108:81s]     recovery_test.go:340: # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L109:81s]         ../corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L110:81s]         ../corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L111:81s]         
+[verification:L112:81s] --- FAIL: TestDebugExecuteRunsFakeRuntimeToTerminalReceipt (0.00s)
+[verification:L113:81s]     recovery_test.go:395: # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L114:81s]         ../corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L115:81s]         ../corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L116:81s]         
+[verification:L117:81s] --- FAIL: TestDebugExecuteBlockQuarantinesAfterCrash (0.00s)
+[verification:L118:81s]     recovery_test.go:454: # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L119:81s]         ../corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L120:81s]         ../corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L121:81s]         
+[verification:L122:81s] --- FAIL: TestRecoveryNeverKillsUnprovableProcessByPID (0.00s)
+[verification:L123:81s]     recovery_test.go:548: # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L124:81s]         ../corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L125:81s]         ../corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L126:81s]         
+[verification:L127:81s] --- FAIL: TestRecoveryPropagatesQuarantineFailure (0.00s)
+[verification:L128:81s]     recovery_test.go:626: # github.com/zeroemployeeorg/zero-employee/internal/corpusmutation
+[verification:L129:81s]         ../corpusmutation/promote.go:274:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L130:81s]         ../corpusmutation/promote.go:275:10: cannot use n (variable of type string) as int value in return statement
+[verification:L131:81s]         
+[verification:L132:81s] FAIL
+[verification:L133:81s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/service	2.955s
+[verification:L134:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	0.128s
+[verification:L135:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	0.549s
+[verification:L136:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	0.041s
+[verification:L137:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	0.015s
+[verification:L138:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	10.156s
+[verification:L139:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	0.142s
+[verification:L140:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	2.999s
+[verification:L141:81s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	0.183s
+[verification:L142:81s] FAIL
+uuid=01M28ZT563B81FK9029350EZ36: exit code 1
+
+{"level":"fatal","error":"uuid=01M28ZT563B81FK9029350EZ36: exit code 1","time":"2026-09-11T20:42:39+01:00","message":"error running cli"}

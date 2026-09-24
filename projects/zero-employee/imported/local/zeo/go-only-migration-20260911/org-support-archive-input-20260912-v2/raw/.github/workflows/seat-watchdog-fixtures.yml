@@ -1,0 +1,62 @@
+name: seat-watchdog-fixtures
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - "tools/seat-watchdog/**"
+      - ".github/workflows/seat-watchdog-fixtures.yml"
+
+  push:
+    branches: [main]
+    paths:
+      - "tools/seat-watchdog/**"
+      - ".github/workflows/seat-watchdog-fixtures.yml"
+
+concurrency:
+  group: seat-watchdog-fixtures-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  seat-watchdog-fixtures:
+    name: seat-watchdog-fixtures
+    if: ${{ vars.ZEO_CI_PROVIDER != 'local' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false) }}
+    # Stdlib-only fixture work is within the 1-core runner's documented scope.
+    runs-on: ubuntu-slim
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Stdlib only (SOW-01 C2: "Stdlib only" on every seat-watchdog module).
+      # No astral-sh/setup-uv or `zeo` install needed here -- this gate
+      # never touches the zeo package, only tools/seat-watchdog/'s own flat
+      # scripts, matching the same convention as
+      # tools/seat-registry/test_resolve_membership.py (no pytest, no
+      # Makefile, no requirements.txt anywhere in this repo).
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run seat-watchdog fixture tests (dry-run only -- no launchd, no live sweep)
+        run: |
+          set -euo pipefail
+          python3 tools/seat-watchdog/test_watchdog.py
+
+      - name: Confirm no live LaunchAgent verb was exercised
+        run: |
+          set -euo pipefail
+          # Defense in depth for CI itself: this checkpoint's CLI refuses
+          # `sweep`/`plist` without --dry-run (SOW-01 C2: dry-run
+          # evaluation first, no runtime injection in this checkpoint).
+          # Prove the refusal still holds at the exact commit under test,
+          # so a future edit cannot silently loosen it without this gate
+          # failing loudly.
+          if python3 tools/seat-watchdog/cli.py sweep --state-file /dev/null 2>/dev/null; then
+            echo "sweep without --dry-run unexpectedly succeeded -- C2 scope violation" >&2
+            exit 1
+          fi
+          echo "confirmed: sweep refuses to run without --dry-run"

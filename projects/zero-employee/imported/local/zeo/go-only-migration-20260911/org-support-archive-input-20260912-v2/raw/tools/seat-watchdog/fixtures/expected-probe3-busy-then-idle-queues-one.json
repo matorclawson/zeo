@@ -1,0 +1,8 @@
+{
+  "_authoring_note": "HAND-AUTHORED, second half of probe 3's assertion ('...one queued probe after idle/deadline'). Follows directly from probe3-then-idle-state.json, hand-derived: missed_ticks_since_last_delivery=1 coming in (carried from the busy tick), runtime.busy=false now, so is_idle_or_deadline() reads true and the sweep must create exactly ONE probe (not one per missed tick -- that would be probe 4's failure mode, five-missed-ticks-should-not-mean-five-probes, which this fixture deliberately also guards by asserting reasons contains MISSED_TICK_COALESCED and nothing implies a second probe object exists). Derived from watchdog.py's own documented contract (sweep_tick docstring + ProbeReason enum) before running the sweep.",
+  "now": "2026-09-01T12:01:30Z",
+  "probe_delivered": true,
+  "probe_count": 1,
+  "reasons_include": "MISSED_TICK_COALESCED",
+  "binding_health": "HEALTHY"
+}

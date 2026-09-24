@@ -1,0 +1,64 @@
+Note: switching to 'c02f372a9182ba67f7edc64c0494429b94affe0a'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "c02f372a9182ba67f7edc64c0494429b94affe0a"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 77c33d406d41c08457dfac52d5f1313bcc1b0781
+[verification:L5:0s] + chown -R 65534:65534 /woodpecker/src
+[verification:L6:0s] + su -s /bin/bash nobody -c 'export DT_CI_BASE=77c33d406d41c08457dfac52d5f1313bcc1b0781; export PATH=/opt/node22/bin:$PATH; set +e; bash ci/run.sh rigging-22; actual=$?; set -e; test "$actual" -eq 97; if node ci/report.mjs; then exit 1; fi; echo Negative-fixture rejection behaved as required; echo This is not production CI success'
+[verification:L7:6s] Note: switching to 'c02f372a9182ba67f7edc64c0494429b94affe0a'.
+[verification:L8:6s] 
+[verification:L9:6s] You are in 'detached HEAD' state. You can look around, make experimental
+[verification:L10:6s] changes and commit them, and you can discard any commits you make in this
+[verification:L11:6s] state without impacting any branches by switching back to a branch.
+[verification:L12:6s] 
+[verification:L13:6s] If you want to create a new branch to retain commits you create, you may
+[verification:L14:6s] do so (now or later) by using -c with the switch command. Example:
+[verification:L15:6s] 
+[verification:L16:6s]   git switch -c <new-branch-name>
+[verification:L17:6s] 
+[verification:L18:6s] Or undo this operation with:
+[verification:L19:6s] 
+[verification:L20:6s]   git switch -
+[verification:L21:6s] 
+[verification:L22:6s] Turn off this advice by setting config variable advice.detachedHead to false
+[verification:L23:6s] 
+[verification:L24:7s] Already up to date.
+[verification:L25:7s] ZEO_GOVERNANCE_RANGE 77c33d406d41c08457dfac52d5f1313bcc1b0781 c02f372a9182ba67f7edc64c0494429b94affe0a
+[verification:L26:7s] DUCKTYPER_TESTED_REVISION c02f372a9182ba67f7edc64c0494429b94affe0a 77c33d406d41c08457dfac52d5f1313bcc1b0781 c02f372a9182ba67f7edc64c0494429b94affe0a d781e234026287800a7deca5f0eb2d5a8599b30d
+[verification:L27:7s] DUCKTYPER_NEGATIVE_PROOF: required verification deliberately fails
+[verification:L28:7s] node:internal/fs/promises:636
+[verification:L29:7s]   return new FileHandle(await PromisePrototypeThen(
+[verification:L30:7s]                         ^
+[verification:L31:7s] 
+[verification:L32:7s] Error: ENOENT: no such file or directory, open '.ci-evidence/rigging-22/result.json'
+[verification:L33:7s]     at async open (node:internal/fs/promises:636:25)
+[verification:L34:7s]     at async readFile (node:internal/fs/promises:1235:14)
+[verification:L35:7s]     at async file:///woodpecker/src/ci/report.mjs:6:29 {
+[verification:L36:7s]   errno: -2,
+[verification:L37:7s]   code: 'ENOENT',
+[verification:L38:7s]   syscall: 'open',
+[verification:L39:7s]   path: '.ci-evidence/rigging-22/result.json'
+[verification:L40:7s] }
+[verification:L41:7s] 
+[verification:L42:7s] Node.js v22.22.0
+[verification:L43:7s] Negative-fixture rejection behaved as required
+[verification:L44:7s] This is not production CI success
+

@@ -1,0 +1,52 @@
+Note: switching to 'b7f7c5861eb29661273830e8d5919cbd2bb4026b'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "b7f7c5861eb29661273830e8d5919cbd2bb4026b"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L10:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L11:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L12:1s] go: downloading golang.org/x/text v0.14.0
+[verification:L13:7s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:11s] go: downloading github.com/google/uuid v1.6.0
+[verification:L15:11s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L16:11s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:11s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:11s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:18s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.026s
+[verification:L20:35s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	10.274s
+[verification:L21:46s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	7.156s
+[verification:L22:46s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.038s
+[verification:L23:54s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	13.345s
+[verification:L24:118s] --- FAIL: TestMapWorkerAndReaderRejectReviewBeforeAnyDependency (0.00s)
+[verification:L25:118s]     evidence_capability_test.go:107: lifecycle.evidence_authority_required
+[verification:L26:118s] FAIL
+[verification:L27:118s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	68.827s
+[verification:L28:118s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.081s
+[verification:L29:118s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	35.176s
+[verification:L30:118s] FAIL
+uuid=01M31VJC0B3TPHNTB42C9HT5R2: exit code 1
+
+{"level":"fatal","error":"uuid=01M31VJC0B3TPHNTB42C9HT5R2: exit code 1","time":"2026-09-21T12:30:07+01:00","message":"error running cli"}

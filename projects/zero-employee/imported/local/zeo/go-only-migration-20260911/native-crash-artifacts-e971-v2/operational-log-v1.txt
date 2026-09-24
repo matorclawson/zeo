@@ -1,0 +1,111 @@
+Note: switching to 'e971f3737bdc1d39bd014021f5bbde05dc270011'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "e971f3737bdc1d39bd014021f5bbde05dc270011"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-native-crash-qualification-v2
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] [literal encoded input echo omitted; archive and script bytes independently compared]
+[verification:L8:0s] [literal encoded input echo omitted; archive and script bytes independently compared]
+[verification:L9:0s] [literal encoded input echo omitted; archive and script bytes independently compared]
+[verification:L10:0s] [literal encoded input echo omitted; archive and script bytes independently compared]
+[verification:L11:0s] + base64 -d /tmp/zeo-native-crash-qualification-v2/source.b64 > /tmp/zeo-native-crash-qualification-v2/instrument-source-v2.tar.gz && printf '%s  %s
+[verification:L12:0s] ' f6dfcebff2fe3c8537d22d6628a4fde7cf32f66ba2c7c9b7e58e5dd29f0e7a39 /tmp/zeo-native-crash-qualification-v2/instrument-source-v2.tar.gz | sha256sum -c -
+[verification:L13:0s] /tmp/zeo-native-crash-qualification-v2/instrument-source-v2.tar.gz: OK
+[verification:L14:0s] [literal encoded input echo omitted; archive and script bytes independently compared]
+[verification:L15:0s] + printf '%s  %s
+[verification:L16:0s] ' 401acf14d8df2f412aa307ffb33172b4ee8076bf4874484fd27fd48f6526de40 /tmp/zeo-native-crash-qualification-v2/qualify-native-crash-v2.sh | sha256sum -c -
+[verification:L17:0s] /tmp/zeo-native-crash-qualification-v2/qualify-native-crash-v2.sh: OK
+[verification:L18:0s] + su -s /bin/bash nobody -c 'exec /usr/bin/env -i PATH=/usr/local/go/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin /bin/bash /tmp/zeo-native-crash-qualification-v2/qualify-native-crash-v2.sh'
+[verification:L19:0s] /tmp/zeo-native-crash-qualification-v2/instrument-source-v2.tar.gz: OK
+[verification:L20:0s] go.mod: OK
+[verification:L21:0s] go.sum: OK
+[verification:L22:0s] LOCKED_MODULE_CACHE_SEED_BEGIN
+[verification:L23:9s] all modules verified
+[verification:L24:9s] go.mod: OK
+[verification:L25:9s] go.sum: OK
+[verification:L26:9s] LOCKED_MODULE_CACHE_SEED_END
+[verification:L27:9s] initial git status failed
+[verification:L28:9s] STATUS_BOUNDARY_CASE_1_OK
+[verification:L29:9s] final git status failed
+[verification:L30:9s] STATUS_BOUNDARY_CASE_2_OK
+[verification:L31:9s] STATUS_BOUNDARY_CASE_0_OK
+[verification:L32:9s] INERT_ADMISSION_TEST_EXIT=0
+[verification:L33:55s] ok  	github.com/zeroemployeeorg/zero-employee/private-native-cutover-crash-v2	1.035s
+[verification:L34:55s] REAL_ISOLATED_BUILD_EXIT=0
+[verification:L35:56s] 532cbec3b0a30128ac854eae74e4c26d45590bcc5dcff6987913f40ec5e4926c  /woodpecker/src/build/native-crash-qualification-v2/native-crash-artifacts-v2.tar
+[verification:L36:56s] 42a6c95b53208b6b614ffe37a54b0d0bff2cb0201e55217184e4e3062dae22c4  /woodpecker/src/build/native-crash-qualification-v2/native-crash-artifacts-v2.tar.gz
+[verification:L37:56s] 11284162 /woodpecker/src/build/native-crash-qualification-v2/native-crash-artifacts-v2.tar.gz
+[verification:L38:56s] 6278fa5715f5a96e68c54d1b548559775bcb36882da9df7cfcc106210243b273  admission-test.log
+[verification:L39:56s] b06e5850c2a7dbb536aa99c025e13e384ed3bdc23250ecbbebe4e327e07123f9  artifacts.sha256
+[verification:L40:56s] 5997acaf6a7fd9f4cd835e2598f98b3b264b200dbf2410190d8f4130499d1a0e  build-script.sha256
+[verification:L41:56s] e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  build.log
+[verification:L42:56s] 5077aa494728673ffc19146135527c2d8146cd45c68e4abb5300f439005bccfd  disposition.txt
+[verification:L43:56s] 8dbac1e4dd1f4fa4d84279e4f4a2d68598698b46a989877ba84ee47ac7e90fcd  go-version.txt
+[verification:L44:56s] bd50c94f147909ef5f12edc77874b10c535b3123c797b1784d0d6653740aafae  instrument-org.commit
+[verification:L45:56s] f6dfcebff2fe3c8537d22d6628a4fde7cf32f66ba2c7c9b7e58e5dd29f0e7a39  instrument-source-v2.tar.gz
+[verification:L46:56s] c558cf3eff8f434cbde8ebc6e4fe1e668a7615407005ba298e19f53924fefbe2  instrument-source.sha256
+[verification:L47:56s] 6d1a09012e30bf690c2f3b80185a495e88f0cbbcecffb5d0fa5792fdd2a4a909  native-cutover-crash-darwin-arm64
+[verification:L48:56s] 1c884b8df1a2f3b39d6755aebafcd05350f63925fb05a5e57d6812268aaa1343  native-cutover-crash-darwin-arm64.build-metadata.txt
+[verification:L49:56s] 401acf14d8df2f412aa307ffb33172b4ee8076bf4874484fd27fd48f6526de40  qualify-native-crash-v2.sh
+[verification:L50:56s] b338dcdd7c6525b5f2768075c2da6406c02865127cc3ee167191766d9f480417  runtime-source.commit
+[verification:L51:56s] 3fbdb5fe459b19dc98c3c1a1f1fd97ff176fbd9a3ed7eb8c529acf1a3516665e  runtime-source.tar.sha256
+[verification:L52:56s] c558cf3eff8f434cbde8ebc6e4fe1e668a7615407005ba298e19f53924fefbe2  staged-source.sha256
+[verification:L53:56s] c791fabc3f613541b2f7dc3015188834d7de3b27cf44ed9ccc046b585dae5920  test.log
+[verification:L54:56s] eee9969b8d9fc526d54e00f35961dfd00571e93e744cdedae3650d42575aacc3  zeo-cutover-darwin-arm64
+[verification:L55:56s] 4ee24a939961dcab885dd77a0a0b56af8b72541932b362de51f0fb0920245145  zeo-cutover-darwin-arm64.build-metadata.txt
+[verification:L56:56s] /woodpecker/src/build/native-crash-qualification-v2/payload/native-cutover-crash-darwin-arm64: go1.27.0
+[verification:L57:56s] 	path	github.com/zeroemployeeorg/zero-employee/private-native-cutover-crash-v2
+[verification:L58:56s] 	mod	github.com/zeroemployeeorg/zero-employee	(devel)	
+[verification:L59:56s] 	dep	github.com/dustin/go-humanize	v1.0.1	h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
+[verification:L60:56s] 	dep	github.com/google/uuid	v1.6.0	h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+[verification:L61:56s] 	dep	github.com/mattn/go-isatty	v0.0.24	h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
+[verification:L62:56s] 	dep	github.com/ncruces/go-strftime	v1.0.0	h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
+[verification:L63:56s] 	dep	github.com/remyoudompheng/bigfft	v0.0.0-20230129092748-24d4a6f8daec	h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
+[verification:L64:56s] 	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+[verification:L65:56s] 	dep	modernc.org/libc	v1.74.4	h1:fX1Omw4o2/1C2iRkkIsrQTasJQldLhRmuPreXLoWs9k=
+[verification:L66:56s] 	dep	modernc.org/mathutil	v1.7.1	h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=
+[verification:L67:56s] 	dep	modernc.org/memory	v1.11.0	h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=
+[verification:L68:56s] 	dep	modernc.org/sqlite	v1.57.0	h1:qNQP6xnx5M0ISNtlnxoOX0+cD5bJ0/gr9aMmndFczzg=
+[verification:L69:56s] 	build	-buildmode=exe
+[verification:L70:56s] 	build	-compiler=gc
+[verification:L71:56s] 	build	-trimpath=true
+[verification:L72:56s] 	build	CGO_ENABLED=0
+[verification:L73:56s] 	build	GOARCH=arm64
+[verification:L74:56s] 	build	GOOS=darwin
+[verification:L75:56s] 	build	GOARM64=v8.0
+[verification:L76:56s] /woodpecker/src/build/native-crash-qualification-v2/payload/zeo-cutover-darwin-arm64: go1.27.0
+[verification:L77:56s] 	path	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover
+[verification:L78:56s] 	mod	github.com/zeroemployeeorg/zero-employee	v0.0.0-20260912014757-e971f3737bdc	
+[verification:L79:56s] 	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+[verification:L80:56s] 	build	-buildmode=exe
+[verification:L81:56s] 	build	-compiler=gc
+[verification:L82:56s] 	build	-trimpath=true
+[verification:L83:56s] 	build	CGO_ENABLED=0
+[verification:L84:56s] 	build	GOARCH=arm64
+[verification:L85:56s] 	build	GOOS=darwin
+[verification:L86:56s] 	build	GOARM64=v8.0
+[verification:L87:56s] 	build	vcs=git
+[verification:L88:56s] 	build	vcs.revision=e971f3737bdc1d39bd014021f5bbde05dc270011
+[verification:L89:56s] 	build	vcs.time=2026-09-12T01:47:57Z
+[verification:L90:56s] 	build	vcs.modified=false
+[verification:L91:56s] NATIVE_CRASH_V2_BUILD_AND_INERT_TESTS_ONLY; actual Darwin custody and recovery remain UNPROVEN
+

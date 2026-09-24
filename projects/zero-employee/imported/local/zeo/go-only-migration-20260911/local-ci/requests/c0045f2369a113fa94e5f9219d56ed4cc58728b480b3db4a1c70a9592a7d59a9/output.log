@@ -1,0 +1,151 @@
+Note: switching to 'a454198e837535016ea265dd3cf8cd11b133cd99'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "a454198e837535016ea265dd3cf8cd11b133cd99"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-hooks
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-hooks GOCACHE=/tmp/zeo-hooks/cache GOMODCACHE=/tmp/zeo-hooks/mod; test $(id -u) -ne 0; go test -race -count=1 -v ./internal/orggovernance ./cmd/zeo-org-governance; go test -race -count=1 -v -run "TestInstalled(TrunkGuardLegacyBehavior|GovernanceWarningHook)$" ./internal/authoring ./cmd/zeo; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L11:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L12:13s] === RUN   TestChangedPathsPreservesFrozenOrgContract
+[verification:L13:13s] --- PASS: TestChangedPathsPreservesFrozenOrgContract (0.00s)
+[verification:L14:13s] === RUN   TestGateUsesBaseExemptionsAndOneCompleteBatch
+[verification:L15:13s] --- PASS: TestGateUsesBaseExemptionsAndOneCompleteBatch (0.01s)
+[verification:L16:13s] === RUN   TestGateMissingBaseDebtCannotExemptAndLintFailurePropagates
+[verification:L17:13s] --- PASS: TestGateMissingBaseDebtCannotExemptAndLintFailurePropagates (0.01s)
+[verification:L18:13s] === RUN   TestGateChecksBriefsEvenWithNoChangedGovernance
+[verification:L19:13s] --- PASS: TestGateChecksBriefsEvenWithNoChangedGovernance (0.01s)
+[verification:L20:13s] === RUN   TestGateRefusesWrongHeadAndNonAncestor
+[verification:L21:13s] --- PASS: TestGateRefusesWrongHeadAndNonAncestor (0.01s)
+[verification:L22:13s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments
+[verification:L23:13s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments/active-landed
+[verification:L24:13s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments/unrecognized-status-is-observational
+[verification:L25:13s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments/active-without-landing
+[verification:L26:13s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments/superseded-without-successor
+[verification:L27:13s] --- PASS: TestGateInvokesSharedCorpusValidatorForRealDocuments (0.04s)
+[verification:L28:13s]     --- PASS: TestGateInvokesSharedCorpusValidatorForRealDocuments/active-landed (0.01s)
+[verification:L29:13s]     --- PASS: TestGateInvokesSharedCorpusValidatorForRealDocuments/unrecognized-status-is-observational (0.01s)
+[verification:L30:13s]     --- PASS: TestGateInvokesSharedCorpusValidatorForRealDocuments/active-without-landing (0.01s)
+[verification:L31:13s]     --- PASS: TestGateInvokesSharedCorpusValidatorForRealDocuments/superseded-without-successor (0.01s)
+[verification:L32:13s] === RUN   TestBriefRegistryReconciliationAndRefusals
+[verification:L33:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/unregistered
+[verification:L34:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/exact
+[verification:L35:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/third
+[verification:L36:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/missing-disposition
+[verification:L37:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/stale
+[verification:L38:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/invalid-entry
+[verification:L39:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/invalid-container
+[verification:L40:13s] === RUN   TestBriefRegistryReconciliationAndRefusals/huge-prefix
+[verification:L41:13s] --- PASS: TestBriefRegistryReconciliationAndRefusals (0.00s)
+[verification:L42:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/unregistered (0.00s)
+[verification:L43:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/exact (0.00s)
+[verification:L44:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/third (0.00s)
+[verification:L45:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/missing-disposition (0.00s)
+[verification:L46:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/stale (0.00s)
+[verification:L47:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/invalid-entry (0.00s)
+[verification:L48:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/invalid-container (0.00s)
+[verification:L49:13s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/huge-prefix (0.00s)
+[verification:L50:13s] PASS
+[verification:L51:13s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.105s
+[verification:L52:13s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+[verification:L53:13s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L54:13s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L55:13s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L56:13s] go: downloading golang.org/x/text v0.14.0
+[verification:L57:19s] go: downloading modernc.org/libc v1.74.4
+[verification:L58:22s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L59:22s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L60:22s] go: downloading modernc.org/memory v1.11.0
+[verification:L61:22s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L62:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior
+[verification:L63:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_merge_to_trunk
+[verification:L64:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_push_to_trunk
+[verification:L65:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_tag_push
+[verification:L66:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_own_branch_push
+[verification:L67:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_own_branch_rebase
+[verification:L68:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_checkout_then_rebase
+[verification:L69:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_switch_then_rebase
+[verification:L70:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_checkout_dash_b_then_rebase
+[verification:L71:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_merge_abort
+[verification:L72:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_rebase_continue
+[verification:L73:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_rebase_skip_and_quit
+[verification:L74:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_allow_command_in_other_repo
+[verification:L75:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_deny_force_push_dash_f
+[verification:L76:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_deny_force_push_long_flag
+[verification:L77:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_deny_push_delete_flag
+[verification:L78:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_deny_push_colon_refspec_deletion
+[verification:L79:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_deny_rebase_on_trunk
+[verification:L80:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_deny_checkout_main_then_rebase
+[verification:L81:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_deny_merge_on_trunk_is_actually_allowed_not_a_deny_case
+[verification:L82:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_repo_identity_resolved_from_script_location_not_cwd
+[verification:L83:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_settings_json_stash_hook_denies_git_stash
+[verification:L84:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_settings_json_stash_hook_silent_on_non_stash_commands
+[verification:L85:25s] === RUN   TestInstalledTrunkGuardLegacyBehavior/test_settings_json_has_no_stale_allow_entry_for_git_stash
+[verification:L86:25s] --- PASS: TestInstalledTrunkGuardLegacyBehavior (1.08s)
+[verification:L87:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_merge_to_trunk (0.05s)
+[verification:L88:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_push_to_trunk (0.06s)
+[verification:L89:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_tag_push (0.04s)
+[verification:L90:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_own_branch_push (0.04s)
+[verification:L91:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_own_branch_rebase (0.04s)
+[verification:L92:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_checkout_then_rebase (0.04s)
+[verification:L93:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_switch_then_rebase (0.04s)
+[verification:L94:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_checkout_dash_b_then_rebase (0.04s)
+[verification:L95:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_merge_abort (0.04s)
+[verification:L96:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_rebase_continue (0.03s)
+[verification:L97:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_rebase_skip_and_quit (0.06s)
+[verification:L98:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_allow_command_in_other_repo (0.04s)
+[verification:L99:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_deny_force_push_dash_f (0.06s)
+[verification:L100:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_deny_force_push_long_flag (0.06s)
+[verification:L101:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_deny_push_delete_flag (0.06s)
+[verification:L102:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_deny_push_colon_refspec_deletion (0.05s)
+[verification:L103:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_deny_rebase_on_trunk (0.07s)
+[verification:L104:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_deny_checkout_main_then_rebase (0.06s)
+[verification:L105:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_deny_merge_on_trunk_is_actually_allowed_not_a_deny_case (0.04s)
+[verification:L106:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_repo_identity_resolved_from_script_location_not_cwd (0.09s)
+[verification:L107:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_settings_json_stash_hook_denies_git_stash (0.03s)
+[verification:L108:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_settings_json_stash_hook_silent_on_non_stash_commands (0.03s)
+[verification:L109:25s]     --- PASS: TestInstalledTrunkGuardLegacyBehavior/test_settings_json_has_no_stale_allow_entry_for_git_stash (0.01s)
+[verification:L110:25s] PASS
+[verification:L111:25s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.092s
+[verification:L112:58s] === RUN   TestInstalledGovernanceWarningHook
+[verification:L113:58s] === RUN   TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_uncited_settings_json_ruling_277_regression
+[verification:L114:58s] === RUN   TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_uncited_claude_md
+[verification:L115:58s] === RUN   TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_uncited_tools_hooks
+[verification:L116:58s] === RUN   TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_mixed_governance_and_source_paths
+[verification:L117:58s] === RUN   TestInstalledGovernanceWarningHook/test_pretooluse_git_escalates_on_third_uncited_commit_same_author_same_session
+[verification:L118:58s] === RUN   TestInstalledGovernanceWarningHook/test_pretooluse_git_escalation_counter_is_scoped_per_session
+[verification:L119:58s] === RUN   TestInstalledGovernanceWarningHook/source_only_and_cited_governance_do_not_warn
+[verification:L120:58s] === RUN   TestInstalledGovernanceWarningHook/missing_identity_still_blocks_without_consuming_warning
+[verification:L121:58s] --- PASS: TestInstalledGovernanceWarningHook (17.54s)
+[verification:L122:58s]     --- PASS: TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_uncited_settings_json_ruling_277_regression (0.16s)
+[verification:L123:58s]     --- PASS: TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_uncited_claude_md (0.26s)
+[verification:L124:58s]     --- PASS: TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_uncited_tools_hooks (0.03s)
+[verification:L125:58s]     --- PASS: TestInstalledGovernanceWarningHook/test_pretooluse_git_warns_on_mixed_governance_and_source_paths (0.02s)
+[verification:L126:58s]     --- PASS: TestInstalledGovernanceWarningHook/test_pretooluse_git_escalates_on_third_uncited_commit_same_author_same_session (0.05s)
+[verification:L127:58s]     --- PASS: TestInstalledGovernanceWarningHook/test_pretooluse_git_escalation_counter_is_scoped_per_session (0.05s)
+[verification:L128:58s]     --- PASS: TestInstalledGovernanceWarningHook/source_only_and_cited_governance_do_not_warn (0.04s)
+[verification:L129:58s]     --- PASS: TestInstalledGovernanceWarningHook/missing_identity_still_blocks_without_consuming_warning (0.02s)
+[verification:L130:58s] PASS
+[verification:L131:58s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	18.593s
+

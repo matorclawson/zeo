@@ -1,0 +1,45 @@
+Note: switching to '1d5f481e041cbd0b02031b67bacb0c2a601371b8'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "1d5f481e041cbd0b02031b67bacb0c2a601371b8"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./contracts -count=1; go test -race ./internal/organization -run TestRuling -count=1; go test -race ./internal/workledger -run TestRuling -count=1; go test -race ./internal/lifecycle -run TestAsyncProviderStallDoesNotBlockOtherSeatOrInspection -count=5; go test -race ./internal/service -run TestManagedSeatRequestsRulingOverActualSocket -count=1; go test -race ./internal/processidentity ./internal/corpus ./internal/workledger ./internal/contextledger ./contracts ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/contextledger-darwin.test ./internal/contextledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/workledger-darwin.test ./internal/workledger; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/organization-darwin.test ./internal/organization; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/lifecycle-darwin.test ./internal/lifecycle; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/service-darwin.test ./internal/service; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L9:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L10:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L11:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L12:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L13:1s] go: downloading golang.org/x/text v0.14.0
+[verification:L14:3s] go: downloading github.com/google/uuid v1.6.0
+[verification:L15:7s] go: downloading modernc.org/libc v1.74.4
+[verification:L16:11s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:11s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L18:11s] go: downloading modernc.org/memory v1.11.0
+[verification:L19:11s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L20:33s] # github.com/zeroemployeeorg/zero-employee/contracts [github.com/zeroemployeeorg/zero-employee/contracts.test]
+[verification:L21:33s] contracts/ruling_admission_test.go:67:8: no new variables on left side of :=
+[verification:L22:35s] FAIL	github.com/zeroemployeeorg/zero-employee/contracts [build failed]
+[verification:L23:35s] FAIL
+uuid=01M32NBPQZXC47M8VTQ77GK7JX: exit code 1
+
+{"level":"fatal","error":"uuid=01M32NBPQZXC47M8VTQ77GK7JX: exit code 1","time":"2026-09-21T19:59:29+01:00","message":"error running cli"}

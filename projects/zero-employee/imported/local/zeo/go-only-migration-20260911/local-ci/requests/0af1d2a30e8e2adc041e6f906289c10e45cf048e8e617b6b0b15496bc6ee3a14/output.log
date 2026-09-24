@@ -1,0 +1,32 @@
+Note: switching to '311d5c6296b0144a160fd1ee8825484a89fac7c1'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "311d5c6296b0144a160fd1ee8825484a89fac7c1"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod go test -count=1 ./internal/repositorycheck && HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod go run ./cmd/zeo-repo-check projects --root .'
+[verification:L8:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L9:5s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	0.002s
+[verification:L10:5s] project registry valid
+[verification:L11:5s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L12:5s]   zeo-app: PLANNED (verify-app)
+

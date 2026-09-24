@@ -1,0 +1,296 @@
+Note: switching to '71cfe07067f299c1e3528b225e362ee52ef285ca'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "71cfe07067f299c1e3528b225e362ee52ef285ca"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'set -eu; export HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod; test $(id -u) -ne 0; go test -race -count=1 -v ./internal/runtimecutover ./internal/bootstraptools'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:10s] === RUN   TestForgedOperatorApprovalCannotRestartWriter
+[verification:L10:10s] === RUN   TestForgedOperatorApprovalCannotRestartWriter/missing
+[verification:L11:10s] === RUN   TestForgedOperatorApprovalCannotRestartWriter/forged-key
+[verification:L12:10s] === RUN   TestForgedOperatorApprovalCannotRestartWriter/forged-reference
+[verification:L13:10s] === RUN   TestForgedOperatorApprovalCannotRestartWriter/forged-plan
+[verification:L14:10s] === RUN   TestForgedOperatorApprovalCannotRestartWriter/expired
+[verification:L15:10s] === RUN   TestForgedOperatorApprovalCannotRestartWriter/wrong-action
+[verification:L16:10s] --- PASS: TestForgedOperatorApprovalCannotRestartWriter (0.04s)
+[verification:L17:10s]     --- PASS: TestForgedOperatorApprovalCannotRestartWriter/missing (0.01s)
+[verification:L18:10s]     --- PASS: TestForgedOperatorApprovalCannotRestartWriter/forged-key (0.00s)
+[verification:L19:10s]     --- PASS: TestForgedOperatorApprovalCannotRestartWriter/forged-reference (0.01s)
+[verification:L20:10s]     --- PASS: TestForgedOperatorApprovalCannotRestartWriter/forged-plan (0.01s)
+[verification:L21:10s]     --- PASS: TestForgedOperatorApprovalCannotRestartWriter/expired (0.01s)
+[verification:L22:10s]     --- PASS: TestForgedOperatorApprovalCannotRestartWriter/wrong-action (0.01s)
+[verification:L23:10s] === RUN   TestCIApprovalIndependentSigningVector
+[verification:L24:10s] --- PASS: TestCIApprovalIndependentSigningVector (0.00s)
+[verification:L25:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall
+[verification:L26:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/missing
+[verification:L27:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/empty-reference
+[verification:L28:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/reference
+[verification:L29:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/digest
+[verification:L30:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/untrusted-key
+[verification:L31:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/signature
+[verification:L32:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/schema
+[verification:L33:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/plan
+[verification:L34:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/directory
+[verification:L35:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/repository
+[verification:L36:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/ruleset
+[verification:L37:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/source
+[verification:L38:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/empty-nonce
+[verification:L39:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/expired
+[verification:L40:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/future-issued
+[verification:L41:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/zero-issued
+[verification:L42:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/empty-actions
+[verification:L43:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/wrong-action
+[verification:L44:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/duplicate-actions
+[verification:L45:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/unknown-action
+[verification:L46:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/plan-bytes
+[verification:L47:10s] === RUN   TestCIApprovalRefusalsPrecedeEveryGitHubCall/injected-key
+[verification:L48:10s] --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall (0.21s)
+[verification:L49:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/missing (0.01s)
+[verification:L50:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/empty-reference (0.01s)
+[verification:L51:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/reference (0.01s)
+[verification:L52:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/digest (0.01s)
+[verification:L53:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/untrusted-key (0.01s)
+[verification:L54:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/signature (0.01s)
+[verification:L55:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/schema (0.01s)
+[verification:L56:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/plan (0.01s)
+[verification:L57:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/directory (0.01s)
+[verification:L58:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/repository (0.01s)
+[verification:L59:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/ruleset (0.01s)
+[verification:L60:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/source (0.02s)
+[verification:L61:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/empty-nonce (0.01s)
+[verification:L62:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/expired (0.01s)
+[verification:L63:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/future-issued (0.01s)
+[verification:L64:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/zero-issued (0.01s)
+[verification:L65:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/empty-actions (0.01s)
+[verification:L66:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/wrong-action (0.01s)
+[verification:L67:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/duplicate-actions (0.01s)
+[verification:L68:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/unknown-action (0.01s)
+[verification:L69:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/plan-bytes (0.01s)
+[verification:L70:10s]     --- PASS: TestCIApprovalRefusalsPrecedeEveryGitHubCall/injected-key (0.01s)
+[verification:L71:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite
+[verification:L72:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-expiry
+[verification:L73:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-approval
+[verification:L74:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-plan
+[verification:L75:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-second-write-expiry
+[verification:L76:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-second-write-approval
+[verification:L77:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-second-write-plan
+[verification:L78:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-expiry
+[verification:L79:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-approval
+[verification:L80:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-plan
+[verification:L81:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-second-write-expiry
+[verification:L82:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-second-write-approval
+[verification:L83:10s] === RUN   TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-second-write-plan
+[verification:L84:10s] --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite (0.20s)
+[verification:L85:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-expiry (0.01s)
+[verification:L86:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-approval (0.01s)
+[verification:L87:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-plan (0.02s)
+[verification:L88:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-second-write-expiry (0.01s)
+[verification:L89:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-second-write-approval (0.01s)
+[verification:L90:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/apply-second-write-plan (0.01s)
+[verification:L91:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-expiry (0.02s)
+[verification:L92:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-approval (0.02s)
+[verification:L93:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-plan (0.02s)
+[verification:L94:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-second-write-expiry (0.02s)
+[verification:L95:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-second-write-approval (0.02s)
+[verification:L96:10s]     --- PASS: TestCIRevalidatesApprovalAtEveryPolicyWrite/rollback-second-write-plan (0.02s)
+[verification:L97:10s] === RUN   TestCIApprovalFreshOfflineSignatureRestoresPermission
+[verification:L98:10s] --- PASS: TestCIApprovalFreshOfflineSignatureRestoresPermission (0.02s)
+[verification:L99:10s] === RUN   TestCIMutationAPIHasNoUnsignedEntry
+[verification:L100:10s] --- PASS: TestCIMutationAPIHasNoUnsignedEntry (0.01s)
+[verification:L101:10s] === RUN   TestCICutoverPreservesProtectionAndRollbackOrdersVariableFirst
+[verification:L102:10s] --- PASS: TestCICutoverPreservesProtectionAndRollbackOrdersVariableFirst (0.03s)
+[verification:L103:10s] === RUN   TestCICutoverRejectsLatestFailedProofAndExternalDrift
+[verification:L104:10s] === RUN   TestCICutoverRejectsLatestFailedProofAndExternalDrift/proof
+[verification:L105:10s] === RUN   TestCICutoverRejectsLatestFailedProofAndExternalDrift/drift
+[verification:L106:10s] --- PASS: TestCICutoverRejectsLatestFailedProofAndExternalDrift (0.01s)
+[verification:L107:10s]     --- PASS: TestCICutoverRejectsLatestFailedProofAndExternalDrift/proof (0.01s)
+[verification:L108:10s]     --- PASS: TestCICutoverRejectsLatestFailedProofAndExternalDrift/drift (0.01s)
+[verification:L109:10s] === RUN   TestCICutoverRecoversAmbiguousRulesetEffectBeforeDisablingHosted
+[verification:L110:10s] --- PASS: TestCICutoverRecoversAmbiguousRulesetEffectBeforeDisablingHosted (0.01s)
+[verification:L111:10s] === RUN   TestEventPublicationNeverExposesPartialFinal
+[verification:L112:10s] --- PASS: TestEventPublicationNeverExposesPartialFinal (0.01s)
+[verification:L113:10s] === RUN   TestInterruptedReadinessReceiptsDoNotPoisonRecovery
+[verification:L114:10s] === RUN   TestInterruptedReadinessReceiptsDoNotPoisonRecovery/negative-readiness
+[verification:L115:10s] === RUN   TestInterruptedReadinessReceiptsDoNotPoisonRecovery/receipt-before-event
+[verification:L116:10s] --- PASS: TestInterruptedReadinessReceiptsDoNotPoisonRecovery (0.04s)
+[verification:L117:10s]     --- PASS: TestInterruptedReadinessReceiptsDoNotPoisonRecovery/negative-readiness (0.02s)
+[verification:L118:10s]     --- PASS: TestInterruptedReadinessReceiptsDoNotPoisonRecovery/receipt-before-event (0.02s)
+[verification:L119:10s] === RUN   TestApplyOnlyApprovalCannotRestoreOld
+[verification:L120:10s] --- PASS: TestApplyOnlyApprovalCannotRestoreOld (0.01s)
+[verification:L121:10s] === RUN   TestPreFenceInterruptionsReconcileOrResume
+[verification:L122:10s] === RUN   TestPreFenceInterruptionsReconcileOrResume/preflight-verified/restore-old
+[verification:L123:10s] === RUN   TestPreFenceInterruptionsReconcileOrResume/preflight-verified/resume-candidate
+[verification:L124:10s] === RUN   TestPreFenceInterruptionsReconcileOrResume/candidate-plist-installed/restore-old
+[verification:L125:10s] === RUN   TestPreFenceInterruptionsReconcileOrResume/candidate-plist-installed/resume-candidate
+[verification:L126:10s] === RUN   TestPreFenceInterruptionsReconcileOrResume/old-fence-intent/restore-old
+[verification:L127:10s] === RUN   TestPreFenceInterruptionsReconcileOrResume/old-fence-intent/resume-candidate
+[verification:L128:10s] --- PASS: TestPreFenceInterruptionsReconcileOrResume (0.08s)
+[verification:L129:10s]     --- PASS: TestPreFenceInterruptionsReconcileOrResume/preflight-verified/restore-old (0.01s)
+[verification:L130:10s]     --- PASS: TestPreFenceInterruptionsReconcileOrResume/preflight-verified/resume-candidate (0.01s)
+[verification:L131:10s]     --- PASS: TestPreFenceInterruptionsReconcileOrResume/candidate-plist-installed/restore-old (0.01s)
+[verification:L132:10s]     --- PASS: TestPreFenceInterruptionsReconcileOrResume/candidate-plist-installed/resume-candidate (0.01s)
+[verification:L133:10s]     --- PASS: TestPreFenceInterruptionsReconcileOrResume/old-fence-intent/restore-old (0.01s)
+[verification:L134:10s]     --- PASS: TestPreFenceInterruptionsReconcileOrResume/old-fence-intent/resume-candidate (0.02s)
+[verification:L135:10s] === RUN   TestInterruptedStagedReplacementCanResume
+[verification:L136:10s] --- PASS: TestInterruptedStagedReplacementCanResume (0.02s)
+[verification:L137:10s] === RUN   TestCustodyRejectsReplaceableAncestors
+[verification:L138:10s] --- PASS: TestCustodyRejectsReplaceableAncestors (0.00s)
+[verification:L139:10s] === RUN   TestRestoredOldWriterCreatesFreshRelayCustodyEpoch
+[verification:L140:10s] === RUN   TestRestoredOldWriterCreatesFreshRelayCustodyEpoch/preserve
+[verification:L141:10s] === RUN   TestRestoredOldWriterCreatesFreshRelayCustodyEpoch/rewind-ack-A
+[verification:L142:10s] === RUN   TestRestoredOldWriterCreatesFreshRelayCustodyEpoch/lose-new-B
+[verification:L143:10s] --- PASS: TestRestoredOldWriterCreatesFreshRelayCustodyEpoch (0.22s)
+[verification:L144:10s]     --- PASS: TestRestoredOldWriterCreatesFreshRelayCustodyEpoch/preserve (0.07s)
+[verification:L145:10s]     --- PASS: TestRestoredOldWriterCreatesFreshRelayCustodyEpoch/rewind-ack-A (0.08s)
+[verification:L146:10s]     --- PASS: TestRestoredOldWriterCreatesFreshRelayCustodyEpoch/lose-new-B (0.06s)
+[verification:L147:10s] === RUN   TestCensusConservativeNegatives
+[verification:L148:10s] === RUN   TestCensusConservativeNegatives/positive
+[verification:L149:10s] === RUN   TestCensusConservativeNegatives/fully_valid_negative
+[verification:L150:10s] === RUN   TestCensusConservativeNegatives/empty
+[verification:L151:10s] === RUN   TestCensusConservativeNegatives/partial_malformed
+[verification:L152:10s] === RUN   TestCensusConservativeNegatives/all_malformed
+[verification:L153:10s] === RUN   TestCensusConservativeNegatives/positive_after_malformed
+[verification:L154:10s] === RUN   TestCensusConservativeNegatives/argv_mention_irrelevant
+[verification:L155:10s] === RUN   TestCensusConservativeNegatives/failure
+[verification:L156:10s] === RUN   TestCensusConservativeNegatives/timeout
+[verification:L157:10s] --- PASS: TestCensusConservativeNegatives (0.00s)
+[verification:L158:10s]     --- PASS: TestCensusConservativeNegatives/positive (0.00s)
+[verification:L159:10s]     --- PASS: TestCensusConservativeNegatives/fully_valid_negative (0.00s)
+[verification:L160:10s]     --- PASS: TestCensusConservativeNegatives/empty (0.00s)
+[verification:L161:10s]     --- PASS: TestCensusConservativeNegatives/partial_malformed (0.00s)
+[verification:L162:10s]     --- PASS: TestCensusConservativeNegatives/all_malformed (0.00s)
+[verification:L163:10s]     --- PASS: TestCensusConservativeNegatives/positive_after_malformed (0.00s)
+[verification:L164:10s]     --- PASS: TestCensusConservativeNegatives/argv_mention_irrelevant (0.00s)
+[verification:L165:10s]     --- PASS: TestCensusConservativeNegatives/failure (0.00s)
+[verification:L166:10s]     --- PASS: TestCensusConservativeNegatives/timeout (0.00s)
+[verification:L167:10s] === RUN   TestBaselineOnlyAddsPositiveAndBudgetIsShared
+[verification:L168:10s] --- PASS: TestBaselineOnlyAddsPositiveAndBudgetIsShared (0.01s)
+[verification:L169:10s] === RUN   TestReconciliationNeverReadsFIFOOrOverwritesMismatch
+[verification:L170:10s] === RUN   TestReconciliationNeverReadsFIFOOrOverwritesMismatch/fifo
+[verification:L171:10s] === RUN   TestReconciliationNeverReadsFIFOOrOverwritesMismatch/directory
+[verification:L172:10s] === RUN   TestReconciliationNeverReadsFIFOOrOverwritesMismatch/symlink
+[verification:L173:10s] === RUN   TestReconciliationNeverReadsFIFOOrOverwritesMismatch/mismatch
+[verification:L174:10s] === RUN   TestReconciliationNeverReadsFIFOOrOverwritesMismatch/nonexecutable
+[verification:L175:10s] --- PASS: TestReconciliationNeverReadsFIFOOrOverwritesMismatch (0.00s)
+[verification:L176:10s]     --- PASS: TestReconciliationNeverReadsFIFOOrOverwritesMismatch/fifo (0.00s)
+[verification:L177:10s]     --- PASS: TestReconciliationNeverReadsFIFOOrOverwritesMismatch/directory (0.00s)
+[verification:L178:10s]     --- PASS: TestReconciliationNeverReadsFIFOOrOverwritesMismatch/symlink (0.00s)
+[verification:L179:10s]     --- PASS: TestReconciliationNeverReadsFIFOOrOverwritesMismatch/mismatch (0.00s)
+[verification:L180:10s]     --- PASS: TestReconciliationNeverReadsFIFOOrOverwritesMismatch/nonexecutable (0.00s)
+[verification:L181:10s] === RUN   TestUncertainMutatingResultNeverSuccess
+[verification:L182:10s] --- PASS: TestUncertainMutatingResultNeverSuccess (0.00s)
+[verification:L183:10s] === RUN   TestCutoverJSONRejectsDuplicateNestedAuthorityAndTrailingValues
+[verification:L184:10s] --- PASS: TestCutoverJSONRejectsDuplicateNestedAuthorityAndTrailingValues (0.00s)
+[verification:L185:10s] === RUN   TestActualRelayStoreInterruptedCutoverOfflineRecovery
+[verification:L186:10s] --- PASS: TestActualRelayStoreInterruptedCutoverOfflineRecovery (0.08s)
+[verification:L187:10s] === RUN   TestInterruptAfterFenceRecoversWithoutRelayAndPreservesAcceptedWork
+[verification:L188:10s] --- PASS: TestInterruptAfterFenceRecoversWithoutRelayAndPreservesAcceptedWork (0.03s)
+[verification:L189:10s] === RUN   TestUncertainCandidateNeverAutoRestoresAndRecoveryOnlyForward
+[verification:L190:10s] --- PASS: TestUncertainCandidateNeverAutoRestoresAndRecoveryOnlyForward (0.02s)
+[verification:L191:10s] === RUN   TestBootoutFailureRestoresExactOriginalAndSecondApplyRefuses
+[verification:L192:10s] --- PASS: TestBootoutFailureRestoresExactOriginalAndSecondApplyRefuses (0.02s)
+[verification:L193:10s] === RUN   TestRegistrationUnknownAfterFenceNeverBootstraps
+[verification:L194:10s] --- PASS: TestRegistrationUnknownAfterFenceNeverBootstraps (0.01s)
+[verification:L195:10s] === RUN   TestRecoveryRefusesChangedAcceptedWorkOrSnapshot
+[verification:L196:10s] === RUN   TestRecoveryRefusesChangedAcceptedWorkOrSnapshot/work
+[verification:L197:10s] === RUN   TestRecoveryRefusesChangedAcceptedWorkOrSnapshot/snapshot
+[verification:L198:10s] === RUN   TestRecoveryRefusesChangedAcceptedWorkOrSnapshot/work-old
+[verification:L199:10s] --- PASS: TestRecoveryRefusesChangedAcceptedWorkOrSnapshot (0.05s)
+[verification:L200:10s]     --- PASS: TestRecoveryRefusesChangedAcceptedWorkOrSnapshot/work (0.02s)
+[verification:L201:10s]     --- PASS: TestRecoveryRefusesChangedAcceptedWorkOrSnapshot/snapshot (0.02s)
+[verification:L202:10s]     --- PASS: TestRecoveryRefusesChangedAcceptedWorkOrSnapshot/work-old (0.02s)
+[verification:L203:10s] === RUN   TestSourceAndProtectedBirthDriftRefuseBeforeMutation
+[verification:L204:10s] === RUN   TestSourceAndProtectedBirthDriftRefuseBeforeMutation/source
+[verification:L205:10s] === RUN   TestSourceAndProtectedBirthDriftRefuseBeforeMutation/birth
+[verification:L206:10s] --- PASS: TestSourceAndProtectedBirthDriftRefuseBeforeMutation (0.01s)
+[verification:L207:10s]     --- PASS: TestSourceAndProtectedBirthDriftRefuseBeforeMutation/source (0.01s)
+[verification:L208:10s]     --- PASS: TestSourceAndProtectedBirthDriftRefuseBeforeMutation/birth (0.00s)
+[verification:L209:10s] PASS
+[verification:L210:10s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	2.156s
+[verification:L211:14s] === RUN   TestInstallPreviewDoesNotCreateRootOrRunCommands
+[verification:L212:14s] --- PASS: TestInstallPreviewDoesNotCreateRootOrRunCommands (0.00s)
+[verification:L213:14s] === RUN   TestInstallPinsOneBinaryAliasAndAtomicActivation
+[verification:L214:14s] --- PASS: TestInstallPinsOneBinaryAliasAndAtomicActivation (0.01s)
+[verification:L215:14s] === RUN   TestInstallRefusesIncompletePinsAndForeignActivation
+[verification:L216:14s] --- PASS: TestInstallRefusesIncompletePinsAndForeignActivation (0.00s)
+[verification:L217:14s] === RUN   TestInstallRejectsWrongDigestSourceCheckoutAndGoIdentity
+[verification:L218:14s] --- PASS: TestInstallRejectsWrongDigestSourceCheckoutAndGoIdentity (0.00s)
+[verification:L219:14s] === RUN   TestPrivateRootRefusesBroadPermissionsAndSymlinks
+[verification:L220:14s] --- PASS: TestPrivateRootRefusesBroadPermissionsAndSymlinks (0.00s)
+[verification:L221:14s] === RUN   TestVerifiedExtractionPreservesOnlySelectedSafeMembers
+[verification:L222:14s] --- PASS: TestVerifiedExtractionPreservesOnlySelectedSafeMembers (0.00s)
+[verification:L223:14s] === RUN   TestExtractionRefusesTraversalAndLinks
+[verification:L224:14s] --- PASS: TestExtractionRefusesTraversalAndLinks (0.00s)
+[verification:L225:14s] === RUN   TestToolchainRetainsMeasuredToolsWithNoResolver
+[verification:L226:14s] --- PASS: TestToolchainRetainsMeasuredToolsWithNoResolver (0.00s)
+[verification:L227:14s] === RUN   TestCICommandIsolationIsExplicit
+[verification:L228:14s] --- PASS: TestCICommandIsolationIsExplicit (0.00s)
+[verification:L229:14s] === RUN   TestCIPreviewIsInertAndManifestFailsBeforeMutation
+[verification:L230:14s] --- PASS: TestCIPreviewIsInertAndManifestFailsBeforeMutation (0.00s)
+[verification:L231:14s] === RUN   TestNativeSkeletonCannotPretendTemplateWasSealed
+[verification:L232:14s] --- PASS: TestNativeSkeletonCannotPretendTemplateWasSealed (0.00s)
+[verification:L233:14s] === RUN   TestArtifactInputRejectsUnapprovedBytes
+[verification:L234:14s] --- PASS: TestArtifactInputRejectsUnapprovedBytes (0.00s)
+[verification:L235:14s] === RUN   TestBridgeInstallPreviewAndIndependentExecutableIdentity
+[verification:L236:14s] --- PASS: TestBridgeInstallPreviewAndIndependentExecutableIdentity (0.00s)
+[verification:L237:14s] === RUN   TestBridgeUnknownRegistrationNeverMutates
+[verification:L238:14s] --- PASS: TestBridgeUnknownRegistrationNeverMutates (0.00s)
+[verification:L239:14s] === RUN   TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID
+[verification:L240:14s] === RUN   TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/gone
+[verification:L241:14s] === RUN   TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/reused
+[verification:L242:14s] === RUN   TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/alive
+[verification:L243:14s] === RUN   TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/unknown
+[verification:L244:14s] --- PASS: TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID (0.00s)
+[verification:L245:14s]     --- PASS: TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/gone (0.00s)
+[verification:L246:14s]     --- PASS: TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/reused (0.00s)
+[verification:L247:14s]     --- PASS: TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/alive (0.00s)
+[verification:L248:14s]     --- PASS: TestBridgeUninstallDistinguishesGoneReusedAliveAndUnknownPID/unknown (0.00s)
+[verification:L249:14s] === RUN   TestBridgeRefusesLabelPathTraversalAndUnloadedExistingPlist
+[verification:L250:14s] --- PASS: TestBridgeRefusesLabelPathTraversalAndUnloadedExistingPlist (0.00s)
+[verification:L251:14s] === RUN   TestGuestHelperInstallUsesImmutableDigestPath
+[verification:L252:14s] --- PASS: TestGuestHelperInstallUsesImmutableDigestPath (0.00s)
+[verification:L253:14s] === RUN   TestMeasuredToolchainManifestContainsObservedClosure
+[verification:L254:14s] --- PASS: TestMeasuredToolchainManifestContainsObservedClosure (0.00s)
+[verification:L255:14s] === RUN   TestMakeInstallBinaryDirectoryAndOwnedAlias
+[verification:L256:14s] === RUN   TestMakeInstallBinaryDirectoryAndOwnedAlias/explicit_GOBIN
+[verification:L257:14s] === RUN   TestMakeInstallBinaryDirectoryAndOwnedAlias/default_GOPATH
+[verification:L258:14s] === RUN   TestMakeInstallBinaryDirectoryAndOwnedAlias/multiple_GOPATH_entries
+[verification:L259:14s] --- PASS: TestMakeInstallBinaryDirectoryAndOwnedAlias (0.04s)
+[verification:L260:14s]     --- PASS: TestMakeInstallBinaryDirectoryAndOwnedAlias/explicit_GOBIN (0.01s)
+[verification:L261:14s]     --- PASS: TestMakeInstallBinaryDirectoryAndOwnedAlias/default_GOPATH (0.01s)
+[verification:L262:14s]     --- PASS: TestMakeInstallBinaryDirectoryAndOwnedAlias/multiple_GOPATH_entries (0.01s)
+[verification:L263:14s] === RUN   TestMakeInstallRefusesUnrelatedAliasBeforeBuilding
+[verification:L264:14s] === RUN   TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/file
+[verification:L265:14s] === RUN   TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/directory
+[verification:L266:14s] === RUN   TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/other_symlink
+[verification:L267:14s] === RUN   TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/absolute_zeo_symlink
+[verification:L268:14s] --- PASS: TestMakeInstallRefusesUnrelatedAliasBeforeBuilding (0.02s)
+[verification:L269:14s]     --- PASS: TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/file (0.00s)
+[verification:L270:14s]     --- PASS: TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/directory (0.00s)
+[verification:L271:14s]     --- PASS: TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/other_symlink (0.01s)
+[verification:L272:14s]     --- PASS: TestMakeInstallRefusesUnrelatedAliasBeforeBuilding/absolute_zeo_symlink (0.01s)
+[verification:L273:14s] === RUN   TestMakeInstallFailureDoesNotCreateAlias
+[verification:L274:14s] --- PASS: TestMakeInstallFailureDoesNotCreateAlias (0.01s)
+[verification:L275:14s] PASS
+[verification:L276:14s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	1.100s
+

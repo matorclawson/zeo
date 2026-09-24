@@ -1,0 +1,76 @@
+/home/rodbot.guest/.zeo-image-build-108e8c10-v2/context
+Dockerfile: OK
+debs/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb: OK
+debs/libutempter0_1.2.1-3_arm64.deb: OK
+debs/tmux_3.3a-3_arm64.deb: OK
+DEPRECATED: The legacy builder is deprecated and will be removed in a future release.
+            BuildKit is currently disabled; enable it by removing the DOCKER_BUILDKIT=0
+            environment-variable.
+
+Sending build context to Docker daemon  560.6kB
+Step 1/13 : FROM sha256:93d0d69b1ca8d0aaca00014f76c4b721b503b50e17ca674bfaa5ce27fadcdd64 AS approved_tools
+ ---> 93d0d69b1ca8
+Step 2/13 : RUN mkdir -m 0700 /zeo-retained-tools && cp -L -- /usr/bin/gh /zeo-retained-tools/file-0 && printf '%s  %s\n' 'b993beaeb63e8295059b6c224a24f91df4fcf4d6254941bfbdc4f5f7c40a0058' '/zeo-retained-tools/file-0' | sha256sum -c - && cp -L -- /usr/bin/jq /zeo-retained-tools/file-1 && printf '%s  %s\n' '7783b0cb91736bb073d0cdeac6e3e05464abb0a5bddc235d03dd2cabad4aa080' '/zeo-retained-tools/file-1' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libjq.so.1 /zeo-retained-tools/file-2 && printf '%s  %s\n' '8b4c3b2d4e89ed68bbdadd7c9dce13afa2d9f02a6a1cc84d03102b104b3e16ba' '/zeo-retained-tools/file-2' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libc.so.6 /zeo-retained-tools/file-3 && printf '%s  %s\n' 'e4ac8ae1d81e4865e3aadedb962879cf9415903b3f2ba81ec75e9962b86ab8b0' '/zeo-retained-tools/file-3' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libm.so.6 /zeo-retained-tools/file-4 && printf '%s  %s\n' '3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39' '/zeo-retained-tools/file-4' | sha256sum -c - && cp -L -- /lib/aarch64-linux-gnu/libonig.so.5 /zeo-retained-tools/file-5 && printf '%s  %s\n' '74d7ab0e4b036f559d232fd9fcf1dac673b9799f597f91ddb9805125fc8a5f76' '/zeo-retained-tools/file-5' | sha256sum -c - && cp -L -- /lib/ld-linux-aarch64.so.1 /zeo-retained-tools/file-6 && printf '%s  %s\n' '17538b8f9889a470c061f69a8fea8124da89627311cd16546c133a89f09056df' '/zeo-retained-tools/file-6' | sha256sum -c -
+ ---> Running in d9ece8932ee5
+/zeo-retained-tools/file-0: OK
+/zeo-retained-tools/file-1: OK
+/zeo-retained-tools/file-2: OK
+/zeo-retained-tools/file-3: OK
+/zeo-retained-tools/file-4: OK
+/zeo-retained-tools/file-5: OK
+/zeo-retained-tools/file-6: OK
+ ---> Removed intermediate container d9ece8932ee5
+ ---> f47b41b512d2
+Step 3/13 : FROM golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452
+ ---> ded31c68586d
+Step 4/13 : COPY --from=approved_tools /zeo-retained-tools/file-0 /usr/bin/gh
+ ---> 7b96519b8b31
+Step 5/13 : COPY --from=approved_tools /zeo-retained-tools/file-1 /usr/bin/jq
+ ---> 3df41f7d89f2
+Step 6/13 : COPY --from=approved_tools /zeo-retained-tools/file-2 /lib/aarch64-linux-gnu/libjq.so.1
+ ---> 7c77c93aedb2
+Step 7/13 : COPY --from=approved_tools /zeo-retained-tools/file-3 /lib/aarch64-linux-gnu/libc.so.6
+ ---> 91840b565433
+Step 8/13 : COPY --from=approved_tools /zeo-retained-tools/file-4 /lib/aarch64-linux-gnu/libm.so.6
+ ---> 53d0fe413f9b
+Step 9/13 : COPY --from=approved_tools /zeo-retained-tools/file-5 /lib/aarch64-linux-gnu/libonig.so.5
+ ---> 7c536286dc79
+Step 10/13 : COPY --from=approved_tools /zeo-retained-tools/file-6 /lib/ld-linux-aarch64.so.1
+ ---> da51782c051a
+Step 11/13 : RUN printf '%s  %s\n' 'b993beaeb63e8295059b6c224a24f91df4fcf4d6254941bfbdc4f5f7c40a0058' '/usr/bin/gh' | sha256sum -c - && printf '%s  %s\n' '7783b0cb91736bb073d0cdeac6e3e05464abb0a5bddc235d03dd2cabad4aa080' '/usr/bin/jq' | sha256sum -c - && printf '%s  %s\n' '8b4c3b2d4e89ed68bbdadd7c9dce13afa2d9f02a6a1cc84d03102b104b3e16ba' '/lib/aarch64-linux-gnu/libjq.so.1' | sha256sum -c - && printf '%s  %s\n' 'e4ac8ae1d81e4865e3aadedb962879cf9415903b3f2ba81ec75e9962b86ab8b0' '/lib/aarch64-linux-gnu/libc.so.6' | sha256sum -c - && printf '%s  %s\n' '3c4cb3be0b974edf05f023f85ab15107fb5afc2687163593d0d4cf8e80c17b39' '/lib/aarch64-linux-gnu/libm.so.6' | sha256sum -c - && printf '%s  %s\n' '74d7ab0e4b036f559d232fd9fcf1dac673b9799f597f91ddb9805125fc8a5f76' '/lib/aarch64-linux-gnu/libonig.so.5' | sha256sum -c - && printf '%s  %s\n' '17538b8f9889a470c061f69a8fea8124da89627311cd16546c133a89f09056df' '/lib/ld-linux-aarch64.so.1' | sha256sum -c - && /usr/bin/gh --version && /usr/bin/jq --version
+ ---> Running in 3ac07d24a3b1
+/usr/bin/gh: OK
+/usr/bin/jq: OK
+/lib/aarch64-linux-gnu/libjq.so.1: OK
+/lib/aarch64-linux-gnu/libc.so.6: OK
+/lib/aarch64-linux-gnu/libm.so.6: OK
+/lib/aarch64-linux-gnu/libonig.so.5: OK
+/lib/ld-linux-aarch64.so.1: OK
+gh version 2.23.0 (2023-02-27 Debian 2.23.0+dfsg1-1)
+https://github.com/cli/cli/releases/tag/v2.23.0
+jq-1.6
+ ---> Removed intermediate container 3ac07d24a3b1
+ ---> 6fe9ef265e0b
+Step 12/13 : COPY debs/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb debs/libutempter0_1.2.1-3_arm64.deb debs/tmux_3.3a-3_arm64.deb /tmp/
+ ---> 80be87b99724
+Step 13/13 : RUN dpkg -i /tmp/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb /tmp/libutempter0_1.2.1-3_arm64.deb /tmp/tmux_3.3a-3_arm64.deb  && dpkg-query -W -f '${Version}\n' libevent-core-2.1-7 | grep -qx '2.1.12-stable-8'  && dpkg-query -W -f '${Version}\n' libutempter0 | grep -qx '1.2.1-3'  && dpkg-query -W -f '${Version}\n' tmux | grep -qx '3.3a-3'  && test "$(tmux -V)" = "tmux 3.3a"  && rm /tmp/libevent-core-2.1-7_2.1.12-stable-8_arm64.deb /tmp/libutempter0_1.2.1-3_arm64.deb /tmp/tmux_3.3a-3_arm64.deb
+ ---> Running in 5b29d806ef30
+Selecting previously unselected package libevent-core-2.1-7:arm64.
+(Reading database ... 15649 files and directories currently installed.)
+Preparing to unpack .../libevent-core-2.1-7_2.1.12-stable-8_arm64.deb ...
+Unpacking libevent-core-2.1-7:arm64 (2.1.12-stable-8) ...
+Selecting previously unselected package libutempter0:arm64.
+Preparing to unpack .../libutempter0_1.2.1-3_arm64.deb ...
+Unpacking libutempter0:arm64 (1.2.1-3) ...
+Selecting previously unselected package tmux.
+Preparing to unpack /tmp/tmux_3.3a-3_arm64.deb ...
+Unpacking tmux (3.3a-3) ...
+Setting up libevent-core-2.1-7:arm64 (2.1.12-stable-8) ...
+Setting up libutempter0:arm64 (1.2.1-3) ...
+Setting up tmux (3.3a-3) ...
+Processing triggers for libc-bin (2.36-9+deb12u14) ...
+ ---> Removed intermediate container 5b29d806ef30
+ ---> 103c9a63ee9a
+Successfully built 103c9a63ee9a
+Successfully tagged zeo-ci-toolchain:go-only-108e8c10-v2
+IMAGE_BUILD_COMPLETE image=sha256:103c9a63ee9ae8a5c23cd4bcb3cd79812ef666308ee3396a3a2772434d815e83 source=108e8c10b99f72d563f597c58bd08e80e042e724 context_sha256=379079666b3df2f636a9a787fed65b5941313de8a07552c6302a4c76fcb706dd

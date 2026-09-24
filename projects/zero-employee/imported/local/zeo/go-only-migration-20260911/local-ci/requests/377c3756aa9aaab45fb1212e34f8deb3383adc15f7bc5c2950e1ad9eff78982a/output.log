@@ -1,0 +1,42 @@
+Note: switching to '7921a2fa606857751093dbffe8259a931bd5c7b5'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "7921a2fa606857751093dbffe8259a931bd5c7b5"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-offline-approval
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19JHtET0NLRVJfSE9TVDotfSIKdGVzdCAiJChnbyB2ZXJzaW9uKSIgPSAnZ28gdmVyc2lvbiBnbzEuMjcuMCBsaW51eC9hcm02NCcKZ28gdGVzdCAtcmFjZSAtY291bnQ9MSAuL2ludGVybmFsL3J1bnRpbWVjdXRvdmVyIC4vY21kL3plby1jdXRvdmVyCm1rZGlyIC1wIGJ1aWxkL2NpLXBvbGljeS1xdWFsaWZpY2F0aW9uCkNHT19FTkFCTEVEPTAgR09PUz1kYXJ3aW4gR09BUkNIPWFybTY0IGdvIGJ1aWxkIC10cmltcGF0aCAtYnVpbGR2Y3M9dHJ1ZSAtbyBidWlsZC9jaS1wb2xpY3ktcXVhbGlmaWNhdGlvbi96ZW8tY3V0b3Zlci1kYXJ3aW4tYXJtNjQgLi9jbWQvemVvLWN1dG92ZXIKZ28gdmVyc2lvbiAtbSBidWlsZC9jaS1wb2xpY3ktcXVhbGlmaWNhdGlvbi96ZW8tY3V0b3Zlci1kYXJ3aW4tYXJtNjQKc2hhMjU2c3VtIGJ1aWxkL2NpLXBvbGljeS1xdWFsaWZpY2F0aW9uL3plby1jdXRvdmVyLWRhcndpbi1hcm02NApzdGF0dXM9JChnaXQgc3RhdHVzIC0tcG9yY2VsYWluKQp0ZXN0IC16ICIkc3RhdHVzIgplY2hvIENJX1BPTElDWV9GT0NVU0VEX1BBU1NFRAo= | base64 -d > /tmp/zeo-offline-approval/qualify.sh
+[verification:L8:0s] + printf '%s  %s
+[verification:L9:0s] ' d934b8b667aa8a4d0238782985762f0b475ed0be51b4037e1ad731e2c6de1e02 /tmp/zeo-offline-approval/qualify.sh | sha256sum -c -
+[verification:L10:0s] /tmp/zeo-offline-approval/qualify.sh: OK
+[verification:L11:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-offline-approval GOCACHE=/tmp/zeo-offline-approval/cache GOMODCACHE=/tmp/zeo-offline-approval/mod; bash /tmp/zeo-offline-approval/qualify.sh'
+[verification:L12:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L13:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L14:23s] --- FAIL: TestDirectFileAnchorRejectsInitialFinalSymlink (0.07s)
+[verification:L15:23s]     --- FAIL: TestDirectFileAnchorRejectsInitialFinalSymlink/immutable (0.04s)
+[verification:L16:23s]         file_anchor_test.go:127: symlink anchor allowed candidate bootstrap
+[verification:L17:23s] FAIL
+[verification:L18:23s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.227s
+[verification:L19:23s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.022s
+[verification:L20:23s] FAIL
+uuid=01M29Q4HZ2VJA10MRRQGV4D38T: exit code 1
+
+{"level":"fatal","error":"uuid=01M29Q4HZ2VJA10MRRQGV4D38T: exit code 1","time":"2026-09-12T03:29:19+01:00","message":"error running cli"}

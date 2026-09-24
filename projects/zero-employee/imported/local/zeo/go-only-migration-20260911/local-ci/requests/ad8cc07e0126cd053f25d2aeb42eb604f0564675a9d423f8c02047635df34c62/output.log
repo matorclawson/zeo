@@ -1,0 +1,767 @@
+Note: switching to '98320a2ee46e9023d93f49d78b5e757ce9518e20'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "98320a2ee46e9023d93f49d78b5e757ce9518e20"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main e0892043629e0d9c1043cea45c1e8937401306ab
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/delivery -run "TestServerDiscoverySeparatesSnapshotFromTarget|TestCIPublicationRequiresSameCompletedCheckOnReadback|TestLocalCIPublicationRecordsBothSuccessAndFailure|TestCIPublisherHoldRequiresExplicitRetry|TestServerPublicationChecksLivePullHeadAndTarget|TestServerPipelineSelectionKeepsEventAndSourceAuthority|TestGitHubMergeEventRefStillRequiresExactPullHead" -count=1 -v; go test -race ./cmd/zeo -run TestWorkerServeStaysAliveWhileBlocked -count=5 -v; go test -race ./internal/localci -run "TestWorkerRetainsStorageObservationCauseWithoutChangingRefusal|TestStorageDiagnosticBoundsAndOrdinaryErrors|TestStandingServerRequiresActualRangeAndCompleteSuccessfulLog|TestManualServerOutcomeRequiresItsOwnPipeline|TestManualTriggerReconciliationUsesProviderMessageWrapper|TestServerRangeEvidenceAcceptsEOFAndRejectsPartialLines" -count=1 -v; go test -race ./internal/delivery -run "TestFreezeUsesPersistentMirrorIncrementally|TestFreezeMirrorBoundsRetainedRefs|TestFreezeRefusesUnsafeMirror|TestServerExistingHoldReportsReasonEachCycle|TestServerFailureClasses|TestServerTransportNeverHolds|TestServerIntegrityAbortsWithoutHold|TestServerCredentialFailureHoldsAndNotifies|TestGitHubStatusesMapToClasses|TestServerDiscoverySeparatesSnapshotFromTarget|TestServerCandidateDeadlineNamesStepAndPassContinues|TestServerExecutionDeadlineBlocksAfterOneRetry|TestServerDeadlineHelpers|TestConcurrentInitialServerChecksCreateOneProviderRun|TestPreAdmissionFailureInvalidatesExistingSuccess" -count=5 -v; go test -race ./cmd/zeo -run TestWorkerServeStaysAliveWhileBlocked -count=5 -v; go test -race ./internal/localci -run "TestProgressWritesOneBoundedLinePerPhase|TestSupervisorRestartsOnlyStaleJobsAndRecords|TestSupervisorRecordsFailedRestartAndMissingHeartbeat|TestHeartbeatBeatsPerCycleAndPulsesOnPhases|TestWorkerTransportOutlivesItsEstablishmentDeadline|TestWorkerPhaseDeadlineBlocksWithPhaseNamed|TestWorkerAdmission" -count=5 -v; go test -race ./internal/processidentity ./internal/corpus ./internal/contextledger ./contracts ./internal/localci ./internal/delivery ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/localci-darwin.test ./internal/localci; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go test -c -o /tmp/zeo-publication/delivery-darwin.test ./internal/delivery; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -o /tmp/zeo-publication/zeo-darwin-arm64 ./cmd/zeo; make verify RELEASE_BASE=e0892043629e0d9c1043cea45c1e8937401306ab; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L10:1s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L11:1s] go: downloading golang.org/x/text v0.14.0
+[verification:L12:10s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L13:35s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:39s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L15:39s] go: downloading github.com/google/uuid v1.6.0
+[verification:L16:40s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:40s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:40s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:66s] === RUN   TestLocalCIPublicationRecordsBothSuccessAndFailure
+[verification:L20:66s] === RUN   TestLocalCIPublicationRecordsBothSuccessAndFailure/PASSED
+[verification:L21:66s] === RUN   TestLocalCIPublicationRecordsBothSuccessAndFailure/FAILED
+[verification:L22:66s] === RUN   TestLocalCIPublicationRecordsBothSuccessAndFailure/UNKNOWN
+[verification:L23:66s] --- PASS: TestLocalCIPublicationRecordsBothSuccessAndFailure (0.01s)
+[verification:L24:66s]     --- PASS: TestLocalCIPublicationRecordsBothSuccessAndFailure/PASSED (0.00s)
+[verification:L25:66s]     --- PASS: TestLocalCIPublicationRecordsBothSuccessAndFailure/FAILED (0.00s)
+[verification:L26:66s]     --- PASS: TestLocalCIPublicationRecordsBothSuccessAndFailure/UNKNOWN (0.00s)
+[verification:L27:66s] === RUN   TestCIPublicationRequiresSameCompletedCheckOnReadback
+[verification:L28:66s] === RUN   TestCIPublicationRequiresSameCompletedCheckOnReadback/missing-id
+[verification:L29:66s] === RUN   TestCIPublicationRequiresSameCompletedCheckOnReadback/different-id
+[verification:L30:66s] === RUN   TestCIPublicationRequiresSameCompletedCheckOnReadback/unfinished
+[verification:L31:66s] --- PASS: TestCIPublicationRequiresSameCompletedCheckOnReadback (0.00s)
+[verification:L32:66s]     --- PASS: TestCIPublicationRequiresSameCompletedCheckOnReadback/missing-id (0.00s)
+[verification:L33:66s]     --- PASS: TestCIPublicationRequiresSameCompletedCheckOnReadback/different-id (0.00s)
+[verification:L34:66s]     --- PASS: TestCIPublicationRequiresSameCompletedCheckOnReadback/unfinished (0.00s)
+[verification:L35:66s] === RUN   TestCIPublisherHoldRequiresExplicitRetry
+[verification:L36:66s] --- PASS: TestCIPublisherHoldRequiresExplicitRetry (0.03s)
+[verification:L37:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget
+[verification:L38:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence
+[verification:L39:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row
+[verification:L40:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit
+[verification:L41:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked
+[verification:L42:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred
+[verification:L43:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global
+[verification:L44:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global
+[verification:L45:66s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global
+[verification:L46:66s] --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget (0.02s)
+[verification:L47:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence (0.00s)
+[verification:L48:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row (0.00s)
+[verification:L49:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit (0.00s)
+[verification:L50:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked (0.00s)
+[verification:L51:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred (0.00s)
+[verification:L52:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global (0.00s)
+[verification:L53:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global (0.00s)
+[verification:L54:66s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global (0.00s)
+[verification:L55:66s] === RUN   TestServerPublicationChecksLivePullHeadAndTarget
+[verification:L56:66s] --- PASS: TestServerPublicationChecksLivePullHeadAndTarget (0.00s)
+[verification:L57:66s] === RUN   TestServerPipelineSelectionKeepsEventAndSourceAuthority
+[verification:L58:66s] --- PASS: TestServerPipelineSelectionKeepsEventAndSourceAuthority (0.00s)
+[verification:L59:66s] === RUN   TestGitHubMergeEventRefStillRequiresExactPullHead
+[verification:L60:66s] --- PASS: TestGitHubMergeEventRefStillRequiresExactPullHead (0.00s)
+[verification:L61:66s] PASS
+[verification:L62:67s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	1.133s
+[verification:L63:67s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L64:68s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L65:75s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L66:75s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L67:75s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L68:75s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L69:75s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L70:75s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L71:75s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L72:75s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L73:75s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L74:75s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L75:75s] PASS
+[verification:L76:76s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	1.051s
+[verification:L77:77s] === RUN   TestStandingServerRequiresActualRangeAndCompleteSuccessfulLog
+[verification:L78:77s] --- PASS: TestStandingServerRequiresActualRangeAndCompleteSuccessfulLog (0.05s)
+[verification:L79:77s] === RUN   TestManualServerOutcomeRequiresItsOwnPipeline
+[verification:L80:77s] --- PASS: TestManualServerOutcomeRequiresItsOwnPipeline (0.00s)
+[verification:L81:77s] === RUN   TestManualTriggerReconciliationUsesProviderMessageWrapper
+[verification:L82:77s] --- PASS: TestManualTriggerReconciliationUsesProviderMessageWrapper (0.00s)
+[verification:L83:77s] === RUN   TestServerRangeEvidenceAcceptsEOFAndRejectsPartialLines
+[verification:L84:77s] --- PASS: TestServerRangeEvidenceAcceptsEOFAndRejectsPartialLines (0.00s)
+[verification:L85:77s] === RUN   TestWorkerRetainsStorageObservationCauseWithoutChangingRefusal
+[verification:L86:77s] === RUN   TestWorkerRetainsStorageObservationCauseWithoutChangingRefusal/volume
+[verification:L87:77s] === RUN   TestWorkerRetainsStorageObservationCauseWithoutChangingRefusal/parent
+[verification:L88:77s] --- PASS: TestWorkerRetainsStorageObservationCauseWithoutChangingRefusal (0.00s)
+[verification:L89:77s]     --- PASS: TestWorkerRetainsStorageObservationCauseWithoutChangingRefusal/volume (0.00s)
+[verification:L90:77s]     --- PASS: TestWorkerRetainsStorageObservationCauseWithoutChangingRefusal/parent (0.00s)
+[verification:L91:77s] === RUN   TestStorageDiagnosticBoundsAndOrdinaryErrors
+[verification:L92:77s] --- PASS: TestStorageDiagnosticBoundsAndOrdinaryErrors (0.00s)
+[verification:L93:77s] PASS
+[verification:L94:78s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	1.087s
+[verification:L95:78s] === RUN   TestFreezeUsesPersistentMirrorIncrementally
+[verification:L96:78s] --- PASS: TestFreezeUsesPersistentMirrorIncrementally (0.14s)
+[verification:L97:78s] === RUN   TestFreezeMirrorBoundsRetainedRefs
+[verification:L98:78s] --- PASS: TestFreezeMirrorBoundsRetainedRefs (0.09s)
+[verification:L99:78s] === RUN   TestFreezeRefusesUnsafeMirror
+[verification:L100:78s] --- PASS: TestFreezeRefusesUnsafeMirror (0.01s)
+[verification:L101:78s] === RUN   TestServerCandidateDeadlineNamesStepAndPassContinues
+[verification:L102:79s] --- PASS: TestServerCandidateDeadlineNamesStepAndPassContinues (1.01s)
+[verification:L103:79s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry
+[verification:L104:79s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched
+[verification:L105:79s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created
+[verification:L106:79s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already
+[verification:L107:79s] --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry (0.01s)
+[verification:L108:79s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched (0.00s)
+[verification:L109:79s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created (0.00s)
+[verification:L110:79s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already (0.01s)
+[verification:L111:79s] === RUN   TestServerDeadlineHelpers
+[verification:L112:79s] --- PASS: TestServerDeadlineHelpers (0.00s)
+[verification:L113:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget
+[verification:L114:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence
+[verification:L115:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row
+[verification:L116:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit
+[verification:L117:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked
+[verification:L118:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred
+[verification:L119:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global
+[verification:L120:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global
+[verification:L121:79s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global
+[verification:L122:79s] --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget (0.02s)
+[verification:L123:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence (0.00s)
+[verification:L124:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row (0.00s)
+[verification:L125:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit (0.00s)
+[verification:L126:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked (0.00s)
+[verification:L127:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred (0.00s)
+[verification:L128:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global (0.00s)
+[verification:L129:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global (0.00s)
+[verification:L130:79s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global (0.00s)
+[verification:L131:79s] === RUN   TestServerFailureClasses
+[verification:L132:79s] --- PASS: TestServerFailureClasses (0.00s)
+[verification:L133:79s] === RUN   TestServerTransportNeverHolds
+[verification:L134:79s] --- PASS: TestServerTransportNeverHolds (0.01s)
+[verification:L135:79s] === RUN   TestServerIntegrityAbortsWithoutHold
+[verification:L136:79s] --- PASS: TestServerIntegrityAbortsWithoutHold (0.00s)
+[verification:L137:79s] === RUN   TestServerCredentialFailureHoldsAndNotifies
+[verification:L138:79s] --- PASS: TestServerCredentialFailureHoldsAndNotifies (0.00s)
+[verification:L139:79s] === RUN   TestGitHubStatusesMapToClasses
+[verification:L140:79s] --- PASS: TestGitHubStatusesMapToClasses (0.00s)
+[verification:L141:79s] === RUN   TestServerExistingHoldReportsReasonEachCycle
+[verification:L142:79s] --- PASS: TestServerExistingHoldReportsReasonEachCycle (0.00s)
+[verification:L143:79s] === RUN   TestConcurrentInitialServerChecksCreateOneProviderRun
+[verification:L144:79s] --- PASS: TestConcurrentInitialServerChecksCreateOneProviderRun (0.03s)
+[verification:L145:79s] === RUN   TestPreAdmissionFailureInvalidatesExistingSuccess
+[verification:L146:79s] --- PASS: TestPreAdmissionFailureInvalidatesExistingSuccess (0.00s)
+[verification:L147:80s] === RUN   TestFreezeUsesPersistentMirrorIncrementally
+[verification:L148:80s] --- PASS: TestFreezeUsesPersistentMirrorIncrementally (0.13s)
+[verification:L149:80s] === RUN   TestFreezeMirrorBoundsRetainedRefs
+[verification:L150:80s] --- PASS: TestFreezeMirrorBoundsRetainedRefs (0.09s)
+[verification:L151:80s] === RUN   TestFreezeRefusesUnsafeMirror
+[verification:L152:80s] --- PASS: TestFreezeRefusesUnsafeMirror (0.01s)
+[verification:L153:80s] === RUN   TestServerCandidateDeadlineNamesStepAndPassContinues
+[verification:L154:81s] --- PASS: TestServerCandidateDeadlineNamesStepAndPassContinues (1.01s)
+[verification:L155:81s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry
+[verification:L156:81s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched
+[verification:L157:81s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created
+[verification:L158:81s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already
+[verification:L159:81s] --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry (0.01s)
+[verification:L160:81s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched (0.00s)
+[verification:L161:81s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created (0.00s)
+[verification:L162:81s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already (0.01s)
+[verification:L163:81s] === RUN   TestServerDeadlineHelpers
+[verification:L164:81s] --- PASS: TestServerDeadlineHelpers (0.00s)
+[verification:L165:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget
+[verification:L166:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence
+[verification:L167:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row
+[verification:L168:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit
+[verification:L169:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked
+[verification:L170:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred
+[verification:L171:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global
+[verification:L172:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global
+[verification:L173:81s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global
+[verification:L174:81s] --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget (0.02s)
+[verification:L175:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence (0.00s)
+[verification:L176:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row (0.00s)
+[verification:L177:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit (0.00s)
+[verification:L178:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked (0.00s)
+[verification:L179:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred (0.00s)
+[verification:L180:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global (0.00s)
+[verification:L181:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global (0.00s)
+[verification:L182:81s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global (0.00s)
+[verification:L183:81s] === RUN   TestServerFailureClasses
+[verification:L184:81s] --- PASS: TestServerFailureClasses (0.00s)
+[verification:L185:81s] === RUN   TestServerTransportNeverHolds
+[verification:L186:81s] --- PASS: TestServerTransportNeverHolds (0.01s)
+[verification:L187:81s] === RUN   TestServerIntegrityAbortsWithoutHold
+[verification:L188:81s] --- PASS: TestServerIntegrityAbortsWithoutHold (0.00s)
+[verification:L189:81s] === RUN   TestServerCredentialFailureHoldsAndNotifies
+[verification:L190:81s] --- PASS: TestServerCredentialFailureHoldsAndNotifies (0.00s)
+[verification:L191:81s] === RUN   TestGitHubStatusesMapToClasses
+[verification:L192:81s] --- PASS: TestGitHubStatusesMapToClasses (0.00s)
+[verification:L193:81s] === RUN   TestServerExistingHoldReportsReasonEachCycle
+[verification:L194:81s] --- PASS: TestServerExistingHoldReportsReasonEachCycle (0.00s)
+[verification:L195:81s] === RUN   TestConcurrentInitialServerChecksCreateOneProviderRun
+[verification:L196:81s] --- PASS: TestConcurrentInitialServerChecksCreateOneProviderRun (0.03s)
+[verification:L197:81s] === RUN   TestPreAdmissionFailureInvalidatesExistingSuccess
+[verification:L198:81s] --- PASS: TestPreAdmissionFailureInvalidatesExistingSuccess (0.00s)
+[verification:L199:81s] === RUN   TestFreezeUsesPersistentMirrorIncrementally
+[verification:L200:81s] --- PASS: TestFreezeUsesPersistentMirrorIncrementally (0.14s)
+[verification:L201:81s] === RUN   TestFreezeMirrorBoundsRetainedRefs
+[verification:L202:81s] --- PASS: TestFreezeMirrorBoundsRetainedRefs (0.08s)
+[verification:L203:81s] === RUN   TestFreezeRefusesUnsafeMirror
+[verification:L204:81s] --- PASS: TestFreezeRefusesUnsafeMirror (0.01s)
+[verification:L205:81s] === RUN   TestServerCandidateDeadlineNamesStepAndPassContinues
+[verification:L206:82s] --- PASS: TestServerCandidateDeadlineNamesStepAndPassContinues (1.00s)
+[verification:L207:82s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry
+[verification:L208:82s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched
+[verification:L209:82s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created
+[verification:L210:82s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already
+[verification:L211:82s] --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry (0.01s)
+[verification:L212:82s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched (0.00s)
+[verification:L213:82s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created (0.00s)
+[verification:L214:82s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already (0.00s)
+[verification:L215:82s] === RUN   TestServerDeadlineHelpers
+[verification:L216:82s] --- PASS: TestServerDeadlineHelpers (0.00s)
+[verification:L217:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget
+[verification:L218:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence
+[verification:L219:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row
+[verification:L220:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit
+[verification:L221:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked
+[verification:L222:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred
+[verification:L223:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global
+[verification:L224:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global
+[verification:L225:82s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global
+[verification:L226:82s] --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget (0.02s)
+[verification:L227:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence (0.00s)
+[verification:L228:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row (0.00s)
+[verification:L229:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit (0.00s)
+[verification:L230:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked (0.00s)
+[verification:L231:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred (0.00s)
+[verification:L232:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global (0.00s)
+[verification:L233:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global (0.00s)
+[verification:L234:82s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global (0.00s)
+[verification:L235:82s] === RUN   TestServerFailureClasses
+[verification:L236:82s] --- PASS: TestServerFailureClasses (0.00s)
+[verification:L237:82s] === RUN   TestServerTransportNeverHolds
+[verification:L238:82s] --- PASS: TestServerTransportNeverHolds (0.01s)
+[verification:L239:82s] === RUN   TestServerIntegrityAbortsWithoutHold
+[verification:L240:82s] --- PASS: TestServerIntegrityAbortsWithoutHold (0.00s)
+[verification:L241:82s] === RUN   TestServerCredentialFailureHoldsAndNotifies
+[verification:L242:82s] --- PASS: TestServerCredentialFailureHoldsAndNotifies (0.00s)
+[verification:L243:82s] === RUN   TestGitHubStatusesMapToClasses
+[verification:L244:82s] --- PASS: TestGitHubStatusesMapToClasses (0.01s)
+[verification:L245:82s] === RUN   TestServerExistingHoldReportsReasonEachCycle
+[verification:L246:82s] --- PASS: TestServerExistingHoldReportsReasonEachCycle (0.00s)
+[verification:L247:82s] === RUN   TestConcurrentInitialServerChecksCreateOneProviderRun
+[verification:L248:82s] --- PASS: TestConcurrentInitialServerChecksCreateOneProviderRun (0.03s)
+[verification:L249:82s] === RUN   TestPreAdmissionFailureInvalidatesExistingSuccess
+[verification:L250:82s] --- PASS: TestPreAdmissionFailureInvalidatesExistingSuccess (0.00s)
+[verification:L251:82s] === RUN   TestFreezeUsesPersistentMirrorIncrementally
+[verification:L252:82s] --- PASS: TestFreezeUsesPersistentMirrorIncrementally (0.13s)
+[verification:L253:82s] === RUN   TestFreezeMirrorBoundsRetainedRefs
+[verification:L254:83s] --- PASS: TestFreezeMirrorBoundsRetainedRefs (0.09s)
+[verification:L255:83s] === RUN   TestFreezeRefusesUnsafeMirror
+[verification:L256:83s] --- PASS: TestFreezeRefusesUnsafeMirror (0.01s)
+[verification:L257:83s] === RUN   TestServerCandidateDeadlineNamesStepAndPassContinues
+[verification:L258:84s] --- PASS: TestServerCandidateDeadlineNamesStepAndPassContinues (1.00s)
+[verification:L259:84s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry
+[verification:L260:84s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched
+[verification:L261:84s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created
+[verification:L262:84s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already
+[verification:L263:84s] --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry (0.01s)
+[verification:L264:84s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched (0.00s)
+[verification:L265:84s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created (0.00s)
+[verification:L266:84s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already (0.00s)
+[verification:L267:84s] === RUN   TestServerDeadlineHelpers
+[verification:L268:84s] --- PASS: TestServerDeadlineHelpers (0.00s)
+[verification:L269:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget
+[verification:L270:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence
+[verification:L271:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row
+[verification:L272:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit
+[verification:L273:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked
+[verification:L274:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred
+[verification:L275:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global
+[verification:L276:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global
+[verification:L277:84s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global
+[verification:L278:84s] --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget (0.02s)
+[verification:L279:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence (0.00s)
+[verification:L280:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row (0.00s)
+[verification:L281:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit (0.00s)
+[verification:L282:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked (0.00s)
+[verification:L283:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred (0.00s)
+[verification:L284:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global (0.00s)
+[verification:L285:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global (0.00s)
+[verification:L286:84s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global (0.00s)
+[verification:L287:84s] === RUN   TestServerFailureClasses
+[verification:L288:84s] --- PASS: TestServerFailureClasses (0.00s)
+[verification:L289:84s] === RUN   TestServerTransportNeverHolds
+[verification:L290:84s] --- PASS: TestServerTransportNeverHolds (0.01s)
+[verification:L291:84s] === RUN   TestServerIntegrityAbortsWithoutHold
+[verification:L292:84s] --- PASS: TestServerIntegrityAbortsWithoutHold (0.00s)
+[verification:L293:84s] === RUN   TestServerCredentialFailureHoldsAndNotifies
+[verification:L294:84s] --- PASS: TestServerCredentialFailureHoldsAndNotifies (0.00s)
+[verification:L295:84s] === RUN   TestGitHubStatusesMapToClasses
+[verification:L296:84s] --- PASS: TestGitHubStatusesMapToClasses (0.00s)
+[verification:L297:84s] === RUN   TestServerExistingHoldReportsReasonEachCycle
+[verification:L298:84s] --- PASS: TestServerExistingHoldReportsReasonEachCycle (0.00s)
+[verification:L299:84s] === RUN   TestConcurrentInitialServerChecksCreateOneProviderRun
+[verification:L300:84s] --- PASS: TestConcurrentInitialServerChecksCreateOneProviderRun (0.03s)
+[verification:L301:84s] === RUN   TestPreAdmissionFailureInvalidatesExistingSuccess
+[verification:L302:84s] --- PASS: TestPreAdmissionFailureInvalidatesExistingSuccess (0.00s)
+[verification:L303:84s] === RUN   TestFreezeUsesPersistentMirrorIncrementally
+[verification:L304:84s] --- PASS: TestFreezeUsesPersistentMirrorIncrementally (0.14s)
+[verification:L305:84s] === RUN   TestFreezeMirrorBoundsRetainedRefs
+[verification:L306:84s] --- PASS: TestFreezeMirrorBoundsRetainedRefs (0.09s)
+[verification:L307:84s] === RUN   TestFreezeRefusesUnsafeMirror
+[verification:L308:84s] --- PASS: TestFreezeRefusesUnsafeMirror (0.01s)
+[verification:L309:84s] === RUN   TestServerCandidateDeadlineNamesStepAndPassContinues
+[verification:L310:85s] --- PASS: TestServerCandidateDeadlineNamesStepAndPassContinues (1.01s)
+[verification:L311:85s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry
+[verification:L312:85s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched
+[verification:L313:85s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created
+[verification:L314:85s] === RUN   TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already
+[verification:L315:85s] --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry (0.01s)
+[verification:L316:85s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/main_is_never_re-dispatched (0.00s)
+[verification:L317:85s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pending_never_started_uses_created (0.00s)
+[verification:L318:85s]     --- PASS: TestServerExecutionDeadlineBlocksAfterOneRetry/pull_request_retried_once_already (0.01s)
+[verification:L319:85s] === RUN   TestServerDeadlineHelpers
+[verification:L320:85s] --- PASS: TestServerDeadlineHelpers (0.00s)
+[verification:L321:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget
+[verification:L322:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence
+[verification:L323:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row
+[verification:L324:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit
+[verification:L325:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked
+[verification:L326:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred
+[verification:L327:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global
+[verification:L328:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global
+[verification:L329:85s] === RUN   TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global
+[verification:L330:85s] --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget (0.02s)
+[verification:L331:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/stale_snapshot_is_evidence (0.00s)
+[verification:L332:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/strict_snapshot_blocks_only_row (0.00s)
+[verification:L333:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_ignores_unrelated_blocked_and_limit (0.00s)
+[verification:L334:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/explicit_stale_is_blocked (0.00s)
+[verification:L335:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/overflow_deferred (0.00s)
+[verification:L336:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/invalid_head_remains_global (0.00s)
+[verification:L337:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/moving_target_remains_global (0.00s)
+[verification:L338:85s]     --- PASS: TestServerDiscoverySeparatesSnapshotFromTarget/401_remains_global (0.00s)
+[verification:L339:85s] === RUN   TestServerFailureClasses
+[verification:L340:85s] --- PASS: TestServerFailureClasses (0.00s)
+[verification:L341:85s] === RUN   TestServerTransportNeverHolds
+[verification:L342:85s] --- PASS: TestServerTransportNeverHolds (0.01s)
+[verification:L343:85s] === RUN   TestServerIntegrityAbortsWithoutHold
+[verification:L344:85s] --- PASS: TestServerIntegrityAbortsWithoutHold (0.00s)
+[verification:L345:85s] === RUN   TestServerCredentialFailureHoldsAndNotifies
+[verification:L346:85s] --- PASS: TestServerCredentialFailureHoldsAndNotifies (0.00s)
+[verification:L347:85s] === RUN   TestGitHubStatusesMapToClasses
+[verification:L348:85s] --- PASS: TestGitHubStatusesMapToClasses (0.00s)
+[verification:L349:85s] === RUN   TestServerExistingHoldReportsReasonEachCycle
+[verification:L350:85s] --- PASS: TestServerExistingHoldReportsReasonEachCycle (0.00s)
+[verification:L351:85s] === RUN   TestConcurrentInitialServerChecksCreateOneProviderRun
+[verification:L352:85s] --- PASS: TestConcurrentInitialServerChecksCreateOneProviderRun (0.03s)
+[verification:L353:85s] === RUN   TestPreAdmissionFailureInvalidatesExistingSuccess
+[verification:L354:85s] --- PASS: TestPreAdmissionFailureInvalidatesExistingSuccess (0.00s)
+[verification:L355:85s] PASS
+[verification:L356:86s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	7.997s
+[verification:L357:86s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L358:86s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L359:87s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L360:87s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L361:87s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L362:87s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L363:87s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L364:87s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L365:87s] === RUN   TestWorkerServeStaysAliveWhileBlocked
+[verification:L366:87s] --- PASS: TestWorkerServeStaysAliveWhileBlocked (0.00s)
+[verification:L367:87s] PASS
+[verification:L368:88s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	1.045s
+[verification:L369:88s] === RUN   TestProgressWritesOneBoundedLinePerPhase
+[verification:L370:88s] --- PASS: TestProgressWritesOneBoundedLinePerPhase (0.00s)
+[verification:L371:88s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed
+[verification:L372:88s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare
+[verification:L373:88s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check
+[verification:L374:89s] --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed (1.12s)
+[verification:L375:89s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare (0.06s)
+[verification:L376:89s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check (1.06s)
+[verification:L377:89s] === RUN   TestSupervisorRestartsOnlyStaleJobsAndRecords
+[verification:L378:89s] --- PASS: TestSupervisorRestartsOnlyStaleJobsAndRecords (0.01s)
+[verification:L379:89s] === RUN   TestSupervisorRecordsFailedRestartAndMissingHeartbeat
+[verification:L380:89s] --- PASS: TestSupervisorRecordsFailedRestartAndMissingHeartbeat (0.00s)
+[verification:L381:89s] === RUN   TestHeartbeatBeatsPerCycleAndPulsesOnPhases
+[verification:L382:89s] --- PASS: TestHeartbeatBeatsPerCycleAndPulsesOnPhases (0.00s)
+[verification:L383:89s] === RUN   TestWorkerAdmissionEnableRequiresOrderedProof
+[verification:L384:89s] --- PASS: TestWorkerAdmissionEnableRequiresOrderedProof (0.00s)
+[verification:L385:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables
+[verification:L386:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence
+[verification:L387:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior
+[verification:L388:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve
+[verification:L389:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent
+[verification:L390:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim
+[verification:L391:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare
+[verification:L392:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/check
+[verification:L393:89s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport
+[verification:L394:89s] --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables (0.00s)
+[verification:L395:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence (0.00s)
+[verification:L396:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior (0.00s)
+[verification:L397:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve (0.00s)
+[verification:L398:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent (0.00s)
+[verification:L399:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim (0.00s)
+[verification:L400:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare (0.00s)
+[verification:L401:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/check (0.00s)
+[verification:L402:89s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport (0.00s)
+[verification:L403:89s] === RUN   TestWorkerAdmissionCrashClaimPreventsAutomaticRetry
+[verification:L404:89s] --- PASS: TestWorkerAdmissionCrashClaimPreventsAutomaticRetry (0.00s)
+[verification:L405:89s] === RUN   TestWorkerAdmissionReconciliationRetainsUncertainOwnership
+[verification:L406:89s] --- PASS: TestWorkerAdmissionReconciliationRetainsUncertainOwnership (0.00s)
+[verification:L407:89s] === RUN   TestWorkerAdmissionLostProofClosesBeforeUnlock
+[verification:L408:89s] --- PASS: TestWorkerAdmissionLostProofClosesBeforeUnlock (0.00s)
+[verification:L409:89s] === RUN   TestWorkerTransportOutlivesItsEstablishmentDeadline
+[verification:L410:89s] --- PASS: TestWorkerTransportOutlivesItsEstablishmentDeadline (0.00s)
+[verification:L411:89s] === RUN   TestProgressWritesOneBoundedLinePerPhase
+[verification:L412:89s] --- PASS: TestProgressWritesOneBoundedLinePerPhase (0.00s)
+[verification:L413:89s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed
+[verification:L414:89s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare
+[verification:L415:89s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check
+[verification:L416:90s] --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed (1.11s)
+[verification:L417:90s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare (0.05s)
+[verification:L418:90s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check (1.06s)
+[verification:L419:90s] === RUN   TestSupervisorRestartsOnlyStaleJobsAndRecords
+[verification:L420:90s] --- PASS: TestSupervisorRestartsOnlyStaleJobsAndRecords (0.00s)
+[verification:L421:90s] === RUN   TestSupervisorRecordsFailedRestartAndMissingHeartbeat
+[verification:L422:90s] --- PASS: TestSupervisorRecordsFailedRestartAndMissingHeartbeat (0.00s)
+[verification:L423:90s] === RUN   TestHeartbeatBeatsPerCycleAndPulsesOnPhases
+[verification:L424:90s] --- PASS: TestHeartbeatBeatsPerCycleAndPulsesOnPhases (0.00s)
+[verification:L425:90s] === RUN   TestWorkerAdmissionEnableRequiresOrderedProof
+[verification:L426:90s] --- PASS: TestWorkerAdmissionEnableRequiresOrderedProof (0.00s)
+[verification:L427:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables
+[verification:L428:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence
+[verification:L429:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior
+[verification:L430:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve
+[verification:L431:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent
+[verification:L432:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim
+[verification:L433:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare
+[verification:L434:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/check
+[verification:L435:90s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport
+[verification:L436:90s] --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables (0.00s)
+[verification:L437:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence (0.00s)
+[verification:L438:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior (0.00s)
+[verification:L439:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve (0.00s)
+[verification:L440:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent (0.00s)
+[verification:L441:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim (0.00s)
+[verification:L442:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare (0.00s)
+[verification:L443:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/check (0.00s)
+[verification:L444:90s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport (0.00s)
+[verification:L445:90s] === RUN   TestWorkerAdmissionCrashClaimPreventsAutomaticRetry
+[verification:L446:90s] --- PASS: TestWorkerAdmissionCrashClaimPreventsAutomaticRetry (0.00s)
+[verification:L447:90s] === RUN   TestWorkerAdmissionReconciliationRetainsUncertainOwnership
+[verification:L448:90s] --- PASS: TestWorkerAdmissionReconciliationRetainsUncertainOwnership (0.00s)
+[verification:L449:90s] === RUN   TestWorkerAdmissionLostProofClosesBeforeUnlock
+[verification:L450:90s] --- PASS: TestWorkerAdmissionLostProofClosesBeforeUnlock (0.00s)
+[verification:L451:90s] === RUN   TestWorkerTransportOutlivesItsEstablishmentDeadline
+[verification:L452:90s] --- PASS: TestWorkerTransportOutlivesItsEstablishmentDeadline (0.00s)
+[verification:L453:90s] === RUN   TestProgressWritesOneBoundedLinePerPhase
+[verification:L454:90s] --- PASS: TestProgressWritesOneBoundedLinePerPhase (0.00s)
+[verification:L455:90s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed
+[verification:L456:90s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare
+[verification:L457:90s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check
+[verification:L458:91s] --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed (1.11s)
+[verification:L459:91s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare (0.05s)
+[verification:L460:91s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check (1.06s)
+[verification:L461:91s] === RUN   TestSupervisorRestartsOnlyStaleJobsAndRecords
+[verification:L462:91s] --- PASS: TestSupervisorRestartsOnlyStaleJobsAndRecords (0.01s)
+[verification:L463:91s] === RUN   TestSupervisorRecordsFailedRestartAndMissingHeartbeat
+[verification:L464:91s] --- PASS: TestSupervisorRecordsFailedRestartAndMissingHeartbeat (0.00s)
+[verification:L465:91s] === RUN   TestHeartbeatBeatsPerCycleAndPulsesOnPhases
+[verification:L466:91s] --- PASS: TestHeartbeatBeatsPerCycleAndPulsesOnPhases (0.00s)
+[verification:L467:91s] === RUN   TestWorkerAdmissionEnableRequiresOrderedProof
+[verification:L468:91s] --- PASS: TestWorkerAdmissionEnableRequiresOrderedProof (0.00s)
+[verification:L469:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables
+[verification:L470:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence
+[verification:L471:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior
+[verification:L472:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve
+[verification:L473:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent
+[verification:L474:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim
+[verification:L475:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare
+[verification:L476:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/check
+[verification:L477:91s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport
+[verification:L478:91s] --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables (0.00s)
+[verification:L479:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence (0.00s)
+[verification:L480:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior (0.00s)
+[verification:L481:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve (0.00s)
+[verification:L482:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent (0.00s)
+[verification:L483:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim (0.00s)
+[verification:L484:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare (0.00s)
+[verification:L485:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/check (0.00s)
+[verification:L486:91s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport (0.00s)
+[verification:L487:91s] === RUN   TestWorkerAdmissionCrashClaimPreventsAutomaticRetry
+[verification:L488:91s] --- PASS: TestWorkerAdmissionCrashClaimPreventsAutomaticRetry (0.00s)
+[verification:L489:91s] === RUN   TestWorkerAdmissionReconciliationRetainsUncertainOwnership
+[verification:L490:91s] --- PASS: TestWorkerAdmissionReconciliationRetainsUncertainOwnership (0.00s)
+[verification:L491:91s] === RUN   TestWorkerAdmissionLostProofClosesBeforeUnlock
+[verification:L492:91s] --- PASS: TestWorkerAdmissionLostProofClosesBeforeUnlock (0.00s)
+[verification:L493:91s] === RUN   TestWorkerTransportOutlivesItsEstablishmentDeadline
+[verification:L494:91s] --- PASS: TestWorkerTransportOutlivesItsEstablishmentDeadline (0.00s)
+[verification:L495:91s] === RUN   TestProgressWritesOneBoundedLinePerPhase
+[verification:L496:91s] --- PASS: TestProgressWritesOneBoundedLinePerPhase (0.00s)
+[verification:L497:91s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed
+[verification:L498:91s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare
+[verification:L499:91s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check
+[verification:L500:92s] --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed (1.12s)
+[verification:L501:92s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare (0.06s)
+[verification:L502:92s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check (1.06s)
+[verification:L503:92s] === RUN   TestSupervisorRestartsOnlyStaleJobsAndRecords
+[verification:L504:92s] --- PASS: TestSupervisorRestartsOnlyStaleJobsAndRecords (0.00s)
+[verification:L505:92s] === RUN   TestSupervisorRecordsFailedRestartAndMissingHeartbeat
+[verification:L506:92s] --- PASS: TestSupervisorRecordsFailedRestartAndMissingHeartbeat (0.00s)
+[verification:L507:92s] === RUN   TestHeartbeatBeatsPerCycleAndPulsesOnPhases
+[verification:L508:92s] --- PASS: TestHeartbeatBeatsPerCycleAndPulsesOnPhases (0.00s)
+[verification:L509:92s] === RUN   TestWorkerAdmissionEnableRequiresOrderedProof
+[verification:L510:92s] --- PASS: TestWorkerAdmissionEnableRequiresOrderedProof (0.00s)
+[verification:L511:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables
+[verification:L512:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence
+[verification:L513:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior
+[verification:L514:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve
+[verification:L515:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent
+[verification:L516:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim
+[verification:L517:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare
+[verification:L518:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/check
+[verification:L519:92s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport
+[verification:L520:92s] --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables (0.00s)
+[verification:L521:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence (0.00s)
+[verification:L522:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior (0.00s)
+[verification:L523:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve (0.00s)
+[verification:L524:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent (0.00s)
+[verification:L525:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim (0.00s)
+[verification:L526:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare (0.00s)
+[verification:L527:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/check (0.00s)
+[verification:L528:92s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport (0.00s)
+[verification:L529:92s] === RUN   TestWorkerAdmissionCrashClaimPreventsAutomaticRetry
+[verification:L530:92s] --- PASS: TestWorkerAdmissionCrashClaimPreventsAutomaticRetry (0.00s)
+[verification:L531:92s] === RUN   TestWorkerAdmissionReconciliationRetainsUncertainOwnership
+[verification:L532:92s] --- PASS: TestWorkerAdmissionReconciliationRetainsUncertainOwnership (0.00s)
+[verification:L533:92s] === RUN   TestWorkerAdmissionLostProofClosesBeforeUnlock
+[verification:L534:92s] --- PASS: TestWorkerAdmissionLostProofClosesBeforeUnlock (0.00s)
+[verification:L535:92s] === RUN   TestWorkerTransportOutlivesItsEstablishmentDeadline
+[verification:L536:92s] --- PASS: TestWorkerTransportOutlivesItsEstablishmentDeadline (0.00s)
+[verification:L537:92s] === RUN   TestProgressWritesOneBoundedLinePerPhase
+[verification:L538:92s] --- PASS: TestProgressWritesOneBoundedLinePerPhase (0.00s)
+[verification:L539:92s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed
+[verification:L540:92s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare
+[verification:L541:92s] === RUN   TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check
+[verification:L542:93s] --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed (1.12s)
+[verification:L543:93s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/prepare (0.06s)
+[verification:L544:93s]     --- PASS: TestWorkerPhaseDeadlineBlocksWithPhaseNamed/check (1.06s)
+[verification:L545:93s] === RUN   TestSupervisorRestartsOnlyStaleJobsAndRecords
+[verification:L546:93s] --- PASS: TestSupervisorRestartsOnlyStaleJobsAndRecords (0.01s)
+[verification:L547:93s] === RUN   TestSupervisorRecordsFailedRestartAndMissingHeartbeat
+[verification:L548:93s] --- PASS: TestSupervisorRecordsFailedRestartAndMissingHeartbeat (0.00s)
+[verification:L549:93s] === RUN   TestHeartbeatBeatsPerCycleAndPulsesOnPhases
+[verification:L550:93s] --- PASS: TestHeartbeatBeatsPerCycleAndPulsesOnPhases (0.00s)
+[verification:L551:93s] === RUN   TestWorkerAdmissionEnableRequiresOrderedProof
+[verification:L552:93s] --- PASS: TestWorkerAdmissionEnableRequiresOrderedProof (0.00s)
+[verification:L553:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables
+[verification:L554:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence
+[verification:L555:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior
+[verification:L556:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve
+[verification:L557:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent
+[verification:L558:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim
+[verification:L559:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare
+[verification:L560:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/check
+[verification:L561:93s] === RUN   TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport
+[verification:L562:93s] --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables (0.00s)
+[verification:L563:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/fence (0.00s)
+[verification:L564:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prior (0.00s)
+[verification:L565:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/reserve (0.00s)
+[verification:L566:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/quiescent (0.00s)
+[verification:L567:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/claim (0.00s)
+[verification:L568:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/prepare (0.00s)
+[verification:L569:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/check (0.00s)
+[verification:L570:93s]     --- PASS: TestWorkerAdmissionMissingPrerequisiteNeverEnables/transport (0.00s)
+[verification:L571:93s] === RUN   TestWorkerAdmissionCrashClaimPreventsAutomaticRetry
+[verification:L572:93s] --- PASS: TestWorkerAdmissionCrashClaimPreventsAutomaticRetry (0.00s)
+[verification:L573:93s] === RUN   TestWorkerAdmissionReconciliationRetainsUncertainOwnership
+[verification:L574:93s] --- PASS: TestWorkerAdmissionReconciliationRetainsUncertainOwnership (0.00s)
+[verification:L575:93s] === RUN   TestWorkerAdmissionLostProofClosesBeforeUnlock
+[verification:L576:93s] --- PASS: TestWorkerAdmissionLostProofClosesBeforeUnlock (0.00s)
+[verification:L577:93s] === RUN   TestWorkerTransportOutlivesItsEstablishmentDeadline
+[verification:L578:93s] --- PASS: TestWorkerTransportOutlivesItsEstablishmentDeadline (0.00s)
+[verification:L579:93s] PASS
+[verification:L580:94s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	6.756s
+[verification:L581:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.024s
+[verification:L582:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.366s
+[verification:L583:98s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.012s
+[verification:L584:98s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.250s
+[verification:L585:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	6.695s
+[verification:L586:108s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	8.929s
+[verification:L587:109s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	3.389s
+[verification:L588:181s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	70.165s
+[verification:L589:181s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.097s
+[verification:L590:181s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	38.124s
+[verification:L591:192s] go: downloading github.com/ncruces/go-strftime v1.0.0
+[verification:L592:208s] project registry valid
+[verification:L593:208s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L594:208s]   zeo-app: PLANNED (verify-app)
+[verification:L595:208s] [34mRunning Go Unit 1 gate...(B[m
+[verification:L596:253s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	36.709s
+[verification:L597:253s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.017s
+[verification:L598:253s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.016s
+[verification:L599:253s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.012s
+[verification:L600:253s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+[verification:L601:253s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+[verification:L602:253s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+[verification:L603:253s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.058s
+[verification:L604:253s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+[verification:L605:253s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.017s
+[verification:L606:253s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+[verification:L607:253s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.014s
+[verification:L608:253s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+[verification:L609:253s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.269s
+[verification:L610:253s] ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.442s
+[verification:L611:253s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.307s
+[verification:L612:253s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.477s
+[verification:L613:253s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.175s
+[verification:L614:253s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.043s
+[verification:L615:254s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	11.383s
+[verification:L616:259s] ok  	github.com/zeroemployeeorg/zero-employee/internal/boundedtool	5.764s
+[verification:L617:259s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.006s
+[verification:L618:259s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.007s
+[verification:L619:259s] ?   	github.com/zeroemployeeorg/zero-employee/internal/cibounds	[no test files]
+[verification:L620:259s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.713s
+[verification:L621:259s] ?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+[verification:L622:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	39.233s
+[verification:L623:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	3.207s
+[verification:L624:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.035s
+[verification:L625:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.008s
+[verification:L626:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.050s
+[verification:L627:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.010s
+[verification:L628:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.371s
+[verification:L629:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.239s
+[verification:L630:298s] ok  	github.com/zeroemployeeorg/zero-employee/internal/custodianrecovery	11.717s
+[verification:L631:299s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	8.524s
+[verification:L632:300s] ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.042s
+[verification:L633:300s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.011s
+[verification:L634:301s] ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.014s
+[verification:L635:304s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.245s
+[verification:L636:304s] ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.021s
+[verification:L637:304s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.090s
+[verification:L638:304s] ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.005s
+[verification:L639:363s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	59.488s
+[verification:L640:363s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	5.857s
+[verification:L641:363s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.029s
+[verification:L642:363s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.423s
+[verification:L643:363s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.005s
+[verification:L644:363s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	47.554s
+[verification:L645:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	130.793s
+[verification:L646:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	3.103s
+[verification:L647:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	2.671s
+[verification:L648:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.268s
+[verification:L649:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	2.021s
+[verification:L650:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operatorinteraction	1.089s
+[verification:L651:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	3.328s
+[verification:L652:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.013s
+[verification:L653:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.497s
+[verification:L654:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.020s
+[verification:L655:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.034s
+[verification:L656:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.106s
+[verification:L657:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.100s
+[verification:L658:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.007s
+[verification:L659:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.014s
+[verification:L660:495s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L661:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.006s
+[verification:L662:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.585s
+[verification:L663:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.006s
+[verification:L664:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.770s
+[verification:L665:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.081s
+[verification:L666:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.217s
+[verification:L667:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.729s
+[verification:L668:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.406s
+[verification:L669:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.500s
+[verification:L670:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	11.433s
+[verification:L671:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.119s
+[verification:L672:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	1.940s
+[verification:L673:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.026s
+[verification:L674:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/standingrecovery	4.891s
+[verification:L675:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.092s
+[verification:L676:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.096s
+[verification:L677:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	18.620s
+[verification:L678:495s] ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.476s
+[verification:L679:502s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	17.269s
+[verification:L680:502s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.188s
+[verification:L681:502s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.909s
+[verification:L682:502s] [32m=== make verify-go GREEN ===(B[m
+[verification:L683:502s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:82: process-handle signal; verify test owns the child
+[verification:L684:502s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:106: process-handle signal; verify test owns the child
+[verification:L685:502s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:127: process-handle signal; verify test owns the child
+[verification:L686:502s] ADVISORY /woodpecker/src/cmd/zeo/principal_test.go:103: process-handle signal; verify test owns the child
+[verification:L687:502s] ADVISORY /woodpecker/src/cmd/zeo/principal_test.go:104: process-handle signal; verify test owns the child
+[verification:L688:502s] ADVISORY /woodpecker/src/internal/authoritygate/gate_test.go:390: process-handle signal; verify test owns the child
+[verification:L689:502s] ADVISORY /woodpecker/src/internal/consolegeometry/geometry_test.go:112: process-handle signal; verify test owns the child
+[verification:L690:502s] ADVISORY /woodpecker/src/internal/custodianrecovery/process_continuity_test.go:49: process-handle signal; verify test owns the child
+[verification:L691:502s] ADVISORY /woodpecker/src/internal/delivery/effect_concurrent_test.go:70: process-handle signal; verify test owns the child
+[verification:L692:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_generation_test.go:154: process-handle signal; verify test owns the child
+[verification:L693:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_host_pool_test.go:68: process-handle signal; verify test owns the child
+[verification:L694:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_launch_test.go:109: process-handle signal; verify test owns the child
+[verification:L695:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_launch_test.go:145: process-handle signal; verify test owns the child
+[verification:L696:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_map_test.go:69: process-handle signal; verify test owns the child
+[verification:L697:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:58: process-handle signal; verify test owns the child
+[verification:L698:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:109: process-handle signal; verify test owns the child
+[verification:L699:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:244: process-handle signal; verify test owns the child
+[verification:L700:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:313: process-handle signal; verify test owns the child
+[verification:L701:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:346: process-handle signal; verify test owns the child
+[verification:L702:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_resources_test.go:84: process-handle signal; verify test owns the child
+[verification:L703:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_timer_test.go:44: process-handle signal; verify test owns the child
+[verification:L704:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_transaction_test.go:342: process-handle signal; verify test owns the child
+[verification:L705:502s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_transaction_test.go:348: process-handle signal; verify test owns the child
+[verification:L706:502s] ADVISORY /woodpecker/src/internal/lifecycle/native_stop_boundary_test.go:37: process-handle signal; verify test owns the child
+[verification:L707:502s] ADVISORY /woodpecker/src/internal/lifecycle/native_stop_boundary_test.go:40: process-handle signal; verify test owns the child
+[verification:L708:502s] ADVISORY /woodpecker/src/internal/lifecycle/native_stop_boundary_test.go:61: process-handle signal; verify test owns the child
+[verification:L709:502s] ADVISORY /woodpecker/src/internal/lifecycle/provider_stop_fence_test.go:49: process-handle signal; verify test owns the child
+[verification:L710:502s] ADVISORY /woodpecker/src/internal/organization/scope_index_test.go:619: process-handle signal; verify test owns the child
+[verification:L711:502s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:37: process-handle signal; verify test owns the child
+[verification:L712:502s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:45: process-handle signal; verify test owns the child
+[verification:L713:502s] ADVISORY /woodpecker/src/internal/processidentity/identity_test.go:54: process-handle signal; verify test owns the child
+[verification:L714:502s] ADVISORY /woodpecker/src/internal/relay/project_projection_test.go:318: process-handle signal; verify test owns the child
+[verification:L715:502s] ADVISORY /woodpecker/src/internal/service/launchd/real_darwin_test.go:112: test command reaches host verb launchctl
+[verification:L716:502s] ADVISORY /woodpecker/src/internal/service/project_relay_projection_test.go:77: process-handle signal; verify test owns the child
+[verification:L717:502s] ADVISORY /woodpecker/src/internal/service/project_relay_projection_test.go:105: process-handle signal; verify test owns the child
+[verification:L718:502s] ADVISORY /woodpecker/src/internal/service/project_start_replacement_test.go:56: process-handle signal; verify test owns the child
+[verification:L719:502s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:169: process-handle signal; verify test owns the child
+[verification:L720:502s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:253: process-handle signal; verify test owns the child
+[verification:L721:502s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:190: process-handle signal; verify test owns the child
+[verification:L722:502s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:561: process-handle signal; verify test owns the child
+[verification:L723:502s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:582: process-handle signal; verify test owns the child
+[verification:L724:502s] ADVISORY /woodpecker/src/internal/service/terminal_live_fleet_test.go:214: process-handle signal; verify test owns the child
+[verification:L725:502s] ADVISORY /woodpecker/src/internal/service/terminal_live_replacement_test.go:511: process-handle signal; verify test owns the child
+[verification:L726:502s] ADVISORY /woodpecker/src/internal/service/terminal_live_test.go:309: process-handle signal; verify test owns the child
+[verification:L727:502s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:132: process-handle signal; verify test owns the child
+[verification:L728:502s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:193: process-handle signal; verify test owns the child
+[verification:L729:502s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:61: process-handle signal; verify test owns the child
+[verification:L730:502s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:84: process-handle signal; verify test owns the child
+[verification:L731:502s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:22: process-handle signal; verify test owns the child
+[verification:L732:502s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:54: process-handle signal; verify test owns the child
+[verification:L733:502s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:122: self-scoped signal; verify child-test guard
+[verification:L734:502s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:145: process-handle signal; verify test owns the child
+[verification:L735:502s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:183: process-handle signal; verify test owns the child
+[verification:L736:502s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:200: process-handle signal; verify test owns the child
+[verification:L737:502s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:63: process-handle signal; verify test owns the child
+[verification:L738:502s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:123: process-handle signal; verify test owns the child
+[verification:L739:502s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:135: process-handle signal; verify test owns the child
+[verification:L740:502s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:294: process-handle signal; verify test owns the child
+[verification:L741:502s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:563: process-handle signal; verify test owns the child
+[verification:L742:502s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:619: process-handle signal; verify test owns the child
+[verification:L743:502s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:778: process-handle signal; verify test owns the child
+[verification:L744:502s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:63: process-handle signal; verify test owns the child
+[verification:L745:502s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:79: process-handle signal; verify test owns the child
+[verification:L746:503s] 
+[verification:L747:503s] [32m=== make verify GREEN (registry + active projects) ===(B[m
+

@@ -1,0 +1,75 @@
+Note: switching to 'a708c920368aea726e1d3637d337d0446f1bc7d2'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "a708c920368aea726e1d3637d337d0446f1bc7d2"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-hooks
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-hooks GOCACHE=/tmp/zeo-hooks/cache GOMODCACHE=/tmp/zeo-hooks/mod; test $(id -u) -ne 0; go test -race -count=1 -v ./internal/orggovernance ./cmd/zeo-org-governance; go test -race -count=1 -v -run "TestInstalled(TrunkGuardLegacyBehavior|GovernanceWarningHook)$" ./internal/authoring ./cmd/zeo; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L11:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L12:12s] === RUN   TestChangedPathsPreservesFrozenOrgContract
+[verification:L13:12s] --- PASS: TestChangedPathsPreservesFrozenOrgContract (0.00s)
+[verification:L14:12s] === RUN   TestGateUsesBaseExemptionsAndOneCompleteBatch
+[verification:L15:12s] --- PASS: TestGateUsesBaseExemptionsAndOneCompleteBatch (0.01s)
+[verification:L16:12s] === RUN   TestGateMissingBaseDebtCannotExemptAndLintFailurePropagates
+[verification:L17:12s] --- PASS: TestGateMissingBaseDebtCannotExemptAndLintFailurePropagates (0.01s)
+[verification:L18:12s] === RUN   TestGateChecksBriefsEvenWithNoChangedGovernance
+[verification:L19:12s] --- PASS: TestGateChecksBriefsEvenWithNoChangedGovernance (0.01s)
+[verification:L20:12s] === RUN   TestGateRefusesWrongHeadAndNonAncestor
+[verification:L21:12s] --- PASS: TestGateRefusesWrongHeadAndNonAncestor (0.01s)
+[verification:L22:12s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments
+[verification:L23:12s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments/ACTIVE
+[verification:L24:12s] === RUN   TestGateInvokesSharedCorpusValidatorForRealDocuments/NOT-A-STATUS
+[verification:L25:12s]     gate_test.go:157: err=<nil> output=BRIEF-NUMBER-GATE: PASS (0 explicitly reconciled historical collision(s))
+[verification:L26:12s]         
+[verification:L27:12s]         1 passed · 0 failed · 0 cannot-grade
+[verification:L28:12s]         Required governance passed for 1 changed artifacts
+[verification:L29:12s] --- FAIL: TestGateInvokesSharedCorpusValidatorForRealDocuments (0.02s)
+[verification:L30:12s]     --- PASS: TestGateInvokesSharedCorpusValidatorForRealDocuments/ACTIVE (0.01s)
+[verification:L31:12s]     --- FAIL: TestGateInvokesSharedCorpusValidatorForRealDocuments/NOT-A-STATUS (0.01s)
+[verification:L32:12s] === RUN   TestBriefRegistryReconciliationAndRefusals
+[verification:L33:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/unregistered
+[verification:L34:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/exact
+[verification:L35:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/third
+[verification:L36:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/missing-disposition
+[verification:L37:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/stale
+[verification:L38:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/invalid-entry
+[verification:L39:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/invalid-container
+[verification:L40:12s] === RUN   TestBriefRegistryReconciliationAndRefusals/huge-prefix
+[verification:L41:12s] --- PASS: TestBriefRegistryReconciliationAndRefusals (0.01s)
+[verification:L42:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/unregistered (0.00s)
+[verification:L43:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/exact (0.00s)
+[verification:L44:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/third (0.00s)
+[verification:L45:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/missing-disposition (0.00s)
+[verification:L46:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/stale (0.00s)
+[verification:L47:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/invalid-entry (0.00s)
+[verification:L48:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/invalid-container (0.00s)
+[verification:L49:12s]     --- PASS: TestBriefRegistryReconciliationAndRefusals/huge-prefix (0.00s)
+[verification:L50:12s] FAIL
+[verification:L51:12s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	0.073s
+[verification:L52:12s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+[verification:L53:12s] FAIL
+uuid=01M29A7EXKGD5NXG118XJKGM96: exit code 1
+
+{"level":"fatal","error":"uuid=01M29A7EXKGD5NXG118XJKGM96: exit code 1","time":"2026-09-11T23:43:32+01:00","message":"error running cli"}

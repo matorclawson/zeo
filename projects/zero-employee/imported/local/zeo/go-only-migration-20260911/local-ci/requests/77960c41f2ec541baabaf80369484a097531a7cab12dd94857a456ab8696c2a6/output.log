@@ -1,0 +1,65 @@
+Note: switching to '31f3eaa022f7a974759632d6e70d06350100efa6'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "31f3eaa022f7a974759632d6e70d06350100efa6"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'set -eu; export HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod; test $(id -u) -ne 0; go test -count=1 ./internal/corpus ./cmd/zeo ./internal/runtimecutover ./cmd/zeo-cutover; go build -buildvcs=true -o /tmp/zeo-go-migration/zeo ./cmd/zeo; test -z "$(git status --porcelain)"; sha256sum /tmp/zeo-go-migration/zeo /usr/bin/tmux; ZEO_RUN_CONSOLE_TEST=1 ZEO_TEST_CANDIDATE_BINARY=/tmp/zeo-go-migration/zeo ZEO_TEST_TMUX=/usr/bin/tmux ZEO_TEST_EXPECTED_SHA=$(git rev-parse HEAD) go test -count=1 -v ./internal/service -run "^TestLiveSeatReplacementThroughActualProjectPath$"'
+[verification:L8:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L11:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L12:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L13:0s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L14:5s] go: downloading modernc.org/libc v1.74.4
+[verification:L15:8s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L16:8s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:8s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:8s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:18s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	0.115s
+[verification:L20:29s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	0.614s
+[verification:L21:29s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	0.386s
+[verification:L22:29s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	[no test files]
+[verification:L23:30s] f6a2eb6ea3f5e18db83fe0eee052f410dd0990cd754110e563dc82128dfabeca  /tmp/zeo-go-migration/zeo
+[verification:L24:30s] 39d32aa901e277eea6eb447eeab472c0cc850ef783711ed26ce3ffee4e3f9011  /usr/bin/tmux
+[verification:L25:31s] === RUN   TestLiveSeatReplacementThroughActualProjectPath
+[verification:L26:31s]     terminal_live_replacement_test.go:114: CANARY_EXPECTED_RUNTIME_SHA=31f3eaa022f7a974759632d6e70d06350100efa6
+[verification:L27:32s]     terminal_live_replacement_test.go:335: REPLACEMENT_BOTH_SEATS_RUNNING=true
+[verification:L28:32s]     terminal_live_replacement_test.go:355: REPLACEMENT_TARGET_RETIRED=true
+[verification:L29:32s]     terminal_live_replacement_test.go:401: SURVIVOR_IDENTITY_CHECK label=master_server expected={PID:3815 UID:65534 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:16260943 Executable:/usr/bin/tmux} observed={PID:3815 UID:65534 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:16260943 Executable:/usr/bin/tmux} observe_err=<nil> verify_err=<nil> pid_match=true birth_match=true parent_pid_match=true executable_match=true uid_match=true
+[verification:L30:32s]     terminal_live_replacement_test.go:402: SURVIVOR_IDENTITY_CHECK label=master_child expected={PID:3817 UID:65534 ParentPID:3815 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:16260943 Executable:/tmp/zeo-go-migration/zeo} observed={PID:3817 UID:65534 ParentPID:3815 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:16260943 Executable:/tmp/zeo-replacement-3257143792/consoleprobe} observe_err=<nil> verify_err=processidentity.incarnation_changed pid_match=true birth_match=true parent_pid_match=true executable_match=false uid_match=true
+[verification:L31:32s]     terminal_live_replacement_test.go:403: SURVIVOR_IDENTITY_CHECK label=sparring_server_post_retirement expected={PID:3815 UID:65534 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:16260943 Executable:/usr/bin/tmux} observed={PID:3815 UID:65534 ParentPID:1 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:16260943 Executable:/usr/bin/tmux} observe_err=<nil> verify_err=<nil> pid_match=true birth_match=true parent_pid_match=true executable_match=true uid_match=true
+[verification:L32:32s]     terminal_live_replacement_test.go:404: SURVIVOR_IDENTITY_CHECK label=sparring_child_post_retirement expected={PID:3946 UID:65534 ParentPID:3815 Birth:linux:fc8ec430-c79a-4ef7-acea-3d7bc9cb23ad:16260958 Executable:/tmp/zeo-go-migration/zeo} observed={PID:0 UID:0 ParentPID:0 Birth: Executable:} observe_err=processidentity.process_unavailable verify_err=processidentity.incarnation_changed pid_match=false birth_match=false parent_pid_match=false executable_match=false uid_match=false
+[verification:L33:32s]     terminal_live_replacement_test.go:421: REPLACEMENT_REPLACE_SEAT_MINTED console_id=replacement-canary-sparring-g0-replaced
+[verification:L34:32s]     terminal_live_replacement_test.go:440: REPLACEMENT_SUCCESSOR_LAUNCHED_THROUGH_PROJECT_PATH=true
+[verification:L35:32s]     terminal_live_replacement_test.go:447: REPLACEMENT_SURVIVOR_UNCHANGED=true
+[verification:L36:32s]     terminal_live_replacement_test.go:504: REPLACEMENT_SUCCESSOR_REATTACHED=true
+[verification:L37:32s]     terminal_live_replacement_test.go:540: REPLACEMENT_SUCCESSOR_REAL_ENV ZEO_RELAY_ROOT=/tmp/zeo-replacement-3257143792/projects/replacement-canary/relay ZEO_INSTANCE_ID=replacement-canary-sparring-g0-replaced
+[verification:L38:42s]     terminal_live_replacement_test.go:567: REPLACEMENT_GO_PROJECTION_OBSERVED {SchemaVersion:1 SeatType:sparring InstanceID:replacement-canary-sparring-g0-replaced Runtime:zeo-console RuntimeAddress:replacement-canary-sparring-g0-replaced Repository:fixture/repo Worktree:/tmp/zeo-replacement-3257143792/allocated-sparring/sparring-replacement-canary-alloc-sparring Branch:sparring/replacement-canary-alloc-sparring BaseSHA:62c2d71dbdbf7168c77af1c6bcecf1b88795033d WriteAuthority:none Status:active LastHeartbeat:2026-09-11 20:25:10.096337254 +0000 UTC RegisteredAt:2026-09-11 20:25:10.096337254 +0000 UTC}
+[verification:L39:42s]     terminal_live_replacement_test.go:624: REPLACEMENT_PROJECTION_BYTES_SHA256=d9fe2e24910ca173ceb862aa86b2e941484413d7f11526896e149bb2ed868f5b
+[verification:L40:42s]     terminal_live_replacement_test.go:631: REPLACEMENT_GO_PROJECTION_AND_CLI_AGREE_SAME_BYTES=true
+[verification:L41:42s]     terminal_live_replacement_test.go:643: REPLACEMENT_NO_FALLBACK_REGISTRY_CREATED=true
+[verification:L42:42s]     terminal_live_replacement_test.go:644: all five steps of the actual project-path replacement sequence completed
+[verification:L43:42s] --- PASS: TestLiveSeatReplacementThroughActualProjectPath (10.50s)
+[verification:L44:42s] PASS
+[verification:L45:42s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	10.502s
+
