@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #9 awaits approval; #10 held (r9 §1.3); r10 §2–3 superseded by R-36, revision and two questions with the elders (§35); next PR 9 (zero-employee half) needs none
+resting: HELD   # #9 awaits approval; #10 and #11 held (§35.3); jq, the class and the Woodpecker time asked (§36.4); next the concurrency run once the class is chosen
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -77,13 +77,17 @@ ledger:
     state: PR-OPEN-HELD-AT-REVIEW
     commit: "head 652646ff2534614ba544c75f50cbb16fb044418d"
     check: "zeroemployeeorg/pomar#10; pr11p-make-verify-652646ff2534.log GREEN (deny-list required); pr11p-live.log G3-egress-1..5 and positive rows; held until A is switched (r9 §1.3)"
-  - claim: "plan PRs 9, 10, 11 (order per ruling r9 §3)"
+  - claim: "plan PR 9, zero-employee half (GitHub #11, stacked on #10): make verify in a guest; peaks from the VM service; capacity plan"
+    state: PR-OPEN-HELD-AT-REVIEW
+    commit: "head 0b02a54f3d16487da5d5cd43f7636077aa0a9e47"
+    check: "zeroemployeeorg/pomar#11; pr9-make-verify-0b02a54f3d16.log GREEN (deny-list required); pr9-ze-verify-runs.log A1–A8"
+  - claim: "plan PRs 9 (zeoconnect half, waits for zeocore on PyPI), 11″, 10, 11 (order per rulings r9 §3, r10 §4)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§35)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§36)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1147,3 +1151,72 @@ What 11′ does not cover and PR 11 keeps:
    Until then #10 stays held; PR 9 stacks on it and can be reviewed but not merged.
 
 **Next, needing no approval:** PR 9's `zero-employee` half, stacked on #10.
+
+
+## 36. Plan PR 9, `zero-employee`'s half — [zeroemployeeorg/pomar#11](https://github.com/zeroemployeeorg/pomar/pull/11): its `make verify` in a guest, measured peaks, and this host's capacity plan (2026-09-24/25)
+
+**Branch** `pb-09-ze-verify` @ `0b02a54f3d16487da5d5cd43f7636077aa0a9e47`: three commits, **stacked on #10** (base `pb-11p-goproxy`). **Gate:** `make verify` with the deny-list required is GREEN on the clean head (`pr9-make-verify-0b02a54f3d16.log`). The gate first failed at `23d53f5cec1e` on 8 hygiene findings, all the guest path `/home/pomar` (`pr9-make-verify-23d53f5cec1e.log`). The path moved to `/pomar/home` in a new commit, with nothing rewritten. **#11 merges only with #10**, which is held (§35.3 q2).
+
+### 36.1 What it adds
+
+- **Git sources** (r9 §3, "the git bundle goes into PR 9").
+  - `attempt start -git` writes a bundle of the requested branch and of `main` from the mirror. It refuses unless the pinned SHA is in the branch's history.
+  - In the guest, `git init` then a fetch into `refs/remotes/origin/*`, a detached checkout of the pinned SHA, and a verification. There is no remote and no credential helper (probe: `remotes=0`, `credential_config=0`).
+  - **Sizes:** the bundle of `zero-employee` `main` is **11 293 280 B**, against **21 145 600 B** for its tree tar. Fetch plus checkout takes 323–333 ms.
+- **Unprivileged jobs.**
+  - The command runs as uid/gid 1000 with `HOME=/pomar/home`, registered in `passwd` and `group` if the image lacks it.
+  - This was Pomar's own choice, not a job need: running as root made one of `zero-employee`'s tests refuse to run (`organization`: "requires a NONZERO uid").
+- **Peaks from the VM service** (r9 §2.1).
+  - **Linking:** the manager links each attempt to the one `com.apple.Virtualization.VirtualMachine` process that started within 2 minutes after its helper. It never guesses when two could match (tested), and re-checks the pid's start time before each reading.
+  - **Samples, every 2 s:** `phys_footprint_peak` via `footprint(1)` (about 30 ms a reading); CPU time and peak cores; and the data root's largest free-space drop.
+- **The guest root filesystem is now 16 GiB.** A1 filled the 2 GiB clone ("no space left on device" in the guest). The sparse base still occupies 919 MB; it was rebuilt in 131 s, and the ledger holds one `replaced: capacity 2147483648 bytes, now 17179869184` removal. The pins comment says why.
+- **Class caps are settable on the manager's command line** for measurement. The class stays `measured: false` until the elders accept this plan.
+
+### 36.2 The runs (`pr9-ze-verify-runs.log`, `pr9-runs/`; `zero-employee` `main` @ `259676026202`; module proxy warm)
+
+| Run | Caps | Wall | Result | Memory peak (VM service) | Peak cores | CPU s | Disk peak (host) |
+|---|---|---|---|---|---|---|---|
+| A1 | 2 vCPU · 1 GiB · 2 GiB rootfs | 46 s | guest ENOSPC | 1 248 854 016 | 2.08 | 84 | 1 161 003 008 |
+| A2 | 2 · 1 GiB | 309 s | 74 ok; fail: `authoring`, `cipolicyrelease` (`jq`), `organization` (root), `cipolicymirror` (**killed**) | 1 248 854 016 | 2.63 | 393 | 2 365 874 176 |
+| A3 | 2 · 2 GiB | 312 s | 75 ok; `cipolicymirror` passes, so the kill was memory | 2 324 692 992 | 2.06 | 392 | 2 256 961 536 |
+| A4 | 2 · 2 GiB · uid 1000 | 312 s | 75 ok; `organization` passes; `seatprofile`: "unknown userid 1000" | 2 323 644 416 | 2.07 | 393 | 2 288 553 984 |
+| A5 | 2 · 2 GiB · uid 1000 registered | 314 s | **76 ok; fail `authoring`, `cipolicyrelease`: `jq` only** | 2 323 644 416 | 2.09 | 393 | 2 346 418 176 |
+| A6 | the gate's other four steps | – | **`make_exit=0`**: `verify-projects`, `verify-release-fragment` (base `origin/main` from the bundle), `check-test-host-safety`, `verify-no-python` | – | – | – | – |
+| A7 | 1 · 2 GiB | 441 s | 76 ok; `jq` only | 2 323 644 416 | 1.09 | 387 | 2 252 845 056 |
+| A8 | 2 · 2 GiB, **at #11's head** | 314 s | 76 ok; `jq` only; `uid=1000 home=/pomar/home` | 2 323 644 416 | 2.07 | 393 | 2 316 857 344 |
+
+**What the numbers say:**
+- **Memory:** the VM service's `phys_footprint` is the cap plus 150–250 MB, reached in the first seconds and flat after. RSS reads about 2.25 GB at a 1 GiB cap: it double-counts, so it is not used.
+  - **The job needs more than 1 GiB** (killed at 1 GiB) **and at most 2 GiB.**
+  - Admission counts the cap, so the host really pays about 0.3 GB more per attempt than it counts. The 8 GiB host reserve absorbs that up to about 25 attempts, well above any slot count below. The stream recommends that admission count the cap plus a measured per-VM overhead (0.3 GB here).
+- **CPU:** the job saturates its vCPU cap and uses about 390 CPU-seconds either way. 1 vCPU takes 1.4× as long as 2.
+- **Disk:** peak free-space drops of 2.25–2.37 GB. The stream proposes the class disk peak be set at **3 GiB**, rounded up from 2.37.
+- **The one open job need is `jq`** (§36.4).
+- **Not measured:**
+  - the Woodpecker time for the same commit, which the stream cannot read (§36.4);
+  - several attempts at once: the plan below projects from single runs;
+  - a cold module proxy for this job (§34 has a cold figure for a smaller build).
+
+### 36.3 The capacity plan for this MacBook, from measured numbers (r7 §2.4, R-34's formula; never carried to another host)
+
+**Host:** 16 logical CPUs (12 performance, 4 efficiency), 48 GiB, so **14 CPU slots and 40 GiB of memory slots** (reserve 2 CPUs, 8 GiB). The data root shares the system container, so the 85% floor holds: 536.5 GiB used of 901.7 GiB container capacity, leaving **230 GiB** under the floor. Each claim is the disk peak plus 10 GiB; at 3 GiB that is **13 GiB**, so **17** claims fit.
+
+| Class | CPU slots | Memory (cap / host cost) | Disk | **Concurrent** | Wall per job | Jobs per hour (projected) |
+|---|---|---|---|---|---|---|
+| 2 vCPU · 2 GiB | 14 ÷ 2 = **7** | 40 ÷ 2 = 20 (cost 7 × 2.32 = 16.3 GB) | 17 | **7** (CPU) | 314 s | 80 |
+| 1 vCPU · 2 GiB | 14 ÷ 1 = **14** | 20 (cost 14 × 2.32 = 32.5 GB, inside 40) | 17 | **14** (CPU) | 441 s | 114 |
+
+- **R-34's target of ≥ 10 parallel projects is met only by the 1-vCPU class.** It also gives more jobs per hour on this host, at 1.4× the time per job.
+- These are **projections from single runs:** 14 guests at once have not been run, and 4 of the 16 logical CPUs are efficiency cores. The stream proposes a concurrency run (7 × 2 vCPU and 14 × 1 vCPU) before any capacity claim, as the next step once the class is chosen.
+
+### 36.4 Questions and needs for the elders and Rod
+
+1. **`jq` in the job image.** `zero-employee`'s tests call `jq` (47 refusals in 2 packages), and the official `golang:1.27.0-bookworm` image lacks it. The shapes, without a pick:
+   - (a) a job image that includes `jq`, digest-pinned under the same rules r10 §4a set for `zeoconnect`'s image (an official upstream image; if none carries Go 1.27 and `jq`, that is itself a finding);
+   - (b) Pomar derives a job image from the pinned official one plus Debian's `jq` package, fetched through a read-only Debian proxy: a new egress path, and a new capability;
+   - (c) `zero-employee` makes the `jq`-dependent tests skip or embed their JSON check, which is that project's decision.
+2. **The class:** 1 vCPU · 2 GiB (14 concurrent, meets ≥ 10) or 2 vCPU · 2 GiB (7). The disk peak is 3 GiB either way, the admission memory counts cap plus 0.3 GB, and the host reserve stays 2 CPUs and 8 GiB. The class becomes `measured: true` only on the elders' word.
+3. **The Woodpecker comparison (r9, PR 9's clause).** The stream cannot read Woodpecker, which runs on matormini, where nothing is POMAR's. **Rod:** the duration of `zero-employee`'s `make verify` pipeline for commit `259676026202`, read from Woodpecker's UI, would complete the row.
+4. Still open from §35.3: runbook 3 (hold), and what lets #10 (and so #9's children, #11) merge.
+
+**Next, needing no approval:** the concurrency run once the class is chosen; the P-C orphan check for VM services (r9 §2.2), which the new link makes possible. **Waiting on Rod:** #9 at `c1d92d27`.
