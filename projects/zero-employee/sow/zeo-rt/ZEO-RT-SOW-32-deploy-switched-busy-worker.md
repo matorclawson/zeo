@@ -9,7 +9,9 @@ created: 2026-09-24
 updated: 2026-09-24
 supersedes: ae
 requested_by: "operator 2026-09-24: 'done, monitor it'; R-31b (self-deploy), R-31e (a new human dependency is a finding, its fix owed); R-35c"
-status: BLOCKED
+status: PROGRESS
+done_when: "main CI passes on 05bb71f5 and deploy-watch deploys it to the six jobs with the drain, recorded here"
+restaufwand: "about 1 h of waiting on CI and the deploy; ZEO-RT watches, no operator act"
 lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
@@ -18,12 +20,12 @@ work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-bootout-20260924
 branch: records/zeo-rt
 last_host: matormini
 last_head_sow_repo: ea179a20
-last_head_work_repo: c5f539ee
+last_head_work_repo: 05bb71f5
 issue_first: true
 next_three_acts:
-  - "operator: approve #156 (e2649560) and merge it without its required check (org CI cannot run; ruleset bypass)"
-  - "ZEO-RT (automatic): build-combined-merge.sh builds the merge on zeoci and fills repin-3.sh; operator runs repin-3.sh (org worker back, pipeline 140 cancelled by the worker itself, deploy-watch drains). No freeze, no manual cancel"
-  - "ZEO-RT: tell ZEO-LEDGER the org worker is ENABLED (#737); then the next PR: zeo ci deploy build and zeo ci deploy repin, and real version releases, replacing numbered scripts (operator direction)"
+  - "ZEO-RT: watch main CI on 05bb71f5 (pipeline 149, queued behind 141 and 142) and the self-deploy with drain that follows; record it"
+  - "operator (asked by ZEO-LEDGER): zeo ci server request for org #737"
+  - "ZEO-RT: the next PR: zeo ci deploy build and zeo ci deploy repin through the self-deploy engine, and real version releases (no more numbered scripts)"
 ledger:
   - claim: deploy-watch-repinned-fix-live
     state: SHIPPED
@@ -180,3 +182,23 @@ Then ZEO-RT runs the reconcile and confirms the org worker is ENABLED.
   - No freeze is needed.
   - Six sandbox scenarios pass: pass 0, working 2, orphan 0, worker-nostart 3, watch-nostart 1, watch-badpass 1.
 - **The operator's direction on scripts:** stop numbered ad-hoc scripts, and put operations in versioned `zeo` commands shipped as releases. `repin-3.sh` is agreed as the last script. The next PR adds `zeo ci deploy build` and `zeo ci deploy repin`, both through the self-deploy engine, and starts cutting real releases. The binary still reports a hard-coded 0.13.0, and 223 `.release` fragments are unreleased.
+
+## Update, 18:47Z: org CI is back
+
+- **#156 merged** at 18:30:04Z (`05bb71f5`). The operator used a one-off ruleset bypass: the `main` ruleset lists no bypass actors, so the operator added and then removed one.
+- **The build of the merge** (`build-combined-merge.sh`):
+  - request `9109bf55…`, log `9a019a52…`;
+  - extracted `02230120…`, `vcs.modified=false`;
+  - staged, and `repin-3.sh` filled in.
+- **`repin-3.sh`, run by the operator at 18:44:39Z: PASS for both jobs.**
+  - Org worker:
+    - signed `4d4828e6`, previous bytes `5a9413d2` kept;
+    - new pid 77866;
+    - **reconciled at 18:44:45Z**;
+    - PREPARING, then **ENABLED at 18:45:47Z**.
+  - deploy-watch: new pid 88992, clean first pass at 18:45:57Z.
+- **Pipeline 140 is `killed`.** The worker's own reconcile cancelled it as an orphan, so no human act was needed. The Woodpecker fix works live.
+- **What's next:**
+  - The org agent now runs the queued pipelines: 141 and 142 for closed PRs, then main's 149.
+  - Once 149 passes, deploy-watch, now draining, deploys `05bb71f5` to the six jobs.
+  - ZEO-LEDGER was told at 18:46Z. It asks the operator for a fresh #737 run.
