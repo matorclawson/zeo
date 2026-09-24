@@ -1,0 +1,100 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && cat src/content/slides/profrod/2026-09-24-vector-databases/38-crowded.md
+# at 2026-09-24T04:40:58Z on Mac-mini
+
+---
+episode: profrod/2026-09-24-vector-databases
+kind: simulation
+mode: wide
+label: PROPOSED · OPERATOR TO KEEP OR CUT
+title: Two numbers per word crowd everything together
+duration: '1:00'
+simulation:
+  type: matrix
+  source: Cosines printed by the lab for “a vegan treat” and for vegan · invoice
+  blocks:
+    - id: c
+      label: cosine
+      rows: 5
+      cols: 1
+      rowLabels:
+        - n3
+        - n1
+        - n2
+        - n4
+        - veg·inv
+  steps:
+    - title: The top four for “a vegan treat”
+      caption: '0.9999, 0.9998, 0.9848, 0.9828: they differ in the second to fourth decimal.'
+      layout:
+        - block: c
+      values:
+        c:
+          - - '0.9999'
+          - - '0.9998'
+          - - '0.9848'
+          - - '0.9828'
+          - - ''
+      tones:
+        - block: c
+          cells:
+            - - 0
+              - 0
+            - - 1
+              - 0
+            - - 2
+              - 0
+            - - 3
+              - 0
+          tone: new
+      say: >-
+        Look at the top four scores: 0.9999, 0.9998, 0.9848, 0.9828. In two dimensions everything is squeezed
+        together.
+    - title: Even unrelated words look half alike
+      caption: 'vegan and invoice: +0.50 in two dimensions.'
+      layout:
+        - block: c
+      values:
+        c:
+          - - '0.9999'
+          - - '0.9998'
+          - - '0.9848'
+          - - '0.9828'
+          - - '0.50'
+      tones:
+        - block: c
+          cells:
+            - - 4
+              - 0
+          tone: negative
+      say: And vegan and invoice, which share no note, still score plus 0.50.
+    - title: Why real models use hundreds of numbers
+      caption: More dimensions spread meanings apart. Compare results by order and gap, not by the raw score.
+      layout:
+        - block: c
+      values:
+        c:
+          - - '0.9999'
+          - - '0.9998'
+          - - '0.9848'
+          - - '0.9828'
+          - - '0.50'
+      operation: rank by order and gap, not by the raw number
+      say: >-
+        Real embedding models use hundreds of numbers per word, which gives meanings room to spread apart. And
+        even then, read a ranking by its order and its gaps, not by the raw score.
+notes: 'Two dimensions are for drawing, not for separating meanings. Proposed card: the operator keeps or cuts it.'
+teaching:
+  role: lesson
+  beat: pooling
+  objectives:
+    - pool
+    - limits
+  evidence:
+    - lab
+  takeaway: Two numbers per word crowd everything together.
+  visual:
+    form: diagram
+    encodes: Near-identical top scores and a spurious +0.50.
+    focus: Two numbers per word crowd everything together.
+    change: Show the top four, add the unrelated pair, then state the rule.
+---

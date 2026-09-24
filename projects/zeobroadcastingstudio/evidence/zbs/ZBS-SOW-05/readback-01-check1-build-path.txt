@@ -1,0 +1,27 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && grep -n '^today\|^build:' Makefile && git diff --stat a3326a9..HEAD -- package.json package-lock.json && echo "package diff lines: $(git diff a3326a9..HEAD -- package.json package-lock.json | wc -l)" && sed -n '/## Show day/,/## Timing/p' CLASS-ITAM-2026-09-24.md
+# at 2026-09-24T04:40:58Z on Mac-mini
+
+14:build: ## Build the site and the controller
+18:today: BROADCAST_HOST := 0.0.0.0
+19:today: build start ## Build and start on the network; open the printed Director URL from any machine on the LAN
+package diff lines:        0
+## Show day: take the class from the pushed branch (elders' ruling r1 §6)
+
+The show runs from **your** checkout, as always. The class material comes from the pushed branch, at a detached head:
+
+```sh
+cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio
+git fetch origin
+git checkout --detach origin/zbs/class-2026-09-24
+make today
+```
+
+`make today` runs `make build` before it serves (`Makefile:19`, `today: build start`), so the new episode is built in your checkout. The branch changes no package (`package.json` and `package-lock.json` are identical to `main`), so no `npm ci` is needed. The commit you should be on is named in the latest ZBS SOW and on issue #735; `git rev-parse HEAD` prints yours. After the show, return to where you were:
+
+```sh
+git checkout main && git pull --ff-only
+```
+
+Nothing new on show day: no `yt-auth`, no new dependency. Schedule the broadcast the way the 09-17 class was scheduled. This checkout holds no YouTube token.
+
+## Timing

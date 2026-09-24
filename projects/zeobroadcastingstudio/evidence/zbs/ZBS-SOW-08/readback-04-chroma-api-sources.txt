@@ -1,0 +1,52 @@
+# $ cd /Volumes/ZeoWork/tmp/zbs/chroma && sed -n 20,48p docs_embeddings_embedding-functions.md && sed -n 25,31p docs_collections_delete-data.md && sed -n 432,443p docs_querying-collections_query-and-get.md && echo 'fetched: embedding-functions.md 04:31:47Z; delete-data.md, query-and-get.md 12:21:39-40Z; configure.md 04:31:46Z (configuration={"hnsw": {"space": "cosine"}}, lines 83-92)'
+# at 2026-09-24T12:27:04Z on Mac-mini
+
+
+    For example, this is how you use the OpenAI embedding function:
+
+    ```python theme={null}
+    # Set your OPENAI_API_KEY environment variable
+    from chromadb.utils.embedding_functions import OpenAIEmbeddingFunction
+
+    collection = client.create_collection(
+        name="my_collection",
+        embedding_function=OpenAIEmbeddingFunction(
+            model_name="text-embedding-3-small"
+        )
+    )
+
+    # Chroma will use OpenAIEmbeddingFunction to embed your documents
+    collection.add(
+        ids=["id1", "id2"],
+        documents=["doc1", "doc2"]
+    )
+    ```
+
+    You can also use embedding functions directly which can be handy for debugging.
+
+    ```python theme={null}
+    from chromadb.utils.embedding_functions import DefaultEmbeddingFunction
+
+    default_ef = DefaultEmbeddingFunction()
+    embeddings = default_ef(["foo"])
+    print(embeddings) # [[0.05035809800028801, 0.0626462921500206, -0.061827320605516434...]]
+<CodeGroup>
+  ```python Python theme={null}
+  collection.delete(
+      ids=["id1", "id2", "id3",...],
+  )
+  ```
+
+
+Use `include` to control what comes back. `ids` are always returned.
+
+<CodeGroup>
+  ```python Python theme={null}
+  collection.query(
+      query_texts=["my query"],
+      include=["documents", "metadatas", "embeddings"],
+  )
+
+  collection.get(include=["documents"])
+  ```
+fetched: embedding-functions.md 04:31:47Z; delete-data.md, query-and-get.md 12:21:39-40Z; configure.md 04:31:46Z (configuration={"hnsw": {"space": "cosine"}}, lines 83-92)
