@@ -1,0 +1,54 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && shasum -a 256 public/lessons/vector-databases-class.ipynb public/lessons/vector_db_lab.py && python3 -c "import json; nb=json.load(open('public/lessons/vector-databases-class.ipynb')); print(len(nb['cells']), 'cells'); [print(i, c['cell_type'], c['metadata'].get('tags', []), ''.join(c['source']).splitlines()[0][:70]) for i, c in enumerate(nb['cells'])]"
+# at 2026-09-24T12:27:04Z on Mac-mini
+
+c5567144a030be7f8ed68aea323ec407d856ba296729c07698c0f61deb815cf6  public/lessons/vector-databases-class.ipynb
+cad48ddf2b48025f729b5d521c953502b9e2dcaaef0360a043ff669a4fee9a83  public/lessons/vector_db_lab.py
+48 cells
+0 markdown [] # ITAM · Vector databases from scratch
+1 markdown [] ## Run the setup cell first
+2 code ['setup', 'embedded-runtime'] import base64, hashlib, importlib, os, sys, tempfile
+3 markdown [] </details>
+4 markdown [] ## Part 1 · A word is not a number
+5 code ['part-1', 'worked-example'] vocab = build_vocab(NOTES)
+6 markdown [] The ids come from the alphabet, so "vanilla" (21) sits next to "vegan"
+7 code ['part-1', 'worked-example'] mini = ["chocolate", "vanilla", "vegan"]
+8 markdown [] ### The embedding lookup is a matrix product
+9 code ['part-1', 'worked-example'] vocab, E, history, losses = train(NOTES)
+10 markdown [] ### Your turn 1 (3 minutes)
+11 code ['part-1', 'your-turn'] print(E["mango"])
+12 markdown [] ## Part 2 · Learning where words live
+13 code ['part-2', 'worked-example'] pairs = training_pairs([NOTES[0]])
+14 markdown [] One real training step, taken from the lab's run after epoch 5: score 
+15 code ['part-2', 'worked-example'] step = one_step()
+16 markdown [] Now 120 epochs. **Prediction:** which words will end up pointing the s
+17 code ['part-2', 'worked-example'] show = ["vanilla", "chocolate", "cone", "kids", "vegan", "dairy-free",
+18 markdown [] Cosine compares directions; squared L2 (Chroma's default distance) als
+19 code ['part-2', 'worked-example'] a, b = E["vegan"], [2 * v for v in E["vegan"]]
+20 markdown [] ### Your turn 2 (3 minutes)
+21 code ['part-2', 'your-turn'] for a, b in [("vegan", "dairy-free"), ("vegan", "invoice"), ("vanilla"
+22 markdown [] ## Part 3 · One vector per note
+23 code ['part-3', 'worked-example'] def show_matrix(name, rows):
+24 markdown [] ### Your turn 3 (3 minutes, paper)
+25 code ['part-3', 'your-turn'] print(HAND_WORDS["vegan"], HAND_WORDS["oat"], HAND_WORDS["kids"])
+26 markdown [] </details>
+27 code ['part-3', 'worked-example'] print(by_hand("vegan oat kids")["pooled"] == by_hand("kids oat vegan")
+28 markdown [] The lab's real note vectors: the mean of the learned word vectors, nor
+29 code ['part-3', 'worked-example'] vocab, E, store = lucy_store(space="cosine")
+30 markdown [] ## Part 4 · Store and retrieve
+31 code ['part-4', 'worked-example'] stored, query_vector, scores, best = by_hand_search()
+32 markdown [] Our from-scratch store, with the same verbs Chroma uses. **Prediction:
+33 code ['part-4', 'worked-example'] print("keyword search:", keyword_search("a vegan treat", NOTES))
+34 markdown [] The nearest note can be wrong: the delivery day moved to Friday, and t
+35 code ['part-4', 'worked-example'] before, filtered, deleted = stale_memory_demo()
+36 markdown [] ### Your turn 4 (3 minutes)
+37 code ['part-4', 'your-turn'] vocab, E, store = lucy_store()
+38 markdown [] ## Part 4b · The same with Chroma, on Colab
+39 code ['part-4b', 'colab-only', 'install'] %pip install -q chromadb
+40 code ['part-4b', 'colab-only', 'live-model'] import os
+41 markdown [] **Prediction:** with a trained model, which four notes come back for "
+42 code ['part-4b', 'colab-only', 'live-model'] results = collection.query(query_texts=["a vegan treat"], n_results=4)
+43 markdown [] How many numbers per vector does a real model use?
+44 code ['part-4b', 'colab-only', 'live-model'] row = collection.get(ids=["n1"], include=["embeddings"])
+45 markdown [] The stale note, in Chroma: add the Friday note, see what ranks first, 
+46 code ['part-4b', 'colab-only', 'live-model'] collection.add(ids=["n13"], documents=[NEW_DELIVERY], metadatas=[{"top
+47 markdown ['profrod-community'] **Your turn (open):** add three notes of your own to `collection` and 
