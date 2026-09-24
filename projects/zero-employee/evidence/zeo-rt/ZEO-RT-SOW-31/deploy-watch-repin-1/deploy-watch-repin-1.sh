@@ -16,7 +16,8 @@
 #
 # WHAT IT DOES
 #   1. Preflight, read-only: an Aqua session; the signing identity is listed;
-#      FREEZE is on and deploy-watch's last pass said "frozen"; the staged
+#      FREEZE is on and deploy-watch's last pass said "frozen"; the commit is
+#      the newest deployable record (what deploy-watch deploys next); the staged
 #      build is the log-proven one (digest, record, signed log); the slot,
 #      plist and job are as re-pin 2 left them. Any failure: exit 2, nothing
 #      changed.
@@ -79,6 +80,7 @@ SD=/Users/rodbot/.local/share/zeo/self-deploy-20260923
 PREVIOUS_ROOT=/Users/rodbot/.local/share/zeo/bin/deploy-watch-previous
 LOGS=/Users/rodbot/Library/Logs/zeo
 BUILD_ROOT=/Users/rodbot/.local/share/zeo/go-only-migration-20260911
+DEPLOYABLE=/Users/rodbot/.local/share/zeo/zero-employee-ci-gate-20260919/server-runtime/server-ci/deployable
 RUNS=/Volumes/ZeoWork/tmp/zeo-rt/deploy-watch-repin/runs
 LAUNCHCTL=/bin/launchctl
 CODESIGN=/usr/bin/codesign
@@ -94,6 +96,7 @@ if [ -n "${ZEO_REPIN_SANDBOX:-}" ]; then
   S=$ZEO_REPIN_SANDBOX
   LA=$S/LaunchAgents; SL=$S/slots; SD=$S/self-deploy; PREVIOUS_ROOT=$S/previous
   LOGS=$S/logs; RUNS=$S/runs; LAUNCHCTL=$S/bin/launchctl; CODESIGN=$S/bin/codesign
+  DEPLOYABLE=$S/deployable
   BIND_CHECK=$S/bin/bind-check.sh; PKG=$S/pkg; WINDOW=${ZEO_REPIN_WINDOW:-6}; SETTLE=5
 fi
 
@@ -204,6 +207,11 @@ preflight() {
   last=$(grep -F ' phase=deploy.watch ' "$STDOUT" 2>/dev/null | tail -1)
   case "$last" in *" outcome=frozen "*) say "  deploy-watch's last pass: frozen" ;; *) say "  deploy-watch's last pass is not frozen: ${last:-none}"; ok=1 ;; esac
   [ -e "$SD/state/deployed/$COMMIT.json" ] && { say "  $COMMIT is already recorded as deployed"; ok=1; }
+  # Once the freeze lifts, deploy-watch deploys the newest deployable record,
+  # so it must be this commit: main after the fix, not an older merge.
+  local newest
+  newest=$(for f in "$DEPLOYABLE"/*.json; do [ -e "$f" ] && printf '%s %s\n' "$(plutil -extract recorded_at raw -o - "$f" 2>/dev/null)" "$(basename "$f" .json)"; done | sort | tail -1)
+  [ "${newest#* }" = "$COMMIT" ] && say "  newest deployable: $COMMIT (${newest%% *})" || { say "  the newest deployable is not $COMMIT: ${newest:-none}"; ok=1; }
   [ "$(sha "$PKG_BIN")" = "$UNSIGNED_SHA" ] && say "  package build: $UNSIGNED_SHA" || { say "  package build differs from $UNSIGNED_SHA"; ok=1; }
   local b=$STATE/builds/$COMMIT
   [ "$(sha "$b/unsigned/zeo-darwin-arm64")" = "$UNSIGNED_SHA" ] && say "  staged build: $b/unsigned" || { say "  staged build at $b/unsigned is missing or differs"; ok=1; }

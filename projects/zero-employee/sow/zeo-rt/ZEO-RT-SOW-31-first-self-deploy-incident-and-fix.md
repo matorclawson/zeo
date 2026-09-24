@@ -18,11 +18,11 @@ work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-bootout-20260924
 branch: records/zeo-rt
 last_host: matormini
 last_head_sow_repo: fc90e083
-last_head_work_repo: 1c294594
+last_head_work_repo: 051c72cd
 issue_first: true
 next_three_acts:
-  - "operator: turn the deploy freeze on, `touch /Users/rodbot/.local/share/zeo/self-deploy-20260923/state/FREEZE` (R-31e item 7). ZEO-RT then merges #138 at once (approved on 9f48ef24, ci/zeo/runtime green, zeoci PASSED); a watcher is already waiting for the file"
-  - "ZEO-RT: the fix onto main after #138, zeoci gate, zeo publish, PR; operator approves it; ZEO-RT merges it (the freeze stays on)"
+  - "operator: approve #151 on 051c72cd; a watcher merges it once ci/zeo/runtime is green (the freeze stays on)"
+  - "ZEO-RT (automatic, build-fix-merge.sh): waits for the merge and its deployable record, builds it with ci-deploy-build-20260923-v1, extracts and proves it, stages it, fills deploy-watch-repin-1.sh"
   - "ZEO-RT builds that merge with the pinned deploy build plan and fills deploy-watch-repin-1.sh; operator runs it at the screen: it signs, re-pins deploy-watch, and lifts the freeze. deploy-watch then deploys main to the six jobs with the fixed engine"
 ledger:
   - claim: pr150-merged
@@ -38,9 +38,9 @@ ledger:
     commit: zero-employee@1c294594
     check: "evidence/zeo-rt/ZEO-RT-SOW-31/fix.txt: Bootout waits until launchd no longer knows the job (≤2 min); Bootstrap retries the transient refusal after the job is gone (≤5) and confirms the load; a failed rollback reloads the job from its unchanged plist; the supervisor loads an unloaded job from its LaunchAgents plist. 13 new tests under race, incl. the incident replayed in the engine; TestLiveBootoutRace on the host's launchd reproduced the refusal and passed with the fix (Bootout waited 8.27 s)"
   - claim: pr138-qualified
-    state: PROGRESS
+    state: SHIPPED
     commit: zero-employee@9f48ef24
-    check: "evidence/zeo-rt/ZEO-RT-SOW-31/pr138-9f48ef24/: zeoci request 95fbb5fa… PASSED 05:06:52Z-05:22:56Z, plan ci-review-9f48ef24-v1 (6e0fe5a2…), base 18411e9e, log 8f810af8…, make verify GREEN; retired, receipt 8eacee4b…. ci/zeo/runtime success on 9f48ef24; approved on 9f48ef24; up to date with main; marked ready 05:17:56Z. Held only by the freeze"
+    check: "evidence/zeo-rt/ZEO-RT-SOW-31/pr138-9f48ef24/: zeoci request 95fbb5fa… PASSED 05:06:52Z-05:22:56Z, plan ci-review-9f48ef24-v1 (6e0fe5a2…), base 18411e9e, log 8f810af8…, make verify GREEN; retired, receipt 8eacee4b…. ci/zeo/runtime success on 9f48ef24; approved on 9f48ef24; up to date with main; marked ready 05:17:56Z. Merged 11:22:11Z under the operator's freeze (FREEZE seen 11:19:55Z; deploy-watch frozen pass 11:21:28Z), merge 439225765d3d4b58d71a4b5258f343319c9736e3"
   - claim: deploy-watch-repin-package
     state: PROGRESS
     commit: fc90e083
@@ -141,3 +141,14 @@ now. So the order that asks the fewest acts of the operator is:
 
 The runtime finding from SOW-29 is still owed: a killed or rerun candidate has no unattended
 recovery. DuckTyper's #196 was recovered by the operator's `ci server request` (pipeline 126).
+
+## Update, 11:40Z
+
+- **The freeze is on.** The operator created FREEZE at 11:19:55Z. deploy-watch logged a `frozen` pass at 11:21:28Z.
+- **#138 merged** at 11:22:11Z (`43922576`). Nothing deployed.
+- **The fix is #151,** rebased onto `43922576` as `051c72cd`.
+  - zeoci request `d5ae93d8…` PASSED, 11:23:07Z to 11:35:27Z: plan `ci-review-051c72cd-v1` (`aa14f6e7…`), log `b887155c…`, `make verify GREEN`.
+  - The job is retired (receipt `fec61632…`), and the branch was published through `zeo publish`.
+  - It waits for the operator's approval on `051c72cd`. A watcher merges it once it is green, and only while the freeze is on.
+- **The re-pin script checks one more thing.** The fix's merge must be the newest deployable record: once the freeze lifts, deploy-watch deploys the newest one. A sixth sandbox scenario, `stale-deployable`, refuses and changes nothing.
+- **`build-fix-merge.sh` is running.** After the merge it does step 3 on its own.

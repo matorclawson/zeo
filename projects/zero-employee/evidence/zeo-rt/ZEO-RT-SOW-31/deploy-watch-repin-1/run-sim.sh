@@ -1,7 +1,8 @@
 #!/bin/bash
 # run-sim.sh <scenario>: runs deploy-watch-repin-1.sh against a fake tree.
 # Scenarios: pass, nofreeze, slow-eio (bootout returns before the job is gone;
-# one transient refusal), badpass (the new bytes' first pass errors: rollback),
+# one transient refusal), stale-deployable (a newer merge than the fix is
+# recorded: preflight refuses), badpass (the new bytes' first pass errors: rollback),
 # rbfail (every bootstrap after the first swap is refused: exit 3).
 set -u
 SC=$1
@@ -22,6 +23,10 @@ plutil -insert ProgramArguments.0 -string $S/slots/$L/zeo-darwin-arm64 $S/Launch
 PS=$(shasum -a 256 $S/LaunchAgents/$L.plist | cut -d' ' -f1)
 [ "$SC" = nofreeze ] || : > $S/self-deploy/state/FREEZE
 echo "zeo-ci at=2026-09-24T05:16:27Z phase=deploy.watch outcome=frozen duration=0.003s" > $S/logs/ci-deploy-watch-20260923/watch.stdout
+mkdir -p $S/deployable
+printf '{"recorded_at":"2026-09-24T04:42:18.072013Z"}' > $S/deployable/2222222222222222222222222222222222222222.json
+printf '{"recorded_at":"2026-09-24T12:00:00.000001Z"}' > $S/deployable/$C.json
+[ "$SC" = stale-deployable ] && printf '{"recorded_at":"2026-09-24T13:00:00.000001Z"}' > $S/deployable/3333333333333333333333333333333333333333.json
 : > $S/ld/loaded; echo 100 > $S/ld/pid; echo 0 > $S/ld/bootstraps
 cat > $S/bin/codesign <<'X'
 #!/bin/bash
