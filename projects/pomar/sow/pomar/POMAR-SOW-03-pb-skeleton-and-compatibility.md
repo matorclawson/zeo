@@ -10,7 +10,7 @@ project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
 resting: READY-FOR-PLAN-PR6   # #5 merged 2026-09-23; next work needs no approval
-title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — PR 1 and PR 2 merged"
+title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
 anchors:
@@ -32,7 +32,7 @@ pins:                                       # elders' review r1 §2.1; repeated 
   swift: "Apple Swift 6.2.1 (swiftlang-6.2.1.4.8), Command Line Tools package 26.1.0.0.1.1761104275; no Xcode"
   go: "go1.27.0 darwin/arm64 (GOTOOLCHAIN=local in make verify)"
   containerization: "0.45.0 @ 9eacc197d7c3663eb29cbab6d51244ede6d1cd7d, exact:, graph of 29 packages in host/Package.resolved"
-  container_cli: "1.4.1 @ 9a8917ca2da5cd6ba059b9ba5ca5a74892e9bb7d — instrument only; NOT YET INSTALLED (operator item 2)"
+  container_cli: "1.4.1 @ 9a8917ca2da5cd6ba059b9ba5ca5a74892e9bb7d — instrument only; installed 2026-09-24 by runbook 2 block 1 (Apple Developer ID signed, notarized; readback commit 9a8917c)"
   kernel: "Kata 3.32.0 kata-static-3.32.0-arm64.tar.zst (sha256 8736c054d9223974735394f822000823baef509e1c33405ec798240fa9b6e4b5, 696573576 bytes) -> vmlinux-6.18.35-197-debug sha256 fb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d — guest trust root"
   base_image: "docker.io/library/golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452; arm64 manifest sha256:4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724"
   vminit: "ghcr.io/apple/containerization/vminit:0.45.0@sha256:aa6ab59d0938f7fadb54ac27e80959bdd2f1dafa8050011086d5f8ab1350fd6c; arm64 manifest sha256:1fd7044462959fdb8851ceff94c172bb46f0e1635319f805e1ef9d8b1fe8bd73 — PAIRED with containerization 0.45.0; guest trust root"
@@ -54,8 +54,8 @@ ledger:
     commit: "head 36f47e315e04eac54b1ef25a34b11872be47c0b1; merge 71f823f32da96d06634e8dedb1aa6e1b99a6aa94"
     check: "zeroemployeeorg/pomar#4 (stacked on #3); pr5-make-verify-36f47e315e04.log GREEN; boot evidence at a9683f71 (pr5-first-boot-a9683f71ce48.log), unchanged by §13"
   - claim: "plan PR 4 (GitHub #5): process shape; per-attempt Swift helper, Go manager, reconciliation against live processes"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: 1e47cd743f60e22cd1c5fe230b3604aa33a0c11b
+    state: MERGED
+    commit: "head 1e47cd743f60e22cd1c5fe230b3604aa33a0c11b; merge 6fa4432ae880e55e28a3f4439f7f2742f8776aa7"
     check: "zeroemployeeorg/pomar#5; pr4-make-verify-1e47cd743f60.log GREEN; pr4-g2-shapes.log (six live shapes); pr4-manager-run1..4.log; pr4-manager-events.jsonl"
   - claim: "plan PRs 6, 7, 8, 9, 10, 11"
     state: PLANNED
@@ -63,7 +63,7 @@ ledger:
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-23 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-PR5` (§7)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-PLAN-PR6` (§22)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -522,3 +522,40 @@ Rod wrote in the session that the PR is approved. GitHub shows **no review on #5
 - **Evidence:** `pomar-ops/` (the placed scripts) and `pomar-ops.sha256`.
 
 **Rule going forward, for the stream's own runbooks:** never ask the operator to paste a script body. Place it, and hand over a one-line hash-check-and-run. Keep URLs out of anything he pastes.
+
+
+## 22. Runbook 2 executed by Rod; the reboot test, run once (2026-09-24)
+
+**Rod's report** is [issuecomment-5805373171](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5805373171). He wrote: "ran everything … only login with Screen Sharing, log in as rodbot was not possible, as rodbot has no password, is only ssh publickey". **The stream's reading** is [issuecomment-5805419929](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5805419929). The op logs are copied, with IP and MAC addresses redacted, to `operator-logs/`.
+
+| r2 §4 item | Block | Outcome | Evidence |
+|---|---|---|---|
+| 1 `container` 1.4.1 + `brew pin go` | 1 | **Done.** The package is signed by *Developer ID Installer: Apple Inc. – Containerization (UPBK2H6LZM)* and notarized (package sha256 `c0d2716a…6a4`); readback `container CLI version 1.4.1 (build: release, commit: 9a8917c)`; Go 1.27.0 pinned | `pomar-op1-container-go-20260924T003032Z.log` |
+| 2 key `JAZp…` | 2 | **Retired**, with a backup at `authorized_keys.bak-20260924T003152Z`. Only `SHA256:G/GAj+8L…` (the iMac) remains. `~/.ssh` holds `authorized_keys` and the backup only. "rodbot SSH OK" from the iMac. An earlier attempt as rodbot was refused with no change, as designed. | `pomar-op2-retire-key-20260924T003152Z.log` |
+| 3 `gh auth status` scope | — | Read by the stream from response headers: `gist, read:org, repo`. **This fails r2's condition**; options went to the elders (§20). | §20 |
+| 4 Docker login items | 3 | **Partial.** Docker is not running and is not a legacy login item, but its own `AutoStart` is still `true`: `plutil` could not parse the settings file ("Unexpected character { at line 1"), so the original was restored untouched. **Runbook 3's op3b** edits it with `jq` instead (backup, verify, restore). Its logic was tested on sample files, and its sha256 is `bd2558e1…66af`. | `pomar-op3-docker-login-20260924T003241Z.log`, `pomar-ops/op3b-docker-autostart.sh` |
+| 5 reboot test | 7 | **Run once**; see below | `pomar-op7a-…`, `pomar-op7f-…` |
+| 5 autorestart | 4 | `pmset` accepted it but doesn't list it: **not supported on this MacBook.** §1.2's UNKNOWN is closed. | `pomar-op4-autorestart-20260924T003312Z.log` |
+| 6 DHCP | 5 | Details printed; **no reply yet, so UNKNOWN** (optional) | `pomar-op5-dhcp-info-…` |
+| 7 second CI repo | 6 | **`rodriveracom/zeoconnect`** (Python, PRIVATE). The seat has WRITE and reads it; default branch `main`; no Woodpecker pipeline | `post-reboot-readback-20260924.txt` |
+
+**The reboot test timeline**, from the MacBook's records. The iMac times file holds only the last stage, because 7c yielded a MacBook shell and 7d/7e ran inside it.
+
+| Stage | UTC | Δ |
+|---|---|---|
+| reboot command | 00:35:34 | 0 |
+| kernel boot (`kern.boottime` 1790210159) | 00:35:59 | +25 s |
+| FileVault unlocked over SSH, from the LAN (the next shell's "Last login: 01:36:43" local); riverar gets a console session | ≈00:36:43 | ≈+69 s |
+| riverar SSH shell | 00:37:25 | +111 s |
+| after-state: FileVault On, SSH listening, wired en12, **Tailscale up**, macOS 26.4 (25E246) unchanged | 00:40:57 | +5 m 23 s |
+| stream relaunched with `zclaude … --continue`; this conversation resumed | ≈00:41 | — |
+
+**Findings:**
+1. **`rodbot` has no password, so it has no desktop session, ever.** After the reboot, `gui/503` is absent and `user/503` exists only while SSH is open (`post-reboot-readback-20260924.txt`). Charter §4 step 4 is therefore not applicable, and §3a.1's launchd services cannot be user agents. **Proposed:** a LaunchDaemon with `UserName=rodbot`, installed through a runbook. **Its prerequisite test is whether Virtualization.framework boots a guest from a daemon context with no GUI session.** The direction was asked of the elders.
+2. **macOS 27 (26A428) is offered as Recommended, with a restart action.** The MDM targets 27.0 with 0 deferrals. Under r2 §1.1, gates refuse to start while an *enforced* update is pending, and whether this one is enforced is not visible locally. Asked of the elders and the operator.
+3. **Runbook defect: an iMac-side step can run on the MacBook when a preceding SSH yields a shell.** From now on, every iMac-side line guards itself with `[ "$(scutil --get LocalHostName)" != ENG-UK-0006 ]`.
+4. **Versions are unchanged across the reboot:** macOS 26.4 (25E246), CLT 26.1, Go 1.27.0, `container` 1.4.1. The data root has 4 cache objects and 0 unaccounted, and no Pomar or VM process is left.
+
+**Ledger:** P-0's claim in SOW-02 moves from PARTIAL to **run once, awaiting the elders' acceptance** (finding 1 and the reconstructed timings). The stream recommends accepting it now and re-running with the daemon.
+
+**Resting:** `READY-FOR-PLAN-PR6`. The open items are the elders' rulings on findings 1–2 and the token (§20), and Rod's optional runbook 3 plus the DHCP reply.

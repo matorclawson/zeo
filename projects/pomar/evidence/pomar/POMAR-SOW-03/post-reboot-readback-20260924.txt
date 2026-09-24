@@ -1,0 +1,55 @@
+# stream post-reboot readback, 2026-09-24T00:45:07Z, user=rodbot
+$ sysctl kern.boottime
+{ sec = 1790210159, usec = 381996 } Thu Sep 24 01:35:59 2026
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		26.4
+BuildVersion:		25E246
+$ pkgutil CLT version
+version: 26.1.0.0.1.1761104275
+$ go version
+go version go1.27.0 darwin/arm64
+$ container --version
+container CLI version 1.4.1 (build: release, commit: 9a8917c)
+$ MDM/softwareupdate keys
+    AutomaticallyInstallMacOSUpdates = 0;
+    ConfigDataInstall = 1;
+    CriticalUpdateInstall = 1;
+--
+    InstallDateDictionary =     {
+        25G83 = "2026-09-13 03:23:27 +0000";
+    };
+--
+$ softwareupdate --list (pending)
+Software Update Tool
+
+Finding available software
+Software Update found the following new or updated software:
+* Label: Safari27.0TahoeAuto-27.0
+	Title: Safari, Version: 27.0, Size: 249465KiB, Recommended: YES, 
+* Label: Command Line Tools for Xcode 26.5-26.5
+	Title: Command Line Tools for Xcode 26.5, Version: 26.5, Size: 920416KiB, Recommended: YES, 
+* Label: Command Line Tools for Xcode 26.6-26.6
+	Title: Command Line Tools for Xcode 26.6, Version: 26.6, Size: 920431KiB, Recommended: YES, 
+* Label: macOS 27-26A428
+	Title: macOS 27, Version: 27, Size: 11877593KiB, Recommended: YES, Action: restart, 
+$ pmset -g batt
+Now drawing from 'AC Power'
+$ pomar venue status
+fill: 61% (limit 85%, heavy work allowed)
+open objects: 4
+  image cache image-store created path=store
+  image cache kernel created path=kernels/vmlinux-6.18.35-197-debug
+  volume cache manager created path=manager
+  volume cache tmp created path=tmp
+unaccounted: 0
+# exit 0
+$ Pomar/VM processes
+$ rodbot sessions / GUI domain
+riverar          console      Sep 24 01:36 
+riverar          ttys000      Sep 24 01:37 (fe80::ca3:577a:cf58:ec18%en12)
+rodbot           ttys001      Sep 24 01:41 (100.97.168.76)
+gui/503 domain: absent
+user/503 domain: present
+$ seat can read rodriveracom/zeoconnect
+rodriveracom/zeoconnect PRIVATE perm=WRITE default=main lang=Python
