@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: READY-FOR-PLAN-PR7   # #8 merged 2026-09-24 (§31); token ruling with the elders (§29)
+resting: HELD   # #9 (plan PR 7) awaits approval; HELD on approval capacity, R-32c; next PR 9 needs none; token ruling with the elders (§29)
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -69,13 +69,17 @@ ledger:
     state: MERGED
     commit: "head 7e210381780e3d0defed137e9b0118bb4d593e34; merge e9d324ba69040e451d84361310337ab50ccdc531"
     check: "zeroemployeeorg/pomar#8; prA-make-verify-7e210381780e.log GREEN (deny-list required, 17 entries, 0 findings); prA-host-disk-full-runs.log runs 1–4"
-  - claim: "plan PRs 7, 9, 10, 11 (R-34 order)"
+  - claim: "plan PR 7 (GitHub #9): transfer mechanism A, the pinned source copied into the guest over vsock"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: "head c1d92d272060936c4b9cb305e398dc0c0de636e3"
+    check: "zeroemployeeorg/pomar#9; pr7-make-verify-c1d92d272060.log GREEN (deny-list required); pr7-copy-in-runs.log"
+  - claim: "plan PRs 9, 10, 11 (R-34 order)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-PLAN-PR7` (§31)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§32)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -895,3 +899,46 @@ This was taken by the stream from the token itself, with `gh api user/repos` (no
 | [#8](https://github.com/zeroemployeeorg/pomar/pull/8) | A, admission, slots, cache budgets, host-disk-full | `7e210381` | rodriveracom APPROVED at `7e210381` | 12:08:42Z | `e9d324ba` |
 
 Post-merge, `make verify` on `main` @ `e9d324ba` with the deny-list required is **GREEN** (`main-make-verify-e9d324ba6904.log`), and the local branch is deleted. **Plan PRs merged: 1–6, 8′ and A.** The elders have not yet replied on §30's two notes (exit 0 on a full host is failed; the provisional budgets), nor on the seat token (§29). Next: **PR 7** (transfer mechanism A, vsock copy-in), then 9, 10, 11.
+
+
+## 32. Plan PR 7 — [zeroemployeeorg/pomar#9](https://github.com/zeroemployeeorg/pomar/pull/9): transfer mechanism A, copy-in over vsock (2026-09-24)
+
+**Branch** `pb-07-copy-in` @ `c1d92d272060936c4b9cb305e398dc0c0de636e3`, one commit on `main` @ `e9d324ba`. **Gate:** `make verify` with the deny-list required is GREEN on the clean head (`pr7-make-verify-c1d92d272060.log`).
+
+### 32.1 What it does
+
+1. **The shim:** with a source, the guest's main process is a shim that waits for `/.pomar-ready`, then `cd /work` and `exec`s the command. The command's exit is therefore the attempt's.
+2. **Copy-in:** the helper copies the attempt's `source.tar` into the running guest with `LinuxContainer.copyIn`, over a dedicated vsock connection.
+3. **Release:** the helper unpacks the tar with an `exec`, removes the archive from the guest, and drops the marker.
+4. **What the manager passes:** the snapshot written at admission (§26, from the SHA-pinned mirror) goes to the helper as `--source`. The guest never sees the mirror, a remote or a credential.
+5. **Failure:** a failed copy-in or unpack fails the attempt; the helper stops the guest, then deletes it.
+
+### 32.2 Measurements (`pr7-copy-in-runs.log`; `main` of each mirror pinned: `zero-employee` `25967602`, `zeoconnect` `4fccfc9b`)
+
+| Source | Archive | In `/work` | copy-in | unpack | disk growth (approx.) | wall per attempt |
+|---|---|---|---|---|---|---|
+| `zero-employee` (5 sequential) | 21 145 600 B | 2253 files, 24 888 KiB | 46–62 ms | 50–55 ms | 32.7–33.0 MB | ≤ 1 s |
+| `zero-employee` (5 **concurrent**, see below) | same | same | 38–65 ms | 53–65 ms | 27.8–75.0 MB (other writers counted) | — |
+| `zeoconnect` (5 sequential) | 1 556 480 B | 118 files, 1776 KiB | 10–20 ms | 29–45 ms | ≈ 2.6–2.7 MB | ≤ 1 s |
+
+- **The concurrent run was unplanned.** The driver's wait loop failed to match the list output, so all five started at once. Admission allowed it (7 fit), and all five succeeded. It is kept and labelled.
+- **Every guest ran in `/work` with the full file count, and the marker was gone before the command ran.**
+- **Cleanup cost:**
+  - The helper deletes the guest and its clone at exit.
+  - Removing a record (`attempt rm`) takes 20–30 ms.
+  - A record keeps the host-side snapshot as evidence of what ran: 20.6 MB for `zero-employee`, 1.5 MB for `zeoconnect`. At that size the provisional 4 GiB attempt-record budget holds about 200 `zero-employee` records before oldest-first eviction.
+- **Afterwards:** the data root read 7 open objects and 0 unaccounted, and no VM process was left.
+- **Cold, meaning after a reboot or cache drop, is UNKNOWN.** `purge` is an admin act and was not asked for. The first attempts after the manager started were no slower than the rest.
+
+### 32.3 Mechanism B, compared
+
+- **What B would be:** 8′ made mechanism B the rootfs, an APFS clone per attempt of a per-image base (clone < 1 ms). For sources, B would mean an ext4 image per SHA, cloned per attempt and attached as a second block device.
+- **What it would save:** A costs about 0.1 s of a ≤ 1 s attempt at these sizes; B would bring that to under 1 ms.
+- **What it would cost:** one image build per commit, a cache of those images, and a second device.
+- **The stream's recommendation: A, and B for sources not built.** This is revisited only if PR 9's jobs show a source large enough for A to matter.
+
+### 32.4 A slip, recorded
+
+The first driver command for the cleanup timing contained a stray call to the language that R-32e bans alongside Python. The hook refused the whole command before anything ran. It was rewritten with `/usr/bin/time`, and nothing banned ever ran.
+
+**Next, needing no approval:** PR 9. `zero-employee`'s `make verify` in a guest, then `zeoconnect`'s, measures the peaks (disk, memory, CPU) and produces the capacity plan per host. **Waiting:** approval of #9 at `c1d92d27`; the elders on §30's notes and on the seat token (§29).
