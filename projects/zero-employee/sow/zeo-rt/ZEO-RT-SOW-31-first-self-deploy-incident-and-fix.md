@@ -18,11 +18,11 @@ work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-bootout-20260924
 branch: records/zeo-rt
 last_host: matormini
 last_head_sow_repo: fc90e083
-last_head_work_repo: 051c72cd
+last_head_work_repo: c5f539ee
 issue_first: true
 next_three_acts:
-  - "operator: approve #151 on 051c72cd; a watcher merges it once ci/zeo/runtime is green (the freeze stays on)"
-  - "ZEO-RT (automatic, build-fix-merge.sh): waits for the merge and its deployable record, builds it with ci-deploy-build-20260923-v1, extracts and proves it, stages it, fills deploy-watch-repin-1.sh"
+  - "operator, in Terminal at the screen: /Volumes/ZeoWork/zeo-evidence/zero-employee/zeo-rt/ZEO-RT-SOW-31/deploy-watch-repin-1.sh (signs c5f539ee, re-pins deploy-watch, lifts the freeze)"
+  - "ZEO-RT: watch deploy-watch deploy c5f539ee to the six jobs with the fixed engine; record it"
   - "operator runs deploy-watch-repin-1.sh at the screen: it signs, re-pins deploy-watch, and lifts the freeze. deploy-watch then deploys main to the six jobs with the fixed engine"
 ledger:
   - claim: pr150-merged
@@ -152,3 +152,16 @@ recovery. DuckTyper's #196 was recovered by the operator's `ci server request` (
   - It waits for the operator's approval on `051c72cd`. A watcher merges it once it is green, and only while the freeze is on.
 - **The re-pin script checks one more thing.** The fix's merge must be the newest deployable record: once the freeze lifts, deploy-watch deploys the newest one. A sixth sandbox scenario, `stale-deployable`, refuses and changes nothing.
 - **`build-fix-merge.sh` is running.** After the merge it does step 3 on its own.
+
+## Update, 12:16Z: ready for the operator's re-pin
+
+- **#151 merged** at 11:55:24Z by the operator (`c5f539ee`). The freeze stayed on. Main's `ci/zeo/runtime` passed at 12:05:29Z, and the controller recorded `c5f539ee` as deployable at 12:05:31Z.
+- **The deploy build** (`build-fix-merge.sh`) mirrors deploy-watch's own:
+  - plan `ci-deploy-build-20260923-v1`, request `b8f260f7…`, generation `deploy1`;
+  - PASSED, log `a6ab5a96…`;
+  - extracted over the pinned colima before retirement: `8241351c…`, thin arm64, `vcs.revision=c5f539ee`, `vcs.modified=false`;
+  - retired, receipt `8f354b65…`;
+  - staged in `state/builds/c5f539ee…/unsigned` with its record;
+  - the script's constants filled in.
+- **A `--preflight-only` run from ZEO-RT's session** passed every check except the Aqua session, which only the operator's Terminal has. Its log is in the evidence.
+- **Next, the operator in Terminal:** `/Volumes/ZeoWork/zeo-evidence/zero-employee/zeo-rt/ZEO-RT-SOW-31/deploy-watch-repin-1.sh`

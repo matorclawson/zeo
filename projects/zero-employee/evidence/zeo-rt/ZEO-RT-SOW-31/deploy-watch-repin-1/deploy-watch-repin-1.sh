@@ -64,10 +64,10 @@ umask 077
 
 PKG=/Volumes/ZeoWork/zeo-evidence/zero-employee/zeo-rt/ZEO-RT-SOW-31
 # The log-proven build of the fix's merge (filled in from ZEO-RT's build of it).
-COMMIT=@COMMIT@
-REQUEST=@REQUEST@
-UNSIGNED_SHA=@UNSIGNED_SHA@
-LOG_SHA=@LOG_SHA@
+COMMIT=c5f539ee3fb9478b8271a390b623d65c1eaa6f2d
+REQUEST=b8f260f7c1e306e8ea6d701ae6a88271aa4a0bbb48119386b5a2b85bd61f2545
+UNSIGNED_SHA=8241351caefa9599481128fb507613d054bf25da62ec52ec0e1b1191cf4d7391
+LOG_SHA=a6ab5a963b42b5440e9bc4109fae0529917f14e1377cf9974601e89062fb6a1c
 
 IDENTITY="ZEO Runtime Code Signing"
 IDENTIFIER=org.zeroemployee.zeo
