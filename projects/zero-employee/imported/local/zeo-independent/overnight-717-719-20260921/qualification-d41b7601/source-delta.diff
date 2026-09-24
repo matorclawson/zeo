@@ -1,0 +1,250 @@
+diff --git a/internal/service/review_publication_integration_test.go b/internal/service/review_publication_integration_test.go
+new file mode 100644
+index 00000000..e46a9762
+--- /dev/null
++++ b/internal/service/review_publication_integration_test.go
+@@ -0,0 +1,244 @@
++package service
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/delivery"
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++)
++
++// This fixture admits real organization work and findings, then seeds only the
++// lifecycle post-selection snapshot. It qualifies the canonical read/publication
++// consumer, not model execution, resource accounting, or the GitHub transport.
++type recordedReviewFixture struct {
++	coordinator *Coordinator
++	authority   delivery.DeliveryAuthorityStore
++	policy      delivery.DeliveryPolicy
++	material    lifecycle.ReviewPublicationMaterial
++	statePath   string
++	state       lifecycle.EvidenceState
++}
++
++func reviewIntegrationJSON(t *testing.T, value any) []byte {
++	t.Helper()
++	data, err := json.MarshalIndent(value, "", "  ")
++	if err != nil {
++		t.Fatal(err)
++	}
++	return append(data, '\n')
++}
++func reviewIntegrationWrite(t *testing.T, path string, value any) {
++	t.Helper()
++	if err := os.MkdirAll(filepath.Dir(path), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, reviewIntegrationJSON(t, value), 0600); err != nil {
++		t.Fatal(err)
++	}
++}
++func newRecordedReviewFixture(t *testing.T) recordedReviewFixture {
++	t.Helper()
++	root, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chmod(root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	journal := organization.Store{Root: filepath.Join(root, "organization")}
++	if err := os.Mkdir(journal.Root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	now := time.Now().UTC()
++	project := organization.Project{SchemaVersion: 1, OrganizationID: "org-review", ProjectID: "project-review", Seats: []string{"operator", "principal", "master", "sparring"}}
++	check := func(receipt organization.Receipt, err error) {
++		t.Helper()
++		if err != nil || receipt.Decision != "AUTHORIZED" {
++			t.Fatal(receipt, err)
++		}
++	}
++	binding := organization.BindingEvent{SchemaVersion: 1, EventID: "binding-review", OrganizationID: project.OrganizationID, ProjectID: project.ProjectID, Seat: "sparring", LeaseEpoch: 1, RuntimeID: "runtime-review", ProviderSessionID: "provider-review", CapsuleID: "capsule-review", GitHubSubjectID: 12345, RecordedAt: now.Format(time.RFC3339Nano)}
++	check(journal.Bind(project, binding))
++	input := reviewartifact.Input{Repository: "owner/repo", PullRequest: 132, HeadSHA: strings.Repeat("a", 40), ComparisonBaseSHA: strings.Repeat("b", 40), ReviewPolicyDigest: "sha256:" + strings.Repeat("c", 64), ReviewerRole: binding.Seat, ModelID: "fixture", PromptDigest: reviewartifact.RequestPromptDigest()}
++	text := "package candidate\n"
++	request := reviewartifact.Request{Schema: "zeo.review-request/v1", Input: input, Scope: "bounded_source_view", Sources: []reviewartifact.SourceView{{RevisionSHA: input.HeadSHA, Path: "candidate.go", Digest: fmt.Sprintf("sha256:%x", sha256.Sum256([]byte(text))), Text: text}}}
++	requestDigest, err := request.Digest()
++	if err != nil {
++		t.Fatal(err)
++	}
++	packet := organization.WorkPacket{SchemaVersion: 1, PacketID: "packet-review", Organization: project.OrganizationID, ProjectID: project.ProjectID, OwnerSeat: binding.Seat, MandateRefs: []string{"review-mandate"}, Scope: []string{lifecycle.ReviewFindingsCapability, "review.deliver_to_assignment.v1"}, AcceptanceRefs: []string{"retained-findings"}, Targets: []string{"review-request:" + requestDigest}, Baselines: []string{input.HeadSHA, input.ComparisonBaseSHA}, OwnershipKey: "review-lane", AuthorizationID: "review-admission", ReviewAdmission: &reviewartifact.Admission{Repository: input.Repository, PullRequests: []int{input.PullRequest}, ReviewPolicyDigest: input.ReviewPolicyDigest, ReviewerRole: input.ReviewerRole, ModelID: input.ModelID, PromptDigest: input.PromptDigest}}
++	check(journal.AdmitPacket(project, packet, binding.CapsuleID, binding.GitHubSubjectID))
++	session := organization.DeliverySession{SchemaVersion: 1, SessionID: "session-review", PacketID: packet.PacketID, Seat: binding.Seat, BindingEventID: binding.EventID, ProviderSessionID: binding.ProviderSessionID, OpenedAt: now.Format(time.RFC3339Nano)}
++	check(journal.OpenSession(project, packet, session, binding.CapsuleID, binding.GitHubSubjectID))
++	claim, err := journal.BeginReviewAttempt(project, organization.ReviewAttemptRequest{SessionID: session.SessionID, Input: input, Generation: 1, SourceRequest: &request}, binding.CapsuleID, binding.GitHubSubjectID)
++	if err != nil || claim.State != "CLAIMED" {
++		t.Fatal(claim, err)
++	}
++	check(journal.RecordOccupancy(claim.Attempt, organization.OccupancyEvent{SchemaVersion: 1, EventID: "review-occupancy", AttemptID: claim.Attempt.AttemptID, State: "ACTIVE", CreatedAt: now.Format(time.RFC3339Nano), RecordedAt: now.Format(time.RFC3339Nano), NextAction: "retain review", LastEvidence: requestDigest, ExpectedCheckpointAt: now.Add(time.Hour).Format(time.RFC3339Nano)}))
++	findings := reviewartifact.Findings{Schema: "zeo.review-findings/v1", Authority: "INFORMATIONAL", Input: input, Status: "UNABLE", Coverage: "partial", UnableReason: "Bounded source view only.", Findings: []reviewartifact.Finding{}}
++	check(journal.RecordReviewFindings(project, claim.Attempt.AttemptID, findings, binding.CapsuleID, binding.GitHubSubjectID))
++	store, err := lifecycle.NewStore(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	envelope := func(unit lifecycle.StaffingResourceUnit, limit int64) lifecycle.StaffingResourceEnvelope {
++		return lifecycle.StaffingResourceEnvelope{Key: lifecycle.StaffingResourceKey{OrganizationID: project.OrganizationID, PoolID: "review-pool", ConstraintID: string(unit), Unit: unit, WindowID: "runtime"}, Mode: lifecycle.StaffingResourceBounded, Limit: limit, AuthorizedOrganizations: []string{project.OrganizationID}, GrantReferences: []string{"review-grant"}}
++	}
++	profile := strings.Repeat("d", 64)
++	grant := lifecycle.EvidenceGrant{ID: "review-grant", ActorID: "review-actor", WorkerID: "review-worker", RecoveryID: "review-recovery", OrganizationID: project.OrganizationID, AssignmentID: packet.PacketID, EndpointID: "review-endpoint", Generation: 1, IssuedAt: now.Add(-time.Hour), ExpiresAt: now.Add(time.Hour), RecoveryExpiresAt: now.Add(2 * time.Hour), MaxEffects: 1, Slots: envelope(lifecycle.StaffingConcurrency, 1), Resources: &lifecycle.EvidenceResourceGrant{ProfileSHA256: profile, Memory: envelope(lifecycle.StaffingMemoryBytes, 8<<30), MemoryBytes: 8 << 30, Context: envelope(lifecycle.StaffingContextTokens, 8192), ContextTokens: 8192}, Assignment: &lifecycle.EvidenceAssignment{BindingRoot: journal.Root, Capability: lifecycle.ReviewFindingsCapability, ReviewInput: &input, SessionID: session.SessionID, WorkAttemptID: claim.Attempt.AttemptID, InputSHA256: strings.TrimPrefix(requestDigest, "sha256:"), Candidate: input.HeadSHA, SourceReferences: []string{"review-request:" + requestDigest}}}
++	if err := store.ProvisionEvidenceGrant(grant); err != nil {
++		t.Fatal(err)
++	}
++	digest := fmt.Sprintf("%x", sha256.Sum256(reviewIntegrationJSON(t, findings)))
++	reviewIntegrationWrite(t, filepath.Join(store.Root, "evidence-results", digest+".json"), findings)
++	job := lifecycle.EvidenceJob{ID: "review-job", Capability: lifecycle.ReviewFindingsCapability, OrganizationID: grant.OrganizationID, AssignmentID: grant.AssignmentID, EndpointID: grant.EndpointID, Generation: grant.Generation, Revision: 2, RequestSHA256: grant.Assignment.InputSHA256, ResultSHA256: digest, Ownership: &lifecycle.EvidenceOwnership{GrantID: grant.ID, AttemptID: "generation-one"}, Execution: &lifecycle.EvidenceExecution{ProfileSHA256: profile}}
++	intent := lifecycle.EvidenceDeliveryIntent{ID: "evidence-" + job.ID, JobID: job.ID, EndpointID: job.EndpointID, Generation: job.Generation, ResultSHA256: digest, Target: "organization.review-findings.v1", ReviewAttemptID: claim.Attempt.AttemptID}
++	state := lifecycle.EvidenceState{SchemaVersion: 1, Jobs: map[string]lifecycle.EvidenceJob{job.ID: job}, Outbox: map[string]lifecycle.EvidenceDeliveryIntent{intent.ID: intent}}
++	statePath := filepath.Join(store.Root, "evidence-work-state.json")
++	reviewIntegrationWrite(t, statePath, state)
++	material, err := store.ReadReviewPublicationMaterial(job.ID)
++	if err != nil {
++		t.Fatal("canonical publication material", err)
++	}
++	authority := delivery.DeliveryAuthorityStore{Root: root}
++	policy := delivery.DeliveryPolicy{ID: "review-publisher", Repository: input.Repository, RepositoryPath: root, BaseBranch: "main", AuthorLogins: []string{"author"}, ReviewerLogins: []string{"reviewer"}, BranchPrefixes: []string{"master/"}, Paths: []string{"internal/**"}, Identity: delivery.AppIdentity{AppID: "4796237", InstallationID: 1, Slug: "fixture", APIBaseURL: "https://api.github.com", ExpectedIntegrationID: 4796237}, KeychainService: "never-accessed", KeychainAccount: "never-accessed", RulesetID: 1, RequiredChecks: []string{"ci/zeo/runtime"}, CheckPublisherID: 4796237, EvidenceURL: "https://github.com/owner/repo/issues/1", IssuedAt: now.Add(-time.Hour), ExpiresAt: now.Add(time.Hour), ReviewPublication: &delivery.ReviewPublicationScope{OrganizationID: project.OrganizationID, ReviewPolicyDigest: input.ReviewPolicyDigest, ReviewerRoles: []string{input.ReviewerRole}, PublisherUserID: 123}}
++	if err := authority.Install(policy); err != nil {
++		t.Fatal(err)
++	}
++	return recordedReviewFixture{coordinator: &Coordinator{RuntimeRoot: root, lifecycle: &lifecycle.Controller{Store: store}}, authority: authority, policy: policy, material: material, statePath: statePath, state: state}
++}
++
++type recordedReviewProvider struct {
++	comments        []delivery.ReviewComment
++	calls, creates  int
++	lostReply, auth bool
++	afterCurrent    func()
++}
++
++func (p *recordedReviewProvider) Current(context.Context, reviewartifact.Input) (bool, error) {
++	p.calls++
++	if p.auth {
++		return false, delivery.ErrReviewPublisherAuth
++	}
++	if p.afterCurrent != nil {
++		p.afterCurrent()
++	}
++	return true, nil
++}
++func (p *recordedReviewProvider) Find(context.Context, string, int, string) ([]delivery.ReviewComment, error) {
++	p.calls++
++	if p.auth {
++		return nil, delivery.ErrReviewPublisherAuth
++	}
++	return append([]delivery.ReviewComment(nil), p.comments...), nil
++}
++func (p *recordedReviewProvider) Read(_ context.Context, _ string, id int64) (delivery.ReviewComment, error) {
++	p.calls++
++	for _, comment := range p.comments {
++		if comment.ID == id {
++			return comment, nil
++		}
++	}
++	return delivery.ReviewComment{}, errors.New("fixture comment absent")
++}
++func (p *recordedReviewProvider) Create(_ context.Context, repo string, pull int, body string) (delivery.ReviewComment, error) {
++	p.calls++
++	p.creates++
++	comment := delivery.ReviewComment{ID: 41, Repository: repo, PullRequest: pull, AppID: 4796237, UserID: 123, Body: body}
++	p.comments = append(p.comments, comment)
++	if p.lostReply {
++		return delivery.ReviewComment{}, errors.New("fixture accepted write with lost reply")
++	}
++	return comment, nil
++}
++
++func TestRecordedReviewPublicationReconcilesAcrossCoordinatorRestart(t *testing.T) {
++	for _, lost := range []bool{false, true} {
++		t.Run(fmt.Sprint(lost), func(t *testing.T) {
++			f := newRecordedReviewFixture(t)
++			before, err := os.ReadFile(f.statePath)
++			if err != nil {
++				t.Fatal(err)
++			}
++			provider := &recordedReviewProvider{lostReply: lost}
++			out, err := f.coordinator.publishRecordedReview(context.Background(), f.material.JobID, f.policy.ID, provider)
++			if lost {
++				if !errors.Is(err, delivery.ErrReviewPublicationUnknown) {
++					t.Fatal(out, err)
++				}
++			} else if err != nil || out.State != "OBSERVED" {
++				t.Fatal(out, err)
++			}
++			reopened, err := lifecycle.NewStore(f.coordinator.RuntimeRoot)
++			if err != nil {
++				t.Fatal(err)
++			}
++			restarted := &Coordinator{RuntimeRoot: f.coordinator.RuntimeRoot, lifecycle: &lifecycle.Controller{Store: reopened}}
++			for i := 0; i < 2; i++ {
++				out, err = restarted.observeRecordedReview(context.Background(), f.material.JobID, f.policy.ID, provider, true)
++				if err != nil || out.State != "OBSERVED" || out.Receipt == nil || out.Receipt.CommentID != 41 || provider.creates != 1 {
++					t.Fatal(out, err, provider.creates)
++				}
++			}
++			after, err := os.ReadFile(f.statePath)
++			if err != nil || string(before) != string(after) {
++				t.Fatal("publication changed execution/accounting", err)
++			}
++			retained, err := reopened.ReadReviewPublicationMaterial(f.material.JobID)
++			if err != nil || !reflect.DeepEqual(retained, f.material) {
++				t.Fatal("publication changed findings", err)
++			}
++			if !strings.Contains(provider.comments[0].Body, "UNABLE") {
++				t.Fatal("publication concealed partial review", provider.comments[0].Body)
++			}
++		})
++	}
++}
++
++func TestRecordedReviewChangedOutboxStopsBeforeCreate(t *testing.T) {
++	f := newRecordedReviewFixture(t)
++	provider := &recordedReviewProvider{afterCurrent: func() {
++		delete(f.state.Outbox, "evidence-"+f.material.JobID)
++		reviewIntegrationWrite(t, f.statePath, f.state)
++	}}
++	out, err := f.coordinator.publishRecordedReview(context.Background(), f.material.JobID, f.policy.ID, provider)
++	if err == nil || out.State == "OBSERVED" || provider.creates != 0 {
++		t.Fatal("changed canonical outbox reached write", out, err, provider.creates)
++	}
++}
++
++func TestRecordedReviewRetainedAuthHoldAndMissingIntentNeverReachProvider(t *testing.T) {
++	for _, mode := range []string{"missing-intent", "auth-hold", "stopping"} {
++		t.Run(mode, func(t *testing.T) {
++			f := newRecordedReviewFixture(t)
++			provider := &recordedReviewProvider{}
++			if mode == "auth-hold" {
++				provider.auth = true
++				if _, err := f.coordinator.publishRecordedReview(context.Background(), f.material.JobID, f.policy.ID, provider); !errors.Is(err, delivery.ErrReviewPublisherAuth) {
++					t.Fatal(err)
++				}
++				provider.auth = false
++			}
++			if mode == "stopping" {
++				f.coordinator.stopping.Store(true)
++			}
++			calls := provider.calls
++			out, err := f.coordinator.observeRecordedReview(context.Background(), f.material.JobID, f.policy.ID, provider, true)
++			if err == nil || out.State == "OBSERVED" || provider.calls != calls || provider.creates != 0 {
++				t.Fatal(mode, out, err, provider.calls, calls)
++			}
++		})
++	}
++}

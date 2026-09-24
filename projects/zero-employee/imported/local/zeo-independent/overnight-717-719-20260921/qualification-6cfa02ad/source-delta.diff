@@ -1,0 +1,160 @@
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index 1f7078a7..372ced75 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -12,6 +12,7 @@ import (
+ 	"testing"
+ 	"time"
+ 
++	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/domain"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/organization"
+@@ -22,11 +23,13 @@ type ledgerSocketFixture struct {
+ 	Socket, Result string
+ 	AuditDirectory string
+ 	Input          workLedgerRequest
++	LargeScope     workledger.Scope
+ }
+ type ledgerSocketOutcome struct {
+-	Replies []ResponseEnvelope
+-	Reads   []ResponseEnvelope
+-	Error   string
++	Replies       []ResponseEnvelope
++	Reads         []ResponseEnvelope
++	Error         string
++	LargeDocument []byte
+ }
+ 
+ func TestLedgerSocketProviderHelper(t *testing.T) {
+@@ -77,6 +80,10 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 			if err != nil {
+ 				result.Error = err.Error()
+ 			}
++			wire, err := json.Marshal(reply)
++			if err != nil || len(wire) > MaxFrameSize {
++				t.Fatal("unbounded read response", err)
++			}
+ 			result.Reads = append(result.Reads, reply)
+ 			return reply
+ 		}
+@@ -98,6 +105,43 @@ func TestLedgerSocketProviderHelper(t *testing.T) {
+ 		if err := os.Chmod(fixture.AuditDirectory, 0700); err != nil {
+ 			t.Fatal(err)
+ 		}
++		since := read("since", fixture.Input.Scope, workledger.ChainQuery{Limit: 1, Since: receipt.RecordDigest})
++		data, _ = json.Marshal(since.Result)
++		var delta workledger.SummaryPage
++		if json.Unmarshal(data, &delta) != nil || len(delta.Records) != 1 || delta.Next == nil {
++			t.Fatal("missing delta cursor")
++		}
++		resumed := read("since", fixture.Input.Scope, workledger.ChainQuery{Limit: 1, Cursor: delta.Next})
++		data, _ = json.Marshal(resumed.Result)
++		var tail workledger.SummaryPage
++		if json.Unmarshal(data, &tail) != nil || len(tail.Records) != 1 || tail.Next != nil || tail.Commit != delta.Commit || tail.Records[0].Envelope.Sequence != delta.Records[0].Envelope.Sequence+1 {
++			t.Fatal("delta snapshot failed to resume")
++		}
++		large := read("chain", fixture.LargeScope, workledger.ChainQuery{Limit: 1})
++		data, _ = json.Marshal(large.Result)
++		var summary workledger.SummaryPage
++		if json.Unmarshal(data, &summary) != nil || len(summary.Records) != 1 {
++			t.Fatal("large record summary missing")
++		}
++		for offset, count := 0, 0; ; count++ {
++			if count >= 8 {
++				t.Fatal("chunk cursor failed to finish")
++			}
++			reply := read("document", fixture.LargeScope, workledger.DocumentQuery{Commit: summary.Commit, Digest: summary.Records[0].Digest, Offset: offset, Limit: workledger.MaxChunkBytes})
++			data, _ = json.Marshal(reply.Result)
++			var chunk workledger.DocumentChunk
++			if json.Unmarshal(data, &chunk) != nil || len(chunk.Data) == 0 || chunk.Offset != offset || chunk.Total != summary.Records[0].Bytes || chunk.Digest != summary.Records[0].Digest {
++				t.Fatal("chunk identity changed")
++			}
++			result.LargeDocument = append(result.LargeDocument, chunk.Data...)
++			if chunk.NextOffset == nil {
++				break
++			}
++			if *chunk.NextOffset != offset+len(chunk.Data) {
++				t.Fatal("chunk gap")
++			}
++			offset = *chunk.NextOffset
++		}
+ 	}
+ 	encoded, _ := json.Marshal(result)
+ 	if err := os.WriteFile(fixture.Result, encoded, 0600); err != nil {
+@@ -193,6 +237,21 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if err := c.loadWorkLedgerStores(context.Background()); err != nil {
+ 		t.Fatal("reviewed ledger store configuration refused", err)
+ 	}
++	// Seed a large committed record through the trusted local writer. This is
++	// fixture setup, not a claim that a single socket write accepts a large body.
++	largeScope := scope
++	largeScope.Stream = "large-record"
++	fm, err := authoring.BuildFrontmatter(recordRoot, authoring.SOWSpec{Project: largeScope.Project, Stream: largeScope.Stream, Title: "Large offline record", Status: "DESIGN", Lifecycle: "DESIGN-MEMO", DoneWhen: "Exact bytes survive bounded socket reads.", RequestedBy: "fixture", WorkRepo: largeScope.WorkRepository, SOWRepo: largeScope.RecordRepository, Today: now, Extra: map[string]any{"rev": 1, "supersedes": "none"}}, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	largeSource, err := authoring.RenderSOW(fm, "# Large record\n"+strings.Repeat("é<", 290000)+"\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := c.WorkLedgerStores[scope.Organization].AppendSOW(context.Background(), largeScope, "principal", workledger.SOWOperation{ID: "large-fixture", Kind: "charter", Payload: []byte("large-fixture")}, func(*workledger.Record) ([]byte, error) { return largeSource, nil }); err != nil {
++		t.Fatal(err)
++	}
+ 	api := NewAPIServer(root, c.handle)
+ 	if err := api.Listen(); err != nil {
+ 		t.Fatal(err)
+@@ -203,7 +262,7 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	served := make(chan error, 1)
+ 	go func() { served <- api.Serve(ctx) }()
+ 	defer func() { cancel(); api.Close(); <-served }()
+-	fixture := ledgerSocketFixture{Socket: api.SocketPath(), Result: filepath.Join(root, "result.json"), AuditDirectory: filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads"), Input: workLedgerRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope}}
++	fixture := ledgerSocketFixture{Socket: api.SocketPath(), Result: filepath.Join(root, "result.json"), AuditDirectory: filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads"), Input: workLedgerRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope}, LargeScope: largeScope}
+ 	encoded, _ := json.Marshal(fixture)
+ 	fixturePath := filepath.Join(root, "fixture.json")
+ 	if err := os.WriteFile(fixturePath, encoded, 0600); err != nil {
+@@ -223,6 +282,11 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if err != nil || denied.Error == nil {
+ 		t.Fatal("unrelated parent admitted", denied, err)
+ 	}
++	readParams, _ := json.Marshal(workLedgerReadRequest{EndpointID: ep.EndpointID, SessionID: session.SessionID, Scope: scope, Query: json.RawMessage(`{"limit":1}`)})
++	denied, err = Call(ctx, api.SocketPath(), RequestEnvelope{APIVersion: 1, RequestID: "foreign-parent-read", Method: "ledger.chain", Params: readParams})
++	if err != nil || denied.Error == nil {
++		t.Fatal("unrelated parent read admitted", denied, err)
++	}
+ 	command := lifecycle.NewCommand(ep, lifecycle.CommandStatusProbe, "fixture", "Start socket fixture", now)
+ 	if _, err := driver.Inject(ctx, ep, command, "Start socket fixture"); err != nil {
+ 		t.Fatal(err)
+@@ -250,16 +314,16 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if !reflect.DeepEqual(outcome.Replies[0].Result, outcome.Replies[1].Result) {
+ 		t.Fatal("socket replay changed receipt")
+ 	}
+-	if len(outcome.Reads) != 5 {
++	if len(outcome.Reads) != 12 {
+ 		t.Fatalf("missing socket reads: %+v", outcome)
+ 	}
+ 	for i, r := range outcome.Reads {
+-		if (r.Error != nil) != (i >= 3) {
++		if (r.Error != nil) != (i == 3 || i == 4) {
+ 			t.Fatalf("read %d: %+v", i, r)
+ 		}
+ 	}
+ 	audits, err := filepath.Glob(filepath.Join(recordRoot, ".git", "zeo-work-ledger", "reads", "*", "*.json"))
+-	if err != nil || len(audits) != 3 {
++	if err != nil || len(audits) != 10 {
+ 		t.Fatalf("unaudited disclosure: %v %v", audits, err)
+ 	}
+ 	crossLane := false
+@@ -298,4 +362,12 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	if json.Unmarshal(encoded, &chunk) != nil || !reflect.DeepEqual(chunk.Data, page.Records[0].Document) || chunk.Digest != page.Records[0].Digest {
+ 		t.Fatal("socket document differs from offline clone")
+ 	}
++	largePage, err := offline.QueryChain(ctx, largeScope, workledger.ChainQuery{Limit: 1})
++	if err != nil || len(largePage.Records) != 1 || !reflect.DeepEqual(outcome.LargeDocument, largePage.Records[0].Document) {
++		t.Fatal("large socket document differs from offline clone", err)
++	}
++	whole, err := json.Marshal(largePage.Records[0])
++	if err != nil || len(whole) <= MaxFrameSize {
++		t.Fatal("fixture did not exceed one response frame", err)
++	}
+ }

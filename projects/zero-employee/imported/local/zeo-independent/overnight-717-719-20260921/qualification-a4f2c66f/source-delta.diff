@@ -1,0 +1,296 @@
+commit a4f2c66f374cd10fe120be1e3ba4f14e054e9f93
+Author:     Mator Clawson <mator@aiautomators.club>
+AuthorDate: Mon Sep 21 14:51:36 2026 +0100
+Commit:     Mator Clawson <mator@aiautomators.club>
+CommitDate: Mon Sep 21 14:51:36 2026 +0100
+
+    Resolve ruling relationships against a unique SOW revision
+
+diff --git a/internal/corpus/lint.go b/internal/corpus/lint.go
+index 387f8bdd..7e88a405 100644
+--- a/internal/corpus/lint.go
++++ b/internal/corpus/lint.go
+@@ -85,7 +85,7 @@ func LintBytes(path string, data []byte, opts Options) Report {
+ 	return lintBytes(path, data, opts, nil, nil)
+ }
+ 
+-func lintBytes(path string, data []byte, opts Options, sowIndex, knownStems map[string]Document) Report {
++func lintBytes(path string, data []byte, opts Options, sowIndex map[string]relationTarget, knownStems map[string]Document) Report {
+ 	r := Report{Path: path, Findings: []Finding{}}
+ 	fm, body, err := ParseFrontmatter(data)
+ 	if errors.Is(err, ErrNoFrontmatter) {
+diff --git a/internal/corpus/relations.go b/internal/corpus/relations.go
+index b01b3787..8f038c56 100644
+--- a/internal/corpus/relations.go
++++ b/internal/corpus/relations.go
+@@ -83,23 +83,66 @@ func docKey(d Document) string {
+ 	return fmt.Sprintf("%s#%d", String(d.Frontmatter["sow"]), n)
+ }
+ 
++type relationTarget struct {
++	Document
++	ambiguous bool
++}
++
++// Relationship references omit project and revision. Resolve only a unique tip
++// in one namespace; dates must not override an explicit revision sequence.
++func relationIndex(all []Document) map[string]relationTarget {
++	groups := map[string][]Document{}
++	for _, d := range all {
++		if key := docKey(d); key != "" {
++			groups[key] = append(groups[key], d)
++		}
++	}
++	index := map[string]relationTarget{}
++	for key, docs := range groups {
++		best := docs[0]
++		kind, rank := revRank(best.Frontmatter["rev"])
++		ties, ambiguous := 1, false
++		for _, d := range docs[1:] {
++			if String(d.Frontmatter["project"]) != String(best.Frontmatter["project"]) || filepath.Clean(filepath.Dir(d.Path)) != filepath.Clean(filepath.Dir(best.Path)) {
++				ambiguous = true
++			}
++			k, n := revRank(d.Frontmatter["rev"])
++			if k != kind {
++				ambiguous = true
++				continue
++			}
++			cmp := 0
++			if n > rank {
++				cmp = 1
++			} else if n < rank {
++				cmp = -1
++			}
++			if kind == "" {
++				// Preserve legacy date ordering only when neither has a revision.
++				if String(d.Frontmatter["rev"]) != "" || String(best.Frontmatter["rev"]) != "" {
++					ambiguous = true
++				}
++				cmp = strings.Compare(String(d.Frontmatter["updated"]), String(best.Frontmatter["updated"]))
++			}
++			if cmp > 0 {
++				best, rank, ties = d, n, 1
++			} else if cmp == 0 {
++				ties++
++			}
++		}
++		index[key] = relationTarget{best, ambiguous || ties != 1}
++	}
++	return index
++}
++
+ // GradeCorpus uses the whole corpus for resolution even when targets contains one
+ // file. This prevents single-file commit checks from losing the asker's receipt.
+ func GradeCorpus(targets, all []Document, opts Options) []Report {
+ 	reports := make([]Report, 0, len(targets))
+-	index := map[string]Document{}
++	index := relationIndex(all)
+ 	stems := map[string]Document{}
+ 	for _, d := range all {
+ 		stems[strings.TrimSuffix(filepath.Base(d.Path), ".md")] = d
+-		if d.Frontmatter == nil {
+-			continue
+-		}
+-		if key := docKey(d); key != "" {
+-			old, ok := index[key]
+-			if !ok || String(d.Frontmatter["updated"]) > String(old.Frontmatter["updated"]) {
+-				index[key] = d
+-			}
+-		}
+ 	}
+ 	collisions := collisionFindings(targets, opts.Root)
+ 	streams := StreamIndex(all)
+@@ -121,7 +164,7 @@ func GradeCorpus(targets, all []Document, opts Options) []Report {
+ 	}
+ 	return reports
+ }
+-func gradeRequesters(r *Report, d Document, index, stems map[string]Document, opts Options) {
++func gradeRequesters(r *Report, d Document, index map[string]relationTarget, stems map[string]Document, opts Options) {
+ 	rb := String(d.Frontmatter["requested_by"])
+ 	if rb == "" {
+ 		return
+@@ -139,8 +182,10 @@ func gradeRequesters(r *Report, d Document, index, stems map[string]Document, op
+ 		if m := streamRefRE.FindStringSubmatch(e); m != nil {
+ 			n, _ := integer(m[2])
+ 			key := fmt.Sprintf("%s#%d", m[1], n)
+-			if _, ok := index[key]; !ok {
++			if target, ok := index[key]; !ok {
+ 				r.add(severity(opts.CommitMode), "requested_by-ghost-stream-n", "requested_by names absent SOW "+e)
++			} else if target.ambiguous {
++				r.add(severity(opts.CommitMode), "requested_by-ambiguous-stream-n", "requested_by has no unique SOW revision: "+e)
+ 			}
+ 		} else {
+ 			m := pathRefRE.FindStringSubmatch(e)
+@@ -153,7 +198,7 @@ func gradeRequesters(r *Report, d Document, index, stems map[string]Document, op
+ 		}
+ 	}
+ }
+-func gradeReceipts(r *Report, d Document, index, stems map[string]Document, opts Options) {
++func gradeReceipts(r *Report, d Document, index map[string]relationTarget, stems map[string]Document, opts Options) {
+ 	rb := String(d.Frontmatter["requested_by"])
+ 	if rb == "" || operatorForm(rb) {
+ 		return
+@@ -167,7 +212,13 @@ func gradeReceipts(r *Report, d Document, index, stems map[string]Document, opts
+ 		var ok bool
+ 		if m := streamRefRE.FindStringSubmatch(e); m != nil {
+ 			n, _ := integer(m[2])
+-			target, ok = index[fmt.Sprintf("%s#%d", m[1], n)]
++			var selected relationTarget
++			selected, ok = index[fmt.Sprintf("%s#%d", m[1], n)]
++			if selected.ambiguous {
++				r.add(severity(opts.CommitMode), "resolved-by-ambiguous-stream-n", "receipt has no unique asking SOW revision: "+e)
++				continue
++			}
++			target = selected.Document
+ 		} else if m := pathRefRE.FindStringSubmatch(e); m != nil {
+ 			target, ok = stems[strings.TrimSuffix(filepath.Base(m[1]), ".md")]
+ 		}
+@@ -180,7 +231,7 @@ func gradeReceipts(r *Report, d Document, index, stems map[string]Document, opts
+ 		if numbered && sid != "" {
+ 			for _, later := range index {
+ 				ln, lok := Identity(later.Path, later.Frontmatter)
+-				if lok && ln >= n && String(later.Frontmatter["sow"]) == sid && cites(later.Frontmatter, nnn) {
++				if !later.ambiguous && lok && ln >= n && String(later.Frontmatter["sow"]) == sid && String(later.Frontmatter["project"]) == String(target.Frontmatter["project"]) && filepath.Clean(filepath.Dir(later.Path)) == filepath.Clean(filepath.Dir(target.Path)) && cites(later.Frontmatter, nnn) {
+ 					receipt = true
+ 					break
+ 				}
+@@ -191,7 +242,7 @@ func gradeReceipts(r *Report, d Document, index, stems map[string]Document, opts
+ 		}
+ 	}
+ }
+-func gradeResolves(r *Report, d Document, index map[string]Document, opts Options) {
++func gradeResolves(r *Report, d Document, index map[string]relationTarget, opts Options) {
+ 	v := d.Frontmatter["resolves"]
+ 	if v == nil {
+ 		return
+@@ -213,6 +264,10 @@ func gradeResolves(r *Report, d Document, index map[string]Document, opts Option
+ 			r.add(severity(opts.CommitMode), "resolves-ghost-stream-n", "resolves names absent SOW "+e)
+ 			continue
+ 		}
++		if target.ambiguous {
++			r.add(severity(opts.CommitMode), "resolves-ambiguous-stream-n", "resolves has no unique SOW revision: "+e)
++			continue
++		}
+ 		questions, _ := target.Frontmatter["open_questions"].([]any)
+ 		var question map[string]any
+ 		for _, v := range questions {
+diff --git a/internal/corpus/relations_revision_test.go b/internal/corpus/relations_revision_test.go
+new file mode 100644
+index 00000000..f1db5e1f
+--- /dev/null
++++ b/internal/corpus/relations_revision_test.go
+@@ -0,0 +1,114 @@
++package corpus
++
++import (
++	"fmt"
++	"testing"
++)
++
++func TestRulingRelationshipsSelectRevisionBeforeDate(t *testing.T) {
++	for _, revisions := range [][2]string{{"1", "2"}, {"9", "10"}, {"a", "b"}, {"z", "aa"}} {
++		for _, reverse := range []bool{false, true} {
++			for _, latestCloses := range []bool{false, true} {
++				t.Run(fmt.Sprintf("%s-%s/reverse=%t/closes=%t", revisions[0], revisions[1], reverse, latestCloses), func(t *testing.T) {
++					root := fixtureRoot(t)
++					makeRevision := func(rev, name string, closes bool) Document {
++						extra := "rev: " + rev + "\nopen_questions:\n- id: q\n  status: OPEN\n"
++						if closes {
++							extra = "rev: " + rev + "\nresolved_by: 'ruling: RULING-900'\nopen_questions:\n- id: q\n  status: RESOLVED\n"
++						}
++						return fixtureDoc(t, root, "projects/demo/sow/a/a-SOW-1-"+name+".md", sowText("a", "demo", 1, "FINDING", extra))
++					}
++					old := makeRevision(revisions[0], "old", !latestCloses)
++					current := makeRevision(revisions[1], "current", latestCloses)
++					ruling := fixtureDoc(t, root, "ruling/RULING-900-answer.md", "---\ngenre: ruling\nruling: '900'\nstatus: ACTIVE\nlanding_commit: self\nrequested_by: a#1\nresolves: [a#1#q]\n---\n")
++					all := []Document{old, current, ruling}
++					if reverse {
++						all = []Document{current, old, ruling}
++					}
++					report := GradeCorpus([]Document{ruling}, all, Options{Root: root, CurrentRev: 17, CommitMode: true})[0]
++					for _, code := range []string{"resolved-by-missing-citation", "resolves-missing-landed-closure"} {
++						if hasCode(report, code) == latestCloses {
++							t.Fatalf("wrong revision selected for %s: %#v", code, report)
++						}
++					}
++					if latestCloses && report.Status != "PASS" {
++						t.Fatalf("valid current receipt rejected: %#v", report)
++					}
++				})
++			}
++		}
++	}
++}
++
++func TestRulingRelationshipsRefuseAmbiguousTargets(t *testing.T) {
++	for _, scenario := range []string{"duplicate-tip", "cross-project", "mixed-revisions", "legacy-date-tie"} {
++		t.Run(scenario, func(t *testing.T) {
++			root := fixtureRoot(t)
++			rev, project := "rev: 2\n", "demo"
++			if scenario == "legacy-date-tie" {
++				rev = ""
++			}
++			a := fixtureDoc(t, root, "projects/demo/sow/a/a-SOW-1-first.md", sowText("a", "demo", 1, "FINDING", rev+"resolved_by: 'ruling: RULING-900'\nopen_questions:\n- id: q\n  status: RESOLVED\n"))
++			if scenario == "cross-project" {
++				project = "other"
++			}
++			if scenario == "mixed-revisions" {
++				rev = "rev: b\n"
++			}
++			b := fixtureDoc(t, root, "projects/"+project+"/sow/a/a-SOW-1-second.md", sowText("a", project, 1, "FINDING", rev))
++			ruling := fixtureDoc(t, root, "ruling/RULING-900-answer.md", "---\ngenre: ruling\nruling: '900'\nstatus: ACTIVE\nlanding_commit: self\nrequested_by: a#1\nresolves: [a#1#q]\n---\n")
++			for _, all := range [][]Document{{a, b, ruling}, {b, a, ruling}} {
++				report := GradeCorpus([]Document{ruling}, all, Options{Root: root, CurrentRev: 17, CommitMode: true})[0]
++				for _, code := range []string{"requested_by-ambiguous-stream-n", "resolved-by-ambiguous-stream-n", "resolves-ambiguous-stream-n"} {
++					if !hasCode(report, code) {
++						t.Fatalf("missing %s: %#v", code, report)
++					}
++				}
++				if report.Status != "FAIL" {
++					t.Fatalf("ambiguous target passed: %#v", report)
++				}
++			}
++		})
++	}
++}
++
++func TestLaterReceiptCannotCrossProject(t *testing.T) {
++	root := fixtureRoot(t)
++	ask := fixtureDoc(t, root, "projects/demo/sow/a/a-SOW-1-ask.md", sowText("a", "demo", 1, "FINDING", "rev: 1\n"))
++	foreign := fixtureDoc(t, root, "projects/other/sow/a/a-SOW-2-receipt.md", sowText("a", "other", 2, "FINDING", "rev: 1\nresolved_by: 'ruling: RULING-900'\n"))
++	ruling := fixtureDoc(t, root, "ruling/RULING-900-answer.md", "---\ngenre: ruling\nruling: '900'\nstatus: ACTIVE\nlanding_commit: self\nrequested_by: a#1\n---\n")
++	report := GradeCorpus([]Document{ruling}, []Document{ask, foreign, ruling}, Options{Root: root, CurrentRev: 17, CommitMode: true})[0]
++	if !hasCode(report, "resolved-by-missing-citation") {
++		t.Fatalf("foreign receipt accepted: %#v", report)
++	}
++}
++
++func TestRelationIndexLegacyDatesAndUniqueTip(t *testing.T) {
++	doc := func(path, rev, updated string) Document {
++		return Document{Path: "projects/demo/sow/a/" + path, Frontmatter: map[string]any{"sow": "a", "project": "demo", "n": 1, "rev": rev, "updated": updated}}
++	}
++	for _, tt := range []struct {
++		name string
++		docs []Document
++		want string
++	}{
++		{"legacy dates", []Document{doc("old.md", "", "2026-09-20"), doc("current.md", "", "2026-09-21")}, "current.md"},
++		{"revision beats date", []Document{doc("old.md", "1", "2026-09-21"), doc("current.md", "2", "2026-09-20")}, "current.md"},
++		{"unique higher tip", []Document{doc("old.md", "1", "2026-09-21"), doc("duplicate-old.md", "1", "2026-09-21"), doc("current.md", "2", "2026-09-21")}, "current.md"},
++	} {
++		t.Run(tt.name, func(t *testing.T) {
++			for _, reverse := range []bool{false, true} {
++				docs := append([]Document(nil), tt.docs...)
++				if reverse {
++					for i, j := 0, len(docs)-1; i < j; i, j = i+1, j-1 {
++						docs[i], docs[j] = docs[j], docs[i]
++					}
++				}
++				selected := relationIndex(docs)["a#1"]
++				if selected.ambiguous || selected.Path != "projects/demo/sow/a/"+tt.want {
++					t.Fatalf("wrong tip: %#v", selected)
++				}
++			}
++		})
++	}
++}

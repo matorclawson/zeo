@@ -1,0 +1,651 @@
+diff --git a/internal/lifecycle/evidence_assignment.go b/internal/lifecycle/evidence_assignment.go
+index 3b0e2399..64bcaecc 100644
+--- a/internal/lifecycle/evidence_assignment.go
++++ b/internal/lifecycle/evidence_assignment.go
+@@ -91,13 +91,16 @@ func (s *Store) verifyEvidenceAssignment(g EvidenceGrant) error {
+ 		return ErrEvidenceAuthority
+ 	}
+ 	if proof.Capability == ReviewFindingsCapability {
++		if g.ReviewBudget != nil && (g.validateReviewBudget() != nil || g.ReviewBudget.ProjectID != endpoint.ProjectID) {
++			return ErrEvidenceAuthority
++		}
+ 		root, err := canonicalReviewBindingRoot(endpoint.BindingRoot)
+ 		if err != nil || proof.BindingRoot != root {
+ 			return ErrEvidenceAuthority
+ 		}
+ 		// Read and later fence the pinned physical journal, not an endpoint alias.
+ 		endpoint.BindingRoot = proof.BindingRoot
+-	} else if proof.BindingRoot != "" {
++	} else if proof.BindingRoot != "" || g.ReviewBudget != nil {
+ 		return ErrEvidenceAuthority
+ 	}
+ 	if err := (OrganizationBindingVerifier{}).VerifyBinding(endpoint); err != nil {
+diff --git a/internal/lifecycle/evidence_ownership.go b/internal/lifecycle/evidence_ownership.go
+index e48e5e8f..b19d4749 100644
+--- a/internal/lifecycle/evidence_ownership.go
++++ b/internal/lifecycle/evidence_ownership.go
+@@ -32,6 +32,7 @@ type EvidenceOwnership struct {
+ // Legacy grants retain effects and slots only; physical venue admission remains
+ // separate and must cover consumers outside this journal.
+ type EvidenceGrant struct {
++	ReviewBudget      *ReviewProjectBudget     `json:"review_budget,omitempty"`
+ 	GenerationCalls   int                      `json:"generation_calls,omitempty"`
+ 	Resources         *EvidenceResourceGrant   `json:"resources,omitempty"`
+ 	Assignment        *EvidenceAssignment      `json:"assignment,omitempty"`
+@@ -52,6 +53,9 @@ type EvidenceGrant struct {
+ }
+ 
+ func (g EvidenceGrant) validate() error {
++	if err := g.validateReviewBudget(); err != nil {
++		return err
++	}
+ 	if err := g.validateGenerationPolicy(); err != nil {
+ 		return err
+ 	}
+@@ -76,6 +80,9 @@ func (g EvidenceGrant) envelopes() []StaffingResourceEnvelope {
+ 	for _, r := range g.resourceReservations() {
+ 		all = append(all, r.envelope)
+ 	}
++	for _, r := range g.reviewBudgetReservations() {
++		all = append(all, r.envelope)
++	}
+ 	return all
+ }
+ func (s *Store) readEvidenceGrant(id string) (EvidenceGrant, error) {
+@@ -163,7 +170,7 @@ func (a *evidenceJournalAuthority) AuthorizeEvidence(t EvidenceTransaction) ([]S
+ 	}
+ 	switch j.Capability {
+ 	case "":
+-		if g.Assignment != nil && g.Assignment.Capability != "" {
++		if g.ReviewBudget != nil || (g.Assignment != nil && g.Assignment.Capability != "") {
+ 			return nil, ErrEvidenceAuthority
+ 		}
+ 	case ReviewFindingsCapability:
+@@ -203,6 +210,9 @@ func (a *evidenceJournalAuthority) AuthorizeEvidence(t EvidenceTransaction) ([]S
+ 		return nil, err
+ 	}
+ 	previous, exists := state.Jobs[j.ID]
++	if j.Capability == ReviewFindingsCapability && !exists && g.ReviewBudget == nil {
++		return nil, ErrEvidenceAuthority
++	}
+ 	if j.Capability == ReviewFindingsCapability && !a.recovery && !a.abort && !a.selection && (t.ExpectedJobRevision != 0 || a.launch || !exists) {
+ 		if err := reviewCallNotConsumed(g); err != nil {
+ 			return nil, err
+@@ -212,7 +222,7 @@ func (a *evidenceJournalAuthority) AuthorizeEvidence(t EvidenceTransaction) ([]S
+ 		return nil, ErrEvidenceAuthority
+ 	}
+ 	if execution := j.Execution; execution != nil {
+-		if !validEvidenceDigest(execution.ProfileSHA256) || execution.AdmittedAt.IsZero() || !execution.Deadline.After(execution.AdmittedAt) || execution.Deadline.Sub(execution.AdmittedAt) > 420*time.Second || execution.Deadline.After(g.ExpiresAt) {
++		if !validEvidenceDigest(execution.ProfileSHA256) || execution.AdmittedAt.IsZero() || !execution.Deadline.After(execution.AdmittedAt) || execution.Deadline.Sub(execution.AdmittedAt) > g.reviewExecutionLimit() || execution.Deadline.After(g.ExpiresAt) {
+ 			return nil, ErrEvidenceAuthority
+ 		}
+ 		if !a.recovery && !a.abort && (!a.store.now().Before(execution.Deadline) || a.store.now().Before(execution.AdmittedAt)) {
+@@ -315,6 +325,9 @@ func evidenceAdmissionResources(g EvidenceGrant, id string) []StaffingResourceOp
+ 	for _, r := range g.resourceReservations() {
+ 		ops = append(ops, StaffingResourceOperation{ID: r.name + "-" + id, Kind: StaffingReserve, Key: r.envelope.Key, OrganizationID: g.OrganizationID, ReservationID: id, Amount: r.amount})
+ 	}
++	for _, r := range g.reviewBudgetReservations() {
++		ops = append(ops, StaffingResourceOperation{ID: r.name + "-" + id, Kind: StaffingReserve, Key: r.envelope.Key, OrganizationID: g.OrganizationID, ReservationID: id, Amount: r.amount})
++	}
+ 	return ops
+ }
+ func evidenceSlotRelease(g EvidenceGrant, j EvidenceJob) StaffingResourceOperation {
+diff --git a/internal/lifecycle/evidence_resources.go b/internal/lifecycle/evidence_resources.go
+index f252e1a9..30fdb2a6 100644
+--- a/internal/lifecycle/evidence_resources.go
++++ b/internal/lifecycle/evidence_resources.go
+@@ -25,6 +25,11 @@ func (p EvidenceProfile) matchesResourceGrant(g EvidenceGrant) bool {
+ 		if g.Assignment.ReviewInput == nil || p.ReviewModelID == "" || p.ReviewModelID != g.Assignment.ReviewInput.ModelID || p.Resources == nil || g.Resources == nil {
+ 			return false
+ 		}
++		// Reserve a conservative upper bound covering the admitted context and
++		// maximum completion, before any model call. This is not observed usage.
++		if g.ReviewBudget != nil && g.ReviewBudget.ReserveTokens < p.Resources.ContextTokens+int64(p.outputTokenLimit()) {
++			return false
++		}
+ 	} else if p.ReviewModelID != "" {
+ 		return false
+ 	}
+@@ -109,5 +114,6 @@ func evidenceRecoveryResources(g EvidenceGrant, j EvidenceJob) []StaffingResourc
+ 		key := r.envelope.Key
+ 		ops = append(ops, StaffingResourceOperation{ID: id, Kind: StaffingRelease, Key: key, OrganizationID: g.OrganizationID, ReservationID: j.ID, Amount: r.amount, ReleaseEvidence: &StaffingResourceReleaseEvidence{ID: id, Digest: slot.ReleaseEvidence.Digest, Key: key, OrganizationID: g.OrganizationID, ReservationID: j.ID, Reclaimable: r.amount, Final: true}})
+ 	}
++	ops = append(ops, g.reviewBudgetRecovery(j, slot.ReleaseEvidence.Digest)...)
+ 	return ops
+ }
+diff --git a/internal/lifecycle/evidence_transaction.go b/internal/lifecycle/evidence_transaction.go
+index 63ba5b70..576d3696 100644
+--- a/internal/lifecycle/evidence_transaction.go
++++ b/internal/lifecycle/evidence_transaction.go
+@@ -34,6 +34,8 @@ var (
+ 
+ // EvidenceJob identifies a frozen job revision. Result selection and delivery
+ // are different facts: a persisted outbox intent is never an actor receipt.
++// AccountingClosed closes operational recovery; explicit project token/time
++// obligations may remain reserved for independent usage settlement.
+ type EvidenceJob struct {
+ 	Capability       string             `json:"capability,omitempty"`
+ 	Execution        *EvidenceExecution `json:"execution,omitempty"`
+@@ -347,11 +349,18 @@ func (s *Store) commitFrozenEvidenceTransaction(frozen, authorizationInput Evide
+ 	}
+ 	if t.Job.AccountingClosed {
+ 		// The authority must independently verify physical reclamation evidence.
+-		// Zero ledger balances are necessary, but do not prove process termination.
++		// Physical reservations must be zero. Exact protected project usage can
++		// remain held; process absence never proves unused tokens or elapsed time.
++		holds, err := s.reviewRecoveryUsageHolds(t, authority)
++		if err != nil {
++			return zero, err
++		}
+ 		for _, account := range resources.States {
+ 			for _, reservation := range account.Reservations {
+ 				if reservation.ID == t.Job.ID && reservation.Remaining != 0 {
+-					return zero, ErrEvidenceInvalid
++					if amount, allowed := holds[account.Envelope.Key]; !allowed || reservation.Remaining != amount || reservation.OrganizationID != t.Job.OrganizationID {
++						return zero, ErrEvidenceInvalid
++					}
+ 				}
+ 			}
+ 			for _, exposure := range account.Exposures {
+diff --git a/internal/lifecycle/evidence_transaction_test.go b/internal/lifecycle/evidence_transaction_test.go
+index c9d35ea8..879810f8 100644
+--- a/internal/lifecycle/evidence_transaction_test.go
++++ b/internal/lifecycle/evidence_transaction_test.go
+@@ -39,6 +39,35 @@ func evidenceTestCompletion(t EvidenceTransaction) EvidenceTransaction {
+ 	return t
+ }
+ 
++func TestEvidenceTransactionClosureCannotKeepArbitraryTokenReservation(t *testing.T) {
++	s, err := NewStore(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	a := evidenceTestAuthority{limit: 10}
++	request := evidenceTestAdmission("held-tokens")
++	if _, err := s.CommitEvidenceTransaction(request, a); err != nil {
++		t.Fatal(err)
++	}
++	before, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	closure := request
++	closure.ID = "close-held-tokens"
++	closure.ExpectedJobRevision = 1
++	closure.Job.Revision = 2
++	closure.Job.AccountingClosed = true
++	closure.Resources = nil
++	if _, err := s.CommitEvidenceTransaction(closure, a); !errors.Is(err, ErrEvidenceInvalid) {
++		t.Fatal("generic token hold bypassed recovery authority", err)
++	}
++	after, err := s.readEvidenceState()
++	if err != nil || !reflect.DeepEqual(before, after) {
++		t.Fatal("refusal changed retained state", err)
++	}
++}
++
+ func TestEvidenceTransactionAtomicResultAndRetry(t *testing.T) {
+ 	root := t.TempDir()
+ 	s, err := NewStore(root)
+diff --git a/internal/lifecycle/review_admission.go b/internal/lifecycle/review_admission.go
+index 7e6a0ec2..dfba4839 100644
+--- a/internal/lifecycle/review_admission.go
++++ b/internal/lifecycle/review_admission.go
+@@ -4,7 +4,6 @@ import (
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
+-	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/organization"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
+@@ -37,7 +36,10 @@ func (s *Store) AdmitReviewFindings(jobID, grantID, attemptID, principal, profil
+ 		execution := *old.Execution
+ 		j.Execution = &execution
+ 	} else {
+-		deadline := now.Add(420 * time.Second)
++		if g.ReviewBudget == nil {
++			return zero, ErrEvidenceAuthority
++		}
++		deadline := now.Add(g.reviewExecutionLimit())
+ 		if g.ExpiresAt.Before(deadline) {
+ 			deadline = g.ExpiresAt
+ 		}
+diff --git a/internal/lifecycle/review_assignment_test.go b/internal/lifecycle/review_assignment_test.go
+index 835e57d2..9b4cc988 100644
+--- a/internal/lifecycle/review_assignment_test.go
++++ b/internal/lifecycle/review_assignment_test.go
+@@ -55,6 +55,7 @@ func assignedReviewFixture(t *testing.T, permit bool) (*Store, EvidenceGrant, or
+ 	check(o.RecordOccupancy(claim.Attempt, organization.OccupancyEvent{SchemaVersion: 1, EventID: "review-occupancy", AttemptID: claim.Attempt.AttemptID, State: "ACTIVE", CreatedAt: now.Format(time.RFC3339Nano), RecordedAt: now.Format(time.RFC3339Nano), NextAction: "review admitted source", LastEvidence: digest, ExpectedCheckpointAt: now.Add(time.Hour).Format(time.RFC3339Nano)}))
+ 	g.AssignmentID = packet.PacketID
+ 	g.MaxEffects, g.Slots.Limit = 1, 1
++	g.ReviewBudget = &ReviewProjectBudget{ProjectID: e.ProjectID, PolicyID: "fixture-policy", WindowID: "fixture-window", Concurrency: 1, Tokens: 10000, Milliseconds: 420000, ReserveTokens: 10000, ReserveMillis: 420000}
+ 	g.Resources = resourceGrant().Resources
+ 	for _, envelope := range []*StaffingResourceEnvelope{&g.Resources.Memory, &g.Resources.Context} {
+ 		envelope.Key.OrganizationID = g.OrganizationID
+diff --git a/internal/lifecycle/review_budget.go b/internal/lifecycle/review_budget.go
+new file mode 100644
+index 00000000..065202bd
+--- /dev/null
++++ b/internal/lifecycle/review_budget.go
+@@ -0,0 +1,106 @@
++package lifecycle
++
++import "time"
++
++// ReviewProjectBudget is protected control-plane policy, never actor-supplied
++// allowance. All grants in one project/window share these limits. Changing a
++// limit at the same key refuses against retained journal history. A new window
++// is an explicit policy act, not something a retry or head update can choose.
++type ReviewProjectBudget struct {
++	ProjectID     string `json:"project_id"`
++	WindowID      string `json:"window_id"`
++	PolicyID      string `json:"policy_id"`
++	Concurrency   int64  `json:"concurrency"`
++	Tokens        int64  `json:"tokens"`
++	Milliseconds  int64  `json:"milliseconds"`
++	ReserveTokens int64  `json:"reserve_tokens"`
++	ReserveMillis int64  `json:"reserve_milliseconds"`
++}
++
++func (g EvidenceGrant) validateReviewBudget() error {
++	b := g.ReviewBudget
++	if b == nil {
++		return nil // Retained legacy grants remain readable for recovery.
++	}
++	for _, id := range []string{b.ProjectID, b.WindowID, b.PolicyID} {
++		if !staffingCanonicalID(id) || len(id) > 128 {
++			return ErrEvidenceInvalid
++		}
++	}
++	if g.Resources == nil || evidenceGenerationCalls(g.GenerationCalls) != 1 || b.Concurrency < 1 || b.ReserveTokens < 1 || b.ReserveTokens > b.Tokens || b.ReserveMillis < 1 || b.ReserveMillis > 420000 || b.ReserveMillis > b.Milliseconds {
++		return ErrEvidenceInvalid
++	}
++	if g.Assignment != nil && g.Assignment.Capability != ReviewFindingsCapability {
++		return ErrEvidenceAuthority
++	}
++	for _, r := range g.reviewBudgetReservations() {
++		if staffingValidateEnvelope(r.envelope) != nil {
++			return ErrEvidenceInvalid
++		}
++	}
++	return nil
++}
++
++func (g EvidenceGrant) reviewBudgetReservations() []evidenceResourceReservation {
++	b := g.ReviewBudget
++	if b == nil {
++		return nil
++	}
++	makeReservation := func(name string, unit StaffingResourceUnit, limit, amount int64) evidenceResourceReservation {
++		return evidenceResourceReservation{name, StaffingResourceEnvelope{
++			Key:  StaffingResourceKey{OrganizationID: g.OrganizationID, PoolID: b.ProjectID, ConstraintID: "review-" + string(unit), Unit: unit, WindowID: b.WindowID},
++			Mode: StaffingResourceBounded, Limit: limit,
++			AuthorizedOrganizations: []string{g.OrganizationID}, GrantReferences: []string{b.PolicyID},
++		}, amount}
++	}
++	return []evidenceResourceReservation{
++		makeReservation("project-review-slot", StaffingConcurrency, b.Concurrency, 1),
++		makeReservation("project-review-tokens", StaffingTokens, b.Tokens, b.ReserveTokens),
++		makeReservation("project-review-time", StaffingReviewMillis, b.Milliseconds, b.ReserveMillis),
++	}
++}
++
++func (g EvidenceGrant) reviewExecutionLimit() time.Duration {
++	if g.ReviewBudget != nil {
++		return time.Duration(g.ReviewBudget.ReserveMillis) * time.Millisecond
++	}
++	return 420 * time.Second
++}
++
++// Recovery proves process absence, not final token/time usage. Only the shared
++// concurrency reservation can be reclaimed here; usage stays reserved until
++// separately authenticated settlement exists, including unknown calls.
++func (g EvidenceGrant) reviewBudgetRecovery(j EvidenceJob, digest string) []StaffingResourceOperation {
++	if g.ReviewBudget == nil {
++		return nil
++	}
++	r := g.reviewBudgetReservations()[0]
++	id := "reclaim-" + r.name + "-" + j.ID
++	return []StaffingResourceOperation{{ID: id, Kind: StaffingRelease, Key: r.envelope.Key, OrganizationID: g.OrganizationID, ReservationID: j.ID, Amount: 1,
++		ReleaseEvidence: &StaffingResourceReleaseEvidence{ID: id, Digest: digest, Key: r.envelope.Key, OrganizationID: g.OrganizationID, ReservationID: j.ID, Reclaimable: 1, Final: true}}}
++}
++
++// Called under the journal lock after AuthorizeEvidence verified independent
++// recovery authority, exact ownership/process absence and the release payload.
++// Operational closure may retain only these exact project usage reservations.
++// Generic authorities, other resources and unresolved exposures get no exception.
++func (s *Store) reviewRecoveryUsageHolds(t EvidenceTransaction, authority EvidenceAuthority) (map[StaffingResourceKey]int64, error) {
++	a, ok := authority.(*evidenceJournalAuthority)
++	if !ok || a.store != s || !a.recovery || !t.Job.AccountingClosed || t.Job.Capability != ReviewFindingsCapability || t.Job.Ownership == nil {
++		return nil, nil
++	}
++	g, err := s.readEvidenceGrant(t.Job.Ownership.GrantID)
++	if err != nil {
++		return nil, err
++	}
++	if g.ReviewBudget == nil {
++		return nil, nil
++	}
++	holds := make(map[StaffingResourceKey]int64)
++	for _, r := range g.reviewBudgetReservations() {
++		if r.envelope.Key.Unit == StaffingTokens || r.envelope.Key.Unit == StaffingReviewMillis {
++			holds[r.envelope.Key] = r.amount
++		}
++	}
++	return holds, nil
++}
+diff --git a/internal/lifecycle/review_budget_test.go b/internal/lifecycle/review_budget_test.go
+new file mode 100644
+index 00000000..cdc86eed
+--- /dev/null
++++ b/internal/lifecycle/review_budget_test.go
+@@ -0,0 +1,213 @@
++package lifecycle
++
++import (
++	"encoding/json"
++	"errors"
++	"os"
++	"reflect"
++	"sync"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++)
++
++func reviewBudgetFixture(t *testing.T) (*Store, EvidenceGrant, EvidenceGrant) {
++	t.Helper()
++	s, g, journal, work := assignedReviewFixture(t, true)
++	ep, err := s.Endpoint(g.EndpointID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	g.ReviewBudget = &ReviewProjectBudget{ProjectID: ep.ProjectID, PolicyID: "policy-one", WindowID: "window-one", Concurrency: 2, Tokens: 20000, Milliseconds: 120000, ReserveTokens: 10000, ReserveMillis: 60000}
++	g.Slots.Key.PoolID = g.ID
++	g.Resources.Memory.Limit = 32 << 30
++	g.Resources.Context.Limit = 32768
++	raw, err := json.Marshal(g)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var other EvidenceGrant
++	if err := json.Unmarshal(raw, &other); err != nil {
++		t.Fatal(err)
++	}
++	other.ID, other.AssignmentID = "second-grant", "second-packet"
++	other.Slots.Key.PoolID = other.ID
++	source, err := journal.ReadReviewRequest(work.Attempt.AttemptID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	source.Input.PullRequest++
++	digest, err := source.Digest()
++	if err != nil {
++		t.Fatal(err)
++	}
++	p := organization.Project{SchemaVersion: 1, OrganizationID: ep.OrganizationID, ProjectID: ep.ProjectID, Seats: ep.DeclaredSeats}
++	packet := work.Packet
++	packet.PacketID, packet.OwnershipKey = other.AssignmentID, "second-lane"
++	admission := *packet.ReviewAdmission
++	admission.PullRequests = []int{source.Input.PullRequest}
++	packet.ReviewAdmission = &admission
++	packet.Targets = []string{"review-request:" + digest}
++	check := func(r organization.Receipt, err error) {
++		t.Helper()
++		if err != nil || r.Decision != "AUTHORIZED" {
++			t.Fatal(r, err)
++		}
++	}
++	check(journal.AdmitPacket(p, packet, ep.CapsuleID, ep.ExternalSubjectID))
++	session := work.Session
++	session.SessionID, session.PacketID = "second-session", packet.PacketID
++	check(journal.OpenSession(p, packet, session, ep.CapsuleID, ep.ExternalSubjectID))
++	claim, err := journal.BeginReviewAttempt(p, organization.ReviewAttemptRequest{SessionID: session.SessionID, Input: source.Input, Generation: 1, SourceRequest: &source}, ep.CapsuleID, ep.ExternalSubjectID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := journal.EnsureReviewOccupancy(p, claim.Attempt.AttemptID, ep.CapsuleID, ep.ExternalSubjectID); err != nil {
++		t.Fatal(err)
++	}
++	return s, g, other
++}
++
++func TestReviewBudgetAtomicProjectPressure(t *testing.T) {
++	for _, constraint := range []string{"concurrency", "tokens", "time"} {
++		t.Run(constraint, func(t *testing.T) {
++			s, first, second := reviewBudgetFixture(t)
++			for _, g := range []*EvidenceGrant{&first, &second} {
++				switch constraint {
++				case "concurrency":
++					g.ReviewBudget.Concurrency = 1
++				case "tokens":
++					g.ReviewBudget.Tokens = 10000
++				case "time":
++					g.ReviewBudget.Milliseconds = 60000
++				}
++				if err := s.ProvisionReviewAssignment(*g); err != nil {
++					t.Fatal(err)
++				}
++			}
++			grants := []EvidenceGrant{first, second}
++			results := make([]error, 2)
++			var wg sync.WaitGroup
++			for i := range grants {
++				wg.Add(1)
++				go func(i int) {
++					defer wg.Done()
++					g := grants[i]
++					_, results[i] = s.AdmitReviewFindings("job-"+g.ID, g.ID, "generation-one", g.ActorID, g.Resources.ProfileSHA256)
++				}(i)
++			}
++			wg.Wait()
++			passed, refused := 0, 0
++			for _, err := range results {
++				if err == nil {
++					passed++
++				} else if errors.Is(err, ErrStaffingResourceCapacity) || errors.Is(err, ErrStaffingReviewCapacity) {
++					refused++
++				} else {
++					t.Fatal(err)
++				}
++			}
++			if passed != 1 || refused != 1 {
++				t.Fatal("shared project limit bypass", results)
++			}
++			before, err := s.readEvidenceState()
++			if err != nil || len(before.Jobs) != 1 {
++				t.Fatal("non-atomic admission", err)
++			}
++			for _, g := range grants {
++				_, _ = s.AdmitReviewFindings("job-"+g.ID, g.ID, "generation-one", g.ActorID, g.Resources.ProfileSHA256)
++			}
++			after, err := s.readEvidenceState()
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("replay changed accounting", err)
++			}
++			for _, job := range after.Jobs {
++				if job.Execution.Deadline.Sub(job.Execution.AdmittedAt) != time.Minute {
++					t.Fatal("budget did not bound deadline")
++				}
++			}
++		})
++	}
++}
++
++func TestReviewBudgetPolicyAndProjectRefusal(t *testing.T) {
++	s, first, second := reviewBudgetFixture(t)
++	wrong := *first.ReviewBudget
++	wrong.ProjectID = "another-project"
++	first.ReviewBudget = &wrong
++	if err := s.ProvisionReviewAssignment(first); !errors.Is(err, ErrEvidenceAuthority) {
++		t.Fatal("foreign project admitted", err)
++	}
++	first.ReviewBudget.ProjectID = second.ReviewBudget.ProjectID
++	if err := s.ProvisionReviewAssignment(first); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.AdmitReviewFindings("first-job", first.ID, "generation-one", first.ActorID, first.Resources.ProfileSHA256); err != nil {
++		t.Fatal(err)
++	}
++	second.ReviewBudget.Tokens++
++	if err := s.ProvisionReviewAssignment(second); err != nil {
++		t.Fatal(err)
++	}
++	before, _ := s.readEvidenceState()
++	if _, err := s.AdmitReviewFindings("second-job", second.ID, "generation-one", second.ActorID, second.Resources.ProfileSHA256); !errors.Is(err, ErrEvidenceAuthority) {
++		t.Fatal("conflicting shared policy admitted", err)
++	}
++	after, _ := s.readEvidenceState()
++	if !reflect.DeepEqual(before, after) {
++		t.Fatal("conflict changed accounting")
++	}
++}
++
++func TestReviewBudgetRecoveryRetainsUnknownUsage(t *testing.T) {
++	_, g, _ := reviewBudgetFixture(t)
++	ops := evidenceAdmissionResources(g, "unknown-job")
++	initial, err := ApplyStaffingResources(g.envelopes(), nil, ops)
++	if err != nil {
++		t.Fatal(err)
++	}
++	job := EvidenceJob{ID: "unknown-job", Ownership: &EvidenceOwnership{GrantID: g.ID, AttemptID: "unknown-attempt", LaunchAborted: true}}
++	final, err := ApplyStaffingResources(g.envelopes(), initial.Postings, evidenceRecoveryResources(g, job))
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, state := range final.States {
++		switch state.Envelope.Key.Unit {
++		case StaffingTokens:
++			if state.Reserved != g.ReviewBudget.ReserveTokens {
++				t.Fatal("unknown tokens refunded")
++			}
++		case StaffingReviewMillis:
++			if state.Reserved != g.ReviewBudget.ReserveMillis {
++				t.Fatal("unknown time refunded")
++			}
++		case StaffingConcurrency:
++			if state.Reserved != 0 {
++				t.Fatal("concurrency not reclaimed")
++			}
++		}
++	}
++}
++
++func TestReviewBudgetMissingRefusesNewExecution(t *testing.T) {
++	s, g, journal, work := assignedReviewFixture(t, true)
++	g.ReviewBudget = nil
++	if err := (ReviewSourceAdmission{Grant: g, JobID: "unbudgeted", GenerationID: "generation-one"}).Validate(); err == nil {
++		t.Fatal("source admission silently supplied a budget")
++	}
++	// Legacy bytes remain readable, but cannot authorize a fresh execution.
++	if err := s.ProvisionReviewAssignment(g); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.AdmitReviewFindings("unbudgeted", g.ID, "generation-one", g.ActorID, g.Resources.ProfileSHA256); !errors.Is(err, ErrEvidenceAuthority) {
++		t.Fatal("unbudgeted execution admitted", err)
++	}
++	if _, err := journal.ReadReviewExecution(work.Attempt.AttemptID); !errors.Is(err, os.ErrNotExist) {
++		t.Fatal("missing budget consumed execution ownership", err)
++	}
++	state, err := s.readEvidenceState()
++	if err != nil || len(state.Jobs) != 0 || len(state.Postings) != 0 {
++		t.Fatal("missing budget changed accounting", err)
++	}
++}
+diff --git a/internal/lifecycle/review_launch_test.go b/internal/lifecycle/review_launch_test.go
+index f2baccc9..320a17fe 100644
+--- a/internal/lifecycle/review_launch_test.go
++++ b/internal/lifecycle/review_launch_test.go
+@@ -110,7 +110,14 @@ func TestReviewLaunchUsesOwnedGateAndIndependentCleanup(t *testing.T) {
+ 				t.Fatal(err)
+ 			}
+ 			for _, balance := range balances.States {
+-				if balance.Reserved != 0 || (balance.Envelope.Key.Unit == StaffingEffects && balance.Consumption != 1) {
++				expected := int64(0)
++				if balance.Envelope.Key.Unit == StaffingTokens {
++					expected = g.ReviewBudget.ReserveTokens
++				}
++				if balance.Envelope.Key.Unit == StaffingReviewMillis {
++					expected = g.ReviewBudget.ReserveMillis
++				}
++				if balance.Reserved != expected || (balance.Envelope.Key.Unit == StaffingEffects && balance.Consumption != 1) {
+ 					t.Fatal("cleanup lost charge or retained reservation", balance.Envelope.Key)
+ 				}
+ 			}
+diff --git a/internal/lifecycle/review_profile_test.go b/internal/lifecycle/review_profile_test.go
+index fed112f6..26f23049 100644
+--- a/internal/lifecycle/review_profile_test.go
++++ b/internal/lifecycle/review_profile_test.go
+@@ -17,6 +17,14 @@ func TestReviewProfileBindsModelNameAndExactPinnedConfiguration(t *testing.T) {
+ 	if !p.matchesResourceGrant(g) {
+ 		t.Fatal("matching review profile refused")
+ 	}
++	g.ReviewBudget = &ReviewProjectBudget{ProjectID: "project", PolicyID: "policy", WindowID: "window", Concurrency: 1, Tokens: 10000, Milliseconds: 420000, ReserveTokens: 9727, ReserveMillis: 420000}
++	if p.matchesResourceGrant(g) {
++		t.Fatal("profile exceeds reserved token bound")
++	}
++	g.ReviewBudget.ReserveTokens = 9728
++	if !p.matchesResourceGrant(g) {
++		t.Fatal("context and output reservation refused")
++	}
+ 	for _, change := range []func(*EvidenceProfile){
+ 		func(p *EvidenceProfile) { p.ReviewModelID = "" },
+ 		func(p *EvidenceProfile) { p.ReviewModelID = "other-model" },
+diff --git a/internal/lifecycle/review_recovery_test.go b/internal/lifecycle/review_recovery_test.go
+index 0c9c5179..8e6e57db 100644
+--- a/internal/lifecycle/review_recovery_test.go
++++ b/internal/lifecycle/review_recovery_test.go
+@@ -92,8 +92,15 @@ func TestReviewRecoveryPreservesSelectedOutboxAndChargeAfterActorRevocation(t *t
+ 		t.Fatal(err)
+ 	}
+ 	for _, balance := range balances.States {
+-		if balance.Reserved != 0 {
+-			t.Fatal("cleanup retained a resource reservation", balance.Envelope.Key)
++		expected := int64(0)
++		if balance.Envelope.Key.Unit == StaffingTokens {
++			expected = g.ReviewBudget.ReserveTokens
++		}
++		if balance.Envelope.Key.Unit == StaffingReviewMillis {
++			expected = g.ReviewBudget.ReserveMillis
++		}
++		if balance.Reserved != expected {
++			t.Fatal("cleanup changed unresolved usage or retained concurrency", balance.Envelope.Key)
+ 		}
+ 	}
+ }
+diff --git a/internal/lifecycle/review_source_admission.go b/internal/lifecycle/review_source_admission.go
+index fd3b9f02..c241a9f3 100644
+--- a/internal/lifecycle/review_source_admission.go
++++ b/internal/lifecycle/review_source_admission.go
+@@ -21,7 +21,7 @@ type ReviewSourceAdmission struct {
+ 
+ func (a ReviewSourceAdmission) Validate() error {
+ 	g := a.Grant
+-	if g.validate() != nil || g.Assignment != nil || g.Resources == nil || g.Revoked || g.MaxEffects != 1 || g.Slots.Limit != 1 || evidenceGenerationCalls(g.GenerationCalls) != 1 || g.ActorID != g.EndpointID {
++	if g.validate() != nil || g.Assignment != nil || g.Resources == nil || g.ReviewBudget == nil || g.Revoked || g.MaxEffects != 1 || g.Slots.Limit != 1 || evidenceGenerationCalls(g.GenerationCalls) != 1 || g.ActorID != g.EndpointID {
+ 		return ErrEvidenceInvalid
+ 	}
+ 	for _, id := range []string{a.JobID, a.GenerationID} {
+@@ -71,7 +71,7 @@ func (s *Store) AdmitReviewSource(workAttemptID string, admission ReviewSourceAd
+ 		return zero, ErrEvidenceAuthority
+ 	}
+ 	ep, err := s.Endpoint(g.EndpointID)
+-	if err != nil || ep.OrganizationID != g.OrganizationID || ep.Generation != g.Generation || ep.State != EndpointActive || ep.Validate(now) != nil {
++	if err != nil || ep.OrganizationID != g.OrganizationID || ep.ProjectID != g.ReviewBudget.ProjectID || ep.Generation != g.Generation || ep.State != EndpointActive || ep.Validate(now) != nil {
+ 		return zero, ErrEvidenceAuthority
+ 	}
+ 	if err := (OrganizationBindingVerifier{}).VerifyBinding(ep); err != nil {
+diff --git a/internal/service/review_source_test.go b/internal/service/review_source_test.go
+index 910c3665..d47692b4 100644
+--- a/internal/service/review_source_test.go
++++ b/internal/service/review_source_test.go
+@@ -270,6 +270,7 @@ func reviewSourceAdmissionFixture(t *testing.T) reviewSourceFixture {
+ 	}
+ 	now := time.Now().UTC()
+ 	source.Admission = &lifecycle.ReviewSourceAdmission{JobID: "review-job", GenerationID: "generation-one", Grant: lifecycle.EvidenceGrant{ID: "review-grant", ActorID: ep.EndpointID, WorkerID: "review-worker", RecoveryID: "review-recovery", OrganizationID: ep.OrganizationID, AssignmentID: f.packet.PacketID, EndpointID: ep.EndpointID, Generation: ep.Generation, IssuedAt: now.Add(-time.Minute), ExpiresAt: now.Add(time.Hour), RecoveryExpiresAt: now.Add(2 * time.Hour), MaxEffects: 1, GenerationCalls: 1, Slots: envelope(lifecycle.StaffingConcurrency, 1), Resources: &lifecycle.EvidenceResourceGrant{ProfileSHA256: strings.Repeat("b", 64), Memory: envelope(lifecycle.StaffingMemoryBytes, 8<<30), MemoryBytes: 8 << 30, Context: envelope(lifecycle.StaffingContextTokens, 8192), ContextTokens: 8192}}}
++	source.Admission.Grant.ReviewBudget = &lifecycle.ReviewProjectBudget{ProjectID: ep.ProjectID, PolicyID: "review-budget-policy", WindowID: "fixture-window", Concurrency: 1, Tokens: 10000, Milliseconds: 420000, ReserveTokens: 10000, ReserveMillis: 420000}
+ 	reloadReviewSourceFixture(t, &f)
+ 	return f
+ }

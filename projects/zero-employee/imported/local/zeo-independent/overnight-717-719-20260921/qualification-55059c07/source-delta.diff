@@ -1,0 +1,611 @@
+diff --git a/docs/work-ledger-runtime.md b/docs/work-ledger-runtime.md
+index 47774bb5..8a9697f4 100644
+--- a/docs/work-ledger-runtime.md
++++ b/docs/work-ledger-runtime.md
+@@ -237,3 +237,23 @@ readable but cannot manufacture the private runtime witness. Matching that origi
+ to retained source authorization does not require the source session to remain
+ open; delivery still requires an unchanged OPEN question and current Architect
+ admission. Provider dispatch and a bounded restart sweep are not yet connected.
++
++Pinned store entries may also declare up to 32 total project-level
++`ruling_sources`, each containing the existing project topology and a private
++`binding_root`. Loading validates the complete mapping before installing any
++store or source. Duplicate projects, shared/nested journals, overlap with a
++record checkout, foreign organization and unsafe roots refuse. The runtime
++retains each journal's physical directory identity and checks it on later reads.
++No per-lane configuration or live source endpoint is needed.
++
++The source inventory discovers lanes from retained ask authorizations. It reads
++at most 4096 authorization records and retains at most 128 distinct scopes per
++journal; exceeding either bound returns a capacity error with no partial result
++and leaves all obligations intact. Incomplete and resolved requests remain in
++this historical inventory. Each actual delivery still requires independently
++verified current OPEN history and completed local provenance matched to the
++source admission. Corrupt records refuse the complete inventory. This initial
++scan is bounded but rebuilt on each call; reusable indexes and retention remain
++outstanding. No inventory read itself creates a journal, packet or provider call.
++The inventory and provenance helpers are prepared for the dispatch sweep; that
++sweep and its lifecycle dispatch verifier are not yet connected.
+diff --git a/internal/organization/ruling_inventory.go b/internal/organization/ruling_inventory.go
+new file mode 100644
+index 00000000..9437cd25
+--- /dev/null
++++ b/internal/organization/ruling_inventory.go
+@@ -0,0 +1,89 @@
++package organization
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"sort"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++	"golang.org/x/sys/unix"
++)
++
++var ErrRulingInventoryCapacity = errors.New("organization.ruling_inventory_capacity")
++
++// RulingRequestScopes is a bounded inventory of historical source admissions.
++// It includes incomplete and resolved requests: only a separate current-history
++// and completed-origin verification can admit an obligation for delivery. No
++// records are deleted or silently truncated when capacity is exceeded.
++func (s Store) RulingRequestScopes(ctx context.Context, project Project, repository string) ([]workledger.Scope, error) {
++	if ValidateProject(project) != nil || seatprofile.ValidatePrivateDirectory(s.Root) != nil {
++		return nil, ErrRulingDelivery
++	}
++	dir := filepath.Join(s.Root, "work", "ruling-requests")
++	for _, path := range []string{filepath.Join(s.Root, "work"), dir} {
++		if _, err := os.Lstat(path); errors.Is(err, os.ErrNotExist) {
++			return []workledger.Scope{}, nil
++		} else if err != nil || seatprofile.ValidatePrivateDirectory(path) != nil {
++			return nil, ErrRulingDelivery
++		}
++	}
++	f, err := os.OpenFile(dir, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_DIRECTORY, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	scopes := map[string]workledger.Scope{}
++	count := 0
++	for {
++		entries, readErr := f.ReadDir(64)
++		if readErr != nil && !errors.Is(readErr, io.EOF) {
++			return nil, readErr
++		}
++		for _, entry := range entries {
++			if err := ctx.Err(); err != nil {
++				return nil, err
++			}
++			count++
++			if count > 4096 {
++				return nil, ErrRulingInventoryCapacity
++			}
++			name := entry.Name()
++			id := strings.TrimSuffix(name, ".json")
++			if name != id+".json" || !strings.HasPrefix(id, "request-") || !reviewRequestDigestPattern.MatchString("sha256:"+strings.TrimPrefix(id, "request-")) {
++				return nil, ErrRulingDelivery
++			}
++			var retained RulingRequestAuthorization
++			if err := s.readAnalysisWork("ruling-requests", id, &retained); err != nil {
++				return nil, err
++			}
++			identity := retained.Identity
++			if retained.SchemaVersion != 1 || retained.ID != id || id != "request-"+strings.TrimPrefix(identity.RequestDigest, "sha256:") || !reviewRequestDigestPattern.MatchString(identity.RequestDigest) || retained.Packet.Validate(project) != nil || retained.Packet.WorkLedgerAdmission == nil || !retained.Packet.WorkLedgerAdmission.Allows(identity.Scope, "ask") || identity.Scope.Organization != project.OrganizationID || identity.Scope.Project != project.ProjectID || identity.Scope.RecordRepository != repository {
++				return nil, ErrRulingDelivery
++			}
++			raw, _ := json.Marshal(identity.Scope)
++			scopes[string(raw)] = identity.Scope
++			if len(scopes) > 128 {
++				return nil, ErrRulingInventoryCapacity
++			}
++		}
++		if errors.Is(readErr, io.EOF) {
++			break
++		}
++	}
++	keys := make([]string, 0, len(scopes))
++	for key := range scopes {
++		keys = append(keys, key)
++	}
++	sort.Strings(keys)
++	result := make([]workledger.Scope, 0, len(keys))
++	for _, key := range keys {
++		result = append(result, scopes[key])
++	}
++	return result, nil
++}
+diff --git a/internal/organization/ruling_inventory_test.go b/internal/organization/ruling_inventory_test.go
+new file mode 100644
+index 00000000..77d79a10
+--- /dev/null
++++ b/internal/organization/ruling_inventory_test.go
+@@ -0,0 +1,80 @@
++package organization
++
++import (
++	"context"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++func TestRulingInventoryBoundsAndIndependentAuthority(t *testing.T) {
++	s, project, _, packet, session := workLedgerFixture(t, time.Time{})
++	if err := os.Chmod(s.Root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	root, err := filepath.EvalSymlinks(s.Root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	s.Root = root
++	ctx := context.Background()
++	repository := packet.WorkLedgerAdmission.Scope.RecordRepository
++	before, err := s.RulingRequestScopes(ctx, project, repository)
++	if err != nil || len(before) != 0 {
++		t.Fatal(before, err)
++	}
++	dir := filepath.Join(root, "work", "ruling-requests")
++	if _, err := os.Lstat(dir); !errors.Is(err, os.ErrNotExist) {
++		t.Fatal("inventory created a journal", err)
++	}
++	if err := os.MkdirAll(dir, 0700); err != nil {
++		t.Fatal(err)
++	}
++	write := func(n, lane int) {
++		t.Helper()
++		p := packet
++		grant := *packet.WorkLedgerAdmission
++		grant.Scope.Number, grant.Verbs = lane, []string{"ask"}
++		p.WorkLedgerAdmission = &grant
++		id := fmt.Sprintf("request-%064x", n)
++		identity := workledger.RulingRequestIdentity{Scope: grant.Scope, Seat: session.Seat, SessionID: session.SessionID, OperationID: fmt.Sprintf("request-%d", n), QuestionID: "capacity", RequestDigest: fmt.Sprintf("sha256:%064x", n)}
++		retained := RulingRequestAuthorization{SchemaVersion: 1, ID: id, Identity: identity, Packet: p, Session: session, RecordedAt: session.OpenedAt}
++		raw, err := canonical(retained)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := os.WriteFile(filepath.Join(dir, id+".json"), raw, 0600); err != nil {
++			t.Fatal(err)
++		}
++	}
++	write(1, 1)
++	write(2, 1)
++	first, err := s.RulingRequestScopes(ctx, project, repository)
++	if err != nil || len(first) != 1 {
++		t.Fatal("same lane was not deduplicated", first, err)
++	}
++	again, err := s.RulingRequestScopes(ctx, project, repository)
++	if err != nil || !reflect.DeepEqual(first, again) {
++		t.Fatal("unstable inventory", err)
++	}
++	if _, err := s.RulingRequestScopes(ctx, project, "foreign/repo"); err == nil {
++		t.Fatal("foreign repository accepted")
++	}
++	canceled, cancel := context.WithCancel(ctx)
++	cancel()
++	if _, err := s.RulingRequestScopes(canceled, project, repository); !errors.Is(err, context.Canceled) {
++		t.Fatal("cancellation ignored", err)
++	}
++	for n := 3; n <= 130; n++ {
++		write(n, n-1)
++	}
++	if scopes, err := s.RulingRequestScopes(ctx, project, repository); !errors.Is(err, ErrRulingInventoryCapacity) || len(scopes) != 0 {
++		t.Fatal("over-capacity inventory silently truncated", err)
++	}
++}
+diff --git a/internal/organization/ruling_request_authorization_test.go b/internal/organization/ruling_request_authorization_test.go
+index 265fee53..4b9c596d 100644
+--- a/internal/organization/ruling_request_authorization_test.go
++++ b/internal/organization/ruling_request_authorization_test.go
+@@ -1,6 +1,7 @@
+ package organization
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"os"
+@@ -64,6 +65,10 @@ func TestRulingRequestAuthorizationPrecedesAppendAndSurvivesLostReply(t *testing
+ 			t.Fatal("lost append outcome not retained", err)
+ 		}
+ 	}
++	scopes, err := s.RulingRequestScopes(context.Background(), p, identity.Scope.RecordRepository)
++	if err != nil || len(scopes) != 1 || !reflect.DeepEqual(scopes[0], identity.Scope) {
++		t.Fatal("incomplete append disappeared from source inventory", scopes, err)
++	}
+ 	// A changed provider never reaches the local append or creates new authority.
+ 	calls := 0
+ 	r, err := s.WithBoundRulingRequestSession(p, session.SessionID, identity.Scope, "other", payload, b.CapsuleID, b.GitHubSubjectID, b.EventID, "replacement", func(workledger.Scope, string, func() error) error { calls++; return nil })
+@@ -79,4 +84,7 @@ func TestRulingRequestAuthorizationPrecedesAppendAndSurvivesLostReply(t *testing
+ 	if err == nil || calls != 0 {
+ 		t.Fatal("corrupt admission reached append", err)
+ 	}
++	if scopes, err := s.RulingRequestScopes(context.Background(), p, identity.Scope.RecordRepository); err == nil || len(scopes) != 0 {
++		t.Fatal("corrupt source inventory returned partial results", scopes, err)
++	}
+ }
+diff --git a/internal/service/coordinator.go b/internal/service/coordinator.go
+index a6b030b2..ef46aa2d 100644
+--- a/internal/service/coordinator.go
++++ b/internal/service/coordinator.go
+@@ -39,6 +39,7 @@ type Coordinator struct {
+ 	WorkLedgerStores       map[string]*workledger.GitStore
+ 	WorkLedgerConfigPath   string
+ 	WorkLedgerConfigSHA256 string
++	rulingSources          []rulingSource
+ 	// RecoveryScopes is fixed by protected startup configuration after admission.
+ 	// It is never loaded from provider/worker request parameters.
+ 	RecoveryScopes         map[string]standingrecovery.Store
+diff --git a/internal/service/ruling_sources.go b/internal/service/ruling_sources.go
+new file mode 100644
+index 00000000..5485fb7c
+--- /dev/null
++++ b/internal/service/ruling_sources.go
+@@ -0,0 +1,130 @@
++package service
++
++import (
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"slices"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++const maxRulingSources = 32
++
++func validateRulingSources(entries []workLedgerStoreEntry) ([]rulingSource, error) {
++	var result []rulingSource
++	projects, journals := map[string]bool{}, map[string]string{}
++	for _, entry := range entries {
++		for _, source := range entry.RulingSources {
++			if len(result) == maxRulingSources || organization.ValidateProject(source.Project) != nil || source.Project.OrganizationID != entry.Organization || source.Project.ProjectID == organization.OrganizationScope || seatprofile.ValidatePrivateDirectory(source.BindingRoot) != nil {
++				return nil, errWorkLedgerConfig
++			}
++			key := source.Project.OrganizationID + "/" + source.Project.ProjectID
++			project, _ := json.Marshal(source.Project)
++			if projects[key] || journals[source.BindingRoot] != "" {
++				return nil, errWorkLedgerConfig
++			}
++			for _, store := range entries {
++				if rulingPathsOverlap(source.BindingRoot, store.Root) {
++					return nil, errWorkLedgerConfig
++				}
++			}
++			for root := range journals {
++				if rulingPathsOverlap(root, source.BindingRoot) {
++					return nil, errWorkLedgerConfig
++				}
++			}
++			projects[key], journals[source.BindingRoot] = true, string(project)
++			source.Project.Seats = slices.Clone(source.Project.Seats)
++			source.repository = entry.RecordRepository
++			var err error
++			source.rootInfo, err = os.Stat(source.BindingRoot)
++			if err != nil {
++				return nil, errWorkLedgerConfig
++			}
++			result = append(result, source)
++		}
++	}
++	return result, nil
++}
++
++func rulingPathsOverlap(a, b string) bool {
++	return a == b || strings.HasPrefix(a, b+string(filepath.Separator)) || strings.HasPrefix(b, a+string(filepath.Separator))
++}
++func (s rulingSource) current() bool {
++	if s.rootInfo == nil || seatprofile.ValidatePrivateDirectory(s.BindingRoot) != nil {
++		return false
++	}
++	actual, err := os.Stat(s.BindingRoot)
++	return err == nil && os.SameFile(s.rootInfo, actual)
++}
++func (c *Coordinator) rulingSource(index int) (rulingSource, *workledger.GitStore, error) {
++	if index < 0 || index >= len(c.rulingSources) || len(c.rulingSources) > maxRulingSources {
++		return rulingSource{}, nil, errWorkLedgerConfig
++	}
++	source := c.rulingSources[index]
++	writer := c.WorkLedgerStores[source.Project.OrganizationID]
++	if writer == nil || !source.current() {
++		return rulingSource{}, nil, errWorkLedgerConfig
++	}
++	return source, writer, nil
++}
++
++// rulingSourceScopes discovers lanes from retained request authorizations, not
++// per-lane startup entries or a live endpoint census. This grants no authority.
++func (c *Coordinator) rulingSourceScopes(ctx context.Context, index int) ([]workledger.Scope, error) {
++	source, _, err := c.rulingSource(index)
++	if err != nil {
++		return nil, err
++	}
++	scopes, err := (organization.Store{Root: source.BindingRoot}).RulingRequestScopes(ctx, source.Project, source.repository)
++	if !source.current() {
++		return nil, errWorkLedgerRefused
++	}
++	return scopes, err
++}
++
++func (c *Coordinator) pendingRulingSource(ctx context.Context, index int, scope workledger.Scope) (workledger.PendingRulings, error) {
++	source, writer, err := c.rulingSource(index)
++	if err != nil {
++		return workledger.PendingRulings{}, err
++	}
++	if !source.allows(scope) {
++		return workledger.PendingRulings{}, errWorkLedgerRefused
++	}
++	pending, err := writer.QueryPendingRulings(ctx, scope)
++	if !source.current() {
++		return workledger.PendingRulings{}, errWorkLedgerRefused
++	}
++	return pending, err
++}
++
++func (s rulingSource) allows(scope workledger.Scope) bool {
++	return scope.Validate() == nil && scope.Organization == s.Project.OrganizationID && scope.Project == s.Project.ProjectID && scope.RecordRepository == s.repository
++}
++
++// verifyRulingSource re-reads current OPEN history and completed local provenance
++// before matching historical authorization. It does not require a live source
++// session and never accepts a root or origin witness from an actor.
++func (c *Coordinator) verifyRulingSource(ctx context.Context, index int, target workledger.PendingRuling) (organization.RulingRequestAuthorization, error) {
++	source, writer, err := c.rulingSource(index)
++	if err != nil {
++		return organization.RulingRequestAuthorization{}, err
++	}
++	if !source.allows(target.Request.Scope) {
++		return organization.RulingRequestAuthorization{}, errWorkLedgerRefused
++	}
++	origin, err := writer.ReadRulingRequestOrigin(ctx, target)
++	if err != nil {
++		return organization.RulingRequestAuthorization{}, err
++	}
++	admission, err := (organization.Store{Root: source.BindingRoot}).ReadRulingRequestAuthorization(source.Project, origin)
++	if !source.current() {
++		return organization.RulingRequestAuthorization{}, errWorkLedgerRefused
++	}
++	return admission, err
++}
+diff --git a/internal/service/ruling_sources_test.go b/internal/service/ruling_sources_test.go
+new file mode 100644
+index 00000000..d3d32929
+--- /dev/null
++++ b/internal/service/ruling_sources_test.go
+@@ -0,0 +1,84 @@
++package service
++
++import (
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++)
++
++func TestRulingSourcesRejectAmbiguousOrUnsafeConfiguration(t *testing.T) {
++	for _, mode := range []string{"valid", "duplicate", "changed-seats", "foreign-org", "organization", "public", "alias", "overlap", "limit"} {
++		t.Run(mode, func(t *testing.T) {
++			root, err := filepath.EvalSymlinks(t.TempDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			journal := filepath.Join(root, "journal")
++			if err := os.Mkdir(journal, 0700); err != nil {
++				t.Fatal(err)
++			}
++			source := rulingSource{Project: organization.Project{SchemaVersion: 1, OrganizationID: "org", ProjectID: "project", Seats: []string{"operator", "principal", "master", "sparring"}}, BindingRoot: journal}
++			entry := workLedgerStoreEntry{Organization: "org", RecordRepository: "owner/org", Root: filepath.Join(root, "records"), RulingSources: []rulingSource{source}}
++			switch mode {
++			case "duplicate", "changed-seats":
++				other := source
++				if mode == "changed-seats" {
++					other.Project.Seats = []string{"master", "principal", "operator", "sparring"}
++				}
++				entry.RulingSources = append(entry.RulingSources, other)
++			case "foreign-org":
++				entry.RulingSources[0].Project.OrganizationID = "foreign"
++			case "organization":
++				entry.RulingSources[0].Project.ProjectID = organization.OrganizationScope
++			case "public":
++				if err := os.Chmod(journal, 0755); err != nil {
++					t.Fatal(err)
++				}
++			case "alias":
++				alias := filepath.Join(root, "alias")
++				if err := os.Symlink(journal, alias); err != nil {
++					t.Fatal(err)
++				}
++				entry.RulingSources[0].BindingRoot = alias
++			case "overlap":
++				entry.Root = root
++			case "limit":
++				for i := 1; i <= maxRulingSources; i++ {
++					other := source
++					other.Project.ProjectID = fmt.Sprintf("project-%d", i)
++					other.BindingRoot = filepath.Join(root, other.Project.ProjectID)
++					if err := os.Mkdir(other.BindingRoot, 0700); err != nil {
++						t.Fatal(err)
++					}
++					entry.RulingSources = append(entry.RulingSources, other)
++				}
++			}
++			got, err := validateRulingSources([]workLedgerStoreEntry{entry})
++			if mode != "valid" {
++				if err == nil || len(got) != 0 {
++					t.Fatal("unsafe or partial configuration accepted", err)
++				}
++				return
++			}
++			if err != nil || len(got) != 1 || !got[0].current() {
++				t.Fatal("valid source refused", err)
++			}
++			entry.RulingSources[0].Project.Seats[0] = "changed"
++			if got[0].Project.Seats[0] != "operator" {
++				t.Fatal("configuration aliases caller slices")
++			}
++			if err := os.Rename(journal, journal+"-retained"); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.Mkdir(journal, 0700); err != nil {
++				t.Fatal(err)
++			}
++			if got[0].current() {
++				t.Fatal("replaced private root retained old identity")
++			}
++		})
++	}
++}
+diff --git a/internal/service/work_ledger_config.go b/internal/service/work_ledger_config.go
+index d8672e74..126b7562 100644
+--- a/internal/service/work_ledger_config.go
++++ b/internal/service/work_ledger_config.go
+@@ -5,10 +5,12 @@ import (
+ 	"crypto/sha256"
+ 	"encoding/hex"
+ 	"errors"
++	"os"
+ 	"path/filepath"
+ 	"strings"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
+ )
+@@ -19,6 +21,16 @@ type workLedgerStoreEntry struct {
+ 	Root             string                    `json:"root"`
+ 	Ref              string                    `json:"ref"`
+ 	Git              seatprofile.FileReference `json:"git"`
++	RulingSources    []rulingSource            `json:"ruling_sources,omitempty"`
++}
++
++// These historical source journals come only from pinned startup configuration.
++// An active provider endpoint is neither required nor accepted as a substitute.
++type rulingSource struct {
++	Project     organization.Project `json:"project"`
++	BindingRoot string               `json:"binding_root"`
++	rootInfo    os.FileInfo
++	repository  string
+ }
+ type workLedgerStoreConfig struct {
+ 	Schema string                 `json:"schema"`
+@@ -34,7 +46,7 @@ func (c *Coordinator) loadWorkLedgerStores(ctx context.Context) error {
+ 	if c.WorkLedgerConfigPath == "" && c.WorkLedgerConfigSHA256 == "" {
+ 		return nil
+ 	}
+-	if len(c.WorkLedgerStores) != 0 || !filepath.IsAbs(c.WorkLedgerConfigPath) || filepath.Clean(c.WorkLedgerConfigPath) != c.WorkLedgerConfigPath {
++	if len(c.WorkLedgerStores) != 0 || len(c.rulingSources) != 0 || !filepath.IsAbs(c.WorkLedgerConfigPath) || filepath.Clean(c.WorkLedgerConfigPath) != c.WorkLedgerConfigPath {
+ 		return errWorkLedgerConfig
+ 	}
+ 	raw, err := seatprofile.ReadPrivateDocument(c.WorkLedgerConfigPath)
+@@ -65,6 +77,10 @@ func (c *Coordinator) loadWorkLedgerStores(ctx context.Context) error {
+ 		roots = append(roots, entry.Root)
+ 	}
+ 	installed := make(map[string]*workledger.GitStore, len(config.Stores))
++	sources, err := validateRulingSources(config.Stores)
++	if err != nil {
++		return err
++	}
+ 	for _, entry := range config.Stores {
+ 		if ctx.Err() != nil {
+ 			return ctx.Err()
+@@ -76,5 +92,6 @@ func (c *Coordinator) loadWorkLedgerStores(ctx context.Context) error {
+ 		installed[entry.Organization] = store
+ 	}
+ 	c.WorkLedgerStores = installed
++	c.rulingSources = sources
+ 	return nil
+ }
+diff --git a/internal/service/work_ledger_config_test.go b/internal/service/work_ledger_config_test.go
+index 3b3e8115..8d3ae031 100644
+--- a/internal/service/work_ledger_config_test.go
++++ b/internal/service/work_ledger_config_test.go
+@@ -41,7 +41,7 @@ func ledgerConfigFile(t *testing.T, path string, config workLedgerStoreConfig) (
+ 	return path, hex.EncodeToString(sum[:])
+ }
+ func TestLedgerConfigurationIsPinnedPrivateAtomicAndReadOnly(t *testing.T) {
+-	for _, mode := range []string{"valid", "digest", "public", "alias", "duplicate-org", "duplicate-repo", "nested-root", "bad-origin", "bad-git", "second-invalid", "unknown-field", "changed-binary"} {
++	for _, mode := range []string{"valid", "digest", "public", "alias", "duplicate-org", "duplicate-repo", "nested-root", "bad-origin", "bad-git", "second-invalid", "unknown-field", "changed-binary", "bad-ruling-source"} {
+ 		t.Run(mode, func(t *testing.T) {
+ 			root, err := filepath.EvalSymlinks(t.TempDir())
+ 			if err != nil {
+@@ -80,6 +80,8 @@ func TestLedgerConfigurationIsPinnedPrivateAtomicAndReadOnly(t *testing.T) {
+ 			entry := workLedgerStoreEntry{Organization: "org", RecordRepository: "owner/org", Root: repo, Ref: "refs/heads/ledger", Git: ref}
+ 			config := workLedgerStoreConfig{Schema: "zeo.work-ledger-stores/v1", Stores: []workLedgerStoreEntry{entry}}
+ 			switch mode {
++			case "bad-ruling-source":
++				config.Stores[0].RulingSources = []rulingSource{{BindingRoot: root}}
+ 			case "duplicate-org":
+ 				other := entry
+ 				other.RecordRepository = "owner/other"
+@@ -137,7 +139,7 @@ func TestLedgerConfigurationIsPinnedPrivateAtomicAndReadOnly(t *testing.T) {
+ 			if (err == nil) != accepted {
+ 				t.Fatalf("configuration result: %v", err)
+ 			}
+-			if !accepted && len(c.WorkLedgerStores) != 0 {
++			if !accepted && (len(c.WorkLedgerStores) != 0 || len(c.rulingSources) != 0) {
+ 				t.Fatal("partial mapping installed")
+ 			}
+ 			if accepted && len(c.WorkLedgerStores) != 1 {
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index 1da357f6..2ec8ef26 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -366,6 +366,9 @@ func testManagedLedgerSocketMode(t *testing.T, ask, rule bool) {
+ 	driver := lifecycle.NewClaudeDriver(os.Args[0], "-test.run=^TestLedgerSocketProviderHelper$")
+ 	driver.AcceptanceTimeout = time.Millisecond
+ 	manifest := workLedgerStoreConfig{Schema: "zeo.work-ledger-stores/v1", Stores: []workLedgerStoreEntry{{Organization: scope.Organization, RecordRepository: scope.RecordRepository, Root: recordRoot, Ref: config.Ref, Git: ledgerConfigGitReference(t, binary)}}}
++	if ask {
++		manifest.Stores[0].RulingSources = []rulingSource{{Project: project, BindingRoot: journal.Root}}
++	}
+ 	configPath, configDigest := ledgerConfigFile(t, filepath.Join(root, "ledger-stores.json"), manifest)
+ 	c := &Coordinator{RuntimeRoot: root, controllerInstanceID: run.ControllerInstanceID, WorkLedgerConfigPath: configPath, WorkLedgerConfigSHA256: configDigest, lifecycle: &lifecycle.Controller{Store: store, Drivers: map[lifecycle.Provider]lifecycle.Driver{lifecycle.ProviderClaude: driver}}}
+ 	if err := c.loadWorkLedgerStores(context.Background()); err != nil {
+@@ -520,6 +523,26 @@ func testManagedLedgerSocketMode(t *testing.T, ask, rule bool) {
+ 		if err != nil || !reflect.DeepEqual(historical, sourceAdmission) {
+ 			t.Fatal("closed source session erased request admission", err)
+ 		}
++		scopes, err := c.rulingSourceScopes(ctx, 0)
++		if err != nil || len(scopes) != 1 || !reflect.DeepEqual(scopes[0], scope) {
++			t.Fatal("retained source authorization did not discover its lane", err)
++		}
++		inventoried, err := c.pendingRulingSource(ctx, 0, scopes[0])
++		if err != nil || !reflect.DeepEqual(inventoried, pending) {
++			t.Fatal("configured source inventory lost pending request", err)
++		}
++		verified, err := c.verifyRulingSource(ctx, 0, pending.Requests[0])
++		if err != nil || !reflect.DeepEqual(verified, sourceAdmission) {
++			t.Fatal("configured source did not verify historical admission", err)
++		}
++		foreignTarget := pending.Requests[0]
++		foreignTarget.Request.Scope.Project = "foreign"
++		if _, err := c.verifyRulingSource(ctx, 0, foreignTarget); err == nil {
++			t.Fatal("configured source accepted foreign request")
++		}
++		if _, err := c.pendingRulingSource(ctx, 1, scope); err == nil {
++			t.Fatal("unconfigured source admitted")
++		}
+ 		if outcome.Error != "" || len(outcome.Replies) != 8 {
+ 			t.Fatalf("ruling socket outcome %+v", outcome)
+ 		}

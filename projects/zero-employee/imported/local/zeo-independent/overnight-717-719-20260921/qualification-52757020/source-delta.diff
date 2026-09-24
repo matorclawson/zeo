@@ -1,0 +1,1709 @@
+diff --git a/internal/organization/work_ledger_git_test.go b/internal/organization/work_ledger_git_test.go
+new file mode 100644
+index 00000000..7e5028ef
+--- /dev/null
++++ b/internal/organization/work_ledger_git_test.go
+@@ -0,0 +1,199 @@
++package organization
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"fmt"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strconv"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++func ledgerGitFixtureCommand(t *testing.T, root string, args ...string) string {
++	t.Helper()
++	git, err := exec.LookPath("git")
++	if err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, git, append([]string{"-C", root}, args...)...)
++	cmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=/nonexistent", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_AUTHOR_NAME=Fixture", "GIT_AUTHOR_EMAIL=fixture@example.invalid", "GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.invalid"}
++	out, err := cmd.CombinedOutput()
++	if err != nil {
++		t.Fatalf("git %v: %v %s", args, err, out)
++	}
++	return strings.TrimSpace(string(out))
++}
++func admittedLedgerScope() workledger.Scope {
++	return workledger.Scope{Organization: "zeroemployeeorg", Project: "zero-employee", Stream: "work-ledger", Number: 1, WorkRepository: "owner/runtime", RecordRepository: "owner/org", Issues: []int{717, 719}}
++}
++func admittedLedgerAppend(ctx context.Context, org Store, root, seat string, subject int64, open bool) (workledger.AppendReceipt, error) {
++	git, err := exec.LookPath("git")
++	if err != nil {
++		return workledger.AppendReceipt{}, err
++	}
++	scope := admittedLedgerScope()
++	writer, err := workledger.NewGitStore(ctx, workledger.GitStoreConfig{Root: root, GitBinary: git, Ref: "refs/heads/ledger", Organization: scope.Organization, RecordRepository: scope.RecordRepository})
++	if err != nil {
++		return workledger.AppendReceipt{}, err
++	}
++	verb, kind := "transition", "transition"
++	if open {
++		verb, kind = "open", "charter"
++	}
++	payload, _ := json.Marshal(map[string]string{"marker": seat, "verb": verb})
++	var result workledger.AppendReceipt
++	admission, err := org.WithWorkLedgerSession(project(), "session-"+seat, scope, verb, "capsule-"+seat, subject, func(canonical workledger.Scope, attributed string) error {
++		var err error
++		result, err = writer.AppendSOW(ctx, canonical, attributed, workledger.SOWOperation{ID: "operation-" + seat, Kind: kind, Payload: payload}, func(current *workledger.Record) ([]byte, error) {
++			if open {
++				if current != nil {
++					return nil, workledger.ErrRecord
++				}
++				fm, err := authoring.BuildFrontmatter(root, authoring.SOWSpec{Project: canonical.Project, Stream: canonical.Stream, Title: "Admitted concurrent work", Status: "DESIGN", Lifecycle: "DESIGN-MEMO", DoneWhen: "Both admitted seat records remain readable offline.", RequestedBy: "retained-fixture-mandate", WorkRepo: canonical.WorkRepository, SOWRepo: canonical.RecordRepository, Today: time.Now().UTC(), Extra: map[string]any{"rev": 1, "supersedes": "none"}}, 1)
++				if err != nil {
++					return nil, err
++				}
++				return authoring.RenderSOW(fm, "# Admitted work\n")
++			}
++			if current == nil {
++				return nil, workledger.ErrRecord
++			}
++			fields, body, err := corpus.ParseFrontmatter(current.Document)
++			if err != nil {
++				return nil, err
++			}
++			delete(fields, "work_ledger_record")
++			return corpus.RenderFrontmatter(fields, append(body, []byte("\nRetained seat: "+attributed+"\n")...))
++		})
++		return err
++	})
++	if err != nil {
++		return result, err
++	}
++	if admission.Decision != "AUTHORIZED" {
++		return result, fmt.Errorf("fixture admission refused: %v", admission.Diagnostics)
++	}
++	return result, nil
++}
++func TestAdmittedLedgerProcessHelper(t *testing.T) {
++	root := os.Getenv("ZEO_ADMITTED_LEDGER_TEST_ROOT")
++	if root == "" {
++		return
++	}
++	subject, err := strconv.ParseInt(os.Getenv("ZEO_ADMITTED_LEDGER_TEST_SUBJECT"), 10, 64)
++	if err != nil {
++		t.Fatal(err)
++	}
++	result, err := admittedLedgerAppend(context.Background(), Store{Root: os.Getenv("ZEO_ADMITTED_LEDGER_TEST_ORG")}, root, os.Getenv("ZEO_ADMITTED_LEDGER_TEST_SEAT"), subject, false)
++	if err != nil {
++		t.Fatal(err)
++	}
++	raw, _ := json.Marshal(result)
++	fmt.Println(string(raw))
++	os.Exit(0)
++}
++func TestTwoAdmittedSeatProcessesAppendOrderedGitRecords(t *testing.T) {
++	org := Store{Root: t.TempDir()}
++	p := project()
++	scope := admittedLedgerScope()
++	root := t.TempDir()
++	root, resolveErr := filepath.EvalSymlinks(root)
++	if resolveErr != nil {
++		t.Fatal(resolveErr)
++	}
++	ledgerGitFixtureCommand(t, root, "init", "-b", "ledger")
++	if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("Record repository fixture\n"), 0644); err != nil {
++		t.Fatal(err)
++	}
++	ledgerGitFixtureCommand(t, root, "add", "README.md")
++	ledgerGitFixtureCommand(t, root, "commit", "-m", "Initialize record repository")
++	ledgerGitFixtureCommand(t, root, "remote", "add", "origin", "https://github.com/owner/org.git")
++	seats := []string{"principal", "master", "sparring"}
++	for i, seat := range seats {
++		subject := int64(200 + i)
++		b := binding("binding-"+seat, seat, "capsule-"+seat, subject)
++		if r, err := org.Bind(p, b); err != nil || r.Decision != "AUTHORIZED" {
++			t.Fatal(r, err)
++		}
++		packet := WorkPacket{SchemaVersion: 1, PacketID: "packet-" + seat, Organization: p.OrganizationID, ProjectID: p.ProjectID, OwnerSeat: seat, MandateRefs: []string{"ledger-fixture-mandate"}, Scope: []string{"ledger"}, AcceptanceRefs: []string{"offline-records"}, Baselines: []string{"initial-head"}, OwnershipKey: "ledger-" + seat, AuthorizationID: "ledger-fixture-admission", WorkLedgerAdmission: &workledger.Admission{Schema: "zeo.work-ledger-admission/v1", Scope: scope, Verbs: []string{"open", "transition"}}}
++		if r, err := org.AdmitPacket(p, packet, b.CapsuleID, subject); err != nil || r.Decision != "AUTHORIZED" {
++			t.Fatal(r, err)
++		}
++		session := DeliverySession{SchemaVersion: 1, SessionID: "session-" + seat, PacketID: packet.PacketID, Seat: seat, BindingEventID: b.EventID, ProviderSessionID: b.ProviderSessionID, OpenedAt: time.Now().UTC().Format(time.RFC3339Nano)}
++		if r, err := org.OpenSession(p, packet, session, b.CapsuleID, subject); err != nil || r.Decision != "AUTHORIZED" {
++			t.Fatal(r, err)
++		}
++	}
++	first, err := admittedLedgerAppend(context.Background(), org, root, "principal", 200, true)
++	if err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++	type outcome struct {
++		raw []byte
++		err error
++	}
++	done := make(chan outcome, 2)
++	for i, seat := range seats[1:] {
++		go func(i int, seat string) {
++			cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestAdmittedLedgerProcessHelper$")
++			cmd.Env = append(os.Environ(), "ZEO_ADMITTED_LEDGER_TEST_ROOT="+root, "ZEO_ADMITTED_LEDGER_TEST_ORG="+org.Root, "ZEO_ADMITTED_LEDGER_TEST_SEAT="+seat, "ZEO_ADMITTED_LEDGER_TEST_SUBJECT="+strconv.Itoa(201+i))
++			raw, err := cmd.CombinedOutput()
++			done <- outcome{raw, err}
++		}(i, seat)
++	}
++	records := map[uint64]workledger.Record{}
++	for i := 0; i < 2; i++ {
++		result := <-done
++		if result.err != nil {
++			t.Fatalf("admitted child: %v %s", result.err, result.raw)
++		}
++		var receipt workledger.AppendReceipt
++		if json.Unmarshal(bytes.TrimSpace(result.raw), &receipt) != nil {
++			t.Fatalf("receipt: %s", result.raw)
++		}
++		data, err := os.ReadFile(filepath.Join(root, receipt.RecordPath))
++		if err != nil {
++			t.Fatal(err)
++		}
++		record, err := workledger.ReadSOWRecord(root, scope, receipt.RecordPath, data)
++		if err != nil {
++			t.Fatal(err)
++		}
++		records[record.Envelope.Sequence] = record
++	}
++	if len(records) != 2 || records[2].Envelope.Sequence != 2 || records[3].Envelope.Sequence != 3 || records[2].Envelope.Previous != first.RecordDigest || records[3].Envelope.Previous != records[2].Digest {
++		t.Fatal("admitted records not ordered")
++	}
++	for _, seat := range seats[1:] {
++		if !bytes.Contains(records[3].Document, []byte("Retained seat: "+seat)) {
++			t.Fatal("lost seat update", seat)
++		}
++	}
++	if ledgerGitFixtureCommand(t, root, "status", "--porcelain") != "" || ledgerGitFixtureCommand(t, root, "rev-list", "--count", first.Commit+"..HEAD") != "2" {
++		t.Fatal("Git conflicts or duplicate commits")
++	}
++	clone := filepath.Join(t.TempDir(), "offline")
++	ledgerGitFixtureCommand(t, root, "clone", "--no-local", root, clone)
++	for _, record := range records {
++		data, err := os.ReadFile(filepath.Join(clone, record.RelativePath))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if _, err := workledger.ReadSOWRecord(clone, scope, record.RelativePath, data); err != nil {
++			t.Fatal("offline clone incomplete", err)
++		}
++	}
++}
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+new file mode 100644
+index 00000000..7615f91f
+--- /dev/null
++++ b/internal/workledger/git_store.go
+@@ -0,0 +1,667 @@
++package workledger
++
++import (
++	"bufio"
++	"bytes"
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"math"
++	"net/url"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"regexp"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++	_ "modernc.org/sqlite"
++)
++
++var ErrStore = errors.New("workledger.store_refused")
++var ErrOperationConflict = errors.New("workledger.operation_conflict")
++var ErrHeadChanged = errors.New("workledger.git_head_changed")
++var ErrPendingOperation = errors.New("workledger.pending_operation")
++var gitObjectID = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
++
++// GitStore is installed by the runtime for its exclusively owned record checkout.
++// Paths, executable and ref are configuration, never socket request fields.
++// AppendSOW must run inside the canonical organization admission callback.
++type GitStore struct {
++	root, git, ref, control  string
++	organization, repository string
++	rootInfo                 os.FileInfo
++	after                    func(string) // deterministic interruption boundary for process fixtures
++}
++
++type GitStoreConfig struct {
++	Root             string
++	GitBinary        string
++	Ref              string
++	Organization     string
++	RecordRepository string
++}
++
++type SOWOperation struct {
++	ID      string `json:"id"`
++	Kind    string `json:"kind"`
++	Payload []byte `json:"payload"`
++}
++
++type AppendReceipt struct {
++	Schema        string    `json:"schema"`
++	Scope         Scope     `json:"scope"`
++	OperationID   string    `json:"operation_id"`
++	RequestDigest string    `json:"request_digest"`
++	RecordDigest  string    `json:"record_digest"`
++	RecordPath    string    `json:"record_path"`
++	Commit        string    `json:"commit"`
++	RecordedAt    time.Time `json:"recorded_at"`
++}
++
++type appendIntent struct {
++	Schema        string       `json:"schema"`
++	Scope         Scope        `json:"scope"`
++	Seat          string       `json:"seat"`
++	Operation     SOWOperation `json:"operation"`
++	RequestDigest string       `json:"request_digest"`
++	OldHead       string       `json:"old_head"`
++	Record        Record       `json:"record"`
++}
++
++func NewGitStore(ctx context.Context, config GitStoreConfig) (*GitStore, error) {
++	root, gitBinary, ref := config.Root, config.GitBinary, config.Ref
++	if !opaque.MatchString(config.Organization) || !repository(config.RecordRepository) {
++		return nil, ErrStore
++	}
++	if !filepath.IsAbs(root) || filepath.Clean(root) != root || !filepath.IsAbs(gitBinary) || filepath.Clean(gitBinary) != gitBinary || !strings.HasPrefix(ref, "refs/heads/") {
++		return nil, ErrStore
++	}
++	info, err := os.Lstat(root)
++	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !ownedFile(info) || info.Mode().Perm()&0022 != 0 {
++		return nil, ErrStore
++	}
++	resolved, err := filepath.EvalSymlinks(root)
++	if err != nil || resolved != root {
++		return nil, ErrStore
++	}
++	s := &GitStore{root: root, git: gitBinary, ref: ref, rootInfo: info, organization: config.Organization, repository: config.RecordRepository}
++	if _, err := s.run(ctx, nil, nil, 4096, "check-ref-format", ref); err != nil {
++		return nil, ErrStore
++	}
++	top, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--show-toplevel")
++	if err != nil || strings.TrimSpace(string(top)) != root {
++		return nil, ErrStore
++	}
++	gitdir, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--absolute-git-dir")
++	if err != nil {
++		return nil, ErrStore
++	}
++	dir := strings.TrimSpace(string(gitdir))
++	if !filepath.IsAbs(dir) {
++		return nil, ErrStore
++	}
++	resolved, err = filepath.EvalSymlinks(dir)
++	if err != nil || resolved != dir {
++		return nil, ErrStore
++	}
++	s.control = filepath.Join(dir, "zeo-work-ledger")
++	if _, err := s.head(ctx); err != nil {
++		return nil, err
++	}
++	return s, nil
++}
++
++func (s *GitStore) command(ctx context.Context, env []string, args ...string) *exec.Cmd {
++	fixed := []string{"-c", "core.hooksPath=/dev/null", "-c", "core.fsmonitor=false", "-c", "commit.gpgsign=false", "-c", "log.showSignature=false", "-c", "i18n.commitEncoding=UTF-8", "-c", "color.ui=false", "-c", "core.attributesFile=/dev/null", "-c", "core.fsync=all", "-c", "safe.directory=" + s.root, "-C", s.root}
++	cmd := exec.CommandContext(ctx, s.git, append(fixed, args...)...)
++	cmd.Env = append([]string{"PATH=/usr/bin:/bin", "HOME=/nonexistent", "LC_ALL=C", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_ATTR_NOSYSTEM=1", "GIT_NO_REPLACE_OBJECTS=1", "GIT_NO_LAZY_FETCH=1", "GIT_ALLOW_PROTOCOL=", "GIT_TERMINAL_PROMPT=0"}, env...)
++	return cmd
++}
++
++type boundedOutput struct {
++	data  bytes.Buffer
++	limit int
++}
++
++func (b *boundedOutput) Write(p []byte) (int, error) {
++	if len(p) > b.limit-b.data.Len() {
++		return 0, ErrStore
++	}
++	return b.data.Write(p)
++}
++func (s *GitStore) run(ctx context.Context, env []string, input []byte, limit int, args ...string) ([]byte, error) {
++	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
++	defer cancel()
++	cmd := s.command(ctx, env, args...)
++	cmd.Stdin = bytes.NewReader(input)
++	out := &boundedOutput{limit: limit}
++	cmd.Stdout = out
++	cmd.Stderr = &boundedOutput{limit: 8192}
++	if err := cmd.Run(); err != nil {
++		return nil, fmt.Errorf("%w: git_%s", ErrStore, args[0])
++	}
++	return bytes.Clone(out.data.Bytes()), nil
++}
++func (s *GitStore) head(ctx context.Context) (string, error) {
++	if s.control != "" {
++		dir, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--absolute-git-dir")
++		if err != nil || strings.TrimSpace(string(dir)) != filepath.Dir(s.control) {
++			return "", ErrStore
++		}
++		top, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--show-toplevel")
++		if err != nil || strings.TrimSpace(string(top)) != s.root {
++			return "", ErrStore
++		}
++	}
++	origin, err := s.run(ctx, nil, nil, 4096, "config", "--local", "--get-all", "remote.origin.url")
++	url := strings.TrimSpace(string(origin))
++	if err != nil || (url != "https://github.com/"+s.repository+".git" && url != "git@github.com:"+s.repository+".git") {
++		return "", ErrStore
++	}
++	ref, err := s.run(ctx, nil, nil, 4096, "symbolic-ref", "--quiet", "HEAD")
++	if err != nil || strings.TrimSpace(string(ref)) != s.ref {
++		return "", ErrHeadChanged
++	}
++	out, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--verify", s.ref+"^{commit}")
++	h := strings.TrimSpace(string(out))
++	if err != nil || !gitObjectID.MatchString(h) {
++		return "", ErrStore
++	}
++	return h, nil
++}
++func (s *GitStore) object(ctx context.Context, head, path string) ([]byte, error) {
++	return s.run(ctx, nil, nil, MaxRecordBytes, "show", head+":"+path)
++}
++func requestDigest(scope Scope, seat string, op SOWOperation) string {
++	data, _ := json.Marshal(struct {
++		Scope     Scope
++		Seat      string
++		Operation SOWOperation
++	}{scope, seat, op})
++	return digest(data)
++}
++func operationKey(scope Scope, id string) string {
++	data, _ := json.Marshal(struct {
++		Scope Scope
++		ID    string
++	}{scope, id})
++	return strings.TrimPrefix(digest(data), "sha256:")
++}
++func (s *GitStore) boundary(stage string) {
++	if s.after != nil {
++		s.after(stage)
++	}
++}
++
++// AppendSOW serializes a pure local transformation of the current SOW. Payload
++// retains the complete fixed-verb request; replay never calls prepare again.
++// prepare receives a verified private copy of the current record (nil at open).
++// It must not invoke a model/provider or acquire organization custody locks.
++// Scope, seat and verb/role permission must already come from runtime admission.
++func (s *GitStore) AppendSOW(ctx context.Context, scope Scope, seat string, op SOWOperation, prepare func(*Record) ([]byte, error)) (AppendReceipt, error) {
++	if scope.Validate() != nil || scope.Organization != s.organization || scope.RecordRepository != s.repository || !opaque.MatchString(seat) || !opaque.MatchString(op.ID) || len(op.Payload) == 0 || len(op.Payload) > MaxRecordBytes || prepare == nil {
++		return AppendReceipt{}, ErrStore
++	}
++	scope.Issues = append([]int(nil), scope.Issues...)
++	op.Payload = bytes.Clone(op.Payload)
++	switch op.Kind {
++	case "charter", "transition", "claim", "bind", "finding", "closeout":
++	default:
++		return AppendReceipt{}, ErrStore
++	}
++	lock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return AppendReceipt{}, err
++	}
++	defer lock()
++	if err := privateDirectory(s.control); err != nil {
++		return AppendReceipt{}, err
++	}
++	head, err := s.head(ctx)
++	if err != nil {
++		return AppendReceipt{}, err
++	}
++	key := operationKey(scope, op.ID)
++	intentPath := filepath.Join(s.control, key+".intent.json")
++	want := requestDigest(scope, seat, op)
++	var intent appendIntent
++	data, err := readOwned(intentPath, 4*MaxRecordBytes, 0600)
++	activePath := filepath.Join(s.control, "active.json")
++	active, activeErr := readOwned(activePath, 4*MaxRecordBytes, 0600)
++	if activeErr == nil {
++		var pending appendIntent
++		if authorityjson.Decode(active, &pending) != nil || pending.Schema != "zeo.work-ledger-intent/v1" {
++			return AppendReceipt{}, ErrStore
++		}
++		if operationKey(pending.Scope, pending.Operation.ID) != key || pending.RequestDigest != want {
++			return AppendReceipt{}, ErrPendingOperation
++		}
++		if err == nil && !bytes.Equal(data, active) {
++			return AppendReceipt{}, ErrStore
++		}
++		if err != nil && !errors.Is(err, os.ErrNotExist) {
++			return AppendReceipt{}, err
++		}
++		data, err = active, nil
++	} else if !errors.Is(activeErr, os.ErrNotExist) {
++		return AppendReceipt{}, activeErr
++	} else if err == nil {
++		// An archived intent without an active slot must already have completed.
++		// Absence alone cannot authorize recovery of an uncommitted operation.
++		if _, e := readOwned(filepath.Join(s.control, key+".receipt.json"), 65536, 0600); e != nil {
++			return AppendReceipt{}, ErrStore
++		}
++	}
++	if err == nil {
++		if authorityjson.Decode(data, &intent) != nil || intent.Schema != "zeo.work-ledger-intent/v1" || intent.RequestDigest != want || requestDigest(intent.Scope, intent.Seat, intent.Operation) != want || !gitObjectID.MatchString(intent.OldHead) {
++			return AppendReceipt{}, ErrOperationConflict
++		}
++		encoded, _ := json.Marshal(intent)
++		if !bytes.Equal(encoded, data) {
++			return AppendReceipt{}, ErrStore
++		}
++		if !reflect.DeepEqual(intent.Scope, scope) || intent.Seat != seat || !reflect.DeepEqual(intent.Operation, op) {
++			return AppendReceipt{}, ErrOperationConflict
++		}
++		record, e := ReadSOWRecord(s.root, scope, intent.Record.RelativePath, intent.Record.Document)
++		if e != nil || !reflect.DeepEqual(record, intent.Record) || record.Envelope.RequestDigest != want || record.Envelope.OperationID != op.ID || record.Envelope.Seat != seat || record.Envelope.Kind != op.Kind {
++			return AppendReceipt{}, ErrStore
++		}
++		previous, duplicate, e := s.scanLane(ctx, intent.OldHead, scope, op.ID)
++		if e != nil || duplicate != nil {
++			return AppendReceipt{}, ErrStore
++		}
++		if previous == nil {
++			if record.Envelope.Sequence != 1 || record.Envelope.Kind != "charter" {
++				return AppendReceipt{}, ErrStore
++			}
++		} else if VerifySuccessor(s.root, scope, *previous, record) != nil {
++			return AppendReceipt{}, ErrStore
++		}
++		if errors.Is(activeErr, os.ErrNotExist) {
++			retained, e := readOwned(filepath.Join(s.control, key+".receipt.json"), 65536, 0600)
++			var completed AppendReceipt
++			if e != nil || authorityjson.Decode(retained, &completed) != nil || !gitObjectID.MatchString(completed.Commit) || !reflect.DeepEqual(completed, receiptFor(scope, op.ID, want, record, completed.Commit)) {
++				return AppendReceipt{}, ErrStore
++			}
++			encoded, _ := json.Marshal(completed)
++			if !bytes.Equal(encoded, retained) {
++				return AppendReceipt{}, ErrStore
++			}
++			if _, e := s.run(ctx, nil, nil, 4096, "merge-base", "--is-ancestor", completed.Commit, head); e != nil {
++				return AppendReceipt{}, ErrStore
++			}
++			blob, e := s.object(ctx, completed.Commit, record.RelativePath)
++			if e != nil || !bytes.Equal(blob, record.Document) {
++				return AppendReceipt{}, ErrStore
++			}
++		}
++		if err := writeImmutable(intentPath, data, 0600); err != nil {
++			return AppendReceipt{}, err
++		}
++		if activeErr == nil {
++			if err := writeImmutable(activePath, data, 0600); err != nil {
++				return AppendReceipt{}, err
++			}
++		}
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return AppendReceipt{}, err
++	} else {
++		tip, existing, err := s.scanLane(ctx, head, scope, op.ID)
++		if err != nil {
++			return AppendReceipt{}, err
++		}
++		if existing != nil {
++			if existing.Envelope.RequestDigest != want || existing.Envelope.Seat != seat || existing.Envelope.Kind != op.Kind {
++				return AppendReceipt{}, ErrOperationConflict
++			}
++			commit, err := s.run(ctx, nil, nil, 4096, "log", "-1", "--format=%H", head, "--", existing.RelativePath)
++			if err != nil {
++				return AppendReceipt{}, err
++			}
++			id := strings.TrimSpace(string(commit))
++			if !gitObjectID.MatchString(id) {
++				return AppendReceipt{}, ErrStore
++			}
++			return receiptFor(scope, op.ID, want, *existing, id), nil
++		}
++		var offered *Record
++		if tip != nil {
++			copy := *tip
++			copy.Document = bytes.Clone(tip.Document)
++			copy.Envelope.Scope.Issues = append([]int(nil), tip.Envelope.Scope.Issues...)
++			offered = &copy
++		}
++		source, err := prepare(offered)
++		if err != nil {
++			return AppendReceipt{}, err
++		}
++		fm, body, err := corpus.ParseFrontmatter(source)
++		if err != nil || !unambiguousFields(fm) {
++			return AppendReceipt{}, ErrRecord
++		}
++		for k := range fm {
++			if strings.EqualFold(k, envelopeField) {
++				return AppendReceipt{}, ErrRecord
++			}
++		}
++		sequence := uint64(1)
++		previous := ""
++		rev := 1
++		now := time.Now().UTC()
++		if tip != nil {
++			if tip.Envelope.Sequence >= math.MaxInt64 {
++				return AppendReceipt{}, ErrStore
++			}
++			sequence = tip.Envelope.Sequence + 1
++			previous = tip.Digest
++			prior, _, err := corpus.ParseFrontmatter(tip.Document)
++			if err != nil {
++				return AppendReceipt{}, ErrRecord
++			}
++			oldRev, ok := prior["rev"].(int)
++			if !ok || oldRev == math.MaxInt {
++				return AppendReceipt{}, ErrRecord
++			}
++			rev = oldRev + 1
++			if now.Before(tip.Envelope.RecordedAt) {
++				return AppendReceipt{}, ErrStore
++			}
++		}
++		fm["rev"] = rev
++		fm["updated"] = now.Format("2006-01-02")
++		fm["supersedes"] = "none"
++		if previous != "" {
++			fm["supersedes"] = previous
++		}
++		source, err = corpus.RenderFrontmatter(fm, body)
++		if err != nil {
++			return AppendReceipt{}, ErrRecord
++		}
++		record, err := BuildSOWRecord(s.root, Envelope{Schema: "zeo.work-ledger-record/v1", Scope: scope, Kind: op.Kind, Sequence: sequence, Previous: previous, OperationID: op.ID, Seat: seat, RecordedAt: now, RequestDigest: want}, source)
++		if err != nil {
++			return AppendReceipt{}, err
++		}
++		if tip != nil && VerifySuccessor(s.root, scope, *tip, record) != nil {
++			return AppendReceipt{}, ErrRecord
++		}
++		if _, err := authoring.ContainedPath(s.root, filepath.FromSlash(record.RelativePath)); err != nil {
++			return AppendReceipt{}, ErrStore
++		}
++		intent = appendIntent{"zeo.work-ledger-intent/v1", scope, seat, op, want, head, record}
++		data, err = json.Marshal(intent)
++		if err != nil || len(data) > 4*MaxRecordBytes {
++			return AppendReceipt{}, ErrStore
++		}
++		if err := writeImmutable(activePath, data, 0600); err != nil {
++			return AppendReceipt{}, err
++		}
++		if err := writeImmutable(intentPath, data, 0600); err != nil {
++			return AppendReceipt{}, err
++		}
++		s.boundary("intent")
++	}
++	commit, err := s.commitRecord(ctx, intent, head)
++	if err != nil {
++		return AppendReceipt{}, err
++	}
++	receipt := receiptFor(scope, op.ID, want, intent.Record, commit)
++	receiptData, _ := json.Marshal(receipt)
++	if err := writeImmutable(filepath.Join(s.control, key+".receipt.json"), receiptData, 0600); err != nil {
++		return AppendReceipt{}, err
++	}
++	s.boundary("receipt")
++	if err := clearActive(activePath, data); err != nil {
++		return AppendReceipt{}, err
++	}
++	return receipt, nil
++}
++func receiptFor(scope Scope, id, want string, record Record, commit string) AppendReceipt {
++	return AppendReceipt{"zeo.work-ledger-append/v1", scope, id, want, record.Digest, record.RelativePath, commit, record.Envelope.RecordedAt}
++}
++
++// scanLane builds a disposable disk index from Git blobs, not a database of
++// authority. Its uniqueness constraints and joins validate the complete chain
++// without retaining all record bodies or imposing a maximum history length.
++func (s *GitStore) scanLane(ctx context.Context, head string, scope Scope, operation string) (*Record, *Record, error) {
++	temp, err := os.CreateTemp(s.control, "scan-*.sqlite")
++	if err != nil {
++		return nil, nil, ErrStore
++	}
++	name := temp.Name()
++	temp.Close()
++	defer os.Remove(name)
++	db, err := sql.Open("sqlite", (&url.URL{Scheme: "file", Path: name}).String())
++	if err != nil {
++		return nil, nil, ErrStore
++	}
++	defer db.Close()
++	db.SetMaxOpenConns(1)
++	if _, err := db.ExecContext(ctx, `CREATE TABLE records(seq INTEGER PRIMARY KEY CHECK(seq>0), digest TEXT UNIQUE NOT NULL, previous TEXT NOT NULL, operation TEXT UNIQUE NOT NULL, path TEXT NOT NULL, seconds INTEGER NOT NULL, nanos INTEGER NOT NULL, rev INTEGER NOT NULL)`); err != nil {
++		return nil, nil, ErrStore
++	}
++	prefix := fmt.Sprintf("%s-SOW-%02d-", scope.Stream, scope.Number)
++	dir := filepath.ToSlash(filepath.Join("projects", scope.Project, "sow", scope.Stream))
++	err = s.walkTree(ctx, head, dir, func(path, blob string) error {
++		if !strings.HasPrefix(filepath.Base(path), prefix) {
++			return nil
++		}
++		if filepath.ToSlash(filepath.Dir(path)) != dir {
++			return ErrRecord
++		}
++		data, err := s.run(ctx, nil, nil, MaxRecordBytes, "cat-file", "blob", blob)
++		if err != nil {
++			return err
++		}
++		record, err := ReadSOWRecord(s.root, scope, path, data)
++		if err != nil || record.Envelope.RequestDigest == "" || record.Envelope.Sequence > math.MaxInt64 {
++			return ErrRecord
++		}
++		fm, _, err := corpus.ParseFrontmatter(data)
++		if err != nil {
++			return ErrRecord
++		}
++		rev, ok := fm["rev"].(int)
++		if !ok {
++			return ErrRecord
++		}
++		_, err = db.ExecContext(ctx, `INSERT INTO records VALUES(?,?,?,?,?,?,?,?)`, record.Envelope.Sequence, record.Digest, record.Envelope.Previous, record.Envelope.OperationID, path, record.Envelope.RecordedAt.Unix(), record.Envelope.RecordedAt.Nanosecond(), rev)
++		if err != nil {
++			return ErrRecord
++		}
++		return nil
++	})
++	if err != nil {
++		return nil, nil, err
++	}
++	var count, maxSeq int64
++	if err := db.QueryRowContext(ctx, `SELECT count(*),coalesce(max(seq),0) FROM records`).Scan(&count, &maxSeq); err != nil || count != maxSeq {
++		return nil, nil, ErrRecord
++	}
++	var bad int
++	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records r LEFT JOIN records p ON p.seq=r.seq-1 WHERE (r.seq=1 AND (r.previous!='' OR r.rev!=1)) OR (r.seq>1 AND (p.seq IS NULL OR r.previous!=p.digest OR r.rev!=p.rev+1 OR r.seconds<p.seconds OR (r.seconds=p.seconds AND r.nanos<p.nanos)))`).Scan(&bad); err != nil || bad != 0 {
++		return nil, nil, ErrRecord
++	}
++	load := func(query string, arg any) (*Record, error) {
++		var path string
++		err := db.QueryRowContext(ctx, query, arg).Scan(&path)
++		if errors.Is(err, sql.ErrNoRows) {
++			return nil, nil
++		}
++		if err != nil {
++			return nil, ErrStore
++		}
++		data, err := s.object(ctx, head, path)
++		if err != nil {
++			return nil, err
++		}
++		r, err := ReadSOWRecord(s.root, scope, path, data)
++		return &r, err
++	}
++	tip, err := load(`SELECT path FROM records WHERE seq=?`, maxSeq)
++	if err != nil {
++		return nil, nil, err
++	}
++	existing, err := load(`SELECT path FROM records WHERE operation=?`, operation)
++	return tip, existing, err
++}
++
++func (s *GitStore) walkTree(ctx context.Context, head, dir string, visit func(string, string) error) error {
++	ctx, cancel := context.WithCancel(ctx)
++	defer cancel()
++	cmd := s.command(ctx, nil, "ls-tree", "-rz", head, "--", dir)
++	pipe, err := cmd.StdoutPipe()
++	if err != nil {
++		return ErrStore
++	}
++	cmd.Stderr = &boundedOutput{limit: 8192}
++	if err := cmd.Start(); err != nil {
++		return ErrStore
++	}
++	reader := bufio.NewReaderSize(pipe, 8192)
++	var result error
++	for {
++		row, err := reader.ReadSlice(0)
++		if err == io.EOF {
++			break
++		}
++		if err != nil {
++			result = ErrStore
++			break
++		}
++		fields, path, ok := strings.Cut(string(row[:len(row)-1]), "\t")
++		parts := strings.Fields(fields)
++		if !ok || len(parts) != 3 || parts[0] != "100644" || parts[1] != "blob" || !gitObjectID.MatchString(parts[2]) || !filepath.IsLocal(path) {
++			result = ErrStore
++			break
++		}
++		if err := visit(path, parts[2]); err != nil {
++			result = err
++			break
++		}
++	}
++	if result != nil {
++		cancel()
++	}
++	err = cmd.Wait()
++	if result != nil {
++		return result
++	}
++	if err != nil {
++		return ErrStore
++	}
++	return nil
++}
++
++func (s *GitStore) commitRecord(ctx context.Context, intent appendIntent, head string) (string, error) {
++	record := intent.Record
++	index, err := os.CreateTemp(s.control, "git-index-*")
++	if err != nil {
++		return "", ErrStore
++	}
++	indexPath := index.Name()
++	index.Close()
++	os.Remove(indexPath)
++	defer os.Remove(indexPath)
++	env := []string{"GIT_INDEX_FILE=" + indexPath}
++	if _, err := s.run(ctx, env, nil, 4096, "read-tree", intent.OldHead); err != nil {
++		return "", err
++	}
++	blob, err := s.run(ctx, nil, record.Document, 4096, "hash-object", "-w", "--stdin")
++	if err != nil {
++		return "", err
++	}
++	blobID := strings.TrimSpace(string(blob))
++	if !gitObjectID.MatchString(blobID) {
++		return "", ErrStore
++	}
++	if _, err := s.run(ctx, env, nil, 4096, "update-index", "--add", "--cacheinfo", "100644,"+blobID+","+record.RelativePath); err != nil {
++		return "", err
++	}
++	tree, err := s.run(ctx, env, nil, 4096, "write-tree")
++	if err != nil {
++		return "", err
++	}
++	treeID := strings.TrimSpace(string(tree))
++	if !gitObjectID.MatchString(treeID) {
++		return "", ErrStore
++	}
++	date := strconv.FormatInt(record.Envelope.RecordedAt.Unix(), 10) + " +0000"
++	identity := []string{"GIT_AUTHOR_NAME=Zero Employee Runtime", "GIT_AUTHOR_EMAIL=runtime@zeroemployee.invalid", "GIT_COMMITTER_NAME=Zero Employee Runtime", "GIT_COMMITTER_EMAIL=runtime@zeroemployee.invalid", "GIT_AUTHOR_DATE=" + date, "GIT_COMMITTER_DATE=" + date}
++	next, err := s.run(ctx, identity, []byte("Work ledger "+record.Digest+"\n"), 4096, "commit-tree", treeID, "-p", intent.OldHead)
++	if err != nil {
++		return "", err
++	}
++	commit := strings.TrimSpace(string(next))
++	if !gitObjectID.MatchString(commit) {
++		return "", ErrStore
++	}
++	// A lost ref-update reply is reconciled by exact deterministic commit ancestry.
++	if head != intent.OldHead {
++		if _, err := s.run(ctx, nil, nil, 4096, "merge-base", "--is-ancestor", commit, head); err != nil {
++			return "", ErrHeadChanged
++		}
++	} else {
++		if err := s.checkIndex(ctx, intent.OldHead); err != nil {
++			return "", err
++		}
++		current, err := s.head(ctx)
++		if err != nil || current != head {
++			return "", ErrHeadChanged
++		}
++		if _, err := s.run(ctx, nil, nil, 4096, "update-ref", s.ref, commit, intent.OldHead); err != nil {
++			return "", err
++		}
++		s.boundary("git-ref")
++		head = commit
++	}
++	actual, err := s.object(ctx, head, record.RelativePath)
++	if err != nil || !bytes.Equal(actual, record.Document) {
++		return "", ErrStore
++	}
++	path, err := authoring.ContainedPath(s.root, filepath.FromSlash(record.RelativePath))
++	if err != nil {
++		return "", ErrStore
++	}
++	if err := makeRecordParents(s.root, filepath.Dir(path)); err != nil {
++		return "", err
++	}
++	if err := writeImmutable(path, record.Document, 0644); err != nil {
++		return "", err
++	}
++	s.boundary("record")
++	// Never replace an unrelated staged index. Recovery accepts exactly the old
++	// index or the current committed tree, then advances only the former.
++	if err := s.checkIndex(ctx, head); err != nil {
++		if head != commit || s.checkIndex(ctx, intent.OldHead) != nil {
++			return "", ErrHeadChanged
++		}
++		if _, err := s.run(ctx, nil, nil, 4096, "read-tree", head); err != nil {
++			return "", err
++		}
++	}
++	if current, err := s.head(ctx); err != nil || current != head {
++		return "", ErrHeadChanged
++	}
++	return commit, nil
++}
++func (s *GitStore) checkIndex(ctx context.Context, head string) error {
++	actual, err := s.run(ctx, nil, nil, 4096, "write-tree")
++	if err != nil {
++		return ErrStore
++	}
++	expected, err := s.run(ctx, nil, nil, 4096, "rev-parse", head+"^{tree}")
++	if err != nil || !bytes.Equal(actual, expected) {
++		return ErrHeadChanged
++	}
++	return nil
++}
+diff --git a/internal/workledger/git_store_files.go b/internal/workledger/git_store_files.go
+new file mode 100644
+index 00000000..dbf797b2
+--- /dev/null
++++ b/internal/workledger/git_store_files.go
+@@ -0,0 +1,239 @@
++//go:build linux || darwin
++
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"errors"
++	"io"
++	"os"
++	"path/filepath"
++	"strings"
++	"syscall"
++	"time"
++
++	"golang.org/x/sys/unix"
++)
++
++func ownedFile(info os.FileInfo) bool {
++	st, ok := info.Sys().(*syscall.Stat_t)
++	return ok && st.Uid == uint32(os.Geteuid())
++}
++func links(info os.FileInfo) uint64 {
++	st, ok := info.Sys().(*syscall.Stat_t)
++	if !ok {
++		return 0
++	}
++	return uint64(st.Nlink)
++}
++func safeDirectory(path string, mode os.FileMode) error {
++	info, err := os.Lstat(path)
++	if err != nil || !info.IsDir() || info.Mode()&os.ModeSymlink != 0 || !ownedFile(info) || info.Mode().Perm()&0022 != 0 {
++		return ErrStore
++	}
++	if mode != 0 && info.Mode().Perm() != mode {
++		return ErrStore
++	}
++	return nil
++}
++func syncDirectory(path string) error {
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return ErrStore
++	}
++	defer f.Close()
++	if f.Sync() != nil {
++		return ErrStore
++	}
++	return nil
++}
++func privateDirectory(path string) error {
++	if safeDirectory(filepath.Dir(path), 0) != nil {
++		return ErrStore
++	}
++	if err := os.Mkdir(path, 0700); err != nil && !errors.Is(err, os.ErrExist) {
++		return ErrStore
++	}
++	if safeDirectory(path, 0700) != nil {
++		return ErrStore
++	}
++	return syncDirectory(filepath.Dir(path))
++}
++func makeRecordParents(root, dir string) error {
++	relative, err := filepath.Rel(root, dir)
++	if err != nil || !filepath.IsLocal(relative) {
++		return ErrStore
++	}
++	path := root
++	for _, part := range strings.Split(relative, string(filepath.Separator)) {
++		next := filepath.Join(path, part)
++		if err := os.Mkdir(next, 0755); err != nil && !errors.Is(err, os.ErrExist) {
++			return ErrStore
++		}
++		if safeDirectory(next, 0) != nil || syncDirectory(path) != nil {
++			return ErrStore
++		}
++		path = next
++	}
++	return nil
++}
++func lockCheckout(ctx context.Context, path string, expected os.FileInfo) (func(), error) {
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW, 0)
++	if err != nil {
++		return nil, ErrStore
++	}
++	fail := func() (func(), error) { f.Close(); return nil, ErrStore }
++	info, err := f.Stat()
++	if err != nil || !os.SameFile(info, expected) || !ownedFile(info) || info.Mode().Perm()&0022 != 0 {
++		return fail()
++	}
++	for {
++		err = unix.Flock(int(f.Fd()), unix.LOCK_EX|unix.LOCK_NB)
++		if err == nil {
++			break
++		}
++		if !errors.Is(err, unix.EWOULDBLOCK) && !errors.Is(err, unix.EAGAIN) {
++			return fail()
++		}
++		select {
++		case <-ctx.Done():
++			return fail()
++		case <-time.After(10 * time.Millisecond):
++		}
++	}
++	actual, err := os.Lstat(path)
++	if err != nil || !os.SameFile(actual, info) {
++		unix.Flock(int(f.Fd()), unix.LOCK_UN)
++		return fail()
++	}
++	return func() { _ = unix.Flock(int(f.Fd()), unix.LOCK_UN); _ = f.Close() }, nil
++}
++
++// readOwned permits a second link only when it is the exact named staging link
++// for this immutable target. Arbitrary hard links and symlink aliases refuse.
++func readOwned(path string, limit int, mode os.FileMode) ([]byte, error) {
++	f, err := os.OpenFile(path, os.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
++	if err != nil {
++		return nil, err
++	}
++	defer f.Close()
++	info, err := f.Stat()
++	if err != nil || !info.Mode().IsRegular() || !ownedFile(info) || info.Mode().Perm() != mode {
++		return nil, ErrStore
++	}
++	if links(info) == 2 {
++		pending, e := os.Lstat(path + ".pending")
++		if e != nil || !pending.Mode().IsRegular() || !os.SameFile(info, pending) {
++			return nil, ErrStore
++		}
++	} else if links(info) != 1 {
++		return nil, ErrStore
++	}
++	data, err := io.ReadAll(io.LimitReader(f, int64(limit)+1))
++	if err != nil || len(data) > limit {
++		return nil, ErrStore
++	}
++	return data, nil
++}
++
++// writeImmutable retains complete bytes, fsyncs them, links without replacement,
++// and fsyncs the directory. The named stage permits exact recovery after process
++// death between link and unlink. A partial one-link stage is uncommitted scratch.
++func writeImmutable(path string, data []byte, mode os.FileMode) error {
++	if !filepath.IsAbs(path) || filepath.Clean(path) != path || safeDirectory(filepath.Dir(path), 0) != nil {
++		return ErrStore
++	}
++	pending := path + ".pending"
++	existing, err := readOwned(path, len(data), mode)
++	if err == nil {
++		if !bytes.Equal(existing, data) {
++			return ErrOperationConflict
++		}
++		target, err := os.Lstat(path)
++		if err != nil {
++			return ErrStore
++		}
++		stage, err := os.Lstat(pending)
++		if err == nil {
++			if !stage.Mode().IsRegular() || !ownedFile(stage) || !os.SameFile(target, stage) {
++				return ErrStore
++			}
++			if err := os.Remove(pending); err != nil {
++				return ErrStore
++			}
++		} else if !errors.Is(err, os.ErrNotExist) {
++			return ErrStore
++		}
++		return syncDirectory(filepath.Dir(path))
++	}
++	if !errors.Is(err, os.ErrNotExist) {
++		return err
++	}
++	stage, err := readOwned(pending, 4*MaxRecordBytes, mode)
++	if err == nil && !bytes.Equal(stage, data) {
++		info, e := os.Lstat(pending)
++		if e != nil || links(info) != 1 {
++			return ErrStore
++		}
++		if os.Remove(pending) != nil {
++			return ErrStore
++		}
++		err = os.ErrNotExist
++	}
++	if errors.Is(err, os.ErrNotExist) {
++		f, e := os.OpenFile(pending, os.O_CREATE|os.O_EXCL|os.O_WRONLY|unix.O_NOFOLLOW, mode)
++		if e != nil {
++			return ErrStore
++		}
++		if f.Chmod(mode) != nil {
++			f.Close()
++			return ErrStore
++		}
++		_, writeErr := f.Write(data)
++		syncErr := f.Sync()
++		closeErr := f.Close()
++		if writeErr != nil || syncErr != nil || closeErr != nil {
++			return ErrStore
++		}
++	} else if err != nil {
++		return err
++	} else {
++		f, e := os.OpenFile(pending, os.O_RDONLY|unix.O_NOFOLLOW, 0)
++		if e != nil {
++			return ErrStore
++		}
++		e = f.Sync()
++		f.Close()
++		if e != nil {
++			return ErrStore
++		}
++	}
++	if err := os.Link(pending, path); err != nil {
++		return ErrStore
++	}
++	if syncDirectory(filepath.Dir(path)) != nil {
++		return ErrStore
++	}
++	if err := os.Remove(pending); err != nil {
++		return ErrStore
++	}
++	return syncDirectory(filepath.Dir(path))
++}
++
++func clearActive(path string, expected []byte) error {
++	data, err := readOwned(path, 4*MaxRecordBytes, 0600)
++	if errors.Is(err, os.ErrNotExist) {
++		return nil
++	}
++	if err != nil || !bytes.Equal(data, expected) {
++		return ErrStore
++	}
++	if err := writeImmutable(path, data, 0600); err != nil {
++		return err
++	}
++	if err := os.Remove(path); err != nil {
++		return ErrStore
++	}
++	return syncDirectory(filepath.Dir(path))
++}
+diff --git a/internal/workledger/git_store_files_other.go b/internal/workledger/git_store_files_other.go
+new file mode 100644
+index 00000000..0c3c1b1f
+--- /dev/null
++++ b/internal/workledger/git_store_files_other.go
+@@ -0,0 +1,16 @@
++//go:build !linux && !darwin
++
++package workledger
++
++import (
++	"context"
++	"os"
++)
++
++func ownedFile(os.FileInfo) bool                                        { return false }
++func privateDirectory(string) error                                     { return ErrStore }
++func makeRecordParents(string, string) error                            { return ErrStore }
++func lockCheckout(context.Context, string, os.FileInfo) (func(), error) { return nil, ErrStore }
++func readOwned(string, int, os.FileMode) ([]byte, error)                { return nil, ErrStore }
++func writeImmutable(string, []byte, os.FileMode) error                  { return ErrStore }
++func clearActive(string, []byte) error                                  { return ErrStore }
+diff --git a/internal/workledger/git_store_test.go b/internal/workledger/git_store_test.go
+new file mode 100644
+index 00000000..d537f703
+--- /dev/null
++++ b/internal/workledger/git_store_test.go
+@@ -0,0 +1,518 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func storeGit(t *testing.T, root string, args ...string) string {
++	t.Helper()
++	binary, err := exec.LookPath("git")
++	if err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	cmd := exec.CommandContext(ctx, binary, append([]string{"-C", root}, args...)...)
++	cmd.Env = []string{"PATH=/usr/bin:/bin", "HOME=/nonexistent", "GIT_CONFIG_NOSYSTEM=1", "GIT_CONFIG_GLOBAL=/dev/null", "GIT_AUTHOR_NAME=Fixture", "GIT_AUTHOR_EMAIL=fixture@example.invalid", "GIT_COMMITTER_NAME=Fixture", "GIT_COMMITTER_EMAIL=fixture@example.invalid"}
++	out, err := cmd.CombinedOutput()
++	if err != nil {
++		t.Fatalf("git %v: %v %s", args, err, out)
++	}
++	return strings.TrimSpace(string(out))
++}
++func storeFixture(t *testing.T) (*GitStore, Scope, []byte) {
++	t.Helper()
++	root, e, source := fixture(t)
++	root, resolveErr := filepath.EvalSymlinks(root)
++	if resolveErr != nil {
++		t.Fatal(resolveErr)
++	}
++	storeGit(t, root, "init", "-b", "ledger")
++	if err := os.WriteFile(filepath.Join(root, "README.md"), []byte("Fixture record repository.\n"), 0644); err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, root, "add", "README.md")
++	storeGit(t, root, "commit", "-m", "Initialize fixture")
++	storeGit(t, root, "remote", "add", "origin", "https://github.com/owner/org.git")
++	git, err := exec.LookPath("git")
++	if err != nil {
++		t.Fatal(err)
++	}
++	s, err := NewGitStore(context.Background(), GitStoreConfig{Root: root, GitBinary: git, Ref: "refs/heads/ledger", Organization: e.Scope.Organization, RecordRepository: e.Scope.RecordRepository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	return s, e.Scope, source
++}
++func opening() SOWOperation {
++	return SOWOperation{ID: "open", Kind: "charter", Payload: []byte(`{"verb":"open"}`)}
++}
++func transition(id string) SOWOperation {
++	raw, _ := json.Marshal(map[string]string{"verb": "transition", "marker": id})
++	return SOWOperation{ID: id, Kind: "transition", Payload: raw}
++}
++func appendMarker(id string) func(*Record) ([]byte, error) {
++	return func(current *Record) ([]byte, error) {
++		if current == nil {
++			return nil, ErrRecord
++		}
++		fields, body, err := corpus.ParseFrontmatter(current.Document)
++		if err != nil {
++			return nil, err
++		}
++		delete(fields, envelopeField)
++		body = append(body, []byte("\nRetained transition: "+id+"\n")...)
++		return corpus.RenderFrontmatter(fields, body)
++	}
++}
++func openFixture(t *testing.T, s *GitStore, scope Scope, source []byte) AppendReceipt {
++	t.Helper()
++	r, err := s.AppendSOW(context.Background(), scope, "principal", opening(), func(current *Record) ([]byte, error) {
++		if current != nil {
++			return nil, ErrRecord
++		}
++		return source, nil
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	return r
++}
++func TestGitStoreAppendReplayAndOfflineClone(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	second, err := s.AppendSOW(context.Background(), scope, "master", transition("second"), appendMarker("second"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	replay, err := s.AppendSOW(context.Background(), scope, "principal", opening(), func(*Record) ([]byte, error) { t.Fatal("replayed transformation"); return nil, nil })
++	if err != nil || !reflect.DeepEqual(first, replay) {
++		t.Fatal("unstable old-operation replay", replay, err)
++	}
++	if storeGit(t, s.root, "status", "--porcelain") != "" {
++		t.Fatal("writer left a dirty index/worktree")
++	}
++	if got := storeGit(t, s.root, "rev-list", "--count", first.Commit+"..HEAD"); got != "1" {
++		t.Fatal("duplicate commit", got)
++	}
++	clone := filepath.Join(t.TempDir(), "offline-clone")
++	storeGit(t, s.root, "clone", "--no-local", s.root, clone)
++	clone, err = filepath.EvalSymlinks(clone)
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, err := os.ReadFile(filepath.Join(clone, second.RecordPath))
++	if err != nil {
++		t.Fatal(err)
++	}
++	record, err := ReadSOWRecord(clone, scope, second.RecordPath, data)
++	if err != nil || record.Envelope.Sequence != 2 || record.Envelope.Previous != first.RecordDigest || !bytes.Contains(data, []byte("Retained transition: second")) {
++		t.Fatal("offline record incomplete", record.Envelope, err)
++	}
++	storeGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
++	reopened, err := NewGitStore(context.Background(), GitStoreConfig{Root: clone, GitBinary: s.git, Ref: s.ref, Organization: scope.Organization, RecordRepository: scope.RecordRepository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	// .git journal and derived index were not cloned. Git records still identify replay.
++	r, err := reopened.AppendSOW(context.Background(), scope, "master", transition("second"), func(*Record) ([]byte, error) { t.Fatal("clone replay transformed again"); return nil, nil })
++	if err != nil || !reflect.DeepEqual(r, second) {
++		t.Fatal("clone lost operation identity", r, err)
++	}
++	changed := transition("second")
++	changed.Payload = []byte(`{"verb":"transition","marker":"different"}`)
++	if _, err := reopened.AppendSOW(context.Background(), scope, "master", changed, appendMarker("changed")); !errors.Is(err, ErrOperationConflict) {
++		t.Fatal("changed replay accepted", err)
++	}
++}
++
++func TestGitStoreProcessHelper(t *testing.T) {
++	root := os.Getenv("ZEO_WORK_LEDGER_TEST_ROOT")
++	if root == "" {
++		return
++	}
++	git, err := exec.LookPath("git")
++	if err != nil {
++		t.Fatal(err)
++	}
++	scope := Scope{Organization: "org", Project: "project", Stream: "work-ledger", Number: 1, WorkRepository: "owner/runtime", RecordRepository: "owner/org", Issues: []int{717, 719}}
++	s, err := NewGitStore(context.Background(), GitStoreConfig{Root: root, GitBinary: git, Ref: "refs/heads/ledger", Organization: scope.Organization, RecordRepository: scope.RecordRepository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	crash := os.Getenv("ZEO_WORK_LEDGER_TEST_CRASH")
++	s.after = func(stage string) {
++		if stage == crash {
++			os.Exit(17)
++		}
++	}
++	id := os.Getenv("ZEO_WORK_LEDGER_TEST_ID")
++	seat := os.Getenv("ZEO_WORK_LEDGER_TEST_SEAT")
++	result, err := s.AppendSOW(context.Background(), scope, seat, transition(id), appendMarker(id))
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, _ := json.Marshal(result)
++	fmt.Println(string(data))
++	os.Exit(0)
++}
++func storeChild(ctx context.Context, s *GitStore, id, seat, crash string) *exec.Cmd {
++	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestGitStoreProcessHelper$")
++	cmd.Env = append(os.Environ(), "ZEO_WORK_LEDGER_TEST_ROOT="+s.root, "ZEO_WORK_LEDGER_TEST_ID="+id, "ZEO_WORK_LEDGER_TEST_SEAT="+seat, "ZEO_WORK_LEDGER_TEST_CRASH="+crash)
++	return cmd
++}
++func TestGitStoreConcurrentProcessesRetainBothTransitions(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++	defer cancel()
++	type result struct {
++		data []byte
++		err  error
++	}
++	done := make(chan result, 2)
++	for i, seat := range []string{"master", "sparring"} {
++		go func(i int, seat string) {
++			raw, err := storeChild(ctx, s, fmt.Sprintf("seat-%d", i), seat, "").CombinedOutput()
++			done <- result{raw, err}
++		}(i, seat)
++	}
++	receipts := []AppendReceipt{}
++	for i := 0; i < 2; i++ {
++		out := <-done
++		if out.err != nil {
++			t.Fatalf("child: %v %s", out.err, out.data)
++		}
++		var r AppendReceipt
++		if json.Unmarshal(bytes.TrimSpace(out.data), &r) != nil {
++			t.Fatalf("child receipt: %s", out.data)
++		}
++		receipts = append(receipts, r)
++	}
++	if receipts[0].RecordDigest == receipts[1].RecordDigest || receipts[0].Commit == receipts[1].Commit {
++		t.Fatal("collapsed two seat writes")
++	}
++	if count := storeGit(t, s.root, "rev-list", "--count", first.Commit+"..HEAD"); count != "2" {
++		t.Fatal("wrong commit count", count)
++	}
++	head, err := s.head(ctx)
++	if err != nil {
++		t.Fatal(err)
++	}
++	tip, _, err := s.scanLane(ctx, head, scope, "")
++	if err != nil || tip == nil || tip.Envelope.Sequence != 3 {
++		t.Fatal("chain not ordered", err)
++	}
++	for _, id := range []string{"seat-0", "seat-1"} {
++		if !bytes.Contains(tip.Document, []byte("Retained transition: "+id)) {
++			t.Fatal("lost concurrent transition", id)
++		}
++	}
++	if storeGit(t, s.root, "status", "--porcelain") != "" {
++		t.Fatal("concurrent writer left conflicts")
++	}
++}
++func TestGitStoreProcessDeathReconcilesSameOperation(t *testing.T) {
++	for _, stage := range []string{"intent", "git-ref", "record", "receipt"} {
++		t.Run(stage, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++			defer cancel()
++			id := "recover-" + stage
++			raw, err := storeChild(ctx, s, id, "master", stage).CombinedOutput()
++			var exited *exec.ExitError
++			if !errors.As(err, &exited) || exited.ExitCode() != 17 {
++				t.Fatalf("child did not exit at %s: %v %s", stage, err, raw)
++			}
++			calls := 0
++			_, err = s.AppendSOW(ctx, scope, "sparring", transition("other"), func(*Record) ([]byte, error) { calls++; return nil, nil })
++			if !errors.Is(err, ErrPendingOperation) || calls != 0 {
++				t.Fatal("bypassed unresolved operation", err, calls)
++			}
++			result, err := s.AppendSOW(ctx, scope, "master", transition(id), func(*Record) ([]byte, error) { calls++; return nil, ErrRecord })
++			if err != nil || calls != 0 {
++				t.Fatal("recovery reran preparation", err, calls)
++			}
++			again, err := s.AppendSOW(ctx, scope, "master", transition(id), func(*Record) ([]byte, error) { t.Fatal("reply retry reran preparation"); return nil, nil })
++			if err != nil || !reflect.DeepEqual(result, again) {
++				t.Fatal("recovery receipt changed", err)
++			}
++			if count := storeGit(t, s.root, "rev-list", "--count", first.Commit+"..HEAD"); count != "1" {
++				t.Fatal("recovery duplicated commit", count)
++			}
++			if storeGit(t, s.root, "status", "--porcelain") != "" {
++				t.Fatal("recovery left partial checkout")
++			}
++			if _, err := os.Stat(filepath.Join(s.control, "active.json")); !os.IsNotExist(err) {
++				t.Fatal("completed operation still active", err)
++			}
++		})
++	}
++}
++
++func TestGitStorePreservesForeignIndexAndRef(t *testing.T) {
++	for _, scenario := range []string{"index", "ref"} {
++		t.Run(scenario, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++			defer cancel()
++			id := "interrupted"
++			raw, err := storeChild(ctx, s, id, "master", "intent").CombinedOutput()
++			var exited *exec.ExitError
++			if !errors.As(err, &exited) || exited.ExitCode() != 17 {
++				t.Fatalf("interruption: %v %s", err, raw)
++			}
++			if scenario == "index" {
++				if err := os.WriteFile(filepath.Join(s.root, "foreign.txt"), []byte("preserve staged work\n"), 0644); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "add", "foreign.txt")
++			} else {
++				storeGit(t, s.root, "commit", "--allow-empty", "-m", "Foreign head")
++			}
++			head := storeGit(t, s.root, "rev-parse", "HEAD")
++			index := storeGit(t, s.root, "write-tree")
++			_, err = s.AppendSOW(ctx, scope, "master", transition(id), func(*Record) ([]byte, error) { t.Fatal("recovery prepared again"); return nil, nil })
++			if !errors.Is(err, ErrHeadChanged) {
++				t.Fatal("foreign state accepted", err)
++			}
++			if storeGit(t, s.root, "rev-parse", "HEAD") != head || storeGit(t, s.root, "write-tree") != index {
++				t.Fatal("foreign state overwritten")
++			}
++			if scenario == "index" {
++				storeGit(t, s.root, "read-tree", first.Commit)
++				if _, err := s.AppendSOW(ctx, scope, "master", transition(id), appendMarker("must-not-run")); err != nil {
++					t.Fatal("could not reconcile restored index", err)
++				}
++				if data, err := os.ReadFile(filepath.Join(s.root, "foreign.txt")); err != nil || string(data) != "preserve staged work\n" {
++					t.Fatal("unrelated worktree file lost", err)
++				}
++			}
++		})
++	}
++}
++func TestGitStoreDisablesHooksFiltersAndAmbientGitIdentity(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	marker := filepath.Join(t.TempDir(), "forbidden-helper")
++	hooks := t.TempDir()
++	script := []byte("#!/bin/sh\ntouch '" + marker + "'\nexit 1\n")
++	for _, name := range []string{"reference-transaction", "post-commit"} {
++		if err := os.WriteFile(filepath.Join(hooks, name), script, 0700); err != nil {
++			t.Fatal(err)
++		}
++	}
++	if err := os.WriteFile(filepath.Join(s.root, ".gitattributes"), []byte("*.md filter=forbidden\n"), 0644); err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, s.root, "add", ".gitattributes")
++	storeGit(t, s.root, "commit", "-m", "Attributes fixture")
++	storeGit(t, s.root, "config", "core.hooksPath", hooks)
++	storeGit(t, s.root, "config", "filter.forbidden.clean", "touch '"+marker+"'")
++	storeGit(t, s.root, "config", "filter.forbidden.required", "true")
++	storeGit(t, s.root, "config", "commit.gpgsign", "true")
++	t.Setenv("GIT_DIR", t.TempDir())
++	t.Setenv("GIT_INDEX_FILE", filepath.Join(t.TempDir(), "foreign-index"))
++	t.Setenv("GIT_CONFIG_COUNT", "1")
++	t.Setenv("GIT_CONFIG_KEY_0", "core.hooksPath")
++	t.Setenv("GIT_CONFIG_VALUE_0", hooks)
++	openFixture(t, s, scope, source)
++	if _, err := os.Stat(marker); !os.IsNotExist(err) {
++		t.Fatal("external Git helper executed", err)
++	}
++}
++func TestImmutableStageRecoveryAndAliasRefusal(t *testing.T) {
++	root := t.TempDir()
++	path := filepath.Join(root, "intent.json")
++	data := []byte(`{"retained":true}`)
++	if err := os.WriteFile(path+".pending", []byte("partial"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if err := writeImmutable(path, data, 0600); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Link(path, path+".pending"); err != nil {
++		t.Fatal(err)
++	}
++	if err := writeImmutable(path, data, 0600); err != nil {
++		t.Fatal("paired-link recovery failed", err)
++	}
++	if _, err := os.Stat(path + ".pending"); !os.IsNotExist(err) {
++		t.Fatal("staging link retained", err)
++	}
++	before, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := writeImmutable(path, []byte("changed"), 0600); err == nil {
++		t.Fatal("immutable target replaced")
++	}
++	after, _ := os.ReadFile(path)
++	if !bytes.Equal(before, after) {
++		t.Fatal("conflict changed target")
++	}
++	if err := os.Link(path, filepath.Join(root, "foreign-link")); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := readOwned(path, 4096, 0600); err == nil {
++		t.Fatal("arbitrary hard link accepted")
++	}
++}
++
++func TestGitStoreKeepsCanonicalPredecessorAcrossTransformation(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	op := transition("copy-boundary")
++	originalPayload := bytes.Clone(op.Payload)
++	result, err := s.AppendSOW(context.Background(), scope, "master", op, func(current *Record) ([]byte, error) {
++		current.Envelope.Sequence = 900
++		current.Envelope.Scope.Issues[0] = 900
++		op.Payload[0] = 'x'
++		return appendMarker("copy-boundary")(current)
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, err := os.ReadFile(filepath.Join(s.root, result.RecordPath))
++	if err != nil {
++		t.Fatal(err)
++	}
++	record, err := ReadSOWRecord(s.root, scope, result.RecordPath, data)
++	if err != nil || record.Envelope.Sequence != 2 || record.Envelope.Previous != first.RecordDigest || record.Envelope.Scope.Issues[0] != 717 {
++		t.Fatal("callback altered canonical lineage", err)
++	}
++	op.Payload = originalPayload
++	if replay, err := s.AppendSOW(context.Background(), scope, "master", op, func(*Record) ([]byte, error) { t.Fatal("replay transformed"); return nil, nil }); err != nil || !reflect.DeepEqual(replay, result) {
++		t.Fatal("request alias changed intent", err)
++	}
++}
++func TestGitStoreRefusesCorruptReceiptWithoutNewCommit(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	first := openFixture(t, s, scope, source)
++	path := filepath.Join(s.control, operationKey(scope, opening().ID)+".receipt.json")
++	if err := os.WriteFile(path, []byte(`{"schema":"forged"}`), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.AppendSOW(context.Background(), scope, "principal", opening(), func(*Record) ([]byte, error) { t.Fatal("corrupt replay prepared"); return nil, nil }); err == nil {
++		t.Fatal("corrupt receipt accepted")
++	}
++	if storeGit(t, s.root, "rev-parse", "HEAD") != first.Commit {
++		t.Fatal("corrupt receipt caused a new commit")
++	}
++}
++func TestGitStoreRefusesForeignScopeAndSymlinkBeforeIntent(t *testing.T) {
++	for _, scenario := range []string{"scope", "symlink"} {
++		t.Run(scenario, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			if scenario == "scope" {
++				scope.RecordRepository = "owner/foreign"
++			} else {
++				if err := os.Symlink(t.TempDir(), filepath.Join(s.root, "projects")); err != nil {
++					t.Fatal(err)
++				}
++			}
++			head := storeGit(t, s.root, "rev-parse", "HEAD")
++			if _, err := s.AppendSOW(context.Background(), scope, "principal", opening(), func(*Record) ([]byte, error) { return source, nil }); err == nil {
++				t.Fatal("unsafe target admitted")
++			}
++			if storeGit(t, s.root, "rev-parse", "HEAD") != head {
++				t.Fatal("unsafe target changed Git")
++			}
++			if _, err := os.Stat(filepath.Join(s.control, "active.json")); !os.IsNotExist(err) {
++				t.Fatal("unsafe target acquired intent", err)
++			}
++		})
++	}
++}
++
++func TestGitOutputBoundCannotBeBypassedByCopyFastPath(t *testing.T) {
++	out := &boundedOutput{limit: 4}
++	source := struct{ io.Reader }{strings.NewReader("12345")}
++	if _, err := io.Copy(out, source); err == nil || out.data.Len() > 4 {
++		t.Fatal("Git output exceeded bound", out.data.Len(), err)
++	}
++}
++
++func TestGitStorePrivateIndexEscapesCheckoutPath(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	moved := s.root + "?query#fragment"
++	if err := os.Rename(s.root, moved); err != nil {
++		t.Fatal(err)
++	}
++	s, err := NewGitStore(context.Background(), GitStoreConfig{Root: moved, GitBinary: s.git, Ref: s.ref, Organization: scope.Organization, RecordRepository: scope.RecordRepository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	openFixture(t, s, scope, source)
++	if _, err := s.AppendSOW(context.Background(), scope, "master", transition("escaped"), appendMarker("escaped")); err != nil {
++		t.Fatal("checkout path changed index identity", err)
++	}
++}
++
++func TestGitStoreDisablesTransportIncludingLazyObjectFetch(t *testing.T) {
++	for _, lazy := range []bool{false, true} {
++		t.Run(fmt.Sprint(lazy), func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			marker := filepath.Join(t.TempDir(), "transport-invoked")
++			helper := filepath.Join(t.TempDir(), "upload-pack")
++			if err := os.WriteFile(helper, []byte("#!/bin/sh\nprintf invoked > '"+marker+"'\nexit 1\n"), 0700); err != nil {
++				t.Fatal(err)
++			}
++			// The control uses only a local fixture transport; it cannot reach GitHub.
++			storeGit(t, s.root, "config", "url.file://"+s.root+".insteadOf", "https://github.com/owner/org.git")
++			storeGit(t, s.root, "config", "protocol.file.allow", "always")
++			storeGit(t, s.root, "config", "remote.origin.uploadpack", helper)
++			args := []string{"ls-remote", "origin"}
++			if lazy {
++				blob := storeGit(t, s.root, "rev-parse", first.Commit+":"+first.RecordPath)
++				if err := os.Remove(filepath.Join(s.root, ".git", "objects", blob[:2], blob[2:])); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "config", "remote.origin.promisor", "true")
++				storeGit(t, s.root, "config", "remote.origin.partialclonefilter", "blob:none")
++				args = []string{"cat-file", "blob", blob}
++			}
++			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
++			defer cancel()
++			if _, err := s.run(ctx, nil, nil, MaxRecordBytes, args...); err == nil {
++				t.Fatal("missing object/transport unexpectedly succeeded")
++			}
++			if _, err := os.Stat(marker); !os.IsNotExist(err) {
++				t.Fatal("writer invoked a transport", err)
++			}
++			// Positive control proves that this fixture would invoke the helper without
++			// the two custody controls, rather than passing because the remote is inert.
++			control := s.command(ctx, nil, args...)
++			filtered := []string{}
++			for _, entry := range control.Env {
++				if !strings.HasPrefix(entry, "GIT_ALLOW_PROTOCOL=") && !strings.HasPrefix(entry, "GIT_NO_LAZY_FETCH=") {
++					filtered = append(filtered, entry)
++				}
++			}
++			control.Env = filtered
++			raw, err := control.CombinedOutput()
++			if err == nil {
++				t.Fatal("failing fixture helper unexpectedly succeeded")
++			}
++			if _, err := os.Stat(marker); err != nil {
++				t.Fatalf("transport control did not run: %v %s", err, raw)
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/record.go b/internal/workledger/record.go
+index b1c3b753..91be7462 100644
+--- a/internal/workledger/record.go
++++ b/internal/workledger/record.go
+@@ -48,15 +48,16 @@ type Scope struct {
+ // SourceDigest binds the SOW document with this envelope removed. The record's
+ // own digest is computed over all bytes, so it is not embedded recursively.
+ type Envelope struct {
+-	Schema       string    `json:"schema"`
+-	Scope        Scope     `json:"scope"`
+-	Kind         string    `json:"kind"`
+-	Sequence     uint64    `json:"sequence"`
+-	Previous     string    `json:"previous"`
+-	OperationID  string    `json:"operation_id"`
+-	Seat         string    `json:"seat"`
+-	RecordedAt   time.Time `json:"recorded_at"`
+-	SourceDigest string    `json:"source_digest"`
++	Schema        string    `json:"schema"`
++	Scope         Scope     `json:"scope"`
++	Kind          string    `json:"kind"`
++	Sequence      uint64    `json:"sequence"`
++	Previous      string    `json:"previous"`
++	OperationID   string    `json:"operation_id"`
++	Seat          string    `json:"seat"`
++	RecordedAt    time.Time `json:"recorded_at"`
++	SourceDigest  string    `json:"source_digest"`
++	RequestDigest string    `json:"request_digest,omitempty"`
+ }
+ 
+ type Record struct {
+@@ -84,6 +85,9 @@ func (s Scope) Validate() error {
+ 	return nil
+ }
+ func (e Envelope) validate() error {
++	if e.RequestDigest != "" && !hash.MatchString(e.RequestDigest) {
++		return ErrRecord
++	}
+ 	if e.Schema != "zeo.work-ledger-record/v1" || e.Scope.Validate() != nil || e.Sequence == 0 || !opaque.MatchString(e.OperationID) || !opaque.MatchString(e.Seat) || e.RecordedAt.IsZero() || !hash.MatchString(e.SourceDigest) {
+ 		return ErrRecord
+ 	}

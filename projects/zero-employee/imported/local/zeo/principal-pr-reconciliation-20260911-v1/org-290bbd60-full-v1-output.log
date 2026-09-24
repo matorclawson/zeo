@@ -1,0 +1,52 @@
+Note: switching to '290bbd608b67cc69e980725bf20d66c79044d373'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "290bbd608b67cc69e980725bf20d66c79044d373"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 0684d3a361f76fb873f5d0691968681ca8c56979
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-org-pr-user
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && git update-ref refs/remotes/origin/main 0684d3a361f76fb873f5d0691968681ca8c56979 && HOME=/tmp/zeo-org-pr-user make verify && python3 /opt/zeo-ci/org-gate.py --base 0684d3a361f76fb873f5d0691968681ca8c56979 --head 290bbd608b67cc69e980725bf20d66c79044d373'
+[verification:L8:0s] FORMAT: NOT CONFIGURED — this stdlib corpus has no formatter configuration
+[verification:L9:0s] LINT: NOT CONFIGURED — this stdlib corpus has no linter configuration
+[verification:L10:0s] TYPECHECK: NOT CONFIGURED — this stdlib corpus has no typechecker configuration
+[verification:L11:1s] ........................................................................ [ 64%]
+[verification:L12:2s] .......................................                                  [100%]
+[verification:L13:2s] 111 passed in 1.86s
+[verification:L14:2s] PASS generated-template
+[verification:L15:2s] PASS truncated-echo
+[verification:L16:2s] PASS bad-type
+[verification:L17:2s] PASS abbrev-sha
+[verification:L18:2s] PASS commentary-created-at
+[verification:L19:2s] PASS binding-in-from
+[verification:L20:2s] PASS supersedes-on-evidence
+[verification:L21:2s] REFUSED: no-flag-SOW-1.md: no opt-in: zeo_mirror='' (must be literal 'true') — default is stays org/-only
+[verification:L22:2s] REFUSED: RULING-999-should-never-mirror.md: HARD-BLOCK: genre='ruling' is never eligible for .zeo/ (RULING-321 §2(c)), regardless of any flag
+[verification:L23:2s] MIRRORED: /tmp/tmpbki8otzt/good-SOW-1.md -> /tmp/tmpbki8otzt/work-repo/.zeo/work-repo/sow/some-stream/good-SOW-1.md  (opted in: zeo_mirror: true, genre not in the never-eligible set)
+[verification:L24:2s] SELFTEST PASSED: 8/8 cases — opt-in default-deny holds, ruling/charter/intake hard-block holds, walk-up composes
+[verification:L25:2s] BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+[verification:L26:7s] COMMIT-CHECK-CORPUS: 0 ruling-number collisions across 392 ruling file(s), 0 SOW n-collisions across 3532 SOW file(s)
+[verification:L27:7s] doctrine identity: canonical bridges, declared revisions, and cold-start mirrors are consistent
+[verification:L28:9s] doctor: no changed SOW/ruling markdown
+[verification:L29:9s] make verify GREEN: every configured corpus gate passed
+[verification:L30:9s] python3: can't open file '/opt/zeo-ci/org-gate.py': [Errno 13] Permission denied
+uuid=01M276VCQ8MZK1KHWDKZE6RXN1: exit code 2
+
+{"level":"fatal","error":"uuid=01M276VCQ8MZK1KHWDKZE6RXN1: exit code 2","time":"2026-09-11T04:05:58+01:00","message":"error running cli"}

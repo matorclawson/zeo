@@ -1,0 +1,15 @@
+# #717/#719 qualification and publication: e7f279df
+
+Exact head e7f279dfd478b45f8c29fe7c895b01063931bd3f, base9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b, PR https://github.com/rodriveracom/zero-employee/pull/138.
+
+Full isolated zeoci gate PASSED, 2026-09-22T04:23:30.453893Z–04:39:50.549691Z. Request82d9a70f7ea788ac31180ae4d19edea113d8e981d26ac6de2105deb22afd723f; plan ci-review-e7f279df-v1 / digest5f72939260564d5a4a33d9e6e23d1bbf7981c7d15d65cc2c1c4ca4920c331fee. Source SHA256ced4bbbbb1556542143eb5bc3334769890d30f09fc9d199eb4767a85458cc8a4. Receipt signature read through qualified CLI; retained source and output log independently hashed. Log27034bytes / SHA256c2e6972eb314b3da2931a6937c158103ccb86e30783c4b4fb2abc3912a4dd68f.
+
+The gate included focused scheduling/observation/queue/claim-expiry tests, post-intent lease expiry, ruling finalization, occupancy, source admission, five automatic ruling-completion repetitions, ledger/provider/socket suites,13 race packages,6 Darwin cross-compilations and full make verify. Candidate ran as nobody inside the admitted pinned zeoci image, without host Docker socket or SSH agent. Cross-compilation is not native macOS execution qualification.
+
+Guest archive retained externally as retained-82d9a70f/guest.tar.gz, SHA256b345fe829b10c34524f12e30b0c2185703794524e031f505e8bcb4d2bc44dbc5. Archived source hash matched the receipt, outcome0, archived worker log26454bytes exactly matched the suffix of signed output. Post-run NTPyes and noCAP_SYS_TIME; no runningcontainers. Qualified retirement at04:41:19.944209Z preserved host evidence.
+
+Receipt-bound publication PUBLISHED digest sha256:088d66977a4d1d71ec7040e9c693cfbd8b429d1345811f3964ebce663224aff9. Independent remote-ref readback matched exact head. Woodpecker81 / pipeline983 / workflow200 / agent4 / fullgate988 is RUNNING; clone987PASSED. GitHub ci/woodpecker/pr/runtime-go-v1 is pending. https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/81/1. No App check runs on this head. Standing controller remains BLOCKED ci.github_source_observation_changed, untouched.
+
+Capacity was restored by a reversible cleanup of unused uv package cache: copied with rsync-aH to the existing external volume under a0700parent, checksum dry-run produced no differences, then installed uv's offline cache cleaner ran without --force. No uv/uvx processes or open cache files were found beforehand. It removed53996cachefiles/1.4GiB; the verified backup remains available. Hostfree rose1924220→3557496KiB, above3145728floor. No environment, source, VM, credential or CI evidence was removed. No Python or candidate host execution occurred. Preflight then passed guest root/docker space, clock/capability restrictions and exact tool/image pins.
+
+Both issues remain incomplete. See implementation-notes.md for exact code claims and remaining production observer, queue orchestration/coalescing, project budgets, retries, worker custody/capacity, panels/costs/author-fix loops, native/recovery/operator acceptance and broader ledger work. No merge, production activation, controller retry, credential/ruleset change, revocation or reserved operator act occurred.

@@ -1,0 +1,447 @@
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 64c8c3b3..9ff3d08f 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -480,30 +480,22 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 	}
+ 	defer db.Close()
+ 	db.SetMaxOpenConns(1)
+-	if _, err := db.ExecContext(ctx, `CREATE TABLE records(seq INTEGER PRIMARY KEY CHECK(seq>0), digest TEXT UNIQUE NOT NULL, previous TEXT NOT NULL, operation TEXT UNIQUE NOT NULL, path TEXT NOT NULL, seconds INTEGER NOT NULL, nanos INTEGER NOT NULL, rev INTEGER NOT NULL, kind TEXT NOT NULL, sow_previous TEXT NOT NULL)`); err != nil {
++	if _, err := db.ExecContext(ctx, `CREATE TABLE records(seq INTEGER PRIMARY KEY CHECK(seq>0), digest TEXT UNIQUE NOT NULL, previous TEXT NOT NULL, operation TEXT UNIQUE NOT NULL, path TEXT NOT NULL, seconds INTEGER NOT NULL, nanos INTEGER NOT NULL, rev INTEGER NOT NULL, kind TEXT NOT NULL, sow_previous TEXT NOT NULL, transaction_id TEXT NOT NULL, ordinal INTEGER NOT NULL)`); err != nil {
+ 		return nil, nil, ErrStore
+ 	}
+ 	prefix := fmt.Sprintf("%s-SOW-%02d-", scope.Stream, scope.Number)
+ 	eventPrefix := fmt.Sprintf("%s-EVENT-%02d-", scope.Stream, scope.Number)
+ 	dir := filepath.ToSlash(filepath.Join("projects", scope.Project, "sow", scope.Stream))
+-	err = s.walkTree(ctx, head, dir, func(path, blob string) error {
+-		if !strings.HasPrefix(filepath.Base(path), prefix) && !strings.HasPrefix(filepath.Base(path), eventPrefix) {
+-			return nil
+-		}
+-		if filepath.ToSlash(filepath.Dir(path)) != dir {
+-			return ErrRecord
+-		}
+-		data, err := s.run(ctx, nil, nil, MaxRecordBytes, "cat-file", "blob", blob)
+-		if err != nil {
+-			return err
+-		}
++	insert := func(path string, data []byte) error {
+ 		record, err := ReadRecord(s.root, scope, path, data)
+ 		if err != nil || record.Envelope.RequestDigest == "" || record.Envelope.Sequence > math.MaxInt64 {
+ 			return ErrRecord
+ 		}
+-		// Batch history requires complete membership validation and ruling-tree
+-		// discovery. Until installed, refuse rather than expose a lone closure.
+-		if record.Envelope.Transaction != nil {
++		transaction, ordinal := "", 0
++		if part := record.Envelope.Transaction; part != nil {
++			transaction, ordinal = part.OperationID, part.Ordinal
++		}
++		if record.Envelope.Kind == "ruling" && ordinal != 1 {
+ 			return ErrRecord
+ 		}
+ 		fm, _, err := corpus.ParseFrontmatter(data)
+@@ -511,7 +503,7 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 			return ErrRecord
+ 		}
+ 		rev, sowPrevious := 0, ""
+-		if record.Envelope.Kind != "message" {
++		if isSOWKind(record.Envelope.Kind) {
+ 			var ok bool
+ 			rev, ok = fm["rev"].(int)
+ 			if !ok {
+@@ -519,15 +511,31 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 			}
+ 			sowPrevious = record.Envelope.sowPredecessor()
+ 		}
+-		_, err = db.ExecContext(ctx, `INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?)`, record.Envelope.Sequence, record.Digest, record.Envelope.Previous, record.Envelope.OperationID, path, record.Envelope.RecordedAt.Unix(), record.Envelope.RecordedAt.Nanosecond(), rev, record.Envelope.Kind, sowPrevious)
++		_, err = db.ExecContext(ctx, `INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`, record.Envelope.Sequence, record.Digest, record.Envelope.Previous, record.Envelope.OperationID, path, record.Envelope.RecordedAt.Unix(), record.Envelope.RecordedAt.Nanosecond(), rev, record.Envelope.Kind, sowPrevious, transaction, ordinal)
+ 		if err != nil {
+ 			return ErrRecord
+ 		}
+ 		return nil
++	}
++	err = s.walkTree(ctx, head, dir, func(path, blob string) error {
++		if !strings.HasPrefix(filepath.Base(path), prefix) && !strings.HasPrefix(filepath.Base(path), eventPrefix) {
++			return nil
++		}
++		if filepath.ToSlash(filepath.Dir(path)) != dir {
++			return ErrRecord
++		}
++		data, err := s.run(ctx, nil, nil, MaxRecordBytes, "cat-file", "blob", blob)
++		if err != nil {
++			return err
++		}
++		return insert(path, data)
+ 	})
+ 	if err != nil {
+ 		return nil, nil, err
+ 	}
++	if err := s.indexRulingRecords(ctx, head, scope, insert); err != nil {
++		return nil, nil, err
++	}
+ 	var count, maxSeq int64
+ 	if err := db.QueryRowContext(ctx, `SELECT count(*),coalesce(max(seq),0) FROM records`).Scan(&count, &maxSeq); err != nil || count != maxSeq {
+ 		return nil, nil, ErrRecord
+@@ -537,9 +545,12 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 		return nil, nil, ErrRecord
+ 	}
+ 	// SOW revisions form a second lineage within the single ordered event chain.
+-	if err := db.QueryRowContext(ctx, `WITH sows AS (SELECT seq,rev,sow_previous,lag(rev) OVER (ORDER BY seq) AS prior_rev,lag(digest) OVER (ORDER BY seq) AS prior_digest FROM records WHERE kind!='message') SELECT count(*) FROM sows WHERE (prior_rev IS NULL AND (seq!=1 OR rev!=1 OR sow_previous!='')) OR (prior_rev IS NOT NULL AND (rev!=prior_rev+1 OR sow_previous!=prior_digest))`).Scan(&bad); err != nil || bad != 0 {
++	if err := db.QueryRowContext(ctx, `WITH sows AS (SELECT seq,rev,sow_previous,lag(rev) OVER (ORDER BY seq) AS prior_rev,lag(digest) OVER (ORDER BY seq) AS prior_digest FROM records WHERE rev>0) SELECT count(*) FROM sows WHERE (prior_rev IS NULL AND (seq!=1 OR rev!=1 OR sow_previous!='')) OR (prior_rev IS NOT NULL AND (rev!=prior_rev+1 OR sow_previous!=prior_digest))`).Scan(&bad); err != nil || bad != 0 {
+ 		return nil, nil, ErrRecord
+ 	}
++	if err := s.validateRulingTransactions(ctx, head, scope, db); err != nil {
++		return nil, nil, err
++	}
+ 	return use(db, maxSeq)
+ }
+ 
+@@ -605,6 +616,12 @@ func (s *GitStore) commitRecords(ctx context.Context, oldHead, head string, reco
+ 	if len(records) < 1 || len(records) > 2 || !gitObjectID.MatchString(oldHead) || !gitObjectID.MatchString(head) {
+ 		return "", ErrStore
+ 	}
++	if first := records[0].Envelope.Transaction; first != nil && first.Ordinal != 1 {
++		return "", ErrRecord
++	}
++	if last := records[len(records)-1].Envelope.Transaction; last != nil && last.Ordinal != 2 {
++		return "", ErrRecord
++	}
+ 	for i, record := range records {
+ 		parsed, err := ReadRecord(s.root, record.Envelope.Scope, record.RelativePath, record.Document)
+ 		if err != nil || !reflect.DeepEqual(parsed, record) || record.Envelope.Scope.Organization != s.organization || record.Envelope.Scope.RecordRepository != s.repository {
+diff --git a/internal/workledger/mixed_append.go b/internal/workledger/mixed_append.go
+index a35a5fed..21003058 100644
+--- a/internal/workledger/mixed_append.go
++++ b/internal/workledger/mixed_append.go
+@@ -40,7 +40,7 @@ func (s *GitStore) AppendGuardedMessage(ctx context.Context, scope Scope, seat,
+ func (s *GitStore) latestSOW(ctx context.Context, head string, scope Scope) (*Record, error) {
+ 	record, _, err := s.withLaneIndex(ctx, head, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
+ 		var path string
+-		err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE kind!='message' ORDER BY seq DESC LIMIT 1`).Scan(&path)
++		err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE rev>0 ORDER BY seq DESC LIMIT 1`).Scan(&path)
+ 		if errors.Is(err, sql.ErrNoRows) {
+ 			return nil, nil, nil
+ 		}
+diff --git a/internal/workledger/ruling_history.go b/internal/workledger/ruling_history.go
+new file mode 100644
+index 00000000..f0729c9c
+--- /dev/null
++++ b/internal/workledger/ruling_history.go
+@@ -0,0 +1,169 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"path/filepath"
++	"reflect"
++	"regexp"
++	"strconv"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++var runtimeRulingName = regexp.MustCompile(`^RULING-[0-9]{3}-work-ledger-`)
++
++func isSOWKind(kind string) bool {
++	switch kind {
++	case "charter", "transition", "claim", "bind", "finding", "closeout", "ruling-request":
++		return true
++	default:
++		return false
++	}
++}
++
++func (s *GitStore) indexRulingRecords(ctx context.Context, head string, scope Scope, insert func(string, []byte) error) error {
++	return s.walkTree(ctx, head, "ruling", func(path, blob string) error {
++		if !strings.HasPrefix(filepath.Base(path), "RULING-") {
++			return nil
++		}
++		data, err := s.run(ctx, nil, nil, MaxRecordBytes, "cat-file", "blob", blob)
++		if err != nil {
++			return err
++		}
++		fields, _, err := corpus.ParseFrontmatter(data)
++		if err != nil {
++			if runtimeRulingName.MatchString(filepath.Base(path)) {
++				return ErrRecord
++			}
++			return nil // Legacy documents are not runtime records.
++		}
++		value, present := fields[envelopeField]
++		if !present && !runtimeRulingName.MatchString(filepath.Base(path)) {
++			return nil
++		}
++		raw, err := json.Marshal(value)
++		var e Envelope
++		if err != nil || authorityjson.Decode(raw, &e) != nil {
++			return ErrRecord
++		}
++		record, err := ReadRulingRecord(s.root, e.Scope, path, data)
++		if err != nil || record.Envelope.Transaction == nil || e.Scope.Organization != s.organization || e.Scope.RecordRepository != s.repository {
++			return ErrRecord
++		}
++		if !reflect.DeepEqual(e.Scope, scope) {
++			return nil
++		}
++		return insert(path, data)
++	})
++}
++
++// Every pair and its exact SOW transformation is checked before any read callback.
++// Only bounded individual documents are retained; history remains in the index.
++func (s *GitStore) validateRulingTransactions(ctx context.Context, head string, scope Scope, db *sql.DB) error {
++	var bad int
++	// Adjacent members, one unique parent operation, and no single-record operation
++	// using that parent identity. Individual codecs enforce ordinal/kind/count.
++	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records r LEFT JOIN records p ON p.seq=r.seq+CASE WHEN r.ordinal=1 THEN 1 ELSE -1 END WHERE r.ordinal>0 AND (p.seq IS NULL OR p.transaction_id!=r.transaction_id OR p.ordinal!=3-r.ordinal)`).Scan(&bad); err != nil || bad != 0 {
++		return ErrRecord
++	}
++	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM (SELECT transaction_id FROM records WHERE ordinal>0 GROUP BY transaction_id HAVING count(*)!=2)`).Scan(&bad); err != nil || bad != 0 {
++		return ErrRecord
++	}
++	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records a JOIN records b ON a.transaction_id=b.operation WHERE a.ordinal=1`).Scan(&bad); err != nil || bad != 0 {
++		return ErrRecord
++	}
++	load := func(query string, arg any) (Record, error) {
++		var path string
++		if err := db.QueryRowContext(ctx, query, arg).Scan(&path); err != nil {
++			return Record{}, ErrRecord
++		}
++		data, err := s.object(ctx, head, path)
++		if err != nil {
++			return Record{}, err
++		}
++		return ReadRecord(s.root, scope, path, data)
++	}
++	var after int64
++	for {
++		var seq int64
++		err := db.QueryRowContext(ctx, `SELECT seq FROM records WHERE ordinal=1 AND seq>? ORDER BY seq LIMIT 1`, after).Scan(&seq)
++		if errors.Is(err, sql.ErrNoRows) {
++			return nil
++		}
++		if err != nil {
++			return ErrStore
++		}
++		answer, err := load(`SELECT path FROM records WHERE seq=?`, seq)
++		if err != nil {
++			return err
++		}
++		closure, err := load(`SELECT path FROM records WHERE seq=?`, seq+1)
++		if err != nil || VerifyRecordLink(s.root, scope, answer, closure) != nil {
++			return ErrRecord
++		}
++		fields, _, err := corpus.ParseFrontmatter(answer.Document)
++		if err != nil {
++			return ErrRecord
++		}
++		raw, err := json.Marshal(fields["work_ledger_ruling"])
++		var target RulingTarget
++		if err != nil || authorityjson.Decode(raw, &target) != nil {
++			return ErrRecord
++		}
++		request, err := load(`SELECT path FROM records WHERE digest=?`, target.Request.Digest)
++		if err != nil || request.Envelope.Sequence >= answer.Envelope.Sequence {
++			return ErrRecord
++		}
++		previous, err := load(`SELECT path FROM records WHERE rev>0 AND seq<? ORDER BY seq DESC LIMIT 1`, seq)
++		if err != nil {
++			return err
++		}
++		number, err := strconv.Atoi(corpus.String(fields["ruling"]))
++		if err != nil {
++			return ErrRecord
++		}
++		grant := RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: target.Request, QuestionID: target.QuestionID}
++		source, err := prepareRulingClosure(s.root, grant, request, previous, number)
++		if err != nil {
++			return err
++		}
++		fm, body, err := corpus.ParseFrontmatter(source)
++		if err != nil {
++			return ErrRecord
++		}
++		rev, ok := fm["rev"].(int)
++		if !ok {
++			return ErrRecord
++		}
++		fm["rev"] = rev + 1
++		fm["supersedes"] = previous.Digest
++		fm["updated"] = closure.Envelope.RecordedAt.UTC().Format("2006-01-02")
++		source, err = corpus.RenderFrontmatter(fm, body)
++		if err != nil {
++			return ErrRecord
++		}
++		envelope := closure.Envelope
++		envelope.SourceDigest = ""
++		expected, err := BuildSOWRecord(s.root, envelope, source)
++		if err != nil || !reflect.DeepEqual(expected, closure) {
++			return ErrRecord
++		}
++		// Content addressing plus the same introduction commit prevents a pair from
++		// being reconstructed by two separate ref updates in imported history.
++		first, err := s.run(ctx, nil, nil, 4096, "log", "-1", "--format=%H", head, "--", answer.RelativePath)
++		if err != nil {
++			return err
++		}
++		second, err := s.run(ctx, nil, nil, 4096, "log", "-1", "--format=%H", head, "--", closure.RelativePath)
++		if err != nil || !gitObjectID.MatchString(strings.TrimSpace(string(first))) || !bytes.Equal(first, second) {
++			return ErrRecord
++		}
++		after = seq
++	}
++}
+diff --git a/internal/workledger/ruling_history_test.go b/internal/workledger/ruling_history_test.go
+new file mode 100644
+index 00000000..e530375a
+--- /dev/null
++++ b/internal/workledger/ruling_history_test.go
+@@ -0,0 +1,142 @@
++package workledger
++
++import (
++	"context"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func rulingHistoryFixture(t *testing.T) (*GitStore, Scope, string, []Record) {
++	t.Helper()
++	s, scope, source := storeFixture(t)
++	openFixture(t, s, scope, source)
++	ctx := context.Background()
++	receipt, err := s.AppendCommand(ctx, scope, "master", "session", "ask-history", "ask", commandJSON(t, AskCommand{ID: "capacity", Question: "Which capacity?", Reason: "Plans disagree."}))
++	if err != nil {
++		t.Fatal(err)
++	}
++	page, err := s.QueryChain(ctx, scope, ChainQuery{Limit: 4})
++	if err != nil || len(page.Records) != 2 {
++		t.Fatal(err)
++	}
++	current := page.Records[1]
++	grant := RulingAdmission{Schema: "zeo.work-ledger-ruling-admission/v1", Request: RecordReference{Scope: scope, Digest: receipt.RecordDigest}, QuestionID: "capacity"}
++	e := current.Envelope
++	e.Kind, e.Seat, e.Sequence, e.Previous = "ruling", "architect", 3, current.Digest
++	e.SourceDigest, e.SOWPrevious = "", ""
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	e.RequestDigest = digest([]byte("answer exact request"))
++	e.Transaction = &TransactionPart{Schema: "zeo.work-ledger-transaction-part/v1", OperationID: "answer-history", Ordinal: 1, Count: 2}
++	e.OperationID = transactionRecordOperation(scope, e.Transaction.OperationID, e.RequestDigest, 1)
++	answer, err := BuildRulingRecord(s.root, e, RulingContent{Number: 202, Title: "Capacity answer", Target: RulingTarget{Request: grant.Request, QuestionID: grant.QuestionID}, Body: []byte("Retain capacity.\n")})
++	if err != nil {
++		t.Fatal(err)
++	}
++	source, err = prepareRulingClosure(s.root, grant, current, current, 202)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fm, body, err := corpus.ParseFrontmatter(source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fm["rev"] = 3
++	fm["supersedes"] = current.Digest
++	// RULING-REQUESTED with no remaining OPEN question is a retained state; the
++	// closure's kind is transition, not another request or an implicit shipment.
++	source, err = corpus.RenderFrontmatter(fm, body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	e.Transaction = copyTransaction(e.Transaction)
++	e.Transaction.Ordinal = 2
++	e.Kind, e.Sequence, e.Previous, e.SOWPrevious = "transition", 4, answer.Digest, current.Digest
++	e.OperationID = transactionRecordOperation(scope, e.Transaction.OperationID, e.RequestDigest, 2)
++	closure, err := BuildSOWRecord(s.root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return s, scope, storeGit(t, s.root, "rev-parse", "HEAD"), []Record{answer, closure}
++}
++
++func TestRulingHistoryRequiresAtomicCompleteExactClosure(t *testing.T) {
++	for _, mode := range []string{"valid", "missing-answer", "missing-closure", "split-commits", "changed-closure", "changed-parent"} {
++		t.Run(mode, func(t *testing.T) {
++			s, scope, old, records := rulingHistoryFixture(t)
++			if mode == "changed-closure" || mode == "changed-parent" {
++				e := records[1].Envelope
++				e.SourceDigest = ""
++				fm, body, err := corpus.ParseFrontmatter(records[1].Document)
++				if err != nil {
++					t.Fatal(err)
++				}
++				delete(fm, envelopeField)
++				if mode == "changed-closure" {
++					body = append(body, []byte("Unrelated injected prose.\n")...)
++				} else {
++					e.Transaction = copyTransaction(e.Transaction)
++					e.Transaction.OperationID = "other-answer"
++					e.OperationID = transactionRecordOperation(scope, e.Transaction.OperationID, e.RequestDigest, 2)
++				}
++				source, err := corpus.RenderFrontmatter(fm, body)
++				if err != nil {
++					t.Fatal(err)
++				}
++				records[1], err = BuildSOWRecord(s.root, e, source)
++				if err != nil {
++					t.Fatal(err)
++				}
++			}
++			if mode == "valid" {
++				if _, err := s.commitRecords(context.Background(), old, old, records); err != nil {
++					t.Fatal(err)
++				}
++			} else {
++				// Imported histories bypass the writer deliberately: every reader must
++				// still reject invalid transaction membership before returning page one.
++				for i, record := range records {
++					if (mode == "missing-answer" && i == 0) || (mode == "missing-closure" && i == 1) {
++						continue
++					}
++					path := filepath.Join(s.root, record.RelativePath)
++					if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
++						t.Fatal(err)
++					}
++					if err := os.WriteFile(path, record.Document, 0644); err != nil {
++						t.Fatal(err)
++					}
++					storeGit(t, s.root, "add", record.RelativePath)
++					if mode == "split-commits" {
++						storeGit(t, s.root, "commit", "-m", "separate member")
++					}
++				}
++				if mode != "split-commits" {
++					storeGit(t, s.root, "commit", "-m", "import malformed transaction")
++				}
++			}
++			page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 1})
++			if mode != "valid" {
++				if err == nil || len(page.Records) != 0 {
++					t.Fatal("partial or altered transaction disclosed", mode, err)
++				}
++				return
++			}
++			if err != nil || len(page.Records) != 1 || page.Next == nil {
++				t.Fatal("valid transaction history refused", err)
++			}
++			page, err = s.QueryChain(context.Background(), scope, ChainQuery{Limit: 4})
++			if err != nil || len(page.Records) != 4 || !reflect.DeepEqual(page.Records[2:], records) {
++				t.Fatal("complete transaction changed", err)
++			}
++			// A following ordinary SOW revision must use the closure, not the ruling.
++			if _, err := s.AppendCommand(context.Background(), scope, "master", "session", "after-answer", "transition", commandJSON(t, StateCommand{Status: "PROGRESS", Reason: "Resume after the answered question."})); err != nil {
++				t.Fatal("ordinary SOW continuation refused", err)
++			}
++		})
++	}
++}

@@ -1,0 +1,391 @@
+diff --git a/docs/work-ledger-runtime.md b/docs/work-ledger-runtime.md
+index c13ce5d1..d0a1c9ea 100644
+--- a/docs/work-ledger-runtime.md
++++ b/docs/work-ledger-runtime.md
+@@ -130,6 +130,15 @@ replay reconstructs the complete receipt; it cannot acknowledge only one member.
+ Ruling records use the existing `RULING-NNN-...` corpus path and relationships.
+ Their decision status is not approval, execution evidence or merge authority.
+ 
++The storage API `QueryPendingRulings` prepares request discovery for delivery. It
++returns at most 128 locators at one verified commit, each bound to the earliest
++request that introduced the unchanged OPEN question. Later requests copying a
++question do not create a new delivery identity. Resolved questions and terminal
++SOWs are excluded; changed original questions or corrupt history refuse the whole
++projection. The result is capped at 512 KiB and contains no answer grant. This API
++is not yet exposed over the socket and does not admit a packet/session, dispatch
++a provider command, or establish automatic Architect delivery.
++
+ ## Read routing and audit
+ 
+ `ledger.chain` and `ledger.since` return metadata pages using the existing
+diff --git a/internal/workledger/ruling_pending.go b/internal/workledger/ruling_pending.go
+new file mode 100644
+index 00000000..082db26a
+--- /dev/null
++++ b/internal/workledger/ruling_pending.go
+@@ -0,0 +1,159 @@
++package workledger
++
++import (
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"reflect"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// PendingRuling is a routing locator, never an admission grant. Runtime delivery
++// must independently admit the Architect packet/session before answering.
++type PendingRuling struct {
++	Request    RecordReference `json:"request"`
++	QuestionID string          `json:"question_id"`
++}
++
++type PendingRulings struct {
++	Schema   string          `json:"schema"`
++	Commit   string          `json:"commit"`
++	Current  string          `json:"current"`
++	Requests []PendingRuling `json:"requests"`
++}
++
++// QueryPendingRulings reconstructs a lane's deliverable obligations from a
++// complete verified snapshot. Callers must authorize and audit disclosure.
++// At most 128 locators are retained; documents are loaded one at a time. It
++// neither grants authority nor records delivery or calls a provider.
++func (s *GitStore) QueryPendingRulings(ctx context.Context, scope Scope) (PendingRulings, error) {
++	if scope.Validate() != nil || scope.Organization != s.organization || scope.RecordRepository != s.repository {
++		return PendingRulings{}, ErrScope
++	}
++	scope.Issues = append([]int(nil), scope.Issues...)
++	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return PendingRulings{}, err
++	}
++	defer unlock()
++	head, err := s.head(ctx)
++	if err != nil {
++		return PendingRulings{}, err
++	}
++	if err = privateDirectory(s.control); err != nil {
++		return PendingRulings{}, err
++	}
++	result := PendingRulings{Schema: "zeo.work-ledger-pending-rulings/v1", Commit: head, Requests: []PendingRuling{}}
++	_, _, err = s.withLaneIndex(ctx, head, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
++		var path string
++		err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE rev>0 ORDER BY seq DESC LIMIT 1`).Scan(&path)
++		if errors.Is(err, sql.ErrNoRows) {
++			return nil, nil, nil
++		}
++		if err != nil {
++			return nil, nil, ErrStore
++		}
++		read := func(path string) (Record, map[string]any, error) {
++			raw, err := s.object(ctx, head, path)
++			if err != nil {
++				return Record{}, nil, err
++			}
++			record, err := ReadSOWRecord(s.root, scope, path, raw)
++			if err != nil {
++				return Record{}, nil, err
++			}
++			fields, _, err := corpus.ParseFrontmatter(record.Document)
++			return record, fields, err
++		}
++		current, fields, err := read(path)
++		if err != nil {
++			return nil, nil, err
++		}
++		result.Current = current.Digest
++		switch corpus.String(fields["status"]) {
++		case "SHIPPED", "CLOSEOUT", "SUPERSEDED", "VOIDED", "STALE":
++			return nil, nil, nil
++		}
++		rows, ok := fields["open_questions"].([]any)
++		if fields["open_questions"] != nil && !ok || len(rows) > 128 {
++			return nil, nil, ErrRecord
++		}
++		targets := map[string]map[string]any{}
++		order := []string{}
++		seen := map[string]bool{}
++		for _, value := range rows {
++			row, ok := value.(map[string]any)
++			if !ok {
++				return nil, nil, ErrRecord
++			}
++			id := corpus.String(row["id"])
++			if !questionID.MatchString(id) || seen[id] {
++				return nil, nil, ErrRecord
++			}
++			seen[id] = true
++			if corpus.String(row["status"]) == "OPEN" && corpus.String(row["requested_from"]) == "architect" {
++				targets[id] = row
++				order = append(order, id)
++			}
++		}
++		if len(targets) == 0 {
++			return nil, nil, nil
++		}
++		history, err := db.QueryContext(ctx, `SELECT path FROM records WHERE rev>0 ORDER BY seq`)
++		if err != nil {
++			return nil, nil, ErrStore
++		}
++		defer history.Close()
++		origins := map[string]string{}
++		for history.Next() {
++			var path string
++			if history.Scan(&path) != nil {
++				return nil, nil, ErrStore
++			}
++			record, fields, err := read(path)
++			if err != nil {
++				return nil, nil, err
++			}
++			questions, _ := fields["open_questions"].([]any)
++			for _, value := range questions {
++				row, ok := value.(map[string]any)
++				if !ok {
++					return nil, nil, ErrRecord
++				}
++				id := corpus.String(row["id"])
++				target, wanted := targets[id]
++				if !wanted || origins[id] != "" {
++					continue
++				}
++				// The earliest occurrence must itself introduce the exact question in a
++				// ruling request. Later requests copying that row are not new deliveries.
++				if record.Envelope.Kind != "ruling-request" || !reflect.DeepEqual(row, target) {
++					return nil, nil, ErrOperationConflict
++				}
++				origins[id] = record.Digest
++			}
++		}
++		if err := history.Err(); err != nil {
++			return nil, nil, err
++		}
++		for _, id := range order {
++			if origins[id] == "" {
++				return nil, nil, ErrRecord
++			}
++			copied := scope
++			copied.Issues = append([]int(nil), scope.Issues...)
++			result.Requests = append(result.Requests, PendingRuling{Request: RecordReference{Scope: copied, Digest: origins[id]}, QuestionID: id})
++		}
++		return nil, nil, nil
++	})
++	if err != nil {
++		return PendingRulings{}, err
++	}
++	raw, err := json.Marshal(result)
++	if err != nil || len(raw) > 512<<10 {
++		return PendingRulings{}, ErrRecord
++	}
++	return result, nil
++}
+diff --git a/internal/workledger/ruling_pending_test.go b/internal/workledger/ruling_pending_test.go
+new file mode 100644
+index 00000000..62ea4772
+--- /dev/null
++++ b/internal/workledger/ruling_pending_test.go
+@@ -0,0 +1,107 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func TestRulingPendingProjectionKeepsOriginalRequestsAndDropsResolved(t *testing.T) {
++	s, intent := rulingIntentFixture(t)
++	ctx := context.Background()
++	var payload rulingPayload
++	if err := json.Unmarshal(intent.Operation.Payload, &payload); err != nil {
++		t.Fatal(err)
++	}
++	initial, err := s.QueryPendingRulings(ctx, intent.Scope)
++	if err != nil || len(initial.Requests) != 1 || initial.Requests[0].Request.Digest != payload.Admission.Request.Digest {
++		t.Fatal("missing original request", initial, err)
++	}
++	second, err := s.AppendCommand(ctx, intent.Scope, "master", "session", "second-question", "ask", commandJSON(t, AskCommand{ID: "timing", Question: "When is the handover?", Reason: "Need coordination."}))
++	if err != nil {
++		t.Fatal(err)
++	}
++	handover, err := s.AppendCommand(ctx, intent.Scope, "master", "session", "handover", "transition", commandJSON(t, StateCommand{Status: "HANDOVER", Reason: "Questions remain open."}))
++	if err != nil {
++		t.Fatal(err)
++	}
++	before := storeGit(t, s.root, "rev-parse", "HEAD")
++	pending, err := s.QueryPendingRulings(ctx, intent.Scope)
++	if err != nil || len(pending.Requests) != 2 || pending.Commit != before || pending.Current != handover.RecordDigest || !reflect.DeepEqual(pending.Requests[0], initial.Requests[0]) || pending.Requests[1].Request.Digest != second.RecordDigest {
++		t.Fatal("copied question was reissued", pending, err)
++	}
++	again, err := s.QueryPendingRulings(ctx, intent.Scope)
++	if err != nil || !reflect.DeepEqual(pending, again) || storeGit(t, s.root, "status", "--porcelain") != "" || storeGit(t, s.root, "rev-parse", "HEAD") != before {
++		t.Fatal("projection changed snapshot", err)
++	}
++	if _, err := s.AppendGuardedRuling(ctx, payload.Admission, payload.Session, intent.Operation.ID, payload.Command, func() error { return nil }); err != nil {
++		t.Fatal(err)
++	}
++	remaining, err := s.QueryPendingRulings(ctx, intent.Scope)
++	if err != nil || len(remaining.Requests) != 1 || !reflect.DeepEqual(remaining.Requests[0], pending.Requests[1]) {
++		t.Fatal("resolved question still pending", remaining, err)
++	}
++	clone := filepath.Join(t.TempDir(), "clone")
++	storeGit(t, s.root, "clone", "--no-local", s.root, clone)
++	clone, err = filepath.EvalSymlinks(clone)
++	if err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
++	offline, err := NewGitStore(ctx, GitStoreConfig{Root: clone, GitBinary: s.git, Ref: s.ref, Organization: s.organization, RecordRepository: s.repository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	replay, err := offline.QueryPendingRulings(ctx, intent.Scope)
++	if err != nil || !reflect.DeepEqual(remaining, replay) {
++		t.Fatal("offline request projection changed", err)
++	}
++	// Corruption anywhere in committed history refuses all candidates, including
++	// the still-open question whose own source has not changed.
++	page, err := offline.QueryChain(ctx, intent.Scope, ChainQuery{Limit: 1})
++	if err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(clone, page.Records[0].RelativePath)
++	if err := os.WriteFile(path, []byte("corrupt charter\n"), 0644); err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, clone, "add", ".")
++	storeGit(t, clone, "commit", "-m", "import corrupt history")
++	refused, err := offline.QueryPendingRulings(ctx, intent.Scope)
++	if err == nil || !reflect.DeepEqual(refused, PendingRulings{}) {
++		t.Fatal("partial pending disclosure from corrupt history", refused, err)
++	}
++}
++
++func TestRulingPendingProjectionRefusesChangedQuestion(t *testing.T) {
++	s, intent := rulingIntentFixture(t)
++	ctx := context.Background()
++	_, err := s.AppendSOW(ctx, intent.Scope, "master", transition("changed-question"), func(current *Record) ([]byte, error) {
++		fields, body, err := corpus.ParseFrontmatter(current.Document)
++		if err != nil {
++			return nil, err
++		}
++		delete(fields, envelopeField)
++		questions := fields["open_questions"].([]any)
++		questions[0].(map[string]any)["reason"] = "Changed reason after the original request."
++		return corpus.RenderFrontmatter(fields, body)
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	result, err := s.QueryPendingRulings(ctx, intent.Scope)
++	if !errors.Is(err, ErrOperationConflict) || !reflect.DeepEqual(result, PendingRulings{}) {
++		t.Fatal("changed question routed under original request", result, err)
++	}
++	foreign := intent.Scope
++	foreign.Organization = "other"
++	if _, err := s.QueryPendingRulings(ctx, foreign); !errors.Is(err, ErrScope) {
++		t.Fatal("foreign scope admitted", err)
++	}
++}
+diff --git a/internal/workledger/ruling_process_test.go b/internal/workledger/ruling_process_test.go
+index 862779a7..c5782324 100644
+--- a/internal/workledger/ruling_process_test.go
++++ b/internal/workledger/ruling_process_test.go
+@@ -8,6 +8,7 @@ import (
+ 	"os/exec"
+ 	"path/filepath"
+ 	"reflect"
++	"strings"
+ 	"testing"
+ 	"time"
+ )
+@@ -56,3 +57,80 @@ func TestRulingProcessDeathRetainsOneAtomicAnswer(t *testing.T) {
+ 		})
+ 	}
+ }
++
++// Distinct processes share only the checkout: no in-memory mutex can serialize
++// these answers or manufacture stable replay receipts.
++func TestRulingConcurrentProcessesCommitOneAnswer(t *testing.T) {
++	for _, duplicate := range []bool{true, false} {
++		name := "competing-operations"
++		if duplicate {
++			name = "duplicate-operation"
++		}
++		t.Run(name, func(t *testing.T) {
++			s, intent := rulingIntentFixture(t)
++			var payload rulingPayload
++			if err := json.Unmarshal(intent.Operation.Payload, &payload); err != nil {
++				t.Fatal(err)
++			}
++			ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
++			defer cancel()
++			type outcome struct {
++				id  string
++				raw []byte
++				err error
++			}
++			done := make(chan outcome, 2)
++			for i := 0; i < 2; i++ {
++				id := intent.Operation.ID
++				if !duplicate && i == 1 {
++					id += "-competitor"
++				}
++				child := storeChild(ctx, s, id, "architect", "")
++				child.Env = append(child.Env, "ZEO_WORK_LEDGER_TEST_RULING="+string(intent.Operation.Payload))
++				go func(id string, child *exec.Cmd) {
++					raw, err := child.CombinedOutput()
++					done <- outcome{id, raw, err}
++				}(id, child)
++			}
++			var winner *BatchAppendReceipt
++			failures := 0
++			for i := 0; i < 2; i++ {
++				out := <-done
++				if out.err != nil {
++					var exited *exec.ExitError
++					if duplicate || !errors.As(out.err, &exited) || exited.ExitCode() != 1 || !strings.Contains(string(out.raw), ErrOperationConflict.Error()) {
++						t.Fatalf("unexpected child failure: %v %s", out.err, out.raw)
++					}
++					// Recheck the refused operation in the parent, so a child
++					// refusal remains stable after the winning commit.
++					if _, err := s.AppendGuardedRuling(ctx, payload.Admission, payload.Session, out.id, payload.Command, func() error { return nil }); !errors.Is(err, ErrOperationConflict) {
++						t.Fatal("losing answer did not retain exact refusal", err)
++					}
++					failures++
++					continue
++				}
++				var receipt BatchAppendReceipt
++				if err := json.Unmarshal(out.raw, &receipt); err != nil || len(receipt.Records) != 2 || receipt.OperationID != out.id {
++					t.Fatalf("invalid child receipt: %v %s", err, out.raw)
++				}
++				if winner != nil && !reflect.DeepEqual(*winner, receipt) {
++					t.Fatal("duplicate answer returned different receipts")
++				}
++				winner = &receipt
++			}
++			if winner == nil || (duplicate && failures != 0) || (!duplicate && failures != 1) {
++				t.Fatal("wrong number of admitted answers", failures)
++			}
++			if storeGit(t, s.root, "rev-list", "--count", intent.OldHead+"..HEAD") != "1" || storeGit(t, s.root, "status", "--porcelain") != "" {
++				t.Fatal("concurrent answers did not produce one clean commit")
++			}
++			page, err := s.QueryChain(ctx, intent.Scope, ChainQuery{Limit: 4})
++			if err != nil || len(page.Records) != 4 || page.Records[2].Digest != winner.Records[0].Digest || page.Records[3].Digest != winner.Records[1].Digest {
++				t.Fatal("concurrent receipt does not match complete history", err)
++			}
++			if _, err := os.Stat(filepath.Join(s.control, "active.json")); !os.IsNotExist(err) {
++				t.Fatal("concurrent completion left active intent", err)
++			}
++		})
++	}
++}

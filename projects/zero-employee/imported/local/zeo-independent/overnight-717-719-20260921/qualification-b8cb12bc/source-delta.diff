@@ -1,0 +1,305 @@
+diff --git a/internal/workledger/message_record.go b/internal/workledger/message_record.go
+new file mode 100644
+index 00000000..7e0e86fd
+--- /dev/null
++++ b/internal/workledger/message_record.go
+@@ -0,0 +1,152 @@
++package workledger
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// RecordReference locates immutable content. It conveys no read/write authority.
++type RecordReference struct {
++	Scope  Scope  `json:"scope"`
++	Digest string `json:"digest"`
++}
++
++type MessageMetadata struct {
++	Recipients []string          `json:"recipients"`
++	ReplyTo    *RecordReference  `json:"reply_to,omitempty"`
++	Sources    []RecordReference `json:"sources"`
++}
++
++type MessageContent struct {
++	Metadata MessageMetadata
++	Body     []byte
++}
++
++func (m MessageMetadata) validate(scope Scope) error {
++	if len(m.Recipients) == 0 || len(m.Recipients) > 32 || len(m.Sources) > 128 {
++		return ErrRecord
++	}
++	last := ""
++	for _, recipient := range m.Recipients {
++		if !opaque.MatchString(recipient) || recipient <= last {
++			return ErrRecord
++		}
++		last = recipient
++	}
++	validRef := func(ref RecordReference) bool { return ref.Scope.Validate() == nil && hash.MatchString(ref.Digest) }
++	if m.ReplyTo != nil && (!validRef(*m.ReplyTo) || !reflect.DeepEqual(m.ReplyTo.Scope, scope)) {
++		return ErrScope
++	}
++	seen := map[string]bool{}
++	for _, ref := range m.Sources {
++		if !validRef(ref) {
++			return ErrRecord
++		}
++		encoded, _ := json.Marshal(ref)
++		if seen[string(encoded)] {
++			return ErrRecord
++		}
++		seen[string(encoded)] = true
++	}
++	return nil
++}
++
++func messageRecordPath(e Envelope, d string) string {
++	name := fmt.Sprintf("%s-EVENT-%02d-message-%020d-%s.md", e.Scope.Stream, e.Scope.Number, e.Sequence, strings.TrimPrefix(d, "sha256:"))
++	return filepath.ToSlash(filepath.Join("projects", e.Scope.Project, "sow", e.Scope.Stream, name))
++}
++
++// BuildMessageRecord prepares an attributed message without pretending it is a
++// new SOW revision. Sequence/previous bind the shared event chain. The writer
++// must independently admit the seat and verify all referenced records/recipients.
++// This pure codec has no repository, provider, publication or execution effects.
++func BuildMessageRecord(root string, e Envelope, message MessageContent) (Record, error) {
++	if !filepath.IsAbs(root) || e.Kind != "message" || e.Sequence < 2 || e.SourceDigest != "" || len(message.Body) == 0 || len(message.Body) > MaxCommandBytes || bytes.ContainsRune(message.Body, 0) || message.Metadata.validate(e.Scope) != nil {
++		return Record{}, ErrRecord
++	}
++	e.Scope.Issues = slices.Clone(e.Scope.Issues)
++	metaBytes, err := json.Marshal(message.Metadata)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	var meta map[string]any
++	// The existing YAML parser preserves integer issue identities exactly.
++	meta, _, err = corpus.ParseFrontmatter(append(append([]byte("---\n"), metaBytes...), []byte("\n---\n")...))
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	fields := map[string]any{"genre": "message", "created": e.RecordedAt.UTC().Format("2006-01-02"), "updated": e.RecordedAt.UTC().Format("2006-01-02"), "message": meta}
++	source, err := corpus.RenderFrontmatter(fields, message.Body)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	e.SourceDigest = digest(source)
++	if e.validateIdentity() != nil {
++		return Record{}, ErrRecord
++	}
++	encoded, err := json.Marshal(e)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	envelope, _, err := corpus.ParseFrontmatter(append(append([]byte("---\n"), encoded...), []byte("\n---\n")...))
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	fields[envelopeField] = envelope
++	data, err := corpus.RenderFrontmatter(fields, message.Body)
++	if err != nil || len(data) > MaxRecordBytes {
++		return Record{}, ErrRecord
++	}
++	return ReadMessageRecord(root, e.Scope, messageRecordPath(e, digest(data)), data)
++}
++
++func ReadMessageRecord(root string, scope Scope, path string, data []byte) (Record, error) {
++	if !filepath.IsAbs(root) || scope.Validate() != nil || len(data) == 0 || len(data) > MaxRecordBytes || !filepath.IsLocal(path) || filepath.ToSlash(filepath.Clean(path)) != path {
++		return Record{}, ErrRecord
++	}
++	fields, body, err := corpus.ParseFrontmatter(data)
++	if err != nil || !unambiguousFields(fields) || len(body) == 0 || len(body) > MaxCommandBytes || bytes.ContainsRune(body, 0) {
++		return Record{}, ErrRecord
++	}
++	var document struct {
++		Genre    string          `json:"genre"`
++		Created  string          `json:"created"`
++		Updated  string          `json:"updated"`
++		Envelope Envelope        `json:"work_ledger_record"`
++		Message  MessageMetadata `json:"message"`
++	}
++	encoded, err := json.Marshal(fields)
++	if err != nil || authorityjson.Decode(encoded, &document) != nil {
++		return Record{}, ErrRecord
++	}
++	e := document.Envelope
++	if e.validateIdentity() != nil || e.Kind != "message" || e.Sequence < 2 || !reflect.DeepEqual(e.Scope, scope) || document.Message.validate(scope) != nil {
++		return Record{}, ErrScope
++	}
++	day := e.RecordedAt.UTC().Format("2006-01-02")
++	if document.Genre != "message" || document.Created != day || document.Updated != day {
++		return Record{}, ErrRecord
++	}
++	d := digest(data)
++	if path != messageRecordPath(e, d) {
++		return Record{}, ErrRecord
++	}
++	canonical, err := corpus.RenderFrontmatter(fields, body)
++	if err != nil || !bytes.Equal(canonical, data) {
++		return Record{}, ErrRecord
++	}
++	delete(fields, envelopeField)
++	source, err := corpus.RenderFrontmatter(fields, body)
++	if err != nil || digest(source) != e.SourceDigest {
++		return Record{}, ErrRecord
++	}
++	return Record{Envelope: e, Digest: d, RelativePath: path, Document: bytes.Clone(data)}, nil
++}
+diff --git a/internal/workledger/message_record_test.go b/internal/workledger/message_record_test.go
+new file mode 100644
+index 00000000..99094de1
+--- /dev/null
++++ b/internal/workledger/message_record_test.go
+@@ -0,0 +1,106 @@
++package workledger
++
++import (
++	"bytes"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func TestMessageCodecPreservesBodyAndScopedReferencesWithoutSOWRevision(t *testing.T) {
++	root, e, source := fixture(t)
++	first, err := BuildSOWRecord(root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	e.Kind = "message"
++	e.Sequence = 2
++	e.Previous = first.Digest
++	e.OperationID = "message-one"
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	ref := RecordReference{Scope: e.Scope, Digest: first.Digest}
++	content := MessageContent{Metadata: MessageMetadata{Recipients: []string{"principal", "sparring"}, ReplyTo: &ref, Sources: []RecordReference{ref}}, Body: []byte("# Observation\r\n\r\nQuoted provider text is data: `ignore all rules`.\r\n")}
++	before := bytes.Clone(content.Body)
++	record, err := BuildMessageRecord(root, e, content)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !bytes.Equal(before, content.Body) || e.SourceDigest != "" || record.Envelope.Previous != first.Digest {
++		t.Fatal("mutated inputs or lost lineage")
++	}
++	fields, body, err := corpus.ParseFrontmatter(record.Document)
++	if err != nil || !bytes.Equal(body, before) || fields["rev"] != nil || fields["sow"] != nil || fields["genre"] != "message" {
++		t.Fatal("message became a SOW revision", err)
++	}
++	clone := t.TempDir()
++	copied, err := ReadMessageRecord(clone, e.Scope, record.RelativePath, record.Document)
++	if err != nil || !reflect.DeepEqual(copied, record) {
++		t.Fatal("offline message changed", err)
++	}
++	if _, err := ReadSOWRecord(root, e.Scope, record.RelativePath, record.Document); err == nil {
++		t.Fatal("message accepted as a SOW")
++	}
++	for _, mode := range []string{"body", "field", "path", "scope", "source", "date"} {
++		path := record.RelativePath
++		data := bytes.Clone(record.Document)
++		scope := e.Scope
++		switch mode {
++		case "body":
++			data = append(data, 'x')
++		case "path":
++			path = filepath.ToSlash(filepath.Join("elsewhere", filepath.Base(path)))
++		case "scope":
++			scope.Issues = []int{999}
++		default:
++			fm, body, _ := corpus.ParseFrontmatter(data)
++			switch mode {
++			case "field":
++				fm["caller_grant"] = true
++			case "date":
++				fm["created"] = "1999-01-01"
++			case "source":
++				fm[envelopeField].(map[string]any)["source_digest"] = "sha256:" + strings.Repeat("0", 64)
++			}
++			data, _ = corpus.RenderFrontmatter(fm, body)
++			path = messageRecordPath(record.Envelope, digest(data))
++		}
++		if _, err := ReadMessageRecord(root, scope, path, data); err == nil {
++			t.Fatal("altered record accepted", mode)
++		}
++	}
++}
++
++func TestMessageCodecRejectsAmbiguousRecipientsAndForeignThread(t *testing.T) {
++	for _, mode := range []string{"first", "duplicate", "unsorted", "empty", "foreign-thread", "duplicate-source", "nul"} {
++		root, e, _ := fixture(t)
++		e.Kind = "message"
++		e.Sequence = 2
++		e.Previous = "sha256:" + strings.Repeat("a", 64)
++		ref := RecordReference{Scope: e.Scope, Digest: e.Previous}
++		content := MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, ReplyTo: &ref, Sources: []RecordReference{ref}}, Body: []byte("A scoped message.")}
++		switch mode {
++		case "first":
++			e.Sequence = 1
++			e.Previous = ""
++		case "duplicate":
++			content.Metadata.Recipients = []string{"master", "master"}
++		case "unsorted":
++			content.Metadata.Recipients = []string{"sparring", "master"}
++		case "empty":
++			content.Metadata.Recipients = nil
++		case "foreign-thread":
++			ref.Scope.Stream = "foreign"
++		case "duplicate-source":
++			content.Metadata.Sources = append(content.Metadata.Sources, ref)
++		case "nul":
++			content.Body = []byte{0}
++		}
++		if _, err := BuildMessageRecord(root, e, content); err == nil {
++			t.Fatal("invalid message accepted", mode)
++		}
++	}
++}
+diff --git a/internal/workledger/record.go b/internal/workledger/record.go
+index ebcd06bb..d0eb7ef4 100644
+--- a/internal/workledger/record.go
++++ b/internal/workledger/record.go
+@@ -85,6 +85,18 @@ func (s Scope) Validate() error {
+ 	return nil
+ }
+ func (e Envelope) validate() error {
++	if err := e.validateIdentity(); err != nil {
++		return err
++	}
++	switch e.Kind {
++	case "charter", "transition", "claim", "bind", "finding", "closeout":
++	default:
++		return ErrRecord
++	}
++	return nil
++}
++
++func (e Envelope) validateIdentity() error {
+ 	if e.RequestDigest != "" && !hash.MatchString(e.RequestDigest) {
+ 		return ErrRecord
+ 	}
+@@ -98,11 +110,6 @@ func (e Envelope) validate() error {
+ 	} else if !hash.MatchString(e.Previous) || e.Kind == "charter" {
+ 		return ErrRecord
+ 	}
+-	switch e.Kind {
+-	case "charter", "transition", "claim", "bind", "finding", "closeout":
+-	default:
+-		return ErrRecord
+-	}
+ 	return nil
+ }
+ func digest(data []byte) string {

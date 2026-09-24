@@ -1,0 +1,491 @@
+diff --git a/docs/work-ledger-lane-query.md b/docs/work-ledger-lane-query.md
+index 4c3fceef..f3aedcbe 100644
+--- a/docs/work-ledger-lane-query.md
++++ b/docs/work-ledger-lane-query.md
+@@ -57,3 +57,24 @@ shortcuts cannot hide additions. A full offline clone needs no network fetch.
+ The check proves preservation at that selected snapshot, not remote freshness
+ or organization-wide scope discovery. It does not claim that no intermediate
+ commit ever modified and later restored a record.
++
++The store's QueryLanes inventory derives runtime scopes from current records and
++all reachable record additions at one pinned Git commit. It rebuilds a private,
++disposable disk index; no separate scope registry becomes authoritative. Every
++discovered lane and its reference closure is validated before any page is
++returned, including lanes outside a project filter or later in pagination.
++Whole-lane deletion and replacement cannot make an obligation vanish. Legacy
++unmarked documents are not invented into runtime charters; malformed recognized
++runtime records refuse discovery. Shallow or unavailable ancestry also refuses.
++
++Pages contain at most eight lane views and fit the existing wire budget. The
++ordering is project, stream, number. Continuations bind the exact commit,
++project filter and a verified preceding lane; later writes cannot change an
++older page sequence. Full offline clones rebuild the same inventory. The cost
++of rebuilding remains proportional to retained history and reference validation;
++this is not a claim of constant-time boot or complete lifecycle projection.
++
++This inventory is currently a store API. Socket integration must retain canonical
++reader admission and audit every scope disclosed before returning it. In
++particular, attributed HELD/BLOCKED origins do not identify the actor currently
++permitted to act; that requires current runtime policy and lifecycle facts.
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 69810695..96609829 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -558,6 +558,15 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ }
+ 
+ func (s *GitStore) walkTree(ctx context.Context, head, dir string, visit func(string, string) error) error {
++	return s.walkTreeEntries(ctx, head, dir, func(path, mode, blob string) error {
++		if mode != "100644" {
++			return ErrStore
++		}
++		return visit(path, blob)
++	})
++}
++
++func (s *GitStore) walkTreeEntries(ctx context.Context, head, dir string, visit func(string, string, string) error) error {
+ 	if err := s.verifyGit(); err != nil {
+ 		return err
+ 	}
+@@ -576,7 +585,7 @@ func (s *GitStore) walkTree(ctx context.Context, head, dir string, visit func(st
+ 	var result error
+ 	for {
+ 		row, err := reader.ReadSlice(0)
+-		if err == io.EOF {
++		if err == io.EOF && len(row) == 0 {
+ 			break
+ 		}
+ 		if err != nil {
+@@ -585,11 +594,11 @@ func (s *GitStore) walkTree(ctx context.Context, head, dir string, visit func(st
+ 		}
+ 		fields, path, ok := strings.Cut(string(row[:len(row)-1]), "\t")
+ 		parts := strings.Fields(fields)
+-		if !ok || len(parts) != 3 || parts[0] != "100644" || parts[1] != "blob" || !gitObjectID.MatchString(parts[2]) || !filepath.IsLocal(path) {
++		if !ok || len(parts) != 3 || (parts[0] != "100644" && parts[0] != "100755" && parts[0] != "120000") || parts[1] != "blob" || !gitObjectID.MatchString(parts[2]) || !filepath.IsLocal(path) || filepath.ToSlash(filepath.Clean(path)) != path {
+ 			result = ErrStore
+ 			break
+ 		}
+-		if err := visit(path, parts[2]); err != nil {
++		if err := visit(path, parts[0], parts[2]); err != nil {
+ 			result = err
+ 			break
+ 		}
+diff --git a/internal/workledger/lane_inventory.go b/internal/workledger/lane_inventory.go
+new file mode 100644
+index 00000000..96a346b2
+--- /dev/null
++++ b/internal/workledger/lane_inventory.go
+@@ -0,0 +1,245 @@
++package workledger
++
++import (
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"net/url"
++	"os"
++	"path/filepath"
++	"regexp"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++const MaxInventoryLanes = 8
++
++// InventoryCursor is a snapshot locator, never a disclosure grant.
++type InventoryCursor struct {
++	Commit  string `json:"commit"`
++	Project string `json:"project"`
++	After   string `json:"after"`
++}
++type InventoryQuery struct {
++	Project string           `json:"project,omitempty"`
++	Limit   int              `json:"limit"`
++	Cursor  *InventoryCursor `json:"cursor,omitempty"`
++}
++type InventoryPage struct {
++	Schema  string           `json:"schema"`
++	Commit  string           `json:"commit"`
++	Project string           `json:"project,omitempty"`
++	Lanes   []LanePage       `json:"lanes"`
++	Next    *InventoryCursor `json:"next,omitempty"`
++}
++
++var runtimeLaneName = regexp.MustCompile(`-(SOW|EVENT)-[0-9]+-[a-z-]+-[0-9]{20}-[0-9a-f]{64}\.md$`)
++
++// QueryLanes discovers scopes from both current records and reachable additions.
++// It validates every discovered lane before selecting a bounded page. Deleted
++// lanes and unreturned corruption cannot silently disappear from the inventory.
++// This store-only view carries attributed data, not current actor permissions.
++// A runtime caller must admit and durably audit every disclosed scope.
++func (s *GitStore) QueryLanes(ctx context.Context, query InventoryQuery) (InventoryPage, error) {
++	if query.Limit < 1 || query.Limit > MaxInventoryLanes || (query.Project != "" && (!component.MatchString(query.Project) || len(query.Project) > 64)) {
++		return InventoryPage{}, ErrCursor
++	}
++	var cursor InventoryCursor
++	if query.Cursor != nil {
++		cursor = *query.Cursor
++		if !gitObjectID.MatchString(cursor.Commit) || cursor.Project != query.Project || len(cursor.After) == 0 || len(cursor.After) > 140 {
++			return InventoryPage{}, ErrCursor
++		}
++	}
++	unlock, err := lockCheckout(ctx, s.root, s.rootInfo)
++	if err != nil {
++		return InventoryPage{}, err
++	}
++	defer unlock()
++	head, err := s.head(ctx)
++	if err != nil {
++		return InventoryPage{}, err
++	}
++	if query.Cursor != nil {
++		if _, err := s.run(ctx, []string{"GIT_GRAFT_FILE=/dev/null"}, nil, 4096, "-c", "core.commitGraph=false", "merge-base", "--is-ancestor", cursor.Commit, head); err != nil {
++			return InventoryPage{}, ErrCursor
++		}
++		head = cursor.Commit
++	}
++	shallow, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--is-shallow-repository")
++	if err != nil || strings.TrimSpace(string(shallow)) != "false" {
++		return InventoryPage{}, ErrHistory
++	}
++	if err := privateDirectory(s.control); err != nil {
++		return InventoryPage{}, err
++	}
++	file, err := os.CreateTemp(s.control, "inventory-*.sqlite")
++	if err != nil {
++		return InventoryPage{}, ErrStore
++	}
++	name := file.Name()
++	file.Close()
++	defer os.Remove(name)
++	db, err := sql.Open("sqlite", (&url.URL{Scheme: "file", Path: name}).String())
++	if err != nil {
++		return InventoryPage{}, ErrStore
++	}
++	defer db.Close()
++	db.SetMaxOpenConns(1)
++	if _, err := db.ExecContext(ctx, `CREATE TABLE seen(path TEXT NOT NULL,blob TEXT NOT NULL,PRIMARY KEY(path,blob)); CREATE TABLE lanes(key TEXT PRIMARY KEY,scope TEXT NOT NULL,project TEXT NOT NULL,page BLOB)`); err != nil {
++		return InventoryPage{}, ErrStore
++	}
++	discover := func(path, mode, blob string) error {
++		parts := strings.Split(path, "/")
++		if len(parts) < 5 || parts[0] != "projects" || parts[2] != "sow" || !strings.HasSuffix(path, ".md") {
++			return nil
++		}
++		if mode != "100644" {
++			return ErrRecord
++		}
++		result, err := db.ExecContext(ctx, `INSERT OR IGNORE INTO seen VALUES(?,?)`, path, blob)
++		if err != nil {
++			return ErrStore
++		}
++		count, err := result.RowsAffected()
++		if err != nil {
++			return ErrStore
++		}
++		if count == 0 {
++			return nil
++		}
++		data, err := s.run(ctx, nil, nil, MaxRecordBytes, "cat-file", "blob", blob)
++		if err != nil {
++			return err
++		}
++		fields, _, err := corpus.ParseFrontmatter(data)
++		if err != nil {
++			if runtimeLaneName.MatchString(filepath.Base(path)) {
++				return ErrRecord
++			}
++			return nil
++		}
++		value, present := fields[envelopeField]
++		if !present && !runtimeLaneName.MatchString(filepath.Base(path)) {
++			return nil
++		}
++		encoded, err := json.Marshal(value)
++		var envelope Envelope
++		if err != nil || authorityjson.Decode(encoded, &envelope) != nil {
++			return ErrRecord
++		}
++		record, err := ReadRecord(s.root, envelope.Scope, path, data)
++		if err != nil || record.Envelope.Scope.Organization != s.organization || record.Envelope.Scope.RecordRepository != s.repository {
++			return ErrRecord
++		}
++		scope := record.Envelope.Scope
++		key := fmt.Sprintf("%s/%s/%06d", scope.Project, scope.Stream, scope.Number)
++		raw, _ := json.Marshal(scope)
++		if _, err := db.ExecContext(ctx, `INSERT OR IGNORE INTO lanes(key,scope,project) VALUES(?,?,?)`, key, string(raw), scope.Project); err != nil {
++			return ErrStore
++		}
++		var existing string
++		if err := db.QueryRowContext(ctx, `SELECT scope FROM lanes WHERE key=?`, key).Scan(&existing); err != nil {
++			return ErrStore
++		}
++		if existing != string(raw) {
++			return ErrScope
++		}
++		return nil
++	}
++	if err := s.walkTreeEntries(ctx, head, "projects", discover); err != nil {
++		return InventoryPage{}, err
++	}
++	if err := s.walkHistoricalAdditions(ctx, head, "projects", discover); err != nil {
++		return InventoryPage{}, err
++	}
++	// One scope at a time keeps both in-memory selection and SQL connections
++	// bounded. Validate even lanes outside the requested project or returned page.
++	after := ""
++	for {
++		var key, raw string
++		err := db.QueryRowContext(ctx, `SELECT key,scope FROM lanes WHERE key>? ORDER BY key LIMIT 1`, after).Scan(&key, &raw)
++		if errors.Is(err, sql.ErrNoRows) {
++			break
++		}
++		if err != nil {
++			return InventoryPage{}, ErrStore
++		}
++		var scope Scope
++		if authorityjson.Decode([]byte(raw), &scope) != nil {
++			return InventoryPage{}, ErrStore
++		}
++		lane, err := s.laneAt(ctx, head, scope)
++		if err != nil {
++			return InventoryPage{}, err
++		}
++		if lane.Charter == nil {
++			return InventoryPage{}, ErrRecord
++		}
++		encoded, err := json.Marshal(lane)
++		if err != nil {
++			return InventoryPage{}, ErrStore
++		}
++		if _, err := db.ExecContext(ctx, `UPDATE lanes SET page=? WHERE key=?`, encoded, key); err != nil {
++			return InventoryPage{}, ErrStore
++		}
++		after = key
++	}
++	if query.Cursor != nil {
++		var found string
++		if err := db.QueryRowContext(ctx, `SELECT key FROM lanes WHERE key=? AND (?='' OR project=?)`, cursor.After, query.Project, query.Project).Scan(&found); err != nil {
++			return InventoryPage{}, ErrCursor
++		}
++	}
++	page := InventoryPage{Schema: "zeo.work-ledger-inventory/v1", Commit: head, Project: query.Project, Lanes: []LanePage{}}
++	rows, err := db.QueryContext(ctx, `SELECT key,page FROM lanes WHERE key>? AND (?='' OR project=?) ORDER BY key LIMIT ?`, cursor.After, query.Project, query.Project, query.Limit+1)
++	if err != nil {
++		return InventoryPage{}, ErrStore
++	}
++	defer rows.Close()
++	last := ""
++	for rows.Next() {
++		var key string
++		var raw []byte
++		if rows.Scan(&key, &raw) != nil {
++			return InventoryPage{}, ErrStore
++		}
++		if len(page.Lanes) == query.Limit {
++			page.Next = &InventoryCursor{Commit: head, Project: query.Project, After: last}
++			break
++		}
++		var lane LanePage
++		if authorityjson.Decode(raw, &lane) != nil {
++			return InventoryPage{}, ErrStore
++		}
++		page.Lanes = append(page.Lanes, lane)
++		// Reserve cursor overhead even for a terminal selection, so overflow can
++		// return the prior full page with a usable exact-snapshot continuation.
++		page.Next = &InventoryCursor{Commit: head, Project: query.Project, After: key}
++		encoded, err := json.Marshal(page)
++		if err != nil {
++			return InventoryPage{}, ErrStore
++		}
++		if len(encoded) > MaxWireBytes {
++			page.Lanes = page.Lanes[:len(page.Lanes)-1]
++			if len(page.Lanes) == 0 {
++				return InventoryPage{}, ErrStore
++			}
++			page.Next = &InventoryCursor{Commit: head, Project: query.Project, After: last}
++			break
++		}
++		last = key
++		page.Next = nil
++	}
++	if err := rows.Err(); err != nil {
++		return InventoryPage{}, err
++	}
++	if err := ctx.Err(); err != nil {
++		return InventoryPage{}, err
++	}
++	return page, nil
++}
+diff --git a/internal/workledger/lane_inventory_test.go b/internal/workledger/lane_inventory_test.go
+new file mode 100644
+index 00000000..596f07b6
+--- /dev/null
++++ b/internal/workledger/lane_inventory_test.go
+@@ -0,0 +1,143 @@
++package workledger
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func inventoryFixtureLane(t *testing.T, s *GitStore, scope Scope, source []byte, project string, number int) (Scope, AppendReceipt) {
++	t.Helper()
++	scope.Project, scope.Number = project, number
++	data := modify(t, source, func(fields map[string]any) { fields["project"] = project; fields["n"] = number })
++	return scope, openFixture(t, s, scope, data)
++}
++
++func TestLaneInventoryStablePagesAndOfflineClone(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	ctx := context.Background()
++	_, one := inventoryFixtureLane(t, s, scope, source, "alpha", 1)
++	second, _ := inventoryFixtureLane(t, s, scope, source, "alpha", 2)
++	inventoryFixtureLane(t, s, scope, source, "beta", 1)
++	page, err := s.QueryLanes(ctx, InventoryQuery{Limit: 1, Project: "alpha"})
++	if err != nil || len(page.Lanes) != 1 || page.Lanes[0].Charter.Digest != one.RecordDigest || page.Next == nil {
++		t.Fatal("first page", page, err)
++	}
++	oldHead := page.Commit
++	if _, err := s.AppendCommand(ctx, second, "master", "session", "hold", "transition", commandJSON(t, StateCommand{Status: "HELD", Reason: "Retain blocked obligation."})); err != nil {
++		t.Fatal(err)
++	}
++	tail, err := s.QueryLanes(ctx, InventoryQuery{Limit: 1, Project: "alpha", Cursor: page.Next})
++	if err != nil || len(tail.Lanes) != 1 || tail.Next != nil || tail.Commit != oldHead || tail.Lanes[0].Status != "DESIGN" || tail.Lanes[0].Scope.Number != 2 {
++		t.Fatal("snapshot drift", tail, err)
++	}
++	fresh, err := s.QueryLanes(ctx, InventoryQuery{Limit: MaxInventoryLanes})
++	if err != nil || len(fresh.Lanes) != 3 || fresh.Next != nil || fresh.Lanes[1].Status != "HELD" || fresh.Lanes[1].State == nil {
++		t.Fatal("fresh inventory", err)
++	}
++	for _, lane := range fresh.Lanes {
++		if lane.Commit != fresh.Commit || lane.Charter == nil {
++			t.Fatal("mixed inventory snapshot")
++		}
++	}
++	clone := filepath.Join(t.TempDir(), "clone")
++	storeGit(t, s.root, "clone", "--no-local", s.root, clone)
++	clone, err = filepath.EvalSymlinks(clone)
++	if err != nil {
++		t.Fatal(err)
++	}
++	storeGit(t, clone, "remote", "set-url", "origin", "https://github.com/owner/org.git")
++	reader, err := NewGitStore(ctx, GitStoreConfig{Root: clone, GitBinary: s.git, Ref: s.ref, Organization: s.organization, RecordRepository: s.repository})
++	if err != nil {
++		t.Fatal(err)
++	}
++	offline, err := reader.QueryLanes(ctx, InventoryQuery{Limit: MaxInventoryLanes})
++	if err != nil || !reflect.DeepEqual(fresh, offline) {
++		t.Fatal("offline inventory differs", err)
++	}
++	altered := *page.Next
++	altered.Project = "beta"
++	if _, err := s.QueryLanes(ctx, InventoryQuery{Limit: 1, Project: "alpha", Cursor: &altered}); !errors.Is(err, ErrCursor) {
++		t.Fatal("foreign project cursor", err)
++	}
++	altered = *page.Next
++	altered.After = "alpha/missing/000001"
++	if _, err := s.QueryLanes(ctx, InventoryQuery{Limit: 1, Project: "alpha", Cursor: &altered}); !errors.Is(err, ErrCursor) {
++		t.Fatal("unknown cursor anchor", err)
++	}
++	entries, err := os.ReadDir(s.control)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, entry := range entries {
++		if filepath.Ext(entry.Name()) == ".sqlite" {
++			t.Fatal("disposable inventory leaked", entry.Name())
++		}
++	}
++}
++
++func TestLaneInventoryRefusesUnreturnedDeletedOrRecreatedLane(t *testing.T) {
++	for _, mode := range []string{"deleted", "recreated", "corrupt"} {
++		t.Run(mode, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			inventoryFixtureLane(t, s, scope, source, "alpha", 1)
++			_, other := inventoryFixtureLane(t, s, scope, source, "beta", 1)
++			if mode == "corrupt" {
++				if err := os.WriteFile(filepath.Join(s.root, other.RecordPath), []byte("corrupt\n"), 0644); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "add", other.RecordPath)
++			} else {
++				storeGit(t, s.root, "rm", other.RecordPath)
++			}
++			storeGit(t, s.root, "commit", "-m", "Damage unselected scope")
++			if mode == "recreated" {
++				// A replacement is canonical in isolation but cannot erase its old genesis.
++				_, e, _ := fixture(t)
++				e.Scope.Project = "beta"
++				e.OperationID = "replacement"
++				e.RequestDigest = digest([]byte("replacement"))
++				changed := modify(t, source, func(fields map[string]any) { fields["project"] = "beta" })
++				record, err := BuildSOWRecord(s.root, e, changed)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := os.MkdirAll(filepath.Dir(filepath.Join(s.root, record.RelativePath)), 0755); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(s.root, record.RelativePath), record.Document, 0644); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "add", record.RelativePath)
++				storeGit(t, s.root, "commit", "-m", "Recreate scope")
++			}
++			page, err := s.QueryLanes(context.Background(), InventoryQuery{Limit: 1, Project: "alpha"})
++			if err == nil || !reflect.DeepEqual(page, InventoryPage{}) {
++				t.Fatal("unreturned damage hidden", err)
++			}
++		})
++	}
++}
++
++func TestLaneInventoryEmptyShallowAndCancellation(t *testing.T) {
++	s, _, _ := storeFixture(t)
++	page, err := s.QueryLanes(context.Background(), InventoryQuery{Limit: 1})
++	if err != nil || len(page.Lanes) != 0 || page.Next != nil {
++		t.Fatal("empty repository", err)
++	}
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	if _, err := s.QueryLanes(ctx, InventoryQuery{Limit: 1}); err == nil {
++		t.Fatal("canceled query accepted")
++	}
++	head := storeGit(t, s.root, "rev-parse", "HEAD")
++	if err := os.WriteFile(filepath.Join(s.root, ".git", "shallow"), []byte(head+"\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.QueryLanes(context.Background(), InventoryQuery{Limit: 1}); !errors.Is(err, ErrHistory) {
++		t.Fatal("shallow empty inventory accepted", err)
++	}
++}
+diff --git a/internal/workledger/lane_query.go b/internal/workledger/lane_query.go
+index 29de5884..e30b104a 100644
+--- a/internal/workledger/lane_query.go
++++ b/internal/workledger/lane_query.go
+@@ -53,8 +53,13 @@ func (s *GitStore) QueryLane(ctx context.Context, scope Scope) (LanePage, error)
+ 	if err = privateDirectory(s.control); err != nil {
+ 		return LanePage{}, err
+ 	}
++	return s.laneAt(ctx, head, scope)
++}
++
++// laneAt requires the checkout lock and a pinned immutable commit.
++func (s *GitStore) laneAt(ctx context.Context, head string, scope Scope) (LanePage, error) {
+ 	page := LanePage{Schema: "zeo.work-ledger-lane/v1", Scope: scope, Commit: head, OpenArchitectRulings: []PendingRuling{}, Learnings: []RecordSummary{}}
+-	_, _, err = s.withLaneIndex(ctx, head, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
++	_, _, err := s.withLaneIndex(ctx, head, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
+ 		read := func(path string) (*RecordSummary, *Record, error) {
+ 			raw, err := s.object(ctx, head, path)
+ 			if err != nil {

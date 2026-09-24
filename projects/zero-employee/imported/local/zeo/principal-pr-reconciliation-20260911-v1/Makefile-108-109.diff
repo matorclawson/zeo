@@ -1,0 +1,89 @@
+--- PR108
++++ PR109
+@@ -141,7 +141,7 @@
+ 	@NO_LAUNCH=1 ./app/ZEOPlayground/build-playground.sh
+ 
+ app-test: ## Run deterministic voice-command and architecture checks
+-	@./app/ZEOPlayground/test-playground-v6.sh
++	@./app/ZEOPlayground/test-playground.sh
+ 
+ app-local-voice: ## Build pinned llama.cpp and the native NeuCodec decoder
+ 	@./app/ZEOPlayground/build-local-voice.sh
+@@ -153,10 +153,10 @@
+ 	@./app/ZEOPlayground/prepare-local-summary.sh
+ 
+ app-local-summary-test: ## Exercise llama.cpp summary generation against a grounded meeting fixture
+-	@./app/ZEOPlayground/test-local-summary-v2.sh
++	@./app/ZEOPlayground/test-local-summary.sh
+ 
+ app-local-voice-test: ## Verify native binaries, linkage, refusal and installed model digests
+-	@./app/ZEOPlayground/test-local-voice-v2.sh
++	@./app/ZEOPlayground/test-local-voice.sh
+ 
+ app-recording-transcriber-test: ## Exercise macOS 26 long-form transcription on a local audio fixture
+ 	@./app/ZEOPlayground/test-recording-transcriber.sh
+@@ -171,20 +171,23 @@
+ verify-python: ## Python format, lint, tests, wheel/sdist isolation, and installed entry point
+ 	@echo "${BLUE}Running Python doctrine gate...${RESET}"
+ 	@echo ""
+-	@echo "${BLUE}[1/5] format-check${RESET}"
++	@echo "${BLUE}[1/6] format-check${RESET}"
+ 	@$(MAKE) --no-print-directory format-check
+ 	@echo ""
+-	@echo "${BLUE}[2/5] lint${RESET}"
++	@echo "${BLUE}[2/6] lint${RESET}"
+ 	@$(MAKE) --no-print-directory lint
+ 	@echo ""
+-	@echo "${BLUE}[3/5] release-fragment${RESET}"
++	@echo "${BLUE}[3/6] release-fragment${RESET}"
+ 	@$(UV) run python scripts/check_release_fragment.py
+ 	@echo ""
+-	@echo "${BLUE}[4/5] test${RESET}"
++	@echo "${BLUE}[4/6] test${RESET}"
+ 	@$(MAKE) --no-print-directory test
+ 	@echo ""
+-	@echo "${BLUE}[5/5] Python distribution coexistence${RESET}"
++	@echo "${BLUE}[5/6] Python distribution coexistence${RESET}"
+ 	@$(UV) run python scripts/check_python_distribution.py
++	@echo ""
++	@echo "${BLUE}[6/6] test host safety (RULING-435)${RESET}"
++	@$(MAKE) --no-print-directory check-test-host-safety
+ 	@echo ""
+ 	@echo "${GREEN}=== make verify-python GREEN ===${RESET}"
+ 
+@@ -375,6 +378,32 @@
+ 	@build/operator-client/tests
+ 	@swiftc -warnings-as-errors -o build/operator-client/capture-tests app/Operator/OperatorModels.swift app/Operator/OperatorGateway.swift app/Operator/OperatorAvailability.swift app/Operator/OperatorReviewScenario.swift app/Operator/OperatorStore.swift app/Operator/OperatorCapturedSource.swift app/ZEOPlayground/Meeting/MeetingRecord.swift app/ZEOPlayground/Meeting/MeetingStore.swift app/OperatorTests/OperatorCaptureTests.swift
+ 	@build/operator-client/capture-tests
+-	@swiftc -warnings-as-errors -o build/operator-client/component-tests app/ZEOPlayground/LocalComponents.swift app/OperatorTests/LocalComponentTests.swift
+-	@build/operator-client/component-tests
+-	@bash app/Operator/build-operator-shell-v3.sh
++	@bash app/Operator/build-operator-shell-v1.sh
++
++.PHONY: native-ci-unit native-ci-bootstrap
++native-ci-unit: ## internal/nativeci unit tests only (RULING-429/430 native macOS CI adapter)
++	@go build ./internal/nativeci/... ./cmd/zeo/...
++	@go vet ./internal/nativeci/...
++	@go test -count=1 -race ./internal/nativeci/...
++
++native-ci-bootstrap: ## Verify pinned Tart/Woodpecker-darwin/Go host artifacts and emit a plan skeleton; never pulls an image or starts a VM
++	@test -n "$(NATIVE_CI_ROOT)" || (echo "${RED}Set NATIVE_CI_ROOT to a private runtime root${RESET}"; exit 1)
++	@test -n "$(NATIVE_TART_ARCHIVE)" || (echo "${RED}Set NATIVE_TART_ARCHIVE to the pinned tart binary/archive${RESET}"; exit 1)
++	@test -n "$(NATIVE_WOODPECKER_ARCHIVE)" || (echo "${RED}Set NATIVE_WOODPECKER_ARCHIVE to the pinned darwin/arm64 woodpecker-cli archive or binary${RESET}"; exit 1)
++	@test -n "$(NATIVE_GO_ARCHIVE)" || (echo "${RED}Set NATIVE_GO_ARCHIVE to the pinned go1.27.0 darwin/arm64 archive${RESET}"; exit 1)
++	@sh scripts/bootstrap-native-worker-v2.sh "$(NATIVE_CI_ROOT)" "$(NATIVE_TART_ARCHIVE)" "$(NATIVE_WOODPECKER_ARCHIVE)" "$(NATIVE_GO_ARCHIVE)"
++
++# runtime-test-safety-guard (RULING-435). Standalone target, independently
++# invocable. Wired into verify-python's step list below (Master's directive,
++# 2026-09-10, after this checker's launchctl-print/syscall.Kill(os.Getpid())
++# false positives were disposed and a clean exit on the live tree was
++# confirmed first) rather than into verify-go, since this check is a pure
++# Python static read with no Go build/vet/test dependency — matching where
++# check_release_fragment.py/check_project_registry.py/
++# check_python_distribution.py already live. Announced to Master and to
++# runtime-fleet-ci/runtime-native-worker/runtime-seat-replacement via this
++# stream's SOW chain (RULING-431 s3.1's channel — the same one that
++# announced the original two-stream file-ownership boundary).
++.PHONY: check-test-host-safety
++check-test-host-safety: ## Static guard: no test can reach a destructive HOST command (RULING-435)
++	@$(UV) run python scripts/check_test_host_safety.py --root .

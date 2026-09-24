@@ -1,0 +1,35 @@
+# ZEO runtime operating recovery — private readiness snapshot
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** HELD
+
+This is the assembled source and evidence snapshot before two external prerequisites are resolved. It is not a completion claim or another request for elder review. The builder's historical output filename contains “complete”; this status and the explicit remaining work below govern its interpretation. No GitHub approval, App delivery or CI cutover is inferred from tests passing.
+
+Runtime candidate: b159412cb6e9bde30f90a94e8476bcf51e792c76. Commission source baseline: ced44b78e35af978f8c39fbc10d1c198e526a133. The source export embeds actual Git objects, complete runtime source roots, supporting Python, tests, contracts, scripts, documentation, release metadata and workflows, plus the full binary diff. The embedded offline verifier checks source identity, attribution, coverage and Git object hashes without repository access. Evidence is embedded, not replaced with private filesystem links. Source completeness is not behavioral correctness.
+
+## Observed operating result
+
+The restored operating daemon serves production revision 4bacf1a95acc52967dcedd02d7e52a7ae2c64df4. The subsequent two changes affect only test fixtures and regression tests: production bytes are identical to candidate b159412. Generation4 Master and Sparring use their original four assigned workspaces. Master receives propose and narrow advance; Sparring remains review-only. The six actual relay records are unchanged, excluding heartbeat timestamps, after the final managed push.
+
+The real Master identity matorclawson pushed its assigned runtime branch through ordinary guards and hooks and opened PR106 at exactly b159412. The final hook gate passed 1168 Python tests with one pre-existing skip. Full host gate19 additionally passed Go vet/race checks under both managed relay and Git identity environment inputs. All PR106 required checks subsequently passed, including native macOS and App-published ci/zeo/runtime. The daemon discovered the real Master proposal and ran isolated request d0c12262cd47a2e76db2c90c28e34554f23fdd1b810e609f3391cb5db3156ec3, state PASSED. Guest checkout retirement is false at observation; automatic retirement eligibility is 24 hours after completion, not immediate.
+
+Actual independent Master and Sparring reviews cover the original advance change and both correction deltas. Their original commits and later corrections remain in the exported record. Latest remote archive tips are 16c0b18438623ddf759b10e1a36a180f8ee510f7 for Master and 17708f3b86973eb5f9fcd65186bc784b7ed0f7c2 for Sparring. Sparring fetched the actual PR head, verified possession and committed its exact-head approval body. GitHub still reports no submitted reviews: Claude Code's automatic approval classifier rejected the guarded submission with only “Blocked by classifier.” The operator has been asked to approve the action in the same console. No alternate identity, transport or permission change was used.
+
+Earlier actual protected deliveries are historical proof, not PR106 results: org PR659 merged as ff45545f2eedf9f5562ba90557434ab58a6f5734 and runtime PR105 as c0dd4354acb975e72ded1ea6e4135b1df2dd7572. Both were merged by zeo-delivery[bot] after independent exact-head approvals and reached CERTIFIED with one attempt. Their original provider and runtime receipts are embedded.
+
+## Failures preserved and repaired
+
+The first actual managed push exposed inherited ZEO_RELAY_ROOT leaking into test fixtures. Twenty-four tests failed, and one synthetic stream record reached the live registry. The exact contaminating bytes were preserved before removing only that proven fixture. No real seat record changed. An autouse fixture now clears the inherited relay root; a nested A/B regression demonstrates the original external write and the corrected behavior while preserving explicit managed-root selection.
+
+The second actual managed push exposed two digest fixture tests whose synthetic authors collapsed under inherited GIT_AUTHOR, GIT_COMMITTER and command-scope Git configuration. The fixture now clears only those identity inputs before creating its two authors. A new nested regression executes the actual failing tests under the inherited values. The original red control, original failed hook output, correction reviews, full gate19 and successful normal push output are included. No test or hook bypass occurred. Master's initial characterization and refused force-push probe were explicitly corrected in a new report; both versions are preserved.
+
+## Remaining completion conditions
+
+1. Operator enables Sparring's exact guarded PR106 approval in its current console. Sparring submits under profrod-sparring and reports the actual review ID bound to b159412.
+2. Standing runtime-master-zeoruntime-01 policy discovers the approval and certifies App delivery. Observe merged_by, exact candidate and actual main merge SHA, plus POST_MERGE authorization and CERTIFIED queue state.
+3. After certification, Master fetches main, inspects its full SHA, merges that exact SHA with its granted git merge --no-ff --no-edit operation, and ordinarily pushes only the continuing assigned branch. Verify unchanged worktree/branch identity, clean tree, main ancestry, identical content and main unchanged by that operation. Historical master-continuing-branch-readiness-v1.json records the earlier unmet capability and is not proof of this step.
+4. A separately authenticated repository administrator supplies the existing cutover tool with readable complete ruleset preimages for both repositories. The current Principal account has neither admin nor maintain, and the separate administrator profile is absent. Both prepare attempts refused incomplete preimages before mutation. Desired required checks retain the native macOS hosted check, bind the App publisher, and switch ZEO_CI_PROVIDER only with policy transitions and rollback as documented. Prepared configuration is not applied configuration; no billing savings are asserted.
+5. Incorporate those actual receipts in a newly versioned final flat packet, rerun offline verification and corruption refusal controls, scan credential shapes, publish and verify the remote blob's byte digest. Final publication and elder review remain pending.
+
+## Authority and observation limits
+
+These are managed operator consoles with authority NONE, not generalized organizational outcome admissions. Separate real remote-client public-key enrollment and native App perceptual validation are not supplied by local framed gateway tests. Earlier review observations O1, R2 and R3 remain nonblocking and explicit: advance accepts a locally available full commit ID; some policy inventory refusals and plan-read failures have limited per-request visibility. The fixture regressions have their documented coupling and future vacuity limitations. The snapshot preserves unsuccessful gates and prior generation observations with their dates; later generation4 evidence supersedes only the matching runtime state claims.

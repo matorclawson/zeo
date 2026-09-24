@@ -1,0 +1,19 @@
+# #717/#719 disclosure audit and ownership inspection qualification
+
+Published head 2f95187291bf7d191b77efeb37276a41efa3af80, base 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b, in https://github.com/rodriveracom/zero-employee/pull/138.
+
+A separate immutable read-set audit records all actual target scopes for a blocked/project response, including an explicit empty set. It binds canonical reader identity and any Architect ruling grant, immutable Git snapshot, exact request/response hashes and response size. Duplicate/foreign targets, invalid identity or grant shape, unknown snapshots and unsafe journal custody refuse. Authority is checked after waiting and immediately before writing. Retransmissions receive distinct attempt IDs; raw response bodies are not copied. Existing single-target audit schema is unchanged. Runtime integration must derive the complete target set from its actual response and withhold all bytes on audit or final authority refusal; this writer alone is not socket completion or proof of delivery.
+
+InspectOwnershipStatusFor provides a non-mutating diagnostic counterpart to the existing ownership census. Corrupt modern or legacy evidence refuses without quarantine, repair, projection writes or lock creation. Existing mutation paths retain quarantine behavior. This remains decoded census data, not proof of private custody, complete ancestry or current permission. Stable observation still requires the existing ownership lock and canonical admission/endpoint checks; legacy markers do not invent missing packet or seat attribution.
+
+Full isolated zeoci PASSED, 2026-09-22T11:49:48.690992Z–12:07:42.625959Z. Request d01d005e8f71a1b6e616023b23a5d7cbc0c4ce8afb7c824ac8a516f2c384bf49; plan ci-review-2f951872-v1, digest 64a2f6a303482cd9235de908a56b5a26e7b1baf016393be3313d0e63164ceb26. Source SHA256 43bc6e5c27a822e4ddd04959ee41b82bcea720ed4c41a3c0aaa8d7d52db734c9; output 28930 bytes, SHA256 479c8623a5ee676ecce96bcba9660bcc17e4f733702ad4a7e2f571017dce08aa.
+
+Focused audit/inventory/history/lane tests passed in 27.564s; actual managed socket 7.734s; ownership-inspection/review tests 8.321s. All remaining focused suites, repeated ruling completion, thirteen race packages, six Darwin cross-compiles and make verify GREEN passed. Tests cover full/empty targets, exact hashes and grant copies, distinct retransmissions, late guard loss, invalid snapshots, unsafe files and no diagnostic mutation for corrupt ownership. Native execution acceptance is not claimed.
+
+Qualified signature and exact source/output hashes and size verified. External retained-d01d005e/guest.tar.gz SHA256 c1ad4d5bee4cfe5534f078ede8618656107b3e3539456fb679604184d0bfdc5d: source byte-identical, outcome0, worker28350 bytes exactly matches the signed output suffix. Capacity/clock/capability/pins passed preflight. Post12:08:22Z NTP synchronized/noCAP_SYS_TIME/idle; qualified retirement12:08:50.433023Z.
+
+Receipt-bound PUBLISHED sha256:a955b55addb07a4e26aa008a23f664690667b37ed7a657af646c99421b89c5d4; independent GitHub ref exact. Authenticated Woodpecker93 is RUNNING for this head; GitHub reports pending:
+https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/93/1
+No terminal provider success or current-head runtime App attestation is claimed. The prior inventory head had no observed provider pipeline; it is not represented as provider-qualified. No retry or provider administration was performed.
+
+Both issues remain incomplete. The next headff05b4b6 combines private ownership and binding-history evidence readers and is separately under isolated qualification, unpublished. Admitted blocked/project queries, complete actor/endpoint policy, full lifecycle projection/CLI/UI, scheduled distillation/boot/doctrine/mirror, production review integration and remaining cost/native/recovery/operator acceptance remain. No merge, activation or reserved operator act occurred.

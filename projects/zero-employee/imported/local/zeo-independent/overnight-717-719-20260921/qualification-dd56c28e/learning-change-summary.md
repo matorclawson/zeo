@@ -1,0 +1,14 @@
+ledger.distill source qualification candidate dd56c28ed9ca5511b4e99ffdadb271267cf95d27
+PR https://github.com/rodriveracom/zero-employee/pull/138
+
+The runtime's managed-peer ledger socket now accepts the fixed distill verb through existing endpoint, binding, session and lane admission. A caller supplies only kind, lesson and exact source references. Dates, seat attribution, global record ordering, source ground and immutable record identity are derived by the runtime.
+
+A learning is a distinct canonical learnings document and global EVENT record. It does not consume or replace a SOW revision. The writer verifies that each source is an existing CLOSEOUT snapshot without open questions, in the admitted organization record repository, with valid temporal and sequence ordering. Multiple source lanes are supported, with full locators retained. Historical closeouts remain valid after later reopen. Doctrine candidates remain data.
+
+Append uses existing durable intent, private index, checkout locking and Git compare-and-swap. Fresh clones reconstruct the same operation receipt; changed replay payload refuses. Full read validation includes learning source edges, so malformed/missing/unclosed cross-lane sources outside the returned page refuse the entire query. Explicit document reads still use runtime disclosure audit.
+
+Tests cover replay after reopen, offline clone, source-pointer preservation, separate SOW lineage, malformed/duplicate/missing/foreign/unclosed sources, canonical document rejection, corruption outside the page, multiple closed lanes, four actual concurrent processes and process exit before/after Git ref publication. The actual managed-socket fixture creates and replays a learning, refuses invalid source and foreign lane, reads bounded metadata/documents and verifies offline bytes.
+
+First qualification e4d4f875 failed because the expanded fixture retained two pre-learning pagination counts. The first mismatch skipped its document read; the second caused the child to exit before returning a fixture result. The failed signed receipt and complete guest source/output are retained. Commit dd56c28e fixes the counts and verifies the final learning predecessor, without increasing the timeout. Corrected focused learning tests passed9.231s and actual-socket fixture passed7.556s in the current full run. FULL GATE NOT YET TERMINAL: do not treat this preparation note as PASS or publication authority.
+
+Scope remains incomplete: scheduled distillation packages, bounded runtime boot consumption, doctrine, mirror, lane/blocked/project query selectors, production review integration, provider/App attestation, native/recovery/operator acceptance and the broader #717/#719 work. No live charter, activation, merge or reserved operator act is implied by source qualification.

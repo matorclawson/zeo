@@ -1,0 +1,9 @@
+Checkpoint 15 — PREPARED / UNQUALIFIED, not completion or activation.
+
+[Exact incremental source packet](https://github.com/rodriveracom/org-zeroemployeeorg/releases/download/issue-717-elders-review-20260919-v2/issue-717-719-overnight-preparation-20260921-v15.md), from db289ac572271d63825673dea1f3d5e91223d5a5 to local unpushed d16d25f8c3a1ad75313f3a296e831e72b90e89f4. 69,379 bytes; SHA256 `83dbb0e6b1985ddf5aadac97fe3e100cdfa7c468eb7a531c301843cc274d8031`. Uploaded asset independently downloaded and compared byte-for-byte.
+
+#719 source now connects policy-bound lazy credentials, canonical selected review and live PR source predicates, read-only publication inspection, exact-one publisher selection, durable restart-safe attempt budgets, and a coordinator sweep under explicit opt-in policy. Each pass limits inventory/candidates/provider attempts/time. Held, unknown, intent-only and historical effects do not trigger automatic publication attempts. Policy replacement or ambiguity cannot reuse a reserved intent. No model rerun.
+
+Installed qualified static checks at this exact clean head passed: release-fragment, no-python, test-host-safety; 68 host-safety advisories unchanged from checkpoint14. Formatting/diff checks pass. Candidate compilation and all prepared behavioral/integration/fault tests remain UNRUN. Operator publication/budget projection, explicit reconciliation UX and qualification remain outstanding.
+
+No live policy installation, credentials, provider operation, source push, service activation or restart occurred. Ruling5754861521 still applies; named qualification venue delegation remains outstanding. Full #717 and #719 scope remains active and incomplete, including operational gates, current-head App attestation and the broader orchestration/accounting/work-ledger requirements.

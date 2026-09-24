@@ -1,0 +1,243 @@
+diff --git a/internal/organization/ruling_observation.go b/internal/organization/ruling_observation.go
+index 18a1486a..bce2e1fa 100644
+--- a/internal/organization/ruling_observation.go
++++ b/internal/organization/ruling_observation.go
+@@ -176,6 +176,10 @@ func readRulingObservations(ctx context.Context, dir string, delivery RulingDeli
+ // state observation, not current provider freshness. Call only outside effect
+ // guards; recording failure must not turn a refused effect into success.
+ func (s Store) RecordRulingObservation(ctx context.Context, project Project, id string, detail RulingObservationDetail) (RulingObservation, error) {
++	return s.recordRulingObservation(ctx, project, id, detail, nil)
++}
++
++func (s Store) recordRulingObservation(ctx context.Context, project Project, id string, detail RulingObservationDetail, boundary func(string)) (RulingObservation, error) {
+ 	if err := ctx.Err(); err != nil {
+ 		return RulingObservation{}, err
+ 	}
+@@ -232,7 +236,16 @@ func (s Store) RecordRulingObservation(ctx context.Context, project Project, id
+ 		if err := ctx.Err(); err != nil {
+ 			return err
+ 		}
+-		return persistRulingRecord(filepath.Join(dir, strconv.Itoa(result.Sequence)+".json"), result)
++		if boundary != nil {
++			boundary("ready")
++		}
++		if err := persistRulingRecord(filepath.Join(dir, strconv.Itoa(result.Sequence)+".json"), result); err != nil {
++			return err
++		}
++		if boundary != nil {
++			boundary("record")
++		}
++		return nil
+ 	})
+ 	if err != nil {
+ 		return RulingObservation{}, err
+diff --git a/internal/organization/ruling_observation_process_test.go b/internal/organization/ruling_observation_process_test.go
+new file mode 100644
+index 00000000..b43d57ef
+--- /dev/null
++++ b/internal/organization/ruling_observation_process_test.go
+@@ -0,0 +1,204 @@
++package organization
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"syscall"
++	"testing"
++	"time"
++)
++
++type rulingObservationProcessInput struct {
++	Store      Store
++	Project    Project
++	DeliveryID string
++	Detail     RulingObservationDetail
++	Crash      string
++	Result     string
++}
++
++func rulingObservationChild(t *testing.T, ctx context.Context, input rulingObservationProcessInput) *exec.Cmd {
++	t.Helper()
++	path := filepath.Join(t.TempDir(), "input.json")
++	raw, err := json.Marshal(input)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	cmd := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestRulingObservationProcessHelper$")
++	cmd.Env = append(os.Environ(), "ZEO_RULING_OBSERVATION_INPUT="+path)
++	return cmd
++}
++
++func TestRulingObservationSerializesIndependentProcesses(t *testing.T) {
++	for _, distinct := range []bool{false, true} {
++		name := "duplicate"
++		if distinct {
++			name = "distinct"
++		}
++		t.Run(name, func(t *testing.T) {
++			s, p, _, delivery, _ := rulingFinalizationFixture(t)
++			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
++			defer cancel()
++			inputs := make([]rulingObservationProcessInput, 6)
++			commands := make([]*exec.Cmd, len(inputs))
++			for i := range inputs {
++				detail := RulingObservationDetail{Code: "PROVIDER_UNKNOWN"}
++				if distinct {
++					detail.Code = []string{"SOURCE_UNPROVEN", "DESTINATION_UNPROVEN", "PROVIDER_PENDING", "PROVIDER_UNKNOWN", "ANSWER_UNPROVEN", "FINALIZATION_UNPROVEN"}[i]
++				}
++				inputs[i] = rulingObservationProcessInput{Store: s, Project: p, DeliveryID: delivery.ID, Detail: detail, Result: filepath.Join(t.TempDir(), "result.json")}
++				commands[i] = rulingObservationChild(t, ctx, inputs[i])
++			}
++			type outcome struct {
++				raw []byte
++				err error
++			}
++			results := make(chan outcome, len(commands))
++			for _, cmd := range commands {
++				go func(cmd *exec.Cmd) { raw, err := cmd.CombinedOutput(); results <- outcome{raw, err} }(cmd)
++			}
++			for range commands {
++				result := <-results
++				if result.err != nil {
++					t.Fatalf("child failed: %v %s", result.err, result.raw)
++				}
++			}
++			history, err := (Store{Root: s.Root}).InspectRulingObservations(ctx, p, delivery.ID)
++			want := 1
++			if distinct {
++				want = len(inputs)
++			}
++			if err != nil || len(history) != want {
++				t.Fatal("wrong cross-process history", len(history), err)
++			}
++			seen := map[int]bool{}
++			for _, input := range inputs {
++				raw, err := os.ReadFile(input.Result)
++				if err != nil {
++					t.Fatal(err)
++				}
++				var result RulingObservation
++				if json.Unmarshal(raw, &result) != nil || result.Sequence < 1 || result.Sequence > len(history) || !reflect.DeepEqual(result.Detail, input.Detail) || !reflect.DeepEqual(result, history[result.Sequence-1]) {
++					t.Fatal("child result differs from retained chain")
++				}
++				if distinct && seen[result.Sequence] {
++					t.Fatal("different observations shared a sequence")
++				}
++				seen[result.Sequence] = true
++			}
++		})
++	}
++}
++
++// These boundaries prove process death while holding the observation lock and
++// exact replay after complete durable publication. They do not interrupt the
++// temp/link substeps or establish storage-device/power-loss recovery.
++func TestRulingObservationRecoversAfterProcessDeath(t *testing.T) {
++	for _, stage := range []string{"ready", "record"} {
++		t.Run(stage, func(t *testing.T) {
++			s, p, _, delivery, _ := rulingFinalizationFixture(t)
++			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
++			defer cancel()
++			initial, err := s.RecordRulingObservation(ctx, p, delivery.ID, RulingObservationDetail{Code: "PROVIDER_PENDING"})
++			if err != nil {
++				t.Fatal(err)
++			}
++			input := rulingObservationProcessInput{Store: s, Project: p, DeliveryID: delivery.ID, Detail: RulingObservationDetail{Code: "PROVIDER_UNKNOWN"}, Crash: stage, Result: filepath.Join(t.TempDir(), "result.json")}
++			out, err := rulingObservationChild(t, ctx, input).CombinedOutput()
++			var exited *exec.ExitError
++			if !errors.As(err, &exited) || ctx.Err() != nil {
++				t.Fatalf("missing child termination: %v %s", err, out)
++			}
++			status, ok := exited.Sys().(syscall.WaitStatus)
++			if !ok || !status.Signaled() || status.Signal() != syscall.SIGKILL {
++				t.Fatalf("wrong termination: %v %s", err, out)
++			}
++			history, err := (Store{Root: s.Root}).InspectRulingObservations(ctx, p, delivery.ID)
++			want := 1
++			if stage == "record" {
++				want = 2
++			}
++			if err != nil || len(history) != want || !reflect.DeepEqual(history[0], initial) {
++				t.Fatal("wrong death boundary", history, err)
++			}
++			var retained RulingObservation
++			if stage == "record" {
++				retained = history[1]
++			}
++			input.Crash = ""
++			for i := 0; i < 2; i++ {
++				if out, err := rulingObservationChild(t, ctx, input).CombinedOutput(); err != nil {
++					t.Fatalf("recovery child: %v %s", err, out)
++				}
++				raw, err := os.ReadFile(input.Result)
++				if err != nil {
++					t.Fatal(err)
++				}
++				var result RulingObservation
++				if json.Unmarshal(raw, &result) != nil || result.Sequence != 2 {
++					t.Fatal("recovery changed sequence")
++				}
++				if i == 0 && stage == "ready" {
++					retained = result
++				}
++				if !reflect.DeepEqual(result, retained) {
++					t.Fatal("recovery changed retained observation")
++				}
++			}
++			history, err = s.InspectRulingObservations(ctx, p, delivery.ID)
++			if err != nil || !reflect.DeepEqual(history, []RulingObservation{initial, retained}) {
++				t.Fatal("recovery duplicated/lost observation", err)
++			}
++			claim, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++			if err != nil || !present || claim.Epoch != 1 || claim.State != OwnershipHeld {
++				t.Fatal("observation recovery changed ownership", err)
++			}
++		})
++	}
++}
++
++func TestRulingObservationProcessHelper(t *testing.T) {
++	path := os.Getenv("ZEO_RULING_OBSERVATION_INPUT")
++	if path == "" {
++		t.Skip("owned child only")
++	}
++	raw, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var input rulingObservationProcessInput
++	if json.Unmarshal(raw, &input) != nil {
++		t.Fatal("invalid child input")
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	result, err := input.Store.recordRulingObservation(ctx, input.Project, input.DeliveryID, input.Detail, func(stage string) {
++		if input.Crash == stage {
++			if err := syscall.Kill(os.Getpid(), syscall.SIGKILL); err != nil {
++				t.Fatal(err)
++			}
++			t.Fatal("self termination returned")
++		}
++	})
++	if err != nil {
++		t.Fatal(err)
++	}
++	if input.Crash != "" {
++		t.Fatal("termination boundary not reached")
++	}
++	raw, err = json.Marshal(result)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(input.Result, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++}

@@ -1,0 +1,889 @@
+diff --git a/cmd/zeo/main.go b/cmd/zeo/main.go
+index 75495f66..e44ccaa1 100644
+--- a/cmd/zeo/main.go
++++ b/cmd/zeo/main.go
+@@ -603,6 +603,8 @@ func daemon(args []string) error {
+ 	workLedgerDigest := flags.String("work-ledger-stores-sha256", "", "pinned ledger store configuration digest (run only)")
+ 	reviewSources := flags.String("review-sources", "", "private exact sources for already admitted review sessions (run only)")
+ 	reviewSourcesDigest := flags.String("review-sources-sha256", "", "pinned review source configuration digest (run only)")
++	reviewSettlements := flags.String("review-settlements", "", "private targets for independently authorized review token settlement (run only)")
++	reviewSettlementsDigest := flags.String("review-settlements-sha256", "", "pinned review settlement configuration digest (run only)")
+ 	if err := flags.Parse(args[1:]); err != nil {
+ 		return err
+ 	}
+@@ -618,6 +620,9 @@ func daemon(args []string) error {
+ 	if action != "run" && (*reviewSources != "" || *reviewSourcesDigest != "") {
+ 		return errors.New("review sources require explicit daemon run; service installation is separate")
+ 	}
++	if action != "run" && (*reviewSettlements != "" || *reviewSettlementsDigest != "") {
++		return errors.New("review settlements require explicit daemon run; service installation is separate")
++	}
+ 	executable, err := os.Executable()
+ 	if err != nil {
+ 		return err
+@@ -628,7 +633,7 @@ func daemon(args []string) error {
+ 	case "run":
+ 		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+ 		defer cancel()
+-		return (&service.Coordinator{RuntimeRoot: *root, Debug: *debugMode, Executable: executable, ClaudePermissionMode: *claudePermissionMode, RecoveryProposalPath: *recoveryProposal, RecoveryProposalSHA256: *recoveryDigest, CIObservationPath: *ciObservations, CIObservationSHA256: *ciObservationDigest, WorkLedgerConfigPath: *workLedgerConfig, WorkLedgerConfigSHA256: *workLedgerDigest, ReviewSourcesPath: *reviewSources, ReviewSourcesSHA256: *reviewSourcesDigest}).Run(ctx)
++		return (&service.Coordinator{RuntimeRoot: *root, Debug: *debugMode, Executable: executable, ClaudePermissionMode: *claudePermissionMode, RecoveryProposalPath: *recoveryProposal, RecoveryProposalSHA256: *recoveryDigest, CIObservationPath: *ciObservations, CIObservationSHA256: *ciObservationDigest, WorkLedgerConfigPath: *workLedgerConfig, WorkLedgerConfigSHA256: *workLedgerDigest, ReviewSourcesPath: *reviewSources, ReviewSourcesSHA256: *reviewSourcesDigest, ReviewSettlementsPath: *reviewSettlements, ReviewSettlementsSHA256: *reviewSettlementsDigest}).Run(ctx)
+ 	case "install":
+ 		return manager.Install()
+ 	case "start":
+diff --git a/cmd/zeo/review_settlement_flags_test.go b/cmd/zeo/review_settlement_flags_test.go
+new file mode 100644
+index 00000000..377361c5
+--- /dev/null
++++ b/cmd/zeo/review_settlement_flags_test.go
+@@ -0,0 +1,17 @@
++package main
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestReviewSettlementConfigurationCannotInstallOrStartService(t *testing.T) {
++	for _, action := range []string{"install", "start", "stop", "status"} {
++		for _, option := range []string{"--review-settlements", "--review-settlements-sha256"} {
++			err := daemon([]string{action, option, "fixture-value"})
++			if err == nil || !strings.Contains(err.Error(), "review settlements require explicit daemon run") {
++				t.Fatalf("%s %s did not stop before service mutation: %v", action, option, err)
++			}
++		}
++	}
++}
+diff --git a/docs/review-token-settlement.md b/docs/review-token-settlement.md
+new file mode 100644
+index 00000000..ccb7b6e6
+--- /dev/null
++++ b/docs/review-token-settlement.md
+@@ -0,0 +1,59 @@
++# Review token settlement
++
++Settlement records final, attributable token usage for an operationally closed
++review job. It does not execute a review or publish findings. Runtime activation
++and grant provisioning are separate from this source capability.
++
++The protected review grant must contain an explicit `token_settlement` policy
++inside `review_budget`: `id`, `principal_id`, `basis` and `expires_at`. The only
++supported basis is `provider-total-with-measured-input/v1`. The principal must
++differ from both actor and worker. No policy, principal or expiry is inferred
++from a recovery grant or an actor's revocation. Policy expiry also refuses replay.
++
++Protected daemon startup accepts `--review-settlements` and
++`--review-settlements-sha256`. Both are required together. They are accepted only
++by `daemon run`; supplying either to install/start/stop/status refuses before a
++service action. No socket caller can replace this configuration.
++
++The configuration is a private file at an absolute canonical path, with schema
++`zeo.review-settlements/v1` and a `targets` array of one to 32 entries. Each entry
++contains:
++
++| Field | Required value |
++| --- | --- |
++| `job_id` | Exact existing review job; unique within the file |
++| `principal_id` | Principal independently named by that job's protected settlement policy |
++| `profile` | Complete historical `EvidenceProfile` whose digest matches the retained job and grant |
++
++The configuration supplies no grant, telemetry, price or new execution allowance.
++Do not reconstruct a partial profile or substitute current asset versions for
++the retained profile. Settlement verifies historical profile identity without
++opening the model, executable or backend credential. Unknown fields, duplicate
++JSON fields, invalid targets, unsafe files and digest mismatch refuse loading.
++
++The supervisor attempts one target per pass. A refused target remains unresolved
++and does not prevent the next target from being considered. Restart may revisit
++targets; the journal's original receipt prevents duplicate accounting. The file
++pin is rechecked after acquiring the admission lock and immediately before
++commit or replay acknowledgement. Configuration drift refuses further effects.
++Lock waiting observes the supervisor context, with no deferred waiter left to
++write after cancellation. Filesystem stalls and power-loss durability are not
++qualified by cancellation tests.
++
++Settlement requires consistent provider input/output/total counts and agreement
++between provider input and measured prompt tokens. Missing or ambiguous usage
++stays held. A single atomic journal commit records full token consumption,
++releases only proven unused tokens, and retains the observation and its hashes
++in a separate settlement receipt. Usage above the reservation is recorded as an
++overrun. Whole-job time remains reserved: generation elapsed time is not a proof
++of the full job lifetime. Jobs, outbox, operational receipts and historical
++admission decisions remain unchanged.
++
++Cancellation before commit refuses without accounting changes. Cancellation or
++loss of the response after commit cannot undo consumption; retrying the same
++authorized operation returns its original receipt. Different telemetry under
++the same settlement identity is a conflict, not correction authority.
++
++Provider correction lineage, monetary pricing, whole-job time reconciliation,
++panel/synthesis/retry accounting and live operational acceptance remain separate
++requirements. A passing source gate does not activate this supervisor.
+diff --git a/internal/lifecycle/admission_lock_context.go b/internal/lifecycle/admission_lock_context.go
+new file mode 100644
+index 00000000..f9ede17a
+--- /dev/null
++++ b/internal/lifecycle/admission_lock_context.go
+@@ -0,0 +1,74 @@
++package lifecycle
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"time"
++
++	"golang.org/x/sys/unix"
++)
++
++// Uses the same in-process mutex and flock as lockAdmissionTransaction. A
++// timed-out waiter leaves no goroutine that could later acquire authority.
++func (s *Store) lockAdmissionTransactionContext(ctx context.Context) (func(), error) {
++	ticker := time.NewTicker(5 * time.Millisecond)
++	defer ticker.Stop()
++	wait := func() error {
++		select {
++		case <-ctx.Done():
++			return ctx.Err()
++		case <-ticker.C:
++			return nil
++		}
++	}
++	for {
++		if err := ctx.Err(); err != nil {
++			return nil, err
++		}
++		if s.admissionMu.TryLock() {
++			break
++		}
++		if err := wait(); err != nil {
++			return nil, err
++		}
++	}
++	file, err := os.OpenFile(filepath.Join(s.Root, "production-admission.lock"), os.O_CREATE|os.O_RDWR|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0600)
++	if err != nil {
++		s.admissionMu.Unlock()
++		return nil, err
++	}
++	release := func() {
++		_ = unix.Flock(int(file.Fd()), unix.LOCK_UN)
++		_ = file.Close()
++		s.admissionMu.Unlock()
++	}
++	var st unix.Stat_t
++	if unix.Fstat(int(file.Fd()), &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFREG || st.Mode&0777 != 0600 || st.Uid != uint32(os.Geteuid()) || st.Nlink != 1 {
++		release()
++		return nil, ErrEvidenceAuthority
++	}
++	for {
++		if err := ctx.Err(); err != nil {
++			release()
++			return nil, err
++		}
++		err := unix.Flock(int(file.Fd()), unix.LOCK_EX|unix.LOCK_NB)
++		if err == nil {
++			if err := ctx.Err(); err != nil {
++				release()
++				return nil, err
++			}
++			return release, nil
++		}
++		if !errors.Is(err, unix.EWOULDBLOCK) && !errors.Is(err, unix.EAGAIN) {
++			release()
++			return nil, err
++		}
++		if err := wait(); err != nil {
++			release()
++			return nil, err
++		}
++	}
++}
+diff --git a/internal/lifecycle/review_settlement.go b/internal/lifecycle/review_settlement.go
+index 4fd253f0..6e6c3799 100644
+--- a/internal/lifecycle/review_settlement.go
++++ b/internal/lifecycle/review_settlement.go
+@@ -1,6 +1,7 @@
+ package lifecycle
+ 
+ import (
++	"context"
+ 	"encoding/json"
+ 	"errors"
+ 	"path/filepath"
+@@ -38,11 +39,29 @@ type ReviewTokenSettlementReceipt struct {
+ // attributed token usage; whole-job time remains held. It cannot reopen a job,
+ // deliver a result, revise admission or mint another generation allowance.
+ func (s *Store) SettleReviewTokens(jobID, principal string, profile EvidenceProfile) (ReviewTokenSettlementReceipt, error) {
+-	return s.settleReviewTokens(jobID, principal, profile, nil)
++	return s.SettleReviewTokensContext(context.Background(), jobID, principal, profile)
++}
++
++// SettleReviewTokensContext bounds admission-lock waiting and checks cancellation
++// before commit. Cancellation cannot undo a completed settlement; callers can
++// recover its original receipt through the same idempotent operation.
++func (s *Store) SettleReviewTokensContext(ctx context.Context, jobID, principal string, profile EvidenceProfile) (ReviewTokenSettlementReceipt, error) {
++	return s.settleReviewTokensContext(ctx, jobID, principal, profile, nil)
+ }
+ 
+ func (s *Store) settleReviewTokens(jobID, principal string, profile EvidenceProfile, boundary func(string)) (ReviewTokenSettlementReceipt, error) {
++	return s.settleReviewTokensContext(context.Background(), jobID, principal, profile, boundary)
++}
++
++func (s *Store) settleReviewTokensContext(ctx context.Context, jobID, principal string, profile EvidenceProfile, boundary func(string)) (ReviewTokenSettlementReceipt, error) {
++	return s.settleReviewTokensGuarded(ctx, jobID, principal, profile, boundary, nil)
++}
++
++func (s *Store) settleReviewTokensGuarded(ctx context.Context, jobID, principal string, profile EvidenceProfile, boundary func(string), guard func() error) (ReviewTokenSettlementReceipt, error) {
+ 	var zero ReviewTokenSettlementReceipt
++	if err := ctx.Err(); err != nil {
++		return zero, err
++	}
+ 	if !validEvidenceJobID(jobID) || !staffingCanonicalID(principal) {
+ 		return zero, ErrEvidenceInvalid
+ 	}
+@@ -55,11 +74,16 @@ func (s *Store) settleReviewTokens(jobID, principal string, profile EvidenceProf
+ 	if json.Unmarshal(profileBytes, &frozenProfile) != nil {
+ 		return zero, ErrEvidenceInvalid
+ 	}
+-	release, err := s.lockAdmissionTransaction()
++	release, err := s.lockAdmissionTransactionContext(ctx)
+ 	if err != nil {
+ 		return zero, err
+ 	}
+ 	defer release()
++	if guard != nil {
++		if err := guard(); err != nil {
++			return zero, err
++		}
++	}
+ 	state, err := s.readEvidenceState()
+ 	if err != nil {
+ 		return zero, err
+@@ -81,6 +105,9 @@ func (s *Store) settleReviewTokens(jobID, principal string, profile EvidenceProf
+ 	if err != nil {
+ 		return zero, err
+ 	}
++	if err := ctx.Err(); err != nil {
++		return zero, err
++	}
+ 	now = s.now()
+ 	if now.Before(g.IssuedAt) || !now.Before(p.ExpiresAt) {
+ 		return zero, ErrEvidenceAuthority
+@@ -120,6 +147,11 @@ func (s *Store) settleReviewTokens(jobID, principal string, profile EvidenceProf
+ 					return zero, ErrEvidenceConflict
+ 				}
+ 			}
++			if guard != nil {
++				if err := guard(); err != nil {
++					return zero, err
++				}
++			}
+ 			if err := syncDirectory(s.Root); err != nil {
+ 				return zero, err
+ 			}
+@@ -201,6 +233,14 @@ func (s *Store) settleReviewTokens(jobID, principal string, profile EvidenceProf
+ 	if boundary != nil {
+ 		boundary("before-commit")
+ 	}
++	if err := ctx.Err(); err != nil {
++		return zero, err
++	}
++	if guard != nil {
++		if err := guard(); err != nil {
++			return zero, err
++		}
++	}
+ 	if now := s.now(); now.Before(g.IssuedAt) || !now.Before(p.ExpiresAt) {
+ 		return zero, ErrEvidenceAuthority
+ 	}
+diff --git a/internal/lifecycle/review_settlement_context_test.go b/internal/lifecycle/review_settlement_context_test.go
+new file mode 100644
+index 00000000..a50e8956
+--- /dev/null
++++ b/internal/lifecycle/review_settlement_context_test.go
+@@ -0,0 +1,142 @@
++package lifecycle
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++)
++
++func TestReviewTokenSettlementRefusesUnsafeAdmissionLock(t *testing.T) {
++	for _, mode := range []string{"symlink", "hardlink", "public"} {
++		t.Run(mode, func(t *testing.T) {
++			s, _, profile, job, _, _ := reviewUsageFixture(t, testReviewSettlementPolicy())
++			before, err := s.readEvidenceState()
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := filepath.Join(s.Root, "production-admission.lock")
++			switch mode {
++			case "public":
++				err = os.Chmod(path, 0644)
++			case "hardlink":
++				err = os.Link(path, path+"-alias")
++			case "symlink":
++				err = os.Rename(path, path+"-target")
++				if err == nil {
++					err = os.Symlink(path+"-target", path)
++				}
++			}
++			if err != nil {
++				t.Fatal(err)
++			}
++			if _, err := s.SettleReviewTokensContext(context.Background(), job.ID, "usage-settler", profile); err == nil {
++				t.Fatal("unsafe lock accepted")
++			}
++			after, err := s.readEvidenceState()
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("unsafe lock changed journal", err)
++			}
++		})
++	}
++}
++
++func TestReviewTokenSettlementCancellationWhileAdmissionHeld(t *testing.T) {
++	for _, sameStore := range []bool{true, false} {
++		t.Run(map[bool]string{true: "mutex", false: "flock"}[sameStore], func(t *testing.T) {
++			s, _, profile, job, _, _ := reviewUsageFixture(t, testReviewSettlementPolicy())
++			waiter := s
++			if !sameStore {
++				var err error
++				waiter, err = NewStore(filepath.Dir(s.Root))
++				if err != nil {
++					t.Fatal(err)
++				}
++			}
++			before, err := s.readEvidenceState()
++			if err != nil {
++				t.Fatal(err)
++			}
++			release, err := s.lockAdmissionTransaction()
++			if err != nil {
++				t.Fatal(err)
++			}
++			released := false
++			defer func() {
++				if !released {
++					release()
++				}
++			}()
++			ctx, cancel := context.WithTimeout(context.Background(), 30*time.Millisecond)
++			defer cancel()
++			done := make(chan error, 1)
++			go func() {
++				_, err := waiter.SettleReviewTokensContext(ctx, job.ID, "usage-settler", profile)
++				done <- err
++			}()
++			select {
++			case err := <-done:
++				if !errors.Is(err, context.DeadlineExceeded) {
++					t.Fatal("waiter ignored deadline", err)
++				}
++			case <-time.After(2 * time.Second):
++				t.Fatal("admission lock outlived cancellation")
++			}
++			release()
++			released = true
++			after, err := s.readEvidenceState()
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("canceled waiter changed journal", err)
++			}
++			// A fresh call must acquire both locks and settle normally; the canceled
++			// call cannot retain a waiter or spend the reservation later.
++			retry, stop := context.WithTimeout(context.Background(), 2*time.Second)
++			defer stop()
++			if _, err := waiter.SettleReviewTokensContext(retry, job.ID, "usage-settler", profile); err != nil {
++				t.Fatal("canceled waiter stranded authority", err)
++			}
++		})
++	}
++}
++
++func TestReviewTokenSettlementCancellationAtCommitBoundary(t *testing.T) {
++	for _, phase := range []string{"before-call", "before-commit", "after-commit"} {
++		t.Run(phase, func(t *testing.T) {
++			s, _, profile, job, _, _ := reviewUsageFixture(t, testReviewSettlementPolicy())
++			before, err := s.readEvidenceState()
++			if err != nil {
++				t.Fatal(err)
++			}
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			if phase == "before-call" {
++				cancel()
++			}
++			receipt, err := s.settleReviewTokensContext(ctx, job.ID, "usage-settler", profile, func(stage string) {
++				if stage == phase {
++					cancel()
++				}
++			})
++			after, readErr := s.readEvidenceState()
++			if readErr != nil {
++				t.Fatal(readErr)
++			}
++			if phase != "after-commit" {
++				if !errors.Is(err, context.Canceled) || !reflect.DeepEqual(before, after) {
++					t.Fatal("canceled call committed", err)
++				}
++				return
++			}
++			if err != nil || len(after.TokenSettlements) != 1 || !reflect.DeepEqual(receipt, after.TokenSettlements[0]) {
++				t.Fatal("postcommit cancellation hid committed receipt", err)
++			}
++			replayed, err := s.SettleReviewTokensContext(context.Background(), job.ID, "usage-settler", profile)
++			if err != nil || !reflect.DeepEqual(receipt, replayed) {
++				t.Fatal("postcommit cancellation changed replay", err)
++			}
++		})
++	}
++}
+diff --git a/internal/lifecycle/review_settlement_runner.go b/internal/lifecycle/review_settlement_runner.go
+new file mode 100644
+index 00000000..27ef8671
+--- /dev/null
++++ b/internal/lifecycle/review_settlement_runner.go
+@@ -0,0 +1,106 @@
++package lifecycle
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"path/filepath"
++	"sync"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++var ErrReviewSettlementConfig = errors.New("lifecycle.review_settlement_configuration_invalid")
++
++// A protected runtime startup map selects existing policy and historical
++// profile evidence. It cannot provision a grant, launch work or supply telemetry.
++type ReviewSettlementTarget struct {
++	JobID       string          `json:"job_id"`
++	PrincipalID string          `json:"principal_id"`
++	Profile     EvidenceProfile `json:"profile"`
++}
++
++type ReviewSettlementConfig struct {
++	Schema  string                   `json:"schema"`
++	Targets []ReviewSettlementTarget `json:"targets"`
++}
++
++type ReviewSettlementRunner struct {
++	path    string
++	digest  string
++	targets []ReviewSettlementTarget
++	mu      sync.Mutex
++	cursor  uint64
++}
++
++func NewReviewSettlementRunner(path, digest string) (*ReviewSettlementRunner, error) {
++	r := &ReviewSettlementRunner{path: path, digest: digest}
++	raw, err := r.readPinned()
++	if err != nil {
++		return nil, err
++	}
++	var config ReviewSettlementConfig
++	if authorityjson.Decode(raw, &config) != nil || config.Schema != "zeo.review-settlements/v1" || len(config.Targets) == 0 || len(config.Targets) > 32 {
++		return nil, ErrReviewSettlementConfig
++	}
++	seen := map[string]bool{}
++	for _, target := range config.Targets {
++		if !validEvidenceJobID(target.JobID) || len(target.JobID) > 128 || !staffingCanonicalID(target.PrincipalID) || len(target.PrincipalID) > 128 || !reviewModelIDPattern.MatchString(target.Profile.ReviewModelID) || evidenceGenerationCalls(target.Profile.GenerationCalls) != 1 || seen[target.JobID] {
++			return nil, ErrReviewSettlementConfig
++		}
++		seen[target.JobID] = true
++	}
++	r.targets = config.Targets
++	return r, nil
++}
++
++func (r *ReviewSettlementRunner) readPinned() ([]byte, error) {
++	if !filepath.IsAbs(r.path) || filepath.Clean(r.path) != r.path {
++		return nil, ErrReviewSettlementConfig
++	}
++	raw, err := seatprofile.ReadPrivateDocument(r.path)
++	if err != nil {
++		return nil, ErrReviewSettlementConfig
++	}
++	digest := sha256.Sum256(raw)
++	if hex.EncodeToString(digest[:]) != r.digest {
++		return nil, ErrReviewSettlementConfig
++	}
++	return raw, nil
++}
++
++// Tick attempts one target fairly, including after refusals. The cursor is
++// disposable; durable settlement receipts govern replay after runtime restart.
++// Missing or unknown jobs remain unresolved, and never trigger new execution.
++func (r *ReviewSettlementRunner) Tick(ctx context.Context, store *Store) error {
++	return r.tick(ctx, store, nil)
++}
++
++func (r *ReviewSettlementRunner) tick(ctx context.Context, store *Store, boundary func(string)) error {
++	if store == nil || !r.mu.TryLock() {
++		return ErrEvidenceConflict
++	}
++	defer r.mu.Unlock()
++	guard := func() error {
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		_, err := r.readPinned()
++		if err != nil {
++			return err
++		}
++		return ctx.Err()
++	}
++	if err := guard(); err != nil {
++		return err
++	}
++	if len(r.targets) == 0 {
++		return ErrReviewSettlementConfig
++	}
++	target := r.targets[r.cursor%uint64(len(r.targets))]
++	r.cursor++
++	_, err := store.settleReviewTokensGuarded(ctx, target.JobID, target.PrincipalID, target.Profile, boundary, guard)
++	return err
++}
+diff --git a/internal/lifecycle/review_settlement_runner_test.go b/internal/lifecycle/review_settlement_runner_test.go
+new file mode 100644
+index 00000000..7b9690b6
+--- /dev/null
++++ b/internal/lifecycle/review_settlement_runner_test.go
+@@ -0,0 +1,156 @@
++package lifecycle
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++)
++
++func settlementRunnerFile(t *testing.T, root string, targets ...ReviewSettlementTarget) (string, string) {
++	t.Helper()
++	raw, err := json.Marshal(ReviewSettlementConfig{Schema: "zeo.review-settlements/v1", Targets: targets})
++	if err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(root, "settlement-targets.json")
++	if err := os.WriteFile(path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	digest := sha256.Sum256(raw)
++	return path, hex.EncodeToString(digest[:])
++}
++
++func TestReviewTokenSettlementRunnerFairnessAndRestart(t *testing.T) {
++	s, _, profile, job, _, _ := reviewUsageFixture(t, testReviewSettlementPolicy())
++	missing := ReviewSettlementTarget{JobID: "not-yet-admitted", PrincipalID: "usage-settler", Profile: profile}
++	valid := ReviewSettlementTarget{JobID: job.ID, PrincipalID: "usage-settler", Profile: profile}
++	path, digest := settlementRunnerFile(t, s.Root, missing, valid)
++	var settled EvidenceState
++	for restart := 0; restart < 2; restart++ {
++		runner, err := NewReviewSettlementRunner(path, digest)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if err := runner.Tick(context.Background(), s); !errors.Is(err, ErrEvidenceAuthority) {
++			t.Fatal("missing job did not remain unresolved", err)
++		}
++		if err := runner.Tick(context.Background(), s); err != nil {
++			t.Fatal("unresolved target starved valid settlement", err)
++		}
++		state, err := s.readEvidenceState()
++		if err != nil || len(state.TokenSettlements) != 1 || len(state.Jobs) != 1 {
++			t.Fatal("runner invented work or lost settlement", err)
++		}
++		if restart == 0 {
++			settled = state
++		} else if !reflect.DeepEqual(settled, state) {
++			t.Fatal("restart changed original settlement")
++		}
++	}
++}
++
++func TestReviewTokenSettlementRunnerPinAndAuthorityRefusals(t *testing.T) {
++	for _, mode := range []string{"wrong-principal", "no-policy", "changed-before-pass", "changed-before-commit", "public-before-commit", "canceled"} {
++		t.Run(mode, func(t *testing.T) {
++			policy := testReviewSettlementPolicy()
++			if mode == "no-policy" {
++				policy = nil
++			}
++			s, _, profile, job, _, _ := reviewUsageFixture(t, policy)
++			target := ReviewSettlementTarget{JobID: job.ID, PrincipalID: "usage-settler", Profile: profile}
++			if mode == "wrong-principal" {
++				target.PrincipalID = "ungranted-principal"
++			}
++			path, digest := settlementRunnerFile(t, s.Root, target)
++			runner, err := NewReviewSettlementRunner(path, digest)
++			if err != nil {
++				t.Fatal(err)
++			}
++			before, err := s.readEvidenceState()
++			if err != nil {
++				t.Fatal(err)
++			}
++			change := func() {
++				if err := os.WriteFile(path, []byte("{}\n"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if mode == "changed-before-pass" {
++				change()
++			}
++			ctx, cancel := context.WithCancel(context.Background())
++			defer cancel()
++			if mode == "canceled" {
++				cancel()
++			}
++			err = runner.tick(ctx, s, func(stage string) {
++				if stage != "before-commit" {
++					return
++				}
++				if mode == "changed-before-commit" {
++					change()
++				}
++				if mode == "public-before-commit" {
++					if err := os.Chmod(path, 0644); err != nil {
++						t.Fatal(err)
++					}
++				}
++			})
++			if err == nil {
++				t.Fatal("untrusted settlement accepted")
++			}
++			after, err := s.readEvidenceState()
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("refused runtime pass changed accounting", err)
++			}
++		})
++	}
++}
++
++func TestReviewTokenSettlementRunnerRejectsWholeInvalidMap(t *testing.T) {
++	target := ReviewSettlementTarget{JobID: "job", PrincipalID: "usage-settler", Profile: EvidenceProfile{ReviewModelID: "model"}}
++	for _, mode := range []string{"duplicate-job", "empty", "too-many", "bad-job", "bad-principal", "bad-model", "multiple-calls", "wrong-pin", "symlink", "public"} {
++		t.Run(mode, func(t *testing.T) {
++			targets := []ReviewSettlementTarget{target}
++			switch mode {
++			case "duplicate-job":
++				targets = append(targets, target)
++			case "empty":
++				targets = nil
++			case "too-many":
++				targets = make([]ReviewSettlementTarget, 33)
++			case "bad-job":
++				targets[0].JobID = "../job"
++			case "bad-principal":
++				targets[0].PrincipalID = ""
++			case "bad-model":
++				targets[0].Profile.ReviewModelID = ""
++			case "multiple-calls":
++				targets[0].Profile.GenerationCalls = 2
++			}
++			path, digest := settlementRunnerFile(t, t.TempDir(), targets...)
++			switch mode {
++			case "wrong-pin":
++				digest = "wrong"
++			case "symlink":
++				if err := os.Symlink(path, path+"-link"); err != nil {
++					t.Fatal(err)
++				}
++				path += "-link"
++			case "public":
++				if err := os.Chmod(path, 0644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if runner, err := NewReviewSettlementRunner(path, digest); !errors.Is(err, ErrReviewSettlementConfig) || runner != nil {
++				t.Fatal("invalid map partially loaded", err)
++			}
++		})
++	}
++}
+diff --git a/internal/service/coordinator.go b/internal/service/coordinator.go
+index 95714474..560102ad 100644
+--- a/internal/service/coordinator.go
++++ b/internal/service/coordinator.go
+@@ -34,11 +34,14 @@ import (
+ )
+ 
+ type Coordinator struct {
+-	ReviewSourcesPath   string
+-	ReviewSourcesSHA256 string
+-	reviewSources       []reviewSource
+-	reviewSourceMu      sync.Mutex
+-	reviewSourceCursor  uint64
++	ReviewSettlementsPath   string
++	ReviewSettlementsSHA256 string
++	reviewSettlements       *lifecycle.ReviewSettlementRunner
++	ReviewSourcesPath       string
++	ReviewSourcesSHA256     string
++	reviewSources           []reviewSource
++	reviewSourceMu          sync.Mutex
++	reviewSourceCursor      uint64
+ 	// WorkLedgerStores is installed by protected runtime startup, keyed by
+ 	// organization. Socket callers cannot supply or replace store configuration.
+ 	WorkLedgerStores       map[string]*workledger.GitStore
+@@ -135,6 +138,9 @@ func (c *Coordinator) Run(ctx context.Context) (runErr error) {
+ 	if err := c.loadReviewSources(); err != nil {
+ 		return err
+ 	}
++	if err := c.loadReviewSettlements(); err != nil {
++		return err
++	}
+ 	if err := c.loadWorkLedgerStores(ctx); err != nil {
+ 		return err
+ 	}
+diff --git a/internal/service/review_settlement.go b/internal/service/review_settlement.go
+new file mode 100644
+index 00000000..ca62b135
+--- /dev/null
++++ b/internal/service/review_settlement.go
+@@ -0,0 +1,33 @@
++package service
++
++import (
++	"context"
++	"errors"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++)
++
++func (c *Coordinator) loadReviewSettlements() error {
++	if c.ReviewSettlementsPath == "" && c.ReviewSettlementsSHA256 == "" {
++		return nil
++	}
++	if c.reviewSettlements != nil {
++		return lifecycle.ErrReviewSettlementConfig
++	}
++	runner, err := lifecycle.NewReviewSettlementRunner(c.ReviewSettlementsPath, c.ReviewSettlementsSHA256)
++	if err != nil {
++		return err
++	}
++	c.reviewSettlements = runner
++	return nil
++}
++
++func (c *Coordinator) settleReviewUsage(ctx context.Context) error {
++	if c.reviewSettlements == nil {
++		return nil
++	}
++	if c.stopping.Load() || c.lifecycle == nil || c.lifecycle.Store == nil {
++		return errors.New("review.settlement_runtime_unavailable")
++	}
++	return c.reviewSettlements.Tick(ctx, c.lifecycle.Store)
++}
+diff --git a/internal/service/review_settlement_test.go b/internal/service/review_settlement_test.go
+new file mode 100644
+index 00000000..ad323a9a
+--- /dev/null
++++ b/internal/service/review_settlement_test.go
+@@ -0,0 +1,78 @@
++package service
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"os"
++	"path/filepath"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/lifecycle"
++)
++
++func TestReviewSettlementSupervisorRequiresPinnedExistingAuthority(t *testing.T) {
++	root, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Chmod(root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	store, err := lifecycle.NewStore(root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	config := lifecycle.ReviewSettlementConfig{Schema: "zeo.review-settlements/v1", Targets: []lifecycle.ReviewSettlementTarget{{JobID: "unadmitted-job", PrincipalID: "usage-settler", Profile: lifecycle.EvidenceProfile{ReviewModelID: "fixture"}}}}
++	raw, err := json.Marshal(config)
++	if err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(root, "settlements.json")
++	if err := os.WriteFile(path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	c := &Coordinator{ReviewSettlementsPath: path, ReviewSettlementsSHA256: fmt.Sprintf("%x", sha256.Sum256(raw)), lifecycle: &lifecycle.Controller{Store: store}}
++	if err := c.loadReviewSettlements(); err != nil {
++		t.Fatal(err)
++	}
++	if err := c.settleReviewUsage(context.Background()); !errors.Is(err, lifecycle.ErrEvidenceAuthority) {
++		t.Fatal("runtime map supplied missing job/grant authority", err)
++	}
++	if _, err := os.Stat(filepath.Join(store.Root, "evidence-work-state.json")); !errors.Is(err, os.ErrNotExist) {
++		t.Fatal("refused supervisor pass wrote accounting", err)
++	}
++	canceled, cancel := context.WithCancel(context.Background())
++	cancel()
++	if err := c.settleReviewUsage(canceled); !errors.Is(err, context.Canceled) {
++		t.Fatal("supervisor ignored cancellation", err)
++	}
++	c.stopping.Store(true)
++	if err := c.settleReviewUsage(context.Background()); err == nil {
++		t.Fatal("stopping runtime accepted settlement")
++	}
++	c.stopping.Store(false)
++	if err := os.WriteFile(path, []byte("{}"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	if err := c.settleReviewUsage(context.Background()); !errors.Is(err, lifecycle.ErrReviewSettlementConfig) {
++		t.Fatal("supervisor used drifted config", err)
++	}
++}
++
++func TestReviewSettlementSupervisorHasNoDefaultConfiguration(t *testing.T) {
++	c := &Coordinator{}
++	if err := c.loadReviewSettlements(); err != nil || c.reviewSettlements != nil {
++		t.Fatal("default supplied settlement authority", err)
++	}
++	if err := c.settleReviewUsage(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	for _, c := range []*Coordinator{{ReviewSettlementsPath: "/absent/config"}, {ReviewSettlementsSHA256: "missing-path"}} {
++		if err := c.loadReviewSettlements(); err == nil || c.reviewSettlements != nil {
++			t.Fatal("partial configuration enabled settlement", err)
++		}
++	}
++}
+diff --git a/internal/service/supervisor_isolation.go b/internal/service/supervisor_isolation.go
+index e9d1484d..b075e7ae 100644
+--- a/internal/service/supervisor_isolation.go
++++ b/internal/service/supervisor_isolation.go
+@@ -20,6 +20,7 @@ func (c *Coordinator) scheduleSupervisor(ctx context.Context) {
+ 	runtimeCtx := ctx
+ 	c.scheduleRecoveryScopes(ctx)
+ 	c.supervise(ctx, "review-sources", c.claimReviewSource)
++	c.supervise(ctx, "review-settlements", c.settleReviewUsage)
+ 	c.supervise(ctx, "ruling-deliveries", c.queueRulingDelivery)
+ 	c.supervise(ctx, "ruling-completions", c.finalizeRulingDelivery)
+ 	c.supervise(ctx, "ownership", func(context.Context) error { return c.renewOwnedLifecycleEndpoints(time.Now().UTC()) })

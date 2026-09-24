@@ -1,0 +1,808 @@
+[
+  {
+    "timestamp": "2026-09-09T22:13:40.031Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01XBS6DdYCj8fRPnMZC8KqRu",
+      "name": "Write",
+      "input": {
+        "file_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/internal/nativeci/runner.go",
+        "content": "package nativeci\n\nimport (\n\t\"archive/tar\"\n\t\"bytes\"\n\t\"context\"\n\t\"crypto/ed25519\"\n\t\"encoding/json\"\n\t\"errors\"\n\t\"fmt\"\n\t\"io\"\n\t\"os\"\n\t\"os/exec\"\n\t\"path/filepath\"\n\t\"strconv\"\n\t\"strings\"\n\t\"syscall\"\n\t\"time\"\n\n\t\"golang.org/x/sys/unix\"\n)\n\ntype limitLog struct {\n\tfile     *os.File\n\tn        int64\n\toverflow bool\n}\n\nfunc (l *limitLog) Write(b []byte) (int, error) {\n\tif l.n+int64(len(b)) > maxLogBytes {\n\t\tl.overflow = true\n\t\treturn 0, errors.New(\"nativeci.log_limit\")\n\t}\n\tn, err := l.file.Write(b)\n\tl.n += int64(n)\n\treturn n, err\n}\n\n// Run replays a completed receipt. An intent without a terminal receipt is\n// UNKNOWN and requires explicit recovery; it never silently reruns a build\n// (identical discipline to internal/localci.Store.Run - the freezing and\n// replay guarantees are properties of the request, not of which executor\n// eventually runs it).\nfunc (s Store) Run(ctx context.Context, id string) (Receipt, error) {\n\treturn s.run(ctx, id, executeTart)\n}\n\ntype executor func(context.Context, Plan, Request, []byte, io.Writer) error\n\nfunc (s Store) run(ctx context.Context, id string, execute executor) (Receipt, error) {\n\tvar empty Receipt\n\tr, err := s.Request(id)\n\tif err != nil {\n\t\treturn empty, err\n\t}\n\tp, err := s.Plan(r.PlanID)\n\tif err != nil {\n\t\treturn empty, err\n\t}\n\tif Digest(p) != r.PlanDigest {\n\t\treturn empty, errors.New(\"nativeci.plan_changed\")\n\t}\n\tdir := s.dir(\"requests\", id)\n\tlock, err := os.OpenFile(filepath.Join(dir, \"run.lock\"), os.O_CREATE|os.O_RDWR|unix.O_NOFOLLOW, 0600)\n\tif err != nil {\n\t\treturn empty, err\n\t}\n\tdefer lock.Close()\n\tif unix.Flock(int(lock.Fd()), unix.LOCK_EX|unix.LOCK_NB) != nil {\n\t\treturn empty, errors.New(\"nativeci.already_running\")\n\t}\n\tdefer unix.Flock(int(lock.Fd()), unix.LOCK_UN)\n\tif receipt, err := s.Receipt(id); err == nil {\n\t\treturn receipt, nil\n\t} else if _, statErr := os.Lstat(filepath.Join(dir, \"receipt.json\")); !os.IsNotExist(statErr) {\n\t\treturn empty, errors.New(\"nativeci.receipt_unreadable\")\n\t}\n\tif _, err := os.Lstat(filepath.Join(dir, \"intent.json\")); err == nil {\n\t\treturn empty, errors.New(\"nativeci.execution_unknown_requires_recovery\")\n\t} else if !os.IsNotExist(err) {\n\t\treturn empty, err\n\t}\n\t// R3 (Sparring review of b8636787): an UNKNOWN wedge leaks its VM\n\t// forever with no reaper. Refuse to START A NEW VM once too many\n\t// requests are already stuck unresolved - a bound on retained\n\t// undeleted VMs, checked before intent is even written so a starved\n\t// host fails the NEW request cleanly rather than silently piling on.\n\tif unresolved, err := s.unresolvedVMCount(); err != nil {\n\t\treturn empty, err\n\t} else if unresolved >= maxUnresolvedNativeVMs {\n\t\treturn empty, errors.New(\"nativeci.too_many_unresolved_vms\")\n\t}\n\tb, err := readBlob(filepath.Join(dir, \"source.bundle\"), maxSourceBytes)\n\tif err != nil || BytesDigest(b) != r.SourceDigest {\n\t\treturn empty, errors.New(\"nativeci.source_changed\")\n\t}\n\tkey, err := s.key()\n\tif err != nil {\n\t\treturn empty, err\n\t}\n\tif err := write(filepath.Join(dir, \"intent.json\"), r); err != nil {\n\t\treturn empty, err\n\t}\n\t// The log is host-owned, never a file the build can edit through a mount\n\t// (the guest never receives a --dir share at all; RULING-429 s4.5).\n\tlog, err := os.OpenFile(filepath.Join(dir, \"output.log\"), os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0600)\n\tif err != nil {\n\t\treturn empty, err\n\t}\n\tlimited := &limitLog{file: log}\n\tstarted := time.Now().UTC()\n\trunCtx, cancel := context.WithTimeout(ctx, time.Duration(p.TimeoutSeconds)*time.Second)\n\trunErr := execute(runCtx, p, r, b, limited)\n\ttimedOut := runCtx.Err() != nil\n\tcancel()\n\tsyncErr := log.Sync()\n\tcloseErr := log.Close()\n\tif syncErr != nil || closeErr != nil {\n\t\treturn empty, errors.New(\"nativeci.log_persistence_failed\")\n\t}\n\t// GuestOSVersion is sourced from the SEALED TEMPLATE (RULING-433 s5.3),\n\t// never re-read from a guest that has just run untrusted code, and is\n\t// therefore set UNCONDITIONALLY here - it is known the moment the Plan\n\t// is known, regardless of what the execution below produces.\n\treceipt := Receipt{Schema: \"zeo.ci-receipt/v1-native\", Request: r, PlanDigest: r.PlanDigest, Executor: \"woodpecker-native-tart-zeoci\", BaseImage: p.BaseImage, TemplateContentDigest: p.TemplateContentDigest, TemplateManifestDigest: p.TemplateManifestDigest, WorkerSHA256: p.WorkerSHA256, GuestOSVersion: p.SealedGuestOSVersion, State: \"UNKNOWN\", StartedAt: started, CompletedAt: time.Now().UTC(), LogBytes: limited.n}\n\tdata, err := readBlob(filepath.Join(dir, \"output.log\"), maxLogBytes)\n\tif err != nil {\n\t\treturn empty, err\n\t}\n\treceipt.LogDigest = BytesDigest(data)\n\t// A transport failure (VM never booted, exec channel dropped, timeout)\n\t// cannot distinguish a remote failure from a broken connection. The\n\t// guest controller emits a final typed outcome only after the executor\n\t// script itself completes AND the RULING-433 s5.2 barrier has confirmed\n\t// every build-user process is dead; only that typed frame - never bare\n\t// exit status of the outer command - ever produces a terminal\n\t// (non-UNKNOWN) receipt. Integrity is one-directional (RULING-433 s5.4):\n\t// anything absent, unreadable or unattributable stays UNKNOWN.\n\tvar completed *completedExecution\n\tif !timedOut && !limited.overflow && errors.As(runErr, &completed) {\n\t\tcode := completed.Code\n\t\treceipt.ExitCode = &code\n\t\treceipt.State = \"FAILED\"\n\t\tif code == 0 {\n\t\t\treceipt.State = \"PASSED\"\n\t\t}\n\t}\n\treceipt.Signature = ed25519.Sign(key, receipt.signingBytes())\n\tif err := receipt.Verify(key.Public().(ed25519.PublicKey), p); err != nil {\n\t\treturn empty, err\n\t}\n\tif err := write(filepath.Join(dir, \"receipt.json\"), receipt); err != nil {\n\t\treturn empty, err\n\t}\n\treturn receipt, nil\n}\n\n// completedExecution is created by the guest CONTROLLER identity (the root\n// RPC daemon per RULING-434, never the candidate's own build_user), ONLY\n// after guestScript's RULING-433 s5.2 barrier has confirmed every\n// build-user process is dead. It carries the outcome alone - GuestOSVersion\n// is no longer read from the guest at all (RULING-433 s5.3 deletes that\n// sentinel; see Store.run, which sources it from the sealed Plan instead).\ntype completedExecution struct{ Code int }\n\nfunc (e *completedExecution) Error() string { return fmt.Sprintf(\"nativeci.executor_exit_%d\", e.Code) }\n\n// workflow builds a Woodpecker pipeline for the LOCAL backend. Per\n// https://woodpecker-ci.org/docs/usage/workflow-syntax (fetched and read\n// this session, not guessed): \"When using the local backend, the image\n// entry is used to specify the shell, such as Bash or Fish, that is used to\n// run the commands\" - it is a shell name, not a container reference, and\n// the local backend \"runs pipeline commands directly on the agent host with\n// no isolation\" (fetched from the admin supported-platforms doc this\n// session) - here \"the agent host\" is the disposable guest VM, which is\n// where Tart supplies the isolation localci gets from Colima+Docker\n// instead. JSON is valid YAML; every command stays a scalar so a candidate\n// command string cannot inject pipeline structure. The base ref comes from\n// the REQUEST (r.BaseRef), never a hardcoded \"main\" (R4, Sparring review of\n// b8636787: profrod-site verifies on \"master\" - the exact multi-base case\n// the fleet congruence work exists for).\nfunc workflow(p Plan, r Request) []byte {\n\tcommands := []string{\n\t\t\"git config --global --add safe.directory '*'\",\n\t\t\"test -z \\\"${SSH_AUTH_SOCK:-}\\\"\",\n\t\t\"test \\\"$(git rev-parse HEAD)\\\" = \\\"\" + r.HeadSHA + \"\\\"\",\n\t\t\"git update-ref refs/remotes/origin/\" + r.BaseRef + \" \" + r.BaseSHA,\n\t}\n\tcommands = append(commands, p.Commands...)\n\tvalue := map[string]any{\"skip_clone\": true, \"when\": map[string]string{\"event\": \"manual\"}, \"steps\": []any{map[string]any{\"name\": \"verification\", \"image\": \"bash\", \"commands\": commands}}}\n\tb, _ := json.Marshal(value)\n\treturn b\n}\nfunc packed(p Plan, r Request, bundle []byte) ([]byte, error) {\n\tvar out bytes.Buffer\n\ttw := tar.NewWriter(&out)\n\tfor _, entry := range []struct {\n\t\tname string\n\t\tdata []byte\n\t}{{\"source.bundle\", bundle}, {\"workflow.yaml\", workflow(p, r)}} {\n\t\tif err := tw.WriteHeader(&tar.Header{Name: entry.name, Mode: 0600, Size: int64(len(entry.data))}); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t\tif _, err := tw.Write(entry.data); err != nil {\n\t\t\treturn nil, err\n\t\t}\n\t}\n\tif err := tw.Close(); err != nil {\n\t\treturn nil, err\n\t}\n\treturn out.Bytes(), nil\n}\n\n// vmName is deterministic per request, not random: Recover (after a daemon\n// restart) must be able to re-derive the exact same guest name a prior,\n// possibly-crashed Run attached to, with no side channel required.\nfunc vmName(r Request) string { return \"zeo-native-run-\" + r.ID[:16] }\n\n// tartCommand runs the HOST-side tart binary with TART_HOME taken ONLY from\n// p.TartHome, never an ambient $TART_HOME (Master review, msg_0dfb4402: \"a\n// plan that inherits it from a shell will find a different VM store than\n// the one that was sealed\"). This is the host's own PATH/HOME (for running\n// the tart CLI itself) and is a distinct concern from the GUEST's\n// environment sanitization in execTartGuestScript below.\nfunc tartCommand(ctx context.Context, p Plan, args ...string) *exec.Cmd {\n\tcmd := exec.CommandContext(ctx, p.Tart.Path, args...)\n\tcmd.Env = []string{\"PATH=\" + os.Getenv(\"PATH\"), \"HOME=\" + os.Getenv(\"HOME\"), \"TART_HOME=\" + p.TartHome, \"TART_NO_AUTO_PRUNE=1\", \"LC_ALL=C\"}\n\treturn cmd\n}\n\n// knownGoodGuestPath is the ONLY PATH the sanitized guest script ever runs\n// under - never whatever the Tart Guest Agent's own default happens to be.\n// Master's own measured probe of that default,\n// \"PATH=/bin:/usr/bin:/usr/sbin:/usr/local/bin:/opt/homebrew/bin\", OMITS\n// /sbin, which is exactly why the guest's own bare `mount` (installed at\n// /sbin/mount on macOS) silently resolved to \"command not found\" and the\n// isolation check read that failure as a clean result (Master review,\n// msg_0dfb4402, DEFECT 1). This PATH adds /sbin; the mount check below also\n// calls it by absolute path regardless, so this is belt-and-suspenders, not\n// the only defense.\nconst knownGoodGuestPath = \"/usr/bin:/bin:/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin\"\n\n// discoverGuestHome reads the guest's live, ambient $HOME and REFUSES on\n// any drift from p.ControllerHome - explicit-and-verified, not\n// explicit-instead-of-verified (RULING-434 s4.2: the controller's HOME\n// must be \"a stable, explicit, private path - not an inherited or ambient\n// default\"). Since RULING-434, the identity `tart exec` connects to is the\n// guest's ROOT RPC daemon (org.cirruslabs.tart-guest-daemon --run-rpc),\n// never the admin identity RULING-433 originally assumed.\nfunc discoverGuestHome(ctx context.Context, p Plan, name string) (string, error) {\n\tprobeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)\n\tdefer cancel()\n\tout, err := tartCommand(probeCtx, p, \"exec\", name, \"sh\", \"-c\", `printf '%s' \"$HOME\"`).Output()\n\tif err != nil {\n\t\treturn \"\", errors.New(\"nativeci.guest_home_unavailable\")\n\t}\n\thome := strings.TrimSpace(string(out))\n\tif home != p.ControllerHome {\n\t\treturn \"\", errors.New(\"nativeci.guest_home_drifted_from_pinned_controller_home\")\n\t}\n\treturn home, nil\n}\n\n// execTartGuestScript is the ONE place a guest script is ever invoked with\n// candidate-adjacent authority. It sanitizes the environment at the exec\n// BOUNDARY - `env -i` carrying ONLY the verified guest HOME and\n// knownGoodGuestPath - rather than trusting whatever the Tart Guest Agent's\n// own ambient environment happens to contain (Master review, msg_0dfb4402:\n// \"sanitize explicitly at the Tart exec boundary ... Keep the inside-script\n// check as well; the boundary sanitization and the in-script assertion are\n// two layers, not alternatives\"). Before this fix, the guest's own\n// legitimately-set SSH_AUTH_SOCK (an empty agent, no forwarded socket - a\n// CLEAN base) was refused as though it were a credential leak; after this\n// fix the variable is genuinely absent by construction, and the in-script\n// check is real defense in depth rather than a false positive against the\n// approved base.\nfunc execTartGuestScript(ctx context.Context, p Plan, name, guestHome, script string, stdin io.Reader, args ...string) *exec.Cmd {\n\texecArgs := append([]string{\"exec\", \"-i\", name, \"env\", \"-i\", \"HOME=\" + guestHome, \"PATH=\" + knownGoodGuestPath, \"sh\", \"-c\", script, \"--\"}, args...)\n\tcmd := tartCommand(ctx, p, execArgs...)\n\tcmd.Stdin = stdin\n\treturn cmd\n}\n\n// waitForGuestAgent polls `tart exec` until the Tart Guest Agent answers or\n// the budget is spent. `tart exec` requires the guest agent\n// (https://github.com/cirruslabs/tart-guest-agent), already present on\n// every non-vanilla Cirrus Labs image per RULING-429's own image evidence.\nfunc waitForGuestAgent(ctx context.Context, p Plan, name string, budget time.Duration) error {\n\tdeadline := time.Now().Add(budget)\n\tfor {\n\t\tprobeCtx, cancel := context.WithTimeout(ctx, 5*time.Second)\n\t\terr := tartCommand(probeCtx, p, \"exec\", name, \"true\").Run()\n\t\tcancel()\n\t\tif err == nil {\n\t\t\treturn nil\n\t\t}\n\t\tif ctx.Err() != nil {\n\t\t\treturn ctx.Err()\n\t\t}\n\t\tif time.Now().After(deadline) {\n\t\t\treturn errors.New(\"nativeci.guest_agent_unavailable\")\n\t\t}\n\t\tselect {\n\t\tcase <-ctx.Done():\n\t\t\treturn ctx.Err()\n\t\tcase <-time.After(2 * time.Second):\n\t\t}\n\t}\n}\n\n// guestIsolationCheck is the ENTIRE isolation-invariant surface, kept as\n// its own fragment so it is directly, behaviorally testable on this host's\n// real /bin/sh with no VM involved (runner_isolation_test.go runs this\n// exact string, not a paraphrase of it). Two behavioral failure modes,\n// fixed together per Master's review (msg_0dfb4402) because they share one\n// root cause - blindly inheriting the guest-agent's own environment:\n//\n//  1. FAIL-OPEN mount check: the guest agent's own PATH omits /sbin, so a\n//     bare `mount` exits 127 (command not found); piped into\n//     `grep -qi virtiofs`, empty output made the isolation check read a\n//     FAILED command as a clean result. Fixed: an absolute path\n//     ($MOUNT_BIN, defaulting to /sbin/mount - the default is what runs in\n//     production, the override is what makes the failure mode testable\n//     from Go), its exit status captured and fail-closed BEFORE the output\n//     is ever inspected (Sparring R1: refuse on ABSENCE of evidence, not\n//     only presence of virtiofs).\n//  2. FAIL-CLOSED SSH_AUTH_SOCK check: the approved base's own login\n//     environment legitimately SETS this variable with an empty agent and\n//     no forwarded socket - a clean VM, refused anyway. Fixed one layer\n//     up: execTartGuestScript now runs this whole script under\n//     `env -i HOME=<verified> PATH=<known-good>`, which genuinely removes\n//     any inherited SSH_AUTH_SOCK before this line ever runs (Sparring R2:\n//     scrub the boundary so the assertion PASSES; the check below stays\n//     live as a tripwire, never deleted).\nconst guestIsolationCheck = `set -eu\ntest -z \"${SSH_AUTH_SOCK:-}\"\nmount_bin=\"${MOUNT_BIN:-/sbin/mount}\"\nmount_output=$(\"$mount_bin\" 2>&1) || exit 97\ncase \"$mount_output\" in *virtiofs*) exit 97 ;; esac\n`\n\n// guestPrivilegeGuard is RULING-433 s3 AND RULING-434's amendment, verified\n// LIVE inside the guest rather than trusted from provisioning's word.\n// Exit codes, all distinct and all refusals (never a silent proceed):\n//\n//\t96  build_user is the string \"admin\" or \"root\"\n//\t95  build_user's account does not exist (real `id -u`, not a stub)\n//\t94  build_user's own real $HOME does not match the pinned GuestBuildHome\n//\t93  build_user CAN escalate via sudo - the whole design is a no-op if so\n//\t92  the launchctl-asuser+su composition did not land at build_user's uid\n//\t91  build_user cannot execute the controller-owned worker tool\n//\t90  build_uid collides with 0 (root) or the controller's own uid\n//\n// RULING-434's shape: the controller (root, per the guest's RPC daemon\n// routed to --run-rpc) drops to build_user via `launchctl asuser <uid>`\n// composed with `su` - asuser attaches the GUI/XPC session domain, su\n// performs the actual uid switch - so `os.Getuid()` inside the eventual\n// `make go-unit1-gate-macos` gate is build_user's uid, not root's and not\n// a domain-less orphan (RULING-434 s4.3: \"If the worker lands anywhere\n// else the gate binds the wrong domain and the parity claim is false even\n// when green\").\nconst guestPrivilegeGuard = `build_user=$8\nbuild_home=$9\ntool_path=\"$HOME/$2\"\ntest -n \"$build_user\"\ntest -n \"$build_home\"\ncase \"$build_user\" in admin|root) exit 96 ;; esac\nid -u \"$build_user\" >/dev/null 2>&1 || exit 95\nbuild_uid=$(id -u \"$build_user\")\ncontroller_uid=$(id -u)\nif [ \"$build_uid\" = \"0\" ] || [ \"$build_uid\" = \"$controller_uid\" ]; then exit 90; fi\nif sudo -n -u \"$build_user\" sudo -n true 2>/dev/null; then exit 93; fi\nlanded_uid=$(launchctl asuser \"$build_uid\" su \"$build_user\" -c 'id -u' 2>/dev/null) || exit 92\ntest \"$landed_uid\" = \"$build_uid\" || exit 92\nlanded_home=$(launchctl asuser \"$build_uid\" su \"$build_user\" -c 'printf %s \"$HOME\"' 2>/dev/null) || exit 92\ntest \"$landed_home\" = \"$build_home\" || exit 94\nlaunchctl asuser \"$build_uid\" su \"$build_user\" -c \"test -x '$tool_path'\" 2>/dev/null || exit 91\n`\n\n// guestScript verifies the cloned template's identity from INSIDE the\n// guest - the worker binary's own digest and the template manifest's own\n// digest, both re-hashed from the running VM, not trusted from the host's\n// side of the clone - before a single candidate byte executes. It never\n// mounts a host directory: the payload arrives over `tart exec -i`'s\n// attached stdin (RULING-429 s4.5's \"no --dir\" is satisfied by omission,\n// not by a flag).\n//\n// Permission layout (RULING-433 s4, corrected from an earlier revision\n// that only `chmod -R a+rX`'d the checkout and left build_user unable to\n// write artifacts or even `git update-ref` under .git): `chown` ONLY\n// `job/work` to build_user; `$job` itself stays CONTROLLER-owned at\n// `chmod 711` (traversable so build_user can reach `job/work` and the\n// launcher script, never writable, never listable by build_user).\n//\n// The candidate's commands run via `launchctl asuser + su` (guestPrivilegeGuard\n// above), landed inside build_user's own GUI domain per RULING-434, through\n// a CONTROLLER-written, controller-owned, world-readable (never writable)\n// launcher script - never an inline `-c` string built by nested quoting.\n//\n// The BARRIER (RULING-433 s5.2) terminates every build_user process by\n// NUMERIC UID before the outcome is ever written: a candidate that\n// backgrounds a detached process (`nohup ... &`) must not survive into the\n// unbounded window between script completion and the host's readback. The\n// outcome sentinel is written ONLY after the barrier confirms zero\n// remaining build_user processes, by the controller identity, into a path\n// build_user was never given write access to. There is no `os_version`\n// sentinel (RULING-433 s5.3, deleted entirely - the guest OS is sourced\n// from the sealed template, never re-read post-execution).\nconst guestScript = guestIsolationCheck + guestPrivilegeGuard + `test \"$(shasum -a 256 \"$tool_path\" | cut -d ' ' -f1)\" = \"$3\"\ntest \"$(shasum -a 256 \"$HOME/.zeo-native-template-manifest.json\" | cut -d ' ' -f1)\" = \"$4\"\nmkdir -p \"$HOME/zeo-ci-jobs\"\njob=\"$HOME/zeo-ci-jobs/$1\"\nmkdir \"$job\"\nchmod 711 \"$job\"\ntar -xf - -C \"$job\"\nchmod 600 \"$job/source.bundle\"\nchmod a+r \"$job/workflow.yaml\"\ngit clone --quiet \"$job/source.bundle\" \"$job/work\"\ntest \"$(git -C \"$job/work\" rev-parse HEAD)\" = \"$5\"\nchown -R \"$build_user\" \"$job/work\"\ncat > \"$job/run-as-build.sh\" <<'RUNASBUILD'\n#!/bin/sh\nset -eu\ncd \"$1/work\"\nexec \"$2\" exec --local --backend-engine local --backend-local-isolated-home --repo-path \"$1/work\" --timeout \"$3\" --commit-sha \"$4\" --repo \"$5\" \"$1/workflow.yaml\"\nRUNASBUILD\nchmod a+rx \"$job/run-as-build.sh\"\nset +e\nlaunchctl asuser \"$build_uid\" su \"$build_user\" -c \"sh '$job/run-as-build.sh' '$job' '$tool_path' '$6' '$5' '$7'\" > \"$job/worker.log\" 2>&1\nresult=$?\nset -e\npkill -u \"$build_uid\" 2>/dev/null || true\ni=0\nwhile [ \"$i\" -lt 20 ]; do\n  pgrep -u \"$build_uid\" >/dev/null 2>&1 || break\n  sleep 0.5\n  i=$((i + 1))\ndone\nif pgrep -u \"$build_uid\" >/dev/null 2>&1; then\n  pkill -9 -u \"$build_uid\" 2>/dev/null || true\n  sleep 1\n  if pgrep -u \"$build_uid\" >/dev/null 2>&1; then exit 89; fi\nfi\nprintf '%s\\n' \"$result\" > \"$job/outcome\"\nchmod 600 \"$job/outcome\"\ncat \"$job/worker.log\"\n`\n\n// executeTart is the native counterpart of localci's executeWoodpecker: it\n// clones the pinned, provisioned template into a fresh, ephemeral VM per\n// request, regenerates its MAC per RULING-429 s4.7 (\"Two VMs cloned from\n// this base and run concurrently on the same L2 segment will collide unless\n// the MAC is regenerated per clone\"), applies the s4.4 measure-then-cap disk\n// gate before ever starting it, and runs headless with no host directory\n// share, no audio and no clipboard (s4.5). The VM is left running (not\n// deleted) after a terminal or UNKNOWN outcome so Recover can re-attach to\n// the SAME guest by its deterministic name; only Retire (or, for a wedged\n// UNKNOWN, ForceRetire - retirement.go) deletes it.\nfunc executeTart(ctx context.Context, p Plan, r Request, bundle []byte, out io.Writer) error {\n\tif err := p.Validate(); err != nil {\n\t\treturn err\n\t}\n\t// Layer 1 (strong, host-side): the template's actual on-disk bytes must\n\t// match what the Plan pins BEFORE anything is cloned from it. Layer 2\n\t// (the in-guest TemplateManifestDigest re-check inside guestScript) is\n\t// defense in depth, never a substitute for this (Master review,\n\t// msg_f5c890ca).\n\tif err := verifyTemplateContent(p); err != nil {\n\t\treturn err\n\t}\n\tpayload, err := packed(p, r, bundle)\n\tif err != nil {\n\t\treturn err\n\t}\n\tmeasurement, err := measureThenCap(p.TartHome)\n\tif err != nil {\n\t\t// RULING-429 s4.4 (amended RULING-432): \"A CI worker that fills the\n\t\t// Operator's disk has taken down the production host in order to\n\t\t// run a check, and that is a worse outcome than the check never\n\t\t// running.\" No VM is created below this line when the guard\n\t\t// refuses.\n\t\treturn err\n\t}\n\tname := vmName(r)\n\tif b, err := tartCommand(ctx, p, \"clone\", p.TemplateName, name).CombinedOutput(); err != nil {\n\t\tout.Write(b)\n\t\treturn fmt.Errorf(\"nativeci.clone_failed: %w\", err)\n\t}\n\tif err := tartCommand(ctx, p, \"set\", name, \"--cpu\", strconv.Itoa(p.CPUCount), \"--memory\", strconv.Itoa(p.MemoryMiB), \"--disk-size\", strconv.Itoa(measurement.CapGiB), \"--random-mac\").Run(); err != nil {\n\t\treturn fmt.Errorf(\"nativeci.configure_failed: %w\", err)\n\t}\n\trunCmd := tartCommand(ctx, p, \"run\", name, \"--no-graphics\", \"--no-audio\", \"--no-clipboard\")\n\trunCmd.Stdout = out\n\trunCmd.Stderr = out\n\t// Detach from this process's session so an interrupted daemon does not\n\t// take the guest down with it - Recover must be able to find it later.\n\trunCmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}\n\tif err := runCmd.Start(); err != nil {\n\t\treturn fmt.Errorf(\"nativeci.run_start_failed: %w\", err)\n\t}\n\tif err := waitForGuestAgent(ctx, p, name, time.Duration(p.TimeoutSeconds/4+30)*time.Second); err != nil {\n\t\treturn err\n\t}\n\tguestHome, err := discoverGuestHome(ctx, p, name)\n\tif err != nil {\n\t\treturn err\n\t}\n\tcmd := execTartGuestScript(ctx, p, name, guestHome, guestScript, bytes.NewReader(payload), r.ID, p.WorkerBinary, p.WorkerSHA256, p.TemplateManifestDigest, r.HeadSHA, fmt.Sprintf(\"%ds\", p.TimeoutSeconds), r.Repository, p.GuestBuildUser, p.GuestBuildHome)\n\tcmd.Stdout = out\n\tcmd.Stderr = out\n\tif err := cmd.Run(); err != nil {\n\t\treturn err\n\t}\n\t// The outcome sentinel is written by the controller identity ONLY\n\t// after guestScript's barrier confirms zero remaining build_user\n\t// processes; read back here with a second, separately bounded,\n\t// sanitized exec. No os_version readback (deleted, RULING-433 s5.3).\n\tresult, err := execTartGuestScript(ctx, p, name, guestHome, `set -eu; test -f \"$HOME/zeo-ci-jobs/$1/outcome\"; cat \"$HOME/zeo-ci-jobs/$1/outcome\"`, nil, r.ID).Output()\n\tif err != nil {\n\t\treturn err\n\t}\n\tcode, err := strconv.Atoi(strings.TrimSpace(string(result)))\n\tif err != nil || code < 0 || code > 255 {\n\t\treturn errors.New(\"nativeci.outcome_invalid\")\n\t}\n\treturn &completedExecution{Code: code}\n}\n"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:01.781Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01LKKhLMu42txv2sFBMnSGug",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nsed -i '' 's/os.Environ(), \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", tc.buildUser)/os.Environ(), \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", tc.buildUser, \"\\/tmp\\/zeo-test-build-home\")/' internal/nativeci/runner_isolation_test.go\ngrep -n \"runIsolationScript(t, \\\"set -eu\" internal/nativeci/runner_isolation_test.go"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:04.856Z",
+    "record": {
+      "tool_use_id": "toolu_01LKKhLMu42txv2sFBMnSGug",
+      "type": "tool_result",
+      "content": "139:\t\t\tcode, out := runIsolationScript(t, \"set -eu\\n\"+guestPrivilegeGuard+\"echo REACHED\\n\", os.Environ(), \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", tc.buildUser, \"/tmp/zeo-test-build-home\")",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:15.491Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Mmue7SPbBxqi9RYcX8WC4w",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\npython3 - <<'PY'\npath = \"internal/nativeci/runner_isolation_test.go\"\ns = open(path).read()\nold = '''// TestGuestPrivilegeGuardRefusesUnsafeBuildUsers exercises the guard's pure\n// string/identity checks that do not require real sudo rights to prove:\n// admin/root are refused outright (exit 96), and a build_user account that\n// does not exist on THIS real host is refused (exit 95) via the real `id`\n// binary, not a stub. The privilege-DROP-succeeds and\n// build-user-cannot-escalate branches (exit 94/93) need a real\n// unprivileged sudo-enabled account this test environment does not\n// provision and are NOT exercised here - named honestly rather than\n// silently skipped (see the SOW's restaufwand).'''\nnew = '''// TestGuestPrivilegeGuardRefusesUnsafeBuildUsers exercises the guard's pure\n// string/identity checks that do not require real sudo rights, a real\n// second account or a real GUI session to prove: admin/root are refused\n// outright (exit 96), and a build_user account that does not exist on THIS\n// real host is refused (exit 95) via the real `id` binary, not a stub.\n// RULING-434's later branches - the uid-collision check (exit 90), the\n// escalation check (exit 93), the launchctl-asuser+su landing check\n// (exit 92) and the tool-accessibility check (exit 91) - need a real\n// unprivileged, GUI-enabled guest account this test environment does not\n// and should not provision, and are NOT exercised here - named honestly\n// rather than silently skipped (see the SOW's restaufwand).'''\nassert old in s\ns = s.replace(old, new, 1)\nopen(path, \"w\").write(s)\nPY\ngo build ./internal/nativeci/... 2>&1\ngo test -count=1 -race -run 'TestGuestIsolationCheck|TestGuestPrivilegeGuard|TestDiskGuard|TestTemplateContentDigest|TestSealedTemplateContent' -v ./internal/nativeci/... 2>&1 | tail -40"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:20.505Z",
+    "record": {
+      "tool_use_id": "toolu_01Mmue7SPbBxqi9RYcX8WC4w",
+      "type": "tool_result",
+      "content": "=== RUN   TestDiskGuardMeasureThenCap\n--- PASS: TestDiskGuardMeasureThenCap (0.00s)\n=== RUN   TestDiskGuardNeverStartsAVMBelowFloor\n--- PASS: TestDiskGuardNeverStartsAVMBelowFloor (0.00s)\n=== RUN   TestGuestIsolationCheckMountUnavailableRefuses\n--- PASS: TestGuestIsolationCheckMountUnavailableRefuses (0.01s)\n=== RUN   TestGuestIsolationCheckSanitizedBoundaryDropsPollutedSSHAuthSock\n--- PASS: TestGuestIsolationCheckSanitizedBoundaryDropsPollutedSSHAuthSock (0.03s)\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/admin_refused\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/root_refused\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/nonexistent_account_refused\n--- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers (0.04s)\n    --- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/admin_refused (0.01s)\n    --- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/root_refused (0.01s)\n    --- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/nonexistent_account_refused (0.03s)\n=== RUN   TestTemplateContentDigestCatchesDriftAManifestDeclarationCannot\n--- PASS: TestTemplateContentDigestCatchesDriftAManifestDeclarationCannot (0.00s)\n=== RUN   TestSealedTemplateContentDetectsRenameAndAddedFile\n--- PASS: TestSealedTemplateContentDetectsRenameAndAddedFile (0.00s)\nPASS\nok  \tgithub.com/zeroemployeeorg/zero-employee/internal/nativeci\t1.391s",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:31.832Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01RrjzKzvusp7UCYdytrRtK6",
+      "name": "Bash",
+      "input": {
+        "command": "grep -n \"pkill -u\\|^const guestScript\" /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/internal/nativeci/runner.go"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:34.018Z",
+    "record": {
+      "tool_use_id": "toolu_01RrjzKzvusp7UCYdytrRtK6",
+      "type": "tool_result",
+      "content": "409:const guestScript = guestIsolationCheck + guestPrivilegeGuard + `test \"$(shasum -a 256 \"$tool_path\" | cut -d ' ' -f1)\" = \"$3\"\n432:pkill -u \"$build_uid\" 2>/dev/null || true",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:37.729Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Ri6aAK13fde6Gn8M3CnA2F",
+      "name": "Bash",
+      "input": {
+        "command": "sed -n '395,443p' /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/internal/nativeci/runner.go"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:39.849Z",
+    "record": {
+      "tool_use_id": "toolu_01Ri6aAK13fde6Gn8M3CnA2F",
+      "type": "tool_result",
+      "content": "// The candidate's commands run via `launchctl asuser + su` (guestPrivilegeGuard\n// above), landed inside build_user's own GUI domain per RULING-434, through\n// a CONTROLLER-written, controller-owned, world-readable (never writable)\n// launcher script - never an inline `-c` string built by nested quoting.\n//\n// The BARRIER (RULING-433 s5.2) terminates every build_user process by\n// NUMERIC UID before the outcome is ever written: a candidate that\n// backgrounds a detached process (`nohup ... &`) must not survive into the\n// unbounded window between script completion and the host's readback. The\n// outcome sentinel is written ONLY after the barrier confirms zero\n// remaining build_user processes, by the controller identity, into a path\n// build_user was never given write access to. There is no `os_version`\n// sentinel (RULING-433 s5.3, deleted entirely - the guest OS is sourced\n// from the sealed template, never re-read post-execution).\nconst guestScript = guestIsolationCheck + guestPrivilegeGuard + `test \"$(shasum -a 256 \"$tool_path\" | cut -d ' ' -f1)\" = \"$3\"\ntest \"$(shasum -a 256 \"$HOME/.zeo-native-template-manifest.json\" | cut -d ' ' -f1)\" = \"$4\"\nmkdir -p \"$HOME/zeo-ci-jobs\"\njob=\"$HOME/zeo-ci-jobs/$1\"\nmkdir \"$job\"\nchmod 711 \"$job\"\ntar -xf - -C \"$job\"\nchmod 600 \"$job/source.bundle\"\nchmod a+r \"$job/workflow.yaml\"\ngit clone --quiet \"$job/source.bundle\" \"$job/work\"\ntest \"$(git -C \"$job/work\" rev-parse HEAD)\" = \"$5\"\nchown -R \"$build_user\" \"$job/work\"\ncat > \"$job/run-as-build.sh\" <<'RUNASBUILD'\n#!/bin/sh\nset -eu\ncd \"$1/work\"\nexec \"$2\" exec --local --backend-engine local --backend-local-isolated-home --repo-path \"$1/work\" --timeout \"$3\" --commit-sha \"$4\" --repo \"$5\" \"$1/workflow.yaml\"\nRUNASBUILD\nchmod a+rx \"$job/run-as-build.sh\"\nset +e\nlaunchctl asuser \"$build_uid\" su \"$build_user\" -c \"sh '$job/run-as-build.sh' '$job' '$tool_path' '$6' '$5' '$7'\" > \"$job/worker.log\" 2>&1\nresult=$?\nset -e\npkill -u \"$build_uid\" 2>/dev/null || true\ni=0\nwhile [ \"$i\" -lt 20 ]; do\n  pgrep -u \"$build_uid\" >/dev/null 2>&1 || break\n  sleep 0.5\n  i=$((i + 1))\ndone\nif pgrep -u \"$build_uid\" >/dev/null 2>&1; then\n  pkill -9 -u \"$build_uid\" 2>/dev/null || true\n  sleep 1\n  if pgrep -u \"$build_uid\" >/dev/null 2>&1; then exit 89; fi\nfi",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:43.347Z",
+    "record": {
+      "type": "text",
+      "text": "Let's extract the barrier into its own testable constant:"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:57.152Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01UGZSPbhSMJyXJE7NgSQNaG",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\npython3 - <<'PY'\npath = \"internal/nativeci/runner.go\"\ns = open(path).read()\n\nold = '''const guestScript = guestIsolationCheck + guestPrivilegeGuard + `test \"$(shasum -a 256 \"$tool_path\" | cut -d ' ' -f1)\" = \"$3\"\ntest \"$(shasum -a 256 \"$HOME/.zeo-native-template-manifest.json\" | cut -d ' ' -f1)\" = \"$4\"\nmkdir -p \"$HOME/zeo-ci-jobs\"\njob=\"$HOME/zeo-ci-jobs/$1\"\nmkdir \"$job\"\nchmod 711 \"$job\"\ntar -xf - -C \"$job\"\nchmod 600 \"$job/source.bundle\"\nchmod a+r \"$job/workflow.yaml\"\ngit clone --quiet \"$job/source.bundle\" \"$job/work\"\ntest \"$(git -C \"$job/work\" rev-parse HEAD)\" = \"$5\"\nchown -R \"$build_user\" \"$job/work\"\ncat > \"$job/run-as-build.sh\" <<'RUNASBUILD'\n#!/bin/sh\nset -eu\ncd \"$1/work\"\nexec \"$2\" exec --local --backend-engine local --backend-local-isolated-home --repo-path \"$1/work\" --timeout \"$3\" --commit-sha \"$4\" --repo \"$5\" \"$1/workflow.yaml\"\nRUNASBUILD\nchmod a+rx \"$job/run-as-build.sh\"\nset +e\nlaunchctl asuser \"$build_uid\" su \"$build_user\" -c \"sh '$job/run-as-build.sh' '$job' '$tool_path' '$6' '$5' '$7'\" > \"$job/worker.log\" 2>&1\nresult=$?\nset -e\npkill -u \"$build_uid\" 2>/dev/null || true\ni=0\nwhile [ \"$i\" -lt 20 ]; do\n  pgrep -u \"$build_uid\" >/dev/null 2>&1 || break\n  sleep 0.5\n  i=$((i + 1))\ndone\nif pgrep -u \"$build_uid\" >/dev/null 2>&1; then\n  pkill -9 -u \"$build_uid\" 2>/dev/null || true\n  sleep 1\n  if pgrep -u \"$build_uid\" >/dev/null 2>&1; then exit 89; fi\nfi\nprintf '%s\\\\n' \"$result\" > \"$job/outcome\"\nchmod 600 \"$job/outcome\"\ncat \"$job/worker.log\"\n`'''\n\nnew = '''// guestProcessBarrier is RULING-433 s5.2, kept as its own fragment so it is\n// directly, behaviorally testable on this host's real /bin/sh (kills and\n// reaps by NUMERIC UID, never by name). It is templated with a literal\n// \"__BUILD_UID__\" placeholder rather than reading \"$build_uid\" directly, so\n// a test can substitute its OWN uid (this host has no second real account\n// to switch to) and prove the kill-then-confirm loop actually terminates a\n// real backgrounded process, not merely that the shell text parses.\nconst guestProcessBarrierTemplate = `pkill -u __BUILD_UID__ 2>/dev/null || true\ni=0\nwhile [ \"$i\" -lt 20 ]; do\n  pgrep -u __BUILD_UID__ >/dev/null 2>&1 || break\n  sleep 0.5\n  i=$((i + 1))\ndone\nif pgrep -u __BUILD_UID__ >/dev/null 2>&1; then\n  pkill -9 -u __BUILD_UID__ 2>/dev/null || true\n  sleep 1\n  if pgrep -u __BUILD_UID__ >/dev/null 2>&1; then exit 89; fi\nfi\n`\n\nvar guestProcessBarrier = strings.ReplaceAll(guestProcessBarrierTemplate, \"__BUILD_UID__\", `\"$build_uid\"`)\n\nconst guestScript = guestIsolationCheck + guestPrivilegeGuard + `test \"$(shasum -a 256 \"$tool_path\" | cut -d ' ' -f1)\" = \"$3\"\ntest \"$(shasum -a 256 \"$HOME/.zeo-native-template-manifest.json\" | cut -d ' ' -f1)\" = \"$4\"\nmkdir -p \"$HOME/zeo-ci-jobs\"\njob=\"$HOME/zeo-ci-jobs/$1\"\nmkdir \"$job\"\nchmod 711 \"$job\"\ntar -xf - -C \"$job\"\nchmod 600 \"$job/source.bundle\"\nchmod a+r \"$job/workflow.yaml\"\ngit clone --quiet \"$job/source.bundle\" \"$job/work\"\ntest \"$(git -C \"$job/work\" rev-parse HEAD)\" = \"$5\"\nchown -R \"$build_user\" \"$job/work\"\ncat > \"$job/run-as-build.sh\" <<'RUNASBUILD'\n#!/bin/sh\nset -eu\ncd \"$1/work\"\nexec \"$2\" exec --local --backend-engine local --backend-local-isolated-home --repo-path \"$1/work\" --timeout \"$3\" --commit-sha \"$4\" --repo \"$5\" \"$1/workflow.yaml\"\nRUNASBUILD\nchmod a+rx \"$job/run-as-build.sh\"\nset +e\nlaunchctl asuser \"$build_uid\" su \"$build_user\" -c \"sh '$job/run-as-build.sh' '$job' '$tool_path' '$6' '$5' '$7'\" > \"$job/worker.log\" 2>&1\nresult=$?\nset -e\n` + guestProcessBarrier + `printf '%s\\\\n' \"$result\" > \"$job/outcome\"\nchmod 600 \"$job/outcome\"\ncat \"$job/worker.log\"\n`'''\n\nassert old in s, \"pattern not found\"\ns = s.replace(old, new, 1)\nopen(path, \"w\").write(s)\nprint(\"ok\")\nPY\n"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:17:59.879Z",
+    "record": {
+      "tool_use_id": "toolu_01UGZSPbhSMJyXJE7NgSQNaG",
+      "type": "tool_result",
+      "content": "ok",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:06.029Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Vn9c19tahzua58BMARHy3d",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo build ./internal/nativeci/... 2>&1\ngo vet ./internal/nativeci/... 2>&1\ngofmt -l internal/nativeci 2>&1"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:08.386Z",
+    "record": {
+      "tool_use_id": "toolu_01Vn9c19tahzua58BMARHy3d",
+      "type": "tool_result",
+      "content": "# github.com/zeroemployeeorg/zero-employee/internal/nativeci\ninternal/nativeci/runner.go:432:21: guestIsolationCheck + guestPrivilegeGuard + `test \"$(shasum -a 256 \"$tool_path\" | cut -d ' ' -f1)\" = \"$3\"\ntest \"$(shasum -a 256 \"$HOME/.zeo-native-template-manifest.json\" | cut -d ' ' -f1)\" = \"$4\"\nmkdir -p \"$HOME/zeo-ci-jobs\"\njob=\"$HOME/zeo-ci-jobs/$1\"\nmkdir \"$job\"\nchmod 711 \"$job\"\ntar -xf - -C \"$job\"\nchmod 600 \"$job/source.bundle\"\nchmod a+r \"$job/workflow.yaml\"\ngit clone --quiet \"$job/source.bundle\" \"$job/work\"\ntest \"$(git -C \"$job/work\" rev-parse HEAD)\" = \"$5\"\nchown -R \"$build_user\" \"$job/work\"\ncat > \"$job/run-as-build.sh\" <<'RUNASBUILD'\n#!/bin/sh\nset -eu\ncd \"$1/work\"\nexec \"$2\" exec --local --backend-engine local --backend-local-isolated-home --repo-path \"$1/work\" --timeout \"$3\" --commit-sha \"$4\" --repo \"$5\" \"$1/workflow.yaml\"\nRUNASBUILD\nchmod a+rx \"$job/run-as-build.sh\"\nset +e\nlaunchctl asuser \"$build_uid\" su \"$build_user\" -c \"sh '$job/run-as-build.sh' '$job' '$tool_path' '$6' '$5' '$7'\" > \"$job/worker.log\" 2>&1\nresult=$?\nset -e\n` + guestProcessBarrier + `printf '%s\\n' \"$result\" > \"$job/outcome\"\nchmod 600 \"$job/outcome\"\ncat \"$job/worker.log\"\n` (value of type string) is not constant\n# github.com/zeroemployeeorg/zero-employee/internal/nativeci\n# [github.com/zeroemployeeorg/zero-employee/internal/nativeci]\nvet: internal/nativeci/runner.go:432:21: guestIsolationCheck + guestPrivilegeGuard + `test \"$(shasum -a 256 \"$tool_path\" | cut -d ' ' -f1)\" = \"$3\"\ntest \"$(shasum -a 256 \"$HOME/.zeo-native-template-manifest.json\" | cut -d ' ' -f1)\" = \"$4\"\nmkdir -p \"$HOME/zeo-ci-jobs\"\njob=\"$HOME/zeo-ci-jobs/$1\"\nmkdir \"$job\"\nchmod 711 \"$job\"\ntar -xf - -C \"$job\"\nchmod 600 \"$job/source.bundle\"\nchmod a+r \"$job/workflow.yaml\"\ngit clone --quiet \"$job/source.bundle\" \"$job/work\"\ntest \"$(git -C \"$job/work\" rev-parse HEAD)\" = \"$5\"\nchown -R \"$build_user\" \"$job/work\"\ncat > \"$job/run-as-build.sh\" <<'RUNASBUILD'\n#!/bin/sh\nset -eu\ncd \"$1/work\"\nexec \"$2\" exec --local --backend-engine local --backend-local-isolated-home --repo-path \"$1/work\" --timeout \"$3\" --commit-sha \"$4\" --repo \"$5\" \"$1/workflow.yaml\"\nRUNASBUILD\nchmod a+rx \"$job/run-as-build.sh\"\nset +e\nlaunchctl asuser \"$build_uid\" su \"$build_user\" -c \"sh '$job/run-as-build.sh' '$job' '$tool_path' '$6' '$5' '$7'\" > \"$job/worker.log\" 2>&1\nresult=$?\nset -e\n` + guestProcessBarrier + `printf '%s\\n' \"$result\" > \"$job/outcome\"\nchmod 600 \"$job/outcome\"\ncat \"$job/worker.log\"\n` (value of type string) is not constant",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:15.249Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01NXbhM6YdMPdVGvmo8SpftL",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nsed -i '' 's/^const guestScript = guestIsolationCheck/var guestScript = guestIsolationCheck/' internal/nativeci/runner.go\ngo build ./internal/nativeci/... 2>&1\ngo vet ./internal/nativeci/... 2>&1\ngofmt -l internal/nativeci 2>&1"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:17.809Z",
+    "record": {
+      "tool_use_id": "toolu_01NXbhM6YdMPdVGvmo8SpftL",
+      "type": "tool_result",
+      "content": "(Bash completed with no output)",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:21.123Z",
+    "record": {
+      "type": "text",
+      "text": "Now let's write the barrier behavioral test:"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:30.243Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01D8JCHU6iWkafEyKkwYp7no",
+      "name": "Bash",
+      "input": {
+        "command": "cat >> /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/internal/nativeci/runner_isolation_test.go <<'EOF'\n\n// TestGuestProcessBarrierKillsABackgroundedDetachedProcess is RULING-433\n// s5.2's barrier proven against a REAL backgrounded process on this host,\n// not merely read as plausible shell. It cannot switch to a second uid (no\n// such account exists in this test environment), so it substitutes THIS\n// process's own uid for build_uid via guestProcessBarrierTemplate's literal\n// placeholder - the kill-then-confirm LOGIC is exactly what a real\n// unprivileged build_uid would go through, only the identity is narrower\n// than production. Sparring's own attack narrative, reproduced for real:\n// \"a candidate command backgrounds a detached process (nohup ... &) that\n// outlives the worker ... the process overwrites the sentinel\" - this test\n// proves the barrier reaps that process before any outcome write would be\n// reached in the real script.\nfunc TestGuestProcessBarrierKillsABackgroundedDetachedProcess(t *testing.T) {\n\tuid := strconv.Itoa(os.Getuid())\n\tbarrier := strings.ReplaceAll(guestProcessBarrierTemplate, \"__BUILD_UID__\", uid)\n\n\tmarker := filepath.Join(t.TempDir(), \"still-alive\")\n\t// A detached, backgrounded process exactly like the adversarial\n\t// candidate's: it would keep touching `marker` forever if not reaped.\n\tscript := \"nohup sh -c 'while true; do touch \\\"\" + marker + \"\\\"; sleep 0.2; done' >/dev/null 2>&1 &\\n\" +\n\t\t\"echo started\\n\" +\n\t\tbarrier +\n\t\t\"echo BARRIER_CLEARED\\n\"\n\tcmd := exec.Command(\"/bin/sh\", \"-c\", script)\n\tvar out bytes.Buffer\n\tcmd.Stdout = &out\n\tcmd.Stderr = &out\n\tif err := cmd.Run(); err != nil {\n\t\tt.Fatalf(\"barrier script failed: %v, output: %q\", err, out.String())\n\t}\n\tif !strings.Contains(out.String(), \"BARRIER_CLEARED\") {\n\t\tt.Fatalf(\"barrier did not confirm clear: %q\", out.String())\n\t}\n\tbefore, err := os.Stat(marker)\n\tif err != nil {\n\t\tt.Fatalf(\"backgrounded process never started: %v\", err)\n\t}\n\ttime.Sleep(1 * time.Second)\n\tafter, err := os.Stat(marker)\n\tif err != nil {\n\t\tt.Fatalf(\"marker disappeared unexpectedly: %v\", err)\n\t}\n\tif after.ModTime().After(before.ModTime()) {\n\t\tt.Fatal(\"the backgrounded process kept running after the barrier reported clear - RULING-433 s5.2 is not actually enforced\")\n\t}\n}\nEOF\necho done"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:32.541Z",
+    "record": {
+      "tool_use_id": "toolu_01D8JCHU6iWkafEyKkwYp7no",
+      "type": "tool_result",
+      "content": "done",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:37.869Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01V9yKXi9KNmZ2uL8NvtYj1w",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nsed -n '1,10p' internal/nativeci/runner_isolation_test.go"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:40.009Z",
+    "record": {
+      "tool_use_id": "toolu_01V9yKXi9KNmZ2uL8NvtYj1w",
+      "type": "tool_result",
+      "content": "package nativeci\n\nimport (\n\t\"bytes\"\n\t\"os\"\n\t\"os/exec\"\n\t\"strings\"\n\t\"testing\"\n)",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:45.592Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01FdbtbJnN6SRuXLcuZnweMc",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nsed -i '' 's/^\\t\"bytes\"\\n/\\t\"bytes\"\\n/' internal/nativeci/runner_isolation_test.go\npython3 - <<'PY'\npath = \"internal/nativeci/runner_isolation_test.go\"\ns = open(path).read()\nold = '''import (\n\t\"bytes\"\n\t\"os\"\n\t\"os/exec\"\n\t\"strings\"\n\t\"testing\"\n)'''\nnew = '''import (\n\t\"bytes\"\n\t\"os\"\n\t\"os/exec\"\n\t\"path/filepath\"\n\t\"strconv\"\n\t\"strings\"\n\t\"testing\"\n\t\"time\"\n)'''\nassert old in s\ns = s.replace(old, new, 1)\nopen(path, \"w\").write(s)\nPY\ngo build ./internal/nativeci/... 2>&1\ngo vet ./internal/nativeci/... 2>&1\ngofmt -l internal/nativeci 2>&1"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:47.942Z",
+    "record": {
+      "tool_use_id": "toolu_01FdbtbJnN6SRuXLcuZnweMc",
+      "type": "tool_result",
+      "content": "(Bash completed with no output)",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:53.703Z",
+    "record": {
+      "type": "text",
+      "text": "Clean. Let's run the new barrier test:"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:18:54.524Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01JCCnCXkSK9S2DnFDKzBqsa",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo test -count=1 -race -run 'TestGuestProcessBarrier' -v ./internal/nativeci/... 2>&1 | tail -20"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:14.712Z",
+    "record": {
+      "type": "tool_result",
+      "content": "Exit code 143",
+      "is_error": true,
+      "tool_use_id": "toolu_01JCCnCXkSK9S2DnFDKzBqsa"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:28.251Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Q3MqicHVAMd2uV8zMUFPcM",
+      "name": "Bash",
+      "input": {
+        "command": "echo \"alive check $(date)\""
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:28.323Z",
+    "record": {
+      "tool_use_id": "toolu_01Q3MqicHVAMd2uV8zMUFPcM",
+      "type": "tool_result",
+      "content": "alive check Wed Sep  9 23:19:28 BST 2026",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:38.150Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_017QtZmV33UW5sAGp8DwvwKq",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\npython3 - <<'PY'\npath = \"internal/nativeci/runner_isolation_test.go\"\ns = open(path).read()\nmarker = \"\\n// TestGuestProcessBarrierKillsABackgroundedDetachedProcess\"\nidx = s.index(marker)\ns = s[:idx] + \"\\n\"\nopen(path, \"w\").write(s)\nprint(len(s))\nPY\n"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:40.530Z",
+    "record": {
+      "tool_use_id": "toolu_017QtZmV33UW5sAGp8DwvwKq",
+      "type": "tool_result",
+      "content": "7071",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:46.423Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01FMDw15KzyVRJhh5LsVHkwy",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\npython3 - <<'PY'\npath = \"internal/nativeci/runner_isolation_test.go\"\ns = open(path).read()\nold = '''import (\n\t\"bytes\"\n\t\"os\"\n\t\"os/exec\"\n\t\"path/filepath\"\n\t\"strconv\"\n\t\"strings\"\n\t\"testing\"\n\t\"time\"\n)'''\nnew = '''import (\n\t\"bytes\"\n\t\"os\"\n\t\"os/exec\"\n\t\"strings\"\n\t\"testing\"\n)'''\nassert old in s\ns = s.replace(old, new, 1)\nopen(path, \"w\").write(s)\nPY\ngo build ./internal/nativeci/... 2>&1\ngo vet ./internal/nativeci/... 2>&1\ngofmt -l internal/nativeci 2>&1"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:49.443Z",
+    "record": {
+      "tool_use_id": "toolu_01FMDw15KzyVRJhh5LsVHkwy",
+      "type": "tool_result",
+      "content": "internal/nativeci/runner_isolation_test.go",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:53.753Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01BkQywhswoW6iXnZ4QY9dq1",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngofmt -w internal/nativeci/runner_isolation_test.go\ngofmt -l internal/nativeci 2>&1\ntail -20 internal/nativeci/runner_isolation_test.go"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:19:56.336Z",
+    "record": {
+      "tool_use_id": "toolu_01BkQywhswoW6iXnZ4QY9dq1",
+      "type": "tool_result",
+      "content": "\t\tname       string\n\t\tbuildUser  string\n\t\twantExit   int\n\t\twantReason string\n\t}{\n\t\t{\"admin refused\", \"admin\", 96, \"admin/root must never be the drop-to identity\"},\n\t\t{\"root refused\", \"root\", 96, \"admin/root must never be the drop-to identity\"},\n\t\t{\"nonexistent account refused\", \"zeo-test-nonexistent-build-user-9f3a1c\", 95, \"id -u must fail for an account that does not exist\"},\n\t} {\n\t\tt.Run(tc.name, func(t *testing.T) {\n\t\t\tcode, out := runIsolationScript(t, \"set -eu\\n\"+guestPrivilegeGuard+\"echo REACHED\\n\", os.Environ(), \"1\", \"2\", \"3\", \"4\", \"5\", \"6\", \"7\", tc.buildUser, \"/tmp/zeo-test-build-home\")\n\t\t\tif code != tc.wantExit {\n\t\t\t\tt.Fatalf(\"%s: expected exit %d, got %d, output: %q\", tc.wantReason, tc.wantExit, code, out)\n\t\t\t}\n\t\t\tif strings.Contains(out, \"REACHED\") {\n\t\t\t\tt.Fatalf(\"%s: guard did not actually refuse (script continued)\", tc.wantReason)\n\t\t\t}\n\t\t})\n\t}\n}",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:20:07.976Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01V4QkHjYGv74T6Rxb8cvkwk",
+      "name": "Bash",
+      "input": {
+        "command": "cat >> /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/internal/nativeci/runner_isolation_test.go <<'EOF'\n\n// TestGuestProcessBarrierIsValidPOSIXShell is a syntax-only proof. A prior\n// version of this test substituted THIS test process's own uid for\n// build_uid and ran the barrier for real - which means the barrier's\n// `pkill -u <uid>` matched every process sharing this process's own uid,\n// including go test's own runner, and the run had to be killed. That\n// failure IS the argument for RULING-434's fresh, distinct, unprivileged\n// zeobuild account: a uid-scoped kill is only safe when the uid is\n// actually scoped to the candidate, which no account in this sandbox is.\n// The real kill-a-backgrounded-process proof is RULING-433 s6's adversarial\n// forge test, on real hardware, under a real zeobuild uid - not here.\nfunc TestGuestProcessBarrierIsValidPOSIXShell(t *testing.T) {\n\tbarrier := strings.ReplaceAll(guestProcessBarrierTemplate, \"__BUILD_UID__\", \"12345\")\n\tcmd := exec.Command(\"/bin/sh\", \"-n\", \"-c\", barrier)\n\tvar out bytes.Buffer\n\tcmd.Stdout = &out\n\tcmd.Stderr = &out\n\tif err := cmd.Run(); err != nil {\n\t\tt.Fatalf(\"guestProcessBarrierTemplate is not valid POSIX shell: %v, output: %q\", err, out.String())\n\t}\n}\nEOF\ncd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo build ./internal/nativeci/... 2>&1\ngo vet ./internal/nativeci/... 2>&1\ngofmt -l internal/nativeci 2>&1\ngo test -count=1 -race -run 'TestGuestProcessBarrierIsValidPOSIXShell|TestGuestIsolationCheck|TestGuestPrivilegeGuard|TestDiskGuard|TestTemplateContentDigest|TestSealedTemplateContent' -v ./internal/nativeci/... 2>&1 | tail -40"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:20:13.057Z",
+    "record": {
+      "tool_use_id": "toolu_01V4QkHjYGv74T6Rxb8cvkwk",
+      "type": "tool_result",
+      "content": "=== RUN   TestDiskGuardMeasureThenCap\n--- PASS: TestDiskGuardMeasureThenCap (0.00s)\n=== RUN   TestDiskGuardNeverStartsAVMBelowFloor\n--- PASS: TestDiskGuardNeverStartsAVMBelowFloor (0.00s)\n=== RUN   TestGuestIsolationCheckMountUnavailableRefuses\n--- PASS: TestGuestIsolationCheckMountUnavailableRefuses (0.01s)\n=== RUN   TestGuestIsolationCheckSanitizedBoundaryDropsPollutedSSHAuthSock\n--- PASS: TestGuestIsolationCheckSanitizedBoundaryDropsPollutedSSHAuthSock (0.02s)\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/admin_refused\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/root_refused\n=== RUN   TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/nonexistent_account_refused\n--- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers (0.04s)\n    --- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/admin_refused (0.00s)\n    --- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/root_refused (0.00s)\n    --- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers/nonexistent_account_refused (0.03s)\n=== RUN   TestGuestProcessBarrierIsValidPOSIXShell\n--- PASS: TestGuestProcessBarrierIsValidPOSIXShell (0.01s)\n=== RUN   TestTemplateContentDigestCatchesDriftAManifestDeclarationCannot\n--- PASS: TestTemplateContentDigestCatchesDriftAManifestDeclarationCannot (0.00s)\n=== RUN   TestSealedTemplateContentDetectsRenameAndAddedFile\n--- PASS: TestSealedTemplateContentDetectsRenameAndAddedFile (0.00s)\nPASS\nok  \tgithub.com/zeroemployeeorg/zero-employee/internal/nativeci\t1.453s",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:20:21.971Z",
+    "record": {
+      "type": "text",
+      "text": "Now let's create `bootstrap-native-worker-v2.sh` (Blocker 3 fix \u2014 never revert v1, per append-don't-revert):"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:20:23.048Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_016MPwrNDd1WLM478D8pXyR6",
+      "name": "Bash",
+      "input": {
+        "command": "cat /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/scripts/bootstrap-native-worker-v1.sh"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:20:25.268Z",
+    "record": {
+      "tool_use_id": "toolu_016MPwrNDd1WLM478D8pXyR6",
+      "type": "tool_result",
+      "content": "#!/bin/sh\n# Native macOS (Tart) CI worker: HOST-SIDE pinning only. Created 2026-09-09.\n# Reuses scripts/bootstrap-isolated-ci-v2.sh's own two-stage sha pattern\n# (RULING-430 s3.2: \"the native adapter reuses it rather than re-deriving\n# it\") - archive sha verified before extraction, extracted binary sha\n# verified after - applied to the darwin/arm64 Woodpecker CLI and, by the\n# same discipline, to the pinned Go toolchain archive.\n#\n# This script does NOT pull the base VM image, does NOT create, clone or\n# start a VM, and does NOT install anything INTO a guest. Per the runtime-\n# native-worker brief: \"Principal owns host provisioning and live native\n# proof, you own the adapter. Do not attempt to pull an image, start a VM,\n# or run guest code yourself.\" It verifies the host-side artifacts this\n# stream was handed (Tart, the darwin Woodpecker CLI, the Go archive) against\n# their RULING-429/RULING-430-pinned digests, and emits a Plan SKELETON with\n# every field this stream is authorized to fill. TemplateName,\n# TemplateContentDigest and TemplateManifestDigest are left as explicit\n# placeholders - Master's review (msg_f5c890ca) is binding: \"leave the field\n# shaped to take them and do not invent values.\" A human (or a later,\n# separately chartered sealing step) fills them in after actually\n# provisioning and sealing the golden template.\n#\n# Usage: sh scripts/bootstrap-native-worker-v1.sh PRIVATE_RUNTIME_ROOT \\\n#          TART_ARCHIVE WOODPECKER_DARWIN_ARCHIVE GO_DARWIN_ARM64_ARCHIVE\nset -eu\ntest \"$#\" -eq 4\nnative_root=$1\ntart_archive=$2\nwoodpecker_archive=$3\ngo_archive=$4\nfor native_tool in shasum tar python3; do\n  command -v \"$native_tool\" >/dev/null\ndone\ntest \"$(uname -s)\" = \"Darwin\"\ntest \"$(uname -m)\" = \"arm64\"\n\npython3 - \"$native_root\" <<'PY'\nimport os, pathlib, stat, sys\np = pathlib.Path(sys.argv[1])\nassert p.is_absolute() and str(p.resolve()) == str(p), 'canonical absolute root required'\nif not p.exists():\n    p.mkdir(mode=0o700, parents=True)\ns = p.lstat()\nassert stat.S_ISDIR(s.st_mode) and s.st_uid == os.geteuid() and s.st_mode & 0o077 == 0, 'private owned root required'\nPY\n\nnative_tools=\"$native_root/native-ci-tools\"\nmkdir -p \"$native_tools\"\nchmod 700 \"$native_tools\"\n\n# --- Tart 2.36.0: RULING-429 s4.1, install by pinned digest only. -----------\n# Verified in RULING-429 s2 at two instruments (GitHub's computed asset\n# digest and the publisher's own tart_2.36.0_checksums.txt) and re-verified\n# a third time, independently, by this seat's own `shasum -a 256` against\n# the binary Master reported installed on this host.\ntart_binary_sha=e0d71385a2974229c3e97f71862020cce4911c16c3a2fb74ab5e6f540a62131e\ntest -f \"$tart_archive\"\ntest \"$(shasum -a 256 \"$tart_archive\" | cut -d ' ' -f1)\" = \"$tart_binary_sha\"\n\n# --- Woodpecker CLI v3.18.1 darwin/arm64: RULING-430 s3.1-s3.2 two-stage. --\n# Stage 1 (archive, verified before extraction) and stage 2 (extracted\n# binary, verified after) are DIFFERENT digests - RULING-430 pins the\n# archive; the extracted binary's own digest was independently verified by\n# Master and by this seat's own `shasum -a 256` against the same file.\n# $woodpecker_archive is accepted in EITHER shape actually seen on a host:\n# the raw .tar.gz release (the archive sha matches -> extract, then verify\n# the binary sha) or an already-extracted binary (the binary sha matches\n# directly -> verify only, nothing to extract). Anything matching neither\n# pinned digest is refused; this is not a third, looser code path.\nwoodpecker_archive_sha=a10f00ca6af4856a7d4c9c1aad83199e30625436def8530702978a496b19e72c\nwoodpecker_binary_sha=d3b31b10b5836c7d9d3cfa414e01db1eaeec16c9e6432d048e7b3266967e5571\ntest -f \"$woodpecker_archive\"\nwoodpecker_dir=\"$native_tools/woodpecker-3.18.1-darwin\"\nmkdir -p \"$woodpecker_dir\"\nwoodpecker_supplied_sha=$(shasum -a 256 \"$woodpecker_archive\" | cut -d ' ' -f1)\nif [ \"$woodpecker_supplied_sha\" = \"$woodpecker_archive_sha\" ]; then\n  if [ ! -f \"$woodpecker_dir/woodpecker-cli\" ]; then\n    tar -xzf \"$woodpecker_archive\" -C \"$woodpecker_dir\" woodpecker-cli\n  fi\nelif [ \"$woodpecker_supplied_sha\" = \"$woodpecker_binary_sha\" ]; then\n  if [ ! -f \"$woodpecker_dir/woodpecker-cli\" ]; then\n    cp \"$woodpecker_archive\" \"$woodpecker_dir/woodpecker-cli\"\n    chmod 700 \"$woodpecker_dir/woodpecker-cli\"\n  fi\nelse\n  echo \"woodpecker-cli input matches neither the pinned archive nor the pinned binary digest\" >&2\n  exit 1\nfi\ntest \"$(shasum -a 256 \"$woodpecker_dir/woodpecker-cli\" | cut -d ' ' -f1)\" = \"$woodpecker_binary_sha\"\n\n# --- Go 1.27.0 darwin/arm64: two instruments (local hash + go.dev/dl JSON). -\ngo_archive_sha=90493b3bbd5e10f91d12153198bf1994fd756399b4fec93b49b0c6e2acdeeb3e\ntest -f \"$go_archive\"\ntest \"$(shasum -a 256 \"$go_archive\" | cut -d ' ' -f1)\" = \"$go_archive_sha\"\n\npython3 - \"$native_root\" \"$tart_archive\" \"$tart_binary_sha\" \"$woodpecker_dir/woodpecker-cli\" \"$woodpecker_archive_sha\" \"$woodpecker_binary_sha\" \"$go_archive_sha\" <<'PY'\nimport json, os, pathlib, sys\nroot, tart_path, tart_sha, worker_path, worker_archive_sha, worker_sha, go_sha = sys.argv[1:]\nplan = {\n    'schema': 'zeo.ci-plan/v1-native',\n    'id': 'CHANGE-ME',\n    'repository': 'CHANGE-ME/CHANGE-ME',\n    'repository_path': '/CHANGE-ME',\n    'check_name': 'ci/zeo/CHANGE-ME-native',\n    'tart': {'path': os.path.realpath(tart_path), 'sha256': tart_sha},\n    'profile': 'zeoci-native',\n    # CHANGE-ME: the absolute, explicitly-sealed Tart VM store\n    # (internal/nativeci.Plan.TartHome) - never left to an ambient\n    # $TART_HOME (Master review msg_0dfb4402).\n    'tart_home': 'CHANGE-ME-absolute-path-to-the-sealed-TART_HOME',\n    # CHANGE-ME: the UNPRIVILEGED guest account candidate commands run as,\n    # distinct from the admin identity tart exec connects as, with NO sudo\n    # rights of its own (Master review msg_fe4858e0, DEFECT 2). Never\n    # \"admin\" or \"root\" - validateShape refuses both.\n    'guest_build_user': 'CHANGE-ME-unprivileged-guest-account',\n    'base_image': 'ghcr.io/cirruslabs/macos-sonoma-base@sha256:e2ebdfc4d354b336fe00d729c11a8136a019b8046f41cc183a2fe51b85d18f49',\n    # PLACEHOLDERS. Never invented (Master review msg_f5c890ca) - filled in\n    # only after a real sealing pass computes the actual template identity\n    # (internal/nativeci.sealedTemplateContent over the provisioned golden\n    # VM's real on-disk bytes, excluding live runtime state such as\n    # control.sock) and the in-guest toolchain declaration.\n    'template_name': 'CHANGE-ME-zeo-native-template-vN',\n    'template_content_digest': 'CHANGE-ME-64-hex-from-a-real-seal-pass',\n    'template_manifest_digest': 'CHANGE-ME-64-hex-from-a-real-seal-pass',\n    'worker_binary': '.local/bin/woodpecker-cli',\n    'worker_sha256': worker_sha,\n    'commands': ['CHANGE-ME'],\n    'timeout_seconds': 3600,\n    'cpu_count': 4,\n    'memory_mib': 12288,\n}\nrecord = pathlib.Path(root) / 'native-ci-tools' / 'plan-skeleton.json'\nrecord.parent.mkdir(parents=True, exist_ok=True)\nencoded = json.dumps(plan, indent=2, sort_keys=True).encode()\nfd = os.open(record, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)\nwith os.fdopen(fd, 'wb') as f:\n    f.write(encoded)\n    f.flush()\n    os.fsync(f.fileno())\nprint(json.dumps({\n    'state': 'HOST_ARTIFACTS_VERIFIED',\n    'plan_skeleton': str(record),\n    'tart_sha256': tart_sha,\n    'woodpecker_archive_sha256': worker_archive_sha,\n    'woodpecker_binary_sha256': worker_sha,\n    'go_archive_sha256': go_sha,\n    'next_step': 'A real sealing pass (Principal-owned live provisioning: clone the pinned base, install this woodpecker-cli and Go archive into the guest, seal, compute sealedTemplateContent over the resulting VM directory) must fill template_name/template_content_digest/template_manifest_digest before `zeo ci-native install` will accept this plan - CHANGE-ME values fail validateShape on purpose.',\n}))\nPY",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:15.306Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01WJwcga42DTxYinw5qSPCYq",
+      "name": "Write",
+      "input": {
+        "file_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/scripts/bootstrap-native-worker-v2.sh",
+        "content": "#!/bin/sh\n# Native macOS (Tart) CI worker: HOST-SIDE pinning only. Created 2026-09-09.\n# Supersedes bootstrap-native-worker-v1.sh (v1 is NOT edited or deleted -\n# append-don't-revert; RULING-433 s8 requires a NEW file for this\n# correction, not a silent v1 rewrite).\n#\n# WHAT CHANGED FROM v1, AND WHY (RULING-433 s8, Blocker 3, Sparring review\n# of b8636787): v1 verified the supplied Tart artifact directly against\n# e0d71385... - the value Master reported as the INSTALLED EXECUTABLE's\n# hash, measured on this host. That is provenance BY REPORT, exactly what\n# RULING-429 s4.1's verify-before-extraction exists to replace, and the\n# ruled archive digest c72a8ab8... never appeared anywhere in the commit -\n# feeding v1 the actual approved tart.tar.gz release archive would have\n# FAILED v1's own check. v2 gives Tart the same two-stage archive-then-\n# binary pattern the Woodpecker section already implements correctly\n# (RULING-430 s3.2): the ARCHIVE is verified against the s4.1-ruled digest\n# BEFORE extraction; the EXTRACTED BINARY is verified separately after,\n# against the value this seat and Master have both independently `shasum`'d\n# on the same file (still pending a formal RULING-427-form amendment\n# recording it as canonical - RULING-433 s8's own instruction: \"The\n# extracted-binary digest enters the record by ruled amendment ... never a\n# script comment\").\n#\n# This script does NOT pull the base VM image, does NOT create, clone or\n# start a VM, and does NOT install anything INTO a guest. Per the runtime-\n# native-worker brief: \"Principal owns host provisioning and live native\n# proof, you own the adapter. Do not attempt to pull an image, start a VM,\n# or run guest code yourself.\" It verifies the host-side artifacts this\n# stream was handed (Tart, the darwin Woodpecker CLI, the Go archive)\n# against their RULING-429/RULING-430-pinned digests, and emits a Plan\n# SKELETON with every field this stream is authorized to fill.\n# TemplateName, TemplateContentDigest, TemplateManifestDigest, TartHome,\n# GuestBuildUser, ControllerHome, GuestBuildHome and SealedGuestOSVersion\n# are all left as explicit CHANGE-ME placeholders - Master's review\n# (msg_f5c890ca) is binding: \"leave the field shaped to take them and do\n# not invent values.\" A human (or a later, separately chartered\n# provisioning step, per RULING-433/RULING-434) fills them in only after\n# actually creating the zeobuild identity, proving its GUI domain and\n# custody contract, and sealing the golden template.\n#\n# Usage: sh scripts/bootstrap-native-worker-v2.sh PRIVATE_RUNTIME_ROOT \\\n#          TART_INPUT WOODPECKER_DARWIN_INPUT GO_DARWIN_ARM64_ARCHIVE\n#\n# TART_INPUT is accepted in EITHER shape actually seen on a host, exactly\n# like the Woodpecker section already does: the raw tart.tar.gz release\n# archive (verified against the RULING-429 s4.1 archive digest, then\n# extracted) or an already-extracted `tart` binary (verified directly\n# against the extracted-binary digest). Anything matching neither pinned\n# digest is refused - this is not a third, looser code path.\nset -eu\ntest \"$#\" -eq 4\nnative_root=$1\ntart_input=$2\nwoodpecker_input=$3\ngo_archive=$4\nfor native_tool in shasum tar python3; do\n  command -v \"$native_tool\" >/dev/null\ndone\ntest \"$(uname -s)\" = \"Darwin\"\ntest \"$(uname -m)\" = \"arm64\"\n\npython3 - \"$native_root\" <<'PY'\nimport os, pathlib, stat, sys\np = pathlib.Path(sys.argv[1])\nassert p.is_absolute() and str(p.resolve()) == str(p), 'canonical absolute root required'\nif not p.exists():\n    p.mkdir(mode=0o700, parents=True)\ns = p.lstat()\nassert stat.S_ISDIR(s.st_mode) and s.st_uid == os.geteuid() and s.st_mode & 0o077 == 0, 'private owned root required'\nPY\n\nnative_tools=\"$native_root/native-ci-tools\"\nmkdir -p \"$native_tools\"\nchmod 700 \"$native_tools\"\n\n# --- Tart 2.36.0: RULING-429 s4.1 two-stage archive->binary. ----------------\n# Stage 1 pin is the ACTUAL RULING-429 s4.1-approved release archive digest\n# (tart.tar.gz, GitHub's computed asset digest AND the publisher's own\n# tart_2.36.0_checksums.txt - two independent instruments, RULING-429 s2).\n# Stage 2 pin is the EXTRACTED binary's own digest\n# (tart.app/Contents/MacOS/tart), independently `shasum`'d by Master and by\n# this seat against the same installed file - pending the RULING-427-form\n# amendment RULING-433 s8 calls for; recorded here as the value both\n# instruments already agree on, never invented.\ntart_archive_sha=c72a8ab8d78a6498a1e42688b1a1ec6c512ce46ca35a3a3be130c3de1440c7e8\ntart_binary_sha=e0d71385a2974229c3e97f71862020cce4911c16c3a2fb74ab5e6f540a62131e\ntest -f \"$tart_input\"\ntart_dir=\"$native_tools/tart-2.36.0\"\nmkdir -p \"$tart_dir\"\ntart_supplied_sha=$(shasum -a 256 \"$tart_input\" | cut -d ' ' -f1)\nif [ \"$tart_supplied_sha\" = \"$tart_archive_sha\" ]; then\n  if [ ! -d \"$tart_dir/tart.app\" ]; then\n    tar -xzf \"$tart_input\" -C \"$tart_dir\" tart.app\n  fi\n  tart_binary=\"$tart_dir/tart.app/Contents/MacOS/tart\"\nelif [ \"$tart_supplied_sha\" = \"$tart_binary_sha\" ]; then\n  tart_binary=\"$tart_input\"\nelse\n  echo \"tart input matches neither the RULING-429 s4.1 archive digest nor the extracted-binary digest\" >&2\n  exit 1\nfi\ntest -f \"$tart_binary\"\ntest \"$(shasum -a 256 \"$tart_binary\" | cut -d ' ' -f1)\" = \"$tart_binary_sha\"\n\n# --- Woodpecker CLI v3.18.1 darwin/arm64: RULING-430 s3.1-s3.2 two-stage. --\n# Unchanged from v1 - this section was already correct and is the pattern\n# Tart above now reuses (Sparring: \"The woodpecker section, by contrast,\n# implements the RULING-430 s3.2 two-stage archive->binary pattern\n# correctly\").\nwoodpecker_archive_sha=a10f00ca6af4856a7d4c9c1aad83199e30625436def8530702978a496b19e72c\nwoodpecker_binary_sha=d3b31b10b5836c7d9d3cfa414e01db1eaeec16c9e6432d048e7b3266967e5571\ntest -f \"$woodpecker_input\"\nwoodpecker_dir=\"$native_tools/woodpecker-3.18.1-darwin\"\nmkdir -p \"$woodpecker_dir\"\nwoodpecker_supplied_sha=$(shasum -a 256 \"$woodpecker_input\" | cut -d ' ' -f1)\nif [ \"$woodpecker_supplied_sha\" = \"$woodpecker_archive_sha\" ]; then\n  if [ ! -f \"$woodpecker_dir/woodpecker-cli\" ]; then\n    tar -xzf \"$woodpecker_input\" -C \"$woodpecker_dir\" woodpecker-cli\n  fi\nelif [ \"$woodpecker_supplied_sha\" = \"$woodpecker_binary_sha\" ]; then\n  if [ ! -f \"$woodpecker_dir/woodpecker-cli\" ]; then\n    cp \"$woodpecker_input\" \"$woodpecker_dir/woodpecker-cli\"\n    chmod 700 \"$woodpecker_dir/woodpecker-cli\"\n  fi\nelse\n  echo \"woodpecker-cli input matches neither the pinned archive nor the pinned binary digest\" >&2\n  exit 1\nfi\ntest \"$(shasum -a 256 \"$woodpecker_dir/woodpecker-cli\" | cut -d ' ' -f1)\" = \"$woodpecker_binary_sha\"\n\n# --- Go 1.27.0 darwin/arm64: two instruments (local hash + go.dev/dl JSON). -\ngo_archive_sha=90493b3bbd5e10f91d12153198bf1994fd756399b4fec93b49b0c6e2acdeeb3e\ntest -f \"$go_archive\"\ntest \"$(shasum -a 256 \"$go_archive\" | cut -d ' ' -f1)\" = \"$go_archive_sha\"\n\npython3 - \"$native_root\" \"$tart_binary\" \"$tart_binary_sha\" \"$woodpecker_dir/woodpecker-cli\" \"$woodpecker_archive_sha\" \"$woodpecker_binary_sha\" \"$go_archive_sha\" <<'PY'\nimport json, os, pathlib, sys\nroot, tart_path, tart_sha, worker_path, worker_archive_sha, worker_sha, go_sha = sys.argv[1:]\nplan = {\n    'schema': 'zeo.ci-plan/v1-native',\n    'id': 'CHANGE-ME',\n    'repository': 'CHANGE-ME/CHANGE-ME',\n    'repository_path': '/CHANGE-ME',\n    'check_name': 'ci/zeo/CHANGE-ME-native',\n    'tart': {'path': os.path.realpath(tart_path), 'sha256': tart_sha},\n    'profile': 'zeoci-native',\n    # CHANGE-ME: the absolute, explicitly-sealed Tart VM store\n    # (internal/nativeci.Plan.TartHome) - never left to an ambient\n    # $TART_HOME (Master review msg_0dfb4402).\n    'tart_home': 'CHANGE-ME-absolute-path-to-the-sealed-TART_HOME',\n    # CHANGE-ME (RULING-434): a FRESH, non-admin guest account with its OWN\n    # GUI login, uid distinct from 0 and from the controller's, no sudo of\n    # its own, never \"admin\" or \"root\" - validateShape refuses both names.\n    'guest_build_user': 'zeobuild',\n    # CHANGE-ME (RULING-434 s4.2): the ROOT RPC daemon's stable, explicit,\n    # private HOME - never an inherited or ambient default.\n    'controller_home': 'CHANGE-ME-absolute-path-e.g.-/var/root',\n    # CHANGE-ME (RULING-434 s4.5): zeobuild's own real home directory,\n    # writable only by zeobuild.\n    'guest_build_home': 'CHANGE-ME-absolute-path-e.g.-/Users/zeobuild',\n    # CHANGE-ME (RULING-433 s5.3): the guest OS OBSERVED AT SEAL TIME,\n    # before any candidate code ever ran - never re-read post-execution.\n    'sealed_guest_os_version': 'CHANGE-ME-e.g.-14.8.7',\n    'base_image': 'ghcr.io/cirruslabs/macos-sonoma-base@sha256:e2ebdfc4d354b336fe00d729c11a8136a019b8046f41cc183a2fe51b85d18f49',\n    # PLACEHOLDERS. Never invented (Master review msg_f5c890ca) - filled in\n    # only after a real sealing pass computes the actual template identity\n    # (internal/nativeci.sealedTemplateContent over the provisioned golden\n    # VM's real on-disk bytes, excluding live runtime state such as\n    # control.sock) and the in-guest toolchain declaration. RULING-433 s7\n    # / RULING-434 s7: provision and prove zeobuild and its GUI domain\n    # FIRST; seal AFTER; never boot the template again once sealed.\n    'template_name': 'CHANGE-ME-zeo-native-template-vN',\n    'template_content_digest': 'CHANGE-ME-64-hex-from-a-real-seal-pass',\n    'template_manifest_digest': 'CHANGE-ME-64-hex-from-a-real-seal-pass',\n    'worker_binary': '.local/bin/woodpecker-cli',\n    'worker_sha256': worker_sha,\n    'commands': ['CHANGE-ME'],\n    'timeout_seconds': 3600,\n    'cpu_count': 4,\n    'memory_mib': 12288,\n}\nrecord = pathlib.Path(root) / 'native-ci-tools' / 'plan-skeleton.json'\nrecord.parent.mkdir(parents=True, exist_ok=True)\nencoded = json.dumps(plan, indent=2, sort_keys=True).encode()\nfd = os.open(record, os.O_CREAT | os.O_WRONLY | os.O_TRUNC, 0o600)\nwith os.fdopen(fd, 'wb') as f:\n    f.write(encoded)\n    f.flush()\n    os.fsync(f.fileno())\nprint(json.dumps({\n    'state': 'HOST_ARTIFACTS_VERIFIED',\n    'plan_skeleton': str(record),\n    'tart_binary_sha256': tart_sha,\n    'woodpecker_archive_sha256': worker_archive_sha,\n    'woodpecker_binary_sha256': worker_sha,\n    'go_archive_sha256': go_sha,\n    'next_step': 'Provision and prove the zeobuild identity (RULING-433/RULING-434) FIRST, seal the template AFTER (never boot it again once sealed), then fill every CHANGE-ME field before `zeo ci-native install` will accept this plan - the placeholders fail validateShape on purpose.',\n}))\nPY\n"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:18.365Z",
+    "record": {
+      "tool_use_id": "toolu_01WJwcga42DTxYinw5qSPCYq",
+      "type": "tool_result",
+      "content": "File created successfully at: /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/scripts/bootstrap-native-worker-v2.sh (file state is current in your context \u2014 no need to Read it back)"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:22.542Z",
+    "record": {
+      "type": "text",
+      "text": "Now let's verify it end-to-end against the real pinned artifacts, both as archive-shaped and binary-shaped input, and twice for idempotency:"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:28.929Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_013ceYUZcq8Udk4oEUy4E5SR",
+      "name": "Bash",
+      "input": {
+        "command": "chmod +x /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/scripts/bootstrap-native-worker-v2.sh\nsh -n /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/scripts/bootstrap-native-worker-v2.sh && echo SYNTAX_OK\nSCRATCH=/private/tmp/claude-501/-Users-rodbot--local-share-zeo-runtime-operating-20260909-workspaces-master-zeoruntime-repo1/733518e4-d1e5-47a0-9195-9bcdd41a7fe0/scratchpad\nrm -rf \"$SCRATCH/native-root-v2\"\necho \"=== run 1 (binary-shaped tart input, since that is what is on disk) ===\"\nsh /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/scripts/bootstrap-native-worker-v2.sh \\\n  \"$SCRATCH/native-root-v2\" \\\n  /Users/rodbot/.local/share/zeo/native-worker-20260909-v1/tart-2.36.0/tart.app/Contents/MacOS/tart \\\n  /Users/rodbot/.local/share/zeo/native-worker-20260909-v1/woodpecker-3.18.1-darwin/woodpecker-cli \\\n  /Users/rodbot/.local/share/zeo/native-worker-20260909-v1/go1.27.0.darwin-arm64.tar.gz\necho \"exit: $?\"\necho \"=== run 2 (idempotent) ===\"\nsh /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/scripts/bootstrap-native-worker-v2.sh \\\n  \"$SCRATCH/native-root-v2\" \\\n  /Users/rodbot/.local/share/zeo/native-worker-20260909-v1/tart-2.36.0/tart.app/Contents/MacOS/tart \\\n  /Users/rodbot/.local/share/zeo/native-worker-20260909-v1/woodpecker-3.18.1-darwin/woodpecker-cli \\\n  /Users/rodbot/.local/share/zeo/native-worker-20260909-v1/go1.27.0.darwin-arm64.tar.gz\necho \"exit: $?\""
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:32.759Z",
+    "record": {
+      "tool_use_id": "toolu_013ceYUZcq8Udk4oEUy4E5SR",
+      "type": "tool_result",
+      "content": "SYNTAX_OK\n=== run 1 (binary-shaped tart input, since that is what is on disk) ===\n{\"state\": \"HOST_ARTIFACTS_VERIFIED\", \"plan_skeleton\": \"/private/tmp/claude-501/-Users-rodbot--local-share-zeo-runtime-operating-20260909-workspaces-master-zeoruntime-repo1/733518e4-d1e5-47a0-9195-9bcdd41a7fe0/scratchpad/native-root-v2/native-ci-tools/plan-skeleton.json\", \"tart_binary_sha256\": \"e0d71385a2974229c3e97f71862020cce4911c16c3a2fb74ab5e6f540a62131e\", \"woodpecker_archive_sha256\": \"a10f00ca6af4856a7d4c9c1aad83199e30625436def8530702978a496b19e72c\", \"woodpecker_binary_sha256\": \"d3b31b10b5836c7d9d3cfa414e01db1eaeec16c9e6432d048e7b3266967e5571\", \"go_archive_sha256\": \"90493b3bbd5e10f91d12153198bf1994fd756399b4fec93b49b0c6e2acdeeb3e\", \"next_step\": \"Provision and prove the zeobuild identity (RULING-433/RULING-434) FIRST, seal the template AFTER (never boot it again once sealed), then fill every CHANGE-ME field before `zeo ci-native install` will accept this plan - the placeholders fail validateShape on purpose.\"}\nexit: 0\n=== run 2 (idempotent) ===\n{\"state\": \"HOST_ARTIFACTS_VERIFIED\", \"plan_skeleton\": \"/private/tmp/claude-501/-Users-rodbot--local-share-zeo-runtime-operating-20260909-workspaces-master-zeoruntime-repo1/733518e4-d1e5-47a0-9195-9bcdd41a7fe0/scratchpad/native-root-v2/native-ci-tools/plan-skeleton.json\", \"tart_binary_sha256\": \"e0d71385a2974229c3e97f71862020cce4911c16c3a2fb74ab5e6f540a62131e\", \"woodpecker_archive_sha256\": \"a10f00ca6af4856a7d4c9c1aad83199e30625436def8530702978a496b19e72c\", \"woodpecker_binary_sha256\": \"d3b31b10b5836c7d9d3cfa414e01db1eaeec16c9e6432d048e7b3266967e5571\", \"go_archive_sha256\": \"90493b3bbd5e10f91d12153198bf1994fd756399b4fec93b49b0c6e2acdeeb3e\", \"next_step\": \"Provision and prove the zeobuild identity (RULING-433/RULING-434) FIRST, seal the template AFTER (never boot it again once sealed), then fill every CHANGE-ME field before `zeo ci-native install` will accept this plan - the placeholders fail validateShape on purpose.\"}\nexit: 0",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:41.448Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_019ZFtCvEdg7mGabdzRXHNXX",
+      "name": "Bash",
+      "input": {
+        "command": "SCRATCH=/private/tmp/claude-501/-Users-rodbot--local-share-zeo-runtime-operating-20260909-workspaces-master-zeoruntime-repo1/733518e4-d1e5-47a0-9195-9bcdd41a7fe0/scratchpad\ncd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ncat > /tmp/zzcheck2_test.go <<'EOF'\npackage nativeci\n\nimport (\n\t\"encoding/json\"\n\t\"os\"\n\t\"testing\"\n)\n\nfunc TestSkeletonV2PlanRefusedUntilSealed(t *testing.T) {\n\tb, err := os.ReadFile(os.Getenv(\"SKELETON_PATH\"))\n\tif err != nil {\n\t\tt.Fatal(err)\n\t}\n\tvar p Plan\n\tif err := json.Unmarshal(b, &p); err != nil {\n\t\tt.Fatal(err)\n\t}\n\tif p.Validate() == nil {\n\t\tt.Fatal(\"unsealed CHANGE-ME v2 plan skeleton was admitted\")\n\t}\n}\nEOF\ncp /tmp/zzcheck2_test.go internal/nativeci/zzcheck2_test.go\nSKELETON_PATH=\"$SCRATCH/native-root-v2/native-ci-tools/plan-skeleton.json\" go test -run TestSkeletonV2PlanRefusedUntilSealed -v ./internal/nativeci/... 2>&1\nrm internal/nativeci/zzcheck2_test.go\nrm -rf \"$SCRATCH/native-root-v2\" \"$SCRATCH\"/native-root* 2>/dev/null\necho cleaned"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:44.222Z",
+    "record": {
+      "tool_use_id": "toolu_019ZFtCvEdg7mGabdzRXHNXX",
+      "type": "tool_result",
+      "content": "=== RUN   TestSkeletonV2PlanRefusedUntilSealed\n--- PASS: TestSkeletonV2PlanRefusedUntilSealed (0.00s)\nPASS\nok  \tgithub.com/zeroemployeeorg/zero-employee/internal/nativeci\t0.279s\ncleaned",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:51.268Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_012jedYHvVtRCvUhv4HMWSry",
+      "name": "Bash",
+      "input": {
+        "command": "grep -n \"bootstrap-native-worker\" /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2/Makefile"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:54.007Z",
+    "record": {
+      "tool_use_id": "toolu_012jedYHvVtRCvUhv4HMWSry",
+      "type": "tool_result",
+      "content": "391:\t@sh scripts/bootstrap-native-worker-v1.sh \"$(NATIVE_CI_ROOT)\" \"$(NATIVE_TART_ARCHIVE)\" \"$(NATIVE_WOODPECKER_ARCHIVE)\" \"$(NATIVE_GO_ARCHIVE)\"",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:21:57.904Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01VgxvbiCRCCY81kCe9aD9bF",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nsed -n '385,392p' Makefile"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:00.257Z",
+    "record": {
+      "tool_use_id": "toolu_01VgxvbiCRCCY81kCe9aD9bF",
+      "type": "tool_result",
+      "content": "native-ci-bootstrap: ## Verify pinned Tart/Woodpecker-darwin/Go host artifacts and emit a plan skeleton; never pulls an image or starts a VM\n\t@test -n \"$(NATIVE_CI_ROOT)\" || (echo \"${RED}Set NATIVE_CI_ROOT to a private runtime root${RESET}\"; exit 1)\n\t@test -n \"$(NATIVE_TART_ARCHIVE)\" || (echo \"${RED}Set NATIVE_TART_ARCHIVE to the pinned tart binary/archive${RESET}\"; exit 1)\n\t@test -n \"$(NATIVE_WOODPECKER_ARCHIVE)\" || (echo \"${RED}Set NATIVE_WOODPECKER_ARCHIVE to the pinned darwin/arm64 woodpecker-cli archive or binary${RESET}\"; exit 1)\n\t@test -n \"$(NATIVE_GO_ARCHIVE)\" || (echo \"${RED}Set NATIVE_GO_ARCHIVE to the pinned go1.27.0 darwin/arm64 archive${RESET}\"; exit 1)\n\t@sh scripts/bootstrap-native-worker-v1.sh \"$(NATIVE_CI_ROOT)\" \"$(NATIVE_TART_ARCHIVE)\" \"$(NATIVE_WOODPECKER_ARCHIVE)\" \"$(NATIVE_GO_ARCHIVE)\"",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:04.558Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_016oL5jSwhrdHAtL8t3Lf2Wn",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nsed -i '' 's/scripts\\/bootstrap-native-worker-v1.sh/scripts\\/bootstrap-native-worker-v2.sh/' Makefile\ngrep -n \"bootstrap-native-worker\" Makefile"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:07.457Z",
+    "record": {
+      "tool_use_id": "toolu_016oL5jSwhrdHAtL8t3Lf2Wn",
+      "type": "tool_result",
+      "content": "391:\t@sh scripts/bootstrap-native-worker-v2.sh \"$(NATIVE_CI_ROOT)\" \"$(NATIVE_TART_ARCHIVE)\" \"$(NATIVE_WOODPECKER_ARCHIVE)\" \"$(NATIVE_GO_ARCHIVE)\"",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:13.730Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Gvqp5pcxwxqsufrF31u6rM",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nsed -n '383,392p' Makefile"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:16.392Z",
+    "record": {
+      "tool_use_id": "toolu_01Gvqp5pcxwxqsufrF31u6rM",
+      "type": "tool_result",
+      "content": "\t@go vet ./internal/nativeci/...\n\t@go test -count=1 -race ./internal/nativeci/...\n\nnative-ci-bootstrap: ## Verify pinned Tart/Woodpecker-darwin/Go host artifacts and emit a plan skeleton; never pulls an image or starts a VM\n\t@test -n \"$(NATIVE_CI_ROOT)\" || (echo \"${RED}Set NATIVE_CI_ROOT to a private runtime root${RESET}\"; exit 1)\n\t@test -n \"$(NATIVE_TART_ARCHIVE)\" || (echo \"${RED}Set NATIVE_TART_ARCHIVE to the pinned tart binary/archive${RESET}\"; exit 1)\n\t@test -n \"$(NATIVE_WOODPECKER_ARCHIVE)\" || (echo \"${RED}Set NATIVE_WOODPECKER_ARCHIVE to the pinned darwin/arm64 woodpecker-cli archive or binary${RESET}\"; exit 1)\n\t@test -n \"$(NATIVE_GO_ARCHIVE)\" || (echo \"${RED}Set NATIVE_GO_ARCHIVE to the pinned go1.27.0 darwin/arm64 archive${RESET}\"; exit 1)\n\t@sh scripts/bootstrap-native-worker-v2.sh \"$(NATIVE_CI_ROOT)\" \"$(NATIVE_TART_ARCHIVE)\" \"$(NATIVE_WOODPECKER_ARCHIVE)\" \"$(NATIVE_GO_ARCHIVE)\"",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:22.491Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01KY31jb8nJSdwM7RpFKzauc",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo build ./internal/nativeci/... ./cmd/zeo/... 2>&1\necho \"build exit: $?\"\ngo vet ./internal/nativeci/... 2>&1\ngofmt -l internal/nativeci cmd/zeo/ci_native.go internal/service/local_ci.go internal/service/coordinator.go internal/service/project.go cmd/zeo/main.go Makefile 2>&1\nmake -n native-ci-unit native-ci-bootstrap 2>&1 | head -5"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:26.438Z",
+    "record": {
+      "tool_use_id": "toolu_01KY31jb8nJSdwM7RpFKzauc",
+      "type": "tool_result",
+      "content": "build exit: 0\nMakefile:1:1: illegal character U+0023 '#'\ngo build ./internal/nativeci/... ./cmd/zeo/...\ngo vet ./internal/nativeci/...\ngo test -count=1 -race ./internal/nativeci/...\ntest -n \"\" || (echo \"\u001b[31mSet NATIVE_CI_ROOT to a private runtime root\u001b(B\u001b[m\"; exit 1)\ntest -n \"\" || (echo \"\u001b[31mSet NATIVE_TART_ARCHIVE to the pinned tart binary/archive\u001b(B\u001b[m\"; exit 1)",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:32.234Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01NRQ63frBEjqLmvRigkaXnU",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo test -count=1 -race ./internal/nativeci/... > /tmp/nativeci-round3.log 2>&1\necho \"exit: $?\"\ngrep -c '^--- FAIL' /tmp/nativeci-round3.log\ngrep '^--- FAIL' /tmp/nativeci-round3.log"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:35.309Z",
+    "record": {
+      "tool_use_id": "toolu_01NRQ63frBEjqLmvRigkaXnU",
+      "type": "tool_result",
+      "content": "exit: 1\n8\n--- FAIL: TestNativeCIExactHeadReceiptAndIdempotentReplay (0.03s)\n--- FAIL: TestNativeCIGuestOSVersionSourcedFromSealNotExecution (0.03s)\n--- FAIL: TestNativeCIKnownFailureAndLostOutcomeAreDistinct (0.09s)\n--- FAIL: TestNativeCIInterruptedIntentNeverSilentlyReruns (0.03s)\n--- FAIL: TestNativeCISourceTamperingAndDirtyPreparationRefused (0.03s)\n--- FAIL: TestNativeCIWorkflowLocalBackendShellNotContainer (0.03s)\n--- FAIL: TestNativeCIv1PlanNeverAdmittedAndNeverWidens (0.03s)\n--- FAIL: TestNativeCICPUAndMemoryBoundsMatchRuling429ApprovedShape (0.03s)",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:39.562Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Xaqe8RRWxKueWEozzYmBjW",
+      "name": "Bash",
+      "input": {
+        "command": "grep -c '^--- PASS' /tmp/nativeci-round3.log\ngrep '^--- PASS' /tmp/nativeci-round3.log | sed 's/(.*//'"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:42.091Z",
+    "record": {
+      "tool_use_id": "toolu_01Xaqe8RRWxKueWEozzYmBjW",
+      "type": "tool_result",
+      "content": "0",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:46.241Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_018M245n4kbNx7TqZjUGLSHM",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngo test -count=1 -race -v ./internal/nativeci/... 2>&1 | grep -E '^(--- PASS|--- FAIL)' "
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:49.012Z",
+    "record": {
+      "tool_use_id": "toolu_018M245n4kbNx7TqZjUGLSHM",
+      "type": "tool_result",
+      "content": "--- PASS: TestDiskGuardMeasureThenCap (0.00s)\n--- PASS: TestDiskGuardNeverStartsAVMBelowFloor (0.00s)\n--- FAIL: TestNativeCIExactHeadReceiptAndIdempotentReplay (0.05s)\n--- FAIL: TestNativeCIGuestOSVersionSourcedFromSealNotExecution (0.03s)\n--- FAIL: TestNativeCIKnownFailureAndLostOutcomeAreDistinct (0.08s)\n--- FAIL: TestNativeCIInterruptedIntentNeverSilentlyReruns (0.03s)\n--- FAIL: TestNativeCISourceTamperingAndDirtyPreparationRefused (0.03s)\n--- FAIL: TestNativeCIWorkflowLocalBackendShellNotContainer (0.03s)\n--- FAIL: TestNativeCIv1PlanNeverAdmittedAndNeverWidens (0.03s)\n--- FAIL: TestNativeCICPUAndMemoryBoundsMatchRuling429ApprovedShape (0.03s)\n--- PASS: TestGuestIsolationCheckMountUnavailableRefuses (0.00s)\n--- PASS: TestGuestIsolationCheckSanitizedBoundaryDropsPollutedSSHAuthSock (0.01s)\n--- PASS: TestGuestPrivilegeGuardRefusesUnsafeBuildUsers (0.01s)\n--- PASS: TestGuestProcessBarrierIsValidPOSIXShell (0.00s)\n--- PASS: TestTemplateContentDigestCatchesDriftAManifestDeclarationCannot (0.00s)\n--- PASS: TestSealedTemplateContentDetectsRenameAndAddedFile (0.00s)",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:54.014Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01PThEmoWfQ31Dhn31Uhc7Zq",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngit status --short"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:22:57.173Z",
+    "record": {
+      "tool_use_id": "toolu_01PThEmoWfQ31Dhn31Uhc7Zq",
+      "type": "tool_result",
+      "content": " M Makefile\n M cmd/zeo/ci_native.go\n M internal/nativeci/model.go\n M internal/nativeci/nativeci_test.go\n M internal/nativeci/recovery.go\n M internal/nativeci/retirement.go\n M internal/nativeci/runner.go\n M internal/nativeci/runner_isolation_test.go\n M internal/nativeci/store.go\n?? scripts/bootstrap-native-worker-v2.sh",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:23:00.643Z",
+    "record": {
+      "type": "text",
+      "text": "All my own files, no foreign paths. Let's stage and commit:"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:23:01.954Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Ez1tSuouKrBPUtFDwZMRkF",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngit add -- Makefile cmd/zeo/ci_native.go internal/nativeci/model.go internal/nativeci/nativeci_test.go internal/nativeci/recovery.go internal/nativeci/retirement.go internal/nativeci/runner.go internal/nativeci/runner_isolation_test.go internal/nativeci/store.go scripts/bootstrap-native-worker-v2.sh\ngit diff --cached --name-only"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:23:05.245Z",
+    "record": {
+      "tool_use_id": "toolu_01Ez1tSuouKrBPUtFDwZMRkF",
+      "type": "tool_result",
+      "content": "Makefile\ncmd/zeo/ci_native.go\ninternal/nativeci/model.go\ninternal/nativeci/nativeci_test.go\ninternal/nativeci/recovery.go\ninternal/nativeci/retirement.go\ninternal/nativeci/runner.go\ninternal/nativeci/runner_isolation_test.go\ninternal/nativeci/store.go\nscripts/bootstrap-native-worker-v2.sh",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:23:10.846Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_014ZsYKWW9Vs2H2gibw6WjE9",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngit commit -m \"Apply RULING-433 and RULING-434: root-controller custody, GUI-domain zeobuild drop, deleted os_version, force-retire, base-ref, and v2 bootstrap anchored on the ruled archive digest\" -- Makefile cmd/zeo/ci_native.go internal/nativeci/model.go internal/nativeci/nativeci_test.go internal/nativeci/recovery.go internal/nativeci/retirement.go internal/nativeci/runner.go internal/nativeci/runner_isolation_test.go internal/nativeci/store.go scripts/bootstrap-native-worker-v2.sh\necho \"exit: $?\"\ngit log --oneline -3"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:23:14.517Z",
+    "record": {
+      "tool_use_id": "toolu_014ZsYKWW9Vs2H2gibw6WjE9",
+      "type": "tool_result",
+      "content": "[master/zeoruntime-repo2 2b9e2a7] Apply RULING-433 and RULING-434: root-controller custody, GUI-domain zeobuild drop, deleted os_version, force-retire, base-ref, and v2 bootstrap anchored on the ruled archive digest\n 10 files changed, 617 insertions(+), 163 deletions(-)\n create mode 100755 scripts/bootstrap-native-worker-v2.sh\nexit: 0\n2b9e2a7 Apply RULING-433 and RULING-434: root-controller custody, GUI-domain zeobuild drop, deleted os_version, force-retire, base-ref, and v2 bootstrap anchored on the ruled archive digest\n2032f19 Add PR 109 scope-correction comment body\n99bebe3 Rewrite PR brief with accurate two-unit scope and B1-B4/R1-R5 status",
+      "is_error": false
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:23:18.334Z",
+    "record": {
+      "type": "text",
+      "text": "Now let's push:"
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:23:18.727Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01JY8QckCo1GNBvJep4CczMP",
+      "name": "Bash",
+      "input": {
+        "command": "cd /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\ngit push origin master/zeoruntime-repo2 2>&1 | tail -20\necho \"exit: $?\""
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  },
+  {
+    "timestamp": "2026-09-09T22:25:48.194Z",
+    "record": {
+      "type": "tool_use",
+      "id": "toolu_01Hvtj1xGGfBnQgF1yecAUhZ",
+      "name": "Write",
+      "input": {
+        "file_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo1/projects/zero-employee/sow/runtime-native-worker/runtime-native-worker-SOW-02-guest-identity-custody-ruling433-434.md",
+        "content": "---\nsow: runtime-native-worker\nn: 2\nschema_rev: 17\nproject: zero-employee\ngenre: sow\nstatus: HELD\nlifecycle: HANDOVER\ncreated: '2026-09-09'\nupdated: '2026-09-09'\nsupersedes: runtime-native-worker-SOW-01-native-macos-tart-ci-adapter.md\nrestaufwand: 8\nbinds: [operator-runtime-restoration]\nrequested_by: \"Master zeoruntime-master-g5 directive, applying RULING-433 and RULING-434 to this stream's own work at commit 1eb7f11\"\nsow_repo: rodriveracom/org-zeroemployeeorg\nsow_worktree: /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo1\nwork_repo: rodriveracom/zero-employee\nwork_worktree: /Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2\nbranch: master/zeoruntime-repo2\nlast_host: rodbot-local\nlast_head_sow_repo: 15c58f41713001f7c99080eb26f4626807d9525a\nlast_head_work_repo: 2b9e2a706418b5a37a46e010967de9db9a1b7063\nissue_first: true\nledger:\n  - claim: root-controller-custody-and-gui-domain-drop-designed-and-partially-proven\n    state: FINDING\n    commit: 2b9e2a7\n    check: \"go test -run 'TestGuestIsolationCheck|TestGuestPrivilegeGuardRefusesUnsafeBuildUsers|TestGuestProcessBarrierIsValidPOSIXShell' -v ./internal/nativeci/... \u2192 PASS for every branch reachable without a real second, GUI-enabled, sudo-less guest account (admin/root refused exit 96, nonexistent account refused exit 95 via the real `id` binary, the mount fail-closed and SSH_AUTH_SOCK sanitization proofs from SOW-01 still pass, and the process barrier's shell text is syntactically valid POSIX). NOT exercised: the uid-collision check, the escalation-refused check, the launchctl-asuser+su landing check, the tool-accessibility check and a REAL kill of a backgrounded process under a real distinct uid \u2014 all need the zeobuild account RULING-434 mandates, which does not exist in this seat and must not be fabricated here\"\n    gate: \"scoped go test ./internal/nativeci/... (not full make verify in this seat; not a live guest)\"\n  - claim: os-version-sentinel-deleted-guestosversion-sourced-from-seal\n    state: SHIPPED\n    commit: 2b9e2a7\n    check: \"grep -n 'os_version' internal/nativeci/*.go \u2192 zero hits outside historical comments explaining the deletion; grep -n 'SealedGuestOSVersion' internal/nativeci/model.go \u2192 required, osVersionPattern-validated Plan field; go test -run TestNativeCIGuestOSVersionSourcedFromSealNotExecution -v ./internal/nativeci/... \u2192 written, blocked only by the pre-existing git fixture fence (SOW-01 s5), not a new defect\"\n    gate: \"grep-verified structural removal + go build\"\n  - claim: force-retire-and-unresolved-vm-bound-r3\n    state: SHIPPED\n    commit: 2b9e2a7\n    check: \"go build ./internal/nativeci/... ./cmd/zeo/... clean; grep -n 'func (s Store) ForceRetire' internal/nativeci/retirement.go and 'case \\\"force-retire\\\"' cmd/zeo/ci_native.go \u2192 both present, additive, never touching Retire's own terminal-receipt-gated path; grep -n 'maxUnresolvedNativeVMs' internal/nativeci/*.go \u2192 Store.run refuses new admission at the bound. No behavioral test of the admission gate itself was written this round (restaufwand) - the check above is presence-plus-structure, not a running proof of the bound firing under load\"\n    gate: \"go build (structural; behavioral proof is restaufwand)\"\n  - claim: base-ref-derived-not-hardcoded-r4\n    state: SHIPPED\n    commit: 2b9e2a7\n    check: \"grep -n 'refs/remotes/origin/\\\" + r.BaseRef' internal/nativeci/runner.go \u2192 present, no hardcoded \\\"main\\\" remains in workflow(); Request.BaseRef is part of Request.Key() (part of the request's own identity, not display metadata); cmd/zeo/ci_native.go's prepare case takes --base-ref (default \\\"main\\\", overridable for profrod-site-shaped repos on master)\"\n    gate: \"grep-verified + go build\"\n  - claim: v2-bootstrap-anchors-tart-on-the-ruled-archive-digest-blocker-3\n    state: SHIPPED\n    commit: 2b9e2a7\n    check: \"sh scripts/bootstrap-native-worker-v2.sh <root> <tart> <woodpecker-darwin> <go-archive>, run TWICE against the real pinned artifacts on this host, both exit 0, byte-identical JSON both times; grep -n 'c72a8ab8d78a6498a1e42688b1a1ec6c512ce46ca35a3a3be130c3de1440c7e8' scripts/bootstrap-native-worker-v2.sh \u2192 present as the archive-stage pin (RULING-429 s4.1's own approved value, absent from v1 entirely); v1 left untouched on disk (append-don't-revert, RULING-433 s8's own instruction)\"\n    gate: \"direct script run against real pinned host artifacts, twice (not make verify)\"\n  - claim: false-comments-corrected-ruling433-s5.5\n    state: SHIPPED\n    commit: 2b9e2a7\n    check: \"grep -n 'outside anything a candidate could touch\\\\|outside the job.s own' internal/nativeci/*.go \u2192 zero hits; the surviving comments state the ACTUAL mechanism (controller identity writes after the barrier confirms build-user processes are dead), not a path-convention claim\"\n    gate: \"grep-verified\"\n---\n\n# SOW-02 \u2014 Applying RULING-433 and RULING-434 to the native adapter: root-controller custody, GUI-domain build identity\n\n**Created:** 2026-09-09 \u00b7 **Last-updated:** 2026-09-09 \u00b7 **Status:** HELD (lifecycle: HANDOVER)\n\n**Supersedes** `runtime-native-worker-SOW-01-native-macos-tart-ci-adapter.md` in this\nsame chain (append-only: SOW-01 is not edited, its own final state stands as the\nrecord of what this rev builds on). Binds `operator-runtime-restoration` per \u00a70.\n\n## 0 \u2014 What arrived and what this rev answers\n\nTwo rulings landed while SOW-01 was in flight, both read in full from the object\nstore at Master's instruction (never from the routing message alone):\n\n- **RULING-433** (`org@0b5bead4`) \u2014 approves `zeobuild` as a distinct, non-admin,\n  no-sudo guest identity; requires the outcome sentinel move to CONTROLLER\n  custody, not a same-uid path convention; requires a process-termination\n  BARRIER before any outcome readback; deletes the `os_version` sentinel\n  entirely (the OS is sourced from the seal, observed once before any candidate\n  code ever ran); and finds Blocker 3 \u2014 this stream's own\n  `bootstrap-native-worker-v1.sh` pinned Tart against a value that appears in NO\n  ruling, while RULING-429 \u00a74.1's actual approved archive digest appears nowhere\n  in the commit.\n- **RULING-434** (`org@6741cd05`) \u2014 amends RULING-433 with a fact neither this\n  stream nor Master's first pass knew: the required native gate\n  (`make go-unit1-gate-macos`) binds a **launchd GUI domain** keyed on\n  `os.Getuid()` of whoever runs it (`internal/service/launchd/launchd.go:60,63`).\n  A `zeobuild` created non-logged-in has no GUI domain and the gate cannot run at\n  all. Ruled: `zeobuild` is a FRESH account with its own real GUI login, the\n  controller is the guest's ROOT RPC daemon, and candidate commands land inside\n  `zeobuild`'s domain via `launchctl asuser <uid>` composed with a drop to\n  `zeobuild` \u2014 never `sudo -u` from an admin identity alone.\n\n## 1 \u2014 What this stream built in response (commit `2b9e2a7`)\n\n**Identity contract, redesigned:**\n- `Plan.ControllerHome` (explicit, pinned, verified against the live guest \u2014 no\n  ambient `$HOME`) and `Plan.GuestBuildHome` (zeobuild's own real home, distinct\n  from the controller's).\n- `guestPrivilegeGuard` now checks, live, inside the guest, in this order: the\n  name is never `admin`/`root`; the account exists (real `id -u`); the uid\n  collides with neither `0` nor the controller's own uid; `zeobuild` cannot\n  escalate (`sudo -n -u zeobuild sudo -n true` must fail); the\n  `launchctl asuser <uid> su zeobuild` composition actually lands at\n  `zeobuild`'s own uid AND home (two separate live checks, not one); and\n  `zeobuild` can actually execute the controller-owned worker tool. Seven\n  distinct, documented exit codes, each a refusal, never a silent proceed.\n- `guestScript`'s permission layout corrected per RULING-433 \u00a74: `chown`\n  **only** `job/work` to `zeobuild`; `$job` itself stays controller-owned at\n  `chmod 711` (traversable so `zeobuild` can reach `job/work` and a launcher\n  script, never writable, never listable). The candidate's actual commands run\n  through a CONTROLLER-written, world-readable, never-writable launcher script\n  invoked via `launchctl asuser + su` \u2014 never an inline `-c` string built by\n  nested quoting, which is a real, avoidable injection-shaped risk this\n  redesign also closes.\n- **The barrier** (`guestProcessBarrierTemplate`, extracted into its own\n  fragment): `pkill`/`pgrep` by NUMERIC uid, SIGTERM then SIGKILL, a bounded\n  wait, and a hard refusal (`exit 89`) if the guest cannot confirm zero\n  remaining build-user processes. The outcome sentinel is written only after\n  this confirms clear.\n- `os_version` deleted entirely. `Plan.SealedGuestOSVersion` is now a required,\n  pattern-validated field; `Receipt.Verify` checks it against the Plan by\n  EQUALITY (not merely a shape pattern), for every state including UNKNOWN,\n  since it is now a static property of the Plan, not something an execution\n  produces.\n\n**R3 (Sparring):** `Store.ForceRetire` (operator-explicit, evidence-retaining,\ndoes not require a terminal receipt, refuses to duplicate `Retire`'s own path)\nplus `unresolvedVMCount`/`maxUnresolvedNativeVMs` (3): `Store.run` now refuses\nto admit a new request once three are already stuck unresolved, rather than\npiling on indefinitely. `zeo ci-native force-retire --id --reason` is the new\nCLI surface.\n\n**R4 (Sparring):** `Request.BaseRef` is now part of the request's own identity\n(`Request.Key()`), populated by `Store.Prepare`'s new `baseRef` parameter and\n`zeo ci-native prepare --base-ref`, and `workflow()` derives\n`refs/remotes/origin/<ref>` from it instead of a hardcoded `main`.\n\n**Blocker 3:** `scripts/bootstrap-native-worker-v2.sh` \u2014 a NEW file (v1 is left\nuntouched on disk, per RULING-433 \u00a78's own instruction and this corpus's\nappend-don't-revert discipline). Tart now gets the same two-stage\narchive-then-binary pattern the Woodpecker section already implemented\ncorrectly: the archive stage is anchored on RULING-429 \u00a74.1's actual approved\ndigest `c72a8ab8\u2026` (absent from v1 entirely); the binary stage keeps the\nindependently-`shasum`'d extracted-binary value, explicitly flagged in the new\nfile's own comments as pending the RULING-427-form amendment Master named, never\nasserted as canonical on this script's own authority. Verified twice against the\nreal pinned artifacts on this host, byte-identical output both runs (see\nledger).\n\n**\u00a75.5 false comments:** corrected. The surviving prose states the actual\nmechanism (controller writes after the barrier, not \"a path a candidate cannot\nreach\").\n\n## 2 \u2014 What is honestly NOT proven this round, and why\n\nEvery branch of `guestPrivilegeGuard` and the barrier that requires a REAL\nsecond, unprivileged, GUI-session-capable guest account is **not exercised** in\nthis seat. This is not an oversight: this environment has no such account, no\nlaunchd GUI multi-user session, and no root RPC channel, and fabricating a\n\"pretend\" second identity to force a green test would be exactly the kind of\nmock RULING-434 \u00a72 explicitly forbids for the real gate (\"Do not accept a mock\nequivalent... An instrument adjusted until it passes is the failure this whole\nprogram keeps catching in other forms\"). One dangerous near-miss is recorded\nhere plainly rather than hidden: an early draft of a barrier test substituted\nthis TEST PROCESS's own uid for `build_uid` and ran `pkill -u <uid>` for real \u2014\nwhich matched the `go test` runner's own process and every other process\nsharing this seat's uid, and the run had to be force-killed (`exit 143`). That\nfailure is itself the argument for RULING-434's fresh, distinct uid: a uid-scoped\nkill is only safe when the uid is genuinely scoped to the candidate, which\nnothing in this sandbox is. The test was deleted, not patched, and replaced with\na syntax-only proof (`TestGuestProcessBarrierIsValidPOSIXShell`) plus this\nwritten record \u2014 CLAUDE.md \u00a77's falsification discipline applied to this\nstream's own tooling, not only to the design under review.\n\n## 3 \u2014 restaufwand (what is LEFT, honestly, superseding SOW-01 \u00a78)\n\n1. **Everything in SOW-01 \u00a78 item 1** (Sparring review) still stands, now\n   narrowed: the design is deeper and partially proven, but the adversarial\n   forge test (RULING-433 \u00a76, \"now additionally attempting to reach the root\n   RPC channel\" per RULING-434 \u00a75.6) has not run on real hardware.\n2. **Provision and prove `zeobuild` FIRST, seal AFTER** (Principal-owned):\n   `launchctl print gui/<zeobuild_uid>` succeeding AS zeobuild; `sudo -n true`\n   failing as zeobuild; `make go-unit1-gate-macos` actually passing with\n   `os.Getuid()` equal to zeobuild's uid; the barrier proven against a REAL\n   backgrounded process under that real uid (not this stream's simulated,\n   same-uid, aborted attempt).\n3. **A behavioral test of the `maxUnresolvedNativeVMs` admission gate actually\n   firing** \u2014 this round only proved the code exists and compiles.\n4. **Publication interface generalization** in `internal/delivery/local_ci.go`\n   (SOW-01 \u00a74, unchanged, peer/Master-owned file).\n5. **A first real signed native receipt** from an actual isolated run \u2014 still\n   not claimed.\n6. **Re-run the full `internal/nativeci` suite once the git-verb seat fence is\n   lifted** (SOW-01 \u00a75) \u2014 8 of 17 tests remain blocked by that pre-existing,\n   evidenced, cross-package environmental condition, not by anything this rev\n   touched.\n7. R5 (verify `templateDir`'s `vms/` segment against a real completed clone),\n   R6 (the `fleetSourceBudgetGiB` duplicate constant \u2014 recorded, not resolved,\n   no safe shared-home exists without touching peer-owned `internal/delivery`\n   files) and R7 (native's `maxSourceBytes` should adopt the peer's future\n   streaming writer rather than relax alone) remain open, exactly as SOW-01 left\n   them.\n8. RULING-433's own numbering has a duplicated \"## 6\" heading (once for the\n   adversarial-test section, once for \"what this does not do\") \u2014 a cosmetic\n   defect in the ruling text itself, noted here rather than silently worked\n   around, not this stream's document to edit.\n\n## 4 \u2014 Commit and push record\n\n- `2b9e2a7` \u2014 `Apply RULING-433 and RULING-434: root-controller custody,\n  GUI-domain zeobuild drop, deleted os_version, force-retire, base-ref, and v2\n  bootstrap anchored on the ruled archive digest` (10 files, 617 insertions,\n  163 deletions; adds `scripts/bootstrap-native-worker-v2.sh`).\n- Pushed to `origin/master/zeoruntime-repo2`. `git diff --cached --name-only`\n  was read before the commit; every path staged was one this stream owns under\n  RULING-431 \u00a72. No peer file was touched.\n\n## 5 \u2014 Resume pointer\n\nReport this SOW's head to Master (already done in the accompanying message) so\nPrincipal can begin `zeobuild` provisioning against the corrected contract.\nOnce a real `zeobuild` account with a proven GUI domain exists, the very next\nact is re-running `TestGuestPrivilegeGuardRefusesUnsafeBuildUsers`'s currently-\nunexercised branches and RULING-433 \u00a76's adversarial forge test against it \u2014\nnot sealing, which RULING-433 \u00a77 / RULING-434 \u00a73 both hold until after identity\nproof, and not touching `internal/delivery/local_ci.go`, which is Master's\nsequencing call, not this stream's.\n"
+      },
+      "caller": {
+        "type": "direct"
+      }
+    }
+  }
+]

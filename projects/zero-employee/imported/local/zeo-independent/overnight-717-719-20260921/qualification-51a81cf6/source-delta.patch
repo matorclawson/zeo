@@ -1,0 +1,651 @@
+diff --git a/internal/lifecycle/evidence_ownership.go b/internal/lifecycle/evidence_ownership.go
+index b19d4749..c371b332 100644
+--- a/internal/lifecycle/evidence_ownership.go
++++ b/internal/lifecycle/evidence_ownership.go
+@@ -294,6 +294,12 @@ func (a *evidenceJournalAuthority) AuthorizeEvidence(t EvidenceTransaction) ([]S
+ 			return nil, ErrEvidenceAuthority
+ 		}
+ 	}
++	return a.store.evidenceEnvelopes(g, state)
++}
++
++// Resolve every retained grant so shared policy and historical obligations
++// remain part of the same journal arithmetic, including after actor revocation.
++func (s *Store) evidenceEnvelopes(g EvidenceGrant, state EvidenceState) ([]StaffingResourceEnvelope, error) {
+ 	all := g.envelopes()
+ 	seen := map[StaffingResourceKey]StaffingResourceEnvelope{}
+ 	for _, e := range all {
+@@ -303,7 +309,7 @@ func (a *evidenceJournalAuthority) AuthorizeEvidence(t EvidenceTransaction) ([]S
+ 		if job.Ownership == nil {
+ 			return nil, ErrEvidenceAuthority
+ 		}
+-		prior, err := a.store.readEvidenceGrant(job.Ownership.GrantID)
++		prior, err := s.readEvidenceGrant(job.Ownership.GrantID)
+ 		if err != nil {
+ 			return nil, err
+ 		}
+diff --git a/internal/lifecycle/evidence_transaction.go b/internal/lifecycle/evidence_transaction.go
+index 576d3696..7bc513ff 100644
+--- a/internal/lifecycle/evidence_transaction.go
++++ b/internal/lifecycle/evidence_transaction.go
+@@ -100,11 +100,12 @@ type EvidenceTransactionReceipt struct {
+ // capability. The resource arithmetic has no separate writable balance store.
+ // History is retained; admission and ordinary writes preserve recovery space.
+ type EvidenceState struct {
+-	SchemaVersion int                               `json:"schema_version"`
+-	Jobs          map[string]EvidenceJob            `json:"jobs"`
+-	Postings      []StaffingResourcePosting         `json:"postings"`
+-	Outbox        map[string]EvidenceDeliveryIntent `json:"outbox"`
+-	Receipts      []EvidenceTransactionReceipt      `json:"receipts"`
++	TokenSettlements []ReviewTokenSettlementReceipt    `json:"token_settlements,omitempty"`
++	SchemaVersion    int                               `json:"schema_version"`
++	Jobs             map[string]EvidenceJob            `json:"jobs"`
++	Postings         []StaffingResourcePosting         `json:"postings"`
++	Outbox           map[string]EvidenceDeliveryIntent `json:"outbox"`
++	Receipts         []EvidenceTransactionReceipt      `json:"receipts"`
+ }
+ 
+ func validEvidenceDigest(s string) bool {
+diff --git a/internal/lifecycle/review_budget.go b/internal/lifecycle/review_budget.go
+index 065202bd..e11fae1a 100644
+--- a/internal/lifecycle/review_budget.go
++++ b/internal/lifecycle/review_budget.go
+@@ -7,14 +7,15 @@ import "time"
+ // limit at the same key refuses against retained journal history. A new window
+ // is an explicit policy act, not something a retry or head update can choose.
+ type ReviewProjectBudget struct {
+-	ProjectID     string `json:"project_id"`
+-	WindowID      string `json:"window_id"`
+-	PolicyID      string `json:"policy_id"`
+-	Concurrency   int64  `json:"concurrency"`
+-	Tokens        int64  `json:"tokens"`
+-	Milliseconds  int64  `json:"milliseconds"`
+-	ReserveTokens int64  `json:"reserve_tokens"`
+-	ReserveMillis int64  `json:"reserve_milliseconds"`
++	TokenSettlement *ReviewTokenSettlementPolicy `json:"token_settlement,omitempty"`
++	ProjectID       string                       `json:"project_id"`
++	WindowID        string                       `json:"window_id"`
++	PolicyID        string                       `json:"policy_id"`
++	Concurrency     int64                        `json:"concurrency"`
++	Tokens          int64                        `json:"tokens"`
++	Milliseconds    int64                        `json:"milliseconds"`
++	ReserveTokens   int64                        `json:"reserve_tokens"`
++	ReserveMillis   int64                        `json:"reserve_milliseconds"`
+ }
+ 
+ func (g EvidenceGrant) validateReviewBudget() error {
+@@ -22,6 +23,11 @@ func (g EvidenceGrant) validateReviewBudget() error {
+ 	if b == nil {
+ 		return nil // Retained legacy grants remain readable for recovery.
+ 	}
++	if p := b.TokenSettlement; p != nil {
++		if !staffingCanonicalID(p.ID) || len(p.ID) > 128 || !staffingCanonicalID(p.PrincipalID) || len(p.PrincipalID) > 128 || p.PrincipalID == g.ActorID || p.PrincipalID == g.WorkerID || p.Basis != "provider-total-with-measured-input/v1" || !p.ExpiresAt.After(g.IssuedAt) {
++			return ErrEvidenceInvalid
++		}
++	}
+ 	for _, id := range []string{b.ProjectID, b.WindowID, b.PolicyID} {
+ 		if !staffingCanonicalID(id) || len(id) > 128 {
+ 			return ErrEvidenceInvalid
+diff --git a/internal/lifecycle/review_settlement.go b/internal/lifecycle/review_settlement.go
+new file mode 100644
+index 00000000..4fd253f0
+--- /dev/null
++++ b/internal/lifecycle/review_settlement.go
+@@ -0,0 +1,223 @@
++package lifecycle
++
++import (
++	"encoding/json"
++	"errors"
++	"path/filepath"
++	"reflect"
++	"time"
++)
++
++var ErrReviewUsageUnknown = errors.New("lifecycle.review_usage_unknown")
++
++// Explicit protected grant scope. Neither a recovery principal's name nor an
++// actor's revoked grant implies this entitlement. No defaults are supplied.
++type ReviewTokenSettlementPolicy struct {
++	ID          string    `json:"id"`
++	PrincipalID string    `json:"principal_id"`
++	Basis       string    `json:"basis"`
++	ExpiresAt   time.Time `json:"expires_at"`
++}
++
++type ReviewTokenSettlementReceipt struct {
++	ID                string                 `json:"id"`
++	JobID             string                 `json:"job_id"`
++	ClosedJobSHA256   string                 `json:"closed_job_sha256"`
++	PolicySHA256      string                 `json:"policy_sha256"`
++	ObservationSHA256 string                 `json:"observation_sha256"`
++	Observation       ReviewUsageObservation `json:"observation"`
++	Tokens            int64                  `json:"tokens"`
++	ReleasedTokens    int64                  `json:"released_tokens"`
++	SettledAt         time.Time              `json:"settled_at"`
++	FirstPosting      int64                  `json:"first_posting"`
++	LastPosting       int64                  `json:"last_posting"`
++}
++
++// SettleReviewTokens is a trusted runtime effect, not an actor route. Principal
++// must come from authenticated delegation. It settles only final, consistently
++// attributed token usage; whole-job time remains held. It cannot reopen a job,
++// deliver a result, revise admission or mint another generation allowance.
++func (s *Store) SettleReviewTokens(jobID, principal string, profile EvidenceProfile) (ReviewTokenSettlementReceipt, error) {
++	return s.settleReviewTokens(jobID, principal, profile, nil)
++}
++
++func (s *Store) settleReviewTokens(jobID, principal string, profile EvidenceProfile, boundary func(string)) (ReviewTokenSettlementReceipt, error) {
++	var zero ReviewTokenSettlementReceipt
++	if !validEvidenceJobID(jobID) || !staffingCanonicalID(principal) {
++		return zero, ErrEvidenceInvalid
++	}
++	// Own nested profile values before entering the effect fence.
++	profileBytes, err := json.Marshal(profile)
++	if err != nil {
++		return zero, ErrEvidenceInvalid
++	}
++	var frozenProfile EvidenceProfile
++	if json.Unmarshal(profileBytes, &frozenProfile) != nil {
++		return zero, ErrEvidenceInvalid
++	}
++	release, err := s.lockAdmissionTransaction()
++	if err != nil {
++		return zero, err
++	}
++	defer release()
++	state, err := s.readEvidenceState()
++	if err != nil {
++		return zero, err
++	}
++	j, ok := state.Jobs[jobID]
++	if !ok || !j.AccountingClosed || j.Capability != ReviewFindingsCapability || j.Ownership == nil {
++		return zero, ErrEvidenceAuthority
++	}
++	g, err := s.readEvidenceGrant(j.Ownership.GrantID)
++	if err != nil || g.ReviewBudget == nil || g.ReviewBudget.TokenSettlement == nil {
++		return zero, ErrEvidenceAuthority
++	}
++	p := g.ReviewBudget.TokenSettlement
++	now := s.now()
++	if principal != p.PrincipalID || now.Before(g.IssuedAt) || !now.Before(p.ExpiresAt) {
++		return zero, ErrEvidenceAuthority
++	}
++	observation, err := s.ReviewUsage(jobID, frozenProfile)
++	if err != nil {
++		return zero, err
++	}
++	now = s.now()
++	if now.Before(g.IssuedAt) || !now.Before(p.ExpiresAt) {
++		return zero, ErrEvidenceAuthority
++	}
++	if observation.ProviderInputTokens == nil || observation.ProviderOutputTokens == nil || observation.ProviderTotalTokens == nil || *observation.ProviderInputTokens != observation.MeasuredPromptTokens {
++		return zero, ErrReviewUsageUnknown
++	}
++	jobBytes, err := canonicalJSON(j)
++	if err != nil {
++		return zero, err
++	}
++	policyBytes, err := canonicalJSON(p)
++	if err != nil {
++		return zero, err
++	}
++	observationBytes, err := canonicalJSON(observation)
++	if err != nil {
++		return zero, err
++	}
++	id := "review-tokens-" + reviewUsageSHA([]byte(jobID))
++	jobDigest, policyDigest, observationDigest := reviewUsageSHA(jobBytes), reviewUsageSHA(policyBytes), reviewUsageSHA(observationBytes)
++	amount := int64(*observation.ProviderTotalTokens)
++	unused := max(int64(0), g.ReviewBudget.ReserveTokens-amount)
++	for _, prior := range state.TokenSettlements {
++		if prior.JobID == jobID || prior.ID == id {
++			retained, err := canonicalJSON(prior.Observation)
++			if err != nil || reviewUsageSHA(retained) != observationDigest || prior.ID != id || prior.JobID != jobID || prior.ClosedJobSHA256 != jobDigest || prior.PolicySHA256 != policyDigest || prior.ObservationSHA256 != observationDigest || prior.Tokens != amount || prior.ReleasedTokens != unused || prior.SettledAt.IsZero() || prior.SettledAt.After(now) || prior.FirstPosting < 1 || prior.LastPosting < prior.FirstPosting || prior.LastPosting > int64(len(state.Postings)) {
++				return zero, ErrEvidenceConflict
++			}
++			expected := reviewTokenSettlementOperations(g, j, observation, id, observationDigest, prior.SettledAt, amount, unused)
++			postings := state.Postings[prior.FirstPosting-1 : prior.LastPosting]
++			if len(postings) != len(expected) {
++				return zero, ErrEvidenceConflict
++			}
++			for i, posting := range postings {
++				if posting.Sequence != prior.FirstPosting+int64(i) || !reflect.DeepEqual(posting.Operation, expected[i]) {
++					return zero, ErrEvidenceConflict
++				}
++			}
++			if err := syncDirectory(s.Root); err != nil {
++				return zero, err
++			}
++			return prior, nil
++		}
++	}
++	envelopes, err := s.evidenceEnvelopes(g, state)
++	if err != nil {
++		return zero, err
++	}
++	balances, err := ApplyStaffingResources(envelopes, state.Postings, nil)
++	if err != nil {
++		return zero, err
++	}
++	tokenReservation := g.reviewBudgetReservations()[1]
++	found := false
++	for _, account := range balances.States {
++		if account.Envelope.Key != tokenReservation.envelope.Key {
++			continue
++		}
++		for _, reservation := range account.Reservations {
++			if reservation.ID == jobID {
++				if reservation.OrganizationID != j.OrganizationID || reservation.Remaining != tokenReservation.amount || reservation.Canceled {
++					return zero, ErrEvidenceConflict
++				}
++				found = true
++			}
++		}
++		for _, exposure := range account.Exposures {
++			if exposure.ReservationID == jobID && exposure.Remaining != 0 {
++				return zero, ErrEvidenceConflict
++			}
++		}
++	}
++	if !found {
++		return zero, ErrEvidenceConflict
++	}
++	operations := reviewTokenSettlementOperations(g, j, observation, id, observationDigest, now, amount, unused)
++	resources, err := ApplyStaffingResources(envelopes, state.Postings, operations)
++	if err != nil {
++		return zero, err
++	}
++	before, err := canonicalJSON(state)
++	if err != nil {
++		return zero, err
++	}
++	receipt := ReviewTokenSettlementReceipt{ID: id, JobID: jobID, ClosedJobSHA256: jobDigest, PolicySHA256: policyDigest, ObservationSHA256: observationDigest, Observation: observation, Tokens: amount, ReleasedTokens: unused, SettledAt: now, FirstPosting: int64(len(state.Postings)) + 1, LastPosting: int64(len(resources.Postings))}
++	// No assignment to Jobs, Outbox or operational Receipts is permitted here.
++	state.Postings = resources.Postings
++	state.TokenSettlements = append(state.TokenSettlements, receipt)
++	encoded, err := canonicalJSON(state)
++	if err != nil {
++		return zero, err
++	}
++	reserved := 0
++	for _, job := range state.Jobs {
++		if !job.AccountingClosed {
++			reserved += evidenceRecoverySlot
++			if job.ResultSHA256 == "" {
++				reserved += evidenceRecoverySlot
++			}
++		}
++	}
++	for _, account := range resources.States {
++		for _, reservation := range account.Reservations {
++			if reservation.Remaining != 0 {
++				reserved += evidenceRecoverySlot
++			}
++		}
++		for _, exposure := range account.Exposures {
++			if exposure.Remaining != 0 {
++				reserved += evidenceRecoverySlot
++			}
++		}
++	}
++	if len(encoded)-len(before) > evidenceRecoverySlot || len(encoded)+reserved > evidenceStateLimit {
++		return zero, ErrEvidenceStorage
++	}
++	if boundary != nil {
++		boundary("before-commit")
++	}
++	if now := s.now(); now.Before(g.IssuedAt) || !now.Before(p.ExpiresAt) {
++		return zero, ErrEvidenceAuthority
++	}
++	if err := atomicJSON(filepath.Join(s.Root, "evidence-work-state.json"), state); err != nil {
++		return zero, err
++	}
++	if boundary != nil {
++		boundary("after-commit")
++	}
++	return receipt, nil
++}
++
++func reviewTokenSettlementOperations(g EvidenceGrant, j EvidenceJob, observation ReviewUsageObservation, id, digest string, at time.Time, amount, unused int64) []StaffingResourceOperation {
++	key := g.reviewBudgetReservations()[1].envelope.Key
++	ops := []StaffingResourceOperation{{ID: id + "-observe", Kind: StaffingObserveCovered, Key: key, OrganizationID: j.OrganizationID, ReservationID: j.ID, Amount: amount, Observation: &StaffingResourceObservation{SourceID: g.ID, ObservationID: id, ObservedAt: observation.ObservedAt, IngestedAt: at}}}
++	if unused > 0 {
++		ops = append(ops, StaffingResourceOperation{ID: id + "-release", Kind: StaffingRelease, Key: key, OrganizationID: j.OrganizationID, ReservationID: j.ID, Amount: unused, ReleaseEvidence: &StaffingResourceReleaseEvidence{ID: id + "-final", Digest: digest, Key: key, OrganizationID: j.OrganizationID, ReservationID: j.ID, Reclaimable: unused, Final: true}})
++	}
++	return ops
++}
+diff --git a/internal/lifecycle/review_settlement_test.go b/internal/lifecycle/review_settlement_test.go
+new file mode 100644
+index 00000000..395bfa69
+--- /dev/null
++++ b/internal/lifecycle/review_settlement_test.go
+@@ -0,0 +1,295 @@
++package lifecycle
++
++import (
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"sync"
++	"testing"
++	"time"
++)
++
++func testReviewSettlementPolicy() *ReviewTokenSettlementPolicy {
++	return &ReviewTokenSettlementPolicy{ID: "token-policy", PrincipalID: "usage-settler", Basis: "provider-total-with-measured-input/v1", ExpiresAt: time.Now().Add(2 * time.Hour)}
++}
++
++func TestReviewTokenSettlementConcurrentReplayPreservesClosedJob(t *testing.T) {
++	policy := testReviewSettlementPolicy()
++	s, g, p, j, _, _ := reviewUsageFixture(t, policy)
++	before, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	const writers = 8
++	receipts := make([]ReviewTokenSettlementReceipt, writers)
++	errs := make([]error, writers)
++	var wg sync.WaitGroup
++	for i := range receipts {
++		wg.Add(1)
++		go func(i int) {
++			defer wg.Done()
++			reopened, err := NewStore(s.Root)
++			if err != nil {
++				errs[i] = err
++				return
++			}
++			receipts[i], errs[i] = reopened.SettleReviewTokens(j.ID, policy.PrincipalID, p)
++		}(i)
++	}
++	wg.Wait()
++	for i := range receipts {
++		if errs[i] != nil || !reflect.DeepEqual(receipts[0], receipts[i]) {
++			t.Fatal("duplicate settlement", i, receipts[i], errs[i])
++		}
++	}
++	r := receipts[0]
++	if r.Tokens != 130 || r.ReleasedTokens != g.ReviewBudget.ReserveTokens-130 {
++		t.Fatal("wrong token reconciliation", r)
++	}
++	after, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !reflect.DeepEqual(before.Jobs, after.Jobs) || !reflect.DeepEqual(before.Outbox, after.Outbox) || !reflect.DeepEqual(before.Receipts, after.Receipts) || !reflect.DeepEqual(before.Postings, after.Postings[:len(before.Postings)]) || len(after.TokenSettlements) != 1 || len(after.Postings) != len(before.Postings)+2 {
++		t.Fatal("settlement rewrote operational history")
++	}
++	balances, err := ApplyStaffingResources(g.envelopes(), after.Postings, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, account := range balances.States {
++		switch account.Envelope.Key.Unit {
++		case StaffingTokens:
++			if account.Consumption != 130 || account.Reserved != 0 {
++				t.Fatal("tokens not settled", account)
++			}
++		case StaffingReviewMillis:
++			if account.Consumption != 0 || account.Reserved != g.ReviewBudget.ReserveMillis {
++				t.Fatal("generation duration released whole-job time", account)
++			}
++		}
++	}
++	s.now = func() time.Time { return policy.ExpiresAt }
++	if _, err := s.SettleReviewTokens(j.ID, policy.PrincipalID, p); !errors.Is(err, ErrEvidenceAuthority) {
++		t.Fatal("expired policy replay authorized", err)
++	}
++}
++
++func TestReviewTokenSettlementRequiresIndependentPolicyAndKnownUsage(t *testing.T) {
++	for _, mode := range []string{"no-policy", "actor", "worker", "wrong-principal", "expired", "unknown", "ambiguous", "expiry-at-commit"} {
++		t.Run(mode, func(t *testing.T) {
++			policy := testReviewSettlementPolicy()
++			if mode == "no-policy" {
++				policy = nil
++			}
++			s, g, p, j, dir, _ := reviewUsageFixture(t, policy)
++			principal := "usage-settler"
++			want := ErrEvidenceAuthority
++			switch mode {
++			case "actor":
++				principal = g.ActorID
++			case "worker":
++				principal = g.WorkerID
++			case "wrong-principal":
++				principal = "other-settler"
++			case "expired":
++				s.now = func() time.Time { return policy.ExpiresAt }
++			case "unknown", "ambiguous":
++				path := filepath.Join(dir, "generation-01-result.json")
++				raw, err := os.ReadFile(path)
++				if err != nil {
++					t.Fatal(err)
++				}
++				var record evidenceGenerationRecord
++				if json.Unmarshal(raw, &record) != nil {
++					t.Fatal("fixture decode")
++				}
++				if mode == "unknown" {
++					record.Result.TotalTokens = nil
++				} else {
++					input, total := 30, 131
++					record.Result.InputTokens = &input
++					record.Result.TotalTokens = &total
++				}
++				resultBytes, _ := json.Marshal(record.Result)
++				record.ResultSHA256 = reviewUsageSHA(resultBytes)
++				encoded, _ := json.Marshal(record)
++				if err := os.WriteFile(path, encoded, 0600); err != nil {
++					t.Fatal(err)
++				}
++				want = ErrReviewUsageUnknown
++			}
++			before, err := s.readEvidenceState()
++			if err != nil {
++				t.Fatal(err)
++			}
++			_, err = s.settleReviewTokens(j.ID, principal, p, func(stage string) {
++				if mode == "expiry-at-commit" && stage == "before-commit" {
++					s.now = func() time.Time { return policy.ExpiresAt }
++				}
++			})
++			if !errors.Is(err, want) {
++				t.Fatal("unadmitted settlement", err, want)
++			}
++			after, err := s.readEvidenceState()
++			if err != nil || !reflect.DeepEqual(before, after) {
++				t.Fatal("refusal changed journal", err)
++			}
++		})
++	}
++}
++
++func TestReviewTokenSettlementLostResponseReplaysOriginalReceipt(t *testing.T) {
++	policy := testReviewSettlementPolicy()
++	s, _, p, j, _, _ := reviewUsageFixture(t, policy)
++	func() {
++		defer func() {
++			if recover() != "lost-response" {
++				t.Fatal("missing interruption")
++			}
++		}()
++		_, _ = s.settleReviewTokens(j.ID, policy.PrincipalID, p, func(stage string) {
++			if stage == "after-commit" {
++				panic("lost-response")
++			}
++		})
++	}()
++	before, err := s.readEvidenceState()
++	if err != nil || len(before.TokenSettlements) != 1 {
++		t.Fatal("commit absent", err)
++	}
++	reopened, err := NewStore(s.Root)
++	if err != nil {
++		t.Fatal(err)
++	}
++	receipt, err := reopened.SettleReviewTokens(j.ID, policy.PrincipalID, p)
++	if err != nil || !reflect.DeepEqual(receipt, before.TokenSettlements[0]) {
++		t.Fatal("lost response changed receipt", err)
++	}
++	after, err := reopened.readEvidenceState()
++	if err != nil || !reflect.DeepEqual(before, after) {
++		t.Fatal("replay charged twice", err)
++	}
++}
++
++func TestReviewTokenSettlementPrecommitInterruptionAndConflictingReplay(t *testing.T) {
++	policy := testReviewSettlementPolicy()
++	s, _, p, j, dir, _ := reviewUsageFixture(t, policy)
++	before, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	func() {
++		defer func() {
++			if recover() != "interrupted" {
++				t.Fatal("missing interruption")
++			}
++		}()
++		_, _ = s.settleReviewTokens(j.ID, policy.PrincipalID, p, func(stage string) {
++			if stage == "before-commit" {
++				panic("interrupted")
++			}
++		})
++	}()
++	after, err := s.readEvidenceState()
++	if err != nil || !reflect.DeepEqual(before, after) {
++		t.Fatal("precommit interruption changed journal", err)
++	}
++	receipt, err := s.SettleReviewTokens(j.ID, policy.PrincipalID, p)
++	if err != nil {
++		t.Fatal(err)
++	}
++	settled, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(dir, "generation-01-result.json")
++	original, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	var record evidenceGenerationRecord
++	if json.Unmarshal(original, &record) != nil {
++		t.Fatal("fixture decode")
++	}
++	// Internally consistent new usage is not an implicit correction authority.
++	record.Result.OutputTokens++
++	*record.Result.TotalTokens++
++	raw, _ := json.Marshal(record.Result)
++	record.ResultSHA256 = reviewUsageSHA(raw)
++	raw, _ = json.Marshal(record)
++	if err := os.WriteFile(path, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.SettleReviewTokens(j.ID, policy.PrincipalID, p); !errors.Is(err, ErrEvidenceConflict) {
++		t.Fatal("changed evidence charged again", err)
++	}
++	after, err = s.readEvidenceState()
++	if err != nil || !reflect.DeepEqual(settled, after) {
++		t.Fatal("conflict rewrote settlement", err)
++	}
++	if err := os.WriteFile(path, original, 0600); err != nil {
++		t.Fatal(err)
++	}
++	// A canonical aggregate with a changed posting must not replay its old receipt.
++	settled.Postings[receipt.FirstPosting-1].Operation.Amount++
++	if err := atomicJSON(filepath.Join(s.Root, "evidence-work-state.json"), settled); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.SettleReviewTokens(j.ID, policy.PrincipalID, p); !errors.Is(err, ErrEvidenceConflict) {
++		t.Fatal("receipt ignored posting drift", err)
++	}
++}
++
++func TestReviewTokenSettlementRecordsOverrunInsteadOfHidingUsage(t *testing.T) {
++	policy := testReviewSettlementPolicy()
++	// This seeded historical snapshot tests reconciliation, not admission of an
++	// undersized profile budget. Observed consumption cannot be erased by a limit.
++	s, g, p, j, _, _ := reviewUsageFixture(t, policy, func(g *EvidenceGrant) { g.ReviewBudget.ReserveTokens = 100; g.ReviewBudget.Tokens = 100 })
++	r, err := s.SettleReviewTokens(j.ID, policy.PrincipalID, p)
++	if err != nil || r.Tokens != 130 || r.ReleasedTokens != 0 {
++		t.Fatal("observed overrun hidden", r, err)
++	}
++	state, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	balances, err := ApplyStaffingResources(g.envelopes(), state.Postings, nil)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, account := range balances.States {
++		if account.Envelope.Key.Unit == StaffingTokens && (account.Consumption != 130 || account.Reserved != 0 || !account.Breached || account.Available == nil || *account.Available != -30) {
++			t.Fatal("overrun projection", account)
++		}
++	}
++}
++
++func TestReviewTokenSettlementPolicyHasNoImplicitAuthority(t *testing.T) {
++	_, g, _ := reviewBudgetFixture(t)
++	for _, mode := range []string{"id", "principal", "actor", "worker", "basis", "expiry"} {
++		t.Run(mode, func(t *testing.T) {
++			p := testReviewSettlementPolicy()
++			switch mode {
++			case "id":
++				p.ID = ""
++			case "principal":
++				p.PrincipalID = ""
++			case "actor":
++				p.PrincipalID = g.ActorID
++			case "worker":
++				p.PrincipalID = g.WorkerID
++			case "basis":
++				p.Basis = ""
++			case "expiry":
++				p.ExpiresAt = g.IssuedAt
++			}
++			g.ReviewBudget.TokenSettlement = p
++			if err := g.validateReviewBudget(); !errors.Is(err, ErrEvidenceInvalid) {
++				t.Fatal("implicit settlement authority", err)
++			}
++		})
++	}
++}
+diff --git a/internal/lifecycle/review_usage_test.go b/internal/lifecycle/review_usage_test.go
+index c67cd019..20c0d0db 100644
+--- a/internal/lifecycle/review_usage_test.go
++++ b/internal/lifecycle/review_usage_test.go
+@@ -14,10 +14,15 @@ import (
+ 	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
+ )
+ 
+-func TestReviewUsageSurvivesActorRevocationWithoutSettling(t *testing.T) {
++func reviewUsageFixture(t *testing.T, policy *ReviewTokenSettlementPolicy, configure ...func(*EvidenceGrant)) (*Store, EvidenceGrant, EvidenceProfile, EvidenceJob, string, string) {
++	t.Helper()
+ 	s, g, journal, work := assignedReviewFixture(t, true)
++	g.ReviewBudget.TokenSettlement = policy
+ 	p := EvidenceProfile{ReviewModelID: "fixture-model", OutputTokens: 512}
+ 	g.Resources.ProfileSHA256 = p.Digest()
++	for _, change := range configure {
++		change(&g)
++	}
+ 	if err := s.ProvisionReviewAssignment(g); err != nil {
+ 		t.Fatal(err)
+ 	}
+@@ -91,6 +96,11 @@ func TestReviewUsageSurvivesActorRevocationWithoutSettling(t *testing.T) {
+ 	if _, err := s.RecoverOwnedEvidence(j.ID, j.Ownership.AttemptID, g.RecoveryID, j.Revision); err != nil {
+ 		t.Fatal(err)
+ 	}
++	return s, g, p, j, dir, measurementDigest
++}
++
++func TestReviewUsageSurvivesActorRevocationWithoutSettling(t *testing.T) {
++	s, _, p, j, dir, measurementDigest := reviewUsageFixture(t, nil)
+ 	before, err := s.readEvidenceState()
+ 	if err != nil {
+ 		t.Fatal(err)

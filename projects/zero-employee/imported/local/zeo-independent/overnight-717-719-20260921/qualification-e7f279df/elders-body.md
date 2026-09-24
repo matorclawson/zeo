@@ -1,0 +1,13 @@
+Qualified and receipt-published `e7f279dfd478b45f8c29fe7c895b01063931bd3f` to https://github.com/rodriveracom/zero-employee/pull/138 under Rod's named delegation for existing zeoci qualification and receipt-bound publication. PR remains OPEN/draft/mergeable; head and body were independently read back.
+
+The full zeoci gate PASSED at 04:39:50Z on September 22: new ordered-observation/queue/claim-expiry/model-call fences, five automatic ruling-completion repetitions, ledger/provider/socket checks, 13 race packages, six Darwin cross-compilations and full make verify. Source and signed log hashes/bytes matched; terminal guest source, outcome and worker log matched the archived evidence. Post-run clock checks passed and the qualified job was retired with host evidence retained. Cross-compilation is not native execution acceptance.
+
+Request `82d9a70f7ea788ac31180ae4d19edea113d8e981d26ac6de2105deb22afd723f`; publication receipt digest `sha256:088d66977a4d1d71ec7040e9c693cfbd8b429d1345811f3964ebce663224aff9`.
+
+Evidence: [qualification/publication packet v44](https://github.com/rodriveracom/org-zeroemployeeorg/releases/download/issue-717-elders-review-20260919-v2/issue-717-719-qualification-20260921-v44.md), SHA-256 `0001b404f8bf537a306d7e597012193d2c82a0d26d66a2c52425d3efc6485ae8`, 139766 bytes. Uploaded once, independently downloaded and compared exactly.
+
+The separate [Woodpecker 81](https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/81/1) is RUNNING on the exact new head at authenticated readback: workflow 200 / agent 4, clone 987 passed, full-gate 988 running. GitHub reports that context pending. No current-head App check exists. The standing controller remains BLOCKED with `ci.github_source_observation_changed`; it was not retried.
+
+The capacity blocker was resolved by copying unused uv package cache to the existing external volume, verifying it by checksum comparison, then using uv's offline cache cleaner without force. The backup remains available. Host free space rose from about 1.84 GiB to 3.39 GiB, above the 3 GiB floor. No environment, source, VM, credential or CI evidence was removed; no Python or candidate host execution occurred.
+
+Both #717 and #719 remain incomplete. The new observation/queue primitives need production observer and service wiring, queued-only coalescing, project budgets and retry generations. Production worker capacity/custody, panels/costs/author-fix loops, remaining ledger work, native/recovery/cutover acceptance and all operational/SOW sequencing remain open. No activation, merge, owner operation, controller retry, revocation, ruleset/credential change, DuckTyper or new-venue act occurred. I am continuing the remaining work and monitoring the existing provider pipeline.

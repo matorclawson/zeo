@@ -1,0 +1,95 @@
+diff --git a/internal/lifecycle/review_settlement_process_test.go b/internal/lifecycle/review_settlement_process_test.go
+new file mode 100644
+index 00000000..c4979b26
+--- /dev/null
++++ b/internal/lifecycle/review_settlement_process_test.go
+@@ -0,0 +1,89 @@
++package lifecycle
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++)
++
++// Runs only in a child of the isolated qualification test. os.Exit deliberately
++// skips Go defers, including the transaction lock release.
++func TestReviewTokenSettlementProcessChild(t *testing.T) {
++	phase := os.Getenv("ZEO_SETTLEMENT_TEST_PHASE")
++	if phase == "" {
++		return
++	}
++	s, err := NewStore(os.Getenv("ZEO_SETTLEMENT_TEST_ROOT"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var profile EvidenceProfile
++	if err := json.Unmarshal([]byte(os.Getenv("ZEO_SETTLEMENT_TEST_PROFILE")), &profile); err != nil {
++		t.Fatal(err)
++	}
++	_, err = s.settleReviewTokens("usage-reader-job", "usage-settler", profile, func(stage string) {
++		if stage == phase {
++			os.Exit(42)
++		}
++	})
++	t.Fatalf("child did not reach requested boundary: %v", err)
++}
++
++func TestReviewTokenSettlementProcessExitRecovery(t *testing.T) {
++	for _, phase := range []string{"before-commit", "after-commit"} {
++		t.Run(phase, func(t *testing.T) {
++			s, _, profile, job, _, _ := reviewUsageFixture(t, testReviewSettlementPolicy())
++			before, err := s.readEvidenceState()
++			if err != nil {
++				t.Fatal(err)
++			}
++			encoded, err := json.Marshal(profile)
++			if err != nil {
++				t.Fatal(err)
++			}
++			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++			defer cancel()
++			child := exec.CommandContext(ctx, os.Args[0], "-test.run=^TestReviewTokenSettlementProcessChild$")
++			child.Env = append(os.Environ(), "ZEO_SETTLEMENT_TEST_PHASE="+phase, "ZEO_SETTLEMENT_TEST_ROOT="+filepath.Dir(s.Root), "ZEO_SETTLEMENT_TEST_PROFILE="+string(encoded))
++			output, err := child.CombinedOutput()
++			var exit *exec.ExitError
++			if !errors.As(err, &exit) || exit.ExitCode() != 42 || ctx.Err() != nil {
++				t.Fatalf("child boundary: %v, context %v, output %s", err, ctx.Err(), output)
++			}
++			reopened, err := NewStore(filepath.Dir(s.Root))
++			if err != nil {
++				t.Fatal(err)
++			}
++			interrupted, err := reopened.readEvidenceState()
++			if err != nil {
++				t.Fatal(err)
++			}
++			if phase == "before-commit" && !reflect.DeepEqual(before, interrupted) {
++				t.Fatal("precommit process exit changed journal")
++			}
++			if phase == "after-commit" && len(interrupted.TokenSettlements) != 1 {
++				t.Fatal("committed receipt lost after process exit")
++			}
++			receipt, err := reopened.SettleReviewTokens(job.ID, "usage-settler", profile)
++			if err != nil {
++				t.Fatal(err)
++			}
++			after, err := reopened.readEvidenceState()
++			if err != nil || len(after.TokenSettlements) != 1 || len(after.Postings) != len(before.Postings)+2 {
++				t.Fatal("recovery duplicated or lost settlement", err)
++			}
++			if !reflect.DeepEqual(before.Jobs, after.Jobs) || !reflect.DeepEqual(before.Outbox, after.Outbox) || !reflect.DeepEqual(before.Receipts, after.Receipts) || !reflect.DeepEqual(before.Postings, after.Postings[:len(before.Postings)]) {
++				t.Fatal("process recovery changed operational history")
++			}
++			if phase == "after-commit" && (!reflect.DeepEqual(receipt, interrupted.TokenSettlements[0]) || !reflect.DeepEqual(interrupted, after)) {
++				t.Fatal("lost-response replay changed original settlement")
++			}
++		})
++	}
++}

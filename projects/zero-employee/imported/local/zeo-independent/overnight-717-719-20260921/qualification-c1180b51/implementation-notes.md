@@ -1,0 +1,15 @@
+Prepared automatic ruling delivery through c1180b51. Qualification pending.
+
+Protected store configuration now admits up to32 project-level source journals and an optional exact Architect endpoint target. Source configuration is installed atomically with the Git stores. Private canonical roots, physical directory identities, project ownership, duplicate/overlapping mappings and fixed limits are checked. No per-lane configuration is required.
+
+The source journal inventory discovers distinct scopes from retained request authorizations. It includes incomplete and already resolved requests as historical inventory, not deliverable authority. It reads records individually, bounds the census at4096 records and128 scopes per source, sorts scopes deterministically and refuses corrupt or over-capacity inventories without partial results or deletion. Each actual candidate is checked against current OPEN committed history, completed private local append provenance and exact retained source admission. Source sessions need not remain live.
+
+A supervised pass selects one source/lane/request with disposable fairness cursors. Authoritative requests and dispatch identities remain durable. A configured destination must resolve to the canonical organization Architect. Its deterministic intent, packet, original epoch-1 claim and session precede a deterministic lifecycle command. Source and destination evidence are independently re-read before recording the command and inside the provider operation immediately before injection. No follow-up injection is allowed. Missing or changed authority refuses.
+
+New destination readback matches exact retained packet/session and original epoch-1 ownership. A released claim or later generic reopening cannot revive the earlier dispatch. A bounded lifecycle census refuses new ruling work while another command for that destination remains unresolved. Exact retry reads the retained command; UNKNOWN outcomes remain held after restart.
+
+Readback of an already dispatched turn is not gated on the question remaining OPEN, because the Architect may have just resolved it. Existing lifecycle receipt/binding/provider fences remain in force. No provider call runs under the source/destination binding, ownership or checkout locks.
+
+The fake-destination integration test starts from the actual managed ask socket, reopens protected configuration and verifies one retained command after a lost reply and coordinator restart. The newer managed-child round-trip fixture parses the actual dispatched instruction, reads the original request through audited socket reads, answers through ledger.rule, returns an actual provider-turn-fenced lifecycle receipt and requires one injection, one answer/closure pair, no reinjection after resolution and identical offline clone readback.
+
+The managed provider is a controlled Go child process in the isolated gate, not a paid model or native macOS acceptance. c1180b51 has not yet run. The full55059 inventory-only PASS does not qualify dispatch; the running2724 gate does not qualify the later managed-child fixture.

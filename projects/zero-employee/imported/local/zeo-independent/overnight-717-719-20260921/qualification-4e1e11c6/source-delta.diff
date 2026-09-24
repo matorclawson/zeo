@@ -1,0 +1,530 @@
+diff --git a/internal/lifecycle/review_source_admission.go b/internal/lifecycle/review_source_admission.go
+new file mode 100644
+index 00000000..bd512066
+--- /dev/null
++++ b/internal/lifecycle/review_source_admission.go
+@@ -0,0 +1,82 @@
++package lifecycle
++
++import (
++	"errors"
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"os"
++	"reflect"
++)
++
++// ReviewSourceAdmission is explicit protected control-plane authority. Source
++// requests alone cannot supply it. Accounting admission does not start a worker
++// or replace its separately admitted profile and capacity venue.
++type ReviewSourceAdmission struct {
++	Grant        EvidenceGrant `json:"grant"`
++	JobID        string        `json:"job_id"`
++	GenerationID string        `json:"generation_id"`
++}
++
++func (a ReviewSourceAdmission) Validate() error {
++	g := a.Grant
++	if g.validate() != nil || g.Assignment != nil || g.Resources == nil || g.Revoked || g.MaxEffects != 1 || g.Slots.Limit != 1 || evidenceGenerationCalls(g.GenerationCalls) != 1 || g.ActorID != g.EndpointID {
++		return ErrEvidenceInvalid
++	}
++	for _, id := range []string{a.JobID, a.GenerationID} {
++		if !staffingCanonicalID(id) || len(id) > 128 {
++			return ErrEvidenceInvalid
++		}
++	}
++	return nil
++}
++
++// AdmitReviewSource connects a canonical source claim to explicit assignment
++// and job admission. Every partial stage is retained; replay uses the same
++// attempt, grant, job and generation rather than constructing a replacement.
++func (s *Store) AdmitReviewSource(workAttemptID string, admission ReviewSourceAdmission) (EvidenceTransactionReceipt, error) {
++	var zero EvidenceTransactionReceipt
++	if admission.Validate() != nil {
++		return zero, ErrEvidenceInvalid
++	}
++	g := admission.Grant
++	if retained, err := s.readEvidenceGrant(g.ID); err == nil {
++		retained.Assignment = nil
++		if retained.Revoked || !reflect.DeepEqual(retained, g) {
++			return zero, ErrEvidenceAuthority
++		}
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return zero, err
++	}
++	now := s.now()
++	if now.Before(g.IssuedAt) || !now.Before(g.ExpiresAt) {
++		return zero, ErrEvidenceAuthority
++	}
++	ep, err := s.Endpoint(g.EndpointID)
++	if err != nil || ep.OrganizationID != g.OrganizationID || ep.Generation != g.Generation || ep.State != EndpointActive || ep.Validate(now) != nil {
++		return zero, ErrEvidenceAuthority
++	}
++	if err := (OrganizationBindingVerifier{}).VerifyBinding(ep); err != nil {
++		return zero, err
++	}
++	root, err := canonicalReviewBindingRoot(ep.BindingRoot)
++	if err != nil {
++		return zero, err
++	}
++	journal := organization.Store{Root: root}
++	work, err := journal.AnalysisWorkStatusFor(g.AssignmentID)
++	if err != nil || work.Attempt.AttemptID != workAttemptID || work.Attempt.ReviewInput == nil || work.Attempt.SessionID != work.Session.SessionID {
++		return zero, ErrEvidenceAuthority
++	}
++	version := ep.BindingSchemaVersion
++	if version == 0 {
++		version = organization.SchemaVersion
++	}
++	project := organization.Project{SchemaVersion: version, OrganizationID: ep.OrganizationID, ProjectID: ep.ProjectID, Seats: ep.DeclaredSeats}
++	occupancy, err := journal.EnsureReviewOccupancy(project, workAttemptID, ep.CapsuleID, ep.ExternalSubjectID)
++	if err != nil || occupancy.State != "ACTIVE" {
++		return zero, ErrEvidenceAuthority
++	}
++	if err := s.ProvisionReviewAssignment(g); err != nil {
++		return zero, err
++	}
++	return s.AdmitReviewFindings(admission.JobID, g.ID, admission.GenerationID, ep.EndpointID, g.Resources.ProfileSHA256)
++}
+diff --git a/internal/organization/review_occupancy.go b/internal/organization/review_occupancy.go
+new file mode 100644
+index 00000000..893cb673
+--- /dev/null
++++ b/internal/organization/review_occupancy.go
+@@ -0,0 +1,72 @@
++package organization
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"time"
++)
++
++// EnsureReviewOccupancy initializes the history of an already claimed review
++// attempt. It is for the trusted admission bridge, not an actor resume command.
++// Any existing occupancy is returned unchanged, including PAUSED/BLOCKED/ENDED.
++// The event grants no execution, resource, worker or publication authority.
++func (s Store) EnsureReviewOccupancy(project Project, attemptID, capsule string, subject int64) (OccupancyEvent, error) {
++	var result OccupancyEvent
++	var attempt Attempt
++	if err := s.readAnalysisWork("attempts", attemptID, &attempt); err != nil {
++		return result, err
++	}
++	if attempt.AttemptID != attemptID || attempt.Validate() != nil || attempt.ReviewInput == nil || attempt.ReviewRequestDigest == "" {
++		return result, errors.New("organization.review_occupancy_attempt_invalid")
++	}
++	permission, err := s.withGuardedCanonicalWorkSession(project, attempt.SessionID, capsule, subject, "review_occupancy", func(packet WorkPacket, session DeliverySession, guard func() error) error {
++		current, err := s.AnalysisWorkStatusFor(packet.PacketID)
++		if err != nil {
++			return err
++		}
++		if !reflect.DeepEqual(current.Attempt, attempt) || !reflect.DeepEqual(current.Session, session) || attempt.PacketID != packet.PacketID {
++			return errors.New("organization.review_occupancy_attempt_changed")
++		}
++		request, err := s.ReadReviewRequest(attemptID)
++		if err != nil || packet.ReviewAdmission == nil || !packet.ReviewAdmission.Allows(request.Input) || !reviewRequestAllowed(packet, request, attempt.ReviewRequestDigest) {
++			return errors.New("organization.review_occupancy_source_invalid")
++		}
++		if current.Occupancy.EventID != "" {
++			result = current.Occupancy
++			return guard()
++		}
++		// Missing initial history after execution admission is a reconciliation
++		// obligation, never permission to reconstruct an ACTIVE assignment.
++		for _, kind := range []string{"review-executions", "review-call-intents"} {
++			_, err := os.Lstat(filepath.Join(s.Root, "work", kind, attemptID+".json"))
++			if !errors.Is(err, os.ErrNotExist) {
++				return errors.New("organization.review_occupancy_execution_history_missing")
++			}
++		}
++		if attempt.Occupancy != "ACTIVE" {
++			return errors.New("organization.review_occupancy_initial_state_invalid")
++		}
++		now := time.Now().UTC()
++		started, err := parseRecordedTime(attempt.StartedAt)
++		if err != nil || now.Before(started) {
++			return errors.New("organization.review_occupancy_clock_invalid")
++		}
++		result = OccupancyEvent{SchemaVersion: SchemaVersion, EventID: "initial-" + attemptID, AttemptID: attemptID, State: "ACTIVE", CreatedAt: now.Format(time.RFC3339Nano), RecordedAt: now.Format(time.RFC3339Nano), NextAction: "admit separately authorized review execution", LastEvidence: attempt.ReviewRequestDigest, ExpectedCheckpointAt: now.Add(7 * time.Minute).Format(time.RFC3339Nano)}
++		// The guarded session already holds binding -> ownership. Do not call
++		// RecordOccupancy, which would acquire the ownership lock again.
++		if err := guard(); err != nil {
++			return err
++		}
++		_, err = s.writeWork("occupancy", result.EventID, result)
++		return err
++	})
++	if err != nil {
++		return OccupancyEvent{}, err
++	}
++	if permission.Decision != "AUTHORIZED" {
++		return OccupancyEvent{}, errors.New("organization.review_occupancy_refused")
++	}
++	return result, nil
++}
+diff --git a/internal/organization/review_occupancy_test.go b/internal/organization/review_occupancy_test.go
+new file mode 100644
+index 00000000..c61db106
+--- /dev/null
++++ b/internal/organization/review_occupancy_test.go
+@@ -0,0 +1,142 @@
++package organization
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"sync"
++	"testing"
++	"time"
++)
++
++func reviewOccupancyFixture(t *testing.T) (Store, Project, BindingEvent, Attempt) {
++	t.Helper()
++	source := reviewSourceFixture()
++	s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Time{}, &source, true)
++	claim, err := s.BeginReviewAttempt(p, ReviewAttemptRequest{SessionID: session.SessionID, Input: input, Generation: 1, SourceRequest: &source}, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil || claim.State != "CLAIMED" {
++		t.Fatal(claim, err)
++	}
++	return s, p, b, claim.Attempt
++}
++
++func TestReviewOccupancyInitializesOnceAndPreservesLaterState(t *testing.T) {
++	for _, state := range []string{"PAUSED", "BLOCKED", "ENDED"} {
++		t.Run(state, func(t *testing.T) {
++			s, p, b, attempt := reviewOccupancyFixture(t)
++			const writers = 8
++			results := make(chan OccupancyEvent, writers)
++			failures := make(chan error, writers)
++			var wg sync.WaitGroup
++			for i := 0; i < writers; i++ {
++				wg.Add(1)
++				go func() {
++					defer wg.Done()
++					event, err := (Store{Root: s.Root}).EnsureReviewOccupancy(p, attempt.AttemptID, b.CapsuleID, b.GitHubSubjectID)
++					if err != nil {
++						failures <- err
++						return
++					}
++					results <- event
++				}()
++			}
++			wg.Wait()
++			close(results)
++			close(failures)
++			for err := range failures {
++				t.Fatal(err)
++			}
++			var first OccupancyEvent
++			count := 0
++			for event := range results {
++				if count == 0 {
++					first = event
++				} else if !reflect.DeepEqual(first, event) {
++					t.Fatal("duplicate initialization changed identity")
++				}
++				count++
++			}
++			if count != writers || first.State != "ACTIVE" || first.LastEvidence != attempt.ReviewRequestDigest {
++				t.Fatal(first, count)
++			}
++			entries, err := os.ReadDir(filepath.Join(s.Root, "work", "occupancy"))
++			if err != nil || len(entries) != 1 {
++				t.Fatal("initial event count", len(entries), err)
++			}
++			later := first
++			later.EventID = "later-occupancy"
++			later.State = state
++			stamp, err := time.Parse(time.RFC3339Nano, first.RecordedAt)
++			if err != nil {
++				t.Fatal(err)
++			}
++			later.CreatedAt, later.RecordedAt = stamp.Add(time.Nanosecond).Format(time.RFC3339Nano), stamp.Add(time.Nanosecond).Format(time.RFC3339Nano)
++			if state == "BLOCKED" {
++				later.Blocker = "awaiting explicit resource authority"
++				later.ActionOwner = "runtime"
++			}
++			changed := attempt
++			changed.Occupancy = state
++			receipt, err := s.RecordOccupancy(changed, later)
++			if err != nil || receipt.Decision != "AUTHORIZED" {
++				t.Fatal(receipt, err)
++			}
++			for i := 0; i < 3; i++ {
++				got, err := (Store{Root: s.Root}).EnsureReviewOccupancy(p, attempt.AttemptID, b.CapsuleID, b.GitHubSubjectID)
++				if err != nil || !reflect.DeepEqual(got, later) {
++					t.Fatal("initialization overwrote later state", got, err)
++				}
++			}
++			entries, err = os.ReadDir(filepath.Join(s.Root, "work", "occupancy"))
++			if err != nil || len(entries) != 2 {
++				t.Fatal("replay appended an event", len(entries), err)
++			}
++			jobs, err := os.ReadDir(filepath.Join(s.Root, "work", "review-executions"))
++			if !os.IsNotExist(err) || len(jobs) != 0 {
++				t.Fatal("initialization created execution", err)
++			}
++		})
++	}
++}
++
++func TestReviewOccupancyRefusesRevokedBindingAndUnreadableHistory(t *testing.T) {
++	for _, mode := range []string{"revoked", "corrupt", "execution-history"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, attempt := reviewOccupancyFixture(t)
++			if mode == "revoked" {
++				revoked := b
++				revoked.EventID = "review-revoked"
++				revoked.SupersedesEventID = b.EventID
++				revoked.LeaseEpoch++
++				revoked.Revoked = true
++				revoked.RecordedAt = time.Now().UTC().Format(time.RFC3339Nano)
++				r, err := s.Bind(p, revoked)
++				if err != nil || r.Decision != "AUTHORIZED" {
++					t.Fatal(r, err)
++				}
++			} else if mode == "execution-history" {
++				dir := filepath.Join(s.Root, "work", "review-call-intents")
++				if err := os.MkdirAll(dir, 0700); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(dir, attempt.AttemptID+".json"), []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			} else {
++				dir := filepath.Join(s.Root, "work", "occupancy")
++				if err := os.MkdirAll(dir, 0700); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(dir, "unreadable.json"), []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if _, err := s.EnsureReviewOccupancy(p, attempt.AttemptID, b.CapsuleID, b.GitHubSubjectID); err == nil {
++				t.Fatal("invalid authority initialized occupancy")
++			}
++			if _, err := os.Lstat(filepath.Join(s.Root, "work", "occupancy", "initial-"+attempt.AttemptID+".json")); !os.IsNotExist(err) {
++				t.Fatal("refusal wrote occupancy", err)
++			}
++		})
++	}
++}
+diff --git a/internal/service/review_source.go b/internal/service/review_source.go
+index 19873044..76807bf1 100644
+--- a/internal/service/review_source.go
++++ b/internal/service/review_source.go
+@@ -18,14 +18,16 @@ import (
+ )
+ 
+ // Protected startup supplies exact source bytes and an existing admitted
+-// session. This map cannot create packets, bindings, execution grants or jobs.
+-// It is not a current-head observer or a pre-dispatch coalescing queue.
++// session. Optional explicit admission adds protected grant/job authority;
++// source bytes alone never supply it. Neither form creates packets or bindings.
++// This is not a current-head observer or a pre-dispatch coalescing queue.
+ type reviewSource struct {
+-	EndpointID string                 `json:"endpoint_id"`
+-	SessionID  string                 `json:"session_id"`
+-	Generation uint64                 `json:"generation"`
+-	Supersedes string                 `json:"supersedes,omitempty"`
+-	Request    reviewartifact.Request `json:"request"`
++	Admission  *lifecycle.ReviewSourceAdmission `json:"admission,omitempty"`
++	EndpointID string                           `json:"endpoint_id"`
++	SessionID  string                           `json:"session_id"`
++	Generation uint64                           `json:"generation"`
++	Supersedes string                           `json:"supersedes,omitempty"`
++	Request    reviewartifact.Request           `json:"request"`
+ }
+ 
+ type reviewSourceConfig struct {
+@@ -67,7 +69,14 @@ func (c *Coordinator) loadReviewSources() error {
+ 		return errReviewSource
+ 	}
+ 	seen := map[string]bool{}
++	jobs, grants := map[string]bool{}, map[string]bool{}
+ 	for _, source := range config.Sources {
++		if a := source.Admission; a != nil {
++			if a.Validate() != nil || a.Grant.EndpointID != source.EndpointID || jobs[a.JobID] || grants[a.Grant.ID] {
++				return errReviewSource
++			}
++			jobs[a.JobID], grants[a.Grant.ID] = true, true
++		}
+ 		key, err := source.Request.Input.Key()
+ 		if err != nil || domain.ValidateID(source.EndpointID, "endpoint") != nil || source.SessionID == "" || source.Generation < 1 || source.Generation > 1000 || (source.Generation > 1 && source.Supersedes == "") {
+ 			return errReviewSource
+@@ -89,7 +98,8 @@ func (c *Coordinator) loadReviewSources() error {
+ 
+ // Each pass considers one configured source, including after an earlier source
+ // was refused. The cursor is disposable; exact claims are durable and replay
+-// through BeginReviewAttempt. Claiming does not dispatch or reserve resources.
++// through BeginReviewAttempt. Source-only claiming neither dispatches nor
++// reserves resources. Explicit admission separately fences job/accounting writes.
+ func (c *Coordinator) claimReviewSource(ctx context.Context) error {
+ 	c.reviewSourceMu.Lock()
+ 	defer c.reviewSourceMu.Unlock()
+@@ -136,5 +146,18 @@ func (c *Coordinator) claimReviewSource(ctx context.Context) error {
+ 	if claim.Attempt.SessionID != source.SessionID || claim.Attempt.BindingEventID != ep.BindingID || claim.Attempt.ProviderSessionID != ep.ProviderSessionID {
+ 		return errors.New("review.source_claim_identity_changed")
+ 	}
++	if source.Admission != nil {
++		if source.Admission.Grant.AssignmentID != claim.Attempt.PacketID {
++			return errors.New("review.source_assignment_mismatch")
++		}
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		if _, err := c.readPinnedReviewSources(); err != nil {
++			return err
++		}
++		_, err := c.lifecycle.Store.AdmitReviewSource(claim.Attempt.AttemptID, *source.Admission)
++		return err
++	}
+ 	return nil
+ }
+diff --git a/internal/service/review_source_test.go b/internal/service/review_source_test.go
+index f651e839..5d8f794d 100644
+--- a/internal/service/review_source_test.go
++++ b/internal/service/review_source_test.go
+@@ -256,3 +256,139 @@ func TestReviewSourceConfigurationRejectsUntrustedFile(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func reviewSourceAdmissionFixture(t *testing.T) reviewSourceFixture {
++	t.Helper()
++	f := newReviewSourceFixture(t)
++	source := &f.config.Sources[0]
++	ep, err := f.c.lifecycle.Store.Endpoint(source.EndpointID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	envelope := func(unit lifecycle.StaffingResourceUnit, limit int64) lifecycle.StaffingResourceEnvelope {
++		return lifecycle.StaffingResourceEnvelope{Key: lifecycle.StaffingResourceKey{OrganizationID: ep.OrganizationID, PoolID: "review-pool", ConstraintID: string(unit), Unit: unit, WindowID: "runtime"}, Mode: lifecycle.StaffingResourceBounded, Limit: limit, AuthorizedOrganizations: []string{ep.OrganizationID}, GrantReferences: []string{"review-grant"}}
++	}
++	now := time.Now().UTC()
++	source.Admission = &lifecycle.ReviewSourceAdmission{JobID: "review-job", GenerationID: "generation-one", Grant: lifecycle.EvidenceGrant{ID: "review-grant", ActorID: ep.EndpointID, WorkerID: "review-worker", RecoveryID: "review-recovery", OrganizationID: ep.OrganizationID, AssignmentID: f.packet.PacketID, EndpointID: ep.EndpointID, Generation: ep.Generation, IssuedAt: now.Add(-time.Minute), ExpiresAt: now.Add(time.Hour), RecoveryExpiresAt: now.Add(2 * time.Hour), MaxEffects: 1, GenerationCalls: 1, Slots: envelope(lifecycle.StaffingConcurrency, 1), Resources: &lifecycle.EvidenceResourceGrant{ProfileSHA256: strings.Repeat("b", 64), Memory: envelope(lifecycle.StaffingMemoryBytes, 8<<30), MemoryBytes: 8 << 30, Context: envelope(lifecycle.StaffingContextTokens, 8192), ContextTokens: 8192}}}
++	reloadReviewSourceFixture(t, &f)
++	return f
++}
++
++func reloadReviewSourceFixture(t *testing.T, f *reviewSourceFixture) {
++	t.Helper()
++	path, digest := reviewSourceConfigFile(t, f.c.ReviewSourcesPath, f.config)
++	f.c = &Coordinator{RuntimeRoot: f.c.RuntimeRoot, ReviewSourcesPath: path, ReviewSourcesSHA256: digest, lifecycle: f.c.lifecycle}
++	if err := f.c.loadReviewSources(); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestReviewSourceAdmissionRetainsOneJobAndAccountingAcrossReload(t *testing.T) {
++	f := reviewSourceAdmissionFixture(t)
++	var before []byte
++	for i := 0; i < 4; i++ {
++		if err := f.c.claimReviewSource(context.Background()); err != nil {
++			t.Fatal("explicit source admission", err)
++		}
++		jobs, err := f.c.lifecycle.Store.EvidenceJobs()
++		if err != nil || len(jobs) != 1 {
++			t.Fatal("job count", jobs, err)
++		}
++		job := jobs["review-job"]
++		if job.Capability != lifecycle.ReviewFindingsCapability || job.Ownership == nil || job.Ownership.AttemptID != "generation-one" || job.Ownership.Engine != nil || job.Ownership.Launcher != nil {
++			t.Fatal("wrong admitted job or invented worker", job)
++		}
++		raw, err := os.ReadFile(filepath.Join(f.c.RuntimeRoot, "evidence-work-state.json"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if i == 0 {
++			before = raw
++		} else if string(raw) != string(before) {
++			t.Fatal("replay changed job, receipt or accounting")
++		}
++		if len(reviewSourceAttempts(t, f)) != 1 {
++			t.Fatal("replay duplicated attempt")
++		}
++		reloadReviewSourceFixture(t, &f)
++	}
++	f.config.Sources[0].Admission.JobID = "replacement-job"
++	reloadReviewSourceFixture(t, &f)
++	if err := f.c.claimReviewSource(context.Background()); err == nil {
++		t.Fatal("replacement execution admitted")
++	}
++	after, err := os.ReadFile(filepath.Join(f.c.RuntimeRoot, "evidence-work-state.json"))
++	if err != nil || string(before) != string(after) {
++		t.Fatal("replacement changed accounting", err)
++	}
++}
++
++func TestReviewSourceAdmissionDoesNotResumeBlockedWork(t *testing.T) {
++	f := reviewSourceAdmissionFixture(t)
++	if err := f.c.claimReviewSource(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	before, err := os.ReadFile(filepath.Join(f.c.RuntimeRoot, "evidence-work-state.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	work, err := f.journal.AnalysisWorkStatusFor(f.packet.PacketID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	paused := work.Occupancy
++	paused.EventID = "paused-review"
++	paused.State = "PAUSED"
++	paused.RecordedAt = time.Now().UTC().Add(time.Second).Format(time.RFC3339Nano)
++	attempt := work.Attempt
++	attempt.Occupancy = "PAUSED"
++	r, err := f.journal.RecordOccupancy(attempt, paused)
++	if err != nil || r.Decision != "AUTHORIZED" {
++		t.Fatal(r, err)
++	}
++	if err := f.c.claimReviewSource(context.Background()); err == nil {
++		t.Fatal("source admission resumed paused work")
++	}
++	current, err := f.journal.AnalysisWorkStatusFor(f.packet.PacketID)
++	if err != nil || !reflect.DeepEqual(current.Occupancy, paused) {
++		t.Fatal("paused history changed", err)
++	}
++	after, err := os.ReadFile(filepath.Join(f.c.RuntimeRoot, "evidence-work-state.json"))
++	if err != nil || string(before) != string(after) {
++		t.Fatal("paused refusal changed accounting", err)
++	}
++}
++
++func TestReviewSourceAdmissionCannotReconstructUnknownCall(t *testing.T) {
++	f := reviewSourceAdmissionFixture(t)
++	if err := f.c.claimReviewSource(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	work, err := f.journal.AnalysisWorkStatusFor(f.packet.PacketID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	dir := filepath.Join(f.journal.Root, "work", "review-call-intents")
++	if err := os.MkdirAll(dir, 0700); err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(dir, work.Attempt.AttemptID+".json")
++	if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	aggregate := filepath.Join(f.c.RuntimeRoot, "evidence-work-state.json")
++	if err := os.Remove(aggregate); err != nil {
++		t.Fatal(err)
++	}
++	reloadReviewSourceFixture(t, &f)
++	if err := f.c.claimReviewSource(context.Background()); err == nil {
++		t.Fatal("unknown call reconstructed accounting")
++	}
++	if _, err := os.Lstat(aggregate); !os.IsNotExist(err) {
++		t.Fatal("refusal recreated local state", err)
++	}
++	retained, err := os.ReadFile(path)
++	if err != nil || string(retained) != "{" {
++		t.Fatal("unknown intent changed", err)
++	}
++}

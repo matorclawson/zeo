@@ -1,0 +1,13 @@
+# Review token settlement implementation
+
+Candidate 30db359af681cda8823bd0bd3a465aa61b69cccb adds a trusted runtime token-settlement writer for operationally closed review jobs. An explicit protected grant policy names an independent principal, expiry and provider-total-with-measured-input/v1 basis. Actor and worker identities cannot receive this policy. No default, actor route or live policy provisioning is introduced.
+
+Under the admission lock, the writer reconstructs retained usage and requires all three provider counts with input equal to the measured prompt. It appends covered consumption and releases only proven unused token reservation together with a separate immutable settlement receipt in one journal commit. Usage above the reservation is recorded as an overrun. Whole-job time stays reserved. Jobs, outbox and operational receipts are not rewritten. Exact replay checks observation, closed-job and policy hashes plus exact posting sequence and operations; conflicting telemetry refuses instead of becoming implicit correction authority. Policy expiry is rechecked immediately before commit.
+
+Tests cover concurrent independent Store instances, expired/absent/wrong-principal policy, missing or ambiguous telemetry, precommit interruption, a lost response after commit, conflicting replay, altered postings, overrun and invalid policy shape. The lost-response test uses a panic boundary and store reopen, not actual process death. The fixture uses retained source, a seeded launched snapshot and real resource/recovery operations with actor revocation; it does not qualify production admission or backend capacity. The outbox comparison starts empty and is not a selected-outbox integration proof.
+
+Initial candidate 51a81cf6 failed two tests because NewStore expects the runtime parent and the tests passed the lifecycle subdirectory. Corrected candidate 30db359a changes only those two reopen calls to filepath.Dir(s.Root). Failed signed receipt and guest archive are retained under qualification-51a81cf6 and retained-b9d6dcc2; that head was not published.
+
+Full isolated qualification passed, with signed receipt, source, output and archive verified. See qualification-summary.md for exact identifiers and limits.
+
+Remaining work includes authenticated production invocation, correction lineage, whole-job time evidence, monetary pricing and panel/synthesis/retry accounting, production observer/queue/worker capacity, ledger/mirror/distillation/retention, and native/recovery/operator acceptance. Both #717 and #719 remain incomplete. This implementation does not authorize merge, production activation or any reserved operator act.

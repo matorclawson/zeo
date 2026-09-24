@@ -1,0 +1,129 @@
+{
+  "org-master-zeoruntime-localci-01.json": {
+    "id": "org-master-zeoruntime-localci-01",
+    "repository": "rodriveracom/org-zeroemployeeorg",
+    "repository_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo1",
+    "base_branch": "main",
+    "author_logins": [
+      "matorclawson"
+    ],
+    "reviewer_logins": [
+      "profrod-sparring"
+    ],
+    "branch_prefixes": [
+      "master/"
+    ],
+    "paths": [
+      "**"
+    ],
+    "identity": {
+      "app_id": "4796237",
+      "installation_id": 158299297,
+      "slug": "zeo-delivery",
+      "api_base_url": "https://api.github.com",
+      "expected_integration_id": 4796237
+    },
+    "keychain_service": "zeo-delivery",
+    "keychain_account": "app-4796237",
+    "ruleset_id": 21196718,
+    "required_checks": [
+      "ci/zeo/org"
+    ],
+    "check_publisher_id": 4796237,
+    "bypass_evidence_scope": "delivery_actor",
+    "evidence_url": "https://github.com/rodriveracom/org-zeroemployeeorg/blob/f1172fcac87192dc21b7c633973bb6ddc6e6bcb7/projects/zero-employee/sow/operator-runtime-restoration/operator-runtime-restoration-SOW-07-final-operating-review-and-ci-reconciliation.md",
+    "issued_at": "2026-09-09T05:38:11.935005+00:00",
+    "expires_at": "2026-10-09T05:38:11.935005+00:00",
+    "check_publishers": {
+      "ci/zeo/org": 4796237
+    }
+  },
+  "activation-order-v1.json": {
+    "schema": "zeo.host-cutover-readiness/v1",
+    "state": "PREPARED_NOT_APPLIED",
+    "requires": "Admin-authenticated gh, merged workflow opt-in support, exact proof-head successful checks",
+    "order": [
+      "Use committed ci-cutover-v1.py prepare for both repositories with completed proof heads.",
+      "Stop only org.zeroemployee.zeo.operating with the final CLI; consoles survive.",
+      "Apply repository cutovers and verify exact ruleset and variable readback.",
+      "Revoke each old Master policy, install corresponding prepared policy. Daemon stays stopped throughout policy replacement so ambiguous publishers cannot be observed.",
+      "Probe both App policies, restart the managed daemon, verify no active policy hold.",
+      "If any step fails preserve its explicit receipts and recover or rollback before restart. Rollback restores hosted variable before hosted checks; restore hosted-policy bindings with new IDs because revocations are permanent."
+    ],
+    "policies": [
+      {
+        "old_policy": "runtime-master-zeoruntime-01",
+        "prepared_policy": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/ci-cutover-ready-v1/runtime-master-zeoruntime-localci-01.json",
+        "installed": false,
+        "expires_at": "2026-10-09T05:38:11.935005+00:00"
+      },
+      {
+        "old_policy": "org-master-zeoruntime-01",
+        "prepared_policy": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/ci-cutover-ready-v1/org-master-zeoruntime-localci-01.json",
+        "installed": false,
+        "expires_at": "2026-10-09T05:38:11.935005+00:00"
+      }
+    ],
+    "unrelated_repositories": "unchanged",
+    "credentials": "none in this artifact"
+  },
+  "validation-receipt-v1.json": {
+    "production_installation": false,
+    "validation_root": "/Users/rodbot/.local/share/zeo/operating-proof-20260909/cutover-policy-validation-v1",
+    "results": [
+      {
+        "policy": "runtime-master-zeoruntime-localci-01.json",
+        "returncode": 0,
+        "stdout": "{\"policy_id\":\"runtime-master-zeoruntime-localci-01\",\"state\":\"INSTALLED\"}\n",
+        "stderr": ""
+      },
+      {
+        "policy": "org-master-zeoruntime-localci-01.json",
+        "returncode": 0,
+        "stdout": "{\"policy_id\":\"org-master-zeoruntime-localci-01\",\"state\":\"INSTALLED\"}\n",
+        "stderr": ""
+      }
+    ]
+  },
+  "runtime-master-zeoruntime-localci-01.json": {
+    "id": "runtime-master-zeoruntime-localci-01",
+    "repository": "rodriveracom/zero-employee",
+    "repository_path": "/Users/rodbot/.local/share/zeo/runtime-operating-20260909/workspaces/master-zeoruntime-repo2",
+    "base_branch": "main",
+    "author_logins": [
+      "matorclawson"
+    ],
+    "reviewer_logins": [
+      "profrod-sparring"
+    ],
+    "branch_prefixes": [
+      "master/"
+    ],
+    "paths": [
+      "**"
+    ],
+    "identity": {
+      "app_id": "4796237",
+      "installation_id": 158299297,
+      "slug": "zeo-delivery",
+      "api_base_url": "https://api.github.com",
+      "expected_integration_id": 4796237
+    },
+    "keychain_service": "zeo-delivery",
+    "keychain_account": "app-4796237",
+    "ruleset_id": 21196807,
+    "required_checks": [
+      "ci/zeo/runtime",
+      "macos-unit1"
+    ],
+    "check_publisher_id": 4796237,
+    "bypass_evidence_scope": "delivery_actor",
+    "evidence_url": "https://github.com/rodriveracom/org-zeroemployeeorg/blob/f1172fcac87192dc21b7c633973bb6ddc6e6bcb7/projects/zero-employee/sow/operator-runtime-restoration/operator-runtime-restoration-SOW-07-final-operating-review-and-ci-reconciliation.md",
+    "issued_at": "2026-09-09T05:38:11.935005+00:00",
+    "expires_at": "2026-10-09T05:38:11.935005+00:00",
+    "check_publishers": {
+      "ci/zeo/runtime": 4796237,
+      "macos-unit1": 15368
+    }
+  }
+}

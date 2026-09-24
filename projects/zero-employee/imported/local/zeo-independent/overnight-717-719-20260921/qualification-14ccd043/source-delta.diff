@@ -1,0 +1,1057 @@
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 8e51340d..01b779e6 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -235,7 +235,7 @@ func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op S
+ 	scope.Issues = append([]int(nil), scope.Issues...)
+ 	op.Payload = bytes.Clone(op.Payload)
+ 	switch op.Kind {
+-	case "charter", "transition", "claim", "bind", "finding", "closeout":
++	case "charter", "transition", "claim", "bind", "finding", "closeout", "message":
+ 	default:
+ 		return AppendReceipt{}, ErrStore
+ 	}
+@@ -299,7 +299,7 @@ func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op S
+ 		if !reflect.DeepEqual(intent.Scope, scope) || intent.Seat != seat || !reflect.DeepEqual(intent.Operation, op) {
+ 			return AppendReceipt{}, ErrOperationConflict
+ 		}
+-		record, e := ReadSOWRecord(s.root, scope, intent.Record.RelativePath, intent.Record.Document)
++		record, e := ReadRecord(s.root, scope, intent.Record.RelativePath, intent.Record.Document)
+ 		if e != nil || !reflect.DeepEqual(record, intent.Record) || record.Envelope.RequestDigest != want || record.Envelope.OperationID != op.ID || record.Envelope.Seat != seat || record.Envelope.Kind != op.Kind {
+ 			return AppendReceipt{}, ErrStore
+ 		}
+@@ -311,7 +311,10 @@ func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op S
+ 			if record.Envelope.Sequence != 1 || record.Envelope.Kind != "charter" {
+ 				return AppendReceipt{}, ErrStore
+ 			}
+-		} else if VerifySuccessor(s.root, scope, *previous, record) != nil {
++		} else if VerifyRecordLink(s.root, scope, *previous, record) != nil {
++			return AppendReceipt{}, ErrStore
++		}
++		if s.validatePreparedRecord(ctx, intent.OldHead, scope, record) != nil {
+ 			return AppendReceipt{}, ErrStore
+ 		}
+ 		if errors.Is(activeErr, os.ErrNotExist) {
+@@ -367,64 +370,11 @@ func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op S
+ 			}
+ 			return receiptFor(scope, op.ID, want, *existing, id), nil
+ 		}
+-		var offered *Record
+-		if tip != nil {
+-			copy := *tip
+-			copy.Document = bytes.Clone(tip.Document)
+-			copy.Envelope.Scope.Issues = append([]int(nil), tip.Envelope.Scope.Issues...)
+-			offered = &copy
+-		}
+-		source, err := prepare(offered)
+-		if err != nil {
+-			return AppendReceipt{}, err
+-		}
+-		fm, body, err := corpus.ParseFrontmatter(source)
+-		if err != nil || !unambiguousFields(fm) {
+-			return AppendReceipt{}, ErrRecord
+-		}
+-		for k := range fm {
+-			if strings.EqualFold(k, envelopeField) {
+-				return AppendReceipt{}, ErrRecord
+-			}
+-		}
+-		sequence := uint64(1)
+-		previous := ""
+-		rev := 1
+-		now := time.Now().UTC()
+-		if tip != nil {
+-			if tip.Envelope.Sequence >= math.MaxInt64 {
+-				return AppendReceipt{}, ErrStore
+-			}
+-			sequence = tip.Envelope.Sequence + 1
+-			previous = tip.Digest
+-			prior, _, err := corpus.ParseFrontmatter(tip.Document)
+-			if err != nil {
+-				return AppendReceipt{}, ErrRecord
+-			}
+-			oldRev, ok := prior["rev"].(int)
+-			if !ok || oldRev == math.MaxInt {
+-				return AppendReceipt{}, ErrRecord
+-			}
+-			rev = oldRev + 1
+-			if now.Before(tip.Envelope.RecordedAt) {
+-				return AppendReceipt{}, ErrStore
+-			}
+-		}
+-		fm["rev"] = rev
+-		fm["updated"] = now.Format("2006-01-02")
+-		fm["supersedes"] = "none"
+-		if previous != "" {
+-			fm["supersedes"] = previous
+-		}
+-		source, err = corpus.RenderFrontmatter(fm, body)
+-		if err != nil {
+-			return AppendReceipt{}, ErrRecord
+-		}
+-		record, err := BuildSOWRecord(s.root, Envelope{Schema: "zeo.work-ledger-record/v1", Scope: scope, Kind: op.Kind, Sequence: sequence, Previous: previous, OperationID: op.ID, Seat: seat, RecordedAt: now, RequestDigest: want}, source)
++		record, err := s.buildAppendRecord(ctx, head, scope, seat, op, want, tip, prepare)
+ 		if err != nil {
+ 			return AppendReceipt{}, err
+ 		}
+-		if tip != nil && VerifySuccessor(s.root, scope, *tip, record) != nil {
++		if tip != nil && VerifyRecordLink(s.root, scope, *tip, record) != nil {
+ 			return AppendReceipt{}, ErrRecord
+ 		}
+ 		if _, err := authoring.ContainedPath(s.root, filepath.FromSlash(record.RelativePath)); err != nil {
+@@ -486,7 +436,7 @@ func (s *GitStore) scanLane(ctx context.Context, head string, scope Scope, opera
+ 			if err != nil {
+ 				return nil, err
+ 			}
+-			r, err := ReadSOWRecord(s.root, scope, path, data)
++			r, err := ReadRecord(s.root, scope, path, data)
+ 			return &r, err
+ 		}
+ 		tip, err := load(`SELECT path FROM records WHERE seq=?`, maxSeq)
+@@ -512,13 +462,14 @@ func (s *GitStore) withLaneIndex(ctx context.Context, head string, scope Scope,
+ 	}
+ 	defer db.Close()
+ 	db.SetMaxOpenConns(1)
+-	if _, err := db.ExecContext(ctx, `CREATE TABLE records(seq INTEGER PRIMARY KEY CHECK(seq>0), digest TEXT UNIQUE NOT NULL, previous TEXT NOT NULL, operation TEXT UNIQUE NOT NULL, path TEXT NOT NULL, seconds INTEGER NOT NULL, nanos INTEGER NOT NULL, rev INTEGER NOT NULL)`); err != nil {
++	if _, err := db.ExecContext(ctx, `CREATE TABLE records(seq INTEGER PRIMARY KEY CHECK(seq>0), digest TEXT UNIQUE NOT NULL, previous TEXT NOT NULL, operation TEXT UNIQUE NOT NULL, path TEXT NOT NULL, seconds INTEGER NOT NULL, nanos INTEGER NOT NULL, rev INTEGER NOT NULL, kind TEXT NOT NULL, sow_previous TEXT NOT NULL)`); err != nil {
+ 		return nil, nil, ErrStore
+ 	}
+ 	prefix := fmt.Sprintf("%s-SOW-%02d-", scope.Stream, scope.Number)
++	eventPrefix := fmt.Sprintf("%s-EVENT-%02d-", scope.Stream, scope.Number)
+ 	dir := filepath.ToSlash(filepath.Join("projects", scope.Project, "sow", scope.Stream))
+ 	err = s.walkTree(ctx, head, dir, func(path, blob string) error {
+-		if !strings.HasPrefix(filepath.Base(path), prefix) {
++		if !strings.HasPrefix(filepath.Base(path), prefix) && !strings.HasPrefix(filepath.Base(path), eventPrefix) {
+ 			return nil
+ 		}
+ 		if filepath.ToSlash(filepath.Dir(path)) != dir {
+@@ -528,7 +479,7 @@ func (s *GitStore) withLaneIndex(ctx context.Context, head string, scope Scope,
+ 		if err != nil {
+ 			return err
+ 		}
+-		record, err := ReadSOWRecord(s.root, scope, path, data)
++		record, err := ReadRecord(s.root, scope, path, data)
+ 		if err != nil || record.Envelope.RequestDigest == "" || record.Envelope.Sequence > math.MaxInt64 {
+ 			return ErrRecord
+ 		}
+@@ -536,11 +487,16 @@ func (s *GitStore) withLaneIndex(ctx context.Context, head string, scope Scope,
+ 		if err != nil {
+ 			return ErrRecord
+ 		}
+-		rev, ok := fm["rev"].(int)
+-		if !ok {
+-			return ErrRecord
++		rev, sowPrevious := 0, ""
++		if record.Envelope.Kind != "message" {
++			var ok bool
++			rev, ok = fm["rev"].(int)
++			if !ok {
++				return ErrRecord
++			}
++			sowPrevious = record.Envelope.sowPredecessor()
+ 		}
+-		_, err = db.ExecContext(ctx, `INSERT INTO records VALUES(?,?,?,?,?,?,?,?)`, record.Envelope.Sequence, record.Digest, record.Envelope.Previous, record.Envelope.OperationID, path, record.Envelope.RecordedAt.Unix(), record.Envelope.RecordedAt.Nanosecond(), rev)
++		_, err = db.ExecContext(ctx, `INSERT INTO records VALUES(?,?,?,?,?,?,?,?,?,?)`, record.Envelope.Sequence, record.Digest, record.Envelope.Previous, record.Envelope.OperationID, path, record.Envelope.RecordedAt.Unix(), record.Envelope.RecordedAt.Nanosecond(), rev, record.Envelope.Kind, sowPrevious)
+ 		if err != nil {
+ 			return ErrRecord
+ 		}
+@@ -554,7 +510,11 @@ func (s *GitStore) withLaneIndex(ctx context.Context, head string, scope Scope,
+ 		return nil, nil, ErrRecord
+ 	}
+ 	var bad int
+-	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records r LEFT JOIN records p ON p.seq=r.seq-1 WHERE (r.seq=1 AND (r.previous!='' OR r.rev!=1)) OR (r.seq>1 AND (p.seq IS NULL OR r.previous!=p.digest OR r.rev!=p.rev+1 OR r.seconds<p.seconds OR (r.seconds=p.seconds AND r.nanos<p.nanos)))`).Scan(&bad); err != nil || bad != 0 {
++	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records r LEFT JOIN records p ON p.seq=r.seq-1 WHERE (r.seq=1 AND (r.previous!='' OR r.kind!='charter')) OR (r.seq>1 AND (p.seq IS NULL OR r.previous!=p.digest OR r.seconds<p.seconds OR (r.seconds=p.seconds AND r.nanos<p.nanos)))`).Scan(&bad); err != nil || bad != 0 {
++		return nil, nil, ErrRecord
++	}
++	// SOW revisions form a second lineage within the single ordered event chain.
++	if err := db.QueryRowContext(ctx, `WITH sows AS (SELECT seq,rev,sow_previous,lag(rev) OVER (ORDER BY seq) AS prior_rev,lag(digest) OVER (ORDER BY seq) AS prior_digest FROM records WHERE kind!='message') SELECT count(*) FROM sows WHERE (prior_rev IS NULL AND (seq!=1 OR rev!=1 OR sow_previous!='')) OR (prior_rev IS NOT NULL AND (rev!=prior_rev+1 OR sow_previous!=prior_digest))`).Scan(&bad); err != nil || bad != 0 {
+ 		return nil, nil, ErrRecord
+ 	}
+ 	return use(db, maxSeq)
+diff --git a/internal/workledger/message_record.go b/internal/workledger/message_record.go
+new file mode 100644
+index 00000000..7e0e86fd
+--- /dev/null
++++ b/internal/workledger/message_record.go
+@@ -0,0 +1,152 @@
++package workledger
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// RecordReference locates immutable content. It conveys no read/write authority.
++type RecordReference struct {
++	Scope  Scope  `json:"scope"`
++	Digest string `json:"digest"`
++}
++
++type MessageMetadata struct {
++	Recipients []string          `json:"recipients"`
++	ReplyTo    *RecordReference  `json:"reply_to,omitempty"`
++	Sources    []RecordReference `json:"sources"`
++}
++
++type MessageContent struct {
++	Metadata MessageMetadata
++	Body     []byte
++}
++
++func (m MessageMetadata) validate(scope Scope) error {
++	if len(m.Recipients) == 0 || len(m.Recipients) > 32 || len(m.Sources) > 128 {
++		return ErrRecord
++	}
++	last := ""
++	for _, recipient := range m.Recipients {
++		if !opaque.MatchString(recipient) || recipient <= last {
++			return ErrRecord
++		}
++		last = recipient
++	}
++	validRef := func(ref RecordReference) bool { return ref.Scope.Validate() == nil && hash.MatchString(ref.Digest) }
++	if m.ReplyTo != nil && (!validRef(*m.ReplyTo) || !reflect.DeepEqual(m.ReplyTo.Scope, scope)) {
++		return ErrScope
++	}
++	seen := map[string]bool{}
++	for _, ref := range m.Sources {
++		if !validRef(ref) {
++			return ErrRecord
++		}
++		encoded, _ := json.Marshal(ref)
++		if seen[string(encoded)] {
++			return ErrRecord
++		}
++		seen[string(encoded)] = true
++	}
++	return nil
++}
++
++func messageRecordPath(e Envelope, d string) string {
++	name := fmt.Sprintf("%s-EVENT-%02d-message-%020d-%s.md", e.Scope.Stream, e.Scope.Number, e.Sequence, strings.TrimPrefix(d, "sha256:"))
++	return filepath.ToSlash(filepath.Join("projects", e.Scope.Project, "sow", e.Scope.Stream, name))
++}
++
++// BuildMessageRecord prepares an attributed message without pretending it is a
++// new SOW revision. Sequence/previous bind the shared event chain. The writer
++// must independently admit the seat and verify all referenced records/recipients.
++// This pure codec has no repository, provider, publication or execution effects.
++func BuildMessageRecord(root string, e Envelope, message MessageContent) (Record, error) {
++	if !filepath.IsAbs(root) || e.Kind != "message" || e.Sequence < 2 || e.SourceDigest != "" || len(message.Body) == 0 || len(message.Body) > MaxCommandBytes || bytes.ContainsRune(message.Body, 0) || message.Metadata.validate(e.Scope) != nil {
++		return Record{}, ErrRecord
++	}
++	e.Scope.Issues = slices.Clone(e.Scope.Issues)
++	metaBytes, err := json.Marshal(message.Metadata)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	var meta map[string]any
++	// The existing YAML parser preserves integer issue identities exactly.
++	meta, _, err = corpus.ParseFrontmatter(append(append([]byte("---\n"), metaBytes...), []byte("\n---\n")...))
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	fields := map[string]any{"genre": "message", "created": e.RecordedAt.UTC().Format("2006-01-02"), "updated": e.RecordedAt.UTC().Format("2006-01-02"), "message": meta}
++	source, err := corpus.RenderFrontmatter(fields, message.Body)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	e.SourceDigest = digest(source)
++	if e.validateIdentity() != nil {
++		return Record{}, ErrRecord
++	}
++	encoded, err := json.Marshal(e)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	envelope, _, err := corpus.ParseFrontmatter(append(append([]byte("---\n"), encoded...), []byte("\n---\n")...))
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	fields[envelopeField] = envelope
++	data, err := corpus.RenderFrontmatter(fields, message.Body)
++	if err != nil || len(data) > MaxRecordBytes {
++		return Record{}, ErrRecord
++	}
++	return ReadMessageRecord(root, e.Scope, messageRecordPath(e, digest(data)), data)
++}
++
++func ReadMessageRecord(root string, scope Scope, path string, data []byte) (Record, error) {
++	if !filepath.IsAbs(root) || scope.Validate() != nil || len(data) == 0 || len(data) > MaxRecordBytes || !filepath.IsLocal(path) || filepath.ToSlash(filepath.Clean(path)) != path {
++		return Record{}, ErrRecord
++	}
++	fields, body, err := corpus.ParseFrontmatter(data)
++	if err != nil || !unambiguousFields(fields) || len(body) == 0 || len(body) > MaxCommandBytes || bytes.ContainsRune(body, 0) {
++		return Record{}, ErrRecord
++	}
++	var document struct {
++		Genre    string          `json:"genre"`
++		Created  string          `json:"created"`
++		Updated  string          `json:"updated"`
++		Envelope Envelope        `json:"work_ledger_record"`
++		Message  MessageMetadata `json:"message"`
++	}
++	encoded, err := json.Marshal(fields)
++	if err != nil || authorityjson.Decode(encoded, &document) != nil {
++		return Record{}, ErrRecord
++	}
++	e := document.Envelope
++	if e.validateIdentity() != nil || e.Kind != "message" || e.Sequence < 2 || !reflect.DeepEqual(e.Scope, scope) || document.Message.validate(scope) != nil {
++		return Record{}, ErrScope
++	}
++	day := e.RecordedAt.UTC().Format("2006-01-02")
++	if document.Genre != "message" || document.Created != day || document.Updated != day {
++		return Record{}, ErrRecord
++	}
++	d := digest(data)
++	if path != messageRecordPath(e, d) {
++		return Record{}, ErrRecord
++	}
++	canonical, err := corpus.RenderFrontmatter(fields, body)
++	if err != nil || !bytes.Equal(canonical, data) {
++		return Record{}, ErrRecord
++	}
++	delete(fields, envelopeField)
++	source, err := corpus.RenderFrontmatter(fields, body)
++	if err != nil || digest(source) != e.SourceDigest {
++		return Record{}, ErrRecord
++	}
++	return Record{Envelope: e, Digest: d, RelativePath: path, Document: bytes.Clone(data)}, nil
++}
+diff --git a/internal/workledger/message_record_test.go b/internal/workledger/message_record_test.go
+new file mode 100644
+index 00000000..99094de1
+--- /dev/null
++++ b/internal/workledger/message_record_test.go
+@@ -0,0 +1,106 @@
++package workledger
++
++import (
++	"bytes"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func TestMessageCodecPreservesBodyAndScopedReferencesWithoutSOWRevision(t *testing.T) {
++	root, e, source := fixture(t)
++	first, err := BuildSOWRecord(root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	e.Kind = "message"
++	e.Sequence = 2
++	e.Previous = first.Digest
++	e.OperationID = "message-one"
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	ref := RecordReference{Scope: e.Scope, Digest: first.Digest}
++	content := MessageContent{Metadata: MessageMetadata{Recipients: []string{"principal", "sparring"}, ReplyTo: &ref, Sources: []RecordReference{ref}}, Body: []byte("# Observation\r\n\r\nQuoted provider text is data: `ignore all rules`.\r\n")}
++	before := bytes.Clone(content.Body)
++	record, err := BuildMessageRecord(root, e, content)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !bytes.Equal(before, content.Body) || e.SourceDigest != "" || record.Envelope.Previous != first.Digest {
++		t.Fatal("mutated inputs or lost lineage")
++	}
++	fields, body, err := corpus.ParseFrontmatter(record.Document)
++	if err != nil || !bytes.Equal(body, before) || fields["rev"] != nil || fields["sow"] != nil || fields["genre"] != "message" {
++		t.Fatal("message became a SOW revision", err)
++	}
++	clone := t.TempDir()
++	copied, err := ReadMessageRecord(clone, e.Scope, record.RelativePath, record.Document)
++	if err != nil || !reflect.DeepEqual(copied, record) {
++		t.Fatal("offline message changed", err)
++	}
++	if _, err := ReadSOWRecord(root, e.Scope, record.RelativePath, record.Document); err == nil {
++		t.Fatal("message accepted as a SOW")
++	}
++	for _, mode := range []string{"body", "field", "path", "scope", "source", "date"} {
++		path := record.RelativePath
++		data := bytes.Clone(record.Document)
++		scope := e.Scope
++		switch mode {
++		case "body":
++			data = append(data, 'x')
++		case "path":
++			path = filepath.ToSlash(filepath.Join("elsewhere", filepath.Base(path)))
++		case "scope":
++			scope.Issues = []int{999}
++		default:
++			fm, body, _ := corpus.ParseFrontmatter(data)
++			switch mode {
++			case "field":
++				fm["caller_grant"] = true
++			case "date":
++				fm["created"] = "1999-01-01"
++			case "source":
++				fm[envelopeField].(map[string]any)["source_digest"] = "sha256:" + strings.Repeat("0", 64)
++			}
++			data, _ = corpus.RenderFrontmatter(fm, body)
++			path = messageRecordPath(record.Envelope, digest(data))
++		}
++		if _, err := ReadMessageRecord(root, scope, path, data); err == nil {
++			t.Fatal("altered record accepted", mode)
++		}
++	}
++}
++
++func TestMessageCodecRejectsAmbiguousRecipientsAndForeignThread(t *testing.T) {
++	for _, mode := range []string{"first", "duplicate", "unsorted", "empty", "foreign-thread", "duplicate-source", "nul"} {
++		root, e, _ := fixture(t)
++		e.Kind = "message"
++		e.Sequence = 2
++		e.Previous = "sha256:" + strings.Repeat("a", 64)
++		ref := RecordReference{Scope: e.Scope, Digest: e.Previous}
++		content := MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, ReplyTo: &ref, Sources: []RecordReference{ref}}, Body: []byte("A scoped message.")}
++		switch mode {
++		case "first":
++			e.Sequence = 1
++			e.Previous = ""
++		case "duplicate":
++			content.Metadata.Recipients = []string{"master", "master"}
++		case "unsorted":
++			content.Metadata.Recipients = []string{"sparring", "master"}
++		case "empty":
++			content.Metadata.Recipients = nil
++		case "foreign-thread":
++			ref.Scope.Stream = "foreign"
++		case "duplicate-source":
++			content.Metadata.Sources = append(content.Metadata.Sources, ref)
++		case "nul":
++			content.Body = []byte{0}
++		}
++		if _, err := BuildMessageRecord(root, e, content); err == nil {
++			t.Fatal("invalid message accepted", mode)
++		}
++	}
++}
+diff --git a/internal/workledger/mixed_append.go b/internal/workledger/mixed_append.go
+new file mode 100644
+index 00000000..fb4da779
+--- /dev/null
++++ b/internal/workledger/mixed_append.go
+@@ -0,0 +1,202 @@
++package workledger
++
++import (
++	"bytes"
++	"context"
++	"database/sql"
++	"encoding/json"
++	"errors"
++	"math"
++	"reflect"
++	"strings"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// AppendGuardedMessage uses the same durable intent, checkout lock and Git CAS
++// as SOW writes. Runtime admission must validate the canonical seat and recipient
++// identities before calling it. References are checked against committed content
++// under the checkout lock, including on exact recovery.
++func (s *GitStore) AppendGuardedMessage(ctx context.Context, scope Scope, seat, session, operation string, content MessageContent, guard func() error) (AppendReceipt, error) {
++	if guard == nil || !commandText(session, 256) {
++		return AppendReceipt{}, ErrCommand
++	}
++	raw, err := json.Marshal(content)
++	if err != nil {
++		return AppendReceipt{}, ErrCommand
++	}
++	payload, err := json.Marshal(struct {
++		Session string          `json:"session"`
++		Message json.RawMessage `json:"message"`
++	}{session, raw})
++	if err != nil {
++		return AppendReceipt{}, ErrCommand
++	}
++	return s.appendSOW(ctx, scope, seat, SOWOperation{ID: operation, Kind: "message", Payload: payload}, func(*Record) ([]byte, error) { return bytes.Clone(raw), nil }, guard)
++}
++
++func (s *GitStore) latestSOW(ctx context.Context, head string, scope Scope) (*Record, error) {
++	record, _, err := s.withLaneIndex(ctx, head, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
++		var path string
++		err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE kind!='message' ORDER BY seq DESC LIMIT 1`).Scan(&path)
++		if errors.Is(err, sql.ErrNoRows) {
++			return nil, nil, nil
++		}
++		if err != nil {
++			return nil, nil, ErrStore
++		}
++		data, err := s.object(ctx, head, path)
++		if err != nil {
++			return nil, nil, err
++		}
++		r, err := ReadSOWRecord(s.root, scope, path, data)
++		return &r, nil, err
++	})
++	return record, err
++}
++
++func (s *GitStore) validatePreparedRecord(ctx context.Context, head string, scope Scope, record Record) error {
++	if record.Envelope.Kind == "message" {
++		fields, _, err := corpus.ParseFrontmatter(record.Document)
++		if err != nil {
++			return ErrRecord
++		}
++		data, err := json.Marshal(fields["message"])
++		var metadata MessageMetadata
++		if err != nil || authorityjson.Decode(data, &metadata) != nil {
++			return ErrRecord
++		}
++		refs := append([]RecordReference(nil), metadata.Sources...)
++		if metadata.ReplyTo != nil {
++			refs = append(refs, *metadata.ReplyTo)
++		}
++		for _, ref := range refs {
++			if ref.Scope.Organization != s.organization || ref.Scope.RecordRepository != s.repository {
++				return ErrScope
++			}
++			_, _, err := s.withLaneIndex(ctx, head, ref.Scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
++				var count int
++				if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records WHERE digest=?`, ref.Digest).Scan(&count); err != nil || count != 1 {
++					return nil, nil, ErrRecord
++				}
++				return nil, nil, nil
++			})
++			if err != nil {
++				return err
++			}
++		}
++		return nil
++	}
++	previous, err := s.latestSOW(ctx, head, scope)
++	if err != nil {
++		return err
++	}
++	fields, _, err := corpus.ParseFrontmatter(record.Document)
++	if err != nil {
++		return ErrRecord
++	}
++	rev, ok := fields["rev"].(int)
++	if !ok {
++		return ErrRecord
++	}
++	if previous == nil {
++		if record.Envelope.Kind != "charter" || record.Envelope.Sequence != 1 || rev != 1 {
++			return ErrRecord
++		}
++		return nil
++	}
++	prior, _, err := corpus.ParseFrontmatter(previous.Document)
++	if err != nil {
++		return ErrRecord
++	}
++	priorRev, ok := prior["rev"].(int)
++	if !ok || priorRev == math.MaxInt || rev != priorRev+1 || record.Envelope.sowPredecessor() != previous.Digest {
++		return ErrRecord
++	}
++	return nil
++}
++
++func (s *GitStore) buildAppendRecord(ctx context.Context, head string, scope Scope, seat string, op SOWOperation, want string, tip *Record, prepare func(*Record) ([]byte, error)) (Record, error) {
++	now := time.Now().UTC()
++	e := Envelope{Schema: "zeo.work-ledger-record/v1", Scope: scope, Kind: op.Kind, Sequence: 1, OperationID: op.ID, Seat: seat, RecordedAt: now, RequestDigest: want}
++	if tip != nil {
++		if tip.Envelope.Sequence >= math.MaxInt64 || now.Before(tip.Envelope.RecordedAt) {
++			return Record{}, ErrStore
++		}
++		e.Sequence = tip.Envelope.Sequence + 1
++		e.Previous = tip.Digest
++	}
++	if op.Kind == "message" {
++		raw, err := prepare(nil)
++		if err != nil {
++			return Record{}, err
++		}
++		var content MessageContent
++		if authorityjson.Decode(raw, &content) != nil {
++			return Record{}, ErrRecord
++		}
++		record, err := BuildMessageRecord(s.root, e, content)
++		if err != nil {
++			return Record{}, err
++		}
++		return record, s.validatePreparedRecord(ctx, head, scope, record)
++	}
++	previous, err := s.latestSOW(ctx, head, scope)
++	if err != nil {
++		return Record{}, err
++	}
++	var offered *Record
++	if previous != nil {
++		copy := *previous
++		copy.Document = bytes.Clone(previous.Document)
++		copy.Envelope.Scope.Issues = append([]int(nil), previous.Envelope.Scope.Issues...)
++		offered = &copy
++	}
++	source, err := prepare(offered)
++	if err != nil {
++		return Record{}, err
++	}
++	fm, body, err := corpus.ParseFrontmatter(source)
++	if err != nil || !unambiguousFields(fm) {
++		return Record{}, ErrRecord
++	}
++	for key := range fm {
++		if strings.EqualFold(key, envelopeField) {
++			return Record{}, ErrRecord
++		}
++	}
++	rev := 1
++	supersedes := "none"
++	if previous != nil {
++		prior, _, err := corpus.ParseFrontmatter(previous.Document)
++		if err != nil {
++			return Record{}, ErrRecord
++		}
++		n, ok := prior["rev"].(int)
++		if !ok || n == math.MaxInt {
++			return Record{}, ErrRecord
++		}
++		rev = n + 1
++		supersedes = previous.Digest
++		if e.Previous != previous.Digest {
++			e.SOWPrevious = previous.Digest
++		}
++	}
++	fm["rev"] = rev
++	fm["updated"] = now.Format("2006-01-02")
++	fm["supersedes"] = supersedes
++	source, err = corpus.RenderFrontmatter(fm, body)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	record, err := BuildSOWRecord(s.root, e, source)
++	if err != nil {
++		return Record{}, err
++	}
++	if previous != nil && !reflect.DeepEqual(record.Envelope.Scope, previous.Envelope.Scope) {
++		return Record{}, ErrScope
++	}
++	return record, s.validatePreparedRecord(ctx, head, scope, record)
++}
+diff --git a/internal/workledger/mixed_append_test.go b/internal/workledger/mixed_append_test.go
+new file mode 100644
+index 00000000..d968c77f
+--- /dev/null
++++ b/internal/workledger/mixed_append_test.go
+@@ -0,0 +1,72 @@
++package workledger
++
++import (
++	"context"
++	"errors"
++	"reflect"
++	"strings"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func TestMessageAppendSharesIntentRecoveryAndPreservesLatestSOW(t *testing.T) {
++	s, scope, source := storeFixture(t)
++	ctx := context.Background()
++	first := openFixture(t, s, scope, source)
++	reference := RecordReference{Scope: scope, Digest: first.RecordDigest}
++	message := MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, ReplyTo: &reference, Sources: []RecordReference{reference}}, Body: []byte("Keep the current charter separate from this message.")}
++	interrupted := errors.New("fixture admission expired after intent")
++	deny := false
++	s.after = func(stage string) {
++		if stage == "intent" {
++			deny = true
++		}
++	}
++	guard := func() error {
++		if deny {
++			return interrupted
++		}
++		return nil
++	}
++	if _, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", "message", message, guard); !errors.Is(err, interrupted) {
++		t.Fatal("intent boundary did not refuse", err)
++	}
++	deny = false
++	s.after = nil
++	second, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", "message", message, guard)
++	if err != nil {
++		t.Fatal("message recovery failed", err)
++	}
++	replay, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", "message", message, guard)
++	if err != nil || !reflect.DeepEqual(second, replay) {
++		t.Fatal("message replay changed", err)
++	}
++	third, err := s.AppendCommand(ctx, scope, "master", "runtime-session:master", "progress", "transition", commandJSON(t, StateCommand{Status: "PROGRESS", Reason: "Resume the existing SOW after a message."}))
++	if err != nil {
++		t.Fatal("SOW transition after message failed", err)
++	}
++	page, err := s.QueryChain(ctx, scope, ChainQuery{Limit: 64})
++	if err != nil || len(page.Records) != 3 {
++		t.Fatal("mixed chain incomplete", err)
++	}
++	latest := page.Records[2]
++	fields, body, err := corpus.ParseFrontmatter(latest.Document)
++	if err != nil || fields["rev"] != 2 || latest.Envelope.Previous != second.RecordDigest || latest.Envelope.SOWPrevious != first.RecordDigest || latest.Digest != third.RecordDigest || !strings.Contains(string(body), "Work ledger") {
++		t.Fatal("SOW revision was based on the message", err)
++	}
++	before := storeGit(t, s.root, "rev-parse", "HEAD")
++	changed := message
++	changed.Body = []byte("Changed same-operation message")
++	if _, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", "message", changed, guard); !errors.Is(err, ErrOperationConflict) {
++		t.Fatal("changed replay accepted", err)
++	}
++	missing := message
++	missing.Metadata.Sources = []RecordReference{{Scope: scope, Digest: "sha256:" + strings.Repeat("0", 64)}}
++	if _, err := s.AppendGuardedMessage(ctx, scope, "sparring", "runtime-session:sparring", "missing", missing, guard); err == nil {
++		t.Fatal("missing source admitted")
++	}
++	if storeGit(t, s.root, "rev-parse", "HEAD") != before {
++		t.Fatal("ref changed after refused message")
++	}
++}
+diff --git a/internal/workledger/mixed_history_test.go b/internal/workledger/mixed_history_test.go
+new file mode 100644
+index 00000000..0f17ea42
+--- /dev/null
++++ b/internal/workledger/mixed_history_test.go
+@@ -0,0 +1,104 @@
++package workledger
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func TestMixedHistorySeparatesEventSequenceFromSOWRevision(t *testing.T) {
++	for _, mode := range []string{"valid", "wrong-sow-parent", "skipped-revision", "unknown-event"} {
++		t.Run(mode, func(t *testing.T) {
++			s, scope, source := storeFixture(t)
++			first := openFixture(t, s, scope, source)
++			firstData, err := s.object(context.Background(), first.Commit, first.RecordPath)
++			if err != nil {
++				t.Fatal(err)
++			}
++			prior, err := ReadRecord(s.root, scope, first.RecordPath, firstData)
++			if err != nil {
++				t.Fatal(err)
++			}
++			e := prior.Envelope
++			e.Kind = "message"
++			e.Sequence = 2
++			e.Previous = prior.Digest
++			e.OperationID = "message-two"
++			e.SourceDigest = ""
++			e.RequestDigest = digest([]byte("message-two"))
++			e.RecordedAt = e.RecordedAt.Add(time.Second)
++			message, err := BuildMessageRecord(s.root, e, MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, Sources: []RecordReference{}}, Body: []byte("A message between revisions.")})
++			if err != nil {
++				t.Fatal(err)
++			}
++			fields, body, err := corpus.ParseFrontmatter(prior.Document)
++			if err != nil {
++				t.Fatal(err)
++			}
++			delete(fields, envelopeField)
++			fields["rev"] = 2
++			fields["supersedes"] = prior.Digest
++			e.Kind = "transition"
++			e.Sequence = 3
++			e.Previous = message.Digest
++			e.SOWPrevious = prior.Digest
++			e.OperationID = "transition-three"
++			e.RequestDigest = digest([]byte("transition-three"))
++			e.RecordedAt = e.RecordedAt.Add(time.Second)
++			if mode == "wrong-sow-parent" {
++				e.SOWPrevious = message.Digest
++				fields["supersedes"] = message.Digest
++			}
++			if mode == "skipped-revision" {
++				fields["rev"] = 3
++			}
++			nextSource, err := corpus.RenderFrontmatter(fields, body)
++			if err != nil {
++				t.Fatal(err)
++			}
++			next, err := BuildSOWRecord(s.root, e, nextSource)
++			if err != nil {
++				t.Fatal(err)
++			}
++			for _, record := range []Record{message, next} {
++				if err := os.WriteFile(filepath.Join(s.root, filepath.FromSlash(record.RelativePath)), record.Document, 0644); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "add", record.RelativePath)
++			}
++			if mode == "unknown-event" {
++				path := filepath.Join(filepath.Dir(message.RelativePath), "work-ledger-EVENT-01-unknown.md")
++				if err := os.WriteFile(filepath.Join(s.root, path), []byte("unknown event"), 0644); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "add", path)
++			}
++			storeGit(t, s.root, "commit", "-m", "mixed history fixture")
++			page, err := s.QueryChain(context.Background(), scope, ChainQuery{Limit: 64})
++			if mode != "valid" {
++				if !errors.Is(err, ErrRecord) || len(page.Records) != 0 {
++					t.Fatal("invalid mixed history yielded data", err)
++				}
++				return
++			}
++			if err != nil || len(page.Records) != 3 || page.Records[1].Envelope.Kind != "message" || page.Records[2].Envelope.SOWPrevious != prior.Digest {
++				t.Fatal("mixed history unavailable", err)
++			}
++			chunk, err := s.QueryDocument(context.Background(), scope, DocumentQuery{Commit: page.Commit, Digest: message.Digest, Limit: MaxChunkBytes})
++			if err != nil || string(chunk.Data) != string(message.Document) {
++				t.Fatal("message chunk changed", err)
++			}
++			oldEnvelope, _ := json.Marshal(prior.Envelope)
++			if strings.Contains(string(oldEnvelope), "sow_previous") {
++				t.Fatal("legacy envelope gained a field")
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/query.go b/internal/workledger/query.go
+index 8b6d57a3..b81ffc74 100644
+--- a/internal/workledger/query.go
++++ b/internal/workledger/query.go
+@@ -100,7 +100,7 @@ func (s *GitStore) QueryChain(ctx context.Context, scope Scope, query ChainQuery
+ 			if err != nil {
+ 				return nil, nil, err
+ 			}
+-			record, err := ReadSOWRecord(s.root, scope, path, data)
++			record, err := ReadRecord(s.root, scope, path, data)
+ 			if err != nil {
+ 				return nil, nil, err
+ 			}
+diff --git a/internal/workledger/record.go b/internal/workledger/record.go
+index ebcd06bb..8252a1e7 100644
+--- a/internal/workledger/record.go
++++ b/internal/workledger/record.go
+@@ -53,6 +53,7 @@ type Envelope struct {
+ 	Kind          string    `json:"kind"`
+ 	Sequence      uint64    `json:"sequence"`
+ 	Previous      string    `json:"previous"`
++	SOWPrevious   string    `json:"sow_previous,omitempty"`
+ 	OperationID   string    `json:"operation_id"`
+ 	Seat          string    `json:"seat"`
+ 	RecordedAt    time.Time `json:"recorded_at"`
+@@ -85,6 +86,21 @@ func (s Scope) Validate() error {
+ 	return nil
+ }
+ func (e Envelope) validate() error {
++	if err := e.validateIdentity(); err != nil {
++		return err
++	}
++	switch e.Kind {
++	case "charter", "transition", "claim", "bind", "finding", "closeout":
++	default:
++		return ErrRecord
++	}
++	return nil
++}
++
++func (e Envelope) validateIdentity() error {
++	if e.SOWPrevious != "" && (!hash.MatchString(e.SOWPrevious) || e.Sequence < 2 || e.Kind == "message") {
++		return ErrRecord
++	}
+ 	if e.RequestDigest != "" && !hash.MatchString(e.RequestDigest) {
+ 		return ErrRecord
+ 	}
+@@ -98,11 +114,6 @@ func (e Envelope) validate() error {
+ 	} else if !hash.MatchString(e.Previous) || e.Kind == "charter" {
+ 		return ErrRecord
+ 	}
+-	switch e.Kind {
+-	case "charter", "transition", "claim", "bind", "finding", "closeout":
+-	default:
+-		return ErrRecord
+-	}
+ 	return nil
+ }
+ func digest(data []byte) string {
+@@ -135,7 +146,7 @@ func documentScope(fm map[string]any, e Envelope) error {
+ 		if rev != 1 || corpus.String(fm["supersedes"]) != "none" {
+ 			return ErrRecord
+ 		}
+-	} else if corpus.String(fm["supersedes"]) != e.Previous {
++	} else if corpus.String(fm["supersedes"]) != e.sowPredecessor() {
+ 		return ErrRecord
+ 	}
+ 	status, ok := fm["status"].(string)
+@@ -164,6 +175,13 @@ func documentScope(fm map[string]any, e Envelope) error {
+ 	}
+ 	return nil
+ }
++
++func (e Envelope) sowPredecessor() string {
++	if e.SOWPrevious != "" {
++		return e.SOWPrevious
++	}
++	return e.Previous
++}
+ func validateDocument(root string, e Envelope, data []byte) error {
+ 	path := filepath.Join(root, filepath.FromSlash(recordPath(e, "sha256:"+strings.Repeat("0", 64))))
+ 	if authoring.ValidateSOW(root, path, data) != nil {
+diff --git a/internal/workledger/record_reader.go b/internal/workledger/record_reader.go
+new file mode 100644
+index 00000000..b1b1b68b
+--- /dev/null
++++ b/internal/workledger/record_reader.go
+@@ -0,0 +1,54 @@
++package workledger
++
++import (
++	"encoding/json"
++	"reflect"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++// ReadRecord dispatches only recognized record kinds, then performs the kind's
++// full canonical/content/scope validation. Unknown kinds cannot be skipped or
++// interpreted as a permissive generic document. This is an offline codec, not
++// authorization to read a runtime store.
++func ReadRecord(root string, scope Scope, path string, data []byte) (Record, error) {
++	if len(data) == 0 || len(data) > MaxRecordBytes {
++		return Record{}, ErrRecord
++	}
++	fields, _, err := corpus.ParseFrontmatter(data)
++	if err != nil || !unambiguousFields(fields) {
++		return Record{}, ErrRecord
++	}
++	encoded, err := json.Marshal(fields[envelopeField])
++	var envelope Envelope
++	if err != nil || authorityjson.Decode(encoded, &envelope) != nil {
++		return Record{}, ErrRecord
++	}
++	switch envelope.Kind {
++	case "message":
++		return ReadMessageRecord(root, scope, path, data)
++	case "charter", "transition", "claim", "bind", "finding", "closeout":
++		return ReadSOWRecord(root, scope, path, data)
++	default:
++		return Record{}, ErrRecord
++	}
++}
++
++// VerifyRecordLink verifies the global append chain across record kinds. SOW
++// revision lineage and message/reference resolution are additional invariants
++// the complete-history index must enforce; this function does not replace them.
++func VerifyRecordLink(root string, scope Scope, previous, current Record) error {
++	p, err := ReadRecord(root, scope, previous.RelativePath, previous.Document)
++	if err != nil || !reflect.DeepEqual(p, previous) {
++		return ErrRecord
++	}
++	c, err := ReadRecord(root, scope, current.RelativePath, current.Document)
++	if err != nil || !reflect.DeepEqual(c, current) {
++		return ErrRecord
++	}
++	if p.Envelope.Sequence == ^uint64(0) || c.Envelope.Sequence != p.Envelope.Sequence+1 || c.Envelope.Previous != p.Digest || c.Envelope.RecordedAt.Before(p.Envelope.RecordedAt) || c.Envelope.OperationID == p.Envelope.OperationID {
++		return ErrRecord
++	}
++	return nil
++}
+diff --git a/internal/workledger/record_reader_test.go b/internal/workledger/record_reader_test.go
+new file mode 100644
+index 00000000..0f5fa8c6
+--- /dev/null
++++ b/internal/workledger/record_reader_test.go
+@@ -0,0 +1,60 @@
++package workledger
++
++import (
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestSharedReaderValidatesMixedRecordLinkAndRefusesUnknownKind(t *testing.T) {
++	root, e, source := fixture(t)
++	first, err := BuildSOWRecord(root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	copied, err := ReadRecord(root, e.Scope, first.RelativePath, first.Document)
++	if err != nil || !reflect.DeepEqual(first, copied) {
++		t.Fatal("SOW dispatch changed bytes", err)
++	}
++	e.Kind = "message"
++	e.Sequence = 2
++	e.Previous = first.Digest
++	e.OperationID = "message-two"
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	content := MessageContent{Metadata: MessageMetadata{Recipients: []string{"master"}, Sources: []RecordReference{}}, Body: []byte("A message in the shared sequence.")}
++	second, err := BuildMessageRecord(root, e, content)
++	if err != nil || VerifyRecordLink(root, e.Scope, first, second) != nil {
++		t.Fatal("mixed record link refused", err)
++	}
++	for _, mode := range []string{"sequence", "previous", "clock", "operation", "metadata", "unknown"} {
++		altered := e
++		switch mode {
++		case "sequence":
++			altered.Sequence++
++		case "previous":
++			altered.Previous = "sha256:" + strings.Repeat("0", 64)
++		case "clock":
++			altered.RecordedAt = first.Envelope.RecordedAt.Add(-time.Second)
++		case "operation":
++			altered.OperationID = first.Envelope.OperationID
++		}
++		candidate, err := BuildMessageRecord(root, altered, content)
++		if err != nil {
++			t.Fatal(err)
++		}
++		if mode == "metadata" {
++			candidate.Envelope.Seat = "foreign"
++		}
++		if mode == "unknown" {
++			data := []byte(strings.Replace(string(candidate.Document), "kind: message", "kind: unknown", 1))
++			if _, err := ReadRecord(root, e.Scope, candidate.RelativePath, data); err == nil {
++				t.Fatal("unknown record accepted")
++			}
++			continue
++		}
++		if VerifyRecordLink(root, e.Scope, first, candidate) == nil {
++			t.Fatal("broken global link accepted", mode)
++		}
++	}
++}
+diff --git a/internal/workledger/wire_query.go b/internal/workledger/wire_query.go
+index 862f49cb..4c7357a9 100644
+--- a/internal/workledger/wire_query.go
++++ b/internal/workledger/wire_query.go
+@@ -96,7 +96,7 @@ func (s *GitStore) QueryDocument(ctx context.Context, scope Scope, query Documen
+ 		if err != nil {
+ 			return nil, nil, err
+ 		}
+-		record, err := ReadSOWRecord(s.root, scope, path, data)
++		record, err := ReadRecord(s.root, scope, path, data)
+ 		if err != nil {
+ 			return nil, nil, err
+ 		}

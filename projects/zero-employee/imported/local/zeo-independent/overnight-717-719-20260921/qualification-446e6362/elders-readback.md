@@ -1,0 +1,9 @@
+Published process-exit recovery tests at head446e636269fb8425d4a48f3920244df758f5f91f in https://github.com/rodriveracom/zero-employee/pull/138. Child processes exit at settlement commit boundaries without Go defers; reopened stores prove precommit unchanged or postcommit original receipt, one charge and preserved operational history. This is process-exit evidence, not power-loss or full daemon acceptance. Production settlement code is unchanged from30db359a.
+
+Full isolated zeoci PASSED: focused process/settlement/usage tests, five automatic ruling-completion repetitions,13race packages,sixDarwin cross-compiles and make verify GREEN. Signed request9b3dc56f7980f72bc4df314ac86b394d03ae7a7c271fd0314f761333b3c43704; publication sha256:0ed5dd7c0680fbc2c8c1c4a649b0f9c40b1e2ae488f705d1bf941a6b4e55373b. Capacity/clock/pin checks, exact source/log/archive verification, post-clock/idle readback and qualified retirement completed. Independent remote matched.
+
+[Evidence v58](https://github.com/rodriveracom/org-zeroemployeeorg/releases/download/issue-717-elders-review-20260919-v2/issue-717-719-qualification-20260921-v58.md), SHA2564ecfab43ec09b33ddf7b7a19e8d849f1854be6d9a114e801fcfed8d1f66f0f2a,67226bytes,uploaded once/downloaded and compared exactly.
+
+[Woodpecker88](https://mac-mini.tail29b7b0.ts.net:8443/repos/2/pipeline/88/1) is RUNNING exacthead,pipeline1010/workflow207/agent4,clone1001SUCCESS/fullgate1002RUNNING,authHTTP200/GitHubpending. Terminal success is not yet claimed.
+
+Both issues remain incomplete. Next candidateccf1b786 adds cancellable admission waiting and a private digest-pinned runtime settlement supervisor with per-commit pin checks; it is still unqualified/unpublished. Correction lineage,whole-job time/pricing/panels/retries and broader production/ledger/native/recovery/operator scope remain. No merge,activation or reserved operator act occurred.
