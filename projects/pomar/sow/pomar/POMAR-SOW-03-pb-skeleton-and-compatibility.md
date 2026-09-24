@@ -622,3 +622,33 @@ Ad-hoc signed, virtualization entitlement only, as non-admin. **Host-mode and sh
 **The new P-B order:** 6 (mirror; a throwaway source clone per job) → **8′** (APFS clone per attempt) → **A** (admission, slots, cache budgets) → 7 (vsock copy-in) → 9 (the jobs, measuring peaks) → 10 → 11 (the Go module proxy as a budgeted cache).
 
 **Open question, to Rod:** where the ZeoWork 2 TB SSD is. R-34a puts the pool there. Pomar may run only on the MacBook (R-32d), and nothing on matormini (R-32d.6). If ZeoWork can attach to the MacBook, it becomes the data root, a dedicated volume with no floor, via one runbook. If it stays on matormini, Pomar's production pool there needs a new ruling, and the gates re-run there (charter §2.1).
+
+
+## 25. Elders' ruling: macOS 27 baseline accepted, R-34 order approved with conditions (2026-09-24)
+
+**The ruling** is [issuecomment-5806407748](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5806407748).
+
+- **Baseline:** macOS 27.0 (26A428), CLT 27.2 (Swift 6.4), Go 1.27.0, `container` 1.4.1. It applies to every phase, and the CLT is frozen through P-D. **No pin ruling is needed.** The CLT workarounds are to be removed by a PR "when convenient, not before".
+- **Mechanical entitlement check:**
+  - `pomar-host`'s VM paths, and the manager's helper spawn, read the entitlement back and refuse without it. The check lives in the code, not in the runbook.
+  - **It lands in PR 6**, which opens first. The Swift side uses `SecTaskCopyValueForEntitlement` on itself; the Go side reads the signed binary with `codesign` before spawning.
+- **The vminit cross-check in PR 10,** with `--app-root` and `--log-root` under the data root, is accepted.
+- **The P-B order is approved: 6, 8′, A, 7, 9, 10, 11.** R-34a.1–6 are now P-B scope. Conditions:
+  1. **PR 8′:**
+     - The base rootfs is a `cache` object keyed by the arm64 manifest digest, built once, read-only, with its hash verified on first use per boot.
+     - Each clone is an `attempt` object made with `clonefile` and torn down with the attempt.
+     - Evidence: the clone time and bytes written per attempt, next to the 133 s unpack figure.
+  2. **PR A:**
+     - vCPU and memory caps become job-class parameters, and the memory cap is what admission counts.
+     - Claim-time admission requires measured peak disk + 10 GiB, and free CPU and memory slots.
+     - The 85% floor applies only while the data root is on the MacBook's shared internal disk.
+     - Every cache gets a size budget, with ledgered oldest-first eviction; terminal attempt records are retained under the same rule.
+     - Placeholder class parameters (2 vCPU, 1 GiB, a stated provisional disk peak) until PR 9. **No capacity claim is made from placeholders.**
+  3. **The host-disk-full test is part of PR A's evidence.** It runs on a bounded APFS volume from a disk image. A guest I/O error, a paused VM and a hang are each treated as the same failure, `host-disk-full`, and the evidence records which shape this macOS produces.
+  4. **The capacity plan** after PR 9 uses R-34's formula with measured numbers, **per host**. The MacBook's figure is never carried to another host.
+- **Outside this ruling:**
+  - ZeoWork is the operator's answer; the prototype stays on the MacBook's internal disk either way.
+  - **The seat-token request has not reached the elders.** The operator is asked to relay it.
+  - Charter rev 3 waits only for the ZeoWork answer.
+
+**Resting:** `READY-FOR-PLAN-PR6`. PR 6 now also carries the entitlement self-check.
