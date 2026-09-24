@@ -1,5 +1,7 @@
 # Face sizes at the narrowest column: F2's interim face floor (org#730 Amendment 7 F2)
 
+> **Corrected 2026-09-24 (elders, org#730 comment 5807127315).** The floor is on the **head box**, not head_hard: **head box ≥ 14.3 px displayed at 0.268× (53 px delivered)**, set by 975 slide 3, panel 1. head_hard stays a solver collision region only. Every figure below names its box. Seeds and the rule are recorded in PRC SOW-03.
+
 ## Method
 
 The measurement is `measure-faces.test.ts`, run in `packages/comic-slides` on ducktyper main (`8bcb4bda` tree = `3facc125`).
@@ -19,12 +21,18 @@ The measurement is `measure-faces.test.ts`, run in `packages/comic-slides` on du
 | **head_hard** | **22.9 px** | 975 slide 3, panel 1: Profrod `default`, mid/right/md, split-v panel 537×992 | 86 px |
 | head box | 14.3 px | the same panel | 53 px |
 
-- **Next smallest,** single layout: 975 slides 6 and 7 (Profrod `act-teaching`, Mator `celebrating`, far/centre/md), with heads of 15.4–15.8 px and head_hard of 31.4–31.7 px displayed.
-- **Typical:** mid/md in a single panel shows the head at ≈ 26 px (head_hard ≈ 42 px).
+- **Next smallest,** single layout: 975 slides 6 and 7, far/centre/md. Profrod `act-teaching` has a **head box** of 15.4 px (head_hard 31.4 px), and Mator `celebrating` a **head box** of 15.8 px (head_hard 31.7 px), displayed.
+- **Typical:** mid/md in a single panel shows a **head box** of ≈ 26 px (head_hard ≈ 42 px) displayed.
 
-**Interim face floor, per F2: head_hard ≥ 22.9 px at 0.268×** (head ≥ 14.3 px), set by 975 slide 3, panel 1.
+**Interim face floor, as corrected: head box ≥ 14.3 px at 0.268×**, set by 975 slide 3, panel 1. Superseded: the draft "head_hard ≥ 22.9 px".
 
 ## Notes
 
-- **head_hard includes a gutter that scales with the panel** (3% of the short side), so it is not a pure face size. The head-box figure is the anatomical one. Which of the two the floor binds on is for the pilot calibration to settle. Both are recorded.
-- **001 (not in use) would fall below the floor in 4 of 8 speaker placements.** For example, the feature-layout side panels show Quackster's head_hard at 16.3 px and Mator's at 18.9 px. So several of 001's panels would need C3 even before any headroom repair.
+- **head_hard includes a gutter that scales with the panel** (3% of the short side), so it is not a face size. That is why the floor is on the head box (corrected ruling).
+- **001 (not in use) falls below the head-box floor in 4 of 8 speaker placements.** On the head box, displayed:
+  - slide 1, panel 1, Quackster: 9.8 px;
+  - slide 1, panel 2, Mator: 14.2 px (marginal);
+  - slide 3, panel 2, Mator: 11.6 px;
+  - slide 3, panel 3, Quackster: 9.1 px.
+
+  They are the face-floor seeds in PRC SOW-03.
