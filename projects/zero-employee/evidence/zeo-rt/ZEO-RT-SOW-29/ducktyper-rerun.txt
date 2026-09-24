@@ -1,0 +1,11 @@
+# DuckTyper #196: a Woodpecker restart never qualifies, 2026-09-24T04:29:31Z
+
+server lines:
+zeo-ci at=2026-09-24T04:28:05Z phase=execution pull_request=196 head=b9ec0ebd agent=2 pipeline=124 status=success state=BLOCKED reason=ci.server_outcome_unavailable pipeline=124 duration=2.393s
+zeo-ci at=2026-09-24T04:28:08Z phase=execution pull_request=0 head=3facc125 agent=2 pipeline=125 status=success state=BLOCKED reason=ci.server_outcome_unavailable pipeline=125 duration=1.647s
+zeo-ci at=2026-09-24T04:29:14Z phase=execution pull_request=196 head=b9ec0ebd agent=2 pipeline=124 status=success state=BLOCKED reason=ci.server_outcome_unavailable pipeline=124 duration=2.179s
+zeo-ci at=2026-09-24T04:29:16Z phase=execution pull_request=0 head=3facc125 agent=2 pipeline=125 status=success state=BLOCKED reason=ci.server_outcome_unavailable pipeline=125 duration=2.051s
+
+rule: internal/localci/server_policy.go:139 refuses run.RerunCount != 0 (and other pipeline-level mismatches) with ci.server_outcome_unavailable; pinned by server_policy_test.go:84 'rerun replaced execution'
+recovery by design: zeo ci server request --pull N --generation G (internal/delivery/server_trigger.go) starts a fresh pipeline; discovery marks a candidate only for stale base or the candidate limit, so #196 is eligible
+from ZEO-RT's Background session it fails: app_auth.secret_source_failed (the App key is read from the login keychain via /usr/bin/security)
