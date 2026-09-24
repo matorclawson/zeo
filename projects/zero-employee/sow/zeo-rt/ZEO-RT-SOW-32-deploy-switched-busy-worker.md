@@ -206,3 +206,10 @@ Then ZEO-RT runs the reconcile and confirms the org worker is ENABLED.
   - The org agent now runs the queued pipelines: 141 and 142 for closed PRs, then main's 149.
   - Once 149 passes, deploy-watch, now draining, deploys `05bb71f5` to the six jobs.
   - ZEO-LEDGER was told at 18:46Z. It asks the operator for a fresh #737 run.
+
+## Update, 19:55Z: clones back, #157 merged, #737 re-requested by ZEO-RT
+
+- **Clones work again.** Main's pipeline 151 (`a58ecde9`, the merge of #157) passed its `git` step at 19:49Z. The org Woodpecker uses a classic OAuth app ("ZEO Woodpecker matormini"), and its stored token had stopped working. The server logged nothing.
+- **The operator merged #157** at 19:49:09Z. Main is `a58ecde9`, which includes #156 and #157. When pipeline 151 passes, deploy-watch (drain engine) deploys it to the six jobs.
+- **#737 was re-requested by ZEO-RT, not the operator.** The org-repo server's own slot binary ran `ci server request --pull 737` as a one-shot gui-domain launchd job, exit 0, which gave pipeline 63 (WAITING). The operator asked not to run such acts himself, and the runtime's own automatic re-run is proposal item 1 on #729.
+- **Plain-language summary and proposal:** #729 comment 5821091243.
