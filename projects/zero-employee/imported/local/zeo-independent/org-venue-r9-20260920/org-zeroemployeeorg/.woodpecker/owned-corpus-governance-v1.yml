@@ -1,0 +1,31 @@
+# Issue703 admission-controlled canary for PR710's actual comparison range.
+when:
+  event: push
+  branch: principal/runtime-woodpecker-20260914
+labels:
+  platform: linux/arm64
+  pool: zeo-canary-20260914
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git@sha256:0f06b03ec33137b556c77538563f66c400339052d0c5199d4c3ad1a2a37e1964
+    settings:
+      depth: 100
+steps:
+  - name: corpus-full-go-gate
+    image: sha256:195bad14b6a0ebe6b0aa394ae9633639b78a1c911358c649af85fd99e7529562
+    pull: false
+    commands:
+      - test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
+      - test ! -e /var/run/docker.sock
+      - test ! -e /Users
+      - test -z "${SSH_AUTH_SOCK:-}${WOODPECKER_TOKEN:-}${WOODPECKER_AGENT_SECRET:-}${WOODPECKER_GITHUB_SECRET:-}${CI_NETRC_PASSWORD:-}"
+      - sha256sum -c /opt/zeo-tools/binary.sha256 /opt/zeo-tools/governance.sha256
+      - chown -R 65534:65534 .
+      - >-
+        su -s /bin/bash nobody -c 'set -euo pipefail;
+        test "$(id -u)" -ne 0;
+        export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod;
+        export ZEO=/opt/zeo-tools/zeo ZEO_RUNTIME_SOURCE=/opt/zeo-runtime;
+        export ZEO_EXPECTED_SHA256=88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d;
+        /opt/zeo-tools/zeo-org-governance --root "$PWD" --base 565b491ac1155f1c7842a943de8503670edc8e8e --head "$CI_COMMIT_SHA";
+        make verify'

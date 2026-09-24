@@ -1,0 +1,4 @@
+package main
+import("bufio";"fmt";"os";"regexp";"strings";"time";"sort")
+type row struct{pid string; first,last time.Time;exit bool}
+func main(){f,e:=os.Open("/Users/rodbot/.local/share/zeo-independent/pr131-reconcile-20260921/diskutil-system.log");if e!=nil{panic(e)};defer f.Close();re:=regexp.MustCompile("diskutil\\[([0-9]+):");m:=map[string]*row{};s:=bufio.NewScanner(f);for s.Scan(){l:=s.Text();v:=re.FindStringSubmatch(l);if len(v)==0||len(l)<23{continue};t,e:=time.Parse("2006-01-02 15:04:05.000",l[:23]);if e!=nil{continue};r:=m[v[1]];if r==nil{r=&row{pid:v[1],first:t};m[v[1]]=r};r.last=t;r.exit=r.exit||strings.Contains(l,"Exiting exit handler")};rows:=[]*row{};for _,r:=range m{if r.last.Sub(r.first)>time.Second||!r.exit{rows=append(rows,r)}};sort.Slice(rows,func(i,j int)bool{return rows[i].first.Before(rows[j].first)});for _,r:=range rows{fmt.Println(r.pid,r.first.Format("15:04:05.000"),r.last.Sub(r.first),"exit",r.exit)}}

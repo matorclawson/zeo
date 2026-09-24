@@ -1,0 +1,808 @@
+diff --git a/.release/org-pool-r9-20260920.md b/.release/org-pool-r9-20260920.md
+new file mode 100644
+index 00000000..17686b68
+--- /dev/null
++++ b/.release/org-pool-r9-20260920.md
+@@ -0,0 +1,8 @@
++---
++kind: patch
++---
++Route runtime CI to the dedicated org and runtime pool, preserving the separate DuckTyper venue.
++
++Allow only the exactly empty, paused, never-connected provider record to defer metadata until authentication; every venue check and the strict pre-enable check remain required.
++
++Allow a separately pinned, read-only control port-source root while keeping claims and reservations in the worker home. One org-wide Woodpecker server serves per-worker VM venues through the runtime.
+diff --git a/.woodpecker/runtime-go-v1.yml b/.woodpecker/runtime-go-v1.yml
+index 31b57fa8..71abc4a6 100644
+--- a/.woodpecker/runtime-go-v1.yml
++++ b/.woodpecker/runtime-go-v1.yml
+@@ -8,7 +8,7 @@ when:
+   - event: manual
+ labels:
+   platform: linux/arm64
+-  pool: zeo-canary-20260914
++  pool: zeo-org-20260920
+ clone:
+   git:
+     image: docker.io/woodpeckerci/plugin-git@sha256:0f06b03ec33137b556c77538563f66c400339052d0c5199d4c3ad1a2a37e1964
+diff --git a/internal/localci/external_storage.go b/internal/localci/external_storage.go
+index 59ceb770..a869b9e1 100644
+--- a/internal/localci/external_storage.go
++++ b/internal/localci/external_storage.go
+@@ -156,7 +156,17 @@ func reserveExternalStorageForOwner(s *ExternalStorage, owner *workerOwner) (fun
+ 	if s == nil {
+ 		return func() {}, nil
+ 	}
+-	if err := s.validateLive(); err != nil {
++	return reserveExternalStorageChecked(s, owner, s.validateLive)
++}
++
++// Keep volume probing at the boundary so fixtures exercise the real lock and
++// durable ownership checks without pretending to have an APFS host volume.
++func reserveExternalStorageChecked(s *ExternalStorage, owner *workerOwner, validateStorage func() error) (func(), error) {
++
++	if s == nil {
++		return func() {}, nil
++	}
++	if err := validateStorage(); err != nil {
+ 		return nil, err
+ 	}
+ 	file, err := os.OpenFile(filepath.Join(s.ColimaHome, ".zeo-ci-capacity.lock"), os.O_CREATE|os.O_RDWR|unix.O_NOFOLLOW, 0600)
+@@ -179,7 +189,7 @@ func reserveExternalStorageForOwner(s *ExternalStorage, owner *workerOwner) (fun
+ 			return nil, errors.New("ci.storage_worker_ownership_unreconciled")
+ 		}
+ 	}
+-	if err := s.validateLive(); err != nil {
++	if err := validateStorage(); err != nil {
+ 		release()
+ 		return nil, err
+ 	}
+diff --git a/internal/localci/worker_admission_host.go b/internal/localci/worker_admission_host.go
+index a6972e19..a4c48cd8 100644
+--- a/internal/localci/worker_admission_host.go
++++ b/internal/localci/worker_admission_host.go
+@@ -26,37 +26,40 @@ import (
+ // bind the venue's executable, complete service/environment and firewall. The
+ // explicit limits below are also checked semantically, not inferred from hashes.
+ type WorkerPolicy struct {
+-	Schema            string                    `json:"schema"`
+-	ID                string                    `json:"id"`
+-	Repository        string                    `json:"repository"`
+-	RepositoryID      int64                     `json:"repository_id"`
+-	AgentID           int64                     `json:"agent_id"`
+-	URL               string                    `json:"url"`
+-	TokenFile         string                    `json:"token_file"`
+-	Storage           ExternalStorage           `json:"storage"`
+-	SSH               seatprofile.FileReference `json:"ssh"`
+-	SSHConfig         seatprofile.FileReference `json:"ssh_config"`
+-	KnownHosts        seatprofile.FileReference `json:"known_hosts"`
+-	ControlSSHConfig  seatprofile.FileReference `json:"control_ssh_config"`
+-	ControlSSHHost    string                    `json:"control_ssh_host"`
+-	WorkerPortFile    string                    `json:"worker_port_file"`
+-	ControlPortFile   string                    `json:"control_port_file"`
+-	SocketDirectory   string                    `json:"socket_directory"`
+-	SSHHost           string                    `json:"ssh_host"`
+-	ServiceName       string                    `json:"service_name,omitempty"`
+-	GuestRoot         string                    `json:"guest_root"`
+-	AgentSHA256       string                    `json:"agent_sha256"`
+-	EnvironmentSHA256 string                    `json:"environment_sha256"`
+-	ServiceSHA256     string                    `json:"service_sha256"`
+-	FirewallSHA256    string                    `json:"firewall_sha256"`
+-	Firewall          []WorkerFirewallChain     `json:"firewall"`
+-	Labels            string                    `json:"labels"`
+-	MemoryBytes       int64                     `json:"memory_bytes"`
+-	CPUQuota          int64                     `json:"cpu_quota"`
+-	ProxyPort         int                       `json:"proxy_port"`
+-	ControlPort       int                       `json:"control_port"`
+-	ControlRemotePort int                       `json:"control_remote_port"`
+-	WorkerPort        int                       `json:"worker_port"`
++	Schema           string                    `json:"schema"`
++	ID               string                    `json:"id"`
++	Repository       string                    `json:"repository"`
++	RepositoryID     int64                     `json:"repository_id"`
++	AgentID          int64                     `json:"agent_id"`
++	URL              string                    `json:"url"`
++	TokenFile        string                    `json:"token_file"`
++	Storage          ExternalStorage           `json:"storage"`
++	SSH              seatprofile.FileReference `json:"ssh"`
++	SSHConfig        seatprofile.FileReference `json:"ssh_config"`
++	KnownHosts       seatprofile.FileReference `json:"known_hosts"`
++	ControlSSHConfig seatprofile.FileReference `json:"control_ssh_config"`
++	ControlSSHHost   string                    `json:"control_ssh_host"`
++	WorkerPortFile   string                    `json:"worker_port_file"`
++	ControlPortFile  string                    `json:"control_port_file"`
++	// ControlPortSourceRoot is read-only port data, never worker-owned storage.
++	// Omission preserves the legacy single-home policy bytes and digest.
++	ControlPortSourceRoot string                `json:"control_port_source_root,omitempty"`
++	SocketDirectory       string                `json:"socket_directory"`
++	SSHHost               string                `json:"ssh_host"`
++	ServiceName           string                `json:"service_name,omitempty"`
++	GuestRoot             string                `json:"guest_root"`
++	AgentSHA256           string                `json:"agent_sha256"`
++	EnvironmentSHA256     string                `json:"environment_sha256"`
++	ServiceSHA256         string                `json:"service_sha256"`
++	FirewallSHA256        string                `json:"firewall_sha256"`
++	Firewall              []WorkerFirewallChain `json:"firewall"`
++	Labels                string                `json:"labels"`
++	MemoryBytes           int64                 `json:"memory_bytes"`
++	CPUQuota              int64                 `json:"cpu_quota"`
++	ProxyPort             int                   `json:"proxy_port"`
++	ControlPort           int                   `json:"control_port"`
++	ControlRemotePort     int                   `json:"control_remote_port"`
++	WorkerPort            int                   `json:"worker_port"`
+ 	// Repositories is the v2 bounded admission set: EXACTLY the repositories
+ 	// this worker may execute for, at most two (SOW43: org repo3 + Runtime
+ 	// repo2). v1 policies leave it empty and keep the single Repository/
+@@ -131,8 +134,15 @@ func (p WorkerPolicy) validate() error {
+ 	if !filepath.IsAbs(p.SocketDirectory) || filepath.Clean(p.SocketDirectory) != p.SocketDirectory || len(p.SocketDirectory) > 54 || strings.ContainsAny(p.SocketDirectory, "\x00\r\n") {
+ 		return errors.New("ci.worker_socket_directory_invalid")
+ 	}
+-	for _, path := range []string{p.WorkerPortFile, p.ControlPortFile} {
+-		if !filepath.IsAbs(path) || filepath.Clean(path) != path || !strings.HasPrefix(path, p.Storage.ColimaHome+"/_lima/") || filepath.Base(path) != "ssh.config" {
++	controlRoot := p.Storage.ColimaHome
++	if p.ControlPortSourceRoot != "" {
++		controlRoot = p.ControlPortSourceRoot
++		if !filepath.IsAbs(controlRoot) || filepath.Clean(controlRoot) != controlRoot || strings.ContainsAny(controlRoot, "\x00\r\n") || controlRoot == p.Storage.ColimaHome || p.ControlPortFile == p.WorkerPortFile {
++			return errors.New("ci.worker_port_source_invalid")
++		}
++	}
++	for _, source := range []struct{ path, root string }{{p.WorkerPortFile, p.Storage.ColimaHome}, {p.ControlPortFile, controlRoot}} {
++		if !filepath.IsAbs(source.path) || filepath.Clean(source.path) != source.path || strings.ContainsAny(source.path, "\x00\r\n") || !strings.HasPrefix(source.path, source.root+"/_lima/") || filepath.Base(source.path) != "ssh.config" {
+ 			return errors.New("ci.worker_port_source_invalid")
+ 		}
+ 	}
+@@ -422,7 +432,11 @@ func (b *hostWorker) PriorOwnership(context.Context) (bool, error) {
+ 	return true, nil
+ }
+ func (b *hostWorker) Reserve(context.Context) (func(), error) {
+-	release, err := reserveExternalStorageForOwner(&b.p.Storage, &workerOwner{Schema: "zeo.worker-admission-owner/v1", Root: b.s.Root, PolicyDigest: Digest(b.p)})
++	return b.reserve(b.p.Storage.validateLive)
++}
++
++func (b *hostWorker) reserve(validateStorage func() error) (func(), error) {
++	release, err := reserveExternalStorageChecked(&b.p.Storage, &workerOwner{Schema: "zeo.worker-admission-owner/v1", Root: b.s.Root, PolicyDigest: Digest(b.p)}, validateStorage)
+ 	if err != nil {
+ 		return nil, err
+ 	}
+@@ -541,6 +555,15 @@ func workerSSHPort(raw []byte) (string, error) {
+ // Lima may choose a new localhost port on boot. Only that integer is consumed
+ // as data; identity, commands and host authentication come from pinned policy.
+ func (b *hostWorker) sshVenueArgs(config, host, portFile string) ([]string, error) {
++	// A separate control root is a canonical read boundary, not an alias into
++	// another tree. Existing single-home inputs retain their historical checks.
++	if b.p.ControlPortSourceRoot != "" && portFile == b.p.ControlPortFile {
++		canonical, err := filepath.EvalSymlinks(portFile)
++		if err != nil || canonical != portFile {
++			return nil, errors.New("ci.worker_port_source_unsafe")
++		}
++	}
++
+ 	info, err := os.Lstat(portFile)
+ 	if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0022 != 0 || info.Size() > 1<<20 {
+ 		return nil, errors.New("ci.worker_port_source_unsafe")
+@@ -616,18 +639,22 @@ func (b *hostWorker) checkVenue(ctx context.Context, registration bool, storageC
+ 		}
+ 	}
+ 	var agent struct {
+-		ID       int64             `json:"id"`
+-		Version  string            `json:"version"`
+-		Platform string            `json:"platform"`
+-		Backend  string            `json:"backend"`
+-		Capacity int               `json:"capacity"`
+-		Labels   map[string]string `json:"custom_labels"`
+-		Paused   bool              `json:"no_schedule"`
++		ID          int64             `json:"id"`
++		Version     string            `json:"version"`
++		Platform    string            `json:"platform"`
++		Backend     string            `json:"backend"`
++		Capacity    int               `json:"capacity"`
++		Labels      map[string]string `json:"custom_labels"`
++		Paused      bool              `json:"no_schedule"`
++		LastContact int64             `json:"last_contact"`
+ 	}
+ 	if err := b.api(ctx, http.MethodGet, fmt.Sprintf("/api/agents/%d", b.p.AgentID), nil, &agent); err != nil {
+ 		return err
+ 	}
+-	if agent.ID != b.p.AgentID || agent.Version != "3.18.1" || agent.Platform != "linux/arm64" || agent.Backend != "docker" || agent.Capacity != 1 || (!registration && len(agent.Labels) != 3) {
++	// Only a paused, never-connected provider record may defer metadata.
++	// No remembered mode: every connection re-reads this complete tuple.
++	fresh := agent.Paused && agent.Version == "" && agent.Platform == "" && agent.Backend == "" && agent.Capacity == 0 && len(agent.Labels) == 0 && agent.LastContact == 0
++	if agent.ID != b.p.AgentID || (!fresh && (agent.Version != "3.18.1" || agent.Platform != "linux/arm64" || agent.Backend != "docker" || agent.Capacity != 1 || (!registration && len(agent.Labels) != 3))) {
+ 		return errors.New("ci.worker_agent_mismatch")
+ 	}
+ 	if (registration || b.next != nil) && !agent.Paused {
+@@ -635,7 +662,7 @@ func (b *hostWorker) checkVenue(ctx context.Context, registration bool, storageC
+ 	}
+ 	for _, label := range strings.Split(b.p.Labels, ",") {
+ 		kv := strings.SplitN(label, "=", 2)
+-		if !registration && agent.Labels[kv[0]] != kv[1] {
++		if !fresh && !registration && agent.Labels[kv[0]] != kv[1] {
+ 			return errors.New("ci.worker_repository_filter_mismatch")
+ 		}
+ 	}
+@@ -810,11 +837,17 @@ func (b *hostWorker) proxy(ctx context.Context, c net.Conn, check func(context.C
+ 	<-done
+ }
+ func (b *hostWorker) Enable(ctx context.Context) error {
++	return b.enable(ctx, b.Check)
++}
++
++// The check argument isolates storage hardware in fixtures; production always
++// supplies Check, including the provider metadata and complete venue checks.
++func (b *hostWorker) enable(ctx context.Context, check func(context.Context) error) error {
+ 	if err := b.awaitAuthentication(ctx); err != nil {
+ 		return err
+ 	}
+ 	// The bounded authentication wait must not make earlier admission checks stale.
+-	if err := b.Check(ctx); err != nil {
++	if err := check(ctx); err != nil {
+ 		return err
+ 	}
+ 	return b.pause(ctx, false)
+diff --git a/internal/localci/worker_control_root_test.go b/internal/localci/worker_control_root_test.go
+new file mode 100644
+index 00000000..67f2d01c
+--- /dev/null
++++ b/internal/localci/worker_control_root_test.go
+@@ -0,0 +1,276 @@
++package localci
++
++import (
++	"context"
++	"encoding/json"
++	"fmt"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"net"
++	"os"
++	"path/filepath"
++	"strings"
++	"testing"
++	"time"
++)
++
++func TestWorkerControlRootPolicyBoundaries(t *testing.T) {
++	cross := testWorkerPolicy()
++	cross.ControlPortSourceRoot = "/Volumes/OtherWorker/colima"
++	cross.ControlPortFile = cross.ControlPortSourceRoot + "/_lima/control/ssh.config"
++	if err := cross.validate(); err != nil {
++		t.Fatal(err)
++	}
++	for _, tc := range []struct {
++		name   string
++		mutate func(*WorkerPolicy)
++	}{
++		{"relative_root", func(p *WorkerPolicy) { p.ControlPortSourceRoot = "relative" }},
++		{"unclean_root", func(p *WorkerPolicy) { p.ControlPortSourceRoot += "/../colima" }},
++		{"same_home", func(p *WorkerPolicy) {
++			p.ControlPortSourceRoot = p.Storage.ColimaHome
++			p.ControlPortFile = p.Storage.ColimaHome + "/_lima/control/ssh.config"
++		}},
++		{"missing_root", func(p *WorkerPolicy) { p.ControlPortSourceRoot = "" }},
++		{"outside_root", func(p *WorkerPolicy) { p.ControlPortFile = "/Volumes/Foreign/_lima/control/ssh.config" }},
++		{"prefix_collision", func(p *WorkerPolicy) { p.ControlPortFile = p.ControlPortSourceRoot + "-other/_lima/control/ssh.config" }},
++		{"relative_file", func(p *WorkerPolicy) { p.ControlPortFile = "_lima/control/ssh.config" }},
++		{"unclean_file", func(p *WorkerPolicy) {
++			p.ControlPortFile = p.ControlPortSourceRoot + "/_lima/other/../control/ssh.config"
++		}},
++		{"basename", func(p *WorkerPolicy) { p.ControlPortFile = p.ControlPortSourceRoot + "/_lima/control/config" }},
++		{"worker_file", func(p *WorkerPolicy) { p.ControlPortFile = p.WorkerPortFile }},
++		{"foreign_worker_file", func(p *WorkerPolicy) { p.WorkerPortFile = p.ControlPortFile }},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			p := cross
++			tc.mutate(&p)
++			if err := p.validate(); err == nil || err.Error() != "ci.worker_port_source_invalid" {
++				t.Fatalf("invalid boundary: %v", err)
++			}
++		})
++	}
++}
++
++func TestWorkerControlRootLegacyBytes(t *testing.T) {
++	// Historical single-home shape, including the DuckTyper repository/agent.
++	for _, repository := range []string{"owner/repo", "rodriveracom/ducktyper"} {
++		p := testWorkerPolicy()
++		p.Repository = repository
++		p.Labels = "platform=linux/arm64,pool=fixture,repo=" + repository
++		if repository == "rodriveracom/ducktyper" {
++			p.AgentID = 2
++		}
++		if err := p.validate(); err != nil {
++			t.Fatal(err)
++		}
++		raw := mustWorkerJSON(p)
++		var legacy workerPolicyBeforeControlRoot
++		if err := json.Unmarshal(raw, &legacy); err != nil {
++			t.Fatal(err)
++		}
++		old := mustWorkerJSON(legacy)
++		if string(old) != string(raw) || Digest(legacy) != Digest(p) {
++			t.Fatal("legacy policy bytes/digest changed")
++		}
++		if strings.Contains(string(raw), "control_port_source_root") {
++			t.Fatal("absent pin serialized")
++		}
++	}
++}
++
++func TestWorkerControlRootPortDataProtection(t *testing.T) {
++	root, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	p := testWorkerPolicy()
++	p.ControlPortSourceRoot = root
++	p.ControlPortFile = filepath.Join(root, "_lima/control/ssh.config")
++	if err := os.MkdirAll(filepath.Dir(p.ControlPortFile), 0700); err != nil {
++		t.Fatal(err)
++	}
++	raw := []byte("Host malicious\nHostname attacker.example\nProxyCommand touch /tmp/not-run\nPort 59123\n")
++	if err := os.WriteFile(p.ControlPortFile, raw, 0600); err != nil {
++		t.Fatal(err)
++	}
++	b := &hostWorker{p: p}
++	args, err := b.sshVenueArgs(p.ControlSSHConfig.Path, p.ControlSSHHost, p.ControlPortFile)
++	if err != nil {
++		t.Fatal(err)
++	}
++	joined := strings.Join(args, " ")
++	for _, pin := range []string{"-p 59123", "StrictHostKeyChecking=yes", "HostKeyAlias=" + p.ControlSSHHost, "UserKnownHostsFile=" + p.KnownHosts.Path, "ProxyCommand=none"} {
++		if !strings.Contains(joined, pin) {
++			t.Fatalf("missing identity pin %s", pin)
++		}
++	}
++	if strings.Contains(joined, "attacker") || strings.Contains(joined, "touch") {
++		t.Fatal("port data interpreted as commands")
++	}
++	if err := os.Chmod(p.ControlPortFile, 0666); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := b.sshVenueArgs(p.ControlSSHConfig.Path, p.ControlSSHHost, p.ControlPortFile); err == nil {
++		t.Fatal("writable source accepted")
++	}
++	if err := os.Chmod(p.ControlPortFile, 0600); err != nil {
++		t.Fatal(err)
++	}
++	alias := filepath.Join(root, "alias")
++	if err := os.Symlink(filepath.Join(root, "_lima"), alias); err != nil {
++		t.Fatal(err)
++	}
++	b.p.ControlPortFile = filepath.Join(alias, "control/ssh.config")
++	if _, err := b.sshVenueArgs(p.ControlSSHConfig.Path, p.ControlSSHHost, b.p.ControlPortFile); err == nil {
++		t.Fatal("noncanonical ancestor accepted")
++	}
++}
++
++type controlRootServeProbe struct {
++	*freshServeProbe
++	controlRoot string
++	owned       bool
++}
++
++func (p *controlRootServeProbe) Reserve(context.Context) (func(), error) {
++	return p.hostWorker.reserve(func() error { return nil })
++}
++func (p *controlRootServeProbe) Record(ctx context.Context, state WorkerAdmissionState) error {
++	if state.State == "ENABLED" {
++		if _, err := os.Stat(p.ownerPath()); err != nil {
++			return err
++		}
++		if _, err := os.Stat(filepath.Join(p.p.Storage.ColimaHome, ".zeo-ci-capacity.lock")); err != nil {
++			return err
++		}
++		p.owned = true
++	}
++	return p.freshServeProbe.Record(ctx, state)
++}
++func TestWorkerControlRootServeNeverClaimsControlHome(t *testing.T) {
++	b := newMigrationHostFixture(t)
++	b.next, b.previous = nil, nil
++	if err := b.ReleaseOwnership(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	controlRoot, err := filepath.EvalSymlinks(t.TempDir())
++	if err != nil {
++		t.Fatal(err)
++	}
++	b.p.ControlPortSourceRoot = controlRoot
++	b.p.ControlPortFile = filepath.Join(controlRoot, "_lima/control/ssh.config")
++	if err := os.MkdirAll(filepath.Dir(b.p.ControlPortFile), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(b.p.ControlPortFile, []byte("Port 59223\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	// A foreign worker already owns this home. Its claim and all bytes must survive.
++	owner := filepath.Join(controlRoot, workerOwnerName)
++	if err := os.WriteFile(owner, []byte("foreign worker claim\n"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	snapshot := func() map[string]string {
++		out := map[string]string{}
++		if err := filepath.WalkDir(controlRoot, func(path string, d os.DirEntry, err error) error {
++			if err != nil {
++				return err
++			}
++			info, err := d.Info()
++			if err != nil {
++				return err
++			}
++			value := fmt.Sprint(info.Mode())
++			if !d.IsDir() {
++				raw, err := os.ReadFile(path)
++				if err != nil {
++					return err
++				}
++				value += ":" + BytesDigest(raw)
++			}
++			out[path] = value
++			return nil
++		}); err != nil {
++			t.Fatal(err)
++		}
++		return out
++	}
++	before := fmt.Sprint(snapshot())
++	labels := map[string]string{}
++	for _, part := range strings.Split(b.p.Labels, ",") {
++		kv := strings.SplitN(part, "=", 2)
++		labels[kv[0]] = kv[1]
++	}
++	provider := &freshServeTransport{delegate: b.client.Transport, paused: true, labels: labels}
++	b.client.Transport = provider
++	ln, err := net.Listen("tcp", "127.0.0.1:0")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer ln.Close()
++	b.p.ControlPort = ln.Addr().(*net.TCPAddr).Port
++	if err := b.p.validate(); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := b.sshVenueArgs(b.p.ControlSSHConfig.Path, b.p.ControlSSHHost, b.p.ControlPortFile); err != nil {
++		t.Fatal(err)
++	}
++	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++	defer cancel()
++	p := &controlRootServeProbe{freshServeProbe: &freshServeProbe{migrationHostFixture: b, provider: provider, cancel: cancel, control: ln}, controlRoot: controlRoot}
++	if err := (WorkerAdmission{Backend: p, Interval: time.Second}).Serve(ctx); err != nil {
++		t.Fatal(err)
++	}
++	if !p.owned || !provider.enabled {
++		t.Fatal("Serve never established worker ownership and reservation")
++	}
++	if fmt.Sprint(snapshot()) != before {
++		t.Fatal("Serve wrote under the control root")
++	}
++	if _, err := os.Stat(filepath.Join(controlRoot, ".zeo-ci-capacity.lock")); !os.IsNotExist(err) {
++		t.Fatalf("control reservation: %v", err)
++	}
++	if _, err := os.Stat(p.ownerPath()); !os.IsNotExist(err) {
++		t.Fatalf("worker claim not released: %v", err)
++	}
++}
++
++// Frozen pre-R13 policy layout guards serialized compatibility.
++type workerPolicyBeforeControlRoot struct {
++	Schema            string                    `json:"schema"`
++	ID                string                    `json:"id"`
++	Repository        string                    `json:"repository"`
++	RepositoryID      int64                     `json:"repository_id"`
++	AgentID           int64                     `json:"agent_id"`
++	URL               string                    `json:"url"`
++	TokenFile         string                    `json:"token_file"`
++	Storage           ExternalStorage           `json:"storage"`
++	SSH               seatprofile.FileReference `json:"ssh"`
++	SSHConfig         seatprofile.FileReference `json:"ssh_config"`
++	KnownHosts        seatprofile.FileReference `json:"known_hosts"`
++	ControlSSHConfig  seatprofile.FileReference `json:"control_ssh_config"`
++	ControlSSHHost    string                    `json:"control_ssh_host"`
++	WorkerPortFile    string                    `json:"worker_port_file"`
++	ControlPortFile   string                    `json:"control_port_file"`
++	SocketDirectory   string                    `json:"socket_directory"`
++	SSHHost           string                    `json:"ssh_host"`
++	GuestRoot         string                    `json:"guest_root"`
++	AgentSHA256       string                    `json:"agent_sha256"`
++	EnvironmentSHA256 string                    `json:"environment_sha256"`
++	ServiceSHA256     string                    `json:"service_sha256"`
++	FirewallSHA256    string                    `json:"firewall_sha256"`
++	Firewall          []WorkerFirewallChain     `json:"firewall"`
++	Labels            string                    `json:"labels"`
++	MemoryBytes       int64                     `json:"memory_bytes"`
++	CPUQuota          int64                     `json:"cpu_quota"`
++	ProxyPort         int                       `json:"proxy_port"`
++	ControlPort       int                       `json:"control_port"`
++	ControlRemotePort int                       `json:"control_remote_port"`
++	WorkerPort        int                       `json:"worker_port"`
++	// Repositories is the v2 bounded admission set: EXACTLY the repositories
++	// this worker may execute for, at most two (SOW43: org repo3 + Runtime
++	// repo2). v1 policies leave it empty and keep the single Repository/
++	// RepositoryID pair; v2 policies use ONLY this list and leave the single
++	// pair zero. The plan stays immutable: changing the set is a NEW policy.
++	Repositories []WorkerRepository `json:"repositories,omitempty"`
++}
+diff --git a/internal/localci/worker_live_preconditions_test.go b/internal/localci/worker_live_preconditions_test.go
+new file mode 100644
+index 00000000..4bd44055
+--- /dev/null
++++ b/internal/localci/worker_live_preconditions_test.go
+@@ -0,0 +1,279 @@
++package localci
++
++import (
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"net"
++	"net/http"
++	"os"
++	"strings"
++	"sync"
++	"testing"
++	"time"
++)
++
++// Use production claim persistence and cleanup, with all live boundaries
++// replaced by the admission probe. This characterizes F-14 without a venue.
++type persistedAdmissionProbe struct {
++	*admissionProbe
++	host *hostWorker
++	t    *testing.T
++}
++
++func (p *persistedAdmissionProbe) Claim(ctx context.Context) error {
++	if err := p.host.Claim(ctx); err != nil {
++		return err
++	}
++	if _, err := os.Stat(p.host.ownerPath()); err != nil {
++		p.t.Fatal(err)
++	}
++	return p.admissionProbe.Claim(ctx)
++}
++
++func (p *persistedAdmissionProbe) ReleaseOwnership(ctx context.Context) error {
++	if err := p.host.ReleaseOwnership(ctx); err != nil {
++		return err
++	}
++	return p.admissionProbe.ReleaseOwnership(ctx)
++}
++
++func TestWorkerCleanServeStopReleasesPersistedClaim(t *testing.T) {
++	ctx, cancel := context.WithCancel(context.Background())
++	defer cancel()
++	store, policy, _ := transitionFixture(t, t.TempDir())
++	p := &persistedAdmissionProbe{
++		admissionProbe: &admissionProbe{cancel: cancel},
++		host:           &hostWorker{s: store, p: policy},
++		t:              t,
++	}
++	if err := (WorkerAdmission{Backend: p, Interval: time.Second}).Serve(ctx); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := os.Stat(p.host.ownerPath()); !errors.Is(err, os.ErrNotExist) {
++		t.Fatalf("clean stop retained owner: %v", err)
++	}
++	if p.claimed || len(p.states) == 0 || p.states[len(p.states)-1].State != "STOPPED" {
++		t.Fatalf("clean stop state: %+v", p.states)
++	}
++}
++
++// Intercept only provider agent reads; repositories still use the private TLS provider.
++type unregisteredAgentTransport struct {
++	delegate http.RoundTripper
++	record   map[string]any
++}
++
++func (r unregisteredAgentTransport) RoundTrip(req *http.Request) (*http.Response, error) {
++	if req.Method == http.MethodGet && req.URL.Path == "/api/agents/1" {
++		raw, _ := json.Marshal(r.record)
++		return &http.Response{StatusCode: http.StatusOK, Header: make(http.Header), Request: req,
++			Body: io.NopCloser(strings.NewReader(string(raw)))}, nil
++	}
++	return r.delegate.RoundTrip(req)
++}
++func freshAgentRecord() map[string]any {
++	return map[string]any{"id": 1, "no_schedule": true, "version": "", "platform": "", "backend": "", "capacity": 0, "custom_labels": nil, "last_contact": 0}
++}
++func TestWorkerFirstCheckAcceptsNeverConnectedAgent(t *testing.T) {
++	b := newMigrationHostFixture(t)
++	b.next, b.previous = nil, nil
++	b.reserved, b.paused = true, true
++	b.client.Transport = unregisteredAgentTransport{delegate: b.client.Transport, record: freshAgentRecord()}
++	if err := b.Prepare(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	if err := b.Check(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	if b.registered || !b.paused {
++		t.Fatal("check changed registration or scheduling")
++	}
++	// Metadata deferral must still execute the guest running-identity check.
++	if err := os.WriteFile(b.p.SSH.Path, []byte("tampered"), 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := b.Check(context.Background()); err == nil {
++		t.Fatal("fresh metadata bypassed host pin")
++	}
++}
++func TestWorkerFirstCheckRefusesPartialAgent(t *testing.T) {
++	for _, tc := range []struct {
++		name, key string
++		value     any
++	}{
++		{"unpaused", "no_schedule", false}, {"version", "version", "3.18.1"},
++		{"platform", "platform", "linux/arm64"}, {"backend", "backend", "docker"},
++		{"capacity", "capacity", 1}, {"labels", "custom_labels", map[string]string{"repo": "owner/repo"}},
++		{"contact", "last_contact", 1}, {"identity", "id", 2},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			b := newMigrationHostFixture(t)
++			b.next, b.previous = nil, nil
++			b.reserved, b.paused = true, true
++			record := freshAgentRecord()
++			record[tc.key] = tc.value
++			b.client.Transport = unregisteredAgentTransport{delegate: b.client.Transport, record: record}
++			if err := b.Check(context.Background()); err == nil || err.Error() != "ci.worker_agent_mismatch" {
++				t.Fatalf("partial agent: %v", err)
++			}
++		})
++	}
++}
++
++// Hardware adapters retain production Serve, checkVenue, proxy and Enable.
++// Provider metadata changes only when bytes reach the upstream side of proxy.
++type freshServeProbe struct {
++	*migrationHostFixture
++	provider *freshServeTransport
++	cancel   context.CancelFunc
++	states   []WorkerAdmissionState
++	control  net.Listener
++}
++type freshServeTransport struct {
++	delegate                 http.RoundTripper
++	mu                       sync.Mutex
++	populated, paused, wrong bool
++	labels                   map[string]string
++	strictChecks             int
++	enabled                  bool
++}
++
++func (r *freshServeTransport) RoundTrip(req *http.Request) (*http.Response, error) {
++	if req.URL.Path != "/api/agents/1" {
++		return r.delegate.RoundTrip(req)
++	}
++	r.mu.Lock()
++	defer r.mu.Unlock()
++	if req.Method == http.MethodPatch {
++		var patch map[string]bool
++		if err := json.NewDecoder(req.Body).Decode(&patch); err != nil {
++			return nil, err
++		}
++		if !patch["no_schedule"] {
++			if !r.populated || r.wrong || r.strictChecks == 0 {
++				return nil, fmt.Errorf("enabled before strict check")
++			}
++			r.enabled = true
++		}
++		r.paused = patch["no_schedule"]
++	}
++	record := freshAgentRecord()
++	record["no_schedule"] = r.paused
++	if r.populated {
++		record["version"], record["platform"], record["backend"], record["capacity"] = "3.18.1", "linux/arm64", "docker", 1
++		record["custom_labels"], record["last_contact"] = r.labels, time.Now().Unix()
++	}
++	raw, _ := json.Marshal(record)
++	return &http.Response{StatusCode: 200, Header: make(http.Header), Request: req, Body: io.NopCloser(strings.NewReader(string(raw)))}, nil
++}
++func (p *freshServeProbe) Check(ctx context.Context) error {
++	err := p.migrationHostFixture.Check(ctx)
++	p.provider.mu.Lock()
++	defer p.provider.mu.Unlock()
++	if err == nil && p.provider.populated {
++		p.provider.strictChecks++
++	}
++	return err
++}
++func (p *freshServeProbe) Enable(ctx context.Context) error { return p.hostWorker.enable(ctx, p.Check) }
++func (p *freshServeProbe) Record(ctx context.Context, state WorkerAdmissionState) error {
++	p.states = append(p.states, state)
++	if state.State == "ENABLED" {
++		p.cancel()
++	}
++	return p.hostWorker.Record(ctx, state)
++}
++func (p *freshServeProbe) OpenTransport(ctx context.Context, check func(context.Context) error) error {
++	ln := p.control
++	var err error
++	defer ln.Close()
++	p.transportOpened = time.Now().Add(-2 * time.Second)
++	p.hostWorker.mu.Lock()
++	p.listener = ln
++	p.connections = map[net.Conn]bool{}
++	p.hostWorker.mu.Unlock()
++	defer func() { p.hostWorker.mu.Lock(); p.listener = nil; p.hostWorker.mu.Unlock() }()
++	done := make(chan error, 1)
++	go func() {
++		c, e := ln.Accept()
++		if e != nil {
++			done <- e
++			return
++		}
++		defer c.Close()
++		c.SetDeadline(time.Now().Add(10 * time.Second))
++		var one [1]byte
++		if _, e = io.ReadFull(c, one[:]); e == nil {
++			p.provider.mu.Lock()
++			p.provider.populated = true
++			p.provider.mu.Unlock()
++			_, e = c.Write(one[:])
++		}
++		done <- e
++	}()
++	client, server := net.Pipe()
++	defer client.Close()
++	client.SetDeadline(time.Now().Add(10 * time.Second))
++	proxyDone := make(chan struct{})
++	go func() { p.proxy(ctx, server, check); close(proxyDone) }()
++	_, err = client.Write([]byte{1})
++	if err == nil {
++		var one [1]byte
++		_, err = io.ReadFull(client, one[:])
++	}
++	client.Close()
++	ln.Close()
++	upstreamErr := <-done
++	<-proxyDone
++	if err != nil {
++		return err
++	}
++	return upstreamErr
++}
++func TestWorkerFreshServeRegistersThroughProxy(t *testing.T) {
++	for _, wrong := range []bool{false, true} {
++		t.Run(fmt.Sprintf("wrong_labels_%t", wrong), func(t *testing.T) {
++			b := newMigrationHostFixture(t)
++			b.next, b.previous = nil, nil
++			if err := b.ReleaseOwnership(context.Background()); err != nil {
++				t.Fatal(err)
++			}
++			labels := map[string]string{}
++			for _, part := range strings.Split(b.p.Labels, ",") {
++				kv := strings.SplitN(part, "=", 2)
++				labels[kv[0]] = kv[1]
++			}
++			if wrong {
++				labels["repo"] = "unadmitted/repository"
++			}
++			provider := &freshServeTransport{delegate: b.client.Transport, paused: true, wrong: wrong, labels: labels}
++			b.client.Transport = provider
++			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
++			defer cancel()
++			ln, err := net.Listen("tcp", "127.0.0.1:0")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer ln.Close()
++			b.p.ControlPort = ln.Addr().(*net.TCPAddr).Port
++			p := &freshServeProbe{migrationHostFixture: b, provider: provider, cancel: cancel, control: ln}
++			err = (WorkerAdmission{Backend: p, Interval: time.Second}).Serve(ctx)
++			enabled := false
++			for _, state := range p.states {
++				if state.State == "ENABLED" {
++					enabled = true
++				}
++			}
++			if wrong {
++				if err == nil || err.Error() != "ci.worker_repository_filter_mismatch" || enabled || provider.enabled {
++					t.Fatalf("wrong labels admitted: %v %+v", err, p.states)
++				}
++			} else if err != nil || !enabled || !provider.enabled || provider.strictChecks < 2 {
++				t.Fatalf("fresh Serve: %v %+v checks=%d", err, p.states, provider.strictChecks)
++			}
++		})
++	}
++}

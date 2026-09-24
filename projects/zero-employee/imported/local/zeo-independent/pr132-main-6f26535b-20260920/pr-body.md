@@ -1,0 +1,11 @@
+DuckTyper needs bounded source/evidence budgets, a separate worker service, and terminal GitHub check results for blocked or canceled qualifications. This PR adds those policies while preserving historical defaults, receipt identities and verified-evidence requirements.
+
+R-15 reconciliation: merge commit `58d06c7aed009c90b3fdf3458827a10d5e42e2a1` integrates merged PR137/main `6f26535b63460b25665f5b4ea17f1dcd72e05b35` into approved `d5b9285caadd490269af2c8bd6b7fbbbfee8d72b`. This is one new merge commit with those exact parents; no history rewrite or additional behavior change. One declaration-block conflict was resolved by keeping both previously reviewed fields, ServiceName and ControlPortSourceRoot, then gofmt. The approved PR delta against its main base is unchanged when hunk locations and whitespace are ignored; the raw merge conflict and Git remerge diff are retained for review.
+
+The descendant now contains the dedicated pool and fresh-venue admission changes. Fresh isolated qualification and receipt-gated source publication bind this exact head; the full receipt/log and merge evidence are posted on org issue717. No App success is transferred from predecessor d5b9285c or from PR137.
+
+This descendant is the standing controller's first unattended App attestation target under R-15. The controller/new venue are not yet active. September27 fallback remains as ruled, against the then-current head, with bootstrap expiry no later than2026-10-03T00:00:00Z. No fallback authority has been installed for this PR. GitHub exact-head review and the required App check remain separate from the elder source disposition.
+
+The fresh merged-main binary is qualified at6f26535b, but venue capacity/provisioning, new credentials, publisher authority and activation remain the explicit R-11 operator dependencies. DuckTyper's existing venue and claim remain untouched. Issue718's Zeoapp execution/native requirements remain separate open work; Runtime's gate is not Zeoapp CI evidence.
+
+Validation: repeated isolated cutover regression, R12/R13 race tests, and full `make verify` PASSED on this head. Request `8ab1709de62d90152dcca0a8ba73f122478f094bcc628c84863f9919d9760ab2`; retained full log SHA256 `5ebd86c6329a4d38ca3783d6db86b3c79f12a9889af0d09a6018e98af536b266` (26375 bytes).

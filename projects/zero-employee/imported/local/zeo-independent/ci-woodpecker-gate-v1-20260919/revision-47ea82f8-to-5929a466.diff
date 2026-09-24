@@ -1,0 +1,299 @@
+diff --git a/.release/ci-woodpecker-gate-v1.md b/.release/ci-woodpecker-gate-v1.md
+index c016c72b..30bdea54 100644
+--- a/.release/ci-woodpecker-gate-v1.md
++++ b/.release/ci-woodpecker-gate-v1.md
+@@ -3,3 +3,4 @@ kind: no-user-change
+ ---
+ Retire automatic GitHub Actions triggers and document the Woodpecker execution
+ and App-owned merge gate, including the explicit native coverage follow-up.
++Provide a localhost-only, drift-checked administrator handoff and phased repository migration procedure.
+diff --git a/docs/ci-gate.md b/docs/ci-gate.md
+index 5ef99aa4..09bd370e 100644
+--- a/docs/ci-gate.md
++++ b/docs/ci-gate.md
+@@ -6,6 +6,9 @@ manual dispatch is an explicit exception, not the CI route. No workflow is delet
+ Native and release jobs retain their historical bodies and PR-specific inputs;
+ manual-only preservation does not claim those jobs work without their old events.
+ 
++See [the issue717 rollout procedure](ci-migration.md) for the corrected pre-merge
++admin sequence, configuration-pinning evidence and repository-by-repository migration.
++
+ ## Required check and execution
+ 
+ The intended required set is `ci/zeo/runtime`, integration 4796237, with strict
+diff --git a/docs/ci-migration.md b/docs/ci-migration.md
+new file mode 100644
+index 00000000..8253cad6
+--- /dev/null
++++ b/docs/ci-migration.md
+@@ -0,0 +1,87 @@
++# CI migration across repositories — issue 717
++
++Use the existing runtime controller; do not build another watcher. Actors request
++runtime CI services. A Woodpecker success or marker alone is never a merge gate.
++The required check is the runtime App's exact-head attestation. App keys and
++receipt signing stay on matormini. GitHub administrator operations run on the
++Operator's localhost, never through its SSH session on matormini.
++
++## Runtime pilot and corrected ordering
++
++1. On localhost, prepare, review and apply the check-only ruleset change using
++   `scripts/ci-ruleset-migrate.sh`. For zero-employee, keep ci/zeo/runtime App4796237,
++   remove ci/zeo/runtime-native, and preserve strict checking and all other rules.
++   Do this BEFORE attempting to merge the gate PR; waiting until after merge
++   deadlocks its own required native check. No merge/bypass is granted.
++2. On matormini, use the existing trusted publisher for the exact validated source
++   and the supported remote route principal/woodpecker-gate-v1. No seat claim.
++   Open the gate PR and obtain its App check from the existing runtime receipt
++   path. No direct git push or candidate-held App key.
++3. Review and merge through normal controls. Live controller admission must pin
++   the reviewed pipeline bytes, its image/worker/leaves, and publisher policy.
++4. PR133's author updates onto merged main via its publication route and marks
++   it ready. Retrying the old pipeline does not incorporate the new configuration.
++   Observe App4796237 ci/zeo/runtime success on the CURRENT head.
++
++The native follow-up is **Native Woodpecker gate restoration**: native Woodpecker
++pipeline on mac-mini (local backend) running `make go-unit1-gate-macos`; publisher
++emits `ci/zeo/runtime-native`; re-add to the ruleset when green. Linux does not
++cover native launchd, kernel/courier, Swift/UI, installer or containment acceptance.
++
++## F-2: configuration substitution is refused
++
++`internal/localci/server_policy.go:122-123` hashes the provider's executed
++configuration bytes and compares them to the installed plan's ConfigurationSHA256.
++The observer fetches `/config` before checking this (`server_observer.go:146-149`).
++The standing lifecycle reads a private installed plan and publisher policy and
++compares BOTH digests to its installed lifecycle pins (`server_lifecycle.go:56-65`).
++Plan loading uses private-document custody (`localci/store.go:40-45,56-67`).
++This value is not derived from the PR's own workflow. A PR replacing make verify
++with echo cannot satisfy the unchanged pin. `server_policy_test.go:41-43` supplies
++substituted configuration as a rejection case. Initial host policy admission is
++still a trusted operation; candidate actors must never install their own pins.
++Source assurance is not proof that a particular installed service is healthy.
++
++## F-4: producer test review
++
++Commit 47ea82f8 replaces the push-namespace assertion with a single manual-dispatch
++assertion and removes its unused publisher import. Contents-read permission,
++runner/environment restrictions, action SHA pins, job count and secret checks
++remain unchanged. Full isolated verification passed on that revision; subsequent
++changes need their own validation.
++
++## Repeatable phases for other repositories
++
++Use an explicit list of repositories, not a blanket automatic shutdown:
++
++- Inventory: `bash scripts/ci-ruleset-migrate.sh inventory OWNER/REPO NEW_DIR` saves
++  workflow inventory, rulesets and effective default-branch rules. Read workflow
++  YAML from each reviewed checkout; include release/tag/schedule/inference jobs,
++  reusable callers, artifacts and other repositories' consumers.
++- Map obligations: record each required context/App, exact mandated command,
++  platform, side effects, artifact consumers and replacement or explicitly
++  approved uncovered obligation. Never assume Linux replaces native/release CI.
++- Admit execution: reuse the existing host-installed ServerLifecyclePolicy and
++  ServerPolicy. Pin trusted configuration digest, image/worker, full leaf set,
++  source/base, resource/storage budgets, scoped publisher policy and expiry.
++  Repository onboarding is separate per-repository admission, not credentials in
++  a YAML template. Prove a real exact-head App check before declaring migration.
++- Retire automatic Actions in a reviewed change; keep manual-only historical
++  definitions. Manual retention is not proof old event-dependent bodies work.
++  Change only the explicitly approved ruleset contexts from localhost. Preserve
++  approvals, bypass list, strictness and unrelated rules; organization-owned or
++  inherited rulesets need their own owner-side procedure, not this repo endpoint.
++- Observe: updated PR receives runtime attestation; logs/receipts remain durable.
++  Pending, missing, changed-source/config or ambiguous execution stays held. Do
++  not replay uncertain work or turn a provider status into a fabricated receipt.
++- Rollback: stop further enrollment and reconcile evidence. Revert source through
++  review or prepare an explicit reviewed ruleset restoration from retained before
++  evidence. Never automatically restart paid Actions, restore budgets, or bypass.
++
++Each repository has one packet and one administrator at a time. `prepare` is
++read-only. `apply --localhost-admin` requires rodriveracom, rejects SSH/matormini,
++re-derives the permitted change, checks fresh state, writes once and reads back.
++It preserves uncertain PUT responses and never automatically retries. GitHub has
++no atomic compare-and-swap for this operation: serialize administrator changes.
++Request-driven `zeo ci verify --head` and broader runtime-socket work remain the
++separate step-two SOW in issue717. This procedure does not implement a new API.
+diff --git a/internal/cipolicyrelease/migration_test.go b/internal/cipolicyrelease/migration_test.go
+new file mode 100644
+index 00000000..049b4d1d
+--- /dev/null
++++ b/internal/cipolicyrelease/migration_test.go
+@@ -0,0 +1,97 @@
++package cipolicyrelease
++
++import (
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"testing"
++)
++
++func TestRulesetMigrationLocalhostBoundaryAndReadback(t *testing.T) {
++	script, err := filepath.Abs("../../scripts/ci-ruleset-migrate.sh")
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := exec.LookPath("jq"); err != nil {
++		t.Fatal("migration script validation requires jq in the isolated worker")
++	}
++	for _, tc := range []struct {
++		name, host, login, behavior string
++		want                        bool
++		puts                        int
++	}{
++		{"success", "operator-laptop", "rodriveracom", "normal", true, 1},
++		{"matormini refuses", "Mac-mini.local", "rodriveracom", "normal", false, 0},
++		{"wrong identity", "operator-laptop", "matorclawson", "normal", false, 0},
++		{"drift refuses", "operator-laptop", "rodriveracom", "drift", false, 0},
++		{"tamper refuses", "operator-laptop", "rodriveracom", "tamper", false, 0},
++		{"uncertain write reconciles", "operator-laptop", "rodriveracom", "lost-response", true, 1},
++		{"bad readback holds", "operator-laptop", "rodriveracom", "bad-readback", false, 1},
++	} {
++		t.Run(tc.name, func(t *testing.T) {
++			dir := t.TempDir()
++			bin := filepath.Join(dir, "bin")
++			if err := os.Mkdir(bin, 0700); err != nil {
++				t.Fatal(err)
++			}
++			write := func(name, data string) {
++				t.Helper()
++				if err := os.WriteFile(filepath.Join(dir, name), []byte(data), 0700); err != nil {
++					t.Fatal(err)
++				}
++			}
++			write("current.json", `{"id":7,"name":"main","target":"branch","enforcement":"active","conditions":{"ref_name":{"include":["refs/heads/main"],"exclude":[]}},"bypass_actors":[],"rules":[{"type":"required_status_checks","parameters":{"strict_required_status_checks_policy":true,"required_status_checks":[{"context":"ci/zeo/runtime","integration_id":4796237},{"context":"ci/zeo/runtime-native","integration_id":4796237}]}},{"type":"pull_request","parameters":{"required_approving_review_count":1}}]}`)
++			write("bin/hostname", "#!/bin/sh\nprintf '%s\\n' '"+tc.host+"'\n")
++			write("bin/gh", `#!/bin/sh
++set -eu
++case "$*" in
++ *" user "*) printf '%s\n' "$LOGIN" ;;
++ *"-X PUT "*)
++   echo PUT >> "$FIXTURE/puts"
++   while [ "$1" != --input ]; do shift; done
++   shift
++   if [ "$BEHAVIOR" != bad-readback ]; then cp "$1" "$FIXTURE/current.json"; fi
++   if [ "$BEHAVIOR" = lost-response ]; then exit 1; fi
++   cat "$FIXTURE/current.json" ;;
++ *) cat "$FIXTURE/current.json" ;;
++esac
++`)
++			run := func(args ...string) error {
++				t.Helper()
++				c := exec.Command("bash", append([]string{script}, args...)...)
++				c.Env = []string{"PATH=" + bin + ":" + os.Getenv("PATH"), "FIXTURE=" + dir, "LOGIN=" + tc.login, "BEHAVIOR=" + tc.behavior}
++				b, e := c.CombinedOutput()
++				t.Log(string(b))
++				return e
++			}
++			packet := filepath.Join(dir, "packet")
++			if err := run("prepare", "fixture/repo", "7", "ci/zeo/runtime", "4796237", packet); err != nil {
++				t.Fatal(err)
++			}
++			if tc.behavior == "drift" {
++				write("current.json", `{"name":"changed"}`)
++			}
++			if tc.behavior == "tamper" {
++				write("packet/ruleset.json", `{"name":"changed"}`)
++			}
++			err := run("apply", packet, "--localhost-admin")
++			if (err == nil) != tc.want {
++				t.Fatalf("apply success=%v want=%v", err == nil, tc.want)
++			}
++			b, _ := os.ReadFile(filepath.Join(dir, "puts"))
++			if strings.Count(string(b), "PUT") != tc.puts {
++				t.Fatalf("unexpected writes: %s", b)
++			}
++			if tc.want {
++				if err := run("apply", packet, "--localhost-admin"); err != nil {
++					t.Fatal(err)
++				}
++				b, _ = os.ReadFile(filepath.Join(dir, "puts"))
++				if strings.Count(string(b), "PUT") != 1 {
++					t.Fatal("replayed PUT")
++				}
++			}
++		})
++	}
++}
+diff --git a/scripts/ci-ruleset-migrate.sh b/scripts/ci-ruleset-migrate.sh
+new file mode 100644
+index 00000000..a34f8596
+--- /dev/null
++++ b/scripts/ci-ruleset-migrate.sh
+@@ -0,0 +1,74 @@
++#!/usr/bin/env bash
++# 2026-09-19: Issue717 localhost administrator handoff. Never reads App keys.
++set -euo pipefail
++umask 077
++fail() { printf 'REFUSED: %s\n' "$*" >&2; exit 1; }
++normalize() {
++  jq -S '{name,target,enforcement,conditions,rules} +
++    (if has("bypass_actors") then {bypass_actors} else {} end)' "$1"
++}
++api() { gh api --hostname github.com "$@"; }
++mode=${1:-}
++case "$mode" in
++  inventory)
++    [[ $# == 3 ]] || fail 'usage: inventory OWNER/REPO NEW_OUTPUT_DIRECTORY'
++    repo=$2; out=$3
++    [[ "$repo" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ ]] || fail 'invalid repository'
++    mkdir "$out"
++    api "repos/$repo" > "$out/repository.json"
++    api --paginate --slurp "repos/$repo/actions/workflows?per_page=100" > "$out/workflows.json"
++    api --paginate --slurp "repos/$repo/rulesets?includes_parents=true&per_page=100" > "$out/rulesets.json"
++    branch=$(jq -r '.default_branch' "$out/repository.json")
++    branch=$(jq -rn --arg b "$branch" '$b|@uri')
++    api "repos/$repo/rules/branches/$branch" > "$out/effective-rules.json"
++    printf 'INVENTORIED %s in %s; no changes made\n' "$repo" "$out"
++    ;;
++  prepare)
++    [[ $# == 6 ]] || fail 'usage: prepare OWNER/REPO RULESET_ID CONTEXT APP_ID NEW_OUTPUT_DIRECTORY'
++    repo=$2; id=$3; context=$4; app=$5; out=$6
++    [[ "$repo" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ && "$id" =~ ^[1-9][0-9]*$ && "$app" =~ ^[1-9][0-9]*$ ]] || fail 'invalid repository or numeric ID'
++    [[ "$context" =~ ^ci/zeo/[a-zA-Z0-9._/-]+$ ]] || fail 'required check must be an explicit runtime App context'
++    mkdir "$out"
++    api "repos/$repo/rulesets/$id" > "$out/before.json"
++    jq -e --argjson id "$id" '.id==$id and .target=="branch" and .enforcement=="active" and
++      ([.rules[]|select(.type=="required_status_checks")]|length)==1' "$out/before.json" >/dev/null || fail 'expected one active branch check rule'
++    normalize "$out/before.json" > "$out/before-writable.json"
++    jq --arg c "$context" --argjson app "$app" '.rules |= map(if .type=="required_status_checks" then
++      .parameters.required_status_checks=[{context:$c,integration_id:$app}] else . end)' \
++      "$out/before-writable.json" > "$out/ruleset.json"
++    jq -n --arg r "$repo" --argjson id "$id" --arg c "$context" --argjson app "$app" \
++      '{repository:$r,ruleset_id:$id,context:$c,app_id:$app}' > "$out/selection.json"
++    diff -u "$out/before-writable.json" "$out/ruleset.json" || [[ $? == 1 ]]
++    printf 'PREPARED %s; review removed contexts and coverage before localhost apply\n' "$out"
++    ;;
++  apply)
++    [[ $# == 3 && "$3" == --localhost-admin ]] || fail 'usage: apply PREPARED_DIRECTORY --localhost-admin'
++    [[ -z "${SSH_CONNECTION:-}${SSH_CLIENT:-}" ]] || fail 'run on localhost, not inside SSH on matormini'
++    case "$(hostname | tr '[:upper:]' '[:lower:]')" in
++      mac-mini*|matormini*) fail 'ruleset writes belong on the operator localhost, not matormini' ;;
++    esac
++    [[ "$(api user --jq .login)" == rodriveracom ]] || fail 'requires the operator rodriveracom identity on localhost'
++    out=$2
++    repo=$(jq -er .repository "$out/selection.json"); id=$(jq -er .ruleset_id "$out/selection.json")
++    context=$(jq -er .context "$out/selection.json"); app=$(jq -er .app_id "$out/selection.json")
++    [[ "$repo" =~ ^[a-zA-Z0-9_.-]+/[a-zA-Z0-9_.-]+$ && "$id" =~ ^[1-9][0-9]*$ && "$app" =~ ^[1-9][0-9]*$ ]] || fail 'invalid selection'
++    [[ "$context" =~ ^ci/zeo/[a-zA-Z0-9._/-]+$ ]] || fail 'invalid runtime context'
++    # Re-derive the sole permitted edit; arbitrary payload edits are refused.
++    expected=$(normalize "$out/before.json" | jq -S --arg c "$context" --argjson app "$app" \
++      '.rules |= map(if .type=="required_status_checks" then .parameters.required_status_checks=[{context:$c,integration_id:$app}] else . end)')
++    [[ "$(jq -S . "$out/ruleset.json")" == "$expected" ]] || fail 'prepared payload differs from the selected check-only change'
++    attempt=$(mktemp -d "$out/apply.XXXXXX")
++    api "repos/$repo/rulesets/$id" > "$attempt/current.json"
++    current=$(normalize "$attempt/current.json")
++    if [[ "$current" == "$expected" ]]; then printf 'ALREADY_APPLIED %s\n' "$attempt"; exit 0; fi
++    [[ "$current" == "$(normalize "$out/before.json")" ]] || fail "ruleset changed since preparation; retained $attempt; prepare again for review"
++    # GitHub offers no atomic compare-and-swap here. One administrator at a time.
++    status=0
++    api -X PUT "repos/$repo/rulesets/$id" --input "$out/ruleset.json" > "$attempt/put.json" 2> "$attempt/put.stderr" || status=$?
++    printf '%s\n' "$status" > "$attempt/put.exit"
++    api "repos/$repo/rulesets/$id" > "$attempt/readback.json" || fail "write outcome UNKNOWN; retain $attempt and reconcile before another apply"
++    [[ "$(normalize "$attempt/readback.json")" == "$expected" ]] || fail "write outcome does not match; retain $attempt; no automatic retry or rollback"
++    printf 'APPLIED_AND_READ_BACK %s (PUT exit %s)\n' "$attempt" "$status"
++    ;;
++  *) fail 'usage: ci-ruleset-migrate.sh inventory|prepare|apply ...' ;;
++esac

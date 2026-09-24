@@ -1,0 +1,87 @@
+# No publisher, signing key, write token, host mount, or Docker socket is exposed
+# to these jobs. The installed zeo observer independently requires every leaf.
+when:
+  - event: pull_request
+    branch: main
+  - event: push
+    branch: main
+  - event: manual
+  - event: tag
+    ref: refs/tags/engine/v*
+labels:
+  platform: linux/arm64
+  pool: zeo-canary-20260914
+clone:
+  git:
+    image: docker.io/woodpeckerci/plugin-git@sha256:0f06b03ec33137b556c77538563f66c400339052d0c5199d4c3ad1a2a37e1964
+    settings:
+      depth: 0
+      tags: true
+      partial: false
+      lfs: false
+      recursive: false
+      merge-pull-request: false
+      fetch-target-branch: true
+      target-branch: main
+steps:
+  - name: rigging-22
+    image: &toolchain sha256:ee5e17c893b6d6082101d1d15aceffa716eeb79d932800f6c2dfeb8bc2c1276f
+    pull: false
+    commands:
+      - chown -R 65534:65534 .
+      - su -s /bin/bash nobody -c 'export PATH=/opt/node22/bin:$PATH; timeout 900 bash ci/run.sh rigging-22'
+  - name: rigging-24
+    image: *toolchain
+    pull: false
+    when:
+      - status: [success, failure]
+    commands:
+      - su -s /bin/bash nobody -c 'timeout 900 bash ci/run.sh rigging-24'
+  - name: scene-cli
+    image: *toolchain
+    pull: false
+    when:
+      - status: [success, failure]
+    commands:
+      - su -s /bin/bash nobody -c 'timeout 900 bash ci/run.sh scene-cli'
+  - name: verify-ci
+    image: *toolchain
+    pull: false
+    when:
+      - status: [success, failure]
+    commands:
+      - su -s /bin/bash nobody -c 'timeout 3600 bash ci/run.sh verify-ci'
+  - name: zeo
+    image: *toolchain
+    pull: false
+    when:
+      - status: [success, failure]
+    commands:
+      - su -s /bin/bash nobody -c 'timeout 600 bash ci/run.sh zeo'
+  - name: release-proof
+    image: *toolchain
+    pull: false
+    when:
+      - status: [success, failure]
+    commands:
+      - >-
+        if test "$CI_PIPELINE_EVENT" = tag || test -n "${RELEASE_TAG:-}"; then
+          export RELEASE_TAG="${RELEASE_TAG:-$CI_COMMIT_TAG}";
+          su -s /bin/bash nobody -c 'timeout 3600 bash ci/run.sh release';
+        else echo 'Not an engine release; no release publication requested'; fi
+  - name: retain-evidence
+    image: *toolchain
+    pull: false
+    when:
+      - status: [success, failure]
+    commands:
+      - node ci/retain.mjs
+  - name: all-required-lanes
+    image: *toolchain
+    pull: false
+    when:
+      - status: [success, failure]
+    commands:
+      - node ci/self-test.mjs
+      - node ci/evidence-self-test.mjs
+      - node ci/report.mjs

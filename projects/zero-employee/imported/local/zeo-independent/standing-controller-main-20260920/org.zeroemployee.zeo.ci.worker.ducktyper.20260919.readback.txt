@@ -1,0 +1,85 @@
+gui/501/org.zeroemployee.zeo.ci.worker.ducktyper.20260919 = {
+	active count = 1
+	path = /Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.worker.ducktyper.20260919.plist
+	type = LaunchAgent
+	state = running
+
+	program = /Users/rodbot/.local/share/zeo/ducktyper-ci-migration-20260919/qualified-worker-unit/zeo-darwin-arm64
+	arguments = {
+		/Users/rodbot/.local/share/zeo/ducktyper-ci-migration-20260919/qualified-worker-unit/zeo-darwin-arm64
+		ci
+		worker
+		serve
+		--runtime-root
+		/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-runtime-v1
+		--plan
+		ducktyper-worker-20260919-v2
+		--resting-exit
+	}
+
+	stdout path = /Users/rodbot/.local/share/zeo/ducktyper-ci-migration-20260919/worker-launchd.stdout
+	stderr path = /Users/rodbot/.local/share/zeo/ducktyper-ci-migration-20260919/worker-launchd.stderr
+	inherited environment = {
+		SSH_AUTH_SOCK => /var/run/com.apple.launchd.5C0gZxZZYQ/Listeners
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+		LC_ALL => C
+		HOME => /Users/rodbot
+		XPC_SERVICE_NAME => org.zeroemployee.zeo.ci.worker.ducktyper.20260919
+	}
+
+	domain = gui/501 [100037]
+	asid = 100037
+	minimum runtime = 15
+	exit timeout = 45
+	runs = 2
+	pid = 18058
+	immediate reason = non-ipc demand
+	forks = 20220
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = 0
+
+	semaphores = {
+		successful exit => 0
+	}
+
+	resource coalition = {
+		ID = 254739
+		type = resource
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.worker.ducktyper.20260919
+	}
+
+	jetsam coalition = {
+		ID = 254740
+		type = jetsam
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.worker.ducktyper.20260919
+	}
+
+	spawn type = daemon (3)
+	jetsam priority = 40
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	jetsamproperties category = daemon
+	jetsam thread limit = 32
+	cpumon = default
+
+	properties = runatload | inferred program
+}

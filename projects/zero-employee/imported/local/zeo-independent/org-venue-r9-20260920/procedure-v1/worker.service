@@ -1,0 +1,23 @@
+[Unit]
+Description=ZEO isolated org runtime worker
+After=docker.service network-online.target
+Requires=docker.service
+[Service]
+User=501
+SupplementaryGroups=docker
+WorkingDirectory=/home/rodbot.guest/org-worker-20260920
+EnvironmentFile=/home/rodbot.guest/org-worker-20260920/agent.env
+ExecStart=/home/rodbot.guest/org-worker-20260920/bin/woodpecker-agent
+Restart=on-failure
+RestartSec=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/rodbot.guest/org-worker-20260920
+MemoryMax=536870912
+CPUQuota=50%
+TasksMax=128
+UMask=0077
+[Install]
+WantedBy=multi-user.target

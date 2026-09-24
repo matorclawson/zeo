@@ -1,0 +1,41 @@
+== commits introducing files 86842eca/9398950b need
+-- internal/delivery/server_projection.go
+d23fc7dc Expose read-only CI lifecycle freshness and bounded provider diagnostics
+   commits touching on PR138: 6
+-- internal/delivery/server_projection_test.go
+d23fc7dc Expose read-only CI lifecycle freshness and bounded provider diagnostics
+   commits touching on PR138: 2
+-- internal/delivery/review_github.go
+e0e619af Add bounded GitHub adapter for informational review comment reconciliation
+   commits touching on PR138: 5
+-- internal/lifecycle/review_publication_source.go
+9398950b Connect canonical review selection and live PR source predicates
+   commits touching on PR138: 1
+-- internal/service/review_publication.go
+c491520d Bridge retained review material to scoped publication effects
+   commits touching on PR138: 4
+-- internal/localci/storage_observation.go
+7fcb7b71 Prepare isolated CI discovery and retained storage observations
+   commits touching on PR138: 1
+-- internal/localci/external_storage.go
+   commits touching on PR138: 3
+== 86842eca parents/order index
+1:7fcb7b71 Prepare isolated CI discovery and retained storage observations
+2:1d69e635 Retain independently verified GitHub check IDs in CI publication evidence
+3:8c0e4d46 Preserve legacy publication records when retaining check identity
+44:fd658573 fix(organization): fence all work projection appends
+69:f59afa41 fix(ci): reject ambiguous worker provider projections
+109:9398950b Connect canonical review selection and live PR source predicates
+124:86842eca Retain exact target revisions when CI discovery observes movement
+204:aca0ab1a docs(workledger): describe bounded pending request projection and delivery limits
+208:b74a24c0 test(service): compare socket ruling projection with offline clone
+277:ff05b4b6 feat(organization): verify private binding history for projections
+== RequireCurrentBase default on carve-out
+/Users/rodbot/code/zeroemployeeorg/zero-employee-r21-discovery-20260922/internal/delivery/authority_store.go:21:	RequireCurrentBase  bool                       `json:"require_current_base,omitempty"`
+/Users/rodbot/code/zeroemployeeorg/zero-employee-r21-discovery-20260922/internal/delivery/server_lifecycle.go:264:		if p.RequireCurrentBase && pull.Base.SHA != target {
+== discovery test cases on carve-out
+13:func TestServerDiscoverySeparatesSnapshotFromTarget(t *testing.T) {
+== target re-read in carve-out lifecycle
+234:	target, err := c.serverTarget(ctx, p.Repository, p.BaseBranch)
+278:	current, err := c.serverTarget(ctx, p.Repository, p.BaseBranch)
+282:	if current != target {
