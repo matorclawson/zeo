@@ -145,3 +145,19 @@ Then ZEO-RT runs the reconcile and confirms the org worker is ENABLED.
   2. approve the fix on its zeoci-qualified head, and merge it without the required check (a ruleset bypass, the operator's act);
   3. run `org-worker-repin-1.sh`, which ZEO-RT builds and sandbox-tests like the deploy-watch one. It signs the merge's build, swaps the org worker, runs the reconcile, and waits for ENABLED.
 - **After that,** org CI runs again, and #154 (drain), #152 and #153 go through it normally.
+
+## Update, 13:45Z: the way out is ready
+
+- **The inventory-limit fix is #155** (`8dff1ee5`).
+  - zeoci PASSED: `88193584…`, log `1ac352d8…`, `make verify GREEN`.
+  - The job is retired (receipt `9be8c41d…`) and the branch was published through `zeo publish`.
+- **`org-worker-repin-1.sh`** (package `/Volumes/ZeoWork/zeo-evidence/zero-employee/zeo-rt/ZEO-RT-SOW-32/`):
+  - it swaps the org worker the careful way, reconciles, and waits for ENABLED;
+  - it rolls back only if the new bytes don't start;
+  - if pipeline 140 is still active, it keeps the fixed bytes and names the cancel as the next act.
+  - Five sandbox scenarios pass: pass 0, nofreeze 2, working 2, active140 1, nostart 3.
+- **`build-limit-merge.sh` is running.** Once #155 merges, it builds the merge on zeoci with the pinned deploy build plan. It stages the source from the publisher checkout, because a merge without main CI has no deployable record and the controller's mirror may not carry it. It then proves the build against the signed log and fills in the script.
+- **Operator:**
+  1. cancel pipeline 140, and touch FREEZE;
+  2. approve #155 on `8dff1ee5` and merge it without the required check;
+  3. run the script when ZEO-RT says it is ready.
