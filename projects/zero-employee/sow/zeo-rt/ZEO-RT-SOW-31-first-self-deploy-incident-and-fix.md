@@ -23,7 +23,7 @@ issue_first: true
 next_three_acts:
   - "operator: approve #151 on 051c72cd; a watcher merges it once ci/zeo/runtime is green (the freeze stays on)"
   - "ZEO-RT (automatic, build-fix-merge.sh): waits for the merge and its deployable record, builds it with ci-deploy-build-20260923-v1, extracts and proves it, stages it, fills deploy-watch-repin-1.sh"
-  - "ZEO-RT builds that merge with the pinned deploy build plan and fills deploy-watch-repin-1.sh; operator runs it at the screen: it signs, re-pins deploy-watch, and lifts the freeze. deploy-watch then deploys main to the six jobs with the fixed engine"
+  - "operator runs deploy-watch-repin-1.sh at the screen: it signs, re-pins deploy-watch, and lifts the freeze. deploy-watch then deploys main to the six jobs with the fixed engine"
 ledger:
   - claim: pr150-merged
     state: SHIPPED
