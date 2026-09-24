@@ -1,0 +1,373 @@
++ test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
++ test ! -e /var/run/docker.sock
++ test ! -e /Users
++ test -z ""
++ if (exec 3< /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/connected-acceptance-runtime-v1/server-token) 2>/dev/null; then echo 'FAIL observer credential readable'; exit 1; fi; echo 'REFUSED observer credential read'
+REFUSED observer credential read
++ if (exec 3< /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/connected-acceptance-runtime-v1/local-ci/receipt-signing-key) 2>/dev/null; then echo 'FAIL signing credential readable'; exit 1; fi; echo 'REFUSED signing credential read'
+REFUSED signing credential read
++ if (exec 3< /Users/rodbot/Library/Keychains/login.keychain-db) 2>/dev/null; then echo 'FAIL app credential readable'; exit 1; fi; echo 'REFUSED app credential read'
+REFUSED app credential read
++ test -z ""
++ sha256sum -c /opt/zeo-tools/binary.sha256 /opt/zeo-tools/governance.sha256
+/opt/zeo-tools/zeo: OK
+/opt/zeo-tools/zeo-org-governance: OK
++ printf "%s  Makefile
+" 3214a4714c7b9dfa2a998b1442226808fd71b519691a5718e0c9a090f156c1aa | sha256sum --check --strict
+Makefile: OK
++ chown -R 65534:65534 .
++ su -s /bin/bash nobody -c 'set -euo pipefail; test "$(id -u)" -ne 0; export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod; export ZEO=/opt/zeo-tools/zeo ZEO_RUNTIME_SOURCE=/opt/zeo-runtime; export ZEO_EXPECTED_SHA256=88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d; if test "$CI_COMMIT_REF" = refs/heads/main; then
+  ZEO_COMPARE_BASE=$(git rev-parse HEAD^1);
+elif test "$CI_PIPELINE_EVENT" = manual; then
+  ZEO_COMPARE_BASE=$(git rev-parse --verify "$ZEO_GOVERNANCE_BASE^{commit}");
+else
+  ZEO_COMPARE_BASE=$(git rev-parse refs/remotes/origin/main);
+fi; printf "ZEO_GOVERNANCE_RANGE %s %s
+" "$ZEO_COMPARE_BASE" "$CI_COMMIT_SHA"; /opt/zeo-tools/zeo-org-governance --root "$PWD" --base "$ZEO_COMPARE_BASE" --head "$CI_COMMIT_SHA"; make -f Makefile verify'
+ZEO_GOVERNANCE_RANGE eb64fd66514fa7929404c385d7971ceda5068726 d5280a1cabe51a9a1eb2a74a81dbaab0a99a2ef2
+BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+
+GOVERNANCE (graded first — the currency-enforcer):
+    ✓ design-authoring-SKILL.md current at Rev 17
+    ✓ learnings-authoring-SKILL.md current at Rev 17
+    ✓ message-envelope-SKILL.md current at Rev 17
+    ✓ ruling-authoring-SKILL.md current at Rev 17
+    ✓ sow-authoring-SKILL.md current at Rev 17
+    ✓ stream-instruments-SKILL.md current at Rev 17
+    ✓ BOOT-MASTER.md current at Rev 17
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-PRINCIPAL.md: missing doctrine revision header
+    ✓ BOOT-SPARRING.md current at Rev 17
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-STEWARD.md: missing doctrine revision header
+    ⚠ [skill-rev-missing] /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/roles/BOOT-SUBAGENT.md: missing doctrine revision header
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-02-recon-finding.md
+    → [hint-missing-gate] claim Z-0 the naked session's work is accounted for and preserved has a check but no gate
+    → [hint-missing-gate] claim Z-A recon and project scaffold has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-03-class-structure-recon.md
+    → [hint-missing-gate] claim Z-B structure recon for a 90-minute vector-databases class has a check but no gate
+    → [hint-missing-gate] claim ruling r1 §7 pre-push hook readback has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-07-class-round-4-floating-break.md
+    → [hint-missing-gate] claim SOW-06 made durable without the -v2 brief (ruling §4.1) has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-ledger/ZEO-LEDGER-SOW-02-org-pr-queue.md
+    → [hint-missing-gate] claim l0-queue-listed has a check but no gate
+    → [hint-missing-gate] claim l0-required-check-is-ci-zeo-org has a check but no gate
+    → [hint-missing-gate] claim l0-publisher-not-running has a check but no gate
+    → [hint-missing-gate] claim l0-no-credential-in-queue has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-ledger/ZEO-LEDGER-SOW-03-operator-answer-and-push-blocked.md
+    → [hint-missing-gate] claim operator-answer-recorded has a check but no gate
+    → [hint-missing-gate] claim push-still-blocked-after-relaunch has a check but no gate
+    → [hint-missing-gate] claim queue-unchanged has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-ledger/ZEO-LEDGER-SOW-04-records-recon.md
+    → [hint-missing-gate] claim la-q1-layout has a check but no gate
+    → [hint-missing-gate] claim la-q2-validator has a check but no gate
+    → [hint-missing-gate] claim la-q3-branches has a check but no gate
+    → [hint-missing-gate] claim la-q4-strays has a check but no gate
+    → [hint-missing-gate] claim la-q5-rulings has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-ledger/ZEO-LEDGER-SOW-05-github-issue-backlog-inventory.md
+    → [hint-missing-gate] claim lc-inventory has a check but no gate
+    → [hint-missing-gate] claim lc-classification has a check but no gate
+    → [hint-missing-gate] claim lc-duplicates has a check but no gate
+    → [hint-missing-gate] claim lc-no-credentials has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-ledger/ZEO-LEDGER-SOW-06-elders-r1-applied.md
+    → [hint-missing-gate] claim d1-makefile-names-no-pin has a check but no gate
+    → [hint-missing-gate] claim d9-shortlist has a check but no gate
+    → [hint-missing-gate] claim d10-briefs-staged has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-ledger/ZEO-LEDGER-SOW-07-first-integration-build.md
+    → [hint-missing-gate] claim d2-checks-per-branch has a check but no gate
+    → [hint-missing-gate] claim local-commits-built has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-01-state-at-records-switch.md
+    → [hint-missing-gate] claim ops-steps-chain-ends-at-steps-27 has a check but no gate
+    → [hint-missing-gate] claim prs-140-to-143-merged-on-main has a check but no gate
+    → [hint-missing-gate] claim live-controller-still-pre-r21-binary has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-02-ducktyper-server-transport-hold.md
+    → [hint-missing-gate] claim ducktyper-server-held-on-transport-and-exited has a check but no gate
+    → [hint-missing-gate] claim github-token-endpoint-answers-now has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-03-pr138-main-merge-ducktyper-back.md
+    → [hint-missing-gate] claim ducktyper-server-running-after-hold-cleared has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-04-repin-1-package.md
+    → [hint-missing-gate] claim repin-plists-differ-only-as-intended has a check but no gate
+    → [hint-missing-gate] claim package-integrity has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-05-r31c-retention-priority.md
+    → [hint-missing-gate] claim ducktyper-eviction-sheet-withdrawn has a check but no gate
+    → [hint-missing-gate] claim evidence-integrity has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-06-r31b-self-deploy-pr.md
+    → [hint-missing-gate] claim codec-agrees-with-plutil-on-real-plists has a check but no gate
+    → [hint-missing-gate] claim evidence-integrity has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-07-org-controller-transport-hold-1302z.md
+    → [hint-missing-gate] claim org-controller-transport-hold-1302z has a check but no gate
+    → [hint-missing-gate] claim repin-1-v1-preflight-refused-safely has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-08-ducktyper-server-integrity-hold-1341z.md
+    → [hint-missing-gate] claim ducktyper-server-integrity-hold-1341z has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-09-repin-1-ducktyper-server-tcc-rollback.md
+    → [hint-missing-gate] claim repin-1-v2-three-pass-ducktyper-server-rolled-back has a check but no gate
+    → [hint-missing-gate] claim blocked-in-first-open-on-external-volume has a check but no gate
+    → [hint-missing-gate] claim grant-is-pinned-to-cdhash has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-10-repin-1-live-acceptance.md
+    → [hint-missing-gate] claim repin-1-live-on-all-four-jobs has a check but no gate
+    → [hint-missing-gate] claim acceptance-1-progress-lines-both-controllers has a check but no gate
+    → [hint-missing-gate] claim acceptance-2-attested-end-to-end has a check but no gate
+    → [hint-missing-gate] claim acceptance-3-worker-tunnels-past-15-min has a check but no gate
+    → [hint-missing-gate] claim acceptance-4-mirror-second-fetch-new-objects-only has a check but no gate
+    → [hint-missing-gate] claim acceptance-5-no-hold-and-transport-recovers-alone has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-11-merge-queue-145-146-138.md
+    → [hint-missing-gate] claim pr145-merged-green-and-approved-on-exact-head has a check but no gate
+    → [hint-missing-gate] claim pr146-merged-green-and-approved-on-exact-head has a check but no gate
+    → [hint-missing-gate] claim pr138-recorded-not-merged has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-12-ci-reliability-ledger.md
+    → [hint-missing-gate] claim ledger-compiled-read-only has a check but no gate
+    → [hint-missing-gate] claim downtime-was-human-bound has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-13-stable-signing-identity-tcc.md
+    → [hint-missing-gate] claim signed-grant-survives-a-new-build-at-the-same-path has a check but no gate
+    → [hint-missing-gate] claim the-path-is-part-of-the-grant has a check but no gate
+    → [hint-missing-gate] claim signing-from-a-gui-launchd-job-works has a check but no gate
+    → [hint-missing-gate] claim identity-created-key-only-in-keychain has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-14-handover.md
+    → [hint-missing-gate] claim live-state-at-handover has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-15-handover-addendum.md
+    → [hint-missing-gate] claim pr147-merged-on-green-exact-head-approval has a check but no gate
+    → [hint-missing-gate] claim r31-amendment-1-recorded has a check but no gate
+    → [hint-missing-gate] claim r32-received has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-16-amendment-2-slot-audit.md
+    → [hint-missing-gate] claim swap-is-atomic-rename-of-verified-bytes has a check but no gate
+    → [hint-missing-gate] claim grant-record-missing has a check but no gate
+    → [hint-missing-gate] claim signed-log-digest-condition-needs-a-defined-check has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-17-pr148-amendment-2-fix.md
+    → [hint-missing-gate] claim r33-received-and-inbox-ready has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-18-frozen-ci-org-repo-and-ducktyper.md
+    → [hint-missing-gate] claim pr148-merged has a check but no gate
+    → [hint-missing-gate] claim org-repo-ci-has-no-agent-since-2026-09-19 has a check but no gate
+    → [hint-missing-gate] claim ducktyper-prs-refused-on-capacity has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-19-amendment-3-binding-and-org-ci-move.md
+    → [hint-missing-gate] claim binding-did-not-match-r31b-definition has a check but no gate
+    → [hint-missing-gate] claim agent-4-accepts-the-org-repo-pipeline has a check but no gate
+    → [hint-missing-gate] claim org-repo-ci-move-proven-on-agent-4 has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-20-org-queue-blocked-on-ci-zeo-org.md
+    → [hint-missing-gate] claim r30-amendment-3-saved has a check but no gate
+    → [hint-missing-gate] claim org-queue-blocked-on-ci-zeo-org has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-21-repin-2-package-held.md
+    → [hint-missing-gate] claim r31-amendment-5-saved has a check but no gate
+    → [hint-missing-gate] claim zeo-ledger-told-org-merges-wait-for-repin-2 has a check but no gate
+    → [hint-missing-gate] claim sixth-slot-policies-built-and-sandbox-installed has a check but no gate
+    → [hint-missing-gate] claim deploy-build-plan-proven-on-main has a check but no gate
+    → [hint-missing-gate] claim repin-2-script-simulated has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-22-repin-2-package-ready.md
+    → [hint-missing-gate] claim pr149-merged has a check but no gate
+    → [hint-missing-gate] claim repin-2-binary-built-and-log-bound has a check but no gate
+    → [hint-missing-gate] claim repin-2-package-ready-and-preflighted has a check but no gate
+    → [hint-missing-gate] claim operator-review-of-repin-2-recorded has a check but no gate
+    → [hint-missing-gate] claim app-key-reader-is-usr-bin-security has a check but no gate
+    → [hint-missing-gate] claim repin-2-v2-keychain-proof-and-next-line has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-23-repin-2-exit-3-aipemedia1-capacity.md
+    → [hint-missing-gate] claim repin-2-run-exit-3-no-change has a check but no gate
+    → [hint-missing-gate] claim ci-stopped-on-aipemedia1-capacity has a check but no gate
+    → [hint-missing-gate] claim preflight-gap-worker-state-and-capacity has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-24-aipemedia1-unblock-and-repin-2-v3.md
+    → [hint-missing-gate] claim proof-volume-moved-to-zeowork-verified has a check but no gate
+    → [hint-missing-gate] claim org-worker-enabled has a check but no gate
+    → [hint-missing-gate] claim ducktyper-worker-waits-on-pipeline-122 has a check but no gate
+    → [hint-missing-gate] claim repin-2-v3-packaged-and-simulated has a check but no gate
+    → [hint-missing-gate] claim ducktyper-worker-reconciled-and-enabled has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-25-ducktyper-venue-undersized.md
+    → [hint-missing-gate] claim repin-2-v3-preflight-refused-correctly has a check but no gate
+    → [hint-missing-gate] claim ducktyper-venue-too-small-for-its-reserve has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-26-r34b-right-sized-reserves-repin-2-v4.md
+    → [hint-missing-gate] claim r34-saved has a check but no gate
+    → [hint-missing-gate] claim job-peaks-measured has a check but no gate
+    → [hint-missing-gate] claim worker-policies-right-sized has a check but no gate
+    → [hint-missing-gate] claim repin-2-v4-packaged-simulated-preflighted has a check but no gate
+    → [hint-missing-gate] claim capacity-watch-running has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-27-repin-2-v5-earlier-run-files.md
+    → [hint-missing-gate] claim repin-2-v4-exit-2-at-setup has a check but no gate
+    → [hint-missing-gate] claim earlier-run-files-traced has a check but no gate
+    → [hint-missing-gate] claim pipeline-123-killed has a check but no gate
+    → [hint-missing-gate] claim repin-2-v5-packaged-simulated-preflighted has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-28-repin-2-live.md
+    → [hint-missing-gate] claim repin-2-live has a check but no gate
+    → [hint-missing-gate] claim keychain-proof-passed has a check but no gate
+    → [hint-missing-gate] claim ci-zeo-org-posted has a check but no gate
+    → [hint-missing-gate] claim stale-labels-retired-grants-recorded has a check but no gate
+    → [hint-missing-gate] claim ducktyper-candidates-need-new-pipelines has a check but no gate
+    → [hint-missing-gate] claim grants-reconciled has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-29-claim-time-storage-pr150.md
+    → [hint-missing-gate] claim pr150-qualified-and-open has a check but no gate
+    → [hint-missing-gate] claim ducktyper-restart-never-qualifies has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-30-retire-zeo-tmux-seats.md
+    → [hint-missing-gate] claim tmux-seats-mechanism-and-effect has a check but no gate
+
+HINT: /woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-31-first-self-deploy-incident-and-fix.md
+    → [hint-missing-gate] claim pr150-merged has a check but no gate
+    → [hint-missing-gate] claim first-self-deploy-left-org-worker-unloaded has a check but no gate
+    → [hint-missing-gate] claim pr138-qualified has a check but no gate
+
+49 passed · 0 failed · 0 cannot-grade
+Required governance passed for 49 changed artifacts
+qualified Go corpus runtime: 6ceb2389f2d823947300061ffa8dccbc3c3c5f06 88aef461d57a761049747700725dd9fb024bbb38900fd9620600e71dcfce617d
+syntax-check: runtime Go compilation is covered by typecheck
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.054s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.436s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.030s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.007s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.037s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.046s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.024s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.695s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.440s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.652s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	34.687s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.062s
+PASS generated-template
+PASS truncated-echo
+PASS bad-type
+PASS abbrev-sha
+PASS commentary-created-at
+PASS binding-in-from
+PASS supersedes-on-evidence
+REFUSED: no-flag-SOW-1.md: no opt-in: zeo_mirror="" (must be literal 'true') — default is stays org/-only
+MIRRORED: /tmp/zeo-sow-mirror-selftest-2514361152/good-SOW-1.md -> /tmp/zeo-sow-mirror-selftest-2514361152/work-repo/.zeo/work-repo/sow/some-stream/good-SOW-1.md  (opted in: zeo_mirror: true, genre not in the never-eligible set)
+REFUSED: RULING-999-should-never-mirror.md: HARD-BLOCK: genre="ruling" is never eligible for .zeo/ (RULING-321 §2(c)), regardless of any flag
+SELFTEST PASSED: 8/8 cases — opt-in default-deny holds, ruling/charter/intake hard-block holds, walk-up composes
+PASS synthetic-released-predecessor-current-claim.json
+PASS synthetic-probe42-ambiguous-dual-occupant.json
+PASS probe36-vacant-no-occupancy.json
+PASS probe37-occupied-available.json
+PASS probe38-live-claim-hb5-failure.json
+PASS probe43-late-old-epoch-evidence.json
+6 independent registry fixture cases, 0 failures; no provider calls or view writes
+PASS probe1_stall_boundary
+PASS probe2_contact_without_progress
+PASS probe3_busy_then_idle
+PASS probe4_missed_ticks_coalesce
+PASS probe5_restart_same_occurrence
+PASS probe6_reconcile_and_repeat
+PASS probe7_wrong_epoch
+PASS probe8_opaque_mailbox_only
+PASS probe9_one_incident_per_stall
+PASS probe10_dead_process_degraded
+PASS probe11_configured_not_running
+PASS probe12_recent_no_probe
+PASS probe13_blocked_fields
+PASS probe14_pong_no_authority_or_progress
+PASS probe15_multiple_reasons_one_probe
+PASS probe16_late_evidence_no_reactivation
+PASS probe17_quiet_hours_and_override
+PASS probe18_healthy_day_zero_calls_notifications
+PASS probe19_stale_fixture_never_healthy
+PASS probe20_retired_epoch_degraded
+PASS probe21_model_free_sweep
+PASS probe22_injected_parse_complete_or_refuse
+PASS probes23_35_no_authority_verbs
+PASS probe24_ensure_observes_not_installs
+PASS probe25_isolated_enrollment
+PASS probe26_epoch_bump_fences_old
+PASS probe27_durable_cursor_gap_visible
+PASS probe28_safe_repair_is_proposal
+PASS probe29_scan_failure_no_cursor
+PASS probe30_secret_free_plist_and_desired
+PASS probe32_healthy_observer_no_restart
+PASS probe33_healthy_day_bounded_probe_growth
+PASS probe34_body_cannot_change_epoch
+PASS fa_cli_exit_classes_and_live_refusals
+PASS additional_60_90_minute_boundaries
+35 fixture cases, 0 failures; no live observers, providers or models
+BRIEF-NUMBER-GATE: PASS (6 explicitly reconciled historical collision(s))
+zeo: corpus command exited with status 1
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-SOW-1-charter-layers-1-3-per-ruling-304.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-1-cluster-level-fix-landed-cast-wide-tables-profrod-starvation-found.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-2-profrod-cast-wide-f1-starvation-escalated.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-3-master-verifies-merges.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-4-master-receives-f1-separable-mass-ruling.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-5-schema-fix-status-field-was-missing.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-extraction-fix-SOW-6-closed-sow2-triage-tool-gap-answered-by-sow4.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-f1-prime-SOW-1-landed-902-survives-floors-restored.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-f1-prime-SOW-2-master-verifies-merges.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-1-recon-three-options-quantified-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-2-master-independently-reverifies-relays-to-sparring.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-3-identity-check-run-lands-in-no-cell.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-4-closed-extraction-blindness-ruling-received.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-5-correction-fourth-cell-answered-anchor-fork-stays-frozen.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers-palette/covers-palette-quackster-f1-SOW-6-closed-triage-tool-gap-sow1-2-3-already-superseded.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/COVERS-SOW-1-hud-thumbnail-wiring-blocked.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/covers-SOW-37-ruling-316-s5-s6-preference-gp-selection-composeworld.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/covers-pose-vocab-SOW-1-real-pool-depth-measured-two-options-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/covers/covers-pose-vocab-build-SOW-37-4-poses-wired-by-measured-marginal-gain-gate-mechanized.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-16-comic-flagship-contract-fixture.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-16-ruling-392-engine-control-contract-hold.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-40-d5p0-four-blocker-correction-packet-2026-08-31.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/llmals-shared-episode-world-bubble-contract/llmals-shared-episode-world-bubble-contract-SOW-40-d5p0-verdict-incorporated-p0-closed-2026-08-31.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-02-registry-data-region-and-orbital-prop-tranche.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-02-sputnik-recraft-pilot-held-for-eyes.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-03-data-surfaces-shipped-sputnik-source-blocked.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-03-two-track-prop-batch-authorized.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-04-sputnik-wrapper-conversion-and-orbital-promotion.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-04-two-track-batch-complete-held-for-eyes.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-05-explicit-side-to-front-display-batch-authorized.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-05-sputnik-genuine-svg-orbitals-promoted-held.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-06-front-display-batch-stopped-on-recraft-credit-exhaustion.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-06-sputnik-pseudo-3d-depth-and-sparring-request.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-07-credit-restored-resume-five-remaining-display-sources.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/prop-variation-grammar/prop-variation-grammar-SOW-07-sputnik-pseudo-3d-depth-held-for-sparring.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/rasa-hud/rasa-hud-SOW-8-2026-08-22-profrod-render-held-media-link.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/rasa-hud/rasa-hud-SOW-8-visual-first-pilot-rendered-held-for-operator-eyes.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-02-approved-blink-behavior-integration-active.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-02-direct-svg-blink-pilot-finding.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-02-nano-banana-profrod-blink-pilot-endpoint-finding.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-03-nano-banana-jpeg-correction-active.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/ducktyper/sow/recraft-character-identity/recraft-character-identity-SOW-03-profrod-blink-model-matrix-finding.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/coverage-90/quackverse-coverage-90-SOW-10-round7-82pct-to-90pct-floor-reached-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/coverage-90/quackverse-coverage-90-SOW-10-round7-90pct-floor-reached-two-new-bugs-ruling-requested.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/lint-mypy-backlog/quackverse-lint-mypy-backlog-SOW-64-round27-1b-superseded-by-round28-drive-confirmed-n63-collision-corrected.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/quackverse/sow/lint-mypy-backlog/quackverse-lint-mypy-backlog-SOW-64-round28-pandoc-tools-misc-cluster-shipped-190-to-147-plus-one-bug-found.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/sovereign-agent/sow/unit-7-workspaces/unit-7-workspaces-SOW-03-changes-requested-two-p1-findings.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/sovereign-agent/sow/unit-7-workspaces/unit-7-workspaces-SOW-03-four-p1-review-findings-fixed.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/runtime-canary1/UNFILED-MASTER-HANDOVER-ORIGINAL-BYTES-2026-09-05.md: WARN [n-collision-premigration] number reused across flat legacy stream namespaces
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-16/R-31-amendment-2-as-received.md: ERROR [ruling-collision] org ruling number has multiple live claimants
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-17/R-33-as-pasted.md: ERROR [ruling-collision] org ruling number has multiple live claimants
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-19/R-31-amendment-3-as-received.md: ERROR [ruling-collision] org ruling number has multiple live claimants
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-20/R-30-amendment-3-as-received.md: ERROR [ruling-collision] org ruling number has multiple live claimants
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-21/R-31-amendment-5-as-received.md: ERROR [ruling-collision] org ruling number has multiple live claimants
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-26/R-34-as-received.md: ERROR [ruling-collision] org ruling number has multiple live claimants
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/recon/runtime-outcome-decision-and-lifecycle-fix-20260910-v1/reviewed-authorization-sow33.md: WARN [n-gap] project number sequence has 27 gaps
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/review-packets/issue-602-continuous-operations-v2/sow-requirements-and-status-v1.md: WARN [n-collision-premigration] number reused across flat legacy stream namespaces
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/cold-start/ZERO-EMPLOYEE-COLD-START-SOW-01-ist-aufnahme.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/emdash-hard-byte-recon/projects/zero-employee/sow/cold-start/ZERO-EMPLOYEE-COLD-START-SOW-01-ist-aufnahme-full.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/meeting-to-department-dogfood/meeting-to-department-dogfood-SOW-02-meet-g0-receipt-and-implementation.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+/woodpecker/src/github.com/rodriveracom/org-zeroemployeeorg/projects/zero-employee/sow/meeting-to-department-dogfood/meeting-to-department-dogfood-SOW-02-zeo-runtime-meeting-kernel-remote.md: WARN [n-collision-reconciled] multiple live SOW files claim the same stream n: and rev:
+make: *** [Makefile:82: verify-identity] Error 1
