@@ -503,3 +503,22 @@ Rod wrote in the session that the PR is approved. GitHub shows **no review on #5
 **The r2 §4 item 3 token readback was taken by the stream itself, without `gh auth`,** from response headers: `X-Oauth-Scopes: gist, read:org, repo`. That fails r2's fine-grained condition. The condition as written can't be met, because the stream needs repos under two owners. Options A (two per-owner fine-grained tokens), B (an accepted exception) and C (moving repos) went to the elders: [issuecomment-5804915906](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5804915906).
 
 **Resting:** `READY-FOR-PLAN-PR6`. The runbook is for Rod; the token question is for the elders. Neither blocks plan PR 6.
+
+
+## 21. Runbook 1 failed at block 1 on paste; runbook 2 removes pasting (2026-09-24)
+
+**What happened** ([issuecomment-5804998435](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5804998435)):
+- Block 0 completed (`/Users/Shared/zeo-prep/pomar-op0-preflight-20260924T000252Z.log`).
+- Block 1 failed twice with `syntax error near unexpected token 'fi'` at line 17. In Rod's paste, the curl line reads `…installer-signed.pkg\; then`: a backslash that is not in the runbook.
+- **Cause:** Rod's interactive zsh has `url-quote-magic`, which backslash-escapes special characters following a URL as they are pasted, heredoc lines included.
+- **Nothing was changed.** Bash rejects the file at parse time, before executing it; the two op1 logs contain only the start line.
+- **This was the runbook's defect.** `bash -n` on the source could not catch a mangling that happens in the operator's line editor.
+
+**Fix, runbook 2** ([issuecomment-5805017063](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5805017063)):
+- **The scripts are placed by the stream.** The stream copies the same scripts, unchanged, into `/Users/Shared/pomar-ops/` (dir 755, files 644, owned by `rodbot`).
+- **One short line per block.** Each block is `cd /Users/Shared/pomar-ops && echo "<sha256>  <script>" | shasum -a 256 -c - && bash <script>`. It contains no URL, so zsh has nothing to escape. It runs only if the file matches the hash printed in the issue. That also guards against the file changing between review and run, since the stream owns the directory.
+- **Tested both ways** as `rodbot`: a matching hash prints `OK`, and a wrong hash prints `FAILED` and does not run.
+- **The iMac-side lines 7b–7e and the 7g relaunch** are unchanged, because they contain no URL followed by escapable characters.
+- **Evidence:** `pomar-ops/` (the placed scripts) and `pomar-ops.sha256`.
+
+**Rule going forward, for the stream's own runbooks:** never ask the operator to paste a script body. Place it, and hand over a one-line hash-check-and-run. Keep URLs out of anything he pastes.
