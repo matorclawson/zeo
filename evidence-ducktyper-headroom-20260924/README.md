@@ -76,3 +76,35 @@ That is a template and authoring change, not a solver one, so it is a finding fo
 - At the floor, **a dialogue panel's region needs ≈ 193–270 px per line.** That is one 57 px line with its outline budget and the tail gap; multi-line balloons need more.
 - **A two-line exchange needs ≈ 430–500 px of region above the heads.** That is about half a 992 px single panel, or all of a 493 px split panel.
 - This supports H2's expectation of **1–2 dialogue panels per slide**, with multi-speaker exchanges needing a full-height panel.
+
+## H2 feasibility: where the ground plane lets a head sit (2026-09-24)
+
+`measure-lanes.test.ts` computes head top, head-box height and feet for Profrod, Quackster and Mator (`default`), at every lane × size, with x = centre, using the real anchors and `content/staging/ground-plane.yaml` (`DEFAULT_GROUND_PLANE`).
+
+**Profrod, 1080×992 panel** (Mator follows the same head tops, with a larger head box):
+
+| Lane | Size | Head top | Head box (delivered) | Head box at 0.268× | Feet |
+|---|---|---|---|---|---|
+| near | lg | 93 | 201 | 53.8 | 843 |
+| near | md | 228 | 164 | 44.1 | 843 |
+| near | sm | 363 | 128 | 34.4 | 843 |
+| mid | lg | 224 | 120 | 32.3 | 675 |
+| mid | md | 306 | 99 | 26.4 | 675 |
+| mid | sm | **387** | 77 | 20.6 | 675 |
+| far | lg | 283 | 70 | 18.8 | 546 |
+| far | md | 330 | 58 | 15.4 | 546 |
+| far | sm | 378 | 45 | **12.0** (below the 14.3 floor) | 546 |
+
+**In a split panel (1080×493), the lowest head top is ≈ 192**, at 39% of the height (mid/sm, or far/sm).
+
+## Finding
+
+- **The ground plane caps how low a head can sit at about 39% of the panel height**, because feet stand on the plane (at most 843 of 992).
+- **A farther lane does not lower the head.** It raises the feet toward the horizon and shrinks the face.
+- So **H2's repair ladder cannot create the region C1 needs.**
+  - At the R1 floor, the multi-line seeds need heads at y ≥ 562–1048 (992 panel) or ≥ 562 (493 panel). Single-line split panels need ≥ 328.
+  - The deepest reachable head top is about 387 (992 panel) or 192 (493 panel).
+
+What would work is a **framing rule**: characters may be cropped by the panel's bottom edge (a waist-up medium shot), so a head can sit below the computed region with the body running out of frame. That is the standard comic answer. It is a staging/template decision (`ground-plane.yaml` and the templates), and it interacts with D5 (the protected face region must stay visible, the body need not). It is for the elders to rule.
+
+Without it, most dialogue panels at the R1 floor go to C3. Even single-line panels do: 18 of 24 have no headroom.
