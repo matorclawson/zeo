@@ -43,6 +43,10 @@ ledger:
     state: FINDING
     commit: zero-employee@c5f539ee
     check: "R-31d lists a notification for a repo whose required CI context has no live agent that accepts it. Since 12:28Z the org worker admits nothing: ci/zeo/runtime (zero-employee #152, #153, #154, #155) and ci/zeo/org (org #737, pipeline 61, pending since 13:00Z, reported by ZEO-LEDGER) wait, and no notification was written. The runtime owes it: the controller and the org-repo server can see their dispatched pipelines stay pending with no worker ENABLED"
+  - claim: woodpecker-clone-credential-lost
+    state: FINDING
+    commit: zero-employee@05bb71f5
+    check: "read-only through the org worker client: pipelines 149 (main 05bb71f5) and 150 (#157 38d937d7) failed in the git step at 19:30:01Z: fatal: could not read Username for https://github.com (Woodpecker gave the clone no credential); pipelines 141 and 142 cloned and passed until 19:17Z; DuckTyper unaffected. The controller holds both candidates BLOCKED ci.server_leaf_invalid. A lost forge credential is the operator's (R-31e item 2), and R-31d lists a credentials hold as a notification: none was written. Fix owed: the controller should classify a clone that fails for credentials as a credentials hold and notify"
   - claim: service-recovery-test-flake
     state: FINDING
     commit: zero-employee@8cbc9bc3
