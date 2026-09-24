@@ -1,0 +1,52 @@
+Note: switching to 'd043c8c6b2d82f3aa08e80e38385839a1bfc89d5'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "d043c8c6b2d82f3aa08e80e38385839a1bfc89d5"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'test $(id -u) -ne 0 && HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod go test -count=1 ./internal/repositorycheck ./internal/mcp ./cmd/zeo-app-support ./internal/guestcleanup ./internal/relay ./internal/tooling ./internal/sessiontools ./internal/corpus ./internal/corpusmutation'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L10:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L11:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L12:5s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	0.002s
+[verification:L13:6s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	0.003s
+[verification:L14:7s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	0.004s
+[verification:L15:7s] --- FAIL: TestRetirementPreservesMarkerAndRefusesOccupiedJob (0.00s)
+[verification:L16:7s]     retire_test.go:52: retirement directory is not owned and regular
+[verification:L17:7s] FAIL
+[verification:L18:7s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	0.002s
+[verification:L19:7s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	0.267s
+[verification:L20:10s] ?   	github.com/zeroemployeeorg/zero-employee/internal/tooling	[no test files]
+[verification:L21:10s] # github.com/zeroemployeeorg/zero-employee/internal/corpus
+[verification:L22:10s] internal/corpus/frontmatter.go:206:11: cannot use 1st function result (value of type int) as string value in multiple assignment
+[verification:L23:10s] internal/corpus/frontmatter.go:207:10: cannot use n (variable of type string) as int value in return statement
+[verification:L24:11s] --- FAIL: TestSessionRequiresRealBranchExclusiveScopesAndWorktree (0.02s)
+[verification:L25:11s]     session_test.go:114: overlap accepted
+[verification:L26:11s] FAIL
+[verification:L27:11s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	0.526s
+[verification:L28:11s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/corpus [build failed]
+[verification:L29:11s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation [build failed]
+[verification:L30:11s] FAIL
+uuid=01M28Z3FSM92TP04KSAEWB2WRS: exit code 1
+
+{"level":"fatal","error":"uuid=01M28Z3FSM92TP04KSAEWB2WRS: exit code 1","time":"2026-09-11T20:29:06+01:00","message":"error running cli"}

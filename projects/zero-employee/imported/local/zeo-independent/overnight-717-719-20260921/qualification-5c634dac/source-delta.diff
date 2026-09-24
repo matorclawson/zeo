@@ -1,0 +1,564 @@
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 633493d3..64c8c3b3 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -300,7 +300,7 @@ func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op S
+ 			return AppendReceipt{}, ErrOperationConflict
+ 		}
+ 		record, e := ReadRecord(s.root, scope, intent.Record.RelativePath, intent.Record.Document)
+-		if e != nil || !reflect.DeepEqual(record, intent.Record) || record.Envelope.RequestDigest != want || record.Envelope.OperationID != op.ID || record.Envelope.Seat != seat || record.Envelope.Kind != op.Kind {
++		if e != nil || record.Envelope.Transaction != nil || !reflect.DeepEqual(record, intent.Record) || record.Envelope.RequestDigest != want || record.Envelope.OperationID != op.ID || record.Envelope.Seat != seat || record.Envelope.Kind != op.Kind {
+ 			return AppendReceipt{}, ErrStore
+ 		}
+ 		previous, duplicate, e := s.scanLane(ctx, intent.OldHead, scope, op.ID)
+@@ -354,7 +354,7 @@ func (s *GitStore) appendSOW(ctx context.Context, scope Scope, seat string, op S
+ 			return AppendReceipt{}, err
+ 		}
+ 		if existing != nil {
+-			if existing.Envelope.RequestDigest != want || existing.Envelope.Seat != seat || existing.Envelope.Kind != op.Kind {
++			if existing.Envelope.Transaction != nil || existing.Envelope.RequestDigest != want || existing.Envelope.Seat != seat || existing.Envelope.Kind != op.Kind {
+ 				return AppendReceipt{}, ErrOperationConflict
+ 			}
+ 			// A fresh clone has no private intent to validate. Resolve the
+@@ -501,6 +501,11 @@ func (s *GitStore) withLaneIndexRaw(ctx context.Context, head string, scope Scop
+ 		if err != nil || record.Envelope.RequestDigest == "" || record.Envelope.Sequence > math.MaxInt64 {
+ 			return ErrRecord
+ 		}
++		// Batch history requires complete membership validation and ruling-tree
++		// discovery. Until installed, refuse rather than expose a lone closure.
++		if record.Envelope.Transaction != nil {
++			return ErrRecord
++		}
+ 		fm, _, err := corpus.ParseFrontmatter(data)
+ 		if err != nil {
+ 			return ErrRecord
+diff --git a/internal/workledger/record.go b/internal/workledger/record.go
+index 540c672a..21b1a9c5 100644
+--- a/internal/workledger/record.go
++++ b/internal/workledger/record.go
+@@ -48,17 +48,18 @@ type Scope struct {
+ // SourceDigest binds the SOW document with this envelope removed. The record's
+ // own digest is computed over all bytes, so it is not embedded recursively.
+ type Envelope struct {
+-	Schema        string    `json:"schema"`
+-	Scope         Scope     `json:"scope"`
+-	Kind          string    `json:"kind"`
+-	Sequence      uint64    `json:"sequence"`
+-	Previous      string    `json:"previous"`
+-	SOWPrevious   string    `json:"sow_previous,omitempty"`
+-	OperationID   string    `json:"operation_id"`
+-	Seat          string    `json:"seat"`
+-	RecordedAt    time.Time `json:"recorded_at"`
+-	SourceDigest  string    `json:"source_digest"`
+-	RequestDigest string    `json:"request_digest,omitempty"`
++	Schema        string           `json:"schema"`
++	Scope         Scope            `json:"scope"`
++	Kind          string           `json:"kind"`
++	Sequence      uint64           `json:"sequence"`
++	Previous      string           `json:"previous"`
++	SOWPrevious   string           `json:"sow_previous,omitempty"`
++	OperationID   string           `json:"operation_id"`
++	Seat          string           `json:"seat"`
++	RecordedAt    time.Time        `json:"recorded_at"`
++	SourceDigest  string           `json:"source_digest"`
++	RequestDigest string           `json:"request_digest,omitempty"`
++	Transaction   *TransactionPart `json:"transaction,omitempty"`
+ }
+ 
+ type Record struct {
+@@ -98,6 +99,9 @@ func (e Envelope) validate() error {
+ }
+ 
+ func (e Envelope) validateIdentity() error {
++	if validateTransactionPart(e) != nil {
++		return ErrRecord
++	}
+ 	if e.SOWPrevious != "" && (!hash.MatchString(e.SOWPrevious) || e.Sequence < 2 || e.Kind == "message") {
+ 		return ErrRecord
+ 	}
+diff --git a/internal/workledger/record_reader.go b/internal/workledger/record_reader.go
+index 13961eff..3f7c0b48 100644
+--- a/internal/workledger/record_reader.go
++++ b/internal/workledger/record_reader.go
+@@ -26,6 +26,8 @@ func ReadRecord(root string, scope Scope, path string, data []byte) (Record, err
+ 		return Record{}, ErrRecord
+ 	}
+ 	switch envelope.Kind {
++	case "ruling":
++		return ReadRulingRecord(root, scope, path, data)
+ 	case "message":
+ 		return ReadMessageRecord(root, scope, path, data)
+ 	case "charter", "transition", "claim", "bind", "finding", "closeout", "ruling-request":
+@@ -50,5 +52,5 @@ func VerifyRecordLink(root string, scope Scope, previous, current Record) error
+ 	if p.Envelope.Sequence == ^uint64(0) || c.Envelope.Sequence != p.Envelope.Sequence+1 || c.Envelope.Previous != p.Digest || c.Envelope.RecordedAt.Before(p.Envelope.RecordedAt) || c.Envelope.OperationID == p.Envelope.OperationID {
+ 		return ErrRecord
+ 	}
+-	return nil
++	return verifyTransactionLink(p.Envelope, c.Envelope)
+ }
+diff --git a/internal/workledger/ruling_record.go b/internal/workledger/ruling_record.go
+new file mode 100644
+index 00000000..21b68504
+--- /dev/null
++++ b/internal/workledger/ruling_record.go
+@@ -0,0 +1,135 @@
++package workledger
++
++import (
++	"bytes"
++	"encoding/json"
++	"fmt"
++	"path/filepath"
++	"reflect"
++	"slices"
++	"strconv"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++type RulingTarget struct {
++	Request    RecordReference `json:"request"`
++	QuestionID string          `json:"question_id"`
++}
++
++type RulingContent struct {
++	Number int
++	Title  string
++	Target RulingTarget
++	Body   []byte
++}
++
++func (target RulingTarget) validate(scope Scope) bool {
++	return target.Request.Scope.Validate() == nil && reflect.DeepEqual(scope, target.Request.Scope) && hash.MatchString(target.Request.Digest) && questionID.MatchString(target.QuestionID)
++}
++
++func rulingRecordPath(number int, d string) string {
++	return fmt.Sprintf("ruling/RULING-%03d-work-ledger-%s.md", number, strings.TrimPrefix(d, "sha256:"))
++}
++
++// BuildRulingRecord is a pure codec for an Architect answer. It does not allocate
++// a ruling number, prove request existence or authorize publication. The writer
++// must commit this answer and its linked SOW closure as one durable transaction.
++func BuildRulingRecord(root string, e Envelope, content RulingContent) (Record, error) {
++	if !filepath.IsAbs(root) || e.Kind != "ruling" || e.Seat != "architect" || e.Sequence < 2 || e.SOWPrevious != "" || e.SourceDigest != "" || content.Number < 200 || content.Number > 999 || !commandText(content.Title, 256) || !content.Target.validate(e.Scope) || len(content.Body) == 0 || len(content.Body) > MaxCommandBytes || bytes.ContainsRune(content.Body, 0) {
++		return Record{}, ErrRecord
++	}
++	e.Scope.Issues = slices.Clone(e.Scope.Issues)
++	raw, err := json.Marshal(content.Target)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	target, _, err := corpus.ParseFrontmatter(append(append([]byte("---\n"), raw...), []byte("\n---\n")...))
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	requester := fmt.Sprintf("%s#%d", e.Scope.Stream, e.Scope.Number)
++	day := e.RecordedAt.UTC().Format("2006-01-02")
++	fields := map[string]any{"genre": "ruling", "ruling": fmt.Sprintf("%03d", content.Number), "title": content.Title, "authority": "architect", "scope": "org", "status": "ACTIVE", "landing_commit": "self", "binds": []string{}, "requested_by": requester, "resolves": []string{requester + "#" + content.Target.QuestionID}, "created": day, "updated": day, "work_ledger_ruling": target}
++	source, err := corpus.RenderFrontmatter(fields, content.Body)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	e.SourceDigest = digest(source)
++	if e.validateIdentity() != nil {
++		return Record{}, ErrRecord
++	}
++	raw, err = json.Marshal(e)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	envelope, _, err := corpus.ParseFrontmatter(append(append([]byte("---\n"), raw...), []byte("\n---\n")...))
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	fields[envelopeField] = envelope
++	data, err := corpus.RenderFrontmatter(fields, content.Body)
++	if err != nil || len(data) > MaxRecordBytes {
++		return Record{}, ErrRecord
++	}
++	return ReadRulingRecord(root, e.Scope, rulingRecordPath(content.Number, digest(data)), data)
++}
++
++func ReadRulingRecord(root string, scope Scope, path string, data []byte) (Record, error) {
++	if !filepath.IsAbs(root) || scope.Validate() != nil || len(data) == 0 || len(data) > MaxRecordBytes || !filepath.IsLocal(path) || filepath.ToSlash(filepath.Clean(path)) != path {
++		return Record{}, ErrRecord
++	}
++	fields, body, err := corpus.ParseFrontmatter(data)
++	if err != nil || !unambiguousFields(fields) || len(body) == 0 || len(body) > MaxCommandBytes || bytes.ContainsRune(body, 0) {
++		return Record{}, ErrRecord
++	}
++	var document struct {
++		Genre         string       `json:"genre"`
++		Number        string       `json:"ruling"`
++		Title         string       `json:"title"`
++		Authority     string       `json:"authority"`
++		Scope         string       `json:"scope"`
++		Status        string       `json:"status"`
++		LandingCommit string       `json:"landing_commit"`
++		Binds         []string     `json:"binds"`
++		RequestedBy   string       `json:"requested_by"`
++		Resolves      []string     `json:"resolves"`
++		Created       string       `json:"created"`
++		Updated       string       `json:"updated"`
++		Target        RulingTarget `json:"work_ledger_ruling"`
++		Envelope      Envelope     `json:"work_ledger_record"`
++	}
++	raw, err := json.Marshal(fields)
++	if err != nil || authorityjson.Decode(raw, &document) != nil {
++		return Record{}, ErrRecord
++	}
++	e := document.Envelope
++	if e.validateIdentity() != nil || e.Kind != "ruling" || e.Seat != "architect" || e.Sequence < 2 || e.SOWPrevious != "" || !reflect.DeepEqual(e.Scope, scope) || !document.Target.validate(scope) {
++		return Record{}, ErrScope
++	}
++	number, err := strconv.Atoi(document.Number)
++	if err != nil || number < 200 || number > 999 || document.Number != fmt.Sprintf("%03d", number) || !commandText(document.Title, 256) {
++		return Record{}, ErrRecord
++	}
++	requester := fmt.Sprintf("%s#%d", scope.Stream, scope.Number)
++	day := e.RecordedAt.UTC().Format("2006-01-02")
++	if document.Genre != "ruling" || document.Authority != "architect" || document.Scope != "org" || document.Status != "ACTIVE" || document.LandingCommit != "self" || document.Binds == nil || len(document.Binds) != 0 || document.RequestedBy != requester || len(document.Resolves) != 1 || document.Resolves[0] != requester+"#"+document.Target.QuestionID || document.Created != day || document.Updated != day {
++		return Record{}, ErrRecord
++	}
++	d := digest(data)
++	if path != rulingRecordPath(number, d) {
++		return Record{}, ErrRecord
++	}
++	canonical, err := corpus.RenderFrontmatter(fields, body)
++	if err != nil || !bytes.Equal(canonical, data) {
++		return Record{}, ErrRecord
++	}
++	delete(fields, envelopeField)
++	source, err := corpus.RenderFrontmatter(fields, body)
++	if err != nil || digest(source) != e.SourceDigest {
++		return Record{}, ErrRecord
++	}
++	return Record{Envelope: e, Digest: d, RelativePath: path, Document: bytes.Clone(data)}, nil
++}
+diff --git a/internal/workledger/ruling_record_test.go b/internal/workledger/ruling_record_test.go
+new file mode 100644
+index 00000000..1ac4d194
+--- /dev/null
++++ b/internal/workledger/ruling_record_test.go
+@@ -0,0 +1,126 @@
++package workledger
++
++import (
++	"bytes"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func rulingRecordFixture(t *testing.T) (string, Envelope, RulingContent) {
++	t.Helper()
++	root, grant, request, current := rulingClosureFixture(t)
++	e := current.Envelope
++	e.Kind, e.Seat, e.Sequence, e.Previous, e.OperationID = "ruling", "architect", current.Envelope.Sequence+1, current.Digest, "answer-capacity"
++	e.SourceDigest, e.SOWPrevious = "", ""
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	content := RulingContent{Number: 202, Title: "Retain the admitted capacity", Target: RulingTarget{Request: RecordReference{Scope: request.Envelope.Scope, Digest: request.Digest}, QuestionID: grant.QuestionID}, Body: []byte("# Answer\r\n\r\nKeep the reviewed capacity. This records a decision, not execution.\r\n")}
++	return root, e, content
++}
++
++func TestRulingRecordOfflineIdentityAndCorpusShape(t *testing.T) {
++	root, e, content := rulingRecordFixture(t)
++	before := bytes.Clone(content.Body)
++	record, err := BuildRulingRecord(root, e, content)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !bytes.Equal(content.Body, before) || e.SourceDigest != "" {
++		t.Fatal("builder changed input")
++	}
++	fields, body, err := corpus.ParseFrontmatter(record.Document)
++	if err != nil || !bytes.Equal(body, before) || fields["genre"] != "ruling" || fields["ruling"] != "202" || fields["authority"] != "architect" || fields["requested_by"] != "work-ledger#1" {
++		t.Fatal("lost body or corpus identity", err, fields)
++	}
++	if !reflect.DeepEqual(fields["resolves"], []any{"work-ledger#1#capacity"}) {
++		t.Fatal("lost question relationship")
++	}
++	report := corpus.LintBytes(filepath.Join(root, record.RelativePath), record.Document, corpus.Options{Root: root, CurrentRev: 17, CommitMode: true})
++	if report.Status != "PASS" || report.Genre != "ruling" {
++		t.Fatal("existing corpus rejected ruling", report)
++	}
++	offline, err := ReadRecord(t.TempDir(), e.Scope, record.RelativePath, record.Document)
++	if err != nil || !reflect.DeepEqual(offline, record) {
++		t.Fatal("offline ruling changed", err)
++	}
++	if _, err := ReadSOWRecord(root, e.Scope, record.RelativePath, record.Document); err == nil {
++		t.Fatal("ruling became SOW revision")
++	}
++	content.Body[0] = 'x'
++	e.Scope.Issues[0] = 1
++	if record.Document[0] != '-' || record.Envelope.Scope.Issues[0] != 717 {
++		t.Fatal("record aliases input")
++	}
++}
++
++func TestRulingRecordRefusesAlteredAuthorityAndRelationships(t *testing.T) {
++	for _, mode := range []string{"seat", "source", "scope", "number", "question", "empty", "sow-lineage", "first"} {
++		t.Run(mode, func(t *testing.T) {
++			root, e, content := rulingRecordFixture(t)
++			switch mode {
++			case "seat":
++				e.Seat = "master"
++			case "source":
++				e.SourceDigest = "sha256:" + strings.Repeat("a", 64)
++			case "scope":
++				content.Target.Request.Scope.Project = "other"
++			case "number":
++				content.Number = 1000
++			case "question":
++				content.Target.QuestionID = "bad#question"
++			case "empty":
++				content.Body = nil
++			case "sow-lineage":
++				e.SOWPrevious = e.Previous
++			case "first":
++				e.Sequence = 1
++				e.Previous = ""
++			}
++			if _, err := BuildRulingRecord(root, e, content); err == nil {
++				t.Fatal("invalid ruling accepted")
++			}
++		})
++	}
++	for _, mode := range []string{"authority", "requested_by", "resolves", "unknown", "target", "body", "path"} {
++		t.Run("read-"+mode, func(t *testing.T) {
++			root, e, content := rulingRecordFixture(t)
++			record, err := BuildRulingRecord(root, e, content)
++			if err != nil {
++				t.Fatal(err)
++			}
++			fields, body, err := corpus.ParseFrontmatter(record.Document)
++			if err != nil {
++				t.Fatal(err)
++			}
++			switch mode {
++			case "authority":
++				fields["authority"] = "operator"
++			case "requested_by":
++				fields["requested_by"] = "other#1"
++			case "resolves":
++				fields["resolves"] = []string{"work-ledger#1#other"}
++			case "unknown":
++				fields["caller_authority"] = true
++			case "target":
++				fields["work_ledger_ruling"].(map[string]any)["question_id"] = "other"
++			case "body":
++				body = append(body, 'x')
++			}
++			data, err := corpus.RenderFrontmatter(fields, body)
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := rulingRecordPath(content.Number, digest(data))
++			if mode == "path" {
++				path = "elsewhere/" + filepath.Base(path)
++			}
++			if _, err := ReadRulingRecord(root, e.Scope, path, data); err == nil {
++				t.Fatal("altered ruling accepted")
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/transaction_identity.go b/internal/workledger/transaction_identity.go
+new file mode 100644
+index 00000000..c054f9d8
+--- /dev/null
++++ b/internal/workledger/transaction_identity.go
+@@ -0,0 +1,62 @@
++package workledger
++
++import (
++	"encoding/json"
++	"reflect"
++	"strings"
++)
++
++// TransactionPart binds one record to a fixed two-record ruling transaction.
++// Per-part operation identities preserve the single-record uniqueness invariant;
++// the parent operation can be acknowledged only by a complete batch receipt.
++type TransactionPart struct {
++	Schema      string `json:"schema"`
++	OperationID string `json:"operation_id"`
++	Ordinal     int    `json:"ordinal"`
++	Count       int    `json:"count"`
++}
++
++func transactionRecordOperation(scope Scope, parent, request string, ordinal int) string {
++	data, _ := json.Marshal(struct {
++		Domain    string
++		Scope     Scope
++		Operation string
++		Request   string
++		Ordinal   int
++	}{"zeo.work-ledger-transaction-record/v1", scope, parent, request, ordinal})
++	return "part:" + strings.TrimPrefix(digest(data), "sha256:")
++}
++
++func validateTransactionPart(e Envelope) error {
++	p := e.Transaction
++	if p == nil {
++		return nil
++	}
++	if p.Schema != "zeo.work-ledger-transaction-part/v1" || !opaque.MatchString(p.OperationID) || p.Count != 2 || p.Ordinal < 1 || p.Ordinal > 2 || !hash.MatchString(e.RequestDigest) || e.Seat != "architect" || e.Sequence < uint64(p.Ordinal+1) || e.OperationID != transactionRecordOperation(e.Scope, p.OperationID, e.RequestDigest, p.Ordinal) {
++		return ErrRecord
++	}
++	if (p.Ordinal == 1 && e.Kind != "ruling") || (p.Ordinal == 2 && e.Kind != "transition") {
++		return ErrRecord
++	}
++	return nil
++}
++
++func verifyTransactionLink(previous, current Envelope) error {
++	p, c := previous.Transaction, current.Transaction
++	if p != nil && p.Ordinal == 1 {
++		if c == nil || c.Ordinal != 2 || c.Schema != p.Schema || c.Count != p.Count || c.OperationID != p.OperationID || previous.RequestDigest != current.RequestDigest || previous.Seat != current.Seat || !previous.RecordedAt.Equal(current.RecordedAt) || !reflect.DeepEqual(previous.Scope, current.Scope) {
++			return ErrRecord
++		}
++	} else if c != nil && c.Ordinal == 2 {
++		return ErrRecord
++	}
++	return nil
++}
++
++func copyTransaction(p *TransactionPart) *TransactionPart {
++	if p == nil {
++		return nil
++	}
++	copy := *p
++	return &copy
++}
+diff --git a/internal/workledger/transaction_identity_test.go b/internal/workledger/transaction_identity_test.go
+new file mode 100644
+index 00000000..c0e7d0bf
+--- /dev/null
++++ b/internal/workledger/transaction_identity_test.go
+@@ -0,0 +1,119 @@
++package workledger
++
++import (
++	"encoding/json"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func TestRulingTransactionMembersBindCompleteOrderedPair(t *testing.T) {
++	root, grant, request, current := rulingClosureFixture(t)
++	e := current.Envelope
++	e.Kind, e.Seat, e.Sequence, e.Previous = "ruling", "architect", current.Envelope.Sequence+1, current.Digest
++	e.SourceDigest, e.SOWPrevious = "", ""
++	e.RequestDigest = digest([]byte("exact canonical answer request"))
++	e.RecordedAt = e.RecordedAt.Add(time.Second)
++	e.Transaction = &TransactionPart{Schema: "zeo.work-ledger-transaction-part/v1", OperationID: "answer-one", Ordinal: 1, Count: 2}
++	e.OperationID = transactionRecordOperation(e.Scope, e.Transaction.OperationID, e.RequestDigest, 1)
++	answer, err := BuildRulingRecord(root, e, RulingContent{Number: 202, Title: "Capacity decision", Target: RulingTarget{Request: grant.Request, QuestionID: grant.QuestionID}, Body: []byte("Retain admitted capacity.\n")})
++	if err != nil {
++		t.Fatal(err)
++	}
++	source, err := prepareRulingClosure(root, grant, request, current, 202)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fields, body, err := corpus.ParseFrontmatter(source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fields["rev"] = 4
++	fields["supersedes"] = current.Digest
++	source, err = corpus.RenderFrontmatter(fields, body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	e.Transaction = copyTransaction(e.Transaction)
++	e.Transaction.Ordinal = 2
++	e.Kind, e.Sequence, e.Previous, e.SOWPrevious = "transition", answer.Envelope.Sequence+1, answer.Digest, current.Digest
++	e.OperationID = transactionRecordOperation(e.Scope, e.Transaction.OperationID, e.RequestDigest, 2)
++	closure, err := BuildSOWRecord(root, e, source)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if answer.Envelope.OperationID == closure.Envelope.OperationID || VerifyRecordLink(root, e.Scope, current, answer) != nil || VerifyRecordLink(root, e.Scope, answer, closure) != nil {
++		t.Fatal("valid pair refused or operation IDs collide")
++	}
++	for _, mode := range []string{"missing-first", "missing-second", "parent", "request", "time", "scope"} {
++		t.Run(mode, func(t *testing.T) {
++			p, c := answer.Envelope, closure.Envelope
++			p.Transaction = copyTransaction(p.Transaction)
++			c.Transaction = copyTransaction(c.Transaction)
++			switch mode {
++			case "missing-first":
++				p.Transaction = nil
++			case "missing-second":
++				c.Transaction = nil
++			case "parent":
++				c.Transaction.OperationID = "another-answer"
++			case "request":
++				c.RequestDigest = digest([]byte("changed"))
++			case "time":
++				c.RecordedAt = c.RecordedAt.Add(time.Nanosecond)
++			case "scope":
++				c.Scope.Project = "other"
++			}
++			if verifyTransactionLink(p, c) == nil {
++				t.Fatal("incomplete or changed transaction linked")
++			}
++		})
++	}
++}
++
++func TestTransactionIdentityRefusesMalformedPartsAndPreservesLegacyEnvelope(t *testing.T) {
++	_, e, _ := fixture(t)
++	data, err := json.Marshal(e)
++	if err != nil || strings.Contains(string(data), "transaction") {
++		t.Fatal("legacy envelope bytes extended", err)
++	}
++	e.Kind, e.Seat, e.Sequence, e.Previous = "ruling", "architect", 2, "sha256:"+strings.Repeat("a", 64)
++	e.SourceDigest = digest([]byte("source"))
++	e.RequestDigest = digest([]byte("request"))
++	e.Transaction = &TransactionPart{Schema: "zeo.work-ledger-transaction-part/v1", OperationID: "answer", Ordinal: 1, Count: 2}
++	e.OperationID = transactionRecordOperation(e.Scope, "answer", e.RequestDigest, 1)
++	if e.validateIdentity() != nil {
++		t.Fatal("valid transaction member refused")
++	}
++	for _, mode := range []string{"schema", "count", "ordinal", "kind", "seat", "operation", "request"} {
++		candidate := e
++		candidate.Transaction = copyTransaction(e.Transaction)
++		switch mode {
++		case "schema":
++			candidate.Transaction.Schema = "future"
++		case "count":
++			candidate.Transaction.Count = 1
++		case "ordinal":
++			candidate.Transaction.Ordinal = 3
++		case "kind":
++			candidate.Kind = "message"
++		case "seat":
++			candidate.Seat = "master"
++		case "operation":
++			candidate.OperationID = "caller-selected"
++		case "request":
++			candidate.RequestDigest = ""
++		}
++		if candidate.validateIdentity() == nil {
++			t.Fatal("invalid part accepted", mode)
++		}
++	}
++	decoded := Envelope{}
++	data, err = json.Marshal(e)
++	if err != nil || json.Unmarshal(data, &decoded) != nil || !reflect.DeepEqual(e, decoded) {
++		t.Fatal("part did not survive serialization", err)
++	}
++}

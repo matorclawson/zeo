@@ -1,0 +1,61 @@
++ test "$(git rev-parse HEAD)" = "$CI_COMMIT_SHA"
++ test ! -e /var/run/docker.sock
++ test ! -e /Users
++ test -z ""
++ chown -R 65534:65534 .
++ su -s /bin/bash nobody -c 'set -euo pipefail; test "$(id -u)" -ne 0; export HOME=/opt/zeo-home GOCACHE=/opt/zeo-home/cache GOMODCACHE=/opt/zeo-home/mod; export GOTOOLCHAIN=local GOMAXPROCS=2 GOFLAGS=-p=2; if test "$CI_COMMIT_REF" = refs/heads/main; then
+  RELEASE_BASE=$(git rev-parse HEAD^1);
+elif test "$CI_PIPELINE_EVENT" = manual; then
+  RELEASE_BASE=$(git rev-parse --verify "$ZEO_GOVERNANCE_BASE^{commit}");
+else
+  RELEASE_BASE=$(git rev-parse refs/remotes/origin/main);
+fi; export RELEASE_BASE; printf "ZEO_GOVERNANCE_RANGE %s %s
+" "$RELEASE_BASE" "$CI_COMMIT_SHA"; make verify; printf "make verify GREEN: every configured Go corpus gate passed
+"'
+ZEO_GOVERNANCE_RANGE aa59e0440963e09e66784baf53d285c1fe13b36d 6f26535b63460b25665f5b4ea17f1dcd72e05b35
+project registry valid
+  zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+  zeo-app: PLANNED (verify-app)
+[34mRunning Go Unit 1 gate...(B[m
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	37.057s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.012s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.008s
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.015s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.064s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.018s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.021s
+?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.226s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.328s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.255s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.573s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.225s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.036s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	11.585s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/boundedtool	5.830s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.007s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.010s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.733s
+?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	47.312s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	4.776s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.019s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.067s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.108s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.063s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.529s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.276s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/custodianrecovery	15.284s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.967s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.027s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.015s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.014s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	2.947s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.048s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.099s
+ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.005s

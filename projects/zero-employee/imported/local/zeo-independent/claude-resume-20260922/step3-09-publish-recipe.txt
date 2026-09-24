@@ -1,0 +1,48 @@
+== docs mentioning zeo publish / pre-push
+docs/evidence/unit2c-evidence-pack.md
+docs/migration/go-only-installed-consumer-cutover-20260911-v1.md
+docs/migration/go-only-resolved-disposition-20260911-v1.json
+docs/migration/go-only-cutover-readiness-20260912-v1.md
+docs/migration/org-governance-host-admission-review-20260912-v3.md
+docs/migration/org-governance-host-admission-review-20260912-v1.md
+docs/migration/go-only-installed-consumer-preimages-20260912-v1.md
+docs/migration/org-governance-host-admission-review-20260912-v4.md
+docs/migration/go-only-source-inventory-20260911.md
+docs/migration/go-only-review-branch-publisher-route-20260911-v1.md
+== publish subcommand usage
+Usage of publish:
+  -allowed-push-url git remote get-url --push --all
+    	an acceptable RESOLVED destination URL for --allowed-repository (repeatable) — EVERY URL git remote get-url --push --all would return for --remote must be in this set
+  -allowed-repository string
+    	the ground-truth owner/repo this invocation is permitted to touch (defect 1) — e.g. rodriveracom/zero-employee
+  -credential-helper string
+    	if set, the ONE credential.helper for the publish call only (any other configured helper is reset first)
+  -gh-config-dir string
+    	GH_CONFIG_DIR for the publish call only (default "/Users/rodbot/.config/gh-matorclawson")
+  -home string
+    	HOME for the publish call only (narrowly enumerated — defaults to this process's own HOME, never a wholesale environment forward) (default "/Users/rodbot")
+  -id string
+    	durable CI request/receipt ID to verify and publish
+  -publisher-checkout-path string
+    	a SEPARATE, trusted checkout the candidate never touched — the push runs FROM here (defect 2); MUST resolve to a different real path than --repository-path
+  -ref string
+    	the exact ref to fast-forward, e.g. refs/heads/master/zeoruntime-repo2
+  -remote string
+    	remote NAME as configured on --publisher-checkout-path (default "origin")
+  -repository-path string
+    	the CANDIDATE's pinned checkout — read-only source-cleanliness verification ONLY, never pushed from
+  -required-plan string
+    	the REQUIRED installed plan ID — never derived from the receipt (condition 4)
+  -required-plan-digest string
+    	the EXACT digest Principal pinned for --required-plan (defect 4) — a plan reinstalled or drifted under the same ID is refused
+  -runtime-root string
+    	host runtime root holding the localci store and its signed receipts
+  -sha string
+    	the exact SHA to publish — must equal the receipt's own proven HEAD (condition 3)
+  -ssh-auth-sock string
+== ci review usage
+zeo: usage: zeo ci usage <record|show>
+== git hooks in repo
+pre-commit
+pre-push
+.githooks

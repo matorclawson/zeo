@@ -1,0 +1,78 @@
+Note: switching to '100a0463c5508cb349bbe43bfc21b9216d423b65'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "100a0463c5508cb349bbe43bfc21b9216d423b65"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-native
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-native GOCACHE=/tmp/zeo-native/cache GOMODCACHE=/tmp/zeo-native/mod; test $(id -u) -ne 0; go test -race -count=1 ./internal/bootstraptools ./internal/nativeci ./internal/nativecontroller ./cmd/zeo-native-controller ./cmd/zeo-native-runner ./internal/mcp ./cmd/zeo; mkdir -p build/native-qualification; CGO_ENABLED=0 GOOS=darwin GOARCH=arm64 go build -trimpath -buildvcs=true -o build/native-qualification/ ./cmd/zeo-native-controller ./cmd/zeo-native-runner; go version -m build/native-qualification/*; sha256sum build/native-qualification/*; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L10:0s] go: downloading golang.org/x/text v0.14.0
+[verification:L11:1s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L12:1s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L13:1s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L14:1s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L15:2s] go: downloading github.com/google/uuid v1.6.0
+[verification:L16:5s] go: downloading modernc.org/libc v1.74.4
+[verification:L17:8s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L18:8s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L19:8s] go: downloading modernc.org/memory v1.11.0
+[verification:L20:8s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L21:21s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	1.142s
+[verification:L22:35s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	1.414s
+[verification:L23:35s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	1.085s
+[verification:L24:35s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+[verification:L25:36s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.012s
+[verification:L26:36s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.038s
+[verification:L27:78s] {"schema_version":1,"admission_id":"admission_2b297fb1279d4e493a15","reservation_id":"reservation_b4867da358fadf28b445","organization_id":"zeroemployeeorg","project_id":"zero-employee","runtime_release_sha":"1111111111111111111111111111111111111111","runtime_root":"/tmp/zeo-admission-cli-2582817601/runtime","binding_root":"/tmp/zeo-admission-cli-2582817601/bindings","declared_seats":["operator","principal","master","sparring"],"claude_permission_mode":"bypassPermissions","subject_policy":"master-sparring-independent","endpoints":[{"seat":"principal","binding_id":"binding_3eaf77a7715f5e3b0b49","lease_epoch":1,"runtime_id":"runtime_deee51b015bc2301882b","capsule_id":"capsule_88afc943172c537bd43f","capsule_ref":"/tmp/zeo-admission-cli-2582817601/runtime/capsules/principal.json","capsule_sha256":"00a07e7de65fe94ba39eaebc6cd1182d36d22f1df368a4d3aa8e16972c9d06d4","external_subject_id":1,"external_subject":"author/1","provider":"codex","provider_session_id":"thread-principal","codex_allocation_id":"codexallocation_ccc23ee6917aafce8a05","approval_policy":"never","sandbox":"workspace-write","worktree":"/tmp/zeo-admission-cli-2582817601/principal","endpoint_id":"endpoint_7bb1a357c8012dd46bdf","controller_id":"controller_a8a4c105de4b13a60da6","generation":1,"ownership_ttl_seconds":3600},{"seat":"master","binding_id":"binding_b591f43e32e439beefb0","lease_epoch":1,"runtime_id":"runtime_8d2d39a9fe4a3b6d94ea","capsule_id":"capsule_c6fef9d09d0e7e505138","capsule_ref":"/tmp/zeo-admission-cli-2582817601/runtime/capsules/master.json","capsule_sha256":"0af38c955e067804d0c1a91f91458cfb7cab372be558b3511e0180eaf4bc93a3","external_subject_id":1,"external_subject":"author/1","provider":"claude-code","provider_session_id":"86d1c334-84cd-4a1f-8016-516ed15d3686","worktree":"/tmp/zeo-admission-cli-2582817601/master","agent":"zeo-master","endpoint_id":"endpoint_72b13217f20080901ef8","controller_id":"controller_9656e021cd460484c05d","generation":1,"ownership_ttl_seconds":3600},{"seat":"sparring","binding_id":"binding_ebf0e366b5a4b713e855","lease_epoch":1,"runtime_id":"runtime_78d9a481b2a3012ea253","capsule_id":"capsule_63fc521b1598d68425fe","capsule_ref":"/tmp/zeo-admission-cli-2582817601/runtime/capsules/sparring.json","capsule_sha256":"a50d829354a98a98252f58049c9b02036eb6acda74a55dcb20a07bbe58493708","external_subject_id":2,"external_subject":"reviewer/2","provider":"claude-code","provider_session_id":"fc2d1d49-6c38-49f8-ae40-58efd6b0f646","worktree":"/tmp/zeo-admission-cli-2582817601/sparring","agent":"zeo-sparring","endpoint_id":"endpoint_c84792b8c5a53e93a00d","controller_id":"controller_293901e736f39b596536","generation":1,"ownership_ttl_seconds":3600}]}
+[verification:L28:78s] [{"approval_policy":"never","binding_id":"binding_3eaf77a7715f5e3b0b49","capsule_id":"capsule_88afc943172c537bd43f","capsule_ref":"/tmp/zeo-admission-cli-2582817601/runtime/capsules/principal.json","capsule_sha256":"00a07e7de65fe94ba39eaebc6cd1182d36d22f1df368a4d3aa8e16972c9d06d4","codex_allocation_id":"codexallocation_ccc23ee6917aafce8a05","controller_id":"controller_a8a4c105de4b13a60da6","endpoint_id":"endpoint_7bb1a357c8012dd46bdf","external_subject":"author/1","external_subject_id":1,"generation":1,"lease_epoch":1,"ownership_ttl_seconds":3600,"provider":"codex","provider_session_id":"thread-principal","runtime_id":"runtime_deee51b015bc2301882b","sandbox":"workspace-write","seat":"principal","worktree":"/tmp/zeo-admission-cli-2582817601/principal"},{"agent":"zeo-master","binding_id":"binding_b591f43e32e439beefb0","capsule_id":"capsule_c6fef9d09d0e7e505138","capsule_ref":"/tmp/zeo-admission-cli-2582817601/runtime/capsules/master.json","capsule_sha256":"0af38c955e067804d0c1a91f91458cfb7cab372be558b3511e0180eaf4bc93a3","controller_id":"controller_9656e021cd460484c05d","endpoint_id":"endpoint_72b13217f20080901ef8","external_subject":"author/1","external_subject_id":1,"generation":1,"lease_epoch":1,"ownership_ttl_seconds":3600,"provider":"claude-code","provider_session_id":"86d1c334-84cd-4a1f-8016-516ed15d3686","runtime_id":"runtime_8d2d39a9fe4a3b6d94ea","seat":"master","worktree":"/tmp/zeo-admission-cli-2582817601/master"},{"agent":"zeo-sparring","binding_id":"binding_ebf0e366b5a4b713e855","capsule_id":"capsule_63fc521b1598d68425fe","capsule_ref":"/tmp/zeo-admission-cli-2582817601/runtime/capsules/sparring.json","capsule_sha256":"a50d829354a98a98252f58049c9b02036eb6acda74a55dcb20a07bbe58493708","controller_id":"controller_293901e736f39b596536","endpoint_id":"endpoint_c84792b8c5a53e93a00d","external_subject":"reviewer/2","external_subject_id":2,"generation":1,"lease_epoch":1,"ownership_ttl_seconds":3600,"provider":"claude-code","provider_session_id":"fc2d1d49-6c38-49f8-ae40-58efd6b0f646","runtime_id":"runtime_78d9a481b2a3012ea253","seat":"sparring","worktree":"/tmp/zeo-admission-cli-2582817601/sparring"}]
+[verification:L29:78s] {"endpoint_id":"endpoint_6986731a3cf00442b0b5","mode":"UNMANAGED_INTERACTIVE","relay_instance_id":"native-console-1","state":"ACTIVE"}
+[verification:L30:78s] --- FAIL: TestMCPRelayUsesDurableSharedStore (0.01s)
+[verification:L31:78s]     mcp_integration_test.go:66: response: map[string]interface {}{"error":map[string]interface {}{"code":-32602, "message":"arguments do not match inputSchema: jsonschema validation failed with 'https://zero.employee/mcp/input-schema.json#'\n- at '': missing property 'kind'"}, "id":jsontext.Value{0x31}, "jsonrpc":"2.0"}
+[verification:L32:78s] {
+[verification:L33:78s]   "schema_version": 1,
+[verification:L34:78s]   "applier": "go-unit2b-migrate-apply",
+[verification:L35:78s]   "generation_id": "gen-1f99db4df909d7ce",
+[verification:L36:78s]   "plan_digest": "sha256:1f99db4df909d7ced6e8b14bc6de81bd8cda7042acef4e9035e5c85b56901edd",
+[verification:L37:78s]   "source_sha256": "sha256:986ea7b610ef66e6a011cf08bde84edf0a36134cffe0990868580f4dfcc54e1c",
+[verification:L38:78s]   "target_state": "CURRENT",
+[verification:L39:78s]   "idempotent": false,
+[verification:L40:78s]   "applied_at": "1970-01-01T00:00:00Z"
+[verification:L41:78s] }
+[verification:L42:78s] {
+[verification:L43:78s]   "schema_version": 1,
+[verification:L44:78s]   "applier": "go-unit2b-migrate-apply",
+[verification:L45:78s]   "generation_id": "gen-1f99db4df909d7ce",
+[verification:L46:78s]   "plan_digest": "sha256:1f99db4df909d7ced6e8b14bc6de81bd8cda7042acef4e9035e5c85b56901edd",
+[verification:L47:78s]   "source_sha256": "sha256:986ea7b610ef66e6a011cf08bde84edf0a36134cffe0990868580f4dfcc54e1c",
+[verification:L48:78s]   "target_state": "CURRENT",
+[verification:L49:78s]   "idempotent": false,
+[verification:L50:78s]   "applied_at": "1970-01-01T00:00:00Z"
+[verification:L51:78s] }
+[verification:L52:78s] {"state":"CONFIGURED"}
+[verification:L53:78s] {"state":"CONFIGURED"}
+[verification:L54:78s] FAIL
+[verification:L55:78s] FAIL	github.com/zeroemployeeorg/zero-employee/cmd/zeo	40.395s
+[verification:L56:78s] FAIL
+uuid=01M298EX7VQ1FYVGR02KZMCCVB: exit code 1
+
+{"level":"fatal","error":"uuid=01M298EX7VQ1FYVGR02KZMCCVB: exit code 1","time":"2026-09-11T23:13:45+01:00","message":"error running cli"}

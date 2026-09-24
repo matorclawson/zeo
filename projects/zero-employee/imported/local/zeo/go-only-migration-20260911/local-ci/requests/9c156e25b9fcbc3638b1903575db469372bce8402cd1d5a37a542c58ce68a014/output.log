@@ -1,0 +1,723 @@
+Note: switching to 'c72e084adb956405e1c41acb618a57ecc300c195'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "c72e084adb956405e1c41acb618a57ecc300c195"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main c77a44a220deb242d8146c6ac3c7f8360a712d24
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-image
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAhIC1lIC9Vc2Vycwp0ZXN0ICEgLWUgL3Zhci9ydW4vZG9ja2VyLnNvY2sKZ28gdGVzdCAtcmFjZSAtY291bnQ9MTAgLXYgLXJ1biAiXihUZXN0RXZpZGVuY2VMYXVuY2h8VGVzdEV2aWRlbmNlTWFwfFRlc3RPd25lZEV2aWRlbmNlKSIgLi9pbnRlcm5hbC9saWZlY3ljbGUKZ28gdGVzdCAtcmFjZSAuL2ludGVybmFsL2luZmVyZW5jZWFkYXB0ZXIKZ28gdGVzdCAtcmFjZSAtY291bnQ9MTAgLXYgLi9pbnRlcm5hbC9ldmlkZW5jZW1hcAo= | base64 -d > /tmp/zeo-image/qualify.sh
+[verification:L8:0s] + echo df9ec9b029babcc847c2cc4fb747530c00b4d53ccf9456926b23159094660549 /tmp/zeo-image/qualify.sh | sha256sum -c -
+[verification:L9:0s] /tmp/zeo-image/qualify.sh: OK
+[verification:L10:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-image GOCACHE=/tmp/zeo-image/cache GOMODCACHE=/tmp/zeo-image/mod; bash /tmp/zeo-image/qualify.sh'
+[verification:L11:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L12:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L13:3s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:6s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L15:6s] go: downloading github.com/google/uuid v1.6.0
+[verification:L16:6s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:6s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:6s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L20:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L21:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L22:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L23:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L24:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L25:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L26:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.06s)
+[verification:L27:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L28:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L29:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L30:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L31:25s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L32:25s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.03s)
+[verification:L33:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L34:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L35:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L36:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L37:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L38:25s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L39:25s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L40:25s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L41:25s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L42:25s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L43:25s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L44:25s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L45:25s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L46:25s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L47:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L48:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L49:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L50:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L51:25s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L52:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L53:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L54:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L55:25s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L56:25s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L57:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L58:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L59:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L60:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L61:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L62:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L63:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L64:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L65:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L66:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L67:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L68:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L69:25s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L70:25s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.02s)
+[verification:L71:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L72:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L73:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L74:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L75:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L76:25s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L77:25s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L78:25s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L79:25s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L80:25s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L81:25s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L82:25s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L83:25s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L84:25s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L85:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L86:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L87:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L88:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L89:25s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L90:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L91:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L92:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L93:25s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L94:25s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L95:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L96:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L97:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L98:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L99:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L100:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L101:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L102:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L103:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L104:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L105:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L106:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L107:25s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L108:25s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.03s)
+[verification:L109:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L110:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L111:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L112:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L113:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L114:25s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L115:25s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L116:25s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L117:25s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L118:25s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L119:25s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L120:25s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L121:25s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L122:25s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L123:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L124:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L125:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L126:25s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L127:25s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L128:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L129:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L130:25s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L131:25s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L132:25s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L133:25s] === RUN   TestEvidenceLaunchGateChild
+[verification:L134:25s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L135:25s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L136:25s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L137:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L138:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L139:25s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L140:25s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L141:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L142:25s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L143:25s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L144:25s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L145:25s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L146:25s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.03s)
+[verification:L147:25s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L148:25s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L149:25s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L150:25s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L151:25s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L152:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L153:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L154:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L155:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L156:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L157:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L158:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L159:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L160:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L161:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L162:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L163:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L164:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L165:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L166:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L167:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L168:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L169:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L170:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L171:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L172:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L173:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L174:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L175:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L176:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L177:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L178:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L179:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L180:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L181:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L182:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L183:26s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L184:26s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.02s)
+[verification:L185:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L186:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L187:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L188:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L189:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L190:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L191:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L192:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L193:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L194:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L195:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L196:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L197:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L198:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L199:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L200:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L201:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L202:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L203:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L204:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L205:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L206:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L207:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L208:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L209:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L210:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L211:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L212:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L213:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L214:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L215:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L216:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L217:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L218:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L219:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L220:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L221:26s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L222:26s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.03s)
+[verification:L223:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L224:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L225:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L226:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L227:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L228:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L229:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L230:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L231:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L232:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L233:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L234:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L235:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L236:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L237:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L238:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L239:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L240:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L241:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L242:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L243:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L244:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L245:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L246:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L247:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L248:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L249:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L250:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L251:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L252:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L253:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L254:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L255:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L256:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L257:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L258:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L259:26s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L260:26s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.03s)
+[verification:L261:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L262:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L263:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L264:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L265:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L266:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L267:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L268:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L269:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L270:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L271:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L272:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L273:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L274:26s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L275:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L276:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L277:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L278:26s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L279:26s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L280:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L281:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L282:26s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L283:26s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L284:26s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L285:26s] === RUN   TestEvidenceLaunchGateChild
+[verification:L286:26s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L287:26s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L288:26s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L289:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L290:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L291:26s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L292:26s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L293:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L294:26s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L295:26s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L296:26s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L297:26s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L298:26s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.02s)
+[verification:L299:26s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L300:26s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L301:26s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L302:26s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L303:26s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L304:26s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L305:26s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L306:26s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L307:26s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L308:26s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L309:26s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L310:26s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L311:26s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L312:27s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L313:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L314:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L315:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L316:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L317:27s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L318:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L319:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L320:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L321:27s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L322:27s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L323:27s] === RUN   TestEvidenceLaunchGateChild
+[verification:L324:27s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L325:27s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L326:27s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L327:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L328:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L329:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L330:27s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L331:27s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L332:27s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L333:27s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L334:27s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L335:27s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L336:27s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.02s)
+[verification:L337:27s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L338:27s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L339:27s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L340:27s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L341:27s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L342:27s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L343:27s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L344:27s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L345:27s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L346:27s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L347:27s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L348:27s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L349:27s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L350:27s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L351:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L352:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L353:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L354:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L355:27s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L356:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L357:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L358:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L359:27s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L360:27s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L361:27s] === RUN   TestEvidenceLaunchGateChild
+[verification:L362:27s] --- PASS: TestEvidenceLaunchGateChild (0.00s)
+[verification:L363:27s] === RUN   TestEvidenceLaunchCrashChild
+[verification:L364:27s] --- PASS: TestEvidenceLaunchCrashChild (0.00s)
+[verification:L365:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding
+[verification:L366:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/launch-committed
+[verification:L367:27s] === RUN   TestEvidenceLaunchInterruptedBeforeBinding/child-started
+[verification:L368:27s] --- PASS: TestEvidenceLaunchInterruptedBeforeBinding (0.05s)
+[verification:L369:27s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/launch-committed (0.02s)
+[verification:L370:27s]     --- PASS: TestEvidenceLaunchInterruptedBeforeBinding/child-started (0.03s)
+[verification:L371:27s] === RUN   TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate
+[verification:L372:27s] --- PASS: TestEvidenceLaunchBindsBeforeExecAndRefusesDuplicate (0.03s)
+[verification:L373:27s] === RUN   TestEvidenceMapSelectionAndRecoveryPreserveOneResult
+[verification:L374:27s] --- PASS: TestEvidenceMapSelectionAndRecoveryPreserveOneResult (0.03s)
+[verification:L375:27s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L376:27s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L377:27s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L378:27s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L379:27s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L380:27s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L381:27s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L382:27s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L383:27s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L384:27s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L385:27s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L386:27s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L387:27s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L388:27s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L389:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L390:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L391:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L392:27s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L393:27s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L394:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L395:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L396:27s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L397:27s] === RUN   TestOwnedEvidenceExecCannotAcquireSecondJob
+[verification:L398:27s] --- PASS: TestOwnedEvidenceExecCannotAcquireSecondJob (0.02s)
+[verification:L399:27s] PASS
+[verification:L400:28s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	3.428s
+[verification:L401:33s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.055s
+[verification:L402:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L403:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L404:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L405:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L406:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L407:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L408:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L409:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L410:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L411:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L412:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L413:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L414:33s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.01s)
+[verification:L415:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L416:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L417:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L418:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L419:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L420:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L421:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L422:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L423:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L424:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L425:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L426:33s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L427:33s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L428:33s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L429:33s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L430:33s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L431:33s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L432:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L433:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L434:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L435:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L436:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L437:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L438:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L439:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L440:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L441:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L442:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L443:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L444:33s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L445:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L446:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L447:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L448:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L449:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L450:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L451:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L452:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L453:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L454:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L455:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L456:33s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L457:33s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L458:33s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L459:33s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L460:33s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L461:33s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L462:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L463:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L464:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L465:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L466:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L467:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L468:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L469:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L470:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L471:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L472:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L473:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L474:33s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L475:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L476:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L477:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L478:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L479:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L480:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L481:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L482:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L483:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L484:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L485:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L486:33s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L487:33s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L488:33s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L489:33s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L490:33s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L491:33s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L492:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L493:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L494:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L495:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L496:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L497:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L498:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L499:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L500:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L501:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L502:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L503:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L504:33s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L505:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L506:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L507:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L508:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L509:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L510:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L511:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L512:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L513:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L514:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L515:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L516:33s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L517:33s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L518:33s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L519:33s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L520:33s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L521:33s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L522:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L523:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L524:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L525:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L526:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L527:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L528:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L529:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L530:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L531:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L532:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L533:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L534:33s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L535:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L536:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L537:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L538:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L539:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L540:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L541:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L542:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L543:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L544:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L545:33s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L546:33s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L547:33s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L548:33s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L549:33s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L550:33s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L551:33s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L552:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L553:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L554:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L555:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L556:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L557:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L558:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L559:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L560:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L561:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L562:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L563:33s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L564:34s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L565:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L566:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L567:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L568:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L569:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L570:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L571:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L572:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L573:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L574:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L575:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L576:34s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L577:34s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L578:34s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L579:34s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L580:34s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L581:34s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L582:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L583:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L584:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L585:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L586:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L587:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L588:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L589:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L590:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L591:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L592:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L593:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L594:34s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L595:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L596:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L597:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L598:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L599:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L600:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L601:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L602:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L603:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L604:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L605:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L606:34s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L607:34s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L608:34s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L609:34s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L610:34s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L611:34s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L612:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L613:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L614:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L615:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L616:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L617:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L618:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L619:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L620:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L621:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L622:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L623:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L624:34s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L625:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L626:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L627:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L628:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L629:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L630:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L631:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L632:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L633:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L634:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L635:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L636:34s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L637:34s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L638:34s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L639:34s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L640:34s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L641:34s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L642:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L643:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L644:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L645:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L646:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L647:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L648:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L649:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L650:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L651:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L652:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L653:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L654:34s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L655:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L656:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L657:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L658:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L659:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L660:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L661:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L662:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L663:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L664:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L665:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L666:34s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L667:34s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L668:34s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L669:34s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L670:34s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L671:34s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L672:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences
+[verification:L673:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/invented-claim
+[verification:L674:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/duplicate-claim
+[verification:L675:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/unknown-source
+[verification:L676:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/wrong-digest
+[verification:L677:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/zero-line
+[verification:L678:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/past-end
+[verification:L679:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/changed-quotation
+[verification:L680:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/approval
+[verification:L681:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/oversized-rationale
+[verification:L682:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/uncited-support
+[verification:L683:34s] === RUN   TestMapRejectsInvalidCoverageAndReferences/false-partial
+[verification:L684:34s] --- PASS: TestMapRejectsInvalidCoverageAndReferences (0.00s)
+[verification:L685:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/invented-claim (0.00s)
+[verification:L686:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/duplicate-claim (0.00s)
+[verification:L687:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/unknown-source (0.00s)
+[verification:L688:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/wrong-digest (0.00s)
+[verification:L689:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/zero-line (0.00s)
+[verification:L690:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/past-end (0.00s)
+[verification:L691:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/changed-quotation (0.00s)
+[verification:L692:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/approval (0.00s)
+[verification:L693:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/oversized-rationale (0.00s)
+[verification:L694:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/uncited-support (0.00s)
+[verification:L695:34s]     --- PASS: TestMapRejectsInvalidCoverageAndReferences/false-partial (0.00s)
+[verification:L696:34s] === RUN   TestMapRejectsDuplicateUnknownAndNullFields
+[verification:L697:34s] --- PASS: TestMapRejectsDuplicateUnknownAndNullFields (0.00s)
+[verification:L698:34s] === RUN   TestMapPartialAndUnavailableEvidence
+[verification:L699:34s] --- PASS: TestMapPartialAndUnavailableEvidence (0.00s)
+[verification:L700:34s] === RUN   TestMapBuildKeepsUntrustedInstructionsInsideData
+[verification:L701:34s] --- PASS: TestMapBuildKeepsUntrustedInstructionsInsideData (0.00s)
+[verification:L702:34s] PASS
+[verification:L703:35s] ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.077s
+

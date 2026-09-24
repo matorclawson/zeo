@@ -1,0 +1,83 @@
+Note: switching to 'cb0364c5bd6150db5cb5850c6fdcaa3a9731e29f'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "cb0364c5bd6150db5cb5850c6fdcaa3a9731e29f"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-ci-caller
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19JHtET0NLRVJfSE9TVDotfSIKdGVzdCAiJChnbyB2ZXJzaW9uKSIgPSAnZ28gdmVyc2lvbiBnbzEuMjcuMCBsaW51eC9hcm02NCcKZXhwb3J0IEdPVE9PTENIQUlOPWxvY2FsIEdPV09SSz1vZmYgR09GTEFHUz0tbW9kPXJlYWRvbmx5CmdvIHRlc3QgLXJhY2UgLWNvdW50PTEgLi9pbnRlcm5hbC9ydW50aW1lY3V0b3ZlciAuL2ludGVybmFsL2NpcG9saWN5Z2F0ZSAuL2ludGVybmFsL2xvY2FsY2kgLi9pbnRlcm5hbC9kZWxpdmVyeSAuL2ludGVybmFsL3NlcnZpY2UgLi9jbWQvemVvIC4vY21kL3plby1jdXRvdmVyIC4vaW50ZXJuYWwvY2lwb2xpY3lyZWxlYXNlCmdvIHZldCAuL2ludGVybmFsL2NpcG9saWN5cmVsZWFzZSAuL2NtZC96ZW8tY2ktcG9saWN5LXJlbGVhc2UKbWtkaXIgLXAgYnVpbGQvY2ktY2FsbGVyLXF1YWxpZmljYXRpb24KQ0dPX0VOQUJMRUQ9MCBHT09TPWRhcndpbiBHT0FSQ0g9YXJtNjQgZ28gYnVpbGQgLXRyaW1wYXRoIC1idWlsZHZjcz10cnVlIC1vIGJ1aWxkL2NpLWNhbGxlci1xdWFsaWZpY2F0aW9uL3plby1kYXJ3aW4tYXJtNjQgLi9jbWQvemVvCmdvIHZlcnNpb24gLW0gYnVpbGQvY2ktY2FsbGVyLXF1YWxpZmljYXRpb24vemVvLWRhcndpbi1hcm02NApzaGEyNTZzdW0gYnVpbGQvY2ktY2FsbGVyLXF1YWxpZmljYXRpb24vemVvLWRhcndpbi1hcm02NApzdGF0dXM9JChnaXQgc3RhdHVzIC0tcG9yY2VsYWluKQp0ZXN0IC16ICIkc3RhdHVzIgplY2hvIENJX0NBTExFUl9GT0NVU0VEX1BBU1NFRAo= | base64 -d > /tmp/zeo-ci-caller/qualify.sh
+[verification:L8:0s] + printf '%s  %s
+[verification:L9:0s] ' 8623bfb12b0de5755772b10527838b7766f3f76ee22b1ce72275b075f9641f80 /tmp/zeo-ci-caller/qualify.sh | sha256sum -c -
+[verification:L10:0s] /tmp/zeo-ci-caller/qualify.sh: OK
+[verification:L11:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-ci-caller GOCACHE=/tmp/zeo-ci-caller/cache GOMODCACHE=/tmp/zeo-ci-caller/mod; bash /tmp/zeo-ci-caller/qualify.sh'
+[verification:L12:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L13:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L14:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L15:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L16:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L17:0s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L18:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L19:0s] go: downloading golang.org/x/text v0.14.0
+[verification:L20:5s] go: downloading modernc.org/libc v1.74.4
+[verification:L21:8s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L22:8s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L23:8s] go: downloading modernc.org/memory v1.11.0
+[verification:L24:8s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L25:24s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.705s
+[verification:L26:26s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.427s
+[verification:L27:26s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	1.758s
+[verification:L28:47s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.809s
+[verification:L29:70s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	26.882s
+[verification:L30:84s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	35.219s
+[verification:L31:84s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.030s
+[verification:L32:84s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	1.039s
+[verification:L33:85s] go: downloading github.com/ncruces/go-strftime v1.0.0
+[verification:L34:101s] build/ci-caller-qualification/zeo-darwin-arm64: go1.27.0
+[verification:L35:101s] 	path	github.com/zeroemployeeorg/zero-employee/cmd/zeo
+[verification:L36:101s] 	mod	github.com/zeroemployeeorg/zero-employee	v0.0.0-20260912033012-cb0364c5bd61	
+[verification:L37:101s] 	dep	github.com/dustin/go-humanize	v1.0.1	h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
+[verification:L38:101s] 	dep	github.com/google/uuid	v1.6.0	h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+[verification:L39:101s] 	dep	github.com/mattn/go-isatty	v0.0.24	h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
+[verification:L40:101s] 	dep	github.com/ncruces/go-strftime	v1.0.0	h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
+[verification:L41:101s] 	dep	github.com/pelletier/go-toml/v2	v2.2.3	h1:YmeHyLY8mFWbdkNWwpr+qIL2bEqT0o95WSdkNHvL12M=
+[verification:L42:101s] 	dep	github.com/remyoudompheng/bigfft	v0.0.0-20230129092748-24d4a6f8daec	h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
+[verification:L43:101s] 	dep	github.com/santhosh-tekuri/jsonschema/v6	v6.0.3	h1:1EYB5IzjZawrrnELUi78f9fPu57HuXjmddZPjrls/28=
+[verification:L44:101s] 	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+[verification:L45:101s] 	dep	golang.org/x/text	v0.14.0	h1:ScX5w1eTa3QqT8oi6+ziP7dTV1S2+ALU0bI+0zXKWiQ=
+[verification:L46:101s] 	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+[verification:L47:101s] 	dep	modernc.org/libc	v1.74.4	h1:fX1Omw4o2/1C2iRkkIsrQTasJQldLhRmuPreXLoWs9k=
+[verification:L48:101s] 	dep	modernc.org/mathutil	v1.7.1	h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=
+[verification:L49:101s] 	dep	modernc.org/memory	v1.11.0	h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=
+[verification:L50:101s] 	dep	modernc.org/sqlite	v1.57.0	h1:qNQP6xnx5M0ISNtlnxoOX0+cD5bJ0/gr9aMmndFczzg=
+[verification:L51:101s] 	build	-buildmode=exe
+[verification:L52:101s] 	build	-compiler=gc
+[verification:L53:101s] 	build	-trimpath=true
+[verification:L54:101s] 	build	CGO_ENABLED=0
+[verification:L55:101s] 	build	GOARCH=arm64
+[verification:L56:101s] 	build	GOOS=darwin
+[verification:L57:101s] 	build	GOARM64=v8.0
+[verification:L58:101s] 	build	vcs=git
+[verification:L59:101s] 	build	vcs.revision=cb0364c5bd6150db5cb5850c6fdcaa3a9731e29f
+[verification:L60:101s] 	build	vcs.time=2026-09-12T03:30:12Z
+[verification:L61:101s] 	build	vcs.modified=false
+[verification:L62:101s] 1b4884abf70715869a6b126a11a4d388fb73eedf511dcbe5fe03a1b6f32cd3b7  build/ci-caller-qualification/zeo-darwin-arm64
+[verification:L63:101s] CI_CALLER_FOCUSED_PASSED
+

@@ -1,0 +1,526 @@
+diff --git a/cmd/zeo/main.go b/cmd/zeo/main.go
+index fdc19a32..85b72536 100644
+--- a/cmd/zeo/main.go
++++ b/cmd/zeo/main.go
+@@ -599,6 +599,8 @@ func daemon(args []string) error {
+ 	recoveryDigest := flags.String("recovery-proposals-sha256", "", "independently pinned proposal file digest (run only)")
+ 	ciObservations := flags.String("ci-observations", "", "private organization-scoped controller observation map (run only)")
+ 	ciObservationDigest := flags.String("ci-observations-sha256", "", "pinned observation map digest (run only)")
++	workLedgerConfig := flags.String("work-ledger-stores", "", "private reviewed ledger store configuration (run only)")
++	workLedgerDigest := flags.String("work-ledger-stores-sha256", "", "pinned ledger store configuration digest (run only)")
+ 	if err := flags.Parse(args[1:]); err != nil {
+ 		return err
+ 	}
+@@ -608,6 +610,9 @@ func daemon(args []string) error {
+ 	if action != "run" && (*ciObservations != "" || *ciObservationDigest != "") {
+ 		return errors.New("CI observations require explicit daemon run; service installation is separate")
+ 	}
++	if action != "run" && (*workLedgerConfig != "" || *workLedgerDigest != "") {
++		return errors.New("ledger stores require explicit daemon run; service installation is separate")
++	}
+ 	executable, err := os.Executable()
+ 	if err != nil {
+ 		return err
+@@ -618,7 +623,7 @@ func daemon(args []string) error {
+ 	case "run":
+ 		ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+ 		defer cancel()
+-		return (&service.Coordinator{RuntimeRoot: *root, Debug: *debugMode, Executable: executable, ClaudePermissionMode: *claudePermissionMode, RecoveryProposalPath: *recoveryProposal, RecoveryProposalSHA256: *recoveryDigest, CIObservationPath: *ciObservations, CIObservationSHA256: *ciObservationDigest}).Run(ctx)
++		return (&service.Coordinator{RuntimeRoot: *root, Debug: *debugMode, Executable: executable, ClaudePermissionMode: *claudePermissionMode, RecoveryProposalPath: *recoveryProposal, RecoveryProposalSHA256: *recoveryDigest, CIObservationPath: *ciObservations, CIObservationSHA256: *ciObservationDigest, WorkLedgerConfigPath: *workLedgerConfig, WorkLedgerConfigSHA256: *workLedgerDigest}).Run(ctx)
+ 	case "install":
+ 		return manager.Install()
+ 	case "start":
+diff --git a/cmd/zeo/work_ledger_flags_test.go b/cmd/zeo/work_ledger_flags_test.go
+new file mode 100644
+index 00000000..75c18197
+--- /dev/null
++++ b/cmd/zeo/work_ledger_flags_test.go
+@@ -0,0 +1,17 @@
++package main
++
++import (
++	"strings"
++	"testing"
++)
++
++func TestLedgerConfigurationCannotImplicitlyInstallOrStartService(t *testing.T) {
++	for _, action := range []string{"install", "start", "stop", "status"} {
++		for _, option := range []string{"--work-ledger-stores", "--work-ledger-stores-sha256"} {
++			err := daemon([]string{action, option, "fixture-value"})
++			if err == nil || !strings.Contains(err.Error(), "ledger stores require explicit daemon run") {
++				t.Fatalf("%s %s did not stop before service mutation: %v", action, option, err)
++			}
++		}
++	}
++}
+diff --git a/docs/work-ledger-runtime.md b/docs/work-ledger-runtime.md
+new file mode 100644
+index 00000000..0de90bef
+--- /dev/null
++++ b/docs/work-ledger-runtime.md
+@@ -0,0 +1,77 @@
++# Runtime work ledger
++
++The ledger writes attributed, immutable SOW records to an existing organization
++record checkout. Git remains authoritative; SQLite indexes are disposable. Six
++private-socket write methods are implemented: `ledger.open`, `ledger.transition`,
++`ledger.claim`, `ledger.bind`, `ledger.find`, and `ledger.close`. Other ledger kinds,
++read socket methods and mirrors remain unfinished.
++
++## Protected startup configuration
++
++`zeo daemon run` accepts `--work-ledger-stores` and
++`--work-ledger-stores-sha256`. The first names a private, owned, canonical file;
++the second pins its exact bytes with lowercase SHA-256 hex. These flags are
++refused on install/start/stop/status and are not copied into a service plist.
++Neither a socket caller nor a provider command can configure a checkout.
++
++The document is a closed JSON object with schema `zeo.work-ledger-stores/v1`
++and a `stores` array of one to 32 entries. Each entry contains:
++
++| Field | Meaning |
++| --- | --- |
++| `organization` | Canonical organization identifier |
++| `record_repository` | Exact GitHub `owner/repository` identity |
++| `root` | Existing absolute canonical record checkout |
++| `ref` | Existing configured `refs/heads/...` branch, also checked against HEAD |
++| `git.path` | Absolute canonical executable path |
++| `git.sha256` | Lowercase SHA-256 of that executable |
++
++The same organization or repository cannot occur twice. Roots cannot overlap.
++All entries must validate before the runtime installs the mapping. The loader
++checks each checkout's origin, HEAD/ref and Git directory through the isolated
++local Git interface. It never creates a checkout or ledger, fetches, commits,
++issues a work grant, or starts a provider. No mapping is installed by default.
++
++Executable ownership, permissions, path and hash are checked before each Git
++command, including tree streaming. A later binary change refuses the operation.
++The existing Git environment disables hooks, external filters, signing, ambient
++credentials/identity, transports and lazy fetching. The runtime UID and platform
++libraries remain trusted; these checks are not hostile same-UID containment or
++an atomic kernel executable measurement.
++
++## Write admission and recovery
++
++A request selects an endpoint and a work session. The peer identity comes from
++the kernel, not from JSON. Its process must be the retained managed provider
++incarnation or a currently verified descendant. The runtime then fences the
++canonical active endpoint, claimed run, exact binding/provider session, admitted
++work packet and held work ownership. Lane scope and verb must match the packet's
++explicit ledger grant. Operator-seat writers are refused.
++
++The runtime supplies attribution, repositories, revision, predecessor, sequence
++and record time. Fixed commands transform the current validated SOW rather than
++accepting a replacement snapshot. Existing SOW schema 17 and corpus validation
++remain in use. A claim's check text is attributed data, not proof of execution.
++
++The guarded writer rechecks process custody and binding/endpoint leases after
++checkout contention and history validation, before intent/recovery writes. A
++complete durable intent is the operation admission point. Later expiry or
++interruption never discards that intent. An exact retry needs current admission
++and reconciles the same record/commit; a changed request conflicts. Cross-binding
++administrative recovery policy remains to be implemented.
++
++## Qualification limits
++
++The isolated Linux fixture loads a pinned private configuration, launches an
++actual managed protocol-helper process, writes through Unix sockets and reads
++three resulting records from a fresh local clone without a GitHub call. It tests
++stable retry and refusal of an unrelated same-UID parent and a foreign lane.
++It is not a paid provider/model test or a live organization charter. Darwin
++cross-compilation does not establish native runtime or window behavior.
++
++The internal chain query API is count/byte bounded but its current 4 MiB result
++limit exceeds the service frame limit. Read routing needs an appropriate wire
++representation and durable cross-lane audit before exposure. Reusable indexes,
++rulings/messages/learnings/mirrors, full lifecycle projections and distillation
++remain outstanding. Loading storage configuration alone does not complete either
++issue #717 or #719.
+diff --git a/internal/service/coordinator.go b/internal/service/coordinator.go
+index 6147605e..a6b030b2 100644
+--- a/internal/service/coordinator.go
++++ b/internal/service/coordinator.go
+@@ -36,7 +36,9 @@ import (
+ type Coordinator struct {
+ 	// WorkLedgerStores is installed by protected runtime startup, keyed by
+ 	// organization. Socket callers cannot supply or replace store configuration.
+-	WorkLedgerStores map[string]*workledger.GitStore
++	WorkLedgerStores       map[string]*workledger.GitStore
++	WorkLedgerConfigPath   string
++	WorkLedgerConfigSHA256 string
+ 	// RecoveryScopes is fixed by protected startup configuration after admission.
+ 	// It is never loaded from provider/worker request parameters.
+ 	RecoveryScopes         map[string]standingrecovery.Store
+@@ -116,6 +118,9 @@ func (c *Coordinator) Run(ctx context.Context) (runErr error) {
+ 	if err := c.loadCIObservations(); err != nil {
+ 		return err
+ 	}
++	if err := c.loadWorkLedgerStores(ctx); err != nil {
++		return err
++	}
+ 	if c.RuntimeFactory == nil {
+ 		c.RuntimeFactory = func(mode fake.Mode) providers.IntelligenceRuntime {
+ 			runtime := fake.New(mode)
+diff --git a/internal/service/work_ledger_config.go b/internal/service/work_ledger_config.go
+new file mode 100644
+index 00000000..d8672e74
+--- /dev/null
++++ b/internal/service/work_ledger_config.go
+@@ -0,0 +1,80 @@
++package service
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"errors"
++	"path/filepath"
++	"strings"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++type workLedgerStoreEntry struct {
++	Organization     string                    `json:"organization"`
++	RecordRepository string                    `json:"record_repository"`
++	Root             string                    `json:"root"`
++	Ref              string                    `json:"ref"`
++	Git              seatprofile.FileReference `json:"git"`
++}
++type workLedgerStoreConfig struct {
++	Schema string                 `json:"schema"`
++	Stores []workLedgerStoreEntry `json:"stores"`
++}
++
++var errWorkLedgerConfig = errors.New("ledger.store_configuration_invalid")
++
++// Loading is read-only: no checkout creation, fetch, ref/index change, actor
++// grant or provider start. Install the complete mapping only after validation.
++// The pinned private startup file is configuration, never a socket payload.
++func (c *Coordinator) loadWorkLedgerStores(ctx context.Context) error {
++	if c.WorkLedgerConfigPath == "" && c.WorkLedgerConfigSHA256 == "" {
++		return nil
++	}
++	if len(c.WorkLedgerStores) != 0 || !filepath.IsAbs(c.WorkLedgerConfigPath) || filepath.Clean(c.WorkLedgerConfigPath) != c.WorkLedgerConfigPath {
++		return errWorkLedgerConfig
++	}
++	raw, err := seatprofile.ReadPrivateDocument(c.WorkLedgerConfigPath)
++	if err != nil {
++		return errWorkLedgerConfig
++	}
++	sum := sha256.Sum256(raw)
++	if hex.EncodeToString(sum[:]) != c.WorkLedgerConfigSHA256 {
++		return errWorkLedgerConfig
++	}
++	var config workLedgerStoreConfig
++	if authorityjson.Decode(raw, &config) != nil || config.Schema != "zeo.work-ledger-stores/v1" || len(config.Stores) == 0 || len(config.Stores) > 32 {
++		return errWorkLedgerConfig
++	}
++	organizations, repositories := map[string]bool{}, map[string]bool{}
++	roots := []string{}
++	// Reject duplicate mappings and unpinned executables before opening stores.
++	for _, entry := range config.Stores {
++		if organizations[entry.Organization] || repositories[entry.RecordRepository] || !filepath.IsAbs(entry.Root) || filepath.Clean(entry.Root) != entry.Root || entry.Git.SHA256 == "" || seatprofile.ValidateExecutable(entry.Git) != nil {
++			return errWorkLedgerConfig
++		}
++		for _, root := range roots {
++			if root == entry.Root || strings.HasPrefix(root, entry.Root+string(filepath.Separator)) || strings.HasPrefix(entry.Root, root+string(filepath.Separator)) {
++				return errWorkLedgerConfig
++			}
++		}
++		organizations[entry.Organization], repositories[entry.RecordRepository] = true, true
++		roots = append(roots, entry.Root)
++	}
++	installed := make(map[string]*workledger.GitStore, len(config.Stores))
++	for _, entry := range config.Stores {
++		if ctx.Err() != nil {
++			return ctx.Err()
++		}
++		store, err := workledger.NewGitStore(ctx, workledger.GitStoreConfig{Root: entry.Root, GitBinary: entry.Git.Path, GitSHA256: entry.Git.SHA256, Ref: entry.Ref, Organization: entry.Organization, RecordRepository: entry.RecordRepository})
++		if err != nil {
++			return errWorkLedgerConfig
++		}
++		installed[entry.Organization] = store
++	}
++	c.WorkLedgerStores = installed
++	return nil
++}
+diff --git a/internal/service/work_ledger_config_test.go b/internal/service/work_ledger_config_test.go
+new file mode 100644
+index 00000000..3b3e8115
+--- /dev/null
++++ b/internal/service/work_ledger_config_test.go
+@@ -0,0 +1,169 @@
++package service
++
++import (
++	"context"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"testing"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
++)
++
++func ledgerConfigGitReference(t *testing.T, binary string) seatprofile.FileReference {
++	t.Helper()
++	path, err := filepath.EvalSymlinks(binary)
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	sum := sha256.Sum256(data)
++	return seatprofile.FileReference{Path: path, SHA256: hex.EncodeToString(sum[:])}
++}
++func ledgerConfigFile(t *testing.T, path string, config workLedgerStoreConfig) (string, string) {
++	t.Helper()
++	data, err := json.Marshal(config)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if err := os.WriteFile(path, data, 0600); err != nil {
++		t.Fatal(err)
++	}
++	sum := sha256.Sum256(data)
++	return path, hex.EncodeToString(sum[:])
++}
++func TestLedgerConfigurationIsPinnedPrivateAtomicAndReadOnly(t *testing.T) {
++	for _, mode := range []string{"valid", "digest", "public", "alias", "duplicate-org", "duplicate-repo", "nested-root", "bad-origin", "bad-git", "second-invalid", "unknown-field", "changed-binary"} {
++		t.Run(mode, func(t *testing.T) {
++			root, err := filepath.EvalSymlinks(t.TempDir())
++			if err != nil {
++				t.Fatal(err)
++			}
++			repo := filepath.Join(root, "repo")
++			if err := os.Mkdir(repo, 0700); err != nil {
++				t.Fatal(err)
++			}
++			ledgerSocketGit(t, repo, "init", "-b", "ledger")
++			if err := os.WriteFile(filepath.Join(repo, "README.md"), []byte("fixture\n"), 0644); err != nil {
++				t.Fatal(err)
++			}
++			ledgerSocketGit(t, repo, "add", "README.md")
++			ledgerSocketGit(t, repo, "commit", "-m", "fixture")
++			ledgerSocketGit(t, repo, "remote", "add", "origin", "https://github.com/owner/org.git")
++			binary, err := exec.LookPath("git")
++			if err != nil {
++				t.Fatal(err)
++			}
++			ref := ledgerConfigGitReference(t, binary)
++			if mode == "changed-binary" {
++				data, err := os.ReadFile(ref.Path)
++				if err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Mkdir(filepath.Join(root, "pinned"), 0700); err != nil {
++					t.Fatal(err)
++				}
++				copied := filepath.Join(root, "pinned", "git")
++				if err := os.WriteFile(copied, data, 0700); err != nil {
++					t.Fatal(err)
++				}
++				ref = ledgerConfigGitReference(t, copied)
++			}
++			entry := workLedgerStoreEntry{Organization: "org", RecordRepository: "owner/org", Root: repo, Ref: "refs/heads/ledger", Git: ref}
++			config := workLedgerStoreConfig{Schema: "zeo.work-ledger-stores/v1", Stores: []workLedgerStoreEntry{entry}}
++			switch mode {
++			case "duplicate-org":
++				other := entry
++				other.RecordRepository = "owner/other"
++				config.Stores = append(config.Stores, other)
++			case "duplicate-repo":
++				other := entry
++				other.Organization = "other"
++				config.Stores = append(config.Stores, other)
++			case "nested-root":
++				other := entry
++				other.Organization = "other"
++				other.RecordRepository = "owner/other"
++				other.Root = filepath.Join(repo, "nested")
++				config.Stores = append(config.Stores, other)
++			case "bad-origin":
++				ledgerSocketGit(t, repo, "remote", "set-url", "origin", "https://github.com/owner/foreign.git")
++			case "bad-git":
++				config.Stores[0].Git.SHA256 = strings.Repeat("0", 64)
++			case "second-invalid":
++				other := entry
++				other.Organization = "other"
++				other.RecordRepository = "owner/other"
++				other.Root = filepath.Join(root, "missing")
++				config.Stores = append(config.Stores, other)
++			}
++			path, digest := ledgerConfigFile(t, filepath.Join(root, "stores.json"), config)
++			if mode == "digest" {
++				digest = strings.Repeat("0", 64)
++			}
++			if mode == "public" {
++				if err := os.Chmod(path, 0644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if mode == "alias" {
++				alias := filepath.Join(root, "alias.json")
++				if err := os.Symlink(path, alias); err != nil {
++					t.Fatal(err)
++				}
++				path = alias
++			}
++			if mode == "unknown-field" {
++				data, _ := json.Marshal(config)
++				data = append([]byte(`{"caller_grant":true,`), data[1:]...)
++				if err := os.WriteFile(path, data, 0600); err != nil {
++					t.Fatal(err)
++				}
++				sum := sha256.Sum256(data)
++				digest = hex.EncodeToString(sum[:])
++			}
++			before := ledgerSocketGit(t, repo, "rev-parse", "HEAD")
++			c := &Coordinator{WorkLedgerConfigPath: path, WorkLedgerConfigSHA256: digest}
++			err = c.loadWorkLedgerStores(context.Background())
++			accepted := mode == "valid" || mode == "changed-binary"
++			if (err == nil) != accepted {
++				t.Fatalf("configuration result: %v", err)
++			}
++			if !accepted && len(c.WorkLedgerStores) != 0 {
++				t.Fatal("partial mapping installed")
++			}
++			if accepted && len(c.WorkLedgerStores) != 1 {
++				t.Fatal("valid mapping not installed")
++			}
++			if ledgerSocketGit(t, repo, "rev-parse", "HEAD") != before || ledgerSocketGit(t, repo, "status", "--porcelain") != "" {
++				t.Fatal("configuration changed repository")
++			}
++			if _, err := os.Lstat(filepath.Join(repo, ".git", "zeo-work-ledger")); !os.IsNotExist(err) {
++				t.Fatal("loading created a ledger control directory")
++			}
++			if mode == "changed-binary" {
++				f, err := os.OpenFile(ref.Path, os.O_WRONLY|os.O_APPEND, 0)
++				if err != nil {
++					t.Fatal(err)
++				}
++				_, err = f.WriteString("changed executable\n")
++				f.Close()
++				if err != nil {
++					t.Fatal(err)
++				}
++				scope := workledger.Scope{Organization: "org", Project: "project", Stream: "work-ledger", Number: 1, WorkRepository: "owner/runtime", RecordRepository: "owner/org", Issues: []int{719}}
++				if _, err := c.WorkLedgerStores["org"].QueryChain(context.Background(), scope, workledger.ChainQuery{Limit: 1}); err == nil {
++					t.Fatal("changed executable ran after startup pin")
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/service/work_ledger_socket_test.go b/internal/service/work_ledger_socket_test.go
+index 435429ca..a042a62b 100644
+--- a/internal/service/work_ledger_socket_test.go
++++ b/internal/service/work_ledger_socket_test.go
+@@ -120,10 +120,6 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 		t.Fatal(err)
+ 	}
+ 	config := workledger.GitStoreConfig{Root: recordRoot, GitBinary: binary, Ref: "refs/heads/ledger", Organization: scope.Organization, RecordRepository: scope.RecordRepository}
+-	writer, err := workledger.NewGitStore(context.Background(), config)
+-	if err != nil {
+-		t.Fatal(err)
+-	}
+ 	project := organization.Project{SchemaVersion: 1, OrganizationID: scope.Organization, ProjectID: scope.Project, Seats: []string{"operator", "principal", "master", "sparring"}}
+ 	if err := organization.ValidateProject(project); err != nil {
+ 		t.Fatal("invalid canonical project fixture", err)
+@@ -161,7 +157,12 @@ func TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline(t *testing.
+ 	ep.ProcessIncarnation = run.ProcessIncarnation
+ 	driver := lifecycle.NewClaudeDriver(os.Args[0], "-test.run=^TestLedgerSocketProviderHelper$")
+ 	driver.AcceptanceTimeout = time.Millisecond
+-	c := &Coordinator{RuntimeRoot: root, controllerInstanceID: run.ControllerInstanceID, WorkLedgerStores: map[string]*workledger.GitStore{scope.Organization: writer}, lifecycle: &lifecycle.Controller{Store: store, Drivers: map[lifecycle.Provider]lifecycle.Driver{lifecycle.ProviderClaude: driver}}}
++	manifest := workLedgerStoreConfig{Schema: "zeo.work-ledger-stores/v1", Stores: []workLedgerStoreEntry{{Organization: scope.Organization, RecordRepository: scope.RecordRepository, Root: recordRoot, Ref: config.Ref, Git: ledgerConfigGitReference(t, binary)}}}
++	configPath, configDigest := ledgerConfigFile(t, filepath.Join(root, "ledger-stores.json"), manifest)
++	c := &Coordinator{RuntimeRoot: root, controllerInstanceID: run.ControllerInstanceID, WorkLedgerConfigPath: configPath, WorkLedgerConfigSHA256: configDigest, lifecycle: &lifecycle.Controller{Store: store, Drivers: map[lifecycle.Provider]lifecycle.Driver{lifecycle.ProviderClaude: driver}}}
++	if err := c.loadWorkLedgerStores(context.Background()); err != nil {
++		t.Fatal("reviewed ledger store configuration refused", err)
++	}
+ 	api := NewAPIServer(root, c.handle)
+ 	if err := api.Listen(); err != nil {
+ 		t.Fatal(err)
+diff --git a/internal/workledger/git_store.go b/internal/workledger/git_store.go
+index 899ad9f5..8e51340d 100644
+--- a/internal/workledger/git_store.go
++++ b/internal/workledger/git_store.go
+@@ -23,6 +23,7 @@ import (
+ 	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
+ 	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
+ 	_ "modernc.org/sqlite"
+ )
+ 
+@@ -38,6 +39,7 @@ var gitObjectID = regexp.MustCompile(`^(?:[0-9a-f]{40}|[0-9a-f]{64})$`)
+ type GitStore struct {
+ 	root, git, ref, control  string
+ 	organization, repository string
++	gitSHA256                string
+ 	rootInfo                 os.FileInfo
+ 	after                    func(string) // deterministic interruption boundary for process fixtures
+ }
+@@ -48,6 +50,7 @@ type GitStoreConfig struct {
+ 	Ref              string
+ 	Organization     string
+ 	RecordRepository string
++	GitSHA256        string
+ }
+ 
+ type SOWOperation struct {
+@@ -93,7 +96,7 @@ func NewGitStore(ctx context.Context, config GitStoreConfig) (*GitStore, error)
+ 	if err != nil || resolved != root {
+ 		return nil, ErrStore
+ 	}
+-	s := &GitStore{root: root, git: gitBinary, ref: ref, rootInfo: info, organization: config.Organization, repository: config.RecordRepository}
++	s := &GitStore{root: root, git: gitBinary, ref: ref, rootInfo: info, organization: config.Organization, repository: config.RecordRepository, gitSHA256: config.GitSHA256}
+ 	if _, err := s.run(ctx, nil, nil, 4096, "check-ref-format", ref); err != nil {
+ 		return nil, ErrStore
+ 	}
+@@ -139,6 +142,9 @@ func (b *boundedOutput) Write(p []byte) (int, error) {
+ 	return b.data.Write(p)
+ }
+ func (s *GitStore) run(ctx context.Context, env []string, input []byte, limit int, args ...string) ([]byte, error) {
++	if err := s.verifyGit(); err != nil {
++		return nil, err
++	}
+ 	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+ 	defer cancel()
+ 	cmd := s.command(ctx, env, args...)
+@@ -151,6 +157,15 @@ func (s *GitStore) run(ctx context.Context, env []string, input []byte, limit in
+ 	}
+ 	return bytes.Clone(out.data.Bytes()), nil
+ }
++
++func (s *GitStore) verifyGit() error {
++	// Legacy library callers retain explicit trusted configuration. The daemon
++	// loader requires this pin; every command revalidates it before execution.
++	if s.gitSHA256 != "" && seatprofile.ValidateExecutable(seatprofile.FileReference{Path: s.git, SHA256: s.gitSHA256}) != nil {
++		return ErrStore
++	}
++	return nil
++}
+ func (s *GitStore) head(ctx context.Context) (string, error) {
+ 	if s.control != "" {
+ 		dir, err := s.run(ctx, nil, nil, 4096, "rev-parse", "--absolute-git-dir")
+@@ -546,6 +561,9 @@ func (s *GitStore) withLaneIndex(ctx context.Context, head string, scope Scope,
+ }
+ 
+ func (s *GitStore) walkTree(ctx context.Context, head, dir string, visit func(string, string) error) error {
++	if err := s.verifyGit(); err != nil {
++		return err
++	}
+ 	ctx, cancel := context.WithCancel(ctx)
+ 	defer cancel()
+ 	cmd := s.command(ctx, nil, "ls-tree", "-rz", head, "--", dir)

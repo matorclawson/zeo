@@ -1,0 +1,549 @@
+diff --git a/internal/workledger/record.go b/internal/workledger/record.go
+new file mode 100644
+index 00000000..deb4cafc
+--- /dev/null
++++ b/internal/workledger/record.go
+@@ -0,0 +1,297 @@
++// Package workledger encodes runtime-attributed, content-addressed work records
++// using the organization's existing SOW schema. Record validation is not actor,
++// execution, publication, review, or merge authority.
++package workledger
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"path/filepath"
++	"reflect"
++	"regexp"
++	"slices"
++	"strconv"
++	"strings"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
++	"github.com/zeroemployeeorg/zero-employee/internal/authorityjson"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++const MaxRecordBytes = 1 << 20
++const envelopeField = "work_ledger_record"
++
++var ErrRecord = errors.New("workledger.record_invalid")
++var ErrScope = errors.New("workledger.scope_refused")
++var component = regexp.MustCompile(`^[a-z0-9]+(?:-[a-z0-9]+)*$`)
++var opaque = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}$`)
++var hash = regexp.MustCompile(`^sha256:[0-9a-f]{64}$`)
++
++// Scope is supplied by the trusted runtime after lane admission. It contains no
++// filesystem path and cannot itself authenticate a caller or authorize a write.
++type Scope struct {
++	Organization     string `json:"organization"`
++	Project          string `json:"project"`
++	Stream           string `json:"stream"`
++	Number           int    `json:"number"`
++	WorkRepository   string `json:"work_repository"`
++	RecordRepository string `json:"record_repository"`
++	Issues           []int  `json:"issues"`
++}
++
++// Envelope is part of the hashed frontmatter, never a sidecar acknowledgement.
++// SourceDigest binds the SOW document with this envelope removed. The record's
++// own digest is computed over all bytes, so it is not embedded recursively.
++type Envelope struct {
++	Schema       string    `json:"schema"`
++	Scope        Scope     `json:"scope"`
++	Kind         string    `json:"kind"`
++	Sequence     uint64    `json:"sequence"`
++	Previous     string    `json:"previous"`
++	OperationID  string    `json:"operation_id"`
++	Seat         string    `json:"seat"`
++	RecordedAt   time.Time `json:"recorded_at"`
++	SourceDigest string    `json:"source_digest"`
++}
++
++type Record struct {
++	Envelope     Envelope
++	Digest       string
++	RelativePath string
++	Document     []byte
++}
++
++func repository(v string) bool {
++	parts := strings.Split(v, "/")
++	return len(parts) == 2 && opaque.MatchString(parts[0]) && opaque.MatchString(parts[1]) && !strings.ContainsAny(v, ":")
++}
++func (s Scope) Validate() error {
++	if !opaque.MatchString(s.Organization) || !component.MatchString(s.Project) || len(s.Project) > 64 || !component.MatchString(s.Stream) || len(s.Stream) > 64 || s.Number < 1 || s.Number > 999999 || !repository(s.WorkRepository) || !repository(s.RecordRepository) || len(s.Issues) == 0 || len(s.Issues) > 128 {
++		return ErrScope
++	}
++	prior := 0
++	for _, issue := range s.Issues {
++		if issue <= prior {
++			return ErrScope
++		}
++		prior = issue
++	}
++	return nil
++}
++func (e Envelope) validate() error {
++	if e.Schema != "zeo.work-ledger-record/v1" || e.Scope.Validate() != nil || e.Sequence == 0 || !opaque.MatchString(e.OperationID) || !opaque.MatchString(e.Seat) || e.RecordedAt.IsZero() || !hash.MatchString(e.SourceDigest) {
++		return ErrRecord
++	}
++	if e.Sequence == 1 {
++		if e.Previous != "" || e.Kind != "charter" {
++			return ErrRecord
++		}
++	} else if !hash.MatchString(e.Previous) || e.Kind == "charter" {
++		return ErrRecord
++	}
++	switch e.Kind {
++	case "charter", "transition", "claim", "bind", "finding", "closeout":
++	default:
++		return ErrRecord
++	}
++	return nil
++}
++func digest(data []byte) string {
++	sum := sha256.Sum256(data)
++	return "sha256:" + hex.EncodeToString(sum[:])
++}
++func unambiguousFields(fm map[string]any) bool {
++	seen := map[string]bool{}
++	for key := range fm {
++		folded := strings.ToLower(key)
++		if seen[folded] {
++			return false
++		}
++		seen[folded] = true
++	}
++	return true
++}
++func recordPath(e Envelope, d string) string {
++	// Preserve the canonical SOW basename. Sequence and content identity live in
++	// its enclosing record directory, without inventing a SOW revision suffix.
++	directory := fmt.Sprintf("%020d-%s-%s", e.Sequence, e.Kind, strings.TrimPrefix(d, "sha256:"))
++	return filepath.ToSlash(filepath.Join("projects", e.Scope.Project, "sow", e.Scope.Stream, "records", directory, authoring.CanonicalSOWFilename(e.Scope.Stream, e.Scope.Number, "record")))
++}
++func documentScope(fm map[string]any, e Envelope) error {
++	if corpus.String(fm["sow"]) != e.Scope.Stream || corpus.String(fm["project"]) != e.Scope.Project || corpus.String(fm["work_repo"]) != e.Scope.WorkRepository || corpus.String(fm["sow_repo"]) != e.Scope.RecordRepository || corpus.String(fm["n"]) != strconv.Itoa(e.Scope.Number) {
++		return ErrScope
++	}
++	rev, ok := fm["rev"].(int)
++	if !ok || rev < 1 {
++		return ErrRecord
++	}
++	if e.Sequence == 1 {
++		if rev != 1 || corpus.String(fm["supersedes"]) != "none" {
++			return ErrRecord
++		}
++	} else if corpus.String(fm["supersedes"]) != e.Previous {
++		return ErrRecord
++	}
++	status, ok := fm["status"].(string)
++	if !ok {
++		return ErrRecord
++	}
++	// The existing SOW validator owns the status vocabulary. These restrictions
++	// bind the envelope kind to its document, not to evidence of actual success.
++	switch e.Kind {
++	case "charter":
++		if status != "DRAFT" && status != "DESIGN" {
++			return ErrRecord
++		}
++	case "finding":
++		if status != "FINDING" {
++			return ErrRecord
++		}
++	case "closeout":
++		if status != "CLOSEOUT" && status != "HANDOVER" {
++			return ErrRecord
++		}
++	case "claim", "bind":
++		if rows, ok := fm["ledger"].([]any); !ok || len(rows) == 0 {
++			return ErrRecord
++		}
++	}
++	return nil
++}
++func validateDocument(root string, e Envelope, data []byte) error {
++	path := filepath.Join(root, filepath.FromSlash(recordPath(e, "sha256:"+strings.Repeat("0", 64))))
++	if authoring.ValidateSOW(root, path, data) != nil {
++		return ErrRecord
++	}
++	return nil
++}
++
++// BuildSOWRecord is a pure preparation operation: no files, git, provider calls,
++// or actor effects. root supplies the existing SOW validator's doctrine context.
++// The caller must derive attribution and lineage under runtime admission before
++// committing this record. No missing identity is filled from the environment.
++func BuildSOWRecord(root string, e Envelope, document []byte) (Record, error) {
++	if !filepath.IsAbs(root) || len(document) == 0 || len(document) > MaxRecordBytes {
++		return Record{}, ErrRecord
++	}
++	if e.SourceDigest != "" {
++		return Record{}, ErrRecord
++	}
++	// Copy caller-owned slices before adding them to the immutable representation.
++	e.Scope.Issues = slices.Clone(e.Scope.Issues)
++	fm, body, err := corpus.ParseFrontmatter(document)
++	if err != nil || !unambiguousFields(fm) {
++		return Record{}, ErrRecord
++	}
++	for key := range fm {
++		if strings.EqualFold(key, envelopeField) {
++			return Record{}, ErrRecord
++		}
++	}
++	source, err := corpus.RenderFrontmatter(fm, body)
++	if err != nil || len(source) > MaxRecordBytes {
++		return Record{}, ErrRecord
++	}
++	e.SourceDigest = digest(source)
++	if e.validate() != nil {
++		return Record{}, ErrRecord
++	}
++	if err := documentScope(fm, e); err != nil {
++		return Record{}, err
++	}
++	if err := validateDocument(root, e, source); err != nil {
++		return Record{}, err
++	}
++	// The same closed JSON envelope is embedded as an ordinary YAML mapping.
++	// JSON supplies time formatting and prevents an independent YAML schema.
++	data, err := json.Marshal(e)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	// JSON is a YAML mapping too. Use the existing parser so uint64 sequence
++	// values never round through a float64 during embedding.
++	header := append([]byte("---\n"), data...)
++	header = append(header, []byte("\n---\n")...)
++	fields, _, err := corpus.ParseFrontmatter(header)
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	fm[envelopeField] = fields
++	encoded, err := corpus.RenderFrontmatter(fm, body)
++	if err != nil || len(encoded) > MaxRecordBytes {
++		return Record{}, ErrRecord
++	}
++	d := digest(encoded)
++	return ReadSOWRecord(root, e.Scope, recordPath(e, d), encoded)
++}
++
++// ReadSOWRecord verifies complete content identity, canonical bytes, original
++// source binding, lane identity and the existing SOW validator. Previous is a
++// reference only: chain validation must separately inspect the predecessor.
++// This works with an offline clone and never treats embedded checks as commands.
++func ReadSOWRecord(root string, scope Scope, relativePath string, data []byte) (Record, error) {
++	if !filepath.IsAbs(root) || scope.Validate() != nil || len(data) == 0 || len(data) > MaxRecordBytes || !filepath.IsLocal(relativePath) || filepath.ToSlash(filepath.Clean(relativePath)) != relativePath {
++		return Record{}, ErrRecord
++	}
++	fm, body, err := corpus.ParseFrontmatter(data)
++	if err != nil || !unambiguousFields(fm) {
++		return Record{}, ErrRecord
++	}
++	encoded, err := json.Marshal(fm[envelopeField])
++	if err != nil {
++		return Record{}, ErrRecord
++	}
++	var e Envelope
++	if authorityjson.Decode(encoded, &e) != nil || e.validate() != nil || !reflect.DeepEqual(e.Scope, scope) {
++		return Record{}, ErrScope
++	}
++	d := digest(data)
++	if relativePath != recordPath(e, d) {
++		return Record{}, ErrRecord
++	}
++	if err := documentScope(fm, e); err != nil {
++		return Record{}, err
++	}
++	canonical, err := corpus.RenderFrontmatter(fm, body)
++	if err != nil || !bytes.Equal(canonical, data) {
++		return Record{}, ErrRecord
++	}
++	delete(fm, envelopeField)
++	source, err := corpus.RenderFrontmatter(fm, body)
++	if err != nil || digest(source) != e.SourceDigest {
++		return Record{}, ErrRecord
++	}
++	if err := validateDocument(root, e, source); err != nil {
++		return Record{}, err
++	}
++	return Record{Envelope: e, Digest: d, RelativePath: relativePath, Document: bytes.Clone(data)}, nil
++}
++
++// VerifySuccessor binds an already verified record to the exact previous bytes.
++// It does not authorize a state transition or prove a claimed check succeeded.
++func VerifySuccessor(root string, scope Scope, previous, current Record) error {
++	p, err := ReadSOWRecord(root, scope, previous.RelativePath, previous.Document)
++	if err != nil || p.Digest != previous.Digest || !reflect.DeepEqual(p.Envelope, previous.Envelope) {
++		return ErrRecord
++	}
++	c, err := ReadSOWRecord(root, scope, current.RelativePath, current.Document)
++	if err != nil || c.Digest != current.Digest || !reflect.DeepEqual(c.Envelope, current.Envelope) {
++		return ErrRecord
++	}
++	if p.Envelope.Sequence == ^uint64(0) || c.Envelope.Sequence != p.Envelope.Sequence+1 || c.Envelope.Previous != p.Digest || c.Envelope.RecordedAt.Before(p.Envelope.RecordedAt) || c.Envelope.OperationID == p.Envelope.OperationID {
++		return ErrRecord
++	}
++	priorFields, _, _ := corpus.ParseFrontmatter(p.Document)
++	currentFields, _, _ := corpus.ParseFrontmatter(c.Document)
++	priorRev := priorFields["rev"].(int)
++	currentRev := currentFields["rev"].(int)
++	if currentRev <= priorRev || currentRev-priorRev != 1 {
++		return ErrRecord
++	}
++	return nil
++}
+diff --git a/internal/workledger/record_test.go b/internal/workledger/record_test.go
+new file mode 100644
+index 00000000..009c72bb
+--- /dev/null
++++ b/internal/workledger/record_test.go
+@@ -0,0 +1,240 @@
++package workledger
++
++import (
++	"bytes"
++	"os"
++	"path/filepath"
++	"reflect"
++	"strings"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/authoring"
++	"github.com/zeroemployeeorg/zero-employee/internal/corpus"
++)
++
++func fixture(t *testing.T) (string, Envelope, []byte) {
++	t.Helper()
++	root := t.TempDir()
++	e := Envelope{Schema: "zeo.work-ledger-record/v1", Scope: Scope{Organization: "org", Project: "project", Stream: "work-ledger", Number: 1, WorkRepository: "owner/runtime", RecordRepository: "owner/org", Issues: []int{717, 719}}, Kind: "charter", Sequence: 1, OperationID: "charter-one", Seat: "principal", RecordedAt: time.Date(2026, 9, 21, 0, 0, 0, 0, time.UTC)}
++	fm, err := authoring.BuildFrontmatter(root, authoring.SOWSpec{Project: e.Scope.Project, Stream: e.Scope.Stream, Title: "Work ledger", Status: "DESIGN", Lifecycle: "DESIGN-MEMO", DoneWhen: "The scoped work history remains readable offline.", RequestedBy: "retained-operator-direction", WorkRepo: e.Scope.WorkRepository, SOWRepo: e.Scope.RecordRepository, Today: e.RecordedAt, Extra: map[string]any{"rev": 1, "supersedes": "none"}}, 1)
++	if err != nil {
++		t.Fatal(err)
++	}
++	data, err := authoring.RenderSOW(fm, "# Work ledger\n\nThis is retained data, not permission to run a command.\n")
++	if err != nil {
++		t.Fatal(err)
++	}
++	return root, e, data
++}
++func modify(t *testing.T, data []byte, fn func(map[string]any)) []byte {
++	t.Helper()
++	fm, body, err := corpus.ParseFrontmatter(data)
++	if err != nil {
++		t.Fatal(err)
++	}
++	fn(fm)
++	out, err := corpus.RenderFrontmatter(fm, body)
++	if err != nil {
++		t.Fatal(err)
++	}
++	return out
++}
++func TestSOWRecordUsesExistingSchemaAndOfflineIdentity(t *testing.T) {
++	root, e, data := fixture(t)
++	original := bytes.Clone(data)
++	record, err := BuildSOWRecord(root, e, data)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if !bytes.Equal(data, original) || e.SourceDigest != "" {
++		t.Fatal("builder mutated caller data")
++	}
++	if record.Digest != digest(record.Document) || record.Envelope.SourceDigest == "" || record.Envelope.Seat != e.Seat {
++		t.Fatal("lost record identity", record)
++	}
++	path := filepath.Join(root, filepath.FromSlash(record.RelativePath))
++	if err := authoring.ValidateSOW(root, path, record.Document); err != nil {
++		t.Fatal("existing sow-lint rejected record", err)
++	}
++	entries, err := os.ReadDir(root)
++	if err != nil || len(entries) != 0 {
++		t.Fatal("pure codec wrote files", entries, err)
++	}
++	// A different offline clone root is sufficient; no repository/provider lookup.
++	clone := t.TempDir()
++	reopened, err := ReadSOWRecord(clone, e.Scope, record.RelativePath, record.Document)
++	if err != nil || !reflect.DeepEqual(reopened, record) {
++		t.Fatal("offline read changed identity", err)
++	}
++	data[0] = 'x'
++	e.Scope.Issues[0] = 1
++	if record.Envelope.Scope.Issues[0] != 717 || record.Document[0] != '-' {
++		t.Fatal("retained data aliases caller memory")
++	}
++}
++func TestSOWRecordRefusesScopeSchemaAndCallerEnvelope(t *testing.T) {
++	for _, mode := range []string{"work-repo", "record-repo", "project", "stream", "number", "schema", "missing-check", "duplicate-yaml", "caller-envelope", "missing-revision", "charter-supersedes", "unknown-kind", "unsorted-issues", "unsafe-seat", "unsafe-stream"} {
++		t.Run(mode, func(t *testing.T) {
++			root, e, data := fixture(t)
++			switch mode {
++			case "work-repo":
++				e.Scope.WorkRepository = "other/runtime"
++			case "record-repo":
++				e.Scope.RecordRepository = "other/org"
++			case "project":
++				e.Scope.Project = "other"
++			case "stream":
++				e.Scope.Stream = "other"
++			case "number":
++				e.Scope.Number = 2
++			case "schema":
++				data = modify(t, data, func(fm map[string]any) { fm["schema_rev"] = 18 })
++			case "missing-check":
++				data = modify(t, data, func(fm map[string]any) {
++					fm["ledger"] = []any{map[string]any{"claim": "shipped", "state": "SHIPPED", "commit": strings.Repeat("a", 40), "check": ""}}
++				})
++			case "duplicate-yaml":
++				data = bytes.Replace(data, []byte("---\n"), []byte("---\nstatus: DESIGN\n"), 1)
++			case "caller-envelope":
++				data = modify(t, data, func(fm map[string]any) { fm[envelopeField] = map[string]any{"seat": "forged"} })
++			case "missing-revision":
++				data = modify(t, data, func(fm map[string]any) { delete(fm, "rev") })
++			case "charter-supersedes":
++				data = modify(t, data, func(fm map[string]any) { fm["supersedes"] = "sha256:" + strings.Repeat("a", 64) })
++			case "unknown-kind":
++				e.Kind = "run-command"
++			case "unsorted-issues":
++				e.Scope.Issues = []int{719, 717}
++			case "unsafe-seat":
++				e.Seat = "../principal"
++			case "unsafe-stream":
++				e.Scope.Stream = "../stream"
++			}
++			if _, err := BuildSOWRecord(root, e, data); err == nil {
++				t.Fatal("invalid record prepared", mode)
++			}
++		})
++	}
++}
++func TestSOWRecordReadbackRefusesTamperingAndNoncanonicalBytes(t *testing.T) {
++	for _, mode := range []string{"body", "path", "scope", "unknown-envelope-field", "metadata", "format", "source-digest"} {
++		t.Run(mode, func(t *testing.T) {
++			root, e, data := fixture(t)
++			record, err := BuildSOWRecord(root, e, data)
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := record.RelativePath
++			encoded := record.Document
++			scope := e.Scope
++			switch mode {
++			case "body":
++				encoded = append(bytes.Clone(encoded), []byte("changed\n")...)
++			case "path":
++				path = "../" + path
++			case "scope":
++				scope.Issues = []int{717}
++			case "format":
++				encoded = bytes.Replace(encoded, []byte("schema_rev: 17"), []byte("schema_rev:  17"), 1)
++			default:
++				encoded = modify(t, encoded, func(fm map[string]any) {
++					meta := fm[envelopeField].(map[string]any)
++					switch mode {
++					case "unknown-envelope-field":
++						meta["execute"] = true
++					case "metadata":
++						meta["seat"] = "other"
++					case "source-digest":
++						meta["source_digest"] = "sha256:" + strings.Repeat("e", 64)
++					}
++				})
++			}
++			if _, err := ReadSOWRecord(root, scope, path, encoded); err == nil {
++				t.Fatal("changed record accepted", mode)
++			}
++			if mode == "unknown-envelope-field" || mode == "source-digest" || mode == "format" {
++				// A newly computed filename cannot bless malformed structure/source links.
++				path = recordPath(record.Envelope, digest(encoded))
++				if _, err := ReadSOWRecord(root, scope, path, encoded); err == nil {
++					t.Fatal("rehashing blessed invalid record", mode)
++				}
++			}
++		})
++	}
++}
++func TestSOWRecordSuccessorBindsExactPriorAndRevision(t *testing.T) {
++	root, e, data := fixture(t)
++	first, err := BuildSOWRecord(root, e, data)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, mode := range []string{"valid", "wrong-prior", "wrong-sequence", "old-revision", "backward-time", "reused-operation", "forged-envelope"} {
++		t.Run(mode, func(t *testing.T) {
++			next := e
++			next.Kind = "transition"
++			next.Sequence = 2
++			next.Previous = first.Digest
++			next.OperationID = "transition-two"
++			next.RecordedAt = e.RecordedAt.Add(time.Minute)
++			revision := 2
++			switch mode {
++			case "wrong-prior":
++				next.Previous = "sha256:" + strings.Repeat("a", 64)
++			case "wrong-sequence":
++				next.Sequence = 3
++			case "old-revision":
++				revision = 1
++			case "backward-time":
++				next.RecordedAt = e.RecordedAt.Add(-time.Minute)
++			case "reused-operation":
++				next.OperationID = e.OperationID
++			}
++			changed := modify(t, data, func(fm map[string]any) {
++				fm["rev"] = revision
++				fm["supersedes"] = next.Previous
++				fm["status"] = "PROGRESS"
++			})
++			second, err := BuildSOWRecord(root, next, changed)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if mode == "forged-envelope" {
++				second.Envelope.Previous = "sha256:" + strings.Repeat("f", 64)
++			}
++			err = VerifySuccessor(root, e.Scope, first, second)
++			if (err == nil) != (mode == "valid") {
++				t.Fatal(mode, err)
++			}
++		})
++	}
++}
++func TestSOWRecordPreservesLargeSequenceWithoutFloatRounding(t *testing.T) {
++	root, e, data := fixture(t)
++	e.Kind = "transition"
++	e.Sequence = ^uint64(0)
++	e.Previous = "sha256:" + strings.Repeat("a", 64)
++	data = modify(t, data, func(fm map[string]any) { fm["rev"] = 2; fm["supersedes"] = e.Previous; fm["status"] = "PROGRESS" })
++	record, err := BuildSOWRecord(root, e, data)
++	if err != nil || record.Envelope.Sequence != e.Sequence {
++		t.Fatal("sequence rounded", record.Envelope.Sequence, err)
++	}
++}
++
++func TestSOWRecordRefusesCaseAliasesOfAuthorityFields(t *testing.T) {
++	root, e, data := fixture(t)
++	for _, key := range []string{"WORK_LEDGER_RECORD", "Work_Repo", "STATUS"} {
++		changed := modify(t, data, func(fm map[string]any) { fm[key] = "forged" })
++		if _, err := BuildSOWRecord(root, e, changed); err == nil {
++			t.Fatal("case alias accepted", key)
++		}
++	}
++	record, err := BuildSOWRecord(root, e, data)
++	if err != nil {
++		t.Fatal(err)
++	}
++	changed := modify(t, record.Document, func(fm map[string]any) { fm["WORK_LEDGER_RECORD"] = fm[envelopeField] })
++	if _, err := ReadSOWRecord(root, e.Scope, recordPath(e, digest(changed)), changed); err == nil {
++		t.Fatal("rehashing blessed duplicate envelope aliases")
++	}
++}

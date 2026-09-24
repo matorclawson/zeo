@@ -1,0 +1,134 @@
+Note: switching to 'b5e520caa1254f06a9e43a578c0c8b09fd744388'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "b5e520caa1254f06a9e43a578c0c8b09fd744388"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; go test -race ./internal/authorityjson ./internal/localci ./internal/delivery ./internal/reviewartifact ./internal/organization ./internal/lifecycle ./internal/inferenceadapter ./internal/service; make verify RELEASE_BASE=9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L10:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L11:1s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L12:1s] go: downloading golang.org/x/text v0.14.0
+[verification:L13:6s] go: downloading modernc.org/libc v1.74.4
+[verification:L14:10s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L15:10s] go: downloading github.com/google/uuid v1.6.0
+[verification:L16:10s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L17:10s] go: downloading modernc.org/memory v1.11.0
+[verification:L18:10s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L19:17s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorityjson	1.023s
+[verification:L20:33s] --- FAIL: TestWorkerCustodyGenerationSurvivesRestartAndRefusesReplacement (0.00s)
+[verification:L21:33s]     worker_custody_identity_test.go:70: replacement crossed reservation custody check
+[verification:L22:33s] --- FAIL: TestWorkerOwnerAmbiguityCannotReserveReleaseOrAuthorizeTransition (0.00s)
+[verification:L23:33s]     worker_owner_ambiguity_test.go:38: ambiguous custody crossed storage validation boundary
+[verification:L24:33s] FAIL
+[verification:L25:33s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/localci	9.267s
+[verification:L26:44s] --- FAIL: TestReviewPolicyAdapterPublishesAndReconcilesOneExactComment (0.05s)
+[verification:L27:44s]     --- FAIL: TestReviewPolicyAdapterPublishesAndReconcilesOneExactComment/lost_reply=false (0.03s)
+[verification:L28:44s]         review_publication_adapter_integration_test.go:108: exact comment not independently acknowledged {review-comment-5e4dfe6d42444868e47e05c237aa9d50d7fbb1407f1a63388f7426b1736ed695 HELD false <nil>} seatprofile.file_type_or_mode_unsafe 0 0 0
+[verification:L29:44s]     --- FAIL: TestReviewPolicyAdapterPublishesAndReconcilesOneExactComment/lost_reply=true (0.03s)
+[verification:L30:44s]         review_publication_adapter_integration_test.go:101: {review-comment-5e4dfe6d42444868e47e05c237aa9d50d7fbb1407f1a63388f7426b1736ed695 HELD false <nil>} seatprofile.file_type_or_mode_unsafe
+[verification:L31:44s] --- FAIL: TestReviewSweepBudgetSurvivesRestartAndCannotChangeIdentity (0.02s)
+[verification:L32:44s]     review_publication_budget_test.go:42: inspection: {State:UNKNOWN Reason:review.publication_budget_unknown Attempts:<nil> Limit:<nil> NextAttemptAt:<nil>}, wanted AVAILABLE/0
+[verification:L33:44s] --- FAIL: TestReviewPublicationPolicyFencesFinalWriteAndUnknownRetry (0.12s)
+[verification:L34:44s]     --- FAIL: TestReviewPublicationPolicyFencesFinalWriteAndUnknownRetry/success (0.02s)
+[verification:L35:44s]         review_publication_execution_test.go:60: {review-comment-5e4dfe6d42444868e47e05c237aa9d50d7fbb1407f1a63388f7426b1736ed695 HELD false <nil>} 0 seatprofile.file_type_or_mode_unsafe
+[verification:L36:44s]     --- FAIL: TestReviewPublicationPolicyFencesFinalWriteAndUnknownRetry/lost-reply (0.02s)
+[verification:L37:44s]         review_publication_execution_test.go:69: seatprofile.file_type_or_mode_unsafe
+[verification:L38:44s] FAIL
+[verification:L39:44s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/delivery	5.684s
+[verification:L40:44s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reviewartifact	1.038s
+[verification:L41:52s] --- FAIL: TestReviewCallIntentIsExclusiveAcrossStoresAndRuntimeLoss (0.01s)
+[verification:L42:52s]     review_call_intent_test.go:32: {0    []} organization.review_execution_storage_unsafe
+[verification:L43:52s] --- FAIL: TestReviewCallIntentNeverRepairsPartialOrPublicIntent (0.01s)
+[verification:L44:52s]     review_call_intent_test.go:70: {0    []} organization.review_execution_storage_unsafe
+[verification:L45:52s] --- FAIL: TestReviewExecutionBindingCannotMoveAcrossJobsGrantsOrRoots (0.01s)
+[verification:L46:52s]     review_execution_test.go:26: {0    []} organization.review_execution_storage_unsafe
+[verification:L47:52s] FAIL
+[verification:L48:52s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/organization	12.233s
+[verification:L49:115s] --- FAIL: TestReviewGrantCannotBeRelabeledAsMapJob (0.02s)
+[verification:L50:115s]     evidence_capability_test.go:59: lifecycle.evidence_authority_required
+[verification:L51:115s] --- FAIL: TestMapWorkerAndReaderRejectReviewBeforeAnyDependency (0.00s)
+[verification:L52:115s]     evidence_capability_test.go:107: lifecycle.evidence_authority_required
+[verification:L53:115s] --- FAIL: TestPreparedReviewRequestUsesTrustedBuilderAndModelIdentity (0.01s)
+[verification:L54:115s]     evidence_request_test.go:14: lifecycle.evidence_authority_required
+[verification:L55:115s] --- FAIL: TestReviewAdmissionReconcilesRetainedOwnerWithoutDuplicateCharge (0.02s)
+[verification:L56:115s]     --- FAIL: TestReviewAdmissionReconcilesRetainedOwnerWithoutDuplicateCharge/fresh (0.01s)
+[verification:L57:115s]         review_admission_test.go:19: lifecycle.evidence_authority_required
+[verification:L58:115s]     --- FAIL: TestReviewAdmissionReconcilesRetainedOwnerWithoutDuplicateCharge/owner-before-local-commit (0.01s)
+[verification:L59:115s]         review_admission_test.go:19: lifecycle.evidence_authority_required
+[verification:L60:115s] --- FAIL: TestReviewAdmissionRefusesReconstructionAfterUnknownCall (0.01s)
+[verification:L61:115s]     review_admission_test.go:83: lifecycle.evidence_authority_required
+[verification:L62:115s] --- FAIL: TestReviewGrantDerivesSourceIdentityButCannotEnterMapDispatcher (0.02s)
+[verification:L63:115s]     review_assignment_test.go:70: review capability admission true lifecycle.evidence_authority_required
+[verification:L64:115s] --- FAIL: TestReviewGrantRejectsChangedProofAndMissingSource (0.01s)
+[verification:L65:115s]     review_assignment_test.go:105: lifecycle.evidence_authority_required
+[verification:L66:115s] --- FAIL: TestReviewGrantPinsCanonicalJournalRootAndRefusesRedirectedAlias (0.01s)
+[verification:L67:115s]     review_assignment_test.go:178: lifecycle.evidence_authority_required
+[verification:L68:115s] --- FAIL: TestReviewDeliveryReconcilesRecordedEvidenceButCannotWriteAfterRevocation (0.01s)
+[verification:L69:115s]     review_delivery_test.go:18: lifecycle.evidence_authority_required
+[verification:L70:115s] --- FAIL: TestReviewExecutionIdentityRequiresSharedOwnerAndCall (0.01s)
+[verification:L71:115s]     review_execution_binding_test.go:16: lifecycle.evidence_authority_required
+[verification:L72:115s] --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority (0.07s)
+[verification:L73:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/commit (0.01s)
+[verification:L74:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L75:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/exec-transition (0.01s)
+[verification:L76:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L77:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/revoked (0.01s)
+[verification:L78:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L79:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/closed (0.01s)
+[verification:L80:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L81:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/expired (0.01s)
+[verification:L82:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L83:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/changed-process (0.01s)
+[verification:L84:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L85:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/changed-parent (0.01s)
+[verification:L86:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L87:115s]     --- FAIL: TestReviewGenerationAdmissionFencesIntentAndRefusesStaleAuthority/wrong-engine (0.01s)
+[verification:L88:115s]         review_generation_admission_test.go:31: lifecycle.evidence_authority_required
+[verification:L89:115s] --- FAIL: TestReviewInputReadsOnlyGrantBoundRequest (0.01s)
+[verification:L90:115s]     review_input_test.go:14: lifecycle.evidence_authority_required
+[verification:L91:115s] --- FAIL: TestReviewLaunchUsesOwnedGateAndIndependentCleanup (0.04s)
+[verification:L92:115s]     --- FAIL: TestReviewLaunchUsesOwnedGateAndIndependentCleanup/bound (0.01s)
+[verification:L93:115s]         review_launch_test.go:17: lifecycle.evidence_authority_required
+[verification:L94:115s]     --- FAIL: TestReviewLaunchUsesOwnedGateAndIndependentCleanup/spawn-failed (0.01s)
+[verification:L95:115s]         review_launch_test.go:17: lifecycle.evidence_authority_required
+[verification:L96:115s]     --- FAIL: TestReviewLaunchUsesOwnedGateAndIndependentCleanup/authority-lost (0.01s)
+[verification:L97:115s]         review_launch_test.go:17: lifecycle.evidence_authority_required
+[verification:L98:115s]     --- FAIL: TestReviewLaunchUsesOwnedGateAndIndependentCleanup/spent (0.01s)
+[verification:L99:115s]         review_launch_test.go:17: lifecycle.evidence_authority_required
+[verification:L100:115s] --- FAIL: TestReviewRecoveryPreservesSelectedOutboxAndChargeAfterActorRevocation (0.01s)
+[verification:L101:115s]     review_recovery_test.go:18: lifecycle.evidence_authority_required
+[verification:L102:115s] --- FAIL: TestReviewSelectionRetryCleanupAndDelivery (0.01s)
+[verification:L103:115s]     review_selection_integration_test.go:18: lifecycle.evidence_authority_required
+[verification:L104:115s] --- FAIL: TestReviewSelectionCommitRequiresRetainedPrivateFindings (0.01s)
+[verification:L105:115s]     review_selection_test.go:54: lifecycle.evidence_authority_required
+[verification:L106:115s] --- FAIL: TestReviewTransactionOuterFenceHoldsCanonicalWorkLocks (0.01s)
+[verification:L107:115s]     review_transaction_fence_test.go:15: lifecycle.evidence_authority_required
+[verification:L108:115s] FAIL
+[verification:L109:115s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	67.949s
+[verification:L110:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.098s
+[verification:L111:115s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	35.204s
+[verification:L112:115s] FAIL
+uuid=01M31VAJ96094ZFHYQ48XPTZM0: exit code 1
+
+{"level":"fatal","error":"uuid=01M31VAJ96094ZFHYQ48XPTZM0: exit code 1","time":"2026-09-21T12:25:48+01:00","message":"error running cli"}

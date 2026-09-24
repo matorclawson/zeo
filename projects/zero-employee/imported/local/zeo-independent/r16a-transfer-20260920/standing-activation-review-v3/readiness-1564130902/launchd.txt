@@ -1,0 +1,85 @@
+gui/501/org.zeroemployee.zeo.ci.worker.org.20260920.v3 = {
+	active count = 1
+	path = /Users/rodbot/.local/share/zeo-independent/r16a-transfer-20260920/standing-activation-review-v3/worker.plist
+	type = LaunchAgent
+	state = running
+
+	program = /Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/qualified/zeo-darwin-arm64
+	arguments = {
+		/Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/qualified/zeo-darwin-arm64
+		ci
+		worker
+		serve
+		--runtime-root
+		/Users/rodbot/.local/share/zeo/org-runtime-worker-20260920
+		--plan
+		org-runtime-worker-20260920-v3
+		--resting-exit
+	}
+
+	stdout path = /Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/venue-finalization-v1/worker.stdout
+	stderr path = /Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/venue-finalization-v1/worker.stderr
+	inherited environment = {
+		SSH_AUTH_SOCK => /var/run/com.apple.launchd.5C0gZxZZYQ/Listeners
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+		LC_ALL => C
+		HOME => /Users/rodbot
+		XPC_SERVICE_NAME => org.zeroemployee.zeo.ci.worker.org.20260920.v3
+	}
+
+	domain = gui/501 [100037]
+	asid = 100037
+	minimum runtime = 10
+	exit timeout = 40
+	runs = 1
+	pid = 77514
+	immediate reason = speculative
+	forks = 248
+	execs = 1
+	initialized = 1
+	trampolined = 1
+	started suspended = 0
+	proxy started suspended = 0
+	checked allocations = 0 (queried = 1)
+	checked allocations reason = no host
+	checked allocations flags = 0x0
+	last exit code = (never exited)
+
+	semaphores = {
+		successful exit => 0
+	}
+
+	resource coalition = {
+		ID = 283964
+		type = resource
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.worker.org.20260920.v3
+	}
+
+	jetsam coalition = {
+		ID = 283965
+		type = jetsam
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.worker.org.20260920.v3
+	}
+
+	spawn type = background (5)
+	jetsam priority = 40
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	jetsamproperties category = daemon
+	jetsam thread limit = 32
+	cpumon = default
+
+	properties = runatload | low priority i/o | inferred program
+}

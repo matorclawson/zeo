@@ -1,0 +1,136 @@
+Note: switching to 'cd8227aa0b3576996f0ec9d25d34d71806e76848'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "cd8227aa0b3576996f0ec9d25d34d71806e76848"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main b696be62a61561ee78a5d6e13ffbc6478fc7a31d
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-publication
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-publication GOCACHE=/tmp/zeo-publication/cache GOMODCACHE=/tmp/zeo-publication/mod GOMAXPROCS=2; test $(id -u) -ne 0; make verify RELEASE_BASE=b696be62a61561ee78a5d6e13ffbc6478fc7a31d; test -z "$(git status --porcelain)"'
+[verification:L8:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:1s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L11:1s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L12:1s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L13:1s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L14:1s] go: downloading github.com/google/uuid v1.6.0
+[verification:L15:1s] go: downloading golang.org/x/text v0.14.0
+[verification:L16:7s] go: downloading modernc.org/libc v1.74.4
+[verification:L17:11s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L18:11s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L19:11s] go: downloading modernc.org/memory v1.11.0
+[verification:L20:11s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L21:29s] project registry valid
+[verification:L22:29s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L23:29s]   zeo-app: PLANNED (verify-app)
+[verification:L24:29s] [34mRunning Go Unit 1 gate...(B[m
+[verification:L25:97s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	36.570s
+[verification:L26:97s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.016s
+[verification:L27:97s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.007s
+[verification:L28:97s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.017s
+[verification:L29:97s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+[verification:L30:97s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+[verification:L31:97s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+[verification:L32:97s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.053s
+[verification:L33:97s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+[verification:L34:97s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.017s
+[verification:L35:97s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+[verification:L36:97s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.014s
+[verification:L37:97s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+[verification:L38:97s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.222s
+[verification:L39:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.314s
+[verification:L40:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.131s
+[verification:L41:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.591s
+[verification:L42:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.109s
+[verification:L43:97s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.033s
+[verification:L44:98s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	11.381s
+[verification:L45:103s] ok  	github.com/zeroemployeeorg/zero-employee/internal/boundedtool	5.815s
+[verification:L46:103s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.009s
+[verification:L47:103s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.011s
+[verification:L48:103s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.560s
+[verification:L49:103s] ?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+[verification:L50:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	37.518s
+[verification:L51:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	3.628s
+[verification:L52:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.017s
+[verification:L53:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.009s
+[verification:L54:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.021s
+[verification:L55:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.009s
+[verification:L56:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.564s
+[verification:L57:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.153s
+[verification:L58:139s] ok  	github.com/zeroemployeeorg/zero-employee/internal/custodianrecovery	10.700s
+[verification:L59:142s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.560s
+[verification:L60:142s] ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.030s
+[verification:L61:142s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.019s
+[verification:L62:143s] ok  	github.com/zeroemployeeorg/zero-employee/internal/evidencemap	1.014s
+[verification:L63:145s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.116s
+[verification:L64:145s] ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.020s
+[verification:L65:145s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.092s
+[verification:L66:146s] ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.007s
+[verification:L67:206s] --- FAIL: TestCodexDispatchLegacyStatusTimerHoldSettlesOnlyTransport (0.04s)
+[verification:L68:206s]     codex_queue_timer_test.go:34: lifecycle.evidence_authority_required
+[verification:L69:206s] FAIL
+[verification:L70:206s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	59.228s
+[verification:L71:206s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	2.216s
+[verification:L72:206s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.048s
+[verification:L73:206s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.301s
+[verification:L74:206s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.006s
+[verification:L75:206s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	49.381s
+[verification:L76:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	133.985s
+[verification:L77:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	2.985s
+[verification:L78:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	2.642s
+[verification:L79:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.260s
+[verification:L80:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	1.991s
+[verification:L81:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operatorinteraction	1.079s
+[verification:L82:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	3.283s
+[verification:L83:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.013s
+[verification:L84:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.524s
+[verification:L85:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.021s
+[verification:L86:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.031s
+[verification:L87:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.091s
+[verification:L88:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.066s
+[verification:L89:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.006s
+[verification:L90:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.015s
+[verification:L91:335s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L92:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.009s
+[verification:L93:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.506s
+[verification:L94:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.005s
+[verification:L95:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.694s
+[verification:L96:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.083s
+[verification:L97:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.231s
+[verification:L98:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.480s
+[verification:L99:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.353s
+[verification:L100:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.174s
+[verification:L101:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	11.819s
+[verification:L102:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.121s
+[verification:L103:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	1.978s
+[verification:L104:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.031s
+[verification:L105:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/standingrecovery	5.696s
+[verification:L106:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.070s
+[verification:L107:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.088s
+[verification:L108:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	20.105s
+[verification:L109:335s] ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.502s
+[verification:L110:347s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.411s
+[verification:L111:347s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.207s
+[verification:L112:347s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.985s
+[verification:L113:347s] FAIL
+[verification:L114:347s] make: *** [Makefile:201: verify-go] Error 1
+uuid=01M2XDRR3ZA8Y2C2E7YDQPQ8KG: exit code 2
+
+{"level":"fatal","error":"uuid=01M2XDRR3ZA8Y2C2E7YDQPQ8KG: exit code 2","time":"2026-09-19T19:15:47+01:00","message":"error running cli"}

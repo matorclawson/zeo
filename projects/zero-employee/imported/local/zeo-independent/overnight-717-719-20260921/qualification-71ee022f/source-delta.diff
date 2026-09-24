@@ -1,0 +1,1003 @@
+diff --git a/internal/lifecycle/review_source_admission.go b/internal/lifecycle/review_source_admission.go
+new file mode 100644
+index 00000000..fd3b9f02
+--- /dev/null
++++ b/internal/lifecycle/review_source_admission.go
+@@ -0,0 +1,102 @@
++package lifecycle
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++)
++
++// ReviewSourceAdmission is explicit protected control-plane authority. Source
++// requests alone cannot supply it. Accounting admission does not start a worker
++// or replace its separately admitted profile and capacity venue.
++type ReviewSourceAdmission struct {
++	Grant        EvidenceGrant `json:"grant"`
++	JobID        string        `json:"job_id"`
++	GenerationID string        `json:"generation_id"`
++}
++
++func (a ReviewSourceAdmission) Validate() error {
++	g := a.Grant
++	if g.validate() != nil || g.Assignment != nil || g.Resources == nil || g.Revoked || g.MaxEffects != 1 || g.Slots.Limit != 1 || evidenceGenerationCalls(g.GenerationCalls) != 1 || g.ActorID != g.EndpointID {
++		return ErrEvidenceInvalid
++	}
++	for _, id := range []string{a.JobID, a.GenerationID} {
++		if !staffingCanonicalID(id) || len(id) > 128 {
++			return ErrEvidenceInvalid
++		}
++	}
++	return nil
++}
++
++// AdmitReviewSource connects a canonical source claim to explicit assignment
++// and job admission. Every partial stage is retained; replay uses the same
++// attempt, grant, job and generation rather than constructing a replacement.
++func (s *Store) AdmitReviewSource(workAttemptID string, admission ReviewSourceAdmission) (EvidenceTransactionReceipt, error) {
++	var zero EvidenceTransactionReceipt
++	if admission.Validate() != nil {
++		return zero, ErrEvidenceInvalid
++	}
++	g := admission.Grant
++	if seatprofile.ValidatePrivateDirectory(s.Root) != nil {
++		return zero, ErrEvidenceAuthority
++	}
++	grantDir := filepath.Join(s.Root, "evidence-grants")
++	if _, err := os.Lstat(grantDir); err == nil {
++		if seatprofile.ValidatePrivateDirectory(grantDir) != nil {
++			return zero, ErrEvidenceAuthority
++		}
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return zero, ErrEvidenceAuthority
++	}
++	// The authority-sensitive reader deliberately hides absence. Probe the
++	// directory entry first; every existing entry still requires strict read.
++	if _, err := os.Lstat(filepath.Join(grantDir, g.ID+".json")); err == nil {
++		retained, err := s.readEvidenceGrant(g.ID)
++		if err != nil {
++			return zero, err
++		}
++		retained.Assignment = nil
++		if retained.Revoked || !reflect.DeepEqual(retained, g) {
++			return zero, ErrEvidenceAuthority
++		}
++	} else if !errors.Is(err, os.ErrNotExist) {
++		return zero, err
++	}
++	now := s.now()
++	if now.Before(g.IssuedAt) || !now.Before(g.ExpiresAt) {
++		return zero, ErrEvidenceAuthority
++	}
++	ep, err := s.Endpoint(g.EndpointID)
++	if err != nil || ep.OrganizationID != g.OrganizationID || ep.Generation != g.Generation || ep.State != EndpointActive || ep.Validate(now) != nil {
++		return zero, ErrEvidenceAuthority
++	}
++	if err := (OrganizationBindingVerifier{}).VerifyBinding(ep); err != nil {
++		return zero, err
++	}
++	root, err := canonicalReviewBindingRoot(ep.BindingRoot)
++	if err != nil {
++		return zero, err
++	}
++	journal := organization.Store{Root: root}
++	work, err := journal.AnalysisWorkStatusFor(g.AssignmentID)
++	if err != nil || work.Attempt.AttemptID != workAttemptID || work.Attempt.ReviewInput == nil || work.Attempt.SessionID != work.Session.SessionID {
++		return zero, ErrEvidenceAuthority
++	}
++	version := ep.BindingSchemaVersion
++	if version == 0 {
++		version = organization.SchemaVersion
++	}
++	project := organization.Project{SchemaVersion: version, OrganizationID: ep.OrganizationID, ProjectID: ep.ProjectID, Seats: ep.DeclaredSeats}
++	occupancy, err := journal.EnsureReviewOccupancy(project, workAttemptID, ep.CapsuleID, ep.ExternalSubjectID)
++	if err != nil || occupancy.State != "ACTIVE" {
++		return zero, ErrEvidenceAuthority
++	}
++	if err := s.ProvisionReviewAssignment(g); err != nil {
++		return zero, err
++	}
++	return s.AdmitReviewFindings(admission.JobID, g.ID, admission.GenerationID, ep.EndpointID, g.Resources.ProfileSHA256)
++}
+diff --git a/internal/organization/review_occupancy.go b/internal/organization/review_occupancy.go
+new file mode 100644
+index 00000000..893cb673
+--- /dev/null
++++ b/internal/organization/review_occupancy.go
+@@ -0,0 +1,72 @@
++package organization
++
++import (
++	"errors"
++	"os"
++	"path/filepath"
++	"reflect"
++	"time"
++)
++
++// EnsureReviewOccupancy initializes the history of an already claimed review
++// attempt. It is for the trusted admission bridge, not an actor resume command.
++// Any existing occupancy is returned unchanged, including PAUSED/BLOCKED/ENDED.
++// The event grants no execution, resource, worker or publication authority.
++func (s Store) EnsureReviewOccupancy(project Project, attemptID, capsule string, subject int64) (OccupancyEvent, error) {
++	var result OccupancyEvent
++	var attempt Attempt
++	if err := s.readAnalysisWork("attempts", attemptID, &attempt); err != nil {
++		return result, err
++	}
++	if attempt.AttemptID != attemptID || attempt.Validate() != nil || attempt.ReviewInput == nil || attempt.ReviewRequestDigest == "" {
++		return result, errors.New("organization.review_occupancy_attempt_invalid")
++	}
++	permission, err := s.withGuardedCanonicalWorkSession(project, attempt.SessionID, capsule, subject, "review_occupancy", func(packet WorkPacket, session DeliverySession, guard func() error) error {
++		current, err := s.AnalysisWorkStatusFor(packet.PacketID)
++		if err != nil {
++			return err
++		}
++		if !reflect.DeepEqual(current.Attempt, attempt) || !reflect.DeepEqual(current.Session, session) || attempt.PacketID != packet.PacketID {
++			return errors.New("organization.review_occupancy_attempt_changed")
++		}
++		request, err := s.ReadReviewRequest(attemptID)
++		if err != nil || packet.ReviewAdmission == nil || !packet.ReviewAdmission.Allows(request.Input) || !reviewRequestAllowed(packet, request, attempt.ReviewRequestDigest) {
++			return errors.New("organization.review_occupancy_source_invalid")
++		}
++		if current.Occupancy.EventID != "" {
++			result = current.Occupancy
++			return guard()
++		}
++		// Missing initial history after execution admission is a reconciliation
++		// obligation, never permission to reconstruct an ACTIVE assignment.
++		for _, kind := range []string{"review-executions", "review-call-intents"} {
++			_, err := os.Lstat(filepath.Join(s.Root, "work", kind, attemptID+".json"))
++			if !errors.Is(err, os.ErrNotExist) {
++				return errors.New("organization.review_occupancy_execution_history_missing")
++			}
++		}
++		if attempt.Occupancy != "ACTIVE" {
++			return errors.New("organization.review_occupancy_initial_state_invalid")
++		}
++		now := time.Now().UTC()
++		started, err := parseRecordedTime(attempt.StartedAt)
++		if err != nil || now.Before(started) {
++			return errors.New("organization.review_occupancy_clock_invalid")
++		}
++		result = OccupancyEvent{SchemaVersion: SchemaVersion, EventID: "initial-" + attemptID, AttemptID: attemptID, State: "ACTIVE", CreatedAt: now.Format(time.RFC3339Nano), RecordedAt: now.Format(time.RFC3339Nano), NextAction: "admit separately authorized review execution", LastEvidence: attempt.ReviewRequestDigest, ExpectedCheckpointAt: now.Add(7 * time.Minute).Format(time.RFC3339Nano)}
++		// The guarded session already holds binding -> ownership. Do not call
++		// RecordOccupancy, which would acquire the ownership lock again.
++		if err := guard(); err != nil {
++			return err
++		}
++		_, err = s.writeWork("occupancy", result.EventID, result)
++		return err
++	})
++	if err != nil {
++		return OccupancyEvent{}, err
++	}
++	if permission.Decision != "AUTHORIZED" {
++		return OccupancyEvent{}, errors.New("organization.review_occupancy_refused")
++	}
++	return result, nil
++}
+diff --git a/internal/organization/review_occupancy_test.go b/internal/organization/review_occupancy_test.go
+new file mode 100644
+index 00000000..c61db106
+--- /dev/null
++++ b/internal/organization/review_occupancy_test.go
+@@ -0,0 +1,142 @@
++package organization
++
++import (
++	"os"
++	"path/filepath"
++	"reflect"
++	"sync"
++	"testing"
++	"time"
++)
++
++func reviewOccupancyFixture(t *testing.T) (Store, Project, BindingEvent, Attempt) {
++	t.Helper()
++	source := reviewSourceFixture()
++	s, p, b, session, input := reviewWorkFixtureWithSource(t, time.Time{}, &source, true)
++	claim, err := s.BeginReviewAttempt(p, ReviewAttemptRequest{SessionID: session.SessionID, Input: input, Generation: 1, SourceRequest: &source}, b.CapsuleID, b.GitHubSubjectID)
++	if err != nil || claim.State != "CLAIMED" {
++		t.Fatal(claim, err)
++	}
++	return s, p, b, claim.Attempt
++}
++
++func TestReviewOccupancyInitializesOnceAndPreservesLaterState(t *testing.T) {
++	for _, state := range []string{"PAUSED", "BLOCKED", "ENDED"} {
++		t.Run(state, func(t *testing.T) {
++			s, p, b, attempt := reviewOccupancyFixture(t)
++			const writers = 8
++			results := make(chan OccupancyEvent, writers)
++			failures := make(chan error, writers)
++			var wg sync.WaitGroup
++			for i := 0; i < writers; i++ {
++				wg.Add(1)
++				go func() {
++					defer wg.Done()
++					event, err := (Store{Root: s.Root}).EnsureReviewOccupancy(p, attempt.AttemptID, b.CapsuleID, b.GitHubSubjectID)
++					if err != nil {
++						failures <- err
++						return
++					}
++					results <- event
++				}()
++			}
++			wg.Wait()
++			close(results)
++			close(failures)
++			for err := range failures {
++				t.Fatal(err)
++			}
++			var first OccupancyEvent
++			count := 0
++			for event := range results {
++				if count == 0 {
++					first = event
++				} else if !reflect.DeepEqual(first, event) {
++					t.Fatal("duplicate initialization changed identity")
++				}
++				count++
++			}
++			if count != writers || first.State != "ACTIVE" || first.LastEvidence != attempt.ReviewRequestDigest {
++				t.Fatal(first, count)
++			}
++			entries, err := os.ReadDir(filepath.Join(s.Root, "work", "occupancy"))
++			if err != nil || len(entries) != 1 {
++				t.Fatal("initial event count", len(entries), err)
++			}
++			later := first
++			later.EventID = "later-occupancy"
++			later.State = state
++			stamp, err := time.Parse(time.RFC3339Nano, first.RecordedAt)
++			if err != nil {
++				t.Fatal(err)
++			}
++			later.CreatedAt, later.RecordedAt = stamp.Add(time.Nanosecond).Format(time.RFC3339Nano), stamp.Add(time.Nanosecond).Format(time.RFC3339Nano)
++			if state == "BLOCKED" {
++				later.Blocker = "awaiting explicit resource authority"
++				later.ActionOwner = "runtime"
++			}
++			changed := attempt
++			changed.Occupancy = state
++			receipt, err := s.RecordOccupancy(changed, later)
++			if err != nil || receipt.Decision != "AUTHORIZED" {
++				t.Fatal(receipt, err)
++			}
++			for i := 0; i < 3; i++ {
++				got, err := (Store{Root: s.Root}).EnsureReviewOccupancy(p, attempt.AttemptID, b.CapsuleID, b.GitHubSubjectID)
++				if err != nil || !reflect.DeepEqual(got, later) {
++					t.Fatal("initialization overwrote later state", got, err)
++				}
++			}
++			entries, err = os.ReadDir(filepath.Join(s.Root, "work", "occupancy"))
++			if err != nil || len(entries) != 2 {
++				t.Fatal("replay appended an event", len(entries), err)
++			}
++			jobs, err := os.ReadDir(filepath.Join(s.Root, "work", "review-executions"))
++			if !os.IsNotExist(err) || len(jobs) != 0 {
++				t.Fatal("initialization created execution", err)
++			}
++		})
++	}
++}
++
++func TestReviewOccupancyRefusesRevokedBindingAndUnreadableHistory(t *testing.T) {
++	for _, mode := range []string{"revoked", "corrupt", "execution-history"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, attempt := reviewOccupancyFixture(t)
++			if mode == "revoked" {
++				revoked := b
++				revoked.EventID = "review-revoked"
++				revoked.SupersedesEventID = b.EventID
++				revoked.LeaseEpoch++
++				revoked.Revoked = true
++				revoked.RecordedAt = time.Now().UTC().Format(time.RFC3339Nano)
++				r, err := s.Bind(p, revoked)
++				if err != nil || r.Decision != "AUTHORIZED" {
++					t.Fatal(r, err)
++				}
++			} else if mode == "execution-history" {
++				dir := filepath.Join(s.Root, "work", "review-call-intents")
++				if err := os.MkdirAll(dir, 0700); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(dir, attempt.AttemptID+".json"), []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			} else {
++				dir := filepath.Join(s.Root, "work", "occupancy")
++				if err := os.MkdirAll(dir, 0700); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.WriteFile(filepath.Join(dir, "unreadable.json"), []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if _, err := s.EnsureReviewOccupancy(p, attempt.AttemptID, b.CapsuleID, b.GitHubSubjectID); err == nil {
++				t.Fatal("invalid authority initialized occupancy")
++			}
++			if _, err := os.Lstat(filepath.Join(s.Root, "work", "occupancy", "initial-"+attempt.AttemptID+".json")); !os.IsNotExist(err) {
++				t.Fatal("refusal wrote occupancy", err)
++			}
++		})
++	}
++}
+diff --git a/internal/organization/ruling_finalization.go b/internal/organization/ruling_finalization.go
+index adc452bd..b2009f20 100644
+--- a/internal/organization/ruling_finalization.go
++++ b/internal/organization/ruling_finalization.go
+@@ -143,32 +143,66 @@ func (s Store) finalizeRulingDelivery(project Project, binding BindingEvent, id
+ 			} else if !errors.Is(completedErr, os.ErrNotExist) {
+ 				return completedErr
+ 			}
+-			if err := guard(); err != nil {
+-				return err
++			// Skipping a retained write must preserve the writer's exact-byte,
++			// private-file and durability checks. ownershipHead alone is only
++			// a decoded census and cannot establish custody of the release file.
++			verifyRetained := func(path string, value any) error {
++				raw, err := canonical(value)
++				if err != nil {
++					return err
++				}
++				return verifyRulingRecord(path, raw)
+ 			}
+-			if err := s.persistRulingWork("ruling-finalization-intents", id, proposed); err != nil {
+-				return err
++			if readErr == nil {
++				if err := verifyRetained(filepath.Join(s.Root, "work", "ruling-finalization-intents", id+".json"), proposed); err != nil {
++					return err
++				}
+ 			}
+-			if after != nil {
+-				after("intent")
++			if ownRelease {
++				if err := verifyRetained(filepath.Join(dir, "2.json"), proposed.Release); err != nil {
++					return err
++				}
+ 			}
+-			if err := guard(); err != nil {
+-				return err
++			if completedErr == nil {
++				if err := verifyRetained(filepath.Join(s.Root, "work", "ruling-finalizations", id+".json"), proposed); err != nil {
++					return err
++				}
+ 			}
+-			if err := persistRulingRecord(filepath.Join(dir, "2.json"), proposed.Release); err != nil {
+-				return err
++			// Retained stages were validated above under the same locks. Resume
++			// at the first missing write, so a bounded pass can make durable
++			// progress instead of repeating completed stages after every expiry.
++			if errors.Is(readErr, os.ErrNotExist) {
++				if err := guard(); err != nil {
++					return err
++				}
++				if err := s.persistRulingWork("ruling-finalization-intents", id, proposed); err != nil {
++					return err
++				}
++				if after != nil {
++					after("intent")
++				}
+ 			}
+-			if after != nil {
+-				after("release")
++			if original {
++				if err := guard(); err != nil {
++					return err
++				}
++				if err := persistRulingRecord(filepath.Join(dir, "2.json"), proposed.Release); err != nil {
++					return err
++				}
++				if after != nil {
++					after("release")
++				}
+ 			}
+ 			if err := guard(); err != nil {
+ 				return err
+ 			}
+-			if err := s.persistRulingWork("ruling-finalizations", id, proposed); err != nil {
+-				return err
+-			}
+-			if after != nil {
+-				after("receipt")
++			if errors.Is(completedErr, os.ErrNotExist) {
++				if err := s.persistRulingWork("ruling-finalizations", id, proposed); err != nil {
++					return err
++				}
++				if after != nil {
++					after("receipt")
++				}
+ 			}
+ 			result = proposed
+ 			return nil
+diff --git a/internal/organization/ruling_finalization_test.go b/internal/organization/ruling_finalization_test.go
+index 4e5a6f2b..d368c23e 100644
+--- a/internal/organization/ruling_finalization_test.go
++++ b/internal/organization/ruling_finalization_test.go
+@@ -1,6 +1,7 @@
+ package organization
+ 
+ import (
++	"context"
+ 	"errors"
+ 	"os"
+ 	"path/filepath"
+@@ -13,6 +14,97 @@ import (
+ 	"github.com/zeroemployeeorg/zero-employee/internal/workledger"
+ )
+ 
++func TestRulingFinalizationMakesProgressAcrossBoundedProofPasses(t *testing.T) {
++	s, p, b, delivery, proof := rulingFinalizationFixture(t)
++	var retained RulingFinalization
++	for pass, stage := range []string{"intent", "release", "receipt"} {
++		calls := 0
++		var writes []string
++		got, err := s.finalizeRulingDelivery(p, b, delivery.ID, proof, func() error {
++			calls++
++			if calls > 2 {
++				return context.DeadlineExceeded
++			}
++			return nil
++		}, func(at string) { writes = append(writes, at) })
++		if !reflect.DeepEqual(writes, []string{stage}) {
++			t.Fatal("bounded recovery did not advance one exact stage", pass, writes, err)
++		}
++		if pass < 2 {
++			if !errors.Is(err, context.DeadlineExceeded) || !reflect.DeepEqual(got, RulingFinalization{}) {
++				t.Fatal("partial progress reported complete", got, err)
++			}
++		} else if err != nil || !reflect.DeepEqual(got, retained) {
++			t.Fatal("bounded passes failed to retain exact finalization", got, err)
++		}
++		var intent RulingFinalization
++		if err := s.readRulingWork("ruling-finalization-intents", delivery.ID, &intent); err != nil {
++			t.Fatal(err)
++		}
++		if pass == 0 {
++			retained = intent
++		} else if !reflect.DeepEqual(intent, retained) {
++			t.Fatal("recovery changed its retained proof")
++		}
++		head, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
++		want := rulingDeliveryClaim(delivery)
++		if pass > 0 {
++			want = retained.Release
++		}
++		if err != nil || !present || !reflect.DeepEqual(head, want) {
++			t.Fatal("bounded recovery crossed wrong ownership boundary", head, err)
++		}
++	}
++	_, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return context.DeadlineExceeded })
++	if !errors.Is(err, context.DeadlineExceeded) {
++		t.Fatal("retained receipt bypassed current proof", err)
++	}
++}
++
++func TestRulingFinalizationRecoveryRequiresPrivateExactRelease(t *testing.T) {
++	for _, mode := range []string{"symlink", "hardlink", "public", "noncanonical"} {
++		t.Run(mode, func(t *testing.T) {
++			s, p, b, delivery, proof := rulingFinalizationFixture(t)
++			if _, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil }); err != nil {
++				t.Fatal(err)
++			}
++			dir, err := s.ownershipClaimsDir(delivery.Packet.OwnershipKey)
++			if err != nil {
++				t.Fatal(err)
++			}
++			path := filepath.Join(dir, "2.json")
++			raw, err := os.ReadFile(path)
++			if err != nil {
++				t.Fatal(err)
++			}
++			switch mode {
++			case "symlink":
++				saved := filepath.Join(t.TempDir(), "release")
++				if os.Rename(path, saved) != nil || os.Symlink(saved, path) != nil {
++					t.Fatal("alias fixture")
++				}
++			case "hardlink":
++				if err := os.Link(path, filepath.Join(t.TempDir(), "release")); err != nil {
++					t.Fatal(err)
++				}
++			case "public":
++				if err := os.Chmod(path, 0644); err != nil {
++					t.Fatal(err)
++				}
++			case "noncanonical":
++				if err := os.WriteFile(path, append(raw, '\n'), 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			var writes []string
++			got, err := s.finalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil }, func(at string) { writes = append(writes, at) })
++			if err == nil || !reflect.DeepEqual(got, RulingFinalization{}) || len(writes) != 0 {
++				t.Fatal("retained completion bypassed release custody", got, writes, err)
++			}
++		})
++	}
++}
++
+ // The callback stands in for independent runtime proof verification in these
+ // storage tests. It is not evidence of provider completion or service wiring.
+ func rulingFinalizationFixture(t *testing.T) (Store, Project, BindingEvent, RulingDelivery, RulingCompletion) {
+@@ -49,10 +141,23 @@ func TestRulingFinalizationRetainsExactReleaseAcrossInterruptions(t *testing.T)
+ 				t.Fatal(err)
+ 			}
+ 			for i := 0; i < 2; i++ {
+-				got, err := s.FinalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil })
++				var writes []string
++				got, err := s.finalizeRulingDelivery(p, b, delivery.ID, proof, func() error { return nil }, func(at string) { writes = append(writes, at) })
+ 				if err != nil || !reflect.DeepEqual(got, intent) {
+ 					t.Fatal("finalization identity changed", err)
+ 				}
++				var wantWrites []string
++				if i == 0 {
++					switch stage {
++					case "intent":
++						wantWrites = []string{"release", "receipt"}
++					case "release":
++						wantWrites = []string{"receipt"}
++					}
++				}
++				if !reflect.DeepEqual(writes, wantWrites) {
++					t.Fatal("recovery repeated a retained stage", writes, wantWrites)
++				}
+ 			}
+ 			head, present, err := s.OwnershipStatusFor(delivery.Packet.OwnershipKey)
+ 			if err != nil || !present || !reflect.DeepEqual(head, intent.Release) || head.Epoch != 2 || head.State != OwnershipReleased {
+diff --git a/internal/service/review_source.go b/internal/service/review_source.go
+index 19873044..76807bf1 100644
+--- a/internal/service/review_source.go
++++ b/internal/service/review_source.go
+@@ -18,14 +18,16 @@ import (
+ )
+ 
+ // Protected startup supplies exact source bytes and an existing admitted
+-// session. This map cannot create packets, bindings, execution grants or jobs.
+-// It is not a current-head observer or a pre-dispatch coalescing queue.
++// session. Optional explicit admission adds protected grant/job authority;
++// source bytes alone never supply it. Neither form creates packets or bindings.
++// This is not a current-head observer or a pre-dispatch coalescing queue.
+ type reviewSource struct {
+-	EndpointID string                 `json:"endpoint_id"`
+-	SessionID  string                 `json:"session_id"`
+-	Generation uint64                 `json:"generation"`
+-	Supersedes string                 `json:"supersedes,omitempty"`
+-	Request    reviewartifact.Request `json:"request"`
++	Admission  *lifecycle.ReviewSourceAdmission `json:"admission,omitempty"`
++	EndpointID string                           `json:"endpoint_id"`
++	SessionID  string                           `json:"session_id"`
++	Generation uint64                           `json:"generation"`
++	Supersedes string                           `json:"supersedes,omitempty"`
++	Request    reviewartifact.Request           `json:"request"`
+ }
+ 
+ type reviewSourceConfig struct {
+@@ -67,7 +69,14 @@ func (c *Coordinator) loadReviewSources() error {
+ 		return errReviewSource
+ 	}
+ 	seen := map[string]bool{}
++	jobs, grants := map[string]bool{}, map[string]bool{}
+ 	for _, source := range config.Sources {
++		if a := source.Admission; a != nil {
++			if a.Validate() != nil || a.Grant.EndpointID != source.EndpointID || jobs[a.JobID] || grants[a.Grant.ID] {
++				return errReviewSource
++			}
++			jobs[a.JobID], grants[a.Grant.ID] = true, true
++		}
+ 		key, err := source.Request.Input.Key()
+ 		if err != nil || domain.ValidateID(source.EndpointID, "endpoint") != nil || source.SessionID == "" || source.Generation < 1 || source.Generation > 1000 || (source.Generation > 1 && source.Supersedes == "") {
+ 			return errReviewSource
+@@ -89,7 +98,8 @@ func (c *Coordinator) loadReviewSources() error {
+ 
+ // Each pass considers one configured source, including after an earlier source
+ // was refused. The cursor is disposable; exact claims are durable and replay
+-// through BeginReviewAttempt. Claiming does not dispatch or reserve resources.
++// through BeginReviewAttempt. Source-only claiming neither dispatches nor
++// reserves resources. Explicit admission separately fences job/accounting writes.
+ func (c *Coordinator) claimReviewSource(ctx context.Context) error {
+ 	c.reviewSourceMu.Lock()
+ 	defer c.reviewSourceMu.Unlock()
+@@ -136,5 +146,18 @@ func (c *Coordinator) claimReviewSource(ctx context.Context) error {
+ 	if claim.Attempt.SessionID != source.SessionID || claim.Attempt.BindingEventID != ep.BindingID || claim.Attempt.ProviderSessionID != ep.ProviderSessionID {
+ 		return errors.New("review.source_claim_identity_changed")
+ 	}
++	if source.Admission != nil {
++		if source.Admission.Grant.AssignmentID != claim.Attempt.PacketID {
++			return errors.New("review.source_assignment_mismatch")
++		}
++		if err := ctx.Err(); err != nil {
++			return err
++		}
++		if _, err := c.readPinnedReviewSources(); err != nil {
++			return err
++		}
++		_, err := c.lifecycle.Store.AdmitReviewSource(claim.Attempt.AttemptID, *source.Admission)
++		return err
++	}
+ 	return nil
+ }
+diff --git a/internal/service/review_source_test.go b/internal/service/review_source_test.go
+index f651e839..910c3665 100644
+--- a/internal/service/review_source_test.go
++++ b/internal/service/review_source_test.go
+@@ -130,7 +130,7 @@ func TestReviewSourceClaimReopensWithoutExecution(t *testing.T) {
+ 	if first.SessionID != "session-review" || first.ReviewInput == nil || *first.ReviewInput != f.config.Sources[0].Request.Input {
+ 		t.Fatal("wrong attribution", first)
+ 	}
+-	for _, path := range []string{filepath.Join(f.c.RuntimeRoot, "evidence-work-state.json"), filepath.Join(f.c.RuntimeRoot, "evidence-grants"), filepath.Join(f.journal.Root, "work", "review-executions"), filepath.Join(f.journal.Root, "work", "review-call-intents")} {
++	for _, path := range []string{filepath.Join(f.c.lifecycle.Store.Root, "evidence-work-state.json"), filepath.Join(f.c.lifecycle.Store.Root, "evidence-grants"), filepath.Join(f.journal.Root, "work", "review-executions"), filepath.Join(f.journal.Root, "work", "review-call-intents")} {
+ 		if _, err := os.Lstat(path); !os.IsNotExist(err) {
+ 			t.Fatal("source claim created execution state", path, err)
+ 		}
+@@ -256,3 +256,179 @@ func TestReviewSourceConfigurationRejectsUntrustedFile(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func reviewSourceAdmissionFixture(t *testing.T) reviewSourceFixture {
++	t.Helper()
++	f := newReviewSourceFixture(t)
++	source := &f.config.Sources[0]
++	ep, err := f.c.lifecycle.Store.Endpoint(source.EndpointID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	envelope := func(unit lifecycle.StaffingResourceUnit, limit int64) lifecycle.StaffingResourceEnvelope {
++		return lifecycle.StaffingResourceEnvelope{Key: lifecycle.StaffingResourceKey{OrganizationID: ep.OrganizationID, PoolID: "review-pool", ConstraintID: string(unit), Unit: unit, WindowID: "runtime"}, Mode: lifecycle.StaffingResourceBounded, Limit: limit, AuthorizedOrganizations: []string{ep.OrganizationID}, GrantReferences: []string{"review-grant"}}
++	}
++	now := time.Now().UTC()
++	source.Admission = &lifecycle.ReviewSourceAdmission{JobID: "review-job", GenerationID: "generation-one", Grant: lifecycle.EvidenceGrant{ID: "review-grant", ActorID: ep.EndpointID, WorkerID: "review-worker", RecoveryID: "review-recovery", OrganizationID: ep.OrganizationID, AssignmentID: f.packet.PacketID, EndpointID: ep.EndpointID, Generation: ep.Generation, IssuedAt: now.Add(-time.Minute), ExpiresAt: now.Add(time.Hour), RecoveryExpiresAt: now.Add(2 * time.Hour), MaxEffects: 1, GenerationCalls: 1, Slots: envelope(lifecycle.StaffingConcurrency, 1), Resources: &lifecycle.EvidenceResourceGrant{ProfileSHA256: strings.Repeat("b", 64), Memory: envelope(lifecycle.StaffingMemoryBytes, 8<<30), MemoryBytes: 8 << 30, Context: envelope(lifecycle.StaffingContextTokens, 8192), ContextTokens: 8192}}}
++	reloadReviewSourceFixture(t, &f)
++	return f
++}
++
++func reloadReviewSourceFixture(t *testing.T, f *reviewSourceFixture) {
++	t.Helper()
++	path, digest := reviewSourceConfigFile(t, f.c.ReviewSourcesPath, f.config)
++	f.c = &Coordinator{RuntimeRoot: f.c.RuntimeRoot, ReviewSourcesPath: path, ReviewSourcesSHA256: digest, lifecycle: f.c.lifecycle}
++	if err := f.c.loadReviewSources(); err != nil {
++		t.Fatal(err)
++	}
++}
++
++func TestReviewSourceAdmissionRetainsOneJobAndAccountingAcrossReload(t *testing.T) {
++	f := reviewSourceAdmissionFixture(t)
++	var before []byte
++	for i := 0; i < 4; i++ {
++		if err := f.c.claimReviewSource(context.Background()); err != nil {
++			t.Fatal("explicit source admission", err)
++		}
++		jobs, err := f.c.lifecycle.Store.EvidenceJobs()
++		if err != nil || len(jobs) != 1 {
++			t.Fatal("job count", jobs, err)
++		}
++		job := jobs["review-job"]
++		if job.Capability != lifecycle.ReviewFindingsCapability || job.Ownership == nil || job.Ownership.AttemptID != "generation-one" || job.Ownership.Engine != nil || job.Ownership.Launcher != nil {
++			t.Fatal("wrong admitted job or invented worker", job)
++		}
++		raw, err := os.ReadFile(filepath.Join(f.c.lifecycle.Store.Root, "evidence-work-state.json"))
++		if err != nil {
++			t.Fatal(err)
++		}
++		if i == 0 {
++			before = raw
++		} else if string(raw) != string(before) {
++			t.Fatal("replay changed job, receipt or accounting")
++		}
++		if len(reviewSourceAttempts(t, f)) != 1 {
++			t.Fatal("replay duplicated attempt")
++		}
++		reloadReviewSourceFixture(t, &f)
++	}
++	f.config.Sources[0].Admission.JobID = "replacement-job"
++	reloadReviewSourceFixture(t, &f)
++	if err := f.c.claimReviewSource(context.Background()); err == nil {
++		t.Fatal("replacement execution admitted")
++	}
++	after, err := os.ReadFile(filepath.Join(f.c.lifecycle.Store.Root, "evidence-work-state.json"))
++	if err != nil || string(before) != string(after) {
++		t.Fatal("replacement changed accounting", err)
++	}
++}
++
++func TestReviewSourceAdmissionDoesNotResumeBlockedWork(t *testing.T) {
++	f := reviewSourceAdmissionFixture(t)
++	if err := f.c.claimReviewSource(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	before, err := os.ReadFile(filepath.Join(f.c.lifecycle.Store.Root, "evidence-work-state.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	work, err := f.journal.AnalysisWorkStatusFor(f.packet.PacketID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	paused := work.Occupancy
++	paused.EventID = "paused-review"
++	paused.State = "PAUSED"
++	paused.RecordedAt = time.Now().UTC().Add(time.Second).Format(time.RFC3339Nano)
++	attempt := work.Attempt
++	attempt.Occupancy = "PAUSED"
++	r, err := f.journal.RecordOccupancy(attempt, paused)
++	if err != nil || r.Decision != "AUTHORIZED" {
++		t.Fatal(r, err)
++	}
++	if err := f.c.claimReviewSource(context.Background()); err == nil {
++		t.Fatal("source admission resumed paused work")
++	}
++	current, err := f.journal.AnalysisWorkStatusFor(f.packet.PacketID)
++	if err != nil || !reflect.DeepEqual(current.Occupancy, paused) {
++		t.Fatal("paused history changed", err)
++	}
++	after, err := os.ReadFile(filepath.Join(f.c.lifecycle.Store.Root, "evidence-work-state.json"))
++	if err != nil || string(before) != string(after) {
++		t.Fatal("paused refusal changed accounting", err)
++	}
++}
++
++func TestReviewSourceAdmissionCannotReconstructUnknownCall(t *testing.T) {
++	f := reviewSourceAdmissionFixture(t)
++	if err := f.c.claimReviewSource(context.Background()); err != nil {
++		t.Fatal(err)
++	}
++	work, err := f.journal.AnalysisWorkStatusFor(f.packet.PacketID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	dir := filepath.Join(f.journal.Root, "work", "review-call-intents")
++	if err := os.MkdirAll(dir, 0700); err != nil {
++		t.Fatal(err)
++	}
++	path := filepath.Join(dir, work.Attempt.AttemptID+".json")
++	if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
++		t.Fatal(err)
++	}
++	aggregate := filepath.Join(f.c.lifecycle.Store.Root, "evidence-work-state.json")
++	if err := os.Remove(aggregate); err != nil {
++		t.Fatal(err)
++	}
++	reloadReviewSourceFixture(t, &f)
++	if err := f.c.claimReviewSource(context.Background()); err == nil {
++		t.Fatal("unknown call reconstructed accounting")
++	}
++	if _, err := os.Lstat(aggregate); !os.IsNotExist(err) {
++		t.Fatal("refusal recreated local state", err)
++	}
++	retained, err := os.ReadFile(path)
++	if err != nil || string(retained) != "{" {
++		t.Fatal("unknown intent changed", err)
++	}
++}
++
++func TestReviewSourceAdmissionRefusesInvalidRetainedGrantBeforeOccupancy(t *testing.T) {
++	for _, mode := range []string{"corrupt", "dangling", "parent-alias"} {
++		t.Run(mode, func(t *testing.T) {
++			f := reviewSourceAdmissionFixture(t)
++			dir := filepath.Join(f.c.lifecycle.Store.Root, "evidence-grants")
++			if mode == "parent-alias" {
++				target := filepath.Join(f.c.lifecycle.Store.Root, "other-grants")
++				if err := os.Mkdir(target, 0700); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Symlink(target, dir); err != nil {
++					t.Fatal(err)
++				}
++			} else {
++				if err := os.Mkdir(dir, 0700); err != nil {
++					t.Fatal(err)
++				}
++				path := filepath.Join(dir, f.config.Sources[0].Admission.Grant.ID+".json")
++				if mode == "dangling" {
++					if err := os.Symlink(filepath.Join(dir, "absent.json"), path); err != nil {
++						t.Fatal(err)
++					}
++				} else if err := os.WriteFile(path, []byte("{"), 0600); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if err := f.c.claimReviewSource(context.Background()); err == nil {
++				t.Fatal("invalid retained grant admitted")
++			}
++			entries, err := os.ReadDir(filepath.Join(f.journal.Root, "work", "occupancy"))
++			if !os.IsNotExist(err) || len(entries) != 0 {
++				t.Fatal("invalid grant initialized occupancy", entries, err)
++			}
++			if _, err := os.Lstat(filepath.Join(f.c.lifecycle.Store.Root, "evidence-work-state.json")); !os.IsNotExist(err) {
++				t.Fatal("invalid grant created accounting", err)
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/ruling_answer_origin.go b/internal/workledger/ruling_answer_origin.go
+index 708137a1..189ac6dc 100644
+--- a/internal/workledger/ruling_answer_origin.go
++++ b/internal/workledger/ruling_answer_origin.go
+@@ -47,6 +47,7 @@ func (s *GitStore) ReadRulingAnswerOrigin(ctx context.Context, target PendingRul
+ 		return RulingAnswerOrigin{}, err
+ 	}
+ 	var answer *Record
++	var committed *BatchAppendReceipt
+ 	_, _, err = s.withLaneIndex(ctx, head, target.Request.Scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
+ 		rows, err := db.QueryContext(ctx, `SELECT path FROM records WHERE kind='ruling' ORDER BY seq`)
+ 		if err != nil {
+@@ -90,7 +91,19 @@ func (s *GitStore) ReadRulingAnswerOrigin(ctx context.Context, target PendingRul
+ 			}
+ 			answer = &record
+ 		}
+-		return nil, nil, rows.Err()
++		if err := rows.Err(); err != nil {
++			return nil, nil, err
++		}
++		// Release the single SQL connection before reconstructing the receipt
++		// from this same fully validated history snapshot.
++		if err := rows.Close(); err != nil {
++			return nil, nil, err
++		}
++		if answer == nil {
++			return nil, nil, ErrOperationConflict
++		}
++		committed, err = s.rulingReceiptFromValidatedIndex(ctx, head, target.Request.Scope, db, answer.Envelope.Transaction.OperationID, answer.Envelope.RequestDigest)
++		return nil, nil, err
+ 	})
+ 	if err != nil {
+ 		return RulingAnswerOrigin{}, err
+@@ -124,8 +137,7 @@ func (s *GitStore) ReadRulingAnswerOrigin(ctx context.Context, target PendingRul
+ 	if err != nil || !bytes.Equal(raw, canonical) {
+ 		return RulingAnswerOrigin{}, ErrStore
+ 	}
+-	committed, err := s.rulingReceiptFromHistory(ctx, head, intent.Scope, operation, intent.RequestDigest)
+-	if err != nil || committed == nil || !reflect.DeepEqual(*committed, receipt) {
++	if committed == nil || !reflect.DeepEqual(*committed, receipt) {
+ 		return RulingAnswerOrigin{}, ErrStore
+ 	}
+ 	parent, err := s.run(ctx, nil, nil, 4096, "rev-parse", receipt.Commit+"^")
+diff --git a/internal/workledger/ruling_answer_origin_test.go b/internal/workledger/ruling_answer_origin_test.go
+index 9068d4bc..a65ed1aa 100644
+--- a/internal/workledger/ruling_answer_origin_test.go
++++ b/internal/workledger/ruling_answer_origin_test.go
+@@ -146,3 +146,37 @@ func TestRulingAnswerOriginRefusesChangedOrIncompleteEvidence(t *testing.T) {
+ 		})
+ 	}
+ }
++
++func TestRulingAnswerOriginRevalidatesHistoryAfterSuccessfulRead(t *testing.T) {
++	for _, mode := range []string{"missing-closure", "corrupt-charter"} {
++		t.Run(mode, func(t *testing.T) {
++			s, target, receipt := completedRulingOriginFixture(t)
++			ctx := context.Background()
++			if _, err := s.ReadRulingAnswerOrigin(ctx, target, "architect-answer"); err != nil {
++				t.Fatal(err)
++			}
++			page, err := s.QueryChain(ctx, target.Request.Scope, ChainQuery{Limit: 1})
++			if err != nil || len(page.Records) != 1 {
++				t.Fatal("charter fixture", err)
++			}
++			if mode == "missing-closure" {
++				storeGit(t, s.root, "rm", "--", receipt.Records[1].Path)
++			} else {
++				path := page.Records[0].RelativePath
++				if err := os.WriteFile(filepath.Join(s.root, path), []byte("corrupt history\n"), 0644); err != nil {
++					t.Fatal(err)
++				}
++				storeGit(t, s.root, "add", "--", path)
++			}
++			storeGit(t, s.root, "commit", "-m", "import invalid history after proven answer")
++			before := storeGit(t, s.root, "rev-parse", "HEAD")
++			got, err := s.ReadRulingAnswerOrigin(ctx, target, "architect-answer")
++			if err == nil || !reflect.DeepEqual(got, RulingAnswerOrigin{}) {
++				t.Fatal("prior answer proof hid invalid current history", got, err)
++			}
++			if storeGit(t, s.root, "rev-parse", "HEAD") != before || storeGit(t, s.root, "status", "--porcelain") != "" {
++				t.Fatal("proof read repaired invalid history")
++			}
++		})
++	}
++}
+diff --git a/internal/workledger/ruling_append.go b/internal/workledger/ruling_append.go
+index cab98262..321b1a89 100644
+--- a/internal/workledger/ruling_append.go
++++ b/internal/workledger/ruling_append.go
+@@ -183,44 +183,53 @@ func (s *GitStore) AppendGuardedRuling(ctx context.Context, grant RulingAdmissio
+ func (s *GitStore) rulingReceiptFromHistory(ctx context.Context, head string, scope Scope, operation, want string) (*BatchAppendReceipt, error) {
+ 	var receipt *BatchAppendReceipt
+ 	_, _, err := s.withLaneIndex(ctx, head, scope, func(db *sql.DB, _ int64) (*Record, *Record, error) {
+-		var single int
+-		if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records WHERE operation=?`, operation).Scan(&single); err != nil {
+-			return nil, nil, ErrStore
+-		}
+-		if single != 0 {
+-			return nil, nil, ErrOperationConflict
+-		}
+-		var records []Record
+-		for ordinal := 1; ordinal <= 2; ordinal++ {
+-			var path string
+-			err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE transaction_id=? AND ordinal=?`, operation, ordinal).Scan(&path)
+-			if errors.Is(err, sql.ErrNoRows) && ordinal == 1 {
+-				return nil, nil, nil
+-			}
+-			if err != nil {
+-				return nil, nil, ErrRecord
+-			}
+-			data, err := s.object(ctx, head, path)
+-			if err != nil {
+-				return nil, nil, err
+-			}
+-			record, err := ReadRecord(s.root, scope, path, data)
+-			if err != nil {
+-				return nil, nil, err
+-			}
+-			if record.Envelope.RequestDigest != want {
+-				return nil, nil, ErrOperationConflict
+-			}
+-			records = append(records, record)
+-		}
+-		raw, err := s.run(ctx, nil, nil, 4096, "log", "-1", "--format=%H", head, "--", records[0].RelativePath)
+-		commit := strings.TrimSpace(string(raw))
+-		if err != nil || !gitObjectID.MatchString(commit) {
+-			return nil, nil, ErrStore
+-		}
+-		r := batchReceiptFor(rulingIntent{Scope: scope, Operation: SOWOperation{ID: operation}, RequestDigest: want, Records: records}, commit)
+-		receipt = &r
+-		return nil, nil, nil
++		var err error
++		receipt, err = s.rulingReceiptFromValidatedIndex(ctx, head, scope, db, operation, want)
++		return nil, nil, err
+ 	})
+ 	return receipt, err
+ }
++
++// rulingReceiptFromValidatedIndex is used only inside a withLaneIndex callback
++// for this exact head and scope while the checkout lock remains held. It reuses
++// that invocation's complete history validation, never a retained index or a
++// proof from an earlier authority guard.
++func (s *GitStore) rulingReceiptFromValidatedIndex(ctx context.Context, head string, scope Scope, db *sql.DB, operation, want string) (*BatchAppendReceipt, error) {
++	var single int
++	if err := db.QueryRowContext(ctx, `SELECT count(*) FROM records WHERE operation=?`, operation).Scan(&single); err != nil {
++		return nil, ErrStore
++	}
++	if single != 0 {
++		return nil, ErrOperationConflict
++	}
++	var records []Record
++	for ordinal := 1; ordinal <= 2; ordinal++ {
++		var path string
++		err := db.QueryRowContext(ctx, `SELECT path FROM records WHERE transaction_id=? AND ordinal=?`, operation, ordinal).Scan(&path)
++		if errors.Is(err, sql.ErrNoRows) && ordinal == 1 {
++			return nil, nil
++		}
++		if err != nil {
++			return nil, ErrRecord
++		}
++		data, err := s.object(ctx, head, path)
++		if err != nil {
++			return nil, err
++		}
++		record, err := ReadRecord(s.root, scope, path, data)
++		if err != nil {
++			return nil, err
++		}
++		if record.Envelope.RequestDigest != want {
++			return nil, ErrOperationConflict
++		}
++		records = append(records, record)
++	}
++	raw, err := s.run(ctx, nil, nil, 4096, "log", "-1", "--format=%H", head, "--", records[0].RelativePath)
++	commit := strings.TrimSpace(string(raw))
++	if err != nil || !gitObjectID.MatchString(commit) {
++		return nil, ErrStore
++	}
++	r := batchReceiptFor(rulingIntent{Scope: scope, Operation: SOWOperation{ID: operation}, RequestDigest: want, Records: records}, commit)
++	return &r, nil
++}

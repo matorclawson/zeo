@@ -1,0 +1,626 @@
+Note: switching to 'e2618047b24e79e483e8da57a924d9c44e8c24d3'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "e2618047b24e79e483e8da57a924d9c44e8c24d3"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 2bcc12f18f182a69b15cac6a2a24814565e58953
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-go-migration
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + su -s /bin/sh nobody -c 'set -eu; export HOME=/tmp/zeo-go-migration GOCACHE=/tmp/zeo-go-migration/cache GOMODCACHE=/tmp/zeo-go-migration/mod; go test ./internal/corpus -run TestFrozenLegacyLintReference -count=1 -v'
+[verification:L8:0s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L9:0s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L10:0s] go: downloading github.com/google/uuid v1.6.0
+[verification:L11:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L12:10s] === RUN   TestFrozenLegacyLintReference
+[verification:L13:10s] === RUN   TestFrozenLegacyLintReference/sow-valid/commit=false
+[verification:L14:10s] === RUN   TestFrozenLegacyLintReference/sow-valid/commit=true
+[verification:L15:10s] === RUN   TestFrozenLegacyLintReference/sow-n-missing/commit=false
+[verification:L16:10s] === RUN   TestFrozenLegacyLintReference/sow-n-missing/commit=true
+[verification:L17:10s] === RUN   TestFrozenLegacyLintReference/sow-n-null/commit=false
+[verification:L18:10s] === RUN   TestFrozenLegacyLintReference/sow-n-null/commit=true
+[verification:L19:10s] === RUN   TestFrozenLegacyLintReference/sow-n-zero/commit=false
+[verification:L20:10s] === RUN   TestFrozenLegacyLintReference/sow-n-zero/commit=true
+[verification:L21:10s] === RUN   TestFrozenLegacyLintReference/sow-schema_rev-missing/commit=false
+[verification:L22:10s] === RUN   TestFrozenLegacyLintReference/sow-schema_rev-missing/commit=true
+[verification:L23:10s] === RUN   TestFrozenLegacyLintReference/sow-schema_rev-null/commit=false
+[verification:L24:10s] === RUN   TestFrozenLegacyLintReference/sow-schema_rev-null/commit=true
+[verification:L25:10s] === RUN   TestFrozenLegacyLintReference/sow-schema_rev-zero/commit=false
+[verification:L26:10s] === RUN   TestFrozenLegacyLintReference/sow-schema_rev-zero/commit=true
+[verification:L27:10s] === RUN   TestFrozenLegacyLintReference/sow-status-missing/commit=false
+[verification:L28:10s] === RUN   TestFrozenLegacyLintReference/sow-status-missing/commit=true
+[verification:L29:10s] === RUN   TestFrozenLegacyLintReference/sow-status-null/commit=false
+[verification:L30:10s] === RUN   TestFrozenLegacyLintReference/sow-status-null/commit=true
+[verification:L31:10s] === RUN   TestFrozenLegacyLintReference/sow-status-zero/commit=false
+[verification:L32:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L33:10s]         status got FAIL want PASS
+[verification:L34:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"ERROR", Code:"status-enum"}}
+[verification:L35:10s]         findings want []corpus.oracleFinding{}
+[verification:L36:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"ERROR", Code:"status-enum", Message:"invalid SOW status: 0"}}
+[verification:L37:10s] === RUN   TestFrozenLegacyLintReference/sow-status-zero/commit=true
+[verification:L38:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L39:10s]         status got FAIL want PASS
+[verification:L40:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"ERROR", Code:"status-enum"}}
+[verification:L41:10s]         findings want []corpus.oracleFinding{}
+[verification:L42:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"ERROR", Code:"status-enum", Message:"invalid SOW status: 0"}}
+[verification:L43:10s] === RUN   TestFrozenLegacyLintReference/sow-lifecycle-missing/commit=false
+[verification:L44:10s] === RUN   TestFrozenLegacyLintReference/sow-lifecycle-missing/commit=true
+[verification:L45:10s] === RUN   TestFrozenLegacyLintReference/sow-lifecycle-null/commit=false
+[verification:L46:10s] === RUN   TestFrozenLegacyLintReference/sow-lifecycle-null/commit=true
+[verification:L47:10s] === RUN   TestFrozenLegacyLintReference/sow-lifecycle-zero/commit=false
+[verification:L48:10s] === RUN   TestFrozenLegacyLintReference/sow-lifecycle-zero/commit=true
+[verification:L49:10s] === RUN   TestFrozenLegacyLintReference/sow-project-missing/commit=false
+[verification:L50:10s] === RUN   TestFrozenLegacyLintReference/sow-project-missing/commit=true
+[verification:L51:10s] === RUN   TestFrozenLegacyLintReference/sow-project-null/commit=false
+[verification:L52:10s] === RUN   TestFrozenLegacyLintReference/sow-project-null/commit=true
+[verification:L53:10s] === RUN   TestFrozenLegacyLintReference/sow-project-zero/commit=false
+[verification:L54:10s] === RUN   TestFrozenLegacyLintReference/sow-project-zero/commit=true
+[verification:L55:10s] === RUN   TestFrozenLegacyLintReference/sow-sow_repo-missing/commit=false
+[verification:L56:10s] === RUN   TestFrozenLegacyLintReference/sow-sow_repo-missing/commit=true
+[verification:L57:10s] === RUN   TestFrozenLegacyLintReference/sow-sow_repo-null/commit=false
+[verification:L58:10s] === RUN   TestFrozenLegacyLintReference/sow-sow_repo-null/commit=true
+[verification:L59:10s] === RUN   TestFrozenLegacyLintReference/sow-sow_repo-zero/commit=false
+[verification:L60:10s] === RUN   TestFrozenLegacyLintReference/sow-sow_repo-zero/commit=true
+[verification:L61:10s] === RUN   TestFrozenLegacyLintReference/sow-work_repo-missing/commit=false
+[verification:L62:10s] === RUN   TestFrozenLegacyLintReference/sow-work_repo-missing/commit=true
+[verification:L63:10s] === RUN   TestFrozenLegacyLintReference/sow-work_repo-null/commit=false
+[verification:L64:10s] === RUN   TestFrozenLegacyLintReference/sow-work_repo-null/commit=true
+[verification:L65:10s] === RUN   TestFrozenLegacyLintReference/sow-work_repo-zero/commit=false
+[verification:L66:10s] === RUN   TestFrozenLegacyLintReference/sow-work_repo-zero/commit=true
+[verification:L67:10s] === RUN   TestFrozenLegacyLintReference/sow-created-missing/commit=false
+[verification:L68:10s] === RUN   TestFrozenLegacyLintReference/sow-created-missing/commit=true
+[verification:L69:10s] === RUN   TestFrozenLegacyLintReference/sow-created-null/commit=false
+[verification:L70:10s] === RUN   TestFrozenLegacyLintReference/sow-created-null/commit=true
+[verification:L71:10s] === RUN   TestFrozenLegacyLintReference/sow-created-zero/commit=false
+[verification:L72:10s] === RUN   TestFrozenLegacyLintReference/sow-created-zero/commit=true
+[verification:L73:10s] === RUN   TestFrozenLegacyLintReference/sow-updated-missing/commit=false
+[verification:L74:10s] === RUN   TestFrozenLegacyLintReference/sow-updated-missing/commit=true
+[verification:L75:10s] === RUN   TestFrozenLegacyLintReference/sow-updated-null/commit=false
+[verification:L76:10s] === RUN   TestFrozenLegacyLintReference/sow-updated-null/commit=true
+[verification:L77:10s] === RUN   TestFrozenLegacyLintReference/sow-updated-zero/commit=false
+[verification:L78:10s] === RUN   TestFrozenLegacyLintReference/sow-updated-zero/commit=true
+[verification:L79:10s] === RUN   TestFrozenLegacyLintReference/sow-requested_by-missing/commit=false
+[verification:L80:10s] === RUN   TestFrozenLegacyLintReference/sow-requested_by-missing/commit=true
+[verification:L81:10s] === RUN   TestFrozenLegacyLintReference/sow-requested_by-null/commit=false
+[verification:L82:10s] === RUN   TestFrozenLegacyLintReference/sow-requested_by-null/commit=true
+[verification:L83:10s] === RUN   TestFrozenLegacyLintReference/sow-requested_by-zero/commit=false
+[verification:L84:10s] === RUN   TestFrozenLegacyLintReference/sow-requested_by-zero/commit=true
+[verification:L85:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-missing/commit=false
+[verification:L86:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-missing/commit=true
+[verification:L87:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-null/commit=false
+[verification:L88:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-null/commit=true
+[verification:L89:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-zero/commit=false
+[verification:L90:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-zero/commit=true
+[verification:L91:10s] === RUN   TestFrozenLegacyLintReference/sow-open_questions-missing/commit=false
+[verification:L92:10s] === RUN   TestFrozenLegacyLintReference/sow-open_questions-missing/commit=true
+[verification:L93:10s] === RUN   TestFrozenLegacyLintReference/sow-open_questions-null/commit=false
+[verification:L94:10s] === RUN   TestFrozenLegacyLintReference/sow-open_questions-null/commit=true
+[verification:L95:10s] === RUN   TestFrozenLegacyLintReference/sow-open_questions-zero/commit=false
+[verification:L96:10s] === RUN   TestFrozenLegacyLintReference/sow-open_questions-zero/commit=true
+[verification:L97:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-1/commit=false
+[verification:L98:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-1/commit=true
+[verification:L99:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-10/commit=false
+[verification:L100:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-10/commit=true
+[verification:L101:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-11/commit=false
+[verification:L102:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-11/commit=true
+[verification:L103:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-13/commit=false
+[verification:L104:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-13/commit=true
+[verification:L105:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-14/commit=false
+[verification:L106:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-14/commit=true
+[verification:L107:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-16/commit=false
+[verification:L108:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-16/commit=true
+[verification:L109:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-17/commit=false
+[verification:L110:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-17/commit=true
+[verification:L111:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-18/commit=false
+[verification:L112:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-18/commit=true
+[verification:L113:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-99/commit=false
+[verification:L114:10s] === RUN   TestFrozenLegacyLintReference/sow-schema-era-99/commit=true
+[verification:L115:10s] === RUN   TestFrozenLegacyLintReference/sow-canonical-revision-unknown/commit=false
+[verification:L116:10s] === RUN   TestFrozenLegacyLintReference/sow-canonical-revision-unknown/commit=true
+[verification:L117:10s] === RUN   TestFrozenLegacyLintReference/sow-pre-schema-flat/commit=false
+[verification:L118:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L119:10s]         status got PASS want PASS
+[verification:L120:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"WARN", Code:"n-missing"}, corpus.oracleFinding{Severity:"WARN", Code:"project-backfill"}, corpus.oracleFinding{Severity:"WARN", Code:"status-enum-premigration"}}
+[verification:L121:10s]         findings want []corpus.oracleFinding{corpus.oracleFinding{Severity:"WARN", Code:"b2-undated"}, corpus.oracleFinding{Severity:"WARN", Code:"n-missing"}, corpus.oracleFinding{Severity:"WARN", Code:"project-backfill"}, corpus.oracleFinding{Severity:"WARN", Code:"status-enum-premigration"}}
+[verification:L122:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"WARN", Code:"status-enum-premigration", Message:"invalid SOW status: HISTORICAL"}, corpus.Finding{Severity:"WARN", Code:"n-missing", Message:"SOW filename has no n: identity"}, corpus.Finding{Severity:"WARN", Code:"project-backfill", Message:"flat legacy SOW has no project:"}}
+[verification:L123:10s] === RUN   TestFrozenLegacyLintReference/sow-pre-schema-flat/commit=true
+[verification:L124:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L125:10s]         status got PASS want PASS
+[verification:L126:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"WARN", Code:"n-missing"}, corpus.oracleFinding{Severity:"WARN", Code:"project-backfill"}, corpus.oracleFinding{Severity:"WARN", Code:"status-enum-premigration"}}
+[verification:L127:10s]         findings want []corpus.oracleFinding{corpus.oracleFinding{Severity:"WARN", Code:"b2-undated"}, corpus.oracleFinding{Severity:"WARN", Code:"n-missing"}, corpus.oracleFinding{Severity:"WARN", Code:"project-backfill"}, corpus.oracleFinding{Severity:"WARN", Code:"status-enum-premigration"}}
+[verification:L128:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"WARN", Code:"status-enum-premigration", Message:"invalid SOW status: HISTORICAL"}, corpus.Finding{Severity:"WARN", Code:"n-missing", Message:"SOW filename has no n: identity"}, corpus.Finding{Severity:"WARN", Code:"project-backfill", Message:"flat legacy SOW has no project:"}}
+[verification:L129:10s] === RUN   TestFrozenLegacyLintReference/sow-pre-schema-project/commit=false
+[verification:L130:10s] === RUN   TestFrozenLegacyLintReference/sow-pre-schema-project/commit=true
+[verification:L131:10s] === RUN   TestFrozenLegacyLintReference/sow-unknown-fields/commit=false
+[verification:L132:10s] === RUN   TestFrozenLegacyLintReference/sow-unknown-fields/commit=true
+[verification:L133:10s] === RUN   TestFrozenLegacyLintReference/sow-status-DRAFT/commit=false
+[verification:L134:10s] === RUN   TestFrozenLegacyLintReference/sow-status-DRAFT/commit=true
+[verification:L135:10s] === RUN   TestFrozenLegacyLintReference/sow-status-DESIGN/commit=false
+[verification:L136:10s] === RUN   TestFrozenLegacyLintReference/sow-status-DESIGN/commit=true
+[verification:L137:10s] === RUN   TestFrozenLegacyLintReference/sow-status-PROGRESS/commit=false
+[verification:L138:10s] === RUN   TestFrozenLegacyLintReference/sow-status-PROGRESS/commit=true
+[verification:L139:10s] === RUN   TestFrozenLegacyLintReference/sow-status-RULING-REQUESTED/commit=false
+[verification:L140:10s] === RUN   TestFrozenLegacyLintReference/sow-status-RULING-REQUESTED/commit=true
+[verification:L141:10s] === RUN   TestFrozenLegacyLintReference/sow-status-HELD/commit=false
+[verification:L142:10s] === RUN   TestFrozenLegacyLintReference/sow-status-HELD/commit=true
+[verification:L143:10s] === RUN   TestFrozenLegacyLintReference/sow-status-BLOCKED/commit=false
+[verification:L144:10s] === RUN   TestFrozenLegacyLintReference/sow-status-BLOCKED/commit=true
+[verification:L145:10s] === RUN   TestFrozenLegacyLintReference/sow-status-SHIPPED/commit=false
+[verification:L146:10s] === RUN   TestFrozenLegacyLintReference/sow-status-SHIPPED/commit=true
+[verification:L147:10s] === RUN   TestFrozenLegacyLintReference/sow-status-FINDING/commit=false
+[verification:L148:10s] === RUN   TestFrozenLegacyLintReference/sow-status-FINDING/commit=true
+[verification:L149:10s] === RUN   TestFrozenLegacyLintReference/sow-status-CLOSEOUT/commit=false
+[verification:L150:10s] === RUN   TestFrozenLegacyLintReference/sow-status-CLOSEOUT/commit=true
+[verification:L151:10s] === RUN   TestFrozenLegacyLintReference/sow-status-HANDOVER/commit=false
+[verification:L152:10s] === RUN   TestFrozenLegacyLintReference/sow-status-HANDOVER/commit=true
+[verification:L153:10s] === RUN   TestFrozenLegacyLintReference/sow-status-SUPERSEDED/commit=false
+[verification:L154:10s] === RUN   TestFrozenLegacyLintReference/sow-status-SUPERSEDED/commit=true
+[verification:L155:10s] === RUN   TestFrozenLegacyLintReference/sow-status-VOIDED/commit=false
+[verification:L156:10s] === RUN   TestFrozenLegacyLintReference/sow-status-VOIDED/commit=true
+[verification:L157:10s] === RUN   TestFrozenLegacyLintReference/sow-status-STALE/commit=false
+[verification:L158:10s] === RUN   TestFrozenLegacyLintReference/sow-status-STALE/commit=true
+[verification:L159:10s] === RUN   TestFrozenLegacyLintReference/sow-status-HANDOVER-SEE-next/commit=false
+[verification:L160:10s] === RUN   TestFrozenLegacyLintReference/sow-status-HANDOVER-SEE-next/commit=true
+[verification:L161:10s] === RUN   TestFrozenLegacyLintReference/sow-status-SUPERSEDED-BY-next/commit=false
+[verification:L162:10s] === RUN   TestFrozenLegacyLintReference/sow-status-SUPERSEDED-BY-next/commit=true
+[verification:L163:10s] === RUN   TestFrozenLegacyLintReference/sow-status-nonsense/commit=false
+[verification:L164:10s] === RUN   TestFrozenLegacyLintReference/sow-status-nonsense/commit=true
+[verification:L165:10s] === RUN   TestFrozenLegacyLintReference/sow-status-empty/commit=false
+[verification:L166:10s] === RUN   TestFrozenLegacyLintReference/sow-status-empty/commit=true
+[verification:L167:10s] === RUN   TestFrozenLegacyLintReference/sow-status-false/commit=false
+[verification:L168:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L169:10s]         status got FAIL want PASS
+[verification:L170:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"ERROR", Code:"status-enum"}}
+[verification:L171:10s]         findings want []corpus.oracleFinding{}
+[verification:L172:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"ERROR", Code:"status-enum", Message:"invalid SOW status: false"}}
+[verification:L173:10s] === RUN   TestFrozenLegacyLintReference/sow-status-false/commit=true
+[verification:L174:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L175:10s]         status got FAIL want PASS
+[verification:L176:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"ERROR", Code:"status-enum"}}
+[verification:L177:10s]         findings want []corpus.oracleFinding{}
+[verification:L178:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"ERROR", Code:"status-enum", Message:"invalid SOW status: false"}}
+[verification:L179:10s] === RUN   TestFrozenLegacyLintReference/sow-working-zero/commit=false
+[verification:L180:10s] === RUN   TestFrozenLegacyLintReference/sow-working-zero/commit=true
+[verification:L181:10s] === RUN   TestFrozenLegacyLintReference/sow-working-empty/commit=false
+[verification:L182:10s] === RUN   TestFrozenLegacyLintReference/sow-working-empty/commit=true
+[verification:L183:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-shipped-missing/commit=false
+[verification:L184:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-shipped-missing/commit=true
+[verification:L185:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-valid/commit=false
+[verification:L186:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-valid/commit=true
+[verification:L187:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-presence-hint/commit=false
+[verification:L188:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-presence-hint/commit=true
+[verification:L189:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-wrong-shape/commit=false
+[verification:L190:10s] === RUN   TestFrozenLegacyLintReference/sow-ledger-wrong-shape/commit=true
+[verification:L191:10s] === RUN   TestFrozenLegacyLintReference/sow-questions-valid/commit=false
+[verification:L192:10s] === RUN   TestFrozenLegacyLintReference/sow-questions-valid/commit=true
+[verification:L193:10s] === RUN   TestFrozenLegacyLintReference/sow-questions-duplicate/commit=false
+[verification:L194:10s] === RUN   TestFrozenLegacyLintReference/sow-questions-duplicate/commit=true
+[verification:L195:10s] === RUN   TestFrozenLegacyLintReference/genre-relay/commit=false
+[verification:L196:10s] === RUN   TestFrozenLegacyLintReference/genre-relay/commit=true
+[verification:L197:10s] === RUN   TestFrozenLegacyLintReference/genre-brief/commit=false
+[verification:L198:10s] === RUN   TestFrozenLegacyLintReference/genre-brief/commit=true
+[verification:L199:10s] === RUN   TestFrozenLegacyLintReference/genre-sparring-cosign/commit=false
+[verification:L200:10s] === RUN   TestFrozenLegacyLintReference/genre-sparring-cosign/commit=true
+[verification:L201:10s] === RUN   TestFrozenLegacyLintReference/genre-tombstone/commit=false
+[verification:L202:10s] === RUN   TestFrozenLegacyLintReference/genre-tombstone/commit=true
+[verification:L203:10s] === RUN   TestFrozenLegacyLintReference/genre-session-record/commit=false
+[verification:L204:10s] === RUN   TestFrozenLegacyLintReference/genre-session-record/commit=true
+[verification:L205:10s] === RUN   TestFrozenLegacyLintReference/genre-new-future-genre/commit=false
+[verification:L206:10s] === RUN   TestFrozenLegacyLintReference/genre-new-future-genre/commit=true
+[verification:L207:10s] === RUN   TestFrozenLegacyLintReference/ruling-active/commit=false
+[verification:L208:10s] === RUN   TestFrozenLegacyLintReference/ruling-active/commit=true
+[verification:L209:10s] === RUN   TestFrozenLegacyLintReference/ruling-active-unlanded/commit=false
+[verification:L210:10s] === RUN   TestFrozenLegacyLintReference/ruling-active-unlanded/commit=true
+[verification:L211:10s] === RUN   TestFrozenLegacyLintReference/ruling-superseded/commit=false
+[verification:L212:10s] === RUN   TestFrozenLegacyLintReference/ruling-superseded/commit=true
+[verification:L213:10s] === RUN   TestFrozenLegacyLintReference/ruling-legacy-octal/commit=false
+[verification:L214:10s] === RUN   TestFrozenLegacyLintReference/ruling-legacy-octal/commit=true
+[verification:L215:10s] === RUN   TestFrozenLegacyLintReference/ruling-ghost-request/commit=false
+[verification:L216:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L217:10s]         status got PASS want PASS
+[verification:L218:10s]         findings got []corpus.oracleFinding{}
+[verification:L219:10s]         findings want []corpus.oracleFinding{corpus.oracleFinding{Severity:"WARN", Code:"requested_by-legacy"}}
+[verification:L220:10s]         full Go findings: []corpus.Finding{}
+[verification:L221:10s] === RUN   TestFrozenLegacyLintReference/ruling-ghost-request/commit=true
+[verification:L222:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L223:10s]         status got PASS want PASS
+[verification:L224:10s]         findings got []corpus.oracleFinding{}
+[verification:L225:10s]         findings want []corpus.oracleFinding{corpus.oracleFinding{Severity:"WARN", Code:"requested_by-legacy"}}
+[verification:L226:10s]         full Go findings: []corpus.Finding{}
+[verification:L227:10s] === RUN   TestFrozenLegacyLintReference/charter-ACTIVE/commit=false
+[verification:L228:10s] === RUN   TestFrozenLegacyLintReference/charter-ACTIVE/commit=true
+[verification:L229:10s] === RUN   TestFrozenLegacyLintReference/charter-SUPERSEDED/commit=false
+[verification:L230:10s] === RUN   TestFrozenLegacyLintReference/charter-SUPERSEDED/commit=true
+[verification:L231:10s] === RUN   TestFrozenLegacyLintReference/charter-DONE/commit=false
+[verification:L232:10s] === RUN   TestFrozenLegacyLintReference/charter-DONE/commit=true
+[verification:L233:10s] === RUN   TestFrozenLegacyLintReference/charter-VOIDED/commit=false
+[verification:L234:10s] === RUN   TestFrozenLegacyLintReference/charter-VOIDED/commit=true
+[verification:L235:10s] === RUN   TestFrozenLegacyLintReference/charter-DRAFT/commit=false
+[verification:L236:10s] === RUN   TestFrozenLegacyLintReference/charter-DRAFT/commit=true
+[verification:L237:10s] === RUN   TestFrozenLegacyLintReference/charter-null/commit=false
+[verification:L238:10s] === RUN   TestFrozenLegacyLintReference/charter-null/commit=true
+[verification:L239:10s] === RUN   TestFrozenLegacyLintReference/design-OPEN/commit=false
+[verification:L240:10s] === RUN   TestFrozenLegacyLintReference/design-OPEN/commit=true
+[verification:L241:10s] === RUN   TestFrozenLegacyLintReference/design-DECIDED/commit=false
+[verification:L242:10s] === RUN   TestFrozenLegacyLintReference/design-DECIDED/commit=true
+[verification:L243:10s] === RUN   TestFrozenLegacyLintReference/design-SUPERSEDED/commit=false
+[verification:L244:10s] === RUN   TestFrozenLegacyLintReference/design-SUPERSEDED/commit=true
+[verification:L245:10s] === RUN   TestFrozenLegacyLintReference/design-DRAFT/commit=false
+[verification:L246:10s] === RUN   TestFrozenLegacyLintReference/design-DRAFT/commit=true
+[verification:L247:10s] === RUN   TestFrozenLegacyLintReference/design-null/commit=false
+[verification:L248:10s] === RUN   TestFrozenLegacyLintReference/design-null/commit=true
+[verification:L249:10s] === RUN   TestFrozenLegacyLintReference/design-empty/commit=false
+[verification:L250:10s] === RUN   TestFrozenLegacyLintReference/design-empty/commit=true
+[verification:L251:10s] === RUN   TestFrozenLegacyLintReference/design-decided-successor/commit=false
+[verification:L252:10s] === RUN   TestFrozenLegacyLintReference/design-decided-successor/commit=true
+[verification:L253:10s] === RUN   TestFrozenLegacyLintReference/design-sow-alias/commit=false
+[verification:L254:10s] === RUN   TestFrozenLegacyLintReference/design-sow-alias/commit=true
+[verification:L255:10s] === RUN   TestFrozenLegacyLintReference/intake-OPEN/commit=false
+[verification:L256:10s] === RUN   TestFrozenLegacyLintReference/intake-OPEN/commit=true
+[verification:L257:10s] === RUN   TestFrozenLegacyLintReference/intake-PROMOTED/commit=false
+[verification:L258:10s] === RUN   TestFrozenLegacyLintReference/intake-PROMOTED/commit=true
+[verification:L259:10s] === RUN   TestFrozenLegacyLintReference/intake-DUPLICATE/commit=false
+[verification:L260:10s] === RUN   TestFrozenLegacyLintReference/intake-DUPLICATE/commit=true
+[verification:L261:10s] === RUN   TestFrozenLegacyLintReference/intake-REJECTED/commit=false
+[verification:L262:10s] === RUN   TestFrozenLegacyLintReference/intake-REJECTED/commit=true
+[verification:L263:10s] === RUN   TestFrozenLegacyLintReference/intake-PARKED/commit=false
+[verification:L264:10s] === RUN   TestFrozenLegacyLintReference/intake-PARKED/commit=true
+[verification:L265:10s] === RUN   TestFrozenLegacyLintReference/intake-CHARTERED/commit=false
+[verification:L266:10s] === RUN   TestFrozenLegacyLintReference/intake-CHARTERED/commit=true
+[verification:L267:10s] === RUN   TestFrozenLegacyLintReference/intake-DECLINED/commit=false
+[verification:L268:10s] === RUN   TestFrozenLegacyLintReference/intake-DECLINED/commit=true
+[verification:L269:10s] === RUN   TestFrozenLegacyLintReference/intake-SUPERSEDED/commit=false
+[verification:L270:10s] === RUN   TestFrozenLegacyLintReference/intake-SUPERSEDED/commit=true
+[verification:L271:10s] === RUN   TestFrozenLegacyLintReference/intake-DRAFT/commit=false
+[verification:L272:10s] === RUN   TestFrozenLegacyLintReference/intake-DRAFT/commit=true
+[verification:L273:10s] === RUN   TestFrozenLegacyLintReference/intake-null/commit=false
+[verification:L274:10s] === RUN   TestFrozenLegacyLintReference/intake-null/commit=true
+[verification:L275:10s] === RUN   TestFrozenLegacyLintReference/intake-missing-body/commit=false
+[verification:L276:10s] === RUN   TestFrozenLegacyLintReference/intake-missing-body/commit=true
+[verification:L277:10s] === RUN   TestFrozenLegacyLintReference/learnings-empty/commit=false
+[verification:L278:10s] === RUN   TestFrozenLegacyLintReference/learnings-empty/commit=true
+[verification:L279:10s] === RUN   TestFrozenLegacyLintReference/learnings-valid/commit=false
+[verification:L280:10s] === RUN   TestFrozenLegacyLintReference/learnings-valid/commit=true
+[verification:L281:10s] === RUN   TestFrozenLegacyLintReference/learnings-invalid/commit=false
+[verification:L282:10s] === RUN   TestFrozenLegacyLintReference/learnings-invalid/commit=true
+[verification:L283:10s] === RUN   TestFrozenLegacyLintReference/no-frontmatter/commit=false
+[verification:L284:10s] === RUN   TestFrozenLegacyLintReference/no-frontmatter/commit=true
+[verification:L285:10s] === RUN   TestFrozenLegacyLintReference/stray-frontmatter/commit=false
+[verification:L286:10s] === RUN   TestFrozenLegacyLintReference/stray-frontmatter/commit=true
+[verification:L287:10s] === RUN   TestFrozenLegacyLintReference/empty-frontmatter/commit=false
+[verification:L288:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L289:10s]         status got FAIL want SKIP
+[verification:L290:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"ERROR", Code:"yaml"}}
+[verification:L291:10s]         findings want []corpus.oracleFinding{}
+[verification:L292:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"ERROR", Code:"yaml", Message:"frontmatter YAML: EOF"}}
+[verification:L293:10s] === RUN   TestFrozenLegacyLintReference/empty-frontmatter/commit=true
+[verification:L294:10s]     oracle_test.go:120: legacy comparison mismatch
+[verification:L295:10s]         status got FAIL want SKIP
+[verification:L296:10s]         findings got []corpus.oracleFinding{corpus.oracleFinding{Severity:"ERROR", Code:"yaml"}}
+[verification:L297:10s]         findings want []corpus.oracleFinding{}
+[verification:L298:10s]         full Go findings: []corpus.Finding{corpus.Finding{Severity:"ERROR", Code:"yaml", Message:"frontmatter YAML: EOF"}}
+[verification:L299:10s] === RUN   TestFrozenLegacyLintReference/scalar-frontmatter/commit=false
+[verification:L300:10s] === RUN   TestFrozenLegacyLintReference/scalar-frontmatter/commit=true
+[verification:L301:10s] === RUN   TestFrozenLegacyLintReference/malformed-frontmatter/commit=false
+[verification:L302:10s] === RUN   TestFrozenLegacyLintReference/malformed-frontmatter/commit=true
+[verification:L303:10s] === RUN   TestFrozenLegacyLintReference/unterminated-frontmatter/commit=false
+[verification:L304:10s]     oracle_test.go:110: explicit malformed-metadata correction: legacy SKIP []; Go must refuse with ERROR yaml
+[verification:L305:10s] === RUN   TestFrozenLegacyLintReference/unterminated-frontmatter/commit=true
+[verification:L306:10s]     oracle_test.go:110: explicit malformed-metadata correction: legacy SKIP []; Go must refuse with ERROR yaml
+[verification:L307:10s] === RUN   TestFrozenLegacyLintReference/duplicate-key/commit=false
+[verification:L308:10s]     oracle_test.go:110: explicit malformed-metadata correction: legacy PASS [{WARN working-no-done-when} {WARN working-no-restaufwand}]; Go must refuse with ERROR yaml
+[verification:L309:10s] === RUN   TestFrozenLegacyLintReference/duplicate-key/commit=true
+[verification:L310:10s]     oracle_test.go:110: explicit malformed-metadata correction: legacy FAIL [{ERROR working-no-done-when} {ERROR working-no-restaufwand}]; Go must refuse with ERROR yaml
+[verification:L311:10s] === RUN   TestFrozenLegacyLintReference/nested-duplicate-key/commit=false
+[verification:L312:10s]     oracle_test.go:110: explicit malformed-metadata correction: legacy PASS []; Go must refuse with ERROR yaml
+[verification:L313:10s] === RUN   TestFrozenLegacyLintReference/nested-duplicate-key/commit=true
+[verification:L314:10s]     oracle_test.go:110: explicit malformed-metadata correction: legacy PASS []; Go must refuse with ERROR yaml
+[verification:L315:10s] === RUN   TestFrozenLegacyLintReference/crlf-frontmatter/commit=false
+[verification:L316:10s] === RUN   TestFrozenLegacyLintReference/crlf-frontmatter/commit=true
+[verification:L317:10s] === RUN   TestFrozenLegacyLintReference/sanitized/claude-md/CLAUDE.md/commit=false
+[verification:L318:10s] === RUN   TestFrozenLegacyLintReference/sanitized/claude-md/CLAUDE.md/commit=true
+[verification:L319:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/design/agent-provisioning-bundles-DESIGN-02-ruling378-decided-runtime-file-provisioning.md/commit=false
+[verification:L320:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/design/agent-provisioning-bundles-DESIGN-02-ruling378-decided-runtime-file-provisioning.md/commit=true
+[verification:L321:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/ruling/RULING-400-project-local-reference.md/commit=false
+[verification:L322:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/ruling/RULING-400-project-local-reference.md/commit=true
+[verification:L323:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/BROKEN-REFERENCE.md/commit=false
+[verification:L324:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/BROKEN-REFERENCE.md/commit=true
+[verification:L325:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/VALID-REFERENCE.md/commit=false
+[verification:L326:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/VALID-REFERENCE.md/commit=true
+[verification:L327:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/agent-provisioning-bundles-SOW-03-ruling378-boundary-handover.md/commit=false
+[verification:L328:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/agent-provisioning-bundles-SOW-03-ruling378-boundary-handover.md/commit=true
+[verification:L329:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/collision-SOW-03-duplicate.md/commit=false
+[verification:L330:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/collision-SOW-03-duplicate.md/commit=true
+[verification:L331:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/tombstone-SOW-04-voided.md/commit=false
+[verification:L332:10s] === RUN   TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/tombstone-SOW-04-voided.md/commit=true
+[verification:L333:10s] === RUN   TestFrozenLegacyLintReference/sanitized/ruling/RULING-379-go-successor-runtime-compatibility-boundary.md/commit=false
+[verification:L334:10s] === RUN   TestFrozenLegacyLintReference/sanitized/ruling/RULING-379-go-successor-runtime-compatibility-boundary.md/commit=true
+[verification:L335:10s] --- FAIL: TestFrozenLegacyLintReference (0.04s)
+[verification:L336:10s]     --- PASS: TestFrozenLegacyLintReference/sow-valid/commit=false (0.00s)
+[verification:L337:10s]     --- PASS: TestFrozenLegacyLintReference/sow-valid/commit=true (0.00s)
+[verification:L338:10s]     --- PASS: TestFrozenLegacyLintReference/sow-n-missing/commit=false (0.00s)
+[verification:L339:10s]     --- PASS: TestFrozenLegacyLintReference/sow-n-missing/commit=true (0.00s)
+[verification:L340:10s]     --- PASS: TestFrozenLegacyLintReference/sow-n-null/commit=false (0.00s)
+[verification:L341:10s]     --- PASS: TestFrozenLegacyLintReference/sow-n-null/commit=true (0.00s)
+[verification:L342:10s]     --- PASS: TestFrozenLegacyLintReference/sow-n-zero/commit=false (0.00s)
+[verification:L343:10s]     --- PASS: TestFrozenLegacyLintReference/sow-n-zero/commit=true (0.00s)
+[verification:L344:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema_rev-missing/commit=false (0.00s)
+[verification:L345:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema_rev-missing/commit=true (0.00s)
+[verification:L346:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema_rev-null/commit=false (0.00s)
+[verification:L347:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema_rev-null/commit=true (0.00s)
+[verification:L348:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema_rev-zero/commit=false (0.00s)
+[verification:L349:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema_rev-zero/commit=true (0.00s)
+[verification:L350:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-missing/commit=false (0.00s)
+[verification:L351:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-missing/commit=true (0.00s)
+[verification:L352:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-null/commit=false (0.00s)
+[verification:L353:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-null/commit=true (0.00s)
+[verification:L354:10s]     --- FAIL: TestFrozenLegacyLintReference/sow-status-zero/commit=false (0.00s)
+[verification:L355:10s]     --- FAIL: TestFrozenLegacyLintReference/sow-status-zero/commit=true (0.00s)
+[verification:L356:10s]     --- PASS: TestFrozenLegacyLintReference/sow-lifecycle-missing/commit=false (0.00s)
+[verification:L357:10s]     --- PASS: TestFrozenLegacyLintReference/sow-lifecycle-missing/commit=true (0.00s)
+[verification:L358:10s]     --- PASS: TestFrozenLegacyLintReference/sow-lifecycle-null/commit=false (0.00s)
+[verification:L359:10s]     --- PASS: TestFrozenLegacyLintReference/sow-lifecycle-null/commit=true (0.00s)
+[verification:L360:10s]     --- PASS: TestFrozenLegacyLintReference/sow-lifecycle-zero/commit=false (0.00s)
+[verification:L361:10s]     --- PASS: TestFrozenLegacyLintReference/sow-lifecycle-zero/commit=true (0.00s)
+[verification:L362:10s]     --- PASS: TestFrozenLegacyLintReference/sow-project-missing/commit=false (0.00s)
+[verification:L363:10s]     --- PASS: TestFrozenLegacyLintReference/sow-project-missing/commit=true (0.00s)
+[verification:L364:10s]     --- PASS: TestFrozenLegacyLintReference/sow-project-null/commit=false (0.00s)
+[verification:L365:10s]     --- PASS: TestFrozenLegacyLintReference/sow-project-null/commit=true (0.00s)
+[verification:L366:10s]     --- PASS: TestFrozenLegacyLintReference/sow-project-zero/commit=false (0.00s)
+[verification:L367:10s]     --- PASS: TestFrozenLegacyLintReference/sow-project-zero/commit=true (0.00s)
+[verification:L368:10s]     --- PASS: TestFrozenLegacyLintReference/sow-sow_repo-missing/commit=false (0.00s)
+[verification:L369:10s]     --- PASS: TestFrozenLegacyLintReference/sow-sow_repo-missing/commit=true (0.00s)
+[verification:L370:10s]     --- PASS: TestFrozenLegacyLintReference/sow-sow_repo-null/commit=false (0.00s)
+[verification:L371:10s]     --- PASS: TestFrozenLegacyLintReference/sow-sow_repo-null/commit=true (0.00s)
+[verification:L372:10s]     --- PASS: TestFrozenLegacyLintReference/sow-sow_repo-zero/commit=false (0.00s)
+[verification:L373:10s]     --- PASS: TestFrozenLegacyLintReference/sow-sow_repo-zero/commit=true (0.00s)
+[verification:L374:10s]     --- PASS: TestFrozenLegacyLintReference/sow-work_repo-missing/commit=false (0.00s)
+[verification:L375:10s]     --- PASS: TestFrozenLegacyLintReference/sow-work_repo-missing/commit=true (0.00s)
+[verification:L376:10s]     --- PASS: TestFrozenLegacyLintReference/sow-work_repo-null/commit=false (0.00s)
+[verification:L377:10s]     --- PASS: TestFrozenLegacyLintReference/sow-work_repo-null/commit=true (0.00s)
+[verification:L378:10s]     --- PASS: TestFrozenLegacyLintReference/sow-work_repo-zero/commit=false (0.00s)
+[verification:L379:10s]     --- PASS: TestFrozenLegacyLintReference/sow-work_repo-zero/commit=true (0.00s)
+[verification:L380:10s]     --- PASS: TestFrozenLegacyLintReference/sow-created-missing/commit=false (0.00s)
+[verification:L381:10s]     --- PASS: TestFrozenLegacyLintReference/sow-created-missing/commit=true (0.00s)
+[verification:L382:10s]     --- PASS: TestFrozenLegacyLintReference/sow-created-null/commit=false (0.00s)
+[verification:L383:10s]     --- PASS: TestFrozenLegacyLintReference/sow-created-null/commit=true (0.00s)
+[verification:L384:10s]     --- PASS: TestFrozenLegacyLintReference/sow-created-zero/commit=false (0.00s)
+[verification:L385:10s]     --- PASS: TestFrozenLegacyLintReference/sow-created-zero/commit=true (0.00s)
+[verification:L386:10s]     --- PASS: TestFrozenLegacyLintReference/sow-updated-missing/commit=false (0.00s)
+[verification:L387:10s]     --- PASS: TestFrozenLegacyLintReference/sow-updated-missing/commit=true (0.00s)
+[verification:L388:10s]     --- PASS: TestFrozenLegacyLintReference/sow-updated-null/commit=false (0.00s)
+[verification:L389:10s]     --- PASS: TestFrozenLegacyLintReference/sow-updated-null/commit=true (0.00s)
+[verification:L390:10s]     --- PASS: TestFrozenLegacyLintReference/sow-updated-zero/commit=false (0.00s)
+[verification:L391:10s]     --- PASS: TestFrozenLegacyLintReference/sow-updated-zero/commit=true (0.00s)
+[verification:L392:10s]     --- PASS: TestFrozenLegacyLintReference/sow-requested_by-missing/commit=false (0.00s)
+[verification:L393:10s]     --- PASS: TestFrozenLegacyLintReference/sow-requested_by-missing/commit=true (0.00s)
+[verification:L394:10s]     --- PASS: TestFrozenLegacyLintReference/sow-requested_by-null/commit=false (0.00s)
+[verification:L395:10s]     --- PASS: TestFrozenLegacyLintReference/sow-requested_by-null/commit=true (0.00s)
+[verification:L396:10s]     --- PASS: TestFrozenLegacyLintReference/sow-requested_by-zero/commit=false (0.00s)
+[verification:L397:10s]     --- PASS: TestFrozenLegacyLintReference/sow-requested_by-zero/commit=true (0.00s)
+[verification:L398:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-missing/commit=false (0.00s)
+[verification:L399:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-missing/commit=true (0.00s)
+[verification:L400:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-null/commit=false (0.00s)
+[verification:L401:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-null/commit=true (0.00s)
+[verification:L402:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-zero/commit=false (0.00s)
+[verification:L403:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-zero/commit=true (0.00s)
+[verification:L404:10s]     --- PASS: TestFrozenLegacyLintReference/sow-open_questions-missing/commit=false (0.00s)
+[verification:L405:10s]     --- PASS: TestFrozenLegacyLintReference/sow-open_questions-missing/commit=true (0.00s)
+[verification:L406:10s]     --- PASS: TestFrozenLegacyLintReference/sow-open_questions-null/commit=false (0.00s)
+[verification:L407:10s]     --- PASS: TestFrozenLegacyLintReference/sow-open_questions-null/commit=true (0.00s)
+[verification:L408:10s]     --- PASS: TestFrozenLegacyLintReference/sow-open_questions-zero/commit=false (0.00s)
+[verification:L409:10s]     --- PASS: TestFrozenLegacyLintReference/sow-open_questions-zero/commit=true (0.00s)
+[verification:L410:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-1/commit=false (0.00s)
+[verification:L411:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-1/commit=true (0.00s)
+[verification:L412:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-10/commit=false (0.00s)
+[verification:L413:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-10/commit=true (0.00s)
+[verification:L414:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-11/commit=false (0.00s)
+[verification:L415:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-11/commit=true (0.00s)
+[verification:L416:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-13/commit=false (0.00s)
+[verification:L417:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-13/commit=true (0.00s)
+[verification:L418:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-14/commit=false (0.00s)
+[verification:L419:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-14/commit=true (0.00s)
+[verification:L420:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-16/commit=false (0.00s)
+[verification:L421:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-16/commit=true (0.00s)
+[verification:L422:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-17/commit=false (0.00s)
+[verification:L423:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-17/commit=true (0.00s)
+[verification:L424:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-18/commit=false (0.00s)
+[verification:L425:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-18/commit=true (0.00s)
+[verification:L426:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-99/commit=false (0.00s)
+[verification:L427:10s]     --- PASS: TestFrozenLegacyLintReference/sow-schema-era-99/commit=true (0.00s)
+[verification:L428:10s]     --- PASS: TestFrozenLegacyLintReference/sow-canonical-revision-unknown/commit=false (0.00s)
+[verification:L429:10s]     --- PASS: TestFrozenLegacyLintReference/sow-canonical-revision-unknown/commit=true (0.00s)
+[verification:L430:10s]     --- FAIL: TestFrozenLegacyLintReference/sow-pre-schema-flat/commit=false (0.00s)
+[verification:L431:10s]     --- FAIL: TestFrozenLegacyLintReference/sow-pre-schema-flat/commit=true (0.00s)
+[verification:L432:10s]     --- PASS: TestFrozenLegacyLintReference/sow-pre-schema-project/commit=false (0.00s)
+[verification:L433:10s]     --- PASS: TestFrozenLegacyLintReference/sow-pre-schema-project/commit=true (0.00s)
+[verification:L434:10s]     --- PASS: TestFrozenLegacyLintReference/sow-unknown-fields/commit=false (0.00s)
+[verification:L435:10s]     --- PASS: TestFrozenLegacyLintReference/sow-unknown-fields/commit=true (0.00s)
+[verification:L436:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-DRAFT/commit=false (0.00s)
+[verification:L437:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-DRAFT/commit=true (0.00s)
+[verification:L438:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-DESIGN/commit=false (0.00s)
+[verification:L439:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-DESIGN/commit=true (0.00s)
+[verification:L440:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-PROGRESS/commit=false (0.00s)
+[verification:L441:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-PROGRESS/commit=true (0.00s)
+[verification:L442:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-RULING-REQUESTED/commit=false (0.00s)
+[verification:L443:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-RULING-REQUESTED/commit=true (0.00s)
+[verification:L444:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-HELD/commit=false (0.00s)
+[verification:L445:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-HELD/commit=true (0.00s)
+[verification:L446:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-BLOCKED/commit=false (0.00s)
+[verification:L447:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-BLOCKED/commit=true (0.00s)
+[verification:L448:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-SHIPPED/commit=false (0.00s)
+[verification:L449:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-SHIPPED/commit=true (0.00s)
+[verification:L450:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-FINDING/commit=false (0.00s)
+[verification:L451:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-FINDING/commit=true (0.00s)
+[verification:L452:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-CLOSEOUT/commit=false (0.00s)
+[verification:L453:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-CLOSEOUT/commit=true (0.00s)
+[verification:L454:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-HANDOVER/commit=false (0.00s)
+[verification:L455:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-HANDOVER/commit=true (0.00s)
+[verification:L456:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-SUPERSEDED/commit=false (0.00s)
+[verification:L457:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-SUPERSEDED/commit=true (0.00s)
+[verification:L458:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-VOIDED/commit=false (0.00s)
+[verification:L459:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-VOIDED/commit=true (0.00s)
+[verification:L460:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-STALE/commit=false (0.00s)
+[verification:L461:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-STALE/commit=true (0.00s)
+[verification:L462:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-HANDOVER-SEE-next/commit=false (0.00s)
+[verification:L463:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-HANDOVER-SEE-next/commit=true (0.00s)
+[verification:L464:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-SUPERSEDED-BY-next/commit=false (0.00s)
+[verification:L465:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-SUPERSEDED-BY-next/commit=true (0.00s)
+[verification:L466:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-nonsense/commit=false (0.00s)
+[verification:L467:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-nonsense/commit=true (0.00s)
+[verification:L468:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-empty/commit=false (0.00s)
+[verification:L469:10s]     --- PASS: TestFrozenLegacyLintReference/sow-status-empty/commit=true (0.00s)
+[verification:L470:10s]     --- FAIL: TestFrozenLegacyLintReference/sow-status-false/commit=false (0.00s)
+[verification:L471:10s]     --- FAIL: TestFrozenLegacyLintReference/sow-status-false/commit=true (0.00s)
+[verification:L472:10s]     --- PASS: TestFrozenLegacyLintReference/sow-working-zero/commit=false (0.00s)
+[verification:L473:10s]     --- PASS: TestFrozenLegacyLintReference/sow-working-zero/commit=true (0.00s)
+[verification:L474:10s]     --- PASS: TestFrozenLegacyLintReference/sow-working-empty/commit=false (0.00s)
+[verification:L475:10s]     --- PASS: TestFrozenLegacyLintReference/sow-working-empty/commit=true (0.00s)
+[verification:L476:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-shipped-missing/commit=false (0.00s)
+[verification:L477:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-shipped-missing/commit=true (0.00s)
+[verification:L478:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-valid/commit=false (0.00s)
+[verification:L479:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-valid/commit=true (0.00s)
+[verification:L480:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-presence-hint/commit=false (0.00s)
+[verification:L481:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-presence-hint/commit=true (0.00s)
+[verification:L482:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-wrong-shape/commit=false (0.00s)
+[verification:L483:10s]     --- PASS: TestFrozenLegacyLintReference/sow-ledger-wrong-shape/commit=true (0.00s)
+[verification:L484:10s]     --- PASS: TestFrozenLegacyLintReference/sow-questions-valid/commit=false (0.00s)
+[verification:L485:10s]     --- PASS: TestFrozenLegacyLintReference/sow-questions-valid/commit=true (0.00s)
+[verification:L486:10s]     --- PASS: TestFrozenLegacyLintReference/sow-questions-duplicate/commit=false (0.00s)
+[verification:L487:10s]     --- PASS: TestFrozenLegacyLintReference/sow-questions-duplicate/commit=true (0.00s)
+[verification:L488:10s]     --- PASS: TestFrozenLegacyLintReference/genre-relay/commit=false (0.00s)
+[verification:L489:10s]     --- PASS: TestFrozenLegacyLintReference/genre-relay/commit=true (0.00s)
+[verification:L490:10s]     --- PASS: TestFrozenLegacyLintReference/genre-brief/commit=false (0.00s)
+[verification:L491:10s]     --- PASS: TestFrozenLegacyLintReference/genre-brief/commit=true (0.00s)
+[verification:L492:10s]     --- PASS: TestFrozenLegacyLintReference/genre-sparring-cosign/commit=false (0.00s)
+[verification:L493:10s]     --- PASS: TestFrozenLegacyLintReference/genre-sparring-cosign/commit=true (0.00s)
+[verification:L494:10s]     --- PASS: TestFrozenLegacyLintReference/genre-tombstone/commit=false (0.00s)
+[verification:L495:10s]     --- PASS: TestFrozenLegacyLintReference/genre-tombstone/commit=true (0.00s)
+[verification:L496:10s]     --- PASS: TestFrozenLegacyLintReference/genre-session-record/commit=false (0.00s)
+[verification:L497:10s]     --- PASS: TestFrozenLegacyLintReference/genre-session-record/commit=true (0.00s)
+[verification:L498:10s]     --- PASS: TestFrozenLegacyLintReference/genre-new-future-genre/commit=false (0.00s)
+[verification:L499:10s]     --- PASS: TestFrozenLegacyLintReference/genre-new-future-genre/commit=true (0.00s)
+[verification:L500:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-active/commit=false (0.00s)
+[verification:L501:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-active/commit=true (0.00s)
+[verification:L502:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-active-unlanded/commit=false (0.00s)
+[verification:L503:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-active-unlanded/commit=true (0.00s)
+[verification:L504:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-superseded/commit=false (0.00s)
+[verification:L505:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-superseded/commit=true (0.00s)
+[verification:L506:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-legacy-octal/commit=false (0.00s)
+[verification:L507:10s]     --- PASS: TestFrozenLegacyLintReference/ruling-legacy-octal/commit=true (0.00s)
+[verification:L508:10s]     --- FAIL: TestFrozenLegacyLintReference/ruling-ghost-request/commit=false (0.00s)
+[verification:L509:10s]     --- FAIL: TestFrozenLegacyLintReference/ruling-ghost-request/commit=true (0.00s)
+[verification:L510:10s]     --- PASS: TestFrozenLegacyLintReference/charter-ACTIVE/commit=false (0.00s)
+[verification:L511:10s]     --- PASS: TestFrozenLegacyLintReference/charter-ACTIVE/commit=true (0.00s)
+[verification:L512:10s]     --- PASS: TestFrozenLegacyLintReference/charter-SUPERSEDED/commit=false (0.00s)
+[verification:L513:10s]     --- PASS: TestFrozenLegacyLintReference/charter-SUPERSEDED/commit=true (0.00s)
+[verification:L514:10s]     --- PASS: TestFrozenLegacyLintReference/charter-DONE/commit=false (0.00s)
+[verification:L515:10s]     --- PASS: TestFrozenLegacyLintReference/charter-DONE/commit=true (0.00s)
+[verification:L516:10s]     --- PASS: TestFrozenLegacyLintReference/charter-VOIDED/commit=false (0.00s)
+[verification:L517:10s]     --- PASS: TestFrozenLegacyLintReference/charter-VOIDED/commit=true (0.00s)
+[verification:L518:10s]     --- PASS: TestFrozenLegacyLintReference/charter-DRAFT/commit=false (0.00s)
+[verification:L519:10s]     --- PASS: TestFrozenLegacyLintReference/charter-DRAFT/commit=true (0.00s)
+[verification:L520:10s]     --- PASS: TestFrozenLegacyLintReference/charter-null/commit=false (0.00s)
+[verification:L521:10s]     --- PASS: TestFrozenLegacyLintReference/charter-null/commit=true (0.00s)
+[verification:L522:10s]     --- PASS: TestFrozenLegacyLintReference/design-OPEN/commit=false (0.00s)
+[verification:L523:10s]     --- PASS: TestFrozenLegacyLintReference/design-OPEN/commit=true (0.00s)
+[verification:L524:10s]     --- PASS: TestFrozenLegacyLintReference/design-DECIDED/commit=false (0.00s)
+[verification:L525:10s]     --- PASS: TestFrozenLegacyLintReference/design-DECIDED/commit=true (0.00s)
+[verification:L526:10s]     --- PASS: TestFrozenLegacyLintReference/design-SUPERSEDED/commit=false (0.00s)
+[verification:L527:10s]     --- PASS: TestFrozenLegacyLintReference/design-SUPERSEDED/commit=true (0.00s)
+[verification:L528:10s]     --- PASS: TestFrozenLegacyLintReference/design-DRAFT/commit=false (0.00s)
+[verification:L529:10s]     --- PASS: TestFrozenLegacyLintReference/design-DRAFT/commit=true (0.00s)
+[verification:L530:10s]     --- PASS: TestFrozenLegacyLintReference/design-null/commit=false (0.00s)
+[verification:L531:10s]     --- PASS: TestFrozenLegacyLintReference/design-null/commit=true (0.00s)
+[verification:L532:10s]     --- PASS: TestFrozenLegacyLintReference/design-empty/commit=false (0.00s)
+[verification:L533:10s]     --- PASS: TestFrozenLegacyLintReference/design-empty/commit=true (0.00s)
+[verification:L534:10s]     --- PASS: TestFrozenLegacyLintReference/design-decided-successor/commit=false (0.00s)
+[verification:L535:10s]     --- PASS: TestFrozenLegacyLintReference/design-decided-successor/commit=true (0.00s)
+[verification:L536:10s]     --- PASS: TestFrozenLegacyLintReference/design-sow-alias/commit=false (0.00s)
+[verification:L537:10s]     --- PASS: TestFrozenLegacyLintReference/design-sow-alias/commit=true (0.00s)
+[verification:L538:10s]     --- PASS: TestFrozenLegacyLintReference/intake-OPEN/commit=false (0.00s)
+[verification:L539:10s]     --- PASS: TestFrozenLegacyLintReference/intake-OPEN/commit=true (0.00s)
+[verification:L540:10s]     --- PASS: TestFrozenLegacyLintReference/intake-PROMOTED/commit=false (0.00s)
+[verification:L541:10s]     --- PASS: TestFrozenLegacyLintReference/intake-PROMOTED/commit=true (0.00s)
+[verification:L542:10s]     --- PASS: TestFrozenLegacyLintReference/intake-DUPLICATE/commit=false (0.00s)
+[verification:L543:10s]     --- PASS: TestFrozenLegacyLintReference/intake-DUPLICATE/commit=true (0.00s)
+[verification:L544:10s]     --- PASS: TestFrozenLegacyLintReference/intake-REJECTED/commit=false (0.00s)
+[verification:L545:10s]     --- PASS: TestFrozenLegacyLintReference/intake-REJECTED/commit=true (0.00s)
+[verification:L546:10s]     --- PASS: TestFrozenLegacyLintReference/intake-PARKED/commit=false (0.00s)
+[verification:L547:10s]     --- PASS: TestFrozenLegacyLintReference/intake-PARKED/commit=true (0.00s)
+[verification:L548:10s]     --- PASS: TestFrozenLegacyLintReference/intake-CHARTERED/commit=false (0.00s)
+[verification:L549:10s]     --- PASS: TestFrozenLegacyLintReference/intake-CHARTERED/commit=true (0.00s)
+[verification:L550:10s]     --- PASS: TestFrozenLegacyLintReference/intake-DECLINED/commit=false (0.00s)
+[verification:L551:10s]     --- PASS: TestFrozenLegacyLintReference/intake-DECLINED/commit=true (0.00s)
+[verification:L552:10s]     --- PASS: TestFrozenLegacyLintReference/intake-SUPERSEDED/commit=false (0.00s)
+[verification:L553:10s]     --- PASS: TestFrozenLegacyLintReference/intake-SUPERSEDED/commit=true (0.00s)
+[verification:L554:10s]     --- PASS: TestFrozenLegacyLintReference/intake-DRAFT/commit=false (0.00s)
+[verification:L555:10s]     --- PASS: TestFrozenLegacyLintReference/intake-DRAFT/commit=true (0.00s)
+[verification:L556:10s]     --- PASS: TestFrozenLegacyLintReference/intake-null/commit=false (0.00s)
+[verification:L557:10s]     --- PASS: TestFrozenLegacyLintReference/intake-null/commit=true (0.00s)
+[verification:L558:10s]     --- PASS: TestFrozenLegacyLintReference/intake-missing-body/commit=false (0.00s)
+[verification:L559:10s]     --- PASS: TestFrozenLegacyLintReference/intake-missing-body/commit=true (0.00s)
+[verification:L560:10s]     --- PASS: TestFrozenLegacyLintReference/learnings-empty/commit=false (0.00s)
+[verification:L561:10s]     --- PASS: TestFrozenLegacyLintReference/learnings-empty/commit=true (0.00s)
+[verification:L562:10s]     --- PASS: TestFrozenLegacyLintReference/learnings-valid/commit=false (0.00s)
+[verification:L563:10s]     --- PASS: TestFrozenLegacyLintReference/learnings-valid/commit=true (0.00s)
+[verification:L564:10s]     --- PASS: TestFrozenLegacyLintReference/learnings-invalid/commit=false (0.00s)
+[verification:L565:10s]     --- PASS: TestFrozenLegacyLintReference/learnings-invalid/commit=true (0.00s)
+[verification:L566:10s]     --- PASS: TestFrozenLegacyLintReference/no-frontmatter/commit=false (0.00s)
+[verification:L567:10s]     --- PASS: TestFrozenLegacyLintReference/no-frontmatter/commit=true (0.00s)
+[verification:L568:10s]     --- PASS: TestFrozenLegacyLintReference/stray-frontmatter/commit=false (0.00s)
+[verification:L569:10s]     --- PASS: TestFrozenLegacyLintReference/stray-frontmatter/commit=true (0.00s)
+[verification:L570:10s]     --- FAIL: TestFrozenLegacyLintReference/empty-frontmatter/commit=false (0.00s)
+[verification:L571:10s]     --- FAIL: TestFrozenLegacyLintReference/empty-frontmatter/commit=true (0.00s)
+[verification:L572:10s]     --- PASS: TestFrozenLegacyLintReference/scalar-frontmatter/commit=false (0.00s)
+[verification:L573:10s]     --- PASS: TestFrozenLegacyLintReference/scalar-frontmatter/commit=true (0.00s)
+[verification:L574:10s]     --- PASS: TestFrozenLegacyLintReference/malformed-frontmatter/commit=false (0.00s)
+[verification:L575:10s]     --- PASS: TestFrozenLegacyLintReference/malformed-frontmatter/commit=true (0.00s)
+[verification:L576:10s]     --- PASS: TestFrozenLegacyLintReference/unterminated-frontmatter/commit=false (0.00s)
+[verification:L577:10s]     --- PASS: TestFrozenLegacyLintReference/unterminated-frontmatter/commit=true (0.00s)
+[verification:L578:10s]     --- PASS: TestFrozenLegacyLintReference/duplicate-key/commit=false (0.00s)
+[verification:L579:10s]     --- PASS: TestFrozenLegacyLintReference/duplicate-key/commit=true (0.00s)
+[verification:L580:10s]     --- PASS: TestFrozenLegacyLintReference/nested-duplicate-key/commit=false (0.00s)
+[verification:L581:10s]     --- PASS: TestFrozenLegacyLintReference/nested-duplicate-key/commit=true (0.00s)
+[verification:L582:10s]     --- PASS: TestFrozenLegacyLintReference/crlf-frontmatter/commit=false (0.00s)
+[verification:L583:10s]     --- PASS: TestFrozenLegacyLintReference/crlf-frontmatter/commit=true (0.00s)
+[verification:L584:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/claude-md/CLAUDE.md/commit=false (0.00s)
+[verification:L585:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/claude-md/CLAUDE.md/commit=true (0.00s)
+[verification:L586:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/design/agent-provisioning-bundles-DESIGN-02-ruling378-decided-runtime-file-provisioning.md/commit=false (0.00s)
+[verification:L587:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/design/agent-provisioning-bundles-DESIGN-02-ruling378-decided-runtime-file-provisioning.md/commit=true (0.00s)
+[verification:L588:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/ruling/RULING-400-project-local-reference.md/commit=false (0.00s)
+[verification:L589:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/ruling/RULING-400-project-local-reference.md/commit=true (0.00s)
+[verification:L590:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/BROKEN-REFERENCE.md/commit=false (0.00s)
+[verification:L591:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/BROKEN-REFERENCE.md/commit=true (0.00s)
+[verification:L592:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/VALID-REFERENCE.md/commit=false (0.00s)
+[verification:L593:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/VALID-REFERENCE.md/commit=true (0.00s)
+[verification:L594:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/agent-provisioning-bundles-SOW-03-ruling378-boundary-handover.md/commit=false (0.00s)
+[verification:L595:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/agent-provisioning-bundles-SOW-03-ruling378-boundary-handover.md/commit=true (0.00s)
+[verification:L596:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/collision-SOW-03-duplicate.md/commit=false (0.00s)
+[verification:L597:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/collision-SOW-03-duplicate.md/commit=true (0.00s)
+[verification:L598:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/tombstone-SOW-04-voided.md/commit=false (0.00s)
+[verification:L599:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/projects/zero-employee/sow/agent-provisioning-bundles/tombstone-SOW-04-voided.md/commit=true (0.00s)
+[verification:L600:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/ruling/RULING-379-go-successor-runtime-compatibility-boundary.md/commit=false (0.00s)
+[verification:L601:10s]     --- PASS: TestFrozenLegacyLintReference/sanitized/ruling/RULING-379-go-successor-runtime-compatibility-boundary.md/commit=true (0.00s)
+[verification:L602:10s] FAIL
+[verification:L603:10s] FAIL	github.com/zeroemployeeorg/zero-employee/internal/corpus	0.044s
+[verification:L604:10s] FAIL
+uuid=01M292AP1QCGQ1N3CT7G4MBBJ3: exit code 1
+
+{"level":"fatal","error":"uuid=01M292AP1QCGQ1N3CT7G4MBBJ3: exit code 1","time":"2026-09-11T21:25:26+01:00","message":"error running cli"}

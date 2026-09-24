@@ -1,0 +1,414 @@
+diff --git a/internal/lifecycle/review_usage.go b/internal/lifecycle/review_usage.go
+new file mode 100644
+index 00000000..51712262
+--- /dev/null
++++ b/internal/lifecycle/review_usage.go
+@@ -0,0 +1,183 @@
++package lifecycle
++
++import (
++	"bytes"
++	"crypto/sha256"
++	"encoding/hex"
++	"encoding/json"
++	"io"
++	"os"
++	"path/filepath"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/organization"
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
++	"golang.org/x/sys/unix"
++)
++
++// ReviewUsageObservation is retained evidence, not a settlement receipt or a
++// grant. Missing provider counts stay nil. Generation elapsed time is not the
++// whole execution lifetime, and no price or reclaimable balance is inferred.
++type ReviewUsageObservation struct {
++	SchemaVersion                int       `json:"schema_version"`
++	JobID                        string    `json:"job_id"`
++	JobRevision                  uint64    `json:"job_revision"`
++	GrantID                      string    `json:"grant_id"`
++	AttemptID                    string    `json:"attempt_id"`
++	InputSHA256                  string    `json:"input_sha256"`
++	ProfileSHA256                string    `json:"profile_sha256"`
++	RequestSHA256                string    `json:"request_sha256"`
++	MeasurementSHA256            string    `json:"measurement_sha256"`
++	IntentSHA256                 string    `json:"intent_sha256"`
++	ResultRecordSHA256           string    `json:"result_record_sha256"`
++	ObservedAt                   time.Time `json:"observed_at"`
++	MeasuredPromptTokens         int       `json:"measured_prompt_tokens"`
++	ProviderInputTokens          *int      `json:"provider_input_tokens,omitempty"`
++	ProviderOutputTokens         *int      `json:"provider_output_tokens,omitempty"`
++	ProviderTotalTokens          *int      `json:"provider_total_tokens,omitempty"`
++	GenerationElapsedNanoseconds int64     `json:"generation_elapsed_nanoseconds"`
++}
++
++// ReviewUsage reads historical evidence for an operationally closed job. This
++// trusted runtime read has no actor route and never mutates accounting. Actor
++// revocation does not erase history; a later settlement writer must independently
++// authorize its own effect. ReviewInput retains its live execution checks.
++func (s *Store) ReviewUsage(jobID string, profile EvidenceProfile) (ReviewUsageObservation, error) {
++	var zero ReviewUsageObservation
++	if !validEvidenceJobID(jobID) {
++		return zero, ErrEvidenceInvalid
++	}
++	state, err := s.readEvidenceState()
++	if err != nil {
++		return zero, err
++	}
++	j, ok := state.Jobs[jobID]
++	if !ok || !j.AccountingClosed || j.Capability != ReviewFindingsCapability || j.Execution == nil || j.Ownership == nil || j.Ownership.Engine == nil || j.Ownership.LaunchAborted || !evidenceIncarnationAbsent(*j.Ownership.Engine) {
++		return zero, ErrEvidenceAuthority
++	}
++	g, err := s.readEvidenceGrant(j.Ownership.GrantID)
++	if err != nil || g.Assignment == nil || g.Assignment.Capability != ReviewFindingsCapability || g.Assignment.ReviewInput == nil || g.Resources == nil || g.ReviewBudget == nil || g.ID != j.Ownership.GrantID || g.OrganizationID != j.OrganizationID || g.AssignmentID != j.AssignmentID || g.EndpointID != j.EndpointID || g.Generation != j.Generation || g.Assignment.InputSHA256 != j.RequestSHA256 || g.Resources.ProfileSHA256 != j.Execution.ProfileSHA256 || profile.Digest() != j.Execution.ProfileSHA256 || evidenceGenerationCalls(profile.GenerationCalls) != 1 {
++		return zero, ErrEvidenceAuthority
++	}
++	request, err := (organization.Store{Root: g.Assignment.BindingRoot}).ReadReviewRequest(g.Assignment.WorkAttemptID)
++	if err != nil {
++		return zero, ErrEvidenceAuthority
++	}
++	digest, err := request.Digest()
++	if err != nil || digest != "sha256:"+j.RequestSHA256 || request.Input != *g.Assignment.ReviewInput || profile.ReviewModelID != request.Input.ModelID {
++		return zero, ErrEvidenceAuthority
++	}
++	wire, err := reviewartifact.BuildWithOutputLimit(request, profile.outputTokenLimit())
++	if err != nil {
++		return zero, err
++	}
++	parent := filepath.Join(s.Root, "evidence-executions")
++	if seatprofile.ValidatePrivateDirectory(parent) != nil {
++		return zero, ErrEvidenceAuthority
++	}
++	d, err := os.OpenFile(filepath.Join(parent, j.ID), os.O_RDONLY|unix.O_DIRECTORY|unix.O_NOFOLLOW|unix.O_NONBLOCK, 0)
++	if err != nil {
++		return zero, err
++	}
++	defer d.Close()
++	var st unix.Stat_t
++	if unix.Fstat(int(d.Fd()), &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFDIR || st.Mode&0777 != 0700 || st.Uid != uint32(os.Geteuid()) {
++		return zero, ErrEvidenceAuthority
++	}
++	retainedWire, err := readReviewUsageFile(d, "request.json", 1<<20, nil)
++	if err != nil || !bytes.Equal(wire, retainedWire) {
++		return zero, ErrEvidenceAuthority
++	}
++	var m evidencePromptMeasurement
++	measurement, err := readReviewUsageFile(d, "prompt-budget.json", 8192, &m)
++	if err != nil {
++		return zero, err
++	}
++	var intent, result evidenceGenerationRecord
++	intentBytes, err := readReviewUsageFile(d, "generation-01-intent.json", 8192, &intent)
++	if err != nil {
++		return zero, err
++	}
++	resultBytes, err := readReviewUsageFile(d, "generation-01-result.json", 1<<20, &result)
++	if err != nil {
++		return zero, err
++	}
++	return validateReviewUsage(j, profile, wire, m, measurement, intent, intentBytes, result, resultBytes, s.now())
++}
++
++func reviewUsageSHA(raw []byte) string { sum := sha256.Sum256(raw); return hex.EncodeToString(sum[:]) }
++
++// Only fixed accounting filenames supplied above are opened; execution secrets
++// are never enumerated or read. Canonical encoding matches the compact writer.
++func readReviewUsageFile(dir *os.File, name string, maximum int64, target any) ([]byte, error) {
++	fd, err := unix.Openat(int(dir.Fd()), name, unix.O_RDONLY|unix.O_NOFOLLOW|unix.O_NONBLOCK|unix.O_CLOEXEC, 0)
++	if err != nil {
++		return nil, err
++	}
++	f := os.NewFile(uintptr(fd), name)
++	defer f.Close()
++	var st unix.Stat_t
++	if unix.Fstat(fd, &st) != nil || st.Mode&unix.S_IFMT != unix.S_IFREG || st.Mode&0777 != 0600 || st.Uid != uint32(os.Geteuid()) || st.Nlink != 1 || st.Size < 1 || st.Size > maximum {
++		return nil, ErrEvidenceAuthority
++	}
++	raw, err := io.ReadAll(io.LimitReader(f, maximum+1))
++	if err != nil || int64(len(raw)) > maximum {
++		return nil, ErrEvidenceInvalid
++	}
++	if target != nil {
++		if json.Unmarshal(raw, target) != nil {
++			return nil, ErrEvidenceInvalid
++		}
++		canonical, err := json.Marshal(target)
++		if err != nil || !bytes.Equal(raw, canonical) {
++			return nil, ErrEvidenceInvalid
++		}
++	}
++	return raw, nil
++}
++
++func validateReviewUsage(j EvidenceJob, p EvidenceProfile, wire []byte, m evidencePromptMeasurement, measurement []byte, intent evidenceGenerationRecord, intentBytes []byte, result evidenceGenerationRecord, resultBytes []byte, now time.Time) (ReviewUsageObservation, error) {
++	var zero ReviewUsageObservation
++	if j.Ownership == nil || j.Ownership.Engine == nil || j.Execution == nil {
++		return zero, ErrEvidenceAuthority
++	}
++	wireHash, measurementHash := reviewUsageSHA(wire), reviewUsageSHA(measurement)
++	if m.SchemaVersion != 1 || m.JobID != j.ID || m.GrantID != j.Ownership.GrantID || m.AttemptID != j.Ownership.AttemptID || m.InputSHA256 != j.RequestSHA256 || m.RequestSHA256 != wireHash || m.ProfileSHA256 != p.Digest() || m.Engine != *j.Ownership.Engine || m.MeasuredAt.IsZero() || m.MeasuredAt.Before(j.Execution.AdmittedAt) || !m.MeasuredAt.Before(j.Execution.Deadline) || m.Tokens < 1 || m.Tokens > 6144 || m.Limit != 6144 || m.OutputLimit != p.outputTokenLimit() {
++		return zero, ErrEvidenceAuthority
++	}
++	for _, r := range []evidenceGenerationRecord{intent, result} {
++		if r.SchemaVersion != 1 || r.MeasurementSHA256 != measurementHash || r.RequestSHA256 != wireHash || r.ProfileSHA256 != m.ProfileSHA256 || r.Ordinal != 1 || r.Phase != "first-after-ready" || r.OutputLimit != m.OutputLimit || r.StartedAt.Before(m.MeasuredAt) || !r.StartedAt.Before(j.Execution.Deadline) {
++			return zero, ErrEvidenceAuthority
++		}
++	}
++	if !intent.StartedAt.Equal(result.StartedAt) || !intent.FinishedAt.IsZero() || intent.ElapsedNanoseconds != 0 || intent.Result != nil || intent.ResultSHA256 != "" || intent.StructurallyValid || intent.Failure != "" || result.FinishedAt.Before(result.StartedAt) || result.FinishedAt.After(now) || result.ElapsedNanoseconds < 0 {
++		return zero, ErrEvidenceInvalid
++	}
++	observed := ReviewUsageObservation{SchemaVersion: 1, JobID: j.ID, JobRevision: j.Revision, GrantID: m.GrantID, AttemptID: m.AttemptID, InputSHA256: j.RequestSHA256, ProfileSHA256: m.ProfileSHA256, RequestSHA256: wireHash, MeasurementSHA256: measurementHash, IntentSHA256: reviewUsageSHA(intentBytes), ResultRecordSHA256: reviewUsageSHA(resultBytes), ObservedAt: result.FinishedAt, MeasuredPromptTokens: m.Tokens, GenerationElapsedNanoseconds: result.ElapsedNanoseconds}
++	if result.Result == nil {
++		if result.ResultSHA256 != "" || result.StructurallyValid || result.Failure == "" {
++			return zero, ErrEvidenceInvalid
++		}
++		return observed, nil // Unknown transport usage must not become zero.
++	}
++	r := result.Result
++	raw, err := json.Marshal(r)
++	if err != nil || reviewUsageSHA(raw) != result.ResultSHA256 || r.OutputTokens < 0 || r.OutputTokens > result.OutputLimit || (result.StructurallyValid && result.Failure != "") || (!result.StructurallyValid && result.Failure == "") {
++		return zero, ErrEvidenceInvalid
++	}
++	if r.InputTokens != nil && *r.InputTokens < 0 || r.TotalTokens != nil && (*r.TotalTokens < r.OutputTokens || r.InputTokens != nil && *r.TotalTokens-r.OutputTokens != *r.InputTokens) {
++		return zero, ErrEvidenceInvalid
++	}
++	output := r.OutputTokens
++	observed.ProviderOutputTokens = &output
++	if r.InputTokens != nil {
++		value := *r.InputTokens
++		observed.ProviderInputTokens = &value
++	}
++	if r.TotalTokens != nil {
++		value := *r.TotalTokens
++		observed.ProviderTotalTokens = &value
++	}
++	return observed, nil
++}
+diff --git a/internal/lifecycle/review_usage_test.go b/internal/lifecycle/review_usage_test.go
+new file mode 100644
+index 00000000..c67cd019
+--- /dev/null
++++ b/internal/lifecycle/review_usage_test.go
+@@ -0,0 +1,219 @@
++package lifecycle
++
++import (
++	"context"
++	"encoding/json"
++	"os"
++	"path/filepath"
++	"reflect"
++	"testing"
++	"time"
++
++	"github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter"
++	"github.com/zeroemployeeorg/zero-employee/internal/processidentity"
++	"github.com/zeroemployeeorg/zero-employee/internal/reviewartifact"
++)
++
++func TestReviewUsageSurvivesActorRevocationWithoutSettling(t *testing.T) {
++	s, g, journal, work := assignedReviewFixture(t, true)
++	p := EvidenceProfile{ReviewModelID: "fixture-model", OutputTokens: 512}
++	g.Resources.ProfileSHA256 = p.Digest()
++	if err := s.ProvisionReviewAssignment(g); err != nil {
++		t.Fatal(err)
++	}
++	g, err := s.readEvidenceGrant(g.ID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	request, err := journal.ReadReviewRequest(work.Attempt.AttemptID)
++	if err != nil {
++		t.Fatal(err)
++	}
++	wire, err := reviewartifact.BuildWithOutputLimit(request, p.outputTokenLimit())
++	if err != nil {
++		t.Fatal(err)
++	}
++	child := ownedChild(t)
++	identity, err := processidentity.Observe(child.Process.Pid)
++	if err != nil {
++		t.Fatal(err)
++	}
++	now := time.Now().UTC()
++	j := EvidenceJob{ID: "usage-reader-job", Capability: ReviewFindingsCapability, OrganizationID: g.OrganizationID, AssignmentID: g.AssignmentID, EndpointID: g.EndpointID, Generation: g.Generation, Revision: 3, RequestSHA256: g.Assignment.InputSHA256, Ownership: &EvidenceOwnership{GrantID: g.ID, AttemptID: "usage-generation", Engine: &identity}, Execution: &EvidenceExecution{ProfileSHA256: p.Digest(), AdmittedAt: now, Deadline: now.Add(time.Minute)}}
++	dir := filepath.Join(s.Root, "evidence-executions", j.ID)
++	if err := os.MkdirAll(dir, 0700); err != nil {
++		t.Fatal(err)
++	}
++	if err := writeImmutable(filepath.Join(dir, "request.json"), wire); err != nil {
++		t.Fatal(err)
++	}
++	if err := retainEvidencePromptMeasurement(dir, j, p, wire, 29); err != nil {
++		t.Fatal(err)
++	}
++	measurementDigest, err := readEvidencePromptMeasurementDigest(dir, j, p, wire)
++	if err != nil {
++		t.Fatal(err)
++	}
++	input, total := 29, 130
++	generated := inferenceadapter.Result{Content: "{}", OutputTokens: 101, InputTokens: &input, TotalTokens: &total, FinishReason: "stop"}
++	_, err = runMeasuredReviewGeneration(context.Background(), request, "sha256:"+j.RequestSHA256, dir, p, measurementDigest, func(commit func() error) error { return commit() }, func(context.Context, []byte, int) (inferenceadapter.Result, error) { return generated, nil })
++	if err == nil {
++		t.Fatal("invalid findings accepted")
++	}
++	// Seed a launched snapshot to isolate observation/recovery from admission and
++	// backend qualification. Real journal operations derive every held balance.
++	ops, err := (&evidenceJournalAuthority{store: s}).chargedResources(EvidenceTransaction{Job: j, Resources: evidenceAdmissionResources(g, j.ID)})
++	if err != nil {
++		t.Fatal(err)
++	}
++	resources, err := ApplyStaffingResources(g.envelopes(), nil, ops)
++	if err != nil {
++		t.Fatal(err)
++	}
++	state, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	state.Jobs[j.ID], state.Postings = j, resources.Postings
++	if err := atomicJSON(filepath.Join(s.Root, "evidence-work-state.json"), state); err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.ReviewUsage(j.ID, p); err == nil {
++		t.Fatal("live/open job exposed terminal observation")
++	}
++	if err := s.RevokeEvidenceActor(g.ID); err != nil {
++		t.Fatal(err)
++	}
++	if err := child.Process.Kill(); err != nil {
++		t.Fatal(err)
++	}
++	_ = child.Wait()
++	if _, err := s.RecoverOwnedEvidence(j.ID, j.Ownership.AttemptID, g.RecoveryID, j.Revision); err != nil {
++		t.Fatal(err)
++	}
++	before, err := s.readEvidenceState()
++	if err != nil {
++		t.Fatal(err)
++	}
++	if _, err := s.ReviewInput(before.Jobs[j.ID]); err == nil {
++		t.Fatal("execution reader ignored revoked actor")
++	}
++	observed, err := s.ReviewUsage(j.ID, p)
++	if err != nil || observed.ProviderInputTokens == nil || *observed.ProviderInputTokens != 29 || observed.ProviderOutputTokens == nil || *observed.ProviderOutputTokens != 101 || observed.ProviderTotalTokens == nil || *observed.ProviderTotalTokens != 130 || observed.MeasuredPromptTokens != 29 || observed.MeasurementSHA256 != measurementDigest {
++		t.Fatal("rejected output usage lost", observed, err)
++	}
++	again, err := s.ReviewUsage(j.ID, p)
++	if err != nil || !reflect.DeepEqual(observed, again) {
++		t.Fatal("observation replay drift", err)
++	}
++	path := filepath.Join(dir, "generation-01-result.json")
++	original, err := os.ReadFile(path)
++	if err != nil {
++		t.Fatal(err)
++	}
++	for _, mode := range []string{"transport-unknown", "missing-input-total", "explicit-zero", "measurement-mismatch", "legacy-unbound", "wrong-request", "wrong-profile", "wrong-start", "future-finish", "negative-elapsed", "result-hash", "contradictory-total", "duplicate-json", "symlink", "hardlink", "public"} {
++		t.Run(mode, func(t *testing.T) {
++			var record evidenceGenerationRecord
++			if err := json.Unmarshal(original, &record); err != nil {
++				t.Fatal(err)
++			}
++			known := false
++			switch mode {
++			case "transport-unknown":
++				record.Result = nil
++				record.ResultSHA256 = ""
++				record.Failure = inferenceadapter.ErrBackend.Error()
++				known = true
++			case "missing-input-total":
++				record.Result.InputTokens = nil
++				record.Result.TotalTokens = nil
++				known = true
++			case "explicit-zero":
++				zero := 0
++				record.Result.InputTokens = &zero
++				record.Result.OutputTokens = 0
++				record.Result.TotalTokens = &zero
++				known = true
++			case "measurement-mismatch":
++				record.MeasurementSHA256 = reviewUsageSHA([]byte("foreign measurement"))
++			case "legacy-unbound":
++				record.MeasurementSHA256 = ""
++			case "wrong-request":
++				record.RequestSHA256 = reviewUsageSHA([]byte("different wire"))
++			case "wrong-profile":
++				record.ProfileSHA256 = reviewUsageSHA([]byte("different profile"))
++			case "wrong-start":
++				record.StartedAt = record.StartedAt.Add(time.Millisecond)
++			case "future-finish":
++				record.FinishedAt = time.Now().Add(time.Hour)
++			case "negative-elapsed":
++				record.ElapsedNanoseconds = -1
++			case "result-hash":
++				record.ResultSHA256 = reviewUsageSHA([]byte("wrong result"))
++			case "contradictory-total":
++				value := 102
++				record.Result.TotalTokens = &value
++			}
++			if (known || mode == "contradictory-total") && record.Result != nil {
++				raw, _ := json.Marshal(record.Result)
++				record.ResultSHA256 = reviewUsageSHA(raw)
++			}
++			raw, err := json.Marshal(record)
++			if err != nil {
++				t.Fatal(err)
++			}
++			if mode == "duplicate-json" {
++				raw = append([]byte(`{"ordinal":1,`), raw[1:]...)
++			}
++			if err := os.WriteFile(path, raw, 0600); err != nil {
++				t.Fatal(err)
++			}
++			if mode == "symlink" {
++				if err := os.Remove(path); err != nil {
++					t.Fatal(err)
++				}
++				if err := os.Symlink(filepath.Join(dir, "generation-01-intent.json"), path); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if mode == "hardlink" {
++				if err := os.Link(path, filepath.Join(dir, "result-alias")); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if mode == "public" {
++				if err := os.Chmod(path, 0644); err != nil {
++					t.Fatal(err)
++				}
++			}
++			got, err := s.ReviewUsage(j.ID, p)
++			if known && err != nil || !known && err == nil {
++				t.Fatal("usage acceptance", mode, got, err)
++			}
++			if mode == "transport-unknown" && (got.ProviderOutputTokens != nil || got.ProviderInputTokens != nil || got.ProviderTotalTokens != nil) {
++				t.Fatal("unknown became zero")
++			}
++			if mode == "missing-input-total" && (got.ProviderInputTokens != nil || got.ProviderTotalTokens != nil || got.ProviderOutputTokens == nil) {
++				t.Fatal("missing counts invented")
++			}
++			if mode == "explicit-zero" && (got.ProviderInputTokens == nil || got.ProviderTotalTokens == nil || got.ProviderOutputTokens == nil || *got.ProviderOutputTokens != 0) {
++				t.Fatal("explicit zero lost")
++			}
++			if mode == "hardlink" {
++				if err := os.Remove(filepath.Join(dir, "result-alias")); err != nil {
++					t.Fatal(err)
++				}
++			}
++			if err := os.Remove(path); err != nil {
++				t.Fatal(err)
++			}
++			if err := os.WriteFile(path, original, 0600); err != nil {
++				t.Fatal(err)
++			}
++		})
++	}
++	after, err := s.readEvidenceState()
++	if err != nil || !reflect.DeepEqual(before, after) {
++		t.Fatal("usage observation changed accounting", err)
++	}
++}

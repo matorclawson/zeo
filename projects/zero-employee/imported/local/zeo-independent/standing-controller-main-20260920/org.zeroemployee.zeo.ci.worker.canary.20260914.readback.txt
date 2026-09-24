@@ -1,0 +1,74 @@
+gui/501/org.zeroemployee.zeo.ci.worker.canary.20260914 = {
+	active count = 0
+	path = /Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.worker.canary.20260914.plist
+	type = LaunchAgent
+	state = not running
+
+	program = /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/qualified-build-admission-v6/zeo-darwin-arm64
+	arguments = {
+		/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/qualified-build-admission-v6/zeo-darwin-arm64
+		ci
+		worker
+		serve
+		--runtime-root
+		/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-runtime-v1
+		--plan
+		org-worker-20260914-v4
+		--resting-exit
+	}
+
+	stdout path = /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-launchd-v10.stdout
+	stderr path = /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/worker-admission-launchd-v10.stderr
+	inherited environment = {
+		SSH_AUTH_SOCK => /var/run/com.apple.launchd.5C0gZxZZYQ/Listeners
+	}
+
+	default environment = {
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+	}
+
+	environment = {
+		OSLogRateLimit => 64
+		PATH => /usr/bin:/bin:/usr/sbin:/sbin
+		LC_ALL => C
+		HOME => /Users/rodbot
+		XPC_SERVICE_NAME => org.zeroemployee.zeo.ci.worker.canary.20260914
+	}
+
+	domain = gui/501 [100037]
+	asid = 100037
+	minimum runtime = 10
+	exit timeout = 40
+	runs = 11
+	last exit code = 0
+
+	semaphores = {
+		successful exit => 0
+	}
+
+	resource coalition = {
+		ID = 200564
+		type = resource
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.worker.canary.20260914
+	}
+
+	jetsam coalition = {
+		ID = 200565
+		type = jetsam
+		state = active
+		active count = 1
+		name = org.zeroemployee.zeo.ci.worker.canary.20260914
+	}
+
+	spawn type = background (5)
+	jetsam priority = 40
+	jetsam memory limit (active) = (unlimited)
+	jetsam memory limit (inactive) = (unlimited)
+	jetsamproperties category = daemon
+	jetsam thread limit = 32
+	cpumon = default
+
+	properties = runatload | low priority i/o | inferred program
+}

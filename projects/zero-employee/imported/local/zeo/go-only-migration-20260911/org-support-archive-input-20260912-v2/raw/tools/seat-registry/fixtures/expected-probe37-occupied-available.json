@@ -1,0 +1,9 @@
+{
+  "_authoring_note": "HAND-AUTHORED from file 28 SS1's OCCUPIED-QUIET row ('One current occupant; inside SLA or valid AVAILABLE/WAITING/BLOCKED/NO_MATERIAL_CHANGE state; quiet is healthy') and file 26 SS4.2's definition of AVAILABLE ('valid current receipt; no active obligation; actor may accept a packet'), read BEFORE running presence.py. Probe 37's assertion text says 'renders OCCUPIED + AVAILABLE, never VACANT' -- the module's five-state public vocabulary (file 28 SS1) does not have a bare 'OCCUPIED' state; AVAILABLE is one of the four receipt states file 28 SS1 explicitly assigns to OCCUPIED-QUIET, so OCCUPIED-QUIET is the correct public_state for this probe, and the occupant row's own availability field (formatted, not collapsed) is what carries the 'AVAILABLE' half of the assertion. The input (probe37-occupied-available.json) has exactly one ACTIVE claim (zst1) and no RELEASE line, so resolve_seat() returns OCCUPIED_LEGACY_UNLEASED with one occupant, never zero -- the VACANT branch this probe forbids is structurally unreachable here. binding_health=LIVE (not UNRESPONSIVE) so the G-D P-a gate does not override.",
+  "seat": "steward",
+  "project": "zero-employee",
+  "public_state": "OCCUPIED-QUIET",
+  "expect_occupant_handles": ["zst1"],
+  "expect_occupant_availability": "AVAILABLE",
+  "expect_exit_code": 0
+}

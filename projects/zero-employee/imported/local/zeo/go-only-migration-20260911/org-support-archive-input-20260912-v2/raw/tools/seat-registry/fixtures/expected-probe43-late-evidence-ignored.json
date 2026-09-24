@@ -1,0 +1,9 @@
+{
+  "_authoring_note": "HAND-AUTHORED from probe 43's text ('Late old-epoch heartbeat/receipt remains historical evidence; cannot change the current row or vacancy') plus render_orgchart.py's own documented fold grammar (only REGISTRY-CLAIM and REGISTRY-RELEASE lines are matched by CLAIM_RE/RELEASE_RE; free-text comment bodies with neither are simply not folded into any row -- read directly from render_orgchart.py before writing this expectation, not inferred). The input fixture's third comment (id 9100000022) is deliberately grammar-free prose describing a late PONG for the RELEASED zex9 binding; because it has no REGISTRY-CLAIM/RELEASE line, annotate_authorship() cannot attach it to any row, so it is structurally incapable of resurrecting zex9 or displacing zex10 -- proving the 'cannot change the current row' half without needing any special-case code in presence.py at all (the firewall is the fold grammar itself, one layer down). Expected: current occupant is zex10 (the only ACTIVE row), status ACTIVE, and zex9 remains a RELEASED row available as predecessor history but NOT selected as occupant or as a VACANT trigger (occupancy is OCCUPIED, not VACANT, so the RELEASED-AWAITING-SUCCESSOR branch that only fires on VACANT does not apply here either -- resolve_seat() returns OCCUPIED_LEGACY_UNLEASED because zex10 is ACTIVE).",
+  "seat": "steward",
+  "project": "zero-employee",
+  "public_state": "OCCUPIED-ACTIVE",
+  "expect_occupant_handles": ["zex10"],
+  "expect_zex9_not_occupant": true,
+  "expect_exit_code": 0
+}

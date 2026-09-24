@@ -1,0 +1,3 @@
+package main
+import("bytes";"crypto/sha256";"fmt";"os";"strings")
+func main(){p:="/Users/rodbot/.local/share/zeo-independent/r16a-transfer-20260920/elder-followup-20260921";var out bytes.Buffer;files,e:=os.ReadDir(p);if e!=nil{panic(e)};for _,f:=range files{if f.IsDir()||strings.HasPrefix(f.Name(),"issue-717-"){continue};b,e:=os.ReadFile(p+"/"+f.Name());if e!=nil{panic(e)};fmt.Fprintf(&out,"\n## %s\n\nSHA256 `%x`\n\n```text\n",f.Name(),sha256.Sum256(b));for i,l:=range strings.Split(strings.TrimSuffix(string(b),"\n"),"\n"){fmt.Fprintf(&out,"%04d: %s\n",i+1,l)};out.WriteString("```\n")};if e=os.WriteFile(p+"/issue-717-elder-followup-20260921-v1.md",out.Bytes(),0600);e!=nil{panic(e)};fmt.Printf("%d bytes SHA256 %x\n",out.Len(),sha256.Sum256(out.Bytes()))}

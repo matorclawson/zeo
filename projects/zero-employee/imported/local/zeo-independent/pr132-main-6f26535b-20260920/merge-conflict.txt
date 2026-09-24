@@ -1,0 +1,78 @@
+diff --cc internal/localci/worker_admission_host.go
+index a6972e19,160a59a7..00000000
+--- a/internal/localci/worker_admission_host.go
++++ b/internal/localci/worker_admission_host.go
+@@@ -26,37 -25,39 +26,73 @@@ import 
+  // bind the venue's executable, complete service/environment and firewall. The
+  // explicit limits below are also checked semantically, not inferred from hashes.
+  type WorkerPolicy struct {
+++<<<<<<< HEAD
+ +	Schema            string                    `json:"schema"`
+ +	ID                string                    `json:"id"`
+ +	Repository        string                    `json:"repository"`
+ +	RepositoryID      int64                     `json:"repository_id"`
+ +	AgentID           int64                     `json:"agent_id"`
+ +	URL               string                    `json:"url"`
+ +	TokenFile         string                    `json:"token_file"`
+ +	Storage           ExternalStorage           `json:"storage"`
+ +	SSH               seatprofile.FileReference `json:"ssh"`
+ +	SSHConfig         seatprofile.FileReference `json:"ssh_config"`
+ +	KnownHosts        seatprofile.FileReference `json:"known_hosts"`
+ +	ControlSSHConfig  seatprofile.FileReference `json:"control_ssh_config"`
+ +	ControlSSHHost    string                    `json:"control_ssh_host"`
+ +	WorkerPortFile    string                    `json:"worker_port_file"`
+ +	ControlPortFile   string                    `json:"control_port_file"`
+ +	SocketDirectory   string                    `json:"socket_directory"`
+ +	SSHHost           string                    `json:"ssh_host"`
+ +	ServiceName       string                    `json:"service_name,omitempty"`
+ +	GuestRoot         string                    `json:"guest_root"`
+ +	AgentSHA256       string                    `json:"agent_sha256"`
+ +	EnvironmentSHA256 string                    `json:"environment_sha256"`
+ +	ServiceSHA256     string                    `json:"service_sha256"`
+ +	FirewallSHA256    string                    `json:"firewall_sha256"`
+ +	Firewall          []WorkerFirewallChain     `json:"firewall"`
+ +	Labels            string                    `json:"labels"`
+ +	MemoryBytes       int64                     `json:"memory_bytes"`
+ +	CPUQuota          int64                     `json:"cpu_quota"`
+ +	ProxyPort         int                       `json:"proxy_port"`
+ +	ControlPort       int                       `json:"control_port"`
+ +	ControlRemotePort int                       `json:"control_remote_port"`
+ +	WorkerPort        int                       `json:"worker_port"`
+++=======
++ 	Schema           string                    `json:"schema"`
++ 	ID               string                    `json:"id"`
++ 	Repository       string                    `json:"repository"`
++ 	RepositoryID     int64                     `json:"repository_id"`
++ 	AgentID          int64                     `json:"agent_id"`
++ 	URL              string                    `json:"url"`
++ 	TokenFile        string                    `json:"token_file"`
++ 	Storage          ExternalStorage           `json:"storage"`
++ 	SSH              seatprofile.FileReference `json:"ssh"`
++ 	SSHConfig        seatprofile.FileReference `json:"ssh_config"`
++ 	KnownHosts       seatprofile.FileReference `json:"known_hosts"`
++ 	ControlSSHConfig seatprofile.FileReference `json:"control_ssh_config"`
++ 	ControlSSHHost   string                    `json:"control_ssh_host"`
++ 	WorkerPortFile   string                    `json:"worker_port_file"`
++ 	ControlPortFile  string                    `json:"control_port_file"`
++ 	// ControlPortSourceRoot is read-only port data, never worker-owned storage.
++ 	// Omission preserves the legacy single-home policy bytes and digest.
++ 	ControlPortSourceRoot string                `json:"control_port_source_root,omitempty"`
++ 	SocketDirectory       string                `json:"socket_directory"`
++ 	SSHHost               string                `json:"ssh_host"`
++ 	GuestRoot             string                `json:"guest_root"`
++ 	AgentSHA256           string                `json:"agent_sha256"`
++ 	EnvironmentSHA256     string                `json:"environment_sha256"`
++ 	ServiceSHA256         string                `json:"service_sha256"`
++ 	FirewallSHA256        string                `json:"firewall_sha256"`
++ 	Firewall              []WorkerFirewallChain `json:"firewall"`
++ 	Labels                string                `json:"labels"`
++ 	MemoryBytes           int64                 `json:"memory_bytes"`
++ 	CPUQuota              int64                 `json:"cpu_quota"`
++ 	ProxyPort             int                   `json:"proxy_port"`
++ 	ControlPort           int                   `json:"control_port"`
++ 	ControlRemotePort     int                   `json:"control_remote_port"`
++ 	WorkerPort            int                   `json:"worker_port"`
+++>>>>>>> 6f26535b63460b25665f5b4ea17f1dcd72e05b35
+  	// Repositories is the v2 bounded admission set: EXACTLY the repositories
+  	// this worker may execute for, at most two (SOW43: org repo3 + Runtime
+  	// repo2). v1 policies leave it empty and keep the single Repository/

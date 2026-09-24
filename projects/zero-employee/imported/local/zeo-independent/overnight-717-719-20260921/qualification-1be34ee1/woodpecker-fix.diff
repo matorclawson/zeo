@@ -1,0 +1,39 @@
+diff --git a/internal/service/ruling_delivery_test.go b/internal/service/ruling_delivery_test.go
+index baa97e90..140b081c 100644
+--- a/internal/service/ruling_delivery_test.go
++++ b/internal/service/ruling_delivery_test.go
+@@ -290,9 +290,31 @@ func exerciseAutomaticRulingAnswer(t *testing.T, ctx context.Context, serving *C
+ 	// discover its retained delivery independently and release exactly once.
+ 	for i := 0; i < 2; i++ {
+ 		restarted = reopen()
+-		bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
+-		err := restarted.finalizeRulingDelivery(bounded)
+-		cancel()
++		// The supervisor revisits a retained obligation after a bounded pass
++		// expires. Full-package race builds may contend with this Git proof;
++		// require bounded eventual recovery, not completion in the first tick.
++		// Keep the production five-second budget and never retry other errors.
++		var err error
++		for pass := 0; pass < 3; pass++ {
++			bounded, cancel := context.WithTimeout(ctx, 5*time.Second)
++			err = restarted.finalizeRulingDelivery(bounded)
++			cancel()
++			if !errors.Is(err, context.DeadlineExceeded) {
++				break
++			}
++			claim, present, claimErr := journal.OwnershipStatusFor(command.CausationRef)
++			if claimErr != nil || !present || !((claim.Epoch == 1 && claim.State == organization.OwnershipHeld) || (claim.Epoch == 2 && claim.State == organization.OwnershipReleased && claim.AuthorizationID == command.CausationRef)) {
++				t.Fatal("bounded completion changed ownership identity", claim, claimErr)
++			}
++			retained, statusErr := restarted.lifecycle.List()
++			if statusErr != nil || len(retained) != 1 || len(retained[0].Injections) != 1 || retained[0].FollowUpCount != 0 || !reflect.DeepEqual(retained[0].Command, command) {
++				t.Fatal("bounded completion repeated dispatch", statusErr)
++			}
++			t.Log("completion deadline retained the original obligation; observing next bounded pass")
++		}
++		if errors.Is(err, context.DeadlineExceeded) {
++			t.Fatal("completion did not converge within three bounded passes", err)
++		}
+ 		if (err != nil) != corruptObservation {
+ 			t.Fatal("automatic completion sweep failed", err)
+ 		}

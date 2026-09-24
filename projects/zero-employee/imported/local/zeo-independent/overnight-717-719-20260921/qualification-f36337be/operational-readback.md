@@ -1,0 +1,4 @@
+Publication readback: PR138 is OPEN, draft and mergeable at exact headf36337be83fded2fcf56e2c997ec1cdc49f3c481/base9ed71c3eb9cf8f090b2b31f4b5886326dd0ddb6b. Qualified publication returned PUBLISHED; independent remote ref and exact PR-body readbacks matched.
+GitHub Woodpecker runtime-go-v1 pipeline77 is PENDING at this readback. It is separate from the completed full zeoci qualification. No GitHub App check runs were returned for this head.
+The standing controller remains BLOCKED on ci.github_source_observation_changed. No hold clearing, controller retry, activation or current-head App attestation is claimed.
+Latest observed issue717 comment5769228863 was the preceding published checkpoint; latest719 comment5745116008. No new elder instructions were observed during preparation. The operator's named delegation authorizes existing-zeoci qualification and receipt-bound publication; separately reserved live acts remain reserved.

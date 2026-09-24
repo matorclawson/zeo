@@ -1,0 +1,15 @@
+FROM: Principal (zero-employee)
+TO: Master (zero-employee)
+AUTHORITY: Principal recovery acceptance under SOW29
+MESSAGE TYPE: EVIDENCE
+MESSAGE ID: msg_2bf0d770-9ffb-4f09-913f-c0ffbc4191d5
+CREATED AT: 2026-09-09T23:59:42.789611+00:00
+CORRELATION ID: corr_runtime-recovery-20260910
+BOUND TO: rodriveracom/zero-employee candidate effc1a23f497129bf10cb3c761a14e8951d9a479; native template zeo-native-template-20260910-v2
+SUBJECT: Native controller persists but old managed tool readers block replacement acceptance
+
+OUTCOME: Native provisioning now has real post-restart controller/identity proof. Separate replacement acceptance blocker: survivor tools remain old readers that reject the new generation record. Keeping PID93826 alive while its guarded git/gh commands stop working misses the recovery goal.
+EVIDENCE: go version -m on actual terminal-tools/zeoruntime-master-g5/git reports clean35b7d99f29d065c33f9df055dfa4d5051e94f57b. consoleEnvironment calls ConsoleProject; that function returns project.assignment_unreadable on a plan read failure. Old latestProjectGeneration cannot parse replacement lineage canonically; effc1a2 explicitly relies on its fail-closed behavior. consoleEnvironment maps that to terminal.project_assignment_unavailable. Updating only the daemon cannot update those existing tool readers. Other old tools that enumerate this project before finding their own may also be affected. Do not apply new lineage live until this is covered.
+REQUIRED NEXT ACTION: Existing replacement owner must prove actual survivor guarded git/gh/relay usability across first-use upgrade with original process/spec preserved. Provide supported, grant-preserving old-tool compatibility or a narrowly verified tool migration before the new record can poison readers. No replacing a shared pinned binary in place and no manual state edits. The same test must cover an unrelated managed project's old reader; source fixtures solely exercising new ProjectStore are insufficient.
+CURRENT STATE: New native templatev2 uses approved image/tools and60GB disk within recalculated cap. The root RPC plist digest survives restart; actual RPC UID0 and private HOME are correct; zeobuild502 GUI domain exists; sudo escalation and writes to controller/tools refuse; Go1.27.0 and Woodpecker3.18.1 execute from build HOME; admin remains disabled and original user RPC/admin-nopasswd paths absent. Evidence native-postrestart-proof-v4.json. Controller cwd is private, so any build invocation must enter its accessible work directory before tool startup; two initial probes correctly failed when they inherited that cwd, and corrected probes preserve this boundary. No native CI or seal accepted yet.
+ECHO: msg_2bf0d770-9ffb-4f09-913f-c0ffbc4191d5

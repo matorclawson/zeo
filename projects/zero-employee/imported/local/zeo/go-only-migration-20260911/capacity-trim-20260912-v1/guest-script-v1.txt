@@ -1,0 +1,13 @@
+set -eu
+mount=/mnt/lima-colima-zeoci
+test "$(findmnt -n -o SOURCE --mountpoint "$mount")" = /dev/vdb1
+test "$(findmnt -n -o UUID --mountpoint "$mount")" = 5b403f0c-7c08-446d-a5ba-1a649ed63549
+test "$(findmnt -n -o FSTYPE --mountpoint "$mount")" = ext4
+test -f /usr/sbin/fstrim
+test ! -L /usr/sbin/fstrim
+test "$(stat -c '%u:%g:%a:%s' /usr/sbin/fstrim)" = 0:0:755:67744
+test "$(sha256sum /usr/sbin/fstrim | cut -d ' ' -f1)" = 5ab7448f0b563be829cb6b5770a38f5ccd944ddf92511d1549fcf898e352db01
+findmnt --mountpoint "$mount"
+df -k "$mount"
+sudo -n /usr/sbin/fstrim --verbose "$mount"
+df -k "$mount"

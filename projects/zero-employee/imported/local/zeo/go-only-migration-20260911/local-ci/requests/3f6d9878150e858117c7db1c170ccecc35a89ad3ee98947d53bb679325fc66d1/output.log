@@ -1,0 +1,852 @@
+Note: switching to '8af6bb94bef195e654d06a4b4d84bfc43d99f5a5'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+# workflow
+[verification:L0:0s] + git config --global --add safe.directory /woodpecker/src
+[verification:L1:0s] + test ! -e /var/run/docker.sock
+[verification:L2:0s] + test -z "$SSH_AUTH_SOCK"
+[verification:L3:0s] + test "$(git rev-parse HEAD)" = "8af6bb94bef195e654d06a4b4d84bfc43d99f5a5"
+[verification:L4:0s] + git update-ref refs/remotes/origin/main 5657e5debdaf2c7f232a705f923c317d3877bfc0
+[verification:L5:0s] + mkdir -m 0777 /tmp/zeo-image
+[verification:L6:0s] + chown -R nobody:$(id -g nobody) /woodpecker/src
+[verification:L7:0s] + printf %s c2V0IC1ldW8gcGlwZWZhaWwKdGVzdCAiJChpZCAtdSkiIC1uZSAwCnRlc3QgISAtZSAvdmFyL3J1bi9kb2NrZXIuc29jawp0ZXN0ICEgLWUgL1VzZXJzCnRlc3QgLXogIiR7U1NIX0FVVEhfU09DSzotfSR7R0hfVE9LRU46LX0ke0dJVEhVQl9UT0tFTjotfSR7RE9DS0VSX0FVVEhfQ09ORklHOi19JHtET0NLRVJfSE9TVDotfSIKbWtkaXIgLXAgYnVpbGQKbWtkaXIgLW0gMDcwMCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uCmNhdCAvcHJvYy9zZWxmL21vdW50aW5mbyA+IGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vbW91bnRpbmZvLnR4dAppZiBncmVwIC1FICcoL1VzZXJzfHZpcnRpb2ZzfGZ1c2Uuc3NoZnN8IC0gOXAgKScgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9tb3VudGluZm8udHh0OyB0aGVuCiAgZWNobyAndW5leHBlY3RlZCBzaGFyZWQgaG9zdCBmaWxlc3lzdGVtJyA+JjIKICBleGl0IDEKZmkKZm9yIGV4ZWN1dGFibGUgaW4gcHl0aG9uIHB5dGhvbjIgcHl0aG9uMyBweXB5IHB5cHkzIHV2IHV2eDsgZG8KICBpZiBjb21tYW5kIC12ICIkZXhlY3V0YWJsZSI7IHRoZW4KICAgIGVjaG8gInJldGlyZWQgaW50ZXJwcmV0ZXIvdG9vbCBwcmVzZW50OiAkZXhlY3V0YWJsZSIgPiYyCiAgICBleGl0IDEKICBmaQpkb25lCmRwa2ctcXVlcnkgLVcgLWYgJyR7YmluYXJ5OlBhY2thZ2V9XHQke1ZlcnNpb259XG4nID4gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9wYWNrYWdlcy50c3YKaWYgZ3JlcCAtRWkgJyhefFstOl0pKHB5dGhvbnxweXB5KVswLTktXSonIGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vcGFja2FnZXMudHN2OyB0aGVuCiAgZWNobyAnUHl0aG9uIHBhY2thZ2VzIHByZXNlbnQnID4mMgogIGV4aXQgMQpmaQpmb3IgZGlyZWN0b3J5IGluIC91c3IgL29wdCAvYmluIC9zYmluIC9saWIgL2xpYjY0OyBkbwogIGlmIHRlc3QgLWQgIiRkaXJlY3RvcnkiOyB0aGVuCiAgICBmaW5kICIkZGlyZWN0b3J5IiAtdHlwZSBmIFwoIC1uYW1lICdweXRob24nIC1vIC1uYW1lICdweXRob25bMC05XScgLW8gLW5hbWUgJ3B5dGhvblswLTldLlswLTldKicgLW8gLW5hbWUgJ3B5cHkqJyAtbyAtbmFtZSAnbGlicHl0aG9uKi5zbyonIFwpCiAgZmkKZG9uZSA+IGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vaW50ZXJwcmV0ZXItZmlsZXMudHh0CnRlc3QgISAtcyBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2ludGVycHJldGVyLWZpbGVzLnR4dApnbyB2ZXJzaW9uCnRlc3QgIiQoZ28gdmVyc2lvbikiID0gJ2dvIHZlcnNpb24gZ28xLjI3LjAgbGludXgvYXJtNjQnCmdpdCAtLXZlcnNpb24KZ2ggLS12ZXJzaW9uCnRlc3QgIiQoanEgLS12ZXJzaW9uKSIgPSBqcS0xLjYKdGVzdCAiJCh0bXV4IC1WKSIgPSAndG11eCAzLjNhJwpqcSAtciAnLmZpbGVzW10gfCAuc2hhMjU2ICsgIiAgIiArIC50YXJnZXQnIGludGVybmFsL2Jvb3RzdHJhcHRvb2xzL21hbmlmZXN0cy9jaS10b29scy1saW51eC1hcm02NC0yMDI2MDkxMS12MS5qc29uIHwgc2hhMjU2c3VtIC1jIC0KbGRkIC91c3IvYmluL2doIC91c3IvYmluL2pxIC91c3IvYmluL3RtdXggPiBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2xpbmthZ2UudHh0CmNhdCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2xpbmthZ2UudHh0CmlmIGdyZXAgLUYgJ25vdCBmb3VuZCcgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9saW5rYWdlLnR4dDsgdGhlbiBleGl0IDE7IGZpCmdvIHRlc3QgLXJhY2UgLWNvdW50PTEwMCAtcnVuICdUZXN0Qm91bmRlZFdhaXR8VGVzdEV4cGlyZWREZWFkbGluZXxUZXN0Q2FuZGlkYXRlQ2FuY2VsbGVkWmVyb0V4aXQnIC4vaW50ZXJuYWwvbmF0aXZlY29udHJvbGxlcgpnbyB0ZXN0IC1yYWNlIC1jb3VudD0yMCAtdiAtcnVuICdeVGVzdE93bmVkRXZpZGVuY2UnIC4vaW50ZXJuYWwvbGlmZWN5Y2xlCmdvIHRlc3QgLXJhY2UgLWNvdW50PTIwIC4vaW50ZXJuYWwvaW5mZXJlbmNlYWRhcHRlcgp1bWFzayAwMDc3ClpFT19NT05FWV9QRVJGT1JNQU5DRV9SRVBPUlQ9L3RtcC96ZW8taW1hZ2UvbW9uZXktcGVyZm9ybWFuY2UuanNvbiBtYWtlIHZlcmlmeSBSRUxFQVNFX0JBU0U9NTY1N2U1ZGViZGFmMmM3ZjIzMmE3MDVmOTIzYzMxN2QzODc3YmZjMApiaW4vemVvIGNoZWNrIHJlbGVhc2UtZnJhZ21lbnQgLS1yb290ICIkKHB3ZCAtUCkiIC0tYmFzZSAnSEVBRF4nCmNhdCAvdG1wL3plby1pbWFnZS9tb25leS1wZXJmb3JtYW5jZS5qc29uCnNoYTI1NnN1bSAvdG1wL3plby1pbWFnZS9tb25leS1wZXJmb3JtYW5jZS5qc29uCmdpdCBzdGF0dXMgLS1wb3JjZWxhaW4KdGVzdCAteiAiJChnaXQgc3RhdHVzIC0tcG9yY2VsYWluKSIKbWtkaXIgLW0gMDcwMCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2JpbgpDR09fRU5BQkxFRD0wIEdPT1M9ZGFyd2luIEdPQVJDSD1hcm02NCBnbyBidWlsZCAtdHJpbXBhdGggLWJ1aWxkdmNzPXRydWUgLW8gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWRhcndpbi1hcm02NCAuL2NtZC96ZW8KQ0dPX0VOQUJMRUQ9MCBHT09TPWxpbnV4IEdPQVJDSD1hcm02NCBnbyBidWlsZCAtdHJpbXBhdGggLWJ1aWxkdmNzPXRydWUgLW8gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWNpLWd1ZXN0LWxpbnV4LWFybTY0IC4vY21kL3plby1jaS1ndWVzdApDR09fRU5BQkxFRD0wIEdPT1M9ZGFyd2luIEdPQVJDSD1hcm02NCBnbyBidWlsZCAtdHJpbXBhdGggLWJ1aWxkdmNzPXRydWUgLW8gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWJvb3RzdHJhcC1kYXJ3aW4tYXJtNjQgLi9jbWQvemVvLWJvb3RzdHJhcApDR09fRU5BQkxFRD0wIEdPT1M9ZGFyd2luIEdPQVJDSD1hcm02NCBnbyBidWlsZCAtdHJpbXBhdGggLWJ1aWxkdmNzPXRydWUgLW8gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWN1dG92ZXItZGFyd2luLWFybTY0IC4vY21kL3plby1jdXRvdmVyCmdvIHZlcnNpb24gLW0gYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWRhcndpbi1hcm02NCBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2Jpbi96ZW8tY2ktZ3Vlc3QtbGludXgtYXJtNjQgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWN1dG92ZXItZGFyd2luLWFybTY0CnNoYTI1NnN1bSBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2Jpbi8qIGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vKi50eHQgYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9wYWNrYWdlcy50c3YKdGVzdCAteiAiJChnaXQgc3RhdHVzIC0tcG9yY2VsYWluKSIKZ28gYnVpbGQgLXRyaW1wYXRoIC1idWlsZHZjcz10cnVlIC1vIGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vYmluL3plby1saW51eC1hcm02NCAuL2NtZC96ZW8KYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWxpbnV4LWFybTY0IG9yZy10b29scyBzb3ctbWlycm9yIC0tc2VsZnRlc3QKYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWxpbnV4LWFybTY0IG9yZy10b29scyByZWdpc3RyeSBzZWxmdGVzdApidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2Jpbi96ZW8tbGludXgtYXJtNjQgb3JnLXRvb2xzIHdhdGNoZG9nIHNlbGZ0ZXN0CmJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vYmluL3plby1saW51eC1hcm02NCBlbnZlbG9wZSAtLXNlbGYtdGVzdApyZWZ1c2FsPTAKYnVpbGQvY2ktaW1hZ2UtcXVhbGlmaWNhdGlvbi9iaW4vemVvLWxpbnV4LWFybTY0IG9yZy10b29scyB3YXRjaGRvZyBzd2VlcCAtLXN0YXRlLWZpbGUgL2RlZmluaXRlbHktYWJzZW50LXdhdGNoZG9nLWlucHV0ID4vdG1wL3plby1pbWFnZS9yZWZ1c2FsLnN0ZG91dCAyPi90bXAvemVvLWltYWdlL3JlZnVzYWwuc3RkZXJyIHx8IHJlZnVzYWw9JD8KdGVzdCAiJHJlZnVzYWwiIC1lcSAyCnRlc3QgISAtcyAvdG1wL3plby1pbWFnZS9yZWZ1c2FsLnN0ZG91dApwcmludGYgIiVzXG4iICJ3YXRjaGRvZzogcmVmdXNlZDogc3dlZXAgcmVxdWlyZXMgLS1kcnktcnVuOyBubyBsaXZlIHJ1bnRpbWUgaW5qZWN0aW9uIG9yIHNlcnZpY2UgbG9hZCIgPi90bXAvemVvLWltYWdlL3JlZnVzYWwuZXhwZWN0ZWQKY21wIC90bXAvemVvLWltYWdlL3JlZnVzYWwuZXhwZWN0ZWQgL3RtcC96ZW8taW1hZ2UvcmVmdXNhbC5zdGRlcnIKY2F0IC90bXAvemVvLWltYWdlL3JlZnVzYWwuc3RkZXJyCnNoYTI1NnN1bSBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2Jpbi96ZW8tbGludXgtYXJtNjQKQ0dPX0VOQUJMRUQ9MCBHT09TPWRhcndpbiBHT0FSQ0g9YW1kNjQgZ28gdGVzdCAtYyAtbyBidWlsZC9jaS1pbWFnZS1xdWFsaWZpY2F0aW9uL2Jpbi9zb3dtaXJyb3ItZGFyd2luLWFtZDY0LnRlc3QgLi9pbnRlcm5hbC9zb3dtaXJyb3IKQ0dPX0VOQUJMRUQ9MCBHT09TPWRhcndpbiBHT0FSQ0g9YW1kNjQgZ28gYnVpbGQgLXRyaW1wYXRoIC1idWlsZHZjcz10cnVlIC1vIGJ1aWxkL2NpLWltYWdlLXF1YWxpZmljYXRpb24vYmluL3plby1kYXJ3aW4tYW1kNjQgLi9jbWQvemVvCnRlc3QgLXogIiQoZ2l0IHN0YXR1cyAtLXBvcmNlbGFpbikiCmVjaG8gJ0dPX09OTFlfSU1BR0VfRlVMTF9HQVRFX1BBU1NFRCcK | base64 -d > /tmp/zeo-image/qualify.sh
+[verification:L8:0s] + echo 0f5f9646feca1ed61e892545e664ab264f4804700ea4ebf0f733a859f600d029 /tmp/zeo-image/qualify.sh | sha256sum -c -
+[verification:L9:0s] /tmp/zeo-image/qualify.sh: OK
+[verification:L10:0s] + su -s /bin/bash nobody -c 'set -euo pipefail; export HOME=/tmp/zeo-image GOCACHE=/tmp/zeo-image/cache GOMODCACHE=/tmp/zeo-image/mod; bash /tmp/zeo-image/qualify.sh'
+[verification:L11:0s] go version go1.27.0 linux/arm64
+[verification:L12:0s] git version 2.39.5
+[verification:L13:0s] gh version 2.23.0 (2023-02-27 Debian 2.23.0+dfsg1-1)
+[verification:L14:0s] https://github.com/cli/cli/releases/tag/v2.23.0
+[verification:L15:0s] /usr/bin/gh: OK
+[verification:L16:0s] /usr/bin/jq: OK
+[verification:L17:0s] /lib/aarch64-linux-gnu/libjq.so.1: OK
+[verification:L18:0s] /lib/aarch64-linux-gnu/libc.so.6: OK
+[verification:L19:0s] /lib/aarch64-linux-gnu/libm.so.6: OK
+[verification:L20:0s] /lib/aarch64-linux-gnu/libonig.so.5: OK
+[verification:L21:0s] /lib/ld-linux-aarch64.so.1: OK
+[verification:L22:0s] /usr/bin/gh:
+[verification:L23:0s] 	linux-vdso.so.1 (0x0000f4c6b0ad0000)
+[verification:L24:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f4c6b08d0000)
+[verification:L25:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000f4c6b0a80000)
+[verification:L26:0s] /usr/bin/jq:
+[verification:L27:0s] 	linux-vdso.so.1 (0x0000f42ab3504000)
+[verification:L28:0s] 	libjq.so.1 => /lib/aarch64-linux-gnu/libjq.so.1 (0x0000f42ab3420000)
+[verification:L29:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000f42ab3270000)
+[verification:L30:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000f42ab34c0000)
+[verification:L31:0s] 	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000f42ab31c0000)
+[verification:L32:0s] 	libonig.so.5 => /lib/aarch64-linux-gnu/libonig.so.5 (0x0000f42ab3110000)
+[verification:L33:0s] /usr/bin/tmux:
+[verification:L34:0s] 	linux-vdso.so.1 (0x0000e4952ea15000)
+[verification:L35:0s] 	libutempter.so.0 => /lib/aarch64-linux-gnu/libutempter.so.0 (0x0000e4952e890000)
+[verification:L36:0s] 	libtinfo.so.6 => /lib/aarch64-linux-gnu/libtinfo.so.6 (0x0000e4952e840000)
+[verification:L37:0s] 	libevent_core-2.1.so.7 => /lib/aarch64-linux-gnu/libevent_core-2.1.so.7 (0x0000e4952e7e0000)
+[verification:L38:0s] 	libm.so.6 => /lib/aarch64-linux-gnu/libm.so.6 (0x0000e4952e730000)
+[verification:L39:0s] 	libresolv.so.2 => /lib/aarch64-linux-gnu/libresolv.so.2 (0x0000e4952e700000)
+[verification:L40:0s] 	libc.so.6 => /lib/aarch64-linux-gnu/libc.so.6 (0x0000e4952e550000)
+[verification:L41:0s] 	/lib/ld-linux-aarch64.so.1 (0x0000e4952e9d0000)
+[verification:L42:0s] go: downloading golang.org/x/sys v0.47.0
+[verification:L43:0s] go: downloading modernc.org/sqlite v1.57.0
+[verification:L44:4s] go: downloading modernc.org/libc v1.74.4
+[verification:L45:7s] go: downloading github.com/google/uuid v1.6.0
+[verification:L46:7s] go: downloading github.com/dustin/go-humanize v1.0.1
+[verification:L47:7s] go: downloading modernc.org/mathutil v1.7.1
+[verification:L48:7s] go: downloading modernc.org/memory v1.11.0
+[verification:L49:7s] go: downloading github.com/remyoudompheng/bigfft v0.0.0-20230129092748-24d4a6f8daec
+[verification:L50:26s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	1.477s
+[verification:L51:28s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L52:28s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L53:28s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L54:28s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L55:28s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L56:28s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L57:28s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L58:28s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L59:28s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L60:28s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L61:28s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L62:28s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L63:28s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L64:28s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L65:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L66:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L67:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L68:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L69:28s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L70:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L71:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L72:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L73:28s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L74:28s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L75:28s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L76:28s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L77:28s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L78:28s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L79:28s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L80:28s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L81:28s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L82:28s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L83:28s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L84:28s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L85:28s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L86:28s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L87:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L88:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L89:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L90:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L91:28s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L92:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L93:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L94:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L95:28s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L96:28s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L97:28s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L98:28s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L99:28s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L100:28s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L101:28s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L102:28s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.02s)
+[verification:L103:28s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L104:28s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L105:28s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L106:28s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L107:28s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L108:28s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L109:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L110:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L111:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L112:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L113:28s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.02s)
+[verification:L114:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L115:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.01s)
+[verification:L116:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L117:28s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L118:28s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L119:28s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L120:28s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L121:28s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L122:28s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L123:28s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L124:28s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L125:28s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L126:28s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L127:28s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L128:28s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L129:28s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L130:28s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L131:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L132:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L133:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L134:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L135:28s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L136:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L137:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L138:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L139:28s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L140:28s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L141:28s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L142:28s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L143:28s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L144:28s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L145:28s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L146:28s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L147:28s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L148:28s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L149:28s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L150:28s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L151:28s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L152:28s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L153:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L154:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L155:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L156:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L157:28s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L158:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L159:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L160:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L161:28s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L162:28s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L163:28s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L164:28s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L165:28s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L166:28s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L167:28s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L168:28s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L169:28s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L170:28s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L171:28s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L172:28s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L173:28s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L174:28s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L175:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L176:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L177:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L178:28s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L179:28s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L180:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L181:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L182:28s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L183:28s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L184:28s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L185:28s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L186:28s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L187:28s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L188:28s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L189:28s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L190:28s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L191:28s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L192:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L193:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L194:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L195:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L196:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L197:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L198:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L199:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L200:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L201:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L202:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L203:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L204:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L205:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L206:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L207:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L208:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L209:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L210:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L211:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L212:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L213:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L214:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L215:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L216:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L217:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L218:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L219:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L220:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L221:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L222:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L223:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L224:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L225:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L226:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L227:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L228:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L229:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L230:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L231:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L232:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L233:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L234:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L235:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L236:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L237:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L238:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L239:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L240:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L241:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L242:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L243:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L244:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L245:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L246:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L247:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L248:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L249:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L250:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L251:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L252:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L253:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L254:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L255:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L256:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L257:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L258:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L259:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L260:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L261:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L262:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L263:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L264:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L265:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L266:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L267:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L268:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L269:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L270:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L271:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L272:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L273:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L274:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L275:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L276:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L277:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L278:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L279:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L280:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L281:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L282:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L283:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L284:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L285:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L286:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L287:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L288:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L289:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L290:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L291:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L292:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L293:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L294:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L295:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L296:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L297:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L298:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L299:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L300:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L301:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L302:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L303:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L304:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L305:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L306:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L307:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L308:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L309:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L310:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L311:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L312:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L313:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L314:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L315:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L316:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L317:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L318:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L319:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L320:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L321:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L322:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L323:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L324:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L325:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L326:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L327:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L328:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L329:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L330:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L331:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L332:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L333:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L334:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L335:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L336:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L337:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L338:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L339:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L340:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L341:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L342:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L343:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L344:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L345:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L346:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L347:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L348:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L349:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L350:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L351:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L352:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L353:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L354:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L355:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L356:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L357:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L358:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L359:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L360:29s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L361:29s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L362:29s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L363:29s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L364:29s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L365:29s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L366:29s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L367:29s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L368:29s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L369:29s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L370:29s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L371:29s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L372:29s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L373:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L374:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L375:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L376:29s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L377:29s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L378:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L379:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L380:29s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L381:29s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L382:30s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L383:30s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L384:30s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L385:30s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L386:30s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L387:30s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L388:30s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L389:30s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L390:30s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L391:30s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L392:30s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L393:30s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L394:30s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L395:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L396:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L397:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L398:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L399:30s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L400:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L401:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L402:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L403:30s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L404:30s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L405:30s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L406:30s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L407:30s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L408:30s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L409:30s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L410:30s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L411:30s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L412:30s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L413:30s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L414:30s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L415:30s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L416:30s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L417:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L418:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L419:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L420:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L421:30s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L422:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L423:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L424:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L425:30s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L426:30s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L427:30s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L428:30s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L429:30s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L430:30s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L431:30s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L432:30s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L433:30s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L434:30s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L435:30s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L436:30s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L437:30s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L438:30s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L439:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L440:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L441:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L442:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L443:30s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L444:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L445:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L446:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L447:30s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L448:30s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L449:30s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L450:30s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L451:30s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L452:30s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L453:30s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L454:30s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L455:30s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L456:30s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L457:30s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L458:30s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L459:30s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L460:30s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L461:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L462:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L463:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L464:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L465:30s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L466:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L467:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L468:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L469:30s] === RUN   TestOwnedEvidenceLostReplyRestartAndRecovery
+[verification:L470:30s] --- PASS: TestOwnedEvidenceLostReplyRestartAndRecovery (0.04s)
+[verification:L471:30s] === RUN   TestOwnedEvidenceCrashChild
+[verification:L472:30s] --- PASS: TestOwnedEvidenceCrashChild (0.00s)
+[verification:L473:30s] === RUN   TestOwnedEvidenceBeforeCommitLeavesNoCharge
+[verification:L474:30s] --- PASS: TestOwnedEvidenceBeforeCommitLeavesNoCharge (0.01s)
+[verification:L475:30s] === RUN   TestOwnedEvidenceSharedSlotAndNoLegacyBypass
+[verification:L476:30s] --- PASS: TestOwnedEvidenceSharedSlotAndNoLegacyBypass (0.01s)
+[verification:L477:30s] === RUN   TestOwnedEvidenceGrantScopeAndUnchangedRevokedState
+[verification:L478:30s] --- PASS: TestOwnedEvidenceGrantScopeAndUnchangedRevokedState (0.01s)
+[verification:L479:30s] === RUN   TestOwnedEvidenceCleanupNeverRefundsAllowance
+[verification:L480:30s] --- PASS: TestOwnedEvidenceCleanupNeverRefundsAllowance (0.02s)
+[verification:L481:30s] === RUN   TestOwnedEvidenceEngineCannotMoveBetweenAttempts
+[verification:L482:30s] --- PASS: TestOwnedEvidenceEngineCannotMoveBetweenAttempts (0.02s)
+[verification:L483:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy
+[verification:L484:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/not-yet-valid
+[verification:L485:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-actor
+[verification:L486:30s] === RUN   TestOwnedEvidenceCurrentTimePolicy/expired-recovery
+[verification:L487:30s] --- PASS: TestOwnedEvidenceCurrentTimePolicy (0.01s)
+[verification:L488:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/not-yet-valid (0.00s)
+[verification:L489:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-actor (0.00s)
+[verification:L490:30s]     --- PASS: TestOwnedEvidenceCurrentTimePolicy/expired-recovery (0.01s)
+[verification:L491:30s] PASS
+[verification:L492:31s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	3.383s
+[verification:L493:37s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.791s
+[verification:L494:37s] go: downloading gopkg.in/yaml.v3 v3.0.1
+[verification:L495:37s] go: downloading github.com/pelletier/go-toml/v2 v2.2.3
+[verification:L496:37s] go: downloading github.com/santhosh-tekuri/jsonschema/v6 v6.0.3
+[verification:L497:37s] go: downloading github.com/mattn/go-isatty v0.0.24
+[verification:L498:37s] go: downloading golang.org/x/text v0.14.0
+[verification:L499:56s] project registry valid
+[verification:L500:56s]   zeo-runtime: ACTIVE (verify-runtime, verify-projects)
+[verification:L501:56s]   zeo-app: PLANNED (verify-app)
+[verification:L502:56s] [34mRunning Go Unit 1 gate...(B[m
+[verification:L503:105s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo	35.556s
+[verification:L504:105s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-app-support	1.019s
+[verification:L505:105s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-archive-audit	1.009s
+[verification:L506:105s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-bootstrap	1.016s
+[verification:L507:105s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest	[no test files]
+[verification:L508:105s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-mirror	[no test files]
+[verification:L509:105s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-policy-release	[no test files]
+[verification:L510:105s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover	1.051s
+[verification:L511:105s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-controller	[no test files]
+[verification:L512:105s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-native-runner	1.022s
+[verification:L513:105s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-org-governance	[no test files]
+[verification:L514:105s] ok  	github.com/zeroemployeeorg/zero-employee/cmd/zeo-release-support	1.017s
+[verification:L515:105s] ?   	github.com/zeroemployeeorg/zero-employee/cmd/zeo-repo-check	[no test files]
+[verification:L516:105s] ok  	github.com/zeroemployeeorg/zero-employee/contracts	1.226s
+[verification:L517:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/archiveaudit	1.358s
+[verification:L518:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoring	2.203s
+[verification:L519:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authoritygate	7.493s
+[verification:L520:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/authorization	1.122s
+[verification:L521:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/autonomy	1.034s
+[verification:L522:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/bootstraptools	1.407s
+[verification:L523:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/buildidentity	1.014s
+[verification:L524:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/capabilities	1.012s
+[verification:L525:105s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate	1.616s
+[verification:L526:105s] ?   	github.com/zeroemployeeorg/zero-employee/internal/cipolicygate/testfixtures	[no test files]
+[verification:L527:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicymirror	35.737s
+[verification:L528:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/cipolicyrelease	1.060s
+[verification:L529:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/ciusage	1.029s
+[verification:L530:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consolegeometry	1.013s
+[verification:L531:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/consoleview	6.027s
+[verification:L532:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/contextledger	1.010s
+[verification:L533:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpus	1.403s
+[verification:L534:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/corpusmutation	2.110s
+[verification:L535:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/delivery	6.664s
+[verification:L536:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/doctrinecheck	1.031s
+[verification:L537:136s] ok  	github.com/zeroemployeeorg/zero-employee/internal/domain	1.007s
+[verification:L538:137s] ok  	github.com/zeroemployeeorg/zero-employee/internal/governance	3.142s
+[verification:L539:137s] ok  	github.com/zeroemployeeorg/zero-employee/internal/guestcleanup	1.033s
+[verification:L540:138s] ok  	github.com/zeroemployeeorg/zero-employee/internal/inferenceadapter	1.063s
+[verification:L541:138s] ok  	github.com/zeroemployeeorg/zero-employee/internal/legacyquery	1.005s
+[verification:L542:175s] ok  	github.com/zeroemployeeorg/zero-employee/internal/lifecycle	37.423s
+[verification:L543:175s] ok  	github.com/zeroemployeeorg/zero-employee/internal/localci	1.784s
+[verification:L544:175s] ok  	github.com/zeroemployeeorg/zero-employee/internal/mcp	1.028s
+[verification:L545:175s] ok  	github.com/zeroemployeeorg/zero-employee/internal/meetings	1.277s
+[verification:L546:175s] ok  	github.com/zeroemployeeorg/zero-employee/internal/memory	1.005s
+[verification:L547:192s] ok  	github.com/zeroemployeeorg/zero-employee/internal/migrate	46.128s
+[verification:L548:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/money	127.039s
+[verification:L549:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativeci	1.373s
+[verification:L550:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecontroller	1.083s
+[verification:L551:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/nativecourier	13.244s
+[verification:L552:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/operator	1.726s
+[verification:L553:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/organization	3.287s
+[verification:L554:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgbriefcheck	1.014s
+[verification:L555:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orggovernance	1.379s
+[verification:L556:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgseatregistry	1.019s
+[verification:L557:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orgwatchdog	1.031s
+[verification:L558:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/orientation	1.099s
+[verification:L559:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/outcomes	1.064s
+[verification:L560:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/physicalpath	1.006s
+[verification:L561:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/processidentity	2.015s
+[verification:L562:303s] ?   	github.com/zeroemployeeorg/zero-employee/internal/providers	[no test files]
+[verification:L563:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/providers/fake	1.007s
+[verification:L564:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/publish	1.471s
+[verification:L565:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/reconcile	1.006s
+[verification:L566:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/relay	4.688s
+[verification:L567:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/releasesupport	1.066s
+[verification:L568:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/repositorycheck	1.196s
+[verification:L569:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimecutover	6.370s
+[verification:L570:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/runtimepublication	1.346s
+[verification:L571:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/seatprofile	4.352s
+[verification:L572:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service	9.454s
+[verification:L573:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/service/launchd	1.120s
+[verification:L574:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sessiontools	1.755s
+[verification:L575:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/sowmirror	1.023s
+[verification:L576:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/store	1.070s
+[verification:L577:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminal	1.087s
+[verification:L578:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/terminalactivation	18.061s
+[verification:L579:303s] ok  	github.com/zeroemployeeorg/zero-employee/internal/tooling	8.458s
+[verification:L580:318s] ok  	github.com/zeroemployeeorg/zero-employee/internal/unattendedbridge	18.377s
+[verification:L581:318s] ok  	github.com/zeroemployeeorg/zero-employee/internal/workspacetools	1.159s
+[verification:L582:318s] ok  	github.com/zeroemployeeorg/zero-employee/internal/writing	1.825s
+[verification:L583:318s] [32m=== make verify-go GREEN ===(B[m
+[verification:L584:318s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:82: process-handle signal; verify test owns the child
+[verification:L585:318s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:106: process-handle signal; verify test owns the child
+[verification:L586:318s] ADVISORY /woodpecker/src/cmd/zeo/operator_test.go:127: process-handle signal; verify test owns the child
+[verification:L587:318s] ADVISORY /woodpecker/src/internal/authoritygate/gate_test.go:390: process-handle signal; verify test owns the child
+[verification:L588:318s] ADVISORY /woodpecker/src/internal/consolegeometry/geometry_test.go:112: process-handle signal; verify test owns the child
+[verification:L589:318s] ADVISORY /woodpecker/src/internal/delivery/effect_concurrent_test.go:70: process-handle signal; verify test owns the child
+[verification:L590:318s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:56: process-handle signal; verify test owns the child
+[verification:L591:318s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:107: process-handle signal; verify test owns the child
+[verification:L592:318s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:242: process-handle signal; verify test owns the child
+[verification:L593:318s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_ownership_test.go:311: process-handle signal; verify test owns the child
+[verification:L594:318s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_transaction_test.go:342: process-handle signal; verify test owns the child
+[verification:L595:318s] ADVISORY /woodpecker/src/internal/lifecycle/evidence_transaction_test.go:348: process-handle signal; verify test owns the child
+[verification:L596:318s] ADVISORY /woodpecker/src/internal/organization/scope_index_test.go:619: process-handle signal; verify test owns the child
+[verification:L597:318s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:37: process-handle signal; verify test owns the child
+[verification:L598:318s] ADVISORY /woodpecker/src/internal/processidentity/absence_test.go:45: process-handle signal; verify test owns the child
+[verification:L599:318s] ADVISORY /woodpecker/src/internal/processidentity/identity_test.go:54: process-handle signal; verify test owns the child
+[verification:L600:318s] ADVISORY /woodpecker/src/internal/relay/project_projection_test.go:318: process-handle signal; verify test owns the child
+[verification:L601:318s] ADVISORY /woodpecker/src/internal/service/launchd/real_darwin_test.go:112: test command reaches host verb launchctl
+[verification:L602:318s] ADVISORY /woodpecker/src/internal/service/project_relay_projection_test.go:77: process-handle signal; verify test owns the child
+[verification:L603:318s] ADVISORY /woodpecker/src/internal/service/project_relay_projection_test.go:105: process-handle signal; verify test owns the child
+[verification:L604:318s] ADVISORY /woodpecker/src/internal/service/project_start_replacement_test.go:56: process-handle signal; verify test owns the child
+[verification:L605:318s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:169: process-handle signal; verify test owns the child
+[verification:L606:318s] ADVISORY /woodpecker/src/internal/service/project_team_test.go:253: process-handle signal; verify test owns the child
+[verification:L607:318s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:190: process-handle signal; verify test owns the child
+[verification:L608:318s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:561: process-handle signal; verify test owns the child
+[verification:L609:318s] ADVISORY /woodpecker/src/internal/service/recovery_test.go:582: process-handle signal; verify test owns the child
+[verification:L610:318s] ADVISORY /woodpecker/src/internal/service/terminal_live_fleet_test.go:214: process-handle signal; verify test owns the child
+[verification:L611:318s] ADVISORY /woodpecker/src/internal/service/terminal_live_replacement_test.go:511: process-handle signal; verify test owns the child
+[verification:L612:318s] ADVISORY /woodpecker/src/internal/service/terminal_live_test.go:309: process-handle signal; verify test owns the child
+[verification:L613:318s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:132: process-handle signal; verify test owns the child
+[verification:L614:318s] ADVISORY /woodpecker/src/internal/terminalactivation/legacy_reader_proof_test.go:193: process-handle signal; verify test owns the child
+[verification:L615:318s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:61: process-handle signal; verify test owns the child
+[verification:L616:318s] ADVISORY /woodpecker/src/internal/terminalactivation/project_generation_test.go:84: process-handle signal; verify test owns the child
+[verification:L617:318s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:22: process-handle signal; verify test owns the child
+[verification:L618:318s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:54: process-handle signal; verify test owns the child
+[verification:L619:318s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:122: self-scoped signal; verify child-test guard
+[verification:L620:318s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:145: process-handle signal; verify test owns the child
+[verification:L621:318s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:183: process-handle signal; verify test owns the child
+[verification:L622:318s] ADVISORY /woodpecker/src/internal/terminalactivation/retire_test.go:200: process-handle signal; verify test owns the child
+[verification:L623:318s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:63: process-handle signal; verify test owns the child
+[verification:L624:318s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:123: process-handle signal; verify test owns the child
+[verification:L625:318s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:135: process-handle signal; verify test owns the child
+[verification:L626:318s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:294: process-handle signal; verify test owns the child
+[verification:L627:318s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:563: process-handle signal; verify test owns the child
+[verification:L628:318s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:619: process-handle signal; verify test owns the child
+[verification:L629:318s] ADVISORY /woodpecker/src/internal/terminalactivation/seat_replacement_test.go:778: process-handle signal; verify test owns the child
+[verification:L630:318s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:63: process-handle signal; verify test owns the child
+[verification:L631:318s] ADVISORY /woodpecker/src/internal/terminalactivation/workspace_retirement_test.go:79: process-handle signal; verify test owns the child
+[verification:L632:319s] 
+[verification:L633:319s] [32m=== make verify GREEN (registry + active projects) ===(B[m
+[verification:L634:319s] {
+[verification:L635:319s]   "documents": 201,
+[verification:L636:319s]   "measurements": {
+[verification:L637:319s]     "opening": [
+[verification:L638:319s]       17.967,
+[verification:L639:319s]       18.364,
+[verification:L640:319s]       18.49,
+[verification:L641:319s]       18.65,
+[verification:L642:319s]       18.67,
+[verification:L643:319s]       18.708,
+[verification:L644:319s]       18.715,
+[verification:L645:319s]       18.778,
+[verification:L646:319s]       18.863,
+[verification:L647:319s]       18.941,
+[verification:L648:319s]       18.976,
+[verification:L649:319s]       19.019,
+[verification:L650:319s]       19.049,
+[verification:L651:319s]       19.079,
+[verification:L652:319s]       19.103,
+[verification:L653:319s]       19.317,
+[verification:L654:319s]       19.405,
+[verification:L655:319s]       19.418,
+[verification:L656:319s]       19.482,
+[verification:L657:319s]       210.707
+[verification:L658:319s]     ],
+[verification:L659:319s]     "record": [
+[verification:L660:319s]       26.691,
+[verification:L661:319s]       27.115,
+[verification:L662:319s]       27.117,
+[verification:L663:319s]       27.428,
+[verification:L664:319s]       27.544,
+[verification:L665:319s]       27.576,
+[verification:L666:319s]       27.595,
+[verification:L667:319s]       27.861,
+[verification:L668:319s]       27.899,
+[verification:L669:319s]       28.132,
+[verification:L670:319s]       28.209,
+[verification:L671:319s]       28.211,
+[verification:L672:319s]       28.343,
+[verification:L673:319s]       28.367,
+[verification:L674:319s]       28.384,
+[verification:L675:319s]       28.414,
+[verification:L676:319s]       28.448,
+[verification:L677:319s]       28.549,
+[verification:L678:319s]       28.626,
+[verification:L679:319s]       40.063
+[verification:L680:319s]     ],
+[verification:L681:319s]     "transactions": [
+[verification:L682:319s]       23.577,
+[verification:L683:319s]       23.811,
+[verification:L684:319s]       23.87,
+[verification:L685:319s]       23.929,
+[verification:L686:319s]       23.934,
+[verification:L687:319s]       23.959,
+[verification:L688:319s]       24.118,
+[verification:L689:319s]       24.121,
+[verification:L690:319s]       24.215,
+[verification:L691:319s]       24.377,
+[verification:L692:319s]       24.399,
+[verification:L693:319s]       24.51,
+[verification:L694:319s]       24.553,
+[verification:L695:319s]       24.723,
+[verification:L696:319s]       24.935,
+[verification:L697:319s]       25.061,
+[verification:L698:319s]       25.101,
+[verification:L699:319s]       25.666,
+[verification:L700:319s]       25.668,
+[verification:L701:319s]       25.825
+[verification:L702:319s]     ]
+[verification:L703:319s]   },
+[verification:L704:319s]   "samples_per_route": 20,
+[verification:L705:319s]   "transactions": 1000,
+[verification:L706:319s]   "unit": "milliseconds"
+[verification:L707:319s] }e4449b6e3ce2d52b72187bbedfd1878897ccd532dd369181d01e5de03b21fd72  /tmp/zeo-image/money-performance.json
+[verification:L708:319s] go: downloading github.com/ncruces/go-strftime v1.0.0
+[verification:L709:339s] build/ci-image-qualification/bin/zeo-darwin-arm64: go1.27.0
+[verification:L710:339s] 	path	github.com/zeroemployeeorg/zero-employee/cmd/zeo
+[verification:L711:339s] 	mod	github.com/zeroemployeeorg/zero-employee	v0.0.0-20260913140658-8af6bb94bef1	
+[verification:L712:339s] 	dep	github.com/dustin/go-humanize	v1.0.1	h1:GzkhY7T5VNhEkwH0PVJgjz+fX1rhBrR7pRT3mDkpeCY=
+[verification:L713:339s] 	dep	github.com/google/uuid	v1.6.0	h1:NIvaJDMOsjHA8n1jAhLSgzrAzy1Hgr+hNrb57e+94F0=
+[verification:L714:339s] 	dep	github.com/mattn/go-isatty	v0.0.24	h1:tGZZoVgT/KiqK1c8ocVLeDS8BSWMRd47J3Lbz7vsReI=
+[verification:L715:339s] 	dep	github.com/ncruces/go-strftime	v1.0.0	h1:HMFp8mLCTPp341M/ZnA4qaf7ZlsbTc+miZjCLOFAw7w=
+[verification:L716:339s] 	dep	github.com/pelletier/go-toml/v2	v2.2.3	h1:YmeHyLY8mFWbdkNWwpr+qIL2bEqT0o95WSdkNHvL12M=
+[verification:L717:339s] 	dep	github.com/remyoudompheng/bigfft	v0.0.0-20230129092748-24d4a6f8daec	h1:W09IVJc94icq4NjY3clb7Lk8O1qJ8BdBEF8z0ibU0rE=
+[verification:L718:339s] 	dep	github.com/santhosh-tekuri/jsonschema/v6	v6.0.3	h1:1EYB5IzjZawrrnELUi78f9fPu57HuXjmddZPjrls/28=
+[verification:L719:339s] 	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+[verification:L720:339s] 	dep	golang.org/x/text	v0.14.0	h1:ScX5w1eTa3QqT8oi6+ziP7dTV1S2+ALU0bI+0zXKWiQ=
+[verification:L721:339s] 	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+[verification:L722:339s] 	dep	modernc.org/libc	v1.74.4	h1:fX1Omw4o2/1C2iRkkIsrQTasJQldLhRmuPreXLoWs9k=
+[verification:L723:339s] 	dep	modernc.org/mathutil	v1.7.1	h1:GCZVGXdaN8gTqB1Mf/usp1Y/hSqgI2vAGGP4jZMCxOU=
+[verification:L724:339s] 	dep	modernc.org/memory	v1.11.0	h1:o4QC8aMQzmcwCK3t3Ux/ZHmwFPzE6hf2Y5LbkRs+hbI=
+[verification:L725:339s] 	dep	modernc.org/sqlite	v1.57.0	h1:qNQP6xnx5M0ISNtlnxoOX0+cD5bJ0/gr9aMmndFczzg=
+[verification:L726:339s] 	build	-buildmode=exe
+[verification:L727:339s] 	build	-compiler=gc
+[verification:L728:339s] 	build	-trimpath=true
+[verification:L729:339s] 	build	CGO_ENABLED=0
+[verification:L730:339s] 	build	GOARCH=arm64
+[verification:L731:339s] 	build	GOOS=darwin
+[verification:L732:339s] 	build	GOARM64=v8.0
+[verification:L733:339s] 	build	vcs=git
+[verification:L734:339s] 	build	vcs.revision=8af6bb94bef195e654d06a4b4d84bfc43d99f5a5
+[verification:L735:339s] 	build	vcs.time=2026-09-13T14:06:58Z
+[verification:L736:339s] 	build	vcs.modified=false
+[verification:L737:339s] build/ci-image-qualification/bin/zeo-ci-guest-linux-arm64: go1.27.0
+[verification:L738:339s] 	path	github.com/zeroemployeeorg/zero-employee/cmd/zeo-ci-guest
+[verification:L739:339s] 	mod	github.com/zeroemployeeorg/zero-employee	v0.0.0-20260913140658-8af6bb94bef1	
+[verification:L740:339s] 	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+[verification:L741:339s] 	build	-buildmode=exe
+[verification:L742:339s] 	build	-compiler=gc
+[verification:L743:339s] 	build	-trimpath=true
+[verification:L744:339s] 	build	CGO_ENABLED=0
+[verification:L745:339s] 	build	GOARCH=arm64
+[verification:L746:339s] 	build	GOOS=linux
+[verification:L747:339s] 	build	GOARM64=v8.0
+[verification:L748:339s] 	build	vcs=git
+[verification:L749:339s] 	build	vcs.revision=8af6bb94bef195e654d06a4b4d84bfc43d99f5a5
+[verification:L750:339s] 	build	vcs.time=2026-09-13T14:06:58Z
+[verification:L751:339s] 	build	vcs.modified=false
+[verification:L752:339s] build/ci-image-qualification/bin/zeo-cutover-darwin-arm64: go1.27.0
+[verification:L753:339s] 	path	github.com/zeroemployeeorg/zero-employee/cmd/zeo-cutover
+[verification:L754:339s] 	mod	github.com/zeroemployeeorg/zero-employee	v0.0.0-20260913140658-8af6bb94bef1	
+[verification:L755:339s] 	dep	golang.org/x/sys	v0.47.0	h1:o7XGOvZQCADBQQ4Y7VNq2dRWQR7JmOUW8Kxx4ZsNgWs=
+[verification:L756:339s] 	dep	gopkg.in/yaml.v3	v3.0.1	h1:fxVm/GzAzEWqLHuvctI91KS9hhNmmWOoWu0XTYJS7CA=
+[verification:L757:339s] 	build	-buildmode=exe
+[verification:L758:339s] 	build	-compiler=gc
+[verification:L759:339s] 	build	-trimpath=true
+[verification:L760:339s] 	build	CGO_ENABLED=0
+[verification:L761:339s] 	build	GOARCH=arm64
+[verification:L762:339s] 	build	GOOS=darwin
+[verification:L763:339s] 	build	GOARM64=v8.0
+[verification:L764:339s] 	build	vcs=git
+[verification:L765:339s] 	build	vcs.revision=8af6bb94bef195e654d06a4b4d84bfc43d99f5a5
+[verification:L766:339s] 	build	vcs.time=2026-09-13T14:06:58Z
+[verification:L767:339s] 	build	vcs.modified=false
+[verification:L768:339s] 7f673b8e6ff9fe1ae0b034fd535c6086d9cc79e6960771fa7f7705ccef8043c1  build/ci-image-qualification/bin/zeo-bootstrap-darwin-arm64
+[verification:L769:339s] ddee01db0052904a6b86a38ad597e25efe4ee1ebe93371db7daeca07a48966f0  build/ci-image-qualification/bin/zeo-ci-guest-linux-arm64
+[verification:L770:339s] ace9f332eac1471aca84b7a8c26ec7667d5f6ea819f24e38ff4c864838a6e216  build/ci-image-qualification/bin/zeo-cutover-darwin-arm64
+[verification:L771:339s] 46cf62b6bec21104da011e869e2241e57d9ded984de64a02dbd3dd64ea7191ce  build/ci-image-qualification/bin/zeo-darwin-arm64
+[verification:L772:339s] e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  build/ci-image-qualification/interpreter-files.txt
+[verification:L773:339s] 216e5565a1675c6fa2ce1c86ede1afebe03b61ae914f9922f33130b3c6f73164  build/ci-image-qualification/linkage.txt
+[verification:L774:339s] 4da7f141e676f19d5bf6407df4d3bb34e3a6535d8f91cd330f164b5849723d6a  build/ci-image-qualification/mountinfo.txt
+[verification:L775:339s] f5d0df36a5846381bb98d2e61a8c7e2875b9af29c472e215f5877890bc1104c0  build/ci-image-qualification/packages.tsv
+[verification:L776:353s] REFUSED: no-flag-SOW-1.md: no opt-in: zeo_mirror="" (must be literal 'true') — default is stays org/-only
+[verification:L777:353s] REFUSED: RULING-999-should-never-mirror.md: HARD-BLOCK: genre="ruling" is never eligible for .zeo/ (RULING-321 §2(c)), regardless of any flag
+[verification:L778:353s] MIRRORED: /tmp/zeo-sow-mirror-selftest-2148093539/good-SOW-1.md -> /tmp/zeo-sow-mirror-selftest-2148093539/work-repo/.zeo/work-repo/sow/some-stream/good-SOW-1.md  (opted in: zeo_mirror: true, genre not in the never-eligible set)
+[verification:L779:353s] SELFTEST PASSED: 8/8 cases — opt-in default-deny holds, ruling/charter/intake hard-block holds, walk-up composes
+[verification:L780:353s] PASS synthetic-released-predecessor-current-claim.json
+[verification:L781:353s] PASS synthetic-probe42-ambiguous-dual-occupant.json
+[verification:L782:353s] PASS probe36-vacant-no-occupancy.json
+[verification:L783:353s] PASS probe37-occupied-available.json
+[verification:L784:353s] PASS probe38-live-claim-hb5-failure.json
+[verification:L785:353s] PASS probe43-late-old-epoch-evidence.json
+[verification:L786:353s] 6 independent registry fixture cases, 0 failures; no provider calls or view writes
+[verification:L787:353s] PASS probe1_stall_boundary
+[verification:L788:353s] PASS probe2_contact_without_progress
+[verification:L789:353s] PASS probe3_busy_then_idle
+[verification:L790:353s] PASS probe4_missed_ticks_coalesce
+[verification:L791:353s] PASS probe5_restart_same_occurrence
+[verification:L792:353s] PASS probe6_reconcile_and_repeat
+[verification:L793:353s] PASS probe7_wrong_epoch
+[verification:L794:353s] PASS probe8_opaque_mailbox_only
+[verification:L795:353s] PASS probe9_one_incident_per_stall
+[verification:L796:353s] PASS probe10_dead_process_degraded
+[verification:L797:353s] PASS probe11_configured_not_running
+[verification:L798:353s] PASS probe12_recent_no_probe
+[verification:L799:353s] PASS probe13_blocked_fields
+[verification:L800:353s] PASS probe14_pong_no_authority_or_progress
+[verification:L801:353s] PASS probe15_multiple_reasons_one_probe
+[verification:L802:353s] PASS probe16_late_evidence_no_reactivation
+[verification:L803:353s] PASS probe17_quiet_hours_and_override
+[verification:L804:353s] PASS probe18_healthy_day_zero_calls_notifications
+[verification:L805:353s] PASS probe19_stale_fixture_never_healthy
+[verification:L806:353s] PASS probe20_retired_epoch_degraded
+[verification:L807:353s] PASS probe21_model_free_sweep
+[verification:L808:353s] PASS probe22_injected_parse_complete_or_refuse
+[verification:L809:353s] PASS probes23_35_no_authority_verbs
+[verification:L810:353s] PASS probe24_ensure_observes_not_installs
+[verification:L811:353s] PASS probe25_isolated_enrollment
+[verification:L812:353s] PASS probe26_epoch_bump_fences_old
+[verification:L813:353s] PASS probe27_durable_cursor_gap_visible
+[verification:L814:353s] PASS probe28_safe_repair_is_proposal
+[verification:L815:353s] PASS probe29_scan_failure_no_cursor
+[verification:L816:353s] PASS probe30_secret_free_plist_and_desired
+[verification:L817:353s] PASS probe32_healthy_observer_no_restart
+[verification:L818:353s] PASS probe33_healthy_day_bounded_probe_growth
+[verification:L819:353s] PASS probe34_body_cannot_change_epoch
+[verification:L820:353s] PASS fa_cli_exit_classes_and_live_refusals
+[verification:L821:353s] PASS additional_60_90_minute_boundaries
+[verification:L822:353s] 35 fixture cases, 0 failures; no live observers, providers or models
+[verification:L823:353s] PASS generated-template
+[verification:L824:353s] PASS truncated-echo
+[verification:L825:353s] PASS bad-type
+[verification:L826:353s] PASS abbrev-sha
+[verification:L827:353s] PASS commentary-created-at
+[verification:L828:353s] PASS binding-in-from
+[verification:L829:353s] PASS supersedes-on-evidence
+[verification:L830:353s] watchdog: refused: sweep requires --dry-run; no live runtime injection or service load
+[verification:L831:354s] 1993bd0fb4dcded27a2e45fd1e9b513901a25f6f2f3b6a8fa1b1b2aa2c083c29  build/ci-image-qualification/bin/zeo-linux-arm64
+[verification:L832:374s] GO_ONLY_IMAGE_FULL_GATE_PASSED
+

@@ -1,0 +1,13 @@
+# Capacity failure: recovery inputs and boundaries
+
+Port correction is applied as immutable policy org-runtime-worker-20260920-v2, SHA256 74d31855503ac4e26ce26a17286e0e8f38995d2a45f25463e6431b1527c4fad7. Original v1 remains intact. Original parked launchd label was unloaded after readback; new label org.zeroemployee.zeo.ci.worker.org.20260920.v2 is loaded but parked.
+
+Worker reached ENABLED and provider assigned Runtime pipeline45/workflow115 to agent4. The clone succeeded; runtime-full-go-gate started. The continuous storage check subsequently refused capacity and fenced transport/agent, retaining the owner because guest execution was unresolved during cleanup. Current guest unit MainPID=0, no running containers; retained container71842be83155 exited137. Provider still reports pipeline45 running. No successful job or attestation is claimed. READINESS-07 did not pass and no readiness marker exists; controller activation refused before dispatch.
+
+128GiB venue with96GiB reserve and20% floor leaves about6.2GiB for use. Current capacity margin is -331880039bytes. Parent reserve still has275167688294bytes margin. Merely retrying cannot work. Guest has a770518016byte transfer archive, but reclaiming that duplicate provides less than1GiB and does not establish enough headroom for the full gate. No files or claims were deleted.
+
+Proposed recovery: increase the sparse venue to192GiB, retaining96GiB reserve and20% floor (approximately57.6GiB usable before filesystem overhead, around51GiB beyond current allocation). This exceeds the earlier explicit128GiB capacity decision and remains unapplied. Preserve current UUID where the storage tooling permits, otherwise follow configuration re-pin review; never assume identity preservation. Re-read actual parent capacity and image/device mapping before preparing exact resize operations.
+
+Before any worker restart: reconcile pipeline45 through supported Woodpecker cancellation/terminal-state readback after proving guest execution ended; retain original logs and exit137. Use qualified zeo ci worker reconcile --runtime-root /Users/rodbot/.local/share/zeo/org-runtime-worker-20260920 --plan org-runtime-worker-20260920-v2 to release ownership only once BOTH admitted repository inventories and guest quiescence pass. Never remove owner manually. Confirm clock/custody/capacity and image/worker digests, then kickstart the existing v2 label. Read live readiness before controller activation.
+
+Standing authority remains installed, expires2026-10-20T16:18:36Z. Bootstrap revocations still due before2026-10-03T00:00:00Z after standing attestation. No production revocation, GitHub mutation, ruleset act, or DuckTyper workload change performed.
