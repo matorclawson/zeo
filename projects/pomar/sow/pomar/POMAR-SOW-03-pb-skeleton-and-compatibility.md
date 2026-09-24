@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: READY-FOR-PLAN-PR-A   # #6, #7 merged 2026-09-24; token interim condition failed its readback (§29.3), with the elders
+resting: HELD   # #8 (plan PR A) awaits approval; HELD on approval capacity, R-32c; next PR 7 needs none; token ruling with the elders (§29)
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -65,13 +65,17 @@ ledger:
     state: MERGED
     commit: "head 0032f4ef3edbcfcd3b79518a2390b16b58179026; merge 673f15a16ed18f5a5de78d4ed95bddb0a401b974"
     check: "zeroemployeeorg/pomar#7 (stacked on #6); pr8-make-verify-0032f4ef3edb-run{1,2,3}.log GREEN; pr8-base-and-clones (clone <1 ms, attempt 1–2 s)"
-  - claim: "plan PRs A, 7, 9, 10, 11 (R-34 order)"
+  - claim: "plan PR A (GitHub #8): claim-time admission, CPU and memory slots, cache budgets with ledgered eviction, host-disk-full"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: "head 7e210381780e3d0defed137e9b0118bb4d593e34"
+    check: "zeroemployeeorg/pomar#8; prA-make-verify-7e210381780e.log GREEN (deny-list required, 17 entries, 0 findings); prA-host-disk-full-runs.log runs 1–4"
+  - claim: "plan PRs 7, 9, 10, 11 (R-34 order)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-PLAN-PR6` (§22)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§30)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -825,3 +829,60 @@ This was taken by the stream from the token itself, with `gh api user/repos` (no
 - **The recommendation:** do A now with this design. The runbook (token creation in the GitHub web UI with exact scopes, then copy-paste login and routing lines with checks and a revert) is prepared for Rod once the elders confirm the two-directory shape.
 
 **Until then the stream keeps working on the classic token, as before.** That changes nothing about its reach, which has been the same 79 repos all along. The stream does not treat the exception as granted: its condition failed, and this is reported to the elders and the operator at once.
+
+
+## 30. Plan PR A — [zeroemployeeorg/pomar#8](https://github.com/zeroemployeeorg/pomar/pull/8): claim-time admission, slots, cache budgets, host-disk-full (2026-09-24)
+
+**Branch** `pb-A-admission` @ `7e210381780e3d0defed137e9b0118bb4d593e34`, 2 commits on `main` @ `673f15a1`. **Gate:** `make verify` with the deny-list required (17 entries, 0 findings) is GREEN on the clean head (`prA-make-verify-7e210381780e.log`). Go tests also pass under `-race`. This is the elders' ruling r7 §2 (§25), conditions 2 and 3.
+
+### 30.1 What it does, against the ruling
+
+| Ruling (§25, condition 2–3) | Where | How |
+|---|---|---|
+| vCPU and memory caps are job-class parameters; admission counts the memory cap | `internal/capacity` `Class`; helper `--cpus`/`--memory-bytes` | The manager passes the class caps to the helper, which records them in `status.json`. Admission counts exactly those. |
+| Claim-time admission: measured peak disk + 10 GiB, free CPU and memory slots | `capacity.Admit`, `manager.Start` | Runs under the manager lock before anything is created. Every live claim keeps its full claim (errs toward refusing). A refusal is a `503` naming `cpu-slots`, `memory-slots`, `disk-peak` or `fill-floor`. |
+| 85% floor only on the shared internal disk | `venue.Space`, `SameContainer` | Shared means the data root's device is in the same APFS container as `/System/Volumes/Data`; anything unreadable counts as shared. The floor is projected (used + every claim ≤ 85%). |
+| Every cache gets a budget; ledgered oldest-first eviction; terminal attempt records under the same rule | `internal/cache`, `manager.Caches` | Budgets: kernels 1, bases 8, image store 16, mirrors 16, downloads 4, attempt records 4 GiB (provisional). Manager 1 and tmp 4 GiB are report-only. Passes run at start and after every attempt ends. Each eviction is a ledger removal whose note names its budget. Kept: objects holding an open object, pinned (kernel, base), live records, records not in the table. |
+| Placeholders 2 vCPU, 1 GiB, a stated provisional disk peak; no capacity claim | `capacity.CI` | **2 vCPU, 1 GiB, 4 GiB disk peak** (the 2 GiB clone rewritten in full, plus snapshot, logs, slack), `measured: false`. Host reserve 2 CPUs, 8 GiB (provisional). |
+| Host-disk-full test on a bounded APFS volume; the three shapes are one failure; record which shape | `internal/volume`; manager `checkDiskFull`, `finish` | §30.3. |
+
+**On this MacBook, with placeholders** (`prA-real-root-capacity-and-caches.json`): 14 CPU slots and 40 GiB of memory slots. Admission would fit **7** CI attempts idle, **bound by CPU**. Stated for the record; **not a capacity claim**. Every cache is within budget; the kernel and base read "pinned".
+
+### 30.2 A pre-existing watcher race, found by the first run and fixed
+
+- **Observed** (run 1, `prA-host-disk-full/run1-events.jsonl`): `fill1` was recorded `ended-lost … helper gone in phase booting` **20 ms after `start`**, while its helper and guest ran on. Its claim dropped, so a second claim (`fill2`) was admitted that should have been refused. The teardown of its VM object ran while the guest lived. The helper had recreated the directory (seen in an `ls` at 05:25:43, **not retained**), and it deleted it on exit. `venue status` then read 0 unaccounted, in session output that was also not retained. The cleanups after runs 3 and 4 are retained.
+- **Cause:** the watcher listed processes, **then** took the lock to copy the live entries. `Start` held the lock while spawning, so the watcher judged a brand-new entry against a listing taken before its helper existed. The window was widened in this PR by moving the signing check under the lock, but the order is from plan PR 4.
+- **Fix:** copy the entries first and list afterwards, so every entry judged predates its listing. An end is recorded only when a second, fresh listing agrees. The watcher's identity check now also requires the uid, as reconciliation already did. `TestPollDoesNotJudgeEntriesNewerThanItsListing` reproduces the old order.
+
+### 30.3 Host-disk-full on a bounded volume (`prA-host-disk-full-runs.log`)
+
+**Setup:**
+- `pomar volume create -id diskfull -size-mib 20480`: a sparse APFS image, ledgered as `volume attempt bounded-diskfull` under `volumes/diskfull`, and attached at `volumes/diskfull/mnt`. `venue status` read it as `/dev/disk6s1, a dedicated container: no fill floor`.
+- A nested data root at `mnt/root` got its own kernel fetch (sha256 matching the pin) and base build.
+- **Admission on it:** 17.1 GiB free, so `fits_idle: 1`.
+- **Filling:** once an attempt was admitted, a host-side filler on the same volume (outside the nested root, inside the volume object) left about 300 MiB. APFS then reported 115–300 MiB free and stopped writes near 37 MB.
+
+| Run | Guest command (after a sleep) | What happened | Manager's record |
+|---|---|---|---|
+| 1 | `dd` 1500 MiB | **Contaminated** by §30.2. `fsync` got EIO; the guest's own ext4 also filled (1.1 GiB), so the error source was ambiguous. | `lost` (the race) |
+| 2 | `dd` 700 MiB (the guest's ext4 kept 412 MiB free) | **`fsync failed … Input/output error`**, the command went on and exited 0. Helper `host_free_bytes` 37 441 536. | `exited 0` under the rule then (see below) |
+| 3 | `dd` 700 MiB, exit with dd's status | The same EIO; a second claim refused `disk-peak` (28.0 GiB claimed, 17.1 GiB free). | **`failed`, `host-disk-full (exited 1)`**, exit code 1 kept |
+| 4 | `sleep 900`, helper then frozen with `SIGSTOP` on a full host | The host was marked full at +20 s. `stall-sigterm` at 2 m 1 s (a stopped helper cannot act on it), `stall-sigkill` at 4 m 1 s. The VM's XPC service **exited with its helper**. | **`failed`, `host-disk-full (lost: helper gone in phase running)`** |
+
+- **The shape this macOS produces is a guest I/O error.** Writes land in the guest's page cache, and `fsync` fails with EIO. The VM did not pause and did not hang in runs 1–3; it kept running and the command completed.
+- **Run 2 changed the rule.** The guest's writes failed under it, and its command still exited 0. So **an attempt live on a full host is failed as `host-disk-full` whatever its exit code**, and the exit code is kept for the record. A full host is under 1 GiB free, seen by the manager's poll or read by the helper as its guest ends, before deleting the guest frees its clone.
+- **The stall path** covers the pause and hang shapes. It is tested live by run 4 and in unit tests. An attempt with no progress (status or output unchanged, and the manager's first sighting of it) for `StallWait` (2 min) on a full host gets SIGTERM, then SIGKILL after a second `StallWait`. A progressing attempt is never stopped; it is only marked.
+- **A finding for the design:** the guest does not run in the helper process. `com.apple.Virtualization.VirtualMachine` is a separate XPC service, a launchd child under the same uid; the helper showed 0.06 s of CPU while its guest was up. So the helper's CPU time is **not** a progress signal (it was tried and removed), and freezing the helper does not freeze the guest. Guest-side CPU is available from vminitd (`LinuxContainer.statistics`) if a finer signal is ever wanted. The XPC service ending with its helper (run 4) is what keeps a killed helper from leaking a VM.
+- **Cleanup:** `pomar volume rm -id diskfull` detached the image and removed the object through the ledger. The data root read 7 open objects (as before) and **0 unaccounted**, with no VM XPC process left.
+
+### 30.4 Other changes
+
+- **venue:** `volumes` joins the structure. Objects carry their creation time (eviction order) and JSON names. `TeardownNote` records a reason.
+- **CLI:** `pomar attempt capacity`, `pomar attempt caches|evict`, `pomar volume create|rm`. `venue status` prints the device and whether the floor applies.
+- **No new dependencies.** `hdiutil`, `sysctl` and `ps` are system tools. Nothing Pomar ran touched matormini or the network beyond the pinned kernel and image pulls into the bounded volume.
+
+### 30.5 Evidence
+
+`prA-make-verify-7e210381780e.log`; `prA-host-disk-full-runs.log`; `prA-host-disk-full-manager-run{1,2,34}.log`; `prA-host-disk-full/` (per-run events, status, output, attempt lists, cache report); `prA-real-root-capacity-and-caches.json`. All are in `SHA256SUMS`.
+
+**Next, needing no approval:** PR 7 (vsock copy-in). **Waiting:** approval of #8 at `7e210381`, and the elders' ruling on the seat token (§29).
