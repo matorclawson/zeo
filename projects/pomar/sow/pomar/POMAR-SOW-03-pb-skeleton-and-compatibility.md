@@ -3,7 +3,7 @@ sow: pomar
 n: 3
 rev: 1
 created: 2026-09-23
-updated: 2026-09-23
+updated: 2026-09-24
 schema_rev: 17
 genre: sow
 project: pomar
@@ -28,8 +28,8 @@ tracking_issue: "rodriveracom/org-zeroemployeeorg#728"
 last_host: ENG-UK-0006
 last_head_work_repo: "main @ 6fa4432ae880e55e28a3f4439f7f2742f8776aa7 (merge of #5); feature branches deleted"
 pins:                                       # elders' review r1 §2.1; repeated in every gate SOW
-  macos: "26.4 (25E246) — P-B baseline, a record not a freeze"
-  swift: "Apple Swift 6.2.1 (swiftlang-6.2.1.4.8), Command Line Tools package 26.1.0.0.1.1761104275; no Xcode"
+  macos: "27.0 (26A428), baseline from 2026-09-24 by operator decision (elders' ruling issuecomment-5805578441 §2); P-B evidence before §23 was on 26.4 (25E246) and stands"
+  swift: "Apple Swift 6.4 (swiftlang-6.4.0.34.1), Command Line Tools package 27.2.0.0.1.1789365486; no Xcode; CLT frozen again through P-D"
   go: "go1.27.0 darwin/arm64 (GOTOOLCHAIN=local in make verify)"
   containerization: "0.45.0 @ 9eacc197d7c3663eb29cbab6d51244ede6d1cd7d, exact:, graph of 29 packages in host/Package.resolved"
   container_cli: "1.4.1 @ 9a8917ca2da5cd6ba059b9ba5ca5a74892e9bb7d — instrument only; installed 2026-09-24 by runbook 2 block 1 (Apple Developer ID signed, notarized; readback commit 9a8917c)"
@@ -559,3 +559,49 @@ Rod wrote in the session that the PR is approved. GitHub shows **no review on #5
 **Ledger:** P-0's claim in SOW-02 moves from PARTIAL to **run once, awaiting the elders' acceptance** (finding 1 and the reconstructed timings). The stream recommends accepting it now and re-running with the daemon.
 
 **Resting:** `READY-FOR-PLAN-PR6`. The open items are the elders' rulings on findings 1–2 and the token (§20), and Rod's optional runbook 3 plus the DHCP reply.
+
+
+## 23. macOS 27 baseline and re-verification (2026-09-24)
+
+**The ruling** is [issuecomment-5805578441](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5805578441). Rod upgraded the MacBook to macOS 27 by his own decision, before any gate. Evidence gathered on 26.4 stands as P-B compatibility evidence. The stream re-verifies as §2 of the ruling lists. Also in this session: op3b ran, and Docker's own `AutoStart` is now `false`, with a backup (Rod's paste on the session, 2026-09-24T02:04Z).
+
+### 23.1 The new baseline (`macos27-baseline-readback.txt`)
+
+| Item | 26.4 era | Now |
+|---|---|---|
+| macOS | 26.4 (25E246) | **27.0 (26A428)**, kernel 27.0.0, booted 00:55:16Z |
+| Command Line Tools | 26.1.0.0.1.1761104275 | **27.2.0.0.1.1789365486** (installed ≈01:26Z with the upgrade) |
+| Swift | 6.2.1 | **6.4** (swiftlang-6.4.0.34.1) |
+| Go | 1.27.0 | 1.27.0 (brew-pinned) |
+| `container` | — | 1.4.1 (9a8917c) |
+| `softwareupdate --list` | macOS 27 offered | **"No new software available"**: nothing enforced pending |
+| MDM keys | 27.0 target, 0 deferrals | `LastAttemptSystemVersion = 27.0 (26A428)`; `AutomaticallyInstallMacOSUpdates = 0` |
+| FileVault, firewall, sleep | On / on / never | unchanged |
+
+The pin table in the frontmatter is updated. **CLT is frozen again from here through P-D.**
+
+### 23.2 CLT workarounds (`macos27-clt-workaround-check.log`)
+
+1. **The Testing framework search path is no longer needed.** `swift test` without the `-F`/rpath flags passes on CLT 27.2.
+2. **The Foundation cross-import is no longer broken.** `_Testing_Foundation.framework/Modules` now exists. A temporary test file importing both `Foundation` and `Testing` **passed on runs 2 and 3**. Run 1, which was the first test build after the Swift 6.2.1→6.4 change, failed with a Testing `_sourceLocation()` macro note, probably stale explicit-module state. The probe file was removed each time, and the tree is clean.
+3. **Both workarounds stay in the code for now; they are harmless.** Removing them is a PR in its own right, not a silent change.
+
+### 23.3 `make verify` on `main` @ `6fa4432a` under macOS 27: GREEN (`macos27-make-verify-6fa4432ae880.log`)
+
+Hygiene 35 files, 0 findings; Go and Swift tests pass; the artifact is entitled. **SwiftPM 6.4 moved build products** from `.build/arm64-apple-macosx/debug/` to `.build/out/Products/Debug/`. The Makefile resolves them through `--show-bin-path` and is unaffected. The manager matches helper identity on the exact path, which is simply the new path for new runs.
+
+### 23.4 Smoke boot on 27
+
+- **Run a (`macos27-smoke-boot-6fa4432ae880.log`) FAILED, and it was the stream's own error:** VZ Code=2, "The process doesn't have the com.apple.security.virtualization entitlement". The CLT probe's `swift test` in §23.2 had relinked `pomar-host` with SwiftPM's default signature, which is the §3.3 defect: signing must come last. The log's own entitlement readback shows `get-task-allow` only. **The failure path worked:** the VM was failed and removed, no VM process remained, and the interfaces were unchanged.
+- **Run b, after `make swift-sign` (`macos27-smoke-boot-b-6fa4432ae880.log`), exit 0.** Guest `6.18.35 aarch64`; `/sys/class/net` = `lo` only; **365 ms** from VM start to first output (298 ms on 26.4); image pull 5 ms (cache hit); cold rootfs unpack 133 s; teardown clean; 0 unaccounted.
+- **Lesson carried forward:** any sequence that runs `swift test` after signing must re-sign before a VM run. P-C runs will always call `make verify` or `make swift-sign` immediately before booting.
+
+### 23.5 vmnet probe on 27 (`macos27-vmnet-probe-6fa4432ae880.txt`)
+
+Ad-hoc signed, virtualization entitlement only, as non-admin. **Host-mode and shared-mode networks are created, with the same subnets as on 26.4. The interface list is unchanged.** PR 10's baseline is now on the same OS as its measurements.
+
+### 23.6 The vminit cross-check (r2 condition 4): deferred to plan PR 10
+
+`container system start` documents `--app-root` and `--log-root`, so the instrument's data **can** live under the data root, and r1 §2.4's recorded-exception path is not needed. Doing that properly means the venue must ledger the instrument directory before it exists, and `pomar` has no command for that yet. That is a small code change and lands in plan PR 10, which uses the `container` CLI for the #2062 baseline anyway. It is also where the daemon question gets a free data point: `container` registers its own launchd services, and `rodbot` has no GUI domain.
+
+**Resting:** `READY-FOR-PLAN-PR6`. The P-C prerequisites now outstanding are the VZ-from-daemon test (a runbook, prepared when P-C opens), the reboot test on 27 with the daemon, and the token ruling (§20).
