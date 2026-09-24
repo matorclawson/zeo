@@ -1,0 +1,6 @@
+# secondary rate limit incident, 2026-09-24T06:05:45Z
+2026-09-24 05:17:50Z v6 push attempt 1: connection refused on POST git/blobs
+05:36:09Z and 05:36:40Z: HTTP 403 'API rate limit exceeded for user ID 261499607' (request ids D247:66D83:F8ABA:11D0E9:6AB4B6C9, D272:3AE983:EF10A:113B91:6AB4B6E7) while core showed 5000/5000: GitHub's secondary limit on content-creating requests
+cause: v6 makes one POST git/blobs per file; batch 1 (1 320 files) earlier in the hour plus batch 2 attempts exceeded the per-account content-creation budget
+impact: the account matorclawson is shared by every seat on this host; content creation (comments, PRs, blobs) may have been refused for all seats for up to an hour; ZEO-RT was told at 05:39Z
+fix: api-push-records-v7.sh sends files inline in tree requests, up to 400 files or 15 MB per request, 3 s between content-creating calls; tree and commit SHAs still checked equal to local
