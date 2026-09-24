@@ -21,9 +21,9 @@ last_head_sow_repo: ea179a20
 last_head_work_repo: c5f539ee
 issue_first: true
 next_three_acts:
-  - "operator: cancel org Woodpecker pipeline 140 (#152); touch the self-deploy FREEZE"
-  - "operator: merge the inventory-limit PR without its required check (org CI cannot run: a ruleset bypass, R-31e item 3), after approving it on its zeoci-qualified head"
-  - "ZEO-RT builds that merge and gives org-worker-repin-1.sh; operator runs it (sign, swap the org worker, reconcile, ENABLED). Then #154 (drain) and #152/#153 through normal CI"
+  - "operator: approve #156 (e2649560) and merge it without its required check (org CI cannot run; ruleset bypass)"
+  - "ZEO-RT (automatic): build-combined-merge.sh builds the merge on zeoci and fills repin-3.sh; operator runs repin-3.sh (org worker back, pipeline 140 cancelled by the worker itself, deploy-watch drains). No freeze, no manual cancel"
+  - "ZEO-RT: tell ZEO-LEDGER the org worker is ENABLED (#737); then the next PR: zeo ci deploy build and zeo ci deploy repin, and real version releases, replacing numbered scripts (operator direction)"
 ledger:
   - claim: deploy-watch-repinned-fix-live
     state: SHIPPED
@@ -165,3 +165,18 @@ Then ZEO-RT runs the reconcile and confirms the org worker is ENABLED.
   1. cancel pipeline 140, and touch FREEZE;
   2. approve #155 on `8dff1ee5` and merge it without the required check;
   3. run the script when ZEO-RT says it is ready.
+
+## Update, 17:55Z: one combined PR, a Woodpecker fix, and the last script
+
+- **The operator asked for one PR in place of four.** #156 (`e2649560`) merges #152, #153, #154 and #155 unchanged. #152 to #155 are closed as superseded.
+- **"We need to fix Woodpecker": #156 adds the orphan cancel.**
+  - Once a worker has proved its executor stopped (MainPID 0) and its guest idle, a pipeline the provider still shows on its own agent is an orphan. It cancels that pipeline through the provider, records it, and proves quiescence again.
+  - It never cancels another agent's work, nor anything while its executor may run.
+  - Result: pipeline 140 no longer needs a human, and a worker stopped mid-job leaves no orphan.
+- **Qualification:** zeoci `d2177b39…` PASSED, 17:40:58Z to 17:52:46Z, log `7c98191c…`, `make verify GREEN`. The focused tests of all five changes were repeated under race. The job is retired (receipt `ac80b889…`) and the branch was published.
+- **`repin-3.sh` replaces `org-worker-repin-1.sh`.** In one run it:
+  1. re-pins the org worker, reconciles it (the worker cancels 140 itself) and waits for ENABLED;
+  2. re-pins deploy-watch with the drain engine.
+  - No freeze is needed.
+  - Six sandbox scenarios pass: pass 0, working 2, orphan 0, worker-nostart 3, watch-nostart 1, watch-badpass 1.
+- **The operator's direction on scripts:** stop numbered ad-hoc scripts, and put operations in versioned `zeo` commands shipped as releases. `repin-3.sh` is agreed as the last script. The next PR adds `zeo ci deploy build` and `zeo ci deploy repin`, both through the self-deploy engine, and starts cutting real releases. The binary still reports a hard-coded 0.13.0, and 223 `.release` fragments are unreleased.
