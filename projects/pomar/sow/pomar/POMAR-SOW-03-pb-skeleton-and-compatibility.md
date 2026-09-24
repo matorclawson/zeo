@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #6 and #7 (plan PRs 6, 8′) await approval; HELD on approval capacity, R-32c; next PR A needs none
+resting: READY-FOR-PLAN-PR-A   # #6, #7 merged 2026-09-24; token interim condition failed its readback (§29.3), with the elders
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -26,7 +26,7 @@ records_branch: records/pomar
 evidence_path: projects/pomar/evidence/pomar/POMAR-SOW-03/
 tracking_issue: "rodriveracom/org-zeroemployeeorg#728"
 last_host: ENG-UK-0006
-last_head_work_repo: "main @ 6fa4432ae880e55e28a3f4439f7f2742f8776aa7 (merge of #5); feature branches deleted"
+last_head_work_repo: "main @ 673f15a16ed18f5a5de78d4ed95bddb0a401b974 (merge of #7); feature branches deleted"
 pins:                                       # elders' review r1 §2.1; repeated in every gate SOW
   macos: "27.0 (26A428), baseline from 2026-09-24 by operator decision (elders' ruling issuecomment-5805578441 §2); P-B evidence before §23 was on 26.4 (25E246) and stands"
   swift: "Apple Swift 6.4 (swiftlang-6.4.0.34.1), Command Line Tools package 27.2.0.0.1.1789365486; no Xcode; CLT frozen again through P-D"
@@ -775,3 +775,53 @@ The `bytes_written_approx` figure counts other writers on the volume too, which 
 **Approvals:** **#6 at `8a81d54d`**, then **#7 at `0032f4ef`**. Both are filed and HELD on approval capacity (R-32c).
 
 **Next without approval:** **PR A**: claim-time admission by peak plus 10 GiB, CPU and memory slots, cache budgets with ledgered eviction, and the host-disk-full test on a bounded volume. It stacks on #7.
+
+
+## 29. #6 and #7 merged; seat-token ruling; the interim condition fails its readback (2026-09-24)
+
+### 29.1 Merges
+
+| GitHub PR | Plan | Approved head (= gated head) | Review | Merged | Merge commit |
+|---|---|---|---|---|---|
+| [#6](https://github.com/zeroemployeeorg/pomar/pull/6) | 6, source mirrors + entitlement check | `8a81d54d` | rodriveracom APPROVED at `8a81d54d` | 04:53:40Z | `b2db3cd7` |
+| [#7](https://github.com/zeroemployeeorg/pomar/pull/7) | 8′, base rootfs + APFS clone | `0032f4ef` | rodriveracom APPROVED at `0032f4ef` | 04:54:01Z | `673f15a1` |
+
+Post-merge, `make verify` on `main` @ `673f15a1` is **GREEN** (`main-make-verify-673f15a16ed1.log`), and the local branches are deleted. **Plan PRs merged: 1–6 and 8′.** Next: **A**, then 7, 9, 10, 11.
+
+### 29.2 The seat-token ruling (issuecomment-5807985056), and charter rev 3 addendum 1
+
+- **A** (two per-owner fine-grained tokens) is the target.
+- **The classic token is accepted as a bounded interim state, but only on a dated readback** showing that the seat account can reach exactly the four repos, with permissions no wider than A's.
+- `gist` is to be dropped at the next re-issue; the state is re-checked at P-C start and closed by A before any real credential enters a guest.
+- Moving repos between owners is ruled out.
+- Rev 3 §3b is replaced in full by the addendum.
+- #7 is accepted.
+
+### 29.3 The readback: condition (1) fails (`seat-access-readback-20260924.txt`)
+
+This was taken by the stream from the token itself, with `gh api user/repos` (no `gh auth`, and the token never printed).
+
+- The seat account `matorclawson` reaches **79 repositories: 6 as admin, 73 with write**.
+- By owner: 26 in `zeroemployeeorg`, 20 in `profrodai`, 16 in `ducktyper-ai`, 15 in `rodriveracom`, and **2 in `RasaHQ`**. It is a member of the orgs `ducktyper-ai`, `zeroemployeeorg` and `profrodai`.
+- **Admin grants:** `profrodai/profrodai-resources`, `profrodai/transformation-tracker-course`, `zeroemployeeorg/transformation-tracker`, `zeroemployeeorg/zeo-migration-transfer-probe-disposable`, `zeroemployeeorg/zeocore`, `zeroemployeeorg/zeocore-examples`.
+- **20 DuckTyper-named repos are reachable**, although R-9 keeps POMAR off DuckTyper.
+- The four repos POMAR needs are all present, with write access.
+
+**Therefore the interim exception's premise, "a dedicated account whose access the operator controls repo by repo", does not hold.** `matorclawson` is the org's shared seat. Trimming its access to four repos would cut other streams off, so condition (1) cannot be met by trimming the account. What does limit the blast radius is the **token's** shape, which is option A.
+
+### 29.4 B and C, in one line each, as the elders asked
+
+- **B:** keep one classic-scope token as now, as an accepted prototype exception on this device, rotated at P-C start and at cutover.
+- **C:** move the records and the mirror sources under `zeroemployeeorg`, which is outside this stream's authority. The ruling has now ruled it out.
+
+### 29.5 A gap in A's sketch, and the design the stream proposes
+
+- **The gap:** A's sketch says "two `gh` accounts in the seat directory with per-owner credential routing". But `gh` has **one active account per host** in a config directory. Both `gh auth git-credential` and every `gh` API call use that active account. So two accounts in one directory cannot serve both owners at once, and the stream uses `gh` against both: PRs in `zeroemployeeorg/pomar`, and #728 comments and records pushes in `rodriveracom/org-zeroemployeeorg`.
+- **The proposed design, where no token is ever read by the stream:**
+  - Two seat config directories, `~/.config/zeo-seats/matorclawson-zeo` (the `zeroemployeeorg` fine-grained token) and `…/matorclawson-rod` (the `rodriveracom` one). The operator logs each in with `gh auth login --with-token`.
+  - **git:** `credential.useHttpPath=true`, and per-URL helpers `credential.https://github.com/zeroemployeeorg/.helper = !GH_CONFIG_DIR=…-zeo gh auth git-credential` and `…/rodriveracom/.helper = !GH_CONFIG_DIR=…-rod gh auth git-credential`. `gh` hands git the right token; the stream never sees it.
+  - **gh:** the stream's commands run with the matching `GH_CONFIG_DIR` per owner, through a two-line wrapper that picks the directory from the `-R owner/repo` argument.
+  - **The test before switching:** from each directory, `gh api user`, one `git ls-remote` per owner, **and one refused write to a repo outside the grant**, which proves the narrowing. The readback goes into records.
+- **The recommendation:** do A now with this design. The runbook (token creation in the GitHub web UI with exact scopes, then copy-paste login and routing lines with checks and a revert) is prepared for Rod once the elders confirm the two-directory shape.
+
+**Until then the stream keeps working on the classic token, as before.** That changes nothing about its reach, which has been the same 79 repos all along. The stream does not treat the exception as granted: its condition failed, and this is reported to the elders and the operator at once.
