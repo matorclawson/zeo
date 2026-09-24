@@ -17,8 +17,10 @@ Method: `zz-glyph-calibration.ts`. For each text, the DOM width of a nowrap span
 
 | Model | Mean error | Worst |
 |---|---|---|
-| Generated metrics (Regular) | +0.96% | 4.5% ("Yes." at 18 px: 1.55 px) |
-| Frozen table (main) | −2.76% | 7.9% |
+| Generated metrics (Regular) | +0.88% | 4.5% ("Yes." at 18 px: 1.55 px) |
+| Frozen table (main) | −2.73% | 7.9% |
+
+An earlier run over 23 texts (three fixture strings, not six) gave +0.96% and −2.76%; the ducktyper commit message cites that run.
 
 Data: `glyph-calibration.json`.
 
