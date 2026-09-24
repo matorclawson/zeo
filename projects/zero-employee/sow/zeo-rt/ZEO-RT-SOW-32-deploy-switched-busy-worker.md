@@ -37,6 +37,10 @@ ledger:
     state: FINDING
     commit: zero-employee@c5f539ee
     check: "evidence/zeo-rt/ZEO-RT-SOW-32/provider-listing-size.txt: the org repo's first page of fifty pipelines is 1,096,416 bytes; the worker bounds every provider response at 1 MiB, so its quiescence proof (every start, stop and reconcile) fails with ci.worker_provider_response_invalid. Reconcile refused so at 13:21:12Z. Fix: zero-employee 8dff1ee5 (32 MiB bound for the inventory reads only), proved read-only against the live provider. Deadlock: the fix needs ci/zeo/runtime, which needs this worker"
+  - claim: no-accepting-agent-not-notified
+    state: FINDING
+    commit: zero-employee@c5f539ee
+    check: "R-31d lists a notification for a repo whose required CI context has no live agent that accepts it. Since 12:28Z the org worker admits nothing: ci/zeo/runtime (zero-employee #152, #153, #154, #155) and ci/zeo/org (org #737, pipeline 61, pending since 13:00Z, reported by ZEO-LEDGER) wait, and no notification was written. The runtime owes it: the controller and the org-repo server can see their dispatched pipelines stay pending with no worker ENABLED"
   - claim: service-recovery-test-flake
     state: FINDING
     commit: zero-employee@8cbc9bc3
