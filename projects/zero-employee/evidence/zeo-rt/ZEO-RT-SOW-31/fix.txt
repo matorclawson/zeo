@@ -1,0 +1,61 @@
+# fix commit (branch principal/selfdeploy-bootout-wait-20260924, on main 18411e9e; rebased onto main after #138 merges)
+1c294594a70a494cb934989e082a69eaa72ba504
+Keep self-deployed jobs loaded across a bootout that returns early
+
+
+ .release/ci-self-deploy-launchd-settle.md |  32 ++++++
+ cmd/zeo/ci_supervise.go                   |  21 ++--
+ internal/selfdeploy/deploy.go             |   9 ++
+ internal/selfdeploy/deploy_test.go        |  34 ++++++-
+ internal/selfdeploy/host.go               | 128 ++++++++++++++++++++++-
+ internal/selfdeploy/launchd_live_test.go  |  80 +++++++++++++++
+ internal/selfdeploy/launchd_test.go       | 164 ++++++++++++++++++++++++++++++
+ 7 files changed, 449 insertions(+), 19 deletions(-)
+
+# host tests
+=== RUN   TestDeployRollsBackAndStopsAfterTwoFailures
+--- PASS: TestDeployRollsBackAndStopsAfterTwoFailures (0.04s)
+=== RUN   TestDeployRollsBackWhenBootstrapFails
+--- PASS: TestDeployRollsBackWhenBootstrapFails (0.05s)
+=== RUN   TestDeployNotifiesWhenRollbackDoesNotRestoreHealth
+--- PASS: TestDeployNotifiesWhenRollbackDoesNotRestoreHealth (0.02s)
+=== RUN   TestFailedRollbackLeavesTheJobLoaded
+--- PASS: TestFailedRollbackLeavesTheJobLoaded (0.02s)
+=== RUN   TestDeployRollsBackWhenThePlistChangesUnderIt
+--- PASS: TestDeployRollsBackWhenThePlistChangesUnderIt (0.02s)
+=== RUN   TestLiveBootoutRace
+--- SKIP: TestLiveBootoutRace (0.00s)
+=== RUN   TestBootoutWaitsUntilTheJobIsGone
+--- PASS: TestBootoutWaitsUntilTheJobIsGone (0.00s)
+=== RUN   TestBootoutOfAnUnloadedJobIsDone
+--- PASS: TestBootoutOfAnUnloadedJobIsDone (0.00s)
+=== RUN   TestBootoutThatNeverSettlesRefusesWithinItsBound
+--- PASS: TestBootoutThatNeverSettlesRefusesWithinItsBound (0.00s)
+=== RUN   TestBootoutRefusesAnUnreadableDomain
+--- PASS: TestBootoutRefusesAnUnreadableDomain (0.00s)
+=== RUN   TestBootstrapRetriesTheTransientRefusal
+--- PASS: TestBootstrapRetriesTheTransientRefusal (0.00s)
+=== RUN   TestBootstrapGivesUpAfterItsAttempts
+--- PASS: TestBootstrapGivesUpAfterItsAttempts (0.00s)
+=== RUN   TestBootstrapDoesNotRetryOtherRefusals
+--- PASS: TestBootstrapDoesNotRetryOtherRefusals (0.00s)
+=== RUN   TestBootstrapConfirmsTheJobIsLoaded
+--- PASS: TestBootstrapConfirmsTheJobIsLoaded (0.00s)
+=== RUN   TestRestartKickstartsALoadedJob
+--- PASS: TestRestartKickstartsALoadedJob (0.00s)
+=== RUN   TestRestartLoadsAJobThatIsNotLoaded
+--- PASS: TestRestartLoadsAJobThatIsNotLoaded (0.00s)
+=== RUN   TestRestartRefusesAnotherJobsPlist
+--- PASS: TestRestartRefusesAnotherJobsPlist (0.00s)
+=== RUN   TestRestartReportsOtherKickstartFailures
+--- PASS: TestRestartReportsOtherKickstartFailures (0.00s)
+PASS
+ok  	github.com/zeroemployeeorg/zero-employee/internal/selfdeploy	1.626s
+
+# live launchd (ZEO_LAUNCHD_LIVE=1)
+=== RUN   TestLiveBootoutRace
+    launchd_live_test.go:55: immediate bootstrap after bootout: err=exit status 5 out="Bootstrap failed: 5: Input/output error\nTry re-running the command as root for richer errors."
+    launchd_live_test.go:64: fixed Bootout returned after 8.267s
+--- PASS: TestLiveBootoutRace (18.66s)
+PASS
+ok  	github.com/zeroemployeeorg/zero-employee/internal/selfdeploy	18.937s
