@@ -13,7 +13,7 @@ cmd=$(jq -r '.tool_input.command // empty')
 ALLOW="$HOME/zeo/setup/pomar-repo-allowlist.txt"
 LOG="$HOME/zeo/tmp/pomar/gh-hook.log"
 block() {
-	printf '%s refused (%s): %s\n' "$(date -u +%FT%TZ)" "$1" "$(printf '%s' "$cmd" | head -c 200 | tr '\n' ' ')" >>"$LOG"
+	printf '%s refused (%s): %s\n' "$(date -u +%FT%TZ)" "$1" "$(printf '%s' "$cmd" | head -c 200 | LC_ALL=C tr '\n' ' ')" >>"$LOG"
 	echo "BLOCKED by ruling r9 §1.2.3: $1" >&2
 	exit 2
 }

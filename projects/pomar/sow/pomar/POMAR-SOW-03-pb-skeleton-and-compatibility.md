@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #9 (plan PR 7) awaits approval; runbook 3 (A-zeo) with Rod; -rod half of A with the elders (§33.2); next PR 11′ needs none but is held at review (r9 §1.3)
+resting: HELD   # #9 (plan PR 7) awaits approval; #10 (11′) held at review (r9 §1.3); runbook 3 with Rod; -rod half and zeoconnect needs with the elders (§33); next PR 9 needs none
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -73,13 +73,17 @@ ledger:
     state: PR-OPEN-AWAITING-APPROVAL
     commit: "head c1d92d272060936c4b9cb305e398dc0c0de636e3"
     check: "zeroemployeeorg/pomar#9; pr7-make-verify-c1d92d272060.log GREEN (deny-list required); pr7-copy-in-runs.log"
-  - claim: "plan PRs 11′, 9, 10, 11 (order per ruling r9 §3)"
+  - claim: "plan PR 11′ (GitHub #10, stacked on #9): Go module proxy for guests over vsock"
+    state: PR-OPEN-HELD-AT-REVIEW
+    commit: "head 652646ff2534614ba544c75f50cbb16fb044418d"
+    check: "zeroemployeeorg/pomar#10; pr11p-make-verify-652646ff2534.log GREEN (deny-list required); pr11p-live.log G3-egress-1..5 and positive rows; held until A is switched (r9 §1.3)"
+  - claim: "plan PRs 9, 10, 11 (order per ruling r9 §3)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§33)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§34)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1030,3 +1034,67 @@ These are the needs of the job, which runs in a guest. R-32e governs Pomar's own
 - **Waiting on Rod:** runbook 3 (`A-zeo done`) and approval of #9 at `c1d92d27`.
 - **Waiting on the elders:** the `-rod` half (§33.2) and `zeoconnect`'s three needs (§33.4).
 - **Needing no approval:** PR 11′, which is built and filed but held at review under r9 §1.3.
+
+
+## 34. Plan PR 11′ — [zeroemployeeorg/pomar#10](https://github.com/zeroemployeeorg/pomar/pull/10): the Go module proxy for guests, held at review (2026-09-24)
+
+**Branch** `pb-11p-goproxy` @ `652646ff2534614ba544c75f50cbb16fb044418d`: three commits, **stacked on #9** (base `pb-07-copy-in`). **Gate:** `make verify` with the deny-list required is GREEN on the clean head (`pr11p-make-verify-652646ff2534.log`). The gate first failed at `e283eedab8f5` on one hygiene finding, a private-range IPv4 literal in the shim's test (`pr11p-make-verify-e283eedab8f5.log`). That was fixed in a new commit with an RFC 5737 address; nothing was rewritten. **Held at review under r9 §1.3:** it merges only after A is switched, and A's `-rod` half waits on §33.2.
+
+### 34.1 Against r9 §3's six conditions
+
+| Condition | How #10 meets it | Evidence |
+|---|---|---|
+| 1. A Go module proxy, not a forward proxy: GOPROXY read paths and sumdb paths only; no `CONNECT`, no arbitrary host, no other method; upstream only the module proxy and checksum hosts | `internal/goproxy`: escaped-path patterns only; GET and HEAD only (405 otherwise); absolute-form and query refused (400); upstreams are `proxy.golang.org` and `sum.golang.org`, both constants | unit tests `TestResolve` (17 paths), `TestRefusesAnythingButModuleReads` (6 raw requests; the upstream is never reached); guest NEG 1–3 below |
+| 2. Checksums stay on; nothing weakening is set; `GOPRIVATE` empty | The command's environment gains `GOPROXY` only | Swift test `proxyEnvironmentSetsOnlyGOPROXY`; guest `go env`: `GOSUMDB=sum.golang.org`, the other six empty; `go mod verify`: all modules verified; a module outside `go.sum` got its `h1:` sum through `/sumdb/…` |
+| 3. The cache is a ledgered `cache` object under PR A's budgets, evicted oldest-first | `goproxy` cache object (`EnsureCache` before it exists); budget `goproxy` 8 GiB (provisional), with **KeepWhileLive** (not evicted while any attempt is live) | `TestGoproxyCacheKeptWhileAttemptsAreLive`; 63 MB after the runs |
+| 4. The shim: static Go, copied in like the source, guest loopback only, one port, one vsock path; the host accepts only attempts the manager launched | `cmd/pomar-shim` refuses non-loopback addresses; `make verify` checks it is a static aarch64 ELF. The manager listens on **a socket per attempt inside its record** (mode 600), and the helper relays that one socket into that one guest. The socket closes at the attempt's end and reopens for adopted helpers | `TestCheckLoopback`, `TestForwardsToTheSocket`, `TestProxySocketServesThenCloses` |
+| 5. Negative tests in the evidence (the first G3 rows with a real egress path present) | §34.2, filed as G3 rows | `pr11p-live.log`, `pr11p-runs/` |
+| 6. New dependencies go through §8 | **None:** the Go standard library, and Containerization's socket relay (already pinned) | `go.mod` unchanged |
+
+### 34.2 The first G3 rows with an egress path present (`pr11p-live.log`, attempt `gp11-ze-1`, `zero-employee` `main` @ `25967602`)
+
+The guest's interfaces were `lo` only.
+
+| Row | Request from the guest | Result |
+|---|---|---|
+| G3-egress-1 | absolute-form `GET http://example.com/` through the shim | **400**, logged, upstream not contacted |
+| G3-egress-2 | `CONNECT example.com:443` through the shim | **405**, curl "CONNECT tunnel failed" |
+| G3-egress-3 | `GET /` with `Host: example.com` | **404** |
+| G3-egress-4 | direct TCP to a public IP (port 80) | **fails**: couldn't connect |
+| G3-egress-5 | DNS for `proxy.golang.org` | **fails** (`getent` exit 2) |
+
+### 34.3 The positive rows (attempts `gp11-ze-2` cold, `gp11-ze-3` warm)
+
+| Step | Cold | Warm |
+|---|---|---|
+| `go mod download` | rc 0, 17 s | rc 0, 1 s |
+| `go mod verify` | all modules verified | all modules verified |
+| `go build ./...` | rc 0, 17 s | rc 0, 18 s |
+| a module outside `go.sum` (sumdb lookup and tiles through the proxy) | `h1:h1V/4gjB…` | same, from cache |
+| proxy requests / from host cache / sumdb / non-200 | 55 / 15 / 9 / 0 | 55 / 54 / 9 / 0 |
+| attempt wall time | 39 s | 20 s |
+| disk growth (approx.) | 1.00 GB | 0.96 GB |
+
+- **"Cold" was not quite empty:** run 1's `go mod verify` had already fetched 15 `.mod` files into the host cache. That is why the cold run shows 15 hits.
+- **Run 1's positive rows did not run:** the guest's `/bin/sh` is dash, which has no `time` builtin. Its negative rows stand, and runs 2–3 used date arithmetic.
+- **The guest's module cache is 403 MB.** Together with about 1 GB of growth per attempt, these are the first inputs to PR 9's peaks: under the 4 GiB placeholder. Memory is read from the XPC service in PR 9, per r9 §2.
+- **Cleanup:** each attempt's socket was gone from its record after it ended. The data root read 7+1 open objects (the new `goproxy` cache) and **0 unaccounted**, and no VM process was left.
+
+### 34.4 Also in #10
+
+The host-condition generalisation (r9 §2). `Entry.HostCondition` replaces the disk-full flag; `markHostCondition` records the first condition; `finish` fails the attempt with `<condition> (<how it ended>)` whatever its exit code; old tables load `disk_full` as `host-disk-full`.
+
+### 34.5 PR 11's remainder
+
+What 11′ does not cover and PR 11 keeps:
+- the PyPI read-path proxy that `zeoconnect` needs (§33.4, with the elders);
+- a second job class's proxy needs, if any;
+- the proxy cache's per-module eviction, where today's budget evicts the whole cache as one object.
+
+**Kit note:** `pomar-gh-hook.sh` in `kit-r9/` is refreshed. Its log line now cuts bytes under `LC_ALL=C`, because `tr` had failed on a multibyte cut (§33.1 unchanged otherwise).
+
+**Next:**
+- **Waiting on Rod:** #9 at `c1d92d27` and runbook 3.
+- **Waiting on the elders:** the `-rod` half (§33.2) and `zeoconnect`'s needs (§33.4).
+- **#10 is held at review.**
+- **PR 9 (`zero-employee`'s `make verify` in a guest, with memory from the XPC service) can start stacked on #10** and needs no approval to start.
