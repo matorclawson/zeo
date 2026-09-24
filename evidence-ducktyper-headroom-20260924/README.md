@@ -39,3 +39,40 @@ That is a template and authoring change, not a solver one, so it is a finding fo
 
 - **Authored placement is used, not the solver's.** The solver can move a speaker to a smaller scale, or to a farther lane, which lowers the head and gives more headroom. This count is therefore the authored-template baseline.
 - **Stacking is the worst case.** Balloons that fit side by side need less height. "Fits tallest only" is the lower bound for that case.
+
+## H1 re-measure: C1's own greedy placement (org#730 Amendment 6 H1)
+
+**Method:**
+- Lines are placed in reading order, as §5.2 describes. Each body has part of it over its speaker's face centre, at the authored placement.
+- Each body goes as high as C1 allows: level with an earlier balloon wholly to its left, otherwise below it. On ties, the lowest bottom wins. So balloons sit side by side wherever they fit.
+- **Region needed** = the lowest outline bottom − the region top, plus the tail gap.
+- **Widths.** Two runs:
+  - (a) the solver's width options, 30/42/55% of W;
+  - (b) the paper's range, the same plus 75% and the full safe width. This is the best case, and the one used below.
+- Scripts: `measure-headroom-greedy*.test.ts`. Per-panel data: `headroom-greedy-*.json`.
+
+**Result, over 24 panels with balloons:**
+
+| Font | Fits (greedy) | Fits its tallest only | No headroom |
+|---|---|---|---|
+| Today's (32–45 px), paper widths | 12 | 4 | 8 |
+| **R1 floor (57 px), paper widths** | **5** | 1 | **18** |
+| R1 floor, solver widths only | 4 | 2 | 18 |
+
+- **Fits at R1:** 975 slide 1, slide 3 (both panels), slide 4 and slide 8.
+- **No multi-speaker panel fits side by side at R1.** Every two- or three-line panel needs its balloons stacked:
+
+  | Panel | Needs | Has |
+  |---|---|---|
+  | 001 slide 1, panel 1 | 426 px | 172 px |
+  | 001 slide 2 | 735 px | 347 px |
+  | 973 slide 2 | 503 px | 266 px |
+  | 974 slide 2 | 503 px | 266 px |
+
+  At 57 px, two lines that must each sit over their own speaker's face don't fit side by side within the safe width. So the greedy placement stacks them, and needs about 2× the headroom the panel has.
+- **The stacked measure was not pessimistic at the floor:** greedy with the paper's widths gives the same 18 panels with no headroom.
+
+**Sizing (H2):**
+- At the floor, **a dialogue panel's region needs ≈ 193–270 px per line.** That is one 57 px line with its outline budget and the tail gap; multi-line balloons need more.
+- **A two-line exchange needs ≈ 430–500 px of region above the heads.** That is about half a 992 px single panel, or all of a 493 px split panel.
+- This supports H2's expectation of **1–2 dialogue panels per slide**, with multi-speaker exchanges needing a full-height panel.
