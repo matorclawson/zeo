@@ -12,7 +12,7 @@ lifecycle: IMPLEMENTATION
 resting: HELD   # #6 (plan PR 6) awaits approval; HELD on approval capacity, R-32c; next PR 8′ needs none
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
-charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"
+charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
 anchors:
   - "elders' review r1 of POMAR-SOW-02: https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5801655368 (posted twice; the duplicate is issuecomment-5801659328)"
   - "elders' review r2 (supersedes r1): https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5802439296 — read 2026-09-23, see §8"
@@ -712,3 +712,17 @@ Ad-hoc signed, virtualization entitlement only, as non-admin. **Host-mode and sh
 **Approval:** **#6 at `8a81d54d`**, filed; R-32c: the elders last counted three streams waiting on Rod, so it is **HELD** on approval capacity.
 
 **Next without approval:** **PR 8′** (base rootfs per image digest plus an APFS clone per attempt). It stacks on #6, because the attempt record path is shared.
+
+
+## 27. Charter rev 3 received (2026-09-24)
+
+**Delivered on #728** as [issuecomment-5807472116](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5807472116). It is kept as posted in `charter-rev3-as-posted.md`, sha256 `1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f`. **Rev 3 replaces rev 2 in full.** It lands through ZEO-LEDGER (R-30, R-32b); until it does, it is cited by that URL and hash. The stream works to it from now on.
+
+**Checked against the built state:**
+- The pins match the frontmatter here, and the P-B history matches §§1–26.
+- The P-B order (6, 8′, A, 7, 9, 10, 11) and its conditions match §25.
+- The P-C prerequisites (the VZ-from-daemon FINDING, the permanent daemon, the reboot on 27 with the daemon, the `flock` identity, the induced `wait` error) match §17 and §22.
+
+**One inconsistency, flagged and not acted on:** §3b says the seat token "is a fine-grained token scoped to `zeroemployeeorg/pomar` (and read on the test-source repos)". A fine-grained token is bound to **one** resource owner. The test sources (`rodriveracom/zero-employee`, `rodriveracom/zeoconnect`) and the records repo (`rodriveracom/org-zeroemployeeorg`) are owned by `rodriveracom`, so a single token cannot cover them. The same section says the seat-token request "is ruled separately", so the stream keeps the live token as it is (scopes `gist, read:org, repo`, §20) until that ruling. It points the elders at the conflict.
+
+**Resting:** `HELD`: #6 (plan PR 6) awaits approval. Next without approval: **PR 8′**.
