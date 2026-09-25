@@ -1,0 +1,77 @@
+#!/bin/bash
+# zeo-gateway setup v1 (ZEO-RT-SOW-44, e1). Run as root on matormini, through the runner on the iMac.
+# Safe to re-run: every step checks what is already there. It creates:
+#   - group zeogw (rodbot and zeo-gateway), for the operator socket e1 will add;
+#   - hidden, non-admin user zeo-gateway, with no password anyone knows;
+#   - one authorized key: the iMac app's own key, with restrict and a forced command;
+#   - /usr/local/libexec/zeo, where e1 installs that command.
+# It then runs SOW-44's readback checks 1-3b as zeo-gateway. It never prints a key or a credential.
+set -euo pipefail
+PUB="${1:-}"
+U=zeo-gateway; G=zeogw; H=/Users/$U
+SERVE=/usr/local/libexec/zeo/zeo-gateway-serve
+say() { printf '== %s\n' "$*"; }
+[ "$(id -u)" = 0 ] || { echo "refused: run through sudo"; exit 1; }
+printf '%s' "$PUB" | grep -qE '^ssh-ed25519 [A-Za-z0-9+/]+={0,3} zeoapp@rodimac$' || { echo "refused: argument is not the app's ed25519 public key (comment zeoapp@rodimac)"; exit 1; }
+
+# 1. The group.
+if dscl . -read /Groups/$G >/dev/null 2>&1; then say "group $G exists"; else
+  dseditgroup -o create -r "Zeo gateway socket" $G
+  say "group $G created"
+fi
+dseditgroup -o checkmember -m rodbot $G >/dev/null 2>&1 || dseditgroup -o edit -a rodbot -t user $G
+
+# 2. The user.
+if dscl . -read /Users/$U >/dev/null 2>&1; then say "user $U exists"; else
+  uid=""
+  for c in $(seq 450 499); do
+    if [ -z "$(dscl . -search /Users UniqueID $c 2>/dev/null)" ]; then uid=$c; break; fi
+  done
+  [ -n "$uid" ] || { echo "stopped: no free UID in 450-499"; exit 1; }
+  sysadminctl -addUser $U -fullName "Zeo Gateway" -UID "$uid" -shell /bin/zsh -home $H -password "$(openssl rand -base64 32)" >/dev/null 2>&1 || true
+  dscl . -read /Users/$U >/dev/null 2>&1 || { echo "stopped: user creation failed"; exit 1; }
+  say "user $U created (uid $uid)"
+fi
+dscl . -create /Users/$U IsHidden 1
+dseditgroup -o checkmember -m $U $G >/dev/null 2>&1 || dseditgroup -o edit -a $U -t user $G
+if dseditgroup -o checkmember -m $U admin >/dev/null 2>&1; then echo "stopped: $U is an admin; that must not be"; exit 1; fi
+[ -d $H ] || createhomedir -c -u $U >/dev/null 2>&1 || true
+[ -d $H ] || { echo "stopped: no home directory $H"; exit 1; }
+chown $U:staff $H
+chmod 700 $H
+
+# 3. The key: one line, replaced on every run, never duplicated.
+install -d -o $U -g staff -m 700 $H/.ssh
+AK=$H/.ssh/authorized_keys
+touch $AK
+TMP=$(mktemp)
+grep -v ' zeoapp@rodimac$' $AK > "$TMP" || true
+printf 'restrict,command="%s" %s\n' "$SERVE" "$PUB" >> "$TMP"
+install -o $U -g staff -m 600 "$TMP" $AK
+rm -f "$TMP"
+say "key installed: restrict, forced command $SERVE ($(grep -c ' zeoapp@rodimac$' $AK) line)"
+
+# 4. Where e1 installs the forced command. Until then the key reaches nothing.
+install -d -o root -g wheel -m 755 /usr/local/libexec/zeo
+[ -e $SERVE ] && say "$SERVE present" || say "$SERVE not installed yet (e1): the key can reach nothing"
+
+# 5. The readback, as zeo-gateway, with a clean environment.
+say "readback as $U: SOW-44 e5 checks 1-3b, plus no sudo (check 4 waits for e1)"
+sudo -u $U -H env -i HOME=$H USER=$U LOGNAME=$U PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin /bin/bash -s <<'RB'
+REPO=rodriveracom/org-zeroemployeeorg
+pass=0; fail=0
+ok() { echo "PASS $1"; pass=$((pass+1)); }
+no() { echo "FAIL $1"; fail=$((fail+1)); }
+echo "   as uid $(id -u) ($(id -un)), HOME=$HOME"
+out=$(gh api user 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -qiE 'auth|login|401|credential'; then ok "1 gh api user fails, not authenticated"; else no "1 gh api user (rc $rc)"; fi
+out=$(gh auth status 2>&1)
+if printf '%s' "$out" | grep -qiE 'not logged in|no accounts'; then ok "2 gh auth status: no account"; else no "2 gh auth status reports an account"; fi
+out=$(GIT_TERMINAL_PROMPT=0 git ls-remote "https://github.com/$REPO.git" 2>&1 >/dev/null); rc=$?
+if [ $rc -ne 0 ]; then ok "3a https ls-remote fails"; else no "3a https ls-remote succeeded"; fi
+out=$(GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new' git ls-remote "git@github.com:$REPO.git" 2>&1 >/dev/null); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -qiE 'Permission denied \(publickey\)|Could not read from remote'; then ok "3b ssh ls-remote fails for lack of a key"; else no "3b ssh ls-remote (rc $rc)"; fi
+if sudo -n true 2>/dev/null; then no "5 zeo-gateway can sudo"; else ok "5 zeo-gateway cannot sudo"; fi
+echo "   readback: $pass passed, $fail failed"
+RB
+say "setup v1 complete"
