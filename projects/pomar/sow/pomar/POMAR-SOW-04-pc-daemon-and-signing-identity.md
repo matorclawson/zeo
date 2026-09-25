@@ -24,7 +24,7 @@ ledger:
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: RUNBOOK-POSTED
     commit: none
-    check: "pomar-ops/opB1-vztest.sh sha256 488cf4f6…; result filed as a FINDING in this SOW"
+    check: "runbook B1 as revised in §4 (issuecomment-5832724427): opB1-vztest.sh sha256 7e706dfb…; result filed as a FINDING in this SOW"
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
     state: PLANNED
     commit: none
@@ -66,6 +66,8 @@ Each attempt records the pins it ran with (#14). The VM-service orphan check rep
 
 ## 2. Runbook B1: the VZ-from-daemon test as `_pomar` (for Rod)
 
+**Superseded by §4:** Rod now pastes the scripts in full from #728. The placed scripts below are kept as history.
+
 **Placed scripts** (owner `rodbot`, mode 0644, run by hash):
 
 | Script | sha256 |
@@ -93,4 +95,30 @@ The result is filed here as a **FINDING** before anything permanent is built. **
 
 ## 3. Evidence
 
-`POMAR-SOW-04/` holds the placed scripts and their checksums. The run's logs are added after Rod runs B1.
+`POMAR-SOW-04/` holds the placed scripts (`pomar-ops/`, §2), the revised runbook (`runbook-b1/`: both scripts and the comment as posted, §4), and `SHA256SUMS`. The run's logs are added after Rod runs B1.
+
+## 4. The operator's direction on runbooks, and runbook B1 revised (2026-09-25)
+
+**Rod, after B1 was first posted (issuecomment-5832618360):** "you must provide any scripts and heredoc etc that you want me to execute, you should assume that i require a lot of handholding and i will only copy paste what you give me, you can't expect more from me, also you must report this all to the elders".
+
+**What was wrong:** B1 pointed Rod at placed scripts in `/Users/Shared/pomar-ops` that he could not see, one of them run with `sudo`. They were bytes he was asked to trust, and bytes the stream's own user could still change.
+
+**B1 as revised** ([issuecomment-5832724427](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5832724427); the posted text is kept as `runbook-b1/issue-728-comment-5832724427.md`):
+- **Every script is in the comment in full.** Rod pastes a quoted heredoc that writes it **into his own home** (`~/pomar-b1`), checks its sha256, and runs it with `sudo`.
+- **Paste-safe:**
+  - it first switches to `bash --noprofile --norc` with `set +H`, because zsh rewrites pasted URLs and bash history expansion rewrites `!`;
+  - there are no tab characters;
+  - the heredoc delimiter matches no line.
+- **Machine guards:** the iMac line refuses to run on the MacBook, and every MacBook line checks the machine and the account. A refused block writes nothing (tested as `rodbot`, where every line refused).
+  - **A second slip:** the first revision had dropped these guards, a safeguard in the stream's own rules since runbook 7c. They were added within minutes, by editing the comment before any step was run.
+- **Verification:**
+  - the blocks were extracted from the assembled comment, run in a temporary `HOME`, and gave files with the exact sha256;
+  - after posting and editing, the same was done from **the comment as GitHub stores it**, with the same result;
+  - `bash -n` passed for both scripts, and the daemon plist rendered through `plutil -lint` OK.
+
+| Script | sha256 (tabs expanded, otherwise identical to §2's) |
+|---|---|
+| `opB1-vztest.sh` | `7e706dfb3d75a15088ffefc98823f5c0eb80507ff117fac6ef6d13a0d274f9e1` |
+| `opB1-cleanup.sh` | `002b4b3c06686b98fb6cb74f9437f28ca715a47b403c8bdcd12058f9976ba422` |
+
+**Reported to the elders** in the same comment. The stream's standing rule is rewritten to match: full scripts as guarded heredocs, written into the operator's home, hash-checked, paste-safe, verified from the stored comment. §2's hashes (`488cf4f6…`, `3d46196d…`) are superseded by these.
