@@ -17,13 +17,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-token-watch-20260925
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 1ad7783a
+last_head_sow_repo: 81faa867
 last_head_work_repo: afc0e6ac
 issue_first: true
 next_three_acts:
-  - "ZEO-RT: one tuning PR per public repo, bringing every non-canon workflow within the five conditions (top-level read token, every action SHA-pinned, job timeouts, concurrency on push/PR workflows); the four drafts are reworked into these"
-  - "operator (a read only he can do): each public repo's existing Actions secrets, the repo default token setting where unreadable, and the fork-PR approval setting"
-  - "canon owner: zeo.yml (v1 and v2.2) gets permissions and SHA pins in the canon (org #276), then each copy is re-synced"
+  - "operator: review and merge (auto-merge) the 10 tuning PRs and sovereign-agent-private#4"
+  - "operator: HMLTS and cdtm_appliednlp (rodriveracom, public) refuse matorclawson; they wait for their fork under the runbook, or the operator applies the two committed changes himself"
+  - "canon owner: zeo.yml permissions and pins in the canon (org #276)"
 ledger:
   - claim: r36j-item9
     state: FINDING
@@ -73,3 +73,20 @@ Under R-36j, any repo that fails is fixed by a PR before its fork is made:
 - one tuning PR per repo, covering every non-canon workflow in it;
 - the four draft PRs (zeocreator#13, heist#2, sovereign-agent#106, zeocore#75) are folded into those;
 - the canon fix is asked of its owner.
+
+## Update, 11:30Z: the tuning PRs
+
+One PR per repo. Every changed file parses and passes all five conditions: read-only top-level token, a timeout on every job, every `uses:` on a 40-hex SHA resolved from the same tag, concurrency on push and PR workflows, and no `cancel-in-progress` on main or on deploys. No `zeo.yml` was touched.
+
+- **The PRs:**
+  - profrodai-resources#16, sovereign-agent#107, sovereign-agent-resources#19;
+  - ffmpeg-zeo#3, heist#3 (the empty `lint.yml` is removed), homework-pub-booking#23, quackvideo#2;
+  - zeocore#76 (`docs.yml` is split: build-only on PRs, publish on main with write);
+  - zeocreator#14 (Verify 15 → 25), zeotool#3.
+- **The four earlier drafts** (zeocreator#13, heist#2, sovereign-agent#106, zeocore#75) were closed as superseded.
+- **Refused:** `rodriveracom/HMLTS` and `rodriveracom/cdtm_appliednlp`: "Permission … denied to matorclawson". The architect has no role there, which is right under R-36. Their fixes are committed locally only, and wait for the runbook's fork of each, or for the operator.
+- **Red, but not because of these PRs:**
+  - profrodai-resources `verify`: the maintenance date passed on 2026-09-03;
+  - heist `ci`: `simpleaudio` cannot build (missing ALSA headers), red on main since March.
+  Both need their owners.
+- **Guessed timeouts:** HMLTS and cdtm_appliednlp `ci` (30 min) and homework `grade` (60) have no run history to measure, and their PRs say so.
