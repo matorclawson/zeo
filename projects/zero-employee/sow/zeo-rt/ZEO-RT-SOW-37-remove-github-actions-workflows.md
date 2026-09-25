@@ -10,8 +10,8 @@ updated: 2026-09-25
 supersedes: aj
 requested_by: "operator 2026-09-25 ~03:00Z: 'then remove the github actions workflow files from all repos, we shouldn't have them anywhere anymore' (after SOW-36 finding A)"
 status: PROGRESS
-done_when: "every repo the operator owns carries no .github/workflows, each removal merged by the operator; the five repos whose tests or checks read workflow files done once the operator allows the change"
-restaufwand: "operator merges of 19 PRs; a permission decision for 5 repos (zeocore, profrodai-resources, sovereign-agent-private, RasaHQ x2); then about 1 h of ZEO-RT work"
+done_when: "every private or internal repo carries no .github/workflows (each removal merged by the operator); every public repo keeps its workflows, tuned to public-runner limits"
+restaufwand: "operator merges of 6 private removal PRs; a permission decision for 2 private repos (sovereign-agent-private, RasaHQ/rasa-community); the public-workflow tuning PRs, about 3 h"
 lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
@@ -19,13 +19,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-no-actions-20260925
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: b5a6abcd
+last_head_sow_repo: d17c25da
 last_head_work_repo: 5c806352
 issue_first: true
 next_three_acts:
-  - "operator: merge the 19 removal PRs; first drop the required checks each PR names (ffmpeg-zeo, homework-pub-booking, org-profrodai, org-ducktyper-ai)"
-  - "operator: allow ZEO-RT to change the tests and checks that read workflow files in the 5 remaining repos (a permission rule, or approving the prompt); the classifier refused it for ZEO-RT's agent"
-  - "ZEO-RT: finish those 5 once allowed"
+  - "operator: merge the 6 private removal PRs (zeonewsroom#9, org-profrodai#136, demo-repository#1, quackresearch#2, ducktyper-assets#5, org-ducktyper-ai#24); drop the required check zeo on org-profrodai and org-ducktyper-ai first"
+  - "ZEO-RT: tune the public repos' workflows to public-runner limits, from the read-only audit"
+  - "elders: R-36a turns Actions off on every golden repo, public gold included; the operator now keeps Actions on public repos"
 ledger:
   - claim: remove-actions-workflows
     state: FINDING
@@ -112,3 +112,19 @@ The operator answered ZEO-RT directly, at about 03:30Z:
   - Per R-31b it is not deployable: the controller logs `check_not_green_on_exact_head`, as designed.
   - It changes nothing in the running binaries: it only removes workflows, tests and doc references.
   - The next deployable merge (#161) carries it.
+
+## Update, 05:40Z: the operator narrows it to private repos
+
+The operator, 2026-09-25:
+
+> github actions for public repos i guess should be fine, see for example https://github.com/orgs/community/discussions/70492. Remember that we are phasing out github actions and ended up with woodpecker because of costs on private repos, but if for public repos we are safe, then we should just make sure we optimize for their limitations and keep them in place … but for private ones, they are going out, at least until pomar becomes quite reliable
+
+- **Why:** standard GitHub-hosted runners are free and unlimited on public repos, Windows and macOS included. Larger runners are billed, and a job may run at most 6 hours.
+- **Closed (9, public):** tldw#1, sovereign-agent#105, sovereign-agent-resources#18, ffmpeg-zeo#2, heist#1, homework-pub-booking#22, quackvideo#1, zeocreator#12, zeotool#2. Each has a comment giving the reason, and the branches are left in place.
+- **Dropped (3 public, no PR):** zeocore, profrodai-resources, RasaHQ/rasa-community-resources. Their test-removal question no longer arises.
+- **Private removals:**
+  - merged: zero-employee#160, org-zeroemployeeorg#739, zeoconnect#18, profrod-site#133;
+  - open for the operator: zeonewsroom#9, org-profrodai#136, demo-repository#1, quackresearch#2, ducktyper-assets#5, org-ducktyper-ai#24;
+  - still blocked on the tool permission: sovereign-agent-private and RasaHQ/rasa-community (internal).
+- **Next:** a read-only audit of the 12 public repos' workflows for billed runners, timeouts, concurrency, pinning, risky triggers and schedules at risk of the 60-day disable. Then small tuning PRs.
+- **For the elders:** R-36a turns Actions off on every golden repo, and names public gold such as `profrodai/sovereign-agent`. The operator now keeps Actions on public repos. The reason R-36a gave (a write collaborator could run workflows with the repo's secrets) matters less on public gold, where the architect has no role. ZEO-RT asks the elders to amend R-36a for public gold.
