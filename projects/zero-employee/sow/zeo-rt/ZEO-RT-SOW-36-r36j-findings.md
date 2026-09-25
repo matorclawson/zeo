@@ -17,7 +17,7 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-rerun-20260924
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 5972c769
+last_head_sow_repo: 19db3ee3
 last_head_work_repo: 3f2197aa
 issue_first: true
 next_three_acts:
@@ -92,3 +92,26 @@ R-36 amendment 2 (`evidence/zeo-rt/ZEO-RT-SOW-36/R-36-amendment-2-as-received.tx
   **If test 4 or 5 fails, ZEO-RT stops and reports before anything is locked.** The elders then re-rule R-36a.
 - **The gold mirror also records who merged each gold PR** (R-36a, R-36k item 7). A merge by anyone but the operator, or by auto-merge he enabled, is a defect that sends the one-sentence notice.
 - **ZEO-RT's stopping of its merge jobs** is recorded as done under R-36f.
+
+## Update, 02:55Z: amendment 2 read in full, and what ZEO-RT owes under it
+
+The operator asked ZEO-RT to read the elders' text in #729 closely. The earlier update covered only the two answers. This is the rest, as it binds ZEO-RT.
+
+**Rules ZEO-RT had not yet recorded:**
+- **Break-glass under the lock** (R-36a). When the check cannot run, the operator may edit the default-branch ruleset for one merge, only for a PR zeoci passed, and restores it at once. The SOW records the edit, the PR and the reason. Once a repo is locked, this replaces SOW-34's break-glass by bypass.
+- **The branch must be up to date** before merge (R-36a). That was already the case on `zero-employee` (ruleset 21196807).
+- **The architect's credential is for sync and batch commands only, and they contain no merge** (R-36a, R-36b). It is never in a pane.
+  - **ZEO-RT's own session is that exposure today.** It acts as `matorclawson` (`gh api user`: `matorclawson`; #159 was opened by it).
+  - Until the master seat and ZEO-RT move to role Apps (rollout step 3), ZEO-RT uses it only to push PR branches, open PRs, read, and post in #729. It never merges, tags, deletes or changes settings, and ZEO-RT asks that its own pane move right after master's.
+- **After every gold merge, gold's `main` comes back into the fork's `main`** as a real merge, never a reset (R-36f). That includes the operator's own and break-glass merges.
+- **The status App posts green only when Woodpecker's API has a passing pipeline for that exact commit on the fork's `main`** (R-36i). It never posts because of a status on the fork. A batch that changes CI configuration says so at the top.
+- **The gold mirror** (R-36k) is copied daily and after every batch merge. It goes into a directory owned by a dedicated local user, outside every sandbox. A second copy goes off matormini; the operator names where. A restore is tested at go-live and quarterly. It records who merged each gold PR (R-36a).
+- **Fork mirrors** (R-36b) are refreshed after every merge into a fork's `main` and at least daily.
+
+**What the ruling leaves to the steward, which ZEO-RT will propose here before building:**
+1. the rollout runbook, one step at a time, each with a check and a revert;
+2. the Apps' names and exact permissions;
+3. the first golden repo to move (low-traffic, not the runtime's own) and the order after it;
+4. how ZEO-LEDGER's integration maps onto merging in the records fork and batching into gold (R-36e).
+
+**What the operator names or decides:** where the gold mirror's second copy lives, the records batch cadence, and GitHub Releases on public repos.
