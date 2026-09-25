@@ -7,7 +7,7 @@ genre: sow
 project: zeoapp
 created: 2026-09-25
 updated: 2026-09-25
-requested_by: "zeoapp#1, operator directive 2026-09-25"
+requested_by: "projects/zeoapp/briefs/ZEOAPP-SOW-01-charter-2026-09-25.md (the elders' charter, filed verbatim as a brief), operator directive 2026-09-25"
 status: FINDING
 lifecycle: RECON
 issue_first: true
@@ -20,15 +20,15 @@ last_host: matormini   # LocalHostName reads Mac-mini; see §1
 last_head_sow_repo: ea167e69
 last_head_work_repo: ce42d6ad
 open_questions:
-  - id: q1-native-gate-host
-    to: operator
-    ask: "CONTRIBUTING.md:5 forbids native builds and tests on the credentialed host; charter §3 item 2 asks for the gate run locally on matormini. Which binds?"
-  - id: q2-artifact-second-copy
-    to: operator
-    ask: "The extraction artifacts not already in a repo live as one copy on the internal disk. Where should a second copy go, if anywhere?"
-  - id: q3-woodpecker-on-gold
-    to: elders
-    ask: "Woodpecker is already linked to rodriveracom/zeoapp (gold) and runs ci/woodpecker/pr/app-static on its PRs. Is that the interim, or is it to be unlinked until ZEO-RT onboards the fork (R-36i)?"
+  - id: zeoapp#2#q1-native-gate-host
+    q: "To the operator: CONTRIBUTING.md:5 forbids native builds and tests on the credentialed host; charter §3 item 2 asks for the gate run locally on matormini. Which binds? (§3)"
+    status: OPEN
+  - id: zeoapp#2#q2-artifact-second-copy
+    q: "To the operator: the extraction artifacts not already in a repo live as one copy on the internal disk. Where should a second copy go, if anywhere? (§4)"
+    status: OPEN
+  - id: zeoapp#2#q3-woodpecker-on-gold
+    q: "To the elders: Woodpecker is already linked to rodriveracom/zeoapp (gold) and runs ci/woodpecker/pr/app-static on its PRs. Is that the interim, or is it to be unlinked until ZEO-RT onboards the fork (R-36i)? (§1 item 6)"
+    status: OPEN
 next_three_acts:
   - "operator: rule q1, and approve and merge zeoapp#3 (AGENTS.md, CLAUDE.md) once ci/woodpecker/pr/app-static is green on ce42d6ad"
   - "steward: review this SOW; on its ruling, ZEOAPP-SOW-03 (the design SOW, charter §4, §5)"
@@ -38,6 +38,7 @@ ledger:
     state: FINDING
     commit: ea167e69
     check: "evidence ZEOAPP-SOW-02/live-state.txt and github-state.txt: rodriveracom/zeoapp is PRIVATE; origin/main 89062b82; one active ruleset (23681818) on ~DEFAULT_BRANCH with deletion, non_fast_forward and pull_request (1 approval, last-push approval, merge only), no bypass actors and no required status check"
+    gate: "read-only recon; retained readback in evidence/zeoapp/ZEOAPP-SOW-02/"
   - claim: z0-gate-static-green-on-main
     state: FINDING
     commit: ea167e69
@@ -47,14 +48,17 @@ ledger:
     state: FINDING
     commit: ea167e69
     check: "evidence naked-checkout.txt: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp on main = origin/main 89062b82, status --ignored empty, no stash, no local commit off origin/main; bundle-heads.txt: 13 of 13 bundle heads IN_MAIN; extraction-artifacts-inventory.txt: 43 files by path, size and sha256, each folder's own SHA256SUMS verifies"
+    gate: "read-only recon; retained readback in evidence/zeoapp/ZEOAPP-SOW-02/"
   - claim: z0-app-still-in-zero-employee
     state: FINDING
     commit: ea167e69
     check: "evidence zero-employee-swift.txt: zero-employee main bc68cbd4 (PR #162, 2026-09-25T11:21:38Z) holds 175 .swift files and 237 files under app/"
+    gate: "read-only recon; retained readback in evidence/zeoapp/ZEOAPP-SOW-02/"
   - claim: z0-app-map
     state: FINDING
     commit: ea167e69
     check: "evidence app-map-reads.txt, and the file:line citations in §5, each read at 89062b82"
+    gate: "read-only recon; retained readback in evidence/zeoapp/ZEOAPP-SOW-02/"
   - claim: z0-zeo-entry-pr-opened
     state: PENDING
     commit: zeoapp@ce42d6ad
@@ -73,7 +77,7 @@ The launch note (`CLAUDE.local.md`, not committed) named three inbox files with 
 
 | File | sha256 | Filed at |
 |---|---|---|
-| charter | `a41bee46…2c40927` | `projects/zeoapp/sow/zeoapp/ZEOAPP-SOW-01-charter-2026-09-25.md` |
+| charter | `a41bee46…2c40927` | `projects/zeoapp/briefs/ZEOAPP-SOW-01-charter-2026-09-25.md` |
 | boot prompt | `0bcf69f1…47f3420` | `projects/zeoapp/briefs/zeoapp-boot-prompt-v1-2026-09-25.md` |
 | R-36 amendment 3 | `2bed3edb…a965487` | `projects/zeoapp/briefs/RULING-NNN-golden-repos-R36-amendment-3-2026-09-25.md` |
 
@@ -214,7 +218,11 @@ The naked session's 2026-09-19 plan (a Linux worker enrolled for zeoapp, DuckTyp
 - **One combined read was declined** by the permission layer. It included `gh auth status`. I split it and dropped that command. No credential was read.
 - **Copying the artifacts was declined** (§4). I didn't retry it by another route.
 - **My first check of whether the inbox files were already on `main` was malformed** (a `head -0` in a pipeline). I redid it cleanly before relying on it.
-- **I have no `sow-lint` or Go validator on this host** (boot prompt §2), so this SOW has no `incarnation:`. I checked it against the sow-authoring skill's checklist by hand: frontmatter, `n:` matching the filename, `requested_by:` set, every FINDING with a commit and a check, and a resting status.
+- **The records repo's pre-push Go governance gate caught two of my mistakes**, and my first push was refused:
+  - I had filed the verbatim charter at `sow/zeoapp/ZEOAPP-SOW-01-…`, where it is graded as a schema-era SOW and fails `project-missing` and `requested_by-missing`. A verbatim file can't gain fields without changing its hash, so a follow-up commit moves it to `briefs/`, the home R-33 gives verbatim briefs. Its sha256 is unchanged (`a41bee46…`). The chain's own SOWs start at 02, as the boot prompt §3 says.
+  - My `open_questions:` entries lacked `status: OPEN`.
+
+  Both were fixed in new commits before anything left this machine. Nothing was amended. The gate now passes on this range. This SOW has no `incarnation:`, because there is no `sow-lint` on this host (boot prompt §2).
 
 ## 9. Resume pointer
 
