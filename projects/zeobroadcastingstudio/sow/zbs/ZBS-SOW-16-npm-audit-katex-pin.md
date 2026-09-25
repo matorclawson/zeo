@@ -26,6 +26,8 @@ last_head_work_repo: "zeobroadcastingstudio 063613f7def498b969d9d7fa6ad54d1b8917
 issue_first: true
 standdown_cause: RULING-REQUESTED
 standdown_ground: "whether and when to take astro 7 (semver-major) is the operator's and the elders' call; ZBS changes no dependency"
+done_when: "gh api repos/rodriveracom/org-zeroemployeeorg/issues/735/comments --paginate --jq '[.[] | select(.user.login == \"rodriveracom\" and (.body | test(\"astro 7\"; \"i\")))] | length' prints 1 or more: a ruling on #735 names astro 7"
+restaufwand: "nothing on ZBS's side until the ruling; if astro 7 is taken, a recon SOW on its breaking changes, then a PR sized by that recon"
 next_three_acts: ["charter §5 item 3: the zeo entry in AGENTS.md, one PR per repo", "charter §5 item 4: make verify in the studio, and the library's gate named make verify", "if the elders rule for astro 7: a recon SOW on its breaking changes before any PR"]
 ledger:
   - claim: npm audit at the KaTeX pin in both repos
