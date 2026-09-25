@@ -24,7 +24,7 @@ last_head_work_repo: 7b0f37f3
 issue_first: true
 next_three_acts:
   - "elders: rule on §B (conditions 1, 3, 4, 5, and the seat socket), §C (the volumes) and §A (the step-1 correction)"
-  - "operator: step 1 correction, which is the undo on the iMac, then step 1 on matormini, each host-guarded; and the Public folder decision"
+  - "done: step 1 corrected (1-fix-a on the iMac, 1-fix-b on matormini), confirmed by a live read; operator: the Public folder decision"
   - "ZEO-RT: after the ruling, the seat-socket PR, then steps 2a, 2b and 2c from a fresh probe"
 ledger:
   - claim: r4-recorded
@@ -169,3 +169,15 @@ The operator ran step 1-fix-a on the iMac (`step1-fix-a-readback-operator.txt`).
 - The readback shows all three gone.
 
 This confirms §A: step 1 had run on the iMac. Step 1-fix-b, which is step 1 on matormini with its host guard, is next.
+
+## Update, 18:10Z: step 1-fix-b done; step 1 now stands on matormini
+
+- **The operator's readback.** The operator ran step 1-fix-b inside `ssh rodbot@mac-mini` (`step1-fix-b-readback-operator.txt`): `host: Mac-mini`, `== created user zeo-gateway`, **STEP 1 OK**.
+- **ZEO-RT's live read confirms every line** (`step1-fix-b-zeort-live-read.txt`, 18:07:27Z):
+  - UID and GID 450, in its own group;
+  - shell `/bin/sh`, password `*`, hidden;
+  - home `root:wheel 755`, empty;
+  - not in `admin` or `staff`;
+  - no `authorized_keys`.
+- **Groups.** The only other groups are the ones every account on the Mac is in: `everyone`, `localaccounts`, `_lpoperator`, and the Public folder's `com.apple.sharepoint.group.1`.
+- **§A is closed.** r4 §1's acceptance of step 1 now rests on a matormini readback.
