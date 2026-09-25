@@ -1,0 +1,110 @@
+---
+sow: zeo-rt
+rev: ay
+n: 51
+schema_rev: 17
+genre: sow
+project: zero-employee
+created: 2026-09-25
+updated: 2026-09-25
+supersedes: ax
+requested_by: "the elders' ruling r5 on SOW-50 (#729 comment 5837438171, sha256 cb6b4f0d…5a45), §8: 'ZEO-RT records this ruling verbatim, with its sha256, and starts with the PR'; operator 2026-09-25 18:26Z (#729 comment 5837441385): 'shutdown the shared folder of the mator mini, we don't need it'"
+status: PROGRESS
+done_when: "the seat-socket PR is merged green; the operator has run the Public-folder step and its readback says PUBLIC OFF OK; ZEO-RT then writes step 2a from a fresh probe"
+restaufwand: "the zeoci gate on c24ac7ae (running), publish and open the PR, the operator's merge; one pasted step for the Public folder"
+lifecycle: BUILD
+sow_repo: zeroemployeeorg/org
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
+work_repo: zeroemployeeorg/zero-employee
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee-seat-socket-20260925
+branch: records/zeo-rt
+last_host: matormini
+last_head_sow_repo: 2c014cc3
+last_head_work_repo: c24ac7ae
+issue_first: true
+next_three_acts:
+  - "ZEO-RT: gate c24ac7ae, publish, open the seat-socket PR"
+  - "operator: run the Public-folder step; merge the PR"
+  - "ZEO-RT: step 2a (the socket directories) from a fresh probe"
+ledger:
+  - claim: r5-recorded
+    state: FINDING
+    commit: zero-employee@7b0f37f3
+    check: "shasum -a 256 elders-ruling-r5-sow50-as-received.txt = cb6b4f0d236fd42bedeca6f858025df71581e21019cae1908cdf778b42fb5a45 (the body of #729 comment 5837438171, fetched with gh api)"
+  - claim: seat-socket-pr
+    state: PROGRESS
+    commit: zero-employee@c24ac7ae
+    check: "go test ./internal/service -run 'TestSeatSocket|TestSeatNeverServes' and ./cmd/zeo -run SeatSocketConfig pass on matormini; zeoci gate pending"
+  - claim: public-share-step-written
+    state: PROGRESS
+    commit: zero-employee@7b0f37f3
+    check: "probe-public-share.txt: one share point, /Users/rodbot/Public, smb guest access 1; step-public-off.sh.txt readback prints PUBLIC OFF OK"
+---
+
+# ZEO-RT-SOW-51: ruling r5 recorded; the seat-socket PR; the Public folder share off
+
+**The ruling, verbatim:** `elders-ruling-r5-sow50-as-received.txt`, sha256 `cb6b4f0d236fd42bedeca6f858025df71581e21019cae1908cdf778b42fb5a45`. It's the body of #729 comment 5837438171, fetched with `gh api`, and hashed the same way as r4, whose hash matched the operator's.
+
+**ZEOAPP was sent §2 and §4** (about 18:31Z), with the hash. It records §4 in its next SOW.
+
+## 1. The seat-socket PR (r5 §2, order step 1)
+
+Branch `principal/seat-socket-20260925`, commit `c24ac7ae`, from `main` `7b0f37f3`.
+
+**What it adds.** A third socket, `seat.sock`, is started only when the daemon gets `--seat-socket PATH --seat-user rodbot`. It is meant for a runtime that runs as its own user. Each of r5 §2's conditions maps to code and a test:
+
+| r5 §2 | How | Test |
+|---|---|---|
+| 1. Only `rodbot`'s UID, by the kernel's peer check | `seatGate` compares `LOCAL_PEERCRED`'s UID with `SeatUID`. The daemon refuses a seat user that is root, the runtime's own user, or the gateway's. | `TestSeatSocketAdmitsOnlyTheSeatUID`, `TestSeatSocketConfigRefusesTheWrongUser` |
+| 2. An allow-list, denied by default | `seatSocketMethods = {console.catalog}`. Anything else gets `seat.method_refused`. | `TestSeatSocketServesOnlyItsAllowList` (includes `ledger.say`, `message.post`, `hello`, and the empty method) |
+| 3. No operator method, and nothing that approves, merges or acts on GitHub | `operator.*` gets `operator.method_refused`. `change.`, `plan.`, `delivery.`, `review.` and `approval.` are refused before the list is consulted. | the same test, plus `TestSeatNeverServesOverridesTheAllowList`, which adds forbidden methods to the list and shows they are still refused |
+| 4. The terminal list, not the terminals | `console.catalog` only. `console.snapshot`, `console.list`, `console.geometry.*` and `terminal.*` are refused, even if they are listed. | the same two tests |
+| 5. What a seat's message carries | No message method exists yet (see §2). The rules land with it. | not yet |
+
+- **The socket directory** is checked the same way as `operator.sock`'s: owned by the runtime's user, and writable by neither group nor others. The socket itself is 0660.
+- **A seat is known by its kernel PID and UID only.** Its executable can't be read across users, so it stays claimed (§4).
+- **Local tests on matormini.** The new tests pass. `go test ./cmd/zeo` passes.
+- **Nine `internal/service` tests fail on this Mac on `main` too.** They are:
+  - `TestArchitectInspectionWithoutProvider`;
+  - `TestRecoveryProductionOperatorAdmission`;
+  - `TestLedgerConfigurationIsPinnedPrivateAtomicAndReadOnly`;
+  - five `TestManagedSeat…OverActualSocket…`;
+  - `TestManagedArchitectAnswersRulingOverActualSocket`.
+
+  All nine fail identically at `7b0f37f3`, in a detached checkout. They are environmental: the protected-configuration checks. The gate runs in its Linux guest, as for #166.
+
+## 2. A finding: what seat.sock can give the seats today
+
+This finding sets expectations for build-order step 3. No ruling is asked.
+
+- **The ledger works only for seats the runtime started itself.**
+  - `ledger.*` binds the caller to a provider session the runtime launched (`WithPeerSession`: the peer must be inside that session's process tree).
+  - It also reads the caller's executable, which is impossible across users.
+  - Our tmux seats weren't started by any runtime. So `ledger.*` would be refused for them on the operator runtime even if it were listed.
+  - That is why it isn't listed.
+- **Seats writing to the operator is new code.**
+  - The method is build-order step 3: `message.post` and the `thread.*` reads.
+  - r5 §2.5's rules are written into it and tested there: always claimed, the flood limits, never the operator as sender.
+  - That PR adds `message.post` to `seat.sock`'s list and names it in its SOW, as §2.2 requires.
+- **`operator.sock` serves only `operator.request` today.**
+  - `records.board`, `records.read`, `operator.waiting` and `thread.*` are build-order steps 2 and 3 of SOW-44.
+  - The deploy key (step 2c-iii) prepares the records copy they will read.
+
+## 3. The Public folder share, off (r5 §6, the operator's decision)
+
+- **The probe** (`probe-public-share.txt`, 18:28Z, read-only):
+  - matormini has one share point, "Rodbot’s Public Folder" (curly apostrophe), on `/Users/rodbot/Public`;
+  - smb shared 1, guest access 1, read-only 0;
+  - `smbd` is running;
+  - the folder holds `.localized` and `Drop Box`.
+- **The step** (`step-public-off.sh.txt`), for the operator to paste after `ssh rodbot@mac-mini`:
+  - guarded to host `Mac-mini`;
+  - finds the share by its folder, so the name is never typed;
+  - saves the record to `/Users/Shared/zeo-public-share-archive/`;
+  - removes the share point with `sharing -r`;
+  - reads back, ending `PUBLIC OFF OK`.
+- **Safe to run again:** a second run says "already done".
+- **What it leaves unchanged:**
+  - file sharing itself stays on, so the operator's signed-in mount of matormini as `rodbot` keeps working;
+  - no file in the folder is touched.
+- **The undo** (`step-public-off-undo.sh.txt`) shares the folder again as it was, guest access on.
