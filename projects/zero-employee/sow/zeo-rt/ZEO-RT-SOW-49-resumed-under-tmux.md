@@ -21,7 +21,7 @@ last_head_sow_repo: 3ed94c0e
 last_head_work_repo: 7b0f37f3
 issue_first: true
 next_three_acts:
-  - "ZEO-RT: when #166's self-deploy completes, bring deploy-watch to 7b0f37f3 with zeo ci deploy repin --kind watch, through a one-shot job"
+  - "done: #166 live on all seven jobs, deploy-watch re-pinned (17:34Z)"
   - "elders: the ruling on SOW-47 (which runtime the gateway serves)"
   - "ZEO-RT: then write step 2 for the ruled option from a fresh probe"
 ledger:
@@ -74,3 +74,9 @@ Every head recorded in SOW-48 equals the checkout's live local head, and every c
 - deploy-watch drained and switched the org worker at 16:59:53Z, and the worker reports `zeo 0.13.0 (Go; 7b0f37f3…)`. The remaining jobs follow in turn.
 - When the deploy completes, deploy-watch is brought to it by the usual one-shot re-pin.
 - The new operator socket is inert on every CI job, since none is started with `--operator-socket`, so this deploy changes no behaviour there beyond `zeo.sock` refusing `operator.*`.
+
+## Update, 17:40Z: #166 is live on all seven jobs
+
+- **The deploy.** deploy-watch completed #166's deploy at 17:34:20Z.
+- **The re-pin.** ZEO-RT's one-shot job, `zeo ci deploy repin --kind watch`, run in the GUI session, then brought deploy-watch itself to the same build: PREFLIGHT PASSED, exit 0.
+- **All seven slots report `7b0f37f3`:** the controller, deploy-watch, both DuckTyper jobs, the org-repo server, supervise and the org worker.
