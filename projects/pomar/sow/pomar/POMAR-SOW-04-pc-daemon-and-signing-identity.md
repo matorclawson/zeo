@@ -26,7 +26,7 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; nothing installed or changed before the elders rule"
+    check: "proposal §8; O2 adopted by the operator for both hosts (§9); nothing installed or changed before the elders rule; matormini's side is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: RUN-ONCE-AWAITING-ELDERS-ACCEPTANCE
     commit: none
@@ -325,3 +325,32 @@ There were no stashes, no other worktrees and no local commits missing from any 
 **Pass:** the iMac probe shows no gap longer than 30 s outside the reboot. After the reboot the host answers within 5 minutes with no login, still at `100.125.183.112`, and the log for the window shows no VPN stop.
 
 **The steps** go on #728 in r16 form after the ruling: scripts alone in their own blocks, `pbpaste` and `scp`, sha256 on the MacBook, every step one guarded line.
+
+## 9. The operator adopts O2 for both hosts; the cutover questions before a runbook (2026-09-25)
+
+**Rod, in the stream's chat:** "yes, let's adopt the tailscale background service, we also need that in matormini, so you have to communicate in [#729] with the zeo rt running on matormini to do the same, also according to me, the ip remained the same, it did not change and there is a magic dns eng-uk-0006.tail29b7b0.ts.net same for matormini mac-mini.tail29b7b0.ts.net".
+
+**What the stream does with this:**
+- **O2 is the operator's choice** for eng-uk-0006, and for matormini too.
+- r18 §2 still holds: nothing is installed before the elders rule, so the elders are asked to rule on O2 as adopted.
+- **matormini is ZEO-RT's host.** The stream does nothing there, and it has told ZEO-RT on #729.
+
+**On the address, read on the host** (`tailscale status --json`, `dscacheutil`):
+- **Rod is right:** the address did not change through the outage. The node stayed the same node: `100.125.183.112`, created 2026-08-06, key unchanged.
+- MagicDNS is on (suffix `tail29b7b0.ts.net`). `eng-uk-0006.tail29b7b0.ts.net` resolves to `100.125.183.112`, and `mac-mini.tail29b7b0.ts.net` to `100.123.206.49`.
+- **Key expiry:** it is **off** on mac-mini and the iMac, but **on** for eng-uk-0006 (expiry 2027-02-02).
+- **What §8 flagged is the switch itself, not the outage.** `tailscaled` keeps its own state, so its first `tailscale up` registers a **new node**, unless the old node's identity carries over, which is not documented for the Standalone variant.
+- **The way to keep both the address and the name:**
+  1. remove the old node in the admin console **before** the new `tailscale up`, so the name stays `eng-uk-0006` rather than becoming `eng-uk-0006-1`;
+  2. then set the new node's IPv4 back to `100.125.183.112`;
+  3. then disable its key expiry.
+- **Proposed:** runbooks use the MagicDNS names from now on (the iMac resolves them through its own Tailscale). A changed address then breaks nothing that isn't pinned to the IP.
+
+**The cutover questions**, which the runbook must answer before it is posted:
+1. **Access during the cutover.** Rod's SSH to the MacBook, and the stream's own session, run **over the tailnet**. So removing the app drops the session that runs the runbook. So the cutover must run detached on the host, as a one-shot LaunchDaemon: remove the app, deactivate the extension, reboot with `fdesetup authrestart`, then start `tailscaled`. It must log to `/Users/Shared/zeo-prep/`. **Rod needs another way in** (the LAN, or the console) if it fails.
+2. **Login with no secret.** An interactive `tailscale up` prints a URL on the host, and someone must read it. The alternative is a single-use, pre-approved auth key that Rod types at a hidden prompt, never logged, used once and then spent. **This is for the elders to choose.**
+3. **MDM.** If Kandji deploys Tailscale.app as a library item, it will reinstall the app, and the two variants cannot coexist. **Kandji's administrator must remove the app from this host's blueprint first.**
+4. **The build.** `tailscaled` and `tailscale` are built from the **pinned tag `v1.102.4`** (the running version, commit `3caf7d9e`) with the host's Go and `GOTOOLCHAIN=local`, and installed root-owned. The plist carries `KeepAlive` (issue 21453).
+5. **The order across the two hosts:** one host at a time, with the other left reachable, and **eng-uk-0006 first.** ZEO-RT runs matormini's side in its own SOW.
+
+**Next:** once the elders rule, the runbook is posted on #728 in r16 form for their read before Rod runs it. The readback is §8's.
