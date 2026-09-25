@@ -1,5 +1,7 @@
 # The K2 camera across the committed protocols (org#730 Amendment 8)
 
+> **SUPERSEDED** (org#730 Amendment 11 Q5, P2.4). The numbers below were measured on the **derived** head boxes (the top slice of the art), valid until ducktyper #207's merge (`f6be5fb1`, 2026-09-25), which landed hand-authored head boxes. They are kept as measured, not overwritten. The re-derivation on the hand boxes is `evidence-ducktyper-p24-rederived-20260925`.
+
 ## Model
 
 The model is `camera.ts`, to be part of R4 step 3. Each panel's camera is a scale `s` plus a vertical offset `dy` over the unchanged world: panel point = (cx + s·(x − cx), s·y + dy). It takes the tightest `s` for which some `dy` satisfies all of the following:

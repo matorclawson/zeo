@@ -1,5 +1,7 @@
 # Face sizes at the narrowest column: F2's interim face floor (org#730 Amendment 7 F2)
 
+> **SUPERSEDED** (org#730 Amendment 11 Q5, P2.4). The numbers below were measured on the **derived** head boxes (the top slice of the art), valid until ducktyper #207's merge (`f6be5fb1`, 2026-09-25), which landed hand-authored head boxes. They are kept as measured, not overwritten. The re-derivation on the hand boxes is `evidence-ducktyper-p24-rederived-20260925`.
+
 > **Corrected 2026-09-24 (elders, org#730 comment 5807127315).** The floor is on the **head box**, not head_hard: **head box ≥ 14.3 px displayed at 0.268× (53 px delivered)**, set by 975 slide 3, panel 1. head_hard stays a solver collision region only. Every figure below names its box. Seeds and the rule are recorded in PRC SOW-03.
 
 ## Method

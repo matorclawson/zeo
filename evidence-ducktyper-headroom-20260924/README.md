@@ -1,5 +1,7 @@
 # Balloon-region headroom across the committed protocols (org#730 Amendment 5 D3)
 
+> **SUPERSEDED** (org#730 Amendment 11 Q5, P2.4). The numbers below were measured on the **derived** head boxes (the top slice of the art), valid until ducktyper #207's merge (`f6be5fb1`, 2026-09-25), which landed hand-authored head boxes. They are kept as measured, not overwritten. The re-derivation on the hand boxes is `evidence-ducktyper-p24-rederived-20260925`.
+
 **The question (D3):** Comic Chat puts every balloon in a region above the tallest head. How many of our authored panels leave room for that region at the R1 type floor?
 
 ## Method
