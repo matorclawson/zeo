@@ -1,6 +1,6 @@
 # The fallback ends: rung-4 panels go back to the planner (org#730 Amendment 13 T2)
 
-Branch `codex/comic-rung4-to-planner` at `b6672f91`, stacked on ducktyper#210 (`43105294`).
+Branch `codex/comic-rung4-to-planner`: run at `b6672f91` (stacked on #210 `43105294`), then rebased onto main `6624582e` after #208–#210 merged, as `e27485ed` (same three commits; `dt verify` passes there).
 
 ## What changed
 
