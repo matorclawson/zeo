@@ -1,0 +1,25 @@
+# $ cd /Volumes/AIPEMedia1/code/zeroemployeeorg/zeobroacastingstudio-zbs && grep -n '^export' src/visuals/worksheet.ts && grep -n "type: z.literal('activation')\|weights: z" src/visuals/schema.ts
+# at 2026-09-24T15:49:03Z on Mac-mini
+
+14:export class Q {
+44:export type Num = number | Q;
+45:export type Grid = Num[][];
+51:export type Block = { id: string; label: string; rows: number; cols: number; rowLabels?: string[]; colLabels?: string[] };
+52:export type Tone = 'new' | 'zeroed' | 'selected' | 'negative' | 'muted';
+53:export type Step = {
+62:export type Part = { blocks: Block[]; steps: Step[]; result: Q[][] };
+63:export type Text = Partial<Pick<Step, 'title' | 'caption' | 'say'>>;
+64:export type Format = { places?: number };
+89:export function linear(o: { W: Grid; X: Grid; b?: Num[]; ids?: Ids<'W' | 'X' | 'b' | 'Z'>; labels?: Labels<'W' | 'X' | 'b' | 'Z'>;
+120:export const matmul = (o: { A: Grid; B: Grid; ids?: Ids<'A' | 'B' | 'C'>; labels?: Labels<'A' | 'B' | 'C'>; format?: Format; text?: [Text?, Text?, Text?] }) =>
+125:export function relu(o: { Z: Grid; ids?: Ids<'Z' | 'R'>; labels?: Labels<'Z' | 'R'>; format?: Format; text?: Text; leak?: Num }): Part {
+139:export function pool(o: { H: Grid; mode: 'mean' | 'weighted' | 'max'; weights?: Num[]; ids?: Ids<'H' | 'P'>; labels?: Labels<'H' | 'P'>;
+173:export function dot(o: { a: Num[]; b: Num[]; ids?: Ids<'a' | 'b' | 's'>; labels?: Labels<'a' | 'b' | 's'>; format?: Format; text?: Text }): Part {
+186:export function normalize(o: { v: Num[]; ids?: Ids<'v' | 'sq' | 'u'>; places?: number; text?: [Text?, Text?] }): Part {
+201:export function softmax(o: { z: Num[]; ids?: Ids<'z' | 'e' | 'p'>; labels?: string[]; places?: number; text?: [Text?, Text?] }): Part {
+216:export type Activation = 'relu' | 'leaky-relu' | 'sigmoid' | 'tanh';
+217:export const activate = (fn: Activation, x: number, slope = 0.1) =>
+220:export function activation(o: { fn: Activation; inputs: { id: string; label?: string; x: number }[]; slope?: number; domain?: [number, number]; source: string; places?: number; text?: [Text?, Text?, Text?] }) {
+240:export function compose(source: string, ...parts: Part[]) {
+65:    weights: z.array(z.object({ block: id, axis: z.enum(['cols', 'rows']), values: z.array(z.string().min(1).max(6)).min(1).max(24),
+89:const activation = z.object({ ...base, type: z.literal('activation'), fn: activationFunction,
