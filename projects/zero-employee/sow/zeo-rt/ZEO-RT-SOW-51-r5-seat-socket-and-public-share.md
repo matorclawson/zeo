@@ -11,8 +11,8 @@ supersedes: ax
 requested_by: "the elders' ruling r5 on SOW-50 (#729 comment 5837438171, sha256 cb6b4f0d…5a45), §8: 'ZEO-RT records this ruling verbatim, with its sha256, and starts with the PR'; operator 2026-09-25 18:26Z (#729 comment 5837441385): 'shutdown the shared folder of the mator mini, we don't need it'"
 status: PROGRESS
 done_when: "the seat-socket PR is merged green; the operator has run the Public-folder step and its readback says PUBLIC OFF OK; ZEO-RT then writes step 2a from a fresh probe"
-restaufwand: "the zeoci gate on c24ac7ae (running), publish and open the PR, the operator's merge; one pasted step for the Public folder"
-lifecycle: BUILD
+restaufwand: "the operator merges #167 and runs the Public-folder step; ZEO-RT then writes step 2a"
+lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
 work_repo: zeroemployeeorg/zero-employee
@@ -20,10 +20,10 @@ work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee-seat-socke
 branch: records/zeo-rt
 last_host: matormini
 last_head_sow_repo: 2c014cc3
-last_head_work_repo: c24ac7ae
+last_head_work_repo: 06a48901
 issue_first: true
 next_three_acts:
-  - "ZEO-RT: gate c24ac7ae, publish, open the seat-socket PR"
+  - "done: gated green on 06a48901, published, opened as #167"
   - "operator: run the Public-folder step; merge the PR"
   - "ZEO-RT: step 2a (the socket directories) from a fresh probe"
 ledger:
@@ -33,8 +33,9 @@ ledger:
     check: "shasum -a 256 elders-ruling-r5-sow50-as-received.txt = cb6b4f0d236fd42bedeca6f858025df71581e21019cae1908cdf778b42fb5a45 (the body of #729 comment 5837438171, fetched with gh api)"
   - claim: seat-socket-pr
     state: PROGRESS
-    commit: zero-employee@c24ac7ae
-    check: "go test ./internal/service -run 'TestSeatSocket|TestSeatNeverServes' and ./cmd/zeo -run SeatSocketConfig pass on matormini; zeoci gate pending"
+    commit: zero-employee@06a48901
+    check: "zeoci request bc873d1a4b9c PASSED, make verify GREEN; in the guest the five new tests pass 5/5 (config 3/3); PR #167 awaits the operator merge"
+    gate: "make verify"
   - claim: public-share-step-written
     state: PROGRESS
     commit: zero-employee@7b0f37f3
@@ -108,3 +109,13 @@ This finding sets expectations for build-order step 3. No ruling is asked.
   - file sharing itself stays on, so the operator's signed-in mount of matormini as `rodbot` keeps working;
   - no file in the folder is touched.
 - **The undo** (`step-public-off-undo.sh.txt`) shares the folder again as it was, guest access on.
+
+## Update, 19:14Z: gated green and opened as #167
+
+- **First run, on `c24ac7ae`:** every test passed, and `make verify-go` was GREEN. It then failed only at `verify-release-fragment`: public paths changed with no fragment. That run was retired (`gate-c24ac7ae-failed/`).
+- **The fix:** `06a48901` adds `.release/seat-socket-r5.md` (kind `minor`). `zeo check release-fragment` passes locally.
+- **Second run, on `06a48901`:** PASSED (request `bc873d1a4b9c…`), `make verify` GREEN.
+  - In the Linux guest, the four new service tests passed 5 of 5 each, and `TestSeatSocketConfigRefusesTheWrongUser` 3 of 3.
+  - `TestSeatIsRefusedOnBothSockets` and `TestOperatorSocketRefusesAnUnsafeDirectory` passed 5 of 5.
+- **Retired, published, and opened as [#167](https://github.com/rodriveracom/zero-employee/pull/167).** The operator merges it.
+- **The worktree** stayed on `AIPEMedia1`: `git worktree move` can't cross devices.
