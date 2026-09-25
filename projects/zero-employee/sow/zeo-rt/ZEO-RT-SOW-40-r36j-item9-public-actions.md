@@ -99,3 +99,10 @@ One PR per repo. Every changed file parses and passes all five conditions: read-
 - **org-profrodai#136:** approved, but blocked by its required check `zeo`, which the removed workflow posted. It needs the operator to remove that check from the repo's ruleset.
 - **The 10 public tuning PRs:** three are clean (quackvideo#2, zeocreator#14, zeotool#3). The rest wait on the operator's approval.
   - profrodai-resources#16 and heist#3 show red for reasons that predate them: the maintenance date, and the ALSA build.
+
+## Update, 12:20Z: the operator's admin-only reads
+
+The operator asked for one read-only command, run with his own login (#729). It is `/Volumes/ZeoWork/tmp/zeo-rt/item9/admin-reads.sh` (sha256 `79feb37c…`, copied to evidence as `admin-reads.sh.txt`).
+- **It covers the 10 in-scope public repos with workflows.** HMLTS and cdtm_appliednlp are out of scope.
+- **It uses GET requests only.** It prints which account it runs as, and refuses to run as `matorclawson`.
+- **Dry run as matorclawson:** refused, as designed. Before the guard was added, the same read as matorclawson got `profrodai-resources` (token read, secret `PROFROD_SITE_READ_TOKEN`, fork approval `first_time_contributors`) and `zeocore` (read, no secrets, `first_time_contributors`). The other repos refused.
