@@ -160,3 +160,12 @@ Both are acts r3 and r4 have already ruled (order of acts 1, and its undo). The 
 - **zeoapp** `3eb9848` (branch `zeoapp/threads-2026-09-25`) shows every seat's name with "(claimed)".
 - **Its rule:** `senderProven` holds only when `from.seat == "operator"` **and** `seat_claimed == false`, or for the operator's own local reply. A missing field reads as a claim.
 - **The contract, as ZEO-RT will build it:** the runtime sets `seat_claimed: false` only on messages that arrive on `operator.sock`. Every seat message carries `seat_claimed: true`, and the field is never omitted.
+
+## Update, 18:15Z: step 1-fix-a done; the iMac is clean
+
+The operator ran step 1-fix-a on the iMac (`step1-fix-a-readback-operator.txt`).
+- The host was `rodimac`.
+- It removed user `zeo-gateway` and group `zeo-gateway` (GID 450, RealName "zeo-gateway (primary group only)", the name step 1 sets), and the empty home.
+- The readback shows all three gone.
+
+This confirms §A: step 1 had run on the iMac. Step 1-fix-b, which is step 1 on matormini with its host guard, is next.
