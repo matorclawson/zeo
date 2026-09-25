@@ -1,0 +1,30 @@
+From 38b58427a8447fdc65d4f2deb4ccd78576fac0f9 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Wed, 23 Sep 2026 20:42:37 +0100
+Subject: [PATCH] State when Z035's timeline warning must become an error
+
+Anchors are loaded only for a character's base variant today; the held
+animated path uses timeline poses for art, not anchors (org#730
+Amendment 2, #191 question).
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ docs/CONTENT_LINT.md | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/docs/CONTENT_LINT.md b/docs/CONTENT_LINT.md
+index eeceec2e..b3f690f5 100644
+--- a/docs/CONTENT_LINT.md
++++ b/docs/CONTENT_LINT.md
+@@ -68,7 +68,7 @@ Matches [`COMPILER_ERRORS.md`](./COMPILER_ERRORS.md) §2: level, stable code, lo
+ | `Z032` | Legacy-protocol `slides[].panels[].characters[].variant` (or `.variantTimeline[].variant`) is not in the referenced character's real registry (`LegacyCharacterRefSchema`/`VariantCueSchema` — bare strings, same gap as `Z030` one directory over) |
+ | `Z033` | A referenced prop id is not in the closed prop catalog (`PROP_IDS`, `packages/assets/src/props/PropTypes.ts`) — no collection-layer schema field authors a prop id directly today (props are placed procedurally by `sceneEngine.ts`), so this check has no wired caller yet; it exists so the gate is ready the moment one is added, per the corpus sweep's own finding that `PropsRegistry.ts` had **no closed id catalog at all** before this session (a loose `Record<string, PropAssetEntry>`, unlike every character registry) |
+ | `Z034` | `coverPoses` (a top-level frontmatter field shared by BOTH legacy protocols and moments-format episodes/protocols — `content-collections.ts` `BaseProtocolFields.coverPoses`, `z.record(z.string(), z.string())`) maps a character id to an off-catalog pose name |
+-| `Z035` | A legacy-protocol character pose that **is** registered but has **no anchor file** at `content/definitions/characters/<id>/variants/<variant>.anchors.json`. The comic-slides renderer loads anchors by that exact filename (no aliasing) and throws `MissingAnchorError`, so a registered name alone does not render. It is an **error** for a base `variant`, which the still carousel loads, and a **warning** for a `variantTimeline` pose, which the carousel does not load. It is skipped when `Z032` already reports the name, so each pose is reported once. This is how protocols 001 and 972 broke while linting clean (org#730 Amendment 1 A6.1; `packages/content-lint/src/checkers/anchorFiles.ts`) |
++| `Z035` | A legacy-protocol character pose that **is** registered but has **no anchor file** at `content/definitions/characters/<id>/variants/<variant>.anchors.json`. The comic-slides renderer loads anchors by that exact filename (no aliasing) and throws `MissingAnchorError`, so a registered name alone does not render. It is an **error** for a base `variant`, which the still carousel loads, and a **warning** for a `variantTimeline` pose, which the carousel does not load. It is skipped when `Z032` already reports the name, so each pose is reported once. As of 2026-09-23 no renderer loads a timeline pose's anchors (they are loaded only for the base `variant`, in `packages/covers/src/protocolCarousel/render.ts` `resolveAnchorsForSlides`). If one ever does, the timeline case must become an **error** in that same change. This is how protocols 001 and 972 broke while linting clean (org#730 Amendment 1 A6.1; `packages/content-lint/src/checkers/anchorFiles.ts`) |
+ 
+ **Not covered by this gate, on purpose — a genuinely separate problem:** a value that IS in the catalog but semantically wrong for its context (the `profrod-act-engaged.svg` incident this gate follows from: `"engaged"` was a real, registered pose — the defect was a naming collision in a default-fallback mechanism, not an off-catalog reference). A closed-catalog gate proves every reference resolves to *something real and approved*; it cannot prove that thing is the *right* thing for its slot. See `packages/hud-sm-shorts/src/brand/bylineExpressions.ts`'s own fallback-eligibility rule (single-character, no narrative-specific implied relationship/event) for how that separate problem is handled.
+ 
+-- 
+2.55.0
+

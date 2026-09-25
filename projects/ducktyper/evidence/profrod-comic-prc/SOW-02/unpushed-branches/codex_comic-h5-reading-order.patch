@@ -1,0 +1,866 @@
+From 778d0068e4f3127e4015e9c962cb50383e5210b0 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Thu, 24 Sep 2026 00:00:09 +0100
+Subject: [PATCH 1/3] Judge H5 on bubble reading order, with character x-order
+ as a soft cost
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+org#730 Amendment 2, R2, layout side. For consecutive lines of one
+panel, the later line's bubble must start at least δ below the earlier
+one's top, or, when the two share a row (vertical overlap > δ), sit to
+its right. δ = 22 px, the raster observer's value on a 1080 canvas, kept
+as an independent constant. Character x-slot order against speaking
+order becomes cost term w9 (1.0, uncalibrated): still preferred, no
+longer legality, so A-B-A exchanges can stack.
+
+Tails crossing another bubble or tail stay hard: pass2's fused
+bubble+tail outline makes baked H3 reject them, now pinned by a test.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .../src/layout/pass2.tailCrossing.test.ts     |  73 +++++++++
+ .../src/layout/solver.test.ts                 | 143 ++++++++++++------
+ .../comic-primitives/src/layout/solver.ts     | 117 +++++++++-----
+ 3 files changed, 247 insertions(+), 86 deletions(-)
+ create mode 100644 packages/comic-primitives/src/layout/pass2.tailCrossing.test.ts
+
+diff --git a/packages/comic-primitives/src/layout/pass2.tailCrossing.test.ts b/packages/comic-primitives/src/layout/pass2.tailCrossing.test.ts
+new file mode 100644
+index 00000000..6cbb2862
+--- /dev/null
++++ b/packages/comic-primitives/src/layout/pass2.tailCrossing.test.ts
+@@ -0,0 +1,73 @@
++// org#730 Amendment 2, R2: "tails must not cross another bubble or another
++// tail" (hard, keep or add). pass2 bakes each bubble and its tail into one
++// fused outline, so baked H3 rejects a tail that crosses another speaker's
++// bubble or tail. These tests pin that it does, and that uncrossed tails pass.
++
++import { describe, expect, it } from "vitest";
++
++import type { Box, Vec2 } from "../bubble";
++import { bakeCandidateBubbles, runBakedFilters } from "./pass2";
++
++const SAFE: Box = { x: 20, y: 20, w: 1040, h: 1040 };
++
++const line = (rect: Box, tip: Vec2) => ({
++  rect,
++  tail: {
++    base: { x: rect.x + rect.w / 2, y: rect.y + rect.h },
++    tip,
++    controlA: tip,
++    controlB: tip,
++  },
++  text: "Hello there friend",
++  fontSize: 30,
++});
++
++const LEFT: Box = { x: 100, y: 150, w: 320, h: 130 };
++const RIGHT: Box = { x: 560, y: 150, w: 320, h: 130 };
++const HEAD_LOW_LEFT: Box = { x: 180, y: 470, w: 120, h: 120 };
++const HEAD_LOW_RIGHT: Box = { x: 620, y: 470, w: 120, h: 120 };
++
++/** Line 1 (right bubble) baked against line 0 (left bubble) as placed. */
++function failures(
++  first: { rect: Box; tip: Vec2; head: Box },
++  second: { rect: Box; tip: Vec2; head: Box },
++) {
++  const a = line(first.rect, first.tip);
++  const b = line(second.rect, second.tip);
++  const baked = bakeCandidateBubbles({ bubbles: [b], headHard: second.head });
++  return runBakedFilters(baked, second.head, SAFE, [
++    {
++      lane: "mid",
++      xSlot: "left",
++      headHard: first.head,
++      bubbles: [{ rect: a.rect, tail: a.tail }],
++    },
++  ]).filter((r) => !r.passed);
++}
++
++describe("pass2: tails never cross another bubble or tail (R2)", () => {
++  it("rejects two tails that cross to reach speakers on the opposite sides", () => {
++    // Left bubble's speaker is lower right; right bubble's is lower left.
++    const f = failures(
++      { rect: LEFT, tip: { x: 640, y: 470 }, head: HEAD_LOW_RIGHT },
++      { rect: RIGHT, tip: { x: 280, y: 470 }, head: HEAD_LOW_LEFT },
++    );
++    expect(f.map((r) => r.id)).toEqual(["H3"]);
++  });
++
++  it("passes the same bubbles with each tail running down to its own speaker", () => {
++    const f = failures(
++      {
++        rect: LEFT,
++        tip: { x: 260, y: 470 },
++        head: { ...HEAD_LOW_LEFT, x: 200 },
++      },
++      {
++        rect: RIGHT,
++        tip: { x: 720, y: 470 },
++        head: { ...HEAD_LOW_RIGHT, x: 660 },
++      },
++    );
++    expect(f).toEqual([]);
++  });
++});
+diff --git a/packages/comic-primitives/src/layout/solver.test.ts b/packages/comic-primitives/src/layout/solver.test.ts
+index a76e9e84..1fda312d 100644
+--- a/packages/comic-primitives/src/layout/solver.test.ts
++++ b/packages/comic-primitives/src/layout/solver.test.ts
+@@ -41,6 +41,7 @@ import {
+   MIN_TAIL_LENGTH_FRACTION,
+   computeSolverSpecHash,
+   computeLayoutHash,
++  READING_ROW_TOLERANCE_PX,
+   assertLayoutFreshness,
+   type SlideSpec,
+   type SpeakerSpec,
+@@ -292,6 +293,7 @@ describe("solveSlide — determinism", () => {
+       lanePreference: 0.5,
+       bandPenalty: 0.5,
+       emptyQuadrant: 0.4,
++      xOrder: 1.0,
+     });
+   });
+ });
+@@ -655,62 +657,109 @@ describe("RULING-317 §5/item-5 — H3/H4/H5 real two-speaker checks", () => {
+     expect(h4?.passed).toBe(false);
+   });
+ 
+-  it("H5: fails when an earlier speaker (lower speakingIndex) is placed to the RIGHT of a later speaker", () => {
+-    // "other" speaks SECOND (speakingIndex 1) and sits at xSlot "right".
+-    // This candidate speaks FIRST (speakingIndex 0) but is ALSO at xSlot
+-    // "right" would be a tie; instead place this candidate at "farRight"
+-    // (strictly right of "right") to trigger the real violation: the
+-    // earlier speaker (this candidate) sits right of the later speaker.
+-    const spec: SlideSpec = {
+-      frame: FRAME_1080_SQUARE,
+-      speaker: makeSpeaker(),
++  // H5 is bubble reading order (org#730 Amendment 2, R2). `other` is line 0
++  // with its bubble at (650-950, 100-250); the candidate is line 1.
++  const line1 = (rect: Box, xSlot: "left" | "farRight" = "left") => ({
++    ...makeCandidateWithBubble(rect, {
++      base: { x: rect.x + 50, y: rect.y + rect.h },
++      tip: { x: rect.x + 50, y: rect.y + rect.h + 50 },
++      controlA: { x: rect.x + 50, y: rect.y + rect.h + 10 },
++      controlB: { x: rect.x + 50, y: rect.y + rect.h + 40 },
++    }),
++    xSlot,
++  });
++  const h5For = (candidate: ReturnType<typeof line1>, speakingIndex = 1) =>
++    runHardFilters(
++      candidate,
++      {
++        frame: FRAME_1080_SQUARE,
++        speaker: makeSpeaker(),
++        speakingIndex,
++        otherSpeakers: [{ ...other, speakingIndex: speakingIndex - 1 }],
++      },
++      frameSafe(FRAME_1080_SQUARE),
++    ).find((r) => r.id === "H5");
++
++  it("H5: passes a later line whose bubble starts at least δ below the earlier one's top", () => {
++    // Left of the earlier speaker's bubble, but a row lower: legal now.
++    expect(h5For(line1({ x: 50, y: 350, w: 300, h: 100 }))?.passed).toBe(true);
++  });
++
++  it("H5: rejects a later line's bubble above the earlier one (001-S1-reply-above-prompt)", () => {
++    const h5 = h5For(line1({ x: 50, y: 60, w: 300, h: 60 }));
++    expect(h5?.passed).toBe(false);
++    expect(h5?.reason).toMatch(/does not start below/);
++  });
++
++  it("H5: in a shared row, requires the later line's bubble to the right", () => {
++    // Overlaps rows 100-250 by far more than δ.
++    const left = h5For(line1({ x: 50, y: 120, w: 300, h: 100 }));
++    expect(left?.passed).toBe(false);
++    expect(left?.reason).toMatch(/shares the earlier line's row/);
++    const other2: OtherSpeakerPlacement = {
++      ...other,
++      bubbles: [{ rect: { x: 50, y: 100, w: 300, h: 150 }, tail: otherTail }],
+       speakingIndex: 0,
+-      otherSpeakers: [{ ...other, speakingIndex: 1 }],
+     };
+-    const safe = frameSafe(FRAME_1080_SQUARE);
+-    const candidate = {
+-      ...makeCandidateWithBubble(
+-        { x: 50, y: 600, w: 200, h: 100 },
+-        {
+-          base: { x: 150, y: 700 },
+-          tip: { x: 150, y: 650 },
+-          controlA: { x: 150, y: 690 },
+-          controlB: { x: 150, y: 660 },
+-        },
+-      ),
+-      xSlot: "farRight" as const,
+-    };
+-    const results = runHardFilters(candidate, spec, safe);
+-    const h5 = results.find((r) => r.id === "H5");
+-    expect(h5?.passed).toBe(false);
+-    expect(h5?.reason).toMatch(/earlier speaker/);
++    const right = runHardFilters(
++      line1({ x: 600, y: 120, w: 300, h: 100 }),
++      {
++        frame: FRAME_1080_SQUARE,
++        speaker: makeSpeaker(),
++        speakingIndex: 1,
++        otherSpeakers: [other2],
++      },
++      frameSafe(FRAME_1080_SQUARE),
++    ).find((r) => r.id === "H5");
++    expect(right?.passed).toBe(true);
+   });
+ 
+-  it("H5: passes for the real fixture's own S2 shape — quackster (speaks first, left) / profrod (speaks second, right)", () => {
+-    // content/protocols/974-fixture-profrod-one-register-slides.md's own
+-    // S2: quackster x:"left" speaks first, profrod x:"right" speaks
+-    // second — the concrete worked example this convention is read off.
++  it("H5: a vertical overlap of δ is not a shared row; δ + 1 is", () => {
++    // Earlier bubble spans rows 100-250 and the candidate sits on its left.
++    const at = (y: number) => h5For(line1({ x: 50, y, w: 300, h: 100 }));
++    // Overlap δ: separate rows, judged by the drop (128+ px): reads after.
++    expect(at(250 - READING_ROW_TOLERANCE_PX)?.passed).toBe(true);
++    // Overlap δ + 1: a shared row, and the later line is on the left.
++    expect(at(250 - READING_ROW_TOLERANCE_PX - 1)?.passed).toBe(false);
++  });
++
++  it("H5 judges consecutive lines only: line 2 is not compared with line 0", () => {
++    const h5 = runHardFilters(
++      line1({ x: 50, y: 60, w: 300, h: 60 }),
++      {
++        frame: FRAME_1080_SQUARE,
++        speaker: makeSpeaker(),
++        speakingIndex: 2,
++        otherSpeakers: [{ ...other, speakingIndex: 0 }],
++      },
++      frameSafe(FRAME_1080_SQUARE),
++    ).find((r) => r.id === "H5");
++    expect(h5?.passed).toBe(true);
++  });
++
++  it("character x-order is a soft cost (w9), not a hard filter", () => {
++    // Line 1 (the candidate) left of line 0's speaker, and a row lower.
+     const spec: SlideSpec = {
+       frame: FRAME_1080_SQUARE,
+       speaker: makeSpeaker(),
+-      speakingIndex: 1, // this candidate stands in for "profrod", speaks second
+-      otherSpeakers: [{ ...other, xSlot: "left", speakingIndex: 0 }], // "quackster"
+-    };
+-    const safe = frameSafe(FRAME_1080_SQUARE);
+-    const candidate = {
+-      ...makeCandidateWithBubble(
+-        { x: 700, y: 600, w: 200, h: 100 },
+-        {
+-          base: { x: 800, y: 700 },
+-          tip: { x: 800, y: 650 },
+-          controlA: { x: 800, y: 690 },
+-          controlB: { x: 800, y: 660 },
+-        },
+-      ),
+-      xSlot: "right" as const,
++      speakingIndex: 1,
++      otherSpeakers: [{ ...other, speakingIndex: 0 }],
+     };
+-    const results = runHardFilters(candidate, spec, safe);
++    const candidate = line1({ x: 50, y: 350, w: 300, h: 100 });
++    const results = runHardFilters(
++      candidate,
++      spec,
++      frameSafe(FRAME_1080_SQUARE),
++    );
+     expect(results.find((r) => r.id === "H5")?.passed).toBe(true);
++    const inOrder = costOf(candidate, {
++      ...spec,
++      otherSpeakers: [{ ...other, xSlot: "farLeft", speakingIndex: 0 }],
++    });
++    expect(costOf(candidate, spec) - inOrder).toBeCloseTo(
++      DEFAULT_COST_WEIGHTS.xOrder,
++      9,
++    );
+   });
+ 
+   it("H5 passes trivially when speakingIndex is omitted (no ordering info threaded)", () => {
+diff --git a/packages/comic-primitives/src/layout/solver.ts b/packages/comic-primitives/src/layout/solver.ts
+index ee3c764f..a8384495 100644
+--- a/packages/comic-primitives/src/layout/solver.ts
++++ b/packages/comic-primitives/src/layout/solver.ts
+@@ -434,7 +434,8 @@ export const TAIL_REACH_MAX_PX = TAIL_REACH_MAX;
+  *  TARGET_BUBBLE_CHAR_AREA_RATIO[lane]), w5 lineCount (unchanged), w6
+  *  lanePreference (NEW — replaces the old flat scalePreference), w7
+  *  bandPenalty (NEW — 0 upper band, 0.4 side band), w8 emptyQuadrant
+- *  (unchanged, renumbered). */
++ *  (unchanged, renumbered). w9 xOrder (org#730 Amendment 2, R2): character
++ *  x-slot order against speaking order, demoted from hard H5 to a cost. */
+ export interface CostWeights {
+   tailToMouthDist: number; // w1
+   bodyOverlap: number; // w2
+@@ -444,6 +445,7 @@ export interface CostWeights {
+   lanePreference: number; // w6
+   bandPenalty: number; // w7
+   emptyQuadrant: number; // w8
++  xOrder: number; // w9
+ }
+ 
+ export const DEFAULT_COST_WEIGHTS: CostWeights = {
+@@ -455,8 +457,20 @@ export const DEFAULT_COST_WEIGHTS: CostWeights = {
+   lanePreference: 0.5,
+   bandPenalty: 0.5,
+   emptyQuadrant: 0.4,
++  // Uncalibrated. As large as the heaviest term, so x-order still decides
++  // between otherwise comparable placements; it no longer decides legality.
++  xOrder: 1.0,
+ };
+ 
++/**
++ * R2's row tolerance δ, in canvas pixels: two bubbles share a row when their
++ * bodies overlap vertically by more than this. Equal to the raster
++ * observer's δ on a 1080-wide canvas (@sa/image readingOrder.ts,
++ * 2% of frame width); the two are kept independent on purpose, so the
++ * observer never takes the solver's word for reading order.
++ */
++export const READING_ROW_TOLERANCE_PX = 22;
++
+ // ── Hard filter identifiers (named per the SOW's own H1-H8 vocabulary) ──
+ 
+ export type HardConstraintId =
+@@ -1025,50 +1039,70 @@ function checkH4(
+   return { id: "H4", passed: true };
+ }
+ 
+-/** H5: reading order — two-speaker only. This codebase's own convention
+- *  (read directly off the real fixture, not assumed): panel.dialogue is
+- *  authored in SPEAKING order, and speakers are placed left-to-right via
+- *  X_SLOTS index (content/protocols/974-fixture-profrod-one-register-
+- *  slides.md's own S2 — quackster x:"left" speaks first, profrod x:"right"
+- *  speaks second — is the concrete worked example). H5 fails when THIS
+- *  candidate speaks EARLIER (per speakingIndex, lower = earlier) than an
+- *  `other` entry but sits at a STRICTLY GREATER x-slot index — i.e. an
+- *  earlier speaker placed to the right of a later one, which reads
+- *  right-to-left against the dialogue order. Equal x-slot index never
+- *  happens in practice (H12 already forbids same-lane same/adjacent
+- *  x-slot), but is treated as passing (no ordering violation, nothing to
+- *  compare) rather than failing on a degenerate tie. speakingIndex is
+- *  OPTIONAL on OtherSpeakerPlacement/Candidate context specifically so a
+- *  caller with no ordering info (a test fixture, or a caller that hasn't
+- *  threaded dialogue order yet) doesn't spuriously fail H5 — see
+- *  checkH5's own otherSpeakers filtering below. */
++/** R2 (org#730 Amendment 2): was this candidate's speaker placed on the
++ *  wrong side of an already-placed speaker for the speaking order? Earlier
++ *  speaker strictly right of a later one, or later strictly left of an
++ *  earlier one. Formerly hard H5; now the w9 soft cost, so it still prefers
++ *  short, uncrossed tails without forbidding A-B-A exchanges. */
++function xOrderViolated(
++  c: Candidate,
++  speakingIndex: number | undefined,
++  otherSpeakers: readonly OtherSpeakerPlacement[],
++): boolean {
++  if (speakingIndex === undefined) return false;
++  const cXIdx = X_SLOTS.indexOf(c.xSlot);
++  return otherSpeakers.some((other) => {
++    if (other.speakingIndex === undefined) return false;
++    const otherXIdx = X_SLOTS.indexOf(other.xSlot);
++    return (
++      (speakingIndex < other.speakingIndex && cXIdx > otherXIdx) ||
++      (speakingIndex > other.speakingIndex && cXIdx < otherXIdx)
++    );
++  });
++}
++
++/** R2's reading-order relation of bubble `later` to bubble `earlier`, or
++ *  null when `later` reads after it: it starts at least δ below `earlier`'s
++ *  top, or it shares `earlier`'s row (vertical overlap > δ) and sits to the
++ *  right (by centre). */
++function readingOrderViolation(earlier: Box, later: Box): string | null {
++  const delta = READING_ROW_TOLERANCE_PX;
++  const rowOverlap =
++    Math.min(earlier.y + earlier.h, later.y + later.h) -
++    Math.max(earlier.y, later.y);
++  if (rowOverlap > delta)
++    return later.x + later.w / 2 > earlier.x + earlier.w / 2
++      ? null
++      : "later line's bubble shares the earlier line's row but sits left of it";
++  return later.y - earlier.y >= delta
++    ? null
++    : "later line's bubble does not start below the earlier line's bubble";
++}
++
++/** H5: bubble reading order (org#730 Amendment 2, R2). For consecutive lines
++ *  i then j of one panel, bubble j must start below bubble i's top by at
++ *  least δ; if the two share a row it must be to the right of i. The solver
++ *  places lines in speaking order, so the candidate is line j and the
++ *  already-placed entry with speakingIndex j-1 is line i. Character x-slot
++ *  order is no longer hard here (see xOrderViolated / w9). Passes trivially
++ *  without ordering info, or for the first line. Rects are the bubble
++ *  bodies (tails are separate geometry), the same body the raster observer
++ *  reads from paint. */
+ function checkH5(
+   c: Candidate,
+   speakingIndex: number | undefined,
+   otherSpeakers: readonly OtherSpeakerPlacement[],
+ ): HardCheckResult {
+   if (speakingIndex === undefined) return { id: "H5", passed: true };
+-  const cXIdx = X_SLOTS.indexOf(c.xSlot);
+-  for (const other of otherSpeakers) {
+-    if (other.speakingIndex === undefined) continue;
+-    const otherXIdx = X_SLOTS.indexOf(other.xSlot);
+-    const cSpeaksFirst = speakingIndex < other.speakingIndex;
+-    const cSpeaksLater = speakingIndex > other.speakingIndex;
+-    if (cSpeaksFirst && cXIdx > otherXIdx) {
+-      return {
+-        id: "H5",
+-        passed: false,
+-        reason: "earlier speaker placed right of a later speaker",
+-      };
+-    }
+-    if (cSpeaksLater && cXIdx < otherXIdx) {
+-      return {
+-        id: "H5",
+-        passed: false,
+-        reason: "later speaker placed left of an earlier speaker",
+-      };
+-    }
+-  }
++  const previous = otherSpeakers.filter(
++    (o) => o.speakingIndex === speakingIndex - 1,
++  );
++  for (const prev of previous)
++    for (const earlier of prev.bubbles)
++      for (const b of c.bubbles) {
++        const reason = readingOrderViolation(earlier.rect, b.rect);
++        if (reason) return { id: "H5", passed: false, reason };
++      }
+   return { id: "H5", passed: true };
+ }
+ 
+@@ -1725,6 +1759,7 @@ function bandPenalty(rect: Box, plane: GroundPlane, frame: FrameSpec): number {
+  *         + w6 * | lane_index - archetype.preferredLane_index |
+  *         + w7 * bandPenalty(bubble)
+  *         + w8 * emptyQuadrantPenalty(layout)
++ *         + w9 * [character x-slot order violates speaking order]
+  *
+  *  w2 (bodyOverlap) is now weighted by (character.area / frame.area) per
+  *  the ruling's own formula — a candidate where the character eats a
+@@ -1790,6 +1825,10 @@ export function costOf(
+   // w8 — empty-quadrant penalty
+   cost += weights.emptyQuadrant * emptyQuadrantPenalty(c, frame);
+ 
++  // w9 — character x-order against speaking order (R2: soft, not hard).
++  if (xOrderViolated(c, spec.speakingIndex, spec.otherSpeakers ?? []))
++    cost += weights.xOrder;
++
+   return cost;
+ }
+ 
+-- 
+2.55.0
+
+
+From d7157eb68e8d735617b058de2e624b185447a141 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Thu, 24 Sep 2026 00:02:46 +0100
+Subject: [PATCH 2/3] Describe bubble reading order in the scripting guide (Rev
+ 4)
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ docs/COMIC_SCRIPTING_GUIDE.md | 11 +++++++++++
+ 1 file changed, 11 insertions(+)
+
+diff --git a/docs/COMIC_SCRIPTING_GUIDE.md b/docs/COMIC_SCRIPTING_GUIDE.md
+index 579a59ec..c442b433 100644
+--- a/docs/COMIC_SCRIPTING_GUIDE.md
++++ b/docs/COMIC_SCRIPTING_GUIDE.md
+@@ -44,6 +44,11 @@ Rev 3 (2026-09-23, org#730 Amendment 1 A6.1) — TRIGGER: authoring from this gu
+   CHANGED: §9 reference, §9.1 tables (now exactly the renderable anchor files on disk), §9.2 rewritten
+   as the lane/x ground plane (content/staging/ground-plane.yaml), §13 examples, §18 quick reference.
+   UNCHANGED: dialogue `position: top | bottom | auto` is live (DialogueSchema) and stays.
++
++Rev 4 (2026-09-24, org#730 Amendment 2 R2) — TRIGGER: the solver's H5 now judges bubble reading
++  order, not character x-order, so the §9.2 layout rule no longer describes what is legal.
++  CHANGED: §9.2 gains the reading-order rule (a later line's bubble starts below the earlier one, or
++  beside it on the right); speakers ordered left to right is now preferred, not required.
+ -->
+ 
+ > **Purpose**: Feed this entire document into an AI context window alongside the Brand Guide before
+@@ -474,6 +479,12 @@ upper band above the horizon or in the side bands; the solver never places a bub
+ `centre` or `right` in panel 2. In a `single` panel with two characters, use `left` and `right`.
+ Put a character who should read as further away in `lane: far`.
+ 
++**Reading order**: within a panel, bubbles read top to bottom and, within a row, left to right, in
++dialogue order. The solver enforces it: each line's bubble starts below the previous line's bubble,
++or sits beside it on the right. Placing speakers left to right in speaking order is still preferred
++(shorter, uncrossed tails) but is no longer required, so an A-B-A exchange (Rod, Mator, Rod) is
++legal and stacks vertically. An answer placed above its question is never legal.
++
+ ### 9.3 Entrance Animations
+ 
+ How the character enters the panel. Evaluated over 18 frames (0.6s at 30fps).
+-- 
+2.55.0
+
+
+From 7f61bd0bd666eeb9c81149092a72722d435e1248 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Thu, 24 Sep 2026 00:17:36 +0100
+Subject: [PATCH 3/3] Backtrack over earlier lines when bubble reading order
+ leaves no room
+
+H5 now couples consecutive lines, and the one-pass search commits each
+line to its cheapest spot before the next is known: on 974 slide 2 the
+first bubble took a low spot and left the reply nowhere legal to go.
+solveSlideRanked returns the legal layouts in cost order (its first is
+solveSlide's), and the multi-speaker bridge tries up to six per line,
+returning to an earlier line only when a later one throws LayoutError.
+A panel the one-pass search solves gets exactly the same layout.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .../comic-primitives/src/layout/solver.ts     |  47 +++--
+ .../src/compositions/helpers/solverBridge.ts  | 182 ++++++++++++------
+ 2 files changed, 156 insertions(+), 73 deletions(-)
+
+diff --git a/packages/comic-primitives/src/layout/solver.ts b/packages/comic-primitives/src/layout/solver.ts
+index a8384495..d9f51bbe 100644
+--- a/packages/comic-primitives/src/layout/solver.ts
++++ b/packages/comic-primitives/src/layout/solver.ts
+@@ -2041,7 +2041,9 @@ function runPass2(
+  *  finds no legal candidate, so solveSlide's own scale-fallback loop can
+  *  retry at a smaller scale before giving up for real. */
+ interface SolveAttempt {
+-  layout: Layout | null;
++  /** Every legal candidate in ascending cost (ties in enumeration order), so
++   *  `ranked[0]` is the argmin. Empty on failure. */
++  ranked: Candidate[];
+   diagnosis: Diagnosis;
+ }
+ 
+@@ -2074,7 +2076,7 @@ function attemptSolve(
+       (id) => !PASS2_OWNED.has(id),
+     );
+     return {
+-      layout: null,
++      ranked: [],
+       diagnosis: { ...context, ...counts, stage: "pass1" },
+     };
+   }
+@@ -2092,7 +2094,7 @@ function attemptSolve(
+   if (ok.length === 0) {
+     const counts = countFirstFailures(killedResults, () => true);
+     return {
+-      layout: null,
++      ranked: [],
+       diagnosis: {
+         ...context,
+         ...counts,
+@@ -2103,18 +2105,16 @@ function attemptSolve(
+     };
+   }
+ 
+-  let best = ok[0];
+-  let bestCost = costOf(best, spec, weights);
+-  for (let i = 1; i < ok.length; i++) {
+-    const cost = costOf(ok[i], spec, weights);
+-    if (cost < bestCost) {
+-      best = ok[i];
+-      bestCost = cost;
+-    }
+-  }
++  // A stable sort by cost: ranked[0] is the first candidate of least cost,
++  // exactly the argmin the previous strict-less-than scan chose.
++  const costs = ok.map((c) => costOf(c, spec, weights));
++  const ranked = ok
++    .map((_, i) => i)
++    .sort((a, b) => costs[a] - costs[b] || a - b)
++    .map((i) => ok[i]);
+ 
+   return {
+-    layout: candidateToLayout(best, spec),
++    ranked,
+     diagnosis: diagnose(candidates, spec),
+   };
+ }
+@@ -2135,6 +2135,22 @@ export function solveSlide(
+   spec: SlideSpec,
+   weights: CostWeights = DEFAULT_COST_WEIGHTS,
+ ): Layout {
++  return solveSlideRanked(spec, 1, weights)[0];
++}
++
++/**
++ * Up to `limit` legal layouts in ascending cost, from the first attempt of
++ * solveSlide's own search order (preferred scale, then smaller ones, then the
++ * clearance ring) that finds any. The first entry is always solveSlide's
++ * layout. A multi-line panel uses the rest to backtrack when a later line has
++ * no legal placement next to an earlier line's cheapest one (org#730
++ * Amendment 2, R2: bubble reading order couples consecutive lines).
++ */
++export function solveSlideRanked(
++  spec: SlideSpec,
++  limit: number,
++  weights: CostWeights = DEFAULT_COST_WEIGHTS,
++): Layout[] {
+   let lastDiagnosis: Diagnosis | undefined;
+ 
+   // RULING-332 §2/item-3's own pass2 measurement (see nextSmallerScale's
+@@ -2154,7 +2170,10 @@ export function solveSlide(
+       const attempt = attemptSolve(attemptSpec, weights, {
+         clearanceRing: clearance,
+       });
+-      if (attempt.layout !== null) return attempt.layout;
++      if (attempt.ranked.length > 0)
++        return attempt.ranked
++          .slice(0, Math.max(1, limit))
++          .map((c) => candidateToLayout(c, attemptSpec));
+       lastDiagnosis = attempt.diagnosis;
+     }
+   }
+diff --git a/packages/comic-slides/src/compositions/helpers/solverBridge.ts b/packages/comic-slides/src/compositions/helpers/solverBridge.ts
+index f098eb33..9169819a 100644
+--- a/packages/comic-slides/src/compositions/helpers/solverBridge.ts
++++ b/packages/comic-slides/src/compositions/helpers/solverBridge.ts
+@@ -61,6 +61,7 @@
+ 
+ import {
+   solveSlide,
++  solveSlideRanked,
+   solveEffectText,
+   LayoutError,
+   type SlideSpec,
+@@ -485,34 +486,39 @@ interface MultiSpeakerLoopState {
+   }[];
+ }
+ 
+-/** Solve ONE speaking dialogue line against the growing multi-speaker
+- *  state, mutating `state` in place — extracted from
+- *  trySolveMultiSpeakerPanel's own loop body so that function's cognitive
+- *  complexity stays under this repo's ceiling. See
++/** Legal placements a line offers before the search gives up on it, when a
++ *  later line has no legal placement next to its cheapest one. */
++export const READING_ORDER_BACKTRACK_LIMIT = 6;
++
++interface MultiSpeakerContext {
++  readonly panel: PanelData;
++  readonly panelW: number;
++  readonly panelH: number;
++  readonly fontSize: number;
++  readonly anchorsByKey: AnchorsByKey;
++  readonly archetype: Archetype | undefined;
++  readonly archetypeContext: ArchetypeContext | undefined;
++}
++
++/** The solver spec for ONE speaking line against the placements so far. See
+  *  trySolveMultiSpeakerPanel's own header for the full "why resolve a
+- *  character's position once, solve every line" reasoning this
+- *  implements. */
+-function solveOneSpeakingLine(
++ *  character's position once, solve every line" reasoning this implements.
++ *  Null when the line names a character not in this panel. */
++function lineSpec(
+   d: Dialogue,
+-  dIndex: number,
+   speakingOrderIndex: number,
+-  panel: PanelData,
+-  panelW: number,
+-  panelH: number,
+-  fontSize: number,
+-  anchorsByKey: AnchorsByKey,
+-  archetype: Archetype | undefined,
+-  archetypeContext: ArchetypeContext | undefined,
++  ctx: MultiSpeakerContext,
+   state: MultiSpeakerLoopState,
+-): void {
+-  const charRef = panel.characters.find((c) => c.id === d.character);
+-  if (!charRef) return; // dialogue references a character not in this panel — nothing to solve
++): SlideSpec | null {
++  const charRef = ctx.panel.characters.find((c) => c.id === d.character);
++  if (!charRef) return null; // dialogue references a character not in this panel — nothing to solve
+ 
+   const key = anchorsKey(charRef.id, charRef.variant);
+-  const anchors = anchorsByKey[key];
++  const anchors = ctx.anchorsByKey[key];
+   if (!anchors) throw new UnresolvedAnchorsError(charRef.id, charRef.variant);
+ 
+   const already = state.layoutByCharacter.get(charRef.id);
++  const { archetype } = ctx;
+   // A character's OWN position is resolved once (their first line) and
+   // held fixed for later lines — see trySolveMultiSpeakerPanel's own
+   // header. Their authored (lane, x) is threaded as a HARD x-slot filter
+@@ -520,14 +526,14 @@ function solveOneSpeakingLine(
+   // content already authors explicit left/right positions for
+   // two-speaker panels (974-S2, 973-S2) rather than leaving it to the
+   // archetype table alone.
+-  const spec: SlideSpec = {
+-    frame: { w: panelW, h: panelH },
++  return {
++    frame: { w: ctx.panelW, h: ctx.panelH },
+     speaker: {
+       characterId: charRef.id,
+       variant: charRef.variant,
+       anchors,
+       text: d.text,
+-      fontSize,
++      fontSize: ctx.fontSize,
+     },
+     archetypePreferredLaneIndex: archetype
+       ? archetypeLaneIndex(archetype)
+@@ -539,28 +545,90 @@ function solveOneSpeakingLine(
+     speakingIndex: speakingOrderIndex,
+     // RULING-337 §5 — the panel split enters inputHash. See
+     // ArchetypeContext.panelContext's own doc comment.
+-    panelContext: archetypeContext?.panelContext,
++    panelContext: ctx.archetypeContext?.panelContext,
+   };
++}
+ 
+-  const layout = solveSlide(spec);
+-  if (!already) state.layoutByCharacter.set(charRef.id, layout);
+-
+-  state.placements[dIndex] = layoutToBubblePlacement(layout, 0);
+-  state.otherSpeakers.push({
+-    lane: layout.character.lane,
+-    xSlot: layout.character.xSlot,
+-    headHard: layout.character.headHard,
+-    bubbles: layout.bubbles.map((b) => ({ rect: b.rect, tail: b.tail })),
+-    speakingIndex: speakingOrderIndex,
+-  });
+-  if (!state.resolvedPlacements.some((r) => r.characterId === charRef.id)) {
+-    state.resolvedPlacements.push({
+-      characterId: charRef.id,
+-      lane: layout.character.lane,
+-      x: layout.character.xSlot,
+-      scale: layout.character.scale,
+-    });
++/** The state after placing one line's layout; `state` itself is unchanged,
++ *  so the search can return to it and try the line's next alternative. */
++function placeLine(
++  state: MultiSpeakerLoopState,
++  characterId: string,
++  layout: Layout,
++  dIndex: number,
++  speakingOrderIndex: number,
++): MultiSpeakerLoopState {
++  const layoutByCharacter = new Map(state.layoutByCharacter);
++  if (!layoutByCharacter.has(characterId))
++    layoutByCharacter.set(characterId, layout);
++  const placements = [...state.placements];
++  placements[dIndex] = layoutToBubblePlacement(layout, 0);
++  const resolvedPlacements = state.resolvedPlacements.some(
++    (r) => r.characterId === characterId,
++  )
++    ? [...state.resolvedPlacements]
++    : [
++        ...state.resolvedPlacements,
++        {
++          characterId,
++          lane: layout.character.lane,
++          x: layout.character.xSlot,
++          scale: layout.character.scale,
++        },
++      ];
++  return {
++    otherSpeakers: [
++      ...state.otherSpeakers,
++      {
++        lane: layout.character.lane,
++        xSlot: layout.character.xSlot,
++        headHard: layout.character.headHard,
++        bubbles: layout.bubbles.map((b) => ({ rect: b.rect, tail: b.tail })),
++        speakingIndex: speakingOrderIndex,
++      },
++    ],
++    layoutByCharacter,
++    placements,
++    resolvedPlacements,
++  };
++}
++
++/** Place lines `i..` in speaking order. Each line's cheapest legal layout is
++ *  tried first, so a panel the one-pass search solves gets exactly that
++ *  result. Only when a later line has no legal placement (bubble reading
++ *  order, org#730 Amendment 2 R2, couples consecutive lines) does the search
++ *  return and try the earlier line's next alternative, up to
++ *  READING_ORDER_BACKTRACK_LIMIT per line. If every combination fails, the
++ *  first LayoutError met (the one-pass search's own) is thrown. */
++function placeLines(
++  lines: readonly { d: Dialogue; dIndex: number }[],
++  i: number,
++  ctx: MultiSpeakerContext,
++  state: MultiSpeakerLoopState,
++): MultiSpeakerLoopState {
++  if (i === lines.length) return state;
++  const { d, dIndex } = lines[i];
++  const spec = lineSpec(d, i, ctx, state);
++  if (!spec) return placeLines(lines, i + 1, ctx, state);
++  const last = i === lines.length - 1;
++  const options = last
++    ? [solveSlide(spec)]
++    : solveSlideRanked(spec, READING_ORDER_BACKTRACK_LIMIT);
++  let firstError: LayoutError | undefined;
++  for (const layout of options) {
++    try {
++      return placeLines(
++        lines,
++        i + 1,
++        ctx,
++        placeLine(state, spec.speaker.characterId, layout, dIndex, i),
++      );
++    } catch (err) {
++      if (!(err instanceof LayoutError)) throw err;
++      firstError ??= err;
++    }
+   }
++  throw firstError as LayoutError;
+ }
+ 
+ /** Attempt the real solver for a multi-character, multi-line panel. Returns
+@@ -602,21 +670,10 @@ export function trySolveMultiSpeakerPanel(
+       })
+     : undefined;
+ 
+-  const state: MultiSpeakerLoopState = {
+-    otherSpeakers: [],
+-    layoutByCharacter: new Map<string, Layout>(),
+-    placements: Array.from<BubblePlacement | null>({
+-      length: panel.dialogue.length,
+-    }).fill(null),
+-    resolvedPlacements: [],
+-  };
+-
+-  for (let i = 0; i < speakingLines.length; i++) {
+-    const { d, dIndex } = speakingLines[i];
+-    solveOneSpeakingLine(
+-      d,
+-      dIndex,
+-      i,
++  const state = placeLines(
++    speakingLines,
++    0,
++    {
+       panel,
+       panelW,
+       panelH,
+@@ -624,9 +681,16 @@ export function trySolveMultiSpeakerPanel(
+       anchorsByKey,
+       archetype,
+       archetypeContext,
+-      state,
+-    );
+-  }
++    },
++    {
++      otherSpeakers: [],
++      layoutByCharacter: new Map<string, Layout>(),
++      placements: Array.from<BubblePlacement | null>({
++        length: panel.dialogue.length,
++      }).fill(null),
++      resolvedPlacements: [],
++    },
++  );
+ 
+   return {
+     placements: state.placements,
+-- 
+2.55.0
+
