@@ -1,0 +1,96 @@
+From 8f23a1b87cc6081e03bd37e0bddac3696f155cb5 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 25 Sep 2026 03:44:51 +0100
+Subject: [PATCH] Keep the camera off speakers whose head box is derived
+ (org#730 Am. 10 P2)
+
+A derived head box is the top slice of the art: on 4 of 33 variants it
+misses the face, on most of the rest it clips it, and the camera, the face
+floor and the face checks all read it (975-S7 framed Mator's face on the
+bottom edge while every check passed). Until a speaker's head box is
+hand-authored (anchors source "hand", the schema's existing word), the
+Comic Chat bridge refuses the panel as head-box-unverified and the
+pre-camera solver path renders it, named in the render's camera claim.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .../helpers/comicChatBridge.test.ts           | 20 +++++++++++++++++--
+ .../compositions/helpers/comicChatBridge.ts   | 14 +++++++++++++
+ 2 files changed, 32 insertions(+), 2 deletions(-)
+
+diff --git a/packages/comic-slides/src/compositions/helpers/comicChatBridge.test.ts b/packages/comic-slides/src/compositions/helpers/comicChatBridge.test.ts
+index eed65ed8..6b5a3ee3 100644
+--- a/packages/comic-slides/src/compositions/helpers/comicChatBridge.test.ts
++++ b/packages/comic-slides/src/compositions/helpers/comicChatBridge.test.ts
+@@ -26,11 +26,17 @@ const panel = (over: Record<string, unknown> = {}): PanelData =>
+     background: { variant: "void" },
+     ...over,
+   });
+-const anchors = (p: PanelData): AnchorsByKey =>
++// The camera frames only speakers with a hand-authored head box (org#730
++// Amendment 10 P2); these fixtures mark the committed boxes so the tests
++// exercise the camera itself. The guard has its own test below.
++const anchors = (
++  p: PanelData,
++  source: "hand" | "derived" = "hand",
++): AnchorsByKey =>
+   Object.fromEntries(
+     p.characters.map((c) => [
+       anchorsKey(c.id, c.variant),
+-      loadAnchors(c.id, c.variant),
++      { ...loadAnchors(c.id, c.variant), source },
+     ]),
+   );
+ 
+@@ -82,6 +88,16 @@ describe("trySolveComicChatPanel (K2 camera + Comic Chat layout)", () => {
+     });
+   });
+ 
++  it("does not frame a speaker whose head box is derived (P2 interim)", () => {
++    const p = panel();
++    expect(
++      trySolveComicChatPanel(p, W, H, FONT, anchors(p, "derived")),
++    ).toEqual({
++      ok: false,
++      reason: "head-box-unverified",
++    });
++  });
++
+   it("refuses rather than shrink a face below the floor (C3)", () => {
+     // A narrow cell with two small, far-apart characters: the camera cannot
+     // zoom far enough for both heads to reach the face floor.
+diff --git a/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts b/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
+index d605be3d..f490202c 100644
+--- a/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
++++ b/packages/comic-slides/src/compositions/helpers/comicChatBridge.ts
+@@ -77,6 +77,7 @@ export type ComicChatRefusal =
+   | "shout-or-thought"
+   | "effect-text"
+   | "missing-anchors"
++  | "head-box-unverified"
+   | `camera:${"face-floor" | "region" | "sides" | "shoulders"}`
+   | `layout:${"no-channel" | "no-room-below" | "no-region"}`
+   | "baked-outside-frame-safe";
+@@ -294,6 +295,19 @@ export function trySolveComicChatPanel(
+   const speakerIds = new Set(speaking.map(({ d }) => d.character));
+   const world = worldCharacters(panel, frame, speakerIds, anchorsByKey);
+   if (!world) return refuse("missing-anchors"); // the solver path reports it
++  // org#730 Amendment 10 P2 (ii): the camera, the face floor and the face
++  // checks read the head box, and a derived head box is the top slice of the
++  // art, often not the face. Until a speaker's box is hand-authored
++  // (anchors `source: "hand"`), the camera does not frame the panel; it
++  // keeps the pre-camera solver path.
++  if (
++    panel.characters.some(
++      (c) =>
++        speakerIds.has(c.id) &&
++        anchorsByKey[anchorsKey(c.id, c.variant)]?.source !== "hand",
++    )
++  )
++    return refuse("head-box-unverified");
+ 
+   const engineInput = (
+     speakers: ChatPanelInput["speakers"],
+-- 
+2.55.0
+

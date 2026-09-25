@@ -1,0 +1,673 @@
+From a124d7c7cc9c54d0df691659dad6fb389af5ba85 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 25 Sep 2026 12:56:42 +0100
+Subject: [PATCH 1/3] Stop side tails folding back through the balloon
+ (org#730)
+
+A side tail's three vertices were spliced top-then-bottom in place of the
+side anchor nearest its centre by y. The ring runs one way round the box,
+so it travels the left edge upward: every left-exiting tail (a balloon
+right of its speaker) drew a bow-tie that folded back into the text, and
+the exposed corner made the reflow bloat the body. The damped handles into
+and out of the shoulders pointed against the direction of travel, so right
+tails looped too; and the nearest-by-y anchor could sit on the top edge,
+putting the shoulders inside the body.
+
+The side tail is now inserted where the ring's chord crosses its centre
+line on its side, in the chord's travel order, with the shoulder handles
+along that travel and body anchors behind a shoulder dropped. The down
+tail is unchanged.
+
+Census (seeds x boxes x tipFrac, tipFrac 0.3/extrapolated): self-crossing
+outlines left 356/360 -> 0/360, right 324/360 -> 0/360, down 0 -> 0;
+side-tailed bodies now overhang the box as much as tailless ones.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .../src/organicBubbleGeometry.ts              | 179 ++++++++++++------
+ 1 file changed, 124 insertions(+), 55 deletions(-)
+
+diff --git a/packages/comic-primitives/src/organicBubbleGeometry.ts b/packages/comic-primitives/src/organicBubbleGeometry.ts
+index 49f3500d..8a97107c 100644
+--- a/packages/comic-primitives/src/organicBubbleGeometry.ts
++++ b/packages/comic-primitives/src/organicBubbleGeometry.ts
+@@ -665,11 +665,7 @@ function emitRingControlPoints(ring: RingVertex[]): Point[] {
+   for (let i = 0; i < N; i++) {
+     const p1 = at(i);
+     const p2 = at(i + 1);
+-    if (
+-      p1.kind === "shoulderR" ||
+-      p1.kind === "tip" ||
+-      p1.kind === "shoulderT"
+-    ) {
++    if (p1.kind === "tip" || p2.kind === "tip") {
+       // (sb5-step7 taste fix v3) comma bow — see bowedTailEdge (one shared
+       // lateral per tail; v2's per-edge perp pinched side tails).
+       const [tc1, tc2] = bowedTailEdge(p1, p2, at(i - 1), at(i + 2));
+@@ -688,17 +684,24 @@ function emitRingControlPoints(ring: RingVertex[]): Point[] {
+       push3({ x: p1.x - len, y: p1.y }, catmullIn(i), p2);
+       continue;
+     }
+-    if (p2.kind === "shoulderT") {
+-      // body → top shoulder (SIDE): Catmull out of body, VERTICAL damped into shoulder
+-      // (mirror of the down tail's horizontal shelf — the shoulder sits on a vertical edge).
++    if (p2.kind === "shoulderT" || p2.kind === "shoulderB") {
++      // body → the side tail's ENTRY shoulder: Catmull out of body, VERTICAL damped
++      // into the shoulder (the down tail's shelf, on a vertical edge). The handle
++      // trails the shoulder against the edge's direction of travel — toward the
++      // exit shoulder, three vertices on — so the curve never overshoots the
++      // shoulder and loops back across the tail (org#730: the side-tail fold).
++      const s = Math.sign(at(i + 3).y - p2.y) || 1;
+       const len = clamp(4, 16, Math.abs(p1.y - p2.y) * 0.4);
+-      push3(catmullOut(i), { x: p2.x, y: p2.y + len }, p2);
++      push3(catmullOut(i), { x: p2.x, y: p2.y - s * len }, p2);
+       continue;
+     }
+-    if (p1.kind === "shoulderB") {
+-      // bottom shoulder → body (SIDE): VERTICAL damped out of shoulder, Catmull into body
++    if (p1.kind === "shoulderT" || p1.kind === "shoulderB") {
++      // the side tail's EXIT shoulder → body: VERTICAL damped out of the shoulder
++      // along the edge's direction of travel (away from the entry shoulder), Catmull
++      // into the body anchor.
++      const s = Math.sign(p1.y - at(i - 2).y) || 1;
+       const len = clamp(4, 16, Math.abs(p2.y - p1.y) * 0.4);
+-      push3({ x: p1.x, y: p1.y - len }, catmullIn(i), p2);
++      push3({ x: p1.x, y: p1.y + s * len }, catmullIn(i), p2);
+       continue;
+     }
+     // body → body
+@@ -848,53 +851,100 @@ function buildTailedControlPoints(
+ // ── (V-d) SIDE TAIL DETOUR — the down-detour mirrored onto the VERTICAL axis ──
+ // A side tail's shoulders sit on a VERTICAL (left/right) box edge; the tip extends
+ // horizontally (xE ± TAIL_H) toward the speaker, rendered via overflow:visible just
+-// like the down tail's vertical extension. ZERO new constants: reuses TAIL_H (now the
+-// horizontal reach), the splice-1-for-3 3k+1 mechanism, and the reflow pattern. The
+-// tip's Y is the head aim (tailAnchorY in boxH space) → aims by construction. Built
+-// PARALLEL to the down-detour (master ruling: mirror, not generalize — the shipping
+-// down/spiky paths are untouched).
++// like the down tail's vertical extension. The tip's Y is the head aim (tailAnchorY
++// in boxH space) → aims by construction. Built PARALLEL to the down-detour (master
++// ruling: mirror, not generalize — the shipping down/spiky paths are untouched).
++//
++// One divergence from the mirror (org#730, the side-tail fold): the down tail
++// REPLACES the bottom anchor nearest its centre, but a side edge is short and its
++// anchors sparse, so the anchor nearest a side tail's centre could be a top or
++// bottom edge anchor (the shoulders then sat inside the body) or the anchor that
++// held a corner in (the reflow then bloated the body). The side tail is instead
++// INSERTED where the ring's chord crosses the tail's centre line on its side —
++// no anchor removed, so the count stays 3k+1 and no corner is exposed — and its
++// shoulders go in the order the ring travels that chord.
+ //
+ // MIRROR MAP: y↔x, boxW↔boxH, bottom-edge(yE)↔side-edge(xE), shoulderR/L↔shoulderT/B,
+-// horizontal-damped↔vertical-damped, lowestBodyY↔outermostBodyX.
++// horizontal-damped↔vertical-damped, lowestBodyY↔sideChordX.
++
++/** Where the ring's chord a→b crosses the horizontal line y = `at`, or null when
++ * the chord does not span it. */
++function chordXAt(a: Point, b: Point, at: number): number | null {
++  if ((a.y - at) * (b.y - at) > 0 || a.y === b.y) return null;
++  return a.x + ((at - a.y) * (b.x - a.x)) / (b.y - a.y);
++}
+ 
+-/** Index of the SIDE anchor (x > cx for a right tail / x < cx for a left tail) nearest
+- * the tail's vertical center — the one REPLACED by the three side-tail vertices
+- * (replacing one keeps the count integer → still 3k+1). Mirror of pickBottomAnchorIndex. */
+-function pickSideAnchorIndex(
++/** The ring chord on the tail's side (x beyond cx) that crosses the tail's centre
++ * line: `at` = the index the tail is inserted at (between ring[at-1] and ring[at]),
++ * `x` = the chord's x on that line, `descending` = the ring travels it downward. */
++function sideTailInsertion(
+   ring: RingVertex[],
+   cx: number,
+   center: number,
+   side: "left" | "right",
+-): number {
+-  let bi = -1;
+-  let best = Infinity;
++): { at: number; x: number; descending: boolean } {
+   for (let i = 0; i < ring.length; i++) {
+     const a = ring[i];
+-    if (side === "right" ? a.x <= cx : a.x >= cx) continue;
+-    const dd = Math.abs(a.y - center);
+-    if (dd < best) {
+-      best = dd;
+-      bi = i;
++    const b = ring[(i + 1) % ring.length];
++    const x = chordXAt(a, b, center);
++    if (x !== null && (side === "right" ? x > cx : x < cx)) {
++      return { at: i + 1, x, descending: b.y > a.y };
+     }
+   }
+-  return bi;
++  throw new Error(
++    `boxOrganicPath: no ${side} ring chord crosses the side tail's centre (y ${center})`,
++  );
+ }
+ 
+-/** Outermost body-anchor x on the tail side — the rescaled side edge the tail re-rides
+- * after a reflow. Mirror of lowestBodyY. */
+-function outermostBodyX(
++/** A body anchor the ring meets inside the tail's base span — before the entry
++ * shoulder or after the exit shoulder, but on the far side of it along the chord,
++ * or nearer to it than the shoulder's damped handle (4 px floor, see
++ * emitRingControlPoints) — would make the outline double back across the tail.
++ * Such an anchor sits beside the base, never at a corner, so it is dropped (the
++ * count stays 3k+1). */
++function dropAnchorsBehindShoulders(
+   ring: RingVertex[],
+-  cx: number,
+-  side: "left" | "right",
+-): number {
+-  let x = side === "right" ? -Infinity : Infinity;
+-  for (const pt of ring) {
+-    if (pt.kind !== "body") continue;
+-    if (side === "right" ? pt.x > cx : pt.x < cx) {
+-      x = side === "right" ? Math.max(x, pt.x) : Math.min(x, pt.x);
++  descending: boolean,
++): void {
++  const s = descending ? 1 : -1;
++  const handle = 4;
++  for (;;) {
++    const N = ring.length;
++    const entry = ring.findIndex(
++      (v) => v.kind === "shoulderT" || v.kind === "shoulderB",
++    );
++    const prev = (entry - 1 + N) % N;
++    const next = (entry + 3) % N;
++    if (
++      ring[prev].kind === "body" &&
++      s * (ring[prev].y - ring[entry].y) > -handle
++    ) {
++      ring.splice(prev, 1);
++    } else if (
++      ring[next].kind === "body" &&
++      s * (ring[next].y - ring[(entry + 2) % N].y) < handle
++    ) {
++      ring.splice(next, 1);
++    } else {
++      return;
+     }
+   }
+-  return x;
++}
++
++/** The side chord's x on the tail's centre line, read off the body anchors either
++ * side of the spliced tail — the rescaled side edge the tail re-rides after a
++ * reflow. Mirror of lowestBodyY. */
++function sideChordX(
++  ring: RingVertex[],
++  center: number,
++  fallback: number,
++): number {
++  const N = ring.length;
++  const entry = ring.findIndex(
++    (v) => v.kind === "shoulderT" || v.kind === "shoulderB",
++  );
++  const x = chordXAt(ring[(entry - 1 + N) % N], ring[(entry + 3) % N], center);
++  return x ?? fallback;
+ }
+ 
+ /** Re-place the three side-tail vertices on the rescaled side edge at CONSTANT size
+@@ -929,18 +979,20 @@ function reEncloseSideTailed(
+   tipY: number,
+   side: "left" | "right",
+   reach: number,
++  center: number,
+ ): void {
+   const enclosed = (): boolean =>
+     corners.every((c) => inPoly(c, emitRingControlPoints(ring)));
+   for (let pass = 0; pass < 8; pass++) {
+     if (enclosed()) break;
+     scaleBodyAnchors(ring, cx, cy);
++    const shoulder = ring.find((v) => v.kind === "shoulderT")!;
+     placeSideTailVertices(
+       ring,
+       yT,
+       yB,
+       tipY,
+-      outermostBodyX(ring, cx, side),
++      sideChordX(ring, center, shoulder.x),
+       side,
+       reach,
+     );
+@@ -948,8 +1000,9 @@ function reEncloseSideTailed(
+ }
+ 
+ /** (V-d) Build the side-tailed control array from repaired body anchors. Mirror of
+- * buildTailedControlPoints: splice the nearest side anchor for shoulderT/tip/shoulderB,
+- * tip extends horizontally to xE ± TAIL_H at the vertical aim, reflow re-rides at
++ * buildTailedControlPoints, except that shoulderT/tip/shoulderB are INSERTED on the
++ * side chord (see the section header) rather than replacing an anchor; the tip
++ * extends horizontally to xE ± reach at the vertical aim, the reflow re-rides at
+  * constant size. The tail extends sideways OUTSIDE the box (overflow:visible). */
+ function buildSideTailedControlPoints(
+   bodyAnchorsRepaired: Point[],
+@@ -966,18 +1019,34 @@ function buildSideTailedControlPoints(
+     y: p.y,
+     kind: "body",
+   }));
+-  const bi = pickSideAnchorIndex(ring, cx, tail.center, side);
+-  const xE = ring[bi].x;
++  const {
++    at,
++    x: xE,
++    descending,
++  } = sideTailInsertion(ring, cx, tail.center, side);
+   const tipX = side === "right" ? xE + reach : xE - reach;
+   const tipY = yT + tipFrac * (yB - yT);
+-  ring.splice(
+-    bi,
+-    1,
+-    { x: xE, y: yT, kind: "shoulderT" },
+-    { x: tipX, y: tipY, kind: "tip" },
+-    { x: xE, y: yB, kind: "shoulderB" },
++  // The shoulders go in the order the ring travels the chord. The ring runs one
++  // way round the box, so it travels one side edge down and the other up: a fixed
++  // top-then-bottom order drew a bow-tie on the upward edge that folded the tail
++  // back through the body (org#730: every balloon right of its speaker).
++  const top: RingVertex = { x: xE, y: yT, kind: "shoulderT" };
++  const bottom: RingVertex = { x: xE, y: yB, kind: "shoulderB" };
++  const tip: RingVertex = { x: tipX, y: tipY, kind: "tip" };
++  ring.splice(at, 0, ...(descending ? [top, tip, bottom] : [bottom, tip, top]));
++  dropAnchorsBehindShoulders(ring, descending);
++  reEncloseSideTailed(
++    ring,
++    cx,
++    cy,
++    corners,
++    yT,
++    yB,
++    tipY,
++    side,
++    reach,
++    tail.center,
+   );
+-  reEncloseSideTailed(ring, cx, cy, corners, yT, yB, tipY, side, reach);
+   // RQ-02: read the FINAL resolved shoulder x back off the ring (mirror of
+   // buildTailedControlPoints's resolvedY) — the same source-of-truth the
+   // emitted `d` used, no second computation.
+-- 
+2.55.0
+
+
+From 717c4f9e65ccc79b4f4c5ca6510c75fa4a4f6ebb Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 25 Sep 2026 13:09:58 +0100
+Subject: [PATCH 2/3] Keep the tailless tangents beside a side tail; pin the
+ fold (org#730)
+
+The body curves either side of an inserted side tail took their Catmull
+tangent from the tail's shoulder, which flattened them past the corner;
+the corner fell outside and the reflow scaled the body. They now look past
+the tail, so they are the tailless ring's own curves, which the corner
+repair already proved enclose. Down tails are untouched.
+
+Tests: side tails' outlines are simple loops and no larger than tailless
+bodies over a seeded census; the bake-vs-page pin is re-read from the live
+page for 999-S1's placement (a left tail since the fold fix), and the old
+right-tail case keeps a direction check (the tip leaves the given edge).
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .../src/layout/bakeBubble.test.ts             | 38 ++++++++--
+ .../src/organicBubbleBody.test.tsx            | 72 +++++++++++++++++++
+ .../src/organicBubbleGeometry.ts              | 15 +++-
+ 3 files changed, 116 insertions(+), 9 deletions(-)
+
+diff --git a/packages/comic-primitives/src/layout/bakeBubble.test.ts b/packages/comic-primitives/src/layout/bakeBubble.test.ts
+index cf361ec1..e9b125d2 100644
+--- a/packages/comic-primitives/src/layout/bakeBubble.test.ts
++++ b/packages/comic-primitives/src/layout/bakeBubble.test.ts
+@@ -741,10 +741,11 @@ it("makes the recorded opening tail deficit independently reproducible", () => {
+ });
+ 
+ describe("the legacy bake draws what the renderer draws (org#730 Amendment 10 P1)", () => {
+-  // 999-S1's placement: a RIGHT side tail whose anchor lies up and to the
+-  // left of the right edge. The renderer draws the given direction; the bake
+-  // once re-classified base→tip as "left" and drew a different balloon.
+-  const placement = {
++  // A RIGHT side tail whose anchor lies up and to the left of the right edge
++  // (999-S1's placement until the side-tail fold fix). The renderer draws the
++  // given direction; the bake once re-classified base→tip as "left" and drew a
++  // different balloon.
++  const rightTail = {
+     rect: { x: 158.3523846153846, y: 546.6468461538461, w: 356, h: 206 },
+     tailDir: "right" as const,
+     tailAnchorX: 336.3523846153846,
+@@ -755,11 +756,34 @@ describe("the legacy bake draws what the renderer draws (org#730 Amendment 10 P1
+     headHard: { x: -1e4, y: -1e4, w: 1, h: 1 },
+   };
+ 
++  it("draws the direction it is given, not one re-classified from base→tip", () => {
++    // The anchor lies above the balloon, so the topmost point is the tail's
++    // tip, and it leaves from the edge it was given.
++    const tipX = (tailDir: "left" | "right") => {
++      const poly = bakeLegacyBubblePlacement({ ...rightTail, tailDir }).polygon;
++      return poly.reduce((a, b) => (b.y < a.y ? b : a)).x;
++    };
++    const mid = rightTail.rect.x + rightTail.rect.w / 2;
++    expect(tipX("right")).toBeGreaterThan(mid);
++    expect(tipX("left")).toBeLessThan(mid);
++  });
++
+   it("matches the path the render page drew for that placement", () => {
+-    // The first vertex of the <path d> read from the live page (DOM probe,
+-    // 2026-09-25, ducktyper-worktrees parity run of 999-phase0-test S1).
++    // 999-S1's placement since the side-tail fold fix: a LEFT side tail. The
++    // first vertex of the <path d> read from the live page (DOM probe,
++    // 2026-09-25, the `sidetail` evidence run of 999-phase0-test S1).
++    const placement = {
++      rect: { x: 526.597914940094, y: 531.2646072477864, w: 356, h: 206 },
++      tailDir: "left" as const,
++      tailAnchorX: 471.420876824749,
++      tailAnchorY: 487.4296923076924,
++      text: "Phase zero measurement baseline.",
++      fontSize: 45,
++      maxW: 356,
++      headHard: { x: -1e4, y: -1e4, w: 1, h: 1 },
++    };
+     expect(
+-      bakeLegacyBubblePlacement(placement).d.startsWith("M 435.9951 103 "),
++      bakeLegacyBubblePlacement(placement).d.startsWith("M 404.8637 103 "),
+     ).toBe(true);
+   });
+ });
+diff --git a/packages/comic-primitives/src/organicBubbleBody.test.tsx b/packages/comic-primitives/src/organicBubbleBody.test.tsx
+index 81537dc3..425ddf48 100644
+--- a/packages/comic-primitives/src/organicBubbleBody.test.tsx
++++ b/packages/comic-primitives/src/organicBubbleBody.test.tsx
+@@ -30,6 +30,10 @@ import {
+ } from "./organicBubbleGeometry";
+ import { OrganicBubbleBody } from "./organicBubbleBody";
+ import { splitSeed } from "@sa/dynamics";
++import {
++  flattenBezierControlPoints,
++  segmentsIntersect,
++} from "./layout/polygon";
+ 
+ const SAMPLE_TEXT = "Hello, Rod.";
+ 
+@@ -1064,3 +1068,71 @@ describe("RULING-341 §5 — real, confirmed-live spear-tail defect (975-S8): ta
+     expect(fixedReach).toBeLessThan(TAIL_REACH_MAX - 20);
+   });
+ });
++
++describe("org#730 — side tails never fold back through the balloon", () => {
++  // The fold: the side tail was spliced top-then-bottom, but the ring travels
++  // its left edge upward, so every left tail drew a bow-tie back into the text
++  // (975-S6, 973-S4/S5 on main), and the shoulder handles pointed against the
++  // ring's travel, so right tails looped. Measured before the fix: 356/360 left
++  // and 324/360 right outlines of this census crossed themselves.
++  const controlPoints = (d: string) => {
++    const n = d.match(/-?\d+(\.\d+)?(e-?\d+)?/g)!.map(Number);
++    const pts = [];
++    for (let i = 0; i < n.length; i += 2) pts.push({ x: n[i], y: n[i + 1] });
++    return pts;
++  };
++  const crossesItself = (d: string): boolean => {
++    const poly = flattenBezierControlPoints(controlPoints(d));
++    const m = poly.length;
++    for (let i = 0; i < m - 1; i++) {
++      for (let j = i + 2; j < m - 1; j++) {
++        if (i === 0 && j === m - 2) continue;
++        if (segmentsIntersect(poly[i], poly[i + 1], poly[j], poly[j + 1])) {
++          return true;
++        }
++      }
++    }
++    return false;
++  };
++  const boxes = [
++    [300, 120],
++    [420, 160],
++    [240, 200],
++  ] as const;
++
++  it.each(["left", "right"] as const)(
++    "a %s side tail's outline is a simple loop, and its body is no bigger than the tailless one",
++    (side) => {
++      for (let s = 0; s < 20; s++) {
++        for (const [boxW, boxH] of boxes) {
++          for (const c of [0.2, 0.5, 0.8]) {
++            const seed = splitSeed(BR_SEED_BASE, `side-fold-${s}`);
++            const d = boxOrganicPath({
++              seed,
++              boxW,
++              boxH,
++              sideTail: resolveSideTail(boxH * c, boxH, side),
++              tailReach: 60,
++            });
++            expect(
++              crossesItself(d),
++              `${side} seed ${s} ${boxW}x${boxH} c ${c}`,
++            ).toBe(false);
++            // The far edge (away from the tail) is where a reflow's bloat shows.
++            const far = (path: string) => {
++              const xs = flattenBezierControlPoints(controlPoints(path)).map(
++                (p) => p.x,
++              );
++              return side === "left"
++                ? Math.max(...xs) - boxW
++                : -Math.min(...xs);
++            };
++            expect(far(d)).toBeLessThanOrEqual(
++              far(boxOrganicPath({ seed, boxW, boxH })) * 1.06 + 1e-6,
++            );
++          }
++        }
++      }
++    },
++  );
++});
+diff --git a/packages/comic-primitives/src/organicBubbleGeometry.ts b/packages/comic-primitives/src/organicBubbleGeometry.ts
+index 8a97107c..a39eb0fe 100644
+--- a/packages/comic-primitives/src/organicBubbleGeometry.ts
++++ b/packages/comic-primitives/src/organicBubbleGeometry.ts
+@@ -650,8 +650,19 @@ function emitRingControlPoints(ring: RingVertex[]): Point[] {
+   const push3 = (c1: Point, c2: Point, p: Point): void => {
+     cp.push(c1, c2, { x: p.x, y: p.y });
+   };
++  // A body curve's outer Catmull neighbour, looking past a side tail: a side
++  // tail is inserted between two body anchors (buildSideTailedControlPoints),
++  // so the body curves either side of it keep the tangents of the tailless
++  // ring the corner repair proved encloses. Taking the tangent from a shoulder
++  // flattened them and dropped a corner out (the reflow then bloated the body).
++  const outer = (j: number, step: 1 | -1): RingVertex => {
++    const v = at(j);
++    return v.kind === "shoulderT" || v.kind === "shoulderB"
++      ? at(j + 3 * step)
++      : v;
++  };
+   const catmullOut = (i: number): Point => {
+-    const p0 = at(i - 1);
++    const p0 = outer(i - 1, -1);
+     const p1 = at(i);
+     const p2 = at(i + 1);
+     return add(p1, mul(sub(p2, p0), 1 / 6));
+@@ -659,7 +670,7 @@ function emitRingControlPoints(ring: RingVertex[]): Point[] {
+   const catmullIn = (i: number): Point => {
+     const p1 = at(i);
+     const p2 = at(i + 1);
+-    const p3 = at(i + 2);
++    const p3 = outer(i + 2, 1);
+     return sub(p2, mul(sub(p3, p1), 1 / 6));
+   };
+   for (let i = 0; i < N; i++) {
+-- 
+2.55.0
+
+
+From ca9850865e82214cb2b9ec6cb1fbd19a165292d7 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 25 Sep 2026 13:53:56 +0100
+Subject: [PATCH 3/3] Start down tails on the bottom edge; drop anchors behind
+ their shoulders (org#730)
+
+The C3 evidence found 974-S2's split half with a down tail pointing back up
+into its text: on a near-square box's sparse ring the nearest anchor below
+centre was a side anchor, so the tail was spliced mid-height. The picker now
+takes only anchors below the box's diagonals. Separately, a centred tail on
+a wide box could keep a body anchor inside its shoulder's damped handle, and
+the outline doubled back; the side tail's rule for anchors behind a
+shoulder now applies along the bottom edge too.
+
+Census (30 seeds x 7 boxes x 5 centres x 3 reaches): self-crossing down
+outlines 234/3150 -> 0; shoulders mid-height on 974-S2's box 54/1200 -> 0;
+876 of the 3150 paths change, the rest are byte-identical.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .../src/organicBubbleBody.test.tsx            | 33 ++++++++++++++++++-
+ .../src/organicBubbleGeometry.ts              | 33 +++++++++++--------
+ 2 files changed, 51 insertions(+), 15 deletions(-)
+
+diff --git a/packages/comic-primitives/src/organicBubbleBody.test.tsx b/packages/comic-primitives/src/organicBubbleBody.test.tsx
+index 425ddf48..03232607 100644
+--- a/packages/comic-primitives/src/organicBubbleBody.test.tsx
++++ b/packages/comic-primitives/src/organicBubbleBody.test.tsx
+@@ -1069,7 +1069,7 @@ describe("RULING-341 §5 — real, confirmed-live spear-tail defect (975-S8): ta
+   });
+ });
+ 
+-describe("org#730 — side tails never fold back through the balloon", () => {
++describe("org#730 — tails never fold back through the balloon", () => {
+   // The fold: the side tail was spliced top-then-bottom, but the ring travels
+   // its left edge upward, so every left tail drew a bow-tie back into the text
+   // (975-S6, 973-S4/S5 on main), and the shoulder handles pointed against the
+@@ -1135,4 +1135,35 @@ describe("org#730 — side tails never fold back through the balloon", () => {
+       }
+     },
+   );
++  it("a down tail starts on the bottom edge and its outline is a simple loop", () => {
++    // 974-S2's split half (243.6 x 274, tail at the right end): on a
++    // near-square box the nearest anchor below centre was a side anchor, so
++    // the tail started mid-height and pointed back up into the text (54 of
++    // 1,200 seeds). Centred tails on wide boxes kept an anchor inside the
++    // shoulder's handle (234 of 3,150 outlines crossed themselves).
++    const cases = [
++      [243.6, 274, 1.05],
++      [243.6, 274, 0.9],
++      [160, 70, 0.5],
++      [480, 110, 0.5],
++      [540, 180, 0.5],
++    ] as const;
++    for (let s = 0; s < 30; s++) {
++      for (const [boxW, boxH, c] of cases) {
++        const resolved: { down?: { xL: number; xR: number; y: number } } = {};
++        const d = boxOrganicPath({
++          seed: splitSeed(BR_SEED_BASE, `down-fold-${s}`),
++          boxW,
++          boxH,
++          tail: resolveDownTail(boxW * c, boxW),
++          tailReach: 60,
++          lean: "right",
++          resolvedTailBase: resolved,
++        });
++        const at = `seed ${s} ${boxW}x${boxH} c ${c}`;
++        expect(crossesItself(d), at).toBe(false);
++        expect(resolved.down!.y, at).toBeGreaterThan(boxH);
++      }
++    }
++  });
+ });
+diff --git a/packages/comic-primitives/src/organicBubbleGeometry.ts b/packages/comic-primitives/src/organicBubbleGeometry.ts
+index a39eb0fe..d16b91d6 100644
+--- a/packages/comic-primitives/src/organicBubbleGeometry.ts
++++ b/packages/comic-primitives/src/organicBubbleGeometry.ts
+@@ -730,10 +730,14 @@ function emitRingControlPoints(ring: RingVertex[]): Point[] {
+  * REFLOW scales the BODY anchors and re-rides the tail at CONSTANT size (TAIL_W/
+  * TAIL_H fixed) until the corners are enclosed again — honoring "tail not scaled".
+  */
+-/** Index of the bottom anchor (y > cy) nearest the tail center — the one REPLACED
+- * by the three tail vertices (replacing one keeps the count integer → still 3k+1). */
++/** Index of the bottom anchor nearest the tail center — the one REPLACED by the
++ * three tail vertices (replacing one keeps the count integer → still 3k+1). A
++ * bottom anchor lies below the box's diagonals: on a near-square box's sparse
++ * ring, an anchor merely below centre can be a SIDE anchor, and a tail spliced
++ * there starts mid-height and points back up into the text (org#730, 974-S2). */
+ function pickBottomAnchorIndex(
+   ring: RingVertex[],
++  cx: number,
+   cy: number,
+   center: number,
+ ): number {
+@@ -741,7 +745,7 @@ function pickBottomAnchorIndex(
+   let best = Infinity;
+   for (let i = 0; i < ring.length; i++) {
+     const a = ring[i];
+-    if (a.y <= cy) continue;
++    if ((a.y - cy) / cy <= Math.abs(a.x - cx) / cx) continue;
+     const dd = Math.abs(a.x - center);
+     if (dd < best) {
+       best = dd;
+@@ -839,7 +843,7 @@ function buildTailedControlPoints(
+     y: p.y,
+     kind: "body",
+   }));
+-  const bi = pickBottomAnchorIndex(ring, cy, tail.center);
++  const bi = pickBottomAnchorIndex(ring, cx, cy, tail.center);
+   const yE = ring[bi].y;
+   const tipX =
+     lean === "right" ? xR - tipFrac * (xR - xL) : xL + tipFrac * (xR - xL);
+@@ -850,6 +854,8 @@ function buildTailedControlPoints(
+     { x: tipX, y: yE + reach, kind: "tip" },
+     { x: xL, y: yE, kind: "shoulderL" },
+   );
++  // The ring runs clockwise on screen: along the bottom edge, right to left.
++  dropAnchorsBehindShoulders(ring, "x", -1);
+   reEncloseTailed(ring, cx, cy, corners, xL, xR, tipX, reach);
+   // RQ-02: read the FINAL resolved shoulder y back off the ring — this is the
+   // exact y the emitted `d` passes through at x=xL/x=xR after any reflow, the
+@@ -908,32 +914,31 @@ function sideTailInsertion(
+ }
+ 
+ /** A body anchor the ring meets inside the tail's base span — before the entry
+- * shoulder or after the exit shoulder, but on the far side of it along the chord,
++ * shoulder or after the exit shoulder, but on the far side of it along the edge,
+  * or nearer to it than the shoulder's damped handle (4 px floor, see
+  * emitRingControlPoints) — would make the outline double back across the tail.
+  * Such an anchor sits beside the base, never at a corner, so it is dropped (the
+- * count stays 3k+1). */
++ * count stays 3k+1). `axis` is the edge's direction (y: a side edge, x: the
++ * bottom edge), `s` the sign the ring travels it in. */
+ function dropAnchorsBehindShoulders(
+   ring: RingVertex[],
+-  descending: boolean,
++  axis: "x" | "y",
++  s: 1 | -1,
+ ): void {
+-  const s = descending ? 1 : -1;
+   const handle = 4;
+   for (;;) {
+     const N = ring.length;
+-    const entry = ring.findIndex(
+-      (v) => v.kind === "shoulderT" || v.kind === "shoulderB",
+-    );
++    const entry = ring.findIndex((v) => v.kind !== "body" && v.kind !== "tip");
+     const prev = (entry - 1 + N) % N;
+     const next = (entry + 3) % N;
+     if (
+       ring[prev].kind === "body" &&
+-      s * (ring[prev].y - ring[entry].y) > -handle
++      s * (ring[prev][axis] - ring[entry][axis]) > -handle
+     ) {
+       ring.splice(prev, 1);
+     } else if (
+       ring[next].kind === "body" &&
+-      s * (ring[next].y - ring[(entry + 2) % N].y) < handle
++      s * (ring[next][axis] - ring[(entry + 2) % N][axis]) < handle
+     ) {
+       ring.splice(next, 1);
+     } else {
+@@ -1045,7 +1050,7 @@ function buildSideTailedControlPoints(
+   const bottom: RingVertex = { x: xE, y: yB, kind: "shoulderB" };
+   const tip: RingVertex = { x: tipX, y: tipY, kind: "tip" };
+   ring.splice(at, 0, ...(descending ? [top, tip, bottom] : [bottom, tip, top]));
+-  dropAnchorsBehindShoulders(ring, descending);
++  dropAnchorsBehindShoulders(ring, "y", descending ? 1 : -1);
+   reEncloseSideTailed(
+     ring,
+     cx,
+-- 
+2.55.0
+
