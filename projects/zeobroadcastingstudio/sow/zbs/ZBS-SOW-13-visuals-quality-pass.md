@@ -1,14 +1,14 @@
 ---
 sow: zbs
 n: 13
-rev: 2
+rev: 3
 created: 2026-09-25
 updated: 2026-09-25
 schema_rev: 17
 genre: sow
 project: zeobroadcastingstudio
-status: HELD
-lifecycle: HANDOVER
+status: DONE
+lifecycle: CLOSED
 title: "ducktyper-visuals quality pass: contrast, labels off marks, a site clock (PR #2, merged); rev 2: labels immune to host CSS (library PR #3, studio PR #16, awaiting the operator)"
 requested_by: "operator 2026-09-25 (chat), recorded verbatim on #735 comment 5825708032: 'both are approved, merged and branches deleted. Continue working in ducktyper-visuals and it should be the profrod-site zeo handling everything on its side, it will look at your repo and at the visuals and learn from you. Focus on getting your stuff right'"
 authority: "ZBS-SOW-01 §7; the operator's direction above, which answers ZBS-SOW-12 §5 questions 1 and 2 (the elders may still rule on R-9)"
@@ -26,7 +26,7 @@ last_head_sow_repo: 1a69d75e
 last_head_work_repo: "ducktyper-visuals 165e25f67e5a996916d82bb3c390987ee6e1d0ed (PR #3); zeobroadcastingstudio 19e6a02 (PR #16)"
 issue_first: true
 standdown_cause: BLOCKED-EXTERNAL
-standdown_ground: "library PR #3 (165e25f) and studio PR #16 (19e6a02) need the operator's approval; merge #3 first"
+standdown_ground: "closed: library #3 merged as b49816c (2026-09-25 03:29:13Z), studio #16 merged as 5fce90a (03:29:39Z); the studio lock names 165e25f, which is on the library main; check-vendor passes at 5fce90a"
 next_three_acts: ["after #3 and #16 merge: confirm the studio lock (165e25f) is on the library main", "more visuals on the same components: 2-D Gaussian covariance, probability trees, conditional probability, then the textbooks' deep-learning primitives", "a label scale option for narrow site columns if the profrod-site zeo asks for one"]
 ledger:
   - claim: contrast, label-on-mark check, site clock and reference pages
@@ -39,7 +39,7 @@ ledger:
     check: "library make check 20/20, make review 0 issues incl. hostile host CSS on 25 visuals with a self-test; studio make check exit 0 (89/89), build exit 0, review 276/69 stalled, 0 issues (readback-02)"
 ---
 
-**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `HELD` · **Lifecycle:** HANDOVER
+**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `DONE` · **Lifecycle:** CLOSED
 
 # ZBS-SOW-13: getting the visuals right
 
@@ -90,5 +90,14 @@ The studio's vendored copy (`054dd04`) is on the library's `main`, so no re-mate
   - A test rejects `fill` attributes on text.
   - The review renders all 25 visuals under a hostile host rule, and self-tests that the check can fail.
 - **Studio PR #16 @ `19e6a02`.** It re-vendors `165e25f`, verified by eye in both brands (readback-02).
+
+## 5. Closed (rev 3)
+
+| PR | Merged as | Merged at |
+|---|---|---|
+| ducktyper-visuals#3 | `b49816c` | 2026-09-25 03:29:13Z |
+| zeobroadcastingstudio#16 | `5fce90a` | 2026-09-25 03:29:39Z |
+
+`VENDOR.lock` names `165e25f`, which is on the library's `main`. `check-vendor.sh` passes at `5fce90a`.
 
 **Channel audit:** all decisions and requests in this SOW are filed on #735: yes.
