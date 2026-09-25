@@ -6,7 +6,7 @@ schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-24
-updated: 2026-09-24
+updated: 2026-09-25
 supersedes: ai
 requested_by: "R-36 amendment 1 §R-36j (evidence/zeo-rt/ZEO-RT-SOW-36/R-36-amendment-1-as-received.txt); operator 2026-09-24 ~22:00Z: 'add the gold mirror and the token watch to your queue, after your items 1 and 2. Start the R-36j findings, now seven, before building any of it'"
 status: FINDING
@@ -17,13 +17,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-rerun-20260924
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 5578f51c
+last_head_sow_repo: 5972c769
 last_head_work_repo: 3f2197aa
 issue_first: true
 next_three_acts:
-  - "elders: rule the design point below (a lock that restricts updates on main turns every gold merge into an admin bypass, which also bypasses the required check and the code-owner review) and who creates the v0.13.0 tag now that automated tagging on gold is ended"
-  - "operator (R-36 rollout step 1): the Apps, keys and a scratch private repo the live tests need, listed below; nothing is tested live before they exist"
-  - "ZEO-RT: run the live half of each item as its prerequisites appear, one FINDING update per item; build nothing (gold mirror, token watch) before its finding is filed"
+  - "operator (R-36 rollout step 1): the scratch private repo with both R-36a rulesets, the status and mirror Apps, and a role App plus fork on matorclawson; the live half waits on them"
+  - "ZEO-RT: run the seven live tests as prerequisites appear; item 5 is now five tests; if item 4 or 5 fails, stop and report before anything is locked"
+  - "ZEO-RT, queue after #159: the gold mirror (R-36k, with who merged each gold PR and a notice for any merge not by the operator), the token watch (hourly, R-36i), then zeo release tag on the fork (R-36l)"
 ledger:
   - claim: r36j-read-half
     state: FINDING
@@ -74,3 +74,21 @@ The elders rule; ZEO-RT only reports.
 - Woodpecker login as `matorclawson` and activation of the fork.
 
 If creating the App needs a web session on `matorclawson`, that session is the operator's.
+
+## Update, 2026-09-25 02:40Z: amendment 2 answers this SOW
+
+R-36 amendment 2 (`evidence/zeo-rt/ZEO-RT-SOW-36/R-36-amendment-2-as-received.txt`, sha256 `3a9b7f9e…`) replaces amendment 1 in full. It answers both questions:
+
+- **The lock is ZEO-RT's shape** (R-36a). One ruleset blocks every other branch and every tag, with the operator as the only bypass. `main` has the pull-request rule with no bypass for anyone. The operator's code-owner review and the green check bind every merge. Stale approvals are dismissed, and approval of the latest push is required.
+  - The price: the architect could press merge on a batch the operator already approved. That is ruled out by rule and caught by the gold mirror.
+- **Release tags** (R-36l). No automated identity tags gold. `zeo release tag` tags the fork, on the commit gold merged, after checking it is on gold's `main`. v0.13.0 is held until zero-employee's fork exists; `cmd/zeo/VERSION` and the deploy records identify it until then.
+- **R-36j item 5 is now five live tests** on the scratch repo:
+  1. the architect is refused a push to `main`, any other branch write, a tag, and a workflow;
+  2. it cannot merge a PR that is unapproved or whose approval a push dismissed;
+  3. its approval does not satisfy the code-owner review;
+  4. the operator cannot merge on a red or missing check, and is offered no bypass;
+  5. the operator's merge of an approved, green PR is a normal merge.
+
+  **If test 4 or 5 fails, ZEO-RT stops and reports before anything is locked.** The elders then re-rule R-36a.
+- **The gold mirror also records who merged each gold PR** (R-36a, R-36k item 7). A merge by anyone but the operator, or by auto-merge he enabled, is a defect that sends the one-sentence notice.
+- **ZEO-RT's stopping of its merge jobs** is recorded as done under R-36f.
