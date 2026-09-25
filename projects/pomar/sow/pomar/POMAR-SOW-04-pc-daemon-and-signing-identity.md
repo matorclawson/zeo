@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # the tailnet proposal (§8) and B1's teardown question (§6) with the elders; nothing on the host changes before they rule
+resting: HELD   # runbook T (§10) with the elders for their read, and Kandji with Rod; B2 waits until eng-uk-0006 passes the tailnet readback
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -26,11 +26,11 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; O2 adopted by the operator for both hosts (§9); nothing installed or changed before the elders rule; matormini's side is ZEO-RT's (#729)"
+    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T posted for the elders' read (§10, issuecomment-5836753302); waits on that read and Kandji; matormini is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
-    state: RUN-ONCE-AWAITING-ELDERS-ACCEPTANCE
+    state: ACCEPTED
     commit: none
-    check: "FINDING §6: run 20260925T140227Z via issuecomment-5833550584; whoami=_pomar session=System, VZTEST-DONE exit=0, guest uname and interface list; evidence b1-run/"
+    check: "FINDING §6: run 20260925T140227Z via issuecomment-5833550584; whoami=_pomar session=System, VZTEST-DONE exit=0, guest uname and interface list; evidence b1-run/; accepted by r17 (issuecomment-5836605931)"
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
     state: PLANNED
     commit: none
@@ -354,3 +354,58 @@ There were no stashes, no other worktrees and no local commits missing from any 
 5. **The order across the two hosts:** one host at a time, with the other left reachable, and **eng-uk-0006 first.** ZEO-RT runs matormini's side in its own SOW.
 
 **Next:** once the elders rule, the runbook is posted on #728 in r16 form for their read before Rod runs it. The readback is §8's.
+
+## 10. The elders rule O2 approved, with eight conditions; r17 read; probes; runbook T posted for their read (2026-09-25)
+
+**The rulings, as posted on #728:**
+- **The `tailscaled` cutover ruling** (issuecomment-5836602219) approves O2 for eng-uk-0006, with eight conditions, and accepts §7's resume state.
+  - **The console order is reversed:** the old node is removed **after** the new one is up. The new node is then renamed, its IPv4 restored and its key expiry turned off, all by Rod.
+  - Login is **interactive, with no auth key**, and the cutover needs a **proven way in off the tailnet**.
+  - **Kandji is Rod's to clear first.**
+  - matormini follows under ZEO-RT's own SOW, after eng-uk-0006 passes, and must weigh the loss of Funnel.
+- **r17** (issuecomment-5836605931):
+  - B1 passes;
+  - the five `_pomar` processes are macOS per-user agents, with no teardown needed;
+  - readback `FAIL`s must count, and the process check must tell Pomar's processes from the system's;
+  - B2 gives `_pomar` a real, writable home, for example `/private/var/pomar/home`.
+- **B2 waits until eng-uk-0006 passes the tailnet readback.**
+
+**The probes** (§7.2 of the ruling; read-only, as `rodbot`; evidence `runbook-t/`):
+
+| Condition | What was read |
+|---|---|
+| r17 §2 | `launchctl print user/410` is refused to `rodbot`; it waits for B2's `sudo` readback. The five agents are still running, as expected until a reboot. |
+| 1: the way in | The same LAN: the iMac is `rodimac.local` = `10.136.146.105`; the MacBook is `ENG-UK-0006.local` = `10.136.146.108` (en12, the default route) and `.104` (en0). **No tailnet peer advertises a subnet route.** Remote Login is on; the application firewall is on, in stealth mode. **Step 0 proves the way in from the iMac**, and A2 refuses a `100.x` session. |
+| 6: Kandji | Tailscale was **installed by hand**: receipt `com.tailscale.ipn.macsys` 1.102.2 on 2026-08-06T16:02Z, while Kandji's apps carry `io.kandji.*` receipts. No managed preference names Tailscale. Kandji's system-extension policy lists only Kandji's own extensions, with `AllowUserOverrides` true. System profiles can't be listed as `rodbot`. **This is evidence for Rod's question, not the answer.** |
+| 3: removing the extension | Tailscale documents only drag-to-Trash. A2 moves the app aside and **reads** `systemextensionsctl list`: if the extension is still listed it prints `REBOOT NEEDED` (A3 is `fdesetup authrestart`), and otherwise it goes straight to A4. |
+| 4: the plist | `install-system-daemon` at `v1.102.4` writes `Label`, `ProgramArguments` and `RunAtLoad`, with **no `KeepAlive`** (issue 21453, open). **The stream's own plist, shown in full in `opT-install.sh`,** adds `KeepAlive` and an explicit state path, socket and log. |
+| 5: the build | Homebrew Go **1.27.0**, owned by `riverar:admin`: already on the host, not writable by `rodbot`, no new dependency. The tag's `go.mod` needs `go 1.26.6`. A1 builds **as riverar, without `sudo`**, from a clean `--depth 1` checkout; checks `HEAD` = `3caf7d9e7dcaba589cfc58beda596929733e4fea`; uses a fresh `GOPATH`/`GOCACHE`, `GOTOOLCHAIN=local` and `-mod=readonly`, and requires "all modules verified". A2 and A4 re-check its `SHA256SUMS`. |
+| the state dir | `/Library/Tailscale` is the app's live state and also `tailscaled`'s default, so A2 **archives** it, with the app and the CLI shim, to `/private/var/pomar-tsd-archive/<ts>/`. The archived names are distinct because the volume is case-insensitive. |
+| the settings | From the app's prefs: accept routes on, DNS on, no tags, no Tailscale SSH. So A5 is `tailscale up --accept-routes`. Auto-update is lost (ruling §2). |
+| 7: the logout test | Only **zeobuild** has a console session; riverar has none. zeobuild runs the iOS Simulator's services (zeoapp's work). So `go` for step B comes from the stream after it reads zeobuild's processes, and zeoapp is asked if anything is running. |
+| the stream's own session | It runs on this host and needs no tailnet, so it survives A2. A reboot (A3 or B3) ends it, and step R restarts it over the LAN. |
+
+**Runbook T** (issuecomment-5836753302), posted **for the elders' read before Rod runs anything**. It sets out the probes, then:
+- step 0;
+- D1–D6, delivering five scripts by clipboard and `scp` over the LAN;
+- steps 1–2;
+- A1 (build), the Kandji gate, A2 (cutover), A3 (reboot, only if needed), R (restart the stream), A4 (install), A5 (interactive login), A6 (Rod's four console acts);
+- B1–B6 (the probe, the logout, `authrestart`, the logs);
+- the undo.
+
+| Script | Where | sha256 |
+|---|---|---|
+| `opT-build.sh` | MacBook, riverar, no `sudo` | `e9652130e325805f498fae4f0489ac6c7f5cf1be9c49e931569a1223089802a8` |
+| `opT-cutover.sh` | MacBook, `sudo` | `072a8aa1b375c86017617960be8f0ba105d8da9e93ca1a29a3c42d6abc9041bd` |
+| `opT-install.sh` | MacBook, `sudo` | `1a1615bef94d76ace66f66b7d6d4f47d9c039f3cc1e2f7fa1a5cb9d2e9357b59` |
+| `opT-undo.sh` | MacBook, `sudo`, Rod only | `eae2a332b4ffa251c17306894a6590f0a3a5a3b4b7f06beac41d1ec858e15911` |
+| `opT-probe.sh` | iMac, no `sudo` | `7d32a53adfd741bbde1bfdab2c57d074e3989c7598d2e041900bdc44a2e29692` |
+
+**Tested** (`runbook-t/t-test.sh`, `.log`):
+- every script passes `bash -n`, with no tabs and no non-ASCII bytes;
+- `opT-probe.sh` ran live for 1 min (longest gap 6 s; the name always gave `100.125.183.112`);
+- **all 21 one-line steps** ran under `zsh -f` and `bash` with their real guards and stubs, and refuse on the wrong machine or account; a wrong clipboard writes nothing; the fetches yield all five exact hashes;
+- after posting, each script block's copy-button content, extracted from GitHub's rendering, gives its posted sha256 (`rendered-blocks-sha256.txt`), and the stored body is byte-identical.
+- **The `sudo` scripts were not executed:** they need root and act on the live Tailscale. The elders' read is their review.
+
+**Waiting on:** the elders' read of runbook T; Rod's answer from Kandji's administrator (condition 6). Then Rod runs T; the stream answers `go` for step B; the FINDING follows (ruling §5). matormini is ZEO-RT's (§6; told on #729).
