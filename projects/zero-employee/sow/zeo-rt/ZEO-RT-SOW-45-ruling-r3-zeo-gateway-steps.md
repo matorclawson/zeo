@@ -23,9 +23,9 @@ last_head_sow_repo: 93906236
 last_head_work_repo: 3a65a565
 issue_first: true
 next_three_acts:
-  - "operator: step 0 (take back v1, key first), paste its readback; then step 1 (create the user as r3 sets it), paste its readback"
-  - "operator: step S (make socket_vmnet root-owned), paste its readback; without it a seat can become root and r3 §2.3 fails"
-  - "ZEO-RT: build the operator-connection PR (§1–§2) with its tests; steps 2–4 only after it is merged green"
+  - "ZEO-RT: build the operator-connection PR (r3 §1–§2): operator.sock, the UID boundary with the path as a second check, zeo.sock refusing operator methods, the seat-refusal tests"
+  - "operator: merge it once green; then steps 2 (install the gateway, root-owned), 3 (authorize the key) and 4 (the §7 readbacks), one at a time"
+  - "elders: the world-readable ZeoWork and AIPEMedia1 volumes, and the guest SMB share (findings, not acted on)"
 ledger:
   - claim: ruling-r3-recorded
     state: FINDING
@@ -130,3 +130,19 @@ Neither opens `rodbot`'s files to `zeo-gateway`: `rodbot`'s home is `750 rodbot:
 2. The Public folder share allows guest access. It is outside the gateway's path, and recorded.
 
 Step S is next.
+
+## Update, 15:35Z: step S done; the seat-to-root path is closed
+
+The operator ran step S: `/opt/colima/bin/socket_vmnet` went from `rodbot:staff 755` to `root:wheel 755` (sha256 `fb1f792a…`, unchanged content; `stepS-readback-operator.txt`).
+
+**A defect in the step's readback.** Its NOPASSWD list printed nothing, because ZEO-RT's pattern took `NOSETENV:` for the command in `NOPASSWD:NOSETENV: <cmd>`. ZEO-RT re-read it with a corrected pattern, as `rodbot` (`stepS-check-zeort.txt`):
+- every NOPASSWD target in `/etc/sudoers.d/colima` (`socket_vmnet`, `/sbin/route`, `/usr/bin/pkill`) is root-owned, and so are `/opt`, `/opt/colima` and `/opt/colima/bin`;
+- `rodbot` cannot write `socket_vmnet`, and `sudo -n true` fails.
+
+**The seat-to-root path is closed. r3 §2.3 holds for everything `rodbot` can read.**
+
+**The limit.** `/etc/sudoers` itself is readable only by root, so ZEO-RT could not list its NOPASSWD lines. Step 4's root-run readback re-checks every NOPASSWD target in `/etc/sudoers` and `sudoers.d`, with the corrected pattern.
+
+**Colima** runs `socket_vmnet` only when a VM with a network address starts. Ownership doesn't affect running it, so the next restart of the `zeoci` VM is the live proof. ZEO-RT watches it.
+
+**The operator's steps are done for now.** Steps 2–4 wait for the operator-connection PR, merged green.
