@@ -1,0 +1,10 @@
+# Read-only diagnostic through the org worker's own provider client (2026-09-24 ~13:25Z).
+# Only sizes and decode results were printed; no values, no token.
+/api/repos/3/pipelines?perPage=50&page=1: http 200, 1096416 bytes, DecodeProjection=authority.json_invalid (size >= 1 MiB)
+/api/repos/3/pipelines/61: http 200, 329680 bytes, ok
+/api/repos/2/pipelines?perPage=50&page=1: http 200, 269645 bytes, ok
+/api/repos/2/pipelines/140: http 200, 1551 bytes, ok   (#152, still "running" on agent 4)
+/api/repos/2/pipelines/141: http 200, 1436 bytes, ok   (#153, pending)
+/api/repos/2/pipelines/142: http 200, 1565 bytes, ok   (#154, pending)
+# With the fix (8dff1ee5, 32 MiB inventory bound), read-only:
+providerQuiescent: ci.worker_owned_execution_active   (reads through; 140 is the only blocker)
