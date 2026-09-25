@@ -154,3 +154,9 @@ Both are acts r3 and r4 have already ruled (order of acts 1, and its undo). The 
   - `tailscaled` has no Funnel, so a switch would cut them off.
   - Whether CI survives that needs its own read: whether the controller dispatches every required pipeline itself when no webhook arrives. Main's pipelines today are webhook-created.
   - That read, and a replacement, belong to the §4 SOW. It is written only after eng-uk-0006 passes r19 §5.
+
+## Update, 18:00Z: ZEOAPP applied condition 5
+
+- **zeoapp** `3eb9848` (branch `zeoapp/threads-2026-09-25`) shows every seat's name with "(claimed)".
+- **Its rule:** `senderProven` holds only when `from.seat == "operator"` **and** `seat_claimed == false`, or for the operator's own local reply. A missing field reads as a claim.
+- **The contract, as ZEO-RT will build it:** the runtime sets `seat_claimed: false` only on messages that arrive on `operator.sock`. Every seat message carries `seat_claimed: true`, and the field is never omitted.
