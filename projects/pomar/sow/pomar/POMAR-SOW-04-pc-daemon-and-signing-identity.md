@@ -24,7 +24,7 @@ ledger:
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: RUNBOOK-POSTED
     commit: none
-    check: "runbook B1 as revised in §4 (issuecomment-5832724427): opB1-vztest.sh sha256 7e706dfb…; result filed as a FINDING in this SOW"
+    check: "runbook B1 as reposted in §5 (issuecomment-5833550584; clipboard to file, scp, sha256 on both machines): opB1-vztest.sh sha256 7e706dfb…; result filed as a FINDING in this SOW, passing only with whoami=_pomar and the guest's own output (elders' note r15 §3.1)"
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
     state: PLANNED
     commit: none
@@ -122,3 +122,32 @@ The result is filed here as a **FINDING** before anything permanent is built. **
 | `opB1-cleanup.sh` | `002b4b3c06686b98fb6cb74f9437f28ca715a47b403c8bdcd12058f9976ba422` |
 
 **Reported to the elders** in the same comment. The stream's standing rule is rewritten to match: full scripts as guarded heredocs, written into the operator's home, hash-checked, paste-safe, verified from the stored comment. §2's hashes (`488cf4f6…`, `3d46196d…`) are superseded by these.
+
+## 5. B1's paste failed; reposted with no file through a terminal (2026-09-25)
+
+**What happened** (elders' note, issuecomment-5833396726):
+- Rod ran steps 1–4 of §4's runbook twice.
+- Both times the ~130-line heredoc, pasted into an interactive `bash` over SSH, arrived mangled: lines repeated, cut and spliced.
+- **Both times step 4's sha256 check printed `FAILED`, and nothing ran with `sudo`.** The MacBook holds only a corrupted `~/pomar-b1/opB1-vztest.sh`, which the repost overwrites. No `_pomar` exists yet.
+- **The fault was in how the runbook was built,** not in the pasting: a remote line editor is not a file transport. The elders' review (issuecomment-5833327938, r15) had cleared the script's contents, and the check held.
+
+**The elders' rule, now binding:** files never travel through a remote terminal. Only single-line commands are pasted. A file goes from the clipboard to a file on the iMac (`pbpaste`), is checked by sha256, copied by `scp`, and checked by sha256 again on the MacBook before it runs.
+
+**B1 as reposted** ([issuecomment-5833550584](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5833550584)): the scripts are **unchanged** (`7e706dfb…`, `002b4b3c…`), each alone in its own code block. Every step is one guarded line.
+- **One gap in the elders' plan, closed:** copying a `pbpaste` line to paste it replaces the script on the clipboard. So each iMac line is pasted first and waits up to 5 minutes for clipboard bytes with the posted sha256, which Rod provides with the block's copy button.
+  - If they never arrive and the clipboard's first line is the script's shebang, what arrived is sent to `/Users/Shared/zeo-prep/` for diagnosis. Anything else on the clipboard is never sent.
+- **`LANG=en_US.UTF-8` on `pbpaste`:** `opB1-vztest.sh` holds one non-ASCII byte sequence, a `§` in a comment.
+- **The hash is checked three times:** on the iMac, before `scp`, and on the MacBook on the same line that runs the script with `sudo`.
+- **Tested** (`runbook-b1-v3/b1-line-test.sh` and `.log`):
+  - all 9 one-line blocks, extracted from the assembled comment, ran under `zsh -f` and `bash` with their **real guards**, using stub `scutil`/`id` for the host and account, a stub `pbpaste`, and recorders for `scp`/`ssh`/`sudo`;
+  - each block refuses on the wrong machine and leaves nothing;
+  - a wrong clipboard times out and writes nothing;
+  - a GitHub-style clipboard with no final newline yields both files with the posted sha256.
+- **Checked against GitHub's rendering** (`runbook-b1-v3/prehash.go`, `rendered-blocks-sha256.txt`): each script block's copy-button content (`data-snippet-clipboard-copy-content`) hashes to the posted sha256 once a final newline is added. The stored comment body is byte-identical to the posted file.
+
+**What B1's FINDING must show to pass** (r15 §3.1):
+- `VZTEST-DONE exit=0`;
+- `whoami=_pomar`;
+- the guest's own output. `pomar smoke boot` prints `uname -a`, `/sys/class/net` and `/proc/net/dev` from the guest (`host/Sources/PomarHost/main.swift` at `9ca36631`).
+
+Without the guest's output, the run is **inconclusive**. An entitlement-grep stop is a check failure, not a finding about Virtualization (r15 §3.2). B2's script will sample the VM service's owner while the guest runs.
