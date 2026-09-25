@@ -35,38 +35,38 @@ say INFO "opB1 start $TS on macOS $(sw_vers -productVersion) ($(sw_vers -buildVe
 say INFO "go: $(/opt/homebrew/bin/go version); swift: $(swift --version 2>&1 | head -1)"
 
 teardown(){
-    say INFO "--- teardown"
-    if launchctl print system/$LABEL >/dev/null 2>&1; then launchctl bootout system/$LABEL && say OK "daemon booted out"; fi
-    [ -e "$PLIST" ] && rm -f "$PLIST" && say OK "plist removed"
-    # Keep the daemon's log beside this one before removing the test data.
-    [ -f "$JOBHOME/vztest.log" ] && cp "$JOBHOME/vztest.log" "/Users/Shared/zeo-prep/pomar-opB1-daemon-$TS.log" && chmod 644 "/Users/Shared/zeo-prep/pomar-opB1-daemon-$TS.log"
-    for d in "$DATA" "$JOBHOME" "$BUILD" "$BIN"; do
-        case "$d" in /private/var/pomar-vztest|/private/var/pomar-vztest-home|/private/var/tmp/pomar-build-*|/usr/local/libexec/pomar) ;; *) say FAIL "refusing to remove $d"; continue ;; esac
-        [ -e "$d" ] && rm -rf "$d" && say OK "removed $d"
-    done
-    say INFO "--- readback: nothing but _pomar should be left"
-    launchctl print system/$LABEL >/dev/null 2>&1 && say FAIL "daemon still loaded" || say OK "no daemon loaded"
-    [ -e "$PLIST" ] && say FAIL "plist still there" || say OK "no plist"
-    for d in "$DATA" "$JOBHOME" "$BIN"; do [ -e "$d" ] && say FAIL "$d still there" || say OK "no $d"; done
-    n=$(ps -axo user=,pid=,comm= | awk '$1=="_pomar"' | wc -l | tr -d ' ')
-    [ "$n" = 0 ] && say OK "no process runs as _pomar" || { say FAIL "$n processes run as _pomar:"; ps -axo user=,pid=,comm= | awk '$1=="_pomar"'; }
-    id _pomar >/dev/null 2>&1 && say INFO "_pomar kept (uid $(id -u _pomar)); the revert line removes it"
-    say DONE "opB1 finished (failed=$FAILED). Log: $LOG. Say 'B1 done' in the chat, or 'stuck at B1'."
+	say INFO "--- teardown"
+	if launchctl print system/$LABEL >/dev/null 2>&1; then launchctl bootout system/$LABEL && say OK "daemon booted out"; fi
+	[ -e "$PLIST" ] && rm -f "$PLIST" && say OK "plist removed"
+	# Keep the daemon's log beside this one before removing the test data.
+	[ -f "$JOBHOME/vztest.log" ] && cp "$JOBHOME/vztest.log" "/Users/Shared/zeo-prep/pomar-opB1-daemon-$TS.log" && chmod 644 "/Users/Shared/zeo-prep/pomar-opB1-daemon-$TS.log"
+	for d in "$DATA" "$JOBHOME" "$BUILD" "$BIN"; do
+		case "$d" in /private/var/pomar-vztest|/private/var/pomar-vztest-home|/private/var/tmp/pomar-build-*|/usr/local/libexec/pomar) ;; *) say FAIL "refusing to remove $d"; continue ;; esac
+		[ -e "$d" ] && rm -rf "$d" && say OK "removed $d"
+	done
+	say INFO "--- readback: nothing but _pomar should be left"
+	launchctl print system/$LABEL >/dev/null 2>&1 && say FAIL "daemon still loaded" || say OK "no daemon loaded"
+	[ -e "$PLIST" ] && say FAIL "plist still there" || say OK "no plist"
+	for d in "$DATA" "$JOBHOME" "$BIN"; do [ -e "$d" ] && say FAIL "$d still there" || say OK "no $d"; done
+	n=$(ps -axo user=,pid=,comm= | awk '$1=="_pomar"' | wc -l | tr -d ' ')
+	[ "$n" = 0 ] && say OK "no process runs as _pomar" || { say FAIL "$n processes run as _pomar:"; ps -axo user=,pid=,comm= | awk '$1=="_pomar"'; }
+	id _pomar >/dev/null 2>&1 && say INFO "_pomar kept (uid $(id -u _pomar)); the revert line removes it"
+	say DONE "opB1 finished (failed=$FAILED). Log: $LOG. Say 'B1 done' in the chat, or 'stuck at B1'."
 }
 trap teardown EXIT
 
 say INFO "--- 1. the role user"
 if id _pomar >/dev/null 2>&1; then
-    say OK "_pomar exists (uid $(id -u _pomar)); not changed"
+	say OK "_pomar exists (uid $(id -u _pomar)); not changed"
 else
-    uid=410
-    while dscl . -list /Users UniqueID | awk '{print $2}' | grep -qx "$uid" || dscl . -list /Groups PrimaryGroupID | awk '{print $2}' | grep -qx "$uid"; do uid=$((uid+1)); done
-    dscl . -create /Groups/_pomar && dscl . -create /Groups/_pomar PrimaryGroupID "$uid" && dscl . -create /Groups/_pomar RealName "Pomar role user" \
-    && dscl . -create /Users/_pomar && dscl . -create /Users/_pomar UniqueID "$uid" && dscl . -create /Users/_pomar PrimaryGroupID "$uid" \
-    && dscl . -create /Users/_pomar UserShell /usr/bin/false && dscl . -create /Users/_pomar NFSHomeDirectory /var/empty \
-    && dscl . -create /Users/_pomar RealName "Pomar role user" && dscl . -create /Users/_pomar IsHidden 1 && dscl . -create /Users/_pomar Password '*' \
-    || { die "could not create _pomar"; exit 1; }
-    say OK "created _pomar, uid/gid $uid"
+	uid=410
+	while dscl . -list /Users UniqueID | awk '{print $2}' | grep -qx "$uid" || dscl . -list /Groups PrimaryGroupID | awk '{print $2}' | grep -qx "$uid"; do uid=$((uid+1)); done
+	dscl . -create /Groups/_pomar && dscl . -create /Groups/_pomar PrimaryGroupID "$uid" && dscl . -create /Groups/_pomar RealName "Pomar role user" \
+	&& dscl . -create /Users/_pomar && dscl . -create /Users/_pomar UniqueID "$uid" && dscl . -create /Users/_pomar PrimaryGroupID "$uid" \
+	&& dscl . -create /Users/_pomar UserShell /usr/bin/false && dscl . -create /Users/_pomar NFSHomeDirectory /var/empty \
+	&& dscl . -create /Users/_pomar RealName "Pomar role user" && dscl . -create /Users/_pomar IsHidden 1 && dscl . -create /Users/_pomar Password '*' \
+	|| { die "could not create _pomar"; exit 1; }
+	say OK "created _pomar, uid/gid $uid"
 fi
 say INFO "_pomar: $(id _pomar); admin member: $(dseditgroup -o checkmember -m _pomar admin 2>&1 | head -1)"
 
@@ -112,16 +112,16 @@ chown root:wheel "$PLIST" && chmod 0644 "$PLIST" && plutil -lint "$PLIST" >/dev/
 launchctl bootstrap system "$PLIST" && say OK "daemon loaded" || { die "launchctl bootstrap failed"; exit 1; }
 say INFO "waiting for the smoke boot (kernel download and image pull first; up to 25 minutes)"
 for i in $(seq 1 150); do
-    grep -q "VZTEST-DONE" "$JOBHOME/vztest.log" 2>/dev/null && break
-    [ $((i % 6)) = 0 ] && say INFO "still waiting ($((i*10)) s): $(tail -1 "$JOBHOME/vztest.log" 2>/dev/null | cut -c1-120)"
-    sleep 10
+	grep -q "VZTEST-DONE" "$JOBHOME/vztest.log" 2>/dev/null && break
+	[ $((i % 6)) = 0 ] && say INFO "still waiting ($((i*10)) s): $(tail -1 "$JOBHOME/vztest.log" 2>/dev/null | cut -c1-120)"
+	sleep 10
 done
 say INFO "--- the daemon's log"
 cat "$JOBHOME/vztest.log" 2>/dev/null
 if grep -q "VZTEST-DONE exit=0" "$JOBHOME/vztest.log" 2>/dev/null; then
-    say OK "VZ booted a guest from a LaunchDaemon running as _pomar"
+	say OK "VZ booted a guest from a LaunchDaemon running as _pomar"
 else
-    die "no successful boot (see the daemon's log above)"
+	die "no successful boot (see the daemon's log above)"
 fi
 say INFO "VM services now: $(ps -axo user=,pid=,args= | grep -c '[c]om.apple.Virtualization.VirtualMachine')"
 exit 0

@@ -14,7 +14,7 @@ launchctl print system/$LABEL >/dev/null 2>&1 && launchctl bootout system/$LABEL
 [ -e "$PLIST" ] && rm -f "$PLIST" && say OK "plist removed"
 [ -f /private/var/pomar-vztest-home/vztest.log ] && cp /private/var/pomar-vztest-home/vztest.log "/Users/Shared/zeo-prep/pomar-opB1-daemon-cleanup-$TS.log" && chmod 644 "/Users/Shared/zeo-prep/pomar-opB1-daemon-cleanup-$TS.log"
 for d in /private/var/pomar-vztest /private/var/pomar-vztest-home /usr/local/libexec/pomar /private/var/tmp/pomar-build-*; do
-    [ -e "$d" ] && rm -rf "$d" && say OK "removed $d"
+	[ -e "$d" ] && rm -rf "$d" && say OK "removed $d"
 done
 n=$(ps -axo user= | awk '$1=="_pomar"' | wc -l | tr -d ' ')
 [ "$n" = 0 ] && say OK "no process runs as _pomar" || say FAIL "$n processes still run as _pomar"
