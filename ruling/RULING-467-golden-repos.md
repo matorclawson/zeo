@@ -1,5 +1,6 @@
 ---
 ruling: 467
+legacy_name: R-36 amendment 3
 genre: ruling
 title: "Golden repos are touched by no automated process: the architect holds forks, every role acts through a private App on those forks, and only the operator merges into gold"
 authority: operator        # the operator's direction of 2026-09-24, drafted with POMAR's steward; the elders strengthened the terms; POMAR's steward reviewed R-36 and the elders folded in its fixes; amendment 2 answers ZEO-RT's SOW-36 questions; amendment 3 carries the operator's direction that public gold keeps GitHub Actions (ZEO-RT SOW-37)
@@ -13,7 +14,7 @@ created: 2026-09-24
 updated: 2026-09-25
 landing_commit: self
 conformance: "no automated identity can write, merge, tag, delete, change settings or run workflows on any golden repo; private gold carries no workflows; public gold's workflows never run pull-request code with secrets; gold's required check is posted only from the CI system's own record, never from a status on a fork; every golden repo has a read-only mirror no automated identity can write; every automated write lands in a matorclawson fork; the only pull requests into golden repos are the architect's batches; nothing enters a golden repo's default branch without the operator's approval of its exact head and a green required check, with no bypass for anyone; the operator merges (by hand or by GitHub auto-merge he enabled); no automated identity creates a tag on gold; a golden repo is locked only after every stream that wrote to it has moved to its fork"
-legacy_name: R-36 amendment 3
+source_text: R-36 amendment 3
 source: "org-zeroemployeeorg#729 comment 5831138042"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-25T10:47:35Z

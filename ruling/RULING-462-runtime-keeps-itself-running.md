@@ -1,5 +1,6 @@
 ---
 ruling: 462
+legacy_name: R-31
 genre: ruling
 title: "The runtime keeps itself running and deploys itself; the operator approves, and never babysits"
 authority: operator        # the self-deploy decision is the operator's (2026-09-23); the elders wrote the terms
@@ -12,7 +13,7 @@ created: 2026-09-23
 updated: 2026-09-23
 landing_commit: self
 conformance: "over any 7-day window: zero CI outages whose recovery waited on an operator command; every restart, deploy, rollback and eviction is a record; the only operator acts are those listed in R-31e"
-legacy_name: R-31 amendment 5
+source_text: R-31 amendment 5
 source: "org-zeroemployeeorg#729 comment 5803300862"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-23T21:33:17Z

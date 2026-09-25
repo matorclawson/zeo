@@ -1,5 +1,6 @@
 ---
 ruling: 461
+legacy_name: R-30          # issue-717 elder series; R-17..R-29 land under the same scheme (R-30g step 3)
 genre: ruling
 title: "Records have one home and one writer per path: the org repo, the canonical schema, a single integrator"
 authority: master          # the elders act as Master for the zeo org; operator-directed
@@ -12,7 +13,7 @@ created: 2026-09-23
 updated: 2026-09-23
 landing_commit: self
 conformance: "the zeo org's Go schema validator exits 0 over the org corpus; every commit on main was made by the integrator identity; the stray-record scan lists zero records created after the cutover outside the org repo"
-legacy_name: R-30 amendment 3
+source_text: R-30 amendment 3
 source: "the elders' file RULING-NNN-records-have-one-home-R30-amendment-3-2026-09-23.md, delivered to ZEO-LEDGER's inbox by the operator"
 source_posted_by: operator
 source_posted_at: 2026-09-23T22:22:55Z

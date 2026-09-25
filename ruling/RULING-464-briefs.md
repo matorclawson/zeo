@@ -1,5 +1,6 @@
 ---
 ruling: 464
+legacy_name: R-33
 genre: ruling
 title: "Briefs: how the operator hands a stream a large, lasting context for a task"
 authority: operator        # the operator asked for the practice (2026-09-23); the elders wrote the terms
@@ -12,7 +13,7 @@ created: 2026-09-23
 updated: 2026-09-23
 landing_commit: self
 conformance: "every task started from operator-supplied context names a brief by path and sha256; every brief a stream used is committed verbatim under projects/<project>/briefs/ on its records branch; no brief is edited after commit"
-legacy_name: R-33
+source_text: R-33
 source: "the elders' file RULING-NNN-briefs-R33-2026-09-23.md, delivered to ZEO-LEDGER's inbox by the operator"
 source_posted_by: operator
 source_posted_at: 2026-09-23T22:24:46Z

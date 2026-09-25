@@ -1,5 +1,6 @@
 ---
 ruling: 467
+legacy_name: R-36
 genre: ruling
 title: "Golden repos are touched by no automated process: the architect holds forks, every role acts through a private App on those forks, and only the operator merges into gold"
 authority: operator        # the operator's direction of 2026-09-24, drafted with POMAR's steward; the elders strengthened the terms
@@ -13,7 +14,7 @@ created: 2026-09-24
 updated: 2026-09-24
 landing_commit: self
 conformance: "no automated identity can write, merge, tag, delete or change settings on any golden repo; every automated write lands in a matorclawson fork; the only pull requests into golden repos are the architect's batches, merged by the operator (by hand or by GitHub auto-merge he enabled); a golden repo is locked only after every stream that wrote to it has moved to its fork"
-legacy_name: R-36
+source_text: R-36
 source: "org-zeroemployeeorg#729 comment 5822885964"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-24T21:55:30Z

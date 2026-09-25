@@ -1,5 +1,6 @@
 ---
 ruling: 463
+legacy_name: R-32
 genre: ruling
 title: "Every stream runs under zeo, from one kit; streams start in waves sized to the operator's approvals; Pomar gets a dedicated venue"
 authority: operator        # the operator chose the streams and the Pomar host (2026-09-23); the elders wrote the terms
@@ -12,7 +13,7 @@ created: 2026-09-23
 updated: 2026-09-23
 landing_commit: self
 conformance: "no org work is done by a naked session; every live stream has a charter SOW, a records/<stream> branch and a zclaude launch line; the count of streams awaiting an operator approval never exceeds the R-32c limit; Pomar's venue ledger shows every VM it created torn down with its data"
-legacy_name: R-32
+source_text: R-32
 source: "org-zeroemployeeorg#729 comment 5801129067"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-23T19:05:27Z

@@ -1,5 +1,6 @@
 ---
 ruling: 466
+legacy_name: R-35 amendment 1
 genre: ruling
 title: "Every repo is zeo-ready before a stream starts in it: each org keeps its own record, the repo says it is run under zeo, and one command launches a stream"
 authority: operator        # the operator's direction of 2026-09-24; the elders wrote the terms
@@ -13,7 +14,7 @@ created: 2026-09-24
 updated: 2026-09-24
 landing_commit: self
 conformance: "no stream starts in a repo that lacks its committed zeo entry; every stream's records go to its own org's records repo; a stream is launched by one operator command whose output names the charter and its sha256"
-legacy_name: R-35 amendment 1
+source_text: R-35 amendment 1
 source: "org-zeroemployeeorg#729 comment 5807947313"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-24T04:55:44Z

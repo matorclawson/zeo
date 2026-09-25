@@ -12,6 +12,7 @@ landing_commit: self
 binds: [zeo-rt]
 genre: ruling
 legacy_name: [R-23, R-24]
+source_text: [R-23, R-24]
 source: "org-zeroemployeeorg#717 comment 5780531659"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-22T16:55:23Z

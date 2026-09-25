@@ -1,5 +1,6 @@
 ---
 ruling: 465
+legacy_name: R-34
 genre: ruling
 title: "CI capacity is per job and ephemeral: no standing reserves, no growing VM disks"
 authority: operator        # the operator's direction of 2026-09-24 03:1x; the elders wrote the terms
@@ -12,7 +13,7 @@ created: 2026-09-24
 updated: 2026-09-24
 landing_commit: self
 conformance: "no CI job is refused for space after it has started; disk used by CI returns to its idle baseline after every job; the number of projects CI can serve at once is set by a stated per-job budget, not by standing per-worker reserves"
-legacy_name: R-34
+source_text: R-34
 source: "org-zeroemployeeorg#729 comment 5806345918"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-24T02:25:23Z

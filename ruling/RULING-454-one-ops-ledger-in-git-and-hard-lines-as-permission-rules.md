@@ -11,8 +11,9 @@ updated: 2026-09-25
 landing_commit: self
 binds: [zeo-rt]
 genre: ruling
-superseded_in_part_by: "461 (R-30b supersedes R-25 section 2)"
 legacy_name: R-25
+superseded_in_part_by: "461 (R-30b supersedes R-25 section 2)"
+source_text: R-25
 source: "org-zeroemployeeorg#717 comment 5781043156"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-22T17:32:32Z
