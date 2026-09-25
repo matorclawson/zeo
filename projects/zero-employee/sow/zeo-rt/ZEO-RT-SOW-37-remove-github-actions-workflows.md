@@ -134,3 +134,19 @@ The operator, 2026-09-25:
 > if pomar is reliable and offers advantages, of course, public repos will also move away from github actions. We want to dogfood as much as we can, but also we have limited hardware currently, so the priority is on making pomar robust and on serving private repos that can't be served anymore with github actions
 
 So the public-workflow tuning is kept small: only billed runners, missing timeouts, and breakage or safety risks. The priority is Pomar's robustness and the private repos.
+
+## Update, 06:10Z: public workflows, minimal fixes only
+
+A read-only audit covered the 12 public repos' workflows (`public-actions-audit-summary.txt`). **None uses a billed runner.** Under the operator's priority (Pomar first, public tuning minimal), ZEO-RT fixed only real breakage and exposures, each pinned SHA confirmed against its tag:
+
+- **ducktyper-ai/tldw#2:** only owners, members and collaborators can start the Claude action; the branch-name script injection in the Supabase cleanup is closed; both actions are pinned; timeouts added.
+- **zeroemployeeorg/zeocreator#13:** the Verify timeout goes from 15 to 25 minutes (runs take 14).
+- **zeroemployeeorg/heist#2:** the empty `lint.yml`, which fails on every push, is removed.
+- **profrodai/sovereign-agent#106 and zeroemployeeorg/zeocore#75:** the PyPI publish action (in `id-token: write` jobs) is pinned by SHA.
+
+**For owners, not workflow changes:**
+- Rasa's `rasa-release` fails every 6 hours on a blocked `gh pr merge 48`: a maintainer's review, or `RASA_RELEASE_AUTO_MERGE=false`.
+- profrodai-resources' provenance check fails on a maintenance date that passed on 2026-09-03.
+- heist's `ci.yml` is red with expired logs.
+
+**Left for the canon (org #276):** moving the three repos on zeo.yml v1 to v2.2, and adding permissions and pins to the canon itself.
