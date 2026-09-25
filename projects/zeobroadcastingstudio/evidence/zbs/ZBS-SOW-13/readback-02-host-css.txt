@@ -1,0 +1,56 @@
+# readback-02: host-CSS fix. Library at 165e25f67e5a996916d82bb3c390987ee6e1d0ed (PR #3), studio at 19e6a026ee9b66a47eb63af128586d314f0dd433 (PR #16), Mac-mini, 2026-09-25T03:17:23Z
+
+## cause (studio src/styles/simulations.css:9)
+.simulation text { fill:var(--sim-ink); font-family:inherit; font-size:31px; font-weight:550; }
+
+## library: make check
+ℹ tests 20
+ℹ pass 20
+ℹ fail 0
+
+## library: review/report.json
+{
+  "visuals": 25,
+  "screenshots": 392,
+  "themes": [
+    "profrod",
+    "profrod-board",
+    "rasa",
+    "zero-employee"
+  ],
+  "hostileCssVisuals": 25,
+  "site": {
+    "noJavaScriptFigures": 25,
+    "runs": [
+      {
+        "stalled": false,
+        "played": 83,
+        "errors": 0
+      },
+      {
+        "stalled": true,
+        "played": 2,
+        "errors": 0
+      }
+    ],
+    "print": "1"
+  },
+  "issues": []
+}
+## studio: make check (log)
+sh src/vendor/ducktyper-visuals/check-vendor.sh && npm run check && npm test && npm run content:market
+check-vendor: 18 files match commit 165e25f67e5a996916d82bb3c390987ee6e1d0ed
+- 0 errors
+ℹ pass 89
+ℹ fail 0
+exit 0
+
+## studio: build
+04:11:19 [build] ✓ Completed in 345ms.
+04:11:20 [build] ✓ Completed in 778ms.
+04:11:24 ✓ Completed in 2.81s.
+04:11:24 [build] Complete!
+Built dist-server/live.mjs
+
+## studio: review-simulations (REVIEW_URL :4399)
+{"inspected":276,"stalledInspected":69,"issues":[]}
