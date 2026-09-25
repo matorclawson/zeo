@@ -7,12 +7,12 @@ updated: 2026-09-25
 schema_rev: 17
 genre: sow
 project: pomar
-status: PROGRESS   # was IN-PROGRESS, not in the linter's enum; corrected 2026-09-25 (§40)
+status: HANDOVER   # closed 2026-09-25 (§41); P-C continues in POMAR-SOW-04 (was PROGRESS; IN-PROGRESS before §40)
 lifecycle: HANDOVER   # was IMPLEMENTATION, not in the enum; corrected 2026-09-25 (§40)
-resting: HELD   # #12, #13, #14 await approval in order; DESIGN-02 with the elders (§40)
+resting: CLOSED-HANDED-OVER   # #12–#14 merged; r14; handed to POMAR-SOW-04 (§41)
 requested_by: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02 (r1, issuecomment-5801655368); continued under charter rev 3"
 done_when: "every P-B plan PR merged or re-ruled (6, 8′, A, 7, 11′, 9 zero-employee half, 12, 13; 9 zeoconnect half, 11″, 10, 11 as the rulings order them), each with make verify GREEN at its approved head and its evidence on records/pomar"
-restaufwand: "P-B: #12, #13, #14 to merge; DESIGN-02 with the elders; 11″, 10, 11 and zeoconnect's half of 9 (waits on zeocore on PyPI)"
+restaufwand: "none here: the open items are carried into POMAR-SOW-04 (§41.4)"
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -85,24 +85,24 @@ ledger:
     commit: "head 0b02a54f3d16487da5d5cd43f7636077aa0a9e47; merge 83509d29f4adddc270641be24531e6ef9d6001e1"
     check: "zeroemployeeorg/pomar#11; pr9-make-verify-0b02a54f3d16.log GREEN (deny-list required); pr9-ze-verify-runs.log A1–A8"
   - claim: "r12 (GitHub #12): the CI class as ruled, a per-host concurrency limit, a base with pinned Debian packages (jq)"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: "head 0fa1cc4b9a2b9e9f21f0993a01094f40fba0779f"
+    state: MERGED
+    commit: "head 0fa1cc4b9a2b9e9f21f0993a01094f40fba0779f; merge 3a93110d"
     check: "zeroemployeeorg/pomar#12; pr12-make-verify-0fa1cc4b9a2b.log GREEN (deny-list required); pr12-jq-run.log make verify GREEN in a guest"
   - claim: "r9 §2.2 (GitHub #13, stacked on #12): VM-service orphan check, reported and never signalled"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: "head ba747dec9fae9dac1268807cbcaa073f601294f8"
+    state: MERGED
+    commit: "head ba747dec9fae9dac1268807cbcaa073f601294f8; merge 3b41975b"
     check: "zeroemployeeorg/pomar#13; pr13-make-verify-ba747dec9fae.log GREEN (deny-list required); pr13-orphan-live.log (induced kill: VM service gone within 1 s, 0 orphans)"
   - claim: "DESIGN-01 step 1 (GitHub #14, stacked on #13): each attempt records its pins; the job home is /pomar/job"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: "head 24b4cf6476f62a7c115f9c25055b460d5e0905d2"
+    state: MERGED
+    commit: "head 24b4cf6476f62a7c115f9c25055b460d5e0905d2; merge 9ca36631accb2c621183c0850a6e8dbd9e42bd2c"
     check: "zeroemployeeorg/pomar#14; pr14-make-verify-24b4cf6476f6.log GREEN (deny-list required); pb14-gate-head.log make verify GREEN in a guest at this head"
-  - claim: "plan PRs 9 (zeoconnect half, waits for zeocore on PyPI), 11″, 10, 11 (order per rulings r9 §3, r10 §4)"
+  - claim: "plan PRs 9 (zeoconnect half, waits for zeocore on PyPI), 11″, 10, 11 (order per rulings r9 §3, r10 §4); #15 (inputs): carried into POMAR-SOW-04"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§40)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `CLOSED-HANDED-OVER` (§41)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1489,3 +1489,49 @@ From now on, every SOW or design change is linted in a guest before it is filed,
 **The stream's recommendation: A now, and B as a P-C test.**
 
 **Waiting on Rod:** #12 at `0fa1cc4b`, #13 at `ba747dec`, #14 at `24b4cf64`, in that order. **Waiting on the elders:** DESIGN-02.
+
+
+## 41. Closing: #12, #13, #14 merged; ruling r14; handover to POMAR-SOW-04 (2026-09-25)
+
+### 41.1 Merges
+
+| GitHub PR | Approved head (= gated head) | Review | Merged | Merge commit |
+|---|---|---|---|---|
+| [#12](https://github.com/zeroemployeeorg/pomar/pull/12), class as ruled, per-host limit, jq base | `0fa1cc4b` | rodriveracom APPROVED at `0fa1cc4b` | 12:27:54Z | `3a93110d` |
+| [#13](https://github.com/zeroemployeeorg/pomar/pull/13), VM-service orphan check | `ba747dec` | rodriveracom APPROVED at `ba747dec` | 12:28:13Z | `3b41975b` |
+| [#14](https://github.com/zeroemployeeorg/pomar/pull/14), pins recorded per attempt | `24b4cf64` | rodriveracom APPROVED at `24b4cf64` | 12:28:31Z | `9ca36631` |
+
+Post-merge, `make verify` on `main` @ `9ca36631` with the deny-list required is **GREEN** (`main-make-verify-9ca36631accb.log`), and the local branches are deleted.
+
+### 41.2 Ruling r14 ([issuecomment-5832235598](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5832235598); `ruling-r14-as-posted.md`)
+
+- **DESIGN-02 is decided as approach A:** a mode-0600 key under the role user `_pomar`. B (the Secure Enclave) is tested in P-C, and C is rejected.
+- **Five conditions,** the chief being that everything feeding a result lives under `_pomar`, including the mirrors and every cache. The binaries are installed by Rod from a clean checkout of a reviewed merge commit, and the stream's development manager has no key.
+- **r13 §5 is withdrawn,** because the linter is Go.
+- **The lint tool must use copy-in,** logging byte counts and sha256.
+- **P-C opens as POMAR-SOW-04.**
+
+### 41.3 The lint tool, rebuilt on copy-in (#15), and the four re-lints
+
+- **[#15](https://github.com/zeroemployeeorg/pomar/pull/15)** (`pb-15-inputs` @ `004414cab1ac978d254efdb8d5952f6dfb8519bd`, on `main`, GREEN, `pr15-make-verify-004414cab1ac.log`) adds **input files to a start request.**
+  - Each input is sent as bytes with its sha256; the manager never reads a client's path.
+  - The manager checks names, count, size and each hash, and records each input in the entry.
+  - The helper copies the inputs into the guest at `/pomar/inputs` before the command is released.
+- **`pomar-lint-in-guest`** now sends the document and `claude-md/CLAUDE.md` as inputs. It prints each file's byte count and sha256 on the host and in the guest, and fails unless they are equal.
+- **The re-lints** (`relint-r14.log`), with the whole file each time:
+
+  | Document | Bytes (host = guest) | sha256 (host = guest) | Result |
+  |---|---|---|---|
+  | POMAR-SOW-03 | 150 827 | `840453bf…` | PASS, 0 findings |
+  | POMAR-SOW-02 | 25 352 | `2277de27…` | PASS, 0 findings |
+  | DESIGN-01 | 9 130 | `79154f6c…` | PASS, 0 findings |
+  | DESIGN-02 | 8 009 | `9eac72e6…` | PASS, 0 findings |
+
+- **A slip, recorded:** the first batch of re-lints (12:23–12:25Z) ran the **old** tool, because the stream's write of the new one was refused (not read first). Those runs carry no byte counts and are **not** counted; the table above is the second batch.
+
+### 41.4 Handover
+
+- **This SOW closes here.** P-C continues in **POMAR-SOW-04**, which carries:
+  - P-B's open items: 11″ (PyPI) and `zeoconnect`'s half of 9, which wait for `zeocore`'s PyPI release; then 10 and 11;
+  - #15.
+- **Runbook B1** (the VZ-from-daemon test as `_pomar`, r14 §3.1) is prepared and posted from SOW-04 §2.

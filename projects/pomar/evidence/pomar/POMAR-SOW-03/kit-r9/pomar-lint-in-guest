@@ -1,18 +1,29 @@
 #!/bin/bash
-# lint-in-guest.sh ID CORPUS_RELPATH [CORPUS_ROOT]
+# pomar-lint-in-guest ID CORPUS_RELPATH [CORPUS_ROOT]
 #
 # Lints one records document with the org's linter (zero-employee's Go
-# `zeo lint`) inside a Pomar guest: zeo is built there from the pinned
-# zero-employee mirror, and the document travels with the corpus's
-# canonical claude-md/CLAUDE.md (which the linter reads for the doctrine
-# revision) as a gzip tar in the command. No zero-employee code runs on the
-# host. The payload must stay small: vminitd refused a 190 KB argument.
+# `zeo lint`) inside a Pomar guest (r11 §4.2: zero-employee code runs only
+# in guests). The document and the corpus's claude-md/CLAUDE.md go in by
+# copy-in as files (elders' ruling r14 §1): no size cap, and no partial
+# document. The log records each file's byte count and sha256 on the host
+# and in the guest; the tool fails unless they are equal.
 set -euo pipefail
 id=$1; rel=$2; root=${3:-$HOME/zeo/code/org-pomar}
 case "$rel" in */*.md) ;; *) echo "corpus path must be a .md path" >&2; exit 2 ;; esac
-b64=$(tar -C "$root" -czf - claude-md/CLAUDE.md "$rel" | base64 | tr -d '\n')
-[ ${#b64} -le 120000 ] || { echo "payload ${#b64} B is over the 120000 B this tool allows" >&2; exit 2; }
-script="set -e; mkdir -p /tmp/c; printf '%s' '$b64' | base64 -d | tar -C /tmp/c -xzf -; \
+doc=$root/$rel; canon=$root/claude-md/CLAUDE.md
+for f in "$doc" "$canon"; do [ -f "$f" ] || { echo "missing $f" >&2; exit 2; }; done
+hd="$(wc -c < "$doc" | tr -d ' ') $(shasum -a 256 "$doc" | cut -d' ' -f1)"
+hc="$(wc -c < "$canon" | tr -d ' ') $(shasum -a 256 "$canon" | cut -d' ' -f1)"
+echo "host document: $hd  $rel"
+echo "host canon:    $hc  claude-md/CLAUDE.md"
+dir=$(dirname "$rel")
+script="set -e; \
+gd=\"\$(wc -c < /pomar/inputs/doc.md) \$(sha256sum /pomar/inputs/doc.md | cut -d' ' -f1)\"; \
+gc=\"\$(wc -c < /pomar/inputs/CLAUDE.md) \$(sha256sum /pomar/inputs/CLAUDE.md | cut -d' ' -f1)\"; \
+echo \"guest document: \$gd\"; echo \"guest canon:    \$gc\"; \
+if [ \"\$gd\" = '$hd' ] && [ \"\$gc\" = '$hc' ]; then echo 'input_match=yes'; else echo 'input_match=NO'; exit 3; fi; \
+mkdir -p /tmp/c/claude-md /tmp/c/$dir; cp /pomar/inputs/doc.md /tmp/c/$rel; cp /pomar/inputs/CLAUDE.md /tmp/c/claude-md/CLAUDE.md; \
 go build -o /tmp/zeo ./cmd/zeo; echo \"zeo built from \$(git rev-parse HEAD)\"; \
 cd /tmp/c; set +e; /tmp/zeo lint --json $rel; echo \"lint_exit=\$?\""
-exec "$HOME/zeo/bin/pomar-run-attempt" "$id" 900 -- -mirror zero-employee -ref main -git -- /bin/sh -c "$script"
+"$HOME/zeo/bin/pomar-run-attempt" "$id" 900 -- -mirror zero-employee -ref main -git \
+	-input "doc.md=$doc" -input "CLAUDE.md=$canon" -- /bin/sh -c "$script"
