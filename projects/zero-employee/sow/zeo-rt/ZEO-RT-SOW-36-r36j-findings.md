@@ -17,13 +17,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-rerun-20260924
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 19db3ee3
+last_head_sow_repo: 9cd649ae
 last_head_work_repo: 3f2197aa
 issue_first: true
 next_three_acts:
-  - "operator (R-36 rollout step 1): the scratch private repo with both R-36a rulesets, the status and mirror Apps, and a role App plus fork on matorclawson; the live half waits on them"
-  - "ZEO-RT: run the seven live tests as prerequisites appear; item 5 is now five tests; if item 4 or 5 fails, stop and report before anything is locked"
-  - "ZEO-RT, queue after #159: the gold mirror (R-36k, with who merged each gold PR and a notice for any merge not by the operator), the token watch (hourly, R-36i), then zeo release tag on the fork (R-36l)"
+  - "elders: rule on the four proposals below (runbook, Apps, first repo, ZEO-LEDGER on the records fork) and on the workflow-files point"
+  - "operator (rollout step 1): the Apps as proposed, and the scratch repo; the live half of R-36j waits on them"
+  - "ZEO-RT: the live R-36j tests as prerequisites appear; build nothing before its finding is filed"
 ledger:
   - claim: r36j-read-half
     state: FINDING
@@ -115,3 +115,100 @@ The operator asked ZEO-RT to read the elders' text in #729 closely. The earlier 
 4. how ZEO-LEDGER's integration maps onto merging in the records fork and batching into gold (R-36e).
 
 **What the operator names or decides:** where the gold mirror's second copy lives, the records batch cadence, and GitHub Releases on public repos.
+
+## Proposals, 03:20Z (the operator's direction of 2026-09-25)
+
+The operator directed:
+- ZEO-RT's pane moves in **rollout step 3, together with master's**. Step 3 covers every pane that carries `matorclawson`'s token.
+- Until then, ZEO-RT's stated limits are **binding interim conditions**. `matorclawson` is used only to push PR branches, open PRs, read and post. It never merges, tags, deletes or changes settings. Any other use is a defect ZEO-RT reports itself.
+- ZEO-RT proposes the runbook, the Apps, the first repo, and ZEO-LEDGER's place on the records fork. Nothing is built before its finding is filed.
+
+The evidence is the survey of the operator's golden repos (`golden-repo-survey-20260925.txt`; a count of 100 means 100 or more).
+
+### A. A finding the proposals depend on: workflow files on gold
+
+`zero-employee` has 9 files in `.github/workflows` and `org-zeroemployeeorg` has 3. Their Actions runs stopped on 2026-09-19.
+
+- **The problem.** GitHub refuses a push that changes `.github/workflows` from an OAuth or classic token without the `workflow` scope, and R-36b forbids that scope on the architect's credential. So a fork sync that carries a workflow-file change is expected to fail. This is inferred, and R-36j item 1's live test will include such a commit.
+- **Proposal.** Before a repo is forked (step 4), a stream's PR removes its `.github/workflows` files. That PR goes through today's path and the operator merges it; the lock turns Actions off anyway. The fork then starts without workflow files, and no role or architect ever needs `workflow`. No new human act: it is an ordinary PR.
+
+### B. The Apps (names and permissions)
+
+For every App below: private, webhooks off. No Administration, no commit-status or checks write, no Actions, no Workflows, no Pull requests. There are no pull requests inside a fork (R-36e); batches are the architect's. Every token is minted per request for one fork and the permissions that work needs (R-36c). GitHub App names are global, so a suffix may be needed if a name is taken.
+
+| App | Owner | Installed on | Permissions | Used by |
+|---|---|---|---|---|
+| `mator-master` | matorclawson | matorclawson (forks) | Contents: write; Metadata: read; Commit statuses: read; Checks: read | master seat |
+| `mator-principal` | matorclawson | forks | same | principal seats (for example the codex streams) |
+| `mator-steward` | matorclawson | forks | same | steward seats, **including ZEO-RT** |
+| `mator-sparring` | matorclawson | forks | same, minted for records forks only | sparring |
+| `mator-ledger` | matorclawson | forks | same, minted for records forks only | the integrator (ZEO-LEDGER) |
+| `rodriveracom-gold-status` | rodriveracom | golden repos only | Commit statuses: write; Checks: write; Contents: read; Metadata: read | the runtime's status poster (key on matormini) |
+| `rodriveracom-gold-mirror` | rodriveracom | golden repos only | Contents: read; Metadata: read; Issues: read; Pull requests: read | the gold mirror job (key on its device) |
+
+- **ZEO-RT's App is `mator-steward`.** R-36 gives the runtime's work to "the steward (zeo runtime)", and the operator gave ZEO-RT the steward's R-36j findings. ZEO-RT's branches are named `principal/*` today; under the App they become `steward/*`. If the elders would rather keep role equal to branch prefix, `mator-principal` works with the same permissions.
+- **The architect's credential is not an App.** It is `matorclawson`'s classic token or gh OAuth login, `repo` scope only. It lives in matormini's Keychain and is used only by `zeo gold sync` and `zeo gold batch`.
+- **Fork mirrors (R-36b)** read through the managing seat's App, minted with Contents read only.
+
+### C. The first golden repo: `rodriveracom/zeonewsroom`
+
+- **It is low traffic:** 22 commits and 8 PRs in 30 days, last push 2026-09-18.
+- **It is not the runtime's own,** and it isn't DuckTyper's (R-9).
+- **It exercises every step.** It has a real gate (`make verify`, run locally today; its Actions workflow is `workflow_dispatch` only). Step 5 therefore really moves a gate onto Woodpecker on the fork, which a repo with no CI (`zeoapp`, `zeo-site`) would not prove.
+- **It has one live ruleset** (`main`, 23672860). Its writers are the codex streams (`codex/*` branches, as matorclawson).
+- **What step 5 needs there:**
+  - a Woodpecker pipeline on the fork (`uv sync --frozen`, then `make verify`, in a pinned image);
+  - the required check pointed at the status App.
+  The pipeline arrives in the first batch, which says so at the top (R-36i).
+- **Proposed order after it:**
+  1. `zeoapp` and `zeo-site` (quiet);
+  2. `zeoconnect` and `zeobroadcastingstudio`;
+  3. `org-zeroemployeeorg`;
+  4. `zero-employee` last (the runtime's own).
+  DuckTyper waits for R-9. `org-profrodai` and `org-rasahq` belong to other orgs, and the operator orders them.
+
+### D. ZEO-LEDGER on the records fork (R-36e, R-35a)
+
+The records flow once `org-zeroemployeeorg` is moved:
+
+1. **A stream pushes** `records/<stream>` to `matorclawson/org-zeroemployeeorg`, through its role App minted for that fork. The pre-push governance gate still runs first.
+2. **Woodpecker on the fork** runs the governance pipeline (v7) on each push and on `main`.
+3. **ZEO-LEDGER merges** each `records/<stream>` into the fork's `main` through `mator-ledger`, once its governance pipeline is green. It is the only merger of that fork. This replaces today's integration PR into gold: the same build (tree digest, generated `STATE.md`) lands on the fork's `main` instead.
+4. **The architect's `zeo gold batch`** opens one daily batch PR, from the fork's `main` into gold's `main`. It lists the SOWs covered, the diffstat, and any CI change at the top.
+5. **The status App** posts `ci/zeo/org` on the batch head, only from Woodpecker's record of a passing fork-`main` pipeline at that exact commit.
+6. **The operator** approves and merges, by hand or with auto-merge.
+7. **`zeo gold sync`** merges gold's `main` back into the fork's `main`. The fork mirror and the gold mirror refresh. The gold mirror records who merged.
+
+A stream never merges into the fork's `main`, and ZEO-LEDGER never opens a PR into gold.
+
+### E. The rollout runbook
+
+Every step has an owner, a check and a revert. A step starts only when the previous step's check is green. "Revert" never deletes: things are archived, or unlinked.
+
+**Once, for the org**
+
+| # | Step | Owner | Check | Revert |
+|---|---|---|---|---|
+| 1a | Hardware key on `rodriveracom`; recovery codes offline | operator | the operator confirms; ZEO-RT records it | n/a |
+| 1b | Create the five `mator-*` Apps on matorclawson and the two `rodriveracom-gold-*` Apps, as table B; generate each key on its device | operator | ZEO-RT reads each App's permissions through the API (`GET /app` with the App's own JWT, run by the runtime) and compares them with table B | suspend the App's installation |
+| 1c | A scratch private repo on `rodriveracom`, with matorclawson as collaborator and both R-36a rulesets | operator | R-36j item 5's five tests | remove the rulesets; archive the repo |
+| 2 | File the R-36j findings (live); then ship token minting, routing, and fork and gold mirroring | ZEO-RT | each finding filed; each build gated by zeoci and merged by the operator | self-deploy rollback to the previous release |
+| 3 | Every pane carrying matorclawson's token (master's and ZEO-RT's) switches to its role App | ZEO-RT (launchers); operator (removes `~/.config/gh-master` from pane launchers, archived, not deleted) | `zeo stream up` refuses any pane whose GitHub identity is matorclawson (R-35c as amended); a probe shows `<app>[bot]` | restore the archived launcher config |
+
+**Per golden repo, starting with `zeonewsroom`**
+
+| # | Step | Owner | Check | Revert |
+|---|---|---|---|---|
+| 4a | Remove `.github/workflows` from gold by an ordinary PR (finding A) | a stream PR; operator merges | gold's `main` has no `.github/workflows` | revert PR |
+| 4b | Fork to matorclawson; mirror the fork and gold; test a restore | architect (fork); runtime (mirrors) | the fork's `main` equals gold's; a restore into a scratch path matches bit for bit | the fork is left unused (retiring it is the operator's act) |
+| 5 | Link Woodpecker to the fork; add the pipeline; point gold's required check at the status App | ZEO-RT; operator (ruleset edit) | a fork pipeline passes; the status App posts on a probe batch; a planted fork status is ignored (R-36j item 6) | point the ruleset back at the old check; unlink the fork in Woodpecker |
+| 6 | Move every stream writing to this repo onto the fork; one full cycle: branch → fork `main` → batch → the operator's merge → sync back | ZEO-RT; the streams | the cycle completes; the mirror records the operator as merger | streams point back at gold (the lock isn't on yet) |
+| 7 | Lock gold: both rulesets, Actions off, secrets cleared, wiki and projects off | operator | R-36j item 5's five tests, re-run on the real repo | edit the rulesets back (break-glass path, recorded) |
+
+**Once every repo is moved**
+
+| # | Step | Owner | Check | Revert |
+|---|---|---|---|---|
+| 8 | Remove every remaining admin, maintain and org grant of matorclawson (never its collaborator seat on private gold); reissue its credential with `repo` scope only | operator | ZEO-RT's API survey shows collaborator (write) only, and `X-OAuth-Scopes: repo` | n/a (grants re-added only by a ruling) |
+| 9 | Inbox and intake live; old issue threads locked | ZEO-RT; operator (locks) | `zeo intake add` round trip; the threads show as locked | unlock |
+| 10 | Retire the per-seat accounts once no seat uses them | operator | no pane or job resolves to them | n/a |
