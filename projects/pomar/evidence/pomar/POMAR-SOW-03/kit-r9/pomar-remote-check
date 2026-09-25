@@ -21,10 +21,18 @@ for d in "$HOME/zeo/code/pomar" "$HOME/zeo/code/org-pomar"; do
 		check "$d" "$u"
 	done
 done
+# Mirrors are what guests run: only the named test sources may be mirrored
+# while a seat token sits on the host (elders' ruling r11 §4.2).
+SOURCES="rodriveracom/zero-employee rodriveracom/zeoconnect"
 for m in "$HOME"/zeo/pomar-data/mirrors/*.git; do
 	[ -d "$m" ] || continue
 	for u in $(git --git-dir="$m" config --get-regexp '^remote\..*\.(url|pushurl)$' | awk '{print $2}'); do
 		check "$m" "$u"
+		r=$(printf '%s\n' "$u" | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##; s#/$##')
+		case " $SOURCES " in
+		*" $r "*) ;;
+		*) echo "NOT-A-SOURCE $m $u (r11 §4.2: only the named test sources run in guests)"; bad=1 ;;
+		esac
 	done
 done
 exit $bad

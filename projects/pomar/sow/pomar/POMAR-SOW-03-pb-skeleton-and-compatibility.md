@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #9 awaits approval; #10 and #11 held (§35.3); jq, the class and the Woodpecker time asked (§36.4); next the concurrency run once the class is chosen
+resting: READY-FOR-P-C-DESIGN-MEMO   # #9, #10, #11 merged (§37); class, slot rule and jq with the elders; Woodpecker time with Rod
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -70,16 +70,16 @@ ledger:
     commit: "head 7e210381780e3d0defed137e9b0118bb4d593e34; merge e9d324ba69040e451d84361310337ab50ccdc531"
     check: "zeroemployeeorg/pomar#8; prA-make-verify-7e210381780e.log GREEN (deny-list required, 17 entries, 0 findings); prA-host-disk-full-runs.log runs 1–4"
   - claim: "plan PR 7 (GitHub #9): transfer mechanism A, the pinned source copied into the guest over vsock"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: "head c1d92d272060936c4b9cb305e398dc0c0de636e3"
+    state: MERGED
+    commit: "head c1d92d272060936c4b9cb305e398dc0c0de636e3; merge 327b350e9129e10c4786d2ae2db1d5a2aad18406"
     check: "zeroemployeeorg/pomar#9; pr7-make-verify-c1d92d272060.log GREEN (deny-list required); pr7-copy-in-runs.log"
   - claim: "plan PR 11′ (GitHub #10, stacked on #9): Go module proxy for guests over vsock"
-    state: PR-OPEN-HELD-AT-REVIEW
-    commit: "head 652646ff2534614ba544c75f50cbb16fb044418d"
+    state: MERGED
+    commit: "head 652646ff2534614ba544c75f50cbb16fb044418d; merge 277ef37236c400cddd71fe12525c747948f9260b"
     check: "zeroemployeeorg/pomar#10; pr11p-make-verify-652646ff2534.log GREEN (deny-list required); pr11p-live.log G3-egress-1..5 and positive rows; held until A is switched (r9 §1.3)"
   - claim: "plan PR 9, zero-employee half (GitHub #11, stacked on #10): make verify in a guest; peaks from the VM service; capacity plan"
-    state: PR-OPEN-HELD-AT-REVIEW
-    commit: "head 0b02a54f3d16487da5d5cd43f7636077aa0a9e47"
+    state: MERGED
+    commit: "head 0b02a54f3d16487da5d5cd43f7636077aa0a9e47; merge 83509d29f4adddc270641be24531e6ef9d6001e1"
     check: "zeroemployeeorg/pomar#11; pr9-make-verify-0b02a54f3d16.log GREEN (deny-list required); pr9-ze-verify-runs.log A1–A8"
   - claim: "plan PRs 9 (zeoconnect half, waits for zeocore on PyPI), 11″, 10, 11 (order per rulings r9 §3, r10 §4)"
     state: PLANNED
@@ -87,7 +87,7 @@ ledger:
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§36)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-P-C-DESIGN-MEMO` (§37)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1220,3 +1220,71 @@ What 11′ does not cover and PR 11 keeps:
 4. Still open from §35.3: runbook 3 (hold), and what lets #10 (and so #9's children, #11) merge.
 
 **Next, needing no approval:** the concurrency run once the class is chosen; the P-C orphan check for VM services (r9 §2.2), which the new link makes possible. **Waiting on Rod:** #9 at `c1d92d27`.
+
+
+## 37. #9, #10, #11 merged; ruling r11; condition 4.2 held in code; concurrency measured, and the capacity plan corrected (2026-09-25)
+
+### 37.1 Merges
+
+| GitHub PR | Plan | Approved head (= gated head) | Review | Merged | Merge commit |
+|---|---|---|---|---|---|
+| [#9](https://github.com/zeroemployeeorg/pomar/pull/9) | 7, copy-in | `c1d92d27` | rodriveracom APPROVED at `c1d92d27` | 02:07:36Z | `327b350e` |
+| [#10](https://github.com/zeroemployeeorg/pomar/pull/10) | 11′, module proxy | `652646ff` | rodriveracom APPROVED at `652646ff` | 02:08:02Z | `277ef372` |
+| [#11](https://github.com/zeroemployeeorg/pomar/pull/11) | 9, `zero-employee` half | `0b02a54f` | rodriveracom APPROVED at `0b02a54f` | 02:11:07Z | `83509d29` |
+
+- **Order:** #10 merged after #9, and at the head its G3 evidence was taken on (`652646ff`). So r11 §4.1's re-run is not needed, and §4.3 holds.
+- **Gate:** post-merge `make verify` on `main` @ `83509d29` with the deny-list required is **GREEN** (`main-make-verify-83509d29f4ad.log`), and the local branches are deleted.
+- **Plan PRs merged:** 1–7, 8′, A, 11′, and 9's `zero-employee` half.
+
+### 37.2 Ruling r11 ([issuecomment-5825566029](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5825566029); `ruling-r11-as-posted.md`)
+
+- **Runbooks 3 and 4 are withdrawn.** `pomar-ops/opA1-login-zeo.sh` stays as a record and **is never run**; it was never run.
+- **Pomar's target identity** is its R-36 role App on `matorclawson`'s forks. That is the steward's work, not this stream's.
+- **The interim ends** when pomar's seat moves to that App or pomar's repositories move to forks, whichever comes first.
+- **#10 may merge under the wrapper-bounded interim** on three conditions, all met (§37.1, §37.3).
+- **Charter rev 3 addendum 4** replaces §3b; addendum 3 is void.
+- **The attempt record as R-36i's input** is a P-C design item with stated fields, filed as a design memo before it is built.
+
+### 37.3 r11 §4.2, held in code: only the named test sources run in guests
+
+- `pomar-remote-check` refuses a mirror whose remote is not `rodriveracom/zero-employee` or `rodriveracom/zeoconnect` (`NOT-A-SOURCE`). A negative control with a `pomar` mirror exits 1.
+- The hook refuses a `mirror sync` naming any other repository.
+- **Tests:** 5 of 5 cases pass (`gh-guard-tests-20260924.txt`, appended). The live hook also refused the stream's own first test command, because its text named non-source syncs. The cases were then run from a file (`pr9-runs/r11-hook-cases.sh`).
+- Kit copies are refreshed in `kit-r9/`.
+
+### 37.4 Concurrency, measured (`pr9-concurrency/`; `main` @ `83509d29`; `zero-employee` @ `259676026202`; 2 GiB each; disk peak class 3 GiB)
+
+Starts were 1.2 s apart, and every VM service linked uniquely (no `link` notes). Host memory pressure stayed at 74–92% free with **0 swap-outs** throughout.
+
+| Run | Concurrent | Admission | Per-job wall | CPU s per job | Result | All done |
+|---|---|---|---|---|---|---|
+| 7 × 2 vCPU | 7 | the 8th **refused** `cpu-slots` (16 > 14) | 352–357 s | 466 | **all 7: 76 ok, `jq` only** | 372 s |
+| 14 × 1 vCPU | 14 | the 15th **refused** `cpu-slots` | 610–641 s; two at **1043 and 1067 s** | 494–510 | **8 of 14 had extra failures** | 1067 s |
+| 10 × 1 vCPU | 10 | – | 506–530 s | 451–471 | **all 10: 76 ok, `jq` only** | 540 s |
+
+**At 14-way, the extra failures are timing failures caused by contention:**
+- `money`: "record p95 1085.75ms exceeds 500ms";
+- `service`: "coordinator did not become ready … within 5 s", and a receipt not written in time;
+- `standingrecovery`: `fence_lost`;
+- two attempts hung in a test until Go's 10-minute timeout (`TestStartupCancellationAndLateReturnCannotOverwriteLaterRun`).
+
+None of these appeared alone, at 7 × 2 vCPU, or at 10 × 1 vCPU. **So a CI result produced at 14-way is not a trustworthy result for this job**, although admission allowed it.
+
+**§36.3's plan is corrected:**
+- **The CPU slots were counted wrongly for this host.** 16 logical CPUs minus a 2-CPU reserve gave 14. The clean ceiling measured falls between 10 and 14, matching **12 performance cores minus the 2 reserved = 10**; the 4 efficiency cores do not carry a gate's timing budget.
+- **The stream proposes that CPU slots count performance cores only (minus the reserve) on Apple silicon.** On this host that makes 10.
+
+| Class | Slots (P-cores − 2 = 10) | Concurrent, measured clean | Per job under that load | Jobs per hour, measured |
+|---|---|---|---|---|
+| 2 vCPU · 2 GiB | 10 ÷ 2 = 5 (7 also measured clean) | 7 measured / 5 by the rule | 352–357 s at 7 | ≈ 71 at 7 |
+| 1 vCPU · 2 GiB | 10 | **10** | 506–530 s | ≈ 67 |
+
+**R-34's ≥ 10 parallel is met on this MacBook only by the 1-vCPU class under the performance-core slot count,** at about 67 jobs an hour. The 2-vCPU class gives similar throughput with fewer, faster jobs. Memory (10 × 2.32 = 23 GB) and disk (10 × 13 GiB claims = 130 GiB against 230 GiB under the floor) do not bind.
+
+### 37.5 Asks
+
+1. **The elders:** the class (1 vCPU · 2 GiB with 10 slots, or 2 vCPU · 2 GiB), and the slot rule (performance cores − 2 on Apple silicon). Also the earlier proposals: a 3 GiB disk peak, and admission counting the cap + 0.3 GB. The code changes are small (a `hw.perflevel0.logicalcpu` read, and the class figures) and wait for the word, so that no capacity claim precedes it.
+2. **The elders:** `jq` (§36.4 q1), unchanged.
+3. **Rod:** the Woodpecker duration for `zero-employee` @ `259676026202` (§36.4 q3), unchanged.
+
+**Next, needing no approval:** the P-C design memo for the attempt record as R-36i's input (r11 §6), and the VM-service orphan check (r9 §2.2).
