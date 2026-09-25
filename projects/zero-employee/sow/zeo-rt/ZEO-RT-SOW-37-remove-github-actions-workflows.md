@@ -128,3 +128,9 @@ The operator, 2026-09-25:
   - still blocked on the tool permission: sovereign-agent-private and RasaHQ/rasa-community (internal).
 - **Next:** a read-only audit of the 12 public repos' workflows for billed runners, timeouts, concurrency, pinning, risky triggers and schedules at risk of the 60-day disable. Then small tuning PRs.
 - **For the elders:** R-36a turns Actions off on every golden repo, and names public gold such as `profrodai/sovereign-agent`. The operator now keeps Actions on public repos. The reason R-36a gave (a write collaborator could run workflows with the repo's secrets) matters less on public gold, where the architect has no role. ZEO-RT asks the elders to amend R-36a for public gold.
+
+**The operator's clarification, same hour:**
+
+> if pomar is reliable and offers advantages, of course, public repos will also move away from github actions. We want to dogfood as much as we can, but also we have limited hardware currently, so the priority is on making pomar robust and on serving private repos that can't be served anymore with github actions
+
+So the public-workflow tuning is kept small: only billed runners, missing timeouts, and breakage or safety risks. The priority is Pomar's robustness and the private repos.
