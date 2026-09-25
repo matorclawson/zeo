@@ -1,0 +1,21 @@
+# Reproduction, 2026-09-24 ~13:35-13:50Z on Mac-mini. Scripts: /Volumes/ZeoWork/tmp/zbs/scratch/raf-freeze.mjs, raf-old.mjs, raf-steps.mjs
+# Playwright cached Chromium 1234, 1920x1080, /preview/profrod/2026-09-24-vector-databases/<cue> served by a ZBS-only controller on port 4311
+# "FROZEN" = window.requestAnimationFrame passes the first 2 callbacks, then never calls back (an embedded browser that stops ticking)
+# Before the fix (build of d381ceb, same content as main 9593e64):
+main2 normal cue 10 visible values: 25/25
+main2 normal cue 11 visible values: 12/12
+main2 normal cue 20 visible values: 15/15
+main2 normal cue 23 visible values: 5/5
+main2 FROZEN cue 10 visible values: 0/25
+main2 FROZEN cue 11 visible values: 0/12
+main2 FROZEN cue 20 visible values: 0/15
+main2 FROZEN cue 23 visible values: 0/5
+# Older instruments under the same stall (visible text/elements): cue 7 diagram 14, cue 46 retrieval 19, cue 49 retrieval 25
+# After the fix (branch zbs/fix-stalled-clock-2026-09-24 @ 08b0d1a):
+fix FROZEN cue 10 visible values: 25/25
+fix FROZEN cue 11 visible values: 12/12
+fix FROZEN cue 20 visible values: 15/15
+fix FROZEN cue 23 visible values: 5/5
+fix FROZEN cue 36 visible values: 4/4
+FROZEN cue 30 steps 1-6 visible 40/40, 44/44, 48/48, 44/44, 24/24, 16/16
+FROZEN cue 20 steps 1-5 visible 15/15 each; step 5 screenshot shows epoch-120 positions

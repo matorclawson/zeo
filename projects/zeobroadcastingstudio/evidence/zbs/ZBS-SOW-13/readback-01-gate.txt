@@ -1,0 +1,62 @@
+# readback-01: ducktyper-visuals gate at d035498d953ba9cb7cd3e22d6571b9850b1e6c88 (PR #2) on Mac-mini, 2026-09-25T02:43:43Z
+$ make check
+exit 0
+✔ the catalog holds at least 20 visuals with unique ids, all valid (8.753791ms)
+✔ every step renders at progress 0, 0.5 and 1 in every theme without bad numbers (800.88875ms)
+✔ rendering is deterministic (176.419792ms)
+✔ the final frame of every step shows every label, value and caption it declares (62.324208ms)
+✔ out-of-range steps and progress land on a finished frame (3.757208ms)
+✔ every matrix layout stays inside the frame with readable cells (0.168917ms)
+✔ docs/CATALOG.md is up to date (7.09975ms)
+✔ every text color in every rendered frame meets 4.5:1 against the paper (246.361ms)
+✔ runStep reaches the final frame when frames keep coming (0.530917ms)
+✔ runStep lands on the final frame when animation frames stall (0.075334ms)
+✔ a cancelled step never calls back again (0.062458ms)
+✔ timeline maps seconds to steps that build, then hold (0.318959ms)
+✔ tween: entrances start invisible, exits vanish, the final frame is exactly the step (0.250959ms)
+✔ stagger windows stay inside the step and finish at its end (0.078625ms)
+✔ exact rationals and number formatting (0.2525ms)
+✔ probability helpers agree with known values (0.390834ms)
+✔ every theme meets WCAG contrast: text 4.5:1 on paper and on wells, marks 3:1 (1.677458ms)
+✔ every equation in the catalog typesets with KaTeX in strict mode (22.270959ms)
+✔ terms become classes and take their role color; hidden terms are transparent (3.25325ms)
+✔ an unknown macro fails loudly instead of rendering red text (0.18625ms)
+ℹ tests 20
+ℹ suites 0
+ℹ pass 20
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1458.419167
+
+$ review/report.json from make review at this head
+{
+  "visuals": 25,
+  "screenshots": 392,
+  "themes": [
+    "profrod",
+    "profrod-board",
+    "rasa",
+    "zero-employee"
+  ],
+  "site": {
+    "noJavaScriptFigures": 25,
+    "runs": [
+      {
+        "stalled": false,
+        "played": 83,
+        "errors": 0
+      },
+      {
+        "stalled": true,
+        "played": 2,
+        "errors": 0
+      }
+    ],
+    "print": "1"
+  },
+  "issues": []
+}
+# contrast audit before the change (theme hex values of main @ ccfae28), ratio against paper
+profrod: focus/s1 text 4.34, s4 text 4.45, highlight mark 2.61 | profrod-board: s3 text 3.77, bad in a cell 3.92 | rasa: all pass | zero-employee: accent/s0 3.17, focus/s1 3.19, good/s4 3.30, bad/s5 3.82 text; highlight/s3 mark 2.22
