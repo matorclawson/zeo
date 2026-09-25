@@ -17,12 +17,12 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-token-watch-20260925
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 81faa867
+last_head_sow_repo: ab456338
 last_head_work_repo: afc0e6ac
 issue_first: true
 next_three_acts:
   - "operator: review and merge (auto-merge) the 10 tuning PRs and sovereign-agent-private#4"
-  - "operator: HMLTS and cdtm_appliednlp (rodriveracom, public) refuse matorclawson; they wait for their fork under the runbook, or the operator applies the two committed changes himself"
+  - "operator: remove the required check zeo from org-profrodai's ruleset so #136 (approved) can merge"
   - "canon owner: zeo.yml permissions and pins in the canon (org #276)"
 ledger:
   - claim: r36j-item9
@@ -90,3 +90,12 @@ One PR per repo. Every changed file parses and passes all five conditions: read-
   - heist `ci`: `simpleaudio` cannot build (missing ALSA headers), red on main since March.
   Both need their owners.
 - **Guessed timeouts:** HMLTS and cdtm_appliednlp `ci` (30 min) and homework `grade` (60) have no run history to measure, and their PRs say so.
+
+## Update, 12:00Z: the operator's scope, and merges
+
+**Scope (the operator, 2026-09-25):** fleet work covers every repo in `zeroemployeeorg` and `profrodai`, plus the **private** `rodriveracom` repos with a commit since 2026-08-01. Old public personal repos are out, so `rodriveracom/HMLTS` and `cdtm_appliednlp` are dropped: no PR, and not an open item.
+
+- **Merged:** zero-employee#162, sovereign-agent-private#4 and zeonewsroom#9. Every in-scope private repo is now without workflows, except `org-profrodai`.
+- **org-profrodai#136:** approved, but blocked by its required check `zeo`, which the removed workflow posted. It needs the operator to remove that check from the repo's ruleset.
+- **The 10 public tuning PRs:** three are clean (quackvideo#2, zeocreator#14, zeotool#3). The rest wait on the operator's approval.
+  - profrodai-resources#16 and heist#3 show red for reasons that predate them: the maintenance date, and the ALSA build.
