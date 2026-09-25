@@ -1,0 +1,168 @@
+one-line guarded steps:       23
+##### zsh -f
+-- 0 on MacBook (refuse):
+You are on the MacBook: type exit first
+-- 0:
+    STUB ssh -o ConnectTimeout=10 riverar@eng-uk-0006.local c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac
+-- D1 wrong clip:
+NOW click the copy button of the opT-build.sh block (waiting up to 5 minutes)
+NOT RECEIVED: say stuck at T step D1
+-- fetch opT-build.sh:
+NOW click the copy button of the opT-build.sh block (waiting up to 5 minutes)
+OK opT-build.sh received and checked
+-- fetch opT-cutover-v2.sh:
+NOW click the copy button of the opT-cutover-v2.sh block (waiting up to 5 minutes)
+OK opT-cutover-v2.sh received and checked
+-- fetch opT-install-v2.sh:
+NOW click the copy button of the opT-install-v2.sh block (waiting up to 5 minutes)
+OK opT-install-v2.sh received and checked
+-- fetch opT-undo-v2.sh:
+NOW click the copy button of the opT-undo-v2.sh block (waiting up to 5 minutes)
+OK opT-undo-v2.sh received and checked
+-- fetch opT-probe.sh:
+NOW click the copy button of the opT-probe.sh block (waiting up to 5 minutes)
+OK opT-probe.sh received and checked
+-- D6:
+opT-undo-v2.sh: OK
+opT-probe.sh: OK
+SENT, go to step 1
+    STUB ssh riverar@eng-uk-0006.local mkdir -p pomar-tsd
+    STUB scp opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/
+-- 1:
+    STUB ssh riverar@eng-uk-0006.local
+-- 2 on iMac (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- 2 as rodbot (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- 2:
+opT-cutover-v2.sh: OK
+opT-install-v2.sh: OK
+opT-undo-v2.sh: OK
+-- F on iMac (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- F:
+tee: /Users/Shared/zeo-prep/pomar-tsd-stepF.log: Permission denied
+2026-09-25T18:44:13Z supportsauthrestart=true filevault_users=riverar zeobuild 
+FILEVAULT OK
+    STUB sudo fdesetup list
+-- A1:
+opT-build.sh: OK
+WOULD-RUN-BUILD
+-- A2:
+opT-cutover-v2.sh: OK
+    STUB sudo bash T/home/pomar-tsd/opT-cutover-v2.sh 10.136.146.105 50000 10.136.146.108 22
+-- A3/B3:
+    STUB sudo fdesetup authrestart
+-- R on iMac:
+    STUB ssh -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
+-- R zclaude as riverar (refuse):
+WRONG MACHINE OR USER: say stuck at T step R
+-- R zclaude:
+    STUB zclaude pomar ~/zeo/code/pomar matorclawson --continue
+-- A4:
+opT-install-v2.sh: OK
+    STUB sudo bash T/home/pomar-tsd/opT-install-v2.sh
+-- A5:
+    STUB sudo /usr/local/bin/tailscale up --accept-routes
+-- B1 on MacBook (refuse):
+You are on the MacBook: type exit first
+-- B2 screen sharing:
+    STUB open vnc://eng-uk-0006.local
+-- B4:
+PROBE LOG SENT
+    STUB scp T/home/pomar-tsd/pomar-tsd-probe-X.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/
+-- B5 on iMac (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- undo:
+opT-undo-v2.sh: OK
+    STUB sudo bash T/home/pomar-tsd/opT-undo-v2.sh
+-- files:
+e9652130e325805f  opT-build.sh
+d889167271d06fec  opT-cutover-v2.sh
+16bbfae701a2a115  opT-install-v2.sh
+7d32a53adfd741bb  opT-probe.sh
+3c4f7dc34c41bef2  opT-undo-v2.sh
+##### bash
+-- 0 on MacBook (refuse):
+You are on the MacBook: type exit first
+-- 0:
+    STUB ssh -o ConnectTimeout=10 riverar@eng-uk-0006.local c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac
+-- D1 wrong clip:
+NOW click the copy button of the opT-build.sh block (waiting up to 5 minutes)
+NOT RECEIVED: say stuck at T step D1
+-- fetch opT-build.sh:
+NOW click the copy button of the opT-build.sh block (waiting up to 5 minutes)
+OK opT-build.sh received and checked
+-- fetch opT-cutover-v2.sh:
+NOW click the copy button of the opT-cutover-v2.sh block (waiting up to 5 minutes)
+OK opT-cutover-v2.sh received and checked
+-- fetch opT-install-v2.sh:
+NOW click the copy button of the opT-install-v2.sh block (waiting up to 5 minutes)
+OK opT-install-v2.sh received and checked
+-- fetch opT-undo-v2.sh:
+NOW click the copy button of the opT-undo-v2.sh block (waiting up to 5 minutes)
+OK opT-undo-v2.sh received and checked
+-- fetch opT-probe.sh:
+NOW click the copy button of the opT-probe.sh block (waiting up to 5 minutes)
+OK opT-probe.sh received and checked
+-- D6:
+opT-undo-v2.sh: OK
+opT-probe.sh: OK
+SENT, go to step 1
+    STUB ssh riverar@eng-uk-0006.local mkdir -p pomar-tsd
+    STUB scp opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/
+-- 1:
+    STUB ssh riverar@eng-uk-0006.local
+-- 2 on iMac (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- 2 as rodbot (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- 2:
+opT-cutover-v2.sh: OK
+opT-install-v2.sh: OK
+opT-undo-v2.sh: OK
+-- F on iMac (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- F:
+tee: /Users/Shared/zeo-prep/pomar-tsd-stepF.log: Permission denied
+2026-09-25T18:44:20Z supportsauthrestart=true filevault_users=riverar zeobuild 
+FILEVAULT OK
+    STUB sudo fdesetup list
+-- A1:
+opT-build.sh: OK
+WOULD-RUN-BUILD
+-- A2:
+opT-cutover-v2.sh: OK
+    STUB sudo bash T/home/pomar-tsd/opT-cutover-v2.sh 10.136.146.105 50000 10.136.146.108 22
+-- A3/B3:
+    STUB sudo fdesetup authrestart
+-- R on iMac:
+    STUB ssh -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
+-- R zclaude as riverar (refuse):
+WRONG MACHINE OR USER: say stuck at T step R
+-- R zclaude:
+    STUB zclaude pomar ~/zeo/code/pomar matorclawson --continue
+-- A4:
+opT-install-v2.sh: OK
+    STUB sudo bash T/home/pomar-tsd/opT-install-v2.sh
+-- A5:
+    STUB sudo /usr/local/bin/tailscale up --accept-routes
+-- B1 on MacBook (refuse):
+You are on the MacBook: type exit first
+-- B2 screen sharing:
+    STUB open vnc://eng-uk-0006.local
+-- B4:
+PROBE LOG SENT
+    STUB scp T/home/pomar-tsd/pomar-tsd-probe-X.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/
+-- B5 on iMac (refuse):
+WRONG MACHINE OR USER: type exit and start again at step 1
+-- undo:
+opT-undo-v2.sh: OK
+    STUB sudo bash T/home/pomar-tsd/opT-undo-v2.sh
+-- files:
+e9652130e325805f  opT-build.sh
+d889167271d06fec  opT-cutover-v2.sh
+16bbfae701a2a115  opT-install-v2.sh
+7d32a53adfd741bb  opT-probe.sh
+3c4f7dc34c41bef2  opT-undo-v2.sh
+guarded lines in the post:       23

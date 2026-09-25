@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook T (§10) with the elders for their read, and Kandji with Rod; B2 waits until eng-uk-0006 passes the tailnet readback
+resting: HELD   # runbook T v2 (§11) with the elders for their read, and Kandji (three questions) with Rod; B2 waits until eng-uk-0006 passes the tailnet readback
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -26,7 +26,7 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T posted for the elders' read (§10, issuecomment-5836753302); waits on that read and Kandji; matormini is ZEO-RT's (#729)"
+    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 posted (§11, issuecomment-5837733323); waits on the elders' read of v2, Kandji (three questions) and step 0; matormini is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: ACCEPTED
     commit: none
@@ -409,3 +409,53 @@ There were no stashes, no other worktrees and no local commits missing from any 
 - **The `sudo` scripts were not executed:** they need root and act on the live Tailscale. The elders' read is their review.
 
 **Waiting on:** the elders' read of runbook T; Rod's answer from Kandji's administrator (condition 6). Then Rod runs T; the stream answers `go` for step B; the FINDING follows (ruling §5). matormini is ZEO-RT's (§6; told on #729).
+
+## 11. Runbook T not cleared as posted; v2 reposted with six fixes (2026-09-25)
+
+**The elders' note** (issuecomment-5837588271): they read the exact posted bytes, and all five hashes match and parse. The design meets the ruling, but it is **not cleared as posted: six fixes** are needed, two of which could strand the host. **Step 0 may run now.** Kandji gets a third question: would its endpoint protection allow an ad-hoc-signed network daemon?
+
+**Runbook T v2** (issuecomment-5837733323). The three changed scripts have new names; `opT-build.sh` and `opT-probe.sh` are byte-identical to v1.
+
+| Script | sha256 |
+|---|---|
+| `opT-cutover-v2.sh` | `d889167271d06fecfe046245c546c6a756e81bdce195f34d04de844ebaeea83f` |
+| `opT-install-v2.sh` | `16bbfae701a2a1155ea8da057dabe84cff4dc519da546ab6d47116d259633a66` |
+| `opT-undo-v2.sh` | `3c4f7dc34c41bef2f74ad253e77bde55db60f2434ec4ae0a6fe3c41b11d60e3d` |
+| `opT-build.sh` (unchanged) | `e9652130e325805f498fae4f0489ac6c7f5cf1be9c49e931569a1223089802a8` |
+| `opT-probe.sh` (unchanged) | `7d32a53adfd741bbde1bfdab2c57d074e3989c7598d2e041900bdc44a2e29692` |
+
+**One line per fix:**
+1. **Twice, or after A4:**
+   - A2 stops, changing nothing, if `tailscaled` or its plist exists, if the app is absent, or if a non-empty archive exists.
+   - The undo restores from the newest archive holding the app or its state, and names it.
+   - The undo is safe to run twice: it recognises the app's own state and shim, and never restores over something already there.
+2. **FileVault:** a new read-only step F, and the same check as root inside A2 before any change. Read as `rodbot`: `supportsauthrestart` = `true`.
+3. **B2:** a normal logout, written in now: Switch User to riverar, then Apple menu → Log Out riverar, then zeobuild. It is done at the screen, or through Screen Sharing over the LAN, which is enabled (read). The stream's `go` comes first.
+4. **Step R:** full paths, `/opt/homebrew/bin/tmux` (not on a bare `PATH`, as read) and `/Users/rodbot/zeo/bin/zclaude`.
+5. **No A3 loop:** A2 records the cutover time. A4 compares `kern.boottime` and, after a restart that left the extension, stops with `say stuck at T step A4`. A2's `REBOOT NEEDED` line carries the extension's state as read.
+6. **A bounded log, a deviation from the note's newsyslog, with the reason:**
+   - macOS's newsyslog has no copy-truncate (flags `BCGJNUWZ`), and launchd holds `StandardErrorPath` open. A rotation would leave `tailscaled` writing to a renamed, then deleted, file.
+   - Instead, the plist runs `exec /usr/local/bin/tailscaled … > >(exec /usr/bin/logger -t tailscaled) 2>&1` under `/bin/bash -c`. `tailscaled` stays launchd's process, and its output goes to the bounded unified log.
+   - Reading it needs admin, so B5 uses `sudo log show`.
+
+**The smaller changes:**
+- A5 approves as the old node's owner.
+- A6 stops if the IPv4 is refused.
+- The undo checks the Team ID A2 read (`app-team-id`), and its last line covers the case after A6.
+- The readback adds the daemon's run count (must be 1) and direct or relay, both read by the stream.
+- The pass line reads the whole probe log for each logout window.
+
+**Tested:**
+- `bash -n`, with no tabs and no non-ASCII bytes;
+- the plist's argument decodes to the command above, and the `exec … > >(logger)` wrapper passes both streams;
+- **a sandbox test of the three root scripts** (`runbook-t-v2/v2-sandbox-test.sh`, `.log`): paths moved under a scratch directory and system commands stubbed, ten scenarios;
+- **all 23 one-line steps** under `zsh -f` and `bash` with their real guards (`t-test-v2.sh`, `.log`);
+- the rendered copy buttons give the five posted hashes, and the stored body is identical.
+
+**The sandbox caught two bugs of the stream's before posting:**
+1. A4's boot-time `sed` was greedy and read `usec`, so a restart was never seen.
+2. A second undo would have archived the app's restored state.
+
+Both are fixed, and all ten scenarios pass. The root scripts have still not run as root on the host.
+
+**Waiting on:** the elders' read of v2; Rod's three Kandji answers; step 0, which Rod may run now.
