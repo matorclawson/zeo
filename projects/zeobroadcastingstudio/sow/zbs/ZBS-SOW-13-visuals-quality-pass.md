@@ -7,8 +7,8 @@ updated: 2026-09-25
 schema_rev: 17
 genre: sow
 project: zeobroadcastingstudio
-status: DONE
-lifecycle: CLOSED
+status: CLOSEOUT
+lifecycle: CLOSEOUT-RECORD
 title: "ducktyper-visuals quality pass: contrast, labels off marks, a site clock (PR #2, merged); rev 2: labels immune to host CSS (library PR #3, studio PR #16, awaiting the operator)"
 requested_by: "operator 2026-09-25 (chat), recorded verbatim on #735 comment 5825708032: 'both are approved, merged and branches deleted. Continue working in ducktyper-visuals and it should be the profrod-site zeo handling everything on its side, it will look at your repo and at the visuals and learn from you. Focus on getting your stuff right'"
 authority: "ZBS-SOW-01 §7; the operator's direction above, which answers ZBS-SOW-12 §5 questions 1 and 2 (the elders may still rule on R-9)"
@@ -39,7 +39,7 @@ ledger:
     check: "library make check 20/20, make review 0 issues incl. hostile host CSS on 25 visuals with a self-test; studio make check exit 0 (89/89), build exit 0, review 276/69 stalled, 0 issues (readback-02)"
 ---
 
-**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `DONE` · **Lifecycle:** CLOSED
+**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `CLOSEOUT` · **Lifecycle:** CLOSEOUT-RECORD
 
 # ZBS-SOW-13: getting the visuals right
 
