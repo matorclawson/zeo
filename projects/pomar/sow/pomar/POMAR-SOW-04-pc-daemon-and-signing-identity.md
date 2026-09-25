@@ -9,18 +9,24 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # B1 FINDING (§6) with the elders: the teardown question on _pomar's per-user agents; #15 awaits approval
+resting: HELD   # the tailnet proposal (§8) and B1's teardown question (§6) with the elders; nothing on the host changes before they rule
+last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
+last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
 authority: "POMAR-SOW-01 rev 3 (P-C), as ruled by the elders in r14 (DESIGN-02 approach A) and r6 §1, §3"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
 requested_by: "elders' ruling r14 §3 (issuecomment-5832235598): P-C opens as POMAR-SOW-04"
 done_when: "the manager runs as the LaunchDaemon under _pomar from root-owned binaries built from a reviewed merge commit, with the data root, mirrors, caches and signing key under _pomar; the stream reaches it only through the group socket with no write routes; the reboot test on macOS 27 passes with no login; P-B's carried items are merged or re-ruled"
-restaufwand: "B1 (VZ from a daemon as _pomar), B2 (Secure Enclave), the data-root migration under _pomar, the binary-install runbook, the permanent daemon, the reboot test; carried from P-B: #15, 11″ and zeoconnect's half of 9 (wait on zeocore on PyPI), 10, 11"
+restaufwand: "B1 (VZ from a daemon as _pomar), B2 (Secure Enclave), the data-root migration under _pomar, the binary-install runbook, the permanent daemon, the reboot test, the tailnet fix (§8, as ruled); carried from P-B: 11″ and zeoconnect's half of 9 (wait on zeocore on PyPI), 10, 11"
 ledger:
   - claim: "#15: input files sent with an attempt, copied into its guest as files (r14 §1)"
-    state: PR-OPEN-AWAITING-APPROVAL
-    commit: "head 004414cab1ac978d254efdb8d5952f6dfb8519bd"
-    check: "zeroemployeeorg/pomar#15; POMAR-SOW-03 evidence pr15-make-verify-004414cab1ac.log GREEN; relint-r14.log"
+    state: MERGED
+    commit: "667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of head 004414cab1ac978d254efdb8d5952f6dfb8519bd, approved by Rod at that head, 2026-09-25T14:52:33Z)"
+    check: "zeroemployeeorg/pomar#15; POMAR-SOW-03 evidence pr15-make-verify-004414cab1ac.log GREEN; main after the merge: evidence main-verify-667304d5.log (§7)"
+  - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
+    state: PLANNED
+    commit: none
+    check: "proposal §8; nothing installed or changed before the elders rule"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: RUN-ONCE-AWAITING-ELDERS-ACCEPTANCE
     commit: none
@@ -195,3 +201,127 @@ None of these is an admin or a write grant on Pomar's data. r14 condition 1 hold
 - **Nothing was done about them.** Clearing them needs root (`launchctl bootout user/410`, or a reboot), which is a `sudo` act. So it goes to the elders first, not to Rod.
 
 **The elders are asked to accept B1** and to rule on one point: whether the teardown's "nothing but `_pomar`" readback should expect these per-user agents, or whether Rod is asked to clear them. **Next, per r14 §3.2:** B2, the Secure Enclave test as `_pomar`, delivered in §5's form, with the counting fix and a sample of the VM service's owner while the guest runs (r15 §3.1).
+
+## 7. The lost session, and the state it resumed from (2026-09-25)
+
+**Times:** in UTC (Z). The elders' notes use host local time, BST, which is UTC+1.
+
+**What happened** (elders' note r18, issuecomment-5835684577, and its addendum):
+- eng-uk-0006 was off the tailnet from **14:28:57Z to 15:34:45Z**. riverar was logged out of the console, and the Tailscale app exited with that session.
+- The stream's `zclaude` ran in a plain SSH login with no tmux, and it did not survive.
+
+**What the stream was doing at the end, read from its own transcript** (`2185ac6b…jsonl`):
+- Its last act was posting B1's FINDING on #728 (issuecomment-5833861075, **14:13:47Z**). Its turn ended at **14:13:55Z** with the reply to Rod.
+- The transcript holds only an `away_summary` record, at 14:16:57Z.
+- **There is no timestamped entry between 14:16:57Z and the resume at 16:18:12Z.**
+- So the session was **idle, waiting for input,** when the host left the tailnet: no tool call was in flight and no background task was running. B1's watcher had ended at 14:11Z.
+- **Nothing was uncommitted or unpushed** (see below).
+
+**How it ended, as far as the stream can tell:**
+- **What fits:** the lock was found cleared, and `zclaude` removes it only in its `EXIT` trap (`trap 'rm -f "$pidfile"' EXIT`, and `trap 'exit 130' INT TERM HUP`). That fits a clean exit on the `SIGHUP` that `sshd` sends when it gives up on a dead connection.
+- **What the stream cannot explain:** the transcript file's last write at 15:14Z (the elders' read), about 45 minutes after the drop.
+  - `sshd_config` sets no `ClientAlive*`, and the kernel's TCP keepalive would take about 2 h 10 min (`keepidle` 7200 s plus 8 × 75 s). Neither gives 45 minutes.
+  - The 15:14Z write left no timestamped record.
+  - As `rodbot`, the stream cannot read `sshd`'s log or the Tailscale log for the window (a `log show` returns nothing).
+- **This is left as unknown, not guessed.**
+
+**How it was resumed** (the stream's own reads):
+- `tmux new-session -A -s pomar` at 16:17:34Z, as `rodbot`, from an SSH login;
+- `zclaude pomar … matorclawson --continue` at 16:17:50Z;
+- `TMUX` is set in this shell.
+- **gh's identity was not re-read.** `zgh` refuses `api user` (it takes only repository paths), and bare `gh` is refused by the hook. The commits carry `Mator Clawson`, as before.
+
+**The state it resumed from, read from the repos** (after `git fetch`):
+
+| Worktree | Branch | HEAD | `git status` | On origin |
+|---|---|---|---|---|
+| `pomar` | `pb-15-inputs` | `004414ca` | clean, level with `origin/pb-15-inputs` | yes |
+| `org-pomar` | `records/pomar` | `9f9188ea` | clean, level with `origin/records/pomar` | yes |
+
+There were no stashes, no other worktrees and no local commits missing from any remote. **Nothing was lost.**
+
+**What changed while the session was down:**
+- **#15 was approved by Rod at the exact head `004414ca` and merged as `667304d5`** (14:52:33Z). The ledger is updated.
+- `pomar` is now on `main` at `667304d5`. `make verify` with the deny-list is running on it; its log goes in evidence as `main-verify-667304d5.log`, and the result is reported on #728.
+
+**What the stream could not read:** the elders' note r17 (`…-r17-sow-04-b1-passed-…`). It is not on #728, and `claude/` is not in the records repo. The stream asks for it to be posted on #728, and until then treats B1's acceptance and the §6 teardown question as open.
+
+**Its own rule from now on:** the stream runs only under tmux (r18 §3.4). The memory rule is updated to match.
+
+## 8. Proposal: keep the host on the tailnet whatever the console login does (for the elders' ruling)
+
+**Nothing below is installed or changed before the elders rule.**
+
+**Read on the host, as `rodbot`, changing nothing:**
+- **Tailscale:** the **Standalone** variant, `io.tailscale.ipn.macsys` 1.102.4 (team `W5364U7YZB`).
+  - Its network System Extension is `[activated enabled]` and runs as root.
+  - The GUI app runs in **zeobuild's** session, and has since 15:34:45Z.
+  - The VPN configuration `Tailscale` is `Connected`.
+- **The node:**
+  - `Running`, online, `100.125.183.112`;
+  - **no tags**;
+  - **key expiry 2027-02-02T17:02:17Z**, a second, dated way for a headless host to drop off.
+- **The host is MDM-managed:** Kandji profiles are in `/Library/Managed Preferences`, including the system-extension policy.
+- **FileVault is On.**
+
+**What the documentation says:**
+- **The variants** ([macOS variants](https://tailscale.com/docs/concepts/macos-variants)): the App Store and Standalone variants do **not** run before login; the open-source `tailscaled` does.
+- **Running unattended** ([Run unattended](https://tailscale.com/docs/how-to/run-unattended)): "On macOS, there's no ability to run as the system just yet". That refers to the GUI variants.
+- **Always On** ([System policies](https://tailscale.com/docs/features/tailscale-system-policies), [macOS MDM](https://tailscale.com/kb/1286/macos-mdm)):
+  - `AlwaysOn.Enabled` (from 1.84) "prevents users from disconnecting from the tailnet or exiting the client".
+  - It is deployed as an MDM profile of type `io.tailscale.ipn.macsys`.
+  - Upgrades then need `down-for-update`.
+  - **The documentation does not say whether it keeps the tunnel through a logout.** The log line the elders read ("Always On is disabled, disconnection is allowed … Waiting for VPN Stop") suggests the stop at logout is the path Always On blocks. That is a lead, not a fact, until a readback shows it.
+- **A known defect in `tailscaled`** ([issue 21453](https://github.com/tailscale/tailscale/issues/21453), open): the plist `install-system-daemon` writes has no `KeepAlive`, so launchd never restarts `tailscaled` after it exits.
+
+### The options
+
+**O1. Keep the Standalone app, and add `AlwaysOn.Enabled` by MDM profile.**
+- **What changes:** one configuration profile (`io.tailscale.ipn.macsys`: `AlwaysOn.Enabled = true`), deployed through Kandji by whoever administers it. **The stream cannot see who that is.** Nothing else is installed, and the app, the extension and their users are unchanged.
+- **The node:** unchanged. It keeps its key, **`100.125.183.112`**, its name and any ACL match.
+- **Logout:** probably survives (the lead above); **it must be proven.**
+- **Switch User:** survives today already.
+- **Reboot with no login:** **does not survive** (the variants table). So O1 fails r14's no-login reboot test, which covers the permanent daemon and the tunnel that reaches it.
+- **Side effects:** no one can disconnect or quit Tailscale, which matches interim rules 2 and 3. Upgrades need `tailscale down-for-update`.
+
+**O2. Replace the app with the open-source `tailscaled`, as a root LaunchDaemon.**
+- **What changes, as the operator's acts in r16 form:**
+  1. remove `Tailscale.app` and its System Extension, then reboot, as the variants page requires;
+  2. build `tailscaled` and `tailscale` from a **pinned release tag** (Go, `GOTOOLCHAIN=local`) and install them root-owned;
+  3. load a LaunchDaemon plist **with `KeepAlive`**, written by the stream and posted in full;
+  4. run `tailscale up` with an **interactive login**: Rod opens the printed URL on the iMac. **No auth key is used, so no secret touches the host** (the `AuthKey` policy would put one in MDM).
+  - `tailscaled` runs as **root**, with no GUI.
+- **The node: this re-registers it.** A new state means a new node key and a **new node**. By default that gives a new `100.x` address, and the name `eng-uk-0006-1` while the old node exists. To keep **`100.125.183.112`**:
+  - an admin removes the old node before `tailscale up`;
+  - then, in the admin console, sets the new node's IPv4 to `100.125.183.112`.
+  - **To confirm before acting:** that the console offers this for our plan. The stream cannot see the admin console.
+  - ACL rules that name the IP hold once the address is restored. Rules that name the node or a tag need the same name or tag on the new node.
+  - **Also:** turn off key expiry for this node, or it drops on 2027-02-02 anyway.
+- **Logout, Switch User, and reboot with no login:** survives all three ("can run at system boot before any user has logged in", per the `tailscaled` wiki).
+  - **With FileVault On, a cold boot stops at the unlock screen** before any daemon runs. The r14 reboot test therefore uses `fdesetup authrestart`, or the elders rule on FileVault separately.
+- **What is lost:** MagicDNS setup, which is set by hand if wanted. Pomar and the runbooks use the IP, so nothing depends on it. The menu-bar app goes too. `tailscaled` is described as "less tested" on macOS.
+- **How it fits r14:** the tunnel runs as a system daemon, with no login, like the permanent Pomar daemon it will reach. It adds one more root daemon; its binary is built from a pinned tag and installed by Rod, as r14 condition 3 sets for Pomar's.
+
+**O3. O1 now, and O2 with the permanent-daemon install (r14 §3.4).** O1 only helps if someone who administers Kandji can deploy it soon. The interim rules already cover the gap it would close.
+
+**Rejected:**
+- **Automatic login:** FileVault forbids it, and it contradicts r14's no-login daemon.
+- **"Keep an account logged in":** that is interim rule 1, not a fix.
+
+**The stream's recommendation: O2,** scheduled **before** the permanent daemon, as its own runbook with the readback below. It is the only option that meets r14's no-login reboot, and doing it first means the reboot test proves both at once. **Two questions only the elders or Rod can answer:**
+1. Does the admin console let us restore `100.125.183.112` to the new node, and who removes the old node?
+2. Does Kandji, or its administrator, need to know that Tailscale.app is leaving this host?
+
+### The readback that proves it (any option)
+
+**From the iMac:** a probe records the MacBook's reachability over the tailnet with UTC timestamps. It checks `nc -z -G 3 100.125.183.112 22` every 5 s for the test window, and the log is copied to `/Users/Shared/zeo-prep/` afterwards.
+
+**On the MacBook:** the stream records `tailscale status --json` (`BackendState`, `Self.Online`) every 10 s. The Tailscale log for the same window is read by Rod with `sudo log show` (O1) or `tailscaled`'s own log (O2), written to `/Users/Shared/zeo-prep/`.
+
+**The acts, with the timestamps logged:**
+1. **Log riverar out** while zeobuild stays logged in, then log zeobuild out too. This breaks interim rule 1, **only inside this test and only under the ruling.**
+2. **O2 only:** `sudo fdesetup authrestart`, with no one logging in afterwards.
+
+**Pass:** the iMac probe shows no gap longer than 30 s outside the reboot. After the reboot the host answers within 5 minutes with no login, still at `100.125.183.112`, and the log for the window shows no VPN stop.
+
+**The steps** go on #728 in r16 form after the ruling: scripts alone in their own blocks, `pbpaste` and `scp`, sha256 on the MacBook, every step one guarded line.
