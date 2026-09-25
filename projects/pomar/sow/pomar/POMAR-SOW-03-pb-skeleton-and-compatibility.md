@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: READY-FOR-P-C-DESIGN-MEMO   # #9, #10, #11 merged (§37); class, slot rule and jq with the elders; Woodpecker time with Rod
+resting: HELD   # #12 (class as ruled, per-host limit 7, jq base) awaits approval (§38); next the P-C design memo and the VM-service orphan check
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -81,13 +81,17 @@ ledger:
     state: MERGED
     commit: "head 0b02a54f3d16487da5d5cd43f7636077aa0a9e47; merge 83509d29f4adddc270641be24531e6ef9d6001e1"
     check: "zeroemployeeorg/pomar#11; pr9-make-verify-0b02a54f3d16.log GREEN (deny-list required); pr9-ze-verify-runs.log A1–A8"
+  - claim: "r12 (GitHub #12): the CI class as ruled, a per-host concurrency limit, a base with pinned Debian packages (jq)"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: "head 0fa1cc4b9a2b9e9f21f0993a01094f40fba0779f"
+    check: "zeroemployeeorg/pomar#12; pr12-make-verify-0fa1cc4b9a2b.log GREEN (deny-list required); pr12-jq-run.log make verify GREEN in a guest"
   - claim: "plan PRs 9 (zeoconnect half, waits for zeocore on PyPI), 11″, 10, 11 (order per rulings r9 §3, r10 §4)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `READY-FOR-P-C-DESIGN-MEMO` (§37)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§38)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1288,3 +1292,70 @@ None of these appeared alone, at 7 × 2 vCPU, or at 10 × 1 vCPU. **So a CI resu
 3. **Rod:** the Woodpecker duration for `zero-employee` @ `259676026202` (§36.4 q3), unchanged.
 
 **Next, needing no approval:** the P-C design memo for the attempt record as R-36i's input (r11 §6), and the VM-service orphan check (r9 §2.2).
+
+
+## 38. Woodpecker's time, automated; ruling r12; the class limit confirmed; `zero-employee`'s gate GREEN in a guest — [zeroemployeeorg/pomar#12](https://github.com/zeroemployeeorg/pomar/pull/12) (2026-09-25)
+
+### 38.1 Woodpecker's time is the stream's to get, and now it is automatic
+
+The stream had asked Rod for Woodpecker's duration (§36.4 q3). Rod: "how am i even supposed to know the time for that? … it is your responsibility to provide the necessary scripts to keep track of it and do this automated." He was right; the stream should not have asked.
+
+- **Where the figure lives:** Woodpecker posts commit statuses to GitHub ("Pipeline is running" … "Pipeline was successful"). The stream reads them through `zgh` on the allowed repositories, with no operator act.
+- **The kit tools** (copies in `kit-r9/`):
+  - `pomar-woodpecker-time OWNER/REPO SHA` prints each Woodpecker pipeline's state, start, end and seconds.
+  - `pomar-compare-woodpecker ATTEMPT…` puts a Pomar attempt next to Woodpecker for the same pinned commit: SHA and mirror from the attempt's record, repository from the mirror's remote. It waits for the manager to record the end, fixing a race found on its first use.
+- **The figures:** `zero-employee` @ `259676026202` took **390 s** on Woodpecker (green). Its three predecessors took 398, 388 and 385 s.
+- **What Woodpecker runs** (`.woodpecker/runtime-go-v1.yml`):
+  - `make verify` as `nobody`, with `GOMAXPROCS=2 -p=2`, on a linux/arm64 pool;
+  - in a locally built image `sha256:195bad14…` (`pull: false`), which has `jq`;
+  - with `RELEASE_BASE=HEAD^1` on `main`.
+- **The Pomar figure on the jq base:** **318 s, green**. It uses the same resources, and runs as uid 1000 with `RELEASE_BASE=origin/main`.
+
+### 38.2 Ruling r12 ([issuecomment-5825989118](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5825989118); `ruling-r12-as-posted.md`)
+
+- **The class is (b): 2 vCPU · 2 GiB.**
+  - The 1-vCPU class is refused for this job.
+  - **The stream's "performance cores − 2" rule is not adopted.** 7 × 2 vCPU and 14 × 1 vCPU placed equal vCPU load, and only the single-vCPU one failed, so the stream's own data falsified its explanation. The elders are right, and the stream withdraws the rule. It stays recorded as an untested hypothesis about efficiency cores.
+- **The concurrency rule:** each class has a measured limit per host, the largest N clean twice, enforced as `class-concurrency`. Slots still bind.
+- **Accepted as measured:** the 3 GiB disk peak and the cap + 0.3 GB memory count.
+- **`jq`:** a derived base built on the host from pinned `.deb`s, with no guest egress.
+- **R-34's "ten or more"** applies to the production pool, not the prototype MacBook.
+- **The next five items** are not gated on approval to start, but each lands through a PR.
+
+### 38.3 The second 7 × 2 vCPU run: the limit on this MacBook is 7 (`pr9-concurrency/`)
+
+Run 2 (`c2b-*`): all 7 had **76 ok, `jq` only**, identical to run 1. The 8th was refused on `cpu-slots`, everything ended in 370 s, and there were 0 swap-outs. **Two clean runs at 7, so the CI class's limit on this host is 7.** It is set on the host as `manager -class-concurrency 7`. The public code carries no per-host figure.
+
+### 38.4 #12: what it adds (branch `pb-12-class-jq` @ `0fa1cc4b9a2b9e9f21f0993a01094f40fba0779f`, 3 commits; GREEN, `pr12-make-verify-0fa1cc4b9a2b.log`)
+
+- **Pinned packages (`internal/debs`).**
+
+  | Package | Version | sha256 (as Debian's bookworm arm64 `Packages` lists it) |
+  |---|---|---|
+  | `jq` | 1.6-2.1+deb12u2 | `c232e9407e0f47006dd6077804c1274fd2e4f8be02efc78822db748ed65bea99` |
+  | `libjq1` | 1.6-2.1+deb12u2 | `2f5b9f70fd6d954123c3c8d0a1b306fe3703dc88c6362ccbe28713e55e7a730b` |
+  | `libonig5` | 6.9.8-1 | `4693ac0f4fc8f2b8b4a7854463a8061a5b0fe7a7c2eb46b9cc21bc4c3adaf1ee` |
+
+  - The URLs are under `https://deb.debian.org/debian/pool/…`; `libc6` is already in the image.
+  - These are the charter §8 dependency entries, now pins in `internal/smoke/pins.go`. The index was fetched over HTTPS; its signed `Release` was **not** verified, because the stream has no Debian keyring on the host. The hashes are pinned from then on.
+  - **Cache:** a ledgered cache object `debs` at `downloads/debs/`. Each `.deb` is verified on every use, and a tampered file is refused (tested).
+- **The derived base.**
+  - Keyed by the image digest **and** the set hash, which for this set is `e84c2b1a4e5326a9…`.
+  - Built in 138 s; about 920 MB allocated for a 16 GiB image. The old image-only base stays as a separate cache object under the bases budget.
+  - Its layers are unpacked with `ContainerizationEXT4`, a product of the pinned package: no new dependency, and `Package.resolved` is unchanged.
+- **The class as ruled.**
+  - 2 vCPU, 2 GiB, 3 GiB disk peak, and 300 MiB of VM overhead counted; `measured: true`.
+  - The per-host limit comes from the command line and is refused as `class-concurrency` (unit-tested). The slots still bind, and with limit 7 and 14 CPU slots they coincide on this host.
+- **Manager:** the table is saved only after a VM reading. The first gate on this branch showed the every-poll save stretching a test window.
+
+### 38.5 The gate, GREEN in a guest (`pr12-jq-run.log`)
+
+`jq-1.6` at `/usr/bin/jq`; **`make verify` GREEN (`make_exit=0`), 78 packages ok**, 318 s; peaks as in §36. **`zero-employee`'s whole gate now passes in a Pomar guest** at the pinned commit, with no guest egress beyond the module proxy.
+
+### 38.6 Slips
+
+- **Asking the operator for a figure the stream could read itself** (§38.1). The stream's rule going forward: it reads or measures what it needs, and asks the operator only for acts that are his.
+- **The compare script's race** on its first use, fixed as above.
+- **#12's first gate flagged a private repository's name in a public code comment.** It was fixed in a new commit, and the hygiene check did its job.
+
+**Next, needing no approval:** the P-C design memo for the attempt record (r11 §6), and the VM-service orphan check (r9 §2.2). **Waiting on Rod:** #12 at `0fa1cc4b`.
