@@ -1,0 +1,34 @@
+# ZEO-LEDGER-SOW-23 facts, read 2026-09-25 on matormini
+## 1. ZEO-LEDGER's pane identity (names only, no secret read)
+GH_CONFIG_DIR=/Users/rodbot/.config/gh-matorclawson
+gh api user .login = matorclawson
+GH_TOKEN or GITHUB_TOKEN set in env: 0
+zeo seat vars present: ZEO_TMUX_ACCOUNT ZEO_TMUX_SEAT 
+
+## 2. Every gold write ZEO-LEDGER makes today goes through that credential
+gh api -i "repos/$REPO/merges" -f base= -f head="$head" -f com
+gh api "$@"
+gh api "repos/$REPO/git/commits/$P" --jq .sha >/dev/null 
+gh api "repos/$REPO/git/ref/$REF" --jq .object.sha 2>/dev/null)
+gh api "repos/$REPO/git/ref/$REF" --jq .object.sha)
+gh api "repos/$REPO/git/ref/heads/$BR" --jq .object.sha)
+gh api "repos/$REPO/git/ref/heads/$BR" >/dev/null 2>&1
+gh api "repos/$REPO/git/refs" -f ref="refs/heads/$BR" -f sha="$MAIN
+gh api repos/$REPO/commits/main --jq .sha)" =  ] 
+
+## 3. ZEO-RT runbook step 3, main fa1a2413, projects/zero-employee/sow/zeo-rt/ZEO-RT-SOW-36-r36j-findings.md
+170:### D. ZEO-LEDGER on the records fork (R-36e, R-35a)
+177:4. **The architect's `zeo gold batch`** opens one daily batch PR, from the fork's `main` into gold's `main`. It lists the SOWs covered, the diffstat, and any CI change at the top.
+196:| 3 | Every pane carrying matorclawson's token (master's and ZEO-RT's) switches to its role App | ZEO-RT (launchers); operator (removes `~/.config/gh-master` from pane launchers, archived, not deleted) | `zeo stream up` refuses any pane whose GitHub identity is matorclawson (R-35c as amended); a probe shows `<app>[bot]` | restore the archived launcher config |
+
+## 4. Sources, sha256 of the body as gh --jq .body prints it, which adds one trailing newline; without it, 5831168366 hashes to 325069de, the charter rev 3 sha
+org#729/734 comment 5831138042  2bed3edb9cf01ce274f2ed73f06efa0a435d01e11dda87b0592688667a965487  "Golden repos are touched by no automated process: the architect holds forks, every role a
+org#729/734 comment 5831144261  dd48f626e0f5667414c0b29a98fedd1bfa2c5121f247293c9737cdf02f35ebfb  "Elders' ruling on ZEO-RT SOW-36 (proposals A–E), SOW-37 (workflow removal) and SOW-38 (to
+org#729/734 comment 5831168366  d482b3751bcc7728577e08bed459bfbdc60c52025ca878c03029435ac7d6269b  "ZEO-LEDGER charter rev 3: land the rulings, finish the strays, keep the daily integration
+
+## 5. Where the integration scripts live
+api-push-records-v10.sh
+integrate-api-v4.sh
+integrate-finish-v2.sh
+zeo-pinned-v1.sh
+(scratch on ZeoWork, in no repo)
