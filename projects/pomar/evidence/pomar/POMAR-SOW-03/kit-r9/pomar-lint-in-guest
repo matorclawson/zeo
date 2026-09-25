@@ -1,0 +1,18 @@
+#!/bin/bash
+# lint-in-guest.sh ID CORPUS_RELPATH [CORPUS_ROOT]
+#
+# Lints one records document with the org's linter (zero-employee's Go
+# `zeo lint`) inside a Pomar guest: zeo is built there from the pinned
+# zero-employee mirror, and the document travels with the corpus's
+# canonical claude-md/CLAUDE.md (which the linter reads for the doctrine
+# revision) as a gzip tar in the command. No zero-employee code runs on the
+# host. The payload must stay small: vminitd refused a 190 KB argument.
+set -euo pipefail
+id=$1; rel=$2; root=${3:-$HOME/zeo/code/org-pomar}
+case "$rel" in */*.md) ;; *) echo "corpus path must be a .md path" >&2; exit 2 ;; esac
+b64=$(tar -C "$root" -czf - claude-md/CLAUDE.md "$rel" | base64 | tr -d '\n')
+[ ${#b64} -le 120000 ] || { echo "payload ${#b64} B is over the 120000 B this tool allows" >&2; exit 2; }
+script="set -e; mkdir -p /tmp/c; printf '%s' '$b64' | base64 -d | tar -C /tmp/c -xzf -; \
+go build -o /tmp/zeo ./cmd/zeo; echo \"zeo built from \$(git rev-parse HEAD)\"; \
+cd /tmp/c; set +e; /tmp/zeo lint --json $rel; echo \"lint_exit=\$?\""
+exec "$HOME/zeo/bin/pomar-run-attempt" "$id" 900 -- -mirror zero-employee -ref main -git -- /bin/sh -c "$script"

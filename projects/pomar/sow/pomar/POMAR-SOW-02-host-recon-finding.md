@@ -3,13 +3,14 @@ sow: pomar
 n: 2
 rev: 1
 created: 2026-09-23
-updated: 2026-09-23
+updated: 2026-09-25
 schema_rev: 17
 genre: sow
 project: pomar
 status: FINDING
-lifecycle: FINDING
+lifecycle: RECON   # was FINDING, not in the linter's lifecycle enum; corrected 2026-09-25 (SOW-03 §40)
 resting: REVIEWED   # elders review r1 on #728 (issuecomment-5801655368); P-B continues in POMAR-SOW-03
+requested_by: "operator Rod, 2026-09-23: the POMAR first message (pomar-first-message-v1) and the charter POMAR-SOW-01"
 title: "POMAR P-A host recon: MacBook Pro readbacks, P-0 state, proposed pins, operator commands, P-B plan"
 authority: "POMAR-SOW-01 rev 2 §5 (charter not yet landed; cited by file name and sha256 per R-32b)"
 charter: "POMAR-SOW-01-prototype-charter-rev2-2026-09-23.md sha256 9b0e91066176e5e5d751af93e458f82a3a5cd2234670262d33bc7e2e1a9f72fa"

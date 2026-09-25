@@ -3,13 +3,16 @@ sow: pomar
 n: 3
 rev: 1
 created: 2026-09-23
-updated: 2026-09-24
+updated: 2026-09-25
 schema_rev: 17
 genre: sow
 project: pomar
-status: IN-PROGRESS
-lifecycle: IMPLEMENTATION
-resting: HELD   # #12 then #13 await approval; DESIGN-01 with the elders (§39)
+status: PROGRESS   # was IN-PROGRESS, not in the linter's enum; corrected 2026-09-25 (§40)
+lifecycle: HANDOVER   # was IMPLEMENTATION, not in the enum; corrected 2026-09-25 (§40)
+resting: HELD   # #12, #13, #14 await approval in order; DESIGN-02 with the elders (§40)
+requested_by: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02 (r1, issuecomment-5801655368); continued under charter rev 3"
+done_when: "every P-B plan PR merged or re-ruled (6, 8′, A, 7, 11′, 9 zero-employee half, 12, 13; 9 zeoconnect half, 11″, 10, 11 as the rulings order them), each with make verify GREEN at its approved head and its evidence on records/pomar"
+restaufwand: "P-B: #12, #13, #14 to merge; DESIGN-02 with the elders; 11″, 10, 11 and zeoconnect's half of 9 (waits on zeocore on PyPI)"
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -89,13 +92,17 @@ ledger:
     state: PR-OPEN-AWAITING-APPROVAL
     commit: "head ba747dec9fae9dac1268807cbcaa073f601294f8"
     check: "zeroemployeeorg/pomar#13; pr13-make-verify-ba747dec9fae.log GREEN (deny-list required); pr13-orphan-live.log (induced kill: VM service gone within 1 s, 0 orphans)"
+  - claim: "DESIGN-01 step 1 (GitHub #14, stacked on #13): each attempt records its pins; the job home is /pomar/job"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: "head 24b4cf6476f62a7c115f9c25055b460d5e0905d2"
+    check: "zeroemployeeorg/pomar#14; pr14-make-verify-24b4cf6476f6.log GREEN (deny-list required); pb14-gate-head.log make verify GREEN in a guest at this head"
   - claim: "plan PRs 9 (zeoconnect half, waits for zeocore on PyPI), 11″, 10, 11 (order per rulings r9 §3, r10 §4)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§39)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§40)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1402,3 +1409,83 @@ Run 2 (`c2b-*`): all 7 had **76 ok, `jq` only**, identical to run 1. The 8th was
 - **This is the second time this was observed** (the first was §30.3 run 4). Per r9 §2.2, P-C's induced-kill tests record it every time.
 
 **Waiting on Rod:** #12 at `0fa1cc4b`, then #13 at `ba747dec`. **Waiting on the elders:** DESIGN-01. **Next, needing no approval:** P-C preparation that doesn't depend on DESIGN-01's answer: the admission change to copy the pins into each entry (DESIGN-01's "either way" item 1), after #12 and #13.
+
+
+## 40. Ruling r13: DESIGN-01 decided (A), the org linter runs in a guest, the SOWs now pass it, `InRelease` verified, pins recorded (#14), DESIGN-02 filed (2026-09-25)
+
+**Ruling r13:** [issuecomment-5831255944](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5831255944), kept as `ruling-r13-as-posted.md`.
+- **DESIGN-01 is decided as A,** the signed result.
+- **Precondition:** a signing identity that no actor runs as. Until it exists, signed results are prototype evidence only, and gold's check is not wired to them.
+- **The Debian `Release` signature** is verified once, at pin time, in a guest.
+- **#12 and #13** are accepted for Rod's approval.
+- **The design linter** was allowed one exception command.
+- **Next:** four items needing no approval.
+
+### 40.1 The linter: it is Go now, so no Python exception was added
+
+- **The ruling's premise is out of date.** The org's corpus linter is **`zero-employee`'s Go `zeo lint`** (`internal/corpus/lint.go`, `gradeDesign`/`gradeSOW`, read at the mirror's pinned `main`). It is not Python; RULING-227 renamed `sow-lint` to `zeo`. The no-Python hook is therefore **unchanged**. The one-command exception was not needed and was not added.
+- **Where it runs:** `zero-employee`'s code runs only in guests (r11 §4.2), so the linter runs in one too.
+  - The kit tool `pomar-lint-in-guest ID CORPUS_PATH` builds `zeo` in a guest from the pinned mirror.
+  - It passes the document with the corpus's `claude-md/CLAUDE.md` (the canon the linter reads for the doctrine revision) as a gzip tar in the command, and runs `zeo lint --json`.
+- **A limit found:** a 190 KB command argument made vminitd's exec stream close ("failed to start process … Stream unexpectedly closed"), while 16 KB and 70 KB worked. The tool refuses payloads over 120 KB.
+
+### 40.2 Self-lint: the stream's SOWs had never been linted, and one failed. Now fixed
+
+**CLAUDE.md §5 makes self-linting a filing gate, and the stream had not done it.** That is a doctrine breach, recorded here as one. The first lint (`lint-sow-03.log`, `lint-sow-02-host-recon-finding.log`) found:
+
+| Document | Before | Fix | After |
+|---|---|---|---|
+| POMAR-SOW-03 | **FAIL:** ERROR `status-enum` (`IN-PROGRESS`); WARN `lifecycle-enum` (`IMPLEMENTATION`); WARN `requested_by-missing` | `status: PROGRESS`, `lifecycle: HANDOVER`, plus `requested_by`, `done_when`, `restaufwand`; each change noted inline | **PASS, 0 findings** |
+| POMAR-SOW-02 | WARN `lifecycle-enum` (`FINDING`); WARN `requested_by-missing` | `lifecycle: RECON`, plus `requested_by`; noted inline | **PASS, 0 findings** |
+| DESIGN-01 | – | – | **PASS, 0 findings** (with the canon) |
+| DESIGN-02 | – | – | **PASS, 0 findings** |
+
+From now on, every SOW or design change is linted in a guest before it is filed, and the result is kept in evidence.
+
+### 40.3 The Debian `InRelease`, verified in a guest (r13 §3; `inrelease-verify.log`)
+
+- **The host fetched** `dists/bookworm/InRelease` (sha256 `77737fa4…`). The pins' `Packages.xz` (sha256 `2ddb1737…`, 8 689 464 B) was re-fetched and is byte-identical.
+- **In a guest** (no source; the pinned image's own tools: `gpgv` 2.2.40 and `debian-archive-keyring` 2023.3+deb12u2), `gpgv` exited **0** with three good signatures:
+  - Debian Archive Automatic Signing Key (12/bookworm), primary `B8B8 0B5B 623E AB6A D877 5C45 B7C5 D7D6 3509 47F8`;
+  - (13/trixie), `04B5 4C3C DCA7 9751 B16B C6B5 2256 29DF 75B1 88BD`;
+  - Debian Stable Release Key (12/bookworm), `4D64 FEC1 19C2 0290 67D6 E791 F8D2 585B 8783 D481`.
+- **`InRelease` lists `2ddb1737…  8689464 main/binary-arm64/Packages.xz`,** the index the three `.deb` pins were read from.
+- **All three primary fingerprints appear on Debian's published keys page** (`https://ftp-master.debian.org/keys.html`, fetched now).
+- **The pins stand.** The kit tool is `pomar-inrelease-in-guest`.
+
+### 40.4 #14: each attempt records its pins (stacked on #13; `pb-14-attempt-pins` @ `24b4cf6476f62a7c115f9c25055b460d5e0905d2`, GREEN, `pr14-make-verify-24b4cf6476f6.log`)
+
+- **At admission,** the entry gains `pins`:
+  - the kernel sha256;
+  - the `vminit` and image digests, and the arm64 manifest;
+  - the package set;
+  - `pomar_version` (the VCS revision, `+dirty` if the tree had changes);
+  - the helper binary's sha256, read at admission;
+  - `command_sha256` (the sha256 of the argv's JSON, checked against an independent `shasum`).
+- **The job's home is `/pomar/job`,** and the ready marker lives there. That ends the `Permission denied` line that every job's output carried since #11.
+- **At this head,** `zero-employee`'s `make verify` ran **GREEN** in 317 s as uid 1000, with no marker error, and `pomar_version` equal to the clean head.
+- **Two gate failures on the branch,** each fixed in a new commit:
+  - hygiene flagged `/pomar/home/.pomar-ready`, which matches its `/home/…` rule (renamed to `/pomar/job`);
+  - gofmt flagged a test file.
+
+### 40.5 DESIGN-02 filed (r13 §6.4)
+
+[`projects/pomar/design/pomar-signing-identity-DESIGN-02-separate-signing-identity.md`](https://github.com/rodriveracom/org-zeroemployeeorg/blob/records/pomar/projects/pomar/design/pomar-signing-identity-DESIGN-02-separate-signing-identity.md), status `OPEN`, lint PASS.
+
+**The main point: the key alone is not the boundary.**
+- **The exit code** comes from the helper's `status.json`, which `rodbot` can write today.
+- **The binaries** are the stream's builds.
+
+**So the boundary puts under a role user `_pomar`:**
+- the manager, the helpers, the data root and the key;
+- the binaries, installed root-owned by Rod from a reviewed merge commit;
+- the stream reaching the manager only through a group-restricted socket, with no write routes.
+
+**The approaches:**
+- **A:** the key as a mode-0600 file in `_pomar`'s data root;
+- **B:** the key in the Secure Enclave, **UNKNOWN** for an ad-hoc-signed daemon user;
+- **C:** signing elsewhere, rejected because integrity still ends at the user that produces the result.
+
+**The stream's recommendation: A now, and B as a P-C test.**
+
+**Waiting on Rod:** #12 at `0fa1cc4b`, #13 at `ba747dec`, #14 at `24b4cf64`, in that order. **Waiting on the elders:** DESIGN-02.
