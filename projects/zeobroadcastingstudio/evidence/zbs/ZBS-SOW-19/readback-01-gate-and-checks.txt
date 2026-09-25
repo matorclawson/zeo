@@ -1,0 +1,26 @@
+# readback-01: PR #20 at the exact head 8210308babe5f2c659c77951b7dad172967f6eb2, Mac-mini, UTC 2026-09-25T11:21:31Z
+$ make check && npm run build → exit 0
+sh src/vendor/ducktyper-visuals/check-vendor.sh && npm run check && npm test && npm run content:market
+check-vendor: 18 files match commit 165e25f67e5a996916d82bb3c390987ee6e1d0ed
+- 0 errors
+ℹ tests 95
+ℹ pass 95
+ℹ fail 0
+build: 1 × [build] Complete
+
+# the finding, at origin/main before the change
+server/live.ts:48 (main):
+  if (command === 'marker') { const m = next.markers[next.markers.length - 1]; store.event(next, { at: m.at, kind: 'marker', cueId: next.onAir?.id ?? null, cueKind: next.onAir?.kind ?? 'clear', label: '', text: m.label, extra: { elapsedMs: m.elapsedMs } }); }
+scripts/cuts.mjs:20 (main):
+const ep = JSON.parse(await readFile(resolve(root, 'dist/episodes', id + '.json'), 'utf8').catch(() => die('No built manifest for ' + id)));
+src/lib/live-model.ts break/resume (main):
+185:    case 'break': { const minutes = index ?? 10; if (!(minutes > 0 && minutes <= 120)) throw Error('break needs minutes between 1 and 120.'); n.breakUntil = new Date(now.getTime() + minutes * 60000).toISOString(); n.
+186:    case 'resume': n.breakUntil = null; break;
+
+# live check on a private server (:4399, this worktree's build at the same tree): POST take, break 10, resume → GET /api/log
+cue @ 2026-09-25T11:20:02.748Z
+break until 2026-09-25T11:30:03.776Z @ 2026-09-25T11:20:03.776Z
+resume @ 2026-09-25T11:20:04.824Z
+
+# ffmpeg path, synthetic 120 s clip (testsrc + sine, x264 GOP 30), subtract(10, 100, [{40, 70}]) → [{10,40},{70,100}], sliced with -c copy and joined with -f concat -c copy
+part.seg-1.mp4 30.151693 s · part.seg-2.mp4 30.150651 s · part.mp4 60.302344 s
