@@ -38,7 +38,7 @@ for sh in "zsh -f" bash; do
     echo "-- D1 wrong clip:"; run "$sh" IMAC riverar "$T/clipX" "$(num "opT-build.sh block")"; ls -A "$T/home/pomar-tsd"
     for s in $S5; do echo "-- fetch $s:"; run "$sh" IMAC riverar "$T/clip-$s" "$(num "$s block")"; done
     echo "-- D6:"; run "$sh" IMAC riverar "$T/clipX" "$(num "SENT, go to step 1")"
-    echo "-- 1:"; run "$sh" IMAC riverar "$T/clipX" "$(grep -n 'ssh riverar@eng-uk-0006.local$' "$T/lines.txt" | cut -d: -f1)"
+    echo "-- 1:"; run "$sh" IMAC riverar "$T/clipX" "$(grep -n 'ssh -4 riverar@eng-uk-0006.local$' "$T/lines.txt" | cut -d: -f1)"
     L=$(grep -n 'opT-undo-v2.sh | shasum' "$T/lines.txt" | head -1 | cut -d: -f1)
     echo "-- 2 on iMac (refuse):"; run "$sh" IMAC riverar "$T/clipX" "$L"
     echo "-- 2 as rodbot (refuse):"; run "$sh" ENG-UK-0006 rodbot "$T/clipX" "$L"

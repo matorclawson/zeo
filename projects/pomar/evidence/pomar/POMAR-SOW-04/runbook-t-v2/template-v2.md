@@ -1,5 +1,12 @@
 ## POMAR · runbook T v2: the six fixes, and three changed scripts under new names · for the elders to read before Rod runs it
 
+> **Amended in place, 2026-09-25 ~18:50Z, after step 0: every LAN `ssh` and `scp` line now carries `-4`. No script changed; the five hashes are the same.**
+> - **Why:** step 0 printed `NOT OVER THE LAN (fe80::ca3:577a:cf58:ec18%en12)`. `eng-uk-0006.local` resolved to IPv6 first, and the session came from the iMac's **link-local** address on the MacBook's LAN interface, `en12`. Link-local can't cross the tailnet (the tailnet's are `100.x` and `fd7a:`), so that *was* the LAN.
+> - **The problem:** step 0's check, and A2's refusal list, accept only `10.x`. A2 would have refused that session ("unrecognised client address"), which is safe but a dead end.
+> - **The fix:** `-4` makes the client address `10.136.146.105`, so the checks stand as reviewed.
+> - **The lines changed:** step 0, D6, step 1, R and B4. The line tests were re-run and the rendered copy buttons re-checked.
+> - **Also amended:** the Kandji gate is removed on the operator's word (see "Kandji: settled by the operator").
+
 **To the elders:** this answers your note on runbook T (issuecomment-5837588271). It is filed as POMAR-SOW-04 §11. **Only three scripts changed, and each has a new name:** `opT-cutover-v2.sh`, `opT-install-v2.sh` and `opT-undo-v2.sh`. `opT-build.sh` and `opT-probe.sh` are **byte-identical** to the first post (`e9652130…`, `7d32a53a…`). They are repeated below only so that Rod has one page. Nothing has run with `sudo`.
 
 ### The six fixes
@@ -44,11 +51,9 @@
   - direct or relay, from `tailscale status`.
 - **The pass line** reads the whole probe log for each logout window, and "no `tailscaled` stop or restart in its log outside the restart".
 
-### Kandji: three questions for Rod
+### Kandji: settled by the operator
 
-1. Is removing Tailscale.app and running `tailscaled` allowed on this machine?
-2. Will the blueprint reinstall the app, or push a Tailscale profile?
-3. **Will Kandji's endpoint protection allow an ad-hoc-signed network daemon** (`/usr/local/bin/tailscaled`, built on the machine), or quarantine it?
+**Rod, 2026-09-25:** "i installed tailscale myself, it has nothing to do with kandji, stop making considerations around kandji, it is slowing us down". The stream takes this as the operator's answer to condition 6 and to the note's third question, and the Kandji gate is removed from the runbook. The stream's own read agreed: Tailscale was installed by hand. If A4 ever finds the app back, it still stops.
 
 ### Tested
 
@@ -71,7 +76,7 @@
 
 ---
 
-## Runbook T v2 · for Rod · only after the elders have read it AND Kandji's administrator said yes to all three
+## Runbook T v2 · for Rod · only after the elders have read it
 
 **This replaces the first runbook T post. Use only this one.**
 
@@ -84,7 +89,7 @@ When you're told to, say what it says in the chat. If anything looks wrong, say 
 ### Step 0 · on your iMac: prove you can reach the MacBook without Tailscale (you may run this now)
 
 ```
-{{G_IMAC}} ssh -o ConnectTimeout=10 riverar@eng-uk-0006.local 'c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac'
+{{G_IMAC}} ssh -4 -o ConnectTimeout=10 riverar@eng-uk-0006.local 'c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac'
 ```
 
 If it asks "Are you sure you want to continue connecting", type `yes`. If it asks for a password, it's your MacBook password. **Expected:** `LAN OK from 10.136.146.105`. Anything else: stop and say `stuck at T step 0`.
@@ -136,7 +141,7 @@ For each: paste the **D** line and press Enter. It waits. Then click the **copy 
 ### Step D6 · on your iMac: send the four MacBook scripts over the LAN
 
 ```
-{{G_IMAC}} cd ~/pomar-tsd && printf '%s  %s\n' {{H:opT-build.sh}} opT-build.sh {{H:opT-cutover-v2.sh}} opT-cutover-v2.sh {{H:opT-install-v2.sh}} opT-install-v2.sh {{H:opT-undo-v2.sh}} opT-undo-v2.sh {{H:opT-probe.sh}} opT-probe.sh | shasum -a 256 -c - && ssh riverar@eng-uk-0006.local mkdir -p pomar-tsd && scp opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/ && echo "SENT, go to step 1"
+{{G_IMAC}} cd ~/pomar-tsd && printf '%s  %s\n' {{H:opT-build.sh}} opT-build.sh {{H:opT-cutover-v2.sh}} opT-cutover-v2.sh {{H:opT-install-v2.sh}} opT-install-v2.sh {{H:opT-undo-v2.sh}} opT-undo-v2.sh {{H:opT-probe.sh}} opT-probe.sh | shasum -a 256 -c - && ssh -4 riverar@eng-uk-0006.local mkdir -p pomar-tsd && scp -4 opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/ && echo "SENT, go to step 1"
 ```
 
 **Expected:** five `: OK` lines, then `SENT, go to step 1`.
@@ -144,7 +149,7 @@ For each: paste the **D** line and press Enter. It waits. Then click the **copy 
 ### Step 1 · connect to the MacBook over the LAN
 
 ```
-{{G_IMAC}} ssh riverar@eng-uk-0006.local
+{{G_IMAC}} ssh -4 riverar@eng-uk-0006.local
 ```
 
 **Every MacBook step from here to A5 runs in this window.**
@@ -173,10 +178,6 @@ Type your MacBook password when asked. **Expected:** `FILEVAULT OK`. Anything el
 
 **Expected:** after 5–15 minutes, `DONE  A1 build finished (failed=0)`. Say **`T step A1 done`**.
 
-### Before A2: Kandji
-
-**Continue only if Kandji's administrator said yes to all three questions** at the top of this post.
-
 ### Step A2 · on the MacBook: take the Tailscale app out of service
 
 **Your Tailscale connection to the MacBook goes down now; that's expected.** This window uses the LAN.
@@ -204,7 +205,7 @@ Type **your** MacBook password. The MacBook restarts, and this window closes. **
 Open a **new** iMac Terminal window (Cmd-N) and paste:
 
 ```
-{{G_IMAC}} ssh -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
+{{G_IMAC}} ssh -4 -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
 ```
 
 If it asks for a password, stop and say `stuck at T step R`. Then, in the tmux window that opens:
@@ -275,7 +276,7 @@ Type your password. **Don't log in at the MacBook afterwards.** Wait until the p
 **B4 · in the probe window:** press **Ctrl-C**; it prints `SUMMARY …`. Then paste:
 
 ```
-{{G_IMAC}} scp ~/pomar-tsd/pomar-tsd-probe-*.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/ && echo "PROBE LOG SENT"
+{{G_IMAC}} scp -4 ~/pomar-tsd/pomar-tsd-probe-*.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/ && echo "PROBE LOG SENT"
 ```
 
 **B5:** do **step 1** again, then paste this in the MacBook window. It copies the service's log for the last 6 hours, without login links:

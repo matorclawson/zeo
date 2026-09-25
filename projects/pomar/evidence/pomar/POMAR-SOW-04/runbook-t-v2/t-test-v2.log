@@ -3,7 +3,7 @@ one-line guarded steps:       23
 -- 0 on MacBook (refuse):
 You are on the MacBook: type exit first
 -- 0:
-    STUB ssh -o ConnectTimeout=10 riverar@eng-uk-0006.local c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac
+    STUB ssh -4 -o ConnectTimeout=10 riverar@eng-uk-0006.local c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac
 -- D1 wrong clip:
 NOW click the copy button of the opT-build.sh block (waiting up to 5 minutes)
 NOT RECEIVED: say stuck at T step D1
@@ -26,10 +26,10 @@ OK opT-probe.sh received and checked
 opT-undo-v2.sh: OK
 opT-probe.sh: OK
 SENT, go to step 1
-    STUB ssh riverar@eng-uk-0006.local mkdir -p pomar-tsd
-    STUB scp opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/
+    STUB ssh -4 riverar@eng-uk-0006.local mkdir -p pomar-tsd
+    STUB scp -4 opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/
 -- 1:
-    STUB ssh riverar@eng-uk-0006.local
+    STUB ssh -4 riverar@eng-uk-0006.local
 -- 2 on iMac (refuse):
 WRONG MACHINE OR USER: type exit and start again at step 1
 -- 2 as rodbot (refuse):
@@ -42,7 +42,7 @@ opT-undo-v2.sh: OK
 WRONG MACHINE OR USER: type exit and start again at step 1
 -- F:
 tee: /Users/Shared/zeo-prep/pomar-tsd-stepF.log: Permission denied
-2026-09-25T18:44:13Z supportsauthrestart=true filevault_users=riverar zeobuild 
+2026-09-25T18:49:49Z supportsauthrestart=true filevault_users=riverar zeobuild 
 FILEVAULT OK
     STUB sudo fdesetup list
 -- A1:
@@ -54,7 +54,7 @@ opT-cutover-v2.sh: OK
 -- A3/B3:
     STUB sudo fdesetup authrestart
 -- R on iMac:
-    STUB ssh -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
+    STUB ssh -4 -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
 -- R zclaude as riverar (refuse):
 WRONG MACHINE OR USER: say stuck at T step R
 -- R zclaude:
@@ -70,7 +70,7 @@ You are on the MacBook: type exit first
     STUB open vnc://eng-uk-0006.local
 -- B4:
 PROBE LOG SENT
-    STUB scp T/home/pomar-tsd/pomar-tsd-probe-X.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/
+    STUB scp -4 T/home/pomar-tsd/pomar-tsd-probe-X.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/
 -- B5 on iMac (refuse):
 WRONG MACHINE OR USER: type exit and start again at step 1
 -- undo:
@@ -86,7 +86,7 @@ d889167271d06fec  opT-cutover-v2.sh
 -- 0 on MacBook (refuse):
 You are on the MacBook: type exit first
 -- 0:
-    STUB ssh -o ConnectTimeout=10 riverar@eng-uk-0006.local c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac
+    STUB ssh -4 -o ConnectTimeout=10 riverar@eng-uk-0006.local c=${SSH_CONNECTION%% *}; echo "$(date -u +%FT%TZ) way-in client=$c" >> /Users/Shared/zeo-prep/pomar-tsd-step0.log; case $c in 10.*) echo "LAN OK from $c";; *) echo "NOT OVER THE LAN ($c)";; esac
 -- D1 wrong clip:
 NOW click the copy button of the opT-build.sh block (waiting up to 5 minutes)
 NOT RECEIVED: say stuck at T step D1
@@ -109,10 +109,10 @@ OK opT-probe.sh received and checked
 opT-undo-v2.sh: OK
 opT-probe.sh: OK
 SENT, go to step 1
-    STUB ssh riverar@eng-uk-0006.local mkdir -p pomar-tsd
-    STUB scp opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/
+    STUB ssh -4 riverar@eng-uk-0006.local mkdir -p pomar-tsd
+    STUB scp -4 opT-build.sh opT-cutover-v2.sh opT-install-v2.sh opT-undo-v2.sh riverar@eng-uk-0006.local:pomar-tsd/
 -- 1:
-    STUB ssh riverar@eng-uk-0006.local
+    STUB ssh -4 riverar@eng-uk-0006.local
 -- 2 on iMac (refuse):
 WRONG MACHINE OR USER: type exit and start again at step 1
 -- 2 as rodbot (refuse):
@@ -125,7 +125,7 @@ opT-undo-v2.sh: OK
 WRONG MACHINE OR USER: type exit and start again at step 1
 -- F:
 tee: /Users/Shared/zeo-prep/pomar-tsd-stepF.log: Permission denied
-2026-09-25T18:44:20Z supportsauthrestart=true filevault_users=riverar zeobuild 
+2026-09-25T18:49:56Z supportsauthrestart=true filevault_users=riverar zeobuild 
 FILEVAULT OK
     STUB sudo fdesetup list
 -- A1:
@@ -137,7 +137,7 @@ opT-cutover-v2.sh: OK
 -- A3/B3:
     STUB sudo fdesetup authrestart
 -- R on iMac:
-    STUB ssh -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
+    STUB ssh -4 -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar
 -- R zclaude as riverar (refuse):
 WRONG MACHINE OR USER: say stuck at T step R
 -- R zclaude:
@@ -153,7 +153,7 @@ You are on the MacBook: type exit first
     STUB open vnc://eng-uk-0006.local
 -- B4:
 PROBE LOG SENT
-    STUB scp T/home/pomar-tsd/pomar-tsd-probe-X.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/
+    STUB scp -4 T/home/pomar-tsd/pomar-tsd-probe-X.log riverar@eng-uk-0006.local:/Users/Shared/zeo-prep/
 -- B5 on iMac (refuse):
 WRONG MACHINE OR USER: type exit and start again at step 1
 -- undo:

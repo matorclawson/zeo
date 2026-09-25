@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook T v2 (§11) with the elders for their read, and Kandji (three questions) with Rod; B2 waits until eng-uk-0006 passes the tailnet readback
+resting: HELD   # runbook T v2 (§11, amended §12) with the elders for their read; step 0 with -4 with Rod; B2 waits until eng-uk-0006 passes the tailnet readback
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -26,7 +26,7 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 posted (§11, issuecomment-5837733323); waits on the elders' read of v2, Kandji (three questions) and step 0; matormini is ZEO-RT's (#729)"
+    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 posted (§11, issuecomment-5837733323); waits on the elders' read of v2 (amended in place, §12) and step 0 with -4; Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: ACCEPTED
     commit: none
@@ -459,3 +459,21 @@ There were no stashes, no other worktrees and no local commits missing from any 
 Both are fixed, and all ten scenarios pass. The root scripts have still not run as root on the host.
 
 **Waiting on:** the elders' read of v2; Rod's three Kandji answers; step 0, which Rod may run now.
+
+## 12. Step 0 over IPv6 link-local; v2 amended in place (`-4`); Kandji settled by the operator (2026-09-25)
+
+**Step 0, as Rod ran it** (log `/Users/Shared/zeo-prep/pomar-tsd-step0.log`): `2026-09-25T18:47:49Z way-in client=fe80::ca3:577a:cf58:ec18%en12`, and it printed `NOT OVER THE LAN`.
+- **This was the LAN.** `eng-uk-0006.local` resolved to IPv6 first. The session came from a **link-local** address on the MacBook's LAN interface (`en12`), and link-local cannot cross the tailnet, whose addresses are `100.x` and `fd7a:`.
+- **But the check was the stream's error.** It accepts only `10.x`, and so does A2's refusal list, so A2 would have refused this session.
+- **The fix, with no script changed:** every LAN `ssh` and `scp` line (step 0, D6, step 1, R, B4) now carries `-4`.
+  - The v2 post (issuecomment-5837733323) is **edited in place**, with an amendment note at its top.
+  - The five hashes are unchanged, and the rendered copy buttons were re-checked.
+  - The line tests were re-run: 23 guarded lines, all fetches OK, all refusals as expected.
+- **Rod re-runs step 0** with `-4`.
+
+**Kandji, settled by the operator.** Rod, in the stream's chat: "i installed tailscale myself, it has nothing to do with kandji, stop making considerations around kandji, it is slowing us down".
+- This is the operator's answer to condition 6 of the ruling (issuecomment-5836602219) and to the third question in the elders' note. It matches the stream's own read: the pkg receipt shows the app was installed by hand.
+- **The Kandji gate is removed** from runbook T v2. A4 still stops if the app is ever found back.
+- The stream raises no further Kandji considerations for this work.
+
+**Waiting on:** the elders' read of v2 as amended; Rod's step 0 with `-4`.
