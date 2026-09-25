@@ -106,3 +106,16 @@ The operator asked for one read-only command, run with his own login (#729). It 
 - **It covers the 10 in-scope public repos with workflows.** HMLTS and cdtm_appliednlp are out of scope.
 - **It uses GET requests only.** It prints which account it runs as, and refuses to run as `matorclawson`.
 - **Dry run as matorclawson:** refused, as designed. Before the guard was added, the same read as matorclawson got `profrodai-resources` (token read, secret `PROFROD_SITE_READ_TOKEN`, fork approval `first_time_contributors`) and `zeocore` (read, no secrets, `first_time_contributors`). The other repos refused.
+
+## Update, 12:40Z: the admin-only reads, closed
+
+The operator ran the command with his own login (`running as: rodriveracom`). The output is kept as `admin-reads-output-operator.txt`.
+
+- **Condition 1 holds at repo level on all 10:** the default `GITHUB_TOKEN` permission is `read` everywhere. The tuning PRs also declare `contents: read` in each workflow, so a later settings change can't widen it.
+- **Condition 5 holds on all 10.**
+  - Only one secret exists across them: `PROFROD_SITE_READ_TOKEN` on profrodai-resources. It is used only by `trusted-provenance` (push to main, schedule), never by a PR run.
+  - There are no org secrets.
+  - Fork PR runs need approval for first-time contributors (`first_time_contributors`, GitHub's default), so the approval requirement is on. `all_external_contributors` would be stricter; that is the operator's setting, and optional.
+- **One side note:** homework-pub-booking's `grade.yml` references four secrets (`PRIVATE_TESTS_DEPLOY_KEY`, `NEBIUS_KEY`, `SPEECHMATICS_KEY`, `JUDGE_API_KEY`), and none of them exists on the repo. It is manual-only and has never run. If someone dispatches it, it fails for lack of them. That is safe, and it is the grader's owners' matter.
+
+**R-36j item 9 is complete.** Conditions 2 and 5 pass on every repo. Conditions 1, 3 and 4 are brought within bounds by the 10 tuning PRs. The `zeo.yml` copies wait for the canon fix (org #276).
