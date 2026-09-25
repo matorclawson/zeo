@@ -1,0 +1,38 @@
+#!/bin/bash
+# gateway-readback-v1.sh - the elders' four readbacks (ZEO-RT's answer to ZEOAPP, e1-e5), run in the
+# gateway's own process environment: the environment an SSH forced command would start
+# `zeo gateway serve` with. Adapted from ZEO-LEDGER's isolation-readback-v1.sh (checks 1-3b unchanged);
+# check 4 is "the gateway still serves": a framed hello gets a framed reply.
+# Never prints a credential, token or key.
+# Usage: gateway-readback-v1.sh <zeo binary> <runtime root> <device id>
+set -u
+ZEO=${1:?zeo binary}; ROOT=${2:?runtime root}; DEVICE=${3:?device id}
+REPO=rodriveracom/org-zeroemployeeorg
+pass=0; fail=0
+ok() { echo "PASS $1"; pass=$((pass+1)); }
+no() { echo "FAIL $1"; fail=$((fail+1)); }
+echo "running as uid $(id -u) ($(id -un)), HOME=$HOME, GH_CONFIG_DIR=${GH_CONFIG_DIR:-unset}, SSH_AUTH_SOCK=${SSH_AUTH_SOCK:-unset}"
+
+out=$(gh api user 2>&1); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -qiE 'auth|login|401|credential'; then ok "1 gh api user fails, not authenticated (rc $rc)"; else no "1 gh api user (rc $rc)"; fi
+
+out=$(gh auth status 2>&1)
+if printf '%s' "$out" | grep -qiE 'not logged in|no accounts'; then ok "2 gh auth status: no logged-in account"; else no "2 gh auth status reports an account"; fi
+
+out=$(env -u GIT_ALLOW_PROTOCOL -u GIT_SSH_COMMAND GIT_TERMINAL_PROMPT=0 GCM_INTERACTIVE=never \
+      git ls-remote "https://github.com/$REPO.git" 2>&1 >/dev/null); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -qiE 'could not read Username|Authentication failed|Repository not found|terminal prompts disabled|403|401'; then ok "3a https ls-remote fails for lack of credentials"; else no "3a https ls-remote (rc $rc)"; fi
+
+out=$(env -u GIT_ALLOW_PROTOCOL -u GIT_SSH_COMMAND GIT_TERMINAL_PROMPT=0 \
+      GIT_SSH_COMMAND='ssh -o BatchMode=yes -o StrictHostKeyChecking=accept-new' \
+      git ls-remote "git@github.com:$REPO.git" 2>&1 >/dev/null); rc=$?
+if [ $rc -ne 0 ] && printf '%s' "$out" | grep -qiE 'Permission denied \(publickey\)|Could not read from remote'; then ok "3b ssh ls-remote fails for lack of a key"; else no "3b ssh ls-remote (rc $rc)"; fi
+
+req='{"version":1,"request_id":"readback-hello-1","method":"hello"}'
+len=${#req}
+frame_hex=$(printf '%08x' "$len")
+reply=$( { printf "\\x${frame_hex:0:2}\\x${frame_hex:2:2}\\x${frame_hex:4:2}\\x${frame_hex:6:2}"; printf '%s' "$req"; } \
+        | env -u SSH_ORIGINAL_COMMAND "$ZEO" gateway serve --runtime-root "$ROOT" --device "$DEVICE" 2>/dev/null | tail -c +5 )
+if printf '%s' "$reply" | grep -q '"request_id":"readback-hello-1"'; then ok "4 the gateway serves: a framed hello got a framed reply ($(printf '%s' "$reply" | grep -oE '"error":"[a-z_.]+"' || echo 'no error'))"; else no "4 the gateway did not answer"; fi
+
+echo "readback: $pass passed, $fail failed"; [ $fail -eq 0 ]
