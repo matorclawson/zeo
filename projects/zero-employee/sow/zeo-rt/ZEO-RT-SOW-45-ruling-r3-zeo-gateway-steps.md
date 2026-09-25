@@ -111,3 +111,22 @@ The operator ran step 0 at 14:35:33Z (`step0-readback-operator.txt`): **STEP 0 O
 - ZEO-RT confirmed read-only that the name and ID 450 are free again.
 
 Step 1 is next.
+
+## Update, 14:50Z: step 1 done
+
+The operator ran step 1 (`step1-readback-operator.txt`): **STEP 1 OK.**
+- `zeo-gateway` has UID and GID 450, in its own group. It is not in `admin` or `staff`.
+- It has shell `/bin/sh`, password `*`, is hidden, and has home `root:wheel 755`.
+- No `authorized_keys`.
+
+**Two groups every account is in.** `id` also lists `com.apple.sharepoint.group.1` and `_lpoperator`, which step 1 did not add. Every account is in both through nesting (`implicit-groups-and-volumes.txt`):
+- the first is the access group for the SMB share "Rodbot's Public Folder" (`/Users/rodbot/Public`) and nests `everyone`;
+- `_lpoperator` nests `localaccounts`.
+
+Neither opens `rodbot`'s files to `zeo-gateway`: `rodbot`'s home is `750 rodbot:staff`, and `zeo-gateway` is not in `staff`, so it can't enter it. r3 §2.4 holds.
+
+**Two findings for the elders, not acted on.**
+1. `/Volumes/ZeoWork` (`755`) and `/Volumes/AIPEMedia1` (`775`) are readable by every account through their "others" bits, so `zeo-gateway`, or any account, could read the repos and worktrees there. The gateway never needs to (r3 §2.4). Closing it (`o-rx` on both) is the operator's act, and it needs a check that nothing else relies on it.
+2. The Public folder share allows guest access. It is outside the gateway's path, and recorded.
+
+Step S is next.
