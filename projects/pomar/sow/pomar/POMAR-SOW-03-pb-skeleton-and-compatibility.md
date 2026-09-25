@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: IN-PROGRESS
 lifecycle: IMPLEMENTATION
-resting: HELD   # #12 (class as ruled, per-host limit 7, jq base) awaits approval (§38); next the P-C design memo and the VM-service orphan check
+resting: HELD   # #12 then #13 await approval; DESIGN-01 with the elders (§39)
 title: "POMAR P-B: skeleton and compatibility (design step 1, CI class) — plan PRs 1–5 merged"
 authority: "POMAR-SOW-01 rev 2 §6 P-B, as ruled by the elders' review of POMAR-SOW-02"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), sha256 1247e016cfa6e1b7ce39c72350160351d9f47398415572c8985008e23f44998f; rev 2 (sha256 9b0e9106…) superseded"
@@ -85,13 +85,17 @@ ledger:
     state: PR-OPEN-AWAITING-APPROVAL
     commit: "head 0fa1cc4b9a2b9e9f21f0993a01094f40fba0779f"
     check: "zeroemployeeorg/pomar#12; pr12-make-verify-0fa1cc4b9a2b.log GREEN (deny-list required); pr12-jq-run.log make verify GREEN in a guest"
+  - claim: "r9 §2.2 (GitHub #13, stacked on #12): VM-service orphan check, reported and never signalled"
+    state: PR-OPEN-AWAITING-APPROVAL
+    commit: "head ba747dec9fae9dac1268807cbcaa073f601294f8"
+    check: "zeroemployeeorg/pomar#13; pr13-make-verify-ba747dec9fae.log GREEN (deny-list required); pr13-orphan-live.log (induced kill: VM service gone within 1 s, 0 orphans)"
   - claim: "plan PRs 9 (zeoconnect half, waits for zeocore on PyPI), 11″, 10, 11 (order per rulings r9 §3, r10 §4)"
     state: PLANNED
     commit: none
     check: "per elders' review r1 §2.3"
 ---
 
-**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§38)
+**Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `IN-PROGRESS` · **Resting:** `HELD` (§39)
 
 # POMAR-SOW-03: P-B skeleton and compatibility
 
@@ -1359,3 +1363,42 @@ Run 2 (`c2b-*`): all 7 had **76 ok, `jq` only**, identical to run 1. The 8th was
 - **#12's first gate flagged a private repository's name in a public code comment.** It was fixed in a new commit, and the hygiene check did its job.
 
 **Next, needing no approval:** the P-C design memo for the attempt record (r11 §6), and the VM-service orphan check (r9 §2.2). **Waiting on Rod:** #12 at `0fa1cc4b`.
+
+
+## 39. The P-C design memo for the attempt record, and the VM-service orphan check — [zeroemployeeorg/pomar#13](https://github.com/zeroemployeeorg/pomar/pull/13) (2026-09-25)
+
+### 39.1 DESIGN-01, filed (r11 §6)
+
+[`projects/pomar/design/pomar-ci-record-DESIGN-01-attempt-record-for-gold-status.md`](https://github.com/rodriveracom/org-zeroemployeeorg/blob/158ed931/projects/pomar/design/pomar-ci-record-DESIGN-01-attempt-record-for-gold-status.md) @ `158ed931`, status `OPEN`.
+
+- **The question:** how an attempt's result reaches R-36i's status App (key on matormini) so that it posts gold's check only for a real, unaltered result about the batch head's commit.
+- **The record:** a write-once `result.json` with r11 §6's fields. It adds `command_sha256` to the green rule, so that a green `make test` cannot satisfy a `make verify` check, and copies the pins into the entry at admission.
+- **The approaches:**
+  - **A:** an ed25519-signed result, transport-agnostic.
+  - **B:** a read-only query endpoint pulled over a forced-command ssh key from matormini.
+  - **C:** the status App on the MacBook.
+- **The stream's recommendation is A.** It meets R-36i's forgery concern, because a role that can move bytes still cannot forge a signed result. It needs no new inbound access and does not move a gold credential.
+- **Not deciding here:**
+  - the authorisation of transport from matormini (the ZEO-RT integration SOW);
+  - the status App itself (the steward);
+  - the key rotation runbook.
+- The corpus's design linter is Python and is not run by this stream (R-32e). The form (`design`, `status`, `QUESTION`, three `APPROACHES` with evidence and tradeoff, `NOT DECIDING HERE`) was checked by hand.
+
+### 39.2 The orphan check (r9 §2.2): #13, stacked on #12 (`pb-13-vm-orphans` @ `ba747dec9fae9dac1268807cbcaa073f601294f8`; GREEN, `pr13-make-verify-ba747dec9fae.log`)
+
+- **What counts as what.** A `VirtualMachine` service under the manager's uid is:
+  - **linked** if it belongs to a live attempt (pid and start time match);
+  - **pending** if it is inside an unlinked live attempt's link window;
+  - **orphaned** otherwise.
+- **Conservative:** an entry whose start is unreadable keeps every service pending.
+- **The sweep:** it runs every 10 s whether or not an attempt is live, and at reconciliation. Each orphan is recorded once (`vm-orphan`), and marked gone when it leaves (`vm-orphan-gone`). The list is at `GET /v1/vm-orphans` and `pomar attempt vm-orphans`.
+- **Reported, never signalled.** The sweep has no signalling path: `rodbot` may run other Virtualization users (the `container` CLI is an instrument), and reaping is P-C's to decide.
+- **The live induced kill** (`pr13-orphan-live.log`, `pr13-runs/`):
+  - attempt `kill-1` was linked to its VM service 0.5 s after start;
+  - the helper was then sent SIGKILL;
+  - **its VM service was gone within 1 s**, the attempt ended `lost`, and **0 orphans** were reported;
+  - there was no false positive while the attempt was live;
+  - the data root showed 0 unaccounted, and no VM process was left.
+- **This is the second time this was observed** (the first was §30.3 run 4). Per r9 §2.2, P-C's induced-kill tests record it every time.
+
+**Waiting on Rod:** #12 at `0fa1cc4b`, then #13 at `ba747dec`. **Waiting on the elders:** DESIGN-01. **Next, needing no approval:** P-C preparation that doesn't depend on DESIGN-01's answer: the admission change to copy the pins into each entry (DESIGN-01's "either way" item 1), after #12 and #13.
