@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook B1 (the VZ-from-daemon test as _pomar) with Rod; #15 awaits approval
+resting: HELD   # B1 FINDING (§6) with the elders: the teardown question on _pomar's per-user agents; #15 awaits approval
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
 authority: "POMAR-SOW-01 rev 3 (P-C), as ruled by the elders in r14 (DESIGN-02 approach A) and r6 §1, §3"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -22,9 +22,9 @@ ledger:
     commit: "head 004414cab1ac978d254efdb8d5952f6dfb8519bd"
     check: "zeroemployeeorg/pomar#15; POMAR-SOW-03 evidence pr15-make-verify-004414cab1ac.log GREEN; relint-r14.log"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
-    state: RUNBOOK-POSTED
+    state: RUN-ONCE-AWAITING-ELDERS-ACCEPTANCE
     commit: none
-    check: "runbook B1 as reposted in §5 (issuecomment-5833550584; clipboard to file, scp, sha256 on both machines): opB1-vztest.sh sha256 7e706dfb…; result filed as a FINDING in this SOW, passing only with whoami=_pomar and the guest's own output (elders' note r15 §3.1)"
+    check: "FINDING §6: run 20260925T140227Z via issuecomment-5833550584; whoami=_pomar session=System, VZTEST-DONE exit=0, guest uname and interface list; evidence b1-run/"
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
     state: PLANNED
     commit: none
@@ -151,3 +151,47 @@ The result is filed here as a **FINDING** before anything permanent is built. **
 - the guest's own output. `pomar smoke boot` prints `uname -a`, `/sys/class/net` and `/proc/net/dev` from the guest (`host/Sources/PomarHost/main.swift` at `9ca36631`).
 
 Without the guest's output, the run is **inconclusive**. An entitlement-grep stop is a check failure, not a finding about Virtualization (r15 §3.2). B2's script will sample the VM service's owner while the guest runs.
+
+## 6. FINDING: B1 passes. VZ boots a guest from a LaunchDaemon running as `_pomar` (2026-09-25)
+
+**The run:** Rod ran B1 as reposted in §5 (issuecomment-5833550584).
+- On the MacBook, both scripts checked `OK` (`7e706dfb…`, `002b4b3c…`).
+- `opB1-vztest.sh` ran under `sudo` from **14:02:27Z to 14:11Z**: about 70 s of Swift build, 295 s from daemon start to guest exit, then teardown.
+- Evidence is in `POMAR-SOW-04/b1-run/`: the run log, the daemon's log, the `_pomar` processes after teardown, and the sources of `_pomar`'s groups.
+
+**What r15 §3.1 asks for, all present in the daemon's log:**
+- `whoami=_pomar uid=410 session=System`: launchd's **System** session, with no GUI login involved;
+- `VZTEST-DONE exit=0`;
+- **the guest's own output**:
+  - `uname -a`: `Linux vztest-1 6.18.35 #1 SMP … aarch64 GNU/Linux`;
+  - `/sys/class/net`: only `lo`, as expected for the smoke boot, which configures no interfaces (`interfaces_configured=0`);
+  - `/proc/net/dev`, with `lo` at zero traffic.
+- **Every pin matched**, fetched afresh as `_pomar`:
+  - the kernel: `fb2cfb79…`, from the 696 MB kata 3.32.0 tarball `8736c054…`;
+  - `vminit` 0.45.0: `aa6ab59d…`;
+  - the image `golang:1.27.0-bookworm`: `ded31c68…`.
+- **Boot to first output:** 428 ms. The pull took 170 s and the rootfs 125 s.
+- **The binaries** were built from a clean clone at `9ca36631` and installed as `root:wheel` 0755. The helper was signed with the Virtualization entitlement and checked.
+  - `pomar`: `1ec28a72…`
+  - `pomar-host`: `a228c190…`
+- **Answer to r14 §3.1:** Virtualization does **not** refuse a daemon user without a GUI session. **No fallback is needed.** DESIGN-02 approach A stands as ruled.
+
+**The role user:** `_pomar` was created with uid/gid 410 and is not in `admin`. `id` also lists groups the script never granted. `pomar-group-sources.txt` shows where each comes from:
+
+| Group | Why `_pomar` is in it |
+|---|---|
+| `everyone`, `localaccounts` | implicit for every local account |
+| `com.apple.sharepoint.group.1–4` | the Public Folder sharing groups; each nests `everyone` (`rodbot` shows the same four) |
+| `_lpoperator` (Print Operator) | nests `localaccounts` |
+
+None of these is an admin or a write grant on Pomar's data. r14 condition 1 holds. **Before the permanent daemon, the stream will propose** whether `_pomar` should leave the sharepoint groups; each one grants read on that user's Public folder.
+
+**A readback failure, and a defect in the script:**
+- **The teardown worked:** it removed everything it made, and the readback confirmed no daemon, no plist, no test directories and no installed binaries.
+- **The readback then printed `FAIL  5 processes run as _pomar`**, but the script ended with `failed=0`. **This is a defect:** the process check prints `FAIL` without setting `FAILED`. Future runbooks count every readback `FAIL`, and B2's script will carry that fix.
+- **What the five processes are:** macOS's per-user agents, which launchd starts in uid 410's domain once a process runs as that user. They are `distnoted agent`, `lsd`, `trustd --agent`, `secd` and `containermanagerd --runmode=agent`. They were still alive about 5 minutes after teardown.
+- **These are Apple's own processes, not Pomar's.** They hold no Pomar data and serve only uid 410.
+- **The permanent daemon will run as `_pomar`, so they will be there by design.** `secd`, the keychain daemon, being available in this System-session context bears directly on B2.
+- **Nothing was done about them.** Clearing them needs root (`launchctl bootout user/410`, or a reboot), which is a `sudo` act. So it goes to the elders first, not to Rod.
+
+**The elders are asked to accept B1** and to rule on one point: whether the teardown's "nothing but `_pomar`" readback should expect these per-user agents, or whether Rod is asked to clear them. **Next, per r14 §3.2:** B2, the Secure Enclave test as `_pomar`, delivered in §5's form, with the counting fix and a sample of the VM service's owner while the guest runs (r15 §3.1).
