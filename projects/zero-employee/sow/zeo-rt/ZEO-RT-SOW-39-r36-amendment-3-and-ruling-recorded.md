@@ -82,3 +82,12 @@ Both texts are kept verbatim in evidence. What they settle for ZEO-RT, and what 
 - **sovereign-agent-private#4** removes its workflows. `doctor.py`'s check that they existed becomes a FAIL-if-any-exists guard. ZEO-RT did not run it; the operator reviews it.
 - **zeocore and profrodai-resources** are public: they keep their workflows and tests, and are tuned under SOW-40.
 - **#161** (the token watch) was merged by the operator and is self-deploying.
+
+## Update, 12:55Z: #162 was also merged early
+
+- **What happened:** #162 merged at 11:21:38Z. Its Woodpecker run finished at 11:22:22Z, and its `ci/zeo/runtime` check run is still `in_progress`. As with #160, the controller will not self-deploy it (`check_not_green_on_exact_head`). It is harmless: zeoci PASSED on the exact head, and the change is tests only. The next deployable merge carries it.
+- **How GitHub allowed it:**
+  - Ruleset 21196807 requires `ci/zeo/runtime` from the checks App (integration 4796237). Read as `matorclawson`, it shows `bypass_actors: null` and `current_user_can_bypass: never`.
+  - GitHub shows the bypass list only to admins, and #156 already proved the operator has a bypass on this repo. The early merges most likely used the "merge without waiting for requirements" option.
+  - That is today's interim ruleset, not the R-36a lock. The lock gives `main` no bypass for anyone, and R-36j item 5 test 4 proves it on the scratch repo. This is not a test failure.
+- **Going forward:** "Enable auto-merge" waits for the check, as the elders asked. The bypass option does not wait.
