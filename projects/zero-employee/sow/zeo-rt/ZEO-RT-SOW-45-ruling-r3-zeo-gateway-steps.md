@@ -99,3 +99,15 @@ The operator-connection PR (§1–§2), with tests:
 - a seat's `hello` and `message.post` are refused on both sockets;
 - the UID is the boundary, and the path is a second check;
 - `records.relay` refuses a fifth verb and shell characters (§5), when it comes.
+
+## Update, 14:40Z: step 0 done
+
+The operator ran step 0 at 14:35:33Z (`step0-readback-operator.txt`): **STEP 0 OK**.
+
+- The key was removed first and archived.
+- The v1 home is in `/Users/Shared/zeo-gateway-v1-archive` (`root:wheel 700`).
+- The user and the group `zeogw` are gone, and no group names `zeo-gateway`.
+- **No gateway key is authorized on matormini,** so r3 §1 holds again.
+- ZEO-RT confirmed read-only that the name and ID 450 are free again.
+
+Step 1 is next.
