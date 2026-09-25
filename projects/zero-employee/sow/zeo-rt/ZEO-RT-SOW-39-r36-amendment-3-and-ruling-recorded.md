@@ -19,13 +19,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-token-watch-20260925
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 0d1e6552
-last_head_work_repo: afc0e6ac
+last_head_sow_repo: 411de2dd
+last_head_work_repo: b94d8434
 issue_first: true
 next_three_acts:
-  - "ZEO-RT: file the R-36j item 9 finding (each public golden repo's Actions state: default token permission, pull_request_target, pinning, secrets and their users)"
-  - "ZEO-RT: zero-employee follow-up PR adding a 'no .github/workflows' test (replacing the two #160 removed); sovereign-agent-private removal PR with its checks replaced the same way"
-  - "ZEO-RT: bring the public tuning PRs (zeocreator#13, heist#2, sovereign-agent#106, zeocore#75, now drafts) within R-36a's five conditions after item 9"
+  - "operator: merge (auto-merge) zero-employee#162, sovereign-agent-private#4, the private removals zeonewsroom#9 and org-profrodai#136 (drop its required check zeo first), and the 10 public tuning PRs (SOW-40)"
+  - "ZEO-RT: confirm #161 (token watch) deployed and its first token_watch phase; re-pin deploy-watch"
+  - "operator (rollout step 1): hardware key, the Apps, the scratch private repo; then the live R-36j findings"
 ledger:
   - claim: rulings-recorded
     state: FINDING
@@ -73,3 +73,12 @@ Both texts are kept verbatim in evidence. What they settle for ZEO-RT, and what 
 | sovereign-agent-private | private | Removal PR, with its `doctor.py` workflow checks replaced by a "no workflow files" check. |
 | zeocore | public | Keeps its workflows and tests; tuned after item 9. |
 | profrodai-resources | public | Keeps its workflows and trust check; tuned after item 9. |
+
+## Update, 11:15Z: the held repos, done
+
+- **zero-employee#162** puts two guards (`TestPrivateGoldCarriesNoWorkflowFiles`, `TestPrivateGoldCarriesNoProducerWorkflow`) in place of the two tests #160 removed.
+  - Each passes on the tree and fails once a workflow file is added.
+  - zeoci PASSED: request `52edcfea…`, log `7d9b0e5f…`, `make verify` GREEN. Retired and published.
+- **sovereign-agent-private#4** removes its workflows. `doctor.py`'s check that they existed becomes a FAIL-if-any-exists guard. ZEO-RT did not run it; the operator reviews it.
+- **zeocore and profrodai-resources** are public: they keep their workflows and tests, and are tuned under SOW-40.
+- **#161** (the token watch) was merged by the operator and is self-deploying.
