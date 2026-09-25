@@ -6,7 +6,7 @@ schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-24
-updated: 2026-09-24
+updated: 2026-09-25
 supersedes: ah
 requested_by: "the elders' view, item 3 (evidence/zeo-rt/ZEO-RT-SOW-34/elders-view-as-received.txt): machine identity for clones agreed in principle; first a read-only FINDING SOW (what Woodpecker supports, the lost token as hypothesis only, GitHub App tokens vs per-repo deploy keys); the elders rule after"
 status: FINDING
@@ -17,7 +17,7 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-rerun-20260924
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 222e8891
+last_head_sow_repo: c89331bf
 last_head_work_repo: a58ecde9
 issue_first: true
 next_three_acts:
@@ -163,3 +163,16 @@ Something the source makes clear: if the owner token had been dead when a **push
 - [G5] https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/authenticating-as-a-github-app-installation
 - [G6] https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys
 - [G7] https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/updating-your-github-access-credentials
+
+## Update, 2026-09-25 02:30Z: the operator's security log
+
+R-36 amendment 1 §R-36i answered the options with neither, and asked ZEO-RT to record which hypothesis the security log confirms. The operator pasted the log (`evidence/zeo-rt/ZEO-RT-SOW-35/security-log-as-pasted-redacted.txt`, with token endings and IP removed). The paste shows relative times only.
+
+- **Not seen, so not supported:**
+  - hypothesis 1: no authorization revoked or destroyed;
+  - hypothesis 3: no change to the app's settings, so no token-expiry switch;
+  - hypothesis 4: no revoke, so no leak auto-revoke.
+- **What the log does show:** "GitHub System" regenerated the Woodpecker token for `rodriveracom` about once or twice a day for at least three days. Each regeneration gives a new token value, and every row ends in different characters. The only rows from `rodriveracom` himself are the two sign-ins about six hours before the paste, at the time of the operator's re-logins. Each has its own regeneration beside it.
+- **New hypothesis (7), not in the ranked list:** the token Woodpecker held was replaced by a regeneration it never received. The old value then stopped working, until a sign-in stored a fresh one. That fits the symptom (clones fail, a re-login fixes it), and it is closest to hypothesis 2, since both mean the token was superseded rather than revoked.
+- **Why it isn't confirmed:** the rows give no exact times. Whether a regeneration falls just before 19:17Z needs the exact timestamps; the log's Export (JSON) shows them. The log also doesn't show what triggered a regeneration without a sign-in beside it; GitHub's docs don't describe "GitHub System" regenerations.
+- **What it means for the token watch (R-36i):** the token can change every day with no act by anyone. So the watch should check at least hourly, not daily, and it must name the act exactly: sign in to Woodpecker again.
