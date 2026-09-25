@@ -1,0 +1,62 @@
+sudo /bin/bash <<'STEP1'
+# Step 1 on matormini (ZEO-RT-SOW-50 §A): unchanged, with a host guard.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+# Step 1 of ruling r3 §8: create the user zeo-gateway. Nothing else: no key, no group zeogw, no files.
+# Safe to run again: if the user is already exactly as below, it says so and changes nothing.
+# If it finds anything half-done, it stops and says what it found; nothing is changed.
+U=zeo-gateway; H=/Users/$U; ID=450
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+user=no; group=no; home=no
+dscl . -read /Users/$U >/dev/null 2>&1 && user=yes
+dscl . -read /Groups/$U >/dev/null 2>&1 && group=yes
+[ -e $H ] && home=yes
+attr() { dscl . -read "$1" "$2" 2>/dev/null | sed -nE "s/^(dsAttrTypeNative:)?$2: //p" | head -1; }
+check() {
+  bad=""
+  [ "$(attr /Users/$U UniqueID)" = "$ID" ] || bad="$bad UniqueID=$(attr /Users/$U UniqueID)"
+  [ "$(attr /Users/$U PrimaryGroupID)" = "$ID" ] || bad="$bad PrimaryGroupID=$(attr /Users/$U PrimaryGroupID)"
+  [ "$(attr /Groups/$U PrimaryGroupID)" = "$ID" ] || bad="$bad group-GID=$(attr /Groups/$U PrimaryGroupID)"
+  [ "$(attr /Users/$U UserShell)" = "/bin/sh" ] || bad="$bad UserShell=$(attr /Users/$U UserShell)"
+  [ "$(attr /Users/$U NFSHomeDirectory)" = "$H" ] || bad="$bad NFSHomeDirectory=$(attr /Users/$U NFSHomeDirectory)"
+  [ "$(attr /Users/$U Password)" = "*" ] || bad="$bad Password-is-not-*"
+  [ "$(attr /Users/$U IsHidden)" = "1" ] || bad="$bad IsHidden=$(attr /Users/$U IsHidden)"
+  [ "$(stat -f '%Su:%Sg %Lp' $H 2>/dev/null)" = "root:wheel 755" ] || bad="$bad home=$(stat -f '%Su:%Sg %Lp' $H 2>/dev/null)"
+  dseditgroup -o checkmember -m $U admin >/dev/null 2>&1 && bad="$bad in-admin"
+  dseditgroup -o checkmember -m $U staff >/dev/null 2>&1 && bad="$bad in-staff"
+  printf '%s' "$bad"
+}
+if [ $user$group$home = nonono ]; then
+  if [ -n "$(dscl . -search /Users UniqueID $ID)" ] || [ -n "$(dscl . -search /Groups PrimaryGroupID $ID)" ]; then
+    echo "STOP: ID $ID is no longer free; nothing changed. Tell ZEO-RT."; exit 1
+  fi
+  dseditgroup -o create -i $ID -r "zeo-gateway (primary group only)" $U &&
+  dscl . -create /Users/$U &&
+  dscl . -create /Users/$U UniqueID $ID &&
+  dscl . -create /Users/$U PrimaryGroupID $ID &&
+  dscl . -create /Users/$U UserShell /bin/sh &&
+  dscl . -create /Users/$U NFSHomeDirectory $H &&
+  dscl . -create /Users/$U RealName "Zeo Gateway" &&
+  dscl . -create /Users/$U Password '*' &&
+  dscl . -create /Users/$U IsHidden 1 &&
+  mkdir $H && chown root:wheel $H && chmod 755 $H ||
+  { echo "STOP: creation failed part-way; run the undo for step 1, then this step again."; exit 1; }
+  echo "== created user $U"
+elif [ $user$group$home = yesyesyes ] && [ -z "$(check)" ]; then
+  echo "== already done: user $U exists exactly as step 1 makes it; nothing changed"
+else
+  echo "STOP: half-done state found (user=$user group=$group home=$home$( [ $user = yes ] && printf ';%s' "$(check)")); nothing changed."
+  echo "      Run the undo for step 1, then this step again."
+  exit 1
+fi
+bad=$(check)
+echo "--- readback (paste this back to ZEO-RT)"
+id $U
+for k in UniqueID PrimaryGroupID UserShell NFSHomeDirectory IsHidden Password; do printf '%s: %s\n' "$k" "$(attr /Users/$U $k)"; done
+echo "group $U GID: $(attr /Groups/$U PrimaryGroupID)"
+echo "home: $(stat -f '%Sp %Su:%Sg' $H)"
+echo "admin member: $(dseditgroup -o checkmember -m $U admin >/dev/null 2>&1 && echo YES || echo no)"
+echo "staff member: $(dseditgroup -o checkmember -m $U staff >/dev/null 2>&1 && echo YES || echo no)"
+echo "authorized_keys: $([ -e $H/.ssh/authorized_keys ] && echo PRESENT || echo none)"
+[ -z "$bad" ] && echo "STEP 1 OK" || echo "STEP 1 NOT OK:$bad"
+STEP1
