@@ -1,0 +1,140 @@
+# read 2026-09-25T12:06:36Z: zero-employee at 48d5541e (local, read-only; git show). gh compare 48d5541e...bc68cbd4 (remote main):
+[".release/no-workflow-files-guard.md","internal/cipolicyrelease/producer_test.go","internal/runtimepublication/workflow_test.go"]
+== internal/relay/schema.go:224,229
+224: 			valid = allowed(s, "active", "retired", "faulted")
+225: 		case "state":
+226: 			valid = allowed(s, "queued", "delivered", "acked", "dead")
+227: 		case "kind":
+228: 			valid = allowed(s, "review-request", "review-verdict", "follow-up", "undeliverable", "heartbeat", "canary")
+229: 		case "attempt":
+== internal/service/work_ledger.go:58,63
+58: 	}
+59: 	var result workledger.AppendReceipt
+60: 	err = driver.WithPeerSession(ctx, input.EndpointID, peer, func(owned lifecycle.ActorEndpoint, peerCurrent func() error) error {
+61: 		if owned.ControllerInstanceID != c.controllerInstanceID || owned.Seat == "operator" {
+62: 			return errWorkLedgerRefused
+63: 		}
+== internal/operator/store.go:511,543
+511: func methodCapability(m string) (string, bool) {
+512: 	switch m {
+513: 	case "review.reconcile":
+514: 		return "review-reconcile", true
+515: 	case "hello", "operation.get", "work.list", "events.list", "recovery.get":
+516: 		return "read", false
+517: 	case "runtime.observe", "meeting.get", "change.get", "project.list", "project.status":
+518: 		return "read", false
+519: 	case "plan.get":
+520: 		return "plan", false
+521: 	case "availability.update", "plan.propose", "plan.ratify", "plan.correct", "plan.shutdown", "presentation.record":
+522: 		return "plan", true
+523: 	case "meeting.import":
+524: 		return "intake", true
+525: 	case "meeting.decide", "change.authorize", "recovery.approve", "recovery.revoke":
+526: 		return "decide", true
+527: 	case "change.submit":
+528: 		return "submit", true
+529: 	case "project.start", "project.provision":
+530: 		return "operate", true
+531: 	case "writing.get", "writing.search", "writing.asset.get", "writing.capture.get", "writing.capture.list":
+532: 		return "read", false
+533: 	case "writing.commit", "writing.asset.put", "writing.capture.file":
+534: 		return "intake", true
+535: 	case "money.get", "money.file":
+536: 		return "read", false
+537: 	case "money.upload", "money.document", "money.import.preview", "money.import.commit", "money.capture":
+538: 		return "intake", true
+539: 	case "money.configure", "money.document.correct", "money.assign", "money.link", "money.allocate", "money.obligation", "money.question", "money.review", "money.rule", "money.effort", "money.package", "money.handoff", "money.response", "money.row":
+540: 		return "decide", true
+541: 	}
+542: 	return "", false
+543: }
+== cmd/zeo/operator.go:19,55
+19: func gatewayCommand(args []string) error {
+20: 	if len(args) < 1 || args[0] != "serve" {
+21: 		return errors.New("usage: zeo gateway serve --runtime-root ABSOLUTE --device ENROLLED_ID")
+22: 	}
+23: 	f := flag.NewFlagSet("gateway serve", flag.ContinueOnError)
+24: 	root := f.String("runtime-root", "", "fixed server runtime root")
+25: 	device := f.String("device", "", "fixed enrolled device selected by forced command")
+26: 	if err := f.Parse(args[1:]); err != nil {
+27: 		return err
+28: 	}
+29: 	if f.NArg() != 0 || !filepath.IsAbs(*root) || !operator.ID(*device) {
+30: 		return operator.ErrInvalid
+31: 	}
+32: 	if os.Getenv("SSH_ORIGINAL_COMMAND") != "" {
+33: 		return errors.New("gateway accepts the configured SSH command only; request no remote command")
+34: 	}
+35: 	return operator.Serve(os.Stdin, os.Stdout, func(r operator.Request) operator.Reply { return gatewayCall(*root, *device, r) })
+36: }
+37:
+38: func gatewayCall(root, device string, r operator.Request) operator.Reply {
+39: 	params, _ := json.Marshal(operator.GatewayRequest{DeviceID: device, Request: r})
+40: 	v, err := service.Call(context.Background(), filepath.Join(root, "service", "zeo.sock"), service.RequestEnvelope{APIVersion: service.APIVersion, RequestID: r.RequestID, Method: "operator.request", Params: params})
+41: 	refuse := func(code string) operator.Reply {
+42: 		return operator.Reply{Version: 1, RequestID: r.RequestID, Error: code}
+43: 	}
+44: 	if err != nil || v.Error != nil {
+45: 		return refuse("operator.runtime_unavailable")
+46: 	}
+47: 	if v.APIVersion != service.APIVersion || v.RequestID != r.RequestID {
+48: 		return refuse("operator.invalid_response")
+49: 	}
+50: 	var reply operator.Reply
+51: 	b, err := json.Marshal(v.Result)
+52: 	if err != nil || operator.Decode(b, &reply) != nil || reply.Version != 1 || reply.RequestID != r.RequestID {
+53: 		return refuse("operator.invalid_response")
+54: 	}
+55: 	return reply
+== internal/operator/protocol.go:10,20
+10: 	"github.com/zeroemployeeorg/zero-employee/internal/meetings"
+11: )
+12:
+13: const MaxFrameBytes = 1 << 20
+14:
+15: // AvailabilityChange edits the one enrolled operator calendar. Clients cannot
+16: // add organization scopes or claim a calendar integration through this method.
+17: type AvailabilityChange struct {
+18: 	ExpectedRevision uint64    `json:"expected_revision"`
+19: 	ShiftID          string    `json:"shift_id"`
+20: 	Timezone         string    `json:"timezone"`
+== internal/service/api.go:20,24
+20:
+21: const (
+22: 	APIVersion   = 1
+23: 	MaxFrameSize = 1 << 20
+24: )
+== internal/service/api.go:128,136
+128: 		_ = writeFrame(conn, mustJSON(ResponseEnvelope{APIVersion: APIVersion, Error: &ErrorEnvelope{Code: "invalid_json", Message: err.Error()}}))
+129: 		return
+130: 	}
+131: 	if request.APIVersion != APIVersion {
+132: 		_ = writeFrame(conn, mustJSON(ResponseEnvelope{APIVersion: APIVersion, RequestID: request.RequestID, Error: &ErrorEnvelope{Code: "unsupported_version", Message: "unsupported api_version"}}))
+133: 		return
+134: 	}
+135: 	if strings.HasPrefix(request.Method, "ledger.") && authorityjson.Decode(payload, &request) != nil {
+136: 		_ = writeFrame(conn, mustJSON(ResponseEnvelope{APIVersion: APIVersion, RequestID: request.RequestID, Error: &ErrorEnvelope{Code: "ledger.request_invalid", Message: "invalid ledger envelope"}}))
+== corpus modes (internal/corpus/command.go:38)
+	modes := map[string]string{"board": "board", "--board": "board", "triage": "triage", "--triage": "triage", "inbox": "inbox", "--inbox": "inbox", "locate": "locate", "--locate": "locate", "status": "status", "read": "read", "digest": "digest", "--digest": "digest", "--stream-index": "stream-index", "--ruling-index": "ruling-index", "--commit-check-corpus": "corpus-integrity", "--priority": "priority", "priority": "priority", "--restaufwand": "restaufwand", "--progress": "progress", "--soll-ist": "soll-ist", "--waste": "waste"}
+== intake subcommands (internal/authoring/cli.go:456-600, case labels)
+case "status"
+case "list", "open"
+case "new"
+case "edit"
+case "doctor"
+case "context"
+case "mission", "investigate"
+case "propose"
+case "promote"
+== relay send flags (internal/relay/command.go:195-205)
+	}
+	common := []string{"root", "managed-relay-root", "json", "help"}
+	validFlags := map[string][]string{
+		"register": {"seat", "instance", "runtime", "thread-id", "worktree", "branch", "stream", "repository", "conversation-id", "current-sow", "base-sha", "write-authority", "reconcile-window-seconds", "reconcile-poll-seconds"},
+		"resolve":  {"seat", "instance", "read-view"}, "whoami": {"instance", "read-view"}, "receive": {"instance", "read-view"}, "status": {"read-view"},
+		"send": {"from", "to", "kind", "body", "body-file", "conversation-id", "reply-to", "artifact-ref", "message-id", "no-ack"}, "ack": {"message"}, "ack-bound": {"message", "instance", "delivery-attempt"}, "submit-business-result": {"message", "instance", "delivery-attempt", "dispatch-fence", "receipt-json", "receipt-json-file"}, "submit-result": {"message", "instance", "delivery-attempt", "dispatch-fence", "receipt-json", "receipt-json-file"},
+		"begin-delivery": {"message", "owner", "lease-seconds"}, "mark-delivered": {"message", "expected-attempt"}, "mark-delivery-failed": {"message", "expected-attempt", "error"}, "message-status": {"message"}, "reclaim": {"message"}, "replay-ambiguous": {"message"}, "retire": {"instance"}, "heartbeat": {"instance"}, "mark-faulted": {"instance"}, "bind-native-session": {"instance", "session-name", "rebind"}, "rebind-decider-native-session": {"instance", "session-name", "expect-generation", "expect-prior-name"}, "file-verdict": {"path", "body", "body-file"}, "start": {"master", "sparring", "master-instance", "sparring-instance", "once", "fake", "live"},
+	}
+	flags, ok := validFlags[sub]
+	if !ok {
+		return 2, fmt.Errorf("unknown subcommand %q", sub)

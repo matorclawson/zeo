@@ -1,0 +1,45 @@
+{
+  "head": "1ecdafc8baab68254fa0f779c95f26d774cd5ba8",
+  "pr": 2,
+  "utc": "2026-09-19T00:43:13.434941+00:00",
+  "source_checks": [
+    {
+      "command": [
+        "make",
+        "ci-static"
+      ],
+      "exit": 0,
+      "output": "1ecdafc8baab68254fa0f779c95f26d774cd5ba8\n1ecdafc8baab68254fa0f779c95f26d774cd5ba8\nPASS: pinned Newsroom snapshot hashes; Runtime schemas remain proposed\nPASS: shell/JSON/whitespace only; native compilation and execution NOT tested\n"
+    },
+    {
+      "command": [
+        "ruby",
+        "-rpsych",
+        "-e",
+        "ARGV.each { |f| Psych.parse_file(f); puts \"YAML syntax PASS #{f}\" }",
+        ".woodpecker/app-static.yml",
+        "ci/native/woodpecker-native.yml",
+        "ci/release/woodpecker-release.yml"
+      ],
+      "exit": 0,
+      "output": "YAML syntax PASS .woodpecker/app-static.yml\nYAML syntax PASS ci/native/woodpecker-native.yml\nYAML syntax PASS ci/release/woodpecker-release.yml\n"
+    },
+    {
+      "command": [
+        "git",
+        "diff",
+        "--exit-code",
+        "destination/main",
+        "--",
+        "README.md"
+      ],
+      "exit": 0,
+      "output": ""
+    }
+  ],
+  "diagnostics_python": "syntax_only_pass",
+  "worker_assignment": "UNKNOWN",
+  "linux_execution": "NOT_OBSERVED",
+  "native_execution": "NOT_RUN",
+  "runtime_patch_tests": "NOT_RUN"
+}
