@@ -9,9 +9,7 @@ created: 2026-09-25
 updated: 2026-09-25
 supersedes: ak
 requested_by: "R-36 amendment 2 §R-36i ('the runtime watches that token … when the check fails, it sends the one-sentence notice'); operator 2026-09-25: 'add the gold mirror and the token watch to your queue, after your items 1 and 2'; 'continue working'"
-status: PROGRESS
-done_when: "the token watch is merged and self-deployed, and checks each Woodpecker-linked repo hourly with a one-sentence notice on failure"
-restaufwand: "one runtime PR, about 3 h; the operator's merge"
+status: SHIPPED
 lifecycle: RECON
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
@@ -20,12 +18,12 @@ work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-token-watch-2026
 branch: records/zeo-rt
 last_host: matormini
 last_head_sow_repo: b5a6abcd
-last_head_work_repo: afc0e6ac
+last_head_work_repo: 48d5541e
 issue_first: true
 next_three_acts:
-  - "operator: review and merge #161 on afc0e6ac once its checks are green; it self-deploys (and carries #160)"
-  - "ZEO-RT: after the deploy, confirm the first token_watch phase in the controller log and record it here"
-  - "ZEO-RT: the gold mirror (R-36k), after its R-36j finding goes live (needs the mirror App)"
+  - "ZEO-RT: none for the watch; it runs hourly on its own"
+  - "operator: sign in to Woodpecker when its one-sentence notice arrives (R-31e item 2)"
+  - "ZEO-RT: extend it to matorclawson's link once CI runs on the forks (no code change)"
 ledger:
   - claim: token-watch-finding
     state: FINDING
@@ -56,3 +54,13 @@ ledger:
 - **Built:** `localci.ServerForgeLinkCause`, and the hourly `watchServerToken` in the controller's cycle.
 - **zeoci PASSED:** request `812cb0db…`, log `566ca8ff…`, `make verify` GREEN. The new tests ran 5 times under race. Retired and published.
 - **PR:** #161 (`afc0e6ac`, on main `6d73648b`).
+
+## Update, 11:30Z: shipped
+
+- **#161 merged** as `48d5541e` and self-deployed to all six jobs (`deploy.completed` at 11:24Z).
+- **Deploy-watch** was brought to it by `zeo ci deploy repin --kind watch` in a one-shot GUI-session job (PREFLIGHT PASSED, exit 0).
+- **All seven slots report** `zeo 0.13.0 (Go; 48d5541e…)`.
+- **The first checks all passed:**
+  - `org-runtime-production-20260920-v2` at 11:08Z (0.31 s);
+  - `ducktyper-production-20260919-v2` at 11:23Z (0.43 s);
+  - `org-repo-production-20260923-v1` at 11:24Z (0.54 s).
