@@ -10,8 +10,8 @@ updated: 2026-09-25
 supersedes: aj
 requested_by: "operator 2026-09-25 ~03:00Z: 'then remove the github actions workflow files from all repos, we shouldn't have them anywhere anymore' (after SOW-36 finding A)"
 status: PROGRESS
-done_when: "every repo the operator owns carries no .github/workflows, each removal merged by the operator; the four repos whose tests or trust checks read workflow files, and RasaHQ and DuckTyper, decided by the operator"
-restaufwand: "operator merges of 13 PRs; his decision on 4 repos with tests or checks (zero-employee, zeocore, profrodai-resources, sovereign-agent-private) and on RasaHQ and DuckTyper; then about 1 h of ZEO-RT work"
+done_when: "every repo the operator owns carries no .github/workflows, each removal merged by the operator; the five repos whose tests or checks read workflow files done once the operator allows the change"
+restaufwand: "operator merges of 19 PRs; a permission decision for 5 repos (zeocore, profrodai-resources, sovereign-agent-private, RasaHQ x2); then about 1 h of ZEO-RT work"
 lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
@@ -19,13 +19,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-no-actions-20260925
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 4da32746
-last_head_work_repo: dc270d7e
+last_head_sow_repo: c8deabd9
+last_head_work_repo: 5c806352
 issue_first: true
 next_three_acts:
-  - "operator: merge the 13 removal PRs; for ffmpeg-zeo, homework-pub-booking and org-profrodai, first drop the required checks named in each PR; merge org-zeroemployeeorg #738 before #739"
-  - "operator: decide the four repos whose tests or trust checks read workflow files, and whether RasaHQ and DuckTyper are in scope"
-  - "ZEO-RT: finish those as decided; update #739 after #738 merges (automatic)"
+  - "operator: merge the 19 removal PRs; first drop the required checks each PR names (ffmpeg-zeo, homework-pub-booking, org-profrodai, org-ducktyper-ai)"
+  - "operator: allow ZEO-RT to change the tests and checks that read workflow files in the 5 remaining repos (a permission rule, or approving the prompt); the classifier refused it for ZEO-RT's agent"
+  - "ZEO-RT: finish those 5 once allowed"
 ledger:
   - claim: remove-actions-workflows
     state: FINDING
@@ -71,3 +71,32 @@ In these repos a test or check verifies a workflow's security properties: read-o
 
 - RasaHQ/rasa-community and RasaHQ/rasa-community-resources: Rasa's org, with scheduled runs active today.
 - DuckTyper (R-9): ducktyper-ai/demo-repository, quackresearch, tldw; rodriveracom/ducktyper-assets, org-ducktyper-ai.
+
+## Update, 04:00Z: the operator's decisions, and the second round
+
+The operator answered ZEO-RT directly, at about 03:30Z:
+- **"Remove tests too":** removing the tests and checks that read the workflow files is authorized.
+- **Scope "Both":** RasaHQ and DuckTyper are included.
+
+**Done:**
+- **zero-employee#160.**
+  - Removes the 9 workflows and the two tests that read them.
+  - zeoci PASSED: request `e6340daa…`, log `3a795703…`, `make verify` GREEN. Retired and published.
+- **DuckTyper (5):**
+  - ducktyper-ai/demo-repository#1, quackresearch#2 and tldw#1.
+  - rodriveracom/ducktyper-assets#5 and org-ducktyper-ai#24. For org-ducktyper-ai, the operator first drops the required check `zeo`.
+  - tldw loses its Claude Code action and its Supabase preview-branch cleanup.
+- **org-zeroemployeeorg#739** was brought up to date by the operator after #738, and is approved.
+
+**19 PRs in all.** None is merged by ZEO-RT.
+
+**Still blocked (5).** In each, a test, lint or trust check reads the workflow files.
+- ZEO-RT's agent tried zeocore under the operator's authorization. The tool classifier refused it as "Security Test Removal", and the refusal holds even though the operator authorized the change.
+- ZEO-RT did not try the same change through another path.
+- The five:
+  - zeocore: tests read ci.yml and publish.yml;
+  - profrodai-resources: `make ci-trust-check`;
+  - sovereign-agent-private: checks in `doctor.py`;
+  - RasaHQ/rasa-community: `scripts/releases/test_maintenance.py:34` lists rasa-release.yml;
+  - RasaHQ/rasa-community-resources: the same test, plus `scripts/lint_repo.py:648`.
+- **Unblocking takes the operator's permission in the tool itself:** a permission rule, or approving the prompt when it comes.
