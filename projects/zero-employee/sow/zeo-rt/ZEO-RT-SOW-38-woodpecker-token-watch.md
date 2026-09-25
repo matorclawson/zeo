@@ -19,13 +19,13 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-token-watch-20260925
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: 25af75c0
-last_head_work_repo: 19956609
+last_head_sow_repo: b5a6abcd
+last_head_work_repo: afc0e6ac
 issue_first: true
 next_three_acts:
-  - "ZEO-RT: build the token watch in the controller (hourly GET /api/repos/{id}/branches?perPage=1 per server policy; a one-sentence notice once per cause, again after 24 h)"
-  - "ZEO-RT: gate it on zeoci and open the PR"
-  - "operator: merge; it self-deploys"
+  - "operator: review and merge #161 on afc0e6ac once its checks are green; it self-deploys (and carries #160)"
+  - "ZEO-RT: after the deploy, confirm the first token_watch phase in the controller log and record it here"
+  - "ZEO-RT: the gold mirror (R-36k), after its R-36j finding goes live (needs the mirror App)"
 ledger:
   - claim: token-watch-finding
     state: FINDING
@@ -41,7 +41,7 @@ ledger:
 
 **The call:** `GET /api/repos/{id}/branches?perPage=1` on Woodpecker's own API.
 - **What the source says** (v3.18.1, `server/api/repo.go` `GetRepoBranches`): it loads the repo owner (`repo.UserID`) and calls `forge.Refresh` (a no-op for a classic OAuth token). It then asks GitHub for the branch list **with that owner's token**, the same token clones use. If GitHub refuses, it answers HTTP 500 `failed to load branches: …`. The route needs only pull access (`MustPull`).
-- **Live, read-only:** against repo 2 (`zero-employee`) and repo 3 (`org-zeoemployeeorg`), each answered 200 with one branch name in under half a second. The probe went through the runtime's own client; the credential was never printed.
+- **Live, read-only:** against repo 2 (`zero-employee`) and repo 3 (`org-zeroemployeeorg`), each answered 200 with one branch name in under half a second. The probe went through the runtime's own client; the credential was never printed.
 - **Not tested live:** the dead-token answer. It would take breaking the token. The source is the evidence, and the watch treats any non-200 as a failure.
 
 **Design (R-36i, R-31d):**
@@ -50,3 +50,9 @@ ledger:
 - Each check is recorded (`server-ci/token-watch/<policy>.json`).
 - It reuses #159's notice path. It adds no human act beyond the sign-in, which is R-31e item 2.
 - Under R-36, once CI runs on the forks, the same watch covers `matorclawson`'s link without change.
+
+## Update, 05:15Z: built, PR #161
+
+- **Built:** `localci.ServerForgeLinkCause`, and the hourly `watchServerToken` in the controller's cycle.
+- **zeoci PASSED:** request `812cb0db…`, log `566ca8ff…`, `make verify` GREEN. The new tests ran 5 times under race. Retired and published.
+- **PR:** #161 (`afc0e6ac`, on main `6d73648b`).

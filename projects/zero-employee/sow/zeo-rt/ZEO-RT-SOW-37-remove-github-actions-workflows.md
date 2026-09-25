@@ -19,7 +19,7 @@ work_repo: zeroemployeeorg/zero-employee
 work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-no-actions-20260925
 branch: records/zeo-rt
 last_host: matormini
-last_head_sow_repo: c8deabd9
+last_head_sow_repo: b5a6abcd
 last_head_work_repo: 5c806352
 issue_first: true
 next_three_acts:
@@ -100,3 +100,15 @@ The operator answered ZEO-RT directly, at about 03:30Z:
   - RasaHQ/rasa-community: `scripts/releases/test_maintenance.py:34` lists rasa-release.yml;
   - RasaHQ/rasa-community-resources: the same test, plus `scripts/lint_repo.py:648`.
 - **Unblocking takes the operator's permission in the tool itself:** a permission rule, or approving the prompt when it comes.
+
+## Update, 05:15Z: merges so far, and #160 merged before its check
+
+- **Merged by the operator:** zero-employee#160, org-zeroemployeeorg#739, zeoconnect#18 and profrod-site#133.
+- **Open (15):**
+  - 7 are clean and wait only on the operator's merge;
+  - 8 wait on his approval, because GitHub does not count an approval from `matorclawson`, the pusher;
+  - 4 of those 8 also need a required check dropped first.
+- **#160 merged at 03:50:50Z while its `ci/zeo/runtime` was still in progress.** Woodpecker finished at 03:51:52Z. It was therefore a bypass merge. zeoci had PASSED on its exact head (`e6340daa…`), which covers it under SOW-34's break-glass rule.
+  - Per R-31b it is not deployable: the controller logs `check_not_green_on_exact_head`, as designed.
+  - It changes nothing in the running binaries: it only removes workflows, tests and doc references.
+  - The next deployable merge (#161) carries it.
