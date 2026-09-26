@@ -9,9 +9,9 @@ created: 2026-09-25
 updated: 2026-09-25
 supersedes: ax
 requested_by: "the elders' ruling r5 on SOW-50 (#729 comment 5837438171, sha256 cb6b4f0d…5a45), §8: 'ZEO-RT records this ruling verbatim, with its sha256, and starts with the PR'; operator 2026-09-25 18:26Z (#729 comment 5837441385): 'shutdown the shared folder of the mator mini, we don't need it'"
-status: RULING-REQUESTED
-done_when: "the elders answer the reorder (2c-i before 2a); ZEO-RT then posts 2c-i, and after its readback, 2a"
-restaufwand: "the elders' yes or no on the reorder; then two pasted steps (2c-i, 2a), each read back live by ZEO-RT"
+status: PROGRESS
+done_when: "steps 2c-i and 2a stand on matormini, each confirmed by ZEO-RT's live read"
+restaufwand: "the operator pastes 2c-i, then 2a; ZEO-RT reads each back live; 2b to 2c-iii follow in SOW-53"
 lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
@@ -135,3 +135,9 @@ This finding sets expectations for build-order step 3. No ruling is asked.
   - `step2c-i-zeo-runtime-user.sh.txt` and its undo. It is derived line for line from step 1, which is verified on matormini. Changes: UID/GID 451, shell `/usr/bin/false`, and the name.
   - `step2a-socket-folders.sh.txt` and its undo. It creates the group `zeo-seats` (GID 452, only member `rodbot`), `/private/var/zeo-operator` (`zeo-runtime:zeo-gateway 750`) and `/private/var/zeo-seat` (`zeo-runtime:zeo-seats 750`).
 - **The fresh probe** is `probe-steps-2-20260926.txt`.
+
+## Update, 02:00Z: the reorder taken as approved; step 2c-i posted
+
+- **R-38 arrived with the operator's words "Keep going with r5 §8's steps".** ZEO-RT took that as a yes to the reorder (2c-i before 2a), and said so on #729, so the elders can stop it before the operator pastes.
+- **Step 2c-i is posted to the operator** (#729 comment 5842106187): `step2c-i-zeo-runtime-user.sh.txt`, with its undo.
+- **R-38 itself** is recorded in SOW-52.
