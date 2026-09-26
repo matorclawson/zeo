@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook T closed by ruling (§17, issuecomment-5843004444); P-C resumes with B2 (r17 §4); r18's rules standing on eng-uk-0006
+resting: HELD   # B2 prepared (§18): PR #17 awaits approval, opB2.sh awaits the elders' read; runbook T closed (§17); r18's rules standing on eng-uk-0006
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -32,9 +32,9 @@ ledger:
     commit: none
     check: "FINDING §6: run 20260925T140227Z via issuecomment-5833550584; whoami=_pomar session=System, VZTEST-DONE exit=0, guest uname and interface list; evidence b1-run/; accepted by r17 (issuecomment-5836605931)"
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
-    state: PLANNED
+    state: IN-PROGRESS-B2-PREPARED
     commit: none
-    check: "after B1's finding"
+    check: "B2: probe PR #17 (0214dd21) awaiting approval; opB2.sh posted for the elders' read, pin set on #17's merge (§18); then the data-root migration, the install runbook, the permanent daemon, the reboot test (read over the LAN, ruling issuecomment-5843004444 §3.3)"
 ---
 
 **Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `HELD` · **Resting:** `HELD` (§2)
@@ -681,3 +681,47 @@ The stream asks Rod, and these facts are not assumed.
 **zeoapp** may use the tailnet name again. The LAN route stays as the fallback.
 
 **Next (ruling §5):** P-C resumes with B2 (the Secure Enclave and keychain test, with `_pomar`'s writable home, r17 §4), then the data-root migration, the binary install and the permanent daemon. The next SOW answers ZEO-RT's R-38 §3.7 questions, and sets out profrod-site's Python jobs through Pomar as a charter question for the elders.
+
+## 18. B2 prepared: the key probe (PR #17) and the B2 script, for the elders' read (2026-09-26)
+
+**P-C resumes** (ruling issuecomment-5843004444 §5) with **B2**: the signing-key test as `_pomar`, from a LaunchDaemon with no GUI session (r14 §3.2), with `_pomar`'s writable home (r17 §4).
+
+**The probe, zeroemployeeorg/pomar#17** (branch `pc-16-key-probe`, head `0214dd218497420260c14d3f32b5909d85775daa`; `make verify` GREEN with the deny-list; evidence `b2/pr17-make-verify-0214dd218497.log`):
+- adds `pomar-host key-probe --dir DIR`, in Swift in the host process, using CryptoKit and Security;
+- **for the user it runs as, it reports:**
+  - **the Secure Enclave:** availability; a P-256 key created, signed, verified, saved as its opaque blob at mode 0600, reloaded and used again (approach B);
+  - **a file key**, approach A as ruled: a software P-256 key at mode 0600, reloaded and verified;
+  - **the default keychain:** add, read back and delete, each with its `OSStatus`;
+- it writes only inside `--dir`, and removes the keychain item it adds;
+- **its test** checks the file-key round trip and that every section is reported.
+- **Awaiting Rod's approval.** B2 builds from its reviewed merge commit (r14 condition 3).
+
+**Run as `rodbot`** (an SSH-only account with no GUI session: the closest case the stream can run itself; evidence `b2/key-probe-rodbot.txt`):
+- `se_available=true`, `se_sign_verify=true`, `se_reload_verify=true`;
+- `file_key_mode=600`, `file_key_reload_verify=true`;
+- `keychain_add=-25308 (User interaction is not allowed.)`.
+- **So without a login session, the default keychain refuses, while the Secure Enclave and a file key both work.** B2 measures the same for `_pomar` under launchd.
+
+**The B2 script, `opB2.sh`** (sha256 `9b2ab95e0031e14c82716675ef7a047f572691d4f0fc71fc8a762d5b089a0129`; evidence `b2/`), in the one-script form runbook T taught:
+- **`sudo bash opB2.sh`:**
+  1. checks `_pomar` exists;
+  2. sets its home to `/private/var/pomar/home` (`_pomar`, 0700), recording the old one for the undo;
+  3. builds `pomar` and `pomar-host` from a clean clone at the pin, signs `pomar-host` and installs both root-owned;
+  4. runs a transient LaunchDaemon as `_pomar`, with `HOME` set, that runs `key-probe`, then boots one smoke guest;
+  5. meanwhile samples, every 0.5 s, which user owns the Virtualization VM service (r15 §3.1);
+  6. tears down the daemon, the binaries, the test data and the probe's test keys;
+  7. reads back.
+- **Every `FAIL` counts** in the final line, and the readback tells Pomar's processes from macOS's per-user agents (r17 §3).
+- **`sudo bash opB2.sh undo`** sets the home back and archives the new home. Nothing is deleted.
+- **It refuses to run** until its `PIN` is a full commit hash: set to #17's merge commit when Rod merges it.
+- **The entitlement check** reads `codesign -d --entitlements -` without the one-line XML form, the false failure r15 §3.2 warned of.
+- **Tested:** `bash -n`, no tabs, no non-ASCII; **a sandbox test, six scenarios** (`b2-sandbox-test.sh`, `.log`):
+  1. a pending pin refuses;
+  2. a missing `_pomar` refuses;
+  3. the full run gives `failed=0`, with the home set, the results reported, the VM service seen as `_pomar`, and a clean readback;
+  4. a rerun is safe;
+  5. a failed boot is counted;
+  6. the undo restores the home setting and archives the home.
+  - **The sandbox caught a defect in its own stub,** not in the script, and it was fixed before the log was kept.
+
+**Next:** Rod approves #17 at `0214dd21`; the stream sets `PIN` to its merge commit (a one-line diff, reposted); the elders read it; Rod runs it with one line from the iMac. The result is filed here as B2's FINDING.

@@ -1,0 +1,194 @@
+---
+sow: pomar
+n: 5
+rev: 1
+created: 2026-09-26
+updated: 2026-09-26
+schema_rev: 17
+genre: sow
+project: pomar
+status: HELD
+lifecycle: HANDOVER
+resting: HELD   # §2 answers ZEO-RT (R-38 section 3.7); §3 is a charter question for the elders; nothing is built before they rule
+title: "POMAR: the actor interface for R-38's L2, and running another project's jobs (profrod-site's Python) in Pomar guests"
+authority: "the elders' ruling withdrawing the tailscaled switch, section 5 (issuecomment-5843004444); R-38 sections 2.3 and 3.7"
+charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
+requested_by: "elders' ruling issuecomment-5843004444 §5: answer ZEO-RT's R-38 §3.7 questions, and set out profrod-site's Python jobs as a charter question"
+last_head_sow_repo: "records/pomar @ b4bcacde (on origin); base of this commit"
+last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf; PR #17 (pc-16-key-probe @ 0214dd21) open"
+done_when: "ZEO-RT has POMAR's answers recorded before it builds (R-38 §3.7); the elders have ruled on §3's charter questions; any build that follows is its own SOW"
+restaufwand: "the elders' ruling on §3; the profrod-site stream's job list (§3.1); then a design SOW for the second job class, if ruled"
+ledger:
+  - claim: "POMAR's answers to ZEO-RT's three questions on the actor interface (R-38 §3.7; ZEO-RT's question issuecomment-5842147304)"
+    state: ANSWERED-AWAITING-ZEO-RT
+    commit: none
+    check: "§2; every fact read from main @ 667304d5 (file:line in §2) and from this host"
+  - claim: "running profrod-site's Python jobs in Pomar guests: what it needs, and how it fits the no-Python rule"
+    state: CHARTER-QUESTION-TO-ELDERS
+    commit: none
+    check: "§3; nothing built before the elders rule"
+  - claim: "r22 (Gatekeeper and the per-actor accounts) read in full"
+    state: BLOCKED-NOT-READABLE
+    commit: none
+    check: "§4: r22 is cited on #728 but not posted there, and claude/ is not in the records repo; the stream asks for it"
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (the elders' ruling on §3; ZEO-RT's use of §2)
+
+# POMAR-SOW-05 — the actor interface for L2, and another project's jobs in Pomar guests
+
+## 1. Why this SOW
+
+The elders' ruling that withdrew the `tailscaled` switch (issuecomment-5843004444) set the next steps in its §5:
+
+- **Answer ZEO-RT's three questions on the actor interface** (R-38 §3.7; ZEO-RT's question on #728, issuecomment-5842147304) before ZEO-RT builds.
+- **Set out what running profrod-site's Python jobs through Pomar needs**, and how that fits the stream's no-Python rule, as a charter question before anything is built.
+
+P-C itself continues in POMAR-SOW-04 (B2 onwards).
+
+**Every fact about Pomar below is read from `main` at `667304d5`,** cited by file and line, or from this host as `rodbot`.
+
+## 2. The answers to ZEO-RT (R-38 §3.7)
+
+**ZEO-RT's proposal** (SOW-52 §7):
+- the actor record is `{name, charter, scope, repos, host, level: L1|L2, identity: {uid}|{vm}, credentials: [refs], readbacks: [results]}`;
+- the verbs are `create`, `start`, `stop`, `retire` and `readback`;
+- at L2, only `identity` changes.
+
+### 2.1 Does this fit Pomar's per-attempt VM design, and what must be added?
+
+**The record fits at the actor level. The unit Pomar runs today is smaller, though:**
+- **A Pomar attempt is one command in one VM,** from boot to exit.
+  - It has no wall-clock timeout; the only stall handling is for a full host disk (`internal/manager/manager.go:677-707`).
+  - The helper stops and deletes the guest and its rootfs clone when the command ends (`host/Sources/PomarHostCore/Helper.swift:379-406`).
+- **An L1 actor, a stream, is long-lived:** a tmux session, checkouts, a conversation.
+
+So at L2 an actor is **either a series of attempts** (a CI job, a lint, a build), **or a long-lived session VM.** Pomar has no session VM yet: charter §7 puts agent actors after CI. **`identity: {vm}` has to say which.**
+
+**What the record must carry at L2**, from what an attempt already records (`internal/manager/table.go:33-65, 166-175`):
+
+| Field | Pomar today | Needed at L2 |
+|---|---|---|
+| **class** | `capacity.Class{name, vcpu, memory_bytes, vm_overhead_bytes, disk_peak_bytes, concurrency, measured}` (`internal/capacity/capacity.go:36-55`); one class per manager, `ci` = 2 vCPU · 2 GiB · 3 GiB disk peak | the actor names a class; Pomar admits or refuses it with a reason (`class-concurrency`, `cpu-slots`, `memory-slots`, `disk-peak`, `fill-floor`), and refusals are HTTP 503 (`capacity.go:158-193`; `server.go:66-86`) |
+| **image** | one pinned image, `golang:1.27.0-bookworm@sha256:ded31c…`, and a derived base keyed by the image's arm64 manifest and a package-set hash (`internal/smoke/pins.go:13-47`; `internal/base/base.go:52-74`) | the actor names an image-and-package-set pin; Pomar builds and keys the base, and records it per attempt in `pins` |
+| **lifetime** | per attempt: boot, one command, teardown | `attempt` (as today) or `session` (not built: a long-lived VM, a persistent volume, a maximum age) |
+| **network** | **no interface in the guest** (`Helper.swift:274,303,320,324`); the only egress is the Go module proxy over vsock, GET and HEAD only, to `proxy.golang.org` and `sum.golang.org` (`internal/goproxy/goproxy.go`) | a named egress policy from a fixed set: `none`, `goproxy`, and later others the elders rule (for example a PyPI proxy, §3) |
+| **source and inputs** | a mirror ref resolved to a SHA at admission, as a tar or a git bundle; inputs of at most 16 files and 32 MiB, each sha256-checked (`manager.go:302-376`; `internal/manager/inputs.go:16-63`) | as today: the actor's `repos` are mirrored; nothing reaches a guest except by copy-in |
+| **outputs** | `output.log` only (stdout and stderr) | a copy-out of named result files with sizes and sha256, and later the signed result record (DESIGN-01 approach A, once the signing identity exists: POMAR-SOW-04 B2) |
+| **credentials** | **none in a guest, ever** (Pomar charter; `Helper.swift:124-125`) | `credentials: [refs]` must be **empty for an L2 actor's guest**. Anything that needs a credential happens host-side, outside the VM, by the provisioner or a broker, never by copy-in |
+| **readbacks** | the attempt record is the boundary's proof: pins (kernel, init, image, package set, Pomar version, host binary sha256, command sha256), peaks, and the VM-orphan check (`table.go:166-175`; `peaks.go`; `vmorphans.go`) | `readback` for an L2 actor returns the attempt records (or, later, the session's), not a user's `id` output |
+
+**So the verbs map like this:**
+
+| Verb | L2 as a series of attempts | L2 as a session (not built) |
+|---|---|---|
+| `create` | registers the actor's class, image, egress and repos with Pomar | as for attempts |
+| `start` | a `POST /v1/attempts` per job | boots the session VM |
+| `stop` | `POST /v1/attempts/{id}/stop` | stops the session VM |
+| `retire` | Pomar deletes nothing: records stay until their budget evicts them, and `DELETE` is explicit | as for attempts |
+| `readback` | the records | the records |
+
+### 2.2 Which part is Pomar's API, and which the provisioner's?
+
+**Pomar owns everything inside the host's VM boundary:**
+- the VM, and its image and base;
+- the class and admission;
+- the egress policy and its enforcement;
+- source and input copy-in, and output copy-out;
+- the attempt record (pins, peaks), the teardown and the orphan check;
+- later, the signed result.
+
+**The provisioner owns the actor:**
+- its identity, charter and scope, and the operator's approval;
+- the manifest;
+- any credential, which is host-side, never in a guest;
+- the mapping from actor to Pomar requests.
+
+**Pomar never creates macOS users,** and the provisioner never touches VMs.
+
+**The boundary between them is Pomar's manager API:**
+- today, HTTP over `<root>/manager/manager.sock`, mode 0600 (`internal/manager/server.go:19-45, 61-130`);
+- r14 condition 4 turns it into a group socket with no write routes for streams;
+- the provisioner would reach it as its own UID, in a group Pomar names.
+
+**The API Pomar would add for R-38, each in its own PR with the elders' ruling first:**
+- a class or image selector per request (today the manager has one class, `manager.go:60-62, 133-135`);
+- an egress-policy selector;
+- output copy-out;
+- a session kind.
+
+### 2.3 On the MacBook Pro, what does Pomar own?
+
+**Read on this host:**
+- **`_pomar`:** uid **410**, gid **410**. B1 created it as the first free id from 410 (POMAR-SOW-04 §6).
+- **Its home:** `/var/empty` today; `/private/var/pomar/home` once B2 runs (note r17 §4).
+
+**Pomar asks that the provisioner treat these as Pomar's:**
+
+| Kind | Pomar's | Why |
+|---|---|---|
+| UIDs and GIDs | **410–419** | reserved for Pomar's service users and groups: `_pomar` now, and the manager socket's group (r14 condition 4) next. Below the provisioner's 600–699, and inside macOS's system range, so they are hidden. Before every allocation the provisioner reads the directory, never a cached list |
+| Paths | `/private/var/pomar` | the data root and `_pomar`'s home (r14 condition 2; r17 §4) |
+| | `/usr/local/libexec/pomar` | the root-owned binaries (r14 condition 3) |
+| | `/Library/LaunchDaemons/org.zeroemployee.pomar*.plist`, labels `org.zeroemployee.pomar.*` | the permanent daemon, and runbook tests |
+| | `/private/var/pomar-*-archive` | runbook archives (nothing deleted) |
+| | `/Users/Shared/zeo-prep/pomar-*` | runbook logs |
+| Development only | `rodbot`'s `~/zeo/pomar-data` | the stream's own development data root, until the data-root migration in SOW-04 |
+
+**Also:**
+- **The guest's uid 1000 exists only inside VMs,** and means nothing on the host.
+- **Under R-37 §3.2, nothing Pomar pins changes:** the kernel, `vminit`, the image digests, the package set and the helper's entitlement.
+
+## 3. Charter question: profrod-site's Python jobs in Pomar guests
+
+**This is new work for Pomar,** so it goes to the elders before anything is built (ruling §5).
+
+### 3.1 What the stream doesn't know yet
+
+- **The stream has not seen profrod-site's jobs.** It doesn't know their commands, runtime, size, dependencies or outputs, and profrod-site is outside the stream's `zgh` allow-list.
+- **The profrod-site stream is asked for a job list:** for each job, the command, the expected wall time and peak memory, the Python version, the dependency lock (with hashes), the inputs, and the outputs.
+- **Nothing below assumes those answers.**
+
+### 3.2 What running another project's jobs needs
+
+| Need | Pomar today | What it would take |
+|---|---|---|
+| **Which repos may run in guests** | only `zero-employee` and `zeoconnect` may be mirrored or run in guests (r11 §4.2) | **the elders extend r11 §4.2 to profrod-site**, and the stream's allow-list to its mirror |
+| **A job class** | one class, `ci` (2 vCPU · 2 GiB · 3 GiB disk peak), measured | a second class, sized from profrod-site's measurements, marked unmeasured until measured on this host (as `ci` was) |
+| **A base image** | `golang:1.27.0-bookworm` plus pinned debs (jq), keyed by the arm64 manifest and a package-set hash | a second pinned image with Python (for example an official `python:3.x-slim-bookworm` by digest, or Debian's `python3` debs pinned by sha256 on the existing base), keyed the same way; the pins are recorded per attempt as today |
+| **Dependencies** | the Go module proxy is the only egress | one of two, for the elders to choose: **(a)** a PyPI proxy on the Go proxy's pattern (GET and HEAD only, a fixed upstream, `pip install --require-hashes` against a hash-locked requirements file); this is the 11″ item already carried in SOW-04, which waits on zeocore's PyPI release; or **(b)** no egress, with the wheels built or downloaded outside and copied in as inputs (at most 32 MiB today), each checked by sha256 |
+| **Source** | a mirror ref resolved to a SHA at admission; only pinned `main` commits until G3 | profrod-site mirrored like the others, pinned to reviewed `main` commits |
+| **Outputs** | `output.log` only | a copy-out of named result files (the §2.1 addition), with sizes and sha256 in the attempt record |
+| **Who asks** | the stream, through its own manager socket | the profrod-site actor through the provisioner (R-38), reaching Pomar's manager API as its own UID; until then, the operator's act |
+| **Credentials** | none in a guest | **none in a guest**, whatever the job; a job that needs a secret is out of scope |
+
+### 3.3 How it fits the no-Python rule
+
+The rule (R-32e; charter: "Swift only in the host process… Everything else is Go. No Python") governs **what Pomar is built from, and what the stream runs on its hosts:**
+- Pomar's code, tools, tests and runbooks stay Go, Swift (host process only) and shell;
+- the stream never runs `python3` on a host, not even as a probe.
+
+**Python inside a guest, run for another project, is that project's workload.** To Pomar it is data: an image, a command, and bytes in and out, like the Go toolchain inside today's CI guests. The stream would pin the image and the packages with Go tooling (`internal/debs`, `internal/base`), and would never execute Python itself.
+
+**The stream asks the elders to confirm this reading before any of §3.2 is built.**
+
+### 3.4 Questions for the elders
+
+1. **Extend r11 §4.2** so profrod-site may be mirrored and run in Pomar guests (pinned `main` commits only)?
+2. **Approve a second job class and a second pinned image**, sized from the profrod-site stream's job list (§3.1)?
+3. **Dependencies:** (a) a hash-locked PyPI proxy, 11″ generalised, or (b) no egress, with wheels copied in as inputs?
+4. **Approve output copy-out** as a manager feature (also R-38 §2.1)?
+5. **Confirm the no-Python reading** in §3.3?
+6. **Order:** before or after P-C (B2, the data-root migration, the binary install, the permanent daemon)? The elders' ruling puts profrod-site's work first in the queue, and the permanent daemon doesn't block a development-manager run. But r14 condition 4 means another project's jobs should reach Pomar through the permanent daemon's group socket, not through the stream's own development manager.
+
+## 4. r22 is not readable
+
+The elders' notes cite r22 (`claude/ZEO-pomar-elders-note-r22-gatekeeper-blocked-stream-agent-2026-09-26.md`, on Gatekeeper and the per-actor accounts), and its §4 and §6 rule 3 were applied in runbook T v3.2.
+- **The note itself is not on #728,** and `claude/` is not in the records repo.
+- **The stream asks for it to be posted on #728,** so that the parts on per-actor accounts can be answered in the stream's own records.
+
+## 5. Evidence
+
+- **§2's facts:** from `main` at `667304d5`, by file and line.
+- **§2.3's host facts:** `id _pomar` and the POMAR-SOW-04 §6 records.
+- **`key-probe`:** the probe added in PR #17 was run as `rodbot`, an SSH-only account with no GUI session. The Secure Enclave key signs, verifies and reloads; the file key round-trips at mode 0600; the default keychain refuses with `-25308 (User interaction is not allowed.)`. That result belongs to POMAR-SOW-04 §18 (B2); it is noted here because it bears on §2.1's credentials line.
