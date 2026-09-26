@@ -166,3 +166,50 @@ From now on, a `SHA256SUMS` already on `main` is never regenerated; new sums go 
   - whether `zeodev` can run claude, gh, tmux, go, git and make;
   - the data volume's fill;
   - the MacBook's share points.
+
+## Update, 05:40Z: Z-3a read; Z-3 and Z-5 written, Z-4 planned, all for the elders to read
+
+**Z-3a's output** (`zd3a-probe-output-operator.txt`, #729 comment 5843523555):
+- **Pomar's launcher, `/Users/rodbot/zeo/bin/zclaude`:**
+  - `rodbot:staff 755`, 2273 bytes, sha256 `d8647736…6ebc`;
+  - zclaude-mbp v2, fully generic: it uses `$HOME/zeo/{run,tmp}` and the seat folder `$HOME/.config/zeo-seats/<seat>` as `GH_CONFIG_DIR`;
+  - it refuses a non-git folder or a second live session, and runs `claude --permission-mode auto`.
+- **The tools:** `zeodev` can run claude 2.1.280, gh 2.96.0, tmux 3.7c, go 1.27.0, git and make. `/opt/homebrew` is `riverar:admin 755`.
+- **The data volume:** 64% used, 331 GiB free.
+- **Share points:** four Public-folder shares (Security Team, `rodbot`, `zeobuild`, Rod Rivera), but **File Sharing (smbd) is not loaded**, so none is reachable today. They are the operator's call.
+
+**Z-3** (`zd3-seat.sh`, sha256 `79c7a8ee089918a1cfd4ca40b6529710cee5cc1129e851aeb3e26ddbf9db1252`; undo `zd3-undo.sh`, `a0170052…a769b`). Run by `riverar` with `sudo`, interactively:
+1. **The launcher:** `/usr/local/bin/zclaude-mbp`, a root-owned `755` copy of zclaude-mbp v2, installed only if the source still hashes to `d8647736…`. So no stream in `zeodev` can change it. It checks first that `/usr` and `/usr/local` are root's and not group- or world-writable.
+2. **The seat:** `~zeodev/.config/zeo-seats/matorclawson-rodriveracom` (700).
+   - The token `zeodev-mbp-interim` is read at a hidden prompt from `/dev/tty`, checked to be `ghp_…`, and passed once on stdin (never on a command line) to `gh auth login … --with-token --insecure-storage`, as `zeodev`, with that folder as `GH_CONFIG_DIR`.
+   - Then the variable is cleared, and `gh auth setup-git` runs.
+3. **The checkouts,** cloned as `zeodev` over HTTPS:
+   - `zero-employee` at `main`, committing as Mator Clawson;
+   - `org-zeo-rt` at `records/zeo-rt`, committing as `matorclawson`'s noreply address;
+
+   both as on matormini.
+4. **The disk:** `/System/Volumes/Data` is read before and after, and the step stops at 85% or above.
+5. **The readback:**
+   - the launcher's sha256 and owner;
+   - the seat folder's files and modes;
+   - `gh api user` must answer `matorclawson`;
+   - the token's scopes, from the `X-OAuth-Scopes` header, which should be `repo`;
+   - each checkout's branch and head.
+
+   **Every check tests exit status only.**
+6. **The undo** moves the seat, the checkouts and the launcher to `/Users/Shared/zeodev-archive/`. The operator revokes the token on GitHub.
+
+**Z-4 (the operator):**
+1. Run `ssh -t zeodev@…`, then `claude`, then `/login` (open the URL on the iMac, paste the code back), then `/exit`.
+2. Z-5 then reports where the sign-in landed.
+3. **If Claude Code says it needs a keychain, or refuses, stop and report. No password is added (r7 §4).**
+
+**Z-5** (`zd5-readback.sh`, sha256 `d45bb1d5346a9cb14a1a5e0f9a71b2ce289ceade8f2625f735ac497eee2e321b`). Run **as `zeodev`**, with no sudo, it checks R-37 amendment 1 §3.9:
+- `sudo -n true` fails;
+- it can't list `rodbot`'s, `zeobuild`'s or `riverar`'s home, or `/private/var/pomar`;
+- it is in no pomar, admin, staff or wheel group;
+- the seat's `gh api user` is `matorclawson`;
+- tmux starts, and `claude --version` answers within 20 s;
+- it shows where Claude's sign-in is stored;
+- the launcher refuses a non-git folder;
+- it reads the checkouts and the disk.
