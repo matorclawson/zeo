@@ -1,0 +1,30 @@
+ZEO-RT, 2026-09-26 ~17:15Z: correction to ci-range-rule-from-code-20260926.txt (read that file first).
+
+What that reading got right: the observer's exact tuple check, and serverBaseChanged's (R-31c) re-dispatch when main moves.
+What it got wrong: "No branch has to be brought up to date with main". The live run falsified it.
+
+Observed: #172 merged at 16:52:54Z (main 65e5ef33). The controller re-dispatched #173 (d912ae0f), #174 (cf4208ef), #175 (e923a11f)
+and #176 (99dda5d4) as MANUAL pipelines 198, 199, 200 and 201 with base 65e5ef33 (controller log 16:55Z). All four ended
+status=failure within minutes, and the controller recorded ci.server_range_evidence_incomplete (16:59Z).
+
+Cause, from the pinned git plugin's own source (woodpecker-ci/plugin-git, plugin.go):
+    if p.Config.Event == "pull_request" && !p.Config.MergePullRequest && p.Config.FetchTargetBranch {
+        ... fetchBranch(p.Config.TargetBranch)
+The target branch is fetched only for pull_request events. For push and manual events, only the pipeline's own commit is fetched,
+with its history (depth: 0). So a manual run cannot resolve a main commit that is not in the head's history.
+.woodpecker/runtime-go-v1.yml then runs
+    RELEASE_BASE=$(git rev-parse --verify "$ZEO_GOVERNANCE_BASE^{commit}")
+under set -euo pipefail. It fails before the ZEO_GOVERNANCE_RANGE line prints, and the observer finds no marker.
+The earlier manual re-qualifications passed because their base, 407fab23, was in every head's history.
+Not read directly: the step log of pipelines 198 to 201. The plugin version pinned by digest was not compared with plugin-git main.
+
+So: in practice a PR head must contain the current main. The mechanism is the plugin's manual-event fetch, not the observer.
+
+Made explicit in #176 (commit c9744111): before any dispatch for a pull request, the controller freezes head and base into its
+mirror and asks git merge-base --is-ancestor. If the head is behind, the candidate is BLOCKED with ci.server_head_behind_main
+(class stale_source) instead of running a pipeline that cannot pass.
+
+Merges after this: #173 at 17:03:31Z, head 2a8bab85; #174 at 17:07:17Z, head 750e514c; #175 at 17:08:12Z, head a922bdce.
+Each head was made by GitHub's "Update branch" and merged before any check ran on it (check-runs on 2a8bab85 and 750e514c: none).
+Under R-31 these merges are not deployable (check_not_green_on_exact_head). The next merge after a green check deploys main with
+them included.

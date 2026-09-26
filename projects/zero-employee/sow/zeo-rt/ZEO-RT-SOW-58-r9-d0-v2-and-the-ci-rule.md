@@ -200,3 +200,22 @@ Nothing requires the head to contain the latest `main`. So **#172 and #173, both
 - **The CI fix** (§4) is `99dda5d4` on `principal/ci-stale-base-redispatch-20260926`.
   - Its first gate failed in 40 s on ZEO-RT's own plan: single quotes inside the gate's `su -c '…'`. Plan v2 is running.
   - Locally, `./internal/localci` and `./internal/delivery` pass in full.
+
+## Update, 17:15Z: §4 corrected by a live run; #172 to #175 merged; hosts-as-code PR 2
+
+**§4 was half wrong** (`ci-range-rule-correction-20260926.txt`). The observer's exact tuple check stands. But "no branch has to be brought up to date" is false:
+- After #172 merged, the controller re-dispatched the open PRs as **manual** pipelines 198 to 201. All four failed within minutes.
+- **Why:** the pinned git plugin fetches `main` only for `pull_request` events, so a manual run cannot resolve a `main` commit outside the head's history.
+- **So a PR head must contain the current `main`.**
+- **#176** now checks this in the controller's mirror before any dispatch, and names the case `ci.server_head_behind_main`.
+- **#729 was corrected at 17:12Z.** ZEO-RT's 16:40Z post had told the operator the opposite.
+
+**Merged:**
+- #172 at 16:52Z, green on its head: deployable once `main`'s own pipeline passes;
+- #173, #174 and #175 at 17:03–17:08Z, each right after GitHub's Update branch and before any check on the new head: **not deployable**, by R-31.
+
+**Next:**
+- #176 is being brought up to date and gated (`37894305`).
+- **Hosts-as-code PR 2** (`principal/host-item-stream-20260926`) comes after it: each item's owning stream (r9 §7.4), plus `zeo host apply` and `undo` under r9 §7's conditions. It holds two hardenings found in self-review:
+  - no change below a folder a seat can write, and none through a link (`O_NOFOLLOW`);
+  - a half-applied item is journaled.
