@@ -1,0 +1,78 @@
+{
+  "observed_at": "2026-09-19T00:56:15.326288+00:00",
+  "authorization": "local location discovery and read-only diagnosis only",
+  "directories_checked": [
+    "/Users/rodbot/code",
+    "/Volumes/AIPEMedia1/code",
+    "/Users/rodbot/.local/share/zeo"
+  ],
+  "environment_files_inspected": 270,
+  "deployment": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1",
+  "findings": [
+    {
+      "path": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/woodpecker-cli.env",
+      "variable_names": [
+        "WOODPECKER_SERVER",
+        "WOODPECKER_TOKEN"
+      ],
+      "classification": "user API credential",
+      "verified_via": "GET /api/user only",
+      "identity": {
+        "id": 1,
+        "login": "profrod-principal",
+        "admin": true,
+        "forge_id": 1
+      },
+      "disposition": "REJECTED_FOR_THIS_SESSION: another organizational seat; no pipeline requests using it"
+    },
+    {
+      "path": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/connected-acceptance-runtime-v1/server-token",
+      "classification": "user API credential duplicate",
+      "same_bytes_as_rejected_seat_token": true,
+      "policy_references": 29,
+      "disposition": "NOT_USED"
+    },
+    {
+      "path": "/Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1/control-server.env",
+      "classification": "server deployment configuration",
+      "variable_names": [
+        "WOODPECKER_GRPC_SECRET",
+        "WOODPECKER_AGENT_SECRET",
+        "WOODPECKER_GITHUB_CLIENT",
+        "WOODPECKER_GITHUB_SECRET"
+      ],
+      "disposition": "not API access; no secret used"
+    },
+    {
+      "path": "/home/rodbot.guest/woodpecker/server.env",
+      "classification": "guest server EnvironmentFile reference",
+      "disposition": "reference only; no guest access"
+    },
+    {
+      "path": "/home/rodbot.guest/woodpecker-agent/agent.env",
+      "classification": "guest agent EnvironmentFile reference",
+      "disposition": "reference only; no guest access"
+    }
+  ],
+  "supported_broker_found": false,
+  "suitable_route_found": false,
+  "queue_diagnosis": {
+    "repository": 20,
+    "pipelines": [
+      4,
+      5,
+      6,
+      8
+    ],
+    "pipeline_workflow_state": "UNKNOWN via Woodpecker API",
+    "requested_labels": "app configuration linux/arm64 + zeo-canary-20260914; server queue labels unobserved",
+    "eligible_agents": "UNKNOWN",
+    "assignment": "UNKNOWN",
+    "approval_requirements": "UNKNOWN",
+    "dependency_waits": "UNKNOWN",
+    "execution_failures": "UNKNOWN",
+    "available_worker_logs": "NOT_RETRIEVED",
+    "known_separate_observation": "retained org-worker policy excludes zeoapp; not an all-worker or complete queue diagnosis"
+  },
+  "mutations": []
+}

@@ -1,0 +1,23 @@
+# written 2026-09-25T12:48:57Z. Part A is TRANSCRIBED from this session's one attempt (not re-run: boot prompt §2 forbids retrying an auth failure). Parts B-D are fresh reads of public data.
+== A. the one attempt, from matormini
+$ ssh -o BatchMode=yes -o ConnectTimeout=10 rodbot@100.125.183.112 'echo ...; sw_vers ...'
+rodbot@100.125.183.112: Permission denied (publickey).
+ssh exit=255
+== B. the identity matormini offers (ssh -G, then public-key fingerprints only)
+user rodbot
+identitiesonly no
+identityfile ~/.ssh/id_rsa
+identityfile ~/.ssh/id_ecdsa
+identityfile ~/.ssh/id_ecdsa_sk
+identityfile ~/.ssh/id_ed25519
+identityfile ~/.ssh/id_ed25519_sk
+256 SHA256:JAZpLUqics9Ffa+lFQ+CXBlQNA3dY71vOJfHiLOQOnE no comment (ED25519)
+== C. matormini's Tailscale IPv4
+Warning: client version "1.102.2-teb67e5dcb" != tailscaled server version "1.102.2-t6cac91817-g6ff0ddc72"
+100.123.206.49
+== D. the Pomar stream's record of retiring that key (origin/records/pomar)
+125:280:OK   appended: 256 SHA256:JAZpLUqics9Ffa+lFQ+CXBlQNA3dY71vOJfHiLOQOnE no comment (ED25519)
+7:OK    JAZp key removed; your iMac key kept
+134:    sudo install -m 600 -o rodbot -g staff "$TMP" "$AK" && say OK "JAZp key removed; your iMac key kept"
+27:**Block 2 · retire the unnamed `JAZp` SSH key on rodbot** (1 min). If you know what that key is for, skip this and tell the stream its purpose instead.
+26:    sudo install -m 600 -o rodbot -g staff "$TMP" "$AK" && say OK "JAZp key removed; your iMac key kept"
