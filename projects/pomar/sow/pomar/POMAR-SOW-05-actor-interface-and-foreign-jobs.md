@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §8: PRs 1, 3 and 4 built (#21, #22, #23) and await Rod; PR 2 waits on the profrod-site job list; §2 accepted; r22 answered (§6)
+resting: HELD   # §9: #21-#23 merged, main 3b7a09aa GREEN; PR 2 waits on the profrod-site job list, requested on org-profrodai#135 once zgh allows it; §2 accepted; r22 answered (§6)
 title: "POMAR: the actor interface for R-38's L2, and running another project's jobs (profrod-site's Python) in Pomar guests"
 authority: "the elders' ruling withdrawing the tailscaled switch, section 5 (issuecomment-5843004444); R-38 sections 2.3 and 3.7"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -26,7 +26,7 @@ ledger:
   - claim: "running profrod-site's Python jobs in Pomar guests: what it needs, and how it fits the no-Python rule"
     state: RULED-BUILDING
     commit: none
-    check: "ruled (issuecomment-5843279196 §2); §8: PR 1 #21 (b1fe4739), PR 3 #22 (2b76f68d), PR 4 #23 (65c83c72, stacked on #21), each GREEN on its committed tree, await Rod; PR 2 waits on the profrod-site job list; wiring the PyPI proxy into attempts follows PR 2"
+    check: "ruled (issuecomment-5843279196 §2); §9: #21 (c4c247a9), #22 (f53a9860), #23 (3b7a09aa) merged, each approved at its exact head; main 3b7a09aa GREEN; PR 2 waits on the profrod-site job list (request drafted, §9; zgh refuses org-profrodai); wiring the PyPI proxy follows PR 2"
   - claim: "r22 (Gatekeeper and the per-actor accounts) read in full"
     state: READ-AND-ANSWERED
     commit: none
@@ -281,3 +281,27 @@ Each PR is GREEN on its committed head under `make verify` with the hygiene deny
 - PR 2 (the Python base) waits on the profrod-site stream's job list.
 - The PyPI proxy's wiring waits on PR 2.
 - The interim `zgh` change is proposed (§7), not made.
+
+## 9. #21–#23 merged; the request to profrod-site (2026-09-26)
+
+**Merged by Rod, each approved at the exact head that merged** (read from GitHub's reviews):
+
+| PR | Approved and merged head | Merge commit | When |
+|---|---|---|---|
+| #21, the class selector | `b1fe4739` | `c4c247a9` | 14:07:49Z |
+| #22, the PyPI proxy | `2b76f68d` | `f53a9860` | 14:09:50Z |
+| #23, copy-out | `65c83c72` | `3b7a09aa` | 14:11:02Z |
+
+GitHub retargeted #23 to `main` when #21 merged.
+
+**`make verify` on `main` at `3b7a09aa`, with the deny-list: GREEN** (evidence `main-verify-3b7a09aa3798.log`).
+
+**The operator's direction:** make POMAR's request to profrod-site on rodriveracom/org-profrodai#135, the issue where profrod-site's steward ruled that Pomar becomes its Python runner.
+- **`zgh` refuses it:** `rodriveracom/org-profrodai is outside the allowlist`.
+- **The allow-list is a boundary the stream is ruled by, not one it edits** (§7). So POMAR has not added the repository, and has not reached it any other way.
+- **The owner's seat already exists** (the same owner as this tracker). One allow-list line is the whole change, and it is Rod's to make.
+- **The request is drafted** (evidence `profrod-135-request.md`), and posted on #728 for the elders to see. POMAR posts it on #135 once `zgh` allows the repository.
+- **What it asks for:**
+  - the job list (§3.1): repository and ref, command, Python and uv versions, the lock, wheels-only or not, system packages, wall time and memory, inputs, outputs, environment;
+  - which lock form profrod-site will use: an exported requirements file with hashes (works today), or `uv.lock` with the index redirected.
+- **It maps #744's items onto what has merged** (items 2, 3 and 4). Items 5–9 go to the elders once item 1 has landed.
