@@ -1,0 +1,42 @@
+---
+sow: zeo-app-emdash-recon
+n: 109
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: zeo-app-emdash-recon-SOW-108-checkpoint-responsive-recording-and-cancellable.md
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+Source6dedacc and SOW108 at0335029b are pushed. The next bounded concern is committed as4e297ae; its branch push is in progress and must be checked. Evidence is qualification-v27. This is an implementation checkpoint, not full NW acceptance or a signed notes release.
+
+MeetingTranscriptVersions preserves the initial meeting.json, transcript.md and integrity.json bytes and publishes complete private revision directories through an atomic index. A per-session flock serializes writers and expected-parent CAS refuses stale or competing corrections. Each revision carries an author, timestamp, kind and parent transcript digest. Corrections cannot retarget the writing context or replace audio identity, recording start/stop metadata or notice. All files are bounded, private and fsynced before index publication. Original JSON has a64MiB bound because historical records retain progressive speech snapshots; transcript text is bounded to512KiB. Published history is a lightweight digest list. Unpublished candidates are not readable sources; an exact matching interrupted candidate can be published on retry. Explicit original reads remain available when the later index is corrupt, while normal current reads fail visibly instead of falling back.
+
+The behavioral fixture proves original byte identity, Unicode correction, preserved audio positions and owner, current and exact-version reopen, no-op saves, one winner in a concurrent CAS race, unpublished-candidate exclusion and exact retry, rejection of a forged scope despite matching record hash, private file permissions, symlink refusal and explicit original access through a broken index. The interrupted-candidate fixture reproduces the pre-publication disk state; it is not a power-loss test. Version tests v1 through v4 pass.
+
+OperatorCapturedSource now consumes the verified snapshot selected by transcript digest. Normal reads choose current; existing excerpt links explicitly request their earlier digest. Original-recording presentation passes the exact digest through both loading boundaries. Finder opens that version's transcript. The actual source-reader fixture proves that current handoff gets corrected words and the old excerpt handoff gets unchanged original words, and corruption still cannot enter the client.
+
+Summary generation reads the same explicit snapshot as the viewer. Summary JSON and Markdown are saved beside that exact version, retaining the legacy root location for original summaries. A late summary from the original can no longer replace a summary of the correction. The behavioral test saves both versions and then a late original generation and verifies both separately. This proves store/source binding, not an actual llama.cpp generation run in this increment.
+
+The native transcript inspector has a compact version menu, attributed revision caption and correction sheet. Each passage keeps its speaker, ID and known audio time. Corrections use native growing NSTextView fields with one outer scroll, Return for paragraphs and Command-Return for explicit correction save. Saving locks editing; marked-text composition cannot be submitted mid-composition. Failed CAS retains the draft and offers Copy correction. Closing a changed draft asks for explicit discard. Slow history reads carry a presentation token so they cannot replace a subsequently opened recording. Current transcript and playback remain independent; changing transcript versions does not substitute audio.
+
+The real offscreen AppKit field fixture passes Return, café/Japanese text, native Undo and Redo, long-text growth, refusal to replace marked text during external refresh, and the save-time editing lock. This is a component behavior test, not a desktop render or full correction-sheet interaction verdict. Native43 passes initial integration; Native44 passes final navigation and draft protections. Existing recording gate v8 passes through immutable test-playground-v10, including actual import cancellation and MeetingStore tests. Full make verify21 passes. The Makefile now includes version and native correction-field tests; immutable local-summary-v3 adds the new verified-reader compile dependency.
+
+The Mini still reports screen_locked true with Accessibility and screen capture enabled. The pending unlock request remains; real recording while typing, source-copy/open/seek, correction-sheet layout, audio listening and the complete light/dark/keyboard/accessibility matrix are not qualified. Owned apps30464/30465 still run native25 and runtime96163 remains isolated v7. The published signed app remains finance build15; no signed notes candidate exists.
+
+Next implement immediate audio startup before speech permission/model preparation with complete early-audio backfill. Starting recognition late and dropping the beginning is not acceptable. A pull-driven archive audio sequence can preserve original times without overflowing the current live stream's bounded newest buffer. Background transcription must publish an attributed version and preserve an operator correction through CAS; durable processing/restart state is required. Normal recording cancellation after journal creation still needs owned empty-artifact cleanup. Continue anchored summary insertion and dictation, agent proposals and accepted briefs, finance receipt continuity, scoped search, exact legacy migration, import/reimport/export/clean restore including portable audio, performance/accessibility and signed review download. All NW01–39 remain in scope; NW40 needs the actual ten working day operator trial.

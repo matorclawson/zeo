@@ -1,0 +1,7 @@
+app/ZEOPlayground/Meeting/MeetingAudioArchive.swift:229:40: error: cannot convert value of type 'Int32' to expected argument type 'MeetingAudioArchive'
+227 |         guard rename(temporary.path, target.path) == 0 else { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+228 |         let parent = open(target.deletingLastPathComponent().path, O_RDONLY)
+229 |         if parent >= 0 { defer { close(parent) }; guard fsync(parent) == 0 else { throw POSIXError(.EIO) } }
+    |                                        `- error: cannot convert value of type 'Int32' to expected argument type 'MeetingAudioArchive'
+230 |     }
+231 |     private static func pcmBuffer(from sampleBuffer: CMSampleBuffer) -> AVAudioPCMBuffer? {

@@ -1,0 +1,13 @@
+app/ZEOPlaygroundTests/MeetingTranscriptWriterTests.swift:22:45: error: instance method 'wait' is unavailable from asynchronous contexts; Await a Task handle instead; this is an error in the Swift 6 language mode
+20 |         let probe = TranscriptProbe(), writer = MeetingTranscriptWriter(write: { probe.write($0) })
+21 |         precondition(writer.append(item("already writing")))
+22 |         await Task.detached { probe.entered.wait() }.value
+   |                                             `- error: instance method 'wait' is unavailable from asynchronous contexts; Await a Task handle instead; this is an error in the Swift 6 language mode
+23 |         // The worker is blocked at the durable write. A main-actor task must
+24 |         // still run and queue edits without waiting for that disk operation.
+
+Dispatch.DispatchSemaphore.wait:2:13: note: 'wait()' declared here
+1 | class DispatchSemaphore {
+2 | public func wait()}
+  |             `- note: 'wait()' declared here
+3 | 

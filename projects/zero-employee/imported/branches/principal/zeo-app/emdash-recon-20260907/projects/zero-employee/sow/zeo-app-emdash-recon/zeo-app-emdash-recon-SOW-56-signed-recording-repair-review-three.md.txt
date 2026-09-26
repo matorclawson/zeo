@@ -1,0 +1,35 @@
+---
+sow: zeo-app-emdash-recon
+n: 56
+schema_rev: 17
+project: zero-employee
+status: HANDOVER
+lifecycle: DECISION-RECORD
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Operator can download the signed tiny app containing the complete recording
+  repair
+restaufwand: 0
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: zeo-app-emdash-recon#54
+branch: master/zeo-local-components-20260909
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 55
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** HANDOVER / recording repair delivered as signed review 3
+
+Operator-requested recording repair is implemented and delivered. Download: https://github.com/rodriveracom/zero-employee/releases/download/zeo-app-v0.4.0-operator-review.3/zeo-app-v0.4.0-operator-review.3.dmg . Version 0.4.0 build 6, Apple Silicon, macOS 14 or later. DMG is 4,279,673 bytes; SHA256 835f88b70acbbdb5fb0d72cb538b996c83056b9ba8b56495b9dbcb76b7fa8264. Source 86e7feeccc7ed1ba6e1b66a5e401993542604139 is present on origin/master/zeo-local-components-20260909. PR108 is open with the final implementation and download link: https://github.com/rodriveracom/zero-employee/pull/108 . Protected trunk is not self-merged.
+
+What changed: repeated recording responsibility confirmations became one-time setup followed by direct Record or Control-Option-R. Sessions live with the application, survive navigation/window closure and show a discreet background status. The floating companion is wired to the same active recorder, including preparation/saving; stopping does not steal focus. Native Core Audio process taps capture other apps on macOS 14.2+ and exclude Zeo audio, with ScreenCaptureKit fallback for 14.0/14.1. Actual startup governs coverage and failure offers OS permission settings/retry. Empty speech channels no longer hang at stop; concurrent completion has an eight-second deadline, a save-captured-words-now action, partial-word preservation and epoch protection. Synchronous final storage moves off the main actor. Meetings opens as a local verified library; the transcript composer and destination selection appear only on explicit intake. Saving never uploads automatically. Optional downloaded voice/notes and the tiny installer remain intact.
+
+Verification: full make verify, make app-test and make verify-operator-shell passed. Pre-push ran 1168 Python tests with one pre-existing sibling-hook structural-fixture skip. Hosted macos-unit1 passed on 86e7fee; Python/Go/zeo jobs intentionally skipped under the existing local CI provider configuration, and deep governance skipped. Behavioral evidence and failed-instrument corrections are recorded in SOW55. The final empty-channel finish took 0.000025 seconds; a populated synthetic speech channel plus an empty channel completed in 0.691 seconds. Real production call-audio reception delivered 284 nonzero buffers from another process. Two real concurrent Apple file transcriptions reached the integrity-verified library with responsive navigation, companion visibility and no focus theft.
+
+Signing: Developer ID Application Rodrigo Rivera, team 4CY8NU24K8. Apple accepted app submission 8fa414ce-1ca8-404f-ae73-4f9af3836cd6 and DMG submission 678dadce-9d49-4378-bec8-9aca9c048375. Both tickets stapled. Independent public download matched all four release assets byte for byte; downloaded DMG and mounted app passed strict signature, stapler and Gatekeeper checks. Downloaded executable digest, optional catalog and small-bundle exclusions matched the signing receipt. Full receipts, logs, test sources and explicitly labelled native hosted compositions are retained at projects/zero-employee/evidence/recording-repair-2026-09-09. Signing instrument v3 and session proof versions are in tools/stream-instruments. Prior review.2 remains available and unchanged.
+
+Recovery: Operator reported loss of the default tmux server and SSH connection without a Mini reboot. Readback confirmed uptime over two days, clean source worktree, remote source containment, published release, completed download verification and updated PR108. The tools process handle was gone but all durable work survived; no re-signing, republishing or running-app replacement was necessary.
+
+Resting handover: implementation and signed delivery complete. Operator eyes/ears remain the perceptual verdict: install build 6 and try a short Zoom or Meet call, move away from Zeo, stop through the companion, and confirm both sides are transcribed while the app stays usable. This session exercised real cross-process sound and Apple speech separately, not a live Zoom/Meet conversation; the locked desktop prevented a normal interactive desktop walkthrough. Hosted compositions are not represented as desktop screenshots or a visual-quality pass. macOS permissions remain required. Resume from this revision for any reported review findings; do not re-litigate approved optional models/assets or replace the published tag.

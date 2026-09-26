@@ -1,0 +1,39 @@
+/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907/tools/stream-instruments/zeo-polish-window-proof-v2.swift:49:61: error: 'any' has no effect on concrete type 'NSAccessibility'
+47 |                 try await Task.sleep(for: .seconds(2))
+48 |                 func inspect(_ object: Any, level: Int = 0) {
+49 |                     guard level < 20, let node = object as? any NSAccessibility else { return }
+   |                                                             `- error: 'any' has no effect on concrete type 'NSAccessibility'
+50 |                     print(String(repeating: " ", count: level), node.accessibilityRole()?.rawValue ?? "", node.accessibilityLabel() ?? "", node.accessibilityIdentifier() ?? "")
+51 |                     for child in node.accessibilityChildren() ?? [] { inspect(child, level: level + 1) }
+
+/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907/tools/stream-instruments/zeo-polish-window-proof-v2.swift:50:70: error: value of type 'NSAccessibility' has no member 'accessibilityRole'
+48 |                 func inspect(_ object: Any, level: Int = 0) {
+49 |                     guard level < 20, let node = object as? any NSAccessibility else { return }
+50 |                     print(String(repeating: " ", count: level), node.accessibilityRole()?.rawValue ?? "", node.accessibilityLabel() ?? "", node.accessibilityIdentifier() ?? "")
+   |                                                                      `- error: value of type 'NSAccessibility' has no member 'accessibilityRole'
+51 |                     for child in node.accessibilityChildren() ?? [] { inspect(child, level: level + 1) }
+52 |                 }
+
+/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907/tools/stream-instruments/zeo-polish-window-proof-v2.swift:50:112: error: value of type 'NSAccessibility' has no member 'accessibilityLabel'
+48 |                 func inspect(_ object: Any, level: Int = 0) {
+49 |                     guard level < 20, let node = object as? any NSAccessibility else { return }
+50 |                     print(String(repeating: " ", count: level), node.accessibilityRole()?.rawValue ?? "", node.accessibilityLabel() ?? "", node.accessibilityIdentifier() ?? "")
+   |                                                                                                                `- error: value of type 'NSAccessibility' has no member 'accessibilityLabel'
+51 |                     for child in node.accessibilityChildren() ?? [] { inspect(child, level: level + 1) }
+52 |                 }
+
+/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907/tools/stream-instruments/zeo-polish-window-proof-v2.swift:50:145: error: value of type 'NSAccessibility' has no member 'accessibilityIdentifier'
+48 |                 func inspect(_ object: Any, level: Int = 0) {
+49 |                     guard level < 20, let node = object as? any NSAccessibility else { return }
+50 |                     print(String(repeating: " ", count: level), node.accessibilityRole()?.rawValue ?? "", node.accessibilityLabel() ?? "", node.accessibilityIdentifier() ?? "")
+   |                                                                                                                                                 `- error: value of type 'NSAccessibility' has no member 'accessibilityIdentifier'
+51 |                     for child in node.accessibilityChildren() ?? [] { inspect(child, level: level + 1) }
+52 |                 }
+
+/Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907/tools/stream-instruments/zeo-polish-window-proof-v2.swift:51:39: error: value of type 'NSAccessibility' has no member 'accessibilityChildren'
+49 |                     guard level < 20, let node = object as? any NSAccessibility else { return }
+50 |                     print(String(repeating: " ", count: level), node.accessibilityRole()?.rawValue ?? "", node.accessibilityLabel() ?? "", node.accessibilityIdentifier() ?? "")
+51 |                     for child in node.accessibilityChildren() ?? [] { inspect(child, level: level + 1) }
+   |                                       `- error: value of type 'NSAccessibility' has no member 'accessibilityChildren'
+52 |                 }
+53 |                 inspect(window)

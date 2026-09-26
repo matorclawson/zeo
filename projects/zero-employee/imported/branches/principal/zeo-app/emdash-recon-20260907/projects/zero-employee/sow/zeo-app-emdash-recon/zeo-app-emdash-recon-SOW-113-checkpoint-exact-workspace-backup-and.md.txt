@@ -1,0 +1,44 @@
+---
+sow: zeo-app-emdash-recon
+n: 113
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 112
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+Dictation source43cdc4b and SOW112 bee3430b are pushed. Legacy workspace protection and integration are committed as7d9e753; the next continuation must verify its pending push at /private/tmp/zeo-notes-push-migration-v30.log. No signed notes release exists, and issue681 remains active.
+
+OperatorWorkspace now reads its original workspace-v1.json through a bounded regular-file/no-final-symlink reader and calls OperatorWorkspaceMigration before exposing legacy task/project bodies. The dry run rejects unknown top-level/task/project/checklist fields and duplicate or empty identities, instead of allowing Codable to silently drop newer data. It accounts for task/project IDs in original order, literal note hashes and byte counts, checklist IDs/text counts, and empty bodies. It creates private Migrations/writing-v1/workspace-original.json and report.json. The source workspace is not rewritten or timestamp-touched by preparation. Exclusive temporary files, fsync, non-replacing hard-link publication and directory fsync preserve a complete original across interruption; a backup without its report can resume. A mismatched existing backup/report or redirected backup directory fails closed. Valid existing backup/report bytes are retained through subsequent edits and repeated launches.
+
+The source is bounded at64 MiB and the report reader at32 MiB. These are refusal bounds, not truncation. The report's facts are re-derived from the exact preserved original before accepting it. RestoreOriginal verifies that pair and writes into a new destination, refusing existing work. This is the recovery API and fixture path; there is not yet a complete end-user workspace import/export UI. The wider NW36 portable bundle requirement remains open.
+
+The old save path normalized every empty task title, including untouched legacy records. OperatorWorkspace now remembers original empty-title identities and preserves those stored titles on unrelated saves. Newly created untitled tasks still get the existing New To-Do fallback. Dates, tags, ownership, completion/deletion, headings, checklist states and manually ordered arrays remain unchanged by conversion. Existing task actions and their Undo behavior remain in the original implementation.
+
+Native migration fixtures prove dry-run nonmutation, exact source/backup bytes, original source modification time, private backup permissions, all report counts, literal Markdown/Unicode, record and checklist identity/order, repeat preparation, interrupted backup/report recovery, clean restoration, refusal to overwrite a restore destination, unknown-field/duplicate rejection, corrupt-backup refusal and symlink-directory refusal. The first post-failure comparison was a false RED: it compared compact JSON from an ordinary save with the original pretty-printed JSON. The corrected fixture compares current bytes captured immediately before the injected failure, and passes. Its optimized10,000-task fixture contains about3.42 MB of source and prepares/verifies the migration in299.39 ms; the app gate repeat measured305.41 ms. This is a migration-only Mini measurement, not full application launch, typing or NW37 qualification.
+
+A separate production-path integration fixture creates legacy tasks/project/empty notes, opens them through OperatorWorkspace and OperatorDocumentLibrary, uses the real body session and preview callbacks, and forces durable canonical body publication. It proves that Markdown stays literal, checklist IDs/check states survive, legacyText retains the exact original task/project source, empty writing stays empty, task dates/ownership/order remain unchanged, the original completed task identity still reaches openTask, reopening does not replace an existing body with a stale projection, and the original workspace backup restores after actual rich-body conversion. The first fixture build used the filename OperatorDocumentStore as a type; the actual type is OperatorDocumentLibrary. Correcting that test yields v2 PASS. This tests the underlying destination command, not an actual OS deep-link click or visual navigation verdict. All failed logs are retained.
+
+Native55 passes the production build. Full make verify25 passes. Existing recording gate v13 passes and includes both the prior workspace suite and the new migration fixture. Immutable test-playground-v13 carries the new source dependency. verify-operator-shell includes test-legacy-writing-v1 plus the migration fixture, and every Makefile Swift command consuming OperatorWorkspace now includes OperatorWorkspaceMigration.swift. Old private proof-instrument compile commands that list Workspace explicitly will need that dependency when rerun; do not patch their immutable source artifacts in place.
+
+Expense migration remains the previously implemented real runtime path: service/operator_writing.go checks expense ownership through money.WritingBody; money/writing.go calls writing.Store.MigrateLegacy with dry-run then apply. That migration retains exact source-record.json bytes, original metadata and separate immutable dry-run/outcome artifacts, preserves an existing authored body and commits literal source using the original modified timestamp. Existing internal/money/writing_test.go proves note edits leave financial facts unchanged. The finance fixture remains the same GBP48 observation with a prose mention of GBP40 and no amount mutation. No new finance change was made here.
+
+Evidence is qualification-v31. The most recent desktop probe remains screen_locked true with AX and screen capture permitted. The pending unlock request is unanswered. Owned GUI apps30464/30465 still run native25; isolated runtime96163 remains v7. /Applications/ZEO.app remains untouched. Published signed review download remains finance build15.
+
+Continue the complete notes scope. Next resolve the known shared-asset alias/type issue before general import/export qualification, then complete global/current-body search, import/reimport/export/portable sources and clean restore, versioned agent proposals and accepted briefs/amendments, expense receipt continuity, performance/accessibility and real-window review, and signed distribution. The inspected Ask Zeo action is still only keyword navigation/status; do not claim it as a writing brief handoff. NW40 remains the actual ten working day operator migration trial, with no elapsed trial inferred. This checkpoint does not reduce NW01–39.

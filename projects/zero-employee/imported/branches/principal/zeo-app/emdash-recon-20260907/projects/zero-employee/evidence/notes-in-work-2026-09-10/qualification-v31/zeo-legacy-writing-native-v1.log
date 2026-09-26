@@ -1,0 +1,63 @@
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:21:25: error: cannot find 'OperatorDocumentStore' in scope
+19 |         try original.write(to: sourceFile)
+20 |         let workspace = OperatorWorkspace(directory: root)
+21 |         let documents = OperatorDocumentStore(directory: root.appendingPathComponent("Bodies"))
+   |                         `- error: cannot find 'OperatorDocumentStore' in scope
+22 |         let session = documents.body("task/" + task.id, legacy: task.notes, appendix: task.checklist.map {
+23 |             .init(id: $0.id, list: "check", checked: $0.done, runs: [.init(text: $0.title)])
+
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:23:14: error: cannot infer contextual base in reference to member 'init'
+21 |         let documents = OperatorDocumentStore(directory: root.appendingPathComponent("Bodies"))
+22 |         let session = documents.body("task/" + task.id, legacy: task.notes, appendix: task.checklist.map {
+23 |             .init(id: $0.id, list: "check", checked: $0.done, runs: [.init(text: $0.title)])
+   |              `- error: cannot infer contextual base in reference to member 'init'
+24 |         })
+25 |         precondition(session.document.blocks.prefix(3).allSatisfy { $0.style == "body" && $0.list == nil }, "legacy Markdown was interpreted")
+
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:23:71: error: 'Any' cannot be constructed because it has no accessible initializers
+21 |         let documents = OperatorDocumentStore(directory: root.appendingPathComponent("Bodies"))
+22 |         let session = documents.body("task/" + task.id, legacy: task.notes, appendix: task.checklist.map {
+23 |             .init(id: $0.id, list: "check", checked: $0.done, runs: [.init(text: $0.title)])
+   |                                                                       `- error: 'Any' cannot be constructed because it has no accessible initializers
+24 |         })
+25 |         precondition(session.document.blocks.prefix(3).allSatisfy { $0.style == "body" && $0.list == nil }, "legacy Markdown was interpreted")
+
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:26:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+24 |         })
+25 |         precondition(session.document.blocks.prefix(3).allSatisfy { $0.style == "body" && $0.list == nil }, "legacy Markdown was interpreted")
+26 |         precondition(session.document.blocks.filter { $0.list == "check" }.map(\.id) == task.checklist.map(\.id), "check identities changed")
+   |         `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+27 |         precondition(session.document.blocks.filter { $0.list == "check" }.map { $0.checked == true } == [true, false], "check states changed")
+28 |         session.onCommitted = { value in
+
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:27:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+25 |         precondition(session.document.blocks.prefix(3).allSatisfy { $0.style == "body" && $0.list == nil }, "legacy Markdown was interpreted")
+26 |         precondition(session.document.blocks.filter { $0.list == "check" }.map(\.id) == task.checklist.map(\.id), "check identities changed")
+27 |         precondition(session.document.blocks.filter { $0.list == "check" }.map { $0.checked == true } == [true, false], "check states changed")
+   |         `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+28 |         session.onCommitted = { value in
+29 |             workspace.updateTaskBodyPreview(task.id, notes: value.plainText, checklist: value.blocks.filter { $0.list == "check" }.map {
+
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:28:9: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+26 |         precondition(session.document.blocks.filter { $0.list == "check" }.map(\.id) == task.checklist.map(\.id), "check identities changed")
+27 |         precondition(session.document.blocks.filter { $0.list == "check" }.map { $0.checked == true } == [true, false], "check states changed")
+28 |         session.onCommitted = { value in
+   |         `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+29 |             workspace.updateTaskBodyPreview(task.id, notes: value.plainText, checklist: value.blocks.filter { $0.list == "check" }.map {
+30 |                 .init(id: $0.id, title: $0.runs.map(\.text).joined(), done: $0.checked == true)
+
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:36:38: error: cannot infer type of closure parameter '$0' without a type annotation
+34 |         precondition(migrated.legacyText == task.notes, "exact task source was not retained with its body")
+35 |         let projectSession = documents.body("project/" + project.id, legacy: project.notes)
+36 |         projectSession.onCommitted = { workspace.updateProjectBodyPreview(project.id, notes: $0.plainText) }
+   |                                      `- error: cannot infer type of closure parameter '$0' without a type annotation
+37 |         let migratedProject = try await projectSession.durableWriting(projectSession.document)
+38 |         precondition(migratedProject.legacyText == project.notes && migratedProject.current.document.plainText == project.notes, "project body changed literal source")
+
+app/OperatorTests/OperatorLegacyWritingIntegrationTests.swift:50:30: error: cannot find 'OperatorDocumentStore' in scope
+48 |         freshWorkspace.openTask(task.id)
+49 |         precondition(freshWorkspace.selectedTask == task.id && freshWorkspace.snapshot.tasks.first?.id == task.id, "original task destination no longer opens")
+50 |         let freshDocuments = OperatorDocumentStore(directory: root.appendingPathComponent("Bodies"))
+   |                              `- error: cannot find 'OperatorDocumentStore' in scope
+51 |         let reopened = freshDocuments.body("task/" + task.id, legacy: "This stale projection must not replace writing")
+52 |         precondition(reopened.document == session.document, "repeat migration duplicated or replaced an existing body")

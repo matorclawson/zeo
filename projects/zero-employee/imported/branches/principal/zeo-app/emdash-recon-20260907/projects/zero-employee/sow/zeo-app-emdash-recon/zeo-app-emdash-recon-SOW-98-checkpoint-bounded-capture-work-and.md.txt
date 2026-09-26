@@ -1,0 +1,44 @@
+---
+sow: zeo-app-emdash-recon
+n: 98
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 97
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+# Bounded capture work and scoped connection continuity
+
+Sourcecff4767 refines SOW97's permission decision: creating or refiling a reference still requires source and target enrollment. Removing an existing target reference requires target intake authority and the exact existing source coordinates and creation timestamp. It does not require permission to read that source. FileCapture skips source-body reads for removal. A target-only device cannot invent a foreign tombstone or refile the source. Race tests cover removal, exact retry, prohibited refile and invented-source refusal. Full make verify v11 passes.
+
+Source2e0236b bounds native capture body loading. Saved unopened imported captures remain metadata; page refresh only resumes an already-cached body for a newer revision. The scheduler selects at most eight pending body candidates per pass, prioritizes the visible capture and rotates through later candidates. Background loading pauses at sixteen non-releasable sessions, while an explicitly opened capture remains available. Shared body checkpoints write a small recovery marker before their durable draft; it is removed only after canonical acknowledgement with no in-flight local generation. Startup scans those marker paths on a utility task without opening document content. This recovers the narrow case where the body checkpoint reached disk before the capture index's pending flag. Publication flags avoid perpetual loading of already-saved bodies. Empty valid revision-zero local snapshots are recognized as existing files, so publication does not repeatedly rewrite them. This is a bounded-work proof, not full NW37 latency qualification.
+
+The ten-thousand-capture test initially failed in native build23: reserving a slot for the visible capture while advancing the cursor by the full batch size skipped pending captures. Advancing by the number actually visited fixes the rotation. The focused bounded capture suite passes; builds24 and25 pass all native behavioral suites and optimized app builds. Tests cover all twenty pending captures across batches, visible priority, marker recovery without opening any sessions, prior body/ref identity, conflicts, index migration and restart behavior.
+
+The native source view now checks the pinned server/operator and source scope. A target-only reader sees the explicitly shared caption and a clear unavailable-original state, rather than an empty editable substitute. Its filing popover permits removal. Actual three-profile proof configured studio and planning, with an owner enrolled in both, an existing source-only device and a new target-only device. App93918 attached capture23BEFA51-5DFD-4275-AB6E-BEFE0BA53715 from studio into planning. App93936 showed its caption and This connection cannot open the original in studio, with no Notes field in the sheet. The inspected target-only-source-v24 screenshot records this state. Removing the reference from that app produced target link revision2. The source remained intact, reading the source as that device was denied, the target canonical capture body remained revision0, and no local source body file appeared in the target profile. This was an actual native action, not only a gateway test.
+
+That experiment exposed a separate concrete connection failure. The existing source-only enrollment has the plan capability but does not cover the newly added planning project. Hello, work and writing requests were still authorized; plan.get was denied because the global plan covers both projects. OperatorStore treated that optional plan denial as a revoked enrollment, blocked further refresh and hid its permitted projects. Source2d2728e rechecks hello after that denial, requires unchanged live enrollment identity/scopes/capabilities, retains permitted work and omits the unavailable global plan. A revoked or changed enrollment still fails closed. A stable identity/event cursor suppresses repeating the denied plan request until authority/state changes or the connection is reinstalled. Client tests exercise permitted work continuity, no repeated plan request and revocation during the optional read. Actual app30465 now shows Connected and studio under that same unchanged enrollment; no privilege expansion was used to make it pass.
+
+Empty capture5EAC2D6A-3F28-4F8A-A1B9-9B2ACE4594E8 was created and closed without typing. Its canonical body reached revision1 with empty text, and its local body file mtime remained1789094697561972646 through522 seconds of observed idle time and an app restart. An initial probe ran before its elapsed-time threshold; a subsequent second-cache assertion exposed the scoped-plan failure above. After the connection fix, the second profile discovered Untitled capture and app30465 opened its empty native editor. The scoped-empty-capture-v25 screenshot was inspected. These false/real failure distinctions are retained instead of describing every failed assertion as a writing regression.
+
+For recovery-marker proof, the owned runtime was stopped and actual app93918 appended This edit recovers even if the capture index lags to capture14B75941-0B6C-4EF7-A760-D774BE8D35DE. The new body and pending marker were verified on disk. After stopping that app, the private fixture's index publicationNeeded flag was deliberately set back to false, with the original index backed up; body and sync files were unchanged. This is labeled fault injection, not a naturally occurring crash. Restarted app30464 recovered the marker and restored the pending flag without opening any capture window. Runtime31596 then resumed. The exact document reached canonical revision2, the marker cleared after acknowledgement and the pending flag returned to false. The proof captures the source document and state transitions.
+
+Evidence is qualification-v16. Current source HEAD2d2728e includes these three commits; the source push is running in /private/tmp/zeo-notes-push-capture-scope-v15.log. Org SOW97 is pushed atf42070ae. Current owned apps30464 and30465 are build25 in gui and gui-two under /private/tmp/zeo-notes-capture-v1. Target profile gui-target is stopped. Runtime31596 uses /private/tmp/zeo-notes-runtime-v5 and /private/tmp/zeo-notes-expense-v1/runtime. Older project fixture56647 remains untouched. No compiler remains for this checkpoint.
+
+Continue the full NW01 through NW39 scope. Next: source anchors/provenance, sourced insertion into existing bodies and explicit idempotent task/project creation with preview and real-task status. Global source search still needs authorization-aware owner filtering and full-body indexing; an inaccessible imported source that loses its last reference should not become a misleading Unfiled item. Multiple reference labels/removal affordances need further polish. Full collection network/index performance is not established by the candidate test. Canonical receipt matching into Money, recording/dictation, proposals/accepted briefs, imports/reimports/project exports/restore, mixed undo/IME/accessibility and final performance remain. There is no signed notes release and no full acceptance claim. NW40 requires actual operator corpus and ten working days; the finance build15 download is not a notes release.

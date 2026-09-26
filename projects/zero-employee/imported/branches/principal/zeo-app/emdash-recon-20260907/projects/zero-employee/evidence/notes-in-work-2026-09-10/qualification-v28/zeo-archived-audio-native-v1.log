@@ -1,0 +1,7 @@
+app/ZEOPlaygroundTests/MeetingArchivedAudioTests.swift:32:30: error: call can throw, but it is executed in a non-throwing autoclosure
+30 |             precondition(abs(frames - Int64(rate * 2)) <= 2, "conversion lost the end of a saved audio part")
+31 |             precondition(starts.first == 10 && starts.contains { abs($0 - 40) < 0.001 }, "archive pull compressed the recording gap")
+32 |             precondition(try reader.next() == nil)
+   |                              `- error: call can throw, but it is executed in a non-throwing autoclosure
+33 |         }
+34 |         let reader = try MeetingArchivedAudio(parts: saved.manifest.parts, directory: root, format: inputFormat)

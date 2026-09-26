@@ -1,0 +1,75 @@
+18 voice command cases passed.
+First-run store tests passed.
+MeetingStore tests passed.
+app/ZEOPlayground/Meeting/MeetingCapture.swift:136:32: error: cannot find 'MeetingAudioArchive' in scope
+134 |     private let microphoneEngine = AVAudioEngine()
+135 |     private let store: MeetingStore
+136 |     private let audioArchive = MeetingAudioArchive()
+    |                                `- error: cannot find 'MeetingAudioArchive' in scope
+137 |     private let logger = Logger(subsystem: "org.zeroemployee.zeo", category: "MeetingCapture")
+138 |     private let audioGate: MeetingAudioGate
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:172:45: error: cannot infer contextual base in reference to member 'system'
+170 |         }
+171 |         systemReceiver.onPCM = { [weak self] buffer in
+172 |             archive.append(buffer, source: .system)
+    |                                             `- error: cannot infer contextual base in reference to member 'system'
+173 |             let level = Self.rms(buffer: buffer)
+174 |             Task { @MainActor in self?.receiveSystemLevel(level) }
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:409:62: error: cannot find 'MeetingAudioArchive' in scope
+407 |                     var recovered = candidate.record
+408 |                     if FileManager.default.fileExists(atPath: candidate.directory.appendingPathComponent("Audio/audio-v1.json").path) {
+409 |                         recovered.audioManifestSHA256 = try? MeetingAudioArchive.recover(directory: candidate.directory, meetingID: recovered.id)
+    |                                                              `- error: cannot find 'MeetingAudioArchive' in scope
+410 |                     }
+411 |                     return try storage.recover(.init(record: recovered, directory: candidate.directory))
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:527:66: error: cannot find 'MeetingAudioArchive' in scope
+525 |                 do {
+526 |                     guard let part = audio.manifest.parts.first else { throw CocoaError(.fileReadCorruptFile) }
+527 |                     let original = try await Task.detached { try MeetingAudioArchive.verifiedPart(part, directory: directory) }.value
+    |                                                                  `- error: cannot find 'MeetingAudioArchive' in scope
+528 |                     let words = try await LocalRecordingTranscriber.transcribe(url: original)
+529 |                     _ = try await Task.detached { try MeetingAudioArchive.verifiedPart(part, directory: directory) }.value
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:529:55: error: cannot find 'MeetingAudioArchive' in scope
+527 |                     let original = try await Task.detached { try MeetingAudioArchive.verifiedPart(part, directory: directory) }.value
+528 |                     let words = try await LocalRecordingTranscriber.transcribe(url: original)
+529 |                     _ = try await Task.detached { try MeetingAudioArchive.verifiedPart(part, directory: directory) }.value
+    |                                                       `- error: cannot find 'MeetingAudioArchive' in scope
+530 |                     systemTranscript = words
+531 |                     persist(words: words, source: .system, isFinal: true)
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:523:17: error: no 'async' operations occur within 'await' expression
+521 |             try await audioArchive.importOriginal(from: url)
+522 |             let audio = try await audioArchive.finish()
+523 |             try await Task.detached { try storage.attachAudioManifest(audio.digest) }.value
+    |                 `- error: no 'async' operations occur within 'await' expression
+524 |             if await speechPermission() {
+525 |                 do {
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:523:13: error: no calls to throwing functions occur within 'try' expression
+521 |             try await audioArchive.importOriginal(from: url)
+522 |             let audio = try await audioArchive.finish()
+523 |             try await Task.detached { try storage.attachAudioManifest(audio.digest) }.value
+    |             `- error: no calls to throwing functions occur within 'try' expression
+524 |             if await speechPermission() {
+525 |                 do {
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:532:19: error: 'catch' block is unreachable because no errors are thrown in 'do' block
+530 |                     systemTranscript = words
+531 |                     persist(words: words, source: .system, isFinal: true)
+532 |                 } catch { warning = "The original recording is saved. Local transcription is unavailable." }
+    |                   `- error: 'catch' block is unreachable because no errors are thrown in 'do' block
+533 |             } else { warning = "The original recording is saved. Speech recognition access is off." }
+534 |             state = .finalizing; processingMessage = "Saving recording…"
+
+app/ZEOPlayground/Meeting/MeetingCapture.swift:729:45: error: cannot infer contextual base in reference to member 'microphone'
+727 |         input.installTap(onBus: 0, bufferSize: 1024, format: format) { [weak self] buffer, _ in
+728 |             guard let self, self.audioGate.isAccepting else { return }
+729 |             archive.append(buffer, source: .microphone)
+    |                                             `- error: cannot infer contextual base in reference to member 'microphone'
+730 |             self.microphoneRequest?.append(buffer)
+731 |             liveTranscriber?.append(buffer)
+make: *** [app-test] Error 1

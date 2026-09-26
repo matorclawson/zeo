@@ -1,0 +1,34 @@
+---
+sow: zeo-app-emdash-recon
+n: 52
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: SELF-CORRECTION
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Small signed app with verified optional component downloads is published
+  and independently downloadable
+restaufwand: 1
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: operator directive 2026-09-09 small installer with approved public assets
+branch: master/zeo-unified-operator-20260909
+issue_first: true
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 51
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+# Anonymous component downloads and actual local inference proven
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** PROGRESS / verified source awaiting commit and new signed release
+
+SOW51 public hosting is now published at https://github.com/profrod-principal/zeo-assets/releases/tag/local-capabilities-v1. The production URLSession installer anonymously downloaded all four assets into an empty isolated Components folder, verified sizes and pinned hashes, authenticated the native runtime and installed voice and notes. A second installer with a fetch function that aborts on invocation reused every component without network access. Actual production voice and summary runtimes then consumed only those downloaded components from the small native app: NeuTTS produced a WAV, and Qwen3 extracted one decision, one action and one question with copied transcript evidence, persisted and reloaded successfully. The built application is 9.9 MiB on disk with no optional engines or GGUF/ONNX weights. This is behavioral inference proof, not an ears or new UI verdict.
+
+Self-corrections: the first download run refused the genuine runtime because codesign -R requires an equals prefix for an inline requirement. The direct command reproduced a filename interpretation error; the corrected inline requirement accepts genuine Developer ID software without relaxing certificate identity. The authentication instrument initially wrote zero bytes into an already zero region, so it had not tampered anything. Its v2 explicitly XORs and asserts changed bytes; production authentication rejects that altered executable. Production HTTP 404 also refuses without creating a payload. The native v2 gate caught a copy edit made during compilation; no artifact from that failed build is released. The final v3 native gate passes. Every failed log and original instrument is retained.
+
+Component tests additionally cover no implicit downloads during inspection, explicit install, known byte verification, corrupt/truncated/oversized refusal, cancellation cleanup, retry, verified reuse, orphan staging cleanup, invalid catalog and symlink-root rejection. The versioned playground architecture gate limits URLSession to the explicit component downloader and keeps captured microphone persistence forbidden. It passes. The full runtime gate v1 passes; v2 is running on final unchanged source. Settings and contextual voice/notes actions are wired to production runtimes. The download copy states that conversations remain local and that closing the window does not cancel an active download.
+
+Evidence is in projects/zero-employee/evidence/local-capability-downloads-2026-09-09. Private instrument versions are under tools/stream-instruments. Next: commit final source only after full gate v2 passes, update protected PR104 without merging, and publish review.2 build 5 through Developer ID signing, Apple notarization, stapling, independent release download and mounted Gatekeeper verification. The desktop is locked; new UI and voice quality are explicitly left for the Operator to review through that signed downloadable application. No unlock request is necessary to finish packaging.

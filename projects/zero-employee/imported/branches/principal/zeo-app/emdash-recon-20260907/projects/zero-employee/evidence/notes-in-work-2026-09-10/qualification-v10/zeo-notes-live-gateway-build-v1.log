@@ -1,0 +1,13 @@
+app/Operator/OperatorWritingTransfer.swift:63:133: error: binary operator '<<' cannot be applied to operands of type 'Double' and 'Int'
+61 |             repeat {
+62 |                 let value = try await OperatorDocumentLibrary.writingCall(gateway, "writing.asset.get", params: .object([
+63 |                     "scope": try .encode(scope), "hash": .string(asset.id), "offset": .number(Double(offset)), "limit": .number(384 << 10)
+   |                                                                                                                                     `- error: binary operator '<<' cannot be applied to operands of type 'Double' and 'Int'
+64 |                 ]))
+65 |                 let chunk = try value.decode(OperatorWritingAssetChunk.self)
+
+Swift.BinaryInteger:1:17: note: candidate requires that 'Double' conform to 'BinaryInteger' (requirement specified as 'Self' : 'BinaryInteger')
+ 1 | public protocol BinaryInteger : CustomStringConvertible, Hashable, Numeric, Strideable where Self.Magnitude : BinaryInteger, Self.Magnitude == Self.Magnitude.Magnitude {
+   |                 `- note: candidate requires that 'Double' conform to 'BinaryInteger' (requirement specified as 'Self' : 'BinaryInteger')
+ 2 |     static var isSigned: Bool { get }
+ 3 |     init?<T>(exactly source: T) where T : BinaryFloatingPoint

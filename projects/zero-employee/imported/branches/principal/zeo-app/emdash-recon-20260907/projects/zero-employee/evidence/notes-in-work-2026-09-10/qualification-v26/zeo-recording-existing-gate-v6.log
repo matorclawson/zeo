@@ -1,0 +1,11 @@
+18 voice command cases passed.
+First-run store tests passed.
+MeetingStore tests passed.
+app/ZEOPlaygroundTests/MeetingImportTests.swift:38:92: error: converting non-Sendable function value to '@Sendable (Double) -> Void' may introduce data races
+36 |         let archive = MeetingAudioArchive(); try await archive.start(directory: copyDirectory, meetingID: UUID())
+37 |         let copying = ImportCopyGate()
+38 |         let copy = Task { try await archive.importOriginal(from: source, progress: copying.progress) }
+   |                                                                                            `- error: converting non-Sendable function value to '@Sendable (Double) -> Void' may introduce data races
+39 |         await withCheckedContinuation { continuation in
+40 |             DispatchQueue.global().async { copying.reached.wait(); continuation.resume() }
+make: *** [app-test] Error 1
