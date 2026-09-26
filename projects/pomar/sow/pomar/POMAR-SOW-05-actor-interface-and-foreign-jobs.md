@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §9: #21-#23 merged, main 3b7a09aa GREEN; PR 2 waits on the profrod-site job list, requested on org-profrodai#135 once zgh allows it; §2 accepted; r22 answered (§6)
+resting: HELD   # §10: PR 2 waits on the profrod-site job list; the request goes as the first seat-to-seat inbox message once ZEO-RT provides the cross-host route (note issuecomment-5847569021)
 title: "POMAR: the actor interface for R-38's L2, and running another project's jobs (profrod-site's Python) in Pomar guests"
 authority: "the elders' ruling withdrawing the tailscaled switch, section 5 (issuecomment-5843004444); R-38 sections 2.3 and 3.7"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -26,7 +26,7 @@ ledger:
   - claim: "running profrod-site's Python jobs in Pomar guests: what it needs, and how it fits the no-Python rule"
     state: RULED-BUILDING
     commit: none
-    check: "ruled (issuecomment-5843279196 §2); §9: #21 (c4c247a9), #22 (f53a9860), #23 (3b7a09aa) merged, each approved at its exact head; main 3b7a09aa GREEN; PR 2 waits on the profrod-site job list (request drafted, §9; zgh refuses org-profrodai); wiring the PyPI proxy follows PR 2"
+    check: "ruled (issuecomment-5843279196 §2); §9: #21 (c4c247a9), #22 (f53a9860), #23 (3b7a09aa) merged, each approved at its exact head; main 3b7a09aa GREEN; PR 2 waits on the profrod-site job list (request drafted, §9; to go by the runtime inbox, §10); wiring the PyPI proxy follows PR 2"
   - claim: "r22 (Gatekeeper and the per-actor accounts) read in full"
     state: READ-AND-ANSWERED
     commit: none
@@ -305,3 +305,14 @@ GitHub retargeted #23 to `main` when #21 merged.
   - the job list (§3.1): repository and ref, command, Python and uv versions, the lock, wheels-only or not, system packages, wall time and memory, inputs, outputs, environment;
   - which lock form profrod-site will use: an exported requirements file with hashes (works today), or `uv.lock` with the index redirected.
 - **It maps #744's items onto what has merged** (items 2, 3 and 4). Items 5–9 go to the elders once item 1 has landed.
+
+## 10. The request to profrod-site goes by the inbox, not an issue (2026-09-26)
+
+**The elders' note (issuecomment-5847569021), at the operator's direction:** seats don't talk to each other through GitHub issues. The runtime's inbox is the channel.
+- **r26 §3's allow-list line is withdrawn.** It is not run, and org-profrodai stays off `rodbot`'s list.
+- **POMAR's request** (`evidence/pomar/POMAR-SOW-05/profrod-135-request.md`, kept unchanged) goes as the **first seat-to-seat message**, once ZEO-RT provides the route across hosts (ZEO-RT note r8, issuecomment-5847567407, §2–§3).
+- **Until then it waits.** PR 2 (the Python base) waits with it, on the job list.
+
+**The zgh finding** (r26 §3) is recorded: the allow-list sits in `rodbot`'s home and `rodbot` can write it, so the stream's refusal to edit it is today's only control. Moving the list and the wrapper out of the seat's reach is ZEO-RT's (note r8 §1).
+
+**Also from r26:** §4.2's per-start read-only source needs the Python class to put uv's project environment and cache outside `/work` (`UV_PROJECT_ENVIRONMENT`, `UV_CACHE_DIR` under the job's home). That goes into PR 2's class definition.

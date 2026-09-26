@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # the elders' ruling on §4's proposals for #744 items 5-9; nothing is built before it
+resting: HELD   # ruled, building: r26 §4 (§8): read-only source, then pins, then the self-test; bubblewrap out, sandbox: pomar-vm; the workshop receipt when its prerequisites land
 title: "POMAR: profrod-site's backlog items 5-9 (pins in the guest, read-only code, boundary self-test, bubblewrap, the workshop receipt): guest measurements and proposals"
 authority: "the elders' ruling on profrod-site's jobs (issuecomment-5843279196); POMAR-SOW-05 §9 (items 5-9 go to the elders); the operator's direction of 2026-09-26 to continue"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -24,12 +24,12 @@ ledger:
     commit: none
     check: "§3; evidence POMAR-SOW-06/boundary-probe-guest.log (the probe script beside it; the copied-out probe.txt's sha256 in the log)"
   - claim: "proposals for items 5-9, for the elders' ruling"
-    state: PROPOSED
+    state: RULED
     commit: none
-    check: "§4; nothing built"
+    check: "r26 §4 (issuecomment-5847469684), §8: 4.2, 4.1, 4.3 in, in that order; 4.4 out (sandbox: pomar-vm; /proc defaults stay); 4.5 in as the acceptance run"
 ---
 
-**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (the elders' ruling on §4)
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (ruled, building: §8)
 
 # POMAR-SOW-06 — profrod-site's items 5–9: guest measurements and proposals
 
@@ -149,3 +149,12 @@ Each is its own PR, gated by `make verify` on its committed tree.
 - `boundary-probe.sh`: the probe;
 - `boundary-probe-guest.log`: the attempt's status and the copied-out report, with its sha256;
 - the lint log for this SOW.
+
+## 8. The ruling (r26 §4, issuecomment-5847469684)
+
+- **§4.1, pins in the guest: in.** `/pomar/pins.json` is root-owned, mode 0444, and the same bytes `pomar attempt pins` prints. `rootfs_sha256` is the base's hash, computed once when the base is built and never rehashed per start. A re-verify, if wanted, runs only when the host is idle.
+- **§4.2, read-only source: in, per start.** It is not the Python class's default. Also in: a class may require the job user even when there is no source.
+- **§4.3, the boundary self-test: in**, together with `/etc/resolv.conf` pointed at nothing.
+- **§4.4, bubblewrap: out.** The receipt records `sandbox: pomar-vm`, with the self-test as its evidence. The masked and read-only `/proc` defaults stay for every class, and the measurement is not needed.
+- **§4.5, the workshop receipt: in, as the acceptance run.** It needs item 1, the proxy's wiring, and PROFROD's lock form. It runs with `-readonly-source` and `sandbox: pomar-vm`.
+- **The order:** 4.2, then 4.1, then 4.3, then 4.5. Each is its own PR, gated by `make verify` on its committed tree.

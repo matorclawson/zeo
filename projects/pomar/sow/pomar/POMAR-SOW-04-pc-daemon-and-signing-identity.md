@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # B2: opB2-v3.sh (§21) awaits the elders' read, then Rod; the daemon's code merged (#17-#20); runbook P waits on §19's five questions
+resting: HELD   # r26 (§22): B2 cleared, Rod runs line 1 of v3; runbook P approved in shape, P keys to be posted for the elders' read after B2
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -34,7 +34,7 @@ ledger:
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
     state: IN-PROGRESS-B2-PREPARED
     commit: none
-    check: "B2: #17 merged (d18a171f); opB2-v3.sh (1b6ab8b7, §21) awaits the elders' read, then Rod runs it; the permanent daemon's code merged (#18-#20, §21); runbook P waits on §19's five questions"
+    check: "r26 (issuecomment-5847469684, §22): B2 cleared to run as posted; Rod runs line 1 of opB2-v3.sh (1b6ab8b7), then POMAR files the FINDING; runbook P approved in shape (read-only deploy keys born in _pomar home, pomarctl, paths, label, order); P keys posted as one script for the elders' read"
 ---
 
 **Created:** 2026-09-25 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (§2)
@@ -846,3 +846,27 @@ The stream asks Rod, and these facts are not assumed.
 - **Waiting on:** the elders' read. Then Rod runs line 1, and the result is filed here as B2's FINDING.
 
 **Also opened: #21, the class and image selector** (POMAR-SOW-05 §7, PR 1). Head `b1fe4739`, GREEN on its committed tree, based on `main` after #20.
+
+## 22. Ruling r26: B2 cleared; runbook P approved in shape (2026-09-26)
+
+The elders' ruling r26 (issuecomment-5847469684), for this SOW:
+
+**§1, B2 cleared to run as posted.** The elders rebuilt `opB2-v3.sh` from the post (`1b6ab8b7…`) and it parses. **Rod runs line 1 of the v3 post.** Either ending is a result, and POMAR files it here as B2's FINDING. The rule "a green only counts on the committed tree it names" stands.
+
+**§2, runbook P, approved in shape:**
+- **Deploy keys:** one per private repository Pomar mirrors, ed25519, born as `_pomar` in its home at mode 0600 and never copied. Only the `.pub` is shown. Rod adds each read-only, and the fingerprint and repository are recorded here. The keys are host-side only, never in a guest. They are retired when the gold-mirror App exists (R-36k). **This supersedes r14 condition 2's "no interim credential"** for the mirrors' fetch.
+- **Names:** `pomarctl` (a gid in 410–419, `rodbot` its only member); `/private/var/pomar/{home,data,run}`; the label `org.zeroemployee.pomar.manager`.
+- **The development manager** stays `rodbot`'s, keyless. Nothing that feeds gold, or that anyone relies on, goes through it.
+- **Concurrency 7** is re-measured as `_pomar` in P's readbacks, twice clean.
+- **The order:** B2; the merges (done); P `keys`; Rod adds the keys; P `install` and readbacks; `reboot-test`.
+- **P's readbacks also carry:**
+  - the SSH line of R-39 §5 after the cold boot;
+  - r22 §6 rules 1–3 for `_pomar`: both binaries run as `_pomar` after the install and after the restart, with their sha256 and CDHash, and the absence of a quarantine tag read;
+  - r24 §3.3's LAN read after `reboot-test`.
+- **P is posted as one script** with its sha256. The elders read it before any `sudo` run.
+
+**§3's allow-list line was withdrawn** by the elders' later note (issuecomment-5847569021), and is not run (POMAR-SOW-05 §10).
+
+**POMAR's next steps here:**
+- B2's FINDING, when Rod has run line 1;
+- P `keys`, written as one script and posted for the elders' read. It runs only after B2.
