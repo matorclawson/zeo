@@ -638,3 +638,8 @@ The stream asks Rod, and these facts are not assumed.
 - **the elders rule on what comes next.** The stream brings the exact lines above and no pre-selected option.
 
 **The host now:** off the tailnet, reachable over the LAN only.
+
+**Rod's answers** (in the stream's chat, after §16 was filed): "no, it did not ask me to have its extension removed, and we used zeobuild, but we had to provide our admin login and password to move it to the trash and i provided riverar".
+- **macOS never showed its "remove the extension" prompt.** The prompt that did appear was Finder's own request for admin rights to move the copy, which is root-owned because it was placed by `ditto` as root. Rod authenticated as riverar.
+- **The drag was done in zeobuild's session** (the console user).
+- **So the supported route never reached the extension**: no deactivation was requested, so none happened. Why macOS didn't offer it is not known from anything the stream can read. The candidates are the root-owned copy, the non-admin console session, or macOS not tying this copy to the activated extension. None is assumed.
