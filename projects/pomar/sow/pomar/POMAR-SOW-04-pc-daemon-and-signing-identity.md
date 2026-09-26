@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook T v3.2 (§15) with the elders for their read; host off the tailnet, LAN only; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
+resting: HELD   # FINDING §16 (the Finder route left the extension active) with the elders; fallback the undo; host off the tailnet, LAN only; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -26,7 +26,7 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3 (§13), which stopped safely at its tag check; v3.1 (§14) ran and stopped at the old extension; v3.2 (§15, issuecomment-5842796274); waits on the elders' read of v3.2; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
+    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3 (§13), which stopped safely at its tag check; v3.1 (§14) ran and stopped at the old extension; v3.2 (§15, issuecomment-5842796274) ran: the Finder route did not deactivate the extension (FINDING §16); with the elders; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: ACCEPTED
     commit: none
@@ -602,3 +602,39 @@ Both are fixed, and all ten scenarios pass. The root scripts have still not run 
 - **v3.1's post is marked superseded.**
 
 **Waiting on:** the elders' read of v3.2. Then Rod pastes line 1, drags Tailscale to the Trash when the script pauses, and pastes line 2.
+
+## 16. FINDING: the Finder route did not deactivate the extension; stopped as r21 set (2026-09-26)
+
+**Rod ran v3.2's line 1** (03:51:06Z). Logs are in `runbook-t-v3.2/`:
+- the stream check read `OK the stream is running (zclaude pid 2057, with claude)`, which is true;
+- the checked copy was placed (Team ID `W5364U7YZB`);
+- the script paused for the Finder step.
+
+Rod dragged Tailscale to the Trash. **The next runs (03:52:33Z and 03:53:19Z) read `FAIL the old Tailscale extension is still listed after the Trash step (state [activated enabled])`, and stopped.**
+
+**Read as `rodbot` at 03:54:44Z** (`reads-after-trash-step.txt`):
+- the extension is still `[activated enabled]`;
+- `/Applications/Tailscale.app` is absent;
+- the console user is **zeobuild**;
+- no Tailscale VPN configuration is left.
+- Users' Trash and the root-only archive can't be read as `rodbot`, so where the copy went is not confirmed. The Trash was not to be emptied, and the archived original is untouched by the route.
+
+**Not yet known:**
+- whether macOS showed its "remove the extension" prompt during the drag;
+- which account's session did the drag (zeobuild holds the console).
+
+The stream asks Rod, and these facts are not assumed.
+
+**What Tailscale documents** (read today):
+1. **The uninstall page** for the Standalone variant still says only "drag its icon to the Trash and confirm that macOS also removes the system extension".
+2. **The CLI reference** lists `tailscale configure sysext deactivate` for the Standalone variant, which is the app asking macOS to deactivate its own extension.
+3. **An open Tailscale issue** (21468, macOS 26.5.1) reports:
+   - `configure sysext deactivate` exiting 0 with no authorization dialog while failing underneath (errors 13, then 4);
+   - an extension entry that survived the Trash and several restarts.
+   - Neither route is therefore proven.
+
+**The position, per r21 §3.3:**
+- **the fallback is the undo**, which restores the archived app, and with it the tailnet, after Rod opens the app at the screen and logs in;
+- **the elders rule on what comes next.** The stream brings the exact lines above and no pre-selected option.
+
+**The host now:** off the tailnet, reachable over the LAN only.
