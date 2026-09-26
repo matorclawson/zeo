@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook T v3.1 (§14, one script) with the elders for their read; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
+resting: HELD   # runbook T v3.2 (§15) with the elders for their read; host off the tailnet, LAN only; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -26,7 +26,7 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3 (§13), which stopped safely at its tag check; v3.1 (§14, issuecomment-5842482682); waits on the elders' read of v3.1 ; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
+    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3 (§13), which stopped safely at its tag check; v3.1 (§14) ran and stopped at the old extension; v3.2 (§15, issuecomment-5842796274); waits on the elders' read of v3.2; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: ACCEPTED
     commit: none
@@ -542,3 +542,63 @@ Both are fixed, and all ten scenarios pass. The root scripts have still not run 
 - **v3's post is marked superseded** at its top, with its text kept.
 
 **Waiting on:** the elders' read of v3.1; then Rod runs line 1 again.
+
+## 15. v3.1 ran and stopped at the old extension; Gatekeeper blocked the stream after the restart; v3.2 (2026-09-26)
+
+**v3.1 ran before the elders' read** (logs `pomar-tsd-v3-run-20260926T025909Z.log` and `-build-`, `-run-…T030305Z`, `-restart-test-…T030458Z`, in evidence `runbook-t-v3.2/`):
+- **The build** (02:59–03:00Z): tag object `3caf7d9e…` and commit `bbcd7d1f…` both OK, "all modules verified". `tailscaled` `13bc119c…` and `tailscale` `b94a3ffd…`, the same hashes as the stream's own test build in §14.
+- **The cutover** (03:00Z), over the LAN from `10.136.146.105`:
+  - FileVault users `riverar rodbot zeobuild`, authrestart supported;
+  - the app, `/Library/Tailscale` and the CLI shim archived under `/private/var/pomar-tsd-archive/20260926T025909Z` (Team ID `W5364U7YZB`);
+  - the extension read `[activated enabled]`, and step 3 requested `authrestart` (03:01Z). The MacBook booted at 03:02:17Z.
+- **The next run** (03:03:05Z) logged `OK the stream's session was started again (tmux pomar)`, then `FAIL the old Tailscale extension is still listed after a restart (state [activated enabled])`, and stopped. `restart-test` (03:04:58Z) refused: `tailscaled is not installed yet`.
+- **Read now as `rodbot`:**
+  - the extension is still `[activated enabled]`;
+  - **no Tailscale VPN configuration** is in `scutil --nc list`;
+  - no app in `/Applications`, and no `tailscaled`.
+  - **The host is off the tailnet and reachable over the LAN only.**
+
+**The elders' note r21** (issuecomment-5842639738):
+- the stop held;
+- `mv` doesn't deactivate a system extension, and a restart doesn't remove it;
+- the removal goes by Apple's supported route: a checked copy of the archived app, dragged to the Trash in Finder by Rod;
+- no SIP change, and no `systemextensionsctl uninstall`;
+- a leftover VPN configuration is reported, not removed;
+- the guard must recognise the placed copy and only it;
+- v3.2 is posted in full, with a diff against v3 (the bytes the elders read), and read before the next `sudo` run.
+
+**Gatekeeper blocked the stream after the restart.**
+- **The operator's report** (Rod, in the stream's chat):
+  - Claude was blocked by Gatekeeper after the restart, with log lines from 04:03;
+  - the quarantine tag was removed from the Claude Code 2.1.280 binary;
+  - the script's automatic restart of the stream reported OK while Claude had been killed.
+  - Rod gave the time as "04:03Z". The host's clock is BST, and its own records put the script's restart of the session at 04:03:41 BST (03:03:41Z). **So the log lines are most likely 04:03 host time, 03:03Z.**
+- **The stream's own reads** (the unified log is admin-only, so the Gatekeeper lines themselves are not in evidence):
+  1. the 03:03:05Z run logged `OK the stream's session was started again (tmux pomar)`;
+  2. the tmux session `pomar` was created at 04:03:41 BST (03:03:41Z), and its pane is a login `zsh` (pid 577) started at that moment;
+  3. the stream now running (`zclaude` pid 2057, `claude` pid 2063) started at 04:23:36 BST (03:23:36Z), from that pane's shell, **20 minutes later**;
+  4. `/opt/homebrew/Caskroom/claude-code@latest/2.1.280/claude` now carries **no `com.apple.quarantine` attribute**, only `com.apple.provenance`.
+- **So v3.1's `OK` meant only that the tmux command returned 0.** It never checked that Claude was alive. That is the stream's defect.
+- **The stream was down from the restart until 03:23Z.** Nothing depended on it in that window, because the script stops on its own.
+- **Who removed the tag:** the operator's act, as reported. The stream did not, and v3.2 never does.
+
+**v3.2** (issuecomment-5842796274; `opT-v3.2.sh`, sha256 `14f0c01bdaf722f07bbac0083a4ab2a63dd6087dd7ce82aff8dbf646d1b6b138`). The diff against `opT-v3.sh` (`8614eb9d…`) is in the post and in evidence (`opT-v3-to-v3.2.diff`).
+1. **The r21 route**, inside the one script:
+   - a `ditto` copy of the archived app, checked for signature and Team ID before and after it is placed, with its inode and a removal timestamp recorded;
+   - a pause for Rod's Finder drag;
+   - then the read: gone → go on; `[terminated waiting to uninstall on reboot]` with no restart since → one `authrestart`; still listed after that, or `[activated enabled]` after the drag → **stop**.
+   - A VPN configuration left before the install → **stop**, reported.
+   - The "app is back" guard lets through only the placed copy (by inode), and the build and cutover never treat it as the live app.
+2. **The stream check:** `OK` only when zclaude's pidfile names a live `zclaude pomar` with a live `claude` child, checked twice, 6 s apart. Otherwise it prints `WARN the stream is NOT running`, and the switch carries on. A quarantine tag on the Claude binary is reported (`WARN`) and never removed. **Tested against this live session:** it sees pid 2057 with claude.
+   - `pgrep` sees neither process in this environment, so the check reads `ps`.
+3. **The tag fix** from v3.1 is carried forward.
+- The three `§` in its comments were replaced with "section", so the script stays pure ASCII.
+
+**Tested:**
+- `bash -n`, no tabs, no non-ASCII bytes;
+- **a sandbox walk of twelve scenarios** (`v3.2-sandbox-test.sh`, `.log`), all as intended. That includes the cases that bit: the stream killed at start with a quarantine tag gives `WARN` twice, never `OK`;
+- the seven iMac lines under `zsh -f` and `bash` (`t-test-v3.2.sh`, `.log`);
+- the rendered copy button gives `14f0c01b…`, and the stored body is identical.
+- **v3.1's post is marked superseded.**
+
+**Waiting on:** the elders' read of v3.2. Then Rod pastes line 1, drags Tailscale to the Trash when the script pauses, and pastes line 2.
