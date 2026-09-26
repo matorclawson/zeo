@@ -245,3 +245,13 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
   - `rodbot` can't connect to `operator.sock`, list the store, or read the logs.
 - **The same read is 2c-iii-a's fresh probe:** the home holds only `logs` and `runtime`.
 - **Step 2c-iii-a is posted** (#729 comment 5842482120), with the operator's GitHub act spelled out.
+
+## Update, 02:55Z: 2c-iii-a stands; the GitHub act and 2c-iii-b posted together
+
+- **The operator's readback** (`step2c-iii-a-readback-operator.txt`, #729 comment 5842527818) says `STEP 2C-III-A OK`:
+  - `.ssh` is `zeo-runtime` 700, and the private key is 600;
+  - `rodbot` can neither read the key nor list `.ssh`;
+  - the fingerprint is `SHA256:QZDvtemeZL+s3dldVB6nsGA6iL/QrzNMmrOg8bSvOAA`.
+- **ZEO-RT's live read** (`step2c-iii-a-zeort-live-read.txt`) confirms the isolation and the fingerprint of the posted public key.
+- **`matorclawson` can't list the repo's deploy keys** (404, admin only). So 2c-iii-b checks the key with GitHub itself, and stops without changes if the key isn't added yet.
+- **The operator's GitHub act and 2c-iii-b are posted in one comment** (#729 comment 5842534097), to be done in that order.
