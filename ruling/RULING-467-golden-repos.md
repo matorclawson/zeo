@@ -21,6 +21,7 @@ source_posted_at: 2026-09-25T10:47:35Z
 source_sha256: 6526d9d00756b9b8d24a4f81948f5af9aaad7655d595d2c91df3811c32bdc33d
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 **Created:** 2026-09-24 · **Last-updated:** 2026-09-25 · **Status:** `ACTIVE` · **Amends:** R-36 amendment 2, in full

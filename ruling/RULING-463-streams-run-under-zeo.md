@@ -20,6 +20,7 @@ source_posted_at: 2026-09-23T19:05:27Z
 source_sha256: 73a4c67ceca416df7be15aa33d50b35e5db902a7500911af6db6e86f68534436
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 # Every stream runs under zeo

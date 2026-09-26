@@ -1,0 +1,36 @@
+---
+sow: zeo-app-emdash-recon
+n: 106
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 105
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+The audio prototype is now production MeetingAudioArchive.swift and is wired to the existing microphone tap, SystemAudioTap PCM callback and ScreenCaptureKit sample-buffer callback. The tap makes a bounded PCM copy; serial archive work owns file writes, hashes and fsync. Microphone and system originals stay separate CAF parts, with 5-second chunk rotation, clock positions, frame counts, sample format and SHA-256. Callback jitter at a chunk boundary is aligned to the preceding source end; a real gap over250ms retains its elapsed position. Original timestamps are currently callback-based; end-to-end transcript timing and pause mapping still require qualification. The archive index retains in-progress intents before audio writes, enabling recovery from an actual child _exit without normal CAF finalization. Recovery preserves available sound, marks interruption, retains the before-recovery index and never fabricates missing samples.
+
+Original file imports preserve exact file bytes. Transcription reads that retained copy and checks its original digest before and after recognition. The meeting record binds the audio index digest independently of transcript text and its integrity manifest. Missing or changed audio can therefore fail playback while the saved transcript remains valid. Private files and parent symlink refusal are checked. Manifest frame/sample bounds prevent hostile duration overflow. Queue refusal keeps available parts and marks partial audio. Disk and decoder errors retain existing files. Recognition unavailability now allows audio storage; live recognition setup still precedes microphone start and may wait on SpeechAnalyzer installation. That startup delay remains to remove safely with complete transcript/timeline handling; do not claim the full immediate-record experience qualified yet. Preparing-record cancellation also needs a clean empty-artifact lifecycle check.
+
+Native36 passes with audio callbacks and storage integration. Subsequent focused audio-native-v2 and existing app-test-v2 pass after clock continuity hardening. Full make verify18 passes. The older test-playground-v6 compile omitted the new audio source and failed; immutable successor test-playground-v7 includes it and Makefile app-test points there. The first successor-generation anchor was too broad and refused before creating the script, after which the old test ran and exposed its missing dependency. The corrected newline-anchored copy preserved all379 existing script lines plus the one source entry. Qualification-v24 retains the failing and passing logs. Source e6b860f and SOW105 at96b402f3 are pushed. The audio storage concern is committed separately from the next player UI.
+
+New uncommitted MeetingAudioPlayback.swift and MeetingAudioPlaybackTests.swift now exist in the worktree. They are not yet wired into the transcript UI. The controller prepares verified originals off the main actor, schedules microphone/system players against the shared audio-device clock, preserves gaps, cancels preparation by generation, rechecks authorization and retains bounded nearby handles. A precomputed timeline uses binary searches per source instead of rescanning the entire archive each timer tick. Its injected-player test verifies shared device times, chunk boundaries, seek offsets, gap/end behavior, pause during async preparation and authorization refusal. This is controller/component evidence, not audible playback or desktop qualification. Apple platform ground: https://developer.apple.com/documentation/avfaudio/avaudioplayer/play%28attime%3A%29 and https://developer.apple.com/documentation/avfaudio/avaudioplayer/devicecurrenttime . Native36 predates these uncommitted player files and the final jitter hardening; do not claim the current ad-hoc executable contains them.
+
+Continue by wiring compact Play/Pause, scrubbing, saved position, missing/partial audio states and timestamp source navigation into OperatorSavedMeeting. Add bounded prefetch refusal/revocation and stalled-loader tests, then qualify actual audio and visual behavior when the Mini unlocks. Wire exact transcript-version excerpt copy/open and seek, corrected transcript revisions, anchored summary preview/accept, and existing dictation placement. Current saved source text still uses the old plain transcript display. No new Notes page should be introduced. Audio was not retained for older recordings; show that honestly rather than substitute another source.
+
+Owned runtime remains v7 PID96163 on the isolated expense fixture; four fixture connection files point to its schema4 binary. GUI30464/30465 still run native25 and AX still reports the console locked. No signed notes candidate exists. Published finance build15 remains unchanged. All NW01 through NW39 requirements remain in scope and NW40 requires ten real operator working days. Continue the remaining agent/finance/search/import/migration/performance/accessibility and signed-download work; this checkpoint is not acceptance.

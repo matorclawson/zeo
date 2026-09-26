@@ -1,0 +1,38 @@
+---
+sow: zeo-app-emdash-recon
+n: 107
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 106
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+Operator issue681 remains the complete charter. This increment wires retained original audio into the transcript sheet with Play/Pause, scrubbing, remembered position, missing/partial audio states and source time navigation. The parent holds the player by reference while the compact control observes its timer, avoiding whole-transcript reconstruction on each100ms position update. Verified file decoding is off the main actor, cancellable, and bounded to nearby source parts. The shared audio-device clock schedules microphone and system tracks independently; pauses remain gaps. The saved transcript stays readable if audio is absent. No sound is fabricated for an unavailable interval.
+
+The injected playback test caught a real scheduling failure: preparing a later chunk prevented already-prepared earlier audio from playing. Qualification-v25 preserves failing playback-behavior-v2 and passing v3/v4/v5. The corrected path schedules each prepared handle as it arrives. Pause during authorization prevents a subsequent file load. Pause during decode discards a late handle. Authorization is rechecked after preparation, and revocation stops the prepared handle without playing it. Deactivation drops handles and disallows a delayed action after the source view closes. These are controller tests, not an audible device verdict.
+
+The previous analyzer input used an implicit contiguous clock, which omitted paused intervals retained by the audio archive. Transcription now receives the archive elapsed clock. A source clock smooths callback jitter within250ms and preserves a real gap. Conversion disables priming and advances CMTime in exact output-sample units. Every queued buffer carries its timestamp, so a dropped input cannot compress source time. The first implementation re-rounded every buffer to microseconds and Apple SpeechAnalyzer rejected overlaps; the actual failing live-recording-clock-v1 log is preserved. A contiguous-input v2/v3 control passed, then final rational sample-time v4 passed through both actual PCM and CMSampleBuffer recognition with a30-second discontinuity. The artificial fixture emits the same spoken anchor twice; both channels report a final result beyond40 seconds. Platform ground is Apple AnalyzerInput init(buffer:bufferStartTime:) documentation, which explicitly requires non-overlapping input and warns about converter priming. MeetingRecord and journal now distinguish an optional audioStartMilliseconds from an older observation time. Legacy/import/recovered aggregate segments without reliable timing remain untimed. A second identical utterance at a different audio position is retained; duplicate delivery at the same position is refused. Existing recording gate v4 verifies that distinction and record restart.
+
+Selected transcript text now uses native NSTextView selection and Copy excerpt, including Command-C. The copied semantic document retains each passage's exact transcript digest, recording identity, source scope and source time, plus a visible recording link. Native source tests verify selected Unicode rather than whole-passage copying, portable rich text, exact metadata, and editing as a derivative retaining original provenance. The shared editor context menu and recording links dispatch to an original-recording sheet. That sheet reads the exact original version, compares source scope, authorizes against the current connection and passes the expected source into the second read. A missing or changed version remains unavailable; it never silently opens latest. A shared recording cannot be opened through a local-looking source coordinate. The source remains a temporary inspector rather than a separate Notes product.
+
+Full make verify19 passes. Native37/38/39 and final native40 pass, including the exact-clock and repeated-utterance fix. Source is committed as6fa8268. Focused document/source tests and existing app-test v3/v4 pass. The live speech smoke gained a MeetingRecord compile dependency; immutable test-live-speech-transcriber-v2 preserves the predecessor and Makefile invokes it. Commit6fa8268 contains the playback files, transcript view, clock/store changes, source callbacks and tests together.
+
+Actual GUI and audible playback qualification remain pending. The Mini still reports screen_locked true with Accessibility and screen capture granted; an asynchronous unlock request is pending. Owned apps30464/30465 still run native25; runtime96163 remains isolated v7. Native builds do not replace /Applications/ZEO.app. There is no signed notes release. Finance build15 remains the last published review candidate.
+
+Continue with startup latency: current code still waits for speech permission and possible model installation before microphone capture. The next design must begin retaining audio immediately after microphone permission while preserving the entire early recording and its transcript. Starting recognition later without replaying the retained prefix is not acceptable. Original-import cancellation and empty-start cancellation cleanup remain. Also qualify or implement timestamp source selection after restart, corrected transcript versions, anchored summary preview and dictation, agent proposals and accepted brief amendments, finance attachment continuity, scoped search, exact legacy migration, import/reimport/export/restore, performance/accessibility, signed runtime and downloadable review app. Recording links currently carry id in their visible URI and full digest/time in semantic metadata; improve exported URI to retain digest/time too. All NW01–39 remain in scope and NW40 needs the actual ten working day operator trial. This checkpoint is not acceptance.

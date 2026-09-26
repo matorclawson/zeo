@@ -1,0 +1,37 @@
+---
+sow: zeo-app-emdash-recon
+n: 50
+schema_rev: 17
+project: zero-employee
+status: DESIGN
+lifecycle: DECISION-RECORD
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Small signed application installs missing local capabilities with explicit
+  consent and verified usable downloads
+restaufwand: 2
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: operator directive 2026-09-09 keep the application tiny and ask to download
+  required components
+branch: master/zeo-unified-operator-20260909
+issue_first: true
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 49
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+# Small installer with explicit capability downloads
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** DESIGN / Operator decision replaces full-bundle repair
+
+The Operator noticed the 4 MB signed download omitted llama.cpp and NeuTTS. Inspection proved that the working tree had no build/local-voice or build/local-summary, build-playground.sh permits their absence by default, and the private signing packager failed to require a complete payload. The small package was not initially the implementation of an intentional download architecture; it lacked the download path. That release statement is corrected here without rewriting SOW49.
+
+Before any full-bundle replacement was built or published, the Operator explicitly chose a small initial application followed by prompts to download required capabilities. This is the governing architecture now. No large replacement download is to be published. The existing signed app remains available as the current review build; the new capability-download behavior is not yet implemented in that release.
+
+Implement one shared capability installation mechanism: explicit consent showing download size, visible progress, cancellation, retry, pinned byte/digest validation before installation or model parsing, atomic installation in private Application Support storage, and reuse without repeated downloads. Preserve the existing signed app and installed components during failures. Existing bundled components remain a compatible fallback. Downloading a capability grants no recording, runtime or external-effect authority. Features should request their missing capability when deliberately invoked; Settings should expose installed status and download controls.
+
+The installed /Applications/ZEO.app contains the complete pinned NeuTTS backbone and decoder, llama.cpp reporting ff569ec and signed by Developer ID team4CY8NU24K8, and native dependencies without Homebrew paths. Those files can ground internal packaging and actual inference tests without replacing the installed app. The current local-summary model is absent and its pinned upstream public source is documented by prepare-local-summary.sh.
+
+Hosting is a material dependency: current release repositories are PRIVATE, so anonymous URLSession downloads cannot use them. The Operator has been asked which public distribution host to use. A separate existing charter, zeo-app-vs0 SOW01 section4, restricts NeuTTS redistribution beyond internal review until the Operator resolves its commercial terms. A second concise question asks whether that restriction has been lifted. No public model redistribution or developer credential embedding is authorized by assumption. Continue implementation and internal fixture verification while those answers are pending; do not invent a working public endpoint or claim the current tiny release already downloads components.

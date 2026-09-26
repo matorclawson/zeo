@@ -19,6 +19,8 @@ source_posted_at: 2026-09-22T16:55:23Z
 source_sha256: a39116bd1d1f565fa9c824871dc7a22871f752f607dd6f274647b877797215a5
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 ~/code/zeroemployeeorg/zero-employee main ⇣34 ❯ /Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/qualified/zeo-darwin-arm64 ci server retry --runtime-root /Users/rodbot/.local/share/zeo/zero-employee-ci-gate-20260919/server-runtime --policy org-runtime-production-20260920-v1

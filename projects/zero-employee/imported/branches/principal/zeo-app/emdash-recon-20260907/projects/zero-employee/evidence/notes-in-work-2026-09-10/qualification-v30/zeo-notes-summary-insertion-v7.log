@@ -1,0 +1,17 @@
+app/Operator/OperatorWritingDictation.swift:36:94: error: call to main actor-isolated initializer 'init(authorizeMicrophone:authorizeSpeech:startInput:stopInput:finalizationDeadlineNanoseconds:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 34 |     var preventsSessionRelease: Bool { busy || saving || !pendingWords.isEmpty }
+ 35 |     var busy: Bool { state.captureIsLive || state == .requestingPermission || state == .recognizing || finishing }
+ 36 |     init(session: OperatorDocumentSession, input: @escaping () -> OperatorDictationInput = { VoiceCapture() }) {
+    |                                                                                              `- error: call to main actor-isolated initializer 'init(authorizeMicrophone:authorizeSpeech:startInput:stopInput:finalizationDeadlineNanoseconds:)' in a synchronous nonisolated context [#ActorIsolatedCall]
+ 37 |         self.session = session; inputFactory = input
+ 38 |     }
+
+app/ZEOPlayground/Voice/VoiceCapture.swift:71:5: note: calls to initializer 'init(authorizeMicrophone:authorizeSpeech:startInput:stopInput:finalizationDeadlineNanoseconds:)' from outside of its actor context are implicitly asynchronous
+ 69 |     private let finalizationDeadlineNanoseconds: UInt64
+ 70 | 
+ 71 |     init(authorizeMicrophone: (() async -> Bool)? = nil, authorizeSpeech: (() async -> Bool)? = nil,
+    |     `- note: calls to initializer 'init(authorizeMicrophone:authorizeSpeech:startInput:stopInput:finalizationDeadlineNanoseconds:)' from outside of its actor context are implicitly asynchronous
+ 72 |          startInput: (() throws -> Void)? = nil, stopInput: (() -> Void)? = nil,
+ 73 |          finalizationDeadlineNanoseconds: UInt64 = 8_000_000_000) {
+
+[#ActorIsolatedCall]: <https://docs.swift.org/compiler/documentation/diagnostics/actor-isolated-call>

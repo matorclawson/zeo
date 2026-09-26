@@ -1,0 +1,10 @@
+/private/tmp/MeetingAudioArchive-v1.swift:84:34: error: overlapping accesses to 'manifest', but modification requires exclusive access; consider copying to a local variable [#ExclusivityViolation]
+ 82 |                     guard self.manifest != nil, let directory = self.directory else { throw CocoaError(.fileNoSuchFile) }
+ 83 |                     for source in Array(self.tracks.keys) { try self.close(source) }
+ 84 |                     self.manifest?.complete = self.manifest?.failure == nil
+    |                                  |                         `- note: conflicting access is here
+    |                                  `- error: overlapping accesses to 'manifest', but modification requires exclusive access; consider copying to a local variable [#ExclusivityViolation]
+ 85 |                     try self.checkpoint()
+ 86 |                     let bytes = try Data(contentsOf: directory.appendingPathComponent(Self.manifestName))
+
+[#ExclusivityViolation]: <https://docs.swift.org/compiler/documentation/diagnostics/exclusivity-violation>

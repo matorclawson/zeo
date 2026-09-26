@@ -1,0 +1,33 @@
+---
+sow: zeo-app-emdash-recon
+n: 55
+schema_rev: 17
+project: zero-employee
+status: FINDING
+lifecycle: DECISION-RECORD
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Signed review build provides direct recording, background saving, call
+  audio and the restored companion
+restaufwand: 1
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: zeo-app-emdash-recon#54
+branch: master/zeo-local-components-20260909
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 54
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** FINDING / recording repair passes behavioral probes; signed delivery next
+
+SOW54 implemented on the owned source branch. Confirmed cause: the original LiveSpeechTranscriber.finish hangs on a channel with zero input; the old binary exceeded a 20-second process deadline. Closing unused channels through cancel now finishes in 0.000025 seconds. A populated microphone fixture alongside an unused call channel transcribes and finishes in 0.691 seconds. The eight-second unstructured finalization deadline passes real-completion, uncooperative-child, early-save and 100 resolution-race tests. No fixed delay is imposed on successful speech completion.
+
+MeetingCapture now begins microphone capture before waiting for call-audio permission, concurrently finalizes speech, seals late callbacks with an epoch, and performs final storage work away from the main actor. OperatorMeetingSession owns captures across navigation and window closure, throttles meter-driven shell refresh, remembers responsibility setup once, reloads the verified local library and preserves the active companion when other jobs finish. Every main page has Record, with Control-Option-R and a Recording menu. The companion tracks preparing, active and saving states; stopping never steals focus. Meetings exposes a local library; the transcript composer and organization destination appear only after an explicit intake action. Explicit Send remains separate from local recording.
+
+Decision: on macOS 14.2 and later use the OS Core Audio process-tap API for audio-only capture excluding Zeo itself. ScreenCaptureKit remains the 14.0/14.1 fallback. Existing NSAudioCaptureUsageDescription and OS permission apply; no screen enumeration is required by the primary backend. The previous production ScreenCaptureKit probe returned featureUnsupported on this locked desktop; the replacement production receiver captured 284 buffers with nonzero samples from a separate quiet fixture player. No microphone or private transcript was captured by this test. Apple primary documentation: https://developer.apple.com/documentation/coreaudio/capturing-system-audio-with-core-audio-taps . Actual Zoom/Meet and permission-prompt UX still require the Operator's signed-app review.
+
+Behavioral integration: private instrument zeo-recording-session-and-layout-v4.swift exercised two concurrent real Apple file transcriptions, app-owned retention after navigation, 20 responsive main-loop heartbeats, no focus theft, actual companion panel visibility, remembered setup and two integrity-verified library entries. Completed in 1.606 seconds including three hosted native layout compositions. These are explicitly labelled hosted compositions, not desktop screenshots. The desktop remains locked and the user's running older build was not replaced or stopped.
+
+Discipline ledger: v1 harness rejected a mutable weak binding under warnings-as-errors; v2 lacked the Cocoa application run loop; v3 exposed that a URL constructed before its directory existed lacked the directory hint and therefore mismatched storage's parent identity. Independent storage verification established both files valid. v4 supplies explicit directory URLs and NSApplication.run. The false red was repaired in the instrument, not papered over in production. Retain failed logs and versions. Full make verify passed; final app-test and native build are being checked against the frozen source. Continue with explicit source commit, PR108 update, fresh review.3 build6 signing/notarization, public independent download verification, then a resting signed-delivery handover. Prior review.2 remains available and is not replaced.

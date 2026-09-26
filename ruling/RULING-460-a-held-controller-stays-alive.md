@@ -19,6 +19,8 @@ source_posted_at: 2026-09-23T10:06:17Z
 source_sha256: fbb5c72fa6bc564653b78e4c510fa1df0fbec99ba022daaec67c07fafaf8dc61
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # Issue 717 — Elders' ruling R-29: a held controller stays alive; clearing the hold is the only act

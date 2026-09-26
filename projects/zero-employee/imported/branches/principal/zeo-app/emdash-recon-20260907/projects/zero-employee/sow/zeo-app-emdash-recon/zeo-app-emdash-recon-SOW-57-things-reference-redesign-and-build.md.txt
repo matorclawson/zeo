@@ -1,0 +1,34 @@
+---
+sow: zeo-app-emdash-recon
+n: 57
+schema_rev: 17
+project: zero-employee
+status: DESIGN
+lifecycle: DECISION-RECORD
+created: '2026-09-10'
+updated: '2026-09-10'
+genre: sow
+done_when: Signed Zeo app reproduces the supplied interaction reference with real
+  work and calendar recording, persistent local components, expressive audio feedback
+  and crash-free summon
+restaufwand: 1
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: operator Things 3 reference issue 673 and build 6 review
+branch: master/zeo-local-components-20260909
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 56
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** DESIGN / Operator supersedes build 6 visual verdict
+
+AGENT execution. Operator explicitly sets the goal: reproduce the Things 3 look and interaction model in issue 673, wired to Zeo work, projects and calendar meetings; fix repeated local-component downloads, confusing capability status, lost expressive waveform feedback and the build 6 wave-button crash. Deliver a new signed small review build. The scope is expanded, not reduced to the crash.
+
+Ground: source 86e7fee, PR108 still open, clean owned worktree. Crash report supplied by Operator identifies VoiceReply.init -> LocalVoiceRuntime.preflight -> resource -> authenticateRuntime -> Process.waitUntilExit on main thread during StateObject graph update, followed by AttributeGraph abort. Hypothesis: reentrant run-loop pumping during synchronous process wait inside SwiftUI initialization; falsify with installed-components repeated summon-sheet presentation and main-loop liveness. Remove process-based signature checks in favor of native Security verification, keep initialization free of IO, run capability discovery off the UI, and test existing native runtime reuse without any download. Components already live outside the app at Application Support/Zeo/Components. The empty initial installed set currently offers downloads before refresh completes; compatibility discovery must also account for earlier packs rather than assuming an install wiped data. Meeting transcription uses Apple speech, independently of optional NeuTTS replies and Qwen notes; represent those separate capabilities honestly.
+
+Reference issue 673 fetched through authenticated GitHub CLI. All 29 attached screenshots downloaded privately using authorization only for github.com and dropping it on redirects; public attachment requests returned 404. Read the full reference set before claiming parity. Initial reference ground: narrow dark sidebar, colored destination icons, compact sans-serif rows and section headings, generous flat main canvas, bottom actions, inline expanded tasks, project progress circles, scheduled calendar rows, tags and contextual menus. No instructional paragraphs or fictional work on the default surface. Zeo projects map real organization/project scopes and actor work rather than importing tutorial content.
+
+Decision: preserve explicit runtime approval semantics while using Things-style selection, inline disclosure, navigation, quick capture, scheduling, project grouping and history. Calendar meeting recording follows the Operator's standing instruction after OS permissions and one-time setup, with visible capture, pause/stop, stable occurrence identity, no duplicates on refresh/relaunch, and explicit handling of overlap, canceled events, sleep/wake and non-meeting/all-day appointments. Do not silently record unrelated calendar blocks or manufacture a successful capture. Restore a compact companion with real audio-reactive waveform feedback; use the same signal in microphone/call source views. No decorative random wave substituted for measured audio. Recorded data and installed model bytes survive app replacement. No personal calendar/transcript data enters public evidence.
+
+Execute on the existing owned branches, append proofs and decisions, run relevant behavior gates and rendering checks, publish a new immutable signed review tag. Source 86e7fee and review.3 remain intact as the previous review. New issue screenshots remain private evidence, not product assets. Operator's perceptual verdict remains separate from mechanical checks.

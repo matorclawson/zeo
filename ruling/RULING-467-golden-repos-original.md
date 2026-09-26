@@ -21,6 +21,7 @@ source_posted_at: 2026-09-24T21:55:30Z
 source_sha256: 171cf328a4e9e571ccad2792b55c9aaf1e87901d652fa6bec475052e41ab83b3
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, status, superseded_by, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 **Created:** 2026-09-24 · **Last-updated:** 2026-09-24 · **Status:** `ACTIVE`

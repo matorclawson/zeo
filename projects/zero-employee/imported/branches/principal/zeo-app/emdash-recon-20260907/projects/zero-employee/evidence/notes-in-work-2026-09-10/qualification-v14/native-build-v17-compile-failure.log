@@ -1,0 +1,42 @@
+Building (Swift 6.3.3)...
+Building without gated NeuTTS weights; the app will report voice unavailable.
+Building without the local meeting-summary model; the app will offer installation guidance.
+build/ZEOPlayground.app: replacing existing signature
+build/ZEOPlayground.app: valid on disk
+build/ZEOPlayground.app: satisfies its Designated Requirement
+Built: build/ZEOPlayground.app
+Launch skipped.
+[0/3] Write swift-version--58304C5D6DBC2206.txt
+[1/2] Linking SwiftTermBuildInfoGenerator-tool
+[0/1] Planning build
+Building for production...
+[0/2] Write swift-version--58304C5D6DBC2206.txt
+[1/4] Linking SwiftTermBuildInfoGenerator-tool
+[2/4] Generate SwiftTerm build information
+Build of product 'ZEOConsoleRenderer' complete! (1.81s)
+app/build/ZEOOperator.app/Contents/Frameworks/libZEOConsoleRenderer.dylib: replacing existing signature
+app/build/ZEOOperator.app: replacing existing signature
+Built: app/build/ZEOOperator.app — Operator > Open Consoles. Read-only snapshots.
+app/Operator/OperatorShell.swift:181:17: error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+179 |                     store.calendar = calendar.items
+180 |                 }
+181 |                 try? await Task.sleep(for: .seconds(10))
+    |                 `- error: the compiler is unable to type-check this expression in reasonable time; try breaking up the expression into distinct sub-expressions
+182 |             }
+183 |         }
+
+app/Operator/OperatorWritingCapture.swift:128:17: error: cannot assign to value: 'error' is immutable
+126 |         let value = index, writer = writer, root = directory
+127 |         do { let revision = try queue.sync { try writer.write(value, to: root) }; index.revision = revision; error = ""; return true }
+128 |         catch { error = "Captures could not be saved. Their prior version is preserved."; return false }
+    |                 `- error: cannot assign to value: 'error' is immutable
+129 |     }
+130 | }
+
+app/Operator/OperatorWritingCapture.swift:128:25: error: cannot assign value of type 'String' to type 'any Error'
+126 |         let value = index, writer = writer, root = directory
+127 |         do { let revision = try queue.sync { try writer.write(value, to: root) }; index.revision = revision; error = ""; return true }
+128 |         catch { error = "Captures could not be saved. Their prior version is preserved."; return false }
+    |                         `- error: cannot assign value of type 'String' to type 'any Error'
+129 |     }
+130 | }

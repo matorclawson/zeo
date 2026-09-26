@@ -1,0 +1,7 @@
+app/OperatorTests/OperatorPromotionIntegrationTests.swift:48:19: error: value of type 'OperatorWorkspace' has no member 'updateTask'
+46 |         require(Set(workspace.snapshot.tasks.map(\.id)) == ids && OperatorPromotionPlan.containsLinks(created, in: source.document), "Redo did not restore the same task identities and links")
+47 |         var progressed = workspace.snapshot.tasks[0]; progressed.title = "The workshop is arranged"; progressed.completed = Date()
+48 |         workspace.updateTask(progressed)
+   |                   `- error: value of type 'OperatorWorkspace' has no member 'updateTask'
+49 |         let targetBody = library.body("task/" + progressed.id, legacy: "")
+50 |         let laterWriting = OperatorDocument.plain("Speakers have confirmed their availability")

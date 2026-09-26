@@ -21,6 +21,7 @@ source_posted_at: 2026-09-23T10:31:03Z
 source_sha256: 2f6b3661328be0da57a3d3ffcc4c61636b08e37c3a019ce0d5718b5161c0a2df
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, status, superseded_by, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 # Records have one home: the org repo, in the canonical schema, on origin/main

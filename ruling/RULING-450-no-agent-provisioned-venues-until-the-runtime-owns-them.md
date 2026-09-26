@@ -9,7 +9,8 @@ requested_by: "the issue-717 elder series, landed under R-30g step 3"
 created: 2026-09-20
 updated: 2026-09-25
 landing_commit: self
-binds: [zeo-rt]
+binds: [all-seats]
+narrowed_by: "463 (R-32d)"
 genre: ruling
 legacy_name: R-20
 source_text: R-20
@@ -19,6 +20,8 @@ source_posted_at: 2026-09-20T18:11:53Z
 source_sha256: 87930437cff138d49a8a6aaa2192f270b38b892ce19df82e6ce0070241a550b6
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # R-20 — operator directive: no agent-provisioned venues until the runtime owns them; R-18's interim standing rule is withdrawn

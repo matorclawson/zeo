@@ -1,0 +1,40 @@
+---
+sow: zeo-app-emdash-recon
+n: 108
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 107
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+Source6fa8268 and SOW107 at2060f0da are pushed. Subsequent sourcebf1b7e3 retains transcript digest and start/end interval in the visible recording URI as well as the semantic source metadata. The native source/export test confirms Markdown retains those coordinates; this fixes the portable-link limitation recorded in SOW107. bf1b7e3 is included in the branch push with6dedacc.
+
+Two direct main-actor costs were found in the recording path. MeetingCapture.persist called MeetingStore.appendSnapshot and its journal fsync synchronously; OperatorMeetingSession forwarded every throttled capture.objectWillChange to the workspace, so microphone samples could invalidate the entire shell10 times per second. The new MeetingTranscriptWriter owns a serial background journal queue, caps pending text at8MiB and4096 snapshots, coalesces only a pending progressive snapshot of the same source, preserves final passage order, and reports durability only after a successful write. Stop and imported-recording completion flush this queue before store.finish. An error or queue refusal is sticky and makes flush throw; completion cannot silently report Saved. The fixture blocks a write while a main-actor heartbeat queues1000 partials, then verifies the final sequence and an actual journal/restart. This proves scheduling and durable order, not a measured typing or photon latency result.
+
+The session now observes deduplicated recording state and processing message instead of microphone/waveform object changes. Removed captures cannot deliver stale updates. The actual session test sends1000 level updates and observes zero workspace invalidations, then changes the processing message and observes one update. Recording views still observe the capture directly. Native41 and the existing recording gate v5 pass. Full make verify20 passes. Real typing while recording and visual waveform qualification remain pending because the Mini continues to report a locked console.
+
+File import now retains its task and offers copy progress, Cancel import, and Stop transcription after the audio has been saved. Original copying uses256KiB reads to a private exclusive temporary file, checks cancellation between reads and while hashing, verifies the opened source did not change size or modification metadata, then fsyncs and publishes the original. Cancellation before the import commits removes only its owned temporary/session files; the selected source remains untouched. Once verified audio is committed, stopping transcription finalizes that audio as an audio-only record. The result bridge resolves cancellation once even if an underlying speech operation is uncooperative, discards late results, and forwards cancellation to SpeechAnalyzer or the legacy speech task. The legacy task box also handles completion before task attachment. Current normal SpeechAnalyzer file-transcription smoke passes.
+
+The native integration fixture uses real local CAF files and the production MeetingCapture/Archive/Store. It cancels while a real copy is held after its first chunk, verifies the selected source digest and absence of partial files, cancels before startup and verifies no meeting directory was created, then stops an injected stalled transcription after actual verified audio is saved. It verifies that the saved record has the original audio digest and no transcript, releases the late result, and confirms exact record bytes and UI transcript remain unchanged. Existing app-test v7 passes, including the revised cancellation race tests. The initial fixture compile used a non-Sendable method reference and failed; v6 preserves that failure. A separate archive compile initially resolved close to the archive method rather than Darwin.close; v3 preserves the error and v4 passes. Transcript-writer v1 preserves a Swift6 async semaphore test compile refusal, followed by passing v2. No failing instrument has been silently excluded.
+
+Immutable test-playground-v8 added the writer compile dependency; v9 adds the import integration fixture and is the Makefile app-test target. Immutable test-recording-transcriber-v2 adds the cancellation helper dependency. Native42 passes against the final import controls. The recording responsiveness and import cancellation concern is committed as6dedacc; its branch push is in progress and must be checked before claiming remote durability.
+
+The remaining startup issue is still open: live recording prepares speech permission and possible model installation before starting the microphone. Moving recognition later without transcribing the retained early prefix would lose words and is not acceptable. Normal recording cancellation after journal creation also still needs empty-artifact cleanup; the completed cancellation work here is for file imports. Continue startup/backfill, original transcript revisions, exact source/seek desktop proof, anchored summary preview and dictation, agent proposals and accepted briefs, finance attachment continuity, scoped search, exact legacy migration, import/reimport/export/restore, performance/accessibility and the signed review application. Actual audio listen and real-window verdicts are pending an unlock. Owned apps30464/30465 still run native25 and runtime96163 remains isolated v7. No signed notes candidate exists; finance build15 remains the published app. All NW01–39 remain in scope, and NW40 needs the real ten working day trial. This is an implementation checkpoint, not acceptance.
+
+The next concrete prerequisite for immediate recording with delayed model startup is immutable transcript revision storage. Background transcription must be able to publish a new attributed version while preserving the initial record and every copied source basis. Design and test exact-version reads, CAS against the accepted parent version, durable publication, source-scope equality and readable original audio before moving microphone startup ahead of speech preparation. No transcript-revision implementation exists yet at this checkpoint.

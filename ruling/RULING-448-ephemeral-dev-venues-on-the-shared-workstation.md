@@ -19,6 +19,8 @@ source_posted_at: 2026-09-20T16:56:41Z
 source_sha256: fcbd2bda1a51e885d536d4ce7ef51e7b052774a61e4f94ab7761abdfde3a62e2
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # R-18 — ephemeral dev venues on the shared workstation: the profrod-site #131 request, an interim standing rule, and the SOW-02 charter it points at

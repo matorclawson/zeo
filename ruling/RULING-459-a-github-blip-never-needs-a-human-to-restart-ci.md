@@ -19,6 +19,8 @@ source_posted_at: 2026-09-23T03:22:01Z
 source_sha256: 3efe21cb8a15277b5ee51291d15c6154cfbb39e5e49461eb54b750f02ff6d0fd
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # Issue 717 — Elders' ruling R-28: a GitHub blip must never need a human to restart CI
