@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §10: PR 2 waits on the profrod-site job list; the request goes as the first seat-to-seat inbox message once ZEO-RT provides the cross-host route (note issuecomment-5847569021)
+resting: HELD   # §11: R-40 amendment 1 recorded (nothing for POMAR now; R-40 text requested); §10: PR 2 waits on the profrod-site job list; the request goes as the first seat-to-seat inbox message once ZEO-RT provides the cross-host route (note issuecomment-5847569021)
 title: "POMAR: the actor interface for R-38's L2, and running another project's jobs (profrod-site's Python) in Pomar guests"
 authority: "the elders' ruling withdrawing the tailscaled switch, section 5 (issuecomment-5843004444); R-38 sections 2.3 and 3.7"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -316,3 +316,19 @@ GitHub retargeted #23 to `main` when #21 merged.
 **The zgh finding** (r26 §3) is recorded: the allow-list sits in `rodbot`'s home and `rodbot` can write it, so the stream's refusal to edit it is today's only control. Moving the list and the wrapper out of the seat's reach is ZEO-RT's (note r8 §1).
 
 **Also from r26:** §4.2's per-start read-only source needs the Python class to put uv's project environment and cache outside `/work` (`UV_PROJECT_ENVIRONMENT`, `UV_CACHE_DIR` under the job's home). That goes into PR 2's class definition.
+
+## 11. R-40 amendment 1 received: what it means for Pomar (2026-09-26)
+
+**R-40 amendment 1** (the operator's direction, pasted to the stream at about 20:45Z) binds ZEO-RT, DuckTyper's stream and POMAR.
+
+**For POMAR, nothing to do now:**
+- **§1 (RULING-437's receipt gate becomes `make verify-publish`)** is ZEO-RT's, in the runtime's repository. Pomar's CI class still runs the full gate, `make verify`, which **stays the server's verdict** on a PR's exact head (§1.2; R-31). Pomar's readbacks and its concurrency measurement (POMAR-SOW-04 §28) already use that gate, so nothing in them changes.
+- **§2 (DuckTyper's CI joins the runtime's)** comes after the drive fix's D-8, as ZEO-RT's design SOW. **§2.4:** after Pomar's CI class passes (R-40 §4.2), DuckTyper moves to Pomar with everything else, never twice. ZEO-RT's SOW says which comes first.
+- **§3** is ZEO-RT's.
+
+**What POMAR will need when DuckTyper's jobs come to Pomar,** named now so nothing is assumed later:
+- **Its own job class:** DuckTyper's gate is `make verify-full`, and render verdicts stay operator acts (§2.1). The class's caps, concurrency and base are measured, by r12's twice-clean rule.
+- **A mirror of DuckTyper's repositories, synced by the permanent manager.** If they are private, each needs a read-only deploy key made the way `opP` `keys` made the first two (r26 §2.1). That would be a new `keys` run and a new `-mirror-url`, posted for the elders' read.
+- **DuckTyper's measured baseline and target time** (§2.1), from ZEO-RT's design SOW.
+
+**Not yet read by POMAR:** R-40 itself (`RULING-NNN-ci-answers-in-minutes-R40-2026-09-26.md`). It is not in the records repository or on #728. R-40 §4 and §4.2 say how CI moves to Pomar and **what "Pomar's CI class passes" means,** which is POMAR's to meet. POMAR asks for R-40's text on #728, and assumes nothing about §4 until it has it.
