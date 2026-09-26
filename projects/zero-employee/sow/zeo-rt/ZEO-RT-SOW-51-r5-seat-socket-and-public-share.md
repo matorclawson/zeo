@@ -164,3 +164,15 @@ This finding sets expectations for build-order step 3. No ruling is asked.
   - the pinned source passes both checks;
   - the requirement rejects a wrong certificate root, `/bin/ls`, and the unsigned build.
 - **The undo** moves the program to `/Users/Shared/zeo-libexec-archive/`. Nothing is deleted.
+
+## Update, 02:30Z: step 2a stands on matormini; step 2b posted
+
+- **The operator's readback** (`step2a-readback-operator.txt`, #729 comment 5842360574) says `STEP 2A OK`.
+- **ZEO-RT's live read** (`step2a-zeort-live-read.txt`, 02:26:33Z) confirms it:
+  - `/private/var/zeo-operator` is `zeo-runtime:zeo-gateway 750`;
+  - `/private/var/zeo-seat` is `zeo-runtime:zeo-seats 750`, and empty;
+  - `zeo-seats` is GID 452, with `rodbot` its only member;
+  - `rodbot` can open the seat folder, and is refused on the operator folder.
+- **A defect of ZEO-RT's, in the readback text only.** `folders empty:` lists both folders at once, so `ls` prints their names and the line always reads NO. The real check, `check()`, tests each folder alone and passed. The step text is kept as it ran. Later steps list one folder at a time.
+- **A finding for 2c-ii.** A `rodbot` process started days before `zeo-seats` existed could still open the seat folder. So macOS resolves group membership when access is checked, and the seats don't need restarting to reach `seat.sock`. 2c-ii's readback confirms this on the socket itself.
+- **Step 2b is posted to the operator** (#729 comment 5842367451). The same read is its fresh probe: the program folder is empty, the chain is root's, and the source still hashes to `1b00af45…`.
