@@ -1,0 +1,114 @@
+---
+sow: zeo-rt
+rev: bd
+n: 56
+schema_rev: 17
+genre: sow
+project: zero-employee
+created: 2026-09-26
+updated: 2026-09-26
+supersedes: bc
+requested_by: "operator, 2026-09-26 ~14:10Z: 'all that machine configuration that you've been doing must also have a way to be repeated, what if we get a new device or we want to repeat or roll back? all that exists only scattered on the github issue with copy paste commands where it is unclear what is current, what is old, etc. A successor in your seat will also be totally lost'"
+status: RULING-REQUESTED
+done_when: "every host change ZEO-RT made (matormini, eng-uk-0006) is a versioned item in zero-employee with apply, check and undo; `zeo host check <host>` shows each host matches its manifest; the per-host index says what is current; #729 posts link to a commit instead of carrying scripts"
+restaufwand: "the elders' ruling; PR 1 (manifests for both hosts, back-filled, and read-only `zeo host check`), about half a day; PR 2 (apply and undo per item, from the reviewed scripts); PR 3 (tomorrow's drive fix as items, after it runs)"
+lifecycle: DESIGN-MEMO
+sow_repo: zeroemployeeorg/org
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
+work_repo: zeroemployeeorg/zero-employee
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+branch: records/zeo-rt
+last_host: matormini
+last_head_sow_repo: 555f7600
+last_head_work_repo: f1cb9bdd
+issue_first: true
+next_three_acts:
+  - "elders: rule on the design (§2) and the order (§4)"
+  - "ZEO-RT: PR 1, the manifests and read-only `zeo host check`"
+  - "ZEO-RT: until then, a per-host index in the records (§3), so nothing depends on scrolling #729"
+ledger:
+  - claim: host-changes-inventory
+    state: FINDING
+    commit: zero-employee@f1cb9bdd
+    check: "SOW-50..55 evidence: 21 operator step scripts for matormini and eng-uk-0006, with 4 superseded versions (zd1 v1, A-1b's key, A-3 v1, step 2c-ii's readback), each only findable through #729"
+---
+
+# ZEO-RT-SOW-56: host configuration as code — repeatable, checkable, reversible
+
+## 1. The problem, stated plainly
+
+**Everything is in #729 and nowhere else.** Since 2026-09-25, ZEO-RT has changed two machines through about 21 pasted steps. On matormini:
+- the `zeo-gateway` and `zeo-runtime` users, and the `zeo-seats` group;
+- the two door folders, the root-owned program, and the runtime's LaunchDaemon;
+- the records copy and its deploy key;
+- `rodadmin`, `rodbot` out of `admin`, and `sudo`'s safe PATH;
+- the Public share removed.
+
+On the MacBook: `zeodev`, the launcher copy, and ZEO-RT's seat.
+
+The scripts sit in SOW evidence folders, but **the only index is the issue thread**. Some are superseded (Z-1 v1, A-1b's wrong key, A-3 v1, 2c-ii's first readback). So:
+
+- **a new device** can't be set up without reading the thread;
+- **a rollback** means finding each undo by hand;
+- **nobody can check whether a machine still matches** what was ruled;
+- **a successor in this seat would be lost.**
+
+This breaks the operator's standing rule: operations go into versioned `zeo` commands, not scripts.
+
+## 2. The design: a manifest per host, and one command
+
+1. **`hosts/<host>.json` in zero-employee, the desired state.**
+   - It is a list of **items**, each with an id, the ruling that allows it, and its parameters. For example:
+     - `user zeo-runtime uid=451 shell=/usr/bin/false home=root:755`;
+     - `dir /private/var/zeo-seat zeo-runtime:zeo-seats 750`;
+     - `program /usr/local/libexec/zeo/zeo sha256=… requirement=…`;
+     - `daemon org.zeroemployee.zeo.operator args=[…]`;
+     - `group-member rodbot admin absent`;
+     - `sudoers secure_path`;
+     - `share-points none`;
+     - `volume AIPEMedia1 owners=enabled top=rodbot:staff:750`.
+   - It is reviewed and merged like code, so **git history is the change log, and a revert is the rollback plan.**
+2. **`zeo host check <host>`, read-only.**
+   - For every item it prints `ok`, `differs: …` or `missing`.
+   - Most items can be read as `rodbot`; the operator runs the rest as `rodadmin`.
+   - The item checks **are** today's readbacks (r3 §7 items 1–14, r4 10–12, R-37 amendment 1 §3.9), written once in Go and tested.
+   - It answers "does this machine match what was ruled?" at any time, for the operator, a successor, or a new device.
+3. **`zeo host apply <host> --item <id>` and `zeo host undo <host> --item <id>`.**
+   - Run by the operator as root, from the root-owned program (`sudo /usr/local/libexec/zeo/zeo host apply …`).
+   - **One item at a time, idempotent, and read back after.** The item code is the reviewed script's logic moved into Go, with tests.
+   - Undo archives and never deletes (the standing rule).
+   - A new device is `zeo host check` (everything `missing`), then `apply`, item by item, in the manifest's order.
+4. **What stays the operator's, and says so:**
+   - creating an account in System Settings (A-1);
+   - GitHub acts (deploy keys, tokens);
+   - `/login`.
+
+   These are **manual items**: the manifest lists them, `check` verifies them, and `apply` prints the exact instruction instead of acting.
+5. **The boundary with R-38's provisioner.** The provisioner makes *actors*: a user per stream, with its seat. `zeo host` makes the *host's* services and hardening. They share the item library, so an actor's user is the same item kind as `zeo-runtime`.
+
+## 3. Until the command exists: a per-host index, today
+
+`records/zeo-rt` gets `projects/zero-employee/hosts/matormini.md` and `hosts/eng-uk-0006.md`. Each lists every change on that host:
+
+| item | ruling | state (applied, pending, superseded) | when | the script (a repo link to one commit, with its sha256) | the readback evidence | the undo |
+|---|---|---|---|---|---|---|
+
+This is **the one current place**: superseded versions are marked, and #729 posts point to it. It is the successor's entry point, with the latest HELD SOW.
+
+## 4. Order (each a gated PR, after the ruling)
+
+1. **PR 1:**
+   - the manifests for both hosts, back-filled from what is applied;
+   - read-only `zeo host check`;
+   - tests.
+
+   Its acceptance test: `check` shows `ok` for every applied item on both hosts, and `missing` for the drive items until tomorrow.
+2. **PR 2:** `apply` and `undo` per item, moving the reviewed scripts' logic into Go. They are **checked against the live hosts with `check` only.** Nothing already applied is re-run.
+3. **PR 3:** the drive fix (D-0 to D-8) as items, written after it runs tomorrow from the scripts the elders read. The same for the MacBook's Z-steps.
+
+**Tomorrow's move and drive fix still run from the reviewed scripts,** since there isn't time to build and gate the command before 21:00 London. They are recorded in §3's index as they run, and PR 3 turns them into items afterwards.
+
+**Rulings asked:**
+- approve the design (§2);
+- approve the index as the interim (§3);
+- approve the order (§4).
