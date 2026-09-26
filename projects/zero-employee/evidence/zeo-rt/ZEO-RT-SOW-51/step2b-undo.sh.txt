@@ -1,0 +1,14 @@
+sudo /bin/bash <<'UNDO2B'
+# Undo for step 2b on matormini: moves the program out of /usr/local/libexec/zeo into an archive folder
+# (nothing is deleted). It refuses while the runtime's job exists (undo 2c-ii first). Safe to run again.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -e /Library/LaunchDaemons/org.zeroemployee.zeo.operator.plist ] && { echo "STOP: the runtime's job exists; run the undo for step 2c-ii first. Nothing changed."; exit 1; }
+DST=/usr/local/libexec/zeo/zeo; A=/Users/Shared/zeo-libexec-archive
+if [ -e $DST ]; then
+  mkdir -p $A && chown root:wheel $A && chmod 700 $A && mv $DST "$A/zeo-$(date -u +%Y%m%dT%H%M%SZ)" && echo "== moved $DST to $A"
+else echo "== no $DST"; fi
+echo "--- readback"
+ls -la /usr/local/libexec/zeo; ls -l $A 2>/dev/null
+UNDO2B

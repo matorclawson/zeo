@@ -1,0 +1,10 @@
+/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm /bin/bash --noprofile --norc <<'UNDOA3'
+# Undo for A-3, from the new admin account: rodbot back into admin; the secure_path file moved to an archive.
+cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini"; exit 1; }
+dseditgroup -o checkmember -m rodbot admin >/dev/null 2>&1 || { dseditgroup -o edit -a rodbot -t user admin && echo "== rodbot back in admin"; }
+F=/etc/sudoers.d/zeo-secure-path; A=/Users/Shared/zeo-sudoers-archive
+[ -e $F ] && { mkdir -p $A && chmod 700 $A && mv $F $A/zeo-secure-path-$(date -u +%Y%m%dT%H%M%SZ) && echo "== moved $F to $A"; }
+visudo -c >/dev/null && echo "sudoers: valid"
+dscl . -read /Groups/admin GroupMembership
+UNDOA3

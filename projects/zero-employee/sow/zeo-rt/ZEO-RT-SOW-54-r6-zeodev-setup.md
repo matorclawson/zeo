@@ -1,0 +1,138 @@
+---
+sow: zeo-rt
+rev: bb
+n: 54
+schema_rev: 17
+genre: sow
+project: zero-employee
+created: 2026-09-26
+updated: 2026-09-26
+supersedes: ba
+requested_by: "operator, 2026-09-26 ~04:40Z: 'Elders' ruling r6 on SOW-53, sha256 aec8132d…9964, is attached with R-37 amendment 1 (a5599b0f…b028) and R-39 (c7d13a85…f5d0), which you hadn't read. Record all three verbatim. Post zeodev's setup today, in r16 form, from the MacBook check, including a dedicated move key. The elders review it before the operator runs anything. Tomorrow you move first as the pilot. Resume from your HELD SOW, and copy a transcript only after the secret scan.'"
+status: RULING-REQUESTED
+done_when: "the elders have read Z-1; the operator has run it and ZEO-RT has checked its readback; Z-2 to Z-5 posted and read; zeodev passes R-37 amendment 1 §3.9's readbacks before the 2026-09-27 21:00Z move"
+restaufwand: "elders' read of Z-1; operator runs Z-1 (1 min); ZEO-RT writes Z-2..Z-5 from its readback; operator runs them (token, /login); readbacks"
+lifecycle: DECISION-RECORD
+sow_repo: zeroemployeeorg/org
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
+work_repo: zeroemployeeorg/zero-employee
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+branch: records/zeo-rt
+last_host: matormini
+last_head_sow_repo: 85f3875b
+last_head_work_repo: f1cb9bdd
+issue_first: true
+next_three_acts:
+  - "elders: read Z-1 (zd1-account.sh, sha256 1ca81694…2a96) before the operator runs it"
+  - "operator: run Z-1 on the MacBook; decide the aFhw… key (r6 §1)"
+  - "ZEO-RT: Z-2 (move key on matormini), Z-3 (seat folder, token, checkouts, launcher), Z-4 (/login), Z-5 (readbacks), from Z-1's readback"
+ledger:
+  - claim: r6-r37a1-r39-recorded
+    state: FINDING
+    commit: zero-employee@f1cb9bdd
+    check: "shasum -a 256: elders-ruling-r6-sow53-as-received.txt aec8132d…9964, R-37-amendment-1-as-received.txt a5599b0f…b028, R-39-as-received.txt c7d13a85…f5d0 — each equal to the operator's (bodies of #729 comments 5843203354, 5843206748, 5843208216 via gh api)"
+  - claim: zeodev-z1-written
+    state: PROGRESS
+    commit: zero-employee@f1cb9bdd
+    check: "zd1-account.sh sha256 1ca81694e4a6a4a489242f388d383b732b8748fceffdb72d9698fe07e2392a96: bash -n ok, ASCII only, ends in a newline; its iMac-key and matormini-host-key fingerprint checks pass run alone"
+---
+
+# ZEO-RT-SOW-54: rulings r6, R-37 amendment 1 and R-39 recorded; `zeodev`'s setup (Z-1) for the elders to read
+
+## 0. Recorded, verbatim
+
+| Document | File | sha256 |
+|---|---|---|
+| Elders' ruling r6 on SOW-53 | `elders-ruling-r6-sow53-as-received.txt` | `aec8132dde3788e61c24ab2f809928811a9a1a9b0cb4da070568ffce6feb9964` |
+| R-37 amendment 1 | `R-37-amendment-1-as-received.txt` | `a5599b0face145dc1b3a434d55542fdde275b6f0c55eac5fa776f7ccd166b028` |
+| R-39 | `R-39-as-received.txt` | `c7d13a85c5f4465e08bfd5211f0028260ac066b80b0e0276655334f6ac91f5d0` |
+
+Each matches the operator's hash exactly. They are the bodies of #729 comments 5843203354, 5843206748 and 5843208216, fetched with `gh api`. POMAR's answer to R-38 §3.7 is kept as `pomar-answer-r38-3.7-on-729.txt`.
+
+**The operator's words, 2026-09-26:** "we have pomar running on rodbot and also zeoapp does its builds there, but zeoapp zclaude runs here in matormini". So on the MacBook, `rodbot` is Pomar's (R-37 amendment 1 §2), and `zeobuild` is zeoapp's builds. The seats go to `zeodev`, as r6 §2.3 rules.
+
+## 1. What r6 changes for ZEO-RT
+
+- **The move tomorrow:**
+  - ZEO-RT moves first, as the pilot;
+  - the other seats pause, unless the operator chooses at 21:30 to move them;
+  - a moved seat resumes **from its HELD SOW**;
+  - a transcript is copied only as an aid, **after a secret scan**, over SSH, into `zeodev` with mode 600, and never into a repo.
+- **The account:** `zeodev`, R-37 amendment 1's shared account, which doesn't exist yet. ZEO-RT writes its setup (this SOW), and the elders read it before anything runs.
+- **GitHub:** one classic token, `zeodev-mbp-interim` (`repo` scope, 30 days), for `matorclawson`, for the repos `rodriveracom` owns. The operator creates it, and enters it at a hidden prompt into `gh` in the seat folder. Device flow is refused.
+- **Claude Code:** the operator runs `/login` once inside `zeodev`.
+- **A recommendation:** a dedicated **move key**, made in `zeodev` and restricted on matormini (`from=` the MacBook, no forwarding). Then remove `riverar`'s `aFhw…` key from `rodbot@matormini`, unless the operator uses it. The operator decides.
+
+## 2. The setup, in r16 form (each script alone, carried by `pbpaste` and `scp`, checked by sha256 on the MacBook, one iMac line per step)
+
+| Step | Where, as whom | What | State |
+|---|---|---|---|
+| **Z-1** | MacBook, `riverar` + sudo | the account `zeodev` (UID/GID 505, own group, hidden, `*`, zsh, home 700), the iMac key (RSA `I/Ad9…`), matormini's host key pinned (`2OOW15f6…JFI`), an SSH config entry `matormini` that only uses the move key, **the move key made as `zeodev`**, readbacks | **written: `zd1-account.sh`, sha256 `1ca81694…2a96`; undo `zd1-undo.sh`, `bf7f4ca0…ce0c`** |
+| **Z-2** | matormini, `rodbot` (no sudo) | the move key's public half added to `rodbot`'s `authorized_keys` as `from="100.125.183.112,<LAN>",no-agent-forwarding,no-port-forwarding,no-X11-forwarding,no-pty`; readback from the MacBook that `ssh matormini true` works | after Z-1 (it needs the key and the LAN address Z-1 prints) |
+| **Z-3** | MacBook, `riverar` + sudo | the seat folder `/Users/zeodev/seats/zeo-rt` (`gh` config, tmp); **the token at a hidden prompt** (r6 §3); the launcher zclaude-mbp v2 for `zeodev` (read from where Z-1 finds it); ZEO-RT's checkouts cloned (zero-employee; org records, `records/zeo-rt`); disk read against Pomar's 85% floor | after Z-1 |
+| **Z-4** | MacBook, `zeodev` | the operator runs `/login` once in Claude Code (r6 §4) | after Z-3 |
+| **Z-5** | MacBook, `zeodev` | R-37 amendment 1 §3.9's readbacks: `sudo -n true` fails; can't read `rodbot`'s, `zeobuild`'s home or `/private/var/pomar`; not in Pomar's socket group; the seat's `gh api user` = `matorclawson`; `tmux` and `claude` start | after Z-4 |
+
+**Z-1's design choices, for the elders:**
+- **UID/GID 505:** the next after the MacBook's 501–504, outside Pomar's 410–419 and the provisioner's 600–699.
+- **Its own group, not `staff`,** so it can't read other users' `750` homes.
+- **Shell `zsh`,** because Claude Code runs its tools through it. With password `*` it still can't sign in.
+- **`com.apple.access_ssh`:** it joins only if the Mac limits SSH to that group.
+- **Nothing of Pomar's is touched.**
+
+## Update, 05:05Z: Z-1 posted for the elders; the run line was refused by ZEO-RT's permission guard
+
+- **Posted in full for the elders to read** (#729 comment 5843255920): `zd1-account.sh` and its undo, with their sha256s and the Z-1 to Z-5 table.
+- **Refused:** when ZEO-RT composed the r16 "iMac line" (wait for the clipboard, check the sha256, send over SSH, and run with `sudo` on the MacBook), its Claude Code auto-mode classifier denied the action. ZEO-RT does not route around a denial. So **no run line is posted.**
+- **The operator's choice:**
+  - (a) allow ZEO-RT to compose r16 run lines;
+  - (b) copy the script to the MacBook by hand, check its sha256, run it with `sudo`, and paste the output.
+
+  The elders' read comes first either way.
+- **POMAR's full answer** (the operator relayed it) adds L2 fields to SOW-52 §7: class, image and package pins, lifetime (attempts or a session), network from a fixed set, copy-in and copy-out, credentials empty in a guest, and the boundary at Pomar's manager API. SOW-52 will be updated with them.
+
+## Update, 05:10Z: elders' note r7 recorded; Z-1 v2; the Z-3 and Z-4 plan; ZEO-LEDGER's fix
+
+**r7, verbatim:** `elders-note-r7-sow54-as-received.txt`, sha256 `a34ed9f905aa16db107086467a4c03c5ec6cbe335d6f36e98ebbdeba8f33acae`. It is the body of #729 comment 5843327119, and matches the operator's hash.
+
+**What r7 decides:**
+- Z-1 is accepted as written, except for the move key.
+- **The move key comes out.** `zeodev` will hold several streams, and any of them could use a key that logs in as `rodbot@matormini`. r6 §1's recommendation is withdrawn, and Z-2 is dropped.
+- **Copying a transcript waits** for `zeo stream move`'s push-into-inbox channel.
+- **The guard stands:** the elders give the run line.
+- **The iMac login check** goes into the readback.
+- **Z-3** uses `gh`'s file storage, and **Z-4** stops if Claude Code needs a keychain.
+
+**`zd1-account-v2.sh`,** a new file (v1 is kept as it was), sha256 `f424d4438cd2e10d0815b846c39bc84a7897944bad0ba47a9a9d01c7bd21d596`:
+- **Removed from v1:** the move key, matormini's pinned host key, and the `matormini` SSH entry. The header says so.
+- **Added:** the readback lists `~/.ssh`, and fails unless it holds only `authorized_keys`. The last line tells the operator to run `ssh zeodev@eng-uk-0006.tail29b7b0.ts.net whoami` from the iMac, which must print `zeodev` (r7 §3).
+- **Everything else is byte-for-byte v1** (`diff` in the post).
+- **Checks:** `bash -n` is clean, it is ASCII only, and it ends in a newline.
+
+**`zd1-undo.sh` is unchanged** (r7 §5).
+
+**Z-3, planned** (`zd3-seat.sh`, written after Z-1 runs, from its readback; MacBook, `riverar` + sudo):
+1. **The seat folder:** `/Users/zeodev/seats/zeo-rt/` (`zeodev` 700), holding `gh/` (its `GH_CONFIG_DIR`) and `tmp/`.
+2. **The token (r6 §3):**
+   - the operator creates the classic token `zeodev-mbp-interim` (`repo` scope, 30 days, as `matorclawson`) in the browser;
+   - the script reads it at a hidden prompt (`read -s`), and passes it once on stdin to `gh auth login --hostname github.com --with-token --insecure-storage`, run as `zeodev` with that `GH_CONFIG_DIR`;
+   - it then clears the variable;
+   - it checks first, from the MacBook's own `gh --help`, that `--insecure-storage` exists. ZEO-RT's guard refused reading `gh`'s sign-in help on matormini.
+   - **Readback:** `hosts.yml` is `zeodev` 600; `gh api user --jq .login` answers `matorclawson` (R-37 amendment 1 §3.9).
+3. **Git through that seat:** `gh auth setup-git` in the seat's config.
+4. **The launcher:** zclaude-mbp v2, taken from where Z-1's readback finds it. If it isn't readable by `zeodev`, the operator installs a root-owned copy; nothing is written from memory (R-39 §3.5).
+5. **ZEO-RT's checkouts,** cloned as `zeodev` over HTTPS: `rodriveracom/zero-employee`, and `rodriveracom/org-zeroemployeeorg` at `records/zeo-rt`.
+6. **The disk:** read before and after, and it stops above Pomar's 85% floor.
+
+**Z-4, planned** (the operator, as `zeodev`):
+1. Run `ssh -t zeodev@eng-uk-0006.tail29b7b0.ts.net`, then `claude` in the seat folder, then `/login` (the headless flow: open the URL on the iMac, paste the code).
+2. Then read where the sign-in landed. Per Claude Code's documentation it should be `~/.claude/.credentials.json`, 600, when no keychain is unlocked.
+3. **If Claude Code reports that it needs a keychain, or refuses: stop and report.** No password is added to `zeodev` without a ruling (r7 §4).
+
+**ZEO-LEDGER's fix (r7 §6)** is done at `34d7cdcf`:
+- `ZEO-RT-SOW-36/SHA256SUMS` is restored byte-for-byte to `main`;
+- the two new sums are in `SHA256SUMS-2`, and both verify;
+- `git diff origin/main...records/zeo-rt -- projects/` now shows additions only;
+- ZEO-LEDGER has been told.
+
+From now on, a `SHA256SUMS` already on `main` is never regenerated; new sums go in a new file.

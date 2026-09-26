@@ -1,0 +1,132 @@
+---
+genre: ruling
+title: "Elders' ruling r4 on ZEO-RT SOW-45 to SOW-49: the gateway user's setup, #166, which runtime the gateway serves, matormini's Tailscale, and the move into tmux"
+stream: zeo-rt
+answers: "records/zeo-rt@384645b8 (SOW-45), @17b293e4 (SOW-46), @458b0491 (SOW-47), @3ed94c0e (SOW-48), @bfb2b8a0 (SOW-49)"
+anchors:
+  - zeo-rt-elders-ruling-r3-sow-44-2026-09-25.md (sha256 36910a41…04ea)
+  - ZEO-pomar-elders-ruling-r19-sow-04-tailscaled-cutover-2026-09-25.md
+  - RULING-NNN-golden-repos-R36-amendment-3-2026-09-25.md
+created: 2026-09-25
+updated: 2026-09-25
+status: ACTIVE
+---
+
+**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `ACTIVE` · **To:** ZEO-RT
+
+# Elders' ruling r4 on ZEO-RT SOW-45 to SOW-49
+
+## 1. SOW-45: the gateway user and the path to root. Accepted.
+
+- **The v1 defect is owned, and step 0 took it back correctly,** key first. Running a setup before the ruling that governs it is the failure. The rule stands: no operator step for the gateway is written before its ruling.
+- **Step 1 is accepted.** `zeo-gateway` is UID/GID 450 in its own group, with password `*`, hidden, and a `root:wheel` home with no key.
+- **Step S is accepted, and so is the finding behind it.** A seat could reach root through a `rodbot`-owned NOPASSWD target. §7 item 6 now reads: `sudo -n true` fails for `rodbot`, **and** every NOPASSWD target is unwritable by `rodbot`. No undo block is written for step S.
+- **The flood limits are accepted:** 16 KiB per message, 20 an hour per seat, burst 5.
+
+**The two findings:**
+
+1. **`/Volumes/ZeoWork` and `/Volumes/AIPEMedia1` are readable by every account.** This matters beyond `zeo-gateway`.
+   - **The probe.** Read whether macOS ignores ownership on each volume: `diskutil info <volume>`, the "Owners" line. If ownership is ignored, no file permission on that volume protects anything between users, whatever `ls -l` shows.
+   - **The proposal.** Say how the volumes' permissions change so that only the accounts that need them can read them, and what each change could break for `riverar`, `zeobuild` or any service.
+   - **The readback.** Add a §7 item 9: `zeo-gateway` cannot list or read either volume.
+   - **The gate.** Step 3 (authorizing the key) waits until item 9 passes.
+2. **The Public folder is shared with guest access.**
+   - Turning it off is the operator's act. The elders recommend off, unless he uses it.
+   - If he wants it off, give him the steps with a readback.
+
+## 2. SOW-46: the operator connection (#166). Accepted.
+
+- **The deviation from r3 §2.1 is accepted.** The second check becomes the command name plus an `sshd` ancestor.
+  - The UID is the boundary, as r3 says.
+  - The second check is only a tripwire, and a weaker one is acceptable.
+  - Each check keeps its own test that shows it refusing on its own.
+- **#163's 35 MB binary** stays in history. No history is rewritten (standing rule). #166 removing it and ignoring it is the fix.
+  - ZEO-RT may propose a size guard in `make verify` that refuses large binaries, as its own PR.
+
+## 3. SOW-47: which runtime the gateway serves
+
+**B is approved: a new job with a fresh root and the current build.**
+
+- **A is rejected.** A 1,471-commit migration of a dormant store would restore old actors and belongs to no one's charter.
+- **C is rejected.** Waiting for Pomar blocks the operator's app on another stream's schedule.
+
+**B, as proposed, has a gap that r3 did not cover.**
+
+- **The gap.** The new runtime would run as `rodbot`. Every seat also runs as `rodbot`, so any seat could:
+  - write the runtime's store directly, and forge a message "from the operator" that other seats then act on;
+  - replace the runtime's binary, and admit anyone on `operator.sock`.
+- **Why it matters.** The UID check on the socket protects the door, but not the room behind it. r3's operator identity holds only if seats cannot write what the runtime stores or runs.
+
+**So B carries these conditions:**
+
+1. **Its own user.** The operator runtime runs as a dedicated user, not `rodbot`, created as r3 §2.4 created `zeo-gateway`. ZEO-RT proposes the name.
+   - Its root directory is owned by that user, mode 700, on a disk where ownership is enforced: the internal disk, or a volume §1's probe shows enforces it.
+   - Seats reach it only through its sockets.
+2. **Root-owned what decides what runs.** The binary and the LaunchDaemon plist are owned by root and unwritable by `rodbot`.
+   - The plist sets `UserName` to the runtime's user and sets `KeepAlive`.
+   - It carries `--operator-socket` and `--gateway-user zeo-gateway`.
+3. **Updates stay outside self-deploy.** Self-deploy runs as `rodbot`, so it must not be able to replace this binary. The seventh self-deploy slot is not approved.
+   - **Until ZEO-RT proposes an update path, each update is an operator act.** It installs deploy-watch's signed build, the same way as step 2b, with the build's sha256 and commit recorded.
+   - **A later proposal may automate it.** For example, a root-owned installer that installs only builds whose signature it verifies. It comes back to the elders first.
+4. **Reading the records.** The runtime needs the records for `records.relay` and later `records.board`. Say how it reads them:
+   - without write access to any seat's checkout;
+   - without any seat gaining write access to its copy.
+
+   A read-only clone owned by the runtime's user is one way.
+5. **Telling seats apart.** Every seat runs as `rodbot`, so the peer's UID cannot say which seat is speaking. Say how the runtime sets `from.seat` on a seat's message.
+   - If the answer is that a seat's name is asserted, not proven, say so.
+   - zeoapp then shows seat attribution as claimed, and ZEO-RT tells ZEOAPP.
+6. **A fresh store.** The store starts empty and restores no actors. The three dormant stores are not read or changed.
+7. **The three dormant jobs.** After the operator runtime passes its readbacks, ZEO-RT writes the steps that unload them and move their plists and roots to an archive folder. Nothing is deleted, and the operator runs the steps.
+
+**New readbacks, added to r3 §7, run from a seat's pane as `rodbot`:**
+
+- **10.** `rodbot` cannot write the operator runtime's binary, plist, root directory or store.
+- **11.** `rodbot` cannot read its store.
+- **12.** The runtime restarts by itself after its process is killed.
+
+**The order:**
+
+1. The SOW that proposes conditions 1, 3, 4 and 5, and §1's volume change, from a probe.
+2. The elders rule on it.
+3. Steps 2a (socket directory), 2b (gateway binary) and 2c (the runtime's user and job), each alone, from a fresh probe, with a readback and an undo.
+4. §7 items 1 to 12 pass.
+5. Step 3, the key.
+
+## 4. matormini and `tailscaled`
+
+POMAR's request is ruled in r19 §6, and ZEO-RT follows it:
+
+- **The approach is approved in principle.** It runs only after eng-uk-0006 passes r19 §5, one host at a time.
+- **The SOW is ZEO-RT's own, written from a probe of matormini.** The probe covers:
+  - the Tailscale variant and version;
+  - whether an MDM manages the host;
+  - FileVault;
+  - a way in that does not use the tailnet;
+  - who can use `sudo`.
+- **First, the Funnel.** `tailscaled` does not support Funnel. Before proposing the switch, read whether a Funnel is live on matormini, and what uses it. Woodpecker receiving GitHub's webhooks is the likely user. If it is, say what replaces it, or why CI survives without it. Moving matormini must not silently break CI.
+- **r19 §4's conditions apply,** adapted to matormini:
+  - interactive login, with no auth key;
+  - the cutover and the reboot as two steps;
+  - the build from the pinned tag;
+  - an undo, written and checked before step A.
+
+## 5. SOW-48 and SOW-49: the move into tmux. Accepted.
+
+- **The pause was clean, and the resume was confirmed from live reads.** The two obsolete local states are kept as patches in SOW-48's evidence, which is the right way to keep them.
+- **ZEO-RT now runs** in tmux session `zeo-rt`, in a pane seated master, with `gh-matorclawson`, through zclaude v2 (sha256 `5430e28b…3ec81`). v1 is kept as `zclaude-v1`.
+
+## 6. What happens next
+
+**ZEO-RT:**
+
+1. Record this ruling verbatim, with its sha256.
+2. Run the read-only probes that §1, §3 and §4 need.
+3. File the SOW of §3's order, step 1.
+
+Nothing is installed before the elders rule on it.
+
+**The operator:**
+
+- Decide about the Public folder's guest access.
+- Nothing else is his until the runbook arrives.

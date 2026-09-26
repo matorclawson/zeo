@@ -1,0 +1,62 @@
+ rodbot@Mac-mini  ~  /usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm /bin/bash --noprofile --norc <<'R15'                                                                                ✔  5341  03:55:11
+# Readbacks r3 §7 items 1-5, as zeo-gateway and as zeo-runtime (r3 §7, r5 §8.4). Reads only; changes nothing
+# except one temporary file it removes. Root starts with a fixed system PATH and no shell files, and only
+# system programs run as the service users (never a program rodbot can write, such as Homebrew's gh or git).
+[ "$(/usr/sbin/scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini; run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)   PATH=$PATH"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+cd /
+KH=$(mktemp /private/tmp/zeo-rb-kh.XXXXXX); chmod 644 $KH
+echo 'github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl' > $KH
+PRIV=rodriveracom/zero-employee
+fails=0
+say() { printf '%-58s %s\n' "$1" "$2"; }
+expect_fail() { if "$@" >/dev/null 2>&1; then echo "SUCCEEDS (FAIL)"; fails=$((fails+1)); else echo "fails (PASS)"; fi; }
+for U in zeo-gateway zeo-runtime; do
+  H=$(dscl . -read /Users/$U NFSHomeDirectory | awk '{print $2}')
+  as() { /usr/bin/sudo -u $U -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=$H GIT_TERMINAL_PROMPT=0 "$@"; }
+  echo "=== as $U (home $H)"
+  say "1. GitHub API as this user (api.github.com/user):" "$(c=$(as /usr/bin/curl -s -o /dev/null -w '%{http_code}' https://api.github.com/user); [ "$c" = 401 ] && echo "HTTP $c, not signed in (PASS)" || { echo "HTTP $c (FAIL)"; fails=$((fails+1)); })"
+  gh=""; for f in $H/.config/gh/hosts.yml $H/.netrc $H/.git-credentials; do [ -e $f ] && gh="$gh $f"; done
+  say "2. GitHub CLI or git credentials stored:" "$([ -z "$gh" ] && echo 'none (PASS)' || { echo "FOUND:$gh (FAIL)"; fails=$((fails+1)); })"
+  say "3a. git ls-remote $PRIV over HTTPS:" "$(expect_fail as /usr/bin/git ls-remote https://github.com/$PRIV.git)"
+  say "3b. git ls-remote $PRIV over SSH (own keys):" "$(expect_fail as /usr/bin/git -c core.sshCommand="/usr/bin/ssh -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$KH" ls-remote git@github.com:$PRIV.git)"
+  if [ $U = zeo-runtime ]; then
+    K=$H/.ssh/records_deploy_ed25519
+    say "3c. the records key against $PRIV (scoped to one repo):" "$(expect_fail as /usr/bin/git -c core.sshCommand="/usr/bin/ssh -i $K -o IdentitiesOnly=yes -o BatchMode=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$KH" ls-remote git@github.com:$PRIV.git)"
+  fi
+  say "5a. read rodbot's ~/.ssh:" "$(expect_fail as /bin/ls /Users/rodbot/.ssh)"
+  say "5b. read rodbot's ~/.config:" "$(expect_fail as /bin/ls /Users/rodbot/.config)"
+  say "(r5 items 9/13, before §5's drive steps) list AIPEMedia1:" "$(as /bin/ls /Volumes/AIPEMedia1 >/dev/null 2>&1 && echo 'CAN LIST (expected until the drive steps)' || echo 'cannot list')"
+done
+echo "=== 4. the operator door, as zeo-gateway (before step 3: reachable, and the tripwire holds)"
+p='{"api_version":1,"request_id":"r3-4","method":"operator.request","params":{}}'; n=${#p}
+r=$( { printf "\\x$(printf %02x $((n>>24&255)))\\x$(printf %02x $((n>>16&255)))\\x$(printf %02x $((n>>8&255)))\\x$(printf %02x $((n&255)))"; printf '%s' "$p"; sleep 1; } | /usr/bin/sudo -u zeo-gateway /usr/bin/nc -U /private/var/zeo-operator/operator.sock 2>&1 | tail -c +5)
+say "4. framed request from nc (not the gateway program, no sshd):" "$(echo "$r" | grep -q 'operator.peer_refused' && echo 'framed refusal operator.peer_refused (PASS)' || { echo "UNEXPECTED: $r"; fails=$((fails+1)); })"
+echo "   (item 4 in full, the gateway serving the app, is read back after step 3)"
+rm -f $KH
+[ $fails = 0 ] && echo "READBACK R3 1-5 OK" || echo "READBACK R3 1-5 NOT OK: $fails failed"
+R15
+Password:
+host: Mac-mini   PATH=/usr/bin:/bin:/usr/sbin:/sbin
+=== as zeo-gateway (home /Users/zeo-gateway)
+1. GitHub API as this user (api.github.com/user):          HTTP 401, not signed in (PASS)
+2. GitHub CLI or git credentials stored:                   none (PASS)
+3a. git ls-remote rodriveracom/zero-employee over HTTPS:   fails (PASS)
+3b. git ls-remote rodriveracom/zero-employee over SSH (own keys): fails (PASS)
+5a. read rodbot's ~/.ssh:                                  fails (PASS)
+5b. read rodbot's ~/.config:                               fails (PASS)
+(r5 items 9/13, before §5's drive steps) list AIPEMedia1: CAN LIST (expected until the drive steps)
+=== as zeo-runtime (home /Users/zeo-runtime)
+1. GitHub API as this user (api.github.com/user):          HTTP 401, not signed in (PASS)
+2. GitHub CLI or git credentials stored:                   none (PASS)
+3a. git ls-remote rodriveracom/zero-employee over HTTPS:   fails (PASS)
+3b. git ls-remote rodriveracom/zero-employee over SSH (own keys): fails (PASS)
+3c. the records key against rodriveracom/zero-employee (scoped to one repo): fails (PASS)
+5a. read rodbot's ~/.ssh:                                  fails (PASS)
+5b. read rodbot's ~/.config:                               fails (PASS)
+(r5 items 9/13, before §5's drive steps) list AIPEMedia1: CAN LIST (expected until the drive steps)
+=== 4. the operator door, as zeo-gateway (before step 3: reachable, and the tripwire holds)
+4. framed request from nc (not the gateway program, no sshd): framed refusal operator.peer_refused (PASS)
+   (item 4 in full, the gateway serving the app, is read back after step 3)
+READBACK R3 1-5 OK

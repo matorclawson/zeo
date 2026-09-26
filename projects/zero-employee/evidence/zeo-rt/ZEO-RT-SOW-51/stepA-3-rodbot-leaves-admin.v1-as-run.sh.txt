@@ -1,0 +1,37 @@
+/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm SUDO_ME="$(/usr/bin/id -un)" /bin/bash --noprofile --norc <<'A3'
+# Step A-3, run from the NEW operator admin account (ssh <it>@mac-mini), never from rodbot.
+# 1. sudo gets a fixed safe PATH for everyone (/etc/sudoers.d/zeo-secure-path), checked by visudo first.
+# 2. rodbot leaves the admin group, so the seats' account can no longer sudo (colima's six %staff rules stay).
+# Keep a second session to the new account open while it runs. Safe to run again.
+cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)   run by: $SUDO_ME"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -n "$SUDO_ME" ] && [ "$SUDO_ME" != rodbot ] && [ "$SUDO_ME" != root ] || { echo "STOP: run this from the new admin account, not $SUDO_ME."; exit 1; }
+dseditgroup -o checkmember -m "$SUDO_ME" admin >/dev/null 2>&1 || { echo "STOP: $SUDO_ME is not in admin; nothing changed."; exit 1; }
+F=/etc/sudoers.d/zeo-secure-path
+WANT='Defaults secure_path="/usr/bin:/bin:/usr/sbin:/sbin"'
+if [ -e $F ]; then
+  [ "$(cat $F)" = "$WANT" ] || { echo "STOP: $F exists and differs; nothing changed. Tell ZEO-RT."; exit 1; }
+  echo "== $F already in place"
+else
+  T=$(mktemp /etc/sudoers.d/.zeo-secure-path.XXXXXX) && printf '%s\n' "$WANT" > $T && chown root:wheel $T && chmod 440 $T &&
+  visudo -cf $T >/dev/null && visudo -c >/dev/null && mv $T $F && visudo -c >/dev/null && echo "== installed $F (visudo checked)" ||
+    { rm -f "$T"; echo "STOP: visudo refused the file; nothing changed."; exit 1; }
+fi
+if dseditgroup -o checkmember -m rodbot admin >/dev/null 2>&1; then
+  dseditgroup -o edit -d rodbot -t user admin && echo "== removed rodbot from admin"
+else echo "== rodbot is already not in admin"; fi
+echo "--- readback (paste this back to ZEO-RT)"
+echo "admin group: $(dscl . -read /Groups/admin GroupMembership | sed 's/GroupMembership: //')"
+echo "rodbot in admin: $(dseditgroup -o checkmember -m rodbot admin >/dev/null 2>&1 && echo YES || echo no)"
+echo "$SUDO_ME in admin: $(dseditgroup -o checkmember -m $SUDO_ME admin >/dev/null 2>&1 && echo yes || echo NO)"
+echo "sudo rules for rodbot now:"; sudo -l -U rodbot 2>&1 | sed -n '/may run the following/,$p'
+echo "secure_path in effect: $(sudo -l -U rodbot 2>&1 | grep -o 'secure_path=[^,]*' | head -1)"
+bad=0
+dseditgroup -o checkmember -m rodbot admin >/dev/null 2>&1 && bad=1
+sudo -l -U rodbot 2>&1 | grep -q '(ALL) ALL' && bad=1
+dseditgroup -o checkmember -m $SUDO_ME admin >/dev/null 2>&1 || bad=1
+[ "$(cat $F)" = "$WANT" ] || bad=1
+[ $bad = 0 ] && echo "STEP A-3 OK" || echo "STEP A-3 NOT OK"
+A3

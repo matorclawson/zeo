@@ -1,0 +1,15 @@
+sudo /bin/bash <<'UNDO2CII'
+# Undo for step 2c-ii on matormini: stops the operator runtime and moves its job file, data folder and
+# logs to an archive folder (nothing is deleted). Safe to run again.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+L=org.zeroemployee.zeo.operator; P=/Library/LaunchDaemons/$L.plist; H=/Users/zeo-runtime
+A=/Users/Shared/zeo-operator-runtime-archive/$(date -u +%Y%m%dT%H%M%SZ)
+launchctl print system/$L >/dev/null 2>&1 && launchctl bootout system/$L && echo "== stopped $L" || echo "== $L not running"
+mkdir -p $A && chown root:wheel $(dirname $A) $A && chmod 700 $(dirname $A) $A
+for f in $P $H/runtime $H/logs; do [ -e $f ] && mv $f $A/ && echo "== moved $f to $A" || echo "== no $f"; done
+echo "--- readback"
+launchctl print system/$L >/dev/null 2>&1 && echo "job: STILL LOADED" || echo "job: gone"
+ls -la $H; ls -l /private/var/zeo-operator /private/var/zeo-seat 2>&1; ls $A
+UNDO2CII

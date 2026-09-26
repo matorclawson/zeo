@@ -1,0 +1,19 @@
+#!/bin/bash
+# R-36j item 9, read-only: fetch each public golden repo's workflow files and
+# its default token setting. Output: wf/<owner>__<repo>/<file>, state.tsv.
+D=/Volumes/ZeoWork/tmp/zeo-rt/item9
+: > "$D/state.tsv"
+grep 'fork=false archived=false' "$D/public-all.txt" | while read -r repo def _; do
+  dir="$D/wf/${repo/\//__}"
+  names=$(gh api "repos/$repo/contents/.github/workflows?ref=$def" --jq '.[] | select(.type=="file") | select(.name|test("\\.ya?ml$")) | .name' 2>/dev/null) || names=""
+  perm=$(gh api "repos/$repo/actions/permissions/workflow" --jq '"\(.default_workflow_permissions)"' 2>/dev/null) || perm="unreadable"
+  count=0
+  for f in $names; do
+    mkdir -p "$dir"
+    if gh api "repos/$repo/contents/.github/workflows/$f?ref=$def" --jq .content 2>/dev/null | base64 -d > "$dir/$f" 2>/dev/null; then
+      count=$((count+1))
+    fi
+  done
+  printf '%s\t%s\t%s\n' "$repo" "$count" "$perm" >> "$D/state.tsv"
+done
+echo "done: $(wc -l < "$D/state.tsv") repos"

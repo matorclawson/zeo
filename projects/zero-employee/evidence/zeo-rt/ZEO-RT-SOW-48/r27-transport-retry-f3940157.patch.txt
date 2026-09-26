@@ -1,0 +1,260 @@
+From f3940157a511ff70f0fdda630cef09f8450f9537 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Wed, 23 Sep 2026 04:23:23 +0100
+Subject: [PATCH] Retry one transient discovery failure before holding (R-27a)
+
+At 02:35Z one GitHub request that got no response held the controller
+and stopped zero-employee CI until an operator restarted it. A first
+transport failure or discovery deadline is now a strike: the loop keeps
+serving and the next cycle retries. Only a second consecutive failure
+holds.
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+---
+ .release/ci-transient-retry-r27.md         | 11 +++
+ cmd/zeo/ci_server.go                       |  7 +-
+ internal/delivery/server_lifecycle.go      | 86 +++++++++++++++++++---
+ internal/delivery/server_transient_test.go | 66 +++++++++++++++++
+ 4 files changed, 155 insertions(+), 15 deletions(-)
+ create mode 100644 .release/ci-transient-retry-r27.md
+ create mode 100644 internal/delivery/server_transient_test.go
+
+diff --git a/.release/ci-transient-retry-r27.md b/.release/ci-transient-retry-r27.md
+new file mode 100644
+index 00000000..d4173d4a
+--- /dev/null
++++ b/.release/ci-transient-retry-r27.md
+@@ -0,0 +1,11 @@
++kind: patch
++
++A controller cycle whose discovery fails transiently no longer stops CI at
++once (R-27a). Transient means the provider did not answer
++(`github_app.provider_unavailable`, `ci.server_unavailable`,
++`app_auth.installation_token_transport_failed`) or the discovery deadline
++expired. The first such failure is recorded as a strike under
++`server-ci/strikes/`, and `ci server serve` keeps serving so the next cycle
++tries again. A clean cycle clears the strike. A second consecutive failure
++holds as before, and `ci server retry` clears both. Refusals from a provider
++that answered still hold immediately.
+diff --git a/cmd/zeo/ci_server.go b/cmd/zeo/ci_server.go
+index b55f8e73..5fbe1f69 100644
+--- a/cmd/zeo/ci_server.go
++++ b/cmd/zeo/ci_server.go
+@@ -66,11 +66,12 @@ func serverCICommand(args []string) error {
+ 		if ctx.Err() != nil {
+ 			return nil
+ 		}
+-		step, transient := delivery.ServerDeadlineStep(err)
++		step, transient := delivery.ServerTransient(err)
+ 		switch {
+ 		case err != nil && transient && args[0] == "serve":
+-			// R-27a: an expired deadline blocks this cycle only; serving goes on.
+-			if err := writeBufferedJSON(map[string]string{"state": "BLOCKED", "reason": err.Error(), "deadline_step": step, "policy_id": *id}); err != nil {
++			// R-27a: a first transient failure blocks this cycle only; the
++			// next cycle tries again, and serving goes on.
++			if err := writeBufferedJSON(map[string]string{"state": "BLOCKED", "reason": err.Error(), "deadline_step": step, "retry": "next_cycle", "policy_id": *id}); err != nil {
+ 				return err
+ 			}
+ 		case err != nil && args[0] == "serve":
+diff --git a/internal/delivery/server_lifecycle.go b/internal/delivery/server_lifecycle.go
+index 9a543db8..6c564839 100644
+--- a/internal/delivery/server_lifecycle.go
++++ b/internal/delivery/server_lifecycle.go
+@@ -8,6 +8,7 @@ import (
+ 	"path/filepath"
+ 	"sort"
+ 	"strconv"
++	"strings"
+ 	"time"
+ 
+ 	"github.com/zeroemployeeorg/zero-employee/internal/cibounds"
+@@ -73,8 +74,7 @@ type serverDeadlineError struct {
+ func (e *serverDeadlineError) Error() string { return "ci.server_deadline_exceeded" }
+ 
+ // ServerDeadlineStep reports whether err is an expired R-27a deadline and, if
+-// so, which step it bounded. Such errors are transient: a serving loop keeps
+-// going and the next cycle tries again.
++// so, which step it bounded.
+ func ServerDeadlineStep(err error) (string, bool) {
+ 	var deadline *serverDeadlineError
+ 	if errors.As(err, &deadline) {
+@@ -83,6 +83,44 @@ func ServerDeadlineStep(err error) (string, bool) {
+ 	return "", false
+ }
+ 
++// serverTransportCodes are the refusals that mean no response arrived at all,
++// as opposed to a provider that answered and refused.
++var serverTransportCodes = map[string]bool{
++	diagProviderUnavailable:                        true,
++	"ci.server_unavailable":                        true,
++	"app_auth.installation_token_transport_failed": true,
++}
++
++func serverTransientFailure(err error) bool {
++	if _, ok := ServerDeadlineStep(err); ok {
++		return true
++	}
++	for _, line := range strings.Split(err.Error(), "\n") {
++		if serverTransportCodes[line] {
++			return true
++		}
++	}
++	return false
++}
++
++// serverTransientError is a first transient failure: recorded as a strike,
++// never a hold, so a serving loop keeps going and the next cycle retries.
++type serverTransientError struct{ err error }
++
++func (e *serverTransientError) Error() string { return e.err.Error() }
++func (e *serverTransientError) Unwrap() error { return e.err }
++
++// ServerTransient reports whether a serving loop should keep going after err
++// because the next cycle retries it, and the step when a deadline expired.
++func ServerTransient(err error) (string, bool) {
++	var transient *serverTransientError
++	if !errors.As(err, &transient) {
++		return "", false
++	}
++	step, _ := ServerDeadlineStep(err)
++	return step, true
++}
++
+ func (p ServerLifecyclePolicy) validate() error {
+ 	if p.MaxRequests < 1 || p.MaxRequests > 10000 || p.MaxSourceBytes > cibounds.MaxSourceBytes || p.MaxStoredSourceBytes < p.MaxSourceBytes || p.MaxStoredSourceBytes > 4<<30 {
+ 		return errors.New("ci.server_lifecycle_storage_bounds_invalid")
+@@ -212,13 +250,36 @@ func TickServerLifecycle(ctx context.Context, root, id string) (ServerLifecycleR
+ 		return ServerLifecycleReport{}, err
+ 	}
+ 	report, err := tickServerLifecycle(ctx, root, id)
+-	// An expired discovery deadline is transient: the next cycle tries again.
+-	// Holding it would turn one slow provider read into a wait for an operator.
+-	var deadline *serverDeadlineError
+-	if errors.As(err, &deadline) {
+-		return report, err
++	return settleServerLifecycleTick(ctx, root, id, report, err)
++}
++
++// settleServerLifecycleTick decides what a finished tick leaves behind: a
++// success clears any strike, a first transient failure records a strike, and
++// anything else (including a second consecutive transient failure) holds.
++func settleServerLifecycleTick(ctx context.Context, root, id string, report ServerLifecycleReport, err error) (ServerLifecycleReport, error) {
++	hold := filepath.Join(root, "server-ci", "held", id+".json")
++	strike := filepath.Join(root, "server-ci", "strikes", id+".json")
++	if err == nil {
++		if removeErr := os.Remove(strike); removeErr != nil && !os.IsNotExist(removeErr) {
++			return report, removeErr
++		}
++		return report, nil
++	}
++	// R-27a: an expired discovery deadline or a provider that did not answer
++	// at all is transient. The next cycle tries again once; only a second
++	// consecutive failure holds. One network blip must not stop CI until an
++	// operator retries it (2026-09-23 02:35Z, github_app.provider_unavailable).
++	if ctx.Err() == nil && serverTransientFailure(err) {
++		if _, statErr := os.Stat(strike); os.IsNotExist(statErr) {
++			if persistErr := queueJSON(strike, serverLifecycleHold{State: "RETRYING", Reason: err.Error()}, false); persistErr != nil {
++				return report, errors.Join(err, persistErr)
++			}
++			return report, &serverTransientError{err: err}
++		} else if statErr != nil {
++			return report, errors.Join(err, statErr)
++		}
+ 	}
+-	if err != nil && ctx.Err() == nil {
++	if ctx.Err() == nil {
+ 		held := serverLifecycleHold{State: "BLOCKED", Reason: err.Error()}
+ 		var changed *serverSourceChangedError
+ 		if errors.As(err, &changed) && changed.observation.valid() {
+@@ -243,11 +304,12 @@ func RetryServerLifecycle(root, id string) error {
+ 	if _, _, err := serverLifecycleAuthorities(root, p); err != nil {
+ 		return err
+ 	}
+-	err := os.Remove(filepath.Join(root, "server-ci", "held", id+".json"))
+-	if os.IsNotExist(err) {
+-		return nil
++	for _, dir := range []string{"held", "strikes"} {
++		if err := os.Remove(filepath.Join(root, "server-ci", dir, id+".json")); err != nil && !os.IsNotExist(err) {
++			return err
++		}
+ 	}
+-	return err
++	return nil
+ }
+ 
+ func ServerLifecycleIDs(root string) ([]string, error) {
+diff --git a/internal/delivery/server_transient_test.go b/internal/delivery/server_transient_test.go
+new file mode 100644
+index 00000000..892a2854
+--- /dev/null
++++ b/internal/delivery/server_transient_test.go
+@@ -0,0 +1,66 @@
++package delivery
++
++import (
++	"context"
++	"errors"
++	"os"
++	"path/filepath"
++	"testing"
++)
++
++// R-27a: one provider that did not answer, or one expired discovery deadline,
++// costs a cycle, not the controller. Only a second consecutive failure holds.
++func TestServerTransientFailureRetriesOnceBeforeHolding(t *testing.T) {
++	root := t.TempDir()
++	if err := os.Chmod(root, 0700); err != nil {
++		t.Fatal(err)
++	}
++	const id = "policy-fixture"
++	held := filepath.Join(root, "server-ci", "held", id+".json")
++	strike := filepath.Join(root, "server-ci", "strikes", id+".json")
++	exists := func(path string) bool { _, err := os.Stat(path); return err == nil }
++	settle := func(err error) error {
++		t.Helper()
++		_, got := settleServerLifecycleTick(context.Background(), root, id, ServerLifecycleReport{}, err)
++		return got
++	}
++	for _, first := range []error{
++		errors.New(diagProviderUnavailable),
++		errors.New("ci.server_unavailable"),
++		errors.Join(errors.New("app_auth.installation_token_transport_failed"), errors.New("detail")),
++		&serverDeadlineError{step: "discover", seconds: 120},
++	} {
++		got := settle(first)
++		if _, transient := ServerTransient(got); !transient || exists(held) || !exists(strike) {
++			t.Fatalf("%v: first failure held or not retried: transient=%v held=%v strike=%v", first, got, exists(held), exists(strike))
++		}
++		// A clean cycle clears the strike, so the next blip is again a first one.
++		if got := settle(nil); got != nil || exists(strike) || exists(held) {
++			t.Fatalf("success did not clear the strike: %v", got)
++		}
++	}
++	// Two consecutive transport failures are an outage: hold, as R-21b rules.
++	settle(errors.New(diagProviderUnavailable))
++	got := settle(errors.New(diagProviderUnavailable))
++	if _, transient := ServerTransient(got); transient || !exists(held) {
++		t.Fatalf("second consecutive failure did not hold: %v held=%v", got, exists(held))
++	}
++	if err := os.Remove(held); err != nil {
++		t.Fatal(err)
++	}
++	if err := os.Remove(strike); err != nil {
++		t.Fatal(err)
++	}
++	// A provider that answered and refused is not transient: hold at once.
++	got = settle(errors.New(diagProviderRefused))
++	if _, transient := ServerTransient(got); transient || !exists(held) || exists(strike) {
++		t.Fatalf("refusal treated as transient: %v held=%v strike=%v", got, exists(held), exists(strike))
++	}
++	// A canceled context never records anything.
++	os.Remove(held)
++	ctx, cancel := context.WithCancel(context.Background())
++	cancel()
++	if _, got := settleServerLifecycleTick(ctx, root, id, ServerLifecycleReport{}, errors.New(diagProviderUnavailable)); got == nil || exists(held) || exists(strike) {
++		t.Fatalf("shutdown recorded state: %v", got)
++	}
++}
+-- 
+2.55.0
+

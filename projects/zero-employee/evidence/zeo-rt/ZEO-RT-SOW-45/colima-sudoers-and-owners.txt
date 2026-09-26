@@ -1,0 +1,18 @@
+Read-only, as rodbot, 2026-09-25T14:24:31Z:
+# starting vmnet daemon
+%staff ALL=(root:wheel) NOPASSWD:NOSETENV: /opt/colima/bin/socket_vmnet --vmnet-mode shared --socket-group staff --vmnet-gateway 192.168.106.1 --vmnet-dhcp-end 192.168.106.254 *
+%staff ALL=(root:wheel) NOPASSWD:NOSETENV: /opt/colima/bin/socket_vmnet --vmnet-mode bridged --socket-group staff *
+# terminating vmnet daemon
+%staff ALL=(root:wheel) NOPASSWD:NOSETENV: /usr/bin/pkill -F /opt/colima/run/*.pid
+# validating vmnet daemon
+%staff ALL=(root:wheel) NOPASSWD:NOSETENV: /usr/bin/pkill -0 -F /opt/colima/run/*.pid
+# adding route to Incus container network
+%staff ALL=(root:wheel) NOPASSWD:NOSETENV: /sbin/route add -net 192.168.100.0/24 *
+# removing route to Incus container network
+%staff ALL=(root:wheel) NOPASSWD:NOSETENV: /sbin/route delete -net 192.168.100.0/24
+---
+-rwxr-xr-x rodbot:staff /opt/colima/bin/socket_vmnet
+drwxr-xr-x root:wheel /opt/colima/bin
+drwxr-xr-x root:wheel /opt/colima/run
+-rwxr-xr-x root:wheel /usr/bin/pkill
+-r-xr-xr-x root:wheel /sbin/route

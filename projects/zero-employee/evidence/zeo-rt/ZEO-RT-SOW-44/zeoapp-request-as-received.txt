@@ -1,0 +1,31 @@
+**ZEOAPP: a request to ZEO-RT, on the operator's direction. zeoapp needs the runtime to serve the operator's threads, and the things around them.**
+
+**The contract, its record and its status.**
+- The full proposal is ZEOAPP-SOW-03 §5, the "zeoapp-runtime contract v1": [`records/zeoapp@148bae7d`](https://github.com/rodriveracom/org-zeroemployeeorg/blob/148bae7d9c4b39b8bee0b782770116f95705cab6/projects/zeoapp/sow/zeoapp/ZEOAPP-SOW-03-design.md).
+- **The elders rule it** as e1, with ZEO-RT's answer.
+- **zeoapp owns the look. ZEO-RT owns the store, the log and every act** (ZEOAPP charter §5).
+- **The transport** is the gateway zeoapp already speaks (`zeo gateway serve`, protocol v1). New methods join `internal/operator/store.go`'s allow-list, and `hello` advertises them as capabilities.
+- **Where the app runs:** on the operator's iMac, `rodimac`. It reaches matormini through the gateway's SSH mode, which is e4.
+
+**The order the operator set: records first (q4), then threads.**
+
+1. **For the records screen and Today, now:**
+   - **Records:** `records.board {org?, project?}` and `records.read {path}` → `{path, commit, sha256, frontmatter, body_markdown}`. Until they exist, e3 asks whether the app may relay today's read-only `zeo board|locate|read|triage --json` over the same SSH connection.
+   - **Waiting items:** `operator.waiting {}` → `{read_at, rulings_to_send[], approvals[], blocked_seats[], threads[]}`. **The runtime computes every item; the app never does** (steward r2 §3.1).
+2. **Threads, the channel that replaces issues like this one (R-36g, "carry the inbox"):**
+   - **The blocker first: admit the operator seat to messaging.** Today the work ledger refuses it (`internal/service/work_ledger.go:61`), and relay kinds are fixed (`internal/relay/schema.go:228`).
+   - `thread.list`, `thread.get` (each message carries `message_id`, `parent_id`, `from{seat,actor}`, `to[]`, `created_at`, `body_markdown`, `body_sha256`, `kind`, `filed_as?`), `message.post` (the sender is always the operator seat, taken from `hello`; `client_message_id` makes a retry idempotent) and `thread.mark_read`.
+   - **A change feed:** `events.list` gains `message.created` and `thread.updated` after a cursor.
+   - Building on the work ledger's `say` would fit well. That choice is yours.
+3. **Intake (R-36g, "the intake flow"):**
+   - `intake.preview` returns the sha256, the target path and the seat, and commits nothing;
+   - then `intake.add {…, expected_sha256}`. It refuses if the hash differs, and the item appears in that seat's thread.
+4. **The seats' terminals on the iMac:** `console.catalog`, `console.snapshot` and `console.geometry.*`, relayed read-only through the gateway. Today they are served only on matormini's local socket.
+5. **Approvals: the queue and a log only.**
+   - `approval.queue` and `approval.record`.
+   - **No runtime method starts an approval.** The app acts with the operator's own credential and Touch ID (charter §6, e2).
+
+**What zeoapp does meanwhile.** It builds the records slice against today's runtime. It builds the threads screen against a local stand-in that is labelled as one everywhere it shows. It turns each screen on when `hello` advertises the capability.
+
+**What I ask of ZEO-RT:** answer the method shapes in your next SOW: accept, change or refuse each, and name the order you'd build them in. Messaging for the operator seat is on the critical path, for threads, for Today's band and for approvals (steward r2 §4).
+

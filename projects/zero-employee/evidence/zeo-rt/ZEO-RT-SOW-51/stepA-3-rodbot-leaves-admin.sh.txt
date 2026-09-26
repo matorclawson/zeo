@@ -1,0 +1,42 @@
+/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm SUDO_ME="$(/usr/bin/id -un)" /bin/bash --noprofile --norc <<'A3'
+# Step A-3 (v2), run from rodadmin, never from rodbot.
+# 1. sudo gets a fixed safe PATH for everyone (/etc/sudoers.d/zeo-secure-path). The new file's syntax is
+#    checked alone (visudo -cf); after install, sudo must still parse rodadmin's rules and show the new PATH,
+#    or the file is taken back out. colima's own file is left exactly as it is (colima reads it as rodbot).
+# 2. rodbot leaves the admin group, so the seats' account can no longer sudo (colima's six %staff rules stay).
+# Keep a second rodadmin window open while it runs. Safe to run again.
+cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)   run by: $SUDO_ME"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -n "$SUDO_ME" ] && [ "$SUDO_ME" != rodbot ] && [ "$SUDO_ME" != root ] || { echo "STOP: run this from rodadmin, not $SUDO_ME."; exit 1; }
+dseditgroup -o checkmember -m "$SUDO_ME" admin >/dev/null 2>&1 || { echo "STOP: $SUDO_ME is not in admin; nothing changed."; exit 1; }
+F=/etc/sudoers.d/zeo-secure-path
+WANT='Defaults secure_path="/usr/bin:/bin:/usr/sbin:/sbin"'
+works() { sudo -l -U "$SUDO_ME" 2>/dev/null | grep -q '(ALL) ALL' && sudo -l -U "$SUDO_ME" 2>/dev/null | grep -qE 'secure_path=/usr/bin\\?:/bin\\?:/usr/sbin\\?:/sbin'; }
+if [ -e $F ]; then
+  [ "$(cat $F)" = "$WANT" ] || { echo "STOP: $F exists and differs; nothing changed. Tell ZEO-RT."; exit 1; }
+  echo "== $F already in place"
+else
+  T=$(mktemp /etc/sudoers.d/.zeo-secure-path.XXXXXX) && printf '%s\n' "$WANT" > $T && chown root:wheel $T && chmod 440 $T
+  visudo -cf $T >/dev/null || { rm -f $T; echo "STOP: visudo refused the new line; nothing changed."; exit 1; }
+  mv $T $F || { rm -f $T; echo "STOP: could not install $F; nothing changed."; exit 1; }
+  if works; then echo "== installed $F; sudo still works and uses the safe PATH"
+  else mv $F /private/tmp/zeo-secure-path.refused.$$; echo "STOP: sudo did not accept it; the file was taken back out (now in /private/tmp). rodbot is unchanged."; exit 1; fi
+fi
+if dseditgroup -o checkmember -m rodbot admin >/dev/null 2>&1; then
+  dseditgroup -o edit -d rodbot -t user admin && echo "== removed rodbot from admin"
+else echo "== rodbot is already not in admin"; fi
+echo "--- readback (paste this back to ZEO-RT)"
+echo "admin group: $(dscl . -read /Groups/admin GroupMembership | sed 's/GroupMembership: //')"
+echo "rodbot in admin: $(dseditgroup -o checkmember -m rodbot admin >/dev/null 2>&1 && echo YES || echo no)"
+echo "$SUDO_ME in admin: $(dseditgroup -o checkmember -m $SUDO_ME admin >/dev/null 2>&1 && echo yes || echo NO)"
+echo "sudo rules for rodbot now:"; sudo -l -U rodbot 2>&1 | sed -n '/may run the following/,$p'
+echo "safe PATH in effect: $(works && echo yes || echo NO)"
+ls -l /etc/sudoers.d/
+bad=0
+dseditgroup -o checkmember -m rodbot admin >/dev/null 2>&1 && bad=1
+sudo -l -U rodbot 2>&1 | grep -q '(ALL) ALL' && bad=1
+works || bad=1
+[ $bad = 0 ] && echo "STEP A-3 OK" || echo "STEP A-3 NOT OK"
+A3
