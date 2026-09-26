@@ -171,3 +171,35 @@ These come from the same records, until the target holds two weeks running. **Th
 
 - **Both are timing barriers** under `-race` on 2 CPUs.
 - **The red on `fc25431b` is recorded as flaky, not as a verdict on #180.** #180 moves to a new head (Update branch with `main`), whose own run is its verdict. No re-run of the same head is used to make it green.
+
+## Update, 22:15Z: step 1 (use the VM's 4 CPUs), for the elders' read. Nothing done yet.
+
+**The operator (22:00Z):** "it is unacceptable that a pr merge takes 30 minutes". Tonight's 30 minutes was #182's merge starting `main`'s run (222), then #180 (223) and #181 (224), one after another, on one agent.
+
+**The PR:** branch `principal/ci-use-four-cpus-20260926` (`065be68d`). `.woodpecker/runtime-go-v1.yml` line 37 goes from `GOMAXPROCS=2 GOFLAGS=-p=2` to `GOMAXPROCS=4 GOFLAGS=-p=4`. The file's new sha256 is `7e3bd6523c12f0e61f1a74ac348f774e2e4d2aa9e09e9017a2f3c898a8814e0e`.
+
+**Why it comes with a re-install.** The controller pins the file by sha256 in its template plan `org-runtime-server-20260920-v1` (`c8a8f459…`), which policy `org-runtime-production-20260920-v2` pins by digest (`c1335ebb…`).
+- ZEO-RT reproduced that digest with the runtime's own `Digest`, so its method is proven.
+- **New template plan** `org-runtime-server-20260926-v2`: only the ID and `configuration_sha256` change (`four-cpus-template-diff.txt`). Digest `d0702fdadaecefffbe4ee18b545a46955def2e3b42472eb007433424737a3afe`. The file itself stays on this host: the secrets scan flags its `credential_file` field, which is a path.
+- **New policy** `org-runtime-production-20260926-v3`: only its ID, `template_plan_id` and `template_digest` change (`four-cpus-policy-org-runtime-production-20260926-v3.json`, sha256 `7e40c0e5…c4db`).
+
+**Where the policy ID is named:**
+- the controller's plist (`--policy`);
+- `self-deploy-20260923/deploy.json`, `jobs.1.heartbeat` and `jobs.1.hold` (paths keyed by the ID);
+- `supervisor-20260923/supervisor.json`, `jobs.1.heartbeat`.
+
+**The step, as `rodbot`, only after the elders' read:**
+1. **When** no other zero-employee PR is waiting and `979d8752`'s rollout has finished: freeze deploy-watch (the R-31b FREEZE file).
+2. Install the template plan and the policy into the controller's runtime root, with the controller's own binary: `zeo ci local install --file`, then `zeo ci server install --file`.
+3. Archive the plist, `deploy.json` and `supervisor.json` beside themselves. Change the three names from `…-20260920-v2` to `…-20260926-v3`.
+4. `launchctl bootout`, then `bootstrap`, the controller job.
+5. **Readback:**
+   - the controller's cycle lines name `…-v3`, and its v3 heartbeat is fresh;
+   - the four-CPU PR's run passes on its head, and the run time is posted;
+   - the operator merges it, and `main`'s own run passes.
+6. Lift the freeze.
+
+**The trade:**
+- **For the step's window,** a PR still on the old pipeline file is refused (`ci.server_configuration_not_authorized`) until it's updated with `main`. That's why the step waits for a quiet moment.
+- **Undo:** put the archived three back, and bootout/bootstrap. Policy v2 stays installed.
+- **Risk:** four race-instrumented test binaries at once on the VM's 8 GiB. The PR's own run is the measurement.
