@@ -59,3 +59,9 @@ The metric ranks the pairs but doesn't decide them. **No alias is applied until 
 `content/definitions/characters/profrod/emoji-heads.yaml` (ducktyper PR) lists these heads as `candidate`. They plan and render, but don't publish until they're approved.
 
 **Qualification: UNKNOWN until the operator reviews.**
+
+## Amendment 26 J3: the pair sheet for display-size thresholds
+
+`legibility-pairs-22-33-44.png` shows the 12 nearest pairs side by side at 22, 33 and 44 px displayed head-box height, at 1:1.
+
+For each pair, the smallest size at which the two read as different sets that head's `aliasBelowPx`. The operator sets these; they stay `null` (no substitution) until then.
