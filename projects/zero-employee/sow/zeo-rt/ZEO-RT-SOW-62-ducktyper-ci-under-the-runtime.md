@@ -101,3 +101,28 @@ It also shares everything zero-employee's CI depends on: the same Funnel and web
 - the multi-policy PR, whose code may merge before D-8; installing it waits until after D-8;
 - the deploy-watch re-pin step when #179 deploys;
 - r12 §3 item 4's switch-on, as its own step.
+
+## Update, 21:55Z: DuckTyper's runner unblocked (the operator's request); how the deploy was stuck on it
+
+**The cause.**
+- At **19:22:52Z,** DuckTyper's worker (`worker.ducktyper`, plan `ducktyper-worker-20260919-v3`) had a Woodpecker call answer `ci.worker_provider_http_404`, at the moment the Funnel was switched off and on (ELDERS-FUNNEL-04).
+- The operation it cut left a prior execution unreconciled. The worker held on `ci.worker_prior_execution_requires_reconciliation` every 5 minutes, starting no runs. Five requests waited, and #225's run ended `timeout_before_tests:not_started`.
+
+**Why the documented clear failed at first.**
+- `zeo ci worker reconcile` refused with `ci.worker_transport_session_unresolved`.
+- The only transport session (`worker-custody/1c888ae3…/transport-sessions/0001.json`) belonged to the still-serving worker, PID 60860, since 02:09. A second process can't prove that session's processes are gone. That's by design.
+
+**How it stuck the deploy.**
+- Deploy-watch's rollout of `979d8752`, then `944f8bf3`, reached `worker.ducktyper` and waited for it to drain (`selfdeploy.waiting_on_drain: the worker is blocked`), every cycle.
+- So only `worker.org` and `controller.org` switched, and the drive-by deploy of #172 to #182 couldn't finish.
+
+**What ZEO-RT did** (runtime side, R-40a1 §2.2's carve-out; the worker's own clear action):
+1. froze deploy-watch at 21:53:19Z;
+2. `launchctl bootout` of `worker.ducktyper` (PID 60860 gone);
+3. `zeo ci worker reconcile --runtime-root …/worker-admission-runtime-v1 --plan ducktyper-worker-20260919-v3`: exit 0;
+4. `launchctl bootstrap` of the job: PID 4549, then claim, prepare, transport, check and **enable OK at 21:53:37Z**. The agent's system service in `wp-linux-canary` is `active`;
+5. lifted the freeze, archived as `freeze-archive/FREEZE-ducktyper-reconcile-20260926T215359Z`.
+
+**Nothing was deleted,** and no DuckTyper repository was touched.
+
+**The lesson for r13's Track B:** switching the Funnel off cut a running worker's API call. The workers reach Woodpecker through the public URL.
