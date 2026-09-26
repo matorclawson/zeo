@@ -93,3 +93,26 @@ ledger:
   - Pomar's CI job class.
 
   Each goes to the operator only after it has worked on a real PR.
+
+## Update, 19:55Z: notes r12 and r13; the Funnel line; the standing Funnel watch; RULING-437
+
+**Recorded:**
+- **note r12** (#729 5848925782): `elders-note-r12-as-received.txt`. Its only `access_token=` is the word with an ellipsis; no token value appears.
+- **note r13,** relayed in chat and not on the ticket: `elders-note-r13-as-relayed.txt`. It carries, verbatim, the elders' later direction: Track A closed, Track B after the drive fix, the Funnel line, and a standing watch.
+- **r12 §1:** the hook's token is never quoted. ZEO-RT calls it "the Woodpecker hook, ID 678996167".
+
+**The finals, revision 2** (`drivefix-final-2/`, diff `finals-2-vs-finals.diff`). **r13 §3: the Funnel line is kept, not dropped:**
+- **D-1** reads the Funnel from outside the tailnet before CI stops: public DNS (1.1.1.1, then 8.8.8.8), then `curl --resolve` to `/healthz` at every public relay. It records `up` or `down` in the root-only `/private/var/root/zeo-drivefix-funnel-before.txt`.
+- **D-7:** every relay must answer `204`, or the freeze stays. **Except** when D-1 recorded the Funnel already `down` before the fix: then it is printed as known and separate (r13 §3), and doesn't block CI's return.
+- **D-8:** the same read, with the same rule.
+- **The old tailnet-internal Funnel read is gone from every step.**
+- **Tested live from matormini under bash:** all three relays answer `204`.
+
+**The standing check:** branch `principal/ci-funnel-watch-20260926` (`1102fba0`), in the local gate.
+- **Every five minutes,** the CI controller resolves the policy URL's name through public DNS, and asks each relay over HTTPS, verifying the certificate for the real name.
+- **Two failed checks running raise the alarm,** once a day, through the controller's notifications.
+- **Tested** with a stubbed network, and against a local TLS server (a working relay, a closed port, a certificate for the wrong name). One live probe from matormini read all three relays `204`.
+
+**r12 §3, item 1 ("the server gate is the verdict") meets RULING-437.**
+- A plain `git push` of this branch was refused by the pre-push hook: "RULING-437: commit locally, then submit that exact SHA to the isolated worker … issue a signed receipt … zeo publish".
+- Item 1 can't take effect while RULING-437 requires the local receipt to publish. ZEO-RT keeps the local gate, and **asks the elders to amend RULING-437** alongside r12 §3. ZEO-RT has not worked around the hook.

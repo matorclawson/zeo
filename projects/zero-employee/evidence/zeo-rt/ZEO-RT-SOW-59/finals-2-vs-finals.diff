@@ -1,0 +1,122 @@
+--- final/stepD1-final-pause-ci.sh
++++ final-2/stepD1-final-pause-ci.sh
+@@ -32,6 +32,21 @@
+     function out() { if (c != "" && index(ex, " " u ":" c " ") == 0) print u " " c; c = ""; u = "" }
+     /^p/ { out() } /^c/ { c = substr($0, 2) } /^L/ { u = substr($0, 2) } END { out() }'
+ }
++# The Funnel, read from OUTSIDE the tailnet (elders' note r12 s.1, r13 s.3): resolve the name through public DNS and ask
++# /healthz at every public relay address with curl --resolve, which goes out through the internet as GitHub does.
++FHOST=mac-mini.tail29b7b0.ts.net; FPORT=8443
++FREC=/private/var/root/zeo-drivefix-funnel-before.txt
++funnel_check() {
++  ips=$(dig +short @1.1.1.1 "$FHOST" A 2>/dev/null | grep -E '^[0-9]+(\.[0-9]+){3}$')
++  [ -n "$ips" ] || ips=$(dig +short @8.8.8.8 "$FHOST" A 2>/dev/null | grep -E '^[0-9]+(\.[0-9]+){3}$')
++  fn=0; fbad=0
++  for ip in $ips; do
++    c=$(curl -s -m 10 -o /dev/null -w '%{http_code}' --resolve "$FHOST:$FPORT:$ip" "https://$FHOST:$FPORT/healthz")
++    echo "    relay $ip: $c"; fn=$((fn+1)); [ "$c" = 204 ] || fbad=1
++  done
++  [ "$fn" -gt 0 ] || echo "    no public address for $FHOST"
++  [ "$fn" -gt 0 ] && [ "$fbad" = 0 ]
++}
+ seats_pgrep() { pgrep -u rodbot -x claude | wc -l | tr -d ' '; }
+ seats_exe() { lsof -nP -u rodbot -a -d txt -Fpn 2>/dev/null | awk '/^p/{p=substr($0,2)} /^n\/Users\/rodbot\/\.local\/share\/claude\/versions\//{print p}' | sort -u | while read -r p; do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = claude ] && echo "$p"; done | wc -l | tr -d ' '; }
+ 
+@@ -61,6 +76,9 @@
+ esac
+ echo "   open-file gates exclude: $(excluded)"
+ 
++echo "== the Funnel before the fix, from outside the tailnet (recorded for D-7 and D-8):"
++if funnel_check; then fb=up; else fb=down; fi
++umask 077; echo "$fb $(date -u +%FT%TZ)" > "$FREC"; echo "   Funnel before the fix: $fb"
+ [ -e "$F" ] || { asR /usr/bin/touch "$F" && echo "== deploy-watch frozen ($F)"; }
+ [ -e "$F" ] || { echo "STOP: could not freeze deploy-watch; only the Spotlight step changed."; exit 1; }
+ umask 077; : > "$RECORD.new"
+--- final/stepD7-final-resume-ci.sh
++++ final-2/stepD7-final-resume-ci.sh
+@@ -21,7 +21,21 @@
+ F=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state/FREEZE
+ ARCH=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state/freeze-archive
+ LOCAL=http://127.0.0.1:48000/healthz
+-FUNNEL=https://mac-mini.tail29b7b0.ts.net:8443/healthz
++# The Funnel, read from OUTSIDE the tailnet (elders' note r12 s.1, r13 s.3): resolve the name through public DNS and ask
++# /healthz at every public relay address with curl --resolve, which goes out through the internet as GitHub does.
++FHOST=mac-mini.tail29b7b0.ts.net; FPORT=8443
++FREC=/private/var/root/zeo-drivefix-funnel-before.txt
++funnel_check() {
++  ips=$(dig +short @1.1.1.1 "$FHOST" A 2>/dev/null | grep -E '^[0-9]+(\.[0-9]+){3}$')
++  [ -n "$ips" ] || ips=$(dig +short @8.8.8.8 "$FHOST" A 2>/dev/null | grep -E '^[0-9]+(\.[0-9]+){3}$')
++  fn=0; fbad=0
++  for ip in $ips; do
++    c=$(curl -s -m 10 -o /dev/null -w '%{http_code}' --resolve "$FHOST:$FPORT:$ip" "https://$FHOST:$FPORT/healthz")
++    echo "    relay $ip: $c"; fn=$((fn+1)); [ "$c" = 204 ] || fbad=1
++  done
++  [ "$fn" -gt 0 ] || echo "    no public address for $FHOST"
++  [ "$fn" -gt 0 ] && [ "$fbad" = 0 ]
++}
+ asR() { ( cd /private/tmp && sudo -u rodbot -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME=/Users/rodbot "$@" ); }
+ state() { launchctl print "gui/501/$1" 2>/dev/null | awk -F' = ' '/^\tstate = /{print $2}'; }
+ code() { curl -s -m 8 -o /dev/null -w '%{http_code}' "$1"; }
+@@ -43,13 +57,17 @@
+ ok=yes
+ for l in $JOBS org.zeroemployee.zeo.ci.deploy.watch.20260923; do s=$(state "$l"); echo "  $l: ${s:-not loaded}"; [ "$s" = running ] || ok=no; done
+ for h in /Volumes/ZeoCI20260914/runtime-ci/colima /Volumes/ZeoOrg20260920/runtime-ci/colima; do asR env COLIMA_HOME="$h" colima list 2>&1 | tail -n +2 | awk '{print "  VM "$1": "$2}'; done
+-l=$(code "$LOCAL"); f=$(code "$FUNNEL")
+-echo "  Woodpecker healthz: local $l, through the Funnel $f (both 204 before the fix)"
+-[ "$l" = 204 ] && [ "$f" = 204 ] || ok=no
++l=$(code "$LOCAL"); echo "  Woodpecker healthz, local: $l"
++[ "$l" = 204 ] || ok=no
++echo "  the Funnel from outside the tailnet (every public relay must answer 204):"
++fb=$(awk '{print $1}' "$FREC" 2>/dev/null)
++if funnel_check; then echo "  Funnel: up"
++elif [ "$fb" = down ]; then echo "  Funnel: DOWN, as it already was before the fix (D-1 recorded: $(cat "$FREC")). Known and separate (r13 s.3): recorded, not blocking CI's return."
++else echo "  Funnel: DOWN, and it was ${fb:-not recorded} before the fix. It blocks: the freeze stays."; ok=no; fi
+ if [ $ok = yes ]; then
+   if [ -e "$F" ]; then asR /bin/mv "$F" "$ARCH/FREEZE-drivefix-$(date -u +%Y%m%dT%H%M%SZ)" && echo "== deploy-watch unfrozen, last (FREEZE archived in $ARCH)"; fi
+ else
+-  echo "== deploy-watch STAYS FROZEN: not every job runs, or Woodpecker did not answer 204 twice. Tell ZEO-RT."
++  echo "== deploy-watch STAYS FROZEN: not every job runs, Woodpecker did not answer locally, or the Funnel failed after working before the fix. Tell ZEO-RT."
+ fi
+ echo "  FREEZE: $([ -e "$F" ] && echo still-there || echo lifted)"
+ [ $ok = yes ] && [ ! -e "$F" ] && echo "STEP D-7 OK" || echo "STEP D-7 NOT OK"
+--- final/stepD8-final-readbacks.sh
++++ final-2/stepD8-final-readbacks.sh
+@@ -19,7 +19,21 @@
+ TOPS="/Volumes/AIPEMedia1 /Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920 /Volumes/ZeoWork"
+ JOBS="org.zeroemployee.zeo.ci.worker.org.20260920.v3 org.zeroemployee.zeo.ci.worker.ducktyper.20260919 org.zeroemployee.zeo.ci.server.orgrepo.20260923 org.zeroemployee.zeo.ci.server.ducktyper.20260919 org.zeroemployee.zeo.ci.controller.org.20260920 org.zeroemployee.zeo.ci.supervise.20260923 org.zeroemployee.zeo.ci.deploy.watch.20260923"
+ LOCAL=http://127.0.0.1:48000/healthz
+-FUNNEL=https://mac-mini.tail29b7b0.ts.net:8443/healthz
++# The Funnel, read from OUTSIDE the tailnet (elders' note r12 s.1, r13 s.3): resolve the name through public DNS and ask
++# /healthz at every public relay address with curl --resolve, which goes out through the internet as GitHub does.
++FHOST=mac-mini.tail29b7b0.ts.net; FPORT=8443
++FREC=/private/var/root/zeo-drivefix-funnel-before.txt
++funnel_check() {
++  ips=$(dig +short @1.1.1.1 "$FHOST" A 2>/dev/null | grep -E '^[0-9]+(\.[0-9]+){3}$')
++  [ -n "$ips" ] || ips=$(dig +short @8.8.8.8 "$FHOST" A 2>/dev/null | grep -E '^[0-9]+(\.[0-9]+){3}$')
++  fn=0; fbad=0
++  for ip in $ips; do
++    c=$(curl -s -m 10 -o /dev/null -w '%{http_code}' --resolve "$FHOST:$FPORT:$ip" "https://$FHOST:$FPORT/healthz")
++    echo "    relay $ip: $c"; fn=$((fn+1)); [ "$c" = 204 ] || fbad=1
++  done
++  [ "$fn" -gt 0 ] || echo "    no public address for $FHOST"
++  [ "$fn" -gt 0 ] && [ "$fbad" = 0 ]
++}
+ # Filled on 2026-09-27 from the build ZEO-RT makes of merged main before it moves; the step stops while unset.
+ HC_BIN=FILL
+ HC_SHA=FILL
+@@ -37,8 +51,13 @@
+   echo "  VM $inst: host agent $pid, parent $ppid ($(ps -o comm= -p "$ppid" 2>/dev/null))"
+ done
+ for l in $JOBS; do s=$(state "$l"); echo "  $l: ${s:-not loaded}"; [ "$s" = running ] || bad="$bad job"; done
+-l=$(code "$LOCAL"); f=$(code "$FUNNEL"); echo "  Woodpecker healthz: local $l, through the Funnel $f"
+-[ "$l" = 204 ] && [ "$f" = 204 ] || bad="$bad woodpecker"
++l=$(code "$LOCAL"); echo "  Woodpecker healthz, local: $l"
++[ "$l" = 204 ] || bad="$bad woodpecker"
++echo "  the Funnel from outside the tailnet (every public relay must answer 204):"
++fb=$(awk '{print $1}' "$FREC" 2>/dev/null)
++if funnel_check; then echo "  Funnel: up"
++elif [ "$fb" = down ]; then echo "  Funnel: DOWN, as it already was before the fix (D-1 recorded: $(cat "$FREC")). Known and separate (r13 s.3), not counted here."
++else echo "  Funnel: DOWN, and it was ${fb:-not recorded} before the fix."; bad="$bad funnel"; fi
+ 
+ echo "== 2. r5 items 9 and 13"
+ for u in zeo-gateway zeo-runtime; do for t in $TOPS; do

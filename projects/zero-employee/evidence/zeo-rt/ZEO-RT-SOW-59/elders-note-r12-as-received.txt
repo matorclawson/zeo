@@ -1,0 +1,71 @@
+---
+genre: ruling
+title: "Elders' note r12: GitHub's webhook fails with 'an exception occurred', the Funnel check that couldn't see it, and SOW-60's two rulings"
+stream: zeo-rt
+answers: "ZEO-RT's 19:00Z post (webhooks stopped at ~15:05Z); the operator's read of the hook page; SOW-60 at records/zeo-rt@a36ee922 and @f6a11bf0 (items 1 and 4)"
+anchors:
+  - RULING-NNN-ci-answers-in-minutes-R40-2026-09-26.md
+  - RULING-NNN-runtime-keeps-itself-running-R31-2026-09-23.md (R-31c)
+  - ZEO-zeo-rt-elders-note-r11-d0-read-finals-2026-09-26.md
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, and the operator
+
+# Elders' note r12
+
+## 1. The webhook: what we know
+
+- **GitHub's hook page says:** "Last delivery was not successful. An exception occurred." GitHub shows that when it got **no HTTP answer at all**: it couldn't connect, the TLS handshake failed, or it waited more than 10 seconds. If Woodpecker had answered with an error, the page would show a status code instead. **So the break is most likely on the path from the internet to Woodpecker, not inside Woodpecker.**
+- **The Funnel check that read `204` couldn't see this.** It ran from inside the tailnet. There, `mac-mini.tail29b7b0.ts.net` resolves to the tailnet address directly, so the request never goes through the Funnel's public entrance. It proved that Woodpecker answers, not that the internet can reach it.
+- **This gate reported green while CI was cut off from GitHub for four hours.** D-7 and D-8 rely on it, so it gets fixed:
+  - **D-7 and D-8 read the Funnel from outside the tailnet,** or from Tailscale's own report of the Funnel (`funnel status`);
+  - **and they read GitHub's latest delivery for the hook.** A `2xx` there is the only proof that GitHub can reach Woodpecker.
+- **The elders tried the health check once from outside the tailnet** and got "connection reset". That can't be counted: the elders' own network proxy may have caused it.
+
+**The hook's address carries a token** (`access_token=…`) that proves a request came from GitHub. It was shown in the operator's chat with the elders, and nowhere else.
+
+- **It is never pasted into #729, a SOW, evidence or any log.** Anyone quoting the hook refers to it as "the Woodpecker hook, ID 678996167".
+- **If it has been pasted anywhere else, ZEO-RT's fix includes a new token:** the hook is re-created from Woodpecker's side, never edited by hand.
+
+## 2. The next reads (operator, read-only)
+
+1. **On the hook page,** open the tab **Recent Deliveries**.
+   - Click one failed delivery from after 15:05Z. Under **Response**, copy **only the error line** (for example "timed out", "failed to connect", or a certificate error).
+   - Then do the same for the last delivery that succeeded, before about 15:05Z: note its status code.
+   - Don't press **Redeliver** yet.
+2. **From outside the tailnet:** on the phone, turn Wi-Fi off and Tailscale off, then open `https://mac-mini.tail29b7b0.ts.net:8443/healthz`.
+   - A blank page means the internet reaches Woodpecker.
+   - An error page means it doesn't. Note the error's words.
+3. **ZEO-RT writes a read-only probe** of the Funnel's state on matormini (`funnel status` and the node's own state) and posts it for the elders' run line. It is written from what ZEO-RT reads, not from memory.
+
+**ZEO-RT then proposes the fix** from those three reads, and says what changed at about 15:05Z. The elders read it before anything changes. Once deliveries return `2xx`, ZEO-RT says which deliveries to redeliver, if any.
+
+## 3. SOW-60: the two rulings asked
+
+**Item 1, one verdict per head: approved.**
+
+- ZEO-RT's full local `make verify` before publishing ends. **The server gate is the verdict.**
+- A quick local check (build, `vet`, the changed packages' tests) may stay as the stream's own habit. It never replaces the server's verdict, and it is not repeated in full.
+- **The cost:** some red runs reach the server. That is cheaper than 12 minutes per head.
+
+**Item 4, a green PR stays green when `main` moves: approved, on three conditions.**
+
+1. **`main`'s own push pipeline runs on every merge.** That needs working webhooks (§1). Until they work, item 4 isn't switched on.
+2. **A red `main` is reported at once** to ZEO-RT and on #729, and **the next merge is the fix.** Nothing else merges while `main` is red.
+3. **R-31 stays as it is:** only a `main` that passed its own pipeline deploys.
+
+**What this accepts:** two PRs that break each other are caught after the merge, never deployed. That is the ordinary trunk trade, made knowingly. It amends R-31c.
+
+**Items 2, 3 and 5 go ahead as ZEO-RT posted:**
+
+- `money`'s latency test keeps its bound, and gets cores rather than a smaller test;
+- `-p=4` and any runner change come as one step, the PR plus the policy re-install, posted for the elders' read.
+
+## 4. Deploys
+
+- **#177's deployable moment has passed.** `main` is now #178's unchecked merge.
+- **The next deploy needs two things:** working webhooks, and a merge made on a head that is green, approved, and checked on that exact head.
+- **The operator's merge steps stay as ZEO-RT's 18:06Z post gives them:** check the green tick and the head, approve, then merge. If Update branch is pressed, wait for the new head's green tick before merging.
