@@ -176,3 +176,23 @@ This finding sets expectations for build-order step 3. No ruling is asked.
 - **A defect of ZEO-RT's, in the readback text only.** `folders empty:` lists both folders at once, so `ls` prints their names and the line always reads NO. The real check, `check()`, tests each folder alone and passed. The step text is kept as it ran. Later steps list one folder at a time.
 - **A finding for 2c-ii.** A `rodbot` process started days before `zeo-seats` existed could still open the seat folder. So macOS resolves group membership when access is checked, and the seats don't need restarting to reach `seat.sock`. 2c-ii's readback confirms this on the socket itself.
 - **Step 2b is posted to the operator** (#729 comment 5842367451). The same read is its fresh probe: the program folder is empty, the chain is root's, and the source still hashes to `1b00af45…`.
+
+## Update, 02:32Z: step 2c-ii written and rehearsed, waiting for 2b's readback
+
+- **The rehearsal.** Run as `rodbot` in `/private/tmp`, from the pinned signed build, with the same flags as the job and `HOME=/var/empty`:
+  - the runtime starts, and logs "coordinator ready";
+  - it opens `operator.sock` and `seat.sock` at 0660, and its own `zeo.sock`;
+  - it makes a fresh store;
+  - on SIGTERM it shuts down cleanly and removes its sockets.
+- **The refusals, read live with framed requests over `nc -U`:**
+  - `seat.sock` refuses a peer that isn't the seat user: `seat.peer_refused`;
+  - `operator.sock` refuses a peer that isn't the gateway: `operator.peer_refused`;
+  - `zeo.sock` refuses `operator.request`: `operator.method_refused`.
+- **A second rehearsal** used the step's own shape: a pre-created 700 root with `tmp/`, a set `TMPDIR`, and umask 077. It behaved the same. Logs: `rehearsal-2c-ii-daemon.log` and `rehearsal-2c-ii-b-daemon.log`.
+- **The step** (`step2c-ii-runtime-job.sh.txt`):
+  - it checks that 2c-i, 2a and 2b still stand;
+  - it makes `/Users/zeo-runtime/runtime` (with `tmp/`) and `/Users/zeo-runtime/logs`, both `zeo-runtime` 700;
+  - it writes `/Library/LaunchDaemons/org.zeroemployee.zeo.operator.plist` (`root:wheel 644`) and bootstraps it;
+  - it reads back r4 items 10–12 as `rodbot`: whether `rodbot` can write the program, job file or store; whether it can read the store; and restart after SIGKILL;
+  - it also reads back that the seat door serves `console.catalog` to `rodbot` and refuses `operator.request`, and that `rodbot` can't enter the operator folder.
+- **The undo** stops the job and moves the job file, data and logs to `/Users/Shared/zeo-operator-runtime-archive/<stamp>/`. Nothing is deleted.
