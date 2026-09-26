@@ -161,3 +161,13 @@ These come from the same records, until the target holds two weeks running. **Th
 - **Why it isn't the change:** the change touches no Go code.
 - **What it shows:** it is one of the timing-sensitive seat tests (23 s here). Such tests cost a full re-run when they flake. They belong to §4.2's list: fix the waits, not the bound.
 - **The gate was re-run once** (plan `v2`).
+
+**Flaky tests, named under note r15 §3** (21:25Z). Each will be fixed, or quarantined with a visible marker and an end date, **by 2026-10-03**. Both are runtime code, so ZEO-RT's.
+
+| Test | Package | Seen | How it fails |
+|---|---|---|---|
+| `TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation` | `internal/service` | local gate on `63bcc551`, 20:03Z (Makefile-only change) | "completion did not converge within three bounded passes … context deadline exceeded" |
+| `TestConcurrentProcessesHaveOneSubmissionClaimAndCrashRecovery` | `internal/delivery` | server pipeline 217 on `fc25431b` (#180, Makefile-only change), 21:18Z | "both executors did not reach submission barrier" after 10 s |
+
+- **Both are timing barriers** under `-race` on 2 CPUs.
+- **The red on `fc25431b` is recorded as flaky, not as a verdict on #180.** #180 moves to a new head (Update branch with `main`), whose own run is its verdict. No re-run of the same head is used to make it green.
