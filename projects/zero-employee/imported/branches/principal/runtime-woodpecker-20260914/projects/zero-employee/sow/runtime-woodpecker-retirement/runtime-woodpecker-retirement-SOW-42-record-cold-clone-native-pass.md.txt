@@ -1,0 +1,42 @@
+---
+sow: runtime-woodpecker-retirement
+n: 42
+schema_rev: 17
+project: zero-employee
+status: FINDING
+lifecycle: RECON
+created: "2026-09-15"
+updated: "2026-09-15"
+genre: sow
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator migrations first and restore protected mergeability
+---
+
+**Created:** 2026-09-15 · **Last-updated:** 2026-09-15 · **Status:** FINDING
+
+Migrations first; inference remains parked. This continues SOW41 and records the completed native diagnostic and closure work. All three Runtime PRs have actual successful ci/zeo/runtime checks as recorded in SOW41. None is merged, and Runtime Actions retirement is not complete.
+
+## Actual native results
+
+On current PR124 head fc7674464271bf336b9e6a3a6bd31b3dc7016f3d, preacceptance attemptv7 ran the real make go-unit1-gate-macos test through restricted SSH and the fixed root controller on isolated provisioning VMv4. Request03ab3abe59b8492215e0d46e97b1821f3c82745a66206ba0f57f3d9e6747a9e8 returned PASS, exit0, cleanup_complete true, log ec0e7f3da97388d118b369c1cb8b0e05c0e624253de084f99dee29e82ef08399. Actual launchd restart changed PID1535 to1542 with distinct process births; source-built binary SHA178eaea113d05ca25aba121a04defa727ef8a7ab1dafa74c76ef58087d9d9f83. The separately qualified Go codec ran as nobody in the isolated Linux guest and independently validated the full result/log binding. Its output files were0600, so initial readback by the ordinary guest account refused access; exact-file sudo readback recovered the verified output without changing permissions. Evidence independent-decode-v3-readback.log.
+
+The original provisioning VM was gracefully shut down and retained. Closure attempts used separate clones. A root launchdaemon wrote a bounded journal into an initially empty dedicated private host directory; no candidate job ran with that share. The first journal exposed the cause of premature closure failure: launchctl bootout returned while launchctl print still showed the service's transitional state. A new uniquely named sealing script retained strict absence checks but waited at most60seconds for service disappearance. This repairs the provisioning timing assumption, not the earlier unrelated UID cleanup failure.
+
+Closure on zeo-native-sealing-20260915-v6, MAC32:29:26:06:11:cf, succeeded. Both root RPC plists and executable entry paths were moved into its private retired-bootstrap directory before service termination. Both services became absent, pgrep reported no RPC processes, admin remained disabled, the restricted SSH service remained present, and the VM shut down. Journal SHA8689e68020eab621a6097a65dbe5e3d5b26dcc94e5b660167f11bcf31451cab6. The host share contains only the provisioning journal; it is not a runtime dependency or a worker mount. The failed v3/v5 clones are stopped and preserved; no stopped worker's root RPC was reopened.
+
+A fresh cold clone, zeo-native-qualification-20260915-v7, MAC9a:96:fb:d4:e4:16, ran without shared directories. Actual attemptv8 request7dae06d210278b9e2093ea97a0b0564b25d611d64f337f22e3e8d80170c98892, plan digest1d254cfcf56eeb42b4e692be187ce29e8f1bd4c2b2d8b462a545d13f5c2dcbbc, returned PASS, exit0, cleanup_complete true. Source bundle ae6b640a763d9ee365326cb56b5fb81aac238e0918723298b1e3a1e662c72f94 binds the exact fc76744 source; config70c7e8e8fdac4c9b57109ab0e84c69845b00877a8f9b5f2727e4f305adab7857 and manifest f53fea280aa6afd4ebc9652053f1bd5b82569cc2f6dcc790db302205dabef948 remain unchanged from SOW41. Log SHA01d6f8710024fc3e5de08fb8690974c611fdff1ced9a148535e8d6df3370329d. The real restart changed PID1387 to1398 with distinct births; binary SHAc80668d6f1259d883d7fad20dcf3aa52b5f8164fc9290f1d5b46e229577ec2d8. Independent Go decoding and log validation passed in the isolated Linux guest, complete readback independent-decode-v4.log. The qualification VM was then stopped and retained.
+
+A bounded Tart RPC call on the fresh clone timed out after10seconds. This is recorded as a timeout observation, not affirmative proof of every alternate endpoint's closure. Earlier independently controlled socket proof remains in the preceding SOW chain; full acceptance for this specific template still needs its appropriately bound custody evidence. Neither of these passing preacceptance results is represented as an admitted native required check.
+
+Both actual Unit1 logs retain Woodpecker's module-cache unlink permission error after the successful test. Controller process cleanup passed, but that does not prove disk cleanup. Whole-VM retirement remains required before native publication. Earlier UNKNOWN UID cleanup attempts remain preserved; the new detailed census diagnostic did not reproduce that intermittent failure in these two attempts. No process-name exemption or UNKNOWN-to-PASS conversion was introduced.
+
+## Current boundaries and concrete prerequisites
+
+The installed native admission code requires a root-owned established Operator Ed25519 public anchor at /Library/Application Support/ZEO/cutover-operator.ed25519.pub, base64-encoded raw public key, and a custody qualification signed by its existing private counterpart. The fixed anchor was rechecked and is absent. The previously requested existing signing tool/key location has not arrived. Proposed resolution: the authorized Operator supplies the established public anchor and makes its existing signer available for the exact reviewed qualification. Principal must not substitute a newly self-selected trust root or fabricate a signature. The signature is still dependent on completing and binding all required guest evidence, not merely the passing test logs.
+
+Runtime ruleset21196807 continues to bind ci/zeo/runtime to App4796237 and macos-unit1 to Actions App15368. Principal lacks owner administration and cannot see the complete bypass inventory. The previously requested owner exports remain needed: GET repos/rodriveracom/zero-employee/rulesets/21196807 and GET repos/rodriveracom/zero-employee/branches/main/protection. An owner performs the exact native-check binding replacement only once the replacement is admitted and publishing; all other protections are preserved. Genuine independent approval remains required where GitHub reports REVIEW_REQUIRED. No self-approval, admin impersonation or bypass occurred.
+
+Normal Runtime webhook routing also remains implementation work. The established worker policy admits exactly one repository and three exact labels. The current worker is restricted to org; its whole-Colima-home ownership lock prevents a second policy from silently co-owning it. No wildcard admission, unbounded repository expansion or hand-edit of ownership records was made. The next implementation must provide a bounded worker allocation or explicit durable handoff using the existing Woodpecker/Runtime infrastructure. Manual exact-candidate Linux publication is working but must not be described as automatic Runtime event coverage. Remaining commissioned repositories follow Runtime; no new architecture commission or calendar observation period is requested.
+
+Org CI remains accepted. At02:20:58UTC its live report passed accepted main ae2f9108a472ee190606270b075850ccdedea4ed and pipeline35, the launchd coordinator was running, and agent1 was unpaused. Available capacity was87GiB host,105GiB on the128GiB CI volume and413GiB on the parent media volume. All new diagnostic VMs are stopped; historical zeo-native-proof-20260910-v1 was preserved. Runtime worktree remains clean at fc76744. All evidence lives beneath /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1; the guest bootstrap helpers are one-time provisioning artifacts, not lasting Python Runtime dependencies.
