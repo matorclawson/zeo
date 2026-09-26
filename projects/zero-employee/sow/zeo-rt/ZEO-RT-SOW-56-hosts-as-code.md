@@ -125,3 +125,20 @@ The operator asked, twice, where the PRs were. ZEO-RT had produced no PR for abo
 | (gating) | `zeo check secrets`: r6 §2.2's scan before a note or conversation leaves its host, reusing `archiveaudit`'s detectors; classes and counts only | gate running on `23d44bc5`; on ZEO-RT's own notes it found nothing |
 
 **Built before the ruling:** #169 and #170 are the read-only part of this SOW's design, §2 item 2. `apply` and `undo` wait for the ruling.
+
+## Update, 15:00Z: #169 and #170 merged; #171 open; the 5 unpaused checkouts, accounted for
+
+- **The operator merged** #170 into #169's branch, then #169, so `main` is at `cabcbd63`.
+- **#171** (`zeo check secrets`) is open, and its gate PASSED on `23d44bc5`.
+- **Early merges aren't deployed.** #168 and #169 were merged while `ci/zeo/runtime` on their PR heads was still `in_progress`. The controller logged `deployable … head=baeb3eae outcome=check_not_green_on_exact_head` (14:49:49Z), so self-deploy doesn't deploy them (R-31). Nothing is lost: the next PR merged after a green check deploys `main` with them included. The operator has been asked to merge after the green check (#729).
+- **`zeo checkouts status`** (gating as #172) was run on ZEO-RT's 43 checkouts under `~/code/zeroemployeeorg`. Five are not paused:
+
+| Checkout | Why it isn't paused | What it is |
+|---|---|---|
+| `zero-employee-architect-reliability-20260916` | `codex/…` branch, 3 commits on no remote | another stream's work (Codex), not ZEO-RT's; reported, not touched |
+| `zero-employee-pr132-native-source-bound` | `codex/…` branch, 1 commit on no remote | another stream's work; reported, not touched |
+| `zero-employee-r27-fleet-mirror-20260923` | 1 commit ahead of `origin/main` | `git cherry` shows it already on `main` in another form: saved |
+| `zero-employee-r27-transport-retry-20260923` | 1 commit ahead: `f3940157` "Retry one transient discovery failure before holding (R-27a)" | never merged as its own PR. R-28a's "transport never holds" (`TestServerTransportNeverHolds`, on `main`) is the stricter rule that most likely replaced it. **Likely superseded, not proven** |
+| `zero-employee-pr138-trial-20260923` | detached, 20 staged files | a trial combination of the r27/r28 PRs, all merged since: nothing unique |
+
+Nothing is deleted. These worktrees stay until the operator decides.
