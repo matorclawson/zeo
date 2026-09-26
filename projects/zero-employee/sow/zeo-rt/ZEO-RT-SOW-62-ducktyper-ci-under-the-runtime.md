@@ -126,3 +126,29 @@ It also shares everything zero-employee's CI depends on: the same Funnel and web
 **Nothing was deleted,** and no DuckTyper repository was touched.
 
 **The lesson for r13's Track B:** switching the Funnel off cut a running worker's API call. The workers reach Woodpecker through the public URL.
+
+## Update, 22:30Z: DuckTyper's toolchain image with the two fonts; the re-pin step, for the elders' read
+
+**The operator's ask:** rebuild the toolchain image `sha256:ee5e17c8…` with `DejaVuSans.ttf` and `Noto-COLRv1.ttf`, then update the image pin and the pipeline file's checksum in the trusted plan. DuckTyper opens the one-line re-pin PR in `.woodpecker/ducktyper.yml`.
+
+**Built** (runtime side, in `wp-linux-canary`; nothing live changed; `ducktyper-fonts-image-build.txt`): `ducktyper-ci:20260926-fonts` = **`sha256:5670320a16ddb6451e7ee3ab7f23be7b150220fd4f436701e5c465ae9fbb480c`**.
+- **Why a derived image, not a rebuild from `ci/Dockerfile`.** A rebuild runs `apt-get update` and downloads Playwright's Chromium, so it would change Chromium, ffmpeg and the Debian packages too. Its `media/` inputs aren't recorded. The derived image (`ducktyper-fonts-derived.Dockerfile.txt`) is the existing image plus only the two fonts and `main`'s `fonts.manifest`.
+- **The manifest's diff:** the image's has 80 lines, and `main`'s is those 80 plus exactly the two fonts.
+- **The fonts' bytes:** from `SA_Media/source/fonts`, matching `main`'s pins (`7da195a7…`, `0ae57fe5…`).
+- **Verification:** all 82 were checked by `sha256sum -c` in the build. The history shows three new layers above the base. TTF files went from 76 to 78.
+
+**For DuckTyper's PR:** `.woodpecker/ducktyper.yml` line 28, `image: &toolchain sha256:5670320a16ddb6451e7ee3ab7f23be7b150220fd4f436701e5c465ae9fbb480c` (`ducktyper-yml-repin-line28.diff`). The file's sha256 becomes `bac89da7cb85ae670ef2b7307ba2bf523e92a322f245583ae48c1fb4b1a4e434`, from `4ea8adfb…` on `main` `fb98ebdd`, which equals today's trusted pin.
+
+**The re-pin step (as SOW-60's step 1, for the elders' read; nothing installed):**
+- **New template** `ducktyper-server-20260926-v3`: only its ID, `image` and `configuration_sha256` change (`ducktyper-template-v3-diff.txt`). Digest `e6448cafc137ed7127e205cd0eaa3c3db186efd5aa256678c4881b8266bc04b0`; the method reproduces v2's `c143df71…`. The file stays on this host, because its `credential_file` path trips the secrets scan.
+- **New policy** `ducktyper-production-20260926-v3` (`ducktyper-policy-ducktyper-production-20260926-v3.json`, sha256 `75fc974a…`).
+- **The ID is named in:** `server.ducktyper`'s plist (`--policy`), `deploy.json` `jobs.3.heartbeat` and `jobs.3.hold`, and `supervisor.json` `jobs.3.heartbeat`.
+- **Order:**
+  1. freeze deploy-watch;
+  2. install the template and policy with the server's own binary;
+  3. archive, then switch the three names;
+  4. bootout, then bootstrap, `server.ducktyper`;
+  5. **then** DuckTyper's PR runs under v3 and must pass, and the operator merges it;
+  6. lift the freeze.
+- **The ordering catch:** installing the new policy before the PR is necessary, since the old policy refuses the PR's run. Until the PR merges, a DuckTyper PR still on the old file is refused (`configuration_not_authorized`).
+- **Undo:** the archived three back, and a bootout/bootstrap; v2 stays installed. The old image stays in the VM.
