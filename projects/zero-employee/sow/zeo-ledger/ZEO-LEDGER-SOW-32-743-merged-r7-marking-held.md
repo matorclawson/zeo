@@ -8,7 +8,7 @@ project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
 requested_by: "charter rev 3 section 2 (daily integration); elders' review r7, org#734 comment 5843271658"
-status: RULING-REQUESTED
+status: HELD
 lifecycle: ESCALATION
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -39,7 +39,7 @@ ledger:
     check: "evidence r7-marking-manifest.tsv: 32 files with before and after sha256 and their integrator_fields; the pinned zeo passes all 32 and the corpus check has 0 errors; the commit 6cd8283c is held unpushed on local branch zeo-ledger/r7-marking-held"
 ---
 
-**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `RULING-REQUESTED` (Q-R7) · **Lifecycle:** ESCALATION · **Rev:** a
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` on Q-R7 (corrected from RULING-REQUESTED, which the validator refused, before anyone read it) · **Lifecycle:** ESCALATION · **Rev:** a
 
 # ZEO-LEDGER-SOW-32: #743 is on `main`; r7's marking came one step late
 
