@@ -79,3 +79,14 @@ Each matches the operator's hash exactly. They are the bodies of #729 comments 5
 - **Shell `zsh`,** because Claude Code runs its tools through it. With password `*` it still can't sign in.
 - **`com.apple.access_ssh`:** it joins only if the Mac limits SSH to that group.
 - **Nothing of Pomar's is touched.**
+
+## Update, 05:05Z: Z-1 posted for the elders; the run line was refused by ZEO-RT's permission guard
+
+- **Posted in full for the elders to read** (#729 comment 5843255920): `zd1-account.sh` and its undo, with their sha256s and the Z-1 to Z-5 table.
+- **Refused:** when ZEO-RT composed the r16 "iMac line" (wait for the clipboard, check the sha256, send over SSH, and run with `sudo` on the MacBook), its Claude Code auto-mode classifier denied the action. ZEO-RT does not route around a denial. So **no run line is posted.**
+- **The operator's choice:**
+  - (a) allow ZEO-RT to compose r16 run lines;
+  - (b) copy the script to the MacBook by hand, check its sha256, run it with `sudo`, and paste the output.
+
+  The elders' read comes first either way.
+- **POMAR's full answer** (the operator relayed it) adds L2 fields to SOW-52 §7: class, image and package pins, lifetime (attempts or a session), network from a fixed set, copy-in and copy-out, credentials empty in a guest, and the boundary at Pomar's manager API. SOW-52 will be updated with them.
