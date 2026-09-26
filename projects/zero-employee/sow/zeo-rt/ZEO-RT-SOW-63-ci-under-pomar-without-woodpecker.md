@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bl
+rev: bn
 n: 63
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bk
+supersedes: bm
 requested_by: "operator, 2026-09-26 ~22:00Z: 'it is unacceptable that a pr merge takes 30 minutes … we should maximize the extra hardware that we have with the macbook'; and 'the macbook must handle virtualization with pomar and also CI, which also should be under pomar, remember that we don't want woodpecker really'"
 status: PROGRESS
 done_when: "zero-employee's and DuckTyper's checks run as Pomar jobs on the MacBook, verdicts match Woodpecker's in a shadow week, the policy switches, and Woodpecker, its agents, VMs, the Funnel and the hook are retired by the operator"
@@ -80,7 +80,7 @@ This matches R-40 §4.2 and POMAR's charter ("CI job class first, toward replaci
 
 **Rulings asked:** §2's direction; §3's choice; the order.
 
-## Update, 22:45Z: note r16. The direction is approved, with controller option (a)
+## Update, 22:22Z: note r16. The direction is approved, with controller option (a)
 
 **Verbatim:** `elders-note-r16-as-received.txt` (#729 5850400114), sha256 `f54e545498ee6aad7bf3016f470809441140484a9b7690fcdca2d9378824c7de`.
 
@@ -104,3 +104,7 @@ This matches R-40 §4.2 and POMAR's charter ("CI job class first, toward replaci
   - `pomarctl` membership only on POMAR's agreement;
   - the App key and the receipt key born in that account.
 - **How deploy-watch learns `main`'s verdict** once the controller no longer runs beside it. The repository is private, so deploy-watch needs a read path. ZEO-RT's proposal: the controller signs the deployable record with its receipt key and puts it in `main`'s check-run output. Deploy-watch reads it through a **read-only** credential (checks and pull requests read, nothing else) born on matormini, and verifies the signature against the recorded public key. So deploy-watch trusts the controller's signature, not only GitHub's display. This goes in the account post.
+
+## Correction, 22:36Z: the UID/GID range
+
+The 22:22Z update proposed 520–529. **That's wrong for macOS,** which gives human accounts UIDs from 501 upward, so 520–529 could collide with a future person's account. The org's service accounts sit at 450–452 on matormini (`zeo-gateway`, `zeo-runtime`, `zeo-seats`). **The proposal is now 460–469,** outside Pomar's 410–419 and the provisioner's 600–699, and confirmed only by the MacBook's own read (`macbook-ids-read.sh.txt`, read-only; posted as an operator step).

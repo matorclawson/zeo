@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bh
+rev: bm
 n: 60
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bg
+supersedes: bh
 requested_by: "R-40 §3 (#729 comment 5848577998): 'ZEO-RT files one SOW before the pause tomorrow at 21:00 London … written from the records CI already keeps … per-stage minutes for the last 20 pipelines; how much of the local gate repeats the server gate; how many runs today were caused only by main moving'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §4's order; the first cut runs on a real PR and its numbers are posted; the weekly figures (R-40 §2) meet the target two weeks running"
@@ -203,3 +203,27 @@ These come from the same records, until the target holds two weeks running. **Th
 - **For the step's window,** a PR still on the old pipeline file is refused (`ci.server_configuration_not_authorized`) until it's updated with `main`. That's why the step waits for a quiet moment.
 - **Undo:** put the archived three back, and bootout/bootstrap. Policy v2 stays installed.
 - **Risk:** four race-instrumented test binaries at once on the VM's 8 GiB. The PR's own run is the measurement.
+
+## Update, 22:35Z: r12 item 4 written; both flaky tests fixed
+
+**r12 §3 item 4** (r16 §5: "ZEO-RT's own step … posted before it takes effect"). Branch `principal/ci-keep-green-when-main-moves-20260926`, head `ed6a5d7b`; its local gate is running.
+- **The policy flag `keep_green_on_main_move`** (omitted when false, so existing digests hold). With it, the controller keeps a pull request's green (`ci.server_green_kept`) instead of running the head again. That needs:
+  - the exact head passed on an earlier `main`, in its latest pipeline;
+  - the plan is the one this policy and template make;
+  - the receipt is signed PASSED, and its publication is recorded;
+  - GitHub's compare says `main` moved forward from that base (`ahead`).
+- **While `main`'s last verdict is red, nothing is kept** (r12 §3.2). `main`'s last verdict is its own, or the latest stored one while its run is pending. A head is green then only if it passed on top of the red `main`, which is the fix. A red `main` notifies at once (cause `main_red_<sha>`), and ZEO-RT reports it on #729.
+- **R-31 is unchanged** (r12 §3.3): deployable still needs `main`'s own PASSED run.
+- **Tests:** `TestKeptGreenIsAPublishedPassOnAnEarlierMain` covers nine ways a green isn't kept. Also `TestRedMainEndsKeptGreens`, `TestMainMovedForwardAsksGitHub`, `TestKeptGreenIsNotDispatchedAgain` (wiring, flag on and off) and `TestKeepGreenFlagKeepsExistingPolicyDigests`.
+- **`make verify-publish`:** GREEN in 40 s locally.
+- **Found, and the operator's to change:** ruleset 21196807 has `strict_required_status_checks_policy: true` ("Require branches to be up to date before merging"). While it's on, GitHub forces **Update branch** after every merge: a new head, a full run, and a new approval (`dismiss_stale_reviews_on_push`). Item 4 changes nothing until it's off.
+- **The switch-on step,** posted after the PR merges and deploys:
+  - a new policy `org-runtime-production-20260926-v3`, which is v2 plus the flag (draft sha256 `900e4f98…ab8c`);
+  - the three name changes: the controller plist `--policy`, and `jobs.N` in `deploy.json` and `supervisor.json`;
+  - the operator turns "up to date" off.
+- **Known limit:** under storage pressure, retention may evict a kept green's stored request. The head then runs once more. That costs time, never a wrong verdict.
+
+**Flaky tests (r15 §3), fixed, not quarantined.** Branch `principal/flaky-ruling-completion-20260926`, `82d8288b`; it gates after item 4's gate.
+- **`TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation`:** each pass keeps the production 5 s budget. The number of passes is now bounded by 60 s of wall time instead of three, and every expired pass must still have kept the obligation unchanged.
+- **`TestConcurrentProcessesHaveOneSubmissionClaimAndCrashRecovery`:** the 10 s barrier only guards against a hang; nothing in it is timed. Both children are re-executions of the race-built test binary, and on a contended two-CPU agent that took over 10 s just to start. It is now a 2-minute hang guard.
+- **On matormini the service test fails at setup** (`ledger.store_configuration_invalid`), on unchanged `main` too: its fixture refuses this host's Homebrew `git`. The gate VM runs it.
