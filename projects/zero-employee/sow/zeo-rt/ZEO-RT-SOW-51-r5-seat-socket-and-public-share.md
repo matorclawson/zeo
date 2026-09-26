@@ -350,3 +350,11 @@ The operator said: "you must update the github issue with whatever instructions 
 - what to paste back.
 
 A-2 is re-posted that way (#729 comment 5842882850).
+
+## Update, 04:00Z: `ssh rodadmin@mac-mini` refused; a key diagnostic posted
+
+- **The operator's result:** `rodadmin@mac-mini: Permission denied (publickey)`.
+- **What is correct on matormini:** the installed key is `SHA256:aFhwAxQff…QCI` (ED25519), with modes 700/700/600 and owner `rodadmin`.
+- **What the logs don't say:** the unified log keeps no `sshd` reason and no "Accepted publickey" line, so matormini can't tell which key the iMac uses for `rodbot`.
+- **The likely cause:** the iMac logs in to `rodbot` with the other key `rodbot` accepts (RSA `SHA256:I/Ad9…`), or with an agent-held key.
+- **The next step:** a read-only diagnostic for the iMac, listing its key fingerprints, agent keys, `ssh -G` settings, and `ssh -v` offers. It is posted self-contained (#729 comment 5842960721). The fix is one step installing the key it shows.
