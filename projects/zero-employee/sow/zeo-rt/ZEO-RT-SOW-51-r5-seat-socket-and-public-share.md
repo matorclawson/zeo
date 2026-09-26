@@ -196,3 +196,14 @@ This finding sets expectations for build-order step 3. No ruling is asked.
   - it reads back r4 items 10–12 as `rodbot`: whether `rodbot` can write the program, job file or store; whether it can read the store; and restart after SIGKILL;
   - it also reads back that the seat door serves `console.catalog` to `rodbot` and refuses `operator.request`, and that `rodbot` can't enter the operator folder.
 - **The undo** stops the job and moves the job file, data and logs to `/Users/Shared/zeo-operator-runtime-archive/<stamp>/`. Nothing is deleted.
+
+## Update, 02:40Z: step 2b stands on matormini; step 2c-ii posted
+
+- **The operator's readback** (`step2b-readback-operator.txt`, #729 comment 5842424817) says `STEP 2B OK`.
+- **ZEO-RT's live read** (`step2b-zeort-live-read.txt`, 02:36:19Z) confirms it:
+  - `/usr/local/libexec/zeo/zeo` is `root:wheel 755`, and the only file in its folder;
+  - its sha256 is `1b00af45…e956`, and the signing requirement is met;
+  - it reports `zeo 0.13.0 (f1cb9bdd)`;
+  - `rodbot` can't write it.
+- **The same read is 2c-ii's fresh probe:** the user, the empty root-owned home and both door folders stand, and no job file or zeo LaunchDaemon exists.
+- **Step 2c-ii is posted to the operator** (#729 comment 5842429054).

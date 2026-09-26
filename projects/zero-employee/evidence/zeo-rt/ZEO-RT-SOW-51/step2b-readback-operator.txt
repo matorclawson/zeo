@@ -1,0 +1,53 @@
+ rodbot@Mac-mini  ~  sudo /bin/bash <<'STEP2B'                                                                                                                                                                                      ✔  5337  03:25:49
+# Step 2b on matormini (rulings r4 §3.2-3, r5 §8): install the zeo program, root-owned, at
+# /usr/local/libexec/zeo/zeo. It is deploy-watch's signed build of main f1cb9bdd (#167), pinned by
+# sha256 and by its code-signing requirement. Nothing runs it yet; the gateway and the runtime use it later.
+# Safe to run again: if the program is already in place exactly as below, it says so and changes nothing.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+SRC=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state/builds/f1cb9bdd2a968ff7f095484e536d8f8d2a3c4857/signed/zeo-darwin-arm64
+DIR=/usr/local/libexec/zeo; DST=$DIR/zeo
+WANT=1b00af45aac8c135d40689950f33330517a545c256af19e93c737fc46d72e956
+REQ='identifier "org.zeroemployee.zeo" and certificate root = H"093e02c58091461dddc1320ec7f163b9854590b9"'
+# Every folder above the program must be root's and writable only by root, or a seat could swap the path.
+for d in / /usr /usr/local /usr/local/libexec $DIR; do
+  [ "$(stat -f '%Su' $d)" = root ] && [ $(( 0$(stat -f '%Lp' $d) & 022 )) = 0 ] || { echo "STOP: $d is $(stat -f '%Su:%Sg %Lp' $d); nothing changed. Tell ZEO-RT."; exit 1; }
+done
+ok() { [ "$(shasum -a 256 "$1" | cut -d' ' -f1)" = $WANT ] && codesign --verify --strict -R="$REQ" "$1" 2>/dev/null; }
+if [ -e $DST ]; then
+  if ok $DST && [ "$(stat -f '%Su:%Sg %Lp' $DST)" = "root:wheel 755" ] && [ -z "$(ls -A $DIR | grep -vx zeo)" ]; then
+    echo "== already done: $DST is in place exactly as step 2b makes it; nothing changed"
+  else
+    echo "STOP: $DST exists but is not the pinned build ($(stat -f '%Su:%Sg %Lp' $DST)); nothing changed. Tell ZEO-RT."; exit 1
+  fi
+else
+  [ -z "$(ls -A $DIR)" ] || { echo "STOP: $DIR is not empty ($(ls -A $DIR | tr '\n' ' ')); nothing changed. Tell ZEO-RT."; exit 1; }
+  # Copy first into the root-only folder, then check the copy: the source is in rodbot's home.
+  TMP=$(mktemp $DIR/.zeo.XXXXXX) && cp $SRC $TMP && chown root:wheel $TMP && chmod 755 $TMP ||
+    { rm -f "$TMP"; echo "STOP: could not copy the build; nothing installed."; exit 1; }
+  ok $TMP || { rm -f $TMP; echo "STOP: the copy is not the pinned build (sha256 or signature differs); nothing installed. Tell ZEO-RT."; exit 1; }
+  mv $TMP $DST && echo "== installed $DST"
+fi
+echo "--- readback (paste this back to ZEO-RT)"
+ls -l $DST
+echo "sha256: $(shasum -a 256 $DST | cut -d' ' -f1)"
+echo "signature: $(codesign --verify --strict -R="$REQ" $DST 2>&1 && echo valid, requirement met)"
+echo "version: $($DST version 2>&1)"
+echo "folder: $(ls -A $DIR | tr '\n' ' ')"
+for d in /usr/local /usr/local/libexec $DIR; do echo "$d: $(stat -f '%Su:%Sg %Lp' $d)"; done
+[ "$(stat -f '%Su:%Sg %Lp' $DST)" = "root:wheel 755" ] && ok $DST && echo "STEP 2B OK" || echo "STEP 2B NOT OK"
+STEP2B
+Password:
+host: Mac-mini
+== installed /usr/local/libexec/zeo/zeo
+--- readback (paste this back to ZEO-RT)
+-rwxr-xr-x@ 1 root  wheel  35265776 Sep 26 03:35 /usr/local/libexec/zeo/zeo
+sha256: 1b00af45aac8c135d40689950f33330517a545c256af19e93c737fc46d72e956
+signature: valid, requirement met
+version: zeo 0.13.0 (Go; f1cb9bdd2a968ff7f095484e536d8f8d2a3c4857)
+folder: zeo
+/usr/local: root:wheel 755
+/usr/local/libexec: root:wheel 755
+/usr/local/libexec/zeo: root:wheel 755
+STEP 2B OK
