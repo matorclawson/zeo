@@ -136,3 +136,11 @@ Each matches the operator's hash exactly. They are the bodies of #729 comments 5
 - ZEO-LEDGER has been told.
 
 From now on, a `SHA256SUMS` already on `main` is never regenerated; new sums go in a new file.
+
+## Update, 05:20Z: ZEO-LEDGER verified the fix
+
+- **What ZEO-LEDGER checked** (SOW-32, `records/zeo-ledger@bf2b6e00`): `records/zeo-rt@3abe3acd` against `main` `8e4a66b5`.
+  - 225 files changed, all of them additions;
+  - `ZEO-RT-SOW-36/SHA256SUMS` is byte-identical to `main`, and `SHA256SUMS-2` verifies;
+  - the lane, the other sums, credentials and size all pass.
+- **When it merges:** #743 had already merged without this branch, so it goes into the next integration. That is tomorrow's by default, or a same-day `-2` if the operator asks (#734 comment 5843375124).
