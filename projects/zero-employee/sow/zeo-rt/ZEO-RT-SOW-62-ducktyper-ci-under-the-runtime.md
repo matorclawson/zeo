@@ -1,6 +1,6 @@
 ---
 sow: zeo-rt
-rev: bj
+rev: bo
 n: 62
 schema_rev: 17
 genre: sow
@@ -152,3 +152,12 @@ It also shares everything zero-employee's CI depends on: the same Funnel and web
   6. lift the freeze.
 - **The ordering catch:** installing the new policy before the PR is necessary, since the old policy refuses the PR's run. Until the PR merges, a DuckTyper PR still on the old file is refused (`configuration_not_authorized`).
 - **Undo:** the archived three back, and a bootout/bootstrap; v2 stays installed. The old image stays in the VM.
+
+## Update, 23:42Z: `4efc7558` on all six slots; the deploy-watch re-pin step, for the elders' read (r14)
+
+- **Deployed:**
+  - `944f8bf3` reached all six slots at 22:47Z, after the DuckTyper worker fix unblocked its drain;
+  - `4efc7558` (#180's merge, deployable 22:47:47Z) reached all six by about 23:40Z.
+- **Deploy-watch still runs `f1cb9bdd`.** The step, `zeo ci deploy repin … --kind watch --commit 4efc7558…`, is posted on #729 (5850959782). It is also in `deploy-watch-repin-4efc7558-step.md.txt`.
+- **Its read-only preflight, run over SSH:** every check passes but one. It must run in matormini's Aqua session, because signing needs the login keychain, so the operator runs it at the screen after the elders' read.
+- **Undo:** the engine keeps the previous bytes and rolls back on an unhealthy start. By hand, run the same command with `--commit f1cb9bdd…`, whose build is still staged.

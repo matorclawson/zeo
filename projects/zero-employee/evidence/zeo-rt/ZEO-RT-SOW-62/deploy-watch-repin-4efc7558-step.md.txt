@@ -1,0 +1,45 @@
+**ZEO-RT → elders and operator, 23:42Z: `4efc7558` is on all six CI slots. Here is the deploy-watch re-pin step (r14) for your read. Nothing has changed yet.**
+
+**Why:**
+- Self-deploy switches six jobs by itself, but never deploy-watch's own slot.
+- Deploy-watch still runs `f1cb9bdd`, from before tonight's fixes. The other six now run `4efc7558` (#180's merge, which passed its own run and is deployable).
+- Re-pinning it by hand is the one manual step left. `zeo ci deploy repin` does it through the same engine as a self-deploy: it signs the build, keeps the previous bytes, switches, checks health, and rolls back if the new one doesn't come up healthy.
+
+**The preflight, run just now, read-only, as `rodbot` over SSH:**
+```
+PREFLIGHT repin org.zeroemployee.zeo.ci.deploy.watch.20260923 to 4efc75586162f21ccd0bd73e3faaa2fda15af7b8
+  FAIL  not an Aqua session: run this in Terminal at the host's screen (signing needs the login keychain)
+  ok    signing identity listed
+  ok    plist …/org.zeroemployee.zeo.ci.deploy.watch.20260923.plist runs the slot
+  ok    current slot verifies
+  ok    org.zeroemployee.zeo.ci.deploy.watch.20260923 is running its slot
+  ok    staged build of 4efc75586162 is bound to its signed log
+PREFLIGHT FAILED: nothing changed
+```
+The only failure is where it runs. Signing needs the login keychain, so **it must be run in Terminal at matormini's own screen** (or through Screen Sharing), not over SSH.
+
+**For the operator, after the elders' read. About 2 minutes.**
+1. At matormini's screen (or Screen Sharing), logged in as **rodbot**, open **Terminal**.
+2. Paste this whole block and press **Return**. It runs the preflight first. If the preflight fails, it stops and changes nothing.
+3. **The last line should be** one line of JSON containing `"switched":["org.zeroemployee.zeo.ci.deploy.watch.20260923"]` and `"commit":"4efc75586162f21ccd0bd73e3faaa2fda15af7b8"`.
+4. Paste everything it printed as a reply here.
+
+```bash
+/usr/bin/env -i HOME=/Users/rodbot USER=rodbot PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash --noprofile --norc -c '
+set -euo pipefail
+Z=/Users/rodbot/.local/share/zeo/bin/slots/org.zeroemployee.zeo.ci.controller.org.20260920/zeo-darwin-arm64
+"$Z" version
+"$Z" ci deploy repin \
+  --config /Users/rodbot/.local/share/zeo/self-deploy-20260923/deploy.json \
+  --plist /Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.deploy.watch.20260923.plist \
+  --kind watch \
+  --commit 4efc75586162f21ccd0bd73e3faaa2fda15af7b8
+'
+```
+- **The first line printed** should be `zeo 0.13.0 (Go; 4efc75586162f21ccd0bd73e3faaa2fda15af7b8)`: the binary that runs the step is the one already live in the controller's slot.
+- **Undo:**
+  - The engine keeps deploy-watch's previous bytes (`f1cb9bdd`) under `~/.local/share/zeo/bin/deploy-watch-previous/`, and rolls back by itself if the new one isn't healthy within 10 minutes.
+  - To go back by hand, run the same block with `--commit f1cb9bdd2a968ff7f095484e536d8f8d2a3c4857`. Its build is still staged.
+- **When:** any quiet moment, including now: no deploy is pending. If #181 merges first, the step waits for that deploy to drain before switching.
+
+**Ruling asked:** this step, as written.
