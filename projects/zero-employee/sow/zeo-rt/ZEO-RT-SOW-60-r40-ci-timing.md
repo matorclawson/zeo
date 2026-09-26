@@ -123,3 +123,19 @@ These come from the same records, until the target holds two weeks running. **Th
   - the workflow's agent by its ID (`AgentID`; otherwise `ci.server_workflow_mismatch`).
 
   So `-p=4`, or a second runner, is **the PR and a policy re-install together.** A PR alone would block every run. The re-install is a runtime step, like the re-pins, and it is proposed with the PR, for the elders to read, not done by ZEO-RT on its own.
+
+## Update, 19:00Z: webhooks stopped at about 15:05Z; no deploy since `f1cb9bdd`
+
+**What the controller's log shows:**
+- **The last runs a webhook started:** pull-request pipeline 182, and `main`'s push pipeline 185 (`cabcbd63`, 15:04Z).
+- **Every pull-request run since** (186 to 210) was dispatched by the controller itself.
+- **No `main` commit since `407fab23`** (#171, 15:09Z) has had a push pipeline: `ci.server_main_execution_pending` is logged 340 times.
+
+**Woodpecker answers `204`,** locally and through the Funnel from inside the tailnet. Its journal logs nothing at webhook level; ZEO-RT read only its error lines and left its `server.env` unread.
+
+**The consequences:**
+- **No merge since `f1cb9bdd` has deployed.** #172's `65e5ef33` stayed not-deployable for 90 minutes, because `main` never got its own pipeline. Every slot still runs `f1cb9bdd`.
+- **Self-deploy evaluates only the current `main`.** That's `52469099`, #178's merge on an unchecked head, so #177's green merge has been passed by.
+- **This adds to §3's count of runs caused by `main` moving:** every PR run since 15:05Z was a dispatch, and the queue was shared with them.
+
+**Asked of the operator** (#729 5848745910): GitHub's Recent Deliveries for the Woodpecker hook since 15:00Z, read-only. The fix is proposed from those codes.
