@@ -95,3 +95,10 @@ Nothing changes before the read.
 
 - **R-40a1 §2:** the DuckTyper design SOW, from live reads of its CI configuration and jobs (read only, the runtime's side). It is SOW-62.
 - **R-40a1 §3:** all nine revision-2 finals in full, with their sha256s, before 20:00 London tomorrow. D-8's `HC_*` are filled then.
+
+## Update, 20:30Z: the target fixed by the gate VM; published
+
+- **The gate VM caught a bug the Mac didn't.** With no Go file changed, GNU `xargs` still runs `dirname` once, and fails (`make` Error 123). The target now lists packages with a `read` loop, and the loop's status is explicit under `pipefail`. The current text is `verify-publish-makefile-fragment-2.mk.txt`; the first file stays as it was.
+- **One earlier gate run failed on a flaky seat test,** not on the change (SOW-60).
+- **The gate on `f2aa3c49` passed and is published.** Inside it, `make verify-publish` took 10 s for this Makefile-only change, with a warm build cache. The cold figure comes with the first gate that uses the new template.
+- **The template in §2 is unchanged:** `74cf1efa…cb81`.
