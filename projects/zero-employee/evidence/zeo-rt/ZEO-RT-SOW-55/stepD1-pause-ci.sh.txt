@@ -1,0 +1,33 @@
+/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm SUDO_ME="$(/usr/bin/id -un)" /bin/bash --noprofile --norc <<'D1'
+# Drive fix, D-1 (r5 s.5.2): the pause for CI. deploy-watch is frozen (R-31b FREEZE file); supervise first, so it
+# restarts nothing; then the servers and the controller; then the two workers; then the three CI VMs on the images,
+# as rodbot. Run only after every seat has paused, and DuckTyper has agreed to its pause (R-9).
+cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -n "$SUDO_ME" ] && [ "$SUDO_ME" != rodbot ] && [ "$SUDO_ME" != root ] || { echo "STOP: run this from rodadmin (ssh rodadmin@mac-mini), not $SUDO_ME"; exit 1; }
+echo "host: $(scutil --get LocalHostName)   run by: $SUDO_ME   $(date -u +%FT%TZ)"
+IMGS="/Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920"
+AIPE=/Volumes/AIPEMedia1
+asR() { ( cd /private/tmp && sudo -u rodbot -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME=/Users/rodbot "$@" ); }
+openers() { lsof -nP +f -- "$1" 2>/dev/null | awk 'NR>1{print $3" "$1}' | sort | uniq -c; }
+read -r -p "Has DuckTyper agreed to pause its CI for about an hour? Type yes: " A </dev/tty; [ "$A" = yes ] || { echo "STOP: nothing changed."; exit 1; }
+n=$(pgrep -u rodbot -x claude | wc -l | tr -d ' '); [ "$n" = 0 ] || { echo "STOP: $n Claude seat(s) still running as rodbot; pause them first. Nothing changed."; exit 1; }
+F=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state/FREEZE
+[ -e $F ] || { asR /usr/bin/touch $F && echo "== deploy-watch frozen ($F)"; }
+for l in org.zeroemployee.zeo.ci.supervise.20260923 org.zeroemployee.zeo.ci.server.orgrepo.20260923 org.zeroemployee.zeo.ci.server.ducktyper.20260919 org.zeroemployee.zeo.ci.controller.org.20260920 org.zeroemployee.zeo.ci.worker.org.20260920.v3 org.zeroemployee.zeo.ci.worker.ducktyper.20260919; do
+  launchctl print gui/501/$l >/dev/null 2>&1 && { launchctl bootout gui/501/$l && echo "== stopped $l"; } || echo "== $l not running"
+done
+for pv in "/Volumes/ZeoCI20260914/runtime-ci/colima wp-control" "/Volumes/ZeoCI20260914/runtime-ci/colima wp-linux-canary" "/Volumes/ZeoOrg20260920/runtime-ci/colima wp-linux-org"; do
+  set -- $pv; asR env COLIMA_HOME=$1 colima stop -p $2 >/dev/null 2>&1 && echo "== stopped VM $2" || echo "== VM $2: stop failed or already stopped"
+done
+echo "--- readback (paste this back to ZEO-RT)"
+echo "FREEZE: $([ -e $F ] && echo present || echo MISSING)"
+for l in supervise.20260923 server.orgrepo.20260923 server.ducktyper.20260919 controller.org.20260920 worker.org.20260920.v3 worker.ducktyper.20260919 deploy.watch.20260923; do echo "  ci.$l: $(launchctl print gui/501/org.zeroemployee.zeo.ci.$l >/dev/null 2>&1 && echo loaded || echo stopped)"; done
+for CH in /Volumes/ZeoCI20260914/runtime-ci/colima /Volumes/ZeoOrg20260920/runtime-ci/colima; do asR env COLIMA_HOME=$CH colima list 2>&1 | tail -n +2 | awk '{print "  VM "$1": "$2}'; done
+for v in $IMGS; do echo "  open on $v: $(lsof -nP +f -- $v 2>/dev/null | awk 'NR>1' | wc -l | tr -d ' ') files"; done
+bad=0; [ -e $F ] || bad=1
+for l in supervise.20260923 server.orgrepo.20260923 server.ducktyper.20260919 controller.org.20260920 worker.org.20260920.v3 worker.ducktyper.20260919; do launchctl print gui/501/org.zeroemployee.zeo.ci.$l >/dev/null 2>&1 && bad=1; done
+for v in $IMGS; do [ "$(lsof -nP +f -- $v 2>/dev/null | awk 'NR>1' | wc -l | tr -d ' ')" = 0 ] || bad=1; done
+[ $bad = 0 ] && echo "STEP D-1 OK" || echo "STEP D-1 NOT OK"
+D1
