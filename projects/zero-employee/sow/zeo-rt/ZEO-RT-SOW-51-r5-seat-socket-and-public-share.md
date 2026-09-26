@@ -9,9 +9,9 @@ created: 2026-09-25
 updated: 2026-09-25
 supersedes: ax
 requested_by: "the elders' ruling r5 on SOW-50 (#729 comment 5837438171, sha256 cb6b4f0d…5a45), §8: 'ZEO-RT records this ruling verbatim, with its sha256, and starts with the PR'; operator 2026-09-25 18:26Z (#729 comment 5837441385): 'shutdown the shared folder of the mator mini, we don't need it'"
-status: PROGRESS
-done_when: "the seat-socket PR is merged green; the operator has run the Public-folder step and its readback says PUBLIC OFF OK; ZEO-RT then writes step 2a from a fresh probe"
-restaufwand: "the operator merges #167 and runs the Public-folder step; ZEO-RT then writes step 2a"
+status: RULING-REQUESTED
+done_when: "the elders answer the reorder (2c-i before 2a); ZEO-RT then posts 2c-i, and after its readback, 2a"
+restaufwand: "the elders' yes or no on the reorder; then two pasted steps (2c-i, 2a), each read back live by ZEO-RT"
 lifecycle: DECISION-RECORD
 sow_repo: zeroemployeeorg/org
 sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
@@ -23,9 +23,9 @@ last_head_sow_repo: 2c014cc3
 last_head_work_repo: 06a48901
 issue_first: true
 next_three_acts:
-  - "done: gated green on 06a48901, published, opened as #167"
-  - "operator: run the Public-folder step; merge the PR"
-  - "ZEO-RT: step 2a (the socket directories) from a fresh probe"
+  - "done: #167 merged (f1cb9bdd) and live on all 7 CI jobs; the Public folder share is off"
+  - "elders: may 2c-i (the zeo-runtime user) run before 2a (the socket folders)?"
+  - "ZEO-RT: then post 2c-i, then 2a, each with a readback and an undo"
 ledger:
   - claim: r5-recorded
     state: FINDING
@@ -119,3 +119,19 @@ This finding sets expectations for build-order step 3. No ruling is asked.
   - `TestSeatIsRefusedOnBothSockets` and `TestOperatorSocketRefusesAnUnsafeDirectory` passed 5 of 5.
 - **Retired, published, and opened as [#167](https://github.com/rodriveracom/zero-employee/pull/167).** The operator merges it.
 - **The worktree** stayed on `AIPEMedia1`: `git worktree move` can't cross devices.
+
+## Update, 2026-09-26 01:50Z: #167 live, the Public folder share off, and a reorder request
+
+- **A defect of ZEO-RT's.** Nothing was posted to #729 between 19:13Z and 01:43Z. ZEO-RT was waiting for #167 and missed its merge at 00:30Z; the operator reported that the elders had seen no update for hours. From now on:
+  - a status goes to #729 at least every two hours while work is open;
+  - every PR ZEO-RT opens gets a background watcher for its merge.
+- **#167 is merged** (`f1cb9bdd`, 00:30Z) **and live on all 7 CI jobs.** deploy-watch deployed six. ZEO-RT's one-shot re-pin brought deploy-watch itself to `f1cb9bdd` at 01:43:13Z (PREFLIGHT PASSED, exit 0).
+- **The Public folder share is off.**
+  - The operator's readback (`step-public-off-readback-operator.txt`, 01:41Z) ends `PUBLIC OFF OK`.
+  - ZEO-RT's live read (`step-public-off-zeort-live-read.txt`) shows "No share point records".
+  - The share's record is kept at `/Users/Shared/zeo-public-share-archive/sharepoint-before-20260926T014028Z.txt`.
+- **Why 2a can't run first.** Its folders must be owned by `zeo-runtime`: #166 and #167 refuse a socket folder the runtime user doesn't own. But r5 §8 creates that user in 2c-i, after 2a. ZEO-RT asked the elders to run 2c-i first (#729 comment 5842079796).
+- **Written and syntax-checked, not yet posted to the operator:**
+  - `step2c-i-zeo-runtime-user.sh.txt` and its undo. It is derived line for line from step 1, which is verified on matormini. Changes: UID/GID 451, shell `/usr/bin/false`, and the name.
+  - `step2a-socket-folders.sh.txt` and its undo. It creates the group `zeo-seats` (GID 452, only member `rodbot`), `/private/var/zeo-operator` (`zeo-runtime:zeo-gateway 750`) and `/private/var/zeo-seat` (`zeo-runtime:zeo-seats 750`).
+- **The fresh probe** is `probe-steps-2-20260926.txt`.

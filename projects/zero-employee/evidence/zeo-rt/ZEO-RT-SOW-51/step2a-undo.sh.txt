@@ -1,0 +1,17 @@
+sudo /bin/bash <<'UNDO2A'
+# Undo for step 2a on matormini (the operator's act only): removes the two empty socket folders
+# and the group zeo-seats. It refuses while the runtime's job exists (undo 2c-ii first) and never
+# removes a folder that is not empty. Safe to run again.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -e /Library/LaunchDaemons/org.zeroemployee.zeo.operator.plist ] && { echo "STOP: the runtime's job exists; run the undo for step 2c-ii first. Nothing changed."; exit 1; }
+for d in /private/var/zeo-operator /private/var/zeo-seat; do
+  if [ -d $d ] && [ -n "$(ls -A $d)" ]; then echo "STOP: $d is not empty; nothing changed. Tell ZEO-RT."; exit 1; fi
+done
+for d in /private/var/zeo-operator /private/var/zeo-seat; do [ -d $d ] && rmdir $d && echo "== removed $d" || echo "== no $d"; done
+dscl . -read /Groups/zeo-seats >/dev/null 2>&1 && dseditgroup -o delete zeo-seats && echo "== group zeo-seats removed" || echo "== no group zeo-seats"
+echo "--- readback"
+ls -ld /private/var/zeo-operator /private/var/zeo-seat 2>&1
+echo "group zeo-seats: $(dscl . -read /Groups/zeo-seats >/dev/null 2>&1 && echo STILL-THERE || echo gone)"
+UNDO2A
