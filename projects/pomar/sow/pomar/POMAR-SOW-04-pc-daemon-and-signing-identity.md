@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §27: P keys done (keys-check PASS); next opP-v3 install for the elders' read
+resting: HELD   # §28: opP-v3.sh (23ef462f) install/check/measure/reboot/after-reboot/undo posted for the elders' read
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -992,3 +992,83 @@ Rod added both on GitHub.
 - r22 §6 rules 1–3 for `_pomar`;
 - concurrency re-measured as `_pomar`;
 - the SSH line of R-39 §5.
+
+## 28. `opP-v3.sh`: install, readbacks, measurement, reboot, undo, for the elders' read (2026-09-26)
+
+**Posted for the elders' read:** `opP-v3.sh`, sha256 `23ef462fb9f03c607f039bcfb08bd4fe2cc6ba65886438a5a6bebd5f95fdbb7e`.
+- **The pin** is `main` `968e3831` (the merge of #26, approved; `make verify` GREEN).
+- **The `keys` modes are v2's, byte for byte.** v2's 19 sandbox scenarios pass against v3.
+- **Evidence:** `runbook-p/opP-v3.sh`, `opP-v2-to-v3.diff`, `p3-sandbox-test.sh`, `.out`, and the one-liners `p3-*.line`.
+
+**`install`** (one line, about 40 minutes). It stops before changing anything if something it didn't install is in the way.
+1. **The group `pomarctl`,** at the first free gid in 411–419, with `rodbot` its only member (r26 §2.2 item 2).
+2. **The directories:** `/private/var/pomar/data` (`_pomar:_pomar` 0700) and `/private/var/pomar/run` (`_pomar:pomarctl` 0750).
+3. **The build,** as B2 does: a clean clone at the pin, `pomar`, the static linux/arm64 shim, and `pomar-host` signed with the Virtualization entitlement. They are installed root-owned in `/usr/local/libexec/pomar`, with each binary's sha256 and CDHash written to a root-owned install record (r14 condition 3).
+4. **As `_pomar`:** `venue init`, the kernel (checked against its pin), and the base.
+5. **The LaunchDaemon `org.zeroemployee.pomar.manager`:**
+   - it runs as `_pomar`, with `-ctl-socket /private/var/pomar/run/ctl.sock -sign-results` and `-class-concurrency 7`;
+   - its mirrors, `-mirror-url zero-employee=git@github-zero-employee:rodriveracom/zero-employee.git` and the same for `zeoconnect`, use the deploy keys' aliases;
+   - it has `KeepAlive`.
+6. **Then the readbacks (`check`), then the measurement (`measure`),** in the same run.
+
+**`check`: the readbacks.** These are the design's P-C tests, and r22 §6 rules 1–3 for `_pomar`.
+
+*Identity (r22 §6):*
+- `pomar` and `pomar-host` run as `_pomar`;
+- each binary's sha256 and CDHash match the install record;
+- no quarantine tag is on any binary, read rather than assumed.
+
+*The daemon and its access:*
+- the manager is alive as `_pomar`, with the same pid 5 s apart, and the control socket answers `rodbot`;
+- the modes and owners of `run`, the socket, the data root and the key are as designed;
+- `rodbot` cannot read the data root or the key, cannot reach the owner's socket, and is refused eviction and delete on the control socket.
+
+*The gate and its result:*
+- **`zero-employee`'s gate** (`make verify`) is started through the control socket as `rodbot`. The manager syncs the mirror as `_pomar` over its deploy key. The gate must exit 0, and the helper and VM service must be seen only as `_pomar`.
+- **The result,** fetched compact over the socket with `curl`, **verifies** against the manager's key. A hand-edited copy (exit code 0 to 1) **fails**. The record survives the refused delete.
+- **The key id** is recorded, for the reboot.
+
+**`measure`: r12's twice-clean rule, as `_pomar`.**
+- Each round starts 7 gates concurrently through the control socket. The 8th start must be refused with a 503, and all 7 must exit 0.
+- If both rounds are clean, the limit stays 7. Otherwise the step down is the elders' to set.
+
+**`reboot`:** `fdesetup authrestart`, allowed only after the readbacks have passed.
+
+**`after-reboot`** (one line, read over the LAN, r24 §3.3):
+- the boot is later than the request, and nobody is logged in at the console;
+- identity, and the daemon alive as `_pomar`;
+- **the key is unchanged**;
+- an attempt runs with nobody logged in;
+- **R-39 §5's SSH line,** which prints `sshd -T`'s password, keyboard-interactive and authentication-method settings for `rodbot` and `riverar`.
+
+**`undo`:** stops the daemon, and archives the plist, the binaries and the record. The data root, the key, `run`, the group and `_pomar`'s deploy keys are kept for the elders to rule on. Nothing is deleted.
+
+**Tested:** `bash -n`, and a sandbox of 31 scenarios (`p3-sandbox-test.sh`), all PASS. It covers:
+- **Refusals:** no keys, nothing installed, a foreign install, a wrong group member, a wrong kernel. A failed install is then undone.
+- **A fresh install** at the first free gid, with its record and plist.
+- **A rerun.**
+- **Each readback failing on its own fault:**
+  - a failing gate;
+  - `rodbot` reading the data root;
+  - an edited result that verifies;
+  - control-socket writes;
+  - a quarantine tag;
+  - a helper run as `rodbot`;
+  - a changed key;
+  - a changed binary;
+  - a daemon not run as `_pomar`.
+- **`measure`** with an accepted 8th start, and with failing gates.
+- **`reboot`,** then **`after-reboot`:** too early, passing, and with a changed key.
+- **`undo`,** the `keys` mode untouched, and scratch cleanup.
+
+**Faults the sandbox caught, fixed before posting:**
+- **`check`'s dispatch** would have started the measurement after a failed check.
+- **v3's guards** would have broken the `keys` mode.
+- **`after-reboot`'s boot-time parse** matched the `sec = ` inside `usec = `, so it read the microseconds: it would have failed on the real host every time.
+- **Faults in the harness itself:** a stub that saw its own `-root` argument, a stub daemon that died after 60 s, and a missing stub key file.
+
+**Found while writing the readbacks: the #28 bug.** `pomar result verify` failed on every reply `pomar attempt result` prints, because printing re-indents the signed document. It is fixed in #28, which awaits Rod. The runbook doesn't depend on it: it fetches the reply compact with `curl`.
+
+**For the run:**
+- The stream stops its development manager while Rod runs `install`, so that no `rodbot`-owned helper confuses the readback of who ran the VM.
+- After `reboot`, the stream's session ends with the machine. It is resumed under tmux by the operator (standing rules). The tailnet returns only after a login; `after-reboot` is read over the LAN.
