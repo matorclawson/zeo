@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook T v2 (§11, amended §12) with the elders for their read; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
+resting: HELD   # runbook T v3 (§13, one script) with the elders for their read; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -26,7 +26,7 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 posted (§11, issuecomment-5837733323); waits on the elders' read of v2 (amended in place, §12) ; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
+    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3, one script (§13, issuecomment-5842293420); waits on the elders' read of v3 ; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: ACCEPTED
     commit: none
@@ -479,3 +479,42 @@ Both are fixed, and all ten scenarios pass. The root scripts have still not run 
 **Step 0 with `-4` passed:** `2026-09-26T01:18:48Z way-in client=10.136.146.105`, `LAN OK` (evidence `runbook-t-v2/step0.log`). The way in off the tailnet (condition 1) is proven. Rod repeated: "we are the ones who installed tailscale, stop paying attention to whatever is going on with kandji".
 
 **Waiting on:** the elders' read of v2 as amended.
+
+## 13. Runbook T v3: one script, at the operator's direction (2026-09-26)
+
+**Rod asked:** "is this still required … and if yes, make it more user friendly and for dummies, it feels very daunting to run all this, this should be a single script that it is copied from the localhost to the remote, it then checks sha integrity, one runs it in the remote host and it does everything on its own, but only if this is still required".
+
+**Still required.** Without it, the MacBook leaves the tailnet whenever the console user logs out, or whenever it restarts with nobody logged in (r18). r14's permanent daemon needs the host reachable after a no-login restart, and only `tailscaled` gives that (ruling §2).
+
+**Runbook T v3** (issuecomment-5842293420) is **one script**: `opT-v3.sh`, sha256 `8614eb9d48b4da021798f62dd8e551865c18b08d87b044001940b9bbc8a71843`.
+- **Delivery and running:** one iMac line takes it from the copy button, checks the hash, sends it over the LAN (`ssh -4`, one multiplexed connection), checks the hash again on the MacBook, and runs it with `sudo`.
+- **Working out where it is:** it does the next step and says what's next. After a restart, the same "run again" line carries on.
+- **The same file holds:**
+  - `probe` (iMac), which sends its own log at Ctrl-C;
+  - `restart-test`, which refuses while anyone is at the screen;
+  - `undo`.
+- **The stream's session:** after a restart, the script brings the stream's tmux session back itself, with full paths.
+- **Every step Rod takes is one line on the iMac.** The logouts stay manual, through the Apple menu, as the note set.
+- **v2** (issuecomment-5837733323), which the elders had not yet read, is marked **superseded** at its top, with its text kept.
+
+**The conditions are all kept in the script.** The v3 post maps each one to where it lives:
+- the cutover only over the LAN, now also accepting `fe80:` link-local;
+- FileVault checked before the cutover and before every restart;
+- the build as riverar with the tag, commit and `go mod verify` checks;
+- refuse rather than repeat, and nothing deleted;
+- the extension read, not guessed, and stuck after a restart rather than a loop;
+- `KeepAlive`, with the `logger` output;
+- an interactive login with no key;
+- the admin-page acts checked in a loop;
+- the undo;
+- the run count and direct or relay.
+
+**Tested:**
+- **`bash -n`:** passes, with no tabs and no non-ASCII bytes.
+- **A sandbox walk of the whole switch:** eleven scenarios, all as intended (`runbook-t-v3/v3-sandbox-test.sh`, `.log`).
+  - **It caught one bug before posting:** with no keyboard input, the admin-page check spun. Both prompts now stop instead.
+- **The seven iMac lines** under `zsh -f` and `bash`, with their real guard (`t-test-v3.sh`, `.log`).
+- **After posting:** the script block's copy-button content, taken from GitHub's rendering, gives the posted sha256, and the stored body is identical.
+- **Not run:** the root paths have not run on the host.
+
+**Waiting on:** the elders' read of v3; then Rod runs line 1.
