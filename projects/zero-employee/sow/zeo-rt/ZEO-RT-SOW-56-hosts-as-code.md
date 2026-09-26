@@ -112,3 +112,16 @@ This is **the one current place**: superseded versions are marked, and #729 post
 - approve the design (§2);
 - approve the index as the interim (§3);
 - approve the order (§4).
+
+## Update, 14:45Z: code shipped today
+
+The operator asked, twice, where the PRs were. ZEO-RT had produced no PR for about 14 hours after #167, spending the time on host steps, design memos and records. Rule taken: while waiting on rulings, ship allowed code as gated PRs (memory "ship PRs while waiting").
+
+| PR | What | State |
+|---|---|---|
+| [#168](https://github.com/rodriveracom/zero-employee/pull/168) | large-file guard in `make verify` (r4 §2) | **merged** 14:17Z (`baeb3eae`); CI green on the merge commit; the deploy follows |
+| [#169](https://github.com/rodriveracom/zero-employee/pull/169) | `zeo host check` plus `hosts/*.json` (this SOW, §2 item 2, read-only) | open, gate PASSED on `ba317d78`; live on matormini: 20 ok, 3 needs-root, 2 manual |
+| [#170](https://github.com/rodriveracom/zero-employee/pull/170) | stacked on #169: `config-line`, `http` and `vm-running` kinds; sshd, Woodpecker, CI VMs and jobs in the manifest | open, gate PASSED on `279afceb`; live: 35 ok, 3 needs-root, 2 manual |
+| (gating) | `zeo check secrets`: r6 §2.2's scan before a note or conversation leaves its host, reusing `archiveaudit`'s detectors; classes and counts only | gate running on `23d44bc5`; on ZEO-RT's own notes it found nothing |
+
+**Built before the ruling:** #169 and #170 are the read-only part of this SOW's design, §2 item 2. `apply` and `undo` wait for the ruling.
