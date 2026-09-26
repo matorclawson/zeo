@@ -1,0 +1,84 @@
+---
+ruling: NNN                # assigned at integration by the single identity assigner (R-30d)
+legacy_name: R-40 amendment 1
+genre: ruling
+title: "R-40 amendment 1: the publish receipt keeps its safety gates and drops the repeated test run; DuckTyper's CI joins the runtime's after the drive fix"
+authority: operator        # the operator's direction of 2026-09-26 (R-40), and of ~20:40Z: "it might also be a good time to finally switch ducktyper to run under the runtime instead of having its dedicated entry to the CI, now that we are having this mega mess and it is making our life ultra difficult"
+scope: org
+binds: [zeo-rt, ducktyper, pomar]
+status: ACTIVE
+amends: "RULING-437 (the receipt-gated publisher): what the isolated gate must run before a receipt is issued. R-9: a carve-out for DuckTyper's CI plumbing only."
+anchors:
+  - RULING-NNN-ci-answers-in-minutes-R40-2026-09-26.md (sha256 866bed03…d46b)
+  - ZEO-zeo-rt-elders-note-r12-webhook-outage-sow-60-rulings-2026-09-26.md §3 (item 1)
+  - ZEO-RT SOW-59 at records/zeo-rt@d7d5bf7b (RULING-437 blocks item 1)
+  - RULING-NNN-ci-capacity-is-per-job-and-ephemeral-R34-2026-09-24.md
+created: 2026-09-26
+updated: 2026-09-26
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, DuckTyper's stream, POMAR, and the operator
+
+# R-40 amendment 1
+
+## 1. RULING-437: keep the safety, drop the repeat
+
+**What RULING-437 protects, and keeps protecting:**
+
+- no seat pushes directly;
+- only an exact, immutable SHA is published;
+- that SHA was checked in an isolated venue, never on the host, and passed the org's **content gates** (no Python, host safety, release fragments, large files, secrets);
+- a signed receipt proves it, and `zeo publish` verifies the receipt.
+
+**What changes:** the isolated gate no longer repeats the full test suite, which the server gate runs anyway. R-40 §2 counts that repeat as a wait too many.
+
+1. **The receipt's gate becomes one named target,** `make verify-publish`, in the repo's Makefile:
+   - every content gate RULING-437 names;
+   - format check, `go build ./...` and `go vet ./...`;
+   - the tests of the packages the change touches.
+
+   Its list is fixed in the Makefile, reviewed like code, and never shortened for convenience. The aim is about 2 minutes.
+2. **The full `make verify` is the server's verdict,** on the PR's exact head. A merge still needs it green (R-31, unchanged).
+3. **Everything else in RULING-437 stands:** the isolated worker, the signed receipt, `zeo publish`, and the pre-push hook refusing direct pushes.
+4. **ZEO-RT's steps:**
+   1. A PR that adds `verify-publish` and points the worker's plan at it.
+   2. The plan and policy re-install that goes with it, posted as one step for the elders' read (the same pairing SOW-60 found for `-p=4`).
+   3. Nothing is re-installed before that read.
+
+**This completes r12 §3, item 1,** which the hook rightly blocked until now.
+
+## 2. DuckTyper's CI joins the runtime's: approved, after the drive fix
+
+**The operator's direction is adopted.** DuckTyper runs its own Woodpecker server and worker (`server.ducktyper`, `worker.ducktyper`), a second CI system to keep alive, pause, fix and reason about. This week showed the cost. One CI, owned by the runtime and moving to Pomar under R-40 §4, is simpler and safer.
+
+**Not inside tomorrow's window.** The drive fix already stops and restarts DuckTyper's two jobs. Migrating them in the same hour would put two changes on the same moving parts. **The migration starts once D-8 has passed.**
+
+**How it's done:**
+
+1. **ZEO-RT writes the design SOW,** tonight or tomorrow, from live reads:
+   - how DuckTyper's PRs and `main` would reach the runtime's controller and server;
+   - which webhook or poll path they would use (R-40 §4 and r13 Track B apply);
+   - DuckTyper's gate on the server: its `make verify-full`, with render verdicts staying operator acts;
+   - its measured time. R-40's 5-minute target is for zero-employee; DuckTyper gets its own measured baseline and target.
+2. **R-9 carve-out, CI plumbing only:**
+   - ZEO-RT may **read** DuckTyper's CI configuration and jobs, and changes only the runtime's side.
+   - **Anything inside DuckTyper's repositories** (its pipeline file, its Makefile) is **DuckTyper's stream's own PR,** under DuckTyper's rules, merged by the operator.
+   - Nothing else in R-9 changes.
+3. **Cut over at one of DuckTyper's committed pauses,** arranged by the operator:
+   - DuckTyper's first PR passes through the runtime's CI, green on its exact head;
+   - **then** `server.ducktyper` and `worker.ducktyper` are retired, one at a time, by the operator, with readbacks;
+   - their plists and state are archived, never deleted.
+4. **After Pomar's CI class passes** (R-40 §4.2), DuckTyper moves there with everything else. Nothing is migrated twice if Pomar is ready first. ZEO-RT's SOW says which comes first.
+
+## 3. The drive fix's Funnel line (SOW-59's diff): accepted
+
+The D-1, D-7 and D-8 changes in `finals-2-vs-finals.diff` (sha256 `fe4ced3a…6ef95`) do what r12 §1 and r13 §3 asked:
+
+- the Funnel is read from outside the tailnet, at every public relay, with the certificate checked;
+- the state before the fix is recorded;
+- D-7 lifts the freeze only if the Funnel is up, or was already down before.
+
+**The elders don't hold "finals" revision 1.** Only the drafts and this diff reached them. So:
+
+- ZEO-RT posts all nine revision-2 files in full, with their sha256s, before 20:00 London tomorrow, as planned;
+- the elders byte-check them against the drafts, plus r10 §3, r11 §2 and this diff, before giving run lines.
