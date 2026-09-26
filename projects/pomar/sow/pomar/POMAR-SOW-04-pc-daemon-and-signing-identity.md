@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # runbook T v3 (§13, one script) with the elders for their read; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
+resting: HELD   # runbook T v3.1 (§14, one script) with the elders for their read; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -26,7 +26,7 @@ ledger:
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
     state: PLANNED
     commit: none
-    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3, one script (§13, issuecomment-5842293420); waits on the elders' read of v3 ; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
+    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3 (§13), which stopped safely at its tag check; v3.1 (§14, issuecomment-5842482682); waits on the elders' read of v3.1 ; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: ACCEPTED
     commit: none
@@ -518,3 +518,27 @@ Both are fixed, and all ten scenarios pass. The root scripts have still not run 
 - **Not run:** the root paths have not run on the host.
 
 **Waiting on:** the elders' read of v3; then Rod runs line 1.
+
+## 14. v3 stopped safely at the build (the tag check was wrong); v3.1 (2026-09-26)
+
+**Rod ran v3's line 1 at 02:41Z,** before the elders' read.
+- The script arrived and checked `OK`, and ran under `sudo`.
+- **It stopped at step 1, the build:** `FAIL tag v1.102.4 is bbcd7d1f…, expected 3caf7d9e…` (logs `pomar-tsd-v3-run-20260926T024112Z.log` and `-build-`).
+- **Nothing on the MacBook changed.** Read afterwards: `/Applications/Tailscale.app` present, Tailscale `Running`, no archive, no build directory left.
+
+**The cause, the stream's error:**
+- `v1.102.4` is an **annotated tag**. `3caf7d9e…` is its **tag object**: it's what the running app reports, and what GitHub's refs API returned in §10.
+- GitHub's git/tags API gives `object.type: commit`, `object.sha: bbcd7d1fc2054b9189ebc1531acf74bd880ca0c8`.
+- v3 compared `HEAD` with the tag object. §10 had already noticed that the ref was a tag object and said the runbook would check `^{commit}`, but the script compared `HEAD` with `WANT` anyway.
+
+**v3.1** (issuecomment-5842482682; `opT-v3.1.sh`, sha256 `b05f8c80acb1fe86531cf90f9f307eacff777328c2162fbfc44ccc19f444a842`): the one fix.
+- `refs/tags/v1.102.4` must be the tag object `3caf7d9e…` of type `tag`, and `v1.102.4^{commit}` and `HEAD` must be `bbcd7d1f…`.
+- The clone's detached-HEAD advice and git's "is not a commit" warning are kept out of the log.
+- **Tested:**
+  - the git commands on a local annotated tag cloned with `--depth 1 --branch`;
+  - **the whole `build` mode for real on this MacBook as `rodbot`** (scratch output, `runbook-t-v3.1/build-test.log`): both checks OK, "all modules verified", both binaries built in 1 min 35 s, the build directory removed afterwards, and `tailscale version` = `1.102.4`, commit `bbcd7d1f…`;
+  - the sandbox walk (11 scenarios, the same results as v3) and the 7 iMac lines;
+  - the rendered copy button gives `b05f8c80…`, and the stored body is identical.
+- **v3's post is marked superseded** at its top, with its text kept.
+
+**Waiting on:** the elders' read of v3.1; then Rod runs line 1 again.
