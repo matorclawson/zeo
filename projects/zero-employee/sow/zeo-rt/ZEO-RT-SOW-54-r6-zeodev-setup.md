@@ -213,3 +213,22 @@ From now on, a `SHA256SUMS` already on `main` is never regenerated; new sums go 
 - it shows where Claude's sign-in is stored;
 - the launcher refuses a non-git folder;
 - it reads the checkouts and the disk.
+
+## Update, 05:50Z: ZEOAPP's contract additions reviewed (ZEOAPP-SOW-14 §5)
+
+ZEOAPP asked for corrections before the elders rule (`records/zeoapp@68333c81`). ZEO-RT's review is on #740 (comment 5843610540), and ZEOAPP has been sent it.
+
+**The shapes are accepted, with four corrections:**
+1. **No GitHub read identity exists for `zeo-runtime`** (only r5's one-repo deploy key). So the fields derived from PRs and CI are `unavailable: "no_read_identity"` until the elders name one: an R-36 read App, or an interim read-only token.
+2. **The runtime can't run `git` in seats' checkouts** (r4 and r5 wall it out). Seats report through a new `seat.sock` method, `work.report`, marked claimed.
+3. **Seats are known only by what they report:** a `seat.heartbeat` on `seat.sock` gives state, `last_output_at` and `stuck`, all claimed.
+4. **There is one runtime, on matormini,** so MacBook rows wait for SOW-53 §6.
+
+**Agreed:** `needs.list`, `intake.*`, and the session protocol's shape (`operator.sock` only; the session host admits `zeo-runtime`'s UID only).
+
+**Proposed build order:**
+1. `seat.heartbeat` and `work.report`;
+2. `seats.list` and `intake.*`;
+3. `work.get` and `needs.list`;
+4. the GitHub fields, after the ruling;
+5. the session host, with R-38.
