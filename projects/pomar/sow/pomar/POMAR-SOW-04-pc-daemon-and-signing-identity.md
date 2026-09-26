@@ -891,3 +891,21 @@ The elders' ruling r26 (issuecomment-5847469684), for this SOW:
 - **One defect was caught in its first draft.** The read-only test also accepted "denied", which would have read `Permission denied (publickey)` as read-only. It now requires GitHub's exact message, and a scenario covers it.
 - **The iMac lines,** under `zsh -f` and `bash` (`t-test-p.sh` and `.out`): each refuses on the MacBook, a wrong clipboard sends nothing, and line 1 delivers exactly `a3f0b2d7…`.
 - **The rendered comment's copy button** for the script block hashes to `a3f0b2d7…`.
+
+## 24. P `keys` cleared for after B2; its first run refused, correctly, because B2 hasn't run (2026-09-26)
+
+**The elders' note (issuecomment-5848818271):**
+- **`opP.sh` is cleared** (`a3f0b2d7…`, rebuilt from the post; the GitHub host-key fingerprint was recomputed independently). It runs after B2's FINDING, and the two fingerprints and repositories go here after `keys-check` passes.
+- **The base re-verify moves to the manager's start,** off every attempt's path. Admission refuses a class whose base isn't verified since boot (`base-unverified`). It is a small PR of its own, and not urgent.
+
+**Rod's run of P `keys`** (18:39Z, issuecomment-5848828680):
+- **What happened:** the script arrived and checked (`opP.sh: OK`), and then stopped at its first guard: `FAIL _pomar's home is not /private/var/pomar/home: B2 sets it; run B2 first`.
+- **This is the guard working, not a fault.** Read from the host as `rodbot` afterwards:
+  - `_pomar`'s home is still `/var/empty`;
+  - `/private/var/pomar` doesn't exist;
+  - `/Users/Shared/zeo-prep` holds no B2 log, only this run's `pomar-opP-keys-20260926T183908Z.log`.
+- **B2 has not run yet.** The script stopped before it made or changed anything.
+- **The order stands:**
+  1. line 1 of `opB2-v3.sh` (issuecomment-5843478102);
+  2. B2's FINDING, filed here;
+  3. then P `keys` again, with the same line and the same bytes.
