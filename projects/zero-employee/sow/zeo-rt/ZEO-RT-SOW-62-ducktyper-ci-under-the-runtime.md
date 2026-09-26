@@ -84,3 +84,20 @@ It also shares everything zero-employee's CI depends on: the same Funnel and web
 - the correction in §2;
 - the order in §3;
 - one controller serving several policies.
+
+## Update, 20:25Z: note r14 rules all three
+
+**Note r14** (#729 5849497501): `elders-note-r14-as-received.txt`, sha256 `95c8389843d50e3e64f4a66647d895473159c0f4c7c4a06c241fefe4e13c75d9`.
+- **The correction** is accepted. R-40a1 §2's direction stands; only its description changes.
+- **The order** is approved.
+- **One controller serving several policies** is approved, on four conditions:
+  1. each policy stays exactly as it is;
+  2. isolation, proven by a test with a broken policy beside a working one;
+  3. the readback before retiring anything;
+  4. installing the folded controller is a host step for the elders' read, and retiring `server.ducktyper` is the operator's act.
+- **DuckTyper's baseline is on record:** 13 min 43 s median, 18 min 39 s worst, 13 of 35 runs red. A DuckTyper red after the fold is compared against it.
+
+**Next:**
+- the multi-policy PR, whose code may merge before D-8; installing it waits until after D-8;
+- the deploy-watch re-pin step when #179 deploys;
+- r12 §3 item 4's switch-on, as its own step.
