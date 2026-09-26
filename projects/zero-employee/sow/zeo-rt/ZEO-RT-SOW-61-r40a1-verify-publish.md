@@ -102,3 +102,46 @@ Nothing changes before the read.
 - **One earlier gate run failed on a flaky seat test,** not on the change (SOW-60).
 - **The gate on `f2aa3c49` passed and is published.** Inside it, `make verify-publish` took 10 s for this Makefile-only change, with a warm build cache. The cold figure comes with the first gate that uses the new template.
 - **The template in §2 is unchanged:** `74cf1efa…cb81`.
+
+## Update, 21:05Z: note r15, and its three conditions answered
+
+**Note r15** (#729 5849733747): `elders-note-r15-as-received.txt`, sha256 `b55fc0605fdf26c2934d9f07c791064d461d7b6aaf2ff7f058ac091d6363727d`. It approves the target and the template, on three conditions.
+
+**1. The base comes from tooling.**
+- **What already held:**
+  - `internal/localci/runner.go:170` points the guest's `refs/remotes/origin/main` at the request's recorded base (`git update-ref refs/remotes/origin/main <BaseSHA>`);
+  - `internal/localci/store.go` refused a base that isn't an ancestor of the head (`ci.base_not_ancestor`);
+  - the signed receipt records the request's base.
+- **What didn't hold:** the base was the seat's `--base`, and a base equal to the head passed.
+- **New, branch `principal/publish-base-from-tooling-20260926` (`16839ebf`), in its gate:**
+  - **A plan field `base_rule: "merge-base-origin-main"`** (`internal/localci/model.go`, validated). With it, `prepare` (`store.go:129`) computes the base as the head's merge-base with `refs/remotes/origin/main` when `--base` is omitted. It refuses any other base (`ci.base_not_merge_base`), a head already on `origin/main` (`ci.base_is_head`), and a missing `origin/main` (`ci.base_unresolved`).
+  - **Why last-fetched is safe:** `prepare`'s git runs without `HOME` or an agent, so it uses `origin/main` as last fetched. A stale one only widens the range checked, never narrows it.
+  - **`zeo publish`** (`internal/publish/publish.go:268`, Condition 3b) refuses a receipt whose base isn't a strict ancestor of its head, on any plan.
+  - **Tests:** `TestBaseRuleDecidesTheBase`, and `TestVerify_RejectsABaseThatIsNotAStrictAncestor` (base = head; base off the history). The publish fixtures now carry a real parent as base, not the head.
+- **So the template changes to revision 2:** `verify-publish-plan-template-v2.json`, sha256 `1c78569ceed0bf947d3e78a644251b0fc3da4b47de738fe5a5504cb5979f4a18`. Its diff from v1 (`plan-template-v1-to-v2-diff.txt`) is only:
+  - `"base_rule": "merge-base-origin-main"`;
+  - `RELEASE_BASE=origin/main` in place of the literal, bound by `runner.go:170` to the recorded base;
+  - the ID.
+
+  No per-PR base literal remains in any plan.
+
+**2. The macOS build stays, inside `verify-publish`.**
+- #180's new head (`fc25431b`, in its gate) builds and vets `darwin/arm64` with cgo off (Makefile lines 381–382; `verify-publish-makefile-fragment-3.mk.txt`, sha256 `2114555d…4432`). Vet type-checks test files as well.
+- **The server's `make verify` never compiles for darwin:** `verify-go`, Makefile lines 200–204, builds, vets and tests on Linux only.
+
+**3. What the old receipt plan ran, and where each part goes now:**
+
+| Old plan | Now |
+|---|---|
+| `make verify` (all content gates; `go test -race ./...`) | the server's verdict, Makefile line 204 (every package, `-race`, once) |
+| race runs of named packages at `-count=5` (selfdeploy, worker serve, localci and delivery subsets) | each package still runs **once** under `-race` on the server (line 204). **The ×5 repetition is dropped,** explicitly: it caught flakes, and flakes now follow r15 §3 (named, fixed or quarantined) |
+| `GOOS=darwin` test binaries for `localci` and `delivery`, and `zeo` for darwin | `verify-publish` (lines 381–382: build and vet for darwin, all packages, tests type-checked) |
+
+**Flakes (r15 §3):**
+- **Recorded as flaky, not as a pass:** `TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation` (`internal/service`, runtime code, so ZEO-RT's) failed the 20:03Z gate on `63bcc551`.
+- **Commitment:** it will be fixed, or quarantined with a visible marker and an end date, **by 2026-10-03**, with the choice filed in SOW-60.
+
+**Order now:**
+1. the elders read template v2 (sha256 above);
+2. #180 and the base PR merge green;
+3. ZEO-RT's gates switch to template v2.
