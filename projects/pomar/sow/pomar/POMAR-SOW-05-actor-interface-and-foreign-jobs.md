@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §7: PR 1 (class and image selector) in progress; PR 2 waits on the profrod-site job list; §2 accepted; r22 answered (§6)
+resting: HELD   # §8: PRs 1, 3 and 4 built (#21, #22, #23) and await Rod; PR 2 waits on the profrod-site job list; §2 accepted; r22 answered (§6)
 title: "POMAR: the actor interface for R-38's L2, and running another project's jobs (profrod-site's Python) in Pomar guests"
 authority: "the elders' ruling withdrawing the tailscaled switch, section 5 (issuecomment-5843004444); R-38 sections 2.3 and 3.7"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -26,7 +26,7 @@ ledger:
   - claim: "running profrod-site's Python jobs in Pomar guests: what it needs, and how it fits the no-Python rule"
     state: RULED-BUILDING
     commit: none
-    check: "ruled (issuecomment-5843279196 §2); §7: PR 1 (class and image selector) first; PR 2 waits on the profrod-site job list; PRs 3 (PyPI proxy) and 4 (copy-out) follow in order"
+    check: "ruled (issuecomment-5843279196 §2); §8: PR 1 #21 (b1fe4739), PR 3 #22 (2b76f68d), PR 4 #23 (65c83c72, stacked on #21), each GREEN on its committed tree, await Rod; PR 2 waits on the profrod-site job list; wiring the PyPI proxy into attempts follows PR 2"
   - claim: "r22 (Gatekeeper and the per-actor accounts) read in full"
     state: READ-AND-ANSWERED
     commit: none
@@ -234,3 +234,50 @@ r22 (issuecomment-5843280503) §6 sets seven rules for accounts that run tools a
 **The interim wrapper change** (§2.2.1: read-only fetch for profrod-site, and nothing else) is for whoever maintains `zgh`: the stream's allow-list tool, outside Pomar's repository. POMAR proposes the one-line change and doesn't make it itself. `zgh`'s allow-list is a boundary the stream is ruled by, not one it edits.
 
 **#744** (profrod-site's backlog, moved from the public repository, POMAR-SOW-04 §20) is the same work. Its items map onto the four PRs above, plus the job list.
+
+## 8. PRs 1, 3 and 4 built; PR 2 still waits on the job list (2026-09-26)
+
+Each PR is GREEN on its committed head under `make verify` with the hygiene deny-list, and each waits on Rod's approval.
+
+| § 7 item | PR | Head | What it gives |
+|---|---|---|---|
+| 1. class and image selector | #21 | `b1fe4739` | a start may name a job class; each class carries its own caps, concurrency, guest pins and base |
+| 3. PyPI proxy | #22 | `2b76f68d` | `internal/pypiproxy` (the ruled test is `TestFileNotInLockIsRefused`) |
+| 4. copy-out | #23 | `65c83c72` | named outputs, copied out of the guest, checked, and recorded in the entry and the result document; stacked on #21 |
+
+**PR 3, the PyPI proxy:**
+- **Serves:** only the simple API's project pages (JSON, PEP 691) and their files. It takes GET and HEAD only, no CONNECT, no absolute-form request, no query, and no host from a request.
+- **Fetches:** pages only from the Python Package Index, and files only from its files host. It never follows a redirect.
+- **The lock:** the sha256 set of a `--require-hashes` requirements file. Any other algorithm, and any requirement without a hash, is refused.
+- **What it lists:** a project page lists only locked files on the files host.
+- **The ruled refusal:** a file whose digest is not in the lock is refused before anything is fetched, and the upstream is never asked for it.
+- **Checking:** a fetched file is checked against its digest before it is cached or served. The cache is by digest, and a file is cached whole or not at all.
+- **Not yet wired into attempts:** that waits for PR 2, the Python base. Until a guest has Python, no attempt can use the proxy.
+
+**PR 4, copy-out:**
+- **Declaring:** a start names outputs (`-output NAME`, at most 16). They need a source.
+- **In the guest:** with outputs, the shim runs the command as a child. When it exits, the shim:
+  1. kills the job uid's other processes;
+  2. stages each named output that is a regular file, not a symlink, within a 64 MiB total cap;
+  3. exits with the command's status.
+- **On the host:**
+  - **The helper** copies the staged files out while the guest is up.
+  - **The manager** checks them again on the host, removes anything that is not a regular file or is over the cap, and makes the rest read-only. It records each output's name, status, bytes and sha256 in the entry and the result document.
+- **Fetching:** `GET /v1/attempts/{id}/outputs/{name}` and `pomar attempt output` serve a recorded output, checked against its sha256.
+- **Without outputs,** an attempt runs exactly as before.
+
+**PR 4 was run in a real guest** (`evidence/.../POMAR-SOW-05/pc23-e2e-copy-out.log`). The attempt exited 3 and the status was kept.
+- **Copied out, checked, and recorded `ok` with sha256:**
+  - `report.txt`;
+  - a file a background loop kept appending to. Its growth stopped at 180 bytes when the loop was killed, and its record matches the file.
+- **Refused by the shim and recorded `missing`:** a symlink to `/etc/passwd`, a 70 MB file, and an absent name.
+- **An attempt without outputs** ran as before, with no `/pomar/outputs` (`pc23-e2e-no-outputs.log`).
+
+**Stated limits (PR 4):**
+- A guest that gained root could stream more than the cap before the host's check. That is bounded by the data root's volume, like its own rootfs clone.
+- There is no per-copy timeout, as there is no wall-clock timeout today (§2).
+
+**Still waiting:**
+- PR 2 (the Python base) waits on the profrod-site stream's job list.
+- The PyPI proxy's wiring waits on PR 2.
+- The interim `zgh` change is proposed (§7), not made.
