@@ -1,0 +1,123 @@
+#!/bin/bash
+# gh-ledger-v3.sh - the only way ZEO-LEDGER reaches GitHub while its pane holds the architect's credential
+# (elders' review r5, Q-G1 B condition 1, org#734 comment 5832226477). Refuses every call outside the allowlist
+# and logs every call, allowed or refused, as time, method, path, decision and exit. Field values are never logged.
+# v1 used an associative array, which macOS bash 3.2 lacks: it died while parsing and exited 0 (it sent nothing,
+# but it failed open). v2 checked fields inside $(...), where a refusal exits only the subshell: a doubled force
+# field was logged as refused and then sent. v3: every exit before a decision is 5; all checks run in this shell;
+# a checked field given twice, a field read from a file, --input outside git objects, --hostname, an attached
+# flag form, a second path, and a path with .. // % or a backslash all refuse. GH_LEDGER_DRYRUN=1 decides and
+# logs but never calls gh; the self-test runs only that way, so no test call can reach GitHub.
+# Usage: gh-ledger-v3.sh api <gh api arguments>   (only the api subcommand; no graphql)
+# Allowlist:
+#   repository  rodriveracom/org-zeroemployeeorg only
+#   reads       any GET on it
+#   writes      POST git/blobs, git/trees, git/commits (the only calls that may use --input)
+#               POST git/refs creating refs/heads/records/zeo-ledger or an integrate branch
+#               PATCH git/refs/heads/<those branches> with force=false only
+#               POST merges with base = an integrate branch (a new commit on top of it, so a fast-forward of it)
+#               POST pulls with head = one of those branches and base = main
+#               POST issues/<n>/comments for n in COMMENT_THREADS
+#   never       anything else: merge, review, update-branch, DELETE, settings, rulesets, another repository
+set -uo pipefail
+GH=/opt/homebrew/bin/gh
+REPO=rodriveracom/org-zeroemployeeorg
+COMMENT_THREADS=" 734 729 "
+LOG=${GH_LEDGER_LOG:-/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-calls.tsv}
+BRANCH_RE='^(records/zeo-ledger|zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?)$'
+INTEG_RE='^zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?$'
+METHOD="-"; APATH="-"; DONE=""
+
+log() { printf '%s\t%s\t%s\t%s\t%s\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$1" "$2" "$3" "$4" >> "$LOG"; }
+trap 'r=$?; if [ -z "$DONE" ]; then log "$METHOD" "$APATH" "ABORTED before decision" "$r"; echo "gh-ledger ABORT" >&2; exit 5; fi' EXIT
+refuse() { DONE=1; log "$METHOD" "$APATH" "REFUSED: $1" "-"; echo "gh-ledger REFUSE: $1 ($METHOD $APATH)" >&2; exit 4; }
+
+[ "${1:-}" = api ] || { APATH="${1:-none}"; refuse "only 'api' is allowed"; }
+shift
+ARGS=("$@")
+explicit=""; hasfield=0; hasinput=0; path=""
+FK=(); FV=(); FT=()
+i=0
+while [ $i -lt ${#ARGS[@]} ]; do
+  a=${ARGS[$i]}
+  case "$a" in
+    -X|--method) i=$((i+1)); explicit=${ARGS[$i]:-};;
+    -X*) explicit=${a#-X};;
+    --method=*) explicit=${a#--method=};;
+    -f|--raw-field|-F|--field)
+      i=$((i+1)); kv=${ARGS[$i]:-}; hasfield=1
+      FK[${#FK[@]}]=${kv%%=*}; FV[${#FV[@]}]=${kv#*=}; FT[${#FT[@]}]=$a;;
+    -f*|-F*|--field=*|--raw-field=*) refuse "attached field flag form";;
+    --input) i=$((i+1)); hasfield=1; hasinput=1;;
+    --input=*) hasfield=1; hasinput=1;;
+    --hostname|--hostname=*) refuse "--hostname";;
+    --jq|-q|-H|--header|--template|-t|--cache|-p|--preview) i=$((i+1));;
+    -*) ;;
+    *) if [ -z "$path" ]; then path=$a; else refuse "second positional argument"; fi;;
+  esac
+  i=$((i+1))
+done
+if [ -n "$explicit" ]; then METHOD=$(printf '%s' "$explicit" | tr '[:lower:]' '[:upper:]'); elif [ $hasfield = 1 ]; then METHOD=POST; fi
+APATH=${path#/}
+[ -n "$APATH" ] || refuse "no path"
+case "$APATH" in *..*|*//*|*%*|*\\*) refuse "path form";; graphql*) refuse "graphql is not allowed";; esac
+P=${APATH%%\?*}
+case "$P" in "repos/$REPO"|"repos/$REPO/"*) ;; *) refuse "outside $REPO";; esac
+SUB=${P#repos/$REPO}; SUB=${SUB#/}
+
+# The checked fields, read in this shell: at most once each, never from a file (-F key=@file).
+V_ref=""; V_force=""; V_base=""; V_head=""
+for k in ref force base head; do
+  n=0; v=""; j=0
+  while [ $j -lt ${#FK[@]} ]; do
+    if [ "${FK[$j]}" = "$k" ]; then
+      n=$((n+1)); v=${FV[$j]}
+      case "${FT[$j]}:$v" in -F:@*|--field:@*) refuse "field $k read from a file";; esac
+    fi
+    j=$((j+1))
+  done
+  [ $n -le 1 ] || refuse "field $k given $n times"
+  case $k in ref) V_ref=$v;; force) V_force=$v;; base) V_base=$v;; head) V_head=$v;; esac
+done
+
+ok=""
+if [ "$METHOD" = GET ]; then
+  [ $hasinput = 0 ] || refuse "--input on a read"
+  ok="read"
+else
+  case "$METHOD $SUB" in
+    "POST git/blobs"|"POST git/trees"|"POST git/commits") ok="git-data object";;
+    *) [ $hasinput = 0 ] || refuse "--input outside git-data objects";;
+  esac
+  if [ -z "$ok" ]; then
+    case "$METHOD $SUB" in
+      "POST git/refs")
+        b=${V_ref#refs/heads/}
+        [[ "$V_ref" == refs/heads/* && "$b" =~ $BRANCH_RE ]] || refuse "ref create for '$V_ref'"
+        ok="ref create $b";;
+      "PATCH git/refs/heads/"*)
+        b=${SUB#git/refs/heads/}
+        [[ "$b" =~ $BRANCH_RE ]] || refuse "ref update for '$b'"
+        [ "$V_force" = false ] || refuse "ref update without force=false"
+        ok="ref fast-forward $b";;
+      "POST merges")
+        [[ "$V_base" =~ $INTEG_RE ]] || refuse "merge into '$V_base'"
+        ok="build merge into $V_base";;
+      "POST pulls")
+        h=${V_head#*:}
+        [[ "$h" =~ $BRANCH_RE ]] || refuse "pull request from '$h'"
+        [ "$V_base" = main ] || refuse "pull request base '$V_base'"
+        ok="open pull request from $h";;
+      "POST issues/"*"/comments")
+        n=${SUB#issues/}; n=${n%/comments}
+        [[ "$n" =~ ^[0-9]+$ && "$COMMENT_THREADS" == *" $n "* ]] || refuse "comment on #$n"
+        ok="comment on #$n";;
+      *) refuse "write not on the allowlist";;
+    esac
+  fi
+fi
+DONE=1
+if [ "${GH_LEDGER_DRYRUN:-}" = 1 ]; then log "$METHOD" "$APATH" "DRYRUN ALLOWED: $ok" "-"; exit 0; fi
+"$GH" api "${ARGS[@]}"; rc=$?
+log "$METHOD" "$APATH" "ALLOWED: $ok" "$rc"
+exit $rc

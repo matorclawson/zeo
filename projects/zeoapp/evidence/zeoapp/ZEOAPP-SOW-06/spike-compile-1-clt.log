@@ -1,0 +1,81 @@
+# CLT compile of the Makefile document-tests file set (tests removed) + spike, toolchain: /Library/Developer/CommandLineTools
+app/Operator/OperatorRichEditor.swift:8:24: error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+  6 |     var focusRequest = 0
+  7 |     var legacyChanged: (OperatorDocument) -> Void = { _ in }
+  8 |     @State private var height: CGFloat = 42
+    |                        `- error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+  9 |     @State private var expanded = false
+ 10 |     var body: some View {
+
+SwiftUI.State:1:145: note: 'State()' declared here
+1 | @attached(accessor, names: named(init), named(get), named(set)) @attached(peer, names: prefixed(`_`), prefixed(__), prefixed(`$`)) public macro State() = #externalMacro(module: "SwiftUIMacros", type: "StateMacro")
+  |                                                                                                                                                 `- note: 'State()' declared here
+
+app/Operator/OperatorRichEditor.swift:9:24: error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+  7 |     var legacyChanged: (OperatorDocument) -> Void = { _ in }
+  8 |     @State private var height: CGFloat = 42
+  9 |     @State private var expanded = false
+    |                        `- error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+ 10 |     var body: some View {
+ 11 |         VStack(alignment: .leading, spacing: 7) {
+
+SwiftUI.State:1:145: note: 'State()' declared here
+1 | @attached(accessor, names: named(init), named(get), named(set)) @attached(peer, names: prefixed(`_`), prefixed(__), prefixed(`$`)) public macro State() = #externalMacro(module: "SwiftUIMacros", type: "StateMacro")
+  |                                                                                                                                                 `- note: 'State()' declared here
+
+app/Operator/OperatorRichEditor.swift:8:24: error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+  6 |     var focusRequest = 0
+  7 |     var legacyChanged: (OperatorDocument) -> Void = { _ in }
+  8 |     @State private var height: CGFloat = 42
+    |                        `- error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+  9 |     @State private var expanded = false
+ 10 |     var body: some View {
+
+SwiftUI.State:1:145: note: 'State()' declared here
+1 | @attached(accessor, names: named(init), named(get), named(set)) @attached(peer, names: prefixed(`_`), prefixed(__), prefixed(`$`)) public macro State() = #externalMacro(module: "SwiftUIMacros", type: "StateMacro")
+  |                                                                                                                                                 `- note: 'State()' declared here
+
+app/Operator/OperatorRichEditor.swift:9:24: error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+  7 |     var legacyChanged: (OperatorDocument) -> Void = { _ in }
+  8 |     @State private var height: CGFloat = 42
+  9 |     @State private var expanded = false
+    |                        `- error: external macro implementation type 'SwiftUIMacros.StateMacro' could not be found for macro 'State()'; plugin for module 'SwiftUIMacros' not found
+ 10 |     var body: some View {
+ 11 |         VStack(alignment: .leading, spacing: 7) {
+
+SwiftUI.State:1:145: note: 'State()' declared here
+1 | @attached(accessor, names: named(init), named(get), named(set)) @attached(peer, names: prefixed(`_`), prefixed(__), prefixed(`$`)) public macro State() = #externalMacro(module: "SwiftUIMacros", type: "StateMacro")
+  |                                                                                                                                                 `- note: 'State()' declared here
+
+app/Operator/OperatorRichEditor.swift:65:29: error: cannot find '$expanded' in scope
+ 63 |             if !expanded { editor.frame(height: max(42, height)) }
+ 64 |         }
+ 65 |         .sheet(isPresented: $expanded) {
+    |                             `- error: cannot find '$expanded' in scope
+ 66 |             VStack(spacing: 12) {
+ 67 |                 HStack { Button("Back", systemImage: "chevron.left") { expanded = false }.keyboardShortcut(.cancelAction); Spacer(); Text(session.status).font(.caption).foregroundStyle(.secondary) }
+
+app/Operator/OperatorRichEditor.swift:17:26: error: cannot assign to property: 'self' is immutable
+ 15 |                 } } label: { Image(systemName: "textformat") }.help("Format text").accessibilityLabel("Format text")
+ 16 |                 Menu { ForEach(["Bullet", "Number", "Checklist"], id: \.self) { name in Button(name) { send(name.lowercased()) } } } label: { Image(systemName: "list.bullet") }.help("Lists").accessibilityLabel("Lists")
+ 17 |                 Button { expanded = true } label: { Image(systemName: "arrow.up.left.and.arrow.down.right") }.buttonStyle(.plain).help("Expand writing").accessibilityLabel("Expand writing")
+    |                          `- error: cannot assign to property: 'self' is immutable
+ 18 |                 Button { send("attach-files") } label: { Image(systemName: "paperclip") }.buttonStyle(.plain).help("Add files").accessibilityLabel("Add files")
+ 19 |                 Menu {
+
+app/Operator/OperatorRichEditor.swift:67:72: error: cannot assign to property: 'self' is immutable
+ 65 |         .sheet(isPresented: $expanded) {
+ 66 |             VStack(spacing: 12) {
+ 67 |                 HStack { Button("Back", systemImage: "chevron.left") { expanded = false }.keyboardShortcut(.cancelAction); Spacer(); Text(session.status).font(.caption).foregroundStyle(.secondary) }
+    |                                                                        `- error: cannot assign to property: 'self' is immutable
+ 68 |                 OperatorRichText(session: session, focusRequest: 1, height: .constant(500), legacyChanged: legacyChanged)
+ 69 |             }.padding(24).frame(minWidth: 650, minHeight: 550)
+
+app/Operator/OperatorRichEditor.swift:78:80: error: cannot find '$height' in scope
+ 76 |     }
+ 77 |     private var editor: some View {
+ 78 |         OperatorRichText(session: session, focusRequest: focusRequest, height: $height, legacyChanged: legacyChanged)
+    |                                                                                `- error: cannot find '$height' in scope
+ 79 |             .overlay(alignment: .topLeading) {
+ 80 |                 if session.document.plainText.isEmpty {
+exit=1

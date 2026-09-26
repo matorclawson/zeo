@@ -1,0 +1,46 @@
+{
+  "purpose": "Repository-specific Linux/static enrollment request; not an installed worker policy or authorization",
+  "repository": "rodriveracom/zeoapp",
+  "repository_id": 20,
+  "org_id": 2,
+  "existing_server": "https://mac-mini.tail29b7b0.ts.net:8443",
+  "existing_linux_venue": "zeoci on existing matormini infrastructure",
+  "required_labels": {
+    "platform": "linux/arm64",
+    "pool": "zeo-canary-20260914",
+    "repo": "rodriveracom/zeoapp"
+  },
+  "proposed_service_name": "zeo-woodpecker-agent-zeoapp.service",
+  "proposed_guest_root": "/home/rodbot.guest/zeoapp-agent",
+  "agent_id": null,
+  "capacity": 1,
+  "initial_no_schedule": true,
+  "admission": "Use existing worker-admission controller and current accepted service-name support; only that controller enables scheduling within admitted scope",
+  "source_image_required": "sha256:195bad14b6a0ebe6b0aa394ae9633639b78a1c911358c649af85fd99e7529562",
+  "source_image_availability": "UNVERIFIED; pull:false requires trusted owner to verify installed image before admission",
+  "first_existing_pipelines": [
+    6,
+    8
+  ],
+  "commands": [
+    "verify exact CI_COMMIT_SHA and no host sockets/credentials",
+    "drop to UID65534",
+    "bash scripts/ci/static-v1.sh"
+  ],
+  "requires_owner_binding": [
+    "fresh repository-specific agent registration secret retained in guest/controller custody",
+    "assigned agent ID and exact repo20 policy",
+    "service/environment/firewall/tool digests",
+    "current shared storage/memory and bounded resource admission",
+    "repository-scoped publisher policy only if ci/zeo static receipt publication is additionally required"
+  ],
+  "not_requested": [
+    "unpause or relabel agents1/2",
+    "shared worker recovery or job cleanup",
+    "new controller installation",
+    "credential repair or rotation",
+    "native/macOS admission",
+    "GitHub ruleset mutation"
+  ],
+  "native_requirement": "Static result must never satisfy ci/zeo/zeoapp-native"
+}
