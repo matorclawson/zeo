@@ -160,3 +160,43 @@ Nothing requires the head to contain the latest `main`. So **#172 and #173, both
   - every item names its owning stream.
 
   **Nothing of `apply` is built yet.**
+
+## Update, 16:45Z: D-1 to D-8 v2, D-1b and M-0 v2 as drafts for an early read; the CI fix in the gate; #175
+
+**The drafts** are in `drivefix-v2-draft/`, with SHA256SUMS and `RUNBOOK.md`: the order, timings and r9 §5.9's abort path. Each is a standalone file with the same guards as D-0 v2. They are posted now so the elders have the most time.
+
+**What changes before they are final** (tomorrow, before 20:00 London). Everything else is final unless the elders say otherwise:
+1. `EXCLUDED` in D-3 and D-4, the named list of processes the open-files gate ignores, is written from D-0 v2's root readback. It is empty today.
+2. D-8's `HC_BIN`, `HC_SHA` and `HC_MANIFEST` name the `zeo` build of merged `main` that ZEO-RT makes before it moves. D-8 stops while they are unset.
+
+**r9 §5, point by point:**
+
+| r9 | Where |
+|---|---|
+| §5.1 r16 form | every step is a file, refuses anything but `rodadmin` with `sudo` on matormini |
+| §5.3 the seat gate | D-1 needs both counts at 0: `pgrep -x claude` and the executable count. D-0 v2 proves they agree |
+| §5.3 open files | D-3 and D-4 count processes by full name (`lsof +c 0`; plain `lsof` cuts names to 9 characters), minus `EXCLUDED`, which is printed |
+| §5.3 plist paths | D-1 records each job's path from `launchctl print` in `/private/var/root/zeo-drivefix-jobs.txt` before booting it out; D-7 bootstraps from that record and stops without it |
+| §5.3 how VMs start | D-7 starts them as they were started: `colima start -p` as `rodbot`, from `/private/tmp` |
+| §5.4 five volumes | D-6 checks each volume honours ownership before closing its top folder, and stops if not |
+| §5.5 idle panes | the operator's choice at 21:00: `cd ~` in each pane, or D-1b (ends `rodbot`'s tmux server after typing `end`) |
+| §5.6 D-4 | nohup with a root-only log and a pidfile; a second start only reports; the volume's system folders are skipped in the chown and pruned in the check; two walks budgeted; the ctime note |
+| §5.7 freeze last | D-7 lifts the freeze only if all seven jobs run and both `204`s answer; otherwise it stays frozen |
+| §5.8 new session | D-8 in a new session, with each VM host agent's parent (`launchd` = not held by a session), jobs, `204`s, and `zeo host check` as `rodbot` from a pinned build |
+| §5.9 abort, DuckTyper | the runbook's abort paragraph. D-8 asks whether DuckTyper's agreement covers the write test, and otherwise skips its 16 checkouts, found by path or remote, counting them apart |
+
+**A new local gate** (ZEO-RT's `colima-zeoci`) makes D-1 stop, as SOW-58 §2 found.
+
+**M-0 v2** adds `Read(~/.claude/.credentials.json)` and `Read(~/.codex/**)` to the deny list, and archives existing settings rather than overwriting them.
+
+**Tested here, as `rodbot`, without root:**
+- D-3's process gate: the full names come out, and the exclusions work;
+- D-4's work part, on a scratch folder: a file becomes `rodbot:staff`; `.Trashes` is skipped and not reported; a name with spaces works; a symlink isn't followed;
+- D-8's DuckTyper detection: 16 of 115 checkouts;
+- M-0 v2's two JSON documents are valid, with 20 deny rules.
+
+**Code:**
+- [#175](https://github.com/rodriveracom/zero-employee/pull/175) is open: `authorized-keys`, and the tailnet name out of `hosts/`. A README path follow-up (`cc3a341e`) waits for its gate.
+- **The CI fix** (§4) is `99dda5d4` on `principal/ci-stale-base-redispatch-20260926`.
+  - Its first gate failed in 40 s on ZEO-RT's own plan: single quotes inside the gate's `su -c '…'`. Plan v2 is running.
+  - Locally, `./internal/localci` and `./internal/delivery` pass in full.
