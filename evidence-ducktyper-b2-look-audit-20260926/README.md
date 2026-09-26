@@ -30,7 +30,7 @@ World props have no sheet of their own because they only exist inside the sets: 
    - Every pose has a thick cream die-cut outline and floats in front of the set. Nothing stands in front of them, their shadows don't match the set, and there's no contact with the floor.
    - They face the camera and talk. Nobody *does* anything, holds anything, or reacts to anyone.
 
-5. **Prof Rod is off-model.** Across his 16 poses his hair flips between dark brown and orange-auburn (`act-holding-trophy`, `act-presenting`, `act-shrugging`, `act-strategic-thinking`, `act-wielding-atomic-power`). The "Rod" on his sweater is clipped differently each time, and the paint splotches on his trousers come and go. On a sheet this reads as generated, not drawn. The three characters are also drawn in three rendering styles: clean vector cel (Mator), a grain-textured robe (Quackster), and a bold-outline cartoon (Rod).
+5. ~~Prof Rod is off-model.~~ **Retracted (2026-09-26, the operator's correction).** Every Prof Rod pose is consistent. The hair colors I reported came from a bug in my contact sheet: I pasted all 33 SVGs inline into one page, and these files reuse the same gradient ids (`id="Gradient1"`), so one file's gradients painted another's hair. The sheet above is now rendered with each SVG in its own `<img>` document. Rendered correctly, the only visible difference across the three characters is that each is drawn in its own style.
 
 6. **Scenery is baked into the poses.** An easel, a chalkboard, a desk, a chess table, a reading chair and a whole lightning tile come with their poses, each at its own perspective. The chalkboard appears in `lab` and in `marketplace` alike. It floats in 975 S3/S7, and the easel stands in front of the office. The pose decides the set instead of the set hosting the pose.
 
@@ -52,6 +52,6 @@ World props have no sheet of their own because they only exist inside the sets: 
 - **Items 1, 9 and 10 are the world.** Layered sets with a ground plane, value contrast and a key light will lift every slide at once, so the art bible starts there.
 - **Items 2, 4, 6 and 7 are staging.** The camera needs shot variety; the characters need to be placed *in* the set, acting, with props in hand; and poses need to lose their baked scenery.
 - **Item 3 is the metaphor props.** It's the difference between explaining and showing.
-- **Item 5 needs the operator's call:** redraw, or pick one hair color and retire the off-model poses.
+- **Item 5 is retracted:** it was a bug in my sheet, not in the art.
 
 The first real page (B5) should hit items 1–4 and 7–9 at once, so the operator can judge the direction on one deck.
