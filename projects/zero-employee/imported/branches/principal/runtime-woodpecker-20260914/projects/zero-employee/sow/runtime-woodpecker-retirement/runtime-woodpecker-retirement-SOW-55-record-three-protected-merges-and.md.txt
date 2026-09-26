@@ -1,0 +1,129 @@
+---
+sow: runtime-woodpecker-retirement
+n: 55
+schema_rev: 17
+project: zero-employee
+status: FINDING
+lifecycle: RECON
+created: "2026-09-15"
+updated: "2026-09-15"
+genre: sow
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator and elders issue703 protected Runtime cutover
+---
+
+**Created:** 2026-09-15 · **Last-updated:** 2026-09-15 · **Status:** FINDING
+
+All three originally blocked Runtime PRs are merged through normal GitHub protection. The owner-only ruleset cutover is complete; owner credentials remain on localhost. Ruleset21196807 requires ci/zeo/runtime and ci/zeo/runtime-native from App4796237, with all other owner-exported protections preserved. Existing approvals survived the base-only integration commits. Every merge used an exact-head constraint; none used admin bypass or self-approval.
+
+The resulting main is 23f608f071ecc2d76c52e730a91afb99232d1b59. Its own native qualification PASSED, but its signed Linux qualification FAILED in TestPreFenceInterruptionsReconcileOrResume/old-fence-intent/resume-candidate with recovery old writer fence failed or uncertain. Both results have been published truthfully through App4796237. No green main or completed Runtime migration is claimed. The PR heads passed before merge; their receipts were not reused to bless the different main commit.
+
+## Protected merge and check readback
+
+```json
+{
+  "prs": [
+    {
+      "headRefOid": "fc7674464271bf336b9e6a3a6bd31b3dc7016f3d",
+      "mergeCommit": {
+        "oid": "a0b4f9741587fde1db9a40d7bb13966406952a52"
+      },
+      "mergedAt": "2026-09-15T13:52:58Z",
+      "state": "MERGED",
+      "checks": [
+        {
+          "id": 104222164205,
+          "name": "ci/zeo/runtime",
+          "head_sha": "fc7674464271bf336b9e6a3a6bd31b3dc7016f3d",
+          "conclusion": "success",
+          "html_url": "https://github.com/rodriveracom/zero-employee/runs/104222164205"
+        },
+        {
+          "id": 104377889610,
+          "name": "ci/zeo/runtime-native",
+          "head_sha": "fc7674464271bf336b9e6a3a6bd31b3dc7016f3d",
+          "conclusion": "success",
+          "html_url": "https://github.com/rodriveracom/zero-employee/runs/104377889610"
+        }
+      ],
+      "number": 124
+    },
+    {
+      "headRefOid": "b669ecefdfc19066f764acaa3eb0fb24d08456a9",
+      "mergeCommit": {
+        "oid": "0b3d64ff31fd61c6abf04150114c12c8f270441b"
+      },
+      "mergedAt": "2026-09-15T14:10:11Z",
+      "state": "MERGED",
+      "checks": [
+        {
+          "id": 104415645930,
+          "name": "ci/zeo/runtime",
+          "head_sha": "b669ecefdfc19066f764acaa3eb0fb24d08456a9",
+          "conclusion": "success",
+          "html_url": "https://github.com/rodriveracom/zero-employee/runs/104415645930"
+        },
+        {
+          "id": 104416757853,
+          "name": "ci/zeo/runtime-native",
+          "head_sha": "b669ecefdfc19066f764acaa3eb0fb24d08456a9",
+          "conclusion": "success",
+          "html_url": "https://github.com/rodriveracom/zero-employee/runs/104416757853"
+        }
+      ],
+      "number": 113
+    },
+    {
+      "headRefOid": "60e10dc8acaa096086dbc8210a53922fe555826c",
+      "mergeCommit": {
+        "oid": "23f608f071ecc2d76c52e730a91afb99232d1b59"
+      },
+      "mergedAt": "2026-09-15T14:20:57Z",
+      "state": "MERGED",
+      "checks": [
+        {
+          "id": 104419739938,
+          "name": "ci/zeo/runtime",
+          "head_sha": "60e10dc8acaa096086dbc8210a53922fe555826c",
+          "conclusion": "success",
+          "html_url": "https://github.com/rodriveracom/zero-employee/runs/104419739938"
+        },
+        {
+          "id": 104420826506,
+          "name": "ci/zeo/runtime-native",
+          "head_sha": "60e10dc8acaa096086dbc8210a53922fe555826c",
+          "conclusion": "success",
+          "html_url": "https://github.com/rodriveracom/zero-employee/runs/104420826506"
+        }
+      ],
+      "number": 123
+    }
+  ],
+  "main": "23f608f071ecc2d76c52e730a91afb99232d1b59"
+}
+```
+
+## Per-source qualification and retirement
+
+PR113 integration full isolated gate v2 exited0, log SHA256 bf20fb82ca4f978d54379546d4d412eb6133808f6b6d19e65ac36b69070f6aba. Tested merge tree 4db58746bf6e81d7a306c4ff6dfe308d874a6de7 matches committed head b669ecefdfc19066f764acaa3eb0fb24d08456a9. Its signed Linux request cd2644956c78bf6e0c1bae5334ed4888a512b0dd38ff04feeda5383db2f6eaa6 passed, log67fadb77976ce5262ab87e8f6b005ce9f384f53f52144975b6cc123a832152f2, receipt d063de87f01fb58b81a76f805010fdb601f5f1d0f07e9f528eb89daa7b342f05. Native request ab38139a3af19b4729c840e20c110c9a50f2d582251e0a042e3bad1d9f7efa7b passed, log150216933b152f878c18f89727973f8bddb3a216b34109ca08dfc26f9a4bbbd3, receipt9ccf274d554f25fa4ab291f432ea2b1dbb23336e2959cb84899b13a86b933f09, retirement2026-09-15T14:09:50.841483Z.
+
+PR123 combined-tree full isolated gate v3 exited0, log79e25c1664687b7a8b920a470cb561fa97260189be93179be41a6e30f9c03eef. Tested tree2c2954934238038c9c04113b766d887408dcbd13 also matched integration against actual merged main, committed as60e10dc8acaa096086dbc8210a53922fe555826c. Signed Linux request35aeb326c62d0c991d754acdf94d5e173f0afdbf6a6445d033703de61088d298 passed, logde5416aa02f2b02160277a763c9ff0b75dd0a8e93cdf96705bb93a1029e6b2e7, receipt9055372db255881fb5fbcb75be926643888cae64f39d3f66883ccbff6cf19c1f. Native request0d2154fbf6d63606f631cfe1fd6e219d2fb64fa72ab10086d879cd745e8b7613 passed, log89e3c9dd3ff5a930d7e17180b5fa6e4033f4136326e4e867f4e05f107616ba0a, receipt6df8413fa28b60e5df8ea3c739c2d21b22009c94978bc54e3f7dbc3a54777b25, retirement2026-09-15T14:20:24.089354Z. Independent readback verified both retired PR clone directories absent.
+
+Merged main native requestaad5e101fd19f38d7f6c2a4654ea1024cec087934970a13d141d21b6a2d77020 passed, log6958431ba678f1b43845fee3c9f930edade0e863cd3ff8478ca66ddd32bf1feb, receiptdbfddf09dc3194dbdea19cfd6685f2f49d238b2752aa28717b74d30ff8d12fba. Supported ci-native publish completed retirement first and published the actual main candidate with --pull0.
+
+Merged main Linux request82823aaa9822fe35e1d7268d33225f6d1bb2b09fec3ec4726ce993780468b7d6 returned FAILED/exit1, log940d2902714ba5158d8763ab0fdb7de218cd16e89987956b3622ebf1e834a923, receipt64a68cff4958a79a181c03047e03d81b4fb143ae321653fa4256a9770d68d5a0. Whole-log inspection identified the one failing crash-recovery subtest and the propagated go-test/make/worker exits. This failure is retained; it is not rewritten by later qualification.
+
+All native runs used the unchanged signed custody qualification, sealed template and external APFS venue documented in SOW53. Qualified host tool sourcebb4ef83957b07a82ccf19b0e85887726af73c81b, binary6461b3b429ee76c988e05e2399af38851adaa030c205dd796f4ece401939c7f2. Delegated key authorization and expiry2026-10-15T11:03:31Z remain unchanged. Each native log retains the known Woodpecker temporary-directory unlink error; full VM retirement, not successful directory cleanup, removes that residual data before publication. Production actors, historical proof VM and sealed originals are preserved.
+
+## Main failure diagnosis and follow-up source
+
+The failing recovery test inherits a one-millisecond shared observation budget from transition_test.go's fixture. process.go runs multiple registration/process observations under that shrinking deadline. A deadline expiration before the next observation produces Unknown and correctly refuses fencing. The main log lacks individual observation timings, so scheduling delay is a hypothesis, not a proven historical measurement. A bounded isolated experiment is in progress: inject5ms registration-observation latency into the failing test, require the same refusal with the original budget, then require successful recovery with a one-second test budget, twenty repetitions and the whole cutover package. Production timeout and uncertain-fence rules are unchanged.
+
+The remaining local custody CLI, cleanup and token-diagnostic fixes were reconciled with main. A combined full gate passed Go tests but failed the release-fragment gate because these public CLI changes lacked a fragment. The fragment is now added and classified patch. Completion of release-fragment, test-host-safety and no-Python gates passed in isolated static gate v5, loga6d33553f55f94761292cf8ce57764b3ce2d6b44c68f43a94e43a11d72f63922. Prior failed gate v4 loge45026bc94e29c75216ce1cecdbeb7412903ba9e594c228461106e4833dd9ba3 remains retained. Integration commit840d745a1a3cdd484957681f1b54ce28800d21e9 is local only; the new test correction is uncommitted pending the experiment. Exact committed-source qualification and independent review remain required before publication/merge of that follow-up.
+
+## Remaining work
+
+Repair and requalify the actual main failure through a reviewed follow-up. Finish bounded normal org/Runtime worker handoff, native event routing, mount/custody-deadline admission guards and Actions workflow retirement, then remaining commissioned repositories. The worker handoff has been inspected and designed in SOW43 but is not implemented; no registration or grant record was fabricated. Inference remains parked. All temporary orchestration helpers are outside repositories; lasting changes are Go plus release documentation.
+
+Org coordinator readback2026-09-15T14:28:58.642213Z remained PASSED on accepted mainae2f9108a472ee190606270b075850ccdedea4ed/pipeline35. Its worker was gracefully stopped for the bounded fence-latency experiment and must be restored after it. Evidence files live under /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1 and the existing private CI receipt roots. No new owner action is requested.
