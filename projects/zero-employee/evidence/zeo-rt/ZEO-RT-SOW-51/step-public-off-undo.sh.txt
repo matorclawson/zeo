@@ -1,0 +1,9 @@
+sudo /bin/bash <<'PUBUNDO'
+# Undo: share the Public folder again, as it was (guest access on).
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+N=$(printf 'Rodbot\342\200\231s Public Folder')
+if dscl . -read "/SharePoints/$N" >/dev/null 2>&1; then echo "== already shared; nothing changed"
+else sharing -a /Users/rodbot/Public -n "$N" -S "$N" -g 001 && echo "== shared again"; fi
+sharing -l
+PUBUNDO

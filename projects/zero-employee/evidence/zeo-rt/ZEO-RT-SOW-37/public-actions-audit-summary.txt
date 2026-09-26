@@ -1,0 +1,27 @@
+Read-only audit of 12 public repos' Actions workflows, 2026-09-25 ~06:00Z (29 workflow files, the last 5 runs of each).
+
+Cost:
+- 53 runs-on entries, all ubuntu-latest. No larger, GPU or self-hosted runners, so nothing is billed.
+
+Unsafe triggers:
+- No pull_request_target and no workflow_run.
+
+Failing workflows:
+- RasaHQ/rasa-community-resources rasa-release: every 6 h, `gh pr merge 48` is blocked by the required review and by checks stuck in action_required.
+- profrodai-resources trusted-provenance: make verify fails the date gate ("maintenance overdue: locked-dependencies due 2026-09-03").
+- heist ci: 5/5 red, logs expired.
+- heist lint: an empty file.
+
+Exposures:
+- tldw claude.yml: any commenter could start a run holding the secret.
+- tldw cleanup-supabase-branch.yml: github.head_ref expanded into run: (injection).
+- zeocore docs.yml: a write token on a job that also runs on PRs.
+
+Tight limits:
+- zeocreator ci.yml: 14 min against a 15-min timeout.
+
+Schedules at risk of GitHub's 60-day disable:
+- profrodai-resources ~10-28, sovereign-agent-resources ~11-08, sovereign-agent ~11-21, rasa-community-resources ~11-21.
+
+Canon:
+- ffmpeg-zeo, homework-pub-booking and zeocore still run zeo.yml v1, which installs zero-employee unpinned. Canon v2.2 pins it. The canon itself (org issue #276) lacks a permissions block and SHA pins.

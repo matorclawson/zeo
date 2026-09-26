@@ -1,0 +1,79 @@
+ rodbot@Mac-mini  ~  sudo /bin/bash <<'STEP2CI'                                                                                                                                                                                     ✔  5335  02:56:23
+# Step 2c-i on matormini (ruling r5 §1, §8): create the user zeo-runtime.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+# The account only: nothing runs as it until step 2c-ii. No data folder, no key, no job.
+# Safe to run again: if the user is already exactly as below, it says so and changes nothing.
+# If it finds anything half-done, it stops and says what it found; nothing is changed.
+U=zeo-runtime; H=/Users/$U; ID=451
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+user=no; group=no; home=no
+dscl . -read /Users/$U >/dev/null 2>&1 && user=yes
+dscl . -read /Groups/$U >/dev/null 2>&1 && group=yes
+[ -e $H ] && home=yes
+attr() { dscl . -read "$1" "$2" 2>/dev/null | sed -nE "s/^(dsAttrTypeNative:)?$2: //p" | head -1; }
+check() {
+  bad=""
+  [ "$(attr /Users/$U UniqueID)" = "$ID" ] || bad="$bad UniqueID=$(attr /Users/$U UniqueID)"
+  [ "$(attr /Users/$U PrimaryGroupID)" = "$ID" ] || bad="$bad PrimaryGroupID=$(attr /Users/$U PrimaryGroupID)"
+  [ "$(attr /Groups/$U PrimaryGroupID)" = "$ID" ] || bad="$bad group-GID=$(attr /Groups/$U PrimaryGroupID)"
+  [ "$(attr /Users/$U UserShell)" = "/usr/bin/false" ] || bad="$bad UserShell=$(attr /Users/$U UserShell)"
+  [ "$(attr /Users/$U NFSHomeDirectory)" = "$H" ] || bad="$bad NFSHomeDirectory=$(attr /Users/$U NFSHomeDirectory)"
+  [ "$(attr /Users/$U Password)" = "*" ] || bad="$bad Password-is-not-*"
+  [ "$(attr /Users/$U IsHidden)" = "1" ] || bad="$bad IsHidden=$(attr /Users/$U IsHidden)"
+  [ "$(stat -f '%Su:%Sg %Lp' $H 2>/dev/null)" = "root:wheel 755" ] || bad="$bad home=$(stat -f '%Su:%Sg %Lp' $H 2>/dev/null)"
+  dseditgroup -o checkmember -m $U admin >/dev/null 2>&1 && bad="$bad in-admin"
+  dseditgroup -o checkmember -m $U staff >/dev/null 2>&1 && bad="$bad in-staff"
+  printf '%s' "$bad"
+}
+if [ $user$group$home = nonono ]; then
+  if [ -n "$(dscl . -search /Users UniqueID $ID)" ] || [ -n "$(dscl . -search /Groups PrimaryGroupID $ID)" ]; then
+    echo "STOP: ID $ID is no longer free; nothing changed. Tell ZEO-RT."; exit 1
+  fi
+  dseditgroup -o create -i $ID -r "zeo-runtime (primary group only)" $U &&
+  dscl . -create /Users/$U &&
+  dscl . -create /Users/$U UniqueID $ID &&
+  dscl . -create /Users/$U PrimaryGroupID $ID &&
+  dscl . -create /Users/$U UserShell /usr/bin/false &&
+  dscl . -create /Users/$U NFSHomeDirectory $H &&
+  dscl . -create /Users/$U RealName "Zeo Runtime" &&
+  dscl . -create /Users/$U Password '*' &&
+  dscl . -create /Users/$U IsHidden 1 &&
+  mkdir $H && chown root:wheel $H && chmod 755 $H ||
+  { echo "STOP: creation failed part-way; run the undo for step 2c-i, then this step again."; exit 1; }
+  echo "== created user $U"
+elif [ $user$group$home = yesyesyes ] && [ -z "$(check)" ]; then
+  echo "== already done: user $U exists exactly as step 2c-i makes it; nothing changed"
+else
+  echo "STOP: half-done state found (user=$user group=$group home=$home$( [ $user = yes ] && printf ';%s' "$(check)")); nothing changed."
+  echo "      Run the undo for step 2c-i, then this step again."
+  exit 1
+fi
+bad=$(check)
+echo "--- readback (paste this back to ZEO-RT)"
+id $U
+for k in UniqueID PrimaryGroupID UserShell NFSHomeDirectory IsHidden Password; do printf '%s: %s\n' "$k" "$(attr /Users/$U $k)"; done
+echo "group $U GID: $(attr /Groups/$U PrimaryGroupID)"
+echo "home: $(stat -f '%Sp %Su:%Sg' $H)"
+echo "admin member: $(dseditgroup -o checkmember -m $U admin >/dev/null 2>&1 && echo YES || echo no)"
+echo "staff member: $(dseditgroup -o checkmember -m $U staff >/dev/null 2>&1 && echo YES || echo no)"
+echo "authorized_keys: $([ -e $H/.ssh/authorized_keys ] && echo PRESENT || echo none)"
+[ -z "$bad" ] && echo "STEP 2C-I OK" || echo "STEP 2C-I NOT OK:$bad"
+STEP2CI
+Password:
+host: Mac-mini
+== created user zeo-runtime
+--- readback (paste this back to ZEO-RT)
+uid=451(zeo-runtime) gid=451(zeo-runtime) groups=451(zeo-runtime),12(everyone),61(localaccounts),100(_lpoperator),701(com.apple.sharepoint.group.1)
+UniqueID: 451
+PrimaryGroupID: 451
+UserShell: /usr/bin/false
+NFSHomeDirectory: /Users/zeo-runtime
+IsHidden: 1
+Password: *
+group zeo-runtime GID: 451
+home: drwxr-xr-x root:wheel
+admin member: no
+staff member: no
+authorized_keys: none
+STEP 2C-I OK

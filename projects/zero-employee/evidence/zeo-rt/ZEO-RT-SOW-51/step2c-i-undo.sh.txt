@@ -1,0 +1,19 @@
+sudo /bin/bash <<'UNDO2CI'
+# Undo for step 2c-i on matormini (the operator's act only): removes the user zeo-runtime,
+# its group and its empty home. It refuses if the runtime's job or data folder exists (undo 2c-ii first),
+# and never removes a non-empty home. Safe to run again.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+U=zeo-runtime; H=/Users/$U
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -e /Library/LaunchDaemons/org.zeroemployee.zeo.operator.plist ] && { echo "STOP: the runtime's job exists; run the undo for step 2c-ii first. Nothing changed."; exit 1; }
+if [ -e $H ] && [ -n "$(ls -A $H 2>/dev/null)" ]; then echo "STOP: $H is not empty; nothing changed. Tell ZEO-RT."; exit 1; fi
+if [ -n "$(find /private/var/zeo-operator /private/var/zeo-seat -maxdepth 0 -user $U 2>/dev/null)" ]; then echo "STOP: a socket folder is owned by $U; run the undo for step 2a first. Nothing changed."; exit 1; fi
+dscl . -read /Users/$U >/dev/null 2>&1 && dscl . -delete /Users/$U && echo "== user removed" || echo "== no user $U"
+dscl . -read /Groups/$U >/dev/null 2>&1 && dseditgroup -o delete $U && echo "== group removed" || echo "== no group $U"
+[ -d $H ] && rmdir $H && echo "== empty home removed" || echo "== no home $H"
+echo "--- readback"
+echo "user: $(dscl . -read /Users/$U >/dev/null 2>&1 && echo STILL-THERE || echo gone)"
+echo "group: $(dscl . -read /Groups/$U >/dev/null 2>&1 && echo STILL-THERE || echo gone)"
+echo "home: $([ -e $H ] && echo STILL-THERE || echo gone)"
+UNDO2CI

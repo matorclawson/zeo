@@ -1,0 +1,17 @@
+sudo /bin/bash <<'STEPS'
+# Security step S (ruling r3 §2.3, seats cannot become root): /etc/sudoers.d/colima lets group staff run
+# /opt/colima/bin/socket_vmnet as root with no password, and that file is owned by rodbot, so a seat could
+# replace it and run its own code as root. This makes it root-owned. Colima keeps working (it only runs it).
+# Safe to run again: if it is already root-owned, it says so and changes nothing.
+F=/opt/colima/bin/socket_vmnet
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -f $F ] || { echo "STOP: $F not found; nothing changed. Tell ZEO-RT."; exit 1; }
+before=$(stat -f '%Su:%Sg %Lp' $F)
+if [ "$before" = "root:wheel 755" ]; then echo "== already done: $F is root:wheel 755; nothing changed"
+else chown root:wheel $F && chmod 755 $F && echo "== $F: $before -> $(stat -f '%Su:%Sg %Lp' $F)"; fi
+echo "--- readback (paste this back to ZEO-RT): every NOPASSWD target and who can write it"
+grep -hoE 'NOPASSWD[^:]*: *[^ ]+' /etc/sudoers /etc/sudoers.d/* 2>/dev/null | awk '{print $NF}' | sort -u | while read -r p; do
+  for f in $p; do [ -e "$f" ] && stat -f '%Sp %Su:%Sg %N' "$f"; done
+done
+echo "socket_vmnet sha256: $(shasum -a 256 $F | cut -d' ' -f1)"
+STEPS

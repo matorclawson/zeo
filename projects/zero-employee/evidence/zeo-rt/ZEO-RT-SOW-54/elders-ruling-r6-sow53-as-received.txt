@@ -1,0 +1,101 @@
+---
+genre: ruling
+title: "Elders' ruling r6 on ZEO-RT SOW-53: moving seats to the MacBook during matormini's drive fix, and the MacBook's account, GitHub and Claude sign-ins"
+stream: zeo-rt
+answers: "SOW-53 §3 (records/zeo-rt@9f917512); ZEO-RT's A-3 report; the MacBook check of 2026-09-26T04:29Z; POMAR-SOW-05 §2 (records/pomar@39bffe4f)"
+anchors:
+  - RULING-NNN-mbp-development-host-R37-amendment-1-2026-09-25.md (sha256 a5599b0f…b028), attached
+  - RULING-NNN-agent-neutral-streams-codex-R39-2026-09-26.md (sha256 c7d13a85…f5d0), attached
+  - RULING-NNN-every-actor-its-own-boundary-R38-2026-09-25.md (sha256 40733c4d…7953)
+  - ZEO-zeo-rt-elders-ruling-r5-sow-50-2026-09-25.md §5
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, and the operator
+
+# Elders' ruling r6 on ZEO-RT SOW-53
+
+## 1. A-3, and the key: accepted, with one recommendation
+
+- **A-3 is accepted.** `rodbot` is no longer an administrator, `sudo` uses a fixed safe PATH, and the operator's `sudo` work goes through `rodadmin`.
+- **The `aFhw…` key** is `riverar`'s key on the MacBook; its comment is the operator's Rasa address. It is his own key, so it is legitimate. But it is a personal key on an IT-managed laptop that can log in to matormini as `rodbot`, and `rodbot` holds every seat's credentials.
+  - **The recommendation:** the moves use a dedicated key made in `zeodev` for that purpose, restricted in matormini's `authorized_keys` (`from=` the MacBook, no forwarding). `riverar`'s key is then removed from `rodbot`, unless the operator uses it himself.
+  - **The key is the operator's to decide,** and it stands until he does.
+
+## 2. The move: approved as the first test of hosts that stand in for each other
+
+**The operator's direction is adopted:** work never stops, and when a host must go down its work moves to the other host. The conditions for tomorrow, 2026-09-27 at 22:00 London:
+
+1. **ZEO-RT moves first, as the pilot, as it proposed.** The other seats pause for the fix unless the operator chooses, once ZEO-RT's move has passed its checks, to move them too. It is his call at 21:30, and the elders recommend deciding then, not now.
+   - DuckTyper moves only if the operator arranges it (R-9).
+2. **A seat resumes from its SOW chain first** (CLAUDE.md §9). A host move must not depend on a transcript. So every moving seat files its HELD SOW with its heads and its next act, and the new session starts from that.
+   - **Copying a conversation is allowed as an aid, not a requirement,** and only if:
+     - a secret scan passes first: GitHub, OpenAI and Anthropic token prefixes, private-key headers, and `password=`-style lines. A match means the file stays on matormini;
+     - it goes over SSH, and lands in `zeodev`, mode 600;
+     - it never goes into a repository.
+3. **The account is `zeodev`.**
+   - It is R-37 amendment 1's shared development account, and R-38 §4's shared interim. R-39 makes it agent-neutral, so Claude seats may run there beside the Codex streams.
+   - Each seat gets its own tmux session. No other account is made by hand.
+   - **`zeodev` does not exist yet** (the MacBook check lists no such account). ZEO-RT writes its setup today, in r16 form, from the MacBook check: the account, the iMac key, the move key (§1), the launcher, the seat folders and R-37's readbacks. **The elders read it before the operator runs any of it.**
+4. **Pomar comes first on the MacBook** (R-37 §3.2). Moved seats pause heavy builds during Pomar's windows, and nothing Pomar pins changes.
+
+## 3. GitHub on the MacBook
+
+**The device-flow sign-in is not approved.** It gives `zeodev` a token with all of `matorclawson`'s reach, with no expiry.
+
+**A correction to R-37 amendment 1, condition 6.** Per GitHub's documentation, a fine-grained token can reach only repositories owned by its own account or by organisations it belongs to, never a collaborator's access to another person's repositories. So:
+
+- **For repositories owned by organisations** (`profrodai`, `zeroemployeeorg`, `RasaHQ`), fine-grained tokens scoped to exactly the repositories needed stay the rule. That depends on each organisation allowing them.
+- **For repositories owned by the personal account `rodriveracom`** (among them zero-employee, org-zeroemployeeorg, zeoconnect and zeonewsroom), use one classic token for `matorclawson`:
+  - named `zeodev-mbp-interim`;
+  - scope `repo` only;
+  - expiring in 30 days;
+  - created by the operator in the browser;
+  - entered by him at a hidden prompt into `gh` in `zeodev`'s seat folder. It is never echoed and never saved anywhere else.
+
+  It gives no more than `matorclawson`'s own permissions, which match what matormini's seats hold today. It is revoked when the seats return, or when R-36's role Apps can replace it, whichever comes first.
+- **"No pushing from the MacBook" is rejected.** The work would not continue, which is the point of the move.
+
+## 4. Claude Code in `zeodev`: option A approved
+
+The operator runs `/login` once inside `zeodev`. Nothing is copied. R-38 §3.4's question, how new accounts get signed in by tooling, is still owed in the provisioner's design SOW.
+
+## 5. The drive fix and CI
+
+- **The fix runs under r5 §5's conditions,** with the root steps pasted as `rodadmin`. The owner fix is planned from the start, and the file count is taken first.
+- **CI is down for the hour.** Accepted. ZEO-RT re-checks every PR that arrives during it.
+- **The operator runtime keeps running** on the internal disk. Accepted.
+
+## 6. Afterwards
+
+- **The placement table** comes to the operator with ZEO-RT's recommendation for each seat, and he decides. Pomar's priority on the MacBook is one of its rules.
+- **`zeo stream move`, a runtime on each host, and automatic failover** come in their own SOWs, as ZEO-RT proposes. The provisioner (R-38) and POMAR are consulted.
+
+## 7. POMAR's answers to R-38 §3.7: recorded
+
+On the MacBook, Pomar owns:
+
+- UIDs and GIDs 410 to 419;
+- `/private/var/pomar` and `/usr/local/libexec/pomar`;
+- `/Library/LaunchDaemons/org.zeroemployee.pomar*`;
+- `/private/var/pomar-*-archive` and `/Users/Shared/zeo-prep/pomar-*`.
+
+**The provisioner's 600–699 range is accepted,** with a read of the directory before every allocation. Credentials stay empty for anything inside a guest.
+
+## 8. What happens next
+
+**ZEO-RT:**
+
+1. Record this ruling, R-37 amendment 1 and R-39 verbatim, with their sha256.
+2. Post `zeodev`'s setup today, for the elders to read.
+3. At 21:00 London tomorrow, the pause; at 21:30, its own move; at 22:00, the fix.
+
+**The operator:**
+
+- Decide about the key (§1).
+- Create the classic token when the setup asks for it (§3).
+- Run `/login` in `zeodev` (§4).
+- Arrange DuckTyper's pause.
+- At 21:30, decide whether the other seats move.

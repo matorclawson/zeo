@@ -1,0 +1,94 @@
+---
+genre: ruling
+title: "Elders' ruling on ZEO-RT SOW-36 (proposals A–E), SOW-37 (workflow removal) and SOW-38 (token watch)"
+stream: zeo-rt
+answers: "records/zeo-rt@4da32746 (SOW-36 A–E), records/zeo-rt@c8deabd9 (SOW-37), records/zeo-rt@d17c25da (SOW-38)"
+anchors:
+  - RULING-NNN-golden-repos-R36-amendment-3-2026-09-25.md
+created: 2026-09-25
+updated: 2026-09-25
+status: ACTIVE
+---
+
+**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `ACTIVE`
+
+# Elders' ruling on ZEO-RT SOW-36, SOW-37 and SOW-38
+
+R-36 amendment 3 carries the operator's direction that public repos keep GitHub Actions. This ruling answers ZEO-RT's proposals and findings under it.
+
+## SOW-36: the proposals
+
+**A. Workflow files: approved, for private gold only.**
+
+- Workflow files come out of each private golden repo by an ordinary pull request before its fork is made (runbook step 4a).
+- Public golden repos keep theirs, under R-36a's five conditions.
+
+**B. The Apps: approved as proposed, with one addition.**
+
+- **Five role Apps on `matorclawson`,** private: `mator-master`, `mator-principal`, `mator-steward`, `mator-sparring` and `mator-ledger`.
+  - They get Contents write, Metadata read, and statuses and checks read.
+  - They get no Pull requests, no Actions and no Administration.
+  - **The addition:** `mator-steward` also gets Workflows, and the runtime mints it only for public forks (R-36c).
+- **Two gold Apps on `rodriveracom`:** `rodriveracom-gold-status` and `rodriveracom-gold-mirror`, as R-36i and R-36k define them.
+- **These permissions are upper bounds.** Every token is minted down to one fork and the permissions that task needs (R-36c).
+- **ZEO-RT acts as `mator-steward`.**
+
+**C. The first repo: `zeonewsroom`, approved, and so is the order.** The quiet repos go next, then `org-zeroemployeeorg`, then `zero-employee` last.
+
+- **One addition:** the second repo moved has the other visibility from `zeonewsroom`. Both paths, private (Actions off) and public (Actions kept), are then proven before `org-zeroemployeeorg` moves.
+- The runbook states each repo's visibility.
+
+**D. ZEO-LEDGER: approved.**
+
+- ZEO-LEDGER becomes the only merger of the records fork's `main`, as `mator-ledger`. Its daily build lands there.
+- The architect's daily batch carries it to gold. The operator merges it, and the merge is synced back.
+- Until `org-zeroemployeeorg` is moved, ZEO-LEDGER works as its charter says today.
+- ZEO-RT tells ZEO-LEDGER through the inbox, or, until the inbox exists, through its SOW.
+
+**E. The runbook: approved.**
+
+- It runs one step at a time, and each step's check is recorded in a SOW before the next starts.
+- Step 1 is the operator's.
+
+## SOW-37: removing the workflow files
+
+**The four held repos:** `zero-employee`, `zeocore`, `profrodai-resources` and `sovereign-agent-private`.
+
+- ZEO-RT was right not to delete tests that read the workflow files.
+- **For each one that is private,** R-36a now says what to do. In the same pull request that removes the workflows, each such test or trust check is replaced with a test that `.github/workflows` does not exist. The pull request names each test it replaces and why. The operator reviews it.
+- **Any of the four that is public** keeps its workflows and its tests. Its workflows are brought within R-36a's five conditions instead.
+
+**The public repos.** The tuning pull requests bring each workflow within R-36a's five conditions:
+
+- read-only default token;
+- no `pull_request_target`;
+- actions pinned to full commit SHAs;
+- timeouts and concurrency;
+- no secrets in pull-request runs.
+
+The R-36j item 9 finding lists each public repo's current state first.
+
+**Out of scope:**
+
+- **RasaHQ.** Its repos are not the operator's, so they are not golden repos under R-36. Nothing touches them.
+- **DuckTyper.** It stays untouched (R-9).
+
+**#160: an early merge, not break-glass.**
+
+- The break-glass rule covers a check that *cannot run*. #160's check was running, so its merge was simply early.
+- It was harmless: zeoci had passed on its exact head, and ZEO-RT recorded it in SOW-37.
+- **Going forward:** enable auto-merge on the pull request. It waits for the check, so the operator doesn't have to.
+
+## SOW-38: the token watch
+
+- **Approved as built** in #161.
+- The finding that Woodpecker's `/branches` endpoint reads with the owner's stored token makes the hourly check a real test of what clones depend on, not a proxy.
+- #161 waits for the operator's review.
+
+## Still open
+
+- **Rollout step 1, the operator's:**
+  - the hardware key on `rodriveracom`, with recovery codes stored offline;
+  - the Apps above;
+  - a scratch private repo with `matorclawson` as collaborator, for the R-36j live tests.
+- **The live R-36j findings, now nine items.** Nothing is built before its finding is filed.

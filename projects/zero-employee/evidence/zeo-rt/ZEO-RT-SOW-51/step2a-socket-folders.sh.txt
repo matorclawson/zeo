@@ -1,0 +1,53 @@
+sudo /bin/bash <<'STEP2A'
+# Step 2a on matormini (rulings r3 §8, r5 §2, §8): the two folders that hold the runtime's doors,
+# and the group zeo-seats (GID 452, only member rodbot). Needs step 2c-i (the user zeo-runtime) first.
+#   /private/var/zeo-operator  zeo-runtime:zeo-gateway 750  (the operator door; only the gateway reaches it)
+#   /private/var/zeo-seat      zeo-runtime:zeo-seats   750  (the seat door; only the seats reach it)
+# Safe to run again: if everything is already as below, it says so. Anything half-done or different: it stops.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ "$(id -u zeo-runtime 2>/dev/null)" = 451 ] || { echo "STOP: the user zeo-runtime (451) does not exist; run step 2c-i first. Nothing changed."; exit 1; }
+[ "$(id -u zeo-gateway 2>/dev/null)" = 450 ] || { echo "STOP: the user zeo-gateway (450) is missing; tell ZEO-RT. Nothing changed."; exit 1; }
+G=zeo-seats; GID=452; OP=/private/var/zeo-operator; SE=/private/var/zeo-seat
+gid() { dscl . -read /Groups/$1 PrimaryGroupID 2>/dev/null | awk '{print $2}'; }
+member() { dseditgroup -o checkmember -m $1 $2 >/dev/null 2>&1; }
+check() {
+  bad=""
+  [ "$(gid $G)" = "$GID" ] || bad="$bad group-$G=$(gid $G)"
+  member rodbot $G || bad="$bad rodbot-not-in-$G"
+  member zeo-gateway $G && bad="$bad zeo-gateway-in-$G"
+  member zeo-runtime $G && bad="$bad zeo-runtime-in-$G"
+  [ "$(dscl . -read /Groups/$G GroupMembership 2>/dev/null | sed 's/^GroupMembership: *//')" = "rodbot" ] || bad="$bad $G-members=$(dscl . -read /Groups/$G GroupMembership 2>/dev/null | tr '\n' ' ')"
+  [ "$(stat -f '%Su:%Sg %Lp' $OP 2>/dev/null)" = "zeo-runtime:zeo-gateway 750" ] || bad="$bad $OP=$(stat -f '%Su:%Sg %Lp' $OP 2>/dev/null)"
+  [ "$(stat -f '%Su:%Sg %Lp' $SE 2>/dev/null)" = "zeo-runtime:$G 750" ] || bad="$bad $SE=$(stat -f '%Su:%Sg %Lp' $SE 2>/dev/null)"
+  [ -z "$(ls -A $OP 2>/dev/null)" ] || bad="$bad $OP-not-empty"
+  [ -z "$(ls -A $SE 2>/dev/null)" ] || bad="$bad $SE-not-empty"
+  printf '%s' "$bad"
+}
+g=no; o=no; s=no
+dscl . -read /Groups/$G >/dev/null 2>&1 && g=yes
+[ -e $OP ] && o=yes
+[ -e $SE ] && s=yes
+if [ $g$o$s = nonono ]; then
+  if [ -n "$(dscl . -search /Groups PrimaryGroupID $GID)" ]; then echo "STOP: GID $GID is no longer free; nothing changed. Tell ZEO-RT."; exit 1; fi
+  dseditgroup -o create -i $GID -r "zeo seats (rodbot only)" $G &&
+  dseditgroup -o edit -a rodbot -t user $G &&
+  mkdir $OP && chown zeo-runtime:zeo-gateway $OP && chmod 750 $OP &&
+  mkdir $SE && chown zeo-runtime:$G $SE && chmod 750 $SE ||
+  { echo "STOP: creation failed part-way; run the undo for step 2a, then this step again."; exit 1; }
+  echo "== created group $G, $OP and $SE"
+elif [ $g$o$s = yesyesyes ] && [ -z "$(check)" ]; then
+  echo "== already done: everything is as step 2a makes it; nothing changed"
+else
+  echo "STOP: half-done state found (group=$g operator-folder=$o seat-folder=$s;$(check)); nothing changed."
+  echo "      Run the undo for step 2a, then this step again."; exit 1
+fi
+bad=$(check)
+echo "--- readback (paste this back to ZEO-RT)"
+echo "group $G: GID $(gid $G), members: $(dscl . -read /Groups/$G GroupMembership 2>/dev/null | sed 's/^GroupMembership: *//')"
+echo "zeo-gateway in $G: $(member zeo-gateway $G && echo YES || echo no)"
+ls -ld $OP $SE
+echo "folders empty: $([ -z "$(ls -A $OP $SE 2>/dev/null)" ] && echo yes || echo NO)"
+[ -z "$bad" ] && echo "STEP 2A OK" || echo "STEP 2A NOT OK:$bad"
+STEP2A

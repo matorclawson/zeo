@@ -1,0 +1,31 @@
+sudo /bin/bash <<'PUBOFF'
+# Turn off the Public folder share on matormini (operator, #729 comment 5837441385; ruling r5 §6).
+# Removes the share point only. Files in /Users/rodbot/Public stay; file sharing stays on,
+# so the operator's own signed-in mount of matormini (as rodbot) keeps working.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+P=/Users/rodbot/Public
+A=/Users/Shared/zeo-public-share-archive
+# The share's name has a curly apostrophe, so it is found by its folder, never typed.
+find_share() { dscl . -list /SharePoints 2>/dev/null | while IFS= read -r n; do
+  [ "$(dscl . -read "/SharePoints/$n" directory_path 2>/dev/null | sed -n 's/^.*directory_path: //p')" = "$P" ] && printf '%s\n' "$n"; done; }
+N=$(find_share)
+if [ -z "$N" ]; then
+  echo "== already done: no share point for $P; nothing changed"
+elif [ "$(printf '%s\n' "$N" | wc -l | tr -d ' ')" != 1 ]; then
+  echo "STOP: more than one share point for $P; nothing changed. Tell ZEO-RT."; exit 1
+else
+  mkdir -p $A && chown root:wheel $A && chmod 755 $A
+  dscl . -read "/SharePoints/$N" > "$A/sharepoint-before-$(date -u +%Y%m%dT%H%M%SZ).txt"
+  sharing -r "$N" || { echo "STOP: sharing -r failed; nothing else changed"; exit 1; }
+  echo "== removed share point for $P (record kept in $A)"
+fi
+echo "--- readback (paste this back to ZEO-RT)"
+echo "share points for $P: $(n=$(find_share); [ -z "$n" ] && echo none || echo "STILL THERE: $n")"
+echo "all share points:"; sharing -l | sed -n 's/^name:[[:space:]]*/  /p'; [ -z "$(dscl . -list /SharePoints 2>/dev/null)" ] && echo "  (none)"
+echo "file sharing (smbd): $(launchctl print system/com.apple.smbd 2>/dev/null | sed -n 's/^[[:space:]]*state = //p' | head -1)"
+echo "Public folder files: $(ls -A $P | tr '\n' ' ')"
+echo "archive: $(ls $A 2>/dev/null | tr '\n' ' ')"
+[ -z "$(find_share)" ] && echo "PUBLIC OFF OK" || echo "PUBLIC OFF NOT OK"
+PUBOFF

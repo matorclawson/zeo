@@ -1,0 +1,8 @@
+				repo := repoBase.Group("")
+				{
+					repo.Use(session.MustPull)
+
+					repo.GET("", api.GetRepo)
+
+					repo.GET("/branches", api.GetRepoBranches)
+					repo.GET("/pull_requests", api.GetRepoPullRequests)

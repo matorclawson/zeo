@@ -1,0 +1,36 @@
+package localci
+
+import (
+	"context"
+	"fmt"
+	"net/http"
+	"os"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/zeroemployeeorg/zero-employee/internal/seatprofile"
+)
+
+// Throwaway, read-only probe for the token-watch finding. Never committed.
+func TestZZBranchesProbe(t *testing.T) {
+	cred := os.Getenv("ZZ_CRED")
+	if cred == "" {
+		t.Skip()
+	}
+	tok, err := seatprofile.ReadPrivateDocument(cred)
+	if err != nil {
+		t.Fatal("credential unavailable")
+	}
+	c := serverHTTP{client: &http.Client{Timeout: 60 * time.Second}, url: os.Getenv("ZZ_URL"), token: strings.TrimSpace(string(tok))}
+	for _, id := range []int{2, 3} {
+		start := time.Now()
+		b, err := c.getBounded(context.Background(), fmt.Sprintf("/api/repos/%d/branches?page=1&perPage=1", id), 1<<20)
+		r, rerr := c.getBounded(context.Background(), fmt.Sprintf("/api/repos/%d", id), 1<<20)
+		name := ""
+		if i := strings.Index(string(r), `"full_name":"`); i >= 0 {
+			name = strings.SplitN(string(r)[i+13:], `"`, 2)[0]
+		}
+		fmt.Printf("REPO %d %s branches: bytes=%d err=%v took=%s body=%.80s (repo err=%v)\n", id, name, len(b), err, time.Since(start).Round(time.Millisecond), string(b), rerr)
+	}
+}
