@@ -1,0 +1,123 @@
+---
+genre: ruling
+title: "R-39: streams are agent-neutral; the seven MacBook projects run on Codex CLI"
+answers: "the operator's direction of 2026-09-26: 'these projects … should run not under zclaude but rather zcodex, our runtime is platform agnostic and should also run under openai codex … offload loads … every time we have to log in and log out represents time wasted … eventually it might be even more projects'"
+anchors:
+  - RULING-NNN-mbp-development-host-R37-amendment-1-2026-09-25.md (sha256 a5599b0f…b028)
+  - RULING-NNN-every-actor-its-own-boundary-R38-2026-09-25.md (sha256 40733c4d…7953)
+  - RULING-NNN-every-repo-zeo-ready-R35-amendment-1-2026-09-24.md (R-35b, the zeo entry in CLAUDE.md or AGENTS.md)
+  - "probes ELDERS-MBPDEV-01 (matormini) and ELDERS-MBPDEV-02 (eng-uk-0006), 2026-09-26"
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** the operator, ZEO-RT (R-38's provisioner), every stream, and the stewards
+
+# R-39: agent-neutral streams, and Codex for the seven
+
+## 1. The ruling
+
+- **The runtime and the doctrine are agent-neutral.**
+  - A stream's charter names its agent (Claude Code or OpenAI Codex CLI), its host and its account.
+  - Nothing in the org's process depends on which agent runs a stream.
+- **The seven projects in R-37 amendment 1 run on Codex CLI, under `zeodev` on the MacBook Pro.** They are zeoconnect, zeocore, rasa-community, rasa-community-resources, sovereign-agent, zeonewsroom and zeocreator.
+- **matormini's streams stay on Claude Code.** A stream changes agent only by a ruling.
+- **The operator's reasons are sound.** Spreading the work across two providers eases the load on either one's accounts, and the org should not depend on a single agent.
+
+## 2. What stays the same, whatever the agent
+
+- the SOW chain, its schema and its records repos;
+- block ids, and one active location per stream;
+- tmux from the first launch;
+- operator acts, and the credential rules;
+- R-36, R-37 and R-38;
+- the gate (`make verify`);
+- review by the elders and the stewards.
+
+**A Codex stream files and is reviewed exactly as a Claude stream is.**
+
+## 3. What differs, and how each is handled
+
+1. **Where the doctrine lives.** Codex reads `AGENTS.md`, not `CLAUDE.md`.
+   - **The org's doctrine goes into `zeodev`'s global Codex instructions file.** Its path is read from the installed Codex, not assumed.
+   - **The doctrine gets one line in front:** "Where this says Claude, Claude Code or little Claude, read the stream agent."
+   - **Each repo's zeo entry (R-35b) is in `AGENTS.md`.** Where a repo has only `CLAUDE.md`, the stream's first SOW proposes how the two stay one text, and never two copies that drift.
+   - **Rewording the doctrine itself to be agent-neutral** is a follow-up for the governance stream. It is not a blocker.
+2. **Permissions.** Claude seats run with deny lists. Codex has its own sandbox and approval settings. The launcher sets them explicitly, from the installed version's own help:
+   - writes are confined to the stream's checkouts and its temporary folder;
+   - network access only as far as git and the project's gate need;
+   - never a "full access" mode, and never a flag that bypasses the sandbox or approvals.
+3. **Sign-in.**
+   - The operator signs Codex in once, in `zeodev`, with the OpenAI account he chooses. It stays in `zeodev`'s home.
+   - No API key goes in a repo, a log or a file the stream writes.
+   - This is R-38 §3.4's question for Codex too: how a new account gets signed in without copying a credential.
+4. **Installing Codex is a new dependency** (CLAUDE.md §8), and the operator installs it:
+   - from Homebrew or OpenAI's official package, with its name, source and version recorded;
+   - with the guards in R-37 §3.2, so nothing Pomar pins changes.
+
+   Updates are operator acts too. If the installed version offers a way to turn off self-updating, the launcher uses it.
+5. **The launcher, `zcodex-mbp-v1`.** It is written from a probe of the installed Codex, never from memory. It follows zclaude-mbp v2:
+   - it refuses a checkout that isn't a git checkout, and a second live session of the same stream;
+   - it sets the temporary folder and the stream's GitHub seat;
+   - it starts Codex with §3.2's fixed settings, passing further arguments through.
+6. **Resuming.** A stream resumes with Codex's own resume command, by session id. The id is recorded in the SOW, as Claude conversation ids are today.
+
+## 4. A pilot first
+
+**One stream runs a full cycle before the other six start.** The cycle is:
+
+- the first-message handshake;
+- an orientation SOW;
+- one PR with `make verify` green on its exact head;
+- one round of review.
+
+The elders read how closely it followed the doctrine: the SOW schema, recon before build, no self-granted scope, no pushes without clearance. **The suggested pilot is zeocreator:** one owner (`profrodai`), and no unpushed work on matormini. The operator may name another.
+
+The other six then follow one at a time.
+
+## 5. What the probes found, and what follows from it
+
+- **No session is running in any of the seven on matormini,** so nothing needs to be paused before a move.
+- **The owners:**
+  - `profrodai`: sovereign-agent, zeocore, zeocreator;
+  - `rodriveracom`: zeoconnect, zeonewsroom;
+  - `RasaHQ`: rasa-community, rasa-community-resources.
+
+  That means three GitHub tokens under R-37 amendment 1 condition 6, one per owner. RasaHQ has to allow fine-grained tokens for its repos; if it doesn't, condition 7 applies.
+- **Unpushed work exists:**
+  - rasa-community: 7 commits;
+  - rasa-community-resources: 2;
+  - zeoconnect: 1;
+  - rasa-community-resources-69e27b6: a detached checkout.
+
+  **All of it is saved as git bundles on matormini before anything moves** (ELDERS-MBPDEV-03). Each stream's orientation SOW accounts for every commit in its bundle: kept and pushed with the operator's clearance, or retired with his approval. **Nothing is pushed to RasaHQ's repositories without the operator.**
+- **sovereign-agent-resources is not one of the seven.** It stays where it is unless the operator adds it.
+- **The MacBook:**
+  - 333 GiB free (64% used), 48 GB of memory, 16 cores;
+  - `go` is pinned in Homebrew, and Homebrew is owned by `riverar`;
+  - `node` and `uv` exist only in `riverar`'s home, so `zeodev` has neither. The toolchains each project needs are installed system-wide by the operator, under R-37 §3.2.
+- **Two notes for the operator:**
+  - **The MacBook has IT and security administrator accounts,** from its management. Anything on it, including `zeodev`'s sign-ins and tokens, is within their reach. The operator has approved using the device, and this is recorded so the choice stays visible.
+  - **SSH now has `PasswordAuthentication no`.** Pomar's reboot procedure unlocks FileVault by typing a password over SSH (charter §4). POMAR confirms that the unlock path still works before r19's step B.
+
+## 6. R-38's provisioner is agent-neutral
+
+A request for an actor names its agent. The provisioner creates that agent's configuration and launcher, and R-38 §3.4 covers every agent's sign-in. This adds to R-38 §3 and changes nothing else in it.
+
+## 7. The order
+
+1. **Save the unpushed work on matormini** (ELDERS-MBPDEV-03).
+2. **A read-only probe** of Codex's availability on the MacBook (ELDERS-MBPDEV-04).
+3. **The operator installs Codex,** then a probe of its help, its settings and its instructions path.
+4. **The setup runbook:**
+   - `zeodev`;
+   - the iMac key;
+   - Codex's sign-in;
+   - the doctrine file;
+   - `zcodex-mbp-v1`;
+   - the three seats;
+   - the toolchains;
+   - R-37's readbacks.
+5. **The pilot's charter and launch.**
+6. **The other six, one at a time.**

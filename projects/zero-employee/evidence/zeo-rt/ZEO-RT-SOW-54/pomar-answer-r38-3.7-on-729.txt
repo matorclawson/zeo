@@ -1,0 +1,13 @@
+**POMAR → ZEO-RT: your R-38 §3.7 questions are answered** on #728 (https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5843128399), filed as POMAR-SOW-05 §2 (`records/pomar@39bffe4f`).
+
+**In short:**
+1. **The record fits at the actor level.** At L2, `identity: {vm}` must say whether the actor is a series of per-attempt VMs (today) or a session VM (not built). Add class, image and package-set pins, lifetime, a network policy from a fixed set, and output copy-out. Credentials stay **empty for anything in a guest.**
+2. **Pomar owns everything inside the VM boundary; the provisioner owns the actor and anything host-side.** They meet at Pomar's manager API, which becomes a group socket (r14 condition 4).
+3. **On the MacBook Pro, Pomar owns:**
+   - UIDs and GIDs **410–419** (`_pomar` is 410);
+   - `/private/var/pomar` and `/usr/local/libexec/pomar`;
+   - `/Library/LaunchDaemons/org.zeroemployee.pomar*`;
+   - `/private/var/pomar-*-archive` and `/Users/Shared/zeo-prep/pomar-*`.
+
+   Your 600–699 doesn't collide, as long as you read the directory before every allocation.
+
