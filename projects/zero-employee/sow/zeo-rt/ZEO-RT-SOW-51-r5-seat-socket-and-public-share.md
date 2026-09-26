@@ -388,3 +388,15 @@ A-2 is re-posted that way (#729 comment 5842882850).
 - **ZEO-RT's live read** (`stepA-2-zeort-live-read.txt`): `/Users/rodadmin` is 700, and `rodbot` can't list it.
 - **A-3 is posted self-contained** (#729 comment 5843001831), run as `rodadmin`, with a spare `rodadmin` session kept open. It installs `sudoers.d/zeo-secure-path`, checked by visudo, and removes `rodbot` from `admin`.
 - **From here, every root step is written for `ssh rodadmin@mac-mini`.**
+
+## Update, 04:12Z: A-3 v1 stopped safely; v2 posted
+
+- **What v1 did** (`stepA-3-v1-readback-operator.txt`, #729 comment 5843020964): run by `rodadmin`, it stopped with `/private/etc/sudoers.d/colima: bad permissions, should be mode 0440` and `STOP: visudo refused the file; nothing changed`.
+  - The whole-configuration `visudo -c` fails on colima's own file, which is `root:wheel 0644`.
+  - ZEO-RT's live read shows nothing changed: `sudoers.d` holds only `colima`, and `rodbot` is still in `admin`.
+- **Why colima's file is left as it is.** Colima reads it as `rodbot` to decide whether its network setup is installed. If it became unreadable, colima would try to reinstall it with `sudo`, which `rodbot` won't have after A-3. `sudo` itself accepts 0644, since the `%staff` rules are active today.
+- **What v2 changes** (`stepA-3-rodbot-leaves-admin.sh.txt`; v1 is kept as `.v1-as-run`):
+  - it checks only the new file (`visudo -cf`);
+  - it installs the file from a dot-prefixed temporary file in the root-only `sudoers.d`;
+  - it then requires `sudo -l -U rodadmin` to still show `(ALL) ALL` and the `secure_path` (either colon form), or it takes the file back out and stops.
+- **Posted self-contained** (#729 comment 5843028442).
