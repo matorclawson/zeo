@@ -158,3 +158,15 @@ Nothing is deleted. These worktrees stay until the operator decides.
   4. the Python script moves to an archive.
 
   Each step gets a row in `hosts/matormini.md`, and `zeo host check`'s manifest pins the new program's sha256.
+
+## Update, 15:25Z: #171 merged; #173 open; #172 re-gating after a conflict; a host-check fix found by a real-macOS test
+
+- **#171** (`zeo check secrets`) was merged at 15:09Z, after the operator merged `main` into it (`fef0bd63`).
+- **#173** (`zeo seat pane-env`) is open; its gate PASSED on `a23b0558`. `TestPaneEnvGivesTheVerifiedSeatItsIdentity` passed 5 of 5, and `TestPaneEnvFailsClosed` passed all 55 of its runs.
+- **#172** conflicted with #169 in `cmd/zeo/migrated.go`, where both added a command case at the same line. It is resolved by keeping both and merging with `main` at `407fab23`, as `3dfd55c2`. The new head is in the gate, and a PR comment asks the operator not to merge until it's published.
+- **`875797e3`** (next in the gate): a macOS-only test, `TestLocalReadsThisMac`, read real records and found two dscl misreads in #169:
+  - a missing attribute read as the literal word `IsHidden`;
+  - multi-valued attributes, such as root's two home paths, ran together.
+
+  Records are now read with `dscl -plist`, and XML-decoded. matormini still reads 35 ok, 3 needs-root, 2 manual.
+- **A sequencing note for retiring the Python.** Installing the new `zeo` build at `/usr/local/libexec/zeo/zeo` needs **deploy-watch's signed build** of a commit that contains #173 (r4 §3.3). deploy-watch builds only a **deployable** merge, meaning one merged after a green check on its exact head. The last deployable commit is still `f1cb9bdd`: #168, #169 and #171 were merged before their heads were green.
