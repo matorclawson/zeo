@@ -1,0 +1,134 @@
+❯ cd ~/Downloads && [ "$(shasum -a 256 stepD0-v2-probe.sh | awk '{print $1}')" = fb109c97e3e1b8d8727564bbf80ca48ee887d5703e0ef6107410f432df958bd3 ] && scp stepD0-v2-probe.sh rodadmin@mac-mini: && echo "COPIED" || echo "STOP: the file is missing or its sha256 doesn't match"
+stepD0-v2-probe.sh                                                                                                                                                                                                        100% 6777     4.0MB/s   00:00
+COPIED❯ ssh -t rodadmin@mac-mini 'if [ "$(shasum -a 256 stepD0-v2-probe.sh | cut -d" " -f1)" = fb109c97e3e1b8d8727564bbf80ca48ee887d5703e0ef6107410f432df958bd3 ]; then sudo /bin/bash stepD0-v2-probe.sh; else echo "STOP: the sha256 on matormini does not match; nothing ran"; fi'
+Password:
+D-0 v2   host: Mac-mini   run by: rodadmin   2026-09-26T18:00:23Z
+== 1. the seat gate (r9 s.5.3)
+  pgrep -u rodbot -x claude (D-1's gate):            6
+  the same with ancestors included (pgrep -a):       6
+  by executable (claude/versions/*, argv0 claude):   6
+  kernel names of those processes:                    3 2.1.281 ; 3 2.1.282 ;
+  GATE 1 (D-1's count sees every running seat):      PASS
+== 2. the five volumes (r9 s.5.3, s.5.4)
+  /Volumes/AIPEMedia1 Owners:                        Disabled
+  /Volumes/AIPEMedia1 top folder:                    root:wheel 775
+  /Volumes/AIPEMedia1 Spotlight:                      Indexing enabled.
+  /Volumes/AIPEMedia1 used, files:                   603 GiB used, 9713192 files
+    open files (count, user, command):
+      604 _mds_stores mds_store
+        1 _spotlight mdworker_
+        4 rodbot 2.1.281
+        3 rodbot 2.1.282
+        1 rodbot bash
+        2 rodbot caffeinat
+       78 rodbot diskimage
+        1 rodbot make
+        4 rodbot python3.1
+        3 rodbot sleep
+        1 rodbot tmux
+        1 rodbot uv
+        9 rodbot zsh
+        6 root mds
+        6 root revisiond
+  /Volumes/ZeoWork Owners:                           Enabled
+  /Volumes/ZeoWork top folder:                       rodbot:staff 755
+  /Volumes/ZeoWork Spotlight:                         Indexing disabled.
+  /Volumes/ZeoWork used, files:                      1539 GiB used, 1202186 files
+    open files (count, user, command):
+        1 rodbot 2.1.281
+        3 rodbot bash
+        2 rodbot make
+      245 rodbot python3.1
+        6 rodbot sleep
+        2 rodbot uv
+       10 rodbot zsh
+        4 root mds
+  /Volumes/ZeoCI20260914 Owners:                     Enabled
+  /Volumes/ZeoCI20260914 top folder:                 rodbot:staff 755
+  /Volumes/ZeoCI20260914 Spotlight:                   Indexing disabled.
+  /Volumes/ZeoCI20260914 used, files:                29 GiB used, 154 files
+    open files (count, user, command):
+       10 rodbot com.apple
+        8 rodbot limactl
+        1 rodbot zeo-darwi
+        3 root mds
+  /Volumes/ZeoNativeCI20260915 Owners:               Enabled
+  /Volumes/ZeoNativeCI20260915 top folder:           rodbot:staff 755
+  /Volumes/ZeoNativeCI20260915 Spotlight:             Indexing disabled.
+  /Volumes/ZeoNativeCI20260915 used, files:          28 GiB used, 12 files
+    open files (count, user, command):
+        3 root mds
+  /Volumes/ZeoOrg20260920 Owners:                    Disabled
+  /Volumes/ZeoOrg20260920 top folder:                rodbot:staff 755
+  /Volumes/ZeoOrg20260920 Spotlight:                  Indexing disabled.
+  /Volumes/ZeoOrg20260920 used, files:               37 GiB used, 50 files
+    open files (count, user, command):
+        5 rodbot com.apple
+        5 rodbot limactl
+        1 rodbot zeo-darwi
+        3 root mds
+  GATE 2 (users other than rodbot with files open):   /Volumes/AIPEMedia1: _mds_stores/mds_store _spotlight/mdworker_ root/mds root/revisiond ; /Volumes/ZeoWork: root/mds ; /Volumes/ZeoCI20260914: root/mds ; /Volumes/ZeoNativeCI20260915: root/mds ; /Volumes/ZeoOrg20260920: root/mds ;
+== 3. zeo-runtime and zeo-gateway on the five volumes (r9 s.5.4)
+  zeo-runtime open files on the volumes:             0
+  zeo-gateway open files on the volumes:             0
+  the operator runtime's program:                    /usr/local/libexec/zeo/zeo
+  GATE 3 (runtime/gateway touch a volume):           none (PASS)
+== 4. CI jobs (r9 s.5.3: D-7 bootstraps from the path read here)
+  org.zeroemployee.zeo.ci.controller.org.20260920    state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.controller.org.20260920.plist
+  org.zeroemployee.zeo.ci.deploy.watch.20260923      state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.deploy.watch.20260923.plist
+  org.zeroemployee.zeo.ci.server.ducktyper.20260919  state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.server.ducktyper.20260919.plist
+  org.zeroemployee.zeo.ci.server.orgrepo.20260923    state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.server.orgrepo.20260923.plist
+  org.zeroemployee.zeo.ci.supervise.20260923         state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.supervise.20260923.plist
+  org.zeroemployee.zeo.ci.worker.ducktyper.20260919  state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.worker.ducktyper.20260919.plist
+  org.zeroemployee.zeo.ci.worker.org.20260920.v3     state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.worker.org.20260920.v3.plist
+== 5. how each CI VM was started (r9 s.5.3)
+  VM colima-wp-linux-org:                            host agent pid 16411, user rodbot, parent 1 (/sbin/launchd), started Sun Sep 20 19:33:53 2026
+  VM colima-zeoci:                                   host agent pid 16896, user rodbot, parent 1 (/sbin/launchd), started Fri Sep 18 19:03:33 2026
+  VM colima-wp-control:                              host agent pid 19170, user rodbot, parent 1 (/sbin/launchd), started Mon Sep 14 09:24:57 2026
+  VM colima-wp-linux-canary:                         host agent pid 89753, user rodbot, parent 1 (/sbin/launchd), started Mon Sep 14 12:09:32 2026
+    VM home and pidfile: /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/ha.pid
+    VM home and pidfile: /Users/rodbot/.colima/_lima/colima-zeoci/ha.pid
+    VM home and pidfile: /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-control/ha.pid
+    VM home and pidfile: /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-linux-canary/ha.pid
+    colima list in /Volumes/ZeoCI20260914/runtime-ci/colima:
+     PROFILE            STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+     wp-control         Running    aarch64    1       2GiB      8GiB     docker
+     wp-linux-canary    Running    aarch64    2       4GiB      40GiB    docker
+    colima list in /Volumes/ZeoOrg20260920/runtime-ci/colima:
+     PROFILE         STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+     wp-linux-org    Running    aarch64    4       8GiB      64GiB    docker
+    colima list in /Users/rodbot/.colima:
+     PROFILE    STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+     zeoci      Running    aarch64    2       4GiB      40GiB    docker
+    VM processes (limactl, colima, vz) with files on AIPEMedia1 or ZeoWork (pid command fd path):
+== 6. rodbot's working folders on AIPEMedia1 (r9 s.5.5), tmux
+        4 2.1.281
+        3 2.1.282
+        1 bash
+        2 caffeinat
+        1 make
+        1 python3.1
+        3 sleep
+        1 tmux
+        1 uv
+        9 zsh
+  tmux servers as rodbot:                            7
+SUMMARY  gate1=PASS (pgrep=6 exe=6)  others-open=[ /Volumes/AIPEMedia1: _mds_stores/mds_store _spotlight/mdworker_ root/mds root/revisiond ; /Volumes/ZeoWork: root/mds ; /Volumes/ZeoCI20260914: root/mds ; /Volumes/ZeoNativeCI20260915: root/mds ; /Volumes/ZeoOrg20260920: root/mds ;]  runtime-gateway=[none]
+D-0 v2 DONE (read only; nothing changed)
+Connection to mac-mini closed.❯ cd ~/Downloads && [ "$(shasum -a 256 stepM0-v2-zeort-settings.sh | awk '{print $1}')" = 59dfed831a34ade0a54eae9eca8c7aba7f321152fb07860030ed9cca18165185 ] && scp stepM0-v2-zeort-settings.sh riverar@100.125.183.112:/Users/Shared/ && echo "COPIED" || echo "STOP: the file is missing or its sha256 doesn't match"
+stepM0-v2-zeort-settings.sh                                                                                                                                                                                               100% 4102     2.6MB/s   00:00
+COPIED❯ ssh zeodev@100.125.183.112 'cd /Users/Shared && if [ "$(shasum -a 256 stepM0-v2-zeort-settings.sh | cut -d" " -f1)" = 59dfed831a34ade0a54eae9eca8c7aba7f321152fb07860030ed9cca18165185 ]; then bash stepM0-v2-zeort-settings.sh; else echo "STOP: the sha256 does not match; nothing ran"; fi'
+--- readback (paste all of this back to ZEO-RT)
+total 16
+-rw-------  1 zeodev  zeodev  641 Sep 26 19:01 settings.json
+-rw-------  1 zeodev  zeodev  939 Sep 26 19:01 settings.local.json
+  settings.json: valid JSON
+  settings.local.json: valid JSON
+  deny Read(~/.claude/.credentials.json): present
+  deny Read(~/.codex/**): present
+  deny Read(~/.config/zeo-seats/**): present
+  deny Bash(sudo:*): present
+  deny Bash(launchctl:*): present
+  .claude stays out of git: yes
+  jq for the stash hook: /usr/bin/jq
+STEP M-0 OK
