@@ -1,0 +1,32 @@
+/bin/bash --noprofile --norc <<'A2'
+# Step A-2, run AS the new operator admin account (ssh <it>@mac-mini), not as rodbot.
+# It closes the account's home to other users, pins its shells to the system PATH (no folder rodbot can
+# write), and reads back that no seat (rodbot) can read or change anything of it. Safe to run again.
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin; cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini; run it in ssh <the new account>@mac-mini"; exit 1; }
+ME=$(id -un); H=$(dscl . -read /Users/$ME NFSHomeDirectory | awk '{print $2}')
+echo "host: $(scutil --get LocalHostName)   account: $ME   home: $H"
+[ "$ME" != rodbot ] || { echo "STOP: this runs as the NEW admin account, not rodbot."; exit 1; }
+dseditgroup -o checkmember -m $ME admin >/dev/null 2>&1 || { echo "STOP: $ME is not an administrator; make it one in System Settings (step A-1)."; exit 1; }
+chmod 700 $H
+LINE='export PATH=/usr/bin:/bin:/usr/sbin:/sbin   # zeo: system folders only; nothing rodbot can write'
+for f in .zshenv .zprofile .zshrc; do
+  if [ ! -e $H/$f ]; then printf '%s\n' "$LINE" > $H/$f && chmod 600 $H/$f && echo "== wrote $H/$f"
+  elif grep -qxF "$LINE" $H/$f; then echo "== $H/$f already pins the PATH"
+  else printf '%s\n' "$LINE" >> $H/$f && echo "== added the PATH line at the end of $H/$f"; fi
+done
+[ -d $H/.ssh ] && chmod 700 $H/.ssh; [ -f $H/.ssh/authorized_keys ] && chmod 600 $H/.ssh/authorized_keys
+echo "--- readback (paste this back to ZEO-RT); sudo asks for THIS account's password once"
+/usr/bin/sudo -v || { echo "STOP: sudo failed"; exit 1; }
+bad=0
+chk() { if /usr/bin/sudo -u rodbot /bin/test $1 "$2"; then echo "  rodbot $3 $2: YES (FAIL)"; bad=$((bad+1)); else echo "  rodbot $3 $2: no"; fi; }
+ls -ld $H
+chk -w $H writes; chk -r $H/.zshenv reads; chk -w $H/.zshenv writes; chk -w $H/.zprofile writes; chk -w $H/.zshrc writes
+[ -e $H/.ssh ] && { chk -r $H/.ssh lists; chk -w $H/.ssh writes; }
+echo "  authorized_keys: $([ -s $H/.ssh/authorized_keys ] && echo "$(wc -l < $H/.ssh/authorized_keys | tr -d ' ') key(s)" || echo 'none yet (add yours from the iMac: ssh-copy-id '$ME'@mac-mini)')"
+LP=$(/bin/zsh -l -c 'echo $PATH'); echo "  login-shell PATH: $LP"
+for d in $(echo $LP | tr ':' ' '); do /usr/bin/sudo -u rodbot /bin/test -w "$d" 2>/dev/null && { echo "  PATH folder writable by rodbot: $d (FAIL)"; bad=$((bad+1)); }; done
+echo "  FileVault users: $(/usr/bin/sudo fdesetup list 2>&1 | cut -d, -f1 | tr '\n' ' ')"
+echo "  admin group: $(dscl . -read /Groups/admin GroupMembership | sed 's/GroupMembership: //')"
+[ $bad = 0 ] && echo "STEP A-2 OK" || echo "STEP A-2 NOT OK: $bad"
+A2

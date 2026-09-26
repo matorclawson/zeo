@@ -274,3 +274,27 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
 - **The readback step for r3 §7 items 1–5** (`readback-r3-items-1-5.sh.txt`) is posted, in the hardened form. It runs as `zeo-gateway` and as `zeo-runtime`.
   - **Items 1 and 2** use system `curl` (401) and a check for stored credentials, not Homebrew's `gh`. Running a seat-writable program as `zeo-runtime` would expose the key.
   - **Item 4** is the reachability and tripwire part. The full item waits for step 3.
+
+## Update, 03:15Z: r3 items 1–5 pass; the operator chose A; steps A-1 and A-2 posted
+
+- **Readbacks 1–5** (`readback-r3-items-1-5-operator.txt`, #729 comment 5842634167) say `READBACK R3 1-5 OK`. Root ran with the system PATH only.
+  - As `zeo-gateway` and as `zeo-runtime`:
+    - `api.github.com/user` answers 401, and no `gh`, `netrc` or git credential files exist;
+    - `ls-remote` on `rodriveracom/zero-employee` fails over HTTPS and SSH;
+    - for `zeo-runtime`, the records key also fails on that repo, so it is scoped to one repo;
+    - neither user can read `rodbot`'s `~/.ssh` or `~/.config`.
+  - Item 4's reachability: a framed `operator.peer_refused` to `nc` as `zeo-gateway`.
+  - Both users can list `AIPEMedia1`, as expected before §5.
+- **Where r3 §7 stands:**
+  - items 1–3 and 5–8 pass;
+  - item 4 passes its reachability part, and the full item comes after step 3;
+  - r4 items 10–12 pass;
+  - items 9, 13 and 14 come after the drive steps.
+- **The operator chose A** (#729): his own admin account. The probe (`probe-operator-account-20260926.txt`) shows:
+  - no `com.apple.access_ssh` group, so a new account can SSH in;
+  - the colima NOPASSWD rules are granted to `%staff`, so they survive `rodbot` leaving `admin`;
+  - `rodbot` is the only human account;
+  - `/etc/paths.d/homebrew` appends `/opt/homebrew/bin`, which `rodbot` owns, to every account's PATH.
+- **A-1** creates the account in System Settings, so its password is never typed into a shell. The operator then adds his key with `ssh-copy-id`.
+- **A-2** (`stepA-2-operator-account.sh.txt`) runs as the new account: home 700, and `.zshenv`, `.zprofile` and `.zshrc` pin the system PATH. The `.zprofile` line is there because `/etc/zprofile`'s `path_helper` re-adds Homebrew after `.zshenv`. It reads back that `rodbot` can't read or write any of it, that no PATH folder is `rodbot`-writable, and lists the FileVault users.
+- **A-3** (`rodbot` leaves `admin`) follows after A-2's readback. Posted in #729 comment 5842647145.
