@@ -145,3 +145,13 @@ These come from the same records, until the target holds two weeks running. **Th
 - **`internal/service` doesn't run cleanly on matormini.** Nine tests refuse the host's toolchain. With `/usr/bin/git` first on `PATH`, six pass; three still refuse host-specific paths (`recovery.protected_configuration_invalid`, `organization.review_observation_invalid`, `ledger.store_configuration_invalid` for the `valid` case). All pass on CI's Linux.
 - **So its local timings are not comparable.** Measurements for §4.2 come from CI's own logs, not from this host.
 - Scratch worktree for this: `~/.cache/zeo-rt-wt-internal` (detached at `52469099`); it is left in place.
+
+## Update, 19:26Z: the Funnel after the operator's restart (ELDERS-FUNNEL-04), with a correction
+
+- **The node is fine.** `tailscale status` shows the `funnel` capability and `funnel-ports?ports=443,8443,10000`. Public DNS gives three Tailscale ingress addresses: `176.58.88.82`, `.108` and `.199`.
+- **At about 19:23Z,** tested from matormini through each public address with `curl --resolve`, bypassing the tailnet:
+  - `.108` and `.199` answered `204` every time;
+  - **`.82` reset the TLS handshake five times out of five.**
+- **By 19:24:51Z, all three answered `204`,** five out of five each (`funnel-ingress-test-20260926T1924Z.txt`), and again at 19:25Z.
+- **Correction:** the commit message of `d6fd20fd` says `.82` "resets TLS". The file it commits shows all three answering `204`. The failure was real at 19:23Z, and was gone 90 seconds later. It most likely took the restart a few minutes to reach every ingress.
+- **Not yet proven end to end:** no GitHub event has reached Woodpecker since. The operator's redelivery of the latest `push` delivery is the proof, and it also gives `main` its missing pipeline.
