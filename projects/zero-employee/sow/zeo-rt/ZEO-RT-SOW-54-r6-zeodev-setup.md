@@ -144,3 +144,25 @@ From now on, a `SHA256SUMS` already on `main` is never regenerated; new sums go 
   - `ZEO-RT-SOW-36/SHA256SUMS` is byte-identical to `main`, and `SHA256SUMS-2` verifies;
   - the lane, the other sums, credentials and size all pass.
 - **When it merges:** #743 had already merged without this branch, so it goes into the next integration. That is tomorrow's by default, or a same-day `-2` if the operator asks (#734 comment 5843375124).
+
+## Update, 05:30Z: Z-1 (v2) passed; `zeodev` exists; Z-3a, a read-only probe, written
+
+- **The operator's run** (`zd1-v2-readback-operator.txt`): he copied the script by `scp` after checking its sha256 on the iMac, checked it again on the MacBook, and ran `sudo bash zd1-account-v2.sh` (05:20:36Z). It created `zeodev`:
+  - 505/505, zsh, hidden, password `*`;
+  - its only group giving rights is `com.apple.access_ssh`, and it is in no Pomar group;
+  - home and `.ssh` 700, and `.ssh` holds only `authorized_keys`, with the iMac RSA key `I/Ad9…`;
+  - it can list none of `/Users/rodbot`, `/Users/zeobuild`, `/Users/riverar` or `/private/var/pomar`.
+- **The iMac login check passed:** `ssh zeodev@100.125.183.112 whoami` printed `zeodev` (r7 §3).
+- **The one `NOT OK: sudo` was ZEO-RT's defect, in the readback.** `$(… 2>&1 >/dev/null && echo SUCCEEDS || echo fails)` captured sudo's message together with `fails`, so the comparison could never match. The line above it shows sudo refused, which is the pass condition. **The operator and the elders record Z-1 as passed, and it is not run again.**
+  - From Z-3 on, checks test exit status only (`if … >/dev/null 2>&1; then`).
+  - Disk is read from `/System/Volumes/Data`. `/` is the sealed system volume, and it showed 4%.
+- **From the readback:**
+  - the MacBook's LAN address is 10.136.146.104;
+  - `zeodev` is in `com.apple.sharepoint.group.1`–`.4`, which suggests the MacBook has network share points (Z-3a lists them for the operator);
+  - **no zclaude launcher was found** in the four places Z-1 looked.
+- **The launcher.** POMAR's records show it at `/Users/rodbot/zeo/bin/zclaude`, run as `/bin/sh … zclaude <stream> <worktree> <seat> [claude args]` (`POMAR-SOW-04/resume-and-tailnet/host-reads.txt`). It sits in `rodbot`'s home, which `zeodev` can't read.
+- **Z-3a** (`zd3a-probe.sh`, sha256 `41cae13b8ff3ffa8d10dc3702450fc47f5547c1b0afd176584f38b21b42fc623`) is read-only, run by `sudo`. It prints:
+  - that launcher's sha256 and full text, so Z-3 is written from it (R-39 §3.5);
+  - whether `zeodev` can run claude, gh, tmux, go, git and make;
+  - the data volume's fill;
+  - the MacBook's share points.

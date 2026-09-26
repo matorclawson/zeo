@@ -1,0 +1,35 @@
+❯ cd ~/Downloads && [ "$(shasum -a 256 zd1-account-v2.sh | awk '{print $1}')" = f424d4438cd2e10d0815b846c39bc84a7897944bad0ba47a9a9d01c7bd21d596 ] && scp zd1-account-v2.sh riverar@100.125.183.112:/Users/Shared/zd1-account-v2.sh && echo "COPIED" || echo "STOP: the file is missing or its sha256 doesn't match"
+zd1-account-v2.sh                                                                                                                                                                                                         100% 6394     6.2MB/s   00:00
+COPIED❯ ssh -t riverar@100.125.183.112 'cd /Users/Shared && [ "$(shasum -a 256 zd1-account-v2.sh | cut -d" " -f1)" = f424d4438cd2e10d0815b846c39bc84a7897944bad0ba47a9a9d01c7bd21d596 ] && sudo bash zd1-account-v2.sh || echo "STOP: the sha256 on the MacBook does not match; nothing ran"'
+Password:
+host: ENG-UK-0006   by: riverar   2026-09-26T05:20:36Z
+== created user zeodev (505) and its home
+--- readback (paste this back to ZEO-RT)
+uid=505(zeodev) gid=505(zeodev) groups=505(zeodev),12(everyone),61(localaccounts),399(com.apple.access_ssh),703(com.apple.sharepoint.group.3),701(com.apple.sharepoint.group.1),702(com.apple.sharepoint.group.2),100(_lpoperator),704(com.apple.sharepoint.group.4)
+  UniqueID: 505
+  PrimaryGroupID: 505
+  UserShell: /bin/zsh
+  NFSHomeDirectory: /Users/zeodev
+  IsHidden: 1
+  Password: *
+  groups that could give it rights: com.apple.access_ssh
+  Pomar groups it is in: (none if empty)
+drwx------  3 zeodev  zeodev  96 Sep 26 06:20 /Users/zeodev
+drwx------  3 zeodev  zeodev  96 Sep 26 06:20 /Users/zeodev/.ssh
+total 8
+-rw-------  1 zeodev  zeodev  553 Sep 26 06:20 authorized_keys
+  login key: 3072 SHA256:I/Ad9yiYAzoMKc6W+fhu0gbuzbbW14viNpl5wFtdboc (RSA)
+  files in /Users/zeodev/.ssh: authorized_keys (only authorized_keys, r7 s.2)
+  the MacBook's addresses: tailnet 100.125.183.112, LAN 10.136.146.104
+  disk: 4% used, 332Gi free
+  zclaude launchers found: (none if empty)
+  as zeodev, sudo -n true: sudo: a password is required
+fails
+  as zeodev, list /Users/rodbot: no
+  as zeodev, list /Users/zeobuild: no
+  as zeodev, list /Users/riverar: no
+  as zeodev, list /private/var/pomar: no
+STEP Z-1 NOT OK: sudo
+NEXT, on the iMac (r7 s.3): ssh zeodev@eng-uk-0006.tail29b7b0.ts.net whoami   -- it must print: zeodev
+Connection to 100.125.183.112 closed.❯ ssh zeodev@100.125.183.112 whoami
+zeodev
