@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §26: P keys made and added (read-only confirmed by push refusal); keys-check v2 (5a741bdb) fixes the read check, awaits the elders' read, then Rod's one line
+resting: HELD   # §27: P keys done (keys-check PASS); next opP-v3 install for the elders' read
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -967,3 +967,28 @@ Rod added both on GitHub.
 - **The sandbox's stub now fails `ls-remote` with the real message when no `-C` is given** (`p-sandbox-test-v2.sh`, `.out`). Against v2 all 19 scenarios PASS. Against v1, `keys-check` fails as it did on the host.
 - **Its one line was tested** under zsh and bash: the staged copy runs, a tampered copy stops (`pcheck-v2.line`).
 - **Waiting on:** the elders' read. Then Rod runs `keys-check` again with v2. `keys` is not rerun: the keys stay as made.
+
+## 27. `keys-check` PASS with `opP-v2.sh` (2026-09-26)
+
+**Run:** Rod, 19:21Z, one line; `runbook-p/pomar-opP-keys-check-20260926T192158Z.log`. `opP-v2.sh: OK` (`5a741bdb…`), then `failed=0`.
+
+| Repository | Read as `_pomar` | Dry-run push |
+|---|---|---|
+| `rodriveracom/zero-employee` | OK (`HEAD 52469099…`) | refused: "marked as read only" |
+| `rodriveracom/zeoconnect` | OK (`HEAD efe1ef61…`) | refused: "marked as read only" |
+
+**r26 §2.1 is met.** There is one read-only deploy key per private mirror, born as `_pomar` and never copied. The fingerprints are recorded in §26.
+
+**Stated plainly:** Rod ran v2 about two minutes after it was posted, **before the elders had read it.**
+- v2 differs from the cleared v1 by one flag, in `keys-check`, which only reads and dry-runs.
+- It changed nothing on the host or on GitHub.
+- It is recorded here for the elders to confirm after the fact.
+
+**Next, in r26 §2.2 item 5's order:** P `install` and its readbacks, then `reboot-test`. POMAR writes them as `opP-v3.sh` for the elders' read, before any run:
+- the group `pomarctl`;
+- `/private/var/pomar/{data,run}`;
+- the build at a pinned merge;
+- the LaunchDaemon `org.zeroemployee.pomar.manager` with `-ctl-socket`, `-sign-results` and `-mirror-url` over the key aliases;
+- r22 §6 rules 1–3 for `_pomar`;
+- concurrency re-measured as `_pomar`;
+- the SSH line of R-39 §5.
