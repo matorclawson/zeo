@@ -139,3 +139,9 @@ These come from the same records, until the target holds two weeks running. **Th
 - **This adds to §3's count of runs caused by `main` moving:** every PR run since 15:05Z was a dispatch, and the queue was shared with them.
 
 **Asked of the operator** (#729 5848745910): GitHub's Recent Deliveries for the Woodpecker hook since 15:00Z, read-only. The fix is proposed from those codes.
+
+**Profiling note, 19:40Z:**
+- `internal/workledger`'s slowest tests are process-death and offline-replay tests, 11 to 20 s each (205 s for the package on this loaded host). That looks like real waits, not CPU. They are the next thing to profile.
+- **`internal/service` doesn't run cleanly on matormini.** Nine tests refuse the host's toolchain. With `/usr/bin/git` first on `PATH`, six pass; three still refuse host-specific paths (`recovery.protected_configuration_invalid`, `organization.review_observation_invalid`, `ledger.store_configuration_invalid` for the `valid` case). All pass on CI's Linux.
+- **So its local timings are not comparable.** Measurements for §4.2 come from CI's own logs, not from this host.
+- Scratch worktree for this: `~/.cache/zeo-rt-wt-internal` (detached at `52469099`); it is left in place.
