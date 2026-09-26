@@ -20,6 +20,7 @@ source_posted_at: 2026-09-24T02:25:23Z
 source_sha256: 0c5842f34bea482ff336f93dd1ce708cad8a4795ce6d7456783227e2eed5a4c6
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 # CI capacity is per job and ephemeral

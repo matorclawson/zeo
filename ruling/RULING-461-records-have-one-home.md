@@ -20,6 +20,7 @@ source_posted_at: 2026-09-23T22:22:55Z
 source_sha256: d0a1122b8104918440235d9bf4cea7bc34d495140efb8cf8836abf513d31370a
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 # Records have one home and one writer per path

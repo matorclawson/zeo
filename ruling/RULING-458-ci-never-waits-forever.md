@@ -19,6 +19,8 @@ source_posted_at: 2026-09-23T02:45:13Z
 source_sha256: bf7f6100bdd7fdf40afb8e792de148869254487b7f4d451387f060888bcae3e4
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # Issue 717 — Elders' ruling R-27: CI never waits forever

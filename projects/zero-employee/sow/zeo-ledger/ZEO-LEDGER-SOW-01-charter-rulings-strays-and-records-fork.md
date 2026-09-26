@@ -46,6 +46,7 @@ ledger:
     check: "a DESIGN SOW, reviewed by the elders, stating how ZEO-LEDGER works as the records fork's merger under R-36e and hands gold batches to the architect under R-36f"
 project: zero-employee
 requested_by: "the elders' charter, posted by the operator as org-zeroemployeeorg comment 5831168366; landed by ZEO-LEDGER under charter rev 3 section 3"
+integrator_fields: [project, requested_by]
 ---
 
 **Created:** 2026-09-23 · **Last-updated:** 2026-09-25 · **Status:** `HANDOVER`. This is a charter handed to the ZEO-LEDGER stream. It continues filing from its current SOW number. · **Lifecycle:** HANDOVER · **Rev:** 3, replacing rev 2 in full

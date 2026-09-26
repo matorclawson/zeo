@@ -51,6 +51,7 @@ ledger:
     check: "none — seat-attested gate runs cited in ZBS-SOW-12 and SOW-13; operator approved and merged each"
 project: zeobroadcastingstudio
 requested_by: "the elders' charter, posted by the operator as org-zeroemployeeorg comment 5831239686; landed by ZEO-LEDGER under charter rev 3 section 3"
+integrator_fields: [project, requested_by]
 ---
 
 **Created:** 2026-09-23 · **Last-updated:** 2026-09-25 · **Status:** `HANDOVER` · **Rev:** 2, which supersedes rev 1 in full

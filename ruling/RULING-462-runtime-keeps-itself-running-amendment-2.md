@@ -21,6 +21,7 @@ source_posted_at: 2026-09-23T19:21:45Z
 source_sha256: 76e7000eecb5bd4076412ae0fb6913a75957fa0f23e5d4480b33f9cf4840b312
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, status, superseded_by, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 # The runtime keeps itself running and deploys itself

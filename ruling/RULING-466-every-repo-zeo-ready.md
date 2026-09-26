@@ -21,6 +21,7 @@ source_posted_at: 2026-09-24T04:55:44Z
 source_sha256: 7d594fabab7cde292b9f6b345d76a68fa017bd9f1ea37becfa4508b5f52151dc
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: [ruling, landing_commit, source_text, source, source_posted_by, source_posted_at, source_sha256, binds-class, numbered_by]
 ---
 
 # Every repo is zeo-ready before a stream starts in it (amendment 1)
