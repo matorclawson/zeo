@@ -322,3 +322,15 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
   8. readbacks 9, 13 and 14.
 
   The operator picks the time.
+
+## Update, 03:40Z: `rodadmin` created (A-1); key-only SSH blocked `ssh-copy-id`; A-1b posted
+
+- **A-1 is done:** the operator created `rodadmin` (UID 502, admin) in System Settings.
+- **`ssh-copy-id` failed with `Permission denied (publickey)`.** matormini's `sshd` has `PasswordAuthentication no` and `KbdInteractiveAuthentication no`, so the first key can't be copied by password. The setting is right and stays.
+- **Two findings on the new account** (`probe-rodadmin-20260926.txt`):
+  - its home is `750` group `staff`, so `rodbot` can read it;
+  - **macOS auto-shared its Public folder with guest access**, because File Sharing gives every new user one. **SOW-52's provisioner must remove this share for every actor it creates.**
+- **A-1b** (`stepA-1b-key-and-share.sh.txt`) installs the operator's iMac key from `github.com/rodriveracom.keys`, only if its fingerprint is the pinned `SHA256:aFhwAxQff72tLAylpmPTJf1BwnCn5JDChdCKwat3QCI`, which is also the ED25519 key `rodbot` accepts. It also closes the home (700) and removes the share.
+  - It is the last step that uses `rodbot`'s `sudo`.
+  - The operator first checks the fingerprint on the iMac.
+  - Posted as #729 comment 5842810527.
