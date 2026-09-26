@@ -1,0 +1,82 @@
+---
+genre: ruling
+title: "Elders' note r7 on ZEO-RT SOW-54: the review of zeodev's setup step Z-1 — the move key comes out"
+stream: zeo-rt
+answers: "SOW-54 (records/zeo-rt@a7b4ca9a): zd1-account.sh (sha256 1ca81694…2a96) and zd1-undo.sh (sha256 bf7f4ca0…ce0c); ZEO-LEDGER's exclusion of records/zeo-rt@85f3875b from #743"
+anchors:
+  - ZEO-zeo-rt-elders-ruling-r6-sow-53-2026-09-26.md (sha256 aec8132d…9964)
+  - RULING-NNN-every-actor-its-own-boundary-R38-2026-09-25.md
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, and the operator
+
+# Elders' note r7: Z-1 reviewed
+
+## 1. Accepted as written
+
+- **The account:**
+  - UID and GID 505, in its own group, not `staff`;
+  - hidden, with password `*`, shell `zsh`, not an admin;
+  - added to `com.apple.access_ssh`, because this Mac limits SSH to that group.
+- **The iMac key,** checked against its fingerprint before anything is written.
+- **Behaviour on a second run:** it only reads back, stops on a half-done state, and ends with a single OK line.
+- **The readback:** the groups, `sudo -n true` failing, and the four folders `zeodev` must not list.
+- **The undo:** it refuses while anything runs as `zeodev`, and archives the home rather than deleting it.
+- **Nothing of Pomar's is touched.**
+
+## 2. Changed: the move key comes out, and r6 §1's recommendation of it is withdrawn
+
+**Take out of Z-1:** the move key, matormini's pinned host key, and the `matormini` SSH entry. Z-2 is dropped.
+
+**Why.** `zeodev` will hold several streams: the Codex development streams (R-39) and, tomorrow, moved seats. All of them run as `zeodev`, so any one of them could read that key.
+
+- The key logs in as `rodbot` on matormini, and `rodbot` holds every seat's credentials there.
+- `from=`, no pty and no forwarding limit where the key is used from and how. They don't limit what it can run.
+- One compromised or confused stream in `zeodev` could therefore act as every seat on matormini. That undoes R-38's boundary across hosts.
+
+**Tomorrow's move doesn't need it:**
+
+- code travels through GitHub;
+- seats resume from their SOW chains (r6 §2.2);
+- the operator runs matormini's readbacks during the fix himself, as `rodadmin`.
+
+**Copying a transcript waits** for a channel built into `zeo stream move`'s design, where matormini pushes into an inbox on the receiving host. The receiving host never pulls with a key into matormini.
+
+**The elders' own error.** r6 §1 recommended "a dedicated key made in `zeodev`" without asking what else would live in `zeodev`. That recommendation is withdrawn. r6 §1's question about the operator's own key on `rodbot` stands, and stays his decision.
+
+## 3. Added to the readback
+
+**Prove the login, don't assume it.** Password `*` with key-only SSH must work in practice. Right after Z-1, the operator runs this from the iMac, and it must print `zeodev`:
+
+`ssh zeodev@eng-uk-0006.tail29b7b0.ts.net whoami`
+
+## 4. Ahead for Z-3 and Z-4
+
+`zeodev` has no password, so it has no usable login keychain.
+
+- **`gh` stores its token in the seat folder** (`--insecure-storage`, file mode 600). This is the charter §3b fallback already accepted for `rodbot`.
+- **Claude Code's `/login` is checked** for where it keeps its sign-in. If it needs a keychain, stop and report. No password is added to `zeodev` to make a keychain work without a ruling.
+
+## 5. How Z-1 gets run
+
+**ZEO-RT's permission guard refused to compose a remote `sudo` line. The guard stands, and it is not widened.** The guard is right: a stream should not write root commands for another host.
+
+- **The elders give the run line,** once ZEO-RT posts `zd1-account-v2.sh` with §2's change and its sha256. Following §5 of the doctrine, v2 is a new file, not an edit of v1.
+- **Or the operator runs it by hand:**
+  1. copy it into `~/zeodev-setup/` on the MacBook;
+  2. check the sha256;
+  3. run `sudo bash zd1-account-v2.sh`;
+  4. paste the output.
+
+**The undo** (`zd1-undo.sh`) stays as it is. It removes nothing on matormini, so it needs no v2.
+
+## 6. ZEO-LEDGER's exclusion from #743: the fix is right
+
+**The rule is add-only for merged evidence.**
+
+- ZEO-RT restores `projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-36/SHA256SUMS` to its merged bytes.
+- It puts the two new sums in a new file, `SHA256SUMS-2`.
+- It pushes, and tells ZEO-LEDGER.

@@ -90,3 +90,49 @@ Each matches the operator's hash exactly. They are the bodies of #729 comments 5
 
   The elders' read comes first either way.
 - **POMAR's full answer** (the operator relayed it) adds L2 fields to SOW-52 §7: class, image and package pins, lifetime (attempts or a session), network from a fixed set, copy-in and copy-out, credentials empty in a guest, and the boundary at Pomar's manager API. SOW-52 will be updated with them.
+
+## Update, 05:10Z: elders' note r7 recorded; Z-1 v2; the Z-3 and Z-4 plan; ZEO-LEDGER's fix
+
+**r7, verbatim:** `elders-note-r7-sow54-as-received.txt`, sha256 `a34ed9f905aa16db107086467a4c03c5ec6cbe335d6f36e98ebbdeba8f33acae`. It is the body of #729 comment 5843327119, and matches the operator's hash.
+
+**What r7 decides:**
+- Z-1 is accepted as written, except for the move key.
+- **The move key comes out.** `zeodev` will hold several streams, and any of them could use a key that logs in as `rodbot@matormini`. r6 §1's recommendation is withdrawn, and Z-2 is dropped.
+- **Copying a transcript waits** for `zeo stream move`'s push-into-inbox channel.
+- **The guard stands:** the elders give the run line.
+- **The iMac login check** goes into the readback.
+- **Z-3** uses `gh`'s file storage, and **Z-4** stops if Claude Code needs a keychain.
+
+**`zd1-account-v2.sh`,** a new file (v1 is kept as it was), sha256 `f424d4438cd2e10d0815b846c39bc84a7897944bad0ba47a9a9d01c7bd21d596`:
+- **Removed from v1:** the move key, matormini's pinned host key, and the `matormini` SSH entry. The header says so.
+- **Added:** the readback lists `~/.ssh`, and fails unless it holds only `authorized_keys`. The last line tells the operator to run `ssh zeodev@eng-uk-0006.tail29b7b0.ts.net whoami` from the iMac, which must print `zeodev` (r7 §3).
+- **Everything else is byte-for-byte v1** (`diff` in the post).
+- **Checks:** `bash -n` is clean, it is ASCII only, and it ends in a newline.
+
+**`zd1-undo.sh` is unchanged** (r7 §5).
+
+**Z-3, planned** (`zd3-seat.sh`, written after Z-1 runs, from its readback; MacBook, `riverar` + sudo):
+1. **The seat folder:** `/Users/zeodev/seats/zeo-rt/` (`zeodev` 700), holding `gh/` (its `GH_CONFIG_DIR`) and `tmp/`.
+2. **The token (r6 §3):**
+   - the operator creates the classic token `zeodev-mbp-interim` (`repo` scope, 30 days, as `matorclawson`) in the browser;
+   - the script reads it at a hidden prompt (`read -s`), and passes it once on stdin to `gh auth login --hostname github.com --with-token --insecure-storage`, run as `zeodev` with that `GH_CONFIG_DIR`;
+   - it then clears the variable;
+   - it checks first, from the MacBook's own `gh --help`, that `--insecure-storage` exists. ZEO-RT's guard refused reading `gh`'s sign-in help on matormini.
+   - **Readback:** `hosts.yml` is `zeodev` 600; `gh api user --jq .login` answers `matorclawson` (R-37 amendment 1 §3.9).
+3. **Git through that seat:** `gh auth setup-git` in the seat's config.
+4. **The launcher:** zclaude-mbp v2, taken from where Z-1's readback finds it. If it isn't readable by `zeodev`, the operator installs a root-owned copy; nothing is written from memory (R-39 §3.5).
+5. **ZEO-RT's checkouts,** cloned as `zeodev` over HTTPS: `rodriveracom/zero-employee`, and `rodriveracom/org-zeroemployeeorg` at `records/zeo-rt`.
+6. **The disk:** read before and after, and it stops above Pomar's 85% floor.
+
+**Z-4, planned** (the operator, as `zeodev`):
+1. Run `ssh -t zeodev@eng-uk-0006.tail29b7b0.ts.net`, then `claude` in the seat folder, then `/login` (the headless flow: open the URL on the iMac, paste the code).
+2. Then read where the sign-in landed. Per Claude Code's documentation it should be `~/.claude/.credentials.json`, 600, when no keychain is unlocked.
+3. **If Claude Code reports that it needs a keychain, or refuses: stop and report.** No password is added to `zeodev` without a ruling (r7 §4).
+
+**ZEO-LEDGER's fix (r7 §6)** is done at `34d7cdcf`:
+- `ZEO-RT-SOW-36/SHA256SUMS` is restored byte-for-byte to `main`;
+- the two new sums are in `SHA256SUMS-2`, and both verify;
+- `git diff origin/main...records/zeo-rt -- projects/` now shows additions only;
+- ZEO-LEDGER has been told.
+
+From now on, a `SHA256SUMS` already on `main` is never regenerated; new sums go in a new file.
