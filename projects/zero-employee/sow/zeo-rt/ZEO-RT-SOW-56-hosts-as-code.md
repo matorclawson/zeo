@@ -142,3 +142,19 @@ The operator asked, twice, where the PRs were. ZEO-RT had produced no PR for abo
 | `zero-employee-pr138-trial-20260923` | detached, 20 staged files | a trial combination of the r27/r28 PRs, all merged since: nothing unique |
 
 Nothing is deleted. These worktrees stay until the operator decides.
+
+## Update, 15:10Z: #172 open; retiring the last Python on matormini (`zeo-tmux-seats.py`)
+
+- **#172** (`zeo checkouts status`) is open; its gate PASSED on `dfd58796`.
+- **The finding** (the re-pin 2 follow-up, item 2, due since 2026-09-24): every interactive shell on matormini still runs Python.
+  - `~/.zshrc` sources `~/.config/zeo-tmux-seats/activate.zsh`, which runs `~/.pyenv/…/python3 ~/.local/bin/zeo-tmux-seats.py shell-env` to give the tmux pane its seat's GitHub identity. The org carries no Python.
+  - `internal/paneseat` (#156) already does the same verification in Go, but no `zeo` command called it.
+- **The PR** (`a23b0558`, gating): `zeo seat pane-env` wires `paneseat.PaneEnv` to a command.
+  - **Compared on this pane (seat `master`):** the same identity lines as the Python. It also writes the four git author lines `git-author-env-v1.zsh` sets today, and writes `ZEO_TMUX_GIT_TAIL`'s JSON without spaces. Both parse the same.
+- **The switch, in order:**
+  1. merge `pane-env`;
+  2. **the operator installs the new signed build** at `/usr/local/libexec/zeo/zeo` (a step like 2b, pinned by sha256). It restarts the operator runtime, since KeepAlive brings it back;
+  3. `activate.zsh` calls `/usr/local/libexec/zeo/zeo seat pane-env`, a root-owned program no seat can alter, instead of Python;
+  4. the Python script moves to an archive.
+
+  Each step gets a row in `hosts/matormini.md`, and `zeo host check`'s manifest pins the new program's sha256.
