@@ -81,3 +81,12 @@ Against round 3, 7 of 10 slides are byte-identical. S1, S3 and S5 differ in 1,32
 - **Slides:** `20260926212605/976-circuit-breaker_S0…S9_linkedin-carousel.png`, plus the manifest, receipt and PDF.
 - **Side by side with today's 973 @profrod:** `side-by-side-976-vs-973.png`. The 973 render is run `973-fixture-backpressure-slides/20260926210421`, and it is pixel-identical to the pre-branch `20260926173314`.
 - **Pose library sheet:** `pose-library-profrod-final-cardboard.png`. In the sheet, each cell is fitted by width, so the wide presenting poses look smaller than the relaxed ones. In the comic every pose renders at one figure height.
+
+## J1 follow-ups: run `20260926222914` (org#730 Amendment 26 J1, branch `codex/b5-j1-followups`)
+
+Same script as the final run above, on the J1 engine: rig head boxes checked hair top to chin, key regions on every stage prop protected like a face, approved ranges from the clip, and staged props as obstacles in the fallback solver.
+
+- **Byte-identical to `20260926212605`:** S0, S1, S2, S8, S9 (the servers' status lamp sits below Prof Rod's head top; the CTA slide's solver layout already cleared the breaker).
+- **Changed:** S3–S7, every breaker slide. The breaker's lamp (and on S7 the no-entry disc) stands about level with the head, so the dialogue region now ends above it: the camera frames the panel slightly differently (the set sits lower, Rod a little lower and smaller on S3/S5/S6/S7; S4 slightly tighter). No balloon or tail reaches a lamp, handle, tag or disc; the text and balloons are unchanged.
+- **Before/after sheet:** `before-after-j1.png`.
+- **973 @profrod** (`--legacy-layout`, as the comparison runs were made): run `973-fixture-backpressure-slides/20260926223423`, pixel-identical to `20260926173314` and `20260926210421`.
