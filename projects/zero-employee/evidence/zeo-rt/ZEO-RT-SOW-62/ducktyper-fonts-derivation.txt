@@ -1,0 +1,37 @@
+# DuckTyper toolchain image with two fonts: how it was derived, so anyone can derive it again (elders' note r16 §4 condition 1)
+# Host: matormini. VM: colima profile wp-linux-canary (COLIMA_HOME=/Volumes/ZeoCI20260914/runtime-ci/colima). Built 2026-09-26 ~22:25Z by ZEO-RT.
+#
+# Inputs (sha256):
+#   base image      ducktyper-ci:20260919   sha256:ee5e17c893b6d6082101d1d15aceffa716eeb79d932800f6c2dfeb8bc2c1276f (checked before the build)
+#   DejaVuSans.ttf  7da195a74c55bef988d0d48f9508bd5d849425c1770dba5d7bfc6ce9ed848954  from SA_Media/source/fonts/DejaVuSans.ttf
+#   Noto-COLRv1.ttf 0ae57fe58645638523ba35f388d93739d292539a9acb84df5700c81b1e1a28d2  from SA_Media/source/fonts/Noto-COLRv1.ttf
+#   fonts.manifest  4b16c5b19f7bf002dfe123216e1f434c1540a3f053ee4e9b8205af80b3b848bc  = DuckTyper main fb98ebdd:fonts.manifest (82 lines)
+#   Dockerfile      c17886c8e3c3402653b0496af1141fbf2a0b7083f579224d4749f4e5b9ec1668  (ducktyper-fonts-derived.Dockerfile.txt)
+#
+# Output: ducktyper-ci:20260926-fonts = sha256:5670320a16ddb6451e7ee3ab7f23be7b150220fd4f436701e5c465ae9fbb480c
+#   base: 18 layers; output: 21. The three new layers' diff IDs:
+#     sha256:c67785a8e06ccc414fbb4a901ae6aab74c329f0a79bd3a61d65bd245d9659c64  (COPY the two fonts)
+#     sha256:60188bff636eda19c9c8346c2e902ca38bbcb468a4c00c34eec46fe0f0590209  (COPY fonts.manifest)
+#     sha256:525de8f0c5535f11a4593c3f99ed281193da5c39d65cc65118b53cdde430dc84  (RUN sha256sum -c: all 82 OK)
+#
+# Reproducing: the image ID includes creation times, so a new derivation gets a different image ID.
+# What must match is the file content: layers 1-18 equal the base's, and the three new layers hold exactly
+# the two fonts and the manifest above. Compare with: docker image inspect --format '{{json .RootFS.Layers}}'.
+# A re-derived image is a new digest, so it needs its own re-pin; this record exists so it can be made.
+#
+# The exact commands (bash, run on matormini; the manifest was first taken from DuckTyper main with
+#   git -C <ducktyper> show fb98ebdd328102d94e95534274fdbedaaa649d78:fonts.manifest > /Volumes/ZeoWork/tmp/zeo-rt/dt-fonts.manifest.main ):
+set -euo pipefail
+export COLIMA_HOME=/Volumes/ZeoCI20260914/runtime-ci/colima
+c() { /opt/homebrew/bin/colima ssh -p wp-linux-canary -- "$@"; }
+F=/Volumes/AIPEMedia1/code/zeroemployeeorg/SA_Media/source/fonts
+G=/home/rodbot.guest/ducktyper-fonts-build-20260926
+c sh -c "mkdir -p $G && chmod 700 $G"
+c sh -c "cat > $G/DejaVuSans.ttf" < $F/DejaVuSans.ttf
+c sh -c "cat > $G/Noto-COLRv1.ttf" < $F/Noto-COLRv1.ttf
+c sh -c "cat > $G/fonts.manifest" < /Volumes/ZeoWork/tmp/zeo-rt/dt-fonts.manifest.main
+printf '%s\n' "# ZEO-RT, 2026-09-26: ducktyper-ci:20260919 (sha256:ee5e17c8...) plus the two fonts DuckTyper main pins (fonts.manifest lines 81-82)." "# Everything else is byte-identical to the base image; all 82 fonts are re-verified against main's manifest." 'FROM ducktyper-ci:20260919' 'COPY DejaVuSans.ttf Noto-COLRv1.ttf /opt/ducktyper-inputs/fonts/' 'COPY fonts.manifest /opt/ducktyper-inputs/fonts.manifest' 'RUN cd /opt/ducktyper-inputs/fonts && sha256sum -c ../fonts.manifest' > /Volumes/ZeoWork/tmp/zeo-rt/dt-fonts.Dockerfile
+c sh -c "cat > $G/Dockerfile" < /Volumes/ZeoWork/tmp/zeo-rt/dt-fonts.Dockerfile
+c sh -c "cd $G && sha256sum DejaVuSans.ttf Noto-COLRv1.ttf fonts.manifest Dockerfile"
+c sh -c "test \"\$(docker image inspect --format '{{.Id}}' ducktyper-ci:20260919)\" = sha256:ee5e17c893b6d6082101d1d15aceffa716eeb79d932800f6c2dfeb8bc2c1276f && echo base-ok"
+c sh -c "cd $G && DOCKER_BUILDKIT=0 docker build --pull=false --network none --tag ducktyper-ci:20260926-fonts --iidfile $G/image-id . 2>&1 | tail -6 && echo IMAGE \$(cat $G/image-id)"

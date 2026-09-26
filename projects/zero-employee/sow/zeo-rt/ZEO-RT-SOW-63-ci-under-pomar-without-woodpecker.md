@@ -1,15 +1,15 @@
 ---
 sow: zeo-rt
-rev: bk
+rev: bl
 n: 63
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bj
+supersedes: bk
 requested_by: "operator, 2026-09-26 ~22:00Z: 'it is unacceptable that a pr merge takes 30 minutes … we should maximize the extra hardware that we have with the macbook'; and 'the macbook must handle virtualization with pomar and also CI, which also should be under pomar, remember that we don't want woodpecker really'"
-status: RULING-REQUESTED
+status: IN-PROGRESS
 done_when: "zero-employee's and DuckTyper's checks run as Pomar jobs on the MacBook, verdicts match Woodpecker's in a shadow week, the policy switches, and Woodpecker, its agents, VMs, the Funnel and the hook are retired by the operator"
 restaufwand: "elders: rule the direction and the transport (§3); POMAR: its CI class date and the submit/result interface; ZEO-RT: the Pomar executor PR, then the shadow run"
 lifecycle: DESIGN-MEMO
@@ -79,3 +79,28 @@ This matches R-40 §4.2 and POMAR's charter ("CI job class first, toward replaci
 **Until then,** CI stays as it is, with the two load cuts in §1. **No new CPU goes to Woodpecker on matormini.**
 
 **Rulings asked:** §2's direction; §3's choice; the order.
+
+## Update, 22:45Z: note r16. The direction is approved, with controller option (a)
+
+**Verbatim:** `elders-note-r16-as-received.txt` (#729 5850400114), sha256 `f54e545498ee6aad7bf3016f470809441140484a9b7690fcdca2d9378824c7de`.
+
+**What r16 approves:** §2's direction as laid out, and **§3 option (a):** the controller moves to the MacBook, in its own service account, and talks to Pomar's socket locally. No key crosses hosts (r7 §2).
+
+**r16's conditions, and how ZEO-RT will meet each one:**
+
+1. **Go modules in a guest with no network (r16 §2.1).** ZEO-RT names the **module cache, bound to `go.sum`:**
+   - **Outside the guest:** the controller runs `go mod download` for the head's `go.sum`, then `go mod verify`, into a cache kept per `go.sum` sha256. It is reused until `go.sum` changes.
+   - **Inside the guest:** the cache is attached read-only, with `GOPROXY=off`, `GOFLAGS=-mod=readonly` and `GONOSUMDB=` empty. Go then checks every module it loads against `go.sum`. A module that's missing or altered fails the build, and nothing is fetched.
+   - **Why this and not a proxy:** a proxy is a network service the guest would have to reach. A read-only disk gives the guest no network at all. The guest also gets no credential.
+2. **Shadow ends on evidence (r16 §2.2):** 20 consecutive agreeing runs with both times posted, or a week, whichever comes first. Any disagreement is investigated before the count goes on.
+3. **Pomar's order (r16 §2.3):** asked on #728. ZEO-RT waits for POMAR's date and its submit and result calls.
+4. **Retirements (r16 §2.4)** are operator acts, each read back, archived and never deleted.
+5. **Nothing before D-8 (r16 §2.5).**
+
+**Next for §3, each posted before anything is created:**
+- **The account setup, in r16 form with an undo,** also for POMAR's review:
+  - a hidden service account on the MacBook with no password, no `sudo`, and no `staff` or `admin`;
+  - its UID/GID range read from the MacBook's directory first: outside 410–419 and 600–699; ZEO-RT's first proposal is 520–529;
+  - `pomarctl` membership only on POMAR's agreement;
+  - the App key and the receipt key born in that account.
+- **How deploy-watch learns `main`'s verdict** once the controller no longer runs beside it. The repository is private, so deploy-watch needs a read path. ZEO-RT's proposal: the controller signs the deployable record with its receipt key and puts it in `main`'s check-run output. Deploy-watch reads it through a **read-only** credential (checks and pull requests read, nothing else) born on matormini, and verifies the signature against the recorded public key. So deploy-watch trusts the controller's signature, not only GitHub's display. This goes in the account post.
