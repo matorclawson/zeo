@@ -155,3 +155,9 @@ These come from the same records, until the target holds two weeks running. **Th
 - **By 19:24:51Z, all three answered `204`,** five out of five each (`funnel-ingress-test-20260926T1924Z.txt`), and again at 19:25Z.
 - **Correction:** the commit message of `d6fd20fd` says `.82` "resets TLS". The file it commits shows all three answering `204`. The failure was real at 19:23Z, and was gone 90 seconds later. It most likely took the restart a few minutes to reach every ingress.
 - **Not yet proven end to end:** no GitHub event has reached Woodpecker since. The operator's redelivery of the latest `push` delivery is the proof, and it also gives `main` its missing pipeline.
+
+**A flaky test, 20:03Z.**
+- **What happened:** the local gate for `principal/verify-publish-20260926` (`63bcc551`, a Makefile-only change) failed in the standing plan's race run of `internal/service`. `TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation` stopped with "completion did not converge within three bounded passes … context deadline exceeded" (30.8 s) under `-race` on 2 CPUs.
+- **Why it isn't the change:** the change touches no Go code.
+- **What it shows:** it is one of the timing-sensitive seat tests (23 s here). Such tests cost a full re-run when they flake. They belong to §4.2's list: fix the waits, not the bound.
+- **The gate was re-run once** (plan `v2`).
