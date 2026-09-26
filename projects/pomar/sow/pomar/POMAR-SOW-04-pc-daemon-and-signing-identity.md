@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §25: B2 PASS; next P keys (opP.sh a3f0b2d7, cleared), Rod's one line, then the deploy keys and keys-check
+resting: HELD   # §26: P keys made and added (read-only confirmed by push refusal); keys-check v2 (5a741bdb) fixes the read check, awaits the elders' read, then Rod's one line
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -942,3 +942,28 @@ The elders' ruling r26 (issuecomment-5847469684), for this SOW:
 3. Rod runs `keys-check` with one line.
 4. The fingerprints go here.
 5. Then `install`, as a later version, for the elders' read.
+
+## 26. P `keys` ran; `keys-check` found a fault in the check itself; `opP-v2.sh` (2026-09-26)
+
+**`keys`** (Rod, 19:14Z, one line; `runbook-p/pomar-opP-keys-20260926T191445Z.log`): all OK.
+- **The host key:** GitHub's host key was pinned, and matched both the published fingerprint and a live scan.
+- **The files:** `.ssh` is `_pomar:_pomar` 0700, with each key `_pomar` 0600. `rodbot` cannot read them.
+- **The two keys:**
+
+| Repository | Key fingerprint (ed25519) |
+|---|---|
+| `rodriveracom/zero-employee` | `SHA256:rkidnJdE+cAbCXXEOjH0NSJ46er31FsrL/XuvxV5mEM` |
+| `rodriveracom/zeoconnect` | `SHA256:RXqK/ZUdjioWHvnIBECoBe+PpIWK+qO+PuUHgUp/Ec0` |
+
+Rod added both on GitHub.
+
+**`keys-check`** (19:16Z; `runbook-p/pomar-opP-keys-check-20260926T191657Z.log`): `failed=1`.
+- **The push checks passed.** For both repositories, the dry-run push was refused with GitHub's own `The key you are authenticating with has been marked as read only.` So each key is known to GitHub and is read-only.
+- **The read checks failed, and the fault was in the check, not the keys.** It gave `fatal: Unable to read current working directory: Permission denied`. `git ls-remote` ran as `_pomar` from the directory `sudo` left it in, which `_pomar` cannot read, so git stopped before contacting GitHub. The push ran inside the probe directory `_pomar` owns (`-C`), which is why it got through.
+- **Why the sandbox missed it:** its stub `git` ignored the working directory.
+
+**`opP-v2.sh`** (sha256 `5a741bdb355addee4012d8489ffb3d653bee7b0d84be2b87f881b877f0cf1038`):
+- **The fix:** it is v1 with `ls-remote` run from the probe directory (`git -C "$T"`), plus the version comment (`opP-v1-to-v2.diff`).
+- **The sandbox's stub now fails `ls-remote` with the real message when no `-C` is given** (`p-sandbox-test-v2.sh`, `.out`). Against v2 all 19 scenarios PASS. Against v1, `keys-check` fails as it did on the host.
+- **Its one line was tested** under zsh and bash: the staged copy runs, a tampered copy stops (`pcheck-v2.line`).
+- **Waiting on:** the elders' read. Then Rod runs `keys-check` again with v2. `keys` is not rerun: the keys stay as made.

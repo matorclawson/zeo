@@ -1,0 +1,9 @@
+2c2
+< # opP v1: runbook P, step `keys` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+---
+> # opP v2: runbook P, step `keys` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+70c70,71
+<         head=$(as_pomar git ls-remote "git@github-$n:$slug.git" HEAD 2>&1)
+---
+>         # From the probe directory: _pomar cannot read the cwd sudo leaves it in.
+>         head=$(as_pomar git -C "$T" ls-remote "git@github-$n:$slug.git" HEAD 2>&1)
