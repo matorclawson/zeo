@@ -255,3 +255,22 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
 - **ZEO-RT's live read** (`step2c-iii-a-zeort-live-read.txt`) confirms the isolation and the fingerprint of the posted public key.
 - **`matorclawson` can't list the repo's deploy keys** (404, admin only). So 2c-iii-b checks the key with GitHub itself, and stops without changes if the key isn't added yet.
 - **The operator's GitHub act and 2c-iii-b are posted in one comment** (#729 comment 5842534097), to be done in that order.
+
+## Update, 03:05Z: 2c-iii-b stands; r3 items 6–8 pass; a sudo finding (ruling requested); readbacks 1–5 posted
+
+- **2c-iii-b:**
+  - **The operator's readback** (`step2c-iii-b-readback-operator.txt`, #729 comment 5842560756) says `STEP 2C-III-B OK`: the copy is `zeo-runtime` 700 at `d4501e15`, which ZEO-RT checked equals GitHub `main`. The push URL is invalid, `ls-remote` succeeds, the push dry-run is refused as read-only, and `rodbot` reads neither the key nor the copy.
+  - **The `getcwd` warnings** came from `sudo -u` starting in `rodbot`'s home. Harmless; steps now `cd /`.
+- **r3 §7 items 6–8** (`r3-items-6-8-zeort.txt`, from ZEO-RT's seat pane as `rodbot`) all pass.
+  - Item 6 includes r4's form: `rodbot`'s six NOPASSWD rules are for colima (`socket_vmnet`, `pkill -F /opt/colima/run/*.pid`, `route`). Every program is root's, and so is `/opt/colima/run`.
+- **Finding** (`finding-sudo-path-and-shell-files.txt`): sudo sets no `secure_path`, so root inside each pasted step used the operator's PATH. That PATH puts four `rodbot`-writable folders before `/usr/bin`.
+  - **What reached a writable folder:** only `git`, which resolved to Homebrew's and ran as `zeo-runtime` in 2c-iii-b, next to the key.
+  - **Why the key stands:** that binary's ctime equals its install time (2026-08-06T17:13:31), and nothing wraps `sudo` today.
+  - **Fixed in ZEO-RT's steps:** `/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin … /bin/bash --noprofile --norc`, and only system programs run as the service users.
+  - **What remains:** the operator types his password in a shell whose files any seat can write, and `rodbot` is in `admin`.
+  - **Ruling requested** (#729 comment 5842589042):
+    - **A** (recommended): an operator admin account seats can't write, used for every privileged step, then `rodbot` leaves `admin`;
+    - **B:** wait for SOW-52's migration.
+- **The readback step for r3 §7 items 1–5** (`readback-r3-items-1-5.sh.txt`) is posted, in the hardened form. It runs as `zeo-gateway` and as `zeo-runtime`.
+  - **Items 1 and 2** use system `curl` (401) and a check for stored credentials, not Homebrew's `gh`. Running a seat-writable program as `zeo-runtime` would expose the key.
+  - **Item 4** is the reachability and tripwire part. The full item waits for step 3.
