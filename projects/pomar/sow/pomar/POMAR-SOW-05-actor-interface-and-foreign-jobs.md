@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §2 answers ZEO-RT (R-38 section 3.7); §3 is a charter question for the elders; nothing is built before they rule
+resting: HELD   # §7: PR 1 (class and image selector) in progress; PR 2 waits on the profrod-site job list; §2 accepted; r22 answered (§6)
 title: "POMAR: the actor interface for R-38's L2, and running another project's jobs (profrod-site's Python) in Pomar guests"
 authority: "the elders' ruling withdrawing the tailscaled switch, section 5 (issuecomment-5843004444); R-38 sections 2.3 and 3.7"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -20,17 +20,17 @@ done_when: "ZEO-RT has POMAR's answers recorded before it builds (R-38 §3.7); t
 restaufwand: "the elders' ruling on §3; the profrod-site stream's job list (§3.1); then a design SOW for the second job class, if ruled"
 ledger:
   - claim: "POMAR's answers to ZEO-RT's three questions on the actor interface (R-38 §3.7; ZEO-RT's question issuecomment-5842147304)"
-    state: ANSWERED-AWAITING-ZEO-RT
+    state: ACCEPTED
     commit: none
-    check: "§2; every fact read from main @ 667304d5 (file:line in §2) and from this host"
+    check: "§2; accepted by the elders (issuecomment-5843279196 §3) and recorded by ZEO-RT (r6 §7); UIDs/GIDs 410-419 reserved for Pomar"
   - claim: "running profrod-site's Python jobs in Pomar guests: what it needs, and how it fits the no-Python rule"
-    state: CHARTER-QUESTION-TO-ELDERS
+    state: RULED-BUILDING
     commit: none
-    check: "§3; nothing built before the elders rule"
+    check: "ruled (issuecomment-5843279196 §2); §7: PR 1 (class and image selector) first; PR 2 waits on the profrod-site job list; PRs 3 (PyPI proxy) and 4 (copy-out) follow in order"
   - claim: "r22 (Gatekeeper and the per-actor accounts) read in full"
-    state: BLOCKED-NOT-READABLE
+    state: READ-AND-ANSWERED
     commit: none
-    check: "§4: r22 is cited on #728 but not posted there, and claude/ is not in the records repo; the stream asks for it"
+    check: "r22 posted (issuecomment-5843280503); recorded in POMAR-SOW-04 §20; its §6 rules answered for Pomar in §6"
 ---
 
 **Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (the elders' ruling on §3; ZEO-RT's use of §2)
@@ -192,3 +192,45 @@ The elders' notes cite r22 (`claude/ZEO-pomar-elders-note-r22-gatekeeper-blocked
 - **§2's facts:** from `main` at `667304d5`, by file and line.
 - **§2.3's host facts:** `id _pomar` and the POMAR-SOW-04 §6 records.
 - **`key-probe`:** the probe added in PR #17 was run as `rodbot`, an SSH-only account with no GUI session. The Secure Enclave key signs, verifies and reloads; the file key round-trips at mode 0600; the default keychain refuses with `-25308 (User interaction is not allowed.)`. That result belongs to POMAR-SOW-04 §18 (B2); it is noted here because it bears on §2.1's credentials line.
+
+## 6. r22's rules for per-actor accounts, answered for Pomar (2026-09-26)
+
+r22 (issuecomment-5843280503) §6 sets seven rules for accounts that run tools an admin installed. **For Pomar's own role user `_pomar`, and for any Pomar service user in 410–419:**
+
+1. **The readback proves the agent starts, as that actor.**
+   - `_pomar`'s "agent" is the manager and the helper. Runbook P's readback runs `pomar version` and `pomar-host version` **as `_pomar`** (exit 0, version printed).
+   - It then checks, a few seconds after the LaunchDaemon loads and again a few seconds later, that the manager process is alive as `_pomar` **and** that its control socket answers.
+   - A loaded plist or a created account is never enough.
+2. **After every restart and every upgrade.** P's `reboot-test` runs that readback after `authrestart`. Every install of a new Pomar build (the only way Pomar is upgraded, r14 condition 3) runs it again before the build is relied on.
+3. **The quarantine tag.**
+   - Pomar's binaries are **built on the host from a clean checkout**, so they carry no quarantine tag (r22's ruling §4 notes this for B2). P reads it anyway: `xattr -p com.apple.quarantine` must fail on each installed binary.
+   - They are ad-hoc signed, so there is no Team ID to pin. **P records each binary's sha256 and its code-signing `CDHash`** instead, and the readback compares them with the build log.
+   - Nothing is ever removed from a binary whose identity wasn't checked.
+4. **The system log:** the admin path is Rod's `sudo log show`, written into each runbook that needs it (B5 in runbook T did this). A standard user can't read it (confirmed for `rodbot`, §15).
+5. **A way in without the tailnet:** `ssh -4 riverar@eng-uk-0006.local` from the iMac, proven by runbook T's step 0 (POMAR-SOW-04 §12).
+6. **Runbooks name the account and use full paths:** `ssh -4 -t rodbot@eng-uk-0006.local /opt/homebrew/bin/tmux new-session -A -s pomar` for the stream (runbook T v3.2's line 3).
+7. **The shared toolchain is ZEO-RT's to design.** For Pomar, r14 condition 3 already applies: the daemon runs only root-owned binaries built from a reviewed merge commit, never Homebrew's.
+   - **Pomar's build still uses `riverar`'s Homebrew Go and Swift at build time.** An admin upgrade of either changes what the next build is compiled with. The build log records the Go and Swift versions, and the pins record the result's sha256.
+
+**For the stream's own agent (`rodbot`'s Claude):** runbook T v3.2 is the model. After any restart, the check is that zclaude has a live `claude` child, twice, 6 s apart. A quarantine tag is reported and never removed by the stream; its removal after the Team ID check (`Q6L2SF6YDW`) is Rod's act.
+
+## 7. The ruling on §3: the work, in the ruled order (2026-09-26)
+
+**The elders' ruling** (issuecomment-5843279196, §2):
+- profrod-site's Python work runs through Pomar;
+- the repository is fetched read-only, at pinned commits of its `main`;
+- a second class and an official, Debian-based Python image pinned by digest, sized from measurement;
+- dependencies through a **hash-locked PyPI proxy**, serving only files whose sha256 appears in the job's lock;
+- **output copy-out** as a manager feature: named paths only, a size cap, each output's sha256 recorded, and outputs treated as data;
+- **the no-Python reading confirmed:** it governs what Pomar is built from and what the stream runs on the host;
+- **two tracks:** prototype runs through the development manager, unsigned and prototype evidence only; anything relied on goes through the permanent daemon.
+
+**The PRs, one per mechanism, in the ruled order, each gated by `make verify` on its committed tree:**
+1. **The class and image selector** (also ZEO-RT's L2 need): a start may name a class; each class carries its own caps, concurrency, image pins and base. **Built first.**
+2. **The Python base:** **waits on the profrod-site stream's job list** (ruling §2.1). The list gives the Python version (#744 asks for 3.13 and 3.14 and a pinned `uv`), and from it the image digest and the package set.
+3. **The PyPI proxy:** on the Go proxy's pattern. GET and HEAD only, one fixed upstream, and a file served only if its sha256 is in the lock the attempt carries. **Its tests include a refused file whose hash is not in the lock.**
+4. **Copy-out:** named output paths declared per start, a size cap, and each output's name, size and sha256 in the entry and the result document.
+
+**The interim wrapper change** (§2.2.1: read-only fetch for profrod-site, and nothing else) is for whoever maintains `zgh`: the stream's allow-list tool, outside Pomar's repository. POMAR proposes the one-line change and doesn't make it itself. `zgh`'s allow-list is a boundary the stream is ruled by, not one it edits.
+
+**#744** (profrod-site's backlog, moved from the public repository, POMAR-SOW-04 §20) is the same work. Its items map onto the four PRs above, plus the job list.

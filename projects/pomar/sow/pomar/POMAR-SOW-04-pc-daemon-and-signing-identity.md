@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # B2 (§18) and the permanent daemon (§19): PRs #17-#20 await approval; opB2.sh and five questions await the elders
+resting: HELD   # B2: opB2-v2.sh (§20) awaits #17's merge and the elders' read of the pinned repost; the permanent daemon (§19): PRs #18-#20 and five questions
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -777,3 +777,49 @@ The stream asks Rod, and these facts are not assumed.
 3. **The development manager** stays as the stream's own, run as `rodbot`, with no key and its own data root, for development and self-lint only. Anything that feeds gold goes through the permanent daemon. Confirm?
 4. **Class concurrency.** 7 was measured as `rodbot`. The permanent daemon starts at 7 and is re-measured as `_pomar` in P's readbacks. Approve?
 5. **Order:** B2 → #17–#20 merged → P `keys` → Rod adds the deploy keys → P `install` and readbacks → `reboot-test`. Approve?
+
+## 20. r22 recorded; the SSH unlock path; the ruling on B2's pre-read; opB2-v2.sh; a misplaced issue moved (2026-09-26)
+
+**r22** (issuecomment-5843280503), recorded here as it asks. §1–§4 are the elders' reading of Rod's transcripts:
+- **After the runbook T restart,** `zclaude` failed with `Killed: 9`, and even `claude --version` exited 137 with no output.
+- **What they found:**
+  - as `rodbot`, `codesign -v` gave `SIGNATURE OK`;
+  - as `riverar`, the same binary ran;
+  - the file carried `com.apple.quarantine: 0181;6ab42457;Homebrew\x20Cask;…`;
+  - the unified log had `kernel (AppleSystemPolicy) ASP: Security policy would not allow process: <pid>, /opt/homebrew/Caskroom/claude-code@latest/2.1.280/claude`, with `euid=503` (`rodbot`) and `syspolicyd` as the requester, once per attempt.
+- **The timestamps:** the elders date those lines "from 04:03:06Z", the moment the switch script restarted the stream. The stream's own records put that restart at 04:03:41 host time (BST) = 03:03:41Z (§15). **So r22's times are most likely host-local time with a `Z` added. Both are recorded as given.**
+- **The fix,** as `riverar`: the Team ID was checked (`Q6L2SF6YDW`, Anthropic PBC), then `com.apple.quarantine` was removed from that one file. Nothing else was changed.
+- **Why it ran before the restart and not after:** unknown, and recorded as unknown by the elders.
+- **§4, the false success:** v3.1's `ensure_stream` printed `OK` when only tmux had started. v3.2's check (§15) is the fix r22 names.
+- **§4, tmux sessions belong to their user:** `zeobuild`'s `tmux ls` does not show `rodbot`'s session.
+- **§5 corrects r21:** the MacBook was unreachable by its Tailscale name and address, and reachable only by `ssh -4 …@eng-uk-0006.local` from the same network.
+- **§6's seven rules for per-actor accounts** are answered for Pomar in POMAR-SOW-05 §6.
+
+**The SSH unlock path (R-39 §5):** R-39 notes `PasswordAuthentication no`, and asks POMAR to confirm that the charter §4 FileVault unlock over SSH still works.
+- **Read today:** the setting is in `/etc/ssh/sshd_config.d/200-zeo-rodbot.conf`, inside `Match User rodbot`, with `KbdInteractiveAuthentication no` and `AuthenticationMethods publickey`.
+- **It applies to `rodbot` only.** `riverar`, a FileVault user and the account the unlock types a password for, keeps the default.
+- **Not yet proven by a cold boot.** The unlock was last used before this change. Runbook P's `reboot-test` uses `fdesetup authrestart` (§19) and does not exercise it. A cold-boot check becomes one line in P, for the elders to include or not.
+
+**The elders' ruling** (issuecomment-5843279196):
+- runbook T is closed as recorded;
+- profrod-site's jobs come to Pomar (POMAR-SOW-05 §7);
+- SOW-05's answers to ZEO-RT are accepted, and UIDs and GIDs 410–419 are reserved for Pomar;
+- **`opB2.sh` is sound in design, with three changes for the pinned repost.**
+
+**`opB2-v2.sh`** (sha256 `fe252f781163cafc0a5621a289a2201a5ed0bc782b47b3f87ccfcf98f3a410c2`; diff against `9b2ab95e…` in evidence `b2/opB2-to-v2.diff`):
+1. **Never removes what the run didn't create.** It refuses at the start, changing nothing, if `/usr/local/libexec/pomar`, the test data root, the probe directory, the build directory, or any `org.zeroemployee.pomar*.plist` exists. The teardown removes only the paths recorded as created (`made`).
+2. **A failed Swift build counts:** that step runs with `set -o pipefail`, so it reports `swift build`'s status, not `tail`'s.
+3. **The exit status reports the failures:** the teardown ends with `exit $FAILED`.
+- **Tested:** `bash -n`, no tabs, no non-ASCII. **The sandbox test grew to ten scenarios** (`b2/b2-v2-sandbox-test.sh`, `.log`):
+  - the six before, now with each exit status: 1, 1, 0, 0, 1, 0;
+  - **an existing install**: refused and untouched;
+  - **an installed daemon's plist**: refused and untouched;
+  - **a failing Swift build**: caught by its own step, exit 1;
+  - a clean rerun: exit 0.
+- The pin is set on #17's merge. That repost carries a one-line diff against this file.
+
+**A misplaced issue, moved at the operator's direction:**
+- zeroemployeeorg/pomar#16 had been opened in the **public** repository by the PROFROD stream (02:33Z), under the shared `matorclawson` identity, and it named private repositories.
+- POMAR moved it to the org tracker as **#744**, unchanged and credited to PROFROD. The public issue now carries a neutral pointer and is closed.
+- **GitHub keeps the old body in the issue's edit history.** Deleting that revision in the web UI is Rod's act (it needs write access).
+- Rule recorded: issues about Pomar go in the org tracker, never in the public repository.
