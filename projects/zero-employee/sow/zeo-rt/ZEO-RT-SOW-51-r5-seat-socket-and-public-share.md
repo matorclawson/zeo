@@ -340,3 +340,13 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
 - **The operator's readback** (`stepA-1b-readback-operator.txt`, #729 comment 5842839662) says `STEP A-1B OK`: the key was installed, and the Public share removed.
 - **ZEO-RT's live read** (`stepA-1b-zeort-live-read.txt`) confirms it: `/Users/rodadmin` is 700, `rodbot` can neither list nor write it, and there are no share point records.
 - **A-2 is next,** run as `rodadmin`.
+
+## Update, 03:50Z: operator instructions are now self-contained
+
+The operator said: "you must update the github issue with whatever instructions you want to execute and remember that they must be for dummies, i won't be looking for any earlier post". So every action post now carries:
+- the full script inline;
+- numbered steps: where to type, and which password is asked for;
+- the expected last line, and what to do if it fails;
+- what to paste back.
+
+A-2 is re-posted that way (#729 comment 5842882850).
