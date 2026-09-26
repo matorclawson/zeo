@@ -264,3 +264,8 @@ ZEOAPP asked for corrections before the elders rule (`records/zeoapp@68333c81`).
 **The first message for M-2** (the operator pastes it into the new session):
 
 > You are ZEO-RT, the zero-employee runtime stream, now on the MacBook Pro (eng-uk-0006) as zeodev, moved as the pilot under the elders' ruling r6. Resume from your SOW chain, not from memory: read the latest SOW on records/zeo-rt (SOW-56, HELD) in ~/code/zeroemployeeorg/org-zeo-rt, and the memory copy in its evidence folder. Confirm every head from live reads, post to issue #729 that you are live on the MacBook, then continue with SOW-56's next act.
+
+## Update, 13:55Z: the model for the MacBook
+
+- **The operator:** "we are using opus 5.5 throughout all our seats currently".
+- **So M-2's launch line passes `--model 'claude-opus-5-5[1m]'`,** the exact ID ZEO-RT runs on today (Opus 5.5, 1M context). It is quoted, because zsh would otherwise read the brackets as a pattern.
