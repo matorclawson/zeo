@@ -334,3 +334,9 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
   - It is the last step that uses `rodbot`'s `sudo`.
   - The operator first checks the fingerprint on the iMac.
   - Posted as #729 comment 5842810527.
+
+## Update, 03:40Z: A-1b stands
+
+- **The operator's readback** (`stepA-1b-readback-operator.txt`, #729 comment 5842839662) says `STEP A-1B OK`: the key was installed, and the Public share removed.
+- **ZEO-RT's live read** (`stepA-1b-zeort-live-read.txt`) confirms it: `/Users/rodadmin` is 700, `rodbot` can neither list nor write it, and there are no share point records.
+- **A-2 is next,** run as `rodadmin`.
