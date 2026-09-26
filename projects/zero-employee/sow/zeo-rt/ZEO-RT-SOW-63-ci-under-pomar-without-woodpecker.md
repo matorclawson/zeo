@@ -9,7 +9,7 @@ created: 2026-09-26
 updated: 2026-09-26
 supersedes: bk
 requested_by: "operator, 2026-09-26 ~22:00Z: 'it is unacceptable that a pr merge takes 30 minutes … we should maximize the extra hardware that we have with the macbook'; and 'the macbook must handle virtualization with pomar and also CI, which also should be under pomar, remember that we don't want woodpecker really'"
-status: IN-PROGRESS
+status: PROGRESS
 done_when: "zero-employee's and DuckTyper's checks run as Pomar jobs on the MacBook, verdicts match Woodpecker's in a shadow week, the policy switches, and Woodpecker, its agents, VMs, the Funnel and the hook are retired by the operator"
 restaufwand: "elders: rule the direction and the transport (§3); POMAR: its CI class date and the submit/result interface; ZEO-RT: the Pomar executor PR, then the shadow run"
 lifecycle: DESIGN-MEMO
