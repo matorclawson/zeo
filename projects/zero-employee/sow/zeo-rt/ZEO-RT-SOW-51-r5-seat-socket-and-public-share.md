@@ -400,3 +400,21 @@ A-2 is re-posted that way (#729 comment 5842882850).
   - it installs the file from a dot-prefixed temporary file in the root-only `sudoers.d`;
   - it then requires `sudo -l -U rodadmin` to still show `(ALL) ALL` and the `secure_path` (either colon form), or it takes the file back out and stops.
 - **Posted self-contained** (#729 comment 5843028442).
+
+## Update, 04:15Z: A-3 stands; the operator's own admin account is complete
+
+- **The operator's readback** (`stepA-3-readback-operator.txt`, #729 comment 5843037889):
+  - `zeo-secure-path` is installed, and `sudo` still works with it;
+  - `rodbot` is removed from `admin`, which now holds root, `_mbsetupuser` and `rodadmin`;
+  - `rodbot`'s rules are the six colima `%staff` lines only;
+  - the last line is `STEP A-3 OK`.
+- **ZEO-RT's live read** (`stepA-3-zeort-live-read.txt`, 04:09Z, from its seat pane as `rodbot`) confirms it:
+  - `rodbot` is not in `admin`, and `sudo -n true` wants a password;
+  - `secure_path=/usr/bin\:/bin\:/usr/sbin\:/sbin` is in effect;
+  - all 7 CI jobs are running, and so is the operator runtime (`runs = 2`, unchanged);
+  - the colima VM's host agent is up.
+- **The finding's ruling (A) is carried out:**
+  - the seats' account has no general `sudo`;
+  - every `sudo` uses a fixed system PATH;
+  - the operator's privileged steps run from `rodadmin`, whose home, shell files and keys no seat can read or write.
+- **Still open:** which machine the `aFhw…` key belongs to. It is in `rodbot`'s `authorized_keys` and on the GitHub account.
