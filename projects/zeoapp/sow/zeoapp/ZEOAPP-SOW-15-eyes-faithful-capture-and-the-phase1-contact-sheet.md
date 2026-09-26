@@ -21,8 +21,8 @@ last_head_sow_repo: 68333c81
 last_head_work_repo: 046737ec
 open_questions:
   - id: zeoapp#14#o1-capture
-    q: "Closed here: faithful capture works (§2). 42 of 42 seeded shots and all empty shots at 61ac6708 were taken by ZeoCapture, with no prompt on the operator's screen."
-    status: CLOSED
+    q: "Resolved here: faithful capture works (§2). 42 of 42 seeded shots and all empty shots at 61ac6708 were taken by ZeoCapture, with no prompt on the operator's screen."
+    status: RESOLVED
   - id: zeoapp#15#o1-contact-sheet
     q: "To the operator: judge phase 1's faithful contact sheet (evidence contact-sheet/index.html). Judging perceptual output is his act."
     status: OPEN
@@ -50,6 +50,7 @@ ledger:
     state: FINDING
     commit: 046737ec
     check: "evidence ZEOAPP-SOW-15/contact-sheet/full-screens.log and empty-screens.log: every shot line ends '(faithful)'; make screens with SCREENS_CAPTURE=1 at zeoapp 61ac6708 on eng-uk-0006"
+    gate: "make screens with SCREENS_CAPTURE=1 on eng-uk-0006; each shot line in screens.log names how it was captured"
   - claim: gate-d4097af
     state: FINDING
     commit: d4097afa
@@ -64,10 +65,12 @@ ledger:
     state: FINDING
     commit: 046737ec
     check: "evidence ZEOAPP-SOW-15/gate-runs/046737e-ci-static.log: make ci-static exit 0 on matormini; log sha256 38619c147da793b07cf000fec7f878ff54151d0b931962043efcd9d63df2ef5c. The commit changes one echo line in scripts/screens.sh; it has no make verify run of its own"
+    gate: "make ci-static, the local source gate (AGENTS.md)"
   - claim: intake-keystroke
     state: FINDING
     commit: efe2ea8
     check: "evidence ZEOAPP-SOW-15/measures/: run 20260926T054508Z, between 8186e33 and efe2ea8 by time, p50 15.63 ms p95 19.67 ms; run 20260926T054848Z, after efe2ea8, p50 2.08 ms p95 3.54 ms; contact-sheet/full-screens.log at 61ac6708, p50 2.08 ms p95 3.52 ms"
+    gate: "make screens MEASURE line: Intake keystrokes timed on the main thread through display, 400-line draft, eng-uk-0006"
 ---
 
 **Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` on the operator's judgment of the contact sheet, the console lock and the mock · **Lifecycle:** HANDOVER · **Rev:** a
