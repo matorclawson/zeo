@@ -111,3 +111,15 @@ Each week ZEO-RT posts:
 - the number of runs, and how many were caused only by `main` moving.
 
 These come from the same records, until the target holds two weeks running. **The first report is these numbers:** 9 min 36 s median, 30 min 36 s worst, 21 pull request runs today, 10 of them caused by `main` moving.
+
+## Update, 18:45Z: two findings that change §4's items 2, 3 and 5
+
+- **Item 2, the slow tests: `internal/money`'s 136 s is one CPU-bound test.**
+  - Locally the package takes 13.5 s, and 9.5 s of that is `TestLargeDatasetReadLatencyAndBoundedResponses`. On CI's 2 CPUs it takes about ten times as long.
+  - Shrinking its dataset would weaken the latency bound it proves. That is its owner's call, not a speed-up ZEO-RT makes alone.
+  - So **for `money`, cores are the fix.** The other slow packages are still to be profiled the same way.
+- **Items 3 and 5 are pinned by the installed server policy** (`internal/localci/server_policy.go`, `verifyServerOutcome`):
+  - the pipeline file by its sha256 (`ConfigurationSHA256`; otherwise `ci.server_configuration_not_authorized`);
+  - the workflow's agent by its ID (`AgentID`; otherwise `ci.server_workflow_mismatch`).
+
+  So `-p=4`, or a second runner, is **the PR and a policy re-install together.** A PR alone would block every run. The re-install is a runtime step, like the re-pins, and it is proposed with the PR, for the elders to read, not done by ZEO-RT on its own.
