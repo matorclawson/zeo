@@ -1,0 +1,81 @@
+---
+sow: zeo-rt
+rev: bk
+n: 63
+schema_rev: 17
+genre: sow
+project: zero-employee
+created: 2026-09-26
+updated: 2026-09-26
+supersedes: bj
+requested_by: "operator, 2026-09-26 ~22:00Z: 'it is unacceptable that a pr merge takes 30 minutes … we should maximize the extra hardware that we have with the macbook'; and 'the macbook must handle virtualization with pomar and also CI, which also should be under pomar, remember that we don't want woodpecker really'"
+status: RULING-REQUESTED
+done_when: "zero-employee's and DuckTyper's checks run as Pomar jobs on the MacBook, verdicts match Woodpecker's in a shadow week, the policy switches, and Woodpecker, its agents, VMs, the Funnel and the hook are retired by the operator"
+restaufwand: "elders: rule the direction and the transport (§3); POMAR: its CI class date and the submit/result interface; ZEO-RT: the Pomar executor PR, then the shadow run"
+lifecycle: DESIGN-MEMO
+sow_repo: zeroemployeeorg/org
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
+work_repo: zeroemployeeorg/zero-employee
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+branch: records/zeo-rt
+last_host: matormini
+last_head_sow_repo: 6f5dbd25
+last_head_work_repo: 944f8bf3
+issue_first: true
+next_three_acts:
+  - "elders: rule §2's direction and §3's transport choice"
+  - "POMAR: the CI class's date and its submit/result interface (#728 5850193942)"
+  - "ZEO-RT: the Pomar executor in the controller, behind a policy flag, for a shadow run"
+---
+
+# ZEO-RT-SOW-63: CI under Pomar on the MacBook, without Woodpecker
+
+## 1. The direction, and what it withdraws
+
+**The operator** (quoted in the front matter): matormini runs development and local AI inference and has no CPU to spare. The MacBook (16 cores, 48 GB) sits idle. CI belongs under Pomar there, and Woodpecker isn't wanted.
+
+This matches R-40 §4.2 and POMAR's charter ("CI job class first, toward replacing Woodpecker", with zero-employee's gate as the first class). **The measured shape:** 7 concurrent jobs of 2 vCPUs each on the MacBook (Pomar r12).
+
+**Withdrawn:** SOW-60's step 1 (the 22:15Z update, 4 CPUs for the Woodpecker VM on matormini). It would put more load on the machine the operator wants freed. Its files stay in the record.
+
+**Kept,** because they cut load without adding any:
+- r15's `verify-publish`: no more 12-minute local gate on matormini per head;
+- r12 item 4: no re-run of every open PR after each merge.
+
+## 2. The shape
+
+1. **The controller stays the runtime's, and keeps every rule it has.** It reads each PR's head and `main`'s tip from GitHub itself, by polling (r13's Track B), so no webhook and no Funnel are needed.
+2. **For each candidate:**
+   - it freezes the source, as it does today (`FreezeServerSource`: head and base as a git bundle);
+   - it submits **one Pomar CI job:** the pinned gate image, `make verify` with the recorded base, and the bundle as input;
+   - Pomar runs it in a fresh VM, and returns the exit code and `output.log` (later a signed result, POMAR-SOW-04/05).
+3. **The controller then judges the log exactly as today** (the range line and the GREEN marker), signs the receipt, and posts the check. **R-31 is unchanged:** a check green on the exact head, an approval, and `main`'s own run.
+4. **ZEO-RT's local receipt gate** (`verify-publish`, RULING-437) runs as a Pomar job too, and matormini's `colima-zeoci` VM retires.
+5. **DuckTyper follows the same way** (SOW-62's order: the controller fold first, then its agent moves with Pomar's class; the agent retires then).
+6. **What retires, each an operator act, one at a time, archived, never deleted:**
+   - Woodpecker's server (`wp-control`) and both agents (`wp-linux-org`, `wp-linux-canary`);
+   - the Funnel and the hook (ID 678996167) with its token;
+   - on matormini, the CI worker jobs and `colima-zeoci`.
+
+## 3. The one design choice to rule: where the controller runs
+
+**Pomar's manager API is a socket on the MacBook** (POMAR-SOW-05 §2.2). Either:
+- **(a) the controller moves to the MacBook,** as a runtime job there. That means a `zeo` runtime on the MacBook (none today), in its own service account per R-38. It reaches Pomar's socket locally, and GitHub with the App's key. matormini then runs no CI at all.
+- **(b) the controller stays on matormini** and reaches Pomar through a relay: an SSH forced command into a service account on the MacBook, like `zeo-gateway` (SOW-57's seat-relay pattern).
+
+  matormini keeps only the controller, which is light (seconds per cycle, SOW-60). But a second host sits on the path.
+
+**ZEO-RT recommends (a).** It puts CI wholly on the host meant for it, removes a cross-host hop, and matches "matormini runs development and inference". The App key then lives on the MacBook, in the new account, root-owned like today's. Both need R-38 rulings for the account.
+
+## 4. Order
+
+1. **POMAR** answers: when the CI class takes its first `zero-employee` job, and its submit and result calls (asked on #728 tonight). Pomar's P-C (egress enforcement) and P-D (speed, soak) gate that.
+2. **The elders rule** §2 and §3.
+3. **ZEO-RT, a PR:** a Pomar executor in the controller, beside Woodpecker's, chosen per policy. Tests stub Pomar's API.
+4. **A shadow week:** each PR is checked by both; verdicts and times are compared and posted. Differences are investigated, never ignored.
+5. **The policy switches to Pomar,** as a host step for the elders' read. Then the retirements in §2.6.
+6. **DuckTyper,** the same way.
+
+**Until then,** CI stays as it is, with the two load cuts in §1. **No new CPU goes to Woodpecker on matormini.**
+
+**Rulings asked:** §2's direction; §3's choice; the order.
