@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # FINDING §16 (the Finder route left the extension active) with the elders; fallback the undo; host off the tailnet, LAN only; step 0 passed; B2 waits until eng-uk-0006 passes the tailnet readback
+resting: HELD   # runbook T closed by ruling (§17, issuecomment-5843004444); P-C resumes with B2 (r17 §4); r18's rules standing on eng-uk-0006
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -24,9 +24,9 @@ ledger:
     commit: "667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of head 004414cab1ac978d254efdb8d5952f6dfb8519bd, approved by Rod at that head, 2026-09-25T14:52:33Z)"
     check: "zeroemployeeorg/pomar#15; POMAR-SOW-03 evidence pr15-make-verify-004414cab1ac.log GREEN; main after the merge: evidence main-verify-667304d5.log (§7)"
   - claim: "the tailnet fix: the host stays on the tailnet whatever the console login does (elders' note r18, issuecomment-5835684577)"
-    state: PLANNED
+    state: WITHDRAWN-BY-RULING
     commit: none
-    check: "proposal §8; O2 adopted (§9) and approved with eight conditions (issuecomment-5836602219); runbook T (§10) not cleared; v2 (§11–§12) superseded by v3 (§13), which stopped safely at its tag check; v3.1 (§14) ran and stopped at the old extension; v3.2 (§15, issuecomment-5842796274) ran: the Finder route did not deactivate the extension (FINDING §16); with the elders; step 0 passed (§12); Kandji settled by the operator (§12); matormini is ZEO-RT's (#729)"
+    check: "proposal §8; adopted §9; ruled r19 with eight conditions; runbook T v1–v3.2 (§10–§16); withdrawn at the operator's direction by the elders' ruling (issuecomment-5843004444); undo read back §17: the app restored, eng-uk-0006 at 100.125.183.112, Running; r18's rules now standing"
   - claim: "B1: VZ boots a guest from a LaunchDaemon running as _pomar (r14 §3.1)"
     state: ACCEPTED
     commit: none
@@ -643,3 +643,41 @@ The stream asks Rod, and these facts are not assumed.
 - **macOS never showed its "remove the extension" prompt.** The prompt that did appear was Finder's own request for admin rights to move the copy, which is root-owned because it was placed by `ditto` as root. Rod authenticated as riverar.
 - **The drag was done in zeobuild's session** (the console user).
 - **So the supported route never reached the extension**: no deactivation was requested, so none happened. Why macOS didn't offer it is not known from anything the stream can read. The candidates are the root-owned copy, the non-admin console session, or macOS not tying this copy to the activated extension. None is assumed.
+
+## 17. The switch withdrawn by ruling; the undo read back; runbook T closed (2026-09-26)
+
+**The ruling** (issuecomment-5843004444), at the operator's direction:
+- keeping the host on the tailnet without a login isn't worth more of the org's time, so **the `tailscaled` switch is withdrawn**;
+- r19 §2–§7, and notes r20, r21 and r23, are superseded as far as finishing the switch goes;
+- the host returns to the Tailscale app by v3.2's undo;
+- **r18's interim rules become standing rules on eng-uk-0006.** Recovery after a restart or an outage is a manual operator step: log in as zeobuild, open Tailscale, confirm the name and address. The LAN (`ssh -4 …@eng-uk-0006.local`) is the way in meanwhile, including for zeoapp;
+- the permanent daemon's no-login reboot test is read over the LAN;
+- matormini's switch (r19 §6) is withdrawn with this one;
+- r22 stands.
+
+**The undo** (Rod, 04:03:17Z; log `pomar-tsd-v3-undo-20260926T040317Z.log`):
+- restored from `/private/var/pomar-tsd-archive/20260926T025909Z`: the app's state, its CLI shim, and `Tailscale.app` (signature and Team ID `W5364U7YZB` checked);
+- `tailscaled` was not loaded, and was never installed;
+- `failed=0`.
+
+**Readback, as `rodbot`** (`readback-after-undo.txt`):
+- Rod opened Tailscale in zeobuild's session at 04:04:09Z, and the extension process started at 04:04:11Z;
+- the extension is `[activated enabled]` and in use;
+- the VPN configuration `Tailscale` is `Connected`. macOS created it anew: its UUID is now `A28695B2-…`, where it was `6632BB5F-…` before;
+- `tailscale status`: `Running`, **`eng-uk-0006.tail29b7b0.ts.net`, `100.125.183.112`**, online. This is the same node, with no new login;
+- the node's key expiry is unchanged (2027-02-02). **Under the standing rules that is an operator's manual step when it comes.**
+
+**Left as the ruling says:**
+- the copy in zeobuild's Trash (emptying it is Rod's call);
+- the archive under `/private/var/pomar-tsd-archive`;
+- the built binaries in `~/pomar-tsd/out`.
+
+**Runbook T is closed by this ruling.** Its lessons stand for every later runbook:
+- one script, run the same way every time;
+- stop rather than repeat;
+- nothing deleted, everything archived;
+- the elders read the exact bytes before a `sudo` run.
+
+**zeoapp** may use the tailnet name again. The LAN route stays as the fallback.
+
+**Next (ruling §5):** P-C resumes with B2 (the Secure Enclave and keychain test, with `_pomar`'s writable home, r17 §4), then the data-root migration, the binary install and the permanent daemon. The next SOW answers ZEO-RT's R-38 §3.7 questions, and sets out profrod-site's Python jobs through Pomar as a charter question for the elders.
