@@ -46,6 +46,7 @@ ledger:
     check: "one PR merging the records/* branches into main, with the procedure the elders approved after L-A, approved by the operator and merged"
 project: zero-employee
 requested_by: "the elders' charter file ZEO-LEDGER-SOW-01-charter-rev2-2026-09-23.md, delivered to ZEO-LEDGER's inbox by the operator; landed by ZEO-LEDGER under charter rev 3 section 3"
+integrator_fields: [project, requested_by]
 ---
 
 **Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `HANDOVER`. This is a charter handed to the ZEO-LEDGER stream, which files from `ZEO-LEDGER-SOW-02` on. · **Lifecycle:** HANDOVER · **Rev:** 2, replacing rev 1 in full

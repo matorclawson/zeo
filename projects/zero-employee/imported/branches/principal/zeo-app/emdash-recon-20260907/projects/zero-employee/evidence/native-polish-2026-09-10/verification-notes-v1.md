@@ -1,0 +1,11 @@
+# Native interaction polish verification
+
+Created 2026-09-10. Source zero-employee@0bf1e7a32f31cdaf3bdad9a08e63faa73b15fe8b. Synthetic data only.
+
+The full Python and Go gate passed, with 1168 Python tests and one existing structural skip. Native app tests and the final Operator gate passed. New behavioral cases exercise schedule presets, conflicting flags, independent deadlines, tag creation/toggle/dedup, persistence, removal of current/older model versions, repeat removal, preserving another capability and shared runtime, persistent suppression across installer recreation, explicit import/reinstall, symlink-root refusal and exclusion while installation owns the lock. No real operator model or transcript was removed.
+
+The production date/tag views compile in the final optimized app. The isolated window harness also compiled. The actual-window AX probe and window screenshot could not run because the desktop was locked, despite existing AX and screen capture permissions. Unlock was requested while independent work continued. An in-process accessibility inspection exposed only the outer window controls, so it does not establish inner SwiftUI interaction. That result is NOT treated as a pass. Offscreen date-control render exports are separately labeled and cannot replace an interactive window or operator aesthetic verdict.
+
+Instrument corrections: the first in-process inspection used NSAccessibility instead of NSAccessibilityProtocol and failed compilation; v3 corrected the type. The first offscreen renderer had an unused local under warnings-as-errors; v2 removes it. Neither failure came from app code. The skill validator initially lacked PyYAML under the system Python; it passed under the already installed zeo Python environment without installing a dependency.
+
+The signed app and disk image both passed Apple notarization and Gatekeeper. Release publication and independent remote verification are recorded in separate receipts. The native-macos-delight skill in the private org .codex/skills has official Apple references and is discoverable through ~/.codex/skills/native-macos-delight. It requires actual behavior proof and makes the window verification limitation explicit.

@@ -20,6 +20,8 @@ source_posted_at: 2026-09-22T17:32:32Z
 source_sha256: f81be7ecef0ba1abf75d6596579a3eb7ed1c5fa034ec5cb5814b1a2a6f269701
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # Issue 717 — Elders' ruling R-25: one ops ledger in git, and the hard lines written as permission rules

@@ -64,6 +64,7 @@ ledger:
     check: "the versioned contract doc plus a conformance test run by make verify; a ruling request for the ZEO-RT integration SOW"
 project: pomar
 requested_by: "the elders' charter, posted by the operator as org-zeroemployeeorg comment 5807472116; landed by ZEO-LEDGER under charter rev 3 section 3"
+integrator_fields: [project, requested_by]
 ---
 
 **Created:** 2026-09-23 · **Last-updated:** 2026-09-24 · **Status:** `HANDOVER`. This is the charter of the POMAR stream, which files from `POMAR-SOW-02` on. · **Lifecycle:** HANDOVER · **Rev:** 3, replacing rev 2 in full

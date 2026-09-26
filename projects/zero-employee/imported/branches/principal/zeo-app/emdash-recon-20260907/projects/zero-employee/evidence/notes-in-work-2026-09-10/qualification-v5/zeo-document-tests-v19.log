@@ -1,0 +1,128 @@
+app/Operator/OperatorDocumentAssets.swift:122:17: error: overriding property must be as accessible as its enclosing type
+120 | 
+121 | final class OperatorFileAttachmentCell: NSTextAttachmentCell {
+122 |     private let title: String
+    |                 `- error: overriding property must be as accessible as its enclosing type
+123 |     private let fileType: String
+124 |     init(_ asset: OperatorWritingAsset) {
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSCell.h:115:28: note: overridden declaration is here
+113 | @property (nullable) SEL action;
+114 | @property NSInteger tag;
+115 | @property (copy) NSString *title;
+    |                            `- note: overridden declaration is here
+116 | @property (getter=isOpaque, readonly) BOOL opaque;
+117 | @property (getter=isEnabled) BOOL enabled;
+
+app/Operator/OperatorDocumentAssets.swift:122:17: error: cannot override with a stored property 'title'
+120 | 
+121 | final class OperatorFileAttachmentCell: NSTextAttachmentCell {
+122 |     private let title: String
+    |                 `- error: cannot override with a stored property 'title'
+123 |     private let fileType: String
+124 |     init(_ asset: OperatorWritingAsset) {
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSCell.h:115:28: note: attempt to override property here
+113 | @property (nullable) SEL action;
+114 | @property NSInteger tag;
+115 | @property (copy) NSString *title;
+    |                            `- note: attempt to override property here
+116 | @property (getter=isOpaque, readonly) BOOL opaque;
+117 | @property (getter=isEnabled) BOOL enabled;
+
+app/Operator/OperatorDocumentAssets.swift:125:9: error: ambiguous use of 'title'
+120 | 
+121 | final class OperatorFileAttachmentCell: NSTextAttachmentCell {
+122 |     private let title: String
+    |                 `- note: found this candidate 
+123 |     private let fileType: String
+124 |     init(_ asset: OperatorWritingAsset) {
+125 |         title = asset.name; fileType = asset.contentType
+    |         `- error: ambiguous use of 'title'
+126 |         super.init(textCell: asset.name)
+127 |     }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSCell.h:115:28: note: found this candidate in module 'AppKit'
+113 | @property (nullable) SEL action;
+114 | @property NSInteger tag;
+115 | @property (copy) NSString *title;
+    |                            `- note: found this candidate in module 'AppKit'
+116 | @property (getter=isOpaque, readonly) BOOL opaque;
+117 | @property (getter=isEnabled) BOOL enabled;
+
+app/Operator/OperatorDocumentAssets.swift:129:9: error: ambiguous use of 'title'
+120 | 
+121 | final class OperatorFileAttachmentCell: NSTextAttachmentCell {
+122 |     private let title: String
+    |                 `- note: found this candidate 
+123 |     private let fileType: String
+124 |     init(_ asset: OperatorWritingAsset) {
+    :
+127 |     }
+128 |     required init(coder: NSCoder) {
+129 |         title = coder.decodeObject(forKey: "fileTitle") as? String ?? "File"
+    |         `- error: ambiguous use of 'title'
+130 |         fileType = coder.decodeObject(forKey: "fileType") as? String ?? "public.data"
+131 |         super.init(coder: coder)!
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSCell.h:115:28: note: found this candidate in module 'AppKit'
+113 | @property (nullable) SEL action;
+114 | @property NSInteger tag;
+115 | @property (copy) NSString *title;
+    |                            `- note: found this candidate in module 'AppKit'
+116 | @property (getter=isOpaque, readonly) BOOL opaque;
+117 | @property (getter=isEnabled) BOOL enabled;
+
+app/Operator/OperatorDocumentAssets.swift:131:33: error: cannot force unwrap value of non-optional type 'NSTextAttachmentCell'
+129 |         title = coder.decodeObject(forKey: "fileTitle") as? String ?? "File"
+130 |         fileType = coder.decodeObject(forKey: "fileType") as? String ?? "public.data"
+131 |         super.init(coder: coder)!
+    |                                 `- error: cannot force unwrap value of non-optional type 'NSTextAttachmentCell'
+132 |     }
+133 |     override func encode(with coder: NSCoder) {
+
+app/Operator/OperatorDocumentAssets.swift:134:49: error: ambiguous use of 'title'
+120 | 
+121 | final class OperatorFileAttachmentCell: NSTextAttachmentCell {
+122 |     private let title: String
+    |                 `- note: found this candidate 
+123 |     private let fileType: String
+124 |     init(_ asset: OperatorWritingAsset) {
+    :
+132 |     }
+133 |     override func encode(with coder: NSCoder) {
+134 |         super.encode(with: coder); coder.encode(title, forKey: "fileTitle"); coder.encode(fileType, forKey: "fileType")
+    |                                                 `- error: ambiguous use of 'title'
+135 |     }
+136 |     override func cellSize() -> NSSize { NSSize(width: 300, height: 46) }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSCell.h:115:28: note: found this candidate in module 'AppKit'
+113 | @property (nullable) SEL action;
+114 | @property NSInteger tag;
+115 | @property (copy) NSString *title;
+    |                            `- note: found this candidate in module 'AppKit'
+116 | @property (getter=isOpaque, readonly) BOOL opaque;
+117 | @property (getter=isEnabled) BOOL enabled;
+
+app/Operator/OperatorDocumentAssets.swift:145:10: error: ambiguous use of 'title'
+120 | 
+121 | final class OperatorFileAttachmentCell: NSTextAttachmentCell {
+122 |     private let title: String
+    |                 `- note: found this candidate 
+123 |     private let fileType: String
+124 |     init(_ asset: OperatorWritingAsset) {
+    :
+143 |         icon.draw(in: NSRect(x: box.minX + 9, y: box.midY - 12, width: 24, height: 24), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+144 |         let paragraph = NSMutableParagraphStyle(); paragraph.lineBreakMode = .byTruncatingMiddle
+145 |         (title as NSString).draw(in: NSRect(x: box.minX + 42, y: box.midY - 9, width: box.width - 52, height: 20), withAttributes: [.font: NSFont.systemFont(ofSize: 13), .foregroundColor: NSColor.labelColor, .paragraphStyle: paragraph])
+    |          `- error: ambiguous use of 'title'
+146 |     }
+147 |     override func draw(withFrame frame: NSRect, in view: NSView?, characterIndex: Int) { draw(withFrame: frame, in: view) }
+
+/Applications/Xcode.app/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX26.5.sdk/System/Library/Frameworks/AppKit.framework/Headers/NSCell.h:115:28: note: found this candidate in module 'AppKit'
+113 | @property (nullable) SEL action;
+114 | @property NSInteger tag;
+115 | @property (copy) NSString *title;
+    |                            `- note: found this candidate in module 'AppKit'
+116 | @property (getter=isOpaque, readonly) BOOL opaque;
+117 | @property (getter=isEnabled) BOOL enabled;

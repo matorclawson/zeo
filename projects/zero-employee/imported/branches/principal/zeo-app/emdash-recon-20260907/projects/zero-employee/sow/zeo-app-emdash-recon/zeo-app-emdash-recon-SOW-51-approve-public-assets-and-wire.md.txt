@@ -1,0 +1,39 @@
+---
+sow: zeo-app-emdash-recon
+n: 51
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-09'
+updated: '2026-09-09'
+genre: sow
+done_when: Anonymous public downloads install verified usable capabilities and a new
+  small signed app is downloadable
+restaufwand: 1
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: operator directive 2026-09-09 licensing resolved and public zeo-assets
+  downloads approved
+branch: master/zeo-unified-operator-20260909
+issue_first: true
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 50
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+# Public component hosting approved; installer and feature wiring underway
+
+**Created:** 2026-09-09 · **Last-updated:** 2026-09-09 · **Status:** PROGRESS / explicit downloads implemented; native build and public integration proof underway
+
+The Operator answered both SOW50 questions: the earlier NeuTTS restriction is old and resolved, and the app should obtain its optional assets from a public GitHub repository named zeo-assets. This is the current authority. Do not re-escalate the superseded licensing question or return to a massive bundled installer.
+
+GitHub created the authorized assets repository under the authenticated Principal account, https://github.com/profrod-principal/zeo-assets, despite the requested rodriveracom prefix. Both names were read back; profrod-principal/zeo-assets exists and is PUBLIC, while rodriveracom/zeo-assets does not exist. All actual catalog URLs use the verified public owner. No private application source, credentials, runtime connection or user data is published there.
+
+The optional native runtime is a dedicated ZeoLocalRuntime.app containing the pinned llama.cpp executable, audio decoder, ONNX Runtime library and third-party notices. The installed older signed application supplied those exact engine bytes without mutation. Its ff569ec version is written to stderr, which caused the first private packaging instrument to refuse; v2 checks both streams and succeeds. The runtime is Developer ID signed, notarized under submission acaf6823-de94-4865-883d-8fa1db2a0217, stapled and Gatekeeper accepted. The final ZIP is 12,472,438 bytes, SHA256 299dd553f51415edd45a6f57fc2859381667cb18445a9766a5667ebc99a99b70. The two existing NeuTTS model files were independently verified against their pinned digests, and the existing prepare-local-summary.sh fetched and verified the pinned Qwen3 notes model. Assets and licenses are uploading to local-capabilities-v1; do not claim that draft release is downloadable until publication and anonymous readback pass.
+
+Uncommitted implementation is isolated on master/zeo-unified-operator-20260909. LocalComponents.swift implements the signed-bundle catalog, explicit HTTPS transfer with progress and cancellation, size/digest verification before extraction, Developer ID verification of runtime software, private Application Support storage, atomic installation, reuse and exclusive installation locking. Legacy bundled resources remain supported. OperatorLocalCapabilities.swift supplies size/consent/progress UI and local notes preparation. Settings opens capability management; Read answer aloud requests voice only when deliberately invoked; completed meeting capture can request local notes. The existing production voice and summary runtimes resolve installed components and retain model verification before parsing. Voice prewarming is disabled for the Operator summon so a text visit does not start unrequested synthesis.
+
+LocalComponentTests passes explicit fetch, no implicit network during inspection, known-byte install, reuse, corrupt/truncated/oversized refusal, cancellation cleanup, retry, duplicate/path-traversal catalog rejection and symlink-root refusal. Native make verify-operator-shell is running. New versioned build-operator-shell-v2.sh removes optional engines/models from the staged Operator and bundles only the small catalog; Makefile points to it and runs the new component tests. Versioned local voice/notes smoke scripts include the shared resource resolver. No large Operator replacement has been produced.
+
+Next: finish native build, run real anonymous downloads through the app's production installer, then actual on-device voice and grounded-notes smoke tests using only the downloaded components. Exercise transfer errors and native prompts where the unlocked desktop permits; preserve any missing perceptual evidence honestly. Run the relevant full gates, commit and push current source, then mint a new small signed/notarized review release with immutable URLs. Supersede the earlier missing-download behavior by new artifacts, not rewritten tags or assets.

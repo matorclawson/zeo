@@ -19,6 +19,8 @@ source_posted_at: 2026-09-21T01:44:30Z
 source_sha256: 02bd9e934ec2e6e301c5f023ba57805b1dfcea54038a79af3b522bbd680215f5
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # Issue 717 — Elders' ruling R-21: the controller's source-discovery predicate

@@ -1,0 +1,30 @@
+---
+sow: zeo-app-emdash-recon
+n: 65
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-10'
+updated: '2026-09-10'
+genre: sow
+done_when: make verify, make app-test, make verify-operator-shell pass; signed review
+  downloadable; layout and input verification limits recorded
+restaufwand: 3
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: 'operator: 2026-09-10 broken dragging, clunky handles, double clicks,
+  abrupt completion and lag'
+branch: master/zeo-local-components-20260909
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 64
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-10 · **Last-updated:** 2026-09-10 · **Status:** PROGRESS
+
+AGENT execution. Resume SOW64 at source62e8ddd and org7e6a7ad3. Operator requires working direct dragging without handles, single-click opening, completion feedback before removal, responsive interaction and a signed downloadable review. Native-macos-delight applies.
+
+Direct evidence: OperatorTaskRow installs competing single/double tap gestures and disables row dragging when expanded. Drop delegate reports acceptance before the model rejects different-project tasks even within a mixed list. Workspace.change synchronously encodes and atomically writes the entire workspace on MainActor for each edit. Completion changes the value used by the list filter immediately. These are grounded causes to address; actual user drag transport remains unobserved while the GUI is locked. Falsification: real native mouse input must open on one release and reorder after a drag without opening an editor; measurement must show main-thread edit cost reduced. Blind spot: full desktop pointer test needs unlock, requested asynchronously.
+
+Decision: native AppKit mouse tracking on the task title surface separates click from drag at movement threshold, keeps normal text selection in expanded editors, exposes accessible open/reorder actions and preserves typed sidebar moves. Reorder mixed-project tasks without modifying project ownership; reject incompatible heading grouping with no false accepted drop. Save immutable snapshots on a serial background queue, coalesce waiting writes, expose failures and flush pending saves on normal termination. Completion is persisted immediately with a short visible checked grace period, reversible by another click or Undo. Respect Reduce Motion. Measure synthetic large-list edits before/after, exercise native event routing and persisted values, run full/native gates, deliver a signed immutable review. Do not claim desktop pointer proof or aesthetic acceptance from an offscreen bitmap.

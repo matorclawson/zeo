@@ -1,0 +1,53 @@
+RUN xcrun notarytool
+RUN ditto /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907/app/build/Zeo.app
+RUN codesign --force
+RUN codesign --force
+RUN codesign --verify
+RUN codesign -dvvv
+RUN codesign -d
+RUN ditto -c
+RUN xcrun notarytool
+APPLE ACCEPTED app bcb1911a-a476-45c0-8be2-6baf5f1e86f9
+RUN xcrun stapler
+RUN xcrun stapler
+RUN spctl --assess
+RUN sips -s
+RUN /Users/rodbot/.cache/uv/archive-v0/69NOHrfERQ-ToTHSbWbJC/bin/dmgbuild -s
+RUN codesign --force
+RUN codesign --verify
+RUN xcrun notarytool
+APPLE ACCEPTED dmg 2b758f0e-d9cc-4949-95a2-81654a562c0b
+RUN xcrun stapler
+RUN xcrun stapler
+RUN spctl --assess
+RUN hdiutil attach
+RUN codesign --verify
+RUN spctl --assess
+RUN hdiutil detach
+{
+  "tag": "zeo-app-v0.4.0-operator-review.5",
+  "source_commit": "0bf1e7a32f31cdaf3bdad9a08e63faa73b15fe8b",
+  "source_executable_sha256": "8c74636239bfca48227fbfcd79f0dbf79136acc5d07f16c724360631217b8a14",
+  "app_executable_sha256": "669cfdeaae8cd53b7427ec6713ce881501148eb8b63257c5011dd3e641e910b4",
+  "dmg_sha256": "5fd4a0c8e30221ae4051d3d92cb07bef4a4b4998a4ff72fd419997c6fb31457b",
+  "dmg_bytes": 4090141,
+  "version": "0.4.0",
+  "build": "8",
+  "optional_assets_release": "https://github.com/profrod-principal/zeo-assets/releases/tag/local-capabilities-v1",
+  "architecture": "arm64",
+  "minimum_macos": "14.0",
+  "developer_id": "Developer ID Application: Rodrigo Rivera (4CY8NU24K8)",
+  "team_id": "4CY8NU24K8",
+  "app_notarization": {
+    "status": "Accepted",
+    "id": "bcb1911a-a476-45c0-8be2-6baf5f1e86f9",
+    "message": "Processing complete"
+  },
+  "dmg_notarization": {
+    "id": "2b758f0e-d9cc-4949-95a2-81654a562c0b",
+    "message": "Processing complete",
+    "status": "Accepted"
+  },
+  "gatekeeper_app_accepted": true,
+  "gatekeeper_dmg_accepted": true
+}

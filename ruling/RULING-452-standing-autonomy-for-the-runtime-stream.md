@@ -19,6 +19,8 @@ source_posted_at: 2026-09-22T14:58:04Z
 source_sha256: 49ce5f1cb1ae5e6900847b8b1058a537140112eeee71ea7d7483d8fc8e322cde
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # Issue 717 — Elders' ruling R-22: standing autonomy for the runtime stream

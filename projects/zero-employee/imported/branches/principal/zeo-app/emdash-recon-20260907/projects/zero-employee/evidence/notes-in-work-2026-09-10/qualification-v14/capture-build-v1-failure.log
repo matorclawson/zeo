@@ -1,0 +1,15 @@
+app/Operator/OperatorWritingCapture.swift:128:17: error: cannot assign to value: 'error' is immutable
+126 |         let value = index, writer = writer, root = directory
+127 |         do { let revision = try queue.sync { try writer.write(value, to: root) }; index.revision = revision; error = ""; return true }
+128 |         catch { error = "Captures could not be saved. Their prior version is preserved."; return false }
+    |                 `- error: cannot assign to value: 'error' is immutable
+129 |     }
+130 | }
+
+app/Operator/OperatorWritingCapture.swift:128:25: error: cannot assign value of type 'String' to type 'any Error'
+126 |         let value = index, writer = writer, root = directory
+127 |         do { let revision = try queue.sync { try writer.write(value, to: root) }; index.revision = revision; error = ""; return true }
+128 |         catch { error = "Captures could not be saved. Their prior version is preserved."; return false }
+    |                         `- error: cannot assign value of type 'String' to type 'any Error'
+129 |     }
+130 | }

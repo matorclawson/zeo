@@ -1,0 +1,48 @@
+---
+sow: zeo-app-emdash-recon
+n: 110
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: zeo-app-emdash-recon-SOW-109-checkpoint-attributed-transcript-revisions-and.md
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+Source4e297ae and SOW109 at ebf00fce are pushed. The next recording concern is committed as b2be4e1; its branch push is in progress and must be checked before reporting remote durability. Evidence is qualification-v28. Native50 passes the final source. This is a bounded implementation checkpoint within the full notes charter, not release acceptance.
+
+On macOS26 the microphone and call-audio capture now start before speech permission/model setup. A late speech channel attaches through a lock-protected relay rather than the microphone callback permanently capturing a nil channel. Stopping cancels speech startup and rejects late permission/model results through cancellation and epoch checks. Recognition failure can release its channels without closing call audio or clearing the recording start time. Original audio is saved independently. Stop publishes the initial transcript and queues a durable full-audio transcription job, so the early prefix is not lost. The present correctness-first implementation re-transcribes the retained sources after recording; eliminating duplicate recognition work needs profiling and an equally complete replacement. Older macOS recording keeps its established on-device recognizer startup path.
+
+MeetingArchivedAudio supplies one bounded buffer when SpeechAnalyzer asks for it. It does not push archived audio into the live stream's dropping queue. It verifies each source part before reading and again at its end, preserves original timestamps and gaps, resamples in exact sample units and drains converter tails. The resampling fixture first failed: none priming returned22 extra frames across two downsampled parts, shifting duration. Normal file-conversion priming produces exactly96000 input-rate frames and32000 resampled frames for the two-second fixture. The SDK AVAudioConverter header and Apple's normal-prime documentation explain the distinction. Cancellation and changed-file refusal pass. See https://developer.apple.com/documentation/avfaudio/avaudioconverterprimemethod/normal .
+
+An actual SpeechAnalyzer smoke test reads retained originals with a phrase at10s, the repeated phrase at40s, and a separate call-audio source. Both early/repeated microphone phrases and the call phrase survive, with original clock positions; the initial record stays byte-identical. Native backfill smoke v1 through v3 passes. A bounded private mono CAF preparation path supports the older file-based recognizer, preserves every resampled frame, refuses overwriting an existing destination and keeps mode0600. Its filesystem behavior is tested. The older macOS recognizer itself has not been exercised on an older OS in this increment. The prior comment calling that path short-form was corrected: Apple's WWDC2019 explanation distinguishes server duration limits from on-device recognition, where those server limits do not apply. See https://developer.apple.com/videos/play/wwdc2019/256/ . Older output explicitly lacks phrase-level audio times rather than inventing them.
+
+MeetingTranscriptionJobs persists queued/running/paused/review/complete/failed state and the exact original source basis. A nonblocking per-recording flock excludes a second worker. Candidate text is saved before version publication; an interrupted job can resume a candidate or recognize a publication that finished before its completion receipt. A stale source CAS preserves the operator's correction and retains the candidate for explicit review. Re-transcription of an already edited version always goes to review. Keep current changes only the job receipt; Use transcript creates a new attributed version and retains earlier corrections. Completed jobs clear their redundant candidate text and keep a small receipt; the transcript remains in immutable version history. Invalid timing/oversized results leave a readable failed job for retry. Pause intent is durable before cancellation, and late cancelled results cannot overwrite a resumed job.
+
+The job fixtures prove reopen, exactly-once publication, recovery from the pre-completion state, two-worker exclusion, cancellation with an uncooperative provider, explicit resume, durable pause intent, failed-operation retry, stale-review refusal, keeping a current correction, and invalid-result refusal. The initial job fixture used a fake audio digest and was correctly rejected because audio-v1.json did not exist; v2 onward use a real archive manifest. Version6 passes the final compact completion receipt behavior. Crash-state fixtures reproduce the relevant disk states; they are not actual power-loss tests.
+
+The app-owned meeting session loads queued jobs on shell startup, runs them serially and refreshes status independently of navigation. A new recording or import cancels background work, and the queue waits until every capture is no longer busy. The session fixture proves serial exactly-once draining, explicit resume, and no competition with an active import. A paused-recording fixture initially failed because /var and /private/var aliases were compared as different URL strings. Diagnostic v3 proved the recording was present; stable meeting identity fixes the instrument, with v4 through v6 passing. The existing1000-waveform-update test still observes zero workspace invalidations.
+
+The source inspector shows Transcribing/Pause, Paused/Resume, failed/Retry and review controls. A missing initial job can be queued from retained audio. Completed current-view transcription updates the transcript, while a deliberately opened historical version stays pinned. The review sheet loads the actual current transcript before enabling decisions and verifies its basis again on use. The corner status remains available outside Meetings and reports completion, paused state or a need for attention without moving focus; the person can dismiss it. Transcript revision history, audio playback and authored notes remain separate.
+
+The actual MeetingCapture orchestration fixture injects hardware and permission boundaries while using the production store and archive. Holding speech setup open does not prevent microphone/call startup or stop/save. The resulting originals include both sources and a durable queued job. Late permission cannot restart or change a stopped recording. Cancelling before microphone permission leaves no artifact. Cancellation after journal creation now attempts to remove only its own empty directory; failed deletion remains a filesystem-failure qualification edge. The fixture does not exercise a physical microphone, OS audio tap or an actual permission dialog.
+
+Existing recording gate v9 and Native45 retained a compile failure caused by an injected permission guard making an implicit switch return invalid. Adding the explicit return resolves it; gate v10 through immutable test-playground-v11 passes. Native46,47,48,49 and50 pass their successive integrations. Full make verify22 passes. The Makefile includes archive, transcription-job and session-queue tests with the required dependencies. No failed instrument is silently excluded.
+
+The Mini continues to report screen_locked true with Accessibility and screen capture enabled. The pending unlock question remains. Owned apps30464/30465 still run native25, runtime96163 remains isolated v7, and /Applications/ZEO.app is untouched. Real recording/listening, record-while-writing, waveform behavior, source copy/open/seek, correction/review rendering and light/dark/accessibility verdicts remain unqualified. No signed notes release exists; the published signed DMG remains finance build15.
+
+Next wire anchored generated-summary previews and dictation into the shared writing area. Freeze the source version and destination selection; accepting output must not overwrite continued typing or create work implicitly. Continue agent proposals/accepted briefs, expense receipt continuity, scoped search, exact legacy migration, import/reimport/export/clean restore including portable sources, performance/accessibility and the signed review download. All NW01–39 remain in scope; NW40 requires the actual ten working day operator trial. This checkpoint does not reduce that charter.

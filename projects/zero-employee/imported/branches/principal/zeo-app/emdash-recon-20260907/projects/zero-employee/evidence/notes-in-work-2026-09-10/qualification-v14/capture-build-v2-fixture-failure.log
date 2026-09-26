@@ -1,0 +1,15 @@
+app/OperatorTests/OperatorWritingCaptureTests.swift:16:27: error: missing argument for parameter 'selection' in call
+14 |         let body = library.body(item.owner, legacy: "")
+15 |         let document = OperatorDocument.plain("Unformed thought · café 日本 👩🏽‍💻\nNo outcome or deadline required.")
+16 |         body.edit(document)
+   |                           `- error: missing argument for parameter 'selection' in call
+17 |         for _ in 0..<100 { if body.status == "Saved" { break }; try await Task.sleep(for: .milliseconds(10)) }
+18 |         require(body.status == "Saved", "capture body not saved")
+
+app/Operator/OperatorDocumentStore.swift:220:10: note: 'edit(_:selection:)' declared here
+218 |         consumedPastes.insert(id); generation += 1; localStatus = "Saving…"; checkpoint()
+219 |     }
+220 |     func edit(_ value: OperatorDocument, selection: NSRange) {
+    |          `- note: 'edit(_:selection:)' declared here
+221 |         guard writable, value.supported else { return }
+222 |         self.selection = selection

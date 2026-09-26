@@ -19,6 +19,8 @@ source_posted_at: 2026-09-20T16:39:05Z
 source_sha256: a49aa39700358ed0587c30f23de1fff64f92cdeabb201054ed84f5d02214b452
 binds-class: role
 numbered_by: "zeo-ledger, the integrator (R-30d), charter rev 3 section 3"
+integrator_fields: all
+frontmatter_status: proposed
 ---
 
 # Issue 717 — R-17: the worker port collision, the DuckTyper consolidation question, and what happens in which order

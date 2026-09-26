@@ -1,0 +1,40 @@
+---
+sow: zeo-app-emdash-recon
+n: 96
+schema_rev: 17
+project: zero-employee
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-09-11'
+updated: '2026-09-11'
+genre: sow
+done_when: All NW01 through NW39 are qualified in the signed native app and the ten
+  working day NW40 trial is separately reported with actual operator evidence
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator request and elders issue681 complete attached notes in work
+  brief
+branch: master/zeo-internal-operations-20260910
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-worktrees/principal-zeo-app-emdash-recon-20260907
+supersedes: 95
+work_worktree: /Users/rodbot/code/zeroemployeeorg/zero-employee-worktrees/master-zeo-console-20260907
+---
+
+**Created:** 2026-09-11 · **Last-updated:** 2026-09-11 · **Status:** PROGRESS
+
+# Durable quick writing in the existing capture and Inbox route
+
+Source86f0300 adds a private native capture index and reuses the shared editor. An untitled capture is valid and survives closing. The first line derives its display label; the capped preview is an index, not another editable text source. Filing adds a typed reference without changing capture ID or body owner. Unfiled captures appear in Inbox. Filed captures appear under their task/project; a source row opens the same editor. No Notes sidebar or automatic task creation was added. Ask Zeo and Prepare expense fact are explicit actions; Enter writes and Command-Return is consumed by the editor. Escape closes the capture sheet. The expense writing form now says Close rather than implying its already-saved note is canceled.
+
+The capture index uses a serial writer with a queue-owned expected revision, atomic fsynced files and a fixed 80ms checkpoint window. A stale second instance refuses to overwrite newer data. The first implementation had a main-thread versus queue acknowledgement race in its expected revision; this was corrected before tests by moving the revision into the serial writer. Unit tests cover empty persistence, Unicode body restart, repeated filing, identical body owner/session, unfile/trash/restore, stale writer, termination flush during a checkpoint and unsupported schema preservation. The new capture suite is part of verify-operator-shell.
+
+Build history is retained in qualification-v14. Native build17 failed on an error-property shadow in catch. Build18 passed all behavioral suites but SwiftUI hit a type-checking limit in the shell refresh task. Extracting refreshLoop produced build19. The actual capture click in app87911 then aborted because the sheet lacked OperatorWritingCaptures in its environment. The explicit environment binding for both shared stores fixed that concrete crash. Build20 passes. Full make verify v9 passes. These failures are not hidden by the passing unit suite.
+
+Actual native proof uses /private/tmp/zeo-notes-capture-v1/gui with the enrolled example-media/studio fixture connection. App99542/window4840 opened capture23BEFA51-5DFD-4275-AB6E-BEFE0BA53715 into focused writable space. Real keys entered A thought before the destination, Return, then Keep this as writing, with no task or deadline, followed by Command-Return. Canonical local body text is exact and the workspace contains no tasks. Closing left the source under Inbox > Unfiled. Opening it, choosing Unfiled, typing studio in the filing search and pressing Return attached the same source to the project. The source appears under studio and its original body owner capture/23BEFA51-5DFD-4275-AB6E-BEFE0BA53715 and text are unchanged. A second empty capture DECF1FE2-11A7-4CBB-AF63-75BE11EE2988 was closed untitled. After restarting the actual app as40054/window4869, the blank source still appears as Untitled capture in Inbox and the original source reopens from studio with its exact text. Screenshot4876 shows the reopened capture. An earlier screenshot was taken before all synthetic keyboard events drained and showed only initial characters; saved-byte assertions and the later actual screenshot establish complete content.
+
+Scope limit remains explicit: this commit implements local durable capture and filing references. Filing into a runtime project does not yet publish the source or reference through the shared runtime. The machine-readable proof labels this boundary. There is no full NW03/NW04 qualification yet, and no signed notes release.
+
+Next implementation must connect shared filing without making a second editable body: establish durable source ownership before sending, bind the existing capture session to the existing writing sync and original transfer, retain capture ID and paragraph identities, persist an idempotent reference in the target work, and resolve that reference from another enrolled cache. Continue editing through delayed publication and retain both sides on conflict. Local references and explicit excerpt/task/project conversion still need their remaining acceptance scenarios. Keep the rest of SOW95 scope, including receipt matching, source anchors, recording, search/import/export, full performance/accessibility and actual NW40 trial.
+
+Owned GUI now40054, expense runtime94488 and project runtime56647. No compiler or test is still reading this increment. Source86f0300 is committed; push is the next durability step. Org SOW95/evidence are pushed atcddadaaf.
