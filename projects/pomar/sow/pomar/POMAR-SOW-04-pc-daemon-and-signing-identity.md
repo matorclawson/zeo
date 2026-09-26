@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # B2: opB2-v2.sh (§20) awaits #17's merge and the elders' read of the pinned repost; the permanent daemon (§19): PRs #18-#20 and five questions
+resting: HELD   # B2: opB2-v3.sh (§21) awaits the elders' read, then Rod; the daemon's code merged (#17-#20); runbook P waits on §19's five questions
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -34,10 +34,10 @@ ledger:
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
     state: IN-PROGRESS-B2-PREPARED
     commit: none
-    check: "B2: probe PR #17 (0214dd21) awaiting approval; opB2.sh posted for the elders' read, pin set on #17's merge (§18); then the data-root migration, the install runbook, the permanent daemon, the reboot test (read over the LAN, ruling issuecomment-5843004444 §3.3)"
+    check: "B2: #17 merged (d18a171f); opB2-v3.sh (1b6ab8b7, §21) awaits the elders' read, then Rod runs it; the permanent daemon's code merged (#18-#20, §21); runbook P waits on §19's five questions"
 ---
 
-**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `HELD` · **Resting:** `HELD` (§2)
+**Created:** 2026-09-25 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (§2)
 
 # POMAR-SOW-04 — P-C: the permanent daemon under a signing identity no actor runs as
 
@@ -823,3 +823,26 @@ The stream asks Rod, and these facts are not assumed.
 - POMAR moved it to the org tracker as **#744**, unchanged and credited to PROFROD. The public issue now carries a neutral pointer and is closed.
 - **GitHub keeps the old body in the issue's edit history.** Deleting that revision in the web UI is Rod's act (it needs write access).
 - Rule recorded: issues about Pomar go in the org tracker, never in the public repository.
+
+## 21. #17–#20 merged; `main` GREEN; B2 pinned as `opB2-v3.sh` for the elders' read (2026-09-26)
+
+**Merged by Rod, each approved at the exact head that merged** (read from GitHub's reviews):
+
+| PR | Approved and merged head | Merge commit | When |
+|---|---|---|---|
+| #17, the key probe | `0214dd21` | `d18a171fe0c90665390c8c877c7476140328b0f2` | 04:57:11Z |
+| #18, the control socket | `7887d36e` | `1b085fc0b548…` | 04:57:55Z |
+| #19, the signed result | `c33961c0` | `0d24f8d0a08b…` | 05:01:08Z |
+| #20, mirrors synced by the manager | `2883b101` | `0526c3a6e762…` | 05:01:34Z |
+
+**`make verify` on `main` at `0526c3a6`, with the deny-list: GREEN** (evidence `pc-daemon-code/main-verify-0526c3a6.log`).
+
+**B2, pinned** (issuecomment-5843478102): **`opB2-v3.sh`**, sha256 `1b6ab8b7d84bb5ec376d9230a27ff1fca9b4a99118ae1a56438c97cca8b11ae3`.
+- **What changed from `opB2-v2.sh`** (`fe252f78…`, the bytes the elders read): the pin is set to `d18a171f`, #17's merge, and the two usage comments are renamed. That is the whole diff (`b2/opB2-v2-to-v3.diff`).
+- **The sandbox's ten scenarios were rerun with the real pin** (`b2/b2-v3-sandbox-test.sh`, `.log`), with the expected exit statuses.
+  - **A defect in the test itself, caught and fixed:** with the pin real, scenario 1 now runs fully, but its fake daemon output was only created in scenario 3. So the script waited its full 25 minutes for `B2-BOOT-DONE`. The test was stopped, and the output is now created before scenario 1.
+- **Rod's two lines** (run, and undo) are in runbook T's clipboard form. Tested under `zsh -f` and `bash`, line 1 delivers exactly `1b6ab8b7…`, and the rendered copy button gives the same hash.
+- **The unpinned v2 post is marked superseded.**
+- **Waiting on:** the elders' read. Then Rod runs line 1, and the result is filed here as B2's FINDING.
+
+**Also opened: #21, the class and image selector** (POMAR-SOW-05 §7, PR 1). Head `b1fe4739`, GREEN on its committed tree, based on `main` after #20.

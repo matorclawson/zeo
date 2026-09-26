@@ -226,7 +226,7 @@ r22 (issuecomment-5843280503) §6 sets seven rules for accounts that run tools a
 - **two tracks:** prototype runs through the development manager, unsigned and prototype evidence only; anything relied on goes through the permanent daemon.
 
 **The PRs, one per mechanism, in the ruled order, each gated by `make verify` on its committed tree:**
-1. **The class and image selector** (also ZEO-RT's L2 need): a start may name a class; each class carries its own caps, concurrency, image pins and base. **Built first.**
+1. **The class and image selector** (also ZEO-RT's L2 need): a start may name a class; each class carries its own caps, concurrency, image pins and base. **Built first: zeroemployeeorg/pomar#21** (head `b1fe4739`, GREEN on its committed tree).
 2. **The Python base:** **waits on the profrod-site stream's job list** (ruling §2.1). The list gives the Python version (#744 asks for 3.13 and 3.14 and a pinned `uv`), and from it the image digest and the package set.
 3. **The PyPI proxy:** on the Go proxy's pattern. GET and HEAD only, one fixed upstream, and a file served only if its sha256 is in the lock the attempt carries. **Its tests include a refused file whose hash is not in the lock.**
 4. **Copy-out:** named output paths declared per start, a size cap, and each output's name, size and sha256 in the entry and the result document.
