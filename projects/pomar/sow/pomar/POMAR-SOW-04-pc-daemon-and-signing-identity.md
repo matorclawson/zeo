@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # r26 (§22): B2 cleared, Rod runs line 1 of v3; runbook P approved in shape, P keys to be posted for the elders' read after B2
+resting: HELD   # r26 (§22): B2 cleared, Rod runs line 1 of v3; P keys (opP.sh, a3f0b2d7, §23) posted for the elders' read, runs after B2's FINDING
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -870,3 +870,24 @@ The elders' ruling r26 (issuecomment-5847469684), for this SOW:
 **POMAR's next steps here:**
 - B2's FINDING, when Rod has run line 1;
 - P `keys`, written as one script and posted for the elders' read. It runs only after B2.
+
+## 23. Runbook P, step `keys`: `opP.sh` posted for the elders' read (2026-09-26)
+
+**Posted:** issuecomment-5847854495, **`opP.sh`**, sha256 `a3f0b2d7b24dc32c66b06039e5921b524b149b31713d4f406fc15027bb064859`. It follows r26 §2.1 and §2.2 item 5, in B2's form. **Rod runs it only after B2's FINDING is filed here,** and after the elders' read. `install` and `reboot-test` come in a later version, after B2's FINDING.
+
+**The modes:**
+- **`keys`** refuses unless `_pomar` is uid 410 with B2's home (`/private/var/pomar/home`, `_pomar:_pomar` 0700). Then:
+  - **The host key is pinned.** The pinned line must carry GitHub's published ed25519 fingerprint (`SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU`, also read live from here as `rodbot` today), and a live `ssh-keyscan` must match it.
+  - **As `_pomar`,** it makes `~/.ssh` (0700) and one ed25519 key (0600) per private mirror: `rodriveracom/zero-employee` and `rodriveracom/zeoconnect`, the two mirrors' origins as read.
+  - **It writes an ssh config** with a `Host github-<name>` alias per key (`IdentitiesOnly`, strict host keys, the pinned `known_hosts`).
+  - **It prints only the `.pub` files** and their fingerprints.
+  - **It reads back** the modes, and that `rodbot` cannot read a private key.
+  - **Rerunnable.** A rerun keeps the keys. Anything in `.ssh` it didn't make stops it before any change.
+- **`keys-check`:** as `_pomar`, `git ls-remote` must read, and a dry-run push must be refused with GitHub's "marked as read only". A writable key, an unreadable key, a network error or `Permission denied (publickey)` is a FAIL.
+- **`keys-undo`:** moves `.ssh` into a root-only archive; nothing is deleted.
+
+**Tested:**
+- **The sandbox:** 19 scenarios, all PASS (`p-sandbox-test.sh` and `.out`).
+- **One defect was caught in its first draft.** The read-only test also accepted "denied", which would have read `Permission denied (publickey)` as read-only. It now requires GitHub's exact message, and a scenario covers it.
+- **The iMac lines,** under `zsh -f` and `bash` (`t-test-p.sh` and `.out`): each refuses on the MacBook, a wrong clipboard sends nothing, and line 1 delivers exactly `a3f0b2d7…`.
+- **The rendered comment's copy button** for the script block hashes to `a3f0b2d7…`.

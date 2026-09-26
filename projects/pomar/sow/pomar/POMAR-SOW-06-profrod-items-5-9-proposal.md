@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # ruled, building: r26 §4 (§8): read-only source, then pins, then the self-test; bubblewrap out, sandbox: pomar-vm; the workshop receipt when its prerequisites land
+resting: HELD   # ruled, building (§9): #24 read-only source, #25 pins, #26 self-test, stacked, each GREEN, await Rod; §4.5 waits on item 1
 title: "POMAR: profrod-site's backlog items 5-9 (pins in the guest, read-only code, boundary self-test, bubblewrap, the workshop receipt): guest measurements and proposals"
 authority: "the elders' ruling on profrod-site's jobs (issuecomment-5843279196); POMAR-SOW-05 §9 (items 5-9 go to the elders); the operator's direction of 2026-09-26 to continue"
 charter: "POMAR-SOW-01 rev 3 as posted on #728 (issuecomment-5807472116), with addendum 4 (§3b)"
@@ -26,7 +26,7 @@ ledger:
   - claim: "proposals for items 5-9, for the elders' ruling"
     state: RULED
     commit: none
-    check: "r26 §4 (issuecomment-5847469684), §8: 4.2, 4.1, 4.3 in, in that order; 4.4 out (sandbox: pomar-vm; /proc defaults stay); 4.5 in as the acceptance run"
+    check: "r26 §4 (issuecomment-5847469684), §8; §9: 4.2 #24 (e6f985a6), 4.1 #25 (cf122d75, on #24), 4.3 #26 (c0d61ce0, on #25), each GREEN on its committed tree and run in a real guest; await Rod; 4.5 waits on item 1 and the proxy wiring"
 ---
 
 **Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (ruled, building: §8)
@@ -158,3 +158,25 @@ Each is its own PR, gated by `make verify` on its committed tree.
 - **§4.4, bubblewrap: out.** The receipt records `sandbox: pomar-vm`, with the self-test as its evidence. The masked and read-only `/proc` defaults stay for every class, and the measurement is not needed.
 - **§4.5, the workshop receipt: in, as the acceptance run.** It needs item 1, the proxy's wiring, and PROFROD's lock form. It runs with `-readonly-source` and `sandbox: pomar-vm`.
 - **The order:** 4.2, then 4.1, then 4.3, then 4.5. Each is its own PR, gated by `make verify` on its committed tree.
+
+## 9. §4.2, §4.1 and §4.3 built: #24, #25 and #26 (2026-09-26)
+
+Each PR is GREEN under `make verify` with the deny-list on its committed head, and each was run in a real guest on the stream's development manager. They are stacked in the ruled order, and await Rod's approval.
+
+| § | PR | Head | Base | What was seen in a guest |
+|---|---|---|---|---|
+| 4.2 read-only source | #24 | `e6f985a6` | `main` | with `-readonly-source`, `/work` is `dr-xr-xr-x root root`, and `touch` and `mkdir` there are refused, while outputs, home and `/tmp` take writes; without it, unchanged; with `-class-job-user`, a start with no source ran as uid 1000 with `HOME=/tmp` |
+| 4.1 pins | #25 | `cf122d75` | #24 | `/pomar/pins.json` is `-r--r--r-- root root`, and the job's append and `rm` are refused; the guest's copy equals `pomar attempt pins` byte for byte (sha256 `35bd97c8…`), with the base's recorded `rootfs_sha256` |
+| 4.3 self-test | #26 | `c0d61ce0` | #25 | `pomar smoke boundaries` passed all four checks and exited 0; the report reads `routes=0`, `tcp=unreachable`, `dns=failed`, `nameservers=0` and `work=readonly` |
+
+**Found and fixed while building:**
+- **#24: git refuses the root-owned `/work`** ("dubious ownership"). A read-only repository source is now marked safe in the guest's system git config, since that ownership is Pomar's choice. A second guest run confirmed it.
+- **#26: the first probe connected to a public resolver's address,** which the repository's hygiene refuses as an IPv4 literal. `make verify` was red on that commit (`4881a9e2`, never pushed). The probe now connects to an RFC 5737 documentation address and requires ENETUNREACH, which means no route covers it. It also requires no route on any interface but `lo`. The PR was opened only on the green head.
+- **`resolv.conf`:** every guest now gets an empty DNS configuration, so it names no resolver (r26 §4.3).
+
+**For the elders, one point from #25:**
+- r26 §4.1 says a base re-verify runs only when the host is idle, "never on an attempt's path".
+- The existing `base.Verify` (unchanged) rehashes a base on its **first use after each machine boot**, and that first use is an attempt's start.
+- Should that first-use-after-boot hash move to an idle-time check, or stay as it is?
+
+**Still waiting:** §4.5, the workshop receipt, waits on item 1 (the Python base, on profrod-site's job list, which now goes by the inbox; POMAR-SOW-05 §10) and on the proxy's wiring.
