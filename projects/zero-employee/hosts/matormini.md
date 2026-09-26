@@ -6,6 +6,8 @@
 - Root steps since A-3 run from `ssh rodadmin@mac-mini`; `rodbot` is no longer an admin.
 - Undo scripts **archive, never delete**.
 
+**Checkable as code now** ([zero-employee#169](https://github.com/rodriveracom/zero-employee/pull/169)): `zeo host check --manifest hosts/<host>.json` reads every applied item below against the manifest in zero-employee's `hosts/`. It prints ok, differs, missing, needs-root or manual. On matormini on 2026-09-26, as `rodbot`: 35 ok, 3 needs-root, 2 manual (with the stacked PR's sshd, HTTP and CI-machine items).
+
 | # | Item | Ruling | State | Applied (UTC) | Script | Evidence (readback) | Undo |
 |---|---|---|---|---|---|---|---|
 | 1 | colima's NOPASSWD targets root-owned ("step S") | r3 §8, r4 §1 | applied | 2026-09-25 | [`r3-stepS-socket-vmnet.sh.txt`](https://github.com/rodriveracom/org-zeroemployeeorg/blob/c2632312/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-45/r3-stepS-socket-vmnet.sh.txt) `73d4bddb8747…` | [`stepS-readback-operator.txt`](https://github.com/rodriveracom/org-zeroemployeeorg/blob/384645b8/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-45/stepS-readback-operator.txt) `f45e544aaa16…` | none, by ruling (r4 §1) |

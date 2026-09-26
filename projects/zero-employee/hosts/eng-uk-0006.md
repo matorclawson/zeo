@@ -4,6 +4,8 @@
 - **Pomar owns** UIDs and GIDs 410–419, `/private/var/pomar*`, `/usr/local/libexec/pomar` and `org.zeroemployee.pomar*`, and comes first here (R-37 §3.2).
 - **`rodbot` here is Pomar's stream,** and `zeobuild` is zeoapp's builds.
 
+**Checkable as code now** ([zero-employee#169](https://github.com/rodriveracom/zero-employee/pull/169)): `zeo host check --manifest hosts/<host>.json` reads every applied item below against the manifest in zero-employee's `hosts/`. It prints ok, differs, missing, needs-root or manual. On matormini on 2026-09-26, as `rodbot`: 35 ok, 3 needs-root, 2 manual (with the stacked PR's sshd, HTTP and CI-machine items).
+
 | # | Item | Ruling | State | Applied (UTC) | Script | Evidence | Undo |
 |---|---|---|---|---|---|---|---|
 | 1 | `zeodev` with a move key (v1) | r6 §2.3 | **superseded, never run** (r7: the move key comes out) | — | [`zd1-account.sh`](https://github.com/rodriveracom/org-zeroemployeeorg/blob/a7b4ca9a/projects/zero-employee/evidence/zeo-rt/ZEO-RT-SOW-54/zd1-account.sh) `1ca81694e4a6…` | — | — |
