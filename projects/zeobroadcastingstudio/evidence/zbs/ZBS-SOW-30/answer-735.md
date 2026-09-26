@@ -53,3 +53,7 @@ The studio already reviews library figures in its real cards (`scripts/review-si
   - `make verify` exit 0: 98/98 tests, check-vendor 20 files match.
   - The browser review found 0 issues.
   - The record is ZBS-SOW-31.
+
+
+**Records:** `records/zbs` @ `471ff1dd`, with ZBS-SOW-30 (this answer; the ruling and the answer are in its evidence) and ZBS-SOW-31 (studio PR #24).
+

@@ -31,7 +31,7 @@ ledger:
   - claim: the answers to ruling §2.1–§2.3, each from the repos' bytes
     state: FINDING
     commit: this commit
-    check: "answer-735.md (sha256 158215fd7296a8f64d1ecc61062b74e42083ddddebaeee1c10147cebb1b3f5f3) as posted on #735; every file:line was read at studio f515366 and library 1f8d560 in this seat. The 'no KaTeX inside data-mark' statement is from the source (Visual.tsx:39, svg.tsx:48), not a render measurement. Seat-attested, not independent."
+    check: "answer-735.md (sha256 891035e46f3b1995654c3d19c9aaa813a3d9e585ff48a8092393a6ee4601d91e), the body of #735 comment 5842067626 as fetched; every file:line was read at studio f515366 and library 1f8d560 in this seat. The 'no KaTeX inside data-mark' statement is from the source (Visual.tsx:39, svg.tsx:48), not a render measurement. Seat-attested, not independent."
 ---
 
 **Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Lifecycle:** HANDOVER · All times UTC
