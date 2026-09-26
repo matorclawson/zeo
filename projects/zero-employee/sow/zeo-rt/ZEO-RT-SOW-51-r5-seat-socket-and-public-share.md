@@ -152,3 +152,15 @@ This finding sets expectations for build-order step 3. No ruling is asked.
   - not in `admin` or `staff`.
 - **The same read is 2a's fresh probe:** no socket folder, no `zeo-seats` group, and GID 452 is free.
 - **Step 2a is posted to the operator** (#729 comment 5842284835).
+
+## Update, 02:30Z: step 2b written and tested, waiting for 2a's readback
+
+- **What 2b installs:** deploy-watch's signed build of `main` `f1cb9bdd` (#167).
+  - **Its record** is `build-f1cb9bdd-signing.json`: signed sha256 `1b00af45…e956`, from the unsigned build `d02b13f1…480f` that the gate log proves, with `stripped_equal: true`.
+  - **Pinned by** that sha256 and by the code-signing requirement `identifier "org.zeroemployee.zeo" and certificate root = H"093e02c5…90b9"`.
+- **Why the six CI jobs show another hash** (`28aef789…`): that copy of the same commit was signed at the first deploy. Each signing embeds a new timestamp. The re-pin build (`1b00af45…`) is the one the signing record names now.
+- **How the step installs it:** it copies into the root-only folder first, checks the copy (not the source in `rodbot`'s home), then moves it into place. It refuses unless every folder from `/` to `/usr/local/libexec/zeo` is root's and writable only by root. The live read shows they all are.
+- **Tested as `rodbot`, without installing anything:**
+  - the pinned source passes both checks;
+  - the requirement rejects a wrong certificate root, `/bin/ls`, and the unsigned build.
+- **The undo** moves the program to `/Users/Shared/zeo-libexec-archive/`. Nothing is deleted.
