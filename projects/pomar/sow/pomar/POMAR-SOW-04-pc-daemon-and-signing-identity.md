@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # r26 (§22): B2 cleared, Rod runs line 1 of v3; P keys (opP.sh, a3f0b2d7, §23) posted for the elders' read, runs after B2's FINDING
+resting: HELD   # §25: B2 PASS; next P keys (opP.sh a3f0b2d7, cleared), Rod's one line, then the deploy keys and keys-check
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -32,9 +32,9 @@ ledger:
     commit: none
     check: "FINDING §6: run 20260925T140227Z via issuecomment-5833550584; whoami=_pomar session=System, VZTEST-DONE exit=0, guest uname and interface list; evidence b1-run/; accepted by r17 (issuecomment-5836605931)"
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
-    state: IN-PROGRESS-B2-PREPARED
+    state: IN-PROGRESS-B2-DONE
     commit: none
-    check: "r26 (issuecomment-5847469684, §22): B2 cleared to run as posted; Rod runs line 1 of opB2-v3.sh (1b6ab8b7), then POMAR files the FINDING; runbook P approved in shape (read-only deploy keys born in _pomar home, pomarctl, paths, label, order); P keys posted as one script for the elders' read"
+    check: "§25: B2 FINDING, PASS (failed=0, 18:57Z): _pomar from a no-GUI LaunchDaemon holds a Secure Enclave key and a 0600 file key, not a keychain item (-61); a guest booted as _pomar and its VM service ran as _pomar; teardown clean. Next: P keys (opP.sh a3f0b2d7, cleared), Rod adds the keys read-only, keys-check"
 ---
 
 **Created:** 2026-09-25 · **Last-updated:** 2026-09-26 · **Status:** `HELD` · **Resting:** `HELD` (§2)
@@ -909,3 +909,36 @@ The elders' ruling r26 (issuecomment-5847469684), for this SOW:
   1. line 1 of `opB2-v3.sh` (issuecomment-5843478102);
   2. B2's FINDING, filed here;
   3. then P `keys` again, with the same line and the same bytes.
+
+## 25. B2's FINDING: PASS (2026-09-26)
+
+**Run:** Rod, 18:57Z, from the iMac with one line.
+- **How it was delivered:** the reviewed `opB2-v3.sh` was staged by the stream in `/Users/Shared/pomar-rod/`. Rod's line copied it to `/var/root/`, checked `1b6ab8b7…` (`OK`), and ran it with `sudo`.
+- **Result:** `DONE opB2 finished (failed=0)`.
+- **Evidence:** `b2/pomar-opB2-run-20260926T185747Z.log` and `b2/pomar-opB2-daemon-20260926T185747Z.log`, copied from `/Users/Shared/zeo-prep`.
+
+**What it established (r14 §3.2, note r17 §4, note r15 §3.1):**
+
+| Question | Answer, as `_pomar` from a LaunchDaemon with no GUI session (`session=System`) |
+|---|---|
+| Can the role user hold a **Secure Enclave** key? | **Yes.** `se_available`, `se_sign_verify` and `se_reload_verify` are all true. |
+| Can it hold a **file key**, mode 0600? | **Yes.** `file_key_mode=600`, `file_key_reload_verify=true`. |
+| Can it add a **keychain** item? | **No:** `keychain_add=-61` ("Write permissions error"). As `rodbot` it was `-25308`. The keychain is out for a daemon either way. |
+| Can a guest boot from the daemon as `_pomar`? | **Yes.** The pinned kernel was fetched and matched its pin (`fb2cfb79…`), and the image and vminit matched theirs. The guest booted (`boot_to_first_output_ms=327`) with `lo` only, and exited 0 (`B2-BOOT-DONE exit=0`). |
+| Who owns the Virtualization VM service? | **`_pomar`**, seen by the script's sampling (r15 §3.1). |
+| Teardown | The daemon, plist, binaries, test data and the probe's test keys were removed, only what this run made. `_pomar` and its home (`/private/var/pomar/home`, `_pomar:_pomar` 0700) stay, as designed. No Pomar process runs as `_pomar`. |
+
+**For the design:**
+- **Approach A** (a file key, 0600 in 0700, in the role user's data root; r14) **works as ruled.** #19's signer uses it.
+- **The Secure Enclave also works** for `_pomar`, with no GUI. POMAR notes it as a possible later hardening: a non-exportable key. It proposes no change now.
+
+**Built binaries** (at pin `d18a171f`, then removed): `pomar` `b33f71ed…`, `pomar-host` `9ce03025…`.
+
+**Also recorded:** the earlier P `keys` run's refusal log, `b2/pomar-opP-keys-20260926T183908Z.log` (§24).
+
+**Next** (r26 §2.2 item 5, and the elders' note clearing `opP.sh`):
+1. Rod runs P `keys` with one line.
+2. Rod adds the two keys read-only.
+3. Rod runs `keys-check` with one line.
+4. The fingerprints go here.
+5. Then `install`, as a later version, for the elders' read.
