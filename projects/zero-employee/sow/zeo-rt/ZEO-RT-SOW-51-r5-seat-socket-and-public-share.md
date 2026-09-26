@@ -373,3 +373,18 @@ A-2 is re-posted that way (#729 comment 5842882850).
 - **Rule for later key steps:** a key is pinned only from the operator's own machine's output, never inferred.
 - **A-1c and A-2 are posted as one self-contained comment** (#729 comment 5842979889).
 - **Open for the operator:** which machine the `aFhw…` key belongs to. It is on the GitHub account and in `rodbot`'s `authorized_keys`.
+
+## Update, 04:05Z: A-1c and A-2 stand; A-3 posted
+
+- **The operator's outputs** (`stepA-1c-A-2-readback-operator.txt`, #729 comment 5842997931):
+  - **A-1c OK:** `authorized_keys` holds exactly one key, RSA `SHA256:I/Ad9…`, and the `aFhw…` key is removed. The old file is archived in `/Users/Shared/zeo-rodadmin-keys-archive/`.
+  - **Key-only login as `rodadmin` works.**
+  - **A-2 OK:**
+    - home 700, and `rodbot` can't read or write the home, the shell files or `.ssh`;
+    - one key;
+    - the login-shell PATH is `/usr/bin:/bin:/usr/sbin:/sbin`;
+    - FileVault users are `rodbot` and `rodadmin`;
+    - `admin` holds root, rodbot, _mbsetupuser and rodadmin.
+- **ZEO-RT's live read** (`stepA-2-zeort-live-read.txt`): `/Users/rodadmin` is 700, and `rodbot` can't list it.
+- **A-3 is posted self-contained** (#729 comment 5843001831), run as `rodadmin`, with a spare `rodadmin` session kept open. It installs `sudoers.d/zeo-secure-path`, checked by visudo, and removes `rodbot` from `admin`.
+- **From here, every root step is written for `ssh rodadmin@mac-mini`.**
