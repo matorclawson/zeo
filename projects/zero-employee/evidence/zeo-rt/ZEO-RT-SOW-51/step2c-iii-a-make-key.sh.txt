@@ -1,0 +1,37 @@
+sudo /bin/bash <<'STEP2CIIIA'
+# Step 2c-iii-a on matormini (ruling r5 §3.1): make the records deploy key AS zeo-runtime, in its own
+# ~/.ssh (700). The private half is never printed, copied or moved; only the .pub is shown, for the
+# operator to add on GitHub as a READ-ONLY deploy key (step 2c-iii, the operator's act in the browser).
+# Safe to run again: if the key already exists, it shows the same .pub and changes nothing.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+U=zeo-runtime; H=/Users/$U; S=$H/.ssh; K=$S/records_deploy_ed25519
+[ "$(id -u $U 2>/dev/null)" = 451 ] || { echo "STOP: user $U missing; nothing changed."; exit 1; }
+if [ -e $S ]; then
+  [ "$(stat -f '%Su:%Sg %Lp' $S)" = "$U:$U 700" ] || { echo "STOP: $S is $(stat -f '%Su:%Sg %Lp' $S); nothing changed. Tell ZEO-RT."; exit 1; }
+else
+  mkdir $S && chown $U:$U $S && chmod 700 $S || { echo "STOP: could not make $S"; exit 1; }
+fi
+# GitHub's ed25519 host key, as GitHub publishes it (api.github.com/meta), so the copy can't be sent to an impostor.
+KH=$S/known_hosts_github
+GH='github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl'
+[ -e $KH ] || { printf '%s\n' "$GH" > $KH && chown $U:$U $KH && chmod 600 $KH; }
+[ "$(cat $KH)" = "$GH" ] || { echo "STOP: $KH differs from GitHub's published key; nothing changed. Tell ZEO-RT."; exit 1; }
+if [ -e $K ] || [ -e $K.pub ]; then
+  [ -e $K ] && [ -e $K.pub ] || { echo "STOP: only half of the key exists; run the undo for 2c-iii-a, then this step again."; exit 1; }
+  echo "== the key already exists; nothing changed"
+else
+  sudo -u $U -H /usr/bin/ssh-keygen -q -t ed25519 -N '' -C 'zeo-runtime matormini (records, read-only)' -f $K </dev/null || { echo "STOP: ssh-keygen failed"; exit 1; }
+  echo "== made the key as $U"
+fi
+echo "--- readback (paste this back to ZEO-RT)"
+ls -la $S
+echo "private key: $(stat -f '%Su:%Sg %Lp' $K)"
+echo "rodbot reads the private key: $(sudo -u rodbot /bin/test -r $K && echo YES || echo no)"
+echo "rodbot lists $S: $(sudo -u rodbot /bin/ls $S >/dev/null 2>&1 && echo YES || echo no)"
+echo "fingerprint: $(ssh-keygen -l -f $K.pub)"
+echo "--- the PUBLIC key, to add on GitHub (one line):"
+cat $K.pub
+[ "$(stat -f '%Su:%Sg %Lp' $K)" = "$U:$U 600" ] && ! sudo -u rodbot /bin/test -r $K && ! sudo -u rodbot /bin/ls $S >/dev/null 2>&1 && echo "STEP 2C-III-A OK" || echo "STEP 2C-III-A NOT OK"
+STEP2CIIIA

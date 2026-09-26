@@ -1,0 +1,11 @@
+sudo /bin/bash <<'UNDO2CIIIA'
+# Undo for 2c-iii-a: moves zeo-runtime's ~/.ssh (the key) to a root-only archive; nothing is deleted.
+# If the key was added on GitHub, the operator also removes it there: rodriveracom/org-zeroemployeeorg
+# -> Settings -> Deploy keys -> "zeo-runtime matormini" -> Delete.
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini ($(scutil --get LocalHostName)); run it in ssh rodbot@mac-mini"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -e /Users/zeo-runtime/runtime/records ] && { echo "STOP: the records copy exists; run the undo for 2c-iii-b first. Nothing changed."; exit 1; }
+A=/Users/Shared/zeo-runtime-key-archive; S=/Users/zeo-runtime/.ssh
+if [ -e $S ]; then mkdir -p $A && chown root:wheel $A && chmod 700 $A && mv $S $A/ssh-$(date -u +%Y%m%dT%H%M%SZ) && echo "== moved $S to $A"; else echo "== no $S"; fi
+ls -la /Users/zeo-runtime
+UNDO2CIIIA

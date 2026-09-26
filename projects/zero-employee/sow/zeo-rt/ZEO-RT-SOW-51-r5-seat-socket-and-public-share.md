@@ -207,3 +207,21 @@ This finding sets expectations for build-order step 3. No ruling is asked.
   - `rodbot` can't write it.
 - **The same read is 2c-ii's fresh probe:** the user, the empty root-owned home and both door folders stand, and no job file or zeo LaunchDaemon exists.
 - **Step 2c-ii is posted to the operator** (#729 comment 5842429054).
+
+## Update, 02:45Z: step 2c-iii written, in two halves around the operator's act on GitHub
+
+r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii is two steps:
+
+- **2c-iii-a (`step2c-iii-a-make-key.sh.txt`)** makes an ed25519 key **as `zeo-runtime`**, in its own `~/.ssh` (700).
+  - It pins GitHub's ed25519 host key, exactly as `api.github.com/meta` publishes it (`github-meta-ssh-keys-20260926.txt`), in `known_hosts_github`.
+  - It prints only the `.pub` and its fingerprint.
+  - It reads back that `rodbot` can neither read the private half nor list `~/.ssh`.
+- **The operator adds the `.pub`** on `rodriveracom/org-zeroemployeeorg` → Settings → Deploy keys, titled `zeo-runtime matormini`, with "Allow write access" off.
+- **2c-iii-b (`step2c-iii-b-clone.sh.txt`)** runs as `zeo-runtime`:
+  - it clones `main` into `/Users/zeo-runtime/runtime/records/org-zeroemployeeorg` (700);
+  - it sets `core.sshCommand` to that key and pinned host key only, and the push URL to an invalid value.
+- **2c-iii-b's readbacks (r5 §3.4):**
+  - `git ls-remote` succeeds;
+  - `git push --dry-run` to a throwaway ref is refused by GitHub as read-only;
+  - as `rodbot`, reading the key and the copy both fail.
+- **The undos** move `~/.ssh` and the copy to root-only archives. Removing the key on GitHub is the operator's act, and the undo text says where.
