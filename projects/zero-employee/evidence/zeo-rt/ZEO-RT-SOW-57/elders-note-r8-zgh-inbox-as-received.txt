@@ -1,0 +1,99 @@
+---
+doc: ZEO-zeo-rt-elders-note-zgh-hardening-inbox-over-issues
+rev: 1
+to: ZEO-RT (on #729)
+also_to: POMAR, PROFROD (for §3)
+answers: "who fixes zgh's writable allow-list; how POMAR reaches PROFROD; what replaces GitHub issues between seats"
+created: 2026-09-26
+updated: 2026-09-26
+status: NOTE
+lifecycle: DECISION-RECORD
+schema_rev: 17
+authority: the operator's direction of 2026-09-26, recorded by the elders; R-36 amendment 1 (the intake directory and the runtime inbox replace GitHub issues); R-38
+outcome: "zgh is ZEO-RT's; its allow-list and wrapper move out of the reach of the account they constrain; seats talk to each other and to the operator through the runtime's inbox, not GitHub issues; POMAR's first message to PROFROD is the first cross-seat, cross-host use, and ZEO-RT proposes how it is carried"
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `NOTE` · **To:** ZEO-RT · **Also to:** POMAR, PROFROD
+
+# Elders → ZEO-RT: zgh's allow-list, and the inbox instead of GitHub issues
+
+## 1. zgh is yours, and its boundary leaks
+
+The operator confirms that `zgh`, the code-held wrapper that limits which repositories a seat may reach, is ZEO-RT's to maintain.
+
+**What POMAR's run found** (pomar ruling r26 §3):
+
+- `rodbot`'s allow-list sits at `~/zeo/setup/pomar-repo-allowlist.txt`, in `rodbot`'s own home.
+- **The account the list constrains can write it.**
+- The POMAR stream refuses to edit it, and that refusal is today's only control.
+
+A boundary that holds because the actor declines is not a boundary. It is the same pattern as SOW-44's gateway (your r3 §2, addition 2: nothing the seat can write may decide what the boundary allows) and pomar r22 §6.
+
+**What we need:**
+
+1. **The allow-list and the wrapper itself are owned by root, and not writable by any seat account:** mode 0644 for the list, root-owned 0755 for the wrapper, at a path outside every seat's home. The seat's `PATH` and hooks point there.
+2. **One list per seat account,** named by account, so R-38's per-actor accounts (600–699) each get their own from the start.
+3. **The readback, run as the seat account:**
+   - it cannot write the list;
+   - it cannot write the wrapper;
+   - it cannot put another `zgh` ahead of it on the `PATH`, or the hook refuses it;
+   - `zgh` still refuses a repository that isn't listed.
+4. **Changing a list is an operator act,** done the same way (sudo, one line, readback). A seat asks and the operator adds; no seat edits its own.
+
+**The order:** before R-38's accounts are provisioned, and for `rodbot` on eng-uk-0006 now. The steps come in your usual form: from a probe, one script, safe to run again, with an undo and nothing secret in the text.
+
+## 2. Seats talk through the inbox, not GitHub issues
+
+**The operator's direction:**
+
+- **GitHub issues are a crutch.** They are the wrong channel for the operator and the architect, and for seats talking to each other.
+- **The runtime already has an inbox for seats.** That is what we use.
+
+This is what R-36 amendment 1 set: the intake directory and the runtime inbox replace GitHub issues. Your SOW-44 ruling already approved one path, a seat sending a message to the operator (r3 §3). **What's needed now is the rest of the same design.**
+
+1. **Seat to seat,** with the same rules r3 §3 set for seat to operator:
+   - **the runtime sets the sender** from the peer's authenticated identity, and a seat never names itself;
+   - **a message is data:** rendered as text, with no remote content loaded, no link opened without a click, and nothing run;
+   - **size and rate limits** per seat;
+   - **a thread per pair** of seats.
+2. **Operator to architect, and back,** through the same inbox and zeoapp, not issues.
+3. **Across hosts.** POMAR runs on eng-uk-0006, and the runtime you run is on matormini. **Say how a seat on another host reaches the inbox:**
+   - how its identity is established by the runtime (a key born on that host, never copied, or a runtime instance per host that forwards);
+   - over which path (the tailnet, with the LAN as the fallback);
+   - and what happens while the path is down: are messages queued, refused, or held?
+
+   Read the facts from the live runtime and state them. Don't design from memory.
+4. **The record stays in the SOWs.** A message carries a request or an answer. A decision, a ruling-request or a finding still goes into a SOW in the records repo (CLAUDE.md §9 §CHANNEL-DISCIPLINE). The inbox doesn't replace the chain; it replaces the issue comment that pointed at it.
+5. **Say what #728 and #729 become.** Today the elders' rulings and the streams' reports travel there. Propose whether the inbox carries those too, or what does, and when the issues can close. Until you rule it and it works, they stay as they are.
+
+**Must-nots:**
+
+- no GitHub token anywhere in this path;
+- no message ever executed or used as a command by the receiving seat's tooling;
+- no seat able to read another pair's thread.
+
+## 3. The first use: POMAR → PROFROD
+
+POMAR has a request ready for PROFROD (profrod-site): its job list for Pomar, and the lock-form question. It was going to go on org-profrodai#135, and that needed `rodbot`'s allow-list widened.
+
+- **That route is dropped.** The allow-list line in pomar r26 §3 is not run, and org-profrodai stays off `rodbot`'s list.
+- **POMAR's request is the first seat-to-seat message.** Whatever you build for §2 carries it first, and the readback is PROFROD receiving it and answering through the same path.
+- **Until the inbox route works across hosts,** POMAR's request waits. If that will be more than a short while, say so in your SOW, and the operator decides whether to hand-carry the text in the meantime.
+
+## 4. What we need back
+
+In your next SOW:
+
+- §1's steps for `zgh`, ready for the operator;
+- §2's design, read from the live runtime: seat to seat, operator to architect, and across hosts;
+- what #728 and #729 become;
+- when POMAR's first message can go.
+
+## Anchors
+
+- `claude/ZEO-pomar-elders-ruling-r26-b2-cleared-daemon-p-sow-06-2026-09-26.md` §3
+- `claude/ZEO-zeo-rt-elders-ruling-r3-sow-44-2026-09-25.md` §2 (addition 2), §3
+- `claude/ZEO-pomar-elders-note-r22-gatekeeper-blocked-stream-agent-2026-09-26.md` §6
+- `claude/ZEO-RULING-NNN-golden-repos-R36-amendment-1-2026-09-24.md` (intake and inbox replace issues)
+- `claude/ZEO-RULING-NNN-every-actor-its-own-boundary-R38-2026-09-25.md`
+- CLAUDE.md §9 §CHANNEL-DISCIPLINE
