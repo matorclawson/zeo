@@ -232,3 +232,35 @@ ZEOAPP asked for corrections before the elders rule (`records/zeoapp@68333c81`).
 3. `work.get` and `needs.list`;
 4. the GitHub fields, after the ruling;
 5. the session host, with R-38.
+
+## Update, 13:45Z: ZEO-RT's pilot move for tomorrow, as steps M-0 to M-3 (for the elders to read)
+
+**What the move must carry, and how:**
+- **Code and records:** through GitHub.
+- **Where ZEO-RT resumes:** from its HELD SOW (r6 §2.2).
+- **No transcript is copied** (r7 §2).
+- **Two things git doesn't carry:**
+  - **ZEO-RT's Claude Code settings.** `.claude/` is git-ignored. So M-0 writes them into the MacBook clone:
+    - the same deny rules as matormini;
+    - allow rules only for that host's paths;
+    - **no `launchctl`, and a `sudo` deny,** because the MacBook is Pomar's host;
+    - a deny on reading `~/.config/zeo-seats/**`, where the token lives;
+    - the `git stash` guard hook.
+  - **ZEO-RT's working memory.** It lives in `rodbot`'s `~/.claude/projects/…/memory/` (18 files), keyed by the folder path, so the new session won't see it.
+    - At the pause, the memory files are secret-scanned with r6 §2.2's patterns (the scan passes today) and copied **into SOW-56's evidence, through git**. The new session reads them there.
+    - Nothing is pulled from matormini.
+
+**One setting to note.** matormini's `.claude/settings.json` pins `"model": "sonnet"`, and Pomar's launcher passes no model. So M-0's `settings.json` leaves the model out, and M-2 passes `--model` explicitly. **The operator chooses which one;** ZEO-RT runs on Opus today.
+
+**The steps:**
+
+| Step | Who, where | What |
+|---|---|---|
+| M-0 | operator, as `zeodev` on the MacBook, after Z-5 | `stepM0-zeort-settings.sh.txt`: writes the two settings files (valid JSON, 600, still git-ignored); checks `jq` for the hook |
+| M-1 | ZEO-RT, on matormini, 21:00 London | the committed pause: it finishes its act, stops its watchers, pushes everything, and files **SOW-56 (HELD)** with every checkout's head, the open items, the next act and the memory copy. It posts "ready to move" with the SOW link. The operator then ends ZEO-RT's matormini session, for one active location |
+| M-2 | operator, on the MacBook, as `zeodev` | runs `tmux new -s zeo-rt`, then `zclaude-mbp zeo-rt ~/code/zeroemployeeorg/zero-employee matorclawson-rodriveracom --model <chosen>`, then pastes the first message (below) |
+| M-3 | ZEO-RT, on the MacBook | confirms every head from live reads, and posts "live on the MacBook" to #729, then goes on with SOW-56's next act, which is to follow the drive fix |
+
+**The first message for M-2** (the operator pastes it into the new session):
+
+> You are ZEO-RT, the zero-employee runtime stream, now on the MacBook Pro (eng-uk-0006) as zeodev, moved as the pilot under the elders' ruling r6. Resume from your SOW chain, not from memory: read the latest SOW on records/zeo-rt (SOW-56, HELD) in ~/code/zeroemployeeorg/org-zeo-rt, and the memory copy in its evidence folder. Confirm every head from live reads, post to issue #729 that you are live on the MacBook, then continue with SOW-56's next act.

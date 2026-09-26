@@ -1,0 +1,72 @@
+/bin/bash --noprofile --norc <<'M0'
+# Move step M-0, run AS zeodev on the MacBook (ssh zeodev@100.125.183.112), after Z-5. It writes ZEO-RT's Claude Code
+# settings into its clone (the .claude folder is not in git): the same deny rules as on matormini, allow rules for
+# this host's paths only, no launchctl (the MacBook is Pomar's host), and the git-stash guard hook. No secrets.
+set -u
+[ "$(scutil --get LocalHostName)" = ENG-UK-0006 ] && [ "$(id -un)" = zeodev ] || { echo "STOP: run this as zeodev on the MacBook"; exit 1; }
+C=$HOME/code/zeroemployeeorg/zero-employee
+[ -d $C/.git ] || { echo "STOP: $C is not cloned yet (Z-3)"; exit 1; }
+mkdir -p $C/.claude
+cat > $C/.claude/settings.local.json <<'JSON'
+{
+  "permissions": {
+    "allow": [
+      "Bash(git:*)",
+      "Bash(gh:*)",
+      "Bash(go:*)",
+      "Bash(lsof:*)",
+      "Bash(shasum:*)",
+      "Bash(jq:*)",
+      "Bash(bash -n:*)",
+      "Edit(~/code/zeroemployeeorg/**)",
+      "Edit(~/zeo/tmp/**)"
+    ],
+    "deny": [
+      "Bash(colima delete:*)",
+      "Bash(colima start:*)",
+      "Bash(colima stop:*)",
+      "Bash(launchctl:*)",
+      "Bash(sudo:*)",
+      "Bash(gh auth:*)",
+      "Bash(gh secret:*)",
+      "Bash(git clean:*)",
+      "Bash(git push --force-with-lease:*)",
+      "Bash(git push --force:*)",
+      "Bash(git push -f:*)",
+      "Bash(rm -rf:*)",
+      "Bash(security:*)",
+      "Edit(~/code/zeroemployeeorg/ducktyper-worktrees/**)",
+      "Edit(~/code/zeroemployeeorg/ducktyper/**)",
+      "Read(**/*.pem)",
+      "Read(**/server-token)",
+      "Read(~/.config/zeo-seats/**)"
+    ]
+  }
+}
+JSON
+cat > $C/.claude/settings.json <<'JSON'
+{
+  "alwaysThinkingEnabled": false,
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "jq -r '.tool_input.command // empty' | { read -r c; if echo \"$c\" | grep -qE '(^|[;&|]|\\s)git\\s+stash(\\s|$)'; then echo '{\"hookSpecificOutput\":{\"hookEventName\":\"PreToolUse\",\"permissionDecision\":\"deny\",\"permissionDecisionReason\":\"git stash is blocked in this repo: refs/stash is shared across git worktrees sharing one .git dir. Use git worktree add <scratch-path> <sha> instead.\"}}'; fi; }"
+          }
+        ]
+      }
+    ]
+  }
+}
+JSON
+chmod 600 $C/.claude/settings.local.json $C/.claude/settings.json
+echo "--- readback (paste this back to ZEO-RT)"
+ls -l $C/.claude/
+for f in settings.json settings.local.json; do /usr/bin/jq -e . $C/.claude/$f >/dev/null 2>&1 && echo "  $f: valid JSON" || echo "  $f: INVALID JSON"; done
+git -C $C status --porcelain .claude | head -3; echo "  (nothing above = .claude stays out of git, as intended)"
+command -v jq >/dev/null && echo "  jq for the stash hook: $(command -v jq)" || echo "  jq for the stash hook: MISSING (the hook then allows everything; tell ZEO-RT)"
+echo "STEP M-0 DONE"
+M0
