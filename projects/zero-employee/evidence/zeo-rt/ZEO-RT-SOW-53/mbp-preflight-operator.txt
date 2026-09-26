@@ -1,0 +1,67 @@
+❯ ssh riverar@100.125.183.112
+Last login: Sat Sep 26 05:03:17 2026
+    ~ ▓▒░ /bin/bash --noprofile --norc <<'MBP'                                                                                                                                                                 ░▒▓ ✔  riverar@ENG-UK-0006  05:29:34 
+# ZEO-RT's read-only check of the MacBook Pro before tomorrow's move. It changes nothing and prints no secret
+# (only names, versions, sizes and public-key fingerprints). Run it on the MacBook, as yourself.
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin:/usr/local/bin
+echo "host: $(scutil --get LocalHostName)  macOS $(sw_vers -productVersion)  as $(id -un)  $(date -u +%FT%TZ)"
+echo "cpu: $(sysctl -n machdep.cpu.brand_string)  cores $(sysctl -n hw.ncpu)  ram $(( $(sysctl -n hw.memsize) / 1073741824 )) GiB  load $(sysctl -n vm.loadavg)"
+echo "disk: $(df -h / | tail -1 | awk '{print $4" free of "$2}')"
+echo "== accounts (people and services):"; dscl . -list /Users UniqueID | awk '($2>=400 && $1 !~ /^_/) || $1 ~ /pomar/'
+echo "== admin group: $(dscl . -read /Groups/admin GroupMembership | sed 's/GroupMembership: //')"
+echo "== tools:"; for t in claude codex gh git tmux go zeo; do printf '  %-7s %s\n' $t "$(command -v $t || echo none)"; done
+echo "== zeo version: $(command -v zeo >/dev/null && zeo version 2>/dev/null | head -1)"
+echo "== tmux sessions (yours):"; tmux ls 2>&1 | head -12
+echo "== running agents:"; ps -axo user,comm | awk '$2 ~ /claude|codex/ {print "  " $1, $2}' | sort | uniq -c
+echo "== GitHub CLI accounts:"; gh auth status 2>&1 | grep -E 'Logged in|account' | sed 's/^/  /'
+echo "== this Mac's SSH host key (so matormini can trust it):"; for f in /etc/ssh/ssh_host_ed25519_key.pub; do ssh-keygen -lf $f; done
+echo "== your public keys:"; for f in ~/.ssh/*.pub; do ssh-keygen -lf "$f"; done
+echo "== Remote Login: $(launchctl print system/com.openssh.sshd >/dev/null 2>&1 && echo on || echo off)"
+echo "== Pomar jobs:"; launchctl list 2>/dev/null | grep -i pomar | sed 's/^/  /'; ls /Library/LaunchDaemons 2>/dev/null | grep -i -E 'pomar|zeo' | sed 's/^/  /'
+echo "== code folders:"; ls -d ~/code/*/* 2>/dev/null | head -40 | sed 's/^/  /'
+echo "== external disks:"; ls /Volumes | sed 's/^/  /'
+echo "MBP CHECK DONE"
+MBP
+host: ENG-UK-0006  macOS 27.0  as riverar  2026-09-26T04:29:39Z
+cpu: Apple M4 Max  cores 16  ram 48 GiB  load { 2.72 3.57 4.57 }
+disk: 331Gi free of 926Gi
+== accounts (people and services):
+_pomar                   410
+itsupport                402
+riverar                  502
+rodbot                   503
+security                 501
+securityteam             401
+zeobuild                 504
+== admin group: root riverar security itsupport securityteam _mbsetupuser
+== tools:
+  claude  /opt/homebrew/bin/claude
+  codex   none
+  gh      /opt/homebrew/bin/gh
+  git     /usr/bin/git
+  tmux    /opt/homebrew/bin/tmux
+  go      /opt/homebrew/bin/go
+  zeo     none
+== zeo version:
+== tmux sessions (yours):
+error connecting to /private/tmp/tmux-502/default (No such file or directory)
+== running agents:
+   1   rodbot claude
+== GitHub CLI accounts:
+    X Failed to log in to github.com account rodriveracom (default)
+    - Active account: true
+    - To forget about this account, run: gh auth logout -h github.com -u rodriveracom
+== this Mac's SSH host key (so matormini can trust it):
+256 SHA256:Vi2z06vRQSu0u47ylhXqFRkWM6jW/ZfVDABqrMge88I no comment (ED25519)
+== your public keys:
+256 SHA256:aFhwAxQff72tLAylpmPTJf1BwnCn5JDChdCKwat3QCI r.rivera@rasa.com (ED25519)
+== Remote Login: on
+== Pomar jobs:
+== code folders:
+== external disks:
+  Macintosh HD
+  Recovery
+MBP CHECK DONE
+
+    ~ ▓▒░                                                                                                                                                                                                      ░▒▓ ✔  riverar@ENG-UK-0006  05:29:40 
+

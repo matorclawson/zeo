@@ -148,3 +148,33 @@ It prints no secret. ZEO-RT ran it on matormini first: it takes seconds, and pri
    The manifest's `host` becomes a list of allowed hosts.
 2. **A runtime on each host,** sharing the records repo, so either host can serve the seats.
 3. **Automatic failover:** host health signals, and moving seats when a host degrades. This belongs with R-38's provisioner (the actor record already carries `host`) and with POMAR (L2).
+
+## Update, 04:35Z: the MacBook check is in, and it changes §3.1
+
+**What the operator's output shows** (`mbp-preflight-operator.txt`; run as `riverar` on `ENG-UK-0006`, macOS 27.0):
+
+- **The machine:** an M4 Max with 16 cores and 48 GiB, load about 3, and 331 GiB free. matormini has 12 cores and 64 GiB, at load 16.
+- **The accounts:**
+  - `riverar` (502) is the operator, an admin;
+  - **`rodbot` (503) exists, is not an admin, and runs one Claude session;**
+  - `zeobuild` (504) and `_pomar` (410) exist;
+  - **`zeodev` does not exist.**
+  - `security`, `itsupport` and `securityteam` are also admins, which suggests a laptop managed by Rasa's IT.
+- **The tools:** claude, gh, git, tmux and go are there; zeo and codex are not.
+- **GitHub:** `riverar`'s `gh` login (`rodriveracom`) fails.
+- **Keys:** `riverar`'s public key is `SHA256:aFhw…` (`r.rivera@rasa.com`). So the `aFhw…` key in `rodbot@matormini`'s logins is the operator's MacBook key, as he said.
+- **Other things:**
+  - Remote Login is on;
+  - no Pomar LaunchDaemon exists yet;
+  - `riverar` has no `~/code/*/*`;
+  - there are no external disks.
+
+**The MacBook's SSH host key is now pinned on matormini.** Its fingerprint is `SHA256:Vi2z06vR…88I`. `ssh-keyscan` returned the same fingerprint as the operator's readout (`mbp-hostkey-pinned.txt`), so it is in `rodbot`'s `known_hosts`. `rodbot@matormini` still can't log in there, as expected, since no matormini key is authorised.
+
+**§3.1, restated.** `zeodev` was never made. The choice for tomorrow is:
+- **(a) The MacBook's existing `rodbot`** (non-admin). The same L0 shape as matormini, but on a host where it isn't an admin. It already runs one Claude session; the operator is asked whose.
+- **(b) `zeodev`,** made once by hand, as R-38 §4 allows for that one account.
+
+**ZEO-RT proposes (a) for tomorrow,** as the smaller change, with the provisioner (SOW-52) splitting the seats later.
+
+**A new question for the elders and the operator:** the MacBook appears to be managed by an employer's IT (three IT admin accounts). Org code, records, and a GitHub sign-in on it may be a policy matter. R-37 presumably covers it, but ZEO-RT hasn't read R-37.
