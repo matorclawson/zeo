@@ -298,3 +298,27 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
 - **A-1** creates the account in System Settings, so its password is never typed into a shell. The operator then adds his key with `ssh-copy-id`.
 - **A-2** (`stepA-2-operator-account.sh.txt`) runs as the new account: home 700, and `.zshenv`, `.zprofile` and `.zshrc` pin the system PATH. The `.zprofile` line is there because `/etc/zprofile`'s `path_helper` re-adds Homebrew after `.zshenv`. It reads back that `rodbot` can't read or write any of it, that no PATH folder is `rodbot`-writable, and lists the FileVault users.
 - **A-3** (`rodbot` leaves `admin`) follows after A-2's readback. Posted in #729 comment 5842647145.
+
+## Update, 03:25Z: A-3 written; the drive plan posted (the operator picks the pause)
+
+- **A-3** (`stepA-3-rodbot-leaves-admin.sh.txt` and its undo) is written, not yet posted; it follows A-2's readback. It runs from the new admin account and does two things:
+  - it installs `/etc/sudoers.d/zeo-secure-path` (`Defaults secure_path="/usr/bin:/bin:/usr/sbin:/sbin"`, `visudo -cf` accepts it), which closes the PATH exposure for every `sudo` on the Mac;
+  - it removes `rodbot` from `admin`.
+
+  It reads back that `rodbot` keeps only the six `%staff` colima rules.
+- **The drive probe** (`probe-drives-20260926.txt`) shows two volumes ignoring ownership:
+  - `AIPEMedia1` (9.4M files, 594 GiB, HFS+, top `rodbot:staff 775`);
+  - `ZeoOrg20260920` (the CI worker VM, 50 files, 37 GiB).
+
+  **`ZeoOrg20260920`, `ZeoCI20260914` and `ZeoNativeCI20260915` are sparsebundles stored on `AIPEMedia1`, and all three are mounted.** So the plan detaches them before ownership changes, to avoid corrupting the VM disk. `ZeoWork` is its own disk and enforces ownership, but its top folder is 755.
+- **The plan** is posted (#729 comment 5842667303):
+  1. a root probe;
+  2. the pause, with DuckTyper's the operator's to arrange (R-9);
+  3. `enableOwnership` on `AIPEMedia1`;
+  4. `chown -R rodbot:staff` (estimated at 15–40 minutes; not measured);
+  5. re-attach the images, and enable ownership and fix owners on `ZeoOrg20260920`;
+  6. `chmod 750` on every external top folder;
+  7. resume;
+  8. readbacks 9, 13 and 14.
+
+  The operator picks the time.
