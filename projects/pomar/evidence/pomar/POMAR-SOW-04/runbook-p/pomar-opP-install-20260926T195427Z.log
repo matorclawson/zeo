@@ -1,0 +1,68 @@
+INFO  opP install 20260926T195427Z on macOS 27.0; uid=410(_pomar) gid=410(_pomar)
+INFO  --- 1. the group pomarctl (gid in 410-419), with rodbot its only member
+OK    made the group pomarctl, gid 411
+OK    rodbot added to pomarctl
+OK    pomarctl's only member is rodbot
+INFO  --- 2. the data root and the socket directory
+OK    /private/var/pomar/data is _pomar:_pomar 700
+OK    /private/var/pomar/run is _pomar:pomarctl 750
+OK    /private/var/pomar/home/tmp is _pomar:_pomar 700
+INFO  --- 3. build from a clean clone at 968e38314590ab6aeba08c640eeb1a45853071ae, install root-owned
+OK    clean checkout at 968e38314590ab6aeba08c640eeb1a45853071ae
+OK    the shim is a static linux/arm64 binary
+/private/var/tmp/pomar-p-20260926T195427Z/build/src/host/Package.swift: pomar-host-product: ld: warning: search path '/Library/Developer/CommandLineTools/Developer/Library/Frameworks' not found
+[3274 / 3276] pomar-host-product
+Build complete! (71.51 sec)
+/private/var/tmp/pomar-p-20260926T195427Z/build/src/host/.build/out/Products/Debug/pomar-host: replacing existing signature
+OK    pomar-host is signed with the Virtualization entitlement
+INFO  install record: pin=968e38314590ab6aeba08c640eeb1a45853071ae installed=20260926T195427Z sha256_pomar=ce7422b05796791ec912e9a612cee7474b746f7d97982872ca9776ee6f6e5fd0 sha256_pomar-host=4625980db49e4444b10a9a01f0b13cc5267d7091857c92dd72920b1adeeddace sha256_pomar-shim-linux-arm64=207b1f78d5ab42daac4745c602f1b2cae0488533bda08fd5395b1912364d6d61 cdhash_pomar=60ca59af8c23dea3f69fd04b34d081b7cfc25a5b cdhash_pomar-host=605eb5766c1511abea72067a2906f53481c5b93f 
+INFO  --- 4. as _pomar: the data root, the pinned kernel, the base (the base takes a few minutes)
+OK    venue init
+OK    the kernel matches its pin
+OK    the base is built: base sha256:4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724: built at /private/var/pomar/data/bases/4220c5d84f685eb34a728d389bab47674b46f433b5218ae9a75a5fbd5e0be724-e84c2b1a4e5326a9/rootfs.ext4
+INFO  --- 5. the LaunchDaemon org.zeroemployee.pomar.manager as _pomar
+OK    plist written and valid
+OK    daemon loaded
+OK    the control socket is up
+INFO  --- readbacks (the design's P-C tests; r22 section 6)
+OK    pomar runs as _pomar: pomar 0.0.0-dev
+OK    pomar-host runs as _pomar: pomar-host 0.0.0-dev containerization 0.45.0
+OK    pomar sha256 matches the install record (ce7422b05796791ec912e9a612cee7474b746f7d97982872ca9776ee6f6e5fd0)
+OK    pomar has no quarantine tag (read, not assumed)
+OK    pomar-host sha256 matches the install record (4625980db49e4444b10a9a01f0b13cc5267d7091857c92dd72920b1adeeddace)
+OK    pomar-host has no quarantine tag (read, not assumed)
+OK    pomar-shim-linux-arm64 sha256 matches the install record (207b1f78d5ab42daac4745c602f1b2cae0488533bda08fd5395b1912364d6d61)
+OK    pomar-shim-linux-arm64 has no quarantine tag (read, not assumed)
+OK    pomar CDHash matches the install record (60ca59af8c23dea3f69fd04b34d081b7cfc25a5b)
+OK    pomar-host CDHash matches the install record (605eb5766c1511abea72067a2906f53481c5b93f)
+OK    the manager runs as _pomar (pid 96686, the same pid 5 s apart)
+OK    the control socket answers rodbot
+OK    /private/var/pomar/run is _pomar:pomarctl 0750
+OK    /private/var/pomar/run/ctl.sock is _pomar:pomarctl 0660
+OK    /private/var/pomar/data is _pomar:_pomar 0700
+OK    the signing key is _pomar 0600
+OK    rodbot cannot read the data root
+OK    rodbot cannot read the signing key
+OK    rodbot cannot reach the owner's socket
+OK    the control socket refuses eviction
+OK    the manager's public key: id bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0
+OK    the key is the one recorded at install (bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0)
+INFO  --- a start through the control socket: zero-employee's gate (make verify), about 6 minutes
+OK    started p-gate-200353 as rodbot (the manager synced zero-employee as _pomar over its deploy key)
+INFO  p-gate-200353 ended: exited 0 
+OK    the gate passed (exited 0, no host condition)
+OK    the helper and the VM service ran as: _pomar 
+INFO  --- the signed result
+OK    fetched the result through the control socket
+OK    the result names the manager's key
+OK    the result verifies: result verify: ok (key bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0)
+OK    a hand-edited copy (exit_code 0 to 1) fails to verify
+OK    the control socket refuses a delete
+OK    the record is still there
+INFO  --- concurrency, re-measured as _pomar: 7 gates at once, twice (r12 section 2); about 15 minutes
+OK    run 1: the 8th start is refused: (class-concurrency): 8 attempts of class ci with this one, measured limit 7
+OK    run 1: all 7 gates exited 0
+OK    run 2: the 8th start is refused: (class-concurrency): 8 attempts of class ci with this one, measured limit 7
+OK    run 2: all 7 gates exited 0
+OK    concurrency 7 is clean twice as _pomar
+DONE  opP install finished (failed=0). Log: /Users/Shared/zeo-prep/pomar-opP-install-20260926T195427Z.log. Say 'P install done' in the chat, or 'stuck at P install'.

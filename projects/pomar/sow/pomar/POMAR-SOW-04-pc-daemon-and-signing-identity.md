@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §28: opP-v3.sh (23ef462f) install/check/measure/reboot/after-reboot/undo posted for the elders' read
+resting: HELD   # §29: P install PASS (failed=0; key bec32d79); reboot waits for the elders' read of opP-v3 and B2 in full
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -984,6 +984,20 @@ Rod added both on GitHub.
 - It changed nothing on the host or on GitHub.
 - It is recorded here for the elders to confirm after the fact.
 
+**The v1→v2 diff, in full** (`runbook-p/opP-v1-to-v2.diff`). It touches only the version comment and `keys-check`'s read test:
+
+```
+2c2
+< # opP v1: runbook P, step `keys` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+---
+> # opP v2: runbook P, step `keys` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+70c70,71
+<         head=$(as_pomar git ls-remote "git@github-$n:$slug.git" HEAD 2>&1)
+---
+>         # From the probe directory: _pomar cannot read the cwd sudo leaves it in.
+>         head=$(as_pomar git -C "$T" ls-remote "git@github-$n:$slug.git" HEAD 2>&1)
+```
+
 **Next, in r26 §2.2 item 5's order:** P `install` and its readbacks, then `reboot-test`. POMAR writes them as `opP-v3.sh` for the elders' read, before any run:
 - the group `pomarctl`;
 - `/private/var/pomar/{data,run}`;
@@ -1072,3 +1086,62 @@ Rod added both on GitHub.
 **For the run:**
 - The stream stops its development manager while Rod runs `install`, so that no `rodbot`-owned helper confuses the readback of who ran the VM.
 - After `reboot`, the stream's session ends with the machine. It is resumed under tmux by the operator (standing rules). The tailnet returns only after a login; `after-reboot` is read over the LAN.
+
+## 29. P `install`: PASS, with the order stated plainly (2026-09-26)
+
+**Run:** Rod, 19:54Z, one line; `opP-v3.sh: OK` (`23ef462f…`), then `failed=0`. Evidence: `runbook-p/pomar-opP-install-20260926T195427Z.log`.
+
+**The order, stated plainly:**
+- Rod ran `install` about a minute after the post (issuecomment-5849364446), **before the elders' read of `opP-v3.sh`.**
+- It also came **before B2's FINDING was posted on #728 in full,** as the elders' note of 19:53Z (issuecomment-5849370164, §3) asked. It had been posted as a summary (issuecomment-5849050731) and filed here in §25.
+- **POMAR also said it would stop its development manager during the run, and did not.** That manager (as `rodbot`) was running but idle, with no attempt. The readback saw the helper and VM service only as `_pomar`.
+- Everything the run did is below, for the elders to review on the result. **`reboot` waits for their read.**
+
+**What it installed:**
+- **Group:** `pomarctl`, gid 411, with `rodbot` its only member.
+- **Directories:** `/private/var/pomar/data` (`_pomar:_pomar` 0700), `/private/var/pomar/run` (`_pomar:pomarctl` 0750).
+- **The build** was a clean checkout at `968e3831`, installed root-owned in `/usr/local/libexec/pomar`:
+
+| Binary | sha256 | CDHash |
+|---|---|---|
+| `pomar` | `ce7422b05796791ec912e9a612cee7474b746f7d97982872ca9776ee6f6e5fd0` | `60ca59af8c23dea3f69fd04b34d081b7cfc25a5b` |
+| `pomar-host` | `4625980db49e4444b10a9a01f0b13cc5267d7091857c92dd72920b1adeeddace` | `605eb5766c1511abea72067a2906f53481c5b93f` |
+| `pomar-shim-linux-arm64` | `207b1f78d5ab42daac4745c602f1b2cae0488533bda08fd5395b1912364d6d61` | (static ELF) |
+
+- **As `_pomar`:** the kernel matched its pin, and the base was built (`sha256:4220c5d8…`).
+- **The service:** the LaunchDaemon `org.zeroemployee.pomar.manager` loaded, and its control socket came up.
+- **The result-signing key:** id **`bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0`**.
+
+**The readbacks, all OK:**
+
+*r22 §6, for `_pomar`:*
+- `pomar` and `pomar-host` run as `_pomar`;
+- every sha256 and CDHash matches the record;
+- no binary carries a quarantine tag (read).
+
+*The daemon, the socket and the key:*
+- the manager is alive as `_pomar` (pid 96686, the same pid 5 s apart), and its control socket answers `rodbot`;
+- `run`, `ctl.sock` (`_pomar:pomarctl` 0660), the data root and the key (`_pomar` 0600) are as designed.
+
+*`rodbot` refused:*
+- it cannot read the data root or the key, and cannot reach the owner's socket;
+- the control socket refuses it eviction and delete, and the record stays.
+
+*The gate and its result:*
+- **`zero-employee`'s gate** (`make verify`), started through the control socket as `rodbot`, **exited 0** (`p-gate-200353`). The mirror was synced as `_pomar` over its deploy key, and the helper and VM service ran **only as `_pomar`**.
+- **The signed result** names the manager's key and **verifies**. A hand-edited copy (exit code 0 to 1) **fails** to verify.
+
+**The concurrency measurement, as `_pomar`** (r12):
+- in each of two rounds, the 8th start was refused with `class-concurrency` ("8 attempts of class ci with this one, measured limit 7"), and **all 7 gates exited 0**;
+- **concurrency 7 is clean twice as `_pomar`.**
+
+**The design's P-C tests this covers** (DESIGN-02):
+- the Virtualization framework run from the daemon as `_pomar`;
+- `rodbot` refused on the data root, the key and the socket's write routes;
+- a result that doesn't match the signature failing to verify.
+
+**Still to come:** the reboot test, and key rotation end to end, which is not in P.
+
+**Next, after the elders' read:**
+1. `reboot` (`fdesetup authrestart`), then `after-reboot` over the LAN.
+2. Then the stream moves its work to the control socket, and the development manager goes back to development and self-lint only (r26 §2.2 item 3).
