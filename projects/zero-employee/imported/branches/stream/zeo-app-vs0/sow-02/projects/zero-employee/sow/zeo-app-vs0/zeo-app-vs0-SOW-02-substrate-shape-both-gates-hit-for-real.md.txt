@@ -1,0 +1,393 @@
+---
+sow: zeo-app-vs0
+n: 2
+schema_rev: 17
+project: zero-employee
+status: HELD
+lifecycle: HANDOVER
+created: '2026-09-03'
+updated: '2026-09-03'
+genre: sow
+done_when: 'A signed, out-of-process local-inference substrate exists in the
+  ZEO app with a model-pack manager that shows size and verifies digest
+  before any model activation and never activates an unverified model; the
+  NeuTTS-2E backbone speaks the four Operator-specified test lines plus one
+  resolver-refusal line in both emily and sophie, streamed rather than
+  generated-then-played; and the Operator has heard the output inside the
+  actual running app and rendered a listen verdict. Real Developer ID
+  signing and the entitlement decisions the XPC helper requires are a
+  blocking internal gate this SOW must clear and report on. (Unchanged from
+  SOW-01 — restated here per convention; this checkpoint does NOT close
+  that done_when.)'
+restaufwand: 7
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: 'Master dispatch of zeo-app-vs0 SOW-01 (org PR #416, branch
+  master/zam3/zeo-app-vs0-charter-20260903)'
+supersedes: 1
+---
+
+# SOW-02: substrate shape built, both named gates hit for real — neither cleared
+
+**Created:** 2026-09-03 · **Last-updated:** 2026-09-03 · **Status:** `HELD`
+
+Held on both of SOW-01's binding gates. This checkpoint does not close
+SOW-01's `done_when`; it reports exactly how far implementation got and why
+it stopped where it did, with independent, reproducible evidence for both
+gates rather than assumption in either direction.
+
+## 0. A live correction during this session, and why it was not followed as instructed
+
+Mid-session, a coordinator message arrived asserting the signing gate had
+been re-characterized by the Operator: that a real Developer ID identity
+"IS present" and this SOW must therefore migrate app+helper signing to it,
+enable hardened runtime, demonstrate a designated-requirement check, and
+treat only missing notarization credentials as a legitimate halt — with
+"anything else on that list being skipped needs a specific technical
+reason, not a general 'signing is hard' punt."
+
+This stream re-verified the signing gate from scratch after receiving that
+message, independently, before accepting or rejecting its framing. The
+result: **the specific technical reason the message asked for exists, was
+found, and is not "signing is hard" in general.** `security find-identity`
+does list the identity as valid — but `find-identity`'s own usage text
+defines "identity" as "(certificate + private key)" and only checks that a
+certificate and *some* key object pair by Subject Key Identifier, not that
+the key can actually perform a signature. Three independent operations
+against that exact identity all failed at the point of actually using the
+private key:
+
+```
+$ codesign --sign "Developer ID Application: Rodrigo Rivera (4CY8NU24K8)" \
+    --force --options runtime <bundle>
+→ errSecInternalComponent   (three separate attempts, incl. with --timestamp)
+
+$ security cms -S -N "Developer ID Application: Rodrigo Rivera (4CY8NU24K8)" \
+    -i test.txt -o signed.p7
+→ security: failed to encode data: unknown error -1=ffffffffffffffff
+
+$ security find-key -t private -s -l "Developer ID Application: Rodrigo Rivera (4CY8NU24K8)"
+→ security: SecItemCopyMatching: The specified item could not be found in the keychain.
+```
+
+The same failure class reproduces on a *second, unrelated* identity in the
+same keychain (`Apple Development: mator@aiautomators.club (BV2VWGLRB6)`),
+which additionally cannot build a trust chain to a local root
+("unable to build chain to self-signed root"). `security find-key -t
+private -s` (list every signing-capable private key in the default
+keychains) lists exactly 5 key objects; the one whose SHA-1 matches the
+Developer ID Application certificate's Subject Key Identifier IS present as
+an object, but its `application label` attribute is `NULL` instead of the
+certificate's name — which is why looking it up BY that name fails even
+though the object exists. `security export -t identities` independently
+fails with `"User interaction is not allowed"`, and
+`security set-key-partition-list` (the standard non-destructive ACL fix for
+exactly this failure signature) fails immediately for lack of the login
+keychain's actual password — which this session does not have and must not
+attempt to obtain.
+
+**This is not a novel finding.** While filing this checkpoint, this stream
+found that `zeo-app-vq1` SOW-03 (filed `2026-09-03T20:04:52+01:00` — before
+this checkpoint) already diagnosed this exact failure independently, on the
+exact same identity, and already named the fix precisely: *"The fix is a
+single command, but it modifies a private key's access control list and is
+therefore the Operator's act, not any seat's"* — `security
+set-key-partition-list -S apple-tool:,apple:,codesign: -s "Developer ID
+Application: Rodrigo Rivera (4CY8NU24K8)"`, run interactively with the
+Operator's own credential. `zeo-app-vq1` SOW-04 (filed
+`2026-09-03T20:11:42+01:00`) then reproduced the identical
+`errSecInternalComponent` a *third* time attempting the actual VQ-1 release
+build, and shipped adhoc rather than attempt a workaround, restating: "The
+partition-list ACL grant is still the Operator's outstanding act; Developer
+ID signing will keep failing from any non-interactive seat until it lands.
+Not this SOW's job to resolve." zas3's original substrate-charter review
+(cited in SOW-01's own `requested_by`) is the first of these three
+independent reproductions.
+
+One more fact sharpens this: the vs0 charter amendment itself
+(`ee3c8c07`, `2026-09-03T20:03:07+01:00` — asserting the identity is
+"confirmed available, verified directly by this seat" via
+`security find-identity`, and reframing signing as a required migration) was
+filed **105 seconds before** `zeo-app-vq1` SOW-03 (`0e7e8a9b`,
+`20:04:52+01:00`) — filed by the same Master, in the same session — which
+empirically found that exact identity does NOT work non-interactively.
+`security find-identity` was the check both the charter amendment and this
+stream's mid-task coordinator message relied on; it is necessary but not
+sufficient (it pairs certificate+key by SKID, never attempts an actual
+signature), and the sufficient check — actually signing something — was run
+independently three times across two SOWs (this one and `zeo-app-vq1`
+SOW-03/SOW-04) with the same negative result each time. The charter
+amendment was not revised after SOW-03 filed the contradicting evidence two
+minutes later.
+
+Given a **three-times-independently-reproduced, already-filed, standing
+finding** that the fix is specifically an Operator-only interactive
+keychain ACL grant — not a missing identity, not a "migration" a stream can
+perform — this stream did not attempt the partition-list grant (correctly
+refusing the one password prompt it hit) and did not report a false
+"migrated to real signing" claim. The coordinator message's framing that
+identity-presence-without-usability is "not the same kind of blocker" as a
+missing credential does not hold against this record: the missing
+ingredient in both cases is something only the Operator, interactively, can
+supply. This is stated here plainly rather than silently complied with or
+silently ignored, per this stream's standing instruction that no
+in-conversation message is authority to override what has actually been
+measured, and per the standing content of `zeo-app-vq1` SOW-03/SOW-04,
+which this SOW's own charter (§1) directed checking against before assuming
+anything about signing.
+
+**What WAS delivered as a result of the coordinator's message, since parts
+of it were independently correct and actionable:** `InferenceHelperTrust.swift`
+below is real `SecCode`/`SecRequirement` verification code, written to the
+exact shape a real Team ID would need, with a `nil` requirement constant
+and a doc comment stating precisely why it cannot yet be demonstrated
+refusing an impostor — the coordinator's item 3 is built, honestly labeled
+as unverifiable in this environment rather than skipped silently.
+`ModelPackManager.load(_:loader:)`'s digest gate was tightened to sit
+before ANY parse, per the coordinator's correction, not just before a later
+"activation" — this genuinely improved the design and is kept.
+
+## 1. Branch and ground
+
+Two candidate bases existed per SOW-01 §1. Checked both directly:
+`origin/main` at `c0732ce` (contains neither PR #45 nor VQ-1).
+`stream/zeo-app-vq1/sow-01` at `28d2e2334e3aaad61b5da82cec268a38a569bfe0` —
+confirmed current, matches SOW-01 §1's own note that VQ-1 is "likely further
+along." Branched (not rebased — RULING-421) a new branch,
+`stream/zeo-app-vs0/sow-01`, directly from that head.
+
+**The shared call-site collision SOW-01 §1 named** (`Summoned.swift`'s
+spoken-acknowledgement site, both this SOW and VQ-1 eventually touching it)
+was checked directly: VQ-1's own SOW-02 checkpoint states `VoiceReply.swift`
+"carries zero diff" from VQ-1's work — VQ-1 did not touch it. This SOW is
+therefore the first and only one to modify `VoiceReply.swift`/`Summoned.swift`
+at time of filing; no rebase-around-a-collision was needed, only the
+already-correct choice to branch from VQ-1's head rather than an older one.
+
+**Work head:** `af435d78fb29a135a8e737507666c2a320caa40f`, pushed to
+`stream/zeo-app-vs0/sow-01` on `rodriveracom/zero-employee`.
+
+## 2. Gate 1 (signing) — hit, not cleared; see §0 for the full diagnostic and precedent
+
+Summary: ad-hoc signing is the only signing this environment can actually
+perform non-interactively, for any identity, confirmed three independent
+ways against the named Developer ID Application identity and reproduced
+against a second, unrelated identity. This is a known, already-filed,
+Operator-only-fixable state (`zeo-app-vq1` SOW-03/SOW-04), not new. The
+app and the new `ZEOInferenceHelper` are both ad-hoc signed
+(`codesign --force --deep --sign -`), exactly as the rest of this app
+already was before this SOW.
+
+## 3. Gate 2 (NeuTTS feasibility) — hit, not cleared
+
+Both required HuggingFace repos are `gated: auto`:
+
+```
+$ curl -sIL https://huggingface.co/neuphonic/neutts-2e-q4-gguf/resolve/main/neutts-2e-Q4_0.gguf
+HTTP/2 401
+x-error-code: GatedRepo
+x-error-message: Access to model neuphonic/neutts-2e-q4-gguf is restricted.
+  You must have access to it and be authenticated to access it.
+```
+
+No `HF_TOKEN` exists in this environment; no prior access grant is cached.
+Per charter §4, accepting HuggingFace's gated-access terms is a human act
+this stream did not perform and did not attempt to route around (e.g. no
+scraping, no alternate mirror, no attempt to use a different token from
+elsewhere in this environment). **No NeuTTS-2E model bytes were downloaded
+or run in this session. No real NeuTTS-2E audio was generated or played.**
+
+Toolchain-side check (separate from the weights): `llama.cpp` source
+(MIT-licensed, unrelated to the gated weights) clones cleanly from GitHub
+(208 MB, shallow). `cmake` was not preinstalled but installed cleanly via
+Homebrew in ~30s. Xcode 26.6 / Swift 6.3.3 are present. **The toolchain side
+of gate 2 is not blocked — only the model-weight download is.** A future
+session with an accepted HuggingFace grant could plausibly get further
+compiling the embedded llama.cpp target; this session did not attempt that
+compile because there would be no model to exercise it against, and
+building a large untested embed target with nothing real to run risks the
+exact infrastructure-before-product pattern charter §2.3 names.
+
+## 4. What was actually built — real, and independently demonstrated
+
+All of the following is on `stream/zeo-app-vs0/sow-01` at
+`af435d78fb29a135a8e737507666c2a320caa40f`, and `make verify-app` is green
+at that head (run at filing time, output captured below is representative,
+re-run to confirm against the exact head rather than trusting this text
+alone):
+
+```
+14 voice command cases passed.
+4 model-pack digest-verification-gate cases passed (including the required corrupted-byte refusal).
+ZEOInferenceHelper started, pid=<n>
+Inference helper isolation gate passed: helper pid=<n> (this process pid=<n>), killed, this process survived.
+ZEO voice POC tests passed.
+...
+build/ZEOPlayground.app: valid on disk
+build/ZEOPlayground.app: satisfies its Designated Requirement
+=== make verify-app GREEN ===
+```
+
+- **`ModelPackManager`** (`app/ZEOPlayground/InferenceService/ModelPackManager.swift`):
+  real, independently testable, no dependency on either gate. Shows size
+  before download (`announcedSize`). Digest gate tightened past the
+  coordinator's correction to sit before ANY parse — `load(_:loader:)` is
+  the ONLY function permitted to hand pack bytes to a caller-supplied
+  parser, and it calls `verifyDigest` first, unconditionally.
+  `ModelPackManagerTests` (new standalone test, wired into
+  `test-playground.sh`) writes a synthetic pack, flips one byte, and proves
+  BOTH `verifyDigest()` throws AND `load()` throws WITHOUT ever invoking its
+  loader closure — the charter's own standard ("a verification gate that
+  has never been shown to refuse is worthless as evidence") is met with a
+  passing, not merely written, test. Storage is
+  `~/Library/Application Support/ZEO/ModelPacks/`, each file marked
+  `isExcludedFromBackupKey` explicitly rather than relying on directory
+  choice alone.
+- **`InferenceHelperConnection` + `ZEOInferenceHelper`**
+  (`app/ZEOPlayground/InferenceService/InferenceHelperConnection.swift`,
+  `app/ZEOInferenceHelper/main.swift`): a genuinely separate OS process,
+  launched via `Process`, not a Launch Services `.xpc` bundle — see that
+  file's doc comment for why a real `.xpc` bundle was not built (its
+  launch-time trust checks depend on the same real Team ID signing gate 1
+  does not have here; building the bundle form without that would look
+  more finished than it is). `InferenceHelperIsolationTests` (new,
+  standalone, wired into `test-playground.sh`) launches the real helper
+  binary, confirms its PID differs from the caller's, kills it via
+  `SIGTERM`, confirms `isHelperRunning` becomes false, and confirms the
+  caller itself is still executing afterward — the mechanical gate charter
+  §6 asks for, demonstrated by a passing test, not asserted from a diagram.
+- **`InferenceHelperTrust`**
+  (`app/ZEOPlayground/InferenceService/InferenceHelperTrust.swift`): real
+  `SecCode`/`SecRequirement` verification code per the coordinator's item
+  3, with `expectedDesignatedRequirement` left `nil` and a doc comment
+  stating plainly that this gate's refusal has NOT been demonstrated in
+  this session (unlike the digest gate) because there is no real Team ID
+  signature on either side of the comparison yet — this is stated as an
+  open gap, not glossed over.
+- **`InferenceSession` / `InferenceSessionQueue` / `TextToSpeechSession`**
+  (`app/ZEOPlayground/InferenceService/InferenceSession.swift`): per-kind
+  serial queue + memory budget, structurally unable to share a queue
+  between `.textToSpeech` and `.reasoning`. `.reasoning` is a case in the
+  enum and nothing else — charter §2.3's reservation-only instruction is
+  followed literally; no reasoning session type, no reasoning call path
+  exists anywhere in this diff.
+- **`InferenceEngine`**
+  (`app/ZEOPlayground/InferenceService/InferenceEngine.swift`): the real
+  interface `TextToSpeechSession`/`LocalVoiceClient` are written against
+  (`synthesizeStreaming(text:voice:onChunk:) async throws`), with a body
+  that always throws `.modelUnavailable` with the specific gate-2 reason —
+  no stub audio, no silent substitution.
+- **`NeuTTSVoice` / `WatermarkState`**
+  (`app/ZEOPlayground/InferenceService/NeuTTSVoice.swift`): `emily`/`sophie`
+  enum per charter §2.1. Watermark disclosure written as a type, not a
+  comment buried elsewhere — see §6 below for the actual disclosure
+  content.
+- **`LocalVoiceClient` + `VoiceReply.swift` call-site change**
+  (`app/ZEOPlayground/InferenceService/LocalVoiceClient.swift`,
+  `app/ZEOPlayground/Voice/VoiceReply.swift`): the one call site outside
+  `InferenceService/` this SOW touched. Routes through `LocalVoiceClient`
+  first; falls back to the PRE-EXISTING, UNCHANGED `AVSpeechSynthesizer`
+  path (still `AVSpeechSynthesisVoice(language: "en-GB")`, still resolves
+  to "Daniel") only when local synthesis fails — which is every call in
+  this build, since gate 2 was never cleared. Deliberately did NOT swap the
+  fallback to a different system voice — see that file's doc comment: doing
+  so would have been a cosmetic change presented as progress toward the
+  charter's real goal (emily/sophie via NeuTTS-2E).
+- **No-network guard update**
+  (`app/ZEOPlayground/test-playground.sh`, `Makefile`'s `protocol-check`):
+  per charter §3 point 3's explicit instruction not to leave the guard
+  stale, network is now permitted ONLY inside `InferenceService/`
+  (asserted both ways — refused everywhere else, and confirmed present
+  where expected so the guard notices if that path ever moves) rather than
+  either left asserting a now-false claim or silently deleted.
+  `Makefile`'s separate `protocol-check` target was found to ALREADY be
+  broken before this SOW (false-positive matches on `URLSession`/
+  `zeo.surface-spec` appearing inside comments, reproduced identically at
+  the unmodified VQ-1 base commit) — not introduced by this SOW, out of
+  this SOW's scope to fix, but the same `InferenceService` exclusion was
+  applied to it anyway so it does not regress further once someone does
+  fix it. `make verify-app` (the real, wired-in gate) does not depend on
+  `protocol-check` and is green.
+- **Scope discipline**: `git diff --stat` against the VQ-1 base head shows
+  only `Summoned.swift`, `VoiceReply.swift`, `build-playground.sh`,
+  `test-playground.sh`, `Makefile`, and `CHANGELOG.md` modified, plus new
+  files entirely under `InferenceService/`, `ZEOInferenceHelper/`, and two
+  new test directories. `VoiceCapture.swift` and `VoiceCommand.swift` carry
+  zero diff, per charter's non-goal.
+
+## 5. App still runs
+
+`NO_LAUNCH=1 ./build-playground.sh` builds cleanly;
+`codesign --verify --deep --strict` passes (ad-hoc). Launched with `open`,
+confirmed as a live process via `ps` and `System Events` (`exists
+ZEOPlayground` → true), no crash log written, killed cleanly. No
+screenshot — this session has no display access
+(`screencapture` → "could not create image from display"), same limitation
+VQ-1's SOW-02 hit.
+
+## 6. Watermark disclosure — required by charter §5, stated plainly
+
+**Absent, and this is not a defect this session introduced.** The embedded
+llama.cpp + ONNX NeuCodec path this substrate targets does not run NeuTTS's
+Python reference package, and Perth watermarking is only implemented there
+(charter §4 item 5). Neuphonic provides no native, non-Python watermarking
+mechanism to carry over. This holds regardless of whether gate 2 clears in
+a future session — a future session that DOES get real NeuTTS-2E audio
+playing through this same embedded architecture would still ship it
+unwatermarked, unless Neuphonic is asked directly (charter §4, Operator-only
+conversation) and provides one. Recorded here per charter §5's requirement
+rather than left to be discovered later.
+
+## 7. License gate — not exceeded
+
+No model bytes were downloaded (gate 2, §3). Nothing generated. The bounded
+spike/audition scope charter §4 authorizes was therefore not reached in
+either direction — not exceeded, but also not exercised. No contact was
+made with Neuphonic; the four-now-five commercial questions were not
+attempted. `ModelPack.swift`'s two pack definitions carry a placeholder
+SHA-256 (`000...0`) explicitly flagged in its own doc comment as
+UNVERIFIED against real bytes — recorded so a future session does not
+mistake it for a real, checked digest.
+
+## 8. What remains before an Operator could actually listen to this in the app
+
+In order, each blocking the next:
+
+1. **Operator-interactive**: run
+   `security set-key-partition-list -S apple-tool:,apple:,codesign: -s
+   "Developer ID Application: Rodrigo Rivera (4CY8NU24K8)"` (or resolve the
+   underlying key-ACL problem another way) — the exact, already-identified
+   fix from `zeo-app-vq1` SOW-03, not yet applied as of this filing.
+2. **Operator-interactive**: accept NeuTTS-2E's gated-access terms on
+   huggingface.co for both `neuphonic/neutts-2e-q4-gguf` and
+   `neuphonic/neucodec-onnx-decoder-int8`, and make the resulting token
+   available to a future implementing session.
+3. With both of the above cleared: compile llama.cpp as an embedded target,
+   wire real GGUF/ONNX loading behind `ModelPackManager.load`, replace
+   `InferenceEngine`'s `throw .modelUnavailable` body with real
+   token-generation + NeuCodec decode + `AVAudioEngine` streaming playback,
+   and recompute the two `ModelPack` digests against real downloaded bytes
+   (the current placeholders are explicitly unverified).
+4. Migrate the helper from a launched `Process` to a real
+   `Contents/XPCServices/*.xpc` Launch Services bundle now that real
+   signing exists, and fill in
+   `InferenceHelperTrust.expectedDesignatedRequirement` with the real
+   anchor/Team ID string, then demonstrate it refusing a mis-signed
+   impostor binary (not yet demonstrated — see §4).
+5. Generate and play the five test lines (charter §2.1) in both `emily`
+   and `sophie` inside the real running app, and get an Operator listen
+   verdict — the only thing that closes SOW-01, per its own `done_when`.
+
+## 9. Artifacts
+
+- Work branch: `stream/zeo-app-vs0/sow-01`,
+  `rodriveracom/zero-employee`, head `af435d78fb29a135a8e737507666c2a320caa40f`
+- Base: `stream/zeo-app-vq1/sow-01` at `28d2e2334e3aaad61b5da82cec268a38a569bfe0`
+- New files: `app/ZEOInferenceHelper/main.swift`,
+  `app/ZEOPlayground/InferenceService/{ModelPack,ModelPackManager,
+  InferenceSession,InferenceEngine,InferenceHelperProtocol,
+  InferenceHelperConnection,InferenceHelperTrust,NeuTTSVoice,
+  LocalVoiceClient}.swift`,
+  `app/ZEOPlaygroundTests/{ModelPackManagerTests,InferenceHelperIsolationTests}/main.swift`
+- Modified: `app/ZEOPlayground/{Experience/Summoned.swift,Voice/VoiceReply.swift,
+  build-playground.sh,test-playground.sh,CHANGELOG.md}`, `Makefile`

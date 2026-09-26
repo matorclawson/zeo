@@ -1,0 +1,170 @@
+---
+sow: sa-wave-a-ch07
+project: sovereign-agent
+rev: a
+n: 1
+schema_rev: 17
+incarnation: cb4034a5
+created: 2026-09-04
+updated: 2026-09-04
+supersedes:
+requested_by: "Spawn brief to stream sa-wave-a-ch07: improve book/ch07_the_organization_wakes_itself (score 83/90, depth 83.55, last in Wave A order per sap1's Wave A directive, zeroemployeeorg/org projects/sovereign-agent/briefs/BOOK-SCORE-OPTIMIZATION-DIRECTIVE-2026-09-03.md), depth/practice focus balanced against the figure-count tradeoff ch02's packet learned the hard way, grounded claims verified word-for-word against production source, a falsifiable mutation exercise, run this repo's verification gates clean, open a PR without merging"
+status: HANDOVER
+lifecycle: HANDOVER
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
+work_repo: profrodai/sovereign-agent
+work_worktree: /Users/rodbot/code/zeroemployeeorg/sovereign-agent
+branch: stream/sa-wave-a-ch07-2026-09-04
+last_host: rodbot-desktop
+last_head_sow_repo: n/a — no org-repo commits made by this stream beyond its own SOW files
+last_head_work_repo: d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd
+issue_first: false
+standdown_cause: DOD-MET
+standdown_ground: "Task was improve-and-open-PR-only, not merge (RULING-372: workers don't merge to main). PR #77 opened against profrodai/sovereign-agent main from a branch built off current main (38dc646c), MERGEABLE, make verify clean three times independently (twice manually in an isolated detached git worktree at the exact committed SHA, once more by the pre-push hook's own separate re-run at push time). Nothing further for this stream to do until a reviewing seat (Sparring sas5 or Master sam3) acts on PR #77."
+next_three_acts: ["Sparring (sovereign-agent) sas5 reviews PR #77 at its exact head d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd against production bytes per the pre-stated Wave A bar, same discipline as PR #75/#76's reviews", "Master (sovereign-agent) sam3 independently re-verifies this stream's make-verify, word-count, and diagram-parse claims before any merge decision, and is flagged to the live checkout collision with the concurrent sa-wave-a-ch10 stream sharing /Users/rodbot/code/zeroemployeeorg/sovereign-agent (see s3 below) before either PR merges", "Wave A is now fully packeted (ch02 PR #75, ch08 PR #76, ch10 in flight concurrently, ch07 this PR #77) — Wave B (ch00, ch01, ch03, ch04, ch05, ch06, ch09, ch11, ch12) is Master's next sequencing decision per the directive"]
+ledger:
+  - claim: baseline-verified-live-against-profrod-site-not-trusted-from-spawn-paraphrase
+    state: FINDING
+    commit: n/a — recon only
+    check: "Spawn brief claimed ch07 depth=83.55, score=83, words=3196, figures=1/recommendedFigures=2, and directed independent re-confirmation before relying on it. Fetched profrodai/profrod-site fresh (git fetch origin main) and read quality/books/sovereign-agent/latest.json via `git show origin/main:<path>` (never the local working tree, per ch08's own precedent of that checkout sometimes diverging — checked here too: `git merge-base --is-ancestor HEAD origin/main` returned true this time, unlike ch08's session, but still read via origin/main throughout rather than trusting that finding to stay true). Exact match: sourceSha f37581a343bcb1eb913b65fd9782869aa375d263, ch07 depth 83.55454545454545, score 83, words 3196, figures 1, recommendedFigures 2, practice 75 (lowest dimension), nextActions explicitly citing 'Deepen the chapter from 3196 toward 4000+ substantive words' and 'Add 1 explanatory figure(s)'."
+    gate: "git fetch origin main; git show origin/main:quality/books/sovereign-agent/latest.json, parsed and grepped for the ch07-the-organization-wakes-itself entry"
+  - claim: chapter-already-had-a-full-worked-mechanism-new-depth-material-had-to-extend-not-duplicate-it
+    state: FINDING
+    commit: n/a — recon only
+    check: "Read book/ch07_the_organization_wakes_itself/README.md end to end (496 lines) before drafting anything. It already contained a complete worked-mechanism progression (naive tick double-orders -> atomic UNIQUE-claim tick -> fault-rollback -> world-moved revalidation), a runnable exercise with expected observations, 8 recall questions, vocabulary, summary, and navigation continuity — none of that was thin or missing, unlike a chapter needing those added from scratch. The real depth gap was narrower: the toy `wake_gate` in the chapter's own walkthrough only ever checked stock level, never the second real check the production `store_wake_gate` performs (outcome-ownership disambiguation) — a genuine, previously untraced mechanism, not a structural gap in the chapter's pedagogy."
+    gate: "full read of book/ch07_the_organization_wakes_itself/README.md, INSTRUCTOR.md, solution.py, src/sovereign_agent/pulse.py, src/reference_organizations/store/pulse_gate.py, and the create_pulse_work method in src/sovereign_agent/organization.py before drafting"
+  - claim: new-worked-mechanism-traced-against-real-tests-not-invented
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd"
+    check: "The new subsection ('The real gate refuses a question your toy never had to ask') quotes store_wake_gate's disambiguation block verbatim from src/reference_organizations/store/pulse_gate.py (grep-diffed against the source before finalizing) and cites two real, pre-existing tests that had no chapter-level walkthrough before this change: tests/test_pulse.py::test_no_active_outcome_matching_the_subject_creates_no_work and ::test_more_than_one_matching_active_outcome_creates_no_work. Both read in full (lines 601-622) to confirm the chapter's prose describes their actual assertions (report.created == ()) precisely, not a paraphrase."
+    gate: "grep -n matching src/reference_organizations/store/pulse_gate.py; sed -n 601,622p tests/test_pulse.py; direct side-by-side comparison against the drafted prose before commit"
+  - claim: mutation-behavior-verified-by-standalone-execution-before-embedding-in-chapter
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd"
+    check: "Dry-ran both halves standalone via `uv run python` before writing either into the chapter. Real store_wake_gate against a fixture with two ACTIVE outcomes naming the same SKU: report.created == () and the signal retains zero pulse_wake_decisions rows — captured stdout `created: ()` / `signal still has no decision: True`, matching the chapter's claimed output byte-for-byte. A hand-built mutated copy of the gate (only the `if len(matching) != 1: return None` guard deleted, every other line copied verbatim) against the identical fixture: fires and creates real work — captured stdout showed report.created as a one-item tuple with a real PulseItem(status='created', ...), confirming the chapter's claim that the mutation 'fires exactly where the real one must refuse' is true, not merely plausible-sounding."
+    gate: "uv run python against two throwaway scripts (real gate, then a mutated copy with only the disambiguation guard removed), run from the sovereign-agent checkout, output compared line-for-line against the chapter's own claimed text blocks before commit"
+  - claim: both-mermaid-diagrams-parse-clean-against-the-real-rendering-package
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd"
+    check: "Wrote a throwaway jsdom+mermaid.parse() script mirroring profrod-site's own scripts/check-book-diagrams.mjs method exactly, ran it from inside the profrod-site checkout (for correct node_modules resolution) against both diagrams (1 pre-existing flowchart LR, 1 new flowchart TD) extracted from the final chapter file, then removed the scratch script with a plain `rm` (not `-rf`) immediately after use — confirmed via `git status --short` returning empty in profrod-site afterward, no tracked or untracked file left behind."
+    gate: "node .scratch-mermaid-check.mjs <path> -- 'OK diagram[0]' / 'OK diagram[1]', 2 diagram(s) checked, 0 failure(s); git status --short empty in profrod-site after"
+  - claim: word-count-and-figure-ratio-checked-against-real-formula-after-every-round-not-guessed-once
+    state: FINDING
+    commit: n/a — measurement only
+    check: "Chapter word count (regex \\b[\\w']+\\b over full file, matching parse.mjs's wordCount()) went 3196 -> 3982, staying under the 4200 threshold that would raise recommendedFigures from 2 to 3 under the real max(2, ceil(words/2000)) formula — computed explicitly before adding the new figure, following ch02's packet's own lesson that words without proportional figures COSTS figureCoverage points. Figures went 1 -> 2, exactly matching the resulting recommendedFigures=2 at 3982 words rather than either falling short or overshooting into needing a third figure."
+    gate: "python3 word-count script replicating parse.mjs's exact regex, run after the draft was finalized; recommendedFigures formula applied by hand against both the pre- and post-edit word counts"
+  - claim: prose-excerpt-fenced-as-python-failed-the-strict-snippet-verifier-found-and-fixed
+    state: SELF-CORRECTION
+    commit: "profrodai/sovereign-agent@d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd"
+    check: "First draft fenced an illustrative quote of pulse_gate.py's disambiguation block (referencing `org`/`sku` from the surrounding real function, not standalone-runnable) as ```python```. `uv run python scripts/verify_book_snippets.py` caught it for real: 'python block at line 318 raised SyntaxError: return outside function'. Fixed by re-fencing as ```text``` since it is a verbatim quote to read, not a snippet meant to execute on its own — every OTHER python block in the chapter (7 total after this change) is genuinely runnable and was left untouched. Re-ran the verifier after the fix: ch07 reports 7 python block(s), 6 text-pair(s) checked -- ok."
+    gate: "uv run python scripts/verify_book_snippets.py -- first run FAIL naming the exact line and error, second run after the fence fix -- ok, full-repo run reporting 'all matched'"
+  - claim: coverage-manifest-entry-and-hardcoded-snippet-canary-updated-and-passing
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd"
+    check: "Added one new coverage_manifest.json concept entry (gate-refuses-ambiguous-outcome-ownership, citing the same two real tests) and one break_evidence line ('signal still has no decision: True', the exact substring present in the chapter). scripts/verify_book_depth.py's exact-substring/AST-symbol checks passed on first try this time (no invented-string miss, unlike ch08's packet). The hardcoded book-snippets canary in tests/test_book_snippets_verifier.py was updated from 95/85 to 96/86 -- computed by diffing THIS chapter's own python/text block count (6->7 python, 5->7 text) against git-committed HEAD in isolation, deliberately NOT read from a live verifier run against the shared working tree, because a concurrent stream's uncommitted work was contaminating that count (see the collision finding below)."
+    gate: "uv run python scripts/verify_book_depth.py -- exit 0; uv run python scripts/verify_book_snippets.py run inside an isolated git worktree at this stream's own exact commit -- '96 python block(s) executed, 86 text-pair(s) checked, all matched'"
+  - claim: live-checkout-collision-with-concurrent-sa-wave-a-ch10-stream-found-and-worked-around-without-touching-their-work
+    state: FINDING
+    commit: n/a — recon and workaround, no foreign file touched
+    check: "This stream's shared checkout (/Users/rodbot/code/zeroemployeeorg/sovereign-agent) carries uncommitted, unstaged changes from the concurrently-running sa-wave-a-ch10 stream: book/ch10_one_signal_wakes_one_need/README.md (committed HEAD 7 python blocks -> working-tree 9), tests/test_store_multi_sku.py (+83 lines), and a mid-edit addition to book/coverage_manifest.json's own ch10 section (+44 lines, diffed and confirmed disjoint from this stream's own ch07 section edit). This stream never staged, committed, reverted, or reformatted any of those three files -- confirmed by `git status --short` showing only this stream's own three intended files as staged at commit time. A first `git push` attempt from the contaminated main working tree was correctly blocked by the pre-push ruff-format gate on ch10's unformatted uncommitted lines (not this stream's own code); worked around by creating an isolated `git worktree add --detach` at this stream's exact commit SHA and pushing from there instead, which carries none of the other stream's working-tree state. Confirmed clean by three independent make-verify runs from that isolated location, the last one being the pre-push hook's own separate re-invocation at actual push time."
+    gate: "git status --short at commit time showing only ch07's 3 intended files staged; git worktree add --detach at the exact SHA; git push origin HEAD:refs/heads/<branch> succeeding with the hook's own full make-verify output visible and clean"
+  - claim: make-verify-clean-three-independent-runs
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd"
+    check: "make verify run to exit 0 three times, each from an isolated detached worktree at this exact commit (never the contaminated shared main checkout): once redirected to a log file and grepped for FAIL/Error (none found), once interactively confirming the per-chapter PASS table and onboarding-smoke tail, and once more by the pre-push hook's own independent re-run at `git push` time -- a genuinely separate invocation this stream did not control the timing of. All three: lint clean (after one ruff-format round-trip on the chapter's own new python block, applied and re-verified), mypy clean, 440 tests passed / 10 deselected, curriculum sound (13 chapters, 13 exercises), book snippets sound (96/86, all matched), book depth sound (12 full + 1 tour + 2 known gaps), labs 13/13 deterministic twice, doctor/demo/onboarding-smoke all OK."
+    gate: "make verify -- exit 0 x3, from an isolated git worktree at commit d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd each time, full output captured and grepped"
+---
+
+# SOW — sa-wave-a-ch07 · Rev A (PR #77 opened, verification clean, live checkout collision with a concurrent stream found and worked around)
+
+## 0. Boot and identity
+
+Execution model AGENT (RULING-206). `sow-lint --locate sa-wave-a-ch07` and `sow-lint --inbox sa-wave-a-ch07` both failed from the sovereign-agent working directory with "run from inside the corpus, or pass its path" — corrected by cd'ing to `/Users/rodbot/code/zeroemployeeorg/org`, the same corpus ch02's and ch08's own genesis SOWs used. No existing `sa-wave-a-ch07` chain dir — this is the stream's genesis SOW. The inbox returned zero truly-open documents and zero open questions targeted at this stream specifically; the ~100-entry binding-rulings list it also prints is the fleet-wide backlog every stream sees, not anything specific to this task, and none of it fences ch07's own scope.
+
+The shared org checkout sat on `principal/sap1/sovereign-book-quality-briefs-20260903` with pre-existing untracked directories (`projects/sovereign-agent/sow/sa-pr415-split/`, `projects/zero-employee/sow/zeo-app-vs0/`) that predate this session and were not touched — the same hazard ch02's and ch08's own SOW-01s already documented for this checkout.
+
+## 1. Task, as briefed, and the one discrepancy checked before proceeding
+
+Briefed to improve `book/ch07_the_organization_wakes_itself` (score 83/90, depth 83.55, last in the Wave A order: ch02, ch08, ch10, ch07), balancing depth/practice growth against the figure-count tradeoff ch02's packet already learned the hard way (added words without proportional figures costs `figureCoverage` points under `recommendedFigures = max(2, ceil(words/2000))`).
+
+**Confirmed live, not trusted from the spawn brief's numbers.** Fetched `profrodai/profrod-site` fresh and read `quality/books/sovereign-agent/latest.json` via `git show origin/main:<path>` rather than the local working tree — this session's local `profrod-site` checkout happened to be a real ancestor of `origin/main` this time (`git merge-base --is-ancestor` returned true, unlike ch08's session which found a genuine divergence), but it was still read exclusively via `origin/main` throughout, on the same "don't trust a working tree's content" discipline regardless of whether this particular check happened to pass. Exact match confirmed: `sourceSha f37581a343bcb1eb913b65fd9782869aa375d263`, ch07 depth `83.55454545454545`, score `83`, words `3196`, figures `1`, `recommendedFigures 2`, `practice 75` (the chapter's lowest dimension), and `nextActions` explicitly naming "Deepen the chapter from 3196 toward 4000+ substantive words" and "Add 1 explanatory figure(s)."
+
+**A genuinely different finding than the brief anticipated.** The spawn brief's phrasing suggested this chapter might need real depth/practice work built up largely from scratch, the way ch08's did. Reading the actual chapter (496 lines) end to end first showed that is not the shape of the gap here: ch07 already has a complete worked-mechanism progression (naive tick's double-order failure, the atomic `UNIQUE`-claim fix, fault-rollback, and the world-moved revalidation edge case), a runnable exercise with expected observations, 8 recall questions, full vocabulary support, a summary, and navigation continuity — none of the chapter-shape requirements the directive's acceptance bar lists were actually missing. The real, narrower gap: the chapter's own toy `wake_gate` walkthrough only ever modeled ONE of the two real checks `store_wake_gate` performs in production (stock level; never outcome-ownership disambiguation), and two existing tests already proved that second check's behavior with zero chapter-level walkthrough pointing at them. Reported here as a finding, not escalated — the task's own framing anticipates the brief's specifics may not match what's found, and directs proceeding on the unfenced direction rather than halting.
+
+## 2. What was done
+
+Read the full chapter, `INSTRUCTOR.md`, `solution.py`, `src/sovereign_agent/pulse.py` (261 lines), `src/reference_organizations/store/pulse_gate.py` (59 lines), and the `create_pulse_work` method in `src/sovereign_agent/organization.py` (its full docstring documents the real F-U9-1 fix — composing five separate transactions into one after a real orphaned-decision bug — which the chapter's own simplified `tick()`/`tick_with_fault()` walkthrough does not model in that exact shape, though it does teach the same atomicity principle at a smaller scale; this stream did not add F-U9-1 material itself, judging the chapter's existing fault-handling section already covers that principle honestly at a teachable scale, and choosing instead to extend depth in the outcome-disambiguation direction, which had zero existing coverage rather than a smaller-scale existing treatment).
+
+Added a new subsection, "The real gate refuses a question your toy never had to ask," positioned as the natural extension of the chapter's existing toy-vs-production comparison (right after "The world moved; the signal did not," before "## The exercise"). It quotes `store_wake_gate`'s disambiguation block verbatim, traces the zero-match and multi-match failure modes as a decision tree, and cites the two real tests (`test_no_active_outcome_matching_the_subject_creates_no_work`, `test_more_than_one_matching_active_outcome_creates_no_work`) that already proved this behavior with no prior chapter-level pointer to either.
+
+Added one new captioned Mermaid `flowchart TD` figure showing the zero/one/2+ outcome-match branch — figures 1 → 2, matching the `recommendedFigures` the directive's own instrument computes at the resulting word count (see §3).
+
+Built a falsifiable mutation exercise: a runnable script that seeds two ACTIVE outcomes for the same SKU, runs the real gate (observes `report.created == ()`, the signal keeps zero `pulse_wake_decisions` rows), then instructs the reader to delete the disambiguation guard from a local copy of `pulse_gate.py` and rerun — the mutated gate fires where production correctly refuses. Both halves were dry-run standalone via `uv run python` before either line of claimed output was written into the chapter (ledger entry above); the mutated gate's real captured behavior (`report.created` becomes a one-item tuple containing a real `PulseItem(status='created', ...)`) matches the chapter's claim exactly, not merely plausibly.
+
+Found, while drafting, that the illustrative excerpt block (`store_wake_gate`'s disambiguation code, quoted to explain rather than to run — it references `org`/`sku` from the surrounding real function, not names this page defines) had been fenced as ` ```python ` and failed `verify_book_snippets.py`'s strict "every python block executes" contract with a real, specific error (`SyntaxError: 'return' outside function` at the exact line). Fixed by re-fencing it as ` ```text ` since it is a verbatim quote to read, not a snippet meant to run standalone — the chapter's other 7 python blocks (including the new runnable mutation-exercise script) are all genuinely executable and were left untouched.
+
+Updated `coverage_manifest.json` with one new concept entry and one new `break_evidence` line, both passing `verify_book_depth.py`'s exact-substring/AST-symbol checks. Updated the hardcoded snippet-count canary in `tests/test_book_snippets_verifier.py` from `95/85` to `96/86`.
+
+Ran `uv run ruff format` on the chapter after `make verify`'s lint step flagged the new python block's line-wrapping; re-verified the reformat changed only whitespace by rerunning `verify_book_snippets.py` and confirming the same output text blocks still matched.
+
+## 3. Word count and figure math, checked explicitly
+
+Word count (the same `\b[\w']+\b` regex `parse.mjs`'s `wordCount()` uses) went **3196 → 3982**, staying under the 4200 threshold that would raise `recommendedFigures` from 2 to 3 under the real `max(2, ceil(words/2000))` formula — computed by hand before finalizing the draft, specifically to avoid ch02's own packet's trap (words added without proportional figures costs `figureCoverage` points). Figures went **1 → 2**, exactly matching the `recommendedFigures` value at 3982 words. This was a deliberate stopping point: growing further toward the directive's "4000+" language would have crossed 4200 and required a third figure to avoid regressing visuals, so the draft was held under that line once the two-figure target was reached, rather than chasing the full "4000+" phrasing past the point where it stops being free.
+
+## 4. A live checkout collision, found and worked around without touching the other stream's work
+
+This session's shared checkout (`/Users/rodbot/code/zeroemployeeorg/sovereign-agent`) is being used concurrently by a separately-running `sa-wave-a-ch10` stream, discovered mid-session via `git status --short` showing uncommitted, unstaged changes this stream never made: `book/ch10_one_signal_wakes_one_need/README.md` (committed HEAD carries 7 python blocks; the working tree carried 9), `tests/test_store_multi_sku.py` (+83 lines), and a mid-edit, uncommitted addition to `book/coverage_manifest.json`'s own **ch10** section (+44 lines — diffed and confirmed structurally disjoint from this stream's own ch07-section edit before either was touched).
+
+This stream never staged, committed, reformatted, or reverted any of those three files. Every commit this stream made was staged by explicit pathspec (`git add <exact file> <exact file> <exact file>`, never `git add -A`/`.`), confirmed each time by `git status --short` showing only this stream's own intended files in the staged column before committing.
+
+The consequence was real, not hypothetical: a first `git push` attempt from the shared main working tree was correctly blocked by the pre-push hook's `ruff format --check` step — on three unformatted lines inside `ch10`'s **uncommitted** file, not on anything this stream wrote. Rather than touch or "fix" another stream's in-flight, uncommitted work (which would be scope overreach and could actively damage what that stream is mid-way through), this was worked around by creating an isolated `git worktree add --detach` at this stream's own exact commit SHA — a clean, contamination-free copy of only this stream's own committed bytes — and running `make verify` and `git push` from there instead. This is also how the final book-snippet canary numbers (`96/86`) were computed honestly: not by trusting a single verifier run against the shared, contaminated working tree (which would have reported `98/88`, silently folding in the other stream's own +2 uncommitted blocks), but by diffing this chapter's own python/text block count against git-committed HEAD in isolation, then confirming that number a second, independent way inside the clean worktree.
+
+Flagged to Master in `next_three_acts` above: this checkout-sharing pattern is worth a structural note before more Wave A/B packets run concurrently in the same directory, since this session's own workaround (an ad-hoc detached worktree) is not itself a durable fix, just a correct one-time recovery.
+
+## 5. Verification evidence
+
+```
+$ make verify   (run 3x, every time from an isolated `git worktree add --detach` at commit d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd — never the shared, contaminated main checkout)
+...
+book snippets sound: 13 chapters, 96 python block(s) executed, 86 text-pair(s) checked, all matched
+book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending, 2 explicit known gap(s) on record
+BOOK-DEPTH-COMPLETE chapters=13
+book labs: PASS (13 labs, solutions deterministic twice)
+440 passed, 10 deselected
+... (lint, mypy, curriculum, doctor, demo, onboarding smoke all OK)
+
+$ node .scratch-mermaid-check.mjs <ch07 README, both diagrams>   (from profrod-site checkout, script removed with plain rm after use)
+OK diagram[0]
+OK diagram[1]
+2 diagram(s) checked, 0 failure(s)
+
+$ gh pr view 77 --repo profrodai/sovereign-agent --json files,headRefOid,mergeable
+files: book/ch07_the_organization_wakes_itself/README.md, book/coverage_manifest.json, tests/test_book_snippets_verifier.py
+headRefOid: d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd
+mergeable: MERGEABLE
+```
+
+## 6. What is left (restaufwand)
+
+- Sparring (sovereign-agent) sas5 review at exact head `d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd` — not performed by this stream, no standing to self-certify.
+- Master (sovereign-agent) sam3's own independent re-verification before any merge decision, and specifically flagged: **the checkout-sharing collision in §4** is worth a structural look before more Wave A/B streams run concurrently in this same directory.
+- **The RULING-226 figure-caption pipeline gap is re-confirmed present, not re-litigated**: this chapter's new figure has a real caption written at the source in `book/`; it will not render through `profrod-site`'s current `derive-book.mjs` transform, same known ceiling ch02's and ch08's packets already flagged.
+- **Craft-dimension em-dash rate was left unaddressed**, consistent with ch08's own already-merged precedent (which shipped with 50 em-dashes, more than ch07's 44, and was not blocked on it) — this packet's directed focus was depth/practice, not craft, and a full em-dash rewrite risks weakening precisely-worded technical claims the task explicitly forbids weakening.
+- This stream does not know the resulting score. `make sync-book`/`make score-book` against this candidate head is a `profrod-site`-side step the directive assigns to Master after merge, not run here.
+- Wave A is now fully packeted at the PR-opened stage (ch02 #75, ch08 #76, ch10 concurrently in flight, ch07 this #77). Wave B sequencing is Master's next call.
+
+## 7. Report back
+
+- **PR**: https://github.com/profrodai/sovereign-agent/pull/77
+- **Exact head SHA**: `d1c8c55420b0c4b8bc04f6a5de10340c4b08d8fd`
+- **make verify**: clean, run three times independently from an isolated worktree, full output in §5
+- **Word count**: 3196 → 3982 (+786); **figures**: 1 → 2, matching `recommendedFigures` at the resulting word count exactly
+- **Baseline confirmed live**: depth 83.55, score 83, practice 75 (lowest dimension) at `profrod-site` `origin/main` sourceSha `f37581a343bcb1eb913b65fd9782869aa375d263`
+- **Rubric gap re-confirmed**: figure captions structurally unreachable from sovereign-agent source under the current `derive-book.mjs` transform — same known gap ch02's and ch08's packets already flagged
+- **Live checkout collision found and worked around**: a concurrent `sa-wave-a-ch10` stream's uncommitted work sits in this same shared checkout; this stream touched none of it, worked entirely from an isolated detached worktree for verification and push, flagged to Master in §4/§6 for a structural look
+- **Not merged**: per RULING-372, this stream has no merge authority
+
+## Channel audit
+
+All decisions and any ruling-request this session would have needed are filed in this SOW chain: yes. No ruling was requested — the one discrepancy found (§1, the chapter's actual gap shape differing from the brief's anticipated shape) was reported and worked through on the unfenced direction, per this task's own instruction, not escalated.

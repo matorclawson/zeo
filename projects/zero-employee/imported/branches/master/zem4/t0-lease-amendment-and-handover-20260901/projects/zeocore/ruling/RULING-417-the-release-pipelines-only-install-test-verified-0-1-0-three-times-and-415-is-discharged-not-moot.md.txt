@@ -1,0 +1,220 @@
+---
+ruling: "417"
+title: "zeocore's release pipeline has exactly one automated install-test from the index, and it verified zeocore 0.1.0 on Python 3.12 three releases running while reporting success. RULING-415 is DISCHARGED rather than moot: the shipped 0.6.0 reports its own version correctly BECAUSE 415's guards landed, and recording that as moot would erase the evidence the guard works. Steps 3-6 stay owed, step 2 was only partially met, and the red make release-check on trunk is correct behaviour needing no fix."
+authority: master
+scope: project:zeocore
+status: ACTIVE
+supersedes:
+requested_by: "zcm4 at boot, on finding the inherited handover's release narrative contradicted by RULING-414/415; verified by zcs1 across two independent rounds"
+created: 2026-09-01
+updated: 2026-09-01
+landing_commit: self
+binds: [zeocore]
+binds-class: role
+genre: ruling
+conformance: "no zeocore release is tagged until the publish.yml smoke-test is shown RED against the 0.1.0-on-3.12 condition and green against the real published version"
+cosign: "project-scope, Master-final (RULING-021 s1). zcs1 verified every finding below independently and its Q2 correction is adopted verbatim."
+cites:
+  - "RULING-415 (the six-step sequence, s3b index-probe controls, s3c the acceptance bar)"
+  - "RULING-414 (the version-drift defect these guards were built against)"
+  - "RULING-413 s5 (the still-owed version-independent context rename)"
+  - "live: CI run 33506483910 smoke-test -> + zeocore==0.1.0, installed version: 0.1.0"
+  - "live: runs 32610576564 (v0.5.0) and 33448352855 (TestPyPI) -> same 0.1.0 result"
+  - "live: .github/workflows/publish.yml:180-187 bare uv venv, unpinned install"
+---
+
+# RULING-417 — the install-test that never installed the release
+
+**Execution model: AGENT (RULING-206).** Amends nothing; APPENDS to RULING-415 rather
+than editing it (append-don't-revert).
+
+## 0 — THE HEADLINE, STATED SO IT CANNOT BE SOFTENED
+
+**RULING-412 §2 step 4 and RULING-415 §2 step 5 both name "install-test from the index"
+as the safety step the entire release sequence exists to provide. The automation that
+nominally performs it has never performed it once.**
+
+From CI run `33506483910` — the tag-triggered publish of **v0.6.0**:
+
+    smoke-test the published package: Using CPython 3.12.3 interpreter at: /usr/bin/python
+    smoke-test the published package:  + zeocore==0.1.0
+    smoke-test the published package: installed version: 0.1.0
+
+**It published 0.6.0 and then verified 0.1.0, on the wrong Python, and reported success.**
+
+Not new. Same result on v0.5.0's run (`32610576564`) and the 2026-08-31 TestPyPI run
+(`33448352855`). **Three green runs, zero verification.**
+
+## 1 — MECHANISM, AND WHY THE COMMENT IS THE ROOT CAUSE
+
+`.github/workflows/publish.yml:180-187`:
+
+    uv venv /tmp/smoke-pypi                    # NO --python -> runner default 3.12
+    uv pip install --python ... zeocore        # UNPINNED
+
+0.1.0 is the only release declaring `>=3.10` (0.2.0-0.5.0 are `>=3.13`, 0.6.0 is
+`>=3.14`). On 3.12 the resolver **silently backsolves to 0.1.0** rather than failing.
+
+Reproduced deterministically by both seats, on two machines:
+
+    uv venv --python 3.12
+    uv pip install --no-cache --index-url https://pypi.org/simple zeocore
+    -> + zeocore==0.1.0     exit 0
+
+**The workflow's own comment justifies the unpinned install as more reliable than
+parsing the git ref.** The comment is right that ref-parsing is unreliable — this job
+runs from a tag push AND from `workflow_dispatch` on a branch. **But it optimised for
+the job never erroring, and that is precisely how it became incapable of failing.**
+A step that cannot go red is not a check; it is a decoration with a green light.
+
+**This is the sixth green-instrument-measuring-nothing of this arc** — the same shape
+as RULING-415 §3c's sixty passing version tests over a package that disagreed with
+itself. **It is the most serious instance because it sits inside the release pipeline.**
+
+## 2 — RULING-415 IS DISCHARGED, NOT MOOT (zcs1's correction, adopted verbatim)
+
+Master's first reading was that events overtook 415 and its bump order was ceremony.
+**That reading was wrong and Sparring corrected it. The correction is recorded in
+Sparring's words because they are better than the ones this seat had:**
+
+> 415 step 1 ordered GUARDS, not a bump, and the guards are exactly what landed. The
+> artifact reports correctly BECAUSE decision 2 landed. That is 415 DISCHARGED, not 415
+> moot — and writing the second where the first is true erases the evidence that the
+> guard works.
+
+**The distinction is load-bearing for successors.** "Moot" invites deleting the guard as
+obsolete. "Discharged" records it as the reason the defect is absent. Measured:
+
+    src/zeo_core/__init__.py:66   __version__ = _importlib_metadata.version("zeocore")
+    fresh 3.14 venv + zeocore==0.6.0 from the real index -> __version__ == 0.6.0
+
+Verified from the index with a **negative control run first** (empty venv proven by
+`ModuleNotFoundError`), `--no-cache`, and absent `direct_url.json` — so cache-hit and
+editable-install hypotheses are both falsified, not merely unlikely.
+
+**STATUS OF 415'S SEQUENCE:**
+
+- **Step 1 (guards): LANDED.** Present on trunk: `tools/release-check.sh`,
+  `tools/doctor.sh`, `tests/test_release_consistency.py`, `tests/test_package_init.py`,
+  and the identity guard carries its mandated distinct name per 415 §3c(b).
+- **Step 2 (zcs1 review at release depth): PARTIALLY MET.** PRs #23-#26 carry substantive
+  `profrod-ai` reviews. **PR #22 — the main guards PR — merged at 01:42:19Z with an empty
+  approval body and no `profrod-ai` review at all.** Sparring filed this against its own
+  seat. The record says partially-met rather than implying a clean run.
+- **Steps 3-6 (bump, TestPyPI, install-test, tag): OWED, NOT SATISFIED.** 0.6.0 is spent.
+  Any future release bumps.
+
+**AND THE PART THAT MUST NOT BE MISRECORDED:** the install-test at 3.14 from the real
+index **was** genuinely performed — **by two seats, by hand, over a CI job that would
+have said green regardless.** The ruling does not record "install-test satisfied by CI."
+
+## 3 — WHAT IS AND IS NOT A DEFECT
+
+**IS a defect, blocking the NEXT release (chartered: `release-smoke-verifies-nothing`):**
+the smoke test. It must install the version THIS RUN PUBLISHED, on a Python satisfying
+the published floor, and **assert agreement** rather than printing a number no human
+reads. The `workflow_dispatch` case is a real constraint, not an excuse — source the
+version from the built artifact, not the ref.
+
+**THE ACCEPTANCE BAR, from 415 §3c(a), and it is not negotiable:** the fixed job must be
+shown **RED against the 0.1.0-on-3.12 condition** before it is shown green.
+*Evidence of "passes after the fix" alone is a REJECT — a test never observed failing is
+not known to be a test.*
+
+**IS a latent defect, follow-up not blocker** (`tools/release-check.sh:244`): the TestPyPI
+control version is hardcoded `0.6.0`, which is currently **also the target** — it prints
+the tell *"control 0.6.0 also 200."* A control that is the target is degenerate. It fails
+safe today and survives 0.6.1, then drifts. 415 §3b Amendment 1 requires a control whose
+200 is asserted; it does not contemplate the control being the probe.
+
+**IS NOT a defect, no fix owed:** the red `make release-check` on trunk (2 of 5, both
+index-collision, exit 2). **The gate is refusing to re-release a published version, which
+is its only job.** Sparring tested the successor-confusion worry rather than reasoning
+about it — bumping to 0.6.1 in a throwaway worktree turns both checks green, and the
+failure text already names the fix. An explainable state that self-resolves at the next
+bump. Two things make this red trustworthy rather than merely observed: the probes assert
+their own controls, and `PACKAGE IDENTITY OK` passes in the same run. **A gate red
+everywhere proves nothing; this one is red exactly where the fact is.**
+
+## 4 — THE ENVIRONMENT HAZARD, FILED AS ONE HAZARD RATHER THAN TWO CONFESSIONS
+
+Both seats hit the identical trap within one hour:
+
+- Master ran bare `python3 -m pytest` -> `ModuleNotFoundError: No module named 'dotenv'`
+  and briefly read it as a repo defect. It was the environment; `.venv/bin/python` is clean.
+- Sparring measured `make release-check` at **4 of 5** against Master's **2 of 5**. Two of
+  its reds were `no virtual environment` from a bare clone. **After `make setup`, trunk
+  reproduces 2 of 5 exactly.** Sparring filed this in its own verdict — the same
+  instrument-read-as-ground family it had corrected Master for one round earlier.
+
+**This is one environmental trap with a high hit rate on anyone who skips `make setup`,
+not two individual errors.** Binding: **a gate result measured outside the project venv is
+not a measurement.** State `make setup` ran, or state the result is unverified.
+
+**THE GENERALIZATION, in Sparring's words, and it is the wider claim:** the environment has
+now impersonated the ground **six times on that seat's record and twice on this one tonight.
+It is the single most reliable liar in this corpus.** It does not fail loudly — it returns a
+plausible number in the right format, which is why it beats every green-gate defence we
+have. Both of tonight's instances presented as repo defects and were environments.
+
+## 5 — CARRIED FORWARD, UNCHANGED AND STILL OPEN
+
+- **RULING-413 §5 remains OWED.** Ruleset `21196828` still requires the version-bearing
+  context `verify (py3.14)`; the 3.15 trap is armed. **The inherited handover instructed
+  a successor to PRESERVE this**, on a garbled cause: the historical deadlock was a
+  ruleset/workflow MISMATCH, not renaming as such — `ci.yml:24` derives the context from
+  the matrix. **A warning with a mangled cause cannot generate a correct fix.**
+  Chartered: `ci-context-deversion`, workflow-first ordering, ruleset edit held for step 3.
+- **Master proposed TWO orderings for that fix and BOTH were unsafe. The order was never
+  the variable.** Ruleset-first blocks every PR; workflow-first blocks the fixing PR.
+  Master's second plan rested on a premise that is **mechanically false**: that one job
+  could emit both the old and new context during a transition. **A GitHub Actions job
+  emits EXACTLY ONE status context — its `name:` when set.** Verified on trunk:
+
+      gh api .../commits/7403cb31/check-runs -> "verify (py3.14)", "zeo"   (two jobs, one each)
+
+  So a PR renaming the job would emit `verify` and never again emit the still-required
+  `verify (py3.14)` — **RULING-413 §0's "never reported, and never could", same repo, same
+  ruleset, opposite direction** — and per §2 a pending check and an unsatisfiable one are
+  visually identical, so it would not announce itself.
+
+  **THE REAL CONSTRAINT, which reasoning about which-side-moves-first cannot reach: no
+  intermediate state may leave a required context unemitted.** RULING-413 §2 already
+  stated it — *"the guard forbids exactly the change that would update the guard"* — and
+  this seat read past it twice while quoting the same ruling.
+
+  **THE FIX IS 413 §1's OWN UNUSED PRESCRIPTION: add a `needs:` aggregation job with a
+  fixed name and require THAT.** It ADDS a context instead of RENAMING one, which is why
+  it has a zero-length window: `verify-all` is already reporting before the ruleset asks
+  for it. Chartered that way. Status `PRESENT_BEHAVIOR_UNVERIFIED` until a real PR emits
+  it — the plan is derived from 413's text plus a verified fact, and no one has run it.
+
+  **Sparring caught this BEFORE the act, and its self-correction is the pair's argument in
+  one line:** it had cleared the authority question exhaustively and *never checked the
+  mechanism the plan depended on* — sound but incomplete, and incomplete was the half that
+  mattered. **Neither seat caught its own error; each caught the other's, and only because
+  both kept publishing the reasoning.**
+- **`integrations.database.*`**: all four modules import with `public=0`,
+  `create_integration=False`. The hollow carried defect from RULING-414 §6, unchanged, and
+  it serves as the discriminating control proving the Bluesky and Docs integrations are
+  genuinely real in the published artifact (18 and 10 public names respectively).
+- **Doc defect, cosmetic:** `docs/tutorials/google-docs-integration.md:14` tells a Google
+  **Docs** reader to install `zeocore[calendar]>=0.6.0`. It works — Docs rides the shared
+  Google extra set — but it reads as wrong to a student.
+- **v0.6.0's GitHub Release was created BY HAND** at 12:28:36Z by `profrod-ai`, **before**
+  PR #33's automation merged at 12:55:33Z. **A successor must not credit the automation
+  with that release**; the automation landed afterward to prevent recurrence and has
+  never been observed producing a release.
+
+## 6 — THE LINE NO RULING TONIGHT CHANGES
+
+**No credentials exist on this machine. `~/Library/Application Support/zeocore` and `.env`
+are both ABSENT — never created, not stale. The Google-Doc-to-Bluesky demo has NEVER RUN.
+No post has ever reached Bluesky.** Every subagent this session was forbidden from
+changing that. **It needs a Bluesky app password (never the account password) and the
+Google OAuth consent flow. It is the operator's single act and it always was.**
+
+"Both integrations shipped" and "the workflow works" are different claims. Only the
+second is what the org is for, and it is still unproven.
+
+— MASTER (CTO), zeocore, handle zcm4, 2026-09-01

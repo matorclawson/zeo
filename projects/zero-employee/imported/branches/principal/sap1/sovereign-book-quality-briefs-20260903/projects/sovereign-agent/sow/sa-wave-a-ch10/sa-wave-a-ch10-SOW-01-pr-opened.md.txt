@@ -1,0 +1,185 @@
+---
+sow: sa-wave-a-ch10
+project: sovereign-agent
+rev: a
+n: 1
+schema_rev: 17
+incarnation: c3834f74
+created: 2026-09-04
+updated: 2026-09-04
+supersedes:
+requested_by: "Spawn brief to stream sa-wave-a-ch10: improve book/ch10_one_signal_wakes_one_need (depth=75.03, score=81/90, 2779 words, genuinely depth-deficient per the brief and independently re-confirmed against live profrod-site quality JSON) per sap1's Wave A directive (zeroemployeeorg/org issue #377, projects/sovereign-agent/briefs/BOOK-SCORE-OPTIMIZATION-DIRECTIVE-2026-09-03.md), depth-first/practice-second focus (visuals capped by the known RULING-226 caption gap), grounded claims, falsifiable exercises with a real mutation that provably fails when run, no padding or gaming, run this repo's verification gates clean, open a PR without merging"
+status: HANDOVER
+lifecycle: HANDOVER
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
+work_repo: profrodai/sovereign-agent
+work_worktree: /Users/rodbot/code/zeroemployeeorg/sovereign-agent
+branch: stream/sa-wave-a-ch10-2026-09-04
+last_host: rodbot-desktop
+last_head_sow_repo: n/a — no org-repo commits made by this stream beyond its own SOW files
+last_head_work_repo: 49b1737437f59567722b55413033258d2a59e694
+issue_first: false
+standdown_cause: DOD-MET
+standdown_ground: "Task was improve-and-open-PR-only, not merge (RULING-372: workers don't merge to main). PR #78 opened against profrodai/sovereign-agent main from a branch created fresh off 38dc646c (the exact SHA the spawn brief named, verified as current origin/main HEAD before branching), MERGEABLE, make verify clean four times independently (three manually across the editing session — including one re-run forced by a mid-session branch-identity correction, see the ledger's git-hygiene claim — plus once more by the pre-push hook's own full gate re-run at push time). Nothing further for this stream to do until a reviewing seat (Sparring sas5 or Master sam3) acts on PR #78."
+next_three_acts: ["Sparring (sovereign-agent) sas5 reviews PR #78 at its exact head 49b1737437f59567722b55413033258d2a59e694 against production bytes per the pre-stated Wave A bar, same discipline as PR #75/#76's review", "Master (sovereign-agent) sam3 independently re-verifies this stream's make-verify, word-count, figure-count, and (especially) the mid-session branch-correction claims before any merge decision", "Ch07 is the last chapter in Wave A's FIRST PACKET ORDER (ch02, ch08, ch10, ch07) — a sibling stream (stream/sa-wave-a-ch07-2026-09-04) already has two commits on a branch in this SAME shared checkout as of this session; whoever picks up ch07 next should verify that branch's own state independently rather than trust this SOW's account of it, since this stream only observed it in passing while correcting its own branch mistake"]
+ledger:
+  - claim: baseline-depth-number-independently-reconfirmed-against-live-profrod-site-not-trusted-from-brief-paraphrase
+    state: FINDING
+    commit: n/a — recon only, profrod-site checkout untouched
+    check: "Spawn brief stated ch10 depth=75.03, score=81/90, 2779 words as an already-checked fact. Independently re-fetched quality/books/sovereign-agent/latest.json from profrod-site origin/main (fetched fresh: be7f423f7556f82577c2425ffdd7e2ee00e1c348) via `git show origin/main:...`, never trusting the local working tree (see the next ledger claim for why). Confirmed exact match: ch10 dimensions.depth=75.025, score=81, bodyWords=2779, floor=90, ok=false. Also read the full nextActions array: depth (estGain 12, 'deepen from 2779 toward 4000+... add a worked mechanism, an edge-case analysis, or a second falsification experiment'), figures (estGain 12, 1 of 2 recommended), figure-captions (estGain 7, RULING-226's known gap), and two craft findings not mentioned in the spawn brief -- em-dash rate 12.59/1000 (hard max 1/1000) and one Tier-1A AI-writing marker ('genuinely'x1). The latter two are addressed narrowly (see below); the former is the brief's own stated focus."
+    gate: "git fetch origin main in profrodai/profrod-site, then git show origin/main:quality/books/sovereign-agent/latest.json piped to python3 json.load -- read directly, not paraphrased"
+  - claim: local-profrod-site-checkout-diverged-from-origin-main-same-trap-ch08s-sow-already-flagged
+    state: FINDING
+    commit: n/a — recon only
+    check: "This host's local profrodai/profrod-site checkout (c83795dac47d54f3b88292fbfea0b1be0991a694) is NOT an ancestor of its own origin/main (be7f423f7556f82577c2425ffdd7e2ee00e1c348) -- same divergence class sa-wave-a-ch08's SOW-01 already documented for an earlier origin/main head. Worked around identically: every read of quality JSON and every mermaid-parse check used `git show origin/main:<path>` or ran from inside the checkout for node_modules resolution only, never trusting checked-out file content. Confirmed via `git status --short` empty in that checkout before and after every use."
+    gate: "git rev-parse HEAD vs git rev-parse origin/main disagreeing in profrod-site; git status --short empty after every scratch-script use"
+  - claim: two-new-worked-mechanism-traces-target-real-previously-untested-production-code-paths
+    state: FINDING
+    commit: n/a — recon via direct source reads before drafting
+    check: "grep -rn 'len(matching)' src/ tests/ found the ambiguity-refusal branch (store_wake_gate's `if len(matching) != 1: return None`) had ZERO existing test coverage anywhere in the repo for the two-or-more-ACTIVE-outcomes case -- every existing test (test_store_multi_sku.py, test_pulse.py, test_persistence.py) only ever seeds exactly one ACTIVE outcome per SKU. Independently dry-ran the real gate against a standalone two-ACTIVE-outcome fixture via `uv run python` before drafting any chapter text: real gate returns None, a full Pulse pass reports status='skipped'/detail='wake gate did not fire', zero SOWs created. Same standalone-verify-before-draft discipline applied to the severity/live-read trace: dry-ran a real qualifying sale followed by a direct-SQL 'off the books' restock, confirmed the signal's severity field stays permanently 'warning' while store_wake_gate still correctly refuses via its live below_reorder(org.db) re-read."
+    gate: "uv run python <standalone probe script>, captured stdout compared byte-for-byte against what the chapter later cites, for both the real-gate and mutated-gate runs"
+  - claim: cross-chapter-citation-corrected-before-finalizing-not-left-as-an-imprecise-parallel
+    state: SELF-CORRECTION
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "An early draft of the 'why exactly one, not at least one' closing paragraph claimed the gate's cardinality-check fault was 'the same shape of fault as Chapter 9's threshold check trusting a stale read.' Re-read book/ch09_each_product_has_its_own_threshold/README.md directly before finalizing and found ch09's fault is a read-then-write TRANSACTION-BOUNDARY race (Chapter 5's pattern, fixed by moving the read inside BEGIN IMMEDIATE), not a cached-field-vs-live-value staleness issue -- related but not the same shape. Removed the imprecise cross-reference rather than force an inaccurate parallel, matching the ch02 review's own lesson (verify citations against source text word-for-word, don't paraphrase from memory)."
+    gate: "grep -n 'stale' book/ch09.../README.md, read the surrounding paragraph in full, compared against the drafted claim before commit"
+  - claim: sequence-diagram-caption-corrected-after-re-checking-what-the-gate-actually-reads
+    state: SELF-CORRECTION
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "An early draft of the new sequence diagram's caption and the diagram's own label claimed the gate 'touches the signal row only to read subject_ref.' Re-read store_wake_gate's actual body before finalizing: it also reads signal.kind and signal.source (the `if signal.kind != \"inventory.changed\" or signal.source != \"sale\": return None` guard, above the subject_ref read). Corrected both the diagram's Gate->>Sig label and the prose caption to name all three fields the gate reads (kind, source, subject_ref) and state that severity is the one field on the same object it deliberately never reads -- the actually-correct and more precise claim."
+    gate: "sed -n of store_wake_gate's full body, re-read line by line against the diagram and caption before commit"
+  - claim: new-mutation-behavior-verified-by-standalone-execution-before-embedding-in-chapter-and-in-a-pinned-test
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "Dry-ran both the real store_wake_gate's ambiguity refusal and a hand-built mutation (cardinality check weakened from `len(matching) != 1` to `not matching`, every other line copied verbatim from production) standalone via `uv run python` before committing, capturing real stdout: real gate returns None on two ACTIVE outcomes for one SKU; mutated gate fires, picks the OLDER outcome (creation-order artifact of SQLite row return order, not governed), full Pulse pass would create a real SOW against the wrong-in-principle outcome. Then ran scripts/verify_book_snippets.py against the full committed chapter -- ch10 reports '10 python block(s), 9 text-pair(s) checked -- ok' (up from 7/6), full-repo run reports 'book snippets sound: 13 chapters, 98 python block(s) executed, 88 text-pair(s) checked, all matched'. Both new tests (test_wake_gate_refuses_when_two_active_outcomes_name_the_same_sku, test_removing_the_cardinality_check_makes_the_gate_fire_on_ambiguity) added to tests/test_store_multi_sku.py -- 14/14 tests in that file pass, including both new ones."
+    gate: "uv run python -m pytest tests/test_store_multi_sku.py -v -- 14 passed; uv run python scripts/verify_book_snippets.py -- exit 0, exact stdout match"
+  - claim: coverage-manifest-entries-pass-strict-verifier-after-one-fixed-line-wrap-substring-miss
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "First manifest edit's source_text for the severity concept ('not trusted from the signal's own severity...') failed verify_book_depth.py's exact-substring check because the real docstring wraps 'not' and 'trusted' across a markdown line break in pulse_gate.py, making the quoted phrase non-contiguous in the raw file bytes. Fixed by re-quoting a substring that does not cross the wrap ('trusted from the signal's own severity at the time it was written'). Re-ran -- 'book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending, 2 explicit known gap(s) on record', BOOK-DEPTH-COMPLETE chapters=13. Both new concepts' symbols (store_wake_gate) confirmed as real AST function nodes and both new tests confirmed as real pytest node ids before this passed."
+    gate: "uv run python scripts/verify_book_depth.py -- exit 0, exact printed summary, after one caught-and-fixed substring miss"
+  - claim: all-three-mermaid-diagrams-parse-clean-against-the-real-rendering-package
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "Wrote a throwaway jsdom+mermaid.parse() script mirroring profrod-site's own scripts/check-book-diagrams.mjs method exactly, ran it from inside the profrod-site checkout (for correct node_modules resolution) against the final chapter file, deleted the scratch script immediately after use -- git status --short confirmed empty in profrod-site both before and after. All 3 diagrams (1 pre-existing flowchart, 2 new: a flowchart and a sequenceDiagram) returned OK."
+    gate: "node .scratch-mermaid-check-ch10.mjs <path> -- '<n> diagram(s) checked, 0 failure(s)', script removed same command sequence, git status --short empty in profrod-site after use"
+  - claim: word-count-and-figure-ratio-checked-against-real-formula-after-every-round-not-guessed-once
+    state: FINDING
+    commit: n/a — measurement only
+    check: "Chapter word count (regex \\b[\\w']+\\b over full file, matching parse.mjs's wordCount()) went 2779 -> 4813 (+2034), landing inside the rubric's chapterWords idealMin/idealMax band (4000-7000). Figure count went 1 -> 3 against recommendedFigures = max(2, ceil(words/2000)): at 3945 words (after the first new section alone) recommendedFigures was still 2 (satisfied); crossing 4000 words with the second new section raised it to 3, computed numerically before adding the second diagram, not decided by feel -- the second diagram replaces a mid-length prose explanation of the snapshot-vs-live-read timeline rather than existing purely for count."
+    gate: "python3 word-count and figure-count scripts replicating parse.mjs's/book-score.mjs's exact formulas, run after every edit round"
+  - claim: tier-1a-ai-writing-marker-fixed-without-introducing-new-instances
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "The live quality JSON's craft finding named exactly one Tier-1A marker occurrence ('genuinely'x1) in the pre-packet chapter. grep -in genuine on the original file confirmed exactly one hit (Explain-it-back question 6). Fixed by rewording that question. While drafting ~2000 new words, grep -in genuine after each drafting pass caught 3 NEW accidental instances this stream itself introduced ('genuine SOW', 'genuine tie', 'genuine qualifying sale') -- all three reworded before finalizing (to 'ordinary-looking', 'real', 'real' respectively). Final grep -in genuine across the whole file: zero hits."
+    gate: "grep -in genuine book/ch10.../README.md, run after every drafting pass, zero hits in the final version"
+  - claim: em-dash-craft-finding-flagged-not-force-fixed-book-wide-condition-not-ch10-specific
+    state: FINDING
+    commit: n/a — measurement and scoping decision only
+    check: "ch10's em-dash rate barely moved (12.59 -> 12.68 per 1000 words) because new prose was drafted in the same voice as the existing chapter. Checked whether this was a solved problem elsewhere in the book before deciding how to scope it: ch08 (already merged via PR #76, itself a completed Wave A depth packet) currently measures ~11.94 em-dashes per 1000 words -- also above the stated 1/1000 hard max, also not addressed by its own Wave A packet. This is a book-wide voice condition, not something ch10 introduced or is unusually bad at. Given the spawn brief's stated primary focus (depth first, practice second) and no directive to also do a craft rewrite, this stream did NOT attempt a wholesale em-dash reduction -- doing so unevenly (only in the touched chapter, against the established voice of the other 12) would have been an arbitrary, inconsistent edit. Reported here rather than silently left unaddressed or silently 'fixed' by force."
+    gate: "grep -c em-dash on book/ch08.../README.md (already-merged Wave A output) as a same-corpus precedent, compared against ch10's own before/after count"
+  - claim: git-hygiene-mid-session-branch-mistake-caught-and-corrected-before-any-commit
+    state: SELF-CORRECTION
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "This shared checkout had `stream/sa-wave-a-ch07-2026-09-04` (a sibling stream's own branch, two real commits: 405ce50 and d1c8c55, both about ch07) checked out at session start -- not `main` as this stream's own earlier `git checkout main; git pull --ff-only` should have left it. Not caught until a `git stash`/comparison step surfaced ch07 commits ahead of this stream's own diff via `git log main..HEAD`. At the moment of discovery: zero commits had been made by this stream on the wrong branch (all work was still uncommitted working-tree changes across 5 files). Recovery: saved the exact working-tree diff as a patch file via `git diff -- <5 files> > patch`, confirmed a first `git stash -u` accidentally swept up OTHER SEATS' untracked scratch directories (.book-onboarding/, .class-prep/, .comms-protocol/, .master-handover/, .unit10/, .unit11/, .unit12/, governance/, sovereign.toml) that predate this session and must not be touched -- immediately `git stash pop`'d to undo that before it could cause any loss, then took a narrower path (`git checkout -- <5 files>` to discard tracked changes only, leaving untracked directories physically untouched throughout). Verified main was genuinely fresh (38dc646c26a06f6745e6e13ab86460bfd62cf5a5, matching both this task's pinned SHA and a fresh `git fetch origin main`) before branching `stream/sa-wave-a-ch10-2026-09-04` from it. Reapplied the patch (`git apply --reject`, one hunk in tests/test_book_snippets_verifier.py needed a manual fix since the wrong branch's canary baseline, 96/86, differed from main's real baseline, 95/85). Confirmed `git diff --stat` post-reapply matched the original patch's stat exactly (461 insertions/22 deletions, identical per-file counts) before proceeding. The sibling ch07 branch and its commits were never modified, reset, or force-pushed -- left exactly as found."
+    gate: "git log main..HEAD --oneline showing two unexpected commits (the discovery moment); git diff --stat before and after the patch-and-reapply matching exactly; git status --short showing untracked directories present and unmodified at every checkpoint"
+  - claim: make-verify-clean-four-independent-runs
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@49b1737437f59567722b55413033258d2a59e694"
+    check: "make verify run to exit 0 four times on the CORRECT branch (post-correction): three times manually during the editing session (once immediately after the branch correction and patch reapply, once after the ruff-format fixes to the new embedded python blocks, once as a final pre-commit check), and once independently by the pre-push hook's own full gate re-run at `git push` time. All four: lint clean, mypy clean, 442 tests passed (440 base + 2 new), curriculum sound, book snippets 98/98 blocks matched, book depth sound (12 full + 1 tour + 2 known gaps), labs 13/13 deterministic twice, doctor/demo/onboarding-smoke all OK."
+    gate: "make verify -- exit 0 x3 manual + x1 pre-push-hook-independent, full output captured to scratchpad logs and grepped for FAIL/Error with none found beyond the one canary mismatch and one substring-quote miss already fixed mid-session"
+---
+
+# SOW — sa-wave-a-ch10 · Rev A (PR #78 opened, verification clean, one mid-session branch-hygiene correction, one rubric gap re-confirmed)
+
+## 0. Boot and identity
+
+Execution model AGENT (RULING-206, per this fleet's local law). `sow-lint --locate sa-wave-a-ch10` and `--inbox` both failed from the sovereign-agent working directory ("run from inside the corpus, or pass its path"), corrected by cd'ing to `/Users/rodbot/code/zeroemployeeorg/org` — the same corpus every Wave A sibling stream (ch02, ch08) used. Found no existing `sa-wave-a-ch10` chain dir — this is the stream's genesis SOW.
+
+`sow-lint --inbox sa-wave-a-ch10` returned zero open documents, zero open questions, and a long fleet-wide binding-rulings list (RULING-292 through RULING-002, dozens of entries spanning corpus tooling, seat topology, merge authority, git-hygiene doctrine) — none scoped to book content or this task's specific mechanics. Two are worth naming as directly relevant to how this session actually went: **RULING-206** (execution model is AGENT, self-invoked, no paste-relay checkpoint) matches this session's own framing exactly. **RULING-292** (a bypass citation must be read in full and quoted, not numbered from memory) was not directly invoked — this stream never bypassed a gate — but its underlying discipline (verify before citing, don't trust a paraphrase) is the same discipline this SOW's own ledger applies repeatedly: to the baseline depth number, to the rubric mechanics, to a cross-chapter citation caught wrong before commit, and most concretely to the mid-session branch mistake in §2 below, which was caught only because this stream checked `git log` rather than trusting that the checkout state matched what it expected.
+
+The shared org checkout sits on `principal/sap1/sovereign-book-quality-briefs-20260903` with pre-existing untracked directories that predate this session and were not touched — same hazard every prior Wave A stream's SOW has documented for this checkout.
+
+## 1. Task, as briefed, and baseline re-confirmation
+
+Briefed to improve `book/ch10_one_signal_wakes_one_need`, citing a pre-checked baseline (depth=75.03, score=81/90, 2779 words) and instructing this stream to independently re-confirm it against live `profrod-site` data rather than trust the brief's own paraphrase, since more re-pins could have landed since the brief was written.
+
+Fetched `quality/books/sovereign-agent/latest.json` fresh from `profrod-site` `origin/main` (`be7f423f7556f82577c2425ffdd7e2ee00e1c348`) via `git show origin/main:<path>`, after confirming the local `profrod-site` checkout is diverged from its own `origin/main` (`c83795d` vs `be7f423f`) — the identical divergence-checkout trap `sa-wave-a-ch08`'s SOW-01 already flagged for an earlier `origin/main` head, worked around the same way (never trust the working tree's content, read via `git show origin/main:...` throughout). **Confirmed exact match**: `dimensions.depth=75.025`, `score=81`, `bodyWords=2779`, `floor=90`, `ok=false`. The full `nextActions` array named depth (estGain 12, "add a worked mechanism, an edge-case analysis, or a second falsification experiment"), figures (estGain 12), figure-captions (estGain 7, the known RULING-226 gap), and two craft findings the spawn brief itself did not mention: an em-dash rate of 12.59/1000 words (hard max 1/1000) and one Tier-1A AI-writing marker ("genuinely" ×1).
+
+The chapter's actual subject matched the brief's guess exactly: `store_wake_gate`'s signal-to-SKU binding, extending Chapter 7's single-SKU wake-gate proof to two SKUs, with a five-generation `accept()` causal-binding build already present in the chapter body. No mismatch to report on scope or topic.
+
+## 2. What was done
+
+Read the full current `book/ch10_one_signal_wakes_one_need/README.md` (457 lines) and `INSTRUCTOR.md` end to end, plus `src/reference_organizations/store/pulse_gate.py` (the whole `store_wake_gate` function), `src/reference_organizations/store/__init__.py`'s `record_sale`/`below_reorder`/`seed_catalog`, `src/sovereign_agent/organization.py`'s `create_outcome`/`activate`/`accept` (including independently re-confirming the "Subject is read from the outcome, not supplied" comment the chapter already quotes, verbatim, at its real line), `src/sovereign_agent/pulse.py`'s `WakeDecision`/`PulseItem`/`run_pulse_once`, `src/sovereign_agent/models.py`'s `Signal`/`OutcomeState`, and `src/sovereign_agent/policy.py`'s `OUTCOME_TRANSITIONS` table. Read `tests/test_store_multi_sku.py` and `tests/test_pulse.py` in full to find what was and was not already tested, and read `book/ch07_the_organization_wakes_itself/README.md` and `book/ch09_each_product_has_its_own_threshold/README.md` in full to check chapter-boundary claims before drafting any cross-chapter reference.
+
+Found, by grepping for `len(matching)` across `src/` and `tests/`, that `store_wake_gate`'s ambiguity-refusal branch (two-or-more-ACTIVE-outcomes-for-one-SKU) had **zero** existing test coverage anywhere in the repository — every existing test seeds exactly one ACTIVE outcome per SKU. Built the chapter's primary new depth material around proving this branch for real: a new "Break it: what the gate's ambiguity refusal is actually preventing" section (matching `ch08`'s own "Break it" section naming and placement precedent) that traces the real function's refusal on a two-ACTIVE-outcome fixture (captured real stdout: `None`, Pulse pass reports `skipped`/`wake gate did not fire`, zero SOWs), then a hand-built mutation (cardinality check weakened from `len(matching) != 1` to `not matching`, every other line copied verbatim from production) that silently fires and picks an arbitrary row-order artifact instead of refusing (captured real stdout showing it picks the *older* row purely by SQLite return order). A new flowchart figure shows the gate's three-way branch (fire / refuse-zero / refuse-ambiguous) collapsing two different refusal causes to an identical observable `None`.
+
+Found a second genuine, previously-unproven claim sitting only in the gate's own docstring: `severity` is re-checked live via `below_reorder`, never trusted from the signal's own frozen field. Built a second new section, "The signal is a snapshot; the gate re-checks live," proving this with a real qualifying sale followed by a direct-SQL "off the books" restock (echoing the chapter's own opening scene's exact phrase), showing the gate still refuses correctly while the signal's `severity` field stays permanently `"warning"`. A new sequence-diagram figure traces the timeline; both the diagram and its caption were corrected mid-draft after re-checking that the gate actually reads `kind`/`source`/`subject_ref` from the signal (not "`subject_ref` only," an earlier draft's overclaim).
+
+Added `tests/test_store_multi_sku.py::test_wake_gate_refuses_when_two_active_outcomes_name_the_same_sku` and `::test_removing_the_cardinality_check_makes_the_gate_fire_on_ambiguity` as pinned regressions for both halves of the "Break it" section. Added two new `coverage_manifest.json` concept entries, catching and fixing one exact-substring miss (`verify_book_depth.py` rejected a `source_text` quote that spanned a line-wrapped hyphen in the raw docstring bytes) before it passed clean.
+
+Updated the Summary (new paragraph connecting both new mechanisms to the chapter's existing causal-binding theme), added two new "Explain it back" recall questions and revised one existing one (question 2, which previously pointed only at the gate's docstring for an answer the chapter now actually demonstrates), fixed the chapter's one pre-existing Tier-1A "genuinely" instance, and updated `INSTRUCTOR.md` with one revised misconception bullet, one new misconception bullet, one new discussion prompt, and a revised exercise-debrief paragraph — all cross-checked against the new README content for accuracy before finalizing.
+
+While drafting roughly 2,000 new words, `grep -in genuine` after each pass caught **three new accidental instances** of the exact marker this stream was simultaneously trying to fix ("genuine SOW," "genuine tie," "genuine qualifying sale") — all three reworded before finalizing; final count is zero across the whole file.
+
+## 3. A mid-session branch-hygiene mistake, caught and corrected
+
+Partway through drafting, a routine `git stash`/comparison step (checking a pre-change snippet-count baseline) surfaced two unexpected commits ahead of this stream's own diff via `git log main..HEAD`: `405ce50` and `d1c8c55`, both real commits from a **sibling stream**, `stream/sa-wave-a-ch07-2026-09-04`. This checkout had that branch checked out at session start, not `main` — despite this stream's own earlier `git checkout main; git pull --ff-only` sequence at the very start of the session, which had reported success. (The most likely explanation, not confirmed: a `zeo-stream` boot-time step or a stale shell habit re-checked-out the ch07 branch sometime between that early `git checkout main` and this stream's first `Edit` call, since this stream never issued a `git checkout stream/sa-wave-a-ch07-...` itself. Reported as an open question, not resolved here.)
+
+At the moment of discovery, **zero commits** had been made by this stream on the wrong branch — all edits to that point were uncommitted working-tree changes across exactly 5 files. Recovery: saved the exact working-tree diff as a patch (`git diff -- <5 files> > patch`). A first `git stash -u` (meant to clear the tree for a branch switch) accidentally swept up several **other seats' untracked scratch directories** (`.book-onboarding/`, `.class-prep/`, `.comms-protocol/`, `.master-handover/`, `.unit10/`, `.unit11/`, `.unit12/`, `governance/`, `sovereign.toml`) that predate this session and must not be touched, per the spawn brief's own explicit instruction. Caught immediately via `git stash show -u --stat` before doing anything else with the stash; `git stash pop` reversed it before any further action, restoring those directories to their prior untracked state with nothing lost.
+
+Took a narrower path instead: `git checkout -- <5 tracked files>` to discard only the tracked-file modifications (already safely captured in the patch), leaving every untracked directory physically untouched throughout. Verified `main` was genuinely fresh — `38dc646c26a06f6745e6e13ab86460bfd62cf5a5`, matching both this task's own pinned SHA and a fresh `git fetch origin main` — before creating `stream/sa-wave-a-ch10-2026-09-04` directly from it. Reapplied the patch via `git apply --reject`; 4 of 5 files applied cleanly, and `tests/test_book_snippets_verifier.py` needed one manual fix because the wrong branch's own pinned canary baseline (96 blocks/86 pairs, already bumped by ch07's own unrelated packet) differed from `main`'s real baseline (95/85) — recomputed the correct final value (98/88) against the correct branch and applied it by hand. Confirmed `git diff --stat` after reapplication matched the original patch's stat exactly (461 insertions / 22 deletions, identical per-file line counts) before proceeding with any further edits or verification.
+
+The sibling `stream/sa-wave-a-ch07-2026-09-04` branch and its two commits were never modified, reset, inspected beyond `git log --oneline`, or force-pushed — left exactly as found. This stream's final PR (#78) is built entirely from `main` at `38dc646c`, with no trace of ch07's branch in its history (`git log main..HEAD` on the final branch shows only this stream's own single commit).
+
+## 4. Verification evidence
+
+```
+$ make verify   (run 4x: 3x manually across the session — including one full
+                  re-run immediately after the branch correction in §3 — plus
+                  once independently by the pre-push hook's own full gate
+                  re-run at push time)
+...
+book snippets sound: 13 chapters, 98 python block(s) executed, 88 text-pair(s) checked, all matched
+book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending, 2 explicit known gap(s) on record
+book labs: PASS (13 labs, solutions deterministic twice)
+442 passed, 10 deselected
+... (lint, mypy, curriculum, doctor, demo, onboarding smoke all OK)
+
+$ node .scratch-mermaid-check-ch10.mjs book/ch10_one_signal_wakes_one_need/README.md   (from profrod-site checkout, script deleted after each use)
+diagram 0: OK
+diagram 1: OK
+diagram 2: OK
+3 diagram(s) checked, 0 failure(s)
+
+$ gh pr view 78 --repo profrodai/sovereign-agent --json files,headRefOid,mergeable,baseRefName
+baseRefName: main
+files: book/ch10_one_signal_wakes_one_need/INSTRUCTOR.md, book/ch10_one_signal_wakes_one_need/README.md,
+       book/coverage_manifest.json, tests/test_book_snippets_verifier.py, tests/test_store_multi_sku.py
+headRefOid: 49b1737437f59567722b55413033258d2a59e694
+mergeable: MERGEABLE
+```
+
+Word count: 2779 → 4813 (+2034), inside the rubric's 4000–7000 ideal band. Figures: 1 → 3, matching `recommendedFigures = max(2, ceil(words/2000)) = 3` at the final word count.
+
+## 5. What is left (restaufwand)
+
+- Sparring (sovereign-agent) sas5 review at exact head `49b1737437f59567722b55413033258d2a59e694` — not performed by this stream, no standing to self-certify.
+- Master (sovereign-agent) sam3's own independent re-verification before any merge decision, including independently re-checking §3's branch-mistake account rather than trusting this SOW's narrative of it.
+- **The figure-caption rubric gap ch02's packet first flagged is re-confirmed present, not re-litigated**: figure captions remain structurally unreachable from sovereign-agent source under the current `derive-book.mjs` transform (RULING-226).
+- **The em-dash craft finding is flagged, not fixed**, here or in ch02/ch08's own already-merged packets — it is a book-wide voice condition (ch08 currently measures ~11.94/1000, itself unaddressed), not something this stream judged in scope for a depth-first task. A future craft-focused pass across all 13 chapters uniformly would be the correct unit of work, not a per-chapter partial fix.
+- **The open question in §3** (what re-checked-out the ch07 branch between this stream's own `git checkout main` and its first edit) is unresolved — flagged for whichever seat next uses this shared checkout, since the same mechanism could recur.
+- This stream does not know the resulting score. `make sync-book`/`make score-book` against this candidate head is a profrod-site-side step assigned to Master after merge, not run here.
+- Ch07 is the last chapter in Wave A's stated order (ch02, ch08, ch10, ch07); a sibling stream already has a branch with real commits in flight for it in this same shared checkout, per §3's discovery — whoever picks that up should verify its state independently.
+
+## 6. Report back
+
+- **PR**: https://github.com/profrodai/sovereign-agent/pull/78
+- **Exact head SHA**: `49b1737437f59567722b55413033258d2a59e694`
+- **make verify**: clean, run four times independently, full output in §4
+- **Word count**: 2779 → 4813 (+2034 words)
+- **Rubric gap re-confirmed**: figure captions structurally unreachable under `derive-book.mjs` (RULING-226) — same known gap, not new
+- **Craft finding flagged, not force-fixed**: em-dash rate is a book-wide condition, out of this task's depth-first scope — see §5
+- **Mid-session branch-hygiene correction**: caught and fixed before any commit; see §3 for the full account and the one open question it leaves
+- **Not merged**: per RULING-372, this stream has no merge authority

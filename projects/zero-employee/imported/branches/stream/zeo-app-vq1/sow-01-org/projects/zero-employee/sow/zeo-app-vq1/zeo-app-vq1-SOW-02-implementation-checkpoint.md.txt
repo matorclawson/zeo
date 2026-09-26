@@ -1,0 +1,268 @@
+---
+sow: zeo-app-vq1
+n: 2
+schema_rev: 17
+project: zero-employee
+status: HELD
+lifecycle: HANDOVER
+created: '2026-09-03'
+updated: '2026-09-03'
+genre: sow
+done_when: 'On the Operator Mac, the merged PR #45 voice path drives one hero
+  sequence: a small disembodied ZEO presence expands on invocation, shows a
+  restrained live transcript, materializes the Windsor quote as the visual
+  protagonist with the margin exception attached to it (not replacing it),
+  offers David''s decision on a floating glass shelf with effect and
+  reversibility stated before the click, then contracts away as the
+  completed artifact moves forward - composed and legible in a 13-inch
+  MacBook window, using Liquid Glass only on ZEO''s transient presence and
+  controls and never on the quote/money/decision layer, with no avatar,
+  mascot, face, or glowing orb. Voice casting is explicitly OUT of this
+  SOW''s acceptance (see charter Non-goals); the Operator''s render-and-listen
+  verdict on the visual sequence is the only closing act, and it is not
+  substitutable by any seat.'
+restaufwand: 1
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: 'Master dispatch of zeo-app-vq1 SOW-01 (org PR #413), Operator
+  directive 2026-09-03'
+supersedes: 1
+---
+
+# SOW-02: VQ-1 implementation checkpoint — mechanical gates green, Operator render-and-listen still open
+
+**Created:** 2026-09-03 · **Last-updated:** 2026-09-03 · **Status:** `HELD`
+
+Held only on the Operator's perceptual verdict. Implementation and every
+mechanical gate the charter names are complete and independently verified
+against real bytes below. This checkpoint supersedes SOW-01 as the current
+tail; it does not revise or erase that charter.
+
+## Ground: branch point
+
+PR #45's merge commit `1b2a17b813d74a6b538724c2bb5c409eaab3ef33` was the
+charter's named start point, landed on `stream/zeo-app-gatekeeper-repair/sow-01`
+and **not yet reconciled** onto `master/zam1/zeo-app-playtest2-candidate`
+(confirmed at implementation start: candidate stack sat at `dce8a3d4`, one
+merge behind). Per the charter's own sequencing note, this stream branched
+directly from `1b2a17b8` rather than waiting on that reconciliation:
+`stream/zeo-app-vq1/sow-01`, a new branch, not a reuse of
+`stream/zeo-app-frontend-voice-poc/sow-01`.
+
+**RULING-421 (freeze then ask — rebase destroys review even byte-identical)**,
+read in full before citing: this stream created a fresh branch from a merge
+commit rather than rebasing any already-reviewed branch, so the failure mode
+that ruling names never arose here — cited to acknowledge the binding, and
+because it is the operative discipline for how this branch was built
+relative to the reviewed PR #45 head (branch-from, never rebase-onto).
+
+## What was built
+
+Scope was confined to the visual/motion layer, exactly as chartered.
+`VoiceCapture.swift`, `VoiceCommand.swift`, `VoiceReply.swift`, `VoiceState.swift`,
+`VoiceSurface.swift` and `WindsorQuote.swift` carry **zero diff** from the
+merge commit (`git diff --stat` confirms only `Experience/*`, `QuietAuthority.swift`,
+`QuoteDocumentView.swift` and `ZEOPlaygroundApp.swift` changed).
+
+- **`ZeoMark.swift` (new)** — the one abstract, disembodied presence object
+  (plain circle, size and fill only — no face, mascot, avatar or orb
+  anywhere in the file). Carries a single `matchedGeometryEffect` identity
+  (`zeo.presence.mark`) across `.idle`/`.invoked`, replacing the old build's
+  two unrelated views (a static `Quiet` circle and a separate `VoiceSurface`
+  indicator) with one object that visibly resizes rather than being cut
+  between screens.
+- **`QuoteArtifact.swift` (new)** — wraps `QuoteDocumentView` and the
+  attached `MarginJudgment` card in one `VStack`, carrying a single
+  `matchedGeometryEffect` identity (`zeo.quote.artifact`) across
+  `.quoteVisible`/`.settled`. This is the direct repair of the charter's
+  named defect: the margin exception is a card INSIDE this view's stack,
+  not a screen that replaces the quote.
+- **`MarginJudgment.swift` (rewritten)** — no longer a full-screen
+  prose-plus-button-cards replacement. It is now a compact attached card:
+  eyebrow label, one-sentence problem statement, one paragraph of context,
+  reading from the SAME `WindsorQuote` instance the document and shelf read
+  from (not a private copy — `QuoteDocumentView` was changed to take `quote`
+  as a parameter rather than owning `let quote = WindsorQuote()`, so
+  customer/total/margin/send-state are provably one object, not three
+  coincidentally-identical ones). It carries no buttons; the decision moved
+  to `DecisionShelf`.
+- **`DecisionShelf.swift` (new)** — the floating glass decision shelf.
+  Every control still states its effect and reversibility before the click
+  (unchanged discipline from the pre-VQ-1 `MarginJudgment`, relocated here).
+  Pinned outside the quote's `ScrollView` (see sizing fix below) so it never
+  scrolls out of reach regardless of document height.
+- **`QuietAuthority.swift`** — adds `zeoGlass(_:)`, a `View` extension that
+  forks on `#available(macOS 26.0, *)`: real `.glassEffect(.regular.interactive(), in:)`
+  on macOS 26, `.ultraThinMaterial` + hairline stroke fallback below it. The
+  app's deployment floor stays macOS 14 (`-target arm64-apple-macos14.0`,
+  unchanged in `build-playground.sh`) — this follows the same fork pattern
+  `VoiceCapture.swift` already used for `SpeechAnalyzer` rather than raising
+  the floor.
+- **`ZEOPlaygroundApp.swift`** — window now opens at `defaultSize(width: 1280, height: 800)`
+  with `idealWidth`/`idealHeight` matching, the charter's named 13-inch
+  MacBook proof surface. `minWidth: 620, minHeight: 680` is unchanged (the
+  window still resizes smaller); it previously had no explicit default/ideal
+  size at all under `.windowResizability(.contentSize)`, so the 1280×800
+  claim was previously unverifiable at launch, not merely unproven.
+
+## The quote-sizing defect (zas3 finding at d306efa1) — independently confirmed and fixed
+
+Sparring zas3 filed, against this SOW's own start point: the old
+`Summoned.swift` wrapped `QuoteDocumentView()` in
+`ScrollView { ... }.frame(maxHeight: 420)` — a fixed 420pt viewport clamped
+onto a 560pt-wide, height-unconstrained document stack (8 sections plus
+explicit spacers summing well past 420pt), inside a window whose *minimum*
+height was already 680pt. zas3's diagnosis: structural, not stylistic — no
+window size fixes a fixed-constant cap, and a permanently-cropped document
+cannot "materialize" as a protagonist (charter §1); it just reads as content
+scrolling inside a box.
+
+This was independently hit and fixed during implementation, before the
+finding was relayed:
+
+- `.frame(maxHeight: 420)` no longer exists anywhere in the codebase (grepped
+  clean — `grep -rn "maxHeight" Experience/*.swift QuoteDocumentView.swift
+  ZEOPlaygroundApp.swift` returns nothing).
+- `QuoteDocumentView.swift` and `QuoteArtifact.swift` together carry exactly
+  one height-relevant frame modifier chain: `QuoteArtifact` sets
+  `width: 560` only — **no height constraint at all**. The document is free
+  to be exactly as tall as its real content requires.
+- `Summoned.swift`'s `.quoteVisible` case wraps the WHOLE `QuoteArtifact`
+  (document + attached margin card), not just the bare document, in an
+  unconstrained-height `ScrollView`, so the fix covers the attached-judgment
+  case the old 420pt cap never anticipated. `DecisionShelf` is pinned
+  outside that `ScrollView` via `ZStack(alignment: .bottom)`, so a tall
+  quote scrolls without ever taking the decision controls out of reach.
+- This is the more conservative of zas3's two named options ("let the
+  artifact size itself and scale the window or the document") — the
+  artifact sizes itself; the window does not grow unboundedly to match it,
+  which would itself risk exceeding a real 13" display's actual pixel
+  height. A person can always scroll to see the rest of a long document; a
+  window is not free to grow past the screen it is on.
+
+## Fixture, not retrieval — stated plainly per zas3's request
+
+"The quote physically materializes" and "Preparing the Windsor quote" are
+choreography over a **hardcoded `WindsorQuote` fixture**, not a retrieval
+call. `WindsorQuote.swift` has zero diff from the merge commit; no
+fetch/lookup/network logic was added anywhere (verified both by `git diff`
+and by `test-playground.sh`'s existing `URLSession|AVAudioFile|write\(from`
+guard, which still passes). This is per the charter's Non-goals ("Retrieval
+is not in scope"), not a shortcut taken silently — no one should read the
+materialize/prepare animation as evidence the app now looks anything up.
+
+## Mechanical gates — verified, not asserted
+
+1. **Level-4 trace, goal-backward, visual chain.** Every `HeroPhase`
+   transition in `Summoned.swift` is read directly off `capture.state`,
+   `capture.transcript`, `capture.completedTranscript`, the real
+   `VoiceCommandResolver.resolve(...)`, or the decision the person actually
+   made in `DecisionShelf`. `grep -rn "Timer\|Task.sleep\|asyncAfter" *.swift
+   Experience/*.swift` and `grep -rn "onAppear" *.swift Experience/*.swift`
+   both return **empty** across the whole app — confirmed by direct grep,
+   not by description. An earlier draft used `Task.sleep(2.6s)` to auto-recede
+   the settled state to idle; this was caught as exactly the hollow pattern
+   the charter refuses and removed — recede-to-idle now waits on the same
+   "Leave this for now" click every other exit in the shell already uses.
+   The one deliberately-synthesized label, "Preparing the Windsor quote…",
+   is gated on `capture.state == .recognizing && VoiceCommandResolver.resolve(capture.transcript) == .showTodaysQuote`
+   — a continuous, real re-evaluation of the actual interim transcript
+   through the shipped resolver, not a fixed delay; if the interim
+   transcript doesn't yet classify, the generic real capture status shows
+   instead.
+2. **Liquid Glass confinement.** `grep -rn "zeoGlass\|glassEffect\|ultraThinMaterial"`
+   across the app returns exactly two functional call sites:
+   `DecisionShelf.swift:54` and `ZeoMark.swift:56`. Nothing else in the
+   codebase — not `QuoteDocumentView`, not `MarginJudgment`, not
+   `QuoteArtifact` — calls `zeoGlass` or any glass/material modifier.
+3. **Shared identity across transitions.** `grep -rn "matchedGeometryEffect"`
+   returns three call sites: `QuoteArtifact.swift:40` (one identity,
+   `zeo.quote.artifact`, spanning `.quoteVisible` and `.settled`) and
+   `ZeoMark.swift:41,46` (one identity, `zeo.presence.mark`, spanning
+   `.idle` and `.invoked`). Both are explicit shared-identity bindings, not
+   incidental same-screen co-presence.
+4. **Build and existing tests.** `bash app/ZEOPlayground/build-playground.sh`
+   (with `NO_LAUNCH=1`) builds and ad-hoc-signs cleanly at head `28d2e233`.
+   `bash app/ZEOPlayground/test-playground.sh` passes all 14 resolver cases
+   (unchanged — `VoiceCommand.swift` has zero diff) plus both source guards
+   (no fixture-transcript string, no network/raw-audio-persistence
+   pattern). The repo's pre-push hook additionally ran the full Python
+   suite (1,078 passed, 1 skip, unrelated to this Swift change) before the
+   branch push succeeded.
+5. **13-inch composition.** Verified mechanically, not by render (see
+   Operator checkpoint below for why): no `maxHeight`/height cap exists on
+   the quote path (see sizing section above); the widest fixed-width
+   elements app-wide are `QuoteArtifact` and `DecisionShelf`, both
+   `560`/`maxWidth: 560`pt, comfortably under 1280pt; the window now opens
+   at the proof size by default via `defaultSize`/`idealWidth`/`idealHeight`
+   rather than shrink-wrapping to content under `.windowResizability(.contentSize)`
+   with no size hint, which was the prior build's actual condition.
+
+## What was NOT touched, and why
+
+- `VoiceCapture.swift`, `VoiceCommand.swift` — zero diff, confirmed by
+  `git diff --stat` against `1b2a17b813d74a6b538724c2bb5c409eaab3ef33`.
+- `VoiceReply.swift` — voice selection untouched; still speaks with the
+  placeholder `en-GB`/`Daniel` voice per the charter's explicit deferral.
+- `WindsorQuote.swift` — zero diff; still a hardcoded fixture (see above).
+- The one remaining "Mator" string, `VoiceSurface.swift:45` — not touched.
+  `Summoned.swift` no longer uses `VoiceSurface` at all (its own
+  `invokedStage` replaced it), so that file was never a screen this SOW
+  rebuilt; per the charter's Non-goals, hunting the remaining occurrence
+  as a side quest was refused. The two "Mator" strings that WERE inside
+  `Summoned.swift` ("Speak to Mator" and "Try 'Mator, show me...'") were
+  updated to "Speak to ZEO"/"Try 'ZEO, show me...'" because that file was
+  rebuilt as part of this SOW's normal work.
+
+## Evidence
+
+- App commit: `28d2e2334e3aaad61b5da82cec268a38a569bfe0`
+- App branch: `stream/zeo-app-vq1/sow-01` (new branch, not a reuse of
+  `stream/zeo-app-frontend-voice-poc/sow-01`), pushed to origin.
+- Branch point: `1b2a17b813d74a6b538724c2bb5c409eaab3ef33` (PR #45 merge).
+- `bash app/ZEOPlayground/build-playground.sh` (NO_LAUNCH=1): builds,
+  ad-hoc signs, verifies signature — green.
+- `bash app/ZEOPlayground/test-playground.sh`: 14/14 resolver cases pass,
+  both source guards pass — green.
+- Binary launched directly (`ZEOPlayground.app/Contents/MacOS/ZEOPlayground`)
+  and observed alive after 3 seconds with empty stdout/stderr and no
+  crash report under `~/Library/Logs/DiagnosticReports/` — confirms the app
+  does not crash on launch with the new window-sizing code path.
+
+## What this stream could NOT verify — the Operator checkpoint
+
+This execution ran in a sandboxed background environment with no display
+access: `osascript` window/size inspection failed with
+"osascript is not allowed assistive access" (-25211), and `screencapture`
+failed with "could not create image from display". **No screenshot or
+screen recording was produced or could be produced from this environment.**
+Every claim above is a mechanical/code-level verification (grep, diff,
+build, test, process-alive check) — none of it substitutes for actually
+seeing the sequence render, exactly as the charter says it cannot:
+
+- Does the sequence feel like one composed object changing responsibility,
+  not five screens?
+- Does the craftsmanship read as Things-3-caliber finishing?
+- Does the artifact (the quote) feel like the protagonist, with ZEO never
+  competing with it?
+- Is the disembodied-presence rule actually satisfied ON SCREEN — no felt
+  avatar/mascot quality even without a literal face?
+- Does the quote, now unconstrained in height, actually compose legibly at
+  1280×800 without feeling cramped or requiring excessive scrolling for a
+  single-line-item quote this short?
+
+None of these are answerable from this stream's environment. Per the
+charter's own acceptance section, no seat may substitute for this — only
+the Operator's render-and-listen verdict, on the Operator Mac, opening
+`app/ZEOPlayground/build-playground.sh`'s output, closes VQ-1.
+
+## Done when
+
+The Operator opens the built app on their own Mac at (or resized to) a
+13-inch MacBook window, runs the live sequence — "Speak to ZEO" →
+"ZEO, show me today's quote" → "Done speaking" → observe transcript, the
+"Preparing the Windsor quote…" phase, the quote materializing with the
+margin card attached, the floating glass shelf, a decision, and the recede
+— and confirms both the mechanical claims above hold on screen and the four
+perceptual questions the charter names read as satisfied. That verdict, not
+this checkpoint, closes `zeo-app-vq1` SOW-01.

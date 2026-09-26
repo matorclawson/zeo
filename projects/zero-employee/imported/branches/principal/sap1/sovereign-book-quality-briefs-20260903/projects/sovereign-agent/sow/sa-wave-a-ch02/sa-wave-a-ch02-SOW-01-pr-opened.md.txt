@@ -1,0 +1,122 @@
+---
+sow: sa-wave-a-ch02
+project: sovereign-agent
+rev: a
+n: 1
+schema_rev: 17
+created: 2026-09-04
+updated: 2026-09-04
+supersedes:
+requested_by: "Spawn brief to stream sa-wave-a-ch02: improve book/ch02_work_needs_governance (score 80/90, lowest of 13) per sap1's Wave A directive, chartered by Master (sovereign-agent) sam3 at msg_28e9e4ea-7842-4f5b-98b2-8484a2c1787c (issue #377), depth/practice/visuals focus, grounded claims, falsifiable exercises, no padding or gaming, run this repo's verification gates clean, open a PR without merging"
+status: HANDOVER
+lifecycle: HANDOVER
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org
+work_repo: profrodai/sovereign-agent
+work_worktree: /Users/rodbot/code/zeroemployeeorg/sovereign-agent
+branch: stream/sa-wave-a-ch02-2026-09-04
+last_host: rodbot-desktop
+last_head_sow_repo: n/a — no org-repo commits made by this stream
+last_head_work_repo: 4603818f4457c392ce3fac45b14abdb101d1decd
+issue_first: false
+standdown_cause: DOD-MET
+standdown_ground: "Task was improve-and-open-PR-only, not merge (RULING-372: workers don't merge to main). PR #75 opened against profrodai/sovereign-agent main from a clean branch off d185b48 (the pinned baseline SHA the directive scored against), MERGEABLE, make verify clean twice (once pre-open, once independently via the pre-push hook's own full gate re-run). Nothing further for this stream to do until a reviewing seat (Sparring sas5 or Master sam3) acts on PR #75."
+next_three_acts: ["Sparring (sovereign-agent) sas5 reviews PR #75 at its exact head 4603818f4457c392ce3fac45b14abdb101d1decd against production bytes per the pre-stated Wave A bar", "Master (sovereign-agent) sam3 independently re-verifies this stream's make-verify and word-count/figure-count claims before any merge decision, same discipline as prior packets", "Whoever reviews should weigh in on the flagged rubric-instrument gap this SOW reports below (figure captions structurally unreachable from sovereign-agent source under the current derive-book.mjs transform) — a Principal-level call per the directive's own 'file the rubric defect, hold the claim' instruction, not this stream's to resolve"]
+ledger:
+  - claim: rubric-mechanics-read-from-real-instrument-not-directive-paraphrase
+    state: FINDING
+    commit: n/a — recon only, profrod-site checkout untouched
+    check: "Read scripts/content-lint/book-score.mjs and config.mjs directly at profrod-site origin/main 816af07909b03f4bbd75b82319089f5c93f61f44 (the head Sparring sas5 independently re-verified post-merge per issue #377 comment). Confirmed the exact heading regexes pedagogy/practice check (/expected (output|observations?|result)/i, /break|attack|falsif|failure|experiment|adversarial/i), the figures formula (images.length + directives.filter(name==='diagram').length, recommendedFigures = max(2, ceil(words/2000))), and — critically — that scripts/derive-book.mjs step 3 mechanically wraps a bare ```mermaid fence as `:::diagram\\n...\\n:::` with NO title attribute, meaning captionedFigures cannot be earned from sovereign-agent source under the current pipeline for any chapter, not just ch02"
+    gate: "direct git show of both scripts at the exact verified head — not inferred from the directive's summary of the rubric"
+  - claim: all-new-implementation-claims-verified-against-current-production-bytes
+    state: FINDING
+    commit: n/a — recon via Explore subagent, cross-checked directly
+    check: "Organization.accept()'s six sub-obligations (re-run checks, evidence binding, receipts, review+no-self-approval, required_effect_kind, state-digest staleness) confirmed at exact src/sovereign_agent/organization.py line ranges. The 'duplicate-event-drift scar' comment confirmed verbatim in checks.py. All 10 falsification bullets in the existing chapter text confirmed to map to real tests in test_acceptance_falsification.py by name. tests/test_causal_binding.py's module docstring and test_condition_true_but_no_effects_exist_at_all_is_refused confirmed verbatim as grounding for the new Exercise 8 -- including catching and correcting an early drafting overclaim (the docstring supports 'a version of the TEST's own verification logic was caught pre-merge,' not 'a buggy guard shipped to production,' and the chapter prose was rewritten to say only the former)"
+    gate: "direct file reads of organization.py, checks.py, test_acceptance_falsification.py, test_causal_binding.py at sovereign-agent HEAD d185b48 -- exact line numbers cited in commit message and PR body"
+  - claim: new-exercise-8-python-block-runs-clean-and-output-matches-exactly
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@4603818f4457c392ce3fac45b14abdb101d1decd"
+    check: "Dry-ran the exact committed code block standalone (uv run python) before committing, capturing real stdout: 'contributing executions: 0' / 'stock check passes anyway: True' / 'REFUSED because: True' / 'buggy guard would have refused: False'. Then ran scripts/verify_book_snippets.py against the full committed chapter (all 11 python blocks, cumulative namespace, document order, matching how the real verifier executes it) -- ch02 reports '11 python block(s), 10 text-pair(s) checked -- ok', and the full-repo run reports 'book snippets sound: 13 chapters, 93 python block(s) executed, 83 text-pair(s) checked, all matched'"
+    gate: "uv run python scripts/verify_book_snippets.py -- exit 0, exact stdout match asserted by the tool itself, not eyeballed"
+  - claim: all-three-mermaid-diagrams-parse-clean-against-the-real-rendering-package
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@4603818f4457c392ce3fac45b14abdb101d1decd"
+    check: "Wrote a throwaway jsdom+mermaid.parse() script mirroring profrod-site's own scripts/check-book-diagrams.mjs method exactly, ran it from inside the profrod-site checkout (for correct node_modules resolution) against the sovereign-agent chapter file, deleted the scratch script immediately after -- no profrod-site file left changed. All 3 diagrams (1 pre-existing, 2 new) returned OK. profrod-site's own content/book/ tree and git state confirmed untouched by `git status` in that checkout before and after"
+    gate: "node .scratch-mermaid-check.mjs <path> -- 'diagram N: OK' per diagram, script removed same command sequence"
+  - claim: coverage-manifest-entry-and-snippet-count-canary-both-pass-their-own-verifiers
+    state: SHIPPED
+    commit: "profrodai/sovereign-agent@4603818f4457c392ce3fac45b14abdb101d1decd"
+    check: "book/coverage_manifest.json's new ch02 concept entry (credited-execution-must-have-caused-the-effect) validated by scripts/verify_book_depth.py -- symbols are real AST nodes (grep-confirmed contributing_executions at organization.py:1366), tests are real node ids, source_text is an exact substring match. tests/test_book_snippets_verifier.py's hardcoded regression canary (previously pinned at exactly 92 blocks/82 pairs) updated to 93/83 to reflect this PR's one legitimate new block -- caught by the test itself failing on first make verify attempt, not found by manual count, then fixed and re-verified"
+    gate: "make verify -- full local run, exit 0, run twice (manual pre-push + pre-push hook's own independent re-run), both clean"
+  - claim: word-count-and-figure-ratio-checked-against-real-formula-not-guessed
+    state: FINDING
+    commit: n/a — measurement only
+    check: "Chapter word count (regex \\b[\\w']+\\b over full file, matching parse.mjs's wordCount()) went 5558 -> 6980, held inside the rubric's chapterWords idealMin/idealMax band (4000-7000) with deliberate ~20-word margin after two rounds of trimming when an earlier draft landed at 7009 (over) then exactly 7000 (zero margin). Figure count (images + diagram directives, per parse.mjs) went 1 -> 3 against a recommendedFigures of max(2, ceil(words/2000)) = 4 at the new word count -- did not add a 4th diagram to close this ratio mechanically; no further load-bearing gap was found to justify one, and the directive names 'diagram count alone is not value' explicitly"
+    gate: "python3 word-count script replicating parse.mjs's exact regex, run after every edit round, not computed once and assumed stable"
+---
+
+# SOW — sa-wave-a-ch02 · Rev A (PR #75 opened, verification clean, one rubric gap flagged)
+
+## 0. Boot and identity
+
+Execution model AGENT (RULING-206). `sow-lint --locate sa-wave-a-ch02` run from `/Users/rodbot/code/zeroemployeeorg/org` (the corpus root — the initial attempt from the sovereign-agent working directory failed with "run from inside the corpus, or pass its path," corrected by cd'ing to the org checkout) found no existing chain dir — this is the stream's genesis SOW. `sow-lint --inbox sa-wave-a-ch02` found zero documents, zero open questions, only the fleet-wide binding-rulings list (RULING-292, RULING-419, RULING-421, RULING-403, RULING-404, RULING-326, RULING-328, others), none of which fence this task's specific mechanics.
+
+The shared org checkout sits on `principal/sap1/sovereign-book-quality-briefs-20260903` with pre-existing untracked directories (`projects/sovereign-agent/sow/sa-pr415-split/`, `projects/zero-employee/sow/zeo-app-vs0/`) that predate this session and were not created or touched by this stream — same hazard the sibling `sa-pr415-split` stream's SOW already documented. Confirmed via `git status`/`git branch --show-current` before writing anything; only this SOW's own file was added.
+
+## 1. Task, as briefed, and one discrepancy checked before proceeding
+
+Briefed to improve `book/ch02_work_needs_governance` per "the Principal's own directive," citing org issue #377 and org PR #415. Before starting, checked whether that directive was actually live and binding rather than trusting the paraphrase:
+
+- The directive file (`BOOK-SCORE-OPTIMIZATION-DIRECTIVE-2026-09-03.md`) is committed (`50ed737c`) but org PR #415, which files it, is still **OPEN** — not merged to `origin/main` at task start.
+- Read issue #377's full comment trail rather than stopping at that finding. It showed: Sparring sas5 independently re-verified the score instrument on profrod-site trunk `816af07909b03f4bbd75b82319089f5c93f61f44` post-merge (approval had been bound to a different pre-merge head, `9a2b2fbe`, so re-verification was not optional); Master sam3 independently re-verified the same and **explicitly chartered `sa-wave-a-ch02`** at `msg_28e9e4ea-7842-4f5b-98b2-8484a2c1787c` (2026-09-04T00:00:00Z), citing exactly this scope (ch02, score 80/90, depth/practice/visuals, grounded claims, no padding, flag rather than force mismatches). PR #415 remains open only for an unrelated bundling reason (a zero-employee brief mixed in with six already substance-co-signed sovereign-agent briefs) — a separate stream (`sa-pr415-split`) was chartered to fix that, and has already opened PR #424 with the sovereign-agent-only content.
+- Conclusion: the charter is current and the directive's content is accepted and acted upon by both Master and Sparring, independent of PR #415's own filing housekeeping. Proceeded on that basis rather than escalating a non-blocking discrepancy.
+
+## 2. What was done
+
+Read the full current `book/ch02_work_needs_governance/README.md` (887 lines) and `INSTRUCTOR.md` end to end. Dispatched a research subagent to verify every implementation claim already in the chapter against current production bytes (all confirmed accurate) and to locate grounded material for a new mechanism trace — it found `tests/test_causal_binding.py`'s own module docstring documenting exactly the kind of near-miss-guard incident needed for a real mutation exercise.
+
+Read the **actual scoring rubric source** (`scripts/content-lint/book-score.mjs`, `config.mjs`, `parse.mjs`, `derive-book.mjs`) at the profrod-site head Sparring verified, rather than working from the directive's paraphrase of it. This surfaced two load-bearing, literal mechanics the directive's prose summary did not spell out: (a) `pedagogy`/`practice` check for headings matching specific regexes including `/expected (output|observations?|result)/i` and `/break|attack|falsif|failure|experiment|adversarial/i` — ch02 had zero headings matching either; (b) `derive-book.mjs` mechanically wraps every bare `` ```mermaid `` fence as a caption-less `:::diagram` directive, meaning the `captionedFigures` score component is structurally unreachable from sovereign-agent source for any chapter under the current pipeline, not just ch02.
+
+Made four changes to `book/ch02_work_needs_governance/README.md`: a new "Expected results and invariants" section (falsifiable per-layer predicates, cross-referenced to which exercise falsifies which layer); a new Exercise 8 (a real input→state-transition→observable-refusal trace through `Organization.accept()`, with a mutation case reproducing a historically-caught near-miss guard predicate and showing the false green it would have produced); two new Mermaid diagrams (the seven-layer build/recovery ladder; the existing proof graph redrawn with the five named attacks pinned to the edges they sever) each with a "What this figure shows" caption sentence; one new recall question. Updated `INSTRUCTOR.md` with one matching observation checkpoint. Added one new concept entry to `book/coverage_manifest.json` for the new exercise's mechanism, citing real AST symbols and test node ids. Updated one hardcoded regression-canary assertion in `tests/test_book_snippets_verifier.py` (92→93 blocks, 82→83 pairs) that the full `make verify` run caught failing on the first attempt, after the new exercise legitimately added one executable block.
+
+Corrected one of my own early drafting overclaims before committing: an initial pass said the historical near-miss guard "shipped... before it reached production" (internally contradictory, and not what the evidence shows). Re-checked the test file's docstring and the production comment directly, and rewrote the chapter text to say only what is supported — a flaw in the *test's own* first-draft verification logic, caught by both reviewers before merge, not a production incident.
+
+Trimmed word count twice after measuring against the real `wordCount()` regex (an earlier draft landed at 7009, one over the rubric's ideal ceiling of 7000; trimmed to exactly 7000, still zero margin; trimmed again to 6980 for a genuine safety margin) rather than leaving it at a boundary value that a slightly different word-counting implementation could tip over.
+
+## 3. Verification evidence
+
+```
+$ make verify   (run twice: once manually pre-push, once by the pre-push hook's own independent re-run)
+...
+book snippets sound: 13 chapters, 93 python block(s) executed, 83 text-pair(s) checked, all matched
+book depth sound: 12 chapter(s) at full depth verified, 1 tour chapter(s) verified, 0 pending, 2 explicit known gap(s) on record
+book labs: PASS (13 labs, solutions deterministic twice)
+436 passed, 10 deselected
+... (lint, mypy, curriculum, doctor, demo, onboarding smoke all OK)
+
+$ node .scratch-mermaid-check.mjs book/ch02_work_needs_governance/README.md   (run from profrod-site checkout, script deleted immediately after)
+diagram 1: OK
+diagram 2: OK
+diagram 3: OK
+
+$ gh pr view 75 --repo profrodai/sovereign-agent --json files,headRefOid,mergeable
+files: book/ch02_work_needs_governance/INSTRUCTOR.md, book/ch02_work_needs_governance/README.md,
+       book/coverage_manifest.json, tests/test_book_snippets_verifier.py   (exactly these 4)
+headRefOid: 4603818f4457c392ce3fac45b14abdb101d1decd
+mergeable: MERGEABLE
+```
+
+## 4. What is left (restaufwand)
+
+- Sparring (sovereign-agent) sas5 review at exact head `4603818f4457c392ce3fac45b14abdb101d1decd` — not performed by this stream, no standing to self-certify.
+- Master (sovereign-agent) sam3's own independent re-verification before any merge decision, per this corpus's standing discipline (never trust a stream's self-report).
+- **The flagged rubric/pipeline gap is a Principal-level call, not resolved here**: figure captions cannot be earned from sovereign-agent source under the current `derive-book.mjs` transform (no `title` attribute is ever added to a wrapped `:::diagram` directive), so the `captionedFigures` score component will likely read 0 for every chapter's every figure until profrod-site's own issue #377 Holding 2 packet (explicitly "owned upstream") changes either the transform or the source-side convention. Per the directive's own instruction ("do not silently optimize around a suspected bad metric... file the rubric defect and hold the claim"), this is reported rather than worked around.
+- This stream does not know the resulting score. `make sync-book` / `make score-book` against this candidate head is explicitly a profrod-site-side step the directive assigns to Master after merge — not run here, per the task's explicit constraint not to touch or re-score profrod-site.
+
+## 5. Report back
+
+- **PR**: https://github.com/profrodai/sovereign-agent/pull/75
+- **Exact head SHA**: `4603818f4457c392ce3fac45b14abdb101d1decd`
+- **make verify**: clean, run twice independently, full output in §3
+- **Rubric gap flagged**: figure captions structurally unreachable from sovereign-agent source under the current `derive-book.mjs` transform — see §4, this SOW's `next_three_acts`, and the PR body's "Explicitly NOT done" section
+- **Not merged**: per RULING-372, this stream has no merge authority

@@ -1,0 +1,34 @@
+---
+sow: runtime-woodpecker-retirement
+n: 40
+schema_rev: 17
+project: zero-employee
+status: FINDING
+lifecycle: RECON
+created: "2026-09-15"
+updated: "2026-09-15"
+genre: sow
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zero-employee
+requested_by: Operator migrations first and restore protected mergeability
+---
+
+**Created:** 2026-09-15 · **Last-updated:** 2026-09-15 · **Status:** FINDING
+
+Migrations remain first; inference is parked. This continues SOW39. Runtime PR124 now publishes e1b65659e0e656f641736188e7cfa5c40ae4b8e5, containing the retained-source publication repair. GitHub readback confirms that head, ready status and REVIEW_REQUIRED. PR113, PR123 and PR124 remain unmerged.
+
+The repair passed full isolated gate19, with all51 overlaid files matched back to the worktree and log302475318afb750e2fafbbe1d33ee13f6e9e6c44b2818c8738a17611463a9678. Signed qualification request93530d672b480ece28f5f287853c8aa2e5cbc342c15dc1279985844bfb3511aa also passed, log0a18a73bda1571a6d3e7d330f47b0b2d814fae0d973065eabbb59c6549fe7b8e. Its independently retrieved Darwin publisher binary has SHA363e11eddec26dbdf0d7f1c1ff1a431f0901a1558ed22e6fed4b30a91955875c. Using that verified binary, the existing required-plan, exact-source, destination and separate-publisher checks succeeded. Publication returned PUBLISHED with receipt digestsha256:52d8564ffb88ee16278f2a81475fa01693aa6eaccdc9b71eca5fe14b2b33d584. The earlier publisher refusal remains preserved; no direct push bypass was used.
+
+The production code now reads the retained private bundle, compares its hash to the verified signed receipt and compares its sole bundled HEAD to the exact clean checkout. Tests distinguish two compression encodings of identical committed content and reject wrong bundled HEAD, corruption, missing source and source symlinks. Git's documented compression and pack reuse controls support why archive bytes are not a canonical repository identity: https://git-scm.com/docs/git-pack-objects. Direct consecutive-bundle mismatch evidence is in SOW39.
+
+An additional cold clone, qualification-v3, passed the real macOS gate on a0f112af with cleanup_complete true under request0782f181a8576a58314ac3d5f5cf6690ff3b6a2ea1e497673b4265d3ab1d9f81, logaf19dd963e527b5b2556e8abedcbbabc7fd8b67a8cd35e36ea6a2e423cca5971. Principal cloned its stopped disk to template zeo-native-template-20260915-v2 and sanitized only that new template through the offline helper. Original qualification disks remain retained. The clean script succeeded and synced; shutdown RPC disconnected during guest halt, and Tart subsequently confirmed the helper stopped. No root RPC was reopened in any worker target.
+
+The new unaccepted template content digest is d1b4cb1df42afcbed494adeb6ac7f874a430132e38979a4d6c45edb0329ae715. Files: config.json592bytes SHA1fb591bdaf0c2b63e29fb9fe9dc1bc8bbdc928f4ef0ea91304e3a3df97ef36f6; disk.img60000000000bytes SHA4c49f6063dc3c32a0a2bbcf986ed9da12ba038d8bcc39ed5b6231fba8ac99dc7; nvram.bin33570816bytes SHAbfd0de25dea4f62b506e80bc0b6be15315783ba36f7669a0af417ec77c707966. Measurement observed stable inode/size/mtime throughout streaming and used Runtime's sorted filename-NUL/content-NUL algorithm. Config remains489c20093d68e7a17f4f3084f7e2077f68533fcf2a345f2359dfd093d4a4f0a4, with the a0f112af controller/runner pins in SOW39. No qualification signature was produced.
+
+The new template's fresh qualification-v4 clone ran actual sourcee1b65659 successfully, including real launchd restart PID1400 to1409 with distinct births and binarybde14e39b1a9f7fa79150b46d15ea6ab81dc0c5ee7eebd29437c8697ed828ebe. However requestc1f6d3af07c2d366b55368e8c136ff0bf389f645035bd7bf50e23658ca71ac9d returned UNKNOWN with cleanup_complete false, logaae7455db4ba822d06245095097aeae2541275d0a62f45f97df1c6c6aa5f064a. The improved reason now proves the failing boundary: cleanup_unconfirmed:nativecontroller.uid_census_unconfirmed:exit status89. Login retirement did not report failure. The UID census's exact substage and remaining processes are not yet established. This is not a passing native required check. Earlier successful attempts do not overwrite this failure.
+
+The separately qualified Go codec independently decoded and validated all three latest native request/result/log bindings in the isolated Linux guest. It preserved two PASS results and this UNKNOWN exactly. Evidence: native-runtime-provision-v1/independent-decode-v2.log. The failed target was stopped and retained; the new golden template was never booted.
+
+A further uncommitted diagnostic change preserves V2 cleanup rules in a V3 guest template while reporting initial/TERM/final census stage and, only for validated numeric PIDs surviving the final census, process ID/parent/UID/executable observations. No process exemption or relaxed absence check was introduced. Production controller error reporting carries the bounded diagnostic output. Inert tool tests passed in isolated gate20; full make verify is running. The active org worker was gracefully stopped after terminal pipeline inventory for that reservation and must be restored after the gate. Org server remained running; its latest verified live report passed accepted main ae2f9108a472ee190606270b075850ccdedea4ed. inspect-owned-ci-v2.py now reads the actual active server root rather than an obsolete retained report.
+
+Next: finish gate20, qualify and provision the diagnostic controller through the same isolated paths, identify and repair the actual census failure, then complete accepted native admission and bounded normal Runtime routing/publication. The established Operator anchor/signing tool and owner-only full protection export remain requested and absent. Runtime ruleset21196807 is unchanged, requiring ci/zeo/runtime from App4796237 and macos-unit1 from Actions App15368. No required check, review or branch protection was bypassed. Independent review and protected merges remain necessary; remaining commissioned repository migrations follow Runtime. All evidence is retained under /Users/rodbot/.local/share/zeo/woodpecker-retirement-20260914-v1.
