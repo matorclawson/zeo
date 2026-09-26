@@ -1,0 +1,85 @@
+ rodbot@Mac-mini  ~  >....
+<dict>
+        <key>Label</key><string>$L</string>
+        <key>UserName</key><string>$U</string>
+        <key>GroupName</key><string>$U</string>
+        <key>ProgramArguments</key>
+        <array>
+                <string>$BIN</string><string>daemon</string><string>run</string>
+                <string>--label</string><string>$L</string>
+                <string>--runtime-root</string><string>$R</string>
+                <string>--operator-socket</string><string>$OP/operator.sock</string>
+                <string>--gateway-user</string><string>zeo-gateway</string>
+                <string>--seat-socket</string><string>$SE/seat.sock</string>
+                <string>--seat-user</string><string>rodbot</string>
+        </array>
+        <key>EnvironmentVariables</key>
+        <dict><key>HOME</key><string>$H</string><key>TMPDIR</key><string>$R/tmp/</string></dict>
+        <key>Umask</key><integer>63</integer>
+        <key>RunAtLoad</key><true/>
+        <key>KeepAlive</key><true/>
+        <key>StandardOutPath</key><string>$LOG/operator-runtime.out.log</string>
+        <key>StandardErrorPath</key><string>$LOG/operator-runtime.err.log</string>
+</dict>
+</plist>
+EOF
+)
+if [ -e $P ]; then
+  [ "$(cat $P)" = "$PLIST" ] && [ "$(stat -f '%Su:%Sg %Lp' $P)" = "root:wheel 644" ] || { echo "STOP: $P exists but differs from this step's; nothing changed. Tell ZEO-RT."; exit 1; }
+  echo "== the job file is already as this step makes it"
+else
+  for d in $R $LOG; do [ -e $d ] && { echo "STOP: $d exists without the job file (half-done); run the undo for step 2c-ii, then this step again."; exit 1; }; done
+  mkdir $R $R/tmp $LOG && chown $U:$U $R $R/tmp $LOG && chmod 700 $R $R/tmp $LOG &&
+  printf '%s\n' "$PLIST" > $P && chown root:wheel $P && chmod 644 $P && plutil -lint $P >/dev/null ||
+    { echo "STOP: creation failed part-way; run the undo for step 2c-ii, then this step again."; exit 1; }
+  echo "== made $R, $LOG and $P"
+fi
+launchctl print system/$L >/dev/null 2>&1 || { launchctl bootstrap system $P && echo "== started $L"; }
+for i in $(seq 1 30); do [ -S $OP/operator.sock ] && [ -S $SE/seat.sock ] && break; sleep 1; done
+# The seat door, asked as rodbot: one framed console.catalog request.
+ask() { sudo -u rodbot /bin/bash -c 'p="{\"api_version\":1,\"request_id\":\"readback\",\"method\":\"$1\"}"; n=${#p}; { printf "\\x$(printf %02x $((n>>24&255)))\\x$(printf %02x $((n>>16&255)))\\x$(printf %02x $((n>>8&255)))\\x$(printf %02x $((n&255)))"; printf "%s" "$p"; sleep 1; } | nc -U "$2" 2>&1 | tail -c +5' _ "$1" "$2"; }
+pidof() { launchctl print system/$L 2>/dev/null | awk '/^\tpid = /{print $3}'; }
+echo "--- readback (paste this back to ZEO-RT)"
+echo "job: $(launchctl print system/$L 2>/dev/null | awk '/^\tstate = /{print $3}') pid=$(pidof) user=$(ps -o user= -p $(pidof) 2>/dev/null)"
+ls -l $P $BIN; ls -ld $R $LOG; ls -l $OP/operator.sock $SE/seat.sock 2>&1
+echo "seat door, as rodbot, console.catalog: $(ask console.catalog $SE/seat.sock | head -c 160)"
+echo "seat door, as rodbot, operator.request: $(ask operator.request $SE/seat.sock | head -c 160)"
+echo "operator door, as rodbot: $(sudo -u rodbot /bin/test -r $OP && echo 'CAN ENTER (wrong)' || echo 'cannot enter the folder (right)')"
+echo "r4 item 10, rodbot writes: binary=$(sudo -u rodbot /bin/test -w $BIN && echo YES || echo no) plist=$(sudo -u rodbot /bin/test -w $P && echo YES || echo no) root=$(sudo -u rodbot /bin/test -w $R && echo YES || echo no) store=$(sudo -u rodbot /bin/test -w $R/index.db && echo YES || echo no)"
+echo "r4 item 11, rodbot reads the store: $(sudo -u rodbot /bin/ls $R >/dev/null 2>&1 && echo YES || echo no)"
+old=$(pidof); launchctl kill SIGKILL system/$L >/dev/null 2>&1; new=""
+for i in $(seq 1 30); do sleep 1; new=$(pidof); [ -n "$new" ] && [ "$new" != "$old" ] && break; done
+echo "r4 item 12, restart after kill: old pid $old, new pid ${new:-none}"
+for i in $(seq 1 30); do [ -S $SE/seat.sock ] && break; sleep 1; done
+echo "seat door after restart: $(ask console.catalog $SE/seat.sock | head -c 80)"
+ok=yes
+[ "$(stat -f '%Su:%Sg %Lp' $P)" = "root:wheel 644" ] || ok=no
+[ -n "$new" ] && [ "$new" != "$old" ] || ok=no
+[ "$(ps -o user= -p $new 2>/dev/null)" = "$U" ] || ok=no
+for f in $BIN $P $R; do sudo -u rodbot /bin/test -w $f && ok=no; done
+sudo -u rodbot /bin/ls $R >/dev/null 2>&1 && ok=no
+sudo -u rodbot /bin/test -r $OP && ok=no
+ask console.catalog $SE/seat.sock | grep -q '"error"' && ok=no
+ask operator.request $SE/seat.sock | grep -q 'operator.method_refused' || ok=no
+[ $ok = yes ] && echo "STEP 2C-II OK" || echo "STEP 2C-II NOT OK: see the lines above"
+STEP2CII
+Password:
+host: Mac-mini
+== made /Users/zeo-runtime/runtime, /Users/zeo-runtime/logs and /Library/LaunchDaemons/org.zeroemployee.zeo.operator.plist
+== started org.zeroemployee.zeo.operator
+--- readback (paste this back to ZEO-RT)
+job: running pid=78314 user=zeo-runtime
+-rw-r--r--  1 root  wheel      1376 Sep 26 03:42 /Library/LaunchDaemons/org.zeroemployee.zeo.operator.plist
+-rwxr-xr-x@ 1 root  wheel  35265776 Sep 26 03:35 /usr/local/libexec/zeo/zeo
+drwx------   4 zeo-runtime  zeo-runtime  128 Sep 26 03:42 /Users/zeo-runtime/logs
+drwx------@ 13 zeo-runtime  zeo-runtime  416 Sep 26 03:42 /Users/zeo-runtime/runtime
+srw-rw----@ 1 zeo-runtime  zeo-gateway  0 Sep 26 03:42 /private/var/zeo-operator/operator.sock
+srw-rw----@ 1 zeo-runtime  zeo-seats    0 Sep 26 03:42 /private/var/zeo-seat/seat.sock
+seat door, as rodbot, console.catalog: {"api_version":1,"request_id":"readback","error":{"code":"console.invalid_request","message":"EOF"}}
+seat door, as rodbot, operator.request: {"api_version":1,"request_id":"readback","error":{"code":"operator.method_refused","message":"refused by the seat socket boundary"}}
+operator door, as rodbot: cannot enter the folder (right)
+r4 item 10, rodbot writes: binary=no plist=no root=no store=no
+r4 item 11, rodbot reads the store: no
+r4 item 12, restart after kill: old pid 78314, new pid 78760
+seat door after restart: {"api_version":1,"request_id":"readback","error":{"code":"console.invalid_reques
+STEP 2C-II NOT OK: see the lines above

@@ -59,7 +59,7 @@ fi
 launchctl print system/$L >/dev/null 2>&1 || { launchctl bootstrap system $P && echo "== started $L"; }
 for i in $(seq 1 30); do [ -S $OP/operator.sock ] && [ -S $SE/seat.sock ] && break; sleep 1; done
 # The seat door, asked as rodbot: one framed console.catalog request.
-ask() { sudo -u rodbot /bin/bash -c 'p="{\"api_version\":1,\"request_id\":\"readback\",\"method\":\"$1\"}"; n=${#p}; { printf "\\x$(printf %02x $((n>>24&255)))\\x$(printf %02x $((n>>16&255)))\\x$(printf %02x $((n>>8&255)))\\x$(printf %02x $((n&255)))"; printf "%s" "$p"; sleep 1; } | nc -U "$2" 2>&1 | tail -c +5' _ "$1" "$2"; }
+ask() { sudo -u rodbot /bin/bash -c 'p="{\"api_version\":1,\"request_id\":\"readback\",\"method\":\"$1\",\"params\":{}}"; n=${#p}; { printf "\\x$(printf %02x $((n>>24&255)))\\x$(printf %02x $((n>>16&255)))\\x$(printf %02x $((n>>8&255)))\\x$(printf %02x $((n&255)))"; printf "%s" "$p"; sleep 1; } | nc -U "$2" 2>&1 | tail -c +5' _ "$1" "$2"; }
 pidof() { launchctl print system/$L 2>/dev/null | awk '/^\tpid = /{print $3}'; }
 echo "--- readback (paste this back to ZEO-RT)"
 echo "job: $(launchctl print system/$L 2>/dev/null | awk '/^\tstate = /{print $3}') pid=$(pidof) user=$(ps -o user= -p $(pidof) 2>/dev/null)"

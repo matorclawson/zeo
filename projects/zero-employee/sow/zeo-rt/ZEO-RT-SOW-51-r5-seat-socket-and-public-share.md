@@ -225,3 +225,23 @@ r5 §3 puts one operator act in the middle: adding the key on GitHub. So 2c-iii 
   - `git push --dry-run` to a throwaway ref is refused by GitHub as read-only;
   - as `rodbot`, reading the key and the copy both fail.
 - **The undos** move `~/.ssh` and the copy to root-only archives. Removing the key on GitHub is the operator's act, and the undo text says where.
+
+## Update, 02:48Z: the operator runtime is live (2c-ii stands); step 2c-iii-a posted
+
+- **The operator's run** (`step2c-ii-readback-operator.txt`, #729 comment 5842469584):
+  - it made the data folder, the logs and the job file, and started the job;
+  - job running as `zeo-runtime`;
+  - r4 items 10 and 11: all no;
+  - item 12: restart after SIGKILL, old pid 78314, new pid 78760;
+  - the seat door refused `operator.request`, and `rodbot` could not enter the operator folder.
+  - The last line read `STEP 2C-II NOT OK`.
+- **A defect of ZEO-RT's, in the readback only.** Its `console.catalog` test request had no `params` field. `console.catalog` requires one (`strictTerminalRequest`), so the runtime answered `console.invalid_request: EOF`, and the OK line failed on it. That answer shows the seat door had admitted `rodbot` and passed the method on.
+  - The step text is corrected: `"params":{}` is added to its request. The run version is kept as `step2c-ii-runtime-job.as-run.sh.txt`.
+  - The corrected request was tested live. The operator doesn't need to run anything again.
+- **ZEO-RT's live read** (`step2c-ii-zeort-live-read.txt`, 02:44:18Z) settles 2c-ii:
+  - state running, `runs = 2`, pid 78760 as `zeo-runtime`, from `/usr/local/libexec/zeo/zeo`;
+  - `console.catalog` with `params {}` returns the empty terminal list, with the observer as pid and uid 501 only;
+  - `console.snapshot`, `console.list`, `ledger.say`, `change.authorize` and `terminal.launch` get `seat.method_refused`, and `operator.request` gets `operator.method_refused`;
+  - `rodbot` can't connect to `operator.sock`, list the store, or read the logs.
+- **The same read is 2c-iii-a's fresh probe:** the home holds only `logs` and `runtime`.
+- **Step 2c-iii-a is posted** (#729 comment 5842482120), with the operator's GitHub act spelled out.
