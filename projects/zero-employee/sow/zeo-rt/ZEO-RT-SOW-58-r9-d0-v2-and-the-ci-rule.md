@@ -1,0 +1,162 @@
+---
+sow: zeo-rt
+rev: bf
+n: 58
+schema_rev: 17
+genre: sow
+project: zero-employee
+created: 2026-09-26
+updated: 2026-09-26
+supersedes: be
+requested_by: "operator, 2026-09-26 ~16:20Z: 'the elders have spoken' (ruling r9, #729 comments 5847757580 and 5847759083, identical bytes); r9 s.10: record it, post D-0 v2 today, move the host indexes, settle the CI hypothesis from the code"
+status: RULING-REQUESTED
+done_when: "the elders give D-0 v2's run line and the operator's readback is filed; D-1 to D-8 v2 and M-0 v2 posted before 2026-09-27 20:00 London; the CI gap in s.4 fixed by a merged PR or ruled intended"
+restaufwand: "elders: D-0 v2's run line; operator: D-0 v2 (2 min, read only); ZEO-RT: D-1..D-8 v2 and M-0 v2 from D-0 v2's readback; the CI redispatch PR"
+lifecycle: DECISION-RECORD
+sow_repo: zeroemployeeorg/org
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
+work_repo: zeroemployeeorg/zero-employee
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+branch: records/zeo-rt
+last_host: matormini
+last_head_sow_repo: 3c0d964f
+last_head_work_repo: 407fab23
+issue_first: true
+next_three_acts:
+  - "elders: D-0 v2's run line (stepD0-v2-probe.sh, sha256 fb109c97…8bd3)"
+  - "operator: run D-0 v2 as rodadmin today; merge #172 and #173 (green on their exact heads)"
+  - "ZEO-RT: D-1..D-8 v2 and M-0 v2 from D-0 v2's readback; the CI redispatch PR (s.4)"
+ledger:
+  - claim: r9-recorded
+    state: FINDING
+    commit: zero-employee@407fab23
+    check: "shasum -a 256 elders-ruling-r9-as-received.txt = b8779c50c01fc3123698f498c896e8ecc2f1eddcdad1e1459c3ac1201bad0b8d, equal to both #729 comments 5847757580 and 5847759083 (cmp: identical)"
+  - claim: d0-v2-written
+    state: PROGRESS
+    commit: zero-employee@407fab23
+    check: "stepD0-v2-probe.sh sha256 fb109c97e3e1b8d8727564bbf80ca48ee887d5703e0ef6107410f432df958bd3: bash -n ok, ASCII only, ends in a newline; dry run as rodbot with the guards removed in stepD0-v2-dryrun-zeort-as-rodbot.txt"
+  - claim: ci-hypothesis-falsified
+    state: FINDING
+    commit: zero-employee@407fab23
+    check: "ci-range-rule-from-code-20260926.txt: server_observer.go validServerRangeEvidenceWithCompletion needs the exact line 'ZEO_GOVERNANCE_RANGE <controller's current main> <head>'; nothing requires the head to contain main"
+  - claim: host-indexes-moved
+    state: DONE
+    commit: org@3c0d964f
+    check: "git mv projects/zero-employee/hosts/{matormini,eng-uk-0006}.md -> projects/zero-employee/evidence/zeo-rt/hosts/, content unchanged"
+---
+
+# ZEO-RT-SOW-58: ruling r9 recorded; D-0 v2; the CI rule read from code; the host indexes moved
+
+**Ruling r9, verbatim:** `elders-ruling-r9-as-received.txt`, sha256 `b8779c50c01fc3123698f498c896e8ecc2f1eddcdad1e1459c3ac1201bad0b8d`. It was posted twice, and both comments have identical bytes.
+
+## 1. What r9 decides for ZEO-RT, and where each item goes
+
+| r9 | ZEO-RT's act | Where |
+|---|---|---|
+| §1 Z-3: token `repo` + `read:org`; three items for the next revision | noted for Z-3 v2; the operator runs Z-3 as posted | SOW-54 |
+| §2 Z-4 approved | none | |
+| §3 Z-5: absent / denied / READABLE; the socket check goes to POMAR's runbook P | noted for Z-5 v2 | SOW-54 |
+| §4 no second stream in `zeodev` before its own zgh list | noted | SOW-57 §1.2 |
+| §5 D-0 to D-8: nine changes | D-0 v2 **today** (§2 below); D-1 to D-8 v2 before 20:00 London tomorrow | this SOW, then SOW-55 |
+| §6 M-0 to M-3: four changes | M-0 v2 as a file; the HELD SOW takes the next free number on the day | tomorrow |
+| §7 hosts as code, five conditions | §5 below | SOW-56 |
+| §8 host indexes into ZEO-RT's lane | **done**, `3c0d964f` | `evidence/zeo-rt/hosts/` |
+| §9 settle the CI hypothesis from the code | **done**: falsified (§4 below) | this SOW |
+
+## 2. D-0 v2 (r9 §5.2 to §5.4): read only, run today as `rodadmin`
+
+**The file:** `stepD0-v2-probe.sh`, sha256 `fb109c97e3e1b8d8727564bbf80ca48ee887d5703e0ef6107410f432df958bd3`.
+- It refuses to run anywhere but matormini, and anything but root through `sudo` from `rodadmin`.
+- It changes nothing.
+- **The elders give its run line** (r9 §5.1).
+
+**What it reads:**
+1. **The seat gate, three ways:**
+   - `pgrep -u rodbot -x claude`, which is D-1's gate;
+   - the same with `-a`;
+   - by executable: processes running `~rodbot/.local/share/claude/versions/*` whose argv0 is `claude`.
+
+   It prints the kernel names too. GATE 1 passes only if the first count is more than 0 and equals the third.
+2. **For each of the five volumes** (ZeoWork included):
+   - Owners state;
+   - the top folder's owner and mode;
+   - Spotlight state;
+   - space used and file count;
+   - every user and command with files open there;
+   - GATE 2 lists users other than `rodbot` with files open.
+3. **`zeo-runtime` and `zeo-gateway`:** files open on any volume, and any system launch job naming a volume. GATE 3 must say none, or the fix stops (r9 §5.4).
+4. **Each CI job:** label, state and plist path, as `launchctl print` reports them.
+5. **Each CI VM:**
+   - its host agent's parent and start time;
+   - its home;
+   - any launch job naming colima or lima;
+   - `colima list` in the three homes;
+   - VM processes with files on AIPEMedia1 or ZeoWork.
+6. **`rodbot`'s working folders on AIPEMedia1** by command (r9 §5.5's idle panes), and its tmux servers.
+
+**ZEO-RT's dry run as `rodbot`** (`stepD0-v2-dryrun-zeort-as-rodbot.txt`, guards removed). It already answers part of r9 §5.3; root's run confirms the rest.
+
+- **The seat gate.** The seats' kernel name is their version (`2.1.281`, `2.1.282`), as r9 feared. `pgrep -x claude` still matches them, because it matches the command name `claude`.
+  - Run from a seat, it counted 5 of the 6, because **BSD `pgrep` leaves out its own ancestors**, and the calling seat is one.
+  - From `rodadmin`, no seat is an ancestor, so it should count all 6. D-0 v2 proves that on the day: GATE 1 compares it with the executable count.
+  - A first executable count read 9: the Claude binary also runs its embedded `ugrep` under the same executable. The count now requires argv0 `claude`.
+- **A fourth VM: `colima-zeoci`**, home `~rodbot/.colima`, on the internal disk. It is ZEO-RT's local gate.
+  - D-1 and D-7 don't name it. While a local gate runs, its `colima ssh` and `limactl shell` have their working folder on AIPEMedia1, so D-3's "0 open files" would stop.
+  - **D-1 v2 checks that no local gate runs, and stops if one does.** The VM itself mounts nothing from the host: the gate checks `findmnt`.
+- **Owners:** AIPEMedia1 and ZeoOrg20260920 are `Disabled`, as known; ZeoWork, ZeoCI20260914 and ZeoNativeCI20260915 are `Enabled`. **So D-6 can close ZeoWork's top folder** (r9 §5.4).
+- **Spotlight** indexes AIPEMedia1 and none of the others. Root's run shows whether `mds` or `mdworker` hold files there.
+  - If they do, D-1 v2 takes the choice r9 §5.3 gives: a named exclusion list, or Spotlight off as its own step with an undo.
+  - ZEO-RT will recommend one from the readback.
+- **CI jobs:** all seven plists are at `~rodbot/Library/LaunchAgents/<label>.plist`. That is D-7's assumption, now read rather than assumed. D-7 v2 bootstraps from the path D-0 v2 prints.
+- **The VMs** were started by hand: each host agent's parent is `launchd`, since `colima start` daemonises, and they started on 09-14, 09-18 and 09-20. Root's run confirms that no launch job names colima. So **D-7 starts them the same way, `colima start -p <profile>` as `rodbot` with its `COLIMA_HOME`**, from `/private/tmp`.
+- **Another stream's `python3` and `uv`** have files open on AIPEMedia1 and ZeoWork. They aren't Claude seats, so D-1's seat gate doesn't see them. D-0 v2's GATE 2 lists them by user and command, and D-1 v2 will count every `rodbot` process with files on AIPEMedia1, not only seats.
+
+## 3. How the operator runs D-0 v2 (for #729)
+
+The file is committed on `records/zeo-rt`. The operator:
+1. copies it from GitHub to the iMac;
+2. copies it to `rodadmin@mac-mini:` with `scp`;
+3. checks its sha256 there.
+
+It then runs with the elders' run line. The #729 post gives these steps in full.
+
+## 4. The CI rule, read from code (r9 §9)
+
+**The full reading, with file and line references, is in `ci-range-rule-from-code-20260926.txt`.**
+
+**The hypothesis "a PR head must contain the current `main`" is false.**
+- **The check:** the step log must contain exactly one line, `ZEO_GOVERNANCE_RANGE <main> <head>`, where `<main>` is `main` as the controller sees it now (`server_lifecycle.go:482`).
+- **What a PR pipeline prints:** the `main` it cloned.
+- **The guard that should cover a moved `main`,** `serverBaseChanged` (R-31c), re-dispatches only if the controller already stored a request for that pipeline.
+- **The gap:** a webhook pipeline that ran before `main` moved, and was never stored as a request, **fails** with `range_evidence_incomplete` instead of being re-dispatched. That is what failed #173, and #172 at `dfd58796`.
+
+**The exact-tuple binding is intended,** and is tested (`server_range_test.go`). The gap is not covered by any test.
+
+**What ZEO-RT proposes, in its own code:** when an observed pipeline's log carries a well-formed marker for the right head but another base, re-dispatch with the current base, as `serverBaseChanged` does, instead of failing.
+- A test reproduces #173's sequence.
+- **It is a PR,** gated like any other.
+- **No GitHub "require branches to be up to date" ruleset is proposed.** Nothing in the code needs it.
+
+**Deployable** needs three things (`server_deployable.go:100-115`):
+- the `main` commit's own push pipeline passed;
+- an independent approval on the PR's exact head;
+- a green check on the PR's exact head.
+
+Nothing requires the head to contain the latest `main`. So **#172 and #173, both green on their exact heads, may be merged one after the other.** ZEO-RT's 16:15Z post said otherwise and was corrected on #729 at 16:40Z.
+
+## 5. Hosts as code under r9 §7
+
+- **§7.3 visibility:** `rodriveracom/zero-employee` is **private** (`gh repo view`: `PRIVATE`), so the manifests stay in `hosts/`. They still must not hold a secret, a key or a tailnet address. One item broke that:
+  - `woodpecker-funnel` named the tailnet (`…ts.net`). It came in with #170 (`279afceb`) and is on `main`.
+  - **The fix:** the open PR `principal/host-authorized-keys-20260926` (`e923a11f`) removes the item, and adds a test that refuses tailnet names, 100.64/10 addresses and key bodies anywhere in `hosts/`. The Funnel's `204` is read by D-8's readback (r9 §5.8).
+  - The name stays in the private repo's history. Rewriting history is not proposed.
+- **The same PR** adds an `authorized-keys` kind: an account's `authorized_keys` must admit exactly the listed keys, by `ssh-keygen -l` fingerprint. It checks `rodadmin` on matormini and `zeodev` on the MacBook, each admitting only the iMac key `SHA256:I/Ad9…`.
+  - It is read-only, part of `check`.
+  - It replaces `zeodev`'s manual item.
+- **§7.1–7.2 and §7.4** bind `apply` and `undo` (PR 2):
+  - typed kinds only;
+  - it runs only from the root-owned `zeo`;
+  - it reads the manifest from a root-owned, hash-pinned copy or a named merged commit, and never from a seat's home;
+  - every item names its owning stream.
+
+  **Nothing of `apply` is built yet.**
