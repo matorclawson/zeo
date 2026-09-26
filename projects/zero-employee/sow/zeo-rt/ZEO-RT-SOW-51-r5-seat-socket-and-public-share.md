@@ -141,3 +141,14 @@ This finding sets expectations for build-order step 3. No ruling is asked.
 - **R-38 arrived with the operator's words "Keep going with r5 §8's steps".** ZEO-RT took that as a yes to the reorder (2c-i before 2a), and said so on #729, so the elders can stop it before the operator pastes.
 - **Step 2c-i is posted to the operator** (#729 comment 5842106187): `step2c-i-zeo-runtime-user.sh.txt`, with its undo.
 - **R-38 itself** is recorded in SOW-52.
+
+## Update, 02:15Z: step 2c-i stands on matormini; step 2a posted
+
+- **The operator's readback** (`step2c-i-readback-operator.txt`, #729 comment 5842278574) ends `STEP 2C-I OK`.
+- **ZEO-RT's live read** (`step2c-i-zeort-live-read.txt`, 02:13:46Z) confirms every line:
+  - `zeo-runtime` 451/451, in its own group;
+  - shell `/usr/bin/false`, password `*`, hidden;
+  - home `root:wheel 755`, empty;
+  - not in `admin` or `staff`.
+- **The same read is 2a's fresh probe:** no socket folder, no `zeo-seats` group, and GID 452 is free.
+- **Step 2a is posted to the operator** (#729 comment 5842284835).
