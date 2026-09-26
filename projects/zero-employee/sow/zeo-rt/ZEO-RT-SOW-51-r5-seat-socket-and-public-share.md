@@ -358,3 +358,18 @@ A-2 is re-posted that way (#729 comment 5842882850).
 - **What the logs don't say:** the unified log keeps no `sshd` reason and no "Accepted publickey" line, so matormini can't tell which key the iMac uses for `rodbot`.
 - **The likely cause:** the iMac logs in to `rodbot` with the other key `rodbot` accepts (RSA `SHA256:I/Ad9…`), or with an agent-held key.
 - **The next step:** a read-only diagnostic for the iMac, listing its key fingerprints, agent keys, `ssh -G` settings, and `ssh -v` offers. It is posted self-contained (#729 comment 5842960721). The fix is one step installing the key it shows.
+
+## Update, 04:05Z: a defect of ZEO-RT's in A-1b (the wrong key); A-1c and A-2 posted together
+
+- **The iMac's diagnostic** (`imac-key-diagnostic-operator.txt`, #729 comment 5842972917):
+  - the iMac authenticates to `rodbot` with `~/.ssh/id_rsa`, RSA `SHA256:I/Ad9yiYAzoMKc6W+fhu0gbuzbbW14viNpl5wFtdboc`;
+  - its own ED25519 key is `SHA256:G/GAj…` (`rodrivera@rodimac.local`), and it holds no agent keys.
+- **The defect.** A-1b pinned `SHA256:aFhwAxQff…QCI` on an assumption: that the ED25519 key both on GitHub and in `rodbot`'s `authorized_keys` was the iMac's. It isn't. So **A-1b gave a key from an unidentified machine login rights to an admin account**, for about 25 minutes (04:38–05:05 local). No login with it is known. The unified log doesn't record `sshd` accepts, so that can't be proven either way.
+- **The fix, A-1c** (`stepA-1c-right-key.sh.txt`):
+  - it replaces `rodadmin`'s `authorized_keys` with exactly the iMac's RSA key, fetched from `github.com/rodriveracom.keys` by fingerprint;
+  - it archives the old file to `/Users/Shared/zeo-rodadmin-keys-archive/`;
+  - it reads back that exactly one key, I/Ad9, remains.
+- **A-1c uses `rodbot`'s `sudo` once more.** A-1b's "last time" was wrong.
+- **Rule for later key steps:** a key is pinned only from the operator's own machine's output, never inferred.
+- **A-1c and A-2 are posted as one self-contained comment** (#729 comment 5842979889).
+- **Open for the operator:** which machine the `aFhw…` key belongs to. It is on the GitHub account and in `rodbot`'s `authorized_keys`.

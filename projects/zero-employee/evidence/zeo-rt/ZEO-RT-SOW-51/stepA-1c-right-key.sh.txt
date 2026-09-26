@@ -1,0 +1,30 @@
+/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm /bin/bash --noprofile --norc <<'A1C'
+# Step A-1c on matormini: rodadmin's login keys become exactly the iMac's key (id_rsa, SHA256:I/Ad9...),
+# fetched from GitHub's published keys by fingerprint. It removes the wrong key A-1b installed (SHA256:aFhw...,
+# not this iMac's); the old file is kept in a root-only archive. Safe to run again.
+cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini; run it in ssh rodbot@mac-mini"; exit 1; }
+echo "host: $(scutil --get LocalHostName)"
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+U=rodadmin; H=/Users/$U; AK=$H/.ssh/authorized_keys; FP='SHA256:I/Ad9yiYAzoMKc6W+fhu0gbuzbbW14viNpl5wFtdboc'
+dseditgroup -o checkmember -m $U admin >/dev/null 2>&1 || { echo "STOP: $U is not an admin account; nothing changed."; exit 1; }
+KEY=""
+while IFS= read -r l; do
+  [ -n "$l" ] || continue
+  [ "$(printf '%s\n' "$l" | ssh-keygen -lf - 2>/dev/null | awk '{print $2}')" = "$FP" ] && KEY="$l"
+done < <(curl -sf https://github.com/rodriveracom.keys)
+[ -n "$KEY" ] || { echo "STOP: no key with $FP at github.com/rodriveracom.keys; nothing changed. Tell ZEO-RT."; exit 1; }
+[ -d $H/.ssh ] || install -d -o $U -g staff -m 700 $H/.ssh
+if [ -e $AK ] && [ "$(cat $AK)" = "$KEY" ]; then
+  echo "== $AK already holds exactly the iMac's key"
+else
+  A=/Users/Shared/zeo-rodadmin-keys-archive; mkdir -p $A && chown root:wheel $A && chmod 700 $A
+  [ -e $AK ] && cp -p $AK $A/authorized_keys-$(date -u +%Y%m%dT%H%M%SZ)
+  T=$(mktemp $H/.ssh/.ak.XXXXXX) && printf '%s\n' "$KEY" > $T && chown $U:staff $T && chmod 600 $T && mv $T $AK && echo "== $AK now holds exactly the iMac's key"
+fi
+chown $U:staff $H/.ssh $AK; chmod 700 $H $H/.ssh; chmod 600 $AK
+echo "--- readback (paste this back to ZEO-RT)"
+ls -ld $H $H/.ssh; ls -l $AK
+echo "keys allowed to log in as $U:"; ssh-keygen -lf $AK
+[ "$(grep -c . $AK)" = 1 ] && ssh-keygen -lf $AK | grep -q "$FP" && echo "STEP A-1C OK" || echo "STEP A-1C NOT OK"
+A1C
