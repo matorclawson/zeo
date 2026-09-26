@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # B2 prepared (§18): PR #17 awaits approval, opB2.sh awaits the elders' read; runbook T closed (§17); r18's rules standing on eng-uk-0006
+resting: HELD   # B2 (§18) and the permanent daemon (§19): PRs #17-#20 await approval; opB2.sh and five questions await the elders
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -725,3 +725,55 @@ The stream asks Rod, and these facts are not assumed.
   - **The sandbox caught a defect in its own stub,** not in the script, and it was fixed before the log was kept.
 
 **Next:** Rod approves #17 at `0214dd21`; the stream sets `PIN` to its merge commit (a one-line diff, reposted); the elders read it; Rod runs it with one line from the iMac. The result is filed here as B2's FINDING.
+
+## 19. The permanent daemon: the code (PRs #18–#20), the plan for runbook P, and five questions for the elders (2026-09-26)
+
+**The code** implements the signing-identity design, approach A as ruled (r14), and the CI record design, approach A (r13). There are three PRs, stacked on each other (merge in order), each GREEN on its **committed** tree.
+- **#18, the control socket** (head `7887d36e`):
+  - `-ctl-socket PATH` serves the stream's routes only, at mode 0660, in a directory that must not be open to others (the runbook makes it `_pomar:pomarctl` 0750);
+  - those routes are start, stop and reads;
+  - `DELETE` of a record and cache eviction stay on the owner's 0600 socket;
+  - `pomar attempt -socket PATH` talks to it.
+- **#19, the signed result** (head `c33961c0`):
+  - at a terminal state, `result.json` is written once: canonical JSON, mode 0400, with the pinned source and its release base, the command and its hash, the pins, the class, the job environment, and how the attempt ended;
+  - with `-sign-results`, an ed25519 key is created once in `keys/` (0600 in 0700, ledgered, never evicted), and `result.json.sig` is written beside each result;
+  - **signing is refused for root and for any uid ≥ 500**: checked as `rodbot`, it exits 1 before anything is opened;
+  - two new reads: the result, and the public key;
+  - `pomar result verify` checks a result against a pinned key.
+- **#20, mirrors synced by the manager** (head `2883b101`):
+  - `-mirror-url NAME=URL` is the only set of mirrors a start may name;
+  - the manager syncs the named one from its configured URL before its lock, serialised;
+  - an unconfigured mirror is refused before anything is created.
+- **Slips, stated on the PRs:**
+  - **#19 and #20's first GREEN runs were on uncommitted trees.** The hygiene check scans tracked files only, and a test fixture named a mirror after a deny-listed repository. It's fixed in `c33961c0`.
+  - **#20 was opened on a red run,** because the command chain keyed on `tail`'s exit code, not `make`'s.
+  - **#20's merge commit `2883b101` has no `Signed-off-by`,** because `-s` means "strategy" for `git merge`.
+  - **Every PR's `make verify` is now rerun on its committed tree** (logs in evidence). The lesson: run `make verify` after `git commit`, and gate the next step on `make`'s own exit code.
+
+**Runbook P** (after B2's FINDING, and after #17–#20 merge) will be one script, in runbook T's form, with these modes:
+1. **`keys`:** as `_pomar`, one ed25519 deploy key per mirrored repository is created in `/private/var/pomar/home/.ssh` (0700), each behind its own ssh `Host` alias with `IdentitiesOnly`, and GitHub's host key pinned in `known_hosts`. Only the `.pub` files are printed. **Rod adds each on GitHub, read-only (his act).**
+2. **`install`:**
+   - the group **`pomarctl`** (gid in 410–419), with `rodbot` in it;
+   - `/private/var/pomar/data` (`_pomar`, 0700) and `/private/var/pomar/run` (`_pomar:pomarctl`, 0750);
+   - a build from the pinned merge commit (`pomar`, `pomar-host` signed with the Virtualization entitlement, `pomar-shim`), installed root-owned in `/usr/local/libexec/pomar`;
+   - as `_pomar`: `venue init`, fetch the kernel, and build the base;
+   - the LaunchDaemon `org.zeroemployee.pomar.manager` (`UserName=_pomar`), with `-ctl-socket /private/var/pomar/run/ctl.sock -sign-results -mirror-url …` and the class concurrency measured for this host.
+3. **The readbacks** (the design's P-C tests):
+   - `rodbot` is refused on the data root, the key, and the control socket's delete and evict;
+   - a start through the control socket (`zero-employee`'s gate) produces a result that **verifies** against the published key;
+   - a hand-edited copy of that result **fails** to verify;
+   - the helper and the VM service run as `_pomar`.
+4. **`reboot-test`:** `fdesetup authrestart`, no login, then read over the LAN (ruling issuecomment-5843004444 §3.3). The daemon runs, the control socket answers, and the key is unchanged. **The record says the tailnet returns only after a manual login.**
+5. **`undo`:** the daemon stopped and its plist archived, the binaries archived. The data root and key are kept for the elders to rule on; nothing is deleted.
+
+**Questions for the elders:**
+1. **`_pomar`'s mirror credential.** Both mirrored repositories are private (read today). Approve **read-only deploy keys, one per repository, born in `_pomar`'s home**, with only the `.pub` shown and added by Rod read-only, retired when the gold-mirror App exists? This is r5 §3's shape for `zeo-runtime`. The key is host-side only: guests get bundles, never the mirror.
+2. **Names and paths:**
+   - the group `pomarctl`, with a gid in 410–419 (SOW-05 §2.3);
+   - `/private/var/pomar/{home,data,run}`;
+   - the label `org.zeroemployee.pomar.manager`.
+
+   Approve?
+3. **The development manager** stays as the stream's own, run as `rodbot`, with no key and its own data root, for development and self-lint only. Anything that feeds gold goes through the permanent daemon. Confirm?
+4. **Class concurrency.** 7 was measured as `rodbot`. The permanent daemon starts at 7 and is re-measured as `_pomar` in P's readbacks. Approve?
+5. **Order:** B2 → #17–#20 merged → P `keys` → Rod adds the deploy keys → P `install` and readbacks → `reboot-test`. Approve?
