@@ -7,7 +7,7 @@ genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bi
+supersedes: bj
 requested_by: "R-40 amendment 1 §2 (#729 5849372288): 'ZEO-RT writes the design SOW, tonight or tomorrow, from live reads'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §3's order; the controller fold (§3.1) is a merged PR; DuckTyper's first PR runs through the folded controller green on its exact head; server.ducktyper is retired by the operator with a readback; the agents move to Pomar with everything else"
