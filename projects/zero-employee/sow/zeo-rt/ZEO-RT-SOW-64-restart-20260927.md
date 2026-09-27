@@ -143,3 +143,10 @@ See `service-three-tests-baseline-8ee00e71-vs-e6864d14.txt`. The gate is still R
 **Fix:** `94228a13`, test-only. It resolves the `/tmp` roots; the ledger fixture pins a private copy of a git that runs from its new path, and skips, naming the reason, only where no such git exists. The whole `internal/service` package passes natively (248 s), and `make verify-publish` is GREEN (`darwin-fixtures-gate-94228a13.txt`).
 
 **The R-41 bridge publish change:** `2df4bc2e`, with `make verify-publish` GREEN, re-run by ZEO-RT. It's combined with the fix on `principal/r41-bridge-publish-and-darwin-fixtures-20260927`, head `f4e05c74`. R-41a's full native `make verify` is running on that head. That branch is the one break-glass push.
+
+## Update, 19:12Z: R-41a `make verify` on `f4e05c74` is RED; two pre-existing defects found
+
+- **The run:** exit 2, 513 s, clean tree (#729 5858896082). The three service tests now pass. Two more pre-existing failures surfaced, both also on `main`.
+- **`TestMakeInstallFailureDoesNotCreateAlias`** is deterministic. matormini's only `make` is GNU Make 3.81, which ignores `.SHELLFLAGS` (`-eu -o pipefail`), so recipe failures are masked. The native gate's integrity on this Mac is therefore unproven. The fix is fail-closed: the Makefile refuses Make < 3.82, and the host-native executor checks the version. The operator installs `gmake` (#749 item 6). ZEO-LEDGER was told, since the org Makefile has the same exposure (#734).
+- **`TestGitStoreDisablesHooksFiltersAndAmbientGitIdentity`** is FLAKY (4 of 5 fail on `main`, the same on the branch). Production's own `git write-tree` runs a repository-local clean filter on a racily clean entry. The fix is fail-closed: `GitStore` refuses repository-local filter, diff and merge drivers (`workledger.store_unsafe_config`).
+- **Both fixes** are being built on `f4e05c74` as `principal/r41-bridge-gate-integrity-20260927`. The break-glass push comes only after a green `gmake verify`.
