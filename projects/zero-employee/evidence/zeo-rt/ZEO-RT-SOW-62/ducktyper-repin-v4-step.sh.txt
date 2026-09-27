@@ -1,0 +1,31 @@
+#!/bin/bash
+# ZEO-RT, SOW-62: re-pin DuckTyper's trusted plan to the rebuilt toolchain image (v4). DRAFT for the elders' read; not run.
+# Image: ducktyper-ci:20260927-fonts-rebuild = sha256:8f537caa7fc52381e116df26ca7ee7e9052625c9c531380529c7af486074d1b4
+#   (ci/build-toolchain.sh on the 09-19 context + DejaVuSans.ttf + Noto-COLRv1.ttf; identical to ee5e17c8 outside fonts/).
+# Pipeline file: .woodpecker/ducktyper.yml with only line 28 changed -> sha256 5752a344747d67f0d9eda2f61946b283d73525de29128a6af8169cb18dd56903.
+# Run as rodbot on matormini ONLY after DuckTyper's one-line PR is open. Old names are archived, never deleted.
+set -euo pipefail
+Z=/Users/rodbot/.local/share/zeo/bin/slots/org.zeroemployee.zeo.ci.server.ducktyper.20260919/zeo-darwin-arm64
+R=/Volumes/ZeoWork/runtime/ducktyper-ci-migration-20260919/server-runtime
+W=/Volumes/ZeoWork/tmp/zeo-rt/dt-rebuild-20260927
+OLD=ducktyper-production-20260919-v2; NEW=ducktyper-production-20260927-v4
+L=org.zeroemployee.zeo.ci.server.ducktyper.20260919
+PL=/Users/rodbot/Library/LaunchAgents/$L.plist
+DJ=/Users/rodbot/.local/share/zeo/self-deploy-20260923/deploy.json
+SJ=/Users/rodbot/.local/share/zeo/supervisor-20260923/supervisor.json
+ST=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state
+A=/Users/rodbot/.local/share/zeo/ducktyper-repin-v4-archive/$(date -u +%Y%m%dT%H%M%SZ)
+test "$(shasum -a 256 $W/template-v4.json | cut -c1-64)" = 665f1d6c1deebbd78cc88ef04e828bd43785c4d77504b5e9e3fdb75d47b46ffa
+test "$(shasum -a 256 $W/policy-v4.json | cut -c1-64)" = b17fc794c08bd1393c6f8c685b12c1818ccc1b75ca4c6dc5e224c459945f723b
+test ! -e $ST/FREEZE; echo "ducktyper re-pin v4 $(date -u +%FT%TZ)" > $ST/FREEZE                # 1 freeze self-deploy
+"$Z" ci local install --runtime-root $R --file $W/template-v4.json                               # 2 install template, then policy
+"$Z" ci server install --runtime-root $R --file $W/policy-v4.json
+mkdir -p $A && cp -p $PL $DJ $SJ $A/                                                              # 3 archive, then switch the names
+/usr/bin/sed -i '' "s/$OLD/$NEW/g" $PL $DJ $SJ
+grep -c $NEW $PL $DJ $SJ
+launchctl bootout gui/$(id -u)/$L || true                                                         # 4 restart server.ducktyper
+launchctl bootstrap gui/$(id -u) $PL
+for i in $(seq 1 20); do test -s $R/server-ci/heartbeat/$NEW.json && break; sleep 15; done
+cat $R/server-ci/heartbeat/$NEW.json; echo
+echo "ducktyper re-pin v4 installed; the freeze stays until DuckTyper's PR merges green, then: mv $ST/FREEZE $ST/freeze-archive/"
+# UNDO: freeze stays on; cp -p $A/* back to their three places; bootout+bootstrap $L; lift the freeze. v2 stays installed.

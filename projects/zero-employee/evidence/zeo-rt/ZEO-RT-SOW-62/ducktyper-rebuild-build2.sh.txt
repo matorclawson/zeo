@@ -1,0 +1,23 @@
+set -euo pipefail
+export COLIMA_HOME=/Volumes/ZeoCI20260914/runtime-ci/colima
+W=/Volumes/ZeoWork/tmp/zeo-rt/dt-rebuild-20260927
+c() { /opt/homebrew/bin/colima ssh -p wp-linux-canary -- "$@"; }
+G=/home/rodbot.guest/ducktyper-toolchain-rebuild-20260927-2
+PIN=sha256:ee5e17c893b6d6082101d1d15aceffa716eeb79d932800f6c2dfeb8bc2c1276f
+echo "start $(date -u +%FT%TZ)"
+c sh -c "docker tag ducktyper-ci:20260927-fonts-rebuild ducktyper-ci:20260927-rebuild-appledouble && docker rmi ducktyper-ci:20260927-fonts-rebuild >/dev/null && echo flawed-retagged"
+c sh -c "mkdir -m 700 $G && mkdir $G/context"
+c sh -c "cat > $G/context.tar" < $W/context.tar
+c sh -c "cd $G && sha256sum context.tar && tar -C context -xf context.tar && find context -name '._*' | wc -l"
+c sh -c "cat > $G/build-toolchain.sh" < $W/build-toolchain.sh
+c sh -c "sha256sum $G/build-toolchain.sh"
+c sh -c "test \"\$(docker image inspect --format '{{.Id}}' ducktyper-ci:20260919)\" = $PIN"
+c sh -c "cd $G && bash build-toolchain.sh $G/context 2>&1 | grep -v ': OK$' | tail -8"
+NEW=$(c sh -c "cat $G/context/image-id")
+echo "NEW $NEW"
+c sh -c "docker tag $NEW ducktyper-ci:20260927-fonts-rebuild && docker tag $PIN ducktyper-ci:20260919 && docker images --format '{{.Repository}}:{{.Tag}} {{.ID}}' | grep ducktyper-ci"
+for i in ducktyper-ci:20260919-pinned ducktyper-ci:20260927-fonts-rebuild; do
+  c sh -c "docker run --rm --network none --entrypoint sh $i -c 'dpkg-query -W -f=\"\\\${Package} \\\${Version}\\n\"; find /opt/playwright -type f | sort | xargs sha256sum | sha256sum; find /opt/ducktyper-inputs /opt/zeo-tools /opt/node22 /usr/local/bin -path /opt/ducktyper-inputs/assets/.git -prune -o -type f -print | sort | xargs sha256sum; git -C /opt/ducktyper-inputs/assets rev-parse HEAD; find / -xdev -name \"._*\" 2>/dev/null | wc -l'" > $W/final-$(echo $i | tr ':' '_').txt
+done
+diff $W/final-ducktyper-ci_20260919-pinned.txt $W/final-ducktyper-ci_20260927-fonts-rebuild.txt || true
+echo "done $(date -u +%FT%TZ)"

@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bo
+rev: br
 n: 62
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bj
+supersedes: bo
 requested_by: "R-40 amendment 1 §2 (#729 5849372288): 'ZEO-RT writes the design SOW, tonight or tomorrow, from live reads'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §3's order; the controller fold (§3.1) is a merged PR; DuckTyper's first PR runs through the folded controller green on its exact head; server.ducktyper is retired by the operator with a readback; the agents move to Pomar with everything else"
@@ -161,3 +161,28 @@ It also shares everything zero-employee's CI depends on: the same Funnel and web
 - **Deploy-watch still runs `f1cb9bdd`.** The step, `zeo ci deploy repin … --kind watch --commit 4efc7558…`, is posted on #729 (5850959782). It is also in `deploy-watch-repin-4efc7558-step.md.txt`.
 - **Its read-only preflight, run over SSH:** every check passes but one. It must run in matormini's Aqua session, because signing needs the login keychain, so the operator runs it at the screen after the elders' read.
 - **Undo:** the engine keeps the previous bytes and rolls back on an unhealthy start. By hand, run the same command with `--commit f1cb9bdd…`, whose build is still staged.
+
+## Update, 02:43Z 2026-09-27: the image rebuilt with `ci/build-toolchain.sh`; the v4 re-pin, for the elders' read
+
+**The operator asked** for the rebuild to go through DuckTyper's own `ci/build-toolchain.sh`, not the derived image. **Result:** `ducktyper-ci:20260927-fonts-rebuild` = **`sha256:8f537caa7fc52381e116df26ca7ee7e9052625c9c531380529c7af486074d1b4`**. Everything is in `ducktyper-rebuild-20260927.txt`.
+
+**Inputs:**
+- the 09-19 context that built `ee5e17c8`, whose Dockerfile is identical to `main`'s;
+- plus the two fonts and `main`'s 82-line `fonts.manifest`.
+
+**Compared with the pinned image:** identical outside `fonts/`:
+- layers 1–11;
+- all 607 Debian packages (Chromium `153.0.8010.47`, ffmpeg `5.1.9`);
+- every Playwright file;
+- all of `/opt/ducktyper-inputs` apart from the fonts, and `/opt/zeo-tools`, Node and `/usr/local/bin`.
+
+So the drift r16 §4 weighed against a rebuild did not happen: Docker's build cache reused the `apt` layer.
+
+**A first build (`46179ec3…`) is not for use.** macOS `tar` packed AppleDouble `._*` files into it. It stays in the VM as `…-rebuild-appledouble` and is never deleted. The context was repacked without them and verified to have none.
+
+**The re-pin:**
+- line 28 → `8f537caa…`, so the file's sha256 becomes `5752a344…`;
+- template `ducktyper-server-20260927-v4` (`cdfa6b99…`) and policy `ducktyper-production-20260927-v4`;
+- the step is `ducktyper-repin-v4-step.sh.txt`, with its undo. The template file stays on the host (credential-file path); its diff is recorded.
+
+**This supersedes the v3 step for `5670320a…`,** subject to the elders' choice. #224 to #227 re-run after the re-pin PR merges and each takes Update branch.
