@@ -109,7 +109,7 @@ This matches R-40 §4.2 and POMAR's charter ("CI job class first, toward replaci
 
 The 22:22Z update proposed 520–529. **That's wrong for macOS,** which gives human accounts UIDs from 501 upward, so 520–529 could collide with a future person's account. The org's service accounts sit at 450–452 on matormini (`zeo-gateway`, `zeo-runtime`, `zeo-seats`). **The proposal is now 460–469,** outside Pomar's 410–419 and the provisioner's 600–699, and confirmed only by the MacBook's own read (`macbook-ids-read.sh.txt`, read-only; posted as an operator step).
 
-## Update, 00:40Z: the account step CI-1 and the whole order, for the elders' read (r16 §3)
+## Update, 00:21Z: the account step CI-1 and the whole order, for the elders' read (r16 §3)
 
 Posted on #729 in full. `zci1-account.sh.txt` (`5c6439b556f58b2db8964747902ce0a339cabedc55d96a8de02c328de61bf19d`) makes user and group `zeo-ci`, ID 460 (only if CI-0 shows it free), with home `/private/var/zeo-ci` 700:
 - hidden, with no password and shell `/usr/bin/false`;
