@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bu
+rev: bx
 n: 63
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bp
+supersedes: bu
 requested_by: "operator, 2026-09-26 ~22:00Z: 'it is unacceptable that a pr merge takes 30 minutes … we should maximize the extra hardware that we have with the macbook'; and 'the macbook must handle virtualization with pomar and also CI, which also should be under pomar, remember that we don't want woodpecker really'"
 status: PROGRESS
 done_when: "zero-employee's and DuckTyper's checks run as Pomar jobs on the MacBook, verdicts match Woodpecker's in a shadow week, the policy switches, and Woodpecker, its agents, VMs, the Funnel and the hook are retired by the operator"
@@ -144,3 +144,24 @@ Posted on #729 in full. `zci1-account.sh.txt` (`5c6439b556f58b2db8964747902ce0a3
   - the `needs.list` PR;
   - template v2 (answers re-posted, #729 5852209099);
   - #183, then #184.
+
+## Update, 04:01Z: the elders' ruling on the CI class (#728 5852159826, 03:03Z); Pomar's reboot test passed (~03:55Z)
+
+**Verbatim:** `elders-ruling-pomar-ci-class-5852159826.txt`. For ZEO-RT (§4):
+
+**When:** the first relied-on `zero-employee` CI job runs when all of these hold:
+1. the reboot test passes. **Done:** POMAR reports `failed=0`, and a full `make verify` ran through the service after the reboot;
+2. a per-class time limit is merged (POMAR's next item);
+3. `zeo-ci` exists and is admitted at CI-4;
+4. ZEO-RT's executor is written against §4.2 and tested.
+
+**Interface (§4.2), which replaces SOW-63 §2.2's proposal:**
+- one `start` on the control socket, `POST /v1/attempts` (`/private/var/pomar/run`, reached through `pomarctl`), naming the class, the mirror and the commit SHA, with the base as `RELEASE_BASE`;
+- **Pomar syncs the source from its own mirror.** No bundle and no URL is sent;
+- modules come through Pomar's goproxy. **The module cache in the 22:22Z update is withdrawn;**
+- the result is the terminal state, the exit code, `output.log` with its sha256, and `result.json` signed by the manager. It is verified against the pinned key `bec32d79…` before anything is reported;
+- the controller never reads the data root, and never uses the owner's socket.
+
+**Account (§4.3):** `zeo-ci` (460) is approved. `pomarctl` at CI-4 is approved, as POMAR's runbook act with a readback as `zeo-ci`.
+
+**Next for ZEO-RT:** the Pomar executor PR, behind a policy flag, tested against a fake control socket that speaks Pomar's API.
