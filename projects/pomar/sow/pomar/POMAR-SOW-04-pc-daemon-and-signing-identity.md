@@ -1357,3 +1357,83 @@ After those, `zeo-ci`'s CI-4 grant goes by runbook.
 - item 5's PR comes today, 2026-09-27;
 - item 6, `upgrade`, goes for the elders' read by 2026-09-28, once 1–5 have merged;
 - DuckTyper's design memo, by 2026-09-28.
+
+## 35. `opP-v5.sh`: `upgrade` and `rollback`, for the elders' read (2026-09-27)
+
+**Where the order stands:** items 1–5 of the 04:21Z ruling are merged. Each was approved by Rod at its exact head:
+
+| PR | Head | Merge |
+|---|---|---|
+| #31 | `93155d1f` | `b8f65db9` |
+| #29 | `b05db04f` | `81e9e959` |
+| #32 | `e016dace` | `cd2d88f4` |
+| #30 | `08839cf1` | `f1465aaf` |
+| #33 | `ff6cdfa1` | `8d78d2b6` |
+
+**`main` is `8d78d2b6c54b8b210f3b2bd2437e02d6cc90ab0a`.** `make verify` passed on it with the hygiene deny-list: GREEN.
+
+**Item 6 is `upgrade`.** It moves the permanent daemon from `968e3831` to that commit, and gives it the measured class and budget.
+
+**`opP-v5.sh`** (sha256 `9673ba230fea6015993418e9d9fefe0b27d1c2a0a57b6dc1d2e61b14ea54649a`; `runbook-p/opP-v4-to-v5.diff`, 180 lines) adds two modes. It is staged in `/Users/Shared/pomar-rod/`. **Its run line is not posted until the elders' read is on #728.**
+
+**`upgrade` does this, in order. It stops at the first failure:**
+0. **It refuses unless:**
+   - the record's pin is `968e3831` and `check` has passed on it;
+   - the daemon is alive as `_pomar`, with the tools' identity read;
+   - the key id is the recorded one;
+   - **no attempt is live** (starting, running or stopping).
+1. **It builds `8d78d2b6` from a clean clone,** exactly as `install` does: Go, the static linux/arm64 shim, Swift, and `pomar-host` signed with the Virtualization entitlement.
+2. **It keeps the old build (condition 2):**
+   - its three binaries and its plist are copied to `/private/var/pomar-p-archive/build-968e3831…` (root, 0700), and their sha256s are checked against the record;
+   - the record gains `prev_pin`, `prev_sha256_*`, `prev_cdhash_*` and `prev_archive`.
+3. **It replaces the build:**
+   - it stops the daemon and waits for the manager's pid to be gone;
+   - it installs the new binaries and records their sha256s and CDHashes;
+   - it sets the record's pin to `8d78d2b6`;
+   - it writes the plist as `install` does, with the measured numbers: `-class-name ci-zero-employee -class-vcpu 4 -class-memory-mib 6144 -class-concurrency 3 -class-time-limit 30m -budget-vcpu 12 -budget-memory-gib 24`. `-sign-results`, the control socket and both mirror URLs are unchanged;
+   - it starts the daemon and waits for the control socket.
+4. **It checks the base re-verify (#27):** a `base-verified` event must be dated at or after the upgrade's start. Otherwise it fails and names any `base-verify-failed` event.
+5. **The readbacks in full (condition 3):** `check`, the same function as for `install`: identity, no quarantine tag, CDHashes, the helper's user, the socket boundaries, the key rules, and a gate through the control socket whose signed result verifies while a hand-edited copy is refused.
+   - **The key (condition 1):** the key id after the upgrade must equal the one read in step 0. The key file is never touched.
+   - It prints the class and budget as `GET /v1/capacity` reports them.
+6. **The concurrency, re-measured,** because the class's resources change: 3 gates at once, twice, with the 4th start refused. This runs only if every step above passed.
+
+**`rollback` returns to the build before the upgrade:**
+- it refuses if the record has no earlier build, or if an archived binary's sha256 differs from the record's `prev_*`, **before it stops anything**;
+- otherwise it stops the daemon and installs the archived binaries and plist;
+- it restores the record's pin, hashes and CDHashes, and marks `rolled_back`;
+- it starts the daemon, then checks identity, that the daemon is alive, that the key is unchanged, and **runs `check` in full on the earlier build**.
+
+**The other modes:**
+- `check` and `measure` accept either pin. `measure` measures at the record's class concurrency (3 after an upgrade, 7 before).
+- `install`, `reboot`, `after-reboot`, `undo` and the `keys` modes are v4's, byte for byte.
+
+**What the new build needs from the old one's data was read in the code, not assumed:**
+- **The base is found by its package set and image, not by class name,** and `internal/base` gained only additions between the pins. So the new manager finds and verifies the base `install` built.
+- **Class names are only looked up when an attempt starts.** Old entries under `ci` are terminal (the upgrade refuses while any attempt is live), so renaming the class leaves them readable.
+- **Every flag in the new plist exists at `8d78d2b6`** (`cmd/pomar/main.go`).
+
+**Tested:**
+- `bash -n`;
+- **v5's sandbox: 47 of 47 PASS** (`p5-sandbox-test.sh` and `.out`). That is v4's scenarios plus these:
+  - an upgrade with an attempt live is refused and nothing changes;
+  - a rollback before any upgrade is refused;
+  - an upgrade passes. After it, the new pin, the old pin, the old hashes and CDHashes and the key id are in the record; the installed binaries are the new build's and the record's hashes are theirs; the archive holds the old build and plist at the recorded hash; the plist names the class, the budget and the limit, and still signs; the base re-verify, the key and a clean measurement at 3 are reported;
+  - `check` passes after the upgrade;
+  - a second upgrade is refused;
+  - a rollback returns the old pin, binaries, hashes and plist, keeps the key, and its readbacks pass. `check` passes after it;
+  - a tampered archive: the rollback is refused and the new build is left running;
+  - with no base re-verify after the upgrade, it fails, and a rollback then restores the old build;
+- **The `keys` sandbox: 19 of 19 against v5** (`p5-keys-sandbox-test.out`).
+
+**Found while testing, and fixed before posting:**
+- the re-verify check compared seconds strictly, so an event in the upgrade's own second would have failed. It now accepts "at or after";
+- the upgrade did not say "the key is unchanged" in so many words. It now compares against the key read before it touched anything;
+- `rollback` ran no readbacks. It now runs `check` in full.
+
+**What Rod will see:**
+- one sudo password prompt, and nothing else. There is no `fdesetup` here;
+- the daemon is down only between its stop and its start;
+- the whole run takes about 25–35 minutes: the build, `check`'s gate, and two rounds of 3 gates at about 3.5 minutes each.
+
+**A correction to §34:** at 4 × 6 GiB and concurrency 3, the class takes all 12 vCPUs of the proposed budget and 18 of its 24 GiB. So **0 vCPUs and 6 GiB are left**, not "1 vCPU and 5.1 GiB". DuckTyper's class still needs `ci-zero-employee` to shrink, or the budget to grow, once DuckTyper is measured.
