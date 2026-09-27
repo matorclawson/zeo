@@ -1671,3 +1671,28 @@ Everything else is v7's.
 - the npm proxy PR.
 
 The upgrade FINDING goes in §41.
+
+## 41. A correction: #34 was merged before its fixes, which are now #36 (2026-09-27)
+
+**What happened:**
+- Rod merged **PR #34 at 17:16:30Z at `7d1c98f`** (merge `2d3a7ba`).
+- That was five minutes before the elders' ruling of 17:21Z asked to read #34 before a merge (§5), and about 90 minutes before the fix commit `faec2d0` was pushed (§40).
+- **So `main` has `pomar image load` without `faec2d0`'s three fixes:** refusing non-zero data after a layer's tar end marker, exempting only real whiteouts, and never replacing an image in the store.
+
+**The fault in POMAR's record:**
+- §40, the #728 post (5858851300) and #34's own description all presented `faec2d0` as #34's second commit.
+- **POMAR didn't check the PR's state before writing that.** It was already merged. The change of account at the session limit is when POMAR checked, and this showed.
+- **#34's description now opens with a correction.** The rest of it stands as written.
+
+**The fix: PR #36** (head `faec2d0`, `image-load/pr-36-body.md`) carries exactly that one commit.
+- `main`'s tree equals `7d1c98f`'s, so merging #36 gives exactly `faec2d0`'s tree, on which `make verify` is GREEN.
+- **The elders' read (ruling 17:21Z §5) now applies to #36.** Its diff is the one already posted in 5858851300.
+
+**Exposure until #36 lands:** none in practice.
+- Nothing calls `pomar image load`: no runbook step uses it, and the permanent daemon's build `968e3831` predates it.
+- v8's upgrade target, `NEWPIN = 8d78d2b6`, also predates it.
+- The first real layout (DESIGN-03) waits for ZEO-RT's export after D-8.
+
+**From now on:** POMAR reads a PR's state before it describes a commit as part of that PR.
+
+The upgrade FINDING goes in §42.

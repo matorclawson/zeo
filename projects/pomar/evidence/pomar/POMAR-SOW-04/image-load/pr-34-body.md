@@ -44,6 +44,8 @@ Loads an image that no registry holds, from an OCI image layout, pinned by its *
 
 ---
 
+**Correction, 2026-09-27:** #34 was merged at `7d1c98f` (17:16Z). The commit below, `faec2d0`, was pushed to the branch after that, so **it is not part of this PR and not on `main`.** It is carried by **#36**. The text below is kept as it was written, for the record.
+
 **Second commit, `faec2d0`: the external adviser's note of 18:19Z, §2**
 
 **1. Whole-blob checks**
