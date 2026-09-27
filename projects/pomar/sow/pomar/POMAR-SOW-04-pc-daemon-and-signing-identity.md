@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §31: reboot cleared (opP-v4 dd099154); run lines on #728; Rod's runbook and POMAR's resume in #748; FINDING goes in §32
+resting: HELD   # §32: reboot PASS (runs=1, key unchanged, gate green, result verifies); next the time limit, exact-SHA start, output.log route, then upgrade
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -32,7 +32,7 @@ ledger:
     commit: none
     check: "FINDING §6: run 20260925T140227Z via issuecomment-5833550584; whoami=_pomar session=System, VZTEST-DONE exit=0, guest uname and interface list; evidence b1-run/; accepted by r17 (issuecomment-5836605931)"
   - claim: "B2, the data-root migration, the install runbook, the permanent daemon, the reboot test (r14 §3.2–§3.4)"
-    state: IN-PROGRESS-B2-DONE
+    state: DONE-INSTALL-AND-REBOOT
     commit: none
     check: "§25: B2 FINDING, PASS (failed=0, 18:57Z): _pomar from a no-GUI LaunchDaemon holds a Secure Enclave key and a 0600 file key, not a keychain item (-61); a guest booted as _pomar and its VM service ran as _pomar; teardown clean. Next: P keys (opP.sh a3f0b2d7, cleared), Rod adds the keys read-only, keys-check"
 ---
@@ -1209,3 +1209,40 @@ v4 is staged in `/Users/Shared/pomar-rod/`. **Its run lines are not posted until
 **The runbook for Rod, kept outside this session:** at the operator's direction, the run lines, the order, the tested resume line and POMAR's first steps after resuming are in a dedicated org issue, **#748**. The restart ends this session, which runs on the MacBook.
 
 **The reboot FINDING will be §32.**
+
+## 32. The reboot test: PASS (2026-09-27)
+
+**`reboot`:** Rod, 03:36Z, `opP-v4.sh: OK` (`dd099154…`). The script recorded the request and ran `fdesetup authrestart`.
+- **A gap in POMAR's instructions:** `fdesetup` asked for a **user name** (`Enter the user name:`) before the password. Neither the post nor #748 said so.
+- **The answer is `riverar`,** the FileVault user, and then riverar's password. POMAR gave it when Rod asked.
+- **Any later authrestart line** will say what it asks for, and in what order.
+
+**The Mac rebooted at 04:37:34 BST, 03:37:34Z.** Nobody logged in.
+
+**`after-reboot`:** Rod, 03:41Z, over the LAN; `failed=0`. Evidence: `runbook-p/pomar-opP-after-reboot-20260927T034120Z.log`.
+
+| What the ruling (r30 §3) asks | Read after the boot |
+|---|---|
+| booted after the request; nobody at the console | yes; the console user is `root` (nobody logged in) |
+| the daemon back as `_pomar` with no login | `pomar manager` runs as `_pomar` (pid 282, the same pid 5 s apart); the control socket answers `rodbot` |
+| **launchd's run count** | **1:** it started once, at boot, and never restarted |
+| identity (r22 §6) | the sha256 of all three binaries and the CDHash of both signed ones match the install record; no quarantine tag (read) |
+| the key across a cold start (approach A) | **unchanged:** `bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0` |
+| the base re-verify at the manager's start | **not in this build.** #27 merged on `main` after the installed `968e3831`. This build re-verifies a base on its first use after a boot, which was the gate below. |
+| **a gate through the control socket** | `p-gate-034128`, `zero-employee`'s `make verify`, **exited 0**, with no host condition. The helper and VM service ran only as `_pomar`. |
+| the signed result | it names the manager's key and **verifies**. A hand-edited copy (exit code 0 to 1) **fails**. The control socket refuses a delete, and the record stays. |
+| R-39 §5, the SSH line | `rodbot`: `passwordauthentication no`, `kbdinteractiveauthentication no`, `authenticationmethods publickey`. `riverar`: `passwordauthentication yes`, `kbdinteractiveauthentication yes`, `authenticationmethods any`. So the FileVault user can still type its password over SSH (§20), and `rodbot` is key-only. |
+
+**The tailnet** came back only after `zeobuild` logged in (r24 §3.3). This was read over the LAN.
+
+**Afterwards:** POMAR was resumed with #748's line, and `launchctl print` read again as `rodbot` shows `state = running`, `runs = 1`, `pid = 282`. The stream's development manager, which doesn't start by itself, was restarted by hand for development and self-lint only (r26 §2.2 item 3).
+
+**This completes runbook P's `install` and reboot test** (r14 §3 item 4; r26 §2.2 item 5). **The design's P-C tests still open:** key rotation end to end (DESIGN-02), which is not in P.
+
+**Next, in the ruled order** (note 5852276357 §4–§5):
+1. the per-class time limit;
+2. the exact-SHA start;
+3. the `output.log` route, capped, with a truncation mark;
+4. then the P `upgrade` step for the elders' read, under that note's three conditions.
+
+After those, `zeo-ci`'s CI-4 grant goes by runbook.
