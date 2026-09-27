@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bt
+rev: bv
 n: 62
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bs
+supersedes: bt
 requested_by: "R-40 amendment 1 §2 (#729 5849372288): 'ZEO-RT writes the design SOW, tonight or tomorrow, from live reads'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §3's order; the controller fold (§3.1) is a merged PR; DuckTyper's first PR runs through the folded controller green on its exact head; server.ducktyper is retired by the operator with a readback; the agents move to Pomar with everything else"
@@ -217,3 +217,7 @@ So the drift r16 §4 weighed against a rebuild did not happen: Docker's build ca
   - #234's pipeline 219 is accepted and running (WAITING, `ci.server_execution_pending`);
   - #224–#227 are refused with `ci.server_configuration_not_authorized` (their old pipeline file), as expected until they take Update branch.
 - **The FREEZE stays on** until #234 merges green, and is lifted by 19:30Z in any case (r18 §4).
+
+## Update, 03:20Z: #234 merged 03:19:41Z (`a1a7830e`); the freeze lifted 03:19:50Z
+
+Archived as `freeze-archive/FREEZE-ducktyper-repin-v3-20260927T031950Z`. r18 §2 is done through step 4. Next is K1: #224–#227 each take Update branch, go green on the new head, get approved on that exact head, and merge, one at a time.
