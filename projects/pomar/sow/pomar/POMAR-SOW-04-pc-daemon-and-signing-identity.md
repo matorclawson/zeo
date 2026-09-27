@@ -1540,3 +1540,58 @@ Everything else is v5's, byte for byte.
 - **`build-base` from the loaded image,** under a made-up `example.org` name, so no registry was involved: a base keyed by the same arm64 manifest, in 133 s (`golang-base-from-loaded.txt`).
 
 **Next:** the npm proxy PR. It requires `lockfileVersion` 2 or later (§3.3). The upgrade FINDING, once v6 is cleared and run, goes in §39.
+
+## 39. The ruling of 17:21Z: `opP-v7.sh`, the CI-1 review, #34's diff (2026-09-27)
+
+**The ruling** (#728 5858059028; `elders-ruling-2026-09-27-1721-as-posted.md`):
+- **v6 fixes all of r34 §2, but it is held.** The steward's four findings are confirmed against the bytes and adopted, and the class readback becomes a check.
+- **CI-1 gets POMAR's yes after D-8,** once POMAR has read it.
+- **ZEO-RT's three gaps are agreed.** They become PRs, plus a drain state before CI-4.
+- **PR #34 is read by the elders from its diff before Rod merges.**
+
+**PR #34's diff** is posted at #728 5858065155, with pointers to the layer walk, the whiteout case and the `Env` handling.
+
+**CI-1** is reviewed at #728 5858073160 (`ci1/`).
+- **The bytes:** both blocks extracted from #729 5851225408 match r17 §4 (`5c6439b5…`, `ae075226…`). Both are read in full.
+- **Nothing of Pomar's is touched.** ID 460 is free now.
+- **The finding:** `/private/var/pomar` is `root:wheel 0755`, so line 61 would list it and end CI-1 `NOT OK`. The data root and home are 0700, and `run/` is 0750 `pomarctl`, so Pomar's boundary holds.
+- **The fix is Pomar's, in v7:** the parent directory goes to 0711, so CI-1 runs at its approved hash.
+
+**`opP-v7.sh`:**
+- sha256 `8ba37bf476c2e61cd82c8cca1bec49da441e59a2c0a7c141f9d86dc645a88f01`, 634 lines;
+- `runbook-p/opP-v6-to-v7.diff`, 121 lines;
+- staged in `/Users/Shared/pomar-rod/`.
+
+It changes only this:
+1. **Step 0 is `check` in full on the installed build.** Any FAIL stops the upgrade before anything is built or changed, which covers a CDHash, a quarantine tag, or a binary that won't run as `_pomar`. `rollback` stops on any FAIL after its archive check.
+   - This also replaces trusting a stored `check_ok`, which on the real record predates item 4's form.
+2. **The idle check runs again just before `stop_daemon`** (`idle()`). `rollback` checks it first too, when a manager is running.
+   - An idle check can't be airtight while anyone may start attempts. **The drain state closes it,** and it is a precondition of CI-4.
+3. **`setrec` reads back every write,** and **a new `clrrec`** reads back every removal. A write that didn't take is a FAIL, and the caller stops:
+   - `prev_*` before the stop, with the daemon still running;
+   - the pin and hashes after the install, with "run rollback".
+4. **A build change clears `check_ok`, `reboot_ok` and `concurrency`,** in `upgrade` and in `rollback`.
+   - `check_ok` is now `<TS> <pin>`, and **`reboot` requires its pin to be the installed one.**
+   - After v7, the real record's old `check_ok` (no pin) makes `reboot` ask for a `check` first. `upgrade` runs one in step 0 anyway.
+5. **`check_class`** asserts what `attempt capacity` reports: class `ci-zero-employee`, 4 vCPUs, 6442450944 bytes, concurrency 3, a 1800 s limit, and a budget of 12 slots and 25769803776 bytes, with `budget: true`. Any difference is a FAIL, and the measurement is skipped.
+6. **`/private/var/pomar` goes to 0711** after the install, and this is read back (the CI-1 finding).
+
+Everything else is v6's.
+
+**Tested:**
+- **v7's sandbox: 65 of 65 PASS** (`p7-sandbox-test.sh` and `.out`). New cases, one per fix:
+  - a CDHash mismatch: step 0 stops, nothing is built, and the daemon is untouched;
+  - a start during the build: refused just before the stop, with the old build still running;
+  - the record's directory made read-only: "did not take", with the daemon running and the old build in place;
+  - a failed upgrade: `check_ok`, `reboot_ok` and `concurrency` are cleared, and **`reboot` is refused, with no restart.** A rollback sets `check_ok` again for `968e3831`;
+  - a wrong class in `capacity`: FAIL, and no measurement;
+  - a passed upgrade: the parent is 0711, the class is asserted, `check_ok` is for `8d78d2b6`, and `reboot` is allowed.
+- **Against v6, the same sandbox fails 8** (`p7-sandbox-vs-v6.out`): every new case, plus the cases that follow from them.
+- **`keys`:** 19 of 19.
+- **The harness found one fault of its own on the first run:** its go stub exited non-zero whenever the new variable was unset. It was fixed before any result was kept.
+
+**Dates** (ruling §4, §2 item 2):
+- the drain state, as a PR, by 2026-09-28;
+- ZEO-RT's gaps (`commit-unknown` before admission, reachability recorded at the admitting sync, `source.json`'s base SHA, `attempt log` checked against the signed `output_log`), as one PR, by 2026-09-28.
+
+**The upgrade FINDING goes in §40.**
