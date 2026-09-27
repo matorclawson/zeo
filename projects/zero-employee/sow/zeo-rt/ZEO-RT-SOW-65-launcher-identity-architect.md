@@ -238,3 +238,27 @@ Each is a PR under the bridge.
 - **`claimEndpointRun`** refuses a claim for an ended generation (`lifecycle.generation_ended`). Endpoints with no journal are unchanged.
 - **The gate:** `gmake verify` on `c0206b84` is **GREEN**: exit 0, 374 s, 88 packages ok, clean tree. Evidence: `ZEO-RT-SOW-65/generation-gate-c0206b84.*`.
 - **Next:** slice 4, `architect.restart` and `zeo stream restart architect` (§11, step 3).
+
+## 14. Slice 4: `zeo stream restart architect` (22:12Z; local, not published)
+
+**The branch:** `principal/architect-restart-20260927`, heads `3eede41b` (the restart) and `00aa5981` (a test-fixture fix), on top of `c0206b84`.
+
+- **The socket method `architect.restart`:** `{organization, request_id, expected_generation, operator_instruction_ref | recovery}`. In order:
+  1. stop N, or for the recovery, release a departed instance's claim with `ReleaseProvenGoneRun`. That needs the recorded process gone **and its process group empty**, unless the machine has rebooted since;
+  2. `EndGeneration`;
+  3. start N+1 with restore, resuming the same conversation;
+  4. `MessageReconciler` (DONE, or PENDING).
+
+  A replay of the same request starts nothing twice. Changed content conflicts, and a stale expected generation is refused.
+- **Refusals:**
+  - no authorisation, or both → `stream.architect_invoke_unauthorised`;
+  - an operator reference presented from the Architect's own process tree → `stream.architect_invoke_unauthorised`;
+  - recovery while the process lives → `message.session_live`;
+  - an Operator reference against another instance's claim → `lifecycle.prior_process_custody_unresolved`.
+- **The CLI:** `zeo stream restart architect --request-id --expected-generation (--operator-ref | --recovery)`.
+- **Tests:** real `/bin/sleep` providers through the Claude driver. They cover the Operator path and its replay, the recovery refusing a live process then restarting after a kill, authorisation, the daemon-loss takeover, the socket's named code, and a group with a surviving tool child blocking the release.
+- **The gates:**
+  - `3eede41b`: RED, from a second test race, in `internal/lifecycle` `TestClaudeLaunchAndRestoreCarrySelectedModel`: the fixture's argv was read mid-write. `00aa5981` fixes the fixture: it renames the finished file into place, and every assertion is unchanged. Under 12-way load the unfixed test failed 2 of 240 runs, the fixed one 0 of 240.
+  - `00aa5981`: RED, **only** from the `internal/organization` self-SIGKILL race (#749 item 8), which hit twice in one run. Everything else passed.
+  - Evidence: `ZEO-RT-SOW-65/restart-gate*`.
+- **Next:** item 8 decides whether the stack can go green. The stack publishes after the bridge merge.
