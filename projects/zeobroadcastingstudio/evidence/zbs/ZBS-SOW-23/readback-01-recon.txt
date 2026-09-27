@@ -1,0 +1,51 @@
+# readback-01: astro recon (charter rev 3 §5 item 10), read-only, studio main 5fce90a, UTC 2026-09-25T12:24:05Z
+installed astro 5.18.2; astro.config.mjs: 3:// Static output. The overlay/director pages are React islands; the local controller (server/) serves dist/ and relays cue state.
+7:  output: 'static',; latest per line: 5.x 5.18.2 · 6.x 6.4.8 · 7.x 7.3.5 (npm view astro versions)
+
+## (a) GitHub advisory database: every vulnerable range and first patched version
+GHSA-26w7-cxv4-gfx2 critical · Astro: Remote code execution through AVIF image optimization · astro < 7.2.8 → 7.2.8
+GHSA-2pvr-wf23-7pc7 high · Astro: Host header SSRF in prerendered error page fetch · astro < 6.4.6 → 6.4.6
+GHSA-8hv8-536x-4wqp high · Astro: Reflected XSS via unescaped slot name · astro < 6.3.3 → 6.3.3
+GHSA-j687-52p2-xcff medium · Astro: XSS in define:vars via incomplete </script> tag sanitization · astro < 6.1.6 → 6.1.6
+GHSA-jrpj-wcv7-9fh9 medium · Astro: XSS via Unescaped Attribute Names in Spread Props · astro < 6.4.6 → 6.4.6
+GHSA-f48w-9m4c-m7f5 medium · Astro: XSS via unescaped spread attribute names in renderHTMLElement (incomplete fix for CVE-2026-54298) · astro < 7.0.6 → 7.0.6
+GHSA-4g3v-8h47-v7g6 medium · Astro: Reflected XSS via unescaped View Transition animation properties · astro >= 2.9.0, <= 7.0.9 → 7.1.0
+GHSA-376h-93r7-7g6f medium · Astro: Authorization bypass from missing path-segment boundary check when stripping the configured base · astro <= 7.2.3 → 7.2.4
+GHSA-xr5h-phrj-8vxv low · Astro: Server island encrypted parameters vulnerable to cross-component replay · astro < 6.1.10 → 6.1.10
+GHSA-7pw4-f3q4-r2p2 low · Astro: Cross-site scripting via unescaped transition:* directive values on hydrated islands · astro >= 3.10.0, < 7.0.4 → 7.0.4
+GHSA-f88m-g3jw-g9cj high · sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591 · sharp < 0.35.0 → 0.35.0
+GHSA-rgj7-g3m4-5g8c high · sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545 · sharp < 0.35.4 → 0.35.4
+GHSA-g7r4-m6w7-qqqr low · esbuild allows arbitrary file read when running the development server on Windows · esbuild >= 0.27.3, < 0.28.1 → 0.28.1
+
+## (b) feature use in src/ (grep counts; .astro files: 9)
+define:vars                                   1
+server:defer                                  0
+transition:(name|animate|persist)             0
+ClientRouter|ViewTransitions                  0
+<slot name=                                   0
+astro:assets|getImage|<Image[ />]|<Picture    0
+\.avif                                        0
+define:vars site: src/pages/visual-lab/index.astro:14:</main><script define:vars={{jobs:Object.fromEntries(examples.map(e=>[e.id,e.job]))}}>
+spreads {...x}: in .astro 0 files; in .ts/.tsx 7 files (React/TS, not Astro templates)
+error pages src/pages/404|500: 0
+base in astro.config: 0
+sharp and esbuild in the tree:
+  │   └── esbuild@0.25.12 deduped
+  │ ├── esbuild@0.27.7
+  │ └── sharp@0.34.5
+  ├── esbuild@0.25.12
+    └── esbuild@0.28.2
+
+## (c) upgrade guides read: withastro/docs src/content/docs/en/guides/upgrade-to/v6.mdx (sha256 b6f6eda29a23988d…) and v7.mdx (sha256 fccf24bc988017ed…); v7 guide last commit 4d90d25 2026-08-24T17:36:14Z
+src/content.config.ts:1: import { defineCollection, z } from 'astro:content';
+src/content.config.ts:23:       videoIds: z.record(z.enum(['profrodai', 'rasahq']), z.string()).default({}),   // per channel; written back by `ma
+src/content.config.ts:25:       playlist: z.union([z.string(), z.record(z.enum(['profrodai', 'rasahq']), z.string())]).optional(),   // playlist id (PL…) or exact tit
+files importing astro/zod: src/book-series/schema.ts src/editorial/lint.ts src/editorial/market.ts src/editorial/schema.ts src/visuals/schema.ts 
+zod counts in those files + content.config.ts: .strict() 67 · z.record( 9 · .default( 49 · superRefine 3
+slide markdown is parsed by the studio (src/lib/manifest.ts:24:   const lines = bodyLines(entry.body);); no render() from astro:content: 0
+package.json:  "zod": "^3.25.76"  "@astrojs/check": "^0.9.10",  "@astrojs/react": "^4.3.0",  "astro": "^5.13.0", 
+@astrojs/react latest 7.0.0 peer: {"react":"^17.0.2||^18.0.0||^19.0.0","react-dom":"^17.0.2||^18.0.0||^19.0.0","@types/react":"^17.0.50||^18.0.21||^19.0.0","@types/react-dom":"^17.0.17||^18.0.6||^19.0.0","oxc-transform-react":"^0.145.
+oxc-transform-react in the lockfile: 0
+zod3 one key: true
+zod4 one key: false ["invalid_type rasahq Invalid input: expected string, received undefined"]
+zod4 partialRecord one key: true
