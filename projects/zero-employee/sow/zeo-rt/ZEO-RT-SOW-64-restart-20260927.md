@@ -94,3 +94,10 @@ next_three_acts:
 - **Not published:** the pane can't push (§1), and the receipt gate waits on the elders' `colima-zeoci` answer (#729 5857644190).
 - **Three Pomar gaps posted** (#728): no named refusal for an unknown commit, and the check runs after admission; object presence isn't reachability; the class default isn't per-repository.
 - **Also posted, for the elders' read:** R-41c step 1 (#729 5857653367). CI-1's review was asked of POMAR again (#728 5857706744).
+
+## Update, 17:15Z: SOW-63 step 3, the controller Pomar executor, written locally
+
+- **Branch:** `principal/pomar-executor-20260927` `e06710f9`, on `d17aa747`, 21 files. Posted #729 5857721050 (design) and this update.
+- **Tests:** pomarci, localci and delivery pass under `-race` (re-run by ZEO-RT). `internal/service` fails at setup on this host exactly as on untouched `main` (Homebrew git).
+- **Rulings asked:** the controller starts `main`'s run itself (Track B); one retry for `lost`/`failed`.
+- **Not published:** §1, and the `colima-zeoci` question.
