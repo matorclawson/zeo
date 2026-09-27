@@ -130,3 +130,16 @@ POMAR says yes, with one finding. `/private/var/pomar` is 0755, so `zeo-ci` can 
 ## Update, 18:39Z: the three internal/service failures are pre-existing on matormini (8ee00e71 = e6864d14, identical)
 
 See `service-three-tests-baseline-8ee00e71-vs-e6864d14.txt`. The gate is still RED; to be fixed or quarantined (r15 §3). Posted on #729.
+
+## Update, 18:59Z: the three service failures diagnosed and fixed (test fixtures only); the R-41 bridge publish change
+
+**Diagnosis** (the elders asked for a diagnosis before any quarantine):
+- **`TestArchitectInspectionWithoutProvider` and `TestRecoveryProductionOperatorAdmission`:** `os.MkdirTemp("/tmp")`. On macOS `/tmp` is a symlink, and `seatprofile.validatePath` correctly refuses it (`path_unsafe`, recovery check `@2`).
+- **`TestLedgerConfigurationIsPinnedPrivateAtomicAndReadOnly/changed-binary`:**
+  - a copied Apple platform git is killed (exit 137, even as an APFS clone);
+  - Homebrew's git sits under a group-writable Cellar (`rodbot:admin 0775`), which production correctly refuses (ledger check `@8`, `NewGitStore`).
+- **`TMPDIR` on ZeoWork** was ruled out: the same failures with `TMPDIR` in `/private/tmp`.
+
+**Fix:** `94228a13`, test-only. It resolves the `/tmp` roots; the ledger fixture pins a private copy of a git that runs from its new path, and skips, naming the reason, only where no such git exists. The whole `internal/service` package passes natively (248 s), and `make verify-publish` is GREEN (`darwin-fixtures-gate-94228a13.txt`).
+
+**The R-41 bridge publish change:** `2df4bc2e`, with `make verify-publish` GREEN, re-run by ZEO-RT. It's combined with the fix on `principal/r41-bridge-publish-and-darwin-fixtures-20260927`, head `f4e05c74`. R-41a's full native `make verify` is running on that head. That branch is the one break-glass push.
