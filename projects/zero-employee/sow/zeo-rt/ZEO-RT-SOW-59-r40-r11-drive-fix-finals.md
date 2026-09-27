@@ -7,7 +7,7 @@ genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bf
+supersedes: bg
 requested_by: "operator, 2026-09-26 ~18:10Z: 'the elders have spoken' (R-40, #729 comment 5848577998; note r11, comment 5848579308; the operator's D-0 v2 and M-0 v2 runs, comment 5848551536)"
 status: RULING-REQUESTED
 done_when: "the elders give D-1 to D-8 finals' run lines; D-8's HC_* are filled tomorrow from merged main and re-posted; note r10's text is recorded; R-40 §3's timing SOW is filed before 2026-09-27 21:00 London"
