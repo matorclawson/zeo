@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §33: reboot accepted; P install and reboot complete; next the time limit, exact-SHA start, output.log route, then upgrade for the read
+resting: HELD   # §34: the 04:21Z ruling; PRs #31 #29 #30 #32 open and GREEN; sizing measured (4 vCPU x 3 clean twice); budget PR next, then upgrade
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -1278,3 +1278,82 @@ After those, `zeo-ci`'s CI-4 grant goes by runbook.
 2. the exact-SHA start;
 3. the `output.log` route, capped, with its sha256 in the signed result;
 4. `upgrade`, sent for the elders' read without its run line, meeting r31 §4's three conditions.
+
+## 34. The CI class: the elders' ruling of 04:21Z, and five PRs (2026-09-27)
+
+**The ruling** (issuecomment-5852580275; `elders-ruling-2026-09-27-0421-as-posted.md`) answers ZEO-RT's asks of 04:10Z and 04:14Z:
+- **Sizing:** the CI classes use the MacBook's cores, sized from measurement, under a host-wide budget the manager enforces.
+- **The verifier bug is real,** and is fixed first.
+- **The attempt's own log** is signed and served.
+- **`command` binds the base for now,** and the exact-SHA start adds signed head and base SHAs.
+- **The control socket is `/private/var/pomar/run/ctl.sock`.**
+- **DuckTyper's class** is a design memo first.
+
+**The order it sets, and where each item stands** (each is its own PR, and Rod's to review):
+
+| # | The ruling's item | PR | Head | State |
+|---|---|---|---|---|
+| 1 | the verifier and serving fix (§2.1) | #31 | `93155d1f` | GREEN; open |
+| 2 | the per-class time limit, plus `GET /v1/attempts/{id}` (§2.5) | #29 | `b05db04f` | GREEN; open |
+| 3 | the exact-SHA start: head and base (§2.4) | #30 | `8ec0212b` | GREEN; open |
+| 4 | the attempt's `output.log`, signed, served, capped per class (§2.2) | #32 (on #29) | `e016dace` | GREEN; open |
+| 5 | the host-wide budget and per-repository classes (§1.2–§1.3) | — | — | measurements first (§1.1), below |
+| 6 | `upgrade`, for the elders' read | — | — | after 1–5 merge |
+
+**What each PR does, and what was seen in a real guest** (development manager, prototype evidence):
+
+**#31, the verifier fix:**
+- **The fault:** the reply re-encoded the signed document, escaping `<`, `>` and `&`.
+- **The fix:** it is now written exactly as signed, and `pomar result verify` checks the received bytes with no compacting. **This reverses #28's approach,** which the ruling ruled out. `pomar attempt result` prints the exact bytes.
+- **In a guest,** with `<`, `>`, `&` and `é` in the command, the reply's document is `result.json` byte for byte, with no escapes.
+
+**#29, the time limit and the single read:**
+- **The limit:** `Class.TimeLimitSeconds`, 30 minutes for CI, with `-class-time-limit` per host. SIGTERM, then SIGKILL after `StallWait`. The terminal state is `timed-out`, in the entry and the signed result.
+- **In a guest,** with a 20 s limit and a 300 s command: `timed-out` after 22 s, no VM left.
+- **Found and fixed:** entries with no admission time are never judged. The first run's check signalled the test binary itself.
+- **Hygiene** refused a comment naming a private repository. The first commit was red; the PR was opened only on green.
+
+**#30, head and base:**
+- **The start:** `sha` plus `base_sha` with `git`. Both must be commits the mirror has; its `--mirror` clone holds `refs/pull/*`.
+- **The bundle** holds exactly those commits and their history, made in a throwaway repository that borrows the mirror's objects, so the mirror is never written.
+- **The signed result** records `sha` and `base_sha`.
+- **In a guest,** a real pull request's head (on no branch) against `main`: HEAD is the head, the merge base is the base, and `git diff base...HEAD` lists the same 412 files as on the host.
+
+**#32, the output log:**
+- **The record:** `bytes`, `served_bytes`, `sha256` and `truncated`, in the entry and the signed result.
+- **The route:** `GET /v1/attempts/{id}/log` serves exactly the hashed bytes, and `pomar attempt log` checks them.
+- **The cap:** per class (`LogCapBytes`, 16 MiB for CI).
+- **In a guest:** a 20,000,000-byte log is served as its first 16 MiB, `truncated`, and its sha256 matches the host file's first 16 MiB.
+
+**The host, read** (§1.1 item 1): Apple M4 Max, **12 performance cores and 4 efficiency cores (16)**, **48 GiB** (`hw.memsize` 51539607552).
+
+**The measurement** (§1.1 item 2) is below.
+
+**§1.1 item 2: one gate at 2, 4 and 8 vCPUs** (`ci-sizing/measure-vcpu-summary.txt`)
+- **Setup:** the CI mirror's `main`, `-git make verify`, one at a time, with memory capped at 8 GiB so the cap doesn't limit the peak. The development manager at `968e3831` ran it, so this is prototype evidence for this host.
+- **Load:** the host's load average was 3.5–10 during the runs, from zeoapp's builds as `zeobuild`.
+
+| vCPUs | wall clock | the VM's peak memory | CPU seconds | exit |
+|---|---|---|---|---|
+| 2 | 328 s | 3.61 GiB | 406 | 0 |
+| 4 | 207 s | 4.23 GiB | 427 | 0 |
+| 8 | 171 s | 5.09 GiB | 443 | 0 |
+
+**§1.1 item 3: the proposed size, run clean twice** (`ci-sizing/measure-conc-summary.txt`)
+- **The size:** 4 vCPUs × 6 GiB at concurrency 3. In each round, 3 gates ran at once and a 4th start had to be refused.
+- **Round 1:** all 3 exited 0, in 211–213 s each (219 s for the round). Each VM peaked at 4.02–4.08 GiB on 4.07–4.09 cores. The 4th start was refused with `class-concurrency`.
+- **Round 2:** all 3 exited 0, in 213–214 s each (221 s). Peaks 4.01 GiB. The 4th start was refused.
+- **Clean twice. A check takes about 3.5 minutes,** against the 24–28 minutes ZEO-RT measured on matormini.
+
+**POMAR's proposal (§1.2):**
+- **The CI budget:** 12 vCPUs and 24 GiB.
+- **Pomar's stated reserve:** 4 cores and 24 GiB. That covers macOS, the manager, the helpers, the VM services' overhead of about 0.3 GiB each, and the other seats on this Mac (zeoapp's builds, a ZEO-RT session).
+- **The class `ci-zero-employee`:** 4 vCPUs × 6 GiB, concurrency 3, a 30-minute time limit and a 16 MiB log cap.
+- **The rest:** 1 vCPU and 5.1 GiB of the budget are left over. DuckTyper's class (§4) is carved from the budget once measured, for example by taking `ci-zero-employee` to 4 × 2.
+- **Next:** the PR that makes the budget and the named class configurable, and checks class names. Then the permanent daemon takes these numbers with `upgrade`.
+
+**POMAR's dates** (the ruling's §3 and §4):
+- items 1–4 are open today (#31, #29, #30, #32);
+- item 5's PR comes today, 2026-09-27;
+- item 6, `upgrade`, goes for the elders' read by 2026-09-28, once 1–5 have merged;
+- DuckTyper's design memo, by 2026-09-28.
