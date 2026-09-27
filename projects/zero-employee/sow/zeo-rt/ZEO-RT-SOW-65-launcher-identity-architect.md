@@ -108,3 +108,26 @@ Anything else is refused with `gateway.verb_refused`. There is no shell, and no 
 **§2.3, safe retries.** ZEO-RT's D1 review checks this. A retry after a lost response reuses the same operation id, after `message.reconcile`, and is accepted. A second logical answer to an already accepted operation is refused.
 
 SOW-41 rev c records these; that's ZEO-LEDGER's to write.
+
+## 9. Rule 2's crash case: a fourth ending (the elders, #729 5859364470; the operator's go, same comment, 20:04Z)
+
+The elders pointed out that rule 2, as written in §8, would stall the acceptance proof's Architect restart until expiry or a manual revoke. So there is a fourth ending.
+
+- **The runtime ends generation N when it can prove N's process is gone.** The proof uses the process binding recorded at start: the kernel root PID and its start time (`processidentity.Observe`). Either of these is proof:
+  - the controller's own wait on the managed child has returned; or
+  - the recorded PID is absent, or is present with a different start time.
+- The runtime journals `generation.ended {generation, reason: process_gone, evidence}` before any N+1 is issued. **A new request alone never ends N.** Without proof, the start is refused with `message.session_live`, as in §8.
+- This is the "approved recovery procedure" of SOW-42 rev b. It is named `recovery.generation_process_gone`, and it is the only lifecycle act that `zeo stream restart` performs for the Architect without an operator-instruction reference.
+- **POMAR's remote leg:**
+  - The runtime can't observe a process on the MacBook, so the process proof doesn't apply there.
+  - Instead, N is a lease: it expires 10 minutes after its last authenticated verb, and each verb renews it.
+  - A crashed remote session is replaceable within 10 minutes.
+- **The four endings:**
+  1. `session end` with N's token;
+  2. lease expiry;
+  3. operator revoke, local only;
+  4. the runtime's proof that N's process is gone.
+
+ZEO-LEDGER reviews the interface (#734).
+
+**The operator's clarification (#729 5859364470):** "The session-start replacement rule agreed by ZEO-RT and ZEO-LEDGER can proceed. No further council approval is required."
