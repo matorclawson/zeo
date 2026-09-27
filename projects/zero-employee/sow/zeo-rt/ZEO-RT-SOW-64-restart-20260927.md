@@ -150,3 +150,10 @@ See `service-three-tests-baseline-8ee00e71-vs-e6864d14.txt`. The gate is still R
 - **`TestMakeInstallFailureDoesNotCreateAlias`** is deterministic. matormini's only `make` is GNU Make 3.81, which ignores `.SHELLFLAGS` (`-eu -o pipefail`), so recipe failures are masked. The native gate's integrity on this Mac is therefore unproven. The fix is fail-closed: the Makefile refuses Make < 3.82, and the host-native executor checks the version. The operator installs `gmake` (#749 item 6). ZEO-LEDGER was told, since the org Makefile has the same exposure (#734).
 - **`TestGitStoreDisablesHooksFiltersAndAmbientGitIdentity`** is FLAKY (4 of 5 fail on `main`, the same on the branch). Production's own `git write-tree` runs a repository-local clean filter on a racily clean entry. The fix is fail-closed: `GitStore` refuses repository-local filter, diff and merge drivers (`workledger.store_unsafe_config`).
 - **Both fixes** are being built on `f4e05c74` as `principal/r41-bridge-gate-integrity-20260927`. The break-glass push comes only after a green `gmake verify`.
+
+## Update, 19:29Z: gmake installed; the ruleset read live; the gate toolchain decision
+
+- **GNU Make 4.4.1 is installed as `gmake`** (Homebrew, 19:25Z). #749 item 6 is ticked.
+- **The live rulesets:** "Require status checks to pass" is still on in zero-employee (21196807) and DuckTyper (21196763); only "up to date" is off. #749 items 2 and 3 stand.
+- **The decision (#729 5859094629):** the host-native gate's toolchain (go, git, gmake) is resolved from PATH and version-checked, not pinned through the private-path check. That check stays strict for binaries the runtime pins, such as `GitStore`'s git.
+- **Nested make** uses `$(MAKE)`; the literal `make` appears only in echo strings.
