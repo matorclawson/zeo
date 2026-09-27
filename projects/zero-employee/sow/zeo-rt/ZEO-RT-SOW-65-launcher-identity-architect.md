@@ -131,3 +131,31 @@ The elders pointed out that rule 2, as written in §8, would stall the acceptanc
 ZEO-LEDGER reviews the interface (#734).
 
 **The operator's clarification (#729 5859364470):** "The session-start replacement rule agreed by ZEO-RT and ZEO-LEDGER can proceed. No further council approval is required."
+
+## 10. The first slice: `zeo stream status architect` (20:17Z; local, not published)
+
+**The branch:** `principal/stream-status-architect-20260927`, head `9147a29d`. It is stacked on the bridge head `7875ff18`, which is needed for the darwin fixtures. It changes 10 files (+391).
+
+- **The runtime socket method `architect.seat`.** It reads, and changes nothing:
+  - the organization Architect's endpoint, provider, mode, state, generation, lease epoch and binding;
+  - the latest run claim;
+  - the kernel-root process this controller launched (the driver's `KernelRoot`, under the same fence).
+- **The proof field `process_gone`** names one of:
+  - `pid_absent`
+  - `pid_reused`
+  - `previous_boot`
+  - `wait_returned`
+
+  A failed observation is never proof. With no launch observation, the process reads `UNBOUND`. This is §9's ending 4 as an observation. The restart will act on it.
+- **The CLI:** `zeo stream status architect [--runtime-root] [--organization] [--format text|json]`.
+- **Tests:**
+  - a real child is observed PRESENT, then gone after it is reaped;
+  - the proof table;
+  - the socket fixture (UNAVAILABLE, with no invented custody);
+  - the CLI's usage and text.
+- **The gate:** `gmake verify` on `9147a29d` is **RED**: exit 2, 396 s, 87 packages ok, clean tree. One test fails, `internal/organization` `TestRulingFinalizationRecoveryAcrossProcesses/intent`, which this change doesn't touch. Evidence: `ZEO-RT-SOW-65/stream-status-gate-9147a29d.*`.
+  - **The cause, a test race under load:** the helper process sends itself SIGKILL and then calls `t.Fatal` at once. kill(2) returns before delivery, so under load the child can exit 1 instead of being killed.
+  - **The rates:** 30 of 30 runs pass in isolation, and 25 of 540 fail under 12-way load. The same pattern is at `ruling_observation_process_test.go:188`.
+  - **The fix:** `select {}` after the self-kill, the idiom of `terminalactivation/retire_test.go:122`.
+  - **Why it's still unmade:** the classifier refused the edit as "security test removal". It is put to the operator (#729, #749 item 8).
+- **Next:** publish after the bridge merge, then the restart. The restart is the generation bump as a journaled event, and the admission check `Generation == planned.Generation` means it can't rewrite the endpoint record in place.
