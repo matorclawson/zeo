@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bw
+rev: by
 n: 60
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bm
+supersedes: bw
 requested_by: "R-40 §3 (#729 comment 5848577998): 'ZEO-RT files one SOW before the pause tomorrow at 21:00 London … written from the records CI already keeps … per-stage minutes for the last 20 pipelines; how much of the local gate repeats the server gate; how many runs today were caused only by main moving'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §4's order; the first cut runs on a real PR and its numbers are posted; the weekly figures (R-40 §2) meet the target two weeks running"
@@ -236,3 +236,16 @@ These come from the same records, until the target holds two weeks running. **Th
 - **B, the operator's act:** untick "Require branches to be up to date before merging" in ruleset **main** (21196807), after ZEO-RT posts "switch-on DONE".
 - **D-8 is unaffected:** its manifest names no policy.
 - **#183 took Update branch once more** before merging, on `6ff6d4af`. That's the last merge that should need it.
+
+## Update, 04:39Z: item 4 switched on (04:37Z); a defect in today's two policy switches found and contained
+
+- **Switched on at 04:37Z** (`keepgreen-switch-on-run-20260927.log`): policy `org-runtime-production-20260926-v3` is `CONFIGURED`, the three names are switched, the label is unchanged, and the controller is serving under v3 (cycle 1, pid 74524).
+- **The defect:** `zeo ci deploy watch` reads `deploy.json` **once, at its start** (`cmd/zeo/ci_deploy.go`), and deploy-watch has run since 2026-09-26 01:43Z.
+  - The DuckTyper v3 step (03:08Z) switched `server.ducktyper`'s heartbeat name in `deploy.json`, but deploy-watch kept checking the old v2 heartbeat.
+  - So the `4d0258a6` rollout rolled `server.ducktyper` back (`health_heartbeat_not_fresh`), and after two failures the commit stopped, with a notification.
+  - The same would now happen to the controller.
+- **Contained:**
+  - the switch-on ran as `keepgreen-switch-on-2.sh.txt`: the posted script with one change, which leaves the FREEZE on;
+  - the freeze stays until the approved deploy-watch re-pin (#749 item 4) restarts deploy-watch with the new names;
+  - a watcher then lifts the freeze, by 19:25Z at the latest.
+- **Fix to follow:** a PR so deploy-watch re-reads `deploy.json` each pass, and so any step that renames a job's heartbeat also restarts deploy-watch.
