@@ -223,3 +223,18 @@ Each is a PR under the bridge.
   - the coordinator records a real `/bin/sleep` launch beside its run.
 - **The gate:** `gmake verify` on `acc547f6` is **GREEN**: exit 0, 374 s, 88 packages ok, clean tree. This head contains `9147a29d`. The organization race (#749 item 8) didn't fire in this run, but it still exists. Evidence: `ZEO-RT-SOW-65/run-process-gate-acc547f6.*`.
 - **Next:** the generation journal and its fence (§11, step 2).
+
+## 13. Slice 3: the generation journal and the claim fence (20:43Z; local, not published)
+
+**The branch:** `principal/architect-generation-20260927`, head `c0206b84`, on top of `acc547f6`.
+
+- **`Store.EndGeneration`:**
+  - It writes `generation.ended {N, N+1, reason, evidence, request_id, fenced_run}`, under the run lock.
+  - The reason must be one of the four endings. "A new request" is refused.
+  - The endpoint's latest run must be RELEASED and equal to the fenced run (or the endpoint must never have run).
+  - Production-admitted endpoints are refused.
+  - The same request id returns its recorded event; different content under it conflicts.
+- **`Store.Endpoint`** layers N+1 over the immutable record. A broken chain is an error.
+- **`claimEndpointRun`** refuses a claim for an ended generation (`lifecycle.generation_ended`). Endpoints with no journal are unchanged.
+- **The gate:** `gmake verify` on `c0206b84` is **GREEN**: exit 0, 374 s, 88 packages ok, clean tree. Evidence: `ZEO-RT-SOW-65/generation-gate-c0206b84.*`.
+- **Next:** slice 4, `architect.restart` and `zeo stream restart architect` (§11, step 3).
