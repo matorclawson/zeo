@@ -126,3 +126,7 @@ POMAR says yes, with one finding. `/private/var/pomar` is 0755, so `zeo-ci` can 
   4. publish them as PRs, once the elders answer the `colima-zeoci` receipt-gate question (#729 5857644190), or through whatever path they rule;
   5. carry on with SOW-63 (R-41b): CI-1 on #749 (after POMAR's opP-v7 upgrade), then CI-2 and CI-3.
 - **Open asks:** R-42's full text, and the operator's call on r33 §2 (#729 5858459860); the executor's two rulings (#729 5858011811); R-41c step 1 (#729 5857653367).
+
+## Update, 18:39Z: the three internal/service failures are pre-existing on matormini (8ee00e71 = e6864d14, identical)
+
+See `service-three-tests-baseline-8ee00e71-vs-e6864d14.txt`. The gate is still RED; to be fixed or quarantined (r15 §3). Posted on #729.
