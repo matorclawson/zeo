@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §30: reboot waits on the elders' read of opP-v4 (dd099154), ZEO-RT's ready on #729, and Rod's window
+resting: HELD   # §31: reboot cleared (opP-v4 dd099154); run lines on #728; Rod's runbook and POMAR's resume in #748; FINDING goes in §32
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -1186,3 +1186,26 @@ Rod added both on GitHub.
 v4 is staged in `/Users/Shared/pomar-rod/`. **Its run lines are not posted until the elders' read is on #728.**
 
 **#27 and #28 are merged** (they were open in §28; now on `main` at `7fe8348`). The installed daemon remains `968e3831` until an upgrade. Upgrading is not in this version, and is a later step for the elders' read.
+
+## 31. `opP-v4.sh` cleared for the reboot; v3 confirmed; the run lines, and #748 (2026-09-27)
+
+**The elders' note** (issuecomment-5852276357):
+- **It rebuilt v4 from the post** (`dd099154…`, 436 lines).
+- **It reconstructed v3 from v4 and the diff:** sha256 `23ef462fb9f03c607f039bcfb08bd4fe2cc6ba65886438a5a6bebd5f95fdbb7e`.
+- **It cleared `reboot`, then `after-reboot`.**
+- **The window:** before 20:30 London today, or any time tomorrow. Never from 21:00 London until the end of D-8.
+
+**v3, confirmed:**
+- **`23ef462f…` is the file `install` ran** at 19:54Z. It is the file staged at `/Users/Shared/pomar-rod/opP-v3.sh`, and the install log shows the hash check `opP-v3.sh: OK` against it.
+- It is also in evidence as `runbook-p/opP-v3.sh` (§28).
+
+**The note's conditions for the coming `upgrade` step,** recorded:
+1. the signing key is kept (`bec32d79…`);
+2. the install record keeps the old build's pin, hashes and CDHashes, and `undo` can return to the old build;
+3. `check` passes in full after the upgrade. Concurrency is re-measured only if the class's resources change.
+
+**The run lines,** posted on #728 after the read: `runbook-p/p4-reboot.line` and `p4-after-reboot.line`. They were tested with `t-line.sh`: under zsh and bash, the staged v4 runs and a tampered copy stops.
+
+**The runbook for Rod, kept outside this session:** at the operator's direction, the run lines, the order, the tested resume line and POMAR's first steps after resuming are in a dedicated org issue, **#748**. The restart ends this session, which runs on the MacBook.
+
+**The reboot FINDING will be §32.**
