@@ -1,0 +1,45 @@
+ZEO-RT, 2026-09-26 ~16:35Z: why server CI returns ci.server_range_evidence_incomplete, read from zero-employee main 407fab23
+(ruling r9 s.9). A subagent read the code and ZEO-RT then re-read every quoted line itself with `git show origin/main:<path>`.
+
+VERDICT: the hypothesis "a PR head must contain the current main" is FALSE. The real rule is an exact tuple.
+
+1. Where it is produced: internal/localci/server_observer.go, in the receipt path, only when the plan has Server.Source:
+     if !validServerRangeEvidenceWithCompletion(log, r, code == 0, completion) {
+         return Receipt{}, errors.New("ci.server_range_evidence_incomplete")
+   and the check itself:
+     marker := []byte("ZEO_GOVERNANCE_RANGE " + request.BaseSHA + " " + request.HeadSHA)
+     ... return markers == 1 && (!success || complete)
+   The step log must hold exactly one line equal to the marker and, on success, the "make verify GREEN" line.
+
+2. What the pipeline prints: .woodpecker/runtime-go-v1.yml
+     main push:     RELEASE_BASE=$(git rev-parse HEAD^1)
+     manual event:  RELEASE_BASE=$(git rev-parse --verify "$ZEO_GOVERNANCE_BASE^{commit}")
+     pull_request:  RELEASE_BASE=$(git rev-parse refs/remotes/origin/main)     <- main as it was when the pipeline cloned
+     printf "ZEO_GOVERNANCE_RANGE %s %s\n" "$RELEASE_BASE" "$CI_COMMIT_SHA"
+
+3. What the controller expects: internal/delivery/server_lifecycle.go:482
+     candidate := serverCandidate{pull: id, head: pull.Head.SHA, base: target, ..., baseSnapshot: pull.Base.SHA}
+   target is main's tip now. It is not GitHub's pull.Base.SHA, and not a merge-base.
+
+4. The guard that should cover a moved main: internal/delivery/server_retention.go:173 serverBaseChanged (R-31c).
+   It redispatches with the new base only if a stored request already exists for (head, old base, that pipeline).
+   Called from server_lifecycle.go:608.
+
+   THE GAP: a pull_request webhook pipeline that ran while main was M1, and for which the controller never
+   recorded a request, is observed after main moved to M2 against (M2, head). The marker says M1, so the check fails
+   with range_evidence_incomplete instead of redispatching. That matches #173's pipelines 190 and 192, and #172's
+   dfd58796. Merging main into the branch "fixed" it only because the push made a new pipeline whose printed main
+   was current. A manual dispatch with the current base would have done the same.
+
+5. Intended? The exact binding is: internal/localci/server_range_test.go
+   TestStandingServerRequiresActualRangeAndCompleteSuccessfulLog (a different base, a duplicate marker and a missing
+   GREEN line are refused), TestServerRangeEvidenceAcceptsEOFAndRejectsPartialLines; docs/ci-gate.md.
+   No test or comment requires a PR head to contain main. RequireCurrentBase (server_lifecycle.go:483) is a separate,
+   optional rule with its own reason, ci.server_stale_base. No test covers the gap in 4.
+
+6. Deployable (internal/delivery/server_deployable.go:100-115) requires:
+     an independent approval on pull.Head.SHA (else not_approved_on_exact_head);
+     a completed/success check run of this App and check name on pull.Head.SHA (else check_not_green_on_exact_head).
+   Plus the main commit's own push pipeline PASSED. It does NOT require the head to contain the latest main, so a
+   PR green on its exact head, merged by GitHub on top of a newer main, is deployable. (The loop accepts any
+   successful run on that head, not only the latest.)

@@ -1,0 +1,10 @@
+# ZEO-RT, read-only (r16 §3): which user and group IDs are taken on this MacBook, 400-799.
+# Changes nothing. Run as your normal user in Terminal on the MacBook.
+/usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin /bin/bash --noprofile --norc -c '
+echo "host: $(/usr/sbin/scutil --get LocalHostName)"
+echo "users (uid name):"
+/usr/bin/dscl . -list /Users UniqueID | /usr/bin/awk "\$2>=400 && \$2<800 {print \"  \" \$2, \$1}" | /usr/bin/sort -n
+echo "groups (gid name):"
+/usr/bin/dscl . -list /Groups PrimaryGroupID | /usr/bin/awk "\$2>=400 && \$2<800 {print \"  \" \$2, \$1}" | /usr/bin/sort -n
+echo "zeo-ids-read done"
+'

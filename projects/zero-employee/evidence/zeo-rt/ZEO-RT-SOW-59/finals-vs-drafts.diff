@@ -1,0 +1,320 @@
+--- draft/stepD1-v2-pause-ci.sh
++++ final/stepD1-final-pause-ci.sh
+@@ -1,8 +1,13 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-1 v2 (SOW-55; elders' ruling r9 s.5): pause CI. deploy-watch is frozen first (R-31b FREEZE
+-# file). Then supervise, so it restarts nothing, the servers and the controller, the two workers, and the three CI
+-# VMs on the images, as rodbot. Before booting a job out it records the job's plist path, read from launchctl, in a
+-# root-only file; D-7 starts each job from that path (r9 s.5.3).
++# ZEO-RT drive fix, step D-1 final (SOW-55; elders' ruling r9 s.5; note r11 s.2): pause CI.
++# 1. Spotlight on AIPEMedia1: off, with its undo printed, unless the operator types keep (R-40 s.5, r11 s.2.1).
++# 2. deploy-watch is frozen (R-31b FREEZE file). Each CI job's plist path, read from launchctl, is recorded in a
++#    root-only file; D-7 starts each job from that path.
++# 3. supervise first (so it restarts nothing), the servers and the controller, the two workers; then the three CI VMs on
++#    the images, as rodbot.
++# Open-file gates count processes by full name (lsof +c 0), minus EXCLUDED: user:command pairs of macOS's own system
++# accounts only, never rodbot or a stream's account (r11 s.2.2). Spotlight's two pairs are excluded only while
++# Spotlight is on for AIPEMedia1, that is only if the operator kept it.
+ # Run only after every seat has paused, the panes have left AIPEMedia1 (r9 s.5.5), and DuckTyper has agreed (R-9).
+ # Run on matormini, logged in as rodadmin (ssh rodadmin@mac-mini), with the elders' run line.
+ set -u
+@@ -11,7 +16,7 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-1 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-1 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ IMGS="/Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920"
+ AIPE=/Volumes/AIPEMedia1
+ JOBS="org.zeroemployee.zeo.ci.supervise.20260923 org.zeroemployee.zeo.ci.server.orgrepo.20260923 org.zeroemployee.zeo.ci.server.ducktyper.20260919 org.zeroemployee.zeo.ci.controller.org.20260920 org.zeroemployee.zeo.ci.worker.org.20260920.v3 org.zeroemployee.zeo.ci.worker.ducktyper.20260919"
+@@ -19,6 +24,14 @@
+ RECORD=/private/var/root/zeo-drivefix-jobs.txt
+ F=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state/FREEZE
+ asR() { ( cd /private/tmp && sudo -u rodbot -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME=/Users/rodbot "$@" ); }
++spotlight_on() { mdutil -s "$AIPE" 2>/dev/null | grep -q 'Indexing enabled'; }
++excluded() { e="root:mds root:revisiond"; spotlight_on && e="$e _mds_stores:mds_stores _spotlight:mdworker_shared"; echo "$e"; }
++# One line per process with files open on $1: "user command", full names, minus EXCLUDED.
++counted() {
++  lsof -nP +c 0 -F pcL +f -- "$1" 2>/dev/null | awk -v ex=" $(excluded) " '
++    function out() { if (c != "" && index(ex, " " u ":" c " ") == 0) print u " " c; c = ""; u = "" }
++    /^p/ { out() } /^c/ { c = substr($0, 2) } /^L/ { u = substr($0, 2) } END { out() }'
++}
+ seats_pgrep() { pgrep -u rodbot -x claude | wc -l | tr -d ' '; }
+ seats_exe() { lsof -nP -u rodbot -a -d txt -Fpn 2>/dev/null | awk '/^p/{p=substr($0,2)} /^n\/Users\/rodbot\/\.local\/share\/claude\/versions\//{print p}' | sort -u | while read -r p; do [ "$(ps -o comm= -p "$p" 2>/dev/null)" = claude ] && echo "$p"; done | wc -l | tr -d ' '; }
+ 
+@@ -28,8 +41,28 @@
+ g=$(pgrep -u rodbot -f 'colima --profile zeoci ssh|limactl shell colima-zeoci' | wc -l | tr -d ' ')
+ [ "$g" = 0 ] || { echo "STOP: a local CI gate is running (colima-zeoci, $g processes); wait for it to end. Nothing changed."; exit 1; }
+ 
++echo "== early warning (does not stop D-1; these must end at the pause, or D-3 stops):"
++echo "   rodbot's processes with files on $AIPE:"; counted "$AIPE" | awk '$1=="rodbot"' | sort | uniq -c | sed 's/^/     /'
++echo "   zeo-darwin processes with a file on the CI images (they should end with the workers):"
++for v in $IMGS; do lsof -nP +c 0 +f -- "$v" 2>/dev/null | awk 'NR>1 && $1 ~ /^zeo-darwin/{print "     "$2" "$1" '"$v"'"}'; done | sort -u
++
++read -r -p "Spotlight on $AIPE: type off (recommended, R-40 s.5) or keep: " S </dev/tty
++case "$S" in
++  off)
++    if spotlight_on; then mdutil -i off "$AIPE" >/dev/null && echo "== Spotlight turned off on $AIPE. Undo: mdutil -i on $AIPE" || { echo "STOP: mdutil -i off failed; nothing else changed."; exit 1; }
++    else echo "== Spotlight was already off on $AIPE"; fi
++    for i in $(seq 1 24); do
++      n=$(lsof -nP +c 0 -F L +f -- "$AIPE" 2>/dev/null | grep -cE '^L(_mds_stores|_spotlight)$')
++      [ "$n" = 0 ] && break; sleep 5
++    done
++    echo "   Spotlight's processes with files on $AIPE now: $n (0 is wanted; D-3 counts any that remain)";;
++  keep) echo "== Spotlight kept on $AIPE; its two processes are excluded by name: $(excluded)";;
++  *) echo "STOP: type off or keep. Nothing changed."; exit 1;;
++esac
++echo "   open-file gates exclude: $(excluded)"
++
+ [ -e "$F" ] || { asR /usr/bin/touch "$F" && echo "== deploy-watch frozen ($F)"; }
+-[ -e "$F" ] || { echo "STOP: could not freeze deploy-watch; nothing else changed."; exit 1; }
++[ -e "$F" ] || { echo "STOP: could not freeze deploy-watch; only the Spotlight step changed."; exit 1; }
+ umask 077; : > "$RECORD.new"
+ for l in $JOBS; do
+   p=$(launchctl print "gui/501/$l" 2>/dev/null | awk -F' = ' '/^\tpath = /{print $2}')
+@@ -45,14 +78,16 @@
+ done
+ 
+ echo "--- readback (paste all of this back to ZEO-RT)"
++echo "  Spotlight on $AIPE: $(mdutil -s "$AIPE" 2>/dev/null | tail -1 | tr -s ' \t' ' ')"
++echo "  open-file gates exclude: $(excluded)"
+ echo "  FREEZE: $([ -e "$F" ] && echo present || echo MISSING)"
+ echo "  recorded job paths:"; sed 's/^/    /' "$RECORD" 2>/dev/null
+ for l in $JOBS org.zeroemployee.zeo.ci.deploy.watch.20260923; do echo "  $l: $(launchctl print "gui/501/$l" >/dev/null 2>&1 && echo loaded || echo stopped)"; done
+ for h in /Volumes/ZeoCI20260914/runtime-ci/colima /Volumes/ZeoOrg20260920/runtime-ci/colima; do asR env COLIMA_HOME="$h" colima list 2>&1 | tail -n +2 | awk '{print "  VM "$1": "$2}'; done
+-for v in $IMGS; do echo "  open on $v: $(lsof -nP +f -- "$v" 2>/dev/null | awk 'NR>1' | wc -l | tr -d ' ') files"; done
+-echo "  still open on $AIPE (count, user, command; D-3 needs none):"
+-lsof -nP +f -- "$AIPE" 2>/dev/null | awk 'NR>1{print $3" "$1}' | sort | uniq -c | sed 's/^/    /'
++for v in $IMGS; do echo "  counted on $v: $(counted "$v" | wc -l | tr -d ' ') processes $(counted "$v" | sort -u | tr '\n' ';')"; done
++echo "  still counted on $AIPE (count, user, command; D-3 needs none):"
++counted "$AIPE" | sort | uniq -c | sed 's/^/    /'
+ bad=0; [ -e "$F" ] || bad=1; [ -s "$RECORD" ] || bad=1
+ for l in $JOBS; do launchctl print "gui/501/$l" >/dev/null 2>&1 && bad=1; done
+-for v in $IMGS; do [ "$(lsof -nP +f -- "$v" 2>/dev/null | awk 'NR>1' | wc -l | tr -d ' ')" = 0 ] || bad=1; done
++for v in $IMGS; do [ "$(counted "$v" | wc -l | tr -d ' ')" = 0 ] || bad=1; done
+ [ $bad = 0 ] && echo "STEP D-1 OK" || echo "STEP D-1 NOT OK"
+--- draft/stepD1b-v2-end-panes.sh
++++ final/stepD1b-final-end-panes.sh
+@@ -1,6 +1,7 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-1b v2 (elders' ruling r9 s.5.5): ONLY if the operator chose at 21:00 to end rodbot's tmux
+-# servers rather than `cd ~` in each pane. After the seats pause, their panes still sit in repositories on
++# ZEO-RT drive fix, step D-1b final (elders' ruling r9 s.5.5): ONLY if the operator chose at 21:00 to end rodbot's tmux
++# server rather than `cd ~` in each pane. rodbot runs ONE tmux server (socket /private/tmp/tmux-501/default) holding
++# every seat's session; the other tmux processes D-0 v2 counted are its attached clients, and they end with it. After the seats pause, their panes still sit in repositories on
+ # AIPEMedia1, and D-3 would stop. This ends every tmux server rodbot runs, after a typed confirmation. Nothing on
+ # disk changes; the seats resume from their HELD SOWs, not from their panes.
+ # Run on matormini, logged in as rodadmin (ssh rodadmin@mac-mini), with the elders' run line, BEFORE D-1.
+@@ -10,19 +11,19 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-1b v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-1b final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ AIPE=/Volumes/AIPEMedia1
+ TD=/private/tmp/tmux-501
+ asR() { ( cd /private/tmp && sudo -u rodbot -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME=/Users/rodbot "$@" ); }
+ [ "$(pgrep -u rodbot -x claude | wc -l | tr -d ' ')" = 0 ] || { echo "STOP: Claude seats still run as rodbot; pause them first. Nothing changed."; exit 1; }
+-echo "  rodbot's tmux servers: $(pgrep -u rodbot -x tmux | wc -l | tr -d ' ')   sockets: $(ls "$TD" 2>/dev/null | tr '\n' ' ')"
++echo "  rodbot's tmux processes (one server and its clients): $(pgrep -u rodbot -x tmux | wc -l | tr -d ' ')   server sockets: $(ls "$TD" 2>/dev/null | tr '\n' ' ')"
+ read -r -p "End every tmux server rodbot runs? Type end: " A </dev/tty; [ "$A" = end ] || { echo "STOP: nothing changed."; exit 1; }
+ for s in $(ls "$TD" 2>/dev/null); do
+   [ -S "$TD/$s" ] || continue
+   asR /opt/homebrew/bin/tmux -S "$TD/$s" kill-server >/dev/null 2>&1 && echo "== ended tmux server $s" || echo "== tmux server $s: not running"
+ done
+ echo "--- readback"
+-echo "  rodbot's tmux servers now: $(pgrep -u rodbot -x tmux | wc -l | tr -d ' ')"
++echo "  rodbot's tmux processes now: $(pgrep -u rodbot -x tmux | wc -l | tr -d ' ')"
+ echo "  rodbot's working folders on $AIPE (by command):"
+ lsof -nP -a -u rodbot -d cwd +f -- "$AIPE" 2>/dev/null | awk 'NR>1{print $1}' | sort | uniq -c | sed 's/^/    /'
+ [ "$(pgrep -u rodbot -x tmux | wc -l | tr -d ' ')" = 0 ] && echo "STEP D-1b OK" || echo "STEP D-1b NOT OK"
+--- draft/stepD2-v2-detach.sh
++++ final/stepD2-final-detach.sh
+@@ -1,6 +1,7 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-2 v2 (SOW-55; r9 s.5.1): detach the three images stored on AIPEMedia1, only when nothing
+-# has a file open on them. Safe to run again. Undo: D-5.
++# ZEO-RT drive fix, step D-2 final (SOW-55; r9 s.5.1; note r11 s.2.3): detach the three images stored on AIPEMedia1,
++# only when no process outside EXCLUDED (user:command pairs of macOS's own system accounts, printed) has a file open
++# on them. Safe to run again. Undo: D-5.
+ # Run on matormini, logged in as rodadmin (ssh rodadmin@mac-mini), with the elders' run line.
+ set -u
+ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+@@ -8,13 +9,22 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-2 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-2 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ IMGS="/Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920"
+-openers() { lsof -nP +f -- "$1" 2>/dev/null | awk 'NR>1{print $3" "$1}' | sort | uniq -c; }
++AIPE=/Volumes/AIPEMedia1
++spotlight_on() { mdutil -s "$AIPE" 2>/dev/null | grep -q 'Indexing enabled'; }
++excluded() { e="root:mds root:revisiond"; spotlight_on && e="$e _mds_stores:mds_stores _spotlight:mdworker_shared"; echo "$e"; }
++# One line per process with files open on $1: "user command", full names, minus EXCLUDED.
++counted() {
++  lsof -nP +c 0 -F pcL +f -- "$1" 2>/dev/null | awk -v ex=" $(excluded) " '
++    function out() { if (c != "" && index(ex, " " u ":" c " ") == 0) print u " " c; c = ""; u = "" }
++    /^p/ { out() } /^c/ { c = substr($0, 2) } /^L/ { u = substr($0, 2) } END { out() }'
++}
++echo "  open-file gates exclude: $(excluded)"
+ for v in $IMGS; do
+   if [ ! -d "$v" ]; then echo "== $v already detached"; continue; fi
+-  n=$(lsof -nP +f -- "$v" 2>/dev/null | awk 'NR>1' | wc -l | tr -d ' ')
+-  [ "$n" = 0 ] || { echo "STOP: $n files still open on $v:"; openers "$v"; exit 1; }
++  n=$(counted "$v" | wc -l | tr -d ' ')
++  [ "$n" = 0 ] || { echo "STOP: $n processes still have files open on $v (count, user, command):"; counted "$v" | sort | uniq -c; exit 1; }
+   hdiutil detach "$v" >/dev/null && echo "== detached $v" || { echo "STOP: hdiutil detach $v failed"; exit 1; }
+ done
+ echo "--- readback"; for v in $IMGS; do echo "  $v: $([ -d "$v" ] && echo STILL-MOUNTED || echo detached)"; done
+--- draft/stepD3-v2-enable-ownership.sh
++++ final/stepD3-final-enable-ownership.sh
+@@ -1,9 +1,10 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-3 v2 (SOW-55; r5 s.5.3; r9 s.5.3): turn ownership on for AIPEMedia1, only when no process
++# ZEO-RT drive fix, step D-3 final (SOW-55; r5 s.5.3; r9 s.5.3): turn ownership on for AIPEMedia1, only when no process
+ # has a file open on it, then sample the owners it now shows. Undo (r9 s.5.9's abort path):
+ #   diskutil disableOwnership /Volumes/AIPEMedia1   then D-5, then D-7.
+-# EXCLUDED: processes the open-files gate ignores, by command name. Written from D-0 v2's readback, never grown for
+-# convenience, and printed below. Empty means every open file counts.
++# EXCLUDED (note r11 s.2.2): user:command pairs of macOS's own system accounts only, never rodbot or a stream's account,
++# full names (lsof +c 0), printed below: root:mds and root:revisiond always; Spotlight's _mds_stores:mds_stores and
++# _spotlight:mdworker_shared only while Spotlight is on for AIPEMedia1 (the operator kept it at D-1).
+ # Run on matormini, logged in as rodadmin (ssh rodadmin@mac-mini), with the elders' run line.
+ set -u
+ export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+@@ -11,17 +12,18 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-3 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-3 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ IMGS="/Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920"
+ AIPE=/Volumes/AIPEMedia1
+-EXCLUDED=""
+-echo "  open-files gate excludes (by command): ${EXCLUDED:-nothing}"
+-# One line per process with files open on $1: "user command", full command names (lsof +c 0), minus EXCLUDED.
++spotlight_on() { mdutil -s "$AIPE" 2>/dev/null | grep -q 'Indexing enabled'; }
++excluded() { e="root:mds root:revisiond"; spotlight_on && e="$e _mds_stores:mds_stores _spotlight:mdworker_shared"; echo "$e"; }
++# One line per process with files open on $1: "user command", full names, minus EXCLUDED.
+ counted() {
+-  lsof -nP +c 0 -F pcL +f -- "$1" 2>/dev/null | awk -v ex=" $EXCLUDED " '
+-    function out() { if (c != "" && index(ex, " " c " ") == 0) print u " " c; c = ""; u = "" }
++  lsof -nP +c 0 -F pcL +f -- "$1" 2>/dev/null | awk -v ex=" $(excluded) " '
++    function out() { if (c != "" && index(ex, " " u ":" c " ") == 0) print u " " c; c = ""; u = "" }
+     /^p/ { out() } /^c/ { c = substr($0, 2) } /^L/ { u = substr($0, 2) } END { out() }'
+ }
++echo "  open-file gates exclude: $(excluded)"
+ owners() { diskutil info "$1" | awk -F': *' '/Owners:/{print $2}'; }
+ for v in $IMGS; do [ -d "$v" ] && { echo "STOP: $v is still mounted; run D-2 first. Nothing changed."; exit 1; }; done
+ n=$(counted "$AIPE" | wc -l | tr -d ' ')
+--- draft/stepD4-v2-owner-fix.sh
++++ final/stepD4-final-owner-fix.sh
+@@ -1,6 +1,6 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-4 v2 (SOW-55; r5 s.5.1; elders' ruling r9 s.5.6): give every file on AIPEMedia1 to
+-# rodbot:staff, except the volume's own system folders (one named list, SKIP). About 9.6 million files.
++# ZEO-RT drive fix, step D-4 final (SOW-55; r5 s.5.1; elders' ruling r9 s.5.6): give every file on AIPEMedia1 to
++# rodbot:staff, except the volume's own system folders (one named list, SKIP). About 9.7 million files (D-0 v2: 9,713,192); two walks, budget 60 to 90 minutes (r11 s.2.5).
+ # - It runs in the background under nohup, so a dropped SSH session does not stop it. Its log is root-only:
+ #   /private/var/root/zeo-drivefix-d4.log. The elders give the one-line poll that reads it.
+ # - Started again while it runs, it only reports. Started again after a drop, it walks everything again; that is safe.
+@@ -15,19 +15,21 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-4 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-4 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ AIPE=/Volumes/AIPEMedia1
+ SKIP=".Spotlight-V100 .fseventsd .Trashes .DocumentRevisions-V100 .TemporaryItems"
+-EXCLUDED=""
+ LOG=/private/var/root/zeo-drivefix-d4.log
+ PIDF=/private/var/root/zeo-drivefix-d4.pid
+ echo "  system folders left alone: $SKIP"
+-echo "  open-files gate excludes (by command): ${EXCLUDED:-nothing}"
++# EXCLUDED (note r11 s.2.2): user:command pairs of macOS's own system accounts only, full names, printed.
++spotlight_on() { mdutil -s "$AIPE" 2>/dev/null | grep -q 'Indexing enabled'; }
++excluded() { e="root:mds root:revisiond"; spotlight_on && e="$e _mds_stores:mds_stores _spotlight:mdworker_shared"; echo "$e"; }
+ counted() {
+-  lsof -nP +c 0 -F pcL +f -- "$1" 2>/dev/null | awk -v ex=" $EXCLUDED " '
+-    function out() { if (c != "" && index(ex, " " c " ") == 0) print u " " c; c = ""; u = "" }
++  lsof -nP +c 0 -F pcL +f -- "$1" 2>/dev/null | awk -v ex=" $(excluded) " '
++    function out() { if (c != "" && index(ex, " " u ":" c " ") == 0) print u " " c; c = ""; u = "" }
+     /^p/ { out() } /^c/ { c = substr($0, 2) } /^L/ { u = substr($0, 2) } END { out() }'
+ }
++echo "  open-file gates exclude: $(excluded)"
+ if [ -s "$PIDF" ] && kill -0 "$(cat "$PIDF")" 2>/dev/null; then
+   echo "== D-4 is already running (pid $(cat "$PIDF")). Its log so far:"; tail -n 5 "$LOG"; exit 0
+ fi
+--- draft/stepD5-v2-reattach.sh
++++ final/stepD5-final-reattach.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-5 v2 (SOW-55; r9 s.5.1): re-attach the three images, as rodbot, who mounted them before;
++# ZEO-RT drive fix, step D-5 final (SOW-55; r9 s.5.1): re-attach the three images, as rodbot, who mounted them before;
+ # then turn ownership on for ZeoOrg20260920 (the one that ignored it) and give its ~50 files to rodbot:staff.
+ # Safe to run again. Also the second step of r9 s.5.9's abort path.
+ # Run on matormini, logged in as rodadmin (ssh rodadmin@mac-mini), with the elders' run line.
+@@ -9,7 +9,7 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-5 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-5 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ IMGS="/Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920"
+ BUNDLES="/Volumes/AIPEMedia1/zeo-ci-private-20260914-v1.sparsebundle /Volumes/AIPEMedia1/zeo-native-ci-20260915-v1/native-ci.sparsebundle /Volumes/AIPEMedia1/zeo-org-20260920/venue.sparsebundle"
+ asR() { ( cd /private/tmp && sudo -u rodbot -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME=/Users/rodbot "$@" ); }
+--- draft/stepD6-v2-close-tops.sh
++++ final/stepD6-final-close-tops.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-6 v2 (SOW-55; r5 s.5; r9 s.5.4): close the top folder of every external volume to other
++# ZEO-RT drive fix, step D-6 final (SOW-55; r5 s.5; r9 s.5.4): close the top folder of every external volume to other
+ # accounts: rodbot:staff 750. Nothing running as rodbot changes; zeo-gateway and zeo-runtime (not in staff) lose all
+ # access. D-0 v2 showed which volumes honour ownership; D-6 only works on those, so it checks each first.
+ # Undo: chmod 755 on each top folder.
+@@ -10,7 +10,7 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-6 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-6 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ TOPS="/Volumes/AIPEMedia1 /Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920 /Volumes/ZeoWork"
+ owners() { diskutil info "$1" 2>/dev/null | awk -F': *' '/Owners:/{print $2}'; }
+ for t in $TOPS; do
+--- draft/stepD7-v2-resume-ci.sh
++++ final/stepD7-final-resume-ci.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-7 v2 (SOW-55; elders' ruling r9 s.5.3, s.5.7): bring CI back.
++# ZEO-RT drive fix, step D-7 final (SOW-55; elders' ruling r9 s.5.3, s.5.7): bring CI back.
+ # 1. The three CI VMs, started as rodbot with `colima start -p`, from /private/tmp: how they were started by hand
+ #    (D-0 v2 showed each host agent's parent is launchd, and no launch job names colima).
+ # 2. The six CI jobs, each from the plist path D-1 v2 read from launchctl and recorded, never from an assumed path.
+@@ -14,7 +14,7 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-7 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-7 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ JOBS="org.zeroemployee.zeo.ci.worker.org.20260920.v3 org.zeroemployee.zeo.ci.worker.ducktyper.20260919 org.zeroemployee.zeo.ci.server.orgrepo.20260923 org.zeroemployee.zeo.ci.server.ducktyper.20260919 org.zeroemployee.zeo.ci.controller.org.20260920 org.zeroemployee.zeo.ci.supervise.20260923"
+ VMS="/Volumes/ZeoCI20260914/runtime-ci/colima:wp-control /Volumes/ZeoCI20260914/runtime-ci/colima:wp-linux-canary /Volumes/ZeoOrg20260920/runtime-ci/colima:wp-linux-org"
+ RECORD=/private/var/root/zeo-drivefix-jobs.txt
+--- draft/stepD8-v2-readbacks.sh
++++ final/stepD8-final-readbacks.sh
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# ZEO-RT drive fix, step D-8 v2 (SOW-55; elders' ruling r9 s.5.8-5.9). Run it in a NEW SSH session, after the
++# ZEO-RT drive fix, step D-8 final (SOW-55; elders' ruling r9 s.5.8-5.9). Run it in a NEW SSH session, after the
+ # session that ran D-7 has closed: it proves CI outlives the session that started it.
+ # 1. CI again: each VM, with its host agent's parent (launchd means no session holds it); each job; Woodpecker's 204s.
+ # 2. r5 readbacks 9 and 13: zeo-gateway and zeo-runtime cannot list any of the five volumes.
+@@ -15,7 +15,7 @@
+ [ "$(id -u)" = 0 ] || { echo "STOP: run it with sudo"; exit 1; }
+ [ "${SUDO_USER:-}" = rodadmin ] || { echo "STOP: run it as rodadmin with sudo, not ${SUDO_USER:-unknown}"; exit 1; }
+ cd /
+-echo "D-8 v2   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
++echo "D-8 final   host: $(scutil --get LocalHostName)   run by: $SUDO_USER   $(date -u +%FT%TZ)"
+ TOPS="/Volumes/AIPEMedia1 /Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920 /Volumes/ZeoWork"
+ JOBS="org.zeroemployee.zeo.ci.worker.org.20260920.v3 org.zeroemployee.zeo.ci.worker.ducktyper.20260919 org.zeroemployee.zeo.ci.server.orgrepo.20260923 org.zeroemployee.zeo.ci.server.ducktyper.20260919 org.zeroemployee.zeo.ci.controller.org.20260920 org.zeroemployee.zeo.ci.supervise.20260923 org.zeroemployee.zeo.ci.deploy.watch.20260923"
+ LOCAL=http://127.0.0.1:48000/healthz

@@ -1,0 +1,37 @@
+# readback-01: npm audit at the KaTeX pin (charter rev 2 §5 item 2), Mac-mini, 2026-09-25T11:06:26Z, npm 11.17.0
+
+## rodriveracom/ducktyper-visuals @ 65420a9f9639a3a8d22b4533af5083b9797062f8
+katex 0.17.0; nested commander none (resolved at top level)
+$ npm audit --json
+totals {"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0}
+
+## rodriveracom/zeobroadcastingstudio @ 063613f7def498b969d9d7fa6ad54d1b89175934
+katex 0.17.0; nested commander 8.3.0
+$ npm audit --json
+totals {"info":0,"low":1,"moderate":0,"high":1,"critical":1,"total":3}
+- astro critical direct range <=7.2.7 fix {"name":"astro","version":"7.3.5","isSemVerMajor":true}
+    via Astro: XSS in define:vars via incomplete </script> tag sanitization https://github.com/advisories/GHSA-j687-52p2-xcff (moderate)
+    via Astro: Server island encrypted parameters vulnerable to cross-component replay https://github.com/advisories/GHSA-xr5h-phrj-8vxv (low)
+    via Astro: XSS via Unescaped Attribute Names in Spread Props https://github.com/advisories/GHSA-jrpj-wcv7-9fh9 (moderate)
+    via Astro: XSS via unescaped spread attribute names in renderHTMLElement (incomplete fix for CVE-2026-54298) https://github.com/advisories/GHSA-f48w-9m4c-m7f5 (moderate)
+    via Astro: Cross-site scripting via unescaped transition:* directive values on hydrated islands https://github.com/advisories/GHSA-7pw4-f3q4-r2p2 (low)
+    via Astro: Reflected XSS via unescaped View Transition animation properties https://github.com/advisories/GHSA-4g3v-8h47-v7g6 (moderate)
+    via Astro: Host header SSRF in prerendered error page fetch https://github.com/advisories/GHSA-2pvr-wf23-7pc7 (high)
+    via Astro: Reflected XSS via unescaped slot name https://github.com/advisories/GHSA-8hv8-536x-4wqp (high)
+    via Astro: Remote code execution through AVIF image optimization https://github.com/advisories/GHSA-26w7-cxv4-gfx2 (critical)
+    via Astro: Authorization bypass from missing path-segment boundary check when stripping the configured base https://github.com/advisories/GHSA-376h-93r7-7g6f (moderate)
+    via esbuild
+    via sharp
+- esbuild low transitive range 0.27.3 - 0.28.0 fix {"name":"astro","version":"7.3.5","isSemVerMajor":true}
+    via esbuild allows arbitrary file read when running the development server on Windows https://github.com/advisories/GHSA-g7r4-m6w7-qqqr (low)
+- sharp high transitive range <=0.35.4-rc.0 fix {"name":"astro","version":"7.3.5","isSemVerMajor":true}
+    via sharp inherited vulnerabilities in libvips: CVE-2026-33327, CVE-2026-33328, CVE-2026-35590, CVE-2026-35591 https://github.com/advisories/GHSA-f88m-g3jw-g9cj (high)
+    via sharp: Vulnerabilities in libheif: GHSA-g89c-p67h-r497 and GHSA-2jg2-4ch7-h545 https://github.com/advisories/GHSA-rgj7-g3m4-5g8c (high)
+
+## the studio lockfile before KaTeX: 3bed166 (the #14 merge, before PR #15), npm audit --package-lock-only
+totals {"info":0,"low":1,"moderate":0,"high":1,"critical":1,"total":3}
+- astro critical
+- esbuild low
+- sharp high
+
+## verdict: katex 0.17.0 and commander 8.3.0 carry no advisory in either repo. The studio's three findings (astro critical, sharp high, esbuild low) predate KaTeX; the only fix npm offers is astro 7.3.5, a semver-major upgrade.

@@ -1,0 +1,20 @@
+/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm SUDO_ME="$(/usr/bin/id -un)" /bin/bash --noprofile --norc <<'D0'
+# Drive fix, D-0 (r5 s.5.2): READ ONLY. Every process, of every user, with files open on AIPEMedia1 and the
+# three images stored on it; the CI VMs; a sample of the owners stored on AIPEMedia1; the file count.
+cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -n "$SUDO_ME" ] && [ "$SUDO_ME" != rodbot ] && [ "$SUDO_ME" != root ] || { echo "STOP: run this from rodadmin (ssh rodadmin@mac-mini), not $SUDO_ME"; exit 1; }
+echo "host: $(scutil --get LocalHostName)   run by: $SUDO_ME   $(date -u +%FT%TZ)"
+IMGS="/Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920"
+AIPE=/Volumes/AIPEMedia1
+asR() { ( cd /private/tmp && sudo -u rodbot -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME=/Users/rodbot "$@" ); }
+openers() { lsof -nP +f -- "$1" 2>/dev/null | awk 'NR>1{print $3" "$1}' | sort | uniq -c; }
+for v in $AIPE $IMGS; do echo "== open on $v (count user command):"; openers $v; done
+echo "== users other than rodbot with files open there: $(for v in $AIPE $IMGS; do lsof -nP +f -- $v 2>/dev/null | awk 'NR>1 && $3!="rodbot"{print $3}'; done | sort -u | tr '\n' ' ')(r5 s.5.2: any here -> stop and report)"
+for CH in /Volumes/ZeoCI20260914/runtime-ci/colima /Volumes/ZeoOrg20260920/runtime-ci/colima; do echo "== colima in $CH:"; asR env COLIMA_HOME=$CH colima list 2>&1 | head -4; done
+echo "== CI launch agents:"; for l in $(launchctl print gui/501 2>/dev/null | awk '/org.zeroemployee.zeo.ci/{print $NF}' | sort -u); do echo "   $l $(launchctl print gui/501/$l 2>/dev/null | awk '/^\tstate = /{print $3}')"; done
+echo "== AIPEMedia1: $(df -h $AIPE | tail -1 | awk '{print $3" used, "$(NF-3)" files"}'), owners: $(diskutil info $AIPE | awk -F': *' '/Owners:/{print $2}')"
+echo "== owners stored on 400 files of AIPEMedia1 (uid count):"; find -x $AIPE/code -type f 2>/dev/null | head -400 | xargs stat -f '%u' 2>/dev/null | sort | uniq -c
+echo "D-0 DONE"
+D0

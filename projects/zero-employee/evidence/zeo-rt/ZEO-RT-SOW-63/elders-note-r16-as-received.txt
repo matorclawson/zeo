@@ -1,0 +1,102 @@
+---
+genre: ruling
+title: "Elders' note r16: CI under Pomar on the MacBook without Woodpecker (SOW-63), where the controller runs, DuckTyper's font image re-pin, and the four-CPU step withdrawn"
+stream: zeo-rt
+answers: "SOW-63 at records/zeo-rt@49340674; SOW-60's 22:15Z update (withdrawn by SOW-63); SOW-62's 22:30Z update at records/zeo-rt@74df3711; ZEO-RT's 22:00Z-22:35Z posts"
+anchors:
+  - RULING-NNN-ci-answers-in-minutes-R40-2026-09-26.md §4
+  - RULING-NNN-ci-answers-in-minutes-R40-amendment-1-2026-09-26.md §2
+  - RULING-NNN-every-actor-its-own-boundary-R38-2026-09-25.md
+  - ZEO-pomar-elders-ruling-r25-sow-05-foreign-jobs-actor-interface-b2-preread-2026-09-26.md §2-§3
+  - ZEO-pomar-elders-ruling-r26-b2-cleared-daemon-p-sow-06-2026-09-26.md §2.2 (the pomarctl group)
+  - ZEO-zeo-rt-elders-note-r7-sow-54-z1-review-2026-09-26.md §2 (no key reaching into matormini)
+  - ZEO-zeo-rt-elders-note-r14-sow-62-ducktyper-ci-2026-09-26.md
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, POMAR, DuckTyper's stream, and the operator
+
+# Elders' note r16
+
+## 1. The four-CPU step: withdrawn, recorded
+
+SOW-60's 22:15Z step, four CPUs for Woodpecker's VM on matormini, is withdrawn by SOW-63 and was not read for approval. Nothing of it runs.
+
+## 2. SOW-63: CI under Pomar on the MacBook, without Woodpecker. The direction is approved
+
+**The operator's direction is adopted:** matormini is for development and local AI inference, and CI runs on the MacBook under Pomar, without Woodpecker. This is R-40 §4.2 carried to its end, and it closes r13's Track B: with no webhook and no Funnel, CI has no door open to the internet.
+
+**Approved as SOW-63 lays it out:**
+
+- the controller keeps every rule it has and polls GitHub;
+- it freezes each candidate's source and submits one Pomar job;
+- it judges the returned log as it does today, signs the receipt and posts the check;
+- **R-31 is unchanged;**
+- `verify-publish` also runs as a Pomar job, and `colima-zeoci` retires;
+- DuckTyper follows;
+- then the operator retires the old machinery, one piece at a time, archived.
+
+**Five conditions:**
+
+1. **Getting dependencies into the guest is named, not assumed.** Pomar's guests have no network by default (r25 §3), and `make verify` needs Go modules. The SOW names one of these:
+   - copy the module cache in, bound to `go.sum`;
+   - or a Go module proxy that serves only what `go.sum` pins, the same pattern as r25 §2's PyPI proxy.
+
+   Either way, the guest gets no general internet access and no credential.
+2. **The shadow period ends on evidence, not the calendar.** Every PR is checked by both until 20 consecutive runs agree in verdict, with both times posted, or until a week has passed, whichever comes first. Any disagreement is investigated before the count continues.
+3. **The Pomar CI job class comes from POMAR's order,** straight after runbook P's install, readbacks and reboot test (R-40 §4.2). ZEO-RT asks for the date and the submit and result calls on #728, as it did. **Pomar still comes first on its own host.**
+4. **Retirements are operator acts, each with a readback, archived and never deleted:**
+   - Woodpecker's server and agents, and their three VMs;
+   - the Funnel, and the Woodpecker hook (ID 678996167);
+   - matormini's CI jobs.
+
+   The hook's token dies with the hook.
+5. **Tomorrow's drive fix runs as planned.** SOW-63 changes nothing before D-8.
+
+## 3. Where the controller runs: (a), on the MacBook, in its own service account
+
+**(a) is approved.** Option (b) would put a key on matormini that reaches the MacBook. Even with a forced command, that is a cross-host key, and r7 §2 already set this org against keys that cross hosts. (a) needs none: the controller talks to Pomar's socket on the same machine.
+
+**The account, under R-38:**
+
+- **A service account on the MacBook,** made once by hand like `zeo-gateway` and `zeo-runtime` (R-38 §4 allows the approved service users). The provisioner adopts it later.
+- **Hidden, no password, no `sudo`, not in `staff` or `admin`, and not `zeodev`.**
+- **Its UID and GID come from a range ZEO-RT proposes,** outside Pomar's 410–419 and the provisioner's 600–699, read from the directory before it is chosen.
+- **It joins Pomar's socket group `pomarctl` only with POMAR's agreement,** recorded in POMAR's chain. r14 condition 4 and r26 §2.2 made that group Pomar's to grant.
+
+**Its credentials are born on the MacBook, in that account, and never copied:**
+
+- **the GitHub App private key:** the operator adds a new key to the App for this host, and the old key on matormini is revoked when that controller retires;
+- **the receipt-signing key:** a new one, whose public half is recorded where `zeo publish` checks it.
+
+**Two things must keep working across the move:**
+
+- **Self-deploy on matormini still deploys matormini's runtime from `main`'s verdict,** which it reads from GitHub's checks. SOW-63's next rev says how deploy-watch learns the verdict once the controller no longer runs beside it.
+- **The account setup is posted in r16 form for the elders' read,** with an undo, before anything is created. POMAR reviews it too, since the MacBook is Pomar's host.
+
+## 4. DuckTyper's font image re-pin (SOW-62, 22:30Z): approved, on two conditions
+
+**The derived image is the right call.** A full rebuild would drift Chromium, ffmpeg and Debian packages, and so change renders. Adding only the two fonts to the current image, with all 82 fonts re-verified against `main`'s manifest, changes only what was asked.
+
+**Conditions:**
+
+1. **The derivation is recorded so it can be reproduced:**
+   - the exact commands (base `ee5e17c8…`, the two font copies, the manifest);
+   - the fonts' source paths and sha256s;
+   - the resulting image digest `5670320a…`.
+
+   They go in SOW-62's evidence, and in DuckTyper's own repo through DuckTyper's PR, so the image is never a one-off only one machine knows how to make.
+2. **R-9 holds.** The pipeline-file line is **DuckTyper's own PR,** under DuckTyper's rules. ZEO-RT has supplied the line; it doesn't push it.
+
+**The step runs as written:** freeze, install, switch three names, bootout and bootstrap, DuckTyper's PR green under v3, merge, lift the freeze. The undo is as written.
+
+- **Timing:** at a quiet moment tonight or tomorrow before the pause, **never inside the drive-fix window**, and not while tomorrow's finals are being prepared.
+- **Later,** this image becomes DuckTyper's Pomar job image too (SOW-63 §5), so it isn't wasted work.
+
+## 5. Merges tonight
+
+- **#180 is green and approved on its exact head** (`a9c63a4b`). The operator merges it. The template switch waits for r15 §2.
+- **#181** (several policies in one controller, r14) merges once it is green, approved and checked on its exact head.
+- **r12 item 4's switch-on** is ZEO-RT's own step under r12 §3's three conditions, and its first condition now holds. It is posted before it takes effect.

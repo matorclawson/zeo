@@ -1,0 +1,110 @@
+# Mantle
+
+> Build AI agents with exactly the control you need, and no more.
+
+Mantle is a framework for building conversational AI agents with progressive control: start with prose instructions and auto-discovered tools, then add framework-enforced guarantees incrementally without restructuring.
+
+A skill is a folder. `skill.md` is the only required file; `memory.yml`, `responses.yml`, `tools.py`, and `references/` are added as the skill needs them.
+
+## Docs
+
+### Get Started
+- [Introduction](/): What Mantle is, progressive control, what a skill looks like
+- [Getting Started](/getting-started): Install and build your first agent with the Rasa Copilot
+- [Skills](/skills): The building block of every agent
+
+### Building Skills
+- [Instructions](/concepts/instructions): The plain-language body of a skill
+- [Tools](/concepts/tools): Typed functions a skill can call
+- [Memory](/concepts/memory): Values a skill tracks across a conversation
+- [References](/concepts/references): Knowledge the agent answers questions from; markdown is chunked at train time
+- [Responses](/concepts/responses): Verbatim wording the LLM never rewrites
+
+### Progressive Control
+- [Tool Constraints](/build-guide/tool-constraints): requires:, requires_confirmation:, on_success:/on_failure:
+- [Scoped Instructions](/build-guide/scoped-instructions): if: markers for deterministic branching
+- [Ordered Blocks](/build-guide/ordered-blocks): Strict sequence control
+- [Sub-skills](/build-guide/sub-skills): Composition via @skill.<id>
+
+### Best Practices
+- [Writing prose](/best-practices/writing-prose): Wording a description so the right skill is picked, and a body the model follows
+
+### Orchestration
+- [Mantle](/mantle): The orchestrator
+- [Runtime Loop](/mantle/runtime-loop): Deterministic-first loop
+- [Guarantees](/mantle/guarantees): What the framework enforces
+- [Context](/mantle/context): How Mantle manages conversation context
+- [Skills & Routing](/mantle/skills): Skill selection and stacking
+
+### Reference
+- [Project structure](/reference/project-structure): Every file and folder an agent recognises, and which are required
+- [Conditions](/reference/conditions): The memory expression language used by requires:, if:, complete_when:, next:
+- [skill.md](/reference/skill-md): Frontmatter properties and body format
+- [agent.yml](/reference/agent-yml): Identity, persona, rules, prompt tuning
+- [integrations.yml](/reference/integrations-yml): LLM provider, channels, MCP servers, voice ASR/TTS, Langfuse tracing
+- [memory.yml](/reference/memory-yml): Memory schema, types, visibility
+- [responses.yml](/reference/responses-yml): Response templates, interpolation, and static buttons
+- [Ordered block steps](/reference/ordered-block-steps): Step kinds, step fields, branching
+- [Tools](/reference/tools): Tool interface, ToolContext, built-in framework tools
+- [Hooks](/reference/hooks): Observe and modify insertion points (`on_turn_started` / `on_turn_finished` wired around each Mantle turn; `on_model_request` / `modify_model_request` and `on_model_response` / `modify_model_response` wired; `on_tool_call` / `modify_tool_call` and `on_tool_result` / `modify_tool_result` wired on the tool-call batch path; `on_knowledge_query` / `modify_knowledge_query` and `on_knowledge_results` / `modify_knowledge_results` wired around `search_knowledge`; other points authorable but not invoked yet)
+- [Execution Loop](/reference/execution-loop): The per-turn loop as a spec
+- [Constraint Table](/reference/constraint-table): Framework vs LLM at each control level
+- [Observability](/reference/observability): The OpenTelemetry traces emitted per turn
+- [Metrics](/reference/metrics): The metrics available for monitoring agents
+- [System Prompt](/reference/system-prompt): Prompt assembly order and agent.yml overrides
+- [Prompt templates](/reference/prompt-templates): The assembled system prompt for each situation, verbatim
+
+### More
+- [What's Next](/whats-next): Designed but not yet built
+- [Changelog](/changelog): Builder-facing changes per release
+
+## Key facts for code generation
+
+### Skills
+
+- The skill id is the folder name. The frontmatter `name:` is a display name.
+- `skill.md` is YAML frontmatter, then a markdown body. A skill needs prose, an ordered block, or both.
+- Prose branches with `if: <condition>` on the first line of a paragraph. Write one `if:` paragraph per case, each stating its own condition. `else:` belongs in an ordered-block `next:` list.
+- Ordered-block ids are fence attributes: `:::ordered_block id=pick_card`.
+- `@block.<block_id>` enters a block in the same skill; `@skill.<skill_id>` runs another skill and resumes the parent. Tools are named in plain prose.
+
+### Conditions
+
+- Conditions are **strings**: `requires: "session.project.authenticated"`.
+- Memory references are three segments: `session.<skill_id|project>.<entry>`.
+- Use a folded `>` scalar for a multi-line condition.
+
+### Memory
+
+- Skill memory uses `schema:` with `public:` / `private:`, plus optional `access:`. Project memory (root `memory.yml`) is a flat map of entry name to attributes.
+- Types: `text`, `bool`, `int`, `float`, `list`, `json`, `categorical`, `any`. Enums use `enum_values:`.
+- `llm_settable: true` lets the LLM write a **skill** entry via `set_fields`. Collect-step targets are settable regardless. Project fields are not LLM-writable (`set_fields`, `collect:`, or `correct`); train rejects those. First write is a tool, hook, or session-start metadata on fields with `seed: true`, then locked for the session.
+- Set project values appear under `### Project Memory` in the prompt (including routing). `### Memory:` is skill-scoped only.
+- Every key a tool writes must be declared in a `memory.yml`, or `rasa train` fails with `undeclared_memory_write`.
+- A tool's bare entry name resolves against its own skill's schema, then project memory. Another skill's `public` field is readable in conditions and reaches a tool as an argument.
+
+### Tools
+
+- Import from `rasa.mantle.tools.decorator` (`tool`, `ToolContext`) and `rasa.mantle.tools.result` (`ToolResult`), not `rasa_sdk`.
+- A tool is `async`, takes `context: ToolContext = None`, and returns `ToolResult`. `@tool` takes `description=` as a keyword argument.
+- `context.send()` is a coroutine: `await context.send("…")`.
+- `tool_constraints` gate a tool at schema build and again at dispatch, including for an ordered-block `execute_tool:` step. Both fail closed.
+
+### Responses
+
+- Each name in `responses.yml` maps to a list of variants; at delivery the engine selects one (first matching `condition` in YAML order, else the single default variant). The registry is flat, so names are global.
+- Four things fire a response: a frontmatter `utter:` trigger (`on: activate` or `when:`), `on_success:` / `on_failure:` on a tool constraint, the `requires_confirmation:` utterances, and an ordered-block `action:` or `utterance:`.
+- Interpolation takes `{session.<namespace>.<entry>}` or the bare `{entry}` form. Prose in `skill.md` is not interpolated.
+- Variants may declare `buttons:` with a required `title` and optional `payload`. Plain-text payloads (or an omitted payload defaulting to the resolved title) are handled like typed user input; the LLM may call `set_fields` on a collect step.
+- `set:` payloads (`set:session.<skill_id>.<entry>=<value>` or `set:session.project.<entry>=<value>`) write memory directly on tap (`llm_settable` not required), run post-write hooks, and keep the raw payload out of the LLM prompt. The payload must match a button on the latest agent message. Project payloads write `project.<entry>` authoritatively. Stale, missing-field, invalid-value, or non-writable taps utter packaged `utter_set_memory_button_skipped` (overridable; uses inbound metadata `button_title` when the channel forwards it) and end without calling the LLM.
+
+### Project config
+
+- `agent.yml` requires an `agent:` block with a non-empty `persona`. `rules`, `prompts`, `references`, `conversation`, `tool_timeout`, and `session_config` are top-level siblings, not nested inside `agent:`.
+- Optional `references.chunking` (`chunk_size`, `chunk_overlap`) splits `**/*.md` under `references/` at `rasa train` before embedding. Units are **characters**, not tokens. Omit the key for defaults `1000` / `20`. Overlap must be smaller than size; unknown keys under `chunking` fail the load. `search_knowledge` returns those sections, not whole files. Keep `chunk_size` well under the embedder input limit (8192 tokens on Azure OpenAI embeddings and OpenAI `text-embedding-3-*`). Changing chunking or reference files requires `rasa train`.
+- Optional top-level `tool_timeout` (seconds) caps local `@tool` calls and is the fallback for MCP tools when a server omits its own timeout. Default is `10`.
+- `integrations.yml` requires `llm.model_group`, a matching `model_groups:` entry, and a `channels:` block. Provider settings and `api_key_env` belong on models in the selected group.
+- Optional `mcp_servers:` is a list of named servers (`name`, `url`, auth via `token` / `api_key` / `oauth` / `module`, optional `tool_timeout` and `meta_map`). Per-server `tool_timeout` overrides `agent.yml`; otherwise the agent default (or `10`) applies. Skills import tools with `mcp/<name>:<tool>` in `import_tools`; the LLM sees the bare tool name.
+- `llm:`, its selected model group, and `channels:` are read from the live project. Embeddings groups are read from the packaged snapshot, so changing embeddings needs a retrain.
+- Voice ASR and TTS are configured under a voice channel's `asr:` and `tts:` keys in `integrations.yml`.
+- Optional Langfuse tracing lives under `tracing:` in `integrations.yml`. Keys must use `${ENV_VAR}` references; they resolve at Langfuse configure time, not YAML load. Example projects ship the block commented until `LANGFUSE_PUBLIC_KEY` / `LANGFUSE_SECRET_KEY` are set.

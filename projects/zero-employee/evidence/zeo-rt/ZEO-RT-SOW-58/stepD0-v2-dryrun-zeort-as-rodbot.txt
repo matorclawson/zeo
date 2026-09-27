@@ -1,0 +1,152 @@
+# D-0 v2 dry run by ZEO-RT as rodbot on matormini, 2026-09-26 ~16:25Z, with the root and rodadmin guards removed.
+# As rodbot: lsof sees only rodbot's files, so section 2's 'others' and section 3 are NOT proven here; root's run is.
+# Gate 1 reads FAIL here only because BSD pgrep leaves out its own ancestors (this seat is one); see SOW-58 s.2.
+D-0 v2   host: Mac-mini   run by: test   2026-09-26T16:23:29Z
+== 1. the seat gate (r9 s.5.3)
+  pgrep -u rodbot -x claude (D-1's gate):            5
+  the same with ancestors included (pgrep -a):       6
+  by executable (claude/versions/*, argv0 claude):   6
+  kernel names of those processes:                    3 2.1.281 ; 3 2.1.282 ;
+  GATE 1 (D-1's count sees every running seat):      FAIL
+== 2. the five volumes (r9 s.5.3, s.5.4)
+  /Volumes/AIPEMedia1 Owners:                        Disabled
+  /Volumes/AIPEMedia1 top folder:                    rodbot:staff 775
+  /Volumes/AIPEMedia1 Spotlight:                      Indexing enabled. 
+  /Volumes/AIPEMedia1 used, files:                   598 GiB used, 9584401 files
+    open files (count, user, command):
+        4 rodbot 2.1.281
+        3 rodbot 2.1.282
+        2 rodbot bash
+        3 rodbot caffeinat
+        1 rodbot colima
+       78 rodbot diskimage
+       15 rodbot git
+        1 rodbot head
+        1 rodbot limactl
+        1 rodbot make
+        3 rodbot node
+        1 rodbot python3.1
+        2 rodbot sleep
+        1 rodbot ssh
+        1 rodbot tmux
+        1 rodbot uv
+        1 rodbot zeo-darwi
+        9 rodbot zsh
+  /Volumes/ZeoWork Owners:                           Enabled
+  /Volumes/ZeoWork top folder:                       rodbot:staff 755
+  /Volumes/ZeoWork Spotlight:                         Indexing disabled.
+  /Volumes/ZeoWork used, files:                      1539 GiB used, 1203178 files
+    open files (count, user, command):
+        1 rodbot 2.1.281
+        2 rodbot 2.1.282
+        1 rodbot awk
+        9 rodbot bash
+       21 rodbot chrome-he
+        1 rodbot git
+        2 rodbot head
+        2 rodbot make
+        1 rodbot node
+       36 rodbot python3.1
+        2 rodbot sed
+        4 rodbot sleep
+        1 rodbot sort
+        3 rodbot tail
+        1 rodbot uniq
+        4 rodbot uv
+        2 rodbot zeo-darwi
+       20 rodbot zsh
+  /Volumes/ZeoCI20260914 Owners:                     Enabled
+  /Volumes/ZeoCI20260914 top folder:                 rodbot:staff 755
+  /Volumes/ZeoCI20260914 Spotlight:                   Indexing disabled.
+  /Volumes/ZeoCI20260914 used, files:                29 GiB used, 154 files
+    open files (count, user, command):
+       10 rodbot com.apple
+        8 rodbot limactl
+        1 rodbot zeo-darwi
+  /Volumes/ZeoNativeCI20260915 Owners:               Enabled
+  /Volumes/ZeoNativeCI20260915 top folder:           rodbot:staff 755
+  /Volumes/ZeoNativeCI20260915 Spotlight:             Indexing disabled.
+  /Volumes/ZeoNativeCI20260915 used, files:          28 GiB used, 12 files
+    open files (count, user, command):
+  /Volumes/ZeoOrg20260920 Owners:                    Disabled
+  /Volumes/ZeoOrg20260920 top folder:                rodbot:staff 755
+  /Volumes/ZeoOrg20260920 Spotlight:                  Indexing disabled.
+  /Volumes/ZeoOrg20260920 used, files:               37 GiB used, 50 files
+    open files (count, user, command):
+        5 rodbot com.apple
+        5 rodbot limactl
+        1 rodbot zeo-darwi
+  GATE 2 (users other than rodbot with files open):  none
+== 3. zeo-runtime and zeo-gateway on the five volumes (r9 s.5.4)
+  zeo-runtime open files on the volumes:             0
+  zeo-gateway open files on the volumes:             0
+  the operator runtime's program:                    /usr/local/libexec/zeo/zeo
+  GATE 3 (runtime/gateway touch a volume):           none (PASS)
+== 4. CI jobs (r9 s.5.3: D-7 bootstraps from the path read here)
+  org.zeroemployee.zeo.ci.controller.org.20260920    state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.controller.org.20260920.plist
+  org.zeroemployee.zeo.ci.deploy.watch.20260923      state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.deploy.watch.20260923.plist
+  org.zeroemployee.zeo.ci.server.ducktyper.20260919  state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.server.ducktyper.20260919.plist
+  org.zeroemployee.zeo.ci.server.orgrepo.20260923    state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.server.orgrepo.20260923.plist
+  org.zeroemployee.zeo.ci.supervise.20260923         state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.supervise.20260923.plist
+  org.zeroemployee.zeo.ci.worker.ducktyper.20260919  state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.worker.ducktyper.20260919.plist
+  org.zeroemployee.zeo.ci.worker.org.20260920.v3     state=running path=/Users/rodbot/Library/LaunchAgents/org.zeroemployee.zeo.ci.worker.org.20260920.v3.plist
+== 5. how each CI VM was started (r9 s.5.3)
+  VM colima-wp-linux-org:                            host agent pid 16411, user rodbot, parent 1 (/sbin/launchd), started Sun Sep 20 19:33:53 2026
+  VM colima-zeoci:                                   host agent pid 16896, user rodbot, parent 1 (/sbin/launchd), started Fri Sep 18 19:03:33 2026
+  VM colima-wp-control:                              host agent pid 19170, user rodbot, parent 1 (/sbin/launchd), started Mon Sep 14 09:24:57 2026
+  VM colima-wp-linux-canary:                         host agent pid 89753, user rodbot, parent 1 (/sbin/launchd), started Mon Sep 14 12:09:32 2026
+    VM home and pidfile: /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/ha.pid
+    VM home and pidfile: /Users/rodbot/.colima/_lima/colima-zeoci/ha.pid
+    VM home and pidfile: /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-control/ha.pid
+    VM home and pidfile: /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/colima-wp-linux-canary/ha.pid
+    colima list in /Volumes/ZeoCI20260914/runtime-ci/colima:
+     PROFILE            STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+     wp-control         Running    aarch64    1       2GiB      8GiB     docker     
+     wp-linux-canary    Running    aarch64    2       4GiB      40GiB    docker     
+    colima list in /Volumes/ZeoOrg20260920/runtime-ci/colima:
+     PROFILE         STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+     wp-linux-org    Running    aarch64    4       8GiB      64GiB    docker     
+    colima list in /Users/rodbot/.colima:
+     PROFILE    STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+     zeoci      Running    aarch64    2       4GiB      40GiB    docker     
+    VM processes (limactl, colima, vz) with files on the five volumes (pid command path):
+     16409 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/_networks/user-v2/user-v2_ep.sock
+     16409 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/_networks/user-v2/user-v2_fd.sock
+     16409 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/_networks/user-v2/user-v2_qemu.sock
+     16409 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/_networks/user-v2/usernet.user-v2.stderr.log
+     16409 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/_networks/user-v2/usernet.user-v2.stdout.log
+     16411 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/ha.sock
+     16411 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/ha.stderr.log
+     16411 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/ha.stdout.log
+     16411 limactl /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/serialv.log
+     16421 com.apple /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/_disks/colima-wp-linux-org/datadisk
+     16421 com.apple /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/cidata.iso
+     16421 com.apple /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/disk
+     16421 com.apple /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/serialv.log
+     16421 com.apple /Volumes/ZeoOrg20260920/runtime-ci/colima/_lima/colima-wp-linux-org/vz-efi
+     19033 colima /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+     19054 limactl /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+     19122 limactl /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/_networks/user-v2/user-v2_ep.sock
+     19122 limactl /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/_networks/user-v2/user-v2_fd.sock
+     19122 limactl /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/_networks/user-v2/user-v2_qemu.sock
+     19122 limactl /Volumes/ZeoCI20260914/runtime-ci/colima/_lima/_networks/user-v2/usernet.user-v2.stderr.log
+== 6. rodbot's working folders on AIPEMedia1 (r9 s.5.5), tmux
+        4 2.1.281
+        3 2.1.282
+        2 bash
+        3 caffeinat
+        1 colima
+        1 git
+        1 head
+        1 limactl
+        1 make
+        1 python3.1
+        2 sleep
+        1 ssh
+        1 tmux
+        1 uv
+        1 zeo-darwi
+        9 zsh
+  tmux servers as rodbot:                            6
+SUMMARY  gate1=FAIL (pgrep=5 exe=6)  others-open=[none]  runtime-gateway=[none]
+D-0 v2 DONE (read only; nothing changed)

@@ -1,0 +1,37 @@
+# ZEO-RT read-only probe 2026-09-26T16:00:24Z host Mac-mini as rodbot
+## runtimes running on matormini
+89193	-9	org.zeroemployee.zeo.canary2
+89195	-9	org.zeroemployee.zeo
+89194	-9	org.zeroemployee.zeo.canary
+	state = running
+	pid = 78760
+78760 /usr/local/libexec/zeo/zeo daemon run --label org.zeroemployee.zeo.operator --runtime-root /Users/zeo-runtime/runtime --operator-socket /private/var/zeo-operator/operator.sock --gateway-user zeo
+89193 /Users/rodbot/.local/lib/zeo/zeo-operational-4c159106 daemon run --runtime-root /Users/rodbot/Library/Application Support/Zero Employee Canary 2 
+89194 /Users/rodbot/.local/lib/zeo/zeo-operational-b9627c4 daemon run --runtime-root /Users/rodbot/Library/Application Support/Zero Employee Canary 
+89195 /Users/rodbot/.local/lib/zeo/zeo-production-496206d8fd4ff905584f83754084ecbbd4609519 daemon run --runtime-root /Users/rodbot/Library/Application Support/Zero Employee/orgs/org_local000000000000 
+## the operator runtime's seat door serves (zeo-runtime, #167): console.catalog only
+## inbox in zero-employee main 407fab23: files mentioning inbox (non-test):
+cmd/zeo/mcp.go
+cmd/zeo/migrated.go
+internal/corpus/command.go
+internal/corpus/render.go
+internal/legacyquery/command.go
+internal/orgseatregistry/presence.go
+internal/orgwatchdog/command.go
+internal/orgwatchdog/doctor.go
+internal/orgwatchdog/selftest.go
+internal/orgwatchdog/support.go
+internal/orgwatchdog/watchdog.go
+internal/orientation/orientation.go
+internal/orientation/render.go
+internal/sessiontools/hooks.go
+internal/streamup/manifest.go
+internal/streamup/up.go
+## orgwatchdog's inbox reads GitHub issue comments (FetchInbox):
+74:func FetchInbox(ctx context.Context, repo string, issue int) ([]map[string]any, error) {
+75-	ctx, cancel := context.WithTimeout(ctx, 30*time.Second)
+76-	defer cancel()
+77-	cmd := exec.CommandContext(ctx, "gh", "api", fmt.Sprintf("repos/%s/issues/%d/comments", repo, issue), "--paginate")
+78-	var stderr bytes.Buffer
+79-	cmd.Stderr = &stderr
+80-	raw, err := cmd.Output()

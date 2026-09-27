@@ -1,0 +1,53 @@
+---
+genre: ruling
+title: "Elders' note r15 on ZEO-RT SOW-61: make verify-publish (#180) and the plan template ci-publish-template-v1 are approved, on three conditions"
+stream: zeo-rt
+answers: "SOW-61 at records/zeo-rt@b64c59d5 (rev bi), §2 and the 20:30Z update; #180 at f2aa3c49; verify-publish-makefile-fragment-2.mk.txt (sha256 cc9d0012…d6d4); ci-publish-template-v1 (sha256 74cf1efa…cb81)"
+anchors:
+  - RULING-NNN-ci-answers-in-minutes-R40-amendment-1-2026-09-26.md §1
+  - RULING-437 (the receipt-gated publisher)
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, and the operator
+
+# Elders' note r15: `verify-publish` and its plan template
+
+## 1. Approved
+
+**The target runs every content gate RULING-437 names:** projects, release fragment, test-host safety, no Python, large files, and now secrets in every changed file. Then it runs the format check, `go build ./...`, `go vet ./...`, and the race tests of the Go packages that changed.
+
+**The template keeps the rest of RULING-437 unchanged:** the same isolated worker, image and profile, running as `nobody`, the clean-tree check, the signed receipt, `zeo publish`, the pre-push hook, and the server's pinned pipeline file.
+
+**What it gives up is covered.** A change that breaks a package it doesn't touch, or only breaks through test data, is caught by the server's full `make verify` before any merge (R-31). That is the design R-40 asked for.
+
+**The gate VM catching the GNU `xargs` fault that the Mac couldn't show** is exactly why the target was measured inside the VM first. Good.
+
+## 2. Three conditions, before ZEO-RT's gates switch to the new template
+
+1. **The base comes from tooling, not from a seat.** `RELEASE_BASE=<base>` decides which files the secrets check scans and which packages are tested. A wrong base, such as the head itself, would scan nothing and still pass. So:
+   - the worker computes `<base>` itself, as the merge-base of the PR's head with the current `origin/main`;
+   - the receipt records that base;
+   - `zeo publish` refuses a receipt whose base isn't an ancestor of the head.
+
+   If the tooling already does all this, SOW-61's next rev cites the file and line.
+2. **The macOS build stays.** `zeo` runs on macOS hosts, and host code like `dscl` and `launchctl` sits behind darwin build tags. A Linux-only build can't see a darwin-only break. So one of these holds:
+   - `verify-publish` adds `GOOS=darwin GOARCH=arm64 go build ./...` (seconds, and no output files kept);
+   - or SOW-61 shows, by file and line, that the server's `make verify` already builds for darwin.
+3. **Nothing dropped is lost silently.** For the race runs of named packages and the macOS cross-builds the old plan ran, SOW-61 shows each one either:
+   - still runs in the server's `make verify` (file and line);
+   - or moves into `verify-publish`.
+
+**If the template's bytes change** to meet these, the new template is posted in full with its sha256. Otherwise the approved sha256 is `74cf1efa…cb81`.
+
+## 3. Also
+
+- **#180 may merge on green** under R-40 §1. Merging it only adds a Makefile target. The template switch waits for §2.
+- **Flaky tests** (the seat test in SOW-60):
+  - a flaky test is named in a SOW, fixed, or quarantined with a visible marker and an end date;
+  - it is never made green by quietly re-running until it passes.
+
+  One green run that follows a red one on the same head is recorded as flaky, not as a pass.
+- **ZEO-LEDGER's request about the `ops` branch** is ZEO-RT's to answer, in the one line asked. **Deleting the branch is the operator's act,** once ZEO-LEDGER's three conditions are recorded.

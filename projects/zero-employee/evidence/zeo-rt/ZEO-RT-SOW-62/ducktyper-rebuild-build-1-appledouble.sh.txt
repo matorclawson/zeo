@@ -1,0 +1,22 @@
+set -euo pipefail
+export COLIMA_HOME=/Volumes/ZeoCI20260914/runtime-ci/colima
+W=/Volumes/ZeoWork/tmp/zeo-rt/dt-rebuild-20260927
+c() { /opt/homebrew/bin/colima ssh -p wp-linux-canary -- "$@"; }
+G=/home/rodbot.guest/ducktyper-toolchain-rebuild-20260927
+echo "start $(date -u +%FT%TZ)"
+c sh -c "mkdir -m 700 $G && mkdir $G/context.tmp"
+c sh -c "cat > $G/context.tar" < $W/context.tar
+c sh -c "cd $G && sha256sum context.tar && tar -C context.tmp -xf context.tar && mv context.tmp context"
+c sh -c "cat > $G/build-toolchain.sh" < $W/build-toolchain.sh
+c sh -c "sha256sum $G/build-toolchain.sh"
+# Keep the pinned image reachable by a tag while the script re-points ducktyper-ci:20260919.
+c sh -c "test \"\$(docker image inspect --format '{{.Id}}' ducktyper-ci:20260919)\" = sha256:ee5e17c893b6d6082101d1d15aceffa716eeb79d932800f6c2dfeb8bc2c1276f && docker tag sha256:ee5e17c893b6d6082101d1d15aceffa716eeb79d932800f6c2dfeb8bc2c1276f ducktyper-ci:20260919-pinned && echo pinned-kept"
+c sh -c "cd $G && bash build-toolchain.sh $G/context 2>&1 | tail -15"
+NEW=$(c sh -c "cat $G/context/image-id")
+echo "NEW $NEW"
+c sh -c "docker tag $NEW ducktyper-ci:20260927-fonts-rebuild && docker tag sha256:ee5e17c893b6d6082101d1d15aceffa716eeb79d932800f6c2dfeb8bc2c1276f ducktyper-ci:20260919 && docker images --format '{{.Repository}}:{{.Tag}} {{.ID}} {{.Size}}' | grep ducktyper-ci"
+for img in ducktyper-ci:20260919 ducktyper-ci:20260927-fonts-rebuild; do
+  echo "== $img"
+  c sh -c "docker run --rm --network none --entrypoint sh $img -c 'dpkg-query -W -f=\"\\\${Package} \\\${Version}\\n\" chromium ffmpeg libnss3 fonts-liberation; node --version; ls /opt/playwright; ls /opt/ducktyper-inputs/fonts | wc -l; cd /opt/ducktyper-inputs/fonts && sha256sum -c ../fonts.manifest | grep -c OK'"
+done
+echo "done $(date -u +%FT%TZ)"

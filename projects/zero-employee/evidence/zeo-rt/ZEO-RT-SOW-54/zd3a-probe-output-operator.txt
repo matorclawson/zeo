@@ -1,0 +1,91 @@
+❯ ssh -t riverar@100.125.183.112 'cd /Users/Shared && [ "$(shasum -a 256 zd3a-probe.sh | cut -d" " -f1)" = 41cae13b8ff3ffa8d10dc3702450fc47f5547c1b0afd176584f38b21b42fc623 ] && sudo bash zd3a-probe.sh || echo "STOP: the sha256 on the MacBook does not match; nothing ran"'
+Password:
+host: ENG-UK-0006   2026-09-26T05:27:06Z
+== Pomar's launcher: /Users/rodbot/zeo/bin/zclaude rodbot:staff 755 2273 bytes
+   sha256 d8647736e4ba42a223eb0677b89ec02e5ff861c69d32492a1fee412abb676ebc
+----- begin /Users/rodbot/zeo/bin/zclaude
+#!/bin/sh
+# zclaude-mbp v2 (2026-09-23): launch a zeo stream's Claude Code session on the MacBook Pro (R-32a).
+# Usage: zclaude <stream> <work-checkout> <seat> [extra claude args, e.g. --continue]
+# v2 (supersedes v1): starts claude in auto permission mode (the checkout's deny rules still apply first),
+#   and passes any extra arguments through to claude.
+# What it does:
+#   - refuses when the checkout is not a git checkout;
+#   - refuses a second live session of the same stream;
+#   - puts the session's temp directory under ~/zeo/tmp/<stream>;
+#   - uses the seat's own GitHub config (~/.config/zeo-seats/<seat>);
+#   - then starts claude in the checkout.
+# It reads and prints no credential.
+set -eu
+
+if [ "$#" -lt 3 ]; then
+  echo "usage: zclaude <stream> <work-checkout> <seat> [claude args]" >&2
+  exit 64
+fi
+stream=$1
+checkout=$2
+seat=$3
+shift 3
+
+case "$stream$seat" in
+  *[!A-Za-z0-9._-]*) echo "zclaude: stream and seat may use only letters, digits, dot, dash, underscore" >&2; exit 64 ;;
+esac
+
+root="$HOME/zeo"
+seatdir="$HOME/.config/zeo-seats/$seat"
+
+if ! git -C "$checkout" rev-parse --show-toplevel >/dev/null 2>&1; then
+  echo "zclaude: not a git checkout: $checkout" >&2
+  exit 66
+fi
+if [ ! -d "$seatdir" ]; then
+  echo "zclaude: seat config missing: $seatdir (operator: authenticate the seat first)" >&2
+  exit 78
+fi
+if ! command -v claude >/dev/null 2>&1; then
+  echo "zclaude: claude is not on PATH" >&2
+  exit 69
+fi
+
+mkdir -p "$root/run" "$root/tmp/$stream"
+pidfile="$root/run/$stream.pid"
+if [ -f "$pidfile" ]; then
+  oldpid=$(cat "$pidfile" 2>/dev/null || true)
+  if [ -n "$oldpid" ] && kill -0 "$oldpid" 2>/dev/null; then
+    echo "zclaude: stream $stream already has a live session (pid $oldpid)" >&2
+    exit 75
+  fi
+  echo "zclaude: reclaiming stale lock for $stream (pid ${oldpid:-none} not running)"
+fi
+echo "$$" > "$pidfile"
+trap 'rm -f "$pidfile"' EXIT
+trap 'exit 130' INT TERM HUP
+
+export TMPDIR="$root/tmp/$stream/"
+export CLAUDE_CODE_TMPDIR="$root/tmp/$stream"
+export GH_CONFIG_DIR="$seatdir"
+export ZEO_STREAM="$stream"
+export ZEO_SEAT="$seat"
+
+cd "$checkout"
+echo "zclaude: stream=$stream seat=$seat checkout=$(pwd) branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo unknown) tmp=$TMPDIR"
+claude --permission-mode auto "$@"
+----- end /Users/rodbot/zeo/bin/zclaude
+== other zclaude/zcodex files: pomar-compare-woodpecker pomar-gh-hook.sh pomar-inrelease-in-guest pomar-lint-in-guest pomar-no-python-hook.sh pomar-remote-check pomar-rodbot-setup-v1.sh pomar-run-attempt pomar-woodpecker-time zclaude zgh
+== tools, and whether zeodev may run them:
+   /opt/homebrew/bin/claude   -> /opt/homebrew/Caskroom/claude-code@latest/2.1.280/claude     zeodev can run: yes
+   /opt/homebrew/bin/gh       -> /opt/homebrew/Cellar/gh/2.96.0/bin/gh                        zeodev can run: yes
+   /opt/homebrew/bin/tmux     -> /opt/homebrew/Cellar/tmux/3.7c/bin/tmux                      zeodev can run: yes
+   /opt/homebrew/bin/go       -> /opt/homebrew/Cellar/go/1.27.0/libexec/bin/go                zeodev can run: yes
+   /usr/bin/git               -> /usr/bin/git                                                 zeodev can run: yes
+   /usr/bin/make              -> /usr/bin/make                                                zeodev can run: yes
+   /opt/homebrew owner: riverar:admin 755
+== data volume: 64% used, 331Gi free of 926Gi   (Pomar's floor: below 85%)
+== network share points on this Mac (names and folders only):
+   Security Team’s Public Folder  ->  /Users/security/Public
+   zeo agent (rodbot)’s Public Folder  ->  /Users/rodbot/Public
+   zeoapp builds’s Public Folder  ->  /Users/zeobuild/Public
+   Rod Rivera’s Public Folder  ->  /Users/riverar/Public
+== File Sharing (smbd): not loaded
+Z-3A PROBE DONE
+Connection to 100.125.183.112 closed.
