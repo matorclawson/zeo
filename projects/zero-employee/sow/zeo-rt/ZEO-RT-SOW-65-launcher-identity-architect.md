@@ -205,3 +205,21 @@ Endpoint records are immutable (`writeImmutable`). So the generation is layered 
 3. `architect.restart` and `zeo stream restart architect`.
 
 Each is a PR under the bridge.
+
+## 12. Slice 2: the process binding is persisted (20:35Z; local, not published)
+
+**The branch:** `principal/architect-run-process-20260927`, head `acc547f6`, on top of `9147a29d`.
+
+- **What it does:** a verified managed start writes the driver's kernel-root observation to `endpoint-run-processes/<endpoint>/<incarnation>.json`.
+  - It is written under the run's own lock, and only for the current claim.
+  - The same bytes a second time are a no-op; a different process conflicts.
+  - `architect.seat` falls back to this record (`process_binding: journal`) when the driver has lost the session. So a new daemon can still prove the old process gone.
+  - Without a record, the status reads UNBOUND.
+- **This is §11's default 2,** the prerequisite for the restart.
+- **Tests:**
+  - the record exists only for the current claim, is readable after release, and a new run doesn't inherit it;
+  - a new instance proves death from the journal once the child is reaped;
+  - with no record, the status reads UNBOUND;
+  - the coordinator records a real `/bin/sleep` launch beside its run.
+- **The gate:** `gmake verify` on `acc547f6` is **GREEN**: exit 0, 374 s, 88 packages ok, clean tree. This head contains `9147a29d`. The organization race (#749 item 8) didn't fire in this run, but it still exists. Evidence: `ZEO-RT-SOW-65/run-process-gate-acc547f6.*`.
+- **Next:** the generation journal and its fence (§11, step 2).
