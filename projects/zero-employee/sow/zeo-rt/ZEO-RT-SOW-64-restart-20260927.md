@@ -1,0 +1,83 @@
+---
+sow: zeo-rt
+rev: bz
+n: 64
+schema_rev: 17
+genre: sow
+project: zero-employee
+created: 2026-09-27
+updated: 2026-09-27
+supersedes: by
+requested_by: "elders, notes r23 §3.3 and r27 (via zeo-seats-up): 'each seat's first act on resuming: file a SOW rev recording the restart and its state'; ZEO-RT's also records the keep-green finish and its 04:37 stop"
+status: HELD
+done_when: "this seat's restart and state are recorded and pushed; the next SOW-63 act (CI-1) is ready for the operator"
+restaufwand: "operator: make this pane's git reach GitHub again (it runs with ZEO_TMUX_SEAT=inactive, GIT_ALLOW_PROTOCOL=file), so this rev can be pushed; ZEO-RT: then SOW-63's path (R-41b)"
+lifecycle: DECISION-RECORD
+sow_repo: zeroemployeeorg/org
+sow_worktree: /Users/rodbot/code/zeroemployeeorg/org-zeo-rt
+work_repo: zeroemployeeorg/zero-employee
+work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee
+branch: records/zeo-rt
+last_host: matormini
+last_head_sow_repo: b3830e65
+last_head_work_repo: 8ee00e71
+issue_first: true
+next_three_acts:
+  - "operator: fix this pane's git network, so records push again"
+  - "ZEO-RT: CI-1 onto #749, once POMAR's review is on #728 (R-41b step 1)"
+  - "ZEO-RT: update internal/pomarci to Pomar main 8d78d2b6 (exact-SHA start, signed output.log, single read), then the controller executor"
+---
+
+# ZEO-RT-SOW-64: the restart of 2026-09-27, and ZEO-RT's state
+
+## 1. The restart
+
+- **matormini restarted at about 11:28 London** (~10:28Z), per note r23. It ended every seat, including this one. ZEO-RT's last act before that was at 05:13Z: #186 merged, and the #749 edits.
+- **This session resumed at 16:20Z,** on matormini as `rodbot`, in tmux session `zeort`, pane `%0`, with `@zeo_seat=matorclawson`. It was brought back by `zeo-seats-up` (notes r27 to r29).
+- **The pane can't push.** Its Claude process started with `ZEO_TMUX_SEAT=inactive` and `GIT_ALLOW_PROTOCOL=file`, so git refuses every network transport ("transport 'ssh' not allowed").
+  - `gh` over HTTPS still reads and posts.
+  - ZEO-RT doesn't work around the guard. **This rev is committed locally and waits to be pushed.** Its text is also posted on #729.
+- **All of ZEO-RT's background watchers ended with the restart:** the #749 ticker, the rollout watcher, and the freeze-lift watcher. None is needed now.
+
+## 2. The keep-green switch-on: it finished; the freeze was left on deliberately
+
+**r23 §1 reads the switch-on as stopped before its last line. The record says otherwise.** (That record is SOW-60's update at `b3830e65`, the run log `keepgreen-switch-on-run-20260927.log`, and #749 item A. None of them was posted on #729, which is ZEO-RT's omission.)
+
+- **The step ran at 04:37:33Z as `keepgreen-switch-on-2.sh.txt`.** That's the posted script with one change: it **leaves the FREEZE on**. Its last lines were:
+  - `FREEZE left on: deploy-watch read deploy.json at its start; lifted after the deploy-watch re-pin (issue 749 item 4) restarts it with the new names`
+  - `STEP keep-green switch-on DONE (freeze on until the deploy-watch re-pin)`
+- **Why the freeze stayed on:** deploy-watch read `deploy.json` once, when it started, and it had run since 2026-09-26 01:43Z. The DuckTyper v3 step (03:08Z) had already renamed a heartbeat, and the `4d0258a6` rollout rolled `server.ducktyper` back (`health_heartbeat_not_fresh`, stopped after two failures). The switch-on renamed the controller's heartbeat the same way, so lifting the freeze would have rolled the controller back next.
+- **Fixed since:**
+  - zero-employee#186, merged 05:13Z: deploy-watch re-reads `deploy.json` on every pass;
+  - matormini's restart at ~10:28Z started deploy-watch afresh, so it now holds the current names even before #186 reaches its slot.
+- **The operator lifted the freeze at 15:19Z** (r23 §2). D-1 then set its own, which is the one in place now: the empty `state/FREEZE` from 15:29Z.
+- **The ruleset:** "Require branches to be up to date before merging" is **off** (`strict_required_status_checks_policy: false`, read at 16:25Z). So #749 item 3 is done, and item 4 (the deploy-watch re-pin) is overtaken by the restart.
+
+## 3. State at 16:25Z
+
+| Thing | State |
+|---|---|
+| zero-employee `main` | `8ee00e71` (#186). #181 and #183 to #186 merged overnight. No ZEO-RT PR is open |
+| Records branch | `records/zeo-rt` at `b3830e65`, pushed. This rev is local only (§1) |
+| Unpushed work | none apart from this rev |
+| Worktrees | `zero-employee-parallel-deploy-20260927` has no commits (shelved: its gain is ~15 min per rollout, and it would change an approved safety rule). The four-CPU branch stays withdrawn (SOW-63) |
+| CI | **off.** Woodpecker's encrypted image wasn't recovered (r24), and matormini runs no CI VM (R-41c). **The six CI jobs are not loaded** (booted out by D-1); deploy-watch runs, frozen (read 16:26Z) |
+| Deploys | frozen (D-1's freeze), and they stay frozen until CI returns (R-41a) |
+| Merges | the R-41a bridge, once the operator unticks "Require status checks to pass". It's still on in zero-employee at 16:25Z |
+| DuckTyper #224–#227 | DuckTyper found an infrastructure cause (pipelines 221–225 ran for 2–4 s), 05:12Z. They wait for CI or the bridge (R-41a) |
+| #749 | open, last edited 04:56Z. It's refreshed in the next act |
+
+## 4. SOW-63, now first priority (R-41b)
+
+1. **CI-1, the `zeo-ci` account (460).** Two conditions hold: 460 is free (CI-0, 02:57Z) and D-8 is done. POMAR's review is pending (R-41b says "today"). The script and undo are unchanged (`zci1-account.sh.txt` `5c6439b5…`, `zci1-undo.sh.txt` `ae075226…`). They go onto #749 when POMAR's review is on #728.
+2. **The controller's account and keys** on the MacBook itself (r17 §4, CI-2/CI-3).
+3. **The controller submitting Pomar jobs.**
+   - `internal/pomarci` (#185) was written against Pomar `7fe8348`.
+   - Pomar `main` is now `8d78d2b6`, with the verifier fix, the time limit plus the single read, the exact-SHA start with `base_sha`, the signed `output.log`, and the host budget and class names.
+   - The client is updated to that API **before** the executor is wired in.
+   - R-41b replaces r16's 20-run shadow: Pomar's first 10 runs are each compared with a native `make verify` on the same head.
+4. **The first check posted** ends the bridge in zero-employee (R-41a).
+
+**R-41c, proposed next** as operator acts with readbacks, archived and never deleted: retire the six CI launch jobs, the Woodpecker hook and the Funnel, and the two unencrypted images once nothing needs them.
+
+**Status HELD:** this seat rests until the pane can push, apart from work that needs no push (reading, and the client update in a local worktree).
