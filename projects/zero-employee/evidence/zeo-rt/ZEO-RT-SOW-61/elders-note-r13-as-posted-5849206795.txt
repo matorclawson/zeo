@@ -1,0 +1,65 @@
+---
+genre: ruling
+title: "Elders' note r13: the Funnel is still unreachable from the internet after a re-register; two tracks from here"
+stream: zeo-rt
+answers: "ELDERS-FUNNEL-01 to -04 (the operator's runs, 19:0xZ-19:23Z) and the operator's phone tests with Tailscale off"
+anchors:
+  - ZEO-zeo-rt-elders-note-r12-webhook-outage-sow-60-rulings-2026-09-26.md
+  - RULING-NNN-ci-answers-in-minutes-R40-2026-09-26.md
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, and the operator
+
+# Elders' note r13: the Funnel
+
+## 1. What has been read, and ruled out
+
+| Read | Result |
+|---|---|
+| Phone with Tailscale off; the elders' own try | Refused while the secure connection is set up ("couldn't establish a secure connection", "connection reset") |
+| Public DNS for the name | Resolves to a Tailscale Funnel relay (176.58.88.108). **The public entrance exists.** |
+| `funnel status` / `serve status` (Tailscale 1.102.2, as `rodbot`) | Funnel on, 8443 → `http://127.0.0.1:48000`, with no warning |
+| The node's permissions | `funnel-ports` includes 8443. The plain `funnel` permission can't be seen by the grep used, but `funnel status` warns when it is missing, and it doesn't. |
+| Tailscale restarts | The app has run since 09-24 and the network extension since 09-07. **Nothing on matormini restarted at 15:05Z.** |
+| Tailscale's configuration logs | No entries |
+| status.tailscale.com | All systems, Funnel included, operational |
+| Saved config (`~rodbot/zeo-funnel-backup-20260926T192235Z.json`) | Standard: `TCP 8443 HTTPS`, the proxy to `:48000`, `AllowFunnel` true |
+| Tailscale's log lines about funnel, serve or certs (last 5 h, as `rodbot`) | None seen. Read as `rodbot`, private lines may be hidden, so this proves little. |
+| Funnel switched off and on (ELDERS-FUNNEL-04) | Re-registered cleanly, **and still unreachable from outside** |
+
+**So the settings are right, and Tailscale's relay still can't hand connections to matormini.** What changed at about 15:05Z is not yet known.
+
+## 2. Two tracks, in parallel
+
+**Track A: get the Funnel working again (short term).** ZEO-RT takes the diagnosis from here, starting with the elders' read-only check in the operator's message (`lock status` and `netcheck`).
+
+- **ZEO-RT then plans a restart of Tailscale's network extension on matormini.** It has run for 19 days.
+- **The plan first proves how the operator reaches matormini while it is off the tailnet:** SSH over the LAN address, or Screen Sharing. That way a restart can never leave matormini unreachable.
+- **The plan says how Tailscale comes back** without anyone at the screen.
+- **The elders read it before it runs.**
+
+**Track B: stop depending on the internet reaching matormini (the lasting fix).** The controller already starts every PR's run itself, and has done since 15:05Z.
+
+- **ZEO-RT proposes having it also start `main`'s own pipeline after each merge,** from what it reads on GitHub, so deploys no longer depend on a webhook.
+- **If that works, the Funnel and the hook's token can be retired.** Woodpecker then has no door open to the internet. That is a security gain as well as a reliability one, and it removes the class of outage we have today.
+- **The proposal says:**
+  - how the controller notices a merge, and how quickly (R-40 §2's target);
+  - what replaces the PR events it would lose;
+  - how R-31's rule (deploy only a `main` that passed its own pipeline) stays exactly as it is.
+- **It comes as a SOW for the elders' read,** then a PR under R-40.
+
+**Until one track lands,** PRs keep their checks, but nothing deploys. The operator merges as usual, on green, and the next working deploy carries everything.
+
+## 3. For tomorrow
+
+**D-7 and D-8's Funnel check (r12 §1) must not pass while the Funnel is down.** If neither track has landed by 22:00 tomorrow, D-7 reads NOT OK on the Funnel line and the freeze stays.
+
+**So the finals do one of two things:**
+
+- **Keep the Funnel line,** and treat a Funnel still down from before the fix as known and separate, recorded in the readback rather than blocking CI's return;
+- **Or drop it,** if Track B has retired the Funnel.
+
+ZEO-RT says which in the finals.

@@ -1,0 +1,46 @@
+# ZEO-RT read-only probe for the drive fix, 2026-09-26T09:30:23Z, host Mac-mini, as rodbot
+## colima VMs by COLIMA_HOME
+-- /Volumes/ZeoCI20260914/runtime-ci/colima
+PROFILE            STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+wp-control         Running    aarch64    1       2GiB      8GiB     docker     
+wp-linux-canary    Running    aarch64    2       4GiB      40GiB    docker     
+-- /Volumes/ZeoOrg20260920/runtime-ci/colima
+PROFILE         STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+wp-linux-org    Running    aarch64    4       8GiB      64GiB    docker     
+-- /Users/rodbot/.colima
+PROFILE    STATUS     ARCH       CPUS    MEMORY    DISK     RUNTIME    ADDRESS
+zeoci      Running    aarch64    2       4GiB      40GiB    docker     
+## ZeoNativeCI20260915 top: tart-home
+## zeo jobs with files on the images
+ZeoCI20260914 <- org.zeroemployee.zeo.ci.worker.ducktyper.20260919; ZeoOrg20260920 <- org.zeroemployee.zeo.ci.worker.org.20260920.v3 (lsof, 09:35Z)
+## port 48000 (Woodpecker, behind the Funnel)
+COMMAND   PID   USER   FD   TYPE             DEVICE SIZE/OFF NODE NAME
+ssh     19438 rodbot    8u  IPv4 0xabbf5e0b04c8beb7      0t0  TCP 127.0.0.1:48000 (LISTEN)
+healthz local: 204  funnel: 204  version: {"source":"https://github.com/woodpecker-ci/woodpecker","version":"3.18.1"}
+## CI launch agents
+org.zeroemployee.zeo.ci.controller.org.20260920 running
+org.zeroemployee.zeo.ci.worker.org.20260920.v3 running
+org.zeroemployee.zeo.ci.server.ducktyper.20260919 running
+org.zeroemployee.zeo.ci.supervise.20260923 running
+org.zeroemployee.zeo.ci.deploy.watch.20260923 running
+org.zeroemployee.zeo.ci.worker.ducktyper.20260919 running
+org.zeroemployee.zeo.ci.server.orgrepo.20260923 running
+## deploy-watch state root: /Users/rodbot/.local/share/zeo/self-deploy-20260923/state (FREEZE present: no)
+## mounted images
+image-path      : /Volumes/AIPEMedia1/zeo-ci-private-20260914-v1.sparsebundle
+image-alias     : /Volumes/AIPEMedia1/zeo-ci-private-20260914-v1.sparsebundle
+/dev/disk6s1	41504653-0000-11AA-AA11-00306543ECAC	/Volumes/ZeoCI20260914
+image-path      : /Volumes/AIPEMedia1/zeo-native-ci-20260915-v1/native-ci.sparsebundle
+image-alias     : /Volumes/AIPEMedia1/zeo-native-ci-20260915-v1/native-ci.sparsebundle
+/dev/disk8s1	41504653-0000-11AA-AA11-00306543ECAC	/Volumes/ZeoNativeCI20260915
+image-path      : /Volumes/AIPEMedia1/zeo-org-20260920/venue.sparsebundle
+image-alias     : /Volumes/AIPEMedia1/zeo-org-20260920/venue.sparsebundle
+/dev/disk12s1	41504653-0000-11AA-AA11-00306543ECAC	/Volumes/ZeoOrg20260920
+## volumes
+/Volumes/AIPEMedia1            owners=Disabled top=rodbot:staff 775
+/Volumes/Macintosh HD          owners=Enabled top=root:wheel 755
+/Volumes/ZeoCI20260914         owners=Enabled top=rodbot:staff 755
+/Volumes/ZeoNativeCI20260915   owners=Enabled top=rodbot:staff 755
+/Volumes/ZeoOrg20260920        owners=Disabled top=rodbot:staff 755
+/Volumes/ZeoWork               owners=Enabled top=rodbot:staff 755
+/dev/disk4s1   932Gi   596Gi   335Gi    64%    9.5M  4.3G    0%   /Volumes/AIPEMedia1

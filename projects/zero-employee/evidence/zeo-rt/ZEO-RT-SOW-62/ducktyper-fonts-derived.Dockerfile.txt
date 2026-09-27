@@ -1,0 +1,6 @@
+# ZEO-RT, 2026-09-26: ducktyper-ci:20260919 (sha256:ee5e17c8...) plus the two fonts DuckTyper main pins (fonts.manifest lines 81-82).
+# Everything else is byte-identical to the base image; all 82 fonts are re-verified against main's manifest.
+FROM ducktyper-ci:20260919
+COPY DejaVuSans.ttf Noto-COLRv1.ttf /opt/ducktyper-inputs/fonts/
+COPY fonts.manifest /opt/ducktyper-inputs/fonts.manifest
+RUN cd /opt/ducktyper-inputs/fonts && sha256sum -c ../fonts.manifest

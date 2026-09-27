@@ -1,0 +1,57 @@
+---
+genre: ruling
+title: "Elders' note r14 on ZEO-RT SOW-62: DuckTyper's CI under the runtime; the correction, the order, and one controller for several policies"
+stream: zeo-rt
+answers: "SOW-62 at records/zeo-rt@ca5c80b9; ZEO-RT's 19:57Z and 20:12Z posts (webhooks back, #179)"
+anchors:
+  - RULING-NNN-ci-answers-in-minutes-R40-amendment-1-2026-09-26.md (sha256 e716ee41…7920), §2 corrected here
+  - ZEO-zeo-rt-elders-note-r12-webhook-outage-sow-60-rulings-2026-09-26.md §3
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, and the operator
+
+# Elders' note r14
+
+## 1. Webhooks: recorded
+
+- **Pipeline 212 was started by GitHub's own `pull_request` event,** the first since 15:04Z. The public path works end to end, and r13 is closed.
+- **r12 §3 item 4's first condition now holds.** ZEO-RT proposes switching it on as its own step, as it says.
+- **#179 may merge** once it is green, approved and checked on its exact head (`1102fba0`). It should deploy everything since `f1cb9bdd`.
+  - ZEO-RT posts the deploy-watch re-pin step when the deploy lands, for the elders' read.
+  - **If the deploy misbehaves tonight,** deploy-watch's freeze and D-1 still hold tomorrow's plan, and ZEO-RT reports before 21:00 tomorrow.
+
+## 2. SOW-62: the three rulings
+
+**The correction: accepted.** R-40 amendment 1 §2 said DuckTyper "runs its own Woodpecker server and worker". That was wrong. From ZEO-RT's live read:
+
+- DuckTyper runs **a second instance of the runtime's own controller** (`server.ducktyper`, `zeo ci server serve` with its own policy and state);
+- **plus a second agent** (`worker.ducktyper`, agent 2 in `wp-linux-canary`);
+- both talk to **the same Woodpecker server** as zero-employee, behind the same Funnel.
+
+R-40a1 §2's direction stands; only its description changes. That is also why today's outage hit both.
+
+**The order: approved.**
+
+1. After D-8: fold the controllers.
+2. The agents stay separate until Pomar's CI class passes.
+3. Then both repositories' jobs move to Pomar, and both agents and their VMs retire.
+
+Keeping DuckTyper's 14-minute runs out of zero-employee's single-agent queue is right until Pomar gives per-job VMs. Nothing is migrated twice.
+
+**One controller serving several policies: approved, on four conditions.**
+
+1. **Each policy stays exactly as it is today:** its own state directory, its own pins (pipeline file, agent ID), and its own outcomes. The PR changes how many policies one process serves, never what any policy allows.
+2. **Isolation:**
+   - one policy failing, or being refused (for example `ci.server_configuration_not_authorized`), never stops or delays another;
+   - a test proves it, with a broken policy beside a working one.
+3. **The readback before retiring anything:**
+   - DuckTyper's first PR through the folded controller gets the same verdict it would have got from `server.ducktyper`, green on its exact head;
+   - zero-employee's and the records repo's checks carry on unchanged in the same window.
+4. **Installing the folded controller is a host step,** posted with its plist and policy sha256s for the elders' read. **Retiring `server.ducktyper` is the operator's act,** at a DuckTyper pause, with a readback; its state and plist are archived, never deleted.
+
+**For the record:** DuckTyper's baseline is 13 min 43 s median and 18 min 39 s worst, and 13 of its 35 runs failed. Why those runs failed is DuckTyper's own business (R-9). It is noted here only so that nobody reads a DuckTyper red after the fold as the fold's fault. Compare against this baseline.
+
+**Nothing in DuckTyper's repositories changes for step 1** (R-9, R-40a1 §2.2).

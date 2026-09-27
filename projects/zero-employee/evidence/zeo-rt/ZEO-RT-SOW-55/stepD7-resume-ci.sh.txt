@@ -1,0 +1,31 @@
+/usr/bin/sudo /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin HOME=/var/root TERM=xterm SUDO_ME="$(/usr/bin/id -un)" /bin/bash --noprofile --norc <<'D7'
+# Drive fix, D-7: bring CI back. The three VMs (as rodbot), then the workers, servers, controller and supervise,
+# then deploy-watch's freeze is lifted. Checks Woodpecker answers 204 locally and through the Funnel, as before.
+cd /
+[ "$(scutil --get LocalHostName)" = "Mac-mini" ] || { echo "STOP: this is not matormini"; exit 1; }
+[ "$(id -u)" = 0 ] || { echo "STOP: not running as root"; exit 1; }
+[ -n "$SUDO_ME" ] && [ "$SUDO_ME" != rodbot ] && [ "$SUDO_ME" != root ] || { echo "STOP: run this from rodadmin (ssh rodadmin@mac-mini), not $SUDO_ME"; exit 1; }
+echo "host: $(scutil --get LocalHostName)   run by: $SUDO_ME   $(date -u +%FT%TZ)"
+IMGS="/Volumes/ZeoCI20260914 /Volumes/ZeoNativeCI20260915 /Volumes/ZeoOrg20260920"
+AIPE=/Volumes/AIPEMedia1
+asR() { ( cd /private/tmp && sudo -u rodbot -H /usr/bin/env -i PATH=/usr/bin:/bin:/usr/sbin:/sbin:/opt/homebrew/bin HOME=/Users/rodbot "$@" ); }
+openers() { lsof -nP +f -- "$1" 2>/dev/null | awk 'NR>1{print $3" "$1}' | sort | uniq -c; }
+for pv in "/Volumes/ZeoCI20260914/runtime-ci/colima wp-control" "/Volumes/ZeoCI20260914/runtime-ci/colima wp-linux-canary" "/Volumes/ZeoOrg20260920/runtime-ci/colima wp-linux-org"; do
+  set -- $pv; asR env COLIMA_HOME=$1 colima start -p $2 >/dev/null 2>&1 && echo "== started VM $2" || { echo "STOP: VM $2 did not start; CI stays stopped and deploy-watch frozen. Tell ZEO-RT."; exit 1; }
+done
+for l in org.zeroemployee.zeo.ci.worker.org.20260920.v3 org.zeroemployee.zeo.ci.worker.ducktyper.20260919 org.zeroemployee.zeo.ci.server.orgrepo.20260923 org.zeroemployee.zeo.ci.server.ducktyper.20260919 org.zeroemployee.zeo.ci.controller.org.20260920 org.zeroemployee.zeo.ci.supervise.20260923; do
+  launchctl print gui/501/$l >/dev/null 2>&1 && echo "== $l already loaded" || { launchctl bootstrap gui/501 /Users/rodbot/Library/LaunchAgents/$l.plist && echo "== started $l"; }
+done
+for i in $(seq 1 60); do [ "$(curl -s -m 5 -o /dev/null -w '%{http_code}' http://127.0.0.1:48000/healthz)" = 204 ] && break; sleep 5; done
+F=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state/FREEZE
+if [ -e $F ]; then A=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state/freeze-archive; asR /bin/mv $F $A/FREEZE-drivefix-$(date -u +%Y%m%dT%H%M%SZ) && echo "== deploy-watch unfrozen (FREEZE archived in $A)"; fi
+echo "--- readback (paste this back to ZEO-RT)"
+for l in supervise.20260923 server.orgrepo.20260923 server.ducktyper.20260919 controller.org.20260920 worker.org.20260920.v3 worker.ducktyper.20260919 deploy.watch.20260923; do echo "  ci.$l: $(launchctl print gui/501/org.zeroemployee.zeo.ci.$l 2>/dev/null | awk '/^\tstate = /{print $3}')"; done
+for CH in /Volumes/ZeoCI20260914/runtime-ci/colima /Volumes/ZeoOrg20260920/runtime-ci/colima; do asR env COLIMA_HOME=$CH colima list 2>&1 | tail -n +2 | awk '{print "  VM "$1": "$2}'; done
+l=$(curl -s -m 8 -o /dev/null -w '%{http_code}' http://127.0.0.1:48000/healthz); f=$(curl -s -m 8 -o /dev/null -w '%{http_code}' https://mac-mini.tail29b7b0.ts.net:8443/healthz)
+echo "  Woodpecker healthz: local $l, through the Funnel $f (both 204 before the fix)"
+echo "  FREEZE: $([ -e $F ] && echo STILL-THERE || echo lifted)"
+ok=yes; for l in supervise.20260923 server.orgrepo.20260923 server.ducktyper.20260919 controller.org.20260920 worker.org.20260920.v3 worker.ducktyper.20260919 deploy.watch.20260923; do [ "$(launchctl print gui/501/org.zeroemployee.zeo.ci.$l 2>/dev/null | awk '/^\tstate = /{print $3}')" = running ] || ok=no; done
+[ "$l" = 204 ] && [ "$f" = 204 ] && [ ! -e $F ] || ok=no
+[ $ok = yes ] && echo "STEP D-7 OK" || echo "STEP D-7 NOT OK"
+D7

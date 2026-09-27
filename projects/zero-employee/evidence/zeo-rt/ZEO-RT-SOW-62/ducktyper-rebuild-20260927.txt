@@ -1,0 +1,32 @@
+DuckTyper toolchain image rebuilt with ci/build-toolchain.sh (operator's ask, 2026-09-27 ~02:25Z). ZEO-RT, matormini, VM wp-linux-canary.
+
+RESULT  ducktyper-ci:20260927-fonts-rebuild = sha256:8f537caa7fc52381e116df26ca7ee7e9052625c9c531380529c7af486074d1b4  (built 02:39-02:41Z)
+
+Context: the 09-19 context that built ee5e17c8 (~/.local/share/zeo/ducktyper-ci-migration-20260919/toolchain-context-v5.tar.gz;
+  its build log ends "Successfully built ee5e17c893b6"), with:
+  - Dockerfile: identical to DuckTyper main fb98ebdd ci/Dockerfile;
+  - fonts/ + DejaVuSans.ttf (7da195a7...) and Noto-COLRv1.ttf (0ae57fe5...) from SA_Media/source/fonts;
+  - fonts.manifest replaced by main's (82 lines; the context's 80 plus exactly those two); all 82 verified;
+  - media/ unchanged; all 1013 entries of media.manifest verified.
+  Packed on macOS with COPYFILE_DISABLE=1 tar --no-xattrs --no-mac-metadata: context.tar sha256 ee9408f69ccc40336e81ec14beca696fcec729b420d8b320eccd0af975ede3c8, 1210 entries, no ._ files.
+Script: DuckTyper main ci/build-toolchain.sh, sha256 e814abcf790f656465b433bf6dd5c51ee3c1a65e87ee881fd439257a9f79aac0, run as `bash build-toolchain.sh <context>` (build2.sh.txt).
+  The script tags ducktyper-ci:20260919; the pinned image was tagged ducktyper-ci:20260919-pinned first, and the 20260919 tag was put back on
+  ee5e17c8 right after. CI pins by digest, so nothing live changed.
+
+Compared with the pinned image ee5e17c8 (both run with --network none):
+  - RootFS layers 1-11 identical (base + apt layer from the build cache); 12-18 differ from the fonts step on.
+  - all 607 dpkg packages and versions identical (chromium 153.0.8010.47-2~deb12u1, ffmpeg 7:5.1.9-0+deb12u1, libnss3 2:3.87.1-1+deb12u4);
+  - every file under /opt/playwright identical (chromium-1234, chromium_headless_shell-1234, ffmpeg-1011);
+  - every file under /opt/ducktyper-inputs (outside fonts/ and fonts.manifest), /opt/zeo-tools, /opt/node22, /usr/local/bin identical
+    (tree digest 331498952642fc95353919dfc8831437c87bf828b6bbe2de2440c890a590948b on both);
+  - assets checkout b72d40dc on both; media 1013 files on both; no ._ files on either;
+  - the only differences: fonts.manifest (ae136afd... -> 4b16c5b1...), fonts/DejaVuSans.ttf and fonts/Noto-COLRv1.ttf added.
+
+A first build (46179ec3..., 02:35-02:38Z) is NOT for use: macOS tar packed AppleDouble ._* sidecars into the context, so the image
+  holds ~500 ._ files in fonts/ and media/. It is kept in the VM as ducktyper-ci:20260927-rebuild-appledouble (never deleted), and its
+  script is build-1-appledouble.sh.txt.
+
+Re-pin: .woodpecker/ducktyper.yml line 28 -> image: &toolchain sha256:8f537caa7fc52381e116df26ca7ee7e9052625c9c531380529c7af486074d1b4;
+  file sha256 5752a344747d67f0d9eda2f61946b283d73525de29128a6af8169cb18dd56903 (from main fb98ebdd 4ea8adfb...).
+Plan: template ducktyper-server-20260927-v4 (digest cdfa6b990fd23c2cde91763c050eb686fe083c37d81ccc30dbb3e9488288cb67; the method reproduces
+  live v2's c143df71...), policy ducktyper-production-20260927-v4. Only the IDs, image, configuration_sha256 and template pointers change.

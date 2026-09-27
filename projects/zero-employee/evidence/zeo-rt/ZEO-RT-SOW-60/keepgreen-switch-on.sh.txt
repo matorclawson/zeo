@@ -1,0 +1,33 @@
+#!/bin/bash
+# ZEO-RT, SOW-60: switch on r12 §3 item 4 (a green PR stays green when main moves), r16 §5, r17 §6.
+# Needs zero-employee#183's code live in the org controller (main 4d0258a6 or later). ZEO-RT's own step, posted before it runs.
+# Changes: installs policy org-runtime-production-20260926-v3 (v2 + "keep_green_on_main_move": true), switches that name in the
+# controller plist's arguments, deploy.json and supervisor.json, restarts the controller once. NO launchd label changes (r18 §4).
+# Runs before 19:30Z (20:30 London); never between 21:00 London and D-8. Old files archived, never deleted.
+set -euo pipefail
+Z=/Users/rodbot/.local/share/zeo/bin/slots/org.zeroemployee.zeo.ci.controller.org.20260920/zeo-darwin-arm64
+R=/Users/rodbot/.local/share/zeo/zero-employee-ci-gate-20260919/server-runtime
+P=/Volumes/ZeoWork/tmp/zeo-rt/keepgreen-switch/policy-v3.json
+OLD=org-runtime-production-20260920-v2; NEW=org-runtime-production-20260926-v3
+L=org.zeroemployee.zeo.ci.controller.org.20260920
+PL=/Users/rodbot/Library/LaunchAgents/$L.plist
+DJ=/Users/rodbot/.local/share/zeo/self-deploy-20260923/deploy.json
+SJ=/Users/rodbot/.local/share/zeo/supervisor-20260923/supervisor.json
+ST=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state
+A=/Users/rodbot/.local/share/zeo/keepgreen-switch-archive/$(date -u +%Y%m%dT%H%M%SZ)
+test "$(shasum -a 256 $P | cut -c1-64)" = 900e4f982c475622c8b33e06387f22f0fa538ce3023931eba4280870b89fab8c
+git -C /Volumes/AIPEMedia1/code/zeroemployeeorg/zero-employee merge-base --is-ancestor 4d0258a6 "$("$Z" version | grep -oE '[0-9a-f]{40}')"   # #183 is in the running controller
+test "$(plutil -extract Label raw $PL)" = $L
+test ! -e $ST/FREEZE; echo "keep-green switch-on $(date -u +%FT%TZ)" > $ST/FREEZE            # 1 freeze deploy-watch
+"$Z" ci server install --runtime-root $R --file $P                                          # 2 install policy v3
+mkdir -p $A && cp -p $PL $DJ $SJ $A/                                                         # 3 archive, then switch the name
+/usr/bin/sed -i '' "s/$OLD/$NEW/g" $PL $DJ $SJ
+grep -c $NEW $PL $DJ $SJ
+test "$(plutil -extract Label raw $PL)" = $L
+launchctl bootout gui/$(id -u)/$L || true                                                    # 4 restart the controller
+launchctl bootstrap gui/$(id -u) $PL
+for i in $(seq 1 20); do test -s $R/server-ci/heartbeat/$NEW.json && break; sleep 15; done
+cat $R/server-ci/heartbeat/$NEW.json; echo
+mkdir -p $ST/freeze-archive && mv $ST/FREEZE $ST/freeze-archive/FREEZE-keepgreen-$(date -u +%Y%m%dT%H%M%SZ)   # 5 lift the freeze
+echo "STEP keep-green switch-on DONE"
+# UNDO: freeze; cp -p $A/* back to their three places; bootout+bootstrap $L; lift the freeze. v2 stays installed.

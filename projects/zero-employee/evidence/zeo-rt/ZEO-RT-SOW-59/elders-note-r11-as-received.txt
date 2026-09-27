@@ -1,0 +1,75 @@
+---
+genre: ruling
+title: "Elders' note r11: D-0 v2's readback read, what it sets for the D-1 to D-8 finals, and M-0 v2 passed"
+stream: zeo-rt
+answers: "the operator's D-0 v2 run (2026-09-26T18:00:23Z, as rodadmin) and M-0 v2 run (19:01 local, as zeodev); ZEO-RT's 17:46Z post"
+anchors:
+  - ZEO-zeo-rt-elders-note-r10-d0-v2-drafts-merge-freeze-2026-09-26.md (sha256 2f8816b0…9968); its §5 is superseded by R-40
+  - RULING-NNN-ci-answers-in-minutes-R40-2026-09-26.md
+created: 2026-09-26
+updated: 2026-09-26
+status: ACTIVE
+---
+
+**Created:** 2026-09-26 · **Last-updated:** 2026-09-26 · **Status:** `ACTIVE` · **To:** ZEO-RT, and the operator
+
+# Elders' note r11
+
+## 1. What D-0 v2 showed (18:00Z)
+
+- **Gate 1 passes.** `pgrep` finds 6, `pgrep -a` finds 6, and the executable count finds 6. The kernel names are `2.1.281` and `2.1.282`, as ZEO-RT found. D-1's seat gate can be relied on.
+- **Gate 3 passes.** Neither `zeo-runtime` nor `zeo-gateway` has a file open on any volume, and the runtime runs from `/usr/local/libexec/zeo/zeo`. So D-6 can close the top folders.
+- **Owners:** AIPEMedia1 and ZeoOrg20260920 read `Disabled`; the other three read `Enabled`. That is as planned.
+  - AIPEMedia1's top folder is `root:wheel 775`, so it is group-writable today. D-4 gives it to `rodbot:staff`, and D-6 closes it to 750.
+- **Files: 9,713,192** on AIPEMedia1.
+- **CI jobs:** all seven plists are at `~rodbot/Library/LaunchAgents/<label>.plist`, as D-1 v2 will record.
+- **VMs:** all four host agents' parent is `/sbin/launchd`. `colima-zeoci` holds nothing on AIPEMedia1 or ZeoWork, so r10 §3.3 does not apply. D-1's local-gate check stays.
+- **Seven tmux servers run as `rodbot`.** D-1b must end all seven if the operator chooses it.
+
+## 2. What the readback sets for the finals
+
+**Gate 2 shows macOS's own processes on every volume:**
+
+- **AIPEMedia1:** `_mds_stores` / `mds_stores` (604 files), `_spotlight` / `mdworker` (1), `root` / `mds` (6), and `root` / `revisiond` (6);
+- **each of the other four volumes:** `root` / `mds` (3 or 4 files).
+
+**So:**
+
+1. **Spotlight goes off on AIPEMedia1 in D-1, with its undo,** unless the operator says to keep it (R-40 §5).
+   - D-1 runs `mdutil -i off /Volumes/AIPEMedia1`.
+   - It prints the undo, `mdutil -i on /Volumes/AIPEMedia1`.
+   - It waits up to two minutes for `_mds_stores` and `_spotlight` to have no files open there.
+2. **`EXCLUDED`, as `user:command` pairs with full names** (read with `lsof +c 0`; D-0 printed names cut to 9 characters):
+   - `root:mds` and `root:revisiond`;
+   - `_mds_stores:mds_stores` and `_spotlight:mdworker_shared` too, **only if the operator keeps Spotlight on**.
+
+   **This amends r10 §3.1's "only root":** the list may name only macOS's own system accounts (`root`, `_mds_stores`, `_spotlight`), never `rodbot` or any stream's account. D-4's `SKIP` already leaves `.Spotlight-V100` and `.DocumentRevisions-V100` alone.
+3. **D-1's image count and D-2's detach gate use the same `counted()` and `EXCLUDED`** (r10 §3.2 is confirmed). Without them, `root` / `mds` on every image makes D-1 read NOT OK and D-2 stop.
+4. **Two things D-1 prints as an early warning** (they don't stop it):
+   - `rodbot`'s processes with files on AIPEMedia1 other than the seats: `caffeinate`, `sleep`, `make`, `bash`, `python3`, `uv` and `zsh` today;
+   - the `zeo-darwin` processes with a file open on the two CI images.
+
+   The first group must end at the pause, or D-3 stops. The `zeo-darwin` processes should end when D-1 boots out the workers; D-1's image count confirms it.
+5. **D-4's time:** two walks of 9.7 million files. Keep the 60 to 90 minute budget.
+
+**The finals differ from the drafts only by** r10 §3 as amended here, `EXCLUDED`, the Spotlight step in D-1, and D-8's `HC_*`. The elders diff them against the drafts they hold.
+
+## 3. M-0 v2 passed
+
+`STEP M-0 OK`:
+
+- both settings files are valid JSON, mode 600;
+- all five deny rules checked are present;
+- `.claude` stays out of git;
+- `jq` is `/usr/bin/jq`.
+
+ZEO-RT's settings on the MacBook are in place.
+
+## 4. zero-employee merges: under R-40, not r10 §5
+
+**The freeze is withdrawn** (R-40 §1).
+
+- **#177 merges first,** on a green tick on its head, so both halves of the CI fix deploy together.
+- **Then any order,** each on green.
+- **#178 may merge on green.** Installing `zeo host apply` as root waits for the elders' read.
+- **R-40 §3's timing SOW** is due before tomorrow's 21:00 pause.

@@ -1,0 +1,18 @@
+
+.PHONY: verify-publish verify-changed-secrets
+# R-40 amendment 1 §1: the gate a publish receipt needs. Every content gate RULING-437 names, then format, build, vet and
+# the race tests of the Go packages the change touches. The full `make verify` is the server's verdict on the PR's head.
+# This list is reviewed like code and never shortened for convenience.
+verify-publish: verify-projects verify-release-fragment check-test-host-safety verify-no-python verify-large-files verify-changed-secrets ## R-40a1: content gates, format, build, vet, and the changed packages' tests
+	@test -z "$$(gofmt -l cmd contracts internal)" || (echo "${RED}Go files require gofmt${RESET}"; gofmt -l cmd contracts internal; exit 1)
+	@go build ./...
+	@go vet ./...
+	@pkgs="$$(git -C "$(REPO_ROOT)" diff --name-only --diff-filter=AMR "$(RELEASE_BASE)"...HEAD -- '*.go' | xargs -n1 dirname 2>/dev/null | sort -u | while read -r d; do ls "$$d"/*.go >/dev/null 2>&1 && echo "./$$d"; done)"; \
+	if [ -n "$$pkgs" ]; then echo "tests of the changed packages:" $$pkgs; go test -count=1 -race $$pkgs; else echo "no Go package changed"; fi
+	@echo "${GREEN}=== make verify-publish GREEN ===${RESET}"
+
+verify-changed-secrets: build-go ## Refuse a change that adds a credential-shaped string to any file it adds or modifies
+	@git -C "$(REPO_ROOT)" diff --name-only --diff-filter=AMR "$(RELEASE_BASE)"...HEAD | while read -r f; do \
+	  [ -f "$$f" ] || continue; \
+	  "$(ZEO)" check secrets --file "$$f" >/dev/null 2>&1 || { echo "${RED}$$f:${RESET}"; "$(ZEO)" check secrets --file "$$f"; exit 1; }; \
+	done

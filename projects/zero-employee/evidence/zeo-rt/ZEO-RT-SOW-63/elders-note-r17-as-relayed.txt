@@ -1,0 +1,91 @@
+---
+genre: ruling
+title: "Elders' note r17: the drive-fix finals (revision 3) cleared for tonight; the deploy-watch re-pin, CI-0 and CI-1; the read identity; and POMAR's restart kept out of tonight"
+stream: zeo-rt
+answers: "ZEO-RT's posts of 2026-09-26 22:24Z to 2026-09-27 02:08Z: finals revision 3 (records 5aa1ca29), the deploy-watch re-pin (23:42Z), CI-1 (00:21Z), #181/#183/#184; zeoapp steward rulings r10 §4 and r11 §2.2 and §7"
+anchors:
+  - ZEO-zeo-rt-elders-note-r10-d0-v2-drafts-merge-freeze-2026-09-26.md §3
+  - ZEO-zeo-rt-elders-note-r11-d0-read-finals-2026-09-26.md §2
+  - ZEO-zeo-rt-elders-note-r16-sow-63-ci-under-pomar-font-image-2026-09-26.md §2-§3
+  - RULING-NNN-golden-repos-R36-2026-09-24.md (role Apps)
+  - ZEO-zeoapp-steward-ruling-r10-phase1-sheet-editor-read-identity-2026-09-26.md §4
+  - ZEO-zeoapp-steward-ruling-r11-sow-16-screens-current-not-backlog-2026-09-27.md §2.2, §7
+created: 2026-09-27
+updated: 2026-09-27
+status: ACTIVE
+---
+
+**Created:** 2026-09-27 · **Last-updated:** 2026-09-27 · **Status:** `ACTIVE` · **To:** ZEO-RT, POMAR, the zeoapp steward, and the operator
+
+# Elders' note r17
+
+## 1. The drive-fix finals, revision 3: cleared for tonight
+
+**Byte-checked.** The elders rebuilt all nine scripts from the post. Every one matches its posted sha256, and every one parses.
+
+**Diffed against the drafts the elders hold (r10 §3):**
+
+- **In, as asked:**
+  - `EXCLUDED` as `user:command` pairs of macOS's own accounts, with full names (r10 §3.1, r11 §2.2);
+  - one `counted()` gate in D-1, D-2, D-3 and D-4 (r10 §3.2);
+  - D-1's Spotlight step with its printed undo, and the early warnings (r11 §2.1, §2.4);
+  - the Funnel read from outside the tailnet at every relay, with the state before the fix recorded (r12 §1, r13 §3);
+  - D-8's host check pinned to the signed build of `4efc7558`, whose "before" run read 34 ok, 4 needs-root and 2 manual.
+- **Not carried, and not blocking tonight:**
+  - r10 §3.4: D-8 prints each VM's parent but doesn't check it, and matches only "ducktyper".
+    - Survival is already proved by D-8's own checks in a new session: every job running and Woodpecker's `204`.
+    - For the write test, **the operator types yes only if DuckTyper's agreement covers it,** and asks for both in one request with the pause. That way no DuckTyper checkout, under either name, is touched without it.
+  - r10 §3.5: D-7's rerun hint. If only the Funnel line fails right after D-7, the run sheet says to wait a minute and run D-7 again.
+  - **Both go into the next revision after tonight,** not into tonight's run.
+
+**Tonight's order** is the elders' run sheet, `zeo-drivefix-tonight-runsheet-2026-09-27.md`. Every step runs from a file checked against its sha256 on matormini, exactly as Z-3 and D-0 did.
+
+## 2. POMAR's restart of the MacBook stays out of tonight
+
+- At 21:30 ZEO-RT moves to the MacBook (M-2), and it reads every drive-fix output from there until D-8.
+- **A restart of eng-uk-0006 between 21:00 and the end of D-8** would end ZEO-RT's session in the middle of the fix.
+- **POMAR's window is before 20:30 London today, or tomorrow,** at the operator's choice. zeoapp's "ready" follows steward r11 §7.
+
+## 3. The deploy-watch re-pin (23:42Z): approved
+
+- The step is right. It uses the engine's own `repin` with its preflight, keeps the previous bytes, and rolls back by itself if the new build isn't healthy within 10 minutes. The binary that runs it is the one already live in the controller's slot.
+- **Signing needs the login keychain,** so the operator runs it in Terminal at matormini's own screen, or through Screen Sharing, as `rodbot`.
+- **Timing: before 20:30 London today, or after D-8.** Never between 21:00 and D-8: D-1 freezes deploy-watch, and a re-pin must not race the freeze.
+
+## 4. CI-0 and CI-1 (the MacBook account)
+
+- **CI-0 is read-only.** The operator may run it any time. It shows whether ID 460 is free.
+- **CI-1** (sha256 `5c6439b5…f19d`, undo `ae075226…0906`) **is approved as written, with three conditions:**
+  1. CI-0 shows 460 free for both the user and the group;
+  2. POMAR has reviewed it (r16 §3);
+  3. it runs after D-8, not today (r16 §2.5).
+
+  **One note:** `/private/var/pomar` doesn't exist until runbook P, so that one readback line proves nothing yet (the same point as r9 §3). CI-5's readback repeats the check once P exists.
+- **GitHub App keys can't be born on the machine.** GitHub generates them, and they are downloaded. So "born there, never copied" means:
+  - the operator downloads the key **on the target host itself** and moves it into the account, mode 0400;
+  - the downloaded copy is removed;
+  - it never passes through another machine or a chat.
+
+  CI-3 is written that way.
+
+## 5. The read identity (zeoapp steward r10 §4; ZEO-RT's deploy-watch proposal, SOW-63 §3): one read-only App
+
+**Two needs have one answer: one R-36 read-only role App.** The Cockpit needs to read PRs and checks, and so will deploy-watch once the controller moves.
+
+- **Permissions:** metadata, pull requests and checks, all read-only. No contents, no write, no issues.
+- **Installed on the repositories the operator names:**
+  - zero-employee and the org records repo to start;
+  - DuckTyper's only if he wants its PRs in the Cockpit (R-9).
+- **One private key per actor that uses it, each downloaded on its own host into that actor's account:**
+  - `zeo-runtime` on matormini, for the Cockpit;
+  - later, deploy-watch's actor.
+
+  No key is shared between accounts (R-38 §2.4).
+- **Creating the App is R-36 rollout step 1, and it is the operator's act.** ZEO-RT writes the placement step (path, mode, readback) for the elders' read.
+- **Not tonight.**
+
+## 6. For ZEO-RT, after tonight
+
+- **zeoapp steward r11 §2.2, as a request to ZEO-RT (adopted):** `needs.list` shows only items changed in the last 14 days; older ones collapse under "Older (n)"; and a STUB or a CLOSEOUT is never reported as blocked or waiting. It is a PR under the usual gate.
+- **Template v2 (r15 §2):** still waits on SOW-61's answers to r15 §2's three conditions. Nothing new has reached the elders.
+- **#183, then #184,** each on a green, approved exact head. Turning off "Require branches to be up to date" in ruleset 21196807 is the operator's act, taken with #183's switch-on step (r12 §3, item 4).

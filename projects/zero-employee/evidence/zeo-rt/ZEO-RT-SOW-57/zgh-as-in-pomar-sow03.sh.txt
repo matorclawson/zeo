@@ -1,0 +1,58 @@
+#!/bin/sh
+# zgh: the POMAR stream's only way to call gh (elders' ruling r9 §1.2.3).
+#
+# It takes the repository from -R/--repo, or for `gh api` from a
+# repos/<owner>/<repo> path, refuses a call with neither or with a
+# repository outside the allowlist, picks GH_CONFIG_DIR from the owner, and
+# runs gh. It refuses `gh auth` in any form: logging in is Rod's act. The
+# PreToolUse hook refuses bare gh, so this is held in code, not in memory.
+set -eu
+ALLOW="$HOME/zeo/setup/pomar-repo-allowlist.txt"
+DIRS="$HOME/zeo/setup/pomar-gh-dirs.conf"
+GH=/opt/homebrew/bin/gh
+LOG="$HOME/zeo/tmp/pomar/zgh.log"
+
+refuse() {
+	printf '%s refused (%s): zgh %s\n' "$(date -u +%FT%TZ)" "$1" "$ARGS" >>"$LOG"
+	echo "zgh: refused: $1" >&2
+	exit 2
+}
+ARGS=$(printf '%s ' "$@" | head -c 300)
+
+[ "${1:-}" = auth ] && refuse "gh auth is Rod's act"
+
+repo=""
+prev=""
+for a in "$@"; do
+	case "$prev" in -R | --repo) repo="$a" ;; esac
+	case "$a" in --repo=*) repo="${a#--repo=}" ;; esac
+	prev="$a"
+done
+if [ -z "$repo" ] && [ "${1:-}" = api ]; then
+	for a in "$@"; do
+		p="${a#/}"
+		case "$p" in
+		repos/*/*)
+			r="${p#repos/}"
+			o="${r%%/*}"
+			n="${r#*/}"
+			n="${n%%/*}"
+			n="${n%%\?*}"
+			repo="$o/$n"
+			break
+			;;
+		esac
+	done
+fi
+[ -n "$repo" ] || refuse "no -R owner/repo and no repos/<owner>/<repo> path"
+grep -qxF "$repo" "$ALLOW" || refuse "$repo is outside the allowlist"
+
+owner="${repo%%/*}"
+dir=$(awk -v o="$owner" '$1 == o { print $2 }' "$DIRS")
+[ -n "$dir" ] || refuse "no seat directory for $owner"
+case "$dir" in "~/"*) dir="$HOME/${dir#"~/"}" ;; esac
+[ -d "$dir" ] || refuse "seat directory for $owner does not exist"
+
+GH_CONFIG_DIR="$dir"
+export GH_CONFIG_DIR
+exec "$GH" "$@"

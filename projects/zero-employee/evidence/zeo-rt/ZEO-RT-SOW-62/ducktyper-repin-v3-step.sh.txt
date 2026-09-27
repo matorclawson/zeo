@@ -1,0 +1,32 @@
+#!/bin/bash
+# ZEO-RT, SOW-62: re-pin DuckTyper's trusted plan to the derived font image (v3), as approved in r16 §4 and r18 §2.
+# Image sha256:5670320a16ddb6451e7ee3ab7f23be7b150220fd4f436701e5c465ae9fbb480c; pipeline file sha256 bac89da7...4e434 (ducktyper#234 @088be375).
+# No launchd label changes (r18 §4): only the policy ID inside the plist's arguments and two config files. Old files are archived, never deleted.
+# Run as rodbot on matormini, before 19:30Z (20:30 London). The freeze is lifted after #234 merges green, and in any case by 19:30Z.
+set -euo pipefail
+Z=/Users/rodbot/.local/share/zeo/bin/slots/org.zeroemployee.zeo.ci.server.ducktyper.20260919/zeo-darwin-arm64
+R=/Volumes/ZeoWork/runtime/ducktyper-ci-migration-20260919/server-runtime
+V=/Volumes/ZeoWork/tmp/zeo-rt/dt-v3-final
+OLD=ducktyper-production-20260919-v2; NEW=ducktyper-production-20260926-v3
+L=org.zeroemployee.zeo.ci.server.ducktyper.20260919
+PL=/Users/rodbot/Library/LaunchAgents/$L.plist
+DJ=/Users/rodbot/.local/share/zeo/self-deploy-20260923/deploy.json
+SJ=/Users/rodbot/.local/share/zeo/supervisor-20260923/supervisor.json
+ST=/Users/rodbot/.local/share/zeo/self-deploy-20260923/state
+A=/Users/rodbot/.local/share/zeo/ducktyper-repin-v3-archive/$(date -u +%Y%m%dT%H%M%SZ)
+test "$(shasum -a 256 $V/template-v3.json | cut -c1-64)" = c845f5fd2bc43414a43a952877dc443af30d270036704b867a05b8b1df125fb0
+test "$(shasum -a 256 $V/policy-v3.json | cut -c1-64)" = 7dfbf9a0c12ad14e31ce68fdf2a1805fdef42a45b3b860961a7880e902b344b3
+test "$(plutil -extract Label raw $PL)" = $L
+test ! -e $ST/FREEZE; echo "ducktyper re-pin v3 $(date -u +%FT%TZ)" > $ST/FREEZE                # 1 freeze self-deploy
+"$Z" ci local install --runtime-root $R --file $V/template-v3.json                               # 2 install template, then policy
+"$Z" ci server install --runtime-root $R --file $V/policy-v3.json
+mkdir -p $A && cp -p $PL $DJ $SJ $A/                                                              # 3 archive, then switch the policy name
+/usr/bin/sed -i '' "s/$OLD/$NEW/g" $PL $DJ $SJ
+grep -c $NEW $PL $DJ $SJ
+test "$(plutil -extract Label raw $PL)" = $L                                                      #   the label is unchanged
+launchctl bootout gui/$(id -u)/$L || true                                                         # 4 restart server.ducktyper
+launchctl bootstrap gui/$(id -u) $PL
+for i in $(seq 1 20); do test -s $R/server-ci/heartbeat/$NEW.json && break; sleep 15; done
+cat $R/server-ci/heartbeat/$NEW.json; echo
+echo "STEP v3 INSTALLED; the freeze stays until #234 merges green (by 19:30Z at the latest): mv $ST/FREEZE $ST/freeze-archive/"
+# UNDO: freeze on; cp -p $A/* back to their three places; bootout+bootstrap $L; lift the freeze. v2 stays installed.
