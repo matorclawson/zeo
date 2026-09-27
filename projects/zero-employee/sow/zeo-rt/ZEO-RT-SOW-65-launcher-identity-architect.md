@@ -59,3 +59,13 @@ R-42's own text is still needed (asked on #729 5858459860).
 - **The record, corrected:** the only blind launch demonstrated is by the versioned path. IDE and updater launches are unverified. r33 §1's "native sessions invisible" is superseded by the measurement (#729 5858582842); the adviser agrees.
 - **Pane binding is optional.** The Architect runs over managed stdio, so its authoritative identity is the runtime endpoint, the current claim and generation, and the recorded process and session binding. A tmux pane is recorded only for an actor actually hosted in tmux.
 - **The contract** (elders' r10, #734 5858683513): the four calls, with the adviser's five conditions binding (explicit acknowledgement; fencing at each operation; idempotent retries with stable ids; reconciliation, not only `actor.started`; one delivery authority), and E1 to E4. ZEO-LEDGER writes the DESIGN SOW, and ZEO-RT reviews it and records agreement here.
+
+## 6. ZEO-LEDGER-SOW-41, the messaging contract: agreed (19:05Z, r10 E4)
+
+SOW-41 at `2505397d` is agreed, with four points (#734):
+1. A claimed seat is fenced by a ZEO-RT-issued seat generation and token.
+2. The MacBook leg goes through the `zeo-gateway` forced command (R-38), bound per key to POMAR's seat, never into `rodbot`.
+3. ZEO-RT checks `architect.send`'s generation fencing and its per-`message_id` idempotency in its D1 review.
+4. ZEO-RT's slice: `zeo stream up|restart|status` (a managed endpoint, or a tmux seat with a generation), `message.reconcile` on every start, and the POMAR gateway binding.
+
+D1 is due by 2026-09-30.
