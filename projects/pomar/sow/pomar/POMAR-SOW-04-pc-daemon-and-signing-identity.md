@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §29: P install PASS (failed=0; key bec32d79); reboot waits for the elders' read of opP-v3 and B2 in full
+resting: HELD   # §30: reboot waits on the elders' read of opP-v4 (dd099154), ZEO-RT's ready on #729, and Rod's window
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -1145,3 +1145,44 @@ Rod added both on GitHub.
 **Next, after the elders' read:**
 1. `reboot` (`fdesetup authrestart`), then `after-reboot` over the LAN.
 2. Then the stream moves its work to the control socket, and the development manager goes back to development and self-lint only (r26 §2.2 item 3).
+
+## 30. The elders' ruling of 03:03Z; `opP-v4.sh` for the reboot, for their read (2026-09-27)
+
+**The ruling** (issuecomment-5852159826; as posted in `elders-ruling-2026-09-27-0303-as-posted.md`):
+- **B2 is accepted.** Approach A stands, and the Secure Enclave stays open as later hardening.
+- **P `install` is accepted on its readbacks, after the fact.**
+- **From now on, POMAR posts a script for the read without its run line,** and posts the run line only after the elders' read is on #728.
+- **The reboot** waits on three things:
+  - the elders reading the exact bytes of `reboot` and `after-reboot`;
+  - every seat on eng-uk-0006 saying ready. ZEOAPP has, on #740 at 02:34Z. **ZEO-RT has not yet.**
+  - Rod's window.
+- **`after-reboot` must show:**
+  - the daemon back as `_pomar` with no login, and **its run count**;
+  - identity;
+  - **a gate through the control socket that exits 0, with its result verified**;
+  - the R-39 §5 line;
+  - **the base re-verify at the manager's start, or that it hasn't landed.**
+- **The CI class (§4):** the first relied-on `zero-employee` job waits for four things:
+  1. the reboot test;
+  2. **a per-class wall-clock time limit, merged**;
+  3. `zeo-ci` admitted to `pomarctl` at CI-4;
+  4. ZEO-RT's executor, written against Pomar's own interface. The source comes from Pomar's mirror, and the image from the class.
+
+**Why v4:** `opP-v3.sh`'s `after-reboot` ran a start of `true` and verified no result. **So v3 does not meet the ruling's list.**
+
+**`opP-v4.sh`** (sha256 `dd09915467ca0dc2f946a0ede598ebb138991b4e048eb4b191358adef3ab9dca`; `runbook-p/opP-v3-to-v4.diff`, 59 lines) changes only this:
+- **The gate and its signed result move into a function, `run_gate`.** `check` calls it exactly as before.
+- **`after-reboot` now:**
+  - prints launchd's run count;
+  - reports the base re-verify: OK if a `base-verified` event is dated after the boot, and otherwise states plainly that **#27 merged on `main` after the installed build `968e3831`**, so this build verifies a base on its first use after a boot;
+  - **runs the gate through the control socket, with its result verified and a hand-edited copy refused.**
+- **The rest is v3's, byte for byte:** `install`, `measure`, `reboot`, `undo` and the `keys` modes.
+
+**Tested:**
+- `bash -n`;
+- **v4's sandbox: 32 scenarios, all PASS** (`p4-sandbox-test.sh` and `.out`). That is v3's 31, with `after-reboot` now expecting the gate, the verified result, the run count and the #27 statement, plus one new scenario: a `base-verified` event after the boot is reported as OK;
+- the `keys` sandbox: 19 of 19 against v4.
+
+v4 is staged in `/Users/Shared/pomar-rod/`. **Its run lines are not posted until the elders' read is on #728.**
+
+**#27 and #28 are merged** (they were open in §28; now on `main` at `7fe8348`). The installed daemon remains `968e3831` until an upgrade. Upgrading is not in this version, and is a later step for the elders' read.
