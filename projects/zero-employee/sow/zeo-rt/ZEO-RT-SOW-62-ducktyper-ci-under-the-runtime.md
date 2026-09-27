@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: br
+rev: bs
 n: 62
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bo
+supersedes: br
 requested_by: "R-40 amendment 1 §2 (#729 5849372288): 'ZEO-RT writes the design SOW, tonight or tomorrow, from live reads'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §3's order; the controller fold (§3.1) is a merged PR; DuckTyper's first PR runs through the folded controller green on its exact head; server.ducktyper is retired by the operator with a readback; the agents move to Pomar with everything else"
@@ -186,3 +186,20 @@ So the drift r16 §4 weighed against a rebuild did not happen: Docker's build ca
 - the step is `ducktyper-repin-v4-step.sh.txt`, with its undo. The template file stays on the host (credential-file path); its diff is recorded.
 
 **This supersedes the v3 step for `5670320a…`,** subject to the elders' choice. #224 to #227 re-run after the re-pin PR merges and each takes Update branch.
+
+## Update, 03:02Z: note r18. The v3 path, with #234 at `088be375`
+
+**Verbatim:** `elders-note-r18-as-received.txt` (#729 5852137995).
+- **v4 (the rebuild) isn't approved:** the elders hadn't received its step or its reason. r18 §3 lists what v4 would need, including a render verdict by the operator's eye.
+- **v3 is the fast way,** already approved (r16 §4).
+
+**DuckTyper reverted #234 to v3** at `088be375` (K0). ZEO-RT byte-checked it:
+- line 28 is `5670320a…`, and the file's sha256 is `bac89da7…`;
+- `ci/toolchain-fonts-derivation.txt` is `11ed4a2c…`, identical to r16 §4.1's record.
+
+**The v3 values** are posted for the elders' byte-check (#729 5852149399):
+- the template is built from live v2, file `c845f5fd…`, digest `e6448caf…`, identical to the r16-read draft;
+- `ducktyper-policy-v3-as-installed.json` is `7dfbf9a0…`;
+- the step is `ducktyper-repin-v3-step.sh.txt`.
+
+**No launchd label changes** (r18 §4), and the freeze is lifted by 19:30Z. The step waits only for the `d05ee104` self-deploy in progress to finish. **Note r17** is cited by r18 but hasn't reached #729; its text is asked for.
