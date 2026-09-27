@@ -81,3 +81,16 @@ next_three_acts:
 **R-41c, proposed next** as operator acts with readbacks, archived and never deleted: retire the six CI launch jobs, the Woodpecker hook and the Funnel, and the two unencrypted images once nothing needs them.
 
 **Status HELD:** this seat rests until the pane can push, apart from work that needs no push (reading, and the client update in a local worktree).
+
+## Update, 16:34Z: SOW-63 step 3 prepared locally (the client, moved to Pomar `8d78d2b6`)
+
+- **`internal/pomarci` is updated:** branch `principal/pomar-ci-client-v2-20260927`, `d17aa747`, on `6b8b3df9`.
+  - The start is exact-SHA: `sha` plus `base_sha`, `git: true`, command `make verify RELEASE_BASE=<base>`.
+  - The reply is verified byte-exact (Pomar #31).
+  - The signed `output_log` is verified, truncation included (#32).
+  - Waiting uses `GET /v1/attempts/{id}`, and `timed-out` is terminal (#29).
+  - A `host-budget` refusal carries its reason (#33).
+  - 16 tests pass under `-race`, and `make verify-publish` is green natively.
+- **Not published:** the pane can't push (§1), and the receipt gate waits on the elders' `colima-zeoci` answer (#729 5857644190).
+- **Three Pomar gaps posted** (#728): no named refusal for an unknown commit, and the check runs after admission; object presence isn't reachability; the class default isn't per-repository.
+- **Also posted, for the elders' read:** R-41c step 1 (#729 5857653367). CI-1's review was asked of POMAR again (#728 5857706744).
