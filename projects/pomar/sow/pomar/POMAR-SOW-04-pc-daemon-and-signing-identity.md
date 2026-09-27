@@ -1437,3 +1437,22 @@ After those, `zeo-ci`'s CI-4 grant goes by runbook.
 - the whole run takes about 25–35 minutes: the build, `check`'s gate, and two rounds of 3 gates at about 3.5 minutes each.
 
 **A correction to §34:** at 4 × 6 GiB and concurrency 3, the class takes all 12 vCPUs of the proposed budget and 18 of its 24 GiB. So **0 vCPUs and 6 GiB are left**, not "1 vCPU and 5.1 GiB". DuckTyper's class still needs `ci-zero-employee` to shrink, or the budget to grow, once DuckTyper is measured.
+
+## 36. DuckTyper's class: DESIGN-03, the memo §4 asked for (2026-09-27)
+
+**Filed:** `projects/pomar/design/pomar-ducktyper-class-DESIGN-03-chromium-ffmpeg-job-class.md`. It is due by 2026-09-28 (§34). It passes lint in a guest. No code follows until the elders' read.
+
+**What the reading found:**
+- **The pinned image `5670320a` is a local Docker image ID from matormini's colima, not a registry digest.** No registry holds it, so Pomar, which today only pulls `ref@digest`, cannot take it as it is.
+- **Its arm64 build** is strongly inferred (it was built in an aarch64 VM) but has not been read from the image.
+
+**The memo's proposals:**
+1. **The image:** ZEO-RT exports `5670320a` as an OCI layout. A reviewed `pomar image load` checks every blob by hash and requires a `linux/arm64` config. The pin becomes the layout's manifest digest, with the `5670320a → M` link recorded. This is approach A. B, a private registry with a credential, and C, a public registry or a rebuild, are set out; C is rejected.
+2. **npm:** a Go proxy on the host serves only tarballs whose `sha512` integrity is in `package-lock.json`, read from the mirror at the exact SHA. It reaches the guest through the shim over vsock, as the Go proxy does. `sha1`-only, git, `file:` and foreign-host entries refuse the lock. Playwright's browser download is off, and the browser comes from the image.
+3. **Fonts:** they are already in the image, checked against `fonts.manifest` at the image's build. The base re-checks them. A read-only `/pomar/assets/` for other vault assets is a later option; `-input` is not the path.
+4. **The budget:** the class is measured first, because no render memory is on record. Shape (a) is recommended: zero-employee at 4 × 6 × 2, DuckTyper at 4 vCPUs × up to 12 GiB × 1, within 12/24.
+
+**Open questions for the elders:**
+- whether the daemon's mirror of DuckTyper is within R-9;
+- how the layout reaches the MacBook;
+- budget shape (a) or (b).
