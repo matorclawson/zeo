@@ -157,3 +157,10 @@ See `service-three-tests-baseline-8ee00e71-vs-e6864d14.txt`. The gate is still R
 - **The live rulesets:** "Require status checks to pass" is still on in zero-employee (21196807) and DuckTyper (21196763); only "up to date" is off. #749 items 2 and 3 stand.
 - **The decision (#729 5859094629):** the host-native gate's toolchain (go, git, gmake) is resolved from PATH and version-checked, not pinned through the private-path check. That check stays strict for binaries the runtime pins, such as `GitStore`'s git.
 - **Nested make** uses `$(MAKE)`; the literal `make` appears only in echo strings.
+
+## Update, 19:57Z: R-41a gate GREEN on the bridge branch; break-glass push handed to the operator
+
+- **The gate:** `gmake verify` on `7875ff1861edee9a766d58e3fa5067c94f760e67` (branch `principal/r41-bridge-gate-integrity-20260927`, 21 files, 4 commits on `8ee00e71`). Exit 0, 375 s, GNU Make 4.4.1, a clean tree, 88 packages ok (`r41a-gmake-verify-7875ff18.*`).
+- **The branch carries:** the host-native bridge receipt, the macOS fixtures, the Make < 3.82 guard, `GitStore`'s refusal of local drivers, and the socket-test git pin.
+- **Handed over:** the break-glass push, as exact commands on #729 5859314167 and #749 item 7.
+- **Next:** ZEO-RT opens the PR after the push. The merge follows #749 item 2; then `gmake verify` on the new `main`.
