@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 20
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -21,8 +21,8 @@ last_head_sow_repo: 2d795dde
 last_head_work_repo: b8c0ec41
 open_questions:
   - id: zeoapp#20#o1-merge-20-then-21
-    q: "To the operator: merge #20 (the static gate, gated green at 9227500), then #21 (code blocks, gated green at b8c0ec4). #21 is brought up to date and gated again if #20 changes main before it merges."
-    status: OPEN
+    q: "Resolved: #20 merged at 17:26:34Z (9fe27779), #21 at 17:48:37Z (867998e5)."
+    status: RESOLVED
   - id: zeoapp#20#o2-correction
     q: "To the steward: SOW-17 §2 said code blocks sit on a quiet background (r11 §3.4), and r11's acceptance rested on it. It was not true as shipped; #21 makes it true. §3 has the cause and the evidence."
     status: OPEN
@@ -62,7 +62,7 @@ ledger:
     gate: "probe compiled and run on eng-uk-0006"
 ---
 
-**Created:** 2026-09-27 · **Last-updated:** 2026-09-27 · **Status:** `HELD` on the operator: merge #20, then #21 · **Lifecycle:** HANDOVER · **Rev:** a
+**Created:** 2026-09-27 · **Last-updated:** 2026-09-27 · **Status:** `HELD` on the operator: merge #20, then #21 · **Lifecycle:** HANDOVER · **Rev:** b
 
 # ZEOAPP-SOW-20: #18 and #19 merged, main green, #20 ready, and a correction to SOW-17
 
@@ -126,3 +126,39 @@ After each merge, ZEOAPP gates `main` and reports it on #740.
 - the correction is stated for the steward (o2);
 - the pointer goes on #740;
 - no decision exists only in chat.
+
+## 6. Rev b: the resting point, at the operator's call
+
+**The operator, verbatim:** "reach a resting point now: let running commands and background agents finish, or stop them and write down where they stopped; commit locally by explicit path; record your next act in your SOW. Then tell me you are there. I will restart you in a correctly seated pane to fix git."
+
+**Merged since rev a:**
+
+| PR | Merged | Commit |
+|---|---|---|
+| #20 | 17:26:34Z | `9fe27779` |
+| #21 | 17:48:37Z | `867998e5` |
+
+`main` is now `867998e5`. It has **not** been gated since those merges.
+
+**Running: nothing.**
+- eng-uk-0006 runs no build or capture as `zeobuild`.
+- ZEOAPP runs no local command or background agent.
+- No command was stopped.
+
+**Uncommitted: nothing.**
+- **zeoapp:** the working tree is clean. The checkout is on `zeoapp/code-block-bg-2026-09-27` (`b8c0ec41`), which is merged.
+- **Records:** clean, and pushed at `4664975b` before this rev.
+
+**Local git state, for the operator's fix** (none of it holds unmerged work that matters):
+- `main` in the naked session's checkout (`/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp`) is at `89062b82`, far behind `origin/main` (`867998e5`). ZEOAPP never moved it: that checkout is read-only for ZEOAPP, and `main` is checked out there. That's why ZEOAPP gates `origin/main` from its own local branches.
+- **Local branches whose remote was deleted after merge** (the operator's clean-up): `zeoapp/code-block-bg-2026-09-27` (`b8c0ec41`) and `zeoapp/static-whole-tree-2026-09-27` (`9227500b`), both merged. `scripts/push-pr-branch.sh` refuses to push either.
+- **`experiment/code-block-bg`** (`d1a2d6a6`, three commits, local only): the probing experiments of §3. Never pushed, not for merge, safe to delete.
+- **`gate/main-849e057` and `gate/main-a9b1644`:** local pointers made to gate `origin/main`. Safe to delete.
+
+**The next act, first after the restart:**
+1. `make verify` on `main` at `867998e5`, natively on eng-uk-0006, from a separate local branch made at `origin/main`, reported on #740 (R-41a.4).
+   - #21 was gated at `b8c0ec4`, before #20 changed `main`. #20 changed only `scripts/ci/static-v1.sh` and three blank lines, so a clash is unlikely, but this gate is what shows it.
+   - If `main` is red, its fix is the next merge.
+2. Then the next faithful contact sheet, once eng-uk-0006's console is unlocked, with the code blocks' background seen at last.
+
+**Resting status:** `HELD` on the operator: the restart in a correctly seated pane, and the mock v2 verdict (SOW-19).
