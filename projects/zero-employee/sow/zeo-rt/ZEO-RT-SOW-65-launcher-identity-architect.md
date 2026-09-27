@@ -262,3 +262,35 @@ Each is a PR under the bridge.
   - `00aa5981`: RED, **only** from the `internal/organization` self-SIGKILL race (#749 item 8), which hit twice in one run. Everything else passed.
   - Evidence: `ZEO-RT-SOW-65/restart-gate*`.
 - **Next:** item 8 decides whether the stack can go green. The stack publishes after the bridge merge.
+
+## 15. Slice 5: POMAR's session store and the gateway allowlist; three test races fixed; the whole stack GREEN (22:50Z; local)
+
+**The branch:** `principal/message-session-20260927`. It is stacked on the restart slice and holds every slice so far.
+
+- **`9e6613b8`, the new package `internal/messagesession`** (SOW-41 §12, as agreed in §8 and §9):
+  - **Start:** `Start(seat, request_id)` is idempotent. A live generation is never replaced (`message.session_live`), and a spent request id is refused (`message.session_request_spent`).
+  - **Endings:** `End` with the session's token; `Revoke` by the Operator, local only; the lease lapsing, 10 minutes after the last verified verb.
+  - **The check at each operation:** `Verify` refuses a stale generation with `actor.generation_stale` and a wrong token with `message.session_token_invalid`, and renews the lease on success.
+  - **Tokens:** an HMAC under a runtime key (0600). No token is stored.
+  - **`ParseGatewayCommand`:** exactly the five verbs, followed only by flag words, with no shell involved.
+  - **Not wired yet:** the `zeo message session` CLI, the socket methods, and the forced command. They wait on the gateway host step and on ZEO-LEDGER's D1.
+- **`cecc80e8`:** macOS's `/bin/sh` re-executes `/bin/bash`. In 200 of 200 probes, the executable changed within 20 ms. `TestOwnedEvidenceExecCannotAcquireSecondJob` bound the engine's identity inside that window, so it failed at random. Under 12-way load: the bridge head failed 1 in 1,200 runs, this stack 11 in 1,200, and the fix 0 in 1,200. The fixture now starts the shell that `/bin/sh` selects.
+- **`8db396c7`:** `TestStartupCancellationAndLateReturnCannotOverwriteLaterRun/budget` hung for 9 minutes in a gate. Its 10 ms budget can lapse before the provider start is entered. Under load, it hung in 12 of 12 processes on the bridge head too. The budget is now 250 ms, and the test fails instead of hanging. After the fix: 0 failures in 240 runs.
+- **`98f43fd7`:** `check-test-host-safety` flagged 3 criticals in ZEO-RT's new tests: signals sent by process or group number. Those tests now end their processes through handles and files they own, and the check reports 0 criticals.
+- **The gates:**
+  - `9e6613b8`: RED. That run overlapped ZEO-RT's own `-race` runs.
+  - `8db396c7`: RED, from host safety only; every Go package passed.
+  - **`98f43fd7`: GREEN.** Exit 0, 371 s, 89 packages ok, clean tree.
+  - The `internal/organization` race (#749 item 8) didn't fire in the green run, and it still exists.
+  - Evidence: `ZEO-RT-SOW-65/stack-gate*`.
+- **Note for the bridge:** its head `7875ff18` carries the two races fixed here, plus item 8's. Its own green run didn't hit them, but `main`'s gate after the merge can. `cecc80e8` and `8db396c7` are test-only and publish with this stack.
+
+## 16. Pomar #37 followed (22:50Z; local)
+
+POMAR wrote the gaps as Pomar PR #37 (`3236b99`). ZEO-RT's side:
+- **The client, `88e8266b`** (on `d17aa747`):
+  - `commit-unknown` is final (`Transient()` is false); the other refusals may clear;
+  - `reach` is bound to the result's head and base when present. A Pomar without #37 still verifies.
+- **The executor, `1b602e3f`** (on `a46678ce`, which merges the client): a `commit-unknown` refusal blocks the candidate with its reason and an action-required check.
+
+Both publish after the bridge merge. The executor is based on `main`, so its full gate waits for the new `main`. Its client and delivery tests pass under `-race`. Told POMAR on #728 (5860389258).
