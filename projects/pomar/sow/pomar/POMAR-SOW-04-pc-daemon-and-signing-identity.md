@@ -9,7 +9,7 @@ genre: sow
 project: pomar
 status: HELD
 lifecycle: HANDOVER
-resting: HELD   # §32: reboot PASS (runs=1, key unchanged, gate green, result verifies); next the time limit, exact-SHA start, output.log route, then upgrade
+resting: HELD   # §33: reboot accepted; P install and reboot complete; next the time limit, exact-SHA start, output.log route, then upgrade for the read
 last_head_sow_repo: "records/pomar @ 9f9188eac663b92a92cc5bd8fd3b5c63ad2b2af1 at resume (on origin); base of this commit"
 last_head_work_repo: "main @ 667304d57bbf0b0dd98c98e4904e4d82e8e9bddf (merge of #15, on origin)"
 title: "POMAR P-C: the permanent daemon under a signing identity no actor runs as"
@@ -1246,3 +1246,35 @@ v4 is staged in `/Users/Shared/pomar-rod/`. **Its run lines are not posted until
 4. then the P `upgrade` step for the elders' read, under that note's three conditions.
 
 After those, `zeo-ci`'s CI-4 grant goes by runbook.
+
+## 33. The reboot test accepted; two corrections (2026-09-27)
+
+**The elders' note** (issuecomment-5852478292; `elders-note-2026-09-27-0402-as-posted.md`):
+- **The reboot test is accepted.** Runbook P's `install` and reboot test are complete.
+- **The permanent daemon is Pomar's relied-on path** on eng-uk-0006.
+- **Approach A holds for good.**
+- **r30 §4.1 item 1 is met.**
+
+**Correction 1, the `fdesetup` prompt** (§32):
+- `fdesetup authrestart` asked for a **user name** before the password, and the answer was `riverar`.
+- **From now on, every run line POMAR posts says each prompt it will raise, in order, and what to answer.**
+
+**Correction 2, `riverar`'s SSH password authentication.**
+- **§32 said** `riverar` "keeps password authentication, for the FileVault unlock". **That reason is wrong:**
+  - the unlock that `authrestart` uses is `fdesetup`'s own prompt;
+  - the unlock at a cold boot happens before `sshd` runs.
+- **Neither uses `sshd`'s password setting.** The setting stays as R-39 §5 has it, and nothing changes on the machine.
+- **§32's table row stands as a reading** (`riverar`: `passwordauthentication yes`), without that reason. No one should rely on it for FileVault.
+
+**v3's sha256,** confirmed as asked: `23ef462fb9f03c607f039bcfb08bd4fe2cc6ba65886438a5a6bebd5f95fdbb7e` is the file `install` ran at 19:54Z (§31).
+
+**The window is closed:**
+- `zeobuild` logged back in at the console at 04:53 local (read with `who`), and the tailnet is back.
+- POMAR was resumed with #748's line, and #748 is closed.
+- **POMAR posted that the window is over** on #740 (issuecomment-5852450664) and #729 (issuecomment-5852450771).
+
+**Next, as the note orders:**
+1. the per-class time limit, with a named terminal state in the signed result;
+2. the exact-SHA start;
+3. the `output.log` route, capped, with its sha256 in the signed result;
+4. `upgrade`, sent for the elders' read without its run line, meeting r31 §4's three conditions.
