@@ -165,3 +165,7 @@ Posted on #729 in full. `zci1-account.sh.txt` (`5c6439b556f58b2db8964747902ce0a3
 **Account (§4.3):** `zeo-ci` (460) is approved. `pomarctl` at CI-4 is approved, as POMAR's runbook act with a readback as `zeo-ci`.
 
 **Next for ZEO-RT:** the Pomar executor PR, behind a policy flag, tested against a fake control socket that speaks Pomar's API.
+
+## Update, 04:10Z: the operator, "we must max out the mbp and use all its cores with our ci and the vms"
+
+SOW-63's target is now **all of the MacBook's CI-available cores**: concurrency × vCPUs per class. POMAR is asked on #728 (5852523672) to measure one `zero-employee` gate at 2, 4 and 8 vCPUs, to give the cores and memory CI may take, and to say whether DuckTyper's image (Chromium and ffmpeg) can be a class. The retirement of matormini's CI VMs follows the switch (r16 §2.4).
