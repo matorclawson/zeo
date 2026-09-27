@@ -1456,3 +1456,54 @@ After those, `zeo-ci`'s CI-4 grant goes by runbook.
 - whether the daemon's mirror of DuckTyper is within R-9;
 - how the layout reaches the MacBook;
 - budget shape (a) or (b).
+
+## 37. The elders' ruling of 15:54Z; `opP-v6.sh` for their read (2026-09-27)
+
+**The ruling** (#728 5857419401; `elders-ruling-2026-09-27-1554-as-posted.md`):
+- **The sizing is accepted.** The CI budget is 12 vCPUs and 24 GiB for `ci-zero-employee`.
+- **`opP-v5.sh` was read from its exact bytes and was not cleared.** `rollback` could not run when the daemon was already down, which is the case it exists for.
+- **DESIGN-03's approach A is accepted,** with a credential scan of the image.
+- **The DuckTyper mirror waits** for R-40 amendment 1 §2.4, and its deploy key is the operator's act.
+- **The layout travels by a copy Rod runs,** and is trusted only by its digest.
+- **The budget shape is decided after the measurement.**
+- **POMAR answers ZEO-LEDGER "B".**
+
+**The fault (§2.1), stated plainly:** v5's `stop_daemon` failed when `launchctl bootout` failed, and `bootout` fails for a job that isn't loaded. So if `upgrade` stopped at `start_daemon`, `rollback` stopped at its first step and restored nothing. **The v5 sandbox missed it,** because its `launchctl` stub let `bootout` succeed whether or not a job was loaded. The stub modelled launchd too kindly: the same lesson as the `-C` stub in §26.
+
+**`opP-v6.sh`:**
+- sha256 `13c5e9dae91292cfc6aa6cb3ab9b0d2a15e19cb3ae8cf10ea0a53cd1aec01a06`, 589 lines;
+- `runbook-p/opP-v5-to-v6.diff`, 48 lines;
+- staged in `/Users/Shared/pomar-rod/`.
+
+It changes only this:
+1. **`stop_daemon`** asks `launchctl print` first. **If the job isn't loaded, it is already stopped.** Either way, it then waits until the old pid, and any `pomar manager` from the install path (`pgrep`), is gone, and fails by name if one is left.
+2. **`timed-out` is a terminal state** in `wait_end` and `run_gate` (§2.2 item 1). `state_of` prints the state as the manager gives it, so it needed no change.
+3. **The live-attempt check is inverted:** an attempt is live unless its state is `exited`, `stopped`, `failed`, `lost` or `timed-out`.
+4. **A failed start now names the way back:**
+   - in `upgrade`: "the new build did not start: … run rollback";
+   - in `rollback`: the manager's log, and "tell the elders".
+
+Everything else is v5's, byte for byte.
+
+**The start without a class (§2.2 item 2), from the code at `8d78d2b6`:**
+- `internal/manager/manager.go:397–400`: `jobClass("")` returns `m.cfg.Classes[0]`.
+- `cmd/pomar/main.go:429` configures exactly one class, named by `-class-name`.
+- `pomar attempt start` sends `Class: *className`, which is empty unless `-class` is given (`main.go:541`).
+- **So a start with no class is admitted to `ci-zero-employee`.** v6 does not name it.
+
+**Tested:**
+- `bash -n`.
+- **v6's sandbox: 56 of 56 PASS** (`p6-sandbox-test.sh` and `.out`). Its `launchctl` stub now behaves as launchd does: `bootout` of a job that isn't loaded fails with 3, and a loaded job may have no process. It adds these cases:
+  - **the new build refused by launchd:** the upgrade stops, the daemon is down and not loaded, and the output says "run rollback". `check` fails while it is down. **`rollback` says "already stopped", restores the old pin and binaries, keeps the key, and passes `check` in full.** `check` passes after it;
+  - **the new build loads, but its manager never opens the socket:** the upgrade stops, and launchd still has the job. `rollback` boots it out, restores the old build, and its readbacks pass;
+  - **a `timed-out` gate** fails `check` at once, by its name;
+  - **an attempt in a state not named anywhere** (`queued`) counts as live and refuses the upgrade. A `timed-out` attempt does not.
+- **The same sandbox against v5 fails 8 of 56** (`p6-sandbox-vs-v5.out`). **Its rollback with the daemon down stops at "bootout failed",** which is the fault in §2.1. v5 also fails on an unknown state, on a timed-out attempt counted as live, and on the crash case. Its timed-out gate was still waiting after 6 minutes, so that one case was skipped in the v5 run (`SKIP_TIMEOUT`).
+- **The `keys` sandbox:** 19 of 19 against v6.
+
+**The window, announced on #740:**
+- **The build and `check` put light load on the Mac.** Then the measurement takes all 12 CI vCPUs for about 15 minutes.
+- **The daemon is down only for the swap,** and no relied-on job uses it yet.
+- **POMAR proposes a run before 20:30 London, or after D-8 is finished,** so it stays clear of tonight's move and drive fix.
+
+**The run line comes in the elders' clearing note** (§2.3).
