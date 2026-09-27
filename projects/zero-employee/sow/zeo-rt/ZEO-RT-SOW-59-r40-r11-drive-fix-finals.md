@@ -1,6 +1,6 @@
 ---
 sow: zeo-rt
-rev: bg
+rev: bq
 n: 59
 schema_rev: 17
 genre: sow
@@ -116,3 +116,11 @@ ledger:
 **r12 §3, item 1 ("the server gate is the verdict") meets RULING-437.**
 - A plain `git push` of this branch was refused by the pre-push hook: "RULING-437: commit locally, then submit that exact SHA to the isolated worker … issue a signed receipt … zeo publish".
 - Item 1 can't take effect while RULING-437 requires the local receipt to publish. ZEO-RT keeps the local gate, and **asks the elders to amend RULING-437** alongside r12 §3. ZEO-RT has not worked around the hook.
+
+## Update, 01:35Z 2026-09-27: finals revision 3, with D-8's host check filled (R-40a1 §3)
+
+- **`drivefix-final-3/`: the nine finals** (D-1, D-1b, D-2 to D-8). They are revision 2 unchanged, apart from D-8's three `HC_*` lines and their comment (`finals-3-vs-finals-2.diff`).
+  - **`HC_BIN`:** `/Users/rodbot/.local/share/zeo/bin/hostcheck-4efc7558/zeo-darwin-arm64`, sha256 `22f0b2d1f6e09a814d278ebcc09184a4116334a4f3498ef23eb275cdb7e87711`. It's the signed, log-proven build of merged `main` `4efc7558` (zeo 0.13.0). It's copied to a fixed path on the internal disk, because the job slots change with every deploy. `codesign -v` passes.
+  - **`HC_MANIFEST`:** the same folder's `matormini.json`, which is `main` `4efc7558`'s `hosts/matormini.json`, sha256 `cb4aac01ae4e3799d31a8ef805b054cc25983e400fa036bf9ae28f0e440102a8`.
+- **The "before" run** (r9 §5.9), as rodbot from that pinned build, is in `hostcheck-before-4efc7558.txt`: **34 ok, 4 needs-root, 2 manual.** D-8 must read the same items ok after the fix.
+- **Posted in full on #729** for the elders' run lines, ahead of the 20:00 London deadline.
