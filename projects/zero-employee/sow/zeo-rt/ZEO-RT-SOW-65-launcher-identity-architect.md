@@ -40,3 +40,17 @@ next_three_acts:
 
 ## 3. Order against SOW-63
 SOW-63 (R-41b) stays first where it can move. This SOW's first slice runs alongside it, since the operator said MacBook CI continues beside messaging.
+
+## 4. A4, the interim folders (#734, 18:45Z)
+
+- **They survive a restart:** boot was at 10:27:58Z, and every seat folder keeps files from before it.
+- **Nothing cleans them:** no periodic script, launchd job, crontab or drive-fix script.
+- **But `zeo-runtime` can't read them:** `/Volumes/ZeoWork` is 0750 `rodbot:staff`, by r5 §5 and D-6.
+- **Recommended:** the import runs as `rodbot` and hands the bytes to the runtime.
+
+**r9 (#734 5858666650) names more ZEO-RT duties:**
+- the first register slice (R-42d.2): inbox, intake and actor lifecycle rows;
+- review of ZEO-LEDGER's `zeo-ledger/msg-*` PRs before the operator merges;
+- under D-M1(b), the one-time install as operator commands, with a readback and a rollback.
+
+R-42's own text is still needed (asked on #729 5858459860).
