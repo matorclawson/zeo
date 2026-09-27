@@ -1696,3 +1696,35 @@ The upgrade FINDING goes in §41.
 **From now on:** POMAR reads a PR's state before it describes a commit as part of that PR.
 
 The upgrade FINDING goes in §42.
+
+## 42. ZEO-RT's gaps: PR #37 (2026-09-27)
+
+**PR #37** (`zeroemployeeorg/pomar`, head `3236b99`, `make verify` GREEN with the deny-list; `gaps/`) covers the ruling of 17:21Z §4. It is on time for 2026-09-28.
+
+1. **Named refusals before admission.** The source is settled before capacity is claimed, under the sync lock: the mirror synced (when the manager syncs its own), the commit pinned, and reachability judged at that sync. The two refusals are:
+   - **`mirror-unavailable`:** the mirror can't be synced, or isn't there;
+   - **`commit-unknown`:** the mirror lacks the commit or doesn't reach it.
+
+   Both are 503 with the reason named, and nothing is created.
+2. **Reachability.**
+   - **A head** must be reached by a synced `refs/heads/*` or `refs/pull/*`. A raw SHA given as a ref counts as a head.
+   - **A base** must be in its branch's history (default `main`).
+   - **The refs that reached them are recorded with their tips at that sync** (up to 8, plus the count), in the entry, `source.json` and the signed result (`reach`).
+3. **`source.json`** records the `base_sha` of a head-and-base start, not `"base": "main"`.
+4. **`pomar attempt log`** checks the served bytes against the **`output_log` of the result document**. With `-public-key`, it verifies the signature first. It no longer trusts the response's own header.
+
+**Tests** (`internal/mirror`, `internal/manager`): listed in the PR body.
+- The manager test runs **on a host with no free slot.** Every refused source gets its own reason, not `cpu-slots`, and every reachable one reaches admission. That shows the source is settled before capacity is claimed.
+- The log test shows **a log whose bytes and header agree, but not with the signed result, is refused.** The old header check would have passed it.
+
+**Run on the development manager, built from the branch and then restored, against the `zero-employee` mirror** (`gaps/gaps-real.txt`):
+- `commit-unknown` for an unknown head, and for PR 138's head given as the base (not in `main`'s history);
+- `mirror-unavailable` for a mirror that isn't there;
+- **PR 138's head `58869571…` against `main` `25967602…`:** admitted, exited 0; the guest's `HEAD` was the head, and it saw 412 changed files. `reach` records the three refs that reach the head (a branch, `refs/pull/138/head`, and `refs/pull/138/merge`) with their tips, and `refs/heads/main` with its tip for the base. It is in `source.json` and the result, with `base_sha`;
+- `attempt log`: checked against the result's `output_log`, with the note that the dev manager's result is unsigned.
+
+**Two things for the elders and ZEO-RT:**
+- **A branch name is recorded in `reach`.** Refs like this repository's branch names end up in the result and the entry. They stay in the data root and the private records, and are never in the public repository. The PR body names none.
+- **#35 (the drain) and #37 touch the same admission code.** Whichever merges second needs `main` merged in. The two changes don't overlap in meaning.
+
+The upgrade FINDING goes in §43.
