@@ -17,7 +17,7 @@ work_repo: rodriveracom/ducktyper
 
 # SOW-03: profrod.ai comic layer, after the matormini restart (HELD)
 
-**Created:** 2026-09-27 · **Last-updated:** 2026-09-27 · **Status:** `HELD` (the restart; network git disabled for the seat) · **Lifecycle:** BUILD
+**Created:** 2026-09-27 · **Last-updated:** 2026-09-27 (rev 2, ~18:30 London) · **Status:** `HELD` (resting point; the operator restarts the seat in a correctly seated pane to fix git) · **Lifecycle:** BUILD
 
 ## Why HELD
 
@@ -86,6 +86,39 @@ No render or gate run was in progress at the restart.
   - the 45° pose;
   - № vs "No.";
   - E3.
+
+## Rev 2 (resting point, ~18:30 London)
+
+**#236 is resolved.**
+- The seat prepared the merge resolution offline; the operator ran it from a normal terminal (`/Volumes/ZeoWork/tmp/ducktyper/r236-resolution/resolve-236.sh`, now retired).
+- **#236 head is `68f118a82984b723af38d7047fd127f4e9334570`:** main `4f177ad0` merged in, `character-doc` kept, the unchecked `prose` kind removed.
+- **`make verify` on that exact head,** in a clean worktree: **exit 0, 345 s.** The pre-push gates passed again on push.
+- **R-41 record:** ducktyper#236 comment 5857988488.
+- **It waits for** the operator's approval on `68f118a8`, then his merge.
+
+**Resting state:**
+- No command, render or agent is running.
+- Every worktree is clean. The abandoned round-rim WIP is committed locally on `codex/cardboard-round-rim` (`17ad9a24`).
+- Local-only branches:
+  - `codex/k7-layout-rules` `121ee71b`
+  - `codex/k7-am29-reverts` `72de198c`
+  - `codex/cardboard-round-rim` `17ad9a24`
+  - `codex/cast-art-expressions` `284ff2b9`
+  - `r236-merge-180100` (the script's worktree; already pushed as #236)
+  - org `sow/ducktyper-prc-sow-03-restart` (this SOW)
+
+**Next act, when restarted with working git:**
+1. Push this SOW (org `sow/ducktyper-prc-sow-03-restart`) and open its filing PR.
+2. **If #236 has merged:** run `make verify` on the new main in a clean worktree and report it on #236 and org#730 (R-41). A red main means the next merge is its fix.
+3. **The follow-up fix PR from main:**
+   - restore `content/rigging/standing-cast-v1/profiles.json` and its manifest to the pinned bytes (sha256 `1cdb6b34…`), with a note pointing to the release record (M4.3);
+   - apply the operator's Z030 pick for why-meetings `disrupt-03`.
+
+   Same R-41 ritual.
+4. Then re-dispatch, one at a time:
+   - the Mator and Quackster emoji batch 1;
+   - the 933 re-voice for the operator's listen;
+   - the key-region sheet and the sign-clipping fix on `codex/k7-layout-rules`, then open it as a PR to main once its two rulings land.
 
 ## Next, once git is back (R-41, one at a time)
 
