@@ -159,3 +159,49 @@ ZEO-LEDGER reviews the interface (#734).
   - **The fix:** `select {}` after the self-kill, the idiom of `terminalactivation/retire_test.go:122`.
   - **Why it's still unmade:** the classifier refused the edit as "security test removal". It is put to the operator (#729, #749 item 8).
 - **Next:** publish after the bridge merge, then the restart. The restart is the generation bump as a journaled event, and the admission check `Generation == planned.Generation` means it can't rewrite the endpoint record in place.
+
+## 11. The Architect restart: the design (20:24Z)
+
+**The shape: the same endpoint, with a journaled generation.** A successor endpoint was rejected for five reasons:
+- ruling delivery maps the organization to a fixed endpoint id;
+- a new endpoint needs an Operator rebind with LeaseEpoch+1, so recovery couldn't complete by itself;
+- `RetireSupersededEndpoint` is fixed to Project schema 1;
+- exceptional recovery is Principal-only;
+- two live Architects would resolve as AMBIGUOUS.
+
+Endpoint records are immutable (`writeImmutable`). So the generation is layered on, as State and ownership renewals already are.
+
+- **The journal:** `endpoint-generations/<endpoint>/NNNNNNNNNN.json` records `generation.ended {generation N, successor N+1, reason, evidence, request_id, fenced_run, controller_instance}`.
+  - It is written under the endpoint's run lock, and only when the latest run is RELEASED and matches.
+  - The chain must be continuous.
+  - The same request id with the same bytes returns the recorded answer; with different bytes, it conflicts.
+  - `Store.Endpoint` reports the last successor.
+- **The fence:** each run claim records its generation. A claim for an ended generation is refused (`lifecycle.generation_ended`), so a stale process or a stale restore can't claim again.
+- **`architect.restart`**, keyed by request id:
+  1. authorise;
+  2. record the intent;
+  3. stop N and release the run;
+  4. journal `generation.ended`;
+  5. start N+1, resuming the same provider session;
+  6. `message.reconcile` (a hook; PENDING if it is absent or fails).
+
+  Each step can be replayed after a crash. Provider I/O never runs under the controller mutex.
+- **Refusals:**
+  - the caller resolves to the Architect's own session → `stream.architect_invoke_unauthorised`;
+  - there is no authorisation → `stream.architect_invoke_unauthorised`;
+  - the process is live without an operator reference → `message.session_live`;
+  - the run is held by another controller instance → `lifecycle.prior_process_custody_unresolved`.
+
+**Defaults adopted (ZEO-RT owns the rule; ZEO-LEDGER reviews the interface):**
+1. **A restart resumes the same Claude conversation.** A fresh conversation needs a new provider session, which is an Operator rebind.
+2. **The process binding is persisted in the run claim before the restart ships.** Without that, "process gone" can't be proved after the daemon restarts. An Operator revoke **does not** override a live claim held by another instance: two processes driving one conversation is worse than a wait.
+3. **An operator-instruction reference is opaque, and gated on the caller.** The Operator's own authenticated terminal peer is accepted, and never a managed provider session. The runtime records it and doesn't judge it.
+4. **Generation's meaning widens.** Until now a generation fenced organizational configuration; now it also fences each Architect seat lifetime. A process restart without a new generation still only bumps the incarnation. "N's token" belongs to the session-start slice (§8).
+5. **Rule 2's "operator revoke" revokes a generation, not the binding.** A revoked binding still needs the Operator to rebind before any start.
+
+**The order of work:**
+1. persist the process identity in the run claim;
+2. the generation journal and the fence;
+3. `architect.restart` and `zeo stream restart architect`.
+
+Each is a PR under the bridge.
