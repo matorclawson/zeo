@@ -111,3 +111,18 @@ next_three_acts:
 ## Update, 17:25Z: POMAR's yes on CI-1 (#728 5858073160)
 
 POMAR says yes, with one finding. `/private/var/pomar` is 0755, so `zeo-ci` can list its four names (not enter them), and the readback line would print `reads-/private/var/pomar`. opP-v7's `upgrade` sets it to 0711, and CI-1 then passes unchanged at `5c6439b5…`. #749 item 4 now says to run it after the upgrade. POMAR's dates: the drain state and the §4 fixes by 2026-09-28; opP-v7 today.
+
+## Update, 18:18Z: resting for the attended reseat (operator's request, r33 §3)
+
+- **Stopped:** the reply watcher on #749, #728, #729 and #730 (a read-only poll; nothing to resume). No command, gate, VM or background agent is running. Both subagents finished before this point.
+- **Committed locally, nothing uncommitted:**
+  - records `records/zeo-rt`: this rev on top of `d193fa75`. The whole of SOW-64 and its evidence are unpushed;
+  - zero-employee `principal/pomar-ci-client-v2-20260927` `d17aa747` (worktree `.claude/worktrees/agent-a98c936c3bc9fc132`);
+  - zero-employee `principal/pomar-executor-20260927` `e06710f9`, on `d17aa747` (worktree `.claude/worktrees/agent-aac716141889ce51f`).
+- **Next act, once git reaches GitHub:**
+  1. `git fetch`, to confirm;
+  2. push `records/zeo-rt`, and check it's additions only against org `main`;
+  3. merge zero-employee `main` (`8ee00e71`) into the client and executor branches;
+  4. publish them as PRs, once the elders answer the `colima-zeoci` receipt-gate question (#729 5857644190), or through whatever path they rule;
+  5. carry on with SOW-63 (R-41b): CI-1 on #749 (after POMAR's opP-v7 upgrade), then CI-2 and CI-3.
+- **Open asks:** R-42's full text, and the operator's call on r33 §2 (#729 5858459860); the executor's two rulings (#729 5858011811); R-41c step 1 (#729 5857653367).
