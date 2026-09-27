@@ -125,3 +125,9 @@ Posted on #729 in full. `zci1-account.sh.txt` (`5c6439b556f58b2db8964747902ce0a3
 - the switch and the retirements.
 
 **Deploy-watch's verdict path:** a signed deployable record in `main`'s check output, read by deploy-watch through a read-only App installation born on matormini, with the signature verified. It is asked with CI-5.
+
+## Update, 02:58Z: CI-0 done. ID 460 is free on the MacBook
+
+**The operator's read** (#729 5852122025, 02:57Z; `ci0-readback-operator-5852122025.txt`): `dscl` as riverar on the MacBook lists no user and no group with ID 460.
+- It answers CI-0's question directly. It is a narrower read than `macbook-ids-read.sh`, which would have listed 400–799, and it is enough for CI-1.
+- **CI-1 still waits** for the elders' read and POMAR's answer (#728 5851887485).
