@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bp
+rev: bu
 n: 63
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bn
+supersedes: bp
 requested_by: "operator, 2026-09-26 ~22:00Z: 'it is unacceptable that a pr merge takes 30 minutes … we should maximize the extra hardware that we have with the macbook'; and 'the macbook must handle virtualization with pomar and also CI, which also should be under pomar, remember that we don't want woodpecker really'"
 status: PROGRESS
 done_when: "zero-employee's and DuckTyper's checks run as Pomar jobs on the MacBook, verdicts match Woodpecker's in a shadow week, the policy switches, and Woodpecker, its agents, VMs, the Funnel and the hook are retired by the operator"
@@ -131,3 +131,16 @@ Posted on #729 in full. `zci1-account.sh.txt` (`5c6439b556f58b2db8964747902ce0a3
 **The operator's read** (#729 5852122025, 02:57Z; `ci0-readback-operator-5852122025.txt`): `dscl` as riverar on the MacBook lists no user and no group with ID 460.
 - It answers CI-0's question directly. It is a narrower read than `macbook-ids-read.sh`, which would have listed 400–799, and it is enough for CI-1.
 - **CI-1 still waits** for the elders' read and POMAR's answer (#728 5851887485).
+
+## Update, 03:13Z: note r17 (relayed by the operator; not on #729)
+
+**Verbatim:** `elders-note-r17-as-relayed.txt`, sha256 `1ffdf3cc22b115807f7feca03dc131be2964daca78ca33e43e7a3ebf8ae94bfd`.
+- **§1:** finals revision 3 cleared for tonight, to be run from the elders' run sheet (asked for). r10 §3.4 and §3.5 go into the next revision.
+- **§2:** POMAR's MacBook restart only before 20:30 London or tomorrow. Relayed on #728 5852212914.
+- **§3:** the deploy-watch re-pin is approved. The operator runs it at the screen before 20:30 London (step re-posted, #729 5852212792). `repin` doesn't read FREEZE; only `Deploy` does, at `deploy.go:189`.
+- **§4:** CI-1 approved as written. Its sha256s match. Condition 1 is met; it waits for POMAR's review, and runs after D-8. CI-3: the key is downloaded on the host itself, placed 0400, the download removed, and never on another machine.
+- **§5:** one R-36 read-only role App (metadata, pull requests and checks read), with one key per actor. ZEO-RT writes the placement step for `zeo-runtime` after tonight.
+- **§6, after tonight:**
+  - the `needs.list` PR;
+  - template v2 (answers re-posted, #729 5852209099);
+  - #183, then #184.
