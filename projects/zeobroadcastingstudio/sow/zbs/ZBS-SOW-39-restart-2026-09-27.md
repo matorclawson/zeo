@@ -26,7 +26,7 @@ last_head_work_repo: e930f22
 issue_first: true
 standdown_cause: BLOCKED-EXTERNAL
 standdown_ground: "git over ssh is refused in this session ('transport ssh not allowed'), so no fetch or push; the Mantle runs need the operator's .env and his choice of edit or on-camera; post-recording work needs to know whether and what was recorded"
-next_three_acts: ["once the transport is settled: push this SOW and every later record, fetching first", "post-recording: cuts, titles, descriptions and chapters for what was recorded; the 2026-09-23 card fix (SOW-37 §4); thumbnails phase 2 (SOW-36)", "every PR from now on under R-41: brought up to date with main, make verify at its exact head in a clean worktree, SHA, exit, duration and last lines posted on the PR; after each merge, make verify on the new main, reported"]
+next_three_acts: ["in the correctly seated pane: git fetch, confirm records/zbs still fast-forwards from origin 391d45da, then push 587f34b5 and this rev together; reply on #735 with the pushed head", "post-recording: cuts, titles, descriptions and chapters for what was recorded; the 2026-09-23 card fix (SOW-37 §4); thumbnails phase 2 (SOW-36)", "every PR from now on under R-41: brought up to date with main, make verify at its exact head in a clean worktree, SHA, exit, duration and last lines posted on the PR; after each merge, make verify on the new main, reported"]
 ledger:
   - claim: studio main green after the restart
     state: FINDING
@@ -75,5 +75,17 @@ ledger:
   - ZBS can neither fetch nor push. The GitHub API works.
   - ZBS won't switch transports on its own, because the restriction may be deliberate after the drive fix. **The operator decides.**
   - Until then, this SOW is committed locally and posted in full on #735.
+
+## 4. Resting point (operator's instruction, 2026-09-27)
+
+**Nothing is running.** There are no servers, reviews or builds, and all six drafting agents finished on 2026-09-26.
+
+| Repo | State |
+|---|---|
+| Studio worktree | clean at `8d63a91` (tree equals `main` `e930f22`) |
+| Library clone | clean at `6fb950c` |
+| Records | `587f34b5` plus this rev, committed locally by explicit path and **not pushed** |
+
+**Next act:** the first item of `next_three_acts`, pushing the records from the correctly seated pane.
 
 **Channel audit:** all decisions and requests in this SOW are filed on #735: yes.
