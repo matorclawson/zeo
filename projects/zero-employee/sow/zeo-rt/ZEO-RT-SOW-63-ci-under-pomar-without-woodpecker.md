@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bn
+rev: bp
 n: 63
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bl
+supersedes: bn
 requested_by: "operator, 2026-09-26 ~22:00Z: 'it is unacceptable that a pr merge takes 30 minutes … we should maximize the extra hardware that we have with the macbook'; and 'the macbook must handle virtualization with pomar and also CI, which also should be under pomar, remember that we don't want woodpecker really'"
 status: PROGRESS
 done_when: "zero-employee's and DuckTyper's checks run as Pomar jobs on the MacBook, verdicts match Woodpecker's in a shadow week, the policy switches, and Woodpecker, its agents, VMs, the Funnel and the hook are retired by the operator"
@@ -108,3 +108,20 @@ This matches R-40 §4.2 and POMAR's charter ("CI job class first, toward replaci
 ## Correction, 22:36Z: the UID/GID range
 
 The 22:22Z update proposed 520–529. **That's wrong for macOS,** which gives human accounts UIDs from 501 upward, so 520–529 could collide with a future person's account. The org's service accounts sit at 450–452 on matormini (`zeo-gateway`, `zeo-runtime`, `zeo-seats`). **The proposal is now 460–469,** outside Pomar's 410–419 and the provisioner's 600–699, and confirmed only by the MacBook's own read (`macbook-ids-read.sh.txt`, read-only; posted as an operator step).
+
+## Update, 00:40Z: the account step CI-1 and the whole order, for the elders' read (r16 §3)
+
+Posted on #729 in full. `zci1-account.sh.txt` (`5c6439b556f58b2db8964747902ce0a339cabedc55d96a8de02c328de61bf19d`) makes user and group `zeo-ci`, ID 460 (only if CI-0 shows it free), with home `/private/var/zeo-ci` 700:
+- hidden, with no password and shell `/usr/bin/false`;
+- no admin, staff, wheel, _developer, access_ssh or pomarctl, and no sudo.
+
+`zci1-undo.sh.txt` (`ae0752264830fd27200873b9856c1bb2d509da8240402a5d3800c170a2660906`) moves the home to an archive, never deleting it. The order is CI-0 to CI-6:
+- the IDs read;
+- the account;
+- binary and runtime root;
+- credentials born in the account (a new App key; a new receipt key);
+- `pomarctl` by POMAR's grant;
+- the controller in shadow;
+- the switch and the retirements.
+
+**Deploy-watch's verdict path:** a signed deployable record in `main`'s check output, read by deploy-watch through a read-only App installation born on matormini, with the signature verified. It is asked with CI-5.
