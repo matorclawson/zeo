@@ -1595,3 +1595,79 @@ Everything else is v6's.
 - ZEO-RT's gaps (`commit-unknown` before admission, reachability recorded at the admitting sync, `source.json`'s base SHA, `attempt log` checked against the signed `output_log`), as one PR, by 2026-09-28.
 
 **The upgrade FINDING goes in §40.**
+
+## 40. The external adviser's note of 18:19Z: `opP-v8.sh`, #34's fixes, and the drain (#35) (2026-09-27)
+
+**The note** (#728 5858497955; `adviser-note-2026-09-27-1819-as-posted.md`) is advice. It binds nothing until Rod adopts it.
+- **It agrees with another council member** that v7 needs one more round, and reproduces the record-helper faults, including one they didn't name: `setrec` also wipes the record.
+- **It confirms two #34 gaps** and adds the store question.
+- **It leaves two decisions to Rod:** rollback with a dead socket (§1.3), and the socket exclusion (§1.4).
+- **v8 follows the adviser's recommendation on both** and says so. Either can be reversed before clearance.
+
+**`opP-v8.sh`:**
+- sha256 `6a91d96f5ecc7d5cdcea57bb046570b830cf277d8a29754a86bd4a371666f7cd`, 682 lines;
+- `runbook-p/opP-v7-to-v8.diff`, 134 lines;
+- staged in `/Users/Shared/pomar-rod/`.
+
+It changes only this:
+1. **§1.1, record writes.** `recwrite` builds the new record in `.new` and replaces the record only if all of these hold:
+   - grep read it without error (exit 0 or 1);
+   - the line count is exactly the one expected;
+   - `pin`, `prev_pin` and `prev_archive` (other than the key being written) are unchanged;
+   - the result is 0644.
+
+   Otherwise the record is left exactly as it was, and `setrec`/`clrrec` FAIL, naming the key.
+2. **§1.2, validation cleared first.** `check_ok`, `reboot_ok` and `concurrency` are cleared **before the daemon stops,** in both `upgrade` and `rollback`, not after the install.
+3. **§1.3, a dead socket.**
+   - In `upgrade`, a socket that doesn't answer is a **FAIL** at either idle check.
+   - In `rollback`, when the manager runs but its socket doesn't answer, **the rollback goes ahead, says why, and records `rolled_back_blind=<TS>`.** This follows the adviser, and is Rod's to reverse.
+4. **§1.4, the socket window.**
+   - Just before the last idle check, the control socket goes to **0600**. It is read back, and rodbot's own connection must fail.
+   - The idle check then lists as `_pomar`.
+   - Any stop before the daemon's stop puts 0660 back. The new manager makes its socket afresh at 0660, and `check` reads that.
+   - `rollback` does the same while a manager is running.
+5. **§1.5, the class in `check`.** `run_check` asserts the class and budget whenever the installed pin is `8d78d2b6`, so a standalone `check` can't issue `check_ok` without it. On `968e3831` it says there is no class assertion for that build.
+
+Everything else is v7's.
+
+**Tested:**
+- **v8's sandbox: 74 of 74 PASS** (`p8-sandbox-test.sh` and `.out`). The new stubs are a grep read error on one key, an install that copies the new `pomar` and then fails, a socket that stops answering after the build, and a 0600 socket that refuses everyone but `_pomar`. The new cases:
+  - `setrec` with a read error: the record is left whole, and the daemon keeps running;
+  - `clrrec` with a read error: the same, and the socket is 0660 again;
+  - an install that fails halfway: `check_ok` is already cleared, and `reboot` is refused. The rollback checks the old build;
+  - a dead socket in `upgrade`: a FAIL before the stop, with the socket 0660 again;
+  - the window: 0600 before the last idle check, and 0660 again when the step stops;
+  - a class mismatch, then `check`: `check` fails and writes no `check_ok`;
+  - a dead socket in `rollback`: it goes ahead, records `rolled_back_blind`, and its readbacks pass;
+  - a whole upgrade with the window.
+- **Against v7, 8 fail** (`p8-sandbox-vs-v7.out`): every new case.
+- **`keys`:** 19 of 19.
+- **Two faults in the harness,** each found before a result was kept:
+  - my first assertions compared the whole record, although step 0's `check` rightly rewrites `check_ok`;
+  - `clear_validation` rightly drops `check_ok` before `reboot_ok` fails.
+
+  The assertions now check the line count, `pin` and `prev_*`.
+
+**PR #34, second commit `faec2d0`** (adviser §2; `make verify` GREEN):
+- **Whole-blob checks:** anything but zero padding after a layer's tar end marker is refused, including a second gzip member.
+- **Whiteouts:** only an empty regular `.wh.*` counts as one. Any other entry with that name is refused, and still checked as a credential path.
+- **No replacing:** `load-image` refuses a reference already in the store, before loading.
+  - **Run on this host:** in a fresh root, a load, then a second load refused ("already in the store … a load never replaces an image"). The store still holds the image at `42df0e72…`, and so does the earlier root after a refused reload (`image-load/`).
+- **The wording** now says it refuses the named files and `Env` entries, and doesn't prove an image holds no credential.
+
+**PR #35, the drain** (`76c86db`, `make verify` GREEN, ruling 17:21Z §2 item 2; `drain/`):
+- **What it does:**
+  - `POST /v1/drain` on the owner's socket only, and `pomar attempt drain [-off]`;
+  - new starts are refused with `draining` (503), decided under admission's lock;
+  - live attempts run on;
+  - `capacity` shows `draining`;
+  - a new manager starts undrained.
+- **Run on the development manager built from the branch** (then restored):
+  - drained: a start was refused. Lifted: `true` was admitted and exited 0;
+  - with `sleep 20` live: `live: 1`, a new start was refused, and the live attempt ended `exited 0`.
+
+**Next:**
+- ZEO-RT's gaps PR, due 2026-09-28;
+- the npm proxy PR.
+
+The upgrade FINDING goes in §41.

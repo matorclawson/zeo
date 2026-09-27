@@ -18,7 +18,7 @@ Loads an image that no registry holds, from an OCI image layout, pinned by its *
 - a config that isn't linux/arm64;
 - a layer whose uncompressed bytes don't match its diff ID. Layers must be uncompressed or gzip; zstd is refused by name;
 - **credentials:**
-  - a layer holding `.npmrc`, `.netrc`, `.git-credentials`, anything under `.ssh/`, or `.docker/config.json`, **even one a later layer deletes**, since its bytes still ship. A whiteout marker isn't itself flagged;
+  - the named credential files: a layer holding `.npmrc`, `.netrc`, `.git-credentials`, anything under `.ssh/`, or `.docker/config.json`, **even one a later layer deletes**, since its bytes still ship. These checks refuse the named files and credential-like `Env` entries; they do not prove an image holds no credential of any kind;
   - an `Env` variable whose name or value looks like a credential. **A refused value is never recorded:** it reads `NAME=<refused>`;
 - **names:**
   - a load whose `-name` differs from the reference the layout gives;
@@ -40,5 +40,32 @@ Loads an image that no registry holds, from an OCI image layout, pinned by its *
 **Not in this PR:** a class that names a loaded image, and the npm proxy. Both come next.
 
 **Verified:** `make verify` on the committed head `7d1c98f`, with the hygiene deny-list: GREEN.
+
+
+---
+
+**Second commit, `faec2d0`: the external adviser's note of 18:19Z, §2**
+
+**1. Whole-blob checks**
+- **What's refused:** anything but zero padding after a layer's tar end-of-archive marker.
+- **Why:** an unpacker stops at the marker, so a second gzip member (for example) would be stored in the blob without ever being checked as files.
+- **Tests:** zero padding is accepted; bytes after the marker are refused; a second gzip member holding `root/.npmrc` is refused.
+
+**2. Real whiteouts only**
+- **The rule:** only an empty regular file named `.wh.*` is a whiteout. Any other entry with that name is refused, and it is still checked as a credential path.
+- **Test:** a non-empty `root/.ssh/.wh.payload` is refused and named, while an empty `etc/.wh.gone` passes.
+
+**3. A load never replaces an image**
+- **The rule:** `pomar-host load-image` now takes `--reference`, and refuses before loading anything if that reference is already in the store. So removing an image after a failed check only ever removes what this load put there.
+- **Run on this host:**
+  - In a fresh scratch root, the real `golang` layout loaded.
+  - A second load was refused ("`example.org/pomar-test/golang:load` is already in the store (arm64 manifest `4220c5d8…`); a load never replaces an image").
+  - The store still holds the image at index `42df0e72…`.
+  - The earlier root, which already held the image, also refused a reload and kept its entry.
+
+**4. The wording**
+- The package, and this description, now say it **refuses the named credential files and credential-like `Env` entries.** It does not prove an image holds no credential of any kind.
+
+**Verified:** `make verify` on `faec2d0`, with the hygiene deny-list: GREEN.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
