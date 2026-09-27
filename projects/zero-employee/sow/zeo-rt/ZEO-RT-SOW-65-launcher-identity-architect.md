@@ -294,3 +294,12 @@ POMAR wrote the gaps as Pomar PR #37 (`3236b99`). ZEO-RT's side:
 - **The executor, `1b602e3f`** (on `a46678ce`, which merges the client): a `commit-unknown` refusal blocks the candidate with its reason and an action-required check.
 
 Both publish after the bridge merge. The executor is based on `main`, so its full gate waits for the new `main`. Its client and delivery tests pass under `-race`. Told POMAR on #728 (5860389258).
+
+## 17. The test-race fixes as their own PR on the bridge head (22:57Z; local)
+
+**The branch:** `principal/test-races-20260927`, head `eaf6ed25`, on the bridge head `7875ff18`.
+
+- **What it holds:** only the three test-only fixes (§14 and §15), plus a `no-user-change` fragment.
+- **Why:** it publishes first after the bridge merge. Under R-41a, if `main`'s gate goes red on one of these races, this is the next merge.
+- **The gate:** `gmake verify` on `eaf6ed25` is **GREEN**: exit 0, 376 s, 88 packages ok. Evidence: `ZEO-RT-SOW-65/test-races-gate-eaf6ed25.*`.
+- **Item 8's race** (`internal/organization`) is not in this branch. It waits on the operator's yes.
