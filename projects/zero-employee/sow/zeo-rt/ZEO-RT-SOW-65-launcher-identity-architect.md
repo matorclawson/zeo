@@ -29,7 +29,7 @@ next_three_acts:
 
 ## 1. The blind spot, verified (#729 5858582842)
 - **macOS `pgrep -x claude` matches argv[0].** zclaude starts every seat with `exec claude`, so its one-per-folder guard **does** see native sessions.
-- **It's blind to a Claude started by its versioned path** (or by an IDE or an updater), and to its caller's own ancestors.
+- **It's blind to a Claude started by its versioned path** (demonstrated with a stand-in), and to its caller's own ancestors. IDE and updater launches are **unverified** examples, not findings.
 - **tmux's `pane_current_command` shows the version** (`2.1.283`), so pane-name checks are wrong.
 - **The fix:** identify a seat's Claude by its resolved executable, its cwd, and the binding `zeo stream up` records. Never by a name.
 
@@ -54,3 +54,8 @@ SOW-63 (R-41b) stays first where it can move. This SOW's first slice runs alongs
 - under D-M1(b), the one-time install as operator commands, with a readback and a rollback.
 
 R-42's own text is still needed (asked on #729 5858459860).
+
+## 5. Corrections and clarifications (#729 5858689544, elders and adviser, 18:45Z)
+- **The record, corrected:** the only blind launch demonstrated is by the versioned path. IDE and updater launches are unverified. r33 §1's "native sessions invisible" is superseded by the measurement (#729 5858582842); the adviser agrees.
+- **Pane binding is optional.** The Architect runs over managed stdio, so its authoritative identity is the runtime endpoint, the current claim and generation, and the recorded process and session binding. A tmux pane is recorded only for an actor actually hosted in tmux.
+- **The contract** (elders' r10, #734 5858683513): the four calls, with the adviser's five conditions binding (explicit acknowledgement; fencing at each operation; idempotent retries with stable ids; reconciliation, not only `actor.started`; one delivery authority), and E1 to E4. ZEO-LEDGER writes the DESIGN SOW, and ZEO-RT reviews it and records agreement here.
