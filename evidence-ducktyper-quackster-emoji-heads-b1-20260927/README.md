@@ -1,6 +1,8 @@
 # Quackster emoji heads, batch 1: face-only, rest tilt (org#730, operator 2026-09-27)
 
-Quackster is she/her. These are 8 candidate heads on her rest tilt (`torso-5-open`, 0°, eyes open): 🙂 😊 😉 😐 😏 😕 😞 😮.
+Quackster is she/her. These are 12 candidate heads on her rest tilt (`torso-5-open`, 0°, eyes open): 🙂 😊 😉 😐 😏 😕 😞, plus the open beaks 😮 😃 😄 😁 😆.
+
+The open beaks and the 😕 fix follow the operator's feedback; see the **Operator feedback** section at the end.
 
 **Qualification: UNKNOWN until the operator reviews.** Nothing here is approved.
 
@@ -68,7 +70,7 @@ Rejected rasters were set aside before vectorizing, in each run's `rejected-rast
 | Emoji | Why |
 |---|---|
 | 🙄 | Her eyes are solid black ovals with no whites, so an eye-roll means redesigning them. |
-| 😆 😀 😃 😄 😁 | An open-mouthed laugh needs the lower bill to drop, which is outside her approved bill outline. A face-only head can't do it; it needs a bill-open drawing. |
+| 😆 😃 😄 😁 | No longer skipped: built as procedural open beaks after the operator's feedback (see the end). 😀 stays unbuilt: it would alias 😃. |
 | 😬 | A duck has no teeth to clench. |
 | 😳 | A blush needs a colour she doesn't have. |
 | 🤨 😟 | These need brows. She has none; her lashes carry the eyes, and the prompts say "no eyebrows". |
@@ -114,3 +116,99 @@ Her canonical face already smiles faintly. At the floor, 🙂, 😐 and the cano
   - `node tools/batch.mjs ./quackster.mjs $PWD/tools/batch1.json $PWD "<title>"`
   - `node tools/legibility.mjs ./quackster.mjs $PWD`
   - `node tools/verify.mjs ./quackster.mjs $PWD`
+
+## Operator feedback, 2026-09-27: open beaks
+
+> "quackster open mouth means that the beaks must open, right now it has a weird dot, but ducks don't have mouths!"
+
+So on Quackster, every open-mouth emoji is an **open beak**. No mouth marks or dots go on the bill.
+
+### How the open beak is built (procedural, `tools/quackster.mjs` `beakShapes`)
+
+- **Upper bill:** stays verbatim, fill (path 778) and its outline.
+- **Lower bill:** her approved lower bill (path 852, with its black outline), **rotated down about one hinge**. The hinge is the bill's corner by her cheek, where upper and lower bill meet: master (1030, 585).
+- **Angle per head:**
+
+| Head | Angle | Tongue |
+|---|---|---|
+| 😁 beaming (a thin crescent) | 6° | no |
+| 😮 open beak | 9° | no |
+| 😃 grinning, big eyes | 16° | yes |
+| 😄 grinning, smiling eyes | 16° | yes |
+| 😆 grinning, squinting | 20° | yes |
+
+- **Interior:** the opening is dark brown-black, rgb(56,28,8). It covers the approved lower bill's old place and the wedge down to the lowered jaw. Its front edge carries her black outline, and the seam's lower band is redrawn in her black.
+- **Tongue:** where used, it is pink, rgb(236,124,132), and rests on the jaw.
+- **Colour sources:** both colours were sampled from the generated open beaks. Neither is in her approved palette (as with Prof Rod's open-mouth red).
+- **Eyes** come from drawings already made:
+  - 😮: batch 1's 😮 eyes;
+  - 😄 and 😁: 😊's eyes;
+  - 😆: the > < eyes of run `20260927195236`;
+  - 😃: her approved eyes.
+
+### Why the generated open beaks weren't used
+
+Run `20260927195236` asked for 5 open beaks. Every generated jaw overlapped her collar, and three of them (😃 😄 😆) dropped far past it into the robe.
+
+Under her bill there is almost no room. At x≈800–850 only ~9 units separate the lower bill's outline from the collar outline. So no hinged jaw opens without covering the collar's top edge.
+
+The procedural jaw keeps her approved bill shape exactly, uses one hinge for every head, and opens by a controlled angle.
+
+### Masks for these heads (master units)
+
+- **`eyes`:** batch 1's face region, minus the bill and a band of T + INSET + 4 around it, and nothing below y 600.
+- **`openBeak`** (the beak's ink): the old lower bill with its outline, the opening wedge, and the lowered jaw with its outline. It excludes the upper bill and 13 units of its outline (her seam at its thinnest).
+- **`openBeakRegion`** (the declared change region): `openBeak` grown by 40 units, for the cardboard rim, depth and shadow of the new silhouette.
+
+### This is a SILHOUETTE CHANGE
+
+Where the jaw drops, it covers her chin, the background under the bill tip, and **the top edge of her collar**. Her outline changes there.
+
+`silhouette-change.png` shows the approved closed bill beside each open beak, with every changed pixel outside batch 1's face region in magenta:
+
+| Head | Changed px outside batch 1's face region | Over her figure | Over background |
+|---|---|---|---|
+| 😁 | 1,452 | 1,018 | 434 |
+| 😮 | 1,678 | 1,126 | 552 |
+| 😃 | 2,583 | 2,039 | 544 |
+| 😄 | 2,583 | 2,039 | 544 |
+| 😆 | 3,127 | 2,682 | 445 |
+
+The pixels over her figure are the collar top and chin.
+
+**Measured.** Changes outside each head's declared region are **0 px** in both render paths: the approved scene through the native player, and the comic's `composeRigFigure`. Holes are edge antialiasing only, 0 interior px.
+
+### Bill re-check (closed beaks)
+
+| Head | Result |
+|---|---|
+| 🙂 😊 😉 😏 | Keep: they follow her approved seam and curl. |
+| 😐 | Keep: the seam, made flat. |
+| 😞 | Keep: the seam, turned down at the corner. |
+| 😕 | **Fixed.** Batch 1's wavy line left the seam and rose into the upper bill. The new 😕 combines batch 1's eyes (`eyes` mask) with the clean straight, slightly drooping seam of run `20260927195236` (`bill` mask). |
+| 😮 (batch 1, the dot) | **Superseded** by the open beak. |
+
+- **Before/after:** `before-after.png`.
+- **Superseded heads** are kept as `heads/superseded-head-*.native.json`. The batch 1 😕 file was rebuilt deterministically; its digest matches the recorded one.
+
+**Note for the operator:** the approved upper bill keeps its own smile curl at the corner in every head, open beaks included. It is the upper bill's drawing, kept verbatim.
+
+### Billing, including the operator-feedback extension
+
+The extension was **+12 Nano Banana and +12 Recraft images**, recorded in `tools/billing.json`.
+
+- **This redo used:** 6 Nano Banana calls (run `20260927195236`) and 2 Recraft images (😆, 😕).
+- **Totals for both characters:** 45 of 52 Nano Banana calls, and 19 of 52 Recraft images (38 HTTP calls).
+
+### Rebuild
+
+Run from this directory:
+- `node tools/layers.mjs ./quackster.mjs $PWD/tools/openbeak-spec.json $PWD`
+- `node tools/sheets.mjs ./quackster.mjs $PWD "<title>" <keys>`
+- then `legibility.mjs` and `verify.mjs`, as above.
+
+The pre-feedback report is `tools/report-batch1-before-feedback.json`.
+
+**Comic panels.** The later acting test will be comic panels (profrod.ai comic slides). These heads go through the comic composition (`composeRigFigure`), which is one of the two measured paths.
+
+**Qualification: UNKNOWN until the operator reviews.**

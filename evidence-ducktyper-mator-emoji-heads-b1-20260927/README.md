@@ -1,6 +1,8 @@
 # Mator emoji heads, batch 1: face-only (org#730, operator 2026-09-27)
 
-These are 9 candidate heads: 🙂 😊 😉 😆 😐 🙄 😕 😞 😮.
+These are 10 candidate heads: 🙂 😊 😉 😆 😐 🙄 😕 😞 😮 😬.
+
+😆 (reworked) and 😬 (new) are procedural 1950s mechanisms; see the **Advice 31** section at the end.
 
 **Qualification: UNKNOWN until the operator reviews.** Nothing here is approved.
 
@@ -73,7 +75,7 @@ Per-raster reasons are in `report.json` (`generation.rejected`).
 
 | Emoji | Why |
 |---|---|
-| 😬 | Failed 3 tries. The generator always adds under-eye and lip lines, or redraws the eye band. |
+| 😬 | Failed 3 generated tries (under-eye and lip lines, redrawn eye band). Now built procedurally instead (see the end). |
 | 😳 | A robot blush has no approved colour, and the wide eyes alias with 😮. |
 | 😀 😃 😄 😁 | These four open-grin variants differ only by eye shape and teeth. On a lens face they would alias with 😆 / 😬. They are left for batch 2. |
 | 😏 🤨 | These need a brow or a one-sided look. He has no brows, and the lids could carry it in batch 2. |
@@ -81,7 +83,7 @@ Per-raster reasons are in `report.json` (`generation.rejected`).
 
 **Winking works:** his teal lid shutters over one lens.
 
-**Note on 😆 and 😊:** they close the lenses under the teal lids, drawn as `> <` and `^ ^`. This reads well, but the yellow lenses are hidden. That is for the operator to judge.
+**Note on 😊:** it closes the lenses under the teal lids, drawn as `^ ^`. This reads well, but the yellow lenses are hidden. That is for the operator to judge. (Batch 1's `> <` 😆 is superseded; see the end.)
 
 ## Legibility (face floor: head box 22 px)
 
@@ -114,3 +116,44 @@ Mator's face features are small inside his ring, so at the floor several pairs a
   - `node tools/legibility.mjs ./mator.mjs $PWD`
   - `node tools/verify.mjs ./mator.mjs $PWD`
   - `tools/selftest.mjs` checks the fit and mask on the approved drawing itself, with no billed call.
+
+## Advice 31 and the 1950s-mechanism direction (2026-09-27): procedural 😆 and 😬
+
+Mator comes from an atomic-optimistic 1950s alternative future. The engineer who built him would have made expressions out of mechanisms, not human features: no brows, no lips.
+
+His expressions here are his parts moving. They are drawn **procedurally** in code (`tools/mator.mjs` `proc`), with **no generation**. They use his palette and his line weight (his lens ring, ~8 units).
+
+### The mechanisms
+
+- **Shutters (😆):** hinged shutter halves snap nearly shut over each lens, one upper and one lower.
+  - Upper blade: teal (92,216,212). Lower blade: deep teal (66,197,199).
+  - The halves meet along an up-bowed slit that shows a sliver of the lit yellow lens, with ink edges. The bow reads as a laugh.
+  - This follows batch 1's rule: teal lids slide over the yellow lenses, and closed means full teal.
+- **Iris diaphragm (😬):** the lens's iris is stopped down to a small pupil, which reads as tension.
+- **Speaker grille (his face plate):**
+  - *Grin* (😆): the grille opens into a wide D-shaped grin, with cream slats over dark-teal speaker cloth.
+  - *Clench* (😬): the grille is a flat bar, with cream slats split by ink bars (a clenched pattern).
+
+### Where they are drawn
+
+- **Masks:** his batch 1 face region (`closed`), and `plate`, which is `closed` below y 445 (his eye band stays approved there).
+- **Measured:** 0 px changed outside the face region in both render paths, and 0 px outline change.
+- **Replaced:** batch 1's 😆 (the `> <` glyphs) is superseded and kept as `heads/superseded-head-u1f606-grinning-squinting.native.json`.
+- **Sheets:** `before-after.png` shows before and after, and `batch-sheet.png` has the full set.
+
+### What the other mechanisms could carry (batch 2 ideas, not built)
+
+- A magic-eye tuning indicator as a pupil.
+- An oscilloscope trace as the mouth line.
+
+Batch 1's generated faces (lids and simple mouth lines) already fit the shutter-and-plate reading.
+
+**Billing:** Mator used no extra calls. The ledger for both characters is in `tools/billing.json`: 45 Nano Banana calls and 19 Recraft images, against the extended 52 + 52.
+
+**Rebuild:**
+- `node tools/layers.mjs ./mator.mjs $PWD/tools/procedural-spec.json $PWD`
+- then `sheets.mjs`, `legibility.mjs` and `verify.mjs`.
+
+The pre-rework report is `tools/report-batch1-before-advice31.json`.
+
+**Qualification: UNKNOWN until the operator reviews.**
