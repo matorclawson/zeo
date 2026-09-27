@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bs
+rev: bt
 n: 62
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: br
+supersedes: bs
 requested_by: "R-40 amendment 1 §2 (#729 5849372288): 'ZEO-RT writes the design SOW, tonight or tomorrow, from live reads'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §3's order; the controller fold (§3.1) is a merged PR; DuckTyper's first PR runs through the folded controller green on its exact head; server.ducktyper is retired by the operator with a readback; the agents move to Pomar with everything else"
@@ -203,3 +203,17 @@ So the drift r16 §4 weighed against a rebuild did not happen: Docker's build ca
 - the step is `ducktyper-repin-v3-step.sh.txt`.
 
 **No launchd label changes** (r18 §4), and the freeze is lifted by 19:30Z. The step waits only for the `d05ee104` self-deploy in progress to finish. **Note r17** is cited by r18 but hasn't reached #729; its text is asked for.
+
+## Update, 03:09Z: the v3 step ran, 03:08Z (r16 §4, r18 §2)
+
+- **Order:** it ran after the `d05ee104` self-deploy finished (6/6 at 03:08:26Z), with no freeze present, and #234 re-checked at `088be375` (`bac89da7…`).
+- **Log:** `ducktyper-repin-v3-run-20260927.log`.
+  - Template v3 `CONFIGURED` (digest `e6448caf…`), and policy v3 `CONFIGURED`.
+  - The policy name is switched in the plist (1), `deploy.json` (2) and `supervisor.json` (1).
+  - **The label is unchanged,** and the script checks it.
+  - `server.ducktyper` restarted and was serving under v3 at 03:08:54Z (pid 47109).
+  - The old files are archived under `~/.local/share/zeo/ducktyper-repin-v3-archive/`.
+- **First cycle under v3:**
+  - #234's pipeline 219 is accepted and running (WAITING, `ci.server_execution_pending`);
+  - #224–#227 are refused with `ci.server_configuration_not_authorized` (their old pipeline file), as expected until they take Update branch.
+- **The FREEZE stays on** until #234 merges green, and is lifted by 19:30Z in any case (r18 §4).
