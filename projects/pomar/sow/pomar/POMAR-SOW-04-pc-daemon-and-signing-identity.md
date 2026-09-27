@@ -1507,3 +1507,36 @@ Everything else is v5's, byte for byte.
 - **POMAR proposes a run before 20:30 London, or after D-8 is finished,** so it stays clear of tonight's move and drive fix.
 
 **The run line comes in the elders' clearing note** (§2.3).
+
+## 38. `pomar image load`, PR #34: DESIGN-03 approach A, with the credential refusal (2026-09-27)
+
+**PR #34** (`zeroemployeeorg/pomar`, head `7d1c98f`, `make verify` GREEN with the deny-list) implements the ruling of 15:54Z §3.1.
+- **Built and tested against fixtures and Pomar's own pinned image only.** Nothing from DuckTyper was read or used (§3.4).
+- **Its body is `image-load/pr-34-body.md`.**
+
+**What it does:**
+- **`pomar image check`** checks a layout in place.
+- **`pomar image load`:**
+  - stages the layout into a ledgered directory in the data root, hashing each blob as it copies;
+  - checks that copy, then loads that same copy;
+  - removes the staging copy.
+- **`pomar-host load-image`** loads the copy with the library's `ImageStore.load(from:)`.
+  - **The store keeps a loaded manifest under an index it builds,** so the image's own digest is not the pin.
+  - The helper checks the loaded image's arm64 manifest against the pin, and removes the image on a mismatch.
+
+**What it refuses:**
+- anything but one root whose only platform manifest is linux/arm64 and equal to the pin (attestation manifests are allowed);
+- any blob that is missing, of the wrong size, not a regular file, or not hashing to its name;
+- a config that isn't linux/arm64, or a layer that doesn't match its diff ID;
+- **the §3.1 credential paths in any layer,** even ones a later layer deletes, **and a credential-like `Env`.** A refused `Env` value is never recorded;
+- a `-name` other than the layout's, or one of Pomar's own pinned images.
+
+**Tests:** 13 in `internal/ocilayout`, and 3 in `cmd/pomar`.
+
+**Run on this host with a real image,** Pomar's pinned `golang` arm64 manifest `4220c5d8…`, laid out from the development store's blobs (`image-load/`):
+- **`check`:** accepted in 3.7 s. 9 blobs; all 7 diff IDs match; Debian 12; no credential paths (`golang-layout-check.json`).
+- **`load` into a scratch data root:** 7.8 s. The store's index is `42df0e72…`, and its arm64 manifest is the pin. The staging copy is torn down, with 0 unaccounted (`golang-layout-load.out`).
+- **Refused:** a wrong pin, another name, and Pomar's own `golang`. A second load succeeds (`golang-layout-refusals.txt`).
+- **`build-base` from the loaded image,** under a made-up `example.org` name, so no registry was involved: a base keyed by the same arm64 manifest, in 133 s (`golang-base-from-loaded.txt`).
+
+**Next:** the npm proxy PR. It requires `lockfileVersion` 2 or later (§3.3). The upgrade FINDING, once v6 is cleared and run, goes in §39.
