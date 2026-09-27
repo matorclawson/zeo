@@ -20,7 +20,7 @@ branch: records/zeo-rt
 last_host: matormini
 issue_first: true
 next_three_acts:
-  - "ZEO-LEDGER: yes or changes on the four calls (#734 5858661320)"
+  - "ZEO-RT: open the bridge PR once the operator's break-glass push lands (#749 item 7), then gmake verify on the new main after merge"
   - "ZEO-RT: zeo stream up/restart/status for the Architect on the managed endpoint, with the identity binding"
   - "ZEO-RT: actor.inject and actor.answer on the runtime socket; actor.started emitted"
 ---
@@ -73,3 +73,38 @@ D1 is due by 2026-09-30.
 ## 7. SOW-41 rev b agreed (19:35Z)
 
 `ada453a0`. §11 (ZEO-RT's four points), §12 (ZEO-RT issues POMAR's remote generation through `zeo message session start`), §13 (the import contract) and §14 are all agreed. The slice follows the gate-integrity work.
+
+## 8. Elders' note r12 (#734 5859309422): the session-start rules, adopted into the slice (19:59Z)
+
+**§3.1, an idempotent start.**
+- `zeo message session start --request-id <id>`: the MacBook session chooses the request id.
+- The runtime records (endpoint, request id) → generation.
+- The token is derived, not stored: HMAC(the runtime's gateway secret, endpoint | generation | request id).
+- So a retry with the same request id while that generation lives returns **the same generation and token.** A dropped SSH response followed by a retry never creates N+2.
+- A request id whose generation has ended is refused: `message.session_request_spent`.
+
+**§3.2, who may replace a live generation.** A new start never replaces generation N while N is live. N ends only by one of these:
+- `session end`, presented with N's token;
+- expiry: N's lifetime is fixed at issue and returned with the token;
+- operator revocation: `zeo message session revoke --generation N`, run locally on matormini, never through the gateway.
+
+Otherwise the start is refused with `message.session_live`, which names N and its expiry. Generations only increase, so a stale process can't take control back by asking again.
+
+**§3.3, the forced-command allowlist.** `zeo-gateway` accepts exactly five verbs:
+- `session start`
+- `session end`
+- `inbox`
+- `ack`
+- `answer`
+
+Anything else is refused with `gateway.verb_refused`. There is no shell, and no argument passes through except the parsed fields. A test checks the verb list.
+
+**§2.2, the seat lifecycle.** The Architect **may request** a start, stop or restart through `zeo stream`. It **may invoke** one only when one of these is presented:
+- an operator instruction's reference; or
+- an approved recovery procedure that names the act.
+
+`zeo stream` records which one applied, and without one it refuses (`stream.architect_invoke_unauthorised`). The operator marks this line in SOW-42 §6. ZEO-RT implements whatever the operator marks.
+
+**§2.3, safe retries.** ZEO-RT's D1 review checks this. A retry after a lost response reuses the same operation id, after `message.reconcile`, and is accepted. A second logical answer to an already accepted operation is refused.
+
+SOW-41 rev c records these; that's ZEO-LEDGER's to write.
