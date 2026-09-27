@@ -1,13 +1,13 @@
 ---
 sow: zeo-rt
-rev: bm
+rev: bw
 n: 60
 schema_rev: 17
 genre: sow
 project: zero-employee
 created: 2026-09-26
 updated: 2026-09-26
-supersedes: bh
+supersedes: bm
 requested_by: "R-40 §3 (#729 comment 5848577998): 'ZEO-RT files one SOW before the pause tomorrow at 21:00 London … written from the records CI already keeps … per-stage minutes for the last 20 pipelines; how much of the local gate repeats the server gate; how many runs today were caused only by main moving'"
 status: RULING-REQUESTED
 done_when: "the elders rule on §4's order; the first cut runs on a real PR and its numbers are posted; the weekly figures (R-40 §2) meet the target two weeks running"
@@ -227,3 +227,12 @@ These come from the same records, until the target holds two weeks running. **Th
 - **`TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation`:** each pass keeps the production 5 s budget. The number of passes is now bounded by 60 s of wall time instead of three, and every expired pass must still have kept the obligation unchanged.
 - **`TestConcurrentProcessesHaveOneSubmissionClaimAndCrashRecovery`:** the 10 s barrier only guards against a hang; nothing in it is timed. Both children are re-executions of the race-built test binary, and on a contended two-CPU agent that took over 10 s just to start. It is now a 2-minute hang guard.
 - **On matormini the service test fails at setup** (`ledger.store_configuration_invalid`), on unchanged `main` too: its fixture refuses this host's Homebrew `git`. The gate VM runs it.
+
+## Update, 03:23Z: #183 merged 03:21:22Z (`main` `4d0258a6`); the switch-on step is posted (#729 5852266863)
+
+- **A, ZEO-RT's step:** `keepgreen-switch-on.sh.txt` installs policy `org-runtime-production-20260926-v3` (`900e4f98…`: v2 plus the flag), switches that name in three files, and restarts the controller once.
+  - **No launchd label changes.**
+  - It runs as soon as `4d0258a6` is deployed to the controller (the script checks that), before 19:30Z.
+- **B, the operator's act:** untick "Require branches to be up to date before merging" in ruleset **main** (21196807), after ZEO-RT posts "switch-on DONE".
+- **D-8 is unaffected:** its manifest names no policy.
+- **#183 took Update branch once more** before merging, on `6ff6d4af`. That's the last merge that should need it.
