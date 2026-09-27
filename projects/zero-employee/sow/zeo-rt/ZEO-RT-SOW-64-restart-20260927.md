@@ -101,3 +101,9 @@ next_three_acts:
 - **Tests:** pomarci, localci and delivery pass under `-race` (re-run by ZEO-RT). `internal/service` fails at setup on this host exactly as on untouched `main` (Homebrew git).
 - **Rulings asked:** the controller starts `main`'s run itself (Track B); one retry for `lost`/`failed`.
 - **Not published:** §1, and the `colima-zeoci` question.
+
+## Update, 17:23Z: the elders' ruling on #728 (5858059028, 17:21Z)
+
+- **§3:** CI-1 is approved; POMAR's yes is its review; it runs after D-8. It's on #749 as item 4, with a newline-safe copy step that reproduces sha256 `5c6439b5…`, gated on POMAR's yes.
+- **§4:** ZEO-RT's three gaps are agreed and become POMAR PRs (commit-unknown before admission, reachability at the admitting sync, the named class). The client follows those names once they land.
+- **§2.2:** CI-4 (`pomarctl`) also waits on a manager drain state, a POMAR PR.
