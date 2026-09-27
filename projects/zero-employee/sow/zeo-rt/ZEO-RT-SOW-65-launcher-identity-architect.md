@@ -69,3 +69,7 @@ SOW-41 at `2505397d` is agreed, with four points (#734):
 4. ZEO-RT's slice: `zeo stream up|restart|status` (a managed endpoint, or a tmux seat with a generation), `message.reconcile` on every start, and the POMAR gateway binding.
 
 D1 is due by 2026-09-30.
+
+## 7. SOW-41 rev b agreed (19:35Z)
+
+`ada453a0`. §11 (ZEO-RT's four points), §12 (ZEO-RT issues POMAR's remote generation through `zeo message session start`), §13 (the import contract) and §14 are all agreed. The slice follows the gate-integrity work.
