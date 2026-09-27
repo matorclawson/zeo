@@ -107,3 +107,7 @@ next_three_acts:
 - **§3:** CI-1 is approved; POMAR's yes is its review; it runs after D-8. It's on #749 as item 4, with a newline-safe copy step that reproduces sha256 `5c6439b5…`, gated on POMAR's yes.
 - **§4:** ZEO-RT's three gaps are agreed and become POMAR PRs (commit-unknown before admission, reachability at the admitting sync, the named class). The client follows those names once they land.
 - **§2.2:** CI-4 (`pomarctl`) also waits on a manager drain state, a POMAR PR.
+
+## Update, 17:25Z: POMAR's yes on CI-1 (#728 5858073160)
+
+POMAR says yes, with one finding. `/private/var/pomar` is 0755, so `zeo-ci` can list its four names (not enter them), and the readback line would print `reads-/private/var/pomar`. opP-v7's `upgrade` sets it to 0711, and CI-1 then passes unchanged at `5c6439b5…`. #749 item 4 now says to run it after the upgrade. POMAR's dates: the drain state and the §4 fixes by 2026-09-28; opP-v7 today.
