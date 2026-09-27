@@ -3,6 +3,12 @@
 # qualified Go artifact/source. Run builds/tests only in the admitted isolated venue.
 SHELL := /bin/bash
 .SHELLFLAGS := -eu -o pipefail -c
+# GNU Make 3.81 (the make macOS ships) ignores .SHELLFLAGS, so every recipe would run without -e
+# and pipefail and a failing command could pass the gate. Refuse it by name; run the gate with
+# GNU Make 3.82 or later, for example gmake (elders' note r11, ZEO-RT 2026-09-27 19:12Z).
+ifeq ($(filter oneshell,$(.FEATURES)),)
+$(error zeo.make_too_old: GNU Make $(MAKE_VERSION) ignores .SHELLFLAGS; run the gate with GNU Make 3.82 or later, for example gmake)
+endif
 .DEFAULT_GOAL := verify
 .NOTPARALLEL:
 
