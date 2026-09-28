@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 23
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,8 +17,8 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: cb757b7b
-last_head_work_repo: 37ff7078
+last_head_sow_repo: dc92dc08
+last_head_work_repo: 2f8dc3b5
 open_questions:
   - id: zeoapp#22#o1-pr22
     q: "Resolved: the operator merged #22; main is 37ff7078 and green (§2)."
@@ -41,11 +41,22 @@ open_questions:
   - id: zeoapp#23#o2-prototype-verdict
     q: "To the operator, when it comes: the verdict on the r14 §4.4 prototype, captured from SwiftUI/AppKit beside the Apple and Things references (r14 §8.1–§8.2). Nothing of it merges into the product before that."
     status: OPEN
+  - id: zeoapp#23#o3-pr23
+    q: "To the operator: review and merge zeoapp PR #23 (r13), gated green on its exact head 2f8dc3b5."
+    status: OPEN
+  - id: zeoapp#23#o4-console
+    q: "To the operator: unlock eng-uk-0006's console, so the r14 prototype's 22 states can be captured faithfully (a self-drawn run can't show materials, selection or the accent)."
+    status: OPEN
 next_three_acts:
   - "ZEOAPP: the r13 branch: the Thread title fix corrected to the frontmatter line (§4), the Cockpit request test, the hover check and launch median in the driver; gate its exact head; open its PR"
   - "ZEOAPP: r14 §8.1 reference sheet, then §8.2 prototype, then §8.3 prose inventory, each filed here as a rev"
   - "elders: o4's receipt and o1's routing; operator: the prototype verdict (o2)"
 ledger:
+  - claim: pr23-green
+    state: FINDING
+    commit: 2f8dc3b5
+    check: "evidence ZEOAPP-SOW-23/gate-runs/pr23-2f8dc3b-make-verify.result: exit 0 in 416 s; log sha256 8173200e3babb99bc157bb939eff416b1b76e5193fe6f216a343f8ee99e29823; its records-store PASS line names the new title and Cockpit-request tests"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: main-37ff707-green
     state: FINDING
     commit: 37ff7078
@@ -58,7 +69,7 @@ ledger:
     gate: "make screens with SCREENS_CAPTURE=1 on eng-uk-0006, compared by imgdiff.swift"
 ---
 
-**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `FINDING`: verified observations; the work goes on with r13's fixes and r14 §8 in order · **Lifecycle:** RECON · **Rev:** a
+**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `FINDING`: verified observations; the work goes on with r13's fixes and r14 §8 in order · **Lifecycle:** RECON · **Rev:** b
 
 # ZEOAPP-SOW-23: r13 and r14 adopted, main green at 37ff707, and the first sheet that leads with what changed
 
@@ -145,3 +156,37 @@ The Thread title appears twice on this sheet (`thread-open`), but not where r13 
 - the operator's adoption is quoted in §1;
 - the pointer goes on #740;
 - no decision exists only in chat.
+
+## 8. Rev b: #23 opened, the reference sheet, the prose inventory, and the prototype waits on the console
+
+**PR #23 (r13):**
+- It carries the corrected Thread-title fix (§4): the frontmatter line drops a title that the thread's header already shows, whether alone or after a prefix.
+- It adds the tested Cockpit request, and the Records folder pane at 240–320 pt, down from 260–420.
+- It adds the pixel hover check and the launch median to `make screens`.
+- Its exact head `2f8dc3b5` is up to date with `main`. Its gate ran natively: exit 0 in 416 s (`gate-runs/pr23-*`). The gate is also posted in the PR (R-41a).
+- Its screens come once it merges, in the next sheet.
+
+**r14 §8.1, the reference sheet:** [`reference/README.md`](../../evidence/zeoapp/ZEOAPP-SOW-23/reference/README.md). It shows Notes with a recording and its transcript, Writing Tools on a selection, and Things' open to-do, each with what it shows, what it leaves out, and the rules the prototype takes from it. Two places where the reference differs from r14's wording are named there, for §4.3 to settle:
+- Notes keeps playback in the transcript pane, not the toolbar;
+- Writing Tools doesn't repeat the passage.
+
+**r14 §8.3, the prose inventory:** [`prose/README.md`](../../evidence/zeoapp/ZEOAPP-SOW-23/prose/README.md). It covers 349 lines of on-screen prose in `app/Operator` at `37ff7078`, each with its kind and a proposal: remove 85, glyph and hover 55, shorten 154, move to Info 7, keep 48.
+- **How it was made:** a subagent wrote it, and it checked each row against `origin/main` at its line. ZEOAPP re-checked six rows by hand against the source, and all matched.
+- **Only two rows cite a record** ("contract v1 §5" and "§3", both in Info panels).
+- **Found along the way:**
+  - three views that are never shown;
+  - prose outside `app/Operator` that the inventory doesn't cover;
+  - three places where notes are drawn in a bordered field, which breaks r14 §4.1.3.
+- **The removals are not applied yet.** They go through r14 §4.1 with the prototype's verdict, so the product doesn't change twice.
+
+**r14 §8.2, the prototype:** branch `zeoapp/prototype-2026-09-28` at `4d3c77e`, local, one commit on `main` `37ff7078`.
+- It is compiled only into the screens build. `make screens` with `SCREENS_PROTOTYPE=1` captures it.
+- It has 11 states in each theme:
+  - the meeting at rest, with its transcript, and with a selection;
+  - asking, asked, and asked while waiting;
+  - the to-do empty, working, ready for review, waiting, and unavailable.
+- **It typechecks in both configurations, and all 22 states render.** They are self-drawn so far: layout only, because the sidebar's material, the selection and the accent need the faithful capture.
+- **Two things are drawn rather than live:** the text selection, and the popover, which macOS puts in a window of its own.
+- **Holding on the console (zeoapp#23#o4).**
+
+**Next act:** on the unlock, the faithful capture of the prototype beside the references, filed here as rev c.
