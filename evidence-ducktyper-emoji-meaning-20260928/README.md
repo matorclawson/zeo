@@ -325,3 +325,18 @@ Wiring body signs into the planner is not small, so it waits for the operator's 
   - tests of @sa/comic-primitives (853), @sa/assets (42) and @sa/comic-slides (402);
   - `dt lint-ci` exit 0.
 - **The commit** ran its hooks (lint-staged, content-lint).
+
+## Devil tail v2-curl, wired as a body sign (operator chose v2 curl, 2026-09-28)
+
+![977 S7 before/after](devil-tail-wired-977-S7.jpg)
+
+The tail is now drawn by the renderer itself, as a body sign on Prof Rod's pose rather than inside his head asset.
+- **What changed:** only 977 S7 (😈 on the presenting pose). Every other slide, the cover and the thumbnail are identical to the pixel.
+- **Where the tail sits:** it comes from behind his upper arm, rises past the shoulder and hooks beside his head.
+- **Layout:**
+  - The head box shrinks 0.74 % at that framing (50.27 → 49.90 px, above the 22.1 px floor).
+  - The layout keeps balloons off the tail.
+  - A panel can turn the tail off with `signs: {devil-tail: false}`.
+- **Status:** candidate until the operator approves the rendered panel.
+- **Branch:** ducktyper `codex/devil-tail-body-sign` at `533e71c0` (on main `7d7b0b80`). R-41 `make verify`: exit 0 in 326 s (Mac, Node 24).
+- **Original sheet:** `$SA_MEDIA_ROOT/rigging/emoji-meaning-20260928/devil-tail-wired/before-after-977-S7.png`, sha256 `0c9754c438991d5a8cdc4c926bf44ea2d4ae9387f68da6108e21bb29a8f89849`. Its `README.md` and `report.json` are next to it.
