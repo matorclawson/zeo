@@ -8,8 +8,8 @@ project: zeoapp
 created: 2026-09-28
 updated: 2026-09-28
 requested_by: "the operator, adopting adviser notes r13 and r14 as binding: projects/zeoapp/briefs/zeoapp-adviser-note-r13-fourth-contact-sheet-2026-09-27.md (#740 comment 5859067734) and projects/zeoapp/briefs/zeoapp-adviser-note-r14-authoring-mock-1990s-design-2026-09-28.md (#740 comment 5878120242)"
-status: ACTIVE
-lifecycle: HANDOVER
+status: FINDING
+lifecycle: RECON
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeoapp
@@ -58,7 +58,7 @@ ledger:
     gate: "make screens with SCREENS_CAPTURE=1 on eng-uk-0006, compared by imgdiff.swift"
 ---
 
-**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `ACTIVE`: r13's fixes and r14 §8 in order · **Lifecycle:** HANDOVER · **Rev:** a
+**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `FINDING`: verified observations; the work goes on with r13's fixes and r14 §8 in order · **Lifecycle:** RECON · **Rev:** a
 
 # ZEOAPP-SOW-23: r13 and r14 adopted, main green at 37ff707, and the first sheet that leads with what changed
 
@@ -139,7 +139,7 @@ The Thread title appears twice on this sheet (`thread-open`), but not where r13 
 
 ## 7. Resting status
 
-`ACTIVE`: the r13 branch, then r14 §8 in order.
+`FINDING`. The work continues: the r13 branch, then r14 §8 in order, each filed as a rev of this SOW.
 
 **Channel audit:**
 - the operator's adoption is quoted in §1;
