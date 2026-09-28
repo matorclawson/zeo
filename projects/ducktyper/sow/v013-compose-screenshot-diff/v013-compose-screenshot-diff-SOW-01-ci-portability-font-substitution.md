@@ -347,3 +347,14 @@ render where every text glyph is traced back to a self-hosted `@font-face` (not 
 verified identically on at least one macOS machine and one Linux CI run before being committed as
 the new baseline — and the artifact-retention gap is closed so any future regression in this area
 leaves its own evidence behind.
+
+## Evidence manifest (R-30e, appended 2026-09-28)
+
+Under RULING-461 R-30e, binary evidence lives outside the repo, in the RodNAS-backed evidence store. The two screenshots this SOW cites were moved out of `projects/ducktyper/sow/v013-compose-screenshot-diff/evidence/` when this stream's branch was landed (org#753):
+
+| File | Path | Bytes | sha256 |
+|---|---|---|---|
+| ACTUAL (Linux repro) | `/Volumes/ZeoWork/zeo-evidence/ducktyper/v013-compose-screenshot-diff/V013-SOW-01/desktop-still-docked-1280x720.ACTUAL-linux-repro.png` | 48275 | `32d1c70ca0647b9a67908261045be33f48b3aeac0b672792df1e75d1e0d2d713` |
+| EXPECTED (baseline) | `/Volumes/ZeoWork/zeo-evidence/ducktyper/v013-compose-screenshot-diff/V013-SOW-01/desktop-still-docked-1280x720.EXPECTED-baseline.png` | 51399 | `8fc245e9b8ea67434fe412e90ffc81f5b6f60e0a2401d68ef148f40f77b2fcbc` |
+
+A `SHA256SUMS` file sits beside them.
