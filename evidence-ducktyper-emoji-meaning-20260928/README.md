@@ -194,39 +194,93 @@ Prof Rod is stating the solution.
 
 ## 5. Devil tail: prototype (not wired)
 
-Sheet: `devil-tail-prototype.png`. It shows all four of his poses, without and with the tail, on the new 😈 head. Renders and SVGs are in `devil-tail/`, and the tool is `tools/tail.ts`.
+### v2: a scorpion tail from his back (operator, 2026-09-28)
 
-**How it is drawn.**
-- **Shape.** Procedural vector: a tapered body from 40 to 16 units wide along a cubic curve, with a spade tip.
-- **Colour.** The horns' costume red, rgb(200,38,32), with his ink outline at 9 units.
-- **Layering.** It is drawn first inside the pose body's ink, so every body part occludes its root and it emerges from behind him.
-- **Material.** It sits under the figure's one cardboard material, so it gets the same rim.
-- **Composer.** It uses the repo's own composer (`composeRigFigure`, and `rigFigureView` with signs).
-- **Anchor per pose:**
-  - `relaxed`: his hands hang at hip height, so the tail comes out from behind the viewer's-right trouser leg, below the hand, and curls up clear of it.
-  - `presenting`, `presenting-alt`, `presenting-wide`: the hip is free, so it comes out from behind the hip, under the sweater hem.
+The operator on v1: "the tail needs improvement, it does not look realistic how it comes out, one idea is that it pops out between the shoulder and the head of profrod, like a scorpio tail."
 
-**Status: a design note, left for the operator's yes.** Wiring body signs into the planner is not small or clean enough for this PR. The work would be:
+**Sheets:**
 
-1. **Registry.** A sign declares where it attaches, for example `devil-tail: {status: candidate, on: body}`. Then `"😈": {head: mischievous-grin, signs: [horns, devil-tail]}` resolves the head signs and the body signs separately. The vocabulary's `needs` is unchanged: the tail stays optional.
-2. **Per-pose attachment.** Each pose's `<pose>.anchors.json` gets a `bodySigns.tail` record:
-   - a root hidden behind the body;
-   - an exit and a curve (the four `TAIL` curves in `tools/tail.ts`, measured on these poses);
+| Sheet | What it shows |
+|---|---|
+| **`devil-tail-v1-vs-v2.png`** | v1 against v2 base, on all four poses |
+| **`devil-tail-v2-variants.png`** | the four arcs to pick from |
+| **`devil-tail-v2-floor.png`** | the head box drawn at 22 and 44 px |
+
+Renders, SVGs and `tail-v2-report.json` are in `devil-tail-v2/`. The tool is `tools/tail-v2.ts`, and the sheets come from `tools/tail-v2-sheet.mjs`.
+
+**How v2 is drawn.**
+- **Route.** The root sits behind the upper back. The tail shows in the gap between the shoulder and the head, rises outside the hair, and arches over like a scorpion's tail. The spade points forward, toward the head, near the crown.
+- **Occlusion.** It is drawn first inside the body ink, so the sweater, the hair and the horns all cover its root. It reads as coming from his back.
+- **Look.** It uses the same drawing as v1: a tapered body, now 44 → 18 units wide, with a spade. The colour is the horns' red with his ink outline, under the one cardboard material. It is composed with the repo composer.
+- **Consistency.** The head sits at the same place in all four poses (use translate(328 40)), so a single curve per variant is consistent on relaxed, presenting, presenting-alt and presenting-wide.
+
+**The four arcs** (pick one):
+
+| Variant | What | Hair gap | Horn gap | Face box gap | Hands gap (min over poses) | Top y |
+|---|---|---|---|---|---|---|
+| `v2-base` | over the viewer-right shoulder; the spade forward, beside the crown | 47 | 123 | 55–64 | 67 | 38 |
+| `v2-curl` | a tighter hook; the spade points down and forward beside the head | 36 | 91 | 55–64 | 66 | 32 |
+| `v2-tall` | a taller, wider arc; the spade level with the horns | 57 | 107 | 57–66 | 60 | 20 |
+| `v2-left` | the base arc, mirrored over the viewer-left shoulder (his fuller hair side) | 65 | 136 | 55–64 | 24 (presenting-wide) | 38 |
+
+How the gaps are measured:
+- All gaps are in figure units; the head box is 478 tall.
+- Each gap is from the tail's edge, before the 4.5-unit ink stroke and the material rim.
+- The hair gap is from the visible arc (above the shoulder line) to the approved head silhouette.
+- The horn gap is to the horn outlines.
+- The hands gap is to the hand boxes.
+- Top y must stay at or above 10, because the material sheet starts at y 0.
+
+Two findings:
+- **`v2-left` is the tightest on the hands:** 24 in presenting-wide, where his viewer-left hand is raised. That is at the 24-unit floor proposed below.
+- **An earlier draft was dropped.** Its spade peaked above y 0, left the material sheet and was clipped. Every variant is now kept inside the sheet.
+
+**At 22 and 44 px.** The figure was drawn so its head box is 22 or 44 px tall, with the material in panel px at that scale. I counted the pixels that differ by RGB > 60 from the same figure without the tail.
+
+| Head box | Tail px inside the head box | Tail px in the widened crop |
+|---|---|---|
+| 22 px (26×22 box) | 0–8 across variants and poses | 86–128 |
+| 44 px (51×44 box) | 1–32 | 328–606 |
+
+- **So the tail sits beside the head box, not in it.** It does not clutter the face.
+- **It is still silhouette.** Under K3.4 a sign is protected face area, so the tail widens what the head's protected area has to be: the widened crop.
+- **At 22 px** it still reads as a red arc with a spade.
+
+### v1 (rejected, kept for comparison)
+
+Sheet: `devil-tail-prototype.png`. The tool was `tools/tail.ts`, and the renders are in `devil-tail/`.
+- **What it did.** The tail came out from behind the hip or trouser leg and curled up beside his leg.
+- **Why it was rejected.** The operator: "does not look realistic how it comes out".
+
+### Design note (updated for v2), left for the operator's yes
+
+Wiring body signs into the planner is not small, so it waits for the operator's yes.
+
+1. **Registry.** A sign declares where it attaches, for example `devil-tail: {status: candidate, on: body}`. Then `"😈": {head: mischievous-grin, signs: [horns, devil-tail]}` resolves the head signs and the body signs separately. The vocabulary's `needs` is unchanged, so the tail stays optional.
+2. **Per-pose attachment, at the upper back and shoulder.** Each pose's `<pose>.anchors.json` gets a `bodySigns.tail` record with:
+   - a root hidden behind the upper back, below the collar, between the shoulders;
+   - the side (`left` or `right` shoulder, the operator's pick);
+   - the curve, which is the variant's cubic chain in figure units (`tools/tail-v2.ts`), measured on the pose;
    - optionally a `flipX` for a mirrored pose.
 
-   A pose without the record refuses the sign: a planning error before render, never a guess.
+   The head is placed identically in Prof Rod's four poses today, so one curve fits them all. A pose whose head sits elsewhere carries its own curve. A pose without the record refuses the sign: a planning error before render, never a guess.
 3. **Composition.** `composeRigFigure(body, head, {bodySigns})` inserts body signs at the start of the ink, behind every part, under the one material. The browser bundle (`RigHeadRegistry.ts`) carries the sign files.
-4. **Layout.** The figure's painted box grows to include the tail: `rigFigureView(withSigns)`, plus the anchors' `body`/`tight` boxes unioned with the tail box. The camera frames the tail, and the stage solver keeps props, other characters and balloons clear of it.
-5. **Protected-area rules**, all measured per pose, with a test for each:
-   - the visible tail keeps at least 24 figure units clear of the hand boxes, so it never reads as held;
-   - it stays below the shoulder line and outside the head box and the mouth or balloon-tail zone;
-   - it never crosses the chest lettering and never covers the shoes;
-   - it stays inside the material sheet with the rim pad, and above the feet line.
-
-   Measured on the prototype: the relaxed spade clears the hand box by about 40 units, and the presenting spades clear it by about 45.
+4. **Layout.** The figure's painted box grows to include the tail: `rigFigureView(withSigns)`, plus the anchors' `body`/`tight` boxes unioned with the tail box. The tail now rises beside the head, so the balloon and its tail must also avoid it:
+   - the stage solver treats the tail box as part of the figure;
+   - the balloon keeps its tail pointing to the mouth, never across the arc.
+5. **Protected-area rules.** All are measured per pose, each with a test:
+   - **Head box (K3.4).** The tail is part of the head's silhouette, so it counts as protected face area:
+     - it may not enter the face box;
+     - its visible arc keeps at least 32 units from the hair silhouette and at least 60 from the horns;
+     - at the 22 px floor it adds at most 10 px inside the head box;
+     - the head's protected area becomes the head box unioned with the tail box.
+   - **Hands.** The visible tail keeps at least 24 figure units from the hand boxes, so it never reads as held.
+   - **Mouth.** It never crosses the mouth or the balloon-tail zone.
+   - **Material.** It stays inside the material sheet (top y at least 10, so the spade is never clipped).
+   - **Emergence.** Below the shoulder line, the tail must be hidden by the body, so no root shows.
 6. **Tests.**
    - Each pose recomposes byte for byte without the tail.
-   - With the tail: the clearances and bounds above.
+   - With the tail: the clearances and the bounds above.
    - A pose without `bodySigns.tail` refuses the sign.
 
 ## Files
@@ -235,14 +289,15 @@ Sheet: `devil-tail-prototype.png`. It shows all four of his poses, without and w
 |---|---|
 | `before-after-devils.png` | 😈 👿 before and after (full, 44 px, 22 px) |
 | `kept-recolours.png` | 🥶 🥵 😳, kept (unchanged) |
-| `devil-tail-prototype.png`, `devil-tail/` | the tail prototype on the four poses |
+| `devil-tail-v1-vs-v2.png`, `devil-tail-v2-variants.png`, `devil-tail-v2-floor.png`, `devil-tail-v2/` | the v2 scorpion-tail prototype, its four arcs and its 22/44 px check |
+| `devil-tail-prototype.png`, `devil-tail/` | the v1 tail prototype (rejected) |
 | `exploration/devil-candidates*.png` | the base-face options for 😈 and 👿 |
 | `heads/head-u1f608-mischievous-grin.native.json`, `heads/head-u1f47f-scowl.native.json`, `heads/index.json` | the new head assets (drop-ins, candidates) |
 | `report.heads.json` | the composed 😈 👿 (base + horns) digests; they supersede the emanata layer's |
 | `face-audit.json` | face-sharing groups before and after, per character |
 | `figures/` | the 😈 👿 full renders |
 | `976/` | the S3 before/after sheet and the render record |
-| `tools/` | `meaning-lib.mjs`, `brows.mjs` (the band composition), `build-heads.ts`, `devil-candidates.mjs`, `sheets.mjs`, `tail.ts`, `tail-sheet.mjs`, `face-audit.ts`, `s3-sheet.mjs`, plus the inspection helpers `facegrid.mjs`, `zoomband.mjs`, `measure-features.mjs` |
+| `tools/` | `meaning-lib.mjs`, `brows.mjs` (the band composition), `build-heads.ts`, `devil-candidates.mjs`, `sheets.mjs`, `tail.ts`, `tail-sheet.mjs` (v1), `tail-v2.ts`, `tail-v2-sheet.mjs`, `face-audit.ts`, `s3-sheet.mjs`, plus the inspection helpers `facegrid.mjs`, `zoomband.mjs`, `measure-features.mjs` |
 
 **Host.** Every render ran on macOS with Chromium via Playwright. The engine is the native-vector player (`comic-h5-reading-order` worktree, read only; the same one the emanata layer used). The approved paper scene is used at rest frame 0, with the final cardboard look. The tail sheet uses the repo composer on this branch. These are local renders, not the server pipeline.
 
