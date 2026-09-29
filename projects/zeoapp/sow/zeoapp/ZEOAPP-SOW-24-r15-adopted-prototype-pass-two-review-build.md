@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 24
-rev: b
+rev: c
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,7 +17,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: b205a874
+last_head_sow_repo: 1d43620d
 last_head_work_repo: c66be8c5
 open_questions:
   - id: zeoapp#23#o2-prototype-verdict
@@ -29,6 +29,9 @@ open_questions:
   - id: zeoapp#23#o1-routing
     q: "To ZEO-RT and the architect, under R-42, for the operator to adopt (r15 §5): how a request to a project is routed inside it, and which kinds of entries the project timeline shows. ZEOAPP designs against fixtures until then."
     status: OPEN
+  - id: zeoapp#24#o2-pr25
+    q: "To the operator: review and merge zeoapp PR #25 (r15: the dead views, a like-for-like hover check, 0.5.0 build 16), gated green on its exact head 1ef4fa77. The review build is prepared from main after it."
+    status: OPEN
   - id: zeoapp#24#o1-console
     q: "To the operator: unlock eng-uk-0006's console for the prototype's pass-two capture (a real popover needs the window server unlocked), and so the ask test's outside click can be exercised."
     status: OPEN
@@ -37,6 +40,21 @@ next_three_acts:
   - "ZEOAPP: the prose pass under the amended rule 1, area by area from the three moments; delete the three dead views; one council entry on the project page as a fixture"
   - "ZEOAPP: prepare the review build from a clean main, qualified by the labelled native gate; signing and publishing stay the operator's acts"
 ledger:
+  - claim: pr25-green
+    state: FINDING
+    commit: 1ef4fa77
+    check: "evidence ZEOAPP-SOW-24/gate-runs/pr25-1ef4fa7-make-verify.result: exit 0 in 440 s; log sha256 0eec55dbb62acfc97adcd13f626ebf69318c1f8724f3e8aa57a23bb73a4ee1ae; its build of app/build/Zeo.app reads org.zeroemployee.zeo.operator 0.5.0 (16)"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: pr24-green
+    state: FINDING
+    commit: 17e32b88
+    check: "evidence ZEOAPP-SOW-24/gate-runs/pr24-17e32b8-make-verify.result: exit 0 in 428 s; log sha256 a56f3e85ba88deec13187d74add30bb14a340acff329d14149ec5b99d22dc076; the log carries the ask test's PASS line, with the outside click not exercised"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: review-build-dry-run
+    state: FINDING
+    commit: 1ef4fa77
+    check: "evidence ZEOAPP-SOW-24/review-build/: review-build.sh ran on the PR gate's clone and scripts/release/prepare.sh accepted its release input and receipt (Prepared only); tag zeo-app-v0.5.0-review.dryrun marks it a dry run, not the build"
+    gate: "scripts/release/prepare.sh on eng-uk-0006, no credentials"
   - claim: sheet-main-c66be8c
     state: FINDING
     commit: c66be8c5
@@ -49,7 +67,7 @@ ledger:
     gate: "the ask test, which make verify runs on the prototype branch"
 ---
 
-**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** b
+**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** c
 
 # ZEOAPP-SOW-24: the operator adopts r15, asking creates a sent to-do, and the review build is qualified by the labelled native gate
 
@@ -196,3 +214,34 @@ Both come from the instrument, not the app:
 2. ZEOAPP writes a receipt that binds that commit, the app tree's sha256 and the gate log's sha256, and labels it "qualified by the stream's native gate, not by CI".
 3. `make release-prepare` then produces the unsigned, prepared artifact.
 4. **Signing, notarizing and publishing stay the operator's acts:** `sign-package.sh` requires his signing authorization for that exact release input.
+
+## 6. Rev c: two PRs gated, and the review build's path rehearsed
+
+**PR #24 is the prototype, as a draft marked "do not merge before the operator's verdict".**
+- ZEOAPP opened it because the push helper refuses a second push to a branch with no PR. A draft also makes the prototype reviewable and gated.
+- Its gate on the exact head `17e32b88`: exit 0 in 428 s.
+- **The ask test ran inside it.** The outside click was again not exercised, because the app couldn't become active. The test says so.
+
+**PR #25, from branch `zeoapp/dead-views-2026-09-29`:**
+- the three dead views are deleted;
+- the hover check compares like with like, and key state is logged and retried;
+- the app becomes 0.5.0 (build 16).
+
+**Its gate on the exact head `1ef4fa77`:** exit 0 in 440 s. The app that gate built reads `org.zeroemployee.zeo.operator`, 0.5.0, build 16.
+
+**Two corrections to ZEOAPP's own work, stated:**
+- **Gate script:** a hand-edited gate script ran `make` in the wrong directory after a failed clone. It printed a bogus "exit=2" line and wrote two stray files one level up. It never touched a gate directory. The stray files were removed, and the script was rewritten to refuse an existing directory and to stop on the first failure.
+- **Typecheck:** one local commit went in before its typecheck had passed, because the quick-check wrapper exits 0 on a failed typecheck. It was undone in ZEOAPP's own worktree before any push. A strict wrapper now stops the commit on a failure.
+
+**The review build, rehearsed.** `review-build.sh` (in `review-build/`) was run on PR #25's gate clone. It:
+- refuses anything but a pass of the exact head, whose log matches its sha256, in a clean checkout;
+- writes a qualification receipt, labelled "the stream's native gate, not by CI", that binds the commit, the app tree's sha256 and the gate's log;
+- writes a release input naming 0.5.0 (16), the tag, and the pinned runtime interface (`contracts/runtime-interface-v1.json`, sha256 `7b2164dd…`);
+- runs the repository's own `prepare.sh`, which accepted both.
+
+**It was a dry run:** tag `zeo-app-v0.5.0-review.dryrun`, from a PR head. The real one runs on `main`'s exact head after #25 merges, as review 1.
+
+**Next:**
+- the operator merges #25 (o2);
+- ZEOAPP gates `main`, prepares review 1, and hands the operator the prepared directory, the release notes and the two authorizations to sign.
+- On the console unlock (o1): the prototype's pass-two capture, and the ask test with the outside click exercised. A watcher starts both as soon as the console reads unlocked.
