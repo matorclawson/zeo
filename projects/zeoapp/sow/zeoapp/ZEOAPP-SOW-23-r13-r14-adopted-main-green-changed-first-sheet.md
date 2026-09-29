@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 23
-rev: c
+rev: d
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,8 +17,8 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: c0e10d39
-last_head_work_repo: 2f8dc3b5
+last_head_sow_repo: 3fbf2be1
+last_head_work_repo: c66be8c5
 open_questions:
   - id: zeoapp#22#o1-pr22
     q: "Resolved: the operator merged #22; main is 37ff7078 and green (§2)."
@@ -42,8 +42,8 @@ open_questions:
     q: "To the operator: the verdict on the r14 prototype, evidence ZEOAPP-SOW-23/prototype/README.md (22 faithful shots beside Notes, Writing Tools and Things, with the subtraction check). Two choices are his there: keep the passage line in the popover or not, and the to-do status line. Nothing of it merges into the product before the verdict."
     status: OPEN
   - id: zeoapp#23#o3-pr23
-    q: "To the operator: review and merge zeoapp PR #23 (r13), gated green on its exact head 2f8dc3b5."
-    status: OPEN
+    q: "Resolved: the operator merged #23 ('pr merged') as c66be8c5; main is green there (§10)."
+    status: RESOLVED
   - id: zeoapp#23#o4-console
     q: "Resolved: the operator unlocked eng-uk-0006 ('eng-uk is unlocked'); all 22 prototype states were captured faithfully (§9)."
     status: RESOLVED
@@ -52,6 +52,11 @@ next_three_acts:
   - "ZEOAPP: r14 §8.1 reference sheet, then §8.2 prototype, then §8.3 prose inventory, each filed here as a rev"
   - "elders: o4's receipt and o1's routing; operator: the prototype verdict (o2)"
 ledger:
+  - claim: main-c66be8c-green
+    state: FINDING
+    commit: c66be8c5
+    check: "evidence ZEOAPP-SOW-23/gate-runs/main-c66be8c-make-verify.result: exit 0 in 419 s; log sha256 3f12154f9b05b10aefa17f190e1a48d673fb035019f7e3ae479c60d571dbb213"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: pr23-green
     state: FINDING
     commit: 2f8dc3b5
@@ -69,7 +74,7 @@ ledger:
     gate: "make screens with SCREENS_CAPTURE=1 on eng-uk-0006, compared by imgdiff.swift"
 ---
 
-**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `FINDING`: verified observations; the work goes on with r13's fixes and r14 §8 in order · **Lifecycle:** RECON · **Rev:** c
+**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `FINDING`: verified observations; the work goes on with r13's fixes and r14 §8 in order · **Lifecycle:** RECON · **Rev:** d
 
 # ZEOAPP-SOW-23: r13 and r14 adopted, main green at 37ff707, and the first sheet that leads with what changed
 
@@ -213,3 +218,17 @@ The Thread title appears twice on this sheet (`thread-open`), but not where r13 
   - the only bordered text box is the one field where he types a request.
 
 **Next act:** the operator's verdict (o2) and his review of #23 (o3). Then, as he rules, the prose removals from the inventory, together with the moments he approves, so the app changes once.
+
+## 10. Rev d: #23 merged, main green at c66be8c
+
+**What happened:**
+- **The operator merged #23,** verbatim: "pr merged". It merged at 01:35:40Z as `c66be8c5`.
+- **`make verify` on `main`'s exact head `c66be8c5`,** run natively on eng-uk-0006 in a fresh clone: **exit 0 in 419 s.** The log carries the records-store PASS line with the title and Cockpit-request tests (`gate-runs/main-c66be8c-*`).
+
+**What waits on the console, which locked again:**
+- the faithful sheet of `c66be8c`, the first with `make screens`' own hover check and launch median;
+- the prototype's two fixes, committed locally as `36e806b`: the dark to-do card is lifted by a raised fill and a hairline edge, and the popover's arrow now joins its edge.
+
+**Waiting on the operator:**
+- his verdict on the prototype (o2);
+- a console unlock, for the captures.
