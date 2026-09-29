@@ -2033,3 +2033,38 @@ The upgrade FINDING goes in §53.
 - **What changed:** Rod merged #39 at 21:10:37Z, at `35b0d4b`. `zeroemployeeorg/pomar` `main` is now **`0b93cc642f160b9298643e5bbffab8b708a9ec64`**, and `make verify` is GREEN as merged (`main-verify-0b93cc64.log`). **No PR is open.**
 - **v9 keeps its target, `72f4b4fe`.** The npm wiring isn't used by `ci-zero-employee`, and moving the pin again would restart the adviser's read. The npm build reaches the daemon with a later upgrade, when a class needs it.
 - #756 is updated to match.
+
+## 52. After the restart of eng-uk-0006: the readback (2026-09-29)
+
+**The Mac booted at 21:16:08Z.** POMAR resumed in rodbot's tmux session `pomar` and followed #756.
+
+**The permanent daemon, read back without sudo through the control socket:**
+- **It came back by itself:** launchd `state = running`, **`runs = 1`** (it started once, at this boot), pid 601.
+- **The key is unchanged:** `bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0`.
+- Class `ci`, with no attempt live.
+- **A gate through the control socket** (`rs-212155`: the zero-employee mirror's `main`, `git rev-parse HEAD; go version`):
+  - it exited 0, at `8ee00e71…`;
+  - **its signed result, fetched raw over the socket, verifies against that key** with both the installed build's verifier and the current one;
+  - **a hand-edited copy (`exit_code` 0 → 1) fails to verify** (`restart-20260929/`);
+  - rodbot still cannot read the daemon's event log (Permission denied), so the boundary holds.
+- **One trap, recorded so it isn't mistaken for a fault:**
+  - the installed CLI is `968e3831`, and its `attempt result` **re-prints** the document (2,151 bytes against the 1,798 signed). Neither verifier accepts that print. This is the #31 fault in the old build's printing, and the upgrade removes it.
+  - Its CLI also has no `attempt get`.
+  - The readback fetches the reply raw (`curl --unix-socket`), as `run_gate` does.
+
+**The development manager** was restarted by hand (pid 5279, the `pomar-main-968e3831` binary, as in §51).
+- `pomar-remote-check` shows only the two named sources.
+- The torn-down `npmdemo` no longer appears in the venue.
+
+**Not POMAR's account, recorded because the operator raised it:** after the restart, the operator could log in as riverar but not as zeobuild ("it rejects my password").
+- **Read only, nothing changed:**
+  - zeobuild's `failedLoginCount` is 12, the last failure at **21:12:56Z**, before the restart;
+  - its password was last set on 2026-09-25 at 14:29Z;
+  - the Mac's password policy (a configuration profile) **locks an account after 3 failed attempts and unlocks it 30 minutes after the last failure.**
+- **So it is locked until 21:42:56Z** (22:43 London), and while locked it rejects even the right password.
+- **POMAR's advice to the operator:**
+  - wait until then, and then try once, checking the keyboard input source and caps lock at the login window;
+  - if the password is truly unknown, reset it as riverar. **A reset loses zeobuild's login keychain**, which zeoapp's builds may use, so it's the zeoapp elder's call first.
+- POMAR doesn't change another account's password.
+
+**#756 is closed** with this readback. The upgrade FINDING goes in §53.
