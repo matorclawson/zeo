@@ -1897,3 +1897,48 @@ The upgrade FINDING goes in §48.
 **Still Rod's:** deleting #38's first description revision.
 
 The upgrade FINDING goes in §49.
+
+## 49. CI-4, POMAR's grant: `opCI4.sh`, for the elders' read (2026-09-29)
+
+**What CI-4 is:** `zeo-ci`, ZEO-RT's CI controller account made by CI-1, joins `pomarctl`, the group of Pomar's control socket. It is **POMAR's grant alone** (r16 §3, r26 §2.2), and the drain is its precondition (ruling of 2026-09-27 17:21Z §2 item 2, §3).
+- **It can't run yet:** CI-1 hasn't run (no `zeo-ci` today), and the drain arrives only with the upgrade.
+- **Why now:** it is drafted for the read so it's ready right after both.
+
+**`opCI4.sh`:**
+- sha256 `47ff6202164724a5f91df199177a31d76a60afe20cebb674e2cb52ae8d945e73`, 124 lines;
+- a script of its own, so the reviewed `opP` is untouched;
+- staged in `/Users/Shared/pomar-rod/`;
+- `ci4/` holds it and its sandbox.
+
+**Its modes:**
+- **`grant`** refuses, changing nothing, unless:
+  - `zeo-ci` is exactly as CI-1 makes it: uid/gid 460, `/usr/bin/false`, `/private/var/zeo-ci` at 0700, hidden, and in none of admin, staff, wheel, `_developer` or `com.apple.access_ssh`;
+  - the daemon's record says `72f4b4fe`, `check_ok` names that pin, and its `capacity` reports a drain state;
+  - `pomarctl`'s only member is rodbot.
+
+  Then it adds `zeo-ci`, and runs the readbacks.
+- **`check`** runs the readbacks, changing nothing.
+- **`undo`** removes `zeo-ci` from the group, then runs the readbacks.
+
+**The readbacks, as `zeo-ci`:**
+- it reaches the control socket (capacity);
+- it **cannot** reach the owner's socket, read the data root or the signing key, list `/private/var/pomar` (0711 after the upgrade), set a drain, or evict caches through the control socket.
+- After `undo`, it can no longer reach the control socket.
+
+**It never makes, reads or moves a key or a token.**
+
+**Tested:**
+- **The sandbox, 21 of 21** (`ci4-sandbox-test.sh` and `.out`). Its stubs cover the directory service, `dseditgroup`, sudo, and a pomar that admits `zeo-ci` to the control socket only while it is a member. The cases:
+  - **refusals,** each changing nothing: no `zeo-ci`, a login shell, another uid, membership of admin, a home open to others, the old build, `check_ok` for the old build, a daemon without the drain, `pomarctl` with another member, and a failed add;
+  - `grant`, and `grant` again;
+  - `check` as a member;
+  - four faults that fail `check`: reading the data root, a drain through the control socket, the owner's socket, and listing `/private/var/pomar`;
+  - `undo`, `undo` again, and `check` as a non-member.
+- **Mutation:** a copy without the drain precondition fails exactly "no drain", and a copy that adds without checking the members fails exactly "other member".
+
+**The order:**
+1. the upgrade (v9);
+2. CI-1 (ZEO-RT, after D-8);
+3. this script's `grant`, after the elders' read, with its run line posted then.
+
+The upgrade FINDING goes in §50.
