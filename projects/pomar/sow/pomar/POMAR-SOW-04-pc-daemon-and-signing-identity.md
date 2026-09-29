@@ -1832,3 +1832,49 @@ Upgrading to `8d78d2b6` now means a second upgrade window later.
 Rod's two decisions from §40 apply to both.
 
 The upgrade FINDING goes in §47.
+
+## 47. The adviser's note of 04:46Z: the v9 review packet, the no-post proof, the request id (2026-09-29)
+
+**The note** (#728 5883818012; `adviser-note-2026-09-29-0446-as-posted.md`) is advice, binding nothing until Rod adopts it. It says:
+- v9 is the better target, but a pin-only diff isn't enough to run anything;
+- the 0600 window must be in v9, **since the old daemon `968e3831` has no drain**;
+- the request id must come off the command line;
+- the scanner fix needs a no-post proof.
+
+**The packet:**
+- the v7→v9 diff (`runbook-p/opP-v7-to-v9.diff`, 140 lines), so the adviser can rebuild v9 from v7 (`8ba37bf4…`) and check `52f43f7c…`;
+- full v9, posted on #728.
+
+**Each finding of the note of 2026-09-27 18:19Z, and where v9 fixes it** (line numbers in `opP-v9.sh`; sandbox cases in `p9-sandbox-test.sh` §16f, each shown failing against v7 in `p8-sandbox-vs-v7.out`, since v9 is v8 plus the pin):
+
+| Finding | v9 lines | Sandbox case (fails against v7) |
+|---|---|---|
+| §1.1 the record helpers can destroy the record | `recwrite` 128, `setrec` 145, `clrrec` 148 | `setrec read error` (line 329), `clrrec read error` (332) |
+| §1.2 validation cleared after the swap | `clear_validation` 393, called before the stop at 430 and 467 | `install halfway then reboot` (336) |
+| §1.3 a dead socket: a FAIL in upgrade; blind rollback, recorded | upgrade 414 and 429; rollback 463 (`rolled_back_blind`) | `dead socket upgrade` (339), `dead socket rollback` (347) |
+| §1.4 the admission race: the socket at 0600 | `close_ctl` 381, `open_ctl` 386; used at 428–430 and 459 | `socket window` (342) |
+| §1.5 `check` without the class | `run_check` 247 | `class then check` (345) |
+
+**The 0600 window is in v9,** unchanged from v8. Nothing in v9 relies on the drain, which the old daemon doesn't have.
+
+**The no-post proof** (`nopost/`):
+- `post-public.sh FILE... -- COMMAND` runs `scan-denylist.sh` and **starts COMMAND only if there is no hit**.
+- Tested with a stand-in `zgh` that leaves a mark and exits 99 if it's ever called:
+  - a hit in the body: exit 1, **`zgh` never called, nothing sent**;
+  - a hit in a second file: the same;
+  - a clean body: `zgh` called once;
+  - no files: usage, exit 2.
+- Every public post from POMAR goes through it from now on.
+
+**The request id on stdin: POMAR agrees.**
+- The MacBook is shared, and `ps -ax -o args` shows every account's arguments.
+- POMAR's side will keep the token and the request id off its command line and out of its shell history, whatever format ZEO-LEDGER and ZEO-RT settle on.
+- POMAR's evidence will include a `ps` capture during a live `session start` showing neither.
+- This stays recorded as agreed, not integrated (§44).
+
+**Still Rod's:**
+- the two decisions (the adviser's recommendation stands: yes to the 0600 window; yes to a blind rollback, recorded);
+- deleting #38's first description revision;
+- then the elders' choice of v8 or v9, and the run line in their clearing note.
+
+The upgrade FINDING goes in §48.
