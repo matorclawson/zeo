@@ -1942,3 +1942,38 @@ The upgrade FINDING goes in §49.
 3. this script's `grant`, after the elders' read, with its run line posted then.
 
 The upgrade FINDING goes in §50.
+
+## 50. The npm wiring, PR #39; and a guest run from a fixture that r11 §4.2 does not allow (2026-09-29)
+
+**PR #39** (`35b0d4b`, `make verify` GREEN including the new Swift tests; `npmwire/`) wires the npm proxy into attempts, as DESIGN-03 §2 describes.
+- **The lock:** a class with `NPM` (`-class-npm`, needs `-shim-bin`) reads `package-lock.json` from the mirror at the attempt's pinned commit, on the host, and parses it before capacity is claimed.
+- **Refused, with nothing created:** no lock, a refused lock, no source, or no shim.
+- **Serving:**
+  - each attempt gets its own `npmproxy.sock`, which closes with it;
+  - the parsed lock is kept in the record for a reopen;
+  - the helper relays the socket into the guest only, and a second shim serves it on `127.0.0.1:7071`;
+  - the command is released only once both shims listen, with `npm_config_registry` set.
+- **The record:** the entry and the signed result carry `npm_lock` (sha256 and package count).
+- **New in the mirror package:** `mirror.Show`, which reads a file's exact bytes at a commit.
+
+**Run on the development manager, built from the branch with `-class-npm`, then restored** (`npmwire-real.txt`):
+- the guest saw `npm_config_registry=http://127.0.0.1:7071/`;
+- `left-pad` 1.3.0 came through with **exactly the sha512 its lock names** (`5c8e4c3f…a810`);
+- an unlocked path got 404, and the internet was unreachable;
+- it exited 0, with `npm_lock` in the entry and the signed result, and no socket left afterwards;
+- a commit with no lock was refused.
+
+**A breach, POMAR's: r11 §4.2 ("only the named test sources run in guests").**
+- **What happened:**
+  - POMAR made a local fixture repository and synced it into the development data root as mirror `npmdemo`;
+  - it ran one guest attempt from it (`npm-real-051247`: `curl` and `sha512sum` of a public npm tarball; no credential, no network but the proxy);
+  - the named test sources are `rodriveracom/zero-employee` and `rodriveracom/zeoconnect` only.
+- **How it was caught:** the gh hook refused the next `zgh` call because `pomar-remote-check` found the mirror (`OUTSIDE`, `NOT-A-SOURCE`).
+- **Put right:**
+  - the mirror was torn down through the venue ledger (`TeardownNote`, with the rule in the note), by a throwaway program that was not committed;
+  - `pomar-remote-check` is clean again (`remote-check-after-teardown.txt`);
+  - the attempt's record stays as the record of what ran.
+- **From now on:** a real run in a guest uses only the named test sources. A fixture stays in unit tests, as `TestNPMRegistryServesTheLockOnItsSocket` does.
+- **For the elders:** whether the npm path needs a guest run from a named source before the class uses it. Neither named source has a `package-lock.json` today.
+
+The upgrade FINDING goes in §51.
