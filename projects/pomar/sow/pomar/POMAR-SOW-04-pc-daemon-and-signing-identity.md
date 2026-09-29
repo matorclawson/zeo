@@ -1793,3 +1793,42 @@ The upgrade FINDING goes in §45.
   - A test with a known hit returns 1.
 
 The upgrade FINDING goes in §46.
+
+## 46. #37 and #38 merged; `opP-v9.sh`, the same step aimed at the new `main`, for the elders' choice (2026-09-29)
+
+**Merged:** #37 (the gaps) and #38 (the npm proxy).
+- `main` is **`72f4b4fe4ea3a311ad6910bf97f0547e664bfe24`**.
+- `make verify` on it as merged: GREEN (`main-verify-72f4b4fe.log`).
+
+**Why a v9:** v8, still waiting for the elders' read, upgrades the daemon to `8d78d2b6`. That build **predates** everything merged since:
+- the drain (#35);
+- the named source refusals, reachability and `reach` (#37), which ZEO-RT's client is written against;
+- the log check against the signed result (#37);
+- image load (#34, #36) and the npm proxy (#38).
+
+Upgrading to `8d78d2b6` now means a second upgrade window later.
+
+**`opP-v9.sh`:**
+- sha256 `52f43f7c2e74622afa10eedf5d26d890633e67d6a24d07612bf597a7e83ffd55`, 684 lines;
+- staged in `/Users/Shared/pomar-rod/`;
+- **it is v8 with one line changed:** `NEWPIN` becomes `72f4b4fe…`, and two comment lines say so (`opP-v8-to-v9.diff`).
+
+**Checked for the new pin:**
+- every flag the upgraded plist passes exists at `72f4b4fe`;
+- `internal/base` and `internal/smoke` are unchanged since `8d78d2b6`, so the base built at install stays valid;
+- **what the step's own calls meet at `72f4b4fe`:**
+  - its gate start (`-mirror zero-employee -ref main -git`) now settles the source before admission, and `main`'s tip is reached by `refs/heads/main`;
+  - `capacity` gains a `draining` field, which `check_class` doesn't select;
+  - the result, key and list routes are unchanged.
+
+**Tested:**
+- **v9's sandbox, which is v8's with the pin moved: 74 of 74 PASS;**
+- **`keys`: 19 of 19.**
+
+**The elders choose:**
+- **v8** (`6a91d96f…`, to `8d78d2b6`), as read;
+- or **v9** (`52f43f7c…`, to `72f4b4fe`), which POMAR recommends: one window, and the daemon gets what ZEO-RT's client needs.
+
+Rod's two decisions from §40 apply to both.
+
+The upgrade FINDING goes in §47.
