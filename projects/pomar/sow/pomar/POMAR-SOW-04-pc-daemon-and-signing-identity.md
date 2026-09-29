@@ -1977,3 +1977,54 @@ The upgrade FINDING goes in §50.
 - **For the elders:** whether the npm path needs a guest run from a named source before the class uses it. Neither named source has a `package-lock.json` today.
 
 The upgrade FINDING goes in §51.
+
+## 51. The restart of eng-uk-0006: POMAR's state, and how it resumes (2026-09-29)
+
+**The operator, 2026-09-29:** "make sure that everything is documented as sows, and in the org, we will have to restart eng-uk". The operator restarts the MacBook; this is not POMAR's `reboot` step. The resume instructions are also in a dedicated org issue (linked on #728).
+
+**Everything is in the org before the restart:**
+- **`zeroemployeeorg/pomar`:** `main` is `72f4b4fe`, GREEN as merged.
+  - Every branch is pushed, and **the only open PR is #39** (the npm wiring, `35b0d4b`, GREEN).
+  - Five old local branches have no remote because they were merged (#15–#20); nothing on them is unmerged.
+- **Records:** `records/pomar`, with this section, is pushed. Every script and sandbox is under `evidence/pomar/POMAR-SOW-04/` with its SHA256SUMS.
+- **Staged in `/Users/Shared/pomar-rod/`** (these survive a restart):
+  - `opP-v9.sh` (`52f43f7c…`), the upgrade, v8 plus the pin;
+  - `opCI4.sh` (`47ff6202…`), CI-4;
+  - `opP-v4.sh` (`dd099154…`), whose `after-reboot` is the cleared readback.
+- **Tested but not posted:** the v9 run lines, in `~/zeo/tmp/pomar/rod-lines/p9-upgrade.line` and `p9-rollback.line`. They are posted only after the adviser's read of the v9 packet (§48).
+
+**The machines' state now:**
+- **The permanent daemon** is `org.zeroemployee.pomar.manager` as `_pomar`, at `968e3831`, with key `bec32d79…`.
+  - It is a LaunchDaemon, so **it comes back by itself at boot**, with no one logged in (the reboot test, §32).
+  - Its record holds `reboot_requested` from 2026-09-27, so the cleared `after-reboot` step reads back any later boot.
+  - It isn't upgraded yet, so it has no drain.
+- **Attempts:** none are live on either manager.
+- **The development manager** (`rodbot`, `~/zeo/pomar-data`, the `pomar-main-968e3831` binary) **doesn't come back by itself.** It must be restarted by hand (below).
+  - Its in-memory venue still lists the torn-down `npmdemo` mirror; the restart clears that.
+
+**Open, and whose:**
+
+| Item | Waiting on |
+|---|---|
+| v9 upgrade: its run line | the adviser's read of the v9 packet (#728 5883837864), or Rod's waiver |
+| CI-4 (`opCI4.sh`) | the elders' read (5883932135); then v9 and CI-1 first |
+| CI-1 (the `zeo-ci` account) | ZEO-RT, after D-8 |
+| #39 (npm wiring) | Rod's review; the elders' answer on a guest run from a named source (§50) |
+| #38's first description revision | Rod's deletion |
+| the cross-host inbox | ZEO-LEDGER's D1 and ZEO-RT's gateway (§44); POMAR's gateway key is Rod's act |
+| DuckTyper's class | R-40 am.1 §2.4; next build item: the font check at base build (DESIGN-03 §3) |
+
+**How POMAR resumes after the restart:**
+1. **Rod resumes this conversation** (tested; §32):
+   `ssh -4 -t rodbot@eng-uk-0006.local '/opt/homebrew/bin/tmux new-session -A -s pomar "/bin/zsh -l -c \"~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue\""'`
+2. **POMAR reads the permanent daemon back without sudo,** through the control socket as rodbot (a `pomarctl` member):
+   - capacity and the run count;
+   - a gate through the control socket, with its signed result verified against `bec32d79…`;
+   - the key unchanged.
+3. **If the elders want Rod's readback too,** the cleared line (#728 5852288318) runs `opP-v4.sh after-reboot`. Its only prompt is riverar's sudo password.
+4. **POMAR restarts the development manager:**
+   `P=~/zeo/tmp/pomar/bin/pomar-main-968e3831; R=~/zeo/pomar-data; $P manager -root $R -host-bin $(swift build --package-path ~/zeo/code/pomar/host --show-bin-path)/pomar-host -kernel-sha256 fb2cfb79eb1ae19447a85d75682d7fa5cfec97e24beb2609a492b806e8072c8d -shim-bin ~/zeo/code/pomar/.build-shim/pomar-shim-linux-arm64 -class-concurrency 7`
+   - Start it in the background, then run `pomar-remote-check`, which must show only the two named sources.
+5. **POMAR checks #728, #729 and #740,** then records the restart as §52: the daemon's readback and the development manager.
+
+The upgrade FINDING goes in §53.
