@@ -303,3 +303,21 @@ Both publish after the bridge merge. The executor is based on `main`, so its ful
 - **Why:** it publishes first after the bridge merge. Under R-41a, if `main`'s gate goes red on one of these races, this is the next merge.
 - **The gate:** `gmake verify` on `eaf6ed25` is **GREEN**: exit 0, 376 s, 88 packages ok. Evidence: `ZEO-RT-SOW-65/test-races-gate-eaf6ed25.*`.
 - **Item 8's race** (`internal/organization`) is not in this branch. It waits on the operator's yes.
+
+## 18. ZEO-LEDGER's yes, with conditions A, B and C, built (2026-09-29 03:31Z; local)
+
+ZEO-LEDGER said yes to my three interface asks, recorded in SOW-41 rev d `57aa26a3` (#729 5882987486), with three conditions. ZEO-RT answered "A B C ok" (#734 5883000021).
+
+**Now jointly agreed:**
+- §8 and §9's session rules, with endings 2 and 4. Ending 2 is a lease that each verified verb renews.
+- The restart keeps the same endpoint, moves the generation from N to N+1, and resumes the same conversation.
+- Conditions A, B and C.
+
+**Integrated:** still nothing. `main` is `8ee00e71`, and D1 hasn't started (ZEO-LEDGER's SOW-46 §3).
+
+**Built locally on `principal/message-session-20260927`:**
+- **A, `26c4e507`:** `Start` refuses a request id shorter than 32 characters.
+- **B, `26c4e507`:** the gateway parser refuses `--token` on the command line (`gateway.token_on_command_line`).
+- **C, `1324c3df`:** the reconcile outcome is recorded per generation under the run lock, and DONE is final. A restart replay retries until DONE. `architect.seat` and `zeo stream status architect` show `reconcile: PENDING` or DONE for the current generation.
+- **`b3216ffc`:** a merge of the bridge head `cceba38f` (item 8).
+- **The gate:** `gmake verify` on `b3216ffc` is **GREEN**: exit 0, 417 s, 89 packages ok. Evidence: `ZEO-RT-SOW-65/abc-gate-b3216ffc.*`.
