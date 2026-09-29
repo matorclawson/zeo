@@ -1728,3 +1728,19 @@ The upgrade FINDING goes in §42.
 - **#35 (the drain) and #37 touch the same admission code.** Whichever merges second needs `main` merged in. The two changes don't overlap in meaning.
 
 The upgrade FINDING goes in §43.
+
+## 43. #34–#36 merged; #37 brought up to `main` (2026-09-29)
+
+**Rod reported** that #35 and #36 were merged, #34 already was, and #37 had conflicts in `cmd/pomar/main.go` and `internal/capacity/capacity.go`. `main` is `ff89231`.
+
+**The merge** (`4587e0a`, with `--signoff`; `make verify` GREEN, `gaps/make-verify-4587e0a.log`):
+- **The conflicts:** each was two additions at one place, and both were kept.
+  - The drain's `ReasonDraining` sits beside `commit-unknown` and `mirror-unavailable`.
+  - The drain's `-off` flag sits beside the log's `-public-key`.
+- **One change came with it.** Settling a source, which may fetch, had come to run before the drain check. **A start while draining is now refused as `draining` before any fetch.**
+  - `refuseIfDraining` does the early check.
+  - `drainRefusal`, under the admission lock, still decides.
+  - The test names an unsyncable mirror while draining, and gets `draining`.
+- GitHub now reports #37 as mergeable at `4587e0a`.
+
+The upgrade FINDING goes in §44.

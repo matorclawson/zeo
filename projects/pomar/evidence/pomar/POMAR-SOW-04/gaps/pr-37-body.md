@@ -40,6 +40,6 @@ A start that fails is refused (503) with one of two separate reasons, and nothin
 
 **Verified:** `make verify` on the committed head `3236b99`, with the hygiene deny-list: GREEN.
 
-**Merge order:** #35 (the drain) touches the same admission code. Whichever merges second needs `main` merged in; the two changes don't overlap in meaning.
+**Merged with `main` (after #34–#36) at `4587e0a`**, `make verify` GREEN. Both conflicts were two additions at one place, and both were kept. One change came with it: **a start while draining is now refused as `draining` before any fetch**, so settling the source never runs during a drain. The check under the admission lock still decides, and the test for it names an unsyncable mirror and gets `draining`.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)
