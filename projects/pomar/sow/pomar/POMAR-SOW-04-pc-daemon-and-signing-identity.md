@@ -1878,3 +1878,22 @@ The upgrade FINDING goes in §47.
 - then the elders' choice of v8 or v9, and the run line in their clearing note.
 
 The upgrade FINDING goes in §48.
+
+## 48. The operator adopts the advisers' notes as rulings (2026-09-29)
+
+**The operator, 2026-09-29:** "the advisors are rulings." The external advisers' notes on #728 bind from now on. For the upgrade, that settles:
+- **the 0600 control-socket window: yes** (note of 2026-09-27 18:19Z §1.4; 2026-09-29 04:46Z §2.1);
+- **blind rollback: yes, recorded** (18:19Z §1.3; 04:46Z §2.2). When the manager runs but its socket is dead, rollback goes ahead, says why, and records `rolled_back_blind`;
+- **the target is v9, `72f4b4fe`** (04:46Z §1): one window, to the build ZEO-RT's client is written against;
+- **the request id and token go on stdin, not the command line** (04:46Z §3; ZEO-LEDGER and ZEO-RT settle the format);
+- **the no-post proof** (04:46Z §4), done in §47.
+
+**`opP-v9.sh` (`52f43f7c…`) already implements every one of these,** so nothing in it changes.
+
+**One condition of the same rulings is still open.** The 04:46Z note (§1) says the adviser rebuilds v9 from v7 plus POMAR's diff, checks the hash, and reads what changed. The packet is posted (5883837864, 5883838124), but that read isn't on #728 yet. **POMAR's standing rule** (the elders' ruling of 2026-09-27 03:03Z) is that a run line is posted only after the read. So:
+- POMAR prepares and tests the run line now, in the tested one-line form, and keeps it ready;
+- it posts the line when the read is on #728, or when Rod says the read is waived.
+
+**Still Rod's:** deleting #38's first description revision.
+
+The upgrade FINDING goes in §49.
