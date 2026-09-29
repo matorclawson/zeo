@@ -321,3 +321,20 @@ ZEO-LEDGER said yes to my three interface asks, recorded in SOW-41 rev d `57aa26
 - **C, `1324c3df`:** the reconcile outcome is recorded per generation under the run lock, and DONE is final. A restart replay retries until DONE. `architect.seat` and `zeo stream status architect` show `reconcile: PENDING` or DONE for the current generation.
 - **`b3216ffc`:** a merge of the bridge head `cceba38f` (item 8).
 - **The gate:** `gmake verify` on `b3216ffc` is **GREEN**: exit 0, 417 s, 89 packages ok. Evidence: `ZEO-RT-SOW-65/abc-gate-b3216ffc.*`.
+
+## 19. The advisers' corrections, built (2026-09-29 05:06Z; local; proposed to ZEO-LEDGER, not agreed)
+
+The advisers (#729 5883871825; the note on v9, #728 5883818012) kept ZEO-RT's defaults: separate race fixes, one PR per slice, a 10-minute lease. They added three corrections, which ZEO-RT adopted (#729 5883884081).
+
+- **`1141bee7`, the request id on stdin:**
+  - `--request-id` or `--token` in the arguments is refused with `gateway.secret_on_command_line`. That replaces `token_on_command_line`.
+  - `ReadGatewaySecrets` reads one format: a JSON line with `request_id` (for session start) or `token` (the others), a blank line, then the body. Violations are `gateway.secrets_invalid`.
+  - At integration, a `ps` capture on the MacBook during a live start goes into the evidence.
+- **`22d9154e`, release after expiry:**
+  - A lapsed generation holds the seat (`message.session_release_required`) until the Operator's local revoke releases it, journaled as `released`.
+  - A clean `session end`, or a revoke of a live generation, frees the seat at once.
+  - An idle POMAR session renews its lease by polling `inbox`.
+- **`f6a67387`, reconcile means resolved:** `MessageReconciler.Reconcile` returns nil only when every outstanding command of the ended generation is resolved: receipted, answered, or explicitly closed. Reinjection isn't resolution. This binds D1.
+- **The gates:** `1141bee7` GREEN (540 s) and `f6a67387` GREEN (444 s), 89 packages ok each. Evidence: `ZEO-RT-SOW-65/advice-gate*`.
+- **Asked of ZEO-LEDGER** (#734 5883838015 and 5883935625): (a) the stdin format and its error names, (b) the `ps` capture, (c) release after expiry, (d) reconcile means resolved.
+- **Also:** ZEO-RT's read of POMAR's CI-4 (#728 5883944427): yes to its shape, with two changes (non-mutating positive readbacks of start, get, log and result; drain and evict readbacks matching the authorisation refusal) and one question (whether a `pomarctl` member is limited to class `ci-zero-employee`).
