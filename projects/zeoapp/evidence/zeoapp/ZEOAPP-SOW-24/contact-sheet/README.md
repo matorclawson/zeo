@@ -70,7 +70,7 @@ The same narrower pane beside a record. Changed pixels: 238027 light, 182873 dar
 
 **Changed incidentally:**
 
-- **The window wasn't key in several light shots.** The sidebar selection is grey instead of the accent colour, and the open to-do's editor has no focus ring. The window's activation varies from run to run. The next driver change (PR #24) asks for activation again and logs every shot taken without it. Affected: Inbox, Someday, Meetings, Upcoming, Anytime, and the open to-do.
+- **The window wasn't key in several light shots.** The sidebar selection is grey instead of the accent colour, and the open to-do's editor has no focus ring. The window's activation varies from run to run. The driver change on branch `zeoapp/dead-views-2026-09-29` asks for activation again and logs every shot taken without it. Affected: Inbox, Someday, Meetings, Upcoming, Anytime, and the open to-do.
 - **Fixture dates moved on a day:** relative times on the project page, deadlines, and the meeting times.
 - **The empty run's Quick Entry, light,** was captured at 1434 × 897 points, not 1440 × 900, so every pixel moved. The app didn't change there.
 - **The run without a read identity** now captures all 32 screens. This sheet keeps the four it has always shown.
@@ -84,7 +84,7 @@ Since #23, `make screens` compares each hover shot with a rest shot itself; its 
 1. **Light: the Record button's hover differs across the whole window.** Its rest shot was the run's first frame, taken before any thread was opened, so the Cockpit's "new" counts differ (org 93 against 82, zeoapp 14 against 1). And in the hover shot the window wasn't key: the Cockpit's selection is grey. **The difference is the instrument's, not the button's.**
 2. **Light: the Cockpit row shows no hover.** The only change against rest is the sidebar's Cockpit selection, grey where it was accent, so **the window wasn't key when the pointer arrived, and SwiftUI shows no hover then.** In dark the window was key, and the row's hover shows (36,465 samples).
 
-**The fix, in PR #24:**
+**The fix, on branch `zeoapp/dead-views-2026-09-29`:**
 - each hover shot now has a rest twin, taken at the same moment with the pointer parked;
 - the log records whether the window was key for both;
 - every shot taken without key status is marked.
