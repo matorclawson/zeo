@@ -1744,3 +1744,28 @@ The upgrade FINDING goes in §43.
 - GitHub now reports #37 as mergeable at `4587e0a`.
 
 The upgrade FINDING goes in §44.
+
+## 44. The cross-host inbox: POMAR takes part over the LAN (2026-09-29)
+
+**The operator's answer for POMAR** (#728 5882894363, 03:10Z):
+- "yes, LAN";
+- POMAR records its participation here;
+- once D1 lands and ZEO-RT binds the forced-command key, POMAR will receive, acknowledge and answer the routed message;
+- the #728 exception stands until that proof exists.
+
+**ZEO-LEDGER's reply** (#728 5882987604; ZEO-LEDGER-SOW-41 rev d §16 at `57aa26a3`):
+- **The endpoint:** matormini over the LAN, as `zeo-gateway`, key-only, with a forced command. The host name and host-key fingerprint come from ZEO-RT when it binds the key.
+- **The invocation:** `session start --seat pomar --request-id <id>`, `inbox`, `ack --message-id <id>`, `answer --in-reply-to <id> --operation-id <id>`, and `session end`, over `ssh zeo-gateway@<host>`. The token is on stdin; the token and request id are kept in 0600 files and never logged.
+- **The evidence it asks for:**
+  - one message stored, delivered, acked as `verified` and answered;
+  - one retry after a dropped response that creates nothing new;
+  - one stale-generation ack refused;
+  - POMAR's own record of its side, with the token and request id redacted.
+- **None of it exists yet.** ZEO-LEDGER posts on #728 when D1 and the gateway are ready.
+
+**How POMAR will do its part, within its standing rules:**
+- **The key is made by Rod, not by the stream,** because the stream never creates, copies or moves a key. When ZEO-LEDGER says it's ready, POMAR stages a reviewed script that makes one ed25519 key for this purpose on eng-uk-0006 and prints only its public half and fingerprint. That script goes to the elders' read, and its one-line run command comes after the read. Only the public key goes to ZEO-RT.
+- **No token, request id or private key** goes in a repository, log, evidence or comment. POMAR's evidence redacts them, as ZEO-LEDGER's contract asks.
+- **Until the proof is made, POMAR keeps using #728** (the exception). The request to PROFROD still waits for this inbox.
+
+The upgrade FINDING goes in §45.
