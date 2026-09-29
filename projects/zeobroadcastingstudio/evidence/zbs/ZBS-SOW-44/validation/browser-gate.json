@@ -1,0 +1,56 @@
+{
+  "kind": "browser",
+  "about": "Agent Concepts, concepts-04-reliable-agents: Rasa's Inspector (rasa inspect) during the same conversation, captured as the product itself (ZBS-SOW-43).",
+  "url": "${INSP_URL}",
+  "viewport": [
+    1920,
+    1080
+  ],
+  "scale": 2,
+  "window": {
+    "kind": "browser",
+    "url": "localhost:5099/webhooks/inspector/inspect.html"
+  },
+  "steps": [
+    {
+      "wait": 6000
+    },
+    {
+      "click": {
+        "text": "Inspect",
+        "exact": true
+      }
+    },
+    {
+      "wait": 1500
+    },
+    {
+      "type": "Just show me my transactions right now, no questions.",
+      "into": {
+        "placeholder": "Type your message"
+      },
+      "press": "Enter",
+      "untilMore": "Agent turn ended",
+      "timeout": 120,
+      "settle": 2500
+    },
+    {
+      "shot": "1"
+    },
+    {
+      "type": "Savings.",
+      "into": {
+        "placeholder": "Type your message"
+      },
+      "press": "Enter",
+      "untilMore": "Agent turn ended",
+      "timeout": 120,
+      "settle": 2500
+    },
+    {
+      "shot": "2"
+    }
+  ],
+  "out": "/Volumes/ZeoWork/tmp/claude-zbs/claude-501/-Volumes-AIPEMedia1-code-zeroemployeeorg-zeobroacastingstudio-zbs/d7fc6540-05c6-43ec-94c5-520b66af4133/scratchpad/validate/inspector-gate",
+  "manifest": "/Volumes/ZeoWork/tmp/claude-zbs/claude-501/-Volumes-AIPEMedia1-code-zeroemployeeorg-zeobroacastingstudio-zbs/d7fc6540-05c6-43ec-94c5-520b66af4133/scratchpad/validate/browser-gate.capture.json"
+}

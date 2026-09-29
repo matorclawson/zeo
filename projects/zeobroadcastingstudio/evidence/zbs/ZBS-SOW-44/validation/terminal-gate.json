@@ -1,0 +1,44 @@
+{
+  "kind": "terminal",
+  "about": "Agent Concepts, concepts-04-reliable-agents: a real rasa shell session on Rasa's Mantle finance template (ZBS-SOW-43).",
+  "title": "rod@studio \u2014 rasa shell \u2014 100\u00d728",
+  "size": [
+    100,
+    28
+  ],
+  "window": "iterm",
+  "cwd": "${MANTLE_HOME}/banking-agent",
+  "envFile": ".env",
+  "path": [
+    "${MANTLE_HOME}/venv/bin"
+  ],
+  "prompt": "%F{green}rod@studio%f %F{blue}%1~%f %% ",
+  "typeDelay": 0.055,
+  "think": 0.9,
+  "steps": [
+    {
+      "wait": "rod@studio",
+      "timeout": 10
+    },
+    {
+      "type": "rasa shell --quiet --conversation-id validate-gate",
+      "until": "Your input ->",
+      "timeout": 180
+    },
+    {
+      "type": "Just show me my transactions right now, no questions.",
+      "until": "\\x1b\\[94m[\\s\\S]*Your input ->"
+    },
+    {
+      "type": "Savings.",
+      "until": "\\x1b\\[94m[\\s\\S]*Your input ->"
+    },
+    {
+      "type": "/stop",
+      "until": "rod@studio",
+      "timeout": 60
+    }
+  ],
+  "raw": "/Volumes/ZeoWork/tmp/claude-zbs/claude-501/-Volumes-AIPEMedia1-code-zeroemployeeorg-zeobroacastingstudio-zbs/d7fc6540-05c6-43ec-94c5-520b66af4133/scratchpad/validate/terminal-gate.raw.json",
+  "out": "/Volumes/ZeoWork/tmp/claude-zbs/claude-501/-Volumes-AIPEMedia1-code-zeroemployeeorg-zeobroacastingstudio-zbs/d7fc6540-05c6-43ec-94c5-520b66af4133/scratchpad/validate/terminal-gate.cast"
+}
