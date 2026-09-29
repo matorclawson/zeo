@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 24
-rev: c
+rev: d
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,8 +17,8 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 1d43620d
-last_head_work_repo: c66be8c5
+last_head_sow_repo: 322f32f1
+last_head_work_repo: 6ea42350
 open_questions:
   - id: zeoapp#23#o2-prototype-verdict
     q: "Resolved: the operator adopted r15 whole, whose §1 verdict is to keep the prototype's direction, the passage in the popover and the to-do's status line."
@@ -30,7 +30,10 @@ open_questions:
     q: "To ZEO-RT and the architect, under R-42, for the operator to adopt (r15 §5): how a request to a project is routed inside it, and which kinds of entries the project timeline shows. ZEOAPP designs against fixtures until then."
     status: OPEN
   - id: zeoapp#24#o2-pr25
-    q: "To the operator: review and merge zeoapp PR #25 (r15: the dead views, a like-for-like hover check, 0.5.0 build 16), gated green on its exact head 1ef4fa77. The review build is prepared from main after it."
+    q: "Resolved: the operator merged #25 (and #24) at 03:30Z; main is 6ea42350 and green (§7)."
+    status: RESOLVED
+  - id: zeoapp#24#o3-review-1
+    q: "To the operator: review 1 is prepared, unsigned, on eng-uk-0006 at ~/zeoapp/review-builds/zeoapp-prepared.J4C7N5 (release input sha256 32fe86f6…, tag zeo-app-v0.5.0-review.1), with its release notes beside it (sha256 50509aa6…). Signing, notarizing and the GitHub draft are his acts: issue the signing authorization (template in evidence review-1/), run the installed sign-package.sh, then the publication authorization and publish-draft.sh."
     status: OPEN
   - id: zeoapp#24#o1-console
     q: "To the operator: unlock eng-uk-0006's console for the prototype's pass-two capture (a real popover needs the window server unlocked), and so the ask test's outside click can be exercised."
@@ -40,6 +43,16 @@ next_three_acts:
   - "ZEOAPP: the prose pass under the amended rule 1, area by area from the three moments; delete the three dead views; one council entry on the project page as a fixture"
   - "ZEOAPP: prepare the review build from a clean main, qualified by the labelled native gate; signing and publishing stay the operator's acts"
 ledger:
+  - claim: main-6ea4235-green
+    state: FINDING
+    commit: 6ea42350
+    check: "evidence ZEOAPP-SOW-24/gate-runs/main-6ea4235-make-verify.result: exit 0 in 446 s; log sha256 0272dcc6152a433af01a5dcbe6c61136fee2c21ff8b3d50d0ce93d0d134e6d4e; the app it built reads 0.5.0 (16)"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: review-1-prepared
+    state: FINDING
+    commit: 6ea42350
+    check: "evidence ZEOAPP-SOW-24/review-1/: prepare.sh accepted release-input.json (sha256 32fe86f6dc8700f82a2fc6820747d2698c49e2bd7441381e146dc91ce0d5169a) and qualification-receipt.json (sha256 4ab6c259…, PASSED, the stream's native gate, not by CI); app tree f7811fa9…"
+    gate: "scripts/release/prepare.sh on eng-uk-0006, no credentials"
   - claim: pr25-green
     state: FINDING
     commit: 1ef4fa77
@@ -67,7 +80,7 @@ ledger:
     gate: "the ask test, which make verify runs on the prototype branch"
 ---
 
-**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** c
+**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** d
 
 # ZEOAPP-SOW-24: the operator adopts r15, asking creates a sent to-do, and the review build is qualified by the labelled native gate
 
@@ -245,3 +258,31 @@ Both come from the instrument, not the app:
 - the operator merges #25 (o2);
 - ZEOAPP gates `main`, prepares review 1, and hands the operator the prepared directory, the release notes and the two authorizations to sign.
 - On the console unlock (o1): the prototype's pass-two capture, and the ask test with the outside click exercised. A watcher starts both as soon as the console reads unlocked.
+
+## 7. Rev d: #24 and #25 merged, main green, review 1 prepared for the operator
+
+**The conflicts on #24.** The operator reported: "pr 24 has conflicts". Both conflicts came from #23's changes to the screens driver and script. ZEOAPP merged `main` into the branch (no rebase, no force-push) and kept both sides. The prototype mode runs first, then the launch-only runs, and both variables are passed. The new head `a9029bd9` was gated: exit 0 in 430 s.
+
+**The merges:**
+- The operator merged #24 (the prototype) and then #25 (the dead views, the hover check, 0.5.0) at 03:30Z. `main` is `6ea42350`.
+- #24 was titled "do not merge before the operator's verdict". Merging it was his call. The prototype is compiled only into the screens build, and `OperatorAsk` isn't wired into the app, so the app he runs doesn't change with it.
+
+**`make verify` on `main`'s exact head `6ea42350`:** exit 0 in 446 s. The app that run built reads 0.5.0 (build 16).
+
+**Review 1, prepared** (evidence `review-1/`). `review-build.sh` ran on that gate's clone, and `prepare.sh` accepted the result:
+- tag `zeo-app-v0.5.0-review.1`;
+- release input sha256 `32fe86f6dc8700f82a2fc6820747d2698c49e2bd7441381e146dc91ce0d5169a`;
+- a receipt labelled "the stream's native gate, not by CI", which binds the commit, the app tree (`f7811fa9…`) and the gate log (`0272dcc6…`);
+- its release notes, which state that qualification, and that the Markdown dry run only reads.
+
+The prepared directory is on eng-uk-0006 at `~/zeoapp/review-builds/zeoapp-prepared.J4C7N5`, with the notes beside it.
+
+**What remains is the operator's (o3):**
+1. Issue the signing authorization. `review-1/signing-authorization.TEMPLATE.json` has the exact release-input digest; `qualification_receipt_verified: true` is his attestation to make.
+2. Run the independently installed `sign-package.sh`, with his Developer ID and a prequalified InstallerLayout.
+3. Issue a publication authorization. It binds the signed inventory, the notes and the tag, so it can only be written after signing.
+4. Run `publish-draft.sh`.
+
+ZEOAPP doesn't sign, notarize or publish.
+
+**Still waiting on the console (o1):** the prototype's pass-two capture, and the ask test with its outside click. The watcher is armed.
