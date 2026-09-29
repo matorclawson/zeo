@@ -1,12 +1,12 @@
 ---
 sow: zeoapp
 n: 23
-rev: b
+rev: c
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-09-28
-updated: 2026-09-28
+updated: 2026-09-29
 requested_by: "the operator, adopting adviser notes r13 and r14 as binding: projects/zeoapp/briefs/zeoapp-adviser-note-r13-fourth-contact-sheet-2026-09-27.md (#740 comment 5859067734) and projects/zeoapp/briefs/zeoapp-adviser-note-r14-authoring-mock-1990s-design-2026-09-28.md (#740 comment 5878120242)"
 status: FINDING
 lifecycle: RECON
@@ -17,7 +17,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: dc92dc08
+last_head_sow_repo: c0e10d39
 last_head_work_repo: 2f8dc3b5
 open_questions:
   - id: zeoapp#22#o1-pr22
@@ -39,14 +39,14 @@ open_questions:
     q: "To the elders, under R-42 (r14 §5): how a request to a project is routed inside it, and which kinds of entries the project timeline shows. The prototype addresses projects, never seats, and designs against fixtures until then."
     status: OPEN
   - id: zeoapp#23#o2-prototype-verdict
-    q: "To the operator, when it comes: the verdict on the r14 §4.4 prototype, captured from SwiftUI/AppKit beside the Apple and Things references (r14 §8.1–§8.2). Nothing of it merges into the product before that."
+    q: "To the operator: the verdict on the r14 prototype, evidence ZEOAPP-SOW-23/prototype/README.md (22 faithful shots beside Notes, Writing Tools and Things, with the subtraction check). Two choices are his there: keep the passage line in the popover or not, and the to-do status line. Nothing of it merges into the product before the verdict."
     status: OPEN
   - id: zeoapp#23#o3-pr23
     q: "To the operator: review and merge zeoapp PR #23 (r13), gated green on its exact head 2f8dc3b5."
     status: OPEN
   - id: zeoapp#23#o4-console
-    q: "To the operator: unlock eng-uk-0006's console, so the r14 prototype's 22 states can be captured faithfully (a self-drawn run can't show materials, selection or the accent)."
-    status: OPEN
+    q: "Resolved: the operator unlocked eng-uk-0006 ('eng-uk is unlocked'); all 22 prototype states were captured faithfully (§9)."
+    status: RESOLVED
 next_three_acts:
   - "ZEOAPP: the r13 branch: the Thread title fix corrected to the frontmatter line (§4), the Cockpit request test, the hover check and launch median in the driver; gate its exact head; open its PR"
   - "ZEOAPP: r14 §8.1 reference sheet, then §8.2 prototype, then §8.3 prose inventory, each filed here as a rev"
@@ -69,7 +69,7 @@ ledger:
     gate: "make screens with SCREENS_CAPTURE=1 on eng-uk-0006, compared by imgdiff.swift"
 ---
 
-**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `FINDING`: verified observations; the work goes on with r13's fixes and r14 §8 in order · **Lifecycle:** RECON · **Rev:** b
+**Created:** 2026-09-28 · **Last-updated:** 2026-09-28 · **Status:** `FINDING`: verified observations; the work goes on with r13's fixes and r14 §8 in order · **Lifecycle:** RECON · **Rev:** c
 
 # ZEOAPP-SOW-23: r13 and r14 adopted, main green at 37ff707, and the first sheet that leads with what changed
 
@@ -190,3 +190,26 @@ The Thread title appears twice on this sheet (`thread-open`), but not where r13 
 - **Holding on the console (zeoapp#23#o4).**
 
 **Next act:** on the unlock, the faithful capture of the prototype beside the references, filed here as rev c.
+
+## 9. Rev c: the prototype, captured faithfully beside the references
+
+**The operator, verbatim:** "eng-uk is unlocked". The console read unlocked, and POMAR's thread (#728) announced no window.
+
+**The capture:** all 22 prototype states (11 in each theme) were taken faithfully by ZeoCapture, from branch `zeoapp/prototype-2026-09-28` at `4d3c77e`. The branch is pushed but has no PR, because nothing merges before the verdict.
+
+**The sheet:** [`prototype/README.md`](../../evidence/zeoapp/ZEOAPP-SOW-23/prototype/README.md). Each moment sits beside its reference, then every state follows in both themes. Each moment has its r14 §4.3 subtraction table: what ours has, whether the reference has it, and why it stays or goes.
+
+**What the check changed or left open:**
+- **Playback left the toolbar,** as in Notes.
+- **Two lines must earn their place, and the choice is the operator's (o2):**
+  - the passage line in the popover, which Writing Tools doesn't have;
+  - the to-do's status line, which Things doesn't have.
+- **Two flaws are named, not hidden:**
+  - the popover's drawn arrow barely shows. The product's real `NSPopover` draws its own;
+  - in dark, the to-do card's lift nearly disappears. The next pass gives it a raised fill and a hairline edge.
+- **r14 §4.1 holds on all 22 screens:**
+  - no prose explaining the interface;
+  - at most one prominent control per view;
+  - the only bordered text box is the one field where he types a request.
+
+**Next act:** the operator's verdict (o2) and his review of #23 (o3). Then, as he rules, the prose removals from the inventory, together with the moments he approves, so the app changes once.
