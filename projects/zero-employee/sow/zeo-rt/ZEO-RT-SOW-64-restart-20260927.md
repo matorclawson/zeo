@@ -164,3 +164,18 @@ See `service-three-tests-baseline-8ee00e71-vs-e6864d14.txt`. The gate is still R
 - **The branch carries:** the host-native bridge receipt, the macOS fixtures, the Make < 3.82 guard, `GitStore`'s refusal of local drivers, and the socket-test git pin.
 - **Handed over:** the break-glass push, as exact commands on #729 5859314167 and #749 item 7.
 - **Next:** ZEO-RT opens the PR after the push. The merge follows #749 item 2; then `gmake verify` on the new `main`.
+
+## Update, 2026-09-29 03:16Z: item 8 folded into the bridge; item 7 reissued for the new head
+
+- **The decision:** the operator's "8 yes" (#729 5882836760, 03:04Z) and the elders' conditions (5882850512, 03:06Z):
+  - the change is `select {}`, test-only, in its own commit;
+  - the parent still requires death by SIGKILL;
+  - post the 12-way load run;
+  - fold it into the bridge before item 7;
+  - re-run `gmake verify` and reissue item 7.
+- **The commit:** `cceba38f` on `principal/r41-bridge-gate-integrity-20260927`. In the two `internal/organization` helpers, the `t.Fatal` after the self-SIGKILL is now `select {}`. The parents are unchanged: they accept only death by SIGKILL with `ctx.Err() == nil`. The deadline's kill, the deadlock detector's exit 2 and a test-timeout panic are all rejected. The classifier allowed the edit.
+- **Stress under 12-way load, after the fix:** finalization, 540 of 540 runs pass (before: 25 failures in 540); observation, 360 of 360.
+- **The gate:** `gmake verify` on `cceba38f2c2ebb2c9664b11eb2498ac765fee20f` is **GREEN**: exit 0, 411 s, 88 packages ok, clean tree. Evidence: `ZEO-RT-SOW-64/r41a-gmake-verify-cceba38f.*`.
+- **Item 7 reissued** for that head, in #749 and #729 (5882948288). The operator holds the push until then.
+- **Not folded in:** the other three races, on `principal/test-races-20260927` `eaf6ed25` (GREEN). They publish first after the bridge, unless the operator asks for them to be folded in now.
+- **A gap:** from 2026-09-27 22:12Z to 2026-09-29 03:04Z nothing arrived, and ZEO-RT posted no status. The two-hour rule applied throughout; I acknowledged the miss on #729.
