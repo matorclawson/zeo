@@ -10,3 +10,7 @@ These are decision boards built from the candidate sheets named below. All faces
   - `mator-option-c-20260929/option-c.png` §4.
 - `decision-3-steam-test.jpg`, cropped from `profrod-faces-a33-20260928/976-steam.png`.
 - `option-c.jpg`: the full option C sheet, from `mator-option-c-20260929/option-c.png`, a candidate from a pass still running.
+- From `$SA_MEDIA_ROOT/rigging/mator-option-c-20260929/`:
+  - `mator-cover-motion.gif`: the cover's rigid path at a fixed camera, 48 frames at 12 fps.
+  - `mator-unlabelled-read.jpg`: the six acting heads shuffled. The answer key is in the vault only (`unlabelled-read.key.json`).
+  - `mator-acting-strip-option-c.jpg`, `mator-backlight.jpg`, `mator-concerned-redo.jpg`.
