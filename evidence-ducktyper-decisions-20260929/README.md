@@ -14,3 +14,4 @@ These are decision boards built from the candidate sheets named below. All faces
   - `mator-cover-motion.gif`: the cover's rigid path at a fixed camera, 48 frames at 12 fps.
   - `mator-unlabelled-read.jpg`: the six acting heads shuffled. The answer key is in the vault only (`unlabelled-read.key.json`).
   - `mator-acting-strip-option-c.jpg`, `mator-backlight.jpg`, `mator-concerned-redo.jpg`.
+- `decision-4-profrod-approval.jpg` (and `unscored/`): Prof Rod's candidates rendered fresh from ducktyper main `71dc8bfc` through main's own figure path, numbered for approval. `decision-4-numbers.json` maps each number to emoji, head, signs and digests. From `$SA_MEDIA_ROOT/rigging/profrod-approval-20260929/`.
