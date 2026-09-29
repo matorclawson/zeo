@@ -1769,3 +1769,27 @@ The upgrade FINDING goes in §44.
 - **Until the proof is made, POMAR keeps using #728** (the exception). The request to PROFROD still waits for this inbox.
 
 The upgrade FINDING goes in §45.
+
+## 45. The npm proxy, PR #38; and a deny-listed name in its first description (2026-09-29)
+
+**#37 was not merged** when Rod wrote "both prs merged" at about 03:25Z. GitHub showed it OPEN, mergeable, with "review required", and `main` unchanged at `ff89231`. POMAR reported this to Rod.
+
+**PR #38** (`6e2a476`, `make verify` GREEN; `npmproxy/`) is DESIGN-03 §2, with `lockfileVersion` ≥ 2 (ruling §3.3). It is the package and its tests, as the PyPI proxy was; wiring comes with the class.
+- **`ParseLock`** refuses the whole lock, naming the entry, unless every package is a registry tarball over https with a sha512 integrity. It refuses 13 kinds of source.
+- **The proxy** serves only the locked tarball paths (GET and HEAD). It fetches from the registry alone, with no redirects, and checks each sha512 before caching or serving. Everything else, packuments included, is 404 without a fetch.
+- **The real registry:** a lock built from the registry's published integrity for `left-pad` 1.3.0 and `@types/node` 20.0.0. Both tarballs came through the proxy, each matching its sha512, and an unlocked version got 404 (`npm-real-run.txt`).
+- **Not yet:** a real `npm ci` in a guest. It needs an image with node, and comes with the class.
+
+**A deny-listed name reached a public PR description.**
+- **What happened:**
+  - #38's first description said "DuckTyper's class".
+  - POMAR's scan printed the hit, but the command didn't stop on it, so `zgh pr create` published it.
+  - The description was corrected within about a minute. The title and commit message never had it.
+  - All titles and descriptions from #22 to #38 now scan clean.
+- **What remains:** GitHub keeps a public edit history on a PR description, so the first revision is still visible under "edited". **Only a repository admin can delete that revision.** POMAR asks Rod to do it (#728).
+- **The fix:**
+  - `scan-denylist.sh` (`npmproxy/`) exits 1 on any hit.
+  - **Every public post, whether PR body, title or commit, now goes through it with `&&`,** so a hit stops the post.
+  - A test with a known hit returns 1.
+
+The upgrade FINDING goes in §46.
