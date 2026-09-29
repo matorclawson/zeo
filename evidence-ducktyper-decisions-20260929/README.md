@@ -9,3 +9,4 @@ These are decision boards built from the candidate sheets named below. All faces
   - `mator-acting-20260928/realism-g-proposals.png` (G8);
   - `mator-option-c-20260929/option-c.png` §4.
 - `decision-3-steam-test.jpg`, cropped from `profrod-faces-a33-20260928/976-steam.png`.
+- `option-c.jpg`: the full option C sheet, from `mator-option-c-20260929/option-c.png`, a candidate from a pass still running.
