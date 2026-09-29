@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 24
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,7 +17,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 3e9de3e2
+last_head_sow_repo: b205a874
 last_head_work_repo: c66be8c5
 open_questions:
   - id: zeoapp#23#o2-prototype-verdict
@@ -29,14 +29,27 @@ open_questions:
   - id: zeoapp#23#o1-routing
     q: "To ZEO-RT and the architect, under R-42, for the operator to adopt (r15 §5): how a request to a project is routed inside it, and which kinds of entries the project timeline shows. ZEOAPP designs against fixtures until then."
     status: OPEN
+  - id: zeoapp#24#o1-console
+    q: "To the operator: unlock eng-uk-0006's console for the prototype's pass-two capture (a real popover needs the window server unlocked), and so the ask test's outside click can be exercised."
+    status: OPEN
 next_three_acts:
   - "ZEOAPP: prototype pass two (r15 §7.1): a real NSPopover on a real selection with UI tests, the mark spanning the passage, the confirmation after Send, the source line, a review glyph, readable proportions, ducktyper, both themes"
   - "ZEOAPP: the prose pass under the amended rule 1, area by area from the three moments; delete the three dead views; one council entry on the project page as a fixture"
   - "ZEOAPP: prepare the review build from a clean main, qualified by the labelled native gate; signing and publishing stay the operator's acts"
-ledger: []
+ledger:
+  - claim: sheet-main-c66be8c
+    state: FINDING
+    commit: c66be8c5
+    check: "evidence ZEOAPP-SOW-24/contact-sheet/README.md: 102 faithful shots; changed.txt compares each with SOW-23's sheet (30 identical, 64 differ); launch-median.txt: 471 ms over five fresh launches"
+    gate: "make screens with SCREENS_CAPTURE=1 on eng-uk-0006"
+  - claim: ask-popover-behaviour
+    state: FINDING
+    commit: 17e32b8
+    check: "build/operator-client/ask-tests on eng-uk-0006, console locked: PASS focus in the field; Esc closes it and keeps the draft; a close keeps the draft (a click outside NOT exercised: the app could not be active, console locked); the field grows to a limit; ⌘↩ sends the passage, project and request; an empty request can't be sent"
+    gate: "the ask test, which make verify runs on the prototype branch"
 ---
 
-**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** a
+**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** b
 
 # ZEOAPP-SOW-24: the operator adopts r15, asking creates a sent to-do, and the review build is qualified by the labelled native gate
 
@@ -116,3 +129,70 @@ The operator's words: "the elders have spoken". He then answered ZEOAPP's four q
 - r15 is filed verbatim;
 - the operator's answers are quoted in §1;
 - the pointer goes on #740.
+
+## 5. Rev b: the sixth sheet, the hover oddities explained, and pass two under way
+
+### 5.1 The sixth contact sheet, `main` at `c66be8c`
+
+[`contact-sheet/README.md`](../../evidence/zeoapp/ZEOAPP-SOW-24/contact-sheet/README.md), rendered on GitHub. Every one of its 102 shots is faithful. Changed shots come first: 30 screens are identical to SOW-23's sheet and 64 differ.
+
+**What #23 changed:**
+- the Thread title shows once;
+- the Records folder pane is narrower in both themes.
+
+**What changed incidentally:**
+- the window wasn't key in several light shots;
+- fixture dates moved on a day;
+- one Quick Entry shot was captured at 1434 × 897 points.
+
+**The launch median** is the first measured by `make screens` itself: 471 ms over five fresh launches (447–510).
+
+### 5.2 r15 §6: the two hover oddities, explained
+
+Both come from the instrument, not the app:
+1. **The light Record-button pair differs across the whole window.** Its rest shot is the run's first frame, taken before any thread was opened, so the Cockpit's "new" counts differ (93 against 82). And the window wasn't key in the hover shot.
+2. **The light Cockpit row shows no hover,** because the window wasn't key when the pointer arrived. The only change against rest is the sidebar selection, grey where it had been accent.
+
+**The fix, on branch `zeoapp/dead-views-2026-09-29`:**
+- every hover shot gets a rest twin taken at the same moment;
+- the log records whether the window was key for both;
+- the driver asks for activation again until the window is key;
+- every shot taken without key status is marked.
+
+### 5.3 Pass two of the prototype (branch `zeoapp/prototype-2026-09-28`, local `17e32b8`)
+
+**The ask popover is now a real component, `OperatorAsk`:**
+- an `NSPopover` with a text-view field that grows to five lines;
+- the passage, shown once, readable, and expandable;
+- a project token;
+- Send on ⌘↩;
+- Esc closes it;
+- the draft survives any close that isn't a send.
+
+**Its behaviour is proven by `OperatorAskTests`, which `make verify` runs on that branch.** It passed on eng-uk-0006. The console was locked, so the app couldn't be active, and macOS doesn't close a transient popover on an outside click in an inactive app. So the test logs that the outside click was **not exercised,** and checks the draft through the same close path. It runs again with the console unlocked.
+
+**The prototype itself:**
+- the notes are a real `NSTextView` with a real selection, holding the title and its quiet line, as in Notes;
+- the popover is placed on the selection;
+- the margin mark spans the whole passage, with the state beside it in r15's words: Sent to ducktyper, Waiting to send, or Couldn't send with Retry;
+- the to-do carries "From Intro shot review", a paper-plane glyph marking it as sent, and the vocabulary;
+- ready for review uses an accent eye glyph, not a checkmark;
+- the fixture is `ducktyper`;
+- a narrow window with a long meeting is added.
+
+**Capture:** the popover is captured faithfully as its own window and composited at its real offset. Its drop shadow isn't in a window capture. The capture waits on the console (o1).
+
+### 5.4 The dead views, and the review build's version
+
+**Branch `zeoapp/dead-views-2026-09-29`:**
+- `OperatorWaitingBand`, `OperatorHistory` and `OperatorCalendar` are deleted. Their shared age helper moves to `OperatorAge.since`, and the design system's row for the band goes too;
+- the two instrument changes above;
+- **the app becomes 0.5.0 (build 16).** It follows zero-employee's last pre-release, 0.4.0 (build 15), so that the first review build from this repository installs as newer.
+
+**The branch's gate is running.** Its PR opens on a green, exact head.
+
+**The review build's path, as the operator decided:**
+1. Once that PR merges, `make verify` on `main`'s exact head both qualifies the source and builds `app/build/Zeo.app`.
+2. ZEOAPP writes a receipt that binds that commit, the app tree's sha256 and the gate log's sha256, and labels it "qualified by the stream's native gate, not by CI".
+3. `make release-prepare` then produces the unsigned, prepared artifact.
+4. **Signing, notarizing and publishing stay the operator's acts:** `sign-package.sh` requires his signing authorization for that exact release input.
