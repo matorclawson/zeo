@@ -2028,3 +2028,8 @@ The upgrade FINDING goes in §51.
 5. **POMAR checks #728, #729 and #740,** then records the restart as §52: the daemon's readback and the development manager.
 
 The upgrade FINDING goes in §53.
+
+**Update to §51, 2026-09-29 21:25Z: #39 is merged.**
+- **What changed:** Rod merged #39 at 21:10:37Z, at `35b0d4b`. `zeroemployeeorg/pomar` `main` is now **`0b93cc642f160b9298643e5bbffab8b708a9ec64`**, and `make verify` is GREEN as merged (`main-verify-0b93cc64.log`). **No PR is open.**
+- **v9 keeps its target, `72f4b4fe`.** The npm wiring isn't used by `ci-zero-employee`, and moving the pin again would restart the adviser's read. The npm build reaches the daemon with a later upgrade, when a class needs it.
+- #756 is updated to match.
