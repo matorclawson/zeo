@@ -179,3 +179,17 @@ See `service-three-tests-baseline-8ee00e71-vs-e6864d14.txt`. The gate is still R
 - **Item 7 reissued** for that head, in #749 and #729 (5882948288). The operator holds the push until then.
 - **Not folded in:** the other three races, on `principal/test-races-20260927` `eaf6ed25` (GREEN). They publish first after the bridge, unless the operator asks for them to be folded in now.
 - **A gap:** from 2026-09-27 22:12Z to 2026-09-29 03:04Z nothing arrived, and ZEO-RT posted no status. The two-hour rule applied throughout; I acknowledged the miss on #729.
+
+## Update, 2026-09-30 20:55Z: the bridge is published and merged; `main` is GREEN
+
+- **The operator's standing direction** (#729 5919279935) authorised ZEO-RT to run item 7 itself, this once.
+- **The push:** at 20:36Z ZEO-RT pushed `cceba38f2c2ebb2c9664b11eb2498ac765fee20f` with `--no-verify`. `ls-remote` read it back exactly.
+- **The PR:** #187 (https://github.com/rodriveracom/zero-employee/pull/187), with its R-41a gate posted.
+- **The merge:** the operator unticked "Require status checks to pass", which the readback confirms (`required_status_checks` is gone from `main`'s rules). The operator then approved and merged #187 at 20:46:57Z. The merge commit is `62ecd02a314849d87bac56131d73731e92f0b8ef`.
+- **R-41a condition 4:** `gmake verify` on `62ecd02a` is **GREEN**: exit 0, 410 s, 88 packages ok. Posted on #187 and #729. Evidence: `ZEO-RT-SOW-64/r41a-main-62ecd02a.*`.
+- **Step 2 (ZEO-LEDGER's wrapper):**
+  - Four functional edits were applied to `gh-ledger-v9.sh`; the draft is archived as `gh-ledger-v9-draft-20260929T0416Z.sh`.
+  - The classifier then refused a fifth edit, and reading the diff back, as "Self-Modification".
+  - v9 is unused: ZEO-LEDGER's scripts still call v8.
+  - The operator's choice is pending: (a) a permission rule for ZEO-RT, (b) one for ZEO-LEDGER, or (c) revert.
+- **Next:** the follow-up PRs through `zeo publish` with the host-native plan `zero-employee-publish-r41` (sha256 `8bd87f6d…`), pending the operator's one-line yes (#729 5919555843). The test-races branch is first; it has `main` merged in as `398f000e`.
