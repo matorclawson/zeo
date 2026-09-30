@@ -2155,3 +2155,28 @@ The upgrade FINDING goes in §54.
 **For Rod:** paste the new packet on #728 (the v7→v10 diff, full v10, and CI-4 v2 with its diff) to the adviser. It replaces the three earlier comments, since v10 supersedes v9.
 
 The upgrade FINDING goes in §55.
+
+## 55. The font check, PR #40: the files an image must hold, by bytes (2026-09-30)
+
+**PR #40** (`22ee9c0`, `make verify` GREEN; `image-files/`) is DESIGN-03 §3, **as a byte check only** (§54; the adviser's note of 21:10Z §4).
+- **The commands:** `pomar image check` and `load` take `-files MANIFEST` (sha256sum format) and `-files-root DIR`.
+- **The rule:** each listed file must be a regular file with exactly its sha256 **in the image's final filesystem.** That means layers applied in order: later files replace earlier ones, whiteouts and opaque whiteouts apply, and a non-directory at a parent path hides what lay beneath it.
+- **The report and refusal:** each file is `ok`, `missing`, `different bytes` or `not a regular file`, and the image is refused on any that isn't `ok`.
+- **Where it sits:** it runs in the same walk as the layer checks, so it covers the staged copy that gets loaded.
+
+**Run against Pomar's own pinned `golang` image, as a layout, on the host only (no guest; r11 §4.2 untouched):**
+- **Expected hashes** were taken independently, with `tar` on the layer blobs (`golang-files-found.txt`).
+- **The good manifest is accepted:** `VERSION` and `LICENSE` (relative, under `/usr/local/go`), `/etc/debian_version`, and `/usr/lib/os-release`.
+- **The bad manifest is refused, naming each fault:**
+  - `/etc/os-release`: "not a regular file: symbolic link" (Debian links it to `../usr/lib/os-release`);
+  - a changed hash: "different bytes";
+  - an absent file: "missing".
+
+**How it serves DuckTyper's class:** at the image load, the class's `fonts.manifest` (82 files) with `-files-root /opt/ducktyper-inputs/fonts` checks the fonts by bytes. That load waits for ZEO-RT's export after D-8 (§36; ruling of 2026-09-27 §3.2).
+
+**What's left of DESIGN-03's build list:**
+- the mirror key, the measurement and the class, which wait for R-40 am.1 §2.4;
+- the npm guest proof from a named source (§54);
+- **caller-specific class authorisation before a second class** (§54).
+
+The upgrade FINDING goes in §56.
