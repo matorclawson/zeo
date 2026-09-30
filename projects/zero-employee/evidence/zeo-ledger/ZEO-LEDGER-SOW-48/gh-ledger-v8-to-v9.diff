@@ -1,0 +1,89 @@
+--- gh-ledger-v8.sh	2026-09-27 20:28:34
++++ gh-ledger-v9.sh	2026-09-30 21:39:40
+@@ -1,5 +1,5 @@
+ #!/bin/bash
+-# gh-ledger-v8.sh - the only way ZEO-LEDGER reaches GitHub while its pane holds the architect's credential
++# gh-ledger-v9.sh - the only way ZEO-LEDGER reaches GitHub while its pane holds the architect's credential
+ # (elders' review r5, Q-G1 B condition 1, org#734 comment 5832226477). Refuses every call outside the allowlist
+ # and logs every call, allowed or refused, as time, method, path, decision and exit. Field values are never logged.
+ # v1 used an associative array, which macOS bash 3.2 lacks: it died while parsing and exited 0 (it sent nothing,
+@@ -13,21 +13,29 @@
+ # v6: a path is refused for a segment that is exactly . or .. (traversal), for //, % or a backslash; v5 refused any "..", which blocked the compare API (compare/main...records/x) the daily integration needs.
+ # v7: comments are also allowed on issues 728 (pomar), 730 (DuckTyper) and 735 (zbs), the streams' own threads, for landing and integration notices (r5 Q-G1 condition 1 allows "threads you post landing notices to"; the operator's direction of 2026-09-27).
+ # v8: refs, merges-free pushes and pull requests are also allowed for org-repo branches zeo-ledger/org-fix-<slug>, for the shared-file fixes the elders direct as their own PR (r11 §2.2, the Make version guard); nothing else changes.
+-# Usage: gh-ledger-v8.sh api <gh api arguments>   (only the api subcommand; no graphql)
++# v9: the operator's B1 and B2 (org#729 comment 5859364470, 2026-09-27): a second repository, rodriveracom/zero-employee,
++# for development branches zeo-ledger/msg-<slug> only (git objects, create, fast-forward, a pull request to main; no merge,
++# no comment, no delete there), and comments on org issue 740 (ZEOAPP's thread). Review, publication, gold-merge and
++# deployment stay refused in both repositories.
++# Usage: gh-ledger-v9.sh api <gh api arguments>   (only the api subcommand; no graphql)
+ # Allowlist:
+-#   repository  rodriveracom/org-zeroemployeeorg only
+-#   reads       any GET on it
++#   repository  rodriveracom/org-zeroemployeeorg, and rodriveracom/zero-employee for the msg branches below
++#   reads       any GET on either
+ #   writes      POST git/blobs, git/trees, git/commits (the only calls that may use --input)
+ #               POST git/refs creating refs/heads/records/zeo-ledger or an integrate branch
+ #               PATCH git/refs/heads/<those branches> with force=false only
+ #               POST merges with base = an integrate branch (a new commit on top of it, so a fast-forward of it)
+ #               POST pulls with head = one of those branches and base = main
+ #               POST issues/<n>/comments for n in COMMENT_THREADS
++#   zero-employee  POST git/blobs, git/trees, git/commits; POST git/refs creating refs/heads/zeo-ledger/msg-<slug>;
++#               PATCH git/refs/heads/zeo-ledger/msg-<slug> with force=false; POST pulls with that head and base main
+ #   never       anything else: merge, review, update-branch, DELETE, settings, rulesets, another repository
+ set -uo pipefail
+ GH=/opt/homebrew/bin/gh
+ REPO=rodriveracom/org-zeroemployeeorg
+-COMMENT_THREADS=" 734 729 728 730 735 "
++ZE=rodriveracom/zero-employee
++MSG_RE='^zeo-ledger/msg-[a-z0-9][a-z0-9-]{0,39}$'
++COMMENT_THREADS=" 734 729 728 730 735 740 "
+ LOG=${GH_LEDGER_LOG:-/Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-calls.tsv}
+ BRANCH_RE='^(records/zeo-ledger|zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?|zeo-ledger/org-fix-[a-z0-9-]{1,40})$'
+ INTEG_RE='^zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?$'
+@@ -68,8 +76,15 @@
+ case "$APATH" in *//*|*%*|*\\*) refuse "path form";; graphql*) refuse "graphql is not allowed";; esac
+ case "/${APATH%%\?*}/" in */./*|*/../*) refuse "path form";; esac
+ P=${APATH%%\?*}
+-case "$P" in "repos/$REPO"|"repos/$REPO/"*) ;; *) refuse "outside $REPO";; esac
+-SUB=${P#repos/$REPO}; SUB=${SUB#/}
++# CUR is exactly one of the two repositories; a longer name that shares the prefix is refused.
++case "$P" in
++  "repos/$REPO"|"repos/$REPO/"*) CUR=$REPO;;
++  "repos/$ZE"|"repos/$ZE/"*) CUR=$ZE;;
++  *) refuse "outside $REPO and $ZE";;
++esac
++SUB=${P#repos/$CUR}; SUB=${SUB#/}
++# In zero-employee only the msg branches may be written; in the org repo only the ledger branches.
++if [ "$CUR" = "$ZE" ]; then WRITE_RE=$MSG_RE; else WRITE_RE=$BRANCH_RE; fi
+ 
+ # The checked fields, read in this shell: at most once each, never from a file (-F key=@file).
+ V_ref=""; V_force=""; V_base=""; V_head=""
+@@ -99,22 +114,24 @@
+     case "$METHOD $SUB" in
+       "POST git/refs")
+         b=${V_ref#refs/heads/}
+-        [[ "$V_ref" == refs/heads/* && "$b" =~ $BRANCH_RE ]] || refuse "ref create for '$V_ref'"
++        [[ "$V_ref" == refs/heads/* && "$b" =~ $WRITE_RE ]] || refuse "ref create for '$V_ref' in $CUR"
+         ok="ref create $b";;
+       "PATCH git/refs/heads/"*)
+         b=${SUB#git/refs/heads/}
+-        [[ "$b" =~ $BRANCH_RE ]] || refuse "ref update for '$b'"
++        [[ "$b" =~ $WRITE_RE ]] || refuse "ref update for '$b' in $CUR"
+         [ "$V_force" = false ] || refuse "ref update without force=false"
+         ok="ref fast-forward $b";;
+       "POST merges")
++        [ "$CUR" = "$REPO" ] || refuse "merge in $CUR"
+         [[ "$V_base" =~ $INTEG_RE ]] || refuse "merge into '$V_base'"
+         ok="build merge into $V_base";;
+       "POST pulls")
+         h=${V_head#*:}
+-        [[ "$h" =~ $BRANCH_RE ]] || refuse "pull request from '$h'"
++        [[ "$h" =~ $WRITE_RE ]] || refuse "pull request from '$h' in $CUR"
+         [ "$V_base" = main ] || refuse "pull request base '$V_base'"
+         ok="open pull request from $h";;
+       "POST issues/"*"/comments")
++        [ "$CUR" = "$REPO" ] || refuse "comment in $CUR"
+         n=${SUB#issues/}; n=${n%/comments}
+         [[ "$n" =~ ^[0-9]+$ && "$COMMENT_THREADS" == *" $n "* ]] || refuse "comment on #$n"
+         ok="comment on #$n";;
