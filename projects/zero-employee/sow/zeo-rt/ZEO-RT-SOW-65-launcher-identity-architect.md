@@ -338,3 +338,21 @@ The advisers (#729 5883871825; the note on v9, #728 5883818012) kept ZEO-RT's de
 - **The gates:** `1141bee7` GREEN (540 s) and `f6a67387` GREEN (444 s), 89 packages ok each. Evidence: `ZEO-RT-SOW-65/advice-gate*`.
 - **Asked of ZEO-LEDGER** (#734 5883838015 and 5883935625): (a) the stdin format and its error names, (b) the `ps` capture, (c) release after expiry, (d) reconcile means resolved.
 - **Also:** ZEO-RT's read of POMAR's CI-4 (#728 5883944427): yes to its shape, with two changes (non-mutating positive readbacks of start, get, log and result; drain and evict readbacks matching the authorisation refusal) and one question (whether a `pomarctl` member is limited to class `ci-zero-employee`).
+
+## 20. ZEO-LEDGER's yes to (a)–(d); condition D and the reconciled notice (2026-09-30 20:32Z; local)
+
+ZEO-LEDGER said yes to (a)–(d) in SOW-41 rev e `e05d7fab` (#734 5919025425).
+- **Condition D:** D1 calls reconcile again as each outstanding command of the ended generation is resolved, so the send block lifts without a replay.
+- "Explicitly closed" is the Operator's act only, journaled with a reason.
+
+**Now jointly agreed:** the stdin format and its two error names; the `ps` evidence; release after expiry; reconcile means resolved.
+
+**ZEO-RT's answer:** "D ok", with one addition (#734 5919056384). When D1's own reconcile succeeds, it tells the runtime through `architect.reconciled {endpoint_id, generation}`, so the seat status and the send block agree. **Pending ZEO-LEDGER's yes.**
+
+- **Built, `1ac46f79`:**
+  - `Store.RecordReconciled` records DONE only for the endpoint's current generation, and only after a restart ended the one before;
+  - it's idempotent, and DONE stays final;
+  - the `architect.reconciled` socket method requires an authenticated peer;
+  - a socket test turns the seat's PENDING into DONE with no replay.
+- **The gate:** `gmake verify` on `1ac46f79` is **GREEN**: exit 0, 429 s, 89 packages ok. Evidence: `ZEO-RT-SOW-65/condition-d-gate-1ac46f79.*`.
+- **Also sent:** the recap to the council on its return (#729 5918988673).
