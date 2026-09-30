@@ -1,14 +1,14 @@
 ---
 sow: zeoapp
 n: 25
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-09-30
 updated: 2026-09-30
 requested_by: "the operator, adopting adviser note r16 whole: projects/zeoapp/briefs/zeoapp-adviser-note-r16-sign-review-1-prototype-out-gui-session-2026-09-30.md (#740 comment 5920008469)"
-status: BLOCKED
+status: HELD
 lifecycle: ESCALATION
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -17,17 +17,17 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 74914887
+last_head_sow_repo: d2afbb3e
 last_head_work_repo: 6ea42350
 open_questions:
   - id: zeoapp#25#o1-zeobuild-session
-    q: "To the operator: log zeobuild in on eng-uk-0006 again. Since the restart of 2026-09-29 22:19, the console is riverar's and zeobuild has no GUI session, so every make verify fails at the clipboard test, and no window can open for a capture. Logging zeobuild in through fast user switching and switching back to riverar keeps zeobuild's windows off your screen. Logging in after a reboot is the operator's act."
-    status: OPEN
+    q: "Resolved: the operator logged zeobuild in ('done, we are in zeobuild'); the clipboard probe writes and reads, and make verify passes (§8)."
+    status: RESOLVED
   - id: zeoapp#24#o3-review-1
     q: "To the operator: sign review 1, with the paste-ready block in §4 (it needs your credentials). Everything r16 §2 asked for before signing is in (§3)."
     status: OPEN
   - id: zeoapp#25#o2-gui-session
-    q: "To the operator: the bounded GUI session. The one granted at 21:29:41Z produced nothing, because zeobuild had no session (§5). A new one is needed once o1 is done."
+    q: "To the operator: a GUI session with zeobuild's session in front, unlocked and left alone for its length. Tonight's run found loginwindow in front of zeobuild's session, so no app could become active: every shot is faithful but none is key (§8). Also: review PR #26."
     status: OPEN
   - id: zeoapp#23#o1-routing
     q: "To ZEO-RT and the architect, under R-42, for the operator to adopt: routing inside a project, the timeline's entry kinds, and the request contract with r16 §4's two additions (a request id made on the Mac at the moment of asking; an acknowledgement that echoes the sha256 of the bytes it accepted)."
@@ -37,6 +37,16 @@ next_three_acts:
   - "ZEOAPP: gate branch zeoapp/prototype-capture-2026-09-29 under the split make verify and open its PR; fix the meeting page, then the walkthrough in r16 §6.5"
   - "operator: sign review 1 (o3)"
 ledger:
+  - claim: pr26-green
+    state: FINDING
+    commit: 8bf85b09
+    check: "evidence ZEOAPP-SOW-25/gate-runs/pr26-8bf85b0-make-verify.result: exit 0 in 431 s under the no-window make verify; the log carries both SKIPPED lines; log sha256 316d96f1f8a3c8cc5b2fa0a4d572e6e073685e0419af813312324dabee8d5e36"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: pass-two-walkthrough
+    state: FINDING
+    commit: 8bf85b09
+    check: "evidence ZEOAPP-SOW-25/pass-two/: 30 states and a 6-step walkthrough, faithful and not key; the walkthrough log shows the real selection, focus in the field, the draft kept through Esc and restored, and exactly one request sent to ducktyper; the margin bar does not draw"
+    gate: "make screens with SCREENS_PROTOTYPE=1 SCREENS_WALKTHROUGH=1 on eng-uk-0006"
   - claim: prototype-absent-from-review-1
     state: FINDING
     commit: 6ea42350
@@ -49,7 +59,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-09-30 · **Last-updated:** 2026-09-30 · **Status:** `BLOCKED` on zeobuild's missing session (o1) · **Lifecycle:** ESCALATION · **Rev:** a
+**Created:** 2026-09-30 · **Last-updated:** 2026-09-30 · **Status:** `HELD` on the operator: PR #26, a GUI session with zeobuild in front, and signing review 1 · **Lifecycle:** ESCALATION · **Rev:** b
 
 # ZEOAPP-SOW-25: r16 adopted; the gate split; review 1 ready to sign; and zeobuild without a session since the restart
 
@@ -139,3 +149,31 @@ That also explains the GUI session granted at 21:29:41Z. The meeting-only run st
 - r16 is filed verbatim;
 - the operator's answers are quoted in §1;
 - the pointer goes on #740.
+
+## 8. Rev b: zeobuild logged in, the session, and PR #26
+
+**The operator, verbatim:** "operator here, eng-uk is unlocked". Then, after ZEOAPP said that unlocking riverar's session wasn't enough: "done, we are in zeobuild".
+
+**Checked before anything ran:**
+- the console user is `zeobuild`;
+- the clipboard probe writes and reads.
+
+**The gate works again.** Branch `zeoapp/prototype-capture-2026-09-29`, gated under the new no-window `make verify`: exit 0 in 430 s on `77f51f0`, and again in 431 s on the final head `8bf85b09`. The logs show both SKIPPED lines.
+
+**The GUI session.** It ran from 22:25Z to 22:40Z, using about 15 of the 60 minutes, and ended with nothing left running.
+- **The meeting page's notes draw again.** The diagnostics logged a text container −60 points wide: SwiftUI's zero-width probe had reached the view's own container. The notes now measure on a copy.
+- **The popover.** ZeoCapture's capture of the popover's own window returns the window server's composition, the page with the real popover over it, at the popover's size. That image goes beside the page as it is. In-process drawing got the glass wrong, so it is dropped.
+- **r16 §6.5's walkthrough ran on one live window.** Select, ask, type, Esc, reopen, ⌘↩: the draft is kept through Esc and restored, exactly one request is sent to ducktyper, and the passage then reads "Waiting to send".
+- **No shot has a key window.** `zeobuild`'s session had `loginwindow` in front, so macOS let no app become active, whether launched bare or through LaunchServices. Selections are grey, and nothing hovers.
+- **After Esc and after sending,** the popover still reported itself shown 0.7 s later. It is to be rechecked with a key window.
+- **The margin mark's bar doesn't draw.** The words beside the passage do. This is an open bug.
+
+**The sheet:** [`pass-two/README.md`](../../evidence/zeoapp/ZEOAPP-SOW-25/pass-two/README.md). It has the walkthrough, with each step's logged facts, then all 15 states in both themes. It includes "Waiting to send" on the page and on the to-do (r16 §6.1).
+
+**PR #26** carries the gate split, the release's `screens_free` check, the dropped Show all check, and the prototype and capture fixes. It is green on its exact head. **The last `verify-gui` run it follows: none yet.** It changes only the screens build and the release scripts, not the product's views.
+
+**The next GUI session needs `zeobuild`'s session in front, unlocked, and left alone for its length** (o2). Then:
+- the key-window captures;
+- the margin bar;
+- the popover's close, rechecked;
+- the first `make verify-gui`.
