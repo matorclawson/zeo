@@ -1,5 +1,5 @@
 #!/bin/bash
-# opCI4 v1: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
+# opCI4 v2: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
 # by CI-1) joins pomarctl, the group of Pomar's control socket. Elders' notes
 # r16 §3 and r26 §2.2; ruling of 2026-09-27 17:21Z §2 item 2 and §3 (the drain
 # first); POMAR-SOW-04 §49.
@@ -16,7 +16,9 @@
 #     is UPGRADED, check_ok names it) and its capacity reports a drain state:
 #     the drain is a precondition of a second submitter;
 #   - pomarctl's only member is rodbot.
-# The readbacks, as zeo-ci: it reaches the control socket (capacity), and it
+# The readbacks, as zeo-ci, each told apart by its answer: it reaches the
+# control socket (capacity) and ci-zero-employee's validation, another class is
+# refused as no such class, drain and evict have no route (404), and it
 # cannot reach the owner's socket, read the data root or the signing key,
 # list /private/var/pomar, set a drain or evict caches through the control
 # socket. Nothing here makes, reads or moves a key or a token.
@@ -25,6 +27,7 @@ set -u
 UPGRADED=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24   # opP-v9's NEWPIN (POMAR-SOW-04 §46)
 U=zeo-ci; ID=460; H=/private/var/zeo-ci
 G=pomarctl
+CLASS=ci-zero-employee   # the one class the upgraded daemon configures (opP-v9)
 BIN=/usr/local/libexec/pomar
 P0=/private/var/pomar
 DATA=$P0/data
@@ -75,24 +78,38 @@ daemon_ok() {
     printf '%s' "$cap" | jq -e 'has("draining")' >/dev/null 2>&1 && say OK "the daemon runs $UPGRADED and reports its drain state (draining: $(printf '%s' "$cap" | jq -r .draining))" || { bad "the daemon's capacity has no drain state: it is not the upgraded build"; return 1; }
 }
 
-# readbacks: what zeo-ci can and cannot do; WANT is "member" or "not".
+# readbacks: what zeo-ci can and cannot do; WANT is "member" or "not". Each
+# refusal is told apart by its answer (the council's advice on CI-4, relayed
+# at 20:36Z 2026-09-30): a permission failure is the socket refusing the
+# connection; a 404 is the control socket having no such route; a 400 is a
+# validation refusal after the class was accepted, or no such class.
 readbacks() {
-    local want=$1 m
+    local want=$1 m out
     dscacheutil -flushcache
     m=$(members)
     if [ "$want" = member ]; then
         [ "$m" = "rodbot $U" ] || [ "$m" = "$U rodbot" ] && say OK "$G's members are rodbot and $U" || bad "$G's members are: $m"
         as_ci "$BIN/pomar" attempt capacity -socket "$CTL" >/dev/null 2>&1 && say OK "$U reaches the control socket (capacity)" || bad "$U cannot reach the control socket"
+        # The class: a start in ci-zero-employee gets as far as validation (an
+        # invalid id, so nothing is created); a start in another class is refused.
+        out=$(as_ci "$BIN/pomar" attempt start -socket "$CTL" -class "$CLASS" -id BAD_ID -- true 2>&1)
+        case "$out" in *"400 Bad Request: manager: invalid attempt id"*) say OK "$U is admitted to $CLASS's validation (an invalid id: 400, nothing created)" ;; *) bad "a start in $CLASS as $U did not reach validation: $out" ;; esac
+        out=$(as_ci "$BIN/pomar" attempt start -socket "$CTL" -class ci-other -id ci4-probe -- true 2>&1)
+        case "$out" in *"400 Bad Request: manager: no job class"*) say OK "$U is refused another class: no such class (Pomar reads no caller identity; one class exists)" ;; *) bad "a start in another class as $U was not refused as no such class: $out" ;; esac
+        out=$(as_ci "$BIN/pomar" attempt drain -socket "$CTL" 2>&1)
+        case "$out" in *"404 Not Found"*) say OK "the control socket has no drain route for $U (404)" ;; *) bad "a drain through the control socket as $U: $out" ;; esac
+        out=$(as_ci "$BIN/pomar" attempt evict -socket "$CTL" 2>&1)
+        case "$out" in *"404 Not Found"*) say OK "the control socket has no eviction route for $U (404)" ;; *) bad "an eviction through the control socket as $U: $out" ;; esac
     else
         [ "$m" = rodbot ] && say OK "$G's only member is rodbot" || bad "$G's members are: $m"
-        as_ci "$BIN/pomar" attempt capacity -socket "$CTL" >/dev/null 2>&1 && bad "$U still reaches the control socket" || say OK "$U cannot reach the control socket"
+        out=$(as_ci "$BIN/pomar" attempt capacity -socket "$CTL" 2>&1)
+        case "$out" in *"permission denied"*) say OK "$U cannot connect to the control socket (permission denied)" ;; *) bad "$U and the control socket: $out" ;; esac
     fi
-    as_ci "$BIN/pomar" attempt list -root "$DATA" >/dev/null 2>&1 && bad "$U reached the owner's socket" || say OK "$U cannot reach the owner's socket"
+    out=$(as_ci "$BIN/pomar" attempt list -root "$DATA" 2>&1)
+    case "$out" in *"permission denied"*) say OK "$U cannot reach the owner's socket (permission denied)" ;; *) bad "$U and the owner's socket: $out" ;; esac
     as_ci test -r "$DATA" && bad "$U can read the data root" || say OK "$U cannot read the data root"
     as_ci test -r "$DATA/keys/result-signing.key" && bad "$U can read the signing key" || say OK "$U cannot read the signing key"
     as_ci /bin/ls "$P0" >/dev/null 2>&1 && bad "$U can list $P0" || say OK "$U cannot list $P0"
-    as_ci "$BIN/pomar" attempt drain -socket "$CTL" >/dev/null 2>&1 && bad "$U set a drain through the control socket" || say OK "the control socket refuses $U a drain"
-    as_ci "$BIN/pomar" attempt evict -socket "$CTL" >/dev/null 2>&1 && bad "$U evicted caches through the control socket" || say OK "the control socket refuses $U eviction"
 }
 
 if [ "$MODE" = check ]; then

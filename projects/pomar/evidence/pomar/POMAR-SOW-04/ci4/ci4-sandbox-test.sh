@@ -10,7 +10,7 @@ ok() { echo "PASS  $1"; PASS=$((PASS+1)); }
 no() { echo "FAIL  $1"; FAILS=$((FAILS+1)); grep -E "^(FAIL|DONE)" "$SB/out" | sed "s/^/        /" | head -4; }
 NEW=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24; OLD=968e38314590ab6aeba08c640eeb1a45853071ae
 mkdir -p "$SB/stubs" "$SB/shared" "$SB/pomar/run" "$SB/pomar/data" "$SB/bin" "$SB/state" "$SB/zeo-ci"
-ST=$SB/state; export SB ST NEW
+ST=$SB/state; CTLP=$SB/pomar/run/ctl.sock; export SB ST NEW CTLP
 sed -e "s|/Users/Shared/zeo-prep|$SB/shared|g" -e "s|/private/var/zeo-ci|$SB/zeo-ci|g" -e "s|/private/var/pomar|$SB/pomar|g" \
     -e "s|/usr/local/libexec/pomar|$SB/bin|g" -e "s|/bin/ls |$SB/stubs/ls |g" "$HERE/${OPP:-opCI4.sh}" > "$SB/op.sh"
 s() { cat > "$SB/stubs/$1"; chmod +x "$SB/stubs/$1"; }
@@ -75,16 +75,22 @@ X
 cat > "$SB/bin/pomar" <<'X'
 #!/bin/bash
 has() { local k=$1; shift; case " $* " in *" $k "*) return 0 ;; esac; return 1; }
+val() { local k=$1; shift; while [ $# -gt 0 ]; do [ "$1" = "$k" ] && { echo "$2"; return; }; shift; done; }
 if [ "$1" = attempt ] && has -socket "$@"; then
-  if [ "${SUDO_AS:-}" = zeo-ci ] && ! grep -qw zeo-ci "$ST/members"; then echo "dial unix: permission denied" >&2; exit 1; fi
+  if [ "${SUDO_AS:-}" = zeo-ci ] && ! grep -qw zeo-ci "$ST/members"; then echo "manager not reachable: dial unix $CTLP: connect: permission denied" >&2; exit 1; fi
   case "$2" in
     capacity) [ -n "${STUB_NO_DRAIN:-}" ] && echo '{"live":0}' || echo '{"live":0,"draining":false}' ;;
-    drain) [ -n "${STUB_CTL_DRAIN:-}" ] && exit 0; echo "manager: 404 Not Found" >&2; exit 1 ;;
-    evict) echo "manager: 405 Method Not Allowed" >&2; exit 1 ;;
+    start) c=$(val -class "$@"); i=$(val -id "$@")
+      if [ "$c" != ci-zero-employee ] && [ -z "${STUB_OTHER_CLASS:-}" ]; then echo "manager: 400 Bad Request: manager: no job class \"$c\" on this manager" >&2; exit 1; fi
+      echo "manager: 400 Bad Request: manager: invalid attempt id \"$i\"" >&2; exit 1 ;;
+    drain) [ -n "${STUB_CTL_DRAIN:-}" ] && exit 0
+      [ -n "${STUB_DRAIN_PERM:-}" ] && { echo "manager not reachable: dial unix: connect: permission denied" >&2; exit 1; }
+      echo "manager: 404 Not Found: " >&2; exit 1 ;;
+    evict) echo "manager: 404 Not Found: " >&2; exit 1 ;;
   esac
   exit 0
 fi
-[ "$1" = attempt ] && has -root "$@" && { [ -n "${STUB_OWNER:-}" ] && exit 0; echo "permission denied" >&2; exit 1; }
+[ "$1" = attempt ] && has -root "$@" && { [ -n "${STUB_OWNER:-}" ] && exit 0; echo "manager not reachable: dial unix: connect: permission denied" >&2; exit 1; }
 exit 0
 X
 chmod +x "$SB/bin/pomar"
@@ -106,14 +112,16 @@ rec $NEW "$OLD"; [ "$(run grant)" = 1 ] && has "run opP check first" && ok "chec
 reset; [ "$(STUB_NO_DRAIN=1 run grant)" = 1 ] && has "no drain state" && [ "$(cat $ST/members)" = rodbot ] && ok "a daemon without the drain: refused" || no "no drain"
 echo "rodbot someone" > "$ST/members"; [ "$(run grant)" = 1 ] && has "not rodbot alone" && [ "$(cat $ST/members)" = "rodbot someone" ] && ok "pomarctl with another member: refused, not added to" || no "other member"
 reset; [ "$(STUB_EDIT_FAIL=1 run grant)" = 1 ] && has "could not add" && ok "a failed add: FAIL" || no "edit fail"
-reset; [ "$(run grant)" = 0 ] && [ "$(cat $ST/members)" = "rodbot zeo-ci" ] && has "zeo-ci joined pomarctl" && has "zeo-ci reaches the control socket" && has "cannot reach the owner's socket" && has "cannot read the signing key" && has "cannot list" && has "refuses zeo-ci a drain" && has "refuses zeo-ci eviction" && ok "grant: zeo-ci joins, reaches the control socket, and nothing else" || no "grant"
+reset; [ "$(run grant)" = 0 ] && [ "$(cat $ST/members)" = "rodbot zeo-ci" ] && has "zeo-ci joined pomarctl" && has "zeo-ci reaches the control socket" && has "cannot reach the owner's socket" && has "cannot read the signing key" && has "cannot list" && has "admitted to ci-zero-employee.s validation" && has "refused another class" && has "no drain route" && has "no eviction route" && ok "grant: zeo-ci joins, reaches the control socket, and nothing else" || no "grant"
 [ "$(run grant)" = 0 ] && has "already in pomarctl" && [ "$(cat $ST/members)" = "rodbot zeo-ci" ] && ok "grant again: already in, readbacks pass" || no "grant again"
 [ "$(run check)" = 0 ] && has "members are rodbot and zeo-ci" && ok "check as a member" || no "check member"
 [ "$(STUB_CI_READ=1 run check)" = 1 ] && has "can read the data root" && ok "zeo-ci reading the data root fails the check" || no "ci read"
-[ "$(STUB_CTL_DRAIN=1 run check)" = 1 ] && has "set a drain" && ok "a drain through the control socket fails the check" || no "ctl drain"
-[ "$(STUB_OWNER=1 run check)" = 1 ] && has "reached the owner's socket" && ok "zeo-ci on the owner's socket fails the check" || no "owner"
+[ "$(STUB_CTL_DRAIN=1 run check)" = 1 ] && has "a drain through the control socket as zeo-ci" && ok "a drain that succeeds through the control socket fails the check" || no "ctl drain"
+[ "$(STUB_DRAIN_PERM=1 run check)" = 1 ] && ok "a drain refused for another reason (a permission failure, not 404) fails the check" || no "drain answer"
+[ "$(STUB_OTHER_CLASS=1 run check)" = 1 ] && has "was not refused as no such class" && ok "another class that is accepted fails the check" || no "other class"
+[ "$(STUB_OWNER=1 run check)" = 1 ] && has "zeo-ci and the owner's socket" && ok "zeo-ci on the owner's socket fails the check" || no "owner"
 [ "$(STUB_LS_OK=1 run check)" = 1 ] && has "can list" && ok "zeo-ci listing /private/var/pomar fails the check" || no "ls"
-[ "$(run undo)" = 0 ] && [ "$(cat $ST/members)" = rodbot ] && has "zeo-ci left pomarctl" && has "zeo-ci cannot reach the control socket" && ok "undo: zeo-ci leaves, and can no longer reach the control socket" || no "undo"
+[ "$(run undo)" = 0 ] && [ "$(cat $ST/members)" = rodbot ] && has "zeo-ci left pomarctl" && has "cannot connect to the control socket (permission denied)" && ok "undo: zeo-ci leaves, and can no longer reach the control socket" || no "undo"
 [ "$(run undo)" = 0 ] && has "nothing to undo" && ok "undo again: nothing to undo" || no "undo again"
 [ "$(run check)" = 0 ] && has "only member is rodbot" && ok "check as a non-member" || no "check not member"
 echo "TOTAL pass=$PASS fail=$FAILS"

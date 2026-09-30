@@ -2084,3 +2084,74 @@ The upgrade FINDING goes in §53.
 - **Waiting on others:** the cross-host inbox (ZEO-LEDGER's D1, ZEO-RT's gateway) and DuckTyper's class (R-40 am.1 §2.4). **zeobuild's login** still shows 12 failures and no login since.
 
 The upgrade FINDING goes in §54.
+
+## 54. The council's return: v10, CI-4 v2, the caller's identity, npm and fonts (2026-09-30)
+
+**What came in** (all binding, since the operator adopted the advisers' notes as rulings, §48):
+- **ZEO-RT's relay of the council's advice on CI-4** (#728 5919290049):
+  - tell a validation or not-found answer from a permission failure;
+  - check the exact refusal for drain and evict;
+  - show where a class restriction is enforced, with an allowed-class and a denied-other-class readback;
+  - CI-4 is verified only against v9's pin.
+- **The adviser's note of 21:10Z** (#728 5919792698; `note-*-as-posted.md`):
+  - keep v9's target, `72f4b4fe`, and record that the npm wiring is merged but not installed;
+  - the 0600 window must be: set 0600, **wait so a start already accepted is admitted**, check idle as `_pomar`, stop; with a sandbox case for a start in that gap;
+  - answer from the code whether the manager reads the caller's uid;
+  - a guest run from a named source is required before a class uses npm;
+  - the font check is a byte check only.
+  - The adviser still needs the bytes of v9 and CI-4 pasted, so nothing is cleared yet.
+
+**The caller's identity, from the code at `72f4b4fe`:**
+- **The manager never reads the caller's identity on either socket.** There is no peer-credential call.
+- Authorisation is by socket reach (file mode and group) and by which routes each socket serves.
+- **A class is chosen by name** (`manager.go:400–410`), and an unknown name is refused as "no job class".
+- So "a `pomarctl` member may start only `ci-zero-employee`" holds **only because one class exists**, not because the caller is checked.
+- **Caller-specific class authorisation is a precondition of the second class** (`ci-ducktyper`). With one class, CI-4 doesn't wait for it (the adviser's §2).
+
+**The control socket's answers, measured** (a throwaway test, not committed, on `main`, which has the same routes as `72f4b4fe`):
+
+| Request | Answer |
+|---|---|
+| drain | 404 (no route on the control socket) |
+| evict | 404 |
+| a start in the class with an invalid id | 400 "invalid attempt id", after the class is accepted |
+| a start in another class | 400 "no job class" |
+| a non-member's connection | "permission denied" |
+
+**`opCI4.sh` v2:** sha256 `e9870b0be4fa921ef0043970bd38f85bfdab2fb2b96b8fdcf40c9d0b9e9b2f13`, 141 lines, staged; `ci4/opCI4-v1-to-v2.diff`, 48 lines.
+- **Each readback asserts its exact answer:**
+  - as a member, `zeo-ci` reaches capacity;
+  - a start in `ci-zero-employee` with an invalid id gets **400 invalid attempt id**, so it reaches validation and creates nothing;
+  - a start in another class gets **400 no job class**;
+  - drain and evict get **404**;
+  - the owner's socket, and the control socket after `undo`, get **permission denied**.
+- **The pin stays `72f4b4fe`,** the build, whichever script version installs it.
+- **Tests:**
+  - its sandbox passes 23 of 23. New cases: a drain refused for the wrong reason (a permission failure, not 404) fails, and another class that is accepted fails;
+  - **mutation:** removing the drain precondition, the other-class check or the drain's 404 check each fails exactly its case.
+
+**`opP-v10.sh`:** sha256 `2582dc870f7317c40b37c0d97559099ce1c88149928eb0583511b0b2ba34d3e8`, 704 lines, staged.
+- `runbook-p/opP-v9-to-v10.diff` is 28 lines. **`opP-v7-to-v10.diff` is 160 lines, for the adviser who holds v7.**
+- **The window's order was already right in v9:** 0600 and its readback, then the idle check as `_pomar`, then the stop. **What was missing was the wait.**
+- **v10 adds `settle`,** after the socket closes and before the last idle check, in `upgrade` and in `rollback`:
+  - it waits `CTL_SETTLE` (10) seconds;
+  - it waits until the manager has no `git` child running, **for at most 10 minutes**;
+  - otherwise it FAILs, and 0660 goes back.
+- **Why a flat wait isn't enough:** the old build (`968e3831`, `manager.go:433–443`) syncs a start's mirror **before** it takes the admission lock. A start accepted just before the chmod can still be fetching when the idle check runs.
+- The target stays `72f4b4fe`.
+
+**Tested:**
+- **v10's sandbox: 78 of 78.** New cases:
+  - **a start that reached the gap:** the last idle check sees it, the upgrade stops, the socket is 0660 again, and the old build keeps running;
+  - **a mirror sync that never ends:** the upgrade stops before the daemon does, with 0660 again;
+  - a whole `upgrade` and a `rollback` each settle.
+- **The same sandbox against v9: 4 fail:** the gap case, the endless sync, and the settle in `upgrade` and `rollback`. **To be exact:** v9 also refused the gap start, since its idle check already followed the chmod. That case fails against v9 only because v9 never settles. The endless-sync case is what v9 couldn't handle.
+- **`keys`:** 19 of 19.
+
+**The npm guest proof: recorded as required.** Before any class uses npm, there must be a guest run from a **named source** with a committed lockfile: `npm ci` succeeding through the real attempt wiring, an unlocked request refused, and no other route to the registry. Neither named source has a lockfile today, so it waits. It doesn't block the upgrade or CI-4. **The npm wiring (`0b93cc64`) is merged but not installed by this upgrade.**
+
+**The font check: next, and a byte check only.** At base build, `sha256sum -c` against `fonts.manifest`, and the class refuses starts if it fails. Render properties belong to DuckTyper's gate and the operator's render verdicts.
+
+**For Rod:** paste the new packet on #728 (the v7→v10 diff, full v10, and CI-4 v2 with its diff) to the adviser. It replaces the three earlier comments, since v10 supersedes v9.
+
+The upgrade FINDING goes in §55.
