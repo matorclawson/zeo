@@ -17,3 +17,4 @@ These are decision boards built from the candidate sheets named below. All faces
 - `decision-4-profrod-approval.jpg` (and `unscored/`): Prof Rod's candidates rendered fresh from ducktyper main `71dc8bfc` through main's own figure path, numbered for approval. `decision-4-numbers.json` maps each number to emoji, head, signs and digests. From `$SA_MEDIA_ROOT/rigging/profrod-approval-20260929/`.
 - `decision-22-drool.jpg`: #22 🤤 main vs round-3 single drop, each beside #19 🤒, from ducktyper `a643a282`. Digests are checked by `profrod-approval-20260929/tools/drool-pick.mjs`.
 - `976-default-c-S4..S7.jpg`: 976 before/after the approvals PR (the default becomes gentle-smile; 😏 approved), from `profrod-approval-20260929/976-default-c/`.
+- `decision-19-thermometer.jpg`: #19 🤒 thermometer redrawn, options A, B and C against the old one (`profrod-thermometer-20260930/thermometer-options.png`).
