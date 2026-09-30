@@ -18,3 +18,4 @@ These are decision boards built from the candidate sheets named below. All faces
 - `decision-22-drool.jpg`: #22 🤤 main vs round-3 single drop, each beside #19 🤒, from ducktyper `a643a282`. Digests are checked by `profrod-approval-20260929/tools/drool-pick.mjs`.
 - `976-default-c-S4..S7.jpg`: 976 before/after the approvals PR (the default becomes gentle-smile; 😏 approved), from `profrod-approval-20260929/976-default-c/`.
 - `decision-19-thermometer.jpg`: #19 🤒 thermometer redrawn, options A, B and C against the old one (`profrod-thermometer-20260930/thermometer-options.png`).
+- `halo-split-sheet.jpg`: 😇's halo split into back and front parts and lowered into the crown, before/after on four poses (`halo-split-20260930/`).
