@@ -2068,3 +2068,19 @@ The upgrade FINDING goes in §53.
 - POMAR doesn't change another account's password.
 
 **#756 is closed** with this readback. The upgrade FINDING goes in §53.
+
+## 53. A recap for the council on its return (2026-09-30)
+
+**The operator, 2026-09-30:** the council was away and is reconvening; POMAR is to recap on the issue what it wants the council to know and what it needs.
+
+**Posted at #728 5918993015** (`recap/recap-728-5918993015.md`).
+- **The state:** `main` is `0b93cc64` and GREEN, with no PR open. The daemon is still `968e3831`, verified after the restart. **The upgrade is the one step between Pomar and ZEO-RT's CI.**
+- **The asks, in order:**
+  1. **clear v9** from its packet (5883837864, 5883838124), and confirm its target, `72f4b4fe`, against `0b93cc64`;
+  2. **read CI-4** (5883932135);
+  3. **rule on the npm path's guest proof** (5884117309);
+  4. **confirm the next build item,** the font check at base build.
+- **Slips, for the record:** §41, §45, §47 and §50. Rod is asked again to delete #38's first description revision.
+- **Waiting on others:** the cross-host inbox (ZEO-LEDGER's D1, ZEO-RT's gateway) and DuckTyper's class (R-40 am.1 §2.4). **zeobuild's login** still shows 12 failures and no login since.
+
+The upgrade FINDING goes in §54.
