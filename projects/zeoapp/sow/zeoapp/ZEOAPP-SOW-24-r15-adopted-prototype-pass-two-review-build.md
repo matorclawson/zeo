@@ -1,12 +1,12 @@
 ---
 sow: zeoapp
 n: 24
-rev: d
+rev: e
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-09-29
-updated: 2026-09-29
+updated: 2026-09-30
 requested_by: "the operator, adopting adviser note r15 whole: projects/zeoapp/briefs/zeoapp-adviser-note-r15-prototype-direction-states-need-words-2026-09-29.md (#740 comment 5882309024)"
 status: HELD
 lifecycle: DECISION-RECORD
@@ -17,7 +17,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 322f32f1
+last_head_sow_repo: dfcde2b7
 last_head_work_repo: 6ea42350
 open_questions:
   - id: zeoapp#23#o2-prototype-verdict
@@ -36,13 +36,18 @@ open_questions:
     q: "To the operator: review 1 is prepared, unsigned, on eng-uk-0006 at ~/zeoapp/review-builds/zeoapp-prepared.J4C7N5 (release input sha256 32fe86f6…, tag zeo-app-v0.5.0-review.1), with its release notes beside it (sha256 50509aa6…). Signing, notarizing and the GitHub draft are his acts: issue the signing authorization (template in evidence review-1/), run the installed sign-package.sh, then the publication authorization and publish-draft.sh."
     status: OPEN
   - id: zeoapp#24#o1-console
-    q: "To the operator: unlock eng-uk-0006's console for the prototype's pass-two capture (a real popover needs the window server unlocked), and so the ask test's outside click can be exercised."
+    q: "To the operator: a go-ahead, each time, before any run that opens windows on eng-uk-0006 (make screens, the prototype capture, make verify's window tests). Unattended runs on unlock are stopped (§8)."
     status: OPEN
 next_three_acts:
   - "ZEOAPP: prototype pass two (r15 §7.1): a real NSPopover on a real selection with UI tests, the mark spanning the passage, the confirmation after Send, the source line, a review glyph, readable proportions, ducktyper, both themes"
   - "ZEOAPP: the prose pass under the amended rule 1, area by area from the three moments; delete the three dead views; one council entry on the project page as a fixture"
   - "ZEOAPP: prepare the review build from a clean main, qualified by the labelled native gate; signing and publishing stay the operator's acts"
 ledger:
+  - claim: pass-two-capture
+    state: FINDING
+    commit: 7c9b145
+    check: "evidence ZEOAPP-SOW-24/pass-two/: 30 faithful shots taken; the to-do moment renders as designed; the meeting page's text view draws nothing in any state, and the ask popover's composite is wrong (light-p01-meeting.png, light-p04-ask.png)"
+    gate: "make screens with SCREENS_CAPTURE=1 and SCREENS_PROTOTYPE=1 on eng-uk-0006"
   - claim: main-6ea4235-green
     state: FINDING
     commit: 6ea42350
@@ -80,7 +85,7 @@ ledger:
     gate: "the ask test, which make verify runs on the prototype branch"
 ---
 
-**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** d
+**Created:** 2026-09-29 · **Last-updated:** 2026-09-29 · **Status:** `HELD`: a record of the operator's decisions; the work they start follows in revs · **Lifecycle:** DECISION-RECORD · **Rev:** e
 
 # ZEOAPP-SOW-24: the operator adopts r15, asking creates a sent to-do, and the review build is qualified by the labelled native gate
 
@@ -286,3 +291,33 @@ The prepared directory is on eng-uk-0006 at `~/zeoapp/review-builds/zeoapp-prepa
 ZEOAPP doesn't sign, notarize or publish.
 
 **Still waiting on the console (o1):** the prototype's pass-two capture, and the ask test with its outside click. The watcher is armed.
+
+## 8. Rev e: windows on the operator's MacBook, pass two's capture, and the restart
+
+**The windows.** The operator, verbatim: "i was using the mbp and needed to kill your windows, i did not know if this is you opening or something else".
+- They were ZEOAPP's. A watcher started the prototype capture and the ask test as soon as eng-uk-0006's console read unlocked, and ZEOAPP ran further captures while debugging.
+- **An unlocked console is not a free machine.** There are no more unattended runs on unlock. Every run that opens windows waits for the operator's go (o1). That includes `make verify`, whose tests open windows briefly.
+
+**A correction.** Two prototype runs stopped early, and ZEOAPP put that down to macOS automatic termination. The timing fits the operator closing those windows just as well. **The cause is not settled.**
+- `make screens` now keeps the app from being terminated, and hides each prototype window rather than closing it. Commits `eafe571` and `7c9b145`, on local branch `zeoapp/prototype-capture-2026-09-29`, not yet pushed.
+- The next run completed: 30 faithful shots.
+
+**Pass two, as captured** (`pass-two/`):
+- **The to-do moment renders as designed** in both themes:
+  - the source line;
+  - the paper-plane glyph for a sent to-do;
+  - "Ready for review · ducktyper #231" with Review;
+  - "In progress", "Couldn't send" with Retry;
+  - the meeting's list with the sent row.
+- **The meeting page is broken:**
+  - its notes, a real text view, draw nothing in any state. The space is reserved, but the title and notes are blank;
+  - the ask popover's composite came out as a shrunken copy of the screen, not the popover;
+  - so the selection, the mark spanning the passage, and the popover on the page are **not yet shown**.
+
+  These are bugs in the prototype, and fixing them needs runs that open windows, which wait for the operator's go. The popover's own behaviour is proven separately, by its test in `make verify`.
+
+**The restart.** eng-uk-0006 restarted about 23 hours before this rev. POMAR posted its readiness on #740. ZEOAPP had nothing running, and review 1's prepared directory survived intact.
+
+**Next:**
+- fix the meeting page's text view and the popover composite, then capture again, on the operator's go;
+- review 1 waits for him to sign (o3).
