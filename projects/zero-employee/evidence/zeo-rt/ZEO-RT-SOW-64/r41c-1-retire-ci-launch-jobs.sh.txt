@@ -1,0 +1,34 @@
+#!/bin/bash
+# ZEO-RT, R-41c step 1: retire matormini's seven CI launch jobs (six CI jobs + deploy-watch, which deploys only those six).
+# Without this, every one of them starts again (RunAtLoad) at rodbot's next login or restart, and fails, since CI is off (r24).
+# For each job: boot it out if loaded, then MOVE its plist to an archive folder. Nothing is deleted; slots, logs, state and
+# the FREEZE file stay exactly where they are. The runtime (zeo-runtime), the gateway and the seats are not touched.
+# Run on matormini as rodbot (no sudo), in Terminal:   bash r41c-1-retire-ci-launch-jobs.sh
+set -u
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin
+[ "$(scutil --get LocalHostName)" = Mac-mini ] || { echo "STOP: this is not matormini"; exit 1; }
+[ "$(id -un)" = rodbot ] || { echo "STOP: run it as rodbot"; exit 1; }
+LA=$HOME/Library/LaunchAgents
+A=$HOME/Library/LaunchAgents-archive/zeo-ci-retired-$(date -u +%Y%m%dT%H%M%SZ)
+LABELS="controller.org.20260920 worker.org.20260920.v3 worker.ducktyper.20260919 server.ducktyper.20260919 server.orgrepo.20260923 supervise.20260923 deploy.watch.20260923"
+echo "R-41c step 1   host: $(scutil --get LocalHostName)   $(date -u +%FT%TZ)"
+mkdir -p "$A" && chmod 700 "$A" || { echo "STOP: cannot make $A"; exit 1; }
+bad=""
+for l in $LABELS; do
+  L=org.zeroemployee.zeo.ci.$l; P=$LA/$L.plist
+  if launchctl print gui/$(id -u)/$L >/dev/null 2>&1; then launchctl bootout gui/$(id -u)/$L && echo "  booted out $L"; fi
+  if [ -e "$P" ]; then mv "$P" "$A/" && echo "  archived $L.plist"; else echo "  no plist for $L (already gone)"; fi
+done
+echo "--- readback (paste this back to ZEO-RT)"
+for l in $LABELS; do
+  L=org.zeroemployee.zeo.ci.$l
+  loaded=$(launchctl print gui/$(id -u)/$L >/dev/null 2>&1 && echo LOADED || echo not-loaded)
+  inla=$([ -e "$LA/$L.plist" ] && echo STILL-IN-LaunchAgents || echo gone)
+  inar=$([ -e "$A/$L.plist" ] && echo archived || echo NOT-ARCHIVED)
+  echo "  $L: $loaded, $inla, $inar"
+  [ "$loaded$inla$inar" = "not-loadedgonearchived" ] || bad="$bad $l"
+done
+ls -l "$A"
+echo "  FREEZE still present: $([ -e $HOME/.local/share/zeo/self-deploy-20260923/state/FREEZE ] && echo yes || echo NO)"
+[ -z "$bad" ] && echo "STEP R-41c-1 OK" || echo "STEP R-41c-1 NOT OK:$bad"
+# UNDO: for each plist in $A: mv it back to ~/Library/LaunchAgents/, then launchctl bootstrap gui/$(id -u) <that plist>.
