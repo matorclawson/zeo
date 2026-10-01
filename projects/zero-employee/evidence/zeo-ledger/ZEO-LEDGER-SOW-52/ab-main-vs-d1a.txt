@@ -1,0 +1,8 @@
+# The A/B check of the red tests: zero-employee main 80716ccb against D1a fbaa6a8, same host, 2026-10-01
+lifecycle TestOwnedEvidenceExecCannotAcquireSecondJob, go test -race -count=30: main 19 of 30 failed; D1a 15 of 30 failed
+organization TestRulingFinalizationRecoveryAcrossProcesses, -count=10: main 0 of 10; D1a 0 of 10
+service TestStartupCancellationAndLateReturnCannotOverwriteLaterRun, 15 separate runs per tree alternating, -test.timeout 45s: main 0 of 15; D1a 0 of 15
+service, the same test, 12 parallel processes per tree: main 11 of 12 timed out; D1a 11 of 12 timed out
+go list -test -deps: lifecycle and organization do not depend on internal/relay; service does, but its startup test does not use it; workledger (the 51b7743 timeout) does not depend on relay
+host during the two red gates: ZEO-RT's full gate running at the same time, load average 12 to 15
+discarded: one comparison run that called a timeout command this host does not have; every run exited 127, so it was thrown away and rerun
