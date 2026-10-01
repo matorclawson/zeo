@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-09-30 from sows@5a6314c09._
+_Generated 2026-10-02 from sows@32e2954e6._
 
 **Navigation, not evidence.** Read the cited ruling. TOMBSTONE records a renumber; both candidates remain visible.
 
@@ -422,5 +422,7 @@ _Generated 2026-09-30 from sows@5a6314c09._
 | 467 | ruling/RULING-467-golden-repos-amendment-2.md | org | multiple OWNERS, SAME scope — requires review |
 | 467 | ruling/RULING-467-golden-repos-original.md | org | multiple OWNERS, SAME scope — requires review |
 | 467 | ruling/RULING-467-golden-repos.md | org | multiple OWNERS, SAME scope — requires review |
+| 468 | ruling/RULING-468-recover-forward-architect-and-messaging.md | org |  |
+| 469 | ruling/RULING-469-recover-forward-architect-and-messaging-amendment-1.md | org |  |
 
 <!-- END RULING-INDEX -->
