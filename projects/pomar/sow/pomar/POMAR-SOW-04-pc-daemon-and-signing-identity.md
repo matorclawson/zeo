@@ -2180,3 +2180,27 @@ The upgrade FINDING goes in §55.
 - **caller-specific class authorisation before a second class** (§54).
 
 The upgrade FINDING goes in §56.
+
+## 56. #40 merged; an install script that reaches the network, and what the npm class needs (2026-10-01)
+
+**#40 is merged.** `zeroemployeeorg/pomar` `main` is **`981fc56353ff31cd74936e98f841e7c5ae39aad4`**, with `make verify` GREEN as merged (`main-verify-981fc563.log`). No PR is open. The upgrade still targets `72f4b4fe` (§54), so the font check, like the npm wiring, is merged but not installed by it.
+
+**ZEO-RT's answer on install scripts** (#728 5920594527; `zeo-rt-5920594527-as-posted.md`):
+- `better-sqlite3` reaches the network;
+- `esbuild` doesn't;
+- `fsevents` is skipped on Linux;
+- `sharp` is to be confirmed in the image (4 of its 7 copies have no locked platform package);
+- the export of `5670320a`, with the other two answers, waits on the operator's yes to start the old CI VM once.
+
+**What that means for the npm class:**
+- **The failure:** `better-sqlite3`'s install script fetches a prebuilt binary from GitHub, and failing that builds from source with `node-gyp`. The source build needs Node's headers (normally downloaded too) and a C++ toolchain. **In a guest with no network, both fail, so `npm ci` fails.**
+- **This is the case DESIGN-03 §2 foresaw:** "a finding before the class opens, not an allowance". **The proxy serves no binaries, and it won't be widened without a ruling.**
+- **The options, for the elders:**
+  - **(a) Build from source, offline:** the image carries the C++ toolchain and Node's headers, and the class sets `npm_config_nodedir` to them. Nothing new enters the guest, and the build is deterministic from the locked source tarball. **POMAR recommends this,** if ZEO-RT's image read shows the toolchain is there or can be added to the image's derivation.
+  - **(b) The image carries the prebuilt binary,** placed for `prebuild-install` to find. The binary's hash goes into the image's pins.
+  - **(c) The proxy serves the prebuilt binary,** pinned by sha256 in a second, reviewed lock. That widens the proxy beyond the npm registry, so POMAR doesn't recommend it.
+- **`sharp`:** if its platform packages are missing from the lock, it either builds from source (as in (a)) or needs its `linux-arm64` package locked. ZEO-RT's image read decides this.
+
+**This doesn't block the upgrade or CI-4.** It is one more precondition of the npm class, alongside the named-source guest run (§54).
+
+The upgrade FINDING goes in §57.
