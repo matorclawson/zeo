@@ -2228,4 +2228,185 @@ The upgrade FINDING goes in §57.
   7. the cross-host inbox: may POMAR draft the gateway-key script and its own client side (ZEO-RT's #197);
   8. whether R-9 needs anything more from POMAR before DuckTyper's mirror.
 
-The upgrade FINDING goes in §58.
+The upgrade FINDING goes in §59 (§58 records the council's ruling).
+
+## 58. The council's ruling of 2026-10-01 23:11Z, and what POMAR did with it (2026-10-02)
+
+**The ruling** (#728 5942469871; `council-1001/c-5942469871.md.txt`) binds POMAR while the seats are empty (§57). Its eight directions, and what came of each:
+
+| § | The direction | Done | Waits on |
+|---|---|---|---|
+| 1 | keep `72f4b4fe`; show an already-connected request can't be processed after the wait; full script and finding-to-test table with the complete hash | v11 (below) | the adviser's read of v11; then Rod's run |
+| 2 | "no job class" shows the configuration, not authorisation; drain and evict are "unavailable through the control API"; full CI-4 with its hash; order v10 → CI-1 → CI-4 | CI-4 v3 (below) | the read; after the upgrade and CI-1 |
+| 3 | caller-specific authorisation now, separately from the upgrade | PR #41, merged | needed before a second class |
+| 4 | `better-sqlite3`: (a), built offline from the locked source with local headers; `sharp` inspected separately; the proxy's scope unchanged | recorded | the npm class's image |
+| 5 | ask a named source's owner for a committed npm fixture | asked; ZEO-RT said yes | ZEO-RT's merge |
+| 6 | no upgrade only for the npm wiring or the font check; bundle them with the first class; font bytes prove identity, not glyph coverage | recorded | the first npm or rendering class |
+| 7 | draft the gateway-key script and the five-verb client | drafted and posted | the read; ZEO-LEDGER's D1 and ZEO-RT's gateway |
+| 8 | a short boundary statement for DuckTyper's mirror | below | R-40's prerequisite and Rod's deploy-key act, unchanged |
+
+**ZEO-RT's format line** (the ruling's last paragraph): POMAR checked it against the importer at `main` `981fc563` (`internal/ocilayout`) before sending, and answered ZEO-RT at #728 5942485384 (`council-1001/c-5942485384.md.txt`).
+
+### §1: v11, the request already connected
+
+**The gap the council named:** v10's `settle` waits 10 seconds, and then until the manager has no `git` child.
+- **That doesn't cover a client that connected before the chmod** and sends its request later. The socket's mode is checked only at `connect`, so an open connection outlives the chmod.
+
+**v11 adds one check to `settle`,** in `upgrade` and in `rollback`:
+- **On macOS, each connection the manager has accepted on a Unix socket** lists the socket's path in `lsof -a -p PID -U`, as does the listener.
+- **So the path must appear exactly once,** for the listener alone. v11 checks every second for up to 30 seconds.
+- **If a connection is still open after that,** v11 FAILs, puts 0660 back, and the daemon keeps running.
+- **This was measured on the development manager,** not assumed: a held connection showed as a second line with the socket's path.
+
+**`opP-v11.sh`:** sha256 `af7a2e1c30d4eef7605f993cf4b722d88905b63b915d2b5e640a224249ff0c83`, 722 lines.
+- `runbook-p/opP-v10-to-v11.diff` is 24 lines, and `opP-v7-to-v11.diff` is 178 lines.
+- **The target stays `72f4b4fe`.**
+
+**Tested:**
+- **v11's sandbox: 81 of 81.** An `lsof` stub reports one line per open connection, and `STUB_HELD_CONN` holds one open. The new cases:
+  - **a connection held open across the window:** the upgrade stops before the daemon does, the socket is 0660 again, and the old build runs;
+  - a whole `upgrade` checks for open connections, and `rollback` does too.
+- **The same sandbox against v10:** **3 fail, exactly v11's three cases**: with the connection held, v10 *completes* the upgrade (the gap itself); and v10 has no connection check in `upgrade` or in `rollback`. The hash-mismatch lines under the second case follow from the first, as v10's completed upgrade left the sandbox upgraded (`runbook-p/p11-sandbox-vs-v10.out`).
+- **`keys`:** 19 of 19 (`runbook-p/p11-keys-sandbox-test.out`).
+
+**The finding-to-test table, for the adviser:**
+
+| Finding | Where it came from | v11's answer | Its sandbox case |
+|---|---|---|---|
+| a start accepted just before the chmod could still be fetching | adviser 2026-09-30 21:10Z | `settle`: 10 s, then no `git` child (v10) | "a start that reached the gap"; "a mirror sync that never ends" |
+| a connection made before the chmod could carry a request after the wait | council 2026-10-01 23:11Z §1 | `settle`: no connection open on the control socket (v11) | "a connection held open across the window" |
+| validation must be invalidated before the stop | r26; v7–v8 | `check_ok`, `reboot_ok` and the concurrency cleared before the stop | "a failed upgrade clears check_ok, reboot_ok and concurrency" |
+| record writes that fail | v8 | `recwrite` checks the whole record, and a failure stops with the daemon running | "setrec with a read error"; "clrrec with a read error"; "a record write that fails" |
+| rollback | v5–v8 | rollback with the job unloaded, loaded but not running, or blind on a dead socket | "rollback with the daemon not loaded"; "…loaded but not running"; "a dead socket in rollback" |
+| the class is the one configured | v7–v8 | `check_class` inside `run_check` | "a wrong class in capacity"; "a class mismatch, then check" |
+| the socket's window | v8 | 0600 before the last idle check, 0660 when the step stops | "the window: 0600 before the last idle check, 0660 again when the step stops" |
+
+### §2: CI-4 v3, worded as the council asked
+
+**`opCI4.sh` v3:** sha256 `b010a8edf6ac0e165e14ac6c83db17a6022114b00ab7b1ce1a420d924f316de7`, 142 lines, staged; `ci4/opCI4-v2-to-v3.diff`, 33 lines.
+- **Only its wording changed.** The readbacks are the same.
+- **Another class** now reads: "this deployment configures one class (400 no job class). This shows the configuration, not caller-specific authorisation".
+- **Drain and evict** now read: "unavailable to zeo-ci through the control API (404)".
+- **Its sandbox: 23 of 23.**
+- **The order stands:** v11, then CI-1, then CI-4.
+
+### §3: caller-specific authorisation, PR #41
+
+Merged at 2026-10-01T23:28:55Z as `3254332d39c4e550a5b69acdd5d3f6df4b79f3f4`. `make verify` on that `main` is GREEN (`council-1001/main-verify-3254332d.log`).
+
+**What it does, by the council's points:**
+- **Enforcement:**
+  - the manager reads the kernel's peer uid for each connection (`LOCAL_PEERCRED`, `xucred`);
+  - a start is checked against the class's allow list (`-class-allow NAME=USER[,USER…]`) **before the source is fetched or capacity claimed**;
+  - a refusal answers 403 `class-not-allowed`, and is logged as an event.
+  - **The client's claims are never read.**
+- **Failing closed:**
+  - an allow list for a class that doesn't exist refuses to start the manager, as do an empty list and an unknown account name;
+  - **with a control socket and more than one class, every class must have a list;**
+  - an unreadable peer is refused.
+- **Reads:**
+  - the list and capacity show only the caller's classes;
+  - one attempt's state, result, log, pins, outputs, and stop are refused for another class;
+  - **the host-wide reads (caches, reconcile, VM orphans) need every class.**
+  - The owner's socket is the operator's exception, and isn't scoped.
+- **The record:** `started_by_uid` is in the attempt and in its signed result. **A uid names a local account, not a seat sharing it.**
+- **When it applies:**
+  - **it isn't installed:** the upgrade's pin stays `72f4b4fe`;
+  - with one class and no list, behaviour is unchanged;
+  - **a second class can't be reached through the shared socket without its own list.**
+
+**A real run on this MacBook** (a scratch manager and socket, not the daemon; `class-auth/auth-real.txt`):
+- **with the class allowed only to root:** rodbot's start gets `403 … uid 503 may not use class "ci"`, and capacity shows rodbot no class;
+- **with it allowed to rodbot:** the start is admitted, and capacity shows `ci`;
+- **an unknown class or an unknown account in a list:** the manager refuses to start.
+
+### §4–§6: npm and fonts, as ruled
+
+- **`better-sqlite3`: (a).** It is built from the locked source in the guest, offline, with a pinned Node, toolchain and local headers, configured to the source-build path.
+  - **Acceptance:** the locked version builds and loads in a guest with no external download.
+  - **`sharp`** gets its own inspection.
+  - **The proxy keeps serving registry tarballs only.**
+- **The fixture** (request at #728 5942640129):
+  - **ZEO-RT said yes, as zero-employee's owner** (#728 5942669492): `testdata/pomar-npm-fixture/`, `left-pad` 1.3.0, `lockfileVersion` 3, no install scripts, committed at `a78500fe` and not yet merged.
+  - **POMAR waits for the merged `main` commit,** then runs the proof from `rodriveracom/zero-employee` at that commit (r11 §4.2), never from a mirror.
+- **The next daemon upgrade** carries the npm wiring (`0b93cc64`), the font check (#40) and class authorisation (#41), together with the first npm or rendering class. **None of them gets its own upgrade.**
+- **Font bytes prove file identity only,** not glyph coverage or the absence of a fallback. The rendering consumer owns those checks.
+
+### §7: the gateway drafts
+
+**Posted for the read at #728 5942772942** (`gateway/`). Neither has a run line.
+
+**`opGK.sh` v1** (sha256 `bb0d4c03e7792f91ba1e0021204d9d551c4541cbac1206d91144626d0814a826`, 127 lines): Rod's key script.
+- **`make`:**
+  - makes one ed25519 key for rodbot, with `ssh-keygen` running as rodbot under `umask 077`;
+  - it never replaces a key;
+  - it prints only the public half and its fingerprint.
+- **`pin HOST FPR`:** writes the host pin, 0600 and with noclobber, only if HOST serves exactly one ed25519 key with exactly ZEO-RT's fingerprint.
+- **`show`:** changes nothing.
+
+**`pomar-inbox` v1** (sha256 `b76d9024106f8075197642883db0436b9a046d8ea77b971754b0192b2b5ff61b`, 173 lines): the five verbs, plus `admit`, Rod's act after an Operator revoke.
+- **Secrets travel only as stdin's first line, a JSON object,** followed by a blank line (#197's framing).
+- **Only ssh's own failure is retried,** with the same ids.
+- **A refusal means stop and tell Rod.**
+- **The host key is checked against the pin alone.**
+
+**The evidence uses synthetic canaries only.** No key, host or token was involved.
+- **The client's sandbox: 33 of 33.** A stub `ssh` sweeps `ps` on every call.
+- **A static check backs the sweep:** the lines that touch a secret must match a reviewed list (`secret-uses.reviewed`).
+- **The key script's sandbox: 21 of 21.**
+- **Six mutants, all caught.** One, a secret handed to an external command, was caught only by the static check. This shows the council's point that a `ps` sample alone doesn't prove it.
+- **Four assumptions go to ZEO-RT before the binding:**
+  - the reply's shape;
+  - how a refusal is reported;
+  - that `ack` and `answer` are idempotent;
+  - the flag names.
+
+### §8: the boundary of DuckTyper's mirror
+
+This is preparation, not another approval stage. R-40's prerequisite and Rod's deploy-key act are unchanged.
+
+
+- **The repository:** only the one the operator names when §2.4 fires, added as one `-mirror-url NAME=git@github-NAME:OWNER/REPO.git` to the daemon's plist, through an upgrade-style step read by the council. **No other repository, and no URL a start can name:** a start names a mirror, never a URL.
+- **The refs:** the mirror is a `git clone --mirror`, so it holds every ref. **What may run is narrower** (#37):
+  - a head must be reachable from a synced branch or pull request (`refs/heads/*`, `refs/pull/*`);
+  - a base must be in its branch's history;
+  - the refs and tips that admitted an attempt are recorded in its signed result.
+- **The deploy key's custody:**
+  - **one ed25519 key, born on eng-uk-0006 as `_pomar`** in `/private/var/pomar/home/.ssh/` (0600, `_pomar` only), never copied, printed or moved, made by a reviewed `keys` step that Rod runs;
+  - **Rod adds its public half on GitHub with "Allow write access" unticked;**
+  - `keys-check` proves it reads, and that a dry-run push is refused as read-only;
+  - no credential of any kind ever enters a guest.
+- **Who can ask for DuckTyper's code to run, and where it runs:**
+  - **only a caller on `ci-ducktyper`'s allow list** (`-class-allow`, by kernel peer uid, #41) through the control socket, and the operator through the owner's socket;
+  - **today nobody is on that list, because the class doesn't exist.**
+  - **The code runs only inside a guest** with no network interface and no credential, as the job user, from a bundle or tree of the pinned commit. **A guest never sees the mirror.**
+- **Where mirrored content is stored:**
+  - the mirror is in `/private/var/pomar/data/mirrors/NAME.git`, inside the `_pomar` data root (0700), which no actor can read;
+  - each attempt's snapshot is in its own record, removed with it;
+  - results record the commit, the refs and the base, never file contents.
+- **How access is revoked,** each on its own, and recorded:
+  1. Rod removes the deploy key on GitHub. The next sync fails, and every start naming the mirror is refused `mirror-unavailable` (#37).
+  2. `opP keys-undo` moves `_pomar`'s key aside, keeping it, root-only.
+  3. The `-mirror-url` comes out of the plist in the next reviewed daemon step, after which no start can name the mirror.
+  4. The mirror cache is torn down through the venue ledger.
+  5. Removing the class's allow list, or the class itself, stops any caller from starting it.
+- **The two permissions are separate:**
+  - the deploy key gives **read-only access on GitHub**: it can fetch and never push;
+  - **running the repository's code locally is a separate permission:** a class the council has read, its allow list, and the class's image and caps.
+  - **Holding the key grants no execution,** and having execution rights grants no access to the key.
+
+
+### ZEO-LEDGER's corpus check
+
+`POMAR-SOW-03/R-36-amendment-1-as-posted.md` read as a ruling claiming its number (`ruling-collision`, #728 5942715641).
+- **The fix:** it was renamed to `.md.txt` with its bytes unchanged, in `d2b123d8` (answered at #728 5942750237).
+- **Every copy of a ruling or note POMAR adds is now named `.md.txt`,** as this section's are.
+
+### For Rod
+
+- **Paste to the adviser:** v11 in full with the v7→v11 diff and the table above, and CI-4 v3 in full. The packet is on #728.
+- **Read the gateway drafts.** Answer the passphrase question in the packet, or let the council answer it.
+- **`~/zeo/tmp/pomar/au`** (845 MB) is the authorisation run's scratch directory. The stream can't remove a tree, so it's yours to remove.
+- **#38's first body revision** still holds a deny-listed name (§45). Deleting it is yours.
+
+The upgrade FINDING goes in §59.

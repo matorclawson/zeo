@@ -1,5 +1,5 @@
 #!/bin/bash
-# opCI4 v2: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
+# opCI4 v3: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
 # by CI-1) joins pomarctl, the group of Pomar's control socket. Elders' notes
 # r16 §3 and r26 §2.2; ruling of 2026-09-27 17:21Z §2 item 2 and §3 (the drain
 # first); POMAR-SOW-04 §49.
@@ -17,14 +17,15 @@
 #     the drain is a precondition of a second submitter;
 #   - pomarctl's only member is rodbot.
 # The readbacks, as zeo-ci, each told apart by its answer: it reaches the
-# control socket (capacity) and ci-zero-employee's validation, another class is
-# refused as no such class, drain and evict have no route (404), and it
-# cannot reach the owner's socket, read the data root or the signing key,
-# list /private/var/pomar, set a drain or evict caches through the control
-# socket. Nothing here makes, reads or moves a key or a token.
+# control socket (capacity) and ci-zero-employee's validation; in this
+# single-class deployment another class answers "no job class" (the
+# configuration, not caller-specific authorisation); drain and evict are
+# unavailable through the control API (404); and it
+# cannot reach the owner's socket, read the data root or the signing key, or
+# list /private/var/pomar. Nothing here makes, reads or moves a key or a token.
 # Every FAIL counts in the final line and the exit status. Logged to /Users/Shared/zeo-prep/.
 set -u
-UPGRADED=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24   # opP-v9's NEWPIN (POMAR-SOW-04 §46)
+UPGRADED=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24   # the upgrade's NEWPIN (opP-v10; POMAR-SOW-04 §46, §54)
 U=zeo-ci; ID=460; H=/private/var/zeo-ci
 G=pomarctl
 CLASS=ci-zero-employee   # the one class the upgraded daemon configures (opP-v9)
@@ -95,11 +96,11 @@ readbacks() {
         out=$(as_ci "$BIN/pomar" attempt start -socket "$CTL" -class "$CLASS" -id BAD_ID -- true 2>&1)
         case "$out" in *"400 Bad Request: manager: invalid attempt id"*) say OK "$U is admitted to $CLASS's validation (an invalid id: 400, nothing created)" ;; *) bad "a start in $CLASS as $U did not reach validation: $out" ;; esac
         out=$(as_ci "$BIN/pomar" attempt start -socket "$CTL" -class ci-other -id ci4-probe -- true 2>&1)
-        case "$out" in *"400 Bad Request: manager: no job class"*) say OK "$U is refused another class: no such class (Pomar reads no caller identity; one class exists)" ;; *) bad "a start in another class as $U was not refused as no such class: $out" ;; esac
+        case "$out" in *"400 Bad Request: manager: no job class"*) say OK "another class is not available to $U: this deployment configures one class (400 no job class). This shows the configuration, not caller-specific authorisation" ;; *) bad "a start in another class as $U was not refused as no such class: $out" ;; esac
         out=$(as_ci "$BIN/pomar" attempt drain -socket "$CTL" 2>&1)
-        case "$out" in *"404 Not Found"*) say OK "the control socket has no drain route for $U (404)" ;; *) bad "a drain through the control socket as $U: $out" ;; esac
+        case "$out" in *"404 Not Found"*) say OK "drain is unavailable to $U through the control API (404)" ;; *) bad "a drain through the control socket as $U: $out" ;; esac
         out=$(as_ci "$BIN/pomar" attempt evict -socket "$CTL" 2>&1)
-        case "$out" in *"404 Not Found"*) say OK "the control socket has no eviction route for $U (404)" ;; *) bad "an eviction through the control socket as $U: $out" ;; esac
+        case "$out" in *"404 Not Found"*) say OK "eviction is unavailable to $U through the control API (404)" ;; *) bad "an eviction through the control socket as $U: $out" ;; esac
     else
         [ "$m" = rodbot ] && say OK "$G's only member is rodbot" || bad "$G's members are: $m"
         out=$(as_ci "$BIN/pomar" attempt capacity -socket "$CTL" 2>&1)
