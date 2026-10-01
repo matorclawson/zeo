@@ -1,12 +1,12 @@
 ---
 sow: zeoapp
 n: 25
-rev: b
+rev: c
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-09-30
-updated: 2026-09-30
+updated: 2026-10-01
 requested_by: "the operator, adopting adviser note r16 whole: projects/zeoapp/briefs/zeoapp-adviser-note-r16-sign-review-1-prototype-out-gui-session-2026-09-30.md (#740 comment 5920008469)"
 status: HELD
 lifecycle: ESCALATION
@@ -17,8 +17,8 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: d2afbb3e
-last_head_work_repo: 6ea42350
+last_head_sow_repo: b26a6843
+last_head_work_repo: 6067fa5f
 open_questions:
   - id: zeoapp#25#o1-zeobuild-session
     q: "Resolved: the operator logged zeobuild in ('done, we are in zeobuild'); the clipboard probe writes and reads, and make verify passes (§8)."
@@ -37,6 +37,11 @@ next_three_acts:
   - "ZEOAPP: gate branch zeoapp/prototype-capture-2026-09-29 under the split make verify and open its PR; fix the meeting page, then the walkthrough in r16 §6.5"
   - "operator: sign review 1 (o3)"
 ledger:
+  - claim: main-6067fa5-green
+    state: FINDING
+    commit: 6067fa5f
+    check: "evidence ZEOAPP-SOW-25/gate-runs/main-6067fa5-make-verify.result: exit 0 in 468 s under the no-window make verify; both SKIPPED lines in the log; log sha256 44e5c2b2d609b80c4ce01b300579c209571a18e509a510471ce28e01f3ad0734"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: pr26-green
     state: FINDING
     commit: 8bf85b09
@@ -59,7 +64,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-09-30 · **Last-updated:** 2026-09-30 · **Status:** `HELD` on the operator: PR #26, a GUI session with zeobuild in front, and signing review 1 · **Lifecycle:** ESCALATION · **Rev:** b
+**Created:** 2026-09-30 · **Last-updated:** 2026-09-30 · **Status:** `HELD` on the operator: PR #26, a GUI session with zeobuild in front, and signing review 1 · **Lifecycle:** ESCALATION · **Rev:** c
 
 # ZEOAPP-SOW-25: r16 adopted; the gate split; review 1 ready to sign; and zeobuild without a session since the restart
 
@@ -177,3 +182,25 @@ That also explains the GUI session granted at 21:29:41Z. The meeting-only run st
 - the margin bar;
 - the popover's close, rechecked;
 - the first `make verify-gui`.
+
+## 9. Rev c: #26 merged, main green, and the session moved to another Claude account
+
+**The operator, verbatim:** "we had to switch claude logins as we hit our weekly limits, continue where you left".
+
+**Checked on resuming:**
+- `gh api user` is `matorclawson`, and `git fetch` exits 0;
+- the records are clean at `b26a6843`;
+- nothing of ZEOAPP's was running on eng-uk-0006;
+- `zeobuild` holds the console.
+
+**#26 was merged by the operator** at 2026-10-01 01:57Z, so `main` is `6067fa5f`. **`make verify` on its exact head:** exit 0 in 468 s. This is the first gate on `main` under the split; the log shows both window tests skipped as designed.
+
+**The margin mark.** Pass two's crops show no bar in any state, the accent "sent" and orange "couldn't send" included. So the fill drawn in the text view's `draw(_:)` never reached the screen, and faint colour was not the cause.
+- **The fix,** on local branch `zeoapp/margin-mark-2026-10-01` (`4636844`): the bar is now a view of its own, beside the state words (which do show), and its colour is resolved in the view's appearance.
+- It typechecks in both configurations. It is not pushed: its PR opens once a GUI session shows it drawing.
+
+**The next GUI session** needs `zeobuild`'s session unlocked and in front. At this rev, `loginwindow` is in front of it and the session is locked.
+
+**Still waiting on the operator:**
+- that GUI session;
+- signing review 1.
