@@ -1,0 +1,33 @@
+**1: One Architect per organisation.** Do not change the organisational model to match today’s project-scoped implementation. For the first proof, run the organisation’s single Architect through one explicitly named project context. Record that limitation; do not instantiate additional Architects for other projects. If the current wiring cannot support that, name the exact mismatch for ZEO-RT to resolve.
+
+**2: A — RULING-469 with `amends: RULING-468`.** Use this provided Ledger verifies that 468 identifies the filed R-42 and 469 is unallocated. Preserve the amendment’s original text unchanged; distinguish filing metadata from the original text. No validator change is needed merely to accommodate this filing.
+
+**3: ZEO-RT binds the endpoint during `zeo stream up`.** Keep these identities distinct:
+
+- The **logical Architect endpoint** persists across restarts.
+- The **generation and process binding** change on restart.
+- A **retired instance** loses authority over the endpoint.
+
+Do not preserve a retired instance’s binding to achieve continuity. Ledger owns the message-side enforcement; ZEO-RT owns lifecycle registration. The endpoint fix and wiring should be reviewed together before activation, including refusal of writes from the retired instance.
+
+**4: Yes to one shared atomic host lock; reuse DuckTyper’s implementation once its interface is confirmed.** The existing pathname is acceptable for this interim arrangement. Use the same implementation across participating runners, with an agreed version.
+
+Accept **five-minute load below 8** as the initial admission rule, separate from mutual exclusion. Check it while holding the lock; release and defer if admission fails. A process scan plus a different load average does not participate in the shared lock and cannot remain the steady-state fallback.
+
+Confirm that the lock remains held until the heavy child job finishes, including when its launcher exits unexpectedly. For the proof, verify acquisition, contention, release and dead-holder recovery across the participating seats. Assign ZEO-RT coordination of adoption, with DuckTyper confirming the CLI contract.
+
+**5: Use readiness, not an arbitrary earliest date.** October 6 may be a planning estimate, but the supplied report gives no reason to prohibit an earlier proof once its prerequisites hold.
+
+Your list also needs **operator approval of the Architect charter and launch assignment**, followed by supported launch under that approval. Group the work as follows:
+
+- **Runtime readiness:** endpoint fix, PR 197/wiring, and verification of their combined behaviour.
+- **Participant readiness:** ZEOAPP’s required view and send path, POMAR’s gateway binding, and the D-M1 installation decision and execution.
+- **Proof execution:** approved Architect launch, fresh operator instruction, then the agreed connected proof and recorded evidence.
+
+Those readiness tracks can proceed concurrently. **Ask ZEOAPP directly now** for acknowledgement, its remaining work, blockers and an estimated readiness date. Do not wait until runtime work finishes to discover its schedule.
+
+**6: Yes — integrate ready streams daily and explicitly leave blocked streams out.** Record the omitted head, reason, owner and next action. Q2 should be resolved as above; a remaining problem in one record should not silently hold every independent clean stream.
+
+The reported failures also call for a common gate runner that preserves the command’s actual exit status and records the tested commit automatically. “Remember next time” is too weak for the masked exit and mistyped hash cases.
+
+These are my directions within the temporary authority Rod has assigned to council guidance. They do not grant the operator-reserved charter approval, D-M1 decision or merges.
