@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 25
-rev: c
+rev: d
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,7 +17,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: b26a6843
+last_head_sow_repo: 3e805f56
 last_head_work_repo: 6067fa5f
 open_questions:
   - id: zeoapp#25#o1-zeobuild-session
@@ -37,6 +37,11 @@ next_three_acts:
   - "ZEOAPP: gate branch zeoapp/prototype-capture-2026-09-29 under the split make verify and open its PR; fix the meeting page, then the walkthrough in r16 §6.5"
   - "operator: sign review 1 (o3)"
 ledger:
+  - claim: pr27-green
+    state: FINDING
+    commit: 0609a4c3
+    check: "evidence ZEOAPP-SOW-25/gate-runs/pr27-0609a4c-make-verify.result: exit 0 in 430 s under the no-window make verify; log sha256 01d6c97309aa8a942a93100c06e9ff2ad8e8fb027ce4ddee16cfce6950d465c4. Not captured yet: the margin bar and the timeline wait on a GUI session"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: main-6067fa5-green
     state: FINDING
     commit: 6067fa5f
@@ -64,7 +69,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-09-30 · **Last-updated:** 2026-09-30 · **Status:** `HELD` on the operator: PR #26, a GUI session with zeobuild in front, and signing review 1 · **Lifecycle:** ESCALATION · **Rev:** c
+**Created:** 2026-09-30 · **Last-updated:** 2026-09-30 · **Status:** `HELD` on the operator: PR #26, a GUI session with zeobuild in front, and signing review 1 · **Lifecycle:** ESCALATION · **Rev:** d
 
 # ZEOAPP-SOW-25: r16 adopted; the gate split; review 1 ready to sign; and zeobuild without a session since the restart
 
@@ -204,3 +209,22 @@ That also explains the GUI session granted at 21:29:41Z. The meeting-only run st
 **Still waiting on the operator:**
 - that GUI session;
 - signing review 1.
+
+## 10. Rev d: PR #27, the margin mark and the council entry
+
+**The operator, verbatim:** "operator here continue where you left". Nothing had changed on the issues or the PRs, and `zeobuild`'s session was still locked. So ZEOAPP took the next item that opens no window.
+
+**PR #27** (prototype only, screens build only):
+1. **The margin mark is a view of its own** (`4636844`, §9).
+2. **A project timeline with one council entry** (r16 §4; state `project-timeline`, `0609a4c`):
+   - one result ready for review, with its source line;
+   - one adviser's observation: named, relayed by the architect, tagged **Advice**, and linked to the note it rests on;
+   - the responsible seat's answer beside it: **Adopted**, with its reason;
+   - the operator's decision as its own entry;
+   - the rest under Activity.
+
+   No record or ruling reference is printed. The seat appears only as the author of its answer. The entry kinds are a fixture until R-42's contract.
+
+**Its gate on the exact head `0609a4c3`:** exit 0 in 430 s. **Neither change has been captured,** and the PR says so; both wait on a GUI session with `zeobuild`'s session unlocked and in front.
+
+**ZEOAPP's capture script** no longer scales small images up. The popover compositions had been enlarged in the copy the sheet uses, and were restored by hand in `pass-two/`.
