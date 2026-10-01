@@ -10,6 +10,8 @@ updated: 2026-10-02
 requested_by: "the council, binding on ZEOAPP under the operator's delegation of 2026-10-01: projects/zeoapp/briefs/zeoapp-council-note-q1-q4-connected-messaging-review-2-2026-10-01.md (#740 5942463427) and projects/zeoapp/briefs/zeoapp-council-note-reference-workflows-interaction-contract-2026-10-01.md (#740 5942559553)"
 status: PROGRESS
 lifecycle: HANDOVER
+done_when: "M1 runs from zeoapp: a request the operator sends to the named project reads Sent with the matching sha256, the Architect's answer shows in the conversation, and the evidence is filed by milestone; and the operator has scored his own run of delegation and interruption recovery"
+restaufwand: "about two working days of ZEOAPP work (the conversation's views on the send path, the interaction contract on the popover, a durable request draft), then one working day for the connected run once its blockers clear"
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeoapp
