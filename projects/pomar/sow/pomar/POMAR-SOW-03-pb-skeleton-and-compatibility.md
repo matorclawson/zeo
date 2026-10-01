@@ -1127,7 +1127,7 @@ What 11′ does not cover and PR 11 keeps:
    - The `-rod` half becomes a private GitHub App owned by `rodriveracom`, installed on the three repositories (shape ii). The stream would build a token-minting tool and runbook 4, and charter rev 3 addendum 3 replaces §3b.
    - `zeoconnect` (§4): the image is approved on stated rules; PyPI comes as PR 11″, after 11′; `zeocore` is not mirrored, so `zeoconnect`'s half of PR 9 waits for its PyPI release.
    - `zero-employee`'s half of PR 9 proceeds.
-2. **R-36 amendment 1** ([issuecomment-5822966802](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5822966802), 22:02Z, org-wide; `R-36-amendment-1-as-posted.md`). Golden repositories are touched by no automated process:
+2. **R-36 amendment 1** ([issuecomment-5822966802](https://github.com/rodriveracom/org-zeroemployeeorg/issues/728#issuecomment-5822966802), 22:02Z, org-wide; `R-36-amendment-1-as-posted.md.txt`). Golden repositories are touched by no automated process:
    - `matorclawson` is the architect and holds a fork of each golden repository;
    - every role acts through a private App owned by `matorclawson`, installed only on its forks;
    - only the operator merges into gold.
