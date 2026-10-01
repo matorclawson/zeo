@@ -1,5 +1,5 @@
 ---
-ruling: 468
+ruling: 469
 legacy_name: R-42 amendment 1
 genre: ruling
 title: "R-42 amendment 1: the runtime owns transport state and the records repos own filed records; four message states, answered is not done; cutover order; interim identities kept; the Architect recovers; workspaces by grouped disposition"
@@ -17,10 +17,10 @@ source: "org-zeroemployeeorg#729 comment 5858073649"
 source_posted_by: rodriveracom
 source_posted_at: 2026-09-27T17:23:50Z
 source_sha256: fa502bdbcd2ac540db2d3beb49f7c02bec687b44f2093dc5544f1a4839210281
+filed_amends: RULING-468   # filing metadata: the original amends: line above is kept as written
 binds-class: role
-numbered_by: "zeo-ledger, the integrator (R-30d), elders note r13 section 2"
+numbered_by: "zeo-ledger, the integrator (R-30d), on the elders note of 2026-10-01, org #734 comment 5942397930, item 2: its own number because the corpus gate allows one live ruling per number"
 adopted_by: "the operator's decision of 2026-09-27 18:14Z, org-zeroemployeeorg#729 comment 5858458715, saved byte-exact at projects/zero-employee/evidence/zeo-ledger/ZEO-LEDGER-SOW-50/operator-decision-5858458715.md.txt"
-clarified_by: "the operator's clarifications of 2026-09-27 20:03Z, org-zeroemployeeorg#729 comment 5859364470, saved at projects/zero-employee/evidence/zeo-ledger/ZEO-LEDGER-SOW-50/operator-clarifications-5859364470.md.txt; adviser note r33 §4, 729 comment 5858442773, saved at projects/zero-employee/evidence/zeo-ledger/ZEO-LEDGER-SOW-50/adviser-note-r33-5858442773.md.txt"
 ---
 
 **Created:** 2026-09-27 · **Last-updated:** 2026-09-27 · **Status:** `DRAFT`, adopted together with R-42 · **To:** ZEO-LEDGER, ZEO-RT, ZEOAPP, POMAR
