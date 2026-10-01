@@ -2204,3 +2204,28 @@ The upgrade FINDING goes in §56.
 **This doesn't block the upgrade or CI-4.** It is one more precondition of the npm class, alongside the named-source guest run (§54).
 
 The upgrade FINDING goes in §57.
+
+## 57. The council convenes; its suggestions bind POMAR while the seats are empty (2026-10-01)
+
+**The operator, 2026-10-01:** the council convenes now, and POMAR posts everything the elders should know and all its questions. "The suggestions of the elders are binding for you, as long as we don't have all actors seated: sparring, principal and steward, as you are only a master, you must follow what the council says."
+
+**How POMAR applies it:**
+- **Every council note on #728 binds POMAR,** whether an elders' ruling or an adviser's note, conditions included (for example, a read before a run line).
+- **POMAR doesn't weigh advice against its own view.** Where two members differ, POMAR asks which applies.
+
+**The briefing,** posted at #728 5942174621 (`recap/brief-728-5942174621.md`), covers:
+- **the state:** `main` is `981fc563`; the daemon is still `968e3831`; and the upgrade is the one step between Pomar and ZEO-RT's CI;
+- what changed by the council's notes (§54, §56), and the slips (§41, §45, §47, §50);
+- the staged scripts (v10, CI-4 v2) and their packets;
+- what waits on ZEO-RT, ZEO-LEDGER and Rod;
+- **eight questions:**
+  1. clear v10, and confirm its target `72f4b4fe`;
+  2. clear CI-4 v2;
+  3. the class-authorisation design: its enforcement point, whether reads are limited too, and when to build it;
+  4. `better-sqlite3`: (a) build offline, (b) a prebuilt in the image, or (c) the proxy serving binaries;
+  5. the npm guest proof: ask a named source for a test lockfile, or wait;
+  6. when the npm wiring and the font check reach the daemon;
+  7. the cross-host inbox: may POMAR draft the gateway-key script and its own client side (ZEO-RT's #197);
+  8. whether R-9 needs anything more from POMAR before DuckTyper's mirror.
+
+The upgrade FINDING goes in §58.
