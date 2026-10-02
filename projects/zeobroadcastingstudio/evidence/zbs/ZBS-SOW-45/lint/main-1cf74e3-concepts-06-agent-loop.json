@@ -1,0 +1,1632 @@
+{
+  "version": "episode-review-v1",
+  "id": "rasa/concepts-06-agent-loop",
+  "show": "rasa",
+  "language": "en",
+  "corpusHash": "eadf18666edead36000d7029dd4245d999c7a1966f897a284589ebd1fcb426b4",
+  "rubricHash": "c00623da7ea8e97581012c40c2843c765ea534002b156eea64dde49c3b085d7f",
+  "contract": "structured",
+  "heuristic": {
+    "voice": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 15
+    },
+    "visual": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 15
+    },
+    "pacing": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 15
+    }
+  },
+  "heuristicMeaning": "Percentage of lesson cues without a detected concern in this dimension; not a quality or audience score.",
+  "coverage": {
+    "lessonCues": 15,
+    "scriptedCues": 15,
+    "voiceLexicon": "en",
+    "render": "not inspected",
+    "rehearsal": "not observed"
+  },
+  "findings": [],
+  "market": {
+    "version": "american-audience-v1",
+    "conventions": "pass",
+    "checkedBlocks": 914,
+    "findings": [],
+    "acceptedExceptions": [],
+    "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review.",
+    "corpusHash": "02e0646864a2f08e24d407577b37e764d4307e1eb0358a661d0f4fc68b6fdca8",
+    "policyHash": "42c285e4f1215cb5796da85a1974be13f3915a3d36cbb56cae78bd0de4249187",
+    "episodes": [
+      {
+        "id": "rasa/concepts-06-agent-loop",
+        "version": "american-audience-v1",
+        "conventions": "pass",
+        "checkedBlocks": 914,
+        "findings": [],
+        "acceptedExceptions": [],
+        "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review."
+      }
+    ]
+  },
+  "revisionQueue": [],
+  "inputMode": "episode",
+  "input": {
+    "id": "rasa/concepts-06-agent-loop",
+    "show": "rasa",
+    "language": "en",
+    "editorial": {
+      "version": 1,
+      "audience": {
+        "show": "rasa",
+        "primary": "ai-product-engineer",
+        "secondary": [],
+        "viewerJob": "Explain what happens inside one turn of an agent, decide which decisions belong to code and which to the model, and check a turn's tracker events instead of trusting the final reply.",
+        "level": "practitioner",
+        "prerequisites": [
+          "Has built or integrated a chat or voice agent that calls at least one tool.",
+          "Knows what an LLM tool call, a tool schema and a system prompt are.",
+          "Can read YAML and Markdown frontmatter."
+        ]
+      },
+      "promise": "Trace one agent turn in order, say which moves the framework makes before and after the model is called, and name the tracker events and voice span that show what the turn actually did.",
+      "misconception": "An agent is a model that runs the show: it sees everything, picks every step, and the guardrails are instructions it has agreed to follow.",
+      "scopeExclusions": [
+        "Documentation snapshot read September 26, 2026; no claim about other Mantle releases.",
+        "Code cards are copied from the Mantle docs. The REAL RUN cards are a recorded terminal session (rasa shell) and Rasa Inspector screenshots of a Mantle agent (rasa-pro 3.21.0.dev1, Rasa's own finance starter template with fictional demo accounts), recorded September 29, 2026 and replayed, not live; an LLM's wording varies from run to run.",
+        "No latency, cost or reliability measurements; the order-tracking turn is invented for teaching.",
+        "Context building, memory, skills, ordered-block authoring and knowledge search are mentioned, not taught; other videos in the series cover them.",
+        "Planned features from the docs' What's Next page are not covered."
+      ],
+      "objectives": [
+        {
+          "id": "loop",
+          "behavior": "Describe the agent loop: the model returns a reply or a tool request, code runs the permitted tool, and the loop goes around again until there is a reply.",
+          "check": "In the illustrative order-tracking turn, count the model calls and tool calls, and say what ended the turn."
+        },
+        {
+          "id": "order",
+          "behavior": "Put the moves of a deterministic-first turn in order and say which are made by the framework and which by the model.",
+          "check": "A tool's precondition is not met. Say whether the model can call it, and where the framework enforces that."
+        },
+        {
+          "id": "trace",
+          "behavior": "Trace a Mantle turn from the documented loop, including a turn where no step needs the model and the conditions under which the engine waits.",
+          "check": "For the default_session_start greeting, say which step runs, whether it needs the LLM, and why the engine then waits for the user."
+        },
+        {
+          "id": "verify",
+          "behavior": "Name the tracker events and the voice span that let you check what a turn did.",
+          "check": "Say which events would show that a tool was dispatched and that it wrote memory."
+        }
+      ],
+      "evidence": [
+        {
+          "id": "inspector",
+          "kind": "measured",
+          "source": "Rasa's Inspector (`rasa inspect`, rasa-pro 3.21.0.dev1) running Rasa's finance starter template, driven in a real browser and screenshotted by the studio's capture tool (scripts/capture/browser.mjs; its steps are captures/mantle/browser-loop.json, first run as a one-off script in PR #30); frames in the ZBS stream records (ZBS-SOW-43).",
+          "locator": "public/episodes/rasa/concepts-06-agent-loop/inspector-*.png",
+          "claim": "The Inspector's own panels, as captured: the active skill, its available tools, memory with each value's writer, the history of skills, and each LLM call and tool call of the turn.",
+          "limitation": "Screenshots of one recorded conversation, captured September 29, 2026; the Inspector's layout and an LLM's wording can change between runs and releases.",
+          "version": "Captured September 29, 2026"
+        },
+        {
+          "id": "run",
+          "kind": "measured",
+          "source": "A real terminal session: `rasa shell` (rasa-pro 3.21.0.dev1) on Rasa's `rasa init --engine mantle` finance template (two fictional demo accounts), OpenAI gpt-5.2 as the template configures, run in zsh in a 100 x 28 pseudo-terminal and recorded byte for byte (the recorder's first version, PR #30); the raw stream is captures/mantle/terminal-loop.raw.json, and src/lib/terminal-screen.ts turns it into this cast (a test checks that it still does).",
+          "locator": "public/episodes/rasa/concepts-06-agent-loop/terminal-loop.cast",
+          "claim": "What the terminal printed for the scripted customer messages: the agent's real replies, prompts and startup notices, replayed with the recorded timing (pauses capped at 1.2 s).",
+          "limitation": "One recorded run of an LLM agent; its wording varies from run to run. The keystrokes were typed by a script at an even pace; the output is real. Shown replayed, not live.",
+          "version": "Recorded September 29, 2026"
+        },
+        {
+          "id": "generic",
+          "kind": "worked-example",
+          "source": "Constructed for this episode (a generic model-and-tool loop and an invented order-tracking turn)",
+          "locator": "Cards 03, 06 and 09",
+          "claim": "A generic agent loop: the model returns a reply or a tool request; application code checks and runs the tool and returns the result; the loop repeats until the model replies without a tool request.",
+          "limitation": "A teaching model, not any one framework's implementation; the tools, order number and delivery dates are invented and nothing was run."
+        },
+        {
+          "id": "runtime",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/mantle/runtime-loop",
+          "locator": "Each turn, in order (steps 1 to 4); Why deterministic-first; Running tools; Start a conversation, The agent speaks first",
+          "claim": "Every Mantle turn runs the same deterministic-first loop: the framework acts first, builds a focused prompt, calls the LLM only within what it allowed, and runs tool calls back through the framework; one user message can loop several times. The default_session_start skill can greet through an engine-managed ordered block.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "guarantees",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/mantle/guarantees",
+          "locator": "The division of labor; How each guardrail is enforced",
+          "claim": "A Mantle guardrail is enforced by the framework in the loop, not given as advice to the model; a tool whose requires condition is unmet is removed from the LLM's tool list.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "execution",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/execution-loop",
+          "locator": "Steps 1 to 6; When the engine waits; Tool execution; Tracker events",
+          "claim": "The loop applies set taps, runs deterministic steps, builds a scoped prompt, calls the LLM, dispatches tool calls and loops back; tool constraints are checked at schema build and again at dispatch and fail closed; LLM tool arguments are validated against the schema; the engine waits under four listed conditions; tool dispatches and memory writes are recorded as tracker events.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "observability",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/observability",
+          "locator": "Configure tracing; Voice traces, Typical trace; handle turn span",
+          "claim": "With voice tracing enabled, each call produces an OpenTelemetry trace; a handle turn span covers one Mantle engine turn and carries the turn index and latency attributes.",
+          "limitation": "Covers voice traces only; no trace was collected for this episode.",
+          "version": "Documentation read September 26, 2026"
+        }
+      ],
+      "beats": [
+        {
+          "id": "hook",
+          "function": "hook",
+          "question": "How do AI agents work?",
+          "payoff": "An agent runs a loop every turn, and code, not the model, decides what the model may do."
+        },
+        {
+          "id": "define",
+          "function": "mechanism",
+          "question": "What is an agent loop?",
+          "payoff": "The model asks, code runs, the result comes back, and the loop goes around until there is a reply."
+        },
+        {
+          "id": "order",
+          "function": "mechanism",
+          "question": "Inside one turn, who moves first?",
+          "payoff": "In a deterministic-first loop, code settles what it can and narrows the options before the model is called."
+        },
+        {
+          "id": "gate",
+          "function": "practice",
+          "question": "What happens when the model wants a tool it isn't allowed to use yet?",
+          "payoff": "It can't call it; the tool is not on its list, and code checks again before anything runs."
+        },
+        {
+          "id": "trips",
+          "function": "demonstration",
+          "question": "How many times does the loop go around for one message?",
+          "payoff": "One message, three model calls and two tool calls in the illustrative turn."
+        },
+        {
+          "id": "mantle",
+          "function": "demonstration",
+          "question": "How does a real framework run one turn?",
+          "payoff": "A Mantle greeting turn needs no model call; a turn with a tool call loops back through the framework."
+        },
+        {
+          "id": "check",
+          "function": "transfer",
+          "question": "How do you check what a turn actually did?",
+          "payoff": "Tracker events for every turn, and a handle turn span on voice calls."
+        },
+        {
+          "id": "payoff",
+          "function": "payoff",
+          "question": "So how do AI agents work?",
+          "payoff": "The same loop, every turn, with the framework in the path every time."
+        }
+      ],
+      "takeaway": {
+        "artifact": "A one-turn trace card: the moves of a deterministic-first turn in order, who makes each one, when the turn waits, and the events to check.",
+        "success": "An engineer can take one turn of their own agent and say, for each move, whether code or the model made it and which recorded event would prove it happened."
+      }
+    },
+    "cues": [
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "question",
+        "title": "How do AI agents work? One loop, run every turn.",
+        "label": "AGENT CONCEPTS",
+        "duration": 30,
+        "action": "The model decides. Code runs. The loop goes around again.",
+        "notes": "How do AI agents work? An agent is a loop: on every turn, code handles what's already decided, and the model makes the judgment calls. Any tool the model asks for runs back through code, and then the loop goes around again. First we'll build that loop in general terms. Then we'll trace one turn through a real framework, straight from its docs.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "loop"
+          ],
+          "evidence": [
+            "generic"
+          ],
+          "takeaway": "An agent is a loop that runs every turn, with code in the path each time around.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The search question and its one-sentence answer.",
+            "focus": "How do AI agents work?",
+            "change": "Ask the question on camera, then give the one-sentence answer before any diagram."
+          },
+          "textReason": "The first thirty seconds answer the search question directly on camera; the loop diagram follows as the definition."
+        },
+        "id": "01-hook",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/01-hook.md",
+        "order": 1
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "section",
+        "title": "What is an agent loop?",
+        "label": "CHAPTER 1",
+        "duration": 10,
+        "action": "Four parts, and only one of them runs anything.",
+        "notes": "Let's draw the loop first, with no framework in it at all.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question."
+        },
+        "id": "02-chapter-what-is",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/02-chapter-what-is.md",
+        "order": 2
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "diagram",
+        "title": "An agent is a model inside a loop",
+        "label": "THE AGENT LOOP",
+        "duration": 55,
+        "mode": "wide",
+        "action": "A general picture, not any one framework's code.",
+        "notes": "Four boxes. As we go, watch which box actually runs things. It isn't the model.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "user",
+              "label": "user",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "loop",
+              "label": "your code (the loop)",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "model",
+              "label": "model",
+              "x": 1650,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "tools",
+              "label": "tools",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "user",
+              "to": "loop",
+              "label": "message"
+            },
+            {
+              "from": "loop",
+              "to": "model",
+              "label": "prompt + tool list"
+            },
+            {
+              "from": "model",
+              "to": "loop",
+              "label": "text or tool request",
+              "dashed": true
+            },
+            {
+              "from": "loop",
+              "to": "tools",
+              "label": "run it"
+            },
+            {
+              "from": "tools",
+              "to": "loop",
+              "label": "result",
+              "dashed": true
+            },
+            {
+              "from": "loop",
+              "to": "user",
+              "label": "reply"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "user",
+                "loop",
+                "model"
+              ],
+              "edges": [
+                0,
+                1
+              ],
+              "title": "A message goes in, with a tool menu",
+              "caption": "Code sends the model the conversation and the tools it may request.",
+              "say": "A customer sends a message. Your code, the loop, passes it to the model along with a menu: the tools the model is allowed to ask for.",
+              "states": {
+                "loop": "active",
+                "model": "active"
+              }
+            },
+            {
+              "focus": [
+                "model",
+                "loop"
+              ],
+              "edges": [
+                2
+              ],
+              "title": "The model can only ask",
+              "caption": "It returns text, or a request: this tool, with these arguments.",
+              "say": "The model doesn't run anything. It sends back either text, or a request that names a tool and its arguments. Asking is all it can do.",
+              "states": {
+                "model": "asks"
+              }
+            },
+            {
+              "focus": [
+                "loop",
+                "tools"
+              ],
+              "edges": [
+                3,
+                4
+              ],
+              "title": "Code runs the tool",
+              "caption": "The loop checks the request, runs the tool and collects the result.",
+              "say": "Your code decides whether that request may run, runs the tool, and collects what came back.",
+              "states": {
+                "loop": "checks",
+                "tools": "runs"
+              }
+            },
+            {
+              "focus": [
+                "loop",
+                "model",
+                "user"
+              ],
+              "edges": [
+                1,
+                2,
+                5
+              ],
+              "title": "Around again, until there's a reply",
+              "caption": "The result goes back to the model. Text with no tool request ends the loop.",
+              "say": "The result goes back to the model, which asks again or answers. When it answers with text and no tool request, the loop sends that reply and waits for the next message.",
+              "states": {
+                "model": "answers",
+                "user": "reply"
+              }
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "define",
+          "objectives": [
+            "loop"
+          ],
+          "evidence": [
+            "generic"
+          ],
+          "takeaway": "The model asks; code runs; the result comes back; a reply with no tool request ends the loop.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "User, loop code, model and tools, with who sends what to whom and which box runs the tool.",
+            "focus": "The loop box in the middle, which every packet passes through.",
+            "change": "Reveal the request, the model's ask, the tool run, then the return trip and the reply."
+          }
+        },
+        "id": "03-the-loop",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/03-the-loop.md",
+        "order": 3
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "section",
+        "title": "What happens inside one agent turn?",
+        "label": "CHAPTER 2",
+        "duration": 10,
+        "action": "Who moves first, and who checks a tool call before it runs.",
+        "notes": "Now let's slow one turn down and ask who does what, and in what order.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question."
+        },
+        "id": "04-chapter-inside-a-turn",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/04-chapter-inside-a-turn.md",
+        "order": 4
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "compare",
+        "title": "Who moves first: the model, or your code?",
+        "label": "THE AGENT LOOP",
+        "duration": 60,
+        "mode": "wide",
+        "action": "Same loop, two ways to start each turn.",
+        "notes": "Picture two ways to build the same agent.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "MODEL-FIRST",
+              "title": "Hand the model everything",
+              "body": "Whole history, every tool. The model picks each step. Rules are prompt text.",
+              "tone": "paper",
+              "verdict": "THE MODEL DECIDES"
+            },
+            {
+              "kicker": "DETERMINISTIC-FIRST",
+              "title": "Code settles what it can",
+              "body": "Code runs what's decided and trims the options. The model judges the rest.",
+              "tone": "accent",
+              "verdict": "CODE, THEN THE MODEL"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "Model-first",
+            "text": "Every turn starts with a model call.",
+            "say": "In the first, each turn starts by calling the model with everything: the whole history, every tool. The model decides what happens next, and your rules are sentences in its prompt that you hope it follows."
+          },
+          {
+            "title": "Deterministic-first",
+            "text": "Code goes first; the model gets a smaller choice.",
+            "say": "In the second, code goes first. If the next step is already decided, code just does it, with no model call. Then it trims what the model may do. The framework we'll look at later calls this deterministic-first, and its docs give the reason: whatever code settles is faster, cheaper, and can't be talked out of."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "order",
+          "objectives": [
+            "order"
+          ],
+          "evidence": [
+            "generic",
+            "runtime"
+          ],
+          "takeaway": "In a deterministic-first loop, code settles what it can before the model is called.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Model-first and deterministic-first turns compared on who starts the turn and where the rules live.",
+            "focus": "The deterministic-first column and its verdict, code then the model.",
+            "change": "Reveal the model-first column, then the deterministic-first column."
+          }
+        },
+        "id": "05-who-moves-first",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/05-who-moves-first.md",
+        "order": 5
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "simulation",
+        "title": "One turn, four moves",
+        "label": "THE AGENT LOOP",
+        "duration": 80,
+        "mode": "wide",
+        "notes": "Here's one deterministic-first turn in general terms. Watch which station is lit at each move.",
+        "simulation": {
+          "type": "flow",
+          "source": "General deterministic-first loop · teaching model, not a run of any framework",
+          "stations": [
+            {
+              "id": "code",
+              "label": "Your code",
+              "kind": "gate"
+            },
+            {
+              "id": "prompt",
+              "label": "Prompt",
+              "kind": "skill"
+            },
+            {
+              "id": "model",
+              "label": "Model",
+              "kind": "model"
+            },
+            {
+              "id": "tool",
+              "label": "Tool",
+              "kind": "tool"
+            },
+            {
+              "id": "reply",
+              "label": "Reply",
+              "kind": "output"
+            }
+          ],
+          "steps": [
+            {
+              "title": "1 · Code acts first",
+              "caption": "Anything already decided runs now, with no model call. Then the options are narrowed.",
+              "say": "A message arrives. Before any model call, code runs whatever is already decided, and it narrows what the model may do next.",
+              "states": {
+                "code": "running",
+                "prompt": "waiting",
+                "model": "waiting",
+                "tool": "waiting",
+                "reply": "waiting"
+              },
+              "receipt": "Model calls so far: none"
+            },
+            {
+              "title": "2 · Build a focused prompt",
+              "caption": "The current instructions, the tools allowed right now, the state that matters.",
+              "say": "Code builds the prompt. Not the whole history and every tool: just what this moment needs. A tool the model may not use yet simply isn't listed.",
+              "states": {
+                "code": "done",
+                "prompt": "running",
+                "model": "waiting",
+                "tool": "waiting",
+                "reply": "waiting"
+              },
+              "transfer": {
+                "from": "code",
+                "to": "prompt",
+                "label": "allowed tools + state"
+              },
+              "receipt": "A tool that isn't allowed yet isn't on the list"
+            },
+            {
+              "title": "3 · Call the model",
+              "caption": "It replies, requests a tool, or hands off, choosing only from what it was given.",
+              "say": "Now the model makes the judgment call. It can reply, ask for a tool, or hand the conversation to another part of the agent. But it chooses from the menu code gave it.",
+              "states": {
+                "code": "done",
+                "prompt": "done",
+                "model": "running",
+                "tool": "waiting",
+                "reply": "waiting"
+              },
+              "transfer": {
+                "from": "prompt",
+                "to": "model",
+                "label": "focused prompt"
+              },
+              "receipt": "The model chooses; it still runs nothing"
+            },
+            {
+              "title": "4 · The tool call comes back through code",
+              "caption": "Code checks the request before the tool runs, not after.",
+              "say": "Say it asks for a tool. That request goes back to code, not straight to the tool. Code checks it first.",
+              "states": {
+                "code": "running",
+                "prompt": "done",
+                "model": "done",
+                "tool": "waiting",
+                "reply": "waiting"
+              },
+              "transfer": {
+                "from": "model",
+                "to": "code",
+                "label": "tool request"
+              },
+              "receipt": "Checked before it runs"
+            },
+            {
+              "title": "The tool runs; the state changes",
+              "caption": "The tool runs, and its result updates what code knows.",
+              "say": "The tool runs. Its result changes the state, and that can change what's allowed on the next pass.",
+              "states": {
+                "code": "done",
+                "prompt": "done",
+                "model": "done",
+                "tool": "running",
+                "reply": "waiting"
+              },
+              "transfer": {
+                "from": "code",
+                "to": "tool",
+                "label": "checked request"
+              },
+              "receipt": "New state can unlock a new option"
+            },
+            {
+              "title": "Back to move 1",
+              "caption": "Same message, second pass. Code acts first again and rebuilds the prompt.",
+              "say": "Then the loop goes back to move one. Same customer message, second pass. Code acts first again, and builds a fresh prompt from the new state.",
+              "states": {
+                "code": "running",
+                "prompt": "waiting",
+                "model": "waiting",
+                "tool": "done",
+                "reply": "waiting"
+              },
+              "transfer": {
+                "from": "tool",
+                "to": "code",
+                "label": "result"
+              },
+              "receipt": "One message can go around several times"
+            },
+            {
+              "title": "Text, no tool request",
+              "caption": "The model answers. Code sends the reply and waits for the next message.",
+              "say": "This time the model answers with text and no tool request. Code sends it, and the turn waits for the customer.",
+              "states": {
+                "code": "done",
+                "prompt": "done",
+                "model": "done",
+                "tool": "done",
+                "reply": "done"
+              },
+              "transfer": {
+                "from": "model",
+                "to": "reply",
+                "label": "text"
+              },
+              "receipt": "The turn ends; the loop waits for the user"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "order",
+          "objectives": [
+            "order",
+            "loop"
+          ],
+          "evidence": [
+            "generic",
+            "runtime"
+          ],
+          "takeaway": "Each pass: code acts, code builds the prompt, the model chooses, code checks and runs the tool.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The order of moves in one deterministic-first turn and which station holds control at each move.",
+            "focus": "The lit station, and the packet moving between code, prompt, model, tool and reply.",
+            "change": "Step through the four moves, run the tool, return to move 1, then end on a reply."
+          }
+        },
+        "id": "06-four-moves",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/06-four-moves.md",
+        "order": 6
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "question",
+        "title": "The model wants a tool it isn't allowed to use yet. What happens?",
+        "label": "YOUR CALL",
+        "duration": 30,
+        "action": "The refund tool needs a verified customer. The customer isn't verified yet.",
+        "notes": "Quick check. Say your agent can issue refunds, but only after the customer's identity is verified. This customer hasn't been verified yet, and the model decides a refund is the right move. What happens? Does the model decline politely, call the tool and get an error, or something else? Pause the video and pick one. ... We'll answer it on the next card.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "gate",
+          "objectives": [
+            "order"
+          ],
+          "evidence": [
+            "generic",
+            "guarantees"
+          ],
+          "takeaway": "Predict whether the model can call a tool whose precondition isn't met.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "A prediction about a gated tool, asked before the answer is shown.",
+            "focus": "The model wants a tool it isn't allowed to use yet.",
+            "change": "Pose the question and hold for thinking time; the next card reveals the answer."
+          },
+          "textReason": "A prediction needs thinking time before the comparison that answers it.",
+          "interaction": {
+            "prompt": "The refund tool requires a verified customer, and the customer isn't verified. Can the model call it?",
+            "expectedAnswer": "No. In a deterministic-first loop the tool is left off the model's list until the condition holds, and the framework checks the condition again before the tool runs.",
+            "explanation": "Mantle's guarantees and execution-loop pages describe exactly this: an unmet requires condition removes the tool from the LLM's list, and dispatch checks it again."
+          }
+        },
+        "id": "07-predict-gated-tool",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/07-predict-gated-tool.md",
+        "order": 7
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "compare",
+        "title": "A rule in the prompt, or a rule in the loop?",
+        "label": "THE AGENT LOOP",
+        "duration": 50,
+        "mode": "wide",
+        "action": "The model can't call a tool it can't see.",
+        "notes": "Here's the answer, and it depends on where the rule lives.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "ADVICE",
+              "title": "A rule in the prompt",
+              "body": "\"No refund until the customer is verified.\" The model might ignore it.",
+              "tone": "paper",
+              "verdict": "MAY BE IGNORED"
+            },
+            {
+              "kicker": "ENFORCEMENT",
+              "title": "A rule in the loop",
+              "body": "The refund tool isn't listed until verified is true, and is rechecked before it runs.",
+              "tone": "ok",
+              "verdict": "FAILS CLOSED"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "Advice",
+            "text": "Only the model enforces it.",
+            "say": "If the rule is only a sentence in the prompt, the model reads it, and it might follow it. Nothing outside the model makes sure."
+          },
+          {
+            "title": "Enforcement",
+            "text": "Hidden, rechecked, fails closed.",
+            "say": "If the rule lives in the loop, the refund tool isn't on the model's list at all until verified is true. It can't call a tool it can't see. Code checks again before anything runs, and a check that can't be evaluated counts as a no. That's called failing closed. We'll see a real framework do exactly this in a few minutes."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "gate",
+          "objectives": [
+            "order"
+          ],
+          "evidence": [
+            "guarantees",
+            "execution"
+          ],
+          "takeaway": "A guardrail in the loop removes the option; a guardrail in the prompt only asks.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "The same refund rule written as prompt advice versus enforced in the loop, compared on who enforces it.",
+            "focus": "The enforcement column and its verdict, fails closed.",
+            "change": "Reveal the advice column, then the enforcement column that answers the prediction."
+          }
+        },
+        "id": "08-advice-vs-enforcement",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/08-advice-vs-enforcement.md",
+        "order": 8
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "transcript",
+        "title": "One message, three model calls",
+        "label": "ILLUSTRATIVE · INVENTED TURN",
+        "duration": 50,
+        "mode": "wide",
+        "action": "ILLUSTRATIVE: invented tools and data; not a run of any framework.",
+        "notes": "This conversation is made up to show the loop; the tools and the order are invented. One customer message. The model asks for find_order, and that's model call one. The result comes back, and it asks for get_tracking: model call two. That result comes back, and model call three is plain text with no tool request, which ends the turn. So: one user message, three model calls, two tool calls. When you count work in an agent, count trips around the loop, not messages.",
+        "transcript": {
+          "messages": [
+            {
+              "role": "user",
+              "text": "Order 4417 was due Tuesday. Where is it?"
+            },
+            {
+              "role": "assistant",
+              "id": "model call 1",
+              "text": "Tool request: find_order(order_id=\"4417\")",
+              "tone": "note",
+              "note": "No reply yet"
+            },
+            {
+              "role": "tool",
+              "text": "find_order: shipped"
+            },
+            {
+              "role": "assistant",
+              "id": "model call 2",
+              "text": "Tool request: get_tracking(order_id=\"4417\")",
+              "tone": "note",
+              "note": "Trip two"
+            },
+            {
+              "role": "tool",
+              "text": "get_tracking: delayed at a hub; new estimate Friday"
+            },
+            {
+              "role": "assistant",
+              "id": "model call 3",
+              "text": "It's delayed at a hub. The new estimate is Friday.",
+              "tone": "ok",
+              "note": "Text only, so the turn ends"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "trips",
+          "objectives": [
+            "loop"
+          ],
+          "evidence": [
+            "generic",
+            "runtime"
+          ],
+          "takeaway": "One user message can take several model calls; a reply with no tool request ends the turn.",
+          "visual": {
+            "form": "conversation",
+            "encodes": "One user message producing three model calls and two tool calls, in order.",
+            "focus": "The model-call labels on each assistant message, and the final text-only reply.",
+            "change": "Reveal one message at a time so the viewer can count the trips around the loop."
+          },
+          "interaction": {
+            "prompt": "In this turn, how many model calls and tool calls happened, and what ended the turn?",
+            "expectedAnswer": "Three model calls and two tool calls; a text reply with no tool request ended it.",
+            "explanation": "Each tool result sends the loop around again; only a reply without a tool request stops it."
+          }
+        },
+        "id": "09-one-message-three-calls",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/09-one-message-three-calls.md",
+        "order": 9
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "section",
+        "title": "How does a real agent framework run the loop?",
+        "label": "CHAPTER 3",
+        "duration": 10,
+        "action": "Worked example: Rasa's Mantle, traced from its docs (read September 26, 2026).",
+        "notes": "Here's how a real framework does it: Rasa's Mantle. Everything that follows comes from its docs. We didn't run Mantle for this video.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question."
+        },
+        "id": "10-chapter-real-framework",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/10-chapter-real-framework.md",
+        "order": 10
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "code",
+        "title": "A greeting that needs no model call",
+        "label": "MANTLE · RUNTIME LOOP",
+        "duration": 50,
+        "mode": "wide",
+        "lang": "markdown",
+        "file": "skills/default_session_start/skill.md · trimmed · from mantle.rasa.com/mantle/runtime-loop",
+        "notes": "This file is from Mantle's runtime loop page. It overrides the bundled default_session_start skill so the agent speaks first. One trim: the two dashed lines that fence the frontmatter are shown as dots.",
+        "steps": [
+          {
+            "lines": "4-5",
+            "title": "Engine-managed",
+            "text": "The engine starts this skill. It isn't on the model's routing list.",
+            "say": "routing, engine_managed, true. The docs say to keep that, so the skill stays engine-activated rather than something the model can route to."
+          },
+          {
+            "lines": "7-11",
+            "title": "One ordered block, one step",
+            "text": "An action: step is deterministic. The engine runs it without the model.",
+            "say": "The body is one ordered block with one step, greet. The execution-loop reference lists action steps among the ones that need no model call."
+          },
+          {
+            "lines": "10",
+            "title": "utter_greet",
+            "text": "Its responses.yml: \"Thanks for calling Telco support. How can I help?\"",
+            "say": "And utter_greet is a canned response, defined in the skill's responses.yml on the same docs page: thanks for calling Telco support, how can I help?"
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "trace"
+          ],
+          "evidence": [
+            "runtime",
+            "execution"
+          ],
+          "takeaway": "An engine-managed skill with one action step greets without calling the model.",
+          "visual": {
+            "form": "code",
+            "encodes": "The engine_managed routing flag and a one-step ordered block in the real session-start skill.",
+            "focus": "engine_managed true, then the greet step with action utter_greet.",
+            "change": "Highlight the routing flag, then the ordered block, then the response it plays."
+          }
+        },
+        "id": "11-session-start-skill",
+        "body": "…\nname: Session Start\ndescription: Greet the user at the start of a session.\nrouting:\n  engine_managed: true\n…\n:::ordered_block id=main\nsteps:\n  - id: greet\n    action: utter_greet\n:::\n",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/11-session-start-skill.md",
+        "order": 11
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "simulation",
+        "title": "Trace 1: the agent speaks first",
+        "label": "MANTLE · ONE TURN",
+        "duration": 50,
+        "mode": "wide",
+        "notes": "Trace one: the greeting turn, step by step, from the docs.",
+        "simulation": {
+          "type": "flow",
+          "source": "Traced from Mantle's runtime-loop and execution-loop docs · not a recorded run",
+          "stations": [
+            {
+              "id": "fw",
+              "label": "Framework",
+              "kind": "gate"
+            },
+            {
+              "id": "block",
+              "label": "Ordered block",
+              "kind": "skill"
+            },
+            {
+              "id": "llm",
+              "label": "LLM",
+              "kind": "model"
+            },
+            {
+              "id": "tools",
+              "label": "Tools",
+              "kind": "tool"
+            },
+            {
+              "id": "out",
+              "label": "Reply · wait",
+              "kind": "output"
+            }
+          ],
+          "steps": [
+            {
+              "title": "/session_start arrives",
+              "caption": "The channel sends /session_start as the first user message.",
+              "say": "The channel sends slash session_start as the first user message. The docs say rasa shell, the Inspector and the built-in voice channels already do; a custom client has to.",
+              "states": {
+                "fw": "running",
+                "block": "waiting",
+                "llm": "waiting",
+                "tools": "waiting",
+                "out": "waiting"
+              },
+              "receipt": "A custom REST or web client must send it too"
+            },
+            {
+              "title": "The framework acts first",
+              "caption": "default_session_start is engine-managed, so the engine starts it, not the model.",
+              "say": "Step one of the loop: the framework acts first. The skill is engine-managed, so the engine starts it. The model doesn't choose it.",
+              "states": {
+                "fw": "done",
+                "block": "running",
+                "llm": "waiting",
+                "tools": "waiting",
+                "out": "waiting"
+              },
+              "transfer": {
+                "from": "fw",
+                "to": "block",
+                "label": "engine-activated"
+              },
+              "receipt": "Choosing this skill is not a model decision"
+            },
+            {
+              "title": "A deterministic step runs",
+              "caption": "The greet step is an action step, which the docs list as needing no model call.",
+              "say": "The block's only step is an action step. The framework runs it and utter_greet goes out, the canned line from responses.yml.",
+              "states": {
+                "fw": "done",
+                "block": "done",
+                "llm": "waiting",
+                "tools": "waiting",
+                "out": "running"
+              },
+              "transfer": {
+                "from": "block",
+                "to": "out",
+                "label": "utter_greet"
+              },
+              "receipt": "\"Thanks for calling Telco support. How can I help?\""
+            },
+            {
+              "title": "The block is done, so the engine waits",
+              "caption": "The block finished after a delivered response: the first wait condition in the docs.",
+              "say": "The block is finished and a response went out. The docs' first reason to wait is exactly that: the stack is empty after a delivered response, because the skill or block finished. Notice the LLM box never lit up. No step in this turn needed it.",
+              "states": {
+                "fw": "done",
+                "block": "done",
+                "llm": "waiting",
+                "tools": "waiting",
+                "out": "done"
+              },
+              "receipt": "No step in this turn needs the LLM"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "trace"
+          ],
+          "evidence": [
+            "runtime",
+            "execution"
+          ],
+          "takeaway": "A Mantle turn can finish without a model call when every step is already determined.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The greeting turn's path through framework, ordered block and reply, with the LLM station unused.",
+            "focus": "The LLM station, which stays waiting while the packet bypasses it.",
+            "change": "Step from the inbound /session_start through the engine-activated block to the reply and the wait."
+          }
+        },
+        "id": "12-trace-greeting",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/12-trace-greeting.md",
+        "order": 12
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "simulation",
+        "title": "Trace 2: a turn that needs the model",
+        "label": "MANTLE · ONE TURN",
+        "duration": 90,
+        "mode": "wide",
+        "notes": "Trace two. The customer asks about order 4417. The question and the find_order tool are invented; the six steps come from the execution-loop reference.",
+        "simulation": {
+          "type": "flow",
+          "source": "Illustrative turn, invented tool · steps from mantle.rasa.com/reference/execution-loop",
+          "stations": [
+            {
+              "id": "fw",
+              "label": "Framework",
+              "kind": "gate"
+            },
+            {
+              "id": "prompt",
+              "label": "Scoped prompt",
+              "kind": "skill"
+            },
+            {
+              "id": "llm",
+              "label": "LLM",
+              "kind": "model"
+            },
+            {
+              "id": "tool",
+              "label": "find_order",
+              "kind": "tool"
+            },
+            {
+              "id": "out",
+              "label": "Reply · wait",
+              "kind": "output"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Step 1: apply a button tap, if any",
+              "caption": "The customer typed a question, not a set button tap, so there's nothing to write yet.",
+              "say": "Step one applies a set button tap, if there is one. This is typed text, so there's nothing to apply.",
+              "states": {
+                "fw": "running",
+                "prompt": "waiting",
+                "llm": "waiting",
+                "tool": "waiting",
+                "out": "waiting"
+              },
+              "receipt": "Invented message: \"Where's order 4417?\""
+            },
+            {
+              "title": "Step 2: deterministic steps, then narrow",
+              "caption": "No block step is pending. Hidden, disabled and engine-managed skills and gated tools are left out.",
+              "say": "Step two runs deterministic steps. None are pending. The framework also narrows: engine-managed and hidden skills leave the routing list, and gated tools disappear.",
+              "states": {
+                "fw": "running",
+                "prompt": "waiting",
+                "llm": "waiting",
+                "tool": "waiting",
+                "out": "waiting"
+              },
+              "receipt": "The routing choice itself still belongs to the LLM"
+            },
+            {
+              "title": "Step 3: build the scoped prompt",
+              "caption": "The skill's instructions filtered by if, the tools whose requires holds, memory in scope.",
+              "say": "Step three builds the prompt from live state: instructions filtered by if markers, the tools whose requires holds, and the memory it may read.",
+              "states": {
+                "fw": "done",
+                "prompt": "running",
+                "llm": "waiting",
+                "tool": "waiting",
+                "out": "waiting"
+              },
+              "transfer": {
+                "from": "fw",
+                "to": "prompt",
+                "label": "live state"
+              },
+              "receipt": "Tool constraints, check 1: at schema build"
+            },
+            {
+              "title": "Step 4: call the LLM",
+              "caption": "The LLM returns a tool call for find_order.",
+              "say": "Step four calls the LLM. It returns a tool call for find_order.",
+              "states": {
+                "fw": "done",
+                "prompt": "done",
+                "llm": "running",
+                "tool": "waiting",
+                "out": "waiting"
+              },
+              "transfer": {
+                "from": "prompt",
+                "to": "llm",
+                "label": "scoped prompt"
+              },
+              "receipt": "The LLM acts only within what the framework allowed"
+            },
+            {
+              "title": "Step 5: the call comes back to the framework",
+              "caption": "Arguments are validated against the tool's schema, and requires is checked again.",
+              "say": "Step five: the call comes back to the framework. Bad arguments return as a retryable error, and the tool doesn't run. The requires condition is checked a second time, before the function runs.",
+              "states": {
+                "fw": "running",
+                "prompt": "done",
+                "llm": "done",
+                "tool": "waiting",
+                "out": "waiting"
+              },
+              "transfer": {
+                "from": "llm",
+                "to": "fw",
+                "label": "find_order(order_id)"
+              },
+              "receipt": "Tool constraints, check 2: at dispatch. Both fail closed."
+            },
+            {
+              "title": "The tool runs and writes memory",
+              "caption": "Memory writes apply as it runs. The dispatch is recorded as tool_executed.",
+              "say": "The tool runs. Its memory writes apply as it runs, and the dispatch is recorded as tool_executed.",
+              "states": {
+                "fw": "done",
+                "prompt": "done",
+                "llm": "done",
+                "tool": "running",
+                "out": "waiting"
+              },
+              "transfer": {
+                "from": "fw",
+                "to": "tool",
+                "label": "validated call"
+              },
+              "receipt": "Tracker: tool_executed, plus memory_set for each write"
+            },
+            {
+              "title": "Back to step 2",
+              "caption": "New deterministic steps? A newly allowed tool? The prompt is rebuilt from the new state.",
+              "say": "Then it's back to step two, and the prompt is rebuilt. A memory write can change which tools and paragraphs are in it.",
+              "states": {
+                "fw": "running",
+                "prompt": "waiting",
+                "llm": "waiting",
+                "tool": "done",
+                "out": "waiting"
+              },
+              "transfer": {
+                "from": "tool",
+                "to": "fw",
+                "label": "memory writes, if any"
+              },
+              "receipt": "Same user message, second trip around the loop"
+            },
+            {
+              "title": "Step 4 again: text this time",
+              "caption": "On the second call, the LLM answers with text and no tool call.",
+              "say": "Second LLM call. This time, it answers with text.",
+              "states": {
+                "fw": "done",
+                "prompt": "done",
+                "llm": "running",
+                "tool": "done",
+                "out": "waiting"
+              },
+              "transfer": {
+                "from": "prompt",
+                "to": "llm",
+                "label": "rebuilt prompt"
+              },
+              "receipt": "A reply, not a tool call"
+            },
+            {
+              "title": "Step 6: send, then wait or loop",
+              "caption": "The text goes out. Then the engine waits for the user, or loops from step 2.",
+              "say": "Step six sends the text. Then the engine waits or loops. It waits on an empty stack after a response, a collect step that needs an answer, an action_listen step, or listen called alone.",
+              "states": {
+                "fw": "done",
+                "prompt": "done",
+                "llm": "done",
+                "tool": "done",
+                "out": "done"
+              },
+              "transfer": {
+                "from": "llm",
+                "to": "out",
+                "label": "text"
+              },
+              "receipt": "Waits on: empty stack, collect, action_listen, or listen() alone"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "trace",
+            "order"
+          ],
+          "evidence": [
+            "execution",
+            "runtime",
+            "guarantees"
+          ],
+          "takeaway": "In Mantle, every tool call goes back through the framework, is checked twice, and sends the loop around again.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The six documented loop steps applied to one invented tool-calling turn, including the second trip.",
+            "focus": "The framework station, which every tool call passes through before and after the LLM.",
+            "change": "Step through steps 1 to 5, run the tool, loop back to step 2, call the LLM again and end on the wait."
+          }
+        },
+        "id": "13-trace-tool-turn",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/13-trace-tool-turn.md",
+        "order": 13
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "order": 13.5,
+        "kind": "replay",
+        "cast": "/episodes/rasa/concepts-06-agent-loop/terminal-loop.cast",
+        "speed": 1,
+        "mode": "wide",
+        "label": "REAL MANTLE RUN",
+        "title": "A real run: two turns in the terminal",
+        "action": "Real terminal session, recorded September 29, 2026: rasa shell on Rasa's Mantle starter agent, replayed, not live.",
+        "duration": 50,
+        "notes": "Here's that loop for real, recorded and replayed. The agent greets first, before I type anything: that's the engine-managed session start. Then show me my recent transactions, checking, and the answer. Two turns. Now the Inspector shows every step inside them.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "trace"
+          ],
+          "evidence": [
+            "run"
+          ],
+          "takeaway": "A real turn, from the tracker",
+          "visual": {
+            "form": "replay",
+            "encodes": "A real terminal session: rasa shell, the customer's messages and the agent's replies.",
+            "focus": "The agent's replies as they appeared in the terminal.",
+            "change": "Replay the real terminal session as it happened."
+          }
+        },
+        "id": "13-5-real-run",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/13-5-real-run.md"
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "order": 13.7,
+        "kind": "image",
+        "src": "/episodes/rasa/concepts-06-agent-loop/inspector-loop-2.png",
+        "mode": "full",
+        "window": {
+          "kind": "browser",
+          "url": "localhost:5099/webhooks/inspector/inspect.html"
+        },
+        "label": "RASA INSPECTOR · REAL RUN",
+        "title": "The Inspector: one turn, step by step",
+        "action": "Rasa's Inspector, captured from a real run: every LLM call and tool call in order, with timings.",
+        "duration": 50,
+        "zoom": [
+          null,
+          {
+            "cx": 0.34,
+            "cy": 0.45,
+            "depth": 3,
+            "caption": "Each LLM call and tool call in the turn, in order, with timings"
+          }
+        ],
+        "notes": "This is the same loop in Rasa's Inspector. The left column lists every step of the turn, in order: an LLM call, the skill activated, another LLM call, the tool call, another LLM call, then the reply, each with its timing. That's the loop you just saw diagrammed, from a real run.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "trace"
+          ],
+          "evidence": [
+            "inspector"
+          ],
+          "takeaway": "The Inspector: one turn, step by step",
+          "visual": {
+            "form": "image",
+            "encodes": "The Inspector event list for one real turn.",
+            "focus": "Each LLM call and tool call in the turn, in order, with timings",
+            "change": "Show the whole Inspector, then zoom to the panel that matters."
+          }
+        },
+        "id": "13-7-inspector",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/13-7-inspector.md"
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "section",
+        "title": "How do you check what an agent turn actually did?",
+        "label": "CHAPTER 4",
+        "duration": 10,
+        "action": "Read the record, not the final reply.",
+        "notes": "A trace from the docs is a prediction. Here's where you check it against your own agent.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question."
+        },
+        "id": "14-chapter-check",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/14-chapter-check.md",
+        "order": 14
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "compare",
+        "title": "Check the turn, not just the reply",
+        "label": "MANTLE · WHAT GETS RECORDED",
+        "duration": 55,
+        "mode": "wide",
+        "action": "From mantle.rasa.com/reference/execution-loop and /reference/observability.",
+        "notes": "Two places to look, both from Mantle's reference pages.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "EVERY TURN · THE TRACKER",
+              "title": "Tracker events",
+              "body": "skill_activated · skill_completed\nordered_block_entered\nordered_block_completed\ntool_executed + mcp_tool_executed\nmemory_set + slot_set",
+              "mono": true,
+              "tone": "paper",
+              "verdict": "SHOWN IN INSPECTOR"
+            },
+            {
+              "kicker": "VOICE CALLS · OPENTELEMETRY",
+              "title": "The handle turn span",
+              "body": "One span per Mantle engine turn\nvoice.turn.index\nvoice.latency.rasa_processing_ms\nvoice.latency.user_perceived_ms",
+              "mono": true,
+              "tone": "accent",
+              "verdict": "TRACING IN endpoints.yml"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "Tracker events",
+            "text": "The greeting should show a skill and block starting; the order turn, a tool run and memory writes.",
+            "say": "First, the tracker. Mantle appends events for what happened, and Inspector reads them. Going by the reference's event table, the greeting should show skill_activated and ordered_block_entered. For the order turn, look for tool_executed, paired with mcp_tool_executed, and a memory_set, paired with slot_set, for each memory write. Failed dispatches are recorded too, so read is_error. The reply alone proves nothing."
+          },
+          {
+            "title": "The handle turn span",
+            "text": "On a voice call, each engine turn gets a span with its index and latency.",
+            "say": "Second, on voice. Add a tracing section to endpoints.yml, and each call produces an OpenTelemetry trace. Every engine turn is a handle turn span with a turn index and two latency numbers: engine processing time, and time from the user's input to the first output. Transcript text stays out unless you turn on content capture."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "check",
+          "objectives": [
+            "verify"
+          ],
+          "evidence": [
+            "execution",
+            "observability"
+          ],
+          "takeaway": "Check tool_executed, its is_error, and memory_set in the tracker, not the wording of the reply.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Tracker events for every turn beside the voice handle turn span, compared on what each records.",
+            "focus": "tool_executed and memory_set in the tracker column.",
+            "change": "Reveal the tracker column with the events to look for, then the voice span column."
+          },
+          "interaction": {
+            "prompt": "Which tracker events would show that a tool was dispatched and that it wrote memory?",
+            "expectedAnswer": "tool_executed, paired with mcp_tool_executed, and memory_set, paired with slot_set.",
+            "explanation": "The execution-loop reference records every tool dispatch and every declared memory write as these events."
+          }
+        },
+        "id": "15-check-the-turn",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/15-check-the-turn.md",
+        "order": 15
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "cheat",
+        "title": "One agent turn, in order",
+        "label": "RECAP",
+        "duration": 40,
+        "notes": "So, how do AI agents work? The same loop, every turn. Code acts first and builds a focused prompt. The model chooses from what it was given. Every tool call comes back through code, gets checked, runs, and sends the loop around again. A reply ends the turn. And the tracker tells you what really happened. Screenshot this one.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "payoff",
+          "objectives": [
+            "order",
+            "loop",
+            "trace",
+            "verify"
+          ],
+          "evidence": [
+            "generic",
+            "runtime",
+            "execution"
+          ],
+          "takeaway": "The framework is in the path every time around the loop, not just at the start.",
+          "visual": {
+            "form": "text",
+            "encodes": "The moves of one deterministic-first turn in order, with who makes each and how to check it.",
+            "focus": "One agent turn, in order",
+            "change": "Show the full card as a take-home reference."
+          },
+          "textReason": "A compact take-home reference after the traced examples; each row was demonstrated earlier."
+        },
+        "id": "16-recap",
+        "body": "Code acts first | runs what's decided, narrows the options\nFocused prompt | current instructions, allowed tools, state\nModel chooses | reply, tool call or hand-off, within limits\nTool call returns | checked, run, then around again\nTurn ends | reply sent; wait for the user\nCheck it | tracker events; handle turn span on voice\n",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/16-recap.md",
+        "order": 16
+      },
+      {
+        "episode": "rasa/concepts-06-agent-loop",
+        "kind": "question",
+        "label": "NEXT IN AGENT CONCEPTS",
+        "title": "What does an agent remember, and who gets to write it?",
+        "duration": 20,
+        "notes": "That's one turn of the loop. Next question: what does an agent remember, and who gets to write it? That's the next video. [Stop speaking. Hold this card for 20 seconds for the end screen.]",
+        "teaching": {
+          "role": "lesson",
+          "beat": "payoff",
+          "objectives": [
+            "loop"
+          ],
+          "evidence": [
+            "runtime"
+          ],
+          "takeaway": "One turn is code first, a focused prompt, a model choice, and checked tool calls, until a reply.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The next video's question, as the end-screen hook.",
+            "focus": "The next question, with space left for YouTube's end-screen elements.",
+            "change": "The card holds, uncluttered, for the last 20 seconds."
+          },
+          "textReason": "The last card holds one calm question for YouTube's end-screen elements while the host restates the payoff."
+        },
+        "id": "17-next",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-06-agent-loop/17-next.md",
+        "order": 17
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/content/episodes/rasa/concepts-06-agent-loop.yaml",
+        "hash": "448c82d31819b645b651363494f33446b40ed3d56cbd8420c37505b303e7769b"
+      },
+      {
+        "path": "src/content/shows/rasa.yaml",
+        "hash": "363d85298fe2773a26379f5531a3a575a8cbcc3ece3f5348fff85d473b6649c5"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/01-hook.md",
+        "hash": "4f4ed793d21dc65021214bb01ac6dd35d2b700e53a05c03d05027ba707953c63"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/02-chapter-what-is.md",
+        "hash": "ff662e2926fcf1e537675b34e5746a62b901751aa0562a4c657a80d9687e2cda"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/03-the-loop.md",
+        "hash": "233194fe903193dfd351e757c0391df20a01e6a373a40e89fdf882272fa6e0f1"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/04-chapter-inside-a-turn.md",
+        "hash": "1b710afd9bd5136a634e55e7334327de5c93ea4be70e157c227b484089853052"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/05-who-moves-first.md",
+        "hash": "6851f462e5a79f7ab0ba6288b1e677a00f95578fcf0acf501ef6125d95e0452f"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/06-four-moves.md",
+        "hash": "9bcd664308f0cf89d1d48c57387821fe0572c18e59fa73d871790e668b37caa6"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/07-predict-gated-tool.md",
+        "hash": "fee618f356e65f0e48b4357117afb5309f2817ae0286e5346530622c68eb5998"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/08-advice-vs-enforcement.md",
+        "hash": "cae8a133b423ddf58d54f2e590b78fb0d3d583c65ba8848b137417cb397d897a"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/09-one-message-three-calls.md",
+        "hash": "9f6fdb9658519ab825a367778741ac8ff4d8ef8da5a6ce84e218b1968923500c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/10-chapter-real-framework.md",
+        "hash": "236dfa58f9362a7f7e7e9510efa14b5770f81406018e5fffed538de87666f483"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/11-session-start-skill.md",
+        "hash": "82881cb5a00b0b3df04dc4c11082f5a76b2997ea23487b088611b83a10cafe39"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/12-trace-greeting.md",
+        "hash": "2ff6b7e89d1f6dde2dbd2498567e72d04f6aeb06d92493ec543a87f0d14470c8"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/13-5-real-run.md",
+        "hash": "c9f5b47971c6150df809727e1c75467badab68d00f8b5a690df446f840b89233"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/13-7-inspector.md",
+        "hash": "dae80b58e9b925c7f4fe59f0ff8db98ba9f9cf92934b15a1579c636b1a0cd1c6"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/13-trace-tool-turn.md",
+        "hash": "d0bef95de56355ebd447c2bdff29caecb7a838216f9347ade5c41d83eba883e7"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/14-chapter-check.md",
+        "hash": "4a2cf08d3b11e5813cf8fa96aae269bf4c30c1122059c541cfea158026cc673e"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/15-check-the-turn.md",
+        "hash": "81f2c35a337b3bd33805f49e9447d021f79810f9835c81d90694e26a250a4b3d"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/16-recap.md",
+        "hash": "857a3b6221ed63f9a34ba67d09b402cff7235689f4ae15d2fc7413efe81069bf"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-06-agent-loop/17-next.md",
+        "hash": "18f4337f651c53c5cb13edb4974ef1044167c4ad747fac177092bce451cc9e8c"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-06-agent-loop/terminal-loop.cast",
+        "hash": "1a54a772a2699a925e974237cebb8624a56eaf57db5e3e7efb44e598968c961b"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-06-agent-loop/inspector-loop-2.png",
+        "hash": "418e225e7d9e4959a1b5243739dc01ebc3634f06ef71b8e5053bb9d860f210d2"
+      }
+    ],
+    "sourceProblems": []
+  },
+  "reviews": [],
+  "assessments": []
+}

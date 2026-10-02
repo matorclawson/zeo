@@ -1,0 +1,44 @@
+Python 3.14.3
+12 labeled questions; 384 numbers per all-minilm vector
+Save your work here: /Volumes/ZeoWork/tmp/zbs/ch06/practical-work/ch06-b
+recall@2: 0.5
+reciprocal rank: 1.0
+BM25: ['n8', 'n5', 'n6']
+all-minilm: ['n8', 'n7', 'n6']
+Starting evidence: SUPPLIED_REFERENCE
+UNIT_A_HANDOFF VERIFIED | 24 words, 13 index rows
+PASS a perfect ranking -> {'recall_at_k': 1.0, 'reciprocal_rank': 1.0}
+PASS half the relevant notes -> {'recall_at_k': 0.5, 'reciprocal_rank': 1.0}
+PASS found below k -> {'recall_at_k': 0.0, 'reciprocal_rank': 0.25}
+PASS an empty ranking -> {'recall_at_k': 0.5, 'reciprocal_rank': 0.5}
+PASS means over questions -> {'recall_at_k': 0.667, 'reciprocal_rank': 0.5}
+PASS different lengths are refused -> ValueError
+PASS k below one is refused -> ValueError
+VISIBLE_CONTRACT PASSED
+bm25       direct     recall@2 1.000  reciprocal rank 1.000
+bm25       paraphrase recall@2 0.333  reciprocal rank 0.389
+yours      direct     recall@2 0.750  reciprocal rank 0.667
+yours      paraphrase recall@2 0.000  reciprocal rank 0.000
+all-minilm direct     recall@2 1.000  reciprocal rank 0.917
+all-minilm paraphrase recall@2 0.917  reciprocal rank 0.833
+paraphrases your vectors could not rank: 6 of 6
+EXERCISE_REPORT={"attempted": 1, "completed": 1, "connection": "PASSED", "failed": 0, "handoff": "VERIFIED", "skipped": 0, "unit": "ch06-b"}
+PASS equal weights are ordinary fusion expected ['n1', 'n2'] observed ['n1', 'n2']
+PASS a heavier ranking wins expected ['n2', 'n1'] observed ['n2', 'n1']
+PASS a zero weight silences a ranking expected ['n2', 'n1'] observed ['n2', 'n1']
+PASS an empty ranking adds nothing expected ['n3'] observed ['n3']
+PASS a negative weight is refused expected {'raises': 'ValueError'} observed {'raises': 'ValueError'}
+TRANSFER_STATUS PASS
+BM25 weight 1.0  direct     recall@2 1.000  reciprocal 1.000
+BM25 weight 1.0  paraphrase recall@2 0.500  reciprocal 0.519
+BM25 weight 0.5  direct     recall@2 1.000  reciprocal 0.917
+BM25 weight 0.5  paraphrase recall@2 0.500  reciprocal 0.603
+BM25 weight 0.25 direct     recall@2 1.000  reciprocal 0.917
+BM25 weight 0.25 paraphrase recall@2 0.500  reciprocal 0.603
+BM25 weight 0.1  direct     recall@2 1.000  reciprocal 0.917
+BM25 weight 0.1  paraphrase recall@2 0.667  reciprocal 0.750
+PASS three rankings expected ['n2', 'n1'] observed ['n2', 'n1']
+PASS more ids than exist expected ['n1'] observed ['n1']
+HOLDOUT_RESULT={"status": "PASSED", "unit": "ch06-b"}
+Saved evidence: /Volumes/ZeoWork/tmp/zbs/ch06/practical-work/ch06-b/ch06-b-submission-v1.json
+COURSE_REPORT={"edition": "instructor", "starting_evidence": "SUPPLIED_REFERENCE", "transfer_passed": true, "unit": "ch06-b"}

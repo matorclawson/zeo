@@ -1,0 +1,1825 @@
+{
+  "version": "episode-review-v1",
+  "id": "rasa/concepts-05-rag-for-agents",
+  "show": "rasa",
+  "language": "en",
+  "corpusHash": "3f26d74e3a0cffd956ef0bdc15a45f59e99324f045abe18094596601a1c10576",
+  "rubricHash": "c00623da7ea8e97581012c40c2843c765ea534002b156eea64dde49c3b085d7f",
+  "contract": "structured",
+  "heuristic": {
+    "voice": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 16
+    },
+    "visual": {
+      "score": 88,
+      "affectedCues": 2,
+      "checkedCues": 16
+    },
+    "pacing": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 16
+    }
+  },
+  "heuristicMeaning": "Percentage of lesson cues without a detected concern in this dimension; not a quality or audience score.",
+  "coverage": {
+    "lessonCues": 16,
+    "scriptedCues": 16,
+    "voiceLexicon": "en",
+    "render": "not inspected",
+    "rehearsal": "not observed"
+  },
+  "findings": [
+    {
+      "rule": "visual/dense-frame",
+      "dimension": "visual",
+      "severity": "warning",
+      "cue": "14-default-prompt",
+      "observed": "78 words across the fullest text state (heuristic).",
+      "fix": "Split the explanation or replace prose with a trace, comparison or causal diagram. Preserve essential evidence.",
+      "verify": "Review every reveal at 1080p and phone size."
+    },
+    {
+      "rule": "visual/dense-frame",
+      "dimension": "visual",
+      "severity": "warning",
+      "cue": "15-two-questions",
+      "observed": "82 words across the fullest text state (heuristic).",
+      "fix": "Split the explanation or replace prose with a trace, comparison or causal diagram. Preserve essential evidence.",
+      "verify": "Review every reveal at 1080p and phone size."
+    }
+  ],
+  "market": {
+    "version": "american-audience-v1",
+    "conventions": "pass",
+    "checkedBlocks": 902,
+    "findings": [],
+    "acceptedExceptions": [],
+    "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review.",
+    "corpusHash": "b43db96ed2bc59e51abd70f22475cba028e6de06231be026a0668bde208a62ec",
+    "policyHash": "42c285e4f1215cb5796da85a1974be13f3915a3d36cbb56cae78bd0de4249187",
+    "episodes": [
+      {
+        "id": "rasa/concepts-05-rag-for-agents",
+        "version": "american-audience-v1",
+        "conventions": "pass",
+        "checkedBlocks": 902,
+        "findings": [],
+        "acceptedExceptions": [],
+        "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review."
+      }
+    ]
+  },
+  "revisionQueue": [
+    {
+      "priority": 4,
+      "origin": "visual/dense-frame",
+      "cue": "14-default-prompt",
+      "change": "Split the explanation or replace prose with a trace, comparison or causal diagram. Preserve essential evidence.",
+      "verify": "Review every reveal at 1080p and phone size."
+    },
+    {
+      "priority": 4,
+      "origin": "visual/dense-frame",
+      "cue": "15-two-questions",
+      "change": "Split the explanation or replace prose with a trace, comparison or causal diagram. Preserve essential evidence.",
+      "verify": "Review every reveal at 1080p and phone size."
+    }
+  ],
+  "inputMode": "episode",
+  "input": {
+    "id": "rasa/concepts-05-rag-for-agents",
+    "show": "rasa",
+    "language": "en",
+    "editorial": {
+      "version": 1,
+      "audience": {
+        "show": "rasa",
+        "primary": "ai-product-engineer",
+        "secondary": [],
+        "viewerJob": "Give a voice or chat agent a knowledge base it answers from, and make it say so, or decline, when the knowledge base has no answer.",
+        "level": "practitioner",
+        "prerequisites": [
+          "Has built or configured a voice or chat agent that calls tools.",
+          "Knows what a system prompt and a tool call are.",
+          "Can read YAML and a project folder tree."
+        ]
+      },
+      "promise": "Trace how an agent answers from your documents, spot the point where it should say \"I'm not certain\" or decline instead of answering, and see where Mantle's references folder, chunking settings and built-in cannot_help tool implement each step.",
+      "misconception": "If the search returns something, the agent has an answer; and \"I don't know\" is a single behavior.",
+      "scopeExclusions": [
+        "Documentation snapshot read September 26, 2026; no claim about other Mantle releases.",
+        "Code cards are copied from the Mantle docs. The REAL RUN cards are a recorded terminal session (rasa shell) and Rasa Inspector screenshots of a Mantle agent (rasa-pro 3.21.0.dev1, Rasa's own finance starter template with fictional demo accounts), recorded September 29, 2026 and replayed, not live; an LLM's wording varies from run to run.",
+        "The FAQ excerpts, similarity scores and the conversation on screen are invented for illustration; no embedding model was run for them.",
+        "No retrieval quality, latency or cost measurements, and no advice on choosing an embedding model.",
+        "The knowledge hooks (modify_knowledge_query, modify_knowledge_results) are not covered.",
+        "Planned Mantle features (external knowledge stores, per-skill retrieval scoping) are named as planned and not shown."
+      ],
+      "objectives": [
+        {
+          "id": "pipeline",
+          "behavior": "Trace a document and a question through chunking, embedding, search and a grounded answer.",
+          "check": "Say what a search hit returns (a section, not the whole file), and rewrite \"The following fees apply\" so a retrieved chunk still makes sense on its own."
+        },
+        {
+          "id": "decide",
+          "behavior": "Separate three outcomes: answer from a retrieved passage, say \"I'm not certain\" for a knowledge gap, and decline a request the agent does not serve.",
+          "check": "For \"Can I get my card made of metal?\" and \"Can you book me a flight?\", name the outcome and, for a decline, the in_domain value."
+        },
+        {
+          "id": "gate",
+          "behavior": "Predict which built-in tools Mantle offers before and after a knowledge search in one turn.",
+          "check": "With a knowledge base present, say whether cannot_help can be called before a search, and which tools are withheld after one."
+        },
+        {
+          "id": "configure",
+          "behavior": "Place reference files in a Mantle project and state what the chunking keys do and when to retrain.",
+          "check": "Say what must happen after editing a file under references/ or changing chunk_size, and whether a skill's own references/ folder limits what a search covers."
+        }
+      ],
+      "evidence": [
+        {
+          "id": "inspector",
+          "kind": "measured",
+          "source": "Rasa's Inspector (`rasa inspect`, rasa-pro 3.21.0.dev1) running Rasa's finance starter template plus one invented references/shipping_faq.md, driven in a real browser and screenshotted by the studio's capture tool (scripts/capture/browser.mjs; its steps are captures/mantle/browser-rag.json, first run as a one-off script in PR #30); frames in the ZBS stream records (ZBS-SOW-43).",
+          "locator": "public/episodes/rasa/concepts-05-rag-for-agents/inspector-*.png",
+          "claim": "The Inspector's own panels, as captured: the active skill, its available tools, memory with each value's writer, the history of skills, and each LLM call and tool call of the turn.",
+          "limitation": "Screenshots of one recorded conversation, captured September 29, 2026; the Inspector's layout and an LLM's wording can change between runs and releases.",
+          "version": "Captured September 29, 2026"
+        },
+        {
+          "id": "run",
+          "kind": "measured",
+          "source": "A real terminal session: `rasa shell` (rasa-pro 3.21.0.dev1) on Rasa's `rasa init --engine mantle` finance template (two fictional demo accounts plus one invented references/shipping_faq.md), OpenAI gpt-5.2 as the template configures, run in zsh in a 100 x 28 pseudo-terminal and recorded byte for byte (the recorder's first version, PR #30); the raw stream is captures/mantle/terminal-rag.raw.json, and src/lib/terminal-screen.ts turns it into this cast (a test checks that it still does).",
+          "locator": "public/episodes/rasa/concepts-05-rag-for-agents/terminal-rag.cast",
+          "claim": "What the terminal printed for the scripted customer messages: the agent's real replies, prompts and startup notices, replayed with the recorded timing (pauses capped at 1.2 s).",
+          "limitation": "One recorded run of an LLM agent; its wording varies from run to run. The keystrokes were typed by a script at an even pace; the output is real. Shown replayed, not live.",
+          "version": "Recorded September 29, 2026"
+        },
+        {
+          "id": "references",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/concepts/references",
+          "locator": "How it works; Both locations feed one index; What happens in a turn; How files are split; What references are for",
+          "claim": "At rasa train, every .md file under references/ is split into overlapping character chunks and embedded into a local vector index shipped in the model; the agent gets a built-in search_knowledge tool; hits are matching sections with their source file; all references/ folders feed one index; after a search the skill's tools and listen are withheld for the turn; cannot_help is withheld until a search has run; chunking defaults are 1000 and 20 characters; references answer questions and tools perform tasks.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "context",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/mantle/context",
+          "locator": "Answering from references",
+          "claim": "When no skill covers a question, Mantle searches references and answers from what it found; with no answer, the model declines through the built-in cannot_help tool rather than guessing, the bundled decline skill delivers the message, and its responses can be redeclared in responses.yml.",
+          "limitation": "Overview page. The default prompt text (prompt-templates) draws a finer line: a knowledge gap is answered with \"not certain\", and cannot_help is reserved for unsupported or out-of-domain requests.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "prompts",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/prompt-templates",
+          "locator": "Main turn, Framework Lifecycle Tools and Out-of-scope handling snippets; After a knowledge search",
+          "claim": "The default prompt tells the model to call search_knowledge first for informational or policy questions, answer only from what it returns, and say it is not certain if nothing relevant returns; an unanswered informational question is not a decline; cannot_help(in_domain) is reserved for unsupported tasks (true) or requests outside the domain (false), and the engine sends the fixed decline.",
+          "limitation": "Prompt text is an instruction to the model, not an engine guarantee; no run was observed.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "tools",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/tools",
+          "locator": "Built-in framework tools",
+          "claim": "search_knowledge is offered when a references index was packaged; cannot_help is offered after a search has run, or immediately when no knowledge base exists; once search_knowledge has run in a turn, the tool list collapses to activate, search_knowledge and cannot_help, plus resolve_tool_confirmation when a confirmation is pending.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "agentyml",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/agent-yml",
+          "locator": "references; chunking",
+          "claim": "references.embeddings names a model group (empty means the built-in OpenAI default); chunk_size defaults to 1000 and chunk_overlap to 20, in characters; overlap must be smaller than size; changing chunking requires rasa train.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "skillmd",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/skill-md",
+          "locator": "references/ is project-wide",
+          "claim": "A skill's references/ folder is indexed into the same index as the agent-root folder; each retrieved snippet reaches the model with its source file path and a scope; hits are sections of the file.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "whatsnext",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/whats-next",
+          "locator": "Integrations",
+          "claim": "External knowledge stores and per-skill retrieval scoping are designed but not yet built; today search_knowledge reads only the local index built from references/**/*.md.",
+          "limitation": "Describes planned work; the episode names these features as planned and shows nothing of them.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "example",
+          "kind": "worked-example",
+          "source": "Constructed for this episode",
+          "locator": "Cues 04-06 and 15; an invented card-support FAQ, similarity scores and conversation",
+          "claim": "An invented FAQ, illustrative scores and an illustrative conversation show how chunks are ranked, how a nearest chunk can fail to answer, and how the two kinds of \"no\" differ.",
+          "limitation": "Scores were not computed by any embedding model, and the conversation is not a Mantle run; they illustrate a mechanism, not measured behavior."
+        },
+        {
+          "id": "lab",
+          "kind": "worked-example",
+          "source": "public/lessons/vector_db_lab.py",
+          "locator": "Part 4, the stale-note query (class episode profrod/2026-09-24-vector-databases, cue 46)",
+          "claim": "In the studio's vector database lab, a retired note outranks the current one by cosine score, so the nearest vector can be the wrong answer.",
+          "limitation": "Constructed notes and two-number embeddings; demonstrates a mechanism, not production retrieval."
+        }
+      ],
+      "beats": [
+        {
+          "id": "hook",
+          "function": "hook",
+          "question": "How does an agent answer from your documents, and when should it say it doesn't know?",
+          "payoff": "Search first, answer only from what comes back, and say so when nothing answers."
+        },
+        {
+          "id": "pipeline",
+          "function": "mechanism",
+          "question": "What happens to a document before and during a search?",
+          "payoff": "Chunks become vectors; a question retrieves the nearest sections; the model answers from them."
+        },
+        {
+          "id": "miss",
+          "function": "failure",
+          "question": "What does a search return when nothing answers the question?",
+          "payoff": "Still a ranking. Whether a passage answers is a separate decision."
+        },
+        {
+          "id": "decide",
+          "function": "mechanism",
+          "question": "When should an agent say \"I'm not certain\", and when should it decline?",
+          "payoff": "A knowledge gap gets \"not certain\"; a request the agent does not serve gets a decline."
+        },
+        {
+          "id": "mantle",
+          "function": "demonstration",
+          "question": "How does a real framework do it?",
+          "payoff": "Mantle chunks references at train time, offers search_knowledge, and withholds cannot_help until a search has run."
+        },
+        {
+          "id": "recap",
+          "function": "payoff",
+          "question": "What do you check in your own agent?",
+          "payoff": "A one-card checklist for documents, chunking, retraining and the two kinds of \"no\"."
+        }
+      ],
+      "takeaway": {
+        "artifact": "A RAG-for-agents recap card: documents that stand alone, chunk-embed-index, search is a ranking, knowledge gap versus decline, references for questions and tools for tasks.",
+        "success": "Given a sample of customer messages and a references folder, an engineer can say for each message whether the agent should answer, say it is not certain, or decline, and which Mantle mechanism handles it."
+      }
+    },
+    "cues": [
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "question",
+        "label": "AGENT CONCEPTS · RAG",
+        "title": "RAG for AI agents: answer from what you find, or say you don't know",
+        "duration": 30,
+        "notes": "RAG for AI agents: answer from knowledge, or say \"I don't know.\" Here's the whole idea in one sentence. The agent searches your documents at the moment someone asks, answers only from the passages it finds, and when those passages don't hold the answer, it says so instead of guessing. Let's build that up one piece at a time, and then see how a real framework does it.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "decide"
+          ],
+          "evidence": [
+            "prompts"
+          ],
+          "takeaway": "Search first, answer only from what comes back, and say so when nothing answers.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The search question and its one-sentence answer.",
+            "focus": "The question on screen while Rod gives the one-sentence answer.",
+            "change": "The question holds on screen; the first diagram follows at 0:30."
+          },
+          "textReason": "The first 30 seconds put the search question on screen and answer it on camera before any diagram."
+        },
+        "id": "01-hook",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/01-hook.md",
+        "order": 1
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "diagram",
+        "label": "WHAT IS RAG",
+        "title": "RAG: retrieve first, then answer from what was retrieved",
+        "action": "Retrieval-augmented generation. The model reads passages fetched for this question, then answers from them.",
+        "duration": 40,
+        "notes": "RAG stands for retrieval-augmented generation, and it's two steps.",
+        "mode": "wide",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "question",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n1",
+              "label": "search",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n2",
+              "label": "your documents",
+              "x": 1650,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n3",
+              "label": "model",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n4",
+              "label": "answer",
+              "x": 1650,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "the question"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "look up"
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "label": "matching passages"
+            },
+            {
+              "from": "n3",
+              "to": "n4",
+              "label": "answer from them"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Retrieve",
+              "focus": [
+                "n0",
+                "n1",
+                "n2"
+              ],
+              "edges": [
+                0,
+                1
+              ],
+              "caption": "First, search your own documents with the question.",
+              "say": "Retrieval. The question goes to a search over your documents, not to the model's memory."
+            },
+            {
+              "title": "Generate",
+              "focus": [
+                "n2",
+                "n3",
+                "n4"
+              ],
+              "edges": [
+                2,
+                3
+              ],
+              "caption": "Then the model answers from the passages it was given.",
+              "say": "Generation. The matching passages go to the model, and it answers from them. The model doesn't need to have memorized your card policy; it needs the right paragraph at the right moment. Your facts live in documents you control, outside the prompt, and show up only when a question needs them."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "pipeline"
+          ],
+          "evidence": [
+            "references"
+          ],
+          "takeaway": "RAG is retrieve, then generate from what was retrieved.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The two stages of RAG, retrieval over your documents and generation from the retrieved passages.",
+            "focus": "The path from question to documents, then from passages to answer.",
+            "change": "Reveal the retrieval path, then the generation path."
+          }
+        },
+        "id": "02-what-is-rag",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/02-what-is-rag.md",
+        "order": 2
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "section",
+        "label": "CHAPTER",
+        "title": "How does RAG work?",
+        "action": "Split, embed, search: what happens before the model reads a word.",
+        "duration": 10,
+        "notes": "How does RAG work? A few things happen before the model reads a single word.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question viewers search."
+        },
+        "id": "03-how-rag-works",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/03-how-rag-works.md",
+        "order": 3
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "diagram",
+        "label": "HOW RAG WORKS · INDEXING",
+        "title": "Before anyone asks: split, embed, index",
+        "action": "One vector per chunk. That's why a search returns a section, not a whole file.",
+        "duration": 55,
+        "notes": "Before anyone asks anything, your documents get prepared. Take an invented example: a card company's shipping FAQ, a few pages long. Nobody sends that whole file to the model for every question. Instead it's split, embedded and indexed. In most setups, including the framework we'll look at later, that happens ahead of time, not while the customer waits.",
+        "mode": "wide",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "shipping_faq.md",
+              "x": 250,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n1",
+              "label": "chunk 1",
+              "x": 950,
+              "y": 150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n2",
+              "label": "chunk 2",
+              "x": 950,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n3",
+              "label": "chunk 3",
+              "x": 950,
+              "y": 770,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n4",
+              "label": "vector index",
+              "x": 1650,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "split"
+            },
+            {
+              "from": "n0",
+              "to": "n2"
+            },
+            {
+              "from": "n0",
+              "to": "n3"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "overlap",
+              "dashed": true
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "dashed": true
+            },
+            {
+              "from": "n1",
+              "to": "n4",
+              "label": "embed"
+            },
+            {
+              "from": "n2",
+              "to": "n4"
+            },
+            {
+              "from": "n3",
+              "to": "n4"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Split",
+              "focus": [
+                "n0",
+                "n1",
+                "n2",
+                "n3"
+              ],
+              "edges": [
+                0,
+                1,
+                2
+              ],
+              "caption": "A long file becomes short chunks of text.",
+              "say": "Split first. A few pages become a handful of short passages. How short is a setting; we'll see a real default later."
+            },
+            {
+              "title": "Overlap",
+              "focus": [
+                "n1",
+                "n2",
+                "n3"
+              ],
+              "edges": [
+                3,
+                4
+              ],
+              "caption": "Neighboring chunks repeat a little text at each cut.",
+              "say": "Neighboring chunks usually overlap a little, so some context carries across each cut."
+            },
+            {
+              "title": "Embed and index",
+              "focus": [
+                "n1",
+                "n2",
+                "n3",
+                "n4"
+              ],
+              "edges": [
+                5,
+                6,
+                7
+              ],
+              "caption": "Each chunk becomes one vector in a searchable index.",
+              "say": "Then an embedding model turns each chunk into a vector, a list of numbers where similar meanings land close together. One vector per chunk, so a search hit is a section of a file, not the whole file."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "pipeline",
+          "objectives": [
+            "pipeline"
+          ],
+          "evidence": [
+            "references",
+            "example"
+          ],
+          "takeaway": "Documents are split into overlapping chunks, and each chunk becomes one vector in the index.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "A file splitting into overlapping chunks, each embedded into one index.",
+            "focus": "The chunks between the file and the index.",
+            "change": "Split the file, mark the overlaps, then embed each chunk into the index."
+          }
+        },
+        "id": "04-indexing",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/04-indexing.md",
+        "order": 4
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "simulation",
+        "mode": "wide",
+        "label": "HOW RAG WORKS · SEARCH",
+        "title": "The question lands on the chunk that answers it",
+        "duration": 45,
+        "simulation": {
+          "type": "retrieval",
+          "source": "Invented card-support FAQ · illustrative scores, not computed by any model",
+          "query": "How long does a replacement card take to arrive?",
+          "metric": "similarity · illustrative",
+          "documents": [
+            {
+              "id": "ship",
+              "label": "shipping_faq · chunk 2",
+              "excerpt": "Replacement cards arrive in 5 to 7 business days."
+            },
+            {
+              "id": "rush",
+              "label": "shipping_faq · chunk 3",
+              "excerpt": "Rush delivery is free for a lost or stolen card."
+            },
+            {
+              "id": "lock",
+              "label": "security · chunk 1",
+              "excerpt": "Lock your card in the app if you think it was stolen."
+            },
+            {
+              "id": "travel",
+              "label": "travel · chunk 1",
+              "excerpt": "Tell us before you travel so your card keeps working."
+            }
+          ],
+          "steps": [
+            {
+              "title": "Ranked by similarity",
+              "caption": "The top chunk answers the question. That one passage goes to the model.",
+              "results": [
+                {
+                  "id": "ship",
+                  "score": 0.86,
+                  "selected": true,
+                  "reason": "answers the question"
+                },
+                {
+                  "id": "rush",
+                  "score": 0.74,
+                  "selected": false,
+                  "reason": "related, not the answer"
+                },
+                {
+                  "id": "lock",
+                  "score": 0.51,
+                  "selected": false,
+                  "reason": "same topic, cards"
+                },
+                {
+                  "id": "travel",
+                  "score": 0.38,
+                  "selected": false,
+                  "reason": "far away"
+                }
+              ],
+              "say": "The question is embedded with the same model as the chunks, and the index ranks chunks by how close they are. The shipping chunk comes first, and it really does answer: five to seven business days. That one passage, with the file it came from, is what goes to the model. Not the whole FAQ."
+            }
+          ]
+        },
+        "notes": "Now a customer asks: how long does a replacement card take to arrive? The FAQ and these scores are made up for the picture. Watch the ranking.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "pipeline",
+          "objectives": [
+            "pipeline"
+          ],
+          "evidence": [
+            "example",
+            "references"
+          ],
+          "takeaway": "A search ranks chunks by similarity; the model gets the matching passage, not the whole file.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Four invented FAQ chunks ranked by illustrative similarity to one question.",
+            "focus": "The top-ranked chunk and its excerpt in the evidence slip.",
+            "change": "The ranking settles and the top chunk is marked USE."
+          }
+        },
+        "id": "05-search-found",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/05-search-found.md",
+        "order": 5
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "simulation",
+        "mode": "wide",
+        "label": "WHEN SEARCH MISSES",
+        "title": "Search always returns something. That isn't the same as an answer.",
+        "duration": 60,
+        "simulation": {
+          "type": "retrieval",
+          "source": "Invented card-support FAQ · illustrative scores, not computed by any model",
+          "query": "Can I get my card made of metal?",
+          "metric": "similarity · illustrative",
+          "documents": [
+            {
+              "id": "ship",
+              "label": "shipping_faq · chunk 2",
+              "excerpt": "Replacement cards arrive in 5 to 7 business days."
+            },
+            {
+              "id": "rush",
+              "label": "shipping_faq · chunk 3",
+              "excerpt": "Rush delivery is free for a lost or stolen card."
+            },
+            {
+              "id": "lock",
+              "label": "security · chunk 1",
+              "excerpt": "Lock your card in the app if you think it was stolen."
+            },
+            {
+              "id": "travel",
+              "label": "travel · chunk 1",
+              "excerpt": "Tell us before you travel so your card keeps working."
+            }
+          ],
+          "steps": [
+            {
+              "title": "Trust the top hit",
+              "caption": "The nearest chunk is about cards, not metal. Hand it over and the model may bluff.",
+              "results": [
+                {
+                  "id": "ship",
+                  "score": 0.58,
+                  "selected": true,
+                  "reason": "top score, wrong answer"
+                },
+                {
+                  "id": "rush",
+                  "score": 0.52,
+                  "selected": false,
+                  "reason": "about cards, not metal"
+                },
+                {
+                  "id": "lock",
+                  "score": 0.44,
+                  "selected": false,
+                  "reason": "about cards, not metal"
+                },
+                {
+                  "id": "travel",
+                  "score": 0.31,
+                  "selected": false,
+                  "reason": "far away"
+                }
+              ],
+              "say": "A metal card isn't in the FAQ at all. But a plain nearest-neighbor search doesn't come back empty. It returns the nearest chunks, and the nearest one is still about cards. Hand that to the model with the instruction \"answer,\" and you're inviting a confident reply about delivery times to a question about metal."
+            },
+            {
+              "title": "Check the passage, not the rank",
+              "caption": "No retrieved passage answers the question, so there's nothing to answer from.",
+              "results": [
+                {
+                  "id": "ship",
+                  "score": 0.58,
+                  "selected": false,
+                  "reason": "doesn't mention metal"
+                },
+                {
+                  "id": "rush",
+                  "score": 0.52,
+                  "selected": false,
+                  "reason": "doesn't mention metal"
+                },
+                {
+                  "id": "lock",
+                  "score": 0.44,
+                  "selected": false,
+                  "reason": "doesn't mention metal"
+                },
+                {
+                  "id": "travel",
+                  "score": 0.31,
+                  "selected": false,
+                  "reason": "doesn't mention metal"
+                }
+              ],
+              "say": "It shouldn't. The fix is a decision, not a better score: does any retrieved passage actually answer this question? Here, none does, so the honest reply is some version of \"I'm not certain.\" Prof Rod's vector database class measured the same effect with real numbers: a retired note outranked the current one by a hair. A ranking tells you what's nearest, not what's true."
+            }
+          ]
+        },
+        "notes": "Same FAQ, same made-up scores, a different question: can I get my card made of metal? Watch what comes back, and decide: should the agent answer from the top hit?",
+        "teaching": {
+          "role": "lesson",
+          "beat": "miss",
+          "objectives": [
+            "decide"
+          ],
+          "evidence": [
+            "example",
+            "lab",
+            "prompts"
+          ],
+          "takeaway": "Nearest isn't the same as answered; relevance is a separate decision.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The same ranking used two ways, trusting the top hit versus checking whether any passage answers.",
+            "focus": "The top result flips from USE to SKIP and the evidence slip empties.",
+            "change": "First the top hit is selected; then no passage is selected and the slip reads no evidence."
+          },
+          "interaction": {
+            "prompt": "The top hit is about delivery times. Should the agent answer the metal-card question from it?",
+            "expectedAnswer": "No. None of the retrieved passages mentions metal cards, so the agent should say it isn't certain.",
+            "explanation": "Vector search returns the nearest chunks even when none is relevant; the answer needs a passage that answers."
+          }
+        },
+        "id": "06-search-miss",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/06-search-miss.md",
+        "order": 6
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "diagram",
+        "label": "RAG FOR AGENTS",
+        "title": "In an agent, search is a tool the model chooses to call",
+        "action": "The model decides when to look something up, and it can search again with a better query.",
+        "duration": 45,
+        "notes": "In the simplest RAG pipeline, every message triggers a search. In an agent, retrieval is usually a tool, and the model decides when to call it, and whether to search again with a sharper query. That's useful, and it hands a decision to the model. So the rules for what counts as found, and what to do when nothing is, need to be written down.",
+        "mode": "wide",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "customer",
+              "x": 250,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n1",
+              "label": "model",
+              "x": 950,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n2",
+              "label": "search tool",
+              "x": 1650,
+              "y": 200,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n3",
+              "label": "reply",
+              "x": 1650,
+              "y": 720,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "question"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "query"
+            },
+            {
+              "from": "n2",
+              "to": "n1",
+              "label": "sections + source"
+            },
+            {
+              "from": "n1",
+              "to": "n3",
+              "label": "answer"
+            }
+          ],
+          "steps": [
+            {
+              "title": "The model decides",
+              "focus": [
+                "n0",
+                "n1"
+              ],
+              "edges": [
+                0
+              ],
+              "caption": "Does this message need a lookup? The model makes that call.",
+              "say": "A greeting, no. A policy question, yes."
+            },
+            {
+              "title": "Search, and maybe search again",
+              "focus": [
+                "n1",
+                "n2"
+              ],
+              "edges": [
+                1,
+                2
+              ],
+              "caption": "It sends a query, reads the sections, and can refine the query.",
+              "say": "The results come back as a tool result, each section with the file it came from."
+            },
+            {
+              "title": "Answer from what came back",
+              "focus": [
+                "n1",
+                "n3"
+              ],
+              "edges": [
+                3
+              ],
+              "caption": "The reply is built from the retrieved sections.",
+              "say": "And the reply is built from those sections, not from what the model happens to remember."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "pipeline",
+          "objectives": [
+            "pipeline"
+          ],
+          "evidence": [
+            "references"
+          ],
+          "takeaway": "In an agent, retrieval is a tool call the model decides to make, and can repeat.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The model between the customer, a search tool and the reply.",
+            "focus": "The model's decision to call the search tool.",
+            "change": "Question in, search out and back, then the answer."
+          }
+        },
+        "id": "07-search-tool",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/07-search-tool.md",
+        "order": 7
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "section",
+        "label": "CHAPTER",
+        "title": "When should an agent say \"I don't know\"?",
+        "action": "Two different kinds of no: a gap in knowledge, and a request the agent doesn't serve.",
+        "duration": 10,
+        "notes": "So when should an agent say \"I don't know\"? It turns out there are two different kinds of no.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question viewers search."
+        },
+        "id": "08-when-to-say",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/08-when-to-say.md",
+        "order": 8
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "diagram",
+        "label": "WHEN TO SAY I DON'T KNOW",
+        "title": "Three honest outcomes: answer, \"not certain,\" or decline",
+        "action": "A knowledge gap and a capability gap are different problems with different replies.",
+        "duration": 50,
+        "notes": "A knowledge gap is a fair question your documents don't cover. The honest reply is \"I'm not certain,\" ideally with where to find out. A capability gap is a request this agent doesn't serve, like booking a flight through a card-support agent. That's a decline. Keep them apart. A fair question shouldn't get a flat refusal, and a request you'll never serve shouldn't get a vague \"I'm not sure.\"",
+        "mode": "wide",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "a question",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n1",
+              "label": "search",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n2",
+              "label": "answer from it",
+              "x": 1650,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "n3",
+              "label": "I'm not certain",
+              "x": 1650,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n4",
+              "label": "a task it can't do",
+              "x": 250,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n5",
+              "label": "decline",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "look it up"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "relevant passage"
+            },
+            {
+              "from": "n1",
+              "to": "n3",
+              "label": "nothing relevant"
+            },
+            {
+              "from": "n4",
+              "to": "n5",
+              "label": "unsupported or off-topic"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Found it",
+              "focus": [
+                "n0",
+                "n1",
+                "n2"
+              ],
+              "edges": [
+                0,
+                1
+              ],
+              "caption": "A passage answers the question. Answer from it, and only from it.",
+              "say": "The easy case. A passage answers, so the agent answers from that passage."
+            },
+            {
+              "title": "A knowledge gap",
+              "focus": [
+                "n1",
+                "n3"
+              ],
+              "edges": [
+                2
+              ],
+              "caption": "A fair question the documents don't cover. Say so. Don't guess.",
+              "say": "The metal card. A reasonable question, and the documents are silent. Say you're not certain."
+            },
+            {
+              "title": "A capability gap",
+              "focus": [
+                "n4",
+                "n5"
+              ],
+              "edges": [
+                3
+              ],
+              "caption": "A request the agent doesn't serve. Decline clearly.",
+              "say": "Booking a flight. No document is going to fix that. The agent declines."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "decide",
+          "objectives": [
+            "decide"
+          ],
+          "evidence": [
+            "prompts"
+          ],
+          "takeaway": "A knowledge gap gets \"I'm not certain\"; a request the agent doesn't serve gets a decline.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Three outcomes, answer, not certain and decline, and the condition that leads to each.",
+            "focus": "The branch that fires for each kind of message.",
+            "change": "Show the answer path, then the knowledge-gap path, then the capability-gap path."
+          }
+        },
+        "id": "09-three-outcomes",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/09-three-outcomes.md",
+        "order": 9
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "section",
+        "label": "CHAPTER",
+        "title": "How does a real framework do RAG?",
+        "action": "Rasa's Mantle: reference files in, a search tool out, and a decline that waits for the search.",
+        "duration": 15,
+        "notes": "So how does a real framework do it? Here's Rasa's Mantle, from its docs as of September twenty-sixth. The files and prompts come from the docs, and then you'll see a real run, recorded and replayed.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary into the worked Mantle example; it becomes a YouTube chapter."
+        },
+        "id": "10-mantle",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/10-mantle.md",
+        "order": 10
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "code",
+        "mode": "wide",
+        "label": "MANTLE · REFERENCES",
+        "title": "Mantle: drop markdown files in references/, and they're indexed",
+        "lang": "text",
+        "file": "my-agent/ · from mantle.rasa.com/concepts/references",
+        "duration": 45,
+        "notes": "In Mantle you don't write a retrieval tool. You put markdown files in a references folder, and a built-in search_knowledge tool appears. Every search covers one shared index, whatever skill is active. Searching a skill's own references first is on Mantle's what's next page as planned, not built.",
+        "steps": [
+          {
+            "lines": "1-4",
+            "title": "Agent-wide references",
+            "text": "Every .md file under references/ is indexed at train time.",
+            "say": "Agent-wide files. In the docs' example, that's account security, and card shipping and fees."
+          },
+          {
+            "lines": "5-8",
+            "title": "Skill folders feed the same index",
+            "text": "A skill's references/ folder goes into the same single index.",
+            "say": "This billing skill has its own references folder, indexed into the same store. A chunk arrives without its folder, so the docs suggest a fees document open with \"Billing fees for postpaid plans,\" not \"The following fees apply.\""
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "configure"
+          ],
+          "evidence": [
+            "references",
+            "skillmd",
+            "whatsnext"
+          ],
+          "takeaway": "All references/ folders feed one index; write each document so a chunk stands on its own.",
+          "visual": {
+            "form": "code",
+            "encodes": "The two places reference files can live in a Mantle project, feeding one index.",
+            "focus": "The agent-wide references/ folder, then the skill's references/ folder.",
+            "change": "Highlight the agent-root files, then the skill-level file marked also indexed."
+          }
+        },
+        "id": "11-references-folder",
+        "body": "my-agent/\n├── references/                  # agent-wide\n│   ├── account_security.md\n│   └── card_shipping_and_fees.md\n└── skills/\n    └── billing/\n        └── references/\n            └── fees.md          # also indexed\n",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/11-references-folder.md",
+        "order": 11
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "code",
+        "mode": "wide",
+        "label": "MANTLE · CHUNKING",
+        "title": "Mantle chunks at train time: 1,000 characters, 20 of overlap",
+        "lang": "yaml",
+        "file": "agent.yml · from mantle.rasa.com/concepts/references",
+        "duration": 50,
+        "notes": "Chunking in Mantle happens at rasa train. Each markdown file is split with recursive character chunking, each chunk is embedded, and the vectors go into a local index that ships inside the trained model. You only write this block to change the defaults.",
+        "steps": [
+          {
+            "lines": "2",
+            "title": "Which embedding model",
+            "text": "Names a model group in integrations.yml. Leave it out for the built-in OpenAI default.",
+            "say": "The index is built with this embedder at train time and loaded with the same one at serve time, so keep the model group declared for as long as that trained model is in use."
+          },
+          {
+            "lines": "3-5",
+            "title": "Size and overlap, in characters",
+            "text": "These values are the defaults. Measured in characters, not embedding tokens.",
+            "say": "The defaults: a thousand characters per chunk, twenty of overlap. Characters, not tokens. And keep chunk size well under your embedder's maximum input."
+          },
+          {
+            "lines": "1-5",
+            "title": "Built at rasa train",
+            "text": "Edit a reference file or change chunking, then retrain before the agent can use it.",
+            "say": "Serving doesn't re-read the references folder. Edit a file or change these numbers, and you train again."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "configure",
+            "pipeline"
+          ],
+          "evidence": [
+            "references",
+            "agentyml"
+          ],
+          "takeaway": "Mantle's chunking defaults are 1,000 characters with 20 of overlap, applied at rasa train.",
+          "visual": {
+            "form": "code",
+            "encodes": "The references block in agent.yml, with the embedder and the chunking keys.",
+            "focus": "The embeddings line, then chunk_size and chunk_overlap.",
+            "change": "Highlight the embedder, then the chunking keys, then the whole block for the retrain rule."
+          }
+        },
+        "id": "12-chunking",
+        "body": "references:\n  embeddings: reference_embeddings\n  chunking:\n    chunk_size: 1000\n    chunk_overlap: 20\n",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/12-chunking.md",
+        "order": 12
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "simulation",
+        "mode": "wide",
+        "label": "MANTLE · ONE TURN",
+        "title": "One turn with a knowledge base: the search comes before any decline",
+        "duration": 75,
+        "simulation": {
+          "type": "flow",
+          "source": "Tool availability as documented in Mantle's tools and references pages · not a run",
+          "stations": [
+            {
+              "id": "model",
+              "label": "model",
+              "kind": "model"
+            },
+            {
+              "id": "search",
+              "label": "search",
+              "kind": "tool"
+            },
+            {
+              "id": "tools",
+              "label": "skill tools",
+              "kind": "skill"
+            },
+            {
+              "id": "decline",
+              "label": "cannot_help",
+              "kind": "gate"
+            },
+            {
+              "id": "reply",
+              "label": "reply",
+              "kind": "output"
+            }
+          ],
+          "steps": [
+            {
+              "title": "A question arrives",
+              "caption": "A knowledge base exists, so cannot_help starts out withheld.",
+              "states": {
+                "model": "running",
+                "search": "waiting",
+                "tools": "waiting",
+                "decline": "blocked",
+                "reply": "waiting"
+              },
+              "receipt": "No decline is possible until a search has run.",
+              "say": "A customer asks something. This project has a references index, so search_knowledge is on offer, and cannot_help isn't. With a knowledge base, cannot_help is withheld until a search has run, so the agent can't decline before retrieval has had its chance."
+            },
+            {
+              "title": "The model searches",
+              "caption": "search_knowledge runs with a plain-language query.",
+              "states": {
+                "model": "done",
+                "search": "running",
+                "tools": "waiting",
+                "decline": "blocked",
+                "reply": "waiting"
+              },
+              "transfer": {
+                "from": "model",
+                "to": "search",
+                "label": "search_knowledge(query)"
+              },
+              "receipt": "Predict: which tools are left for the rest of this turn?",
+              "say": "The model calls search_knowledge with a natural-language query. Now a prediction: once the search has run, which tools does the model still have for the rest of this turn? Take a second."
+            },
+            {
+              "title": "Sections come back",
+              "caption": "The skill's own tools and listen are withheld for the rest of this turn.",
+              "states": {
+                "model": "running",
+                "search": "done",
+                "tools": "blocked",
+                "decline": "waiting",
+                "reply": "waiting"
+              },
+              "transfer": {
+                "from": "search",
+                "to": "model",
+                "label": "sections + source file"
+              },
+              "receipt": "Offered now: activate, search_knowledge, cannot_help.",
+              "say": "Matching sections come back as a tool message, each with its source file. The tool list collapses to activate, search_knowledge and cannot_help, plus the confirmation tool if one is pending. The skill's own tools and listen are gone for the rest of the turn."
+            },
+            {
+              "title": "Answer, search again, or decline",
+              "caption": "The model answers from the sections, refines the search, or calls cannot_help.",
+              "states": {
+                "model": "done",
+                "search": "done",
+                "tools": "blocked",
+                "decline": "waiting",
+                "reply": "done"
+              },
+              "transfer": {
+                "from": "model",
+                "to": "reply",
+                "label": "grounded answer"
+              },
+              "receipt": "The skill's tools come back on the next turn.",
+              "say": "From here, the model answers from those sections, searches again with a refined query, or, for a request the agent doesn't serve, calls cannot_help. The skill's tools return on the next turn."
+            }
+          ]
+        },
+        "notes": "Here's one turn, as Mantle's docs describe it. Watch which tools the model is allowed to use, and when. The engine builds that tool list, so a withheld tool simply isn't there to call.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "gate"
+          ],
+          "evidence": [
+            "tools",
+            "references",
+            "prompts"
+          ],
+          "takeaway": "With a knowledge base, Mantle offers cannot_help only after a search, and withholds the skill's tools for the rest of that turn.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Which built-in tools are offered before, during and after a knowledge search in one turn.",
+            "focus": "The cannot_help gate moving from BLOCKED to available, and skill tools moving to BLOCKED.",
+            "change": "cannot_help is blocked, the search runs, then cannot_help opens while the skill tools close."
+          },
+          "interaction": {
+            "prompt": "After search_knowledge runs, which built-in tools does the model still have for the rest of the turn?",
+            "expectedAnswer": "activate, search_knowledge and cannot_help, plus resolve_tool_confirmation if a confirmation is pending; the skill's own tools and listen return on the next turn.",
+            "explanation": "Mantle's tools reference says the tool list collapses once search_knowledge has run in a turn."
+          }
+        },
+        "id": "13-one-turn",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/13-one-turn.md",
+        "order": 13
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "compare",
+        "mode": "wide",
+        "label": "MANTLE · THE DEFAULT PROMPT",
+        "title": "Mantle's default prompt: two different ways to say no",
+        "action": "Quoted from mantle.rasa.com/reference/prompt-templates, trimmed with …",
+        "duration": 60,
+        "notes": "Here's how Mantle's default system prompt draws that line, quoted and trimmed from the prompt templates page.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "A KNOWLEDGE GAP",
+              "title": "Say you're not certain",
+              "body": "\"…if it returns nothing relevant, say you are not certain.\" · \"An informational question the knowledge base could not answer is not a decline…\"",
+              "tone": "paper",
+              "verdict": "NOT A DECLINE"
+            },
+            {
+              "kicker": "A REQUEST IT DOESN'T SERVE",
+              "title": "Call cannot_help",
+              "body": "\"Reserve `cannot_help` for unsupported tasks or requests outside this agent's domain.\" · in_domain=true: out of scope · in_domain=false: out of domain",
+              "tone": "accent",
+              "verdict": "FIXED DECLINE"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "A knowledge gap is not a decline",
+            "text": "Nothing relevant came back? Say you're not certain.",
+            "say": "The metal-card question gets \"I'm not certain.\" It's a fair question the knowledge base can't answer, and the prompt says that's not a decline."
+          },
+          {
+            "title": "A request it doesn't serve",
+            "text": "The engine sends the fixed decline.",
+            "say": "The flight booking gets cannot_help, with in_domain set to false: it's outside the agent's domain. The engine sends a fixed decline through a bundled decline skill, and you change the wording by redeclaring its responses in your own responses.yml. One caveat: the \"not certain\" rule is an instruction to the model, not an engine guarantee. And Mantle's shorter context overview describes the no-answer case as a cannot_help decline; the prompt text is the more detailed of the two."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "decide",
+          "objectives": [
+            "decide"
+          ],
+          "evidence": [
+            "prompts",
+            "context"
+          ],
+          "takeaway": "In Mantle's default prompt, a knowledge gap gets \"not certain,\" and cannot_help is reserved for unsupported or out-of-domain requests.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "The two kinds of no in Mantle's default prompt, quoted side by side.",
+            "focus": "The knowledge-gap column, then the cannot_help column.",
+            "change": "Reveal the not-certain rule, then the decline rule and its in_domain values."
+          }
+        },
+        "id": "14-default-prompt",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/14-default-prompt.md",
+        "order": 14
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "order": 14.5,
+        "kind": "replay",
+        "cast": "/episodes/rasa/concepts-05-rag-for-agents/terminal-rag.cast",
+        "speed": 1,
+        "mode": "wide",
+        "label": "REAL MANTLE RUN",
+        "title": "A real run: one answer, one 'not certain'",
+        "action": "Real terminal session, recorded September 29, 2026: rasa shell on Rasa's starter agent plus one invented FAQ file, replayed, not live.",
+        "duration": 50,
+        "notes": "A real run, replayed. I added one invented FAQ file to Rasa's starter agent and trained it. How long does a replacement card take? Five to seven business days, straight from the file. Can I get a metal card? It says it's not certain. That's the knowledge-gap path, not a decline. The Inspector shows the search behind each answer.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "decide"
+          ],
+          "evidence": [
+            "run"
+          ],
+          "takeaway": "A real run: answer from the FAQ, or say not certain",
+          "visual": {
+            "form": "replay",
+            "encodes": "A real terminal session: rasa shell, the customer's messages and the agent's replies.",
+            "focus": "The agent's replies as they appeared in the terminal.",
+            "change": "Replay the real terminal session as it happened."
+          }
+        },
+        "id": "14-5-real-run",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/14-5-real-run.md"
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "order": 14.7,
+        "kind": "image",
+        "src": "/episodes/rasa/concepts-05-rag-for-agents/inspector-rag-expanded.png",
+        "mode": "full",
+        "window": {
+          "kind": "browser",
+          "url": "localhost:5099/webhooks/inspector/inspect.html"
+        },
+        "label": "RASA INSPECTOR · REAL RUN",
+        "title": "The Inspector: the search behind the answer",
+        "action": "Rasa's Inspector, captured from a real run: the search_knowledge call, the query the model wrote, and the FAQ section it got back.",
+        "duration": 50,
+        "zoom": [
+          null,
+          {
+            "cx": 0.66,
+            "cy": 0.3,
+            "depth": 3,
+            "caption": "Tool executed: search_knowledge, with its query and the FAQ text it returned"
+          }
+        ],
+        "notes": "Here's the Inspector for that run. Both questions triggered a search_knowledge tool call. Open the first one: the model's query, replacement debit card delivery time, and the result, the section of our invented FAQ. The answer came from that text. For the metal card, the same search came back without anything that answers it, and the agent said so.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "decide"
+          ],
+          "evidence": [
+            "inspector"
+          ],
+          "takeaway": "The Inspector: the search behind the answer",
+          "visual": {
+            "form": "image",
+            "encodes": "The Inspector tool-executed panel for a knowledge search.",
+            "focus": "Tool executed: search_knowledge, with its query and the FAQ text it returned",
+            "change": "Show the whole Inspector, then zoom to the panel that matters."
+          }
+        },
+        "id": "14-7-inspector",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/14-7-inspector.md"
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "transcript",
+        "mode": "wide",
+        "label": "ILLUSTRATIVE · NOT A MANTLE RUN",
+        "title": "Illustrative: \"not certain\" for a gap, cannot_help for a request it doesn't serve",
+        "action": "Invented conversation that follows the documented rules. Not recorded from Mantle.",
+        "duration": 50,
+        "notes": "This conversation is invented. It wasn't recorded from Mantle; it follows the rules we've just read.",
+        "transcript": {
+          "reveal": [
+            1,
+            4,
+            5,
+            8
+          ],
+          "messages": [
+            {
+              "role": "user",
+              "text": "Can I get my card made of metal?"
+            },
+            {
+              "role": "assistant",
+              "text": "search_knowledge(\"metal card\")"
+            },
+            {
+              "role": "tool",
+              "text": "Sections on delivery and fees. Nothing on metal cards."
+            },
+            {
+              "role": "assistant",
+              "text": "I'm not certain we offer that. I couldn't find it in our card information.",
+              "tone": "ok",
+              "note": "knowledge gap, not a decline"
+            },
+            {
+              "role": "user",
+              "text": "Can you book me a flight to Denver?"
+            },
+            {
+              "role": "assistant",
+              "text": "search_knowledge(\"book a flight\")",
+              "note": "search before any decline"
+            },
+            {
+              "role": "tool",
+              "text": "Nothing on travel booking."
+            },
+            {
+              "role": "assistant",
+              "text": "cannot_help(in_domain=false)",
+              "tone": "note",
+              "note": "engine sends the fixed decline"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "A question the documents may not cover",
+            "text": "What should the agent do?",
+            "say": "First question, a metal card. What should the agent do? Pause and decide."
+          },
+          {
+            "title": "Search, find nothing relevant, say so",
+            "text": "The reply is \"not certain,\" not a decline.",
+            "say": "It searches, nothing mentions metal, and it tells the customer it isn't certain."
+          },
+          {
+            "title": "A request the agent doesn't serve",
+            "text": "Can it decline right away?",
+            "say": "Second question. A card agent, asked to book a flight. Can it decline immediately?"
+          },
+          {
+            "title": "Search first, then cannot_help",
+            "text": "The search makes cannot_help available.",
+            "say": "Not immediately. It searches first, because with a knowledge base, cannot_help isn't offered until a search has run. Then it declines, out of domain, and the engine sends the fixed decline."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "decide",
+            "gate"
+          ],
+          "evidence": [
+            "example",
+            "prompts",
+            "tools"
+          ],
+          "takeaway": "Same agent, two questions, two different kinds of no, and the search always comes first.",
+          "visual": {
+            "form": "conversation",
+            "encodes": "An invented conversation showing the not-certain reply and the cannot_help decline.",
+            "focus": "The agent's action after each customer message.",
+            "change": "Reveal each customer message, pause for a prediction, then reveal the search and the agent's response."
+          },
+          "interaction": {
+            "prompt": "A card-support agent with a knowledge base is asked to book a flight. What does it do first?",
+            "expectedAnswer": "It calls search_knowledge; only then is cannot_help offered, and it declines with in_domain=false.",
+            "explanation": "With a knowledge base present, Mantle withholds cannot_help until a search has run."
+          }
+        },
+        "id": "15-two-questions",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/15-two-questions.md",
+        "order": 15
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "cheat",
+        "label": "RECAP",
+        "title": "RAG for agents, on one card",
+        "action": "Check your own agent against these six.",
+        "duration": 40,
+        "notes": "Here's the whole episode on one card. Write documents that stand on their own. Chunk, embed and index them; in Mantle that's rasa train, so retrain after every edit. A search is a ranking, so check that a passage answers before you answer from it. A knowledge gap gets \"I'm not certain.\" A request you don't serve gets a decline. And references answer questions; a balance or an order status is a tool call.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "recap",
+          "objectives": [
+            "pipeline",
+            "decide",
+            "configure"
+          ],
+          "evidence": [
+            "references",
+            "prompts",
+            "agentyml"
+          ],
+          "takeaway": "RAG for agents, on one card.",
+          "visual": {
+            "form": "text",
+            "encodes": "Six rules for answering from knowledge and declining honestly.",
+            "focus": "Each rule and the Mantle detail beside it.",
+            "change": "The card holds while Rod walks the six rules in order."
+          },
+          "textReason": "A compact reference card after the worked examples; the viewer can pause and copy it."
+        },
+        "id": "16-recap",
+        "body": "Stand-alone documents | a chunk arrives without its folder\nChunk, embed, index | Mantle: at rasa train; retrain after edits\nSearch is a ranking | nearest isn't answered\nKnowledge gap | say you're not certain\nRequest you don't serve | decline (Mantle: cannot_help)\nQuestions vs. tasks | references answer; tools act\n",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/16-recap.md",
+        "order": 16
+      },
+      {
+        "episode": "rasa/concepts-05-rag-for-agents",
+        "kind": "question",
+        "label": "NEXT IN AGENT CONCEPTS",
+        "title": "How does an AI agent actually work, turn by turn?",
+        "duration": 35,
+        "notes": "So that's RAG for agents: search first, answer from what you find, and say so when you can't. Next question: how does an AI agent actually work, turn by turn? [Stop speaking. Hold this card for 20 seconds for the end screen.]",
+        "teaching": {
+          "role": "lesson",
+          "beat": "recap",
+          "objectives": [
+            "decide"
+          ],
+          "evidence": [
+            "prompts"
+          ],
+          "takeaway": "Search first, answer from what you find, and say so when you can't.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The next video's question, as the end-screen hook.",
+            "focus": "The next question, with space left for YouTube's end-screen elements.",
+            "change": "The card holds, uncluttered, for the last 20 seconds."
+          },
+          "textReason": "The last card restates the payoff on camera, then holds one calm question for YouTube's end-screen elements."
+        },
+        "id": "17-next",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-05-rag-for-agents/17-next.md",
+        "order": 17
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/content/episodes/rasa/concepts-05-rag-for-agents.yaml",
+        "hash": "1e492e594e91dd056d4bfa635af85a34abdafc4f0d2ecc83cf5cc06be99874cd"
+      },
+      {
+        "path": "src/content/shows/rasa.yaml",
+        "hash": "363d85298fe2773a26379f5531a3a575a8cbcc3ece3f5348fff85d473b6649c5"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/01-hook.md",
+        "hash": "9a96a46da25d20471ff061a646de4b4471fb4b28c77546829896d020d54994e3"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/02-what-is-rag.md",
+        "hash": "2190f728eb6e10aeb2d45018b050267402dbd59310feef7107fafb63999bff96"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/03-how-rag-works.md",
+        "hash": "39172c2fb5aa8d1eb4551b9f44f3a760e534979ac4fba541ea27b95f05e39507"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/04-indexing.md",
+        "hash": "bf3cb6250e0658e4f2285305384e6fd6b6e8eaa50f55d8f4a7aba9261a3042f4"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/05-search-found.md",
+        "hash": "e4d2fe9713655bbd65f42d44c6a4c6eeb474380b8d8414db29513a46a661506e"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/06-search-miss.md",
+        "hash": "c8ec9fe465433b0d1d10b87f88454ad395cb2e94efd57e2561501c2c98fc3988"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/07-search-tool.md",
+        "hash": "513bedda58b7e49379cff0a9ef649980165ba383f64c6f1cbaf1fb5b7b82098d"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/08-when-to-say.md",
+        "hash": "5fc3096ccd91320a9a08543c2e5dd33a0b90e10c03e734153feebc6b883cbbaa"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/09-three-outcomes.md",
+        "hash": "3a157ea86b8d6e54e7661d8014bc54aa439fb544161b9df67667c03ba32e45c3"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/10-mantle.md",
+        "hash": "7be610da440544d32ceedf9619c5bee439c2de4d58e4f957c12a267cab781ff2"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/11-references-folder.md",
+        "hash": "0b5114c384aea5d9fd87672792d37eb397def0a86be029ca19e1204f779481e4"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/12-chunking.md",
+        "hash": "ed886b656058e04e79e6efddbd22db347f22f9efddbfc71d2eae3ee0111aa17e"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/13-one-turn.md",
+        "hash": "c97e60d176ca1bbe3c8e1c211438f59a3c0121f87d1a8da319be09242838eeea"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/14-5-real-run.md",
+        "hash": "db2dacaa8a80a9929b57bce811adae94af1504a0704ce9994e49af8d2e20a7c9"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/14-7-inspector.md",
+        "hash": "e616ae5d8f6be79d2ffc1a9c976bbd13420cd3fdabebbc9d4f1adf376ccdbfbf"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/14-default-prompt.md",
+        "hash": "5ca15d2dee081d6884e5885be83bde7cd49d68423b4fad9513e0466f340766c6"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/15-two-questions.md",
+        "hash": "8d94022255c72e2d61c95dba6c15d13be8d8591c690f35543af89d527d9e8b92"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/16-recap.md",
+        "hash": "ae3c94636432c4c6ed73ce6a088ba9d20429f2ccea425dc59c990fd2e00f1b06"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-05-rag-for-agents/17-next.md",
+        "hash": "6085b474992aa6ae6a8313a93beaafb8be024dd6f036f4ccd9982e452c4d4af0"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-05-rag-for-agents/terminal-rag.cast",
+        "hash": "1ae0be14ea60036e6f76868b583ebfa3398aa2e1b862d9b27a18dc3a11dd4f32"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-05-rag-for-agents/inspector-rag-expanded.png",
+        "hash": "e0e7319f4295c6ad5b0b0407e8701b117b0d49d490c0eec37bff4ccf7d1a7917"
+      }
+    ],
+    "sourceProblems": []
+  },
+  "reviews": [],
+  "assessments": []
+}

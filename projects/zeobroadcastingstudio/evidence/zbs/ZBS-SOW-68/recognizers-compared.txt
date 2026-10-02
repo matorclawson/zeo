@@ -1,0 +1,10 @@
+Video 1 take 2, the de-plosived voice (15:06), on the Mac mini (M4 Pro, macOS 26.6.2). Counts of names in the output.
+recognizer                                              time     words  Mantle  Rasa  first words
+faster-whisper large-v3-turbo (CPU int8), no prompt     3:43     1847   8       20    "Jurgen says this customer is verified"
+faster-whisper large-v3-turbo, per-card script prompts  4:26     1900   11      17    "Your agent says, this customer is verified"
+Apple SpeechTranscriber (zeoapp's), vocabulary hints    0:08     1816   0       0     "Julian says, this customer is verified"
+Apple DictationTranscriber, vocabulary hints            0:34     1850   0       6     "During sis, this customer is verified"
+Apple SpeechTranscriber + ZBS script alignment + names  0:08     1823   11      13    "Julian says, …" (listed as a spot to check)
+The operator pointed to zeoapp's recognizer (Apple's on-device SpeechAnalyzer); it is the base. The faster-whisper runs were exploration only (a venv at ~/.zbs/asr was created for them; its removal was refused by the session's permission check and it remains, unused).
+Pauses: from Apple's word times, 2 found (the recognizer stretches words over silences); from the cleaned voice (quiet 50 ms windows), 49 cut, 34.2 s saved.
+Loudness: the first full run measured -15 LUFS / TP -4.3 (a one-mic stereo recording measured and limited as mono, 3 dB off); after writing the voice back as stereo, -14.2 LUFS / TP -1.3. Video and audio stream durations 886.520 / 886.508 s.

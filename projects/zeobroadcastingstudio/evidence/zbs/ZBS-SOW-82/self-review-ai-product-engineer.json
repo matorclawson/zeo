@@ -1,0 +1,247 @@
+{
+ "version": "episode-review-v2",
+ "corpusHash": "225ab59ae0a9111ebb128ea3f7202ac6459c39c595a38d411ac65b8baaac9b8d",
+ "rubricHash": "78a2367995801d14726e0313a357657ef9548d0441401e33a6a316fe5b1360c2",
+ "persona": "ai-product-engineer",
+ "reviewer": {
+  "kind": "self",
+  "id": "Claude Opus 5.5, the ZBS stream session that authored this revision (Claude Code)"
+ },
+ "dimensions": {
+  "audience": [
+   {
+    "id": "outcome",
+    "score": 2,
+    "reason": "The engineer leaves with concrete behavior to apply to their own agent: one job per skill, a routable description, reachable tools, and when a parent should exist, collected as a five-check list.",
+    "evidence": [
+     {
+      "block": "18-recap.body",
+      "quote": "Would routing pick it? | Description in the customer's words"
+     },
+     {
+      "block": "04-5-the-rule.notes",
+      "quote": "Write each description in the words your customer would use."
+     }
+    ],
+    "fix": "Keep the checklist rows in sync with the chapter rules if a chapter changes."
+   },
+   {
+    "id": "implementation",
+    "score": 2,
+    "reason": "A real skill file and the one-line composition are shown verbatim from the Mantle docs, with the folder layout that holds the other parts.",
+    "evidence": [
+     {
+      "block": "15-compose.body",
+      "quote": "First, verify their identity: @skill.authentication"
+     },
+     {
+      "block": "13-folder.diagram.nodes.1.label",
+      "quote": "skill.md: description and instructions (required)"
+     }
+    ],
+    "fix": "Link the exact docs pages in the description (already in descriptionExtra)."
+   },
+   {
+    "id": "verification",
+    "score": 2,
+    "reason": "The episode says where to check observable behavior: lifecycle events and the active skill in the Inspector, shown on a recorded run.",
+    "evidence": [
+     {
+      "block": "15-compose.notes",
+      "quote": "To check it, open the conversation in the Inspector."
+     },
+     {
+      "block": "16-7-inspector.notes",
+      "quote": "the History panel shows the skill stack"
+     }
+    ],
+    "fix": "None for this cut; a later video could show a failed routing in the Inspector."
+   },
+   {
+    "id": "boundary",
+    "score": 2,
+    "reason": "It names two integration traps an engineer hits: an unlisted shared tool is never attached, and a skill's references join one project-wide index.",
+    "evidence": [
+     {
+      "block": "06-tools.diagram.steps.1.say",
+      "quote": "If a shared tool is missing from import_tools, it isn't attached."
+     },
+     {
+      "block": "08-references.notes",
+      "quote": "A skill's references folder isn't private to that skill."
+     }
+    ],
+    "fix": "Memory's restart boundary is stated in speech only; consider a visible state change on the memory card."
+   },
+   {
+    "id": "next-step",
+    "score": 2,
+    "reason": "The next action and its dependencies are explicit: the Getting Started page, rasa init with the Mantle engine, a license key and a model provider key.",
+    "evidence": [
+     {
+      "block": "18-5-try-it.notes",
+      "quote": "You'll need a Rasa license key and an API key for your model provider."
+     }
+    ],
+    "fix": "None."
+   }
+  ],
+  "voice": [
+   {
+    "id": "natural",
+    "score": 1,
+    "reason": "Sentences are short, contracted and addressed to one person, and lint reports no voice warnings; but no one has read it aloud yet, so how it sounds is unobserved.",
+    "evidence": [
+     {
+      "block": "01-hook.notes",
+      "quote": "A customer says hello, and your agent just says hello back."
+     }
+    ],
+    "fix": "Rod reads the whole spoken track aloud in the studio rehearsal; mark lines that trip and fix them before the take."
+   },
+   {
+    "id": "specific",
+    "score": 2,
+    "reason": "Speech names actors and causes: who reads what, what attaches when, what happens to the parent.",
+    "evidence": [
+     {
+      "block": "04-routing.notes",
+      "quote": "In Mantle, the model reads each eligible skill's description and picks the match."
+     },
+     {
+      "block": "15-compose.notes",
+      "quote": "When the orchestrator reaches it, card replace is parked."
+     }
+    ],
+    "fix": "None."
+   },
+   {
+    "id": "honest",
+    "score": 2,
+    "reason": "Constructions and recordings are labeled as such; no personal experience or performance claim is made.",
+    "evidence": [
+     {
+      "block": "16-5-real-run.notes",
+      "quote": "It's recorded and replayed, not live."
+     },
+     {
+      "block": "17-empty-parent.notes",
+      "quote": "Picture an invented skill called banking"
+     }
+    ],
+    "fix": "None."
+   },
+   {
+    "id": "complementary",
+    "score": 2,
+    "reason": "Speech adds what the screen cannot: what the comparison excludes, and why the call names the folder rather than the display name.",
+    "evidence": [
+     {
+      "block": "04-routing.diagram.steps.0.say",
+      "quote": "Three skills, three descriptions. Not the instruction bodies, not the tool code. Just the descriptions."
+     },
+     {
+      "block": "15-compose.steps.0.say",
+      "quote": "It's authentication, the folder, not a display name."
+     }
+    ],
+    "fix": "None."
+   },
+   {
+    "id": "deliverable",
+    "score": 1,
+    "reason": "Each chapter opens with its question and closes on a one-sentence rule, and the exercise plans its pause; pacing is planned, not measured.",
+    "evidence": [
+     {
+      "block": "17-empty-parent.notes",
+      "quote": "Should it exist? Pause the video and decide."
+     },
+     {
+      "block": "11-5-the-rule.notes",
+      "quote": "Now let's see all of it in a real framework."
+     }
+    ],
+    "fix": "Time the rehearsal read against the planned durations (about 10 minutes of speech in 14 planned)."
+   }
+  ],
+  "visual": [
+   {
+    "id": "mechanism",
+    "score": 2,
+    "reason": "The composition card shows the stack changing state step by step, with what crossed between skills.",
+    "evidence": [
+     {
+      "block": "11-stack.simulation.steps.1.receipt",
+      "quote": "Stack, top first: authentication, card_replace"
+     },
+     {
+      "block": "06-tools.diagram.edges.1.label",
+      "quote": "listed?"
+     }
+    ],
+    "fix": "None."
+   },
+   {
+    "id": "orientation",
+    "score": 2,
+    "reason": "Reveals light one relationship at a time, each with a one-line caption.",
+    "evidence": [
+     {
+      "block": "04-routing.diagram.steps.1.caption",
+      "quote": "The best match becomes the active skill."
+     },
+     {
+      "block": "13-folder.diagram.steps.0.caption",
+      "quote": "The folder name is the skill id. Only skill.md is required."
+     }
+    ],
+    "fix": "Check the phone-size render of the definition diagram, whose labels are the longest."
+   },
+   {
+    "id": "practice",
+    "score": 2,
+    "reason": "A visible task with thinking time precedes its answer, which reuses the line read on the previous card.",
+    "evidence": [
+     {
+      "block": "17-empty-parent.diagram.steps.0.caption",
+      "quote": "Strip out the three @skill lines. What is left?"
+     },
+     {
+      "block": "17-empty-parent.diagram.steps.1.caption",
+      "quote": "Nothing. Choosing among skills is routing's job, so delete the parent."
+     }
+    ],
+    "fix": "None."
+   },
+   {
+    "id": "sequence",
+    "score": 2,
+    "reason": "The opening case (a greeting, then a transactions request) is paid off by the real run and the Inspector at the end; chapters alternate visual and camera.",
+    "evidence": [
+     {
+      "block": "01-hook.notes",
+      "quote": "Then they ask about their recent card transactions."
+     },
+     {
+      "block": "16-5-real-run.notes",
+      "quote": "Now the moment from the start of this video, in a real run."
+     }
+    ],
+    "fix": "None."
+   },
+   {
+    "id": "transfer",
+    "score": 2,
+    "reason": "A take-home checklist turns the chapter rules into checks for the viewer's own next skill.",
+    "evidence": [
+     {
+      "block": "18-recap.body",
+      "quote": "Parent does work? | If not, let routing choose"
+     }
+    ],
+    "fix": "None."
+   }
+  ]
+ },
+ "tradeoff": "A conversation designer or product manager gets the Inspector segment and the description rule, but the code cards assume the viewer reads Markdown and YAML; they are the primary audience's, not theirs."
+}

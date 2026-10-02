@@ -1,0 +1,1704 @@
+{
+  "version": "episode-review-v1",
+  "id": "rasa/concepts-04-reliable-agents",
+  "show": "rasa",
+  "language": "en",
+  "corpusHash": "fe118c261cff45aa97247504e66e8b32171fac995c1b3f2f35a5d4d20ae1dfd7",
+  "rubricHash": "c00623da7ea8e97581012c40c2843c765ea534002b156eea64dde49c3b085d7f",
+  "contract": "structured",
+  "heuristic": {
+    "voice": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 20
+    },
+    "visual": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 20
+    },
+    "pacing": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 20
+    }
+  },
+  "heuristicMeaning": "Percentage of lesson cues without a detected concern in this dimension; not a quality or audience score.",
+  "coverage": {
+    "lessonCues": 20,
+    "scriptedCues": 20,
+    "voiceLexicon": "en",
+    "render": "not inspected",
+    "rehearsal": "not observed"
+  },
+  "findings": [],
+  "market": {
+    "version": "american-audience-v1",
+    "conventions": "pass",
+    "checkedBlocks": 889,
+    "findings": [],
+    "acceptedExceptions": [],
+    "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review.",
+    "corpusHash": "f46e8b061930be99a1ba3eb05d7bea74229e4573a3c45b9efa421c310b4b868a",
+    "policyHash": "42c285e4f1215cb5796da85a1974be13f3915a3d36cbb56cae78bd0de4249187",
+    "episodes": [
+      {
+        "id": "rasa/concepts-04-reliable-agents",
+        "version": "american-audience-v1",
+        "conventions": "pass",
+        "checkedBlocks": 889,
+        "findings": [],
+        "acceptedExceptions": [],
+        "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review."
+      }
+    ]
+  },
+  "revisionQueue": [],
+  "inputMode": "episode",
+  "input": {
+    "id": "rasa/concepts-04-reliable-agents",
+    "show": "rasa",
+    "language": "en",
+    "editorial": {
+      "version": 1,
+      "audience": {
+        "show": "rasa",
+        "primary": "ai-product-engineer",
+        "secondary": [],
+        "viewerJob": "Decide which steps of a chat or voice agent need a framework-enforced guarantee, and add the smallest control that makes each one hold.",
+        "level": "practitioner",
+        "prerequisites": [
+          "Has built or prompted a chat or voice agent that calls tools.",
+          "Knows what a system prompt, a tool call and a session value are.",
+          "Can read YAML and Markdown."
+        ]
+      },
+      "promise": "Take one expensive failure in a card-replacement agent, name the smallest control that prevents it (a gated tool, an engine confirmation, a scoped branch, a declared response or an ordered step), and say what the model still decides.",
+      "misconception": "A reliable agent comes from a stricter prompt, or else from scripting the whole conversation as a flow.",
+      "scopeExclusions": [
+        "Documentation snapshot read September 26, 2026; no claim about other Mantle releases.",
+        "Code cards are copied from the Mantle docs. The REAL RUN cards are a recorded terminal session (rasa shell) and Rasa Inspector screenshots of a Mantle agent (rasa-pro 3.21.0.dev1, Rasa's own finance starter template with fictional demo accounts), recorded September 29, 2026 and replayed, not live; an LLM's wording varies from run to run.",
+        "The card-replacement conversations on screen are invented to illustrate documented behavior; they are not customer data or Mantle runs.",
+        "No reliability rates, error rates, latency or cost measurements; nothing here measures how often a model skips an instruction.",
+        "Skill routing, preconditions, sub-skills and evaluation are mentioned at most, not taught.",
+        "Features listed as planned in the Mantle docs are not presented as available."
+      ],
+      "objectives": [
+        {
+          "id": "enforce",
+          "behavior": "Explain why a rule the runtime enforces holds when a prompt instruction may not.",
+          "check": "Say what the model's tool list contains before a gated tool's condition holds, and what happens when the condition cannot be evaluated."
+        },
+        {
+          "id": "confirm",
+          "behavior": "Configure one confirmation mechanism for an irreversible tool.",
+          "check": "Predict what the customer experiences when skill prose asks for approval and requires_confirmation is also on, and name the fix."
+        },
+        {
+          "id": "diagnose",
+          "behavior": "Match an agent failure to the smallest control that prevents it.",
+          "check": "Given three invented failures from a card-replacement agent, name the control for each before the answer is revealed."
+        },
+        {
+          "id": "restraint",
+          "behavior": "Justify leaving a step as plain-language instructions.",
+          "check": "Name what you give up by enclosing a whole skill in an ordered block, or by declaring every message as a fixed response."
+        }
+      ],
+      "evidence": [
+        {
+          "id": "inspector",
+          "kind": "measured",
+          "source": "Rasa's Inspector (`rasa inspect`, rasa-pro 3.21.0.dev1) running Rasa's finance starter template, driven in a real browser and screenshotted by the studio's capture tool (scripts/capture/browser.mjs; its steps are captures/mantle/browser-gate.json, first run as a one-off script in PR #30); frames in the ZBS stream records (ZBS-SOW-43).",
+          "locator": "public/episodes/rasa/concepts-04-reliable-agents/inspector-*.png",
+          "claim": "The Inspector's own panels, as captured: the active skill, its available tools, memory with each value's writer, the history of skills, and each LLM call and tool call of the turn.",
+          "limitation": "Screenshots of one recorded conversation, captured September 29, 2026; the Inspector's layout and an LLM's wording can change between runs and releases.",
+          "version": "Captured September 29, 2026"
+        },
+        {
+          "id": "run",
+          "kind": "measured",
+          "source": "A real terminal session: `rasa shell` (rasa-pro 3.21.0.dev1) on Rasa's `rasa init --engine mantle` finance template (two fictional demo accounts), OpenAI gpt-5.2 as the template configures, run in zsh in a 100 x 28 pseudo-terminal and recorded byte for byte (the recorder's first version, PR #30); the raw stream is captures/mantle/terminal-gate.raw.json, and src/lib/terminal-screen.ts turns it into this cast (a test checks that it still does).",
+          "locator": "public/episodes/rasa/concepts-04-reliable-agents/terminal-gate.cast",
+          "claim": "What the terminal printed for the scripted customer messages: the agent's real replies, prompts and startup notices, replayed with the recorded timing (pauses capped at 1.2 s).",
+          "limitation": "One recorded run of an LLM agent; its wording varies from run to run. The keystrokes were typed by a script at an even pace; the output is real. Shown replayed, not live.",
+          "version": "Recorded September 29, 2026"
+        },
+        {
+          "id": "intro",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/",
+          "locator": "Why Mantle",
+          "claim": "Mantle is built around progressive control: natural-language instructions where that is enough, and framework-enforced guarantees (a required value, a confirmation step, exact wording, a strict sequence) added one lever at a time without rewriting the skill.",
+          "limitation": "Product documentation describing design intent, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "guarantees",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/mantle/guarantees",
+          "locator": "The division of labor; How each guardrail is enforced; Progressive control",
+          "claim": "A guardrail is a rule the framework enforces in the runtime loop, not advice to the model; each guardrail moves one decision from the model to the framework, and you start loose and tighten only where a guarantee is needed.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "instructions",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/concepts/instructions",
+          "locator": "Instructions are soft until you add control",
+          "claim": "Plain-language instructions are guidance; the model can call a tool early, skip a step or take the wrong branch.",
+          "limitation": "States possible failure modes; gives no rate for how often they occur.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "gating",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/build-guide/tool-constraints",
+          "locator": "Tool gating with requires; Explicit confirmations; How memory drives gating; Checking a gate",
+          "claim": "A requires condition removes a tool from the model's schema until it holds, and gating fails closed; requires_confirmation holds the call, asks the customer and runs the tool only on yes; prose should not also ask, or the customer confirms twice; the Inspector's tools panel shows each tool's current gate result.",
+          "limitation": "Card Replace is the documentation's example skill, not a production deployment.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "scoped",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/build-guide/scoped-instructions",
+          "locator": "The fix; How it works at runtime; Boundary rule; What rasa train checks",
+          "claim": "An if marker scopes the paragraph beneath it; non-matching paragraphs are stripped from the prompt on each prompt build once the memory value is set, and rasa train checks the conditions.",
+          "limitation": "Card Replace is the documentation's example skill, not a production deployment.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "ordered",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/build-guide/ordered-blocks",
+          "locator": "When to use an ordered block vs. another lever; The tradeoff",
+          "claim": "Ordered blocks enforce a fixed step order for regulatory or correctness requirements; every enclosed step is one the agent can no longer reorder, so in practice a block covers two to five steps, not a whole skill.",
+          "limitation": "Product guidance, not a measured comparison of conversation quality.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "responses",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/concepts/responses",
+          "locator": "Defining responses; Delivering a response; When to use a response",
+          "claim": "Responses declared in responses.yml are delivered exactly as written; a variant can be chosen by a condition; they suit compliance, legal and brand-mandated wording, and declaring every message produces a scripted phone tree.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "table",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/constraint-table",
+          "locator": "Constraint table; Boundary rules 5 and 6",
+          "claim": "At each control level the table lists what the framework enforces and what the model still decides; tool constraints are enforced whoever triggers the tool, and every gate fails closed.",
+          "limitation": "Reference documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "illustration",
+          "kind": "worked-example",
+          "source": "Constructed for this episode",
+          "locator": "Cues 05 and 18 (invented card-replacement exchanges and failures)",
+          "claim": "A prose-only card-replacement agent can order a replacement before the customer has chosen a card, reword a required notice, or blend the stolen and lost steps, as the instructions and scoped-instructions pages describe.",
+          "limitation": "Invented to illustrate documented failure modes; not a Mantle run, customer recording or measured frequency."
+        }
+      ],
+      "beats": [
+        {
+          "id": "hook",
+          "function": "hook",
+          "question": "How do you build a reliable AI agent?",
+          "payoff": "Write the job in plain language, then add framework-enforced control only at the steps where a mistake is expensive."
+        },
+        {
+          "id": "definition",
+          "function": "mechanism",
+          "question": "What is progressive control?",
+          "payoff": "A dial from full model freedom to a strict sequence; each lever moves one decision out of the model's hands."
+        },
+        {
+          "id": "failure",
+          "function": "failure",
+          "question": "Why isn't a stricter prompt enough?",
+          "payoff": "An instruction is advice the model can skip; a rule the runtime enforces holds whatever the model decides."
+        },
+        {
+          "id": "levers",
+          "function": "mechanism",
+          "question": "Which controls can you add, and what does each one cost?",
+          "payoff": "Gate a tool, confirm an irreversible action, scope a branch, fix the wording, fix the order."
+        },
+        {
+          "id": "mantle",
+          "function": "demonstration",
+          "question": "How does a real framework do it?",
+          "payoff": "Rasa's Mantle expresses each lever as a few lines in skill.md or responses.yml, verbatim from its documentation."
+        },
+        {
+          "id": "practice",
+          "function": "practice",
+          "question": "Which control fixes this failure?",
+          "payoff": "The viewer names the smallest lever for three invented failures before the answers appear."
+        },
+        {
+          "id": "recap",
+          "function": "payoff",
+          "question": "What should you add first?",
+          "payoff": "The control ladder, from plain instructions to an ordered step, with what the model still decides at each rung."
+        }
+      ],
+      "takeaway": {
+        "artifact": "The control ladder: a table that maps each expensive failure (tool called too early, irreversible action without approval, blended branches, reworded required text, skipped order) to the smallest control that prevents it.",
+        "success": "An engineer can take one expensive failure from their own agent, pick the smallest control for it, and name the observable check that shows it holds, such as the tool missing from the model's tool list until the value is set."
+      }
+    },
+    "cues": [
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "question",
+        "label": "AGENT CONCEPTS",
+        "title": "How to build reliable AI agents: add control only where a mistake is expensive",
+        "duration": 30,
+        "notes": "How to build reliable AI agents. The short answer: write the agent's job in plain language, then add control that the framework enforces, only at the steps where a mistake is expensive. Not a stricter prompt. Not a script for the whole conversation. Let's look at what that control is, what each kind costs you, and how a real framework writes it down.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "enforce"
+          ],
+          "evidence": [
+            "intro",
+            "guarantees"
+          ],
+          "takeaway": "Reliability comes from enforced control at the expensive steps, not from a stricter prompt.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The search question and its one-sentence answer.",
+            "focus": "Add control only where a mistake is expensive.",
+            "change": "Say the question, then the answer, before any diagram."
+          },
+          "textReason": "The first 30 seconds answer the search question directly on camera; the answer is on screen so it reads with the sound off."
+        },
+        "id": "01-hook",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/01-hook.md",
+        "order": 1
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "section",
+        "label": "PROGRESSIVE CONTROL",
+        "title": "What is progressive control?",
+        "action": "Plain language where that's enough, enforced rules where it isn't.",
+        "duration": 5,
+        "notes": "What is progressive control?",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary named after the question viewers search for."
+        },
+        "id": "02-what-is-progressive-control",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/02-what-is-progressive-control.md",
+        "order": 2
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "diagram",
+        "label": "PROGRESSIVE CONTROL",
+        "title": "Reliability is a dial, not a switch",
+        "duration": 50,
+        "notes": "Keep this picture in mind for the rest of the video. Two extremes, and a path between them.",
+        "mode": "wide",
+        "action": "The idea is general. Later we'll see one framework's version, from its documentation.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "plain instructions",
+              "x": 250,
+              "y": 330,
+              "w": 380,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n1",
+              "label": "one enforced rule",
+              "x": 950,
+              "y": 330,
+              "w": 380,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n2",
+              "label": "full script",
+              "x": 1650,
+              "y": 330,
+              "w": 380,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "mistake is expensive"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "rarely needed",
+              "dashed": true
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "n0"
+              ],
+              "edges": [],
+              "title": "Start here",
+              "caption": "Plain instructions. The model decides the words, the tools and the order.",
+              "say": "Every agent starts on the left: a few paragraphs that describe the job. The model picks what to say, which tool to call and in what order. That's flexible, and most of a conversation should stay that way."
+            },
+            {
+              "focus": [
+                "n2"
+              ],
+              "edges": [],
+              "title": "The other extreme",
+              "caption": "A full script decides everything in advance. Predictable, and rigid.",
+              "say": "The far right is a fixed flow, every step and every sentence decided in advance. It doesn't wander. It also sounds like a phone tree."
+            },
+            {
+              "focus": [
+                "n0",
+                "n1"
+              ],
+              "edges": [
+                0
+              ],
+              "title": "Progressive control",
+              "caption": "Move one decision from the model to the framework, only where a mistake is expensive.",
+              "say": "Progressive control means you don't pick an end up front. You start loose. At the one step where a mistake costs money or trust, you move that single decision from the model to the framework, and nothing else about the agent changes."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "definition",
+          "objectives": [
+            "restraint"
+          ],
+          "evidence": [
+            "intro",
+            "guarantees"
+          ],
+          "takeaway": "Start with plain instructions and tighten one decision at a time.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "A spectrum from plain instructions to a full script, with progressive control as one step along it.",
+            "focus": "The move from plain instructions to one enforced rule.",
+            "change": "Show the loose end, then the scripted end, then the single step between them."
+          }
+        },
+        "id": "03-control-dial",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/03-control-dial.md",
+        "order": 3
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "section",
+        "label": "THE MECHANISM",
+        "title": "How do you make an AI agent reliable?",
+        "action": "Why a stricter prompt isn't enough, and five controls that are.",
+        "duration": 6,
+        "notes": "How do you make an AI agent reliable? Start with why a stricter prompt isn't enough.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary named after the question viewers search for."
+        },
+        "id": "04-how-to-make-reliable",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/04-how-to-make-reliable.md",
+        "order": 4
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "transcript",
+        "label": "ILLUSTRATIVE · INVENTED EXCHANGE",
+        "title": "The prompt said to ask first. The agent didn't.",
+        "duration": 35,
+        "notes": "This conversation is invented, to show a failure the docs describe. The instructions say: ask which card, ask why, confirm, then order. The customer says they lost a card, and the agent orders a replacement on the spot. Nothing in the prompt was wrong. Instructions are guidance, and a model can call a tool early, skip a step or take the wrong branch. Rewording the prompt more firmly doesn't change what kind of thing it is.",
+        "mode": "wide",
+        "action": "ILLUSTRATIVE: invented to show a documented failure mode. Not a recording and not a framework run.",
+        "transcript": {
+          "messages": [
+            {
+              "role": "system",
+              "text": "Instructions: ask which card and why, confirm the order, then place it."
+            },
+            {
+              "role": "user",
+              "text": "I think I lost my credit card. Can you help?"
+            },
+            {
+              "role": "assistant",
+              "text": "Of course. I've ordered your replacement card.",
+              "tone": "bad",
+              "note": "Tool called early"
+            },
+            {
+              "role": "user",
+              "text": "Wait, which card? I have two.",
+              "tone": "note"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "failure",
+          "objectives": [
+            "enforce"
+          ],
+          "evidence": [
+            "instructions",
+            "illustration"
+          ],
+          "takeaway": "A written instruction can be skipped; nothing outside the model stopped the early order.",
+          "visual": {
+            "form": "conversation",
+            "encodes": "An invented exchange where the agent places an order before asking which card.",
+            "focus": "The early order, flagged as the tool called too early.",
+            "change": "Reveal the instruction, the request, the early order, then the customer's correction."
+          }
+        },
+        "id": "05-skipped-step",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/05-skipped-step.md",
+        "order": 5
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "compare",
+        "label": "THE DISTINCTION",
+        "title": "An instruction is advice. A guardrail is enforced.",
+        "duration": 45,
+        "notes": "Here's the distinction the whole video rests on.",
+        "mode": "wide",
+        "compare": {
+          "arrow": "move one decision",
+          "columns": [
+            {
+              "kicker": "IN THE PROMPT",
+              "title": "An instruction",
+              "body": "The model reads and interprets it\nIt can skip it, reorder it or be talked out of it",
+              "tone": "paper",
+              "verdict": "Guidance"
+            },
+            {
+              "kicker": "IN THE RUNTIME",
+              "title": "An enforced rule",
+              "body": "Checked by code around the model\nHolds whatever the model decides",
+              "tone": "accent",
+              "verdict": "Guarantee"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "Instructions live in the prompt",
+            "text": "The model interprets them, so they can be skipped.",
+            "say": "An instruction lives in the prompt. The model reads it and interprets it, and on a given turn it can skip it, reorder it, or be argued out of it by a clever message."
+          },
+          {
+            "title": "Guardrails live in the runtime",
+            "text": "Code around the model checks them, before and after the model acts.",
+            "say": "A guardrail lives in the runtime, the code that runs around the model. It's checked before and after the model gets a say, so it doesn't depend on the model choosing to follow it."
+          },
+          {
+            "title": "Reliability is moving a few decisions",
+            "text": "Move only the decisions that matter from left to right.",
+            "say": "Making an agent reliable means moving the few decisions that really matter from the left column to the right, and leaving everything else where it is."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "failure",
+          "objectives": [
+            "enforce"
+          ],
+          "evidence": [
+            "guarantees",
+            "instructions"
+          ],
+          "takeaway": "An instruction is guidance the model interprets; a guardrail is a rule the runtime enforces.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Where the rule lives (prompt or runtime) and whether it depends on the model's choice.",
+            "focus": "The runtime column and its Guarantee verdict.",
+            "change": "Reveal the prompt column, then the runtime column, then the two verdicts."
+          }
+        },
+        "id": "06-advice-vs-rule",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/06-advice-vs-rule.md",
+        "order": 6
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "simulation",
+        "label": "CONTROL 1 · GATE A TOOL",
+        "title": "The model can't call a tool it can't see",
+        "duration": 55,
+        "notes": "Control number one, and the one you'll use most: gate the tool. Watch the station on the right.",
+        "mode": "wide",
+        "simulation": {
+          "type": "flow",
+          "source": "Illustrative states of a general pattern; not a recorded run",
+          "stations": [
+            {
+              "id": "model",
+              "label": "Model",
+              "kind": "model"
+            },
+            {
+              "id": "gate",
+              "label": "Gate",
+              "kind": "gate"
+            },
+            {
+              "id": "tool",
+              "label": "Order card",
+              "kind": "tool"
+            }
+          ],
+          "steps": [
+            {
+              "title": "No card chosen yet",
+              "caption": "The ordering tool is not in the model's tool list at all.",
+              "say": "The ordering tool is gated on one value: the card the customer chose. Until that value exists, the tool isn't hidden behind a warning. It's missing from the list of tools the model is shown.",
+              "states": {
+                "model": "running",
+                "gate": "blocked",
+                "tool": "waiting"
+              },
+              "receipt": "Order tool: not offered to the model"
+            },
+            {
+              "title": "The customer picks a card",
+              "caption": "The chosen card is recorded as a session value.",
+              "say": "The customer picks a card and the value is recorded. The gate checks its condition against that recorded value. It doesn't ask the model whether it's time.",
+              "states": {
+                "model": "done",
+                "gate": "running",
+                "tool": "waiting"
+              },
+              "transfer": {
+                "from": "model",
+                "to": "gate",
+                "label": "card chosen"
+              },
+              "receipt": "Condition: a card is chosen. Now true."
+            },
+            {
+              "title": "Now the tool appears",
+              "caption": "The condition holds, so the tool is offered and may run.",
+              "say": "Condition true, the tool appears, and the model can call it. The model still decides when. It just can't do it before the card exists.",
+              "states": {
+                "model": "done",
+                "gate": "done",
+                "tool": "running"
+              },
+              "transfer": {
+                "from": "gate",
+                "to": "tool",
+                "label": "call allowed"
+              },
+              "receipt": "Order tool: offered"
+            },
+            {
+              "title": "Can't tell? Stay hidden",
+              "caption": "If the condition can't be evaluated, the gate stays closed.",
+              "say": "One property to insist on: the gate should fail closed. If the condition can't be evaluated, the tool stays hidden. Withholding is the safe direction.",
+              "states": {
+                "model": "running",
+                "gate": "blocked",
+                "tool": "waiting"
+              },
+              "receipt": "Unknown counts as no."
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "levers",
+          "objectives": [
+            "enforce",
+            "diagnose"
+          ],
+          "evidence": [
+            "guarantees",
+            "gating",
+            "table"
+          ],
+          "takeaway": "Gate a tool on a stored value, and let the gate fail closed.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "A tool offered to the model only after a stored value satisfies the gate, and withheld when unknown.",
+            "focus": "The tool station switching from waiting to running.",
+            "change": "Gate blocked, value recorded, tool offered, then blocked again when the condition cannot be evaluated."
+          }
+        },
+        "id": "07-gate-the-tool",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/07-gate-the-tool.md",
+        "order": 7
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "diagram",
+        "label": "CONTROL 2 · CONFIRM FIRST",
+        "title": "Confirm before anything you can't undo",
+        "duration": 45,
+        "notes": "Control number two is for actions you can't take back: ordering the card, moving money, canceling an account.",
+        "mode": "wide",
+        "action": "A general pattern. The approval is a state the runtime tracks.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "model calls the tool",
+              "x": 250,
+              "y": 230,
+              "w": 380,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n1",
+              "label": "runtime holds the call",
+              "x": 950,
+              "y": 230,
+              "w": 380,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n2",
+              "label": "customer is asked",
+              "x": 1650,
+              "y": 230,
+              "w": 380,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n3",
+              "label": "canceled",
+              "x": 950,
+              "y": 690,
+              "w": 380,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n4",
+              "label": "tool runs",
+              "x": 1650,
+              "y": 690,
+              "w": 380,
+              "h": 140,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "call"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "ask"
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "label": "no"
+            },
+            {
+              "from": "n2",
+              "to": "n4",
+              "label": "yes"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "n0",
+                "n1",
+                "n2"
+              ],
+              "edges": [
+                0,
+                1
+              ],
+              "title": "Hold, then ask",
+              "caption": "The model may call the tool, but the runtime holds the call and asks.",
+              "say": "The model is still allowed to decide it's time to place the order. But the runtime doesn't run the tool yet. It holds the call and asks the customer to approve it."
+            },
+            {
+              "focus": [
+                "n2",
+                "n3",
+                "n4"
+              ],
+              "edges": [
+                2,
+                3
+              ],
+              "title": "Yes runs, no cancels",
+              "caption": "The tool runs only on a yes. A no cancels the call.",
+              "say": "On a yes, the tool runs. On a no, the call is canceled. The approval is a state the runtime tracks, not a sentence the model has to remember to say."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "levers",
+          "objectives": [
+            "confirm"
+          ],
+          "evidence": [
+            "gating",
+            "table"
+          ],
+          "takeaway": "For an irreversible action, the runtime holds the call until the customer says yes.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "A held tool call that runs on yes and is canceled on no.",
+            "focus": "The runtime holding the call between the model and the tool.",
+            "change": "Show the hold and the question, then the two outcomes."
+          }
+        },
+        "id": "08-confirm-first",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/08-confirm-first.md",
+        "order": 8
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "simulation",
+        "label": "CONTROL 3 · SCOPE A BRANCH",
+        "title": "Show the model only the branch that applies",
+        "duration": 45,
+        "notes": "Control number three. Each block in the bar is a paragraph of instructions. The sizes are made up for the picture; watch which blocks are in and which are out.",
+        "mode": "wide",
+        "simulation": {
+          "type": "context",
+          "source": "Illustrative sizes of a general pattern; not a recorded run",
+          "capacity": 1000,
+          "blocks": [
+            {
+              "id": "shared",
+              "label": "Shared steps",
+              "tokens": 300,
+              "kind": "skill"
+            },
+            {
+              "id": "stolen",
+              "label": "If stolen: lock card",
+              "tokens": 150,
+              "kind": "skill"
+            },
+            {
+              "id": "lost",
+              "label": "If lost: check charges",
+              "tokens": 150,
+              "kind": "skill"
+            },
+            {
+              "id": "damaged",
+              "label": "If damaged: whose card",
+              "tokens": 150,
+              "kind": "skill"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Reason not known yet",
+              "caption": "Every branch is in the prompt while the reason is unknown.",
+              "say": "A card can be lost, stolen or damaged, and each one needs different handling. With plain instructions, the model sees all three branches at once, and it can blend them, like mixing the stolen steps into a lost card.",
+              "included": [
+                "shared",
+                "stolen",
+                "lost",
+                "damaged"
+              ],
+              "focus": "shared"
+            },
+            {
+              "title": "\"It was stolen.\"",
+              "caption": "The reason is recorded as a session value.",
+              "say": "The customer says it was stolen, and that answer is recorded as a value.",
+              "included": [
+                "shared",
+                "stolen",
+                "lost",
+                "damaged"
+              ],
+              "focus": "stolen"
+            },
+            {
+              "title": "Next prompt build",
+              "caption": "Only the stolen branch and the shared steps remain.",
+              "say": "On the next prompt build, the other two branches are gone from the prompt. The model can't follow a path it isn't shown.",
+              "included": [
+                "shared",
+                "stolen"
+              ],
+              "focus": "stolen"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "levers",
+          "objectives": [
+            "diagnose"
+          ],
+          "evidence": [
+            "scoped",
+            "illustration"
+          ],
+          "takeaway": "Once the case is known, remove the other branches from the prompt instead of asking the model to ignore them.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Which instruction branches are in the prompt before and after the replacement reason is recorded.",
+            "focus": "The lost and damaged branches leaving the prompt.",
+            "change": "All branches in, reason recorded, two branches removed."
+          }
+        },
+        "id": "09-scope-the-branch",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/09-scope-the-branch.md",
+        "order": 9
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "compare",
+        "label": "CONTROL 4 · EXACT WORDING",
+        "title": "Fix the wording only when the words are the requirement",
+        "duration": 35,
+        "notes": "Control number four is exact wording.",
+        "mode": "wide",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "MOST MESSAGES",
+              "title": "Let the model phrase it",
+              "body": "Questions, explanations, follow-ups\nAdapts to what the customer just said",
+              "tone": "paper"
+            },
+            {
+              "kicker": "REQUIRED WORDING",
+              "title": "Declare it once, deliver it as written",
+              "body": "Recording notice, fraud warning, legal disclaimer\nNo model rewrites it on the way out",
+              "tone": "accent"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "Most messages",
+            "text": "Let the model choose the words.",
+            "say": "Most of what an agent says should be phrased by the model, so it fits what the customer just said."
+          },
+          {
+            "title": "Required wording",
+            "text": "Declare it once; the framework delivers it exactly.",
+            "say": "But some sentences are requirements: a recording notice, a fraud warning, a legal disclaimer. Declare those once and have the framework deliver them word for word. Declare every message that way, though, and you've rebuilt the phone tree."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "levers",
+          "objectives": [
+            "restraint",
+            "diagnose"
+          ],
+          "evidence": [
+            "responses"
+          ],
+          "takeaway": "Fix the wording only where the exact words are a business requirement.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Model-phrased messages versus declared text delivered exactly as written.",
+            "focus": "The required-wording column.",
+            "change": "Reveal the default, then the exception."
+          }
+        },
+        "id": "10-exact-words",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/10-exact-words.md",
+        "order": 10
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "diagram",
+        "label": "CONTROL 5 · FIXED ORDER",
+        "title": "Fix the order only when the order is the rule",
+        "duration": 40,
+        "notes": "Control number five is the strongest one: a fixed sequence.",
+        "mode": "wide",
+        "action": "A short fixed sequence inside plain instructions.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "instructions: ask why",
+              "x": 250,
+              "y": 230,
+              "w": 380,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n1",
+              "label": "check eligibility",
+              "x": 950,
+              "y": 230,
+              "w": 380,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n2",
+              "label": "pick the card",
+              "x": 1650,
+              "y": 230,
+              "w": 380,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n3",
+              "label": "instructions: shipping, confirm",
+              "x": 1650,
+              "y": 690,
+              "w": 380,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "enter fixed steps"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "always in this order"
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "label": "back to instructions"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "n1",
+                "n2"
+              ],
+              "edges": [
+                1
+              ],
+              "title": "Order is the requirement",
+              "caption": "Eligibility is checked before a card is chosen, every time.",
+              "say": "Say your policy is that eligibility is checked before the customer picks a card, every time. Put those two steps in a fixed order, and the runtime won't skip them or swap them."
+            },
+            {
+              "focus": [
+                "n0",
+                "n1",
+                "n2",
+                "n3"
+              ],
+              "edges": [
+                0,
+                1,
+                2
+              ],
+              "title": "Keep it short",
+              "caption": "Every fixed step is one the agent can't reorder. Fix a few, not the whole job.",
+              "say": "The cost is real. Every step you fix is one the agent can no longer reorder, so a customer who answers step four while you're on step one is now working against the grain. Fix the few steps where order is the requirement, and leave instructions around them."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "levers",
+          "objectives": [
+            "restraint"
+          ],
+          "evidence": [
+            "ordered"
+          ],
+          "takeaway": "A fixed sequence belongs only where the order itself is the requirement.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Two fixed steps embedded between plain-instruction sections.",
+            "focus": "The fixed pair of steps, then the instructions around them.",
+            "change": "Show the fixed pair, then the whole path with instructions before and after."
+          }
+        },
+        "id": "11-fix-the-order",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/11-fix-the-order.md",
+        "order": 11
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "section",
+        "label": "RASA MANTLE",
+        "title": "How does a real framework enforce this?",
+        "action": "From the Mantle docs, read September 26, 2026. Code is copied verbatim; a recorded run follows.",
+        "duration": 6,
+        "notes": "How does a real framework enforce this? Here's Rasa's Mantle, straight from its documentation.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary named after the question viewers search for."
+        },
+        "id": "12-real-framework",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/12-real-framework.md",
+        "order": 12
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "code",
+        "label": "RASA MANTLE · TOOL CONSTRAINTS",
+        "title": "Gate a tool with requires:",
+        "duration": 45,
+        "notes": "This is the Card Replace skill from the Mantle docs, the page on tool constraints. I've trimmed the file down to its tool_constraints lines, and those lines are exactly as the docs print them.",
+        "mode": "wide",
+        "lang": "yaml",
+        "file": "skills/card_replace/skill.md · frontmatter excerpt · from mantle.rasa.com/build-guide/tool-constraints",
+        "steps": [
+          {
+            "lines": "2-3",
+            "title": "No card chosen, no lock_card",
+            "text": "lock_card is removed from the model's tool schema until selected_card_id is set.",
+            "say": "lock_card requires selected_card_id. Until that value is in memory, Mantle removes lock_card from the model's tool schema. The docs show the tool list before and after a card is selected, and lock_card only appears after."
+          },
+          {
+            "lines": "4-5",
+            "title": "Gate on the customer's decision",
+            "text": "Ordering waits until order_confirmed is True.",
+            "say": "process_card_replacement waits for order_confirmed to be True. These gates are checked whoever triggers the tool, and they fail closed. To see one work, the docs point to the Inspector's tools panel, which shows every declared tool with its current gate result."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "enforce"
+          ],
+          "evidence": [
+            "gating",
+            "table"
+          ],
+          "takeaway": "In Mantle, requires on a tool constraint keeps the tool out of the model's schema until the value is set.",
+          "visual": {
+            "form": "code",
+            "encodes": "Two tool constraints, each gating a tool on a session memory condition.",
+            "focus": "The requires lines.",
+            "change": "Highlight the lock_card gate, then the process_card_replacement gate."
+          }
+        },
+        "id": "13-mantle-requires",
+        "body": "tool_constraints:\n  - lock_card:\n      requires: \"session.card_replace.selected_card_id\"\n  - process_card_replacement:\n      requires: \"session.card_replace.order_confirmed == True\"\n",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/13-mantle-requires.md",
+        "order": 13
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "code",
+        "label": "RASA MANTLE · CONFIRMATION",
+        "title": "Hold an irreversible call with requires_confirmation:",
+        "duration": 40,
+        "notes": "Same page, the next snippet, verbatim.",
+        "mode": "wide",
+        "lang": "yaml",
+        "file": "skill.md frontmatter · from mantle.rasa.com/build-guide/tool-constraints",
+        "steps": [
+          {
+            "lines": "4-5",
+            "title": "The engine asks",
+            "text": "The runtime holds the call, asks the customer, and runs the tool only on yes.",
+            "say": "requires_confirmation, enabled true. Mantle holds the call, asks the customer, and runs the tool only on a yes. If the customer switches topics instead of answering, the confirmation stays pending and is asked again when the conversation comes back."
+          },
+          {
+            "lines": "6-7",
+            "title": "Your words for the ask and the no",
+            "text": "Optional. Leave them out and the model phrases both.",
+            "say": "These two lines name the exact question and the line for a no, from responses.yml. They're optional. Leave them out and the model phrases both."
+          },
+          {
+            "lines": "8-9",
+            "title": "After the tool runs",
+            "text": "on_success and on_failure name what's said once the tool returns.",
+            "say": "And these name what the customer hears after the tool succeeds or fails."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "confirm"
+          ],
+          "evidence": [
+            "gating"
+          ],
+          "takeaway": "requires_confirmation makes the engine hold the call and ask before an irreversible tool runs.",
+          "visual": {
+            "form": "code",
+            "encodes": "A gated tool with engine confirmation and named responses for the ask, the denial and the outcome.",
+            "focus": "The requires_confirmation block.",
+            "change": "Highlight the switch, then the named responses, then the outcome responses."
+          }
+        },
+        "id": "14-mantle-confirmation",
+        "body": "tool_constraints:\n  - process_card_replacement:\n      requires: \"session.card_replace.shipping_type\"\n      requires_confirmation:\n        enabled: true\n        utter_for_confirmation: utter_ask_replacement_confirmation\n        utter_on_user_denial: utter_replacement_cancelled\n      on_success: utter_replacement_disclaimer\n      on_failure: utter_replacement_failed\n",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/14-mantle-confirmation.md",
+        "order": 14
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "question",
+        "label": "PREDICT",
+        "title": "Your prose also says \"confirm the order first,\" and requires_confirmation is on. What does the customer get?",
+        "duration": 40,
+        "notes": "Quick prediction. Pause here if you want to think it through. Your skill's instructions say: confirm the order with the customer before placing it. And you've also turned on requires_confirmation. What does the customer get? ... They're asked twice. Once in chat, because the prose told the model to ask, and again at the engine's pause. The docs say pick one: either the engine asks and the prose just calls the tool, or the prose asks and the tool requires a confirmation value, with no requires_confirmation.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "confirm"
+          ],
+          "evidence": [
+            "gating"
+          ],
+          "takeaway": "Use one confirmation mechanism per tool, or the customer confirms twice.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "A prediction about combining a prose confirmation with engine confirmation.",
+            "focus": "The question, held on screen while the viewer predicts.",
+            "change": "Pose the scenario, pause, then give the answer and the fix aloud."
+          },
+          "textReason": "A prediction needs thinking time before the answer, so the question stays on screen and the answer is spoken only after the pause.",
+          "interaction": {
+            "prompt": "The skill prose asks the model to confirm before ordering, and requires_confirmation is enabled on the same tool. What happens?",
+            "expectedAnswer": "The customer confirms twice, once in chat and once at the engine's pause.",
+            "explanation": "The Mantle tool-constraints page warns about exactly this and says to pick one mechanism: engine confirmation with prose that calls the tool, or in-flow confirmation through a requires condition on a confirmation value."
+          }
+        },
+        "id": "15-predict-double-ask",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/15-predict-double-ask.md",
+        "order": 15
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "code",
+        "label": "RASA MANTLE · SCOPED INSTRUCTIONS",
+        "title": "Scope a branch with if: markers",
+        "duration": 40,
+        "notes": "From the scoped instructions page: two of the branches in the same skill's instructions. I've left out the rest of the file; the words are verbatim, re-wrapped to fit the screen.",
+        "mode": "wide",
+        "lang": "markdown",
+        "file": "skills/card_replace/skill.md · body excerpt · from mantle.rasa.com/build-guide/scoped-instructions",
+        "steps": [
+          {
+            "lines": "1-3",
+            "title": "One marker, one paragraph",
+            "text": "An if marker scopes only the paragraph right beneath it.",
+            "say": "The if marker goes on the first line of a paragraph and scopes only that paragraph. Unmarked paragraphs are always visible."
+          },
+          {
+            "lines": "5-7",
+            "title": "Set to stolen, and only this stays",
+            "text": "Once the reason is set, non-matching paragraphs are stripped from the prompt.",
+            "say": "replacement_reason is a categorical value declared in memory.yml, and the model is allowed to set it. Once it's stolen, the damaged paragraph is stripped on the next prompt build. And rasa train checks these conditions before packaging, so a mistyped key shows up at build time instead of in a customer's call."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "diagnose"
+          ],
+          "evidence": [
+            "scoped"
+          ],
+          "takeaway": "In Mantle, an if marker keeps a paragraph in the prompt only while its condition holds.",
+          "visual": {
+            "form": "code",
+            "encodes": "Two if-scoped instruction paragraphs keyed on the replacement reason.",
+            "focus": "The if marker lines.",
+            "change": "Highlight the damaged branch, then the stolen branch that remains after the value is set."
+          }
+        },
+        "id": "16-mantle-if-markers",
+        "body": "if: session.card_replace.replacement_reason == 'damaged'\nAsk who needs a replacement: just the customer's card, an\nauthorized user's card, or both.\n\nif: session.card_replace.replacement_reason == 'stolen'\nTell the customer the card will be locked for their protection.\nConfirm, then lock the card.\n",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/16-mantle-if-markers.md",
+        "order": 16
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "code",
+        "label": "RASA MANTLE · RESPONSES",
+        "title": "Deliver required wording from responses.yml",
+        "duration": 35,
+        "notes": "Last one, from the responses page. I've left out the third response in that file; the rest is verbatim.",
+        "mode": "wide",
+        "lang": "yaml",
+        "file": "skills/card_replace/responses.yml · excerpt · from mantle.rasa.com/concepts/responses",
+        "steps": [
+          {
+            "lines": "2-5",
+            "title": "Delivered exactly as written",
+            "text": "The framework sends this text as declared; the model doesn't rewrite it.",
+            "say": "A recording notice, declared once, and the framework delivers it word for word. In skill.md, an utter trigger fires it when the skill activates, or the first time a memory value becomes true."
+          },
+          {
+            "lines": "7-10",
+            "title": "Wording chosen by a condition",
+            "text": "The first variant whose condition holds is sent; otherwise the one without a condition.",
+            "say": "Variants: the engine picks the first one whose condition is true, or the one with no condition. By default, no model rewrites the text. A response can opt in to rewording, and the docs say not to do that for anything compliance-sensitive."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "restraint"
+          ],
+          "evidence": [
+            "responses"
+          ],
+          "takeaway": "Declared responses carry the exact words; the model phrases everything else.",
+          "visual": {
+            "form": "code",
+            "encodes": "A declared recording notice and a response with a conditional variant.",
+            "focus": "The response text lines.",
+            "change": "Highlight the fixed notice, then the conditional variant."
+          }
+        },
+        "id": "17-mantle-responses",
+        "body": "responses:\n  utter_recording_notice:\n    - text: >-\n        This interaction may be recorded for quality assurance\n        and training purposes.\n\n  utter_card_replacement_fee:\n    - text: Standard replacement is free.\n    - text: A fee applies for lost-card replacement.\n      condition: 'session.card_replace.replacement_reason == \"lost\"'\n",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/17-mantle-responses.md",
+        "order": 17
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "order": 17.5,
+        "kind": "replay",
+        "cast": "/episodes/rasa/concepts-04-reliable-agents/terminal-gate.cast",
+        "speed": 1,
+        "mode": "wide",
+        "label": "REAL MANTLE RUN",
+        "title": "A real run: 'no questions,' and it still asks",
+        "action": "Real terminal session, recorded September 29, 2026: rasa shell on Rasa's Mantle starter agent, replayed, not live.",
+        "duration": 50,
+        "notes": "A real run, replayed. I tell the agent: just show me my transactions right now, no questions. It still asks which account. Then savings, and the transactions come back. Was that the model being polite, or something stronger? The Inspector answers that.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "enforce"
+          ],
+          "evidence": [
+            "run"
+          ],
+          "takeaway": "A real run: the gated tool waits for its value",
+          "visual": {
+            "form": "replay",
+            "encodes": "A real terminal session: rasa shell, the customer's messages and the agent's replies.",
+            "focus": "The agent's replies as they appeared in the terminal.",
+            "change": "Replay the real terminal session as it happened."
+          }
+        },
+        "id": "17-5-real-run",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/17-5-real-run.md"
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "order": 17.6,
+        "kind": "image",
+        "src": "/episodes/rasa/concepts-04-reliable-agents/inspector-gate-1.png",
+        "mode": "full",
+        "window": {
+          "kind": "browser",
+          "url": "localhost:5099/webhooks/inspector/inspect.html"
+        },
+        "label": "RASA INSPECTOR · REAL RUN",
+        "title": "Before the account is chosen: the tool is greyed out",
+        "action": "Rasa's Inspector, captured from a real run before the account was chosen: get_recent_transactions is not yet available.",
+        "duration": 35,
+        "zoom": [
+          null,
+          {
+            "cx": 0.4,
+            "cy": 0.45,
+            "depth": 3,
+            "caption": "Available tools: get_recent_transactions, greyed out while the gate is closed"
+          }
+        ],
+        "notes": "Here's the Inspector after the first turn, before the customer picked an account. Look at available tools: get_recent_transactions is greyed out. It has a requires: gate on selected_account_id, and that value doesn't exist yet. The model couldn't have called it, however insistent the customer was.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "enforce"
+          ],
+          "evidence": [
+            "inspector"
+          ],
+          "takeaway": "Before the account is chosen: the tool is greyed out",
+          "visual": {
+            "form": "image",
+            "encodes": "The Inspector available-tools list with the gated tool unavailable.",
+            "focus": "Available tools: get_recent_transactions, greyed out while the gate is closed",
+            "change": "Show the whole Inspector, then zoom to the panel that matters."
+          }
+        },
+        "id": "17-6-inspector",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/17-6-inspector.md"
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "order": 17.7,
+        "kind": "image",
+        "src": "/episodes/rasa/concepts-04-reliable-agents/inspector-gate-2.png",
+        "mode": "full",
+        "window": {
+          "kind": "browser",
+          "url": "localhost:5099/webhooks/inspector/inspect.html"
+        },
+        "label": "RASA INSPECTOR · REAL RUN",
+        "title": "After the account is set: the tool is available",
+        "action": "Rasa's Inspector, same real run, after the account was set: get_recent_transactions is available and runs.",
+        "duration": 30,
+        "zoom": [
+          null,
+          {
+            "cx": 0.4,
+            "cy": 0.45,
+            "depth": 3,
+            "caption": "The same list after the value is set: the tool is available"
+          }
+        ],
+        "notes": "And after savings: selected_account_id is set in memory, the gate opens, and the tool is available and runs. That order isn't the model being careful. It's the framework.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "enforce"
+          ],
+          "evidence": [
+            "inspector"
+          ],
+          "takeaway": "After the account is set: the tool is available",
+          "visual": {
+            "form": "image",
+            "encodes": "The Inspector available-tools list after the gate opens.",
+            "focus": "The same list after the value is set: the tool is available",
+            "change": "Show the whole Inspector, then zoom to the panel that matters."
+          }
+        },
+        "id": "17-7-inspector",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/17-7-inspector.md"
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "compare",
+        "label": "PRACTICE · INVENTED FAILURES",
+        "title": "Your turn. Which control fixes each failure?",
+        "duration": 45,
+        "notes": "Your turn. Three invented failures from a card-replacement agent. For each one, pick the smallest control that prevents it. Pause if you like; the answers come after the third.",
+        "mode": "wide",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "FAILURE 1",
+              "title": "Orders the card before one is chosen",
+              "tone": "paper",
+              "verdict": "Gate the tool"
+            },
+            {
+              "kicker": "FAILURE 2",
+              "title": "Paraphrases the recording notice",
+              "tone": "paper",
+              "verdict": "Declare the response"
+            },
+            {
+              "kicker": "FAILURE 3",
+              "title": "Mixes the stolen and lost steps",
+              "tone": "paper",
+              "verdict": "Scope the branches"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "Failure 1",
+            "text": "The agent places the order before the customer picks a card.",
+            "say": "One. The agent places the order before the customer has picked a card."
+          },
+          {
+            "title": "Failure 2",
+            "text": "The required notice comes out in the model's own words.",
+            "say": "Two. The recording notice comes out in the model's own words."
+          },
+          {
+            "title": "Failure 3",
+            "text": "A stolen card gets the lost-card steps.",
+            "say": "Three. A stolen card gets steps from the lost-card path."
+          },
+          {
+            "title": "The answers",
+            "text": "Gate the tool, declare the response, scope the branches.",
+            "say": "One: gate the ordering tool on the chosen card. Two: declare the notice as a response. Three: scope the branches on the reason. None of them needed a fixed sequence."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "practice",
+          "objectives": [
+            "diagnose"
+          ],
+          "evidence": [
+            "illustration",
+            "guarantees"
+          ],
+          "takeaway": "Name the failure first, then pick the smallest control that prevents it.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Three invented failures matched to three controls, answers withheld until all are shown.",
+            "focus": "Each failure in turn, then the verdicts.",
+            "change": "Reveal the failures one at a time, then reveal all three answers together."
+          },
+          "interaction": {
+            "prompt": "Which control prevents each of the three failures?",
+            "expectedAnswer": "Gate the tool; declare the response; scope the branches.",
+            "explanation": "Each failure is a single decision the model got wrong, so moving that one decision to the framework is enough; none of them requires fixing the order of the whole conversation."
+          }
+        },
+        "id": "18-practice",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/18-practice.md",
+        "order": 18
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "cheat",
+        "label": "RECAP · TAKE-HOME",
+        "title": "The control ladder",
+        "action": "Smallest control first. Then check that it holds.",
+        "duration": 40,
+        "notes": "Here's the whole video on one card. Screenshot it. Start at the top: plain instructions. When a failure is expensive, go down only as far as you need. A tool called too early, gate it. Something you can't undo, confirm it, in one place. Branches blending, scope them. Required wording, declare it. And only when the order itself is the rule, fix a short sequence. Then check it: a gated tool should be missing from the model's tool list until its value is set.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "recap",
+          "objectives": [
+            "diagnose",
+            "restraint"
+          ],
+          "evidence": [
+            "guarantees",
+            "table",
+            "ordered"
+          ],
+          "takeaway": "Match each expensive failure to the smallest control, and verify it holds.",
+          "visual": {
+            "form": "text",
+            "encodes": "Each failure type mapped to the smallest control that prevents it.",
+            "focus": "The ladder from plain instructions to a fixed order.",
+            "change": "Show the full ladder as a reference after the worked examples."
+          },
+          "textReason": "A compact take-home reference that summarizes the controls already demonstrated."
+        },
+        "id": "19-control-ladder",
+        "body": "Plain instructions | The default. The model decides.\nGate the tool | Too early? Hide it until the value exists.\nConfirm first | Can't undo it? The runtime asks, once.\nScope the branch | Cases blending? Show only one.\nDeclare the words | Required wording? Deliver as written.\nFix the order | Order is the rule? A few steps only.\n",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/19-control-ladder.md",
+        "order": 19
+      },
+      {
+        "episode": "rasa/concepts-04-reliable-agents",
+        "kind": "question",
+        "label": "NEXT IN AGENT CONCEPTS",
+        "title": "When should an agent say \"I don't know\"?",
+        "action": "End screen. Hold this card, with no new copy, for at least 20 seconds.",
+        "duration": 25,
+        "notes": "Everything today controlled what an agent is allowed to do. Next time, a different kind of reliability: when should an agent say I don't know? I'll see you there.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "recap",
+          "objectives": [
+            "restraint"
+          ],
+          "evidence": [
+            "intro"
+          ],
+          "takeaway": "The next video asks when an agent should decline instead of guessing.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The next video's question.",
+            "focus": "When should an agent say \"I don't know\"?",
+            "change": "Say the tease, then hold the calm frame for YouTube's end-screen elements."
+          },
+          "textReason": "The end-screen hook is one short question over the camera, leaving the frame uncluttered for 20 seconds of YouTube end-screen elements."
+        },
+        "id": "20-next-question",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-04-reliable-agents/20-next-question.md",
+        "order": 20
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/content/episodes/rasa/concepts-04-reliable-agents.yaml",
+        "hash": "27be22f6e5a1922ca4780d91dc16434a1f8c86c9ec100c0330e1918dc78e5873"
+      },
+      {
+        "path": "src/content/shows/rasa.yaml",
+        "hash": "363d85298fe2773a26379f5531a3a575a8cbcc3ece3f5348fff85d473b6649c5"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/01-hook.md",
+        "hash": "9bbb1a1896a4739368934786c37c3ed18437fe1e0be8bf5905d03494dba6cc98"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/02-what-is-progressive-control.md",
+        "hash": "50291b006b85472d607a745e6b369f0770601153b76800cd7e43c38f3f5c2711"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/03-control-dial.md",
+        "hash": "dde47185717c11c8bec8dee3835d25e682c29aa633f6d603d4d9b57fdcdee9d3"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/04-how-to-make-reliable.md",
+        "hash": "5e684eaeee19f13daeec05a10bb79dfe028a5bdca312e7729983eeaf4201d41f"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/05-skipped-step.md",
+        "hash": "a3fb1f79755a94c3a8508dd48b990f61fefd982fefb6c00d45694ea0bb1856a8"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/06-advice-vs-rule.md",
+        "hash": "2cdded8ea0e44e20ea529f14de407cd10d52dfdc0570f43ac136329739416eec"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/07-gate-the-tool.md",
+        "hash": "91a18c186430a7ea22cacc9fb0226c4cd6822cd0b7a5ef62e474057645a3c8f2"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/08-confirm-first.md",
+        "hash": "f4df394ee6ace3ab0f56278dc62e827fe59aadc0f60785189e556b8caa26757c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/09-scope-the-branch.md",
+        "hash": "9bc098d5a75ce5ad5756d5e47b46215511129b729ab337040793258e4a4cab40"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/10-exact-words.md",
+        "hash": "4e5e483467e9450d3c868a6e867cd128af14a260cc8257306f2d7ce4cd0b2ff0"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/11-fix-the-order.md",
+        "hash": "ba2c596c5ff83f8e2d170c0953b32dad12dcf2c5db189118cd302c901f702d94"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/12-real-framework.md",
+        "hash": "d9dfc3ef02a33b3d7e3f77dcbbd1fbb9f69e57c79cfb859337abd15837c7d15c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/13-mantle-requires.md",
+        "hash": "41b28717e08b5501548b345fdeb1d66449c5b841248b682918545e8ae9d89e30"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/14-mantle-confirmation.md",
+        "hash": "377976383a2c80004727e82ea0b0d95a175020726ea9c59994bed1d571fde560"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/15-predict-double-ask.md",
+        "hash": "baea2a1f90a80c5eef3e406e3ac33be9f2593554e104a68fdf5e8f8f22b5f6ba"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/16-mantle-if-markers.md",
+        "hash": "fdbd568b2882981a8ee61eb1df4317d1a27b0a3b30e8015696f21ba38103eb90"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/17-5-real-run.md",
+        "hash": "93bd827b7ff93b7a9f99c6969f87034bd75a6e0d150e5387913f9648a62e4766"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/17-6-inspector.md",
+        "hash": "4122e68482d45209f05b7656fef4f80819ce4531756dda820b67d93a65501af0"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/17-7-inspector.md",
+        "hash": "3af0ff90022543727f9d5c9f40ac753bccf5938f902104c2689986a95af1dd17"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/17-mantle-responses.md",
+        "hash": "101e3b77e4d9408825dfd43dc073374d16d14e6aa56d83b149f3711dc8b30b2c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/18-practice.md",
+        "hash": "29584a96c4179249902c65583ffbe0d75d50c1603f2f67e8973df83af53f80ca"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/19-control-ladder.md",
+        "hash": "4ed3156883a41a7e302aa6c4811dd86f9f533c206e04743d2067a8a9ed704256"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-04-reliable-agents/20-next-question.md",
+        "hash": "36d160008165a9cc85a91e4a0e6a3466b0ceb15ed0cc409a29ff8041c554ca52"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-04-reliable-agents/terminal-gate.cast",
+        "hash": "26dcdb82993160f15dd97ce80243d6626dc64ba960eddd1a2879e2a6cf162ac0"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-04-reliable-agents/inspector-gate-1.png",
+        "hash": "20284736299cc995352c12058c5a2f55801ffbcfbb3af446dff0b374727a5110"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-04-reliable-agents/inspector-gate-2.png",
+        "hash": "b95c5f8acf5b18396cbfd18f4a09b8e213fa2e42fbcf6f81b1057a3899d97fe6"
+      }
+    ],
+    "sourceProblems": []
+  },
+  "reviews": [],
+  "assessments": []
+}
