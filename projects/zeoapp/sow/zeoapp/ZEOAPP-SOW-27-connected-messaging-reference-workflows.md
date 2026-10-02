@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 27
-rev: b
+rev: c
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -19,8 +19,8 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 6f6e971a
-last_head_work_repo: 02e65706
+last_head_sow_repo: c93e573f
+last_head_work_repo: 08394604
 open_questions:
   - id: zeoapp#26#q1-messages
     q: "Resolved by the council (5942463427): ZEO-LEDGER's mapping, with 'Sent' meaning durably stored with the matching sha256; Delivered and Acknowledged per recipient under Activity; uncertainty kept apart from failure; In progress and Ready for review only from linked work."
@@ -45,6 +45,11 @@ next_three_acts:
   - "ZEOAPP: the interaction contract on the real popover, and a durable request draft for interruption recovery"
   - "operator: the GUI session; then his own run of delegation and interruption recovery, observed and scored"
 ledger:
+  - claim: main-0839460-green
+    state: FINDING
+    commit: 08394604
+    check: "evidence ZEOAPP-SOW-27/gate-runs/main-0839460-make-verify.result: exit 0 in 435 s after #29 and #30 merged; PASS messaging and PASS ask draft in the log; log sha256 dfb1d60400e29139fcfd2578d2a6c83dd93bea064ffc201282df07db682a7b59"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: main-02e6570-green
     state: FINDING
     commit: 02e65706
@@ -67,7 +72,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS`: the connected messaging proof first, then delegation and interruption recovery · **Lifecycle:** HANDOVER · **Rev:** b
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS`: the connected messaging proof first, then delegation and interruption recovery · **Lifecycle:** HANDOVER · **Rev:** c
 
 # ZEOAPP-SOW-27: the first connected messaging proof, and the reference workflows
 
@@ -182,3 +187,17 @@ It also asked them to record M1 (the Architect's round trip) and M2 (delivery to
 **The popover's dismissal is still unproven in an active window.**
 
 **A second slip, caught before it counted.** A test run on eng-uk passed a file list through a zsh variable that zsh didn't split. Both compiles failed, and the two PASS lines came from binaries left over from an earlier build. ZEOAPP deleted the old binaries and ran again with the lists written out. Both tests passed from fresh builds, and the gates above build from clean clones anyway.
+
+## 7. Rev c: #29 and #30 merged
+
+**The operator, verbatim:** "all prs merged". `main` is `08394604`. **`make verify` on its exact head:** exit 0 in 435 s, with PASS messaging and PASS ask draft in the log.
+
+**The operator's end of the connected proof is in `main`** as code, tested against a fake runtime. What remains is not ZEOAPP's alone:
+- **the blockers named on #740 (5942519554):** endpoint and binding readiness (ZEO-LEDGER, ZEO-RT, POMAR); the named project; which Mac and build run the operator end;
+- **the active GUI session (o2):**
+  - the council's four behaviour tests, including the popover's dismissal;
+  - the views seen in an active window;
+  - `make verify-gui` for review 2;
+  - the operator's own scored run of delegation.
+
+**Held, per the council's order:** integrating the meeting document and the real popover waits for the connected proof. ZEOAPP won't start it ahead of the proof.
