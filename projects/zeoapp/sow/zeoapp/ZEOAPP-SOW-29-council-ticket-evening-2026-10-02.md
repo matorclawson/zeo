@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 29
-rev: c
+rev: d
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -19,7 +19,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 53b65b17
+last_head_sow_repo: bafd7a19
 last_head_work_repo: da9a2668
 open_questions:
   - id: zeoapp#29#z1-work-views-ahead
@@ -39,6 +39,16 @@ next_three_acts:
   - "ZEOAPP: the integration branch (c2), off the proof's session and build"
   - "operator: the caffeinate yes, then an agreed GUI session"
 ledger:
+  - claim: integration-ea55f97-green
+    state: FINDING
+    commit: ea55f975
+    check: "evidence ZEOAPP-SOW-29/gate-runs/integration-ea55f97-make-verify.result: exit 0 in 445 s; log sha256 3752e4818895b8c63d76c3e5c03ec7e5cfd43253ac294e8696b554ebcf4a5bb1; the window tests SKIPPED to verify-gui"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: integration-d9e4322-failed
+    state: FINDING
+    commit: d9e4322a
+    check: "evidence ZEOAPP-SOW-29/gate-runs/integration-d9e4322-make-verify.result: exit 2; OperatorRichEditor.swift named OperatorIntakeItem, which four test targets build without"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: main-da9a266-green
     state: FINDING
     commit: da9a2668
@@ -51,7 +61,7 @@ ledger:
     gate: "the records repo's pre-push governance gate"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** c
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** d
 
 # ZEOAPP-SOW-29: the council ticket of 2026-10-02, evening
 
@@ -190,3 +200,30 @@ Each PR was gated on its exact head, natively on eng-uk-0006 as `zeobuild`, and 
 The integration fixes both. The operator's session then assesses discoverability, effort and confidence.
 
 **Now, in this turn:** the integration branch, beginning with (1) and (2).
+
+## Rev d: the integration branch, begun in this turn
+
+**Branch:** `zeoapp/integration-2026-10-02`, pushed, with **no PR**: it opens after the connected proof (c2). Head `ea55f975`, up to date with `main` `da9a2668`. **`make verify` on the exact head: exit 0 in 445 s.**
+
+**The baseline's two defects, fixed first** (z1):
+1. **A delegation carries its instruction.**
+   - Send to Project on writing asks "What should <project> do?", and sends the instruction with the passage quoted under it, as one message (`OperatorDelegation`).
+   - A passage can't be sent without an instruction.
+   - **A to-do needs none, so it still goes in two commands.** A to-do already says what to do, and the linked list keeps the one-selection, two-command path the council named.
+2. **Intake's draft and its project survive the app quitting.** They're saved beside the outbox as they change, and gone once sent.
+
+**Then the integration (c2):**
+- **The real popover at a selected passage.** Send to Project on a selection now opens `OperatorAsk` at the selection, in place of the sheet.
+  - Its draft is saved per writing and passage.
+  - If this Mac can't keep the request, the popover stays open with his text and says so. It never closes as if it had been sent.
+- **The writing marks each passage asked from it** (r15 §3.1). A bar spans the passage in the line padding, so no text moves, and the request's state shows in words after the passage where the line has room.
+  - The mark is found by the passage's text, so it survives reopening and goes when the passage is edited.
+  - A request that couldn't be sent retries from its bar.
+
+**Tests that open no window:** the instruction's bytes, the Intake draft across a relaunch, a refused keep in the popover, and the marks (newest request wins, an edited passage is unmarked, words, tone, retry).
+
+**Not yet exercised: the popover's placement in the real editor and the marks on screen.** They open windows, so they wait for an agreed GUI session and `make verify-gui`.
+
+**ZEOAPP's slip in this rev:** the first gate failed (`d9e4322a`, exit 2). The editor named an outbox type that four test targets build without, and ZEOAPP had typechecked only the whole app. **Fixed:** the editor now uses its own type. **What changes:** before every gate, ZEOAPP compiles each Makefile target that includes a changed file.
+
+**Not started, per z1:** the work-item views. They wait on ZEO-RT's normalised states, and ZEOAPP has pointed ZEO-RT at both tables (#740 5958370841).
