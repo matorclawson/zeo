@@ -99,19 +99,9 @@ gk show; gk pin gw.example "$FPA"
 ok "~/.ssh open to others: pin refuses" '[ $? = 1 ] && grep -q "want .* 700" "$SB/out"'
 chmod 700 "$SB/home/.ssh"
 
-
-# retire: local retirement, kept aside, never deleted (the council's note of 2026-10-02 17:55Z §3)
-gk retire; rc=$?
-RK=$(ls "$SB/home/.ssh/" | grep -E '^pomar-gateway_ed25519\.retired-[0-9TZ]+$' | head -1)
-ok "retire: exit 0, no key left at its path, both halves kept aside 0600" '[ $rc = 0 ] && [ ! -e "$K" ] && [ ! -e "$K.pub" ] && [ -n "$RK" ] && [ "$(mode "$SB/home/.ssh/$RK")" = 600 ] && [ -e "$SB/home/.ssh/$RK.pub" ]'
-ok "retire: prints the retired fingerprint and says it is local only" 'grep -qF "retired key fingerprint: $FPKEY" "$SB/out" && grep -q "LOCAL retirement only" "$SB/out"'
-ok "retire: the private half is never printed, and the host pin stays" '! grep -q PRIVATE-CANARY "$SB/out" && [ "$(cat "$KH")" = "gw.example ssh-ed25519 AAAAhostA" ]'
-gk retire; ok "retire with no key: refused" '[ $? = 1 ] && grep -q "nothing to retire" "$SB/out"'
-gk make; ok "make after a retire: a new key, the retired one untouched" '[ $? = 0 ] && [ "$(mode "$K")" = 600 ] && [ -e "$SB/home/.ssh/$RK" ]'
-
 ok "no temporary directory is left behind" '[ -z "$(ls -A "$SB/tmp")" ]'
 ok "no log holds the private half" '! grep -rq PRIVATE-CANARY "$SB/prep"'
-ok "every run past the usage check was logged (17)" '[ "$(cat "$SB"/prep/* | grep -c "^INFO  opGK .* on macOS")" = 17 ]'
+ok "every run past the usage check was logged (14)" '[ "$(cat "$SB"/prep/* | grep -c "^INFO  opGK .* on macOS")" = 14 ]'
 
 echo "TOTAL pass=$PASS fail=$FAIL"
 find "$SB" -type f -delete && find "$SB" -depth -type d -exec rmdir {} \;

@@ -29,7 +29,5 @@ try "the key made without umask 077" gk-sandbox-test.sh GK opGK.sh \
     "s/'umask 077 \&\& exec/'exec/"
 try "show prints the private half" gk-sandbox-test.sh GK opGK.sh \
     's/        \[ "\$(om "\$KEY")" = "\$U 600" \] \&\& say OK/        cat "$KEY"; [ "$(om "$KEY")" = "$U 600" ] \&\& say OK/'
-try "retire copies instead of moving" gk-sandbox-test.sh GK opGK.sh \
-    's|as_u /bin/mv -n "$f" "$to" \&\& \[ ! -e "$f" \]|as_u /bin/cp "$f" "$to" \&\& true|'
 [ $SURVIVED = 0 ] && echo "ALL CAUGHT" || echo "A MUTANT SURVIVED"
 exit $SURVIVED

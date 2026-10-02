@@ -1,5 +1,5 @@
 #!/bin/bash
-# opGK v2 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
+# opGK v1 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
 # the cross-host inbox (POMAR-SOW-04 §44; the council's ruling of 2026-10-01
 # 23:11Z §7). Key generation and binding are Rod's acts: the stream never
 # makes, copies, moves or reads a key.
@@ -11,14 +11,6 @@
 #                                     one ZEO-RT gives when it binds the key)
 #   sudo bash opGK.sh show            the public half, both fingerprints, the
 #                                     modes; changes nothing
-#   sudo bash opGK.sh retire          LOCAL retirement: moves both halves aside,
-#                                     kept, rodbot's, 0600; never deletes them
-#
-# retire is local retirement only (the council's note of 2026-10-02 17:55Z
-# §3). Effective revocation also needs ZEO-RT to remove or disable the key's
-# line on the gateway host and the Operator to revoke the live session; then
-# POMAR verifies, and records, that the retired key is refused (the procedure
-# is in gateway-contract.md §7). retire prints the fingerprint to give ZEO-RT.
 #
 # make refuses, changing nothing, if either key file exists: it never replaces
 # a key. The key is made by ssh-keygen running as rodbot under umask 077, so
@@ -48,9 +40,9 @@ bad() { say FAIL "$1"; FAILED=1; }
 finish() { say DONE "opGK $MODE finished (failed=$FAILED). Log: $LOG. Say 'GK $MODE done' in the chat, or 'stuck at GK $MODE'."; exit $FAILED; }
 
 case "$MODE" in
-    make|show|retire) [ $# = 1 ] || { say FAIL "usage: sudo bash opGK.sh $MODE"; exit 2; } ;;
+    make|show) [ $# = 1 ] || { say FAIL "usage: sudo bash opGK.sh $MODE"; exit 2; } ;;
     pin) [ $# = 3 ] || { say FAIL "usage: sudo bash opGK.sh pin HOST SHA256:FINGERPRINT"; exit 2; } ;;
-    *) say FAIL "usage: sudo bash opGK.sh make | pin HOST FPR | show | retire"; exit 2 ;;
+    *) say FAIL "usage: sudo bash opGK.sh make | pin HOST FPR | show"; exit 2 ;;
 esac
 [ "$(id -u)" = 0 ] || { say FAIL "run it with sudo (as shown in the runbook)"; exit 1; }
 [ "$(scutil --get LocalHostName)" = ENG-UK-0006 ] || { say FAIL "this runs on the MacBook (ENG-UK-0006)"; exit 1; }
@@ -130,22 +122,6 @@ pin)
     ;;
 show)
     show
-    ;;
-retire)
-    sshdir_ok || finish
-    [ -e "$KEY" ] || [ -e "$KEY.pub" ] || { bad "no key at $KEY: nothing to retire"; finish; }
-    [ -f "$KEY.pub" ] && WAS=$(fpr "$KEY.pub") || WAS="(no public half)"
-    R=$KEY.retired-$TS
-    # mv -n never overwrites; each move is checked by the result, not trusted.
-    for f in "$KEY" "$KEY.pub"; do
-        [ -e "$f" ] || continue
-        to=$R; [ "$f" = "$KEY.pub" ] && to=$R.pub
-        as_u /bin/mv -n "$f" "$to" && [ ! -e "$f" ] && [ -e "$to" ] || { bad "could not move $f aside to $to"; finish; }
-    done
-    [ ! -e "$KEY" ] && [ ! -e "$KEY.pub" ] && say OK "no key is at $KEY any more: the client cannot use it"
-    [ ! -e "$R" ] || [ "$(om "$R")" = "$U 600" ] && say OK "kept aside as $R ($U, 0600; not read, not printed)" || bad "$R is $(om "$R"), want '$U 600'"
-    say INFO "retired key fingerprint: $WAS"
-    say INFO "LOCAL retirement only. Effective revocation: ZEO-RT removes or disables this fingerprint's line on the gateway, and the Operator revokes the live session; then POMAR verifies the retired key is refused (gateway-contract.md §7)"
     ;;
 esac
 finish
