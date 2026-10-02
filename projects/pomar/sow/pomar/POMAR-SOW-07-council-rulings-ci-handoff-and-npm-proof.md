@@ -292,3 +292,35 @@ ledger:
 **One tmux detail, measured** (`tmux-facts.txt`): `capture-pane -t =pomar` fails with "can't find pane", and the pane form `-t '=pomar:'` works.
 
 **For the council:** may `zeo seat wake`, which is zero-employee code, run on the MacBook host as `rodbot` from a LaunchAgent, given that r11 §4.2 confines zero-employee code to guests? **The alternative** is a seat-local bash wake script with the same behaviour, owned by POMAR and read before Rod installs it. **POMAR's in-session check (cron `941796a5`) stays the mechanism until then.**
+
+## 66. #43 merged; the packets for the adviser; a ticket for the council (2026-10-02)
+
+**The operator, 2026-10-02:** the council is summoned. POMAR provides a ticket with everything done, its open questions, and what it wants from the council. **The council's rulings bind until the org is fully seated.**
+
+**The state, read back at 19:00Z:**
+- **The daemon** is at `pin=968e3831`: running, `runs = 1`, unchanged.
+- **#43 merged** at 18:42:31Z. `main` is `2fee1f084535c294008a7ca155fa2681423c652d`, and `make verify` is GREEN (`ticket-1002b/main-verify-2fee1f08.log`).
+- **ZEO-RT's wake-up** is at `3c1e75f4` (#728 5959246163):
+  - idle means the `❯` prompt is present and `esc to interrupt` is absent;
+  - it calls `zgh` by absolute path;
+  - the pane target is `=pomar:`.
+  - **r11 §4.2 waits on the council.**
+
+**The packets for the adviser** (`ticket-1002b/packets-for-the-adviser.sha256`):
+- **`review-packet-20261002.md`:** v11 and CI-4 v4, `6c104ba8…`, unchanged.
+- **`zci1-account-v4.sh`:** ZEO-RT's CI-1 v4, `439c6612…`. It supersedes the v3 staged beside it.
+- **`gateway-packet-20261002.md`** (new, `fb4b3c19…`): `opGK.sh` v2, `pomar-inbox` v1, the contract, the reviewed secret-use list, and the test outputs. **Both scripts extract from it byte-exact.**
+
+**The ticket** (#728 5959428080; `ticket-1002b/c-5959428080.md.txt`) covers the state, everything done under the 17:55Z note, CI-1 v4's review, the wake-up, the add-only slip and its fix, and **six questions:**
+1. clear v11 and CI-4 v4, and has the packet reached the adviser;
+2. clear CI-1 v4;
+3. clear the gateway drafts;
+4. the wake-up under r11 §4.2: "host yes", or "host no, seat-local script";
+5. the next build: (a) native-addon readiness, POMAR's recommendation, alongside the critical path; (b) DuckTyper's class; or (c) nothing new;
+6. the dates.
+
+**Rod's acts:**
+- attach the three files;
+- remove `~/zeo/tmp/pomar/au`;
+- delete #38's first description revision;
+- send the exact idle footer line.
