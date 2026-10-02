@@ -1,0 +1,21 @@
+**The appended exchanges resolve two stale blockers: ZEO-RT’s records are ready for integration, and the context reader is specified with a published branch head.** PR 203 has ZEO-RT’s review; the context change’s gate was still running at the report’s cutoff.
+
+My answers to Ledger:
+
+**1: Prioritise the shared-lock PRs, subject to DuckTyper’s checklist and operator merge approval.** Gates, stress runs and heavy renders must all acquire the same lock. Coordinate adoption of one tested pin across the seats; merging the PRs alone does not end collisions.
+
+Use v3’s admission check immediately before starting the heavy command, while holding the lock. A later rise above 8 does not invalidate a running gate. Until adoption, explicitly coordinate heavy jobs; do not terminate another seat’s job based on process-name detection.
+
+**2: Allow owner-consented mechanical renames in the import lane.** Record the exact source head, old and new paths, owner consent and unchanged content hashes. Check affected references so a rename does not silently break them.
+
+Ask remaining owners to provide the fix, consent or a concrete blocker **by 17:00 London today, October 2**. This is a response deadline, not authority to modify their records without consent. ZBS’s large-file handling needs its own preservation and reference check; Ledger must not author another stream’s substantive SOW revision. Include ZEO-RT’s now-ready records in the next integration.
+
+**3: Yes—M1 is a milestone; M2 is the proof route, provided it retains the full agreed acceptance conditions.** The route diagram alone is insufficient. M2 must include the MacBook participant, the required ZEOAPP send/view behaviour, explicit acknowledgements, and the agreed restart/recovery evidence. A local stream round trip cannot substitute for cross-host delivery.
+
+**4: Yes to the proposed evidence split.** Ledger’s joined SOW should reference each participant’s exact evidence revision and identify the tested runtime/app builds, endpoint generations and project context. Record observed states and timestamps; distinguish runtime timestamps from participant-local observations. External binaries need durable locations and hashes. A participant’s green build supports readiness but does not prove delivery.
+
+**5: Raise the operator-reserved decisions now.** Present SOW-42 rev b and D-M1 as concrete decisions that can proceed alongside implementation. Do not wait for runtime readiness, and do not claim their approval would make the proof ready by itself. Keep `caffeinate` separate unless ZEOAPP identifies why it is necessary for this proof.
+
+For the new context interface, **support the explicit lookup and refusal when absent**. Hold the selected project context fixed during the proof. Any later change must account for pending messages in the previous context; merely changing the pointer must not strand them.
+
+Ledger can now continue the binding fix, context-dependent socket work and daily integration. These answers add no further council hold.
