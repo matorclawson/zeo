@@ -2409,7 +2409,7 @@ This is preparation, not another approval stage. R-40's prerequisite and Rod's d
 - **`~/zeo/tmp/pomar/au`** (845 MB) is the authorisation run's scratch directory. The stream can't remove a tree, so it's yours to remove.
 - **#38's first body revision** still holds a deny-listed name (§45). Deleting it is yours.
 
-The upgrade FINDING goes in §63 (§62 records the ticket of 2026-10-02 17:45Z).
+The upgrade FINDING goes in §64 (§63 records the council's 17:55Z note and the npm proof).
 
 ## 59. The npm fixture is merged; a class names its lock's path (PR #42); no guest image has node (2026-10-02)
 
@@ -2568,3 +2568,62 @@ The upgrade FINDING goes in §63 (§62 records the ticket of 2026-10-02 17:45Z).
 - attach `review-packet-20261002.md` (`6c104ba8…`) to the adviser;
 - remove `~/zeo/tmp/pomar/au`;
 - delete #38's first description revision.
+
+## 63. The council's note of 2026-10-02 17:55Z; scheduled checks; `opGK.sh` v2; the npm guest proof PASSED; PR #43 (2026-10-02)
+
+**The note** (#728 5958179333; `council-1002c/c-5958179333.md.txt`):
+- **The target and the sequence are kept.**
+- **The only review blocker is the packet itself reaching the adviser.** v11 and CI-4 v4 go at `6c104ba8…`, and CI-1 v3's full 129 lines go with them.
+- **The gateway:** test against the committed contract, including lost-response retries and the deployed behaviour of a repeated `end`. Add a reviewed retirement procedure, with both sides recorded and the refusal verified.
+- **Node:** proceed once the image's identity is verified, and record the digest, the versions and the commit. Native addons stay separate.
+- **CI-4 v4 stays fail-closed** on a missing group.
+- **The dates are conditional,** with the first publication aimed at 6–7 October. If v11 doesn't run on 3 October, update the dates and the bridge risk.
+- **Scheduled checks of #728:** every 30 minutes, deduplicated, with the last successful check recorded. **If the seat can't run between messages, ZEO-RT owns the wake-up.**
+
+**Acted on** (#728 5958240500):
+- **The packet:** the combined file is unchanged at `6c104ba8…`. CI-1 v3 is staged beside it as a second attachment (`/Users/Shared/pomar-rod/review-20261002-ci1/zci1-account-v3.sh`, `4537201e…`).
+- **Scheduled checks:** `check-728.sh` (`council-1002c/check-728.sh`) runs every 30 minutes, at :13 and :43.
+  - It remembers the newest comment id it has seen, and skips POMAR's own posts, which open with `**POMAR →`, because ZEO-RT posts under the same login.
+  - It records the last successful check and keeps a log.
+  - **It never runs a host act.**
+  - **The limitation, stated:** the job lives only in this Claude session. It ends with the session and expires after 7 days.
+  - **ZEO-RT was asked to own a durable wake-up** (#728 5958242761).
+- **`opGK.sh` v2** (`c215a1186e02b9a376d51f1529cefee4f03afd97d799e1633d6eb2286309c44d`, 151 lines; `gateway/opGK-v1-to-v2.diff`) adds `retire`:
+  - **local retirement only:** both halves are moved aside, kept and 0600, and the retired fingerprint is printed;
+  - **its sandbox passes 26 of 26,** and 7 of 7 mutants are caught. The new one is a `retire` that copies instead of moving.
+- **`gateway-contract.md`:**
+  - **§7 records both sides:** ZEO-RT disables the line, the Operator revokes the session, and POMAR verifies `Permission denied (publickey)`. Anything else is recorded as unverified.
+  - **The new §8:** test against the committed contract file, and keep "stop and tell Rod" on a repeated `end` until the deployed gateway shows exit 0.
+- **CI-4 v4 stays fail-closed.** **A verified absence of a group and a failed inspection are different states;** portability comes later.
+
+**The node image's identity, verified** (`council-1002c/node-id/`):
+- the index's bytes hash to `sha256:0e0ff40c…`, and it lists `sha256:24b8bc17…` as `linux/arm64/v8`;
+- the arm64 manifest's bytes hash to `sha256:24b8bc17702002d2ed0c1da9ad66c3ee507cc279d0856726662ff2b6fc35c149`;
+- its config's bytes hash to `sha256:234deedb…`: `arm64 v8`, `NODE_VERSION=24.21.0`;
+- **`c8623fd0` is an ancestor of zero-employee `main`** (`d7589a71`; 20 ahead, 0 behind).
+
+**PR #43** (`90e5104db70d580f051b84c86b8be3d72b3dd4be`; `make verify` GREEN on the committed tree; `council-1002c/pr-43-body.md`):
+- **`internal/smoke.GuestImages` is a catalogue compiled into the code,** holding `golang-ci` (the CI image, unchanged, the default) and `node24-slim`.
+- **`-class-image NAME` on the manager and `-image NAME` on `base build`** choose from it. An unknown name, or a reference, is refused.
+- **`image load` refuses to retag a catalogue image.**
+- **Three new tests,** and one extended.
+
+**The proof, on the development manager** (`council-1002c/node-proof/`):
+1. **The development manager (pid 5279, `968e3831`) was stopped.** Its only non-terminal attempt was `tl-050850`, `lost` since 09-27, and its command line was recorded.
+2. **`base build -image node24-slim`** took 62 s.
+3. **The mirror sync** brought in `c8623fd0`.
+4. **The branch manager ran with `-class-npm -class-npm-lock testdata/pomar-npm-fixture/package-lock.json -class-image node24-slim`.**
+5. **Attempt `npm-proof-180514`** ran from mirror `zero-employee`, `-ref main -sha c8623fd0`. Its script is `guest-script.sh`.
+   - **The guest reported:** `node v24.21.0`, `npm 11.19.0`, registry `http://127.0.0.1:7071/`, and uid 1000, which this image names `node`.
+   - **`npm ci --ignore-scripts`** added 1 package, and `left-pad` 1.3.0 loads.
+   - **`npm view is-number`** got 404 from the attempt's registry.
+   - **A direct fetch of the public registry** was unreachable (`EAI_AGAIN`).
+   - **It exited 0.**
+   - **The registry's log has two lines:** the locked tarball, 200 (`cache=true`, from the 09-29 download), and `/is-number`, 404.
+   - **The result records:** `image_digest` `0e0ff40c…`, `image_arm64` `24b8bc17…`, `sha` `c8623fd0…`, `npm_lock` (the path, and sha256 `15fdd5fa…`, equal to the file's bytes at that commit), and `started_by_uid` 503. The output log is `313b5b3e…`.
+6. **Restored:** pid 86263, with an identical command line. `pomar-remote-check` lists only the two named sources.
+
+**What this proves and what it doesn't:**
+- **It proves the generic npm path,** posted at #728 5958359773.
+- **It doesn't establish `better-sqlite3` or `sharp` readiness,** because slim has no toolchain or headers.
+- **The node base stays in the development data root.**

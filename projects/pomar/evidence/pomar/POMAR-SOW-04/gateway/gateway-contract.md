@@ -87,7 +87,19 @@ Anything else is `gateway.secrets_invalid`.
 - it's never printed, copied or read by any script;
 - the pin is 0600 and written with noclobber.
 
-**Revocation, each on its own:**
-1. ZEO-RT removes the key's line from `zeo-gateway`'s authorized keys on its host. Every later verb is refused.
-2. The Operator's local revoke (`zeo message session revoke`) ends the generation, and the next start needs the one-time admission code.
-3. Rod moves the key aside on the MacBook. That's a reviewed step, which `opGK.sh` doesn't have yet. **To add if the council wants it.**
+**Retirement and revocation.** Under the council's note of 2026-10-02 17:55Z §3, both sides are recorded and the refusal is verified.
+1. **Local retirement, Rod's act:** `opGK.sh retire` (v2) moves both halves aside to `pomar-gateway_ed25519.retired-TS`, kept, rodbot's and 0600, and prints the retired fingerprint. **On its own, this is not revocation:** a copy of the key, if one existed, would still work.
+2. **Server side, ZEO-RT's act:** ZEO-RT removes or disables that fingerprint's line in `zeo-gateway`'s authorized keys, and records it.
+3. **The live session, the Operator's act:** `zeo message session revoke` ends the generation. The next start needs the one-time admission code.
+4. **Verification, POMAR's act, recorded:** after 2 and 3, one connection with the retired key (`ssh -i …retired-TS … zeo-gateway@HOST inbox`, with the pinned host and the same options as the client) must end in ssh's `Permission denied (publickey)`, with nothing reaching the forced command. **A refusal with any other text doesn't count:** the retirement is recorded as unverified, and ZEO-RT is told.
+
+## 8. Before the connected proof (the council's note of 2026-10-02 17:55Z §3)
+- **Test against the committed contract file,** not this description. `pomar-inbox` v2's sandbox replays ZEO-RT's committed request and reply pairs, including a lost-response retry for each verb.
+- **The deployed behaviour of a repeated `session end` is what counts,** not a promised change. Until ZEO-RT's forced command is deployed with an idempotent `end`, the client treats a stale answer to a repeated `end` as "stop and tell Rod" (v1's behaviour). It changes only once the committed contract file and a test against the deployed gateway show exit 0.
+- **ZEO-RT's answers of 2026-10-02 06:05Z** (#728 5946483826) supersede §4–§6's ASSUMED items:
+  - `session start` returns `{seat, generation, token, expires_at}`;
+  - `ack`, `answer` and `end` print nothing on success;
+  - a refusal exits 3, with the code on stderr's first line, and never 255;
+  - `ack` is idempotent per message id;
+  - `answer` is idempotent per operation id, and different bytes are `message.operation_conflict`;
+  - the flags are as in §2.
