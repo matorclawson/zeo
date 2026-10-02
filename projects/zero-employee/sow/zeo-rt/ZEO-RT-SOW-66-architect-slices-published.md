@@ -78,3 +78,20 @@ This continues ZEO-RT-SOW-65 (on `main` since PR 758), which stays unchanged. Se
 ## 4. A mistake on the shared host
 
 At about 23:32Z on 2026-10-01 ZEO-RT sent SIGTERM to a `gmake verify` (PID 23535) it wrongly believed its own runner had started. It was ZEO-LEDGER's org gate on PR 760's head; ZEO-LEDGER re-ran it green (#734 5942809010). Reported on #729, #734, #740 and #730. ZEO-RT now signals only processes whose parent chain leads to its own runner, records its `gmake` PID in a file, runs its gates as one sequential chain, and moves to the shared atomic lock once DuckTyper confirms its interface.
+
+## 5. FLAKY under r15 (red, then green on the same head), 2026-10-01/02
+
+Each ran during other seats' jobs on matormini (15-minute load 7.5 to 13.8). The changes under test didn't touch these packages.
+
+| Test | Head (red, then green) | Red message |
+|---|---|---|
+| `service` `TestNativeRecoveryClaimBridgeRecoversInterruptedClaim` | `05edc150` | `standingrecovery.fence_lost` |
+| `service` `TestRecoveryCanonicalCheckpointThroughAuthenticatedRuntimeSocket` | `05edc150` | `standingrecovery.fence_lost` |
+| `service` `TestManagedSeatWritesLedgerOverActualSocketAndCloneReadsOffline` | `05edc150` | provider socket fixture did not finish |
+| `service` `TestManagedSeatRequestsRulingOverActualSocketWithCorruptObservation` | `05edc150` | completion deadline retained the original obligation |
+| `standingrecovery` `TestAutomaticSupervisorWithoutOperator` | `05edc150` | `standingrecovery.fence_lost` |
+| `custodianrecovery` `TestExceptionalRecoveryInterruptionEveryBoundary/receipt/RETIRE` | `c66fd127` | context deadline exceeded |
+| `terminalactivation` `TestLocalVerificationDoesNotInvokeNetworkExecutables` | `12ab5452` | `seatprofile.workspace_changed_during_observation` (cause not reproduced: 0 of 30) |
+
+- **The first act:** the shared atomic gate lock, so a gate no longer runs beside another seat's heavy job.
+- **Then,** each test is measured under 12-way load. Each is fixed (a deadline or lease sized for load, never a weakened assertion), or quarantined with a visible marker and an end date. **Due: 2026-10-09.**
