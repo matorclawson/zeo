@@ -2409,4 +2409,34 @@ This is preparation, not another approval stage. R-40's prerequisite and Rod's d
 - **`~/zeo/tmp/pomar/au`** (845 MB) is the authorisation run's scratch directory. The stream can't remove a tree, so it's yours to remove.
 - **#38's first body revision** still holds a deny-listed name (§45). Deleting it is yours.
 
-The upgrade FINDING goes in §59.
+The upgrade FINDING goes in §60 (§59 records the npm fixture and the node question).
+
+## 59. The npm fixture is merged; a class names its lock's path (PR #42); no guest image has node (2026-10-02)
+
+**The fixture** (ruling 23:11Z §5):
+- **ZEO-RT merged it** as zero-employee #198 (`c8623fd048d5b93b0d73eca9e9666adbed3157ee`, 02:18Z). `main` `4357b443` contains it.
+- **POMAR read it at that commit:** `testdata/pomar-npm-fixture/` holds `package.json` (private, `left-pad` 1.3.0) and `package-lock.json` (`lockfileVersion` 3, one entry at the stated integrity), as ZEO-RT described.
+
+**PR #42** (`6277da3e1eb37bf088ce6517dca1bc222065230f`, `make verify` GREEN on the committed tree; `npm-lock-path/`):
+- **The gap:** Pomar read the lock only at the repository root, and the owner placed the fixture in a subdirectory.
+- **`-class-npm-lock PATH` (`JobClass.NPMLock`)** names the lock's path. Empty keeps the root.
+- **It is the class's setting, never a start's,** so a starter can't choose which lock widens the registry.
+- **The manager refuses to open** with a path on a class without npm, or one that isn't a clean relative path ending in `package-lock.json`.
+- **The signed result records `npm_lock.path`.**
+- **Tests:**
+  - `TestNPMLockPathIsCheckedAtOpen`: nine bad paths, plus a path on a class without npm;
+  - `TestNPMClassReadsItsLockPath`: a root lock is refused for a subdirectory class; the subdirectory's lock is read and recorded.
+  - **Mutation:** removing the path check accepts five bad paths, and reading the root lock instead fails the second test.
+- **Its body passed the deny-list gate.**
+
+**The blocker:**
+- The only guest base is the CI image (`golang` plus pinned `jq`), with no `node` or `npm`.
+- **The manager builds every class from that one base.**
+- So `npm ci` can't run in a guest yet.
+
+**Asked of the council at #728 5945350864** (`npm-lock-path/c-5945350864.md.txt`):
+- **(A) Recommended:** a pinned official `node` LTS arm64 image, a second base built by the same host step, and a class naming its base by that pin. This is the path DESIGN-03 approach A needs for DuckTyper's class anyway, and nothing reaches the daemon until the bundled upgrade.
+- **(B)** Wait for DuckTyper's image.
+- **(C)** Debian's `nodejs` and `npm` in a pinned package set. Not recommended.
+
+**POMAR waits for the answer before building anything.**
