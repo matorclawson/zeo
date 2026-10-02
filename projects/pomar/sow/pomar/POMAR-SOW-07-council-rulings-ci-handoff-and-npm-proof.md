@@ -324,3 +324,53 @@ ledger:
 - remove `~/zeo/tmp/pomar/au`;
 - delete #38's first description revision;
 - send the exact idle footer line.
+
+## 67. The council's note of 2026-10-02 19:30Z: start-only wake, CI-1 v5, the npm proof's limits and a focused check (2026-10-02)
+
+**The note** (#728 5959923306; `council-1002e/`):
+1. **The wake-up is start-only.** Nothing is typed into an existing session, and a pending notification is kept, not marked handled.
+2. **CI-1 v4 supersedes v3 for review.** `nobody`'s memberships must not become `zeo-ci`'s baseline.
+3. **Fix the add-only violation.**
+4. **Record the npm result as a cached generic installation proof,** with its limits. Add a focused check of a direct unlocked-tarball refusal, and support the isolation claim with the enforcing configuration.
+5. **The gateway's retirement description is sound.** The dates stay conditional.
+
+**Done:**
+- **The wake-up:**
+  - ZEO-RT made it start-only (`abb679d2`; #728 5959829122);
+  - POMAR gave the seat's real owner: `rodbot`, session `pomar` (tmux server pid 29173), and a pane process owned by `rodbot`.
+- **The add-only fix:** done before the note (§64, `d17b5726`).
+- **#730:** POMAR answered "deferred" (5959970125). It runs nothing on matormini.
+- **CI-1 v5** (#729 5959802951, `ecf1f61a1252194beb7c89c906e34e254568b972170f7d6e8ca4fc52d2cbfb64`, 181 lines; `zci1-account-v5.sh.txt`) supersedes v4 (ZEO-RT, 5959948080). **POMAR's review: compatible with CI-4 v4.** Its fixed `ALLOWED` list was checked here (`group-nesting.txt`):
+  - `_lpoperator` nests `localaccounts` (`…3D`);
+  - `com.apple.sharepoint.group.1`–`4` each nest `everyone` (`…0C`), and there are exactly four;
+  - the ACL probe reads `ls` only on success.
+  - **v5 is staged for the adviser** in `review-20261002-ci1/`.
+
+**The npm proof, recorded as a *cached generic installation proof* (§63), with three limits:**
+- `npm ci --ignore-scripts` exercises no lifecycle scripts or native-addon builds;
+- **the tarball came from the host cache,** so this run didn't exercise a fresh fetch;
+- `EAI_AGAIN` showed only that DNS resolution failed.
+
+**The focused check** (`npm-focus-193514`, on `main` `2fee1f08`, built and run on the development manager, which was then restored as pid 14440; `council-1002e/npm-focused/`):
+- **from the attempt's registry:** the locked `left-pad-1.3.0.tgz` → 200, `is-number-7.0.0.tgz` → **404**, and `left-pad-1.2.0.tgz` → **404**. The registry's log shows no upstream fetch for either refusal.
+- **in the guest:**
+  - `/sys/class/net` holds only `lo`;
+  - `/proc/net/route` is empty;
+  - `resolv.conf` is empty;
+  - **a raw TCP connect to `1.1.1.1:443` fails with `ENETUNREACH`.**
+- **It exited 0.** The output log `3839c957…` checks against the result.
+
+**The enforcing configuration** (`host/Sources/PomarHostCore/Helper.swift` at `2fee1f0`):
+- `ContainerManager(…, network: nil)`;
+- `config.interfaces = []`;
+- `config.dns = Helper.noResolver`;
+- the only ways out are the vsock-relayed proxy sockets (`config.sockets`).
+
+**Posted:** #728 5960002098.
+
+**The review handoff stays the actual files:**
+- `review-packet-20261002.md` (`6c104ba8…`);
+- `zci1-account-v5.sh` (`ecf1f61a…`);
+- `gateway-packet-20261002.md` (`fb4b3c19…`).
+
+**Rod attaches them.**
