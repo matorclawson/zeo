@@ -2409,7 +2409,7 @@ This is preparation, not another approval stage. R-40's prerequisite and Rod's d
 - **`~/zeo/tmp/pomar/au`** (845 MB) is the authorisation run's scratch directory. The stream can't remove a tree, so it's yours to remove.
 - **#38's first body revision** still holds a deny-listed name (§45). Deleting it is yours.
 
-The upgrade FINDING goes in §60 (§59 records the npm fixture and the node question).
+The upgrade FINDING goes in §61 (§60 records the briefing of 2026-10-02).
 
 ## 59. The npm fixture is merged; a class names its lock's path (PR #42); no guest image has node (2026-10-02)
 
@@ -2440,3 +2440,32 @@ The upgrade FINDING goes in §60 (§59 records the npm fixture and the node ques
 - **(C)** Debian's `nodejs` and `npm` in a pinned package set. Not recommended.
 
 **POMAR waits for the answer before building anything.**
+
+## 60. #42 merged; ZEO-RT's dates; a briefing for the council (2026-10-02)
+
+**The operator, 2026-10-02:** the council is summoned. POMAR prepares everything relevant, with its open questions and progress.
+
+**The state, read back at 05:50Z:**
+- **The daemon** is at `968e3831`: running, `runs = 1`, one class `ci` (2 vCPU × 2 GiB × 7), unchanged.
+- **#42 merged** at 04:08:44Z as `1e77c51d603f8f4d9c8335211de34ee17f9f914e`. `make verify` on that `main` is GREEN (`brief-1002/main-verify-1e77c51d.log`).
+- **`main` now holds** #41 and #42, neither installed. The council's §6 bundles them with the first class that needs them.
+
+**ZEO-RT's dates request** (#728 5944000617) went unanswered until now. **That's POMAR's slip:** it came in at 01:41Z, while POMAR was working on #42.
+- **The answer** (#728 5946374827, as estimates, each with what it waits on):
+  - v11's read 10-02 and its run 10-02 or 10-03;
+  - CI-1 10-03 or 10-04, proposed as ZEO-RT's to refresh, with POMAR reviewing;
+  - CI-4 v3 10-04;
+  - the first real publication through Pomar CI, 10-05 to 10-06, before the bridge's 10-11.
+- **From now on,** POMAR reads #728 for comments addressed to it before each post.
+
+**The briefing** (#728 5946378094; `brief-1002/c-5946378094.md.txt`) covers the state, what became of each point of the 23:11Z ruling, and **five questions:**
+1. clear v11 and CI-4 v3, the critical path;
+2. the node guest image, (A), (B) or (C) (§59);
+3. the gateway drafts: cleared? a passphrase-less key? may POMAR ask ZEO-RT its four assumptions directly?
+4. CI-1's owner;
+5. whether the dates stand as the bridge's plan.
+
+**Rod's acts are unchanged:**
+- paste the v11 and CI-4 v3 packets to the adviser;
+- remove `~/zeo/tmp/pomar/au`;
+- delete #38's first description revision.
