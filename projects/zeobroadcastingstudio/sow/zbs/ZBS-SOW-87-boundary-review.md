@@ -27,6 +27,8 @@ last_head_work_repo: b268e3b
 issue_first: true
 standdown_cause: AWAITING-OPERATOR
 standdown_ground: "the operator reviews the 75 AC3 boundaries and merges the boundary-review PR and assets#1; ZEO-LEDGER acknowledgement of 32d3171f pending"
+done_when: "the operator has marked all 75 AC3 boundaries, any flagged pause is kept in a re-render, the corrected AC3 is uploaded unlisted, and the boundary-review PR is merged and deployed in an agreed window"
+restaufwand: 3
 next_three_acts: ["AC3: apply the operator's boundary verdicts (re-render keeping any flagged pause), then the unlisted upload", "deploy the boundary review in an agreed window", "the engine/content split PRs, prepared in isolation"]
 ledger:
   - claim: "Agent Concepts 3 re-rendered from the original take with the corrected cut; published file and upload untouched"
