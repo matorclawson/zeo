@@ -1,5 +1,5 @@
 #!/bin/bash
-# opCI4 v3: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
+# opCI4 v4: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
 # by CI-1) joins pomarctl, the group of Pomar's control socket. Elders' notes
 # r16 §3 and r26 §2.2; ruling of 2026-09-27 17:21Z §2 item 2 and §3 (the drain
 # first); POMAR-SOW-04 §49.
@@ -24,6 +24,11 @@
 # cannot reach the owner's socket, read the data root or the signing key, or
 # list /private/var/pomar. Nothing here makes, reads or moves a key or a token.
 # Every FAIL counts in the final line and the exit status. Logged to /Users/Shared/zeo-prep/.
+# v4 (the council's note of 2026-10-02 05:57Z §2, on CI-1, applied here too): a
+# failed probe is never read as absence or denial. Group membership is read
+# from dsmemberutil's words, and a lookup that fails is a FAIL. Each "cannot"
+# readback first checks its target exists and that commands run as zeo-ci, and
+# counts only an exact "Permission denied".
 set -u
 UPGRADED=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24   # the upgrade's NEWPIN (opP-v10; POMAR-SOW-04 §46, §54)
 U=zeo-ci; ID=460; H=/private/var/zeo-ci
@@ -53,7 +58,24 @@ say INFO "opCI4 $MODE $TS on macOS $(sw_vers -productVersion)"
 rec() { grep -m1 "^$1=" "$RECORD" 2>/dev/null | cut -d= -f2-; }
 attr() { dscl . -read "$1" "$2" 2>/dev/null | sed -nE "s/^(dsAttrTypeNative:)?$2: //p" | head -1; }
 members() { dscl . -read /Groups/$G GroupMembership 2>/dev/null | cut -d: -f2 | xargs; }
-in_group() { dseditgroup -o checkmember -m "$1" "$2" >/dev/null 2>&1; }
+# member USER GROUP: 0 a member, 1 not a member, 2 the probe failed. Told apart
+# by dsmemberutil's words, never by an exit status alone, so a failed lookup is
+# never read as "not a member" (the council's note of 2026-10-02 05:57Z §2).
+member() {
+    local out
+    out=$(dsmemberutil checkmembership -U "$1" -G "$2" 2>&1)
+    case "$out" in
+        "user is a member of the group") return 0 ;;
+        "user is not a member of the group") return 1 ;;
+        *) say INFO "the membership of $1 in $2 could not be read: $(printf '%s' "$out" | tr '\n' ' ')"; return 2 ;;
+    esac
+}
+# in_group USER GROUP: as member, but a failed probe is a FAIL and ends the run.
+in_group() {
+    member "$1" "$2"
+    case $? in 0) return 0 ;; 1) return 1 ;; esac
+    bad "could not tell whether $1 is in $2: nothing changed"; finish
+}
 as_ci() { (cd /private/tmp && sudo -u "$U" "$@"); }
 
 # ci1_ok: zeo-ci is exactly as CI-1 makes it.
@@ -65,7 +87,7 @@ ci1_ok() {
     [ "$(attr /Users/$U NFSHomeDirectory)" = $H ] || b="$b home-path"
     [ "$(attr /Users/$U IsHidden)" = 1 ] || b="$b not-hidden"
     [ "$(stat -f '%Su:%Sg %Lp' $H 2>/dev/null)" = "$U:$U 700" ] || b="$b home"
-    for g in admin staff wheel _developer com.apple.access_ssh; do in_group $U $g && b="$b in-$g"; done
+    for g in admin staff wheel _developer com.apple.access_ssh; do member $U $g; case $? in 0) b="$b in-$g" ;; 2) b="$b unreadable-$g" ;; esac; done
     [ -z "$b" ] && say OK "$U is as CI-1 makes it (uid/gid $ID, /usr/bin/false, $H 0700, hidden, in no group that gives rights)" || { bad "$U is not as CI-1 makes it:$b"; return 1; }
 }
 
@@ -108,9 +130,28 @@ readbacks() {
     fi
     out=$(as_ci "$BIN/pomar" attempt list -root "$DATA" 2>&1)
     case "$out" in *"permission denied"*) say OK "$U cannot reach the owner's socket (permission denied)" ;; *) bad "$U and the owner's socket: $out" ;; esac
-    as_ci test -r "$DATA" && bad "$U can read the data root" || say OK "$U cannot read the data root"
-    as_ci test -r "$DATA/keys/result-signing.key" && bad "$U can read the signing key" || say OK "$U cannot read the signing key"
-    as_ci /bin/ls "$P0" >/dev/null 2>&1 && bad "$U can list $P0" || say OK "$U cannot list $P0"
+    # Access, told apart from a probe that failed (the council's note of
+    # 2026-10-02 05:57Z §2): each target exists, as root; commands do run as
+    # zeo-ci; and only an exact "Permission denied" counts as no access. The
+    # key is opened for 0 bytes, so nothing of it is ever read.
+    as_ci /usr/bin/true || { bad "nothing runs as $U: the access readbacks below would prove nothing"; return 1; }
+    denied "list the data root" /bin/ls "$DATA"
+    denied "open the signing key" /usr/bin/head -c 0 "$DATA/keys/result-signing.key"
+    denied "list $P0" /bin/ls "$P0"
+}
+
+# denied WHAT CMD TARGET: as zeo-ci, CMD on TARGET must fail with exactly
+# "Permission denied"; TARGET must exist, checked as root first.
+denied() {
+    local what=$1 out
+    shift
+    [ -e "${@: -1}" ] || { bad "${@: -1} does not exist, so '$U cannot $what' would prove nothing"; return; }
+    out=$(as_ci "$@" 2>&1 >/dev/null)
+    case "$out" in
+        *"Permission denied"*) say OK "$U cannot $what (Permission denied)" ;;
+        "") bad "$U can $what" ;;
+        *) bad "$U and '$what': not a permission refusal, so it proves nothing: $out" ;;
+    esac
 }
 
 if [ "$MODE" = check ]; then

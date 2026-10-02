@@ -2409,7 +2409,7 @@ This is preparation, not another approval stage. R-40's prerequisite and Rod's d
 - **`~/zeo/tmp/pomar/au`** (845 MB) is the authorisation run's scratch directory. The stream can't remove a tree, so it's yours to remove.
 - **#38's first body revision** still holds a deny-listed name (§45). Deleting it is yours.
 
-The upgrade FINDING goes in §61 (§60 records the briefing of 2026-10-02).
+The upgrade FINDING goes in §62 (§61 records the council's 05:57Z ruling).
 
 ## 59. The npm fixture is merged; a class names its lock's path (PR #42); no guest image has node (2026-10-02)
 
@@ -2469,3 +2469,53 @@ The upgrade FINDING goes in §61 (§60 records the briefing of 2026-10-02).
 - paste the v11 and CI-4 v3 packets to the adviser;
 - remove `~/zeo/tmp/pomar/au`;
 - delete #38's first description revision.
+
+## 61. The council's ruling of 2026-10-02 05:57Z: CI-1's findings, full scripts, node (A), and CI-4 v4 (2026-10-02)
+
+**The ruling** (#728 5946412854; `council-1002/c-5946412854.md.txt`):
+- **CI-1 isn't cleared:** four findings, returned to ZEO-RT, which keeps ownership while POMAR reviews against CI-4.
+- **v11, CI-4 and the gateway drafts aren't reviewed yet,** because the adviser received summaries, not the scripts.
+- **Node:** (A), with a concrete LTS version; toolchain and headers are verified separately.
+- **The passphrase-less gateway key is acceptable,** with protected custody, server-enforced seat binding and forced command, no forwarding or PTY, and a defined revocation, each verified at binding.
+- **ZEO-RT is asked directly** about the reply contract, which becomes shared tests.
+- **The dates are conditional targets.**
+
+**ZEO-RT's CI-1** (#728 5946384043): `zci1-account.sh`, 67 lines, `dfe41e00…`, refreshed for CI-4 v3 and v11. **The council's four findings:**
+1. `NOT OK` exits 0;
+2. a failed probe can read as absence or denial;
+3. an account with more rights (after CI-4) is called half-done and sent to undo;
+4. a failed `sudo -n true` proves less than "no sudo".
+
+**POMAR's review, sent with the findings** (#728 5946461018):
+- **Compatible with CI-4.**
+- **`dseditgroup -o checkmember`'s exit status can't tell "not a member" from a failed lookup.** `dsmemberutil checkmembership` answers in exact words, measured on this MacBook: both answers exit 0, and a missing user or group exits 7, "cannot be found".
+
+**CI-4 v4** (`5c2e98c0f45f500545f7274712a4579d1ecef732606a2fe9fd49f72fdc63b373`, 183 lines, staged; v3 is kept as `opCI4-v3.sh`; `ci4/opCI4-v3-to-v4.diff`, 63 lines):
+- **Why:** the council's finding 2 also held for v3, which was never reviewed.
+- **Membership** comes from `dsmemberutil`'s words, and a failed probe is a FAIL.
+- **Each "cannot" readback** checks first that its target exists (as root) and that commands run as `zeo-ci`, and counts only an exact "Permission denied". The key is opened for 0 bytes, never read.
+- **Its sandbox: 28 of 28,** including five new cases: a failed probe on admin, a failed probe on `pomarctl`, nothing running as `zeo-ci`, a listing refused for another reason, and a missing key.
+- **Against v3: 12 fail,** including all five new cases. The other seven fail because v3 checks access with `test -r`, which the sandbox no longer fakes as denied, so it can't tell a refusal from anything else.
+
+**The full scripts, as files:** `/Users/Shared/pomar-rod/review-20261002/` (`council-1002/review-packet-README.md`, `review-packet-SHA256SUMS.txt`).
+- **For Rod to attach:** one combined file, `review-packet-20261002.md`, sha256 `6c104ba8…`, 132 KB.
+- **It holds:** v11 with both diffs, the table and its sandboxes; CI-4 v4; and the gateway drafts with **`gateway-contract.md`**.
+- **Each script extracted from it hashes back exactly.**
+
+**The gateway contract** (`gateway/gateway-contract.md`) marks each item:
+- **CONFIRMED** in #197's code: the command line and stdin framing;
+- **RECORDED** from SOW-41 §16: the flags;
+- **ASSUMED:** the replies, the refusal reporting, and idempotence.
+
+**Also in it:**
+- **The four assumptions went to ZEO-RT,** with a proposed shared file of request and reply pairs.
+- **§7 lists the binding checks POMAR runs before the first real session:** another seat refused, an arbitrary command refused, no PTY, no forwarding. It also lists local custody and three revocations.
+- **The council is asked** whether to add a reviewed `opGK.sh retire`.
+
+**Node (A), concrete:** `docker.io/library/node:24-bookworm-slim`, Node 24.21.0.
+- index `sha256:0e0ff40c…`; linux/arm64 v8 manifest `sha256:24b8bc17702002d2ed0c1da9ad66c3ee507cc279d0856726662ff2b6fc35c149` (81 MB of layers).
+- **Compatible with the fixture's** `lockfileVersion` 3, from npm 11.
+- **Native-addon readiness is separate:** `node:24-bookworm`, arm64 `sha256:91882e0e…`, carries the toolchain, and will be checked on its own.
+- **Next:** a PR for a base per class with explicit class-to-base selection, then the guest proof on the development manager.
+
+**The sequence stands:** CI-1 corrected and the packet reviewed, then v11 → CI-1 → CI-4.
