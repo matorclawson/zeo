@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 29
-rev: d
+rev: e
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -19,7 +19,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: bafd7a19
+last_head_sow_repo: 677c6b86
 last_head_work_repo: da9a2668
 open_questions:
   - id: zeoapp#29#z1-work-views-ahead
@@ -39,6 +39,11 @@ next_three_acts:
   - "ZEOAPP: the integration branch (c2), off the proof's session and build"
   - "operator: the caffeinate yes, then an agreed GUI session"
 ledger:
+  - claim: integration-01488865-green
+    state: FINDING
+    commit: 01488865
+    check: "evidence ZEOAPP-SOW-29/gate-runs/integration-0148886-make-verify.result: exit 0 in 447 s; log sha256 5dae4f3b425207a66f1db198e61fae1f3c425a7f8996dec8efc252e0c6ee353c; commits after ea55f975 kept as patches/integration-ea55f975..01488865.patch.txt"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: integration-ea55f97-green
     state: FINDING
     commit: ea55f975
@@ -61,7 +66,7 @@ ledger:
     gate: "the records repo's pre-push governance gate"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** d
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** e
 
 # ZEOAPP-SOW-29: the council ticket of 2026-10-02, evening
 
@@ -227,3 +232,30 @@ The integration fixes both. The operator's session then assesses discoverability
 **ZEOAPP's slip in this rev:** the first gate failed (`d9e4322a`, exit 2). The editor named an outbox type that four test targets build without, and ZEOAPP had typechecked only the whole app. **Fixed:** the editor now uses its own type. **What changes:** before every gate, ZEOAPP compiles each Makefile target that includes a changed file.
 
 **Not started, per z1:** the work-item views. They wait on ZEO-RT's normalised states, and ZEOAPP has pointed ZEO-RT at both tables (#740 5958370841).
+
+## Rev e: the work-item views, to ZEO-RT's contract
+
+**ZEO-RT settled the states (5958659878) and the wire (5958846816).** Both are filed verbatim in `briefs/`. ZEOAPP built to them (z1), against a fake runtime.
+
+**What a sent request now shows:** the work it led to, one item at a time. Each item has its own state in ZEOAPP's words, the kind and revision it was read from, and a link.
+- **"Ready for review"** only for a PR's `submitted_for_review`, and only then does **Review** open it.
+- **"Accepted"** only for `accepted`.
+- **"Declined"** only for a decision record's `declined`.
+- `merged`, `open`, `closed_unmerged`, `held`, `closed_out`, `superseded` and `voided` are shown as what they are, never as more.
+- **A state ZEO-RT hasn't defined** reads "State not recognised", with the runtime's word in the tooltip.
+- **No item without its kind and revision is shown with a state,** and no item's state becomes the request's.
+
+**The classes stay apart:**
+- **unsupported:** `work.links` isn't in `hello`'s `methods`, so it's never asked;
+- **empty:** nothing linked yet;
+- **unavailable:** an item listed with its reason and no state, beside the others;
+- **`work.links_unavailable`:** the last reading is kept, marked;
+- **a transport failure, or a reply about another request:** nothing changes.
+
+**Following:** a sent request is followed until it's answered **and** every linked item is at a state that doesn't move on. An answer alone doesn't end it, since answered is never done.
+
+**The gate on the exact head `01488865`: exit 0 in 447 s.**
+
+**The branch can't be pushed past `ea55f975`.** The repo's push helper refuses a branch that's on GitHub with no PR, and the council said this PR opens after the proof. ZEOAPP doesn't bypass the helper. **The commits after `ea55f975` are kept in evidence as `patches/integration-ea55f975..01488865.patch.txt`,** so the org holds the work. Whether ZEOAPP may open it as a draft PR now is put to the operator.
+
+**Still not exercised on screen:** the popover at a selection, the marks, and the work rows. All wait for an agreed GUI session and `make verify-gui`.
