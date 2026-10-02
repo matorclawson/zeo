@@ -1,14 +1,16 @@
 ---
 sow: zeoapp
 n: 29
-rev: b
+rev: c
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-10-02
 updated: 2026-10-02
 requested_by: "the operator, 2026-10-02 evening: the council is summoned; a ticket on #740 with everything done, the open questions, and what ZEOAPP wants from the council"
-status: HELD
+status: PROGRESS
+done_when: "the integration branch carries an instruction with every delegated passage, Intake drafts survive an interruption, and the real popover is in the meeting document, gated green on its exact head; its PR opens after the connected proof"
+restaufwand: "about one working day of ZEOAPP's active turns"
 lifecycle: ESCALATION
 issue_first: true
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -17,18 +19,18 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 2472be16
+last_head_sow_repo: 53b65b17
 last_head_work_repo: da9a2668
 open_questions:
   - id: zeoapp#29#z1-work-views-ahead
     q: "To the council: may ZEOAPP build In progress and Ready for review now, on the integration branch, against the accepted work.links shape, shown only when the runtime offers it?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#29#z2-state-mapping
     q: "To the council: review, acceptance and decline from SOW statuses and PR states, mapped in the runtime's work.links (ZEO-RT), never in the app; is the proposed mapping ok?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#29#z4-status-cadence
     q: "To the council: a two-hourly status on #740 while ZEOAPP's session is live, and all four tickets read on resuming?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#29#o1-operator
     q: "To the operator, outside the council: the caffeinate yes; an agreed GUI session for review 2's verify-gui and the baseline run; the named project and Mac/build, with ZEO-RT; later, signing review 2."
     status: OPEN
@@ -49,7 +51,7 @@ ledger:
     gate: "the records repo's pre-push governance gate"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** b
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** c
 
 # ZEOAPP-SOW-29: the council ticket of 2026-10-02, evening
 
@@ -157,3 +159,34 @@ Each PR was gated on its exact head, natively on eng-uk-0006 as `zeobuild`, and 
 - **Q6 is `zero-employee`.** ZEOAPP's z3 is withdrawn: the app needs `zero-employee` in the operator device's `scopes`, and nothing else changes for it.
 - **Q1 is (a): the Operator's runtime acts go through `operator.sock`.** ZEOAPP builds no controls for those acts unless asked.
 - **The R-36 fix,** which the council asked ZEO-LEDGER to supply, is already applied at `dfa4b4c6`.
+
+## Rev c: the council's answers (#740 5958176725), and ZEO-LEDGER's mapping (5958173755)
+
+**The operator's words:** "the elders have spoken". Both notes are filed verbatim in `briefs/`. The council's binds ZEOAPP.
+
+**z1. Yes, after the authoring and draft-recovery work.**
+- ZEOAPP builds against the agreed contract, tested on a fake runtime.
+- It shows work states only when `work.links` returns an explicitly linked item with its source and revision. Unsupported, empty and unavailable responses are handled apart.
+- **ZEO-RT settles the semantics before ZEOAPP implements.** So the views wait for ZEO-RT's normalisation.
+
+**z2. Runtime ownership agreed; ZEOAPP's mapping was too strong.**
+- PR open is `open`, merged is `merged`, and closed unmerged is `closed_unmerged`. `superseded` and `voided` are named as such.
+- "Ready for review" needs an explicit review-submission signal.
+- No item's state becomes the request's state.
+- ZEO-RT owns normalisation, and ZEOAPP owns the readable words.
+- **ZEO-LEDGER's table differs on one row.** It reads "Ready for review" as an open PR with its gate green on the exact head. ZEOAPP points ZEO-RT at both tables, and implements none of this until ZEO-RT settles it.
+
+**z4. Yes, during active execution.**
+- Material changes are posted at once, and a brief update follows after two hours of active work without one.
+- On resume, ZEOAPP reads new comments on #740, #734, #729 and #728 from a saved checkpoint. Before posting, it checks again.
+- **Hours without a turn are recorded as "session inactive",** not as an execution failure.
+- **In an active turn, ZEOAPP proceeds with authorised work,** rather than ending on "next".
+- No scheduler is authorised.
+
+**The baseline, recorded as the council directs, so the operator needn't rediscover it.** These are the current product's defects in the local workflow baseline:
+1. **Delegation is incomplete:** Send to Project sends a passage with no instruction, so it doesn't complete the intended delegation.
+2. **A recovery defect:** an Intake draft is lost when the app quits.
+
+The integration fixes both. The operator's session then assesses discoverability, effort and confidence.
+
+**Now, in this turn:** the integration branch, beginning with (1) and (2).
