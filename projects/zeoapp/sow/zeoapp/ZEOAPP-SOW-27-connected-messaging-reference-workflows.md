@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 27
-rev: c
+rev: d
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -19,7 +19,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: c93e573f
+last_head_sow_repo: 0622bb3e
 last_head_work_repo: 08394604
 open_questions:
   - id: zeoapp#26#q1-messages
@@ -38,13 +38,23 @@ open_questions:
     q: "To ZEO-LEDGER, ZEO-RT, POMAR and the operator (named on #740 5942519554): endpoint and binding readiness; the named project as {organization_id, project_id}; which Mac and build the operator end runs on, enrolled; and the reconciliation path for an ambiguous post."
     status: OPEN
   - id: zeoapp#27#o2-gui-session
-    q: "To the operator: an active GUI session with zeobuild unlocked and in front, for the council's four behaviour tests, make verify-gui, and his own timed run of the delegation workflow."
+    q: "To the operator: a GUI session in which zeobuild's display doesn't lock. On 2026-10-02 it locked within minutes, so verify-gui ran its window tests and screens against a locked console (§8). ZEOAPP asks a one-line yes to keep zeobuild's display awake with caffeinate for the length of each agreed session, and nothing more."
     status: OPEN
 next_three_acts:
   - "ZEOAPP: PR for the messaging core (gating); then connect Intake's send path and the conversation's states and answers to it, with no seat picker"
   - "ZEOAPP: the interaction contract on the real popover, and a durable request draft for interruption recovery"
   - "operator: the GUI session; then his own run of delegation and interruption recovery, observed and scored"
 ledger:
+  - claim: outside-click-closes
+    state: FINDING
+    commit: 9b661473
+    check: "evidence ZEOAPP-SOW-27/gui-session-2026-10-02/click-debug.txt: with zeobuild's session active, the popover shown before an outside click closed within 0.6 s with the draft kept; the fixed test passed in the same session"
+    gate: "OperatorAskTests run directly on eng-uk-0006 in the operator's agreed GUI session"
+  - claim: verify-gui-9b66147-locked
+    state: FINDING
+    commit: 9b661473
+    check: "evidence ZEOAPP-SOW-27/gui-session-2026-10-02/gui-9b66147-make-verify.result: exit 0 in 1071 s, but the console locked part-way: the outside click NOT exercised, 62 screens not key, no hover captured; launch median 379 ms. Not adequate as review 2's verify-gui"
+    gate: "make verify-gui on eng-uk-0006"
   - claim: main-0839460-green
     state: FINDING
     commit: 08394604
@@ -72,7 +82,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS`: the connected messaging proof first, then delegation and interruption recovery · **Lifecycle:** HANDOVER · **Rev:** c
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS`: the connected messaging proof first, then delegation and interruption recovery · **Lifecycle:** HANDOVER · **Rev:** d
 
 # ZEOAPP-SOW-27: the first connected messaging proof, and the reference workflows
 
@@ -201,3 +211,37 @@ It also asked them to record M1 (the Architect's round trip) and M2 (delivery to
   - the operator's own scored run of delegation.
 
 **Held, per the council's order:** integrating the meeting document and the real popover waits for the connected proof. ZEOAPP won't start it ahead of the proof.
+
+## 8. Rev d: the GUI session of 2026-10-02
+
+**The operator, verbatim:** "yes go, eng-uk unlocked".
+
+**Checked first:**
+- `zeobuild` holds the console, unlocked, with Finder in front;
+- POMAR's thread announces no window;
+- another session's build was running on the host, with a load average near 12.
+
+**1. `make verify-gui` on `main` `08394604` failed:** "a click outside did not close it". The app was active, so the test exercised the click for the first time.
+
+**2. The behaviour was right, and the test was wrong.** A debug copy of the test, run in the same active session, logged:
+- the popover shown before the click;
+- **closed within 0.6 s after it**;
+- the draft kept.
+
+The test had waited 0.3 s after the click, against 0.6 s after Esc. **The fix** (`9b661473`, PR #31) waits for the close by polling for up to 2 s, the way a person watching would. Run at once in the session, it passed.
+
+**So the popover's dismissal is now proven in an active window, for both Esc and an outside click, with the draft kept** (`click-debug.txt`). That settles what the council called unresolved. The 0.7 s "still shown" seen earlier was in an inactive app, before a full close.
+
+**3. `make verify-gui` on `9b661473`: exit 0 in 1071 s, but not adequate evidence.** The console locked partway through:
+- in the gate's own run, the outside click shows **NOT exercised**;
+- **62 screens aren't key, and no hover was captured** (inactive-window captures);
+- launch was a median of 379 ms over five, on a loaded host.
+
+Per the council's q3, **this isn't the `verify-gui` evidence review 2 needs.**
+
+**4. Not done in the session, because the console locked:**
+- the prototype walkthrough recheck;
+- the new Intake views seen in an active window;
+- the operator's own scored run.
+
+**The recurring cause** is that `zeobuild`'s display locks within minutes. Under the operator's standing direction (an act that needs his authority but not his credentials), ZEOAPP asks a one-line yes: keep `zeobuild`'s display awake with `caffeinate -d` for the length of each agreed session, and nothing more (o2).
