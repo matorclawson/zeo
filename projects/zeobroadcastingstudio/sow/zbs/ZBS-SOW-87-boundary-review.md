@@ -7,7 +7,7 @@ updated: 2026-10-02
 schema_rev: 17
 genre: sow
 project: zeobroadcastingstudio
-status: IN-REVIEW
+status: PROGRESS
 lifecycle: HANDOVER
 title: "Agent Concepts 3 repair (corrected render, every boundary for review), the second copy of five evidence originals, and a boundary review before every upload (studio PR, open)"
 requested_by: "operator 2026-10-02 (chat): 'we cut the beginning … we don't want to leave something out'; council ruling #735 5958383562 items 1, 6 and 7; council ruling #735 5959891794 items 2 and 3"
@@ -35,7 +35,7 @@ ledger:
     gate: "cut 1.1 → 1090.6 s; recognizer's first words 'A customer says hello'; audio/video 1049.840/1049.838 s"
     check: "ac3-corrected-render.log, ac3-corrected-render.sha256, ac3-original-recording.sha256"
   - claim: "Every automatic boundary of the corrected AC3 in one review reel (start, 72 joins, punch-in, end)"
-    state: IN-REVIEW
+    state: PROGRESS
     commit: "n/a (review media on the studio and in the evidence store)"
     gate: "the operator's verdict per boundary"
     check: "ac3-boundary-reel-index.txt"
@@ -45,13 +45,13 @@ ledger:
     gate: "fresh clone of the pushed branch in a separate temp folder; shasum -c"
     check: "all five OK (735 progress comment 5960092981)"
   - claim: "Boundary review before upload: three separate findings, review of every join, upload gate, kept pauses"
-    state: IN-REVIEW
+    state: PROGRESS
     commit: b268e3b
     gate: "R-41; tests incl. the AC3 opening's measured levels; the card driven in a browser (74 rows, playback before then after, a mark counted and cleared)"
     check: "r41-b268e3b.txt: 222 + 2, exit 0; post-cut-boundaries.jpg"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `IN-REVIEW` · **Lifecycle:** HANDOVER · All times UTC
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · All times UTC
 
 # ZBS-SOW-87: repairing Agent Concepts 3, and reviewing every cut before upload
 
