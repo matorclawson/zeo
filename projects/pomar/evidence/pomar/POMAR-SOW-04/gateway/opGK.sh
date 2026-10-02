@@ -1,0 +1,127 @@
+#!/bin/bash
+# opGK v1 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
+# the cross-host inbox (POMAR-SOW-04 §44; the council's ruling of 2026-10-01
+# 23:11Z §7). Key generation and binding are Rod's acts: the stream never
+# makes, copies, moves or reads a key.
+# Run with sudo by the operator, on the MacBook, as ONE script:
+#   sudo bash opGK.sh make            one ed25519 key for rodbot; prints only
+#                                     its public half and fingerprint
+#   sudo bash opGK.sh pin HOST FPR    pins the gateway's host key, only if the
+#                                     key HOST serves has fingerprint FPR (the
+#                                     one ZEO-RT gives when it binds the key)
+#   sudo bash opGK.sh show            the public half, both fingerprints, the
+#                                     modes; changes nothing
+#
+# make refuses, changing nothing, if either key file exists: it never replaces
+# a key. The key is made by ssh-keygen running as rodbot under umask 077, so
+# the private half is created 0600 and rodbot's from its first byte; it is
+# never printed, copied or read by this script. It has no passphrase: the
+# client runs unattended, and the gateway's forced command limits the key to
+# five verbs for one seat (SOW-41 §12). The public half goes to ZEO-RT, and
+# nothing else leaves the MacBook.
+# pin refuses, writing nothing, unless the key HOST serves now has exactly the
+# fingerprint FPR; the pin file is created 0600, rodbot's, and the client
+# trusts no other (StrictHostKeyChecking=yes, no global known hosts).
+# Every FAIL counts in the final line and the exit status. Logged to /Users/Shared/zeo-prep/.
+set -u
+U=rodbot
+H=/Users/rodbot
+SSHD=$H/.ssh
+KEY=$SSHD/pomar-gateway_ed25519
+KH=$SSHD/pomar-gateway_known_hosts
+TS=$(date -u +%Y%m%dT%H%M%SZ)
+MODE=${1:-}
+LOG=/Users/Shared/zeo-prep/pomar-opGK-${MODE:-none}-$TS.log
+mkdir -p /Users/Shared/zeo-prep
+exec > >(tee -a "$LOG") 2>&1
+FAILED=0
+say() { printf '%-5s %s\n' "$1" "$2"; }
+bad() { say FAIL "$1"; FAILED=1; }
+finish() { say DONE "opGK $MODE finished (failed=$FAILED). Log: $LOG. Say 'GK $MODE done' in the chat, or 'stuck at GK $MODE'."; exit $FAILED; }
+
+case "$MODE" in
+    make|show) [ $# = 1 ] || { say FAIL "usage: sudo bash opGK.sh $MODE"; exit 2; } ;;
+    pin) [ $# = 3 ] || { say FAIL "usage: sudo bash opGK.sh pin HOST SHA256:FINGERPRINT"; exit 2; } ;;
+    *) say FAIL "usage: sudo bash opGK.sh make | pin HOST FPR | show"; exit 2 ;;
+esac
+[ "$(id -u)" = 0 ] || { say FAIL "run it with sudo (as shown in the runbook)"; exit 1; }
+[ "$(scutil --get LocalHostName)" = ENG-UK-0006 ] || { say FAIL "this runs on the MacBook (ENG-UK-0006)"; exit 1; }
+id -u "$U" >/dev/null 2>&1 || { say FAIL "no account $U"; exit 1; }
+cd /
+say INFO "opGK $MODE $TS on macOS $(sw_vers -productVersion)"
+
+as_u() { (cd "$H" && sudo -u "$U" /bin/sh -c 'umask 077 && exec "$@"' sh "$@"); }
+# owner and mode of a path, as "user mode"
+om() { stat -f '%Su %Lp' "$1" 2>/dev/null; }
+# the fingerprint field of the first key in a public-key or known-hosts file
+fpr() { ssh-keygen -l -E sha256 -f "$1" 2>/dev/null | awk 'NR == 1 { print $2 }'; }
+
+# sshdir_ok: rodbot's ~/.ssh exists, is rodbot's and 0700; made so if absent.
+sshdir_ok() {
+    if [ ! -e "$SSHD" ]; then
+        as_u /bin/mkdir -m 0700 "$SSHD" || { bad "could not make $SSHD"; return 1; }
+        say OK "made $SSHD (0700, $U)"
+    fi
+    [ -d "$SSHD" ] && [ ! -L "$SSHD" ] || { bad "$SSHD is not a plain directory"; return 1; }
+    [ "$(om "$SSHD")" = "$U 700" ] || { bad "$SSHD is $(om "$SSHD"), want '$U 700'"; return 1; }
+}
+
+show() {
+    if [ -e "$KEY" ]; then
+        [ "$(om "$KEY")" = "$U 600" ] && say OK "the private half is $U's, 0600 (not read, not printed)" || bad "the private half is $(om "$KEY"), want '$U 600'"
+    else
+        say INFO "no key yet"
+    fi
+    if [ -e "$KEY.pub" ]; then
+        [ "$(om "$KEY.pub")" = "$U 600" ] || [ "$(om "$KEY.pub")" = "$U 644" ] || bad "the public half is $(om "$KEY.pub")"
+        say INFO "public half: $(cat "$KEY.pub")"
+        say INFO "key fingerprint: $(fpr "$KEY.pub")"
+    fi
+    if [ -e "$KH" ]; then
+        [ "$(om "$KH")" = "$U 600" ] && say OK "the host pin is $U's, 0600" || bad "the host pin is $(om "$KH"), want '$U 600'"
+        [ "$(grep -c . "$KH")" = 1 ] || bad "the host pin holds $(grep -c . "$KH") lines, want 1"
+        say INFO "pinned host: $(awk '{ print $1 }' "$KH") $(fpr "$KH")"
+    else
+        say INFO "no host pinned yet"
+    fi
+}
+
+case "$MODE" in
+make)
+    sshdir_ok || finish
+    if [ -e "$KEY" ] || [ -e "$KEY.pub" ] || [ -L "$KEY" ] || [ -L "$KEY.pub" ]; then
+        bad "a key is already at $KEY: nothing replaced (show prints it)"
+        finish
+    fi
+    as_u /usr/bin/ssh-keygen -q -t ed25519 -N '' -C pomar-gateway -f "$KEY" </dev/null || { bad "ssh-keygen failed"; finish; }
+    say OK "made one ed25519 key, as $U, under umask 077"
+    show
+    say INFO "give ZEO-RT the public half above, and nothing else"
+    ;;
+pin)
+    HOST=$2 WANT=$3
+    printf '%s' "$HOST" | grep -Eq '^[a-z0-9]([a-z0-9.-]{0,251}[a-z0-9])?$' || { bad "HOST must be a plain host name"; finish; }
+    printf '%s' "$WANT" | grep -Eq '^SHA256:[A-Za-z0-9+/]{43}$' || { bad "FPR must be SHA256: and 43 base64 characters"; finish; }
+    sshdir_ok || finish
+    [ -e "$KH" ] || [ -L "$KH" ] && { bad "a host is already pinned at $KH: nothing replaced (show prints it)"; finish; }
+    T=$(mktemp -d /private/tmp/opGK.XXXXXX) || { bad "no temporary directory"; finish; }
+    ssh-keyscan -4 -T 10 -t ed25519 "$HOST" 2>/dev/null | grep -v '^#' >"$T/scan"
+    [ "$(grep -c . "$T/scan")" = 1 ] || { bad "$HOST served $(grep -c . "$T/scan") ed25519 host keys, want 1: nothing pinned"; rm -f "$T/scan"; rmdir "$T"; finish; }
+    GOT=$(fpr "$T/scan")
+    if [ "$GOT" != "$WANT" ]; then
+        rm -f "$T/scan"; rmdir "$T"
+        bad "$HOST serves $GOT, not $WANT: nothing pinned. Tell ZEO-RT; do not retry with the served one"
+        finish
+    fi
+    # rodbot cannot enter root's temporary directory: the line goes on stdin,
+    # and noclobber refuses a pin that appeared since the check above.
+    as_u /bin/sh -c 'set -C; cat > "$1"' sh "$KH" <"$T/scan" || { bad "could not write $KH"; finish; }
+    rm -f "$T/scan"; rmdir "$T"
+    say OK "$HOST serves $WANT: pinned"
+    show
+    ;;
+show)
+    show
+    ;;
+esac
+finish

@@ -1,0 +1,26 @@
+$ netstat -an -p tcp | grep -E "[.:]5900 .*LISTEN"; echo "-- sleep assertions (names only)"; pmset -g assertions | grep -iE "PreventSystemSleep|PreventUserIdleSystemSleep|caffeinate" | head -8; echo "-- docker/vm processes"; pgrep -lf -i "docker|com.docker|colima|qemu|containermanagerd|Virtualization" | cut -c1-120; echo "-- pomar-data"; ls -la /Users/rodbot/zeo/pomar-data; echo "-- pmset autorestart key"; pmset -g | grep -i autorestart || echo "autorestart: not shown by pmset -g"; echo "-- brew go"; brew list --versions go
+# at 2026-09-23T19:17:08Z
+tcp4       0      0  *.5900                 *.*                    LISTEN     
+tcp6       0      0  *.5900                 *.*                    LISTEN     
+-- sleep assertions (names only)
+   PreventSystemSleep             0
+   PreventUserIdleSystemSleep     1
+   pid 93179(caffeinate): [0x00001c68000195bb] 00:00:35 PreventUserIdleSystemSleep named: "caffeinate command-line tool"  
+	Details: caffeinate asserting for 300 secs
+	Localized=THE CAFFEINATE TOOL IS PREVENTING SLEEP.
+-- docker/vm processes
+637 /usr/libexec/containermanagerd_system --runmode=privileged --user-container-mode=current --bundle-container-mode=glo
+776 /usr/libexec/containermanagerd --runmode=agent --user-container-mode=current --bundle-container-mode=proxy --system-
+791 /usr/libexec/containermanagerd --runmode=agent --user-container-mode=current --bundle-container-mode=proxy --system-
+902 /usr/libexec/containermanagerd --runmode=agent --user-container-mode=current --bundle-container-mode=proxy --system-
+41875 /usr/libexec/containermanagerd --runmode=agent --user-container-mode=current --bundle-container-mode=proxy --syste
+84556 /usr/libexec/containermanagerd --runmode=agent --user-container-mode=current --bundle-container-mode=proxy --syste
+-- pomar-data
+total 0
+drwx------  2 rodbot  staff   64 Sep 23 19:18 .
+drwx------  8 rodbot  staff  256 Sep 23 19:59 ..
+-- pmset autorestart key
+autorestart: not shown by pmset -g
+-- brew go
+go 1.27.0
+# exit 0

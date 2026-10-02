@@ -1,0 +1,33 @@
+# applying the structural-directories ruling to the data root, pomar built from head=36f47e315e04eac54b1ef25a34b11872be47c0b1, 2026-09-23T21:39:43Z
+$ pomar venue status (before)
+fill: 61% (limit 85%, heavy work allowed)
+open objects: 3
+  image UNCLASSIFIED image-store created path=store
+  image UNCLASSIFIED kernel created path=kernels/vmlinux-6.18.35-197-debug
+  volume UNCLASSIFIED tmp created path=tmp
+unaccounted: 0
+# exit 0
+$ pomar venue classify -kind image -id kernel -class cache
+venue classify: ok
+# exit 0
+$ pomar venue classify -kind image -id image-store -class cache
+venue classify: ok
+# exit 0
+$ pomar venue classify -kind volume -id tmp -class cache
+venue classify: ok
+# exit 0
+$ pomar venue init
+venue init: ok
+# exit 0
+$ pomar venue status (after)
+fill: 61% (limit 85%, heavy work allowed)
+open objects: 3
+  image cache image-store created path=store
+  image cache kernel created path=kernels/vmlinux-6.18.35-197-debug
+  volume cache tmp created path=tmp
+unaccounted: 0
+# exit 0
+$ tail -3 ledger.jsonl
+{"seq":16,"time":"2026-09-23T21:39:43.811975Z","op":"classify","kind":"image","class":"cache","id":"kernel","path":"kernels/vmlinux-6.18.35-197-debug"}
+{"seq":17,"time":"2026-09-23T21:39:43.844505Z","op":"classify","kind":"image","class":"cache","id":"image-store","path":"store"}
+{"seq":18,"time":"2026-09-23T21:39:43.871285Z","op":"classify","kind":"volume","class":"cache","id":"tmp","path":"tmp"}

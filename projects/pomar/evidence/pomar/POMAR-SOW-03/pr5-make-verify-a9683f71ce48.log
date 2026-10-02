@@ -1,0 +1,41 @@
+$ make verify HYGIENE_DENYLIST=<records>/projects/pomar/config/hygiene-denylist.txt HYGIENE_REQUIRE=1
+# at 2026-09-23T21:07:13Z head=a9683f71ce48829c6399b0549669ff9ccb2ca8ba branch=pb-05-first-boot tree-clean=yes
+=== versions
+go version go1.27.0 darwin/arm64
+  ProductName:		macOS
+  ProductVersion:		26.4
+  BuildVersion:		25E246
+a9683f71ce48829c6399b0549669ff9ccb2ca8ba
+=== no-docker
+=== hygiene
+hygiene: deny-list entries=17 sha256=6cf93fa75be31fc33679bda21d3b1270cf0811aeab5f4df01e99d5a35e002654
+hygiene: files=27 findings=0
+=== gofmt
+=== go vet
+=== go test
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar	0.715s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-hygiene	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/internal/hygiene	0.398s
+ok  	github.com/zeroemployeeorg/pomar/internal/smoke	1.069s
+ok  	github.com/zeroemployeeorg/pomar/internal/venue	1.417s
+=== swift build
+swift-driver version: 1.127.14.1 Apple Swift version 6.2.1 (swiftlang-6.2.1.4.8 clang-1700.4.4.1)
+Building for debugging...
+Build of product 'pomar-host' complete! (7.51s)
+=== swift test
+Building for debugging...
+Build complete! (32.24s)
+◇ Test run started.
+↳ Testing Library Version: 1400
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Test kernelDescribesArm64Guest() started.
+◇ Test guestPlatformIsLinuxArm64() started.
+✔ Test guestPlatformIsLinuxArm64() passed after 0.001 seconds.
+✔ Test kernelDescribesArm64Guest() passed after 0.001 seconds.
+✔ Test run with 2 tests in 0 suites passed after 0.001 seconds.
+=== swift sign (ad-hoc, virtualization entitlement)
+/Users/rodbot/zeo/code/pomar/host/.build/arm64-apple-macosx/debug/pomar-host: replacing existing signature
+	[Key] com.apple.security.virtualization
+pomar-host 0.0.0-dev containerization 0.45.0
+=== make verify GREEN ===
+# exit 0

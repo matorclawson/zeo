@@ -1,0 +1,51 @@
+$ gh api tags (apple/containerization, apple/container); kernel default in container source
+# at 2026-09-23T19:15:48Z
+0.46.0 ee881d61d72a8e54e7c79f300a0be157b909e64f
+0.45.0 9eacc197d7c3663eb29cbab6d51244ede6d1cd7d
+0.44.0 d7fc7c15a257e348000f3ed3708e84a9d33add97
+0.43.0 2faaf9b4aff48a4745ef3d26c3f1450c1228fdf0
+0.42.0 c0185aea5c04fcd4d1cfe9359e0066a380835403
+0.41.0 5427fd21ded4b84034126caef5b3182900b4776d
+0.40.2 5796abeaea5c25da3a0f32b6edee9219c7754c5b
+0.40.1 7800b4642171561c95b5f55500b19e5dce5acd45
+== container tags
+1.4.1 9a8917ca2da5cd6ba059b9ba5ca5a74892e9bb7d
+1.4.0 26bdf462d7aeb13b5984537f3e54a945f2ec8403
+1.3.1 a9a62e28f6beb88940122a3d7b286f2d5ae8053a
+1.3.0 d6de5694200468d99a61662bfb9bb3aba763e3e5
+1.2.2 0190097d06df0b9065f4c2d2c7873c649d81d493
+== container 1.4.1 release assets
+container-1.4.1-installer-signed.pkg
+container-dSYM.zip
+container-installer-unsigned.pkg
+== kernel default (container 1.4.1)
+docs/container-system-config.md
+docs/tutorials/container-system-config-tutorial.md
+docs/tutorials/start-here.md
+Sources/ContainerTestSupport/KernelFixture.swift
+Sources/ContainerPersistence/ContainerSystemConfig.swift
+== containerization Package.swift swift-tools at 0.33.3
+// swift-tools-version: 6.2
+//===----------------------------------------------------------------------===//
+// Copyright © 2025-2026 Apple Inc. and the Containerization project authors.
+== containerization README requirements
+18:- [Create an optimized Linux kernel for fast boot times](./kernel/).
+27:Containerization executes each Linux container inside of its own lightweight virtual machine. Clients can create dedicated IP addresses for every container to remove the need for individual port forwarding. Containers achieve sub-second start times using an optimized [Linux kernel configuration](/kernel) and a minimal root filesystem with a lightweight init system.
+39:- macOS 26
+40:- Xcode 26
+42:Older versions of macOS are not supported. 
+53:## Linux kernel
+55:A Linux kernel is required for spawning lightweight virtual machines on macOS.
+56:Containerization provides an optimized kernel configuration located in the [kernel](./kernel) directory.
+58:This directory includes a containerized build environment to easily compile a kernel for use with Containerization.
+60:The kernel configuration is a minimal set of features to support fast start times and a lightweight environment.
+63:To solve this Containerization provides first class APIs to use different kernel configurations and versions on a per container basis.
+64:This enables containers to be developed and validated across different kernel versions.
+66:See the [README](/kernel/README.md) in the kernel directory for instructions on how to compile the optimized kernel.
+68:### Kernel Support
+70:Containerization allows user provided kernels but tests functionality starting with kernel version `6.14.9`.
+72:### Pre-built Kernel
+74:If you wish to consume a pre-built kernel, make sure it has `VIRTIO` drivers compiled into the kernel (not merely as modules).
+76:The [Kata Containers](https://github.com/kata-containers/kata-containers) project provides a Linux kernel that is optimized for containers, with all required configuration options enabled. The [releases](https://github.com/kata-containers/kata-containers/releases/) page contains downloadable artifacts, and the image itself (`vmlinux.container`) can be found in the `/opt/kata/share/kata-containers/` directory. 
+80:Install the recommended version of Xcode.
+82:Set the active developer directory to the installed Xcode (replace `<PATH_TO_XCODE>`):

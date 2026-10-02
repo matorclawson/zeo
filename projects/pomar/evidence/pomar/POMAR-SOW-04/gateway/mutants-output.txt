@@ -1,0 +1,32 @@
+CAUGHT the secrets line also on ssh's arguments
+    FAIL  start: the command is session start --seat pomar, for zeo-gateway@ the pinned host
+    FAIL  start: no secret in any argument
+    FAIL  inbox: the command is just inbox
+    FAIL  ack: --message-id m1, the token on stdin
+    FAIL  no process ever had a canary or a request id in its arguments
+    FAIL  static: the lines that touch a secret are exactly the reviewed ones (builtins, the helpers, file paths)
+    TOTAL pass=27 fail=6
+CAUGHT a new request id on every start
+    FAIL  the next start sends that same request id
+    FAIL  static: the lines that touch a secret are exactly the reviewed ones (builtins, the helpers, file paths)
+    TOTAL pass=31 fail=2
+CAUGHT the secrets line written to the log
+    FAIL  a stale generation: exit 3, one call, the token in its message redacted
+    FAIL  the log, stdout and stderr hold no canary
+    FAIL  static: the lines that touch a secret are exactly the reviewed ones (builtins, the helpers, file paths)
+    TOTAL pass=30 fail=3
+CAUGHT a secret handed to an external command
+    FAIL  static: the lines that touch a secret are exactly the reviewed ones (builtins, the helpers, file paths)
+    TOTAL pass=32 fail=1
+CAUGHT the key made without umask 077
+    FAIL  make: exit 0, ~/.ssh made 0700, the private half 0600 (umask 077 from its first byte)
+    FAIL  show: exit 0, no host yet, the private half not printed
+    FAIL  pin when the host serves FPR: pinned, 0600, one line, no comment line
+    FAIL  show: both fingerprints, no FAIL
+    TOTAL pass=17 fail=4
+CAUGHT show prints the private half
+    FAIL  make: the private half is never printed
+    FAIL  show: exit 0, no host yet, the private half not printed
+    FAIL  no log holds the private half
+    TOTAL pass=18 fail=3
+ALL CAUGHT

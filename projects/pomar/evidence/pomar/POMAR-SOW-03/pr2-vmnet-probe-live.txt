@@ -1,0 +1,23 @@
+# live vmnet probe, 2026-09-23T19:53:00Z, pomar-host built from branch pb-02-swift-host (uncommitted working tree at this point; the committed head re-runs it in make verify evidence)
+$ ifconfig -l   (before)
+lo0 gif0 stf0 anpi2 anpi1 anpi0 en4 en5 en6 en1 en2 en3 bridge0 ap1 en0 awdl0 llw0 utun0 utun1 utun2 utun3 utun4 utun5 utun6 utun7 utun8 utun9 utun10 en12 utun11 utun12 utun13
+
+== 1. unsigned control: strip signature
+/Users/rodbot/zeo/code/pomar/host/.build/arm64-apple-macosx/debug/pomar-host: code object is not signed at all
+# exit 137
+
+== 2. ad-hoc signed, entitlement com.apple.security.virtualization only
+{
+  "com.apple.security.virtualization" => true
+}
+CodeDirectory v=20400 size=151244 flags=0x2(adhoc) hashes=4715+7 location=embedded
+Signature=adhoc
+$ pomar-host probe-vmnet host
+mode=host created subnet=192.168.128.0/24 gateway=192.168.128.1
+# exit 0
+$ pomar-host probe-vmnet shared
+mode=shared created subnet=192.168.64.0/24 gateway=192.168.64.1
+# exit 0
+
+$ ifconfig -l   (after)
+lo0 gif0 stf0 anpi2 anpi1 anpi0 en4 en5 en6 en1 en2 en3 bridge0 ap1 en0 awdl0 llw0 utun0 utun1 utun2 utun3 utun4 utun5 utun6 utun7 utun8 utun9 utun10 en12 utun11 utun12 utun13
