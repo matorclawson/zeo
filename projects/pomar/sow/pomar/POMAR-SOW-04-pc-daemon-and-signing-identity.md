@@ -2409,7 +2409,7 @@ This is preparation, not another approval stage. R-40's prerequisite and Rod's d
 - **`~/zeo/tmp/pomar/au`** (845 MB) is the authorisation run's scratch directory. The stream can't remove a tree, so it's yours to remove.
 - **#38's first body revision** still holds a deny-listed name (§45). Deleting it is yours.
 
-The upgrade FINDING goes in §62 (§61 records the council's 05:57Z ruling).
+The upgrade FINDING goes in §63 (§62 records the ticket of 2026-10-02 17:45Z).
 
 ## 59. The npm fixture is merged; a class names its lock's path (PR #42); no guest image has node (2026-10-02)
 
@@ -2519,3 +2519,52 @@ The upgrade FINDING goes in §62 (§61 records the council's 05:57Z ruling).
 - **Next:** a PR for a base per class with explicit class-to-base selection, then the guest proof on the development manager.
 
 **The sequence stands:** CI-1 corrected and the packet reviewed, then v11 → CI-1 → CI-4.
+
+## 62. ZEO-RT's CI-1 v3 and gateway answers, reviewed; a ticket for the council (2026-10-02)
+
+**The operator, 2026-10-02:** the council is summoned. POMAR provides a ticket with everything done, the open questions, and what it needs from the council.
+
+**ZEO-RT's answers** (#728 5946483826, 06:05Z; `council-1002b/`). **This sat unread for about 11 hours, POMAR's slip:** POMAR reads #728 only when Rod writes.
+
+**CI-1 v3** (`zci1-account.sh`, 129 lines, `4537201ea3ec92d75a86a7d660e292619a541cda950894470f1c150a9a608d25`; extracted from the post, hash matching; `zci1-account-v3.sh.txt`). **POMAR's review: compatible with CI-4 v4, and the council's four findings are addressed.**
+- **The exit status:** `NOT OK` exits 1.
+- **Failed probes:**
+  - a lookup STOPs unless it's `eDSRecordNotFound`;
+  - the ID is free only if both searches succeed and are empty;
+  - membership comes from `dsmemberutil`'s words, in lower case;
+  - only "Permission denied" counts as denial, and only if the probe ran.
+- **An account that differs from the baseline** STOPs without recommending removal, and `pomarctl` isn't counted as a difference.
+- **Sudo:** the `sudo -n` wording is honest, and `sudo -l -U` is read by its words.
+- **Measured on this MacBook:**
+  - `eDSRecordNotFound` is the exact text;
+  - a search that finds nothing exits 0 with empty output;
+  - ID 460 is free;
+  - `dsmemberutil` answers in lower case here.
+- **Notes:**
+  - `sudo -l -U`'s answers need root to measure, and an unrecognised answer fails closed;
+  - CI-1 reads a missing `com.apple.access_ssh` as not a member, while CI-4 v4 fails closed. The group exists here. This went to the council as a question.
+
+**The gateway contract, answered and accepted:**
+- `session start` returns `{seat, generation, token, expires_at}`;
+- `ack`, `answer` and `end` print nothing on success;
+- a refusal exits 3, with the code on stderr's first line, and never 255;
+- `ack` is idempotent per message id;
+- `answer` is idempotent per operation id, and the same id with different bytes is `message.operation_conflict`;
+- a repeated `end` is refused as stale until ZEO-RT's forced-command PR makes it idempotent;
+- the flags are confirmed, with the seat fixed by `restrict,command="… --seat pomar"`.
+
+**`pomar-inbox` v1 already matches.** **v2 follows ZEO-RT's committed contract file:** it names `operation_conflict`, runs its sandbox against the file, and adds the binding readback.
+
+**The ticket** (#728 5957965223; `council-1002b/c-5957965223.md.txt`) covers the state (nothing has run on the host since the rulings), what was done under each ruling, the review above, and **seven questions:**
+1. clear v11 and CI-4 v4, the critical path;
+2. clear CI-1 v3;
+3. clear the gateway drafts, and add an `opGK.sh retire` step or not;
+4. confirm Node 24.21.0 slim for the base-per-class PR and the proof;
+5. keep CI-4 fail-closed on a missing group, or align it;
+6. the dates, moved by a day and conditional;
+7. whether POMAR should read #728 on a schedule between Rod's messages.
+
+**Rod's acts:**
+- attach `review-packet-20261002.md` (`6c104ba8…`) to the adviser;
+- remove `~/zeo/tmp/pomar/au`;
+- delete #38's first description revision.
