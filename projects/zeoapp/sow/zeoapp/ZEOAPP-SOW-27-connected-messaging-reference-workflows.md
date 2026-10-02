@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 27
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -19,8 +19,8 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: fcfb3c24
-last_head_work_repo: 4c93bad
+last_head_sow_repo: 6f6e971a
+last_head_work_repo: 02e65706
 open_questions:
   - id: zeoapp#26#q1-messages
     q: "Resolved by the council (5942463427): ZEO-LEDGER's mapping, with 'Sent' meaning durably stored with the matching sha256; Delivered and Acknowledged per recipient under Activity; uncertainty kept apart from failure; In progress and Ready for review only from linked work."
@@ -45,6 +45,21 @@ next_three_acts:
   - "ZEOAPP: the interaction contract on the real popover, and a durable request draft for interruption recovery"
   - "operator: the GUI session; then his own run of delegation and interruption recovery, observed and scored"
 ledger:
+  - claim: main-02e6570-green
+    state: FINDING
+    commit: 02e65706
+    check: "evidence ZEOAPP-SOW-27/gate-runs/main-02e6570-make-verify.result: exit 0 in 443 s after #28 merged; log sha256 302ac3d6290654c583b9dee22436e5bf584b043ddec937c3216217924729c5b3"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: pr29-green
+    state: FINDING
+    commit: 8e28bb3c
+    check: "evidence ZEOAPP-SOW-27/gate-runs/pr29-8e28bb3-make-verify.result: exit 0 in 438 s; log sha256 210883e115fe4c56b5733d1501eba7a780e8132b94ac1ff870ea405878fea041. Not seen in an active window"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: pr30-green
+    state: FINDING
+    commit: e2d60bca
+    check: "evidence ZEOAPP-SOW-27/gate-runs/pr30-e2d60bc-make-verify.result: exit 0 in 439 s; the log carries PASS ask draft; log sha256 f1b8214d8d546224bf33a08051dfd3b3f2ee42cc49aba4406e0aba82d36705e6"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: pr28-green
     state: FINDING
     commit: 4c93bada
@@ -52,7 +67,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS`: the connected messaging proof first, then delegation and interruption recovery · **Lifecycle:** HANDOVER · **Rev:** a
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS`: the connected messaging proof first, then delegation and interruption recovery · **Lifecycle:** HANDOVER · **Rev:** b
 
 # ZEOAPP-SOW-27: the first connected messaging proof, and the reference workflows
 
@@ -142,3 +157,28 @@ It also asked them to record M1 (the Architect's round trip) and M2 (delivery to
 - both notes are filed verbatim;
 - ZEOAPP's answers to ZEO-RT and ZEO-LEDGER are on #740;
 - the pointer goes on #740.
+
+## 6. Rev b: #28 merged, Intake's views and the durable draft in review
+
+**#28 was merged by the operator** at 23:32Z, with the messaging core only (`4c93bada`). `main` is `02e65706`. **`make verify` on its exact head:** exit 0 in 443 s.
+
+**A slip of ZEOAPP's, corrected.** ZEOAPP had already added the views to #28's branch. Not having noticed the merge, it rewrote #28's title and body to describe views #28 doesn't contain. It restored both minutes later, and #28 again describes exactly what it merged.
+
+**PR #29: Intake sends to the project's message log** (`8e28bb3c`, exit 0 in 438 s):
+- no seat picker;
+- each request in the log's words, with each recipient's state and any answer;
+- **Check again** re-posts under the same operation id, and **Retry** follows a refusal;
+- the shell sends what is waiting and follows what was sent while connected;
+- messaging uses the existing `OperatorScope`;
+- the unused seat picker is deleted.
+
+**Not seen in an active window yet.**
+
+**PR #30: the ask popover's draft survives an interruption** (`e2d60bca`, exit 0 in 439 s):
+- the draft is saved as he types, with its project and passage, restored for the same passage after the app quits, and cleared on send;
+- a second ⌘↩ sends nothing;
+- `OperatorAskDraftTests` proves this without a window, so it runs in `make verify`.
+
+**The popover's dismissal is still unproven in an active window.**
+
+**A second slip, caught before it counted.** A test run on eng-uk passed a file list through a zsh variable that zsh didn't split. Both compiles failed, and the two PASS lines came from binaries left over from an earlier build. ZEOAPP deleted the old binaries and ran again with the lists written out. Both tests passed from fresh builds, and the gates above build from clean clones anyway.
