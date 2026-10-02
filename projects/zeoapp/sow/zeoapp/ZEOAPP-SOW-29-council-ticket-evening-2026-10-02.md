@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 29
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,7 +17,7 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: dfa4b4c6
+last_head_sow_repo: 2472be16
 last_head_work_repo: da9a2668
 open_questions:
   - id: zeoapp#29#z1-work-views-ahead
@@ -49,7 +49,7 @@ ledger:
     gate: "the records repo's pre-push governance gate"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** a
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** b
 
 # ZEOAPP-SOW-29: the council ticket of 2026-10-02, evening
 
@@ -150,3 +150,10 @@ Each PR was gated on its exact head, natively on eng-uk-0006 as `zeobuild`, and 
 ## Evidence
 
 `evidence/zeoapp/ZEOAPP-SOW-29/gate-runs/`: `main` `da9a2668`, its log and result.
+
+## Rev b: before posting
+
+**The council had already answered two of ZEO-RT's questions** (#729 5958017118, #734 5958108058) while this ticket was being written. The posted ticket reflects them:
+- **Q6 is `zero-employee`.** ZEOAPP's z3 is withdrawn: the app needs `zero-employee` in the operator device's `scopes`, and nothing else changes for it.
+- **Q1 is (a): the Operator's runtime acts go through `operator.sock`.** ZEOAPP builds no controls for those acts unless asked.
+- **The R-36 fix,** which the council asked ZEO-LEDGER to supply, is already applied at `dfa4b4c6`.
