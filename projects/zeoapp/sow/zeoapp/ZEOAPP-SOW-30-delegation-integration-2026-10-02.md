@@ -11,7 +11,7 @@ requested_by: "the council's answers z1, z2, z4 (#740 5958176725) and y1-y4 (#74
 status: PROGRESS
 done_when: "draft PR #36 leaves draft: the connected proof has run, and an agreed GUI session gives a qualifying make verify-gui on its exact head with the operator's integration usability assessment"
 restaufwand: "one agreed GUI session, then the review; the code is built"
-lifecycle: DELIVERY
+lifecycle: HANDOVER
 issue_first: true
 cites: "ZEOAPP-SOW-29 (revs a-c, on main)"
 sow_repo: rodriveracom/org-zeroemployeeorg
@@ -75,7 +75,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS` · **Lifecycle:** DELIVERY · **Rev:** a
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · **Rev:** a
 
 # ZEOAPP-SOW-30: delegating from writing, integrated (moved from ZEOAPP-SOW-29 revs d–h)
 
