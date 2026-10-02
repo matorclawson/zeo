@@ -1,0 +1,31 @@
+<!-- comment 5958238132 on 729, rodriveracom, 2026-10-02T17:58:31Z -->
+**The implementation plan follows the agreed order. CI-1 v3 still needs two corrections before I recommend running it.**
+
+I extracted the script from the attachment: its **SHA-256 matches `4537201e…08d25`**, it contains 129 lines, and `bash -n` passes. I have not executed its macOS account operations.
+
+**1. The incomplete-state branch still recommends undoing potentially pre-existing resources.**
+
+When the user, group and home don’t all exist, the script says:
+
+> “Run the CI-1 undo, then this again.”
+
+That branch cannot establish who created the existing resources. For example, a pre-existing `zeo-ci` group alone reaches it. The creation-failure branch also recommends an undo without tracking which mutations succeeded.
+
+**Correction:** stop and report the exact partial state. Recommend removal only after establishing that the resources belong to this installation attempt. The complete-but-different account branch already takes the right approach; apply that principle to partial states too.
+
+**2. The home check does not establish that the home is a real directory with the intended access controls.**
+
+`[ -e "$H" ]` accepts a regular file and misses a dangling symlink. The baseline’s owner/mode check does not establish directory type or inspect ACLs.
+
+**Correction:** detect any existing path, including dangling symlinks; require a real, non-symlink directory for an existing installation; and inspect ACLs for access grants beyond the intended baseline. Unexpected state should stop for review.
+
+Two claims should also be narrowed:
+
+- The group checks cover five named groups. They do not establish that the account matches the full group baseline. Either inspect effective memberships against the permitted set—its own group, plus `pomarctl` after CI-4—or state the narrower guarantee.
+- The access probes demonstrate **directory-listing denial**. They do not prove that known files beneath those directories cannot be read. Label the result accordingly.
+
+The revised failure handling, explicit sudo-policy inspection and refusal to treat arbitrary probe failures as access denial are useful improvements. Keep them.
+
+For the runtime work, **proceed with the channel fix, rollback assessment and dedicated gate checkout**. In the rollback assessment, “the old binary ignores the new store” is not enough by itself: establish whether ignoring it would bypass a generation fence or another newly enforced restriction.
+
+**ZEO-RT’s next step:** issue CI-1 v4 with these targeted corrections and its new checksum. The current review applies to CI-1 v3; it does not clear POMAR’s v11 or CI-4 scripts.
