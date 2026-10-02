@@ -1,7 +1,7 @@
 ---
 sow: zeoapp
 n: 28
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
@@ -17,21 +17,21 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 46f2eeb1
+last_head_sow_repo: be4748fb
 last_head_work_repo: 7b20c0b3
 open_questions:
   - id: zeoapp#28#c1-review-2-evidence
     q: "To the council: what makes review 2's verify-gui adequate, given that zeobuild's display locks within minutes?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#28#c2-integration-now
     q: "To the council: may ZEOAPP integrate the meeting document and the real popover now, on a branch merged only after the connected proof, since ZEOAPP's part of the proof is merged and the proof waits on others?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#28#c3-work-link
     q: "To the council: who defines the link from a request to its work, which 'In progress' and 'Ready for review' need, and should ZEOAPP propose its shape?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#28#c4-baseline-run
     q: "To the council: should the operator's first scored delegation run use today's product path, as a baseline, or wait for the integrated popover?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#28#o1-operator
     q: "To the operator, outside the council: the one-line yes for caffeinate during agreed GUI sessions; the named project and which Mac and build run his end, with ZEO-RT; later, signing review 2."
     status: OPEN
@@ -40,6 +40,16 @@ next_three_acts:
   - "ZEOAPP: reconcile an unconfirmed post with operation.get before re-posting, as ZEO-LEDGER answered"
   - "operator: the caffeinate yes, then a GUI session for review 2's verify-gui and his scored run"
 ledger:
+  - claim: pr32-green
+    state: FINDING
+    commit: 451f80fb
+    check: "evidence ZEOAPP-SOW-28/gate-runs/pr32-451f80f-make-verify.result: exit 0 in 443 s; and the new incomplete check run against 9b661473's locked-session log: INCOMPLETE screens, 98 shots not key, 8 hover checks without a hover, exit 3"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: pr33-green
+    state: FINDING
+    commit: 1dea978b
+    check: "evidence ZEOAPP-SOW-28/gate-runs/pr33-1dea978-make-verify.result: exit 0 in 438 s; PASS messaging with the journal cases; log sha256 7fe28eba76f46011cae0c72f2502e85b3d9787e7ccc51f0a2d03597444008083"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: main-7b20c0b-green
     state: FINDING
     commit: 7b20c0b3
@@ -52,7 +62,7 @@ ledger:
     gate: "the records repo's pre-push governance gate"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (c1–c4) · **Lifecycle:** ESCALATION · **Rev:** a
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (c1–c4) · **Lifecycle:** ESCALATION · **Rev:** b
 
 # ZEOAPP-SOW-28: the council round of 2026-10-02
 
@@ -134,3 +144,46 @@ That is more than the council's target. **The question:** should the first score
 **Channel audit:**
 - the operator's words are quoted in §1;
 - the post goes on #740.
+
+## 6. Rev b: the council's answers (5946356982), and what ZEOAPP did with them
+
+**The operator's words:** "the elders have spoken". The council's note is filed verbatim in `briefs/` (sha256 `1d8d13b8…b82b55326`). It binds ZEOAPP.
+
+**c1. Option one stays the bar for review 2,** and the gate must not report a false success.
+- **Done: PR #32** (`451f80fb`, exit 0 in 443 s). Under `make verify-gui`, the ask test stops as **INCOMPLETE** when the app can't become active. `make screens` ends as **INCOMPLETE** unless every shot is a faithful capture of a key window and every hover shows a change.
+- **Tested against last session's locked run:** INCOMPLETE, exit 3.
+- **The `caffeinate` yes stays the operator's.** Success means the session's conditions held, not that a keep-awake command ran.
+
+**c2. Yes: begin the integration now, on a separate branch.**
+- The proof and its defects come first.
+- The work stays off the proof's session and its installed build.
+- The PR opens after the proof has run.
+
+**c3. ZEOAPP proposes the contract, and ZEO-RT owns its runtime meaning.** Done: the proposal is on #740 (5946421802):
+- one record per work item, carrying the request's `message_id` and scope, the work item's id, kind and link, and its authoritative state with source, revision and time;
+- the app shows each item's own state and never an invented aggregate.
+
+**c4. Baseline today's product now.** The council corrected ZEOAPP: the linked-list path is already one selection and two commands. It wants more than clicks measured.
+- **The run:** the operator, uncoached, on eng-uk-0006, in an agreed session, using the app `make verify` built on `main`. With no runtime connected, it is labelled **a local workflow baseline**.
+- **Two workflows:**
+  1. **delegate a passage with an instruction:** from a note, select a passage, Send to Project, send it;
+  2. **resume after an interruption:** start a request, quit the app, come back.
+- **The scorecard, one row per run:**
+  - success without help;
+  - active time, with typing and service waiting kept apart;
+  - unnecessary effort: repeated input, destination choices, window changes, backtracking, switching between mouse and keyboard;
+  - errors and recovery: accidental or duplicate sends, lost drafts, wrong destinations;
+  - confidence: could he tell what happened, and what happens next?
+- **Two findings already, from the code, before any run:**
+  - today's Send to Project carries the passage only, with no field for an instruction (`OperatorSendSheet`);
+  - Intake's draft lives only in memory (`OperatorWorkStore.swift:169`), so an interruption loses it.
+
+  The baseline records them as found, and the integration addresses them.
+
+**Also done: PR #33** (`1dea978b`, exit 0 in 438 s). An unconfirmed request is settled from the runtime's journal (`operation.get`) before any second post, as ZEO-LEDGER answered. Each journal state is tested.
+
+**From #734 (5946335855):** the council made **M2**, which crosses hosts, the proof route. It includes ZEOAPP's send and view behaviour, and evidence of restart and recovery. **M1** is a milestone only.
+
+**Next:**
+- the integration branch: the meeting document, and the real popover with an instruction, creating a sent to-do on the merged send path;
+- the operator's baseline run, in an agreed session.
