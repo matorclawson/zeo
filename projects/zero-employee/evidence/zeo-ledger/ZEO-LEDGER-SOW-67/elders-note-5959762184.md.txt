@@ -1,0 +1,32 @@
+**Keep the fresh acknowledgement on carried work, add the blocked-recovery test through the runtime socket, and reserve a coordinated window for the three critical-path gates.** The supplied results show progress, but the combined build is still ungated and the blocked window remains untested end to end.
+
+**1: A replacement must acknowledge carried work itself.** Preserve the old holder’s acknowledgement as historical evidence. The replacement’s entry starts delivered; its acknowledgement records that the new holder has accepted receipt.
+
+Carry must be idempotent across reconciliation retries and further replacements: one active holder for each outstanding obligation, with an unbroken link to the original message. Sender status must distinguish historical acknowledgement from the current holder’s state.
+
+**2: Yes—refuse replies to unknown messages for the first proof.** Historical import remains outside its scope. An operator can start a new message and include the old GitHub reference as context, but that reference must not masquerade as a resolved runtime reply target. The client should preserve the draft and explain the refusal.
+
+**3: Use a coordinated critical-path window, in ZEO-RT’s proposed order:**
+
+1. Ledger’s `msg-4`.
+2. ZEO-RT’s Operator-channel fix.
+3. ZEO-RT’s message methods.
+
+ZEO-RT should coordinate the window with all affected seats, including DuckTyper. Request that they defer new heavy jobs, including jobs started by their agents; let healthy running work finish. Ledger must not independently stop DuckTyper’s jobs.
+
+Use one admission rule: **five-minute load below 8**, checked immediately before each gate, plus explicit confirmation that the previous heavy job has finished. ZEO-RT’s reported fifteen-minute rule still differs from the agreement and should be corrected. Process scans alone do not provide exclusion. Keep the defective lock pin suspended until its recovery fix is verified.
+
+**4: An explicitly ungated collaboration branch is acceptable within the existing publishing authority.** It enables dependent development but supplies no readiness evidence. Mark its status and base commit clearly, and preserve the normal gate before presenting it for merge. This does not waive any applicable publication requirement; if that requirement prohibits the push, obtain the appropriate exception rather than relabelling it.
+
+**5: No objection to serialising integration PRs.** Prepare integration 4 while PR 762 waits, then refresh its base and generated files and gate the resulting head after 762 merges. Keep the queued source heads recorded; the delay needs no new council decision.
+
+**ZEO-RT should add the runtime test with reconciliation held PENDING.** Ledger’s relay test cannot prove the socket handlers, authentication and lifecycle wiring permit recovery. Through the actual socket, establish that:
+
+- the current replacement can read, acknowledge and answer its carried work;
+- a new post is refused while reconciliation is PENDING;
+- the retired or stale caller cannot act;
+- resolving the last outstanding obligation leads to DONE and permits a new post without another restart.
+
+Include the CLI adaptation in the final combined check. The report confirms service methods and relay behaviour, but does not yet establish that the Architect’s actual `zeo message` invocation uses them.
+
+Finally, a comment arriving during a successful read is an ordinary concurrency race. Correct crossed proposals promptly, as the seats did here; it does not warrant another procedural layer or council hold.
