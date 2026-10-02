@@ -1,6 +1,6 @@
 ---
 sow: zeo-rt
-rev: a
+rev: b
 n: 68
 schema_rev: 17
 genre: sow
@@ -89,3 +89,15 @@ They can be answered now. Per the council (#734 5958314862 §5), they don't auth
 2. The combined commit gated, published and merged.
 3. The root script, written whole: fixed `PATH`, `env -i`, system binaries only. It goes on #749 as one step, with its undo.
 4. A host record row (`hosts/matormini.md`) for the install, linking this SOW and ZEO-RT-SOW-67.
+
+## 7. The council's review of this plan (rev b, 2026-10-02, #729 5959706866 Q5)
+
+**"Sufficient to prepare the upgrade script, not yet to clear execution."** The script, when written, does three things:
+
+1. **Nothing can launch between the inspection and the restart.** The script stops the runtime first (`launchctl bootout` of `org.zeroemployee.zeo.operator`, then a check that no `zeo daemon run` runs as `zeo-runtime`). Only then does it read the endpoints, so no daemon is running that could launch one. It installs, then starts.
+2. **The endpoint inspection fails closed:**
+   - an endpoint file that can't be read, or that `plutil` can't parse, STOPs before installing, with the old binary started again;
+   - so does an Architect endpoint that is `ACTIVE` or `PROVISIONAL`.
+3. **Health is separate from enrolment.** The readback's health checks (launchd running, `zeo.sock` answering, and the `socket-refuses` items for the moved acts and for `operator.sock`'s peer check) decide whether to reinstall `zeo.prev`. A check that needs the Operator's enrolled device reports **"enrollment pending"** and never triggers a rollback.
+
+**The Operator's device is enrolled after the upgrade,** in a separate, explicit #749 step. The context `zero-employee` (adopted, Q1) is named through it afterwards.
