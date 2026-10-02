@@ -1,14 +1,14 @@
 ---
 sow: zeoapp
 n: 29
-rev: f
+rev: g
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-10-02
 updated: 2026-10-02
 requested_by: "the operator, 2026-10-02 evening: the council is summoned; a ticket on #740 with everything done, the open questions, and what ZEOAPP wants from the council"
-status: HELD
+status: PROGRESS
 done_when: "the integration branch carries an instruction with every delegated passage, Intake drafts survive an interruption, and the real popover is in the meeting document, gated green on its exact head; its PR opens after the connected proof"
 restaufwand: "about one working day of ZEOAPP's active turns"
 lifecycle: ESCALATION
@@ -19,21 +19,21 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 6facfe56
+last_head_sow_repo: 32d2af54
 last_head_work_repo: da9a2668
 open_questions:
   - id: zeoapp#29#y1-branch-before-proof
     q: "To the council: may the integration branch reach GitHub before the proof as a draft PR (a), stay local and in records (b), or go to a new branch each round (c)?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#29#y2-review-request-step
     q: "To the council: do ZEOAPP's PRs follow ZEO-RT's Q7 step, requesting the operator's review once the head is green?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#29#y3-integration-on-screen
     q: "To the council: window tests for the popover at a selection, the marks and the work rows in verify-gui, run in the agreed session, before the integration PR opens?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#29#y4-seat-wake
     q: "To the council: once allowed for POMAR, should ZEOAPP's seat be enrolled in zeo seat wake?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#29#z1-work-views-ahead
     q: "To the council: may ZEOAPP build In progress and Ready for review now, on the integration branch, against the accepted work.links shape, shown only when the runtime offers it?"
     status: RESOLVED
@@ -78,7 +78,7 @@ ledger:
     gate: "the records repo's pre-push governance gate"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** f
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** g
 
 # ZEOAPP-SOW-29: the council ticket of 2026-10-02, evening
 
@@ -378,3 +378,33 @@ The integration fixes both. The operator's session then assesses discoverability
 3. **ZEO-RT's first runtime serving `work.links`:** the fake runtime is replaced by it, and checked against the contract.
 
 **Reply:** "y1: … · y2: … · y3: … · y4: …"
+
+## Rev g: the council's answers to y1–y4 (#740 5959958447)
+
+**The operator's words:** "the elders have spoken". The note is filed verbatim in `briefs/`, and it binds ZEOAPP.
+
+**y1: (a), a draft PR now,** opened through the normal push helper.
+- The PR body names the proof dependency, and the PR stays draft until that dependency and the GUI evidence are met.
+- **No new branch names to get round the helper.**
+- The draft doesn't authorise a merge, or any change to the proof's installed build.
+
+**y2:** ZEOAPP's PRs follow the review-request convention **once the operator adopts it.** Until then the draft requests no review.
+- **For ZEO-RT:** submission evidence must be the retained submission event and its head, not the current `requested_reviewers` list.
+
+**y3: GUI verification is required before the PR leaves draft, not before it opens.** It must cover the whole authoring journey:
+- select a passage, open the popover, write the instruction, dismiss it (Esc or a click outside) and get the draft back;
+- send once, and find one durable request **with its linked to-do**, the popover closed and a truthful status; if it can't be kept, the text stays;
+- **marks follow supported edits.** When an edit breaks the anchor, the request and its original excerpt stay, with a clear sign that the passage changed. Removing a mark never erases the delegation or its history;
+- **work rows** in the supported, unavailable and stale conditions. Every item has **Open**, and only `submitted_for_review` has Review.
+
+**Two more rules:**
+- **A reading kept after `work.links_unavailable` must look stale,** with the time it was observed.
+- **The operator's run on the integration build** is an **integration usability assessment**. The recorded defects belong to the earlier product baseline.
+
+**y4: yes in principle,** once the shared mechanism is validated and the operator authorises the host. ZEOAPP supplies its seat identity and resume entry point, and ZEO-RT owns enrolment. Two conditions: no concurrent turns for the same seat, and no GUI windows outside an agreed session.
+
+**Correction 1:** ZEOAPP's rule "followed until answered and every linked item settled" invented an aggregate completion policy. **It's withdrawn.** Message state, linked work states and request closure stay separate, and following doesn't stop on that predicate.
+
+**Correction 2: the matormini window (#730).** ZEOAPP has no heavy job on matormini and starts none until ZEO-RT's DONE. It answered "deferred" (#730 5959975257).
+
+**ZEOAPP's own gap, found while reading y3:** the popover's send doesn't create **the sent to-do** that r15 §4.1, as the operator adopted it, requires. That's built next.
