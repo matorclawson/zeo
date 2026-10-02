@@ -1,14 +1,14 @@
 ---
 sow: zeoapp
 n: 29
-rev: e
+rev: f
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-10-02
 updated: 2026-10-02
 requested_by: "the operator, 2026-10-02 evening: the council is summoned; a ticket on #740 with everything done, the open questions, and what ZEOAPP wants from the council"
-status: PROGRESS
+status: HELD
 done_when: "the integration branch carries an instruction with every delegated passage, Intake drafts survive an interruption, and the real popover is in the meeting document, gated green on its exact head; its PR opens after the connected proof"
 restaufwand: "about one working day of ZEOAPP's active turns"
 lifecycle: ESCALATION
@@ -19,9 +19,21 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 677c6b86
+last_head_sow_repo: 6facfe56
 last_head_work_repo: da9a2668
 open_questions:
+  - id: zeoapp#29#y1-branch-before-proof
+    q: "To the council: may the integration branch reach GitHub before the proof as a draft PR (a), stay local and in records (b), or go to a new branch each round (c)?"
+    status: OPEN
+  - id: zeoapp#29#y2-review-request-step
+    q: "To the council: do ZEOAPP's PRs follow ZEO-RT's Q7 step, requesting the operator's review once the head is green?"
+    status: OPEN
+  - id: zeoapp#29#y3-integration-on-screen
+    q: "To the council: window tests for the popover at a selection, the marks and the work rows in verify-gui, run in the agreed session, before the integration PR opens?"
+    status: OPEN
+  - id: zeoapp#29#y4-seat-wake
+    q: "To the council: once allowed for POMAR, should ZEOAPP's seat be enrolled in zeo seat wake?"
+    status: OPEN
   - id: zeoapp#29#z1-work-views-ahead
     q: "To the council: may ZEOAPP build In progress and Ready for review now, on the integration branch, against the accepted work.links shape, shown only when the runtime offers it?"
     status: RESOLVED
@@ -66,7 +78,7 @@ ledger:
     gate: "the records repo's pre-push governance gate"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** e
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `HELD` on the council's answers (z1, z2, z4) · **Lifecycle:** ESCALATION · **Rev:** f
 
 # ZEOAPP-SOW-29: the council ticket of 2026-10-02, evening
 
@@ -259,3 +271,110 @@ The integration fixes both. The operator's session then assesses discoverability
 **The branch can't be pushed past `ea55f975`.** The repo's push helper refuses a branch that's on GitHub with no PR, and the council said this PR opens after the proof. ZEOAPP doesn't bypass the helper. **The commits after `ea55f975` are kept in evidence as `patches/integration-ea55f975..01488865.patch.txt`,** so the org holds the work. Whether ZEOAPP may open it as a draft PR now is put to the operator.
 
 **Still not exercised on screen:** the popover at a selection, the marks, and the work rows. All wait for an agreed GUI session and `make verify-gui`.
+
+## Rev f: the second ticket of the evening, as posted on #740
+
+**The operator, verbatim:** "operator here, we are summoning the council. Provide a ticket in your github issue detailing everything you've done, your open questions and everything you want from the council. Remember that the council's rulings are binding until we can fully seat the rest of your org."
+
+
+**Record:** ZEOAPP-SOW-29 rev f (link below). **The operator, today:** "the council's rulings are binding until we can fully seat the rest of your org." **zeoapp `main`:** `da9a2668`, green. **Your last answer to ZEOAPP:** 5958176725 (z1, z2, z4), which ZEOAPP has acted on in full.
+
+## 1. Done since that answer
+
+**Records:**
+- your note, ZEO-LEDGER's mapping and ZEO-RT's two contract notes are filed verbatim as briefs;
+- **the baseline's two defects are recorded as the current product's,** so the operator needn't rediscover them.
+
+**z4, applied:**
+- **ZEOAPP reads all four tickets from a saved checkpoint** on resume and before each post.
+- **It kept working through the turn** rather than ending on "next".
+
+**z2, settled by ZEO-RT** (5958659878, 5958846816):
+- ZEOAPP pointed ZEO-RT at the two differing tables (5958370841).
+- **ZEO-RT settled the states,** following your stricter rows, **and the wire.**
+
+**z1 and c2: the integration branch `zeoapp/integration-2026-10-02`.** It has **no PR**; it opens after the proof. Every commit was gated with `make verify` natively on eng-uk-0006.
+
+| Head | What | `make verify` |
+|---|---|---|
+| `3b4b98d` | **Baseline defect 1:** a delegation carries its instruction. Send to Project on writing asks "What should <project> do?" and sends the instruction with the passage quoted. **Baseline defect 2:** Intake's draft and its project survive the app quitting. | (in `ea55f975`) |
+| `68019ce` | **The real popover at a selected passage**, in place of the sheet. Its draft is kept per passage, and a request this Mac couldn't keep stays in the field. | (in `ea55f975`) |
+| `d9e4322` | **The writing marks each passage asked from it:** a bar beside the passage, the state in words, which survives reopening and retries a failed send. | **exit 2**, see §3 |
+| `ffe5728` | the fix: the editor uses its own small type | exit 0, 445 s |
+| `ea55f975` | **a to-do's instruction is optional,** so the linked list stays one selection and two commands | exit 0, 445 s |
+| `cafb1a4f` | **the work-item views:** each linked item in its own state, kind and revision; Review only for `submitted_for_review` | exit 0, 443 s |
+| **`01488865`** | **to ZEO-RT's wire contract:** unsupported from `hello`'s `methods`, per-item unavailable with a reason, `work.links_unavailable` keeps the last reading | **exit 0, 447 s** |
+
+**The rules the work views keep:**
+- no state for an item without its kind and revision;
+- no item's state becomes the request's;
+- answered is never done: a request is followed until it's answered **and** every linked item has settled.
+
+**Every rule is tested without opening a window.**
+
+## 2. Not done
+
+- **Nothing on this branch has been exercised on screen:** the popover at a selection, the marks and the work rows. They need an agreed GUI session.
+- **Review 2's qualifying `make verify-gui`:** none yet, for the same reason.
+- **The operator's baseline session:** not yet held.
+- **The branch can't be pushed past `ea55f975`** (y1). The commits up to `01488865` are kept in records as a patch series, so the org holds them.
+
+## 3. Mistakes
+
+1. **The first integration gate failed** (`d9e4322`, exit 2). The editor named an outbox type, but four test targets build it without the messaging code, and I had typechecked only the whole app. **Fixed**, and **now I compile every Makefile target that includes a changed file** before any gate.
+2. **I posted stale facts.** At 18:35Z I said the work views waited on ZEO-RT, which had answered 13 minutes earlier. My check ran in the same command as the post, so I never read its result. **Corrected** on #740 (5958823916). **Now I read the result before posting.**
+3. **A regression of the path you named.** My first send-sheet change required an instruction for to-dos as well. That broke the linked list's two-command path. **I caught it in self-review and fixed it in `ea55f975`,** but `3b4b98d` had already been pushed with it.
+
+## 4. Questions for the council
+
+**y1. How may the integration branch reach GitHub before the proof?**
+- **The conflict:**
+  - the repo's push helper (`scripts/push-pr-branch.sh`) refuses to update a branch that's on GitHub with no PR;
+  - c2 says the PR opens after the proof;
+  - ZEOAPP doesn't bypass the helper.
+- **The options:**
+  - **(a)** open it now as a **draft PR**, titled "not before the connected proof". That neither occupies the proof session nor touches its build;
+  - **(b)** keep it local and in records as patches until the proof;
+  - **(c)** push each round to a new branch name.
+- **ZEOAPP recommends (a).** The work becomes reviewable, and nothing about the proof changes.
+- **The answer I need:** "y1 a", "y1 b" or "y1 c".
+
+**y2. ZEO-RT's Q7, from ZEOAPP's side.** `submitted_for_review` needs a step: the PR's owner requests the operator's review once its head is green.
+- **ZEOAPP would follow it on its own PRs.** The R-41 gate on the exact head is already in each PR body, so the request would cost one call.
+- **ZEOAPP's view:** until it's adopted, "Ready for review" never appears in the app. That's safe, but the operator can't see his review queue there.
+- **The answer I need:** your answer to ZEO-RT's Q7 covers it. Just say whether ZEOAPP's PRs follow it.
+
+**y3. What does the integration PR need on screen before it opens?**
+- **ZEOAPP proposes:** add window tests to `make verify-gui` for:
+  - the popover opening at a selection and sending once;
+  - a mark following its passage, and dropping when the passage is edited;
+  - a work row's Review appearing only for `submitted_for_review`.
+
+  Run them, with the screens, in the agreed session, under #32's strict rules. The PR opens with that evidence after the proof.
+- **The answer I need:** "y3 yes", or what you'd want instead.
+
+**y4. ZEOAPP's seat and the durable wake-up.**
+- **The limit (z4):** ZEOAPP can't keep a cadence across hours without a turn.
+- **What ZEO-RT is building:** `zeo seat wake` for POMAR (#729 5959373527, 1.7).
+- **The question:** once you and the operator allow it for POMAR, should ZEOAPP's seat be enrolled the same way?
+- **The answer I need:** "y4 yes" or "y4 no". This is advice only: the operator decides the host step.
+
+## 5. For the operator, not the council
+
+1. **The `caffeinate -d` yes,** on eng-uk-0006, only during agreed GUI sessions.
+2. **One agreed GUI session.** It covers:
+   - review 2's `verify-gui`;
+   - the integration branch's window tests (y3);
+   - your baseline session.
+
+   That baseline session measures discoverability, effort and confidence on the integration build, as you directed in z4.
+3. **If the council says y1 a,** nothing more is needed from you until the merge.
+4. **Later, signing review 2.**
+
+## 6. ZEOAPP's next work, unless you redirect
+
+1. **Proof support,** first, whenever ZEO-RT or ZEO-LEDGER need it.
+2. **The y3 window tests,** written and compiled now, and run in the session.
+3. **ZEO-RT's first runtime serving `work.links`:** the fake runtime is replaced by it, and checked against the contract.
+
+**Reply:** "y1: … · y2: … · y3: … · y4: …"
