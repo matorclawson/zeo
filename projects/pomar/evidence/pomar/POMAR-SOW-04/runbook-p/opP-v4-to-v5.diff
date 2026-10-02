@@ -1,0 +1,180 @@
+2c2
+< # opP v4: runbook P, steps `keys` and `install` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+---
+> # opP v5: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+13a14,16
+> #   sudo bash opP.sh upgrade      the daemon to the reviewed build NEWPIN, keeping its key and the old build (for rollback);
+> #                                 then the readbacks in full and the concurrency re-measured at the new class size
+> #   sudo bash opP.sh rollback     back to the build before the upgrade, from its archive
+44c47
+< case "$MODE" in keys|keys-check|keys-undo|install|check|measure|reboot|after-reboot|undo) ;; *) say FAIL "usage: sudo bash opP.sh keys | keys-check | keys-undo | install | check | measure | reboot | after-reboot | undo"; exit 2 ;; esac
+---
+> case "$MODE" in keys|keys-check|keys-undo|install|check|measure|reboot|after-reboot|undo|upgrade|rollback) ;; *) say FAIL "usage: sudo bash opP.sh keys | keys-check | keys-undo | install | check | measure | reboot | after-reboot | undo | upgrade | rollback"; exit 2 ;; esac
+212c215,216
+<     say INFO "--- concurrency, re-measured as _pomar: $CONC gates at once, twice (r12 section 2); about 15 minutes"
+---
+>     local conc=${MEASURE_CONC:-$(rec class_concurrency)}; conc=${conc:-$CONC}
+>     say INFO "--- concurrency, re-measured as _pomar: $conc gates at once, twice (r12 section 2); about 15 minutes"
+216c220
+<         for i in $(seq 1 $CONC); do
+---
+>         for i in $(seq 1 $conc); do
+223c227
+<         case "$e" in *503*) say OK "run $r: the $((CONC + 1))th start is refused: ${e##*refused }" ;; *) bad "run $r: the $((CONC + 1))th start was not refused: $e"; bad_run=1 ;; esac
+---
+>         case "$e" in *503*) say OK "run $r: the $((conc + 1))th start is refused: ${e##*refused }" ;; *) bad "run $r: the $((conc + 1))th start was not refused: $e"; bad_run=1 ;; esac
+228c232
+<         [ $bad_run = 0 ] && { clean=$((clean + 1)); say OK "run $r: all $CONC gates exited 0"; }
+---
+>         [ $bad_run = 0 ] && { clean=$((clean + 1)); say OK "run $r: all $conc gates exited 0"; }
+230,231c234,299
+<     if [ $clean = 2 ]; then say OK "concurrency $CONC is clean twice as _pomar"; setrec concurrency "$CONC clean twice as _pomar, $TS"
+<     else bad "concurrency $CONC was not clean twice as _pomar: the elders set the step down (r12)"; fi
+---
+>     if [ $clean = 2 ]; then say OK "concurrency $conc is clean twice as _pomar"; setrec concurrency "$conc clean twice as _pomar, $TS"
+>     else bad "concurrency $conc was not clean twice as _pomar: the elders set the step down (r12)"; fi
+> }
+> 
+> # ================================================================ v5: upgrade and rollback
+> # The elders' ruling of 2026-09-27 §3 item 6 and note r31 §4's three conditions:
+> # the signing key is kept; the record keeps the old build and rollback returns
+> # to it; check passes in full after, and concurrency is re-measured because the
+> # class's resources change.
+> NEWPIN=8d78d2b6c54b8b210f3b2bd2437e02d6cc90ab0a   # zeroemployeeorg/pomar main after #29-#33 (approved); make verify GREEN
+> UPGRADE_CLASS_ARGS="-class-name ci-zero-employee -class-vcpu 4 -class-memory-mib 6144 -class-concurrency 3 -class-time-limit 30m -budget-vcpu 12 -budget-memory-gib 24"
+> UPGRADE_CONC=3   # measured clean twice at 4 vCPU x 6 GiB (POMAR-SOW-04 §34)
+> 
+> # build_pin PIN: a clean clone at PIN, built and signed as install does, into $W/build.
+> build_pin() {
+>     B=$W/build; mkdir -p "$B/home" && cd "$B" || { bad "no build dir"; return 1; }
+>     git clone -q "$REPO" src && git -C src checkout -q "$1" && [ "$(git -C src rev-parse HEAD)" = "$1" ] && [ -z "$(git -C src status --porcelain)" ] && say OK "clean checkout at $1" || { bad "clone or checkout failed"; return 1; }
+>     export HOME="$B/home" GOCACHE="$B/gocache" GOPATH="$B/gopath" GOTOOLCHAIN=local GOFLAGS=-mod=readonly
+>     ( cd src && /opt/homebrew/bin/go build -trimpath -o "$B/pomar" ./cmd/pomar ) || { bad "go build failed"; return 1; }
+>     ( cd src && CGO_ENABLED=0 GOOS=linux GOARCH=arm64 /opt/homebrew/bin/go build -trimpath -ldflags=-s -o "$B/pomar-shim-linux-arm64" ./cmd/pomar-shim ) || { bad "shim build failed"; return 1; }
+>     file "$B/pomar-shim-linux-arm64" | grep -q "ARM aarch64.*statically linked" && say OK "the shim is a static linux/arm64 binary" || { bad "the shim is not static linux/arm64"; return 1; }
+>     ( cd src && set -o pipefail && swift build --package-path host --force-resolved-versions 2>&1 | tail -3 ) || { bad "swift build failed"; return 1; }
+>     HB="$(cd src && swift build --package-path host --show-bin-path)/pomar-host"
+>     codesign --force --sign - --entitlements src/host/pomar-host.entitlements "$HB" && codesign -d --entitlements - "$HB" 2>/dev/null | grep -q com.apple.security.virtualization && say OK "pomar-host is signed with the Virtualization entitlement" || { bad "signing failed"; return 1; }
+>     cp "$HB" "$B/pomar-host"
+>     cd /
+> }
+> 
+> # write_plist ARGS...: the daemon's plist, as install writes it, with ARGS
+> # after the fixed ones.
+> write_plist() {
+>     local args="" a
+>     for a in "$BIN/pomar" manager -root "$DATA" -host-bin "$BIN/pomar-host" -kernel-sha256 "$KERNEL_SHA" -shim-bin "$BIN/pomar-shim-linux-arm64" \
+>         -ctl-socket "$CTL" -sign-results $MIRROR_ARGS "$@"; do args="$args<string>$a</string>"; done
+>     cat > "$PLIST" <<PL
+> <?xml version="1.0" encoding="UTF-8"?>
+> <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+> <plist version="1.0"><dict>
+> <key>Label</key><string>$LABEL</string>
+> <key>UserName</key><string>_pomar</string>
+> <key>GroupName</key><string>_pomar</string>
+> <key>ProgramArguments</key><array>$args</array>
+> <key>EnvironmentVariables</key><dict>
+> <key>HOME</key><string>$HOMEDIR</string>
+> <key>TMPDIR</key><string>$HOMEDIR/tmp/</string>
+> <key>PATH</key><string>/usr/bin:/bin:/usr/sbin:/sbin</string>
+> </dict>
+> <key>WorkingDirectory</key><string>$HOMEDIR</string>
+> <key>StandardOutPath</key><string>$MLOG</string>
+> <key>StandardErrorPath</key><string>$MLOG</string>
+> <key>RunAtLoad</key><true/>
+> <key>KeepAlive</key><true/>
+> </dict></plist>
+> PL
+>     chown root:wheel "$PLIST" && chmod 0644 "$PLIST" && plutil -lint "$PLIST" >/dev/null && say OK "plist written and valid" || { bad "plist invalid"; return 1; }
+> }
+> 
+> # stop_daemon, start_daemon: bootout and wait for the manager to be gone;
+> # bootstrap and wait for the control socket.
+> stop_daemon() {
+>     local p; p=$(daemon_pid)
+>     launchctl bootout "system/$LABEL" && say OK "daemon stopped" || { bad "bootout failed"; return 1; }
+>     for i in $(seq 1 60); do [ -n "$p" ] && ps -p "$p" >/dev/null 2>&1 || break; sleep 1; done
+>     [ -n "$p" ] && ps -p "$p" >/dev/null 2>&1 && { bad "the manager (pid $p) is still running"; return 1; }
+>     rm -f "$CTL"
+>     return 0
+232a301,305
+> start_daemon() {
+>     launchctl bootstrap system "$PLIST" && say OK "daemon loaded" || { bad "launchctl bootstrap failed"; return 1; }
+>     for i in $(seq 1 90); do [ -S "$CTL" ] && break; sleep 1; done
+>     [ -S "$CTL" ] && say OK "the control socket is up" || { bad "no control socket after 90 s: $(tail -3 "$MLOG" | tr '\n' '|')"; return 1; }
+> }
+233a307,372
+> # install_bins DIR: the three binaries from DIR, root-owned, and their hashes in the record.
+> install_bins() {
+>     install -d -o root -g wheel -m 0755 "$BIN" && install -o root -g wheel -m 0755 "$1/pomar" "$1/pomar-host" "$1/pomar-shim-linux-arm64" "$BIN/" || { bad "install failed"; return 1; }
+>     for b in pomar pomar-host pomar-shim-linux-arm64; do setrec "sha256_$b" "$(shasum -a 256 "$BIN/$b" | cut -d' ' -f1)"; done
+>     for b in pomar pomar-host; do setrec "cdhash_$b" "$(cdhash "$BIN/$b")"; done
+> }
+> 
+> RECKEYS="pin sha256_pomar sha256_pomar-host sha256_pomar-shim-linux-arm64 cdhash_pomar cdhash_pomar-host"
+> 
+> run_upgrade() {
+>     [ "$(rec pin)" = "$PIN" ] || { bad "upgrade expects the installed build $PIN; the record says $(rec pin)"; return; }
+>     [ -n "$(rec check_ok)" ] || { bad "the readbacks have not passed on the installed build: run check first"; return; }
+>     say INFO "--- 0. the installed build, before anything changes"
+>     identity; alive || return; keyinfo || return
+>     [ "$KID" = "$(rec key_id)" ] || { bad "the key is not the recorded one before the upgrade"; return; }
+>     KID0=$KID
+>     live=$(list | jq '[.[] | select(.state == "starting" or .state == "running" or .state == "stopping")] | length')
+>     [ "$live" = 0 ] && say OK "no attempt is live" || { bad "$live attempt(s) live: the upgrade waits until none are"; return; }
+>     say INFO "--- 1. build from a clean clone at $NEWPIN"
+>     build_pin "$NEWPIN" || return
+>     say INFO "--- 2. keep the old build: archived, and kept in the record (condition 2)"
+>     A=$ARCHBASE/build-$PIN
+>     if [ ! -d "$A" ]; then
+>         mkdir -p "$A" && chown root:wheel "$ARCHBASE" && chmod 700 "$ARCHBASE" "$A" && cp -p "$BIN/pomar" "$BIN/pomar-host" "$BIN/pomar-shim-linux-arm64" "$A/" && cp -p "$PLIST" "$A/plist" || { bad "cannot archive the old build in $A"; return; }
+>     fi
+>     for b in pomar pomar-host pomar-shim-linux-arm64; do [ "$(shasum -a 256 "$A/$b" | cut -d' ' -f1)" = "$(rec "sha256_$b")" ] || { bad "the archived $b is not the recorded build"; return; }; done
+>     say OK "the old build ($PIN) is archived in $A, its hashes checked"
+>     for k in $RECKEYS; do setrec "prev_$k" "$(rec "$k")"; done
+>     setrec prev_archive "$A"
+>     say INFO "--- 3. replace: stop the daemon, install the new build, write the plist, start it"
+>     UP_T=$(date -u +%Y-%m-%dT%H:%M:%S)
+>     stop_daemon || return
+>     install_bins "$W/build" || return
+>     setrec pin "$NEWPIN"; setrec upgraded "$TS"; setrec class_concurrency "$UPGRADE_CONC"
+>     write_plist $UPGRADE_CLASS_ARGS || return
+>     start_daemon || return
+>     say INFO "--- 4. the base re-verify at the manager's start (#27)"
+>     bv=$(grep '"event":"base-verified"' "$DATA/manager/events.jsonl" 2>/dev/null | tail -1)
+>     if [ -n "$bv" ] && [ ! "$(printf '%s' "$bv" | jq -r .time | cut -c1-19)" \< "$UP_T" ]; then
+>         say OK "the base was re-verified at the manager's start: $(printf '%s' "$bv" | jq -c '{time,detail}')"
+>     else
+>         bad "no base-verified event since the upgrade's start ($UP_T): $(grep '"event":"base-verify-failed"' "$DATA/manager/events.jsonl" 2>/dev/null | tail -1 | jq -c '{time,detail}' 2>/dev/null)"
+>     fi
+>     say INFO "--- 5. the readbacks in full (condition 3), with the key kept (condition 1)"
+>     run_check
+>     [ "$KID" = "$KID0" ] && say OK "the key is unchanged across the upgrade ($KID0) (condition 1)" || bad "the key changed across the upgrade: $KID, before $KID0"
+>     say INFO "the class and budget: $(as_r "$BIN/pomar" attempt capacity -socket "$CTL" 2>/dev/null | jq -c '{class:.class.name,vcpu:.class.vcpu,memory_bytes:.class.memory_bytes,concurrency:.class.concurrency,time_limit_s:.class.time_limit_s,host}')"
+>     [ $FAILED = 0 ] && { MEASURE_CONC=$UPGRADE_CONC; run_measure; } || say INFO "the measurement is skipped until the readbacks pass; rollback returns to $PIN"
+> }
+> 
+> run_rollback() {
+>     A=$(rec prev_archive)
+>     [ -n "$(rec prev_pin)" ] && [ -d "$A" ] || { bad "nothing to roll back to: the record has no earlier build"; return; }
+>     say INFO "--- rollback to $(rec prev_pin), from $A"
+>     for b in pomar pomar-host pomar-shim-linux-arm64; do [ "$(shasum -a 256 "$A/$b" | cut -d' ' -f1)" = "$(rec "prev_sha256_$b")" ] || { bad "the archived $b does not match the recorded earlier build"; return; }; done
+>     stop_daemon || return
+>     install -o root -g wheel -m 0755 "$A/pomar" "$A/pomar-host" "$A/pomar-shim-linux-arm64" "$BIN/" || { bad "install failed"; return; }
+>     cp -p "$A/plist" "$PLIST" && chown root:wheel "$PLIST" && chmod 0644 "$PLIST" || { bad "cannot restore the plist"; return; }
+>     for k in $RECKEYS; do setrec "$k" "$(rec "prev_$k")"; done
+>     setrec class_concurrency "$CONC"; setrec rolled_back "$TS"
+>     start_daemon || return
+>     identity; alive; keyinfo && { [ "$KID" = "$(rec key_id)" ] && say OK "the key is unchanged ($KID)" || bad "the key changed"; }
+>     say INFO "--- the readbacks in full on the earlier build"
+>     run_check
+> }
+> 
+250a390,392
+> if [ "$MODE" = upgrade ]; then run_upgrade; finish; fi
+> if [ "$MODE" = rollback ]; then run_rollback; finish; fi
+> 
+252c394
+<     [ "$(rec pin)" = "$PIN" ] || { bad "nothing installed at $PIN: run install"; finish; }
+---
+>     case "$(rec pin)" in "$PIN"|"$NEWPIN") ;; *) bad "nothing installed at $PIN or $NEWPIN: run install"; finish ;; esac

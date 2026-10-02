@@ -1,0 +1,75 @@
+=== 2026-09-24T12:17:20Z pomar main e9d324b+worktree
+zero-employee main -> 259676026202e032be12652eff79badb9d1ff7f7
+zeoconnect main -> 4fccfc9b45bde5d4d3428a2a183190d425622a7c
+--- ci7-ze-1 
+{"attempt":"ci7-ze-1","phase":"booting","pid":"3717","time":"2026-09-24T12:17:20Z"}
+--- ci7-ze-2 
+{"attempt":"ci7-ze-2","phase":"booting","pid":"3735","time":"2026-09-24T12:17:20Z"}
+--- ci7-ze-3 
+{"attempt":"ci7-ze-3","phase":"booting","pid":"3756","time":"2026-09-24T12:17:21Z"}
+--- ci7-ze-4 
+{"attempt":"ci7-ze-4","phase":"booting","pid":"3773","time":"2026-09-24T12:17:21Z"}
+--- ci7-ze-5 
+{"attempt":"ci7-ze-5","phase":"booting","pid":"3793","time":"2026-09-24T12:17:21Z"}
+=== the five above ran CONCURRENTLY (the wait loop failed to match); results:
+--- ci7-ze-1
+{"attempt":"ci7-ze-1","bytes_written_approx":"75030528","clone_ms":"0","copy_in_ms":"47","cpus":"2","exit_code":"0","extract_ms":"59","host_free_bytes":"394949849088","memory_bytes":"1073741824","phase":"exited","pid":"3717","source_bytes":"21145600","time":"2026-09-24T12:17:21Z"}
+pwd=/work
+files=2253
+du=24888KiB
+marker-gone
+--- ci7-ze-2
+{"attempt":"ci7-ze-2","bytes_written_approx":"54767616","clone_ms":"0","copy_in_ms":"50","cpus":"2","exit_code":"0","extract_ms":"65","host_free_bytes":"394948935680","memory_bytes":"1073741824","phase":"exited","pid":"3735","source_bytes":"21145600","time":"2026-09-24T12:17:21Z"}
+pwd=/work
+files=2253
+du=24888KiB
+marker-gone
+--- ci7-ze-3
+{"attempt":"ci7-ze-3","bytes_written_approx":"27824128","clone_ms":"0","copy_in_ms":"65","cpus":"2","exit_code":"0","extract_ms":"58","host_free_bytes":"394922029056","memory_bytes":"1073741824","phase":"exited","pid":"3756","source_bytes":"21145600","time":"2026-09-24T12:17:21Z"}
+pwd=/work
+files=2253
+du=24888KiB
+marker-gone
+--- ci7-ze-4
+{"attempt":"ci7-ze-4","bytes_written_approx":"53694464","clone_ms":"0","copy_in_ms":"38","cpus":"2","exit_code":"0","extract_ms":"65","host_free_bytes":"394907643904","memory_bytes":"1073741824","phase":"exited","pid":"3773","source_bytes":"21145600","time":"2026-09-24T12:17:21Z"}
+pwd=/work
+files=2253
+du=24888KiB
+marker-gone
+--- ci7-ze-5
+{"attempt":"ci7-ze-5","bytes_written_approx":"32514048","clone_ms":"0","copy_in_ms":"62","cpus":"2","exit_code":"0","extract_ms":"53","host_free_bytes":"394907602944","memory_bytes":"1073741824","phase":"exited","pid":"3793","source_bytes":"21145600","time":"2026-09-24T12:17:22Z"}
+pwd=/work
+files=2253
+du=24888KiB
+marker-gone
+=== 2026-09-24T12:17:51Z SEQUENTIAL series
+seq7-ze-1 wall_s=1 "bytes_written_approx":"32776192" "copy_in_ms":"46" "exit_code":"0" "extract_ms":"52" "phase":"exited" "source_bytes":"21145600"  files=2253 du=24888KiB
+seq7-ze-2 wall_s=1 "bytes_written_approx":"32849920" "copy_in_ms":"47" "exit_code":"0" "extract_ms":"55" "phase":"exited" "source_bytes":"21145600"  files=2253 du=24888KiB
+seq7-ze-3 wall_s=0 "bytes_written_approx":"32690176" "copy_in_ms":"54" "exit_code":"0" "extract_ms":"51" "phase":"exited" "source_bytes":"21145600"  files=2253 du=24888KiB
+seq7-ze-4 wall_s=1 "bytes_written_approx":"33009664" "copy_in_ms":"51" "exit_code":"0" "extract_ms":"50" "phase":"exited" "source_bytes":"21145600"  files=2253 du=24888KiB
+seq7-ze-5 wall_s=1 "bytes_written_approx":"32784384" "copy_in_ms":"62" "exit_code":"0" "extract_ms":"52" "phase":"exited" "source_bytes":"21145600"  files=2253 du=24888KiB
+seq7-zc-1 wall_s=1 "bytes_written_approx":"2646016" "copy_in_ms":"10" "exit_code":"0" "extract_ms":"45" "phase":"exited" "source_bytes":"1556480"  files=118 du=1776KiB
+seq7-zc-2 wall_s=0 "bytes_written_approx":"2650112" "copy_in_ms":"20" "exit_code":"0" "extract_ms":"36" "phase":"exited" "source_bytes":"1556480"  files=118 du=1776KiB
+seq7-zc-3 wall_s=0 "bytes_written_approx":"2646016" "copy_in_ms":"10" "exit_code":"0" "extract_ms":"41" "phase":"exited" "source_bytes":"1556480"  files=118 du=1776KiB
+seq7-zc-4 wall_s=1 "bytes_written_approx":"2691072" "copy_in_ms":"20" "exit_code":"0" "extract_ms":"45" "phase":"exited" "source_bytes":"1556480"  files=118 du=1776KiB
+seq7-zc-5 wall_s=1 "bytes_written_approx":"2744320" "copy_in_ms":"10" "exit_code":"0" "extract_ms":"29" "phase":"exited" "source_bytes":"1556480"  files=118 du=1776KiB
+=== 2026-09-24T12:18:09Z cleanup cost: attempt rm (record teardown; the guest and its clone were deleted by the helper at exit)
+20664	/Users/rodbot/zeo/pomar-data/attempts/seq7-ze-1 1532	/Users/rodbot/zeo/pomar-data/attempts/seq7-zc-1 
+ci7-ze-1 real 0.03
+ci7-ze-2 real 0.02
+ci7-ze-3 real 0.03
+ci7-ze-4 real 0.02
+ci7-ze-5 real 0.02
+seq7-ze-1 real 0.02
+seq7-ze-2 real 0.02
+seq7-ze-3 real 0.02
+seq7-ze-4 real 0.02
+seq7-ze-5 real 0.03
+seq7-zc-1 real 0.02
+seq7-zc-2 real 0.02
+seq7-zc-3 real 0.02
+seq7-zc-4 real 0.02
+seq7-zc-5 real 0.02
+  volume cache mirror-zero-employee created path=mirrors/zero-employee.git
+  volume cache tmp created path=tmp
+unaccounted: 0

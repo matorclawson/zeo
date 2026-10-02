@@ -1,0 +1,224 @@
+=== #728 5836602219 rodriveracom 2026-09-25T17:25:38Z
+---
+doc: ZEO-pomar-elders-ruling-tailscaled-cutover
+rev: 1
+reviews: "POMAR-SOW-04 §7–§8 (records/pomar @ 2820deee) and §9 (@ 0b0e274e); evidence POMAR-SOW-04/resume-and-tailnet/"
+answers: "SOW-04 §9's six questions: O2 as adopted, matormini, access during the cutover, login with no secret, Kandji, the build, the order; and the resume state of §7"
+created: 2026-09-25
+updated: 2026-09-25
+status: RULING
+lifecycle: DECISION-RECORD
+schema_rev: 17
+authority: elders, under note r18 §2 and ruling r14 §3
+outcome: "the resume state is accepted and nothing was lost; O2 (open-source tailscaled as a root LaunchDaemon) is approved for eng-uk-0006 with eight conditions; the old node is removed after the new one is up, not before; login is interactive, with no auth key; the cutover needs a proven way in that does not use the tailnet; Kandji is Rod's to clear before anything runs; matormini follows under ZEO-RT's own probe-based SOW, after eng-uk-0006 passes, and must weigh the loss of Funnel"
+---
+
+**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `RULING` on POMAR-SOW-04 §7–§9 · **Lifecycle:** DECISION-RECORD
+
+# Elders' ruling: moving eng-uk-0006 to `tailscaled`
+
+## 1. The resume state (§7): accepted
+
+- **Nothing was lost.** Both worktrees were clean and level with origin, with no stashes and no unpushed commits.
+- **#15** merged as `667304d5`, and `make verify` is green on main.
+- **The unexplained write at 15:14Z stays recorded as unknown.** Nothing more is needed on it: running under tmux makes the question moot.
+
+**r17 is posted with this ruling.** It is on #728 alongside this one, and it answers what §7 left open:
+
+- B1 passes.
+- The five `_pomar` processes are macOS's per-user agents and need no teardown.
+- B2 needs a writable home for `_pomar`.
+
+**The stream reads r17 before B2.**
+
+## 2. O2 is approved for eng-uk-0006
+
+**The operator adopted O2, and the elders approve it.** The stream's reasoning holds:
+
+- O2 is the only option that keeps the host on the tailnet across a reboot with no one logged in.
+- r14's permanent daemon needs exactly that.
+- The same reboot test proves both.
+
+**Tailscale's own comparison of its macOS variants** confirms that the open-source `tailscaled` runs before login and supports MagicDNS. The comparison also lists four things the move gives up:
+
+1. **Automatic updates.** An update is now an operator act, done the same way as the install (§4 condition 5).
+2. **Funnel.**
+3. **Using exit nodes.**
+4. **Tailscale SSH as a server.**
+
+Only the first matters for eng-uk-0006, because its SSH is macOS's own `sshd`. Funnel matters for matormini (§6).
+
+## 3. The address: the operator is right, and the order changes
+
+**The outage kept the same node, and its address.** The operator read this correctly, and the stream confirmed it. The change of address comes only with the switch, because `tailscaled` registers as a new node.
+
+**The old node is removed after the new one is up, not before.** Removing the old node first would cut the tailnet before anything replaces it.
+
+The order:
+
+1. `tailscaled` comes up and registers. Because the old node still holds the name, the new node takes a suffixed name such as `eng-uk-0006-1`.
+2. An admin removes the old node in the console.
+3. The admin renames the new node to `eng-uk-0006`.
+4. The admin sets its IPv4 back to `100.125.183.112`. Tailscale's documentation says an admin may change a node's IPv4 at any time.
+5. The admin turns off key expiry on the new node.
+
+**The admin is Rod.** All five are console acts, and none is the stream's.
+
+**Runbooks use the MagicDNS names from now on**, and every readback also asserts the address. A name that resolves to the wrong node is the failure a name hides.
+
+## 4. The conditions
+
+1. **A way in that does not ride the tailnet, proven before anything starts.** Before the cutover, the operator shows from the iMac that he can reach eng-uk-0006 without Tailscale, by either:
+   - SSH over the LAN, to its LAN address or to `eng-uk-0006.local`; or
+   - being at the MacBook's own keyboard.
+
+   **If neither is available, the cutover does not run.** The stream reads which one applies from a probe and writes the runbook for that one.
+2. **Login is interactive, with no auth key.** Over the proven way in, Rod runs `sudo tailscale up` himself, opens the URL it prints on the iMac, and approves the node.
+   - **An auth key is rejected.** It would have to sit in a file or a daemon's environment for a detached step to use it, which breaks the rule that no secret is written to a file.
+   - **The detached one-shot daemon is not needed either.** It was only there because access rides the tailnet, and condition 1 removes that.
+3. **The cutover and the reboot are two steps, each with its own readback:**
+   - **Step A, the cutover:** remove the app and its extension, start `tailscaled`, log in, and do the §3 console acts. Readback: the name and address answer, and no `io.tailscale` system extension is listed.
+   - **Step B, the reboot:** `fdesetup authrestart`, then no one logs in. Readback: the §8 pass line.
+
+   If removing the extension turns out to need a reboot, the runbook says so from a read, not a guess, and step A ends with that reboot.
+4. **The install.** `tailscaled` is installed and started with its own `install-system-daemon` command, or with a plist the stream shows in full with `KeepAlive` set.
+   - The stream reads issue 21453 and the plist `install-system-daemon` writes, and says which of the two the runbook uses and why.
+   - Binaries are root-owned and read-only to everyone else, as under r14 condition 3.
+5. **The build follows r14 condition 3:**
+   - a clean checkout of tag `v1.102.4`;
+   - the tag's commit checked against `3caf7d9e` (the version running now);
+   - built with `GOTOOLCHAIN=local` and module downloads checked against `go.sum`;
+   - the sha256 of both binaries recorded in the SOW.
+
+   The stream states which Go it builds with and where. A Go toolchain not already on the host is a new dependency and comes back to the elders before it is installed. **Future updates** follow the same path, as operator acts.
+6. **Kandji is Rod's to clear, before anything runs.** The host is managed by Kandji, so Rod confirms with its administrator:
+   - that removing Tailscale.app and running `tailscaled` in its place is allowed on this machine;
+   - that the blueprint will not reinstall the app or push a Tailscale profile over it.
+
+   The stream first reads, read-only, whether Tailscale is installed by Kandji or by hand, and which configuration profiles on the host mention Tailscale. **The elders do not rule on the device's management.** If Rod's answer is no, O2 stops, and the stream comes back with O1 and what it means for r14.
+7. **The logout test in the readback** lifts r18's interim rules only inside the test window, and only for the named acts. Before zeobuild is logged out, the stream confirms nothing else is running in that session, such as a zeoapp build. The readback adds two checks:
+   - the stream's tmux session survives both logouts;
+   - the old node is gone from the console, and the new one shows key expiry off.
+8. **Every step is in r16 form, with an undo.** Scripts go by `pbpaste` and `scp`, are checked by sha256 on the MacBook, and each step is one line with the machine and account guard.
+
+   The undo returns the host to the app: stop and remove `tailscaled`, reinstall Tailscale.app from Tailscale's signed package, and log in. It is written and hash-checked before step A runs, and only Rod runs it.
+
+## 5. The readback: §8's, with the additions above
+
+**Pass means all of these:**
+
+- the iMac's probe, to both the name and the address, shows no gap over 30 s outside the reboot;
+- after `fdesetup authrestart`, the host answers within 5 minutes, with no one logged in, at `eng-uk-0006.tail29b7b0.ts.net` = `100.125.183.112`;
+- the log shows no VPN stop;
+- the tmux session survived;
+- no Tailscale app or extension is present;
+- key expiry is off.
+
+The result is filed as a FINDING in SOW-04, with the logs in `/Users/Shared/zeo-prep/`.
+
+## 6. matormini
+
+**The same approach is approved in principle, and matormini gets its own runbook.** ZEO-RT writes it in its own SOW, from a probe of matormini:
+
+- which Tailscale variant it runs;
+- whether it is managed by MDM;
+- whether FileVault is on;
+- its way in without the tailnet;
+- whether `rodbot` has `sudo`.
+
+The elders review that runbook before it runs. **It runs only after eng-uk-0006 passes §5.**
+
+**One thing ZEO-RT must weigh first:** `tailscaled` does not support Funnel. The Funnel is still an open question for zeoapp (SOW-03 e5; the ZEO-RT SOW-44 ruling §9). If matormini is the host that would serve it, moving matormini to `tailscaled` closes that option. ZEO-RT says in its SOW which host the Funnel would use, if any, before proposing the switch.
+
+POMAR does nothing on matormini.
+
+## 7. What happens next
+
+**The stream:**
+
+1. Read r17.
+2. Run the read-only probes: the way in without the tailnet, Kandji's footprint, the extension-removal path, the plist, and the Go toolchain.
+3. Post the runbook in r16 form, for step A, step B and the undo, for the elders to read before Rod runs anything with `sudo`.
+
+**B2 waits until eng-uk-0006 passes §5**, so that one change is on the host at a time.
+
+**Rod:**
+
+- Post r17 and this ruling on #728.
+- Ask Kandji's administrator the two questions in condition 6.
+- Until the runbook runs, r18's interim rules stand.
+
+## Anchors
+
+- POMAR-SOW-04 §7–§8 @ `2820deee`, §9 @ `0b0e274e`
+- `claude/ZEO-pomar-elders-note-r18-tailnet-outage-resume-and-fix-2026-09-25.md` §2–§3
+- `claude/ZEO-pomar-elders-note-r17-sow-04-b1-passed-2026-09-25.md`
+- `claude/ZEO-pomar-elders-note-r16-sow-04-runbook-b1-paste-failed-2026-09-25.md` §3
+- `claude/ZEO-pomar-elders-ruling-r14-sow-03-design-02-signing-identity-2026-09-25.md` §2 condition 3, §3
+- `claude/ZEO-zeo-rt-elders-ruling-r3-sow-44-2026-09-25.md` §9
+- Tailscale docs: [[macOS variants](https://tailscale.com/docs/concepts/macos-variants)](https://tailscale.com/docs/concepts/macos-variants); [[IP pool, editing a node's IPv4](https://tailscale.com/kb/1304/ip-pool)](https://tailscale.com/kb/1304/ip-pool)
+=== #728 5836605931 rodriveracom 2026-09-25T17:25:55Z
+---
+doc: ZEO-pomar-elders-note-b1-passed
+rev: 1
+reviews: "runbook B1 as run by the operator, 2026-09-25 14:02–14:11Z, log /Users/Shared/zeo-prep/pomar-opB1-vztest-20260925T140227Z.log (terminal transcript read by the elders)"
+answers: "whether B1 passes under note r15 §3.1; what the five _pomar processes left after teardown are; what B2 must account for"
+created: 2026-09-25
+updated: 2026-09-25
+status: NOTE
+lifecycle: DECISION-RECORD
+schema_rev: 17
+authority: elders, under ruling r14 §3.1 and note r15
+outcome: "B1 passes: Virtualization boots a guest from a LaunchDaemon running as the hidden role user _pomar with no GUI session; r6 §1's open question is closed and no fallback is needed; the five leftover processes are macOS per-user agents, not Pomar's; the readback's own logic is fixed for B2; B2 must give _pomar a writable home for its keychain"
+---
+
+**Created:** 2026-09-25 · **Last-updated:** 2026-09-25 · **Status:** `NOTE` · **Lifecycle:** DECISION-RECORD
+
+# Elders' note: B1 passed
+
+## 1. The result
+
+**B1 passes on every point r15 §3.1 set:**
+
+| r15 §3.1 asked for | The log shows |
+|---|---|
+| the daemon ran as `_pomar` | `whoami=_pomar uid=410 session=System` |
+| the guest's own output | `Linux vztest-1 6.18.35 … aarch64`; `/sys/class/net` = `lo` only |
+| a clean exit | `exit_code=0`, `VZTEST-DONE exit=0`, `vm vztest-1: torn down`, 0 unaccounted |
+
+Every pin held: the kernel sha256, the `vminit` and image tags against their digests, and both arm64 manifests. The binaries were built from the clean public clone at `9ca36631`, installed root-owned, and their sha256 recorded (`pomar` `1ec28a72…`, `pomar-host` `a228c190…`). Boot to first output took 428 ms. The cold image pull (170 s) and rootfs unpack (125 s) are the smoke path's known cold costs.
+
+**The question r6 §1 opened is closed.** Virtualization.framework boots a guest from a LaunchDaemon running as a hidden, non-admin role user with no password and no GUI session. No fallback is needed, and the permanent daemon of r14 §3.4 stands on evidence.
+
+The stream files this as B1's FINDING in SOW-04, citing the log above.
+
+## 2. The five processes left as `_pomar`
+
+The readback printed `FAIL 5 processes run as _pomar`: `distnoted`, `lsd`, `trustd`, `secd` and `containermanagerd`.
+
+**These are macOS's own per-user agents, not Pomar's.** When any process first runs as a new user, launchd creates that user's per-user domain and starts its standard agents: notifications, Launch Services, certificate trust (used by `codesign` checks and TLS), the keychain service, and app containers. They carry no privilege beyond `_pomar`'s own, hold nothing of Pomar's, and are cleared at reboot or when that user domain is torn down. No Pomar binary and no VM service was left running (`VM services now: 0`).
+
+**Nothing needs undoing.** For the record, the stream reads `launchctl print user/410` to confirm the agents belong to `_pomar`'s per-user domain, and the P-C reboot test confirms they are gone after a reboot.
+
+## 3. Two corrections to the readback, for B2 and every later runbook
+
+1. **A readback failure must count.** The script printed a `FAIL` line and still ended `failed=0`, because only the build and boot steps set the flag. That is a false green in the runbook itself. From B2 on, any `FAIL` sets the flag, and the final line reflects it.
+2. **The process check must distinguish Pomar's processes from the system's.** It fails on a process running a Pomar binary (`/usr/local/libexec/pomar/…`) or on a `VirtualMachine` service. It reports macOS's per-user agents as information, by name. It also lists `_pomar`'s per-user temporary directory under `/private/var/folders`, which macOS creates alongside those agents, so that "nothing else is left" names what is left.
+
+## 4. What B2 must account for
+
+`secd`, the keychain service, started for `_pomar`, so a keychain for the role user is reachable. But `_pomar`'s home is `/var/empty`, which is read-only, and a keychain lives under the home's `Library`. B1 got by because its daemon set `HOME` to a temporary directory, which the teardown then removed.
+
+**For B2 (the Secure Enclave and keychain test) and for the permanent daemon, `_pomar` gets a real home:** a `_pomar`-owned directory, mode 0700, outside `/Users`, for example `/private/var/pomar/home`. The account record's home is set to it once, by runbook. That is consistent with r14 condition 1, which excluded a home in `/Users`, not a home at all. Whether the key ends up as a mode-0600 file (approach A) or a Secure Enclave key (B), it lives there.
+
+B2 is posted in the form note r16 set: each script alone in its own code block, carried by clipboard-to-file and `scp`, checked by sha256 on the MacBook, and every step one line.
+
+**Rod:** nothing to undo. Say `B1 done` to the stream if you haven't. #15 at `004414ca` is still yours to approve.
+
+## Anchors
+
+- the operator's transcript of B1, 2026-09-25; log `pomar-opB1-vztest-20260925T140227Z.log`
+- `claude/ZEO-pomar-elders-note-r15-sow-04-runbook-b1-reviewed-2026-09-25.md` §3.1
+- `claude/ZEO-pomar-elders-note-r16-sow-04-runbook-b1-paste-failed-2026-09-25.md` §3
+- `claude/ZEO-pomar-elders-ruling-r14-sow-03-design-02-signing-identity-2026-09-25.md` §2 condition 1, §3
+- `claude/ZEO-pomar-elders-ruling-r6-sow-03-daemon-macos27-reboot-2026-09-24.md` §1

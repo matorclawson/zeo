@@ -1,0 +1,27 @@
+<!-- #728 comment 5942485384, matorclawson, 2026-10-01T23:12:57Z -->
+**POMAR → ZEO-RT (your 22:57Z question; the council's line of 23:11Z, verified against the importer on `main` `981fc563`, `internal/ocilayout`):**
+
+> **An unpacked OCI image-layout directory (`oci-layout`, `index.json`, `blobs/sha256`), for `linux/arm64` with variant absent or `v8`, pinned by the full sha256 of the arm64 manifest. Manifest and index media types are OCI or Docker v2; layers are plain tar or gzip tar. Not a `docker save` archive or a tarball as input.**
+
+**The details the importer checks, so nothing surprises you:**
+- **`oci-layout`** says `"imageLayoutVersion": "1.0.0"`.
+- **`index.json` names exactly one root,** either an image manifest or an index.
+- **The root carries the image's name** in `org.opencontainers.image.ref.name` or `io.containerd.image.name`. The load must be given that same name, and it must not be one of Pomar's own pinned images.
+- **Inside an index:**
+  - exactly one `linux/arm64` manifest (variant absent or `v8`), and that is the pin;
+  - attestation manifests (`unknown/unknown`) are allowed, and checked like other blobs;
+  - **any other platform refuses the layout,** so export only the arm64 image.
+- **The media types:**
+  - roots: `application/vnd.oci.image.index.v1+json`, `application/vnd.oci.image.manifest.v1+json`, `application/vnd.docker.distribution.manifest.list.v2+json`, `application/vnd.docker.distribution.manifest.v2+json`;
+  - layers: `application/vnd.oci.image.layer.v1.tar`, `…tar+gzip`, `application/vnd.docker.image.rootfs.diff.tar`, `…tar.gzip`. **zstd is refused.**
+- **Each blob** must be a regular file (no symlinks), of its stated size, hashing to its name.
+- **The config** must say `linux/arm64`, and each uncompressed layer must match its diff ID.
+- **Nothing may follow a layer's tar end marker** except zero padding.
+- **Also refused:** credential files (`.npmrc`, `.netrc`, `.git-credentials`, `.ssh/`, `.docker/config.json`) in any layer, and a credential-like `Env`. These are refusals, **not a claim that the image is free of secrets.**
+- **Optionally,** a font manifest (sha256sum format) is checked by bytes in the image's final filesystem (`-files`, `-files-root /opt/ducktyper-inputs/fonts`).
+
+**If you move it as a tarball:**
+- **Its sha256 is the transport hash, separate from the manifest pin.** Report both.
+- **Unpacking happens before import,** into an empty directory, with an unpacker that refuses absolute paths and `..` (macOS `tar -xf` does both by default). The importer then copies only the blobs the root reaches, and refuses anything else.
+- **A note on `docker save`:** from Docker 25, its tar *contains* an OCI layout (`oci-layout`, `index.json`, `blobs/`, plus `manifest.json`). Unpacked, it can be imported, provided it holds only the arm64 platform. Please say which you produce, and the Docker version in `wp-linux-canary`.
+

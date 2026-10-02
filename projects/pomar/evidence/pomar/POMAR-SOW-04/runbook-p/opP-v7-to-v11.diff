@@ -1,0 +1,178 @@
+2c2
+< # opP v7: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+---
+> # opP v11: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+20a21,30
+> #   v8 (external adviser, 18:19Z): the record is rewritten only whole and checked (line count, pin,
+> #   prev_pin, prev_archive, 0644); validation is cleared before the stop; a dead socket is a FAIL in
+> #   upgrade and a recorded blind rollback in rollback; the control socket is 0600 from the last idle
+> #   check to the stop; check asserts the class on the new build.
+> #   v9: v8 with NEWPIN moved to main after #34-#38 (the drain, the named source refusals and reach, the
+> #   log check, image load, the npm proxy); nothing else changes.
+> #   v10 (adviser, 2026-09-30 21:10Z §1): after the socket closes, settle waits CTL_SETTLE seconds and until
+> #   the manager runs no mirror sync, before the last idle check: a start already accepted is admitted and seen.
+> #   v11 (council, 2026-10-01 23:11Z §1): settle also requires that no connection is open on the control socket
+> #   (lsof on the manager's own files), so a request on a connection made before the chmod cannot follow the check.
+117,118c127,148
+< # setrec KEY VALUE, clrrec KEY: write the install record and read it back; a
+< # write that did not take is a FAIL, and the caller stops (ruling of 17:21Z §2 item 3).
+---
+> # recwrite KEY [VALUE]: rewrite the install record without KEY, then with
+> # KEY=VALUE if a value is given. The record is left exactly as it was unless
+> # the copy was read without error, has exactly the lines expected, keeps pin,
+> # prev_pin and prev_archive (other than KEY) as they were, and lands at 0644
+> # (external adviser's note of 18:19Z §1.1).
+> recwrite() {
+>     local k=$1 n0 had n1 want kk
+>     n0=$(wc -l < "$RECORD" 2>/dev/null | tr -d ' ') && [ -n "$n0" ] || return 1
+>     had=$(grep -c "^$k=" "$RECORD" 2>/dev/null)
+>     rm -f "$RECORD.new"
+>     grep -v "^$k=" "$RECORD" > "$RECORD.new" 2>/dev/null; [ $? -le 1 ] && [ -f "$RECORD.new" ] || { rm -f "$RECORD.new"; return 1; }
+>     if [ $# = 2 ]; then echo "$k=$2" >> "$RECORD.new" || { rm -f "$RECORD.new"; return 1; }; want=$((n0 - had + 1)); else want=$((n0 - had)); fi
+>     n1=$(wc -l < "$RECORD.new" 2>/dev/null | tr -d ' ')
+>     [ "$n1" = "$want" ] || { rm -f "$RECORD.new"; return 1; }
+>     for kk in pin prev_pin prev_archive; do
+>         [ "$kk" = "$k" ] && continue
+>         [ "$(grep -m1 "^$kk=" "$RECORD.new" | cut -d= -f2-)" = "$(rec "$kk")" ] || { rm -f "$RECORD.new"; return 1; }
+>     done
+>     mv "$RECORD.new" "$RECORD" && chmod 644 "$RECORD" && [ "$(stat -f '%Lp' "$RECORD")" = 644 ]
+> }
+> # setrec KEY VALUE, clrrec KEY: a write that did not take is a FAIL, the record
+> # is left as it was, and the caller stops (ruling of 17:21Z §2 item 3).
+120,121c150
+<     { { grep -v "^$1=" "$RECORD" 2>/dev/null; echo "$1=$2"; } > "$RECORD.new" && mv "$RECORD.new" "$RECORD" && chmod 644 "$RECORD"; } 2>/dev/null
+<     [ "$(grep -c "^$1=" "$RECORD" 2>/dev/null)" = 1 ] && [ "$(rec "$1")" = "$2" ] || { bad "the install record did not take $1"; return 1; }
+---
+>     recwrite "$1" "$2" 2>/dev/null && [ "$(grep -c "^$1=" "$RECORD")" = 1 ] && [ "$(rec "$1")" = "$2" ] || { bad "the install record did not take $1 (it is left as it was)"; return 1; }
+124,125c153
+<     { grep -v "^$1=" "$RECORD" > "$RECORD.new"; mv "$RECORD.new" "$RECORD" && chmod 644 "$RECORD"; } 2>/dev/null
+<     ! grep -q "^$1=" "$RECORD" 2>/dev/null || { bad "the install record still has $1"; return 1; }
+---
+>     recwrite "$1" 2>/dev/null && ! grep -q "^$1=" "$RECORD" || { bad "the install record did not drop $1 (it is left as it was)"; return 1; }
+222a251
+>     if [ "$(rec pin)" = "$NEWPIN" ]; then check_class; else say INFO "no class assertion for the build $(rec pin): its class is the one install wrote"; fi
+256c285
+< NEWPIN=8d78d2b6c54b8b210f3b2bd2437e02d6cc90ab0a   # zeroemployeeorg/pomar main after #29-#33 (approved); make verify GREEN
+---
+> NEWPIN=72f4b4fe4ea3a311ad6910bf97f0547e664bfe24   # zeroemployeeorg/pomar main after #29-#38 (approved); make verify GREEN
+340,341c369,371
+< # idle WHEN: OK if no attempt is live. Returns 1 if any is, 2 if the control
+< # socket does not answer (nothing can be admitted then either).
+---
+> # idle WHEN [pomar]: OK if no attempt is live. Returns 1 if any is, 2 if the
+> # control socket does not answer. With "pomar", it lists as _pomar, the only
+> # user that can connect while the socket is closed to pomarctl.
+344c374,375
+<     out=$(list) && [ -n "$out" ] || { say INFO "the control socket does not answer ($1)"; return 2; }
+---
+>     if [ "${2:-}" = pomar ]; then out=$(as_p "$BIN/pomar" attempt list -socket "$CTL" 2>/dev/null); else out=$(list); fi
+>     [ -n "$out" ] || { say INFO "the control socket does not answer ($1)"; return 2; }
+349,350c380,428
+< # clear_validation: the binaries changed, so no earlier readback, reboot or
+< # measurement speaks for them (ruling of 17:21Z §2 item 4).
+---
+> # close_ctl, open_ctl: for the window from the last idle check to the stop,
+> # the control socket is 0600, so no pomarctl member can connect and nothing new
+> # is admitted (a Unix socket needs write permission to connect). The new
+> # manager makes its socket afresh at 0660; open_ctl puts 0660 back when a step
+> # stops before the daemon does (external adviser's note of 18:19Z §1.4).
+> close_ctl() {
+>     chmod 600 "$CTL" && [ "$(stat -f '%Lp' "$CTL")" = 600 ] || { bad "cannot close the control socket to pomarctl"; open_ctl; return 1; }
+>     as_r "$BIN/pomar" attempt list -socket "$CTL" >/dev/null 2>&1 && { bad "rodbot still reaches the control socket at 0600"; open_ctl; return 1; }
+>     say OK "the control socket is 0600 for the window: pomarctl members cannot connect, so nothing new is admitted"
+> }
+> open_ctl() {
+>     [ -S "$CTL" ] && chmod 660 "$CTL" && [ "$(stat -f '%Lp' "$CTL")" = 660 ] && say INFO "the control socket is 0660 again: this step stopped before the daemon did"
+> }
+> 
+> # settle: after the socket closes, let a start already accepted on a connection
+> # finish being admitted before the last idle check (the adviser's note of
+> # 2026-09-30 21:10Z §1). The old manager syncs a start's mirror before it takes
+> # the admission lock, so a flat wait is not enough: it waits at least
+> # CTL_SETTLE seconds, and until the manager has no git process (a sync) running,
+> # for at most 10 minutes.
+> CTL_SETTLE=10
+> settle() {
+>     local p i
+>     p=$(daemon_pid)
+>     sleep "$CTL_SETTLE"
+>     for i in $(seq 1 120); do [ -z "$p" ] || [ -z "$(pgrep -P "$p" git)" ] && break; sleep 5; done
+>     if [ -n "$p" ] && [ -n "$(pgrep -P "$p" git)" ]; then bad "the manager is still syncing a mirror 10 minutes after the socket closed"; return 1; fi
+>     # No connection may still be open on the control socket. Its mode is
+>     # checked only when a client connects, so a connection made before the
+>     # chmod could carry a request after this check. On macOS each accepted
+>     # connection lists the socket's path in the manager's own files, so the
+>     # path must appear once, for the listener, and no more (the council's note
+>     # of 2026-10-01 23:11Z §1).
+>     local n=1
+>     if [ -n "$p" ]; then
+>         for i in $(seq 1 30); do
+>             n=$(lsof -a -p "$p" -U 2>/dev/null | awk -v s="$CTL" '$NF == s' | wc -l | tr -d ' ')
+>             [ "$n" = 1 ] && break
+>             sleep 1
+>         done
+>     fi
+>     [ "$n" = 1 ] || { bad "the control socket still has $((n - 1)) open connection(s) after 30 s: a request on one could be admitted after this check"; return 1; }
+>     say OK "no connection is open on the control socket: nothing can be admitted before the stop"
+>     say OK "no start is mid-admission: ${CTL_SETTLE} s passed, and no mirror sync is running"
+> }
+> 
+> # clear_validation: the binaries are about to change, so no earlier readback,
+> # reboot or measurement speaks for them (ruling of 17:21Z §2 item 4). It runs
+> # before the first binary is replaced (external adviser's note §1.2).
+353c431
+<     say OK "check_ok, reboot_ok and concurrency cleared: the build changed"
+---
+>     say OK "check_ok, reboot_ok and concurrency cleared: the build is about to change"
+357c435
+< # step installs (ruling of 17:21Z §2 item 5).
+---
+> # step installs (ruling of 17:21Z §2 item 5). run_check calls it on NEWPIN.
+372c450
+<     idle "before the build" || return
+---
+>     idle "before the build"; case $? in 0) ;; 2) bad "the control socket does not answer: the upgrade stops, nothing changed"; return ;; *) return ;; esac
+385,386c463,467
+<     say INFO "--- 3. replace: stop the daemon, install the new build, write the plist, start it"
+<     idle "just before the daemon stops" || return
+---
+>     say INFO "--- 3. replace: close the socket, stop the daemon, install the new build, write the plist, start it"
+>     close_ctl || return
+>     settle || { open_ctl; return; }
+>     idle "just before the daemon stops" pomar; case $? in 0) ;; 2) bad "the control socket does not answer: the upgrade stops before the daemon does"; open_ctl; return ;; *) open_ctl; return ;; esac
+>     clear_validation || { open_ctl; return; }
+388c469
+<     stop_daemon || return
+---
+>     stop_daemon || { open_ctl; return; }
+390c471
+<     { setrec pin "$NEWPIN" && setrec upgraded "$TS" && setrec class_concurrency "$UPGRADE_CONC" && clear_validation; } || { say INFO "the record is not what was installed: run rollback"; return; }
+---
+>     { setrec pin "$NEWPIN" && setrec upgraded "$TS" && setrec class_concurrency "$UPGRADE_CONC"; } || { say INFO "the record is not what was installed: run rollback"; return; }
+402,403c483
+<     say INFO "--- 5. the class and budget, the readbacks in full (condition 3), with the key kept (condition 1)"
+<     check_class
+---
+>     say INFO "--- 5. the readbacks in full, with the class and budget asserted (condition 3), and the key kept (condition 1)"
+415,416c495,503
+<     if [ -n "$(daemon_pid)" ]; then
+<         idle "before the rollback stops the daemon"; case $? in 1) return ;; esac
+---
+>     if [ -n "$(daemon_pid)" ] && [ -S "$CTL" ]; then
+>         close_ctl || return
+>         settle || { open_ctl; return; }
+>         idle "before the rollback stops the daemon" pomar
+>         case $? in
+>             1) open_ctl; return ;;
+>             2) say INFO "the manager runs but its socket does not answer: nothing can be submitted or listed, and the rollback goes ahead (rolled_back_blind)"
+>                setrec rolled_back_blind "$TS" || { open_ctl; return; } ;;
+>         esac
+418c505,506
+<     stop_daemon || return
+---
+>     clear_validation || { open_ctl; return; }
+>     stop_daemon || { open_ctl; return; }
+422c510
+<     { setrec class_concurrency "$CONC" && setrec rolled_back "$TS" && clear_validation; } || return
+---
+>     { setrec class_concurrency "$CONC" && setrec rolled_back "$TS"; } || return

@@ -1,0 +1,23 @@
+PASS  no mode: exit 2
+PASS  make with an argument: exit 2
+PASS  pin without a fingerprint: exit 2
+PASS  make: exit 0, ~/.ssh made 0700, the private half 0600 (umask 077 from its first byte)
+PASS  make: prints the public half and its fingerprint
+PASS  make: the private half is never printed
+PASS  make again: refused, the key unchanged
+PASS  show: exit 0, no host yet, the private half not printed
+PASS  pin with a host name that is not plain: refused, nothing pinned
+PASS  pin with a malformed fingerprint: refused, nothing pinned
+PASS  pin when the host serves another key: refused, nothing pinned, told not to retry
+PASS  pin when the host serves two ed25519 keys: refused, nothing pinned
+PASS  pin when the host serves none: refused, nothing pinned
+PASS  pin when the host serves FPR: pinned, 0600, one line, no comment line
+PASS  pin again: refused, the pin unchanged
+PASS  show: both fingerprints, no FAIL
+PASS  show with the private half 0644: FAIL
+PASS  ~/.ssh open to others: pin refuses
+PASS  no temporary directory is left behind
+PASS  no log holds the private half
+PASS  every run past the usage check was logged (14)
+TOTAL pass=21 fail=0
+PASS  the sandbox removed

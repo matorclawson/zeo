@@ -1,0 +1,24 @@
+2c2
+< # opP v10: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+---
+> # opP v11: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+28a29,30
+> #   v11 (council, 2026-10-01 23:11Z §1): settle also requires that no connection is open on the control socket
+> #   (lsof on the manager's own files), so a request on a connection made before the chmod cannot follow the check.
+404a407,422
+>     # No connection may still be open on the control socket. Its mode is
+>     # checked only when a client connects, so a connection made before the
+>     # chmod could carry a request after this check. On macOS each accepted
+>     # connection lists the socket's path in the manager's own files, so the
+>     # path must appear once, for the listener, and no more (the council's note
+>     # of 2026-10-01 23:11Z §1).
+>     local n=1
+>     if [ -n "$p" ]; then
+>         for i in $(seq 1 30); do
+>             n=$(lsof -a -p "$p" -U 2>/dev/null | awk -v s="$CTL" '$NF == s' | wc -l | tr -d ' ')
+>             [ "$n" = 1 ] && break
+>             sleep 1
+>         done
+>     fi
+>     [ "$n" = 1 ] || { bad "the control socket still has $((n - 1)) open connection(s) after 30 s: a request on one could be admitted after this check"; return 1; }
+>     say OK "no connection is open on the control socket: nothing can be admitted before the stop"

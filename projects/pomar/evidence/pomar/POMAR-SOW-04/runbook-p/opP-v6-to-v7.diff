@@ -1,0 +1,121 @@
+2c2
+< # opP v6: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+---
+> # opP v7: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
+16a17,20
+> #   v7 (ruling of 17:21Z): upgrade runs check in full first and stops on any FAIL before building; checks
+> #   again for live attempts just before the stop; every record write is read back; a build change clears
+> #   check_ok, reboot_ok and concurrency (check_ok names its pin); the class and budget are asserted;
+> #   /private/var/pomar goes to 0711.
+113c117,126
+< setrec() { { grep -v "^$1=" "$RECORD" 2>/dev/null; echo "$1=$2"; } > "$RECORD.new" && mv "$RECORD.new" "$RECORD" && chmod 644 "$RECORD"; }
+---
+> # setrec KEY VALUE, clrrec KEY: write the install record and read it back; a
+> # write that did not take is a FAIL, and the caller stops (ruling of 17:21Z §2 item 3).
+> setrec() {
+>     { { grep -v "^$1=" "$RECORD" 2>/dev/null; echo "$1=$2"; } > "$RECORD.new" && mv "$RECORD.new" "$RECORD" && chmod 644 "$RECORD"; } 2>/dev/null
+>     [ "$(grep -c "^$1=" "$RECORD" 2>/dev/null)" = 1 ] && [ "$(rec "$1")" = "$2" ] || { bad "the install record did not take $1"; return 1; }
+> }
+> clrrec() {
+>     { grep -v "^$1=" "$RECORD" > "$RECORD.new"; mv "$RECORD.new" "$RECORD" && chmod 644 "$RECORD"; } 2>/dev/null
+>     ! grep -q "^$1=" "$RECORD" 2>/dev/null || { bad "the install record still has $1"; return 1; }
+> }
+211c224
+<     [ $FAILED = 0 ] && setrec check_ok "$TS"
+---
+>     [ $FAILED = 0 ] && setrec check_ok "$TS $(rec pin)"   # the build the readbacks passed on
+320,321c333,334
+<     for b in pomar pomar-host pomar-shim-linux-arm64; do setrec "sha256_$b" "$(shasum -a 256 "$BIN/$b" | cut -d' ' -f1)"; done
+<     for b in pomar pomar-host; do setrec "cdhash_$b" "$(cdhash "$BIN/$b")"; done
+---
+>     for b in pomar pomar-host pomar-shim-linux-arm64; do setrec "sha256_$b" "$(shasum -a 256 "$BIN/$b" | cut -d' ' -f1)" || return 1; done
+>     for b in pomar pomar-host; do setrec "cdhash_$b" "$(cdhash "$BIN/$b")" || return 1; done
+324a338
+> TERMINAL='["exited","stopped","failed","lost","timed-out"]'   # an attempt is live unless its state is one of these (ruling of 15:54Z §2.2)
+325a340,365
+> # idle WHEN: OK if no attempt is live. Returns 1 if any is, 2 if the control
+> # socket does not answer (nothing can be admitted then either).
+> idle() {
+>     local out live
+>     out=$(list) && [ -n "$out" ] || { say INFO "the control socket does not answer ($1)"; return 2; }
+>     live=$(printf '%s' "$out" | jq --argjson t "$TERMINAL" '[.[] | select(.state as $s | $t | index($s) | not)] | length')
+>     [ "$live" = 0 ] && say OK "no attempt is live ($1)" || { bad "$live attempt(s) live ($1): wait until none are, then run this again"; return 1; }
+> }
+> 
+> # clear_validation: the binaries changed, so no earlier readback, reboot or
+> # measurement speaks for them (ruling of 17:21Z §2 item 4).
+> clear_validation() {
+>     for k in check_ok reboot_ok concurrency; do clrrec "$k" || return 1; done
+>     say OK "check_ok, reboot_ok and concurrency cleared: the build changed"
+> }
+> 
+> # check_class: the class and budget the manager reports must be the ones this
+> # step installs (ruling of 17:21Z §2 item 5).
+> check_class() {
+>     local cap got
+>     cap=$(as_r "$BIN/pomar" attempt capacity -socket "$CTL" 2>/dev/null)
+>     got=$(printf '%s' "$cap" | jq -c '{class:.class.name,vcpu:.class.vcpu,memory_bytes:.class.memory_bytes,concurrency:.class.concurrency,time_limit_s:.class.time_limit_s,budget_vcpu:.host.cpu_slots,budget_memory_bytes:.host.memory_bytes,budget:.host.budget}' 2>/dev/null)
+>     [ "$got" = "$UPGRADE_CLASS_WANT" ] && say OK "the class and budget are as installed: $got" || bad "the class or budget is not as installed: got ${got:-nothing}, want $UPGRADE_CLASS_WANT"
+> }
+> UPGRADE_CLASS_WANT='{"class":"ci-zero-employee","vcpu":4,"memory_bytes":6442450944,"concurrency":3,"time_limit_s":1800,"budget_vcpu":12,"budget_memory_bytes":25769803776,"budget":true}'
+> 
+328,331c368,370
+<     [ -n "$(rec check_ok)" ] || { bad "the readbacks have not passed on the installed build: run check first"; return; }
+<     say INFO "--- 0. the installed build, before anything changes"
+<     identity; alive || return; keyinfo || return
+<     [ "$KID" = "$(rec key_id)" ] || { bad "the key is not the recorded one before the upgrade"; return; }
+---
+>     say INFO "--- 0. the installed build, before anything changes: the readbacks in full"
+>     run_check
+>     [ $FAILED = 0 ] || { say INFO "the installed build did not pass its readbacks: nothing was built or changed"; return; }
+333,335c372
+<     TERMINAL='["exited","stopped","failed","lost","timed-out"]'   # an attempt is live unless its state is one of these (ruling of 15:54Z §2.2)
+<     live=$(list | jq --argjson t "$TERMINAL" '[.[] | select(.state as $s | $t | index($s) | not)] | length')
+<     [ "$live" = 0 ] && say OK "no attempt is live" || { bad "$live attempt(s) live: the upgrade waits until none are"; return; }
+---
+>     idle "before the build" || return
+345,346c382,384
+<     for k in $RECKEYS; do setrec "prev_$k" "$(rec "$k")"; done
+<     setrec prev_archive "$A"
+---
+>     for k in $RECKEYS; do setrec "prev_$k" "$(rec "$k")" || return; done
+>     setrec prev_archive "$A" || return
+>     say OK "the record keeps the old build: prev_pin=$(rec prev_pin), each key read back"
+347a386
+>     idle "just before the daemon stops" || return
+350,351c389,392
+<     install_bins "$W/build" || return
+<     setrec pin "$NEWPIN"; setrec upgraded "$TS"; setrec class_concurrency "$UPGRADE_CONC"
+---
+>     install_bins "$W/build" || { say INFO "the record is not what was installed: run rollback"; return; }
+>     { setrec pin "$NEWPIN" && setrec upgraded "$TS" && setrec class_concurrency "$UPGRADE_CONC" && clear_validation; } || { say INFO "the record is not what was installed: run rollback"; return; }
+>     P0=$(dirname "$DATA")
+>     chmod 711 "$P0" && [ "$(stat -f '%Lp' "$P0")" = 711 ] && say OK "$P0 is 0711: others pass through to run/, and cannot list it" || bad "$P0 is $(stat -f '%Lp' "$P0"), not 0711"
+361c402,403
+<     say INFO "--- 5. the readbacks in full (condition 3), with the key kept (condition 1)"
+---
+>     say INFO "--- 5. the class and budget, the readbacks in full (condition 3), with the key kept (condition 1)"
+>     check_class
+364d405
+<     say INFO "the class and budget: $(as_r "$BIN/pomar" attempt capacity -socket "$CTL" 2>/dev/null | jq -c '{class:.class.name,vcpu:.class.vcpu,memory_bytes:.class.memory_bytes,concurrency:.class.concurrency,time_limit_s:.class.time_limit_s,host}')"
+372a414,417
+>     [ $FAILED = 0 ] || return
+>     if [ -n "$(daemon_pid)" ]; then
+>         idle "before the rollback stops the daemon"; case $? in 1) return ;; esac
+>     fi
+376,377c421,422
+<     for k in $RECKEYS; do setrec "$k" "$(rec "prev_$k")"; done
+<     setrec class_concurrency "$CONC"; setrec rolled_back "$TS"
+---
+>     for k in $RECKEYS; do setrec "$k" "$(rec "prev_$k")" || return; done
+>     { setrec class_concurrency "$CONC" && setrec rolled_back "$TS" && clear_validation; } || return
+411c456
+<     [ -n "$(rec check_ok)" ] || { bad "the readbacks have not passed yet: run install (or check) first"; finish; }
+---
+>     ck=$(rec check_ok); [ -n "$ck" ] && [ "${ck#* }" = "$(rec pin)" ] || { bad "the readbacks have not passed on the installed build $(rec pin) (check_ok: ${ck:-none}): run check first"; finish; }
+482,483c527,528
+<     for b in pomar pomar-host pomar-shim-linux-arm64; do setrec "sha256_$b" "$(shasum -a 256 "$BIN/$b" | cut -d' ' -f1)"; done
+<     for b in pomar pomar-host; do setrec "cdhash_$b" "$(cdhash "$BIN/$b")"; done
+---
+>     for b in pomar pomar-host pomar-shim-linux-arm64; do setrec "sha256_$b" "$(shasum -a 256 "$BIN/$b" | cut -d' ' -f1)" || finish; done
+>     for b in pomar pomar-host; do setrec "cdhash_$b" "$(cdhash "$BIN/$b")" || finish; done

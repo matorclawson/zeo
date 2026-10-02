@@ -1,0 +1,113 @@
+### 1. from the tailnet, before anything: builds first, then refuses the cutover
+OK    the stream's session was started again (tmux pomar)
+==> Step 1 of 5: building Tailscale's background service from its source (5 to 15 minutes, no action needed)
+OK    (stub) built
+OK    build done
+==> Step 2 of 5: taking the Tailscale app out of service (nothing is deleted; all is archived)
+FAIL  this session comes over Tailscale (100.97.168.76); it would be cut. Use the runbook's LAN line
+DONE  stopped here; nothing more was changed (failed=1). Log: SB/zeo-prep/pomar-tsd-v3-run-20260926T021319Z.log
+    stub: sudo -u riverar -H /bin/bash ~/zeo/tmp/pomar/runbook-tsd/sandbox3.X/opT-v3.sh build
+    stub: sudo -u rodbot -i /opt/homebrew/bin/tmux new-session -d -s pomar ~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue
+    stub: sudo -u rodbot /opt/homebrew/bin/tmux has-session -t pomar
+### 2. over the LAN: cutover; the extension is still listed, so it restarts (Enter pressed)
+OK    the stream's session was started again (tmux pomar)
+==> Step 2 of 5: taking the Tailscale app out of service (nothing is deleted; all is archived)
+OK    this session comes over the LAN from 10.136.146.105
+OK    the MacBook can restart without stopping at the unlock screen
+OK    archive SB/private/var/pomar-tsd-archive/20260926T021319Z; the app's Team ID W5364U7YZB; extension before: [activated enabled] 
+OK    Tailscale connection stopped
+OK    Tailscale app quit
+OK    archived SB/Applications/Tailscale.app
+OK    archived SB/Library/Tailscale
+OK    archived SB/usr/local/bin/tailscale
+OK    the MacBook can restart without stopping at the unlock screen
+==> Step 3 of 5: the old Tailscale extension (state [activated enabled] ) goes away with one restart
+    stub: fdesetup authrestart
+    stub: sudo -u rodbot -i /opt/homebrew/bin/tmux new-session -d -s pomar ~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue
+    stub: sudo -u rodbot /opt/homebrew/bin/tmux has-session -t pomar
+### 3. run again with no restart yet: asks for the restart again (not a loop: no restart has happened)
+OK    the stream's session was started again (tmux pomar)
+OK    the MacBook can restart without stopping at the unlock screen
+==> Step 3 of 5: the old Tailscale extension (state [activated enabled] ) goes away with one restart
+    stub: fdesetup authrestart
+    stub: sudo -u rodbot -i /opt/homebrew/bin/tmux new-session -d -s pomar ~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue
+    stub: sudo -u rodbot /opt/homebrew/bin/tmux has-session -t pomar
+### 4. run again after a restart that did NOT remove the extension: stops
+OK    the stream's session was started again (tmux pomar)
+FAIL  the old Tailscale extension is still listed after a restart (state [activated enabled] ): say stuck at T
+DONE  stopped here; nothing more was changed (failed=1). Log: SB/zeo-prep/pomar-tsd-v3-run-20260926T021336Z.log
+    stub: sudo -u rodbot -i /opt/homebrew/bin/tmux new-session -d -s pomar ~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue
+    stub: sudo -u rodbot /opt/homebrew/bin/tmux has-session -t pomar
+### 5. run again after a restart that removed it: install, login, admin clicks (wrong once, then right)
+OK    the stream's session was started again (tmux pomar)
+OK    no old Tailscale extension listed
+==> Step 4 of 5: installing Tailscale's background service
+OK    installed: 4f3d6113dc4d6b1f3d4133ef918f83863aaa2a2b281308f98c455d0d3597aafb SB/usr/local/bin/tailscaled; 244d0174efc8f27d163b843c33cf536ea49204a7926222ca29fa263aeb14224d SB/usr/local/bin/tailscale; 
+OK    service definition written and valid
+OK    service started
+==> Step 5 of 5: log the MacBook in. A link appears below: hold Cmd and double-click it, log in as the same user who owns the old eng-uk-0006, and approve the machine.
+OK    logged in
+INFO  now: name eng-uk-0006-1.tail29b7b0.ts.net., address 100.99.1.2, key expiry 2027-03-01T00:00:00Z
+==> Four clicks in Tailscale's admin page (https://login.tailscale.com/admin/machines):
+  1. the OLD eng-uk-0006 (offline): ... menu > Remove
+  2. this new machine (eng-uk-0006-1.tail29b7b0.ts.net.): ... > Edit machine name > turn off Auto-generate > eng-uk-0006 > Save   [no]
+  3. this new machine: ... > Edit machine IPv4 > 100.125.183.112 > Save   [no]
+  4. this new machine: ... > Disable key expiry   [no]
+==> Four clicks in Tailscale's admin page (https://login.tailscale.com/admin/machines):
+  1. the OLD eng-uk-0006 (offline): ... menu > Remove
+  2. this new machine (eng-uk-0006-1.tail29b7b0.ts.net.): ... > Edit machine name > turn off Auto-generate > eng-uk-0006 > Save   [no]
+  3. this new machine: ... > Edit machine IPv4 > 100.125.183.112 > Save   [no]
+  4. this new machine: ... > Disable key expiry   [no]
+OK    name eng-uk-0006.tail29b7b0.ts.net, address 100.125.183.112, key expiry off
+INFO  service runs since boot: 1; peers: rodimac=direct
+INFO  old extension: none; Tailscale.app: none
+==> The switch is done. Tell the stream: T switch done. It checks everything and tells you when the logout-and-restart test can start.
+DONE  run finished (failed=0). Log: SB/zeo-prep/pomar-tsd-v3-run-20260926T021336Z.log
+    stub: sudo -u rodbot -i /opt/homebrew/bin/tmux new-session -d -s pomar ~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue
+    stub: sudo -u rodbot /opt/homebrew/bin/tmux has-session -t pomar
+### 6. run again once all is done: nothing changes, all checks pass
+OK    the stream's session was started again (tmux pomar)
+OK    no old Tailscale extension listed
+INFO  now: name eng-uk-0006.tail29b7b0.ts.net., address 100.125.183.112, key expiry off
+OK    name eng-uk-0006.tail29b7b0.ts.net, address 100.125.183.112, key expiry off
+INFO  service runs since boot: 1; peers: rodimac=direct
+INFO  old extension: none; Tailscale.app: none
+==> The switch is done. Tell the stream: T switch done. It checks everything and tells you when the logout-and-restart test can start.
+DONE  run finished (failed=0). Log: SB/zeo-prep/pomar-tsd-v3-run-20260926T021345Z.log
+    stub: sudo -u rodbot -i /opt/homebrew/bin/tmux new-session -d -s pomar ~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue
+    stub: sudo -u rodbot /opt/homebrew/bin/tmux has-session -t pomar
+### 7. restart-test with someone at the screen: refused
+FAIL  someone is still logged in at the MacBook's screen (zeobuild): log them out first (Apple menu, Log Out)
+DONE  stopped here; nothing more was changed (failed=1). Log: SB/zeo-prep/pomar-tsd-v3-restart-test-20260926T021345Z.log
+### 8. restart-test with nobody at the screen: restarts (Enter pressed)
+OK    nobody is logged in at the screen; tailscaled is up at 100.125.183.112
+OK    the MacBook can restart without stopping at the unlock screen
+==> The no-login restart test: after it, do NOT log in at the MacBook. Watch the probe window on the iMac.
+    stub: fdesetup authrestart
+### 9. undo: back to the app
+INFO  restoring from SB/private/var/pomar-tsd-archive/20260926T021319Z
+INFO  Team ID read at the cutover: W5364U7YZB
+OK    tailscaled stopped
+OK    moved SB/Library/LaunchDaemons/com.tailscale.tailscaled.plist aside
+OK    moved SB/usr/local/bin/tailscaled aside
+OK    moved tailscaled's CLI aside
+OK    moved tailscaled's state aside
+OK    restored the app's state
+OK    restored the app's CLI
+OK    restored Tailscale.app (signature and Team ID W5364U7YZB checked)
+==> Undo done. Now, at the MacBook's screen: open Tailscale from Applications, allow its system extension if asked, and log in.
+NEXT  if the admin-page clicks had been done: remove the machine tailscaled registered; rename the app's new machine eng-uk-0006, set its IPv4 to 100.125.183.112, disable key expiry
+DONE  undo finished (failed=0). Log: SB/zeo-prep/pomar-tsd-v3-undo-20260926T021346Z.log
+    after undo: app=back state=live-state tailscaled=gone
+### 10. undo again: the app's state stays
+OK    tailscaled stopped
+==> Undo done. Now, at the MacBook's screen: open Tailscale from Applications, allow its system extension if asked, and log in.
+NEXT  if the admin-page clicks had been done: remove the machine tailscaled registered; rename the app's new machine eng-uk-0006, set its IPv4 to 100.125.183.112, disable key expiry
+DONE  undo finished (failed=0). Log: SB/zeo-prep/pomar-tsd-v3-undo-20260926T021347Z.log
+    after 2nd undo: app=back state=live-state
+### 11. run after the undo, archive present and app back: stops (both, or app back after a started switch)
+OK    the stream's session was started again (tmux pomar)
+FAIL  the Tailscale app is back although the switch has started (SB/private/var/pomar-tsd-archive/20260926T021319Z): say stuck at T
+DONE  stopped here; nothing more was changed (failed=1). Log: SB/zeo-prep/pomar-tsd-v3-run-20260926T021347Z.log
+    stub: sudo -u rodbot -i /opt/homebrew/bin/tmux new-session -d -s pomar ~/zeo/bin/zclaude pomar ~/zeo/code/pomar matorclawson --continue
+    stub: sudo -u rodbot /opt/homebrew/bin/tmux has-session -t pomar

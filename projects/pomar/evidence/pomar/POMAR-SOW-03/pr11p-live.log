@@ -1,0 +1,98 @@
+=== 2026-09-24T19:19:04Z 11′ live: zero-employee main pinned, module proxy on
+manager-start attempt= pid=0 
+manager: serving /Users/rodbot/zeo/pomar-data/manager/manager.sock
+  "attempt": "gp11-ze-1",
+  "state": "starting",
+  "goproxy": true
+--- status
+{"attempt":"gp11-ze-1","bytes_written_approx":"39596032","clone_ms":"0","copy_in_ms":"46","cpus":"2","exit_code":"0","extract_ms":"55","goproxy":"http:\/\/127.0.0.1:7070","host_free_bytes":"391475671040","memory_bytes":"1073741824","phase":"exited","pid":"63142","source_bytes":"21145600","time":"2026-09-24T19:19:05Z"}
+--- output
+=== guest: interfaces
+lo
+=== guest: go env (checksum settings must be defaults)
+http://127.0.0.1:7070
+sum.golang.org
+
+
+
+
+
+
+=== NEG 1: absolute-form request for another host through the shim
+http_code=400
+curl_exit=0
+=== NEG 2: CONNECT through the shim
+curl: (56) CONNECT tunnel failed, response 405
+http_code=000
+curl_exit=56
+=== NEG 3: a non-module path with another Host header
+http_code=404
+curl_exit=0
+=== NEG 4: direct TCP to a public IP
+curl: (7) Failed to connect to 1.1.1.1 port 80 after 0 ms: Couldn't connect to server
+curl_exit=7
+=== NEG 5: DNS for a public name
+getent_exit=2
+=== POS: module download with checksums on
+/bin/sh: 15: time: not found
+go_mod_download_exit=0
+all modules verified
+/bin/sh: 18: time: not found
+go_mod_verify_exit=0
+=== POS: build
+go_build_exit=127
+--- goproxy.log (first/last lines, count)
+      18
+2026-09-24T19:19:05Z GET "http://example.com/" 400 0 cache=false
+2026-09-24T19:19:05Z CONNECT "example.com:443" 405 0 cache=false
+2026-09-24T19:19:05Z GET "/" 404 0 cache=false
+2026-09-24T19:19:05Z GET "/github.com/dustin/go-humanize/@v/v1.0.1.mod" 200 46 cache=false
+2026-09-24T19:19:05Z GET "/github.com/google/uuid/@v/v1.6.0.mod" 200 30 cache=false
+2026-09-24T19:19:05Z GET "/modernc.org/memory/@v/v1.11.0.mod" 200 223 cache=false
+2026-09-24T19:19:05Z GET "/modernc.org/sqlite/@v/v1.57.0.mod" 200 1061 cache=false
+2026-09-24T19:19:05Z GET "/gopkg.in/check.v1/@v/v0.0.0-20161208181325-20d25e280405.mod" 200 25 cache=false
+0
+
+=== 2026-09-24T19:19:30Z run 1 above: POS rows did not run (dash has no time builtin); NEG rows stand. Run 2 (cold host cache) and run 3 (warm):
+--- gp11-ze-2 wall_s=39
+"bytes_written_approx":"1002266624" "exit_code":"0" "phase":"exited" 
+=== POS 1: go mod download (build list, checksums from go.sum)
+rc=0 seconds=17 :: go mod download
+=== POS 2: go mod verify
+all modules verified
+rc=0 seconds=1 :: go mod verify
+=== POS 3: go build ./...
+rc=0 seconds=17 :: go build ./...
+=== POS 4: a module not in go.sum, so the checksum database is consulted through the proxy
+	"Path": "golang.org/x/text",
+	"Version": "v0.15.0",
+	"Sum": "h1:h1V/4gjBv8v9cjcR6+AR5+/cIYK5N/WAgiv4xlsEtAk=",
+=== module cache in the guest
+403M	/go/pkg/mod
+goproxy.log:       55 requests, 15 from cache, 9 sumdb, non-200: 0
+2026-09-24T19:20:06Z GET "/sumdb/sum.golang.org/supported" 200 0 cache=false
+2026-09-24T19:20:07Z GET "/sumdb/sum.golang.org/lookup/golang.org/x/text@v0.15.0" 200 353 cache=false
+2026-09-24T19:20:07Z GET "/sumdb/sum.golang.org/tile/8/1/991.p/39" 200 1248 cache=false
+2026-09-24T19:20:07Z GET "/sumdb/sum.golang.org/tile/8/3/000.p/3" 200 96 cache=false
+--- gp11-ze-3 wall_s=20
+"bytes_written_approx":"955731968" "exit_code":"0" "phase":"exited" 
+=== POS 1: go mod download (build list, checksums from go.sum)
+rc=0 seconds=1 :: go mod download
+=== POS 2: go mod verify
+all modules verified
+rc=0 seconds=1 :: go mod verify
+=== POS 3: go build ./...
+rc=0 seconds=18 :: go build ./...
+=== POS 4: a module not in go.sum, so the checksum database is consulted through the proxy
+	"Path": "golang.org/x/text",
+	"Version": "v0.15.0",
+	"Sum": "h1:h1V/4gjBv8v9cjcR6+AR5+/cIYK5N/WAgiv4xlsEtAk=",
+=== module cache in the guest
+403M	/go/pkg/mod
+goproxy.log:       55 requests, 54 from cache, 9 sumdb, non-200: 0
+2026-09-24T19:20:30Z GET "/sumdb/sum.golang.org/supported" 200 0 cache=false
+2026-09-24T19:20:30Z GET "/sumdb/sum.golang.org/lookup/golang.org/x/text@v0.15.0" 200 353 cache=true
+2026-09-24T19:20:30Z GET "/sumdb/sum.golang.org/tile/8/1/991.p/39" 200 1248 cache=true
+2026-09-24T19:20:30Z GET "/sumdb/sum.golang.org/tile/8/3/000.p/3" 200 96 cache=true
+--- host cache
+ 63M	/Users/rodbot/zeo/pomar-data/goproxy

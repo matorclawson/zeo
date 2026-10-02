@@ -1,0 +1,60 @@
+# macOS 27 baseline readback, 2026-09-24T02:05:22Z, user=rodbot
+$ sw_vers
+ProductName:		macOS
+ProductVersion:		27.0
+BuildVersion:		26A428
+$ uname -r
+27.0.0
+$ sysctl kern.boottime
+{ sec = 1790211316, usec = 876591 } Thu Sep 24 01:55:16 2026
+$ CLT package
+version: 27.2.0.0.1789365486
+install-time: 1790213207
+$ xcode-select -p
+/Library/Developer/CommandLineTools
+$ swift --version
+swift-driver version: 1.168.6 Apple Swift version 6.4 (swiftlang-6.4.0.34.1 clang-2100.3.34.1)
+Target: arm64-apple-macosx27.0.0
+$ go version
+go version go1.27.0 darwin/arm64
+$ container --version
+container CLI version 1.4.1 (build: release, commit: 9a8917c)
+$ SoftwareUpdate keys
+    AutomaticDownload = 1;
+    AutomaticallyInstallMacOSUpdates = 0;
+    LastAttemptSystemVersion = "27.0 (26A428)";
+    MaximumManagedDoItLaterDeferralCount = 0;
+$ softwareupdate --list
+No new software available.
+Software Update Tool
+
+Finding available software
+$ Testing framework and _Testing_Foundation (CLT workarounds)
+total 0
+drwxr-xr-x  6 root  wheel  192 Sep 24 02:25 _Testing_AppKit.framework
+drwxr-xr-x  6 root  wheel  192 Sep 24 02:25 _Testing_CoreGraphics.framework
+drwxr-xr-x  6 root  wheel  192 Sep 24 02:25 _Testing_CoreImage.framework
+drwxr-xr-x  6 root  wheel  192 Sep 24 02:25 _Testing_CoreTransferable.framework
+drwxr-xr-x  6 root  admin  192 Sep 24 02:26 _Testing_Foundation.framework
+drwxr-xr-x  6 root  wheel  192 Sep 24 02:25 _Testing_UIKit.framework
+drwxr-xr-x  9 root  admin  288 Sep 24 02:26 .
+drwxr-xr-x  5 root  admin  160 Sep 24 02:26 ..
+drwxr-xr-x  6 root  admin  192 Sep 24 02:26 Testing.framework
+total 0
+lrwxr-xr-x  1 root  wheel   36 Sep 24 02:25 _Testing_Foundation -> Versions/Current/_Testing_Foundation
+drwxr-xr-x  6 root  admin  192 Sep 24 02:26 .
+drwxr-xr-x  9 root  admin  288 Sep 24 02:26 ..
+lrwxr-xr-x  1 root  wheel   24 Sep 24 02:25 Modules -> Versions/Current/Modules
+lrwxr-xr-x  1 root  wheel   26 Sep 24 02:25 Resources -> Versions/Current/Resources
+drwxr-xr-x  4 root  admin  128 Sep 24 02:26 Versions
+_CodeSignature
+_Testing_Foundation
+Modules
+Resources
+$ FileVault/firewall/pmset
+FileVault is On.
+Firewall is enabled. (State = 1)
+ SleepDisabled		1
+ sleep                0 (sleep prevented by runningboardd, caffeinate, bluetoothd)
+$ disk
+/dev/disk3s5   926Gi   533Gi   369Gi    60%    3.7M  3.9G    0%   /System/Volumes/Data

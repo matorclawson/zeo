@@ -1,0 +1,20 @@
+#!/bin/bash
+# inrelease-in-guest.sh ID INRELEASE PACKAGES_XZ_SHA256
+#
+# Verifies Debian's bookworm InRelease inside a Pomar guest with the pinned
+# image's own gpgv and debian-archive-keyring (elders' ruling r13 §3), then
+# checks that InRelease lists the Packages.xz hash the pins were read from.
+# No new host tool: the host only fetches the file and passes it in.
+set -euo pipefail
+id=$1; inrel=$2; sum=$3
+case "$sum" in *[!0-9a-f]* | "") echo "sha256 must be hex" >&2; exit 2 ;; esac
+b64=$(gzip -9 -c "$inrel" | base64 | tr -d '\n')
+[ ${#b64} -le 120000 ] || { echo "payload too large" >&2; exit 2; }
+script="set -u; printf '%s' '$b64' | base64 -d | gzip -dc > /tmp/InRelease; \
+echo \"InRelease sha256 \$(sha256sum /tmp/InRelease | cut -d' ' -f1)\"; \
+echo \"gpgv: \$(command -v gpgv) \$(gpgv --version | head -1)\"; \
+echo \"keyring: \$(dpkg-query -W -f='\${Package} \${Version}' debian-archive-keyring)\"; \
+gpgv --status-fd 1 --keyring /usr/share/keyrings/debian-archive-keyring.gpg /tmp/InRelease; rc=\$?; echo \"gpgv_exit=\$rc\"; \
+grep -E ' $sum +[0-9]+ main/binary-arm64/Packages.xz\$' /tmp/InRelease && echo 'packages_hash=listed' || echo 'packages_hash=NOT-LISTED'; \
+exit \$rc"
+exec "$HOME/zeo/bin/pomar-run-attempt" "$id" 300 -- -- /bin/sh -c "$script"

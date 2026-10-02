@@ -1,0 +1,38 @@
+#!/bin/sh
+# pomar-remote-check: every git remote in the stream's worktrees and mirrors
+# must name a repository on the allowlist (elders' ruling r9 §1.3). Prints
+# each remote and exits 1 on any outside it. It reads config only; it never
+# contacts a remote.
+set -u
+ALLOW="$HOME/zeo/setup/pomar-repo-allowlist.txt"
+bad=0
+check() { # $1 label, $2 url
+	r=$(printf '%s\n' "$2" | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##; s#/$##')
+	if grep -qxF "$r" "$ALLOW"; then
+		echo "ok      $1 $2"
+	else
+		echo "OUTSIDE $1 $2"
+		bad=1
+	fi
+}
+for d in "$HOME/zeo/code/pomar" "$HOME/zeo/code/org-pomar"; do
+	[ -d "$d/.git" ] || continue
+	for u in $(git -C "$d" config --get-regexp '^remote\..*\.(url|pushurl)$' | awk '{print $2}'); do
+		check "$d" "$u"
+	done
+done
+# Mirrors are what guests run: only the named test sources may be mirrored
+# while a seat token sits on the host (elders' ruling r11 §4.2).
+SOURCES="rodriveracom/zero-employee rodriveracom/zeoconnect"
+for m in "$HOME"/zeo/pomar-data/mirrors/*.git; do
+	[ -d "$m" ] || continue
+	for u in $(git --git-dir="$m" config --get-regexp '^remote\..*\.(url|pushurl)$' | awk '{print $2}'); do
+		check "$m" "$u"
+		r=$(printf '%s\n' "$u" | sed -E 's#^(https://github\.com/|git@github\.com:)##; s#\.git$##; s#/$##')
+		case " $SOURCES " in
+		*" $r "*) ;;
+		*) echo "NOT-A-SOURCE $m $u (r11 §4.2: only the named test sources run in guests)"; bad=1 ;;
+		esac
+	done
+done
+exit $bad

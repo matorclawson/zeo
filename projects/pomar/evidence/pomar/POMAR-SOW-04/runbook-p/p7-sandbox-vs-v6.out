@@ -1,0 +1,85 @@
+PASS  install without keys: refused, nothing made
+PASS  check before install: refused
+PASS  a foreign install in the way: refused, untouched
+PASS  pomarctl with another member: refused
+PASS  a wrong kernel stops before the daemon
+PASS  undo after a failed install: binaries and record archived
+PASS  install: exit 0
+PASS  pomarctl made at the first free gid (412), rodbot its only member
+PASS  the record: pin, sha256, CDHash, key id, check_ok, concurrency
+PASS  plist: _pomar, -sign-results, both mirror URLs, concurrency 7
+PASS  install ran the readbacks and the measurement
+PASS  install again: already installed, readbacks pass
+PASS  a failing gate fails the check
+PASS  rodbot reading the data root fails the check
+PASS  an edited result that verifies fails the check
+PASS  control-socket writes fail the check
+PASS  a quarantine tag fails the check
+PASS  a helper as rodbot fails the check
+PASS  a changed key fails the check
+PASS  a changed binary fails the check
+PASS  a daemon not running as _pomar fails the check
+PASS  measure: an accepted 8th start fails
+PASS  measure: failing gates are not clean
+PASS  reboot: authrestart called, request recorded
+PASS  after-reboot before a reboot: refused
+PASS  after-reboot: identity, daemon, key unchanged, an attempt, the SSH line
+PASS  after-reboot: a changed key fails
+PASS  after-reboot: a base-verified event after the boot is reported
+PASS  upgrade with a live attempt: refused, nothing changed
+PASS  rollback before any upgrade: refused
+PASS  upgrade: exit 0
+PASS  the record: the new pin, the old pin, hashes and CDHashes kept, the key id unchanged
+PASS  the installed binaries are the new build, and the record's hashes are theirs
+PASS  the old build and its plist are archived, its hash the recorded one
+PASS  plist: the named class, the budget, the time limit, still signing, both mirrors
+PASS  upgrade ran the readbacks and re-measured at 3
+PASS  check passes after the upgrade
+PASS  upgrade twice: refused
+PASS  rollback: the old pin, binaries, hashes and plist back, key kept, readbacks pass
+PASS  check passes after the rollback
+PASS  a changed archive: rollback refused, the new build left running
+PASS  no base re-verify after the upgrade: it fails
+PASS  rollback after a failed upgrade
+PASS  a timed-out gate fails the check at once, by its name
+PASS  upgrade with an attempt in a state not yet named: counted live, refused
+PASS  a timed-out attempt is terminal, not live
+PASS  the new build refused by launchd: the upgrade stops, the daemon down, rollback named
+PASS  check fails while the daemon is down
+PASS  rollback with the daemon not loaded: the old build back, readbacks pass
+PASS  check passes after that rollback
+PASS  the new manager never starts: the upgrade stops, launchd still has the job
+PASS  rollback with the job loaded but not running: the old build back, readbacks pass
+FAIL  identity mismatch
+        FAIL  pomar CDHash cd33497e18 is not the recorded cd00000000
+        DONE  opP upgrade finished (failed=1). Log: /Users/rodbot/zeo/tmp/pomar/p3sb.A1D2kR/shared/pomar-opP-upgrade-20260927T174418Z.log. Say 'P upgrade done' in the chat, or 'stuck at P upgrade'.
+FAIL  pomar CDHash cd33497e18 is not the recorded cd00000000
+FAIL  start during build
+        FAIL  pomar sha256 9744b87eef294444f8d7b23396c47e37adbafe9a543bbfda53ffd76e0e0f406e is not the recorded 33497e18d5ea92cf910599346105a48bfbc8919ba16408815cb78a34656134ab
+        FAIL  pomar-host sha256 bb9162b03542b208627a80fdc81e8d50d804b9b239d2de4e14cae78a65d62926 is not the recorded d190714fb1d0018f8dcfcdf877ba5caf566d00b29905f218ec076f7489b6e15f
+        FAIL  pomar-shim-linux-arm64 sha256 9744b87eef294444f8d7b23396c47e37adbafe9a543bbfda53ffd76e0e0f406e is not the recorded 33497e18d5ea92cf910599346105a48bfbc8919ba16408815cb78a34656134ab
+        FAIL  pomar CDHash cd9744b87e is not the recorded cd33497e18
+FAIL  pomar sha256 9744b87eef294444f8d7b23396c47e37adbafe9a543bbfda53ffd76e0e0f406e is not the recorded 33497e18d5ea92cf910599346105a48bfbc8919ba16408815cb78a34656134ab
+FAIL  pomar-host sha256 bb9162b03542b208627a80fdc81e8d50d804b9b239d2de4e14cae78a65d62926 is not the recorded d190714fb1d0018f8dcfcdf877ba5caf566d00b29905f218ec076f7489b6e15f
+FAIL  pomar-shim-linux-arm64 sha256 9744b87eef294444f8d7b23396c47e37adbafe9a543bbfda53ffd76e0e0f406e is not the recorded 33497e18d5ea92cf910599346105a48bfbc8919ba16408815cb78a34656134ab
+FAIL  record write fails
+        FAIL  upgrade expects the installed build 968e38314590ab6aeba08c640eeb1a45853071ae; the record says 8d78d2b6c54b8b210f3b2bd2437e02d6cc90ab0a
+        DONE  opP upgrade finished (failed=1). Log: /Users/rodbot/zeo/tmp/pomar/p3sb.A1D2kR/shared/pomar-opP-upgrade-20260927T174445Z.log. Say 'P upgrade done' in the chat, or 'stuck at P upgrade'.
+FAIL  upgrade expects the installed build 968e38314590ab6aeba08c640eeb1a45853071ae; the record says 8d78d2b6c54b8b210f3b2bd2437e02d6cc90ab0a
+FAIL  validation cleared
+        FAIL  upgrade expects the installed build 968e38314590ab6aeba08c640eeb1a45853071ae; the record says 8d78d2b6c54b8b210f3b2bd2437e02d6cc90ab0a
+        DONE  opP upgrade finished (failed=1). Log: /Users/rodbot/zeo/tmp/pomar/p3sb.A1D2kR/shared/pomar-opP-upgrade-20260927T174446Z.log. Say 'P upgrade done' in the chat, or 'stuck at P upgrade'.
+FAIL  reboot after failed upgrade
+        DONE  opP reboot finished (failed=0). Log: /Users/rodbot/zeo/tmp/pomar/p3sb.A1D2kR/shared/pomar-opP-reboot-20260927T174446Z.log. Say 'P reboot done' in the chat, or 'stuck at P reboot'.
+FAIL  rollback after refuse
+        DONE  opP rollback finished (failed=0). Log: /Users/rodbot/zeo/tmp/pomar/p3sb.A1D2kR/shared/pomar-opP-rollback-20260927T174446Z.log. Say 'P rollback done' in the chat, or 'stuck at P rollback'.
+FAIL  wrong class
+        DONE  opP upgrade finished (failed=0). Log: /Users/rodbot/zeo/tmp/pomar/p3sb.A1D2kR/shared/pomar-opP-upgrade-20260927T174459Z.log. Say 'P upgrade done' in the chat, or 'stuck at P upgrade'.
+FAIL  upgrade v7
+        DONE  opP upgrade finished (failed=0). Log: /Users/rodbot/zeo/tmp/pomar/p3sb.A1D2kR/shared/pomar-opP-upgrade-20260927T174533Z.log. Say 'P upgrade done' in the chat, or 'stuck at P upgrade'.
+PASS  reboot after a passed upgrade: allowed
+PASS  undo: daemon stopped, plist, binaries and record archived; data kept
+PASS  keys mode is untouched by v3's guards
+PASS  a bad mode exits 2
+PASS  every run removed its scratch dir
+TOTAL pass=57 fail=8
