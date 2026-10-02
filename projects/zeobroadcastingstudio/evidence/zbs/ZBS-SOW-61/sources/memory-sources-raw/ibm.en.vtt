@@ -1,0 +1,367 @@
+WEBVTT
+Kind: captions
+Language: en
+
+00:00:00.370 --> 00:00:05.010
+AI agents have different ways to remember stuff and each serves a different purpose.
+
+00:00:05.110 --> 00:00:09.902
+So let's take a look at the four main types of AI agent memory
+
+00:00:09.902 --> 00:00:16.669
+from some pretty foundational stuff to what I think are some quite interesting emerging areas.
+
+00:00:17.170 --> 00:00:21.469
+And I think it's really, first of all, worth considering how we do it.
+
+00:00:21.590 --> 00:00:25.409
+How does human memory actually.
+
+00:00:27.670 --> 00:00:34.909
+We can think of human memory as having first of all short-term memory.
+
+00:00:35.190 --> 00:00:42.409
+So that's the stuff that is active in the brain right now like what I'm saying at this very moment.
+
+00:00:43.310 --> 00:00:48.909
+That's one type of memory but there's also a type of memory called factual knowledge.
+
+00:00:49.290 --> 00:00:53.761
+So this is things like the company security policies that you remember or
+
+00:00:53.761 --> 00:00:58.499
+it could be facts like Python is an interpreted language.
+
+00:00:59.340 --> 00:01:02.640
+Then there are learned skills.
+
+00:01:03.420 --> 00:01:12.119
+Like, I don't know, writing backwards on a sheet of glass, for example, which I am totally doing here.
+
+00:01:12.200 --> 00:01:15.719
+There is absolutely no camera trickery involved.
+
+00:01:16.580 --> 00:01:20.440
+And then there is personal experience.
+
+00:01:20.720 --> 00:01:25.519
+Like the time I spent three hours debugging a Kubernetes cluster only to discover...
+
+00:01:25.825 --> 00:01:30.219
+I was pointing at the wrong cluster the entire time.
+
+00:01:31.220 --> 00:01:33.699
+Seriously, that was three hours of my time.
+
+00:01:34.040 --> 00:01:37.958
+Anyway, anyway, it turns out that well-designed AI agents,
+
+00:01:37.958 --> 00:01:43.680
+they also need these three types of memory or these four types of memories that I've got here.
+
+00:01:44.120 --> 00:01:47.560
+And there's actually a well-known framework for this.
+
+00:01:47.560 --> 00:01:53.079
+And it's from a Princeton research team and they gave it the name of CoALA.
+
+00:01:53.754 --> 00:02:01.340
+That's Cognitive Architectures for Language Agents, and CoALA maps out four distinct types of memory that agents need.
+
+00:02:01.500 --> 00:02:08.919
+So let's walk through each one and see how they actually work in real agentic systems today.
+
+00:02:09.600 --> 00:02:14.699
+So type one, that is working memory.
+
+00:02:14.900 --> 00:02:17.099
+This is the agent's context window.
+
+00:02:17.260 --> 00:02:20.784
+It's everything the agent can see right now, the current conversation,
+
+00:02:20.784 --> 00:02:23.019
+if there's any system instructions, they'll be in there.
+
+00:02:23.740 --> 00:02:27.820
+If there's any files or data that have been loaded into the prompt, that's where they'll be as well.
+
+00:02:28.060 --> 00:02:29.860
+So it's really kind of the scratch pad.
+
+00:02:30.500 --> 00:02:34.500
+And the analogy everybody uses for this is this is just like
+
+00:02:35.471 --> 00:02:38.819
+RAM, random access memory.
+
+00:02:39.120 --> 00:02:43.860
+It's fast and immediately accessible, but it's volatile.
+
+00:02:44.140 --> 00:02:46.639
+When the session ends, it's gone.
+
+00:02:47.120 --> 00:02:50.099
+And it's also limited in size.
+
+00:02:50.100 --> 00:02:55.550
+I mean the- the biggest context windows available today are pretty big.
+
+00:02:55.630 --> 00:03:01.183
+I mean, it could be like one million tokens or even more than that,
+
+00:03:01.183 --> 00:03:06.038
+but that still has a ceiling and try to stuff too much in there and performance
+
+00:03:06.038 --> 00:03:12.429
+is gonna degrade as the model starts losing track of things that are kind of buried in the middle of the context window.
+
+00:03:13.170 --> 00:03:19.550
+So every agent has working memory, but then so does every chat bot, it's just the context windows.
+
+00:03:19.550 --> 00:03:20.550
+So the question is...
+
+00:03:20.830 --> 00:03:24.510
+What else do agentic systems need?
+
+00:03:25.210 --> 00:03:33.344
+Well let me add to that list number two semantic memory and this is the agent's knowledge base,
+
+00:03:33.344 --> 00:03:37.576
+so semantic memory stores facts and rules and conventions,
+
+00:03:37.576 --> 00:03:43.122
+documentation and in the academic literature this often gets described in terms of
+
+00:03:43.122 --> 00:03:50.349
+things like vector databases or as knowledge graphs, and yeah, those are real implementations, but,
+
+00:03:50.980 --> 00:03:58.279
+in a lot of production agentic systems today, semantic memory is something much simpler than that.
+
+00:03:59.760 --> 00:04:03.120
+It's just simply Markdown files, .md files.
+
+00:04:03.780 --> 00:04:07.180
+So take Claude code as an example of this.
+
+00:04:07.420 --> 00:04:09.659
+So it has one of these Markdown Files.
+
+00:04:10.000 --> 00:04:16.620
+It's one is called Claude.md and that sits in the root of a project.
+
+00:04:17.240 --> 00:04:20.739
+And that file contains the project architecture, the coding conventions,
+
+00:04:20.739 --> 00:04:24.779
+the build commands, what frameworks to use, and also what not to do.
+
+00:04:25.180 --> 00:04:30.379
+And that far gets loaded into the context window at the start of every session.
+
+00:04:31.540 --> 00:04:36.720
+So semantic memory tells the agent what it needs to know in general.
+
+00:04:37.060 --> 00:04:42.744
+And without it, the agent is, well, it's kind of destined to make the same mistakes over and over again,
+
+00:04:42.744 --> 00:04:45.919
+because it has no persistent knowledge to draw from.
+
+00:04:47.400 --> 00:04:51.380
+Working memory, semantic memory, what else is there?
+
+00:04:51.560 --> 00:04:54.579
+Well, number three, that is procedural memory.
+
+00:04:55.100 --> 00:04:59.479
+Now procedural memory is how the agent knows how to do things.
+
+00:04:59.860 --> 00:05:06.620
+And there's an open standard for this that's called agent skills.
+
+00:05:07.140 --> 00:05:12.753
+And it uses a file format called skill.md.
+
+00:05:13.840 --> 00:05:20.417
+A skill is just a folder with a markdown file that describes the skill and what that skill does
+
+00:05:20.417 --> 00:05:23.643
+and some step-by-step instructions for how to perform that skill
+
+00:05:23.643 --> 00:05:29.420
+and it could be anything from creating a PowerPoint presentation to running a structured code review.
+
+00:05:29.940 --> 00:05:38.550
+Now skills use something called progressive disclosure so the agent doesn't load all of its skills into the context window
+
+00:05:38.550 --> 00:05:41.701
+or I guess I should say into the working memory
+
+00:05:41.701 --> 00:05:48.660
+at once because that can blow through the working memory budget if there are a lot of defined agent skills.
+
+00:05:49.220 --> 00:05:57.420
+So instead the agent just sees a lightweight index, which is just the name and the description of each available skill.
+
+00:05:57.620 --> 00:06:00.459
+So maybe that's a hundred tokens per skill.
+
+00:06:01.080 --> 00:06:05.595
+Then when a task comes in that matches one of these skill descriptions,
+
+00:06:05.595 --> 00:06:12.700
+the agent loads the full instructions and if the skill references other stuff like other files or templates or scripts.
+
+00:06:12.700 --> 00:06:16.930
+Well, those only get pulled in when the agent actually needs them during execution.
+
+00:06:17.250 --> 00:06:20.554
+So the agent advertises what skills it has,
+
+00:06:20.554 --> 00:06:25.378
+it loads the instructions in when they're needed and then executes with the
+
+00:06:25.378 --> 00:06:27.550
+additional resources pulled in as they're needed as well.
+
+00:06:27.970 --> 00:06:34.970
+And all that is quite different from semantic memory where the knowledge is always present in context.
+
+00:06:36.130 --> 00:06:39.839
+All right, number four is episodic memory.
+
+00:06:40.390 --> 00:06:48.310
+Episodic memory is the agent's record of what happened in past interactions and past decisions and what it learned from them.
+
+00:06:48.564 --> 00:06:55.706
+Now a naive implementation of this is just to save every conversation transcript
+
+00:06:55.706 --> 00:06:58.209
+and then just search through them as you need to.
+
+00:06:58.370 --> 00:07:03.850
+And that technically counts as episodic memory but often that's not very useful.
+
+00:07:03.910 --> 00:07:10.899
+So what production systems actually do is a bit more distillation.
+
+00:07:12.100 --> 00:07:19.759
+So as the agent works across sessions it kind of accumulates notes for itself, but it doesn't save everything.
+
+00:07:19.960 --> 00:07:25.819
+It decides what's worth remembering based on whether that information would actually be useful in a future conversation.
+
+00:07:26.100 --> 00:07:30.259
+So the result is distilled or compressed experience.
+
+00:07:31.180 --> 00:07:37.200
+So things like last time we debugged the auth module, the issue was in the middleware layer.
+
+00:07:37.900 --> 00:07:44.200
+That's something that's a lot more useful to remember than just a full transcript of a 45 minute debugging session.
+
+00:07:45.260 --> 00:07:51.899
+And this is where memory starts to kind of genuinely look like learning because the agent is gonna get better over time.
+
+00:07:52.560 --> 00:07:59.439
+But episodic memory is also the hardest type of these to get right because what do you delete?
+
+00:07:59.660 --> 00:08:02.339
+When does information become obsolete?
+
+00:08:02.800 --> 00:08:06.860
+If a user changes jobs, do you keep the old project memories around?
+
+00:08:07.360 --> 00:08:08.820
+Or should we forget them?
+
+00:08:09.460 --> 00:08:12.039
+Well, humans are actually pretty good at forgetting.
+
+00:08:12.560 --> 00:08:13.899
+I do it all the time.
+
+00:08:14.220 --> 00:08:17.839
+And as frustrating as that can be, it can be quite useful.
+
+00:08:17.900 --> 00:08:21.779
+But for agents, forgetting is an engineering problem.
+
+00:08:22.860 --> 00:08:32.619
+So four types of memory, working, semantic, procedural, episodic, but not every agent necessarily needs all four.
+
+00:08:32.700 --> 00:08:34.599
+Let me give you an example.
+
+00:08:34.659 --> 00:08:37.759
+So let's say, we're building a simple reflex agent.
+
+00:08:37.880 --> 00:08:41.939
+So that's something like a thermostat or it's just like a basic routing bot.
+
+00:08:42.760 --> 00:08:43.760
+Doesn't need all four.
+
+00:08:43.799 --> 00:08:50.500
+It might only need access to working memory, the context window, and that's basically it.
+
+00:08:51.140 --> 00:08:57.757
+Now, if we take something a little bit more complicated like a customer support agent,
+
+00:08:57.757 --> 00:09:03.679
+but one that's still fairly simple and narrow, like an agent that resets passwords, for example.
+
+00:09:04.870 --> 00:09:10.031
+That will still have access to the working memory, of course,
+
+00:09:10.031 --> 00:09:18.570
+but it probably also needs access to procedural memory as well because it needs to recall the password reset skill.
+
+00:09:18.830 --> 00:09:21.129
+But that might be it.
+
+00:09:21.590 --> 00:09:29.742
+Whereas if we take a look at something like a coding agent, it probably needs access to all four,
+
+00:09:29.742 --> 00:09:35.101
+so it certainly needs access to the working memory, the context window,
+
+00:09:35.101 --> 00:09:40.390
+but it also needs the product knowledge it would get from semantic
+
+00:09:40.390 --> 00:09:47.900
+and then the skill system from procedural and also the auto memory from episodic that learns across sessions.
+
+00:09:49.660 --> 00:09:53.628
+So memory is really what separates a chatbot
+
+00:09:53.628 --> 00:10:00.919
+from an agent because a chat bot gives a response, but an agent can give a response shaped by persistent knowledge.
+
+00:10:01.170 --> 00:10:02.509
+Accumulated experience.
+
+00:10:02.590 --> 00:10:04.169
+It remembers the project.
+
+00:10:04.690 --> 00:10:11.967
+It remembers preferences and a good memory architecture also remembers the mistakes
+
+00:10:11.967 --> 00:10:13.858
+so we're not destined to repeat them
+
+00:10:13.858 --> 00:10:20.770
+which honestly would have been wonderful if an agent had told me about that Kubernetes cluster before hour three.
+
+00:10:21.110 --> 00:10:24.350
+So four types of AI agent memory.
+
+00:10:24.830 --> 00:10:28.309
+Which of these are you using in your own agentic workflows?
+
+00:10:40.030 --> 00:10:41.030
+Thank you.
+

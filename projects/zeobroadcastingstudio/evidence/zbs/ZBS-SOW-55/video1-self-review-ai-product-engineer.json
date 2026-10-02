@@ -1,0 +1,245 @@
+{
+  "version": "episode-review-v2",
+  "corpusHash": "af1becc75a2f9a89bf86260cfc5fa0d4cb57f1c8a2383420502e3eb2edd65270",
+  "rubricHash": "78a2367995801d14726e0313a357657ef9548d0441401e33a6a316fe5b1360c2",
+  "persona": "ai-product-engineer",
+  "reviewer": {
+    "kind": "self",
+    "id": "ZBS Claude (authoring assistant, matorclawson on matormini), session 2026-09-30"
+  },
+  "dimensions": {
+    "audience": [
+      {
+        "id": "outcome",
+        "score": 2,
+        "reason": "The failure is concrete and observable: the model writes a value whose truth lives in another system, and later steps act on it.",
+        "evidence": [
+          {
+            "block": "07-model-writes-a-fact.steps.2.say",
+            "quote": "No eligibility check ever ran, and every later step trusts the value anyway."
+          },
+          {
+            "block": "01-hook.notes",
+            "quote": "But if the model can write verified, your agent trusts something nobody checked."
+          }
+        ]
+      },
+      {
+        "id": "implementation",
+        "score": 2,
+        "reason": "The writer rule is shown as published configuration and a tool API, with the one field the model may set and how it sets it.",
+        "evidence": [
+          {
+            "block": "12-skill-memory.body",
+            "quote": "llm_settable: true"
+          },
+          {
+            "block": "12-skill-memory.steps.1.say",
+            "quote": "The model writes it with a built-in tool called set fields."
+          },
+          {
+            "block": "14-tool-writes.body",
+            "quote": "context.memory.set(\"project.authenticated\", True)"
+          }
+        ]
+      },
+      {
+        "id": "verification",
+        "score": 1,
+        "reason": "The Inspector marks which writer set each value, and rasa train rejects undeclared keys, but no card shows the viewer running a check whose result proves the gate holds.",
+        "evidence": [
+          {
+            "block": "15-7-inspector.notes",
+            "quote": "Selected account label has a wrench, so a tool wrote it, in code."
+          },
+          {
+            "block": "12-skill-memory.notes",
+            "quote": "If a tool writes a key that isn't declared, rasa train fails."
+          }
+        ],
+        "fix": "Record one real run where the gated tool is requested before authentication and is absent or blocked, and show that as a replay card after 15-gates."
+      },
+      {
+        "id": "boundary",
+        "score": 2,
+        "reason": "Fail-closed gates, the collect-step exception and PII masking are stated as limits of the rule.",
+        "evidence": [
+          {
+            "block": "15-gates.steps.2.say",
+            "quote": "And if the condition can't be evaluated, the tool stays hidden too."
+          },
+          {
+            "block": "12-skill-memory.steps.2.say",
+            "quote": "A field owned by a collect step is settable anyway."
+          },
+          {
+            "block": "13-project-memory.steps.1.say",
+            "quote": "the model sees that the field is set, but never the number."
+          }
+        ]
+      },
+      {
+        "id": "next-step",
+        "score": 2,
+        "reason": "The first action and its dependencies are named.",
+        "evidence": [
+          {
+            "block": "16-5-try-it.notes",
+            "quote": "You run rasa init with the Mantle engine."
+          },
+          {
+            "block": "16-5-try-it.notes",
+            "quote": "You'll need a Rasa license key, and an API key for your model provider."
+          }
+        ]
+      }
+    ],
+    "voice": [
+      {
+        "id": "natural",
+        "score": 1,
+        "reason": "Lines are short, contracted and addressed to one person, but no one has read this version aloud yet; natural delivery is not observed.",
+        "evidence": [
+          {
+            "block": "01-hook.notes",
+            "quote": "Your agent says this customer is verified. Who wrote that?"
+          },
+          {
+            "block": "04-three-writes.steps.1.say",
+            "quote": "Eligibility is different. The customer doesn't get to say it."
+          }
+        ],
+        "fix": "Rod reads video 1 aloud at the dry run with the Director timer; mark every stumble and rewrite those sentences."
+      },
+      {
+        "id": "specific",
+        "score": 2,
+        "reason": "Each claim names the actor, the action and the consequence; the teaser formulas and the title read aloud are gone.",
+        "evidence": [
+          {
+            "block": "06-three-writers.steps.0.say",
+            "quote": "The tool that asked the system writes the answer."
+          },
+          {
+            "block": "10-lifetime.diagram.steps.1.say",
+            "quote": "Its task memory starts clean."
+          }
+        ]
+      },
+      {
+        "id": "honest",
+        "score": 2,
+        "reason": "Constructed dialogue and the replayed run are labelled in the spoken track, and code is attributed to the docs.",
+        "evidence": [
+          {
+            "block": "04-three-writes.notes",
+            "quote": "This call is made up. It's not a real customer or a Mantle run."
+          },
+          {
+            "block": "15-5-real-run.notes",
+            "quote": "This is a real run, recorded and replayed, not live."
+          },
+          {
+            "block": "11-6-mantle-docs.notes",
+            "quote": "The code on the next cards is copied from these docs, so you can check every line."
+          }
+        ]
+      },
+      {
+        "id": "complementary",
+        "score": 2,
+        "reason": "Speech gives the cause behind what the screen states rather than repeating it.",
+        "evidence": [
+          {
+            "block": "07-model-writes-a-fact.steps.1.say",
+            "quote": "If the model may write eligibility, the customer's claim becomes the agent's fact."
+          },
+          {
+            "block": "08-writer-rule.simulation.steps.2.say",
+            "quote": "The bank's systems decide it."
+          }
+        ]
+      },
+      {
+        "id": "deliverable",
+        "score": 1,
+        "reason": "Pauses are planned at the two predictions, but cards 12 and 13 still carry about 170 spoken words with identifiers read aloud, which is the likeliest place to stumble.",
+        "evidence": [
+          {
+            "block": "10-lifetime.diagram.steps.1.say",
+            "quote": "Take a guess."
+          },
+          {
+            "block": "13-project-memory.steps.0.say",
+            "quote": "Every skill can read it, as session dot project dot authenticated."
+          }
+        ],
+        "fix": "Rehearse cards 12 to 14; if an identifier trips the read, leave it on screen only and say what it does."
+      }
+    ],
+    "visual": [
+      {
+        "id": "mechanism",
+        "score": 2,
+        "reason": "The diagram encodes the flow from transcript and memory into one prompt and one call.",
+        "evidence": [
+          {
+            "block": "03-outside-the-model.diagram.steps.2.caption",
+            "quote": "Each turn, the agent builds a prompt from both and makes one call."
+          }
+        ]
+      },
+      {
+        "id": "orientation",
+        "score": 1,
+        "reason": "Reveals move one step at a time, but this pass changed only speech; every reveal was not re-inspected against the new lines.",
+        "evidence": [
+          {
+            "block": "10-lifetime.diagram.steps.1.caption",
+            "quote": "The verify task runs again for a second card. Its task memory resets."
+          }
+        ],
+        "fix": "Step through all 22 cards in the Director with the new script and confirm each spoken step lands on its reveal."
+      },
+      {
+        "id": "practice",
+        "score": 1,
+        "reason": "Predictions are asked aloud with a pause, but the question is not on screen while the viewer thinks.",
+        "evidence": [
+          {
+            "block": "07-model-writes-a-fact.steps.0.text",
+            "quote": "A confident claim about a value the customer can't know."
+          }
+        ],
+        "fix": "Show \"May the model write eligibility?\" on screen during the pause in 08-writer-rule step 3."
+      },
+      {
+        "id": "sequence",
+        "score": 2,
+        "reason": "Three questions structure the video and each is answered before the next.",
+        "evidence": [
+          {
+            "block": "05-who-writes.title",
+            "quote": "Who should write an agent's memory?"
+          },
+          {
+            "block": "09-how-long.title",
+            "quote": "How long should agent memory last?"
+          }
+        ]
+      },
+      {
+        "id": "transfer",
+        "score": 2,
+        "reason": "The design card turns the lesson into questions to ask of any value.",
+        "evidence": [
+          {
+            "block": "16-design-card.body",
+            "quote": "Computed facts | Only tools write them"
+          }
+        ]
+      }
+    ]
+  },
+  "tradeoff": "The Mantle cards (12 to 15) assume an engineer reading YAML; a conversation designer gets the idea from the Inspector card but may lose the thread through the configuration cards."
+}

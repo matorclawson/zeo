@@ -1,0 +1,1461 @@
+{
+  "version": "episode-review-v1",
+  "id": "rasa/concepts-02-context-engineering",
+  "show": "rasa",
+  "language": "en",
+  "corpusHash": "c44882d00799171c94a4f7ed12d3a5e0028137d1210cbdca9253883aa5ff11c7",
+  "rubricHash": "c00623da7ea8e97581012c40c2843c765ea534002b156eea64dde49c3b085d7f",
+  "contract": "structured",
+  "heuristic": {
+    "voice": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 16
+    },
+    "visual": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 16
+    },
+    "pacing": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 16
+    }
+  },
+  "heuristicMeaning": "Percentage of lesson cues without a detected concern in this dimension; not a quality or audience score.",
+  "coverage": {
+    "lessonCues": 16,
+    "scriptedCues": 16,
+    "voiceLexicon": "en",
+    "render": "not inspected",
+    "rehearsal": "not observed"
+  },
+  "findings": [],
+  "market": {
+    "version": "american-audience-v1",
+    "conventions": "pass",
+    "checkedBlocks": 767,
+    "findings": [],
+    "acceptedExceptions": [],
+    "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review.",
+    "corpusHash": "fd64d7cbcf879c4e094a471a8218b98ea3de949d39d23e142591fb2c0db4a931",
+    "policyHash": "42c285e4f1215cb5796da85a1974be13f3915a3d36cbb56cae78bd0de4249187",
+    "episodes": [
+      {
+        "id": "rasa/concepts-02-context-engineering",
+        "version": "american-audience-v1",
+        "conventions": "pass",
+        "checkedBlocks": 767,
+        "findings": [],
+        "acceptedExceptions": [],
+        "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review."
+      }
+    ]
+  },
+  "revisionQueue": [],
+  "inputMode": "episode",
+  "input": {
+    "id": "rasa/concepts-02-context-engineering",
+    "show": "rasa",
+    "language": "en",
+    "editorial": {
+      "version": 1,
+      "audience": {
+        "show": "rasa",
+        "primary": "ai-product-engineer",
+        "secondary": [],
+        "viewerJob": "Decide what an agent's model sees on each call and where everything else is kept, so the agent stays on the task in front of it as the conversation grows.",
+        "level": "practitioner",
+        "prerequisites": [
+          "Has built or prototyped a chat or voice agent that calls an LLM with tools.",
+          "Knows what a system prompt, a tool call and a context window are."
+        ]
+      },
+      "promise": "Split any agent's context into a complete record kept outside the prompt and a focused view rebuilt for each model call, and predict what that view holds on a given turn of a Mantle skill.",
+      "misconception": "More context is always safer: send the model everything the agent knows and tell it to ignore whatever doesn't apply.",
+      "scopeExclusions": [
+        "Documentation snapshot read September 26, 2026; no claim about other Mantle releases.",
+        "Code cards are copied from the Mantle docs. The REAL RUN cards are a recorded terminal session (rasa shell) and Rasa Inspector screenshots of a Mantle agent (rasa-pro 3.21.0.dev1, Rasa's own finance starter template with fictional demo accounts), recorded September 29, 2026 and replayed, not live; an LLM's wording varies from run to run.",
+        "Token sizes on the budget card are illustrative; no token counts, cost, latency or cache hits were measured.",
+        "The Mantle pages read here do not say how much conversation history goes with each model call; this episode makes no claim about history length or trimming.",
+        "Answering from references (RAG) and agent skills are covered in other videos in this series."
+      ],
+      "objectives": [
+        {
+          "id": "split",
+          "behavior": "Separate an agent's complete record from the focused view sent to the model on one call.",
+          "check": "Given a tool result from ten turns ago, say whether it lives in the record, the view, or both, and what would bring it into the view."
+        },
+        {
+          "id": "select",
+          "behavior": "Predict which instructions and tools reach the model on a given turn from the agent's live state.",
+          "check": "With replacement_reason set to stolen and no card selected, say which Card Replace paragraphs reach the model and whether lock_card is offered."
+        },
+        {
+          "id": "lifetime",
+          "behavior": "Give each stored fact a lifetime (one task run, the whole session, or the permanent record).",
+          "check": "Predict replacement_reason and authenticated after Card Replace starts again, and say what the tracker still holds."
+        }
+      ],
+      "evidence": [
+        {
+          "id": "inspector",
+          "kind": "measured",
+          "source": "Rasa's Inspector (`rasa inspect`, rasa-pro 3.21.0.dev1) running Rasa's finance starter template, driven in a real browser and screenshotted by the studio's capture tool (scripts/capture/browser.mjs; its steps are captures/mantle/browser-context.json, first run as a one-off script in PR #30); frames in the ZBS stream records (ZBS-SOW-43).",
+          "locator": "public/episodes/rasa/concepts-02-context-engineering/inspector-*.png",
+          "claim": "The Inspector's own panels, as captured: the active skill, its available tools, memory with each value's writer, the history of skills, and each LLM call and tool call of the turn.",
+          "limitation": "Screenshots of one recorded conversation, captured September 29, 2026; the Inspector's layout and an LLM's wording can change between runs and releases.",
+          "version": "Captured September 29, 2026"
+        },
+        {
+          "id": "run",
+          "kind": "measured",
+          "source": "A real terminal session: `rasa shell` (rasa-pro 3.21.0.dev1) on Rasa's `rasa init --engine mantle` finance template (two fictional demo accounts), OpenAI gpt-5.2 as the template configures, run in zsh in a 100 x 28 pseudo-terminal and recorded byte for byte (the recorder's first version, PR #30); the raw stream is captures/mantle/terminal-context.raw.json, and src/lib/terminal-screen.ts turns it into this cast (a test checks that it still does).",
+          "locator": "public/episodes/rasa/concepts-02-context-engineering/terminal-context.cast",
+          "claim": "What the terminal printed for the scripted customer messages: the agent's real replies, prompts and startup notices, replayed with the recorded timing (pauses capped at 1.2 s).",
+          "limitation": "One recorded run of an LLM agent; its wording varies from run to run. The keystrokes were typed by a script at an even pace; the output is real. Shown replayed, not live.",
+          "version": "Recorded September 29, 2026"
+        },
+        {
+          "id": "context",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/mantle/context",
+          "locator": "The tracker; Scoped context; Skill memory until the next run",
+          "claim": "Mantle writes everything to an append-only tracker that is not what the LLM sees each turn, builds a focused per-turn view of the active skill's instructions, relevant tools and memory values, and resets skill memory when the same skill starts again.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "loop",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/execution-loop",
+          "locator": "Steps 1 to 6; Tool execution; Tracker events",
+          "claim": "Each turn builds a scoped prompt from live state (if-filtered instructions, tools whose requires hold, memory readable in scope); tool constraints fail closed; the listed events are appended to the tracker.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "prompt",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/system-prompt",
+          "locator": "Opening section; Assembly order; Situations",
+          "claim": "The system prompt is assembled every turn from fixed sections in a fixed order, stable sections first and turn-varying ones last, so a provider's prompt-prefix cache can stay warm across turns.",
+          "limitation": "Describes assembly; no cache behavior was measured for this episode.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "templates",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/prompt-templates",
+          "locator": "Main turn; Prose skill active (02_skill_active_prose.jinja2); Note on trailing system messages",
+          "claim": "The published template for a prose-skill turn renders the active skill's name, instructions and memory lines; main calls carry conversation history alongside the system prompt.",
+          "limitation": "Template text only; the rendered prompt for a real agent was not observed.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "scoped",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/build-guide/scoped-instructions",
+          "locator": "The problem; The fix; How it works at runtime; Boundary rule",
+          "claim": "With every branch in plain prose the LLM sometimes picks the wrong path or blends workflows; an if marker scopes the next paragraph, and non-matching paragraphs are stripped on each prompt build.",
+          "limitation": "Card Replace is the documentation's example agent, not a production deployment.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "memory",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/memory-yml",
+          "locator": "Skill vs project memory; Lifetime",
+          "claim": "Skill public and private memory reset to initial_value (null when unset) when the same skill starts again; project memory is unchanged; tracker history still holds the old values.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "budget",
+          "kind": "worked-example",
+          "source": "Constructed for this episode",
+          "locator": "Card 04, the context budget",
+          "claim": "A constructed budget shows which kinds of content a per-call view can leave out; block sizes are invented for the picture.",
+          "limitation": "Illustrative sizes; no token counts, cost or latency were measured."
+        }
+      ],
+      "beats": [
+        {
+          "id": "hook",
+          "function": "hook",
+          "question": "What is context engineering for AI agents?",
+          "payoff": "Keep the complete record outside the prompt and build a focused view for every model call."
+        },
+        {
+          "id": "why",
+          "function": "mechanism",
+          "question": "Why not send the model everything the agent knows?",
+          "payoff": "The record grows every turn, and anything in the prompt stays within the model's reach; the view carries only what this call needs."
+        },
+        {
+          "id": "select",
+          "function": "mechanism",
+          "question": "What goes into the focused view?",
+          "payoff": "Live state picks the instructions, the tools and the facts; what doesn't apply is left out, not labeled, and every fact gets a lifetime."
+        },
+        {
+          "id": "mantle",
+          "function": "demonstration",
+          "question": "How does a real framework do it?",
+          "payoff": "Mantle's tracker, its if-filtered skill prompt and its per-turn template, straight from the docs."
+        },
+        {
+          "id": "reset",
+          "function": "practice",
+          "question": "What happens to a skill's memory when that skill starts again?",
+          "payoff": "Skill memory resets, project memory stays, and the tracker keeps the old values."
+        },
+        {
+          "id": "recap",
+          "function": "payoff",
+          "question": "What should you check in your own agent?",
+          "payoff": "A four-question context audit for any value your agent stores."
+        }
+      ],
+      "takeaway": {
+        "artifact": "A context audit card: for each value your agent stores, where it is kept, what selects it into the view, how long it lives, and whether the model sees it on the next call.",
+        "success": "An engineer can take any value in their own agent and say whether the model will see it on the next call and when it resets."
+      }
+    },
+    "cues": [
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "question",
+        "label": "AGENT CONCEPTS",
+        "title": "Context engineering: keep the full record outside the prompt, and send the model a focused view.",
+        "duration": 30,
+        "notes": "Context engineering for AI agents. What is it? It's deciding what the model sees on each call. You keep the complete record of the conversation outside the prompt, and for every model call you build a small, focused view from it. In the next few minutes, we'll see why that split matters, what goes into the view, and how a real framework, Rasa's Mantle, does it.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "split"
+          ],
+          "evidence": [
+            "context"
+          ],
+          "takeaway": "Context engineering means keeping the record and sending a focused view.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The search question answered in one sentence on screen.",
+            "focus": "The one-sentence answer in the lower third.",
+            "change": "Rod asks the search question aloud, then gives the answer that is already on screen."
+          },
+          "textReason": "The first 30 seconds answer the search question directly, with Rod on camera; the first diagram follows immediately."
+        },
+        "id": "01-hook",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/01-hook.md",
+        "order": 1
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "diagram",
+        "title": "Two stores, and a selection in between",
+        "label": "THE IDEA",
+        "duration": 65,
+        "notes": "Here's the whole idea in one picture. Two stores, two jobs. The record is complete, and it only grows. The view is small, and it's rebuilt for every call. Context engineering is the selection in the middle.",
+        "mode": "wide",
+        "action": "Context engineering: what you select from the record for each model call.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "the record",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n1",
+              "label": "select for this turn",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n2",
+              "label": "focused view",
+              "x": 1650,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "n3",
+              "label": "model",
+              "x": 1650,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "live state"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "build"
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "label": "prompt"
+            },
+            {
+              "from": "n3",
+              "to": "n0",
+              "label": "reply, tool calls",
+              "dashed": true
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "n0"
+              ],
+              "edges": [],
+              "title": "The record",
+              "caption": "The record keeps everything that happened, in order.",
+              "say": "Start with the record. Every message, every reply, every tool call and its result, every value the agent learned. It only grows. Nothing in it gets edited or thrown out."
+            },
+            {
+              "focus": [
+                "n0",
+                "n1",
+                "n2"
+              ],
+              "edges": [
+                0,
+                1
+              ],
+              "title": "The selection",
+              "caption": "Each turn, you select only what this turn needs.",
+              "say": "Now a model call is coming. You don't hand the model the record. You look at where the conversation is right now, and you build a view: the instructions for the task in progress, the tools it may use, and the facts that matter."
+            },
+            {
+              "focus": [
+                "n2",
+                "n3",
+                "n0"
+              ],
+              "edges": [
+                2,
+                3
+              ],
+              "title": "Back into the record",
+              "caption": "The model acts, and the result is written back to the record.",
+              "say": "The model gets that view along with the conversation. How much history to send is its own topic; today we're working on everything around it. Whatever the model does, a reply or a tool call, gets written back to the record, and on the next turn you build a fresh view."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "split"
+          ],
+          "evidence": [
+            "context",
+            "templates"
+          ],
+          "takeaway": "The record keeps everything; the model gets a view selected for this turn.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The record, the per-turn selection, the focused view and the model as one cycle.",
+            "focus": "The selection between the record and the view.",
+            "change": "Reveal the record, then the selection that builds the view, then the result flowing back into the record."
+          }
+        },
+        "id": "02-definition",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/02-definition.md",
+        "order": 2
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "section",
+        "label": "CHAPTER 1",
+        "title": "Why not send the model everything?",
+        "action": "The record grows every turn, and anything in the prompt stays within the model's reach.",
+        "duration": 5,
+        "notes": "First question. Why not just send the model everything?",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary named after the question viewers search for; the next cards carry the lesson."
+        },
+        "id": "03-section-why",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/03-section-why.md",
+        "order": 3
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "simulation",
+        "label": "THE BUDGET",
+        "title": "What if the model gets everything?",
+        "duration": 60,
+        "notes": "The numbers on this bar are invented for the picture. Don't read the sizes; watch which blocks are in and which are out.",
+        "simulation": {
+          "type": "context",
+          "source": "Illustrative sizes, constructed for this video · not measured",
+          "capacity": 12000,
+          "blocks": [
+            {
+              "id": "rules",
+              "label": "Persona and rules",
+              "tokens": 600,
+              "kind": "policy"
+            },
+            {
+              "id": "active",
+              "label": "Active task's steps",
+              "tokens": 900,
+              "kind": "skill"
+            },
+            {
+              "id": "other",
+              "label": "Other tasks' steps",
+              "tokens": 2600,
+              "kind": "skill"
+            },
+            {
+              "id": "facts",
+              "label": "Facts that matter",
+              "tokens": 300,
+              "kind": "memory"
+            },
+            {
+              "id": "log",
+              "label": "Full event log",
+              "tokens": 5200,
+              "kind": "conversation"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Send everything",
+              "caption": "Every task, every fact, and the whole event log. The log grows every turn.",
+              "say": "Here's the tempting version. The persona, the steps for every task the agent knows, every fact, and the whole event log. It fits today. But the log grows on every turn, so this call keeps getting bigger, and a bigger prompt usually costs more and takes longer.",
+              "included": [
+                "rules",
+                "active",
+                "other",
+                "facts",
+                "log"
+              ],
+              "focus": "log"
+            },
+            {
+              "title": "Keep the raw log out",
+              "caption": "The log is still stored. The model just doesn't reread it on every call.",
+              "say": "Take the raw event log out of the prompt. It's still stored, so nothing is lost. The model just doesn't reread every tool payload and every state change on every call.",
+              "included": [
+                "rules",
+                "active",
+                "other",
+                "facts"
+              ],
+              "focus": "facts"
+            },
+            {
+              "title": "Keep only the task in progress",
+              "caption": "Steps for other tasks can't be followed if they aren't in the prompt.",
+              "say": "Now keep only the task in progress. This one is about behavior, not size. If the steps for other tasks aren't in the prompt, the model can't mix them into this one.",
+              "included": [
+                "rules",
+                "active",
+                "facts"
+              ],
+              "focus": "active"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "why",
+          "objectives": [
+            "split"
+          ],
+          "evidence": [
+            "budget",
+            "context"
+          ],
+          "takeaway": "Leaving the record out of the prompt loses nothing; it's still stored.",
+          "visual": {
+            "form": "data",
+            "encodes": "Which kinds of content a per-call view can leave out, shown as blocks in an illustrative budget.",
+            "focus": "The event log and the other tasks' steps leaving the bar.",
+            "change": "Everything in, then the raw log out, then only the active task's steps remain."
+          }
+        },
+        "id": "04-budget",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/04-budget.md",
+        "order": 4
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "compare",
+        "title": "The record and the view do different jobs",
+        "label": "THE SPLIT",
+        "duration": 35,
+        "notes": "So we end up with two stores. The record's job is to be complete, so you can audit a conversation or replay it later. The view's job is to be small and current, so the model stays on the task in front of it. Ask one store to do both jobs and something gives: either the prompt grows forever, or you start deleting history to make it fit.",
+        "mode": "wide",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "THE RECORD",
+              "title": "Complete, append-only",
+              "body": "Everything that happened\nKept across turns\nRead by you: audits, replays",
+              "tone": "paper"
+            },
+            {
+              "kicker": "THE VIEW",
+              "title": "Small, rebuilt every call",
+              "body": "Only what this turn needs\nBuilt from live state\nRead by the model",
+              "tone": "accent"
+            }
+          ],
+          "arrow": "select"
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "why",
+          "objectives": [
+            "split"
+          ],
+          "evidence": [
+            "context"
+          ],
+          "takeaway": "Storing a fact and showing it to the model are two separate decisions.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "The record and the view compared on content, lifetime and reader.",
+            "focus": "The last line of each column, who reads it.",
+            "change": "Show the record, then the view, joined by the selection arrow."
+          }
+        },
+        "id": "05-record-vs-view",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/05-record-vs-view.md",
+        "order": 5
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "section",
+        "label": "CHAPTER 2",
+        "title": "What goes into the focused view?",
+        "action": "Live state picks the instructions, the tools and the facts.",
+        "duration": 5,
+        "notes": "Second question. What actually goes into the focused view?",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary named after the question viewers search for; the next cards carry the lesson."
+        },
+        "id": "06-section-view",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/06-section-view.md",
+        "order": 6
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "diagram",
+        "title": "Live state picks what goes in",
+        "label": "THE VIEW",
+        "duration": 55,
+        "notes": "The view isn't a summary of the record. It's assembled fresh on every call from live state, and live state makes three choices.",
+        "mode": "wide",
+        "action": "Live state = which task is running and which values are set right now.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "live state",
+              "x": 250,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n1",
+              "label": "task instructions",
+              "x": 950,
+              "y": 180,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n2",
+              "label": "tools allowed now",
+              "x": 950,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n3",
+              "label": "facts in scope",
+              "x": 950,
+              "y": 740,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n4",
+              "label": "focused view",
+              "x": 1650,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "which task"
+            },
+            {
+              "from": "n0",
+              "to": "n2",
+              "label": "which rules hold"
+            },
+            {
+              "from": "n0",
+              "to": "n3",
+              "label": "which scope"
+            },
+            {
+              "from": "n1",
+              "to": "n4"
+            },
+            {
+              "from": "n2",
+              "to": "n4"
+            },
+            {
+              "from": "n3",
+              "to": "n4"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "n0",
+                "n1",
+                "n4"
+              ],
+              "edges": [
+                0,
+                3
+              ],
+              "title": "Instructions",
+              "caption": "The task in progress picks the instructions, and only the parts that apply.",
+              "say": "Live state means where the conversation is right now: which task is running and which values are set. The first thing it decides is which instructions go in. Only the task in progress, and only the parts of that task that apply at this point."
+            },
+            {
+              "focus": [
+                "n0",
+                "n2",
+                "n4"
+              ],
+              "edges": [
+                1,
+                4
+              ],
+              "title": "Tools",
+              "caption": "Rules pick the tools the model may call right now.",
+              "say": "Second, tools. If a tool shouldn't run yet, say, locking a card before you know which card, don't offer it. A tool the model isn't offered is a tool it can't call."
+            },
+            {
+              "focus": [
+                "n0",
+                "n3",
+                "n4"
+              ],
+              "edges": [
+                2,
+                5
+              ],
+              "title": "Facts",
+              "caption": "Scope picks the facts the model may read.",
+              "say": "Third, facts. The model gets the values this task needs and is allowed to read, not every value the agent has ever stored."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "select",
+          "objectives": [
+            "select"
+          ],
+          "evidence": [
+            "loop",
+            "context"
+          ],
+          "takeaway": "The view is assembled from live state, not summarized from the record.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Live state selecting instructions, tools and facts into the focused view.",
+            "focus": "One selector at a time feeding the focused view.",
+            "change": "Reveal the instruction path, then the tool path, then the fact path."
+          }
+        },
+        "id": "07-live-state",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/07-live-state.md",
+        "order": 7
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "compare",
+        "title": "Leave it out. Don't ask the model to ignore it.",
+        "label": "THE VIEW",
+        "duration": 45,
+        "notes": "Here's a choice you'll face. You have instructions for three cases, and only one applies right now. You can include all three and add a line that says \"ignore the ones that don't apply.\" Or you can leave the other two out. The Mantle docs describe a close cousin of the first option: with every branch left in plain prose, the model sometimes picks the wrong path, or blends two workflows together. Leaving a branch out removes that option. And because the view is rebuilt on every call, the branch comes back as soon as the state changes.",
+        "mode": "wide",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "INCLUDED, MARKED IGNORE",
+              "title": "Still in the prompt",
+              "body": "The model can still follow it\nOr blend it with the right path",
+              "tone": "bad",
+              "verdict": "Still within reach"
+            },
+            {
+              "kicker": "LEFT OUT",
+              "title": "Not in the prompt",
+              "body": "Nothing to follow by mistake\nReturns when the state changes",
+              "tone": "ok",
+              "verdict": "Out of reach"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "select",
+          "objectives": [
+            "select"
+          ],
+          "evidence": [
+            "scoped"
+          ],
+          "takeaway": "A branch the model shouldn't follow belongs out of the prompt, not in it with a warning.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Including an inapplicable branch with a warning versus leaving it out of the prompt.",
+            "focus": "The two verdicts, still within reach versus out of reach.",
+            "change": "Show the warned branch first, then the left-out branch."
+          }
+        },
+        "id": "08-leave-it-out",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/08-leave-it-out.md",
+        "order": 8
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "compare",
+        "title": "Give every fact a lifetime",
+        "label": "LIFETIMES",
+        "duration": 40,
+        "notes": "One more decision before we look at a real framework: how long each fact lives. Some values belong to one run of a task, like which card we're replacing right now. Some belong to the whole conversation, like whether the customer has already verified who they are. And the record keeps every value ever written, including the ones that got reset. Put a session fact in task memory, and the agent forgets it the next time that task starts.",
+        "mode": "wide",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "ONE TASK RUN",
+              "title": "Task working state",
+              "body": "Which card, which reason\nResets when the task starts again",
+              "tone": "paper"
+            },
+            {
+              "kicker": "WHOLE SESSION",
+              "title": "Session facts",
+              "body": "Identity verified\nSet once, kept to the end",
+              "tone": "ok"
+            },
+            {
+              "kicker": "PERMANENT",
+              "title": "The record",
+              "body": "Every value ever written\nNever sent whole",
+              "tone": "ink"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "select",
+          "objectives": [
+            "lifetime"
+          ],
+          "evidence": [
+            "context",
+            "memory"
+          ],
+          "takeaway": "How long a fact must last decides where it is stored.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Three lifetimes compared on example and reset behavior.",
+            "focus": "The difference between resetting with the task and lasting the session.",
+            "change": "Show task working state, then session facts, then the record."
+          }
+        },
+        "id": "09-lifetimes",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/09-lifetimes.md",
+        "order": 9
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "section",
+        "label": "CHAPTER 3",
+        "title": "How does a real framework do it?",
+        "action": "Rasa's Mantle, from its documentation, read September 26, 2026. Code is copied from the docs.",
+        "duration": 12,
+        "notes": "Third question. How does a real framework do this? We'll use Rasa's Mantle. The code on screen comes straight from its documentation, and near the end you'll see a real run, recorded and replayed.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary named after the question viewers search for, and the source disclosure for the Mantle example."
+        },
+        "id": "10-section-mantle",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/10-section-mantle.md",
+        "order": 10
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "cheat",
+        "title": "The record in Mantle: the tracker",
+        "label": "MANTLE · THE TRACKER",
+        "duration": 48,
+        "notes": "In Mantle, the record is called the tracker. The docs describe it as an append-only log of everything that happens: messages, replies, tool calls, results, and every change to what the agent knows. It's the source of truth, and it survives across turns and sessions, so a returning user's history is still there. On screen are six of the events Mantle appends, picked from the reference table, with the descriptions shortened. And here's the line from the context docs that this whole video hangs on: the tracker is complete but large, which is exactly why it is not what the model sees each turn.",
+        "action": "Events selected from mantle.rasa.com/reference/execution-loop (Tracker events); descriptions shortened.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "split"
+          ],
+          "evidence": [
+            "context",
+            "loop"
+          ],
+          "takeaway": "Mantle's tracker is the complete record, and it is not what the model sees each turn.",
+          "visual": {
+            "form": "text",
+            "encodes": "Real tracker event names from the Mantle reference, each with when it is appended.",
+            "focus": "memory_set and tool_executed, the events that make the record complete.",
+            "change": "The events build one at a time, then the source line stays on screen."
+          },
+          "textReason": "A short reference list of real event names from the docs; the names are the evidence, and a diagram would add nothing."
+        },
+        "id": "11-tracker",
+        "body": "skill_activated | A skill starts\ntool_executed | A local or MCP tool call was dispatched\nmemory_set | A declared memory key was written\nmemory_cleared | A declared memory key was cleared\nskill_completed | A skill completes\nskill_interrupted | Skill parked for a digression\n",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/11-tracker.md",
+        "order": 11
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "code",
+        "title": "The view in Mantle: filtered by live state",
+        "label": "MANTLE · SKILL.MD",
+        "duration": 90,
+        "notes": "This is the Card Replace skill from the Mantle docs, trimmed; every set of three dots marks where we cut, including the ends of two long lines. In this one file you can see two of the three selectors from chapter two. The execution loop reference puts it plainly. Each turn, Mantle builds a scoped prompt from live state. That means the instructions filtered by if markers, the tools whose requires conditions hold, and the memory values readable in scope.",
+        "mode": "wide",
+        "lang": "markdown",
+        "file": "skills/card_replace/skill.md · trimmed · from mantle.rasa.com/build-guide/scoped-instructions",
+        "steps": [
+          {
+            "lines": "1-3",
+            "title": "Tools are offered only when allowed",
+            "text": "lock_card isn't offered until a card is selected.",
+            "say": "First, the frontmatter. lock_card requires a selected card id. Until that value is set, the model isn't offered the tool at all. The reference adds that this check runs again before the tool runs, and that it fails closed: if the condition can't be evaluated, the tool is hidden and blocked."
+          },
+          {
+            "lines": "5",
+            "title": "Unmarked prose is always in",
+            "text": "A paragraph without a marker is in every prompt.",
+            "say": "This paragraph has no marker, so it's in the prompt on every turn of this skill."
+          },
+          {
+            "lines": "7-11",
+            "title": "Marked paragraphs are in only when true",
+            "text": "Once the reason is set, branches that don't match are stripped.",
+            "say": "Each if marker scopes the one paragraph right under it. While the reason is unset, every branch is visible, so the model can ask the right question. Once the model records the reason, the next prompt build strips the branches that don't match. Quick check: the reason is stolen, and no card is selected yet. What reaches the model? ... Every unmarked paragraph, plus the stolen one. And lock_card isn't offered until a card is selected."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "select"
+          ],
+          "evidence": [
+            "scoped",
+            "loop"
+          ],
+          "takeaway": "In Mantle, requires gates the tools and if markers gate the instructions, both from live memory.",
+          "visual": {
+            "form": "code",
+            "encodes": "A tool constraint and if-scoped paragraphs in one real skill.md.",
+            "focus": "The requires line, then the unmarked paragraph, then the two if markers.",
+            "change": "Highlight the tool gate, then the always-visible prose, then the scoped branches."
+          },
+          "interaction": {
+            "prompt": "replacement_reason is stolen and no card is selected yet. Which of these paragraphs reach the model, and is lock_card offered?",
+            "expectedAnswer": "Every unmarked paragraph plus the stolen paragraph; lock_card is not offered.",
+            "explanation": "The damaged branch is stripped because its condition is false, and lock_card requires selected_card_id, which isn't set."
+          }
+        },
+        "id": "12-skill-filters",
+        "body": "tool_constraints:\n  - lock_card:\n      requires: \"session.card_replace.selected_card_id\"\n…\nHelp the customer replace a credit card.\n…\nif: session.card_replace.replacement_reason == 'damaged'\nAsk who needs a replacement: just the customer's card, …\n\nif: session.card_replace.replacement_reason == 'stolen'\nTell the customer the card will be locked for their protection. …\n",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/12-skill-filters.md",
+        "order": 12
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "code",
+        "title": "The view is rebuilt from a template every turn",
+        "label": "MANTLE · PROMPT TEMPLATE",
+        "duration": 55,
+        "notes": "And here's where the view gets assembled. Mantle publishes its prompt templates; this is the one for a turn where a prose skill is active, trimmed where you see the three dots. The system prompt reference says the prompt is built from a fixed set of sections, in a fixed order, on every turn. Stable sections like the persona and rules come first, and turn-specific content like this active-skill section comes last. The docs say that ordering lets a provider's prompt-prefix cache stay warm across turns. We haven't measured that here.",
+        "mode": "wide",
+        "lang": "text",
+        "file": "02_skill_active_prose.jinja2 · excerpt · from mantle.rasa.com/reference/prompt-templates",
+        "steps": [
+          {
+            "lines": "1-2",
+            "title": "One skill, the active one",
+            "text": "The prompt renders the skill on top of the stack.",
+            "say": "It renders one skill, the active one, not every skill the agent has."
+          },
+          {
+            "lines": "4-8",
+            "title": "Its instructions, already filtered",
+            "text": "Instructions arrive after if filtering.",
+            "say": "These are the instructions we just saw, after the if markers have done their filtering."
+          },
+          {
+            "lines": "10-16",
+            "title": "Its memory, in scope",
+            "text": "Only the memory values this skill can read.",
+            "say": "And the memory lines. That's the per-turn view, built fresh from live state."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "select",
+            "split"
+          ],
+          "evidence": [
+            "templates",
+            "prompt"
+          ],
+          "takeaway": "Mantle assembles the view every turn from the active skill's filtered instructions and in-scope memory.",
+          "visual": {
+            "form": "code",
+            "encodes": "The active-skill section of Mantle's published prompt template.",
+            "focus": "skill.instructions and skill.memory_lines, the two slots filled from live state.",
+            "change": "Highlight the skill header, then the instructions slot, then the memory slot."
+          }
+        },
+        "id": "13-prompt-template",
+        "body": "## Active Skill: {{ skill.name }}\n{{ skill.description }}\n…\n{% if skill.instructions %}\n\n### Instructions:\n{{ skill.instructions }}\n{% endif %}\n…\n{% if skill.memory_lines %}\n\n### Memory:\n{% for item in skill.memory_lines %}\n- {{ item }}\n{% endfor %}\n{% endif %}\n",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/13-prompt-template.md",
+        "order": 13
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "question",
+        "label": "PREDICT",
+        "title": "Card Replace starts again for a second card. Is replacement_reason still \"stolen\"? Is the old value still in the tracker?",
+        "duration": 30,
+        "notes": "A prediction before the next card. Picture a made-up conversation. The customer replaced one card, and the reason was stolen. Card Replace completed. Now they want to replace a second card, so the same skill starts again. Two questions. Is replacement_reason still set to stolen? And is the old value still in the tracker? Pause the video and decide.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "reset",
+          "objectives": [
+            "lifetime"
+          ],
+          "evidence": [
+            "memory"
+          ],
+          "takeaway": "Commit to a prediction about skill memory before seeing the lifetime rule.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The two-part prediction about a skill restarting.",
+            "focus": "The two questions: live value and tracker.",
+            "change": "Pose the question and leave thinking time; the answer comes on the next card."
+          },
+          "textReason": "A prediction needs thinking time on camera before the ledger reveals the answer.",
+          "interaction": {
+            "prompt": "After Card Replace starts again, is replacement_reason still stolen, and does the tracker still hold it?",
+            "expectedAnswer": "No, it resets to null; yes, the tracker still holds the old value.",
+            "explanation": "Skill public and private reset to initial_value when the same skill starts again, while tracker history keeps every value that was written."
+          }
+        },
+        "id": "14-predict",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/14-predict.md",
+        "order": 14
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "simulation",
+        "label": "MANTLE · MEMORY LIFETIME",
+        "title": "Same skill, second run: live memory resets, the tracker keeps the history",
+        "duration": 65,
+        "notes": "The values here are illustrative; the behavior is from the memory.yml reference. Three fields: two from Card Replace's own memory, and one project field that a verification tool set earlier. On the left, the live value. On the right, what the tracker holds.",
+        "simulation": {
+          "type": "ledger",
+          "source": "Illustrative values · behavior from mantle.rasa.com/reference/memory-yml",
+          "rows": [
+            {
+              "id": "reason",
+              "label": "replacement_reason"
+            },
+            {
+              "id": "checked",
+              "label": "eligibility_checked"
+            },
+            {
+              "id": "auth",
+              "label": "authenticated"
+            }
+          ],
+          "columns": [
+            {
+              "id": "live",
+              "label": "Live memory"
+            },
+            {
+              "id": "tracker",
+              "label": "Tracker history"
+            }
+          ],
+          "steps": [
+            {
+              "title": "First run writes its values",
+              "caption": "The model sets the reason, a tool sets the check, and every write is logged.",
+              "say": "First run. The model records the reason, and a tool records the eligibility check. Every write, including the earlier one to authenticated, lands in the tracker as a memory_set event.",
+              "cells": [
+                {
+                  "row": "reason",
+                  "column": "live",
+                  "value": "stolen"
+                },
+                {
+                  "row": "reason",
+                  "column": "tracker",
+                  "value": "memory_set: stolen"
+                },
+                {
+                  "row": "checked",
+                  "column": "live",
+                  "value": "true"
+                },
+                {
+                  "row": "checked",
+                  "column": "tracker",
+                  "value": "memory_set: true"
+                },
+                {
+                  "row": "auth",
+                  "column": "live",
+                  "value": "true"
+                },
+                {
+                  "row": "auth",
+                  "column": "tracker",
+                  "value": "memory_set: true"
+                }
+              ],
+              "focus": "reason",
+              "operation": "Run 1 writes",
+              "verdict": "The live values and the tracker agree."
+            },
+            {
+              "title": "Card Replace completes",
+              "caption": "The values stay set after the skill ends.",
+              "say": "The skill completes, and nothing resets yet. Other skills can still read its leftover public values.",
+              "cells": [
+                {
+                  "row": "reason",
+                  "column": "live",
+                  "value": "stolen"
+                },
+                {
+                  "row": "reason",
+                  "column": "tracker",
+                  "value": "memory_set: stolen"
+                },
+                {
+                  "row": "checked",
+                  "column": "live",
+                  "value": "true"
+                },
+                {
+                  "row": "checked",
+                  "column": "tracker",
+                  "value": "memory_set: true"
+                },
+                {
+                  "row": "auth",
+                  "column": "live",
+                  "value": "true"
+                },
+                {
+                  "row": "auth",
+                  "column": "tracker",
+                  "value": "memory_set: true"
+                }
+              ],
+              "focus": "checked",
+              "operation": "Skill completes",
+              "verdict": "Leftover public values stay readable by other skills."
+            },
+            {
+              "title": "Card Replace starts again",
+              "caption": "Skill memory resets to its initial value. Project memory doesn't.",
+              "say": "Now the same skill starts again. The engine resets its public and private fields to their initial value, which is null when none is declared. Project memory is never cleared because a skill finished or started again, so authenticated stays true. And the docs say it outright: tracker history still holds the old values. That's why the session-long fact, authenticated, belongs in project memory.",
+              "cells": [
+                {
+                  "row": "reason",
+                  "column": "live",
+                  "value": "null (reset)",
+                  "tone": "changed"
+                },
+                {
+                  "row": "reason",
+                  "column": "tracker",
+                  "value": "memory_set: stolen"
+                },
+                {
+                  "row": "checked",
+                  "column": "live",
+                  "value": "null (reset)",
+                  "tone": "changed"
+                },
+                {
+                  "row": "checked",
+                  "column": "tracker",
+                  "value": "memory_set: true"
+                },
+                {
+                  "row": "auth",
+                  "column": "live",
+                  "value": "true"
+                },
+                {
+                  "row": "auth",
+                  "column": "tracker",
+                  "value": "memory_set: true"
+                }
+              ],
+              "focus": "auth",
+              "operation": "Same skill starts again",
+              "verdict": "The tracker still holds the old values. Live skill memory starts fresh."
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "reset",
+          "objectives": [
+            "lifetime",
+            "split"
+          ],
+          "evidence": [
+            "memory",
+            "context"
+          ],
+          "takeaway": "Skill memory resets when the same skill starts again; project memory and the tracker do not.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Live memory versus tracker contents for skill and project fields across a completion and a restart.",
+            "focus": "The two skill fields changing to null while the tracker column stays the same.",
+            "change": "Values written, values kept after completion, skill values reset on restart."
+          }
+        },
+        "id": "15-memory-reset",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/15-memory-reset.md",
+        "order": 15
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "order": 15.5,
+        "kind": "replay",
+        "cast": "/episodes/rasa/concepts-02-context-engineering/terminal-context.cast",
+        "speed": 1,
+        "mode": "wide",
+        "label": "REAL MANTLE RUN",
+        "title": "A real run: three turns in the terminal",
+        "action": "Real terminal session, recorded September 29, 2026: rasa shell on Rasa's Mantle starter agent, replayed, not live.",
+        "duration": 55,
+        "notes": "A real run, recorded and replayed. Three turns in rasa shell: show my transactions, checking, and then a follow-up about the Cedar and Co. charge. Notice the follow-up answer is instant and specific; it comes from what the skill already loaded. Let's look inside with the Inspector.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "split"
+          ],
+          "evidence": [
+            "run"
+          ],
+          "takeaway": "A real run: the record keeps growing",
+          "visual": {
+            "form": "replay",
+            "encodes": "A real terminal session: rasa shell, the customer's messages and the agent's replies.",
+            "focus": "The agent's replies as they appeared in the terminal.",
+            "change": "Replay the real terminal session as it happened."
+          }
+        },
+        "id": "15-5-real-run",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/15-5-real-run.md"
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "order": 15.7,
+        "kind": "image",
+        "src": "/episodes/rasa/concepts-02-context-engineering/inspector-context-3.png",
+        "mode": "full",
+        "window": {
+          "kind": "browser",
+          "url": "localhost:5099/webhooks/inspector/inspect.html"
+        },
+        "label": "RASA INSPECTOR · REAL RUN",
+        "title": "The Inspector: what this turn works with",
+        "action": "Rasa's Inspector, captured from a real run: the active skill's instructions, its available tools and its memory.",
+        "duration": 50,
+        "zoom": [
+          null,
+          {
+            "cx": 0.5,
+            "cy": 0.3,
+            "depth": 3,
+            "caption": "The active skill: its instructions and its available tools"
+          },
+          {
+            "cx": 0.66,
+            "cy": 0.47,
+            "depth": 3,
+            "caption": "The memory in scope for this skill"
+          }
+        ],
+        "notes": "Here's the same kind of run in Rasa's Inspector. The middle panel is what the active skill brings to this turn: its description, its instructions and its available tools. The right panel is the memory in scope. The whole conversation is on the left, the record. What the model works with is the focused part: this skill, these tools, these values.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "split"
+          ],
+          "evidence": [
+            "inspector"
+          ],
+          "takeaway": "The Inspector: what this turn works with",
+          "visual": {
+            "form": "image",
+            "encodes": "The Inspector active-skill and memory panels during a real run.",
+            "focus": "The active skill: its instructions and its available tools",
+            "change": "Show the whole Inspector, then zoom to the panel that matters."
+          }
+        },
+        "id": "15-7-inspector",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/15-7-inspector.md"
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "cheat",
+        "title": "Recap: audit any value your agent stores",
+        "label": "RECAP",
+        "duration": 45,
+        "notes": "Here's the recap, and you can use it as an audit on your own agent. Pick any value your agent stores and ask four questions. Where is it kept: only in the record, or in live state that can reach the view? What selects it: the task, a tool rule, a memory scope? How long does it live: one task run, the whole session, or only as history? And the one that matters most: will the model see it on the next call? If you can't answer that last one for a value, start there.",
+        "action": "Mantle: the tracker, the scoped prompt, skill memory vs project memory.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "recap",
+          "objectives": [
+            "split",
+            "select",
+            "lifetime"
+          ],
+          "evidence": [
+            "context",
+            "loop",
+            "memory"
+          ],
+          "takeaway": "For every value, know where it is kept, what selects it, how long it lives and whether the model sees it.",
+          "visual": {
+            "form": "text",
+            "encodes": "The four audit questions with the answer pattern from this video.",
+            "focus": "The last row, whether the model sees it on the next call.",
+            "change": "The four questions build one at a time."
+          },
+          "textReason": "A take-home checklist after the demonstrated examples; each row reuses a relationship already shown."
+        },
+        "id": "16-audit",
+        "body": "Where is it kept? | The record, or live state\nWhat selects it? | The task, a tool rule, a memory scope\nHow long does it live? | One task run, the session, or only as history\nWill the model see it next call? | Only if live state selects it\n",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/16-audit.md",
+        "order": 16
+      },
+      {
+        "episode": "rasa/concepts-02-context-engineering",
+        "kind": "question",
+        "label": "NEXT IN AGENT CONCEPTS",
+        "title": "What are agent skills?",
+        "duration": 32,
+        "notes": "So that's context engineering: keep the record, and send a focused view. In Mantle, that view is built around the active skill. Which raises the next question: what are agent skills? That's the next video.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "recap",
+          "objectives": [
+            "select"
+          ],
+          "evidence": [
+            "context"
+          ],
+          "takeaway": "The next video answers what agent skills are.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The next video's search question as the end-screen hook.",
+            "focus": "The next question, alone on screen.",
+            "change": "Rod teases the question, then the card holds still for 20 seconds for YouTube end-screen elements."
+          },
+          "textReason": "A calm end card with one question leaves room for YouTube's end-screen elements."
+        },
+        "id": "17-next",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-02-context-engineering/17-next.md",
+        "order": 17
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/content/episodes/rasa/concepts-02-context-engineering.yaml",
+        "hash": "8060fcb5384a64b4b02e27580e605d22d73828593db6ddf4bacf6652a53f7cb4"
+      },
+      {
+        "path": "src/content/shows/rasa.yaml",
+        "hash": "363d85298fe2773a26379f5531a3a575a8cbcc3ece3f5348fff85d473b6649c5"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/01-hook.md",
+        "hash": "888c8eb3bffb9125fe32854a60364935b60946f151d47efbd2c9ec1a42330589"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/02-definition.md",
+        "hash": "7252aa01497bf06178cccc80810693c17e8c386a7c2b43c6f23fb96d455c7d2b"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/03-section-why.md",
+        "hash": "cc79f3e7a45f3e6abfbc156adaf3f4af12e6318a5866c8dc66bdc4813744170b"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/04-budget.md",
+        "hash": "0967d8347a8be1f7995f8a3e82e2ad102a05f005dc6ed0177bab6852bc5c65c7"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/05-record-vs-view.md",
+        "hash": "9cdd82b0d749f522f589bc10f457721d008031bf64babfe87fca75233fad7894"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/06-section-view.md",
+        "hash": "74e0c5ce38f65c70522750a8ebe070b11365644aaaee8f622bfd51d7e319121a"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/07-live-state.md",
+        "hash": "ec7b324d05ffe94d690188036f834e1c4e2ec8ed746129830008a5267d0bde68"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/08-leave-it-out.md",
+        "hash": "bde62ef224d7d2a169f166ff20a003a548914b13530ff30dfef05217c4240736"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/09-lifetimes.md",
+        "hash": "af08d5a6cbed0e03ad1f48d349dd644baef45e127fcc7db693abbc7166da6312"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/10-section-mantle.md",
+        "hash": "dbfb7d00c35302409ecad39a37a65413ab800bd2603374b110622fa55da0ba0d"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/11-tracker.md",
+        "hash": "ba0285327a333b9cbd5805bed1d5ea57b11080604a5b4e4f0e42e093e19c246b"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/12-skill-filters.md",
+        "hash": "0d47db29122672086ace981f25f85cfcb60aca90068248c7b5c8b40134f31a65"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/13-prompt-template.md",
+        "hash": "70549952e8a29ac785c970562d204b001a24da30bd13190b381b5f1ba7713675"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/14-predict.md",
+        "hash": "8f9370823c7f236539a8f528aa748e319460843e166f663736e356a636153852"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/15-5-real-run.md",
+        "hash": "e58e691f54c1b2678d7832aa2d26c04f0357291e834d9b11d35c5fc525e0d37c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/15-7-inspector.md",
+        "hash": "b987811d59fbea65aa73ced836d6e79b46fa106cf72fcd0d5cdca368423e34ff"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/15-memory-reset.md",
+        "hash": "02a1b64992bf7427e064cc6345f8610ada1a4a33048d3777029a96d912ee54de"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/16-audit.md",
+        "hash": "dd78303e0f787f32063a8da2bd0a591accd26b6cf153fee58d19ed435fefd24c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-02-context-engineering/17-next.md",
+        "hash": "caa9701f446056e32336ecb9162365fff3b60af08a0b8c31735f3a71cf5b9bea"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-02-context-engineering/terminal-context.cast",
+        "hash": "43584049c8617424dc5eb78dc5f78820f1e48576ce3caef7f115e0890d35aaa9"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-02-context-engineering/inspector-context-3.png",
+        "hash": "0b1b2b659ee70702c2f7d3e7b4677dbab73fd8803a057faca415ce875303b3a0"
+      }
+    ],
+    "sourceProblems": []
+  },
+  "reviews": [],
+  "assessments": []
+}

@@ -1,0 +1,17 @@
+Video 1 take 2, whole recording (15:13, mono recorded as identical stereo channels), 50 ms windows.
+"pop windows" = below-90 Hz peak > -20 dBFS and 5 dB above the 300 Hz-3 kHz peak (54 windows); "voice" = every other speech window (10,800).
+Changes are dB, after minus before (a drop is reported positive). Scripts: analysis in numpy/scipy, not the pipeline's own detector.
+
+candidate                                   pop windows: low-band drop     loudest pop peak   voice: 300-3k / 100-300 / <90 Hz
+highpass 75 Hz only                         median 2.5, min 0.5            0.0 dBFS           -0.05 / -0.36 / -0.77
+adynamicequalizer adaptive (PR #51)         most ~0; a few ~30; clipped 0  0.0 dBFS (clipped pops untouched)
+adynamicequalizer fixed threshold 0.06      median 3.8, min 1.8            +0.6               -0.18 / -1.02 / -2.12
+adynamicequalizer fixed threshold 0.10      median 3.5, min 1.7            +0.9               -0.07 / -0.44 / -1.05
+adynamicequalizer fixed threshold 0.16      median 3.3, min 1.1            +1.0               -0.05 / -0.36 / -0.78
+deplosive.mjs (PR #52)                      median 13.8, min 8.6           -5.6 dBFS          0.00 / 0.00 / 0.00 (sample-identical)
+
+Clipping (samples at >= -0.1 dBFS, decoded, one channel, from trim 1.0 s): 433 before, 0 after the de-plosive.
+The pipeline's own report (below 120 Hz, per detected region): 173 pops, average 10.2 dB, minimum 5.2 dB.
+Final video (body, without the end card): -14.2 LUFS integrated, true peak -1.3 dBFS, sample peak -1.8 dBFS.
+Before: -19.0 LUFS, true peak +3.8 dBFS (AAC overshoot of the clipped tops).
+Trim 1.0 s (first word ~1.5 s); end 907.3 s (last word ends 905.3 s; 7.7 s of silence and a fade followed). 15:21 with the end card.

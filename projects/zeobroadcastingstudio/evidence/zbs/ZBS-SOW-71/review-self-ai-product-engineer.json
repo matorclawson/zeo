@@ -1,0 +1,278 @@
+{
+  "version": "episode-review-v2",
+  "corpusHash": "8179bd0866fd4fdb5d270d195bc1389f22dad4441ba2a0d614a03b9f54234fb4",
+  "rubricHash": "78a2367995801d14726e0313a357657ef9548d0441401e33a6a316fe5b1360c2",
+  "persona": "ai-product-engineer",
+  "reviewer": {
+    "kind": "self",
+    "id": "ZBS Claude (authoring assistant, matorclawson on matormini), session 2026-09-30"
+  },
+  "dimensions": {
+    "audience": [
+      {
+        "id": "outcome",
+        "score": 2,
+        "reason": "The engineering problem and the resulting behavior are concrete: which instructions and tools reach the model on a given turn, and what happens when other tasks' steps are in the prompt.",
+        "evidence": [
+          {
+            "block": "04-budget.simulation.steps.2.say",
+            "quote": "If the steps for other tasks aren't in the prompt, the model can't mix them into this one."
+          },
+          {
+            "block": "12-skill-filters.steps.2.say",
+            "quote": "Every unmarked paragraph, plus the stolen one. And no lock_card yet."
+          }
+        ]
+      },
+      {
+        "id": "implementation",
+        "score": 2,
+        "reason": "A real skill.md shows the implementation contract: a requires constraint gating a tool and if markers scoping paragraphs, then the published template that renders them.",
+        "evidence": [
+          {
+            "block": "12-skill-filters.body",
+            "quote": "requires: \"session.card_replace.selected_card_id\""
+          },
+          {
+            "block": "12-skill-filters.body",
+            "quote": "if: session.card_replace.replacement_reason == 'stolen'"
+          },
+          {
+            "block": "13-prompt-template.body",
+            "quote": "{{ skill.instructions }}"
+          }
+        ]
+      },
+      {
+        "id": "verification",
+        "score": 1,
+        "reason": "The Inspector shows observable state for one turn (active skill, its tools, memory in scope) and the audit gives a check question, but the episode never shows the assembled prompt of an LLM call, so the viewer checks inputs to the view, not the view itself.",
+        "evidence": [
+          {
+            "block": "15-7-inspector.notes",
+            "quote": "Anyone on the team can open the Inspector, talk to the agent, and check what each turn worked with."
+          },
+          {
+            "block": "16-audit.notes",
+            "quote": "Will the model see it on the next call?"
+          }
+        ],
+        "fix": "Capture the Inspector with one LLM call expanded (if the release shows its prompt) and add a step that points at the rendered skill section; otherwise say plainly that the Inspector shows the inputs, not the rendered prompt."
+      },
+      {
+        "id": "boundary",
+        "score": 2,
+        "reason": "It names a realistic failure mode (the model following or blending the wrong branch), a fail-closed tool constraint, and states its own scope boundary on history.",
+        "evidence": [
+          {
+            "block": "08-leave-it-out.notes",
+            "quote": "With every branch in plain prose, the model sometimes picks the wrong path. Or it blends two workflows together."
+          },
+          {
+            "block": "02-definition.diagram.steps.2.say",
+            "quote": "How much history to send is its own topic, and today we're working on everything around it."
+          },
+          {
+            "block": "12-skill-filters.steps.0.say",
+            "quote": "And it's checked again before it runs."
+          }
+        ]
+      },
+      {
+        "id": "next-step",
+        "score": 2,
+        "reason": "The next action and its dependencies are stated: the command, what it builds, and the two keys it needs; the audit gives a starting check for an existing agent.",
+        "evidence": [
+          {
+            "block": "16-5-try-it.notes",
+            "quote": "You'll need a Rasa license key, and an API key for your model provider."
+          },
+          {
+            "block": "16-5-try-it.notes",
+            "quote": "You run rasa init with the Mantle engine."
+          },
+          {
+            "block": "16-audit.notes",
+            "quote": "If you can't answer that one, start there."
+          }
+        ]
+      }
+    ],
+    "voice": [
+      {
+        "id": "natural",
+        "score": 2,
+        "reason": "Short spoken sentences with contractions and direct address; the hook opens on the viewer's agent rather than a definition.",
+        "evidence": [
+          {
+            "block": "01-hook.notes",
+            "quote": "Your agent keeps a record of the whole conversation. But the model only sees what you send it on each call."
+          },
+          {
+            "block": "07-live-state.diagram.steps.1.say",
+            "quote": "A tool the model isn't offered is a tool it can't call."
+          }
+        ]
+      },
+      {
+        "id": "specific",
+        "score": 2,
+        "reason": "Concrete actors and causal links: lock_card and the selected card id, the stolen branch, the tracker as an append-only log.",
+        "evidence": [
+          {
+            "block": "12-skill-filters.steps.0.say",
+            "quote": "lock_card requires a selected card id. Until that's set, the model isn't offered the tool at all."
+          },
+          {
+            "block": "10-8-mantle-map.diagram.steps.0.say",
+            "quote": "It's an append-only log of everything that happens."
+          }
+        ]
+      },
+      {
+        "id": "honest",
+        "score": 2,
+        "reason": "Constructions and unmeasured claims are labeled, and the cited study is given with its conditions (deliberately simple tasks) rather than as a universal law.",
+        "evidence": [
+          {
+            "block": "04-budget.notes",
+            "quote": "The numbers on this bar are invented for the picture."
+          },
+          {
+            "block": "13-prompt-template.notes",
+            "quote": "We haven't measured that here."
+          },
+          {
+            "block": "04-budget.simulation.steps.0.say",
+            "quote": "Chroma tested 18 models on deliberately simple tasks."
+          },
+          {
+            "block": "08-leave-it-out.notes",
+            "quote": "A line saying to ignore it can help, but the text is still there."
+          }
+        ]
+      },
+      {
+        "id": "complementary",
+        "score": 2,
+        "reason": "Speech adds what the screen does not: why the tool is hidden, that it is re-checked, and what the viewer should watch on the budget bar.",
+        "evidence": [
+          {
+            "block": "04-budget.notes",
+            "quote": "Don't read the sizes. Watch which blocks are in, and which are out."
+          },
+          {
+            "block": "12-skill-filters.steps.2.say",
+            "quote": "While the reason is unset, every branch is visible, so the model can ask."
+          }
+        ]
+      },
+      {
+        "id": "deliverable",
+        "score": 1,
+        "reason": "Chapter questions give clear transitions and the quick check has a planned pause, but the leave-it-out card carries about 120 words as one block over three reveals, with no per-step cue, and no read-aloud rehearsal has been timed.",
+        "evidence": [
+          {
+            "block": "03-section-why.notes",
+            "quote": "Second question. Why not just send the model everything?"
+          },
+          {
+            "block": "12-skill-filters.steps.2.say",
+            "quote": "What reaches the model? ... Every unmarked paragraph, plus the stolen one."
+          }
+        ],
+        "fix": "Rehearse and time the full read; split the 08-leave-it-out narration across its reveals (compare cards need per-column say in the schema, or the host paces from the prompter)."
+      }
+    ],
+    "visual": [
+      {
+        "id": "mechanism",
+        "score": 2,
+        "reason": "The payloads encode relationships and change: a token budget where blocks leave the window step by step, a live-state diagram with three selectors, and a map from the files you write to each turn's prompt.",
+        "evidence": [
+          {
+            "block": "04-budget.simulation.steps.1.budget",
+            "quote": "4,400 / 12,000 tokens"
+          },
+          {
+            "block": "07-live-state.diagram.edges.1.label",
+            "quote": "which rules hold"
+          },
+          {
+            "block": "10-8-mantle-map.diagram.edges.0.label",
+            "quote": "filtered by live state"
+          }
+        ]
+      },
+      {
+        "id": "orientation",
+        "score": 2,
+        "reason": "Each step has one caption naming the single point of attention, and code steps pin that point to its line.",
+        "evidence": [
+          {
+            "block": "10-8-mantle-map.diagram.steps.0.caption",
+            "quote": "The tracker logs every event, in order. It isn't what the model sees each turn."
+          },
+          {
+            "block": "15-7-inspector.zoom.2.caption",
+            "quote": "The memory in scope for this skill"
+          }
+        ]
+      },
+      {
+        "id": "practice",
+        "score": 2,
+        "reason": "A visible question with a concrete state is on screen before the spoken answer, with a planned pause.",
+        "evidence": [
+          {
+            "block": "12-skill-filters.steps.2.text",
+            "quote": "Quick check: the reason is stolen, and no card is selected yet. What reaches the model?"
+          },
+          {
+            "block": "12-skill-filters.steps.2.say",
+            "quote": "What reaches the model? ... Every unmarked paragraph, plus the stolen one."
+          }
+        ]
+      },
+      {
+        "id": "sequence",
+        "score": 2,
+        "reason": "Four chapter questions each get a payoff: how (two stores), why (budget and leave-it-out), what goes in (live state), and how Mantle does it (map, code, Inspector).",
+        "evidence": [
+          {
+            "block": "02-2-section-how.title",
+            "quote": "How do AI agents manage context?"
+          },
+          {
+            "block": "03-section-why.title",
+            "quote": "Why not send the model everything?"
+          },
+          {
+            "block": "06-section-view.title",
+            "quote": "What goes into the focused view?"
+          },
+          {
+            "block": "10-section-mantle.title",
+            "quote": "How does Rasa Mantle manage context?"
+          }
+        ]
+      },
+      {
+        "id": "transfer",
+        "score": 2,
+        "reason": "A contrast (included-and-ignored versus left out) and a three-question audit transfer to any agent, not only Mantle.",
+        "evidence": [
+          {
+            "block": "08-leave-it-out.compare.columns.0.verdict",
+            "quote": "Still within reach"
+          },
+          {
+            "block": "16-audit.body",
+            "quote": "Will the model see it next call? | Only if live state selects it"
+          }
+        ]
+      }
+    ]
+  },
+  "tradeoff": "For a product or support lead the Mantle half (skill.md, a Jinja template) is implementation detail they will skim, and for someone new to agents the budget bar assumes tokens and prompts are familiar; the episode serves the engineer at their cost."
+}

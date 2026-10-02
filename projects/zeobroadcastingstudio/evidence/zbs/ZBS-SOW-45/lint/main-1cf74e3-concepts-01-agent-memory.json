@@ -1,0 +1,1604 @@
+{
+  "version": "episode-review-v1",
+  "id": "rasa/concepts-01-agent-memory",
+  "show": "rasa",
+  "language": "en",
+  "corpusHash": "13635f39a11d2fdb852cca9b1948003150d441630398ae2312fe46e6e20d1716",
+  "rubricHash": "c00623da7ea8e97581012c40c2843c765ea534002b156eea64dde49c3b085d7f",
+  "contract": "structured",
+  "heuristic": {
+    "voice": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 15
+    },
+    "visual": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 15
+    },
+    "pacing": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 15
+    }
+  },
+  "heuristicMeaning": "Percentage of lesson cues without a detected concern in this dimension; not a quality or audience score.",
+  "coverage": {
+    "lessonCues": 15,
+    "scriptedCues": 15,
+    "voiceLexicon": "en",
+    "render": "not inspected",
+    "rehearsal": "not observed"
+  },
+  "findings": [],
+  "market": {
+    "version": "american-audience-v1",
+    "conventions": "pass",
+    "checkedBlocks": 867,
+    "findings": [],
+    "acceptedExceptions": [],
+    "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review.",
+    "corpusHash": "7873e28ad77a305015f8b765cb3806defc48c027c3173d311485a5da3d2b6742",
+    "policyHash": "42c285e4f1215cb5796da85a1974be13f3915a3d36cbb56cae78bd0de4249187",
+    "episodes": [
+      {
+        "id": "rasa/concepts-01-agent-memory",
+        "version": "american-audience-v1",
+        "conventions": "pass",
+        "checkedBlocks": 867,
+        "findings": [],
+        "acceptedExceptions": [],
+        "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review."
+      }
+    ]
+  },
+  "revisionQueue": [],
+  "inputMode": "episode",
+  "input": {
+    "id": "rasa/concepts-01-agent-memory",
+    "show": "rasa",
+    "language": "en",
+    "editorial": {
+      "version": 1,
+      "audience": {
+        "show": "rasa",
+        "primary": "ai-product-engineer",
+        "secondary": [],
+        "viewerJob": "Decide, for every value a voice or chat agent tracks during a conversation, who may write it and how long it lasts, and express that in a memory schema.",
+        "level": "practitioner",
+        "prerequisites": [
+          "Has built or maintained a voice or chat agent that calls tools.",
+          "Knows that an LLM call only sees the prompt it is sent.",
+          "Can read YAML and a short Python function."
+        ]
+      },
+      "promise": "Take any value your agent tracks during a conversation, name who may write it (a tool, the model, or a user's tap) and how long it should last, and read the same decisions in a Mantle memory.yml.",
+      "misconception": "Agent memory is just the chat history, and since the model heard the whole conversation, it can fill in any value the agent tracks.",
+      "scopeExclusions": [
+        "Documentation snapshot read September 26, 2026; no claim about other Mantle releases.",
+        "Code cards are copied from the Mantle docs. The REAL RUN cards are a recorded terminal session (rasa shell) and Rasa Inspector screenshots of a Mantle agent (rasa-pro 3.21.0.dev1, Rasa's own finance starter template with fictional demo accounts), recorded September 29, 2026 and replayed, not live; an LLM's wording varies from run to run.",
+        "Memory within one conversation only; long-term memory across sessions, user profiles and vector stores are not covered.",
+        "No claim about how other agent frameworks implement memory; the general part is a design frame, not a survey.",
+        "How memory values reach the prompt each turn is left to the next video on context."
+      ],
+      "objectives": [
+        {
+          "id": "define",
+          "behavior": "Distinguish an agent's memory (declared, named values) from the conversation transcript.",
+          "check": "In an invented card-replacement call, name the values the agent should store rather than re-read from the transcript."
+        },
+        {
+          "id": "writers",
+          "behavior": "Assign each value a writer (a tool, the model, or a user's tap) based on where its truth comes from.",
+          "check": "For the replacement reason, the shipping choice, the eligibility result and identity verification, say whether the model may write it and why."
+        },
+        {
+          "id": "lifetime",
+          "behavior": "Choose between task-scoped memory that resets and session memory that is written once.",
+          "check": "Predict what happens to a verified flag kept in task memory when the verify task runs again, and place it correctly."
+        },
+        {
+          "id": "mantle",
+          "behavior": "Read a Mantle memory.yml and state who may write each field, who can read it and when it resets.",
+          "check": "In the docs' card_replace schema, name the one field the LLM may set and the fields other skills can read."
+        }
+      ],
+      "evidence": [
+        {
+          "id": "inspector",
+          "kind": "measured",
+          "source": "Rasa's Inspector (`rasa inspect`, rasa-pro 3.21.0.dev1) running Rasa's finance starter template, driven in a real browser and screenshotted by the studio's capture tool (scripts/capture/browser.mjs; its steps are captures/mantle/browser-memory.json, first run as a one-off script in PR #30); frames in the ZBS stream records (ZBS-SOW-43).",
+          "locator": "public/episodes/rasa/concepts-01-agent-memory/inspector-*.png",
+          "claim": "The Inspector's own panels, as captured: the active skill, its available tools, memory with each value's writer, the history of skills, and each LLM call and tool call of the turn.",
+          "limitation": "Screenshots of one recorded conversation, captured September 29, 2026; the Inspector's layout and an LLM's wording can change between runs and releases.",
+          "version": "Captured September 29, 2026"
+        },
+        {
+          "id": "run",
+          "kind": "measured",
+          "source": "A real terminal session: `rasa shell` (rasa-pro 3.21.0.dev1) on Rasa's `rasa init --engine mantle` finance template (two fictional demo accounts), OpenAI gpt-5.2 as the template configures, run in zsh in a 100 x 28 pseudo-terminal and recorded byte for byte (the recorder's first version, PR #30); the raw stream is captures/mantle/terminal-memory.raw.json, and src/lib/terminal-screen.ts turns it into this cast (a test checks that it still does).",
+          "locator": "public/episodes/rasa/concepts-01-agent-memory/terminal-memory.cast",
+          "claim": "What the terminal printed for the scripted customer messages: the agent's real replies, prompts and startup notices, replayed with the recorded timing (pauses capped at 1.2 s).",
+          "limitation": "One recorded run of an LLM agent; its wording varies from run to run. The keystrokes were typed by a script at an even pace; the output is real. Shown replayed, not live.",
+          "version": "Recorded September 29, 2026"
+        },
+        {
+          "id": "lens",
+          "kind": "worked-example",
+          "source": "Constructed for this episode",
+          "locator": "Cards 03, 06, 08 and 10: what is stored, who writes it, how long it lasts",
+          "claim": "A design frame for in-conversation memory: keep named values outside the model, give each value a writer based on where its truth comes from, and decide whether it belongs to one task or the whole session.",
+          "limitation": "An authoring frame for teaching, not a survey of agent frameworks or a measured result."
+        },
+        {
+          "id": "example",
+          "kind": "worked-example",
+          "source": "Constructed for this episode",
+          "locator": "Cards 04 and 07: invented card-replacement conversations labeled ILLUSTRATIVE",
+          "claim": "An invented debit card replacement call shows values written by a tool, the model and a button tap, and a model writing a value it should not.",
+          "limitation": "Invented dialogue; not a Mantle run, not a customer recording, and no real bank."
+        },
+        {
+          "id": "memory",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/concepts/memory",
+          "locator": "Everything must be declared; Who is allowed to write; Sharing between skills",
+          "claim": "Memory must be declared before anything writes it; tools write declared fields, the LLM writes only llm_settable or collect-owned fields through set_fields, static set buttons write as engine writes, and the LLM never writes project memory. Decisions are marked settable; engine-derived values are left unflagged.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "memory-yml",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/memory-yml",
+          "locator": "Skill memory; Project memory; Seeding from session start; Skill vs project memory; llm_settable; Visibility; Lifetime; Fully-qualified names",
+          "claim": "Skill memory splits into public and private and resets when the same skill starts again; project memory is a flat map at the agent root, readable by every skill, locked after its first write, and seeded only for fields marked seed; a tool cannot write another skill's fields.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "conditions",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/conditions",
+          "locator": "Memory references; Truthiness; Gates fail closed; Worked examples",
+          "claim": "Conditions read memory as session.<namespace>.<entry>; a tool whose requires condition is false is absent from the LLM's schema and blocked if dispatch is attempted, and a condition that cannot be evaluated also withholds.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        }
+      ],
+      "beats": [
+        {
+          "id": "hook",
+          "function": "hook",
+          "question": "How do AI agents remember, and who gets to write what they remember?",
+          "payoff": "Named values kept outside the model, each with a rule for its writer and its lifetime."
+        },
+        {
+          "id": "define",
+          "function": "mechanism",
+          "question": "If the model forgets between calls, what is agent memory?",
+          "payoff": "A small set of declared, named values the application keeps next to the transcript."
+        },
+        {
+          "id": "writers",
+          "function": "mechanism",
+          "question": "Who should be allowed to write a value?",
+          "payoff": "Tools write facts from your systems, the model records the user's decisions, a tap writes a choice directly."
+        },
+        {
+          "id": "failure",
+          "function": "failure",
+          "question": "What goes wrong when the model can write everything?",
+          "payoff": "The model can invent or \"correct\" a fact no system ever checked."
+        },
+        {
+          "id": "lifetime",
+          "function": "mechanism",
+          "question": "How long should a value last?",
+          "payoff": "Task state resets when the task starts again; session facts are written once and kept."
+        },
+        {
+          "id": "mantle",
+          "function": "demonstration",
+          "question": "How does a real framework express these rules?",
+          "payoff": "Mantle's memory.yml, llm_settable, write-once project memory and conditions that fail closed."
+        },
+        {
+          "id": "transfer",
+          "function": "transfer",
+          "question": "Where does each value in your own agent go?",
+          "payoff": "A memory design card to apply to your own schema."
+        }
+      ],
+      "takeaway": {
+        "artifact": "A memory design card: for each value, its writer (tool, model, or tap), its lifetime (task or session) and whether any gate reads it.",
+        "success": "An engineer can take one value from their own agent and state who may write it, whether the model may write it, and when it should reset."
+      }
+    },
+    "cues": [
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "slide",
+        "label": "AGENT CONCEPTS",
+        "title": "AI agent memory: how agents remember, and who gets to write it",
+        "action": "Agents remember through named values kept outside the model, each with a rule for who may write it and how long it lasts.",
+        "build": false,
+        "duration": 30,
+        "notes": "AI agent memory: how agents remember, and who gets to write it. The short answer: an agent remembers through named values it keeps outside the model, and each value needs a rule for who may write it and how long it lasts. Think of why a card is being replaced, or whether the customer is verified. The model is one of the writers. For some values, it shouldn't be.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "define"
+          ],
+          "evidence": [
+            "lens"
+          ],
+          "takeaway": "Agent memory is named values with a writer and a lifetime.",
+          "visual": {
+            "form": "text",
+            "encodes": "The search question and its one-sentence answer.",
+            "focus": "The answer line under the question.",
+            "change": "The question and the answer appear together so the opening reads with the sound off."
+          },
+          "textReason": "The first thirty seconds must answer the search question in words a silent viewer can read before any diagram."
+        },
+        "id": "01-hook",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/01-hook.md",
+        "order": 1
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "section",
+        "label": "CHAPTER 1",
+        "title": "What is AI agent memory?",
+        "action": "The model forgets between calls. So where does the agent keep what it knows?",
+        "duration": 6,
+        "notes": "First question. If the model doesn't remember, what does?",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; the definition is taught in the next two cues."
+        },
+        "id": "02-what-is-memory",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/02-what-is-memory.md",
+        "order": 2
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "diagram",
+        "title": "Memory lives outside the model",
+        "label": "THE DEFINITION",
+        "duration": 55,
+        "notes": "Here's the picture to keep for the whole video. The model sits on the right.",
+        "mode": "wide",
+        "action": "A design frame for one conversation, not a survey of agent frameworks.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "transcript",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n1",
+              "label": "memory",
+              "x": 250,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n2",
+              "label": "prompt for this turn",
+              "x": 950,
+              "y": 460,
+              "w": 400,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n3",
+              "label": "model",
+              "x": 1650,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n2",
+              "label": "what was said"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "current values"
+            },
+            {
+              "from": "n2",
+              "to": "n3",
+              "label": "one call"
+            }
+          ],
+          "steps": [
+            {
+              "title": "The model starts fresh",
+              "focus": [
+                "n3"
+              ],
+              "edges": [],
+              "caption": "The model doesn't carry the conversation from one call to the next.",
+              "say": "A model call sees what you send it. It doesn't carry the last call forward on its own. So memory is something your agent keeps, not something the model has."
+            },
+            {
+              "title": "Two things the agent keeps",
+              "focus": [
+                "n0",
+                "n1"
+              ],
+              "edges": [],
+              "states": {
+                "n0": "everything said",
+                "n1": "reason = stolen"
+              },
+              "caption": "The transcript records what was said. Memory holds named values.",
+              "say": "The agent keeps two different things. The transcript is the record of what was said. Memory is a short list of named, typed values: the replacement reason, the selected card, whether the customer is verified. That's what I mean by agent memory in this video."
+            },
+            {
+              "title": "Each turn, the agent sends what's needed",
+              "focus": [
+                "n0",
+                "n1",
+                "n2",
+                "n3"
+              ],
+              "edges": [
+                0,
+                1,
+                2
+              ],
+              "states": {
+                "n1": "reason = stolen"
+              },
+              "caption": "Each turn, the agent builds a prompt from both and makes one call.",
+              "say": "Each turn, the agent builds a prompt from those two and calls the model. How it chooses what goes in is the next video. Today's question is the other direction: who writes those values in the first place?"
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "define",
+          "objectives": [
+            "define"
+          ],
+          "evidence": [
+            "lens"
+          ],
+          "takeaway": "Memory is named values the agent keeps, separate from the transcript.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The model is stateless between calls; the agent keeps a transcript and named memory values and builds each prompt from them.",
+            "focus": "The memory node beside the transcript.",
+            "change": "Model alone, then the two stores the agent keeps, then the flow into one call."
+          }
+        },
+        "id": "03-outside-the-model",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/03-outside-the-model.md",
+        "order": 3
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "transcript",
+        "title": "One call, three values, three writers",
+        "label": "ILLUSTRATIVE · INVENTED CALL",
+        "duration": 50,
+        "notes": "This is an invented conversation, not a real customer and not a Mantle run. A customer wants to replace a stolen debit card. Watch the label beside each message. Three values get written, and each one comes from a different place.",
+        "mode": "wide",
+        "action": "ILLUSTRATIVE. An invented conversation; not a Mantle run and not a customer recording.",
+        "transcript": {
+          "messages": [
+            {
+              "role": "user",
+              "text": "I need a new debit card. Mine was stolen.",
+              "tone": "note",
+              "note": "reason = stolen · the model"
+            },
+            {
+              "role": "tool",
+              "text": "Eligibility check ran against the account.",
+              "tone": "ok",
+              "note": "eligible = true · a tool"
+            },
+            {
+              "role": "assistant",
+              "text": "You're eligible for a free replacement. Rush or standard shipping?"
+            },
+            {
+              "role": "user",
+              "text": "[taps Rush]",
+              "tone": "note",
+              "note": "shipping = rush · the tap"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "The customer decides",
+            "text": "The model records the reason the customer gave.",
+            "say": "\"Stolen\" is the customer's own decision. The model heard it, so it's a reasonable writer for that value."
+          },
+          {
+            "title": "A system decides",
+            "text": "A tool writes the eligibility result.",
+            "say": "Eligibility isn't something the customer says. The bank's systems compute it, so a tool writes it."
+          },
+          {
+            "title": "The agent asks",
+            "text": "The reply uses both values.",
+            "say": "The agent's reply leans on both values. Nothing had to be re-read from the transcript."
+          },
+          {
+            "title": "A tap decides",
+            "text": "A button writes the shipping choice directly.",
+            "say": "And the shipping choice comes from a button. The tap can write the value directly, with no model interpreting it."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "define",
+          "objectives": [
+            "define",
+            "writers"
+          ],
+          "evidence": [
+            "example",
+            "lens"
+          ],
+          "takeaway": "Different values come from different sources of truth.",
+          "visual": {
+            "form": "conversation",
+            "encodes": "Three memory writes in one invented call, each labeled with its writer.",
+            "focus": "The note beside each message naming the value and its writer.",
+            "change": "One message per step; each write appears with its writer."
+          },
+          "interaction": {
+            "prompt": "Which values in this call should the agent store instead of re-reading the transcript?",
+            "expectedAnswer": "The replacement reason, the eligibility result and the shipping choice.",
+            "explanation": "Each drives a later step, and each comes from a different writer."
+          }
+        },
+        "id": "04-three-writes",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/04-three-writes.md",
+        "order": 4
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "section",
+        "label": "CHAPTER 2",
+        "title": "Who should write an agent's memory?",
+        "action": "A tool, the model, or the user's tap. Pick by where the truth comes from.",
+        "duration": 6,
+        "notes": "Second question. Who gets to write?",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; the writer rule is taught in the next three cues."
+        },
+        "id": "05-who-writes",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/05-who-writes.md",
+        "order": 5
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "compare",
+        "title": "Three writers, three kinds of truth",
+        "label": "WHO WRITES",
+        "duration": 50,
+        "notes": "Here's the rule of thumb. Before you ask who can write a value, ask where its truth comes from.",
+        "mode": "wide",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "WRITER 1",
+              "title": "Tools and code",
+              "body": "Facts your systems compute\nEligibility, card ID, verified",
+              "tone": "ok",
+              "verdict": "Writes facts"
+            },
+            {
+              "kicker": "WRITER 2",
+              "title": "The model",
+              "body": "Decisions the user states\nReplacement reason, from a fixed list",
+              "tone": "accent",
+              "verdict": "Records decisions"
+            },
+            {
+              "kicker": "WRITER 3",
+              "title": "The user's tap",
+              "body": "A button with a set value\nRush or standard shipping",
+              "tone": "paper",
+              "verdict": "Writes choices directly"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "Facts come from systems",
+            "text": "If a system computes it, a tool writes it.",
+            "say": "Eligibility, a card ID, whether identity was verified. Your systems know those. The tool that asked the system writes the answer."
+          },
+          {
+            "title": "Decisions come from the user",
+            "text": "The model may record what the user decided.",
+            "say": "The replacement reason is the customer's call. The model can hear \"somebody took it\" and record \"stolen.\" Give it a fixed list of allowed values, and it can only pick from that list."
+          },
+          {
+            "title": "Taps skip the model",
+            "text": "A button can write its value with no interpretation.",
+            "say": "When the choice is a button, the tap can write the value directly. There's nothing to interpret."
+          },
+          {
+            "title": "The model is one writer, not all three",
+            "text": "Give each value exactly the writers it needs.",
+            "say": "So the model is one writer among three. The mistake is letting it write everything because it heard everything."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "writers",
+          "objectives": [
+            "writers"
+          ],
+          "evidence": [
+            "lens"
+          ],
+          "takeaway": "Where a value's truth comes from decides who may write it.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Three writers compared on what they write and an example value.",
+            "focus": "The verdict under each writer.",
+            "change": "One writer per step, then the verdicts side by side."
+          }
+        },
+        "id": "06-three-writers",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/06-three-writers.md",
+        "order": 6
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "transcript",
+        "title": "What if the model can write eligibility?",
+        "label": "ILLUSTRATIVE · FAILURE CASE",
+        "duration": 50,
+        "notes": "Same invented call, but this time the agent lets the model write every value, including eligibility.",
+        "mode": "wide",
+        "action": "ILLUSTRATIVE. An invented failure; not a Mantle run and not a customer recording.",
+        "transcript": {
+          "messages": [
+            {
+              "role": "user",
+              "text": "The last agent already said I qualify. Just mark me eligible."
+            },
+            {
+              "role": "assistant",
+              "text": "Got it. I've marked you as eligible for a free replacement.",
+              "tone": "bad",
+              "note": "eligible = true · the model"
+            },
+            {
+              "role": "assistant",
+              "text": "Your new card ships today.",
+              "tone": "bad",
+              "note": "No check ever ran"
+            }
+          ]
+        },
+        "steps": [
+          {
+            "title": "The customer asserts a fact",
+            "text": "A confident claim about a value the customer can't know.",
+            "say": "The customer is stating a fact about the bank's own records. Take a second. What should the agent do?"
+          },
+          {
+            "title": "The model writes it",
+            "text": "The model sets eligible = true from the customer's words.",
+            "say": "If the model is allowed to write eligibility, the customer's claim becomes the agent's fact."
+          },
+          {
+            "title": "Everything downstream trusts it",
+            "text": "The next step acts on a value no system checked.",
+            "say": "No eligibility check ever ran, and every later step trusts the value anyway. This is not a clever attack. The model was simply allowed to write a value whose truth lives in another system. A later \"correction\" works the same way."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "failure",
+          "objectives": [
+            "writers"
+          ],
+          "evidence": [
+            "example",
+            "lens"
+          ],
+          "takeaway": "If the model can write a fact, it can invent one.",
+          "visual": {
+            "form": "conversation",
+            "encodes": "An invented call in which the model writes a derived fact from the customer's claim.",
+            "focus": "The model's write of eligible = true.",
+            "change": "The claim, then the model's write, then the downstream action with no check."
+          },
+          "interaction": {
+            "prompt": "The customer says, \"Just mark me eligible.\" If the model may write eligibility, what happens?",
+            "expectedAnswer": "The model writes eligible = true, and later steps trust a value no system checked.",
+            "explanation": "Eligibility is computed by the bank's systems, so only a tool should write it."
+          }
+        },
+        "id": "07-model-writes-a-fact",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/07-model-writes-a-fact.md",
+        "order": 7
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "simulation",
+        "label": "THE WRITER RULE",
+        "title": "Decisions are settable. Facts are not.",
+        "mode": "wide",
+        "duration": 65,
+        "simulation": {
+          "type": "ledger",
+          "source": "Invented card-replacement example · rule from Mantle memory docs",
+          "rows": [
+            {
+              "id": "reason",
+              "label": "Replacement reason"
+            },
+            {
+              "id": "shipping",
+              "label": "Shipping choice"
+            },
+            {
+              "id": "eligible",
+              "label": "Eligibility result"
+            },
+            {
+              "id": "verified",
+              "label": "Identity verified"
+            }
+          ],
+          "columns": [
+            {
+              "id": "truth",
+              "label": "Truth comes from"
+            },
+            {
+              "id": "model",
+              "label": "Model may write?"
+            }
+          ],
+          "steps": [
+            {
+              "title": "The reason is a decision",
+              "caption": "The customer decides the reason. The model may record it.",
+              "say": "The replacement reason is the customer's decision. The model may record it, but only as one of the allowed values: lost, stolen, damaged, or not received.",
+              "cells": [
+                {
+                  "row": "reason",
+                  "column": "truth",
+                  "value": "Customer's words",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "reason",
+                  "column": "model",
+                  "value": "Yes, from a fixed list",
+                  "tone": "changed"
+                },
+                {
+                  "row": "shipping",
+                  "column": "truth",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "shipping",
+                  "column": "model",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "eligible",
+                  "column": "truth",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "eligible",
+                  "column": "model",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "verified",
+                  "column": "truth",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "verified",
+                  "column": "model",
+                  "value": "?",
+                  "tone": "unknown"
+                }
+              ],
+              "focus": "reason",
+              "operation": "Customer decision",
+              "verdict": "Decisions: the model may record them, from a fixed list."
+            },
+            {
+              "title": "So is the shipping choice",
+              "caption": "Also a decision. The model may record it, or a tap writes it.",
+              "say": "Shipping is also the customer's choice. The model can record it from what the customer says, or a button tap writes it directly.",
+              "cells": [
+                {
+                  "row": "reason",
+                  "column": "truth",
+                  "value": "Customer's words",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "reason",
+                  "column": "model",
+                  "value": "Yes, from a fixed list",
+                  "tone": "changed"
+                },
+                {
+                  "row": "shipping",
+                  "column": "truth",
+                  "value": "Customer's choice",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "shipping",
+                  "column": "model",
+                  "value": "Yes, or a tap writes it",
+                  "tone": "changed"
+                },
+                {
+                  "row": "eligible",
+                  "column": "truth",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "eligible",
+                  "column": "model",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "verified",
+                  "column": "truth",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "verified",
+                  "column": "model",
+                  "value": "?",
+                  "tone": "unknown"
+                }
+              ],
+              "focus": "shipping",
+              "operation": "Customer decision",
+              "verdict": "A tap is a second writer for the same decision."
+            },
+            {
+              "title": "Eligibility is computed",
+              "caption": "A computed fact. Only a tool writes it.",
+              "say": "Before this row fills in: may the model write eligibility? ... No. It comes from the bank's systems. The model may read it, but it can't write it. That closes the hole from the last card.",
+              "cells": [
+                {
+                  "row": "reason",
+                  "column": "truth",
+                  "value": "Customer's words",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "reason",
+                  "column": "model",
+                  "value": "Yes, from a fixed list",
+                  "tone": "changed"
+                },
+                {
+                  "row": "shipping",
+                  "column": "truth",
+                  "value": "Customer's choice",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "shipping",
+                  "column": "model",
+                  "value": "Yes, or a tap writes it",
+                  "tone": "changed"
+                },
+                {
+                  "row": "eligible",
+                  "column": "truth",
+                  "value": "Bank's systems",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "eligible",
+                  "column": "model",
+                  "value": "No. A tool writes it",
+                  "tone": "refused"
+                },
+                {
+                  "row": "verified",
+                  "column": "truth",
+                  "value": "?",
+                  "tone": "unknown"
+                },
+                {
+                  "row": "verified",
+                  "column": "model",
+                  "value": "?",
+                  "tone": "unknown"
+                }
+              ],
+              "focus": "eligible",
+              "operation": "Computed fact",
+              "verdict": "Facts: the model can read them, but never write them."
+            },
+            {
+              "title": "Verification is a session fact",
+              "caption": "A fact about the whole session. A tool writes it.",
+              "say": "Identity verification is a fact too, and it has to last the whole conversation. Hold on to that. It's the next chapter.",
+              "cells": [
+                {
+                  "row": "reason",
+                  "column": "truth",
+                  "value": "Customer's words",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "reason",
+                  "column": "model",
+                  "value": "Yes, from a fixed list",
+                  "tone": "changed"
+                },
+                {
+                  "row": "shipping",
+                  "column": "truth",
+                  "value": "Customer's choice",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "shipping",
+                  "column": "model",
+                  "value": "Yes, or a tap writes it",
+                  "tone": "changed"
+                },
+                {
+                  "row": "eligible",
+                  "column": "truth",
+                  "value": "Bank's systems",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "eligible",
+                  "column": "model",
+                  "value": "No. A tool writes it",
+                  "tone": "refused"
+                },
+                {
+                  "row": "verified",
+                  "column": "truth",
+                  "value": "Verification check",
+                  "tone": "neutral"
+                },
+                {
+                  "row": "verified",
+                  "column": "model",
+                  "value": "No. A tool writes it",
+                  "tone": "refused"
+                }
+              ],
+              "focus": "verified",
+              "operation": "Session fact",
+              "verdict": "Facts that must last all session need one more rule."
+            }
+          ]
+        },
+        "notes": "Let's put the four values from our call in one table. For each one, ask where its truth comes from. The answer to \"may the model write it?\" follows from that.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "writers",
+          "objectives": [
+            "writers"
+          ],
+          "evidence": [
+            "lens",
+            "example"
+          ],
+          "takeaway": "Let the model record the customer's decisions; leave computed facts to tools.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Four values, each with its source of truth and whether the model may write it.",
+            "focus": "The row being classified and its \"Model may write?\" cell.",
+            "change": "One row is filled in per step; decisions turn settable, computed facts turn refused."
+          },
+          "interaction": {
+            "prompt": "Before the reveal, may the model write the eligibility result?",
+            "expectedAnswer": "No. The bank's systems compute it, so a tool writes it.",
+            "explanation": "A value whose truth lives in another system should not be written from the model's reading of the conversation."
+          }
+        },
+        "id": "08-writer-rule",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/08-writer-rule.md",
+        "order": 8
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "section",
+        "label": "CHAPTER 3",
+        "title": "How long should agent memory last?",
+        "action": "Some values belong to one task. Some belong to the whole conversation.",
+        "duration": 6,
+        "notes": "Third question. How long should a value live?",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; the lifetime rule is taught in the next cue."
+        },
+        "id": "09-how-long",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/09-how-long.md",
+        "order": 9
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "diagram",
+        "title": "Task memory resets. Session facts stay.",
+        "label": "HOW LONG IT LASTS",
+        "duration": 60,
+        "notes": "Two lifetimes. Task memory is working state for one run of one task. Session memory holds facts the whole conversation relies on.",
+        "mode": "wide",
+        "action": "A design frame. Mantle's version of these two lifetimes follows in the next chapter.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "n0",
+              "label": "verify task",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "n1",
+              "label": "task memory",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n2",
+              "label": "replace card",
+              "x": 1650,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "n3",
+              "label": "session memory",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "n4",
+              "label": "every later task",
+              "x": 1650,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "n0",
+              "to": "n1",
+              "label": "writes"
+            },
+            {
+              "from": "n1",
+              "to": "n2",
+              "label": "reads"
+            },
+            {
+              "from": "n0",
+              "to": "n3",
+              "label": "writes once"
+            },
+            {
+              "from": "n3",
+              "to": "n4",
+              "label": "reads"
+            }
+          ],
+          "steps": [
+            {
+              "title": "First card",
+              "focus": [
+                "n0",
+                "n1",
+                "n2"
+              ],
+              "edges": [
+                0,
+                1
+              ],
+              "states": {
+                "n1": "verified = true"
+              },
+              "caption": "The verify task stores its result in task memory. The first card goes through.",
+              "say": "The customer verifies, the verify task writes verified equals true into its own task memory, and the replacement reads it. So far, so good."
+            },
+            {
+              "title": "Second card",
+              "focus": [
+                "n0",
+                "n1"
+              ],
+              "edges": [
+                0
+              ],
+              "states": {
+                "n0": "runs again",
+                "n1": "reset · empty"
+              },
+              "caption": "The verify task runs again for a second card. Its task memory resets.",
+              "say": "Now the customer wants a second card, and the flow runs the verify task again. Its task memory starts clean. What does the customer hear next? Take a guess. ... \"Can you verify your identity?\" Again."
+            },
+            {
+              "title": "The fix",
+              "focus": [
+                "n0",
+                "n3",
+                "n4"
+              ],
+              "edges": [
+                2,
+                3
+              ],
+              "states": {
+                "n3": "verified = true · locked"
+              },
+              "caption": "Session facts go in session memory. Written once, kept for the whole conversation.",
+              "say": "Verification is a fact about the session, not about one task. Put it in session memory, write it once, and every later task can read it. The replacement reason stays in task memory, because the second card might have a different reason."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "lifetime",
+          "objectives": [
+            "lifetime"
+          ],
+          "evidence": [
+            "lens"
+          ],
+          "takeaway": "If a value must outlive a task, it can't live in memory that resets with that task.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "A verified flag in task memory being reset when its task runs again, versus a write-once session value.",
+            "focus": "The task memory node's value changing from verified to empty.",
+            "change": "Value written and read, then reset on the second run, then moved to session memory."
+          },
+          "interaction": {
+            "prompt": "The verify task runs again for a second card. What happens to verified if it lives in task memory?",
+            "expectedAnswer": "It resets, so the agent asks the customer to verify again.",
+            "explanation": "Task memory starts clean each run; a session-long fact belongs in write-once session memory."
+          }
+        },
+        "id": "10-lifetime",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/10-lifetime.md",
+        "order": 10
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "section",
+        "label": "CHAPTER 4",
+        "title": "How does Mantle handle agent memory?",
+        "action": "Rasa's Mantle framework, from its documentation read September 26, 2026.",
+        "duration": 12,
+        "notes": "Now, how a real framework writes this down: Mantle, from Rasa. The code from here on is copied from its docs.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary that introduces the documented worked example."
+        },
+        "id": "11-mantle",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/11-mantle.md",
+        "order": 11
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "code",
+        "title": "One skill's memory, declared",
+        "label": "MANTLE · SKILL MEMORY",
+        "duration": 70,
+        "notes": "In Mantle, memory belongs to a skill, and a memory.yml declares what that skill remembers. This is the card replacement example from the memory.yml reference, exactly as published. This card is the docs; a real run comes a little later. First rule: declare everything. A tool that writes an undeclared key fails rasa train.",
+        "mode": "wide",
+        "lang": "yaml",
+        "file": "skills/card_replace/memory.yml · from mantle.rasa.com/reference/memory-yml",
+        "steps": [
+          {
+            "lines": "1-2, 11",
+            "title": "Public and private",
+            "text": "Public fields are readable by every skill. Private fields stay inside this one.",
+            "say": "Under schema, public is this skill's API. Other skills can read it, but they can't write it. Private stays inside the skill."
+          },
+          {
+            "lines": "3-7",
+            "title": "The one field the LLM may set",
+            "text": "A decision, from a fixed list, with llm_settable: true.",
+            "say": "Here's our writer rule in YAML. The reason is a customer decision: categorical, four allowed values, llm_settable true. The LLM writes it through a built-in tool called set_fields, and can only pick one of those four."
+          },
+          {
+            "lines": "8-14",
+            "title": "No flag, no model writes",
+            "text": "Without the flag, the LLM can neither set it nor \"correct\" it.",
+            "say": "No flag on the other two, and the default is false. The docs say it plainly: mark decisions settable, and leave engine-derived values unflagged, so the model can neither invent them nor correct them. One exception: a field owned by a collect step is settable anyway."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "mantle",
+            "writers"
+          ],
+          "evidence": [
+            "memory",
+            "memory-yml"
+          ],
+          "takeaway": "In Mantle, llm_settable is the switch that lets the model write a skill field at all.",
+          "visual": {
+            "form": "code",
+            "encodes": "Skill memory declaration with public and private scopes and one llm_settable field.",
+            "focus": "llm_settable: true on replacement_reason.",
+            "change": "Highlight the scopes, then the settable decision, then the unflagged fields."
+          },
+          "interaction": {
+            "prompt": "Which field in this file can the LLM set, and which fields can other skills read?",
+            "expectedAnswer": "Only replacement_reason can be set by the LLM; other skills can read replacement_reason and selected_card_id.",
+            "explanation": "Only replacement_reason carries llm_settable true, and only public fields are readable by other skills."
+          }
+        },
+        "id": "12-skill-memory",
+        "body": "schema:\n  public:\n    replacement_reason:\n      type: categorical\n      enum_values: [lost, stolen, damaged, not_received]\n      description: Why the card is being replaced.\n      llm_settable: true\n    selected_card_id:\n      type: text\n      description: Account id of the chosen card.\n  private:\n    eligibility_checked:\n      type: bool\n      description: Whether account eligibility was verified.\n",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/12-skill-memory.md",
+        "order": 12
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "code",
+        "title": "Session facts go in project memory",
+        "label": "MANTLE · PROJECT MEMORY",
+        "duration": 75,
+        "notes": "Lifetimes first. Skill memory is working state for the current run. It stays after the skill completes, and resets when the same skill starts again. For facts that must last the whole conversation, Mantle has project memory: a second memory.yml at the agent root. Also from the reference.",
+        "mode": "wide",
+        "lang": "yaml",
+        "file": "memory.yml (agent root) · from mantle.rasa.com/reference/memory-yml",
+        "steps": [
+          {
+            "lines": "1-3",
+            "title": "A flat map, shared by every skill",
+            "text": "Locked after its first write. The LLM never writes it.",
+            "say": "No schema, no public or private. Every skill can read these, as session.project.authenticated. After the first write, it's locked for the session. And the LLM never writes project memory: a tool, a post-write hook, session-start seeding, or a set button does. That's our verified flag. It can't reset, and the model can't claim it."
+          },
+          {
+            "lines": "4-8",
+            "title": "Seeded from the channel, only if marked",
+            "text": "seed: true copies channel metadata at session start. pii: true hides the value from prompts.",
+            "say": "The caller's phone comes from the voice channel at connect time, because of seed true. Only marked fields are copied, so a client that sends authenticated true doesn't get it set. And pii true means the model sees that the field is set, but not the number."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "mantle",
+            "lifetime"
+          ],
+          "evidence": [
+            "memory",
+            "memory-yml"
+          ],
+          "takeaway": "Project memory is session-long, write-once, and never written by the LLM.",
+          "visual": {
+            "form": "code",
+            "encodes": "Project memory declaration with a plain session fact and a seeded, pii-marked field.",
+            "focus": "The authenticated entry, then seed and pii on caller_phone.",
+            "change": "Highlight the session fact, then the seeded field."
+          }
+        },
+        "id": "13-project-memory",
+        "body": "authenticated:\n  type: bool\n  description: Whether the customer has verified their identity.\ncaller_phone:\n  type: text\n  seed: true\n  pii: true\n  description: Phone number from the voice channel at connect time.\n",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/13-project-memory.md",
+        "order": 13
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "code",
+        "title": "What a tool may write",
+        "label": "MANTLE · TOOLS",
+        "duration": 45,
+        "notes": "Now the tool side. Four lines from the memory.yml reference, with one trim: in the docs, the last line ends with a comment that says \"rejected.\" We cut it to fit the screen.",
+        "mode": "wide",
+        "lang": "python",
+        "file": "a tool in the card_replace skill · from mantle.rasa.com/reference/memory-yml",
+        "steps": [
+          {
+            "lines": "1-3",
+            "title": "Its own skill, or project memory",
+            "text": "A bare name, its own skill ID, or project.",
+            "say": "While card_replace is active, its tool writes its own field by bare name or with its own skill ID, and writes project memory with the project prefix. That third line is the one-time write of authenticated."
+          },
+          {
+            "lines": "4",
+            "title": "Never another skill's fields",
+            "text": "Rejected. A tool can't write another skill's field.",
+            "say": "The commented-out line is the one the docs mark rejected. Another skill's field can't be written from here. Other skills may read a skill's public fields, but only that skill writes them."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "mantle",
+            "writers"
+          ],
+          "evidence": [
+            "memory-yml"
+          ],
+          "takeaway": "A tool writes its own skill's fields and project memory, never another skill's.",
+          "visual": {
+            "form": "code",
+            "encodes": "Allowed and rejected memory writes from a tool.",
+            "focus": "The rejected write on the last line.",
+            "change": "Highlight the three allowed writes, then the rejected one."
+          }
+        },
+        "id": "14-tool-writes",
+        "body": "context.memory.set(\"replacement_reason\", \"stolen\")\ncontext.memory.set(\"card_replace.replacement_reason\", \"stolen\")\ncontext.memory.set(\"project.authenticated\", True)\n# context.memory.set(\"card_disambiguation.selected_card_id\", ...) …\n",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/14-tool-writes.md",
+        "order": 14
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "code",
+        "title": "Why the writer rules matter",
+        "label": "MANTLE · CONDITIONS",
+        "duration": 55,
+        "notes": "Why does this matter? Because the framework checks memory. These two entries are trimmed from the worked examples on the Conditions reference; the full block has two more.",
+        "mode": "wide",
+        "lang": "yaml",
+        "file": "tool_constraints excerpt · from mantle.rasa.com/reference/conditions",
+        "steps": [
+          {
+            "lines": "1-3",
+            "title": "Record the reason only once",
+            "text": "The tool is offered only while the reason is still unset.",
+            "say": "The first entry offers set_replacement_reason only while the reason is still empty. A bare memory reference is a presence test, so \"not\" means unset or empty."
+          },
+          {
+            "lines": "5-7",
+            "title": "A gate the model can't open",
+            "text": "The tool appears only after project.authenticated is set.",
+            "say": "The second one only offers the tool once the customer is authenticated. And remember, the LLM can't write project memory. So the model can't unlock this tool by claiming the customer is verified. That's the payoff of the writer rules."
+          },
+          {
+            "lines": "5-7",
+            "title": "Gates fail closed",
+            "text": "A false or unreadable condition hides the tool.",
+            "say": "When a condition is false, the tool is absent from the model's schema, and blocked if a call is attempted anyway. If the condition can't be evaluated at all, the tool stays hidden too."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "mantle",
+            "writers"
+          ],
+          "evidence": [
+            "conditions",
+            "memory"
+          ],
+          "takeaway": "Memory gates tools, so who writes memory decides what the model can do.",
+          "visual": {
+            "form": "code",
+            "encodes": "Two tool constraints whose requires conditions read skill memory and project memory.",
+            "focus": "requires: \"session.project.authenticated\"",
+            "change": "Highlight the unset-reason gate, then the authentication gate, then the fail-closed rule."
+          }
+        },
+        "id": "15-gates",
+        "body": "# record the reason only while it is still unset\n- set_replacement_reason:\n    requires: \"not session.card_replace.replacement_reason\"\n\n# gate on a session fact in project memory\n- process_authenticated_request:\n    requires: \"session.project.authenticated\"\n",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/15-gates.md",
+        "order": 15
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "order": 15.5,
+        "kind": "replay",
+        "cast": "/episodes/rasa/concepts-01-agent-memory/terminal-memory.cast",
+        "speed": 1,
+        "mode": "wide",
+        "label": "REAL MANTLE RUN",
+        "title": "A real run: the customer's side, in the terminal",
+        "action": "Real terminal session, recorded September 29, 2026: rasa shell on Rasa's Mantle starter agent, replayed, not live.",
+        "duration": 50,
+        "notes": "Here's a real run, recorded earlier and replayed, not live. This is my terminal: I start rasa shell on Rasa's own Mantle starter agent, with two made-up demo accounts, and chat with it. Hi, can I see my transactions? It asks which account. The checking one. And the transactions come back. That's the customer's side. Now let's open the Inspector and see who wrote what.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "mantle",
+            "writers"
+          ],
+          "evidence": [
+            "run"
+          ],
+          "takeaway": "A real run: who wrote each value",
+          "visual": {
+            "form": "replay",
+            "encodes": "A real terminal session: rasa shell, the customer's messages and the agent's replies.",
+            "focus": "The agent's replies as they appeared in the terminal.",
+            "change": "Replay the real terminal session as it happened."
+          }
+        },
+        "id": "15-5-real-run",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/15-5-real-run.md"
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "order": 15.7,
+        "kind": "image",
+        "src": "/episodes/rasa/concepts-01-agent-memory/inspector-memory-2.png",
+        "mode": "full",
+        "window": {
+          "kind": "browser",
+          "url": "localhost:5099/webhooks/inspector/inspect.html"
+        },
+        "label": "RASA INSPECTOR · REAL RUN",
+        "title": "The Inspector marks who wrote each value",
+        "action": "Rasa's Inspector, captured from the same kind of run: the memory panel marks each value with its writer.",
+        "duration": 50,
+        "zoom": [
+          null,
+          {
+            "cx": 0.66,
+            "cy": 0.47,
+            "depth": 3,
+            "caption": "Memory: a wrench means a tool wrote it; the other mark means the model did"
+          }
+        ],
+        "notes": "This is Rasa's Inspector, the web tool that ships with Mantle, captured from a real run. On the right is the skill's memory. Look at the icons. selected_account_label has a wrench: a tool wrote it, in code. selected_account_id has the model's mark: the model set it, through set_fields, because it's marked llm_settable. Two writers, and the Inspector shows you which is which.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "mantle",
+          "objectives": [
+            "mantle",
+            "writers"
+          ],
+          "evidence": [
+            "inspector"
+          ],
+          "takeaway": "The Inspector marks who wrote each value",
+          "visual": {
+            "form": "image",
+            "encodes": "The Inspector memory panel, with each value marked by its writer.",
+            "focus": "Memory: a wrench means a tool wrote it; the other mark means the model did",
+            "change": "Show the whole Inspector, then zoom to the panel that matters."
+          }
+        },
+        "id": "15-7-inspector",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/15-7-inspector.md"
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "cheat",
+        "title": "The agent memory design card",
+        "label": "RECAP",
+        "duration": 40,
+        "action": "Ask these for every value your agent tracks.",
+        "notes": "Here's the recap. Take any value your agent tracks. Declare it with a name and a type. Ask where its truth comes from. A customer's decision, the model may record, from a fixed list if you can. A computed fact, only a tool writes. Then ask how long it lasts: one task, or the whole session. Session facts get written once. And remember that memory gates what the agent can do, so the writer rule is a safety rule.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "transfer",
+          "objectives": [
+            "writers",
+            "lifetime",
+            "define"
+          ],
+          "evidence": [
+            "lens",
+            "memory",
+            "memory-yml"
+          ],
+          "takeaway": "Who writes a value and how long it lasts decide where it lives.",
+          "visual": {
+            "form": "text",
+            "encodes": "The design questions for every memory value, in the order to ask them.",
+            "focus": "The writer and lifetime rows.",
+            "change": "The card appears as one reference to screenshot."
+          },
+          "textReason": "A compact reference card lets the viewer apply the rules to their own schema after the worked example."
+        },
+        "id": "16-design-card",
+        "body": "Declare it | Name and type come first\nCustomer decisions | The model may record them\nComputed facts | Only tools write them\nTask state | Resets when the task restarts\nSession facts | Written once, kept all session\nGates read memory | Writers decide what unlocks\n",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/16-design-card.md",
+        "order": 16
+      },
+      {
+        "episode": "rasa/concepts-01-agent-memory",
+        "kind": "takeaway",
+        "title": "Next: How do AI agents manage context?",
+        "label": "AGENT CONCEPTS",
+        "duration": 35,
+        "notes": "So that's agent memory: named values, each with a writer and a lifetime. One question is left. Each turn, the agent builds a prompt from all this. What goes in? That's the next video: how do AI agents manage context?",
+        "teaching": {
+          "role": "lesson",
+          "beat": "transfer",
+          "objectives": [
+            "define"
+          ],
+          "evidence": [
+            "lens"
+          ],
+          "takeaway": "Memory decides what the agent knows; context decides what the model sees.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The next video's question as the end-screen hook.",
+            "focus": "Next: How do AI agents manage context?",
+            "change": "The question holds on a calm card while end-screen elements appear."
+          },
+          "textReason": "The last card stays calm and uncluttered for at least 20 seconds so YouTube end-screen elements have room."
+        },
+        "id": "17-next",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-01-agent-memory/17-next.md",
+        "order": 17
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/content/episodes/rasa/concepts-01-agent-memory.yaml",
+        "hash": "2f36c49636881ac40096ff0109fdd16464c3d58f01d2a4ebdbdb5cfefcd80a44"
+      },
+      {
+        "path": "src/content/shows/rasa.yaml",
+        "hash": "363d85298fe2773a26379f5531a3a575a8cbcc3ece3f5348fff85d473b6649c5"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/01-hook.md",
+        "hash": "a42f035602f1e7d970a9fb1aa2f3856be789d4ab816e718ebc358ad0f7848068"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/02-what-is-memory.md",
+        "hash": "407569858dd9343b0136e97aa49f93d580b4b29a383299a6789455fcb87ce907"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/03-outside-the-model.md",
+        "hash": "f695d69306fea3d635441abee58d67611fa75b05f7843d3abe6b4c40047ca112"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/04-three-writes.md",
+        "hash": "5a3ad24d7f1b1881bdfee84369267d44d7fd72593d32a9672a16f60faf3b0c8c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/05-who-writes.md",
+        "hash": "0840e781f8195540ed2c3e97b32830ad128b492130f8291809052c207d7ed6cf"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/06-three-writers.md",
+        "hash": "840ff78fa09c83c3057d0215345e005f7fc0879b01d74dd12835a0fa7cd106cd"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/07-model-writes-a-fact.md",
+        "hash": "84bea10543a289d596e65095f92af742a565e99d533dc70e3ccaeb5a8465bc5a"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/08-writer-rule.md",
+        "hash": "f13246ec664854c5ad9f0aebbe5e627461e5e5c4ae5f2b932f94384ee10102b0"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/09-how-long.md",
+        "hash": "9353e0d2a6fc01b2e9552fbe3a15c60e78d831e599642b33b3cb4bcf4f8c7b10"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/10-lifetime.md",
+        "hash": "ae130b415c0217e7a62b417c049c5c136eb62dbf3c068f40b4b20820bbfe1835"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/11-mantle.md",
+        "hash": "dab72484587c41038d67e44c3c43b223a40e1ff5ab0c8877a073bf9ee45d4e09"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/12-skill-memory.md",
+        "hash": "5993d8d46c552223e69593749da82324b03597c5b682d570cd48326a33590e45"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/13-project-memory.md",
+        "hash": "00249c7b12851afd65e334223a322d032ec8b1e9cbc04f1e14f35b422c6f1b5e"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/14-tool-writes.md",
+        "hash": "35c4e75d3181b7d422b1ab7021f360fc4137002552246f2d9d19e140ae409f73"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/15-5-real-run.md",
+        "hash": "b68f8d2193a20fb880a9d0ac0db0b37b4a16c13dc14c05064b868ca06f5e1e9a"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/15-7-inspector.md",
+        "hash": "5e51f3c8d9e0cd280d566b6670aa3f5622a3a277782559bc9786811fafa1016c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/15-gates.md",
+        "hash": "1f8a4014ac39d65986f7ceb62bb840f3ef3dd6ee11d5bc00bc294c74717009ce"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/16-design-card.md",
+        "hash": "df3aa91022aabe8d7db842a02c0069783bf3e5dafc0440e6c3b4e328cf4bf770"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-01-agent-memory/17-next.md",
+        "hash": "907f8a1af556dac19997bb66d1ab7b7c5b7971381fcf28c065a3cceebe8e49e8"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-01-agent-memory/terminal-memory.cast",
+        "hash": "8ee5e88ad501ec9267a45cf7624b232b0682ac973e2f058b75fd4ec26a767e29"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-01-agent-memory/inspector-memory-2.png",
+        "hash": "403ef5da989390a752ebbdd2c505235addd0a6169f8c8ec7437cf4945dc2a4c2"
+      }
+    ],
+    "sourceProblems": []
+  },
+  "reviews": [],
+  "assessments": []
+}

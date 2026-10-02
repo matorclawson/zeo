@@ -1,0 +1,1806 @@
+{
+  "version": "episode-review-v1",
+  "id": "rasa/concepts-03-agent-skills",
+  "show": "rasa",
+  "language": "en",
+  "corpusHash": "74220971e3364ebf7c61e0062549ab6bd966fbe358d845c5b7f3eb65436922d5",
+  "rubricHash": "c00623da7ea8e97581012c40c2843c765ea534002b156eea64dde49c3b085d7f",
+  "contract": "structured",
+  "heuristic": {
+    "voice": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 18
+    },
+    "visual": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 18
+    },
+    "pacing": {
+      "score": 100,
+      "affectedCues": 0,
+      "checkedCues": 18
+    }
+  },
+  "heuristicMeaning": "Percentage of lesson cues without a detected concern in this dimension; not a quality or audience score.",
+  "coverage": {
+    "lessonCues": 18,
+    "scriptedCues": 18,
+    "voiceLexicon": "en",
+    "render": "not inspected",
+    "rehearsal": "not observed"
+  },
+  "findings": [],
+  "market": {
+    "version": "american-audience-v1",
+    "conventions": "pass",
+    "checkedBlocks": 864,
+    "findings": [],
+    "acceptedExceptions": [],
+    "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review.",
+    "corpusHash": "a482605cb4cf8e693879f9e091803150f5c8ec3062772c38ae4824fd2407d578",
+    "policyHash": "42c285e4f1215cb5796da85a1974be13f3915a3d36cbb56cae78bd0de4249187",
+    "episodes": [
+      {
+        "id": "rasa/concepts-03-agent-skills",
+        "version": "american-audience-v1",
+        "conventions": "pass",
+        "checkedBlocks": 864,
+        "findings": [],
+        "acceptedExceptions": [],
+        "limitation": "Deterministic convention checks only. Persona relevance, natural delivery, arithmetic, and U.S. cultural context need editorial review."
+      }
+    ]
+  },
+  "revisionQueue": [],
+  "inputMode": "episode",
+  "input": {
+    "id": "rasa/concepts-03-agent-skills",
+    "show": "rasa",
+    "language": "en",
+    "editorial": {
+      "version": 1,
+      "audience": {
+        "show": "rasa",
+        "primary": "ai-product-engineer",
+        "secondary": [],
+        "viewerJob": "Split an agent's behavior into skills and decide what belongs inside each one, so every job carries its own instructions, tools, memory, knowledge and fixed wording.",
+        "level": "practitioner",
+        "prerequisites": [
+          "Has built or maintained a voice or chat agent that calls tools.",
+          "Knows what a system prompt and a tool call are.",
+          "Can read YAML and Markdown."
+        ]
+      },
+      "promise": "Name the parts of an agent skill, predict which tools, memory and references a skill can reach, and decide when one skill should call another, using a real Mantle skill.md as the worked example.",
+      "misconception": "A skill is just a block of prompt text, so splitting an agent into skills only reorganizes words and changes nothing the framework does.",
+      "scopeExclusions": [
+        "Documentation snapshot read September 26, 2026; no claim about other Mantle releases.",
+        "Code cards are copied from the Mantle docs. The REAL RUN cards are a recorded terminal session (rasa shell) and Rasa Inspector screenshots of a Mantle agent (rasa-pro 3.21.0.dev1, Rasa's own finance starter template with fictional demo accounts), recorded September 29, 2026 and replayed, not live; an LLM's wording varies from run to run.",
+        "Other products and frameworks that also use the word \"skill\" are not described or compared.",
+        "Tool constraints, preconditions and ordered blocks are named, not taught; reliability is the next video.",
+        "Memory design and per-turn context building are covered in their own videos.",
+        "Skill names other than card_replace and authentication, and the customer message, are invented examples."
+      ],
+      "objectives": [
+        {
+          "id": "anatomy",
+          "behavior": "Map each part of a skill (description, instructions, tools, memory, references, responses) to the job it does and the file where it lives in a Mantle skill folder.",
+          "check": "Given a lock_card tool, a replacement FAQ, a recording notice and the replacement reason, place each in the card_replace folder and say why."
+        },
+        {
+          "id": "reach",
+          "behavior": "Predict which tools, memory and reference documents a given skill can reach.",
+          "check": "A shared tool is missing from import_tools, and an FAQ sits in a different skill's references folder. Say whether the skill can call the tool and whether a knowledge search can return the FAQ."
+        },
+        {
+          "id": "compose",
+          "behavior": "Choose between an @skill call, a precondition and leaving the choice to routing, and apply the empty-parent test.",
+          "check": "Given a parent skill whose body is only @skill references, say whether it should exist and what does its job instead."
+        }
+      ],
+      "evidence": [
+        {
+          "id": "inspector",
+          "kind": "measured",
+          "source": "Rasa's Inspector (`rasa inspect`, rasa-pro 3.21.0.dev1) running Rasa's finance starter template, driven in a real browser and screenshotted by the studio's capture tool (scripts/capture/browser.mjs; its steps are captures/mantle/browser-skills.json, first run as a one-off script in PR #30); frames in the ZBS stream records (ZBS-SOW-43).",
+          "locator": "public/episodes/rasa/concepts-03-agent-skills/inspector-*.png",
+          "claim": "The Inspector's own panels, as captured: the active skill, its available tools, memory with each value's writer, the history of skills, and each LLM call and tool call of the turn.",
+          "limitation": "Screenshots of one recorded conversation, captured September 29, 2026; the Inspector's layout and an LLM's wording can change between runs and releases.",
+          "version": "Captured September 29, 2026"
+        },
+        {
+          "id": "run",
+          "kind": "measured",
+          "source": "A real terminal session: `rasa shell` (rasa-pro 3.21.0.dev1) on Rasa's `rasa init --engine mantle` finance template (two fictional demo accounts), OpenAI gpt-5.2 as the template configures, run in zsh in a 100 x 28 pseudo-terminal and recorded byte for byte (the recorder's first version, PR #30); the raw stream is captures/mantle/terminal-skills.raw.json, and src/lib/terminal-screen.ts turns it into this cast (a test checks that it still does).",
+          "locator": "public/episodes/rasa/concepts-03-agent-skills/terminal-skills.cast",
+          "claim": "What the terminal printed for the scripted customer messages: the agent's real replies, prompts and startup notices, replayed with the recorded timing (pauses capped at 1.2 s).",
+          "limitation": "One recorded run of an LLM agent; its wording varies from run to run. The keystrokes were typed by a script at an even pace; the output is real. Shown replayed, not live.",
+          "version": "Recorded September 29, 2026"
+        },
+        {
+          "id": "skills",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/skills",
+          "locator": "Start with skill.md; Add tools/; Add references/; Progressive control; the card_replace/skill.md panel",
+          "claim": "A skill is a folder whose skill.md holds frontmatter (name, description) and plain-language instructions the LLM interprets; tools in tools/ are available while the skill is active; references are indexed at training time and retrieved on demand; runtime-enforced controls are added only where needed.",
+          "limitation": "Product documentation, not an observed runtime trace; the page's code is shown in a display panel.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "skillmd",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/reference/skill-md",
+          "locator": "The skill id is the folder name; Frontmatter properties; import_tools; utter; Memory in prose (@memory); Jumps to blocks and skills; Companion files; references/ is project-wide",
+          "claim": "The folder name is the skill id; the orchestrator routes only on the description; shared and MCP tools attach only through import_tools; a skill reads its own public and private memory and other skills' public memory; responses.yml holds verbatim wording fired by name; a skill's references join one project-wide index.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "subskills",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/build-guide/sub-skills",
+          "locator": "The @skill.<name> reference; Composition rules; Depending on another skill's outcome; Which one to use",
+          "claim": "@skill.<id> parks the parent, runs the sub-skill and resumes the parent with the sub-skill's public memory; skills should be small and focused; a parent needs business logic of its own; a precondition gates when a skill may start.",
+          "limitation": "Card Replace and Authentication are the documentation's example skills, not a production deployment.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "routing",
+          "kind": "primary-source",
+          "source": "https://mantle.rasa.com/mantle/skills",
+          "locator": "Choosing a skill; The skill stack; What the Inspector records; Structured invocation vs. interruption",
+          "claim": "The model reads each eligible skill's description to pick one; active skills sit on a stack; a delegated parent resumes automatically, while a topic change is a digression the customer decides whether to resume; the Inspector records skill lifecycle events.",
+          "limitation": "Product documentation, not an observed runtime trace.",
+          "version": "Documentation read September 26, 2026"
+        },
+        {
+          "id": "example",
+          "kind": "worked-example",
+          "source": "Constructed for this episode",
+          "locator": "Cards 04 and 17",
+          "claim": "The customer message and the skill names travel_notice and dispute_charge illustrate routing and the empty-parent test.",
+          "limitation": "Invented names and messages; they show a documented mechanism and establish no product behavior."
+        }
+      ],
+      "beats": [
+        {
+          "id": "hook",
+          "function": "hook",
+          "question": "What are agent skills?",
+          "payoff": "One job, packaged with a description, instructions, tools, memory, references and fixed wording."
+        },
+        {
+          "id": "anatomy",
+          "function": "mechanism",
+          "question": "What goes inside an agent skill, and what is each part for?",
+          "payoff": "Each part answers one question about the job, and the description decides when the skill runs."
+        },
+        {
+          "id": "reach",
+          "function": "failure",
+          "question": "Why can't my skill call that shared tool, or keep a result for the whole conversation?",
+          "payoff": "Shared tools must be listed in import_tools, and public skill memory resets when that skill runs again."
+        },
+        {
+          "id": "compose",
+          "function": "mechanism",
+          "question": "How do agent skills work together?",
+          "payoff": "One skill calls another with @skill.<id>; the parent parks, the sub-skill runs, the parent resumes."
+        },
+        {
+          "id": "real",
+          "function": "demonstration",
+          "question": "What does a real agent skill look like?",
+          "payoff": "Mantle's card_replace skill.md and its one-line call to @skill.authentication, verbatim from the docs."
+        },
+        {
+          "id": "practice",
+          "function": "practice",
+          "question": "Should a skill whose body is only @skill references exist?",
+          "payoff": "No. Choosing among skills is routing's job; a parent needs logic of its own."
+        },
+        {
+          "id": "payoff",
+          "function": "payoff",
+          "question": "What should you remember about agent skills?",
+          "payoff": "A six-part anatomy card and the next question, how to make an agent reliable."
+        }
+      ],
+      "takeaway": {
+        "artifact": "A skill anatomy card: description, instructions, tools, memory, references and responses, each with the question it answers, plus the rule for calling one skill from another.",
+        "success": "An engineer can take one job in their own agent, write its description and instructions, list the tools, memory, references and responses it needs, and say whether it should be its own skill or a sub-skill."
+      }
+    },
+    "cues": [
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "question",
+        "title": "What are agent skills? Each one packages a single job for an AI agent.",
+        "label": "AGENT CONCEPTS",
+        "duration": 30,
+        "notes": "What are agent skills? An agent skill is one job, packaged: a description that says when to use it, instructions for how to do it, and the tools, memory, knowledge and fixed wording that job needs. You'll see the word \"skill\" in more than one AI framework. So first the general idea, and then we'll open one real framework and read an actual skill file, line by line.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "anatomy"
+          ],
+          "evidence": [
+            "skills"
+          ],
+          "takeaway": "An agent skill is one job, packaged with everything that job needs.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The search question and its one-sentence answer.",
+            "focus": "What are agent skills?",
+            "change": "Ask the question on camera, then answer it in one sentence."
+          },
+          "textReason": "The opening answers the search question directly on camera before the first diagram; the title carries the answer for viewers watching with the sound off."
+        },
+        "id": "01-hook",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/01-hook.md",
+        "order": 1
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "diagram",
+        "title": "A skill is one job, packaged",
+        "label": "DEFINITION",
+        "duration": 60,
+        "notes": "Here's the picture to keep in your head. In the middle is one job, like replacing a lost credit card. Around it are the parts that job needs. On top, a description: a short summary that says when this skill should run. Then the instructions, in plain language. Then the tools it can call, the memory it keeps, the reference knowledge it can look up, and any replies that must be word for word. Split an agent into skills like this and each job carries its own equipment.",
+        "mode": "wide",
+        "action": "The general pattern, before looking at any one framework.",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "job",
+              "label": "skill: one job",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "desc",
+              "label": "description: when to use it",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "instr",
+              "label": "instructions: how to do it",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "tools",
+              "label": "tools: what it can call",
+              "x": 1650,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "mem",
+              "label": "memory: what it keeps",
+              "x": 250,
+              "y": 1150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "refs",
+              "label": "references: what it looks up",
+              "x": 950,
+              "y": 1150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "resp",
+              "label": "responses: exact wording",
+              "x": 1650,
+              "y": 1150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "job",
+              "to": "desc"
+            },
+            {
+              "from": "job",
+              "to": "instr"
+            },
+            {
+              "from": "job",
+              "to": "tools"
+            },
+            {
+              "from": "job",
+              "to": "mem"
+            },
+            {
+              "from": "job",
+              "to": "refs"
+            },
+            {
+              "from": "job",
+              "to": "resp"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "job",
+                "desc"
+              ],
+              "edges": [
+                0
+              ],
+              "caption": "One job, with a description that says when to use it.",
+              "say": "The description is the label on the package. It's how the agent decides this is the skill for the moment."
+            },
+            {
+              "focus": [
+                "job",
+                "instr",
+                "tools"
+              ],
+              "edges": [
+                1,
+                2
+              ],
+              "caption": "Plain-language instructions, plus the tools the job needs.",
+              "say": "The instructions say how to do the job. The tools are the actions it can take while it runs."
+            },
+            {
+              "focus": [
+                "job",
+                "mem",
+                "refs",
+                "resp"
+              ],
+              "edges": [
+                3,
+                4,
+                5
+              ],
+              "caption": "Its own memory, knowledge to look up, and fixed wording.",
+              "say": "Memory holds what the job learns along the way. References hold what it can look up. Responses hold the sentences that must never be paraphrased."
+            }
+          ],
+          "packet": false
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "hook",
+          "objectives": [
+            "anatomy"
+          ],
+          "evidence": [
+            "skills",
+            "skillmd"
+          ],
+          "takeaway": "A skill packages one job with a description and five parts.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "One job at the center, with its description and five parts around it.",
+            "focus": "The job and its description.",
+            "change": "Reveal the description, then instructions and tools, then memory, references and responses."
+          }
+        },
+        "id": "02-definition",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/02-definition.md",
+        "order": 2
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "section",
+        "label": "CHAPTER 1",
+        "title": "What goes inside an agent skill?",
+        "action": "The description first, then the five parts, one at a time.",
+        "duration": 10,
+        "notes": "Let's open the package and take the parts one at a time, starting with the label on the outside.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question viewers search."
+        },
+        "id": "03-inside",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/03-inside.md",
+        "order": 3
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "diagram",
+        "title": "The description is how a skill gets picked",
+        "label": "THE DESCRIPTION",
+        "duration": 50,
+        "notes": "Start with the label, because it decides whether the skill ever runs. A customer says their card was stolen. The agent has several skills, and something has to choose one. In Mantle, the model reads each eligible skill's description and picks the match. The Mantle reference is blunt about it: the description is the only thing the orchestrator matches against. So write it as a routing summary, in the words a customer would actually use.",
+        "mode": "wide",
+        "action": "Invented message and skill names, except card_replace · rule from mantle.rasa.com/reference/skill-md",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "msg",
+              "label": "\"My card was stolen.\"",
+              "x": 250,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "orch",
+              "label": "orchestrator reads descriptions",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "card",
+              "label": "card_replace: replace a credit card",
+              "x": 1650,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "travel",
+              "label": "travel_notice (invented)",
+              "x": 1650,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "dispute",
+              "label": "dispute_charge (invented)",
+              "x": 1650,
+              "y": 1150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "msg",
+              "to": "orch",
+              "label": "message"
+            },
+            {
+              "from": "orch",
+              "to": "card",
+              "label": "best match"
+            },
+            {
+              "from": "orch",
+              "to": "travel",
+              "dashed": true
+            },
+            {
+              "from": "orch",
+              "to": "dispute",
+              "dashed": true
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "msg",
+                "orch",
+                "card",
+                "travel",
+                "dispute"
+              ],
+              "edges": [
+                0,
+                2,
+                3
+              ],
+              "caption": "The message is compared with each skill's description.",
+              "say": "Three skills, three descriptions. Not the instruction bodies, not the tool code. Just the descriptions."
+            },
+            {
+              "focus": [
+                "orch",
+                "card"
+              ],
+              "edges": [
+                1
+              ],
+              "states": {
+                "travel": "off",
+                "dispute": "off"
+              },
+              "caption": "The best match becomes the active skill.",
+              "say": "Card replace wins, and its instructions and tools come into play. Hidden or disabled skills never enter the comparison at all."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "anatomy",
+          "objectives": [
+            "anatomy"
+          ],
+          "evidence": [
+            "skillmd",
+            "routing",
+            "example"
+          ],
+          "takeaway": "Routing reads the description, so the description must say what the skill is for.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "A customer message routed to one skill by comparing descriptions.",
+            "focus": "The orchestrator comparing descriptions.",
+            "change": "Show the comparison, then the match lighting up while the other skills go dark."
+          }
+        },
+        "id": "04-routing",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/04-routing.md",
+        "order": 4
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "compare",
+        "title": "Instructions are guidance the model interprets",
+        "label": "INSTRUCTIONS",
+        "duration": 40,
+        "notes": "Inside the package, the heart of a skill is its instructions. You write the job the way you'd brief a new teammate: what to check, what to ask, what to do at the end. No flowchart, no state machine. The model interprets them during the conversation. That's flexible, and it's also soft. So where a mistake would be expensive, you add a guarantee the framework enforces instead of a sentence the model reads. That's the whole next video.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "INSTRUCTIONS",
+              "title": "The job in plain language",
+              "body": "Written like a brief for a teammate\nThe model interprets it in conversation\nNo flowchart, no state machine",
+              "tone": "paper"
+            },
+            {
+              "kicker": "WHERE A MISTAKE IS EXPENSIVE",
+              "title": "Add a runtime guarantee",
+              "body": "Tool constraints, preconditions, ordered blocks\nEnforced by the framework, not suggested to the model",
+              "tone": "accent",
+              "verdict": "Next video"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "anatomy",
+          "objectives": [
+            "anatomy"
+          ],
+          "evidence": [
+            "skills"
+          ],
+          "takeaway": "Instructions are soft guidance; guarantees are added separately where they matter.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Plain-language instructions the model interprets versus guarantees the framework enforces.",
+            "focus": "The instructions column.",
+            "change": "Show the instructions, then the guarantee column and its pointer to the next video."
+          }
+        },
+        "id": "05-instructions",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/05-instructions.md",
+        "order": 5
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "diagram",
+        "title": "A skill carries its own tools",
+        "label": "TOOLS",
+        "duration": 45,
+        "notes": "Next, tools. A skill's own tools live in its folder, and in Mantle they're available whenever that skill is active. No registration step. Tools that live somewhere else are different. A shared tool at the agent root, or a tool on an MCP server, attaches to a skill only if the skill lists it in import_tools. Here's the failure to remember: forget that line, and the skill can't call the tool. There's no automatic import of every tool on a server.",
+        "mode": "wide",
+        "action": "Source: mantle.rasa.com/skills and mantle.rasa.com/reference/skill-md, read September 26, 2026",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "own",
+              "label": "the skill's own tools.py or tools/",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "shared",
+              "label": "shared tools/ at the agent root",
+              "x": 250,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "mcp",
+              "label": "a tool on an MCP server",
+              "x": 250,
+              "y": 1150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "allow",
+              "label": "import_tools list",
+              "x": 950,
+              "y": 920,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "active",
+              "label": "tools the active skill can call",
+              "x": 1650,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            }
+          ],
+          "edges": [
+            {
+              "from": "own",
+              "to": "active",
+              "label": "auto-discovered"
+            },
+            {
+              "from": "shared",
+              "to": "allow",
+              "label": "listed?"
+            },
+            {
+              "from": "mcp",
+              "to": "allow",
+              "label": "listed?"
+            },
+            {
+              "from": "allow",
+              "to": "active",
+              "label": "attached"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "own",
+                "active"
+              ],
+              "edges": [
+                0
+              ],
+              "caption": "Tools in the skill's own folder are available while it is active.",
+              "say": "Write the function in the skill's folder, and the skill has it. Nothing to declare."
+            },
+            {
+              "focus": [
+                "shared",
+                "mcp",
+                "allow",
+                "active"
+              ],
+              "edges": [
+                1,
+                2,
+                3
+              ],
+              "caption": "Shared and MCP tools attach only if the skill lists them.",
+              "say": "If a shared tool is missing from import_tools, it isn't attached. The skill never gets it."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "reach",
+          "objectives": [
+            "anatomy",
+            "reach"
+          ],
+          "evidence": [
+            "skills",
+            "skillmd"
+          ],
+          "takeaway": "A skill gets its own tools automatically and other tools only by listing them.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Three tool sources and which path each takes into the active skill.",
+            "focus": "The import_tools list as the gate for shared and MCP tools.",
+            "change": "Show the automatic path first, then the allowlist path."
+          }
+        },
+        "id": "06-tools",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/06-tools.md",
+        "order": 6
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "compare",
+        "title": "A skill keeps its own memory",
+        "label": "MEMORY",
+        "duration": 40,
+        "notes": "Memory. Each skill has its own namespace, named after the skill. Private fields are its scratch space. Public fields are results other skills can read, and they're still there after the skill completes. But they're cleared when that same skill starts again. So if a fact has to last the whole conversation, like \"this customer is verified,\" it goes in project memory instead. Video one of this series goes deep on memory.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "PRIVATE",
+              "title": "This skill's working state",
+              "body": "Only this skill reads it\nNamespaced by the skill id",
+              "tone": "paper"
+            },
+            {
+              "kicker": "PUBLIC",
+              "title": "Results other skills can read",
+              "body": "Still readable after the skill completes\nCleared when the same skill starts again",
+              "tone": "paper"
+            },
+            {
+              "kicker": "PROJECT",
+              "title": "Facts for the whole conversation",
+              "body": "Declared in the root memory.yml\nSurvives a skill's next run",
+              "tone": "ok"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "reach",
+          "objectives": [
+            "anatomy",
+            "reach"
+          ],
+          "evidence": [
+            "skillmd",
+            "subskills"
+          ],
+          "takeaway": "Skill memory is per skill and resets on the next run; conversation-long facts go in project memory.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Who can read private, public and project memory, and how long each lasts.",
+            "focus": "The public column's reset rule.",
+            "change": "Reveal private, then public, then project memory as the fix for session-long facts."
+          }
+        },
+        "id": "07-memory",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/07-memory.md",
+        "order": 7
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "diagram",
+        "title": "References are looked up, not carried",
+        "label": "REFERENCES",
+        "duration": 45,
+        "notes": "References are the knowledge a job needs: FAQs, policies, shipping times. In Mantle they're indexed when you train the agent and retrieved on demand, so the agent can answer from them without carrying them in every prompt. Here's the boundary to design around: a skill's references folder doesn't stay private to that skill. It joins the same project-wide index as the agent root's references, and a knowledge search reads that whole index, whatever skill is active.",
+        "mode": "wide",
+        "action": "Source: mantle.rasa.com/skills and mantle.rasa.com/reference/skill-md, read September 26, 2026",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "skillrefs",
+              "label": "card_replace/references/faqs.md",
+              "x": 250,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "rootrefs",
+              "label": "references/ at the agent root",
+              "x": 250,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "index",
+              "label": "one project-wide index",
+              "x": 950,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "search",
+              "label": "knowledge search returns file sections",
+              "x": 1650,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            }
+          ],
+          "edges": [
+            {
+              "from": "skillrefs",
+              "to": "index",
+              "label": "indexed at training"
+            },
+            {
+              "from": "rootrefs",
+              "to": "index",
+              "label": "indexed at training"
+            },
+            {
+              "from": "index",
+              "to": "search",
+              "label": "on demand"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "skillrefs",
+                "index",
+                "search"
+              ],
+              "edges": [
+                0,
+                2
+              ],
+              "caption": "Indexed when you train, searched only when needed.",
+              "say": "The FAQ isn't in the prompt on every turn. It's fetched when a question needs it."
+            },
+            {
+              "focus": [
+                "skillrefs",
+                "rootrefs",
+                "index"
+              ],
+              "edges": [
+                0,
+                1
+              ],
+              "caption": "In Mantle, a skill's references join the agent's shared index.",
+              "say": "Search hits are sections of a file, not the whole document. So write each document to stand on its own."
+            }
+          ],
+          "packet": true
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "reach",
+          "objectives": [
+            "anatomy",
+            "reach"
+          ],
+          "evidence": [
+            "skills",
+            "skillmd"
+          ],
+          "takeaway": "References are retrieved on demand from one shared index, so each document must stand on its own.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "Skill and agent-root reference files flowing into one index that a search reads.",
+            "focus": "The single project-wide index.",
+            "change": "Show retrieval on demand, then reveal that both folders feed the same index."
+          }
+        },
+        "id": "08-references",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/08-references.md",
+        "order": 8
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "compare",
+        "title": "Some sentences must be exact",
+        "label": "RESPONSES",
+        "duration": 30,
+        "notes": "Last part: responses. Most of what the agent says, the model phrases from the instructions. But some sentences can't drift, like a notice that the call is being recorded. In Mantle, those live in a responses file under a name, and the skill fires them by name, for example when it activates.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "MODEL-WORDED",
+              "title": "Most replies",
+              "body": "The model phrases them from the instructions",
+              "tone": "paper"
+            },
+            {
+              "kicker": "VERBATIM",
+              "title": "Named responses",
+              "body": "Kept in responses.yml under a name\nFired by name, for example on activation",
+              "tone": "accent"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "anatomy",
+          "objectives": [
+            "anatomy"
+          ],
+          "evidence": [
+            "skillmd"
+          ],
+          "takeaway": "Wording that must not change is stored as a named response and fired by name.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Model-phrased replies versus verbatim named responses.",
+            "focus": "The verbatim column.",
+            "change": "Show model-worded replies, then the named responses that are never paraphrased."
+          }
+        },
+        "id": "09-responses",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/09-responses.md",
+        "order": 9
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "section",
+        "label": "CHAPTER 2",
+        "title": "How do agent skills work together?",
+        "action": "One skill calls another, waits, and picks up where it left off.",
+        "duration": 10,
+        "notes": "One job per skill means some jobs need another skill's help. Here's how one skill calls another.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question viewers search."
+        },
+        "id": "10-together",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/10-together.md",
+        "order": 10
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "simulation",
+        "label": "COMPOSITION",
+        "title": "One skill calls another, then picks up where it left off",
+        "mode": "wide",
+        "duration": 60,
+        "notes": "Keep skills small, one job each. Then some jobs need another job's result. Card replacement needs the customer verified first, and verification is its own skill. So the card skill calls it. The framework keeps active skills on a stack. The caller is parked, the called skill runs on top, and when it finishes, the caller resumes where it left off, and it can now read the called skill's public results. Mantle's docs call this a delegation, and the skill's author decides it when writing the instructions.",
+        "simulation": {
+          "type": "flow",
+          "source": "Mantle docs: Sub-skills; Skills & Routing, read September 26, 2026 · not a run",
+          "stations": [
+            {
+              "id": "orch",
+              "label": "Orchestrator",
+              "kind": "model"
+            },
+            {
+              "id": "parent",
+              "label": "card_replace",
+              "kind": "skill"
+            },
+            {
+              "id": "child",
+              "label": "authentication",
+              "kind": "skill"
+            }
+          ],
+          "steps": [
+            {
+              "title": "Card replacement is active",
+              "caption": "Routing picked card_replace. It is the only skill on the stack.",
+              "say": "The customer asked for a new card, so card replace is running.",
+              "states": {
+                "orch": "done",
+                "parent": "running",
+                "child": "waiting"
+              },
+              "transfer": {
+                "from": "orch",
+                "to": "parent",
+                "label": "routed by description"
+              },
+              "receipt": "Stack, top first: card_replace"
+            },
+            {
+              "title": "The instructions call another skill",
+              "caption": "card_replace is parked; authentication runs on top of it.",
+              "say": "Its instructions reach the line that says verify their identity first. So the parent pauses.",
+              "states": {
+                "orch": "done",
+                "parent": "waiting",
+                "child": "running"
+              },
+              "transfer": {
+                "from": "parent",
+                "to": "child",
+                "label": "@skill.authentication"
+              },
+              "receipt": "Stack, top first: authentication, card_replace"
+            },
+            {
+              "title": "The sub-skill finishes, the parent resumes",
+              "caption": "card_replace resumes and can read authentication's public fields.",
+              "say": "Authentication completes and comes off the stack. The parent picks up right where it stopped.",
+              "states": {
+                "orch": "done",
+                "parent": "running",
+                "child": "done"
+              },
+              "transfer": {
+                "from": "child",
+                "to": "parent",
+                "label": "public memory"
+              },
+              "receipt": "Stack, top first: card_replace"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "compose",
+          "objectives": [
+            "compose"
+          ],
+          "evidence": [
+            "subskills",
+            "routing"
+          ],
+          "takeaway": "A called skill runs on top of the stack, and the caller resumes with its public results.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The skill stack before, during and after a sub-skill call.",
+            "focus": "The parent's state changing from running to waiting and back.",
+            "change": "Parent runs, parent parks while the sub-skill runs, sub-skill completes and the parent resumes."
+          }
+        },
+        "id": "11-stack",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/11-stack.md",
+        "order": 11
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "section",
+        "label": "CHAPTER 3",
+        "title": "What does a real agent skill look like?",
+        "action": "Rasa's Mantle, read from its documentation on September 26, 2026.",
+        "duration": 10,
+        "notes": "Now a real framework. This is Rasa's Mantle, and everything you'll see is copied from its documentation.",
+        "teaching": {
+          "role": "utility",
+          "reason": "Chapter boundary; it becomes a YouTube chapter named after the question viewers search."
+        },
+        "id": "12-real",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/12-real.md",
+        "order": 12
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "diagram",
+        "title": "In Mantle, a skill is a folder",
+        "label": "MANTLE.RASA.COM/REFERENCE/SKILL-MD",
+        "duration": 35,
+        "notes": "In Mantle, a skill is a folder under skills. The folder's name is the skill's id: card_replace here, whatever the display name says. That id is what other skills use to call it, and what its memory is named after. The only required file is skill.md. The rest is optional, and it maps onto the parts we just walked through: tools, memory, responses and references.",
+        "mode": "wide",
+        "action": "Source: mantle.rasa.com/reference/skill-md, Companion files, read September 26, 2026",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "folder",
+              "label": "skills/card_replace/",
+              "x": 250,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "skillmd",
+              "label": "skill.md: description and instructions (required)",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            },
+            {
+              "id": "tools",
+              "label": "tools.py or tools/: tools",
+              "x": 950,
+              "y": 460,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "memory",
+              "label": "memory.yml: memory",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "responses",
+              "label": "responses.yml: exact wording",
+              "x": 950,
+              "y": 920,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "refs",
+              "label": "references/: knowledge",
+              "x": 950,
+              "y": 1150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            }
+          ],
+          "edges": [
+            {
+              "from": "folder",
+              "to": "skillmd"
+            },
+            {
+              "from": "folder",
+              "to": "tools"
+            },
+            {
+              "from": "folder",
+              "to": "memory"
+            },
+            {
+              "from": "folder",
+              "to": "responses"
+            },
+            {
+              "from": "folder",
+              "to": "refs"
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "folder",
+                "skillmd"
+              ],
+              "edges": [
+                0
+              ],
+              "caption": "The folder name is the skill id. Only skill.md is required.",
+              "say": "One file is a complete skill. Frontmatter on top, instructions below."
+            },
+            {
+              "focus": [
+                "folder",
+                "tools",
+                "memory",
+                "responses",
+                "refs"
+              ],
+              "edges": [
+                1,
+                2,
+                3,
+                4
+              ],
+              "caption": "Each optional file holds one of the other parts.",
+              "say": "You add a file when the job needs that part, and not before."
+            }
+          ],
+          "packet": false
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "real",
+          "objectives": [
+            "anatomy"
+          ],
+          "evidence": [
+            "skillmd",
+            "skills"
+          ],
+          "takeaway": "In Mantle, each part of a skill has its own file in the skill's folder.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "The card_replace folder and the part each companion file holds.",
+            "focus": "skill.md as the only required file.",
+            "change": "Show the required file, then the optional companion files."
+          }
+        },
+        "id": "13-folder",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/13-folder.md",
+        "order": 13
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "code",
+        "title": "A whole skill in one file",
+        "label": "MANTLE.RASA.COM/SKILLS",
+        "duration": 55,
+        "notes": "Here's the complete card replacement skill from the Mantle skills page. One trim: in the real file, the first three lines sit between two lines of three dashes, the frontmatter fence. Our code card can't display those, so we left them out. Everything else is verbatim. Frontmatter: a name for people and a description for routing. Then the body, and it reads like a brief. Check eligibility, ask which card, ask why, offer to lock a stolen or missing card, confirm, process. That's a working skill.",
+        "mode": "wide",
+        "lang": "markdown",
+        "file": "card_replace/skill.md · --- fence lines omitted · from mantle.rasa.com/skills",
+        "steps": [
+          {
+            "lines": "1-3",
+            "title": "Frontmatter",
+            "text": "A name for people, a description for routing.",
+            "say": "The description names the reasons a customer would give: lost, stolen, damaged, not received. Those are the words routing matches."
+          },
+          {
+            "lines": "5",
+            "title": "The job in one sentence",
+            "text": "The body opens with what the skill is for.",
+            "say": "One job. If yours takes more than a sentence, check whether it's really two skills."
+          },
+          {
+            "lines": "7-16",
+            "title": "The rest reads like a brief",
+            "text": "Plain language the model interprets. No flowchart.",
+            "say": "The order is written as prose. Where that order has to be guaranteed, that's the next video."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "real",
+          "objectives": [
+            "anatomy"
+          ],
+          "evidence": [
+            "skills"
+          ],
+          "takeaway": "A complete skill can be one file, a routing description plus a plain-language brief.",
+          "visual": {
+            "form": "code",
+            "encodes": "The frontmatter and the instruction body of a real skill.md.",
+            "focus": "The description line, then the body.",
+            "change": "Highlight the frontmatter, then the one-sentence job, then the brief."
+          }
+        },
+        "id": "14-skill-md",
+        "body": "name: Card Replace\ndescription: Replace a credit card -- lost,\n  stolen, damaged, or not received\n\nHelp the customer replace a credit card.\n\nCheck whether their account is eligible for\nreplacement. If they have multiple cards, ask\nwhich one. Ask why they need a replacement --\nthe valid reasons are lost, stolen, damaged,\nor not received.\n\nFor stolen or not-received cards, offer to lock\nthe card while a new one ships. Once everything\nis gathered, ask their shipping preference,\nconfirm the order, and process the replacement.\n",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/14-skill-md.md",
+        "order": 14
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "code",
+        "title": "Composition is one line of prose",
+        "label": "MANTLE DOCS · SUB-SKILLS",
+        "duration": 45,
+        "notes": "And this is how Mantle writes the call we animated a minute ago. It's from the sub-skills page of the docs, shown in full. Line three is the whole composition: at-skill dot authentication. When the orchestrator reaches it, card replace is parked, authentication runs to completion, and card replace resumes. To check it, open the conversation in Mantle's Inspector: every skill gets lifecycle events, so authentication's activated and completed events should appear before card replace carries on.",
+        "mode": "wide",
+        "lang": "markdown",
+        "file": "skills/card_replace/skill.md · body · from mantle.rasa.com/build-guide/sub-skills",
+        "steps": [
+          {
+            "lines": "3",
+            "title": "One line delegates",
+            "text": "@skill. takes the folder name, not the display name.",
+            "say": "It's authentication, the folder, not a display name. And the target can't be a hidden skill. That fails validation."
+          },
+          {
+            "lines": "5",
+            "title": "The parent picks up here",
+            "text": "Authentication's public fields, like authenticated, are readable now.",
+            "say": "The parent has business logic of its own after the call. Keep that in mind; we're about to test it."
+          }
+        ],
+        "teaching": {
+          "role": "lesson",
+          "beat": "real",
+          "objectives": [
+            "compose"
+          ],
+          "evidence": [
+            "subskills",
+            "skillmd",
+            "routing"
+          ],
+          "takeaway": "In Mantle, one @skill.<id> line calls another skill and the parent resumes after it.",
+          "visual": {
+            "form": "code",
+            "encodes": "A real skill body that calls another skill mid-instructions.",
+            "focus": "The @skill.authentication line.",
+            "change": "Highlight the call, then the line where the parent resumes."
+          }
+        },
+        "id": "15-compose",
+        "body": "Help the customer replace a credit card.\n\nFirst, verify their identity: @skill.authentication\n\nOnce authenticated, check eligibility and help them choose a card.\n",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/15-compose.md",
+        "order": 15
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "compare",
+        "title": "Call it, require it, or let the customer steer?",
+        "label": "MANTLE DOCS · SUB-SKILLS",
+        "duration": 40,
+        "notes": "Three situations that look alike. If the parent needs another skill's result partway through, call it with at-skill. If a skill must not even start until something is true, like the customer being authenticated, give it a precondition. You bind that name in agent.yml, and the engine runs the resolving skill first. And if the customer just changes the subject, you write nothing. The engine handles it and offers to resume.",
+        "compare": {
+          "columns": [
+            {
+              "kicker": "MID-CONVERSATION",
+              "title": "@skill.<id>: call it",
+              "body": "Parent needs its result\nParent parks, then resumes",
+              "tone": "paper"
+            },
+            {
+              "kicker": "BEFORE IT STARTS",
+              "title": "precondition: require it",
+              "body": "Can't start until memory says so\nBound in agent.yml",
+              "tone": "accent"
+            },
+            {
+              "kicker": "CUSTOMER CHANGES TOPIC",
+              "title": "Write nothing",
+              "body": "The engine parks it\nand offers a resume",
+              "tone": "paper"
+            }
+          ]
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "real",
+          "objectives": [
+            "compose"
+          ],
+          "evidence": [
+            "subskills",
+            "routing"
+          ],
+          "takeaway": "Call a skill for its result, require one with a precondition, and leave topic changes to the engine.",
+          "visual": {
+            "form": "comparison",
+            "encodes": "Three ways one skill relates to another, and who controls each.",
+            "focus": "The difference between calling a skill and requiring one first.",
+            "change": "Reveal the call, then the precondition, then the customer-driven digression."
+          }
+        },
+        "id": "16-call-or-require",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/16-call-or-require.md",
+        "order": 16
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "order": 16.5,
+        "kind": "replay",
+        "cast": "/episodes/rasa/concepts-03-agent-skills/terminal-skills.cast",
+        "speed": 1,
+        "mode": "wide",
+        "label": "REAL MANTLE RUN",
+        "title": "A real run: a greeting, then a request",
+        "action": "Real terminal session, recorded September 29, 2026: rasa shell on Rasa's Mantle starter agent, replayed, not live.",
+        "duration": 50,
+        "notes": "A real run, replayed. In rasa shell, I say hello there, and the agent just greets me back. Then I ask about my recent card transactions, and now it gets to work: which account, savings, and there they are. Something picked a skill between those two messages. The Inspector shows which one.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "real",
+          "objectives": [
+            "reach"
+          ],
+          "evidence": [
+            "run"
+          ],
+          "takeaway": "A real run: the description picks the skill",
+          "visual": {
+            "form": "replay",
+            "encodes": "A real terminal session: rasa shell, the customer's messages and the agent's replies.",
+            "focus": "The agent's replies as they appeared in the terminal.",
+            "change": "Replay the real terminal session as it happened."
+          }
+        },
+        "id": "16-5-real-run",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/16-5-real-run.md"
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "order": 16.7,
+        "kind": "image",
+        "src": "/episodes/rasa/concepts-03-agent-skills/inspector-skills-3.png",
+        "mode": "full",
+        "window": {
+          "kind": "browser",
+          "url": "localhost:5099/webhooks/inspector/inspect.html"
+        },
+        "label": "RASA INSPECTOR · REAL RUN",
+        "title": "The Inspector: which skill is running",
+        "action": "Rasa's Inspector, captured from a real run: the history of skills and the active skill's own description and instructions.",
+        "duration": 50,
+        "zoom": [
+          null,
+          {
+            "cx": 0.66,
+            "cy": 0.2,
+            "depth": 3,
+            "caption": "History: Session start completed, View transactions active"
+          },
+          {
+            "cx": 0.5,
+            "cy": 0.25,
+            "depth": 3,
+            "caption": "The active skill: the description that picked it, and its instructions"
+          }
+        ],
+        "notes": "In Rasa's Inspector, the History panel shows the skill stack: Session start completed, and View transactions is active. The greeting started nothing; the transactions request activated this skill, and the middle panel shows exactly what came with it: the description that got it picked, its instructions, and its tools.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "real",
+          "objectives": [
+            "reach"
+          ],
+          "evidence": [
+            "inspector"
+          ],
+          "takeaway": "The Inspector: which skill is running",
+          "visual": {
+            "form": "image",
+            "encodes": "The Inspector history and active-skill panels during a real run.",
+            "focus": "History: Session start completed, View transactions active",
+            "change": "Show the whole Inspector, then zoom to the panel that matters."
+          }
+        },
+        "id": "16-7-inspector",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/16-7-inspector.md"
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "diagram",
+        "title": "Your turn: delete every @skill line. Is anything left?",
+        "label": "TRY IT",
+        "duration": 35,
+        "notes": "Here's a test from the Mantle composition rules. Picture an invented skill called banking whose whole body is three calls: card replace, dispute charge, travel notice. Should it exist? Pause the video and decide.",
+        "mode": "wide",
+        "action": "Invented skill names, except card_replace · rule from mantle.rasa.com/build-guide/sub-skills",
+        "diagram": {
+          "nodes": [
+            {
+              "id": "parent",
+              "label": "banking (invented): only @skill lines",
+              "x": 250,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "deep"
+            },
+            {
+              "id": "card",
+              "label": "card_replace",
+              "x": 950,
+              "y": 230,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "dispute",
+              "label": "dispute_charge (invented)",
+              "x": 950,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "travel",
+              "label": "travel_notice (invented)",
+              "x": 950,
+              "y": 1150,
+              "w": 360,
+              "h": 140,
+              "tone": "paper"
+            },
+            {
+              "id": "orch",
+              "label": "routing",
+              "x": 1650,
+              "y": 690,
+              "w": 360,
+              "h": 140,
+              "tone": "accent"
+            }
+          ],
+          "edges": [
+            {
+              "from": "parent",
+              "to": "card",
+              "label": "@skill"
+            },
+            {
+              "from": "parent",
+              "to": "dispute",
+              "label": "@skill"
+            },
+            {
+              "from": "parent",
+              "to": "travel",
+              "label": "@skill"
+            },
+            {
+              "from": "orch",
+              "to": "card",
+              "dashed": true
+            },
+            {
+              "from": "orch",
+              "to": "dispute",
+              "dashed": true
+            },
+            {
+              "from": "orch",
+              "to": "travel",
+              "dashed": true
+            }
+          ],
+          "steps": [
+            {
+              "focus": [
+                "parent",
+                "card",
+                "dispute",
+                "travel"
+              ],
+              "edges": [
+                0,
+                1,
+                2
+              ],
+              "caption": "Strip out the three @skill lines. What is left?",
+              "say": "Take your time. Delete the calls and look at what remains of the parent."
+            },
+            {
+              "focus": [
+                "orch",
+                "card",
+                "dispute",
+                "travel"
+              ],
+              "edges": [
+                3,
+                4,
+                5
+              ],
+              "states": {
+                "parent": "empty"
+              },
+              "caption": "Nothing. Choosing among skills is routing's job, so delete the parent.",
+              "say": "Nothing is left, so it isn't a skill. Routing already reads those three descriptions. A parent earns its place with logic of its own, like the \"once authenticated\" line we just read."
+            }
+          ],
+          "packet": false
+        },
+        "teaching": {
+          "role": "lesson",
+          "beat": "practice",
+          "objectives": [
+            "compose"
+          ],
+          "evidence": [
+            "subskills",
+            "example"
+          ],
+          "takeaway": "If a parent is empty without its @skill references, delete it and let routing choose.",
+          "visual": {
+            "form": "diagram",
+            "encodes": "A parent made only of @skill calls, then the same skills reached directly by routing.",
+            "focus": "The parent node that is empty once the calls are removed.",
+            "change": "Pose the test with the calls drawn, then show the parent empty and routing reaching the skills."
+          },
+          "interaction": {
+            "prompt": "A banking skill's body is only @skill.card_replace, @skill.dispute_charge and @skill.travel_notice. Keep it?",
+            "expectedAnswer": "No. Without the @skill references it is empty, and choosing among skills is routing's job.",
+            "explanation": "The sub-skills docs say a parent must have meaningful business logic of its own; if stripping the @skill references leaves it empty, that is the orchestrator's job."
+          }
+        },
+        "id": "17-empty-parent",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/17-empty-parent.md",
+        "order": 17
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "cheat",
+        "title": "An agent skill, on one card",
+        "label": "RECAP",
+        "duration": 30,
+        "action": "Mantle details from mantle.rasa.com, read September 26, 2026",
+        "notes": "So, what are agent skills? One job, packaged. A description so routing can find it. Instructions for how to do it. Its own tools, and shared ones only when listed. Memory that belongs to it. Knowledge it looks up. Exact wording where wording matters. And when a job needs another job, one skill calls the other and resumes.",
+        "teaching": {
+          "role": "lesson",
+          "beat": "payoff",
+          "objectives": [
+            "anatomy",
+            "reach",
+            "compose"
+          ],
+          "evidence": [
+            "skills",
+            "skillmd",
+            "subskills"
+          ],
+          "takeaway": "A skill is a description, five parts, and a way to call other skills.",
+          "visual": {
+            "form": "text",
+            "encodes": "The six parts of a skill and the composition rule, each with the question it answers.",
+            "focus": "The full anatomy card.",
+            "change": "Show the whole card as a reference to screenshot."
+          },
+          "textReason": "A compact take-home reference that repeats the demonstrated parts after the worked example."
+        },
+        "id": "18-recap",
+        "body": "description | what routing reads\ninstructions | the job, in plain language\ntools | own: automatic; shared: if listed\nmemory | per skill; long-lived facts in project\nreferences | one shared index, on demand\nresponses | exact wording, fired by name\n@skill.<id> | call a skill, then resume\n",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/18-recap.md",
+        "order": 18
+      },
+      {
+        "episode": "rasa/concepts-03-agent-skills",
+        "kind": "question",
+        "title": "Next: How do you make an agent reliable?",
+        "label": "NEXT IN AGENT CONCEPTS",
+        "duration": 25,
+        "notes": "Instructions are guidance the model interprets, not guarantees. So how do you make an agent reliable? That's the next video. [Direction, not spoken: hold on camera, silent, for 20 seconds while the end screen shows.]",
+        "teaching": {
+          "role": "lesson",
+          "beat": "payoff",
+          "objectives": [
+            "compose"
+          ],
+          "evidence": [
+            "skills"
+          ],
+          "takeaway": "Skills start as soft instructions; the next question is where to add guarantees.",
+          "visual": {
+            "form": "presenter",
+            "encodes": "The next video's question as the end-screen hook.",
+            "focus": "How do you make an agent reliable?",
+            "change": "Ask the next question, then hold a calm frame for the end-screen elements."
+          },
+          "textReason": "The last card stays uncluttered for 20 seconds so YouTube's end-screen elements can sit over it."
+        },
+        "id": "19-next",
+        "body": "",
+        "sourcePath": "src/content/slides/rasa/concepts-03-agent-skills/19-next.md",
+        "order": 19
+      }
+    ],
+    "sources": [
+      {
+        "path": "src/content/episodes/rasa/concepts-03-agent-skills.yaml",
+        "hash": "fbc2cb14934c612a3331b9774cfc515c21c02d5733fe7fbb5b5980597c4bf59c"
+      },
+      {
+        "path": "src/content/shows/rasa.yaml",
+        "hash": "363d85298fe2773a26379f5531a3a575a8cbcc3ece3f5348fff85d473b6649c5"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/01-hook.md",
+        "hash": "a8c681094d6e94718af5541d75c6ffe618bdc3baba30a194ac7019c171244d6c"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/02-definition.md",
+        "hash": "71a5cf4d7abcc39fe34d8fd1224b72ba777a996d472d79f87557f91fdcf45851"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/03-inside.md",
+        "hash": "fccd270812ec2e869ffb7e1a49804a3ded798c10dba186b3aa02d352a65b6739"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/04-routing.md",
+        "hash": "51825d80a466708dd8a7f15871cecdc602ca21fe7dd77fa5e4ef4e6f4876099d"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/05-instructions.md",
+        "hash": "2d752969170ef347abb33b7e6cf691e95df2cd80055273b761bd9ff266d4a506"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/06-tools.md",
+        "hash": "6df0d246ab3d12bf19c00ed6fb8caa6cf4e1384f2167446af832a1ca55b522d4"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/07-memory.md",
+        "hash": "a576dbafaefb946ee45e49f3fe707500b39402176bdca1305eed4dcd90c3af3d"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/08-references.md",
+        "hash": "1a4588d5d138787c24b1f92033350ee39204ec6c4a9a3336e4b709618eeb468d"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/09-responses.md",
+        "hash": "5c697f8dfcc52f08acbd7b995d522ff5ea6f21085bc010d49633b490a9c484d2"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/10-together.md",
+        "hash": "343bb2f5e59b8db615f57b5bd00e56cfd8eb3a530c90e3c8a050d4395412ab50"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/11-stack.md",
+        "hash": "ed6bd66ccdeee50b338d51ac5776127f37895274b39f94bb419243297d9cd1c2"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/12-real.md",
+        "hash": "0444fcfd07116f0305f7c7522cb30ee75a37a1673ca7cb5d37de82f5bfce4010"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/13-folder.md",
+        "hash": "70a16e22c15b8d7eb80199424ddd1ac513c90d802026a91e69ac6b95a20f49ed"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/14-skill-md.md",
+        "hash": "9663bb39b7f63f76f72a18dc771626a98aa1e4dbd805acc65b73ce7a33057b89"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/15-compose.md",
+        "hash": "ac5cca04b3bea7417a49f39dc86106c825810dab5736f276251be98850354bd8"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/16-5-real-run.md",
+        "hash": "01cc0aedd7f2e8cc6c57a2ccf6e2aae440813254708ac2406503f073ee2902e7"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/16-7-inspector.md",
+        "hash": "ab79a33bffd954839768970b1cdfdf8833d4919545316bb108329012e0789cd6"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/16-call-or-require.md",
+        "hash": "1f0b012dbee2607817b0b3583b54c86aec6274629c8b411263fe3e90682850dd"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/17-empty-parent.md",
+        "hash": "07f4026fbd8b4641b8bb118d0fb9ef6b66a9922d9281a88a7049c79e2e5aef57"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/18-recap.md",
+        "hash": "eb1056254db657459b25a31da69b74d6d37e8a6e59a1305d737c6888c62bb790"
+      },
+      {
+        "path": "src/content/slides/rasa/concepts-03-agent-skills/19-next.md",
+        "hash": "ce69bee161da9952677bad22d538db9025c4630ca98a99d533ce067fbbccf5ef"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-03-agent-skills/terminal-skills.cast",
+        "hash": "49cc952c431c21ee7d192cf5fd4217c511e6b70503a784b7b7dd792a03f4e790"
+      },
+      {
+        "path": "public/episodes/rasa/concepts-03-agent-skills/inspector-skills-3.png",
+        "hash": "d09a96d25928a843dc184b4282b38f4e251810b48cdcd3e54a40cfc2e43b3052"
+      }
+    ],
+    "sourceProblems": []
+  },
+  "reviews": [],
+  "assessments": []
+}

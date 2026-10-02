@@ -1,0 +1,99 @@
+{
+  "01-hook.md": {
+    "notes": "Your agent says this customer is verified. Who wrote that? The easy guess is the model, because it heard the whole call. But if the model can write verified, your agent trusts something nobody checked. By the end, you'll know who should write each value, and how long it lasts. I'm Rod Rivera, and this is Agent Concepts, from Rasa and Prof Rod. One agent idea at a time."
+  },
+  "02-what-is-memory.md": {
+    "notes": "First question. If the model doesn't remember, what does?"
+  },
+  "03-outside-the-model.md": {
+    "notes": "Keep this picture in mind for the whole video. The model is on the right.",
+    "diagram.steps.0.say": "A model call only sees what you send it. Nothing carries over from the last call. So your agent has to keep what matters.",
+    "diagram.steps.1.say": "The agent keeps two things. The transcript is the record of what was said. Memory is a short list of named values, like why a card is replaced, or whether the customer is verified. When I say memory today, I mean that list.",
+    "diagram.steps.2.say": "Each turn, the agent builds a prompt from those two and calls the model. How it picks what goes in is the next video. Today's question runs the other way. Who writes those values in the first place?"
+  },
+  "04-three-writes.md": {
+    "notes": "This call is made up. It's not a real customer or a Mantle run. Someone wants to replace a stolen debit card. Watch the label next to each message. Three values get written here, and each one comes from a different place.",
+    "steps.0.say": "\"Stolen\" is the customer's own decision. The model heard it, so it's a fair writer for that one.",
+    "steps.1.say": "Eligibility is different. The customer doesn't get to say it. The bank's systems work it out, so a tool writes it.",
+    "steps.2.say": "The reply uses both values. Nobody had to dig through the transcript to find them.",
+    "steps.3.say": "The shipping choice comes from a button. The tap writes the value directly, and no model has to interpret anything."
+  },
+  "05-who-writes.md": {
+    "notes": "Second question. Who gets to write?"
+  },
+  "06-three-writers.md": {
+    "notes": "Here's a rule of thumb. Before you ask who may write a value, ask where its truth comes from.",
+    "steps.0.say": "Some values come from your systems, like eligibility or a verified identity. The tool that asked the system writes the answer.",
+    "steps.1.say": "The replacement reason is the customer's call. The model can hear \"somebody took it\" and record \"stolen.\" Give it a fixed list, and it can only pick from that list.",
+    "steps.2.say": "When the choice is a button, the tap writes the value itself. There's nothing to interpret.",
+    "steps.3.say": "So the model is one writer out of three. The mistake is letting it write everything because it heard everything."
+  },
+  "07-model-writes-a-fact.md": {
+    "notes": "Same made-up call. This time the agent lets the model write every value, eligibility included.",
+    "steps.0.say": "Now the customer states a fact about the bank's own records. Pause for a second. What should the agent do?",
+    "steps.1.say": "If the model may write eligibility, the customer's claim becomes the agent's fact.",
+    "steps.2.say": "No eligibility check ever ran, and every later step trusts the value anyway. Nobody attacked anything here. The model was simply allowed to write a value whose truth lives in another system. If it later \"corrects\" that value, you get the same problem."
+  },
+  "08-writer-rule.md": {
+    "notes": "Here are the four values from our call, in one table. For each one, ask where its truth comes from. Whether the model may write it follows from that.",
+    "simulation.steps.0.say": "The replacement reason is the customer's decision. The model may record it, but only from the allowed list. Lost, stolen, damaged, or not received.",
+    "simulation.steps.1.say": "Shipping is the customer's choice too. The model can record what they say, or a button writes it directly.",
+    "simulation.steps.2.say": "Before this row fills in, may the model write eligibility? ... No. The bank's systems decide it. The model can read it, but it can't write it. That closes the hole from the last card.",
+    "simulation.steps.3.say": "Identity verification is a fact too, and it has to last the whole conversation. Hold on to that one. It's the next chapter."
+  },
+  "09-how-long.md": {
+    "notes": "Third question. How long should a value live?"
+  },
+  "10-lifetime.md": {
+    "notes": "There are two lifetimes. Task memory is working state for one run of one task. Session memory holds the facts the whole conversation relies on.",
+    "diagram.steps.0.say": "The customer verifies. The verify task writes verified equals true into its own task memory, and the replacement reads it. So far, so good.",
+    "diagram.steps.1.say": "Now they want a second card, so the verify task runs again. Its task memory starts clean. What does the customer hear next? Take a guess. ... \"Can you verify your identity?\" Again.",
+    "diagram.steps.2.say": "Verification is a fact about the whole session. Put it in session memory, write it once, and every later task can read it. The replacement reason stays in task memory. A second card might have a different reason."
+  },
+  "11-mantle.md": {
+    "notes": "So how does a real framework write these rules down?"
+  },
+  "11-3-rasa-site.md": {
+    "notes": "To show this, I'll use Rasa Mantle. It's a new framework from Rasa for building agents. If you've used Rasa before, this is something different."
+  },
+  "11-6-mantle-docs.md": {
+    "notes": "This is the Rasa Mantle documentation, on the Memory page. The code on the next cards is copied from these docs, so you can check every line."
+  },
+  "12-skill-memory.md": {
+    "notes": "In Mantle, memory belongs to a skill. A file called memory dot yaml declares what that skill remembers. This one is the card replacement example from the reference, exactly as published. A real run comes a little later. The first rule is to declare everything. If a tool writes a key that isn't declared, rasa train fails.",
+    "steps.0.say": "Under schema, public fields are this skill's API. Other skills can read them, but they can't write them. Private fields stay inside the skill.",
+    "steps.1.say": "Here's our writer rule in YAML. The reason is a customer decision. It's categorical, with four allowed values, and llm settable is true. The model writes it with a built-in tool called set fields. It can only pick one of those four.",
+    "steps.2.say": "The other two have no flag, and the default is false. The docs say it plainly. Mark decisions settable, and leave the values the engine derives unflagged. Then the model can't invent them, and it can't correct them. One exception. A field owned by a collect step is settable anyway."
+  },
+  "13-project-memory.md": {
+    "notes": "Now lifetimes. Skill memory is working state for the current run. It stays after the skill completes, and resets when the same skill starts again. For facts that last the whole conversation, Mantle has project memory. That's a second memory dot yaml at the agent root, also from the reference.",
+    "steps.0.say": "Project memory has no schema, and no public or private. Every skill can read it, as session dot project dot authenticated. After the first write, a value is locked for the session. And the model never writes project memory. A tool, a post-write hook, session-start seeding, or a set button does. That's our verified flag. It can't reset, and the model can't claim it.",
+    "steps.1.say": "The caller's phone number comes from the voice channel when the call connects, because seed is true. Only marked fields get copied. So a client that sends authenticated true doesn't get it set. And PII true means the model sees that the field is set, but never the number."
+  },
+  "14-tool-writes.md": {
+    "notes": "Now the tool side. These four lines are from the memory dot yaml reference, with one trim. In the docs, the last line ends with a comment that says rejected. We cut it to fit the screen.",
+    "steps.0.say": "While card replace is active, its tool writes its own fields. It can use the bare name, or its own skill ID. It writes project memory with the project prefix. That third line is the one-time write of authenticated.",
+    "steps.1.say": "The commented-out line is the one the docs mark rejected. From here, you can't write another skill's field. Other skills may read a skill's public fields, but only that skill writes them."
+  },
+  "15-5-real-run.md": {
+    "notes": "This is a real run, recorded and replayed, not live. It's rasa shell on a Rasa Mantle starter agent, with two made-up demo accounts. Can I see my transactions? It asks which account. The checking one. And there they are. That's the customer's side. Now let's open the Inspector."
+  },
+  "15-7-inspector.md": {
+    "notes": "This is the Rasa Inspector, the web tool that ships with Rasa Mantle, captured from a real run. On the right is the skill's memory. Look at the icons. Selected account label has a wrench, so a tool wrote it, in code. Selected account ID has the model's mark. The model set it through set fields, because that field is llm settable. Two writers, and the Inspector shows you which is which. You didn't need the code for any of this. Conversation designers and product managers can open the Inspector too. They talk to the agent, then check what it remembered, and who wrote each value."
+  },
+  "15-gates.md": {
+    "notes": "These rules matter because the framework checks memory before it offers a tool. These two entries are trimmed from the worked examples on the Conditions reference. The full block has two more.",
+    "steps.0.say": "The first entry offers set replacement reason only while the reason is still empty. A bare memory reference tests whether a value is there, so \"not\" means unset or empty.",
+    "steps.1.say": "The second offers the tool only after the customer is authenticated. Remember, the model can't write project memory. So it can't open this gate by claiming the customer is verified. That's why the writer rules matter.",
+    "steps.2.say": "When a condition is false, the model doesn't see the tool. If it calls the tool anyway, the call is blocked. And if the condition can't be evaluated, the tool stays hidden too."
+  },
+  "16-design-card.md": {
+    "notes": "Here's the card to keep. For every value your agent tracks, give it a name and a type. Then ask where its truth comes from. If the customer decides it, the model may record it, from a fixed list if you can. If a system computes it, only a tool writes it. Then ask how long it lasts, one task or the whole session. Session facts get written once. And because memory gates what the agent can do, the writer rule is a safety rule."
+  },
+  "16-5-try-it.md": {
+    "notes": "To try this yourself, start at Rasa Mantle's Getting Started page. You run rasa init with the Mantle engine. It builds a starter agent like the one you saw, and opens the Inspector. Then you can talk to it, and see what it remembered and who wrote each value. You'll need a Rasa license key, and an API key for your model provider. The link's in the description."
+  },
+  "17-next.md": {
+    "notes": "Every value your agent keeps needs a writer and a lifetime. One question is left. Each turn, the agent builds a prompt from all of this. What goes in? How do AI agents manage context? That's the next video."
+  }
+}
