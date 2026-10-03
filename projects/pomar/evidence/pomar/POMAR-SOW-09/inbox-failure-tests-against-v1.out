@@ -1,0 +1,19 @@
+PASS  start success persists generation and token
+FAIL  request-ID write failure sends nothing
+FAIL  token write failure retains reply, admission and request ID
+FAIL  start recovers retained reply without another SSH call
+FAIL  start recovers cleanup after an already committed matching token
+FAIL  conflicting held token blocks reply recovery without losing evidence
+FAIL  generation write failure cannot report success or commit token
+FAIL  operation-ID write failure sends nothing
+FAIL  admission write failure is not reported as kept
+FAIL  overlapping invocations cannot share replies or send twice
+FAIL  token crossing former 400-byte boundary never reaches diagnostics
+PASS  gateway refusal stops immediately without retry
+PASS  transport retry reuses durable request ID
+PASS  successful answer reuses durable operation ID and exact body
+PASS  secret-bearing body is refused before send
+PASS  inbox stdout redacts held token
+PASS  no secret appears in SSH process arguments
+PASS  state directory/files remain 0700/0600
+TOTAL pass=8 fail=10
