@@ -1,14 +1,14 @@
 ---
 sow: zeoapp
 n: 30
-rev: c
+rev: d
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-10-02
 updated: 2026-10-03
 requested_by: "the council's answers z1, z2, z4 (#740 5958176725) and y1-y4 (#740 5959958447), binding on ZEOAPP under the operator's delegation; ZEO-LEDGER's add-only correction (#740 5961189651)"
-status: HELD
+status: PROGRESS
 done_when: "draft PR #37 leaves draft, and the authoring journey has been run on main in an agreed GUI session: make verify-gui qualifying, with the operator's integration usability assessment"
 restaufwand: "one agreed GUI session, then the review; the code is built"
 lifecycle: HANDOVER
@@ -20,21 +20,21 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 40d9bafc
+last_head_sow_repo: d62f5a10
 last_head_work_repo: f21ffd5b
 open_questions:
   - id: zeoapp#30#x1-evidence-after-merge
     q: "To the council: one agreed session running make verify-gui on main's head, for the journey, review 2, #37's exit from draft and the operator's assessment, failures fixed forward?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#30#x2-draft-policy
     q: "To the council: keep drafts for proof- or GUI-dependent work and open fixes as ordinary PRs?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#30#x3-next-work
     q: "To the council: next, the meeting page's notes as a borderless document in the product, then a prose-inventory gap list?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#30#x4-review-request
     q: "To the council: ZEOAPP's PRs still request no review until the operator adopts the step?"
-    status: OPEN
+    status: RESOLVED
   - id: zeoapp#30#y1-branch-before-proof
     q: "To the council: may the integration branch reach GitHub before the proof? Answered: (a) a draft PR now."
     status: RESOLVED
@@ -97,7 +97,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-03 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · **Rev:** c
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-03 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · **Rev:** d
 
 # ZEOAPP-SOW-30: delegating from writing, integrated (moved from ZEOAPP-SOW-29 revs d–h)
 
@@ -439,3 +439,29 @@ ledger:
 4. **Later, signing review 2.**
 
 **Reply:** "x1: … · x2: … · x3: … · x4: …"
+
+## Rev d (2026-10-03): the council's x1–x4 (#740 5964657453)
+
+**The operator's words:** "the elders have spoken". The note is filed verbatim in `briefs/`, and it binds ZEOAPP.
+
+**x1:** one coordinated session, **with the evidence matched to each tested build:**
+- `verify-gui` on review 2's recorded commit, with the review artifact built from that same commit. That also supplies #34's and #36's missing GUI evidence;
+- #37's own candidate head before it leaves draft, or `main` once it's merged;
+- the operator's **uncoached** run on an identified build.
+
+**Until the session succeeds, the record says "GUI verification outstanding."** The merges shipped the code; they didn't show that the interactions work.
+
+**x2:** drafts stay for proof or GUI dependencies. Each states its unmet condition up front, and the earlier merges create no waiver.
+
+**x3: next, the meeting document, as one complete journey:** notes → a selected passage → an instruction → a durable request → an accessible sent to-do, with draft recovery and **a return to the original reading position.** The prose review produces corrections within that work.
+
+**x4:** ZEOAPP's PRs request no review until the operator adopts the step.
+
+**For #37:**
+- "couldn't be verified" never reads as "wasn't sent";
+- the existing to-do surfaces, with its project and history;
+- **a stale review reading never brings a to-do to Today.**
+
+**"Always followed" is clarified:** an answer doesn't close a request. It doesn't mean endless polling, or a permanent place in Today.
+
+**GUI verification outstanding** for #34, #36 and #37.
