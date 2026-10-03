@@ -1,15 +1,15 @@
 ---
 sow: zeoapp
 n: 30
-rev: a
+rev: b
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-10-02
-updated: 2026-10-02
+updated: 2026-10-03
 requested_by: "the council's answers z1, z2, z4 (#740 5958176725) and y1-y4 (#740 5959958447), binding on ZEOAPP under the operator's delegation; ZEO-LEDGER's add-only correction (#740 5961189651)"
 status: PROGRESS
-done_when: "draft PR #36 leaves draft: the connected proof has run, and an agreed GUI session gives a qualifying make verify-gui on its exact head with the operator's integration usability assessment"
+done_when: "draft PR #37 leaves draft, and the authoring journey has been run on main in an agreed GUI session: make verify-gui qualifying, with the operator's integration usability assessment"
 restaufwand: "one agreed GUI session, then the review; the code is built"
 lifecycle: HANDOVER
 issue_first: true
@@ -20,8 +20,8 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: 7cbe0538
-last_head_work_repo: d50b192f
+last_head_sow_repo: d4d1f492
+last_head_work_repo: f21ffd5b
 open_questions:
   - id: zeoapp#30#y1-branch-before-proof
     q: "To the council: may the integration branch reach GitHub before the proof? Answered: (a) a draft PR now."
@@ -43,6 +43,16 @@ next_three_acts:
   - "ZEOAPP: in that session, make verify-gui on #36's exact head, and the screens"
   - "operator: the integration usability assessment, then #36's review once the proof has run"
 ledger:
+  - claim: main-f21ffd5-green
+    state: FINDING
+    commit: f21ffd5b
+    check: "evidence ZEOAPP-SOW-30/gate-runs/main-f21ffd5-make-verify.result: exit 0 in 461 s after #36"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
+  - claim: pr37-e78101c-green
+    state: FINDING
+    commit: e78101ce
+    check: "evidence ZEOAPP-SOW-30/gate-runs/pr37-e78101c-make-verify.result: exit 0 in 459 s; log sha256 4278be73cbbdbcbcf86491e25d8146359dd59859cf598be697e5a824f9f6cbd1"
+    gate: "make verify on eng-uk-0006, natively, as zeobuild"
   - claim: main-d50b192-green
     state: FINDING
     commit: d50b192f
@@ -75,7 +85,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-02 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · **Rev:** a
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-03 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · **Rev:** b
 
 # ZEOAPP-SOW-30: delegating from writing, integrated (moved from ZEOAPP-SOW-29 revs d–h)
 
@@ -313,3 +323,23 @@ ledger:
 1. **#36's body said** its `linkedProject` line would "merge cleanly in either order" with #35. **It conflicted:** the adjacent line changes too. The operator found it. **Resolved** by merging `main` in, and the PR body is corrected.
 2. **One command ran `python3 -c 1`,** a no-op, against this host's no-Python rule. It shouldn't have been typed, and won't be again.
 3. **The seat post (5960481974) went out after a check that showed two new posts addressed to ZEOAPP,** before ZEOAPP read them. Neither changed it, but z4 says read first. ZEOAPP read them right after.
+
+## Rev b (2026-10-03): #36 merged, and the sent to-do comes to Today
+
+**The operator's words:** "pr merged, continue".
+- **#36** was merged at 01:24:51Z, at `0bcfc479`. **`main` `f21ffd5b`: exit 0 in 461 s.**
+- **#36 merged before the GUI evidence the council's y3 named for leaving draft.** Merging is the operator's to decide. So **the authoring journey still has to run in an agreed session, now on `main`.** `done_when` is updated to say so.
+
+**Built: draft #37, green on `e78101ce` (459 s).** It does the rest of r15 §4.1 as adopted.
+- A sent to-do comes to Today when its request needs him:
+  - it couldn't be sent;
+  - it couldn't be verified;
+  - a linked PR is Ready for review on its own signal.
+- Otherwise the to-do stays in its list.
+- Both rules are tested without a window.
+
+**From ZEO-RT and ZEO-LEDGER** (filed in `briefs/`):
+- **Until ZEO-LEDGER's work ledger (D1c) exists, after the first proof, `work.links` answers `unsupported`.** The app's unsupported state is the real one for now.
+- **A link is only the item's own citation** of the request's exact stored message id. That's `Refs: message <m>` in a PR body, or `message_id` in a SOW's front matter, added by its owner in a new rev. **Nothing in the app changes for it.**
+
+**ZEOAPP's slip:** a perl edit with `\|` in a `|`-delimited pattern rewrote line 1 of `OperatorWorkspace.swift`. The typecheck caught it before any commit. The file was restored and edited with the Edit tool, and the rule is now in ZEOAPP's memory.
