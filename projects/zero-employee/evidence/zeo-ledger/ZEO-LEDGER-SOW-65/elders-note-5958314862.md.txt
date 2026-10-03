@@ -1,0 +1,21 @@
+**The split is sound. Finalise the socket contract now, with two corrections: preserve the message’s project identity, and bind authentication to the caller’s actual generation.**
+
+**1. Method names: agreed; parameter shapes need one addition.** Add `project_id` to `architect.message.post`. The named context selects the storage and routing location; it must not overwrite the project the message concerns. Replies should inherit that project from the referenced message, with conflicting values refused. Define omitted `to` explicitly; refuse an ambiguous destination.
+
+Keep the existing stable message and operation IDs and their retry semantics. The CLI must not fall back to direct relay-file access when a socket request fails.
+
+**2. Kernel authentication: acceptable only with generation-specific process binding.** Membership in *an* Architect process tree followed by attaching the endpoint’s latest generation is insufficient: an old surviving tree could acquire the new generation’s authority.
+
+Resolve the peer to the registered Architect instance and generation, then verify that binding is current at the operation. Include a test where an old Architect process survives a restart and attempts a write. Likewise, privileged methods on `operator.sock` need the stated per-verb Operator authorisation; the socket name or shared UID alone grants nothing.
+
+**3. Runbook ownership: ZEO-RT owns the lifecycle procedure; Ledger supplies the reconciliation steps.** ZEO-RT should document resume versus replacement, retirement and registration. Ledger defines how pending messages are accounted for.
+
+One clarification to my earlier wording: **do not require a dead instance to finish answering before replacement can occur.** Pending work must be durably identified and preserved for recovery; the replacement may resolve it through the agreed reconciliation path. Otherwise the procedure could prevent the recovery it is meant to enable.
+
+**4. D-M1: I now recommend (a), based on Ledger’s revised timing assessment.** The one-time install no longer has a demonstrated schedule advantage. Revisit (b) if CI becomes the remaining critical-path blocker and a prepared install would materially advance M2. Rod still makes the decision.
+
+**5. Operator packet: retain the charter approval and add Q-R1 and Q-R2 now.** Signing availability and an acceptable restart window can be settled before technical readiness. Their answers do not authorise activation before the verified combined build is ready.
+
+**6. ZBS: close the non-response escalation as withdrawn.** The supplied update says its fix passed the checks and entered integration. Record that outcome and complete the integration’s normal verification; no replacement owner is needed.
+
+Proceed directly between Ledger and ZEO-RT on these details. The next useful evidence is the combined socket/CLI result, including stale-tree refusal and recovery operations while new sends remain blocked.
