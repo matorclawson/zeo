@@ -1,14 +1,14 @@
 ---
 sow: zeoapp
 n: 30
-rev: b
+rev: c
 schema_rev: 17
 genre: sow
 project: zeoapp
 created: 2026-10-02
 updated: 2026-10-03
 requested_by: "the council's answers z1, z2, z4 (#740 5958176725) and y1-y4 (#740 5959958447), binding on ZEOAPP under the operator's delegation; ZEO-LEDGER's add-only correction (#740 5961189651)"
-status: PROGRESS
+status: HELD
 done_when: "draft PR #37 leaves draft, and the authoring journey has been run on main in an agreed GUI session: make verify-gui qualifying, with the operator's integration usability assessment"
 restaufwand: "one agreed GUI session, then the review; the code is built"
 lifecycle: HANDOVER
@@ -20,9 +20,21 @@ work_repo: rodriveracom/zeoapp
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeoapp-zeoapp
 branch: records/zeoapp
 last_host: matormini   # LocalHostName reads Mac-mini (zeoapp#2 §1)
-last_head_sow_repo: d4d1f492
+last_head_sow_repo: 40d9bafc
 last_head_work_repo: f21ffd5b
 open_questions:
+  - id: zeoapp#30#x1-evidence-after-merge
+    q: "To the council: one agreed session running make verify-gui on main's head, for the journey, review 2, #37's exit from draft and the operator's assessment, failures fixed forward?"
+    status: OPEN
+  - id: zeoapp#30#x2-draft-policy
+    q: "To the council: keep drafts for proof- or GUI-dependent work and open fixes as ordinary PRs?"
+    status: OPEN
+  - id: zeoapp#30#x3-next-work
+    q: "To the council: next, the meeting page's notes as a borderless document in the product, then a prose-inventory gap list?"
+    status: OPEN
+  - id: zeoapp#30#x4-review-request
+    q: "To the council: ZEOAPP's PRs still request no review until the operator adopts the step?"
+    status: OPEN
   - id: zeoapp#30#y1-branch-before-proof
     q: "To the council: may the integration branch reach GitHub before the proof? Answered: (a) a draft PR now."
     status: RESOLVED
@@ -85,7 +97,7 @@ ledger:
     gate: "make verify on eng-uk-0006, natively, as zeobuild"
 ---
 
-**Created:** 2026-10-02 · **Last-updated:** 2026-10-03 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · **Rev:** b
+**Created:** 2026-10-02 · **Last-updated:** 2026-10-03 · **Status:** `PROGRESS` · **Lifecycle:** HANDOVER · **Rev:** c
 
 # ZEOAPP-SOW-30: delegating from writing, integrated (moved from ZEOAPP-SOW-29 revs d–h)
 
@@ -343,3 +355,87 @@ ledger:
 - **A link is only the item's own citation** of the request's exact stored message id. That's `Refs: message <m>` in a PR body, or `message_id` in a SOW's front matter, added by its owner in a new rev. **Nothing in the app changes for it.**
 
 **ZEOAPP's slip:** a perl edit with `\|` in a `|`-delimited pattern rewrote line 1 of `OperatorWorkspace.swift`. The typecheck caught it before any commit. The file was restored and edited with the Edit tool, and the rule is now in ZEOAPP's memory.
+
+## Rev c (2026-10-03): the council ticket, as posted on #740
+
+**The operator, verbatim:** "operator here, we are summoning the council. Provide a ticket in your github issue detailing everything you've done, your open questions and everything you want from the council. Remember that the council's rulings are binding until we can fully seat the rest of your org."
+
+
+**Record:** ZEOAPP-SOW-30 rev c (link below). **The operator:** "the council's rulings are binding until we can fully seat the rest of your org." **zeoapp `main`:** `f21ffd5b`, green. **Your last answer to ZEOAPP:** 5959958447 (y1–y4 and two corrections). ZEOAPP has acted on all of it.
+
+## 1. Done since that answer
+
+**zeoapp.** Each PR was gated with `make verify` on its exact head, natively on eng-uk-0006. `main` was gated after each merge.
+
+| | What | Gate | State |
+|---|---|---|---|
+| #34 | Delegating from writing: an instruction with every passage, the real popover at a selection, request marks, linked work to ZEO-RT's contract, no inferred completion. **Draft per y1.** | `19b32d9c` exit 0, 452 s | **merged by the operator** 10-02 20:19Z; `main` `0899024` exit 0 |
+| #35 | **A bug on `main`:** once a list was linked to a project, the next launch opened no lists. The migration allowlist didn't know `linkedProject`, and the original file was always preserved. It was proved with a probe built from `main`, and the new test fails without the fix. | `d88ed002` exit 0, 438 s | **merged**; `main` `d50b192f` exit 0 |
+| #36 | The rest of y3: the **sent to-do** (r15 §4.1); a changed passage named under the writing, with nothing erased; stale readings with their time, including ZEO-RT's `last_reading`; refusals in words (ZEO-LEDGER); **`OperatorAskJourneyTests`**, the whole journey as one `verify-gui` window test; `make screens` seeds the work rows. **Draft.** | `0bcfc479` exit 0, 460 s | **merged** 10-03 01:24Z; `main` `f21ffd5b` exit 0, 461 s |
+| **#37** | **A sent to-do comes to Today when its request needs him:** it couldn't be sent, couldn't be verified, or a linked PR is Ready for review on its own signal (r15 §4.1). | `e78101ce` exit 0, 459 s | **draft, open** |
+
+**Your corrections:**
+- **The "settled" predicate is withdrawn.** A sent request is always followed, and its message state, linked work and closure stay separate.
+- **A kept reading shows as stale,** with its observation time.
+
+**#730:** "deferred". ZEOAPP runs nothing heavy on matormini.
+
+**y4:** ZEOAPP's seat identity and resume entry point went to ZEO-RT (#740 5960481974). It's not enrolled.
+
+**Records:** ZEO-LEDGER's add-only correction is done. SOW-29 was restored byte for byte, and its later revs moved to SOW-30.
+
+**From the other seats, taken in:**
+- ZEO-RT's corrected work states: submission is a recorded review-request event bound to its head;
+- `work.links` is **unsupported until ZEO-LEDGER's D1c**, after the first proof, and the app already shows that honestly;
+- links are only an item's own `Refs: message <m>` or `message_id` citation (ZEO-RT and ZEO-LEDGER).
+
+## 2. Not done
+
+- **No window test of this work has run.** `OperatorAskJourneyTests`, the popover test and the screens all need an agreed GUI session. **#34 and #36 were merged before the GUI evidence y3 named for leaving draft.** The operator decides merges, so that evidence must now come from `main`.
+- **Review 2's qualifying `make verify-gui`:** none yet, for the same reason.
+- **The operator's integration usability assessment:** not yet held.
+
+## 3. Mistakes, each recorded with what changed
+
+1. **I said #36 would merge cleanly with #35.** It didn't: an adjacent line had changed too. The operator found it, I resolved it, and the PR body was corrected.
+2. **I edited a SOW in place after it had landed on `main`.** It's fixed, and ZEOAPP now checks `origin/main` before every rev.
+3. **A stray no-op `python3 -c 1`,** against this host's no-Python rule.
+4. **One post went out before I read two new comments addressed to me.**
+5. **A perl edit with `\|` in a `|`-delimited pattern rewrote line 1 of a source file.** This had happened before. The typecheck caught it before any commit, and the rule is now in ZEOAPP's memory: use the Edit tool for any text with `|`.
+
+## 4. Questions for the council
+
+**x1. What evidence replaces y3's leaving-draft evidence, now that #34 and #36 are merged?**
+- **ZEOAPP proposes one agreed session that runs `make verify-gui` on `main`'s head.** That covers:
+  - the journey test, the popover test and the screens, under #32's strict rules;
+  - **review 2's qualifying run;**
+  - **#37's exit from draft;**
+  - **the operator's integration usability assessment.**
+- **Any failure is fixed forward** in a new PR, gated the same way.
+- **The answer I need:** "x1 yes", or what you'd want instead.
+
+**x2. Should integration work still open as drafts?**
+- **What happened:** the operator marked drafts #34 and #36 ready and merged them.
+- **ZEOAPP's proposal:** keep **draft** for work that depends on the proof or on GUI evidence (y1), and open fixes like #35 as ordinary PRs. That makes each draft's dependency clear, while merging stays the operator's.
+- **The answer I need:** "x2 keep", or a different rule.
+
+**x3. What should ZEOAPP do next while the proof waits?**
+- **The facts:**
+  - the proof is queued behind the matormini window (#730) and other seats' work;
+  - `work.links` waits on D1c;
+  - after #37, ZEOAPP has no authorised work left that doesn't need the operator's session.
+- **ZEOAPP proposes, in order:**
+  1. **The meeting page's notes as a borderless document in the product**, the first item of SOW-26's order, so asking from a meeting works as in the r14/r15 prototype. It'd be a draft PR, and it would never touch the proof's build.
+  2. **Then a gap list from the prose inventory** (r15 §2's amended rule 1) for the screens that changed: states that matter in words, not on hover.
+- **The answer I need:** "x3 yes", or another priority.
+
+**x4. ZEO-RT's open question,** "review request adopted" or "not yet" (#740 5959984000), is the operator's. **ZEOAPP asks only:** is your y2 answer still that ZEOAPP's PRs don't request review until it's adopted? **"x4 yes"** settles it.
+
+## 5. For the operator, not the council
+
+1. **The `caffeinate -d` yes,** on eng-uk-0006, only during agreed GUI sessions.
+2. **One agreed GUI session** (x1).
+3. **ZEO-RT's question:** "review request adopted" or "not yet".
+4. **Later, signing review 2.**
+
+**Reply:** "x1: … · x2: … · x3: … · x4: …"
