@@ -1,0 +1,518 @@
+From cafb1a4f267eb8442a47a568df6aa1955890f815 Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 2 Oct 2026 19:38:22 +0100
+Subject: [PATCH 1/2] A sent request shows the work it led to, item by item, in
+ ZEO-RT's normalised states with each one's source and revision: Ready for
+ review, Accepted and Declined only on their own signals, nothing for an
+ unlinked item, and unsupported, empty and unavailable kept apart (the
+ council's z1 and z2; ZEO-RT, #740 5958659878)
+
+The wire details ZEO-RT hasn't answered yet are marked ASSUMED in OperatorMessaging.work (#740 5958823916).
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UKk8is64fD3kjXS4pPLj2q
+---
+ app/Operator/OperatorCockpit.swift            | 20 ++++++++
+ app/Operator/OperatorMessaging.swift          | 38 ++++++++++++++-
+ app/Operator/OperatorWorkStore.swift          | 47 +++++++++++++++++++
+ .../OperatorMessagingTests.swift              | 43 ++++++++++++++++-
+ 4 files changed, 145 insertions(+), 3 deletions(-)
+
+diff --git a/app/Operator/OperatorCockpit.swift b/app/Operator/OperatorCockpit.swift
+index a04aa7e..30e94de 100644
+--- a/app/Operator/OperatorCockpit.swift
++++ b/app/Operator/OperatorCockpit.swift
+@@ -425,6 +425,26 @@ struct OperatorOutboxRow: View {
+                 .padding(8).frame(maxWidth: .infinity, alignment: .leading)
+                 .background(Color.primary.opacity(0.04), in: RoundedRectangle(cornerRadius: 6))
+             }
++            // The work it led to, one item at a time, each in its own state with where that state was read; never one
++            // state for the whole request. Review opens only what was explicitly submitted for review.
++            ForEach(item.work_links ?? [], id: \.self) { link in
++                HStack(spacing: 8) {
++                    Text(link.name).font(.caption).lineLimit(1)
++                    Text(link.words ?? "State not recognised").font(.caption.weight(.medium))
++                        .foregroundStyle(link.words == nil ? .secondary : .primary)
++                        .help(link.words == nil ? "The runtime said \u{201C}\(link.state)\u{201D}, which isn't a defined state" : "")
++                    Spacer()
++                    Text(link.source + " · " + link.revision.prefix(8)).font(.caption.monospaced()).foregroundStyle(.tertiary)
++                        .help("Read from the " + link.source + " at " + link.revision + ", " + (OperatorAge.since(link.observed_at) ?? link.observed_at))
++                    if let url = link.url.flatMap(URL.init(string:)) {
++                        if link.state == "submitted_for_review" { Link("Review", destination: url).font(.caption.weight(.semibold)) }
++                        else { Link(destination: url) { Image(systemName: "arrow.up.right.square") }.help("Open " + link.name).accessibilityLabel("Open " + link.name) }
++                    }
++                }
++            }
++            if let note = item.work_note, note != "unsupported" {
++                Label(note, systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.secondary)
++            }
+         }
+     }
+ }
+diff --git a/app/Operator/OperatorMessaging.swift b/app/Operator/OperatorMessaging.swift
+index f0a1d7a..f0ab3fe 100644
+--- a/app/Operator/OperatorMessaging.swift
++++ b/app/Operator/OperatorMessaging.swift
+@@ -127,6 +127,38 @@ enum OperatorMessaging {
+         return next
+     }
+ 
++    /// The work linked to a sent request, from `work.links` (ZEO-RT, #740 5958659878). Only an explicitly linked item with
++    /// its source and revision is kept; anything less has no state. The three classes stay apart: unsupported (the runtime
++    /// has no `work.links`), empty (nothing linked yet) and unavailable (a source couldn't be read, so the last reading
++    /// stays and is marked, never replaced by a guess). A transport failure changes nothing.
++    // ASSUMED until ZEO-RT answers (#740 5958823916): the refusal `operator.method_unsupported`, the reply's `class` and
++    // `source` for unavailable, and `item` as {id, kind, url}.
++    static func work(of item: OperatorIntakeItem, via transport: OperatorMessageTransport) async -> OperatorIntakeItem {
++        guard item.delivery == .sent, let id = item.message_id, let scope = scope(of: item) else { return item }
++        var next = item
++        do {
++            let reply = try await transport.call("work.links", params: .object(["scope": scope.json, "message_id": .string(id)]), operationID: nil)
++            if reply["class"].text == "unavailable" {
++                next.work_note = "Couldn't read " + (reply["source"].text.isEmpty ? "the linked work" : reply["source"].text); return next
++            }
++            next.work_note = nil
++            next.work_links = reply["items"].items.compactMap { row in
++                let link = OperatorWorkLink(item_id: row["item"]["id"].text, kind: row["item"]["kind"].text,
++                                            url: row["item"]["url"].text.isEmpty ? nil : row["item"]["url"].text,
++                                            source: row["source"].text, revision: row["revision"].text, state: row["state"].text,
++                                            observed_at: row["observed_at"].text)
++                return link.item_id.isEmpty || link.revision.isEmpty || !["pr", "sow", "decision"].contains(link.source) ? nil : link
++            }
++        } catch OperatorClientError.refused("operator.method_unsupported") {
++            next.work_note = "unsupported"
++        } catch OperatorClientError.refused(let code) {
++            next.work_note = "Couldn't read the linked work: " + code
++        } catch {
++            return item
++        }
++        return next
++    }
++
+     private static func scope(of item: OperatorIntakeItem) -> OperatorScope? {
+         guard let org = item.organization_id, let project = item.project_id else { return nil }
+         return OperatorScope(organization_id: org, project_id: project)
+@@ -166,14 +198,16 @@ struct OperatorMessageRoute: Sendable {
+         guard let route, var item = outbox.first(where: { $0.id == id }), item.delivery == .sent else { return }
+         if let read = try? await OperatorMessaging.status(of: item, via: route.transport) { item = read }
+         if let read = try? await OperatorMessaging.answers(to: item, via: route.transport) { item = read }
++        item = await OperatorMessaging.work(of: item, via: route.transport)
+         try? replace(item)
+     }
+-    /// Everything still owed a send, and everything sent that may have moved on.
++    /// Everything still owed a send, and everything sent that may have moved on: an answer isn't the end, since the work
++    /// it led to goes on until each linked item settles.
+     func catchUp(via route: OperatorMessageRoute?) async {
+         for item in outbox {
+             switch item.delivery ?? .waiting {
+             case .waiting, .unconfirmed: await deliver(item.id, via: route)
+-            case .sent where (item.answers ?? []).isEmpty: await follow(item.id, via: route)
++            case .sent where !item.settled: await follow(item.id, via: route)
+             default: break
+             }
+         }
+diff --git a/app/Operator/OperatorWorkStore.swift b/app/Operator/OperatorWorkStore.swift
+index 8ced063..a98e09e 100644
+--- a/app/Operator/OperatorWorkStore.swift
++++ b/app/Operator/OperatorWorkStore.swift
+@@ -121,6 +121,17 @@ struct OperatorIntakeItem: Codable, Identifiable, Hashable {
+     var project_id: String? = nil
+     var recipients: [OperatorRecipientState]? = nil
+     var answers: [OperatorAnswer]? = nil
++    /// The work linked to it, as the runtime reads it from each item's own record (`work.links`), and why there is none to
++    /// show when the runtime can't say: "unsupported", or a source it couldn't read. Answered is never done.
++    var work_links: [OperatorWorkLink]? = nil
++    var work_note: String? = nil
++    /// Whether there's nothing more to follow: answered, and every linked item at a state that doesn't move on.
++    var settled: Bool {
++        guard !(answers ?? []).isEmpty else { return false }
++        if work_note == "unsupported" { return true }
++        guard let links = work_links, !links.isEmpty else { return false }
++        return links.allSatisfy(\.final)
++    }
+     /// What the operator sees: the log's state in plain words, never more than the log has said.
+     var deliveryWords: String { (delivery ?? .waiting).words }
+     var title: String { bytes.split(whereSeparator: \.isNewline).first.map { String($0).trimmingCharacters(in: .whitespaces) } ?? "" }
+@@ -158,6 +169,42 @@ struct OperatorRecipientState: Codable, Hashable, Sendable {
+     }
+ }
+ 
++/// One work item linked to a request, in ZEO-RT's normalised states (#740 5958659878): a state is only as strong as its
++/// evidence. Repository mechanics are neutral; "Ready for review", "Accepted" and "Declined" each need their own signal,
++/// and the runtime decides them, never the app. One item's state is never the request's.
++struct OperatorWorkLink: Codable, Hashable, Sendable {
++    var item_id: String
++    var kind: String
++    var url: String?
++    var source: String
++    var revision: String
++    var state: String
++    var observed_at: String
++    /// The state in the operator's words. Nil for a state ZEO-RT hasn't defined for its source, which is never shown as one.
++    var words: String? {
++        switch (source, state) {
++        case ("pr", "draft"): "Draft"
++        case ("pr", "open"): "Open"
++        case ("pr", "submitted_for_review"): "Ready for review"
++        case ("pr", "merged"): "Merged"
++        case ("pr", "accepted"): "Accepted"
++        case ("pr", "closed_unmerged"): "Closed without merging"
++        case ("sow", "in_progress"): "In progress"
++        case ("sow", "held"): "Held"
++        case ("sow", "closed_out"): "Closed out"
++        case ("sow", "superseded"): "Superseded"
++        case ("sow", "voided"): "Voided"
++        case ("decision", "accepted"): "Accepted"
++        case ("decision", "declined"): "Declined"
++        default: nil
++        }
++    }
++    var name: String {
++        switch source { case "pr": "Pull request " + item_id; case "decision": "Decision " + item_id; default: item_id }
++    }
++    var final: Bool { ["merged", "accepted", "closed_unmerged", "closed_out", "superseded", "voided", "declined"].contains(state) }
++}
++
+ /// An answer to a request, from the operator's inbox: answered is not done.
+ struct OperatorAnswer: Codable, Hashable, Sendable {
+     var message_id: String
+diff --git a/app/OperatorTests/OperatorMessagingTests.swift b/app/OperatorTests/OperatorMessagingTests.swift
+index 2e88e60..040da29 100644
+--- a/app/OperatorTests/OperatorMessagingTests.swift
++++ b/app/OperatorTests/OperatorMessagingTests.swift
+@@ -140,6 +140,47 @@ final class FakeTransport: OperatorMessageTransport, @unchecked Sendable {
+         relaunched.draft = ""
+         require(!FileManager.default.fileExists(atPath: relaunched.draftFile.path) && OperatorIntakeStore(file: drafts.file).draft.isEmpty, "a sent draft came back")
+ 
++        // The work a request led to, in ZEO-RT's normalised states (#740 5958659878): each linked item keeps its own state,
++        // source and revision; anything not explicitly linked with a source and revision has none; and "Declined" comes
++        // only from a decision record.
++        func link(_ id: String, _ source: String, _ revision: String, _ state: String, url: String = "") -> OperatorJSON {
++            .object(["item": .object(["id": .string(id), "kind": .string(source), "url": .string(url)]), "source": .string(source),
++                     "revision": .string(revision), "state": .string(state), "observed_at": .string("2026-10-02T18:40:00Z")])
++        }
++        fake.calls = []
++        fake.replies = [.success(.object(["items": .array([
++            link("42", "pr", "ea55f975", "submitted_for_review", url: "https://github.com/rodriveracom/zeoapp/pull/42"),
++            link("ZEOAPP-SOW-30", "sow", "a@677c6b86", "in_progress"),
++            link("43", "pr", "", "merged"),
++            link("44", "pr", "1234abcd", "declined"),
++        ])]))]
++        let worked = await OperatorMessaging.work(of: answered, via: fake)
++        require(fake.calls.first?.method == "work.links" && fake.calls.first?.params["message_id"].text == "op_abc" && fake.calls.first?.operation == nil,
++                "work.links was not asked about this request")
++        require(worked.work_links?.map(\.item_id) == ["42", "ZEOAPP-SOW-30", "44"], "an item without its revision was kept: \(worked.work_links?.map(\.item_id) ?? [])")
++        require(worked.work_links?.map(\.words) == ["Ready for review", "In progress", nil], "the work read \(worked.work_links?.map(\.words) ?? [])")
++        require(!worked.settled, "a request with work in progress was settled")
++        // Unavailable keeps the last reading and says so; it never becomes a state.
++        fake.replies = [.success(.object(["class": .string("unavailable"), "source": .string("pr")]))]
++        let unreadable = await OperatorMessaging.work(of: worked, via: fake)
++        require(unreadable.work_links == worked.work_links && unreadable.work_note == "Couldn't read pr", "an unreadable source replaced the work: \(unreadable.work_note ?? "")")
++        // Empty is no linked work, and answered alone isn't settled.
++        fake.replies = [.success(.object(["items": .array([])]))]
++        let unlinked = await OperatorMessaging.work(of: answered, via: fake)
++        require(unlinked.work_links == [] && unlinked.work_note == nil && !unlinked.settled, "an answered request with no linked work was taken as done")
++        // A runtime without work.links: nothing to show, and an answered request is followed no further.
++        fake.replies = [.failure(OperatorClientError.refused("operator.method_unsupported"))]
++        let unsupported = await OperatorMessaging.work(of: answered, via: fake)
++        require(unsupported.work_note == "unsupported" && unsupported.work_links == nil && unsupported.settled, "an unsupported runtime was not told apart")
++        fake.replies = [.failure(OperatorClientError.refused("operator.denied"))]
++        require(await OperatorMessaging.work(of: answered, via: fake).work_note == "Couldn't read the linked work: operator.denied", "a refusal was hidden")
++        fake.replies = [.failure(OperatorClientError.invalidReply)]
++        require(await OperatorMessaging.work(of: worked, via: fake) == worked, "a transport failure changed what was known")
++        // Settled once answered and every linked item is at a state that doesn't move on; a decision's decline counts.
++        fake.replies = [.success(.object(["items": .array([link("42", "pr", "ea55f975", "merged"), link("D-1", "decision", "r1", "declined")])]))]
++        let finished = await OperatorMessaging.work(of: answered, via: fake)
++        require(finished.settled && finished.work_links?.map(\.words) == ["Merged", "Declined"], "finished work read \(finished.work_links?.map(\.words) ?? [])")
++
+         // A writing marks each passage asked from it, found by its text, with the newest request about it; a passage
+         // edited since is no longer marked, and an empty one never is.
+         let marks = OperatorIntakeStore(file: root.appendingPathComponent("marks/intake.json"))
+@@ -160,7 +201,7 @@ final class FakeTransport: OperatorMessageTransport, @unchecked Sendable {
+         require(OperatorWritingRequest(refusedMark)?.retryable == true && OperatorWritingRequest(refusedMark)?.tone == .failed, "a refused request could not be retried from its mark")
+         require(OperatorWritingRequest(kept) == nil, "a paste with no passage was given a mark")
+ 
+-        print("PASS messaging: the operation id is saved before sending and kept on retry; the exact bytes go to the project with no seat; Sent only with stored_at and the matching sha256; a mismatch is an integrity error; a refusal is Couldn't send; an unreadable reply is Not confirmed yet, and is settled from the journal (operation.get) before any second post; recipients stay apart; answers come through the log's link; a kept request can't be edited or sent to another project; a delegation carries its instruction with the passage quoted; Intake's draft survives the app quitting; a writing marks each passage asked from it while it reads as asked")
++        print("PASS messaging: the operation id is saved before sending and kept on retry; the exact bytes go to the project with no seat; Sent only with stored_at and the matching sha256; a mismatch is an integrity error; a refusal is Couldn't send; an unreadable reply is Not confirmed yet, and is settled from the journal (operation.get) before any second post; recipients stay apart; answers come through the log's link; a kept request can't be edited or sent to another project; a delegation carries its instruction with the passage quoted; Intake's draft survives the app quitting; a writing marks each passage asked from it while it reads as asked; linked work shows each item's own state from ZEO-RT's table, with unsupported, empty and unavailable kept apart")
+         exit(0)
+     }
+ }
+-- 
+2.55.0
+
+
+From 014888652d0cdac32d8248a03c71fb08c8cc28de Mon Sep 17 00:00:00 2001
+From: Mator Clawson <mator@aiautomators.club>
+Date: Fri, 2 Oct 2026 19:51:51 +0100
+Subject: [PATCH 2/2] Linked work to ZEO-RT's wire contract (#740 5958846816):
+ unsupported from hello's methods, never asked; work.links {message_id}
+ checked against its schema and request; an item whose source couldn't be read
+ has its reason and no state; work.links_unavailable keeps the last reading,
+ marked
+
+Co-Authored-By: Claude Opus 5.5 (1M context) <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_01UKk8is64fD3kjXS4pPLj2q
+---
+ app/Operator/OperatorCockpit.swift            | 18 +++--
+ app/Operator/OperatorMessaging.swift          | 49 ++++++++------
+ app/Operator/OperatorShell.swift              |  4 +-
+ app/Operator/OperatorWorkStore.swift          | 18 +++--
+ .../OperatorMessagingTests.swift              | 67 ++++++++++---------
+ 5 files changed, 93 insertions(+), 63 deletions(-)
+
+diff --git a/app/Operator/OperatorCockpit.swift b/app/Operator/OperatorCockpit.swift
+index 30e94de..95a60e4 100644
+--- a/app/Operator/OperatorCockpit.swift
++++ b/app/Operator/OperatorCockpit.swift
+@@ -430,12 +430,18 @@ struct OperatorOutboxRow: View {
+             ForEach(item.work_links ?? [], id: \.self) { link in
+                 HStack(spacing: 8) {
+                     Text(link.name).font(.caption).lineLimit(1)
+-                    Text(link.words ?? "State not recognised").font(.caption.weight(.medium))
+-                        .foregroundStyle(link.words == nil ? .secondary : .primary)
+-                        .help(link.words == nil ? "The runtime said \u{201C}\(link.state)\u{201D}, which isn't a defined state" : "")
+-                    Spacer()
+-                    Text(link.source + " · " + link.revision.prefix(8)).font(.caption.monospaced()).foregroundStyle(.tertiary)
+-                        .help("Read from the " + link.source + " at " + link.revision + ", " + (OperatorAge.since(link.observed_at) ?? link.observed_at))
++                    if let reason = link.unavailable {
++                        Label("Couldn't read it", systemImage: "exclamationmark.triangle").font(.caption).foregroundStyle(.secondary).help(reason)
++                        Spacer()
++                    } else {
++                        Text(link.words ?? "State not recognised").font(.caption.weight(.medium))
++                            .foregroundStyle(link.words == nil ? .secondary : .primary)
++                            .help(link.words == nil ? "The runtime said \u{201C}\(link.state)\u{201D}, which isn't a defined state" : "")
++                        Spacer()
++                        Text(link.kind + " · " + link.revision.prefix(8)).font(.caption.monospaced()).foregroundStyle(.tertiary)
++                            .help("Read from the " + link.kind + " at " + link.revision + (link.stream.map { ", owned by " + $0 } ?? "") + ", "
++                                  + (OperatorAge.since(link.observed_at) ?? link.observed_at))
++                    }
+                     if let url = link.url.flatMap(URL.init(string:)) {
+                         if link.state == "submitted_for_review" { Link("Review", destination: url).font(.caption.weight(.semibold)) }
+                         else { Link(destination: url) { Image(systemName: "arrow.up.right.square") }.help("Open " + link.name).accessibilityLabel("Open " + link.name) }
+diff --git a/app/Operator/OperatorMessaging.swift b/app/Operator/OperatorMessaging.swift
+index f0ab3fe..c8eaabd 100644
+--- a/app/Operator/OperatorMessaging.swift
++++ b/app/Operator/OperatorMessaging.swift
+@@ -127,30 +127,34 @@ enum OperatorMessaging {
+         return next
+     }
+ 
+-    /// The work linked to a sent request, from `work.links` (ZEO-RT, #740 5958659878). Only an explicitly linked item with
+-    /// its source and revision is kept; anything less has no state. The three classes stay apart: unsupported (the runtime
+-    /// has no `work.links`), empty (nothing linked yet) and unavailable (a source couldn't be read, so the last reading
+-    /// stays and is marked, never replaced by a guess). A transport failure changes nothing.
+-    // ASSUMED until ZEO-RT answers (#740 5958823916): the refusal `operator.method_unsupported`, the reply's `class` and
+-    // `source` for unavailable, and `item` as {id, kind, url}.
+-    static func work(of item: OperatorIntakeItem, via transport: OperatorMessageTransport) async -> OperatorIntakeItem {
+-        guard item.delivery == .sent, let id = item.message_id, let scope = scope(of: item) else { return item }
++    /// The work linked to a sent request, from `work.links` (ZEO-RT's contract, #740 5958659878 and 5958846816). Only an
++    /// explicitly linked item with its kind and revision has a state; anything less has none. The classes stay apart:
++    /// - unsupported: `work.links` isn't among the methods `hello` says this device is served, so it isn't asked;
++    /// - empty: no items and nothing unavailable;
++    /// - unavailable: an item whose source couldn't be read comes with its reason and no state, beside the others; and a
++    ///   call that could read nothing (`work.links_unavailable`) keeps the last reading, marked, never replaced by a guess.
++    /// A transport failure, or a reply that isn't this request's linked work, changes nothing.
++    static func work(of item: OperatorIntakeItem, served: Bool, via transport: OperatorMessageTransport) async -> OperatorIntakeItem {
++        guard item.delivery == .sent, let id = item.message_id else { return item }
+         var next = item
++        guard served else { next.work_note = "unsupported"; return next }
+         do {
+-            let reply = try await transport.call("work.links", params: .object(["scope": scope.json, "message_id": .string(id)]), operationID: nil)
+-            if reply["class"].text == "unavailable" {
+-                next.work_note = "Couldn't read " + (reply["source"].text.isEmpty ? "the linked work" : reply["source"].text); return next
++            let reply = try await transport.call("work.links", params: .object(["message_id": .string(id)]), operationID: nil)
++            guard reply["schema"].text == "zeo.work-links/v1", reply["message_id"].text == id else { return item }
++            func link(_ row: OperatorJSON, unavailable: String? = nil) -> OperatorWorkLink? {
++                let kind = row["item"]["kind"].text, url = row["item"]["url"].text, stream = row["item"]["stream"].text
++                let link = OperatorWorkLink(item_id: row["item"]["id"].text, kind: kind, url: url.isEmpty ? nil : url,
++                                            stream: stream.isEmpty ? nil : stream, revision: unavailable == nil ? row["revision"].text : "",
++                                            state: unavailable == nil ? row["state"].text : "", observed_at: row["observed_at"].text,
++                                            unavailable: unavailable)
++                guard !link.item_id.isEmpty, ["pr", "sow", "decision"].contains(kind) else { return nil }
++                return unavailable == nil && link.revision.isEmpty ? nil : link
+             }
+             next.work_note = nil
+-            next.work_links = reply["items"].items.compactMap { row in
+-                let link = OperatorWorkLink(item_id: row["item"]["id"].text, kind: row["item"]["kind"].text,
+-                                            url: row["item"]["url"].text.isEmpty ? nil : row["item"]["url"].text,
+-                                            source: row["source"].text, revision: row["revision"].text, state: row["state"].text,
+-                                            observed_at: row["observed_at"].text)
+-                return link.item_id.isEmpty || link.revision.isEmpty || !["pr", "sow", "decision"].contains(link.source) ? nil : link
+-            }
+-        } catch OperatorClientError.refused("operator.method_unsupported") {
+-            next.work_note = "unsupported"
++            next.work_links = reply["items"].items.compactMap { link($0) }
++                + reply["unavailable"].items.compactMap { row in link(row, unavailable: row["reason"].text.isEmpty ? "unreadable" : row["reason"].text) }
++        } catch OperatorClientError.refused("work.links_unavailable") {
++            next.work_note = "Couldn't read the linked work"
+         } catch OperatorClientError.refused(let code) {
+             next.work_note = "Couldn't read the linked work: " + code
+         } catch {
+@@ -176,6 +180,9 @@ enum OperatorMessaging {
+ struct OperatorMessageRoute: Sendable {
+     var transport: any OperatorMessageTransport
+     var scopes: [OperatorScope]
++    /// The methods the runtime serves this device, from `hello`; nil from a runtime too old to say (ZEO-RT, 5958846816).
++    var methods: Set<String>? = nil
++    var servesWorkLinks: Bool { methods?.contains("work.links") == true }
+     func scope(for project: String) -> OperatorScope? { scopes.first { $0.project_id == project } }
+ }
+ 
+@@ -198,7 +205,7 @@ struct OperatorMessageRoute: Sendable {
+         guard let route, var item = outbox.first(where: { $0.id == id }), item.delivery == .sent else { return }
+         if let read = try? await OperatorMessaging.status(of: item, via: route.transport) { item = read }
+         if let read = try? await OperatorMessaging.answers(to: item, via: route.transport) { item = read }
+-        item = await OperatorMessaging.work(of: item, via: route.transport)
++        item = await OperatorMessaging.work(of: item, served: route.servesWorkLinks, via: route.transport)
+         try? replace(item)
+     }
+     /// Everything still owed a send, and everything sent that may have moved on: an answer isn't the end, since the work
+diff --git a/app/Operator/OperatorShell.swift b/app/Operator/OperatorShell.swift
+index 4c39fc8..23cb593 100644
+--- a/app/Operator/OperatorShell.swift
++++ b/app/Operator/OperatorShell.swift
+@@ -169,7 +169,9 @@ struct OperatorShell: View {
+     /// Where requests go: the enrolled runtime and the scopes its hello granted this device. Nil while not connected.
+     private var messageRoute: OperatorMessageRoute? {
+         guard store.connected, let connection = store.connection else { return nil }
+-        return OperatorMessageRoute(transport: OperatorGateway(connection: connection), scopes: (try? store.hello["scopes"].decode([OperatorScope].self)) ?? [])
++        let methods = store.hello["methods"] == .null ? nil : Set(store.hello["methods"].items.map(\.text))
++        return OperatorMessageRoute(transport: OperatorGateway(connection: connection), scopes: (try? store.hello["scopes"].decode([OperatorScope].self)) ?? [],
++                                    methods: methods)
+     }
+ 
+     /// What each writing's margin shows: the requests asked from it, from the outbox, retried through the current route.
+diff --git a/app/Operator/OperatorWorkStore.swift b/app/Operator/OperatorWorkStore.swift
+index a98e09e..9681385 100644
+--- a/app/Operator/OperatorWorkStore.swift
++++ b/app/Operator/OperatorWorkStore.swift
+@@ -173,16 +173,23 @@ struct OperatorRecipientState: Codable, Hashable, Sendable {
+ /// evidence. Repository mechanics are neutral; "Ready for review", "Accepted" and "Declined" each need their own signal,
+ /// and the runtime decides them, never the app. One item's state is never the request's.
+ struct OperatorWorkLink: Codable, Hashable, Sendable {
++    /// Stable and readable, such as "pr:rodriveracom/zero-employee#207" or "sow:zeo-rt/67".
+     var item_id: String
++    /// Where its state is read from: "pr", "sow" or "decision".
+     var kind: String
++    /// What Review opens: a PR's page, or a SOW at the commit its state was read from.
+     var url: String?
+-    var source: String
++    var stream: String?
++    /// A PR's head sha, or "<sow rev>@<commit>". Empty when its source couldn't be read.
+     var revision: String
+     var state: String
+     var observed_at: String
+-    /// The state in the operator's words. Nil for a state ZEO-RT hasn't defined for its source, which is never shown as one.
++    /// Why its source couldn't be read; such an item has no state.
++    var unavailable: String? = nil
++    /// The state in the operator's words. Nil for a state ZEO-RT hasn't defined for its kind, which is never shown as one.
+     var words: String? {
+-        switch (source, state) {
++        guard unavailable == nil else { return nil }
++        return switch (kind, state) {
+         case ("pr", "draft"): "Draft"
+         case ("pr", "open"): "Open"
+         case ("pr", "submitted_for_review"): "Ready for review"
+@@ -200,9 +207,10 @@ struct OperatorWorkLink: Codable, Hashable, Sendable {
+         }
+     }
+     var name: String {
+-        switch source { case "pr": "Pull request " + item_id; case "decision": "Decision " + item_id; default: item_id }
++        let bare = item_id.hasPrefix(kind + ":") ? String(item_id.dropFirst(kind.count + 1)) : item_id
++        switch kind { case "pr": return "Pull request " + bare; case "sow": return "SOW " + bare; case "decision": return "Decision " + bare; default: return bare }
+     }
+-    var final: Bool { ["merged", "accepted", "closed_unmerged", "closed_out", "superseded", "voided", "declined"].contains(state) }
++    var final: Bool { unavailable == nil && ["merged", "accepted", "closed_unmerged", "closed_out", "superseded", "voided", "declined"].contains(state) }
+ }
+ 
+ /// An answer to a request, from the operator's inbox: answered is not done.
+diff --git a/app/OperatorTests/OperatorMessagingTests.swift b/app/OperatorTests/OperatorMessagingTests.swift
+index 040da29..f79844b 100644
+--- a/app/OperatorTests/OperatorMessagingTests.swift
++++ b/app/OperatorTests/OperatorMessagingTests.swift
+@@ -140,45 +140,52 @@ final class FakeTransport: OperatorMessageTransport, @unchecked Sendable {
+         relaunched.draft = ""
+         require(!FileManager.default.fileExists(atPath: relaunched.draftFile.path) && OperatorIntakeStore(file: drafts.file).draft.isEmpty, "a sent draft came back")
+ 
+-        // The work a request led to, in ZEO-RT's normalised states (#740 5958659878): each linked item keeps its own state,
+-        // source and revision; anything not explicitly linked with a source and revision has none; and "Declined" comes
+-        // only from a decision record.
+-        func link(_ id: String, _ source: String, _ revision: String, _ state: String, url: String = "") -> OperatorJSON {
+-            .object(["item": .object(["id": .string(id), "kind": .string(source), "url": .string(url)]), "source": .string(source),
++        // The work a request led to, in ZEO-RT's contract (#740 5958659878, 5958846816): each linked item keeps its own
++        // state, kind and revision; anything not explicitly linked with them has none; an item whose source couldn't be read
++        // has a reason and no state; and "Declined" comes only from a decision record.
++        func link(_ id: String, _ kind: String, _ revision: String, _ state: String, url: String = "") -> OperatorJSON {
++            .object(["item": .object(["id": .string(id), "kind": .string(kind), "url": .string(url), "stream": .string("zeo-rt")]),
+                      "revision": .string(revision), "state": .string(state), "observed_at": .string("2026-10-02T18:40:00Z")])
+         }
++        func links(_ items: [OperatorJSON], unavailable: [OperatorJSON] = [], for id: String = "op_abc") -> OperatorJSON {
++            .object(["schema": .string("zeo.work-links/v1"), "message_id": .string(id), "items": .array(items), "unavailable": .array(unavailable)])
++        }
++        // A runtime whose hello doesn't serve work.links is never asked, and an answered request there is followed no further.
+         fake.calls = []
+-        fake.replies = [.success(.object(["items": .array([
+-            link("42", "pr", "ea55f975", "submitted_for_review", url: "https://github.com/rodriveracom/zeoapp/pull/42"),
+-            link("ZEOAPP-SOW-30", "sow", "a@677c6b86", "in_progress"),
+-            link("43", "pr", "", "merged"),
+-            link("44", "pr", "1234abcd", "declined"),
+-        ])]))]
+-        let worked = await OperatorMessaging.work(of: answered, via: fake)
+-        require(fake.calls.first?.method == "work.links" && fake.calls.first?.params["message_id"].text == "op_abc" && fake.calls.first?.operation == nil,
+-                "work.links was not asked about this request")
+-        require(worked.work_links?.map(\.item_id) == ["42", "ZEOAPP-SOW-30", "44"], "an item without its revision was kept: \(worked.work_links?.map(\.item_id) ?? [])")
+-        require(worked.work_links?.map(\.words) == ["Ready for review", "In progress", nil], "the work read \(worked.work_links?.map(\.words) ?? [])")
++        let unsupported = await OperatorMessaging.work(of: answered, served: false, via: fake)
++        require(fake.calls.isEmpty && unsupported.work_note == "unsupported" && unsupported.work_links == nil && unsupported.settled, "an unsupported runtime was asked or not told apart")
++        fake.replies = [.success(links([
++            link("pr:rodriveracom/zeoapp#42", "pr", "ea55f975", "submitted_for_review", url: "https://github.com/rodriveracom/zeoapp/pull/42"),
++            link("sow:zeoapp/30", "sow", "a@677c6b86", "in_progress"),
++            link("pr:rodriveracom/zeoapp#43", "pr", "", "merged"),
++            link("pr:rodriveracom/zeoapp#44", "pr", "1234abcd", "declined"),
++        ], unavailable: [.object(["item": .object(["id": .string("sow:zeo-rt/67"), "kind": .string("sow")]), "reason": .string("records unreachable")])]))]
++        let worked = await OperatorMessaging.work(of: answered, served: true, via: fake)
++        require(fake.calls.first?.method == "work.links" && fake.calls.first?.params == .object(["message_id": .string("op_abc")]) && fake.calls.first?.operation == nil,
++                "work.links was not asked about this request alone")
++        require(worked.work_links?.map(\.item_id) == ["pr:rodriveracom/zeoapp#42", "sow:zeoapp/30", "pr:rodriveracom/zeoapp#44", "sow:zeo-rt/67"],
++                "the linked items were \(worked.work_links?.map(\.item_id) ?? [])")
++        require(worked.work_links?.map(\.words) == ["Ready for review", "In progress", nil, nil], "the work read \(worked.work_links?.map(\.words) ?? [])")
++        require(worked.work_links?.last?.unavailable == "records unreachable" && worked.work_links?.last?.state == "", "an unreadable item was given a state")
++        require(worked.work_links?.first?.name == "Pull request rodriveracom/zeoapp#42" && worked.work_links?[1].name == "SOW zeoapp/30", "the items' names were wrong")
+         require(!worked.settled, "a request with work in progress was settled")
+-        // Unavailable keeps the last reading and says so; it never becomes a state.
+-        fake.replies = [.success(.object(["class": .string("unavailable"), "source": .string("pr")]))]
+-        let unreadable = await OperatorMessaging.work(of: worked, via: fake)
+-        require(unreadable.work_links == worked.work_links && unreadable.work_note == "Couldn't read pr", "an unreadable source replaced the work: \(unreadable.work_note ?? "")")
++        // Nothing readable keeps the last reading and says so; a reply about another request changes nothing.
++        fake.replies = [.failure(OperatorClientError.refused("work.links_unavailable"))]
++        let unreadable = await OperatorMessaging.work(of: worked, served: true, via: fake)
++        require(unreadable.work_links == worked.work_links && unreadable.work_note == "Couldn't read the linked work", "an unreadable call replaced the work")
++        fake.replies = [.success(links([], for: "op_other"))]
++        require(await OperatorMessaging.work(of: worked, served: true, via: fake) == worked, "another request's work was taken")
+         // Empty is no linked work, and answered alone isn't settled.
+-        fake.replies = [.success(.object(["items": .array([])]))]
+-        let unlinked = await OperatorMessaging.work(of: answered, via: fake)
++        fake.replies = [.success(links([]))]
++        let unlinked = await OperatorMessaging.work(of: answered, served: true, via: fake)
+         require(unlinked.work_links == [] && unlinked.work_note == nil && !unlinked.settled, "an answered request with no linked work was taken as done")
+-        // A runtime without work.links: nothing to show, and an answered request is followed no further.
+-        fake.replies = [.failure(OperatorClientError.refused("operator.method_unsupported"))]
+-        let unsupported = await OperatorMessaging.work(of: answered, via: fake)
+-        require(unsupported.work_note == "unsupported" && unsupported.work_links == nil && unsupported.settled, "an unsupported runtime was not told apart")
+         fake.replies = [.failure(OperatorClientError.refused("operator.denied"))]
+-        require(await OperatorMessaging.work(of: answered, via: fake).work_note == "Couldn't read the linked work: operator.denied", "a refusal was hidden")
++        require(await OperatorMessaging.work(of: answered, served: true, via: fake).work_note == "Couldn't read the linked work: operator.denied", "a refusal was hidden")
+         fake.replies = [.failure(OperatorClientError.invalidReply)]
+-        require(await OperatorMessaging.work(of: worked, via: fake) == worked, "a transport failure changed what was known")
++        require(await OperatorMessaging.work(of: worked, served: true, via: fake) == worked, "a transport failure changed what was known")
+         // Settled once answered and every linked item is at a state that doesn't move on; a decision's decline counts.
+-        fake.replies = [.success(.object(["items": .array([link("42", "pr", "ea55f975", "merged"), link("D-1", "decision", "r1", "declined")])]))]
+-        let finished = await OperatorMessaging.work(of: answered, via: fake)
++        fake.replies = [.success(links([link("pr:rodriveracom/zeoapp#42", "pr", "ea55f975", "merged"), link("decision:D-1", "decision", "r1", "declined")]))]
++        let finished = await OperatorMessaging.work(of: answered, served: true, via: fake)
+         require(finished.settled && finished.work_links?.map(\.words) == ["Merged", "Declined"], "finished work read \(finished.work_links?.map(\.words) ?? [])")
+ 
+         // A writing marks each passage asked from it, found by its text, with the newest request about it; a passage
+-- 
+2.55.0
+
