@@ -1,0 +1,39 @@
+2c2
+< # opGK v1 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
+---
+> # opGK v2 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
+13a14,15
+> #   sudo bash opGK.sh retire          LOCAL retirement: moves both halves aside,
+> #                                     kept, rodbot's, 0600; never deletes them
+14a17,22
+> # retire is local retirement only (the council's note of 2026-10-02 17:55Z
+> # §3). Effective revocation also needs ZEO-RT to remove or disable the key's
+> # line on the gateway host and the Operator to revoke the live session; then
+> # POMAR verifies, and records, that the retired key is refused (the procedure
+> # is in gateway-contract.md §7). retire prints the fingerprint to give ZEO-RT.
+> #
+43c51
+<     make|show) [ $# = 1 ] || { say FAIL "usage: sudo bash opGK.sh $MODE"; exit 2; } ;;
+---
+>     make|show|retire) [ $# = 1 ] || { say FAIL "usage: sudo bash opGK.sh $MODE"; exit 2; } ;;
+45c53
+<     *) say FAIL "usage: sudo bash opGK.sh make | pin HOST FPR | show"; exit 2 ;;
+---
+>     *) say FAIL "usage: sudo bash opGK.sh make | pin HOST FPR | show | retire"; exit 2 ;;
+125a134,149
+> retire)
+>     sshdir_ok || finish
+>     [ -e "$KEY" ] || [ -e "$KEY.pub" ] || { bad "no key at $KEY: nothing to retire"; finish; }
+>     [ -f "$KEY.pub" ] && WAS=$(fpr "$KEY.pub") || WAS="(no public half)"
+>     R=$KEY.retired-$TS
+>     # mv -n never overwrites; each move is checked by the result, not trusted.
+>     for f in "$KEY" "$KEY.pub"; do
+>         [ -e "$f" ] || continue
+>         to=$R; [ "$f" = "$KEY.pub" ] && to=$R.pub
+>         as_u /bin/mv -n "$f" "$to" && [ ! -e "$f" ] && [ -e "$to" ] || { bad "could not move $f aside to $to"; finish; }
+>     done
+>     [ ! -e "$KEY" ] && [ ! -e "$KEY.pub" ] && say OK "no key is at $KEY any more: the client cannot use it"
+>     [ ! -e "$R" ] || [ "$(om "$R")" = "$U 600" ] && say OK "kept aside as $R ($U, 0600; not read, not printed)" || bad "$R is $(om "$R"), want '$U 600'"
+>     say INFO "retired key fingerprint: $WAS"
+>     say INFO "LOCAL retirement only. Effective revocation: ZEO-RT removes or disables this fingerprint's line on the gateway, and the Operator revokes the live session; then POMAR verifies the retired key is refused (gateway-contract.md §7)"
+>     ;;
