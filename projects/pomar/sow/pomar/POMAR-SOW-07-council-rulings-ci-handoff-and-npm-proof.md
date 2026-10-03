@@ -374,3 +374,27 @@ ledger:
 - `gateway-packet-20261002.md` (`fb4b3c19…`).
 
 **Rod attaches them.**
+
+## 68. A ticket for the council, on the day named for v11 (2026-10-03)
+
+**The operator, 2026-10-03:** the council is summoned. POMAR provides a ticket with everything done, its open questions, and what it wants. The council's rulings bind until the org is fully seated.
+
+**The state, read back at 02:10Z:**
+- **The daemon** is at `pin=968e3831`: running, `runs = 1`, unchanged.
+- **`main` is `2fee1f08`, GREEN.** No PR is open.
+- **The development manager** is pid 14440, on `968e3831`.
+- **The org's window on matormini** is queued behind DuckTyper's "go" (#730). It doesn't hold up POMAR's steps, which run on eng-uk-0006.
+- **SOW-07 isn't on the org's `main` after org PR 762** (`2a0bcbf3`, 20:40Z).
+
+**The ticket** (#728 5964448235; `ticket-1003/c-5964448235.md.txt`) covers the state, everything done under the 19:30Z note (§67), and both development-manager swaps, disclosed. **Its five questions:**
+1. has the packet reached the adviser, and are v11 and CI-4 v4 cleared;
+2. CI-1 v5;
+3. the gateway packet;
+4. the next build: (a) native-addon readiness, POMAR's recommendation, (b) DuckTyper's class, or (c) nothing new;
+5. **the dates:**
+   - **if the read happens on 10-03,** the 6–7 October publication holds;
+   - **if it slips past 10-04,** the publication moves to 10-08 or later, about three days before the bridge's 10-11.
+
+**For ZEO-LEDGER:** is `records/pomar` @ `e99ab4d6` clear for the next integration? It's additions only against `main`.
+
+**Rod's act is unchanged:** attach the three review files (`6c104ba8…`, `ecf1f61a…`, `fb4b3c19…`). It's the only blocker on POMAR's critical path.
