@@ -1,0 +1,567 @@
+diff --git a/cmd/pomar-agent-guest/main.go b/cmd/pomar-agent-guest/main.go
+index e814348..47a33c7 100644
+--- a/cmd/pomar-agent-guest/main.go
++++ b/cmd/pomar-agent-guest/main.go
+@@ -70,7 +70,9 @@ func run() error {
+ 		return err
+ 	}
+ 	if err = broker.Resume(ctx); err != nil {
+-		return err
++		// Keep durable inspection available while all execution routes are held.
++		// Never hide the original acceptance evidence behind a failed resume.
++		fmt.Fprintln(os.Stderr, "pomar-agent-guest: retained thread resume held; inspect original operation")
+ 	}
+ 	if err = os.MkdirAll(filepath.Dir(*socket), 0o700); err != nil {
+ 		return err
+@@ -87,7 +89,7 @@ func run() error {
+ 		return err
+ 	}
+ 	server := &http.Server{Handler: broker.Handler(), ReadHeaderTimeout: 5 * time.Second, MaxHeaderBytes: 8192}
+-	go func() { <-actor.Done(); server.Close() }()
++	// Actor loss must not remove the retained-operation inspection endpoint.
+ 	err = server.Serve(ln)
+ 	// The VM owner must confirm stop before replacing this actor. The broker
+ 	// never signals an arbitrary process or resumes a previous uncertain task.
+diff --git a/docs/agent-environments.md b/docs/agent-environments.md
+index 482d427..3d61266 100644
+--- a/docs/agent-environments.md
++++ b/docs/agent-environments.md
+@@ -230,3 +230,12 @@ retained control operation and cannot silently retry an ambiguous dispatch.
+ accept `accept`, `decline` or `cancel`. Other response kinds return HTTP 501
+ and `status: unsupported`, without answering the actor. No blanket approval is
+ implied. Host lifecycle control remains separate from the guest adapter API.
++
++An adapter resume failure keeps the broker's inspection API available. Session
++inspection then reports `recovery.status: held` and, for a protocol rejection,
++the numeric `rpc_error_code`. Provider message/data bytes are never exported.
++Original operation IDs, input hashes and uncertainty remain intact. New task
++dispatch, permission responses and turn interruption are refused while resume
++is unconfirmed. Actor departure also leaves durable inspection available;
++neither a failed resume nor a missing rollout authorizes replay or a fresh
++thread. Host execution fencing remains a separate lifecycle fact.
+diff --git a/host/Sources/PomarHostCore/AgentEnvironment.swift b/host/Sources/PomarHostCore/AgentEnvironment.swift
+index 0bde2b2..6b9fdb2 100644
+--- a/host/Sources/PomarHostCore/AgentEnvironment.swift
++++ b/host/Sources/PomarHostCore/AgentEnvironment.swift
+@@ -72,6 +72,10 @@ public enum AgentEnvironment {
+ 
+     public static func run(_ o: Options) async -> Int32 {
+         guard valid(o), Entitlement.hasVirtualization() else { return 2 }
++        // Unix/vsock relay peers disappear on ordinary controller disconnect.
++        // Let writers report EPIPE; the default SIGPIPE action would kill this
++        // VM owner and every guest task before a stop receipt could be filed.
++        signal(SIGPIPE, SIG_IGN)
+         let stop = Helper.StopFlag()
+         signal(SIGTERM, SIG_IGN)
+         let sigterm = DispatchSource.makeSignalSource(signal: SIGTERM, queue: .global())
+diff --git a/host/Sources/PomarHostCore/AgentFenceProbe.swift b/host/Sources/PomarHostCore/AgentFenceProbe.swift
+index cb32374..2df41d6 100644
+--- a/host/Sources/PomarHostCore/AgentFenceProbe.swift
++++ b/host/Sources/PomarHostCore/AgentFenceProbe.swift
+@@ -120,7 +120,9 @@ public enum AgentFenceProbe {
+                 }
+                 // The original helper could have forked before departure; any
+                 // owned instance of that executable is conservatively held.
+-                if executable == r.helper {
++                // This entry point is the owner's read-only probe, not a VM
++                // launch. Its own kernel PID/UID identity is positively known.
++                if executable == r.helper && pid != getpid() {
+                     out.issues.append("pid \(pid): retained helper executable live, launch ownership unresolved")
+                 }
+                 errno = 0
+diff --git a/host/Tests/PomarHostTests/AgentEnvironmentTests.swift b/host/Tests/PomarHostTests/AgentEnvironmentTests.swift
+index fd8ae32..cd7b03b 100644
+--- a/host/Tests/PomarHostTests/AgentEnvironmentTests.swift
++++ b/host/Tests/PomarHostTests/AgentEnvironmentTests.swift
+@@ -53,12 +53,15 @@ import Foundation
+     chmod(disk.path, 0o600)
+     let handle = try FileHandle(forReadingFrom: disk)
+     defer { try? handle.close() }
++    var executable = [CChar](repeating: 0, count: 4096)
++    #expect(proc_pidpath(getpid(), &executable, UInt32(executable.count)) > 0)
+     let request = AgentFenceProbe.Request(environment: "fixture", session: "fixture-session",
+         incarnation: "fixture-actor", operation: "fixture-probe", rootfs: disk.path,
+-        helper: dir.appendingPathComponent("nonexistent-helper").path, pid: Int32.max, uid: getuid(), birth: 1)
++        helper: String(cString: executable), pid: Int32.max, uid: getuid(), birth: 1)
+     let evidence = try AgentFenceProbe.run(request)
+     #expect(!evidence.confirmed)
+     #expect(evidence.issues.contains { $0.contains("workspace inode remains open") && $0.contains("pid \(getpid()) ") })
++    #expect(!evidence.issues.contains { $0.contains("pid \(getpid()): retained helper executable live") })
+     #expect(try Data(contentsOf: disk) == Data("test fixture".utf8))
+ }
+ 
+@@ -70,6 +73,8 @@ import Foundation
+     try original.write(to: dir.appendingPathComponent("vm-status.json"))
+     var options = agentOptions(); options.directory = dir.path
+     AgentEnvironment.status(options, "stopped", stopped: true)
++    AgentEnvironment.status(options, "running")
++    AgentEnvironment.status(options, "stopped", stopped: true)
+     #expect(try Data(contentsOf: dir.appendingPathComponent("vm-status.json")) == original)
+     #expect(FileManager.default.fileExists(atPath: dir.appendingPathComponent("vm-status-actor-one.json").path))
+ }
+diff --git a/internal/agentenv/broker.go b/internal/agentenv/broker.go
+index 6d083cc..a3503d1 100644
+--- a/internal/agentenv/broker.go
++++ b/internal/agentenv/broker.go
+@@ -35,6 +35,7 @@ type Broker struct {
+ 	pending       map[string]Message
+ 	authenticated bool
+ 	loginPending  bool
++	resumeFailure error
+ }
+ 
+ func NewBroker(store *Store, workspace string) *Broker {
+@@ -109,6 +110,9 @@ func (b *Broker) Submit(task Task) (Operation, error) {
+ 		op, _, err := b.Store.Begin(task)
+ 		return op, err
+ 	}
++	if !b.executionReady() {
++		return Operation{}, ErrBusy
++	}
+ 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
+ 	defer cancel()
+ 	ok, err := b.authenticatedAccount(ctx)
+@@ -155,7 +159,14 @@ func (b *Broker) Submit(task Task) (Operation, error) {
+ 	return b.Store.Snapshot().Operations[task.OperationID], nil
+ }
+ 
+-func (b *Broker) Resume(ctx context.Context) error {
++func (b *Broker) executionReady() bool {
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	return b.resumeFailure == nil
++}
++
++func (b *Broker) Resume(ctx context.Context) (err error) {
++	defer func() { b.mu.Lock(); b.resumeFailure = err; b.mu.Unlock() }()
+ 	s := b.Store.Snapshot()
+ 	if s.ThreadID == "" {
+ 		return nil
+@@ -172,6 +183,9 @@ func (b *Broker) Resume(ctx context.Context) error {
+ 	if err == nil {
+ 		err = b.Store.ObserveModel(s.Incarnation, id, "thread/resume", raw)
+ 	}
++	if err == nil {
++		err = b.Store.ObserveRecoveredTurns(s.Incarnation, id, raw)
++	}
+ 	if finishErr := b.Store.FinishControl(id, err == nil); finishErr != nil {
+ 		return finishErr
+ 	}
+@@ -210,7 +224,18 @@ func (b *Broker) Handler() http.Handler {
+ 		if err != nil {
+ 			status = "unresponsive"
+ 		}
+-		respond(w, 200, map[string]any{"session": b.Store.Snapshot(), "actor": status, "environment_alive": err == nil, "authenticated": ok, "adapter": map[string]any{"provider": "openai", "name": "codex-app-server", "version": "0.160.0", "capabilities": map[string]any{"version": "pomar.codex-capabilities/v1", "supported_operations": []string{"session.inspect", "login.device_code", "task.submit", "operation.inspect", "events.read", "permission.respond", "turn.interrupt", "result.export", "thread.resume_after_fence"}, "permission_response_kinds": []string{"item/commandExecution/requestApproval", "item/fileChange/requestApproval"}, "permission_decisions": []string{"accept", "decline", "cancel"}}}})
++		recovery := map[string]any{"status": "ready"}
++		b.mu.Lock()
++		if b.resumeFailure != nil {
++			recovery["status"] = "held"
++			recovery["reason"] = "retained thread resume unconfirmed; original operation evidence remains inspectable"
++			var rpcError *RPCError
++			if errors.As(b.resumeFailure, &rpcError) {
++				recovery["rpc_error_code"] = rpcError.Code
++			}
++		}
++		b.mu.Unlock()
++		respond(w, 200, map[string]any{"session": b.Store.Snapshot(), "actor": status, "environment_alive": err == nil, "authenticated": ok, "recovery": recovery, "adapter": map[string]any{"provider": "openai", "name": "codex-app-server", "version": "0.160.0", "capabilities": map[string]any{"version": "pomar.codex-capabilities/v1", "supported_operations": []string{"session.inspect", "login.device_code", "task.submit", "operation.inspect", "events.read", "permission.respond", "turn.interrupt", "result.export", "thread.resume_after_fence"}, "permission_response_kinds": []string{"item/commandExecution/requestApproval", "item/fileChange/requestApproval"}, "permission_decisions": []string{"accept", "decline", "cancel"}}}})
+ 	})
+ 	mux.HandleFunc("POST /v1/login", func(w http.ResponseWriter, r *http.Request) {
+ 		var req struct {
+@@ -332,6 +357,10 @@ func (b *Broker) Handler() http.Handler {
+ 			failure(w, ErrStale)
+ 			return
+ 		}
++		if b.resumeFailure != nil {
++			failure(w, ErrBusy)
++			return
++		}
+ 		control, dispatch, err := b.Store.BeginControl("permission", req.OperationID, req.Incarnation, map[string]string{"permission_id": r.PathValue("id"), "decision": req.Decision})
+ 		if err != nil {
+ 			failure(w, err)
+@@ -390,6 +419,10 @@ func (b *Broker) Handler() http.Handler {
+ 			failure(w, ErrStale)
+ 			return
+ 		}
++		if !b.executionReady() {
++			failure(w, ErrBusy)
++			return
++		}
+ 		control, dispatch, err := b.Store.BeginControl("interrupt", req.OperationID, req.Incarnation, map[string]string{"thread_id": s.ThreadID})
+ 		if err != nil {
+ 			failure(w, err)
+diff --git a/internal/agentenv/broker_test.go b/internal/agentenv/broker_test.go
+index ca2c123..af75f35 100644
+--- a/internal/agentenv/broker_test.go
++++ b/internal/agentenv/broker_test.go
+@@ -24,6 +24,7 @@ type fixtureActor struct {
+ 	answers       int
+ 	started       chan struct{}
+ 	release       chan struct{}
++	resumeError   error
+ }
+ 
+ func actorFixture() *fixtureActor {
+@@ -44,6 +45,8 @@ func (a *fixtureActor) Call(ctx context.Context, method string, _ any) (json.Raw
+ 		return json.RawMessage(`{"account":null}`), nil
+ 	case "thread/start":
+ 		return json.RawMessage(`{"thread":{"id":"thread-one"}}`), nil
++	case "thread/resume":
++		return nil, a.resumeError
+ 	case "turn/start":
+ 		if started != nil {
+ 			close(started)
+diff --git a/internal/agentenv/host.go b/internal/agentenv/host.go
+index f2ba72a..8547d3d 100644
+--- a/internal/agentenv/host.go
++++ b/internal/agentenv/host.go
+@@ -86,6 +86,16 @@ type Environment struct {
+ 	Actions       map[string]Action `json:"actions"`
+ 	LastFence     *Fence            `json:"last_fence,omitempty"`
+ 	LaunchRevoked []string          `json:"launch_revoked,omitempty"`
++	HelperExit    *HelperExit       `json:"helper_exit,omitempty"`
++}
++
++// HelperExit is supervisor-observed process departure, never a VM stop receipt.
++type HelperExit struct {
++	Incarnation string `json:"incarnation"`
++	PID         int    `json:"pid"`
++	ObservedAt  string `json:"observed_at"`
++	ExitCode    int    `json:"exit_code"`
++	Signal      int    `json:"signal"`
+ }
+ 
+ type Host struct {
+@@ -330,6 +340,7 @@ func (h *Host) start(e *Environment) error {
+ 		return errors.New("development environment limit reached")
+ 	}
+ 	e.Spec.Incarnation = randomID()
++	e.HelperExit = nil
+ 	// Adopt the current owner's immutable artifacts only after the previous
+ 	// execution scope has been fenced. Historical vm-config files stay intact.
+ 	e.Spec.HostConfig = h.config
+@@ -362,7 +373,32 @@ func (h *Host) start(e *Environment) error {
+ 	if err = cmd.Start(); err != nil {
+ 		return err
+ 	}
+-	go cmd.Wait()
++	incarnation := e.Spec.Incarnation
++	go func() {
++		cmd.Wait()
++		h.mu.Lock()
++		defer h.mu.Unlock()
++		if e.Spec.Incarnation != incarnation {
++			return
++		}
++		if cmd.ProcessState == nil {
++			e.Phase = "execution_unknown"
++			h.save(e)
++			return
++		}
++		status, _ := cmd.ProcessState.Sys().(syscall.WaitStatus)
++		e.HelperExit = &HelperExit{Incarnation: incarnation, PID: cmd.Process.Pid, ObservedAt: time.Now().UTC().Format(time.RFC3339Nano), ExitCode: cmd.ProcessState.ExitCode(), Signal: int(status.Signal())}
++		if !status.Signaled() {
++			e.HelperExit.Signal = 0
++		}
++		if e.Phase == "running" {
++			e.Phase = "execution_unknown"
++			if g := h.gates[e.Spec.Environment]; g != nil {
++				g.Revoke()
++			}
++		}
++		h.save(e)
++	}()
+ 	ps, err := (proc.PS{}).List()
+ 	if err != nil {
+ 		return err
+diff --git a/internal/agentenv/model_test.go b/internal/agentenv/model_test.go
+index 897dea1..01a96a6 100644
+--- a/internal/agentenv/model_test.go
++++ b/internal/agentenv/model_test.go
+@@ -76,3 +76,47 @@ func TestUnsupportedPermissionResponseIsExplicit(t *testing.T) {
+ 		t.Fatal(w.Code, w.Body.String())
+ 	}
+ }
++
++func TestRetainedTerminalTurnRecoveryNeedsExactOriginalIdentity(t *testing.T) {
++	for _, status := range []string{"interrupted", "completed", "failed", "inProgress", "missing"} {
++		t.Run(status, func(t *testing.T) {
++			s := newStore(t)
++			s.Begin(Task{OperationID: "original", Incarnation: "actor-one", Text: "task"})
++			s.Thread("actor-one", "thread-original")
++			s.Accepted("actor-one", "original", "turn-original")
++			s.Close()
++			next, err := Open(s.dir, "environment", "session", "actor-two")
++			if err != nil {
++				t.Fatal(err)
++			}
++			defer next.Close()
++			next.BeginControl("resume", "resume-actor-two", "actor-two", map[string]string{"thread_id": "thread-original"})
++			turns := `[{"id":"turn-original","status":"` + status + `"}]`
++			if status == "missing" {
++				turns = `[{"id":"different-turn","status":"completed"}]`
++			}
++			raw := json.RawMessage(`{"thread":{"id":"thread-original","turns":` + turns + `}}`)
++			if err = next.ObserveRecoveredTurns("actor-two", "resume-actor-two", raw); err != nil {
++				t.Fatal(err)
++			}
++			op := next.Snapshot().Operations["original"]
++			terminal := status == "completed" || status == "failed" || status == "interrupted"
++			if (op.Completion != "") != terminal {
++				t.Fatalf("unknown acceptance guessed %+v", op)
++			}
++			if terminal && (op.CompletionObservation == nil || op.CompletionObservation.SourceMethod != "thread/resume" || op.CompletionObservation.Incarnation != "actor-two" || op.TurnID != "turn-original") {
++				t.Fatal("recovery provenance missing")
++			}
++			_, dispatch, err := next.Begin(Task{OperationID: "continuation", Incarnation: "actor-two", Text: "continue"})
++			if terminal && (err != nil || !dispatch) {
++				t.Fatal("observed terminal turn did not release hold", err)
++			}
++			if !terminal && err != ErrBusy {
++				t.Fatal("unobserved turn released hold")
++			}
++			if err = next.ObserveRecoveredTurns("actor-one", "resume-actor-two", raw); err != ErrStale {
++				t.Fatal("stale reporting accepted")
++			}
++		})
++	}
++}
+diff --git a/internal/agentenv/resume_failure_test.go b/internal/agentenv/resume_failure_test.go
+new file mode 100644
+index 0000000..eef9259
+--- /dev/null
++++ b/internal/agentenv/resume_failure_test.go
+@@ -0,0 +1,73 @@
++package agentenv
++
++import (
++	"context"
++	"errors"
++	"net/http"
++	"net/http/httptest"
++	"strings"
++	"testing"
++)
++
++func TestFailedResumeKeepsEvidenceVisibleAndExecutionHeld(t *testing.T) {
++	s := newStore(t)
++	actor := actorFixture()
++	original := NewBroker(s, t.TempDir())
++	original.Actor = actor
++	if _, err := original.Submit(Task{OperationID: "original", Incarnation: "actor-one", Text: "bounded edit"}); err != nil {
++		t.Fatal(err)
++	}
++	directory := s.dir
++	if err := s.Close(); err != nil {
++		t.Fatal(err)
++	}
++	next, err := Open(directory, "environment", "session", "actor-two")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer next.Close()
++	b := NewBroker(next, t.TempDir())
++	actor.resumeError = &RPCError{Code: -32602}
++	b.Actor = actor
++	if err := b.Resume(context.Background()); err == nil {
++		t.Fatal("resume error suppressed")
++	}
++	if _, err := b.Submit(Task{OperationID: "new", Incarnation: "actor-two", Text: "must not run"}); !errors.Is(err, ErrBusy) {
++		t.Fatalf("new execution not held: %v", err)
++	}
++	if actor.count("turn/start") != 1 {
++		t.Fatal("new task dispatched")
++	}
++	h := b.Handler()
++	for _, path := range []string{"/v1/permissions/permission", "/v1/interrupt"} {
++		body := `{"operation_id":"held-control","expected_incarnation":"actor-two"}`
++		if path == "/v1/permissions/permission" {
++			body = `{"operation_id":"held-control","expected_incarnation":"actor-two","decision":"accept"}`
++		}
++		r := httptest.NewRequest(http.MethodPost, path, strings.NewReader(body))
++		w := httptest.NewRecorder()
++		h.ServeHTTP(w, r)
++		if w.Code != http.StatusConflict {
++			t.Fatalf("control not held: %s %d", path, w.Code)
++		}
++	}
++	if _, ok := next.Snapshot().Controls["held-control"]; ok {
++		t.Fatal("held control changed journal")
++	}
++	if actor.answers != 0 || actor.count("turn/interrupt") != 0 {
++		t.Fatal("held control reached actor")
++	}
++	w := httptest.NewRecorder()
++	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/operations/original?session_id=session&expected_incarnation=actor-one", nil))
++	if w.Code != 200 || !strings.Contains(w.Body.String(), `"turn_id":"turn-one"`) || !strings.Contains(w.Body.String(), `"state":"acceptance_unknown"`) {
++		t.Fatalf("original evidence unavailable: %d %s", w.Code, w.Body.String())
++	}
++	w = httptest.NewRecorder()
++	h.ServeHTTP(w, httptest.NewRequest(http.MethodGet, "/v1/session", nil))
++	if w.Code != 200 || !strings.Contains(w.Body.String(), `"status":"held"`) || !strings.Contains(w.Body.String(), `"rpc_error_code":-32602`) || !strings.Contains(w.Body.String(), `"authenticated":true`) {
++		t.Fatalf("recovery disposition missing: %s", w.Body.String())
++	}
++	if _, err := b.Submit(Task{OperationID: "stale", Incarnation: "actor-one", Text: "must not run"}); !errors.Is(err, ErrStale) {
++		t.Fatalf("stale scope not refused: %v", err)
++	}
++}
+diff --git a/internal/agentenv/rpc.go b/internal/agentenv/rpc.go
+index 968699a..74183d9 100644
+--- a/internal/agentenv/rpc.go
++++ b/internal/agentenv/rpc.go
+@@ -18,6 +18,14 @@ type Message struct {
+ 	Error  json.RawMessage `json:"error,omitempty"`
+ }
+ 
++// RPCError exports only the numeric protocol code, never server message/data
++// bytes which may contain account or provider details.
++type RPCError struct{ Code int }
++
++func (e *RPCError) Error() string {
++	return fmt.Sprintf("codex RPC error code %d; inspect retained operation state", e.Code)
++}
++
+ // RPC keeps the actor connection alive independently of any controller HTTP
+ // request. Only the guest broker can write to the actor's stdin.
+ type RPC struct {
+@@ -106,7 +114,13 @@ func (r *RPC) Call(ctx context.Context, method string, params any) (json.RawMess
+ 	select {
+ 	case m := <-ch:
+ 		if len(m.Error) > 0 {
+-			return nil, errors.New("codex RPC returned an error; inspect retained operation state")
++			var failure struct {
++				Code int `json:"code"`
++			}
++			if json.Unmarshal(m.Error, &failure) != nil {
++				return nil, errors.New("codex RPC returned a malformed error; inspect retained operation state")
++			}
++			return nil, &RPCError{Code: failure.Code}
+ 		}
+ 		return m.Result, nil
+ 	case <-ctx.Done():
+diff --git a/internal/agentenv/rpc_test.go b/internal/agentenv/rpc_test.go
+index 3b1049c..2f24d2c 100644
+--- a/internal/agentenv/rpc_test.go
++++ b/internal/agentenv/rpc_test.go
+@@ -6,6 +6,7 @@ import (
+ 	"encoding/json"
+ 	"errors"
+ 	"io"
++	"strings"
+ 	"testing"
+ 	"time"
+ )
+@@ -60,3 +61,27 @@ func TestRPCInterleavesActorEventsAndIgnoresLateReplies(t *testing.T) {
+ 	}
+ 	<-actorDone
+ }
++
++func TestRPCErrorOnlyExportsNumericCode(t *testing.T) {
++	input, actorOutput := io.Pipe()
++	actorInput, output := io.Pipe()
++	defer input.Close()
++	defer output.Close()
++	defer actorInput.Close()
++	rpc := NewRPC(input, output, nil)
++	go func() {
++		defer actorOutput.Close()
++		var request Message
++		if json.NewDecoder(actorInput).Decode(&request) != nil {
++			return
++		}
++		json.NewEncoder(actorOutput).Encode(Message{ID: request.ID, Error: json.RawMessage(`{"code":-32602,"message":"private provider detail","data":{"private":"opaque"}}`)})
++	}()
++	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
++	defer cancel()
++	_, err := rpc.Call(ctx, "thread/resume", map[string]string{"threadId": "retained"})
++	var failure *RPCError
++	if !errors.As(err, &failure) || failure.Code != -32602 || strings.Contains(err.Error(), "private") || strings.Contains(err.Error(), "opaque") {
++		t.Fatalf("protocol error was not sanitized: %v", err)
++	}
++}
+diff --git a/internal/agentenv/state.go b/internal/agentenv/state.go
+index 633eaea..39acc7d 100644
+--- a/internal/agentenv/state.go
++++ b/internal/agentenv/state.go
+@@ -30,13 +30,75 @@ type Task struct {
+ }
+ 
+ type Operation struct {
+-	ID                string `json:"operation_id"`
+-	Incarnation       string `json:"incarnation"`
+-	InputHash         string `json:"input_sha256"`
+-	State             string `json:"state"`
+-	TurnID            string `json:"turn_id,omitempty"`
+-	ActorAcknowledged bool   `json:"actor_acknowledged"`
+-	Completion        string `json:"completion,omitempty"`
++	ID                    string                 `json:"operation_id"`
++	Incarnation           string                 `json:"incarnation"`
++	InputHash             string                 `json:"input_sha256"`
++	State                 string                 `json:"state"`
++	TurnID                string                 `json:"turn_id,omitempty"`
++	ActorAcknowledged     bool                   `json:"actor_acknowledged"`
++	Completion            string                 `json:"completion,omitempty"`
++	CompletionObservation *CompletionObservation `json:"completion_observation,omitempty"`
++}
++
++type CompletionObservation struct {
++	Incarnation  string `json:"observer_incarnation"`
++	OperationID  string `json:"operation_id"`
++	SourceMethod string `json:"source_method"`
++	ObservedAt   string `json:"observed_at"`
++}
++
++// ObserveRecoveredTurns accepts only a new authorized adapter's retained
++// terminal turn observation. Absence/inProgress is UNKNOWN, never evidence
++// of non-acceptance. No input or turn/start is replayed by this recovery.
++func (m *Store) ObserveRecoveredTurns(incarnation, operation string, raw json.RawMessage) error {
++	var response struct {
++		Thread struct {
++			ID    string `json:"id"`
++			Turns []struct {
++				ID     string `json:"id"`
++				Status string `json:"status"`
++			} `json:"turns"`
++		} `json:"thread"`
++	}
++	if err := json.Unmarshal(raw, &response); err != nil {
++		return err
++	}
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	if err := m.check(incarnation); err != nil {
++		return err
++	}
++	c, ok := m.s.Controls[operation]
++	if !ok || c.Kind != "resume" || c.Incarnation != incarnation || response.Thread.ID != m.s.ThreadID || response.Thread.ID == "" {
++		return errors.New("recovery observation is not bound to the resumed thread/control")
++	}
++	turns := map[string]string{}
++	for _, turn := range response.Thread.Turns {
++		if turn.ID == "" {
++			return errors.New("retained turn lacks identity")
++		}
++		if _, exists := turns[turn.ID]; exists {
++			return errors.New("duplicate retained turn identity")
++		}
++		turns[turn.ID] = turn.Status
++	}
++	for id, op := range m.s.Operations {
++		if op.Incarnation == incarnation || op.Completion != "" || op.TurnID == "" {
++			continue
++		}
++		status, found := turns[op.TurnID]
++		if !found {
++			continue
++		}
++		if status != "completed" && status != "failed" && status != "interrupted" {
++			continue
++		}
++		op.State = "finished"
++		op.Completion = status
++		op.CompletionObservation = &CompletionObservation{Incarnation: incarnation, OperationID: operation, SourceMethod: "thread/resume", ObservedAt: time.Now().UTC().Format(time.RFC3339Nano)}
++		m.s.Operations[id] = op
++	}
++	return m.save()
+ }
+ 
+ type Event struct {
