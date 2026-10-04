@@ -1,0 +1,9 @@
+/usr/bin/sudo /bin/bash --noprofile --norc -c '
+  [ "${SUDO_USER:-}" = riverar ] || { echo "Run as riverar with sudo"; exit 1; }
+  cd "/Users/rodbot/zeo/code/pomar-recovery-20261003/operator-release-20261003" || exit 1
+  [ "$(/usr/bin/shasum -a 256 SHA256SUMS)" = "26412f0515f8c4f9c544739fa7a648a9eeff27f64d8c3abcab616bc92c7f57eb  SHA256SUMS" ] || exit 1
+  /usr/bin/shasum -a 256 -c SHA256SUMS || exit 1
+  /bin/bash --noprofile --norc ./opP-v12.sh upgrade &&
+  /bin/bash --noprofile --norc ./zci1-account-v5.sh &&
+  /bin/bash --noprofile --norc ./opCI4-v5.sh grant
+'

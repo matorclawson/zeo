@@ -1,0 +1,290 @@
+--- opP-v11.sh
++++ opP-v12.sh
+@@ -1,5 +1,8 @@
+ #!/bin/bash
+-# opP v11: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
++# opP v12: runbook P, steps `keys`, `install` and `upgrade` (elders' ruling r26 section 2.1; POMAR-SOW-04 sections 19 and 22).
++# v12 (council #764 5969669866): checked process/connection probes, manager
++# identity guarded through the stop, missing-socket blind rollback recorded
++# before stopping, and install-record metadata validated before replacement.
+ # Run with sudo by the operator, on the MacBook, as ONE script:
+ #   sudo bash opP.sh keys        makes _pomar's read-only deploy keys and prints the .pub files
+ #   sudo bash opP.sh keys-check  after Rod has added each key read-only: each reads, none may push
+@@ -125,32 +128,63 @@
+ as_r() { (cd /private/tmp && sudo -u rodbot -H "$@"); } # as rodbot, from a directory it can read
+ rec() { grep -m1 "^$1=" "$RECORD" 2>/dev/null | cut -d= -f2-; }
+ # recwrite KEY [VALUE]: rewrite the install record without KEY, then with
+-# KEY=VALUE if a value is given. The record is left exactly as it was unless
+-# the copy was read without error, has exactly the lines expected, keeps pin,
+-# prev_pin and prev_archive (other than KEY) as they were, and lands at 0644
+-# (external adviser's note of 18:19Z §1.1).
++# KEY=VALUE if a value is given. Validate contents and root:wheel 0644 on a
++# unique temporary file before replacement. Return 1 before replacement, or
++# 2 if replacement occurred or its outcome is uncertain; never claim that a
++# post-replacement verification failure left the old record unchanged.
+ recwrite() {
+-    local k=$1 n0 had n1 want kk
++    local k=$1 n0 had n1 want kk tmp oldsum newsum got rc metadata
++    RECWRITE_PHASE=before
++    oldsum=$(cksum < "$RECORD") || return 1
+     n0=$(wc -l < "$RECORD" 2>/dev/null | tr -d ' ') && [ -n "$n0" ] || return 1
+     had=$(grep -c "^$k=" "$RECORD" 2>/dev/null)
+-    rm -f "$RECORD.new"
+-    grep -v "^$k=" "$RECORD" > "$RECORD.new" 2>/dev/null; [ $? -le 1 ] && [ -f "$RECORD.new" ] || { rm -f "$RECORD.new"; return 1; }
+-    if [ $# = 2 ]; then echo "$k=$2" >> "$RECORD.new" || { rm -f "$RECORD.new"; return 1; }; want=$((n0 - had + 1)); else want=$((n0 - had)); fi
+-    n1=$(wc -l < "$RECORD.new" 2>/dev/null | tr -d ' ')
+-    [ "$n1" = "$want" ] || { rm -f "$RECORD.new"; return 1; }
++    rc=$?; [ "$rc" -le 1 ] || return 1
++    tmp=$(mktemp "$RECORD.new.XXXXXX") || return 1
++    grep -v "^$k=" "$RECORD" > "$tmp" 2>/dev/null; rc=$?
++    [ "$rc" -le 1 ] || { rm -f "$tmp"; return 1; }
++    if [ $# = 2 ]; then
++        printf '%s=%s\n' "$k" "$2" >> "$tmp" || { rm -f "$tmp"; return 1; }
++        want=$((n0 - had + 1))
++        [ "$(grep -c "^$k=" "$tmp")" = 1 ] && [ "$(grep -m1 "^$k=" "$tmp" | cut -d= -f2-)" = "$2" ] || { rm -f "$tmp"; return 1; }
++    else want=$((n0 - had)); fi
++    n1=$(wc -l < "$tmp" 2>/dev/null | tr -d ' ')
++    [ "$n1" = "$want" ] || { rm -f "$tmp"; return 1; }
+     for kk in pin prev_pin prev_archive; do
+         [ "$kk" = "$k" ] && continue
+-        [ "$(grep -m1 "^$kk=" "$RECORD.new" | cut -d= -f2-)" = "$(rec "$kk")" ] || { rm -f "$RECORD.new"; return 1; }
++        [ "$(grep -m1 "^$kk=" "$tmp" | cut -d= -f2-)" = "$(rec "$kk")" ] || { rm -f "$tmp"; return 1; }
+     done
+-    mv "$RECORD.new" "$RECORD" && chmod 644 "$RECORD" && [ "$(stat -f '%Lp' "$RECORD")" = 644 ]
+-}
+-# setrec KEY VALUE, clrrec KEY: a write that did not take is a FAIL, the record
+-# is left as it was, and the caller stops (ruling of 17:21Z §2 item 3).
++    chown root:wheel "$tmp" && chmod 644 "$tmp" || { rm -f "$tmp"; return 1; }
++    metadata=$(stat -f '%Su:%Sg %Lp' "$tmp") && [ "$metadata" = 'root:wheel 644' ] || { rm -f "$tmp"; return 1; }
++    newsum=$(cksum < "$tmp") || { rm -f "$tmp"; return 1; }
++    got=$(cksum < "$RECORD") || { rm -f "$tmp"; return 1; }
++    [ "$got" = "$oldsum" ] || { rm -f "$tmp"; return 1; }
++    if ! mv "$tmp" "$RECORD"; then
++        got=$(cksum < "$RECORD") || got=unreadable
++        if [ -f "$tmp" ] && [ "$got" = "$oldsum" ]; then rm -f "$tmp"; return 1; fi
++        RECWRITE_PHASE=uncertain
++        rm -f "$tmp"
++        return 2
++    fi
++    RECWRITE_PHASE=after
++    got=$(cksum < "$RECORD") || return 2
++    metadata=$(stat -f '%Su:%Sg %Lp' "$RECORD") || return 2
++    [ "$got" = "$newsum" ] && [ "$metadata" = 'root:wheel 644' ] || return 2
++}
++# setrec KEY VALUE, clrrec KEY: callers stop on any failed write. The diagnostic
++# distinguishes a refused replacement from a changed/uncertain record.
+ setrec() {
+-    recwrite "$1" "$2" 2>/dev/null && [ "$(grep -c "^$1=" "$RECORD")" = 1 ] && [ "$(rec "$1")" = "$2" ] || { bad "the install record did not take $1 (it is left as it was)"; return 1; }
++    recwrite "$1" "$2" 2>/dev/null
++    if [ $? = 0 ] && [ "$(grep -c "^$1=" "$RECORD")" = 1 ] && [ "$(rec "$1")" = "$2" ]; then return 0; fi
++    if [ "$RECWRITE_PHASE" = before ]; then bad "the install record did not take $1 (failed before replacement; no replacement performed)"
++    else bad "the install record did not take $1 (failed $RECWRITE_PHASE replacement; the record may have changed)"; fi
++    return 1
+ }
+ clrrec() {
+-    recwrite "$1" 2>/dev/null && ! grep -q "^$1=" "$RECORD" || { bad "the install record did not drop $1 (it is left as it was)"; return 1; }
++    recwrite "$1" 2>/dev/null
++    if [ $? = 0 ] && ! grep -q "^$1=" "$RECORD"; then return 0; fi
++    if [ "$RECWRITE_PHASE" = before ]; then bad "the install record did not drop $1 (failed before replacement; no replacement performed)"
++    else bad "the install record did not drop $1 (failed $RECWRITE_PHASE replacement; the record may have changed)"; fi
++    return 1
+ }
+ cdhash() { codesign -dvvv "$1" 2>&1 | awk -F= '/^CDHash=/{print $2}'; }
+ list() { as_r "$BIN/pomar" attempt list -socket "$CTL" 2>/dev/null; }
+@@ -165,8 +199,33 @@
+     echo "timeout"; return 1
+ }
+ 
+-daemon_pid() { launchctl print "system/$LABEL" 2>/dev/null | awk '/^[[:space:]]*pid = /{print $3; exit}'; }
++daemon_pid() {
++    local out p
++    out=$(launchctl print "system/$LABEL" 2>/dev/null) || return 1
++    p=$(printf '%s\n' "$out" | awk '/^[[:space:]]*pid = / { if (seen++) exit 1; print $3 }') || return 1
++    case "$p" in ''|*[!0-9]*) return 1 ;; esac
++    [ "$p" -gt 0 ] || return 1
++    printf '%s\n' "$p"
++}
+ 
++# Retain PID and process start time, not merely the launchd label or socket.
++# A disappearing/replaced manager invalidates every idle/settle assertion.
++capture_manager() {
++    local owner command
++    STOP_PID=$(daemon_pid) || return 1
++    STOP_START=$(ps -o lstart= -p "$STOP_PID") || return 1
++    owner=$(ps -o user= -p "$STOP_PID") || return 1
++    command=$(ps -o comm= -p "$STOP_PID") || return 1
++    [ -n "$STOP_START" ] && [ "${owner//[[:space:]]/}" = _pomar ] && [ "$command" = "$BIN/pomar" ]
++}
++same_manager() {
++    local p start owner command
++    p=$(daemon_pid) || { bad "the inspected manager is missing or unreadable"; return 1; }
++    start=$(ps -o lstart= -p "$p") || { bad "the inspected manager no longer exists"; return 1; }
++    owner=$(ps -o user= -p "$p") && command=$(ps -o comm= -p "$p") || { bad "manager identity inspection failed"; return 1; }
++    [ "$p" = "$STOP_PID" ] && [ -n "$start" ] && [ "$start" = "$STOP_START" ] && [ "${owner//[[:space:]]/}" = _pomar ] && [ "$command" = "$BIN/pomar" ] || { bad "the manager changed since inspection; no idle/admission assertion remains valid"; return 1; }
++}
++
+ # r22 section 6 rules 1-3 for _pomar (SOW-05 section 6): the tools run as _pomar,
+ # their identity matches the record, and no quarantine tag is on them.
+ identity() {
+@@ -334,14 +393,26 @@
+ # loaded, nothing to boot out) and wait until no manager from $BIN is left;
+ # bootstrap and wait for the control socket.
+ stop_daemon() {
+-    local p left; p=$(daemon_pid)
+-    if launchctl print "system/$LABEL" >/dev/null 2>&1; then
++    local p left out rc
++    if [ "${STOP_GUARD:-}" = running ]; then same_manager || return 1; fi
++    if [ "${STOP_GUARD:-}" = absent ]; then
++        if p=$(daemon_pid); then bad "a manager appeared after the rollback inspection; stop refused"; return 1; fi
++    fi
++    p=$(daemon_pid) || p=
++    if out=$(launchctl print "system/$LABEL" 2>/dev/null); then
++        if [ "${STOP_GUARD:-}" = running ]; then same_manager || return 1; fi
++        if [ "${STOP_GUARD:-}" = absent ] && printf '%s\n' "$out" | grep -qE '^[[:space:]]*pid = '; then bad "a manager appeared before bootout; stop refused"; return 1; fi
+         launchctl bootout "system/$LABEL" && say OK "daemon stopped" || { bad "bootout failed"; return 1; }
+     else
++        rc=$?
++        [ "$rc" = 113 ] || { bad "launchd inspection failed (exit $rc); stopped state is unknown"; return 1; }
++        [ "${STOP_GUARD:-}" != running ] || { bad "the inspected manager disappeared before bootout"; return 1; }
+         say OK "the daemon is not loaded: already stopped"
+     fi
+     for i in $(seq 1 60); do
+-        left=$(pgrep -f "^$BIN/pomar manager" | tr '\n' ' ')
++        out=$(pgrep -f "^$BIN/pomar manager" 2>/dev/null); rc=$?
++        case "$rc" in 0) [ -n "$out" ] || { bad "pgrep returned an empty successful result"; return 1; } ;; 1) out= ;; *) bad "manager-process inspection failed (pgrep exit $rc)"; return 1 ;; esac
++        left=$(printf '%s' "$out" | tr '\n' ' ')
+         { [ -n "$p" ] && ps -p "$p" >/dev/null 2>&1; } || [ -n "$left" ] || break
+         sleep 1
+     done
+@@ -371,21 +442,22 @@
+ # user that can connect while the socket is closed to pomarctl.
+ idle() {
+     local out live
+-    if [ "${2:-}" = pomar ]; then out=$(as_p "$BIN/pomar" attempt list -socket "$CTL" 2>/dev/null); else out=$(list); fi
++    if [ "${2:-}" = pomar ]; then out=$(as_p "$BIN/pomar" attempt list -socket "$CTL" 2>/dev/null) || return 2; else out=$(list) || return 2; fi
+     [ -n "$out" ] || { say INFO "the control socket does not answer ($1)"; return 2; }
+     live=$(printf '%s' "$out" | jq --argjson t "$TERMINAL" '[.[] | select(.state as $s | $t | index($s) | not)] | length')
+     [ "$live" = 0 ] && say OK "no attempt is live ($1)" || { bad "$live attempt(s) live ($1): wait until none are, then run this again"; return 1; }
+ }
+ 
+ # close_ctl, open_ctl: for the window from the last idle check to the stop,
+-# the control socket is 0600, so no pomarctl member can connect and nothing new
+-# is admitted (a Unix socket needs write permission to connect). The new
++# the control socket is 0600, so no pomarctl member can open a new connection
++# (a Unix socket needs write permission to connect). Existing connections and
++# mirror syncs must still be inspected by settle before an idle assertion. The new
+ # manager makes its socket afresh at 0660; open_ctl puts 0660 back when a step
+ # stops before the daemon does (external adviser's note of 18:19Z §1.4).
+ close_ctl() {
+     chmod 600 "$CTL" && [ "$(stat -f '%Lp' "$CTL")" = 600 ] || { bad "cannot close the control socket to pomarctl"; open_ctl; return 1; }
+     as_r "$BIN/pomar" attempt list -socket "$CTL" >/dev/null 2>&1 && { bad "rodbot still reaches the control socket at 0600"; open_ctl; return 1; }
+-    say OK "the control socket is 0600 for the window: pomarctl members cannot connect, so nothing new is admitted"
++    say OK "the control socket is 0600: pomarctl cannot open new connections; existing connections still require inspection"
+ }
+ open_ctl() {
+     [ -S "$CTL" ] && chmod 660 "$CTL" && [ "$(stat -f '%Lp' "$CTL")" = 660 ] && say INFO "the control socket is 0660 again: this step stopped before the daemon did"
+@@ -399,26 +471,37 @@
+ # for at most 10 minutes.
+ CTL_SETTLE=10
+ settle() {
+-    local p i
+-    p=$(daemon_pid)
++    local i children rc files n busy=1
++    capture_manager || { bad "no manager was successfully identified for admission inspection"; return 1; }
++    STOP_GUARD=running
+     sleep "$CTL_SETTLE"
+-    for i in $(seq 1 120); do [ -z "$p" ] || [ -z "$(pgrep -P "$p" git)" ] && break; sleep 5; done
+-    if [ -n "$p" ] && [ -n "$(pgrep -P "$p" git)" ]; then bad "the manager is still syncing a mirror 10 minutes after the socket closed"; return 1; fi
++    for i in $(seq 1 120); do
++        same_manager || return 1
++        children=$(pgrep -P "$STOP_PID" git 2>/dev/null); rc=$?
++        case "$rc" in
++            0) [ -n "$children" ] || { bad "pgrep returned an empty successful mirror-sync probe"; return 1; } ;;
++            1) busy=0; break ;;
++            *) bad "mirror-sync inspection failed (pgrep exit $rc)"; return 1 ;;
++        esac
++        sleep 5
++    done
++    [ "$busy" = 0 ] || { bad "the manager is still syncing a mirror 10 minutes after the socket closed"; return 1; }
+     # No connection may still be open on the control socket. Its mode is
+     # checked only when a client connects, so a connection made before the
+     # chmod could carry a request after this check. On macOS each accepted
+     # connection lists the socket's path in the manager's own files, so the
+     # path must appear once, for the listener, and no more (the council's note
+     # of 2026-10-01 23:11Z §1).
+-    local n=1
+-    if [ -n "$p" ]; then
+-        for i in $(seq 1 30); do
+-            n=$(lsof -a -p "$p" -U 2>/dev/null | awk -v s="$CTL" '$NF == s' | wc -l | tr -d ' ')
+-            [ "$n" = 1 ] && break
+-            sleep 1
+-        done
+-    fi
++    for i in $(seq 1 30); do
++        same_manager || return 1
++        files=$(lsof -a -p "$STOP_PID" -U 2>/dev/null) || { bad "control-connection inspection failed (lsof); partial output proves nothing"; return 1; }
++        n=$(printf '%s\n' "$files" | awk -v s="$CTL" '$NF == s { n++ } END { print n+0 }') || return 1
++        [ "$n" -gt 0 ] || { bad "the inspected manager has no control listener; admission state is unknown"; return 1; }
++        [ "$n" = 1 ] && break
++        sleep 1
++    done
+     [ "$n" = 1 ] || { bad "the control socket still has $((n - 1)) open connection(s) after 30 s: a request on one could be admitted after this check"; return 1; }
++    same_manager || return 1
+     say OK "no connection is open on the control socket: nothing can be admitted before the stop"
+     say OK "no start is mid-admission: ${CTL_SETTLE} s passed, and no mirror sync is running"
+ }
+@@ -463,7 +546,9 @@
+     say INFO "--- 3. replace: close the socket, stop the daemon, install the new build, write the plist, start it"
+     close_ctl || return
+     settle || { open_ctl; return; }
++    same_manager || { open_ctl; return; }
+     idle "just before the daemon stops" pomar; case $? in 0) ;; 2) bad "the control socket does not answer: the upgrade stops before the daemon does"; open_ctl; return ;; *) open_ctl; return ;; esac
++    same_manager || { open_ctl; return; }
+     clear_validation || { open_ctl; return; }
+     UP_T=$(date -u +%Y-%m-%dT%H:%M:%S)
+     stop_daemon || { open_ctl; return; }
+@@ -492,15 +577,35 @@
+     say INFO "--- rollback to $(rec prev_pin), from $A"
+     for b in pomar pomar-host pomar-shim-linux-arm64; do [ "$(shasum -a 256 "$A/$b" | cut -d' ' -f1)" = "$(rec "prev_sha256_$b")" ] || { bad "the archived $b does not match the recorded earlier build"; return; }; done
+     [ $FAILED = 0 ] || return
+-    if [ -n "$(daemon_pid)" ] && [ -S "$CTL" ]; then
+-        close_ctl || return
+-        settle || { open_ctl; return; }
+-        idle "before the rollback stops the daemon" pomar
+-        case $? in
+-            1) open_ctl; return ;;
+-            2) say INFO "the manager runs but its socket does not answer: nothing can be submitted or listed, and the rollback goes ahead (rolled_back_blind)"
+-               setrec rolled_back_blind "$TS" || { open_ctl; return; } ;;
+-        esac
++    local job rc
++    STOP_GUARD=absent
++    job=$(launchctl print "system/$LABEL" 2>/dev/null); rc=$?
++    case "$rc" in 0|113) ;; *) bad "launchd inspection failed; rollback stopped before any daemon stop"; return ;; esac
++    if [ "$rc" = 0 ]; then
++        if capture_manager; then
++            STOP_GUARD=running
++            if [ -S "$CTL" ]; then
++                close_ctl || return
++                settle || { open_ctl; return; }
++                same_manager || { open_ctl; return; }
++                idle "before the rollback stops the daemon" pomar
++                case $? in
++                    1) open_ctl; return ;;
++                    2) say INFO "control socket unavailable: workload state is unknown; adopted blind rollback goes ahead only after its record is durable"
++                       setrec rolled_back_blind "$TS" || { open_ctl; return; } ;;
++                esac
++                same_manager || { open_ctl; return; }
++            else
++                say INFO "manager runs but control socket pathname is absent: workload state is unknown, not evidence of no work (rolled_back_blind)"
++                setrec rolled_back_blind "$TS" || return
++            fi
++        else
++            # A loaded job with no PID can be the failed new build. A PID we
++            # could not identify safely is not treated as a stopped manager.
++            printf '%s\n' "$job" | grep -qE '^[[:space:]]*pid = ' && { bad "rollback manager identity could not be verified"; return; }
++            say INFO "loaded job has no manager PID: workload state cannot be listed (rolled_back_blind)"
++            setrec rolled_back_blind "$TS" || return
++        fi
+     fi
+     clear_validation || { open_ctl; return; }
+     stop_daemon || { open_ctl; return; }

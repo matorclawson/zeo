@@ -1,0 +1,1264 @@
+     1	package manager
+     2	
+     3	import (
+     4		"context"
+     5		"encoding/json"
+     6		"errors"
+     7		"fmt"
+     8		"io"
+     9		"os"
+    10		"os/exec"
+    11		"path/filepath"
+    12		"regexp"
+    13		"strconv"
+    14		"sync"
+    15		"syscall"
+    16		"time"
+    17	
+    18		"github.com/zeroemployeeorg/pomar/internal/base"
+    19		"github.com/zeroemployeeorg/pomar/internal/cache"
+    20		"github.com/zeroemployeeorg/pomar/internal/capacity"
+    21		"github.com/zeroemployeeorg/pomar/internal/goproxy"
+    22		"github.com/zeroemployeeorg/pomar/internal/mirror"
+    23		"github.com/zeroemployeeorg/pomar/internal/proc"
+    24		"github.com/zeroemployeeorg/pomar/internal/result"
+    25		"github.com/zeroemployeeorg/pomar/internal/sign"
+    26		"github.com/zeroemployeeorg/pomar/internal/venue"
+    27	)
+    28	
+    29	// Paths inside the data root.
+    30	const (
+    31		managerDir  = "manager"  // ledgered cache: table, lock, socket, events
+    32		attemptsDir = "attempts" // venue structure; one ledgered record per attempt
+    33		storeDir    = "store"
+    34		tmpDir      = "tmp"
+    35	)
+    36	
+    37	// Guest holds the pinned artifacts every helper boots from.
+    38	type Guest struct {
+    39		Kernel       string // absolute path
+    40		KernelSHA256 string // the pinned kernel's hash, recorded in each attempt
+    41		InitRef      string
+    42		InitDigest   string
+    43		ImageRef     string
+    44		ImageDigest  string
+    45		// ImageArm64 and PackageSet name the base the guest boots from.
+    46		ImageArm64 string
+    47		PackageSet string
+    48	}
+    49	
+    50	// JobClass is a class a start may name: its caps and concurrency limit, the
+    51	// guest it boots (image and pins), and the base it clones. Classes are chosen
+    52	// per start by name; the first is the default.
+    53	type JobClass struct {
+    54		Class capacity.Class
+    55		Guest Guest
+    56		// Base returns a verified base rootfs for the class's helpers to clone, or
+    57		// "" to have them unpack the image. Nil means always unpack.
+    58		Base func() (string, error)
+    59		// JobUser runs a start with no source as the job user too, so the class
+    60		// never runs a job as root.
+    61		JobUser bool
+    62		// VerifyBase hashes the class's base and records it verified for this
+    63		// boot. The manager calls it once when it starts, before it serves; an
+    64		// attempt never waits on it. Nil means the class has no base to verify.
+    65		VerifyBase func() error
+    66	}
+    67	
+    68	// Config is what a manager needs.
+    69	type Config struct {
+    70		Venue   *venue.Venue
+    71		HostBin string // absolute path of the signed pomar-host
+    72		Guest   Guest
+    73		Procs   proc.Lister
+    74		// Mirrors resolves and snapshots attempt sources; nil disables sources.
+    75		Mirrors *mirror.Mirrors
+    76		// Base returns a verified base rootfs for helpers to clone, or "" to have
+    77		// them unpack the image. Nil means always unpack.
+    78		Base func() (string, error)
+    79		UID  int
+    80		// Class is the job class every attempt is admitted as; zero means
+    81		// capacity.CI.
+    82		Class capacity.Class
+    83		// Host is what attempts may claim in total; zero reads this host.
+    84		Host capacity.Host
+    85		// Space reads the data root's filesystem at claim time; nil reads it
+    86		// from the venue.
+    87		Space func() (venue.Space, error)
+    88		// GoProxy is served to each attempt with a source on its own socket,
+    89		// and ShimBin (a static linux/arm64 pomar-shim) is copied into its guest
+    90		// to reach it; both or neither.
+    91		GoProxy *goproxy.Proxy
+    92		ShimBin string
+    93		// Budgets bound the caches; nil means cache.Budgets.
+    94		Budgets []cache.Budget
+    95		// Pinned returns absolute paths the running configuration boots from
+    96		// (the kernel, the base); the caches holding them are never evicted.
+    97		Pinned func() []string
+    98		// ReapWait bounds how long an orphan gets between SIGTERM and SIGKILL.
+    99		ReapWait time.Duration
+   100		// Poll is the liveness check interval.
+   101		Poll time.Duration
+   102		// StallWait is how long a live attempt may show no progress on a full
+   103		// host before it is stopped as host-disk-full.
+   104		StallWait time.Duration
+   105		// SampleEvery is how often a live attempt's VM service is measured;
+   106		// Footprint reads its memory (nil runs footprint(1)).
+   107		SampleEvery time.Duration
+   108		Footprint   Footprinter
+   109		Log         io.Writer
+   110		// CtlSocket, when set, is a second socket for the stream (DESIGN-02
+   111		// approach A; r14 condition 4). It is created at mode 0660 in a directory
+   112		// the operator makes the manager's user's, group pomarctl, mode 0750, and
+   113		// takes its group from that directory. It serves the stream's routes only:
+   114		// start, stop and reads; never a route that removes a record, evicts a
+   115		// cache or changes configuration.
+   116		CtlSocket string
+   117		// Signer signs each terminal attempt's result document; nil writes the
+   118		// document unsigned. Only the role user's permanent manager has one (the
+   119		// signing-identity design, approach A); the stream's never does.
+   120		Signer *result.Signer
+   121		// MirrorURLs, when set, are the only mirrors attempts may name, each with
+   122		// the URL the manager itself syncs it from at admission (the signing-
+   123		// identity design: mirrors are synced by the manager, not the stream). A
+   124		// start names a mirror and a ref, never a URL. Nil keeps the development
+   125		// behaviour: mirrors are synced by hand with `pomar mirror sync`.
+   126		MirrorURLs map[string]string
+   127		// JobUser is the default class's JobClass.JobUser, when Classes is empty.
+   128		JobUser bool
+   129		// VerifyBase is the default class's JobClass.VerifyBase, when Classes is
+   130		// empty.
+   131		VerifyBase func() error
+   132		// Classes are the job classes a start may name, the first being the
+   133		// default. Empty means one class made of Class, Guest and Base.
+   134		Classes []JobClass
+   135	}
+   136	
+   137	// Manager supervises helpers.
+   138	type Manager struct {
+   139		cfg    Config
+   140		dir    string
+   141		lock   *os.File
+   142		mu     sync.Mutex
+   143		t      *table
+   144		report []Finding
+   145		events *os.File
+   146		done   chan struct{}
+   147		// seen is poll's own: when it first saw each live helper.
+   148		seen map[string]time.Time
+   149		// proxies are the live attempts' module proxy listeners.
+   150		proxies map[string]*proxyListener
+   151		// vmOrphans are the VM services no live attempt accounts for.
+   152		vmOrphans map[int]*VMOrphan
+   153		lastSweep time.Time
+   154		// syncMu serialises the manager's own mirror syncs: two fetches into one
+   155		// mirror would contend for git's locks.
+   156		syncMu sync.Mutex
+   157		// draining refuses every new start (ReasonDraining) while live attempts
+   158		// finish. It is the owner's to set, and a new manager starts undrained.
+   159		draining bool
+   160	}
+   161	
+   162	// Open takes the manager lock, loads the table and reconciles it against the
+   163	// live processes. Only one manager may hold a data root at a time.
+   164	func Open(cfg Config) (*Manager, error) {
+   165		v := cfg.Venue
+   166		if cfg.ReapWait == 0 {
+   167			cfg.ReapWait = 20 * time.Second
+   168		}
+   169		if cfg.Poll == 0 {
+   170			cfg.Poll = time.Second
+   171		}
+   172		if cfg.SampleEvery == 0 {
+   173			cfg.SampleEvery = 2 * time.Second
+   174		}
+   175		if cfg.Footprint == nil {
+   176			cfg.Footprint = FootprintTool
+   177		}
+   178		if cfg.StallWait == 0 {
+   179			cfg.StallWait = 2 * time.Minute
+   180		}
+   181		if cfg.Log == nil {
+   182			cfg.Log = io.Discard
+   183		}
+   184		if cfg.Class == (capacity.Class{}) {
+   185			cfg.Class = capacity.CI
+   186		}
+   187		if len(cfg.Classes) == 0 {
+   188			cfg.Classes = []JobClass{{Class: cfg.Class, Guest: cfg.Guest, Base: cfg.Base, JobUser: cfg.JobUser, VerifyBase: cfg.VerifyBase}}
+   189		}
+   190		seen := map[string]bool{}
+   191		for _, jc := range cfg.Classes {
+   192			if !validID.MatchString(jc.Class.Name) || seen[jc.Class.Name] {
+   193				return nil, fmt.Errorf("manager: job classes need distinct names of lower-case letters, digits and dashes, like attempt ids (%q)", jc.Class.Name)
+   194			}
+   195			seen[jc.Class.Name] = true
+   196		}
+   197		cfg.Class, cfg.Guest, cfg.Base = cfg.Classes[0].Class, cfg.Classes[0].Guest, cfg.Classes[0].Base
+   198		if cfg.Host == (capacity.Host{}) {
+   199			h, err := capacity.ReadHost()
+   200			if err != nil {
+   201				return nil, err
+   202			}
+   203			cfg.Host = h
+   204		}
+   205		if cfg.Budgets == nil {
+   206			cfg.Budgets = cache.Budgets
+   207		}
+   208		if cfg.Space == nil {
+   209			cfg.Space = v.Space
+   210		}
+   211		if err := v.Init(); err != nil {
+   212			return nil, err
+   213		}
+   214		if err := v.EnsureCache(venue.KindVolume, "manager", managerDir); err != nil {
+   215			return nil, err
+   216		}
+   217		if err := v.EnsureCache(venue.KindVolume, "tmp", tmpDir); err != nil {
+   218			return nil, err
+   219		}
+   220		dir := filepath.Join(v.Root(), managerDir)
+   221		lock, err := os.OpenFile(filepath.Join(dir, "lock"), os.O_RDWR|os.O_CREATE, 0o600)
+   222		if err != nil {
+   223			return nil, fmt.Errorf("manager: %w", err)
+   224		}
+   225		if err := syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+   226			lock.Close()
+   227			return nil, fmt.Errorf("manager: another manager holds this data root: %w", err)
+   228		}
+   229		t, err := loadTable(tablePath(dir))
+   230		if err != nil {
+   231			lock.Close()
+   232			return nil, err
+   233		}
+   234		ev, err := os.OpenFile(filepath.Join(dir, "events.jsonl"), os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600)
+   235		if err != nil {
+   236			lock.Close()
+   237			return nil, fmt.Errorf("manager: %w", err)
+   238		}
+   239		m := &Manager{cfg: cfg, dir: dir, lock: lock, t: t, events: ev, done: make(chan struct{}), seen: map[string]time.Time{}, proxies: map[string]*proxyListener{}, vmOrphans: map[int]*VMOrphan{}}
+   240		m.event("manager-start", "", 0, "")
+   241		if err := m.reconcile(); err != nil {
+   242			m.Close()
+   243			return nil, err
+   244		}
+   245		m.verifyBases()
+   246		m.reopenProxies()
+   247		m.evict()
+   248		go m.watch()
+   249		return m, nil
+   250	}
+   251	
+   252	// Close stops watching and releases the lock. Helpers keep running.
+   253	func (m *Manager) Close() error {
+   254		select {
+   255		case <-m.done:
+   256		default:
+   257			close(m.done)
+   258		}
+   259		m.events.Close()
+   260		return m.lock.Close()
+   261	}
+   262	
+   263	// Report returns the findings of the start-up reconciliation.
+   264	func (m *Manager) Report() []Finding {
+   265		m.mu.Lock()
+   266		defer m.mu.Unlock()
+   267		return append([]Finding(nil), m.report...)
+   268	}
+   269	
+   270	func (m *Manager) event(kind, attempt string, pid int, detail string) {
+   271		b, _ := json.Marshal(map[string]any{
+   272			"time": time.Now().UTC(), "event": kind, "attempt": attempt, "pid": pid, "detail": detail,
+   273		})
+   274		m.events.Write(append(b, '\n'))
+   275		m.events.Sync()
+   276		fmt.Fprintf(m.cfg.Log, "%s attempt=%s pid=%d %s\n", kind, attempt, pid, detail)
+   277	}
+   278	
+   279	// reconcile applies Reconcile's findings. It runs once, at start.
+   280	func (m *Manager) reconcile() error {
+   281		ps, err := m.cfg.Procs.List()
+   282		if err != nil {
+   283			return err
+   284		}
+   285		m.mu.Lock()
+   286		entries := m.t.list()
+   287		m.mu.Unlock()
+   288		findings := Reconcile(entries, ps, m.cfg.UID, m.cfg.HostBin)
+   289		defer m.orphanSweep(nil, true) // after the findings are applied
+   290		for _, f := range findings {
+   291			m.event("reconcile-"+string(f.Decision), f.Attempt, f.PID, f.Reason)
+   292			switch f.Decision {
+   293			case Adopted:
+   294				// Nothing to do: the watcher picks it up. The helper was never
+   295				// signalled and its guest is untouched.
+   296			case Lost:
+   297				m.finish(f.Attempt, StateLost, "reconcile: "+f.Reason, nil)
+   298			case Orphan:
+   299				m.reap(f)
+   300			}
+   301		}
+   302		m.mu.Lock()
+   303		m.report = findings
+   304		err = m.t.save()
+   305		m.mu.Unlock()
+   306		return err
+   307	}
+   308	
+   309	// reap stops an orphaned helper: SIGTERM, a bounded wait for it to tear its
+   310	// guest down, then SIGKILL. Its VM object, if still ledgered, is torn down.
+   311	func (m *Manager) reap(f Finding) {
+   312		sig := func(s syscall.Signal) { syscall.Kill(f.PID, s) }
+   313		sig(syscall.SIGTERM)
+   314		m.event("reap-sigterm", f.Attempt, f.PID, "")
+   315		deadline := time.Now().Add(m.cfg.ReapWait)
+   316		for time.Now().Before(deadline) {
+   317			if !m.sameHelperAlive(f.PID, f.Attempt) {
+   318				m.event("reap-exited", f.Attempt, f.PID, "after SIGTERM")
+   319				m.teardownVM(f.Attempt)
+   320				return
+   321			}
+   322			time.Sleep(200 * time.Millisecond)
+   323		}
+   324		if !m.sameHelperAlive(f.PID, f.Attempt) {
+   325			m.event("reap-exited", f.Attempt, f.PID, "at the deadline")
+   326			m.teardownVM(f.Attempt)
+   327			return
+   328		}
+   329		sig(syscall.SIGKILL)
+   330		m.event("reap-sigkill", f.Attempt, f.PID, fmt.Sprintf("no exit within %s", m.cfg.ReapWait))
+   331		m.teardownVM(f.Attempt)
+   332	}
+   333	
+   334	// sameHelperAlive reports whether pid is still a helper for attempt.
+   335	func (m *Manager) sameHelperAlive(pid int, attempt string) bool {
+   336		ps, err := m.cfg.Procs.List()
+   337		if err != nil {
+   338			return true // unknown is treated as alive: never declare an end we did not see
+   339		}
+   340		p, ok := proc.Find(ps, pid)
+   341		if !ok || p.UID != m.cfg.UID {
+   342			return false
+   343		}
+   344		a, isHelper := helperAttempt(p.Args, m.cfg.HostBin)
+   345		return isHelper && a == attempt
+   346	}
+   347	
+   348	func (m *Manager) teardownVM(attempt string) {
+   349		v := m.cfg.Venue
+   350		if v.IsOpen(venue.KindVM, attempt) {
+   351			if err := v.Teardown(venue.KindVM, attempt); err != nil {
+   352				m.event("teardown-error", attempt, 0, err.Error())
+   353			}
+   354		}
+   355	}
+   356	
+   357	var validID = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)
+   358	
+   359	// fullSHA is a full, lower-case commit SHA.
+   360	var fullSHA = regexp.MustCompile(`^[0-9a-f]{40}$`)
+   361	
+   362	// ErrExists is returned when an attempt id is already in the table.
+   363	var ErrExists = errors.New("manager: attempt exists")
+   364	
+   365	// Source names the code an attempt runs: a mirror and a ref. The ref is
+   366	// pinned to a commit SHA at admission, and the attempt only ever sees a
+   367	// snapshot of that commit.
+   368	type Source struct {
+   369		Mirror string `json:"mirror"`
+   370		Ref    string `json:"ref"`
+   371		// Git gives the guest a repository instead of a tree: a bundle of Ref
+   372		// (a branch) and of Base, fetched with no remote into /work and checked
+   373		// out at the pinned commit. Jobs that read their own history need it.
+   374		Git  bool   `json:"git,omitempty"`
+   375		Base string `json:"base,omitempty"` // default "main"
+   376		// ReadOnly leaves /work root-owned and not writable by the job (POMAR-
+   377		// SOW-06 §4.2): the job writes only to its home, /tmp and its outputs.
+   378		ReadOnly bool `json:"readonly,omitempty"`
+   379		// SHA, when set, is the exact commit to run: it must be in Ref's history,
+   380		// and the start is refused otherwise. Without it, Ref is pinned to its tip
+   381		// at admission (the elders' ruling r30 §4.2).
+   382		SHA string `json:"sha,omitempty"`
+   383		// BaseSHA, with SHA and Git, is the base commit the job diffs against
+   384		// (RELEASE_BASE): the guest gets a repository at SHA with the history
+   385		// back to BaseSHA's merge base, and Ref is then optional. Both must be
+   386		// commits the mirror has (the elders' ruling of 2026-09-27 §2.4).
+   387		BaseSHA string `json:"base_sha,omitempty"`
+   388	}
+   389	
+   390	// Start ledgers an attempt's objects and spawns its helper in a new session,
+   391	// so that the manager's own death does not signal it. With a source, the ref
+   392	// is pinned to a commit SHA before anything is created, and a snapshot of
+   393	// that commit is written into the attempt's record. It runs in the default
+   394	// job class.
+   395	func (m *Manager) Start(id string, command []string, src *Source, inputs ...Input) (Entry, error) {
+   396		return m.StartIn("", id, command, src, inputs...)
+   397	}
+   398	
+   399	// jobClass returns the class a start names; "" is the default (the first).
+   400	func (m *Manager) jobClass(name string) (JobClass, error) {
+   401		if name == "" {
+   402			return m.cfg.Classes[0], nil
+   403		}
+   404		for _, jc := range m.cfg.Classes {
+   405			if jc.Class.Name == name {
+   406				return jc, nil
+   407			}
+   408		}
+   409		return JobClass{}, fmt.Errorf("manager: no job class %q on this manager", name)
+   410	}
+   411	
+   412	// StartIn is Start in a named job class: its caps and concurrency limit, its
+   413	// guest and its base. An unknown class is refused before anything is done.
+   414	func (m *Manager) StartIn(className, id string, command []string, src *Source, inputs ...Input) (Entry, error) {
+   415		return m.StartOut(className, id, command, src, nil, inputs...)
+   416	}
+   417	
+   418	// StartOut is StartIn with named outputs: the files the command leaves at
+   419	// /pomar/outputs/NAME, copied into the record when it exits. Outputs need a
+   420	// source: the job user and its directories exist only with one.
+   421	func (m *Manager) StartOut(className, id string, command []string, src *Source, outputs []string, inputs ...Input) (Entry, error) {
+   422		v := m.cfg.Venue
+   423		jc, err := m.jobClass(className)
+   424		if err != nil {
+   425			return Entry{}, err
+   426		}
+   427		if !validID.MatchString(id) {
+   428			return Entry{}, fmt.Errorf("manager: invalid attempt id %q", id)
+   429		}
+   430		if len(command) == 0 {
+   431			return Entry{}, errors.New("manager: empty command")
+   432		}
+   433		if src != nil && m.cfg.Mirrors == nil {
+   434			return Entry{}, errors.New("manager: sources are not configured")
+   435		}
+   436		if len(inputs) > 0 && src == nil {
+   437			return Entry{}, errors.New("manager: inputs need a source: they are released with it")
+   438		}
+   439		inputRecs, err := checkInputs(inputs)
+   440		if err != nil {
+   441			return Entry{}, err
+   442		}
+   443		if err := checkExactSource(src); err != nil {
+   444			return Entry{}, err
+   445		}
+   446		if src != nil && src.SHA != "" && !fullSHA.MatchString(src.SHA) {
+   447			return Entry{}, fmt.Errorf("manager: source sha %q is not a full commit SHA", src.SHA)
+   448		}
+   449		if len(outputs) > 0 && src == nil {
+   450			return Entry{}, errors.New("manager: outputs need a source: the job user writes them")
+   451		}
+   452		if err := checkOutputs(outputs); err != nil {
+   453			return Entry{}, err
+   454		}
+   455		// The source is settled before capacity is claimed: the mirror synced
+   456		// (with configured mirrors), the commits found and their reachability
+   457		// judged at that sync, all before the lock, since a fetch must not hold
+   458		// up the other routes. A mirror that cannot be synced and a commit the
+   459		// mirror does not reach are refused by name, apart (the elders' ruling of
+   460		// 2026-09-27 17:21Z §4).
+   461		var sha string
+   462		var reach *mirror.Reach
+   463		// A drain refuses before any fetch; the check under the admission lock
+   464		// below is the one that decides.
+   465		if err := m.refuseIfDraining(id); err != nil {
+   466			return Entry{}, err
+   467		}
+   468		if src != nil {
+   469			if sha, reach, err = m.settleSource(id, src); err != nil {
+   470				return Entry{}, err
+   471			}
+   472		}
+   473		m.mu.Lock()
+   474		defer m.mu.Unlock()
+   475		if _, ok := m.t.entries[id]; ok {
+   476			return Entry{}, fmt.Errorf("%w: %s", ErrExists, id)
+   477		}
+   478		// Claim-time admission, under the lock so that two starts cannot both
+   479		// take the last slot. Nothing is created before it passes.
+   480		class := jc.Class
+   481		if err := m.drainRefusal(id); err != nil {
+   482			return Entry{}, err
+   483		}
+   484		if err := m.admit(class); err != nil {
+   485			m.event("start-refused", id, 0, err.Error())
+   486			return Entry{}, err
+   487		}
+   488		// The class's base, verified since this boot: part of admission. It is
+   489		// never hashed here; the manager verified it when it started.
+   490		var basePath string
+   491		if jc.Base != nil {
+   492			var err error
+   493			if basePath, err = jc.Base(); errors.Is(err, base.ErrUnverified) {
+   494				ref := &capacity.Refusal{Reason: capacity.ReasonBaseUnverified, Detail: err.Error()}
+   495				m.event("start-refused", id, 0, ref.Error())
+   496				return Entry{}, ref
+   497			} else if err != nil {
+   498				return Entry{}, err
+   499			}
+   500		}
+   501		// Refuse an unentitled helper binary before creating anything.
+   502		if err := sign.Check(m.cfg.HostBin); err != nil {
+   503			return Entry{}, err
+   504		}
+   505		// The pins this attempt runs with, read now: the helper binary as it is
+   506		// at this moment, which is what the helper will execute.
+   507		pins, err := m.pinsFor(command, jc.Guest)
+   508		if err != nil {
+   509			return Entry{}, err
+   510		}
+   511		if basePath != "" {
+   512			if pins.RootfsSHA256, err = base.RecordedSHA256(basePath); err != nil {
+   513				return Entry{}, err
+   514			}
+   515		}
+   516		ctx := context.Background()
+   517		var pinsPath string // the pins document, with a source
+   518		recRel := filepath.Join(attemptsDir, id)
+   519		recID := "attempt-" + id
+   520		if err := v.Intent(venue.KindVolume, venue.ClassAttempt, recID, recRel, "attempt record"); err != nil {
+   521			return Entry{}, err
+   522		}
+   523		rec := filepath.Join(v.Root(), recRel)
+   524		// Every failure from here on tears down what this call created.
+   525		abandon := func(err error, vmOpen bool) (Entry, error) {
+   526			if vmOpen {
+   527				v.Failed(venue.KindVM, id, err.Error())
+   528				v.Teardown(venue.KindVM, id)
+   529			}
+   530			m.closeProxy(id)
+   531			v.Failed(venue.KindVolume, recID, err.Error())
+   532			v.Teardown(venue.KindVolume, recID)
+   533			m.event("start-refused", id, 0, err.Error())
+   534			return Entry{}, err
+   535		}
+   536		if err := os.MkdirAll(rec, 0o700); err != nil {
+   537			return abandon(err, false)
+   538		}
+   539		if err := v.Created(venue.KindVolume, recID); err != nil {
+   540			return abandon(err, false)
+   541		}
+   542		if src != nil {
+   543			if err := m.writeSource(ctx, src, sha, rec); err != nil {
+   544				return abandon(err, false)
+   545			}
+   546			if _, err := writeInputs(rec, inputs); err != nil {
+   547				return abandon(err, false)
+   548			}
+   549			b, _ := json.Marshal(sourceJSON(src, sha, reach))
+   550			if err := os.WriteFile(filepath.Join(rec, "source.json"), append(b, '\n'), 0o600); err != nil {
+   551				return abandon(err, false)
+   552			}
+   553			doc, err := pinsDoc(id, class, pins, pinnedSource(src, sha))
+   554			if err != nil {
+   555				return abandon(err, false)
+   556			}
+   557			if pinsPath, err = writePins(rec, doc); err != nil {
+   558				return abandon(err, false)
+   559			}
+   560		}
+   561		if err := v.Intent(venue.KindVM, venue.ClassAttempt, id, filepath.Join(storeDir, "containers", id), "helper-owned guest"); err != nil {
+   562			return abandon(err, false)
+   563		}
+   564	
+   565		g := jc.Guest
+   566		args := []string{"helper", "--attempt", id, "--state-dir", rec,
+   567			"--store", filepath.Join(v.Root(), storeDir), "--kernel", g.Kernel,
+   568			"--init", g.InitRef, "--init-digest", g.InitDigest,
+   569			"--image", g.ImageRef, "--image-digest", g.ImageDigest,
+   570			"--cpus", strconv.Itoa(class.VCPU), "--memory-bytes", strconv.FormatInt(class.MemoryBytes, 10)}
+   571		if basePath != "" {
+   572			args = append(args, "--base", basePath)
+   573		}
+   574		if src != nil {
+   575			// The helper copies the pinned snapshot into the guest over vsock
+   576			// before releasing the command; the guest never sees the mirror.
+   577			args = append(args, "--source", filepath.Join(rec, src.file()), "--source-kind", src.kind(), "--source-sha", sha)
+   578			if len(inputs) > 0 {
+   579				args = append(args, "--inputs", filepath.Join(rec, inputsDir))
+   580			}
+   581			args = append(args, outputArgs(rec, outputs)...)
+   582			args = append(args, "--pins", pinsPath)
+   583		}
+   584		args = append(args, accessArgs(src, jc)...)
+   585		withProxy := src != nil && m.proxyEnabled()
+   586		if withProxy {
+   587			// Its own socket, relayed into its guest only; the shim serves it on
+   588			// the guest's loopback as GOPROXY.
+   589			if err := m.listenProxy(id); err != nil {
+   590				return abandon(err, true)
+   591			}
+   592			args = append(args, "--goproxy-socket", m.proxySocket(id), "--shim", m.cfg.ShimBin)
+   593		}
+   594		args = append(append(args, "--"), command...)
+   595		logf, err := os.OpenFile(filepath.Join(rec, "helper.log"), os.O_WRONLY|os.O_APPEND|os.O_CREATE, 0o600)
+   596		if err != nil {
+   597			return abandon(err, true)
+   598		}
+   599		cmd := exec.Command(m.cfg.HostBin, args...)
+   600		cmd.Env = append(os.Environ(), "TMPDIR="+filepath.Join(v.Root(), tmpDir)+string(filepath.Separator))
+   601		cmd.Stdout, cmd.Stderr = logf, logf
+   602		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
+   603		if err := cmd.Start(); err != nil {
+   604			logf.Close()
+   605			return abandon(err, true)
+   606		}
+   607		logf.Close()
+   608		pid := cmd.Process.Pid
+   609		// Reap our own child when it exits, so it never lingers as a zombie
+   610		// that looks alive. A helper adopted after a restart is not our child;
+   611		// launchd reaps it.
+   612		go cmd.Wait()
+   613	
+   614		start, err := m.startTime(pid)
+   615		if err != nil {
+   616			// Without a start time the entry could never be adopted safely. Stop
+   617			// the helper we just made.
+   618			syscall.Kill(pid, syscall.SIGTERM)
+   619			m.closeProxy(id)
+   620			m.event("start-error", id, pid, err.Error())
+   621			return Entry{}, err
+   622		}
+   623		e := &Entry{Attempt: id, Command: command, PID: pid, Start: start, State: StateStarting, Created: time.Now().UTC(), Class: class, GoProxy: withProxy, Pins: pins, Inputs: inputRecs, OutputNames: outputs, JobUser: src == nil && jc.JobUser}
+   624		if src != nil {
+   625			e.Source = pinnedSource(src, sha)
+   626			e.Source.Reach = reach
+   627		}
+   628		m.t.entries[id] = e
+   629		if err := m.t.save(); err != nil {
+   630			return Entry{}, err
+   631		}
+   632		if err := v.Created(venue.KindVM, id); err != nil {
+   633			return Entry{}, err
+   634		}
+   635		m.event("start", id, pid, start)
+   636		return *e, nil
+   637	}
+   638	
+   639	// admit decides a claim against the live attempts. m.mu must be held.
+   640	func (m *Manager) admit(c capacity.Class) error {
+   641		sp, err := m.cfg.Space()
+   642		if err != nil {
+   643			return err
+   644		}
+   645		var live []capacity.Class
+   646		for _, e := range m.t.entries {
+   647			if !e.Terminal() {
+   648				live = append(live, e.claimClass())
+   649			}
+   650		}
+   651		return capacity.Admit(c, live, m.cfg.Host, capacity.Disk{Used: sp.Used, Avail: sp.Avail, Shared: sp.Shared})
+   652	}
+   653	
+   654	// Capacity is the manager's admission state, for status output.
+   655	type Capacity struct {
+   656		Class capacity.Class `json:"class"`
+   657		Host  capacity.Host  `json:"host"`
+   658		Space venue.Space    `json:"space"`
+   659		Live  int            `json:"live"`
+   660		// FitsIdle is how many attempts of the class fit on this host when
+   661		// idle. It is a plan figure only when the class is measured.
+   662		FitsIdle int `json:"fits_idle"`
+   663		// Classes are every job class a start may name; Class is the default.
+   664		Classes []capacity.Class `json:"classes"`
+   665		// Draining is true while the owner has set the manager draining: no new
+   666		// start is admitted, and Live counts what is left to finish.
+   667		Draining bool `json:"draining"`
+   668	}
+   669	
+   670	// Drain sets (on) or lifts (off) the drain, and reports the admission state:
+   671	// while draining, every start is refused with ReasonDraining, and attempts
+   672	// already live run to their end. It is decided under the lock that admission
+   673	// takes, so a start either was admitted before the drain or is refused.
+   674	func (m *Manager) Drain(on bool) (Capacity, error) {
+   675		m.mu.Lock()
+   676		changed := m.draining != on
+   677		m.draining = on
+   678		m.mu.Unlock()
+   679		if changed {
+   680			kind := "drain-lifted"
+   681			if on {
+   682				kind = "drain-set"
+   683			}
+   684			m.event(kind, "", 0, "")
+   685		}
+   686		return m.Capacity()
+   687	}
+   688	
+   689	// Capacity reports the admission state.
+   690	func (m *Manager) Capacity() (Capacity, error) {
+   691		sp, err := m.cfg.Space()
+   692		if err != nil {
+   693			return Capacity{}, err
+   694		}
+   695		m.mu.Lock()
+   696		live, draining := 0, m.draining
+   697		for _, e := range m.t.entries {
+   698			if !e.Terminal() {
+   699				live++
+   700			}
+   701		}
+   702		m.mu.Unlock()
+   703		d := capacity.Disk{Used: sp.Used, Avail: sp.Avail, Shared: sp.Shared}
+   704		var classes []capacity.Class
+   705		for _, jc := range m.cfg.Classes {
+   706			classes = append(classes, jc.Class)
+   707		}
+   708		return Capacity{Class: m.cfg.Class, Host: m.cfg.Host, Space: sp, Live: live,
+   709			FitsIdle: capacity.Fits(m.cfg.Class, m.cfg.Host, d), Classes: classes, Draining: draining}, nil
+   710	}
+   711	
+   712	func (m *Manager) startTime(pid int) (string, error) {
+   713		for i := 0; i < 10; i++ {
+   714			ps, err := m.cfg.Procs.List()
+   715			if err == nil {
+   716				if p, ok := proc.Find(ps, pid); ok {
+   717					return p.Start, nil
+   718				}
+   719			}
+   720			time.Sleep(100 * time.Millisecond)
+   721		}
+   722		return "", fmt.Errorf("manager: pid %d not visible to ps", pid)
+   723	}
+   724	
+   725	// Stop asks a live attempt's helper to stop. The attempt stays "stopping"
+   726	// until the helper has actually exited.
+   727	func (m *Manager) Stop(id string) (Entry, error) {
+   728		m.mu.Lock()
+   729		defer m.mu.Unlock()
+   730		e, ok := m.t.entries[id]
+   731		if !ok {
+   732			return Entry{}, fmt.Errorf("manager: no attempt %s", id)
+   733		}
+   734		if e.Terminal() {
+   735			return *e, nil
+   736		}
+   737		// Re-check identity right before signalling: the helper may have ended
+   738		// since the last poll and its pid been reused.
+   739		if !m.sameHelperAlive(e.PID, id) {
+   740			return *e, fmt.Errorf("manager: helper for %s is not running; its end will be recorded", id)
+   741		}
+   742		if err := syscall.Kill(e.PID, syscall.SIGTERM); err != nil {
+   743			return *e, fmt.Errorf("manager: signalling helper: %w", err)
+   744		}
+   745		e.State = StateStopping
+   746		m.event("stop-requested", id, e.PID, "")
+   747		return *e, m.t.save()
+   748	}
+   749	
+   750	// Remove deletes a terminal attempt's record from the table and the data root.
+   751	func (m *Manager) Remove(id string) error {
+   752		m.mu.Lock()
+   753		defer m.mu.Unlock()
+   754		return m.removeLocked(id, "")
+   755	}
+   756	
+   757	// removeLocked is Remove with m.mu held and a ledger note for the removal.
+   758	func (m *Manager) removeLocked(id, note string) error {
+   759		e, ok := m.t.entries[id]
+   760		if !ok {
+   761			return fmt.Errorf("manager: no attempt %s", id)
+   762		}
+   763		if !e.Terminal() {
+   764			return fmt.Errorf("manager: attempt %s is %s; stop it first", id, e.State)
+   765		}
+   766		v := m.cfg.Venue
+   767		if v.IsOpen(venue.KindVolume, "attempt-"+id) {
+   768			if err := v.TeardownNote(venue.KindVolume, "attempt-"+id, note); err != nil {
+   769				return err
+   770			}
+   771		}
+   772		delete(m.t.entries, id)
+   773		m.event("removed", id, 0, note)
+   774		return m.t.save()
+   775	}
+   776	
+   777	// List returns every attempt. A live helper is never reported as ended.
+   778	func (m *Manager) List() []Entry {
+   779		m.mu.Lock()
+   780		defer m.mu.Unlock()
+   781		return m.t.list()
+   782	}
+   783	
+   784	// watch polls live entries and finishes those whose helper has gone.
+   785	func (m *Manager) watch() {
+   786		tick := time.NewTicker(m.cfg.Poll)
+   787		defer tick.Stop()
+   788		for {
+   789			select {
+   790			case <-m.done:
+   791				return
+   792			case <-tick.C:
+   793			}
+   794			m.poll()
+   795		}
+   796	}
+   797	
+   798	// poll checks every live entry once. The entries are copied before the
+   799	// processes are listed, so every entry judged was spawned before the listing
+   800	// it is judged against: a listing taken first could miss a helper that Start
+   801	// spawned while the watcher waited for the lock. An end is recorded only
+   802	// when a second, fresh listing agrees.
+   803	func (m *Manager) poll() {
+   804		m.mu.Lock()
+   805		var live []Entry
+   806		for _, e := range m.t.entries {
+   807			if !e.Terminal() {
+   808				live = append(live, *e)
+   809			}
+   810		}
+   811		m.mu.Unlock()
+   812		if len(live) == 0 {
+   813			m.orphanSweep(nil, false)
+   814			return
+   815		}
+   816		ps, err := m.cfg.Procs.List()
+   817		if err != nil {
+   818			return // unknown: change nothing
+   819		}
+   820		m.noteSeen(live, ps)
+   821		m.orphanSweep(ps, false)
+   822		m.mu.Lock()
+   823		m.linkVMs(ps)
+   824		if m.samplePeaks(ps, time.Now()) {
+   825			m.t.save()
+   826		}
+   827		m.mu.Unlock()
+   828		m.checkDiskFull(live)
+   829		m.checkTimeLimits(live, time.Now())
+   830		for _, e := range live {
+   831			if m.isHelperOf(ps, e) {
+   832				m.observe(e.Attempt)
+   833				continue
+   834			}
+   835			again, err := m.cfg.Procs.List()
+   836			if err != nil || m.isHelperOf(again, e) {
+   837				continue
+   838			}
+   839			st, reason, code := m.terminalFromStatus(e.Attempt)
+   840			m.finish(e.Attempt, st, reason, code)
+   841		}
+   842	}
+   843	
+   844	// markHostCondition records that condition held on the host while attempt
+   845	// id was live. The first condition recorded is kept.
+   846	func (m *Manager) markHostCondition(id, condition string) {
+   847		m.mu.Lock()
+   848		defer m.mu.Unlock()
+   849		if e := m.t.entries[id]; e != nil && !e.Terminal() && e.HostCondition == "" {
+   850			e.HostCondition = condition
+   851			m.t.save()
+   852			m.event(condition, id, e.PID, "")
+   853		}
+   854	}
+   855	
+   856	// markDiskFull records the first host condition: the data root's filesystem
+   857	// was full (under capacity.DiskFullBytes free) while the attempt was live.
+   858	func (m *Manager) markDiskFull(id string) { m.markHostCondition(id, capacity.ReasonHostDiskFull) }
+   859	
+   860	// checkDiskFull samples the data root's free space for the live entries. On
+   861	// a full host it marks them all, and stops any whose helper has made no
+   862	// progress for StallWait: a paused or hung guest never ends by itself. A
+   863	// helper that ignores the stop is killed after a second StallWait.
+   864	func (m *Manager) checkDiskFull(live []Entry) {
+   865		sp, err := m.cfg.Space()
+   866		if err != nil || sp.Avail >= capacity.DiskFullBytes {
+   867			return
+   868		}
+   869		for _, e := range live {
+   870			m.markDiskFull(e.Attempt)
+   871			idle := time.Since(m.lastProgress(e.Attempt))
+   872			if idle < m.cfg.StallWait {
+   873				continue
+   874			}
+   875			m.mu.Lock()
+   876			cur := m.t.entries[e.Attempt]
+   877			if cur == nil || cur.Terminal() || !m.sameHelperAlive(cur.PID, cur.Attempt) {
+   878				m.mu.Unlock()
+   879				continue
+   880			}
+   881			sig, what := syscall.SIGTERM, "stall-sigterm"
+   882			if cur.State == StateStopping && idle >= 2*m.cfg.StallWait {
+   883				sig, what = syscall.SIGKILL, "stall-sigkill"
+   884			} else if cur.State == StateStopping {
+   885				m.mu.Unlock()
+   886				continue
+   887			}
+   888			syscall.Kill(cur.PID, sig)
+   889			cur.State = StateStopping
+   890			m.t.save()
+   891			m.mu.Unlock()
+   892			m.event(what, e.Attempt, e.PID, fmt.Sprintf("host full; no progress for %s", idle.Round(time.Second)))
+   893		}
+   894	}
+   895	
+   896	// noteSeen records when poll first saw each live helper, and forgets ended
+   897	// ones. The first sighting starts the stall clock: a helper adopted after a
+   898	// restart gets a full StallWait before it is judged.
+   899	func (m *Manager) noteSeen(live []Entry, ps []proc.Process) {
+   900		seen := map[string]time.Time{}
+   901		for _, e := range live {
+   902			if !m.isHelperOf(ps, e) {
+   903				continue
+   904			}
+   905			if t, ok := m.seen[e.Attempt]; ok {
+   906				seen[e.Attempt] = t
+   907			} else {
+   908				seen[e.Attempt] = time.Now()
+   909			}
+   910		}
+   911		m.seen = seen
+   912	}
+   913	
+   914	// lastProgress is the newest sign of life from an attempt: a change to its
+   915	// status or output, or else its first sighting. The helper's own CPU time
+   916	// is no sign: the guest runs in Virtualization's XPC service, not in the
+   917	// helper.
+   918	func (m *Manager) lastProgress(id string) time.Time {
+   919		t := m.seen[id]
+   920		for _, f := range []string{"status.json", "output.log"} {
+   921			if fi, err := os.Stat(filepath.Join(m.cfg.Venue.Root(), attemptsDir, id, f)); err == nil && fi.ModTime().After(t) {
+   922				t = fi.ModTime()
+   923			}
+   924		}
+   925		return t
+   926	}
+   927	
+   928	// isHelperOf reports whether ps shows e's own helper: its pid, start time,
+   929	// uid, executable and attempt.
+   930	func (m *Manager) isHelperOf(ps []proc.Process, e Entry) bool {
+   931		p, ok := proc.Find(ps, e.PID)
+   932		if !ok || p.Start != e.Start || p.UID != m.cfg.UID {
+   933			return false
+   934		}
+   935		a, isHelper := helperAttempt(p.Args, m.cfg.HostBin)
+   936		return isHelper && a == e.Attempt
+   937	}
+   938	
+   939	// observe moves a live attempt from starting to running once its helper says so.
+   940	func (m *Manager) observe(id string) {
+   941		phase, _ := m.readStatus(id)
+   942		m.mu.Lock()
+   943		defer m.mu.Unlock()
+   944		e := m.t.entries[id]
+   945		if e != nil && e.State == StateStarting && phase["phase"] == "running" {
+   946			e.State = StateRunning
+   947			m.t.save()
+   948			m.event("running", id, e.PID, "")
+   949		}
+   950	}
+   951	
+   952	func (m *Manager) readStatus(id string) (map[string]string, error) {
+   953		b, err := os.ReadFile(filepath.Join(m.cfg.Venue.Root(), attemptsDir, id, "status.json"))
+   954		if err != nil {
+   955			return nil, err
+   956		}
+   957		var s map[string]string
+   958		return s, json.Unmarshal(b, &s)
+   959	}
+   960	
+   961	// terminalFromStatus reads the ended helper's last status.
+   962	func (m *Manager) terminalFromStatus(id string) (State, string, *int) {
+   963		s, err := m.readStatus(id)
+   964		if err != nil {
+   965			return StateLost, "helper gone; no status", nil
+   966		}
+   967		// The helper reads the free space as its guest ends, before deleting
+   968		// the guest frees the clone; a full host then marks the entry.
+   969		if free, err := strconv.ParseInt(s["host_free_bytes"], 10, 64); err == nil && free >= 0 && free < capacity.DiskFullBytes {
+   970			m.markDiskFull(id)
+   971		}
+   972		switch s["phase"] {
+   973		case "exited":
+   974			var code int
+   975			fmt.Sscan(s["exit_code"], &code)
+   976			return StateExited, "", &code
+   977		case "stopped":
+   978			return StateStopped, "", nil
+   979		case "failed":
+   980			return StateFailed, s["error"], nil
+   981		}
+   982		return StateLost, "helper gone in phase " + s["phase"], nil
+   983	}
+   984	
+   985	// finish records an attempt's end and tears its guest's object down.
+   986	func (m *Manager) finish(id string, st State, reason string, code *int) {
+   987		m.mu.Lock()
+   988		e := m.t.entries[id]
+   989		if e == nil || e.Terminal() {
+   990			m.mu.Unlock()
+   991			return
+   992		}
+   993		// A compromised host fails the attempt under the condition's name,
+   994		// whatever shape the failure took. Even an exit 0 is failed: on the
+   995		// bounded volume the guest's fsync got EIO and a command that went on
+   996		// exited 0, so a result produced while the host could not honour the
+   997		// guest is not a result. The exit code is kept.
+   998		detail := string(st)
+   999		if code != nil {
+  1000			detail += fmt.Sprintf(" %d", *code)
+  1001		}
+  1002		if reason != "" {
+  1003			detail += ": " + reason
+  1004		}
+  1005		switch {
+  1006		case e.HostCondition != "":
+  1007			st, reason = StateFailed, e.HostCondition+" ("+detail+")"
+  1008		case e.TimedOut:
+  1009			// Stopped by the class's time limit: whatever the helper then reported,
+  1010			// the attempt ran out of time. The exit code, if any, is kept.
+  1011			lim := time.Duration(e.claimClass().TimeLimitSeconds) * time.Second
+  1012			st, reason = StateTimedOut, fmt.Sprintf("time limit %s (%s)", lim, detail)
+  1013		}
+  1014		e.State, e.Reason, e.ExitCode, e.Ended = st, reason, code, time.Now().UTC()
+  1015		e.Log = recordLog(filepath.Join(m.cfg.Venue.Root(), attemptsDir, id), e.claimClass().LogCapBytes)
+  1016		if len(e.OutputNames) > 0 {
+  1017			e.Outputs = collectOutputs(filepath.Join(m.cfg.Venue.Root(), attemptsDir, id), e.OutputNames)
+  1018		}
+  1019		m.closeProxy(id)
+  1020		m.t.save()
+  1021		final := *e
+  1022		m.mu.Unlock()
+  1023		m.event("ended-"+string(st), id, e.PID, reason)
+  1024		m.writeResult(final)
+  1025		m.teardownVM(id)
+  1026		m.evict()
+  1027	}
+  1028	
+  1029	func (s *Source) base() string {
+  1030		if s.Base == "" {
+  1031			return "main"
+  1032		}
+  1033		return s.Base
+  1034	}
+  1035	
+  1036	func (s *Source) kind() string {
+  1037		if s.Git {
+  1038			return "bundle"
+  1039		}
+  1040		return "tar"
+  1041	}
+  1042	
+  1043	func (s *Source) file() string {
+  1044		if s.Git {
+  1045			return "source.bundle"
+  1046		}
+  1047		return "source.tar"
+  1048	}
+  1049	
+  1050	// writeSource puts the attempt's source in its record: a tar of the pinned
+  1051	// tree, or with Git a bundle of the branch and base that holds the pinned
+  1052	// commit.
+  1053	func (m *Manager) writeSource(ctx context.Context, src *Source, sha, rec string) error {
+  1054		dst := filepath.Join(rec, src.file())
+  1055		if src.Git && src.BaseSHA != "" {
+  1056			return m.cfg.Mirrors.BundleAt(ctx, src.Mirror, sha, src.BaseSHA, dst)
+  1057		}
+  1058		if src.Git {
+  1059			return m.cfg.Mirrors.Bundle(ctx, src.Mirror, sha, src.Ref, src.base(), dst)
+  1060		}
+  1061		return m.cfg.Mirrors.Snapshot(ctx, src.Mirror, sha, dst)
+  1062	}
+  1063	
+  1064	// accessArgs are the helper's flags for who the job runs as and what it may
+  1065	// write: a read-only source, or, with no source in a class that requires it,
+  1066	// the job user (POMAR-SOW-06 §4.2).
+  1067	func accessArgs(src *Source, jc JobClass) []string {
+  1068		switch {
+  1069		case src != nil && src.ReadOnly:
+  1070			return []string{"--readonly-source", "yes"}
+  1071		case src == nil && jc.JobUser:
+  1072			return []string{"--job-user", "yes"}
+  1073		}
+  1074		return nil
+  1075	}
+  1076	
+  1077	// verifyBases verifies each class's base once, at the manager's start and
+  1078	// before either socket is open (elders' note of 2026-09-26 on POMAR-SOW-06
+  1079	// §9). A base that fails stays unverified: starts in its class are refused
+  1080	// with base-unverified until it passes, rather than hashed inline.
+  1081	func (m *Manager) verifyBases() {
+  1082		for _, jc := range m.cfg.Classes {
+  1083			if jc.VerifyBase == nil {
+  1084				continue
+  1085			}
+  1086			if err := jc.VerifyBase(); err != nil {
+  1087				m.event("base-verify-failed", "", 0, jc.Class.Name+": "+err.Error())
+  1088				continue
+  1089			}
+  1090			m.event("base-verified", "", 0, jc.Class.Name)
+  1091		}
+  1092	}
+  1093	
+  1094	// checkExactSource refuses a malformed head-and-base start before anything is
+  1095	// synced or created: a base needs a head and a repository source, and both
+  1096	// must be full SHAs. Without a base, a start needs a ref.
+  1097	func checkExactSource(src *Source) error {
+  1098		if src == nil {
+  1099			return nil
+  1100		}
+  1101		if src.BaseSHA == "" {
+  1102			if src.Ref == "" {
+  1103				return errors.New("manager: a source needs a ref, or a sha and a base_sha")
+  1104			}
+  1105			return nil
+  1106		}
+  1107		switch {
+  1108		case !src.Git:
+  1109			return errors.New("manager: base_sha needs a repository source (git): a tree has no history to diff")
+  1110		case src.SHA == "":
+  1111			return errors.New("manager: base_sha needs sha, the head commit")
+  1112		case !fullSHA.MatchString(src.SHA) || !fullSHA.MatchString(src.BaseSHA):
+  1113			return fmt.Errorf("manager: sha %q and base_sha %q must both be full commit SHAs", src.SHA, src.BaseSHA)
+  1114		}
+  1115		return nil
+  1116	}
+  1117	
+  1118	// settleSource syncs a start's mirror (when the manager syncs its own), pins
+  1119	// its commit, and judges reachability at that sync, all under the sync lock
+  1120	// so no other start's fetch runs between them:
+  1121	//   - a ref alone is pinned to its tip; a ref that is a raw SHA must be
+  1122	//     reachable like any head;
+  1123	//   - a SHA with a ref must be in that branch's history;
+  1124	//   - a head with a base: the head reachable from a synced branch or pull
+  1125	//     request (refs/heads/*, refs/pull/*), the base from its branch
+  1126	//     (Source.Base, default main).
+  1127	//
+  1128	// The refs that reached them are returned with their tips at that sync. A
+  1129	// mirror that cannot be synced or is not there is refused with
+  1130	// mirror-unavailable; a commit it lacks or does not reach, with
+  1131	// commit-unknown; both before any capacity is claimed.
+  1132	func (m *Manager) settleSource(id string, src *Source) (string, *mirror.Reach, error) {
+  1133		refuse := func(reason string, err error) (string, *mirror.Reach, error) {
+  1134			ref := &capacity.Refusal{Reason: reason, Detail: err.Error()}
+  1135			m.event("start-refused", id, 0, ref.Error())
+  1136			return "", nil, ref
+  1137		}
+  1138		m.syncMu.Lock()
+  1139		defer m.syncMu.Unlock()
+  1140		if m.cfg.MirrorURLs != nil {
+  1141			url, ok := m.cfg.MirrorURLs[src.Mirror]
+  1142			if !ok {
+  1143				return "", nil, fmt.Errorf("manager: mirror %q is not one this manager syncs", src.Mirror)
+  1144			}
+  1145			ctx, cancel := context.WithTimeout(context.Background(), 10*time.Minute)
+  1146			err := m.cfg.Mirrors.Sync(ctx, src.Mirror, url)
+  1147			cancel()
+  1148			if err != nil {
+  1149				return refuse(capacity.ReasonMirrorUnavailable, fmt.Errorf("syncing mirror %q: %w", src.Mirror, err))
+  1150			}
+  1151		}
+  1152		ctx, cancel := context.WithTimeout(context.Background(), 2*time.Minute)
+  1153		defer cancel()
+  1154		var sha string
+  1155		var r mirror.Reach
+  1156		var err error
+  1157		switch {
+  1158		case src.BaseSHA != "":
+  1159			sha = src.SHA
+  1160			r, err = m.cfg.Mirrors.Reachable(ctx, src.Mirror, src.SHA, src.BaseSHA, src.base())
+  1161		case src.SHA != "":
+  1162			if sha, err = m.cfg.Mirrors.ResolveAt(ctx, src.Mirror, src.Ref, src.SHA); err == nil {
+  1163				r, err = m.cfg.Mirrors.Reachable(ctx, src.Mirror, sha, "", "")
+  1164			}
+  1165		default:
+  1166			if sha, err = m.cfg.Mirrors.Resolve(ctx, src.Mirror, src.Ref); err == nil {
+  1167				r, err = m.cfg.Mirrors.Reachable(ctx, src.Mirror, sha, "", "")
+  1168			}
+  1169		}
+  1170		switch {
+  1171		case errors.Is(err, mirror.ErrNoMirror):
+  1172			return refuse(capacity.ReasonMirrorUnavailable, err)
+  1173		case errors.Is(err, mirror.ErrUnknownCommit):
+  1174			return refuse(capacity.ReasonCommitUnknown, err)
+  1175		case err != nil:
+  1176			return "", nil, err
+  1177		}
+  1178		return sha, &r, nil
+  1179	}
+  1180	
+  1181	// checkTimeLimits stops each live attempt that has outlived its class's time
+  1182	// limit (elders' ruling r30 §4.1 item 2): SIGTERM first, then SIGKILL once a
+  1183	// further StallWait has passed with the helper still alive. The attempt is
+  1184	// marked timed out when first signalled, and finish records it timed-out
+  1185	// whatever the helper then reports: a hung job never holds a slot for ever.
+  1186	func (m *Manager) checkTimeLimits(live []Entry, now time.Time) {
+  1187		for _, e := range live {
+  1188			if e.Created.IsZero() {
+  1189				continue // no admission time recorded: never judged against a limit
+  1190			}
+  1191			lim := time.Duration(e.claimClass().TimeLimitSeconds) * time.Second
+  1192			if lim <= 0 {
+  1193				continue
+  1194			}
+  1195			over := now.Sub(e.Created) - lim
+  1196			if over < 0 {
+  1197				continue
+  1198			}
+  1199			m.mu.Lock()
+  1200			cur := m.t.entries[e.Attempt]
+  1201			if cur == nil || cur.Terminal() || !m.sameHelperAlive(cur.PID, cur.Attempt) {
+  1202				m.mu.Unlock()
+  1203				continue
+  1204			}
+  1205			sig, what := syscall.SIGTERM, "time-limit-sigterm"
+  1206			switch {
+  1207			case !cur.TimedOut:
+  1208				cur.TimedOut = true
+  1209			case over >= m.cfg.StallWait:
+  1210				sig, what = syscall.SIGKILL, "time-limit-sigkill"
+  1211			default:
+  1212				m.mu.Unlock()
+  1213				continue
+  1214			}
+  1215			syscall.Kill(cur.PID, sig)
+  1216			cur.State = StateStopping
+  1217			m.t.save()
+  1218			m.mu.Unlock()
+  1219			m.event(what, e.Attempt, e.PID, fmt.Sprintf("class %s time limit %s", e.claimClass().Name, lim))
+  1220		}
+  1221	}
+  1222	
+  1223	// Get returns one attempt's entry.
+  1224	func (m *Manager) Get(id string) (Entry, bool) {
+  1225		m.mu.Lock()
+  1226		defer m.mu.Unlock()
+  1227		e, ok := m.t.entries[id]
+  1228		if !ok {
+  1229			return Entry{}, false
+  1230		}
+  1231		return *e, true
+  1232	}
+  1233	
+  1234	// sourceJSON is an attempt's source.json: what was asked for, what it was
+  1235	// pinned to, and how it was reachable at admission. A head-and-base start
+  1236	// records the base SHA it named, not a branch (the elders' ruling of
+  1237	// 2026-09-27 17:21Z §4).
+  1238	func sourceJSON(src *Source, sha string, reach *mirror.Reach) map[string]any {
+  1239		sj := map[string]any{"mirror": src.Mirror, "ref": src.Ref, "sha": sha, "git": src.Git, "reach": reach}
+  1240		if src.BaseSHA != "" {
+  1241			sj["base_sha"] = src.BaseSHA
+  1242		} else if src.Git {
+  1243			sj["base"] = src.base()
+  1244		}
+  1245		return sj
+  1246	}
+  1247	
+  1248	// drainRefusal is the draining refusal, or nil; m.mu must be held.
+  1249	func (m *Manager) drainRefusal(id string) error {
+  1250		if !m.draining {
+  1251			return nil
+  1252		}
+  1253		ref := &capacity.Refusal{Reason: capacity.ReasonDraining,
+  1254			Detail: "the manager is draining: attempts already live finish, and no new one is admitted until the owner lifts the drain"}
+  1255		m.event("start-refused", id, 0, ref.Error())
+  1256		return ref
+  1257	}
+  1258	
+  1259	// refuseIfDraining is drainRefusal for callers that do not hold m.mu.
+  1260	func (m *Manager) refuseIfDraining(id string) error {
+  1261		m.mu.Lock()
+  1262		defer m.mu.Unlock()
+  1263		return m.drainRefusal(id)
+  1264	}

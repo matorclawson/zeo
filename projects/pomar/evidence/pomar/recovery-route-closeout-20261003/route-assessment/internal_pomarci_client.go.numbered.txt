@@ -1,0 +1,731 @@
+     1	// Package pomarci runs one CI job on Pomar, the MacBook's VM job service, and
+     2	// returns its result only after checking it against the manager's pinned
+     3	// ed25519 key (elders' ruling on org issue #728, §4.2).
+     4	//
+     5	// It speaks Pomar's control-socket API as Pomar's own client does
+     6	// (zeroemployeeorg/pomar internal/manager/server.go, result.go, outputs.go and
+     7	// cmd/pomar/main.go): one POST /v1/attempts naming the class, the mirror and
+     8	// the commit; GET /v1/attempts to follow it; GET /v1/attempts/{id}/result for
+     9	// the signed document; GET /v1/attempts/{id}/outputs/output.log for the log.
+    10	// It never reads Pomar's data root and refuses the owner's socket.
+    11	package pomarci
+    12	
+    13	import (
+    14		"bytes"
+    15		"context"
+    16		"crypto/ed25519"
+    17		"crypto/sha256"
+    18		"encoding/base64"
+    19		"encoding/hex"
+    20		"encoding/json"
+    21		"errors"
+    22		"fmt"
+    23		"io"
+    24		"net"
+    25		"net/http"
+    26		"path/filepath"
+    27		"regexp"
+    28		"slices"
+    29		"strings"
+    30		"time"
+    31	)
+    32	
+    33	// Stable diagnostics. Pomar's own error text is untrusted and never surfaces.
+    34	var (
+    35		ErrStartInvalid           = errors.New("pomar.start_invalid")
+    36		ErrSocketRefused          = errors.New("pomar.socket_refused")
+    37		ErrPublicKeyInvalid       = errors.New("pomar.public_key_invalid")
+    38		ErrLogBoundInvalid        = errors.New("pomar.log_bound_invalid")
+    39		ErrUnavailable            = errors.New("pomar.unavailable")
+    40		ErrResponseInvalid        = errors.New("pomar.response_invalid")
+    41		ErrStartRefused           = errors.New("pomar.start_refused")
+    42		ErrStartConflict          = errors.New("pomar.start_conflict")
+    43		ErrStartBindingMismatch   = errors.New("pomar.start_binding_mismatch")
+    44		ErrCapacityRefused        = errors.New("pomar.capacity_refused")
+    45		ErrAttemptNotFound        = errors.New("pomar.attempt_not_found")
+    46		ErrResultNotReady         = errors.New("pomar.result_not_ready")
+    47		ErrResultUnsigned         = errors.New("pomar.result_unsigned")
+    48		ErrResultSignatureInvalid = errors.New("pomar.result_signature_invalid")
+    49		ErrResultBindingMismatch  = errors.New("pomar.result_binding_mismatch")
+    50		ErrOutputMissing          = errors.New("pomar.output_missing")
+    51		ErrOutputDigestMismatch   = errors.New("pomar.output_digest_mismatch")
+    52		ErrOutputLimit            = errors.New("pomar.output_limit")
+    53	)
+    54	
+    55	// CapacityError is Pomar's claim-time refusal (HTTP 503). Reason is Pomar's
+    56	// capacity.Refusal reason (for example base-unverified), kept only when it
+    57	// is a plain token.
+    58	type CapacityError struct{ Reason string }
+    59	
+    60	func (e *CapacityError) Error() string        { return ErrCapacityRefused.Error() }
+    61	func (e *CapacityError) Is(target error) bool { return target == ErrCapacityRefused }
+    62	
+    63	const (
+    64		// LogName is the named output the job's log is written to. Pomar signs
+    65		// only named outputs' digests; its own output.log is neither served on
+    66		// the control socket nor bound by result.json.
+    67		LogName = "output.log"
+    68		// DefaultMaxLogBytes is Pomar's MaxOutputsBytes (64 MiB across an
+    69		// attempt's outputs), which is also the controller's default log bound.
+    70		DefaultMaxLogBytes = 64 << 20
+    71		maxLogBound        = 1 << 30
+    72		// ResultSchema is Pomar's result.Schema.
+    73		ResultSchema = "pomar.result/v1"
+    74		// DefaultBaseBranch is Pomar's Source.base() default.
+    75		DefaultBaseBranch = "main"
+    76	
+    77		ownerSocketName = "manager.sock" // manager.SocketPath: the owner's, never ours
+    78		maxReplyBytes   = 1 << 20
+    79		maxListBytes    = 32 << 20
+    80		sha256Header    = "X-Pomar-Sha256" // manager.OutputSHA256Header
+    81		defaultPoll     = 2 * time.Second
+    82	)
+    83	
+    84	var (
+    85		idPattern     = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,39}$`)   // manager.validID
+    86		mirrorPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`) // mirror.validName
+    87		classPattern  = regexp.MustCompile(`^[a-z0-9][a-z0-9-]{0,31}$`)
+    88		branchPattern = regexp.MustCompile(`^[A-Za-z0-9][A-Za-z0-9._/-]{0,127}$`)
+    89		shaPattern    = regexp.MustCompile(`^[0-9a-f]{40}$`)
+    90		digestPattern = regexp.MustCompile(`^[0-9a-f]{64}$`)
+    91		reasonPattern = regexp.MustCompile(`^[a-z0-9][a-z0-9._-]{0,63}$`)
+    92	)
+    93	
+    94	// Client talks to Pomar's control socket (group pomarctl). PublicKey is the
+    95	// manager's result-signing key, pinned out of band: the client never asks
+    96	// the manager which key to trust.
+    97	type Client struct {
+    98		Socket    string
+    99		PublicKey ed25519.PublicKey
+   100		// MaxLogBytes bounds output.log; zero is DefaultMaxLogBytes.
+   101		MaxLogBytes int64
+   102		// HTTP replaces the socket transport in tests.
+   103		HTTP *http.Client
+   104	}
+   105	
+   106	// Job is one CI run: `make verify RELEASE_BASE=<Base>` on commit Head of
+   107	// Mirror, in Class. The class fixes image, vCPUs, memory, time limit and
+   108	// egress; the client never names an image, a URL or a bundle.
+   109	type Job struct {
+   110		ID     string
+   111		Class  string
+   112		Mirror string
+   113		Head   string
+   114		Base   string
+   115		// Branch, when set, gives the guest a repository (Pomar's Source.Git): a
+   116		// bundle of Branch and BaseBranch checked out at the commit Branch
+   117		// resolves to, which must be Head. Empty sends Head itself as the ref and
+   118		// the guest gets a tree with no history.
+   119		Branch     string
+   120		BaseBranch string
+   121	}
+   122	
+   123	// Command is the argv Pomar runs in /work. The shell only redirects the log
+   124	// into the named output that the signed result binds by sha256; exec keeps
+   125	// make's exit status as the attempt's.
+   126	func (j Job) Command() []string {
+   127		return []string{"/bin/sh", "-c", "exec make verify RELEASE_BASE=" + j.Base + " >/pomar/outputs/" + LogName + " 2>&1"}
+   128	}
+   129	
+   130	func (j Job) baseBranch() string {
+   131		if j.BaseBranch == "" {
+   132			return DefaultBaseBranch
+   133		}
+   134		return j.BaseBranch
+   135	}
+   136	
+   137	// source is Pomar's manager.Source as this job sends it.
+   138	func (j Job) source() *wireSource {
+   139		if j.Branch == "" {
+   140			return &wireSource{Mirror: j.Mirror, Ref: j.Head}
+   141		}
+   142		return &wireSource{Mirror: j.Mirror, Ref: j.Branch, Git: true, Base: j.baseBranch()}
+   143	}
+   144	
+   145	// Validate refuses a job before any request is made.
+   146	func (j Job) Validate() error {
+   147		if !idPattern.MatchString(j.ID) || !classPattern.MatchString(j.Class) || !mirrorPattern.MatchString(j.Mirror) || strings.Contains(j.Mirror, "..") {
+   148			return ErrStartInvalid
+   149		}
+   150		if !shaPattern.MatchString(j.Head) || !shaPattern.MatchString(j.Base) || j.Head == j.Base {
+   151			return ErrStartInvalid
+   152		}
+   153		if j.Branch == "" {
+   154			if j.BaseBranch != "" {
+   155				return ErrStartInvalid
+   156			}
+   157			return nil
+   158		}
+   159		if !validBranch(j.Branch) || !validBranch(j.baseBranch()) {
+   160			return ErrStartInvalid
+   161		}
+   162		return nil
+   163	}
+   164	
+   165	func validBranch(b string) bool {
+   166		return branchPattern.MatchString(b) && !strings.Contains(b, "..") && !strings.Contains(b, "//") &&
+   167			!strings.HasSuffix(b, "/") && !strings.HasSuffix(b, ".") && !strings.HasSuffix(b, ".lock") && !shaPattern.MatchString(b)
+   168	}
+   169	
+   170	// wireSource and startRequest mirror manager.Source and manager.StartRequest.
+   171	type wireSource struct {
+   172		Mirror   string `json:"mirror"`
+   173		Ref      string `json:"ref"`
+   174		Git      bool   `json:"git,omitempty"`
+   175		Base     string `json:"base,omitempty"`
+   176		ReadOnly bool   `json:"readonly,omitempty"`
+   177	}
+   178	
+   179	type startRequest struct {
+   180		ID      string      `json:"id"`
+   181		Command []string    `json:"command"`
+   182		Source  *wireSource `json:"source,omitempty"`
+   183		Class   string      `json:"class,omitempty"`
+   184		Outputs []string    `json:"outputs,omitempty"`
+   185	}
+   186	
+   187	// PinnedSource mirrors manager.PinnedSource: the ref asked for and the
+   188	// commit Pomar pinned it to at admission.
+   189	type PinnedSource struct {
+   190		Mirror string `json:"mirror"`
+   191		Ref    string `json:"ref"`
+   192		SHA    string `json:"sha"`
+   193		Git    bool   `json:"git,omitempty"`
+   194		Base   string `json:"base,omitempty"`
+   195	}
+   196	
+   197	// ClassRef is the name of Pomar's capacity.Class, the part the client binds.
+   198	type ClassRef struct {
+   199		Name string `json:"name"`
+   200	}
+   201	
+   202	// OutputRecord mirrors manager.OutputRecord.
+   203	type OutputRecord struct {
+   204		Name   string `json:"name"`
+   205		Status string `json:"status"`
+   206		Bytes  int64  `json:"bytes,omitempty"`
+   207		SHA256 string `json:"sha256,omitempty"`
+   208	}
+   209	
+   210	// Attempt is the part of manager.Entry the controller reads. It is progress
+   211	// only; nothing in it is evidence until Result verifies the signed document.
+   212	type Attempt struct {
+   213		Attempt       string        `json:"attempt"`
+   214		Command       []string      `json:"command"`
+   215		State         string        `json:"state"`
+   216		Reason        string        `json:"reason,omitempty"`
+   217		ExitCode      *int          `json:"exit_code,omitempty"`
+   218		Class         ClassRef      `json:"class"`
+   219		Source        *PinnedSource `json:"source,omitempty"`
+   220		HostCondition string        `json:"host_condition,omitempty"`
+   221		OutputNames   []string      `json:"output_names,omitempty"`
+   222		// Resumed is set when Start found the attempt already there (409).
+   223		Resumed bool `json:"-"`
+   224	}
+   225	
+   226	// Terminal is manager.Entry.Terminal.
+   227	func (a Attempt) Terminal() bool {
+   228		switch a.State {
+   229		case "exited", "stopped", "failed", "lost":
+   230			return true
+   231		}
+   232		return false
+   233	}
+   234	
+   235	// VerifiedResult exists only after the signature, the bindings and the log
+   236	// digest have all been checked.
+   237	type VerifiedResult struct {
+   238		Attempt       string
+   239		Class         string
+   240		Mirror        string
+   241		Head          string
+   242		Base          string
+   243		State         string
+   244		ExitCode      *int
+   245		Reason        string
+   246		HostCondition string
+   247		// Document is the exact canonical bytes the signature covers.
+   248		Document  []byte
+   249		Signature []byte
+   250		KeyID     string
+   251		// Log is output.log as copied out; LogStatus is Pomar's output status
+   252		// ("ok", or why there is none for an attempt that did not exit).
+   253		Log       []byte
+   254		LogSHA256 string
+   255		LogStatus string
+   256	}
+   257	
+   258	// Passed is a clean exit 0 with no host condition.
+   259	func (r VerifiedResult) Passed() bool {
+   260		return r.State == "exited" && r.ExitCode != nil && *r.ExitCode == 0 && r.HostCondition == ""
+   261	}
+   262	
+   263	func (c Client) logLimit() (int64, error) {
+   264		if c.MaxLogBytes == 0 {
+   265			return DefaultMaxLogBytes, nil
+   266		}
+   267		if c.MaxLogBytes < 1 || c.MaxLogBytes > maxLogBound {
+   268			return 0, ErrLogBoundInvalid
+   269		}
+   270		return c.MaxLogBytes, nil
+   271	}
+   272	
+   273	// checkSocket refuses a relative path and the owner's socket: the controller
+   274	// reaches Pomar only through the control socket's group.
+   275	func (c Client) checkSocket() error {
+   276		if c.HTTP != nil && c.Socket == "" {
+   277			return nil
+   278		}
+   279		if c.Socket == "" || !filepath.IsAbs(c.Socket) || filepath.Clean(c.Socket) != c.Socket || filepath.Base(c.Socket) == ownerSocketName {
+   280			return ErrSocketRefused
+   281		}
+   282		return nil
+   283	}
+   284	
+   285	func (c Client) client() *http.Client {
+   286		if c.HTTP != nil {
+   287			return c.HTTP
+   288		}
+   289		socket := c.Socket
+   290		// No overall timeout: a start blocks while the manager syncs its mirror.
+   291		// The caller's context bounds every exchange.
+   292		return &http.Client{
+   293			Transport: &http.Transport{
+   294				DisableKeepAlives: true,
+   295				DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
+   296					return (&net.Dialer{}).DialContext(ctx, "unix", socket)
+   297				},
+   298			},
+   299			CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse },
+   300		}
+   301	}
+   302	
+   303	type reply struct {
+   304		status int
+   305		header http.Header
+   306		body   []byte
+   307	}
+   308	
+   309	// exchange sends one request and reads at most limit bytes of the reply.
+   310	func (c Client) exchange(ctx context.Context, method, path string, body any, limit int64) (reply, error) {
+   311		if err := c.checkSocket(); err != nil {
+   312			return reply{}, err
+   313		}
+   314		var reader io.Reader
+   315		if body != nil {
+   316			b, err := json.Marshal(body)
+   317			if err != nil {
+   318				return reply{}, ErrStartInvalid
+   319			}
+   320			reader = bytes.NewReader(b)
+   321		}
+   322		req, err := http.NewRequestWithContext(ctx, method, "http://pomar"+path, reader)
+   323		if err != nil {
+   324			return reply{}, ErrUnavailable
+   325		}
+   326		if body != nil {
+   327			req.Header.Set("Content-Type", "application/json")
+   328		}
+   329		res, err := c.client().Do(req)
+   330		if err != nil {
+   331			if ctx.Err() != nil {
+   332				return reply{}, ctx.Err()
+   333			}
+   334			return reply{}, ErrUnavailable
+   335		}
+   336		defer res.Body.Close()
+   337		b, err := io.ReadAll(io.LimitReader(res.Body, limit+1))
+   338		if err != nil {
+   339			return reply{}, ErrUnavailable
+   340		}
+   341		if int64(len(b)) > limit {
+   342			return reply{}, ErrResponseInvalid
+   343		}
+   344		return reply{status: res.StatusCode, header: res.Header, body: b}, nil
+   345	}
+   346	
+   347	func httpError(status int) error { return fmt.Errorf("pomar.http_%d", status) }
+   348	
+   349	// Start submits the job. A 409 means the attempt ID is taken: when the
+   350	// existing attempt is this job, Start resumes it; otherwise it refuses.
+   351	func (c Client) Start(ctx context.Context, job Job) (Attempt, error) {
+   352		if err := job.Validate(); err != nil {
+   353			return Attempt{}, err
+   354		}
+   355		if err := c.checkSocket(); err != nil {
+   356			return Attempt{}, err
+   357		}
+   358		req := startRequest{ID: job.ID, Command: job.Command(), Source: job.source(), Class: job.Class, Outputs: []string{LogName}}
+   359		r, err := c.exchange(ctx, http.MethodPost, "/v1/attempts", req, maxReplyBytes)
+   360		if err != nil {
+   361			return Attempt{}, err
+   362		}
+   363		switch r.status {
+   364		case http.StatusCreated:
+   365			var a Attempt
+   366			if json.Unmarshal(r.body, &a) != nil {
+   367				return Attempt{}, ErrResponseInvalid
+   368			}
+   369			if !job.admitted(a) {
+   370				return a, ErrStartBindingMismatch
+   371			}
+   372			return a, nil
+   373		case http.StatusConflict:
+   374			a, err := c.Get(ctx, job.ID)
+   375			if err != nil {
+   376				return Attempt{}, err
+   377			}
+   378			if !job.admitted(a) {
+   379				return Attempt{}, ErrStartConflict
+   380			}
+   381			a.Resumed = true
+   382			return a, nil
+   383		case http.StatusServiceUnavailable:
+   384			var refusal struct {
+   385				Reason string `json:"reason"`
+   386			}
+   387			_ = json.Unmarshal(r.body, &refusal)
+   388			if !reasonPattern.MatchString(refusal.Reason) {
+   389				refusal.Reason = "unknown"
+   390			}
+   391			return Attempt{}, &CapacityError{Reason: refusal.Reason}
+   392		case http.StatusBadRequest:
+   393			return Attempt{}, ErrStartRefused
+   394		}
+   395		return Attempt{}, httpError(r.status)
+   396	}
+   397	
+   398	// admitted reports whether an attempt entry is this job as Pomar admitted
+   399	// it. The pinned SHA may be absent only while Pomar has not written it.
+   400	func (j Job) admitted(a Attempt) bool {
+   401		src := j.source()
+   402		if a.Attempt != j.ID || a.Class.Name != j.Class || !slices.Equal(a.Command, j.Command()) || a.Source == nil {
+   403			return false
+   404		}
+   405		s := a.Source
+   406		if s.Mirror != src.Mirror || s.Ref != src.Ref || s.Git != src.Git || s.SHA != j.Head {
+   407			return false
+   408		}
+   409		return !src.Git || s.Base == src.Base
+   410	}
+   411	
+   412	// Get finds one attempt in GET /v1/attempts, the only read of an attempt
+   413	// the control socket serves.
+   414	func (c Client) Get(ctx context.Context, id string) (Attempt, error) {
+   415		if !idPattern.MatchString(id) {
+   416			return Attempt{}, ErrStartInvalid
+   417		}
+   418		r, err := c.exchange(ctx, http.MethodGet, "/v1/attempts", nil, maxListBytes)
+   419		if err != nil {
+   420			return Attempt{}, err
+   421		}
+   422		if r.status != http.StatusOK {
+   423			return Attempt{}, httpError(r.status)
+   424		}
+   425		var list []Attempt
+   426		if json.Unmarshal(r.body, &list) != nil {
+   427			return Attempt{}, ErrResponseInvalid
+   428		}
+   429		for _, a := range list {
+   430			if a.Attempt == id {
+   431				return a, nil
+   432			}
+   433		}
+   434		return Attempt{}, ErrAttemptNotFound
+   435	}
+   436	
+   437	// Wait polls until the attempt is terminal or ctx ends.
+   438	func (c Client) Wait(ctx context.Context, id string, poll time.Duration) (Attempt, error) {
+   439		if poll <= 0 {
+   440			poll = defaultPoll
+   441		}
+   442		for {
+   443			a, err := c.Get(ctx, id)
+   444			if err != nil {
+   445				return Attempt{}, err
+   446			}
+   447			if a.Terminal() {
+   448				return a, nil
+   449			}
+   450			timer := time.NewTimer(poll)
+   451			select {
+   452			case <-ctx.Done():
+   453				timer.Stop()
+   454				return Attempt{}, ctx.Err()
+   455			case <-timer.C:
+   456			}
+   457		}
+   458	}
+   459	
+   460	// Stop asks Pomar to stop a live attempt (a control-socket route).
+   461	func (c Client) Stop(ctx context.Context, id string) (Attempt, error) {
+   462		if !idPattern.MatchString(id) {
+   463			return Attempt{}, ErrStartInvalid
+   464		}
+   465		r, err := c.exchange(ctx, http.MethodPost, "/v1/attempts/"+id+"/stop", nil, maxReplyBytes)
+   466		if err != nil {
+   467			return Attempt{}, err
+   468		}
+   469		if r.status != http.StatusOK {
+   470			return Attempt{}, httpError(r.status)
+   471		}
+   472		var a Attempt
+   473		if json.Unmarshal(r.body, &a) != nil {
+   474			return Attempt{}, ErrResponseInvalid
+   475		}
+   476		return a, nil
+   477	}
+   478	
+   479	// resultReply mirrors manager.ResultReply.
+   480	type resultReply struct {
+   481		Result    json.RawMessage `json:"result"`
+   482		Signature string          `json:"signature,omitempty"`
+   483		KeyID     string          `json:"key_id,omitempty"`
+   484	}
+   485	
+   486	// resultDoc is the part of manager.resultDoc the controller binds.
+   487	type resultDoc struct {
+   488		Schema        string         `json:"schema"`
+   489		Attempt       string         `json:"attempt"`
+   490		Command       []string       `json:"command"`
+   491		CommandSHA256 string         `json:"command_sha256"`
+   492		State         string         `json:"state"`
+   493		ExitCode      *int           `json:"exit_code"`
+   494		HostCondition string         `json:"host_condition"`
+   495		Reason        string         `json:"reason"`
+   496		Class         ClassRef       `json:"class"`
+   497		Host          string         `json:"host"`
+   498		Mirror        string         `json:"mirror"`
+   499		Ref           string         `json:"ref"`
+   500		SHA           string         `json:"sha"`
+   501		Git           bool           `json:"git"`
+   502		ReleaseBase   string         `json:"release_base"`
+   503		Outputs       []OutputRecord `json:"outputs"`
+   504	}
+   505	
+   506	// Result fetches the attempt's signed result and its log, and returns them
+   507	// only when the signature verifies against the pinned key, the document
+   508	// binds this job, and the log's sha256 is the signed one.
+   509	func (c Client) Result(ctx context.Context, job Job) (VerifiedResult, error) {
+   510		if err := job.Validate(); err != nil {
+   511			return VerifiedResult{}, err
+   512		}
+   513		if len(c.PublicKey) != ed25519.PublicKeySize {
+   514			return VerifiedResult{}, ErrPublicKeyInvalid
+   515		}
+   516		limit, err := c.logLimit()
+   517		if err != nil {
+   518			return VerifiedResult{}, err
+   519		}
+   520		r, err := c.exchange(ctx, http.MethodGet, "/v1/attempts/"+job.ID+"/result", nil, maxReplyBytes)
+   521		if err != nil {
+   522			return VerifiedResult{}, err
+   523		}
+   524		switch r.status {
+   525		case http.StatusOK:
+   526		case http.StatusNotFound:
+   527			return VerifiedResult{}, ErrResultNotReady
+   528		default:
+   529			return VerifiedResult{}, httpError(r.status)
+   530		}
+   531		var rep resultReply
+   532		if json.Unmarshal(r.body, &rep) != nil || len(rep.Result) == 0 {
+   533			return VerifiedResult{}, ErrResponseInvalid
+   534		}
+   535		if rep.Signature == "" {
+   536			return VerifiedResult{}, ErrResultUnsigned
+   537		}
+   538		sig, err := base64.StdEncoding.DecodeString(rep.Signature)
+   539		if err != nil || len(sig) != ed25519.SignatureSize {
+   540			return VerifiedResult{}, ErrResultSignatureInvalid
+   541		}
+   542		keyID := KeyID(c.PublicKey)
+   543		if rep.KeyID != "" && rep.KeyID != keyID {
+   544			return VerifiedResult{}, ErrResultSignatureInvalid
+   545		}
+   546		signed, err := canonical(rep.Result)
+   547		if err != nil {
+   548			return VerifiedResult{}, ErrResponseInvalid
+   549		}
+   550		if !ed25519.Verify(c.PublicKey, signed, sig) {
+   551			return VerifiedResult{}, ErrResultSignatureInvalid
+   552		}
+   553		// Everything below reads the verified bytes, never the reply.
+   554		var doc resultDoc
+   555		if json.Unmarshal(signed, &doc) != nil {
+   556			return VerifiedResult{}, ErrResultBindingMismatch
+   557		}
+   558		if err := job.bound(doc, keyID); err != nil {
+   559			return VerifiedResult{}, err
+   560		}
+   561		out := VerifiedResult{
+   562			Attempt: doc.Attempt, Class: doc.Class.Name, Mirror: doc.Mirror, Head: doc.SHA, Base: job.Base,
+   563			State: doc.State, ExitCode: doc.ExitCode, Reason: doc.Reason, HostCondition: doc.HostCondition,
+   564			Document: signed, Signature: sig, KeyID: keyID,
+   565		}
+   566		var log *OutputRecord
+   567		for i := range doc.Outputs {
+   568			if doc.Outputs[i].Name == LogName {
+   569				if log != nil {
+   570					return VerifiedResult{}, ErrResultBindingMismatch
+   571				}
+   572				log = &doc.Outputs[i]
+   573			}
+   574		}
+   575		if log == nil {
+   576			return VerifiedResult{}, ErrResultBindingMismatch
+   577		}
+   578		out.LogStatus = log.Status
+   579		if log.Status != "ok" {
+   580			// Only an attempt that did not exit may end without its log: an exit
+   581			// code with no log is not evidence.
+   582			if doc.State == "exited" {
+   583				return VerifiedResult{}, ErrOutputMissing
+   584			}
+   585			return out, nil
+   586		}
+   587		if !digestPattern.MatchString(log.SHA256) || log.Bytes < 0 {
+   588			return VerifiedResult{}, ErrResultBindingMismatch
+   589		}
+   590		if log.Bytes > limit {
+   591			return VerifiedResult{}, ErrOutputLimit
+   592		}
+   593		body, err := c.fetchLog(ctx, job.ID, log.SHA256, limit)
+   594		if err != nil {
+   595			return VerifiedResult{}, err
+   596		}
+   597		if int64(len(body)) != log.Bytes {
+   598			return VerifiedResult{}, ErrOutputDigestMismatch
+   599		}
+   600		out.Log, out.LogSHA256 = body, log.SHA256
+   601		return out, nil
+   602	}
+   603	
+   604	// bound checks that the verified document is this job's attempt: its ID,
+   605	// class, mirror, pinned head, base (in the signed command, and as the
+   606	// bundle's base branch), the signing key, and a terminal state.
+   607	func (j Job) bound(doc resultDoc, keyID string) error {
+   608		src := j.source()
+   609		cmd := j.Command()
+   610		switch {
+   611		case doc.Schema != ResultSchema, doc.Attempt != j.ID, doc.Class.Name != j.Class, doc.Host != keyID:
+   612			return ErrResultBindingMismatch
+   613		case doc.Mirror != j.Mirror, doc.SHA != j.Head, doc.Ref != src.Ref, doc.Git != src.Git, doc.ReleaseBase != src.Base:
+   614			return ErrResultBindingMismatch
+   615		case !slices.Equal(doc.Command, cmd), doc.CommandSHA256 != commandHash(cmd):
+   616			return ErrResultBindingMismatch
+   617		}
+   618		switch doc.State {
+   619		case "exited":
+   620			if doc.ExitCode == nil {
+   621				return ErrResultBindingMismatch
+   622			}
+   623		case "stopped", "failed", "lost":
+   624		default:
+   625			return ErrResultBindingMismatch
+   626		}
+   627		return nil
+   628	}
+   629	
+   630	// fetchLog reads output.log, at most limit bytes, and checks it against the
+   631	// signed digest, never against the header alone.
+   632	func (c Client) fetchLog(ctx context.Context, id, want string, limit int64) ([]byte, error) {
+   633		r, err := c.exchange(ctx, http.MethodGet, "/v1/attempts/"+id+"/outputs/"+LogName, nil, limit)
+   634		if errors.Is(err, ErrResponseInvalid) {
+   635			return nil, ErrOutputLimit
+   636		}
+   637		if err != nil {
+   638			return nil, err
+   639		}
+   640		if r.status == http.StatusNotFound {
+   641			return nil, ErrOutputMissing
+   642		}
+   643		if r.status != http.StatusOK {
+   644			return nil, httpError(r.status)
+   645		}
+   646		if r.header.Get(sha256Header) != want {
+   647			return nil, ErrOutputDigestMismatch
+   648		}
+   649		sum := sha256.Sum256(r.body)
+   650		if hex.EncodeToString(sum[:]) != want {
+   651			return nil, ErrOutputDigestMismatch
+   652		}
+   653		return r.body, nil
+   654	}
+   655	
+   656	// Run starts the job (or resumes it), waits for its end and returns the
+   657	// verified result. Pomar marks an attempt terminal just before it writes the
+   658	// result, so a missing result is retried until ctx ends.
+   659	func (c Client) Run(ctx context.Context, job Job, poll time.Duration) (VerifiedResult, error) {
+   660		if poll <= 0 {
+   661			poll = defaultPoll
+   662		}
+   663		if _, err := c.Start(ctx, job); err != nil {
+   664			return VerifiedResult{}, err
+   665		}
+   666		if _, err := c.Wait(ctx, job.ID, poll); err != nil {
+   667			return VerifiedResult{}, err
+   668		}
+   669		for {
+   670			res, err := c.Result(ctx, job)
+   671			if !errors.Is(err, ErrResultNotReady) {
+   672				return res, err
+   673			}
+   674			timer := time.NewTimer(poll)
+   675			select {
+   676			case <-ctx.Done():
+   677				timer.Stop()
+   678				return VerifiedResult{}, ctx.Err()
+   679			case <-timer.C:
+   680			}
+   681		}
+   682	}
+   683	
+   684	// KeyID is Pomar's result.KeyID: the hex sha256 of the public key, which the
+   685	// signed document records as its host.
+   686	func KeyID(pub ed25519.PublicKey) string {
+   687		h := sha256.Sum256(pub)
+   688		return hex.EncodeToString(h[:])
+   689	}
+   690	
+   691	// commandHash is Pomar's manager.CommandHash.
+   692	func commandHash(command []string) string {
+   693		b, _ := json.Marshal(command)
+   694		h := sha256.Sum256(b)
+   695		return hex.EncodeToString(h[:])
+   696	}
+   697	
+   698	// canonical re-encodes a served result document as Pomar's result.Canonical
+   699	// wrote it: sorted keys, numbers as written, no HTML escaping, no trailing
+   700	// newline. Pomar serves the document through a json.Encoder that escapes
+   701	// <, > and & inside it, so json.Compact alone (what `pomar result verify`
+   702	// does) cannot recover the signed bytes of a command with a redirect.
+   703	// Re-encoding changes only the encoding: any change to a value still fails.
+   704	func canonical(raw []byte) ([]byte, error) {
+   705		dec := json.NewDecoder(bytes.NewReader(raw))
+   706		dec.UseNumber()
+   707		var v map[string]any
+   708		if err := dec.Decode(&v); err != nil || v == nil {
+   709			return nil, ErrResponseInvalid
+   710		}
+   711		if _, err := dec.Token(); err != io.EOF {
+   712			return nil, ErrResponseInvalid
+   713		}
+   714		var buf bytes.Buffer
+   715		enc := json.NewEncoder(&buf)
+   716		enc.SetEscapeHTML(false)
+   717		if err := enc.Encode(v); err != nil {
+   718			return nil, ErrResponseInvalid
+   719		}
+   720		return bytes.TrimRight(buf.Bytes(), "\n"), nil
+   721	}
+   722	
+   723	// ParsePublicKey decodes a pinned key as `pomar attempt signing-key` prints
+   724	// it (base64 of the raw 32-byte ed25519 key).
+   725	func ParsePublicKey(b64 string) (ed25519.PublicKey, error) {
+   726		b, err := base64.StdEncoding.DecodeString(strings.TrimSpace(b64))
+   727		if err != nil || len(b) != ed25519.PublicKeySize {
+   728			return nil, ErrPublicKeyInvalid
+   729		}
+   730		return ed25519.PublicKey(b), nil
+   731	}
