@@ -7,9 +7,9 @@ updated: 2026-10-06
 schema_rev: 17
 genre: sow
 project: pomar
-status: OPEN
+status: RULING-REQUESTED
 lifecycle: HANDOVER
-resting: OPEN   # a ticket for the council: progress, decisions made under autonomy, pending work, seven questions
+resting: RULING-REQUESTED   # a ticket for the council: progress, decisions made under autonomy, pending work, seven questions
 last_head_sow_repo: "records/pomar-cc @ 75578f6f (on origin), base of this commit"
 last_head_work_repo: "zeroemployeeorg/pomar main @ 10bb4750b6c31b77157189cdb216d99d5b6b28e1"
 title: "POMAR-CC: a ticket for the council on Claude Code in Pomar"

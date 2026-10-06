@@ -7,9 +7,8 @@ updated: 2026-10-06
 schema_rev: 17
 genre: sow
 project: pomar
-status: OPEN
-lifecycle: BUILDING
-resting: OPEN   # read and designed; the adapter is next, in ~/zeo/code/pomar-cc on feat/claude-code-adapter; no live runs
+status: PROGRESS
+resting: PROGRESS   # read and designed; the adapter is next, in ~/zeo/code/pomar-cc on feat/claude-code-adapter; no live runs
 last_head_sow_repo: "records/pomar-cc @ 2a0bcbf3 (org main), base of this commit; a fresh clone at ~/zeo/code/org-pomar-cc"
 last_head_work_repo: "zeroemployeeorg/pomar main @ 2cadf31847b43921dc328e5542d810ffd6bd227d (merge of #51); a fresh clone at ~/zeo/code/pomar-cc"
 title: "POMAR-CC: Claude Code as a Pomar actor, under the Codex owner's stream: what is built, and how the Claude adapter plugs in"

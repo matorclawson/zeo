@@ -7,9 +7,8 @@ updated: 2026-10-06
 schema_rev: 17
 genre: sow
 project: pomar
-status: OPEN
-lifecycle: BUILDING
-resting: OPEN   # Claude Code runs in a Pomar agent environment, signed in through the programmatic flow, and completed a first task; PR #53 merged
+status: PROGRESS
+resting: PROGRESS   # Claude Code runs in a Pomar agent environment, signed in through the programmatic flow, and completed a first task; PR #53 merged
 last_head_sow_repo: "records/pomar-cc @ 80a4ff8c (on origin), base of this commit"
 last_head_work_repo: "zeroemployeeorg/pomar main @ 10bb4750b6c31b77157189cdb216d99d5b6b28e1 (merge of #53 at 744e369b, by Rod, 2026-10-06T19:03:34Z; make verify GREEN on it)"
 title: "POMAR-CC: Claude Code running in a Pomar agent environment, signed in programmatically, first task completed"

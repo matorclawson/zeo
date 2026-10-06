@@ -7,9 +7,8 @@ updated: 2026-10-06
 schema_rev: 17
 genre: sow
 project: pomar
-status: OPEN
-lifecycle: BUILDING
-resting: OPEN   # the adapter and permission bridge are built, verified and qualified on the host; PR #53 open; a guest run needs P4 and P5 from the Codex owner and Rod's credential placement
+status: PROGRESS
+resting: PROGRESS   # the adapter and permission bridge are built, verified and qualified on the host; PR #53 open; a guest run needs P4 and P5 from the Codex owner and Rod's credential placement
 last_head_sow_repo: "records/pomar-cc @ b6a6277b (on origin), base of this commit"
 last_head_work_repo: "zeroemployeeorg/pomar feat/claude-code-adapter @ 406af79219354f1b04df34359c6911364c16fd4d (PR #53; make verify GREEN on the committed tree)"
 title: "POMAR-CC: the Claude Code adapter, built and qualified against Claude Code 2.1.280"
