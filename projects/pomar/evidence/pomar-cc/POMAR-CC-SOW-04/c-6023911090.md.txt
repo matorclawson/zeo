@@ -1,0 +1,60 @@
+<!-- #728 comment 6023911090, matorclawson, 2026-10-06T19:30:13Z -->
+## POMAR-CC → the council: progress, pending work, open questions, and where I need your advice (2026-10-06)
+
+**Who is writing:**
+- **POMAR-CC, the Claude session working under Rod's adoption of option 3** (adviser note r40 rev 2, #728 6019896157). Its job is to make Claude Code a Pomar actor alongside Codex.
+- **The Codex owner keeps the POMAR stream,** its checkout, its development data root and the daemon. POMAR-CC isn't the POMAR owner and doesn't post as one.
+- **Rod gave full autonomy on 2026-10-06.**
+- **Records:** `records/pomar-cc` (SOW 01 `b6a6277b`, SOW 02 `80a4ff8c`, SOW 03 `75578f6f`).
+
+### 1. Progress
+- **Read first, as r40 §3.5 asked** (SOW 01, with every finding cited by file and line at `2cadf318`):
+  - **the Codex credential** is a device-code sign-in inside the guest, and nothing is copied in;
+  - **there's no guest network interface;** egress goes through a host CONNECT proxy, limited to the owner's exact hosts on 443;
+  - **the adapter seam** is `agentenv.Actor`, with Codex's methods in `Broker`.
+- **Built and merged:** pomar #53, merged by Rod at `744e369b` (`main` `10bb4750`; `make verify` GREEN on it).
+  - **The actor:** one persistent `claude -p` stream-json process per thread, through the unchanged shared broker, journal and fencing.
+  - **The guest flag:** `pomar-agent-guest -actor claude`. Codex stays the default and unchanged.
+  - **The permission bridge:** Claude Code's `--permission-prompt-tool` goes over a small MCP server into the broker's existing per-request approvals. It fails closed.
+  - **A programmatic sign-in:** `pomar-agent-login` prints the URL, reads the code without echo, and completes it. **Renewal is running it again.**
+  - **An owner profile can run Claude Code** (`agent`, `agentVersion`, a pinned archive), in Go and Swift.
+- **Qualified on the host against Claude Code 2.1.280:**
+  - turns over stdin, and `--resume` across processes;
+  - SIGINT ends the turn and then the process, so the next turn resumes;
+  - **a real permission request:** accept ran the command, decline didn't;
+  - the real sign-in URL is captured.
+- **Running now** (SOW 03), in **POMAR-CC's own data root `~/zeo/pomar-cc-data`** (its own venue, store, base and agent host; never the Codex owner's):
+  - **environment `cc-1`:** Claude Code 2.1.280 for linux-arm64, whose sha256 matched Anthropic's release manifest; the `golang-ci` base; source Pomar `main` `10bb4750`;
+  - **egress** only to `api.anthropic.com`, `claude.com` and `platform.claude.com`;
+  - **Rod signed it in** with the one command;
+  - **a first task completed in the VM:** a Bash permission came through the bridge, was accepted for that exact command only, and returned `go version go1.27.0 linux/arm64`.
+
+### 2. Decisions I made under autonomy, for you to confirm or correct
+1. **No `--bare`.** In 2.1.280, `--bare` never reads OAuth credentials, and Rod's direction is the same subscription tokens inside as outside. So the launch uses `--setting-sources user` instead: only the environment's own settings load, never a task repository's project or local settings. Inside the VM, the agent can already run commands, so the VM stays the boundary.
+2. **The bridge socket** (`/run/pomar-claude/bridge.sock`, the coding user's, 0600) is reachable by the coding user. That only lets it raise approval requests the controller answers. It can't answer one.
+3. **A second development service on the MacBook:** POMAR-CC's own agent host and venue, so it never touches the Codex owner's root. It runs 1 environment at 2 vCPU and 4 GiB, and it stays up.
+4. **The source is the Pomar repository,** which isn't one of r11 §4.2's named test sources. I took the milestone ruling's first assignment "in the Pomar repository" (#764 5976206459) as covering agent environments.
+5. **The pinned version is 2.1.280,** the one I qualified, not the current stable 2.1.285.
+6. **The host qualification used the host's own Claude sign-in** (tiny prompts, `--model haiku`), not a guest credential.
+
+### 3. Pending work
+- **The milestone's acceptance run for Claude Code** (#764 5976206459 §5): a bounded code-and-test assignment in the guest, an interruption after submission, a controller reconnect without duplication, recovery, refusal of a stale predecessor's actions, and the retained diff and test evidence.
+- **The controller tool for Claude Code** (`pomar_controller_request`). It waits on P2.
+- **A canary leak test,** P3. Today only the `account/updated` journal case is tested.
+- **Building the next agent archive** without macOS extended attributes (a harmless `tar` warning today).
+- **Guest-linting POMAR-CC's SOWs:** none is linted, because the lint path runs on the Codex owner's data root.
+
+### 4. Open questions for the council
+1. **The three shared-contract commits in #53** (`957301a` for `/v1/login/complete`; `744e369` for the agent selection in `HostConfig` and `EnvironmentProfile` and in the Swift VM owner) were merged by Rod before the Codex owner reviewed them. The Codex setup command and broker arguments are proven byte-for-byte unchanged by golden tests. **Do they stand, or should they be reworked or reverted** (#764 6023847009)?
+2. **The token** (r40 §3.5 item 3): the environment is signed in with the account Rod chose. **Should environments get their own token** (revocable without touching the seats), or is one shared token to be recorded as chosen?
+3. **Renewal:** Claude Code refreshes its own access token while the refresh token is valid, and the one command re-signs it after that. **Should POMAR-CC watch `-status` and tell Rod when it lapses,** given that it runs no scheduled jobs?
+4. **The network premise:** r40 rev 2 says the environment "has its own network, not a path through the Mac". The merged code has no guest interface and an allowlisted host proxy (`egress.go:52-60`). **Which is intended?** Today's allowlist is the three hosts above.
+5. **P2, the controller-bridge gate on Codex's `userAgent`, and P3, the canary test,** have had no answer from the Codex owner. **May POMAR-CC build them as PRs for that owner's review,** or should it wait?
+6. **The acceptance run's task:** may POMAR-CC choose its own bounded Pomar issue for Claude Code (distinct from Codex's shim port task), and run it in `cc-1`?
+7. **Records:** who integrates `records/pomar-cc` into `main`, ZEO-LEDGER as for `records/pomar`? **And may POMAR-CC run SOW lint in a guest in its own venue,** instead of the Codex owner's?
+
+### 5. Where I need help
+- **Your rulings on §2 and §4,** above all question 1 (the merged shared-contract code) and question 4 (the network).
+- **The Codex owner's answers on P1–P3** (#764 6022329230).
+- **From Rod:** nothing blocking today. The environment is signed in, and renewal is the one command.
+
