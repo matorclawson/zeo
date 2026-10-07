@@ -1,0 +1,63 @@
+=== RUN   TestLiveBashRules
+    live_bash_test.go:137: TOOL_USE Bash {"command":"ls"}
+    live_bash_test.go:137: RESULT is_error=false "(Bash completed with no output)"
+    live_bash_test.go:137: TOOL_USE Bash {"command":"git status"}
+    live_bash_test.go:137: RESULT is_error=false "On branch main\n\nNo commits yet\n\nnothing to commit (create/copy files and use \"git add\" to track)"
+    live_bash_test.go:137: TOOL_USE Bash {"command":"echo hi"}
+    live_bash_test.go:137: RESULT is_error=false "hi"
+    live_bash_test.go:137: TOOL_USE Bash {"command":"curl -sI https://example.com"}
+    live_bash_test.go:137: RESULT is_error=true "Permission to use Bash with command curl -sI https://example.com has been denied."
+    live_bash_test.go:137: TOOL_USE Bash {"command":"git fetch origin"}
+    live_bash_test.go:137: ASKED {"command":"git fetch origin"}
+    live_bash_test.go:137: RESULT is_error=true "Exit code 128\nfatal: 'origin' does not appear to be a git repository\nfatal: Could not read from remote repository.\n\nPlease make sure you have the correct a
+    live_bash_test.go:137: TOOL_USE Bash {"command":"touch probe.txt"}
+    live_bash_test.go:137: ASKED {"command":"touch probe.txt"}
+    live_bash_test.go:137: RESULT is_error=false "(Bash completed with no output)"
+    live_bash_test.go:139: result: is_error=false subtype=success
+    live_bash_test.go:174: Claude Code's own default for an unlisted read (echo hi): asked=false
+--- PASS: TestLiveBashRules (13.73s)
+=== RUN   TestLiveControllerTool
+    live_controller_test.go:146: 04:40:39.527 STDOUT assistant tool_use {"container":null,"content":[{"caller":{"type":"direct"},"id":"toolu_01MXZQSv3u7WDQq94WNCZZ17","input":{"capability":"inbox","data":"next"},"name":"mcp__pomar__pomar_controller_request","type":"tool_use"}],"context_management":null,"diagnostics":null,"id":"msg_011CfnBZT6jjAzss1xu1uY8Y","input_transformations":[],"model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":null,"stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":4188,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":4188,"cache_read_input_tokens":0,"inference_geo":"not_available","input_tokens":10,"output_tokens":4,"service_tier":"standard"}}
+    live_controller_test.go:146: 04:40:39.534 BRIDGE pomar_controller_request {"capability":"inbox","data":"next"}
+    live_controller_test.go:146: 04:40:59.538 STDOUT tool_result {"content":[{"content":[{"text":"post 41 is waiting. Its code word is ORCHARD-41.","type":"text"}],"tool_use_id":"toolu_01MXZQSv3u7WDQq94WNCZZ17","type":"tool_result"}],"role":"user"}
+    live_controller_test.go:146: 04:41:00.902 STDOUT result
+    live_controller_test.go:146: 04:41:02.532 STDOUT assistant tool_use {"container":null,"content":[{"caller":{"type":"direct"},"id":"toolu_01C2YsiBCqRwtbfCki6mSpKX","input":{"capability":"ack","data":"post 99"},"name":"mcp__pomar__pomar_controller_request","type":"tool_use"}],"context_management":null,"diagnostics":null,"id":"msg_011CfnBb9km1HRkoFV8eu5ez","input_transformations":[],"model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":null,"stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":151,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":151,"cache_read_input_tokens":4407,"inference_geo":"not_available","input_tokens":10,"output_tokens":4,"service_tier":"standard"}}
+    live_controller_test.go:146: 04:41:02.536 BRIDGE pomar_controller_request {"capability":"ack","data":"post 99"}
+    live_controller_test.go:146: 04:41:02.543 STDOUT tool_result {"content":[{"content":"post 99 is not the current command.","is_error":true,"tool_use_id":"toolu_01C2YsiBCqRwtbfCki6mSpKX","type":"tool_result"}],"role":"user"}
+    live_controller_test.go:146: 04:41:03.331 STDOUT result
+    live_controller_test.go:150: texts ["ORCHARD-41" "ERROR"], tool result errors [false true], results success / success
+--- PASS: TestLiveControllerTool (25.95s)
+=== RUN   TestLiveTwoTurnsThenResume
+    live_test.go:104: turn 1 stream: [system/init assistant assistant rate_limit_event result/success]
+    live_test.go:110: turn 2 stream: [system/init assistant assistant result/success]
+    live_test.go:120: resumed stream: [system/init assistant assistant rate_limit_event result/success]
+--- PASS: TestLiveTwoTurnsThenResume (3.19s)
+=== RUN   TestLiveInterruptBehaviour
+    live_test.go:138: first line: system/init
+    live_test.go:146: after SIGINT: stream [user]; result false
+    live_test.go:160: the process exited after SIGINT (err <nil>, status -1)
+--- PASS: TestLiveInterruptBehaviour (0.39s)
+=== RUN   TestLivePermissionBridge
+=== RUN   TestLivePermissionBridge/accept
+    live_test.go:225: permission request item/commandExecution/requestApproval: {"input":{"command":"touch pomar-bridge-ok.txt","description":"Create pomar-bridge-ok.txt file"},"threadId":"afff708c-3db9-4b08-986e-c33f351f18b1","toolName":"Bash","turnId":"e0f9d674-8a47-476d-a343-dafd3e3d1ea2"}
+    live_test.go:239: completion completed; file exists: true
+=== RUN   TestLivePermissionBridge/decline
+    live_test.go:225: permission request item/commandExecution/requestApproval: {"input":{"command":"touch pomar-bridge-ok.txt","description":"Create a file named pomar-bridge-ok.txt"},"threadId":"c8916b21-836c-4e3c-9ded-dabde378cfec","toolName":"Bash","turnId":"321135a1-289c-461e-b863-c1ce29a6bcbe"}
+    live_test.go:239: completion completed; file exists: false
+--- PASS: TestLivePermissionBridge (6.95s)
+    --- PASS: TestLivePermissionBridge/accept (3.55s)
+    --- PASS: TestLivePermissionBridge/decline (3.40s)
+=== RUN   TestLiveSignInStartsWithAURL
+    live_test.go:290: authorization URL host claude.com, 465 bytes (not logged in full)
+--- PASS: TestLiveSignInStartsWithAURL (0.18s)
+=== RUN   TestLiveRepositoryContextFiles
+    live_test.go:337: MCP servers at init: []
+    live_test.go:338: reply "hello"; CLAUDE.md instruction followed: false
+--- PASS: TestLiveRepositoryContextFiles (1.20s)
+=== RUN   TestLiveProbePermissionArguments
+    probe_test.go:74: 04:41:17.244 STDOUT assistant tool_use {"container":null,"content":[{"caller":{"type":"direct"},"id":"toolu_01T7fyE4NcRKuPFgCQd8dHc1","input":{"command":"touch probe.txt","description":"Create an empty file named probe.txt"},"name":"Bash","type":"tool_use"}],"context_management":null,"diagnostics":null,"id":"msg_011CfnBcF4HT27khhuEojCqw","input_transformations":[],"model":"claude-haiku-4-5-20251001","role":"assistant","stop_details":null,"stop_reason":null,"stop_sequence":null,"type":"message","usage":{"cache_creation":{"ephemeral_1h_input_tokens":982,"ephemeral_5m_input_tokens":0},"cache_creation_input_tokens":982,"cache_read_input_tokens":6146,"inference_geo":"not_available","input_tokens":10,"output_tokens":4,"service_tier":"standard"}}
+    probe_test.go:74: 04:41:17.267 BRIDGE {"tool_name":"Bash","input":{"command":"touch probe.txt","description":"Create an empty file named probe.txt"},"tool_use_id":"toolu_01T7fyE4NcRKuPFgCQd8dHc1"}
+    probe_test.go:74: 04:41:18.342 STDOUT result
+--- PASS: TestLiveProbePermissionArguments (30.06s)
+PASS
+ok  	github.com/zeroemployeeorg/pomar/internal/claudeactor	82.123s
