@@ -1,0 +1,34 @@
+# zeocore make verify at 1ff5bf1e (PR zeroemployeeorg/zeocore#79), this Mac, 2026-10-07
+[1/8] format-check
+[2/8] ruff lint
+All checks passed!
+[3/8] mypy (strict)
+Success: no issues found in 789 source files
+[4/8] arch-check (import-linter directional contracts)
+Capabilities must not import Tools KEPT
+Integrations are leaves (no Capability/Tool imports) KEPT
+fs _internal must not import service KEPT
+fs _ops must not import Result types KEPT
+ZeoCore must not import Sovereign Agent or Zero Employee KEPT
+Contracts: 5 kept, 0 broken.
+[5/8] hygiene-check (no test-detection in production code)
+[6/8] hygiene-secrets
+[7/8] plugin-boundary
+[8/8] tests + coverage
+src/zeo_core/integrations/google/youtube/__init__.py                   3      0 100.00%
+src/zeo_core/integrations/google/youtube/job.py                      278     15  94.60%   88, 99, 111, 131, 182, 187, 189, 192, 386-387, 404-405, 450-451, 453
+src/zeo_core/integrations/google/youtube/links.py                     80      6  92.50%   59, 114, 130-131, 134-135
+src/zeo_core/integrations/google/youtube/models.py                   111      1  99.10%   164
+src/zeo_core/integrations/google/youtube/publish.py                  458     52  88.65%   224, 233-234, 350-351, 400-401, 404-416, 441, 456, 465, 624, 629, 659-661, 718, 720-726, 730, 738, 742, 755, 770-773, 787, 799, 805, 808-809, 819-826, 830-838, 849, 869, 899-900, 961
+src/zeo_core/integrations/google/youtube/relay.py                     46      0 100.00%
+src/zeo_core/integrations/google/youtube/service.py                  198     25  87.37%   94-98, 140, 145, 158-161, 177, 208, 353, 380, 401, 408, 420, 479, 506, 534, 567-568, 574, 577-578
+src/zeo_core/integrations/google/youtube/transfer.py                 187     14  92.51%   78, 87, 92, 129-130, 225, 241, 243, 259, 318-319, 326-327, 336
+src/zeo_core/integrations/hosted/transport.py                        231     24  89.61%   121-122, 143-147, 158-159, 173-174, 195, 226, 246-247, 268, 293, 296-297, 350, 356-357, 372, 403
+Required test coverage of 90% reached. Total coverage: 91.06%
+FAILED tests/connections/adapters/test_macos_keychain.py::TestStdinTransportProvenOnRealExecutable::test_single_stdin_value_is_the_control_case_and_fails_red
+FAILED tests/connections/adapters/test_macos_keychain.py::TestStdinTransportProvenOnRealExecutable::test_twice_fed_stdin_value_is_the_corrected_shape_and_passes_green
+FAILED tests/connections/adapters/test_macos_keychain.py::TestStdinTransportProvenOnRealExecutable::test_keychain_secret_store_put_never_leaks_material_via_ps_positive_guarantee
+====== 3 failed, 4295 passed, 4 skipped, 17 warnings in 77.70s (0:01:17) =======
+
+# The 3 Keychain failures reproduce on untouched main 7124cae6 in a fresh clone on the same Mac:
+#   3 failed, 39 passed (tests/connections/adapters/test_macos_keychain.py) — Keychain exit 36, headless session
