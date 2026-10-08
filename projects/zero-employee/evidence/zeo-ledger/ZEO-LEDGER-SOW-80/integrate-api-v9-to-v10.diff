@@ -1,0 +1,26 @@
+--- integrate-api-v9.sh	2026-10-08 05:36:54
++++ integrate-api-v10.sh	2026-10-08 23:13:53
+@@ -1,4 +1,5 @@
+-#!/bin/bash
++#!/usr/bin/env bash
++# v10: pins.tsv takes a fourth column, the actual source branch; the merge message names that branch, never "records/<name>" built from the label. Before each merge the compare API must show the branch at or ahead of the pinned head, so the message states a checked fact. v9 wrote "records/zeoconnect" and "records/ducktyper", which do not exist (org 734, elders r16 Q4). A row with no fourth column refuses. Otherwise v9.
+ # v9: RESUME_TIP=<sha> continues on an existing branch whose tip is exactly that sha, instead of refusing; a 204 from the merges API (nothing to merge) is accepted only when the compare API shows the head behind or identical to the tip, which then stays unchanged. Uses gh-ledger-v9.sh. Otherwise v8.
+ # v8: uses gh-ledger-v9.sh. v7: uses gh-ledger-v9.sh. v6: calls gh-ledger-v9.sh through bash; every GitHub call goes through the wrapper (elders' review r5 Q-G1 B); otherwise v4 unchanged
+ # integrate-api-v4.sh (v4: branch name must match ^zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?$ per the elders review r4 E3; reads of the branch ref retry for up to 30 s before stopping, after the stale read of 2026-09-24. v3: also allows the one-time zeo-ledger/integrate-20260924-3 the operator authorized on 2026-09-24 after #736 failed ci/zeo/org. v2: the branch name is an argument; allowed are zeo-ledger/integrate-YYYYMMDD and the one-time zeo-ledger/integrate-20260924-2 the operator authorized on 2026-09-24) — REQ-02 answer 2 (org#734 comment 5806920287): build zeo-ledger/integrate-YYYYMMDD
+@@ -20,11 +21,14 @@
+ bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "repos/$REPO/git/refs" -f ref="refs/heads/$BR" -f sha="$MAIN" --jq '"created refs/heads/'"$BR"' at " + .object.sha'
+ TIP=$MAIN
+ fi
+-while IFS=$'\t' read -r name head want; do
++while IFS=$'\t' read -r name head want srcbr; do
+   [ -n "$name" ] || continue
++  [ -n "${srcbr:-}" ] || { echo "STOP: pin $name has no source branch column"; exit 1; }
++  bst=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "repos/$REPO/compare/$head...$srcbr" --jq .status)
++  case "$bst" in identical|ahead) ;; *) echo "STOP: $srcbr does not contain $head (compare status $bst)"; exit 1;; esac
+   for try in 1 2 3 4 5 6; do cur=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "repos/$REPO/git/ref/heads/$BR" --jq .object.sha); [ "$cur" = "$TIP" ] && break; sleep 5; done
+   [ "$cur" = "$TIP" ] || { echo "STOP: $BR is at $cur, expected $TIP"; exit 1; }
+-  out=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api -i "repos/$REPO/merges" -f base="$BR" -f head="$head" -f commit_message="Integrate records/$name at $head into $BR" 2>&1) || { echo "STOP: merge of $name refused"; echo "$out" | head -20; exit 1; }
++  out=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api -i "repos/$REPO/merges" -f base="$BR" -f head="$head" -f commit_message="Integrate $srcbr at $head into $BR" 2>&1) || { echo "STOP: merge of $name refused"; echo "$out" | head -20; exit 1; }
+   status=$(echo "$out" | head -1 | awk '{print $2}')
+   if [ "$status" = "204" ]; then st=$(bash /Volumes/ZeoWork/tmp/zeo-ledger/gh-ledger-v9.sh api "repos/$REPO/compare/$TIP...$head" --jq .status); case "$st" in behind|identical) echo "OK already contained $name: $head is $st of $TIP"; continue;; *) echo "STOP: $name returned 204 but compare says $st"; exit 1;; esac; fi
+   [ "$status" = "201" ] || { echo "STOP: merge of $name returned HTTP $status (201 required)"; echo "$out" | head -5; exit 1; }
