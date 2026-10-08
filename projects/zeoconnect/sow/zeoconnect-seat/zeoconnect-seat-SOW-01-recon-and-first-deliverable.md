@@ -9,7 +9,7 @@ created: '2026-10-08'
 updated: '2026-10-08'
 genre: sow
 issue_first: true
-supersedes: none
+requested_by: operator directive 2026-10-08
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zeoconnect
 worktrees: [/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect, /Volumes/AIPEMedia1/code/zeroemployeeorg/org-worktrees/zeoconnect-seat-sow-01-20261008]
@@ -20,14 +20,17 @@ ledger:
   - claim: boot-and-identity
     state: FINDING
     commit: zeoconnect@e68fc98
+    gate: "none — read-only recon probes; nothing landed"
     check: "gh api user --jq .login -> matorclawson; zeo relay whoami -> 'instance required'; zeo relay status -> instances: [] (seat=master NOT confirmable)"
   - claim: tree-level-with-origin
     state: FINDING
     commit: zeoconnect@e68fc98
+    gate: "none — read-only recon probes; nothing landed"
     check: "git fetch origin; git rev-list --left-right --count HEAD...origin/main -> 0 0; git status --short -> empty"
   - claim: zeocore-0.12.0-candidate-lacks-youtube
     state: FINDING
     commit: zeocore@7124cae6
+    gate: "none — read-only recon probes; nothing landed"
     check: "gh api compare 7124cae6...1ff5bf1e -> ahead 5 (YouTube #78/#79); candidate.diff sha256 057f8997... touches 7 non-Python files only"
 ---
 
