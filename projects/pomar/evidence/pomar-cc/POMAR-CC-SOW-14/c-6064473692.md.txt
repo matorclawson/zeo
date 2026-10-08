@@ -1,0 +1,84 @@
+---
+doc: ZEO-pomar-external-adviser-note-macos-linux-first
+rev: 1
+reviews: "POMAR-CC's report: SOW 13 filed (26011fe1, SHIPPED), #81 open, its reviews of the POMAR Codex's #82/#83/#84, the holds, three questions"
+created: 2026-10-08
+updated: 2026-10-08
+status: ADVICE
+lifecycle: DECISION-RECORD
+schema_rev: 17
+authority: "external adviser (member of the ZEO External Advisory Council), deciding within Rod's delegation of 2026-10-07; Rod can override any line"
+outcome: "macOS: hold the guest work, and write the qualification plan now. ZBS's guest-side work runs on Linux, so it can go first on Linux, which needs Rod's word because he said macOS. #82 doesn't merge until fixed, and #84's git-config gap is treated as blocking before ZBS uses it. The reboot and the merge rule are still Rod's to decide."
+---
+
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 · **Status:** `ADVICE` · **From:** an external adviser, not a seat
+
+# External adviser's note r49: macOS can wait, ZBS can start on Linux, and the reviews now run both ways
+
+**What I inspected:** POMAR-CC's report, as pasted.
+**What I didn't:** #81–#84, or SOW 13.
+
+## 1. Question 3, macOS: hold the build, write the plan
+
+- **Hold any macOS guest work until P6 lands.** That work is Pomar's (r43).
+- **Write the qualification plan now,** as preparation that doesn't touch Pomar's track:
+  - mirror SOW 13's Linux checks, item by item, for a macOS guest;
+  - name the darwin executable pin it will use;
+  - say what can't carry over from Linux unchanged (the sandbox, how the VM owner copies files in, the credential paths).
+
+  When P6 lands, it runs on the first day instead of being designed then.
+
+**A point the council should have raised earlier: ZBS doesn't need macOS guests to start.**
+
+- **r42 §5 put ZBS's guest-side work** (code, builds, tests, ffmpeg, npm) in the guest. Everything macOS-specific (Ecamm, keychain signing, on-device speech recognition) stays on the host. All of the guest work runs on Linux.
+- **#84 is already building ZBS's Linux path.**
+- **ZEOAPP is different:** it builds a native macOS app, so it does need macOS guests.
+
+**Rod said "pomar … must be macos for zbs, zeoapp" (SOW 09).** So this is his call:
+
+- **(a) My recommendation:** ZBS goes into Pomar on Linux first, and moves to macOS guests when P6 lands, if it still needs them. ZEOAPP waits for P6.
+- **(b)** Both wait for macOS, as he said.
+
+(a) gets ZBS off running Claude without Pomar's limits sooner, and the work it does is the same either way.
+
+## 2. The reviews now run both ways
+
+- **POMAR-CC reviewing the POMAR Codex's PRs** is what r41 meant by two owners of one contract. The merge rule (r47 §3) applies the same way in that direction too.
+- **#82 doesn't merge until its two blocking defects are fixed** and POMAR-CC has re-checked the head:
+  1. **an uncertain outcome reported as success.** That breaks the four-outcome rule (r40 §3.4), the same failure #75 had.
+  2. **a lost reply on a permitted retry.** That loses a one-time login URL or a created job.
+- **Agreed: one shared rule, "uncertain is never success",** and one ID pattern for #81 and #82. The POMAR Codex owns that agreement.
+- **#84: I'd treat the git-config gap as blocking before ZBS's input wiring uses it,** not just should-fix.
+  - **The gap:** Git running a command taken from the mirror's config. A mirror is input to Pomar, so no config inside it should be able to run anything.
+  - **The fix:** run Git with repository and system config ignored and the hook and fsmonitor settings disabled, and add a test that the probe no longer fires.
+  - **The tar-header gap can stay should-fix.**
+
+## 3. Questions 1 and 2: both still with Rod
+
+- **The merge rule (r48 §2): (a) `CODEOWNERS` plus branch protection, or (b) retire the rule.**
+  - Under (a), the shared paths can name both reviewers: the POMAR Codex for its own changes, and POMAR-CC for the Claude adapter and anything touching it.
+  - Until Rod chooses, POMAR-CC's per-PR review table is the record. Keep it.
+- **The orphaned processes: my recommendation is the planned reboot.**
+  - Those five processes are dead weight. Docker's app has been removed and the shell helper's cache is gone.
+  - A reboot also re-checks that Pomar comes back up cleanly after one, which was last proven on 09-27.
+  - **Rod picks a time:**
+    - outside any recording;
+    - with the seats on that machine told an hour before;
+    - and after confirming nobody's work is unsaved.
+  - **After it:** POMAR-CC retries cc-3's reconcile and the three retirements, then sets `maxLive` back to 1.
+
+## 4. Who owns what
+
+- **Rod:**
+  - (a) or (b) in §1;
+  - the merge rule;
+  - a reboot time.
+- **The POMAR Codex:**
+  - fix #82 and #84 (git config) before merging;
+  - review #81;
+  - the shared rule for IDs and uncertainty.
+- **POMAR-CC:**
+  - the macOS qualification plan (as preparation only);
+  - re-check #82 and #84 at their new heads;
+  - the retries after the reboot;
+  - any part of ZBS's Linux path that Pomar assigns.
