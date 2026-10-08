@@ -1,0 +1,103 @@
+--- opGK-v2.sh
++++ opGK-v3.sh
+@@ -1,5 +1,8 @@
+ #!/bin/bash
+-# opGK v2 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
++# opGK v3 (DRAFT, for the elders' read): the gateway key POMAR's seat uses for
++# v3 (#764 5969669866): public-file reads run as rodbot, require a regular
++# non-symlink file, validate an ed25519 public key, and report only validated
++# key fields/fingerprints. Untrusted comments and arbitrary bytes never print.
+ # the cross-host inbox (POMAR-SOW-04 §44; the council's ruling of 2026-10-01
+ # 23:11Z §7). Key generation and binding are Rod's acts: the stream never
+ # makes, copies, moves or reads a key.
+@@ -64,6 +67,47 @@
+ # the fingerprint field of the first key in a public-key or known-hosts file
+ fpr() { ssh-keygen -l -E sha256 -f "$1" 2>/dev/null | awk 'NR == 1 { print $2 }'; }
+ 
++# public_fields PATH key|host: exactly two validated output lines, produced
++# wholly as rodbot. Validation uses the captured public bytes on stdin so a
++# later pathname substitution cannot change what is validated or reported.
++public_fields() {
++    as_u /bin/sh -c '
++        path=$1 kind=$2
++        [ -f "$path" ] && [ ! -L "$path" ] || exit 1
++        om=$(stat -f "%u %Lp" "$path") || exit 1
++        uid=$(id -u) || exit 1
++        case "$om" in "$uid 600"|"$uid 644") ;; *) exit 1 ;; esac
++        [ "$kind" != host ] || [ "$om" = "$uid 600" ] || exit 1
++        content=$(cat "$path") || exit 1
++        nl="
++"
++        case "$content" in ""|*"$nl"*) exit 1 ;; esac
++        set -f
++        set -- $content
++        if [ "$kind" = key ]; then
++            [ $# -ge 2 ] || exit 1
++            type=$1 blob=$2
++        elif [ "$kind" = host ]; then
++            [ $# = 3 ] || exit 1
++            host=$1 type=$2 blob=$3
++            case "$host" in ""|*[!a-z0-9.-]*) exit 1 ;; esac
++            [ "${#host}" -le 253 ] || exit 1
++        else exit 1; fi
++        [ "$type" = ssh-ed25519 ] && [ "${#blob}" = 68 ] || exit 1
++        case "$blob" in *[!A-Za-z0-9+/=]*) exit 1 ;; esac
++        fpout=$(printf "%s %s\n" "$type" "$blob" | ssh-keygen -l -E sha256 -f /dev/stdin 2>/dev/null) || exit 1
++        set -- $fpout
++        [ $# -ge 4 ] && [ "$1" = 256 ] || exit 1
++        fp=$2
++        [ "${#fp}" = 50 ] || exit 1
++        case "$fp" in SHA256:*) ;; *) exit 1 ;; esac
++        tail=${fp#SHA256:}
++        case "$tail" in *[!A-Za-z0-9+/]*) exit 1 ;; esac
++        if [ "$kind" = key ]; then printf "%s %s\n%s\n" "$type" "$blob" "$fp"
++        else printf "%s\n%s\n" "$host" "$fp"; fi
++    ' sh "$1" "$2"
++}
++
+ # sshdir_ok: rodbot's ~/.ssh exists, is rodbot's and 0700; made so if absent.
+ sshdir_ok() {
+     if [ ! -e "$SSHD" ]; then
+@@ -75,20 +119,21 @@
+ }
+ 
+ show() {
++    local public
+     if [ -e "$KEY" ]; then
+         [ "$(om "$KEY")" = "$U 600" ] && say OK "the private half is $U's, 0600 (not read, not printed)" || bad "the private half is $(om "$KEY"), want '$U 600'"
+     else
+         say INFO "no key yet"
+     fi
+-    if [ -e "$KEY.pub" ]; then
+-        [ "$(om "$KEY.pub")" = "$U 600" ] || [ "$(om "$KEY.pub")" = "$U 644" ] || bad "the public half is $(om "$KEY.pub")"
+-        say INFO "public half: $(cat "$KEY.pub")"
+-        say INFO "key fingerprint: $(fpr "$KEY.pub")"
++    if [ -e "$KEY.pub" ] || [ -L "$KEY.pub" ]; then
++        public=$(public_fields "$KEY.pub" key) || { bad "the public half is not a validated regular non-symlink ed25519 public file readable as $U"; return 1; }
++        say INFO "public half: ${public%%$'\n'*}"
++        say INFO "key fingerprint: ${public#*$'\n'}"
+     fi
+-    if [ -e "$KH" ]; then
+-        [ "$(om "$KH")" = "$U 600" ] && say OK "the host pin is $U's, 0600" || bad "the host pin is $(om "$KH"), want '$U 600'"
+-        [ "$(grep -c . "$KH")" = 1 ] || bad "the host pin holds $(grep -c . "$KH") lines, want 1"
+-        say INFO "pinned host: $(awk '{ print $1 }' "$KH") $(fpr "$KH")"
++    if [ -e "$KH" ] || [ -L "$KH" ]; then
++        public=$(public_fields "$KH" host) || { bad "the host pin is not a validated regular non-symlink 0600 public file readable as $U"; return 1; }
++        say OK "the host pin is $U's, 0600"
++        say INFO "pinned host: ${public%%$'\n'*} ${public#*$'\n'}"
+     else
+         say INFO "no host pinned yet"
+     fi
+@@ -134,7 +179,11 @@
+ retire)
+     sshdir_ok || finish
+     [ -e "$KEY" ] || [ -e "$KEY.pub" ] || { bad "no key at $KEY: nothing to retire"; finish; }
+-    [ -f "$KEY.pub" ] && WAS=$(fpr "$KEY.pub") || WAS="(no public half)"
++    WAS="(no public half)"
++    if [ -e "$KEY.pub" ] || [ -L "$KEY.pub" ]; then
++        public=$(public_fields "$KEY.pub" key) || { bad "the public half failed validation: nothing retired"; finish; }
++        WAS=${public#*$'\n'}
++    fi
+     R=$KEY.retired-$TS
+     # mv -n never overwrites; each move is checked by the result, not trusted.
+     for f in "$KEY" "$KEY.pub"; do

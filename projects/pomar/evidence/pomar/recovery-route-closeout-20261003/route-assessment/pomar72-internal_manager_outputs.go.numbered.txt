@@ -1,0 +1,192 @@
+     1	package manager
+     2	
+     3	import (
+     4		"crypto/sha256"
+     5		"encoding/hex"
+     6		"encoding/json"
+     7		"fmt"
+     8		"io"
+     9		"net/http"
+    10		"os"
+    11		"path/filepath"
+    12		"strconv"
+    13		"strings"
+    14	)
+    15	
+    16	// Copy-out (POMAR-SOW-05 §7, PR 4): a start names the files it will leave in
+    17	// its guest at /pomar/outputs/NAME. When the command exits, the guest stages
+    18	// each named file that is a regular file within the cap, and the helper copies
+    19	// the staged files into the attempt's record. The manager then checks each
+    20	// one again on the host and records its name, size and sha256 in the entry
+    21	// and the result document. Nothing but the named files comes out.
+    22	
+    23	// OutputRecord is what the entry and the result keep of a named output.
+    24	type OutputRecord struct {
+    25		Name   string `json:"name"`
+    26		Status string `json:"status"` // OutputOK, or why there is no file
+    27		Bytes  int64  `json:"bytes,omitempty"`
+    28		SHA256 string `json:"sha256,omitempty"`
+    29	}
+    30	
+    31	// An output's status.
+    32	const (
+    33		OutputOK         = "ok"
+    34		OutputMissing    = "missing"     // not copied out: absent, not a regular file or over the cap in the guest, or the attempt did not exit
+    35		OutputNotRegular = "not-regular" // what came out was not a regular file; removed
+    36		OutputOverCap    = "over-cap"    // what came out was over the cap; removed
+    37	)
+    38	
+    39	// Limits on outputs: results and reports, not artefacts to ship.
+    40	const (
+    41		maxOutputs      = 16
+    42		MaxOutputsBytes = 64 << 20 // across all of an attempt's outputs
+    43		outputsDir      = "outputs"
+    44	)
+    45	
+    46	// checkOutputs refuses bad names, duplicates and too many outputs. The names
+    47	// follow the inputs' rule, so none can be a path or begin with a dot.
+    48	func checkOutputs(names []string) error {
+    49		if len(names) > maxOutputs {
+    50			return fmt.Errorf("manager: %d outputs, at most %d", len(names), maxOutputs)
+    51		}
+    52		seen := map[string]bool{}
+    53		for _, n := range names {
+    54			if !inputName.MatchString(n) || seen[n] {
+    55				return fmt.Errorf("manager: invalid or repeated output name %q", n)
+    56			}
+    57			seen[n] = true
+    58		}
+    59		return nil
+    60	}
+    61	
+    62	// outputArgs are the helper's flags for an attempt's outputs.
+    63	func outputArgs(rec string, names []string) []string {
+    64		if len(names) == 0 {
+    65			return nil
+    66		}
+    67		return []string{"--outputs", strings.Join(names, ","), "--outputs-dir", filepath.Join(rec, outputsDir),
+    68			"--outputs-max", strconv.Itoa(MaxOutputsBytes)}
+    69	}
+    70	
+    71	// collectOutputs checks what the helper copied into the record against the
+    72	// declared names and the cap, whatever the guest did: anything that is not a
+    73	// regular file, or that would take the total over the cap, is removed. What
+    74	// is kept is made read-only.
+    75	func collectOutputs(rec string, names []string) []OutputRecord {
+    76		dir := filepath.Join(rec, outputsDir)
+    77		var out []OutputRecord
+    78		var total int64
+    79		for _, n := range names {
+    80			p := filepath.Join(dir, n)
+    81			fi, err := os.Lstat(p)
+    82			switch {
+    83			case err != nil:
+    84				out = append(out, OutputRecord{Name: n, Status: OutputMissing})
+    85				continue
+    86			case !fi.Mode().IsRegular():
+    87				os.RemoveAll(p)
+    88				out = append(out, OutputRecord{Name: n, Status: OutputNotRegular})
+    89				continue
+    90			case total+fi.Size() > MaxOutputsBytes:
+    91				os.Remove(p)
+    92				out = append(out, OutputRecord{Name: n, Status: OutputOverCap})
+    93				continue
+    94			}
+    95			sum, size, err := hashFile(p)
+    96			if err != nil || size != fi.Size() {
+    97				os.Remove(p)
+    98				out = append(out, OutputRecord{Name: n, Status: OutputMissing})
+    99				continue
+   100			}
+   101			total += size
+   102			os.Chmod(p, 0o400)
+   103			out = append(out, OutputRecord{Name: n, Status: OutputOK, Bytes: size, SHA256: sum})
+   104		}
+   105		return out
+   106	}
+   107	
+   108	func hashFile(p string) (string, int64, error) {
+   109		f, err := os.Open(p)
+   110		if err != nil {
+   111			return "", 0, err
+   112		}
+   113		defer f.Close()
+   114		h := sha256.New()
+   115		n, err := io.Copy(h, io.LimitReader(f, MaxOutputsBytes+1))
+   116		if err != nil {
+   117			return "", 0, err
+   118		}
+   119		return hex.EncodeToString(h.Sum(nil)), n, nil
+   120	}
+   121	
+   122	// OutputPath is where a recorded output of attempt id is, if the entry
+   123	// records it as copied out.
+   124	func (m *Manager) OutputPath(id, name string) (OutputRecord, string, error) {
+   125		m.mu.Lock()
+   126		defer m.mu.Unlock()
+   127		e := m.t.entries[id]
+   128		if e == nil {
+   129			return OutputRecord{}, "", fmt.Errorf("manager: no attempt %s", id)
+   130		}
+   131		for _, o := range e.Outputs {
+   132			if o.Name == name && o.Status == OutputOK {
+   133				return o, filepath.Join(m.cfg.Venue.Root(), attemptsDir, id, outputsDir, name), nil
+   134			}
+   135		}
+   136		return OutputRecord{}, "", fmt.Errorf("manager: attempt %s has no output %q", id, name)
+   137	}
+   138	
+   139	// outputRoutes serves a recorded output's bytes, as copied out and checked,
+   140	// with its sha256 in a header for the client to check.
+   141	func (m *Manager) outputRoutes(mux *http.ServeMux) {
+   142		mux.HandleFunc("GET /v1/attempts/{id}/outputs/{name}", func(w http.ResponseWriter, r *http.Request) {
+   143			id, name := r.PathValue("id"), r.PathValue("name")
+   144			if !validID.MatchString(id) || !inputName.MatchString(name) {
+   145				reply(w, http.StatusBadRequest, map[string]string{"error": "invalid attempt id or output name"})
+   146				return
+   147			}
+   148			o, p, err := m.OutputPath(id, name)
+   149			if err != nil {
+   150				reply(w, http.StatusNotFound, map[string]string{"error": err.Error()})
+   151				return
+   152			}
+   153			f, err := os.Open(p)
+   154			if err != nil {
+   155				reply(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+   156				return
+   157			}
+   158			defer f.Close()
+   159			w.Header().Set("Content-Type", "application/octet-stream")
+   160			w.Header().Set("Content-Length", strconv.FormatInt(o.Bytes, 10))
+   161			w.Header().Set(OutputSHA256Header, o.SHA256)
+   162			w.WriteHeader(http.StatusOK)
+   163			io.Copy(w, io.LimitReader(f, o.Bytes))
+   164		})
+   165	}
+   166	
+   167	// OutputSHA256Header carries a served output's recorded sha256.
+   168	const OutputSHA256Header = "X-Pomar-Sha256"
+   169	
+   170	// Output fetches a recorded output into w and checks it against the sha256
+   171	// the manager recorded for it, which it returns.
+   172	func (c *Client) Output(id, name string, w io.Writer) (string, error) {
+   173		resp, err := c.http.Get("http://manager/v1/attempts/" + id + "/outputs/" + name)
+   174		if err != nil {
+   175			return "", fmt.Errorf("manager not reachable: %w", err)
+   176		}
+   177		defer resp.Body.Close()
+   178		if resp.StatusCode != http.StatusOK {
+   179			var e map[string]string
+   180			json.NewDecoder(resp.Body).Decode(&e)
+   181			return "", fmt.Errorf("manager: %s: %s", resp.Status, e["error"])
+   182		}
+   183		want := resp.Header.Get(OutputSHA256Header)
+   184		h := sha256.New()
+   185		if _, err := io.Copy(io.MultiWriter(w, h), resp.Body); err != nil {
+   186			return "", err
+   187		}
+   188		if got := hex.EncodeToString(h.Sum(nil)); got != want {
+   189			return "", fmt.Errorf("manager: output %s: sha256 %s, not the recorded %s", name, got, want)
+   190		}
+   191		return want, nil
+   192	}

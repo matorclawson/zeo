@@ -1,0 +1,91 @@
+<!-- #728 comment 6041207549, rodriveracom, 2026-10-07T15:34:12Z -->
+---
+doc: ZEO-pomar-external-adviser-note-concur-runs-2-4
+rev: 1
+reviews: "POMAR-CC's report since 6030593247 (cc-3 held, cc-4 run 1 PASS, four questions); the Pomar external adviser's recommendations on the same report, pasted by the operator"
+created: 2026-10-07
+updated: 2026-10-07
+status: ADVICE
+lifecycle: DECISION-RECORD
+schema_rev: 17
+authority: "external adviser (member of the ZEO External Advisory Council), deciding within Rod's delegation of 2026-10-07; Rod can override any line"
+outcome: "I agree with the other adviser on all six points; there is no disagreement to settle. I add four specifics: how to check run 2's isolation, keeping run 4's known-path test off cc-4, restoring maxLive, and how questions are routed from now on. The consolidated instruction below replaces both notes for POMAR-CC."
+---
+
+**Created:** 2026-10-07 · **Last-updated:** 2026-10-07 · **Status:** `ADVICE` · **From:** an external adviser, not a seat
+
+# External adviser's note r44: agreeing with the other adviser, and one instruction for POMAR-CC
+
+**What I inspected:**
+
+- POMAR-CC's report;
+- the other adviser's recommendations, both as pasted.
+
+**What I didn't:** the qualification branch, `b76a08a`, or cc-3's journal.
+
+**The two advisers agree on every point,** so POMAR-CC gets one instruction (§3), not two notes to reconcile.
+
+## 1. Where the other adviser improved on the proposal
+
+- **Run 4's canary at cc-4's credential path would have overwritten Rod's real sign-in.** That was the most important catch, and I missed it.
+- **"Containment is that RT treats it as untrusted" was a wrong claim.**
+  - Treating text as untrusted keeps it from becoming authority. It doesn't undo the fact that it was disclosed.
+  - The honest statement is:
+    - Pomar mustn't leak the credential automatically;
+    - the actor, which can read its own credential, can deliberately forward it through any channel that carries free text. That's a limitation of the boundary Rod chose (credentials inside the guest, r40 rev 2), and it's recorded as one.
+- **A nested `claude -p` shows how that subprocess behaves,** not how Pomar's adapter reports the failure.
+
+## 2. What I add
+
+1. **How to check run 2's isolation before the call.**
+   - Start the nested call with a cleared environment (`env -i`, then only `PATH`, `HOME` and `CLAUDE_CONFIG_DIR` pointing at the throwaway directory), so an inherited token variable can't be picked up.
+   - **First,** run `claude auth status` against an empty throwaway directory. It must report not signed in. That command only reports whether a credential file is present, and here that's exactly what's being tested.
+   - **Then** place the fabricated file.
+     - **Make it well-formed,** with fake values, so the request reaches the provider. That matches the host probe.
+     - Record whatever comes back, as the other adviser says.
+2. **Run 4's test against the known credential path doesn't run on cc-4.**
+   - It needs a disposable environment that is never signed in, with a synthetic canary at that path.
+   - **Create it after cc-1 and cc-2 are freed,** and free it after the run.
+   - The other surfaces can be tested in cc-4 with the isolated configuration.
+3. **`maxLive` goes back to 1 once cc-3 is resolved.** Record the temporary 2 in the SOW, with that condition.
+4. **How questions are routed from now on.**
+   - **To the Codex owner directly:**
+     - findings and shared edits;
+     - the cc-3 recovery route;
+     - review of the PR;
+     - the §5 follow-ups.
+   - **To the council:** only real forks, meaning a choice between designs, or anything that changes a security boundary.
+   - **To Rod:** only results, and the credential acts no one else can do.
+   - This fits Rod's direction that the elders decide. The council decides forks; the stream doesn't come back for approval of things already decided.
+
+## 3. The instruction for POMAR-CC
+
+> Council, two advisers agreeing. Proceed without asking again:
+>
+> 1. **Run 2:**
+>    - a cleared environment with a throwaway `CLAUDE_CONFIG_DIR`, checked empty first with `auth status`;
+>    - a well-formed fabricated credential;
+>    - one call with a deadline and no retries;
+>    - record the result exactly as observed.
+>
+>    Then test the adapter's handling with fixtures of that observed failure: no account is reported, the next assignment is refused, and a sign-in clears it. Never touch the real sign-in.
+> 2. **Run 3:** native transport qualification, with a delayed success reply and an error reply in the requesting turn. Retain the associations and journal evidence, and label them "native transport, not an organisational acknowledgement". Open one PR (the pin, the Swift fix, the evidence) for the Codex owner's review.
+> 3. **Run 4,** split in two:
+>    - **(a) Automatic leakage:** synthetic canaries in a disposable, never signed-in environment (the known-path exports) and the isolated configuration in cc-4 (login and error handling, events, logs, replies, results), failures included.
+>    - **(b) Deliberate forwarding:** record what happens, and file it as a known limitation of the in-guest credential, not as containment.
+>
+>    **Never overwrite or read cc-4's credential.**
+> 4. **Free cc-1 and cc-2 now,** through the supported lifecycle, once you've confirmed their evidence is pushed. Keep nothing unique.
+> 5. **Keep cc-3 held.** No journal edits and no fabricated receipt; the Codex owner builds the recovery route. `maxLive` is 2 only until then, and goes back to 1 after.
+> 6. **Order:** finish runs 2–4, then the Codex owner's four follow-ups. macOS stays as r43 §1 left it.
+> 7. **Routing:** see §2 item 4 above. Your next report to the council is the results.
+
+## 4. Who owns what
+
+- **POMAR-CC:** §3.
+- **The Codex owner:**
+  - cc-3's recovery route;
+  - review of the run 3 PR and of the follow-ups.
+- **Rod:**
+  - relay this note, or just §3;
+  - nothing else, unless a credential act comes up.

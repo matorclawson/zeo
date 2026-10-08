@@ -1,0 +1,46 @@
+=== versions
+go version go1.27.0 darwin/arm64
+  ProductName:		macOS
+  ProductVersion:		27.0
+  BuildVersion:		26A428
+1f250d0290590cc862c15d34d0bbccb6887c2562
+=== no-docker
+=== hygiene
+hygiene: deny-list entries=17 sha256=6cf93fa75be31fc33679bda21d3b1270cf0811aeab5f4df01e99d5a35e002654
+hygiene: files=140 findings=0
+=== gofmt
+=== go vet
+=== go test
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar	0.410s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-export	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-guest	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-host	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-hygiene	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-shim	0.444s
+ok  	github.com/zeroemployeeorg/pomar/internal/agentartifact	0.223s
+ok  	github.com/zeroemployeeorg/pomar/internal/agentenv	4.554s
+ok  	github.com/zeroemployeeorg/pomar/internal/base	0.661s
+ok  	github.com/zeroemployeeorg/pomar/internal/boundary	0.380s
+ok  	github.com/zeroemployeeorg/pomar/internal/cache	0.353s
+ok  	github.com/zeroemployeeorg/pomar/internal/capacity	0.373s
+ok  	github.com/zeroemployeeorg/pomar/internal/debs	0.510s
+ok  	github.com/zeroemployeeorg/pomar/internal/goproxy	0.485s
+ok  	github.com/zeroemployeeorg/pomar/internal/hygiene	0.415s
+--- FAIL: TestStartChoosesTheNamedClass (0.06s)
+    classes_test.go:83: a ci attempt: capacity: refused (fill-floor): 761.9 GiB used + 26.0 GiB claimed would exceed 85% of 926.4 GiB, want past admission
+--- FAIL: TestDrainRefusesNewStartsAndLeavesLiveOnes (0.07s)
+    drain_test.go:55: a start after the drain is lifted: capacity: refused (fill-floor): 761.9 GiB used + 26.0 GiB claimed would exceed 85% of 926.4 GiB, want past admission
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/manager	11.714s
+ok  	github.com/zeroemployeeorg/pomar/internal/mirror	8.541s
+ok  	github.com/zeroemployeeorg/pomar/internal/npmproxy	0.501s
+ok  	github.com/zeroemployeeorg/pomar/internal/ocilayout	0.586s
+ok  	github.com/zeroemployeeorg/pomar/internal/proc	0.500s
+ok  	github.com/zeroemployeeorg/pomar/internal/pypiproxy	0.400s
+ok  	github.com/zeroemployeeorg/pomar/internal/result	0.360s
+ok  	github.com/zeroemployeeorg/pomar/internal/sign	0.392s
+ok  	github.com/zeroemployeeorg/pomar/internal/smoke	0.473s
+ok  	github.com/zeroemployeeorg/pomar/internal/venue	0.716s
+ok  	github.com/zeroemployeeorg/pomar/internal/volume	0.565s
+FAIL
+make: *** [test] Error 1

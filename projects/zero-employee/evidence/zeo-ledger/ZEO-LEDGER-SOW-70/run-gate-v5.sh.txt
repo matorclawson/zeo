@@ -1,0 +1,81 @@
+#!/bin/bash
+# run-gate-v5.sh - (v5: the gate runs inside the re-adopted shared host lock, pin dt-host-lock@3dee9416, refusing
+# unless the bundle's sha256 is 17b22d88...a2c4 (the council, org #729 comment 5964627107; ZEO-RT's runners wrap the
+# same pin, 730 5964635447). The lock admits at a five-minute load per core of 0.67 (8 on matormini's 12 cores, the
+# agreed rule) and serialises every participating seat, so v4's process scan and own load refusal are gone. The
+# start time and load are recorded inside the lock, once admitted, not before the wait. The lock may wait up to
+# GATE_LOCK_WAIT_MIN minutes, default 150, for queued gates ahead. Everything else is v4's.)
+# ZEO-LEDGER's one gate runner (the elders, org #734 comment 5942397930, item 6: "a common gate runner
+# that preserves the command's actual exit status and records the tested commit automatically"). It replaces the
+# hand-written gate lines whose trailing echo masked an exit 2 and whose commit hashes were typed from memory.
+#   - clones the exact commit into a fresh directory and proves HEAD equals it before running anything;
+#   - runs the gate with its own exit status captured directly (no pipeline, no trailing command);
+#   - writes report.txt from git and the run itself: head, profile, command, exit, duration, host, load at start and
+#     end, ok and FAIL line counts, the log's sha256, and the last lines;
+#   - exits with the gate's own status.
+# Profiles: zero-employee (gmake verify in a clone of the D1 work clone), org (run-org-verify-v2.sh's environment),
+# selftest-pass / selftest-fail (prove the exit is preserved without a real gate).
+# Usage: run-gate-v5.sh <profile> <40-hex commit> <out-dir>
+# Mutual exclusion: the shared host lock (see the v5 note above); a refusal or timeout by the lock exits non-zero
+# with the lock's own message in gate.log, and report.txt says so.
+set -uo pipefail
+PIN=/Volumes/AIPEMedia1/code/zeroemployeeorg/tools/dt-host-lock@3dee9416a9a89f4e74ca8157ea98e432b9c6cd1d/dt-host-lock.mjs
+PIN_SHA256=17b22d88d9577306d41e0911f918b6cc6f363aaed8402c14a7e1752e9162a2c4
+NODE=/Users/rodbot/.nvm/versions/node/v24.19.0/bin/node
+PROFILE=${1:-}; SHA=${2:-}; OUT=${3:-}
+[ -n "$PROFILE" ] && [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && [ -n "$OUT" ] || { echo "usage: run-gate-v5.sh <profile> <40-hex commit> <out-dir>"; exit 64; }
+[ -e "$OUT" ] && { echo "REFUSE: $OUT exists; every run gets a fresh directory"; exit 65; }
+Z=/Volumes/ZeoWork/tmp/zeo-ledger
+case "$PROFILE" in
+  zero-employee) SRC=$Z/d1/zero-employee; CMD=(/opt/homebrew/bin/gmake verify);;
+  org) git -C /Volumes/AIPEMedia1/code/zeroemployeeorg/org-ledger fetch -q origin || { echo "REFUSE: fetch failed"; exit 66; }; SRC=/Volumes/AIPEMedia1/code/zeroemployeeorg/org-ledger; CMD=(/opt/homebrew/bin/gmake verify)
+       export ZEO=/Users/rodbot/.local/share/zeo-independent/standing-main-6f26535b-20260920/qualified/zeo-darwin-arm64
+       export ZEO_EXPECTED_SHA256=54800dd4576da6ba0a70d8cffc08671df8c9fa7e77ea1974bb33399cfbfd98b1
+       export ZEO_RUNTIME_SOURCE=$Z/runtime-src-6f26535b;;
+  selftest-pass) SRC=""; CMD=(/bin/sh -c 'echo "ok  fixture"; exit 0');;
+  selftest-fail) SRC=""; CMD=(/bin/sh -c 'echo "--- FAIL: fixture"; echo FAIL; exit 3');;
+  *) echo "REFUSE: unknown profile $PROFILE"; exit 64;;
+esac
+load5() { sysctl -n vm.loadavg | awk '{print $3}'; }
+mkdir -p "$OUT" && WT="$OUT/checkout" && LOG="$OUT/gate.log"
+if [ -n "$SRC" ]; then
+  # v4: fetch only the one commit into an empty repository; a clone copies every ref and failed on an unrelated broken one.
+  git init -q "$WT" && git -C "$WT" fetch -q --no-tags "$SRC" "$SHA" || { echo "REFUSE: $SHA could not be fetched from $SRC"; exit 66; }
+  git -C "$WT" checkout -q --detach "$SHA" || { echo "REFUSE: $SHA did not check out"; exit 66; }
+  HEAD=$(git -C "$WT" rev-parse HEAD)
+  [ "$HEAD" = "$SHA" ] || { echo "REFUSE: checkout HEAD $HEAD is not $SHA"; exit 66; }
+  [ -z "$(git -C "$WT" status --porcelain)" ] || { echo "REFUSE: checkout is not clean"; exit 66; }
+else
+  mkdir -p "$WT"; HEAD=$SHA
+fi
+# v5: the shared lock admits and serialises; this runner only proves it runs the pinned bundle.
+if [ "${PROFILE#selftest}" = "$PROFILE" ]; then
+  [ "$(shasum -a 256 "$PIN" 2>/dev/null | cut -c1-64)" = "$PIN_SHA256" ] || { echo "REFUSE: the lock bundle at $PIN is not sha256 $PIN_SHA256"; exit 67; }
+  WRAP=("$NODE" "$PIN" --job=zeo-ledger-verify --admit-load=0.67 --)
+  export DT_HOST_LOCK_TIMEOUT_MIN=${GATE_LOCK_WAIT_MIN:-150}
+  LOCKNOTE="; lock: dt-host-lock@3dee9416 sha256 ${PIN_SHA256:0:12}, admit-load 0.67/core"
+else
+  WRAP=(); LOCKNOTE="; no lock (selftest)"
+fi
+QUEUED=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+# Inside the lock: record the admitted start, then run the gate with its own exit status.
+( cd "$WT" && ${WRAP[@]+"${WRAP[@]}"} /bin/sh -c 'date +%s > "$1/.start"; date -u +%Y-%m-%dT%H:%M:%SZ > "$1/.started"; sysctl -n vm.loadavg > "$1/.load"; shift; exec "$@"' sh "$OUT" "${CMD[@]}" ) > "$LOG" 2>&1
+RC=$?
+END=$(date +%s)
+START=$(cat "$OUT/.start" 2>/dev/null || echo "$END"); STARTED=$(cat "$OUT/.started" 2>/dev/null || echo "never admitted"); LOAD_START=$(cat "$OUT/.load" 2>/dev/null || echo "never admitted")
+{
+  echo "head: $HEAD"
+  echo "profile: $PROFILE"
+  echo "command: ${CMD[*]} (clean checkout at the exact head; $(go version 2>/dev/null | awk '{print $3}'); runner run-gate-v5.sh$LOCKNOTE)"
+  echo "exit: $RC"
+  echo "queued: $QUEUED; started inside the lock: $STARTED"
+  echo "duration: $((END - START)) s"
+  echo "host: $(hostname -s), native"
+  echo "load at start: $LOAD_START; at end: $(sysctl -n vm.loadavg)"
+  echo "ok lines: $(grep -c '^ok ' "$LOG"); FAIL lines: $(grep -cE '^(FAIL|--- FAIL)' "$LOG")"
+  echo "log sha256: $(shasum -a 256 < "$LOG" | cut -c1-64)"
+  echo "last lines:"
+  tail -3 "$LOG" | sed -e 's/\x1b\[[0-9;]*m//g' -e 's/\x1b(B//g' -e "s#$WT/##g"
+} > "$OUT/report.txt"
+cat "$OUT/report.txt"
+exit $RC

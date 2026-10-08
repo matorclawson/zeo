@@ -1,0 +1,196 @@
+     1	package manager
+     2	
+     3	import (
+     4		"bytes"
+     5		"context"
+     6		"encoding/base64"
+     7		"encoding/json"
+     8		"errors"
+     9		"io/fs"
+    10		"net/http"
+    11		"path/filepath"
+    12		"time"
+    13	
+    14		"github.com/zeroemployeeorg/pomar/internal/result"
+    15	)
+    16	
+    17	// The job environment the helper gives a command with a source
+    18	// (host/Sources/PomarHostCore/Helper.swift: jobUID, jobHome, proxyEnvironment).
+    19	// The result records what Pomar set, never the image's own environment.
+    20	const (
+    21		jobUID  = 1000
+    22		jobHome = "/pomar/job"
+    23		// jobHomeWithoutSource is HOME for a job-user start with no source.
+    24		jobHomeWithoutSource = "/tmp"
+    25		jobGoProxy           = "http://127.0.0.1:7070"
+    26	)
+    27	
+    28	// resultDoc is the result document of the CI record design: what an attempt
+    29	// ran, pinned at admission, and how it ended. Canonical JSON sorts its keys.
+    30	func (m *Manager) resultDoc(e Entry) map[string]any {
+    31		doc := map[string]any{
+    32			"schema":         result.Schema,
+    33			"attempt":        e.Attempt,
+    34			"command":        e.Command,
+    35			"state":          string(e.State),
+    36			"exit_code":      e.ExitCode, // null when the attempt had none
+    37			"host_condition": e.HostCondition,
+    38			"reason":         e.Reason,
+    39			"created":        e.Created.UTC().Format(time.RFC3339Nano),
+    40			"ended":          e.Ended.UTC().Format(time.RFC3339Nano),
+    41			"class":          e.Class,
+    42			"peaks":          e.Peaks, // informational; not part of any decision
+    43			"host":           "",
+    44		}
+    45		if m.cfg.Signer != nil {
+    46			doc["host"] = m.cfg.Signer.ID // the key's fingerprint, never a host name
+    47		}
+    48		if p := e.Pins; p != nil {
+    49			doc["pomar_version"] = p.Pomar
+    50			doc["command_sha256"] = p.CommandHash
+    51			doc["image_digest"] = p.Image
+    52			doc["image_arm64"] = p.ImageArm64
+    53			doc["package_set"] = p.PackageSet
+    54			doc["kernel_sha256"] = p.Kernel
+    55			doc["vminit_digest"] = p.Init
+    56			doc["host_bin_sha256"] = p.HostBin
+    57			if p.RootfsSHA256 != "" {
+    58				doc["rootfs_sha256"] = p.RootfsSHA256
+    59			}
+    60		}
+    61		env := map[string]any{}
+    62		if s := e.Source; s != nil {
+    63			doc["mirror"] = s.Mirror
+    64			doc["ref"] = s.Ref
+    65			doc["sha"] = s.SHA
+    66			doc["git"] = s.Git
+    67			doc["release_base"] = s.Base
+    68			if s.BaseSHA != "" {
+    69				doc["base_sha"] = s.BaseSHA
+    70			}
+    71			if s.Reach != nil {
+    72				// How the commits were reachable at the sync that admitted it.
+    73				doc["reach"] = s.Reach
+    74			}
+    75			if m.cfg.Mirrors != nil {
+    76				ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+    77				if url, err := m.cfg.Mirrors.Remote(ctx, s.Mirror); err == nil {
+    78					doc["repo"] = url
+    79				}
+    80				cancel()
+    81			}
+    82			env["uid"], env["gid"], env["HOME"] = jobUID, jobUID, jobHome
+    83			if e.GoProxy {
+    84				env["GOPROXY"] = jobGoProxy
+    85			}
+    86			if s.ReadOnly {
+    87				doc["readonly_source"] = true
+    88			}
+    89		} else if e.JobUser {
+    90			env["uid"], env["gid"], env["HOME"] = jobUID, jobUID, jobHomeWithoutSource
+    91		}
+    92		doc["env"] = env
+    93		if e.Log != nil {
+    94			doc["output_log"] = e.Log
+    95		}
+    96		if len(e.OutputNames) > 0 {
+    97			doc["outputs"] = e.Outputs
+    98		}
+    99		return doc
+   100	}
+   101	
+   102	// writeResult writes a terminal attempt's result document once, and signs it
+   103	// when the manager has a key. A failure is an event, not a crash: the entry in
+   104	// the table stays the record of the attempt.
+   105	func (m *Manager) writeResult(e Entry) {
+   106		dir := filepath.Join(m.cfg.Venue.Root(), attemptsDir, e.Attempt)
+   107		doc, err := result.Canonical(m.resultDoc(e))
+   108		if err == nil {
+   109			var sig []byte
+   110			if m.cfg.Signer != nil {
+   111				sig = m.cfg.Signer.Sign(doc)
+   112			}
+   113			err = result.Write(dir, doc, sig)
+   114		}
+   115		if err != nil {
+   116			m.event("result-error", e.Attempt, e.PID, err.Error())
+   117			return
+   118		}
+   119		m.event("result-written", e.Attempt, e.PID, map[bool]string{true: "signed", false: "unsigned"}[m.cfg.Signer != nil])
+   120	}
+   121	
+   122	// ResultReply is the body of GET /v1/attempts/{id}/result: the document as
+   123	// written (verify these exact bytes), its signature, and the key's id.
+   124	type ResultReply struct {
+   125		Result    json.RawMessage `json:"result"`
+   126		Signature string          `json:"signature,omitempty"` // base64 ed25519; empty when unsigned
+   127		KeyID     string          `json:"key_id,omitempty"`
+   128	}
+   129	
+   130	// KeyReply is the body of GET /v1/signing-key: the public key to pin.
+   131	type KeyReply struct {
+   132		Algorithm string `json:"algorithm"`
+   133		KeyID     string `json:"key_id"`
+   134		PublicKey string `json:"public_key"` // base64
+   135	}
+   136	
+   137	func (m *Manager) resultRoutes(mux *http.ServeMux) {
+   138		mux.HandleFunc("GET /v1/attempts/{id}/result", func(w http.ResponseWriter, r *http.Request) {
+   139			id := r.PathValue("id")
+   140			if !validID.MatchString(id) {
+   141				reply(w, http.StatusBadRequest, map[string]string{"error": "invalid attempt id"})
+   142				return
+   143			}
+   144			doc, sig, err := result.Read(filepath.Join(m.cfg.Venue.Root(), attemptsDir, id))
+   145			if errors.Is(err, fs.ErrNotExist) {
+   146				reply(w, http.StatusNotFound, map[string]string{"error": "no result for " + id})
+   147				return
+   148			}
+   149			if err != nil {
+   150				reply(w, http.StatusInternalServerError, map[string]string{"error": err.Error()})
+   151				return
+   152			}
+   153			out := ResultReply{Result: doc}
+   154			if sig != nil {
+   155				out.Signature = base64.StdEncoding.EncodeToString(sig)
+   156				if m.cfg.Signer != nil {
+   157					out.KeyID = m.cfg.Signer.ID
+   158				}
+   159			}
+   160			w.Header().Set("Content-Type", "application/json")
+   161			w.WriteHeader(http.StatusOK)
+   162			w.Write(out.exact())
+   163		})
+   164		mux.HandleFunc("GET /v1/signing-key", func(w http.ResponseWriter, r *http.Request) {
+   165			if m.cfg.Signer == nil {
+   166				reply(w, http.StatusNotFound, map[string]string{"error": "this manager does not sign results"})
+   167				return
+   168			}
+   169			reply(w, http.StatusOK, KeyReply{Algorithm: "ed25519", KeyID: m.cfg.Signer.ID,
+   170				PublicKey: base64.StdEncoding.EncodeToString(m.cfg.Signer.Public())})
+   171		})
+   172	}
+   173	
+   174	// exact is the reply with the result document written in exactly as it was
+   175	// signed (the elders' ruling of 2026-09-27 §2.1). An encoder would re-encode
+   176	// it: Go's escapes <, > and & by default, and the bytes a verifier received
+   177	// would then differ from the bytes the manager signed.
+   178	func (r ResultReply) exact() []byte {
+   179		var b bytes.Buffer
+   180		b.WriteString(`{"result":`)
+   181		b.Write(r.Result)
+   182		if r.Signature != "" { // base64: nothing in it needs escaping
+   183			b.WriteString(`,"signature":"` + r.Signature + `"`)
+   184		}
+   185		if r.KeyID != "" { // hex
+   186			b.WriteString(`,"key_id":"` + r.KeyID + `"`)
+   187		}
+   188		b.WriteString("}\n")
+   189		return b.Bytes()
+   190	}
+   191	
+   192	// Result fetches an attempt's result reply as the exact bytes served, so the
+   193	// signed document inside it can be verified as it arrived.
+   194	func (c *Client) Result(id string) ([]byte, error) {
+   195		return c.raw("/v1/attempts/" + id + "/result")
+   196	}

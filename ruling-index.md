@@ -1,88 +1,165 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-10-02 from sows@fd2778c96._
+_Generated 2026-10-08 from sows@7297234b1._
 
 **Navigation, not evidence.** Read the cited ruling. TOMBSTONE records a renumber; both candidates remain visible.
 
 | Integer | Path | Scope | Note |
 |---|---|---|---|
-| 001 | projects/ducktyper/ruling/RULING-001-comic-primitives-coverchrome-white.md | stream:arch-sep |  |
-| 002 | projects/ducktyper/ruling/RULING-002-directive-2-adjudication.md | program:motion-grammar |  |
-| 003 | projects/ducktyper/ruling/RULING-003-class-a-audit-f2.md | program:motion-grammar |  |
-| 004 | projects/ducktyper/ruling/RULING-004-ruling-structure-design.md | org |  |
-| 005 | projects/ducktyper/ruling/RULING-005-gold-set-doctrine.md | org |  |
-| 006 | projects/ducktyper/ruling/RULING-006-seam2-caption-deltas.md | stream:arch-sep |  |
-| 007 | projects/ducktyper/ruling/RULING-007-durability-push.md | org |  |
-| 008 | projects/ducktyper/ruling/RULING-008-sfx-architecture.md | org |  |
-| 009 | projects/ducktyper/ruling/RULING-009-motion-certification-bar.md | org |  |
+| 001 | projects/ducktyper/ruling/RULING-001-comic-primitives-coverchrome-white.md | stream:arch-sep | multiple occupants, per-scope reuse |
+| 001 | projects/profrodai/ruling/RULING-001-founding-and-doctrine-inheritance.md | org | multiple occupants, per-scope reuse |
+| 002 | projects/ducktyper/ruling/RULING-002-directive-2-adjudication.md | program:motion-grammar | multiple occupants, per-scope reuse |
+| 002 | projects/profrodai/ruling/RULING-002-projects-directory-standard.md | org | multiple occupants, per-scope reuse |
+| 003 | projects/ducktyper/ruling/RULING-003-class-a-audit-f2.md | program:motion-grammar | multiple occupants, per-scope reuse |
+| 003 | projects/profrodai/ruling/RULING-003-profrod-seat-topology.md | org | multiple occupants, per-scope reuse |
+| 004 | projects/ducktyper/ruling/RULING-004-ruling-structure-design.md | org | multiple occupants, per-scope reuse |
+| 004 | projects/profrod-site/ruling/RULING-004-governing-design-corpus-and-own-element-vocabulary.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 005 | projects/ducktyper/ruling/RULING-005-gold-set-doctrine.md | org | multiple occupants, per-scope reuse |
+| 005 | projects/profrod-site/ruling/RULING-005-launch-surface-page-disposition-and-lse-golden-page.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 006 | projects/ducktyper/ruling/RULING-006-seam2-caption-deltas.md | stream:arch-sep | multiple occupants, per-scope reuse |
+| 006 | projects/profrod-site/ruling/RULING-006-stream-worktree-standard.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 007 | projects/ducktyper/ruling/RULING-007-durability-push.md | org | multiple occupants, per-scope reuse |
+| 007 | projects/profrod-site/ruling/RULING-007-copy-register-university-frame.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 008 | projects/ducktyper/ruling/RULING-008-sfx-architecture.md | org | multiple occupants, per-scope reuse |
+| 008 | projects/profrod-site/ruling/RULING-008-motion-elements-duplicate-identity.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 009 | projects/ducktyper/ruling/RULING-009-motion-certification-bar.md | org | multiple occupants, per-scope reuse |
+| 009 | projects/profrod-site/ruling/RULING-009-shared-motion-machinery-interim.md | program:profrod-site | multiple occupants, per-scope reuse |
 | 010 | projects/ducktyper/ruling/RULING-010-editorial-recon-charter.md | project:ducktyper | multiple occupants, per-scope reuse |
 | 010 | projects/ducktyper/ruling/RULING-010-rev-q-calls.md | org | multiple occupants, per-scope reuse |
-| 011 | projects/ducktyper/ruling/RULING-011-voice-casting-round.md | org |  |
-| 012 | projects/ducktyper/ruling/RULING-012-void-lost-tombstone.md | org |  |
-| 013 | projects/ducktyper/ruling/RULING-013-ruling-worthiness-and-the-upward-fold.md | org |  |
-| 014 | projects/ducktyper/ruling/RULING-014-annotation-without-mutation.md | org |  |
-| 015 | projects/ducktyper/ruling/RULING-015-comic-slides-format-round.md | org |  |
-| 016 | projects/ducktyper/ruling/RULING-016-docs-sort-batch.md | org |  |
-| 017 | projects/ducktyper/ruling/RULING-017-archive-archaeology-program.md | org |  |
-| 018 | projects/ducktyper/ruling/RULING-018-arch-sep-closure-record.md | org |  |
-| 019 | projects/ducktyper/ruling/RULING-019-cross-library-sfx-id-contract.md | org |  |
-| 020 | projects/ducktyper/ruling/RULING-020-governance-round-71-72-74.md | org |  |
-| 021 | projects/ducktyper/ruling/RULING-021-the-full-ruling-lifecycle.md | org |  |
-| 022 | projects/ducktyper/ruling/RULING-022-character-asset-program-decomposition.md | program:character-assets |  |
-| 023 | projects/ducktyper/ruling/RULING-023-corpus-migration-program.md | org |  |
-| 024 | projects/ducktyper/ruling/RULING-024-fail-closed-linter-and-hook-sequencing.md | org |  |
-| 025 | projects/zeocore/ruling/RULING-025-banner-class-e501-disposition.md | stream:repo-hygiene |  |
-| 026 | projects/ducktyper/ruling/RULING-026-governance-layer-promotion-and-oversight-handover.md | org |  |
-| 027 | ruling/RULING-027-topology-ratification-and-seat.md | org |  |
-| 028 | ruling/RULING-028-cannot-grade-fleet-binding.md | org |  |
-| 029 | ruling/RULING-029-hook-mandate.md | org |  |
-| 031 | projects/ducktyper/ruling/RULING-031-merge-queue-live-serialization.md | program:ducktyper-merge-queue |  |
-| 032 | projects/zero-employee/ruling/RULING-032-stale-request-disposition.md | stream:docs-sort |  |
-| 033 | projects/ducktyper/ruling/RULING-033-ep01-critical-path.md | program:ep01 |  |
-| 034 | projects/zeocore/ruling/RULING-034-retire-qvllm-header-class.md | project:quackverse |  |
-| 035 | ruling/RULING-035-number-allocation.md | org |  |
+| 010 | projects/profrod-site/ruling/RULING-010-chalk-typeface-proposal-and-manifest.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 011 | projects/ducktyper/ruling/RULING-011-voice-casting-round.md | org | multiple occupants, per-scope reuse |
+| 011 | projects/profrod-site/ruling/RULING-011-vocabulary-convergence-and-the-reread-mechanism.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 012 | projects/ducktyper/ruling/RULING-012-void-lost-tombstone.md | org | multiple occupants, per-scope reuse |
+| 012 | projects/profrod-site/ruling/RULING-012-in-universe-lettering-mechanism.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 013 | projects/ducktyper/ruling/RULING-013-ruling-worthiness-and-the-upward-fold.md | org | multiple OWNERS, SAME scope — requires review |
+| 013 | projects/profrod-site/ruling/RULING-013-the-corpus-is-the-only-channel.md | org | multiple OWNERS, SAME scope — requires review |
+| 013 | projects/profrodai/ruling/RULING-013-cross-corpus-citation.md | org | multiple OWNERS, SAME scope — requires review |
+| 014 | projects/ducktyper/ruling/RULING-014-annotation-without-mutation.md | org | multiple OWNERS, SAME scope — requires review |
+| 014 | projects/profrodai/ruling/RULING-014-the-corpus-is-the-only-channel.md | org | multiple OWNERS, SAME scope — requires review |
+| 015 | projects/ducktyper/ruling/RULING-015-comic-slides-format-round.md | org | multiple occupants, per-scope reuse |
+| 015 | projects/profrod-site/ruling/RULING-015-motion-elements-direction.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 016 | projects/ducktyper/ruling/RULING-016-docs-sort-batch.md | org | multiple occupants, per-scope reuse |
+| 016 | projects/profrod-site/ruling/RULING-016-routed-gothic-approved-and-the-silent-probe.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 017 | projects/ducktyper/ruling/RULING-017-archive-archaeology-program.md | org | multiple OWNERS, SAME scope — requires review |
+| 017 | projects/profrodai/ruling/RULING-017-zeo-term-cleared-and-the-brand-canon-home.md | org | multiple OWNERS, SAME scope — requires review |
+| 018 | projects/ducktyper/ruling/RULING-018-arch-sep-closure-record.md | org | multiple occupants, per-scope reuse |
+| 018 | projects/profrod-site/ruling/RULING-018-the-first-real-surface.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 019 | projects/ducktyper/ruling/RULING-019-cross-library-sfx-id-contract.md | org | multiple OWNERS, SAME scope — requires review |
+| 019 | projects/profrodai/ruling/RULING-019-the-enumeration-duty-was-branch-blind.md | org | multiple OWNERS, SAME scope — requires review |
+| 020 | projects/ducktyper/ruling/RULING-020-governance-round-71-72-74.md | org | multiple occupants, per-scope reuse |
+| 020 | projects/profrod-site/ruling/RULING-020-the-font-binary-mechanics.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 021 | projects/ducktyper/ruling/RULING-021-the-full-ruling-lifecycle.md | org | multiple occupants, per-scope reuse |
+| 021 | projects/profrod-site/ruling/RULING-021-the-assets-were-never-missing.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 022 | projects/ducktyper/ruling/RULING-022-character-asset-program-decomposition.md | program:character-assets | multiple occupants, per-scope reuse |
+| 022 | projects/profrod-site/ruling/RULING-022-the-esp-is-kit.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 023 | projects/ducktyper/ruling/RULING-023-corpus-migration-program.md | org | multiple occupants, per-scope reuse |
+| 023 | projects/profrod-site/ruling/RULING-023-standing-clearance-to-merge-the-trunk-down.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 024 | projects/ducktyper/ruling/RULING-024-fail-closed-linter-and-hook-sequencing.md | org | multiple occupants, per-scope reuse |
+| 024 | projects/profrod-site/ruling/RULING-024-builds-work-order.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 025 | projects/profrodai/ruling/RULING-025-the-rasa-constraint-is-retired.md | org | multiple occupants, per-scope reuse |
+| 025 | projects/zeocore/ruling/RULING-025-banner-class-e501-disposition.md | stream:repo-hygiene | multiple occupants, per-scope reuse |
+| 026 | projects/ducktyper/ruling/RULING-026-governance-layer-promotion-and-oversight-handover.md | org | multiple occupants, per-scope reuse |
+| 026 | projects/profrod-site/ruling/RULING-026-the-working-name-and-the-block-kit.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 027 | projects/profrod-site/ruling/RULING-027-the-lane-the-fence-and-the-order.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 027 | ruling/RULING-027-topology-ratification-and-seat.md | org | multiple occupants, per-scope reuse |
+| 028 | projects/profrod-site/ruling/RULING-028-the-lead-magnet.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 028 | ruling/RULING-028-cannot-grade-fleet-binding.md | org | multiple occupants, per-scope reuse |
+| 029 | projects/profrod-site/ruling/RULING-029-the-upgrade-the-island-and-the-byline.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 029 | ruling/RULING-029-hook-mandate.md | org | multiple occupants, per-scope reuse |
+| 030 | projects/profrod-site/ruling/RULING-030-the-notes-hub.md | program:profrod-site |  |
+| 031 | projects/ducktyper/ruling/RULING-031-merge-queue-live-serialization.md | program:ducktyper-merge-queue | multiple occupants, per-scope reuse |
+| 031 | projects/profrod-site/ruling/RULING-031-four-false-opens.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 032 | projects/profrod-site/ruling/RULING-032-the-information-architecture.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 032 | projects/zero-employee/ruling/RULING-032-stale-request-disposition.md | stream:docs-sort | multiple occupants, per-scope reuse |
+| 033 | projects/ducktyper/ruling/RULING-033-ep01-critical-path.md | program:ep01 | multiple occupants, per-scope reuse |
+| 033 | projects/profrod-site/ruling/RULING-033-the-link-that-never-previewed.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 034 | projects/profrod-site/ruling/RULING-034-the-discovery-layer.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 034 | projects/zeocore/ruling/RULING-034-retire-qvllm-header-class.md | project:quackverse | multiple occupants, per-scope reuse |
+| 035 | projects/profrod-site/ruling/RULING-035-trunk-only-for-the-record.md | org | multiple OWNERS, SAME scope — requires review |
+| 035 | ruling/RULING-035-number-allocation.md | org | multiple OWNERS, SAME scope — requires review |
 | 036 | projects/ducktyper/ruling/RULING-036-voice-cast-sow-01-disposition.md | stream:voice-cast | multiple occupants, per-scope reuse |
+| 036 | projects/profrod-site/ruling/RULING-036-five-candidates-and-the-relocation.md | program:profrod-site | multiple occupants, per-scope reuse |
 | 036 | ruling/RULING-036-quackverse-reconciliation.md | org | multiple occupants, per-scope reuse |
 | 037 | projects/ducktyper/ruling/RULING-037-casting-path-unification.md | stream:voice-cast | multiple occupants, per-scope reuse |
+| 037 | projects/profrod-site/ruling/RULING-037-the-escalation-closed-from-the-other-lane.md | program:profrod-site | multiple occupants, per-scope reuse |
 | 037 | projects/zero-employee/ruling/RULING-037-sow01-byte-review.md | stream:archive-arch | multiple occupants, per-scope reuse |
-| 038 | projects/ducktyper/ruling/RULING-038-arch-sep-7-occupation.md | stream:arch-sep |  |
-| 039 | ruling/RULING-039-036-collision-disposition.md | org |  |
-| 040 | projects/zero-employee/ruling/RULING-040-archive-arch-standdown.md | stream:archive-arch |  |
+| 038 | projects/ducktyper/ruling/RULING-038-arch-sep-7-occupation.md | stream:arch-sep | multiple occupants, per-scope reuse |
+| 038 | projects/profrodai/ruling/RULING-038-the-migration-was-orderly-and-the-board-is-four-fifths-false.md | org | multiple occupants, per-scope reuse |
+| 039 | projects/profrodai/ruling/RULING-039-one-sparring-per-project-and-what-a-project-is.md | org | multiple OWNERS, SAME scope — requires review |
+| 039 | ruling/RULING-039-036-collision-disposition.md | org | multiple OWNERS, SAME scope — requires review |
+| 040 | projects/profrod-site/ruling/RULING-040-the-gap-was-an-indexing-failure.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 040 | projects/zero-employee/ruling/RULING-040-archive-arch-standdown.md | stream:archive-arch | multiple occupants, per-scope reuse |
+| 041 | projects/profrodai/ruling/RULING-041-occupancy-and-attribution.md | org | multiple occupants, per-scope reuse |
 | 041 | projects/zeocore/ruling/RULING-041-retire-annotate-generator.md | project:quackverse | multiple occupants, per-scope reuse |
 | 041 | projects/zero-employee/ruling/RULING-041-sow06-byte-review.md | stream:archive-arch | multiple occupants, per-scope reuse |
-| 042 | projects/zeocore/ruling/RULING-042-retire-annotate-generator.md | project:quackverse |  |
-| 043 | projects/ducktyper/ruling/RULING-043-ep01-sfx-and-render-path.md | stream:ep01 |  |
-| 044 | projects/ducktyper/ruling/RULING-044-llmals-gold-seed-adoption.md | program:llmals-gold |  |
-| 045 | projects/ducktyper/ruling/RULING-045-guide-sweep-relieved.md | stream:guide-sweep |  |
-| 046 | ruling/RULING-046-sow08-sequencing.md | org |  |
-| 047 | ruling/RULING-047-counter-reconciliation.md | org |  |
-| 048 | ruling/RULING-048-stream-instruments-home.md | program:stream-tooling |  |
-| 049 | ruling/RULING-049-stream-instruments-home.md | program:stream-tooling |  |
+| 042 | projects/profrodai/ruling/RULING-042-three-escalations-a-relay-gap-manufactured.md | org | multiple occupants, per-scope reuse |
+| 042 | projects/zeocore/ruling/RULING-042-retire-annotate-generator.md | project:quackverse | multiple occupants, per-scope reuse |
+| 043 | projects/ducktyper/ruling/RULING-043-ep01-sfx-and-render-path.md | stream:ep01 | multiple occupants, per-scope reuse |
+| 043 | projects/profrodai/ruling/RULING-043-a-worktree-does-not-migrate.md | org | multiple occupants, per-scope reuse |
+| 044 | projects/ducktyper/ruling/RULING-044-llmals-gold-seed-adoption.md | program:llmals-gold | multiple occupants, per-scope reuse |
+| 044 | projects/profrod-site/ruling/RULING-044-the-source-had-a-superseded-twin.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 045 | projects/ducktyper/ruling/RULING-045-guide-sweep-relieved.md | stream:guide-sweep | multiple occupants, per-scope reuse |
+| 045 | projects/profrod-site/ruling/RULING-045-master-triage.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 045 | projects/profrodai/ruling/RULING-045-a-denied-command-executed.md | org | multiple occupants, per-scope reuse |
+| 046 | projects/profrod-site/ruling/RULING-046-funnel-mechanics-and-brand-residue.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 046 | projects/profrodai/ruling/RULING-046-a-dropped-corpus-a-false-fork-and-a-blocked-merge.md | org | multiple occupants, per-scope reuse |
+| 046 | ruling/RULING-046-sow08-sequencing.md | org | multiple occupants, per-scope reuse |
+| 047 | projects/profrod-site/ruling/RULING-047-course-map-approved.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 047 | ruling/RULING-047-counter-reconciliation.md | org | multiple occupants, per-scope reuse |
+| 048 | projects/profrod-site/ruling/RULING-048-the-pilot-is-a-recut-not-a-second-course.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 048 | ruling/RULING-048-stream-instruments-home.md | program:stream-tooling | multiple occupants, per-scope reuse |
+| 049 | projects/profrod-site/ruling/RULING-049-pilot-scope-extends-to-authoring-and-a-staging-gate-fix.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 049 | ruling/RULING-049-stream-instruments-home.md | program:stream-tooling | multiple occupants, per-scope reuse |
 | 050 | projects/ducktyper/ruling/RULING-050-font-fork-heavy-is-700.md | stream:arch-sep | multiple occupants, per-scope reuse |
+| 050 | projects/profrod-site/ruling/RULING-050-operator-eyes-found-a-render-bug-and-an-actionability-gap.md | project:profrod-site | multiple occupants, per-scope reuse |
 | 050 | projects/zeocore/ruling/RULING-050-mypy-cluster-dispositions.md | project:quackverse | multiple occupants, per-scope reuse |
-| 051 | projects/ducktyper/ruling/RULING-051-ship-dispositions.md | program:ep01-ship |  |
-| 052 | ruling/RULING-052-terminal-state.md | org |  |
-| 053 | projects/ducktyper/ruling/RULING-053-engine-split-phase-0.md | project:ducktyper |  |
-| 054 | projects/ducktyper/ruling/RULING-054-llmals-namespace-disposition.md | project:ducktyper |  |
-| 055 | ruling/RULING-055-decouple-and-ds6.md | org |  |
-| 057 | projects/ducktyper/ruling/RULING-057-tombstone.md | project:ducktyper |  |
-| 058 | projects/ducktyper/ruling/RULING-058-merge-session-opens.md | project:ducktyper |  |
-| 059 | ruling/RULING-059-seat-definition.md | org |  |
-| 060 | projects/zero-employee/ruling/RULING-060-triage-grant.md | stream:ds-6 |  |
-| 061 | projects/zero-employee/ruling/RULING-061-ds6-sow01-review.md | stream:ds-6 |  |
-| 062 | projects/ducktyper/ruling/RULING-062-moat-restatement-and-three-entity-separation.md | org |  |
-| 063 | ruling/RULING-063-open-row-sweep.md | org |  |
-| 064 | ruling/RULING-064-generated-artifacts-evidence.md | org |  |
-| 065 | projects/ducktyper/ruling/RULING-065-open-question-disposal.md | project:ducktyper |  |
-| 066 | ruling/RULING-066-sweep-completion.md | org |  |
-| 067 | projects/ducktyper/ruling/RULING-067-rev-p-sfx-disposal.md | project:ducktyper |  |
-| 068 | projects/ducktyper/ruling/RULING-068-hud-regression-obe.md | project:ducktyper |  |
-| 069 | projects/zeocore/ruling/RULING-069-duplicate-041-042-resolved.md | project:quackverse |  |
-| 070 | projects/zeocore/ruling/RULING-070-track-streams-questions-disposed.md | project:quackverse |  |
-| 071 | projects/ducktyper/ruling/RULING-071-audition-baseline-vault-and-manifest.md | stream:voice-cast |  |
-| 072 | projects/ducktyper/ruling/RULING-072-index-contamination-and-pathspec-gate.md | project:ducktyper |  |
-| 073 | projects/ducktyper/ruling/RULING-073-sb-sow18-answered.md | project:ducktyper |  |
-| 074 | projects/ducktyper/ruling/RULING-074-sfx-id-contract-sharpened.md | stream:sfx-vault |  |
+| 051 | projects/ducktyper/ruling/RULING-051-ship-dispositions.md | program:ep01-ship | multiple occupants, per-scope reuse |
+| 051 | projects/profrod-site/ruling/RULING-051-pilot-closed-ratchet-opens-on-course-a.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 052 | projects/profrod-site/ruling/RULING-052-archetype-d-named-case-study-and-the-staging-gate-fixed.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 052 | ruling/RULING-052-terminal-state.md | org | multiple occupants, per-scope reuse |
+| 053 | projects/ducktyper/ruling/RULING-053-engine-split-phase-0.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 053 | projects/profrod-site/ruling/RULING-053-operator-confirmed-authorship-and-force-pass-findings.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 054 | projects/ducktyper/ruling/RULING-054-llmals-namespace-disposition.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 054 | projects/profrod-site/ruling/RULING-054-course-b-lesson-05-named-case-study-brief-completion-authorized.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 055 | projects/profrod-site/ruling/RULING-055-the-ownership-fence-and-the-named-case-study-reconciled-operator-directed.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 055 | ruling/RULING-055-decouple-and-ds6.md | org | multiple occupants, per-scope reuse |
+| 056 | projects/profrod-site/ruling/RULING-056-course-d-proceeds-as-synthesis-layer-differentiation-required.md | project:profrod-site |  |
+| 057 | projects/ducktyper/ruling/RULING-057-tombstone.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 057 | projects/profrod-site/ruling/RULING-057-avoid-ai-writing-skill-and-linter-charter.md | program:content-authoring | multiple occupants, per-scope reuse |
+| 058 | projects/ducktyper/ruling/RULING-058-merge-session-opens.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 058 | projects/profrod-site/ruling/RULING-058-social-card-generation-committed-artifact.md | stream:social-cards | multiple occupants, per-scope reuse |
+| 059 | projects/profrod-site/ruling/RULING-059-social-card-thumbnail-legibility-and-full-collection-scope.md | stream:social-cards | multiple occupants, per-scope reuse |
+| 059 | ruling/RULING-059-seat-definition.md | org | multiple occupants, per-scope reuse |
+| 060 | projects/profrod-site/ruling/RULING-060-social-card-title-design-target-is-seo-length-not-observed-max.md | stream:social-cards | multiple occupants, per-scope reuse |
+| 060 | projects/zero-employee/ruling/RULING-060-triage-grant.md | stream:ds-6 | multiple occupants, per-scope reuse |
+| 061 | projects/profrod-site/ruling/RULING-061-lesson-social-cards-click-to-course-not-lesson.md | stream:lesson-sharing | multiple occupants, per-scope reuse |
+| 061 | projects/zero-employee/ruling/RULING-061-ds6-sow01-review.md | stream:ds-6 | multiple occupants, per-scope reuse |
+| 062 | projects/ducktyper/ruling/RULING-062-moat-restatement-and-three-entity-separation.md | org | multiple occupants, per-scope reuse |
+| 062 | projects/profrod-site/ruling/RULING-062-mobile-overflow-standard-and-phase2-priority.md | stream:mobile-polish | multiple occupants, per-scope reuse |
+| 063 | projects/profrod-site/ruling/RULING-063-zeo-itam-course-structure-and-live-status.md | stream:zeo-itam | multiple occupants, per-scope reuse |
+| 063 | ruling/RULING-063-open-row-sweep.md | org | multiple occupants, per-scope reuse |
+| 064 | projects/profrod-site/ruling/RULING-064-lesson-one-redirect-course-count-and-itam-depth.md | stream:zeo-itam | multiple occupants, per-scope reuse |
+| 064 | ruling/RULING-064-generated-artifacts-evidence.md | org | multiple occupants, per-scope reuse |
+| 065 | projects/ducktyper/ruling/RULING-065-open-question-disposal.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 065 | projects/profrod-site/ruling/RULING-065-tutorial-back-catalog-becomes-two-flagship-courses.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 066 | projects/profrod-site/ruling/RULING-066-langgraph-course-map-approved.md | stream:tutorial-courses-langgraph | multiple occupants, per-scope reuse |
+| 066 | ruling/RULING-066-sweep-completion.md | org | multiple occupants, per-scope reuse |
+| 067 | projects/ducktyper/ruling/RULING-067-rev-p-sfx-disposal.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 067 | projects/profrod-site/ruling/RULING-067-nvidia-nim-course-map-approved-lessons-05-06-held.md | stream:tutorial-courses-nim | multiple occupants, per-scope reuse |
+| 068 | projects/ducktyper/ruling/RULING-068-hud-regression-obe.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 068 | projects/profrod-site/ruling/RULING-068-local-dev-is-broken-and-needs-a-real-supabase-dev-environment.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 069 | projects/profrod-site/ruling/RULING-069-currency-review-both-tutorial-courses-before-publish.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 069 | projects/zeocore/ruling/RULING-069-duplicate-041-042-resolved.md | project:quackverse | multiple occupants, per-scope reuse |
+| 070 | projects/profrod-site/ruling/RULING-070-fast-render-check-loop-no-supabase-required.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 070 | projects/zeocore/ruling/RULING-070-track-streams-questions-disposed.md | project:quackverse | multiple occupants, per-scope reuse |
+| 071 | projects/ducktyper/ruling/RULING-071-audition-baseline-vault-and-manifest.md | stream:voice-cast | multiple occupants, per-scope reuse |
+| 071 | projects/profrod-site/ruling/RULING-071-dev-versus-prod-simulation-two-distinct-modes.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 072 | projects/ducktyper/ruling/RULING-072-index-contamination-and-pathspec-gate.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 072 | projects/profrod-site/ruling/RULING-072-week-0-motivator-standard-and-gating-policy.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 073 | projects/ducktyper/ruling/RULING-073-sb-sow18-answered.md | project:ducktyper | multiple occupants, per-scope reuse |
+| 073 | projects/profrod-site/ruling/RULING-073-course-taxonomy-and-the-cutaway-world.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 074 | projects/ducktyper/ruling/RULING-074-sfx-id-contract-sharpened.md | stream:sfx-vault | multiple occupants, per-scope reuse |
+| 074 | projects/profrod-site/ruling/RULING-074-agentic-workflows-slug-rename-to-cursor.md | stream:course-taxonomy-rename | multiple occupants, per-scope reuse |
 | 075 | ruling/RULING-075-standdown-discipline.md | org |  |
 | 076 | ruling/RULING-076-state-location.md | org |  |
 | 077 | projects/zero-employee/ruling/RULING-077-enforcement-checks.md | stream:ds-6 |  |
@@ -131,25 +208,43 @@ _Generated 2026-10-02 from sows@fd2778c96._
 | 116 | projects/ducktyper/ruling/RULING-116-studio-skus-memo-received.md | project:ducktyper | MINT-PROVENANCE (kept this number): next free after RULING-115 |
 | 117 | projects/zeocore/ruling/RULING-117-the-fix-was-already-ruled-and-never-applied.md | project:quackverse |  |
 | 118 | projects/zeocore/ruling/RULING-118-test-prompt-retired-not-rewritten.md | project:quackverse |  |
-| 200 | ruling/RULING-200-namespace-band.md | org |  |
-| 201 | ruling/RULING-201-pipeline-seat.md | org |  |
-| 202 | ruling/RULING-202-controlling.md | org |  |
-| 203 | ruling/RULING-203-unify.md | org |  |
-| 204 | ruling/RULING-204-ghost-gate.md | org |  |
-| 205 | ruling/RULING-205-twopass.md | org |  |
-| 206 | ruling/RULING-206-execution-model.md | org |  |
-| 207 | ruling/RULING-207-mechanism-closed.md | org |  |
-| 208 | ruling/RULING-208-stream-identity.md | org |  |
-| 209 | ruling/RULING-209-body-governs.md | org |  |
-| 210 | ruling/RULING-210-genre-visibility.md | org |  |
-| 211 | ruling/RULING-211-disagreement-resolves-to-the-body.md | org |  |
-| 212 | ruling/RULING-212-provenance-is-not-liftable.md | org |  |
-| 213 | ruling/RULING-213-construct-ambiguity-do-not-hunt-it.md | org |  |
-| 214 | ruling/RULING-214-requested-by-names-a-moving-target.md | org |  |
+| 200 | projects/profrodai/ruling/RULING-200-the-deny-list-was-silently-deleted.md | org | multiple OWNERS, SAME scope — requires review |
+| 200 | ruling/RULING-200-namespace-band.md | org | multiple OWNERS, SAME scope — requires review |
+| 201 | projects/profrodai/ruling/RULING-201-school-backend-and-the-cohort-buyer.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 201 | ruling/RULING-201-pipeline-seat.md | org | multiple occupants, per-scope reuse |
+| 202 | projects/profrod-site/ruling/RULING-202-school-backend-phase-1-mechanism-and-batching.md | project:profrod-site | multiple occupants, per-scope reuse |
+| 202 | ruling/RULING-202-controlling.md | org | multiple occupants, per-scope reuse |
+| 203 | projects/profrod-site/ruling/RULING-203-itam-cadence-is-two-classes-per-week-and-class-4-authoring.md | stream:zeo-itam | multiple occupants, per-scope reuse |
+| 203 | ruling/RULING-203-unify.md | org | multiple occupants, per-scope reuse |
+| 204 | projects/profrod-site/ruling/RULING-204-nvidia-nim-course-scoped-to-hosted-api-lesson-1-folded-to-intro.md | stream:tutorial-courses-nim | multiple occupants, per-scope reuse |
+| 204 | ruling/RULING-204-ghost-gate.md | org | multiple occupants, per-scope reuse |
+| 205 | projects/profrod-site/ruling/RULING-205-ruling-204-voided-nim-course-already-shipped-under-ruling-067-amendment-a1.md | stream:tutorial-courses-nim | multiple occupants, per-scope reuse |
+| 205 | ruling/RULING-205-twopass.md | org | multiple occupants, per-scope reuse |
+| 206 | projects/profrod-site/ruling/RULING-206-capture-endpoint-fails-soft-under-guaranteed-supabase-free-dev.md | stream:local-dev-resilience | multiple occupants, per-scope reuse |
+| 206 | ruling/RULING-206-execution-model.md | org | multiple occupants, per-scope reuse |
+| 207 | projects/profrod-site/ruling/RULING-207-profrod-pose-registry-gains-act-prefixed-aliases-no-asset-copy-needed.md | stream:local-dev-resilience | multiple occupants, per-scope reuse |
+| 207 | ruling/RULING-207-mechanism-closed.md | org | multiple occupants, per-scope reuse |
+| 208 | projects/profrod-site/ruling/RULING-208-auth-provider-unguarded-supabase-calls-crash-the-whole-island-tree-under-make-dev.md | stream:local-dev-resilience | multiple occupants, per-scope reuse |
+| 208 | ruling/RULING-208-stream-identity.md | org | multiple occupants, per-scope reuse |
+| 209 | projects/profrod-site/ruling/RULING-209-navigation-enrolment-and-the-registration-card.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 209 | ruling/RULING-209-body-governs.md | org | multiple occupants, per-scope reuse |
+| 210 | projects/profrodai/ruling/RULING-210-ruling-209-is-reconciled-against.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 210 | ruling/RULING-210-genre-visibility.md | org | multiple occupants, per-scope reuse |
+| 211 | projects/profrod-site/ruling/RULING-211-partner-vendor-content-honesty-as-a-class.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 211 | ruling/RULING-211-disagreement-resolves-to-the-body.md | org | multiple occupants, per-scope reuse |
+| 212 | projects/profrod-site/ruling/RULING-212-persona-lens-content-review-one-skill-three-profiles-advisory-only.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 212 | ruling/RULING-212-provenance-is-not-liftable.md | org | multiple occupants, per-scope reuse |
+| 213 | projects/profrod-site/ruling/RULING-213-nebius-course-shape-four-lessons-relationship-date-today.md | stream:tutorial-courses-nebius | multiple occupants, per-scope reuse |
+| 213 | ruling/RULING-213-construct-ambiguity-do-not-hunt-it.md | org | multiple occupants, per-scope reuse |
+| 214 | projects/profrod-site/ruling/RULING-214-tier-2-3-reverification-gate.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 214 | ruling/RULING-214-requested-by-names-a-moving-target.md | org | multiple occupants, per-scope reuse |
 | 214 | ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md | org | TOMBSTONE — renumbered away from 214; current number is in the path |
-| 215 | ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md | org |  |
-| 216 | ruling/RULING-216-detect-and-survive-the-collision.md | org |  |
-| 217 | ruling/RULING-217-the-floor-measured-the-instrument.md | org |  |
+| 215 | projects/profrod-site/ruling/RULING-215-checkpoint-options-delimiter-and-the-central-resources-repo.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 215 | ruling/RULING-215-the-new-baseline-and-what-cap-is-not.md | org | multiple occupants, per-scope reuse |
+| 216 | projects/profrod-site/ruling/RULING-216-ruling-215-a1-narrowed-to-profrod-site.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 216 | ruling/RULING-216-detect-and-survive-the-collision.md | org | multiple occupants, per-scope reuse |
+| 217 | projects/profrod-site/ruling/RULING-217-zeotool-legacy-replacement-and-public-truth.md | program:profrod-site | multiple occupants, per-scope reuse |
+| 217 | ruling/RULING-217-the-floor-measured-the-instrument.md | org | multiple occupants, per-scope reuse |
 | 218 | ruling/RULING-218-the-instrument-carries-doctrine-across-the-airgap.md | org |  |
 | 219 | ruling/RULING-219-no-unbiased-estimate-exists.md | org |  |
 | 220 | ruling/RULING-220-an-instrument-names-the-state-it-read.md | org |  |
@@ -424,5 +519,6 @@ _Generated 2026-10-02 from sows@fd2778c96._
 | 467 | ruling/RULING-467-golden-repos.md | org | multiple OWNERS, SAME scope — requires review |
 | 468 | ruling/RULING-468-recover-forward-architect-and-messaging.md | org |  |
 | 469 | ruling/RULING-469-recover-forward-architect-and-messaging-amendment-1.md | org |  |
+| 470 | ruling/RULING-470-profrodai-corpus-imported-as-record.md | org |  |
 
 <!-- END RULING-INDEX -->
