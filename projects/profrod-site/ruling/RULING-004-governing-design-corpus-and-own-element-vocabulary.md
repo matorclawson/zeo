@@ -3,11 +3,12 @@ ruling: "004"
 title: "The governing design corpus for profrod.ai - the LANDED profrodai brand documents govern; Prof Rod Guide v0.5 (full) and Site Specification v1.1 are LEGACY for site shape, palette, typography and sequencing; and Prof Rod authors its OWN element vocabulary instead of reusing Sovereign Agents motifs"
 authority: operator
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-3-lineage-ruled-and-page-disposition.md
 created: 2026-07-27
-updated: 2026-07-29
+updated: 2026-10-08
 landing_commit: self
 binds: [all-profrod-site-streams, master]
 genre: ruling

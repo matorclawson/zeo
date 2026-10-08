@@ -3,11 +3,12 @@ ruling: "012"
 title: "In-universe lettering ships as BUILD-TIME OUTLINES, not a web font - arbitrary is not the same as runtime, and profrod-site's content is build-time known; the full binary still ships because Vercel builds remotely, which sidesteps the Reserved Font Name problem a subset would create; the manifest pins ONE artifact; and the CENTERLINE question is unverified, decisive for both the write-on's animation and the one-weight miss, and must be answered before either is built"
 authority: master
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/typeface/TYPEFACE-SOW-2-approval-recorded.md
 created: 2026-08-01
-updated: 2026-08-02
+updated: 2026-10-08
 landing_commit: self
 binds: [typeface, motion-elements, build, master]
 genre: ruling

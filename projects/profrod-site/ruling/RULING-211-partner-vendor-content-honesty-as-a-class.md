@@ -3,11 +3,12 @@ ruling: "211"
 title: "Partner/vendor content honesty, ruled as a class before any money exists: dated machine-readable disclosure, a pre-committed editorial fence, and the NIM course as the stranger-test control"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "intake/2026-08-20-nebius-course-and-persona-lenses.md (intake genre, no n: field by design)"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [copy, content-agents, content-tools]
 genre: ruling

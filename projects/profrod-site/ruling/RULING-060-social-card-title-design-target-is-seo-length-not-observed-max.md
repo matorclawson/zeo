@@ -3,11 +3,12 @@ ruling: 060
 title: "Social card title sizing: design for SEO-length titles (~60 chars) as the PRIMARY case, not this repo's current observed max"
 authority: master
 scope: stream:social-cards
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes: 059
 requested_by: operator directive 2026-08-18 (transformation-tracker-with-claude-code.webp still hard to read at thumbnail size after the RULING-059 fix; titles are SEO-optimized, design must assume that length class as normal, not edge-case)
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-10-08
 landing_commit: self
 binds: [social-cards]
 genre: ruling

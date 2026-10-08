@@ -3,11 +3,12 @@ ruling: "214"
 title: "The SOW-6 Tier-2/3 gate closes for real, not by inference: the Tier-1 re-verification persona-review pass will actually run, and Master drafts the 3 blocked courses' per-course Tier-2 ownership briefs now, ahead of the compare-and-vote tool"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "successor Master session, in-session, 2026-08-21, after reading content-persona-review-SOW-34 (handover) to EOF and all 11 open items in the content-persona-review chain oldest-first (SOW-7, SOW-8, SOW-24 through SOW-32) — 9 of those 11 (SOW-24 through SOW-32) independently found the same gap: content-persona-review-SOW-6's Tier-1 re-verification precondition for Tier-2/3 work has never run, and no per-course Tier-2 ownership brief exists for any of the 3 fully-blocked courses (agentic-coding-with-cursor, claude-code-for-business, two-architectures — 32 lessons, zero edits made). Per this session's own first-priority instruction ('do not infer supersession silently'), Master asked the operator directly via a structured question rather than guessing."
 created: 2026-08-21
-updated: 2026-08-21
+updated: 2026-10-08
 landing_commit: self
 binds: [content-persona-review]
 genre: ruling

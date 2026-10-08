@@ -3,11 +3,12 @@ ruling: "029"
 title: "THE MAGNET AND THE ARTICLE ARE TWO OBJECTS AND `build` IS RIGHT - RULING-028 §1 was too narrow, the content upgrade is RULED (the prompts and the gate script, offered inside the article after the value has landed), and this sharpens 028 rather than reversing it; the SUBSCRIBE ISLAND is a `:::subscribe` directive `build` authors; the MERMAID EDGE-LABEL CONTRAST is root-caused to one missing theme variable; the ARTICLE CARDS are identical because this seat wrote the same frontmatter five times, which is this seat's defect; ROD RIVERA IS THE HUMAN AND PROF ROD IS THE CHARACTER, so the byline carries a photograph; and SOCIAL CAPTURE is the operator's and this seat's, never `build`'s"
 authority: master
 scope: "program:profrod-site"
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-22-how-do-we-get-an-email.md
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, master]
 genre: ruling

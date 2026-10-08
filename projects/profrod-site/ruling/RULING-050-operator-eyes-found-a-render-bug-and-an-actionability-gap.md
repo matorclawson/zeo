@@ -3,11 +3,12 @@ ruling: 50
 title: "Operator Eyes Found a Site-Wide Render Bug and an Actionability Gap; Pilot Reopens for Rework"
 authority: master
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 genre: ruling
 requested_by: "operator, direct review, 2026-08-16"
 created: 2026-08-16
-updated: 2026-08-16
+updated: 2026-10-08
 landing_commit: self
 binds: [course-migration]
 binds-class: roster

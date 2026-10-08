@@ -3,11 +3,12 @@ ruling: 061
 title: "Per-lesson social cards: card names the lesson within its course, click always lands on the course page, new Kit placement tag, only isPreview-eligible lessons get a card in v1"
 authority: master
 scope: stream:lesson-sharing
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "projects/profrod-site/sow/lesson-sharing/CHARTER-lesson-sharing-social-cards-and-registration-funnel.md (CHARTER genre, no n — charters assign work and carry no SOW identity number by design)"
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-10-08
 landing_commit: self
 binds: [lesson-sharing]
 genre: ruling

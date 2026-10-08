@@ -3,11 +3,12 @@ ruling: 072
 title: "Every course gets a Week 0: a short, always-ungated motivator lesson answering why the reader should spend time on this course specifically, positioned before Week 1 - Week 0 is ungated by rule, Week 1 lesson 1 stays the only other ungated lesson, everything after is gated as today; retrofit all 10 existing courses (122 lessons, zero currently have one) plus bind this as a standing requirement on every future course this pipeline authors"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: every course should have a Week 0 that serves as a motivator, explaining why the reader should spend time on this, and it's a rule that Week 0 is always ungated, and only the first lesson of week 1 is ungated"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [course-week-zero-retrofit-a, course-week-zero-retrofit-b, course-week-zero-retrofit-c, course-week-zero-retrofit-d, master]
 genre: ruling

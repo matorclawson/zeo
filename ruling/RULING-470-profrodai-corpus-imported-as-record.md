@@ -38,15 +38,17 @@ second corpus marker, and no nested `.gitignore` changes git's behaviour. The fu
 `projects/profrodai/IMPORT-MAP.tsv`.
 
 ## 2 - The imported rulings are record, not live law here
-profrodai's rulings bound profrodai's streams under profrodai's numbering. Here they are history: their
-numbers belong to a different counter, and this org's own rulings of the same numbers stay in force. So every
-imported ruling that was in force in profrodai (ACTIVE or AMENDED) at org or program scope, plus profrod-site's
-one org-scope `RULING-035`, is marked `status: SUPERSEDED`, `superseded_by: "470"`, `updated: 2026-10-08`.
-**Those are the only fields touched**, the four that doctrine lets change on a landed ruling. Bodies,
-numbers, scopes and `binds` stay exactly as profrodai wrote them.
+profrodai's rulings bound profrodai's streams under profrodai's governance and numbering. Here they are
+history: their numbers belong to a different counter, this org's own rulings of the same numbers stay in force,
+and their stream names (`build`, for one) are no longer unique. So **every imported ruling that was in force in
+profrodai** (ACTIVE or AMENDED), at any scope, is marked `status: SUPERSEDED`, `superseded_by: "470"`,
+`updated: 2026-10-08`. That's 91: 18 under `projects/profrodai/ruling/`, 72 under
+`projects/profrod-site/ruling/` (including its one org-scope `RULING-035`) and 1 under `projects/zeo/ruling/`. **Those are the only fields touched**, the mutable ones doctrine lets change on a
+landed ruling. Bodies, numbers, scopes and `binds` stay exactly as profrodai wrote them.
 
-profrod-site's and zeo's project, program and stream rulings are not superseded: those projects live on in
-this org, and their rulings remain theirs.
+The profrod-site and zeo projects live on in this org, but their law here is whatever this org's seats rule
+from now on. The profrodai-era rulings are their ground and their history, cited as `profrodai@<path>` when
+re-filed.
 
 ## 3 - What this does NOT rule
 - It does not renumber anything: a number is identity.

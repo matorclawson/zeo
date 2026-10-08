@@ -3,11 +3,12 @@ ruling: "020"
 title: "THE FONT BINARY'S MECHANICS ARE SETTLED: it lands at `vendor/fonts/` - outside publicDir so it is never served and outside src/ so it can never be bundled by an accidental import - with its OFL licence file beside it and `vendor/fonts/FONTS.manifest` colocated; RULING-012 §4's claim that `make check-vendor` covers it is CORRECTED as true-in-intent and false-in-mechanism on the stream's measurement, because that instrument body-diffs against an upstream git ref a third-party release does not have; the gate is a NEW hash-check, `make check-fonts`, and it is `build`'s to author and wire; and the operator checkpoint for the binary is PRESENTED rather than assumed"
 authority: master
 scope: "program:profrod-site"
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-18-where-does-the-font-live.md
 created: 2026-08-02
-updated: 2026-08-02
+updated: 2026-10-08
 landing_commit: self
 binds: [motion-elements, build, typeface, master]
 genre: ruling

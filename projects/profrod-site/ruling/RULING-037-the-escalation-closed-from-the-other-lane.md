@@ -3,11 +3,12 @@ ruling: "037"
 title: "THE `build` SEAT'S CROSS-PROJECT ESCALATION IS CLOSED BY THE ZEO LANE'S OWN LANDED DOCTRINE RATHER THAN BY THIS SEAT'S JUDGEMENT - its premise went stale the day after filing, there are no role blocks to mirror because the applied restructure dissolved them into a weekly anatomy, the mapping target is the TAG-CUT under the ruled course name, and the seat's own lean survives STRENGTHENED because Controlling is not one block to feature but the course's weekly heartbeat; the orphaned filing is landed under the name its frontmatter declared; and BOTH CORPORA NOW RECORD THAT `RULING-202`, `-206`, `-208` AND `intake/` WERE ANNOUNCED AS COMING AND NEVER INHERITED"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/zeo/sow/build/BUILD-SOW-1-the-two-axes.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [build, slides, copy, master]
 genre: ruling

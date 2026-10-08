@@ -3,11 +3,12 @@ ruling: "034"
 title: "THE DISCOVERY LAYER DESCRIBES A SITE THAT NO LONGER EXISTS - fifteen hand-listed URLs, ZERO article slugs, and a route `build` deleted still advertised to crawlers; the sitemap becomes GENERATED FROM THE COLLECTIONS at build time and fails the gate when it drifts; an `llms.txt` is added because machine readers are now a first-class audience and this property's whole argument is legible to them; a HUMAN SITEMAP PAGE is added because the footer cannot hold a growing library; a FLOATING NAVIGATION DOCK gives every page a persistent way in; and the LSE SUBJECT IS DERIVED FROM THE DECK CORPUS by the `slides` stream rather than invented"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-07 (the floating nav dock, the sitemaps, the llms file, and deriving business-school topics from the deck corpus)
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, slides, master]
 genre: ruling

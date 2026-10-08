@@ -3,11 +3,12 @@ ruling: "205"
 title: "RULING-204 voided in full: it answered NVIDIA NIM's course-shape fork against a stale SOW-chain read, without ever checking that RULING-067 (Amendment A1) had already answered the same fork and the course had already shipped at 5 lessons, CLOSEOUT, at the operator's own direct prior instruction"
 authority: master
 scope: stream:tutorial-courses-nim
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes: "204"
 requested_by: "tutorial-courses-nim#7 (TUTORIAL-COURSES-NIM-SOW-7-ruling-204-conflicts-with-shipped-course-holding.md), the stream's own escalation refusing to execute RULING-204 against already-shipped content"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [tutorial-courses-nim, master]
 genre: ruling

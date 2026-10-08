@@ -3,11 +3,12 @@ ruling: "206"
 title: "The one deliberate write seam (/api/capture) still throws a raw, unhandled error under make dev when a lesson page's AuthModal fires a background capture call — fixed to fail soft with a clear, expected local-dev response, while keeping the loud throw everywhere Supabase should genuinely be configured"
 authority: master
 scope: stream:local-dev-resilience
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: pasted a real make dev terminal log showing [ERROR] getSupabaseServerClient on a lesson route, asked whether courses/lessons need to be force-enabled locally, or whether there's a more elegant fix"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [local-dev-resilience, master]
 genre: ruling

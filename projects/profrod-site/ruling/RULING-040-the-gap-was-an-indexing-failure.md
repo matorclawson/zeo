@@ -3,11 +3,12 @@ ruling: "040"
 title: "THE SIXTH CANDIDATE'S GAP IS NARROWER THAN `RULING-036 §5` RECORDED and its CAUSE was misdiagnosed - `copy`'s M07 read comes back positive, so the org had not FAILED TO WRITE the manager-facing session, it had failed to INDEX one it already owned; the FINDING stands and its REMEDY inverts, from authoring to indexing; the M08/M09 reads are CHARTERED as a bounded extension of the same test; the sixth candidate's DRAFT is NOT authorized and is sequenced behind the ITAM class on Tuesday because no LSE date exists on disk and `§15.2` is explicit that the course wins; and the generalisable defect is recorded - 33 dossiers sat unindexed against a candidate list built from decks, so a stream enumerated a corpus it could not see and reported a true gap with a false cause"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/copy/COPY-SOW-8-m07-read-the-hypothesis-holds.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [copy, slides, master]
 genre: ruling

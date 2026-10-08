@@ -3,11 +3,12 @@ ruling: "008"
 title: "The motion-elements duplicate identity - the ENGINE gap map is the stream's SOW-1; the CLASSROOM gap map is VOIDED AS AN ARTIFACT with its findings carried forward, not discarded; ONE seat continues; and the cause was the Master publishing a stream's uncommitted working files"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-1-engine-element-gap-map.md
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-10-08
 landing_commit: self
 binds: [motion-elements, master]
 genre: ruling

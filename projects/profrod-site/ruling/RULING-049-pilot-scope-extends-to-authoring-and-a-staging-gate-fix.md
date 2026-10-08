@@ -3,11 +3,12 @@ ruling: 49
 title: "Pilot Scope Extends to Content-Authoring; Staging Path Exempted From the Lesson Gate"
 authority: master
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 genre: ruling
 requested_by: "course-migration#4"
 created: 2026-08-16
-updated: 2026-08-16
+updated: 2026-10-08
 landing_commit: self
 binds: [course-migration]
 binds-class: roster

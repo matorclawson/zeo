@@ -3,14 +3,15 @@ ruling: "202"
 title: "School backend Phase 1: path domain, rename-first naming collisions, hybrid Astro output, the five-batch Phase 2 sequence, and branch isolation from main for the migration's duration"
 authority: master
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "CHARTER-school-backend-intake.md (pre-schema, no n: yet — a charter, not a
   SOW), forks (a) through (f), operator-decided on (a) and (d) 2026-08-18, Master-ruled on
   (b)/(c)/(e)/(f) same date; also operator directive 2026-08-18, mid-turn, on branch
   isolation (see §9)"
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-10-08
 landing_commit: self
 binds: [school-backend]
 binds-class: stream

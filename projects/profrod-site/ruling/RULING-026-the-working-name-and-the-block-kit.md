@@ -3,11 +3,12 @@ ruling: "026"
 title: "THE WORKING NAME IS THE ZEO CHARTER, ruled provisionally so `/school` unblocks now rather than waiting on a ratification that fences a stream for a single string - the operator overrides at any time and the cost is one page; and the SOVEREIGN AGENTS CONTENT BLOCK KIT IS ALREADY ON THIS TRUNK, eleven components behind a generic directive parser, so the work is MAPPING and THEMING rather than integration - mermaid is re-themed to the classroom palette, the kit's test page is restored so it is never lost again, and the ZEO article is rewritten into the kit"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-18-name-the-cut.md
 created: 2026-08-05
-updated: 2026-08-05
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, master]
 genre: ruling

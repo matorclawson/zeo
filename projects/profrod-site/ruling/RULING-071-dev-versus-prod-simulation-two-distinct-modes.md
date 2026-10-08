@@ -3,11 +3,12 @@ ruling: 071
 title: "Two distinct, named local modes, not one mode that happens to tolerate both states - make dev is GUARANTEED Supabase-free (ignores any Supabase values even if .env has them, so it is always fast and never silently depends on a database), and a new make prod-local (or equivalent) wires the local Supabase stack plus a real production BUILD and serves it, so the operator can inspect actual shipped content (like a newly-landed course) at full production fidelity without touching supabase.com"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: make dev that is purely local and no supabase, and make prod that is for having a local supabase connection and simulates the exact website as it would be live on server"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [local-dev-resilience, master]
 genre: ruling

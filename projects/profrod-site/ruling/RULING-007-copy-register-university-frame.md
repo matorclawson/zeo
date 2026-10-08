@@ -3,11 +3,12 @@ ruling: "007"
 title: "Copy register, the university frame, and the homepage lines - SOW-5's four forks ruled"
 authority: operator
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-5-copy-register-ruling-request.md
 created: 2026-07-28
-updated: 2026-07-28
+updated: 2026-10-08
 landing_commit: self
 binds: [build, all-profrod-site-streams]
 genre: ruling

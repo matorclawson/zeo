@@ -3,11 +3,12 @@ ruling: "022"
 title: "THE ESP IS KIT, ruled by the operator, closing the fork RULING-007 §5 left open and the Sparring addendum §1 posed with three shapes; the owned-list channel profile's PENDING-ESP-RULING markers fill against Kit; the newsletter CARRIES THE ZEO TERM per RULING-017 A1 and is not gated; and Substack stays available later as syndication-only under the hybrid shape, a SEPARATE decision nobody may take by side-effect"
 authority: operator
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: ruling/SPARRING-COSIGN-EXECUTION-CHANNEL-DERIVATION.md
 created: 2026-08-02
-updated: 2026-08-02
+updated: 2026-10-08
 landing_commit: self
 binds: [copy, master, sparring]
 genre: ruling

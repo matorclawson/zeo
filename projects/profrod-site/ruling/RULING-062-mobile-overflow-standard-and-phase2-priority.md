@@ -3,11 +3,12 @@ ruling: 062
 title: "Mobile overflow design standard (contained horizontal scroll, sitewide) ratified; tabs-overflow authorized to fix now; dock overlap gets a real fix, not deferred; checkpoint tap-target and diagram legibility named as a follow-on"
 authority: master
 scope: stream:mobile-polish
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "projects/profrod-site/sow/mobile-polish/mobile-polish-SOW-01-both-seed-bugs-fixed-and.md (mobile-polish#1)"
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-10-08
 landing_commit: self
 binds: [mobile-polish]
 genre: ruling

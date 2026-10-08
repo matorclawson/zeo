@@ -3,11 +3,12 @@ ruling: "023"
 title: "STANDING CLEARANCE: a stream MERGES `origin/main` INTO ITS OWN BRANCH to consume landed work, without a Master round-trip - the fence is PURPOSE, not permission, and RULING-019 §2's ban on merging-to-read a ruling is untouched; the trunk now carries every component, font and pose a stream needs, measured; the two BUILD-SOW-13 files are disposed with the DuckTyper filing keeping the integer; the chalk duplication resolves by ROLE at the rewire with `build`'s lean adopted; and the 112-document removal `build` already performed STANDS with nothing owed for it"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-14-the-reorientation.md
 created: 2026-08-03
-updated: 2026-08-03
+updated: 2026-10-08
 landing_commit: self
 binds: [build, motion-elements, copy, typeface, master]
 genre: ruling

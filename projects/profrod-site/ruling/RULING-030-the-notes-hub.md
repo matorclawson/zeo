@@ -3,11 +3,12 @@ ruling: "030"
 title: "THE NOTES SURFACE IS ONE COLLECTION WITH THREE RENDER SHAPES, ORDERED BY DATE - `title` becomes OPTIONAL because a tweet has none and the schema currently forbids filing one; a `kind` field carries note | tweet | short | linkedin | substack with a `source_url`, so the hub unifies instead of fragmenting into four collections; THE HUB IS A STREAM AND NOT A DASHBOARD, which is the operator's own taxonomy verdict applied before the mistake rather than after; `Notes.tsx` reads `@/data/notes` rather than the collection and that seam is MEASURED BEFORE IT IS RULED; and the homepage still calls this property's subject `sovereign agent architectures`"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-06 (the notes surface as a hub for everything published online)
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, master]
 genre: ruling

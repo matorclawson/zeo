@@ -3,11 +3,12 @@ ruling: "033"
 title: "SOCIAL SHARING IS BROKEN BY ARCHITECTURE AND NOT BY A MISSING FIELD - this is a client-rendered SPA whose meta tags are written by JavaScript that crawlers never run, so NO link this property publishes has ever previewed anywhere, and the fix is PRE-RENDERED HTML PER ROUTE rather than more tags; ARTICLE IMAGES BECOME 16:9 DESIGNED ARTWORK because square character poses cropped into a wide card is why the cards look wrong; a CONTENT LINTER joins `make verify` and grades every collection on the fields that decide whether a page ranks and previews; AUTHORING SKILLS are written per content format so a stream produces conformant work by construction; ROUTED GOTHIC WAS VENDORED, GATED AND NEVER RENDERED - zero source files reference it; and TWO STREAMS ARE CHARTERED - `copy` and `slides`"
 authority: master
 scope: "program:profrod-site"
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-07 (social rendering, card images, content linters, skills, the typeface, and the two streams to kickstart)
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, slides, master]
 genre: ruling

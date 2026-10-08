@@ -3,11 +3,12 @@ ruling: 064
 title: "Fix the real pre-existing hardcoded lesson-one redirect (unrelated to ZEO ITAM); course-count discrepancy investigated and reported, not found; ZEO ITAM Week 1 gets a real re-author pass with the full source text this time"
 authority: master
 scope: stream:zeo-itam
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-18 (a broken lesson-one redirect, a course-count discrepancy, and ZEO ITAM's three lessons reading as too shallow for 3 hours of real source material)
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-10-08
 landing_commit: self
 binds: [zeo-itam]
 genre: ruling

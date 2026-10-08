@@ -3,11 +3,12 @@ ruling: 070
 title: "make dev already fails open with no Supabase configured (RULING-068), but nothing turns that into a FAST render-check loop - one command that starts dev, waits for ready, hits the page, confirms it actually rendered (not just HTTP 200), reports pass/fail, and tears itself down, usable identically by the operator and by a Claude session with no manual curl/background-process dance"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: we need to check make dev locally without Supabase, and Claude needs a way to render/verify it itself without being bound to Supabase, we need very fast feedback loops"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [local-dev-resilience, master]
 genre: ruling

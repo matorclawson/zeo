@@ -3,11 +3,12 @@ ruling: "212"
 title: "Persona-lens content review: one skill, persona profiles as data derived from the corpus's own landed ICP vocabulary (not a new tier-taxonomy), run blind and adversarial, advisory-only, calibrated against known-good/known-bad pairs before any finding drives a refactor"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "ruling: RULING-211 (the sibling ruling from the same intake/2026-08-20-nebius-course-and-persona-lenses.md ask, which cites the intake directly as its own resolved_by receipt — cited here rather than duplicating that citation, since the intake genre's own resolved_by field only reciprocally resolves a single ruling per the tool's current behavior, confirmed this session)"
 created: 2026-08-20
-updated: 2026-08-21
+updated: 2026-10-08
 landing_commit: self
 binds: [content-tools, content-agents, copy]
 genre: ruling

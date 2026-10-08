@@ -3,11 +3,12 @@ ruling: "032"
 title: "THE INFORMATION ARCHITECTURE IS RULED AGAINST THE PROPERTY'S THREE GOALS - `/school` HAS NO ROUTE AND EVERY ARTICLE CTA THIS SEAT SHIPPED POINTS AT A 404, measured and named first; the top nav becomes four library links plus the cohort as its only CTA; the footer carries every surviving secondary route because it currently carries NONE; the notes surface is a 9:16 CARD CAROUSEL not a full-width stream, which supersedes RULING-030 §3 on the operator's render verdict; the surface is renamed THE MARGIN; and the LinkedIn and X copy buttons are an AUTHORING TOOL shipped on a READER surface and are removed"
 authority: master
 scope: "program:profrod-site"
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-07 (the notes surface, the copy buttons, and whether the nav is justified by our goals)
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, master]
 genre: ruling

@@ -3,11 +3,12 @@ ruling: "005"
 title: "profrod.ai's launch surface - the pages the copied sa-site KEEPS, the two it DROPS, and /teaching/caio/lse-2026 as the CAIO track's golden page and the mold every later track inherits"
 authority: operator
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-3-lineage-ruled-and-page-disposition.md
 created: 2026-07-27
-updated: 2026-08-03
+updated: 2026-10-08
 landing_commit: self
 binds: [all-profrod-site-streams, master]
 genre: ruling

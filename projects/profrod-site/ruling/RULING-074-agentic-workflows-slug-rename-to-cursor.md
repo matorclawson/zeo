@@ -3,11 +3,12 @@ ruling: "074"
 title: "The Cursor course's slug and directory rename from agentic-workflows-with-claude to something that actually says Cursor, closing the mismatch RULING-073 s1a flagged and did not fix"
 authority: master
 scope: stream:course-taxonomy-rename
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: if it teaches cursor and not claude, then we must update this, that is so sloppy oversight"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [course-taxonomy-rename, master]
 genre: ruling

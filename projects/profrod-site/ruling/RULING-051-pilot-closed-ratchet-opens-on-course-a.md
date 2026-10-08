@@ -3,11 +3,12 @@ ruling: 51
 title: "The Pilot Closes; the Ratchet Opens on Course A"
 authority: master
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 genre: ruling
 requested_by: "operator directive, 2026-08-16 (\"move next\")"
 created: 2026-08-16
-updated: 2026-08-16
+updated: 2026-10-08
 landing_commit: self
 binds: [course-migration]
 binds-class: roster

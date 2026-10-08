@@ -3,11 +3,12 @@ ruling: "018"
 title: "THE FOUR RENDER VERDICTS ARE IN AND ALL FOUR PASS, discharging the hold RULING-015 s2 placed on the element lane; SOW-16's diagnosis is RATIFIED AS DOCTRINE - a catalogue is not a use and a component judged outside a reading task cannot be judged at all; option 3 is RULED and it has acquired a date, because the copy stream chartered at RULING-017 ships an LSE track page that is the first real surface; the placement map is DEMOTED from a deliverable to a by-product; and the pace defaults are FROZEN against further preview-tuning until a page with a reading task sets them"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-16-eleven-elements-zero-surfaces.md
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-10-08
 landing_commit: self
 binds: [motion-elements, build, copy, master]
 genre: ruling

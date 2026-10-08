@@ -3,11 +3,12 @@ ruling: 069
 title: "Both tutorial-courses courses (NVIDIA NIM, LangGraph) get an adversarial FORCE-stance currency review before the operator treats either as publish-final - assume stale until the bytes prove otherwise, run by a seat that did not author the content, every claim re-checked against the library's own current docs/changelog, any real staleness found gets fixed through the same brief-author-editor-lint pipeline as original authoring, not patched ad hoc"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: start a review SOW for both courses to make sure we're using the latest versions and best practices, don't want to publish something already out of date, check and make any required updates"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [tutorial-courses-nim-review, tutorial-courses-langgraph-review, master]
 genre: ruling

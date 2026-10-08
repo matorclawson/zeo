@@ -3,11 +3,12 @@ ruling: 067
 title: "The NVIDIA NIM course map is approved at 5 lessons, lesson 01 folded to course intro and lesson 02 preamble; lessons 05-06 (self-hosting, production deployment) are HELD unreceipted, not shipped fact-substituted, until the ZEO ITAM course's Verda/vLLM exercise produces a real receipt or another grounds a fresh one"
 authority: master
 scope: stream:tutorial-courses-nim
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "tutorial-courses-nim#1"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [tutorial-courses-nim]
 genre: ruling

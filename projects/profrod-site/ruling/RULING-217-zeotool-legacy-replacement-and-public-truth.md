@@ -3,11 +3,12 @@ ruling: "217"
 title: "ZeoTool replaces the unshippable Quacktool surface with a bounded ZeoCore capability"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session 2026-08-26: authorize ZeoTool MIT rebrand and replacement; Sparring PR #1 review requires a filed decision"
 created: "2026-08-26"
-updated: "2026-08-26"
+updated: 2026-10-08
 landing_commit: self
 binds: [master]
 genre: ruling

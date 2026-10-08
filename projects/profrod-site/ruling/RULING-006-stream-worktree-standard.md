@@ -3,11 +3,12 @@ ruling: "006"
 title: "The stream worktree standard - every stream works in its OWN git worktree, one per repo it WRITES to and none for repos it only READS; branch and path naming fixed; streams push their own branch and the Master alone rebases, merges and pushes trunk"
 authority: master
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-3-lineage-ruled-and-page-disposition.md
 created: 2026-07-27
-updated: 2026-07-28
+updated: 2026-10-08
 landing_commit: self
 binds: [all-profrod-site-streams, master]
 genre: ruling

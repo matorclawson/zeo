@@ -3,11 +3,12 @@ ruling: "011"
 title: "The element vocabulary converges on motion-elements and build consumes it; the thinness verdict is COMPOSITION not count; a ruling quoted as authority is RE-READ off disk at the moment of citation, and relaying filed rulings to live streams is the MASTER's duty not the stream's luck; RULING-010's index.css fence is NARROW; ornaments sit behind content and stay faded; and four copy items route to the operator with leans"
 authority: master
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-9-step-4-shipped-and-the-scope-escalation.md
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-10-08
 landing_commit: self
 binds: [build, motion-elements, master]
 genre: ruling

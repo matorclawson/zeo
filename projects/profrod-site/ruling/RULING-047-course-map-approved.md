@@ -3,11 +3,12 @@ ruling: 047
 title: "The course-migration map is approved: six courses, packt in scope, week14-devrel-update set aside"
 authority: operator
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "projects/profrod-site/sow/course-migration/COURSE-MIGRATION-SOW-1-inventory-and-course-map.md (course-migration#1)"
 created: 2026-08-16
-updated: 2026-08-16
+updated: 2026-10-08
 landing_commit: self
 binds: [course-migration]
 genre: ruling

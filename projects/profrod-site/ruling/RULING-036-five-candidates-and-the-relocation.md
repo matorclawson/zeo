@@ -3,11 +3,12 @@ ruling: "036"
 title: "THE FIVE REPACKAGED CANDIDATES ARE ACCEPTED AND BECOME WORKSHOP CARDS, the rejected sixth IS the gap and is accepted as reported rather than worked around, the two brand-sourced cards STAND because `RULING-034 §5`'s supersede clause reaches only deck-derived material; a stream COMMITS to trunk and the MASTER PUSHES, which is the seam `RULING-035 §1` left unstated and the config already enforces; and THE RELOCATION TO matormini-01 IS ACCEPTED AND RECORDED, with the three rulings it cites reported ABSENT FROM THIS CORPUS rather than obeyed unread"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/slides/SLIDES-SOW-3-repackaged-candidates-and-the-merge-request.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [slides, copy, build, master]
 genre: ruling

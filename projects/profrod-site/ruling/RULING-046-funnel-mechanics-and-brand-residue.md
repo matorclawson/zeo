@@ -3,11 +3,12 @@ ruling: 046
 title: "Funnel mechanics and brand residue — build SOW-31 and SOW-33 disposed by direct operator answer"
 authority: operator
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "projects/profrod-site/sow/build/BUILD-SOW-31-funnel-acquisition-and-qualification.md (build#31), projects/profrod-site/sow/build/BUILD-SOW-33-brand-residue-and-operator-decisions.md (build#33)"
 created: 2026-08-16
-updated: 2026-08-16
+updated: 2026-10-08
 landing_commit: self
 binds: [build]
 genre: ruling

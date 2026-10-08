@@ -3,11 +3,12 @@ ruling: "203"
 title: "ZEO ITAM runs two classes per week, not one — modules rename from week-N to class-N going forward, class 3/4 fall inside real Week 2, and Class 4's material (tokens, context windows, attention dilution, RAG structuring) is authored fresh against this course's own Xolo Consulting world, not the raw source's Nebius/Edinburgh-pub filler"
 authority: master
 scope: stream:zeo-itam
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: We now have class 4 of our itam course, something important is that we have 2 classes per week, you are assuming that this is weekly, we have to adjust that."
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [zeo-itam, master]
 genre: ruling

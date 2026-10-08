@@ -3,11 +3,12 @@ ruling: "213"
 title: "Nebius Token Factory course closes its own two open forks: relationship_since stays today's disclosure date, and lesson 05 (dedicated endpoints) is cut rather than shipped unreceipted, matching the NIM course's own self-hosting precedent"
 authority: master
 scope: stream:tutorial-courses-nebius
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20, via AskUserQuestion on TUTORIAL-COURSES-NEBIUS-SOW-2's own two named forks: 'Today's date is fine' and 'Same pattern as NIM: cut lesson 5, keep it lean'"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [tutorial-courses-nebius, master]
 genre: ruling

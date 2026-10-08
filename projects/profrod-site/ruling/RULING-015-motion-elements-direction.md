@@ -3,11 +3,12 @@ ruling: "015"
 title: "MOTION-ELEMENTS' motif list is DISCHARGED and its lean is RATIFIED - hold at four unjudged verdicts rather than author a fifth; the write-on fence stays but its blocker is reclassified from a stream question to the Master's own undelivered dependency checkpoint; RULING-011 §1's four substitutions are corrected to 21 call sites and the rewire is build's to sequence; the IndexCard/GoldStar props wait for a named call site; and three corrections from the DuckTyper Sparring's typeface answer are adopted, one of which refuses this seat's own reasoning at RULING-012 §3"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-14-motif-list-discharged-direction-requested.md
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-10-08
 landing_commit: self
 binds: [motion-elements, build, typeface, master]
 genre: ruling

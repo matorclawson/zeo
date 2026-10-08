@@ -3,11 +3,12 @@ ruling: "208"
 title: "RULING-206 diagnosed the wrong crash: /api/capture's server-side throw was real but not what breaks navigation. The actual site-wide 'no JavaScript works' symptom is AuthProvider.tsx's signInWithProvider() and signOut() calling getSupabaseBrowserClient() completely unguarded — one uncaught throw inside a provider takes the whole IslandProviders tree down with it. Fix: wrap both, fail open to a clear, contained, user-visible error — modals keep opening, buttons keep responding, no network call is ever made against an endpoint that cannot answer locally"
 authority: master
 scope: stream:local-dev-resilience
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: 'make dev renders a super static site on astro that is unusable, it seems it disables all javascript and i can't navigate through the site, this is not the solution! the modals should still fire, but we should just not send data out to endpoints that don't exist, we should just pass the cookies, etc!'"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [local-dev-resilience, master]
 genre: ruling

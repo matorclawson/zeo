@@ -3,11 +3,12 @@ ruling: 45
 title: "Master Triage and Execution Order"
 authority: master
 scope: project:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 genre: ruling
 requested_by: "projects/profrod-site/sow/build/BUILD-SOW-9-step-4-shipped-and-the-scope-escalation.md (pre-schema, no n: yet)"
 created: 2026-08-08
-updated: 2026-08-16
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams]
 binds-class: roster

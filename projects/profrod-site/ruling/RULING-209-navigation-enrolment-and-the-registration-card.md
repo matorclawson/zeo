@@ -3,11 +3,12 @@ ruling: "209"
 title: "Navigation, the enrolment funnel, and the registration card: one primary action per screen, the registrar's questionnaire, and the timetable it produces"
 authority: operator
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "intake/2026-08-20-navigation-and-enrolment.md (intake genre, no n: field by design)"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [copy, content-agents]
 genre: ruling

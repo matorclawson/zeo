@@ -3,12 +3,13 @@ ruling: "021"
 title: "THE ASSETS EXIST AND THE FORK CLOSES ON (b): the directory was RENAMED `rod/` to `profrod/` and the release now carries 77 sprites at `ducktyper@1d17af62` including twelve new act-poses, so the nine unmapped call sites get honest art and COLLAPSE ONTO `default` IS REFUSED; `build` maps, vendors a SUBSET by named use, and trims the mapped type as one act; Mator's nav-logo and footer co-signature stay an OPERATOR fork; and two board questions are recorded as FALSE OPENs caused by immutable `requested_by` pointers that name files which do not exist"
 authority: master
 scope: "program:profrod-site"
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-10-character-swap-scoped-and-blocked-on-assets.md
 resolved_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-4-shared-code-architecture-and-the-vercel-constraint.md, projects/profrod-site/sow/typeface/TYPEFACE-SOW-1-in-universe-lettering-proposal.md
 created: 2026-08-02
-updated: 2026-08-02
+updated: 2026-10-08
 landing_commit: self
 binds: [build, motion-elements, typeface, master]
 genre: ruling

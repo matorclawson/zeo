@@ -3,11 +3,12 @@ ruling: 066
 title: "The LangGraph course map is approved as proposed - 8 lessons from 42 files, slug langgraph-agent-orchestration, lessons 6/7's possible 2-way split left to brief/draft-stage discretion, lessons 2/3/4 proceed flagged per the refusal rule rather than blocking on a receipt search that may still resolve"
 authority: master
 scope: stream:tutorial-courses-langgraph
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "tutorial-courses-langgraph#1"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [tutorial-courses-langgraph]
 genre: ruling

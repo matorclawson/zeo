@@ -3,11 +3,12 @@ ruling: "031"
 title: "THE BOARD'S FOUR OPEN QUESTIONS ARE ALL FALSE AND EVERY ONE WAS ANSWERED WEEKS OR DAYS AGO - each is named with the ruling that answered it, and because a landed ruling's `requested_by` is immutable the CLOSING ACT IS THE ASKING STREAM'S: a `resolved_by` line in its next filing; `typeface` is relieved and CLOSES OUT citing RULING-016 and -020; and this seat records that it wrote content for a day while the board reported four streams needing a ruling, without once checking whether the report was true"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-07 (board hygiene at session close)
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [build, typeface, motion-elements, master]
 genre: ruling

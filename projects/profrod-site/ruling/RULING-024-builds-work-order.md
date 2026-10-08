@@ -3,11 +3,12 @@ ruling: "024"
 title: "BUILD'S WORK ORDER FOR THE NEXT PHASE, sequenced: merge the trunk down, then consolidate the gates as ONE act over three targets, then the 21-call-site rewire resolving the chalk duplication by role, then step 6's page disposition, then the two favicon defects; the copy-owned items are named and REMOVED from this stream's list rather than left ambiguous; the atom-chalkboard pose is presented to the operator as a RULING-004 §5 question this seat will not answer alone; and every DONE carries its minutes integer"
 authority: master
 scope: "program:profrod-site"
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-03 (provide the ruling for build claude on what to do now)
 created: 2026-08-03
-updated: 2026-08-03
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, master]
 genre: ruling

@@ -3,11 +3,12 @@ ruling: "028"
 title: "THE LEAD MAGNET IS AN ARTICLE, NOT A GATED ASSET - the operator's generalisation is adopted, the piece is `clean-a-messy-customer-list-with-claude-code`, it ships free and ranks, and the OPT-IN SITS INSIDE IT rather than in front of it; it does NOT gate `/school`, whose form stays open because a buyer who is already ready must never be made to trade an email first; the GATE is the differentiator and the cleaning is the commodity; ONE article is authorised, not a programme; and the Billion archives' LICENCE is an operator fact that must be established before any line is copied"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-20-the-billion-corpus.md
 created: 2026-08-06
-updated: 2026-08-06
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, master]
 genre: ruling

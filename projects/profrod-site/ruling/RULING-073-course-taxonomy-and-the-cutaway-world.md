@@ -3,11 +3,12 @@ ruling: "073"
 title: "The course taxonomy (tool · method · outcome, plus the live serial), the courses of study, and the cutaway-poster world that renders them"
 authority: operator
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "intake/2026-08-20-course-taxonomy-and-paths.md (intake genre, no n: field by design)"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [course-migration, content-skills, content-tools, content-agents, copy, master]
 genre: ruling

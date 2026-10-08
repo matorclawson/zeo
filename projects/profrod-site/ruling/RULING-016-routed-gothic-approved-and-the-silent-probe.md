@@ -3,11 +3,12 @@ ruling: "016"
 title: "ROUTED GOTHIC IS APPROVED and the §7(a) dependency checkpoint this seat owed is DISCHARGED, unfencing the centerline test that RULING-012 §5 made the write-on's precondition; and A SILENT PROBE IS NOT A NULL RESULT - an empty output region carries no information about whether the check ran, which four instances across two seats now establish as a defect class, so every negative-evidence probe emits its own count or sentinel and a directory `ls` is preferred to a tree-wide `find`"
 authority: master
 scope: "program:profrod-site"
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-15-a-ruling-i-said-did-not-exist.md
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-10-08
 landing_commit: self
 binds: [motion-elements, build, typeface, master]
 genre: ruling

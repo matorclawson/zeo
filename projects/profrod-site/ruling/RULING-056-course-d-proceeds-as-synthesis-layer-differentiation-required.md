@@ -3,11 +3,12 @@ ruling: 56
 title: "Course D Proceeds as the Synthesis Layer, Not a Rerun; Lessons 1-5 Require Explicit Differentiation"
 authority: master
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 genre: ruling
 requested_by: "course-migration#19"
 created: 2026-08-17
-updated: 2026-08-17
+updated: 2026-10-08
 landing_commit: self
 binds: [course-migration]
 binds-class: roster

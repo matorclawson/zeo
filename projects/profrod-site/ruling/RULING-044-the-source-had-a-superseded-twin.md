@@ -3,11 +3,12 @@ ruling: "044"
 title: "THE SOURCE DECK HAS A SUPERSEDED TWIN AND `SLIDES-SOW-6` MEASURED THE TWIN - the canonical `slides.md` was rewritten to 1618 lines at 08:43 on the morning of the TUM delivery and the 858-line predecessor was ARCHIVED AS `slides_v1.md` BY THAT SAME COMMIT, so every number SOW-6 fixed came from a file its author had already retired hours before the talk it cites; measured, the damage is BOUNDED NOT STRUCTURAL - both versions are the same 90-minute talk running 0 to 90, the canonical is a finer annotation at 37 timing ranges against 21 and moves the taught portion from 69 to 71 minutes; the `slides` seat's choice to write from the twin and FLAG rather than silently re-derive is RULED CORRECT and commended; the `feat/slides` MERGE IS HELD pending re-verification of the six lesson boundaries against the canonical deck; and the generalisable defect is named - a SOW that cites a source FILE and a delivery EVENT in the same breath must check that the file predates and survives the event, because SOW-6 stated both and nothing compared them"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/slides/SLIDES-SOW-7-the-course-lands-and-a-source-version-drift-flagged.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [slides, copy, master]
 genre: ruling

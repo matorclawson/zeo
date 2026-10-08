@@ -3,11 +3,12 @@ ruling: "207"
 title: "Two ProfRod poses (ready-to-work, building-midcentury-tools) are registered under short aliases (working, building) while every sibling pose uses the act-* name pattern — two course files correctly followed that pattern and silently fell back to the wrong pose at render time; the registry gains act-* aliases pointing at the SAME already-vendored assets, nothing is copied from ducktyper"
 authority: master
 scope: stream:local-dev-resilience
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: pasted a make dev log showing two profrodVariant fallback warnings, asked to find those poses in zeroemployeeorg/ducktyper and copy them in without touching or removing anything there"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [local-dev-resilience, master]
 genre: ruling

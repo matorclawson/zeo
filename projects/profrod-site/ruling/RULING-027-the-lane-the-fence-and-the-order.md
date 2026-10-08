@@ -3,11 +3,12 @@ ruling: "027"
 title: "THE FILE BOUNDARY IN `profrod-site` IS RULED - `build` owns `src/`, `Makefile`, `scripts/`, config and the gates; this seat owns `content/` and nothing else - and this seat CROSSED IT TWICE TODAY, once into the very file `build` was correctly wiring, which is the duplication the operator caught; the `/school` FENCE IS ALREADY LIFTED and has been since RULING-025 landed, so `build` is holding a page behind a gate that does not exist; the priority order is ruled with the surface taxonomy LAST; and RULING-026 §1 split a feature across two seats without sequencing the halves, which is this seat's defect and is corrected here"
 authority: master
 scope: "program:profrod-site"
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-19-two-seats-one-repo.md
 created: 2026-08-05
-updated: 2026-08-05
+updated: 2026-10-08
 landing_commit: self
 binds: [build, copy, master]
 genre: ruling

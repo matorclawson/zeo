@@ -3,11 +3,12 @@ ruling: 065
 title: "The tmp/tutorials back-catalog becomes two courses (LangGraph, NVIDIA NIM) - a modernization mandate, an 89 floor, two parallel streams"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-19"
 created: 2026-08-19
-updated: 2026-08-19
+updated: 2026-10-08
 landing_commit: self
 binds: [tutorial-courses-langgraph, tutorial-courses-nim, master]
 genre: ruling

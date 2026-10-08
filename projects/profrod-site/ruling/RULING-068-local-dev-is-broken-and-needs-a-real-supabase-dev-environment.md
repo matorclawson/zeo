@@ -3,11 +3,12 @@ ruling: 068
 title: "make dev renders only chrome (the footer), nothing else - root cause unconfirmed, likely but not proven Supabase-env-related since resolveSession's own fail-open comment may not match observed behavior; charters a dev-resilience stream to find the real cause, make every Supabase-touching code path fail open with a visible operator signal, add Makefile robustness, and stand up a real local Supabase dev environment so nobody develops against production"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator, in-session, 2026-08-20: ran make dev, site renders only the footer, suspects Supabase env but wants root-caused not guessed; also wants a local Supabase test environment (Docker or better) so dev never hits prod"
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: [local-dev-resilience, master]
 genre: ruling

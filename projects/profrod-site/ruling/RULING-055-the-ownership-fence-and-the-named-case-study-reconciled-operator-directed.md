@@ -3,11 +3,12 @@ ruling: 55
 title: "The Rasa Ownership Fence and the Named-Case-Study Authorization Are Reconciled, Operator-Directed"
 authority: operator
 scope: project:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 genre: ruling
 requested_by: "course-migration#17"
 created: 2026-08-17
-updated: 2026-08-17
+updated: 2026-10-08
 landing_commit: self
 binds: [course-migration, build, copy, motion-elements]
 binds-class: roster

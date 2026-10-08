@@ -3,11 +3,12 @@ ruling: "010"
 title: "The chalk typeface - the FACE is PROPOSED to the operator (one face at two treatments, Shantell Sans, verified OFL by Sparring not by this seat); the STYLE is ratified as face-plus-filter with the determinism caveat binding only the ENGINE; the MANIFEST pins ARTIFACTS not faces because a subset can never share the vault binary's sha; the Remotion font-load gap routes to the DuckTyper Master BEFORE adoption; and the two governance flags are answered - the identity block is wrong and is corrected, the charter-scope drift was already ruled at RULING-004 A1"
 authority: master
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-8-the-chalk-typeface-escalation.md
 created: 2026-07-31
-updated: 2026-07-31
+updated: 2026-10-08
 landing_commit: self
 cosign: "profrodai Sparring filed a round response 2026-07-31 (advisory, binds nothing by itself). Its §1 verification of Shantell Sans from primary sources, its §3 artifacts-not-faces reconciliation, and its §2 engine/site split of the determinism caveat are ADOPTED and are the substance of §2, §3 and §4 below. Its §5a and §5b flags are answered at §6 and §7. Its response carries an unresolved RB8_PLACEHOLDER in its own Responds-to field - flagged at §8."
 binds: [motion-elements, build, master]

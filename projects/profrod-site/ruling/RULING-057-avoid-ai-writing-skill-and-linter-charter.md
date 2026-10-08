@@ -3,11 +3,12 @@ ruling: 057
 title: "Adopt the operator-supplied avoid-ai-writing skill verbatim; charter its linter as a new content-tools rule pack feeding the craft dimension"
 authority: master
 scope: program:content-authoring
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/master/MASTER-SOW-14-triage-and-avoid-ai-writing-charter.md (master#14 — filed same session, before this ruling, landing_commit self)
 created: 2026-08-17
-updated: 2026-08-17
+updated: 2026-10-08
 landing_commit: self
 binds: [content-skills, content-tools, master]
 genre: ruling

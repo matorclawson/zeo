@@ -3,11 +3,12 @@ ruling: 063
 title: "ZEO ITAM Autumn 2026: lessons split at the source's own recorded-unit boundaries, a new live/growing schema field, run-sheets stay instructor-side, batched authoring starting with Week 1"
 authority: master
 scope: stream:zeo-itam
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "projects/profrod-site/sow/zeo-itam/CHARTER-zeo-itam-course-intake.md (CHARTER genre, no n — charters assign work and carry no SOW identity number by design)"
 created: 2026-08-18
-updated: 2026-08-18
+updated: 2026-10-08
 landing_commit: self
 binds: [zeo-itam]
 genre: ruling

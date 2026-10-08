@@ -2,10 +2,11 @@
 title: "Co-sign on zeo-sparring SOW-22 - restructure, linter home, sources move, work-repo CLAUDE.md"
 authority: sparring
 scope: stream:zeo-sparring
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 requested_by: projects/zeo/sow/zeo-sparring/zeo-sparring-SOW-22-repo-restructure-for-cosign.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [zeo-sparring]
 genre: ruling

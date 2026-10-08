@@ -3,11 +3,12 @@ ruling: 216
 title: "RULING-215 A1 is narrowed to profrod-site branches"
 authority: master
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes: 215
 requested_by: "operator: PR #5 review verdict, 2026-08-26"
 created: '2026-08-26'
-updated: '2026-08-26'
+updated: 2026-10-08
 landing_commit: self
 binds: [master, checkpoint-delimiter, course-resources]
 genre: ruling

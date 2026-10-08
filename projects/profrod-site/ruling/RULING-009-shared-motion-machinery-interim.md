@@ -3,11 +3,12 @@ ruling: "009"
 title: "Shared motion machinery - the interim is COPY-WITH-PROVENANCE under a drift gate, gated on the target repo's visibility; the engine-code question is NOT this seat's to rule and routes to the DuckTyper Master with a lean; weakening the boundary gate for deploy convenience is REJECTED; and the operator's re-scoping of motion-elements is recorded"
 authority: master
 scope: program:profrod-site
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-4-shared-motion-code-and-vercel.md
 created: 2026-07-29
-updated: 2026-07-29
+updated: 2026-10-08
 landing_commit: self
 binds: [motion-elements, build, master]
 genre: ruling
