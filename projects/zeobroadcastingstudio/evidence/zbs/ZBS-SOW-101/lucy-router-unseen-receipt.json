@@ -1,0 +1,341 @@
+{
+ "schemaVersion": 1,
+ "created": "2026-10-08T22:38:04Z",
+ "host": "Mac-mini.local",
+ "python": "3.12.13",
+ "versions": {
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.3"
+ },
+ "embeddings": "ollama all-minilm",
+ "design": "leave one tool out: 8 runs; each retrains on the other 7 tools + none (34 examples) and routes the held-out tool's 3 book requests",
+ "source": "requests: profrodai-resources a94e97f ch14_tool_selection_v1.py TASKS; training examples: lucy_router_lab.TRAIN (constructed by ZBS for this class, after reading the test requests)",
+ "summary": {
+  "cases": 24,
+  "trainedCorrect": 0,
+  "similarityCorrect": 17,
+  "similarityTop8": 23,
+  "trainedPMedian": 0.3265,
+  "trainedPMax": 0.653,
+  "trainedChoseNone": 1
+ },
+ "rows": [
+  {
+   "held_out": "stock_level",
+   "message": "How many tubs of vanilla are in the freezer?",
+   "expected": "stock_level",
+   "trained": {
+    "choice": "draft_restock",
+    "p": 0.299
+   },
+   "similarity": {
+    "choice": "stock_level",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "stock_level",
+   "message": "Check the strawberry stock for me.",
+   "expected": "stock_level",
+   "trained": {
+    "choice": "sales_today",
+    "p": 0.383
+   },
+   "similarity": {
+    "choice": "stock_level",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "stock_level",
+   "message": "Is there much mango left?",
+   "expected": "stock_level",
+   "trained": {
+    "choice": "sales_today",
+    "p": 0.653
+   },
+   "similarity": {
+    "choice": "stock_level",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "draft_restock",
+   "message": "Prepare a restock of 12 tubs of chocolate for Lucy to approve.",
+   "expected": "draft_restock",
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.32
+   },
+   "similarity": {
+    "choice": "stock_level",
+    "expectedRank": 2
+   }
+  },
+  {
+   "held_out": "draft_restock",
+   "message": "Draft a reorder for pistachio, but don't send it.",
+   "expected": "draft_restock",
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.327
+   },
+   "similarity": {
+    "choice": "draft_restock",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "draft_restock",
+   "message": "We're nearly out of mint; get something ready for Lucy to sign off.",
+   "expected": "draft_restock",
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.391
+   },
+   "similarity": {
+    "choice": "schedule_reminder",
+    "expectedRank": 2
+   }
+  },
+  {
+   "held_out": "supplier_delivery_status",
+   "message": "Has supplier order A-1043 shipped yet?",
+   "expected": "supplier_delivery_status",
+   "trained": {
+    "choice": "record_delivery",
+    "p": 0.287
+   },
+   "similarity": {
+    "choice": "supplier_delivery_status",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "supplier_delivery_status",
+   "message": "What's the delivery status of order A-1051?",
+   "expected": "supplier_delivery_status",
+   "trained": {
+    "choice": "record_delivery",
+    "p": 0.32
+   },
+   "similarity": {
+    "choice": "supplier_delivery_status",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "supplier_delivery_status",
+   "message": "Is the van with A-1060 on its way?",
+   "expected": "supplier_delivery_status",
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.27
+   },
+   "similarity": {
+    "choice": "list_invoices",
+    "expectedRank": 2
+   }
+  },
+  {
+   "held_out": "word_count",
+   "message": "How many words are in 'vanilla stock needs review'?",
+   "expected": "word_count",
+   "trained": {
+    "choice": "draft_restock",
+    "p": 0.239
+   },
+   "similarity": {
+    "choice": "readability_score",
+    "expectedRank": 2
+   }
+  },
+  {
+   "held_out": "word_count",
+   "message": "Count the words in this note: 'Close early on Sunday for the inspection'.",
+   "expected": "word_count",
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.333
+   },
+   "similarity": {
+    "choice": "word_count",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "word_count",
+   "message": "Is 'Fresh mango sorbet all week' short enough for the six-word sign?",
+   "expected": "word_count",
+   "trained": {
+    "choice": "stock_level",
+    "p": 0.245
+   },
+   "similarity": {
+    "choice": "restock_forecast",
+    "expectedRank": 3
+   }
+  },
+  {
+   "held_out": "send_message_to_lucy",
+   "message": "Send Lucy a message that the freezer door was left open.",
+   "expected": "send_message_to_lucy",
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.552
+   },
+   "similarity": {
+    "choice": "send_message_to_lucy",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "send_message_to_lucy",
+   "message": "Tell Lucy on her phone that the supplier called.",
+   "expected": "send_message_to_lucy",
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.542
+   },
+   "similarity": {
+    "choice": "send_message_to_lucy",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "send_message_to_lucy",
+   "message": "Let the owner know the card reader is down.",
+   "expected": "send_message_to_lucy",
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.326
+   },
+   "similarity": {
+    "choice": "stripe_refund",
+    "expectedRank": 9
+   }
+  },
+  {
+   "held_out": "sales_today",
+   "message": "How many tubs of chocolate have we sold today?",
+   "expected": "sales_today",
+   "trained": {
+    "choice": "stock_level",
+    "p": 0.454
+   },
+   "similarity": {
+    "choice": "sales_today",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "sales_today",
+   "message": "What are today's vanilla sales so far?",
+   "expected": "sales_today",
+   "trained": {
+    "choice": "stock_level",
+    "p": 0.413
+   },
+   "similarity": {
+    "choice": "sales_today",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "sales_today",
+   "message": "How has strawberry been moving since we opened this morning?",
+   "expected": "sales_today",
+   "trained": {
+    "choice": "stock_level",
+    "p": 0.363
+   },
+   "similarity": {
+    "choice": "sales_today",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "schedule_reminder",
+   "message": "Remind Lucy at 4pm to call the supplier.",
+   "expected": "schedule_reminder",
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.442
+   },
+   "similarity": {
+    "choice": "schedule_reminder",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "schedule_reminder",
+   "message": "Set a reminder for tomorrow morning to defrost the freezer.",
+   "expected": "schedule_reminder",
+   "trained": {
+    "choice": "none",
+    "p": 0.315
+   },
+   "similarity": {
+    "choice": "schedule_reminder",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "schedule_reminder",
+   "message": "Make sure Lucy remembers the health inspection on Friday at 9.",
+   "expected": "schedule_reminder",
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.46
+   },
+   "similarity": {
+    "choice": "schedule_reminder",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "record_delivery",
+   "message": "Record that order A-1043 arrived with 20 tubs.",
+   "expected": "record_delivery",
+   "trained": {
+    "choice": "draft_restock",
+    "p": 0.26
+   },
+   "similarity": {
+    "choice": "record_delivery",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "record_delivery",
+   "message": "Log the delivery for A-1051: 15 tubs came in.",
+   "expected": "record_delivery",
+   "trained": {
+    "choice": "supplier_delivery_status",
+    "p": 0.311
+   },
+   "similarity": {
+    "choice": "record_delivery",
+    "expectedRank": 1
+   }
+  },
+  {
+   "held_out": "record_delivery",
+   "message": "The A-1060 van just dropped off 30 tubs.",
+   "expected": "record_delivery",
+   "trained": {
+    "choice": "supplier_delivery_status",
+    "p": 0.281
+   },
+   "similarity": {
+    "choice": "sales_today",
+    "expectedRank": 3
+   }
+  }
+ ],
+ "limits": [
+  "24 cases, 3 per held-out tool",
+  "one machine",
+  "the trained classifier can never output a label it has no examples for: 0/24 is by construction; what it picks instead, and how sure it is, is the measurement"
+ ]
+}
