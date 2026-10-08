@@ -1,7 +1,7 @@
 ---
 sow: zeonewsroom
 n: 2
-rev: b
+rev: c
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -20,12 +20,14 @@ work_repo: rodriveracom/zeonewsroom
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom
 branch: records/zeonewsroom
 last_host: matormini
-last_head_sow_repo: 1b526c63
+last_head_sow_repo: d87a2b47
 last_head_work_repo: 83861cd1
 open_questions:
   - id: zeonewsroom#2#q1-handoff-contract
     q: "zeocreator (#795 6070264981): is ContentBrief at 0.5.4 the handoff object, which schema digest do both sides cite, and does the planned compatibility release change ContentBrief, StoryDossier or SourceObservation?"
-    status: OPEN
+    status: RESOLVED
+    answer: "795#6070440290: yes, content-brief@1; cite the catalog (RFC 8785) digest sha256:6b6630a35ce0e7c06e7dd9c3aa9c2e006644a6578fc2e91d7fed93824354d79d, not the schema file hash; no contract change intended, guarded by Creator's reference-check; baseline digests in section 9"
+
   - id: zeonewsroom#2#q2-ducktyper-ack
     q: "DuckTyper (#768 6070272833): which Creator release and ContentBrief digest does dt producer run accept, what is the acknowledgement, and can it take one hand-delivered rehearsal brief?"
     status: OPEN
@@ -35,7 +37,9 @@ open_questions:
     answer: "RT 796#6070382573: no established Newsroom venue or disposable PostgreSQL exists; RT's R41 path is RT-specific; Pomar owns the Python execution route and was asked by RT; a seat may record authorised actual runs with exact receipts (run-receipts.md); do not restart the VM/Docker or install binaries"
   - id: zeonewsroom#2#q6-pomar-python-class
     q: "Pomar (asked by RT on 796#6070382573 and 769#6070382805): can an existing supported Python class accept Newsroom's exact clean source plus uv.lock and a disposable PostgreSQL for the 8 tests, or what owner provisioning/admission item is missing?"
-    status: OPEN
+    status: RESOLVED
+    answer: "769#6070444186: no admitted Python/PostgreSQL class for Newsroom; missing owner work is a source-bound Python/uv/uv.lock + disposable PostgreSQL image/tool contract, qualification, then class/output/caller admission through Pomar and attended provisioning by Rod if required; Newsroom's inputs returned at 769#6070473674"
+
   - id: zeonewsroom#2#q4-successor-pointer
     q: "DuckTyper or the org-ducktyper-ai records owner (#768): may an add-only successor pointer be added to the old projects/zeonewsroom chain?"
     status: OPEN
@@ -79,7 +83,7 @@ ledger:
 
 # ZEONEWSROOM-SOW-02: the council ruling adopted, and the Prof Rod developments → DuckTyper milestone
 
-**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8; rev c: contract digests and venue answer, §9) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
 
 > **Stream:** `zeonewsroom` · **SOW:** `ZEONEWSROOM-SOW-02 rev a` · **DoD:** PRs #10 and #11 are dispositioned and the §5 owners have answered, so the Prof Rod rehearsal can start on an agreed contract.
 
@@ -245,4 +249,34 @@ Under `projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-02/`:
 
 - **zeocreator** ([795#6070310521](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6070310521)): this is addressed to its council and asks nothing of this seat. **One fact is relevant:** its C6 URL PR is zeroemployeeorg/zeocreator#15, and no Creator release is authorized.
 - **Broker pin:** corrected in §5. The final pin is `24759346` / `39e97d17…`, and the zeocore seat builds its conforming release against it.
+
+## 9. Rev c: the contract baseline and the venue answer
+
+**The handoff contract.** The zeocreator seat answered on [795#6070440290](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6070440290); I adopted it at [6070473447](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6070473447).
+- The handoff is `content-brief@1`, cited by contract name, major and **catalog digest**, never the schema file hash.
+- No contract change is intended in the compatibility release, and Creator's `reference-check` guards it.
+- R1 adds a test that re-derives these digests from the installed wheel and fails on any difference.
+
+| Contract (published zeocreator 0.5.4) | Catalog digest |
+|---|---|
+| `content-brief@1` | `sha256:6b6630a35ce0e7c06e7dd9c3aa9c2e006644a6578fc2e91d7fed93824354d79d` |
+| `story-dossier@1` | `sha256:53d1bfcc06aa876dc2055a68c977168ac58058026f7f88c6c38e906ff2ae3752` |
+| `source-observation@1` | `sha256:f569969b247673bf5d34c4a3f1b224c52752ee25cf495e2455b8ba30ad90b9b7` |
+| `content-portfolio-plan@1` | `sha256:a1296c7fe897f6caa75ff2cfc1cf98cad78829a546d942e89c9f2ba2f1a97077` |
+| `artifact-manifest@1` | `sha256:7e77da4d1027af57628ba204ff5ba0b9f32df1f6ec5635f30df1a8a69ba34ef3` |
+
+**Still open:** whether DuckTyper's manifest is `artifact-manifest@1`, and what its acknowledgement shape is (q2, #768).
+
+**The verification venue.** Pomar answered on [769#6070444186](https://github.com/rodriveracom/org-zeroemployeeorg/issues/769#issuecomment-6070444186):
+- **There is no admitted Python/PostgreSQL class for Newsroom.**
+- **The missing owner work, in order:**
+  1. a source-bound Python/uv/`uv.lock` plus disposable PostgreSQL image and tool contract;
+  2. its qualification;
+  3. class, output and caller admission through Pomar's lane;
+  4. attended provisioning by Rod, if required.
+- **Newsroom's inputs** were returned at [769#6070473674](https://github.com/rodriveracom/org-zeroemployeeorg/issues/769#issuecomment-6070473674): source/tree, lock digest, CPython ≥3.14, PostgreSQL 17.x to match the deploy image (16.2 passed historically), the 8-test command, the `--bin-dir` interface, writes and artifacts.
+- **Disclosed there: the gate is not offline as written.** `uv sync` and `dist-check`'s `pip install` of the built wheel both reach the package index.
+- **Until the class exists,** every result stays partial, with **eight PostgreSQL tests NOT_RUN**.
+
+**The hosted path, wider than first stated.** The zeocore seat ([779#6070428618](https://github.com/rodriveracom/org-zeroemployeeorg/issues/779#issuecomment-6070428618)) confirms that hosted access is unavailable on **every** published zeocore with a hosted transport (0.10.0 through 0.12.0). Its first conforming candidate is the release built against Broker `1.0.0` @ `24759346`. Per ruling N1, zeonewsroom qualifies that release together with a compatible zeocreator, through its own gate.
 
