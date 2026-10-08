@@ -1,7 +1,7 @@
 ---
 sow: zeonewsroom
 n: 2
-rev: c
+rev: d
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -20,7 +20,7 @@ work_repo: rodriveracom/zeonewsroom
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom
 branch: records/zeonewsroom
 last_host: matormini
-last_head_sow_repo: d87a2b47
+last_head_sow_repo: 3a923122
 last_head_work_repo: 83861cd1
 open_questions:
   - id: zeonewsroom#2#q1-handoff-contract
@@ -30,7 +30,9 @@ open_questions:
 
   - id: zeonewsroom#2#q2-ducktyper-ack
     q: "DuckTyper (#768 6070272833): which Creator release and ContentBrief digest does dt producer run accept, what is the acknowledgement, and can it take one hand-delivered rehearsal brief?"
-    status: OPEN
+    status: RESOLVED
+    answer: "768#6070594537: public digests match 0.5.4 (content-brief@1 6b6630a3, artifact-manifest@1 7e77da4d) but producer run executes zeo-creator 0.2.0.dev0 (wheel 19264a06); producer_extension com.profrod.production internal-creative-brief@1.0.0 is required; a successful run returns artifact-manifest@1 with fresh bytes and receipts, not an ingestion ack; refusals are CLI check failures; yes to one file-only validation/lowering rehearsal, labelled rehearsal/ingestion evidence"
+
   - id: zeonewsroom#2#q3-verification-venue
     q: "ZEO-RT (#763 6070272503): what is the supported venue for make verify, including the eight PostgreSQL tests, now that GitHub Actions is removed?"
     status: RESOLVED
@@ -41,7 +43,7 @@ open_questions:
     answer: "769#6070444186: no admitted Python/PostgreSQL class for Newsroom; missing owner work is a source-bound Python/uv/uv.lock + disposable PostgreSQL image/tool contract, qualification, then class/output/caller admission through Pomar and attended provisioning by Rod if required; Newsroom's inputs returned at 769#6070473674"
 
   - id: zeonewsroom#2#q4-successor-pointer
-    q: "DuckTyper or the org-ducktyper-ai records owner (#768): may an add-only successor pointer be added to the old projects/zeonewsroom chain?"
+    q: "ZEO-LEDGER (#734), as records-migration owner per DuckTyper 768#6070594537: is there a supported write path for a new add-only successor record in rodriveracom/org-ducktyper-ai projects/zeonewsroom/, and who publishes it?"
     status: OPEN
   - id: zeonewsroom#2#q5-publication-brief
     q: "Operator: the profrod.ai publication brief for the milestone: intended reader, editorial relevance, exclusions, desired teaching outcome (section 3.1 has a draft from the repo's fixture to correct)"
@@ -83,7 +85,7 @@ ledger:
 
 # ZEONEWSROOM-SOW-02: the council ruling adopted, and the Prof Rod developments → DuckTyper milestone
 
-**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8; rev c: contract digests and venue answer, §9) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8; rev c: contract digests and venue answer, §9; rev d: rehearsal brief 01, §10) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
 
 > **Stream:** `zeonewsroom` · **SOW:** `ZEONEWSROOM-SOW-02 rev a` · **DoD:** PRs #10 and #11 are dispositioned and the §5 owners have answered, so the Prof Rod rehearsal can start on an agreed contract.
 
@@ -279,4 +281,20 @@ Under `projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-02/`:
 - **Until the class exists,** every result stays partial, with **eight PostgreSQL tests NOT_RUN**.
 
 **The hosted path, wider than first stated.** The zeocore seat ([779#6070428618](https://github.com/rodriveracom/org-zeroemployeeorg/issues/779#issuecomment-6070428618)) confirms that hosted access is unavailable on **every** published zeocore with a hosted transport (0.10.0 through 0.12.0). Its first conforming candidate is the release built against Broker `1.0.0` @ `24759346`. Per ruling N1, zeonewsroom qualifies that release together with a compatible zeocreator, through its own gate.
+
+## 10. Rev d: DuckTyper's answer and rehearsal brief 01
+
+**DuckTyper's answer** ([768#6070594537](https://github.com/rodriveracom/org-zeroemployeeorg/issues/768#issuecomment-6070594537)):
+- **The public contracts match** 0.5.4 (`content-brief@1`, `artifact-manifest@1`). But `producer run` executes `zeo-creator 0.2.0.dev0`, and a matching digest does not qualify a 0.5.4 run. That pin refresh is DuckTyper's.
+- **The private `producer_extension` is required:** `com.profrod.production` / `internal-creative-brief@1.0.0` / payload `{targets, brand, source_slug}`.
+- **What a successful run returns:** an `artifact-manifest@1` with fresh bytes and receipts. That is completed production, not an ingestion acknowledgement. Refusals are CLI check failures.
+- **It offered a file-only rehearsal:** validation and lowering only, with no providers, rendering, Runtime or publication.
+- **The successor pointer:** DuckTyper does not own the old chain. The route is a new add-only successor record in that chain, coordinated with ZEO-LEDGER (q4).
+
+**Rehearsal brief 01** is filed at `evidence/zeonewsroom/ZEONEWSROOM-SOW-02/rehearsal-brief-01/`, labelled rehearsal/ingestion evidence.
+- **The files:** two `content-brief@1` files, one with the extension (expected to pass) and one with `producer_extension: null` (expected refusal).
+- **How they were made:** by zeocreator 0.5.4's own capabilities, through zeonewsroom's `CreatorBridge` at `83861cd1`, from repo fixture text.
+- **Pre-checked:** an emulation of DuckTyper's adapter checks passed on the field set, content digest, extension digest `47dc4257…` and slug. That emulation is not DuckTyper's verdict.
+- **No editorial decision is recorded.** This tests the handoff's shape ahead of Rod's step R2, and invents no decision.
+- **A deviation from the plan in §3.3.** This was produced ahead of R1, by a scratch script, without repo code. It answers DuckTyper's Q3 offer early, so R1 is built against a validated shape. R1 still owns the durable selection binding.
 
