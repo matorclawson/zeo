@@ -15,6 +15,7 @@ sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zeoconnect
 worktrees: [/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect]
 last_head_main: d465273
+done_when: The operator adopts C2=(c), the adviser answers the BROKER-reachability conflict (§2), and the revised order's first item (S1) opens as a PR.
 restaufwand: 11  # S1-S8, deploy templates, venue run, RT adapter; the deploy templates (formerly "SOW 04") become SOW 05
 abweichung: SCOPE-CHANGED
 ledger:
