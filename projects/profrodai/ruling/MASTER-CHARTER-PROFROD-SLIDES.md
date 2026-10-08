@@ -9,6 +9,10 @@ created: 2026-08-07
 updated: 2026-08-07
 binds: [slides]
 cites: [RULING-033, RULING-027, RULING-005, RULING-007]
+landing_commit: f4eeaf9033426ed824bc9e67d34b773005cfcda0
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added landing_commit (the profrodai commit that added this charter, reachable in this history), done_when, restaufwand"
 ---
 
 # MASTER CHARTER — THE `slides` STREAM
