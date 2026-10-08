@@ -100,3 +100,43 @@ destination.
 - The SSH rule could be narrowed to `109.175.157.0/29` alone (or `.5/32` plus eng-uk's
   address), and the `100.x` entries removed. Proposed, not done.
 - The host key is still trust-on-first-use.
+
+## Update, 2026-10-08: SSH rule tidied, reboot, Supabase linked (operator-approved)
+
+**Firewall** (`hcloud firewall replace-rules 11757450`):
+- The TCP 22 sources are now only `109.175.157.0/29`. The three Tailscale `100.x` entries
+  and the two `/32`s it already covers were removed.
+- ICMP and TCP 443 (22 Cloudflare ranges) are unchanged.
+- Before and after JSON were read back. The firewall is still applied only to
+  `169309321`. SSH was rechecked from `109.175.157.5`.
+
+**Reboot:**
+- boot id `f2b7c500…` → `520d960b…`, back after about 30 s;
+- kernel `7.0.0-30-generic` → `7.0.0-38-generic`;
+- no reboot pending; `systemctl is-system-running` reports `running`;
+- still only 22 listening publicly.
+
+**Supabase:** the operator created project `zeoconnect-production`
+(`rcwwvyutvqzjwivcufdn`) in organisation `wzkxstlvuyuqqqgewdpr`.
+- It is `ACTIVE_HEALTHY`, running Postgres 17.11.0.003.
+- **Region `eu-west-1` (Ireland).**
+- The repository's pinned CLI (2.116.0, `npm ci`) was already signed in. The repository
+  is linked; that writes only the git-ignored `supabase/.temp/`.
+- `migration list --linked`: **all 18 local migrations are absent on the remote**, so the
+  database is empty. Nothing was pushed.
+
+**Latency** from the server (best of 5 TCP connects to the transaction pooler, port 6543):
+
+| Pooler | Best connect |
+|---|---|
+| `aws-0-eu-west-1` (Ireland) | 29.6 ms |
+| `aws-0-eu-central-1` (Frankfurt) | 11.1 ms |
+
+A request makes several round trips: the tenant `set_config`, the runtime-identity check
+and the queries. So Ireland adds roughly 20 ms per round trip on every request. The
+project is empty, so moving it now costs nothing; later it would mean a migration.
+
+**Not done, and why:**
+- **No migrations were pushed.** The receipt guard and #722 require a first execution on
+  an **authorised non-production** venue. This project is production. The elders stated
+  that the freeze is not to be routed around by writing a receipt.
