@@ -2,10 +2,11 @@
 title: "The checkpoint-delimiter PR does not exist yet; the tree it would be cut from is mid-migration, uncommitted and unpushed"
 authority: sparring
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 requested_by: "operator, in-session 2026-08-26: 'you are the sparring of profrod-site, your master is working on improvements, you will review its prs'"
 created: '2026-08-26'
-updated: '2026-08-26'
+updated: 2026-10-08
 binds: [checkpoint-delimiter, master]
 cites: [RULING-215, RULING-215-A1]
 genre: finding

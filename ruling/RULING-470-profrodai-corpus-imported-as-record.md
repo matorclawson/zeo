@@ -43,7 +43,7 @@ history: their numbers belong to a different counter, this org's own rulings of 
 and their stream names (`build`, for one) are no longer unique. So **every imported ruling that was in force in
 profrodai** (ACTIVE or AMENDED), at any scope, is marked `status: SUPERSEDED`, `superseded_by: "470"`,
 `updated: 2026-10-08`. That's 91: 18 under `projects/profrodai/ruling/`, 72 under
-`projects/profrod-site/ruling/` (including its one org-scope `RULING-035`) and 1 under `projects/zeo/ruling/`. **Those are the only fields touched**, the mutable ones doctrine lets change on a
+`projects/profrod-site/ruling/` (including its one org-scope `RULING-035`) and 1 under `projects/zeo/ruling/`. The one imported Sparring finding still in force, `projects/profrodai/ruling/SPARRING-FINDING-CHECKPOINT-DELIMITER-PRE-PR-STATE-2026-08-26.md`, is marked the same way: a finding binds too. **Those are the only fields touched**, the mutable ones doctrine lets change on a
 landed ruling. Bodies, numbers, scopes and `binds` stay exactly as profrodai wrote them.
 
 The profrod-site and zeo projects live on in this org, but their law here is whatever this org's seats rule
