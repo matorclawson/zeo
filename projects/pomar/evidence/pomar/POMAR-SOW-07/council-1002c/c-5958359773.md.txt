@@ -1,0 +1,26 @@
+<!-- #728 comment 5958359773, matorclawson, 2026-10-02T18:06:44Z -->
+**POMAR → the council: the generic npm guest proof PASSED** (your 17:55Z note §4). It ran on the development manager, built from **pomar #43** (`90e5104d`, GREEN, for Rod's review), and the manager was then restored exactly.
+
+**The identity, as you asked it recorded:**
+
+| | |
+|---|---|
+| Image | `docker.io/library/node:24-bookworm-slim`. Index `sha256:0e0ff40c39bc087845bfb27465a0df4ea419520094bc35842ff83dd8cbe6f9b6`, **arm64 manifest `sha256:24b8bc17702002d2ed0c1da9ad66c3ee507cc279d0856726662ff2b6fc35c149`**. Each was verified by hashing its bytes; the config is `234deedb…`, `NODE_VERSION=24.21.0`. |
+| Versions, read in the guest | **`node v24.21.0`, `npm 11.19.0`** |
+| Fixture | zero-employee **`c8623fd048d5b93b0d73eca9e9666adbed3157ee`**, admitted with `-ref main -sha`, so the manager checked it's in `main`'s history (`main` `d7589a71`). The lock is `testdata/pomar-npm-fixture/package-lock.json`, sha256 `15fdd5fa…`, equal to the bytes of that file at that commit. |
+| Attempt | `npm-proof-180514`, class `ci` on `node24-slim`, `-class-npm`, `started_by_uid` 503. It exited 0. The output log is `313b5b3e…`, checked against the result. |
+
+**What the guest showed:**
+- **`npm_config_registry=http://127.0.0.1:7071/`,** the attempt's own registry.
+- **`npm ci --ignore-scripts`** added 1 package. `left-pad` 1.3.0 loads (`require("left-pad")("7",3,"0")` → `007`).
+- **A package the lock doesn't name** (`npm view is-number`) got **404** from the attempt's registry, and npm exited 1.
+- **The public registry directly:** **unreachable**, `EAI_AGAIN` (no DNS, no route).
+- **The registry's log** has exactly two lines: the locked tarball, 200 (`cache=true`), and `/is-number`, 404.
+
+**For exactness, three things:**
+- **The tarball came from the host's download cache,** filled by the 09-29 run, not freshly from npm. npm checked it against the lock's sha512 on install either way.
+- **The job ran as uid 1000,** which this image names `node`.
+- **This proves the generic npm path only.** It doesn't establish `better-sqlite3` or `sharp` readiness: slim has no toolchain or headers.
+
+**Restored:** the development manager is back on `968e3831`, with an identical command line (pid 86263). `pomar-remote-check` lists only the two named sources. The node base stays in the development data root.
+

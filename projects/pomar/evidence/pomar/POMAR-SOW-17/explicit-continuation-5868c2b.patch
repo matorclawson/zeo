@@ -1,0 +1,770 @@
+diff --git a/docs/agent-environments.md b/docs/agent-environments.md
+index 1643ec8..21eacc9 100644
+--- a/docs/agent-environments.md
++++ b/docs/agent-environments.md
+@@ -118,12 +118,51 @@ changes the last two booleans to true and the state to `confirmed`. Pending
+ fencing never admits a replacement. A fresh process's absence alone is not a
+ VM stop receipt. Previously completed external effects remain historical.
+ 
+-Results are available only when all recorded tasks have a completion disposition.
++Results are available only when every task has a completion disposition or an
++explicit RT `closed_unresolved` continuation binding. An unresolved predecessor
++never becomes a successful actor result; its successor must finish separately.
+ Export runs Git as the coding user, disables external diff/text conversion,
+ limits the binary diff to 4 MiB and limits untracked regular files to 32 files
+ and 4 MiB total. Symlinks and paths escaping the workspace are refused. This
+ is a bounded development export, not an immutable publication artifact.
+ 
++### Explicit continuation of a closed-unresolved intent
++
++An existing RT intent disposition may authorise one distinct successor after
++the original and the most recent inspection incarnation are fenced. The host
++can revalidate a stopped scope through `reconcile`; it serializes the current
++machine probe and durable evidence commit against launch/replacement.
++
++`GET /agent/workspace` returns the current Git head, bounded porcelain status,
++binary-diff digest and inventory digest without reading authentication stores.
++For the initial bounded recovery, continuation requires the unchanged source
++baseline and clean status/diff. Unexpected retained work holds the transition
++for assessment; it is never reset or discarded.
++
++`POST /v1/environments/{id}/continuations` projects an existing RT intent/lifecycle
++disposition into the retained broker journal. It does not establish a separate
++approval authority. The owner supplies the disposition ID, intent and authority
++references, responsible owner, original operation/input/thread/turn identities,
++original and latest inspection fence operation IDs, the explicit new launch,
++inventory digest, disk-recovery description, scoped external-action inventory,
++and the new successor task. The host supplies its machine-owned fence receipts;
++the generic agent proxy refuses caller-supplied continuation receipts.
++
++The broker verifies both scopes and the new incarnation, rechecks the workspace,
++and durably binds the successor ID/input digest before any inference. It retains
++the original operation unchanged and saves its old thread association in the
++binding. A new thread ID is appended before the successor's `turn/start`.
++Repeated consumption returns the existing binding or conflicts; changed input,
++another disposition for the same original, unrelated uncertain tasks and journal
++write uncertainty cannot create another task. Reconnect inspects the recorded
++successor. There is no automatic replay of either attempt.
++
++The display disposition is “original attempt unresolved; continued by …”, with
++the successor outcome and actual recipient acknowledgements represented separately.
++The repaired workspace remains recovery evidence from a damaged disk. This
++supported development workflow does not establish abrupt-termination or power-loss
++durability.
++
+ Pomar distinguishes its accepted input from agent acknowledgement and completed
+ work. An `accepted` operation is not a recipient acknowledgement in an external
+ message system. Codex `turn/completed` with `status=failed` or `interrupted` is
+diff --git a/internal/agentenv/broker.go b/internal/agentenv/broker.go
+index a3503d1..f4f8a58 100644
+--- a/internal/agentenv/broker.go
++++ b/internal/agentenv/broker.go
+@@ -216,6 +216,18 @@ func decode(w http.ResponseWriter, r *http.Request, v any) bool {
+ 
+ func (b *Broker) Handler() http.Handler {
+ 	mux := http.NewServeMux()
++	mux.HandleFunc("POST /v1/continuations", b.continuationHandler)
++	mux.HandleFunc("GET /v1/workspace", func(w http.ResponseWriter, r *http.Request) {
++		b.mu.Lock()
++		defer b.mu.Unlock()
++		v, err := b.inventory(r.Context())
++		if err != nil {
++			failure(w, err)
++			return
++		}
++		encoded, _ := json.Marshal(v)
++		respond(w, 200, map[string]any{"inventory": v, "inventory_sha256": digest(encoded)})
++	})
+ 	mux.HandleFunc("GET /v1/session", func(w http.ResponseWriter, r *http.Request) {
+ 		ctx, cancel := context.WithTimeout(r.Context(), 5*time.Second)
+ 		defer cancel()
+@@ -456,6 +468,15 @@ func (b *Broker) Handler() http.Handler {
+ 		s := b.Store.Snapshot()
+ 		for _, op := range s.Operations {
+ 			if op.Completion == "" {
++				closed := false
++				for _, binding := range s.Continuations {
++					if binding.Original.ID == op.ID && binding.Decision == "closed_unresolved" {
++						closed = true
++					}
++				}
++				if closed {
++					continue
++				}
+ 				failure(w, ErrBusy)
+ 				return
+ 			}
+@@ -526,7 +547,7 @@ func (b *Broker) Handler() http.Handler {
+ func (b *Broker) gitOutput(ctx context.Context, args ...string) ([]byte, error) {
+ 	ctx, cancel := context.WithTimeout(ctx, 10*time.Second)
+ 	defer cancel()
+-	cmd := exec.CommandContext(ctx, "git", append([]string{"-C", b.Workspace}, args...)...)
++	cmd := exec.CommandContext(ctx, "git", append([]string{"-c", "core.fsmonitor=false", "-c", "core.hooksPath=/dev/null", "-C", b.Workspace}, args...)...)
+ 	cmd.Env = []string{"PATH=/usr/local/go/bin:/usr/bin:/bin", "HOME=/pomar/job", "GIT_CONFIG_NOSYSTEM=1"}
+ 	if os.Geteuid() == 0 {
+ 		cmd.SysProcAttr = &syscall.SysProcAttr{Credential: &syscall.Credential{Uid: 1000, Gid: 1000}}
+diff --git a/internal/agentenv/continuation.go b/internal/agentenv/continuation.go
+new file mode 100644
+index 0000000..ec69bf4
+--- /dev/null
++++ b/internal/agentenv/continuation.go
+@@ -0,0 +1,276 @@
++package agentenv
++
++import (
++	"bytes"
++	"context"
++	"encoding/json"
++	"errors"
++	"fmt"
++	"io"
++	"net"
++	"net/http"
++	"strings"
++	"time"
++)
++
++func postUnix(ctx context.Context, socket, path string, v any) ([]byte, int, error) {
++	encoded, err := json.Marshal(v)
++	if err != nil {
++		return nil, 0, err
++	}
++	transport := &http.Transport{DialContext: func(ctx context.Context, _, _ string) (net.Conn, error) {
++		return (&net.Dialer{Timeout: 5 * time.Second}).DialContext(ctx, "unix", socket)
++	}}
++	defer transport.CloseIdleConnections()
++	client := &http.Client{Transport: transport, Timeout: 45 * time.Second}
++	req, err := http.NewRequestWithContext(ctx, "POST", "http://guest"+path, bytes.NewReader(encoded))
++	if err != nil {
++		return nil, 0, err
++	}
++	req.Header.Set("Content-Type", "application/json")
++	r, err := client.Do(req)
++	if err != nil {
++		return nil, 0, err
++	}
++	defer r.Body.Close()
++	b, err := io.ReadAll(io.LimitReader(r.Body, (256<<10)+1))
++	if len(b) > 256<<10 {
++		return nil, r.StatusCode, errors.New("continuation response exceeds bound")
++	}
++	return b, r.StatusCode, err
++}
++
++// This is a projection of an existing RT intent disposition, not an approval
++// authority. The owner authenticates through the private development socket.
++type ContinuationRequest struct {
++	DispositionID             string `json:"disposition_id"`
++	IntentRef                 string `json:"intent_ref"`
++	AuthorityRef              string `json:"authority_ref"`
++	ResponsibleOwner          string `json:"responsible_owner"`
++	EnvironmentID             string `json:"environment_id"`
++	WorkspaceID               string `json:"workspace_id"`
++	SessionID                 string `json:"session_id"`
++	OriginalOperation         string `json:"original_operation"`
++	OriginalIncarnation       string `json:"original_incarnation"`
++	OriginalInputSHA256       string `json:"original_input_sha256"`
++	OriginalThreadID          string `json:"original_thread_id"`
++	OriginalTurnID            string `json:"original_turn_id"`
++	OriginalFenceOperation    string `json:"original_fence_operation"`
++	PredecessorIncarnation    string `json:"predecessor_incarnation"`
++	PredecessorFenceOperation string `json:"predecessor_fence_operation"`
++	LaunchOperation           string `json:"launch_operation"`
++	WorkspaceInventorySHA256  string `json:"workspace_inventory_sha256"`
++	RecoveryDescription       string `json:"recovery_description"`
++	ExternalActionInventory   string `json:"external_action_inventory"`
++	Successor                 Task   `json:"successor"`
++}
++
++type ContinuationBinding struct {
++	Request              ContinuationRequest `json:"request"`
++	RequestSHA256        string              `json:"request_sha256"`
++	Decision             string              `json:"decision"`
++	Original             Operation           `json:"original"`
++	OriginalFence        Reconciliation      `json:"original_fence"`
++	PredecessorFence     Reconciliation      `json:"predecessor_fence"`
++	Inventory            WorkspaceInventory  `json:"inventory"`
++	Successor            Task                `json:"successor"`
++	SuccessorInputSHA256 string              `json:"successor_input_sha256"`
++	SuccessorThreadID    string              `json:"successor_thread_id,omitempty"`
++	BoundAt              string              `json:"bound_at"`
++}
++
++type WorkspaceInventory struct {
++	Head       string `json:"head"`
++	Status     string `json:"status"`
++	DiffSHA256 string `json:"diff_sha256"`
++}
++
++func (b *Broker) inventory(ctx context.Context) (WorkspaceInventory, error) {
++	var v WorkspaceInventory
++	head, err := b.gitOutput(ctx, "rev-parse", "HEAD")
++	if err != nil {
++		return v, err
++	}
++	status, err := b.gitOutput(ctx, "status", "--porcelain=v1", "--untracked-files=all")
++	if err != nil {
++		return v, err
++	}
++	diff, err := b.gitOutput(ctx, "diff", "--no-ext-diff", "--no-textconv", "--binary", "HEAD")
++	if err != nil {
++		return v, err
++	}
++	v = WorkspaceInventory{Head: strings.TrimSpace(string(head)), Status: string(status), DiffSHA256: digest(diff)}
++	return v, nil
++}
++
++func (m *Store) closedUnresolved(id string) bool {
++	for _, binding := range m.s.Continuations {
++		if binding.Original.ID == id && binding.Decision == "closed_unresolved" {
++			return true
++		}
++	}
++	return false
++}
++
++func (m *Store) continuedBy(original, successor string) bool {
++	for _, binding := range m.s.Continuations {
++		if binding.Original.ID == original && binding.Decision == "closed_unresolved" {
++			return binding.Successor.OperationID == successor || m.s.Operations[binding.Successor.OperationID].Completion != ""
++		}
++	}
++	return false
++}
++
++func (m *Store) bindContinuation(binding ContinuationBinding) (ContinuationBinding, error) {
++	m.mu.Lock()
++	defer m.mu.Unlock()
++	r := binding.Request
++	if old, ok := m.s.Continuations[r.DispositionID]; ok {
++		if old.RequestSHA256 != binding.RequestSHA256 {
++			return old, ErrConflict
++		}
++		return old, nil
++	}
++	if err := m.check(r.Successor.Incarnation); err != nil {
++		return binding, err
++	}
++	if !validID.MatchString(r.DispositionID) || !validID.MatchString(r.Successor.OperationID) || r.IntentRef == "" || r.AuthorityRef == "" || r.ResponsibleOwner == "" || len(r.Successor.Text) == 0 || len(r.Successor.Text) > 64<<10 || r.RecoveryDescription == "" || r.ExternalActionInventory == "" {
++		return binding, errors.New("continuation lacks intent/disposition binding")
++	}
++	if r.EnvironmentID != m.s.EnvironmentID || r.WorkspaceID != m.s.WorkspaceID || r.SessionID != m.s.SessionID || r.Successor.OperationID == r.OriginalOperation || r.Successor.Incarnation == r.OriginalIncarnation || r.Successor.Incarnation == r.PredecessorIncarnation {
++		return binding, ErrConflict
++	}
++	original, ok := m.s.Operations[r.OriginalOperation]
++	if !ok || original.Incarnation != r.OriginalIncarnation || original.InputHash != r.OriginalInputSHA256 || original.TurnID != r.OriginalTurnID || original.Completion != "" || original.State != "acceptance_unknown" || r.OriginalThreadID != m.s.ThreadID || (original.ThreadID != "" && original.ThreadID != r.OriginalThreadID) {
++		return binding, errors.New("original unresolved identity differs")
++	}
++	for _, old := range m.s.Continuations {
++		if old.Original.ID == original.ID || old.Successor.OperationID == r.Successor.OperationID {
++			return binding, ErrConflict
++		}
++	}
++	for _, op := range m.s.Operations {
++		if op.ID == r.Successor.OperationID || (op.ID != original.ID && op.Completion == "" && !m.closedUnresolved(op.ID)) {
++			return binding, ErrBusy
++		}
++	}
++	if _, ok := m.s.Controls[r.Successor.OperationID]; ok {
++		return binding, ErrConflict
++	}
++	for _, f := range []struct {
++		Receipt                Reconciliation
++		Incarnation, Operation string
++	}{{binding.OriginalFence, r.OriginalIncarnation, r.OriginalFenceOperation}, {binding.PredecessorFence, r.PredecessorIncarnation, r.PredecessorFenceOperation}} {
++		if f.Receipt.Request.Incarnation != f.Incarnation || f.Receipt.Request.OperationID != f.Operation || f.Receipt.Request.SessionID != m.s.SessionID || !f.Receipt.ReplacementEligible || f.Receipt.CurrentScope != "fenced_now" || len(f.Receipt.EvidenceSHA256) != 64 {
++			return binding, errors.New("continuation lacks confirmed scope evidence")
++		}
++	}
++	if binding.Inventory.Head != m.s.SourceSHA || binding.Inventory.Status != "" || binding.Inventory.DiffSHA256 != digest(nil) {
++		return binding, errors.New("this bounded continuation requires inspected unchanged baseline; retain unexpected work")
++	}
++	binding.Original = original
++	binding.Decision = "closed_unresolved"
++	binding.BoundAt = time.Now().UTC().Format(time.RFC3339Nano)
++	binding.Successor = r.Successor
++	task, _ := json.Marshal(r.Successor)
++	binding.SuccessorInputSHA256 = digest(task)
++	if m.s.Continuations == nil {
++		m.s.Continuations = map[string]ContinuationBinding{}
++	}
++	m.s.Continuations[r.DispositionID] = binding
++	// Append preserves the original thread in the request/original binding.
++	// Clearing only the selected active thread permits one explicitly new thread.
++	m.s.ThreadID = ""
++	m.s.ModelObservation = ModelObservation{Status: "unknown"}
++	return binding, m.save()
++}
++
++func (b *Broker) continuationHandler(w http.ResponseWriter, r *http.Request) {
++	var binding ContinuationBinding
++	if !decode(w, r, &binding) {
++		return
++	}
++	encoded, _ := json.Marshal(binding.Request)
++	if digest(encoded) != binding.RequestSHA256 {
++		failure(w, ErrConflict)
++		return
++	}
++	b.mu.Lock()
++	defer b.mu.Unlock()
++	if old, ok := b.Store.Snapshot().Continuations[binding.Request.DispositionID]; ok {
++		if old.RequestSHA256 != binding.RequestSHA256 {
++			failure(w, ErrConflict)
++			return
++		}
++		respond(w, 200, old)
++		return
++	}
++	inventory, err := b.inventory(r.Context())
++	if err != nil {
++		failure(w, err)
++		return
++	}
++	encoded, _ = json.Marshal(inventory)
++	if digest(encoded) != binding.Request.WorkspaceInventorySHA256 {
++		failure(w, errors.New("workspace inventory changed"))
++		return
++	}
++	binding.Inventory = inventory
++	bound, err := b.Store.bindContinuation(binding)
++	if err != nil {
++		failure(w, err)
++		return
++	}
++	b.resumeFailure = nil
++	respond(w, 200, bound)
++}
++
++func (h *Host) continuationHandler(w http.ResponseWriter, r *http.Request) {
++	var req ContinuationRequest
++	if !decode(w, r, &req) {
++		return
++	}
++	h.mu.Lock()
++	e := h.envs[r.PathValue("id")]
++	h.mu.Unlock()
++	if e == nil {
++		respond(w, 404, map[string]string{"error": "unknown environment"})
++		return
++	}
++	e.operationMu.Lock()
++	defer e.operationMu.Unlock()
++	h.mu.Lock()
++	if h.fatal != nil {
++		h.mu.Unlock()
++		failure(w, errors.New("owner journal durability uncertain"))
++		return
++	}
++	if e.Phase != "running" || req.Successor.Incarnation != e.Spec.Incarnation || req.EnvironmentID != e.Spec.Environment || req.SessionID != e.Spec.Session {
++		h.mu.Unlock()
++		failure(w, ErrStale)
++		return
++	}
++	original, originalOK := e.Actions[req.OriginalFenceOperation]
++	predecessor, predecessorOK := e.Actions[req.PredecessorFenceOperation]
++	launch, launchOK := e.Actions[req.LaunchOperation]
++	if !originalOK || !predecessorOK || !launchOK || original.Reconciliation == nil || predecessor.Reconciliation == nil || original.State != "completed" || predecessor.State != "completed" || launch.State != "completed" || launch.Expected != req.PredecessorIncarnation || launch.ResultingIncarnation != e.Spec.Incarnation || (launch.Kind != "start" && launch.Kind != "replace") {
++		h.mu.Unlock()
++		failure(w, errors.New("continuation execution transition does not bind"))
++		return
++	}
++	binding := ContinuationBinding{Request: req, OriginalFence: *original.Reconciliation, PredecessorFence: *predecessor.Reconciliation}
++	encoded, _ := json.Marshal(req)
++	binding.RequestSHA256 = digest(encoded)
++	socket := e.Spec.ControlSocket
++	h.mu.Unlock()
++	// Only the host can supply the machine-owned fencing records; this bounded
++	// route persists the guest binding and never submits inference itself.
++	result, status, err := postUnix(r.Context(), socket, "/v1/continuations", binding)
++	if err != nil {
++		failure(w, fmt.Errorf("binding response unavailable; inspect the same disposition: %w", err))
++		return
++	}
++	w.Header().Set("Content-Type", "application/json")
++	w.WriteHeader(status)
++	w.Write(result)
++}
+diff --git a/internal/agentenv/continuation_test.go b/internal/agentenv/continuation_test.go
+new file mode 100644
+index 0000000..086d993
+--- /dev/null
++++ b/internal/agentenv/continuation_test.go
+@@ -0,0 +1,241 @@
++package agentenv
++
++import (
++	"encoding/json"
++	"net/http/httptest"
++	"os"
++	"os/exec"
++	"path/filepath"
++	"strings"
++	"sync"
++	"testing"
++)
++
++func TestContinuationHTTPPersistsBeforeDispatchAndRetriesOnlyInspect(t *testing.T) {
++	s, binding, original := continuationFixture(t)
++	defer s.Close()
++	workspace := t.TempDir()
++	for _, args := range [][]string{{"init", "-q"}, {"-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", "commit", "--allow-empty", "-qm", "fixture"}} {
++		if output, err := exec.Command("git", append([]string{"-C", workspace}, args...)...).CombinedOutput(); err != nil {
++			t.Fatal(string(output), err)
++		}
++	}
++	broker := NewBroker(s, workspace)
++	actor := actorFixture()
++	broker.Actor = actor
++	broker.resumeFailure = &RPCError{Code: -32600}
++	inventory, err := broker.inventory(t.Context())
++	if err != nil {
++		t.Fatal(err)
++	}
++	s.s.SourceSHA = inventory.Head
++	encoded, _ := json.Marshal(inventory)
++	binding.Request.WorkspaceInventorySHA256 = digest(encoded)
++	encoded, _ = json.Marshal(binding.Request)
++	binding.RequestSHA256 = digest(encoded)
++	body, _ := json.Marshal(binding)
++	call := func() *httptest.ResponseRecorder {
++		w := httptest.NewRecorder()
++		broker.Handler().ServeHTTP(w, httptest.NewRequest("POST", "/v1/continuations", strings.NewReader(string(body))))
++		return w
++	}
++	if w := call(); w.Code != 200 {
++		t.Fatal(w.Code, w.Body.String())
++	}
++	if actor.count("thread/start") != 0 || actor.count("turn/start") != 0 {
++		t.Fatal("binding dispatched actor")
++	}
++	data, err := os.ReadFile(filepath.Join(s.dir, "session.json"))
++	if err != nil {
++		t.Fatal(err)
++	}
++	var stored State
++	if json.Unmarshal(data, &stored) != nil || stored.Continuations[binding.Request.DispositionID].SuccessorInputSHA256 == "" {
++		t.Fatal("successor not durable")
++	}
++	if _, err = broker.Submit(binding.Request.Successor); err != nil {
++		t.Fatal(err)
++	}
++	os.WriteFile(filepath.Join(workspace, "retained-result.txt"), []byte("new work"), 0600)
++	if w := call(); w.Code != 200 {
++		t.Fatal("duplicate consumption reinvestigated changed workspace", w.Body.String())
++	}
++	if actor.count("turn/start") != 1 || s.Snapshot().Operations["original"] != original {
++		t.Fatal("replay or original rewrite")
++	}
++	{
++		w := httptest.NewRecorder()
++		broker.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/v1/result", nil))
++		if w.Code != 409 {
++			t.Fatal("unfinished successor export admitted", w.Code)
++		}
++	}
++	if err = s.Observe("actor-two", "turn/completed", nil, json.RawMessage(`{"threadId":"thread-one","turn":{"id":"turn-one","status":"completed"}}`)); err != nil {
++		t.Fatal(err)
++	}
++	w := httptest.NewRecorder()
++	broker.Handler().ServeHTTP(w, httptest.NewRequest("GET", "/v1/result", nil))
++	if w.Code != 200 || !strings.Contains(w.Body.String(), "new work") {
++		t.Fatal("finished successor result blocked by closed original", w.Body.String())
++	}
++}
++
++func TestContinuationHostRejectsForgedAgentRouteAndMissingTransition(t *testing.T) {
++	h := &Host{envs: map[string]*Environment{"environment": {Spec: VMSpec{Environment: "environment", Session: "session", Incarnation: "actor-two"}, Phase: "running", Actions: map[string]Action{}}}}
++	store, binding, _ := continuationFixture(t)
++	defer store.Close()
++	body, _ := json.Marshal(binding.Request)
++	for _, tc := range []struct {
++		Path string
++		Code int
++	}{{"/v1/environments/environment/agent/continuations", 403}, {"/v1/environments/environment/continuations", 409}} {
++		w := httptest.NewRecorder()
++		h.Handler().ServeHTTP(w, httptest.NewRequest("POST", tc.Path, strings.NewReader(string(body))))
++		if w.Code != tc.Code {
++			t.Fatal(tc.Path, w.Code, w.Body.String())
++		}
++	}
++}
++
++func continuationFixture(t *testing.T) (*Store, ContinuationBinding, Operation) {
++	t.Helper()
++	s := newStore(t)
++	if err := s.BindSource(strings.Repeat("a", 40)); err != nil {
++		t.Fatal(err)
++	}
++	task := Task{OperationID: "original", Incarnation: "actor-one", Text: "old intent"}
++	s.Begin(task)
++	s.Thread("actor-one", "original-thread")
++	s.Accepted("actor-one", "original", "original-turn")
++	s.Unknown("actor-one", "original")
++	original := s.Snapshot().Operations["original"]
++	s.Close()
++	next, err := Open(s.dir, "environment", "session", "actor-two")
++	if err != nil {
++		t.Fatal(err)
++	}
++	original = next.Snapshot().Operations["original"]
++	r := ContinuationRequest{DispositionID: "rt-disposition", IntentRef: "rt-intent", AuthorityRef: "council-disposition", ResponsibleOwner: "rt-owner", EnvironmentID: "environment", WorkspaceID: "workspace-environment", SessionID: "session", OriginalOperation: "original", OriginalIncarnation: "actor-one", OriginalInputSHA256: original.InputHash, OriginalThreadID: "original-thread", OriginalTurnID: "original-turn", OriginalFenceOperation: "original-fence", PredecessorIncarnation: "inspection-actor", PredecessorFenceOperation: "inspection-fence", LaunchOperation: "new-launch", RecoveryDescription: "repaired candidate of preserved damaged disk", ExternalActionInventory: "no scoped external action evidenced", Successor: Task{OperationID: "successor", Incarnation: "actor-two", Text: "complete remaining bounded work"}}
++	fence := func(inc, op string) Reconciliation {
++		return Reconciliation{Request: ReconcileRequest{SessionID: "session", Incarnation: inc, OperationID: op}, ReplacementEligible: true, CurrentScope: "fenced_now", EvidenceSHA256: strings.Repeat("b", 64)}
++	}
++	encoded, _ := json.Marshal(r)
++	b := ContinuationBinding{Request: r, RequestSHA256: digest(encoded), OriginalFence: fence("actor-one", "original-fence"), PredecessorFence: fence("inspection-actor", "inspection-fence"), Inventory: WorkspaceInventory{Head: strings.Repeat("a", 40), DiffSHA256: digest(nil)}}
++	return next, b, original
++}
++
++func TestContinuationPreservesUnknownAndDispatchesOnlyBoundSuccessorOnce(t *testing.T) {
++	s, binding, original := continuationFixture(t)
++	defer s.Close()
++	bound, err := s.bindContinuation(binding)
++	if err != nil {
++		t.Fatal(err)
++	}
++	if s.Snapshot().Operations["original"] != original || s.Snapshot().ThreadID != "" || bound.Decision != "closed_unresolved" {
++		t.Fatal("original rewritten or thread retained", s.Snapshot())
++	}
++	actor := actorFixture()
++	broker := NewBroker(s, t.TempDir())
++	broker.Actor = actor
++	var wg sync.WaitGroup
++	for range 8 {
++		wg.Add(1)
++		go func() {
++			defer wg.Done()
++			if _, err := broker.Submit(binding.Request.Successor); err != nil {
++				t.Error(err)
++			}
++		}()
++	}
++	wg.Wait()
++	if actor.count("thread/start") != 1 || actor.count("turn/start") != 1 {
++		t.Fatal("successor replay", actor.calls)
++	}
++	if s.Snapshot().Continuations["rt-disposition"].SuccessorThreadID != "thread-one" {
++		t.Fatal("successor thread not durably linked")
++	}
++	if s.Snapshot().Operations["original"] != original {
++		t.Fatal("old result changed")
++	}
++	if _, err = s.bindContinuation(binding); err != nil {
++		t.Fatal("duplicate disposition did not inspect existing", err)
++	}
++	changed := binding
++	changed.Request.Successor.Text = "changed input"
++	raw, _ := json.Marshal(changed.Request)
++	changed.RequestSHA256 = digest(raw)
++	if _, err = s.bindContinuation(changed); err != ErrConflict {
++		t.Fatal("changed disposition accepted", err)
++	}
++	if _, _, err = s.Begin(Task{OperationID: "unrelated", Incarnation: "actor-two", Text: "another task"}); err != ErrBusy {
++		t.Fatal("unrelated task bypassed unresolved successor", err)
++	}
++	s.Close()
++	next, err := Open(s.dir, "environment", "session", "actor-three")
++	if err != nil {
++		t.Fatal(err)
++	}
++	defer next.Close()
++	if next.Snapshot().Continuations["rt-disposition"].Successor.OperationID != "successor" || next.Snapshot().Operations["original"] != original {
++		t.Fatal("reopen discarded binding/unknown")
++	}
++	if _, _, err = next.Begin(Task{OperationID: "other", Incarnation: "actor-three", Text: "retry"}); err != ErrBusy {
++		t.Fatal("replacement replay admitted", err)
++	}
++}
++
++func TestContinuationRejectsWrongScopeInventoryAndDuplicateConsumption(t *testing.T) {
++	for _, mode := range []string{"wrong session", "wrong old hash", "wrong turn", "wrong thread", "missing original fence", "wrong inspection fence", "dirty workspace", "wrong head", "new disposition same intent", "reserved successor changed input", "journal write failure"} {
++		t.Run(mode, func(t *testing.T) {
++			s, b, original := continuationFixture(t)
++			defer s.Close()
++			switch mode {
++			case "wrong session":
++				b.Request.SessionID = "other"
++			case "wrong old hash":
++				b.Request.OriginalInputSHA256 = strings.Repeat("c", 64)
++			case "wrong turn":
++				b.Request.OriginalTurnID = "other"
++			case "wrong thread":
++				b.Request.OriginalThreadID = "other"
++			case "missing original fence":
++				b.OriginalFence.ReplacementEligible = false
++			case "wrong inspection fence":
++				b.PredecessorFence.Request.Incarnation = "old-inspection"
++			case "dirty workspace":
++				b.Inventory.Status = " M file.go\n"
++			case "wrong head":
++				b.Inventory.Head = strings.Repeat("c", 40)
++			case "new disposition same intent":
++				if _, err := s.bindContinuation(b); err != nil {
++					t.Fatal(err)
++				}
++				b.Request.DispositionID = "other-disposition"
++			case "reserved successor changed input":
++				if _, err := s.bindContinuation(b); err != nil {
++					t.Fatal(err)
++				}
++				task := b.Request.Successor
++				task.Text = "changed"
++				if _, _, err := s.Begin(task); err != ErrConflict {
++					t.Fatal(err)
++				}
++				return
++			case "journal write failure":
++				os.Remove(filepath.Join(s.dir, "session.json"))
++				os.Mkdir(filepath.Join(s.dir, "session.json"), 0700)
++			}
++			if _, err := s.bindContinuation(b); err == nil {
++				t.Fatal("invalid continuation accepted")
++			}
++			if s.Snapshot().Operations["original"] != original {
++				t.Fatal("old operation changed")
++			}
++			if mode == "journal write failure" {
++				if _, _, err := s.Begin(b.Request.Successor); err == nil {
++					t.Fatal("uncertain journal permitted task")
++				}
++			}
++		})
++	}
++}
+diff --git a/internal/agentenv/host.go b/internal/agentenv/host.go
+index 8547d3d..e9bd0b8 100644
+--- a/internal/agentenv/host.go
++++ b/internal/agentenv/host.go
+@@ -469,6 +469,7 @@ func (h *Host) stop(e *Environment) error {
+ func (h *Host) Handler() http.Handler {
+ 	mux := http.NewServeMux()
+ 	mux.HandleFunc("POST /v1/environments/{id}/reconcile", h.reconcileHandler)
++	mux.HandleFunc("POST /v1/environments/{id}/continuations", h.continuationHandler)
+ 	mux.HandleFunc("POST /v1/environments", func(w http.ResponseWriter, r *http.Request) {
+ 		var req struct {
+ 			ID          string `json:"id"`
+@@ -623,6 +624,10 @@ func (h *Host) Handler() http.Handler {
+ 		respond(w, 200, e)
+ 	})
+ 	mux.HandleFunc("/v1/environments/{id}/agent/{path...}", func(w http.ResponseWriter, r *http.Request) {
++		if r.PathValue("path") == "continuations" {
++			respond(w, http.StatusForbidden, map[string]string{"error": "continuation requires the machine-owned host binding route"})
++			return
++		}
+ 		h.mu.Lock()
+ 		e := h.envs[r.PathValue("id")]
+ 		if e == nil || e.Phase != "running" {
+diff --git a/internal/agentenv/reconcile.go b/internal/agentenv/reconcile.go
+index 1c14810..5eb0024 100644
+--- a/internal/agentenv/reconcile.go
++++ b/internal/agentenv/reconcile.go
+@@ -171,8 +171,8 @@ func (h *Host) reconcileHandler(w http.ResponseWriter, r *http.Request) {
+ 		failure(w, errors.New("owner journal durability uncertain"))
+ 		return
+ 	}
+-	if e.Phase != "execution_unknown" && e.Phase != "revoking" && e.Phase != "reconciling" {
+-		failure(w, errors.New("reconciliation requires a held uncertain execution scope"))
++	if e.Phase != "execution_unknown" && e.Phase != "revoking" && e.Phase != "reconciling" && e.Phase != "stopped" && e.Phase != "fenced" {
++		failure(w, errors.New("reconciliation requires a held or stopped execution scope"))
+ 		return
+ 	}
+ 	launch, launchOK := e.Actions[req.LaunchOperation]
+diff --git a/internal/agentenv/state.go b/internal/agentenv/state.go
+index 39acc7d..6286883 100644
+--- a/internal/agentenv/state.go
++++ b/internal/agentenv/state.go
+@@ -35,6 +35,7 @@ type Operation struct {
+ 	InputHash             string                 `json:"input_sha256"`
+ 	State                 string                 `json:"state"`
+ 	TurnID                string                 `json:"turn_id,omitempty"`
++	ThreadID              string                 `json:"thread_id,omitempty"`
+ 	ActorAcknowledged     bool                   `json:"actor_acknowledged"`
+ 	Completion            string                 `json:"completion,omitempty"`
+ 	CompletionObservation *CompletionObservation `json:"completion_observation,omitempty"`
+@@ -83,7 +84,7 @@ func (m *Store) ObserveRecoveredTurns(incarnation, operation string, raw json.Ra
+ 		turns[turn.ID] = turn.Status
+ 	}
+ 	for id, op := range m.s.Operations {
+-		if op.Incarnation == incarnation || op.Completion != "" || op.TurnID == "" {
++		if op.Incarnation == incarnation || op.Completion != "" || op.TurnID == "" || m.closedUnresolved(id) || (op.ThreadID != "" && op.ThreadID != response.Thread.ID) {
+ 			continue
+ 		}
+ 		status, found := turns[op.TurnID]
+@@ -119,21 +120,22 @@ type Control struct {
+ }
+ 
+ type State struct {
+-	EnvironmentID     string               `json:"environment_id"`
+-	SessionID         string               `json:"session_id"`
+-	Incarnation       string               `json:"incarnation"`
+-	ThreadID          string               `json:"thread_id,omitempty"`
+-	Operations        map[string]Operation `json:"operations"`
+-	Events            []Event              `json:"events"`
+-	Controls          map[string]Control   `json:"controls"`
+-	ContractVersion   string               `json:"contract_version"`
+-	WorkspaceID       string               `json:"workspace_id"`
+-	SourceSHA         string               `json:"source_sha,omitempty"`
+-	ScopeID           string               `json:"scope_id"`
+-	RequestedModel    string               `json:"requested_model"`
+-	RequestedProvider string               `json:"requested_provider"`
+-	ModelObservation  ModelObservation     `json:"model_observation"`
+-	ModelObservations []ModelObservation   `json:"model_observations,omitempty"`
++	EnvironmentID     string                         `json:"environment_id"`
++	SessionID         string                         `json:"session_id"`
++	Incarnation       string                         `json:"incarnation"`
++	ThreadID          string                         `json:"thread_id,omitempty"`
++	Operations        map[string]Operation           `json:"operations"`
++	Events            []Event                        `json:"events"`
++	Controls          map[string]Control             `json:"controls"`
++	Continuations     map[string]ContinuationBinding `json:"continuations,omitempty"`
++	ContractVersion   string                         `json:"contract_version"`
++	WorkspaceID       string                         `json:"workspace_id"`
++	SourceSHA         string                         `json:"source_sha,omitempty"`
++	ScopeID           string                         `json:"scope_id"`
++	RequestedModel    string                         `json:"requested_model"`
++	RequestedProvider string                         `json:"requested_provider"`
++	ModelObservation  ModelObservation               `json:"model_observation"`
++	ModelObservations []ModelObservation             `json:"model_observations,omitempty"`
+ }
+ 
+ // ModelObservation is adapter-reported selection, not backend routing attestation.
+@@ -333,11 +335,16 @@ func (m *Store) Begin(task Task) (op Operation, dispatch bool, err error) {
+ 		return existing, false, nil
+ 	}
+ 	for _, existing := range m.s.Operations {
+-		if existing.Completion == "" {
++		if existing.Completion == "" && !m.continuedBy(existing.ID, task.OperationID) {
+ 			err = ErrBusy
+ 			return
+ 		}
+ 	}
++	for _, binding := range m.s.Continuations {
++		if binding.Successor.OperationID == task.OperationID && binding.SuccessorInputSHA256 != hash {
++			return Operation{}, false, ErrConflict
++		}
++	}
+ 	op = Operation{ID: task.OperationID, Incarnation: task.Incarnation, InputHash: hash, State: "dispatching"}
+ 	m.s.Operations[op.ID] = op
+ 	err = m.save()
+@@ -395,7 +402,20 @@ func (m *Store) ObserveModel(incarnation, operation, method string, raw json.Raw
+ 	if method == "thread/resume" && out.Thread.ID != m.s.ThreadID {
+ 		return errors.New("resumed thread identity mismatch")
+ 	}
++	if op, ok := m.s.Operations[operation]; ok {
++		if method == "thread/start" && op.ThreadID != "" && op.ThreadID != out.Thread.ID {
++			return ErrConflict
++		}
++		op.ThreadID = out.Thread.ID
++		m.s.Operations[operation] = op
++	}
+ 	m.s.ThreadID = out.Thread.ID
++	for id, binding := range m.s.Continuations {
++		if binding.Successor.OperationID == operation {
++			binding.SuccessorThreadID = out.Thread.ID
++			m.s.Continuations[id] = binding
++		}
++	}
+ 	m.s.ModelObservation = ModelObservation{Status: "unknown"}
+ 	if out.Model != "" && out.Provider != "" {
+ 		m.s.ModelObservation = ModelObservation{Status: "observed", Model: out.Model, Provider: out.Provider, ThreadID: out.Thread.ID, IncarnationID: incarnation, OperationID: operation, ObservedAt: time.Now().UTC().Format(time.RFC3339Nano), SourceMethod: method}

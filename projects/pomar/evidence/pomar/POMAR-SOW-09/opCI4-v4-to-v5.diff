@@ -1,0 +1,54 @@
+--- opCI4-v4.sh
++++ opCI4-v5.sh
+@@ -1,5 +1,8 @@
+ #!/bin/bash
+-# opCI4 v4: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
++# opCI4 v5: CI-4, POMAR's grant: zeo-ci (ZEO-RT's CI controller account, made
++# v5 (#764 5969669866): revalidate the complete cleared CI-1 v5 baseline,
++# including sudo/access policy, through the pinned read-only adapter. Supply
++# ci1-v5-readonly.sh and unchanged zci1-account-v5.sh beside this script.
+ # by CI-1) joins pomarctl, the group of Pomar's control socket. Elders' notes
+ # r16 §3 and r26 §2.2; ruling of 2026-09-27 17:21Z §2 item 2 and §3 (the drain
+ # first); POMAR-SOW-04 §49.
+@@ -9,9 +12,8 @@
+ #   sudo bash opCI4.sh undo    zeo-ci leaves pomarctl, then the readbacks
+ #
+ # grant refuses, changing nothing, unless:
+-#   - zeo-ci is exactly as CI-1 makes it: uid and gid 460, shell /usr/bin/false,
+-#     home /private/var/zeo-ci (zeo-ci 0700), hidden, and in no group that
+-#     gives rights (admin, staff, wheel, _developer, com.apple.access_ssh);
++#   - zeo-ci passes the exact pinned CI-1 v5 account, home, group, sudo and
++#     access checks; sensitive-group lookups additionally remain fail-closed;
+ #   - the permanent daemon runs the upgraded build (the install record's pin
+ #     is UPGRADED, check_ok names it) and its capacity reports a drain state:
+ #     the drain is a precondition of a second submitter;
+@@ -41,6 +43,9 @@
+ RECORD=$P0/install-record
+ TS=$(date -u +%Y%m%dT%H%M%SZ)
+ MODE=${1:-}
++HERE=$(cd "$(dirname "$0")" && pwd)
++CI1_CHECK=$HERE/ci1-v5-readonly.sh
++CI1_SOURCE=$HERE/zci1-account-v5.sh
+ LOG=/Users/Shared/zeo-prep/pomar-opCI4-${MODE:-none}-$TS.log
+ mkdir -p /Users/Shared/zeo-prep
+ exec > >(tee -a "$LOG") 2>&1
+@@ -81,14 +86,12 @@
+ # ci1_ok: zeo-ci is exactly as CI-1 makes it.
+ ci1_ok() {
+     local b=""
+-    [ "$(attr /Users/$U UniqueID)" = $ID ] || b="$b uid"
+-    [ "$(attr /Users/$U PrimaryGroupID)" = $ID ] || b="$b gid"
+-    [ "$(attr /Users/$U UserShell)" = /usr/bin/false ] || b="$b shell"
+-    [ "$(attr /Users/$U NFSHomeDirectory)" = $H ] || b="$b home-path"
+-    [ "$(attr /Users/$U IsHidden)" = 1 ] || b="$b not-hidden"
+-    [ "$(stat -f '%Su:%Sg %Lp' $H 2>/dev/null)" = "$U:$U 700" ] || b="$b home"
++    [ -f "$CI1_CHECK" ] && [ ! -L "$CI1_CHECK" ] || { bad "the read-only CI-1 v5 adapter is missing or not a regular file"; return 1; }
++    /bin/bash "$CI1_CHECK" "$CI1_SOURCE" || { bad "$U failed the pinned CI-1 v5 read-only baseline: no membership changed"; return 1; }
++    # These are additional qualified membership probes, not another definition
++    # of CI-1's baseline. A missing/unreadable SSH access group still refuses.
+     for g in admin staff wheel _developer com.apple.access_ssh; do member $U $g; case $? in 0) b="$b in-$g" ;; 2) b="$b unreadable-$g" ;; esac; done
+-    [ -z "$b" ] && say OK "$U is as CI-1 makes it (uid/gid $ID, /usr/bin/false, $H 0700, hidden, in no group that gives rights)" || { bad "$U is not as CI-1 makes it:$b"; return 1; }
++    [ -z "$b" ] && say OK "$U passes CI-1 v5 and qualified sensitive-group probes" || { bad "$U failed the sensitive-group prerequisite:$b"; return 1; }
+ }
+ 
+ # daemon_ok: the upgraded build runs, and it has the drain.

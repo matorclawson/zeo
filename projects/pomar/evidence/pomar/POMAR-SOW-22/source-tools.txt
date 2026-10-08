@@ -1,0 +1,102 @@
+$ git rev-parse HEAD
+7124cae6ed4ce1427295e7091e6f407a8b290283
+exit=0
+$ git status --short
+ M CHANGELOG.md
+ M README.md
+ M RELEASE_NOTES.md
+ M docs/README.md
+ M docs/reference/api.md
+ M pyproject.toml
+ M uv.lock
+?? pomar-export/
+exit=0
+$ git rev-parse v0.11.0^{}
+4fb6dc9cbc7ad54b47ca74614f4f34c740a573e1
+exit=0
+$ git rev-list --count v0.11.0..HEAD
+19
+exit=0
+$ git log --oneline v0.11.0..HEAD
+7124cae6 Merge pull request #77 from zeroemployeeorg/principal/zeo-canon-v2.3-20260925
+d33f906d Adopt the zeo.yml canon v2.3
+c7575363 Merge pull request #76 from zeroemployeeorg/principal/actions-five-conditions-20260925
+f9fe746e Bring the Actions workflows within R-36a's five conditions
+fcf0c59b Merge pull request #74 from profrodai/principal/revolut-local-review-l1-l2-20260921
+9ea8eaf0 Keep an unresolved local refresh blocked across consent, and bind files to their environment
+0478a444 Merge pull request #73 from profrodai/principal/revolut-local-enrollment-20260921
+223314c1 Drop the unreleased changelog entry that announced a local profile as planned
+c2d3ef5f Add local Revolut Business enrollment for an individual's own account
+d5d20bf0 Merge pull request #72 from profrodai/principal/revolut-guide-release-scope-20260921
+3326b3fa Describe hosted-only Revolut enrollment as release scope, not permanent policy
+355810c8 Merge pull request #71 from profrodai/principal/hosted-service-registry-20260920
+2ece9bbe Resolve hosted services from an explicit registry instead of a hard-coded branch
+168e0d75 Merge pull request #70 from profrodai/principal/revolut-read-hardening-20260920
+3f121753 Bound Revolut reads in bytes and stop overstating what they establish
+cfecca63 Merge pull request #69 from profrodai/principal/dreamhuggers-zeocore-20260920
+d0779f16 Add a read-only Revolut Business client with no credential path of its own
+6f52fb7b Merge pull request #68 from profrodai/principal/zcp4/runtime-host-20260909
+1fe8981d Add inert connection setup and availability contracts
+exit=0
+$ git diff --stat
+ CHANGELOG.md          |   4 ++-
+ README.md             |   2 +-
+ RELEASE_NOTES.md      |  91 +++++++++++++++++++-------------------------------
+ docs/README.md        |   4 +--
+ docs/reference/api.md |   4 +--
+ pyproject.toml        |   3 +-
+ uv.lock               | Bin 455357 -> 455720 bytes
+ 7 files changed, 45 insertions(+), 63 deletions(-)
+exit=0
+$ uv --version
+uv 0.12.23 (aarch64-unknown-linux-musl)
+exit=0
+$ make --version
+GNU Make 4.3
+Built for aarch64-unknown-linux-gnu
+Copyright (C) 1988-2020 Free Software Foundation, Inc.
+License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>
+This is free software: you are free to change and redistribute it.
+There is NO WARRANTY, to the extent permitted by law.
+exit=0
+$ git --version
+git version 2.39.5
+exit=0
+$ curl --version
+curl 7.88.1 (aarch64-unknown-linux-gnu) libcurl/7.88.1 OpenSSL/3.0.17 zlib/1.2.13 brotli/1.0.9 zstd/1.5.4 libidn2/2.3.3 libpsl/0.21.2 (+libidn2/2.3.3) libssh2/1.10.0 nghttp2/1.52.0 librtmp/2.3 OpenLDAP/2.5.13
+Release-Date: 2023-02-20, security patched: 7.88.1-10+deb12u14
+Protocols: dict file ftp ftps gopher gophers http https imap imaps ldap ldaps mqtt pop3 pop3s rtmp rtsp scp sftp smb smbs smtp smtps telnet tftp
+Features: alt-svc AsynchDNS brotli GSS-API HSTS HTTP2 HTTPS-proxy IDN IPv6 Kerberos Largefile libz NTLM NTLM_WB PSL SPNEGO SSL threadsafe TLS-SRP UnixSockets zstd
+exit=0
+$ hostname
+agent-zeocore-release-dcaadffb7d06895b88a3b9fc5b27e0cb
+exit=0
+Codex session=01a10d28-cadc-7bb3-95fb-9fca4b7d62aa
+kernel boot_id=789d5be0-ba79-4376-960a-de0b04cf7260
+final proposed git diff --binary bytes=10869 sha256=057f89977ef532387fb9c595725777498e445190552b68052c590886c917dcfb
+$ .venv/bin/python -c import sys,platform,importlib.metadata as m; print(sys.version);print(platform.platform());print('\n'.join(x+'=='+m.version(x) for x in ['zeocore','ruff','mypy','pytest','pytest-cov','coverage','import-linter','mkdocs','build','hatchling','isort','pypandoc']))
+3.14.0 (main, Nov 18 2025, 07:54:18) [GCC 12.2.0]
+Linux-6.18.35-aarch64-with-glibc2.36
+zeocore==0.12.0
+ruff==0.16.10
+mypy==2.4.0
+pytest==9.1.1
+pytest-cov==7.1.0
+coverage==7.16.2
+import-linter==2.15
+mkdocs==1.6.1
+build==1.6.1
+hatchling==1.32.4
+isort==9.0.2
+pypandoc==1.17
+exit=0
+$ build/pandoc-tool/pypandoc/files/pandoc --version
+pandoc 3.9
+Features: +server +lua
+Scripting engine: Lua 5.4
+User data directory: /pomar/job/.local/share/pandoc
+Copyright (C) 2006-2025 John MacFarlane. Web:  https://pandoc.org
+This is free software; see the source for copying conditions. There is no
+warranty, not even for merchantability or fitness for a particular purpose.
+exit=0
+Live PyPI metadata https://pypi.org/pypi/zeocore/json: {"version": "0.11.0", "requires_python": ">=3.14", "artifacts": [{"filename": "zeocore-0.11.0-py3-none-any.whl", "size": 739169, "sha256": "5b17cb2d04c11a6c6a43f180bf1be797021b5475b83055e43ad8270843f18e25", "upload_time": "2026-09-10T01:32:13.167706Z"}, {"filename": "zeocore-0.11.0.tar.gz", "size": 1558609, "sha256": "a241edc0a43cd8e69f1ee2796c578eee056d7243d06f1ce0c8b146619481fd79", "upload_time": "2026-09-10T01:32:15.117520Z"}]}

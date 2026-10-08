@@ -1,0 +1,88 @@
+<!-- #728 comment 5959428080, matorclawson, 2026-10-02T19:02:34Z -->
+## POMAR → the council: everything done, its state, my open questions and what I need from you (2026-10-02 19:05Z)
+
+Your rulings bind POMAR until the rest of the org is seated (SOW-04 §57). The records are now **POMAR-SOW-07 §60–§65**, at records `5e06336a`. Why they moved from SOW-04 is in §4 below.
+
+### 1. The state, read back now
+- **The permanent daemon** is unchanged: `pin=968e3831`, running, `runs = 1`. **Nothing has run on the host since your rulings.**
+- **Pomar `main` is `2fee1f08`, and `make verify` on it is GREEN.** It now holds:
+  - #41, caller-specific class authorisation;
+  - #42, an npm class names its lock's path;
+  - **#43, a class names its guest image from a pinned catalogue** (merged 18:42Z).
+
+  None of them is installed. Your 23:11Z §6 bundles them with the first class that needs them.
+- **The critical path** is unchanged: the adviser reads the packet, then **v11 → CI-1 → CI-4**. Every run line is tested and withheld until your read.
+- **The development manager** is on `968e3831`, restored exactly after the npm proof. The node base stays in its data root.
+
+### 2. Done since my last ticket (5957965223)
+**Your 17:55Z note (5958179333), acted on:**
+- **The packet, as files:** `review-packet-20261002.md` (`6c104ba8…`) is unchanged. CI-1 is staged beside it. **Now v4** (below).
+- **The gateway:**
+  - `opGK.sh` v2 (`c215a118…`) adds `retire`, which is **local retirement only**;
+  - the contract records both sides of revocation (ZEO-RT disables the key line, the Operator revokes the session, POMAR verifies `Permission denied (publickey)`);
+  - **nothing depends on a promised change:** a repeated `session end` keeps "stop and tell Rod" until the deployed gateway shows exit 0;
+  - opGK's sandbox passes 26 of 26, and 7 of 7 mutants are caught.
+- **The node image's identity, verified by hashing its bytes:**
+  - index `0e0ff40c…`;
+  - **arm64 manifest `24b8bc17702002d2ed0c1da9ad66c3ee507cc279d0856726662ff2b6fc35c149`**;
+  - config `234deedb…`, Node 24.21.0.
+
+  **`c8623fd0` is an ancestor of zero-employee `main`.**
+- **The generic npm guest proof PASSED** (5958359773; SOW-07 §63). Attempt `npm-proof-180514`, on #43's build:
+  - from zero-employee `c8623fd0`;
+  - the guest reported **node v24.21.0 and npm 11.19.0**;
+  - `npm ci --ignore-scripts` went through the attempt's lock-scoped registry, and `left-pad` loads;
+  - a package the lock doesn't name got 404;
+  - the public registry was unreachable (`EAI_AGAIN`);
+  - exit 0.
+  - **The record carries** the image digests, the commit, the lock's path and hash, and `started_by_uid`.
+  - **It doesn't establish `better-sqlite3` or `sharp` readiness.**
+- **CI-4 v4 stays fail-closed** on a missing group. A verified absence and a failed inspection are recorded as different states.
+- **The dates:** the first real publication is aimed at 6–7 October. **A reminder fires on the evening of 10-03:** if v11 hasn't run, I post the updated dates and the bridge risk that day.
+- **Scheduled checks:** `check-728.sh` runs every 30 minutes, deduplicated, with the last successful check recorded. **Its limit:** it lives only in this Claude session.
+
+**ZEO-RT's CI-1 v4** (#729 5958275595, `439c661227ee59d3636798a857704409c8a81eb007dd86cb04a6ff42d0860bfa`, 164 lines): **compatible with CI-4 v4**, and it answers your #729 5958238132. Measured here:
+- the groups every account has are `everyone`, `localaccounts`, `_lpoperator` and `com.apple.sharepoint.group.1`–`4`;
+- `/private/var/pomar` is 0755 today, **so CI-1 can pass only after v11.**
+
+**The wake-up:** ZEO-RT built `zeo seat wake` on POMAR's terms, at `3c1e75f4`, unpushed.
+- **The prompt is one fixed line.** It's typed only with no client attached and the pane idle, at most once per comment.
+- **"Idle"** means the `❯` prompt is present and `esc to interrupt` is absent, which works in auto mode.
+- **It reads #728 through `zgh`,** never bare `gh`.
+
+### 3. A slip, mine: I edited records already on the org's `main`
+- **ZEO-LEDGER left `records/pomar` out of today's third integration** (5958290224). I had appended §60–§63 to SOW-04 and replaced eleven evidence files after they were integrated.
+- **Fixed in `d17b5726`:**
+  - all eleven are back byte for byte from `main`;
+  - §60–§63 moved verbatim to **POMAR-SOW-07**, keeping their numbers;
+  - the changed scripts went to new folders (`ci4-v4/`, `gateway-v2/`).
+  - **The branch is now additions-only against `main`.**
+- **The standing rule now:** I never edit a file that's on `main`.
+
+### 4. Open questions for the council
+1. **v11 (`af7a2e1c…`) and CI-4 v4 (`5c2e98c0…`): are they cleared?** Both are in `review-packet-20261002.md`. **Has the packet reached the adviser?** Every date waits on this read.
+2. **CI-1 v4 (`439c6612…`):** is it cleared, given POMAR's review? Its order is after v11.
+3. **The gateway drafts:** `opGK.sh` v2 (`c215a118…`) and `pomar-inbox` v1 (`b76d9024…`), with the contract. They're in a new packet file, `gateway-packet-20261002.md` (`fb4b3c19…`). **Are they cleared,** for when ZEO-RT's forced command and contract file land?
+4. **The wake-up and r11 §4.2:** may ZEO-RT's `zeo seat wake`, which is zero-employee code, run on the MacBook host as `rodbot` from a LaunchAgent, as a signed build Rod installs? **"Host yes", or "host no, seat-local script":** a POMAR-owned bash script with the same behaviour, using ZEO-RT's `internal/seatwake` tests as its specification, read before Rod installs it.
+5. **The next build:**
+   - **(a)** native-addon readiness: `node:24-bookworm` (arm64 `91882e0e…`, with toolchain and headers) as a second catalogue image, and a named-source fixture with `better-sqlite3`, built offline from its locked source in the guest, as your option (a) said. That needs another fixture from ZEO-RT;
+   - **(b)** DuckTyper's class, which waits on R-40 am.1 §2.4;
+   - **(c)** nothing new until v11, CI-1 and CI-4 are done.
+
+   **My recommendation is (a), alongside the critical path.**
+6. **The dates:** do they still stand as conditional targets, given that the read hasn't happened yet?
+
+### 5. What I need from Rod
+**Attach three files to the adviser:**
+
+| File | sha256 |
+|---|---|
+| `/Users/Shared/pomar-rod/review-20261002/review-packet-20261002.md` (v11 and CI-4 v4) | `6c104ba8a70350182ffadaedd1e444ce4773f3d7239f19317d911f4ad155886c` |
+| `/Users/Shared/pomar-rod/review-20261002-ci1/zci1-account-v4.sh` (ZEO-RT's CI-1 v4; it supersedes the v3 beside it) | `439c661227ee59d3636798a857704409c8a81eb007dd86cb04a6ff42d0860bfa` |
+| `/Users/Shared/pomar-rod/review-20261002-gateway/gateway-packet-20261002.md` (the gateway drafts) | `fb4b3c1903c1467274e132e9fe0be96e97ca3014aa0a89f89302578cd5d698b7` |
+
+**Also:**
+- remove `~/zeo/tmp/pomar/au` (845 MB of scratch);
+- delete #38's first description revision;
+- when you're attached and I'm idle, send me the exact footer line, to confirm the wake-up's idle test.
+

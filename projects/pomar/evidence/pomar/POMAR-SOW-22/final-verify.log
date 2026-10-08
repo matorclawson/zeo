@@ -1,0 +1,777 @@
+[34mRunning doctrine gate...(B[m
+
+[34m[1/8] format-check(B[m
+[34mChecking formatting...(B[m
+/work/.venv/bin/python -m ruff format --check src tests
+776 files already formatted
+
+[34m[2/8] ruff lint(B[m
+[34mRunning ruff...(B[m
+/work/.venv/bin/python -m ruff check src tests
+All checks passed!
+
+[34m[3/8] mypy (strict)(B[m
+[34mRunning mypy (strict)...(B[m
+# explicit_package_bases + mypy_path = "src" are set in pyproject.toml's
+# [tool.mypy] (not here as CLI flags/env vars): without them mypy's CLI-target
+# walk names these files "src.zeo_core.*" while the editable install's
+# py.typed route names them "zeo_core.*", aborting with "Source file found
+# twice under different module names". This repo's flat, non-hyphenated
+# layout (no more quack-core/ prefix) means the monorepo's separate
+# RULING-111 hyphenated-directory workaround (a narrower src-only mypy
+# target) does not apply here -- full src+tests scope, no special-casing.
+/work/.venv/bin/python -m mypy src tests
+Success: no issues found in 770 source files
+
+[34m[4/8] arch-check (import-linter directional contracts)(B[m
+[34mChecking import architecture (.importlinter)...(B[m
+
+╔══╗─────────▶╔╗ ╔╗      ╔╗◀───┐
+╚╣╠╝◀─────┐  ╔╝╚╗║║────▶╔╝╚╗   │
+ ║║   ╔══╦══╦╩╗╔╝║║  ╔╦═╩╗╔╝╔═╦══╗
+ ║║╔══╣╔╗║╔╗║╔╣║ ║║ ╔╬╣╔╗║║ ║│║╔═╝
+╔╣╠╣║║║╚╝║╚╝║║║╚╗║╚═╝║║║║║╚╗║═╣║
+╚══╩╩╩╣╔═╩══╩╝╚═╝╚═══╩╩╝╚╩═╩╩═╩╝
+  └──▶║║                    ▲ 
+      ╚╝────────────────────┘
+
+
+---------
+Contracts
+---------
+
+Analyzed 489 files, 2265 dependencies.
+--------------------------------------
+
+Capabilities must not import Tools KEPT
+Integrations are leaves (no Capability/Tool imports) KEPT
+fs _internal must not import service KEPT
+fs _ops must not import Result types KEPT
+ZeoCore must not import Sovereign Agent or Zero Employee KEPT
+
+Contracts: 5 kept, 0 broken.
+[32m✓ arch OK — directional import contracts kept(B[m
+
+[34m[5/8] hygiene-check (no test-detection in production code)(B[m
+[34mChecking for test-detection in production code...(B[m
+[32m✓ hygiene OK — no mechanism-based or mock-duck-typed test-detection in production paths(B[m
+
+[34m[6/8] hygiene-secrets(B[m
+[34mChecking for hardcoded secrets / absolute paths...(B[m
+[32mOK: no hardcoded secrets or absolute paths(B[m
+
+[34m[7/8] plugin-boundary(B[m
+[34mChecking plugin.py boundary...(B[m
+[32mOK: plugin boundary clean(B[m
+
+[34m[8/8] tests + coverage(B[m
+[34mRunning tests with coverage...(B[m
+/work/.venv/bin/python -m pytest tests -q \
+  --cov=zeo_core --cov-report=term-missing \
+  --cov-fail-under=90
+...........................................F.......................F.... [  1%]
+......................................sssssss........................... [  3%]
+........................................................................ [  5%]
+........................................................................ [  6%]
+........................................................................ [  8%]
+........................................................................ [ 10%]
+........................................................................ [ 11%]
+........................................................................ [ 13%]
+...........................................................s............ [ 15%]
+.s...................................................................... [ 17%]
+........................................................................ [ 18%]
+........................................................................ [ 20%]
+........................................................................ [ 22%]
+........................................................................ [ 23%]
+........................................................................ [ 25%]
+........................................................................ [ 27%]
+..............s......................................................... [ 28%]
+........................................................................ [ 30%]
+........................................................................ [ 32%]
+...............................sssssssss................................ [ 34%]
+..................................................s..................... [ 35%]
+........................................................................ [ 37%]
+........................................................................ [ 39%]
+........................................................................ [ 40%]
+........................................................................ [ 42%]
+........................................................................ [ 44%]
+........................................................................ [ 45%]
+........................................................................ [ 47%]
+........................................................................ [ 49%]
+........................................................................ [ 51%]
+........................................................................ [ 52%]
+........................................................................ [ 54%]
+........................................................................ [ 56%]
+........................................................................ [ 57%]
+........................................................................ [ 59%]
+........................................................................ [ 61%]
+........................................................................ [ 62%]
+........................................................................ [ 64%]
+........................................................................ [ 66%]
+........................................................................ [ 68%]
+........................................................................ [ 69%]
+........................................................................ [ 71%]
+........................................................................ [ 73%]
+........................................................................ [ 74%]
+........................................................................ [ 76%]
+........................................................................ [ 78%]
+........................................................................ [ 79%]
+........................................................................ [ 81%]
+........................................................................ [ 83%]
+........................................................................ [ 85%]
+........................................................................ [ 86%]
+........................................................................ [ 88%]
+........................................................................ [ 90%]
+........................................................................ [ 91%]
+........................................................................ [ 93%]
+........................................................................ [ 95%]
+........................................................................ [ 96%]
+........................................................................ [ 98%]
+......................................................./usr/local/lib/python3.14/collections/__init__.py:453: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6e812020>
+  @classmethod
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.14/collections/__init__.py:453: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6f005120>
+  @classmethod
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.14/collections/__init__.py:453: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6f006e30>
+  @classmethod
+ResourceWarning: Enable tracemalloc to get the object allocation traceback
+                  [100%]
+=================================== FAILURES ===================================
+__________________________ test_real_pandoc_receipts ___________________________
+
+tmp_path = PosixPath('/tmp/pytest-of-pomar/pytest-2/test_real_pandoc_receipts0')
+
+    def test_real_pandoc_receipts(tmp_path: Path) -> None:
+        # Actual converter and actual files in a separate Git-rooted process.
+        subprocess.run(  # noqa: S603 -- fixed fixture command
+            ["/usr/bin/git", "init", "-q", str(tmp_path)],
+            check=True,
+        )
+        (tmp_path / "source.md").write_text("# A lesson\n\nReceipt-bearing DOCX.")
+        (tmp_path / "input.html").write_text(
+            "<html><body><h1>A review draft</h1><p>This is a review draft. "
+            "It cannot overwrite canonical Markdown.</p></body></html>"
+        )
+        program = """
+    import json
+    from pathlib import Path
+    from unittest.mock import patch
+    from zeo_core.integrations.pandoc import DocumentConverter, PandocConfig
+    c = DocumentConverter(PandocConfig())
+    root = str(Path.cwd())
+    results = {}
+    results["docx"] = c.convert_file_with_receipt(
+        "source.md", "review.docx", "docx", workspace_root=root
+    ).model_dump(mode="json")
+    results["draft"] = c.convert_file_with_receipt(
+        "input.html", "draft.md", "markdown", workspace_root=root
+    ).model_dump(mode="json")
+    results["overwrite"] = c.convert_file_with_receipt(
+        "input.html", "source.md", "markdown", workspace_root=root
+    ).model_dump(mode="json")
+    results["unsupported"] = c.convert_file_with_receipt(
+        "source.md", "a.pdf", "pdf", workspace_root=root
+    ).model_dump(mode="json")
+    with patch("zeo_core.integrations.pandoc.converter.verify_pandoc",
+               side_effect=RuntimeError("unavailable")):
+        results["missing"] = c.convert_file_with_receipt(
+            "source.md", "unavailable.docx", "docx", workspace_root=root
+        ).model_dump(mode="json")
+    Path("results.json").write_text(json.dumps(results))
+    """
+        child = subprocess.run(  # noqa: S603 -- fixed fixture program
+            [sys.executable, "-c", program],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+        )
+        assert child.returncode == 0, child.stderr
+        results = json.loads((tmp_path / "results.json").read_text())
+>       assert results["docx"]["success"], results
+E       AssertionError: {'docx': {'success': False, 'message': None, 'error': 'PANDOC_OR_SOURCE_UNAVAILABLE', 'content': None}, 'draft': {'suc...ne}, 'unsupported': {'success': False, 'message': None, 'error': 'PANDOC_OR_SOURCE_UNAVAILABLE', 'content': None}, ...}
+E       assert False
+
+tests/authoring/test_receipt_failures.py:184: AssertionError
+______________ test_reference_repeated_and_separate_environments _______________
+
+tmp_path = PosixPath('/tmp/pytest-of-pomar/pytest-2/test_reference_repeated_and_se0')
+
+    def test_reference_repeated_and_separate_environments(tmp_path: Path) -> None:
+        payloads = []
+        for mode, name in [("test", "one"), ("test", "two"), ("production", "one")]:
+            result = run(tmp_path, mode, name, "--docx")
+            assert result.returncode == 0, result.stderr
+            directory = tmp_path / mode / "work" / name
+            release = json.loads((directory / "release.json").read_text())
+            for fact in release["artifacts"]:
+                data = (directory / fact["path"]).read_bytes()
+                assert fact["size_bytes"] == len(data)
+                assert fact["sha256"] == hashlib.sha256(data).hexdigest()
+>           assert release["receipts"]["optional_docx"]["status"] == "SUCCEEDED"
+E           AssertionError: assert 'FAILED' == 'SUCCEEDED'
+E             
+E             - SUCCEEDED
+E             + FAILED
+
+tests/authoring/test_reference_consumer.py:58: AssertionError
+=============================== warnings summary ===============================
+tests/connections/test_admission.py::test_revision_admission_rejects_broad_operation_surfaces[update4-redaction paths]
+  <frozen importlib._bootstrap>:74: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818cb2e0>
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_admission.py::test_revision_admission_rejects_broad_operation_surfaces[update4-redaction paths]
+  <frozen importlib._bootstrap>:74: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818cb5b0>
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_admission.py::test_revision_admission_rejects_broad_operation_surfaces[update4-redaction paths]
+  <frozen importlib._bootstrap>:74: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818cb4c0>
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818cab60>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818cae30>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818cba60>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818ca110>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818c9120>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818c8400>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818c8f40>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818c8310>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_effect_orchestration.py::test_inactive_connection_fails_preflight_without_dispatch
+  /usr/local/lib/python3.14/enum.py:186: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818c9030>
+    def __get__(self, instance, ownerclass=None):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_frozen_immutability.py::TestProbeCanFail::test_probe_fails_against_mutable_model
+  /usr/local/lib/python3.14/typing.py:433: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818ca020>
+    def _eval_type(t, globalns, localns, type_params=_sentinel, *, recursive_guard=frozenset(),
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_frozen_immutability.py::TestProbeCanFail::test_probe_fails_against_mutable_model
+  /usr/local/lib/python3.14/typing.py:433: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818c9d50>
+    def _eval_type(t, globalns, localns, type_params=_sentinel, *, recursive_guard=frozenset(),
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/connections/test_frozen_immutability.py::TestProbeCanFail::test_probe_fails_against_mutable_model
+  /usr/local/lib/python3.14/typing.py:433: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818cb880>
+    def _eval_type(t, globalns, localns, type_params=_sentinel, *, recursive_guard=frozenset(),
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_fs/test_service_mixins_cluster.py::TestStructuredDataMixin::test_read_yaml_non_dict_content_fails
+  /usr/local/lib/python3.14/mimetypes.py:108: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff818c94e0>
+    exts = self.types_map_inv[strict].setdefault(type, [])
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_integrations/test_gemini_images.py::test_ambiguous_response_never_reposts[302]
+  /work/.venv/lib/python3.14/site-packages/pydantic/json_schema.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6e8114e0>
+    mapping[key] = getattr(self, method_name)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_integrations/test_gemini_images.py::test_ambiguous_response_never_reposts[302]
+  /work/.venv/lib/python3.14/site-packages/pydantic/json_schema.py:342: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6e8113f0>
+    mapping[key] = getattr(self, method_name)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_integrations/test_gemini_images.py::test_known_interaction_recovers_by_get[recover-SUCCEEDED]
+  /work/.venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py:31: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6f0053f0>
+    def __init__(self, generate_json_schema: GenerateJsonSchema, handler_override: HandlerOverride | None) -> None:
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_integrations/test_gemini_images.py::test_project_scope_and_missing_reference_refuse_before_post
+  /work/.venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py:31: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6f006980>
+    def __init__(self, generate_json_schema: GenerateJsonSchema, handler_override: HandlerOverride | None) -> None:
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_integrations/test_gemini_images.py::test_project_scope_and_missing_reference_refuse_before_post
+  /work/.venv/lib/python3.14/site-packages/pydantic/_internal/_schema_generation_shared.py:31: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6f006d40>
+    def __init__(self, generate_json_schema: GenerateJsonSchema, handler_override: HandlerOverride | None) -> None:
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_integrations/test_loader.py::TestListAvailableEntryPoints::test_empty_when_no_entry_points
+  /usr/local/lib/python3.14/unittest/mock.py:2252: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6f005e40>
+    def __init__(self, name, parent):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_integrations/test_loader.py::TestListAvailableEntryPoints::test_empty_when_no_entry_points
+  /usr/local/lib/python3.14/unittest/mock.py:2252: ResourceWarning: unclosed database in <sqlite3.Connection object at 0xffff6f0055d0>
+    def __init__(self, name, parent):
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+================================ tests coverage ================================
+_______________ coverage: platform linux, python 3.14.0-final-0 ________________
+
+Name                                                               Stmts   Miss   Cover   Missing
+-------------------------------------------------------------------------------------------------
+src/zeo_core/__init__.py                                              12      0 100.00%
+src/zeo_core/_dev/__init__.py                                          0      0 100.00%
+src/zeo_core/_dev/run_local.py                                        19      0 100.00%
+src/zeo_core/adapters/__init__.py                                      0      0 100.00%
+src/zeo_core/adapters/http/__init__.py                                15      9  40.00%   16-52
+src/zeo_core/adapters/http/app.py                                     68     37  45.59%   24-34, 45-88, 131
+src/zeo_core/adapters/http/auth.py                                    20      0 100.00%
+src/zeo_core/adapters/http/config.py                                  12      0 100.00%
+src/zeo_core/adapters/http/dependencies.py                            17      0 100.00%
+src/zeo_core/adapters/http/models.py                                  10      0 100.00%
+src/zeo_core/adapters/http/routes/__init__.py                          0      0 100.00%
+src/zeo_core/adapters/http/routes/health.py                            8      0 100.00%
+src/zeo_core/adapters/http/routes/jobs.py                             47      0 100.00%
+src/zeo_core/adapters/http/routes/operations.py                       27      2  92.59%   106-108
+src/zeo_core/adapters/http/service.py                                  6      2  66.67%   18-20
+src/zeo_core/adapters/http/util.py                                    12      0 100.00%
+src/zeo_core/adapters/llm_tools/__init__.py                            2      0 100.00%
+src/zeo_core/adapters/llm_tools/openai.py                             63      1  98.41%   129
+src/zeo_core/adapters/mcp/__init__.py                                 13      8  38.46%   31-68
+src/zeo_core/adapters/mcp/server.py                                   37      6  83.78%   50-60, 150-151
+src/zeo_core/adapters/mcp/tool_adapter.py                             56      5  91.07%   78-79, 204, 230, 242
+src/zeo_core/adapters/runtime_host/__init__.py                         0      0 100.00%
+src/zeo_core/adapters/runtime_host/__main__.py                        89     19  78.65%   34, 39, 51-52, 77, 97, 116-131, 135-157
+src/zeo_core/adapters/runtime_host/canonical.py                       47      0 100.00%
+src/zeo_core/adapters/runtime_host/catalogue.py                       95      8  91.58%   52, 64, 66, 99, 109, 131, 133, 137
+src/zeo_core/adapters/runtime_host/channel.py                         78      7  91.03%   30, 48, 64, 79-80, 85, 88
+src/zeo_core/adapters/runtime_host/host.py                           140     18  87.14%   89, 98, 100, 124, 144, 169, 186-188, 204, 244, 272, 274, 290-297, 319, 327
+src/zeo_core/config/__init__.py                                       23     10  56.52%   47-52, 65, 69, 94-96, 110-112
+src/zeo_core/config/dotenv_loader.py                                  14      0 100.00%
+src/zeo_core/config/loader.py                                        118     14  88.14%   207-225
+src/zeo_core/config/models.py                                         60      1  98.33%   123
+src/zeo_core/config/plugin.py                                         37      0 100.00%
+src/zeo_core/config/tooling/__init__.py                                4      0 100.00%
+src/zeo_core/config/tooling/base.py                                    3      0 100.00%
+src/zeo_core/config/tooling/loader.py                                 16      9  43.75%   31-43, 55-59
+src/zeo_core/config/tooling/logger.py                                 33     24  27.27%   34-71, 82-84, 92-94
+src/zeo_core/config/utils.py                                          35      6  82.86%   46, 103-109
+src/zeo_core/config_base.py                                           43      0 100.00%
+src/zeo_core/connections/__init__.py                                   9      0 100.00%
+src/zeo_core/connections/adapters/__init__.py                          4      0 100.00%
+src/zeo_core/connections/adapters/macos_keychain.py                  145     13  91.03%   159, 220, 279, 331, 336, 348, 352, 375-376, 419, 458, 490, 519
+src/zeo_core/connections/adapters/sqlite.py                          312     49  84.29%   92, 95, 319, 325, 404, 441-451, 478, 481, 483, 512, 528-529, 553-562, 569-575, 681, 684, 686, 688, 738, 740, 742, 749, 751, 795, 812, 919, 955, 972, 974, 976, 978, 980, 989, 992, 994, 1014-1015, 1044
+src/zeo_core/connections/adapters/subprocess_runner.py                23      8  65.22%   87, 107, 121-127, 145-154
+src/zeo_core/connections/admission.py                                113     15  86.73%   45, 76, 92, 95, 107, 109, 130, 144, 153-154, 165, 168, 173-174, 209
+src/zeo_core/connections/authorization.py                             46      1  97.83%   128
+src/zeo_core/connections/observations.py                             162     16  90.12%   82, 86, 88, 227-231, 289, 291, 296, 298, 306-307, 318, 320, 360, 386, 414
+src/zeo_core/connections/orchestration.py                            213     24  88.73%   84, 86, 103, 108, 113, 115, 232, 259, 268, 287, 363, 371, 373, 381-382, 393, 395, 466-467, 469-477, 482, 496, 627
+src/zeo_core/contract_pack/__init__.py                                 3      0 100.00%
+src/zeo_core/contracts/__init__.py                                     6      0 100.00%
+src/zeo_core/contracts/artifacts/__init__.py                           3      0 100.00%
+src/zeo_core/contracts/artifacts/manifest.py                          78      3  96.15%   360, 406, 417
+src/zeo_core/contracts/artifacts/refs.py                              73      1  98.63%   145
+src/zeo_core/contracts/capabilities/__init__.py                        8      0 100.00%
+src/zeo_core/contracts/capabilities/contract.py                        3      3   0.00%   15-25
+src/zeo_core/contracts/capabilities/definition.py                     66      4  93.94%   93-98, 105
+src/zeo_core/contracts/capabilities/demo/__init__.py                   2      0 100.00%
+src/zeo_core/contracts/capabilities/demo/_impl.py                     11      0 100.00%
+src/zeo_core/contracts/capabilities/demo/models.py                     5      0 100.00%
+src/zeo_core/contracts/capabilities/guards.py                         25      0 100.00%
+src/zeo_core/contracts/capabilities/identity.py                       55      2  96.36%   91-92
+src/zeo_core/contracts/capabilities/invocation.py                     60      6  90.00%   57, 59, 99-100, 107-108
+src/zeo_core/contracts/capabilities/manifest.py                       26      0 100.00%
+src/zeo_core/contracts/capabilities/metadata.py                       95      6  93.68%   26, 66, 82, 131, 151, 155
+src/zeo_core/contracts/common/__init__.py                              6      0 100.00%
+src/zeo_core/contracts/common/enums.py                                49      0 100.00%
+src/zeo_core/contracts/common/ids.py                                  16      1  93.75%   38
+src/zeo_core/contracts/common/time.py                                  5      1  80.00%   39
+src/zeo_core/contracts/common/typing.py                                4      0 100.00%
+src/zeo_core/contracts/common/versions.py                              5      0 100.00%
+src/zeo_core/contracts/connections/__init__.py                        14      0 100.00%
+src/zeo_core/contracts/connections/authorization.py                   31      0 100.00%
+src/zeo_core/contracts/connections/connection.py                      38      0 100.00%
+src/zeo_core/contracts/connections/connector.py                       73      2  97.26%   65, 77
+src/zeo_core/contracts/connections/enums.py                           53      0 100.00%
+src/zeo_core/contracts/connections/errors.py                           8      0 100.00%
+src/zeo_core/contracts/connections/evidence.py                        20      1  95.00%   34
+src/zeo_core/contracts/connections/execution.py                       34      0 100.00%
+src/zeo_core/contracts/connections/identity.py                        57      0 100.00%
+src/zeo_core/contracts/connections/observation.py                     68      8  88.24%   63, 65, 67, 92, 95, 99, 108, 112
+src/zeo_core/contracts/connections/protocols.py                       69     16  76.81%   98, 117, 130, 146, 159, 204, 217, 230, 242, 252, 262, 278, 293, 316, 325, 522
+src/zeo_core/contracts/connections/receipt.py                         86      2  97.67%   216, 314
+src/zeo_core/contracts/connections/transitions.py                      8      0 100.00%
+src/zeo_core/contracts/connections/verdicts.py                        50      1  98.00%   131
+src/zeo_core/contracts/envelopes/__init__.py                           4      0 100.00%
+src/zeo_core/contracts/envelopes/error.py                             13      0 100.00%
+src/zeo_core/contracts/envelopes/log.py                               11      0 100.00%
+src/zeo_core/contracts/envelopes/result.py                            88     14  84.09%   175, 202, 209, 214, 223-228, 230, 277, 318, 338, 391
+src/zeo_core/contracts/runtime.py                                     92      2  97.83%   153, 158
+src/zeo_core/core/__init__.py                                          0      0 100.00%
+src/zeo_core/core/errors/__init__.py                                   3      0 100.00%
+src/zeo_core/core/errors/base.py                                     116      4  96.55%   227-228, 230-231
+src/zeo_core/core/errors/handlers.py                                  55      5  90.91%   76-93
+src/zeo_core/core/errors/integration.py                               37      2  94.59%   28, 76
+src/zeo_core/core/fs/__init__.py                                      10      0 100.00%
+src/zeo_core/core/fs/_internal/__init__.py                             1      0 100.00%
+src/zeo_core/core/fs/_internal/checksums.py                           17      4  76.47%   17-20
+src/zeo_core/core/fs/_internal/common.py                               6      0 100.00%
+src/zeo_core/core/fs/_internal/comparison.py                          23      4  82.61%   16-18, 29-31
+src/zeo_core/core/fs/_internal/directory_ops.py                       37      5  86.49%   20-21, 33, 55-56
+src/zeo_core/core/fs/_internal/disk.py                                33      4  87.88%   28, 41-43
+src/zeo_core/core/fs/_internal/file_info.py                           40      8  80.00%   32, 42-48
+src/zeo_core/core/fs/_internal/file_ops.py                            98     12  87.76%   57, 84-85, 94-95, 99-100, 107-108, 123, 134-136
+src/zeo_core/core/fs/_internal/path_ops.py                            24      4  83.33%   31-33, 52-53
+src/zeo_core/core/fs/_internal/safe_ops.py                            52     16  69.23%   13, 17, 20-23, 33, 36, 41-44, 58-61
+src/zeo_core/core/fs/_internal/temp.py                                20      2  90.00%   10, 22
+src/zeo_core/core/fs/_ops/__init__.py                                  2      0 100.00%
+src/zeo_core/core/fs/_ops/base.py                                     12      0 100.00%
+src/zeo_core/core/fs/_ops/core.py                                      3      0 100.00%
+src/zeo_core/core/fs/_ops/directory_ops.py                            11      0 100.00%
+src/zeo_core/core/fs/_ops/file_info.py                                34      2  94.12%   44-45
+src/zeo_core/core/fs/_ops/find_ops.py                                 19      3  84.21%   21, 27-28
+src/zeo_core/core/fs/_ops/path_ops.py                                 19      0 100.00%
+src/zeo_core/core/fs/_ops/read_ops.py                                  7      0 100.00%
+src/zeo_core/core/fs/_ops/serialization_ops.py                        31      4  87.10%   9-10, 18, 35
+src/zeo_core/core/fs/_ops/utility_ops.py                              34      1  97.06%   38
+src/zeo_core/core/fs/_ops/write_ops.py                                18      0 100.00%
+src/zeo_core/core/fs/exceptions.py                                     8      0 100.00%
+src/zeo_core/core/fs/normalize.py                                     80     10  87.50%   49-50, 145-148, 175, 182-185
+src/zeo_core/core/fs/plugin.py                                        31      0 100.00%
+src/zeo_core/core/fs/protocols.py                                     15      0 100.00%
+src/zeo_core/core/fs/results.py                                      107      9  91.59%   72, 81, 110-111, 116, 130, 150, 168, 184
+src/zeo_core/core/fs/service/__init__.py                              14      0 100.00%
+src/zeo_core/core/fs/service/base.py                                  60      5  91.67%   74, 82-83, 152, 154
+src/zeo_core/core/fs/service/directory_operations.py                  35      0 100.00%
+src/zeo_core/core/fs/service/factory.py                                5      0 100.00%
+src/zeo_core/core/fs/service/file_info_operations.py                  19      0 100.00%
+src/zeo_core/core/fs/service/file_operations.py                      103      6  94.17%   133-135, 199-201
+src/zeo_core/core/fs/service/full_class.py                            31      0 100.00%
+src/zeo_core/core/fs/service/path_operations.py                       78      0 100.00%
+src/zeo_core/core/fs/service/path_validation.py                       74      5  93.24%   215-228
+src/zeo_core/core/fs/service/standalone.py                           100      1  99.00%   149
+src/zeo_core/core/fs/service/structured_data.py                       49      2  95.92%   26, 85
+src/zeo_core/core/fs/service/utility_operations.py                   123     11  91.06%   171-173, 218-219, 320-322, 346-348
+src/zeo_core/core/fs/utils/__init__.py                                 3      0 100.00%
+src/zeo_core/core/jobs.py                                            145     16  88.97%   93, 106, 116, 129, 142, 147, 175, 185, 326-327, 345-352, 378, 399, 403
+src/zeo_core/core/logging/__init__.py                                  3      0 100.00%
+src/zeo_core/core/logging/config.py                                   50     12  76.00%   43-44, 79-92, 141-145
+src/zeo_core/core/logging/formatter.py                                63     14  77.78%   45, 48, 58, 64, 108, 130, 134-154
+src/zeo_core/core/logging/logger.py                                    3      0 100.00%
+src/zeo_core/core/managed_execution.py                                 5      0 100.00%
+src/zeo_core/core/mime.py                                             12      0 100.00%
+src/zeo_core/core/paths/__init__.py                                   10      3  70.00%   31-33
+src/zeo_core/core/paths/_internal/__init__.py                          0      0 100.00%
+src/zeo_core/core/paths/_internal/context.py                           2      0 100.00%
+src/zeo_core/core/paths/_internal/resolver.py                        107      9  91.59%   69, 89, 118-123, 132
+src/zeo_core/core/paths/_internal/utils.py                           137     29  78.83%   38-50, 103-110, 153, 163, 184, 192, 251-255, 258, 265, 292
+src/zeo_core/core/paths/api/__init__.py                                2      0 100.00%
+src/zeo_core/core/paths/api/public/__init__.py                         2      0 100.00%
+src/zeo_core/core/paths/api/public/path_utils.py                      18      0 100.00%
+src/zeo_core/core/paths/api/public/results.py                         11      0 100.00%
+src/zeo_core/core/paths/models.py                                     74      6  91.89%   20-23, 78, 84, 90, 96
+src/zeo_core/core/paths/plugin.py                                     33      4  87.88%   23, 30, 37, 45
+src/zeo_core/core/paths/service.py                                   124     26  79.03%   84-86, 98-100, 114, 120, 125-127, 140, 144, 152-155, 162-164, 219, 227-229, 232, 239-240
+src/zeo_core/core/registry.py                                         78      0 100.00%
+src/zeo_core/core/serialization.py                                    65      2  96.92%   186-187
+src/zeo_core/execution/__init__.py                                     5      0 100.00%
+src/zeo_core/execution/adapters.py                                    30      6  80.00%   28, 37-41
+src/zeo_core/execution/models.py                                     123     14  88.62%   96, 98, 105, 111, 116-117, 155, 158, 160, 182, 184, 186, 189, 191
+src/zeo_core/execution/process.py                                     86     14  83.72%   40, 42, 56-58, 62-71
+src/zeo_core/execution/runner.py                                     202     23  88.61%   86, 123, 134, 230-234, 262-263, 270, 360, 376, 381, 387-388, 395, 399, 418, 447, 449, 461, 486
+src/zeo_core/integrations/__init__.py                                  0      0 100.00%
+src/zeo_core/integrations/boot.py                                      9      3  66.67%   24, 45-47
+src/zeo_core/integrations/config.py                                    6      0 100.00%
+src/zeo_core/integrations/core/__init__.py                            14      0 100.00%
+src/zeo_core/integrations/core/artifacts.py                           53      0 100.00%
+src/zeo_core/integrations/core/base.py                               222      9  95.95%   49, 99-101, 240, 262, 267-268, 281
+src/zeo_core/integrations/core/conversion_receipts.py                 57      1  98.25%   58
+src/zeo_core/integrations/core/protocols.py                           54     18  66.67%   28, 37, 46, 55, 64, 74, 86, 98, 107, 120, 125, 130, 139, 148, 168, 183, 198, 213
+src/zeo_core/integrations/core/registry.py                            44      4  90.91%   59, 65, 152-153
+src/zeo_core/integrations/core/results.py                             48      0 100.00%
+src/zeo_core/integrations/core/strict_batch.py                       108     11  89.81%   24, 28, 74, 104-105, 107-110, 130, 176-177
+src/zeo_core/integrations/database/__init__.py                         2      0 100.00%
+src/zeo_core/integrations/database/bigquery/__init__.py                0      0 100.00%
+src/zeo_core/integrations/database/sqlite/__init__.py                  0      0 100.00%
+src/zeo_core/integrations/database/supabase/__init__.py                9      0 100.00%
+src/zeo_core/integrations/database/supabase/auth.py                   47      3  93.62%   51, 62, 68
+src/zeo_core/integrations/database/supabase/client.py                349     52  85.10%   70-72, 91, 96-97, 182, 206, 227, 242, 257-258, 294, 316, 320, 336-337, 345-346, 354-355, 362-363, 395-396, 404-405, 426-427, 454-455, 481-482, 502-503, 513-514, 540-541, 546, 557-558, 560-561, 567, 571, 622-628
+src/zeo_core/integrations/database/supabase/config.py                 46      7  84.78%   70-75, 87
+src/zeo_core/integrations/database/supabase/errors.py                 16      0 100.00%
+src/zeo_core/integrations/database/supabase/models.py                 99      0 100.00%
+src/zeo_core/integrations/database/supabase/protocols.py              48      0 100.00%
+src/zeo_core/integrations/database/supabase/realtime.py               71     11  84.51%   48, 53-55, 71, 88-89, 108-109, 114, 120-121
+src/zeo_core/integrations/database/supabase/service.py               136      9  93.38%   84-85, 89, 94, 104, 109, 152, 158, 408
+src/zeo_core/integrations/database/supabase/validation.py             44      3  93.18%   23, 37, 42
+src/zeo_core/integrations/environment.py                              39      3  92.31%   27, 35, 52
+src/zeo_core/integrations/environments/__init__.py                     2      0 100.00%
+src/zeo_core/integrations/environments/__main__.py                    50      1  98.00%   107
+src/zeo_core/integrations/environments/catalog.py                     11      0 100.00%
+src/zeo_core/integrations/environments/launcher.py                    77      5  93.51%   57, 65, 67, 96, 166
+src/zeo_core/integrations/ffmpeg/__init__.py                           7      0 100.00%
+src/zeo_core/integrations/ffmpeg/config.py                            86      8  90.70%   30-34, 158-165
+src/zeo_core/integrations/ffmpeg/models.py                             8      0 100.00%
+src/zeo_core/integrations/ffmpeg/protocols.py                         16      5  68.75%   30, 50, 72, 88, 104
+src/zeo_core/integrations/ffmpeg/service.py                          217     11  94.93%   108-111, 176, 184, 189, 220, 264-270
+src/zeo_core/integrations/gemini/__init__.py                           5      0 100.00%
+src/zeo_core/integrations/gemini/artifacts.py                         72      3  95.83%   39, 86, 136
+src/zeo_core/integrations/gemini/models.py                            49      3  93.88%   50, 52, 86
+src/zeo_core/integrations/gemini/operation.py                        105     12  88.57%   92, 94, 146, 151, 162, 207-211, 221, 230, 261, 270
+src/zeo_core/integrations/gemini/service.py                           15      0 100.00%
+src/zeo_core/integrations/gemini/transport.py                         64      5  92.19%   56, 111, 123-124, 126
+src/zeo_core/integrations/github/__init__.py                          10      0 100.00%
+src/zeo_core/integrations/github/auth.py                              97      2  97.94%   82-83
+src/zeo_core/integrations/github/client.py                            56      0 100.00%
+src/zeo_core/integrations/github/config.py                           102     29  71.57%   117-125, 133-139, 145-149, 174-187, 203-207
+src/zeo_core/integrations/github/models.py                            65     10  84.62%   30, 38, 60, 66-69, 93, 99-102
+src/zeo_core/integrations/github/operations/__init__.py                5      0 100.00%
+src/zeo_core/integrations/github/operations/issues.py                 34      0 100.00%
+src/zeo_core/integrations/github/operations/pull_requests.py         136      0 100.00%
+src/zeo_core/integrations/github/operations/repositories.py           67      1  98.51%   247
+src/zeo_core/integrations/github/operations/users.py                  11      0 100.00%
+src/zeo_core/integrations/github/protocols.py                         19      7  63.16%   16, 20, 24, 28, 39, 45, 51
+src/zeo_core/integrations/github/service.py                          202     17  91.58%   95-98, 116, 121-126, 158, 169, 177-180, 289-295
+src/zeo_core/integrations/github/utils/__init__.py                     2      0 100.00%
+src/zeo_core/integrations/github/utils/api.py                         85     17  80.00%   71-75, 79, 128-129, 140-148, 242, 274, 292
+src/zeo_core/integrations/google/__init__.py                           7      0 100.00%
+src/zeo_core/integrations/google/auth.py                             158      0 100.00%
+src/zeo_core/integrations/google/calendar/__init__.py                  7      0 100.00%
+src/zeo_core/integrations/google/calendar/models.py                  100      0 100.00%
+src/zeo_core/integrations/google/calendar/protocols.py                56     18  67.86%   34, 68, 81, 96, 112, 125, 142, 159, 174, 183, 192, 224, 228, 239, 245, 260, 273, 279
+src/zeo_core/integrations/google/calendar/service.py                 253     65  74.31%   141, 149, 157, 159, 161, 197-199, 220, 227-228, 253-254, 301-306, 321, 346-351, 383, 423-428, 447, 473-478, 514, 548-553, 575, 577, 579, 581, 615, 665-670, 689, 712-717
+src/zeo_core/integrations/google/config.py                           166      9  94.58%   255-260, 309, 453-456, 489
+src/zeo_core/integrations/google/credential_paths.py                 107      0 100.00%
+src/zeo_core/integrations/google/docs/__init__.py                      8      0 100.00%
+src/zeo_core/integrations/google/docs/models.py                       18      0 100.00%
+src/zeo_core/integrations/google/docs/protocols.py                    40     11  72.50%   34, 51, 63, 80, 95, 125, 129, 133, 140, 151, 158
+src/zeo_core/integrations/google/docs/request_builder.py              30      0 100.00%
+src/zeo_core/integrations/google/docs/service.py                     252     32  87.30%   272-274, 286, 292, 486-494, 569-577, 635-643
+src/zeo_core/integrations/google/drive/__init__.py                     7      0 100.00%
+src/zeo_core/integrations/google/drive/models.py                      56      8  85.71%   69-70, 78-79, 84-85, 101-102
+src/zeo_core/integrations/google/drive/operations/__init__.py          2      0 100.00%
+src/zeo_core/integrations/google/drive/operations/download.py         65      8  87.69%   58, 122, 140-142, 162-164
+src/zeo_core/integrations/google/drive/operations/folder.py           40      7  82.50%   69, 79-81, 133-135
+src/zeo_core/integrations/google/drive/operations/list_files.py       31      3  90.32%   86-88
+src/zeo_core/integrations/google/drive/operations/permissions.py      31      6  80.65%   70-72, 119-121
+src/zeo_core/integrations/google/drive/operations/upload.py           62      8  87.10%   79, 186, 203-208
+src/zeo_core/integrations/google/drive/protocols.py                   38     10  73.68%   35, 49, 73, 88, 100, 119, 135, 147, 156, 170
+src/zeo_core/integrations/google/drive/service.py                    376     28  92.55%   219-221, 276-277, 294, 330, 406, 638-639, 701-702, 748-753, 798-799, 846-851, 1037-1038
+src/zeo_core/integrations/google/drive/utils/__init__.py               2      0 100.00%
+src/zeo_core/integrations/google/drive/utils/api.py                   33      0 100.00%
+src/zeo_core/integrations/google/drive/utils/query.py                 30      5  83.33%   39-40, 47-48, 56
+src/zeo_core/integrations/google/mail/__init__.py                      5      0 100.00%
+src/zeo_core/integrations/google/mail/config.py                       10      0 100.00%
+src/zeo_core/integrations/google/mail/operations/__init__.py           2      0 100.00%
+src/zeo_core/integrations/google/mail/operations/attachments.py       91     18  80.22%   52-53, 94-95, 119-120, 127, 159, 177, 191, 194, 200-203, 208-211, 215-217
+src/zeo_core/integrations/google/mail/operations/auth.py               9      0 100.00%
+src/zeo_core/integrations/google/mail/operations/email.py            186      3  98.39%   479-481
+src/zeo_core/integrations/google/mail/protocols.py                    29      7  75.86%   37, 58, 79, 95, 104, 118, 132
+src/zeo_core/integrations/google/mail/service.py                     185      0 100.00%
+src/zeo_core/integrations/google/mail/utils/__init__.py                2      0 100.00%
+src/zeo_core/integrations/google/mail/utils/api.py                    37      1  97.30%   32
+src/zeo_core/integrations/google/ports.py                             13      0 100.00%
+src/zeo_core/integrations/google/serialization.py                      4      0 100.00%
+src/zeo_core/integrations/google/sheets/__init__.py                    8      0 100.00%
+src/zeo_core/integrations/google/sheets/models.py                    100      0 100.00%
+src/zeo_core/integrations/google/sheets/protocols.py                  51     17  66.67%   43, 72, 93, 114, 131, 148, 161, 178, 187, 202, 231, 235, 241, 252, 263, 270, 278
+src/zeo_core/integrations/google/sheets/request_builder.py            16      0 100.00%
+src/zeo_core/integrations/google/sheets/service.py                   246     25  89.84%   278-281, 332-334, 380-382, 438-440, 504-506, 574-576, 626-628, 698-700
+src/zeo_core/integrations/google/slides/__init__.py                    8      0 100.00%
+src/zeo_core/integrations/google/slides/models.py                     18      0 100.00%
+src/zeo_core/integrations/google/slides/protocols.py                  31      8  74.19%   35, 52, 64, 81, 96, 131, 135, 144
+src/zeo_core/integrations/google/slides/request_builder.py            19      0 100.00%
+src/zeo_core/integrations/google/slides/service.py                   160     30  81.25%   268-270, 320-328, 372-380, 443-451
+src/zeo_core/integrations/hosted/__init__.py                          10      0 100.00%
+src/zeo_core/integrations/hosted/client.py                            87      7  91.95%   93, 99, 101, 104-108, 153
+src/zeo_core/integrations/hosted/fake.py                              34      3  91.18%   20, 24, 28
+src/zeo_core/integrations/hosted/pairing.py                          128     10  92.19%   118, 129-130, 163, 177, 232-235, 252
+src/zeo_core/integrations/hosted/profile.py                           95      2  97.89%   64, 83
+src/zeo_core/integrations/hosted/registry.py                          44      0 100.00%
+src/zeo_core/integrations/hosted/resolution.py                        92      8  91.30%   92, 119-120, 126, 138, 174, 192, 203
+src/zeo_core/integrations/hosted/runtime.py                           18      0 100.00%
+src/zeo_core/integrations/hosted/services.py                         120     18  85.00%   76, 80, 87, 101, 129, 131, 138, 140-141, 158, 160, 164-165, 211-212, 226, 228, 271
+src/zeo_core/integrations/hosted/setup.py                            197      5  97.46%   90, 92, 127, 129, 131
+src/zeo_core/integrations/hosted/setup_catalog.py                     18      0 100.00%
+src/zeo_core/integrations/hosted/transport.py                        208     21  89.90%   119-120, 141-145, 156-157, 171-172, 193, 224, 244-245, 295, 301-302, 317, 319, 348
+src/zeo_core/integrations/hubspot/__init__.py                          5      0 100.00%
+src/zeo_core/integrations/hubspot/client.py                          234     22  90.60%   55, 121, 135-136, 140, 175, 181, 222, 226, 232, 234, 241, 255, 262, 279, 319, 334, 434, 437, 457, 471, 484
+src/zeo_core/integrations/hubspot/models.py                          154      9  94.16%   92, 125, 127, 189, 192-193, 226, 228, 307
+src/zeo_core/integrations/hubspot/service.py                          31      0 100.00%
+src/zeo_core/integrations/hubspot/transport.py                        58      2  96.55%   71, 73
+src/zeo_core/integrations/hubspot/workflow.py                         59      8  86.44%   27, 35, 54, 57, 97, 126, 130, 136
+src/zeo_core/integrations/jupytext/__init__.py                        10      1  90.00%   68
+src/zeo_core/integrations/jupytext/config.py                         105     14  86.67%   33-38, 114, 116-120, 246-253
+src/zeo_core/integrations/jupytext/converter.py                       87      0 100.00%
+src/zeo_core/integrations/jupytext/models.py                          18      0 100.00%
+src/zeo_core/integrations/jupytext/operations/__init__.py              4      0 100.00%
+src/zeo_core/integrations/jupytext/operations/to_notebook.py          94      8  91.49%   34-38, 71-72, 145-146
+src/zeo_core/integrations/jupytext/operations/to_script.py            80     10  87.50%   27-31, 64-65, 148-149, 161-162
+src/zeo_core/integrations/jupytext/operations/utils.py                63     14  77.78%   27-43, 79-82, 158-159
+src/zeo_core/integrations/jupytext/parity.py                          63      1  98.41%   56
+src/zeo_core/integrations/jupytext/protocols.py                       33      6  81.82%   45, 58, 84, 108, 128, 152
+src/zeo_core/integrations/jupytext/service.py                        239      8  96.65%   90-93, 260-265, 476
+src/zeo_core/integrations/kit/__init__.py                              5      0 100.00%
+src/zeo_core/integrations/kit/client.py                              269     17  93.68%   82, 135, 197, 208, 214, 222, 237, 240, 285, 296, 299, 394, 424, 475, 522, 551, 606
+src/zeo_core/integrations/kit/models.py                              155      8  94.84%   100, 179-181, 198, 201-202, 205
+src/zeo_core/integrations/kit/service.py                              31      0 100.00%
+src/zeo_core/integrations/kit/transport.py                            64      0 100.00%
+src/zeo_core/integrations/llms/__init__.py                            17      0 100.00%
+src/zeo_core/integrations/llms/clients/__init__.py                     5      0 100.00%
+src/zeo_core/integrations/llms/clients/anthropic.py                  158     21  86.71%   95-97, 117-119, 241, 336-348, 461-462, 487-491, 534-538
+src/zeo_core/integrations/llms/clients/base.py                        94      6  93.62%   165, 191-192, 213, 245-246
+src/zeo_core/integrations/llms/clients/mock.py                        36      0 100.00%
+src/zeo_core/integrations/llms/clients/ollama.py                     111     40  63.96%   137, 144, 163-182, 207-250, 315-316, 350-351, 370-372
+src/zeo_core/integrations/llms/clients/openai.py                     184     13  92.93%   112-113, 120, 182-183, 205, 240, 248-253, 387-389, 391
+src/zeo_core/integrations/llms/config.py                             108     28  74.07%   151-152, 194, 217-222, 238-272
+src/zeo_core/integrations/llms/execution.py                           29      4  86.21%   22, 26, 47-48
+src/zeo_core/integrations/llms/fallback.py                           184     36  80.43%   207, 266, 339, 345, 358-362, 379-386, 417-421, 433-436, 460-462, 487, 491, 497-499, 512, 519-534
+src/zeo_core/integrations/llms/models.py                             104      1  99.04%   180
+src/zeo_core/integrations/llms/protocols.py                           18      4  77.78%   38, 52, 57, 71
+src/zeo_core/integrations/llms/registry.py                            25      2  92.00%   78-79
+src/zeo_core/integrations/llms/service/__init__.py                   195      2  98.97%   57-59
+src/zeo_core/integrations/llms/service/dependencies.py                22      2  90.91%   44-46
+src/zeo_core/integrations/llms/service/initialization.py              70      4  94.29%   77, 129, 148, 156
+src/zeo_core/integrations/llms/service/integration.py                 98     12  87.76%   91, 101, 167-168, 232-234, 248-250, 260-262, 271-275
+src/zeo_core/integrations/llms/service/managed.py                     35      2  94.29%   28-29
+src/zeo_core/integrations/llms/service/operations.py                  31      0 100.00%
+src/zeo_core/integrations/loader.py                                   68      0 100.00%
+src/zeo_core/integrations/meetings/__init__.py                         5      0 100.00%
+src/zeo_core/integrations/meetings/adapters.py                       224      1  99.55%   233
+src/zeo_core/integrations/meetings/contracts.py                       51      0 100.00%
+src/zeo_core/integrations/meetings/runner.py                          72      0 100.00%
+src/zeo_core/integrations/meetings/runtime.py                         59      0 100.00%
+src/zeo_core/integrations/notebook/__init__.py                         4      0 100.00%
+src/zeo_core/integrations/notebook/bounded_client.py                  43     17  60.47%   49-71
+src/zeo_core/integrations/notebook/identity.py                        16      0 100.00%
+src/zeo_core/integrations/notebook/models.py                          41      0 100.00%
+src/zeo_core/integrations/notebook/processes.py                       69     11  84.06%   30-31, 50-51, 70-71, 84-86, 89-90
+src/zeo_core/integrations/notebook/service.py                        141      7  95.04%   43-44, 84, 208, 213, 249, 252
+src/zeo_core/integrations/notebook/worker.py                          47      4  91.49%   20, 81, 89-90
+src/zeo_core/integrations/notion/__init__.py                          12      0 100.00%
+src/zeo_core/integrations/notion/auth.py                              98      0 100.00%
+src/zeo_core/integrations/notion/client.py                           219      9  95.89%   158, 190-191, 236, 268, 355, 384, 431-432
+src/zeo_core/integrations/notion/config.py                            51      4  92.16%   31, 65, 85, 90
+src/zeo_core/integrations/notion/models.py                            79      2  97.47%   136, 177
+src/zeo_core/integrations/notion/oauth.py                            112     11  90.18%   110, 130, 143-144, 166, 210, 218-219, 228, 236-237
+src/zeo_core/integrations/notion/protocols.py                         26     10  61.54%   21, 27, 33, 42, 46, 56, 67, 76, 85, 91
+src/zeo_core/integrations/notion/service.py                          246     69  71.95%   103-109, 117-139, 145-179, 189, 206, 220-223, 241, 248-251, 256-260, 281, 283, 293-298, 340, 371, 403, 433, 470, 500, 532, 563
+src/zeo_core/integrations/notion/transport.py                          5      0 100.00%
+src/zeo_core/integrations/notion/upsert.py                           188     14  92.55%   115, 133, 185, 205, 237-238, 257, 278, 284-285, 355-356, 417, 420
+src/zeo_core/integrations/pandoc/__init__.py                           8      0 100.00%
+src/zeo_core/integrations/pandoc/config.py                           119     29  75.63%   32-37, 157-158, 190, 202-206, 227-228, 238-240, 256-257, 276-277, 287-291, 298-302
+src/zeo_core/integrations/pandoc/converter.py                        197     11  94.42%   46-51, 261-276
+src/zeo_core/integrations/pandoc/models.py                            29      0 100.00%
+src/zeo_core/integrations/pandoc/operations/__init__.py                6      0 100.00%
+src/zeo_core/integrations/pandoc/operations/html_to_md.py            223      4  98.21%   38-43
+src/zeo_core/integrations/pandoc/operations/md_to_docx.py            183     37  79.78%   35-58, 119, 151-152, 162, 166-167, 198, 205, 268-271, 274, 349, 384-385, 424-426, 445, 451, 457
+src/zeo_core/integrations/pandoc/operations/utils.py                 185     29  84.32%   29-55, 148-150, 209, 212-214, 220-222, 269-272, 449-457
+src/zeo_core/integrations/pandoc/protocols.py                         32      6  81.25%   43, 56, 82, 105, 120, 146
+src/zeo_core/integrations/pandoc/service.py                          215      2  99.07%   323, 340
+src/zeo_core/integrations/revolut/__init__.py                          5      0 100.00%
+src/zeo_core/integrations/revolut/client.py                           54      0 100.00%
+src/zeo_core/integrations/revolut/local/__init__.py                    4      0 100.00%
+src/zeo_core/integrations/revolut/local/__main__.py                   45      2  95.56%   50, 56
+src/zeo_core/integrations/revolut/local/auth.py                       94      1  98.94%   125
+src/zeo_core/integrations/revolut/local/session.py                   148      6  95.95%   112, 219, 275, 282, 298, 363
+src/zeo_core/integrations/revolut/local/store.py                     102      9  91.18%   75-80, 101, 131-133
+src/zeo_core/integrations/revolut/models.py                           84      0 100.00%
+src/zeo_core/integrations/revolut/service.py                          33      2  93.94%   36-37
+src/zeo_core/integrations/revolut/transport.py                        75      0 100.00%
+src/zeo_core/integrations/social/__init__.py                           0      0 100.00%
+src/zeo_core/integrations/social/bluesky/__init__.py                  10      0 100.00%
+src/zeo_core/integrations/social/bluesky/auth.py                     109      0 100.00%
+src/zeo_core/integrations/social/bluesky/client.py                    41      0 100.00%
+src/zeo_core/integrations/social/bluesky/config.py                    33      0 100.00%
+src/zeo_core/integrations/social/bluesky/credential_paths.py          47      0 100.00%
+src/zeo_core/integrations/social/bluesky/facets.py                    29      0 100.00%
+src/zeo_core/integrations/social/bluesky/protocols.py                  7      1  85.71%   21
+src/zeo_core/integrations/social/bluesky/service.py                   75      2  97.33%   154, 225
+src/zeo_core/modules/__init__.py                                       4      0 100.00%
+src/zeo_core/modules/discovery.py                                    291      0 100.00%
+src/zeo_core/modules/protocols.py                                     76     25  67.11%   63, 75, 84, 105, 117, 126, 137, 149, 157, 183, 198, 210, 229, 241, 255, 274, 286, 300, 318, 327, 346, 358, 380, 389, 401
+src/zeo_core/modules/registry.py                                     215     27  87.44%   97-101, 152, 625-627, 643-645, 663-697
+src/zeo_core/prompt/__init__.py                                        6      0 100.00%
+src/zeo_core/prompt/_internal/__init__.py                              0      0 100.00%
+src/zeo_core/prompt/_internal/enhancer.py                             24      0 100.00%
+src/zeo_core/prompt/_internal/registry.py                             24      0 100.00%
+src/zeo_core/prompt/_internal/selector.py                             35      0 100.00%
+src/zeo_core/prompt/api/__init__.py                                    0      0 100.00%
+src/zeo_core/prompt/api/public/__init__.py                             0      0 100.00%
+src/zeo_core/prompt/api/public/results.py                             22      0 100.00%
+src/zeo_core/prompt/models.py                                         19      0 100.00%
+src/zeo_core/prompt/packs/__init__.py                                  0      0 100.00%
+src/zeo_core/prompt/packs/internal/__init__.py                        12      0 100.00%
+src/zeo_core/prompt/plugin.py                                         13      0 100.00%
+src/zeo_core/prompt/service.py                                        70      0 100.00%
+src/zeo_core/prompt/strategies/__init__.py                             0      0 100.00%
+src/zeo_core/prompt/strategies/core.py                               125      0 100.00%
+src/zeo_core/tools/__init__.py                                        17      0 100.00%
+src/zeo_core/tools/adapter.py                                         71     13  81.69%   40, 48, 54-56, 58, 85, 108, 133, 136-138, 142, 144
+src/zeo_core/tools/authoring.py                                       80     14  82.50%   42-43, 46, 52-59, 74, 78, 81, 94, 99-100, 104
+src/zeo_core/tools/base.py                                            31     11  64.52%   78, 80, 94, 107-124, 176
+src/zeo_core/tools/builtin/__init__.py                                 0      0 100.00%
+src/zeo_core/tools/builtin/hubspot.py                                129      8  93.80%   90, 125, 169-171, 327, 531, 537-538
+src/zeo_core/tools/builtin/kit.py                                    157      4  97.45%   97, 109, 144, 186
+src/zeo_core/tools/capability_protocol.py                             11      0 100.00%
+src/zeo_core/tools/catalog.py                                        129     12  90.70%   39, 66-67, 110, 159, 163, 165, 234, 250, 313, 316, 320
+src/zeo_core/tools/compat/__init__.py                                  2      0 100.00%
+src/zeo_core/tools/compat/sovereign_style.py                          45      4  91.11%   63, 69, 79, 83
+src/zeo_core/tools/context.py                                         69     14  79.71%   67, 70, 86, 89, 92, 110, 113, 117, 135-136, 149, 159, 164, 170
+src/zeo_core/tools/definition_builder.py                              23      2  91.30%   71, 79
+src/zeo_core/tools/invoke.py                                         137     22  83.94%   76, 81-84, 109, 121, 139, 208, 218, 231, 237-240, 244, 252-253, 266-274
+src/zeo_core/tools/mixins/__init__.py                                  9      1  88.89%   89
+src/zeo_core/tools/mixins/env_init.py                                 50     14  72.00%   83-84, 124, 131, 154-181, 211-213
+src/zeo_core/tools/mixins/integration_enabled.py                      18      0 100.00%
+src/zeo_core/tools/mixins/lifecycle.py                                13      0 100.00%
+src/zeo_core/tools/mixins/output_handler.py                            0      0 100.00%
+src/zeo_core/tools/operations.py                                      19      1  94.74%   37
+src/zeo_core/tools/protocol.py                                         6      2  66.67%   51, 64
+src/zeo_core/tools/registry.py                                        99     10  89.90%   86, 89, 93, 119, 121-124, 141-142
+src/zeo_core/tools/services.py                                        31      2  93.55%   20, 35
+-------------------------------------------------------------------------------------------------
+TOTAL                                                              23801   2154  90.95%
+Required test coverage of 90% reached. Total coverage: 90.95%
+=========================== short test summary info ============================
+FAILED tests/authoring/test_receipt_failures.py::test_real_pandoc_receipts - ...
+FAILED tests/authoring/test_reference_consumer.py::test_reference_repeated_and_separate_environments
+2 failed, 4209 passed, 20 skipped, 23 warnings in 118.69s (0:01:58)
+make[1]: *** [Makefile:274: test] Error 1
+make: *** [Makefile:211: verify] Error 2
