@@ -63,3 +63,40 @@ from anywhere.
    `SSH HOST KEY FINGERPRINTS`.
 3. SOW 04 deploy templates (systemd, Caddy with a Cloudflare Origin certificate, the
    actuator, the off-server ARM64 artifact) are reviewed before anything is installed.
+
+## Update, 2026-10-08: firewall resolved
+
+The operator created the `zeo-production` hcloud context on matormini. The token was
+entered by the operator in their own terminal; this seat never saw it.
+
+**Readback** (`hcloud firewall describe 11757450`): `firewall-1`, applied only to server
+`169309321`.
+- **TCP 22** from:
+  - `109.175.157.1/32` and `109.175.157.4/32`;
+  - three Tailscale `100.x` addresses, which have no effect on a public firewall;
+  - `109.175.157.0/29`, added by the operator.
+- **TCP 443** from the 22 Cloudflare ranges.
+- **ICMP** from anywhere.
+
+There is no port 80 rule.
+
+**Root cause of the SSH timeouts:** matormini reaches Hetzner from `109.175.157.5`, as
+`SSH_CLIENT` on the server confirmed. That is neither `.1` (what Cloudflare sees) nor `.4`
+(what ipify sees). The office leaves from different addresses depending on the
+destination.
+
+**Verified:**
+- From matormini, 80, 443 and 8443 time out (dropped).
+- 22 accepts the admin key.
+- ICMP answers.
+- The server is labelled `app=zeoconnect`, `environment=production`, `project=zeo`.
+- Backups are enabled (window 10–14 UTC).
+
+**cloud-init:** `done`.
+
+**Still open:**
+- The server reports `reboot required` after the initial package upgrade. A reboot
+  waits on operator approval.
+- The SSH rule could be narrowed to `109.175.157.0/29` alone (or `.5/32` plus eng-uk's
+  address), and the `100.x` entries removed. Proposed, not done.
+- The host key is still trust-on-first-use.
