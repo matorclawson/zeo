@@ -1,0 +1,66 @@
+"""Rehearsal: one profrod.ai content-brief@1 from zeonewsroom's own fixture flow (no providers)."""
+from __future__ import annotations
+import json, sys
+from datetime import timedelta
+from pathlib import Path
+
+sys.path.insert(0, ".")
+from zeo_creator.contracts.common import canonical_digest
+from zeo_creator.contracts.editorial import PublicationObjective
+from zeo_creator.contracts.newsroom import PublicationSlot, SlotUrgency
+from zeo_creator.contracts.production import AttestationPolicy, AttestationRequirement, ContentBrief, ExtensionPayload
+from zeo_newsroom.aggregation import collect_window
+from zeo_newsroom.contracts import SourceDefinition, SourcePortfolio
+from zeo_newsroom.creator_bridge import CreatorBridge
+from zeo_newsroom.fixtures import creator_profiles
+from zeo_newsroom.storage import NewsroomRepository
+from tests.test_editorial_and_creator import NOW, WINDOW, OnePageCollector
+
+out = Path(sys.argv[1]); ext_digest = sys.argv[2]
+TEXT = ("New evaluation findings. The evaluation found that performance varies across "
+        "practical tasks. Details: https://example.test/report")
+repository = NewsroomRepository("sqlite+pysqlite:///:memory:"); repository.create_schema()
+bridge = CreatorBridge(repository)
+profile = next(p for p in creator_profiles() if p.publication_id == "profrod.ai")
+source = SourceDefinition(source_id="source_rehearsal", source_kind="official.notice",
+    connection_ref="connection_rehearsal", beat_refs=("beat_ai",), priority=1, language="en",
+    access_policy_ref="access.private-read@1", retention_policy_ref="retention.newsroom@1")
+portfolio = SourcePortfolio(portfolio_id="portfolio_rehearsal", created_at=NOW,
+    organization_id=profile.organization_id, publication_id=profile.publication_id, sources=(source,))
+collect_window(repository=repository, run_id="rehearsal_run_1", portfolio=portfolio, window=WINDOW,
+    collectors={source.source_id: OnePageCollector("rehearsal_item_1", TEXT)}, now=NOW)
+dossiers = bridge.update_story_graph(run_id="rehearsal_run_1", organization_id=profile.organization_id,
+    publication_id=profile.publication_id, audience_significance=f"Useful to {profile.audience_definition}", now=NOW)
+slot = PublicationSlot(slot_id="slot_rehearsal_episode", publication_id=profile.publication_id, desk_id="desk_ai",
+    content_kind="video.animated-episode", purpose="Explain the selected development", due_at=NOW + timedelta(hours=8),
+    urgency=SlotUrgency.DAILY, target_channels=profile.default_channels, story_dossier_refs=(dossiers[0].dossier_id,),
+    desired_audience_action="Understand and apply the lesson", risk_policy_ref="risk_ai@1",
+    approval_policy_ref=profile.approval_policy_ref)
+agenda, _ = bridge.plan_desk(organization_id=profile.organization_id, publication_id=profile.publication_id,
+    desk_id="desk_ai", coverage_window=WINDOW, slots=(slot,), edition_kind="creator.daily-slate",
+    update_policy_ref="updates.daily@1", human_editor_requirements=("desk-editor",), now=NOW)
+plan, briefs = bridge.create_production_handoffs(organization_id=profile.organization_id, profiles=(profile,),
+    agendas=(agenda,), objectives=(PublicationObjective(publication_id=profile.publication_id,
+        objective="Teach from verified developments", desired_audience_action="Apply one concrete lesson"),),
+    delivery_requirements=(AttestationRequirement(check_id="artifact.readable", policy=AttestationPolicy.REQUIRED),
+        AttestationRequirement(check_id="content.claims-traceable", policy=AttestationPolicy.REQUIRED)),
+    planning_window=WINDOW, due_at=NOW + timedelta(hours=8), now=NOW)
+(brief,) = briefs
+base = brief.model_dump(mode="json")
+assert brief.content_digest == canonical_digest(brief)
+def emit(name, data):
+    data = {k: v for k, v in data.items() if k != "content_digest"}
+    model = ContentBrief.model_validate(data)  # Creator recomputes content_digest
+    text = json.dumps(model.model_dump(mode="json"), indent=2, sort_keys=True) + "\n"
+    (out / name).write_text(text)
+    return model
+without = emit("content-brief-rehearsal-no-extension.json", base)
+ext = ExtensionPayload(namespace="com.profrod.production", schema_id="internal-creative-brief",
+    schema_version="1.0.0", schema_digest=ext_digest,
+    payload={"targets": ["episode", "hud", "comic-slides"], "brand": "profrod",
+             "source_slug": "900-newsroom-rehearsal-evaluation-findings"})
+withx = emit("content-brief-rehearsal.json", {**base, "producer_extension": ext.model_dump(mode="json")})
+print("dossier", dossiers[0].dossier_id, "source_refs", withx.source_refs)
+print("no-ext digest", without.content_digest); print("with-ext digest", withx.content_digest)
+print("source_content", repr(withx.source_content.content[:300]))
+print("claims", [c.model_dump(mode='json') for c in withx.evidence_claims])
