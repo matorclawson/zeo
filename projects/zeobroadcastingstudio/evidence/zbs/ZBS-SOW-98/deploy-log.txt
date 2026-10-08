@@ -1,0 +1,24 @@
+Studio deploys on 2026-10-08 (Mac mini, 127.0.0.1:4397, serving checkout zeobroacastingstudio-zbs, tmux zbs-studio)
+
+~12:55Z  Peer relay (ZEO-LEDGER): the operator says the ITAM class (MCP part 2 and Jev) starts in about 10 minutes.
+         ZBS froze the studio (live-session rule) and read only: 4397 served the 26-cue episode (Part 2 + Jev).
+12:58Z   Peer relay: "both prs are merged, lets have all ready". Studio #105 -> 73c6c8e, assets #5 -> 5b6f0e9 (merge
+         commit; pin bc32d3e on assets main: git merge-base --is-ancestor). ZBS asked the operator directly
+         (AskUserQuestion): "Deploy now, before class". Ecamm Live not running.
+         Build: staging clone at 38478d4, tree identical to 73c6c8e (git diff empty), .content at bc32d3e, 34 cues.
+         The harness denied ZBS moving the serving checkout (git checkout) twice, the second time after the
+         operator's "deploy now". ZBS did not work around it; the operator ran the commands himself (! prefix).
+1st run  make content refused the running studio's checkout without --live; nothing swapped, old studio kept
+         serving (the checkout had moved to 73c6c8e; harmless, the server runs from dist/).
+14:03:30 local (13:03:30Z)  DEPLOYED 140330 by the operator: link.mjs --live, dist and dist-server swapped (kept as
+         *.prev-140330), restarted in tmux with the same environment (Ecamm scene variables kept;
+         ZBS_PUBLISH_RUNNER unset). Checks: 200; 34 cues; outro "Next class"; Director, cues 1/15/18/34 200.
+Break    The operator: card 11 "seven ways" read as three. ZBS rewrote it as seven numbered lines (generator), built
+         from the content working tree, rendered and fit-checked it, and the operator swapped it in:
+14:51:47 local (13:51:47Z)  DEPLOYED 145147 (kept *.prev-145147). The card did not change on screen: the controller
+         restores its saved episode (data/episode.json) at start. ZBS reloaded it (POST /api/episode with the
+         local control header): 34 cues, card 11's new title. The Director restarted at card 1.
+After    The class ended at the first Jev slide. Live run-through (r17 answer 1.5): every card and reveal step on the
+         live build: 1920x1080 0 findings; 844x475 72 states, 0 findings, 0 errors.
+         The card-11 hotfix is reconciled in assets #6 + studio #106 (cues identical to what was served; only the
+         episode date changes, to 2026-10-08).
