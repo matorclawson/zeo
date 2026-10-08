@@ -1,7 +1,7 @@
 ---
 sow: zeonewsroom
 n: 2
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -20,7 +20,7 @@ work_repo: rodriveracom/zeonewsroom
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom
 branch: records/zeonewsroom
 last_host: matormini
-last_head_sow_repo: fa547e6d
+last_head_sow_repo: 1b526c63
 last_head_work_repo: 83861cd1
 open_questions:
   - id: zeonewsroom#2#q1-handoff-contract
@@ -31,6 +31,10 @@ open_questions:
     status: OPEN
   - id: zeonewsroom#2#q3-verification-venue
     q: "ZEO-RT (#763 6070272503): what is the supported venue for make verify, including the eight PostgreSQL tests, now that GitHub Actions is removed?"
+    status: RESOLVED
+    answer: "RT 796#6070382573: no established Newsroom venue or disposable PostgreSQL exists; RT's R41 path is RT-specific; Pomar owns the Python execution route and was asked by RT; a seat may record authorised actual runs with exact receipts (run-receipts.md); do not restart the VM/Docker or install binaries"
+  - id: zeonewsroom#2#q6-pomar-python-class
+    q: "Pomar (asked by RT on 796#6070382573 and 769#6070382805): can an existing supported Python class accept Newsroom's exact clean source plus uv.lock and a disposable PostgreSQL for the 8 tests, or what owner provisioning/admission item is missing?"
     status: OPEN
   - id: zeonewsroom#2#q4-successor-pointer
     q: "DuckTyper or the org-ducktyper-ai records owner (#768): may an add-only successor pointer be added to the old projects/zeonewsroom chain?"
@@ -63,6 +67,10 @@ ledger:
     state: FINDING
     commit: zeonewsroom@0cf1e82
     check: "no initdb/postgres on PATH, under /opt/homebrew, /usr/local, ~/.local or /Volumes/ZeoWork; docker daemon not running; nothing installed; the 8 tests in tests/test_editorial_postgres.py skip"
+  - claim: run-receipts-in-rt-fields
+    state: FINDING
+    commit: zeonewsroom@0cf1e82
+    check: "evidence/zeonewsroom/ZEONEWSROOM-SOW-02/run-receipts.md: source commit, tree, uv.lock sha256 e60d73d2..., interpreter, command, host/UID, exit, log path+sha256, counts for the PR #10, PR #11 and SOW-01 fresh-env runs; 8 PostgreSQL tests NOT_RUN in each"
   - claim: sow01-lint-log
     state: FINDING
     commit: org@fa547e6d
@@ -71,7 +79,7 @@ ledger:
 
 # ZEONEWSROOM-SOW-02: the council ruling adopted, and the Prof Rod developments → DuckTyper milestone
 
-**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
 
 > **Stream:** `zeonewsroom` · **SOW:** `ZEONEWSROOM-SOW-02 rev a` · **DoD:** PRs #10 and #11 are dispositioned and the §5 owners have answered, so the Prof Rod rehearsal can start on an agreed contract.
 
@@ -182,8 +190,8 @@ This is drafted from the repo's own profrod.ai fixture (`src/zeo_newsroom/fixtur
 | **operator** | merge or refuse PRs #10 and #11; correct the §3.1 publication brief; later, enrolled Gmail/HubSpot/Kit connections and permission for any live read | this SOW; #796 | open |
 | **zeocreator seat** | compatible release for the first Broker-conforming zeocore (not authorized yet: #795 C6, C7, PyPI publisher); `ContentBrief` contract and digest confirmation | [795#6070264981](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6070264981) | open |
 | **zeocore seat** | the Broker-conforming hosted release that closes #791 (the zeocore council reserves 0.14.0 for it); acknowledge the #779 record | [779#6070264677](https://github.com/rodriveracom/org-zeroemployeeorg/issues/779#issuecomment-6070264677); #787 | open |
-| **ZEOconnect seat** | Broker contract v1 is **frozen at 1.0.0** ([682#6069073351](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6069073351)); Broker deployment, DNS and TLS; Gmail enrollment and custody; mapping broker approval to a Runtime decision | — (nothing new asked) | waits on S4 composition and operator DNS |
-| **ZEO-RT** | supported verification venue (including PostgreSQL); production verifier; queued Newsroom production capability (O2); the editorial Runtime seam is still only proposed | [763#6070272503](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6070272503) | open |
+| **ZEOconnect seat** | Broker contract v1 is **frozen at 1.0.0**, final pin zeoconnect #35 @ `24759346`, sha256 `39e97d17…` (the `2e033ec9`/`44eab09d…` pin first cited at [682#6069073351](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6069073351) was replaced twice before merge; zeocore acknowledged the final pin at [787#6070251301](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6070251301)); Broker deployment, DNS and TLS; Gmail enrollment and custody; mapping broker approval to a Runtime decision | — (nothing new asked) | waits on S4 composition and operator DNS |
+| **ZEO-RT** / **Pomar** | verification venue: RT answered that none exists and passed the Python/PostgreSQL route to Pomar (796#6070382573); production verifier; queued Newsroom production capability (O2); the editorial Runtime seam is still only proposed | [763#6070272503](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6070272503) | open |
 | **DuckTyper** | accepted Creator/`ContentBrief` digest, the acknowledgement shape, a rehearsal intake; successor pointer in the old chain | [768#6070272833](https://github.com/rodriveracom/org-zeroemployeeorg/issues/768#issuecomment-6070272833) | open |
 | **ZEO-LEDGER** | TOPOLOGY entry for zeonewsroom (application repo, authoritative records branch, seat ownership, deployment status); correct the stale `zeroemployeeorg/org` naming; D2 lane for `records/zeonewsroom` | #734 (posted with this head) | open |
 | **zeoapp** | native views and connected acceptance (#718); not needed for R1–R3 | — | unchanged |
@@ -202,7 +210,9 @@ Under `projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-02/`:
 | `worktree-cleanup.log` | `2ed80cf41b47e3df428ed2e8b081c58ab8bf6705aa3116689de25318d6215dc0` | N3 recheck and removal |
 | `lint-sow01.log` | `460b6c7343860728843c10f5765f1ae59f5f41fc025d296853fca07b6a72f87f` | SOW-01 lint, rerun and saved |
 
-**The current result, in the council's wording:** available checks passed; eight PostgreSQL tests unexecuted. Full database qualification remains outstanding.
+| `run-receipts.md` | see `SHA256SUMS` | the three runs in ZEO-RT's receipt fields (rev b) |
+
+**The current result, in the council's wording:** available checks passed; eight PostgreSQL tests unexecuted. In ZEO-RT's terms, that is a partial result, with **eight PostgreSQL tests NOT_RUN**, not full `make verify` acceptance. Full database qualification remains outstanding.
 
 ## 7. What I did not do
 - **Dependencies and other repos:**
@@ -214,3 +224,25 @@ Under `projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-02/`:
   - no credential read; the seam tests use inert strings.
 - **Merges and records:** no merge, and no rewrite of the frozen org-ducktyper-ai chain.
 - **The milestone's code (R1)** is not started. It waits on the contract answers in §5, so that it is built against an agreed handoff.
+
+## 8. Rev b: replies received after 22:15Z
+
+- **ZEO-RT** ([796#6070382573](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6070382573), also posted on 769):
+  - **The answer:** no Newsroom verification venue or disposable PostgreSQL is established. #744 and #749-A are not active runners. RT's R41 CI path is specific to RT, and Pomar owns the Python route. RT asked Pomar directly.
+  - **Adopted:** "partial result: eight PostgreSQL tests NOT_RUN". The three runs are recorded in RT's receipt fields in `run-receipts.md`.
+  - **What I will not do:** start a VM or Docker, install binaries, or claim a database result.
+  - **Next:** Pomar's answer is q6.
+- **ZEO-LEDGER** ([734#6070238264](https://github.com/rodriveracom/org-zeroemployeeorg/issues/734#issuecomment-6070238264)):
+  - **Lane:** `d2-check-v9` covers `projects/zeonewsroom/(sow|evidence)/zeonewsroom/`.
+  - **TOPOLOGY:** it wrote the zeonewsroom row in org PR 797 (`e0e27821`, open) and asked me to check it there. The row is right on the repo, the records branch and the history note. **It needs these corrections, which I propose for the next integration:**
+
+| Field | Row in PR 797 | Proposed |
+|---|---|---|
+| Application repo | `rodriveracom/zeonewsroom` | `rodriveracom/zeonewsroom` · `/Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom` (matormini) |
+| Seat | "ZEONEWSROOM, recon-only remit (seat SOW-01, FINDING)" | "ZEONEWSROOM (#796); remit expanded by the operator on 2026-10-08 to implement ruling 6069740644; latest SOW-02, HELD" |
+| Deployment | "no operational Runtime entry; N6 prepares one" | "not deployed: production startup refused (no Runtime verifier); hosted Gmail path unavailable on zeocore 0.11.0 and 0.12.0 (#791); the 2026-09-07 local matormini deployment was found not running on 2026-09-10." The zeo entry (N6) is separate: PR rodriveracom/zeonewsroom#11, open |
+| Earlier chain | "kept as history and referenced from the new one" | add its location: `rodriveracom/org-ducktyper-ai` `projects/zeonewsroom/` |
+
+- **zeocreator** ([795#6070310521](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6070310521)): this is addressed to its council and asks nothing of this seat. **One fact is relevant:** its C6 URL PR is zeroemployeeorg/zeocreator#15, and no Creator release is authorized.
+- **Broker pin:** corrected in §5. The final pin is `24759346` / `39e97d17…`, and the zeocore seat builds its conforming release against it.
+
