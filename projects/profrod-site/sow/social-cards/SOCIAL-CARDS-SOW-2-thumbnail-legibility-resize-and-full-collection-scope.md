@@ -29,7 +29,7 @@ ledger:
     commit: profrod-site@UNCOMMITTED
     check: "Coordinator (relaying a direct operator visual comparison) caught a REAL bug in this stream's own first RULING-059 pass: fit_title stepped down a coarse 8-value ladder (108/96/84/74/64/56/48/42) and returned the FIRST size clearing <=3-lines-and-fits-box_h, not the LARGEST such size. For a long title, width forces wrapping to 3 lines at a size well below what the 420px height budget actually allows, so a long title rendered both smaller than necessary AND left a visible dead-space gap below the text (draw_title pinned to a fixed top margin, no vertical centering) — read exactly as 'trapped in a fixed container,' the operator's own words, confirmed by viewing transformation-tracker-with-claude-code.webp (56 chars) beside design-to-code-handoff.webp (34 chars) directly. Fixed: fit_title now scans TITLE_FONT_SIZE_MAX(116)..TITLE_FONT_SIZE_MIN(34) at a 2pt step (not an 8-value ladder) and returns the FIRST (=LARGEST) size satisfying both constraints — a true max-size search, not an early-accept. draw_title now vertically centers the wrapped block within TITLE_BOX_H via `extra = max(0, TITLE_BOX_H - block_h); y = TITLE_MARGIN_TOP + extra // 2`, so a block that doesn't fully use its height budget centers rather than floats at the top with dead space below."
     gate: "Re-rendered transformation-tracker-with-claude-code.webp and design-to-code-handoff.webp after the fix, viewed both with the Read tool: the long title is now visibly larger, vertically centered with no dead-space gap, and reads as a legitimate citizen next to the short title (not identical per-character size — a 56-char title in the same box as an 11-char title necessarily renders smaller per-character, that is the honest tradeoff of fitting more words — but no longer trapped/wasted). Re-ran the 300px downscale test on the TRUE shortest (11-char 'Claude Code', stack collection — shorter than any course title) and TRUE longest (56-char, courses) across ALL FOUR collections, not courses alone: both legible, title readable in each, url mark unaffected by the change"
-    gate: "uv run scripts/social_card.py --downscale-preview claude-code and --downscale-preview transformation-tracker-with-claude-code, both viewed at 300px wide"
+    gate_also: "uv run scripts/social_card.py --downscale-preview claude-code and --downscale-preview transformation-tracker-with-claude-code, both viewed at 300px wide"
   - claim: all-four-collections-generation-shipped
     state: SHIPPED
     commit: profrod-site@UNCOMMITTED
@@ -50,6 +50,8 @@ ledger:
     commit: profrod-site@UNCOMMITTED
     check: "make images-check -> all 5 gates pass, check-social-cards now scans 12 (was 7); npx astro check -> 0 errors, 0 warnings; npx vitest run -> 17 files, 148/148 pass; node scripts/content-lint/index.mjs --all -> 166 files, all pass their floor. All four run AFTER both the initial RULING-059 resize AND the title-autofit bugfix, not just before it."
     gate: "the exact four commands named in both spawn messages this session, re-run in full after the second (bugfix) pass, not just after the first"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by; YAML: a ledger item's second, different gate key renamed gate_also, value unchanged"
 ---
 <!-- >>> [FROM: social-cards] [TO: MASTER (profrod-site)] -->
 

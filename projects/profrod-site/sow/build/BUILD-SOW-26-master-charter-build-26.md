@@ -4,10 +4,8 @@ project: profrod-site
 schema_rev: 17
 done_when: "make verify -> 6/6 gates pass"
 restaufwand: 0
-project: profrod-site
 rev: z
 n: 26
-schema_rev: 17
 created: 2026-08-08
 updated: 2026-08-08
 supersedes: 
@@ -19,6 +17,8 @@ work_repo: profrod-site
 work_worktree: /Users/rodbot/code/profrodai/profrod-site
 branch: feat/build
 issue_first: true
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by; YAML: removed the second, identical project and schema_rev lines"
 ---
 <!-- >>> [FROM: MASTER (profrod-site)] [TO: build] -->
 

@@ -288,7 +288,7 @@ ledger:
       correctly 400'd (no GitHub client id/secret configured in the local instance either
       -- expected and correct, since this stream has no real OAuth app credentials, per the
       honesty constraint)."
-    gate: "See check field above -- both the automated 7-test suite and the live dev-server
+    gate_also: "See check field above -- both the automated 7-test suite and the live dev-server
       curl are the gate."
   - claim: build-breaking-finding-test-file-inside-src-pages-gets-bundled-as-a-route-
       caught-and-fixed
@@ -422,6 +422,7 @@ ledger:
       node scripts/check-rls-coverage.mjs (unchanged, 1 table, zero violations); git push
       origin school-backend (succeeded x3, pre-push hooks green); git log --oneline
       origin/main | grep -E '908047f|18dcfbd|b054ded' (empty -- confirms isolation)"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: YAML: a ledger item's second, different gate key renamed gate_also, value unchanged"
 ---
 
 # SOW-3: school-backend Batch 3 (Renames + auth) — the lead-capture context and /school

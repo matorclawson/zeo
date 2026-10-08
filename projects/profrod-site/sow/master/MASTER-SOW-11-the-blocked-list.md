@@ -16,7 +16,6 @@ work_worktree: /Users/rodbot/code/profrodai/profrod-site
 branch: main
 last_host: matormini-01
 issue_first: true
-updated: 2026-08-16
 done_when: "the zeo owner ships the ruling-collision VOIDED-exclusion + era-condition fix AND the answered_by/requested_by body-vs-frontmatter fix named in this SOW — both still open; every row this SOW tracked has since landed via an explicit operator bypass (see the operator-landed-the-batch-directly section), which resolves the row-level exposure but not the tool defects themselves"
 restaufwand: 1
 ledger:
@@ -24,6 +23,8 @@ ledger:
     state: FINDING
     commit: "profrodai/org@c793b61 (last confirmed HEAD before this filing)"
     check: "git status --short and git diff --cached --name-status at profrodai/org root, run immediately before writing this file, enumerated every staged-but-uncommitted path. Cross-checked against the profrod-site Sparring seat's own report of its corpus-cartography charter being staged-and-blocked. This list is the union of both, by path and seat, per the Sparring directive's own instruction: 'make it a file the moment the gate permits.'"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by; YAML: removed the second, identical updated line"
 ---
 
 # MASTER SOW-11 - the blocked list (per Sparring's directive, filed the moment the gate permits)

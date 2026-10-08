@@ -18,7 +18,6 @@ branch: worktree-agent-aab1eccc76351443b
 last_host: rodbot
 last_head_sow_repo: 784ec28
 last_head_work_repo: b91b877
-issue_first: true
 done_when: "all 33 lesson files under content/courses/tools-memory-and-multi-agent-systems/lessons/ read in full and audited against avoid-ai-writing edit-mode rules; node scripts/lint-content.mjs run on all 33 with --json; per-file score >=90 confirmed or a plateau reason recorded -> DONE, this rev closes it"
 restaufwand: 0
 ledger:
@@ -42,6 +41,8 @@ ledger:
     commit: "n/a — read-only recon; confirmed pre-existing on unmodified HEAD, not caused by this session"
     check: "make verify -> fails at check-webp: 'MISSING rod-headshot-128.webp (from rod-headshot.jpg)' inside images-check, error propagates through gates/verify. git status --short was empty and git diff --stat was empty in work_worktree for the entire session (confirmed both before AND after the failing run) — this red exists on HEAD b91b877 untouched by content-quality work, is a public/ static-asset image-pipeline issue (svg_to_webp / fit_card_webp staleness on a headshot asset), and touches nothing under content/courses/. Filed as a finding per the charter's circle-of-control rule, not fixed."
     gate: "make verify"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by; YAML: removed the second, identical issue_first line"
 ---
 
 # SOW-2: tools-memory-and-multi-agent-systems — already clean, zero AI-isms found
