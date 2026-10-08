@@ -140,3 +140,26 @@ project is empty, so moving it now costs nothing; later it would mean a migratio
 - **No migrations were pushed.** The receipt guard and #722 require a first execution on
   an **authorised non-production** venue. This project is production. The elders stated
   that the freeze is not to be routed around by writing a receipt.
+
+## Update, 2026-10-08: Supabase project moved to Frankfurt
+
+The operator deleted the Ireland project (`rcwwvyutvqzjwivcufdn`; it no longer appears in
+`supabase projects list`). They created `zeoconnect-production` again as
+**`tkidehqviltrkdyloeqi`** in **`eu-central-1`**: `ACTIVE_HEALTHY`, Postgres 17.11.0.003.
+
+**Local repository:**
+- relinked to the new project (only `supabase/.temp/` changes, which git ignores; the
+  working tree stays clean);
+- pooler host `aws-1-eu-central-1.pooler.supabase.com`.
+
+**Database:** `migration list --linked` shows 18 local migrations and **0 applied**. The
+database is empty and nothing was pushed.
+
+**From the server:**
+- TCP connect to the pooler takes about 11 ms on both 6543 and 5432 (Ireland was about
+  30 ms).
+- The direct `db.<ref>.supabase.co` host resolves to IPv6 only. The server has IPv6, but
+  the runtime uses the pooler anyway.
+
+**Still pending:** the authorised non-production venue for the first migration run. That
+is required by the receipt guard and #722.
