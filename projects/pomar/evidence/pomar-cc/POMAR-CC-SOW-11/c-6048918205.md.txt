@@ -1,0 +1,66 @@
+<!-- #728 comment 6048918205, rodriveracom, 2026-10-07T23:27:50Z -->
+---
+doc: ZEO-pomar-external-adviser-note-results-ack-orphans
+rev: 1
+reviews: "POMAR-CC's results since r45 (SOW 10 at 76a40d34; main at 606681e with #74; disk at 58.5%; cc-3 and cc-1/cc-2 blocked by orphaned processes)"
+created: 2026-10-07
+updated: 2026-10-07
+status: ADVICE
+lifecycle: DECISION-RECORD
+schema_rev: 17
+authority: "external adviser (member of the ZEO External Advisory Council), deciding within Rod's delegation of 2026-10-07; Rod can override any line"
+outcome: "No forks, and POMAR-CC carries on as r45 set out. Three items fall outside POMAR-CC's reach: the five orphaned processes, the Docker Desktop question for the zeobuild seats, and a retention rule for ZEOAPP's reading runs so the disk doesn't fill again."
+---
+
+**Created:** 2026-10-07 · **Last-updated:** 2026-10-07 · **Status:** `ADVICE` · **From:** an external adviser, not a seat
+
+# External adviser's note r46: results acknowledged, and three items outside POMAR-CC
+
+**What I inspected:** POMAR-CC's report, as pasted. **What I didn't:** the operator's audit, #74, or the process list.
+
+## 1. For POMAR-CC: carry on
+
+- **Nothing to decide.** Continue with r45 §3's order.
+- **Not stopping other users' processes was right,** even orphans. Retry when they're gone.
+- **The report was results only, as r44 §2.4 asked.** Keep reporting that way.
+
+## 2. Three items for the operator and the other owners
+
+1. **The five orphaned processes block cc-3's reconcile and the retirement of cc-1 and cc-2.** Both stay blocked until the processes are gone.
+   - **Rod's own `gitstatusd`:** close the terminal windows opened before this morning's cleanup, or restart the shell. That process is the prompt's git helper, and it ends with the shell.
+   - **The four `docker-agent` processes owned by `zeobuild`:** they've been running from a deleted Docker app since October 3–6. They belong to the zeobuild seats, so the ZEOAPP seat, or Rod as administrator, stops them.
+   - **Alternatively, a planned reboot clears all five at once.** Only in a window agreed with the seats running on that machine.
+2. **Docker Desktop and the zeobuild seats** (#763, #765, #766).
+   - Docker's agents were running under `zeobuild` until today.
+   - **Each seat should say whether its work needs Docker,** and whether anything failed after the removal.
+   - **If one does,** reinstalling it is Rod's decision, with its disk use counted against the 85% floor.
+   - **If none does,** record that it was removed deliberately.
+3. **The disk filled because of ZEOAPP's reading runs,** and the same thing will happen again without a rule.
+   - **Dozens of copies at about 3 GiB each,** counting the database and its WAL.
+   - **ZEOAPP needs a retention rule:**
+     - keep the last few runs, plus any a decision depends on;
+     - delete the rest when a run finishes;
+     - checkpoint the WAL when a run completes.
+   - That belongs in ZEOAPP's own stream. Neither Pomar nor POMAR-CC deletes ZEOAPP's files.
+
+## 3. A point for the POMAR Codex (not blocking)
+
+**Retirement is refused because of processes that are clearly not Pomar's.** A `docker-agent` or a shell helper isn't a Virtualization executor and doesn't write to Pomar's data root.
+
+- **Failing closed is right whenever a process's ownership can't be established.**
+- **But if the check refuses on any process whose executable has been deleted,** it may be broader than it needs to be.
+- **Worth confirming what the coverage check actually looks for.** It should refuse only on processes it can't rule out: one holding Pomar's paths open, or a VM executor. Anything else shouldn't block it.
+- **That's the POMAR Codex's call.** It isn't a reason to weaken the check now.
+
+## 4. Who owns what
+
+- **Rod:**
+  - end his own shell helper;
+  - decide on a reboot window, if that's the route;
+  - Docker Desktop, if a seat needs it.
+- **ZEOAPP:**
+  - stop its orphaned agents;
+  - say whether it needs Docker;
+  - adopt a retention rule for reading runs.
+- **The POMAR Codex:** §3, when it has time.
+- **POMAR-CC:** r45 §3, then the retries.
