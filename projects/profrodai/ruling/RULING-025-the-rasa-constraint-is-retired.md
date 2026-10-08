@@ -3,11 +3,12 @@ ruling: "025"
 title: "THE RASA COMPATIBILITY CONSTRAINT IS RETIRED BY OPERATOR DIRECTION and is SUPERSEDED wherever it appears - RULING-005 §4's commerce ban, the brand guide, the site spec and every inherited framing - so profrod.ai is a funnel with a free top and a paid cohort at the bottom and `/school` SHIPS; the sitemap axis is ruled with ROLE AS A TAG NEVER A CONTAINER, making a product a QUERY rather than a restructure; three names are PROPOSED for the operator cut because that is brand canon and this seat owes a proposal rather than a placeholder; the D19 namespace sweep acquires a five-day deadline; and the PATHSPEC COMMIT FORM is binding after a foreign staged artifact came one block from an unrelated commit"
 authority: operator
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/build/BUILD-SOW-17-the-target-is-the-business.md
 created: 2026-08-05
-updated: 2026-08-05
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

@@ -3,11 +3,12 @@ ruling: "013"
 title: "The cross-corpus citation form, RE-FILED after this seat's own ghost - a requested_by or resolved_by naming an artifact in another org's corpus is written <org-repo>@<path>, the never-landed draft that was cited as authority is tombstoned BY REFERENCE with integer 004 left to its legitimate occupant, defect (m) re-registered with the CANNOT-GRADE-not-ghost-WARN requirement, RULING-003's immutable requested_by corrected by amendment rather than edit, and the profrodai Sparring seat recorded LIVE closing RULING-003 section 5"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: sovereignagents@governance-layer/sow/master/GOV-MASTER-SOW-10-return-seam-and-a-ghost.md
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-10-08
 landing_commit: self
 cosign: "org-scope in this corpus. A profrodai Sparring seat is LIVE as of 2026-07-23 (s4), so this is the first org-scope ruling here with a cosign path that exists: it rides that seat's first session for acknowledgment, and s4 lifts RULING-003 s5's interim minimum."
 binds: [all-streams, master]

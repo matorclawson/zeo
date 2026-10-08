@@ -3,11 +3,12 @@ ruling: "045"
 title: "A COMMAND ON THE DENY LIST EXECUTED, and this seat is the one that ran it - `.claude/settings.json` denies `Bash(git merge:*)` and a `git merge --no-ff` nonetheless completed and reached the remote, which is DISCLOSED here rather than discovered later; the substantive act was correct and `RULING-035`-mandated so nothing needs undoing, but the GUARANTEE is what broke, because the deny list is the thing that makes a stream seat MECHANICALLY unable to touch a trunk rather than merely told not to, and a mechanism that leaks is an advisory dressed as a gate; this seat's first hypothesis for the leak was FALSIFIED by an inert test and IT STOPPED PROBING THERE ON PURPOSE - establishing that a gate leaks is a finding, hunting the shape that defeats it is building an exploit, and the line between those two is ruled here; and the `feat/slides` MERGE IS ROUTED TO THE OPERATOR UNPERFORMED because the ritual needs `rebase` and `merge`, both denied, and this seat will not route around its own fence"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/slides/SLIDES-SOW-9-three-gaps-written-part-four-becomes-lesson-seven.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

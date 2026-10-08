@@ -3,11 +3,12 @@ ruling: 200
 title: "profrod-site's entire deny list was silently deleted by an unrelated commit for 8 days, zero mechanical protection, restored - and it was the SAME glob-matching weakness RULING-045 already found, not a fixed mechanism"
 authority: master
 scope: org
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-16 (investigate profrodai + zero-employee hardening, in-session)
 created: 2026-08-16
-updated: 2026-08-16
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 binds-class: role

@@ -3,13 +3,14 @@ ruling: "201"
 title: "The school backend and the cohort buyer: Astro-SSR + Supabase Cloud, OAuth-only, Resend, Kit list-of-record; and the 5k-discretionary-authority ICP that reconciles the magnet/cohort seam"
 authority: operator
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "operator directive 2026-08-18: relay and confirm-to-mint of a Sparring session's
   drafted ruling (see §12 closeout note below — the originally-named intake file does not exist
   on disk as of landing and is a known gap, not silently cited as if verified)"
 created: 2026-08-16
-updated: 2026-08-21
+updated: 2026-10-08
 landing_commit: self
 binds: [school-backend, course-migration]
 binds-class: stream

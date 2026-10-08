@@ -3,11 +3,12 @@ ruling: "019"
 title: "THE ENUMERATION DUTY WAS UNRUNNABLE FROM THE PLACE EVERY STREAM WORKS - `ls ruling/` in a stream worktree reads that worktree's BRANCH, not the trunk where rulings land, so a stream on a feature branch is structurally blind to every landed ruling in both homes and `git fetch` does not change it; MEASURED at 75 commits behind with two landed rulings reading zero; the duty is REPLACED by a ref-scoped enumeration that works from any worktree on any branch, and RULING-014's no-relay design depended on the broken form"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/motion-elements/MOTION-ELEMENTS-SOW-17-the-binary-is-absent.md
 created: 2026-08-02
-updated: 2026-08-02
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

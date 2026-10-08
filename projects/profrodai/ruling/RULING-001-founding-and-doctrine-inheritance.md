@@ -3,11 +3,12 @@ ruling: "001"
 title: "The founding of profrodai/org - the per-org convention instantiated, doctrine INHERITED from sovereignagents/org at Rev 16 with cross-org citations resolved by project qualification, this repo's own flat ruling counter opened at 001, projects defined as the org's code repos with the seeded list declared INCOMPLETE by construction, and the re-sync duty that keeps two orgs' doctrine from silently diverging"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-07-23 (scaffold profrodai/org; each repo gets its own stream) - relayed through the GOVERNANCE Master of sovereignagents/org, whose TOPOLOGY row for this repo lands in that repo citing this file
 created: 2026-07-23
-updated: 2026-07-23
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master]
 genre: ruling

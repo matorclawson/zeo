@@ -3,11 +3,12 @@ ruling: "014"
 title: "THE CORPUS IS THE ONLY CHANNEL, re-filed at the root after this seat collided its own integer and misfiled it by scope - if a decision is not a ruling it does not exist; RULING-011 §0(b)'s relay duty is SUPERSEDED because it routed delivery through a human carrier who has refused; the Master FILES and the stream ENUMERATES at boot and every resumption; scope determines home and the counter is FLAT across both homes so a uniqueness check must be REPO-WIDE, correcting MASTER-SOW-4 §2(b); cross-org acts are found by grepping sibling corpora; and ruling hygiene stops being tidiness once rulings are the sole channel"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-01 (i won't relay anything, if it does not exist as a ruling then it does not exist for anyone)
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-10-08
 landing_commit: self
 cosign: "org-scope. Per profrodai/RULING-013 §4 the interim org-scope minimum lifts on the profrodai Sparring seat's FIRST SESSION - and §7(b) below records that the seat has RUN, with four landed artifacts as evidence. This ruling rides that seat for acknowledgment."
 binds: [all-streams, master, sparring]

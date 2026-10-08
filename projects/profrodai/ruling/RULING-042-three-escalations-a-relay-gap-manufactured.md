@@ -3,11 +3,12 @@ ruling: "042"
 title: "THREE THINGS THIS SEAT REPORTED AS OPEN WERE ALREADY DECIDED, ALREADY PUSHED, OR ALREADY SHIPPED - and none was a seat's error, all three were RELAY GAPS; the LSE decision was made in chat and re-escalated by at least three seats including this one, so `RULING-040 §4` is CORRECTED and the ask is not WHICH CANDIDATE but PACKAGE 5-10 WORKSHOP PROPOSALS FROM `quackslides/weeks`, with narrowing-to-one named as the failure mode because five-to-ten IS the deliverable; `brand`'s dossiers were committed and pushed from the retired host at 18:44:25, THREE MINUTES after the corpus's own last old-host commit, so the org's one decaying item was a STALE CLONE and the fix was `git pull`, now run; the `sow-lint` to `zero-employee` package rename has caught FOUR seats cold and is a fleet-wide relay gap, verified here by sha256 - `zeo` and `sow-lint` are the identical binary; and the LSE packaging is CHARTERED rather than added to a list of things owed to the operator"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: ruling/RULING-040-the-gap-was-an-indexing-failure.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

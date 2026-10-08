@@ -3,11 +3,12 @@ ruling: "003"
 title: "The PROFROD Master's corpus home - the spawn charter's topology facts corrected to the per-org convention while its mandate architecture and sequence stand wholly untouched, the seat's filing paths named under projects/, this repo's counter and the cross-org citation law stated so the seat's first mint cannot collide, the board's blindness pre-warned, and the Sparring-cosign routing seam FLAGGED not decided"
 authority: master
 scope: org
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: sovereignagents/ruling/SPARRING-SPAWN-PROFROD-MASTER.md
 created: 2026-07-23
-updated: 2026-07-27
+updated: 2026-10-08
 landing_commit: self
 binds: [master, all-streams]
 genre: ruling

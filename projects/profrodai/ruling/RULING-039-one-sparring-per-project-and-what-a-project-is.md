@@ -3,11 +3,12 @@ ruling: "039"
 title: "THE OPERATOR'S ONE-SPARRING-PER-PROJECT RULE IS ADOPTED, and the conflict this seat was handed DISSOLVES on measurement - `BOOT-PROFROD-MASTER §15.1` and the operator's rule were never in conflict with each other, because two live Sparring lanes is exactly what one-per-project PRODUCES once you count the projects; the real conflict is with `RULING-013 §4`'s one-Sparring-per-CORPUS formulation, which is NARROWED not overturned; `zeo` IS DECLARED A PROJECT and its repo and tree get the TOPOLOGY rows the duty required in the commit that created them eleven days ago, alongside four other stale facts including a local path pointing at a decommissioned host; the ORG-SCOPE COSIGN QUESTION the operator's rule newly opens is FILED WITH A LEAN, NOT RESOLVED SILENTLY; and it is RECORDED that the strategy layer currently files as a work STREAM, so the board demands a distance-to-done from the seat that reviews it"
 authority: operator
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: roles/BOOT-PROFROD-MASTER.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

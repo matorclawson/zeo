@@ -3,11 +3,12 @@ ruling: "041"
 title: "NOTHING ON DISK SAYS A TREE OR A STREAM IS OCCUPIED, and this seat measured the consequence live rather than predicting it - two seats worked one working directory on one branch under one git identity for a full session with no isolation and no mutual visibility; the gate this seat itself wrote to catch that condition WOULD HAVE REPORTED ALL CLEAR, because the neighbouring seat commits LOCALLY so `origin/main` is behind and never ahead; that is the fifth instance in one session of AN INSTRUMENT WHOSE SILENCE LOOKS LIKE SAFETY, all five enumerated here with the flag or alias that caused each, three of them this seat's own and one committed AFTER ruling on the class twice; an OCCUPANCY MARKER is ruled into existence and PER-SEAT COMMITTER NAMES are adopted on the operator's lean, because a commit that cannot name which seat made it is a record that cannot answer who did this; and `RULING-035` is affirmed as CORRECT and named as the cause of the tension rather than overturned"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: ruling/RULING-038-the-migration-was-orderly-and-the-board-is-four-fifths-false.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

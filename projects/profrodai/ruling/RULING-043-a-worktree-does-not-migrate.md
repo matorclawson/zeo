@@ -3,11 +3,12 @@ ruling: "043"
 title: "`SLIDES-SOW-6`'s OBSTRUCTION IS REAL, NOT A SIXTH FALSE ABSENCE - the stream filed BLOCKED correctly, named the exact resource and the exact ruling that makes it a Master act, and then sat while this seat spent a session proving four other rows false; the finding IS corpus-wide but INVERTED from the hypothesis - A WORKTREE DOES NOT MIGRATE, because a clone carries branches and never carries per-machine worktrees, so `build` and `motion-elements` have branches on origin and NO trees here and the block is LATENT FOR EVERY STREAM that resumes on this host, with `slides` merely the one that filed about it; the worktree is PROVISIONED and verified at `feat/slides`; and the Master failure is recorded plainly - a session spent falsifying loud rows read straight past the one quiet row that was TRUE, so the instrument was not lying and the reading was selective"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/slides/SLIDES-SOW-6-the-lesson-plan-measured-and-two-schema-findings.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master]
 genre: ruling

@@ -3,11 +3,12 @@ ruling: "035"
 title: "THE CORPUS IS TRUNK-ONLY FOR FILINGS AND THE WORK REPO KEEPS THE WORKTREE RITUAL - a SOW on a branch is invisible to every other seat's inbox, which is the landed config's own reasoning and both streams reached it independently and refused to act against it; the two corpus worktrees this seat provisioned an hour ago are REMOVED as the wrong answer to a real problem; SLIDES-SOW-1 and COPY-SOW-3 are stranded on a branch and are merged down; and THIS RULING WAS CITED TO TWO STREAMS BEFORE IT EXISTED, the fourth instance of the ghost-citation family and the first committed by the seat that legislated against it hours earlier"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/copy/COPY-SOW-4-three-forks-and-the-chrome-recon.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [copy, slides, build, master]
 genre: ruling

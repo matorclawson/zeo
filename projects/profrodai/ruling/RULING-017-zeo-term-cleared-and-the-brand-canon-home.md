@@ -3,11 +3,12 @@ ruling: "017"
 title: "THE ZEO TERM IS CLEARED for editorial and teaching surfaces by operator direction, reversing the D19 fence for those surfaces only - the newsletter NAME stays gated under Delta 3, and D19's namespace-sweep condition is recorded as OWED AND NOT DONE rather than discharged, because no seat in this corpus has network access to run it; and profrodai/brand is ruled the SOURCE of brand canon, org/brand/ holding only what this corpus rules against"
 authority: operator
 scope: org
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-08-01 ("if we want to establish the term and we want that it ranks, we must totally talk about ZEO, people will naturally google it and we should be the first result about it, we should establish the theory and discipline")
 created: 2026-08-01
-updated: 2026-08-01
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

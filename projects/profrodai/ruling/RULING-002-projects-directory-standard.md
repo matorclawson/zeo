@@ -3,11 +3,12 @@ ruling: "002"
 title: "The projects/ directory standard - every project tree lives under projects/<project>/ while fleet-wide genre dirs stay at the root, declared as a DELIBERATE DIVERGENCE from inherited doctrine under RULING-001 §6 with every inherited document carrying a DIVERGENCE line, and the measured finding that sow-lint is BLIND to the new depth recorded as defect (l) and as a HARD PREREQUISITE on the upstream corpus's own restructure"
 authority: master
 scope: org
-status: AMENDED
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: operator directive 2026-07-23 (projects move to org/projects/, and this is the standard; all documents and roles must reflect it)
 created: 2026-07-23
-updated: 2026-07-29
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master]
 genre: ruling

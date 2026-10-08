@@ -5,7 +5,8 @@ title: "RULING-209 is reconciled, not open: the operator's direct Cursor build o
   card, and its banned-mechanics fence, ahead of any stream ever starting its P1/P2/P3"
 authority: master
 scope: program:profrod-site
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: "school-cutaway-reconciliation#1
   (school-cutaway-reconciliation-SOW-01-the-retroactive-documentation-of-the.md,
@@ -23,7 +24,7 @@ requested_by: "school-cutaway-reconciliation#1
   carries, so this file cannot be mistaken for a self-landed stream ruling if read before
   Master acts on it."
 created: 2026-08-20
-updated: 2026-08-20
+updated: 2026-10-08
 landing_commit: self
 binds: []
 genre: ruling

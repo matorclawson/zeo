@@ -3,11 +3,12 @@ ruling: "038"
 title: "THE HOST MIGRATION WAS ORDERLY AND COMPLETE, so the 72-SOW `last_host` census that was handed to this seat as evidence of live seats on the old machine is FALSIFIED - `last_host` is a fossil of the last WRITE and can never be a liveness signal; FOUR OF THE FIVE REPORTED OPEN QUESTIONS ARE FALSE OPENS already answered by landed rulings, and they persist because `RULING-031` assigned the clearing act to the three seats it simultaneously relieved, rested and handed over, which is an unsatisfiable obligation now reassigned to the running seat; `copy SOW-6` is the ONE real block and is ruled GRANTED-BUT-GATED because its own falsification test is unrunnable on this host at dossier count 0; and the EXECUTION MODEL IS AGENT, RULED HERE AS LOCAL LAW, because `RULING-206` and six sibling integers cited by this corpus's own agent definitions and hooks DO NOT EXIST and this seat's own spawn message cited them as binding hours after the corpus recorded them absent"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/profrod-site/sow/copy/COPY-SOW-6-the-sixth-candidate-may-already-exist.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master, sparring]
 genre: ruling

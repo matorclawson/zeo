@@ -3,11 +3,12 @@ ruling: 046
 title: "A dropped corpus qualifier, a false fork about org's trunk, and a merge this seat routed to the operator — FILED AS 045, RENUMBERED TO 046 ON A LANDING-ORDER COLLISION"
 authority: master
 scope: org
-status: ACTIVE
+status: SUPERSEDED
+superseded_by: "470"
 supersedes:
 requested_by: projects/zeo/sow/zeo-sparring/zeo-sparring-SOW-25-w06-lands-36-of-102.md
 created: 2026-08-07
-updated: 2026-08-07
+updated: 2026-10-08
 landing_commit: self
 binds: [all-streams, master]
 genre: ruling
