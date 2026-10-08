@@ -134,3 +134,20 @@ scripts** (`build_packet.py`, `build_lean.py`, `build_packet_identities.py`).
 
 **Recommendation: option 2.** Converting to a tag is a remote write to the repository,
 so it is left for the elders and the operator to decide.
+
+---
+
+## Executed, 2026-10-08, on operator approval ("ok proceed as you suggest")
+
+- **Tag created:** annotated tag `evidence/review-packets-20261008` (tag object `6076bb78`) at `836914d`, pushed to `rodriveracom/zeoconnect`. GitHub confirms it points at `836914d36c6ffec724da74eedbf48a0c145eb9e5`.
+- **Branches deleted:** `review-packet/pr8-11-1686d0e56216` and `principal/revolut-enrollment-r8-20260921`. Before deleting, both tips were checked against the inventory: `836914d` and `c0a5e07`.
+- **Re-checked after the deletions:** all 35 permalinks in #722/#725 still resolve through the GitHub API, and `c0a5e07` is still reachable through PR 14.
+- **Branches left in `rodriveracom/zeoconnect`:** `main` only.
+- **Pasted into #722 as text (answer to C69/C70):**
+  - the cover with both one-line confirmations, the de-dup check, `tests/test_migration_receipts.py` in full, and `pytest -v` (2 passed): comment 6051235869;
+  - `de14dd58..31c36774`: comment 6051236027;
+  - the merge resolution at `cf6cd99d`: comment 6051236183;
+  - the PR 17 diff: comment 6051236354;
+  - security design draft 2: comment 6051236591.
+
+  Each pasted body was read back from GitHub and compared with the source bytes by sha256. All matched.
