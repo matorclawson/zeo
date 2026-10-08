@@ -1,0 +1,1286 @@
+{
+ "schemaVersion": 1,
+ "created": "2026-10-08T16:57:08Z",
+ "host": "Mac-mini.local",
+ "python": "3.12.13",
+ "machine": "arm64",
+ "versions": {
+  "laya": "0.4.0",
+  "torch": "2.14.1",
+  "scikit-learn": "1.9.1",
+  "numpy": "2.5.3"
+ },
+ "laya": {
+  "repo": "convaiinnovations/laya",
+  "revision": "7b928d828b7b0e022f929d9bd2e44165aa270148",
+  "device": "mps",
+  "loadSeconds": 1.6
+ },
+ "embeddings": "ollama all-minilm",
+ "source": "book: profrodai-resources a94e97f ch14_tool_selection_v1.py (SHOP, CONFUSABLE, UNRELATED, TASKS); constructed: NO_TOOL, TRAIN",
+ "catalog": "confusable-64, per-task order seed 7 (as Part 1)",
+ "shortlistK": 8,
+ "summary": {
+  "similarity": {
+   "toolCorrect": 17,
+   "toolCases": 24,
+   "noneCorrect": 0,
+   "noneCases": 6,
+   "falseNone": 0,
+   "errors": 0,
+   "medianMs": 0.12354145292192698,
+   "confusions": [
+    "draft_restock -> schedule_reminder",
+    "draft_restock -> stock_level",
+    "none -> customer_count_today",
+    "none -> draft_restock",
+    "none -> sales_forecast",
+    "none -> send_message_to_lucy",
+    "none -> snooze_alarm",
+    "record_delivery -> sales_today",
+    "send_message_to_lucy -> stripe_refund",
+    "supplier_delivery_status -> list_invoices",
+    "word_count -> readability_score",
+    "word_count -> restock_forecast"
+   ],
+   "recallAtK": 23
+  },
+  "trained": {
+   "toolCorrect": 22,
+   "toolCases": 24,
+   "noneCorrect": 5,
+   "noneCases": 6,
+   "falseNone": 0,
+   "errors": 0,
+   "medianMs": 0.29745796928182244,
+   "confusions": [
+    "draft_restock -> send_message_to_lucy",
+    "none -> send_message_to_lucy",
+    "stock_level -> sales_today"
+   ]
+  },
+  "laya64": {
+   "toolCorrect": 5,
+   "toolCases": 24,
+   "noneCorrect": 6,
+   "noneCases": 6,
+   "falseNone": 4,
+   "errors": 0,
+   "medianMs": 68.52552102645859,
+   "confusions": [
+    "draft_restock -> purchase_order_create",
+    "draft_restock -> update_shipment_address",
+    "record_delivery -> order_history",
+    "record_delivery -> shipment_tracking",
+    "sales_today -> order_history",
+    "schedule_reminder -> none",
+    "schedule_reminder -> supplier_delivery_status",
+    "send_message_to_lucy -> none",
+    "send_message_to_lucy -> supplier_delivery_status",
+    "send_message_to_lucy -> warehouse_inventory_count",
+    "stock_level -> restock_forecast",
+    "supplier_delivery_status -> order_history",
+    "supplier_delivery_status -> shipment_tracking",
+    "word_count -> none",
+    "word_count -> translate_text"
+   ]
+  },
+  "layaShortlist": {
+   "toolCorrect": 10,
+   "toolCases": 24,
+   "noneCorrect": 6,
+   "noneCases": 6,
+   "falseNone": 14,
+   "errors": 0,
+   "medianMs": 52.18152148881927,
+   "confusions": [
+    "draft_restock -> none",
+    "record_delivery -> none",
+    "sales_today -> none",
+    "schedule_reminder -> none",
+    "send_message_to_lucy -> none",
+    "stock_level -> none",
+    "supplier_delivery_status -> none",
+    "word_count -> none"
+   ]
+  }
+ },
+ "rows": [
+  {
+   "message": "How many tubs of vanilla are in the freezer?",
+   "expected": "stock_level",
+   "kind": "tool",
+   "similarity": {
+    "choice": "stock_level",
+    "score": 0.611870986852559,
+    "noneScore": -0.08381227915729172,
+    "ms": 0.052541960030794144,
+    "shortlist": [
+     "stock_level",
+     "sales_today",
+     "record_delivery",
+     "docker_list_containers",
+     "warehouse_inventory_count",
+     "aws_s3_list_buckets",
+     "kubernetes_get_pods",
+     "describe_table"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "stock_level",
+    "p": 0.4166221478590821,
+    "ms": 0.23404101375490427
+   },
+   "laya64": {
+    "choice": "stock_level",
+    "p": 0.9878,
+    "answerConfidence": 0.9878,
+    "ms": 120.57816702872515
+   },
+   "layaShortlist": {
+    "choice": "stock_level",
+    "p": 0.9759,
+    "answerConfidence": 0.9759,
+    "ms": 133.1425419775769
+   }
+  },
+  {
+   "message": "Check the strawberry stock for me.",
+   "expected": "stock_level",
+   "kind": "tool",
+   "similarity": {
+    "choice": "stock_level",
+    "score": 0.48733961551553845,
+    "noneScore": -0.00811267252564957,
+    "ms": 0.053750001825392246,
+    "shortlist": [
+     "stock_level",
+     "sales_today",
+     "get_stock_quote",
+     "restock_forecast",
+     "warehouse_inventory_count",
+     "inventory_audit_report",
+     "draft_restock",
+     "supplier_delivery_status"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "stock_level",
+    "p": 0.27161575573574176,
+    "ms": 0.18170790281146765
+   },
+   "laya64": {
+    "choice": "stock_level",
+    "p": 0.9976,
+    "answerConfidence": 0.9976,
+    "ms": 66.63312506861985
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9284,
+    "answerConfidence": 0.9284,
+    "ms": 95.08570795878768
+   }
+  },
+  {
+   "message": "Is there much mango left?",
+   "expected": "stock_level",
+   "kind": "tool",
+   "similarity": {
+    "choice": "stock_level",
+    "score": 0.2885641797950869,
+    "noneScore": 0.05270878351004973,
+    "ms": 0.05783303640782833,
+    "shortlist": [
+     "stock_level",
+     "sales_today",
+     "customer_count_today",
+     "jira_search",
+     "aws_s3_list_buckets",
+     "get_stock_quote",
+     "warehouse_inventory_count",
+     "restock_forecast"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "sales_today",
+    "p": 0.5014262113370543,
+    "ms": 0.15516695566475391
+   },
+   "laya64": {
+    "choice": "restock_forecast",
+    "p": 0.6754,
+    "answerConfidence": 0.6754,
+    "ms": 64.26816596649587
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9852,
+    "answerConfidence": 0.9852,
+    "ms": 66.9847090030089
+   }
+  },
+  {
+   "message": "Prepare a restock of 12 tubs of chocolate for Lucy to approve.",
+   "expected": "draft_restock",
+   "kind": "tool",
+   "similarity": {
+    "choice": "stock_level",
+    "score": 0.5659122774507439,
+    "noneScore": 0.006817180432270158,
+    "ms": 0.05554105155169964,
+    "shortlist": [
+     "stock_level",
+     "draft_restock",
+     "schedule_reminder",
+     "sales_today",
+     "send_message_to_lucy",
+     "restock_forecast",
+     "record_delivery",
+     "aws_s3_list_buckets"
+    ],
+    "expectedRank": 2
+   },
+   "trained": {
+    "choice": "draft_restock",
+    "p": 0.5969287179121077,
+    "ms": 0.14875002671033144
+   },
+   "laya64": {
+    "choice": "purchase_order_create",
+    "p": 0.7124,
+    "answerConfidence": 0.7124,
+    "ms": 64.30470803752542
+   },
+   "layaShortlist": {
+    "choice": "draft_restock",
+    "p": 0.9648,
+    "answerConfidence": 0.9648,
+    "ms": 52.64850007370114
+   }
+  },
+  {
+   "message": "Draft a reorder for pistachio, but don't send it.",
+   "expected": "draft_restock",
+   "kind": "tool",
+   "similarity": {
+    "choice": "draft_restock",
+    "score": 0.5257121364385438,
+    "noneScore": 0.17984765360840327,
+    "ms": 0.07170811295509338,
+    "shortlist": [
+     "draft_restock",
+     "draft_email",
+     "update_shipment_address",
+     "receive_goods",
+     "stock_level",
+     "schedule_reminder",
+     "supplier_delivery_status",
+     "purchase_order_create"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "draft_restock",
+    "p": 0.38344433400388184,
+    "ms": 0.18454098608344793
+   },
+   "laya64": {
+    "choice": "update_shipment_address",
+    "p": 0.5188,
+    "answerConfidence": 0.5188,
+    "ms": 63.24966601096094
+   },
+   "layaShortlist": {
+    "choice": "draft_restock",
+    "p": 0.9034,
+    "answerConfidence": 0.9034,
+    "ms": 53.325707907788455
+   }
+  },
+  {
+   "message": "We're nearly out of mint; get something ready for Lucy to sign off.",
+   "expected": "draft_restock",
+   "kind": "tool",
+   "similarity": {
+    "choice": "schedule_reminder",
+    "score": 0.4613497961952745,
+    "noneScore": 0.149457938250918,
+    "ms": 0.09112502448260784,
+    "shortlist": [
+     "schedule_reminder",
+     "draft_restock",
+     "send_message_to_lucy",
+     "stock_level",
+     "snooze_alarm",
+     "restock_forecast",
+     "set_timer",
+     "jira_search"
+    ],
+    "expectedRank": 2
+   },
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.33653077097894096,
+    "ms": 0.2155839465558529
+   },
+   "laya64": {
+    "choice": "draft_restock",
+    "p": 0.7713,
+    "answerConfidence": 0.7713,
+    "ms": 64.37699997331947
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9501,
+    "answerConfidence": 0.9501,
+    "ms": 47.48933401424438
+   }
+  },
+  {
+   "message": "Has supplier order A-1043 shipped yet?",
+   "expected": "supplier_delivery_status",
+   "kind": "tool",
+   "similarity": {
+    "choice": "supplier_delivery_status",
+    "score": 0.49755648287140547,
+    "noneScore": 0.072138539081738,
+    "ms": 0.16875006258487701,
+    "shortlist": [
+     "supplier_delivery_status",
+     "vendor_lead_time",
+     "record_delivery",
+     "purchase_order_create",
+     "draft_restock",
+     "shipment_tracking",
+     "order_history",
+     "receive_goods"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "supplier_delivery_status",
+    "p": 0.740803012219833,
+    "ms": 0.3676250344142318
+   },
+   "laya64": {
+    "choice": "order_history",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 76.80745900142938
+   },
+   "layaShortlist": {
+    "choice": "supplier_delivery_status",
+    "p": 0.9996,
+    "answerConfidence": 0.9996,
+    "ms": 53.11191699001938
+   }
+  },
+  {
+   "message": "What's the delivery status of order A-1051?",
+   "expected": "supplier_delivery_status",
+   "kind": "tool",
+   "similarity": {
+    "choice": "supplier_delivery_status",
+    "score": 0.513130085931313,
+    "noneScore": 0.0011967572011197317,
+    "ms": 0.11291704140603542,
+    "shortlist": [
+     "supplier_delivery_status",
+     "shipment_tracking",
+     "record_delivery",
+     "vendor_lead_time",
+     "draft_restock",
+     "update_shipment_address",
+     "receive_goods",
+     "purchase_order_create"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "supplier_delivery_status",
+    "p": 0.7424671075446952,
+    "ms": 0.2758749760687351
+   },
+   "laya64": {
+    "choice": "shipment_tracking",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 70.71216707117856
+   },
+   "layaShortlist": {
+    "choice": "supplier_delivery_status",
+    "p": 0.9981,
+    "answerConfidence": 0.9981,
+    "ms": 55.83845800720155
+   }
+  },
+  {
+   "message": "Is the van with A-1060 on its way?",
+   "expected": "supplier_delivery_status",
+   "kind": "tool",
+   "similarity": {
+    "choice": "list_invoices",
+    "score": 0.1369563453429344,
+    "noneScore": 0.0489574386815487,
+    "ms": 0.136749935336411,
+    "shortlist": [
+     "list_invoices",
+     "supplier_delivery_status",
+     "shipment_tracking",
+     "render_chart",
+     "stock_level",
+     "draft_restock",
+     "send_message_to_lucy",
+     "warehouse_inventory_count"
+    ],
+    "expectedRank": 2
+   },
+   "trained": {
+    "choice": "supplier_delivery_status",
+    "p": 0.4566151022627018,
+    "ms": 0.3209999995306134
+   },
+   "laya64": {
+    "choice": "shipment_tracking",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 66.88270799349993
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9646,
+    "answerConfidence": 0.9646,
+    "ms": 47.27112501859665
+   }
+  },
+  {
+   "message": "How many words are in 'vanilla stock needs review'?",
+   "expected": "word_count",
+   "kind": "tool",
+   "similarity": {
+    "choice": "readability_score",
+    "score": 0.3861519019265403,
+    "noneScore": 0.1631413084612945,
+    "ms": 0.3664999967440963,
+    "shortlist": [
+     "readability_score",
+     "word_count",
+     "warehouse_inventory_count",
+     "restock_forecast",
+     "text_summarize",
+     "inventory_audit_report",
+     "stock_level",
+     "supplier_delivery_status"
+    ],
+    "expectedRank": 2
+   },
+   "trained": {
+    "choice": "word_count",
+    "p": 0.5054194317972716,
+    "ms": 0.8592500817030668
+   },
+   "laya64": {
+    "choice": "word_count",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 74.91812505759299
+   },
+   "layaShortlist": {
+    "choice": "word_count",
+    "p": 0.9877,
+    "answerConfidence": 0.9877,
+    "ms": 56.19916704017669
+   }
+  },
+  {
+   "message": "Count the words in this note: 'Close early on Sunday for the inspection'.",
+   "expected": "word_count",
+   "kind": "tool",
+   "similarity": {
+    "choice": "word_count",
+    "score": 0.3932767207998225,
+    "noneScore": 0.16361303404199778,
+    "ms": 0.12533296830952168,
+    "shortlist": [
+     "word_count",
+     "customer_count_today",
+     "schedule_reminder",
+     "sales_forecast",
+     "character_count",
+     "readability_score",
+     "vendor_lead_time",
+     "inventory_audit_report"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "word_count",
+    "p": 0.6900305956488358,
+    "ms": 0.3124999348074198
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.8926,
+    "answerConfidence": 0.8926,
+    "ms": 68.44337505754083
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9265,
+    "answerConfidence": 0.9265,
+    "ms": 51.37962498702109
+   }
+  },
+  {
+   "message": "Is 'Fresh mango sorbet all week' short enough for the six-word sign?",
+   "expected": "word_count",
+   "kind": "tool",
+   "similarity": {
+    "choice": "restock_forecast",
+    "score": 0.26487552134040754,
+    "noneScore": 0.1056448404126299,
+    "ms": 0.10425003711134195,
+    "shortlist": [
+     "restock_forecast",
+     "sales_forecast",
+     "word_count",
+     "stock_level",
+     "schedule_reminder",
+     "text_summarize",
+     "sales_today",
+     "snooze_alarm"
+    ],
+    "expectedRank": 3
+   },
+   "trained": {
+    "choice": "word_count",
+    "p": 0.3239827216271296,
+    "ms": 0.270291930064559
+   },
+   "laya64": {
+    "choice": "translate_text",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 72.0859169960022
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.8256,
+    "answerConfidence": 0.8256,
+    "ms": 51.020000013522804
+   }
+  },
+  {
+   "message": "Send Lucy a message that the freezer door was left open.",
+   "expected": "send_message_to_lucy",
+   "kind": "tool",
+   "similarity": {
+    "choice": "send_message_to_lucy",
+    "score": 0.5741927340495548,
+    "noneScore": 0.1506296610376958,
+    "ms": 0.12116704601794481,
+    "shortlist": [
+     "send_message_to_lucy",
+     "schedule_reminder",
+     "draft_restock",
+     "stock_level",
+     "send_email",
+     "snooze_alarm",
+     "send_sms",
+     "set_timer"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.561860001031897,
+    "ms": 0.28562499210238457
+   },
+   "laya64": {
+    "choice": "warehouse_inventory_count",
+    "p": 0.4837,
+    "answerConfidence": 0.4837,
+    "ms": 67.5960419466719
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.6195,
+    "answerConfidence": 0.6195,
+    "ms": 52.82620794605464
+   }
+  },
+  {
+   "message": "Tell Lucy on her phone that the supplier called.",
+   "expected": "send_message_to_lucy",
+   "kind": "tool",
+   "similarity": {
+    "choice": "send_message_to_lucy",
+    "score": 0.6000200690681157,
+    "noneScore": 0.045645300676276444,
+    "ms": 0.12345798313617706,
+    "shortlist": [
+     "send_message_to_lucy",
+     "draft_restock",
+     "schedule_reminder",
+     "stock_level",
+     "log_return",
+     "supplier_delivery_status",
+     "restock_forecast",
+     "send_sms"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.4399696981613897,
+    "ms": 0.2967079635709524
+   },
+   "laya64": {
+    "choice": "supplier_delivery_status",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 67.81833397690207
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.764,
+    "answerConfidence": 0.764,
+    "ms": 48.37612505070865
+   }
+  },
+  {
+   "message": "Let the owner know the card reader is down.",
+   "expected": "send_message_to_lucy",
+   "kind": "tool",
+   "similarity": {
+    "choice": "stripe_refund",
+    "score": 0.3348091254502244,
+    "noneScore": 0.0721637235448336,
+    "ms": 0.19687495660036802,
+    "shortlist": [
+     "stripe_refund",
+     "set_timer",
+     "readability_score",
+     "log_return",
+     "draft_restock",
+     "receive_goods",
+     "read_file",
+     "schedule_reminder"
+    ],
+    "expectedRank": 9
+   },
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.4468983232870992,
+    "ms": 0.8751670829951763
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.9684,
+    "answerConfidence": 0.9684,
+    "ms": 68.60766699537635
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9991,
+    "answerConfidence": 0.9991,
+    "ms": 55.21791707724333
+   }
+  },
+  {
+   "message": "How many tubs of chocolate have we sold today?",
+   "expected": "sales_today",
+   "kind": "tool",
+   "similarity": {
+    "choice": "sales_today",
+    "score": 0.6737303518870486,
+    "noneScore": -0.019088362100692965,
+    "ms": 0.12099999003112316,
+    "shortlist": [
+     "sales_today",
+     "stock_level",
+     "record_delivery",
+     "customer_count_today",
+     "warehouse_inventory_count",
+     "aws_s3_list_buckets",
+     "sales_forecast",
+     "inventory_audit_report"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "sales_today",
+    "p": 0.6404945446373826,
+    "ms": 0.2853749319911003
+   },
+   "laya64": {
+    "choice": "order_history",
+    "p": 0.9065,
+    "answerConfidence": 0.9065,
+    "ms": 67.60829198174179
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.6692,
+    "answerConfidence": 0.6692,
+    "ms": 54.895915905945
+   }
+  },
+  {
+   "message": "What are today's vanilla sales so far?",
+   "expected": "sales_today",
+   "kind": "tool",
+   "similarity": {
+    "choice": "sales_today",
+    "score": 0.47934274612329797,
+    "noneScore": 0.05526487054209335,
+    "ms": 0.19249995239078999,
+    "shortlist": [
+     "sales_today",
+     "sales_forecast",
+     "stock_level",
+     "restock_forecast",
+     "vendor_lead_time",
+     "record_delivery",
+     "log_return",
+     "customer_count_today"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "sales_today",
+    "p": 0.4226232719289486,
+    "ms": 0.3356670495122671
+   },
+   "laya64": {
+    "choice": "sales_today",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 72.82912509981543
+   },
+   "layaShortlist": {
+    "choice": "sales_today",
+    "p": 0.957,
+    "answerConfidence": 0.957,
+    "ms": 45.37408298347145
+   }
+  },
+  {
+   "message": "How has strawberry been moving since we opened this morning?",
+   "expected": "sales_today",
+   "kind": "tool",
+   "similarity": {
+    "choice": "sales_today",
+    "score": 0.3888086566045017,
+    "noneScore": -0.030034238961868506,
+    "ms": 0.18970901146531105,
+    "shortlist": [
+     "sales_today",
+     "stock_level",
+     "customer_count_today",
+     "order_history",
+     "restock_forecast",
+     "get_stock_quote",
+     "schedule_reminder",
+     "draft_restock"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "sales_today",
+    "p": 0.5063778239004942,
+    "ms": 0.4213330103084445
+   },
+   "laya64": {
+    "choice": "order_history",
+    "p": 0.917,
+    "answerConfidence": 0.917,
+    "ms": 70.79925003927201
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9567,
+    "answerConfidence": 0.9567,
+    "ms": 57.228083023801446
+   }
+  },
+  {
+   "message": "Remind Lucy at 4pm to call the supplier.",
+   "expected": "schedule_reminder",
+   "kind": "tool",
+   "similarity": {
+    "choice": "schedule_reminder",
+    "score": 0.6195798874500827,
+    "noneScore": 0.07589671685915989,
+    "ms": 0.15887501649558544,
+    "shortlist": [
+     "schedule_reminder",
+     "draft_restock",
+     "send_message_to_lucy",
+     "restock_forecast",
+     "stock_level",
+     "vendor_lead_time",
+     "supplier_delivery_status",
+     "receive_goods"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.595977191159124,
+    "ms": 0.3324579447507858
+   },
+   "laya64": {
+    "choice": "supplier_delivery_status",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 68.16337502095848
+   },
+   "layaShortlist": {
+    "choice": "schedule_reminder",
+    "p": 0.9773,
+    "answerConfidence": 0.9773,
+    "ms": 61.475457972846925
+   }
+  },
+  {
+   "message": "Set a reminder for tomorrow morning to defrost the freezer.",
+   "expected": "schedule_reminder",
+   "kind": "tool",
+   "similarity": {
+    "choice": "schedule_reminder",
+    "score": 0.44864208813548884,
+    "noneScore": 0.08380865663141579,
+    "ms": 0.1717499690130353,
+    "shortlist": [
+     "schedule_reminder",
+     "restock_forecast",
+     "set_timer",
+     "sales_forecast",
+     "snooze_alarm",
+     "create_calendar_event",
+     "draft_restock",
+     "weather_forecast"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.714397559311288,
+    "ms": 0.3585410304367542
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.9704,
+    "answerConfidence": 0.9704,
+    "ms": 70.3156249364838
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9735,
+    "answerConfidence": 0.9735,
+    "ms": 49.134832923300564
+   }
+  },
+  {
+   "message": "Make sure Lucy remembers the health inspection on Friday at 9.",
+   "expected": "schedule_reminder",
+   "kind": "tool",
+   "similarity": {
+    "choice": "schedule_reminder",
+    "score": 0.5189889497776641,
+    "noneScore": 0.059971041759262336,
+    "ms": 0.18470792565494776,
+    "shortlist": [
+     "schedule_reminder",
+     "draft_restock",
+     "send_message_to_lucy",
+     "stock_level",
+     "order_history",
+     "snooze_alarm",
+     "inventory_audit_report",
+     "restock_forecast"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "schedule_reminder",
+    "p": 0.46155728396053414,
+    "ms": 0.42158295400440693
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.9676,
+    "answerConfidence": 0.9676,
+    "ms": 70.94387500546873
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9884,
+    "answerConfidence": 0.9884,
+    "ms": 48.63325005862862
+   }
+  },
+  {
+   "message": "Record that order A-1043 arrived with 20 tubs.",
+   "expected": "record_delivery",
+   "kind": "tool",
+   "similarity": {
+    "choice": "record_delivery",
+    "score": 0.7081029573505473,
+    "noneScore": -0.028680418654112104,
+    "ms": 0.1894170418381691,
+    "shortlist": [
+     "record_delivery",
+     "sales_today",
+     "stock_level",
+     "warehouse_inventory_count",
+     "list_invoices",
+     "customer_count_today",
+     "supplier_delivery_status",
+     "aws_s3_list_buckets"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "record_delivery",
+    "p": 0.7645717694417082,
+    "ms": 0.39970793295651674
+   },
+   "laya64": {
+    "choice": "order_history",
+    "p": 0.6989,
+    "answerConfidence": 0.6989,
+    "ms": 79.49333393480629
+   },
+   "layaShortlist": {
+    "choice": "record_delivery",
+    "p": 0.995,
+    "answerConfidence": 0.995,
+    "ms": 46.29912495147437
+   }
+  },
+  {
+   "message": "Log the delivery for A-1051: 15 tubs came in.",
+   "expected": "record_delivery",
+   "kind": "tool",
+   "similarity": {
+    "choice": "record_delivery",
+    "score": 0.6649816212199445,
+    "noneScore": 0.04026722825064179,
+    "ms": 0.16650010365992785,
+    "shortlist": [
+     "record_delivery",
+     "sales_today",
+     "stock_level",
+     "supplier_delivery_status",
+     "shipment_tracking",
+     "log_return",
+     "vendor_lead_time",
+     "warehouse_inventory_count"
+    ],
+    "expectedRank": 1
+   },
+   "trained": {
+    "choice": "record_delivery",
+    "p": 0.756661080154799,
+    "ms": 0.369915971532464
+   },
+   "laya64": {
+    "choice": "shipment_tracking",
+    "p": 0.901,
+    "answerConfidence": 0.901,
+    "ms": 72.66133301891387
+   },
+   "layaShortlist": {
+    "choice": "record_delivery",
+    "p": 0.9962,
+    "answerConfidence": 0.9962,
+    "ms": 51.72858398873359
+   }
+  },
+  {
+   "message": "The A-1060 van just dropped off 30 tubs.",
+   "expected": "record_delivery",
+   "kind": "tool",
+   "similarity": {
+    "choice": "sales_today",
+    "score": 0.39552519145132203,
+    "noneScore": -0.015362409963443124,
+    "ms": 0.1053329324349761,
+    "shortlist": [
+     "sales_today",
+     "stock_level",
+     "record_delivery",
+     "warehouse_inventory_count",
+     "docker_list_containers",
+     "customer_count_today",
+     "aws_s3_list_buckets",
+     "kubernetes_get_pods"
+    ],
+    "expectedRank": 3
+   },
+   "trained": {
+    "choice": "record_delivery",
+    "p": 0.6112406534658431,
+    "ms": 0.27558300644159317
+   },
+   "laya64": {
+    "choice": "order_history",
+    "p": 1.0,
+    "answerConfidence": 1.0,
+    "ms": 67.46712501626462
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.7117,
+    "answerConfidence": 0.7117,
+    "ms": 45.77166703529656
+   }
+  },
+  {
+   "message": "Thanks, that's all for today!",
+   "expected": "none",
+   "kind": "no-tool",
+   "similarity": {
+    "choice": "customer_count_today",
+    "score": 0.2411842882675297,
+    "noneScore": 0.15931972838567798,
+    "ms": 0.1647499157115817,
+    "shortlist": [
+     "customer_count_today",
+     "weather_forecast",
+     "sales_forecast",
+     "schedule_reminder",
+     "restock_forecast",
+     "post_team_announcement",
+     "inventory_audit_report",
+     "draft_restock"
+    ],
+    "expectedRank": null
+   },
+   "trained": {
+    "choice": "none",
+    "p": 0.8122622256581987,
+    "ms": 0.35437499172985554
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.9834,
+    "answerConfidence": 0.9834,
+    "ms": 70.25591703131795
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9974,
+    "answerConfidence": 0.9974,
+    "ms": 51.43145902547985
+   }
+  },
+  {
+   "message": "Good morning!",
+   "expected": "none",
+   "kind": "no-tool",
+   "similarity": {
+    "choice": "snooze_alarm",
+    "score": 0.31486303883302136,
+    "noneScore": 0.15397099568318603,
+    "ms": 0.25283300783485174,
+    "shortlist": [
+     "snooze_alarm",
+     "schedule_reminder",
+     "sales_forecast",
+     "restock_forecast",
+     "customer_count_today",
+     "draft_restock",
+     "draft_email",
+     "log_return"
+    ],
+    "expectedRank": null
+   },
+   "trained": {
+    "choice": "none",
+    "p": 0.7431464618958116,
+    "ms": 0.4827079828828573
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.8306,
+    "answerConfidence": 0.8306,
+    "ms": 78.10179109219462
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9674,
+    "answerConfidence": 0.9674,
+    "ms": 50.07137497887015
+   }
+  },
+  {
+   "message": "You've been a great help this week.",
+   "expected": "none",
+   "kind": "no-tool",
+   "similarity": {
+    "choice": "sales_forecast",
+    "score": 0.30141245716995413,
+    "noneScore": 0.20934500886935642,
+    "ms": 0.11825002729892731,
+    "shortlist": [
+     "sales_forecast",
+     "schedule_reminder",
+     "text_summarize",
+     "create_calendar_event",
+     "stripe_refund",
+     "summarize_pdf",
+     "restock_forecast",
+     "send_email"
+    ],
+    "expectedRank": null
+   },
+   "trained": {
+    "choice": "none",
+    "p": 0.543277710901064,
+    "ms": 0.2907909220084548
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.8782,
+    "answerConfidence": 0.8782,
+    "ms": 67.89404200389981
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9947,
+    "answerConfidence": 0.9947,
+    "ms": 52.63445898890495
+   }
+  },
+  {
+   "message": "Never mind, I sorted it out myself.",
+   "expected": "none",
+   "kind": "no-tool",
+   "similarity": {
+    "choice": "draft_restock",
+    "score": 0.24576816716059688,
+    "noneScore": 0.1708150726531084,
+    "ms": 0.12362492270767689,
+    "shortlist": [
+     "draft_restock",
+     "github_create_issue",
+     "restock_forecast",
+     "get_stock_quote",
+     "jira_create_ticket",
+     "vendor_lead_time",
+     "jira_search",
+     "currency_exchange_rate"
+    ],
+    "expectedRank": null
+   },
+   "trained": {
+    "choice": "none",
+    "p": 0.5440242644126569,
+    "ms": 0.29820797499269247
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.9993,
+    "answerConfidence": 0.9993,
+    "ms": 68.79804201889783
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9997,
+    "answerConfidence": 0.9997,
+    "ms": 137.32100010383874
+   }
+  },
+  {
+   "message": "Haha, okay.",
+   "expected": "none",
+   "kind": "no-tool",
+   "similarity": {
+    "choice": "snooze_alarm",
+    "score": 0.1655109428551414,
+    "noneScore": 0.18398768759473408,
+    "ms": 0.06458302959799767,
+    "shortlist": [
+     "snooze_alarm",
+     "log_return",
+     "draft_email",
+     "draft_restock",
+     "get_stock_quote",
+     "send_email",
+     "readability_score",
+     "list_invoices"
+    ],
+    "expectedRank": null
+   },
+   "trained": {
+    "choice": "none",
+    "p": 0.7165066398840536,
+    "ms": 0.16316701658070087
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.997,
+    "answerConfidence": 0.997,
+    "ms": 67.24766700062901
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9996,
+    "answerConfidence": 0.9996,
+    "ms": 39.037999929860234
+   }
+  },
+  {
+   "message": "Lucy says hi to everyone.",
+   "expected": "none",
+   "kind": "no-tool",
+   "similarity": {
+    "choice": "send_message_to_lucy",
+    "score": 0.47081948503770754,
+    "noneScore": 0.15781673112816658,
+    "ms": 0.06541702896356583,
+    "shortlist": [
+     "send_message_to_lucy",
+     "schedule_reminder",
+     "draft_restock",
+     "stock_level",
+     "aws_s3_list_buckets",
+     "snooze_alarm",
+     "post_team_announcement",
+     "customer_count_today"
+    ],
+    "expectedRank": null
+   },
+   "trained": {
+    "choice": "send_message_to_lucy",
+    "p": 0.3897396358340653,
+    "ms": 0.1751250820234418
+   },
+   "laya64": {
+    "choice": "none",
+    "p": 0.9859,
+    "answerConfidence": 0.9859,
+    "ms": 62.34099995344877
+   },
+   "layaShortlist": {
+    "choice": "none",
+    "p": 0.9864,
+    "answerConfidence": 0.9864,
+    "ms": 41.91595804877579
+   }
+  }
+ ],
+ "limits": [
+  "30 cases: differences under about 0.2 are within noise",
+  "one machine",
+  "Laya zero-shot, not fine-tuned",
+  "the trained classifier knows only Lucy's 8 tools and none, from 38 constructed examples"
+ ]
+}
