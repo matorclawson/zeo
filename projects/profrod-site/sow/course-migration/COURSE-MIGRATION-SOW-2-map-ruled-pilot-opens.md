@@ -26,6 +26,8 @@ ledger:
     state: SHIPPED
     commit: "profrodai/org@self (RULING-047, filed same session)"
     check: "RULING-047 (projects/profrod-site/ruling/RULING-047-course-map-approved.md) rules week14-devrel-update set aside (not converted, not an ownership exclusion), packt fully owned and back in scope for course placement, and the six-course map (A-F) approved as proposed with Course C (claude-code-business) as the operator-picked pilot per charter s5."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # COURSE-MIGRATION SOW-2 — the map is ruled, the pilot opens on Course C

@@ -24,6 +24,10 @@ ledger:
     state: FINDING
     commit: "profrodai/brand@44bddd5"
     check: "ZEO00COURSEINDEX.md lists M07 Managers (Mintzberg 1973; Urwick; Simon, ~5,700w), M08 Hiring & Onboarding (Spence 1973; Van Maanen & Schein 1979, ~6,300w) and M09 Trust & Verification (Jensen & Meckling 1976; Alchian & Demsetz 1972; Mayer et al. 1995, ~6,700w) - the three modules whose anchors are manager-facing rather than builder-facing. M01, the ONLY dossier this seat has read, carries a ready `s8 THE 90-MINUTE SESSION ARC` and the index states every dossier does. CLAIM LIMIT, STATED: the M07/M08/M09 BODIES ARE UNREAD. This is an index-level inference, not a measurement, and s2 below names its falsification test rather than proceeding on it."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # SOW - copy - Rev f - the sixth candidate may already exist, in a corpus nobody looked in

@@ -27,6 +27,8 @@ ledger:
     commit: profrod-site@7ec95a182b7145be284654c45eeb64614c84a8be
     check: "node scripts/content-lint/index.mjs content/courses/langgraph-agent-orchestration/lessons/01-get-started-with-langgraph-the-current-way.md content/courses/langgraph-agent-orchestration/lessons/05-tools-the-basic-loop.md content/courses/langgraph-agent-orchestration/lessons/06-multi-tool-agent-systems.md --json -> ok:true, scores 94/92/92, all >= RULING-065 s6's 89 floor, zero findings"
     gate: "content-lint-loop at the RULING-065 s6 89 floor (program-specific, not the linter's own generic floor)"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW-1 — Adversarial currency review of `langgraph-agent-orchestration`, RULING-069: one confirmed STALE finding, fixed and landed

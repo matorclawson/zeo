@@ -36,6 +36,8 @@ ledger:
     commit: "profrod-site@f066001 (the commit landing the new file; make verify was run against the tree just before this commit, with only the new file as delta — no other code changed by this stream)"
     check: "make verify, run in full this session from /Users/rodbot/code/profrodai/profrod-site -> exit 0, ends '✓ verify complete — safe to deploy'. All 9 stages passed: gates, lint, typecheck, test, build (166 pages), discovery, client-deps, js-budget, content-ready. git status --short before the run showed only '?? .claude/skills/avoid-ai-writing/' as the delta — confirms the gate ran against a tree whose only change was the new skill file."
     gate: "make verify"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: content-skills] [TO: MASTER (profrod-site)] -->
 

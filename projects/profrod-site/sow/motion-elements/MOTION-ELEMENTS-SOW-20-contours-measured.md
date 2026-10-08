@@ -39,6 +39,8 @@ ledger:
     state: FINDING
     commit: 9336480
     check: "`ls -1 <download> | grep -ciE 'ofl|licen[cs]e|copying'` -> 0. RULING-020 §2: 'ship the licence or do not ship the font.' The operator relayed the licence text; THE RELAY CONTAINED IT TWICE — `grep -c '^Copyright (c) 2017'` on the authored file -> 1 after deduplication. Authored OFL.txt sha256 d9e7975da686269ab1108c08de836ea518780dd18ee45e02db1185f3e9d80141, 97 lines, 5 numbered clauses, 5 sections, zero non-ascii. ITS SHA IS OF THIS FILE, NOT OF UPSTREAM BYTES — no seat here can fetch upstream to compare."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 20 — MOTION-ELEMENTS · CONTOURS, measured, and the fence resolves

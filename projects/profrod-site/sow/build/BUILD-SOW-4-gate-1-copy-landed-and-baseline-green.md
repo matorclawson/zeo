@@ -39,6 +39,10 @@ ledger:
     state: FINDING
     commit: d3ad795
     check: "All measured inside the same verify-full run at d3ad795. npm audit: 7 vulnerabilities (2 moderate, 5 high) across 721 packages. dist/assets/index-Csd-I9uU.js is 2220.02 kB raw / 639.51 kB gzip - BOOT-PROFROD-MASTER-v2 s13's '2.2MB main bundle' confirmed to three significant figures. src/ is 42M of which src/assets-local is 40M; largest single asset mator-mouth-closed at 4274.60 kB. content/ carries Sovereign Agents' 112 documents. Every one is inherited from a proven-green base, none blocks, and each is addressed by a later s5 step - not a defect list."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # PROFROD-SITE BUILD SOW-4 - Gate 1 step 1 landed, and the unmodified copy is green (PROGRESS)

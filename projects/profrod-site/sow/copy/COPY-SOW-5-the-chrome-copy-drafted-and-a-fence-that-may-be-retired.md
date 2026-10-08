@@ -28,6 +28,10 @@ ledger:
     state: FINDING
     commit: "profrod-site@9209817"
     check: "COPY-RECON-15 diffed Footer.tsx's 16 hrefs against App.tsx's 26 declared routes. EVERY footer href resolves, including /stack/openclaw via the /stack/:slug dynamic route. The charter s4 claim that 'one link points at a page RULING-005 s1 deletes' does NOT hold at this sha. What IS true: /school (App.tsx:72) and /notes (App.tsx:78) are live routes absent from the footer entirely - and /school is the surface RULING-027 s4 ranks FIRST."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # SOW - copy - Rev e - the chrome copy, drafted; and a fence that may already be retired

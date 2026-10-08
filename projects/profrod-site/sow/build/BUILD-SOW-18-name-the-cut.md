@@ -31,6 +31,11 @@ ledger:
     state: FINDING
     commit: profrod-site@bc51790
     check: "MEASURED across three seats: the zeo Sparring's axis response says 'the cut's NAME is brand-lane work (profrod Master + brand canon), not this seat's; the course architecture will reference it as the operator cut until named.' `RULING-025 s3` routes course packaging to that seat and rules nothing on naming. `BUILD-SOW-17 s3(b)` records it as blocking. So THREE artifacts each hold a placeholder and none assigns the act. A page whose product has no name has no title, no application form heading, and no email subject line - the name is not decoration, it is the first byte of the surface."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 026"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-18 - name the cut

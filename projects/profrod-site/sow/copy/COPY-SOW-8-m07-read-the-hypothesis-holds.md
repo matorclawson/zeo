@@ -26,6 +26,9 @@ ledger:
     state: FINDING
     commit: "profrodai/zeo@a961ab4"
     check: "Read /Users/rodbot/code/profrodai/zeo/theory/ZEOM07RESEARCHDOSSIER.md to EOF (231 lines), against COPY-SOW-6 s2's own test: 'if s8's arc is genuinely manager-facing and s4/s5 carry cases a non-builder would recognise, the hypothesis holds... if M07 turns out to be firm-level theory wearing a manager's title, the hypothesis is dead.' VERDICT: HOLDS. s8 (THE 90-MINUTE SESSION ARC) is built end to end around a manager deciding what remains of their own oversight job as an agentic workforce absorbs volume work - cold open ('what, exactly, is the fifth-level human approving'), case discussion, a ZEO-application segment building a five-level approval ladder, and a design-journal prompt aimed at the manager's own org, not at a builder's codebase. s5's three teaching cases (Toyota andon cord, GitLab handbook-first culture, Uber algorithmic dispatch) are organizational-management cases, none requiring builder literacy - the exact contrast to the defect slides found across all 31 decks (builder-facing or firm-level theory, RULING-036 s2). s4 ('What The AI Literature Gets Wrong') argues human-in-the-loop is wrongly treated as a binary toggle rather than a contingent allocation problem - a manager's framing, not an engineer's."
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 040"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # SOW - copy - Rev h - the M07 read: the hypothesis holds, and it holds harder than proposed

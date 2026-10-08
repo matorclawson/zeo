@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: profrodai/zeo@self
     check: "Rev 5 s13 table: three landed units survive in place (T1 concept, T3 lab, R3-content re-slotted to R2), three NEW units owed (T2 doctrine-engineering BUILD, R1 gates BUILD, R3 first-steering-ritual). HELD on the operator's cut of s13; authoring resumes on his word via the proven pipeline."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-12 - the applied restructure is doctrine

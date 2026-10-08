@@ -43,6 +43,8 @@ ledger:
     state: SHIPPED
     commit: profrod-site@96dd367
     check: "`grep -c '^licence-provenance:' vendor/fonts/FONTS.manifest` -> 1, reading `operator-relayed 2026-08-02, NOT upstream-byte-verified` per RULING-020 A1(c). The release shipped no licence file; the operator relayed the text and THE RELAY CARRIED IT TWICE (deduplicated, and the duplication reported at SOW-20 §3 rather than a doubled file filed quietly). The sha is of the file authored in this corpus, NOT of upstream's bytes - upstream appears to publish markdown, so even the filename may differ. A byte-comparison is OWED to whoever next has network access."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 21 — MOTION-ELEMENTS · the face has a home, and a probe I was wrong to leave in /tmp

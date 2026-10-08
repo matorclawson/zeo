@@ -33,6 +33,8 @@ ledger:
     state: FINDING
     commit: profrodai/zeo@5d7f288
     check: "Same discipline held a fourth week running, all four verified with grep or direct week-arithmetic before fixing, not from memory: (1) 'Three weeks ago you learned your loop's memory doesn't scale' (W07-T2 to W09-T2 is 2 weeks, not 3). (2) 'planner-executor loop from two weeks ago' (W08-T2 to W09-T2 is 1 week, not 2). (3) 'Three weeks ago you watched an unbounded transcript blow your context' - same memory-week error repeated a third time in one file, all three fixed together. (4) an internal inconsistency WITHIN W09-T3 itself: two references to last week's receipt discipline, one correctly dated ('last week's receipt discipline failing in a new place') and one wrong ('the same receipt discipline from two weeks ago') - caught by grepping the file against its own prior sentence, not by re-deriving the date twice independently."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-30 — W09 lands, 54/102

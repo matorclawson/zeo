@@ -39,6 +39,11 @@ ledger:
     state: BLOCKED
     commit: 242880b
     check: "RULING-016 §1 makes it this stream's next block and RULING-012 §5 fences the write-on rebuild on its answer. The test needs only the file and a viewer: set characters large, solid means contours, empty or hairline means centerline. It is blocked not on difficulty but on four unanswered mechanics — where the file lives, who fetches it and from which release, what the manifest row looks like, and which stream owns the gate."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 020"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # SOW 18 — MOTION-ELEMENTS · the face is approved and nothing says where it lives

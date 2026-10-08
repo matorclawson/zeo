@@ -39,6 +39,9 @@ ledger:
     state: FINDING
     commit: 803c667
     check: "189 lines, blocks ME-VERIFY-129 and ME-READ-130. Frontmatter reads `status: AMENDED` and `grep -n '^## AMENDMENT'` -> line 132, so stopping at §6 would have missed the amendment entirely - the same trap as the voided RULING-013, which reads as fully binding through line 60 and carries its tombstone at line 141. §0 approves Routed Gothic (Darren Embry, OFL 1.1 with a Reserved Font Name, a digitisation of a Leroy lettering template, verified by Sparring from primary sources - not by this seat and not by the Master)."
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 019"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # SOW 17 — MOTION-ELEMENTS · the test is unfenced, the binary is absent, and a verdict I never got

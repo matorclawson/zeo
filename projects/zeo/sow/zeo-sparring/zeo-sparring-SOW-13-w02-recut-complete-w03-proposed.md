@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: self
     check: "W03 under the Rev 5 anatomy, harness week 2-of-4: Tue-1 CONCEPT = the growth constraint (library Penrose page re-slots in, taught the week AFTER ritual one showed their minutes binding - as s9.1 designed); Tue-2 BUILD = context and session discipline (statelessness, context rot, one purpose per session); Tue-3 LAB = a full production cycle under session discipline; Thu-1 BUILD = permissions and trust boundaries; Thu-2 LAB = harden the operation repo; Thu-3 RITUAL #2 = the first full Soll/Ist grading - last week's three signed lines graded against actuals (C4 absorbed properly). Exact H-dossier module refs confirmed by header check at authoring. HELD on the operator's cut."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-13 - Week 2 recut complete; Week 3 proposed

@@ -47,6 +47,8 @@ ledger:
     commit: "n/a — this is the escalation itself"
     check: "none — this is the open question this SOW files; see FORK below for the receipts (byte-level content match between content/courses/claude-code-for-business/lessons/01-chatbot-to-coworker.md and the newly-split lesson 01 of claude-code-business/slides.md)"
     gate: "none — a ruling-request has no gate; the receipts are the byte comparison narrated in FORK below"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # COURSE-MIGRATION SOW-3 — deck-split run, 10-lesson thematic regroup staged, and a fork filed: the pilot source duplicates an already-shipped course

@@ -39,6 +39,8 @@ ledger:
     state: FINDING
     commit: profrodai/org@40fb4df
     check: "Corrections 52-60 this session, and they are ONE class in two costumes. (a) MEASURING A PROXY: a filename stream that disagreed with its own frontmatter; '34 grep references' read as complete mapping coverage; a guard grepping for the string 'neutral' and firing on this seat's own comment about it; three consecutive wrong claims about one mapping, settled only by opening the file. (b) WRITING FROM MEMORY WHERE THE ANSWER WAS ONE GREP AWAY: an invented ProfRod import path; a `act-teaching` pose variant that is not a key; a chat-pasted DISCARDED DRAFT of RULING-025 cited as authority, which fenced this seat for hours on text in no commit; and a nav-clearance bug FIXED at BUILD-SCHOOL-235 and REINTRODUCED at /about six hours later. THE REMEDY IS KNOWN AND RATIFIED (RULING-023 s6): define the predicate once, use it on both sides. Applied at BUILD-BLOCKS-225 and BUILD-ABOUT-269's step 05 it worked first time. The failure is reaching for a grep before reaching for the predicate."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-23 - closeout, and a request to merge

@@ -43,6 +43,8 @@ ledger:
     state: FINDING
     commit: 530301e
     check: "ME-FILE-47 ran `git add` while `git status` reported 'interactive rebase in progress; onto 65bc5da, 2 of 3 commands done'; the add SUCCEEDED and staged SOW-4 into that rebase's index, where a `rebase --continue` would have folded a governance document into a diary commit. The rebase was subsequently ABORTED by another actor. ME-FILE-51 adds the guard: test ! -d rebase-merge, ! -d rebase-apply, ! -f MERGE_HEAD, ! -f CHERRY_PICK_HEAD before any staging."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 5 — MOTION-ELEMENTS · four corrections owed after reading `RULING-091` to EOF

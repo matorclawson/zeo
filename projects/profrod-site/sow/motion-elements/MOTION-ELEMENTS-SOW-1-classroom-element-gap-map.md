@@ -59,6 +59,8 @@ ledger:
     state: FINDING
     commit: ducktyper@a749cf3f
     check: "git -C <ducktyper> rev-parse --short HEAD  -> a749cf3f at the open and close of all 5 recon blocks (J0/K0, L0/M0, N0/P0, Q0/R0, S0/T0); git -C <ducktyper> status --short  -> exactly 2 UNTRACKED fixture files, pre-existing, no tracked file modified, no branch opened, no commit made by this stream"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MOTION-ELEMENTS SOW-1 - the Prof Rod classroom element gap map

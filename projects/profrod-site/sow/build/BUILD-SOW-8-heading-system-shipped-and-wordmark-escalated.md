@@ -51,6 +51,8 @@ ledger:
     state: FINDING
     commit: profrod-site@4e8c869
     check: "A `bg-clip-text` grep returns 4 and CANNOT see a consumer of the utility class by name. `grep -rn 'gradient-text' src` -> 27 = 1 definition + 26 occurrences; of those 26, ONE is a comment (Navigation.tsx:9), so 25 are live render sites. Total retirement surface 29. The 26 moved via the single class body at index.css:182. And the retirement set IS the heading set - those sites are the section headers SOW-6 s3 gives a treatment - so retirement and replacement were one pass over one set, not two."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-8 - the four-tier heading system shipped and eye-verdicted; two of this stream's own overclaims named; the wordmark conflation escalated

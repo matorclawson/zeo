@@ -24,6 +24,8 @@ ledger:
     state: SHIPPED
     commit: self
     check: "grep -n '^## 4\\.' projects/profrod-site/ruling/RULING-045-master-triage.md -> '## 4. Copy Lane: Rasa Credential (copy SOW-5)' with body ruling the Rasa credential STAYS, superseding the MASTER-CHARTER-PROFROD-COPY s3 zero-Rasa fence per RULING-025. grep -n 'AMENDMENT A1' -A30 projects/profrod-site/ruling/RULING-045-master-triage.md -> lists 'COPY-SOW-5-the-chrome-copy-drafted-and-a-fence-that-may-be-retired.md (s4)' in the corrected requested_by roster, confirming s4 is this SOW's own answer."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # COPY SOW-11 — receipt for RULING-045 §4 (the Rasa credential fence)

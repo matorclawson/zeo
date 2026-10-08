@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: self
     check: "Operator statement, verbatim, 2026-08-06: 'yes, i wrote all about billion by myself'. This is the exact statement RULING-028 s6 waits on ('the operator: s6 is the only thing here that waits on you'). Consequence for this lane: the tracker rebuild may adopt the archive's formulas and field names FAITHFULLY, provenance recorded as operator's own prior work; the fresh-naming constraint in the W01-R3 field design remains VALID (already landed and better-named) but is no longer REQUIRED. Flag to the profrod Master: s6 is dischargeable; the append to 028 is the ruling owner's act, not this seat's. Also recorded, operator's direction same message: this seat does not stand down; the session continues ('you are not allowed to step down')."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-11 - Week 2 complete on all surfaces; the last fence drops

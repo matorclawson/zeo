@@ -32,6 +32,8 @@ ledger:
     state: FINDING
     commit: "profrodai/brand@44bddd5"
     check: "ZEO00COURSEINDEX.md lists M04 'Markets, Hierarchies, and Relays' (Williamson 1975; Mintzberg; Powell; ~5,200 words). ls ZEOM*RESEARCHDOSSIER.md at brand@44bddd5 -> 15 files present (01-03, 05-16), M04 absent. Not blocking this session (M01 grounded the shipped piece); relevant to slides' recon (RULING-034 s5) since M04 sits closest to the markets-vs-hierarchies frame that recon needs."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - copy - Rev b - the lineage piece ships, and the gate named a target that doesn't exist

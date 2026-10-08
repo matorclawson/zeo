@@ -28,6 +28,8 @@ ledger:
     state: FINDING
     commit: self
     check: "read against sow_lint/core.py:3804-3866 (awaiting_ruling): the OPEN-bucket loop only calls check_resolved_by on the frontmatter of the file being scanned, and only scans files whose OWN status startswith RULING-REQUESTED; MOTION-ELEMENTS-SOW-4 is landed, append-only, carries no resolved_by of its own, and this file (a differently-numbered successor, n:23 vs n:4) is never consulted for that row (dedupe key is (stream, sownum), so no merge occurs). This is the SAME mechanism MOTION-ELEMENTS-SOW-22 ledger claim 5 already proved by running the function against the live corpus; re-confirmed here by reading the current tool source rather than re-running it, since this filing does not carry tool-execution scope."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MOTION-ELEMENTS SOW-23 — receipt for RULING-045 §5 (the shared-architecture interim)

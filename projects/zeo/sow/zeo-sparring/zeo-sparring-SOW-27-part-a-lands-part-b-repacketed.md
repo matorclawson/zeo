@@ -45,6 +45,8 @@ ledger:
     state: FINDING
     commit: profrodai/org@7edb793
     check: "learnings/zeo-sparring/2026-08-07-zeo-sparring.md now carries five entries this session: the sow-lint anonymous-warning gotcha, the two RULING-046-grounded doctrine-candidates already cited in SOW-26 (corrected against RULING-046's own C1 before landing), and this filing's checkout-vs-trunk entry - named explicitly as today's instrument-vs-ground pattern INVERTED: every other instance this session read a state NARROWER than what binds (a version string that hadn't moved, a scan that missed refs); this one would have read WIDER, showing a state the fleet does not yet have. Flagged for DS-6 per the reviewing note; not filed there directly, out of this stream's lane."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-27 — Part A lands and is verified off disk; Part B re-packeted with three self-caught bugs; W06-T1's re-read reported directly

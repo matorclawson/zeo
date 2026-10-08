@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: self
     check: "MEASURED at SP-ZEO-83, by failure: BRANDZEO=$(/bin/ls brand | grep -c ZEO-prefix) returned COUNT 0, and grep -c exits 1 on zero matches, which broke the && chain - the exit code WAS the answer. brand on this host is a clean clone containing NO ZEO files: the 17 course-source dossiers (M01-M16 masters + course index + theory research) exist ONLY on the old host, uncommitted. PRE-MIGRATION-CRITICAL for the operator or brand seat: commit and push them from the old machine before it sleeps, or the landed course's bibliography is one power-off from gone. Relay lesson (third of the night): grep -c in an && chain is a landmine at count zero; measure and write in separate acts."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-19 - oriented on the new host; two rescues owed to the old one

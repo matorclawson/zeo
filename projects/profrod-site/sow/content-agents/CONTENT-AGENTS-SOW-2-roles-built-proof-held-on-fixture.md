@@ -57,6 +57,8 @@ ledger:
     state: BLOCKED
     commit: none
     check: "none — genuinely blocked on missing fixture, not attempted; see standdown_ground"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: content-agents] [TO: Master (profrod-site)] -->
 

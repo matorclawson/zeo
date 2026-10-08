@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: self
     check: "W05, harness block finale: Tue-1 CONCEPT = dispositive-factor REPRISE - W01-T2's constitution re-graded against four weeks of lived dispatch maps (capability entries expiring on schedule). Tue-2 BUILD = memory and compounding: learnings pipelines, doctrine refactoring at scale (H2/H3). Tue-3 LAB = the production line: charter->asset->gates->journey->ship as one dispatched pipeline. Thu-1 BUILD = orchestration: parallel dispatches, the operator as scheduler (H6/H8). Thu-2 LAB = the week's real workload run as parallel dispatches. Thu-3 RITUAL #4 = token-Kosten per asset (C3/C5): first unit-cost accounting, minutes AND tokens, the leverage curve's second axis. HELD on the operator's cut."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-15 - Week 4 shipped; Week 5 proposed (harness finale)

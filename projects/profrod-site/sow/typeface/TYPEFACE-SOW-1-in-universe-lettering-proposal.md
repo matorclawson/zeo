@@ -32,6 +32,8 @@ ledger:
     state: FINDING
     commit: ffed939
     check: "Primary sources read 2026-08-01: fontsquirrel.com/license/national-park (SIL OFL 1.1, copyright 2018 Jeremy Shellhorn / Design Outside Studio, RFN National Park Typeface) and nationalparktypeface.com (letterforms from a vector skeleton a router bit interprets); fontsinuse.com/typefaces/248113 records seven weights plus Outline; lowercase and numerals present. Provenance: CNC-routed institutional signage traced by field rubbings - machine lineage, no individual's hand."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # TYPEFACE SOW-1 - in-universe lettering: the s2 answer and the proposal

@@ -23,6 +23,8 @@ ledger:
     state: SHIPPED
     commit: "profrodai/org@50d693c"
     check: "commit 50d693c message names the bypass, its reason, and cites zeroemployeeorg/org RULING-251 s1/s2/s5 as the ground authorizing it — the same pattern as the first bypass batch (4819636..5c60537), so the two are grep-comparable by message text alone (git log --grep='BYPASS NO VERIFY' --oneline profrodai/org)."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-12 — a second bypass on the same defect, recorded per RULING-251's own instruction

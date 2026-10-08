@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: self
     check: "Operator's structural proposal, same message: 90-minute session split into 25-minute blocks with 5-minute breaks. Ratified at Rev 2 section 1 as the atomic unit of the entire program: the atom is simultaneously the classroom block, the recorded library unit, and the source for derived segments - one weekend authoring act per atom serves all three surfaces. Unit ids are calendar-anchored (W<week>-<T|R><slot>) so schedule shifts renumber one week, not the map."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-4 — the map is numbered: Rev 2 ships on three operator decisions

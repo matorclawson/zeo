@@ -33,6 +33,11 @@ ledger:
     state: FINDING
     commit: self
     check: "sow-lint on projects/profrod-site/sow/slides/README.md -> '1 skipped (no frontmatter)'; it is a 7-line signpost, not a SOW, and needs no migration -- recorded so a successor does not chase it"
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 036"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # SOW - `slides` Rev c - five repackaged candidates, two self-corrections, and one request to Master

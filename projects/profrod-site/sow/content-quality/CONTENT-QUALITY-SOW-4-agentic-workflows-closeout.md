@@ -24,6 +24,8 @@ ledger:
     commit: "n/a — gate re-run only, no new code change; work_repo stayed at 41d8f8b throughout"
     check: "the backgrounded make verify run named as unresolved in SOW-3 S5/S7/S9 completed after SOW-3 was filed, exit code 0, log tail '[9/9] content ready (no Placeholder in published collections) -> check-content-ready: no Placeholder in published collections' then 'verify complete - safe to deploy'. Confirmed via both the redirected log file and an independent Monitor capture of the same EXIT_CODE=0 line -> two instruments agreeing. This retires the earlier red as the pre-existing, unrelated, self-healed condition SOW-3 already reasoned it was (corroborated by sibling SOW-2 hitting the identical red on the same HEAD from a different worktree)."
     gate: "make verify"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW-4: closeout — `make verify` confirmed green, no new work, chartered slice fully closed

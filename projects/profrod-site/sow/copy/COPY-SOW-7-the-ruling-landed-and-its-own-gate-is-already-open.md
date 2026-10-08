@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: "profrodai/zeo@9c1bc4b1"
     check: "test -f /Users/rodbot/code/profrodai/zeo/theory/ZEOM07RESEARCHDOSSIER.md -> exists, 231 lines, real content (15 h2-sections, opens '# ZEO-M07 RESEARCH DOSSIER — Managers'). git log -1 -- theory/ZEOM07RESEARCHDOSSIER.md in profrodai/zeo -> 9c1bc4b1, 2026-08-04 14:15:30, message 'adding all documents we have about zeo'. git reflog on profrodai/zeo -> clone: from github.com:profrodai/zeo.git at 2026-08-06 20:09:15, i.e. ON THIS HOST since a day before RULING-038 was authored (org@1148730a, landed 2026-08-07 19:51:13). RULING-038 s3's own text: 'M07 dossier files on this host: 0.' That count is FALSE as measured now and was almost certainly false when written — the file predates the ruling on this exact host by roughly 23 hours. Also measured, not read for content: M08 (177 lines) and M09 (243 lines) both present; M04 — the gap COPY-SOW-2 flagged as absent citing 'brand@44bddd5' — is ALSO present here. The theory/ dir holds 33 files (16 M-series, 8 C-series, 8 H-series, plus the course index), all committed and pushed to origin/main of a THIRD repo, profrodai/zeo, distinct from both profrod-site (this stream's work_repo) and brand (the repo RULING-038 s3 and zeo-sparring SOW-19 both searched, correctly finding it empty of ZEO files). The dossiers were never lost or stranded on ENG-UK-0006 — they were in a repo nobody's measurement checked."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - copy - Rev g - the ruling landed, and its own gate was already open when it landed

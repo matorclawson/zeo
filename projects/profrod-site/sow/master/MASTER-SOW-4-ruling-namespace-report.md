@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: 304740c
     check: "Frontmatter fields on profrodai/RULING-011 read: ruling, title, authority, scope, status, supersedes, requested_by, created, updated, landing_commit, binds, genre. NONE names the corpus. `scope: program:profrod-site` is the closest and is a BINDING roster, not an identity. A ruling file moved out of its repo - into a transit dir, a paste, another corpus - is not self-identifying, while the citation law (profrodai/RULING-003 §2) requires every cross-org reference to be qualified."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-4 — the ruling namespace: five files, one integer, and three things that would fix it

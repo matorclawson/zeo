@@ -41,6 +41,8 @@ ledger:
     commit: "n/a — confirmed pre-existing on unmodified content, not caused by this session's edits"
     check: "make verify -> fails at check-webp: 'MISSING rod-headshot-128.webp (from rod-headshot.jpg)' inside gates, error propagates through verify before reaching typecheck/build/discovery stages. git diff --stat in work_worktree, both before and after this session's edits, shows only the 11 content/courses/two-architectures/lessons/*.md paths touched — nothing under public/ or scripts/. Same finding independently confirmed by CONTENT-QUALITY-SOW-2 (sibling course agent, tools-memory-and-multi-agent-systems) against the same unmodified HEAD b91b877, corroborating this is a repo-wide pre-existing condition, not specific to my course or my edits. Ran make typecheck and make gates separately to isolate: typecheck alone -> 0 errors, 0 warnings, 132 hints (clean); gates alone reproduces the same check-webp failure in isolation, confirming it as the sole blocker to a full make verify pass."
     gate: "make verify; make typecheck; make gates"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW-5: two-architectures — avoid-ai-writing edit pass across all 11 lessons

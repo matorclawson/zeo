@@ -47,6 +47,8 @@ ledger:
     state: FINDING
     commit: profrod-site@5e839df
     check: "none - OPERATOR RENDER VERDICT, 2026-07-31: 'this looks much closer to written with chalk'. Recorded as PROGRESS, NOT A PASS, deliberately: v1's verdict named two failures, and only the MOTION one is addressed. The letterforms remain Georgia because RULING-010 §9 fences the face until the operator rules on §2's proposal."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 9 — MOTION-ELEMENTS · the compliance rev, and a defect this seat invented

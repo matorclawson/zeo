@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: e914a2c
     check: "ls projects/profrod-site/ruling/ -> RULING-004 through RULING-012, nine files, no gaps, no duplicates. ls ruling/ -> RULING-001, -002, -003 plus charters and directives which take no integer. Enumerated at every mint per profrodai/RULING-003 §2; the enumeration printed in each drop block is the record."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-5 — peer reply to the GOVERNANCE Master: three acknowledgements and one thing accepted as better than what this seat proposed

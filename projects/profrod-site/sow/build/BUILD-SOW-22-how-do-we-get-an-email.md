@@ -35,6 +35,11 @@ ledger:
     state: FINDING
     commit: profrodai/org@19d8250
     check: "The operator: 'we also need a way to get emails and to prequalify someone.' MEASURED: /school's application form asks two questions and is the ONLY prequalification surface in the corpus - which means qualification happens at the highest-intent, lowest-volume point in the funnel, after the person has already decided to apply. A magnet qualifies EARLIER and for free: someone who takes a customer-list cleaning kit HAS a customer list and HAS a mess, which is most of the ICP filter (RULING-025's business-situation axis) established before any conversation. The corpus has an ICP, a filter on the application page, and nothing in between."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 029"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-22 - how do we actually get an email address?

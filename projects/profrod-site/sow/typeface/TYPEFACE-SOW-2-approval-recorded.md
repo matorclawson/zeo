@@ -27,6 +27,9 @@ ledger:
     state: SHIPPED
     commit: 6449135
     check: "grep -c 'AMENDMENT 2026-08-01 - THE ANNOTATION FACE' brand/PROFROD-VISUAL-IDENTITY-v1.md -> 1 at the named commit; the append is count-guarded in the landing block (exact +40 lines) and the spec's prior bytes are unchanged - append-don't-revert."
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 012"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # TYPEFACE SOW-2 - the approval recorded; the stream rests HELD on the mechanism

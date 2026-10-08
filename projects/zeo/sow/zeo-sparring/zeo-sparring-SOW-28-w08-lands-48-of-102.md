@@ -33,6 +33,8 @@ ledger:
     state: FINDING
     commit: self
     check: "Re-verified before this filing, not assumed stale from SOW-27: org main is still ebbe4a2db0b81132c369d9632dfd78854f228bf2 (matches MERGE-PACKET-PART-B-v2-2026-08-07.sh's pin exactly, confirmed via git rev-parse origin/main), zeo main is 4819212 (Part A, unchanged since SOW-27). Part B packet remains ready, dry-run-verified clean, awaiting --execute. This filing adds no new merge request; W08 authoring continued per RULING-046 s5's execution order and the operator's own ruling that an open question on the push method fences one direction, never the whole seat."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-28 — W08 lands, 48/102

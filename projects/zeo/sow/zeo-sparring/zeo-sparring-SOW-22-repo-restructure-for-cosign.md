@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: self
     check: "THREE QUESTIONS FOR THE CO-SIGNER, with this seat's lean stated. (a) INSTRUMENT HOME: the stream-instruments ruling puts proof-instruments at the org repo and NEVER in a work tree, but carves out product tooling as a separate decision. LEAN: zeo-lint is PRODUCT tooling for zeo's own artifacts - it ships in profrodai/zeo/tools/ and gives that repo the make verify it has never had; sow-lint remains the corpus instrument and is untouched. If the co-signer reads it as an instrument, it belongs in org and is invoked reference-at-use instead - their call, and the two shapes are not equivalent. (b) SOURCES IN THE WORK REPO: consolidating dossiers into zeo/sources/ makes the repo self-contained (the operator's stated goal) and DISSOLVES the 11-concept-unit blocker filed at SOW-21 - but it MOVES material that currently lives in profrodai/brand, another tree with its own owner. This seat does not move another tree's files; the co-signer or the operator authorises the relocation, and the old-host commit-and-push is still required first either way. (c) CLAUDE.md AT THE WORK REPO ROOT: correct per the new per-repo config pattern (org@1d29516 distinguishes CORPUS from WORK repos), but it is a doctrine surface in a work tree and this lane will not author one unruled. LEAN: yes, scoped to navigation and the unit spec, citing not restating fleet doctrine."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-22 - the restructure, up for co-sign before it is built

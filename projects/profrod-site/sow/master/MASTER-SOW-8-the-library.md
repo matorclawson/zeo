@@ -43,6 +43,8 @@ ledger:
     state: FINDING
     commit: profrodai/org@9ee58e0
     check: "RULING-027 s1 bounds this seat to `content/` and gives `src/`, config, gates and assets to `build`. MEASURED against that: `76a3ea2` (tailwind.config.ts, code), the markdownComponents.tsx mermaid edit (reverted at PM-MERGE-99 on finding build's better version at 3601a52), `41fd565` (vendoring assets to public/), `869be27` (five more poses). Four crossings, all after the ruling, all by this seat. Two are defensible as one-line unblocks with the operator asking directly; two are plainly build's work done because build was not running. RECORDED RATHER THAN ARGUED: a Master who rules a boundary and then crosses it has weakened the boundary more than the work was worth."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE MASTER SOW-8 - the library, and the record it should have had

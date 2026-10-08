@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: self
     check: "Sequencing (reported not lobbied, s5 is the operator's): zeo is calendar-critical, first class Tue 2026-08-11, harness block complete on origin, videos unrecorded; this seat's old-host finish line crosses when W05 lands. Relay-integrity note for the migration case file: this SOW's FIRST landing attempt failed silently mid-block - the heredoc-created file was absent at commit time, most plausibly paste-mangling of a long heredoc; caught because the block prints staged-lists and status, repaired with an idempotent rewrite. The failure mode is native to the paste relay and is itself evidence for s1's direction: seats spawned in-session do not paste heredocs."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-17 - pack-up report: clean to migrate

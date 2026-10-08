@@ -28,6 +28,8 @@ ledger:
     state: FINDING
     commit: self
     check: "RULING-027 s1's own text: 'When content needs code, this seat ASKS; it does not edit... these are findings this seat files and build executes.' Reading chrome-copy literals in src/ and drafting their replacements is recon + a finding, not an edit - this seat has no write access to src/ regardless. No ruling amendment needed to proceed; the boundary already provides the mechanism."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - copy - Rev c - the scope was markdown, it should have been chrome, and the two rulings that govern that don't actually conflict

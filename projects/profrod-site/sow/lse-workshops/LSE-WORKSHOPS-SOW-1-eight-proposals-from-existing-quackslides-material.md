@@ -31,6 +31,8 @@ ledger:
     commit: profrodai/org (this rev, same commit as the SOW filing)
     check: "intake/2026-08-07-lse-workshop-proposals.md frontmatter status changed OPEN -> CHARTERED, with a closing note added to the intake body pointing at this SOW by filename — grep 'status: CHARTERED' on the intake file after this commit"
     gate: "none — intake closure is a frontmatter/body edit per intake/README.md's convention, not a project build gate"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # LSE-WORKSHOPS SOW-1 — eight workshop proposals, cut from existing quackslides material

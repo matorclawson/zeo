@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: ducktyper@3dc12b94
     check: "`make verify-variant-coverage` -> '30 episode IR(s), 2 clip(s) verified... ✓ Variant coverage complete' (2 non-blocking warnings about registry seeding). `npm run typecheck` -> 0. `git status --short` shows only two files, both belonging to the guide-sweep stream. main is merged in (`git merge-base --is-ancestor origin/main HEAD` rc=0)."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-3 — the ProfRod sprites you asked for are landed, stripped, and wired

@@ -28,6 +28,8 @@ ledger:
     state: FINDING
     commit: self
     check: "read against sow_lint/core.py:3804-3866 (awaiting_ruling): TYPEFACE-SOW-1 is landed, append-only, status RULING-REQUESTED forever, carries no resolved_by of its own, and a differently-numbered successor (n:4) is never consulted for that row per the dedupe key (stream, sownum). This is the same mechanism TYPEFACE-SOW-3 s3 already documented for the RULING-016 case; re-confirmed here by reading the current tool source, not by re-running it."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # TYPEFACE SOW-4 — receipt for RULING-045 §6 (the mechanism question, held)

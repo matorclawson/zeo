@@ -41,6 +41,8 @@ ledger:
     state: SHIPPED
     commit: 8f190c2
     check: "grep -rn 'profrod_progress_' src/pages/course/useCourseProgress.ts -> lesson completions calculate and persist in localStorage"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER-SOW-9 — Course Unlock Routing, Image Asset Fixes, and Progress Persistence

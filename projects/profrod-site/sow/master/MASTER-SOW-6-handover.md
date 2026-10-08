@@ -43,6 +43,8 @@ ledger:
     state: FINDING
     commit: 8da208c
     check: "(1) MOTION-ELEMENTS-SOW-4, 214 lines, staged-but-uncommitted, taken by a Master `git rebase --abort` - survived on an insurance copy taken one line earlier for an unrelated reason (RULING-006 A3). (2) roles/BOOT-SPARRING.md, overwritten by the upstream re-derivation transform, restored byte-exact at 1864360 (RULING-001 A3). (3) BOOT-LITTLE-CLAUDE.md §9, this seat's local append to an INHERITED file, taken by the same transform six hours after landing; recovered from `git show 5b96bea:` and re-hosted (RULING-014 A2)."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-6 — HANDOVER to the next PROFROD Master

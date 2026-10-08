@@ -23,6 +23,8 @@ ledger:
     state: SHIPPED
     commit: profrodai/zeo@1b485aa
     check: "sha256 manifest gate at SP-ZEO-53: shasum -c SHA256SUMS returned OK on all six files before copy. course/W01/ holds one page per atom (931 lines total), each carrying: site frontmatter (unit/title/week/duration/video: PENDING), a VIDEO-EMBED placeholder, spoken-register narration that doubles verbatim as the VO/teleprompter script, ON-SCREEN comments marking video visuals, DO-THIS pause-and-do blocks in both labs, ROT notes isolated in HTML comments. Narrations 1079-1424 words (8-10 min at teaching pace), leaving journal time inside each 25-min atom. Rasa zero; LIVE classroom beats excluded and case material narrated in so each page stands alone - the Rev 2 s1 three-surface requirement."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-8 - Week 1 narrated units: the library surface ships

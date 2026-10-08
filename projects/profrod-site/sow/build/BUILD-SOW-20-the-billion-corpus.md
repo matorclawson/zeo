@@ -35,6 +35,11 @@ ledger:
     state: FINDING
     commit: profrod-site@6d57cf0
     check: "This seat proposed a manual-minutes AUDIT WORKSHEET as the lead magnet - the buyer counts their own hours and discovers their number. The operator's reframe, verbatim: 'every b2b business needs to onboard clients or find new clients, etc, so this is not necessarily just for agencies, a law firm needs to onboard a client, a print shop, etc, every company needs GTM and does some form of CRM.' THAT IS STRICTLY BETTER AND THE REASON IS MECHANICAL: an audit asks the buyer to do work and returns a diagnosis; a working clean-up DOES work for them and returns a result. It demonstrates the capability instead of describing it, and the messy customer list is a pain every one of the ICP's businesses already has - matters in a spreadsheet and contacts in Outlook; quotes in email and customers in a book. This seat's audit is superseded by the operator's generalisation and is recorded as such rather than argued for."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 028"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-20 - the Billion corpus, and what the lead magnet should be

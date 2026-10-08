@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: self
     check: "Operator directive this session: always use unique file names to avoid collisions and overlaps. Near-miss ground: the W01 T1/R2 revision batch went to ~/Downloads under the SAME filenames as the original batch; only the sha256 gate prevented landing stale bytes. RULE from SP-ZEO-57 on: every delivered file carries a version suffix (-r2, -r3, ...); landing blocks rename on copy where the repo path must stay stable (site-served course pages); the sha manifest binds delivery name to repo bytes. Diary entry filed same commit."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-9 - the operation is doctrine; Week 1 speaks it; Week 2 awaits its cut

@@ -41,6 +41,8 @@ ledger:
     state: FINDING
     commit: self
     check: "MEASURED: git merge-base --is-ancestor confirms none of zeo@39a3e14, org@3b4b2f6, or org@a263763 (ruling-045's own branch) are ancestors of their respective origin/main as of this filing. RULING-045 s3 records both zeo/org merges as merge-tree clean and escalates the block to the operator (s8 checkpoint 3): git merge and git rebase are denied to every seat in both repos under bypassPermissions, with no working exception this stream or Master may use. Not re-raised as a fork per RULING-045's conformance line - the mechanism finding stands, only the resolution (an operator config change) is awaited. Continuing to author per RULING-045 s5's execution order rather than waiting idle."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-26 — RULING-045 corrects both of SOW-25's findings; W07 lands, 42/102

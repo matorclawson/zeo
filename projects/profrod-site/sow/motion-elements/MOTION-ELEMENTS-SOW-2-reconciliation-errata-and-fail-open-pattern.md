@@ -63,6 +63,8 @@ ledger:
     state: FINDING
     commit: 63894c8
     check: "sed -n '308,313p' on the voided classroom map -> whether Prof Rod appears in EP-01 is UNREAD by either seat; a sovereignagents-ep01 worktree exists; if EP-01 is a Sovereign Agents episode without Prof Rod then NO Tier-1 row is EP-01-blocking and the charter's ordering premise does not hold."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 2 — MOTION-ELEMENTS · reconciliation, errata, and the fail-open pattern

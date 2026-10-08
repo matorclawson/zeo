@@ -35,6 +35,11 @@ ledger:
     state: FINDING
     commit: profrod-site@3601a52
     check: "Corrections 52-56 this session, every one a proxy standing in for the property: 52 a filename stream disagreeing with its own frontmatter; 53 '34 grep references' read as complete mapping coverage; 54 'four components unimported' when three arrive under wrapper names (TabsFromMarkdown et al); 55 a guard grepping for the string 'neutral' and firing on this seat's OWN COMMENT explaining the change; 56 checking the Master's article on THIS branch when their commit is on main. THE REMEDY IS ALREADY WRITTEN, at correction 47 and ratified in RULING-023 s6: define the predicate ONCE as a function and use it on both sides. Applied at BUILD-BLOCKS-225 it worked first time - `re.findall(r'theme:\\s*\"(\\w+)\"')` asserting the list equals ['base'] tests a DECLARATION and cannot be defeated by prose. The pattern this seat keeps failing is not the fix but REACHING for it: five greps were written before one predicate."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 027"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-19 - two seats, one work repo, and a request for direction

@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: cd9b9d8
     check: "DT-SITE-BUILD-SURFACE-86 + DT-CARVE-TRANSITIVE-87 against sovereignagents worktrees/assets/apps/web: (1) content/ 1.8MB 169 .md + content-collections.ts, referenced ../../ in package.json:11 AND vite.config.ts:19; (2) @sa/brand 70 src imports but only 4 exports used (Starburst/Boomerang/AtomicOrbital in RetroShapes.tsx, brandGlobals in globals.ts) — both ENGINE-FREE; (3) @sa/assets 6 imports = 6 character registry/type files. @sa/core, @sa/dynamics, @sa/image aliases are DEAD (0 src hits)."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # HANDOVER — extraction surface for profrod-site, and a GHOST-CHARTER finding that blocks a clean boot

@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: self
     check: "W04, harness week 3-of-4: Tue-1 CONCEPT = ZEO economics (library page reslots; two content seds owed at reslot: 'Last week I left you' -> week-one reference, and the closing lab pointer re-aimed - specified in the landing block). Tue-2 BUILD = verification depth: presence vs behavior, the levels of wired, behavioral checks (H5 shelf). Tue-3 LAB = build one behavioral gate: the end-to-end delivery test of the student's product. Thu-1 BUILD = delegation patterns supervised-to-autonomous, subagents as context boundaries, compressed returns (H6 shelf - the landed dossier's exact subject). Thu-2 LAB = first dispatched task under isolation with a gate. Thu-3 RITUAL #3 = the first Kennzahlen board (C6): the 3-5 numbers that ARE the firm, each with definition, owner, cadence. HELD on the operator's cut."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-14 - Week 3 shipped; Week 4 proposed

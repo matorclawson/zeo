@@ -10,7 +10,7 @@ supersedes: h
 done_when: "RULING-045 issued and triage execution order confirmed"
 restaufwand: 0
 status: RULING-REQUESTED
-resolved_by: "ruling: RULING-045"
+resolved_by: "ruling: RULING-045, ruling: 011"
 lifecycle: ESCALATION
 sow_repo: profrodai/org
 sow_worktree: /Users/riverar/repos/profrodai/profrodai/org-build
@@ -46,6 +46,8 @@ ledger:
     state: FINDING
     commit: profrod-site@9088c6d
     check: "Operator, 2026-07-31: 'under the text in the header/hero, once you scroll down it is above the text for the other elements below'. `grep -n 'relative z-10\\|z-10\\|isolate' src/pages/workflow/Workflow.tsx` -> EMPTY. The decoration wrapper is `fixed inset-0` with no z-index: positioned, so it paints in the positioned layer while <main>'s static content paints below it. The fix is NOT a bare -z-10 - the root div is `relative` with z-index auto, which does NOT create a stacking context, so a negative-z child would fall below its own opaque bg-background and vanish. It needs `isolate` on the root PLUS `-z-10` on the decoration, verified per page. UNFENCED and this stream's next act."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-9 - step 4 shipped; and this stream built in a scope that had moved (RULING-REQUESTED)

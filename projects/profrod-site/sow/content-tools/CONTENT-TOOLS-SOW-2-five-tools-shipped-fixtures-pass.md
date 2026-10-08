@@ -50,6 +50,8 @@ ledger:
     commit: profrod-site@UNCOMMITTED
     check: "npm test → 15 files, 98/98 pass (including the pre-existing 6 in scripts/content-lint/content-lint.test.mjs, unmodified); make lint-content → 53 files, all pass their per-pack floor, exit 0; npx eslint scripts/content-tools/ → exit 0 (repo-wide npm run lint has ONE pre-existing error in scripts/content-lint/parse.mjs:199, confirmed via git log to predate this session and untouched by it)"
     gate: "make verify — RUN END-TO-END THIS SESSION, and it is RED, PRE-EXISTING, NOT CAUSED BY THIS STREAM: step [1/9] gates (incl. lint-content) passes clean; step [2/9] npm run lint fails on scripts/content-lint/parse.mjs:199 ('types' assigned but never used), which make aborts on before typecheck/test/build ever run. Confirmed via git log -1 -- scripts/content-lint/parse.mjs (last touched f3f139a, the linter's own landing commit, before this session) and git status --short + git diff HEAD on that exact path (both empty) that this stream never touched the failing file. This is a pre-existing repo-wide gate defect, not a regression — recorded per circle-of-control, not fixed (outside this charter's five tools), and Master should know main's own gate is currently red independent of this SOW."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: content-tools] [TO: MASTER (profrod-site)] -->
 

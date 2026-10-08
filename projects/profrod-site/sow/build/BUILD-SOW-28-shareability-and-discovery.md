@@ -24,6 +24,8 @@ next_three_acts:
   - "fix scripts/prerender.mjs so og:image sibling tags match each route asset, then prove emitted bytes on representative article and static routes"
   - "wire prerender into the build path and complete the social metadata/navigation pass required by the RULING-033 queue"
   - "generate sitemap and llms.txt from source content, then run make verify and zeo on this SOW"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-28 - shareability and discovery completion

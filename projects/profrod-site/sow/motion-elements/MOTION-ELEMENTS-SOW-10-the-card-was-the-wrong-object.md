@@ -43,6 +43,8 @@ ledger:
     state: FINDING
     commit: profrod-site@5d58288
     check: "Render verdicts on disk in commit messages and this chain: chalk line c172f26 PASS, chalk dust puff c48f9d7 PASS, gold star 068f7a3 PASS, red margin rule 1e9e2ca PASS, index card 5d58288 PASS. Chalk word write-on 5e839df is 'much closer', explicitly NOT a pass, gated on the face. Eraser wipe has no engine mechanic and sits in the DuckTyper ratchet (sovereignagents/RULING-091 §5.5)."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 10 — MOTION-ELEMENTS · the card was the wrong object, and the method missed the noun

@@ -46,6 +46,8 @@ ledger:
     commit: "profrod-site@7334c4d (the finding is authored directly into lesson 05's own body and brief)"
     check: "Direct read of langgraph-tutorial-implementing-tool-calling-node-unit-21-exercise-2/page.mdx lines 184-196 (quoted verbatim in lesson 05's brief and body): the source's own tool-call decision logic is `if \"capital of France\" in last_message`, a hardcoded substring match, not the model's native structured tool-calling output. This is a second, distinct API-currency gap from SOW-1's create_react_agent finding -- not a deprecated import, but a pre-2023-function-calling PATTERN the source teaches as current in 2025. Cited and contrasted against tools-memory-and-multi-agent-systems lesson 09's own history table (prompt-hack Action: parsing, 2022-2023, superseded by June-2023 function calling) as the receipt grounding this lesson's misconception-first hook."
     gate: "direct read of the source file's exact lines, this session, quoted with line numbers in the lesson's own brief for falsifiability"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # TUTORIAL-COURSES-LANGGRAPH SOW-3 — lessons 01 and 05 drafted, adversarially self-edited, both clean above the 89 floor

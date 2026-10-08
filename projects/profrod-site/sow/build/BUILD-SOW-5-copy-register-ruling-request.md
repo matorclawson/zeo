@@ -35,6 +35,11 @@ ledger:
     state: FINDING
     commit: d690857
     check: "Probe bound to EXACT byte size rather than an approximation: public/favicon.svg is 1314619 B (shasum 0164d3cbab85156b2253657c104615ad6f84ffe9); `/usr/bin/find src/assets-local -name '*.svg' -type f -exec stat -f '%z %N' {} + | grep '^1314619 '` returns NO match, and the grep's exit 1 correctly killed the rest of the block. The build log's default-BBlts4DK.svg at 1,314.17 kB is about 1314170 B - roughly 449 B different, near and NOT the same file. The prior lean that the favicon collapses into step 5's character swap is FALSIFIED. favicon.svg and og-image.png both remain operator-side design items."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 007"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-5 - the copy register, escalated with leans (ESCALATION)

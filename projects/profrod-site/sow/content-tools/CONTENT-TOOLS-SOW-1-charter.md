@@ -17,6 +17,8 @@ branch: main
 issue_first: true
 done_when: "brief-lint, specificity-check (WARN-only), deck-split, transcript-clean, and a provenance schema-layer check all exist under scripts/content-tools/, each carries its instrument header where it backs a claim, fixtures pass, and make lint-content is unchanged"
 restaufwand: 5
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: MASTER (profrod-site)] [TO: content-tools] -->
 

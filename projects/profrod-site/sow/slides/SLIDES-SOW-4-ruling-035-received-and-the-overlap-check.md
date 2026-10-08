@@ -29,6 +29,10 @@ ledger:
     state: FINDING
     commit: self
     check: "SOW-3 landed RULING-REQUESTED against a fork RULING-035 s1 had already answered; --triage listed 'OPEN slides SOW-3' for a question that was closed. This rev's resting status is what clears that row -- re-run sow-lint --triage after this lands to confirm slides leaves NEEDS MASTER"
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # SOW - `slides` Rev d - RULING-035 received, the chain is visible, and what I owe next

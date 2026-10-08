@@ -39,6 +39,11 @@ ledger:
     state: FINDING
     commit: profrodai/org@3b8003a
     check: "`BUILD-SOW-13-profrod-assets-available.md` is on origin/main - the DuckTyper filing, ALREADY renamed from its declared `n: 3` to `n: 13` by that Master, who recorded the collision and its cause in an appended CORRECTION. `BUILD-SOW-13-the-polish-pass.md` was pushed to feat/build eight minutes before this seat read that. BOTH now declare `rev: m, n: 13`. The mint check at BUILD-DROP-155 enumerated `n:` in the WORKTREE and read a clean 1..12 - it could not see main, which is claim 1's mechanism producing a second failure inside the same session. THIS SEAT HAS RENUMBERED NOTHING; disposition is the Master's."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 023"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-14 - the corpus moved twenty-four commits while this stream read its own branch

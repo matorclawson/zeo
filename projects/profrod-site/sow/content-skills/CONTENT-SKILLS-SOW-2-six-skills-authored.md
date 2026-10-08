@@ -32,6 +32,8 @@ ledger:
     state: FINDING
     commit: "recon performed this session, recorded in this SOW's prose; no code artifact — the read-through is the record"
     check: "none — an adversarial read-through against content/articles/the-content-kit.md, done by this stream this session; see prose §3 for what it caught (the kit doc's own 'eleven blocks' claim undercounts KNOWN_DIRECTIVES, which is 12)"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: content-skills] [TO: MASTER (profrod-site)] -->
 

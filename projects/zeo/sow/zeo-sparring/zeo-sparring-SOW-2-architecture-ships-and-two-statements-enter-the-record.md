@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: self
     check: "Operator, 2026-08-05, verbatim: 'in this course with nebius we say that we are building sovereign agents.' This partially discharges the architecture file's section 4 item 4 flag: the Sovereign vocabulary on the Nebius property is deliberate, not accidental overlap. REMAINING OPEN, brand-canon lane: whether the vocabulary carries into ZEO atoms on profrod. The statement existed only in chat before this filing."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-2 — the architecture ships and two operator statements enter the record

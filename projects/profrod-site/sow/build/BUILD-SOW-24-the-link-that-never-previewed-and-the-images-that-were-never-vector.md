@@ -31,6 +31,10 @@ ledger:
     state: PROGRESS
     commit: profrod-site@94fd2f5
     check: "none - scripts/prerender.mjs runs green (61 routes: 18 static, 43 dynamic) and the emitted bytes were read at BUILD-PRERENDER-RUN-01: title, og:title, og:image, og:url, og:type, twitter:card, twitter:image and canonical all per-route and absolute. HELD from the commit because the og:image sibling tags (:type, :width, :height, :alt) still describe the site default rather than the per-route asset - a real defect found at BUILD-PRERENDER-DEFECT-01 and not yet fixed."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # BUILD SOW-24 - the link that never previewed, and the images that were never vector

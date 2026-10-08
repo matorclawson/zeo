@@ -29,6 +29,8 @@ ledger:
     state: FINDING
     commit: self
     check: "SLIDES-SOW-1 s5 carries TWO candidates and names no source decks by filename; RULING-033 A1(b) requires five or six, each naming its source decks -- self-caught, correction owed in rev c"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - `slides` Rev b - the filing-location fork, a ruling with no bytes, and my own non-conformance

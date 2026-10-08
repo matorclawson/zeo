@@ -34,6 +34,8 @@ ledger:
     commit: 77f257acfc15c0227c915c111299bf4e80cdd4bf
     check: "make typecheck -> 382 files, 0 errors, 0 warnings, 132 pre-existing hints (deprecated function warnings in unrelated src/views files, not touched this session). Confirms the 10 lesson-file prose edits carry no schema/type regression."
     gate: "make typecheck"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 > **RENUMBERED BY MASTER, 2026-08-17.** Originally filed as `n:5` (`rev: e`,

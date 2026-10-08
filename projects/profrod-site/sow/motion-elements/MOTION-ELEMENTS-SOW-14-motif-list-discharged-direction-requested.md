@@ -43,6 +43,11 @@ ledger:
     state: SHIPPED
     commit: profrod-site@7e296c1
     check: "grep -n 'opacity=' src/brand-local/motion/*.tsx -> 12 attributes across 6 elements, every one on a <path>, <rect> or inner <g>: density bands, deposition variance, paper shadows, ledger banding, progress fades. NONE on a root <svg>. SVG child opacity multiplies with CSS opacity on the caller's container, so the caller's weight governs, which is what §5 requires."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 015"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # SOW 14 — MOTION-ELEMENTS · the motif list is discharged, and this stream is out of work it can justify

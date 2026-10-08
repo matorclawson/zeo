@@ -40,6 +40,8 @@ ledger:
     state: FINDING
     commit: self
     check: "RULING-034 s5 second output: candidate sessions derived from corpus content read at header-outline depth; five-fact table below; gap named explicitly per s5's instruction rather than a deck stretched to cover it"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — `slides` stream — Rev a (recon complete; worked-proof migration is the next act, not yet done)

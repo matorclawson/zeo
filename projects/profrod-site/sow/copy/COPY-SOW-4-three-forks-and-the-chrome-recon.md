@@ -36,6 +36,11 @@ ledger:
     state: FINDING
     commit: "profrod-site@9209817"
     check: "COPY-BOOT-12, read-only greps over src/ at profrod-site@9209817: 18 'Sovereign Agents' literals across 9 files (MatorRegistry.ts, brand-local/globals.ts, brand-local/primitives/ChalkShapes.tsx, brand-local/tokens.ts, components/quiz/QuizResult.tsx, data/quiz.ts, pages/Community.tsx, pages/Privacy.tsx, pages/Terms.tsx); Rasa credential at components/HeroSection.tsx:108 and pages/Workshops.tsx:105 + :163; PageMeta.tsx:11 BASE_URL already 'https://profrod.ai' (charter s4 item ALREADY CORRECT, no work owed); Footer.tsx:70/72/73 carry OpenClaw, Runners, Models (no 'Jobs Board' literal found - charter s4 names four, three are present)."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 035"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # SOW - copy - Rev d - three forks Master owns, and the chrome recon that is ready behind them

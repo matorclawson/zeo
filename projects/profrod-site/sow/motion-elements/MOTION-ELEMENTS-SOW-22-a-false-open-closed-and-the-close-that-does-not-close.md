@@ -40,6 +40,8 @@ ledger:
     state: FINDING
     commit: self
     check: "python3 -c \"import sys; sys.path.insert(0,'/Users/rodbot/.local/share/uv/tools/zero-employee/lib/python3.14/site-packages'); from sow_lint.core import iter_sow_files, extract_frontmatter, awaiting_ruling; import pathlib; root=pathlib.Path('.'); ffm=[(str(f), extract_frontmatter(f.read_text())) for f in iter_sow_files(root)]; ffm=[x for x in ffm if isinstance(x[1],dict)]; aw=[r for r in awaiting_ruling(ffm, root=root) if r['stream'].lower()=='motion-elements' and r['sownum']==4]; print(aw)\" run AFTER this file was committed to disk -> the SOW-4 row's 'resolved' field is still None. Read against core.py:2172, check_resolved_by(fm, root) is called with fm bound to the ROW BEING SCANNED (the file whose OWN status is RULING-REQUESTED) never a later file in the same stream. SOW-4 is landed and append-only (CLAUDE.md §5) and carries no resolved_by field of its own, and none can be added to it. This SOW's resolved_by field is therefore inert for the OPEN bucket: sow-lint <this-file> gates PASS (lint_file never reads resolved_by at all — no rejection), but --inbox/--triage will keep reporting motion-elements SOW-4 as OPEN. Reported, not worked around, per this stream's spawn brief."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 22 — MOTION-ELEMENTS · a false open closed in substance, and the closure that does not close in the tool

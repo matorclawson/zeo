@@ -23,6 +23,8 @@ ledger:
     state: FINDING
     commit: self
     check: "RULING-037 (projects/profrod-site/ruling/, landed d69ed21) read to EOF at SP-ZEO-87. Every characterization of zeo doctrine verified against the Revs this lane authored: weekly anatomy (Rev 5 s8-9), ritual-not-block (s9.2), tag-cut (s12), ruled name (Rev 4 s5), situation-axis spine (Rev 3 s7) - ZERO DRIFT. Their [RELAYED] attestation tag honestly scoped (they did not open the Revs; they relayed SOW-19's account and said so). The orphan landed under the frontmatter-declared name this lane offered; the three-party agreement the operator mandated 2026-08-05 is COMPLETE on the record: build asked (BUILD-SOW-1), zeo answered (SOW-19 claim 2), profrod-site ruled (RULING-037). This citation is this lane's receipt and closes the cross-lane loop. Outstanding in the whole migration: brand's 17 dossiers, old host, operator's thirty seconds."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-20 - RULING-037 verified, cited, loop closed

@@ -47,6 +47,8 @@ ledger:
     state: FINDING
     commit: ducktyper@a749cf3f
     check: "ls -1 content/episodes | wc -l -> 35 on ducktyper main, 35 in the sovereignagents-ep01 worktree, 34 in sovereignagents-editorial-design. Counted, not listed: a head -25 truncation hid the tail of all three listings, and the counts are what made the near-identity visible."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 3 — MOTION-ELEMENTS · EP-01 identified, row 2 re-priced, and this seat's own bad greps

@@ -43,6 +43,8 @@ ledger:
     commit: profrod-site@a272684
     check: "grep -A1 '^id:' content/courses/nvidia-nim-in-production/lessons/*.md | grep isPreview, read directly this rev: 02=true, 03 through 06=false. Already exactly the two-lesson-deep gating rule before Week 0 was added. No pre-existing lesson's isPreview was changed."
     gate: "direct frontmatter read, this rev"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — course-week-zero-retrofit-c · Rev a (SOW-1): langgraph and nvidia-nim Week 0 shipped, tools-memory not yet started

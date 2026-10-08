@@ -48,6 +48,8 @@ ledger:
     commit: profrod-site@82a04302
     check: "for course in agentic-workflows-with-claude claude-code-for-business transformation-tracker-with-claude-code; do grep -l 'isPreview: true' content/courses/$course/lessons/*.md | wc -l; done -> 2, 2, 2 for all three, run this rev after all three commits landed on origin/main, confirming no sibling-stream concurrent commit disturbed my courses' gating state between rev a and rev b"
     gate: "none — direct enumeration, the check IS the verification"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — course-week-zero-retrofit-b — Rev b (SOW-2: all three chartered courses shipped, CLOSEOUT)

@@ -33,6 +33,9 @@ ledger:
     state: FINDING
     commit: self
     check: "content-collections.ts:130-133, courseLessons schema: id, moduleId, courseSlug, title, duration, type, isPreview, videoUrl?, code?, quiz?. No field names a source artifact, so the fact that a lesson descends from claude-code-business/slides.md delivered 2026-07-09 has nowhere to live in frontmatter"
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 043"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # SOW - `slides` Rev f - the lesson plan is measured, and two schema findings for `build`

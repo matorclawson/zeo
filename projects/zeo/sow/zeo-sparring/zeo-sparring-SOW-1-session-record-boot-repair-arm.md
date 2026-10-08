@@ -43,6 +43,8 @@ ledger:
     state: HELD
     commit:
     check: "none - blocked on two inputs: the Nebius course outline (Blocks 2-3 mapping) and the ITAM calendar facts (week count, class times vs London); architecture shape proposed in-session, not yet ratified as bytes"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-01 — SESSION RECORD: THE SEAT BOOTS, REPAIRS, AND ARMS THE COURSE

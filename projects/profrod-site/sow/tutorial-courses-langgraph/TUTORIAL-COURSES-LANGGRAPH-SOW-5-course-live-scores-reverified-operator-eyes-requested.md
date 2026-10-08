@@ -36,6 +36,8 @@ ledger:
     commit: "profrod-site@dfafbe5"
     check: "npx astro check run directly against the real repo state after the promotion commit, this session -> 'Result (433 files): 0 errors, 0 warnings, 137 hints' (every hint pre-existing, unrelated deprecated-API TypeScript warnings in site source this stream never touched, confirmed by file path in each hint). This is the actual Zod schema validation the courses/courseLessons collections enforce (src/content.config.ts, read at this stream's own recon stage) -- a schema mismatch on any of the 9 new/moved files would throw InvalidContentEntryDataError and fail this check outright, not merely warn; zero errors confirms every file's frontmatter genuinely satisfies its live collection's schema, not just this stream's own reading of it. git push origin main -> fceea44..dfafbe5, clean fast-forward, no race this time (confirmed via the same pre-push gate: lint:ci ESLint strict, vitest run, astro check, full green)."
     gate: "npx astro check, this session, against the real post-promotion repo state; the real profrod-site pre-push hook (lint:ci, vitest, astro check), this session, at actual push time"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # TUTORIAL-COURSES-LANGGRAPH SOW-5 — the course is genuinely live; operator eyes requested

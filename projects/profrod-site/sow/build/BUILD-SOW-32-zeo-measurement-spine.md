@@ -24,6 +24,8 @@ next_three_acts:
   - "byte-read exact tracker formulas before reproducing formulas or field names"
   - "write the ZEO-native measurement specification by specification rather than importing the agency tracker"
   - "assign implementation and behavioral verification for baseline and recurring cohort logs"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-32 - ZEO measurement spine

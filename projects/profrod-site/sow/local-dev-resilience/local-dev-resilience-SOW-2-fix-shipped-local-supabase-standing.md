@@ -59,6 +59,8 @@ ledger:
     commit: profrod-site@2c3c5f1c6130773e468c9528c1305b584b00f005
     check: "make dev-preflight with no .env present -> prints the advisory warning naming the fix (copy .env.example, or make supabase-dev), never blocks (exit 0, dev still starts). make supabase-dev/supabase-status/supabase-reset/supabase-stop all run directly and exit 0 this rev (see local-supabase-cli-stack-stood-up-and-verified-end-to-end above for supabase-dev/status/stop; supabase-reset is the same underlying `supabase db reset` call already verified there). make help lists all 4 new targets under a new '▶ Local Supabase' section, confirmed by running make help directly."
     gate: "make verify"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — local-dev-resilience — Rev b (SOW-2: parts B and C shipped, the blank-render bug fixed)

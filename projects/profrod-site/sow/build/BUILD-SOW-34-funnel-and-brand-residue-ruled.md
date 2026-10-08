@@ -24,6 +24,8 @@ ledger:
     state: SHIPPED
     commit: "profrodai/org@self (staged, see MASTER-SOW-10/11 — commit pending the ruling-collision gate defect clearing)"
     check: "RULING-046 (projects/profrod-site/ruling/RULING-046-funnel-mechanics-and-brand-residue.md) rules all six items across SOW-31 (content-upgrade payload: a Claude Code apply-your-learnings bundle; LinkedIn capture: direct link in posts/bio, no automation; qualification: /school only) and SOW-33 (atom-chalkboard pose: allowed as-is; Mator chrome: moot, verified against live bytes at src/components/chrome/Navigation.astro and Footer.astro — no nav treatment exists to settle, footer's existing minor co-credit already matches the guest framing; favicon: operator eyes-verdict 'legible and good', no work ordered). Filed this rev, same session, so the disposition and its receipt land together per the sow-authoring skill's resolved_by rule — the exact gap RULING-045 Amendment A1 found and corrected after the fact is not repeated here."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-34 — funnel acquisition/qualification and brand residue, ruled

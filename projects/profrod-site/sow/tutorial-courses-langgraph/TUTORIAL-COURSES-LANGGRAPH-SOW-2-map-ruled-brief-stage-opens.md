@@ -27,6 +27,8 @@ ledger:
     commit: "n/a — read-only verification, no work_repo touch"
     check: "ls -la projects/profrod-site/ruling/RULING-066-langgraph-course-map-approved.md confirmed present this session; read in full. Both forks named in SOW-1 are ruled: (1) the 8-lesson regroup and langgraph-agent-orchestration slug APPROVED as proposed, lessons 6/7's possible split explicitly left to brief/draft-stage discretion rather than pre-decided; (2) lessons 2/3/4's ungrounded-receipt handling CONFIRMED as SOW-1 proposed it (proceed on 1/5, keep searching, cut/re-scope if nothing resolves) — not a new instruction, a confirmation. The two process findings (the RULING-206 self-correction, the local sow-lint shim) are also read as ACCEPTED, no further action owed on either."
     gate: "direct read of RULING-066 in full, this session, cross-checked against SOW-1's own two named forks line by line"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # TUTORIAL-COURSES-LANGGRAPH SOW-2 — the map is ruled, brief stage opens on lessons 1 and 5

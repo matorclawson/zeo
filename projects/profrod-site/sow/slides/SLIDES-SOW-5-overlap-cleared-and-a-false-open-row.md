@@ -29,6 +29,10 @@ ledger:
     state: FINDING
     commit: self
     check: "sow-lint --inbox slides -> '1 truly open · 0 answered-by-ruling'; grep '^requested_by:' across RULING-033/034/035 -> only RULING-035 names an artifact and it is COPY-SOW-4. No ruling names a slides file, so no citation of mine can resolve the row (BOOT-MASTER s5). copy SOW-4 resolves correctly BY CONTRAST, which is the control case"
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # SOW - `slides` Rev e - the overlap check is run, the deck is cleared, and my open row is false

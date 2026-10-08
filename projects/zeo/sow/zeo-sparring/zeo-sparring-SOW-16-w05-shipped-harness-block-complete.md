@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: self
     check: "W06 opens the Track-A from-scratch arc: the two-schools library page reslots to its W06-T1 concept seat (as designed at Rev 5 s9.1 - the page already ends by announcing this arc); builds/labs = the loop from nothing (model+tools+memory+loop+environment made literal). W06 map proposal is the NEXT SEAT's first act with the operator, on whatever host and workflow the migration assigns zeo. Pipeline fully documented: map -> operator cut -> author -> r1-suffixed sha-gated delivery -> landing block -> SOW."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-16 - the harness block is complete

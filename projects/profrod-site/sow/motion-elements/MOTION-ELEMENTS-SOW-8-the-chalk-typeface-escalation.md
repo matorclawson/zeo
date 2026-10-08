@@ -47,6 +47,11 @@ ledger:
     state: FINDING
     commit: 802ab2a
     check: "grep '^created:' on MOTION-ELEMENTS-SOW-7 -> 2026-07-30; git log -1 --format=%ad on that path -> 2026-07-31 01:10. Its §4 also says the work 'crossed midnight three times' when the commit dates show FOUR sittings, not one long session: 07-28 03:09 -> 07-29 00:01 (~21h), 07-29 03:02 -> 07-30 01:05 (~22h), 07-30 01:26 -> 07-31 00:54 (~23.5h)."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 010"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # SOW 8 — MOTION-ELEMENTS · the chalk typeface: which face, which style, and how one binary serves two surfaces

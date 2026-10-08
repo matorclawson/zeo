@@ -64,6 +64,8 @@ ledger:
     commit: profrod-site@113d37c
     check: "package.json confirmed via a research subagent to carry no Playwright/cheerio; scripts/render-check.mjs uses only node:child_process, node:timers/promises, and the built-in global fetch/AbortSignal (Node 24, confirmed via 'node -v' this rev) — zero new devDependencies added, zero package.json diff. Mirrors scripts/check-discovery.mjs's own zero-dependency regex-over-HTML-string convention (read directly this rev) rather than introducing a second, heavier pattern like scripts/check-hydration.mjs's CDP-over-WebSocket approach, which exists for a different job (real browser hydration/visibility checks) and is deliberately excluded from make verify for needing a local Chrome binary — a render-check needs to run everywhere Node runs, with no optional-skip escape hatch, so the lighter convention was the correct fit, not a default."
     gate: "make gates (lint via npx eslint scripts/render-check.mjs --max-warnings=0, exit 0, this rev)"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — local-dev-resilience — Rev c (SOW-3: `make render-check`, RULING-070 shipped)

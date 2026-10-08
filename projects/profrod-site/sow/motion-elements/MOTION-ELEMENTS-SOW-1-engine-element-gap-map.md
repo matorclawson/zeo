@@ -55,6 +55,9 @@ ledger:
     state: FINDING
     commit: ducktyper@a749cf3f
     check: "/usr/bin/find packages -name '*.brand.*' -o -name brands -type d -not -path '*/node_modules/*' -> EMPTY (ME-RECON-07 [9]). The schema was read; no instance was located, so no slot occupancy is claimed."
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 008"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # SOW 1 — MOTION-ELEMENTS · the engine element gap map

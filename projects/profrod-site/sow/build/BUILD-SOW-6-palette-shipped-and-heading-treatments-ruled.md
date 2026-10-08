@@ -47,6 +47,8 @@ ledger:
     state: FINDING
     commit: 4e8c869
     check: "none - operator decision 2026-07-28, taken against a rendered four-way comparison in the Prof Rod palette rather than against prose. RULED: chalkboard field (spec s4.1) for section headers on show surfaces; chalk underline (the RULING-004 s5 replacement for SA's Starburst ornament) as the everyday default; red margin rule (spec s4.2) on essay and teaching surfaces; SA's gradient-clipped text RETIRED. Ground for retiring it: it is SA's device, which RULING-004 s5 says Prof Rod does not inherit, and gradient-clipped type is a contemporary web idiom rather than a mid-century printing one. Gradation stays ON-idiom in fields and ornaments - sunburst washes, halos - and off the letterforms."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-6 - palette shipped, heading treatments ruled, worktrees conformant (HANDOVER)

@@ -24,6 +24,8 @@ ledger:
     state: SHIPPED
     commit: self
     check: "grep -n '^## 3\\.' projects/profrod-site/ruling/RULING-045-master-triage.md -> '## 3. Site and Course Axes (build SOW-16)' with body ruling (a) the paid cohort is a named cut not a standalone block, (b) the site IA / sitemap axis mapping belongs to Sparring+operator and build pauses restructuring the 24 routes until ruled, cleared to continue /school as an application-gated surface. grep -n 'AMENDMENT A1' -A30 projects/profrod-site/ruling/RULING-045-master-triage.md -> lists 'BUILD-SOW-16-the-two-axes-and-the-lifted-fence.md (s3)' in the corrected requested_by roster, confirming s3 is this SOW's own answer, not a different stream's."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-35 — receipt for RULING-045 §3 (the two axes and the lifted fence)

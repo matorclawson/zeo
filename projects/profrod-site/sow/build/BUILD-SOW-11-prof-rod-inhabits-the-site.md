@@ -47,6 +47,8 @@ ledger:
     state: FINDING
     commit: profrod-site@24f40f2
     check: "Operator screenshot 2026-08-01 03:26 shows /workshops rendering 2,000 and 5,000 GBP. `RULING-005 s1` rules that page KEEP - NO PRICES, and s4: 'no checkout, no pricing, no paid-product mechanic on any profrod.ai surface during Rasa employment.' A ruled prohibition currently rendering, not a copy preference. OPERATOR DIRECTION, same session: the page shows what is available for LSE, LBS and others instead - which also resolves s3's distinction, making it an INFORMATION surface rather than a CONVERSION one."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-11 - Prof Rod inhabits the site: 14 poses vendored under a drift gate, 49 sites swapped, and SOW-10 qualified

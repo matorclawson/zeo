@@ -47,6 +47,8 @@ ledger:
     state: FINDING
     commit: profrod-site@29ec317
     check: "The first v4 draft (sha 015262…) added `import { createRng, rngRange, splitSeed } from './vendor/rng'` while using none of them. Unused, so the zero-warning ESLint gate would have caught it - but it ALSO contradicts MOTION-ELEMENTS-SOW-7's carry-forward, which records that drand deliberately stays in ChalkDustPuff and ChalkLine because swapping it changes every sampled value and would invalidate two PASS verdicts. Caught by self-audit before placement; the landed file (ff87b557…) has zero imports and restores that note."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 11 — MOTION-ELEMENTS · convergence was not executable, and the adaptation was mine

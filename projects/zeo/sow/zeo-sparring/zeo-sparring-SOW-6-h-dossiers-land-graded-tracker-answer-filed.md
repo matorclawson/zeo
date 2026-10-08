@@ -31,6 +31,8 @@ ledger:
     state: SHIPPED
     commit: e941c49
     check: "ruling/ZEO-SPARRING-RESPONSE-BUILD-SOW-20-tracker-spine.md: tracker ADOPTED as measurement spine BY SPECIFICATION NOT IMPORT, three conditions (design-in-bytes-out; rebuild-is-content; verify-before-bake). Append b7f959b reconciles RULING-028 read post-filing: s6 licence rule adopted as the stricter bound, s5 uncoupling adopted as a standing fence. Closes when the Master's disposing act cites it; this SOW cites RULING-028 as receipt."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-6 - the H-shelf completes; the tracker answer is filed

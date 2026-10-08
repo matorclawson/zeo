@@ -47,6 +47,8 @@ ledger:
     state: FINDING
     commit: cb0d852
     check: "Blocks PM-RECON-12 (enumerating profrod/ pose filenames for the four unmapped roles) and PM-FORK-10 (the dedd4810 lookup in ducktyper) are BUILD-SOW-10 s9's stated next act, executed by the Master. PM-FORK-10 and PM-FORK-11 also read inside profrod-site-motion-elements, a stream's own worktree. Operator, twice: 'you are getting involved in the work of the little claude' and 'you are duplicating work, focus on your part, and instead ask that little claude what it is doing'. Both correct."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-7 - a session that filed two rulings, chartered a stream, and had to be told twice to stop doing stream work

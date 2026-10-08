@@ -37,6 +37,8 @@ ledger:
     commit: profrod-site@82a0430
     check: "Three courses (langgraph-agent-orchestration SOW-1, nvidia-nim-in-production SOW-1, tools-memory-and-multi-agent-systems this rev) each carry: a Week 0 lesson file with isPreview:true, an m0 module in _course.md positioned before the course's own m1, a content-lint-loop score >=89 (90, 89, 90 respectively) with zero findings and zero nextActions on the final pass, a green make render-check on both the Week 0 lesson route and the course curriculum route, and a behavioral (curl'd live HTML, not just render-check's own HTTP-200 presence check) confirmation that the Week 0 module renders before the course's original first module and that exactly 2 Preview badges render per curriculum page. This is the full RULING-072 s2 retrofit checklist (items 1-4; item 5's pipeline is the content-lint-loop + render-check chain just named) for all three of this stream's chartered courses."
     gate: "content-lint-loop + make render-check + direct behavioral HTML verification, all three courses, this and the prior rev"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — course-week-zero-retrofit-c · Rev b (SOW-2, CLOSEOUT): all three assigned courses shipped

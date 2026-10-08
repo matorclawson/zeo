@@ -61,6 +61,8 @@ ledger:
     gate: "make gates"
 done_when: "git log -1 --format=%H -- content/courses/agentic-coding-with-cursor/ shows a landed commit on profrod-site main, and ROUTE=/courses/agentic-coding-with-cursor make render-check exits 0"
 restaufwand: 0
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — course-taxonomy-rename · Rev A (SOW-1: the rename, shipped and verified)

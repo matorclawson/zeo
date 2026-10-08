@@ -43,6 +43,11 @@ ledger:
     state: FINDING
     commit: profrod-site@0102680
     check: "Operator screenshot 2026-08-01 00:39 shows /quiz rendering its ChalkAtom visibly at `top-20`, the SAME offset as /stack-builder's invisible ChalkOrbit, on a nav measured at `h-16 md:h-20` (64/80px) - so neither occlusion nor the edit-7 stacking fix explains it. ChalkAtom draws three orbits + nucleus + three electrons; ChalkOrbit draws ONE dashed ellipse. Same size, same 15% opacity, roughly a fifth of the marks. This is the operator's 'it reads thin' verdict in its most extreme form, and it is an argument about element RICHNESS - which is fenced pending the motion-elements merge (SOW-9 s3)."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 021"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-10 - the character swap is scoped and BLOCKED on assets that do not exist (RULING-REQUESTED)

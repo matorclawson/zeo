@@ -35,6 +35,10 @@ ledger:
     state: FINDING
     commit: profrodai/org@3495151
     check: "Operator, 2026-08-05: 'it is you and your sparring who own the profrod ai website, so it is you who define here the sitemap, sparring zeo claude is rather the one that defines the learning and teaching content around zeo and our course at itam, and the 3 of you must agree.' Recorded verbatim because the axis question sits exactly on this seam: the sitemap is build+profrod-Sparring's, the course architecture is zeo-Sparring's, and the MAPPING BETWEEN THEM is the thing none of the three owns alone. This SOW is the escalation of the mapping, not a claim on either side's lane."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # PROFROD-SITE BUILD SOW-16 - the site and the course are cut on different axes, and the cohort ICP is cut on a third

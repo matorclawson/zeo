@@ -34,6 +34,8 @@ ledger:
     state: SHIPPED
     commit: profrod-site@3024aa5
     check: "cd profrod-site-slides && make verify -> re-run in full, 6/6 stages, ends '✓ verify complete — safe to deploy'; full-log grep for 'error|fail|✗|✘' -> 0 matches; git status --short -> clean, HEAD unchanged at 3024aa5 (no content edit was required, so no new commit exists for this rev)"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - `slides` Rev h - boundaries reverified against canonical, three content gaps named, nothing to correct in-file

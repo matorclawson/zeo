@@ -17,6 +17,8 @@ branch: main
 issue_first: true
 done_when: "content-author, content-editor and source-intake exist as .claude/agents/ roles wired to the content-skills, and one article is produced end-to-end from a fixture transcript with editor findings visible and lint >= 90 before operator eyes"
 restaufwand: 4
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: MASTER (profrod-site)] [TO: content-agents] -->
 

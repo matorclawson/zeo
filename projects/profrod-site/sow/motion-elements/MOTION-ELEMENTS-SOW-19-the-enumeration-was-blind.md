@@ -39,6 +39,8 @@ ledger:
     state: BLOCKED
     commit: 242880b
     check: "The claim SOW-17 and SOW-18 made by the blind method, re-taken correctly: `git -C <profrod-site> ls-tree -r --name-only origin/main -- vendor/ | wc -l` -> 0, and `ls -1 <worktree>/vendor/fonts/ | wc -l` -> 0. Absent on the trunk AND on disk. RULING-020 §2 names the path `vendor/fonts/RoutedGothic.ttf` with `vendor/fonts/OFL.txt` beside it; §5 makes the fetch an operator checkpoint no seat here can discharge - no network access."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 19 — MOTION-ELEMENTS · the enumeration was blind, and I proved it on my own tree

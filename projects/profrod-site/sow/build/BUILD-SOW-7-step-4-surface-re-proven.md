@@ -59,6 +59,8 @@ ledger:
     state: FINDING
     commit: 5eafa19
     check: "ls <sow_worktree>/projects/profrod-site/sow/build/ -> six files, BUILD-SOW-1 through BUILD-SOW-6. `grep -h '^n:' *.md | sort -n` -> n: 1,2,3,4,5,6 - contiguous, no duplicate, filenames and frontmatter reconciling 1:1. n: 7 is the fresh increment. profrodai/RULING-008 s4 measured sow-lint 0.11.0 as carrying NO cross-file uniqueness check for n: within a stream directory (two SOWs at n: 1 both linted clean), so a green lint is not evidence of a free integer and this enumeration is."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-7 - the step 4 surface re-proven, and three measurements that falsified their predecessors (RECON)

@@ -28,6 +28,8 @@ ledger:
     state: FINDING
     commit: 8645947
     check: "RULING-034 s5/s6 (landed same day, org HEAD) reassigns the LSE subject to the slides stream's deck-corpus recon plus workshop cards this seat writes once s5 reports - not a copy-authored article. Confirmed zero /teaching or /track route in src/ this session (find + grep; only hits were an unrelated homepage widget and asset filenames). MASTER-CHARTER-PROFROD-COPY s5's suggested order (LSE page first) does not survive contact with RULING-034 s5/s6."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - copy - Rev a - the gap map, and what gets written first

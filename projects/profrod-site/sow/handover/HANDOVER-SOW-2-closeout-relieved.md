@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: cd9b9d8
     check: "HANDOVER-SOW-1 §1 and ledger claim 1: sovereignagents/org/ruling/SPARRING-SPAWN-PROFROD-MASTER.md is 11 lines containing ONLY Amendment A1; `git log --oneline -- <that path>` -> ONE commit cd9b9d8, '1 file changed, 11 insertions(+)'. Re-verified unchanged as of this closeout. The seat's §0/§2/§3/§4/§5 mandate has never been filed. NOT discharged by this closeout - carried to the PROFROD Master's standing items."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # HANDOVER SOW-2 — CLOSEOUT: the stream is relieved, and what it handed over has landed

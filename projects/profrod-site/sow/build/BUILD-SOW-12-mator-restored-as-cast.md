@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: profrod-site@34f0e75
     check: "SOW-11 s5 scoped 8c as deleting 26 of Mator's 27 SVGs (~35MB) and shrinking MatorVariant to \"default\", on the premise that he was unreachable. That premise is withdrawn at claim 2. His component, registry, types and assets STAY. The only defensible trim remaining is the three lip-sync frames - mator-mouth-closed 4.08MB, mator-mouth-wide 4.05MB, mator-mouth-mid 1.28MB, 9.4MB total - which MatorRegistry's own header describes as serving 'any renderer (Remotion, PixiJS, Vite web)'. Lip-sync is video machinery and this is a static site; but the episode pages arrive at step 7, so even that is the operator's call and is NOT taken here."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-12 - Mator restored as cast, and SOW-11's claim 6 withdrawn

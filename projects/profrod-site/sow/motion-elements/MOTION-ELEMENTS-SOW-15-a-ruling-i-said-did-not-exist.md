@@ -43,6 +43,9 @@ ledger:
     state: FINDING
     commit: profrod-site@7e296c1
     check: "RULING-015 §2 ratifies holding at four unjudged verdicts rather than authoring a fifth; §4 adopts SOW-14 §3's proposal verbatim (the IndexCard/GoldStar props wait for a named call site); §5 reclassifies the write-on's blocker from a stream question to the Master's own undelivered §7(a) dependency checkpoint. All three match what SOW-14 filed as this stream's leans, so no work changes - only the authority does, from this stream's filed reasoning to a landed ruling."
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 016"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # SOW 15 — MOTION-ELEMENTS · a ruling I said did not exist, read off a probe's silence

@@ -24,6 +24,8 @@ next_three_acts:
   - "recon which Routed Gothic, Thoughts carousel, optional-title and workshops items remain on main"
   - "separate schema changes from visual changes and land each behind make verify plus render verdict where perceptual"
   - "coordinate Master-owned block-test, magnet-copy and school-copy work without crossing the content lane"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-30 - content surfaces and typography completion

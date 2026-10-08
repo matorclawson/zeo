@@ -71,6 +71,8 @@ ledger:
     commit: "n/a — a deliberate non-action, recorded per RULING-206's escalate-dont-silently-diverge rule"
     check: "authoring/stream-instruments-SKILL.md's own trigger line: 'Do NOT use for product tooling that ships with a public repo (a separate product decision)... instruments are relay verification machinery, not product... NEVER in a public work repo.' ai-writing-lint.mjs ships inside profrod-site (a public work repo) as content-authoring product tooling, not relay verification machinery — it is the same genre as specificity-check.mjs, brief-lint.mjs, deck-split.mjs, transcript-clean.mjs, and provenance.mjs, none of which carry PROVES/PAID-FAILURE/proven-at (grep confirms zero hits across all five). The spawning SOW's instruction 7 ('add the three-line header once this tool backs a real claim... your own SOW filing this rev IS that citation') appears to misapply the stream-instruments genre to a content-tools product script. Not added. If Master disagrees with this reading, that is a ruling, not a silent compliance or a silent skip."
     gate: "grep -n 'PROVES\\|PAID-FAILURE\\|proven-at' scripts/content-tools/*.mjs (zero hits across all six content-tools scripts including this one, confirming genre consistency)"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: content-tools] [TO: MASTER (profrod-site)] -->
 

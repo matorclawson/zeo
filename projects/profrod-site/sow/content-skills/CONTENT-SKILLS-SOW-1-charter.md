@@ -17,6 +17,8 @@ branch: main
 issue_first: true
 done_when: "every skill named in s6 of the Sparring content-authoring directive exists on disk under .claude/skills/<name>/SKILL.md, each carries the Rev-teaching header this org uses everywhere, each names its canon source by path, and a read-through against the fixture piece named below passes"
 restaufwand: 6
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: MASTER (profrod-site)] [TO: content-skills] -->
 

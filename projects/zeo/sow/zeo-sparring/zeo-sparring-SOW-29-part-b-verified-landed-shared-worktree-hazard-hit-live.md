@@ -29,6 +29,8 @@ ledger:
     state: FINDING
     commit: self
     check: "MEASURED: attempting 'git checkout main' in profrodai/org failed with 'main is already used by worktree at /Users/rodbot/code/profrodai/org-master' - the exact collision the governance report named. A subsequent 'git pull --ff-only origin main', run while still on this stream's own branch (checkout having failed), silently fast-forwarded that branch to origin/main's tip - benign here since the branch was already an ancestor of the merge. Then, unprompted by this session, git rev-parse --abbrev-ref HEAD returned 'sparring/diary' - a branch this stream never checked out - confirmed via git reflog: HEAD@{1} shows 'checkout: moving from zeo-sparring/sow-25-filing to sparring/diary' with no corresponding command run by this session. This worktree is shared with at least one other concurrently-running seat, whose checkout actions moved this session's HEAD. No commits were made by this session while on the foreign branch (git status confirmed clean immediately on discovery), so nothing was written into another seat's history - but the window existed. Recovered by checking out a fresh branch (zeo-sparring/w09-authoring) from origin/main directly rather than trusting the prior checkout's branch pointer."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-29 — Part B verified landed; a live hit on the shared-worktree hazard

@@ -29,6 +29,8 @@ ledger:
     state: SHIPPED
     commit: "profrodai/org@3e2db1f (charter Amendment A1) and profrodai/org@45f1cbd (both recon batches corrected to match)"
     check: "grep -c 'EXCLUDED' on both recon files still shows the original per-week evidence text, but MASTER-CHARTER-PROFROD-COURSE-MIGRATION.md's Amendment A1 section (committed 3e2db1f) strikes s1/s6's exclusion clause verbatim, and both recon files carry a dated correction note preceding their findings stating the verdicts below read as 'flag for rework' not 'exclude.' This SOW's own course map (below) places every one of the 18 weeks somewhere in the map — none dropped."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # COURSE-MIGRATION SOW-1 — the 18-week inventory and the proposed course map

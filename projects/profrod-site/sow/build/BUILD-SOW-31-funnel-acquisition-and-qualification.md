@@ -24,6 +24,8 @@ next_three_acts:
   - "settle the content-upgrade payload attached to the authorised customer-list article"
   - "settle LinkedIn capture given the recorded finding that ManyChat does not support LinkedIn"
   - "settle whether qualification occurs on magnet delivery, school only, or both"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-31 - funnel acquisition and qualification

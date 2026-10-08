@@ -24,6 +24,8 @@ next_three_acts:
   - "decide whether the atom-chalkboard Prof Rod pose is allowed under the existing fence"
   - "decide Mator nav-logo/footer-signature disposition"
   - "decide from current favicon evidence whether a purpose-built tiny mark is required"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-33 - brand residue and operator decisions

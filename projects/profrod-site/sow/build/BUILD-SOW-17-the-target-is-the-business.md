@@ -35,6 +35,11 @@ ledger:
     state: FINDING
     commit: profrod-site@f05e7ee
     check: "The zeo Sparring's response: 'The cut's NAME is brand-lane work (profrod Master + brand canon), not this seat's; the course architecture will reference it as the operator cut until named.' So both the course lane and this seat are holding a placeholder. A product a buyer cannot say out loud has no page, no application form, and no email subject line. THIS IS THE ONE ITEM BLOCKING /school, and it is neither seat's to invent alone: it is brand canon, which is the profrod Master's with the operator's ratification."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 025"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-17 - Rasa is not the target, and the mapping is tags

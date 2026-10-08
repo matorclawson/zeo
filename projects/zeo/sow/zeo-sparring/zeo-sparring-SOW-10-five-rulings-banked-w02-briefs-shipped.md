@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: profrodai/zeo@self
     check: "Recorded this session, operator's words quoted in Rev 4 and here: (1) CUT NAME = 'ZEO — The Zero-Employee Organization' — synthesis of 'something explicit? Zero-Employee Organizations.. something?' + 'we should stick to our acronym and not introduce new ones'; supersedes the 2026-08-05 ZEO-stays-inside constraint by operator authority; profrod build lane to resolve /school [CUT-NAME]. (2) LANGUAGE: written EN, live lectures ES, videos EN for YouTube. (3) CDMX HOURS: 'Who cares... Irrelevant.' — closed. (4) NEBIUS: Track A only, Rasa forgotten ('we barely mention rasa' — measured: zero mentions in all landed W01/W02 material). (5) W02 map cut approved. Rev 4 landed at the zeo commit this SOW's last_head_work_repo will supersede; architecture now carries NO open inputs."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-10 - five rulings banked; Week 2 classroom spec shipped

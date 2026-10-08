@@ -41,6 +41,8 @@ ledger:
     state: FINDING
     commit: profrodai/org@084fe89
     check: "ZEO-SPARRING-COSIGN-SOW-22 landed with the authoring seat's answers to all seven caveats appended in the same artifact. Fork (a) linter home CO-SIGNED - the s6a project gate reading, and this filing is its receipt. Fork (b) sources move: MOOT, its premise was the false blocker above. Fork (c) work-repo CLAUDE.md CO-SIGNED WITH CONSTRAINTS - all three met. Caveat 1 answered here: schema_rev 17. Caveat 5 answered by construction: the argument is in the prose below, checks are checks."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-23 — the repo became self-contained, and a blocker I filed never existed

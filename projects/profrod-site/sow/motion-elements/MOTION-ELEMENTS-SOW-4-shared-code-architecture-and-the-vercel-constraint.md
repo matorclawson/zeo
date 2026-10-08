@@ -47,6 +47,10 @@ ledger:
     state: SHIPPED
     commit: profrod-site@d58e30e
     check: "grep -n 'moteCount = \\|sigmaRatio = \\|ballistic = ' src/brand-local/motion/ChalkDustPuff.tsx -> 4000, 0.12, 0.12; preview ceiling max={12000}; `make verify` green in the same &&-chain as the commit, so a red gate would have made the commit unreachable."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # SOW 4 — MOTION-ELEMENTS · where shared motion code lives, and how it reaches Vercel

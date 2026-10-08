@@ -30,6 +30,8 @@ ledger:
     state: FINDING
     commit: "profrodai/zeo@a961ab4"
     check: "Read /Users/rodbot/code/profrodai/zeo/theory/ZEOM09RESEARCHDOSSIER.md to EOF (244 lines) against the same test. VERDICT: HOLDS. s8's arc is built around a manager deciding whether to believe a claim of 'done' from a workforce with no face, reputation, or shame to leverage - cold open, Wells Fargo/Theranos case discussion, and a receipt-design-journal prompt binding claims to checks. s5's cases (Wells Fargo cross-selling, Theranos, GitLab handbook-first governance) are organizational-governance cases, none requiring builder literacy. NUANCE NAMED: M09's frame is trusting/verifying the repriced workforce's output, not the repricing decision itself - again adjacent to M07, not a second instance of the same session."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - copy - Rev i - M08 and M09 read: the pattern holds twice, and it is not the same pattern twice

@@ -33,6 +33,8 @@ ledger:
     commit: profrod-site@0e979d81
     check: "grep -H 'isPreview\\|^id:' content/courses/agentic-workflows-with-claude/lessons/*.md (run pre-edit, this rev's own recon) -> exactly 01-reframe-tab-complete-to-agent.md was isPreview:true, all 9 others isPreview:false; no fix needed, course was already correct pre-retrofit; Week 0 addition brings the course to the required exactly-two-previewed state (00 + 01)"
     gate: "none — a grep-based frontmatter audit, not a project gate; the check IS the verification for this claim"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — course-week-zero-retrofit-b — Rev a (SOW-1: agentic-workflows-with-claude Week 0 shipped; two courses remain)

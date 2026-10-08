@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: sovereignagents-org@ac9fb7d
     check: "RULING-091 §5 disposes items 1-4 and 7 as confirmed or accepted, item 5 (registry.ts:31 fail-open) as CONFIRMED and actioned first, item 6 (DriftShapeKind) as CONFIRMED. §7 corrects two observations of ours that predate their unmerged feat/asset-additions. Nothing referred remains open in this corpus; every disposition is theirs to execute in their lane."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-2 — CLOSEOUT: the referral is answered, the gate clears, and one of our own claims was wrong

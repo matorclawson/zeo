@@ -28,6 +28,8 @@ ledger:
     commit: profrod-site@6ddf3e5992cec31819ae3cb7ac8da346b4d5bd7f
     check: "node probe.mjs http://localhost:8080/ (Playwright, headless Chromium, against a live `npm run dev` with no .env present) -> page.on('pageerror') fires 'Error: getSupabaseBrowserClient: PUBLIC_SUPABASE_URL and PUBLIC_SUPABASE_ANON_KEY must both be set' thrown at src/lib/supabase/browserClient.ts:44, called from src/contexts/auth/AuthProvider.tsx:34 inside a useEffect; console carries React's own 'An error occurred in the <AuthProvider> component. Consider adding an error boundary' warning; full-page screenshot shows nav+footer with a blank gap where main content should be, reproducing the operator's report exactly. Reproduced twice, byte-identical stack trace both runs (deterministic, not flaky)."
     gate: "none — recon/reproduction finding, no code changed this rev; the check IS the gate for a FINDING per sow-authoring-SKILL.md's own FINDING semantics"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — local-dev-resilience — Rev a (SOW-1: root cause of the blank render, confirmed by reproduction)

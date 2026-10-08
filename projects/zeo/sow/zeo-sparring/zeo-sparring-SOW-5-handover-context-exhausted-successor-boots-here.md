@@ -27,6 +27,8 @@ ledger:
     state: FINDING
     commit: self
     check: "This seat's context reached its limit after the 2026-08-05 session (blocks SP-ZEO-29 through SP-ZEO-41). Everything decided or shipped is durable on origin and enumerated below; a successor resuming from THIS FILE plus the chain SOW-1..4 loses nothing. Chat transcript is NOT required reading; the chain is the state."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-5 — HANDOVER: context exhausted, successor boots here

@@ -51,6 +51,8 @@ ledger:
     state: FINDING
     commit: profrod-site@7e296c1
     check: "ChalkLine v4 (ME-SITE-85) and ReportCard (ME-SITE-104) both aborted at their `test ! -f` guard because the target already existed, with no `mv` having run in any issued block. In both cases the bytes were then verified by sha against the intended fingerprint and MATCHED (ff87b557… and 5dbbebc1…). The provenance is NOT reconstructible by this seat and is recorded as unknown rather than explained; the content is content-addressed and sufficient."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 13 — MOTION-ELEMENTS · four motifs, and a compliance probe that measured the wrong thing

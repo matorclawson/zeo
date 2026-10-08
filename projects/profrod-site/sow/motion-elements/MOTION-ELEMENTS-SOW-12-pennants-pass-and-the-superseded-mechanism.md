@@ -47,6 +47,8 @@ ledger:
     state: FINDING
     commit: 1473492
     check: "MOTION-ELEMENTS-SOW-9 §2: this seat asserted a placeholder defect in RULING-010's requested_by from a relay paste; the filed bytes carried a real path. RULING-012 §8: the Master flagged RB8_PLACEHOLDER and AMEND_PLACEHOLDER from relayed text; measured on disk, no placeholder survives and 'both flags were raised from relayed text'. TWO INDEPENDENT SEATS, same class, within four days. RULING-011 §0(a) mechanizes the citation direction; this recurrence shows the CRITICISM direction needs it too, which §8 states in terms."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 12 — MOTION-ELEMENTS · pennants pass, and the write-on's mechanism is superseded

@@ -26,6 +26,8 @@ ledger:
     state: SHIPPED
     commit: profrod-site@7b5481d
     check: "MEASURED at BUILD-STANDDOWN-PREP-01 and BUILD-PRERENDER-PARK-01: git status --short empty in both worktrees; git merge-base --is-ancestor HEAD origin/feat/build passes for profrod-site@7b5481d and profrodai/org@f7b0439; upstream reads origin/feat/build in both, never origin/main (RULING-006 A1's trap). Nothing of this stream's exists only in a working directory - the class RULING-006 A3 payment 6 names as the one git cannot restore."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-25 - handover, relieved for the migration

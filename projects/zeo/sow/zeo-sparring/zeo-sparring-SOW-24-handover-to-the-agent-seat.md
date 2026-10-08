@@ -36,6 +36,8 @@ ledger:
     state: FINDING
     commit: profrodai/org@25ed757
     check: "Raised in SOW-23, unruled: (a) commit: self on a SOW ledger entry is borrowed from a ruling's landing_commit and has never been ruled for SOWs - this chain has spent it repeatedly; (b) rev: 1 with supersedes: <n-1> conflates the rev chain with the file chain, a convention this chain has run for 24 filings. A successor inherits both; changing either mid-chain without a ruling is worse than the conflation. Cite them, do not silently diverge."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-24 — handover to the AGENT seat

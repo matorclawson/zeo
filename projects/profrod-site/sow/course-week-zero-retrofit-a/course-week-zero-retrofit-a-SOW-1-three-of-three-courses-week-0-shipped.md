@@ -63,6 +63,8 @@ ledger:
     commit: profrod-site@4143542
     check: "git status --short pre-stage showed THREE sibling streams' uncommitted work in this shared checkout (langgraph-agent-orchestration, nvidia-nim-in-production, zeo-itam-autumn-2026 — none mine); staged and committed ONLY my 14 explicit paths via git add -- <paths> + git commit ... -- <same paths>; git diff --cached --name-only printed before commit confirmed exactly 14 files, all under my three courses; git status --short printed after commit confirmed the three sibling streams' files remained untouched (still M/?? in the tree); git push origin main -> 0e979d8..4143542 main -> main, pre-push CI (lint:ci, typecheck, vitest, 433 files) 0 errors, 0 warnings, 137 pre-existing hints unrelated to this change"
     gate: "git diff --cached --name-only; pre-push CI"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — course-week-zero-retrofit-a — Rev a (SOW-1: all three chartered courses' Week 0 shipped)

@@ -61,6 +61,8 @@ ledger:
     commit: profrod-site@2fd8c86188d2cb2a59de9d8e579f04a8776cf70d
     check: "make lint-content -> exit 0, tail line 'content-lint: 124 files  avg 82  min 48  max 95', all 124 files (including this course's 11) individually clear their pack floor; this course's 11 alone: 'content-lint: 11 files  avg 91  min 89  max 93' printed directly in the pre-commit hook's own lint-content run on the staged files"
     gate: "make lint-content"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW-6: claude-code-for-business — avoid-ai-writing edit pass, all 11 lessons

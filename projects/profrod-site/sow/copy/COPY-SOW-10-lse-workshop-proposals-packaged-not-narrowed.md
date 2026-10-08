@@ -30,6 +30,8 @@ ledger:
     state: FINDING
     commit: self
     check: "none - a scope-resolution decision, not a runnable behavioral check; grounded in RULING-042 s1's own phrasing (quoted in s0 below) plus this seat's own read of both trees, recorded as a decision so a later seat does not re-litigate it from memory"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - copy - Rev a - ten LSE workshop proposals, packaged not narrowed, five to ten IS the deliverable

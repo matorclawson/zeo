@@ -36,6 +36,8 @@ ledger:
     state: FINDING
     commit: 1148730a5f05adfa438715539c7e24624bbd42dc
     check: "grep -n 'the clearing act does not belong to the relieved seat' ruling/RULING-038-the-migration-was-orderly-and-the-board-is-four-fifths-false.md -> s2a names the mechanism this filing repairs: RULING-031 relieved typeface in the same breath it assigned typeface the closing act, an unsatisfiable obligation, so RULING-038 reassigns the act to a spawned seat."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # TYPEFACE SOW-3 - closeout: Routed Gothic settled, the stream relieved, and the false-open explained

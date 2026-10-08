@@ -27,6 +27,8 @@ ledger:
     state: SHIPPED
     commit: profrodai/zeo@84e226c
     check: "sha256 manifest SHA256SUMS-w05-r1 re-delivered and gated green in THIS block before copy; six units landed to course/W05/ and pushed; the zeo-HEAD-moved guard (test NEWHEAD != bada2b5) passed before this SOW was written - the org half of this block was mechanically unreachable while W05 remained unlanded. SOW-16's substantive content (the week's six units, the C3/C5 ritual absorption, the W06 standing direction) is hereby re-affirmed with this real sha replacing the @HEAD pointer. The harness block - W01-W05, 30 atoms - is now truly complete on origin."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-18 - self-correction: SOW-16's SHIPPED was filed against a failed gate

@@ -47,6 +47,8 @@ ledger:
     commit: "profrod-site@fceea44 (the post-rebase push)"
     check: "git push origin main rejected once (remote moved from 7b8c606 to 2c3c5f1 via two unrelated commits: a tutorial-courses-nim lesson landing and a local-dev-resilience fix). Before rebasing, ran git diff 7b8c606..origin/main --name-only and confirmed ZERO overlap with any file this stream touched (the two remote commits' files: nvidia-nim-in-production/lessons/05-06, Makefile, supabase config, unrelated src/ auth/error-boundary files). git pull --rebase origin main replayed this stream's single commit on top cleanly (a linear replay of one commit with no shared history rewritten, distinct from the shared-base rebase CLAUDE.md s4 restricts for a stream's own feature branch against a trunk others depend on). Pushed clean: 2c3c5f1..fceea44, pre-push gate 0 errors."
     gate: "git diff --name-only against the two competing commit ranges, this session, confirming zero overlap before choosing to rebase rather than escalate; the real profrod-site pre-push gate (lint:ci, vitest, astro check), this session"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # TUTORIAL-COURSES-LANGGRAPH SOW-4 — all 8 lessons drafted and clean; promotion out of `_staging/` and `_course.md` assembly are OPEN, not done

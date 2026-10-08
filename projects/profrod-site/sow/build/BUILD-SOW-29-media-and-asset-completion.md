@@ -24,6 +24,8 @@ next_three_acts:
   - "recon which article SVG image references measured by SOW-24 still remain"
   - "repoint Master-owned content image fields to existing WebP assets and finish image aspect-ratio/weight checks"
   - "resolve vendor-manifest disposition before changing raster-wrapped src/assets-local character art"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-29 - media and asset completion

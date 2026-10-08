@@ -61,6 +61,8 @@ ledger:
     commit: profrod-site@77d087af4597253ed672269e947c0f9f1f4e36bc
     check: "make lint-content -> exit 0, repo-wide summary '124 files avg 82 min 48 max 95'; this course's 9 files print their own 'content-lint: 9 files avg 92 min 90 max 94' line within that same run, matching the standalone per-file re-lint above exactly."
     gate: "make lint-content"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # CONTENT-QUALITY-SOW-7 — why-agents-fail: avoid-ai-writing edit pass, all 9 lessons

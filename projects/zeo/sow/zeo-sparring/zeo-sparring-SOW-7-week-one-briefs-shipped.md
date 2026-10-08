@@ -23,6 +23,8 @@ ledger:
     state: SHIPPED
     commit: profrodai/zeo@4b3592c
     check: "sha256 gate passed at SP-ZEO-51 (ba456bb6...abb2), both lines matched before copy. theory/ZEO-W01-ATOM-BRIEFS.md, 331 lines, six briefs W01-T1..W01-R3 exactly per Rev 2 s3: unit ids, formats, cut flags, sources with dossier section refs. Authored against full same-day reads of M01, M04, M14, C02, C05 plus the landed H1/H2. Self-checks before delivery: Rasa 0; ROT flags 4; VIBES labels 2; verbatim journal prompts 6. Measurement doctrine encoded per SOW-6 sB: ratio-to-own-baseline as course policy (W01-R2 term 3), three-state execution-mode field with FRESH names by-hand/agent-assisted/agent-run (RULING-028 s6 compliant), build-setup counts as work, baseline is mirror-not-target."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-7 - Week 1 shipped: the operative act discharged

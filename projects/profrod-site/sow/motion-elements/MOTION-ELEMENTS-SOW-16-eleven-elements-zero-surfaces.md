@@ -39,6 +39,11 @@ ledger:
     state: SHIPPED
     commit: profrod-site@242880b
     check: "grep -c DURATION_MS on GraphPaper/ReportCard/Halftone -> 1 each; grep -c 'const drawn' -> 1 each; grep -l for requestAnimationFrame|setTimeout|useEffect across the three -> 0 files. DURATION_MS is a DECLARED CONSTANT the caller reads, not a timer, so the pure-function-of-progress contract survives and one source still drives both the site's rAF and a Remotion frame. `make verify` green, chained before the commit. Per-surface overrides are props: a caller passes its own settle and its own clock."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+resolved_by: "ruling: 018"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand,resolved_by"
 ---
 
 # SOW 16 — MOTION-ELEMENTS · eleven elements, zero surfaces, and a verdict taken in the abstract

@@ -54,6 +54,8 @@ ledger:
     commit: profrod-site@UNCOMMITTED
     check: "npx astro check -> 0 errors, 0 warnings; npx vitest run -> 17 files, 149/149 pass (148 + 1 new); node scripts/content-lint/index.mjs --all -> 166 files, all pass floor; make images-check -> all 5 gates green, check-social-cards scans 18 (was 12 before this rev, +6 lessons, 0 missing/stale). Re-ran the courses-only crawler check from the social-cards stream's own prior SOWs: all 7 courses' og:image UNCHANGED, confirming this rev's shared-script extension did not regress the already-shipped course/lab/video/stack card work."
     gate: "the exact four gate commands named in every prior social-cards SOW plus this stream's own spawn instructions, all re-run this session after the lesson-card and astro-wiring work"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: lesson-sharing] [TO: MASTER (profrod-site)] -->
 

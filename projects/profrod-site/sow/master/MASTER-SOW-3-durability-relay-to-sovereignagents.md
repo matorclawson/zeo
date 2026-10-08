@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: 4b20e3a
     check: "profrodai/RULING-006 A3 payment 6, filed 2026-07-29: a 214-line MOTION-ELEMENTS-SOW-4 sat staged-but-uncommitted during a Master-initiated rebase; `git rebase --abort` reset the index and took it. It existed in no ref, no remote, no stash. It survived ONLY because an insurance copy had been taken one line earlier for an unrelated reason. A3 §3 is the mechanism that came out of it."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-3 — durability relay to the sovereignagents Master: uncommitted work on `feat/asset-additions`

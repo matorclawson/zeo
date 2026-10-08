@@ -45,6 +45,8 @@ ledger:
     state: FINDING
     commit: profrodai/org@a1c045d
     check: "BUILD-SOW-20 asked three seats three questions and all three answered. (a) THE MASTER (RULING-028): the magnet is a FREE ARTICLE that ranks, not a gated asset; the opt-in sits INSIDE it; it does NOT gate /school; ONE article authorised, measured before extension. (b) THE ZEO SPARRING: the tracker is adopted as the measurement spine BY SPECIFICATION, NOT BY IMPORT - ratios never absolutes, the three-state PARTIALLY field, dev/setup counted as hours - with a condition that the formulas get their own byte-read before any atom bakes one. (c) THE PROFROD SPARRING: conditionally sound at a ceiling of two atom-equivalents, and the build is itself content so its cost amortises INTO the first programme. THIS SEAT'S AUDIT-WORKSHEET PROPOSAL WAS SUPERSEDED BY THE OPERATOR'S GENERALISATION, and its gated-asset instinct was then superseded by the Master. Both supersessions were improvements and are recorded as such."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-21 - session closeout, the licence answered, and a handover

@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: 7eb1452
     check: "profrodai/RULING-003 §3: this seat has no write authority in sovereignagents/org and a source-side need is a filed cross-lane request. profrodai/RULING-009 §1 routes the question rather than ruling it, and records that this seat has not read RULING-090 or RULING-053 in their own bytes. §3 below is a question, not a position."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # MASTER SOW-1 — cross-lane referral to the DuckTyper Master, for discussion with the DuckTyper Sparring

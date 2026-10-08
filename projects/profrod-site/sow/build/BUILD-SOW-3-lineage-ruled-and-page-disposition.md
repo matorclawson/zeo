@@ -51,6 +51,9 @@ ledger:
     state: FINDING
     commit: 30bcf2c
     check: "git -C /Users/riverar/repos/profrodai/sovereignagents/sa-site status --short -> ' M package-lock.json'; git diff --stat package-lock.json -> 1 file changed, 2 insertions(+), 2 deletions(-). HEAD is 7ba13a1 but the tree is not clean, so a provenance claim of 'copied from sa-site@7ba13a1' would be FALSE. verify-full's clean install resolves it functionally; the ledger still records what was actually copied."
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 004, ruling: 005, ruling: 006"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # PROFROD-SITE BUILD SOW-3 — the operator's rulings: lineage closed, LSE seated in CAIO, own-universe elements, page disposition (DECISION-RECORD)

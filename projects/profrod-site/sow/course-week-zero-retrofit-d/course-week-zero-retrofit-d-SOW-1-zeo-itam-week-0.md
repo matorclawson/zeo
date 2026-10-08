@@ -49,6 +49,8 @@ ledger:
     commit: profrod-site@84ff5dddb1d7b28cffa9521c3dd05b5c3e6d715b
     check: "make gates -> exit 0, '(B[m✓ static gates green(B[m' after make social-cards generated public/social/zeo-itam-autumn-2026.webp (refreshed, course lesson-count/duration changed) and public/social/lessons/zeo-itam-autumn-2026--00-why-this-course.webp (new)"
     gate: "make gates"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW — course-week-zero-retrofit-d — Rev a (SOW-1: ZEO ITAM Week 0 authored, gated, verified)

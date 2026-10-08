@@ -43,6 +43,8 @@ ledger:
     state: SHIPPED
     commit: profrod-site@1e9e2ca
     check: "Blocks ME-SITE-55, -56, -57, -58 each run `make verify && git add && git commit` in ONE &&-chain, so a red gate makes the commit unreachable rather than merely observed (roles/BOOT-MASTER.md §11's wiring ledger). Verified in each block's pasted output: '✓ verify complete' precedes the commit line."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 6 — MOTION-ELEMENTS · three elements shipped, and what the eye caught that no gate could

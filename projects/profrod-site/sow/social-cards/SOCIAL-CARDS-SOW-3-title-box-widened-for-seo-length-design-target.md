@@ -44,6 +44,8 @@ ledger:
     commit: profrod-site@UNCOMMITTED
     check: "make images-check -> all 5 gates pass, check-social-cards scans 12; npx astro check -> 0 errors, 0 warnings; npx vitest run -> 17 files, 148/148 pass; node scripts/content-lint/index.mjs --all -> 166 files, all pass their floor."
     gate: "the same four commands named in every round this stream has run, re-run after this rev's box/font change specifically"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: social-cards] [TO: MASTER (profrod-site)] -->
 

@@ -27,6 +27,8 @@ ledger:
     state: SHIPPED
     commit: profrod-site@773e8c6
     check: "make verify in profrod-site returned exit code 0"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # BUILD SOW-27 - isolate, z-index fix & vocabulary convergence

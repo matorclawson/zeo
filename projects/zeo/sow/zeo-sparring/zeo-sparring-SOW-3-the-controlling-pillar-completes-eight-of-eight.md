@@ -35,6 +35,8 @@ ledger:
     state: FINDING
     commit: self
     check: "C5's closing notes, verbatim intent: no published survey exists of costing practice in agent-operated organizations; re-running the Krumwiede/Suessmair costing-practice instrument on ZEOs is a seedable paper. Surfaced to the operator as an academic differentiator the ITAM seat could claim. No action owed; recorded so the door is findable when wanted."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # ZEO-SPARRING SOW-3 — the Controlling pillar completes: eight of eight dossiers durable

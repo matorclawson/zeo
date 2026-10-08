@@ -41,6 +41,9 @@ ledger:
     state: FINDING
     commit: self
     check: "MEASURED: 'git push origin main' from THIS sow_repo (profrodai/org) was ALSO denied at the permission layer, identically to the work-repo finding above - this is not a work-repo-only mechanism. Isolated the cause with a control: 'git push origin <new-branch-name>' from the SAME org worktree SUCCEEDED (zeo-sparring/sow-25-filing landed on origin, commit c161f31). So the guard blocks pushes named literally 'main', in any repo - not pushes generally. This directly collides with CLAUDE.md's own filing instruction: 'Filing goes to profrodai/org - projects/zeo/sow/<stream>/. This repo holds no SOWs' read alongside the spawn brief's 'trunk-only - a SOW on a branch is invisible to every inbox.' Under the current mechanism a stream seat CANNOT put a SOW on org's trunk directly; only Master (or whichever seat holds trunk-merge clearance) can. This SOW is therefore itself filed on a branch (zeo-sparring/sow-25-filing) and is, by the doctrine's own words, NOT YET visible to any other stream's --inbox until merged. RULING REQUESTED on this one point, named in prose, not encoded as this document's own status - a chain's last word at a committed pause must be a RESTING state (Rev 16), and this filing's real work (W06) genuinely shipped: is org's SOW-trunk-only doctrine now READ as 'a stream pushes its branch, Master merges it to trunk, same as the work-repo ritual' (RULING-206's AGENT-model uniformity), or does the corpus need a mechanism exception carved out for sow_repo specifically, since an unmerged SOW defeats the entire inbox mechanism? A lean is stated in the prose below."
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 046"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # ZEO-SPARRING SOW-25 — W06 lands, 36/102, and one branch-policy citation questioned

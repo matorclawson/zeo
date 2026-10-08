@@ -39,6 +39,8 @@ ledger:
     commit: profrod-site@UNCOMMITTED
     check: "npx astro check → 0 errors, 0 warnings (134 pre-existing hints unrelated to this change); npx vitest run → 17 files, 148/148 pass; node scripts/content-lint/index.mjs --all → 166 files, all pass their floor; make images-check → all FIVE gates pass (check-webp, check-svg-usage, check-fit, check-cards, check-social-cards), including the pre-existing profrod-graduation-headshot.png→.webp conversion that make images filled in as part of the existing sweep (source PNG confirmed byte-untouched: still 2048x2048 RGBA after the run)"
     gate: "the exact five commands named in the charter's Phase 3 / this stream's spawn instructions, run this session, in this order"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 <!-- >>> [FROM: social-cards] [TO: MASTER (profrod-site)] -->
 

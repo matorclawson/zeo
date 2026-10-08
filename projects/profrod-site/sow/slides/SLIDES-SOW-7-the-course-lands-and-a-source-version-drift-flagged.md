@@ -31,6 +31,9 @@ ledger:
     state: FINDING
     commit: self
     check: "wc -l /Users/rodbot/code/ducktyper-ai/quackslides/weeks/claude-code-business/{slides_v1.md,slides.md} -> 858 / 1618. slides_v1.md matches SLIDES-SOW-6's exact measurement byte-for-byte: 858 lines, grep -cx -- '---' -> 31, grep -c '^<!--' -> 66, and its narration timing markers land exactly on 10/18/31/48/59/69. The canonical slides.md path was rewritten by quackslides commit d3e360c4 at 2026-07-09T08:43:11+01:00 (the morning of the July 9 TUM delivery, hours before it); git diff / git status on slides.md shows zero uncommitted drift, so today's canonical file is genuinely a different, longer (roughly-doubled), later-edited deck than the one SOW-6 measured, not a stale read on my part"
+requested_by: "unknown - pre-schema prose"
+resolved_by: "ruling: 044"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,resolved_by"
 ---
 
 # SOW - `slides` Rev g - the course lands, and a source-version drift is flagged (not blocking)

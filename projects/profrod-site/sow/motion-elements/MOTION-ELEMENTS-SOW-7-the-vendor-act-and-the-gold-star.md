@@ -47,6 +47,8 @@ ledger:
     state: SHIPPED
     commit: profrod-site@04ecc5c
     check: "grep -n 'motion-preview' src/App.tsx -> `element={import.meta.env.DEV ? <MotionPreview /> : <NotFound />}`. In a production build the URL resolves as NotFound like any unknown path. SCOPE, stated because it is narrower than it looks: the route is UNREACHABLE, not ABSENT - the component still enters the bundle. Excluding the code needs React.lazy plus a Suspense boundary, not done."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW 7 — MOTION-ELEMENTS · the vendor act, the gold star, and a gate this stream cannot wire

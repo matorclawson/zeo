@@ -27,6 +27,10 @@ ledger:
     state: FINDING
     commit: 0afd83f
     check: "none — operator decision, 2026-07-26. Vercel's GitHub-app authorisation is unavailable on the free tier, so push-to-deploy is not possible. Manual `make deploy-prod` per update is ACCEPTED, not a defect. rev-a's carry-forward on this is CLOSED; do not re-raise it as a gap."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # PROFROD-SITE BUILD SOW-2 — the two operator decisions rev-a left open (DECISION-RECORD)

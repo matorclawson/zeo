@@ -48,6 +48,8 @@ ledger:
     state: FINDING
     commit: profrod-site@7d4f8dd
     check: "The DUCKTYPER/GOVERNANCE Master filed a document declaring `sow: build, project: profrod-site, n: 3, rev: c, supersedes: 2` into this stream's chain. `BUILD-SOW-3-lineage-ruled-and-page-disposition.md` already holds n: 3, and this chain runs to n: 13 with rev letters a..m - so the collision is on BOTH the integer and the rev letter. Its identity block also names `sow_worktree: .../profrodai/org` and `branch: main`, not this stream's worktree. Per `profrodai/RULING-008 s0`, a seat does NOT renumber its own landed SOWs and escalates instead; THIS SEAT HAS RENUMBERED NOTHING, its own or theirs. Disposition is the Master's."
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # PROFROD-SITE BUILD SOW-13 - the polish pass: hero composition, favicons, and the end of the repeating Prof Rod

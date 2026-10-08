@@ -31,6 +31,8 @@ ledger:
     state: FINDING
     commit: self
     check: "read in full: slides.md lines 1480-1530 (Part Four narration, already quoted in SLIDES-SOW-8 §2c) and the existing Lesson 06 body. Compared theme (lesson 06 = production-readiness checklist for a first task; Part Four = an aspirational reframe of the five practices at orchestration scale for advanced teams, explicitly pitched by the deck's own narration as a distinct 'going further' pivot after the Monday-morning material was already promised), authorial structure (deck's own section label 'Part four · going further', parallel to Parts one/two/three, with its own divider slide and closing pullquote), and word-count effect of the alternative (folding it into lesson 06 would have pushed that lesson to roughly double every other lesson's length while diluting its single-topic focus). Reasoning filed in full at SOW-9 §2, independent of RULING-044 A1 §3 item 3's lean though it confirms the same conclusion"
+requested_by: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by"
 ---
 
 # SOW - `slides` Rev i - the three gaps are written, Part Four becomes Lesson 07, reasoning filed

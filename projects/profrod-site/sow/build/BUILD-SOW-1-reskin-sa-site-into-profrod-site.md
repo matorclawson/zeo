@@ -31,6 +31,10 @@ ledger:
     state: FINDING
     commit: 5415950
     check: "Severed in sa-site: (1) content-collections ../../ paths; (2) @sa/brand carve; (3) @sa/assets carve; (4) tsconfig.json extends ../../tsconfig.base.json; (5) generated-types + typeRoots ../../; (6) content-collections.ts importing @sa/episode-ir + studio schemas; (7) tailwind.config.ts requiring @sa/brand/tailwind-preset via Node/jiti. Couplings 4-7 are BUILD-CONFIG coupling — invisible to a grep for `from \"@sa/...\"` in src/. Only running the build found them."
+requested_by: "unknown - pre-schema prose"
+done_when: "unknown - pre-schema prose"
+restaufwand: "unknown - pre-schema prose"
+migrated_by: "ZEO-LEDGER 2026-10-08, RULING-470 import under RULING-023, zeo 54800dd4: added requested_by,done_when,restaufwand"
 ---
 
 # PROFROD-SITE BUILD SOW-1 — reskin the proven sa-site into profrod.ai (CHARTER)
