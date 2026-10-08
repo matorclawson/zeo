@@ -212,3 +212,36 @@ reading of §4.2?
 6. **S3, S5–S8:** panel, OAuth (issuer plus subject), the paste route, the Revolut wizard,
    approvals.
 7. **The RT introspection adapter**, with the six conditions.
+
+## 4. Addendum, 2026-10-08: Tailscale, and the local venue (operator)
+
+**Operator facts:**
+- Tailscale runs across the whole network and on every device.
+- **The non-production migration venue is a local Supabase** on matormini, not another
+  hosted project.
+
+**This changes the §2 proposal.** The BROKER is reachable **only over the tailnet**, with
+no public Caddy path allowlist:
+
+| Surface | Hostname | Path |
+|---|---|---|
+| WEB (browser sign-in, control panel) | `connect.zeo.ac` | public, through Cloudflare (full-strict, Authenticated Origin Pulls); Hetzner firewall allows 443 from Cloudflare only |
+| BROKER (device API, paste route, later RT introspection) | e.g. `broker.connect.zeo.ac` | **DNS-only record to the server's Tailscale address**; Caddy listens on the `tailscale0` address only; the Hetzner firewall opens nothing for it |
+| Admin SSH | — | over the tailnet; the public office `/29` rule can then be removed |
+
+- This is the pattern the council gave for `runtime.zeo.ac` (#763 6052072460).
+- The certificate is ACME DNS-01 through a Cloudflare token scoped to that one record.
+- Tailscale ACLs grant only the operator's devices (and later RT's host) the Broker port.
+- Locality is not authority: P2, the device grants and the ticket checks apply unchanged.
+- **Cost:** a device that is not on the tailnet cannot use the device API. For the alpha
+  that is everyone outside the operator's own estate, which matches "no real member
+  credential admitted".
+- Admitting outside organisations later re-opens the question.
+
+**Local venue:**
+- `supabase start` runs in a dedicated Colima profile `zeoconnect`, separate from the
+  reserved `zeoci` and every other project's profile.
+- The receipt names the venue as "local Supabase (Postgres 17) on matormini, authorised by
+  the operator 2026-10-08".
+- Starting the VM was refused by the harness permission system as a change to shared
+  resources. It waits on the operator.
