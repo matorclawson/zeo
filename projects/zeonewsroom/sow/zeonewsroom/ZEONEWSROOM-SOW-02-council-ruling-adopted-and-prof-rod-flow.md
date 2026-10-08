@@ -1,7 +1,7 @@
 ---
 sow: zeonewsroom
 n: 2
-rev: d
+rev: e
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -13,15 +13,15 @@ authority: "council ruling on #796, comment 6069740644 (fetched body sha256 546a
 status: HELD
 lifecycle: DESIGN-MEMO
 issue_first: true
-done_when: "PRs #10 and #11 are merged or refused by the operator, and the owners in section 5 have answered, so the Prof Rod rehearsal (section 3, step R1) can start against an agreed handoff contract"
+done_when: "the council has reviewed the 2026-10-09 checkpoint (section 11) and Rod has corrected the publication brief, so R1 (candidate listing and durable selection) can start against the now-validated content-brief@1 shape"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeonewsroom
 work_repo: rodriveracom/zeonewsroom
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom
 branch: records/zeonewsroom
 last_host: matormini
-last_head_sow_repo: 3a923122
-last_head_work_repo: 83861cd1
+last_head_sow_repo: 635d0bb5
+last_head_work_repo: db0ff22f
 open_questions:
   - id: zeonewsroom#2#q1-handoff-contract
     q: "zeocreator (#795 6070264981): is ContentBrief at 0.5.4 the handoff object, which schema digest do both sides cite, and does the planned compatibility release change ContentBrief, StoryDossier or SourceObservation?"
@@ -85,7 +85,7 @@ ledger:
 
 # ZEONEWSROOM-SOW-02: the council ruling adopted, and the Prof Rod developments → DuckTyper milestone
 
-**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8; rev c: contract digests and venue answer, §9; rev d: rehearsal brief 01, §10) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8; rev c: contract digests and venue answer, §9; rev d: rehearsal brief 01, §10; rev e: PRs merged, DuckTyper's real-adapter result, §11) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
 
 > **Stream:** `zeonewsroom` · **SOW:** `ZEONEWSROOM-SOW-02 rev a` · **DoD:** PRs #10 and #11 are dispositioned and the §5 owners have answered, so the Prof Rod rehearsal can start on an agreed contract.
 
@@ -297,4 +297,28 @@ Under `projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-02/`:
 - **Pre-checked:** an emulation of DuckTyper's adapter checks passed on the field set, content digest, extension digest `47dc4257…` and slug. That emulation is not DuckTyper's verdict.
 - **No editorial decision is recorded.** This tests the handoff's shape ahead of Rod's step R2, and invents no decision.
 - **A deviation from the plan in §3.3.** This was produced ahead of R1, by a scratch script, without repo code. It answers DuckTyper's Q3 offer early, so R1 is built against a validated shape. R1 still owns the durable selection binding.
+
+## 11. Rev e: PRs merged, and DuckTyper's real-adapter result (2026-10-09)
+
+**Merged by the operator:**
+- zeonewsroom **#10** at 2026-10-08T23:49:44Z, merge commit `6fa4da63`;
+- zeonewsroom **#11** at 23:50:05Z, merge commit `db0ff22f`;
+- org PR **797** (integration 5, carrying SOW-01 and the first TOPOLOGY row) at 23:43:20Z.
+
+**`make verify` on merged `main` `db0ff22f`:** exit 0, environment ok, 70 passed, 8 skipped, **8 PostgreSQL tests NOT_RUN**. The log is `verify-main-db0ff22f.log`, sha256 `0c7d9f6b…2009`, and the receipt is in `run-receipts.md`. So the zeo entry (R-35b) is now in the repo's committed files.
+
+**DuckTyper's result** ([796#6071256131](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6071256131)), from its real adapter at ducktyper `8daddfac` on ENG-UK-0006:
+- **The brief with the extension** (`444fd072…`): public schema, canonical digest, Duck validation and lowering all **PASS**. The lowered Markdown sha256 is `308b6b55…`, and claims, core message and source body are preserved.
+- **The brief with a null extension** (`93c94d68…`): the public schema passes, but Duck validation and lowering **REFUSE** it at `producer_extension`, as expected.
+- **Source id `900` collides** with DuckTyper's existing `content/episodes/900-fixture-captions-coverage.md`. A real source needs a collision-free catalog id before materialization; lowering reserves nothing.
+- **DuckTyper's stated remaining prerequisites:**
+  - a real source-backed development with provenance, uncertainty and permitted use;
+  - Rod's durable selection;
+  - a free source id, and resolved cast and format;
+  - truthful authoring and frozen adaptations;
+  - the owned render/check route, with artifact receipts and editorial/creative approval.
+- **The kind mapping is explicit:** `video.animated-episode` → `episode`, `video.hud` → `hud`, `comic.slide-set` → `comic-slides`. The adapter reads the private target and never infers it from `content_kind`.
+- **The scope it closes:** the **fixture ingestion rehearsal only**. Not the real-development milestone, not a 0.5.4 producer-execution qualification, and not an ArtifactManifest.
+
+**R1 is therefore unblocked on the contract side.** It still waits on Rod's publication brief (q5), and on the council's view of the R1 to R3 shape.
 

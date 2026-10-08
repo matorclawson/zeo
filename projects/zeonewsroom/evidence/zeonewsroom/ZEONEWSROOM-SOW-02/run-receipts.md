@@ -16,6 +16,7 @@ These receipts follow ZEO-RT's field list in [#796 6070382573](https://github.co
 |---|---|---|---|---|---|---|---|
 | PR #10 | `0cf1e82430e8e184559aeef17b4ae0806963b43d` | `3d09fe2adb44899e11cebb745a5e25e8abbf07b9` | `/Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom/.venv/bin/python` 3.14.3 (rebuilt with `uv sync --frozen`) | `make verify` | 0 | `verify-pr10-0cf1e82.log` · `4b30187057ab548ca67453003d98d100f5ca57e5d78ad2a49be8696153c6293d` | 70 passed, 8 skipped (**8 NOT_RUN**); ruff clean; mypy 35 files clean; doctor ok |
 | PR #11 | `cd46884d6b64902704dcbb16c4dd1e76c2eb0f10` | `f9a06ea63352e959a641ddc88ed37318a502e9b0` | same | `make verify` | 0 | `verify-pr11.log` · `baa6e6439acd571a1ca45fc22d7ca12197d184724b073075163a6275ea84c3a9` | 56 passed, 8 skipped (**8 NOT_RUN**); doctor ok |
+| **merged `main`** (PRs #10 + #11) | `db0ff22f9949d850fb03316c527276e6ba769017` | `188ebdfb780ba532a942acef05a645f703c383a7` | repo `.venv`, Python 3.14.3 | `make verify` | 0 | `verify-main-db0ff22f.log` · `0c7d9f6b8754462c421606e2102c1dfcaa6680209d11efee2b3bd316134c2009` | environment ok; 70 passed, 8 skipped (**8 NOT_RUN**); ruff clean; mypy 35 files clean; doctor ok |
 | SOW-01, fresh env | `83861cd1fbefc3104f1a5330c2a38f967f6db987` | `6747f4234b8fbea513ecceef8626278f6a137371` | `UV_PROJECT_ENVIRONMENT=<seat scratchpad>/venv-verify`, Python 3.14.3 | `make verify` | 0 | `verify-83861cd-fresh-env.log` · `90d567137404f234bcda308823e0eb8795df10578fdaec4a9a428d425a52841c` | 56 passed, 8 skipped (**8 NOT_RUN**); doctor ok |
 
 **Notes:**
