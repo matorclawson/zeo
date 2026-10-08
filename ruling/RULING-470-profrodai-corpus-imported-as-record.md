@@ -28,14 +28,14 @@ reachable, and its files land **byte-identical** at these paths:
 
 | profrodai path | path in this org |
 |---|---|
-| `projects/profrod-site/**`, `projects/zeo/**` | unchanged: their own projects here |
+| `projects/profrod-site/**`, `projects/profrodai-website/**`, `projects/zeo/**` | unchanged: their own projects here |
 | `ruling/**` (profrodai's org-level rulings) | `projects/profrodai/ruling/**` |
 | everything else (its governance root) | `projects/profrodai/corpus-root/**` |
 
 Inside `corpus-root/` a leading dot in a path segment becomes `dot-`, and `CLAUDE.md` and `AGENTS.md` gain
 `.txt`. That keeps every byte, but no agent loads profrodai's old instructions as its own, no tool finds a
 second corpus marker, and no nested `.gitignore` changes git's behaviour. The full map is in
-`projects/profrodai/IMPORT-MAP.tsv`.
+`projects/profrodai/IMPORT-MAP.tsv`. It records each file as it landed in the import merge. After that, 259 files had only their frontmatter migrated (the rulings in section 2, and SOW fields under RULING-023); each carries a `migrated_by` stamp naming exactly what changed.
 
 ## 2 - The imported rulings are record, not live law here
 profrodai's rulings bound profrodai's streams under profrodai's governance and numbering. Here they are
