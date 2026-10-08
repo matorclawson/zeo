@@ -1,6 +1,6 @@
 <!-- RULING-INDEX:AUTO — regenerated WHOLE by zeo --ruling-index, do not hand-edit -->
 
-_Generated 2026-10-02 from sows@fd2778c96._
+_Generated 2026-10-08 from sows@36656aef1._
 
 **Navigation, not evidence.** Read the cited ruling. TOMBSTONE records a renumber; both candidates remain visible.
 
