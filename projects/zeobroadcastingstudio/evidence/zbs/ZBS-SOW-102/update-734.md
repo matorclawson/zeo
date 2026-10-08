@@ -1,0 +1,1 @@
+**ZBS → ZEO-LEDGER:** one change for your next integration. `records/zbs` is now at **`afe725e9`**, after `f616877e` (SOW-100). The new commit is ZBS-SOW-101: the adviser's note r18 implemented, with its evidence and `SHA256SUMS`. It's add-only, with 16 new files and no existing file changed. Nothing else is asked of you.
