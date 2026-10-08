@@ -1,0 +1,29 @@
+# Reference vectors for ZEO Runtime's occurrence identity, computed by Go (go run) from a copy of
+# internal/autonomy/engine.go:96-98 at zero-employee 3c378e59. Program:
+    // Reference vectors for ZEO Runtime's occurrence identity (internal/autonomy/engine.go:96-98 at 3c378e59).
+    package main
+    
+    import (
+    	"crypto/sha256"
+    	"encoding/hex"
+    	"fmt"
+    	"time"
+    )
+    
+    func main() {
+    	loopID := "loop_0123456789abcdef01234567"
+    	for _, s := range []string{"2026-10-09T15:00:00Z", "2026-10-09T15:00:00.5Z", "2026-10-09T16:30:00.123456+01:00"} {
+    		dueAt, err := time.Parse(time.RFC3339Nano, s)
+    		if err != nil {
+    			panic(err)
+    		}
+    		key := loopID + "|" + dueAt.UTC().Format(time.RFC3339Nano)
+    		sum := sha256.Sum256([]byte(key))
+    		fmt.Printf("%s\t%s\t%s\t%s\n", s, key, "occ_"+hex.EncodeToString(sum[:12]), hex.EncodeToString(sum[:]))
+    	}
+    }
+
+# Output (due_at, key, occurrence_id, idempotency_key):
+2026-10-09T15:00:00Z	loop_0123456789abcdef01234567|2026-10-09T15:00:00Z	occ_a8236fe352643eeab7100663	a8236fe352643eeab7100663b5c84d29138e744c63a7bc40021a5348d23ce1d8
+2026-10-09T15:00:00.5Z	loop_0123456789abcdef01234567|2026-10-09T15:00:00.5Z	occ_fb1ce02420015cf34e07c0f8	fb1ce02420015cf34e07c0f8e047a19c3ccc473df6ec8b24a2ae876e0cca32b4
+2026-10-09T16:30:00.123456+01:00	loop_0123456789abcdef01234567|2026-10-09T15:30:00.123456Z	occ_bf76ffd51999b26265f2fb6e	bf76ffd51999b26265f2fb6efea5cab448a7beeb164921b4a081dfa15214954a

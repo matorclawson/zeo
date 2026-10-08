@@ -1,0 +1,17 @@
+# Cross-check: job.json written by studio #99's own publishStore (server/publish/jobs.ts), validated and run by
+# zeocore's PublishExecutor against the fake YouTube + fake ZEOconnect (tests/test_integrations/google/youtube/fakes.py).
+
+## xcheck-1 (direct, studio 186da3a, after zeocore accepted JSON provenance)
+job ytj_b8dbf15e94e2d3bd502b541b occ_dc64cc8b792172f32fe9b8a9 events: ['queued', 'session_requested', 'session_ready', 'transfer_progress', 'transfer_progress', 'transfer_progress', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'uploaded', 'session_requested', 'session_ready', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'step_done', 'session_requested', 'session_ready', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'step_done', 'session_requested', 'step_done', 'done']
+receipt: SUCCEEDED vid00000001
+
+## xcheck-2 (relay forced, studio 186da3a)
+job ytj_d6e1f85772aba69ce6e217d6 occ_16263fdc8b13f493de1a51ab events: ['queued', 'session_requested', 'session_ready', 'relay_engaged', 'transfer_progress', 'transfer_progress', 'transfer_progress', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'uploaded', 'session_requested', 'session_ready', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'step_done', 'session_requested', 'session_ready', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'step_done', 'session_requested', 'step_done', 'done']
+receipt: SUCCEEDED vid00000001
+
+## xcheck-3 (relay forced, studio 9613e56, zeocore 1ff5bf1e)
+job ytj_c2d6ec63e5914ca5eff2360c occ_e8e10b6f1edf1fd6420d60df events: ['queued', 'session_requested', 'session_ready', 'relay_engaged', 'transfer_progress', 'transfer_progress', 'transfer_progress', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'uploaded', 'session_requested', 'session_ready', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'step_done', 'session_requested', 'session_ready', 'transfer_progress', 'final_chunk_sent', 'transfer_progress', 'step_done', 'session_requested', 'step_done', 'done']
+receipt: SUCCEEDED vid00000001
+
+## first run, before the fix: zeocore refused the studio's job.json
+source.publish_entered  Input should be a valid string [type=string_type, input_value={'date': '2026-10-09', 't...'zone': 'Europe/London'}, input_type=dict]
