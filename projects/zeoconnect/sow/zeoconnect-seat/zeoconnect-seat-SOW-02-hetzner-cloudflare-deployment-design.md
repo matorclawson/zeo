@@ -17,6 +17,7 @@ worktrees: [/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect]
 last_head_main: e68fc98
 reference_repo: rodriveracom/profrod-site@59ddd05a (read only)
 done_when: The operator and the elders accept this design, its blockers have owners, and SOW 03 can implement the deploy templates in zeoconnect with no server or Cloudflare write.
+restaufwand: 5  # steps left before go-live: elder acceptance, operator inputs (§6), SOW 03 templates, authorized migration venue + receipts, attended first release
 ledger:
   - claim: profrod-site-hetzner-pattern-understood
     state: FINDING
