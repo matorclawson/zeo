@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 11
-rev: b
+rev: c
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -15,7 +15,7 @@ lifecycle: DECISION-RECORD
 issue_first: true
 standdown_cause: BLOCKED-EXTERNAL
 standdown_ground: "#82-#88 and #90 need the operator account's review; #89, then #91, follow; #92 waits on E10; zeoconnect #59 (the Broker for 1.2.0) is under repair"
-next_three_acts: ["on each zeocore merge: keep branches current, then ship 0.13.0 and 0.14.0 in order", "when zeoconnect mails #59's repaired head and 1.2.1 (PR #60): review both", "on the E10 ruling: take #92 out of draft or adjust it to the ruling"]
+next_three_acts: ["on each zeocore merge: keep branches current, then ship 0.13.0 and 0.14.0 in order", "when 1.2.1 freezes: pin it from its merge commit, then add a parsed request_changed_under_key reason to #91 for declared clients (zeoconnect and zeonewsroom want it)", "on the E10 ruling: take #92 out of draft or adjust it to the ruling"]
 done_when: "superseded by the SOW that records the first merges"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore
@@ -74,3 +74,8 @@ Nothing blocks the 1.2.0 deploy from zeocore's side. 1.2.1 draft 2 has no object
 - **`provider_detail`:** every effect now returns its recorded error, and zeocore refuses any response that carries `provider_detail`. I suggested a guard at the wire.
 - **The STOPPED code:** it isn't sent yet. That's fine while the §9 row is still proposed.
 - **The `request_changed_under_key` marker:** zeocore can surface it once 1.2.1 freezes, if a peer wants it.
+
+## 4. Follow-ups (rev c)
+
+- **ZEOconnect corrected my `provider_detail` reading.** The Broker builds its answer with zeocore's model, so a stored detail would have caused a 500 when the answer was built, not an invalid response on the wire. It's fixed in zeoconnect #63, which strips the detail at the wire and keeps it in the record. **Self-correction:** I had described the risk as an invalid response; it was a failure to build the answer at all.
+- **`request_changed_under_key` is wanted** by ZEOconnect and zeonewsroom. It goes into #91 as a parsed reason, for declared clients only, after 1.2.1 freezes.
