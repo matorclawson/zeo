@@ -61,7 +61,7 @@ Every file was copied byte for byte from `rodriveracom/zeoconnect` main `b223ca8
   - So its sha256 differs from the reviewed draft 6 (`9aea2067`, `07bae76e…`). The contract, not this record, is authoritative.
 - **`design/contract-proposals/1.2.1-editorial-and-markers-draft-1.md`: superseded.** This is draft 1, as merged by #60.
   - Draft 3 (zeoconnect PR #62 @ `3cc20568`, sha256 `00458cfc…`) has no objection from RT, zeocore and zeonewsroom.
-  - Draft 3 is minted here when #62 resolves.
+  - Draft 3 is minted here as `design/contract-proposals/1.2.1-editorial-and-markers-draft-3.md`, byte for byte from zeoconnect `3cc2056812b6eb7ca67c199be0f70417d2c10fbe` (sha256 `00458cfc0d3b39a58435e1fc85b7613cfded5ee16a05ff9a0988d15890bd48ce`). PR #62 is closed, so that no further document lands in the zeoconnect repo.
 - **`design/receipt-policy.md` and `design/pinning.md`:** current rules of this seat.
   - Paths inside them that name `docs/` refer to the zeoconnect repo as it was at `b223ca8`.
 - **`operator/sign-in-apps.md`:** the operator is using it now. It leaves the zeoconnect repo only after he says so.
