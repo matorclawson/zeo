@@ -1,0 +1,22 @@
+studio #116 at 61d0420: Creator shared JCS vectors v1 (sha256 78c737ae...)
+pass valid   numbers-integral-float
+pass valid   numbers-exponent
+pass valid   numbers-shortest-roundtrip
+pass valid   numbers-safe-integer-edge
+pass valid   key-order-utf16-vs-codepoint
+pass valid   key-order-nested
+pass valid   escape-controls
+pass valid   escape-quote-backslash-slash
+pass valid   escape-non-ascii-raw
+pass valid   timestamp-normalized-utc
+pass valid   null-serialization
+pass valid   empty-containers
+pass valid   whitespace-insignificant
+pass invalid nan - refused: JSON at 5: unexpected "N"
+pass invalid infinity - refused: JSON at 5: unexpected "I"
+pass invalid negative-infinity - refused: JSON at 5: unexpected "-"
+pass invalid integer-beyond-safe-range - refused: JSON at 21: integer 9007199254740993 is outside ±(2^53-1)
+pass invalid lone-surrogate-in-string - refused: JCS: string is not well-formed Unicode (a lone surrogate): "\ud800"
+pass invalid lone-surrogate-in-key - refused: JCS: string is not well-formed Unicode (a lone surrogate): "\udc00"
+pass invalid duplicate-key - refused: JSON at 10: duplicate member name "a"
+before the fix (f9d9b65, JSON.parse): 13/13 valid; 3/7 invalid refused (accepted: integer-beyond-safe-range, lone-surrogate-in-string, lone-surrogate-in-key, duplicate-key)
