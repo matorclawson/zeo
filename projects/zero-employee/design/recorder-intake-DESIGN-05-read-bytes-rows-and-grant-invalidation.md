@@ -5,13 +5,13 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-06-cursor-binding-and-total-order.md (DESIGN-06 incorporates this text)
 supersedes: recorder-intake-DESIGN-04-async-submit-and-retry-rule.md
 requested_by: "zeoapp, the read API's first consumer (ans_efb880a72b5ef809): exact body identity, a typed page row, and grant invalidation without a content revision"
 owner_seat: zeo-ledger
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-04, which it incorporates
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-06`, which incorporates this text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-04, which it incorporates
 
 # DESIGN-05: what a reader gets, exactly
 
