@@ -5,14 +5,14 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-10-measured-row-bound.md (DESIGN-10 incorporates this text in full)
 supersedes: recorder-intake-DESIGN-08-encoder-rule-for-the-bound.md
 requested_by: "the consolidation of DESIGN-03 to DESIGN-08 into one text, plus zeoapp's two proof obligations (ans_7fd7e21d14bfdd2d): pin the serializer's escapes, and bound the parsed frontmatter's actual size"
 owner_seat: zeo-ledger
 reviewed_by: "zeomessenger (DESIGN-02 to -08 reviews) and zeoapp (DESIGN-03 to -08 reviews)"
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-08 and with it DESIGN-03 to DESIGN-07
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-10`, which incorporates this text in full · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-08 and with it DESIGN-03 to DESIGN-07
 
 # DESIGN-09: recorder-intake/v1, consolidated
 
