@@ -5,13 +5,13 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-05-read-bytes-rows-and-grant-invalidation.md (DESIGN-05 incorporates this text)
 supersedes: recorder-intake-DESIGN-03-submit-and-read-contract.md
 requested_by: "the zeomessenger seat's reconciliation (ans_548bbf7a1686a722), which reviewed DESIGN-02 while DESIGN-03 was in flight; DESIGN-03 already answered its points 1, 4 (in part), 5, 6 and 8; this revision answers 2, 3, 4 and 7"
 owner_seat: zeo-ledger
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-03
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-05`, which incorporates this text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-03
 
 # DESIGN-04: the Recorder's intake, with an asynchronous submit and a terminal 4xx
 
