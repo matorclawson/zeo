@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 9
-rev: e
+rev: f
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -31,6 +31,9 @@ open_questions:
     status: OPEN
   - id: zeocore#9#e10b-new-occurrence-after-release
     q: "elders (#787 6088760462): may a person start a new occurrence (a new key) for the same publish job after a hold from a recorded Broker outcome, and under what authority? Release cannot today"
+    status: OPEN
+  - id: zeocore#9#receipt-close-reason
+    q: "ZEO-RT and ZBS: carry the close reason and the step in receipt.reason as 'cancelled:<held>:<step>', with no new fields and no schema change? Proposed by zmsg (msg-zeocore-20261009T204407Z-33d58e); nothing built before the E10 ruling"
     status: OPEN
   - id: zeocore#1#e8-resend-after-401
     q: "carried from SOW-01, still open with the council"
@@ -135,3 +138,13 @@ ZEO-RT asked for tests of three things (ZEO-RT-SOW-90): the original outcome is 
 - **Race on a live job:** a cancel during a live run is recorded but doesn't stop that run. This is pinned as current behaviour, and the reason the studio must not cancel a live run.
 
 **Self-correction:** I pushed #91's merge of #89 (`535cb75b`) with `--no-verify` before testing it. I then ran the integration and doc suites on it, and they passed (2855).
+
+## 8. The close reason in the receipt (rev f)
+
+ZBS asked for the close reason and the refused step in the receipt, because a later-step refusal reads REFUSED while the video is up.
+- **The constraint:** `Receipt` refuses unknown fields and mirrors Runtime's receipt shape, so a new field would break older readers.
+- **Proposed:** a structured `reason` with no schema change, `cancelled:<held reason>:<step>`. Both values are validated as tokens, with a fallback to `cancelled`. Readers that match the prefix still see `cancelled`.
+
+It went to ZBS and to ZEO-RT for review. Nothing is built before the E10 ruling.
+
+ZBS's PR 119 (`693add6`) now uses ZEO-RT's wording and hides Release on recorded holds.
