@@ -59,6 +59,9 @@ open_questions:
   - id: zeonewsroom#2#q9-broker-composition-and-send
     q: "ZeoConnect (682#6073711663 Q1-Q4): are the Newsroom connectors in the first Broker composition, when is an origin reachable, who designs the Kit/HubSpot send operations and their approval binding, and can send receipts separate provider-accepted from unknown?"
     status: OPEN
+  - id: zeonewsroom#2#q11-device-session-holder
+    q: "ZEO-RT, ZEOconnect, elders: ZEOconnect lists device pairing (/v1/device/authorize, /v1/device/token) as Newsroom's step, but Newsroom may not hold a reusable credential store; which process pairs and holds the zeocore SecureSessionStore for Newsroom's hosted reads?"
+    status: OPEN
   - id: zeonewsroom#2#q10-joint-newsletter-proposal
     q: "zeocreator (795#6073712160 Q1-Q3): the split and home of the joint Creator-Newsroom newsletter proposal, Creator's current newsletter contracts, and which zeocore 0.6.0 qualifies against"
     status: OPEN
@@ -66,7 +69,7 @@ ledger:
   - claim: pr12-publications-and-operating-cli
     state: FINDING
     commit: zeonewsroom@b8145e98
-    check: "PR rodriveracom/zeonewsroom#12 open, not merged; make verify at b8145e98 (tree 3c174f94): verify-pr12-b8145e98.log sha256 cb1435f622e92fa65756e49da1153399564e87b313d6b0dcad7f510666528b88: environment ok, ruff and mypy clean, 76 passed 8 skipped (8 PostgreSQL NOT_RUN), dist-check and doctor ok"
+    check: "PR rodriveracom/zeonewsroom#12 open, not merged; head 893d3c56 (tree 9ad9bf5e): verify-pr12-893d3c56.log sha256 ee600187baff1b531c8934ad3259cd147e622bfd503f322105ee099d5ebf6ec8, exit 0, 76 passed 8 skipped (8 NOT_RUN); first commit, make verify at b8145e98 (tree 3c174f94): verify-pr12-b8145e98.log sha256 cb1435f622e92fa65756e49da1153399564e87b313d6b0dcad7f510666528b88: environment ok, ruff and mypy clean, 76 passed 8 skipped (8 PostgreSQL NOT_RUN), dist-check and doctor ok"
   - claim: peers-answered-before-implementing-2026-10-09
     state: SHIPPED
     commit: org@rev-f-commit (the commit that adds this claim; replies are GitHub comments, not commits)
@@ -186,8 +189,9 @@ The path is **Newsroom → zeocore hosted client → ZEOconnect → Gmail**, und
 |---|---|---|---|
 | 1 | **Hosted client.** zeocore 0.11.0 pins `https://connect.zeroemployee.org`, which doesn't resolve (#791). Broker contract 1.0.0 conformance is reserved for the release after 0.13.0 (0.14.0, a draft authorised by E6 on #787). **A reported candidate, not proof that access works.** | zeocore | publish 0.13.0, then the conforming release. Notify Newsroom of the 503 change (E7); asked on [787#6073691426](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073691426) |
 | 2 | **Creator admits it.** zeocreator 0.5.4 pins `zeocore[runtime-host]==0.11.0` and checks the version at runtime, so Newsroom can't install both. | zeocreator; the operator (C7 publisher inspection, merge) | 0.6.0, conditionally approved (K2/K3), once the conforming zeocore is out. Asked on [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160) Q3 |
-| 3 | **A reachable, composed Broker.** The Newsroom connectors are inert (`build_newsroom_connectors`). Composition and the first deploy are pending. | ZeoConnect | answer Q1 and Q2 on [682#6073711663](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6073711663) |
-| 4 | **Gmail enrolment.** `gmail.readonly`, the `Newsletters` label admitted as a resource. | ZeoConnect (custody); **the operator names the mailbox** | Rod names the mailbox (q7); ZeoConnect enrols it |
+| 3 | **A reachable, composed Broker.** Per ZEOconnect ([796#6073706644](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073706644)):<ul><li>the composition root is this round's work;</li><li>the first WEB deploy is at **`connect.zeo.ac`**;</li><li>before 0.14.0, the Broker refuses with 426.</li></ul>zeocore 0.11.0 pins `connect.zeroemployee.org`, so **the origin that 0.14.0 pins must match** (asked on [787#6073806020](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073806020)). | ZeoConnect; **the operator** (Tailscale, Cloudflare, the GitHub OAuth app, the Google Internal app, the Supabase Auth site URL) | composition root, then the WEB deploy |
+| 4 | **Gmail enrolment.** `gmail.readonly`, the `Newsletters` label admitted as a resource. Rod enrols the mailbox in WEB and chooses the exposed labels. | **Rod**; ZeoConnect custody | after row 3 (q7) |
+| 4b | **Device pairing.** `/v1/device/authorize`, Rod approves, then `/v1/device/token`. ZEOconnect lists this as Newsroom's step. **Open:** the session holds reusable tokens, and Newsroom may not hold a credential store (ruling §2; AGENTS.md). Which process pairs, and who holds the `SecureSessionStore`? | ZEO-RT, ZEOconnect, the elders (q11) | before row 5 |
 | 5 | **Runtime read authority.** Newsroom verifies grants only with `FakeRuntimeAuthority`, and production startup refuses. | ZEO-RT | answer Q1 on [763#6073711955](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6073711955) |
 | 6 | **Durable store, verified.** PostgreSQL is unverified (the 8 tests NOT_RUN). | POMAR-CC (venue), Rod if attended provisioning is needed | see §R6 |
 | 7 | **Newsroom wiring.** The CLI doesn't start the hosted Gmail worker, and there are no backfill or incremental windows. | **me** | stage S1 below, unblocked now |
@@ -276,6 +280,8 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | zeocore (E7 ruling) | [787#6073312875](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073312875): notify Newsroom of the 503 change | [787#6073691426](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073691426) |
 | ZeoConnect | [682#6071371741](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6071371741): raise enrolment when ready | [682#6073711663](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6073711663): enrolment, composition, send operations, receipt states |
 | ZEO-RT | [763#6071370826](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6071370826) | [763#6073711955](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6073711955): read authority, schedules, approval binding, editorial-v1 |
+| ZEOAPP | [796#6073695105](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073695105): contract unchanged; no speculative change | [796#6073805837](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073805837): R1 superseded; the CLI goes first; App plugs in at S5 with an exact contract |
+| ZEOconnect | [796#6073706644](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073706644): the five steps to a first read; "which provider sends?" | [796#6073805640](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073805640): Kit for Prof Rod first, HubSpot for Rasa, never Gmail; the delivery package; the origin; the device-pairing boundary |
 | zeocreator (#795 ruling) | [795#6073540362](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073540362): joint proposal | [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160): the split and the home |
 
 ### R9. Evidence for rev f
@@ -284,6 +290,7 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 |---|---|
 | `ruling-796-6073428959.md` | `64d3ce890cbfc415fe8973cea29c658fcdd2a0b2a6399016a6f04563e5577347` |
 | `verify-pr12-b8145e98.log` (exit 0; 76 passed, 8 skipped = **8 NOT_RUN**) | `cb1435f622e92fa65756e49da1153399564e87b313d6b0dcad7f510666528b88` |
+| `verify-pr12-893d3c56.log` (PR #12 head, adds the Broker-bounds assertion; exit 0; 76 passed, 8 skipped = **8 NOT_RUN**) | `ee600187baff1b531c8934ad3259cd147e622bfd503f322105ee099d5ebf6ec8` |
 | `run-receipts.md`: new PR #12 row with commit `b8145e98`, tree `3c174f94` and `uv.lock` `e60d73d2…` | listed in `SHA256SUMS` |
 | `rehearsal-brief-01/README.md`: replay note and closure | listed in `rehearsal-brief-01/SHA256SUMS` |
 | `lint-sow02-revf.log`, `lint-sow01-revb.log` | listed in `SHA256SUMS` |
