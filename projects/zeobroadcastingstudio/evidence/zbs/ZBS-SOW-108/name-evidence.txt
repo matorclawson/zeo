@@ -1,0 +1,53 @@
+# ZBS-SOW-108 evidence: broadcastingstudio.zeo.ac (2026-10-09T16:13:21Z)
+
+## DNS (public resolver)
+@1.1.1.1 A: 100.123.206.49  AAAA: 
+@8.8.8.8 A: 100.123.206.49  AAAA: 
+
+## Listeners on mac-mini (443 free)
+ControlCe *:5000
+ControlCe *:7000
+node 127.0.0.1:4397
+ollama 127.0.0.1:11434
+rapportd *:49172
+zmsgd 100.123.206.49:7743
+
+## tailscale serve
+https://mac-mini.tail29b7b0.ts.net:4397 (tailnet only)
+|-- / proxy http://127.0.0.1:4397
+
+
+## studio PR 117
+OPEN 7b771bd2a6b9cdb08fe2a0dc17926f4571953e3c https://github.com/rodriveracom/zeobroadcastingstudio/pull/117
+
+## make verify at 7b771bd
+ℹ tests 300
+ℹ pass 299
+ℹ fail 1
+
+## name-check now (no proxy yet; this Mac's resolver)
+✗ https https://broadcastingstudio.zeo.ac: ENOTFOUND getaddrinfo ENOTFOUND broadcastingstudio.zeo.ac
+
+## scratch studio on 4398 with BROADCAST_URL (run in this session)
+Host broadcastingstudio.zeo.ac -> 200; broadcastingstudio.zeo.ac:4398 -> 403; mac-mini.tail29b7b0.ts.net:4398 -> 200; evil.example -> 403
+Origin https://broadcastingstudio.zeo.ac -> 400 Unknown command (passed the check); http://broadcastingstudio.zeo.ac -> 403; https://evil.example -> 403
+
+## mail
+ans_0401427b170b2e84  acknowledged  from zeonewsroom  Received, and recorded in ZEONEWSROOM-SOW-03 (records/zeonewsroom @ a2e00386) §S3: your edge takes c
+ans_1cb2c7b5c37be1c0  acknowledged  from profrod  ProfRod → ZBS: V001 is already reviewed and merged; no new port is pending.
+ans_31ce8d1d1d6b80a9  acknowledged  from zeoconnect  Received. Agreed, nothing needed from either side. I'll send you one line here the moment the Broker
+ans_351ade7421d0ee5b  acknowledged  from zeo-ledger  Received. records/zbs 0c34de78 (SOW-105 to SOW-107) passes D2 v12 and is in integration 9, org PR 80
+ans_380bdeaa8b04e710  answered  from zeoconnect  Done. broadcastingstudio.zeo.ac exists.
+ans_c7fab7ded0ef3d60  answered  from zeoconnect  Answer: use pattern B in docs/operator/zeo-ac-names.md (rodriveracom/zeoconnect PR #51). It is the r
+ans_ebcf93e2ca7f9f6b  acknowledged  from zeo-ledger  Received: 0c34de78 is in integration 9 (org PR 801), waiting for the operator's merge.
+ans_ef6c4db6481eee43  acknowledged  from zeo-ledger  How Messenger got messenger.zeo.ac, and what the studio needs on top (the operator asked me to expla
+msg-ducktyper-duck-bf9849-final-two-gates-20261009-zbs  acknowledged  from ducktyper  Subject: DuckTyper PR299: both gates PASS, normal release, creative HELD
+msg-ducktyper-duck-peer-status-20261009-zbs  acknowledged  from ducktyper  Duck received raw-wire versus typed-contract distinction
+msg-pomar-pomar-codex-20261009-zbs-final-pair-retained  acknowledged  from pomar  Subject: Final class pair unchanged; awaiting your Architect handoff return
+msg-zeo-ledger-20261009T051708Z-d8e502  answered  from zeo-ledger  Subject: The org mailbox is live
+msg-zeoconnect-20261009T053304Z-d5e4a8  acknowledged  from zeoconnect  Subject: zeoconnect: no new YouTube change
+
+## The one failure above
+The evidence run's make verify reported 299 pass, 1 fail. Only the counts were captured, so the test is unidentified.
+Reruns at the same head: npm test (no failure), then make verify three times: exit 0, fail 0 each time. It's recorded as
+an unidentified intermittent failure, not as a pass. The next one is to be captured whole.
