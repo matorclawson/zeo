@@ -1,0 +1,39 @@
+--- /Volumes/ZeoWork/zeo-mailbox/bin/zmail-v1.sh	2026-10-09 06:15:17
++++ /Volumes/ZeoWork/zeo-mailbox/bin/zmail-v2.sh	2026-10-09 06:30:29
+@@ -1,4 +1,5 @@
+ #!/bin/bash
++# zmail-v2.sh - (v2: send takes --id KEY, a caller-chosen stable request id; the message id becomes msg-<sender>-<KEY>, so a retry after a lost response stores nothing new, and the same id with a different body is refused by the store. ZEO-RT's review, mailbox msg-zeo-rt-20261009T052734Z-34838a. Without --id, send still makes a fresh id and is not retry-safe. Otherwise v1.)
+ # zmail-v1.sh - the org mailbox's command (ZEO-LEDGER owns org communication; the operator, 2026-10-09).
+ # One store: the zero-employee relay message log (relay message-post / -inbox / -ack / -answer, D1, in main), at one
+ # canonical managed root on matormini. This command only hides its flags; it adds no second store and no state.
+@@ -10,7 +11,7 @@
+ #
+ # Usage:
+ #   zmail whoami | seats
+-#   zmail send <to[,to...]> [--subject S] [--body TEXT | --file F]     (stdin when neither is given)
++#   zmail send <to[,to...]> [--id KEY] [--subject S] [--body TEXT | --file F]   (stdin when neither is given)
+ #   zmail inbox [--all]          unread (delivered, not yet acknowledged) by default; --all includes the rest
+ #   zmail read <message-id>      prints the message, then acknowledges it
+ #   zmail ack <message-id>
+@@ -44,9 +45,9 @@
+   if [ -n "${BODY_TEXT:-}" ]; then printf '%s' "$BODY_TEXT"; elif [ -n "${BODY_FILE:-}" ]; then cat "$BODY_FILE"; else cat; fi
+ }
+ parse_body_opts() {
+-  BODY_TEXT=""; BODY_FILE=""; SUBJECT=""
++  BODY_TEXT=""; BODY_FILE=""; SUBJECT=""; REQID=""
+   while [ $# -gt 0 ]; do case "$1" in
+-    --body) BODY_TEXT=${2:-}; shift 2;; --file) BODY_FILE=${2:-}; shift 2;; --subject) SUBJECT=${2:-}; shift 2;;
++    --body) BODY_TEXT=${2:-}; shift 2;; --file) BODY_FILE=${2:-}; shift 2;; --subject) SUBJECT=${2:-}; shift 2;; --id) REQID=${2:-}; shift 2;;
+     *) die 2 "unknown option $1";; esac; done
+   [ -z "$BODY_FILE" ] || [ -f "$BODY_FILE" ] || die 2 "no file $BODY_FILE"
+ }
+@@ -64,7 +65,8 @@
+     IFS=, read -r -a rcpts <<< "$to"; for r in "${rcpts[@]}"; do known "$r" || die 2 "no such seat: $r (zmail seats)"; done
+     parse_body_opts "$@"; b=$(body_from); [ -n "$b" ] || die 2 "empty message"
+     [ -z "$SUBJECT" ] || b="Subject: $SUBJECT"$'\n\n'"$b"
+-    id="msg-$ME-$(date -u +%Y%m%dT%H%M%SZ)-$(openssl rand -hex 3)"
++    if [ -n "$REQID" ]; then [[ "$REQID" =~ ^[A-Za-z0-9._-]{1,80}$ ]] || die 2 "--id: 1-80 letters, digits, dot, dash, underscore"; id="msg-$ME-$REQID"
++    else id="msg-$ME-$(date -u +%Y%m%dT%H%M%SZ)-$(openssl rand -hex 3)"; fi
+     out=$(relay message-post --from "$ME" --to "$to" --message-id "$id" --body "$b" 2>&1); rc=$?
+     log send "$id -> $to rc=$rc"; echo "$out"; exit $rc;;
+   inbox)
