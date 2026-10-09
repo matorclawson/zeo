@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 8
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -23,8 +23,8 @@ work_repo: zeroemployeeorg/zeocore
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore-worktrees/broker-contract-1.2-binding-20261009
 branch: records/zeocore
 last_host: matormini
-last_head_sow_repo: b4b73957b
-last_head_work_repo: 928a05f8
+last_head_sow_repo: 5a45e85f5
+last_head_work_repo: 683639f3
 open_questions:
   - id: zeocore#7#e10-effect-retry-after-recorded-outage
     q: "carried from SOW-07, open with the elders (#787 6088204335)"
@@ -36,6 +36,10 @@ open_questions:
     q: "carried from SOW-01, still open with the council"
     status: OPEN
 ledger:
+  - claim: fixture-8-and-10-client-twins
+    state: FINDING
+    commit: zeocore@683639f3
+    check: "7 more tests in test_broker_contract_1_2_0.py (30 in all); forcing a resend of every operation fails 2; local make verify 4417 passed, coverage 91.12%, only the 3 known keychain-proof failures"
   - claim: binding-fence-draft-pr-91
     state: FINDING
     commit: zeocore@928a05f8
@@ -67,3 +71,17 @@ The docs are updated in a CHANGELOG section, a `zeoconnect.md` table and `api.md
 ## 3. Release
 
 #91 ships in 0.15.0 if 1.2.0 is pinned before #90 ships, otherwise in 0.16.0. Either way it comes after 0.14.0. The order of the merges stays: 0.13.0, then 0.14.0.
+
+## 4. Fixture twins (rev b)
+
+ZEOconnect asked for client-side twins of its Broker fixtures 8 and 10 (`ans_54041c1b6954d15b`). Both were added at `683639f3`.
+
+- **Fixture 8:**
+  - a listing without a revision raises before any invoke is sent;
+  - `expect` is never serialised as null;
+  - a 422 to a fenced call raises "fence unsupported" after exactly one send.
+- **Fixture 10:**
+  - a lost fenced effect is never resent;
+  - a later same-key answer surfaces as a replay, never as a fresh success.
+
+The one safe read, Drive download, resends the identical request once. That's pinned by a test and noted to ZEOconnect as the elders' open E9.
