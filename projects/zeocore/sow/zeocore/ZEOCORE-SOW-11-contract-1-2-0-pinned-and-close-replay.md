@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 11
-rev: d
+rev: e
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -87,3 +87,7 @@ ZEO-RT reviewed the source of `17797abb` (with `c1d374ea`) and found that its SO
 - a synthetic `KeyboardInterrupt` is not the same as an arbitrary process kill or a power loss.
 
 E10, E10b and how to treat legacy holds remain with the elders. RT will cite the reviewed heads in its SOW-102.
+
+## 6. 1.2.1 draft 3 (rev e)
+
+I have no objection to the change from draft 2 to draft 3 (`3cc20568`, sha256 `00458cfc…`, recomputed here). Only item 10 changes: revocation is now one-way on every write path, and the other status races are guarded only where an expected status is used. Neither changes anything zeocore sends or receives.
