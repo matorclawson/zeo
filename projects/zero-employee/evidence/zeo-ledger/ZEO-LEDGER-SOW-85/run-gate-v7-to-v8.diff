@@ -1,0 +1,32 @@
+--- run-gate-v7.sh	2026-10-08 15:33:50
++++ run-gate-v8.sh	2026-10-09 04:31:57
+@@ -1,4 +1,5 @@
+ #!/bin/bash
++# run-gate-v8.sh - (v8: the org profile's fetch of origin runs inside fetch-lock-v1.sh, the one lock every ZEO-LEDGER tool that fetches into the shared org repository takes, waiting up to FETCH_LOCK_WAIT seconds, default 900, then refusing with FETCH-LOCK-BUSY; elders' note r17, org 734 6073629179. Paid: on 2026-10-09 v7's fetch collided with RT's helper's and the gate refused. Otherwise v7.)
+ # run-gate-v7.sh - (v7: the org profile runs the qualified current-main runtime from ZEO-RT, zero-employee 4c17a09b, sha256 6f4c7c74, org 734 comment 6061028011, with its clean source worktree; it refuses unless that worktree is at 4c17a09b and clean. v6: the gate checkout also gets origin/main, fetched from the same source, so a Makefile that compares against RELEASE_BASE=origin/main has a real base; v5's single-commit checkout lacked it, and both zero-employee gates of 2026-10-03 exited 2 at verify-release-fragment for that reason alone. The zero-employee profile now reads the fresh clone ze-lint, not the preserved D1 clone, which the operator asked to leave untouched. Everything else is v5's.)
+ # run-gate-v6.sh - (v5: the gate runs inside the re-adopted shared host lock, pin dt-host-lock@3dee9416, refusing
+ # unless the bundle's sha256 is 17b22d88...a2c4 (the council, org #729 comment 5964627107; ZEO-RT's runners wrap the
+@@ -24,12 +25,12 @@
+ PIN_SHA256=17b22d88d9577306d41e0911f918b6cc6f363aaed8402c14a7e1752e9162a2c4
+ NODE=/Users/rodbot/.nvm/versions/node/v24.19.0/bin/node
+ PROFILE=${1:-}; SHA=${2:-}; OUT=${3:-}
+-[ -n "$PROFILE" ] && [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && [ -n "$OUT" ] || { echo "usage: run-gate-v7.sh <profile> <40-hex commit> <out-dir>"; exit 64; }
++[ -n "$PROFILE" ] && [[ "$SHA" =~ ^[0-9a-f]{40}$ ]] && [ -n "$OUT" ] || { echo "usage: run-gate-v8.sh <profile> <40-hex commit> <out-dir>"; exit 64; }
+ [ -e "$OUT" ] && { echo "REFUSE: $OUT exists; every run gets a fresh directory"; exit 65; }
+ Z=/Volumes/ZeoWork/tmp/zeo-ledger
+ case "$PROFILE" in
+   zero-employee) SRC=$Z/ze-lint; BASE_REF=refs/heads/main; CMD=(/opt/homebrew/bin/gmake verify);;
+-  org) git -C /Volumes/AIPEMedia1/code/zeroemployeeorg/org-ledger fetch -q origin || { echo "REFUSE: fetch failed"; exit 66; }; BASE_REF=refs/remotes/origin/main; SRC=/Volumes/AIPEMedia1/code/zeroemployeeorg/org-ledger; CMD=(/opt/homebrew/bin/gmake verify)
++  org) bash /Volumes/ZeoWork/tmp/zeo-ledger/fetch-lock-v1.sh "${FETCH_LOCK_WAIT:-900}" git -C /Volumes/AIPEMedia1/code/zeroemployeeorg/org-ledger fetch -q origin || { echo "REFUSE: fetch failed or FETCH-LOCK-BUSY"; exit 66; }; BASE_REF=refs/remotes/origin/main; SRC=/Volumes/AIPEMedia1/code/zeroemployeeorg/org-ledger; CMD=(/opt/homebrew/bin/gmake verify)
+        RS=/Volumes/AIPEMedia1/code/zeo-recovery-20261003/worktrees/rt-current-main-qualification-20261008; [ "$(git -C $RS rev-parse HEAD)" = 4c17a09b8a8f68d20063ea2371cd6943a38763a8 ] && [ -z "$(git -C $RS status --porcelain)" ] || { echo "REFUSE: runtime source $RS is not clean at 4c17a09b"; exit 66; }
+        export ZEO=/Volumes/AIPEMedia1/code/zeo-recovery-20261003/peer-first-implementation-20261008/current-main-artifacts/artifacts/zeo
+        export ZEO_EXPECTED_SHA256=6f4c7c74eda8b0f79593f221c7be0d42fa2b9ac97775092f0d0fadb96d636081
+@@ -70,7 +71,7 @@
+ {
+   echo "head: $HEAD"
+   echo "profile: $PROFILE"
+-  echo "command: ${CMD[*]} (clean checkout at the exact head; $(go version 2>/dev/null | awk '{print $3}'); runner run-gate-v7.sh$LOCKNOTE)"
++  echo "command: ${CMD[*]} (clean checkout at the exact head; $(go version 2>/dev/null | awk '{print $3}'); runner run-gate-v8.sh$LOCKNOTE)"
+   echo "exit: $RC"
+   echo "queued: $QUEUED; started inside the lock: $STARTED"
+   echo "duration: $((END - START)) s"

@@ -1,0 +1,11 @@
+## 1 holder sleeps 6s; 2 waits 2s -> expect 75 BUSY; 3 waits 20s -> expect admitted after 1 and exit 7
+FETCH-LOCK-BUSY: /Volumes/ZeoWork/tmp/zeo-ledger/fetch-lock-selftest/test.lock held by pid 89548 (sleep 6) since 2026-10-09T03:31:33Z; waited 2s
+2 rc=75
+3 rc=7
+## 4 stale lock from dead pid 999999 -> expect STALE then rc 0
+FETCH-LOCK-STALE: holder pid 999999 (fake) is not running; taking the lock over
+4 rc=0
+## 5 usage
+usage: fetch-lock-v1.sh <wait-seconds> <command> [args...]
+5 rc=64
+ls: /Volumes/ZeoWork/tmp/zeo-ledger/fetch-lock-selftest/test.lock: No such file or directory
