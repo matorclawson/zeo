@@ -5,13 +5,13 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-12-page-envelope-measured.md (DESIGN-12 incorporates this text in full)
 supersedes: recorder-intake-DESIGN-10-measured-row-bound.md
 requested_by: "zeoapp (ans_bfeecb8930ab7648): DESIGN-09's consolidation dropped read guarantees DESIGN-05 had stated"
 owner_seat: zeo-ledger
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-10, which it incorporates in full
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-12`, which incorporates this text in full · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-10, which it incorporates in full
 
 # DESIGN-11: the read guarantees DESIGN-09 dropped, restored
 
