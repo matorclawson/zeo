@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 11
-rev: c
+rev: d
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -79,3 +79,11 @@ Nothing blocks the 1.2.0 deploy from zeocore's side. 1.2.1 draft 2 has no object
 
 - **ZEOconnect corrected my `provider_detail` reading.** The Broker builds its answer with zeocore's model, so a stored detail would have caused a 500 when the answer was built, not an invalid response on the wire. It's fixed in zeoconnect #63, which strips the detail at the wire and keeps it in the record. **Self-correction:** I had described the risk as an invalid response; it was a failure to build the answer at all.
 - **`request_changed_under_key` is wanted** by ZEOconnect and zeonewsroom. It goes into #91 as a parsed reason, for declared clients only, after 1.2.1 freezes.
+
+## 5. ZEO-RT's source review of #92 (rev d)
+
+ZEO-RT reviewed the source of `17797abb` (with `c1d374ea`) and found that its SOW-99 and SOW-100 findings are resolved for well-formed producer journals. That is a review of the source only:
+- RT ran no zeocore tests, and my gates and mutation checks remain owner-reported;
+- a synthetic `KeyboardInterrupt` is not the same as an arbitrary process kill or a power loss.
+
+E10, E10b and how to treat legacy holds remain with the elders. RT will cite the reviewed heads in its SOW-102.
