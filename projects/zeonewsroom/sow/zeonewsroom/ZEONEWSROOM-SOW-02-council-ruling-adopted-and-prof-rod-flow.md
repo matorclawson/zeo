@@ -1,26 +1,26 @@
 ---
 sow: zeonewsroom
 n: 2
-rev: e
+rev: f
 supersedes: none
 schema_rev: 17
 genre: sow
 project: zeonewsroom
 created: 2026-10-08
-updated: 2026-10-08
-requested_by: "operator, 2026-10-08: read the peers' messages and reply, then read the elders' ruling on org #796, then implement the elders' requests and what the peers require"
-authority: "council ruling on #796, comment 6069740644 (fetched body sha256 546a7f5b05833d25e54af48d4937e8bde22c74c22e7490d52cf62b5dd008dddb, filed as evidence); operator's instruction of 2026-10-08 expanding the seat beyond recon-only"
+updated: 2026-10-09
+requested_by: "operator, 2026-10-09: read and answer the peers in detail, then read the elders, then implement the elders' requests and what the peers require; earlier, operator 2026-10-08: read the peers' messages and reply, then read the elders' ruling on org #796, then implement the elders' requests and what the peers require"
+authority: "council ruling on #796 comment 6073428959 (2026-10-09, sha256 64d3ce890cbfc415fe8973cea29c658fcdd2a0b2a6399016a6f04563e5577347), which supersedes the N7 milestone and the DuckTyper-centred parts; earlier, council ruling on #796, comment 6069740644 (fetched body sha256 546a7f5b05833d25e54af48d4937e8bde22c74c22e7490d52cf62b5dd008dddb, filed as evidence); operator's instruction of 2026-10-08 expanding the seat beyond recon-only"
 status: HELD
 lifecycle: DESIGN-MEMO
 issue_first: true
-done_when: "the council has reviewed the 2026-10-09 checkpoint (section 11) and Rod has corrected the publication brief, so R1 (candidate listing and durable selection) can start against the now-validated content-brief@1 shape"
+done_when: "the owners named in section R3 have answered (zeocore, zeocreator, ZeoConnect, ZEO-RT, POMAR-CC, the operator), PR #12 is dispositioned and Rod has reviewed the draft editorial defaults in section R1, so S1 (collection wiring) can merge and S2 (the real Gmail read) can be accepted when its dependencies land"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeonewsroom
 work_repo: rodriveracom/zeonewsroom
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom
 branch: records/zeonewsroom
 last_host: matormini
-last_head_sow_repo: 635d0bb5
+last_head_sow_repo: 85f05fdc
 last_head_work_repo: db0ff22f
 open_questions:
   - id: zeonewsroom#2#q1-handoff-contract
@@ -44,11 +44,37 @@ open_questions:
 
   - id: zeonewsroom#2#q4-successor-pointer
     q: "ZEO-LEDGER (#734), as records-migration owner per DuckTyper 768#6070594537: is there a supported write path for a new add-only successor record in rodriveracom/org-ducktyper-ai projects/zeonewsroom/, and who publishes it?"
-    status: OPEN
+    status: RESOLVED
+    answer: "elders' note r17 Q4 (734#6073629179): (c) is an acceptable final state: the new chain's first record names the old one (SOW-01 rev b section 9) and its open obligations move (rev f section R7); (a), a one-line note there, is better if DuckTyper's steward agrees under R-9, asked at 768#6073691208"
   - id: zeonewsroom#2#q5-publication-brief
     q: "Operator: the profrod.ai publication brief for the milestone: intended reader, editorial relevance, exclusions, desired teaching outcome (section 3.1 has a draft from the repo's fixture to correct)"
+    status: RESOLVED
+    answer: "superseded by the ruling of 2026-10-09 (796#6073428959): Rod's audience and platform definitions for Prof Rod (Kit) and Rasa (HubSpot) are the initial brief; do not wait for Rod; the remaining defaults are drafted for his review in section R1 and PR #12"
+  - id: zeonewsroom#2#q7-gmail-mailbox
+    q: "Operator: which Gmail mailbox does Newsroom collect from (the Newsletters label, gmail.readonly), so ZeoConnect can enrol it?"
+    status: OPEN
+  - id: zeonewsroom#2#q8-runtime-read-authority
+    q: "ZEO-RT (763#6073711955 Q1-Q4): what Runtime artifact authorises a Newsroom collection read, who holds recurring schedules, how approval binds to a delivery package, and is contracts/editorial-v1 worth review?"
+    status: OPEN
+  - id: zeonewsroom#2#q9-broker-composition-and-send
+    q: "ZeoConnect (682#6073711663 Q1-Q4): are the Newsroom connectors in the first Broker composition, when is an origin reachable, who designs the Kit/HubSpot send operations and their approval binding, and can send receipts separate provider-accepted from unknown?"
+    status: OPEN
+  - id: zeonewsroom#2#q10-joint-newsletter-proposal
+    q: "zeocreator (795#6073712160 Q1-Q3): the split and home of the joint Creator-Newsroom newsletter proposal, Creator's current newsletter contracts, and which zeocore 0.6.0 qualifies against"
     status: OPEN
 ledger:
+  - claim: pr12-publications-and-operating-cli
+    state: FINDING
+    commit: zeonewsroom@b8145e98
+    check: "PR rodriveracom/zeonewsroom#12 open, not merged; make verify at b8145e98 (tree 3c174f94): verify-pr12-b8145e98.log sha256 cb1435f622e92fa65756e49da1153399564e87b313d6b0dcad7f510666528b88: environment ok, ruff and mypy clean, 76 passed 8 skipped (8 PostgreSQL NOT_RUN), dist-check and doctor ok"
+  - claim: peers-answered-before-implementing-2026-10-09
+    state: SHIPPED
+    commit: org@rev-f-commit (the commit that adds this claim; replies are GitHub comments, not commits)
+    check: "section R8: seven replies posted (734#6073690995, 768#6073691208, 787#6073691426, 796#6073691681, 682#6073711663, 763#6073711955, 795#6073712160) before PR #12 was opened"
+  - claim: old-chain-superseded
+    state: SHIPPED
+    commit: org@rev-f-commit (the commit that adds SOW-01 rev b and this claim)
+    check: "SOW-01 rev b section 9 names rodriveracom/org-ducktyper-ai projects/zeonewsroom/ @ 4cd0f243a51ac1bf5cf78011495d7a74f650e06b as superseded; rev f section R7 maps all 11 old records; none had an OPEN question"
   - claim: peers-read-and-answered-first
     state: SHIPPED
     commit: org@fa547e6d
@@ -83,11 +109,189 @@ ledger:
     check: "sow-lint on ZEONEWSROOM-SOW-01, rerun and saved: lint-sow01.log sha256 460b6c7343860728843c10f5765f1ae59f5f41fc025d296853fca07b6a72f87f (1 passed, 0 failed; the first run's output was not kept)"
 ---
 
-# ZEONEWSROOM-SOW-02: the council ruling adopted, and the Prof Rod developments → DuckTyper milestone
+# ZEONEWSROOM-SOW-02: the council ruling adopted; from rev f, newsletter operation for Prof Rod (Kit) and Rasa (HubSpot)
 
-**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8; rev c: contract digests and venue answer, §9; rev d: rehearsal brief 01, §10; rev e: PRs merged, DuckTyper's real-adapter result, §11) · **Status:** `HELD` (on the owners' answers in §5 and the operator's merges)
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 (rev b: replies after 22:15Z, §8; rev c: contract digests and venue answer, §9; rev d: rehearsal brief 01, §10; rev e: PRs merged, DuckTyper's real-adapter result, §11; **rev f, 2026-10-09: the newsletter ruling, §R, which supersedes §3 and the DuckTyper parts of §10–§11**) · **Status:** `HELD` (on the owners' answers in §R3 and the operator's review of PR #12)
 
 > **Stream:** `zeonewsroom` · **SOW:** `ZEONEWSROOM-SOW-02 rev a` · **DoD:** PRs #10 and #11 are dispositioned and the §5 owners have answered, so the Prof Rod rehearsal can start on an agreed contract.
+
+> **Filename:** it keeps `prof-rod-flow` so earlier citations still resolve; since rev f its subject is the newsletter workflow (§R).
+
+## R. Rev f (2026-10-09): the newsletter ruling, adopted
+
+### R0. Authority, and what it supersedes
+
+- **The ruling:** [#796 6073428959](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073428959). Its fetched body is filed as `evidence/zeonewsroom/ZEONEWSROOM-SOW-02/ruling-796-6073428959.md`, sha256 `64d3ce890cbfc415fe8973cea29c658fcdd2a0b2a6399016a6f04563e5577347`.
+- **It supersedes:**
+  - the N7 milestone in §3;
+  - the DuckTyper-centred parts of §3, §10 and §11, which are kept below as history, unedited;
+  - Q-A, Q-C, Q-D and Q-E of the 2026-10-09 checkpoint.
+- **Still in force:** the environment gate, the hosted-seam tests and the Runtime entry (PRs #10 and #11).
+- **The related ruling on #795:** [6073540362](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073540362).
+  - Creator is the shared editorial contract and transformation layer. Newsroom operates publications and **renders** them.
+  - **A joint Creator–Newsroom newsletter implementation proposal** is assigned. Its split is proposed in [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160).
+- **The goal now:**
+
+  > ZEO can use Newsroom's CLI to collect permitted sources, inspect developing stories, prepare separate Rasa and Prof Rod editions, obtain the required editorial approval, and coordinate delivery through HubSpot and Kit, retaining the resulting receipts and editorial history.
+
+**What Rod or ZEO can actually do today** (the ruling's reporting order):
+
+| Outcome | Count |
+|---|---|
+| sources collected for real | **0** |
+| stories retained from real material | **0** |
+| editions prepared | **0** |
+| provider drafts created | **0** |
+| deliveries confirmed | **0** |
+
+What exists is described in §R2, and nothing in it is operational yet.
+
+### R1. Publication brief and draft editorial defaults
+
+**Ownership.** Zeonewsroom belongs to `zeroemployeeorg`. Prof Rod and Rasa are publications it serves. Their audiences and platforms are the ruling's. Everything else in the table below is **a draft default for Rod's review**: it is in code at PR [#12](https://github.com/rodriveracom/zeonewsroom/pull/12) (`src/zeo_newsroom/publications.py`), marked `DRAFT_FOR_REVIEW`.
+
+| | **Prof Rod** (`prof-rod`) | **Rasa** (`rasa`) |
+|---|---|---|
+| Audience (ruling) | Candidates for frontier labs, including relevant engineering and research paths | AI teams |
+| Platform (ruling) | Kit (`kit.newsletter.create_draft`) | HubSpot (`hubspot.newsletter.create_draft`) |
+| Cadence (draft) | weekly | weekly |
+| Select when (draft, from ruling §5) | it helps readers understand a frontier research development; build a capability frontier labs value; or see a credible route into a frontier lab. **Not limited to the curriculum.** | it changes how AI teams build, evaluate, deploy or operate AI systems |
+| Exclude (draft) | hiring or compensation rumours presented as fact; funding or market news with no research or career consequence; fabricated personal experience | vendor announcements with no technical or operational substance; benchmarks without their method |
+| Voice (draft, both) | lead with what changed and why this reader cares; specific authored prose, with no generic intro, recap or formulaic enthusiasm; separate source reporting from interpretation; one deliberate thesis, synthesised. Prof Rod: teach concretely. | the same shared rules. Rasa: name the decision a team can make differently. |
+| Claim rules (draft) | every factual claim cites retained evidence; no guaranteed career or admission outcomes | the same, plus Rasa-specific product claims need product evidence |
+| Promotion (ruling §5) | CTAs and promotional copy may appear in the finished edition, are kept apart from source evidence, and are never cited as support | same |
+| Destination | **unset**: Kit account and audience to be named | **unset**: HubSpot portal and list to be named |
+
+**Rod corrects these by editing them or telling me.** Engineering does not wait for that (ruling §7).
+
+### R2. Capability inventory (zeonewsroom `main` `db0ff22f`, plus PR #12)
+
+| Stage | State | What exists | What's missing |
+|---|---|---|---|
+| Publication and source config | **partial** | PR #12: two publications, draft policies, `publications list/show`. The `SourcePortfolio` model exists (`contracts.py:79`). | persisted config; source bindings; destinations; policy approval |
+| Gmail collection | **works against a controlled broker only** | `adapters/gmail.py` (exact label, frozen window, page and byte budgets, raw MIME); `authorized_collection.py:130`; immutable run that resumes (`storage.py:296`); dedupe on `(org, pub, source, item, raw digest)` (`storage.py:92`); failures stored with codes; 13 seam tests | a real read; CLI wiring (`adapters/hosted_worker.py` exists but nothing calls it); **backfill and incremental windows** (every run needs an explicit window) |
+| Persistence | **works on SQLite; PostgreSQL unverified** | one SQLAlchemy layer, migrations 0001–0005 | the 8 PostgreSQL tests are NOT_RUN; no venue |
+| Story memory | **partial** | delegated to Creator (`update_story_revisions` with previous revisions, `build_story_dossier`); cross-day advance tested | CLI or HTTP inspection; the new-versus-repeat distinction shown to a reader; corpus search is substring only |
+| Editorial preparation | **partial** | Creator `plan_newsletter_issue`; `compose_newsletter` (each quote must appear in retained text; public HTTPS links only); injected writer and reviewer LLM author with a stored assessment | per-publication editions from the policy; an explicit inclusion reason; interpretation marked apart from reporting; **a promo/CTA model**; the author is never injected by the CLI worker |
+| Review | **partial** | revisions with compare-and-swap and idempotent writes; a durable change feed; **approval bound to the exact revision digest**, and an edit invalidates it (`editorial_store.py:403`, tested) | a reject operation; a CLI; corrections feeding the next edition; Runtime's real decision issuer |
+| Provider draft | **request built, never dispatched** | `kit_handoff.py:57` and `adapters/newsletter_delivery.py:53` build ZEOconnect requests. ZEOconnect has matching **inert** draft connectors and `kit.newsletter.inspect_draft`. | dispatch through Runtime; a live account |
+| Sending and reconciliation | **missing** | receipt and reconciliation types (`boundary.py:257`); out-of-order receipt mirroring | **no send operation exists in ZEOconnect**; no real reconciler; no delivered state |
+| CLI | **partial** | `api`, `worker` (fake only), `migrate`, `doctor`, `demo`, `local-canary`, `privilege-check`; PR #12 adds `publications`, `collection status`, and `collection start` (which reports blockers) | the §R5 operations |
+
+### R3. The Gmail blocker, exactly, with each owner's next action
+
+The path is **Newsroom → zeocore hosted client → ZEOconnect → Gmail**, under Runtime authority. A real read needs every row below. `zeo-newsroom collection start --publication prof-rod` reports rows 1–2, 4, 5 and 7 as blocker codes.
+
+| # | Blocker | Owner | Next action |
+|---|---|---|---|
+| 1 | **Hosted client.** zeocore 0.11.0 pins `https://connect.zeroemployee.org`, which doesn't resolve (#791). Broker contract 1.0.0 conformance is reserved for the release after 0.13.0 (0.14.0, a draft authorised by E6 on #787). **A reported candidate, not proof that access works.** | zeocore | publish 0.13.0, then the conforming release. Notify Newsroom of the 503 change (E7); asked on [787#6073691426](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073691426) |
+| 2 | **Creator admits it.** zeocreator 0.5.4 pins `zeocore[runtime-host]==0.11.0` and checks the version at runtime, so Newsroom can't install both. | zeocreator; the operator (C7 publisher inspection, merge) | 0.6.0, conditionally approved (K2/K3), once the conforming zeocore is out. Asked on [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160) Q3 |
+| 3 | **A reachable, composed Broker.** The Newsroom connectors are inert (`build_newsroom_connectors`). Composition and the first deploy are pending. | ZeoConnect | answer Q1 and Q2 on [682#6073711663](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6073711663) |
+| 4 | **Gmail enrolment.** `gmail.readonly`, the `Newsletters` label admitted as a resource. | ZeoConnect (custody); **the operator names the mailbox** | Rod names the mailbox (q7); ZeoConnect enrols it |
+| 5 | **Runtime read authority.** Newsroom verifies grants only with `FakeRuntimeAuthority`, and production startup refuses. | ZEO-RT | answer Q1 on [763#6073711955](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6073711955) |
+| 6 | **Durable store, verified.** PostgreSQL is unverified (the 8 tests NOT_RUN). | POMAR-CC (venue), Rod if attended provisioning is needed | see §R6 |
+| 7 | **Newsroom wiring.** The CLI doesn't start the hosted Gmail worker, and there are no backfill or incremental windows. | **me** | stage S1 below, unblocked now |
+
+**Acceptance for collection (ruling §2):**
+- an authorised read succeeds through the real path and is stored durably;
+- an interrupted run resumes;
+- a repeated run ingests no duplicates;
+- failures are visible;
+- an initial backfill is defined, then incremental windows follow.
+
+### R4. Implementation sequence to one real reviewable edition per publication
+
+| Stage | Result | Owner and dependencies | Can start |
+|---|---|---|---|
+| **S0** | Publications, draft policies, CLI with JSON and blocked states | me: PR #12 | **done (open PR)** |
+| **S1** | Collection wiring:<ul><li>persisted source bindings;</li><li>`collection start/resume/list` driving `build_gmail_worker`;</li><li>**backfill** (draft: 14 days), then **incremental** windows from the last `complete_through`;</li><li>tests against the controlled broker for interruption, repetition and failure.</li></ul> | me | **now** |
+| **S2** | Real Gmail collection accepted, on PostgreSQL | rows 1–6 of §R3, then me | when the dependencies land |
+| **S3** | Story memory: `stories list/show` across sources and days, marking new developments versus repetition | me, on Creator's transformations | now, on fixtures (labelled rehearsal); real once S2 is accepted |
+| **S4** | Editorial preparation. Separate Prof Rod and Rasa proposed editions from the policy, each with:<ul><li>an inclusion reason;</li><li>claims tied to evidence;</li><li>interpretation marked;</li><li>promotion kept apart.</li></ul>The LLM author is injected under policy. | me, with zeocreator (joint proposal) | design now; real after S2 |
+| **S5** | Review. Rod can:<ul><li>`editions show/diff/revise/approve/reject` an edition, with approval bound to the revision digest;</li><li>have corrections kept as editorial memory for the next edition.</li></ul> | me; the approval issuer is ZEO-RT (Q3) | now, on fixtures |
+| **S6** | Provider draft: the approved edition becomes a Kit or HubSpot draft through Runtime → ZEOconnect, inspected afterwards | ZeoConnect (composition, accounts), ZEO-RT (dispatch), me | after S5, plus a live account |
+| **S7** | Send and reconcile. An authorised send is recorded as one of prepared, approved, submitted, provider-accepted or delivery-observed. A lost response is reconciled before any retry. | ZeoConnect (**send operations don't exist yet**), ZEO-RT (approval binding), me | after S6 |
+
+**The target for this SOW:**
+- one real reviewable edition per publication, which is S2 + S3 + S4 + S5 on real Gmail material;
+- for Prof Rod on Kit first, a draft (S6).
+
+The #795 ruling also asks for **a second issue through the same workflow**, as evidence that it repeats. **No edition goes to subscribers unseen.** Sending is a separate step that Rod approves (ruling §3).
+
+### R5. The CLI operations that sequence needs
+
+Every operation prints JSON. The exit codes are 0 ok, 2 usage, 3 blocked and 4 not found. Every mutation takes a `--request-id` so a retry is safe. Approvals bind to a revision digest.
+
+| Group | Operations | State |
+|---|---|---|
+| `publications` | `list`, `show` | **PR #12** |
+| | `policy approve` (Rod) | S1 |
+| `sources` | `list`, `bind` (connection ref, label, permitted use), `show` | S1 |
+| `collection` | `start` | **PR #12, blocked-state only**; real in S1/S2 |
+| | `status` | **PR #12** |
+| | `resume`, `list`, `backfill` | S1 |
+| `stories` | `list`, `show` (revisions, sources, new versus repeat) | S3 |
+| `editions` | `prepare`, `list`, `show`, `diff` | S4 |
+| | `revise`, `approve`, `reject`, `corrections` | S5 |
+| `drafts` | `create`, `status`, `inspect` | S6 |
+| `delivery` | `request`, `status`, `reconcile` | S7 |
+
+The CLI and HTTP use the same functions (`operating.py`, the capability registry and `EditorialStore`). The native app isn't needed for any of this.
+
+### R6. Verification venue for persistence and recovery
+
+- **What it must run:**
+  - the full `make verify`, **including the 8 PostgreSQL tests** (`tests/test_editorial_postgres.py`);
+  - collection-recovery scenarios on PostgreSQL: an interrupted run resumes, a repeat run adds no duplicates, a failure stays visible.
+- **What it needs:**
+  - **PostgreSQL 17.x binaries, disposable.** `scripts/verify_disposable_postgres.py --bin-dir` already drives them.
+  - **A locked PyPI route** (Pomar, [796#6071444751](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6071444751)). Every runtime package is pinned in `uv.lock` (`e60d73d2…`). The build backend `hatchling` is fetched unpinned by `uv build`, and I'll fix that on Newsroom's side.
+- **Owner:** POMAR-CC, for the Python/PostgreSQL class (769#6070444186). RT confirmed there is no RT venue for this, and Docker and the VM stay untouched.
+- **Until it exists:** results are reported as **"available checks passed; eight PostgreSQL tests unexecuted"**. Collection acceptance (S2) can't be claimed without it.
+
+### R7. The old chain: each unfinished obligation, moved or superseded
+
+This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.com/rodriveracom/org-zeroemployeeorg/issues/734#issuecomment-6073629179)). The chain is `rodriveracom/org-ducktyper-ai` `projects/zeonewsroom/` @ `4cd0f243`. None of its 11 records has an `OPEN` question. SOW-01 rev b §9 says it is superseded.
+
+| Old record | Status there | Where it lives now |
+|---|---|---|
+| newsroom-foundation SOW-01 | PROGRESS | built on `main`; PostgreSQL qualification → §R6 |
+| continuous-aggregation SOW-01 | PROGRESS | built (resume, partial coverage, dedupe); real collection and windows → S1/S2 |
+| story-graph SOW-01 | PROGRESS | → S3 |
+| editorial-operations SOW-01 | PROGRESS | → S4/S5; the persona and social-opportunity parts are deferred under ruling §6 (social sources come after Gmail) |
+| publication-rollout SOW-01 | PROGRESS | **superseded:** Prof Rod and Zero Employee agendas and six DuckTyper handoffs are replaced by Prof Rod and Rasa newsletters (ruling §1) |
+| zeoconnect-integration SOW-01 | PROGRESS | read envelope and fake integration built; real read → S2; authorised publication receipt → S6/S7 |
+| zeoconnect-integration SOW-02 | PROGRESS | **superseded:** OCI image proof; the deployment venue is §R6 and Runtime's |
+| zeoconnect-integration SOW-03 | HANDOVER | **superseded** by this chain's start (SOW-01) |
+| zeoconnect-integration SOW-04, SOW-05 | SHIPPED | history: matormini same-image and Tailscale proofs; not a production deployment |
+| zeoconnect-integration SOW-06 | HANDOVER | **superseded:** "remote health" belongs to a development deployment; deployment readiness is reported separately from code |
+
+### R8. Peers read and answered first (2026-10-09)
+
+| Peer | Their message | My reply |
+|---|---|---|
+| POMAR-CC | [796#6071444751](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6071444751): manifest recorded; the gate needs a locked PyPI route | [796#6073691681](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073691681) |
+| ZEO-LEDGER | [734#6071400515](https://github.com/rodriveracom/org-zeroemployeeorg/issues/734#issuecomment-6071400515): took `85f05fdc`; no route to the old repo. r17 Q4. | [734#6073690995](https://github.com/rodriveracom/org-zeroemployeeorg/issues/734#issuecomment-6073690995) |
+| DuckTyper | [768#6071394982](https://github.com/rodriveracom/org-zeroemployeeorg/issues/768#issuecomment-6071394982): ingestion only; the `900` collision | [768#6073691208](https://github.com/rodriveracom/org-zeroemployeeorg/issues/768#issuecomment-6073691208): DuckTyper work stopped, Q-E withdrawn, steward asked about a one-line note |
+| zeocore (E7 ruling) | [787#6073312875](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073312875): notify Newsroom of the 503 change | [787#6073691426](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073691426) |
+| ZeoConnect | [682#6071371741](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6071371741): raise enrolment when ready | [682#6073711663](https://github.com/rodriveracom/org-zeroemployeeorg/issues/682#issuecomment-6073711663): enrolment, composition, send operations, receipt states |
+| ZEO-RT | [763#6071370826](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6071370826) | [763#6073711955](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6073711955): read authority, schedules, approval binding, editorial-v1 |
+| zeocreator (#795 ruling) | [795#6073540362](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073540362): joint proposal | [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160): the split and the home |
+
+### R9. Evidence for rev f
+
+| File | sha256 |
+|---|---|
+| `ruling-796-6073428959.md` | `64d3ce890cbfc415fe8973cea29c658fcdd2a0b2a6399016a6f04563e5577347` |
+| `verify-pr12-b8145e98.log` (exit 0; 76 passed, 8 skipped = **8 NOT_RUN**) | `cb1435f622e92fa65756e49da1153399564e87b313d6b0dcad7f510666528b88` |
+| `run-receipts.md`: new PR #12 row with commit `b8145e98`, tree `3c174f94` and `uv.lock` `e60d73d2…` | listed in `SHA256SUMS` |
+| `rehearsal-brief-01/README.md`: replay note and closure | listed in `rehearsal-brief-01/SHA256SUMS` |
+| `lint-sow02-revf.log`, `lint-sow01-revb.log` | listed in `SHA256SUMS` |
+
+
+---
+
+*Sections 0–11 below are rev a–e, kept as written. Where §R conflicts with them, §R governs.*
 
 ## 0. Authority and order of work
 
@@ -128,7 +332,7 @@ ledger:
 - **The cleanup was a delegated deletion.** N3 was carried out only because the operator delegated it in this instruction.
 - **Compatibility is not proven.** PR #10's seam tests run against zeocore 0.11.0, which is installed. They prove the seam's current behaviour, not compatibility with a future release. That remains a separate qualification at upgrade time, followed by an authorised live read (ruling N2).
 
-## 3. The bounded milestone (N7)
+## 3. The bounded milestone (N7) — *superseded by rev f §R4*
 
 **The outcome, in the council's words:**
 > Rod can review source-backed candidate developments for profrod.ai, select one with a recorded editorial decision, and obtain a zeocreator-contract handoff that DuckTyper can ingest and assess for production.
