@@ -5,13 +5,13 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-03-submit-and-read-contract.md
 requested_by: "the zeomessenger seat (ans_b9373fceb359fd4b, msg-zeomessenger-zeomessenger-sow-01-head-20261009): pin the Recorder's submit and read contract as a record_ref, so the zmsg record client is written against it, not guessed; handover SOW-103 item 6 as agreed"
 owner_seat: zeo-ledger
 implements: org-memory DESIGN-01 sections 4 to 6 (adopted in SOW-101)
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1`
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-03` · **Spec:** `recorder-intake/v1`
 
 # DESIGN-02: the Recorder's intake, the contract `zmsg record` is written against
 
