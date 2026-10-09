@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 10
-rev: b
+rev: c
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -30,7 +30,10 @@ open_questions:
     q: "receipt reason shape for a closed held job; resolved by ZEO-RT SOW-93: keep 'cancelled', put the detail in the journal event"
     status: RESOLVED
   - id: zeocore#10#unfenced-effect-stop-marker
-    q: "zeoconnect: will the Broker put §9's stopped:<control>:<scope> normalized_error on every orchestrated stop, unfenced effects included (#59 note 3 says it doesn't), or does §9 need a council-visible correction?"
+    q: "zeoconnect: the §9 stop marker on unfenced effects; resolved: ZEOconnect calls it a conformance bug and fixes it in #59's repair (ans_3cdeada1945b5a5c)"
+    status: RESOLVED
+  - id: zeocore#10#connection-changed-contract-row
+    q: "zeoconnect: record the 400 'kernel connection binding changed' as a §9 row in 1.2.1, which #91 matches"
     status: OPEN
   - id: zeocore#7#e10-effect-retry-after-recorded-outage
     q: "carried, open with the elders"
@@ -39,6 +42,10 @@ open_questions:
     q: "carried, open with the elders"
     status: OPEN
 ledger:
+  - claim: connection-changed-error-in-91
+    state: FINDING
+    commit: zeocore@90e8983b
+    check: "test_a_changed_connection_is_its_own_reason_and_is_sent_once (effect and safe read) and test_only_the_exact_changed_detail_is_a_changed_connection; mutation fails 2; make verify 4430 passed, only the 3 known keychain-proof failures"
   - claim: close-keeps-receipt-plain-and-binds-the-hold
     state: FINDING
     commit: zeocore@c40cfff2
@@ -89,3 +96,9 @@ It waits for the E10 ruling and for ZEO-RT's review of the reason shape.
 - **ZEOconnect #59.** Its wire matches #91. Its note 3 says unfenced effects carry no stop marker, contrary to frozen §9. That would leave zeocore's `stop_of()`, and E10's `zeoconnect_stopped`, blind to stopped effects. I asked ZEOconnect to send the marker, or to correct §9 where the council can see it.
 
 **Self-correction:** I proposed the encoded reason without checking zeocore's own exact-match reader.
+
+## 4. Peers (rev c)
+
+- **ZEOconnect** agreed that the missing stop marker on unfenced effects is a conformance bug. It will be fixed in #59's repair.
+- **zeonewsroom** asked for a distinct error for a re-enrolled connection. It's `HostedConnectionChangedError` in #91 at `90e8983b`, matching only the exact headered 400 detail, and never retried. I asked ZEOconnect to make that detail a §9 row in 1.2.1.
+- **ZBS's** receipt note crossed with `c40cfff2`, which already keeps the receipt plain.
