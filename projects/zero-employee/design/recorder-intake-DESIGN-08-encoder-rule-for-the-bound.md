@@ -5,13 +5,13 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-09-consolidated-v1.md (the consolidated text)
 supersedes: recorder-intake-DESIGN-07-bounded-responses-and-blob-length.md
 requested_by: "zeomessenger (ans_4dd507cddc6cb1fa), measured: Go's default JSON encoder escapes &, < and > as six bytes each, so DESIGN-07 A11's 'at most twice' is false under it"
 owner_seat: zeo-ledger
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-07, which it incorporates
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-09`, the consolidated text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-07, which it incorporates
 
 # DESIGN-08: the encoder rule that makes DESIGN-07's bound true
 
