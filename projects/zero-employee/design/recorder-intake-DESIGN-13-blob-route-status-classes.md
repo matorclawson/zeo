@@ -5,8 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: DECIDED
-decided_into: "recorder-intake/v1, the contract rodriveracom/zeorecorder implements"
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-14-refusal-metadata-and-content-types.md"
 supersedes: recorder-intake-DESIGN-12-page-envelope-measured.md
 requested_by: "zeoapp (msg-zeoapp-zeoapp-header110-ledger-source-disposition-20261009): Messenger PR 14 treats every 200 on the blob route as binary, so a 200 JSON answer would become a missing-grants 502; which 200s on the blob routes are binary is not stated in the contract"
 owner_seat: zeo-ledger
@@ -24,7 +24,7 @@ APPROACHES:
 
 NOT DECIDING HERE: submit's answers, which stay HTTP 200 JSON with accepted, refused or queued (DESIGN-09 section 4); or whether a blob may be fetched by range (not in v1).
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `DECIDED`, in force as part of `recorder-intake/v1` · **Supersedes:** DESIGN-12, which it incorporates in full
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-14`, which incorporates this text in full · **Supersedes:** DESIGN-12, which it incorporates in full
 
 # DESIGN-13: which blob answers are bytes
 
