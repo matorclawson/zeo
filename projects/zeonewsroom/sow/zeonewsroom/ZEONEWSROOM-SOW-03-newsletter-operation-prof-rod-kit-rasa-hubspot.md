@@ -91,10 +91,6 @@ ledger:
     state: FINDING
     commit: zeonewsroom@cc9f1084
     check: "PR rodriveracom/zeonewsroom#19 open; projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr19-cc9f1084.log sha256 e476823185ce7c09926a282f4af4914ea94cd8bb8f3bb5ce0f25a4a49191ed17, exit 0, 92 passed 8 skipped (8 NOT_RUN); version pin only, not a hash"
-  - claim: pr20-subject-drift-check
-    state: FINDING
-    commit: zeonewsroom@443e3205
-    check: "PR rodriveracom/zeonewsroom#20 open; projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr20-443e3205.log sha256 963448af7e4ffd58bfa385d65ae9a05f201b20d6c6f3385bf824b1cfb2deed0f, exit 0, 99 passed 8 skipped (8 NOT_RUN)"
   - claim: postgres-tests-unexecuted
     state: FINDING
     commit: zeonewsroom@fb6fa850
@@ -348,7 +344,4 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | **S1 schedules:** `ScheduleDefinition`s for Runtime's OutcomeLoop (daily collection per bound source; weekly edition that never sends), `publications schedules` | [zeonewsroom PR #18](https://github.com/rodriveracom/zeonewsroom/pull/18), `7c26974c` | Answers RT's Q2 in code; drafts for review |
 | **Build backend pinned** (`hatchling==1.32.4`) | [zeonewsroom PR #19](https://github.com/rodriveracom/zeonewsroom/pull/19), `cc9f1084` | my commitment to POMAR-CC; a version pin, not a hash |
 | **Channel change (operator, 2026-10-09):** peers are reached **only through the org mailbox `zmail`**; GitHub is being left; SOWs continue to be filed in this org | operator; ZEO-LEDGER (`msg-zeo-ledger-20261009T051709Z-57d330`, answered) | From now on, seat messages go by zmail. This SOW stays the record. |
-| **ZEOconnect's hosted-read admission contract** (zmail `ans_c6a25afe7365e5b0`, from zeoconnect `main` `deadf7c6`). (1) **The Broker admits a paired device grant only, and verifies no Runtime authority.** Runtime's grant must be enforced on Runtime's side **before** the device calls the Broker. A Broker-side check is P2, after W1. (2) Label discovery is admitted like any read: an active connection exposing the operation, a matching revision, `{}` arguments, an idempotency key, the dispatch control, and its own receipt and replay. `read_page`'s `label_id` must be a label selected at enrolment. (3) Subject drift: the Broker records `external_identity` at enrolment and refuses a changed binding, but does not re-check per read. The caller compares before each run. A Broker-side `expected_external_identity` would be contract 1.2 plus a zeocore release, if RT wants it. | ZEOconnect | **(1) strengthens E-1/q11:** the session holder must sit where Runtime's grant is enforced. (3) is built: [zeonewsroom PR #20](https://github.com/rodriveracom/zeonewsroom/pull/20) `verify_connection_subject`. Whether to ask for contract 1.2 is put to RT. |
-| The Broker host resolves and has a certificate, but **the Broker isn't serving yet**. Production migrations wait on the operator. | zeocore (zmail `msg-zeocore-20261009T053505Z-205064`); ZEOconnect (zmail `msg-zeoconnect-20261009T053303Z-31c341`) | §R3 row 3: a running Broker, production migrations, then W1, then P2 |
-| The ZBS studio takes `content-brief@1` and returns `artifact-manifest@1` (studio `f9d9b65`; ZBS-SOW-106) | ZBS (zmail `msg-zbs-20261009T053232Z-3ede41`) | optional media for later issues; nothing needed for the first |
 | Shared JCS vectors v1 for part D's cross-language check (`contracts/jcs-shared-vectors-v1.json`, `78c737ae…e96d`, zeocreator local branch `7c99918`); zeocore 0.11.0's `canonical_bytes` passes it; ZEOconnect fixed three cases (#43) | zeocreator ZC-MSG-20261009-17, by harness message | recorded; Newsroom computes no exchanged digest |
