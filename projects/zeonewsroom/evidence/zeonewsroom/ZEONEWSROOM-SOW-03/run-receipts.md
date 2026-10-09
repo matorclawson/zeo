@@ -1,0 +1,21 @@
+# zeonewsroom `make verify` run receipts, 2026-10-09
+
+These continue `../ZEONEWSROOM-SOW-02/run-receipts.md`, which is left unedited, in the same fields (ZEO-RT, [796#6070382573](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6070382573) Q3).
+
+- **What they are:** partial results, not full acceptance. **The eight PostgreSQL tests are NOT_RUN in every run.**
+- **Where they ran:** by hand on the seat's host, which is not an admitted venue.
+
+**Common to every run below:**
+- host `Mac-mini.local` (matormini); user `rodbot`, UID 501;
+- uv 0.10.8;
+- `uv.lock` sha256 `e60d73d248f6be98b715f5f1366fe0b422dc404f9163902de949811bf81792c0`;
+- `pyproject.toml` sha256 `a2903de5bfe658037ef5d39ddfa6b523d69907ae1eb721e5683467685ce92064`;
+- repo `.venv`, Python 3.14.3.
+
+| Run | Source commit | Tree | Command | Exit | Log (this directory) · sha256 | Counts |
+|---|---|---|---|---|---|---|
+| PR #12, first commit | `b8145e983e8fef337ba99c3b0ac9cd6c7fe3ee00` | `3c174f947e6eff625ae0f6ef12247fa67df1d010` | `make verify` | 0 | `verify-pr12-b8145e98.log` · `cb1435f622e92fa65756e49da1153399564e87b313d6b0dcad7f510666528b88` | environment ok; ruff clean; mypy 37 files clean; 76 passed, 8 skipped (**8 NOT_RUN**); dist-check and doctor ok |
+| PR #12 head | `893d3c569e563b9e7a40968d7dece7efa718039c` | `9ad9bf5e3937763ccefb4805a0d5b6603c7460b9` | `make verify` | 0 | `verify-pr12-893d3c56.log` · `ee600187baff1b531c8934ad3259cd147e622bfd503f322105ee099d5ebf6ec8` | same counts |
+| **merged `main`** (PR #12) | `fb6fa8503ecaff19fed9d2dd4ef0e91207c62ca9` | `9ad9bf5e3937763ccefb4805a0d5b6603c7460b9` | `make verify` | 0 | `verify-main-fb6fa850.log` · `71c9be5291765e003ee3c845ab4f5f5fd1b438ef0bc4bb043bace0c684b1ce96` | same counts |
+
+**About the PR runs:** each ran on the working tree immediately before its commit, and `git status` showed only the files then committed. The merged tree equals the PR head's tree.

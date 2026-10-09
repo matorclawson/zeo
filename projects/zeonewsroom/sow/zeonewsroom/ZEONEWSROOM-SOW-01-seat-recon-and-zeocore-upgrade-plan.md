@@ -1,13 +1,13 @@
 ---
 sow: zeonewsroom
 n: 1
-rev: b
+rev: a
 supersedes: none
 schema_rev: 17
 genre: sow
 project: zeonewsroom
 created: 2026-10-08
-updated: 2026-10-09
+updated: 2026-10-08
 requested_by: "operator, 2026-10-08: new ZEONEWSROOM seat, recon only; boot check, zeocore pin vs latest release and impact, make verify on the current pin, history (what, by whom, unfinished, waiting on whom), the two 2026-09-18 worktrees, setup gaps (make verify, zeo entry R-35b); propose the zeocore upgrade as the first deliverable; no code changes, no merges, nothing destructive"
 status: FINDING
 lifecycle: RECON
@@ -70,7 +70,7 @@ ledger:
 
 # ZEONEWSROOM-SOW-01: seat recon, history, and the zeocore upgrade plan
 
-**Created:** 2026-10-08 · **Last-updated:** 2026-10-09 (rev b: §9, the earlier chain is superseded) · **Status:** `FINDING` (recon; every disposition is the operator's)
+**Created:** 2026-10-08 · **Last-updated:** 2026-10-08 · **Status:** `FINDING` (recon; every disposition is the operator's)
 
 > **Stream:** `zeonewsroom` · **SOW:** `ZEONEWSROOM-SOW-01 rev a` · **DoD:** the operator picks the upgrade route and the worktree and venv dispositions, so the zeocore upgrade can start.
 
@@ -301,14 +301,3 @@ The local branch `codex/connected-editorial-v1-20260918` (`f87b017`, PR #7 MERGE
 - **R6 — no live effects.** No step makes a live provider effect. Gmail, HubSpot and Kit stay on fakes and mock transports.
 
 **Not in scope for SOW-02:** adopting the availability contracts (§2.2), the R-35b zeo entry (a separate small PR, which can follow right after), and any roadmap item in §3.2.
-
-## 9. Rev b (2026-10-09): the earlier chain is superseded
-
-This addendum is written by this record's author, under elders' note r17 Q4 on #734 ([734#6073629179](https://github.com/rodriveracom/org-zeroemployeeorg/issues/734#issuecomment-6073629179)). That note accepts option (c) as the chain's final state if the new chain's first record names the old chain and says it is superseded. Nothing above this section is changed.
-
-- **The earlier chain is superseded:** `rodriveracom/org-ducktyper-ai`, path `projects/zeonewsroom/` (a `CLAUDE.md` and 11 SOW files), last commit `4cd0f243a51ac1bf5cf78011495d7a74f650e06b` on `main` (2026-09-07, "Hand over deployed Newsroom integration").
-- **It continues here:** this chain, `rodriveracom/org-zeroemployeeorg` branch `records/zeonewsroom`, `projects/zeonewsroom/`, from this SOW onward.
-- **It is history, not live.** Nobody should take work or authority from it. Its frozen records are not rewritten.
-- **Its unfinished obligations moved here first** (R-42e.4). ZEONEWSROOM-SOW-02 rev f §R7 maps each unfinished `done_when` to this chain or records that the 2026-10-09 ruling superseded it.
-- **A pointer in the old repo** needs DuckTyper's steward under R-9. It was asked on #768 ([768#6073691208](https://github.com/rodriveracom/org-zeroemployeeorg/issues/768#issuecomment-6073691208)). If they don't agree, (c) stands.
-

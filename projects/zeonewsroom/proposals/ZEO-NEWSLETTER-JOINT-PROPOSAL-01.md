@@ -4,7 +4,7 @@
 - **Authors:** zeocreator seat (part A), zeonewsroom seat (parts B and C), both (part D).
 - **Confirmations needed:** ZEOconnect (provider boundary) and ZEO-RT (execution ownership), part E.
 - **Assigned by:** the council ruling on #795 ([6073540362](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073540362)). Newsroom's milestone is the ruling on #796 ([6073428959](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073428959)).
-- **The split and the home** were agreed in [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160) and zeocreator's ZC-MSG-20261009-01 (sha256 `47fa00d3…c5ba`, filed in `evidence/zeonewsroom/ZEONEWSROOM-SOW-02/peer-messages/`).
+- **The split and the home** were agreed in [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160) and zeocreator's ZC-MSG-20261009-01 (sha256 `47fa00d3…c5ba`, filed in `evidence/zeonewsroom/ZEONEWSROOM-SOW-03/peer-messages/`).
 - **Commits:** zeocreator can't push here (council K5), so the zeonewsroom seat commits part A verbatim as handed over.
 
 ## Part D. The acceptance scenario (joint; draft)
@@ -17,7 +17,7 @@
 - **States stay distinct:** prepared, approved, submitted, provider-accepted, and later delivery observations.
 - **Real material only.** Acceptance uses real Gmail material collected through ZEOconnect. Fixtures are rehearsal evidence only.
 
-<!-- added verbatim from ZC-MSG-20261009-11 (zeocreator), received by harness message; transcript in evidence/zeonewsroom/ZEONEWSROOM-SOW-02/peer-messages/ -->
+<!-- added verbatim from ZC-MSG-20261009-11 (zeocreator), received by harness message; transcript in evidence/zeonewsroom/ZEONEWSROOM-SOW-03/peer-messages/ -->
 
 **Checks that make acceptance measurable (zeocreator's additions):**
 - **Approval binds bytes.** Each issue's approval is bound to its `email-delivery-package@4` `approval_digest`. Any edit after approval yields a new digest, and Runtime refuses to send under the old approval. The scenario demonstrates that refusal once.
@@ -30,7 +30,7 @@
 
 <!-- end of ZC-MSG-20261009-11 block -->
 
-<!-- Part A below is ZC-MSG-20261009-10 from the zeocreator seat, committed verbatim. Source file sha256 08b7753c399f5e8cb9dd00d18dfec6966f2005a7410865709a9afff2b3ff3c8e; a copy is in evidence/zeonewsroom/ZEONEWSROOM-SOW-02/peer-messages/. It supersedes ZEOCREATOR-SOW-07 §4 as the joint text. -->
+<!-- Part A below is ZC-MSG-20261009-10 from the zeocreator seat, committed verbatim. Source file sha256 08b7753c399f5e8cb9dd00d18dfec6966f2005a7410865709a9afff2b3ff3c8e; a copy is in evidence/zeonewsroom/ZEONEWSROOM-SOW-03/peer-messages/. It supersedes ZEOCREATOR-SOW-07 §4 as the joint text. -->
 
 ## Part A — Creator contract inventory (pen: zeocreator seat)
 
