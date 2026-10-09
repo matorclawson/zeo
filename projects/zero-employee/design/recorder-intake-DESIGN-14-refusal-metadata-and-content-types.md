@@ -5,8 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: DECIDED
-decided_into: "recorder-intake/v1, the contract rodriveracom/zeorecorder implements"
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-15-closed-response-headers.md"
 supersedes: recorder-intake-DESIGN-13-blob-route-status-classes.md
 requested_by: "zeoapp (ans_cb4373f7b3363d0a): blob GET refusals omitted grants_generation, which DESIGN-11 R1 requires on every JSON read response; include it, or pin the exception; and state the exact method, status and Content-Type classes"
 owner_seat: zeo-ledger
@@ -26,7 +26,7 @@ APPROACHES:
 
 NOT DECIDING HERE: submit's answers, which stay HTTP 200 JSON (DESIGN-09 section 4) and carry their own fields.
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `DECIDED`, in force as part of `recorder-intake/v1` · **Supersedes:** DESIGN-13, which it incorporates in full
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-15`, which incorporates this text in full · **Supersedes:** DESIGN-13, which it incorporates in full
 
 # DESIGN-14: refusals carry their grants generation, and every answer has a declared type
 
