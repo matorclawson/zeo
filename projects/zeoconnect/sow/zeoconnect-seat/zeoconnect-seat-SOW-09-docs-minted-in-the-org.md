@@ -15,7 +15,7 @@ sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zeoconnect
 worktrees: [/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect]
 last_head_main: b223ca8
-done_when: "this branch is integrated and merged to org main; the zeoconnect PR deleting docs/ A and B lists each record_ref at an org main commit; C is moved out of docs/ with its readers; the operator rules on where the Broker contract lives"
+done_when: "this branch is integrated and merged to org main; the zeoconnect PR deleting docs/ A and B lists each record_ref at an org main commit; C is moved out of docs/ with its readers; the contract is moved to contract/ (#66)"
 restaufwand: 3
 ledger:
   - claim: docs-minted-byte-for-byte
@@ -73,15 +73,15 @@ Every file was copied byte for byte from `rodriveracom/zeoconnect` main `b223ca8
 - **Configuration that code reads stays in the zeoconnect repo, outside `docs/`** (ZEO-LEDGER's ruling). It moves in one PR together with its readers, and their gates run on that PR:
   - `docs/venue/production-target.json` and `docs/venue/pomar-verifier.json`, read by `scripts/venue_qualify.py`, `venue_verify.py` and `venue_packet.py`;
   - `docs/contract/pins.json`, read by `make pin-check`.
-- **The Broker contract** (`docs/contract/broker-contract-v1.md`) is pinned by zeocore, RT, zeonewsroom and ZEOAPP. Where it lives is the operator's decision.
-  - ZEO-LEDGER recommends keeping it in the zeoconnect repo as an interface file outside `docs/`.
-  - The 1.2.1 freeze is held until he rules.
-  - Existing pins (1.0.0 `be728ba7`, 1.1.0 `40fd33ff`, 1.2.0 `31da8bda`) stay valid in git history.
+- **The Broker contract stays in the zeoconnect repo, outside `docs/`.** The operator ruled this on 2026-10-09, accepting ZEO-LEDGER's recommendation (`ans_00c510452fa38632`).
+  - It moves to `contract/broker-contract-v1.md` in zeoconnect PR #66, byte-identical, beside `contract/pins.json`.
+  - Existing pins (1.0.0 `be728ba7`, 1.1.0 `40fd33ff`, 1.2.0 `31da8bda`) name `docs/contract/broker-contract-v1.md`, its path at those commits, and stay valid.
+  - 1.2.1 and later are pinned at the new path. The 1.2.1 freeze follows.
 
 ## Next
 
 1. **ZEO-LEDGER** integrates this branch, and the operator merges it to org main.
 2. **The zeoconnect PR** deletes A and B from `docs/`, listing each record_ref at that org main commit. `sign-in-apps.md` waits for the operator's word.
 3. **The C move** happens in one zeoconnect PR, out of `docs/` together with its readers.
-4. **The contract** moves as the operator rules.
+4. **The contract** moves to `contract/` (#66), then 1.2.1 freezes there.
 5. **Rule kept from now on:** this seat writes no document into the zeoconnect repo.
