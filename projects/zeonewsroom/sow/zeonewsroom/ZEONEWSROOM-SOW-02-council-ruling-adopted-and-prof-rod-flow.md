@@ -62,6 +62,12 @@ open_questions:
   - id: zeonewsroom#2#q11-device-session-holder
     q: "ZEO-RT, ZEOconnect, elders: ZEOconnect lists device pairing (/v1/device/authorize, /v1/device/token) as Newsroom's step, but Newsroom may not hold a reusable credential store; which process pairs and holds the zeocore SecureSessionStore for Newsroom's hosted reads?"
     status: OPEN
+  - id: zeonewsroom#2#q12-shared-source-scope
+    q: "Elders (796#6073829474 E-3): both publications read the same Newsletters label but runs are publication-scoped, so items would be captured twice; adopt one organisation-scoped collection that each publication's selection reads (a model change in S1)?"
+    status: OPEN
+  - id: zeonewsroom#2#q13-send-order
+    q: "Elders (796#6073829474 E-2): Kit for Prof Rod first, then HubSpot for Rasa, chosen by connector readiness; should either go first for editorial reasons instead?"
+    status: OPEN
   - id: zeonewsroom#2#q10-joint-newsletter-proposal
     q: "zeocreator (795#6073712160 Q1-Q3): the split and home of the joint Creator-Newsroom newsletter proposal, Creator's current newsletter contracts, and which zeocore 0.6.0 qualifies against"
     status: OPEN
