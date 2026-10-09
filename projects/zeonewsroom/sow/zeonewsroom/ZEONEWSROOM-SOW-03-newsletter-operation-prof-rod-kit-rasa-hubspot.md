@@ -58,6 +58,10 @@ ledger:
     state: SHIPPED
     commit: zeonewsroom@893d3c56
     check: "projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr12-893d3c56.log sha256 ee600187baff1b531c8934ad3259cd147e622bfd503f322105ee099d5ebf6ec8 exit 0, 76 passed 8 skipped; first commit projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr12-b8145e98.log sha256 cb1435f622e92fa65756e49da1153399564e87b313d6b0dcad7f510666528b88 exit 0"
+  - claim: pr13-collection-windows
+    state: FINDING
+    commit: zeonewsroom@726bf1e2
+    check: "PR rodriveracom/zeonewsroom#13 open, not merged; make verify at 726bf1e2 (tree 79dd8df6): projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr13-726bf1e2.log sha256 a9dde1273f45a485cbdda4b4a82ab4adb82609d1145fa3001040c8c18dfe2789: 79 passed 8 skipped (8 PostgreSQL NOT_RUN)"
   - claim: postgres-tests-unexecuted
     state: FINDING
     commit: zeonewsroom@fb6fa850
@@ -295,3 +299,5 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | No zeocore PR can merge now: no reviewer other than the author | zeocore, 787#6074132783 | 0.13.0 and 0.14.0 wait on the elders. §R3 row 1 is unchanged in kind. |
 | The App consumer is unchanged; the CLI and real collection don't wait on App | App, [796#6074110599](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6074110599) | none |
 | The joint proposal is READY FOR COUNCIL | 795#6074099921, 796#6074100147 | §R0 |
+| **S1, first slice:** `plan_next_collection` (resume an unfinished run; backfill 14 days; then incremental), `collection list` and `collection plan` | [zeonewsroom PR #13](https://github.com/rodriveracom/zeonewsroom/pull/13), `726bf1e2`, verify exit 0 (79 passed, 8 NOT_RUN) | S1 begun. Next: persisted source bindings, and `collection start` driving the hosted worker. |
+| Shared JCS vectors v1 for part D's cross-language check (`contracts/jcs-shared-vectors-v1.json`, `78c737ae…e96d`, zeocreator local branch `7c99918`); zeocore 0.11.0's `canonical_bytes` passes it; ZEOconnect fixed three cases (#43) | zeocreator ZC-MSG-20261009-17, by harness message | recorded; Newsroom computes no exchanged digest |
