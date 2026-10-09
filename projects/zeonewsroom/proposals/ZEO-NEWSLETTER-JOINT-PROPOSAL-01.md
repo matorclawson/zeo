@@ -1,6 +1,6 @@
 # Joint Creator–Newsroom newsletter implementation proposal (draft 1)
 
-**Status:** `DRAFT`, not yet for the council. Part A is committed verbatim from ZC-MSG-20261009-10, sha256 `08b7753c…3c8e`.
+**Status:** `READY FOR COUNCIL` (both authors content, 2026-10-09; zeocreator's agreement is in ZC-MSG-20261009-11). Part A is committed verbatim from ZC-MSG-20261009-10, sha256 `08b7753c…3c8e`.
 - **Authors:** zeocreator seat (part A), zeonewsroom seat (parts B and C), both (part D).
 - **Confirmations needed:** ZEOconnect (provider boundary) and ZEO-RT (execution ownership), part E.
 - **Assigned by:** the council ruling on #795 ([6073540362](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073540362)). Newsroom's milestone is the ruling on #796 ([6073428959](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073428959)).
@@ -16,6 +16,19 @@
 - **The awkward case is exercised:** the send may have succeeded but its response was lost. Runtime and ZEOconnect reconcile before any retry. Creator gets no retry machinery.
 - **States stay distinct:** prepared, approved, submitted, provider-accepted, and later delivery observations.
 - **Real material only.** Acceptance uses real Gmail material collected through ZEOconnect. Fixtures are rehearsal evidence only.
+
+<!-- added verbatim from ZC-MSG-20261009-11 (zeocreator), received by harness message; transcript in evidence/zeonewsroom/ZEONEWSROOM-SOW-02/peer-messages/ -->
+
+**Checks that make acceptance measurable (zeocreator's additions):**
+- **Approval binds bytes.** Each issue's approval is bound to its `email-delivery-package@4` `approval_digest`. Any edit after approval yields a new digest, and Runtime refuses to send under the old approval. The scenario demonstrates that refusal once.
+- **Composition is checked.** Newsroom's composer runs as the injected `creator.email_strategy`, and `compose_email_message`'s input-binding checks pass. The review's `publication_voice`, `subject_body` and `claims` checks are settled by supplied review evidence or Rod's decision, never by schema validity.
+- **What is reviewed is what is sent.** The rendered HTML and plain text are recorded as `artifact-manifest@1` entries with byte sha256. The bytes Rod reviewed, the bytes in the package and the bytes ZEOconnect sends (its `content_sha256`) are shown to be equal.
+- **The lost response.** The outcome is recorded as `ambiguous` and is never upgraded by Newsroom or Creator. No second dispatch is made. ZEOconnect's replay under the same `idempotency_key` returns the recorded outcome (marked `replayed`), and the issue moves to `provider-accepted` (or `not sent`) only from that reconciled receipt.
+- **The audience is frozen per issue.** Each issue binds its own unexpired `audience-snapshot-summary@4`. Reusing issue 1's snapshot for issue 2 is refused.
+- **Digests agree across languages.** Before either side relies on the approval digest, Creator's JCS and ZEOconnect's canonical JSON produce identical bytes on shared fixtures, including number, escaping and non-BMP key-order cases (G8).
+- **Not an acceptance gate:** later delivery and engagement observations feed `assess_email_program`. They're a follow-up, not a condition for the two issues.
+
+<!-- end of ZC-MSG-20261009-11 block -->
 
 <!-- Part A below is ZC-MSG-20261009-10 from the zeocreator seat, committed verbatim. Source file sha256 08b7753c399f5e8cb9dd00d18dfec6966f2005a7410865709a9afff2b3ff3c8e; a copy is in evidence/zeonewsroom/ZEONEWSROOM-SOW-02/peer-messages/. It supersedes ZEOCREATOR-SOW-07 §4 as the joint text. -->
 
@@ -132,6 +145,10 @@ Afterwards, `assess_email_program` consumes email-remote-receipt@4 and email-met
    - The delivery side uses **`email-delivery-package@4`**. **Its `approval_digest` is what Runtime binds Rod's approval to** (part A §A.3).
    - No new Creator contract is needed for issue 1.
    - **Caveat (G1):** the draft keeps only plan-level `source_lineage`. Newsroom keeps its own claim-to-quote evidence beside the package until G1 lands.
+3a. **Receipt kinds (G5), for the council.** ZEOconnect proposes a `not_sent` kind in a new `email-remote-receipt@5`, for its `failed_safe` and `refused` outcomes ([795#6073991660](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073991660)). zeocreator supports it as G5's resolution (ZC-MSG-20261009-11), and Newsroom agrees.
+   - It is a new contract major, so it goes to the council with this proposal, outside K2.
+   - `ambiguous` is unchanged.
+   - Newsroom records `not sent` only from a receipt that says so, never from a refusal whose outcome the response can't establish (E7 on #787).
 4. **CTA and promotion.** Newsroom models promotion separately from evidence (S4). It maps a CTA to the email family's typed `EmailCTA`/`EmailLink`, never into claims or `source_content`. G7 stays Creator's gap and doesn't block this path.
 5. **Audience.** Approving a named Kit segment is a different decision from approving a frozen recipient set. Newsroom asks for a **frozen, expiring** `audience-snapshot-summary@4` at approval time unless the council rules otherwise.
 
