@@ -62,6 +62,10 @@ ledger:
     state: FINDING
     commit: zeonewsroom@726bf1e2
     check: "PR rodriveracom/zeonewsroom#13 open, not merged; make verify at 726bf1e2 (tree 79dd8df6): projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr13-726bf1e2.log sha256 a9dde1273f45a485cbdda4b4a82ab4adb82609d1145fa3001040c8c18dfe2789: 79 passed 8 skipped (8 PostgreSQL NOT_RUN)"
+  - claim: pr14-source-bindings
+    state: FINDING
+    commit: zeonewsroom@36b35e55
+    check: "PR rodriveracom/zeonewsroom#14 open (stacked on #13), not merged; make verify at 36b35e55 (tree c46d7ab6): projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr14-36b35e55.log sha256 d816e857febba285361f1f538482ade9ff0a5eecdf7e5f43347e5f0aa736993f: 83 passed 8 skipped (8 PostgreSQL NOT_RUN); migration 0006 unverified on PostgreSQL"
   - claim: postgres-tests-unexecuted
     state: FINDING
     commit: zeonewsroom@fb6fa850
@@ -300,4 +304,6 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | The App consumer is unchanged; the CLI and real collection don't wait on App | App, [796#6074110599](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6074110599) | none |
 | The joint proposal is READY FOR COUNCIL | 795#6074099921, 796#6074100147 | §R0 |
 | **S1, first slice:** `plan_next_collection` (resume an unfinished run; backfill 14 days; then incremental), `collection list` and `collection plan` | [zeonewsroom PR #13](https://github.com/rodriveracom/zeonewsroom/pull/13), `726bf1e2`, verify exit 0 (79 passed, 8 NOT_RUN) | S1 begun. Next: persisted source bindings, and `collection start` driving the hosted worker. |
+| **S1, second slice:** append-only `SourceBinding` revisions (references only; migration 0006), `sources bind/list` (safe retry; exit 5 on a reused request ID), and `collection start` reading the store | [zeonewsroom PR #14](https://github.com/rodriveracom/zeonewsroom/pull/14), stacked on #13, `36b35e55`, verify exit 0 (83 passed, 8 NOT_RUN) | S1 continues. Next: `collection start` drives the hosted worker. |
+| **`source-observation@1` is publication-scoped, and Creator enforces it** (`publication_scope == publication_id`; `extract_editorial_signals` refuses with `ZEO_CREATOR_SCOPE_MISMATCH` or `ZEO_CREATOR_PUBLICATION_LEAKAGE`). The field list is given. ZEOconnect's `content_sha256` is already `sha256:<hex>`: **pass it unchanged**. `provider_ref` = ZEOconnect `execution_id`, which is stable across a read's replays. | zeocreator ZC-MSG-20261009-23 and -27 (by harness message); ZEOconnect 795#6074348797 | **E-3 refined:** store one organisation-scoped capture (one provenance), then **project one `SourceObservation` per selecting publication** before calling Creator. The projections share `raw_artifact_ref` and `raw_artifact_digest`, and each has its own `observation_id`, scope and policies. No Creator change. This is S2/S3 work. |
 | Shared JCS vectors v1 for part D's cross-language check (`contracts/jcs-shared-vectors-v1.json`, `78c737ae…e96d`, zeocreator local branch `7c99918`); zeocore 0.11.0's `canonical_bytes` passes it; ZEOconnect fixed three cases (#43) | zeocreator ZC-MSG-20261009-17, by harness message | recorded; Newsroom computes no exchanged digest |
