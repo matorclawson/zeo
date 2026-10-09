@@ -5,13 +5,13 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-08-encoder-rule-for-the-bound.md (DESIGN-08 incorporates this text)
 supersedes: recorder-intake-DESIGN-06-cursor-binding-and-total-order.md
 requested_by: "zeoapp (msg-zeoapp-record-proxy102-full-envelope-and-blob-length-20261009): qualify the whole serialised response against Messenger's 32 MiB cap, not only the content, and require Content-Length on blob answers"
 owner_seat: zeo-ledger
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-06, which it incorporates
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-08`, which incorporates this text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-06, which it incorporates
 
 # DESIGN-07: every admitted response is provably bounded, and blobs declare their length
 
