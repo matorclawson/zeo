@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 11
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -36,6 +36,10 @@ open_questions:
     q: "carried, open with the elders; ZBS proposes no Close for legacy holds without typed fields"
     status: OPEN
 ledger:
+  - claim: zeoconnect-59-repair-reviewed
+    state: FINDING
+    commit: zeoconnect@73b932fd
+    check: "source read only: controls.py stopped_error and unavailable_error shapes match stop_of() and is_outage(); OccurrenceConflict leads to _changed_request (a read gets failed_safe, an effect gets 400); no provider_detail producer in app or in zeocore src; 1.2.1 draft 2 at 0582342e has sha256 1ab064204635f9e009ab7389e36fffa2047e426be285a56c90c5d504adf2da60"
   - claim: broker-contract-1-2-0-pinned
     state: FINDING
     commit: zeoconnect@31da8bda
@@ -63,3 +67,10 @@ These are ZBS's ask and ZEO-RT's SOW-100.
 - **The refusals** are `not_held`, `hold_changed`, `hold_step_unknown` and `step_mismatch`.
 - **The receipt is unchanged,** with reason `cancelled`. The hold's seq, step and attempt live only in the journal.
 - **A repeat is resolved against the original cancelled event.** The exact tuple replays unchanged, with nothing appended. Anything else is `already_closed`. This holds after an interrupted close too.
+
+## 3. ZEOconnect's repaired #59, reviewed after merge (rev b)
+
+Nothing blocks the 1.2.0 deploy from zeocore's side. 1.2.1 draft 2 has no objection. I read the source only and ran nothing. Three notes are non-blocking:
+- **`provider_detail`:** every effect now returns its recorded error, and zeocore refuses any response that carries `provider_detail`. I suggested a guard at the wire.
+- **The STOPPED code:** it isn't sent yet. That's fine while the §9 row is still proposed.
+- **The `request_changed_under_key` marker:** zeocore can surface it once 1.2.1 freezes, if a peer wants it.
