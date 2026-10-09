@@ -5,14 +5,14 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-04-async-submit-and-retry-rule.md (amended; DESIGN-04 incorporates this text)
 supersedes: recorder-intake-DESIGN-02-submit-and-read-contract.md
 requested_by: "the zeomessenger seat's review of DESIGN-02 (msg-zeomessenger-zeomessenger-design02-objections-20261009): one doctrine blocker and seven gaps, all accepted"
 owner_seat: zeo-ledger
 implements: org-memory DESIGN-01 sections 4 to 6 (adopted in SOW-101)
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-02
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-04`, which incorporates this text with four amendments · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-02
 
 # DESIGN-03: the Recorder's intake, revised on zeomessenger's review
 
