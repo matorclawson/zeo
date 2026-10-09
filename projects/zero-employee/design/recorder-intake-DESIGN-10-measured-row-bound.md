@@ -5,13 +5,13 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: SUPERSEDED-BY recorder-intake-DESIGN-11-read-guarantees-restored.md (DESIGN-11 incorporates this text in full)
 supersedes: recorder-intake-DESIGN-09-consolidated-v1.md
 requested_by: "zeomessenger (msg-zeomessenger-zeomessenger-a11-status-unbounded-20261009), measured: status, copied verbatim into every page row, has no bound, so a 200-row page breaks both the 1 MiB page claim and Messenger's 32 MiB cap"
 owner_seat: zeo-ledger
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-09, which it incorporates in full
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-11`, which incorporates this text in full · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-09, which it incorporates in full
 
 # DESIGN-10: the page row is bounded by measurement too
 
