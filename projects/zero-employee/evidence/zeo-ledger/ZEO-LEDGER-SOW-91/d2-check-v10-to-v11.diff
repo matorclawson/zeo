@@ -1,0 +1,19 @@
+--- /Volumes/ZeoWork/tmp/zeo-ledger/d2-check-v10.sh	2026-10-09 04:34:54
++++ /Volumes/ZeoWork/tmp/zeo-ledger/d2-check-v11.sh	2026-10-09 05:43:13
+@@ -1,4 +1,5 @@
+ #!/usr/bin/env bash
++# d2-check-v11.sh - (v11: the zeocreator and zeonewsroom lanes gain projects/<own project>/design/, which the elders' r8 Q-L2 gives every lane and v9 left out; found when records/zeonewsroom 5607bf39 placed its joint proposal outside its lane, ZEO-LEDGER-SOW-88. Otherwise v10.)
+ # d2-check-v10.sh - (v10: a deletion rule, elders' note r17 Q1, org 734 6073629179: "a D2 rule that admits a deletion only when its manifest is named in an operator-merged PR". A head that deletes needs DELETION_MANIFEST_PATH, the manifest's path in main, and MANIFEST_PR, the PR number. D2 reads the manifest from <main-sha>, then through gh-ledger-v10 checks that the PR is merged, that rodriveracom merged it, and that its body names the manifest's sha256; then deletion-manifest-check-v1.sh binds every deleted path to its blob id at the merge base, with the successor already there. Admitted deletions leave the add-only and lane checks; any other deletion still refuses. No deleted blob is read. Otherwise v9.)
+ # d2-check-v9.sh - (v9: adds the zeocreator and zeonewsroom lanes, each seat's own sow and evidence dirs and learnings, for records/zeocreator and records/zeonewsroom, approved by council rulings org 795 6069754402 C8 and org 796 6069740644 N5. Otherwise v8.)
+ # d2-check-v8.sh - (v8: adds the pomar-cc lane, projects/pomar/(sow|evidence)/pomar-cc/ and learnings/pomar-cc/; v7 had none, so records/pomar-cc was merged in integrations 1 and 2 of 2026-10-08 without a saved D2 result. Otherwise v7.)
+@@ -24,8 +25,8 @@
+   zeoapp) LANE='^(projects/zeoapp/design/|projects/zeoapp/(sow|evidence)/zeoapp/|projects/zeoapp/briefs/|learnings/zeoapp/)';;
+   pomar) LANE='^(projects/pomar/design/|projects/pomar/(sow|evidence)/pomar/|projects/pomar/briefs/|projects/pomar/config/hygiene-denylist\.txt$|learnings/pomar/)';;
+   pomar-cc) LANE='^(projects/pomar/(sow|evidence)/pomar-cc/|learnings/pomar-cc/)';;
+-  zeocreator) LANE='^(projects/zeocreator/(sow|evidence)/zeocreator/|learnings/zeocreator/)';;
+-  zeonewsroom) LANE='^(projects/zeonewsroom/(sow|evidence)/zeonewsroom/|learnings/zeonewsroom/)';;
++  zeocreator) LANE='^(projects/zeocreator/design/|projects/zeocreator/(sow|evidence)/zeocreator/|learnings/zeocreator/)';;
++  zeonewsroom) LANE='^(projects/zeonewsroom/design/|projects/zeonewsroom/(sow|evidence)/zeonewsroom/|learnings/zeonewsroom/)';;
+   ducktyper) LANE='^projects/ducktyper/(sow|evidence|design)/';;
+   zeoconnect) LANE='^(projects/zeoconnect/(design|briefs)/|projects/zeoconnect/sow/zeoconnect-seat/|projects/zeoconnect/evidence/|learnings/zeoconnect/)';;
+   *) echo "REFUSE: no lane for $S"; exit 2;;
