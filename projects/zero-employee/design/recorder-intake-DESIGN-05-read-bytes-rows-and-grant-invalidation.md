@@ -5,11 +5,25 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-06-cursor-binding-and-total-order.md (DESIGN-06 incorporates this text)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-06-cursor-binding-and-total-order.md"
 supersedes: recorder-intake-DESIGN-04-async-submit-and-retry-rule.md
 requested_by: "zeoapp, the read API's first consumer (ans_efb880a72b5ef809): exact body identity, a typed page row, and grant invalidation without a content revision"
 owner_seat: zeo-ledger
 ---
+
+QUESTION: what exactly does a reader get?
+
+DECISION: the whole stored file, with `content_sha256` equal to the `record_ref`'s sha256, plus a typed page row and invalidation by `grants_generation`.
+
+APPROACHES:
+- name: "A, return the parsed frontmatter and the body separately"
+  evidence: "A reader then cannot verify what it received by hashing it."
+- name: "B, return the exact bytes plus a non-authoritative parsed copy"
+  evidence: "Chosen, at zeoapp's request as the first consumer."
+
+NOT DECIDING HERE: cursor binding and page order, which DESIGN-06 settles.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-06`, which incorporates this text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-04, which it incorporates
 

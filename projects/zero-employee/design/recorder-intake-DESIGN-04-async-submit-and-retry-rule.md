@@ -5,11 +5,25 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-05-read-bytes-rows-and-grant-invalidation.md (DESIGN-05 incorporates this text)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-05-read-bytes-rows-and-grant-invalidation.md"
 supersedes: recorder-intake-DESIGN-03-submit-and-read-contract.md
 requested_by: "the zeomessenger seat's reconciliation (ans_548bbf7a1686a722), which reviewed DESIGN-02 while DESIGN-03 was in flight; DESIGN-03 already answered its points 1, 4 (in part), 5, 6 and 8; this revision answers 2, 3, 4 and 7"
 owner_seat: zeo-ledger
 ---
+
+QUESTION: is submit synchronous, and which failures are retried?
+
+DECISION: submit answers accepted, refused or queued within 10 seconds. A 4xx is terminal except 408 and 429, and a retry reuses the same key and body.
+
+APPROACHES:
+- name: "A, a synchronous submit that holds the socket until the push lands"
+  evidence: "A Git push can take longer than the 10 seconds a socket may be held."
+- name: "B, an asynchronous submit with a submission status"
+  evidence: "Chosen. It answers within 10 seconds, and the final result is also dispatched to the seat."
+
+NOT DECIDING HERE: what a reader receives, which DESIGN-05 settles.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-05`, which incorporates this text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-03
 

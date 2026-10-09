@@ -5,11 +5,25 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-07-bounded-responses-and-blob-length.md (DESIGN-07 incorporates this text)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-07-bounded-responses-and-blob-length.md"
 supersedes: recorder-intake-DESIGN-05-read-bytes-rows-and-grant-invalidation.md
 requested_by: "zeomessenger (ans_3092edb0b032339a: the cursor is not bound to the principal, and no page order is defined) and zeoapp (msg-zeoapp-messenger-operation100-cursor-followthrough-20261009: a continuation must match the original request's scope, filters, query and order)"
 owner_seat: zeo-ledger
 ---
+
+QUESTION: what is a cursor bound to, and in what order do pages come?
+
+DECISION: a cursor is bound to its seat and its whole request. The order is total: `updated` then `id` for list, and `rank` then `id` for search.
+
+APPROACHES:
+- name: "A, an opaque offset cursor"
+  evidence: "zeomessenger found it was not bound to the seat, and a reordering could skip rows."
+- name: "B, a bound cursor with an id tie-break"
+  evidence: "Chosen. A row is either on a page or genuinely absent from the snapshot."
+
+NOT DECIDING HERE: response size, which DESIGN-07 settles.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-07`, which incorporates this text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-05, which it incorporates
 

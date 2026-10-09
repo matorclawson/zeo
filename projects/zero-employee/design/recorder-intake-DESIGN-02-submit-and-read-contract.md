@@ -5,11 +5,25 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-03-submit-and-read-contract.md
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-03-submit-and-read-contract.md"
 requested_by: "the zeomessenger seat (ans_b9373fceb359fd4b, msg-zeomessenger-zeomessenger-sow-01-head-20261009): pin the Recorder's submit and read contract as a record_ref, so the zmsg record client is written against it, not guessed; handover SOW-103 item 6 as agreed"
 owner_seat: zeo-ledger
 implements: org-memory DESIGN-01 sections 4 to 6 (adopted in SOW-101)
 ---
+
+QUESTION: what contract is `zmsg record` written against, to submit and read records?
+
+DECISION: an HTTP API on a local unix socket, served by the Recorder, with Messenger as a thin client.
+
+APPROACHES:
+- name: "A, seats keep committing to records branches"
+  evidence: "This is what the Recorder replaces (org-memory DESIGN-01)."
+- name: "B, the Recorder serves HTTP on a unix socket, and Messenger forwards"
+  evidence: "Chosen. The socket is same-user only, with no network listener."
+
+NOT DECIDING HERE: the network proxy, record-proxy/v1, which is zeomessenger's.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-03` · **Spec:** `recorder-intake/v1`
 

@@ -5,11 +5,27 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: DESIGN
+status: DECIDED
+decided_into: "ZEO-LEDGER-SOW-101, where the operator adopted this design on 2026-10-09"
 requested_by: "the operator, 2026-10-09: seats no longer write the org repositories directly; with Zeo Messenger, authoring is detached from storage; restructure how every org stores its markdown (org-rasahq, org-zeroemployeeorg, org-profrodai, and more later) so it grows to thousands or hundreds of thousands of documents and keeps the organisation informed, up to date and aware; the hierarchies may be fully reorganised"
 owner_seat: zeo-ledger
 evidence: projects/zero-employee/evidence/zeo-ledger/org-memory-DESIGN-01/org-recon-v1.out
 ---
+
+QUESTION: how should every org store its documents, so storage grows to hundreds of thousands of them and no seat writes Git directly?
+
+DECISION: one writer, the Recorder, takes documents from seats through Messenger and stores them in one private `mem-<org>` repository per org, laid out flat by document ID.
+
+APPROACHES:
+- name: "A, each seat keeps pushing its own records branch into the org-<org> repositories, integrated daily"
+  evidence: "This is today's process. Each integration takes hours, lanes and the board grow with every seat, and every seat holds a token that can write Git."
+- name: "B, one Recorder writes mem-<org> repositories, and seats submit through Messenger"
+  evidence: "Chosen. One credential, the zeo-recorder App, scoped to exactly the four mem- repositories (app-check verified the grant), and validation at intake."
+- name: "C, a database as the store"
+  evidence: "It loses the durable, diffable text history the org relies on. An index can be derived from Git instead."
+
+NOT DECIDING HERE: the intake contract (the recorder-intake designs), the importer's mapping of legacy paths, or retention.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `DESIGN`, the decisions in section 10 are the operator's
 

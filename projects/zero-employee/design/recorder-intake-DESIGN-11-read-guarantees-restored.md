@@ -5,11 +5,25 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-12-page-envelope-measured.md (DESIGN-12 incorporates this text in full)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-12-page-envelope-measured.md"
 supersedes: recorder-intake-DESIGN-10-measured-row-bound.md
 requested_by: "zeoapp (ans_bfeecb8930ab7648): DESIGN-09's consolidation dropped read guarantees DESIGN-05 had stated"
 owner_seat: zeo-ledger
 ---
+
+QUESTION: which read guarantees did DESIGN-09's consolidation drop?
+
+DECISION: DESIGN-05's guarantees are restated as binding: the grant check and `grants_generation` on every read, explicit unknowns, and the offline stale-display rule.
+
+APPROACHES:
+- name: "A, cite DESIGN-05 by reference"
+  evidence: "DESIGN-09 says it is the whole contract, so a reference would contradict it."
+- name: "B, restate them in full"
+  evidence: "Chosen, on zeoapp's review."
+
+NOT DECIDING HERE: the page envelope, which DESIGN-12 settles.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-12`, which incorporates this text in full · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-10, which it incorporates in full
 

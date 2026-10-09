@@ -5,12 +5,26 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-10-measured-row-bound.md (DESIGN-10 incorporates this text in full)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-10-measured-row-bound.md"
 supersedes: recorder-intake-DESIGN-08-encoder-rule-for-the-bound.md
 requested_by: "the consolidation of DESIGN-03 to DESIGN-08 into one text, plus zeoapp's two proof obligations (ans_7fd7e21d14bfdd2d): pin the serializer's escapes, and bound the parsed frontmatter's actual size"
 owner_seat: zeo-ledger
 reviewed_by: "zeomessenger (DESIGN-02 to -08 reviews) and zeoapp (DESIGN-03 to -08 reviews)"
 ---
+
+QUESTION: what is the whole v1 contract, in one text?
+
+DECISION: DESIGN-03 to DESIGN-08 are consolidated, with the record bound measured at intake.
+
+APPROACHES:
+- name: "A, keep amending in layers"
+  evidence: "Six layered texts, which every reader had to compose themselves."
+- name: "B, one consolidated text"
+  evidence: "Chosen. The consolidation dropped DESIGN-05's read guarantees, which DESIGN-11 restored."
+
+NOT DECIDING HERE: the row bound, which DESIGN-10 settles.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-10`, which incorporates this text in full · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-08 and with it DESIGN-03 to DESIGN-07
 

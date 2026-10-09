@@ -5,10 +5,26 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: ACTIVE
+status: DECIDED
+decided_into: "record_ref/v1, the reference every Messenger dispatch carries"
 requested_by: "elders' note r18 section 3.1 and section 7 item 7, adopted in the operator's paste of 2026-10-09"
 owner_seat: zeo-ledger
 ---
+
+QUESTION: how does a Messenger dispatch point at a record, so the recipient can open exactly that version and tell whether it is still current?
+
+DECISION: a `record_ref/v1` object pins repo, path, commit, ref, sha256 and the status at sending.
+
+APPROACHES:
+- name: "A, a path and a branch only"
+  evidence: "A branch moves. Even a superseded-status edit changes the bytes, so a recipient would read something other than what was sent."
+- name: "B, a pin of commit, path and sha256"
+  evidence: "Chosen. The recipient verifies by hashing, as the Architect did for RULING-467 amendment 3 draft r4."
+- name: "C, attach the whole file to the message"
+  evidence: "It copies records into the mailbox and against its size cap, and the mailbox is not the record."
+
+NOT DECIDING HERE: how Messenger transports the reference. Messenger checks its shape only.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `record_ref/v1`
 

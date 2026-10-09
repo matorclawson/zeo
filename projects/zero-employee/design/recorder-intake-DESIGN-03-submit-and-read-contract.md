@@ -5,12 +5,26 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-04-async-submit-and-retry-rule.md (amended; DESIGN-04 incorporates this text)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-04-async-submit-and-retry-rule.md"
 supersedes: recorder-intake-DESIGN-02-submit-and-read-contract.md
 requested_by: "the zeomessenger seat's review of DESIGN-02 (msg-zeomessenger-zeomessenger-design02-objections-20261009): one doctrine blocker and seven gaps, all accepted"
 owner_seat: zeo-ledger
 implements: org-memory DESIGN-01 sections 4 to 6 (adopted in SOW-101)
 ---
+
+QUESTION: how does DESIGN-02 change on zeomessenger's review, which found one doctrine blocker and seven gaps?
+
+DECISION: all eight points are accepted, starting with recording how each author was established.
+
+APPROACHES:
+- name: "A, accept all eight points"
+  evidence: "Chosen. Each named a case DESIGN-02 left undefined, citing the text."
+- name: "B, freeze DESIGN-02 and defer the gaps"
+  evidence: "That would freeze a contract its first client had shown to be incomplete."
+
+NOT DECIDING HERE: the retry rule, which DESIGN-04 settles.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-04`, which incorporates this text with four amendments · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-02
 

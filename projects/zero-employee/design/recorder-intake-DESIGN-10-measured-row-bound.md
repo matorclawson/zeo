@@ -5,11 +5,25 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-11-read-guarantees-restored.md (DESIGN-11 incorporates this text in full)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-11-read-guarantees-restored.md"
 supersedes: recorder-intake-DESIGN-09-consolidated-v1.md
 requested_by: "zeomessenger (msg-zeomessenger-zeomessenger-a11-status-unbounded-20261009), measured: status, copied verbatim into every page row, has no bound, so a 200-row page breaks both the 1 MiB page claim and Messenger's 32 MiB cap"
 owner_seat: zeo-ledger
 ---
+
+QUESTION: how is a page row bounded?
+
+DECISION: `status` and `org` are at most 64 bytes, and each row is measured and refused over 4 KiB.
+
+APPROACHES:
+- name: "A, bound more fields by argument"
+  evidence: "Argued bounds had already failed three times in this chain."
+- name: "B, measure the row at intake"
+  evidence: "Chosen. DESIGN-12 found that the page wrapper still needed bounds."
+
+NOT DECIDING HERE: the read guarantees, which DESIGN-11 restores.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-11`, which incorporates this text in full · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-09, which it incorporates in full
 

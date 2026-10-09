@@ -5,11 +5,25 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: SUPERSEDED-BY recorder-intake-DESIGN-09-consolidated-v1.md (the consolidated text)
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-09-consolidated-v1.md"
 supersedes: recorder-intake-DESIGN-07-bounded-responses-and-blob-length.md
 requested_by: "zeomessenger (ans_4dd507cddc6cb1fa), measured: Go's default JSON encoder escapes &, < and > as six bytes each, so DESIGN-07 A11's 'at most twice' is false under it"
 owner_seat: zeo-ledger
 ---
+
+QUESTION: under which encoder does DESIGN-07's bound hold?
+
+DECISION: responses are encoded with HTML escaping off.
+
+APPROACHES:
+- name: "A, keep the default encoder and accept a six-fold bound"
+  evidence: "zeomessenger measured six bytes for each &, < and >, which would cut the admissible size by up to six times."
+- name: "B, pin an encoder with SetEscapeHTML(false)"
+  evidence: "Chosen. The worst expansion of an admitted string is then two times."
+
+NOT DECIDING HERE: the consolidated text, which DESIGN-09 gives.
+
 
 **Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-09`, the consolidated text · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-07, which it incorporates
 
