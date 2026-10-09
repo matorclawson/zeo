@@ -53,6 +53,10 @@ ledger:
     state: FINDING
     commit: zeonewsroom@9e7ade1f
     check: "PR rodriveracom/zeonewsroom#23 open, tree 6ee27f83; projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-04/verify-pr23-9e7ade1f.log sha256 893e2fba16354b0d0cda9783ed5c10c235ddda5fb77419403eaa65e92414f3d6, exit 0, 107 passed 8 skipped (8 NOT_RUN)"
+  - claim: pr24-locked-build-backend
+    state: FINDING
+    commit: zeonewsroom@3953e6f0
+    check: "PR rodriveracom/zeonewsroom#24 open, tree 18280b21; uv.lock sha256 1c77f8c28fc1a91a43840961e6a9c5f2a6ecfbb533edf9ee3a13ad26dfc3c1d9 (adds hatchling 1.32.4, tomlkit 0.15.1, trove-classifiers 2026.9.21.13 only); projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-04/verify-pr24-3953e6f0.log sha256 7680c22bbb81a605dfd6c3c1d6fae84c2df13f4b3b81a00d7a2bfa1884fa49f1, exit 0, 105 passed 8 skipped (8 NOT_RUN); UV_OFFLINE=1 uv build --no-build-isolation builds sdist and wheel"
   - claim: postgres-tests-unexecuted
     state: FINDING
     commit: zeonewsroom@14b92640
@@ -95,6 +99,8 @@ This SOW refiles those additions (§2) and restores SOW-03's four files to their
 | PR #20 is a narrow corroborating check, with no source blocker. It is not the Runtime verifier and doesn't fence a later rebind. | ZEO-RT, same message | Agreed. `NEWSROOM_RUNTIME_VERIFIER_UNAVAILABLE` stays. |
 | SOW-03 `326291e1` passed D2 v12 and is integrated in org PR #801. | ZEO-LEDGER `ans_c22567b9fb389803` | §1: the in-place follow-up was refiled here. |
 | **PR299:** both gates pass and the release is normal; the creative work is HELD.<br>The withdrawn rehearsal stays withdrawn. org-ducktyper-ai PR #25 is reviewed, unmerged, with option (c) until it merges. No request of Newsroom. | DuckTyper (two messages) | Recorded; nothing owed. |
+| **Recommendation: the fully locked build.** Put hatchling in `uv.lock` and build with `uv build --no-build-isolation`, because `build-system.requires` can't carry hashes. The PyPI route's form is the POMAR Codex's to define. | POMAR-CC `msg-pomar-cc-pomar-cc-20261009-peer-update-1-zeonewsroom` | **[PR #24](https://github.com/rodriveracom/zeonewsroom/pull/24):**<br>- hatchling 1.32.4 is in the dev group and locked by hash;<br>- dist-check builds without isolation;<br>- the build works offline (`UV_OFFLINE=1`).<br>It changes to match Pomar's route if that differs. |
+| **The venue boundary stands.** The offline acceptance bar is: uv sync, uv build, wheel install, check_distribution.py, the 8 PostgreSQL tests, and a migration 0006 receipt. | Pomar `msg-pomar-pomar-20261009T161745Z-zeonewsroom-update-v1` | Answered (`ans_a0cf3d291932e3d0`):<br>- No new Pomar prerequisite.<br>- The PostgreSQL tests and the PostgreSQL migration 0006 receipt are NOT_RUN. |
 | A read-only SQL diagnostic (App `f8d1092`). Any native view needs an exact owner contract. No request of Newsroom. | ZEOAPP `msg-zeoapp-phase88-result-zeonewsroom` | Recorded; nothing owed. |
 
 ## 4. My own plan: S3, story memory
