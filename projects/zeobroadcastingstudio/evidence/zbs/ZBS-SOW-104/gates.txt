@@ -1,0 +1,46 @@
+# engine #113 at e79bbc6: make verify (pin 94aca13)
+content pin: 94aca13ff8f3 is on the content repository's main
+- 0 errors
+- 13 hints
+ℹ pass 285
+ℹ fail 0
+ℹ skipped 0
+ℹ pass 2
+ℹ fail 0
+ℹ skipped 0
+
+# candidate: engine e79bbc6 + CONTENT_DIR assets 179d20c: make verify
+content pin: CONTENT_DIR is set; the engine is not using CONTENT.lock
+- 0 errors
+- 13 hints
+ℹ pass 285
+ℹ fail 0
+ℹ skipped 0
+ℹ pass 2
+ℹ fail 0
+ℹ skipped 0
+
+# assets #10: make check ENGINE_DIR=… (ENGINE.lock e79bbc6)
+content check: engine e79bbc69c2bf30eed47d46206080d116746293ad, content 179d20c
+- 0 errors
+- 13 hints
+ℹ pass 285
+ℹ fail 0
+ℹ skipped 0
+ℹ pass 2
+ℹ fail 0
+ℹ skipped 0
+
+# reviews (scratch studio 127.0.0.1:4398, ECAMM=off)
+review-content: viewport 844x475, cues 30, states 62, errors 0, overflows 0, fit 0
+review-brand: errors 0, overflows 0, fit 0, fonts 4, screenshots 10
+
+# class-ready on the build at e79bbc6 (content 94aca13)
+$ node scripts/deploy/class-ready.mjs profrod/2026-10-15-which-tool-lucy .
+class-ready: profrod/2026-10-15-which-tool-lucy is in content 94aca13ff8f3 and in the build (30 cues)
+exit 0
+
+# main 3577479's pin (4a1dd62), the state of 2026-10-09 before #112: does the pinned content have the episode?
+$ git -C .content cat-file -e 4a1dd62:shows/profrod/episodes/2026-10-15-which-tool-lucy.yaml
+fatal: path 'shows/profrod/episodes/2026-10-15-which-tool-lucy.yaml' exists on disk, but not in '4a1dd62'
+exit 128 (class-ready would refuse: 'the pinned content has no shows/profrod/episodes/2026-10-15-which-tool-lucy.yaml')
