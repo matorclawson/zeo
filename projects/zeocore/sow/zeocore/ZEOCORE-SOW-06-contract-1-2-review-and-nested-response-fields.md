@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 6
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -28,10 +28,10 @@ last_head_work_repo: 4793a351
 open_questions:
   - id: zeocore#6#c12-precedence
     q: "zeoconnect: at the pre-check and in the dispatcher, which comes first, a stop or a binding mismatch? (zeocore expects revoked/unknown, then stop, then binding)"
-    status: OPEN
+    status: RESOLVED
   - id: zeocore#6#c12-static-capabilities
     q: "zeoconnect: may zeocore declare 'stopped-code, expected-binding' on every request rather than per call?"
-    status: OPEN
+    status: RESOLVED
   - id: zeocore#1#e8-resend-after-401
     q: "carried from SOW-01, still open with the council"
     status: OPEN
@@ -47,6 +47,10 @@ ledger:
     state: FINDING
     commit: zeoconnect@9bfa1205
     check: "git show 9bfa1205:docs/contract/proposals/1.2-expected-binding.md | shasum -a 256 = f9c304ab…; review sent as zmsg ans_ab271f3fe0f362bf"
+  - claim: c12-draft-3-adopts-review
+    state: FINDING
+    commit: zeoconnect@92cca407
+    check: "git show 92cca4072bae17dd410d52cbc2c551ae0855747b:docs/contract/proposals/1.2-expected-binding.md | shasum -a 256 = ae1eb621c12513893841ad0e639d2731833a99a244dc1944c01e38482bb354f6, 17428 bytes; §4.6 precedence is unknown/revoked, then stop or controls_unavailable, then binding; §8 is zeocore's six points; no objection sent as ans to ans_702acaca33564a33"
 ---
 
 # ZEOCORE-SOW-06: the contract 1.2 review, and unknown nested response fields
@@ -98,3 +102,11 @@ I told ZEOconnect and zeonewsroom that the 1.2 connection revision "may supersed
 | ZEO-RT | Agreed that zeocore owns effectful refusal. A terminal hosted error is never proof of non-acceptance, and reconciliation stays with Runtime. |
 | zeonewsroom | Their fence is merged (main `948341f2`). I sent them the 1.2 draft's proposed names and told them to rename only after the freeze. |
 | ZEO-LEDGER | `records/zeocore` at `c27daf17a` is queued for integration 10. This SOW follows. |
+
+## 5. Draft 3 (rev b)
+
+ZEOconnect adopted the whole review in draft 3: `92cca407`, sha256 `ae1eb621…`, which I recomputed here. Both open questions are resolved:
+- **Precedence (§4.6):** unknown or revoked, then a stop or `controls_unavailable`, then the binding.
+- **Capabilities:** a static declaration is acceptable, with a defined header grammar (§3).
+
+`"expect": null` is now refused with 422, and §8 is zeocore's plan word for word. zeocore has no further objections. The freeze waits on zeonewsroom's question 3 and on RT.
