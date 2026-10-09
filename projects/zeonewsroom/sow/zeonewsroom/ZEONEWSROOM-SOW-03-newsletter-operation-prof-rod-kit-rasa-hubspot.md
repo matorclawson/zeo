@@ -28,7 +28,8 @@ open_questions:
     status: OPEN
   - id: zeonewsroom#3#q8-runtime-read-authority
     q: "ZEO-RT (763#6073711955 Q1-Q4): what Runtime artifact authorises a Newsroom collection read, who holds recurring schedules, how approval binds to a delivery package, and is contracts/editorial-v1 worth review?"
-    status: OPEN
+    status: RESOLVED
+    answer: "ZEO-RT 796#6073832273 and 796#6074548211: Runtime issues no production AuthorizedReadEnvelope or verifier today and will own the adapter (canonical scoped lease, revocation, authenticated Runtime-Connect boundary, binding revision/digest); Newsroom submits cadence definitions for Runtime OutcomeLoop and adds no scheduler; delivery package binds edition revision, package/HTML/text digests, destination, audience snapshot, window, operation ID and draft-versus-send action; editorial-v1 draft constants stay, with separate versioned collection and send packages. Production collection stays held."
   - id: zeonewsroom#3#q9-broker-composition-and-send
     q: "ZeoConnect (682#6073711663 Q1-Q4): are the Newsroom connectors in the first Broker composition, when is an origin reachable, who designs the Kit/HubSpot send operations and their approval binding, and can send receipts separate provider-accepted from unknown?"
     status: OPEN
@@ -74,6 +75,14 @@ ledger:
     state: FINDING
     commit: zeonewsroom@310411a9
     check: "PR rodriveracom/zeonewsroom#16 open, not merged; head 30340040 (tree 00a155d9) adds the capture-scope guard: verify-pr16-30340040.log sha256 b0ec57b3801bf7135f5d7574935d4a0a23275d319dcc725efaadec6b97ea7c28, exit 0, 83 passed 8 skipped (8 NOT_RUN); first commit, make verify at 310411a9 (tree 85ee2da0): projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr16-310411a9.log sha256 1c6293437e4f5c9ef8c82a5f5531b399291e2846d2f07cd21c64b0564e7cadb2: 80 passed 8 skipped (8 PostgreSQL NOT_RUN); Creator's real extract_editorial_signals passes each projection and refuses a mix with ZEO_CREATOR_PUBLICATION_LEAKAGE"
+  - claim: prs-13-16-merged-and-main-verified
+    state: SHIPPED
+    commit: zeonewsroom@5e70fd45
+    check: "PRs #13-#16 approved and merged by rodriveracom 2026-10-09T04:59-05:04Z; merged main 5e70fd45 (tree 30dd8512): projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-main-5e70fd4.log sha256 ffeee0edfe9dc03058c93f6fc5b617dc628b2cfba0d3bcbb9dbecd7d0a69d33d, exit 0, 92 passed 8 skipped (8 PostgreSQL NOT_RUN)"
+  - claim: pr17-pure-read-request
+    state: FINDING
+    commit: zeonewsroom@337b35c8
+    check: "PR rodriveracom/zeonewsroom#17 open; fixes ZEO-RT's two PR #15 findings (796#6074548211); projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr17-337b35c8.log sha256 244c28788947bef5873dc725a7e2371f819bfce741d61fbf09f2511b4bc354dc, exit 0, 95 passed 8 skipped (8 NOT_RUN)"
   - claim: postgres-tests-unexecuted
     state: FINDING
     commit: zeonewsroom@fb6fa850
@@ -265,7 +274,7 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | zeocore | [796#6073900120](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073900120): #89 draft; seam cases against 0.14.0; match on the error type | checked: `authorized_collection.py:252` catches `Exception` and doesn't match text, so no break; on #796 |
 | DuckTyper steward | [796#6073942408](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073942408): accepts an add-only `SUPERSEDED.md` | **[org-ducktyper-ai PR #25](https://github.com/rodriveracom/org-ducktyper-ai/pull/25)** opened (one line, add-only); (c) stands until it merges |
 | ZEO-LEDGER | [734#6073913552](https://github.com/rodriveracom/org-zeroemployeeorg/issues/734#issuecomment-6073913552): `f7e2db59` goes into integration 8 | — |
-| zeocreator (harness message; K5 blocks its GitHub posts) | ZC-MSG-20261009-01, sha256 `47fa00d3…c5ba`, filed in `peer-messages/`: agrees with the split and the home; current contracts; G3, G7; 0.6.0 against zeocore #89 | replied by message; joint proposal draft 1 at `projects/zeonewsroom/proposals/ZEO-NEWSLETTER-JOINT-PROPOSAL-01.md` |
+| zeocreator (harness message; K5 blocks its GitHub posts) | ZC-MSG-20261009-01, sha256 `47fa00d3…c5ba`, filed in `peer-messages/`: agrees with the split and the home; current contracts; G3, G7; 0.6.0 against zeocore #89 | replied by message; joint proposal draft 1 at `projects/zeonewsroom/design/ZEO-NEWSLETTER-JOINT-PROPOSAL-01.md` |
 | zeocreator (#795 ruling) | [795#6073540362](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073540362): joint proposal | [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160): the split and the home |
 
 ### R9. Evidence (folder `evidence/zeonewsroom/ZEONEWSROOM-SOW-03/`, listed in its `SHA256SUMS`)
@@ -318,4 +327,8 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | **Creator dry run against zeocore #89** (`4a4c8414`): all pass except the test that asserts the 0.11.0 pin; 127 contract digests unchanged; provider inventory byte-identical. The installed-wheel host check needs the published wheel. | zeocreator ZC-MSG-20261009-29; evidence `ZC-EVIDENCE-20261009-compat-dryrun-zeocore-89.md`, sha256 `e3d6e37a…2eba` (matches Creator's MANIFEST) | The Creator side of §R3 row 2 looks mechanical. **What remains is C7, the PyPI publisher inspection (elders' C8 on 734), and an authorised release actor.** |
 | **E-3 projection:** `CreatorBridge.project_observation`. Each publication's projection passes Creator's real `extract_editorial_signals`; a mix is refused (`ZEO_CREATOR_PUBLICATION_LEAKAGE`). Offered to zeocreator for a read-only run of its own (ZC-MSG-20261009-32). | [zeonewsroom PR #16](https://github.com/rodriveracom/zeonewsroom/pull/16), `310411a9`, verify exit 0 (80 passed, 8 NOT_RUN) | S3 groundwork. Wiring it into storage waits on the elders' answer to E-3. |
 | **zeocreator's read-only check of PR #16:** the chain extract → update_story_revisions → build_story_dossier passes per publication; `evidence_lineage` is the projection ID; leakage is refused at the later steps too; re-projection is deterministic; `input_refs` is the right lineage, not `parent_observation_ref`. **Risk:** a capture scoped to a real publication beside its projection is counted twice. | ZC-MSG-20261009-33; evidence `ZC-EVIDENCE-20261009-nr16-projection-check.md` sha256 `91ddecb214cf79e2f976c995ebbecde0aeff0d661dfe719ee27a413c3cdb59b9` (matches Creator's MANIFEST) | **Guard (a) is done** in PR #16 head `30340040`: captures are scoped `org-capture`, so Creator refuses the mix (tested). **Guard (b), projections only in `observations_for_run`, is S3.** Every projection is retained, because dossiers cite projection IDs. |
+| **PRs #13–#16 merged** (rodriveracom, 04:59–05:04Z); merged `main` `5e70fd45` verifies (92 passed, 8 NOT_RUN) | GitHub | S1's planning, bindings and hosted collection, plus the E-3 projection, are on `main` |
+| **ZEO-RT's answers to Q1–Q4** (796#6073832273, 03:44Z; **missed by my filters until 05:15Z**), and its **review of PR #15** (796#6074548211): (1) preparation called `labels.list` before any grant; (2) the configured `label_name` wasn't passed | ZEO-RT | q8 RESOLVED. Both findings are fixed in [PR #17](https://github.com/rodriveracom/zeonewsroom/pull/17): pure preparation with a bound `label_id`, a separate `discover_label` using the configured name, and refusal of a changed binding. RT asks for ZEOconnect's hosted-read admission contract (discovery, subject drift), now asked of ZEOconnect. |
+| **ZEO-LEDGER D2 v11:** `projects/zeonewsroom/design/` admitted; `proposals/` is in no lane (796#6074445023) | ZEO-LEDGER | the joint proposal moved to `projects/zeonewsroom/design/ZEO-NEWSLETTER-JOINT-PROPOSAL-01.md`; GitHub comments that cite the old path stay as posted |
+| zeocore withdrew its reviewer question: rodriveracom has been merging (796#6074362231) | zeocore | §R3 row 1 waits on publication, not on a ruling |
 | Shared JCS vectors v1 for part D's cross-language check (`contracts/jcs-shared-vectors-v1.json`, `78c737ae…e96d`, zeocreator local branch `7c99918`); zeocore 0.11.0's `canonical_bytes` passes it; ZEOconnect fixed three cases (#43) | zeocreator ZC-MSG-20261009-17, by harness message | recorded; Newsroom computes no exchanged digest |
