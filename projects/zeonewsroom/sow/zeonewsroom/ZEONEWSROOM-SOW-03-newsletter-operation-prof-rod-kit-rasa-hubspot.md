@@ -83,6 +83,14 @@ ledger:
     state: FINDING
     commit: zeonewsroom@337b35c8
     check: "PR rodriveracom/zeonewsroom#17 open; fixes ZEO-RT's two PR #15 findings (796#6074548211); projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr17-337b35c8.log sha256 244c28788947bef5873dc725a7e2371f819bfce741d61fbf09f2511b4bc354dc, exit 0, 95 passed 8 skipped (8 NOT_RUN)"
+  - claim: pr18-schedule-definitions
+    state: FINDING
+    commit: zeonewsroom@7c26974c
+    check: "PR rodriveracom/zeonewsroom#18 open; projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr18-7c26974c.log sha256 b648fba226ff25dde7950ed405138f1469b2bfffc2aa663c24ae503a97b5e0b4, exit 0, 95 passed 8 skipped (8 NOT_RUN)"
+  - claim: pr19-build-backend-pinned
+    state: FINDING
+    commit: zeonewsroom@cc9f1084
+    check: "PR rodriveracom/zeonewsroom#19 open; projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-03/verify-pr19-cc9f1084.log sha256 e476823185ce7c09926a282f4af4914ea94cd8bb8f3bb5ce0f25a4a49191ed17, exit 0, 92 passed 8 skipped (8 NOT_RUN); version pin only, not a hash"
   - claim: postgres-tests-unexecuted
     state: FINDING
     commit: zeonewsroom@fb6fa850
@@ -331,4 +339,9 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | **ZEO-RT's answers to Q1–Q4** (796#6073832273, 03:44Z; **missed by my filters until 05:15Z**), and its **review of PR #15** (796#6074548211): (1) preparation called `labels.list` before any grant; (2) the configured `label_name` wasn't passed | ZEO-RT | q8 RESOLVED. Both findings are fixed in [PR #17](https://github.com/rodriveracom/zeonewsroom/pull/17): pure preparation with a bound `label_id`, a separate `discover_label` using the configured name, and refusal of a changed binding. RT asks for ZEOconnect's hosted-read admission contract (discovery, subject drift), now asked of ZEOconnect. |
 | **ZEO-LEDGER D2 v11:** `projects/zeonewsroom/design/` admitted; `proposals/` is in no lane (796#6074445023) | ZEO-LEDGER | the joint proposal moved to `projects/zeonewsroom/design/ZEO-NEWSLETTER-JOINT-PROPOSAL-01.md`; GitHub comments that cite the old path stay as posted |
 | zeocore withdrew its reviewer question: rodriveracom has been merging (796#6074362231) | zeocore | §R3 row 1 waits on publication, not on a ruling |
+| **ZEO-RT reviewed PR #17: no blocker** (PR #17 comment, 05:28Z). The production adapter must still cover the binding revision and digest in the occurrence, and check authority, revocation and Connect subject and scope at admission; a local binding check is not a grant. | ZEO-RT | PR #17 awaits a merge |
+| **ZEOconnect's Kit send binding, amended** with zeocreator's three corrections (796#6074781453): binds the byte sha256 of rendered HTML and text (`rendered_html_sha256`/`rendered_text_sha256`, from `artifact-manifest@1`) plus `approval_digest`; package-backed frozen snapshot only, refused at or after `expires_at`; the execution context must equal the draft's connection | ZEOconnect, zeocreator (ZC-MSG-20261009-39/-40) | S4/S6: Newsroom records rendered bytes as `artifact-manifest@1` entries; the first Kit send has no segment shape |
+| **S1 schedules:** `ScheduleDefinition`s for Runtime's OutcomeLoop (daily collection per bound source; weekly edition that never sends), `publications schedules` | [zeonewsroom PR #18](https://github.com/rodriveracom/zeonewsroom/pull/18), `7c26974c` | Answers RT's Q2 in code; drafts for review |
+| **Build backend pinned** (`hatchling==1.32.4`) | [zeonewsroom PR #19](https://github.com/rodriveracom/zeonewsroom/pull/19), `cc9f1084` | my commitment to POMAR-CC; a version pin, not a hash |
+| **Channel change (operator, 2026-10-09):** peers are reached **only through the org mailbox `zmail`**; GitHub is being left; SOWs continue to be filed in this org | operator; ZEO-LEDGER (`msg-zeo-ledger-20261009T051709Z-57d330`, answered) | From now on, seat messages go by zmail. This SOW stays the record. |
 | Shared JCS vectors v1 for part D's cross-language check (`contracts/jcs-shared-vectors-v1.json`, `78c737ae…e96d`, zeocreator local branch `7c99918`); zeocore 0.11.0's `canonical_bytes` passes it; ZEOconnect fixed three cases (#43) | zeocreator ZC-MSG-20261009-17, by harness message | recorded; Newsroom computes no exchanged digest |
