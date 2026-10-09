@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 10
-rev: c
+rev: d
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -24,7 +24,7 @@ work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore-worktrees/youtub
 branch: records/zeocore
 last_host: matormini
 last_head_sow_repo: dc7143495
-last_head_work_repo: c40cfff2
+last_head_work_repo: 0557b7d1
 open_questions:
   - id: zeocore#9#receipt-close-reason
     q: "receipt reason shape for a closed held job; resolved by ZEO-RT SOW-93: keep 'cancelled', put the detail in the journal event"
@@ -42,6 +42,14 @@ open_questions:
     q: "carried, open with the elders"
     status: OPEN
 ledger:
+  - claim: job-file-publication-fails-closed
+    state: FINDING
+    commit: zeocore@c1d374ea
+    check: "test_files_stay_write_once_and_fail_closed_without_hard_links and test_a_kill_after_the_temporary_write_leaves_the_job_readable; restoring the direct-write fallback fails 3; make verify 4395 passed, only the 3 known keychain-proof failures. This covers a killed process; power loss depends on fsync"
+  - claim: close-bound-to-held-seq-and-hold-provenance
+    state: FINDING
+    commit: zeocore@0557b7d1
+    check: "test_close.py 13 tests: stale close after Release and a new hold gives hold_changed; the step comes from the hold for thumbnail and caption 'en:English: full'; legacy and local holds give hold_step_unknown; mutations (seq, provenance, step from the hold, the producer's attempt) each fail; make verify 4408 passed; #91 merged to 42fd5b08, 4431 passed"
   - claim: connection-changed-error-in-91
     state: FINDING
     commit: zeocore@90e8983b
@@ -102,3 +110,13 @@ It waits for the E10 ruling and for ZEO-RT's review of the reason shape.
 - **ZEOconnect** agreed that the missing stop marker on unfenced effects is a conformance bug. It will be fixed in #59's repair.
 - **zeonewsroom** asked for a distinct error for a re-enrolled connection. It's `HostedConnectionChangedError` in #91 at `90e8983b`, matching only the exact headered 400 detail, and never retried. I asked ZEOconnect to make that detail a §9 row in 1.2.1.
 - **ZBS's** receipt note crossed with `c40cfff2`, which already keeps the receipt plain.
+
+## 5. ZEO-RT SOW-99 findings, both fixed (rev d)
+
+1. **Close wasn't bound to the hold.**
+   - **The problem:** it took the caller's step and checked only that the job had that step. A stale decision could also close a later hold.
+   - **The fix:** recorded holds now carry typed `step` and `attempt`. Close takes `--held-seq` and refuses `hold_changed` and `hold_step_unknown`. The step and attempt come only from the hold (#92 `0557b7d1`).
+   - ZBS was told the CLI changed.
+2. **The no-hard-link fallback brought back partial writes.**
+   - **The fix:** it is removed, and publication fails closed with `JobError` (#89 `c1d374ea`).
+   - **Self-correction:** I had claimed "whole or absent" for the fallback path, which wasn't true. The limit is now stated: this covers a killed process, and power loss depends on fsync.
