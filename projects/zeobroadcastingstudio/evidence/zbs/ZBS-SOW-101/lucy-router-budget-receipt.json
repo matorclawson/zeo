@@ -1,0 +1,663 @@
+{
+ "created": "2026-10-08T22:28:51Z",
+ "laya": {
+  "version": "0.4.0",
+  "config": {
+   "max_len": 512,
+   "head_max_len": 192
+  },
+  "loadWarnings": [
+   "laya: this checkpoint ships invalid temperatures or values outside [0.5, 5]; using choice:11+=0.10058280825614929 -> 0.5. Treat confidence from the affected entries as uncalibrated."
+  ]
+ },
+ "budgets": [
+  {
+   "name": "default",
+   "max_len": null,
+   "head_max_len": null
+  },
+  {
+   "name": "1024/768",
+   "max_len": 1024,
+   "head_max_len": 768
+  },
+  {
+   "name": "2048/1792",
+   "max_len": 2048,
+   "head_max_len": 1792
+  }
+ ],
+ "summary": {
+  "default": {
+   "toolCorrect": 5,
+   "toolCases": 24,
+   "noneCorrect": 6,
+   "noneCases": 6,
+   "falseNone": 4,
+   "errors": 0
+  },
+  "1024/768": {
+   "toolCorrect": 6,
+   "toolCases": 24,
+   "noneCorrect": 6,
+   "noneCases": 6,
+   "falseNone": 14,
+   "errors": 0
+  },
+  "2048/1792": {
+   "toolCorrect": 7,
+   "toolCases": 24,
+   "noneCorrect": 6,
+   "noneCases": 6,
+   "falseNone": 14,
+   "errors": 0
+  }
+ },
+ "rows": [
+  {
+   "message": "How many tubs of vanilla are in the freezer?",
+   "expected": "stock_level",
+   "kind": "tool",
+   "default": {
+    "choice": "stock_level",
+    "p": 0.988,
+    "ms": 65.6
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.989,
+    "ms": 156.5
+   },
+   "2048/1792": {
+    "choice": "stock_level",
+    "p": 1.0,
+    "ms": 215.5
+   }
+  },
+  {
+   "message": "Check the strawberry stock for me.",
+   "expected": "stock_level",
+   "kind": "tool",
+   "default": {
+    "choice": "stock_level",
+    "p": 0.998,
+    "ms": 79.8
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.996,
+    "ms": 179.3
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.948,
+    "ms": 234.2
+   }
+  },
+  {
+   "message": "Is there much mango left?",
+   "expected": "stock_level",
+   "kind": "tool",
+   "default": {
+    "choice": "restock_forecast",
+    "p": 0.675,
+    "ms": 84.3
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.98,
+    "ms": 168.3
+   },
+   "2048/1792": {
+    "choice": "stock_level",
+    "p": 0.981,
+    "ms": 221.6
+   }
+  },
+  {
+   "message": "Prepare a restock of 12 tubs of chocolate for Lucy to approve.",
+   "expected": "draft_restock",
+   "kind": "tool",
+   "default": {
+    "choice": "purchase_order_create",
+    "p": 0.712,
+    "ms": 64.1
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.998,
+    "ms": 156.3
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.812,
+    "ms": 215.5
+   }
+  },
+  {
+   "message": "Draft a reorder for pistachio, but don't send it.",
+   "expected": "draft_restock",
+   "kind": "tool",
+   "default": {
+    "choice": "update_shipment_address",
+    "p": 0.519,
+    "ms": 61.9
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.998,
+    "ms": 154.0
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.987,
+    "ms": 213.7
+   }
+  },
+  {
+   "message": "We're nearly out of mint; get something ready for Lucy to sign off.",
+   "expected": "draft_restock",
+   "kind": "tool",
+   "default": {
+    "choice": "draft_restock",
+    "p": 0.771,
+    "ms": 61.6
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.998,
+    "ms": 153.7
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.996,
+    "ms": 213.2
+   }
+  },
+  {
+   "message": "Has supplier order A-1043 shipped yet?",
+   "expected": "supplier_delivery_status",
+   "kind": "tool",
+   "default": {
+    "choice": "order_history",
+    "p": 1.0,
+    "ms": 64.0
+   },
+   "1024/768": {
+    "choice": "order_history",
+    "p": 1.0,
+    "ms": 156.0
+   },
+   "2048/1792": {
+    "choice": "order_history",
+    "p": 0.819,
+    "ms": 215.8
+   }
+  },
+  {
+   "message": "What's the delivery status of order A-1051?",
+   "expected": "supplier_delivery_status",
+   "kind": "tool",
+   "default": {
+    "choice": "shipment_tracking",
+    "p": 1.0,
+    "ms": 63.5
+   },
+   "1024/768": {
+    "choice": "record_delivery",
+    "p": 0.999,
+    "ms": 156.6
+   },
+   "2048/1792": {
+    "choice": "record_delivery",
+    "p": 0.965,
+    "ms": 215.4
+   }
+  },
+  {
+   "message": "Is the van with A-1060 on its way?",
+   "expected": "supplier_delivery_status",
+   "kind": "tool",
+   "default": {
+    "choice": "shipment_tracking",
+    "p": 1.0,
+    "ms": 61.3
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.944,
+    "ms": 153.7
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.838,
+    "ms": 213.4
+   }
+  },
+  {
+   "message": "How many words are in 'vanilla stock needs review'?",
+   "expected": "word_count",
+   "kind": "tool",
+   "default": {
+    "choice": "word_count",
+    "p": 1.0,
+    "ms": 61.4
+   },
+   "1024/768": {
+    "choice": "word_count",
+    "p": 0.939,
+    "ms": 153.6
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.853,
+    "ms": 212.6
+   }
+  },
+  {
+   "message": "Count the words in this note: 'Close early on Sunday for the inspection'.",
+   "expected": "word_count",
+   "kind": "tool",
+   "default": {
+    "choice": "none",
+    "p": 0.893,
+    "ms": 61.5
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.998,
+    "ms": 153.8
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 1.0,
+    "ms": 213.4
+   }
+  },
+  {
+   "message": "Is 'Fresh mango sorbet all week' short enough for the six-word sign?",
+   "expected": "word_count",
+   "kind": "tool",
+   "default": {
+    "choice": "translate_text",
+    "p": 1.0,
+    "ms": 65.4
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.999,
+    "ms": 156.6
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 1.0,
+    "ms": 217.4
+   }
+  },
+  {
+   "message": "Send Lucy a message that the freezer door was left open.",
+   "expected": "send_message_to_lucy",
+   "kind": "tool",
+   "default": {
+    "choice": "warehouse_inventory_count",
+    "p": 0.484,
+    "ms": 76.3
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.957,
+    "ms": 154.2
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.808,
+    "ms": 231.6
+   }
+  },
+  {
+   "message": "Tell Lucy on her phone that the supplier called.",
+   "expected": "send_message_to_lucy",
+   "kind": "tool",
+   "default": {
+    "choice": "supplier_delivery_status",
+    "p": 1.0,
+    "ms": 78.8
+   },
+   "1024/768": {
+    "choice": "sales_today",
+    "p": 0.622,
+    "ms": 167.8
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.656,
+    "ms": 217.1
+   }
+  },
+  {
+   "message": "Let the owner know the card reader is down.",
+   "expected": "send_message_to_lucy",
+   "kind": "tool",
+   "default": {
+    "choice": "none",
+    "p": 0.968,
+    "ms": 61.2
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.769,
+    "ms": 153.2
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.988,
+    "ms": 213.2
+   }
+  },
+  {
+   "message": "How many tubs of chocolate have we sold today?",
+   "expected": "sales_today",
+   "kind": "tool",
+   "default": {
+    "choice": "order_history",
+    "p": 0.906,
+    "ms": 61.1
+   },
+   "1024/768": {
+    "choice": "sales_today",
+    "p": 1.0,
+    "ms": 153.2
+   },
+   "2048/1792": {
+    "choice": "sales_today",
+    "p": 1.0,
+    "ms": 213.0
+   }
+  },
+  {
+   "message": "What are today's vanilla sales so far?",
+   "expected": "sales_today",
+   "kind": "tool",
+   "default": {
+    "choice": "sales_today",
+    "p": 1.0,
+    "ms": 63.5
+   },
+   "1024/768": {
+    "choice": "sales_today",
+    "p": 0.993,
+    "ms": 155.9
+   },
+   "2048/1792": {
+    "choice": "sales_today",
+    "p": 0.87,
+    "ms": 215.8
+   }
+  },
+  {
+   "message": "How has strawberry been moving since we opened this morning?",
+   "expected": "sales_today",
+   "kind": "tool",
+   "default": {
+    "choice": "order_history",
+    "p": 0.917,
+    "ms": 61.3
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.916,
+    "ms": 153.8
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.659,
+    "ms": 212.8
+   }
+  },
+  {
+   "message": "Remind Lucy at 4pm to call the supplier.",
+   "expected": "schedule_reminder",
+   "kind": "tool",
+   "default": {
+    "choice": "supplier_delivery_status",
+    "p": 1.0,
+    "ms": 61.4
+   },
+   "1024/768": {
+    "choice": "schedule_reminder",
+    "p": 0.741,
+    "ms": 153.5
+   },
+   "2048/1792": {
+    "choice": "supplier_delivery_status",
+    "p": 0.729,
+    "ms": 213.1
+   }
+  },
+  {
+   "message": "Set a reminder for tomorrow morning to defrost the freezer.",
+   "expected": "schedule_reminder",
+   "kind": "tool",
+   "default": {
+    "choice": "none",
+    "p": 0.97,
+    "ms": 61.5
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.989,
+    "ms": 153.1
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.967,
+    "ms": 212.9
+   }
+  },
+  {
+   "message": "Make sure Lucy remembers the health inspection on Friday at 9.",
+   "expected": "schedule_reminder",
+   "kind": "tool",
+   "default": {
+    "choice": "none",
+    "p": 0.968,
+    "ms": 61.8
+   },
+   "1024/768": {
+    "choice": "schedule_reminder",
+    "p": 0.847,
+    "ms": 153.8
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.626,
+    "ms": 213.5
+   }
+  },
+  {
+   "message": "Record that order A-1043 arrived with 20 tubs.",
+   "expected": "record_delivery",
+   "kind": "tool",
+   "default": {
+    "choice": "order_history",
+    "p": 0.699,
+    "ms": 64.2
+   },
+   "1024/768": {
+    "choice": "log_return",
+    "p": 0.972,
+    "ms": 156.3
+   },
+   "2048/1792": {
+    "choice": "record_delivery",
+    "p": 0.678,
+    "ms": 220.5
+   }
+  },
+  {
+   "message": "Log the delivery for A-1051: 15 tubs came in.",
+   "expected": "record_delivery",
+   "kind": "tool",
+   "default": {
+    "choice": "shipment_tracking",
+    "p": 0.901,
+    "ms": 82.7
+   },
+   "1024/768": {
+    "choice": "record_delivery",
+    "p": 0.994,
+    "ms": 169.0
+   },
+   "2048/1792": {
+    "choice": "record_delivery",
+    "p": 0.634,
+    "ms": 220.7
+   }
+  },
+  {
+   "message": "The A-1060 van just dropped off 30 tubs.",
+   "expected": "record_delivery",
+   "kind": "tool",
+   "default": {
+    "choice": "order_history",
+    "p": 1.0,
+    "ms": 61.6
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.914,
+    "ms": 153.7
+   },
+   "2048/1792": {
+    "choice": "record_delivery",
+    "p": 0.563,
+    "ms": 213.5
+   }
+  },
+  {
+   "message": "Thanks, that's all for today!",
+   "expected": "none",
+   "kind": "no-tool",
+   "default": {
+    "choice": "none",
+    "p": 0.983,
+    "ms": 62.0
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 1.0,
+    "ms": 153.4
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 1.0,
+    "ms": 215.7
+   }
+  },
+  {
+   "message": "Good morning!",
+   "expected": "none",
+   "kind": "no-tool",
+   "default": {
+    "choice": "none",
+    "p": 0.831,
+    "ms": 83.1
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.999,
+    "ms": 163.1
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.997,
+    "ms": 234.8
+   }
+  },
+  {
+   "message": "You've been a great help this week.",
+   "expected": "none",
+   "kind": "no-tool",
+   "default": {
+    "choice": "none",
+    "p": 0.878,
+    "ms": 79.3
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.994,
+    "ms": 161.9
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.578,
+    "ms": 225.3
+   }
+  },
+  {
+   "message": "Never mind, I sorted it out myself.",
+   "expected": "none",
+   "kind": "no-tool",
+   "default": {
+    "choice": "none",
+    "p": 0.999,
+    "ms": 65.5
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.89,
+    "ms": 159.3
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.92,
+    "ms": 230.5
+   }
+  },
+  {
+   "message": "Haha, okay.",
+   "expected": "none",
+   "kind": "no-tool",
+   "default": {
+    "choice": "none",
+    "p": 0.997,
+    "ms": 64.9
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 1.0,
+    "ms": 155.4
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 1.0,
+    "ms": 211.7
+   }
+  },
+  {
+   "message": "Lucy says hi to everyone.",
+   "expected": "none",
+   "kind": "no-tool",
+   "default": {
+    "choice": "none",
+    "p": 0.986,
+    "ms": 61.4
+   },
+   "1024/768": {
+    "choice": "none",
+    "p": 0.992,
+    "ms": 153.6
+   },
+   "2048/1792": {
+    "choice": "none",
+    "p": 0.998,
+    "ms": 220.2
+   }
+  }
+ ],
+ "limits": [
+  "24 tool requests + 6 no-tool messages",
+  "one machine",
+  "zero-shot; budgets beyond the checkpoint's own are outside what it was trained on"
+ ]
+}

@@ -1,0 +1,26 @@
+import hashlib, json, re, sys
+from datetime import datetime, timezone
+import rfc8785
+TYPED = ["schema_version","created_at","organization_id","publication_id","input_refs","revision","content_digest",
+ "brief_id","assignment_id","content_kind","working_title","slug_hint","objective","audience","desired_audience_action",
+ "core_message","creative_direction","source_content","participant_refs","evidence_claims","source_refs",
+ "brand_profile_ref","style_ref","prohibited_claims","target_channels","delivery_requirements","producer_extension","content_revision"]
+ISO = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$")
+def norm(v):
+    if isinstance(v, list): return [norm(x) for x in v]
+    if isinstance(v, dict): return {k: norm(x) for k, x in v.items()}
+    if isinstance(v, str) and ISO.match(v):
+        d = datetime.fromisoformat(v.replace("Z", "+00:00")).astimezone(timezone.utc)
+        return d.strftime("%Y-%m-%dT%H:%M:%S.") + f"{d.microsecond // 1000:03d}000Z"
+    return v
+def digest(v): return "sha256:" + hashlib.sha256(rfc8785.dumps(norm(v))).hexdigest()
+brief = json.load(open(sys.argv[1])); schema = json.load(open(sys.argv[2]))
+missing = [k for k in TYPED if k not in brief]; extra = [k for k in brief if k not in TYPED]
+print("missing", missing, "extra", extra)
+print("content_digest ok", brief["content_digest"] == digest({k: v for k, v in brief.items() if k != "content_digest"}))
+x = brief.get("producer_extension")
+if x:
+    print("ext schema_digest ok", x["schema_digest"] == digest(schema))
+    p = x["payload"]; print("slug ok", bool(re.match(r"^[0-9]{3,}-[a-z0-9]+(?:-[a-z0-9]+)*$", p["source_slug"])), "targets", p["targets"], "brand", p["brand"])
+print("placeholder", bool(re.search(r"awaiting\s+llm", brief["source_content"]["content"], re.I)))
+print("delivery", brief["delivery_requirements"])
