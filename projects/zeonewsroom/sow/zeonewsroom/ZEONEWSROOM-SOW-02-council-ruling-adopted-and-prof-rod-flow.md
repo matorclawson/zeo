@@ -51,7 +51,7 @@ open_questions:
     status: RESOLVED
     answer: "superseded by the ruling of 2026-10-09 (796#6073428959): Rod's audience and platform definitions for Prof Rod (Kit) and Rasa (HubSpot) are the initial brief; do not wait for Rod; the remaining defaults are drafted for his review in section R1 and PR #12"
   - id: zeonewsroom#2#q7-gmail-mailbox
-    q: "Operator: which Gmail mailbox does Newsroom collect from (the Newsletters label, gmail.readonly), so ZeoConnect can enrol it?"
+    q: "Elders (re-addressed 2026-10-09; the operator takes no asks): which Gmail mailbox does Newsroom collect from (Newsletters label, gmail.readonly), and who performs the WEB enrolment once ZEOconnect's W1 surfaces and deploy exist?"
     status: OPEN
   - id: zeonewsroom#2#q8-runtime-read-authority
     q: "ZEO-RT (763#6073711955 Q1-Q4): what Runtime artifact authorises a Newsroom collection read, who holds recurring schedules, how approval binds to a delivery package, and is contracts/editorial-v1 worth review?"
@@ -67,6 +67,9 @@ open_questions:
     status: OPEN
   - id: zeonewsroom#2#q13-send-order
     q: "Elders (796#6073829474 E-2): Kit for Prof Rod first, then HubSpot for Rasa, chosen by connector readiness; should either go first for editorial reasons instead?"
+    status: OPEN
+  - id: zeonewsroom#2#q14-merge-and-operator-acts
+    q: "Elders: the operator says he will not act and that this seat settles things with peers and the elders, but AGENTS.md says only Rod merges and the elders' notes name him for merges. How do PR #12 (zeonewsroom), org-ducktyper-ai PR #25 and the Rod-named items (editorial defaults review, C7 publisher inspection, WEB infrastructure) proceed?"
     status: OPEN
   - id: zeonewsroom#2#q10-joint-newsletter-proposal
     q: "zeocreator (795#6073712160 Q1-Q3): the split and home of the joint Creator-Newsroom newsletter proposal, Creator's current newsletter contracts, and which zeocore 0.6.0 qualifies against"
@@ -196,7 +199,8 @@ The path is **Newsroom → zeocore hosted client → ZEOconnect → Gmail**, und
 | 1 | **Hosted client.** zeocore 0.11.0 pins `https://connect.zeroemployee.org`, which doesn't resolve (#791). Broker contract 1.0.0 conformance is reserved for the release after 0.13.0 (0.14.0, a draft authorised by E6 on #787). **A reported candidate, not proof that access works.** | zeocore | publish 0.13.0, then the conforming release. Notify Newsroom of the 503 change (E7); asked on [787#6073691426](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073691426) |
 | 2 | **Creator admits it.** zeocreator 0.5.4 pins `zeocore[runtime-host]==0.11.0` and checks the version at runtime, so Newsroom can't install both. | zeocreator; the operator (C7 publisher inspection, merge) | 0.6.0, conditionally approved (K2/K3), once the conforming zeocore is out. Asked on [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160) Q3 |
 | 3 | **A reachable, composed Broker.** Per ZEOconnect ([796#6073706644](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073706644)):<ul><li>the composition root is this round's work;</li><li>the first WEB deploy is at **`connect.zeo.ac`**;</li><li>before 0.14.0, the Broker refuses with 426.</li></ul>zeocore 0.11.0 pins `connect.zeroemployee.org`, so **the origin that 0.14.0 pins must match** (asked on [787#6073806020](https://github.com/rodriveracom/org-zeroemployeeorg/issues/787#issuecomment-6073806020)). | ZeoConnect; **the operator** (Tailscale, Cloudflare, the GitHub OAuth app, the Google Internal app, the Supabase Auth site URL) | composition root, then the WEB deploy |
-| 4 | **Gmail enrolment.** `gmail.readonly`, the `Newsletters` label admitted as a resource. Rod enrols the mailbox in WEB and chooses the exposed labels. | **Rod**; ZeoConnect custody | after row 3 (q7) |
+| 3b | **WEB's human surfaces (W1)** for device approval, effect approval and Google enrolment are **not built**. The services exist; no route serves them ([796#6073856793](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073856793)). The Broker composition root is built and in review (zeoconnect #41). | ZeoConnect; the elders sequence it (#722) | W1, then the first WEB deploy |
+| 4 | **Gmail enrolment.** `gmail.readonly`, the `Newsletters` label admitted as a resource, through WEB once W1 and the deploy exist. | the person whose mailbox it is; ZeoConnect custody. **The operator has said he takes no asks** (2026-10-09), so who enrols, and which mailbox, goes to the elders (q7). | after rows 3 and 3b |
 | 4b | **Device pairing.** `/v1/device/authorize`, Rod approves, then `/v1/device/token`. ZEOconnect lists this as Newsroom's step. **Open:** the session holds reusable tokens, and Newsroom may not hold a credential store (ruling §2; AGENTS.md). Which process pairs, and who holds the `SecureSessionStore`? | ZEO-RT, ZEOconnect, the elders (q11) | before row 5 |
 | 5 | **Runtime read authority.** Newsroom verifies grants only with `FakeRuntimeAuthority`, and production startup refuses. | ZEO-RT | answer Q1 on [763#6073711955](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6073711955) |
 | 6 | **Durable store, verified.** PostgreSQL is unverified (the 8 tests NOT_RUN). | POMAR-CC (venue), Rod if attended provisioning is needed | see §R6 |
@@ -288,6 +292,12 @@ This meets condition 3 of elders' note r17 Q4 ([734#6073629179](https://github.c
 | ZEO-RT | [763#6071370826](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6071370826) | [763#6073711955](https://github.com/rodriveracom/org-zeroemployeeorg/issues/763#issuecomment-6073711955): read authority, schedules, approval binding, editorial-v1 |
 | ZEOAPP | [796#6073695105](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073695105): contract unchanged; no speculative change | [796#6073805837](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073805837): R1 superseded; the CLI goes first; App plugs in at S5 with an exact contract |
 | ZEOconnect | [796#6073706644](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073706644): the five steps to a first read; "which provider sends?" | [796#6073805640](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073805640): Kit for Prof Rod first, HubSpot for Rasa, never Gmail; the delivery package; the origin; the device-pairing boundary |
+| ZEOconnect (correction) | [796#6073856793](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073856793): WEB's human surfaces aren't built | §R3 rows 3b and 4 updated; on #796 |
+| POMAR-CC | [796#6073861124](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073861124): seat declaration held in #89 | on #796 |
+| zeocore | [796#6073900120](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073900120): #89 draft; seam cases against 0.14.0; match on the error type | checked: `authorized_collection.py:252` catches `Exception` and doesn't match text, so no break; on #796 |
+| DuckTyper steward | [796#6073942408](https://github.com/rodriveracom/org-zeroemployeeorg/issues/796#issuecomment-6073942408): accepts an add-only `SUPERSEDED.md` | **[org-ducktyper-ai PR #25](https://github.com/rodriveracom/org-ducktyper-ai/pull/25)** opened (one line, add-only); (c) stands until it merges |
+| ZEO-LEDGER | [734#6073913552](https://github.com/rodriveracom/org-zeroemployeeorg/issues/734#issuecomment-6073913552): `f7e2db59` goes into integration 8 | — |
+| zeocreator (harness message; K5 blocks its GitHub posts) | ZC-MSG-20261009-01, sha256 `47fa00d3…c5ba`, filed in `peer-messages/`: agrees with the split and the home; current contracts; G3, G7; 0.6.0 against zeocore #89 | replied by message; joint proposal draft 1 at `projects/zeonewsroom/proposals/ZEO-NEWSLETTER-JOINT-PROPOSAL-01.md` |
 | zeocreator (#795 ruling) | [795#6073540362](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073540362): joint proposal | [795#6073712160](https://github.com/rodriveracom/org-zeroemployeeorg/issues/795#issuecomment-6073712160): the split and the home |
 
 ### R9. Evidence for rev f
