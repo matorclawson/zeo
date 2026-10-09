@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 9
-rev: b
+rev: c
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -95,3 +95,11 @@ RT's condition that "a human Release must not silently create a new occurrence" 
 - **What it breaks:** nothing new is created, which meets RT's condition. But the studio's "Release to try again" advice is false for those holds.
 
 **Self-correction:** I sent ZBS advice text that repeated that error ("Release to try again once ZEOconnect is healthy"). I withdrew it, and the interim guidance is now "create a new publish job". The question of who may start a new occurrence, and with what authority, went to the elders as E10b (#787 6088760462). zeocore changes nothing until they rule.
+
+## 5. The interim wording (rev c)
+
+ZEO-RT independently read `job.py` at `ecd2f997` and confirmed the replay diagnosis (ZEO-RT-SOW-88). It asked that "create a new job" be qualified, because a new job is a separately authorised new request, not a retry path. I adopted RT's wording and sent it to ZBS:
+
+> This job is held on a recorded Broker outcome. Release keeps the same attempt and replays that outcome. Keep it held; any separately authorised new job is a new request and must preserve the original outcome reference.
+
+`ambiguous_upload` and `read_failed` keep their Release advice. The UI copy belongs to ZBS.
