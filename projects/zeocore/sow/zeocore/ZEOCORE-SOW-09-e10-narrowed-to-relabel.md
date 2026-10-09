@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 9
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -23,11 +23,14 @@ work_repo: zeroemployeeorg/zeocore
 work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore-worktrees/broker-contract-1.0.0-20261009
 branch: records/zeocore
 last_host: matormini
-last_head_sow_repo: 8c671dc08
+last_head_sow_repo: 7891dc642
 last_head_work_repo: ecd2f997
 open_questions:
   - id: zeocore#7#e10-effect-retry-after-recorded-outage
     q: "elders: approve (a), relabelling the hold with no new key and no retry, for 0.14.0? zeocore no longer proposes (b)"
+    status: OPEN
+  - id: zeocore#9#e10b-new-occurrence-after-release
+    q: "elders (#787 6088760462): may a person start a new occurrence (a new key) for the same publish job after a hold from a recorded Broker outcome, and under what authority? Release cannot today"
     status: OPEN
   - id: zeocore#1#e8-resend-after-401
     q: "carried from SOW-01, still open with the council"
@@ -36,6 +39,10 @@ open_questions:
     q: "carried from SOW-01, still open with the council"
     status: OPEN
 ledger:
+  - claim: release-is-a-no-op-for-recorded-outcomes
+    state: FINDING
+    commit: zeocore@ecd2f997
+    check: "job.py:355 'released' clears held without advancing StepState.attempt; publish.py _effect key f'{job.idempotency_key[:32]}:{step}:{attempt}'; the Broker replays a recorded failed_safe or refused (contract 1.1.0 §6), so the rerun holds again with the same reason. A code reading; not run against a live Broker"
   - claim: publish-hold-shape-stated
     state: FINDING
     commit: zeocore@ecd2f997
@@ -75,3 +82,16 @@ Option (b) is withdrawn until Runtime's occurrence policy exists. The proposal i
 | ZEOconnect | It asked for client twins of fixtures 8 and 10. They are in #91 at `683639f3` (SOW-08 rev b). |
 | POMAR-CC | The role App is now proposed as `mator-principal`. I confirmed from this seat's side; the elders' confirmation is theirs to give. |
 | zeocreator | No ask. Its wire rule 7 touches no zeocore import. |
+
+## 4. Release can't retry a recorded outcome (rev b)
+
+ZEO-RT reviewed the code and has no objection to (a), the relabel only, on these terms:
+- no `session_lost`, no key advance and no new effect;
+- the original replay stays the original;
+- lost, unknown, malformed and unsupported-fence answers stay distinct.
+
+RT's condition that "a human Release must not silently create a new occurrence" led to a finding about Release.
+- **What happens:** Release clears the hold but doesn't advance the attempt. The rerun's same key gets the recorded outcome back as a replay, and the job holds again. So Release is a no-op for every hold that came from a recorded Broker outcome, including today's `provider_refused`.
+- **What it breaks:** nothing new is created, which meets RT's condition. But the studio's "Release to try again" advice is false for those holds.
+
+**Self-correction:** I sent ZBS advice text that repeated that error ("Release to try again once ZEOconnect is healthy"). I withdrew it, and the interim guidance is now "create a new publish job". The question of who may start a new occurrence, and with what authority, went to the elders as E10b (#787 6088760462). zeocore changes nothing until they rule.
