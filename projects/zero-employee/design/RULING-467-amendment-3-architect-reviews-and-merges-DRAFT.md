@@ -4,7 +4,7 @@ amendment: 3
 genre: ruling-draft
 title: "The Architect reviews and merges source PRs from its own account, under fixed constraints; the operator keeps the reserved list and a veto"
 authority: operator
-status: DRAFT
+status: SUPERSEDED-BY RULING-467-amendment-3-architect-reviews-and-merges-DRAFT-r2.md
 drafted_by: zeo-ledger
 created: '2026-10-09'
 updated: '2026-10-09'
@@ -13,7 +13,7 @@ requested_by: "the operator, 2026-10-09 (ZEO-LEDGER SOW-104): 'i don't want to m
 in_force: "only when the operator signs this text (his written 'signed' with this file's sha256), recorded by ZEO-LEDGER as a receipt; until then RULING-467 governs unchanged"
 ---
 
-**Created:** 2026-10-09 · **Status:** `DRAFT`, not in force until the operator signs it · **Amends:** RULING-467
+**Created:** 2026-10-09 · **Status:** `SUPERSEDED-BY draft r2`, never in force · **Amends:** RULING-467
 
 # RULING-467, amendment 3: the Architect reviews and merges, inside fixed constraints
 
