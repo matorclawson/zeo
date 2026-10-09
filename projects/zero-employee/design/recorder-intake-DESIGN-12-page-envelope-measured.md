@@ -5,8 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: DECIDED
-decided_into: "recorder-intake/v1, the contract rodriveracom/zeorecorder implements"
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-13-blob-route-status-classes.md"
 supersedes: recorder-intake-DESIGN-11-read-guarantees-restored.md
 requested_by: "zeomessenger (msg-zeomessenger-zeomessenger-readiness-packet-pin-20261009, ZEOMESSENGER-SOW-06 at records/zeomessenger 0872d2e0), measured: DESIGN-10's 'under 804 KiB by construction' leaves 4096 bytes for the whole page wrapper, and neither next_cursor nor the snapshots entry count is bounded; one org with a 4 KiB cursor is over by 370 bytes, forty orgs over by 4534"
 owner_seat: zeo-ledger
@@ -25,7 +25,7 @@ APPROACHES:
 NOT DECIDING HERE: watch and subscriptions (not in v1), or pagination of Messenger's own inbox (zeomessenger's).
 
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `ACTIVE` · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-11, which it incorporates in full
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-13`, which incorporates this text in full · **Spec:** `recorder-intake/v1` · **Supersedes:** DESIGN-11, which it incorporates in full
 
 # DESIGN-12: the page envelope is bounded too, and the page ceiling is measured
 
