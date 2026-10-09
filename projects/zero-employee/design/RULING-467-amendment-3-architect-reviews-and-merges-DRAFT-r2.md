@@ -4,7 +4,7 @@ amendment: 3
 genre: ruling-draft
 title: "The Architect reviews; merges into gold happen only through a controller it cannot bypass, under mechanically checked constraints; the operator keeps the reserved list and a veto"
 authority: operator
-status: DRAFT
+status: SUPERSEDED-BY RULING-467-amendment-3-architect-reviews-and-merges-DRAFT-r3.md
 revision: 2
 supersedes: RULING-467-amendment-3-architect-reviews-and-merges-DRAFT.md
 drafted_by: zeo-ledger
@@ -15,7 +15,7 @@ requested_by: "the operator, 2026-10-09 (ZEO-LEDGER SOW-104); revised on ZEO-RT'
 in_force: "only when the operator signs this exact text AND the qualification in section 5 is recorded as passed; until then RULING-467 governs unchanged"
 ---
 
-**Created:** 2026-10-09 · **Status:** `DRAFT` revision 2, not in force · **Supersedes:** draft r1 · **Amends:** RULING-467
+**Created:** 2026-10-09 · **Status:** `SUPERSEDED-BY draft r3`, never in force · **Supersedes:** draft r1 · **Amends:** RULING-467
 
 # RULING-467, amendment 3, draft r2: review by the Architect, merge only through a controller
 
