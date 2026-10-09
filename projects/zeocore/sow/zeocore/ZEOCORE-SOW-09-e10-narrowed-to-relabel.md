@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 9
-rev: c
+rev: d
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -39,6 +39,10 @@ open_questions:
     q: "carried from SOW-01, still open with the council"
     status: OPEN
 ledger:
+  - claim: studio-cancel-closes-a-held-job-with-no-broker-call
+    state: FINDING
+    commit: zeocore@ecd2f997
+    check: "an uncommitted offline test (removed): held refused_in_zeoconnect, then studio append(type='cancelled', closed_on, step), then run: exit 0, state cancelled, receipt REFUSED reason 'cancelled', 0 invoke calls; a second run gives the same and 0 calls. EventType is a closed Literal, so a new event type would refuse the fold"
   - claim: release-is-a-no-op-for-recorded-outcomes
     state: FINDING
     commit: zeocore@ecd2f997
@@ -103,3 +107,17 @@ ZEO-RT independently read `job.py` at `ecd2f997` and confirmed the replay diagno
 > This job is held on a recorded Broker outcome. Release keeps the same attempt and replays that outcome. Keep it held; any separately authorised new job is a new request and must preserve the original outcome reference.
 
 `ambiguous_upload` and `read_failed` keep their Release advice. The UI copy belongs to ZBS.
+
+## 6. Closing a stuck held job (rev d)
+
+ZBS asked how the studio may close a job held on a recorded outcome. Today it can't:
+- Release replays the outcome;
+- the studio's own rule refuses Cancel once a session was requested;
+- re-queueing is refused while the job is held.
+
+I answered (`ans_1d5b53a77e5c4480`) and checked it offline:
+- **Use the existing `cancelled` event, not a new type.** The journal's event types are a closed set, so a new type would break the fold. The event can carry extra fields: `closed_on` and `step`.
+- **What happens:** the executor closes the job with a REFUSED receipt with reason `cancelled`, makes no Broker call, and is idempotent.
+- **The session rule is studio-side.** Cancelling a held job is safe for zeocore.
+- **Gap:** `receipt.reason` doesn't carry `closed_on`. For a refusal on a later step, `receipt.provider_record` is what shows that the video exists. I offered a small change if ZBS wants the close reason in the receipt.
+- **Re-queueing a refused video step is a new occurrence.** That stays with ZEO-RT and the elders (E10b).
