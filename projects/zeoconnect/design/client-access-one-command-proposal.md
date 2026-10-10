@@ -1,6 +1,6 @@
 # How apps and seats reach the Broker: one `zeocore` command
 
-**Status:** AGREED with zeocore, 2026-10-10 (`ans_cf366d694fb6507e`), with zeocore's four changes folded in. The Architect's two notes are folded in (`ans_51c78a23857263d9`), and so is the Architect's reading on accounts (§9, `ans_887ca628f35017be`). The account model in §9 is the operator's decision.
+**Status:** AGREED with zeocore, 2026-10-10 (`ans_cf366d694fb6507e`), with zeocore's four changes folded in. The Architect's two notes are folded in (`ans_51c78a23857263d9`), and so are the Architect's and ZEO-RT's readings on accounts (§9, `ans_887ca628f35017be`, `ans_0f9b1096bad7e6c3`, with the Architect's corrections `ans_da1360dd48d16b8c`). The account model in §9 is the operator's decision.
 
 **Name:** the command is **`zeocore`**, not `zeo`. `zeo` is already the governance command on every seat host (`zeo orient`, `zeo --board`), and a second `zeo` on PATH would break the seats. The profile variable is `ZEOCORE_PROFILE`.
 **Asked by:** the operator, 2026-10-10. How do our Python, TypeScript and Go apps, and the seats, talk to ZEOconnect, get it to act, and authenticate? Should they use a locally installed command that wraps the REST API, as modern tools offer for agentic access?
@@ -134,9 +134,15 @@ The operator asked what "macOS accounts individually" means: per seat (master, s
 
 **Each running app also gets a service user,** for example the studio's server and DuckTyper's studio-web.
 - It holds only that app's grant and is started by launchd. No seat logs into it.
-- A seat that works on an app deploys to that app's service user. It doesn't hold the app's grant.
+- **A seat that works on an app doesn't hold the app's grant, and it doesn't deploy freely either** (ZEO-RT, `ans_0f9b1096bad7e6c3`, SOW147). A seat that can replace a service's code, configuration or launch definition can make the service use its grant, so a no-login service user and a 0600 file don't isolate that power on their own.
+  - Promotion to a service is a separately guarded step that installs only an exact reviewed artifact and configuration.
+  - There is no unrestricted run-as-service, and no service entrypoint an actor can write.
+  - Building an app is not authority to deploy it.
 - **"Per project" means per running app,** never a shared per-repo account that seats log into. A shared account would rebuild today's problem inside each project.
 
-**Custody of service users' grants** without a GUI keychain is RT's choice. If it is the explicit file store, the rules of §2 apply.
+**Custody of service users' grants** without a GUI keychain (the explicit file store, or a keychain unlocked at boot) is **the operator's choice** in the council custody cluster. The Broker and service owners supply an explicit, qualified backend configuration.
+- A failed keychain read never falls back to a file: refusal stays refusal.
+- The chosen backend is qualified in the actual headless account, without exporting credentials.
+- If it is the explicit file store, the rules of §2 apply.
 
-**The decision is the operator's,** in the council custody cluster, because seat principals, app grants, the merger trigger and the operator's own key all wait on the same model. ZEO-RT's reading was asked for in `msg-zeoconnect-20261010T153608Z-c83e4f`.
+**The decision is the operator's,** in the council custody cluster, because seat principals, app grants, the merger trigger and the operator's own key all wait on the same model. ZEO-RT's reading (`ans_0f9b1096bad7e6c3`) agrees: a separate principal per actor seat and per deployed app service, and a repository or project name is never a security principal. Host accounts and Pomar guests are placement options. The SOW-52 host provisioner stays held, and the za-architect runbook doesn't adopt new host seats. This model is design advice, not a live isolation receipt: account creation, UIDs, grant issuance and keychain changes are all outside this record.
