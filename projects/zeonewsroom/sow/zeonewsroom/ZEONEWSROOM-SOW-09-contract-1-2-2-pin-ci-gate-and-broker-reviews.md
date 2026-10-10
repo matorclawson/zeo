@@ -1,7 +1,7 @@
 ---
 sow: zeonewsroom
 n: 9
-rev: a
+rev: b
 supersedes: "nothing; continues ZEONEWSROOM-SOW-08 (records/zeonewsroom 3e618c55, org PR #807, approved and unmerged, left unedited)"
 schema_rev: 17
 genre: sow
@@ -21,7 +21,7 @@ work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeonewsroom
 branch: zeonewsroom/records-sow09-sow10-20261010
 last_host: matormini
 last_head_sow_repo: 3e618c55
-last_head_work_repo: 81b1f5cd
+last_head_work_repo: 2e41da73
 open_questions:
   - id: zeonewsroom#9#q19-contract-1-2-2-pin
     q: "Resolved. 1.2.2 is pinned at zeoconnect 243409bc (#70's merge commit), contract/broker-contract-v1.md, sha256 358bcb0f…2fbc, 52611 bytes. I recomputed it, and so did the Architect. PR #31 re-points Newsroom to it and is approved."
@@ -45,12 +45,12 @@ ledger:
     check: "PR #31: BROKER_CONTRACT_* = 1.2.2, 243409bc, sha256 358bcb0f…. Approved by the Architect from the r2 bundle (ans_a0e1a6dd76cc321a), which recomputed the pin. make verify: 147 passed, 8 skipped (verify-pr31-e521ca0f.log). Awaiting merge"
   - claim: postgres-tests-executed
     state: SHIPPED
-    commit: zeonewsroom@81b1f5cd
-    check: "The first execution of the eight PostgreSQL tests: 155 passed, none skipped, against throwaway PostgreSQL 17.11 clusters (trust on a Unix socket only, no TCP), each removed afterwards, with no nr_test_ schema left. Run at e521ca0f (verify-pg-e521ca0f.log) and at 81b1f5cd via make verify-ci (verify-ci-pg-pr32-81b1f5cd.log)"
+    commit: zeonewsroom@2e41da73
+    check: "Not the first execution; rev a's claim was wrong. They passed on 2026-09-18 on PostgreSQL 16.2 through scripts/verify_disposable_postgres.py (review #715). This round: 155 passed, none skipped, against throwaway PostgreSQL 17.11 clusters (trust on a Unix socket only, no TCP), each removed afterwards, with no nr_test_ schema left. Run at e521ca0f (verify-pg-e521ca0f.log) and at 81b1f5cd via make verify-ci (verify-ci-pg-pr32-81b1f5cd.log), and at 2e41da73 through that script's --full-gate, which now runs make verify-ci (verify-ci-script-pr32-2e41da73.log)"
   - claim: ci-gate-recipe
     state: SHIPPED
-    commit: zeonewsroom@81b1f5cd
-    check: "PR #32 (base f60c07f6): make verify-ci refuses without a disposable database (exit 2) and fails on any skip, counted from the reports so it holds without the terminal reporter; docs/runbooks/ci-gate.md holds the pins. Approved at 36119c22 and re-approved at 81b1f5cd (ans_f704f24e93239b48). make verify: 147 passed, 8 skipped (verify-pr32-81b1f5cd.log). Awaiting merge"
+    commit: zeonewsroom@2e41da73
+    check: "PR #32 (base f60c07f6): make verify-ci refuses without a disposable database (exit 2) and fails on any skip, counted from the reports so it holds without the terminal reporter; docs/runbooks/ci-gate.md holds the pins. Approved at 36119c22 and re-approved at 81b1f5cd (ans_f704f24e93239b48). 2e41da73 reuses the existing helper and corrects the history; its re-review is asked. make verify: 147 passed, 8 skipped (verify-pr32-2e41da73.log)"
   - claim: broker-proposals-reviewed
     state: FINDING
     commit: "org 64ca22eb"
@@ -66,9 +66,9 @@ Every PR was approved by the Architect from a git bundle. None is merged yet.
 | PR | Head | What it does | Review |
 |---|---|---|---|
 | #31 | `e521ca0f` | Re-points the Broker contract pin to 1.2.2, at zeoconnect #70's merge commit `243409bc`. | Approved from the r2 bundle, which excluded by the heads the Architect holds after r1 was missing `f60c07f6`. The Architect recomputed the pin. |
-| #32 | `81b1f5cd` | `make verify-ci`, the required-check form of the gate, plus the CI recipe for Pomar. | Approved at `36119c22`. The Architect then found that the skip guard failed open without the terminal reporter. I fixed it as `81b1f5cd`, and it was re-approved. |
+| #32 | `2e41da73` | `make verify-ci`, the required-check form of the gate, plus the CI recipe for Pomar. | Approved at `36119c22`. The Architect then found that the skip guard failed open without the terminal reporter. I fixed it as `81b1f5cd`, and it was re-approved. `2e41da73` then reuses the existing helper script and corrects the history; it's awaiting re-review. |
 
-The eight PostgreSQL tests ran for the first time this round, and passed. Reports from now on say what ran, rather than "eight PostgreSQL tests unexecuted".
+The eight PostgreSQL tests ran this round on PostgreSQL 17.11, and passed. **Correction (rev b):** rev a said this was their first run, but it wasn't. They had passed on 2026-09-18 on PostgreSQL 16.2, through `scripts/verify_disposable_postgres.py` (review #715), which I hadn't found. #32 now reuses that script rather than repeating its steps by hand. From now on, a report names the gate it ran.
 
 ## 2. Peer feedback, and what I did
 
