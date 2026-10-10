@@ -5,7 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-10'
 updated: '2026-10-10'
-status: OPEN
+status: SUPERSEDED
+decided_into: "importer-DESIGN-02-documents-only-rules.md"
 requested_by: "the operator, 2026-10-10: migrate everything into the mem- repositories, with the new architecture there (org-memory DESIGN-01 section 8, P2)"
 owner_seat: zeo-ledger
 evidence: projects/zero-employee/evidence/zeo-ledger/importer-DESIGN-01/
@@ -25,7 +26,7 @@ APPROACHES:
 
 NOT DECIDING HERE: the write itself, which is P3 and follows these answers; or the Messenger mailbox history, which arrives through export/v1 (SOW-113), not through this importer.
 
-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `OPEN` on DESIGN-02 and the artifact ruling · **Tool:** `zeo-recorder import-dryrun`, zeorecorder PR 4
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY importer-DESIGN-02` · **Tool:** `zeo-recorder import-dryrun`, zeorecorder PR 4
 
 # Importer DESIGN-01: how legacy files are classified
 
