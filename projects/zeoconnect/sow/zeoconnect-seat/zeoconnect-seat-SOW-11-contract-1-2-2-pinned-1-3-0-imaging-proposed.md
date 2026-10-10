@@ -27,7 +27,7 @@ ledger:
     state: DECISION-PENDING
     commit: rodriveracom/zeoconnect@243409bc10328903bda5835940d56ba3e6c13d20
     gate: "clearance by zeocore, RT and zeonewsroom; council and operator ruling on billed computation (§4)"
-    check: "design/contract-proposals/1.3.0-billed-image-generation-draft-5.md (draft 4 cleared by zeonewsroom ans_5cba9510aab9749d, residuals from RT ans_cd2fb145015c0feb; draft 1 superseded before review; draft 2 cleared by zeonewsroom ans_9a47dd310922920d, changes asked by zeocore ans_feebcfa7a6a74b87 and RT ans_ebc2ab42f93192a0; draft 3 never sent); zeocore's ask msg-zeocore-20261010T151513Z-425ba9, answered ans_b5207dfef5e745f7, changes accepted ans_80d68ca710b771ce; ruling asked of the Architect msg-zeoconnect-20261010T151625Z-41d72e, routed to the council and the operator with three conditions folded into draft 2 (ans_afa4793178adbb32)"
+    check: "design/contract-proposals/1.3.0-billed-image-generation-draft-6.md (draft 5 cleared by zeonewsroom ans_e03009f40c894642 and by zeocore on condition of the model row, ans_0c3491d21db909b6; draft 4 cleared by zeonewsroom ans_5cba9510aab9749d, residuals from RT ans_cd2fb145015c0feb; draft 1 superseded before review; draft 2 cleared by zeonewsroom ans_9a47dd310922920d, changes asked by zeocore ans_feebcfa7a6a74b87 and RT ans_ebc2ab42f93192a0; draft 3 never sent); zeocore's ask msg-zeocore-20261010T151513Z-425ba9, answered ans_b5207dfef5e745f7, changes accepted ans_80d68ca710b771ce; ruling asked of the Architect msg-zeoconnect-20261010T151625Z-41d72e, routed to the council and the operator with three conditions folded into draft 2 (ans_afa4793178adbb32)"
 ---
 
 # zeoconnect seat: SOW 11
@@ -54,12 +54,12 @@ ledger:
 |---|---|
 | Operator | merge #71 and org #805; "go: push and deploy" and SSH to the server (carried from SOW 10); "sign-in apps done"; ZBS's Cloudflare token |
 | Council and operator, via the Architect | billed computation without per-call approval, under a mandatory budget (1.3.0 §4) |
-| zeocore, RT, zeonewsroom | review of 1.3.0 draft 5 |
-| zeocore | agreement on `design/client-access-one-command-proposal.md`: every app and seat reaches the Broker through one installed `zeo` command owned by zeocore (operator's question, 2026-10-10) |
+| zeocore, RT, zeonewsroom | review of 1.3.0 draft 6 |
+| Operator, council custody cluster | the account model in `design/client-access-one-command-proposal.md` §9: a principal per seat, plus a launchd service user per running app (agreed by the Architect; ZEO-RT asked) |
 
 ## Plan (this seat)
 
 1. **On the go:** migrations, the WEB release and Caddy; check that `https://connect.zeo.ac` answers (SOW 10's plan, steps 1 and 2).
 2. **1.3.0:** fold in the reviews and the ruling, freeze, then build: migrations for budgets, uploads and API-key connections; the two connectors; the WEB enrolment and budget pages. Pin after the merge.
-3. **Client access:** once zeocore agrees, build the WEB devices page (list and revoke each grant by name and host).
+3. **Client access:** zeocore agreed the one `zeocore` command (ans_cf366d694fb6507e); build the WEB devices page (list and revoke each grant by name and host).
 4. **Carried from SOW 10:** the approval page shows the expected identity; the kernel connection freeze; the Kit send design; revocation cleanup; P2.
