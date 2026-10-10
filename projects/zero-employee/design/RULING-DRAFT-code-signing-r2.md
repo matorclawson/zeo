@@ -2,7 +2,7 @@
 genre: ruling-draft
 title: "Every runnable the org builds is code-signed in its release step: the org's own identity for internal tools, the operator's Developer ID with notarisation for anything distributed, one sign-and-verify step in the shared release component, and key access touched only by the operator"
 authority: operator
-status: DRAFT
+status: SUPERSEDED-BY RULING-DRAFT-code-signing-r3.md
 revision: 2
 supersedes: RULING-DRAFT-code-signing-r1.md
 drafted_by: zeo-ledger
@@ -13,7 +13,7 @@ requested_by: "the operator, 2026-10-10 ~20:55Z, relayed by the Architect (msg-a
 in_force: "when the operator signs this exact text: his written 'signed' with this file's sha256, recorded as a receipt"
 ---
 
-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DRAFT` revision 2, not in force · **Supersedes:** r1 · **Source:** the Architect's framing of the operator's direction, 2026-10-10
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY r3`, never in force · **Supersedes:** r1 · **Source:** the Architect's framing of the operator's direction, 2026-10-10
 
 **What r2 changes, on the operator's decisions of 2026-10-10 ~22:05Z:**
 - the hand-signed transition, r1's section 7 item 4 and now section 8 item 4, is kept by the operator; it now
