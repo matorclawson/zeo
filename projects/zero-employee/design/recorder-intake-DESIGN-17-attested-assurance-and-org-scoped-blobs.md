@@ -5,8 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-10'
 updated: '2026-10-10'
-status: DECIDED
-decided_into: "recorder-intake/v1, the contract rodriveracom/zeorecorder implements; zeorecorder PR 2 at f42ef9c"
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-18-structured-charters-and-coverage.md"
 supersedes: recorder-intake-DESIGN-16-frontmatter-subset-and-no-redirects.md
 requested_by: "the Architect's first review of zeorecorder PR 2 and PR 3 (msg-architect-zeorecorder-2-3-r6-architect-review): whois was caller-asserted; blobs were readable across orgs and confirmed guessed content; read-only seats could upload; JSON routes need a body deadline; and numbers where a string is expected"
 owner_seat: zeo-ledger
@@ -26,7 +26,7 @@ APPROACHES:
 
 NOT DECIDING HERE: the separate socket a proxy running as its own user will need, or per-seat users. Each comes when that account exists.
 
-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DECIDED`, in force as part of `recorder-intake/v1` · **Supersedes:** DESIGN-16, which it incorporates in full
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-18`, which incorporates this text in full · **Supersedes:** DESIGN-16, which it incorporates in full
 
 # DESIGN-17: attested assurance, and blobs scoped to an org
 
