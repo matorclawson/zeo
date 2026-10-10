@@ -13,6 +13,7 @@ authority: "Architect thread 2026-10-10-release-not-checkout-principle; ZEOCORE-
 status: DESIGN
 lifecycle: DECISION-RECORD
 issue_first: true
+restaufwand: 4   # (1) the Architect reviews this plan, (2) SOW-14's component and the adapter q22 names, (3) Newsroom's release.yaml, installer and §5 Makefile and CLI PR, (4) the first tag, after which the checkout paths are development-only
 done_when: "the Architect approves this plan; ZEOCORE-SOW-14's component and its first adapters exist; Newsroom's release.yaml and installer PR land; the local stack and the operator CLI run only from an installed release"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeonewsroom
