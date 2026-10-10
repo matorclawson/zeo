@@ -5,8 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-10'
 updated: '2026-10-10'
-status: DECIDED
-decided_into: "recorder-intake/v1, the contract rodriveracom/zeorecorder implements; the reader is zeorecorder PR 3"
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-17-attested-assurance-and-org-scoped-blobs.md"
 supersedes: recorder-intake-DESIGN-15-closed-response-headers.md
 requested_by: "the operator, 2026-10-10: the Recorder reads frontmatter with its own strict reader, not gopkg.in/yaml.v3; and ZEO-LEDGER's promise, made to zeomessenger after DESIGN-15, to state that the Recorder never answers 3xx"
 owner_seat: zeo-ledger
@@ -27,7 +27,7 @@ APPROACHES:
 
 NOT DECIDING HERE: memory/v2's own field rules, such as which fields must be strings; or how the importer handles a refused legacy header, which the importer design decides.
 
-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DECIDED`, in force as part of `recorder-intake/v1` · **Supersedes:** DESIGN-15, which it incorporates in full
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-17`, which incorporates this text in full · **Supersedes:** DESIGN-15, which it incorporates in full
 
 # DESIGN-16: the frontmatter subset, and no redirects
 
