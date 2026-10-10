@@ -1,6 +1,8 @@
 ---
+project: pomar
+requested_by: "operator directive 2026-10-10: schema repair of historical intake copies"
 created: 2026-10-09
-updated: 2026-10-09
+updated: 2026-10-10
 status: HELD
 lifecycle: HANDOVER
 schema_rev: 17
@@ -48,3 +50,5 @@ Three owned reservations run once through the reviewed shared lock, with normal 
 Completed workflow Swift output released2,112,888,832 allocated bytes after empty open-file observations and a small sealed native-log supplement. Remaining completed own caches are released only after all queued users terminate and source/log recovery verification. Source, provider state, originals and old seals remain intact. The new specifically authorized cold development coordinator is intentionally RUNNING; other development/permanent services were not stopped or replaced. Its live runtime store and changing run log are excluded from consistent source/record backup: active writer67578 remains, and the completed sampled inspection is not an atomic store snapshot. Complete source bundles and private base plus ordered deltas are required; patches or linked .git files alone are not recovery. New final preservation seal records exact restore verification and sizes; no large image/cache checkpoint is copied.
 
 This is local owner evidence and a continuation record, not Ledger integration, permanent CI/service clearance, retirement of a retained environment, provider action revocation, retained-e7 signature or organizational admission. Those existing owner steps remain separate.
+
+2026-10-10 intake metadata repair: project and requested_by added for canonical schema admission; the historical observation/body is retained. The exact prior copy at02c6cb28 remains in the verified private backup. This does not reconstruct a new contemporaneous observation or grant.
