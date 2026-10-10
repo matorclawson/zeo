@@ -2,7 +2,7 @@
 genre: ruling-draft
 title: "One actor permissions policy for every seat, generated from one reviewed source: seats work on forks and open fork-to-gold PRs, the Architect approves, only the merger merges, only the operator administers; no per-seat exceptions"
 authority: operator
-status: DRAFT
+status: SUPERSEDED-BY RULING-DRAFT-actor-permissions-policy-r3.md
 revision: 2
 supersedes: RULING-DRAFT-actor-permissions-policy-r1.md
 drafted_by: zeo-ledger
@@ -14,7 +14,7 @@ requested_by: "the operator, 2026-10-10: 'each claude seat seems to have differe
 in_force: "when the operator signs this exact text: his written 'signed' with this file's sha256, recorded as a receipt. Section 3's merger row binds only once amendment 3 r12 is in force"
 ---
 
-**Created:** 2026-10-10 · **Status:** `DRAFT` revision 2, not in force · **Supersedes:** r1 · **Design:** the Architect's actor permissions proposal v3 · **Amends:** RULING-467 · **Depends on:** amendment 3 r12
+**Created:** 2026-10-10 · **Status:** `SUPERSEDED-BY r3`, never in force · **Supersedes:** r1 · **Design:** the Architect's actor permissions proposal v3 · **Amends:** RULING-467 · **Depends on:** amendment 3 r12
 
 # Ruling draft: one actor permissions policy
 
