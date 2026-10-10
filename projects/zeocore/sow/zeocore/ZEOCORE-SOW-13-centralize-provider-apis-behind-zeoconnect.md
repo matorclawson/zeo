@@ -1,0 +1,98 @@
+---
+sow: zeocore
+n: 13
+rev: a
+supersedes: none
+schema_rev: 17
+genre: sow
+project: zeocore
+created: 2026-10-10
+updated: 2026-10-10
+requested_by: "operator, 2026-10-10: ask all the seats which APIs they use and implement them; stop depending on .env variables spread across repos and centralize them through the hosted ZEOconnect, powered by zeocore"
+cites: "ZEOCORE-SOW-12 (images, Broker 1.3.0, the zeocore command); zeocore #94, #95, #96; inventory request msg-zeocore-20261010T160525Z-0e9e71"
+status: DESIGN
+lifecycle: DECISION-RECORD
+issue_first: true
+restaufwand: 5   # (1) every seat's inventory in, (2) a priority order agreed with ZEOconnect and the Architect, (3) one Broker contract proposal per provider family, (4) zeocore clients and commands per family, (5) each seat switched over and its .env keys retired
+next_three_acts: ["collect the six missing inventories (ducktyper beyond images, pomar, pomar-cc, profrod, zeo-rt, zeoapp)", "agree the order in §4 with ZEOconnect and the Architect, and put the out-of-scope calls in §5 to the council", "draft the first family's Broker contract proposal: LLM chat as billed computation"]
+done_when: "every in-scope provider in §3 is served through ZEOconnect and each seat has retired its .env copy, or the council has ruled it out of scope"
+sow_repo: rodriveracom/org-zeroemployeeorg
+sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow13
+work_repo: zeroemployeeorg/zeocore
+branch: records/zeocore-sow13-api-centralization
+last_host: matormini
+last_head_sow_repo: b8d549984
+last_head_work_repo: a5f0f2a3
+open_questions:
+  - id: zeocore#13#missing-inventories
+    q: "ducktyper (beyond images), pomar, pomar-cc, profrod, zeo-rt, zeoapp have not answered yet"
+    status: OPEN
+  - id: zeocore#13#github-custody
+    q: "council: do GitHub identities (gh as matorclawson, role Apps) belong in the Broker? ZEO-LEDGER recommends not (R-36, amendment 3 r11); zeomessenger reports the shared-UID gh token"
+    status: OPEN
+  - id: zeocore#13#payments-and-app-infra
+    q: "council: are payment processors (Stripe, Revolut Merchant) and app infrastructure (Supabase service role, database URLs) in scope for the Broker, or do they stay with each deployed app?"
+    status: OPEN
+ledger:
+  - claim: inventory-round-1
+    state: FINDING
+    commit: n/a
+    check: "answers by zmail: zeoconnect ans_4c8e8b98, zbs ans_9d89f0ab plus fix, rasa ans_18e3a7a1, zeo-ledger ans_3293958b, zeonewsroom ans_e64ea637, zeomessenger ans_7b4b78db, zeocreator ans_c026e48d; a read-only code scan on matormini (env var names only; a correction is on record that the scan opened .env files for names)"
+---
+
+# ZEOCORE-SOW-13: centralize provider APIs behind ZEOconnect
+
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DESIGN`
+
+## 1. The ask
+
+The operator: ask every seat which APIs it uses and implement them, so that no seat depends on `.env` keys spread across repos. Every provider credential moves into the hosted ZEOconnect Broker's custody, and apps reach it through zeocore: the `zeocore` command for any language (#94, #96), or the Python library.
+
+## 2. How each API arrives
+
+Each provider family follows the path images took in SOW-12:
+1. the seats' real calls are surveyed;
+2. ZEOconnect writes a Broker contract proposal (class: read, billed computation or effect);
+3. zeocore, RT and zeonewsroom clear it;
+4. zeocore builds the client and the command against it;
+5. the seat switches over and retires its `.env` copy.
+
+Effects keep exact browser approval. Billed computation uses 1.3.0's budget class, once council item 12 is ruled.
+
+## 3. Inventory so far (env var names only)
+
+| Family | Who | Calls | Class | Today |
+|---|---|---|---|---|
+| Images | DuckTyper, ZBS | Gemini image (Interactions; ZBS at 4K, 16:9), Recraft generate (`recraftv4_1`, `controls.colors`), image-to-image, remove background, vectorize, crisp upscale, credits | billed | In 1.3.0 (draft 6 cleared). ZBS's 4K, `recraftv4_1` and crisp upscale have been raised with ZEOconnect for draft 7 or 1.3.1 |
+| LLM chat | Rasa, zeonewsroom (Runtime-injected), DuckTyper and sovereign-agent (Nebius), profrod-site, quackverse, ainews | OpenAI Responses and Chat Completions (SSE, exact usage, `prompt_cache_key`, pinned models), Anthropic, Nebius (OpenAI-compatible) | billed | zeocore has llms clients; not hosted |
+| Speech | Rasa, DuckTyper | Speechmatics realtime ASR (WebSocket, 20 ms frames) and TTS preview; ElevenLabs and Rime TTS | billed | Neither in zeocore nor hosted. Realtime ASR needs a streaming relay, not request and answer |
+| YouTube | ZBS | `liveBroadcasts.insert` and `.list`, `videos.update` (chapters), live chat polling with an API key | effects and reads | Upload, thumbnail, captions and playlists are hosted; these are gaps |
+| Posting and email | DuckTyper, profrod-site, ainews | Buffer posts, S3-compatible media upload, Resend email, Kit tags and sequences | effects | Kit partly hosted (drafts); the rest are gaps |
+| Payments | profrod-site | Stripe checkout and webhooks, Revolut Merchant checkout | effects | Out of scope unless the council rules otherwise (§5) |
+| App infrastructure | ZEOconnect, zeonewsroom, profrod-site, ducktyper | Supabase URLs and keys, database URLs, service tokens | config | Not provider credentials; stays with each deployed app (§5) |
+| GitHub | ZEO-LEDGER, most seats via `gh` | REST through `gh` and role Apps | effects | Council question (§5) |
+
+Seats with nothing to move: zeocreator (credential-free by design, enforced by tests), zeomessenger (no credentials; it flags the shared-UID `gh` token) and zeonewsroom (no `.env` keys; everything already goes through zeocore, ZEOconnect or Runtime).
+
+## 4. Proposed order
+
+Ordered by reach first, then by how much custody it removes:
+1. **Images** (in flight), plus ZBS's additions.
+2. **LLM chat**, as billed computation: the widest use (Rasa, Newsroom through Runtime, DuckTyper, sovereign-agent, profrod-site). Rasa's requirements make it exacting:
+   - streaming SSE, with exact usage and raw responses kept;
+   - no model substitution and no hidden prompts;
+   - durable dispatch ids and reconciliation;
+   - exactly one dispatch, with no retry or fallback.
+3. **TTS** (ElevenLabs, Rime, Speechmatics preview), billed, request and answer.
+4. **YouTube** gaps: live broadcasts, metadata edits and live chat reads.
+5. **Posting and email** effects: Buffer, Resend, Kit tags and sequences, S3 media.
+6. **Realtime ASR**, which needs a WebSocket relay design in the Broker. It goes last because it changes the Broker's shape.
+
+## 5. For the council
+
+- **GitHub:** ZEO-LEDGER recommends keeping GitHub identities out of the Broker, because it would gather powers that r11 separates. zeomessenger reports that the `gh` token for matorclawson is readable by every seat on this host.
+- **Payments and app infrastructure:** do payment processors and app infrastructure secrets belong in the Broker? The recommendation is no for app infrastructure. Payments should be a separate ruling.
+
+## 6. Status
+
+2026-10-10: the request went to 13 seats. Seven answered, and a read-only code scan cross-checks them. ZBS's image needs have gone to ZEOconnect.
