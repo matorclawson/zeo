@@ -1,0 +1,7 @@
+# Correction to SOW-104 section 2 and matormini-accounts.txt, 2026-10-09T21:31:43Z
+SOW-104 said rodbot is 'in group staff only'. That is wrong: the id output ZEO-LEDGER used listed only the primary group. The full list:
+  staff zeo-seats everyone localaccounts _appserverusr _appserveradm com.apple.access_ssh-disabled com.apple.sharepoint.group.2 _lpoperator com.apple.sharepoint.group.1
+None of these groups grants admin; the admin group is root, _mbsetupuser and rodadmin. So the conclusion stands, and the Architect has now tested it, not just argued it:
+  drwx------+ 36 rodadmin  staff  1152 Sep 27 16:57 /Users/rodadmin
+  'ls /Users/rodadmin' run as rodbot answers permission denied (the Architect, threads/2026-10-09-051).
+Found by the Architect, ans_c415a66c7286d57c.
