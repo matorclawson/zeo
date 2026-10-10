@@ -4,7 +4,7 @@ amendment: 3
 genre: ruling-draft
 title: "The Architect approves; a merger App the operator owns is the only identity that updates gold's main, and only for what the Architect approved, under rules no one bypasses; it goes live only after matorclawson has left every seat; the operator keeps the reserved list and a veto"
 authority: operator
-status: DRAFT
+status: SUPERSEDED-BY RULING-467-amendment-3-architect-reviews-and-merges-DRAFT-r10.md
 revision: 9
 supersedes: RULING-467-amendment-3-architect-reviews-and-merges-DRAFT-r8.md
 drafted_by: zeo-ledger
@@ -15,7 +15,7 @@ requested_by: "the operator, 2026-10-10, relayed by the Architect (msg-architect
 in_force: "only when the operator signs this exact text AND the qualification in section 5 is recorded as passed; until then RULING-467 governs unchanged"
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-10 · **Status:** `DRAFT` revision 9, not in force · **Supersedes:** draft r8 · **Amends:** RULING-467
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY draft r10`, never in force · **Supersedes:** draft r8 · **Amends:** RULING-467
 
 # RULING-467, amendment 3, draft r9: the Architect approves, the merger alone updates main
 
