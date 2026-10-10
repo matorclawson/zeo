@@ -5,8 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-10'
 updated: '2026-10-10'
-status: DECIDED
-decided_into: "recorder-intake/v1, the contract rodriveracom/zeorecorder implements; its first consumer is ZEO-RT's navigation renderer, against fixtures/topology-input-v1.json"
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-19-charter-relations-and-bounded-coverage.md"
 supersedes: recorder-intake-DESIGN-17-attested-assurance-and-org-scoped-blobs.md
 requested_by: "ZEO-RT (ans_15df52db30a74711, ZEO-RT-SOW-140): carry a structured charter and coverage contract into the next revision and pin a fixture for the first renderer; and zeomessenger (ans_d13eb089b879a908): a repeated query parameter refused by the proxy first"
 owner_seat: zeo-ledger
@@ -26,7 +26,7 @@ APPROACHES:
 
 NOT DECIDING HERE: how ZEO-RT lays out the rendered views; or operational authority, which stays Runtime's.
 
-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DECIDED`, in force as part of `recorder-intake/v1` · **Supersedes:** DESIGN-17, which it incorporates in full
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-19`, which incorporates this text in full · **Supersedes:** DESIGN-17, which it incorporates in full
 
 # DESIGN-18: structured charters, and coverage
 
