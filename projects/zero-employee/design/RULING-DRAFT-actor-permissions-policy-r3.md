@@ -1,0 +1,155 @@
+---
+genre: ruling-draft
+title: "One actor permissions policy for every seat, generated from one reviewed source: seats work on forks and open fork-to-gold PRs, the Architect approves, only the merger merges, only the operator administers; no per-seat exceptions"
+authority: operator
+status: SUPERSEDED-BY RULING-DRAFT-actor-permissions-policy-r4.md
+revision: 3
+supersedes: RULING-DRAFT-actor-permissions-policy-r2.md
+drafted_by: zeo-ledger
+created: '2026-10-10'
+updated: '2026-10-10'
+amends: "ruling/RULING-467-golden-repos.md: its conformance sentence 'the only pull requests into golden repos are the architect's batches', and R-36c's App ownership and key custody"
+depends_on: "RULING-467 amendment 3 draft r12, for the merger; until it is in force, only the operator merges"
+requested_by: "the operator, 2026-10-10: 'each claude seat seems to have different permissions on what they are allowed to do, some of them can't even open prs! We need to unify this and have a very structure policy by actors'; his rulings on the Architect's proposal v3 (forks; the merger as a zeocore app; 'we are a single institution with unified rules and best practices, we must unify everything and re-use components'; Codex seats under the same policy); and his answer to ZEO-LEDGER that golden repos stay under his accounts and only the merger merges (ZEO-LEDGER SOW-147); and his decision that release promotion is his standing rule per target (msg-architect-release-promotion-decision-zeo-ledger), with ZEOconnect's one standing-approval design (org PR 810, d857902a); and his decision 5 on seat App ownership (msg-architect-app-ownership-decision5-zeo-ledger)"
+in_force: "when the operator signs this exact text: his written 'signed' with this file's sha256, recorded as a receipt. Section 3's merger row binds only once amendment 3 r12 is in force"
+---
+
+**Created:** 2026-10-10 · **Status:** `SUPERSEDED-BY r4`, never in force · **Supersedes:** r2 · **Design:** the Architect's actor permissions proposal v3 · **Amends:** RULING-467 · **Depends on:** amendment 3 r12
+
+# Ruling draft: one actor permissions policy
+
+**What r3 changes:** the operator's decision 5. The seat Apps are owned by his `rodriveracom` account as public Apps,
+installed on `matorclawson`'s forks, with their keys only in ZEOconnect's custody. It amends R-36c (section 6b).
+
+**What r2 changed:** release promotion is the operator's standing rule per target, not a per-release act (section 3a),
+and standing approvals of every kind follow one model (section 3b).
+
+## 1. Who owns what
+
+- **Golden repositories stay under the operator's accounts** (`rodriveracom`, `zeroemployeeorg`).
+- **Forks are owned by `matorclawson`,** one per golden repository, as RULING-467 already says.
+- **A seat's "own fork" is its own branch prefix in that fork,** `<seat>/...`. GitHub allows one fork of a repository per
+  owner account, so seats share the fork and are kept apart by its rules: each seat's role App may update only its own
+  prefix.
+- **Only the merger merges into gold** (amendment 3 r12).
+- **`matorclawson`,** the Architect's identity, approves and administers nothing on gold.
+
+## 2. One source, every layer generated
+
+- **`actors.yaml`, in the tools repository,** names every actor, its role, its repositories and its branch prefix. It is
+  changed only by reviewed PRs: the Architect reviews, and the operator rules.
+- **Every enforcement layer is generated from it,** never edited by hand:
+  1. GitHub: App permissions per role, and rulesets per repository, on gold and on the forks;
+  2. ZEOconnect's role topology, which decides who may receive which push or PR token;
+  3. each Claude seat's `.claude/settings.json`;
+  4. each Codex seat's configuration, with no `danger-full-access` and no approval `never`.
+- **A drift check fails when any layer differs from what the policy produces.**
+- **A runtime that cannot enforce the policy holds:** it does not run unrestricted.
+
+## 3. What each role may do
+
+| Capability | Every seat | Architect | Merger | Operator |
+|---|---|---|---|---|
+| read what it works with | yes | yes | yes | yes |
+| edit and commit in its own worktree | yes | its own repository only | no | — |
+| push to its own branch prefix on the fork | **yes** | its own repository only | no | — |
+| open and update a PR from its prefix into gold | **yes** | its own repository only | no | — |
+| comment on its own PRs and threads | yes | yes, on every seat's | no | — |
+| approve, by the `architect/approve` status | no | **only it** | no | — |
+| merge into gold | no | no | **only it**, under amendment 3 r12 | break-glass only |
+| force-push, delete branches or tags, rewrite history | no | no | no | reserved |
+| settings, rulesets, secrets, Actions secrets | no | no | no | **only the operator** |
+| promote a reviewed, signed release to a target | no | no | no | **the operator's standing rule** for that target (section 3a) |
+| other deploys, and tags on gold | no | no | no | **only the operator** |
+| read or print credentials (`.env`, `*.pem`, `security`, `gh auth`) | no | no | no | — |
+| destructive local commands (`rm -rf`, `git clean`, `reset --hard` outside its own worktree) | no | no | no | — |
+
+### 3a. Release promotion
+
+- **The operator sets a standing rule once per target** (PyPI, the website, the studio, the App, ZEOconnect itself, and
+  others), as an append-only, receipted record in ZEOconnect's web page.
+- **A release that has passed review, CI and signing is then promoted automatically under that rule,** by a protected
+  promotion executor, with no per-release click.
+- **Neither the authoring seat nor any builder promotes.**
+
+### 3b. One standing-approval model
+
+**Budgets for billed computation (council item 12), the role policy behind ZEOconnect's tokens, and release promotion**
+are one class of record: set by the operator, append-only, receipted. ZEOconnect's standing-approvals design (org PR 810)
+is that model, and this ruling cites it rather than defining a second one.
+
+**The records seat (zeo-ledger) and the runtime seat (zeo-rt)** are seats like every other. Their own lanes (for example
+zeo-ledger's records lanes, D2 v14) are entries in `actors.yaml`, not exceptions.
+
+**Release tags on forks** stay as RULING-467's R-36l rules them. Tags on gold are the operator's alone, as RULING-467
+already says, so R-36l needs no change.
+
+## 4. No exceptions; legacy paths expire
+
+**There are no per-seat exceptions.** Each of these legacy paths keeps running only as a named, expiring transition,
+until one unified mechanism replaces it:
+- seats pushing branches straight to gold, until the forks and their rulesets exist;
+- profrod's Hetzner deploy chain;
+- zbs's studio deploy;
+- rasa's in-memory `.env` keys;
+- zeoapp's build venue.
+
+**Each transition is listed in `actors.yaml`** with its owner and an expiry date the operator sets. A transition past its
+expiry fails the drift check.
+
+**One deploy mechanism, one release path, one credential path (ZEOconnect) and one toolset** replace them, reusing
+existing components. zeo-rt and zeocore design them.
+
+## 5. The limit, named
+
+- **Every seat on matormini runs as one macOS user** and, today, as one GitHub account.
+- **So Claude and Codex settings are guard rails, not a boundary.** A seat could step around its own settings.
+- **The boundary is GitHub's rulesets today,** and per-seat principals tomorrow (council item 11).
+- **No push- or merge-capable token goes to a shared caller** before those principals exist.
+
+## 6. Amendment to RULING-467
+
+**Its conformance sentence**, "the only pull requests into golden repos are the architect's batches", becomes:
+
+> pull requests into golden repos come only from a seat's branch prefix on the `matorclawson` fork, opened through that
+> seat's role App, or from the Architect's batches
+
+**Everything else in RULING-467 stands,** including that nothing enters a golden default branch without an approved exact
+head and a green required check, with no bypass. Who merges is amendment 3's.
+
+### 6b. R-36c, App ownership and keys
+
+**R-36c's "each App is owned by `matorclawson` and private" becomes:**
+- each seat role's App (`mator-master`, `mator-steward`, `mator-principal` and any later role) is owned by the operator's
+  `rodriveracom` account, as a public App ("Any account");
+- it is installed only on `matorclawson`'s account, meaning only on the forks;
+- `matorclawson` cannot generate or hold its keys.
+
+**R-36c's per-device Keychain keys become** keys held only in ZEOconnect's custody. ZEOconnect pins each App's
+installation ids and mints only against those (the keymaster decisions, ZEO-LEDGER SOW-142 and SOW-143). The
+merger App stays outside ZEOconnect, in the merger's own custody.
+
+**The guarantee that changes, named.** A private App owned by `matorclawson` could only ever be installed on
+`matorclawson`'s account, so it could never reach a golden repo by construction. A public App owned by `rodriveracom`
+could be installed on the operator's own golden repos. That guarantee is now held by three checks instead of one fact:
+1. an installation readback, at qualification and in the drift check, showing each seat App installed on
+   `matorclawson`'s account and nowhere else;
+2. ZEOconnect minting only against the pinned fork installation ids;
+3. gold's rulesets: only the merger updates `main`, and every change arrives by PR (amendment 3 r12), so even a
+   mistaken installation on gold cannot push.
+
+**The gain:** `matorclawson`, the Architect's identity, can no longer generate a seat's key.
+
+**Unchanged from R-36c:** one App per role, tokens scoped to one fork and the work's permissions, no Administration,
+no commit-status or checks write, Workflows permission for the steward's App on public forks only, and each actor's git
+author set to its role's App identity.
+
+## 7. Coming into force
+
+1. **The operator signs this exact text.**
+2. **zeo-rt and the Architect build `actors.yaml` and its projections,** run first as a dry run whose output the operator
+   sees.
+3. **The operator applies the GitHub rulesets** from a paste-ready guide, gold and forks, and creates the seat Apps
+   under `rodriveracom`, installed only on `matorclawson`'s account; the installation readback confirms it.
+4. **The baseline goes live for every seat at once:** zeocore and zeocreator can then open PRs.
+5. **The merger row binds when amendment 3 r12 is in force.**

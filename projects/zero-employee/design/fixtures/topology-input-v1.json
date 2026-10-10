@@ -1,0 +1,87 @@
+{
+  "fixture": "recorder-intake DESIGN-18 topology-input-v1: a fictional org, one page, coverage incomplete",
+  "request": "GET /v1/views/topology-input?org=example",
+  "response": {
+    "grants_generation": 7,
+    "snapshots": [
+      {"org": "example", "generation": 3, "as_of_commit": "1111111111111111111111111111111111111111"}
+    ],
+    "items": [
+      {
+        "charter_of": "org", "subject": "example", "label": "Example Org",
+        "relations": [{"rel": "governed-by", "of": "ruling", "id": "EX-RULING-000001"}],
+        "facts": {"founded": "2026-01-15"},
+        "state": "adopted",
+        "record_ref": {"spec": "record_ref/v1", "repo": "rodriveracom/mem-example", "ref": "main",
+          "commit": "1111111111111111111111111111111111111111", "path": "docs/charter/000/EX-CHARTER-000001/r001.md",
+          "sha256": "a000000000000000000000000000000000000000000000000000000000000001"}
+      },
+      {
+        "charter_of": "project", "subject": "alpha", "label": "Project Alpha",
+        "relations": [{"rel": "part-of", "of": "org", "id": "example"}],
+        "facts": {},
+        "state": "adopted",
+        "record_ref": {"spec": "record_ref/v1", "repo": "rodriveracom/mem-example", "ref": "main",
+          "commit": "1111111111111111111111111111111111111111", "path": "docs/charter/000/EX-CHARTER-000002/r001.md",
+          "sha256": "a000000000000000000000000000000000000000000000000000000000000002"}
+      },
+      {
+        "charter_of": "project", "subject": "beta", "label": "Project Beta",
+        "relations": [{"rel": "part-of", "of": "org", "id": "example"}],
+        "facts": {},
+        "state": "superseded", "superseded_by": "EX-RULING-000002",
+        "record_ref": {"spec": "record_ref/v1", "repo": "rodriveracom/mem-example", "ref": "main",
+          "commit": "1111111111111111111111111111111111111111", "path": "docs/charter/000/EX-CHARTER-000003/r001.md",
+          "sha256": "a000000000000000000000000000000000000000000000000000000000000003"}
+      },
+      {
+        "charter_of": "stream", "subject": "alpha-build", "label": "Alpha build",
+        "relations": [{"rel": "part-of", "of": "project", "id": "alpha"}],
+        "facts": {},
+        "state": "adopted",
+        "record_ref": {"spec": "record_ref/v1", "repo": "rodriveracom/mem-example", "ref": "main",
+          "commit": "1111111111111111111111111111111111111111", "path": "docs/charter/000/EX-CHARTER-000004/r001.md",
+          "sha256": "a000000000000000000000000000000000000000000000000000000000000004"}
+      },
+      {
+        "charter_of": "stream", "subject": "alpha-ops", "label": "Alpha operations",
+        "relations": [{"rel": "part-of", "of": "project", "id": "alpha"}],
+        "facts": {},
+        "state": "adopted",
+        "record_ref": {"spec": "record_ref/v1", "repo": "rodriveracom/mem-example", "ref": "main",
+          "commit": "1111111111111111111111111111111111111111", "path": "docs/charter/000/EX-CHARTER-000005/r001.md",
+          "sha256": "a000000000000000000000000000000000000000000000000000000000000005"}
+      },
+      {
+        "charter_of": "seat", "subject": "seat-one", "label": "Seat One",
+        "relations": [{"rel": "seated-in", "of": "org", "id": "example"}, {"rel": "runs", "of": "stream", "id": "alpha-build"}],
+        "facts": {},
+        "state": "adopted",
+        "record_ref": {"spec": "record_ref/v1", "repo": "rodriveracom/mem-example", "ref": "main",
+          "commit": "1111111111111111111111111111111111111111", "path": "docs/charter/000/EX-CHARTER-000006/r001.md",
+          "sha256": "a000000000000000000000000000000000000000000000000000000000000006"}
+      },
+      {
+        "charter_of": "seat", "subject": "seat-two", "label": "Seat Two",
+        "relations": [{"rel": "seated-in", "of": "org", "id": "example"}, {"rel": "runs", "of": "stream", "id": "alpha-ops"}],
+        "facts": {},
+        "state": "adopted",
+        "record_ref": {"spec": "record_ref/v1", "repo": "rodriveracom/mem-example", "ref": "main",
+          "commit": "1111111111111111111111111111111111111111", "path": "docs/charter/000/EX-CHARTER-000007/r001.md",
+          "sha256": "a000000000000000000000000000000000000000000000000000000000000007"}
+      }
+    ],
+    "coverage": {
+      "complete": false,
+      "missing": [{"charter_of": "stream", "subject": "beta-docs"}],
+      "superseded_only": [{"charter_of": "project", "subject": "beta"}],
+      "denied": 1,
+      "as_of_commit": "1111111111111111111111111111111111111111"
+    }
+  },
+  "expect": {
+    "render_as_complete": false,
+    "why": "beta-docs is named by a document but has no charter; beta's only charter is superseded by a ruling that closed the project (EX-RULING-000002), with no adopted charter after it; one required subject sits in a project this seat cannot read",
+    "never": ["mint a lease, binding or seat", "treat a label as an ID", "draw beta as a current project", "omit the incompleteness"]
+  }
+}
