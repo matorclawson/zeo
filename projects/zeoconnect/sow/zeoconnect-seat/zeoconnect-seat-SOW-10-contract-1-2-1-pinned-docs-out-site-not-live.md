@@ -70,7 +70,7 @@ The operator saw Cloudflare's 521 on 2026-10-10.
 | Waiting on | What |
 |---|---|
 | Operator | "go: push and deploy"; allow SSH to the server for this seat; run the sign-in guide and say "sign-in apps done"; decide ZBS's Cloudflare token |
-| zeocore, RT, zeonewsroom | review of 1.2.2 draft 2 (`design/contract-proposals/1.2.2-connection-binding-changed-code-draft-2.md`): a stable `code` on the §9 re-enrolment 400 for declared clients (the header alone), and one precedence rule, a changed request before the re-enrolment 400. Draft 1 was cleared by zeonewsroom `ans_75f4b7a825655856` and zeocore `ans_abc937cbe3c56d97`, with notes folded into draft 2 |
+| zeocore, RT, zeonewsroom | review of 1.2.2 draft 3 (`design/contract-proposals/1.2.2-connection-binding-changed-code-draft-3.md`): a stable `code` on the §9 re-enrolment 400 for declared clients, and one precedence change, a changed request before the re-enrolment 400, subordinate to 1.2.1's §9 and §6a.2.6. Draft 2 was cleared by zeocore `ans_2f11edf3e6081473` and zeonewsroom `ans_ace8d54ec272df35`; RT `ans_a4f395f1b4aa37f3` asked for the narrower precedence text |
 
 ## Plan (this seat)
 
