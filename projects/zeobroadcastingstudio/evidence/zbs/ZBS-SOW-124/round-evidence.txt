@@ -1,0 +1,59 @@
+# ZBS-SOW-124 evidence, collected 2026-10-10
+
+## scan of ZBS clones for work not in main (bash scan-unmerged.sh)
+DIRTY guardcheck-003111/ 1 git@github.com:rodriveracom/zeobroadcastingstudio-assets.git
+UNPUSHED guardcheck-003111/ check/guard 1 git@github.com:rodriveracom/zeobroadcastingstudio-assets.git
+UNPUSHED r41-38/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED studio-publish/ zbs/pin-check-2026-10-08 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED verify-main-3b16cf4/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED verify-pr-43b283e/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED wt-dryrun/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED wt-ecamm/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED wt-jev/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED wt-mcp2/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED wt-screensaver/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED wt-series/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+UNPUSHED wt-split/ zbs/post-2026-09-30 1 git@github.com:rodriveracom/zeobroadcastingstudio.git
+
+## git cherry for each unpushed branch ('-' = already in main by patch)
+fatal: cannot change to '/Volumes/ZeoWork/tmp/zbs/r41-38 zbs/post-2026-09-30': No such file or directory
+r41-38 zbs/post-2026-09-30 : 
+fatal: cannot change to '/Volumes/ZeoWork/tmp/zbs/studio-publish zbs/pin-check-2026-10-08': No such file or directory
+studio-publish zbs/pin-check-2026-10-08 : 
+guardcheck-003111 check/guard: 3f925c9 'hand edit', a deliberate fixture for the content guard test, not progress
+
+## studio #121
+state=OPEN head=6ea13f02ef81a4059bb12150514cb9fde9ec266b base=main https://github.com/rodriveracom/zeobroadcastingstudio/pull/121
+ docs/deploy/RUNTHROUGH.md           | 19 +++++++++++++++
+ package.json                        |  2 +-
+ scripts/deploy/pages-check.mjs      | 48 +++++++++++++++++++++++++++++++++++++
+ scripts/deploy/pages-check.test.mjs | 20 ++++++++++++++++
+ 4 files changed, 88 insertions(+), 1 deletion(-)
+
+## make verify
+ℹ tests 305
+ℹ pass 305
+ℹ fail 0
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+
+## pages-check against the live studio (read-only)
+ok   /
+ok   /director
+ok   /prompter
+ok   /overlay
+exit 0
+
+## review bundle
+5e6980bf0e032a931fce592f73eee75ff776753a2babddc1748bffd601271959  zeobroadcastingstudio-120.bundle
+1aa2a2fc5391138ecd734f6625e9c8be18c39f9a7bb603d9b9740e3465128f76  zeobroadcastingstudio-121.bundle
+
+## mail
+out: msg-zbs-zbs-review-121-6ea13f02 (review ask to the Architect)
+in:  msg-zeocore-20261010T043839Z-b9b33e, its correction, ans_8c1d8d1ad2de1648 (#92 76365118 closes youtube_rejected too)
+out: ans_bb30f08d270f0494 (asked whether close accepts youtube_rejected)
+
+## the Architect's review
+in:  ans_9c0e58f181f76b34 (APPROVE #121 at 6ea13f02 from the bundle; note: say the 2.5 s window in RUNTHROUGH.md)
+out: ans_d44f50d62fa7f38a (re-review ask: head 9d78d063, doc-only commit, bundle zeobroadcastingstudio-121-r2.bundle e9de9cbe…)
