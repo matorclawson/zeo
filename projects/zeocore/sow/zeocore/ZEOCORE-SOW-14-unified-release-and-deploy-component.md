@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 14
-rev: b
+rev: c
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -14,7 +14,7 @@ status: DESIGN
 lifecycle: DECISION-RECORD
 issue_first: true
 restaufwand: 5   # (1) this draft co-authored with zeo-rt, (2) the owner and expiry inventory in §6 answered by each owner, (3) the operator adopts the shape, (4) the component built, first adapter PyPI, (5) each legacy path retired at its expiry
-next_three_acts: ["zeo-rt co-authors §4 (runtime execution, predecessor custody, resources, host actuators)", "ask each owner in §6 for its target identity, key holder and transition expiry", "send the adopted draft to the Architect and the operator"]
+next_three_acts: ["ask each owner in §6 for its target identity, key holder and transition expiry", "send the co-authored draft to the Architect and the operator for adoption", "after adoption, open the build SOW starting from the PyPI adapter"]
 done_when: "the operator adopts a unified release component, or rules otherwise; building it is a separate SOW"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow14
@@ -55,7 +55,7 @@ A release moves through fixed stages. Each stage that can have an effect runs un
 |---|---|---|
 | 1. **Manifest** | the owning seat, by PR | A reviewed `release.yaml`: what ships (artifacts named by digest), where (target), under which policy. Merged by the merger like any source. |
 | 2. **Build** | CI, with no deploy authority | Deterministic build evidence: input commit, toolchain pins and output digests. A build that doesn't reproduce the manifest's digests stops here. |
-| 3. **Sign and package** | a signing principal (its own custody) | Signatures over the exact digests. Code-signing keys never sit with source publication. |
+| 3. **Sign and package** | a signing principal (its own custody) | Signatures over the exact digests. The manifest records both the unsigned and the signed artifact digests, and the signing receipt links them. Only the unsigned build is claimed reproducible (zeo-rt, §4.4). Code-signing keys never sit with source publication. |
 | 4. **Promote** | the operator's standing rule for the target | Automatic, with no per-release click, once review, CI and signing have passed. The rule is set once per target in ZEOconnect's WEB as an append-only receipted record, the same class as budgets and role policy. Neither the authoring seat nor any builder promotes. |
 | 5. **Install and activate** | the target adapter, under the promotion | The single effect on the target, then a health check. |
 | 6. **Rollback** | the target's standing rule, or the operator | An authorised effect with its own exact artifact and target, never a blanket escape. |
@@ -94,7 +94,39 @@ The operator and seats drive it through the zeocore command (JSON lines, one exi
 
 ## 4. Runtime execution, predecessor custody, resources and host actuators
 
-To be co-authored by zeo-rt, from SOW156: where each stage executes, how a predecessor's custody passes to its successor, resource admission, and how host actuators are reached. This draft leaves the section to zeo-rt, rather than guess its shape.
+Co-authored by zeo-rt. This section is zeo-rt's text as returned (`ans_4ad1cd87…`, filed in ZEO-RT SOW157), merged unedited. It is a source-integration design. It grants no live admission, signing, account creation, installation, restart or deployment. The operator's standing promotion rule per target is an input to protected admission; a builder or author can't confer promotion authority.
+
+### 4.1 Durable execution and guarded admission
+
+Bind each execution to an immutable manifest digest, target identity, stage, adapter/version pin, execution id, authenticated principal, current incarnation and authority epoch, policy/adoption revision, expiry, expected target state and resource plan. The protected controller owns authoritative admission and stage records. A pure plan or previously returned admission object is not a transferable capability: at the actual effect boundary, revalidate current authority and expected state under the same serialised guard used for withdrawal and predecessor fencing. Queued capacity, controller admission, effect submission and terminal outcome are distinct observations.
+
+Persist a stage intent before the earliest possible effect, preserving provably-not-submitted separately from possibly-submitted. After a cut before submission, normal lifecycle admission may recover that same intent only when the persisted state and predecessor custody prove no submission occurred. After a possible submission, reconcile the original intent read-only. An unknown result remains held: neither a timeout nor a new execution id permits a general retry. Adapters must declare any external idempotency or conditional-write guarantee they actually provide; missing guarantees narrow or refuse the operation rather than inventing exactly-once effects.
+
+### 4.2 Predecessor fencing
+
+An owner-generation fence covers durable state writes and the actual actuator submission, not just the admission check. Generation/incarnation alone is insufficient for a grant withdrawn within the same incarnation; bind and recheck the authority revision too. A successor cannot gain effectful custody until the predecessor has drained or a verified boundary prevents it from submitting a late effect. Process exit, parentage, lease expiry, missing files and provider limits individually do not establish that fact. Retain unresolved submission inventory across resource release until read-only reconciliation establishes the original result. Target-state preconditions (for example the installed predecessor digest) are separate from the authority epoch and must be checked at the write boundary by the target’s real supported mechanism.
+
+### 4.3 Resources and execution venue
+
+Admission binds the actual host/architecture, execution UID, retained environment, installed toolchain digests, scratch/evidence locations, permitted network destinations and child-process limits. Use the currently verified shared host wrapper with ordinary arbitration, fresh disk/load checks, bounded workers, memory, execution time and retained output. Waiting for capacity is not a candidate run and cannot produce a pass or failure for its tests. No foreign reservation release, skip flag, guessed owner, forced process stop or retained-environment deletion is part of this workflow. Record the actual admission and exact input head; retain ownership while a child can still write, and release the own reservation only after its terminal result and relevant delegated children are reconciled.
+
+### 4.4 Host actuators and promotion
+
+Keep builder, CI receipt issuer, package/signing custodian, promotion executor and host actuator authority separate by purpose. Actors supply reviewed immutable inputs through typed requests; they cannot modify a privileged actuator’s executable, loaded configuration, key material or output custody. The protected promotion executor evaluates the Operator’s current, append-only standing rule for this exact target, the adopted rule revision/expiry, required review, exact-head CI results bound to the authorised issuer and signing requirements. A standing rule is not an unconditional permission to install or restart: apply only the stages and target scope that the adopted rule explicitly grants. Withdrawals and changed prerequisites are checked at the actual promotion effect boundary.
+
+Installation and activation are separate effects even if one adapter exposes both: persist and reconcile each intent independently, verify the delivered artifact against its manifest, verify the expected installed predecessor, then drain/fence, activate and observe health under the separately admitted stages. Preserve unsigned and signed artifact digests and the signing receipt’s relationship between them; do not promise byte-for-byte reproducibility for signing merely because the unsigned build is reproducible. Health/readback is read-only and cannot establish that an unrelated uncertain provider operation never landed. Rollback requires its own bounded authorisation and target precondition; there is no implicit repair restart or blind install retry.
+
+### 4.5 Controlled scheduling obligations and existing source
+
+Exercise two controllers paused at submission versus withdrawal/reseating; both orderings of old submission and successor admission; restart before and after durable intent and effect dispatch; late child completion; same-incarnation authority withdrawal; expected-predecessor mismatch; and resource expiry with a still-live child. Assert original uncertain custody, no fresh effect on replay, and unrelated work progressing where its own admission remains valid. These are future implementation qualifications, not results claimed by this design.
+
+Reuse inspected Runtime source at 51a0c83be30680b1a3684844fa0590b7a3159d49: releasesupport manifest/digest and signing/package records; runtimecutover Prepare/Execute/Reconcile and admission/proof handling; runtimepublication plans/receipts; selfdeploy grants, drain, host codesign and health interfaces. These are prior art to connect and test, not a claim that a generic multi-target release component already exists. zeocore owns the app/CLI workflow; Runtime owns execution state, reseating/fencing, resource admission and host actuator interfaces; Broker owns its qualified capability/result boundary; Messenger owns communication.
+
+**Ownership, per zeo-rt:**
+- zeocore owns the app and CLI workflow;
+- Runtime owns execution state, reseating and fencing, resource admission, and the host actuator interfaces;
+- the Broker owns its qualified capability and result boundary;
+- Messenger owns communication.
 
 ## 5. Controlled cuts the first build must show
 
@@ -129,4 +161,9 @@ Each must come from its owner before the path is replaced. Nothing here is verif
 - A release that has passed review, CI and signing is then promoted automatically under it, with no per-release click.
 - Neither the authoring seat nor any builder promotes.
 - §2 and §3 now say this. The Architect approved rev a (org #813 at `70752106`).
+
+2026-10-10, rev c:
+- zeo-rt co-authored §4 (ZEO-RT SOW157). It is merged as their text.
+- §2 stage 3 now records both unsigned and signed digests, from zeo-rt's §4.4 correction.
+- ZEOconnect's standing-approvals design will give `promotion_rule.requires` the manifest, build, health and rollback terms this SOW needs (`ans_6ecd066c…`).
 
