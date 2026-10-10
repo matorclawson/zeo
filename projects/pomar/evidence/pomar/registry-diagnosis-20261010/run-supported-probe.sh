@@ -27,6 +27,8 @@ attempt=np6601
 jq -e --arg script "$(shasum -a 256 "$evidence/run-supported-probe.sh" | awk '{print $1}')" '.approved == true and .script_sha256 == $script and .fixture_head == "0f344146b3c5af49259bc31364a2239b9b595071" and .probe_sha256 == "3b6d2584a1a0fbc5ed3c0968f6044e04617d9d6daafef0e703c7c231c4e2df91"' "$evidence/architect-probe-approval.json" >/dev/null
 printf '%s\n' 'Ordinary reservation admitted: fresh unsigned diagnostic preparation begins.'
 date -u +%FT%TZ > "$evidence/preparation-admitted.utc"
+[ "$(shasum -a 256 "$evidence/capacity-check" | awk '{print $1}')" = afcbbf5fd735992d9ea15b87cd83f09dc2e0e9d041f481cf6cf6b65e7010c339 ] || exit 1
+"$evidence/capacity-check" > "$evidence/measured-admission.json"
 mkdir -m 0700 "$root"
 "$pomar" venue init -root "$root"
 "$pomar" image load -root "$root" -host-bin "$helper" -layout "$layout" -catalogue node24-python314-chromium > "$evidence/image-load.log" 2>&1
@@ -39,7 +41,7 @@ mkdir -m 0700 "$root"
   -class-name registry-diagnostic -class-image node24-python314-chromium \
   -class-vcpu 2 -class-memory-mib 8192 -class-disk-peak-gib 8 -class-concurrency 1 \
   -class-time-limit 3m -class-job-user -class-npm -class-allow registry-diagnostic=rodbot \
-  -budget-vcpu 2 -budget-memory-gib 8 > "$evidence/own-manager.log" 2>&1 &
+  -budget-vcpu 2 -budget-memory-gib 9 > "$evidence/own-manager.log" 2>&1 &
 manager_pid=$!
 printf '%s\n' "$manager_pid" > "$evidence/own-manager.pid"
 hold_custody() {
