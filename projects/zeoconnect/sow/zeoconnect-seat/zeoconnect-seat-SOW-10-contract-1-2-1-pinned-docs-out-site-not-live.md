@@ -33,6 +33,11 @@ ledger:
     commit: rodriveracom/zeoconnect@510fe05
     gate: "curl https://connect.zeo.ac/ -> 521; hcloud firewall 11757450 allows 443 from Cloudflare only"
     check: "Cloudflare reaches the origin, nothing listens: WEB, its release and Caddy were never installed; the 24 migrations are not pushed"
+  - claim: contract-1.2.2-cleared-and-built
+    state: FINDING
+    commit: rodriveracom/zeoconnect@690fcd5c831892490dbf0f96e2cbee0cf33310b3
+    gate: "draft 3 cleared by zeocore, RT and zeonewsroom; frozen text confirmed by each; Architect APPROVE at this head; make verify green"
+    check: "zeoconnect #70 (open, base 510fe05e): contract/broker-contract-v1.md sha256 358bcb0f34753855b6d249573d7119071b30c573e0b3339d05c3df1347572fbc, 52611 bytes; draft 3 cleared by zeocore ans_4203368e385cf617, zeonewsroom ans_fd3258559c78fff5, RT ans_704f702dffdc2480; frozen text confirmed by zeocore ans_eceaa34bdfe638ee, zeonewsroom ans_b33c607a8cd83970, RT ans_7b699666e7cfe452; Architect ans_19a8756dc6fe28ba; 821 tests, coverage 93.48%. The pin is taken from the merge commit once the operator merges"
 ---
 
 # zeoconnect seat: SOW 10
@@ -51,6 +56,7 @@ ledger:
 | 1.2.1 pin in `contract/pins.json`; the pin test asserts four pins | #68 (`03d4d3b6`) | merged; Architect approved |
 | Eleven documents deleted from `docs/` after minting in the org (#802, `b8d54998`); code and README re-pointed | #69 (`510fe05e`) | merged; Architect approved |
 | Org records minted: design records, contract proposals, operator guides | SOW 09, org #802 | merged |
+| Contract 1.2.2 frozen and built: `code: connection_binding_changed` on the §9 re-enrolment 400 for declared clients; a used key's changed request answers before that 400 for every client | #70 (head `690fcd5c`) | open, ready to merge; draft 3 cleared and frozen text confirmed by zeocore, RT and zeonewsroom; Architect approved |
 
 ## Decisions recorded
 
@@ -70,14 +76,15 @@ The operator saw Cloudflare's 521 on 2026-10-10.
 | Waiting on | What |
 |---|---|
 | Operator | "go: push and deploy"; allow SSH to the server for this seat; run the sign-in guide and say "sign-in apps done"; decide ZBS's Cloudflare token |
-| zeocore, RT, zeonewsroom | review of 1.2.2 draft 3 (`design/contract-proposals/1.2.2-connection-binding-changed-code-draft-3.md`): a stable `code` on the §9 re-enrolment 400 for declared clients, and one precedence change, a changed request before the re-enrolment 400, subordinate to 1.2.1's §9 and §6a.2.6. Draft 2 was cleared by zeocore `ans_2f11edf3e6081473` and zeonewsroom `ans_ace8d54ec272df35`; RT `ans_a4f395f1b4aa37f3` asked for the narrower precedence text |
+| Operator | merge zeoconnect #70 (contract 1.2.2); the seat then announces the 1.2.2 pin from the merge commit and records it in `contract/pins.json` |
+| ZEO-LEDGER | integrate this records branch |
 
 ## Plan (this seat)
 
 1. **On the go:** `check_migration_receipts.py`, push the 24 migrations, then the WEB environment, release and Caddy; check `https://connect.zeo.ac` answers.
 2. **After sign-in apps are done:** turn Google and GitHub sign-in on in WEB and check `/signin`. Then tell zbs, zeocore, zeonewsroom and ZEOAPP that it serves.
 3. **The approval page:** show the expected identity (§6a.5).
-4. **1.2.2:** fold in the reviews, freeze, build (no migration), pin.
+4. **1.2.2:** frozen and built in #70; after the merge, pin it from the merge commit (`contract/pins.json`, five pins).
 5. **The kernel connection freeze:** solve it before any repair path ships.
 6. **The Kit send design:** two approval records bound to Creator's digests, to zeocreator before it is built.
 7. **Revocation cleanup:** a scheduler, and Google and Bluesky envelope deletion.
