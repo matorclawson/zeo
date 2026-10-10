@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 14
-rev: e
+rev: f
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -14,7 +14,7 @@ status: DESIGN
 lifecycle: DECISION-RECORD
 issue_first: true
 restaufwand: 5   # (1) this draft co-authored with zeo-rt, (2) the owner and expiry inventory in §6 answered by each owner, (3) the operator adopts the shape, (4) the component built, first adapter PyPI, (5) each legacy path retired at its expiry
-next_three_acts: ["ask each owner in §6 for its target identity, key holder and transition expiry", "send the co-authored draft to the Architect and the operator for adoption", "after adoption, open the build SOW starting from the PyPI adapter"]
+next_three_acts: ["send the co-authored draft to the Architect and the operator for adoption", "on adoption, open the build SOW starting from the PyPI adapter", "the operator disposes each §6 transition's expiry (all are proposals)"]
 done_when: "the operator adopts a unified release component, or rules otherwise; building it is a separate SOW"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow14
@@ -25,8 +25,8 @@ last_head_sow_repo: b8d549984
 last_head_work_repo: 8c4a90a4
 open_questions:
   - id: zeocore#14#owners-and-expiries
-    q: "each legacy path's target identity, actual key holder and transition expiry, from its owner (§6); four of five answered, Pomar pending"
-    status: OPEN
+    q: "each legacy path's target identity, actual key holder and transition expiry, from its owner (§6); all five answered"
+    status: RESOLVED
   - id: zeocore#14#promotion-identity
     q: "operator: which identity promotes a release (separate from every builder), and where its keys live"
     status: RESOLVED
@@ -150,7 +150,7 @@ These are the owners' own answers, recorded as given (2026-10-10). They are name
 | ZBS studio | zbs (`ans_6ccde870…`) | `rodriveracom/zeobroadcastingstudio` main, with content pinned by `CONTENT.lock`; matormini as rodbot, `127.0.0.1:4397` | The deploy's only credential is git over rodbot's SSH, as matorclawson. The studio `.env` holds the Gemini and Recraft keys, which SOW-12 replaces. YouTube OAuth files are rodbot's. Publishing is through ZEOconnect. | After one clean scratch-studio dry run and one real class deploy, and by 2026-12-31 at the latest |
 | zeoapp | zeoapp (`ans_7bc6e8c4…`) | `rodriveracom/zeoapp` main `2b8fe95b`; a GitHub Releases draft with the signed and notarised DMG plus four provenance assets | The native build uses ad-hoc signatures only. Developer ID signing and the notary profile are historical and operator-attended; the present key holder and notarisation principal are UNVERIFIED. matorclawson is development authentication only. | 2026-10-24 UTC, or an earlier admitted cutover |
 | zeocore | zeocore | `zeroemployeeorg/zeocore`; PyPI through OIDC | No stored key. The operator approves the workflow. | It becomes the first adapter |
-| Hetzner actuator principal | pomar | | pending | pending |
+| Hetzner actuator for the ProfRod website | pomar (`msg-pomar-pomar-legacy-custody-return-20261010-v1`, ProfRod main `66009`) | the pinned VPS, through ENG-UK | Provider accounts are the operator's. Pomar holds the protected manager and signing key under `_pomar`; the actual fixed caller is 65020; a private read-only `profrod-site` mirror deploy key. The operator-managed rodbot host SSH identity stays outside the guest. On the VPS, root owns `activate-v1.py` and `runtime.env`, and app user `profrod` has no SSH or sudo. The Cloudflare profile `profrod-operator` and the hcloud context `profrod-production` are the operator's. | **No approved expiry.** 2026-11-09 is ProfRod's proposal, not a ruling. The transition continues under the Architect's no-hold clarification until a reviewed replacement or the operator's disposition, with no blind outage |
 
 **A new per-target transition** needs, in zeo-rt's words: an operator-adopted target, a purpose-specific custodian, allowed stages, a concrete expiry and a replacement condition.
 
@@ -173,4 +173,6 @@ These are the owners' own answers, recorded as given (2026-10-10). They are name
 2026-10-10, rev d: §6 records the owners' answers from zeo-rt, ProfRod, ZBS and zeoapp. Pomar's answer, for the Hetzner actuator principal, is pending.
 
 2026-10-10, rev e: stage 5 says a failed health check never relabels a committed activation. It is recorded as activated with health failed, and rollback is its own admitted act. This matches standing approvals revision c, zeo-rt's correction (`ans_6b170201…`), and §4.4. My earlier mail wording ("a failed health check ends the promotion as failed, never promoted") is withdrawn.
+
+2026-10-10, rev f: Pomar answered for the Hetzner actuator, so all five owners in §6 have answered. Every expiry in §6 is a proposal, never an approved deadline, and the operator disposes each one. The draft is ready for the operator's adoption.
 
