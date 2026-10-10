@@ -2,7 +2,7 @@
 genre: ruling-draft
 title: "Org storage discipline: documents in mem-, cited artifacts in art-, working output in the project, tooling in tools-; the legacy org repositories take nothing new"
 authority: operator
-status: DRAFT
+status: SUPERSEDED-BY RULING-DRAFT-org-storage-discipline-r2.md
 revision: 1
 drafted_by: zeo-ledger
 created: '2026-10-10'
@@ -12,7 +12,7 @@ requested_by: "the operator, 2026-10-10: mem- holds only documents; a separate p
 in_force: "when the operator signs this exact text: his written 'signed' with this file's sha256, recorded as a receipt"
 ---
 
-**Created:** 2026-10-10 · **Status:** `DRAFT` revision 1, not in force · **Design:** artifacts DESIGN-02
+**Created:** 2026-10-10 · **Status:** `SUPERSEDED-BY r2`, never in force · **Design:** artifacts DESIGN-02
 
 # Ruling draft: org storage discipline
 
