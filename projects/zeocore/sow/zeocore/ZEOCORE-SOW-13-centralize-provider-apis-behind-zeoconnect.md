@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 13
-rev: c
+rev: d
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -29,7 +29,7 @@ open_questions:
     status: OPEN
   - id: zeocore#13#github-custody
     q: "council: do GitHub identities (gh as matorclawson, role Apps) belong in the Broker? ZEO-LEDGER recommends not (R-36, amendment 3 r11); zeomessenger reports the shared-UID gh token"
-    status: OPEN
+    status: RESOLVED
   - id: zeocore#13#payments-and-app-infra
     q: "council: are payment processors (Stripe, Revolut Merchant) and app infrastructure (Supabase service role, database URLs) in scope for the Broker, or do they stay with each deployed app?"
     status: OPEN
@@ -130,4 +130,27 @@ The order in §4 still holds. Each seat stresses the same rules: one dispatch on
 - **ZEO-RT** answered, which makes 11 of 13. It adds Anthropic token counting, and GitHub reads and effects in detail (App installation tokens, check-runs, merge with `sha=head`, releases). It also adds Woodpecker, which is out of scope.
 - **Images:** ZEOconnect folded ZBS's live calls into 1.3.0 draft 7 (org `0c4acee6`, sha256 `70142a07…`, recomputed): Gemini 4K, `recraftv4_1` with its own arguments, and crisp upscale. I cleared it, on ZBS confirming the colour bounds and that upscale outputs stay under 10 MiB. zeocore #95 takes draft 7, at `8e3ef9bd`.
 - **LLM chat:** I asked ZEOconnect to draft the billed LLM chat family.
+
+2026-10-10, the operator's GitHub decisions and two Broker drafts:
+- **The operator decided, through the Architect:**
+  - ZEOconnect is the GitHub keymaster, with a role topology and no purview over merging;
+  - (decision 2) the merger App key stays outside ZEOconnect, in the merger's own custody.
+  This resolves §5's GitHub question.
+- **1.4 draft 1** (the GitHub keymaster, org `4f797210`, sha256 `eaec7460…`, recomputed). I have not cleared it:
+  - it must drop the merger App key and merger tokens to match decision 2;
+  - it must name the ruleset-verification App;
+  - it must state the exact ruleset shape it verifies.
+  zeocore will build `zeocore github token` and a git credential helper on `get` only, which never persists a token.
+- **Billed LLM chat draft 1** (org `8de59ad3`, sha256 `211d0352…`, recomputed). I have not cleared it:
+  - it must forward the received bytes verbatim, because JCS key sorting changes prompts and Rasa's caching;
+  - the input bound must include a per-model overhead for prompts the provider adds;
+  - raw response bytes need a digest;
+  - the Broker must name its own waits.
+  I asked ProfRod and DuckTyper for model ids, and Rasa about `store: false` and exact bytes.
+- **Newsroom's requirement** for the hosted LLM client: `chat_once` takes an occurrence (Newsroom's record id) for a body-derived key, and reports `ambiguous` and `in_flight` as distinct outcomes with retry hints. Accepted.
+- **#97 (from main)**, on the Architect's finding that zeocore main's GitHub merge was unpinned and retried:
+  - only GET and HEAD are retried; every effect is sent once;
+  - `merge_pull_request` needs the full head sha and allows `merge` only;
+  - both mutants are caught, and the gate passed 4333, 0 failed.
+- **1.3.0 draft 8** will take ZBS's facts: at most 4 colours with weights; crisp-upscale inputs of 1344x768 and outputs up to 6.98 MiB, bound at input ≤1344x768. My clearance of 1.3.0 becomes unconditional then.
 
