@@ -1,0 +1,18 @@
+/usr/bin/sudo -v && /usr/bin/sudo -n /bin/bash --noprofile --norc <<'POMAR_NPM_TRACE_V2'
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin LC_ALL=C TZ=UTC
+cd /
+[ "$(id -u)" = 0 ] && [ "${SUDO_USER:-}" = riverar ] || exit 1
+[ "$(scutil --get LocalHostName)" = ENG-UK-0006 ] || exit 1
+umask 077
+source=/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/architect-request-20261010T174807Z/npm-trace-packet/npm-trace-v2
+expected=4e0bc663190516ffa8290637850047ee751e82486f22ece205d21497c84a00c6
+[ -f "$source" ] && [ ! -L "$source" ] || exit 1
+helper=$(mktemp /private/var/tmp/pomar-npm-readonly-trace.XXXXXX)
+install -o root -g wheel -m 0700 "$source" "$helper"
+[ "$(shasum -a 256 "$helper" | awk '{print $1}')" = "$expected" ] || {
+ echo 'STOP: diagnostic hash differs. Nothing was read.'; exit 1;
+}
+echo "Retained read-only helper: $helper" >&2
+exec "$helper"
+POMAR_NPM_TRACE_V2
