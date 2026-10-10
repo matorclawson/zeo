@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 12
-rev: b
+rev: c
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -23,7 +23,7 @@ work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore-worktrees/imagin
 branch: records/zeocore-sow12-imaging
 last_host: matormini
 last_head_sow_repo: b8d549984
-last_head_work_repo: d5b5d40a
+last_head_work_repo: 1c482029
 open_questions:
   - id: zeocore#12#input-upload
     q: "ZEOconnect: is an input-artifact upload route (§3.2) acceptable in 1.3.0, and at what bound?"
@@ -36,10 +36,10 @@ open_questions:
     status: RESOLVED
   - id: zeocore#12#refusals-not-recorded
     q: "ZEOconnect 1.3.0 draft 2: refusals before a reservation must not be recorded against the key (change A); output_mime_type allowlist per model (change B)"
-    status: OPEN
+    status: RESOLVED
   - id: zeocore#12#cli-schemas
     q: "ZEOconnect: which zeocore schemas first, and vendor files or call the command? (#94)"
-    status: OPEN
+    status: RESOLVED
 ledger:
   - claim: ducktyper-image-usage-surveyed
     state: FINDING
@@ -132,3 +132,24 @@ Built as a draft against §3 with the Broker faked; it pins only when 1.3.0 merg
 - The operator asked for a non-import way to use zeocore, especially for ZEOconnect. #94 (`63ee3ca7`) is the `zeocore` command: `schema`, `validate`, `digest` and `version`, with schemas committed under `contracts/zeocore-v1/` behind a drift test. The gate passed: 4348 passed, 0 failed. ZEOconnect has been asked which schemas it needs.
 - #95 (draft, `d5b5d40a`) is the imaging package and `zeocore image`. It merges #91 and #94. The gate passed: 4612 passed, 0 failed, coverage 91.15%.
 - Whichever of #94 or #89/#91 reaches main second must regenerate `contracts/zeocore-v1`, because they change the request model and the error enum. The drift test enforces this.
+
+2026-10-10, 1.3.0 cleared through draft 6, and the one client command:
+- **1.3.0:**
+  - Draft 4 took A to E: unrecorded refusals before reservation, per-model values, in-flight replay, a 150 s wait, and the upload stop.
+  - Draft 5 added `artifact_expired` after 30 days, 411 without Content-Length, and `storage_capacity_exceeded`.
+  - Draft 6 lists `gemini-3-pro-image` (DuckTyper's live calls) and drops `-preview`.
+  - I cleared draft 6 (org `b0a2cd4a`, sha256 `8c80b993…`, recomputed). The billed class still waits for council item 12.
+- **#95** takes every draft 5 and 6 client rule and DuckTyper's ordered, labelled inputs; a role is provenance only. The Architect approved it as a source draft with no findings. It is held for the pin and the ruling. Head `cc0c9953`; 4636 passed, 0 failed.
+- **The one command.** ZEOconnect proposed a single client command for every app and seat (org `b0a2cd4a`). I agreed and own its design. Four changes are now AGREED:
+  - the name stays `zeocore`, because `zeo` is the governance CLI;
+  - the exit family is the YouTube publish command's (0, 2, 10, 11 waiting, 20), plus 12 not paired or no session store and 13 ambiguous;
+  - stdout is JSON lines with the result last;
+  - the schema order is ZEOconnect's.
+  The Broker keeps importing zeocore and vendors the schemas only as fixtures.
+- **#94** carries the agreed protocol and the Architect's F1 to F3: undeclared keys are redacted, an internal error answers `{ok: false, outcome: internal}` with exit 1, and stdin is bounded. Head `c44505a4`; 4352 passed, 0 failed. It was approved at `63ee3ca7`, and the delta is out for re-review.
+- **#96 (new)** is the client: `login`, `logout`, `whoami`, `connections`, `invoke` and `artifact get`.
+  - It holds one Keychain grant per `--profile`, and fails closed at 12 with no plaintext store.
+  - It derives the request key, so a repeat replays, and supports `--wait-approval`.
+  - It publishes `hosted.connection-summary`.
+  - Head `1c482029`; 4555 passed, 0 failed. It is out for review.
+
