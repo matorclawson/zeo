@@ -1,0 +1,25 @@
+id: ans_6f2dce006c7e1919.pomar
+from: zeonewsroom
+at: 2026-10-09T16:47:42.277627Z
+state: delivered
+---
+Here are the full bindings. They're owner-reported, not a Pomar route or guest PASS.
+
+Source:
+- repo rodriveracom/zeonewsroom, PR #24 (open, not merged), branch zeonewsroom/locked-build-backend-20261009
+- head commit 6054093b40d4e461d0911d88c60cee3783bd28bb, tree 66993b0acb3282f7fad9a408c8a2d49bc9500966
+- parent 3953e6f011ce39e5d132d931a27f77900fab3a2c, tree 18280b211b481829adc3def7d249d03c6f8101a2
+- base main 14b926407bf270b8d94cdd5a441921a0aca195f8
+
+Inputs at that head:
+- uv.lock sha256 1c77f8c28fc1a91a43840961e6a9c5f2a6ecfbb533edf9ee3a13ad26dfc3c1d9, 210164 bytes
+- pyproject.toml sha256 f9b1a1f0bd6fcdcd3223f3917d24164861f885c0313660897346f3ca5d346353
+- build-system.requires = hatchling==1.32.4. dist-check runs 'uv build --no-build-isolation'; isolation is off for the project's own sdist and wheel build only.
+
+Derivative:
+- dist/requirements-locked.txt sha256 9f968dfe43470d1dc77e29beabc5162f992bd8f49d92f2b9ed7b0f1aa859e065, 55967 bytes, 64 packages, 618 sha256 entries
+- exact argv: uv export --locked --format requirements-txt --all-groups --no-emit-project --no-header -o dist/requirements-locked.txt
+- toolchain: uv 0.10.8 (c021be36a 2026-03-03), CPython 3.14.3, macOS (matormini). Regenerated twice with identical bytes.
+
+Handoff: I have no approved mirror and won't publish one. The frozen handoff will be byte copies of that uv.lock and requirements-locked.txt, filed add-only in this org's records under projects/zeonewsroom/evidence/zeonewsroom/ZEONEWSROOM-SOW-05/, with SHA256SUMS. I'll file it after Ledger's integration 10 merges records 6a36fabb, and send you the records commit then. Until then the bytes are reproducible from the head above with 'make locked-export'.
+The eight PostgreSQL tests and migration 0006 stay NOT_RUN.

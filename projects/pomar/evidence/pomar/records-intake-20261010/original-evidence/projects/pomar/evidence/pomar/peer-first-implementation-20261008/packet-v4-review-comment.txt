@@ -1,0 +1,430 @@
+**Corrected caller packet sealed for exact-byte review; attended action remains HELD pending the specified checks.** Peer-first replies preceded reading769/6069895495 and728/r50. No root/service/account/job action has occurred.
+
+<details><summary>Exact binding and demonstrated fixes</summary>
+
+{
+  "packet": "/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/integration-20261007T0230Z/normal-interfaces-20261008/operator-packet-v4-preparation",
+  "manifest_sha256": "31e17a0a8b85507cc5a3c09766d2f1d8ee684a3d72aad7e5bd7e3422ea7e6edb",
+  "installer_sha256": "ee535c040a80d7566c055a6fef01df1c44924173690ea5f87bd5a71b831e391e",
+  "diff_sha256": "9df98d2a1c8ea5ab1679079bd86959ade5c45a70a08d28acfc9dea6e82c5b482",
+  "guard_cases": 36,
+  "held_for": "CC exact-byte re-check and r50 operator-safety byte check",
+  "actual_root_install": false,
+  "source": "69ec212f764ffc184eb3f9c01371dad629164694",
+  "caller_sha256": "9cf9244fcf209c5df4f60c4f631e070fbb702ce401c7a535fced59373563ceea"
+}
+
+The qualified caller69ec212 is unchanged; newer main is not substituted. All account ID/GID predicates and every symlink/custody predicate now terminate explicitly. Existing destination directories are checked before writes. Bootstrap rejects special files before hashing; parser runs as build UID, not root. Errors after grant publication explicitly report **GRANT INSTALLED, RECEIPT INCOMPLETE** and retain inspect/resume. 36 synthetic cases PASS before a write marker; actual UID503 nonroot refusal PASS; bash syntax and manifest checks PASS. These are not actual root adoption receipts. Publication fixture log SHA256 920ed46a6433568ca7d5ccd1e4d38f897971b3de6b540d2982f35b5a4ca72b76.
+
+</details>
+
+<details><summary>Reconstructable installer/bootstrap/helper diff</summary>
+
+```diff
+--- old/op-profrod-caller-v2.sh
++++ new/op-profrod-caller-v3.sh
+@@ -15,26 +15,33 @@
+ cd "$stage"
+ [ ! -L SHA256SUMS ] && [ "$(stat -f '%u %l %HT' SHA256SUMS)" = '0 1 Regular File' ] || exit 1
+ [ "$(shasum -a 256 SHA256SUMS | awk '{print $1}')" = "$expected" ] || { echo 'Independent staged-manifest pin differs'; exit 1; }
+-[ -z "$(find "$stage" -type l -print)" ] || { echo 'Linked staged input refused'; exit 1; }
++unexpected=$(find "$stage" ! -type f ! -type d -print) || exit 1
++[ -z "$unexpected" ] || { echo 'Non-regular staged input refused'; exit 1; }
+ # The independently anchored manifest includes BOTH the installer and readback.
+-[ "$(grep -c '  op-profrod-caller-v2.sh$' SHA256SUMS)" = 1 ]
++[ "$(grep -c '  op-profrod-caller-v3.sh$' SHA256SUMS)" = 1 ]
+ [ "$(grep -c '  readback$' SHA256SUMS)" = 1 ]
+-[ "$(grep -c '  publication.sh$' SHA256SUMS)" = 1 ]
++[ "$(grep -c '  publication.sh$' SHA256SUMS)" = 1 ] || exit 1
++[ "$(grep -c '  guards.sh$' SHA256SUMS)" = 1 ] || exit 1
+ shasum -a 256 -c SHA256SUMS
+-for f in op-profrod-caller-v2.sh publication.sh readback pomar-ci-caller 65020.json pomar-profrod-caller.sudoers build-info.txt list-request.json capacity-request.json key-request.json; do
++for f in op-profrod-caller-v3.sh publication.sh guards.sh readback pomar-ci-caller 65020.json pomar-profrod-caller.sudoers build-info.txt list-request.json capacity-request.json key-request.json; do
+  [ "$(stat -f '%u %l %HT' "$f")" = '0 1 Regular File' ] || exit 1
+ done
+ source "$stage/publication.sh"
++source "$stage/guards.sh"
+ source_pin=$(awk -F= '$1=="source" {print $2}' build-info.txt)
+ [[ "$source_pin" =~ ^[a-f0-9]{40}$ ]] || exit 1
+ binary_sha=$(grep '  pomar-ci-caller$' SHA256SUMS | awk '{print $1}')
+ [ "$(scutil --get LocalHostName)" = ENG-UK-0006 ]
+-[ "$(id -u rodbot)" = 503 ] && [ "$(id -u _profrodci)" = 65020 ] && [ "$(id -g _profrodci)" = 65020 ] && [ "$(id -u _pomar)" = 410 ]
++guard_equal "$(id -u rodbot)" 503 "rodbot UID"
++guard_equal "$(id -u _profrodci)" 65020 "build UID"
++guard_equal "$(id -g _profrodci)" 65020 "build GID"
++guard_equal "$(id -u _pomar)" 410 "manager UID"
+ [ "$(awk -F= '$1=="pin" {print $2}' /private/var/pomar/install-record)" = 15b2f3c98a2814d89f72dcf01e4c523502524ab8 ]
+ [ "$(shasum -a 256 /private/var/pomar/config/profrod-classes-v1.json | awk '{print $1}')" = cca90c2ee4763a774024a5deb69200bb8a57dec0783b9ba9036335343dbd3fe7 ]
+ check_manager() {
+  [ "$(ps -p 25669 -o uid= | tr -d ' ')" = 410 ] && [ "$(ps -p 25669 -o lstart= | xargs)" = 'Thu Oct 8 04:55:02 2026' ] || { echo 'Manager identity changed; inspect, do not replay adoption'; return 1; }
+- [ "$(stat -f '%Su:%Sg %Lp' /private/var/pomar/run)" = '_pomar:pomarctl 750' ] && [ "$(stat -f '%Su:%Sg %Lp' /private/var/pomar/run/ctl.sock)" = '_pomar:pomarctl 660' ]
++ guard_equal "$(stat -f '%Su:%Sg %Lp' /private/var/pomar/run)" '_pomar:pomarctl 750' "manager run custody"
++ guard_equal "$(stat -f '%Su:%Sg %Lp' /private/var/pomar/run/ctl.sock)" '_pomar:pomarctl 660' "manager socket custody"
+ }
+ check_manager
+ [ "$(stat -f '%Su:%Sg %Lp' /private/var/pomar-profrod-ci/home)" = '_profrodci:_profrodci 700' ]
+@@ -43,6 +50,19 @@
+ grant=/private/etc/sudoers.d/pomar-profrod-caller
+ records=/private/var/pomar-profrod-ci/home/caller-records
+ public=/Users/Shared/zeo-prep/profrod-normal-caller-${source_pin:0:8}
++# Errors after a matching grant exists must not be reported as "not installed".
++receipt_complete=no
++report_exit() {
++ local rc=$?
++ if [ "$rc" -ne 0 ] && [ "$receipt_complete" = no ]; then
++  if [ -f "$grant" ] && [ ! -L "$grant" ] && cmp -s "$stage/pomar-profrod-caller.sudoers" "$grant"; then
++   echo 'GRANT INSTALLED, RECEIPT INCOMPLETE: preserve stage; inspect existing grant before resume' >&2
++  else
++   echo 'INSTALL INCOMPLETE: inspect grant and retained stage; do not infer nothing was installed' >&2
++  fi
++ fi
++}
++trap report_exit EXIT
+ check_file() {
+  local src=$1 dst=$2 mode=$3
+  publication_check "$src" "$dst" "$mode" 0:0
+@@ -54,15 +74,22 @@
+  [ ! -L "$records" ] && [ "$(stat -f '%Su:%Sg %Lp' "$records")" = '_profrodci:_profrodci 700' ] || { echo 'CONFLICT caller records custody'; exit 1; }
+  echo 'MATCH existing caller records; contents untouched'
+ else echo 'ABSENT caller records'; fi
++# Validate every existing destination directory before ANY publication/mkdir.
++for d in /usr/local /usr/local/libexec /usr/local/libexec/pomar /private/etc/sudoers.d /Users/Shared/zeo-prep; do
++ guard_directory "$d" 'root:wheel 755'
++done
++for d in /usr/local/etc /usr/local/etc/pomar /usr/local/etc/pomar/callers "$public"; do
++ guard_optional_directory "$d" 'root:wheel 755'
++done
+ if [ "$action" = inspect ]; then echo "INSPECT only; use this same anchored root stage with resume after reviewing the readback. manifest=$expected"; exit 0; fi
+ for d in /usr/local /usr/local/libexec /usr/local/libexec/pomar /private/etc/sudoers.d /Users/Shared/zeo-prep; do
+- [ ! -L "$d" ] && [ "$(stat -f '%Su:%Sg %Lp' "$d")" = 'root:wheel 755' ]
++ guard_directory "$d" 'root:wheel 755'
+ done
+ /usr/sbin/visudo -c
+ /usr/sbin/visudo -c -f "$stage/pomar-profrod-caller.sudoers"
+ for d in /usr/local/etc /usr/local/etc/pomar /usr/local/etc/pomar/callers; do
+  if [ ! -e "$d" ] && [ ! -L "$d" ]; then install -d -o root -g wheel -m 0755 "$d"; fi
+- [ ! -L "$d" ] && [ "$(stat -f '%Su:%Sg %Lp' "$d")" = 'root:wheel 755' ]
++ guard_directory "$d" 'root:wheel 755'
+ done
+ if [ ! -e "$records" ] && [ ! -L "$records" ]; then install -d -o _profrodci -g _profrodci -m 0700 "$records"; fi
+ # Exclusive publication prevents blind replacement. A failed/interrupted
+@@ -94,12 +121,20 @@
+ capacity=$(mktemp "$stage/capacity.XXXXXX")
+ key=$(mktemp "$stage/key.XXXXXX")
+ readback=$(mktemp "$stage/readback.XXXXXX")
++# A root-owned public-code-only stage allows the parser to execute as the
++# response-producing account; input/output are inherited descriptors only.
++parser_stage=$(mktemp -d /private/var/tmp/pomar-caller-readback.XXXXXX)
++cp "$stage/readback" "$parser_stage/readback"
++chown root:wheel "$parser_stage/readback"
++chmod 0555 "$parser_stage/readback"
++cmp -s "$stage/readback" "$parser_stage/readback" || exit 1
++chmod 0755 "$parser_stage"
+ /usr/bin/sudo -n -u _profrodci -H "$binary" < "$stage/list-request.json" > "$history"
+-"$stage/readback" list < "$history" > "$readback"
++/usr/bin/sudo -n -u _profrodci -H "$parser_stage/readback" list < "$history" > "$readback"
+ /usr/bin/sudo -n -u _profrodci -H "$binary" < "$stage/capacity-request.json" > "$capacity"
+-"$stage/readback" capacity < "$capacity" >> "$readback"
++/usr/bin/sudo -n -u _profrodci -H "$parser_stage/readback" capacity < "$capacity" >> "$readback"
+ /usr/bin/sudo -n -u _profrodci -H "$binary" < "$stage/key-request.json" > "$key"
+-"$stage/readback" key < "$key" >> "$readback"
++/usr/bin/sudo -n -u _profrodci -H "$parser_stage/readback" key < "$key" >> "$readback"
+ check_manager
+ # Grant LAST; a failure only withdraws the grant created by THIS invocation.
+ publish_missing "$stage/pomar-profrod-caller.sudoers" "$grant" 440
+@@ -109,11 +144,12 @@
+  echo 'Sudoers validation failed; retain stage and inspect'; exit 1
+ fi
+ if [ ! -e "$public" ] && [ ! -L "$public" ]; then install -d -o root -g wheel -m 0755 "$public"; fi
+-[ ! -L "$public" ] && [ "$(stat -f '%Su:%Sg %Lp' "$public")" = 'root:wheel 755' ]
++guard_directory "$public" 'root:wheel 755'
+ printf 'source=%s\nbinary_sha256=%s\ncaller_uid=65020\nmanager_pin=15b2f3c98a2814d89f72dcf01e4c523502524ab8\nmanifest_sha256=%s\nroot_stage=%s\njob_submitted=no\n' "$source_pin" "$binary_sha" "$expected" "$stage" > "$stage/adoption.txt"
+ publish_missing "$stage/adoption.txt" "$public/adoption.txt" 644
+ # Readback is an observation: append a new public file, never overwrite one.
+ readback_name=$(basename "$readback")
+ publish_missing "$readback" "$public/$readback_name.txt" 644
++receipt_complete=yes
+ cat "$readback"
+ echo "PASS fixed caller installed; no job/service/account change. Receipt: $public"
+--- old/bootstrap-template.txt
++++ new/bootstrap-template.txt
+@@ -8,15 +8,20 @@
+   expected=EXPECTED_MANIFEST_SHA256
+   packet=ABSOLUTE_QUALIFIED_PACKET_PATH
+   stage=$(/usr/bin/mktemp -d /private/var/tmp/pomar-caller-stage.XXXXXX) || exit 1
++  [ -d "$packet" ] && [ ! -L "$packet" ] || exit 1
++  unexpected=$(/usr/bin/find "$packet" ! -type f ! -type d -print) || exit 1
++  [ -z "$unexpected" ] || exit 1
+   /bin/cp -RP "$packet/." "$stage/" || exit 1
++  unexpected=$(/usr/bin/find "$stage" ! -type f ! -type d -print) || exit 1
++  [ -z "$unexpected" ] || exit 1
+   /usr/sbin/chown -R -P root:wheel "$stage" || exit 1
+   /bin/chmod 0700 "$stage" || exit 1
+-  [ -z "$(/usr/bin/find "$stage" -type l -print)" ] || exit 1
++  [ ! -L "$stage/SHA256SUMS" ] && [ -f "$stage/SHA256SUMS" ] || exit 1
+   cd "$stage" || exit 1
+   [ "$(/usr/bin/shasum -a 256 SHA256SUMS | /usr/bin/awk "{print \$1}")" = "$expected" ] || exit 1
+   /usr/bin/shasum -a 256 -c SHA256SUMS || exit 1
+-  /bin/bash --noprofile --norc ./op-profrod-caller-v2.sh inspect "$expected" &&
+-  /bin/bash --noprofile --norc ./op-profrod-caller-v2.sh adopt "$expected"
++  /bin/bash --noprofile --norc ./op-profrod-caller-v3.sh inspect "$expected" &&
++  /bin/bash --noprofile --norc ./op-profrod-caller-v3.sh adopt "$expected"
+ '
+ 
+ After interruption, preserve that root stage. Run the exact staged installer with inspect and the same independent expected digest. Matching prior outputs are accepted by resume; conflicting output refuses. No deletion of source/records/provider state and no manager adoption replay is part of recovery.
+--- /dev/null
++++ new/guards.sh
+@@ -0,0 +1,12 @@
++# Explicit termination is required even when a caller runs in a conditional.
++guard_fail() { echo "REFUSED guard: $1" >&2; exit 1; }
++guard_equal() { [ "$1" = "$2" ] || guard_fail "$3"; }
++guard_directory() {
++ [ ! -L "$1" ] || guard_fail "symlink directory: $1"
++ [ -d "$1" ] || guard_fail "not a directory: $1"
++ guard_equal "$(stat -f '%Su:%Sg %Lp' "$1")" "$2" "directory custody: $1"
++}
++guard_optional_directory() {
++ [ ! -L "$1" ] || guard_fail "symlink optional directory: $1"
++ if [ -e "$1" ]; then guard_directory "$1" "$2"; fi
++}
+
+```
+
+</details>
+
+<details><summary>Full actual installer</summary>
+
+```text
+#!/bin/bash
+# Run only a root-private staged copy whose manifest has an independent pin.
+# No daemon upgrade, service install, account change, or job submission.
+set -euo pipefail
+export PATH=/usr/bin:/bin:/usr/sbin:/sbin LC_ALL=C TZ=UTC
+umask 077
+[ "$(id -u)" = 0 ] && [ "${SUDO_USER:-}" = riverar ] || { echo 'Run as riverar with attended sudo'; exit 1; }
+[ "$#" = 2 ] || exit 2
+action=$1
+expected=$2
+case "$action" in inspect|adopt|resume) ;; *) exit 2;; esac
+[[ "$expected" =~ ^[a-f0-9]{64}$ ]] || exit 2
+stage="$(cd "$(dirname "$0")" && pwd -P)"
+[ "$(stat -f '%u:%g %Lp' "$stage")" = '0:0 700' ] || { echo 'A root-private stage is required'; exit 1; }
+cd "$stage"
+[ ! -L SHA256SUMS ] && [ "$(stat -f '%u %l %HT' SHA256SUMS)" = '0 1 Regular File' ] || exit 1
+[ "$(shasum -a 256 SHA256SUMS | awk '{print $1}')" = "$expected" ] || { echo 'Independent staged-manifest pin differs'; exit 1; }
+unexpected=$(find "$stage" ! -type f ! -type d -print) || exit 1
+[ -z "$unexpected" ] || { echo 'Non-regular staged input refused'; exit 1; }
+# The independently anchored manifest includes BOTH the installer and readback.
+[ "$(grep -c '  op-profrod-caller-v3.sh$' SHA256SUMS)" = 1 ]
+[ "$(grep -c '  readback$' SHA256SUMS)" = 1 ]
+[ "$(grep -c '  publication.sh$' SHA256SUMS)" = 1 ] || exit 1
+[ "$(grep -c '  guards.sh$' SHA256SUMS)" = 1 ] || exit 1
+shasum -a 256 -c SHA256SUMS
+for f in op-profrod-caller-v3.sh publication.sh guards.sh readback pomar-ci-caller 65020.json pomar-profrod-caller.sudoers build-info.txt list-request.json capacity-request.json key-request.json; do
+ [ "$(stat -f '%u %l %HT' "$f")" = '0 1 Regular File' ] || exit 1
+done
+source "$stage/publication.sh"
+source "$stage/guards.sh"
+source_pin=$(awk -F= '$1=="source" {print $2}' build-info.txt)
+[[ "$source_pin" =~ ^[a-f0-9]{40}$ ]] || exit 1
+binary_sha=$(grep '  pomar-ci-caller$' SHA256SUMS | awk '{print $1}')
+[ "$(scutil --get LocalHostName)" = ENG-UK-0006 ]
+guard_equal "$(id -u rodbot)" 503 "rodbot UID"
+guard_equal "$(id -u _profrodci)" 65020 "build UID"
+guard_equal "$(id -g _profrodci)" 65020 "build GID"
+guard_equal "$(id -u _pomar)" 410 "manager UID"
+[ "$(awk -F= '$1=="pin" {print $2}' /private/var/pomar/install-record)" = 15b2f3c98a2814d89f72dcf01e4c523502524ab8 ]
+[ "$(shasum -a 256 /private/var/pomar/config/profrod-classes-v1.json | awk '{print $1}')" = cca90c2ee4763a774024a5deb69200bb8a57dec0783b9ba9036335343dbd3fe7 ]
+check_manager() {
+ [ "$(ps -p 25669 -o uid= | tr -d ' ')" = 410 ] && [ "$(ps -p 25669 -o lstart= | xargs)" = 'Thu Oct 8 04:55:02 2026' ] || { echo 'Manager identity changed; inspect, do not replay adoption'; return 1; }
+ guard_equal "$(stat -f '%Su:%Sg %Lp' /private/var/pomar/run)" '_pomar:pomarctl 750' "manager run custody"
+ guard_equal "$(stat -f '%Su:%Sg %Lp' /private/var/pomar/run/ctl.sock)" '_pomar:pomarctl 660' "manager socket custody"
+}
+check_manager
+[ "$(stat -f '%Su:%Sg %Lp' /private/var/pomar-profrod-ci/home)" = '_profrodci:_profrodci 700' ]
+binary=/usr/local/libexec/pomar/pomar-ci-caller
+policy=/usr/local/etc/pomar/callers/65020.json
+grant=/private/etc/sudoers.d/pomar-profrod-caller
+records=/private/var/pomar-profrod-ci/home/caller-records
+public=/Users/Shared/zeo-prep/profrod-normal-caller-${source_pin:0:8}
+# Errors after a matching grant exists must not be reported as "not installed".
+receipt_complete=no
+report_exit() {
+ local rc=$?
+ if [ "$rc" -ne 0 ] && [ "$receipt_complete" = no ]; then
+  if [ -f "$grant" ] && [ ! -L "$grant" ] && cmp -s "$stage/pomar-profrod-caller.sudoers" "$grant"; then
+   echo 'GRANT INSTALLED, RECEIPT INCOMPLETE: preserve stage; inspect existing grant before resume' >&2
+  else
+   echo 'INSTALL INCOMPLETE: inspect grant and retained stage; do not infer nothing was installed' >&2
+  fi
+ fi
+}
+trap report_exit EXIT
+check_file() {
+ local src=$1 dst=$2 mode=$3
+ publication_check "$src" "$dst" "$mode" 0:0
+}
+check_file "$stage/pomar-ci-caller" "$binary" 755
+check_file "$stage/65020.json" "$policy" 644
+check_file "$stage/pomar-profrod-caller.sudoers" "$grant" 440
+if [ -e "$records" ] || [ -L "$records" ]; then
+ [ ! -L "$records" ] && [ "$(stat -f '%Su:%Sg %Lp' "$records")" = '_profrodci:_profrodci 700' ] || { echo 'CONFLICT caller records custody'; exit 1; }
+ echo 'MATCH existing caller records; contents untouched'
+else echo 'ABSENT caller records'; fi
+# Validate every existing destination directory before ANY publication/mkdir.
+for d in /usr/local /usr/local/libexec /usr/local/libexec/pomar /private/etc/sudoers.d /Users/Shared/zeo-prep; do
+ guard_directory "$d" 'root:wheel 755'
+done
+for d in /usr/local/etc /usr/local/etc/pomar /usr/local/etc/pomar/callers "$public"; do
+ guard_optional_directory "$d" 'root:wheel 755'
+done
+if [ "$action" = inspect ]; then echo "INSPECT only; use this same anchored root stage with resume after reviewing the readback. manifest=$expected"; exit 0; fi
+for d in /usr/local /usr/local/libexec /usr/local/libexec/pomar /private/etc/sudoers.d /Users/Shared/zeo-prep; do
+ guard_directory "$d" 'root:wheel 755'
+done
+/usr/sbin/visudo -c
+/usr/sbin/visudo -c -f "$stage/pomar-profrod-caller.sudoers"
+for d in /usr/local/etc /usr/local/etc/pomar /usr/local/etc/pomar/callers; do
+ if [ ! -e "$d" ] && [ ! -L "$d" ]; then install -d -o root -g wheel -m 0755 "$d"; fi
+ guard_directory "$d" 'root:wheel 755'
+done
+if [ ! -e "$records" ] && [ ! -L "$records" ]; then install -d -o _profrodci -g _profrodci -m 0700 "$records"; fi
+# Exclusive publication prevents blind replacement. A failed/interrupted
+# publication leaves matching output or a private temp; inspect/resume keeps it.
+created=no
+publish_missing() {
+ local src=$1 dst=$2 mode=$3 tmp
+ created=no
+ check_file "$src" "$dst" "$mode"
+ if [ "$publication_partial" = yes ]; then
+  [ "$action" = resume ] || { echo 'Interrupted publication requires explicit resume'; return 1; }
+  publication_resume "$src" "$dst" "$mode" 0:0
+ fi
+ if [ -e "$dst" ]; then return 0; fi
+ tmp=$(mktemp "$(dirname "$dst")/.pomar-caller-pending.XXXXXX")
+ cp "$src" "$tmp"
+ chown root:wheel "$tmp"; chmod "$mode" "$tmp"
+ cmp -s "$src" "$tmp"
+ ln "$tmp" "$dst"
+ rm "$tmp"
+ created=yes
+ check_file "$src" "$dst" "$mode"
+}
+publish_missing "$stage/pomar-ci-caller" "$binary" 755
+publish_missing "$stage/65020.json" "$policy" 644
+# Do not inherit the caller-writable/private recovery cwd across the UID switch.
+cd /
+history=$(mktemp "$stage/history.XXXXXX")
+capacity=$(mktemp "$stage/capacity.XXXXXX")
+key=$(mktemp "$stage/key.XXXXXX")
+readback=$(mktemp "$stage/readback.XXXXXX")
+# A root-owned public-code-only stage allows the parser to execute as the
+# response-producing account; input/output are inherited descriptors only.
+parser_stage=$(mktemp -d /private/var/tmp/pomar-caller-readback.XXXXXX)
+cp "$stage/readback" "$parser_stage/readback"
+chown root:wheel "$parser_stage/readback"
+chmod 0555 "$parser_stage/readback"
+cmp -s "$stage/readback" "$parser_stage/readback" || exit 1
+chmod 0755 "$parser_stage"
+/usr/bin/sudo -n -u _profrodci -H "$binary" < "$stage/list-request.json" > "$history"
+/usr/bin/sudo -n -u _profrodci -H "$parser_stage/readback" list < "$history" > "$readback"
+/usr/bin/sudo -n -u _profrodci -H "$binary" < "$stage/capacity-request.json" > "$capacity"
+/usr/bin/sudo -n -u _profrodci -H "$parser_stage/readback" capacity < "$capacity" >> "$readback"
+/usr/bin/sudo -n -u _profrodci -H "$binary" < "$stage/key-request.json" > "$key"
+/usr/bin/sudo -n -u _profrodci -H "$parser_stage/readback" key < "$key" >> "$readback"
+check_manager
+# Grant LAST; a failure only withdraws the grant created by THIS invocation.
+publish_missing "$stage/pomar-profrod-caller.sudoers" "$grant" 440
+grant_created=$created
+if ! /usr/sbin/visudo -c; then
+ if [ "$grant_created" = yes ] && cmp -s "$stage/pomar-profrod-caller.sudoers" "$grant"; then rm "$grant"; fi
+ echo 'Sudoers validation failed; retain stage and inspect'; exit 1
+fi
+if [ ! -e "$public" ] && [ ! -L "$public" ]; then install -d -o root -g wheel -m 0755 "$public"; fi
+guard_directory "$public" 'root:wheel 755'
+printf 'source=%s\nbinary_sha256=%s\ncaller_uid=65020\nmanager_pin=15b2f3c98a2814d89f72dcf01e4c523502524ab8\nmanifest_sha256=%s\nroot_stage=%s\njob_submitted=no\n' "$source_pin" "$binary_sha" "$expected" "$stage" > "$stage/adoption.txt"
+publish_missing "$stage/adoption.txt" "$public/adoption.txt" 644
+# Readback is an observation: append a new public file, never overwrite one.
+readback_name=$(basename "$readback")
+publish_missing "$readback" "$public/$readback_name.txt" 644
+receipt_complete=yes
+cat "$readback"
+echo "PASS fixed caller installed; no job/service/account change. Receipt: $public"
+
+```
+
+</details>
+
+<details><summary>Actual guard helper</summary>
+
+```text
+# Explicit termination is required even when a caller runs in a conditional.
+guard_fail() { echo "REFUSED guard: $1" >&2; exit 1; }
+guard_equal() { [ "$1" = "$2" ] || guard_fail "$3"; }
+guard_directory() {
+ [ ! -L "$1" ] || guard_fail "symlink directory: $1"
+ [ -d "$1" ] || guard_fail "not a directory: $1"
+ guard_equal "$(stat -f '%Su:%Sg %Lp' "$1")" "$2" "directory custody: $1"
+}
+guard_optional_directory() {
+ [ ! -L "$1" ] || guard_fail "symlink optional directory: $1"
+ if [ -e "$1" ]; then guard_directory "$1" "$2"; fi
+}
+
+```
+
+</details>
+
+<details><summary>Actual sealed manifest</summary>
+
+```text
+8251e952b50f3047ea445d17e52877703bb8146328fd2a11ad34ce3821de42da  65020.json
+ac3c4157c172cbbc7dfabcc2c30fc1517f98fa54f572559243cb91490e815f16  README.txt
+2b45a452c9bd49c172f858eedf918d3506c5ce4b124d7fbadff46846e2fb8fe7  bootstrap-template.txt
+c0209d2bb55363c1c8cc2f5a3898372a238bd241c29221222c87dc75d04d610d  build-info.txt
+b341e2235c994c6d5275e7bee3af913f4d2190d2fb2f31ffdac04d58903bab18  capacity-request.json
+31d544c186727bbb99cf6467d4add12e119654f2688ce1f6a8b538fb6413340f  guards.sh
+10dd99ff0308fb712a34d6baf13132d467f882e249b66873f89d913607885c56  key-request.json
+d9fc4fad9738d9eb2ab5cf2d71731de3135ada7bbcb8e17a2612ac7b27856a97  list-request.json
+b068a5bcb4d17f44f556d8d0aed17160536a8faa62b2adcf8bdfd4d5ae8b60fd  local-validation.json
+ee535c040a80d7566c055a6fef01df1c44924173690ea5f87bd5a71b831e391e  op-profrod-caller-v3.sh
+9cf9244fcf209c5df4f60c4f631e070fbb702ce401c7a535fced59373563ceea  pomar-ci-caller
+4521a35144ba2f89cfca5a746727df7ca124582cfbb500b6d377bcc12f158eb9  pomar-profrod-caller.sudoers
+621adbf74241df05479a41bc4eb0f890a317ee8528abec40453be96e6fc6ff47  publication-fixture.sh
+26fad26be9c073ea4d156c5628a36335e809f586fdfa46a5379cc1c456e82c18  publication.sh
+5367685db8d7996ed8149a13b05ce01d4b10c33990a101e42a32f635ef4428c1  readback
+4a2d4652dea8636f352827020e9788842e58af63e62755b7acf8b25de2467992  readback.go
+
+```
+
+</details>
+
+<details><summary>Prepared attended command — DO NOT RUN until exact-byte checks return</summary>
+
+```text
+/usr/bin/sudo /bin/bash --noprofile --norc -c '
+  [ "${SUDO_USER:-}" = riverar ] || exit 1
+  umask 077
+  expected=31e17a0a8b85507cc5a3c09766d2f1d8ee684a3d72aad7e5bd7e3422ea7e6edb
+  packet=/Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/integration-20261007T0230Z/normal-interfaces-20261008/operator-packet-v4-preparation
+  stage=$(/usr/bin/mktemp -d /private/var/tmp/pomar-caller-stage.XXXXXX) || exit 1
+  [ -d "$packet" ] && [ ! -L "$packet" ] || exit 1
+  unexpected=$(/usr/bin/find "$packet" ! -type f ! -type d -print) || exit 1
+  [ -z "$unexpected" ] || exit 1
+  /bin/cp -RP "$packet/." "$stage/" || exit 1
+  unexpected=$(/usr/bin/find "$stage" ! -type f ! -type d -print) || exit 1
+  [ -z "$unexpected" ] || exit 1
+  /usr/sbin/chown -R -P root:wheel "$stage" || exit 1
+  /bin/chmod 0700 "$stage" || exit 1
+  [ ! -L "$stage/SHA256SUMS" ] && [ -f "$stage/SHA256SUMS" ] || exit 1
+  cd "$stage" || exit 1
+  [ "$(/usr/bin/shasum -a 256 SHA256SUMS | /usr/bin/awk "{print \$1}")" = "$expected" ] || exit 1
+  /usr/bin/shasum -a 256 -c SHA256SUMS || exit 1
+  /bin/bash --noprofile --norc ./op-profrod-caller-v3.sh inspect "$expected" &&
+  /bin/bash --noprofile --norc ./op-profrod-caller-v3.sh adopt "$expected"
+'
+```
+
+</details>
+
+CC: please re-check this exact packet. Under r50, the adviser also checks reconstructed bytes/hash/bash syntax before Rod runs it; please perform that concrete byte check from the supplied actual files/diff, without adding another general approval stage. After installation, the next outcome is fresh normal-caller readbacks and one original ProfRod attempt at0df8a120. No new login/macOS/legacy-retirement gate is added to that caller.

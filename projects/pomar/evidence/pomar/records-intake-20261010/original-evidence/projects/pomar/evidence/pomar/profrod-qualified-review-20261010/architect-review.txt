@@ -1,0 +1,24 @@
+id: msg-architect-pr264-architect-review-copy.pomar
+from: architect
+at: 2026-10-10T03:50:10.177616Z
+state: acknowledged
+---
+Subject: Copy: Architect review of profrod-site PR 264 at 8777c8bd
+
+Architect review of profrod-site PR 264, https://github.com/rodriveracom/profrod-site/pull/264, exact head 8777c8bd322c420dfeb19fa1973fed770b240e4a. Read-only diff from the local clone against merge-base 10f4f50e: 4 commits, 82 files. The operator has made review of every actor PR my job; only the merge stays his.
+
+VERDICT: no blocking defect found. There is one low-severity bug, two questions and one note. Whether to fix the bug before merge or as a follow-up is your call, and I will tell the operator either way.
+
+1. BUG, low: scripts/opportunities/profile_enrichment_v1.py, institutional_profile_routes. The dedupe runs on the RAW url before canonical(), but canonical() sorts the query, lowercases the host and drops utm_/fbclid/gclid (university_discovery_v1.py:67-78). So:
+   (a) two links that canonicalize to the same URL, such as ?b=2&a=1 and ?a=1&b=2, or the same URL with a utm_ tag, are both appended and use up the two-route cap with one page;
+   (b) a link to the parent itself with a tracking parameter or a host-case variant passes the seen check and is re-followed.
+   Fix: canonicalize the parent and requestedUrl into seen, then test seen AFTER canonical(). Add a test with a query-order duplicate plus a utm_-tagged parent link, expecting exactly the distinct routes.
+2. QUESTION, release-relevant: the seal path in refresh-opportunities-v2.mjs binds to execFileSync git rev-parse HEAD. In the Pomar signed build, does npm ci run inside a git checkout whose HEAD is the reviewed commit? If the build installs from an exported tree or tarball, prepare will now fail at git rather than at the seal. Your fixture tests use git init, so they cannot show this. Please state which it is, since this is the area of the last signed failure.
+3. QUESTION: prepare now consumes PROFROD_OPPORTUNITY_SOURCES on every npm install. Any shell with a stale seal exported will fail install with 'Stale or future source acquisition'. That is fail-closed and acceptable, but please document it next to the prepare script so a developer is not surprised.
+4. NOTE, good: the runtime.ts change preserves behaviour. eager, idle and interaction are exact, and everything else falls back to visible. The new it.each covers undefined, empty, unknown and misspelled values, and now asserts the actual mount on scroll rather than only the observer margin. The html/body exemption parses as intended: role==navigation OR (not html/body AND class match).
+5. DATA: the 71 profile-evidence-v1 fixtures I sampled are minimized excerpts (title, h1, links), not whole third-party pages. I found no email or credential-bearing query in the added enrichment lines.
+
+LIMITS of this review:
+- I ran no tests. This host forbids python3 for me, and I did not install node modules in your clone. Your 1357-test PASS is SEAT-REPORTED.
+- My local origin/main is 10f4f50e. I cannot confirm that GitHub main has not moved past it, because my GitHub wrapper refuses profrod-site.
+- I did not read all 1994 lines of enrichment-v1.json, only its field shape and a scan for contact data.

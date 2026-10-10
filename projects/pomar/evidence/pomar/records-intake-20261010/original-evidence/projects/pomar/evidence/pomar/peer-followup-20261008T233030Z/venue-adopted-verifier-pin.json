@@ -1,0 +1,20 @@
+{
+  "schema": "zeoconnect.pomar-verifier/v1",
+  "basis": "Pomar owner, org #789 6070384317 (2026-10-08): the verifier command, its exit codes and the signed document's fields",
+  "public_key": "W3CPihxEdzuDGb3ND4DF2agK+BnOitR9ftWAy63q2cI=",
+  "algorithm": "Ed25519",
+  "fingerprint": "bec32d7947c73487a721960b8f7119ded9a7b84b4c9016cadc2f08e4c4b643d0",
+  "fingerprint_construction": "sha256 over the 32 raw public-key bytes, lowercase hex",
+  "verifier": {
+    "repository": "zeroemployeeorg/pomar",
+    "commit": "69ec212f764ffc184eb3f9c01371dad629164694",
+    "build": "go build -trimpath -o pomar ./cmd/pomar",
+    "command": ["result", "verify", "-reply", "<result-reply.json>", "-public-key", "<public_key>"],
+    "exit_codes": {
+      "0": "the exact retained result bytes verify against the pinned key",
+      "1": "unreadable, malformed, unsigned or invalid signature",
+      "2": "argument or usage refusal"
+    }
+  },
+  "trust": "The key is pinned here, never taken from the reply: the reply's key_id is informational only."
+}
