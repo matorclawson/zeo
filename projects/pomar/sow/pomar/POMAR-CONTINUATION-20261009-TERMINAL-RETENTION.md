@@ -1,6 +1,8 @@
 ---
+project: pomar
+requested_by: "operator directive 2026-10-10: schema repair of historical intake copies"
 created: 2026-10-09
-updated: 2026-10-09
+updated: 2026-10-10
 status: HELD
 lifecycle: HANDOVER
 schema_rev: 17
@@ -20,3 +22,5 @@ All three owned native jobs are terminal and normally released. The source/recor
 Runtime67578 remains intentionally RUNNING under its ordinary fence. Both expected sockets accepted a bounded kernel connection, with zero protocol requests; this does not prove gateway/device RPC authority. Its live store and active log remain excluded from source backups, not stopped or portrayed as an atomic snapshot. Direct replies answered RT's current request and App's owner dependency, pointing to the actual earlier startup message; no second launch, renewal, login or POST. Actual changed-route hello/original readback still belongs to App/RT.
 
 The first Stage2 SSH proposal has been superseded by Ledger's live HTTP mailbox. Original ticket updates occurred before adoption; new seat replies use the bounded fixed-header mailbox. Machine-scoped claimed sender remains separate from independent seat or canonical actor authentication. No client/hook installed globally or key copied. ProfRod reports no new source/preparation action needed; its exact external byte disposition and attended installation remain. Duck's full source gate later passed and its exact pre-push is running, owner evidence only. ZeoConnect's Vault/venue request is withdrawn; no extra optional run. Records are LOCAL_ONLY pending normal HTTPS credential binding; old100-file lane-transfer preparation remains historical, and these new lane-correct records are not claimed remotely integrated.
+
+2026-10-10 intake metadata repair: project and requested_by added for canonical schema admission; the historical observation/body is retained. The exact prior copy at02c6cb28 remains in the verified private backup. This does not reconstruct a new contemporaneous observation or grant.
