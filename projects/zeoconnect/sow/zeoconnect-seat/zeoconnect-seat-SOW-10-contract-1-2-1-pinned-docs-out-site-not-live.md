@@ -22,7 +22,7 @@ ledger:
     state: FINDING
     commit: rodriveracom/zeoconnect@707bb91b0f846fae5ddc64fd4cdbc80fb2c503a3
     gate: "independent recomputation by each peer"
-    check: "contract/broker-contract-v1.md sha256 dc2e951fa128b01fb3756ad6b8b3a774d5549145ac4dbc9be21da5906626e874, 50468 bytes, identical to reviewed candidate 16650a96; zeocore ans_29d87c4f6aa25d36, ZEOAPP ans_e8b2a94bb0f22f74, zeonewsroom ans_5b5bd05f63b7d5c0, Architect (review of #68); RT pending. Recorded in contract/pins.json by zeoconnect #68 (03d4d3b6)"
+    check: "contract/broker-contract-v1.md sha256 dc2e951fa128b01fb3756ad6b8b3a774d5549145ac4dbc9be21da5906626e874, 50468 bytes, identical to reviewed candidate 16650a96; zeocore ans_29d87c4f6aa25d36, ZEOAPP ans_e8b2a94bb0f22f74, zeonewsroom ans_5b5bd05f63b7d5c0, RT ans_8a3a4ad566092421, Architect (review of #68). Recorded in contract/pins.json by zeoconnect #68 (03d4d3b6)"
   - claim: docs-removed-from-repo
     state: FINDING
     commit: rodriveracom/zeoconnect@510fe05ecdc216859ba16a2dc4e5c09b079a0036
@@ -70,8 +70,7 @@ The operator saw Cloudflare's 521 on 2026-10-10.
 | Waiting on | What |
 |---|---|
 | Operator | "go: push and deploy"; allow SSH to the server for this seat; run the sign-in guide and say "sign-in apps done"; decide ZBS's Cloudflare token |
-| RT | the 1.2.1 pin acknowledgement |
-| zeocore, RT, zeonewsroom | review of 1.2.2 draft 1 (`design/contract-proposals/1.2.2-connection-binding-changed-code-draft-1.md`): a stable `code` on the §9 re-enrolment 400 for declared clients, asked by zeocore |
+| zeocore, RT | review of 1.2.2 draft 1 (zeonewsroom cleared it, `ans_75f4b7a825655856`, with two fixture additions for draft 2): `design/contract-proposals/1.2.2-connection-binding-changed-code-draft-1.md`): a stable `code` on the §9 re-enrolment 400 for declared clients, asked by zeocore |
 
 ## Plan (this seat)
 
