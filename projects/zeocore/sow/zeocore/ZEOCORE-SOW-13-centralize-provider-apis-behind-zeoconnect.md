@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 13
-rev: d
+rev: e
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -14,7 +14,7 @@ status: DESIGN
 lifecycle: DECISION-RECORD
 issue_first: true
 restaufwand: 5   # (1) every seat's inventory in, (2) a priority order agreed with ZEOconnect and the Architect, (3) one Broker contract proposal per provider family, (4) zeocore clients and commands per family, (5) each seat switched over and its .env keys retired
-next_three_acts: ["collect the two missing inventories (pomar, pomar-cc)", "agree the order in §4 with ZEOconnect and the Architect, and put the out-of-scope calls in §5 to the council", "draft the first family's Broker contract proposal: LLM chat as billed computation"]
+next_three_acts: ["build each family in §4's order as its Broker contract freezes (images 1.3.0, LLM chat, then TTS)", "agree the order in §4 with ZEOconnect and the Architect, and put the out-of-scope calls in §5 to the council", "draft the first family's Broker contract proposal: LLM chat as billed computation"]
 done_when: "every in-scope provider in §3 is served through ZEOconnect and each seat has retired its .env copy, or the council has ruled it out of scope"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow13
@@ -25,8 +25,8 @@ last_head_sow_repo: b8d549984
 last_head_work_repo: a5f0f2a3
 open_questions:
   - id: zeocore#13#missing-inventories
-    q: "pomar and pomar-cc have not answered yet"
-    status: OPEN
+    q: "every seat's inventory: all 13 answered"
+    status: RESOLVED
   - id: zeocore#13#github-custody
     q: "council: do GitHub identities (gh as matorclawson, role Apps) belong in the Broker? ZEO-LEDGER recommends not (R-36, amendment 3 r11); zeomessenger reports the shared-UID gh token"
     status: RESOLVED
@@ -153,4 +153,17 @@ The order in §4 still holds. Each seat stresses the same rules: one dispatch on
   - `merge_pull_request` needs the full head sha and allows `merge` only;
   - both mutants are caught, and the gate passed 4333, 0 failed.
 - **1.3.0 draft 8** will take ZBS's facts: at most 4 colours with weights; crisp-upscale inputs of 1344x768 and outputs up to 6.98 MiB, bound at input ≤1344x768. My clearance of 1.3.0 becomes unconditional then.
+
+2026-10-10, round 4: all 13 inventories are in.
+- **POMAR-CC:** no `.env` keys. Its GitHub calls go through the org's allowlisted client as the architect account, a transition to a ZEOconnect role App (1.4). The Claude Code sign-in in Pomar guests is a per-seat operator login, not an API key.
+- **Pomar:**
+  - No model-provider bearer credential in its code; the Codex and Claude transports belong to their pinned CLIs.
+  - Its outside fetches are public, unbilled package delivery (npm, the Go proxy and sumdb, OCI).
+  - The mirror deploy key and the Ed25519 result signer are `_pomar` custody.
+  - GitHub goes through the `zgh` wrapper. Messenger is node-scoped.
+- **Neither adds a provider family to §3 or §4.**
+- **In flight since rev d:**
+  - LLM chat is cleared to draft 8, with DuckTyper's `Qwen/Qwen3-235B-A22B-Instruct-2507` pinned once DuckTyper selected it.
+  - The GitHub keymaster (1.4) is cleared to draft 10: forks, results rather than tokens, pinned public seat Apps.
+  - zeocore #98 is the hosted LLM client, held for its pin.
 
