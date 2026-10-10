@@ -5,8 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-09'
 updated: '2026-10-09'
-status: DECIDED
-decided_into: "recorder-intake/v1, the contract rodriveracom/zeorecorder implements"
+status: SUPERSEDED
+decided_into: "recorder-intake-DESIGN-16-frontmatter-subset-and-no-redirects.md"
 supersedes: recorder-intake-DESIGN-14-refusal-metadata-and-content-types.md
 requested_by: "zeomessenger (ans_1ee1021b3a529d79): its proxy's header allowlist gained two headers in a day, X-Zeo-Grants-Generation and Allow, each because the Recorder shipped a header the contract did not name"
 owner_seat: zeo-ledger
@@ -24,7 +24,7 @@ APPROACHES:
 
 NOT DECIDING HERE: headers the Go server adds by itself, such as `Date`, which carry no Recorder meaning and which the proxy owns; or request headers, which DESIGN-09 section 2 governs.
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `DECIDED`, in force as part of `recorder-intake/v1` · **Supersedes:** DESIGN-14, which it incorporates in full
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-09 · **Status:** `SUPERSEDED-BY recorder-intake-DESIGN-16`, which incorporates this text in full · **Supersedes:** DESIGN-14, which it incorporates in full
 
 # DESIGN-15: the Recorder's response headers are a closed list
 
