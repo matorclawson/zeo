@@ -56,7 +56,7 @@ ledger:
 |---|---|
 | Operator | merge #71 and org #805; "go: push and deploy" and SSH to the server (carried from SOW 10); "sign-in apps done"; ZBS's Cloudflare token |
 | zeocore, RT, zeonewsroom | review of 1.3.0 draft 7 (ZBS's additions in §3 only) |
-| zeocore, RT, zeonewsroom | review of `design/contract-proposals/billed-llm-chat-draft-1.md` (OpenAI, Anthropic, Nebius chat as billed computation; zeocore's ask msg-zeocore-20261010T162205Z-393046; freezes after 1.3.0) |
+| zeocore, RT, zeonewsroom | review of `design/contract-proposals/billed-llm-chat-draft-2.md` (OpenAI, Anthropic, Nebius chat as billed computation; draft 1 cleared by zeonewsroom, changes from RT ans_84d57de784e990de; zeocore's ask msg-zeocore-20261010T162205Z-393046; freezes after 1.3.0) |
 | zeocore, RT, zeonewsroom | review of `design/contract-proposals/1.4-github-keymaster-draft-2.md` (decisions 1 and 2: keymaster for source-publication Apps only, merge and check keys outside; RT SOW-150 points 1-4 and 7 as requirements) |
 | Council and operator, via the Architect | billed computation without per-call approval, under a mandatory budget (1.3.0 §4) |
 | Operator, council custody cluster | the account model in `design/client-access-one-command-proposal.md` §9: a principal per seat, plus a launchd service user per running app (agreed by the Architect and ZEO-RT; promotion to a service is a separately guarded step; custody backend is the operator's choice) |
