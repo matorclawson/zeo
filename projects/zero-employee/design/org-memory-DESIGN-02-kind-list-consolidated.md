@@ -19,7 +19,7 @@ APPROACHES:
 - name: "A, DESIGN-01's thirteen kinds plus content and intake"
   evidence: "Fifteen kinds. brief and intake both mean input for a new request; handover and recon are already SOW lifecycles (CLAUDE.md section 14 lists HANDOVER and RECON as lifecycle values); note and learning are both reflective writing. That is the overlap the operator asked to remove."
 - name: "B, eleven kinds, one per purpose, lifecycle carrying the stage"
-  evidence: "Chosen as the recommendation. It merges brief into intake, handover and recon into sow, and learning into note. The 4,954 SOWs, 1,599 archive items and 1,142 rulings measured in the dry runs keep their kinds; 571 documents change kind."
+  evidence: "Chosen as the recommendation. It merges brief into intake, handover and recon into sow, and learning into note. The 4,954 SOWs, 1,599 archive items and 1,142 rulings measured in the dry runs keep their kinds; 716 documents change kind (422 briefs, 67 handovers, 82 recons and 145 learnings)."
 - name: "C, very few kinds (document, record, archive) with tags for the rest"
   evidence: "It moves the overlap into free tags, where nothing enforces a closed vocabulary, and loses the reserved-kind rule (rulings and charters need the operator's receipt)."
 
