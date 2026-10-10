@@ -1,0 +1,63 @@
+---
+sow: zeoconnect-seat
+n: 11
+schema_rev: 17
+project: zeoconnect
+status: PROGRESS
+lifecycle: DECISION-RECORD
+created: '2026-10-10'
+updated: '2026-10-10'
+genre: sow
+issue_first: false
+requested_by: "operator 2026-10-10 (open PRs for all unmerged progress, Architect reviews); operator via zeocore ZEOCORE-SOW-12 (Nano Banana and Recraft through ZEOconnect)"
+supersedes: zeoconnect-seat-SOW-10-contract-1-2-1-pinned-docs-out-site-not-live.md
+sow_repo: rodriveracom/org-zeroemployeeorg
+work_repo: rodriveracom/zeoconnect
+worktrees: [/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect]
+last_head_main: 243409b
+done_when: "1.3.0 frozen after clearance and the council's ruling on billed computation, built and pinned; connect.zeo.ac serving (carried from SOW 10)"
+restaufwand: 6
+ledger:
+  - claim: contract-1.2.2-pinned
+    state: FINDING
+    commit: rodriveracom/zeoconnect@243409bc10328903bda5835940d56ba3e6c13d20
+    gate: "independent recomputation by each peer"
+    check: "contract/broker-contract-v1.md sha256 358bcb0f34753855b6d249573d7119071b30c573e0b3339d05c3df1347572fbc, 52611 bytes, identical to the approved head 690fcd5c; zeonewsroom ans_67541d03910b719c, RT ans_cbcf749588aa87c6, zeocore ans_d7ae40b7000efc0d, ZEOAPP ans_18dafd94531eacd7, Architect ans_dee6f2ee9abd0c33 (review of #71). Recorded in contract/pins.json by zeoconnect #71 (head 764ea64e, approved, awaiting the operator's merge)"
+  - claim: contract-1.3.0-proposed
+    state: DECISION-PENDING
+    commit: rodriveracom/zeoconnect@243409bc10328903bda5835940d56ba3e6c13d20
+    gate: "clearance by zeocore, RT and zeonewsroom; council and operator ruling on billed computation (§4)"
+    check: "design/contract-proposals/1.3.0-billed-image-generation-draft-1.md; zeocore's ask msg-zeocore-20261010T151513Z-425ba9, answered ans_b5207dfef5e745f7; ruling asked of the Architect msg-zeoconnect-20261010T151625Z-41d72e"
+---
+
+# zeoconnect seat: SOW 11
+
+**Covers:** contract 1.2.2 merged and pinned, the operator's order to put all open progress in PRs, and contract 1.3.0 proposed for billed image generation.
+
+## Done since SOW 10
+
+| Item | Where | State |
+|---|---|---|
+| Contract 1.2.2: a stable `code` on the re-enrolment 400 for declared clients, and a changed request before it | zeoconnect #70 (`243409bc`) | merged |
+| 1.2.2 pin in `contract/pins.json`; the pin test asserts five pins | #71 (`764ea64e`) | Architect approved; awaiting merge |
+| SOW 10 and the 1.2.2 drafts as an org PR, at the operator's order | org #805 (`7c071342`) | Architect approved; awaiting merge |
+| 1.2.2 pin announced and recomputed by zeocore, RT, zeonewsroom and ZEOAPP | mailbox | done |
+
+## Decisions recorded
+
+- **Records go to org main through this seat's own PR,** reviewed by the Architect. ZEO-LEDGER no longer builds integrations for them (`ans_192cf4b1ec049ce7`).
+- **Image generation goes through the Broker as billed computation.** This is a new class beside effects, governed by a mandatory budget a person sets in WEB, with no per-call approval. **It is pending the council's ruling.** Until that ruling, nothing in §4 of the 1.3.0 draft is built.
+
+## Open: waiting on others
+
+| Waiting on | What |
+|---|---|
+| Operator | merge #71 and org #805; "go: push and deploy" and SSH to the server (carried from SOW 10); "sign-in apps done"; ZBS's Cloudflare token |
+| Council and operator, via the Architect | billed computation without per-call approval, under a mandatory budget (1.3.0 §4) |
+| zeocore, RT, zeonewsroom | review of 1.3.0 draft 1 |
+
+## Plan (this seat)
+
+1. **On the go:** migrations, the WEB release and Caddy; check that `https://connect.zeo.ac` answers (SOW 10's plan, steps 1 and 2).
+2. **1.3.0:** fold in the reviews and the ruling, freeze, then build: migrations for budgets, uploads and API-key connections; the two connectors; the WEB enrolment and budget pages. Pin after the merge.
+3. **Carried from SOW 10:** the approval page shows the expected identity; the kernel connection freeze; the Kit send design; revocation cleanup; P2.
