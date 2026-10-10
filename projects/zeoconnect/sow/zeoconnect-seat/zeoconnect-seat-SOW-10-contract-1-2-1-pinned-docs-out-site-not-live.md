@@ -71,13 +71,15 @@ The operator saw Cloudflare's 521 on 2026-10-10.
 |---|---|
 | Operator | "go: push and deploy"; allow SSH to the server for this seat; run the sign-in guide and say "sign-in apps done"; decide ZBS's Cloudflare token |
 | RT | the 1.2.1 pin acknowledgement |
+| zeocore, RT, zeonewsroom | review of 1.2.2 draft 1 (`design/contract-proposals/1.2.2-connection-binding-changed-code-draft-1.md`): a stable `code` on the §9 re-enrolment 400 for declared clients, asked by zeocore |
 
 ## Plan (this seat)
 
 1. **On the go:** `check_migration_receipts.py`, push the 24 migrations, then the WEB environment, release and Caddy; check `https://connect.zeo.ac` answers.
 2. **After sign-in apps are done:** turn Google and GitHub sign-in on in WEB and check `/signin`. Then tell zbs, zeocore, zeonewsroom and ZEOAPP that it serves.
 3. **The approval page:** show the expected identity (§6a.5).
-4. **The kernel connection freeze:** solve it before any repair path ships.
-5. **The Kit send design:** two approval records bound to Creator's digests, to zeocreator before it is built.
-6. **Revocation cleanup:** a scheduler, and Google and Bluesky envelope deletion.
-7. **Later:** P2.
+4. **1.2.2:** fold in the reviews, freeze, build (no migration), pin.
+5. **The kernel connection freeze:** solve it before any repair path ships.
+6. **The Kit send design:** two approval records bound to Creator's digests, to zeocreator before it is built.
+7. **Revocation cleanup:** a scheduler, and Google and Bluesky envelope deletion.
+8. **Later:** P2.
