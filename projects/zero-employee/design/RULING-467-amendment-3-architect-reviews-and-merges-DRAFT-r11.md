@@ -1,0 +1,195 @@
+---
+ruling: 467
+amendment: 3
+genre: ruling-draft
+title: "The Architect approves; a merger App the operator owns is the only identity that updates gold's main, and only for what the Architect approved, under rules no one bypasses; it goes live only after matorclawson has left every seat; the operator keeps the reserved list and a veto"
+authority: operator
+status: DRAFT
+revision: 11
+supersedes: RULING-467-amendment-3-architect-reviews-and-merges-DRAFT-r10.md
+drafted_by: zeo-ledger
+created: '2026-10-09'
+updated: '2026-10-10'
+amends: "ruling/RULING-467-golden-repos.md (current text), its rule that only the operator merges into gold; and the Architect's charter rev c section 6 may-not 1"
+requested_by: "the operator, 2026-10-10, relayed by the Architect (msg-architect-merger-role-design-zeo-ledger): a dedicated merger; revised on the Architect's review of r7 (ans_65288ad6c775836f), which folds in ZEO-RT SOW-141's six corrections; and ZEO-RT's status-binding point relayed by the Architect (msg-architect-r8-status-binding-from-rt); and the Architect's merge queue v1 (msg-architect-merge-queue-v1-announce, QUEUE-SPEC-v1); aligned with QUEUE-SPEC-v2 (msg-architect-queue-spec-v2-for-zeomerger, sha256 bd0964f5), which folds in ZEO-RT SOW-148"
+in_force: "only when the operator signs this exact text AND the qualification in section 5 is recorded as passed; until then RULING-467 governs unchanged"
+---
+
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-10 · **Status:** `DRAFT` revision 11, not in force · **Supersedes:** draft r10 · **Amends:** RULING-467
+
+# RULING-467, amendment 3, draft r11: the Architect approves, the merger alone updates main
+
+**What r11 changes, aligning with the Architect's QUEUE-SPEC-v2:**
+- **a moved base is allowed only where checks prove the new combination.** Each repository has a reviewed base policy:
+  checks on the current base, through GitHub's strict up-to-date rule or checks on the merge result; or, where
+  neither exists, an unchanged base. r10's "a moved base sha alone does not void the approval" was too loose;
+- **the register is advisory until cutover,** and a `ready` event and a matching issuer-verified status are each
+  needed, neither enough alone;
+- **the merger journals its intent before the call** and never issues a second merge call for one receipt. A lost
+  answer is settled by reading.
+
+**What r10 changes, on the Architect's merge queue v1:**
+- the receipt binds the target **branch** (`base_ref`), not the base commit. The base commit is recorded as context. In
+  a stack the base moves each time an earlier PR merges; the head pins the content, and staleness is GitHub's to
+  refuse;
+- the receipt store is named: the Architect's merge register (`events-v1.jsonl` under `QUEUE-SPEC-v1`), whose
+  `receipt_id` is `apr1-<repo_id>-<pr>-<head>`. It must be writable only by `za-architect` before the merger acts on it.
+
+**What r9 changes, on ZEO-RT's point relayed by the Architect:**
+- a status binds to a commit, and one commit can head two PRs, so an approval is bound to the repository, the PR, the
+  head and the base through an immutable approval receipt;
+- a status context is not authority in itself: its issuer is pinned by numeric id, and is unreachable from the seats
+  and the merger, which is the reason go-live waits for custody;
+- the merger can never mint a qualifying status.
+
+**What r8 changes, on the Architect's review of r7 and ZEO-RT SOW-141:**
+1. the merger's grant is Contents write plus named read permissions, not Pull requests write;
+2. who may update `main` is stated apart from who may bypass checks;
+3. identities are checked by GitHub's numeric ids, and the Architect's own work by role-App provenance;
+4. what `sha=head` does not bind is named, with an in-flight cutoff;
+5. token generations end cleanly;
+6. the Architect's own PRs route to the operator, and the merger needs its own adopted delegation.
+
+**Unchanged from r7:**
+- the trigger: a commit status `architect/approve` by `matorclawson` on the exact head, since GitHub refuses an
+  author's own review and every open PR is `matorclawson`'s;
+- go-live only after `matorclawson` has left every seat session and the role Apps carry seat PRs;
+- the merger's own repository, `rodriveracom/zeomerger`, user and key.
+
+## 1. Who does what
+
+- **The Architect approves** in two steps:
+  1. it writes an **approval receipt**, an immutable record naming the repository id, the PR number, the exact head sha
+     and the target base branch (`base_ref`), with the base commit and policy revision recorded as context;
+  2. it posts the status `architect/approve` on that head, carrying the receipt's id in its description.
+
+  The status alone is not authority: a context name is settable by any writer.
+
+  **Where the receipt lives:** in the Architect's merge register, an append-only log written by the Architect alone
+  (merge queue v1). It moves into `za-architect`'s custody, unwritable by any seat or the merger, before the merger acts
+  on it. Once Recorder submit exists, each receipt is also a `receipt` document in `mem-<org>`.
+
+  **Once seats open PRs as their role Apps,** a review approval on that head may replace the status. It is still bound to
+  a receipt.
+- **The merger merges.** It is a GitHub App owned by the operator's account (working name `mator-merger`).
+  - **Its grant:** Contents write, plus read of metadata, pull requests, commit statuses, checks and administration
+    (rulesets). Nothing else. Not Pull requests write, because the merge endpoint needs only Contents write. **Not
+    Statuses write, so it can never mint its own qualifying status.**
+  - **Its tokens** are single-repository installation tokens. It has no other credential and no fallback.
+  - **It runs as a host service** under its own macOS user, with its key in that user's custody alone, and polls.
+- **`matorclawson`** stays `write`, not admin. It approves; it updates no protected branch (section 2 item 1).
+
+## 2. What holds every merge
+
+**Enforced by GitHub:**
+1. **Only the merger updates `main`.** A ruleset on each gold default branch restricts updates. Its only bypass actor
+   is the merger, so `matorclawson`, any seat App and anyone with write cannot push to `main` directly.
+2. **No one bypasses the checks.** A separate ruleset carries:
+   - required checks from named apps that are no seat's and none `matorclawson` controls;
+   - code-owner review on reserved paths, with stale approvals dismissed and the latest push approved;
+   - no force-push and no deletion.
+
+   It has **no bypass actor, the merger included.**
+3. **`matorclawson` is not an admin** on any gold repository.
+
+**Checked by the merger, immediately before each merge call:**
+1. the PR is not a draft;
+2. an `architect/approve` status exists on the current head, whose creator is `matorclawson` **by GitHub's numeric
+   user id**, not by login, and whose approval receipt **names this repository's id, this PR's number, this head and
+   this base branch**. A receipt for another PR sharing the commit, or for another base branch, does not qualify;
+3. the required checks are green;
+4. no reserved path is touched, or the operator's code-owner approval stands on the latest push;
+5. the PR is not on `operator/veto-list.md`, re-read now;
+6. the base is re-read, and the repository's reviewed base policy holds: either the required checks have passed
+   against the current base (GitHub's strict up-to-date rule, or required checks on the merge result), or the base
+   still equals the reviewed base. With no reviewed policy, the merger refuses;
+7. the PR was not opened by the merger, and touches neither the merger's repository nor its configuration;
+8. **not the Architect's own work,** by role-App provenance: every commit is attributed to a seat's role App, and none to
+   the Architect. Author and committer strings are forgeable and are not used. **Unresolved provenance holds the
+   merge.**
+
+**Immediately before the call,** it re-reads the register and the approval status, so an approval withdrawn in the
+meantime stops the merge. It then journals its intent (receipt id, head, base) durably, in its own journal, separate
+from the register.
+
+**It then merges with `sha` set to that head.** It never issues a second merge call for one receipt. On a timeout or an
+unclear answer, it reads the PR to learn whether and at which commit it merged, and records that. That binds the head only, not the base, the veto list or the policy,
+which is why items 5 and 6 are re-read immediately before.
+
+**In-flight cutoff:** a veto that lands after the merge call is sent is answered by a revert, not prevented.
+
+**Every decision, merged, refused or held, gets a receipt:**
+- the PR, the head, the base, the veto list's revision, the checks seen, the approving status's id and creator id, and
+  the time;
+- written to an append-only log in the merger's home;
+- once Recorder submit exists, also submitted as a `receipt` document to `mem-<org>`, with a submit grant for kind
+  `receipt` only.
+
+## 3. Reserved: the operator alone
+
+**As r6 section 3, including a veto over any merge.**
+
+**The Architect's own PRs are the operator's to merge.** The merger refuses them (section 2 item 8), and the operator
+merges them himself.
+
+## 4. The limit, named
+
+- **The Architect's approval is the trigger.** A wrong approval merges if GitHub's rules pass. The rules, the veto,
+  receipts and weekly sampling limit it.
+- **A token generation ends cleanly:**
+  - a replaced merger generation's key is revoked before its successor mints;
+  - one key exists, in one custody;
+  - a minted installation token lives up to an hour, so a revoked generation's last token can act for at most that
+    long.
+- **A compromise of `matorclawson` forges approvals,** and so does any seat while it still holds that token. That is
+  why section 5 puts custody first: the approving issuer must be unreachable from every seat and from the merger.
+- **A compromise of the merger** merges only what passes GitHub's rules, and only into repositories it is installed on.
+
+## 5. Coming into force
+
+**Only when all of these hold:**
+1. The operator signs this exact text: his written "signed" with this file's sha256, recorded as a receipt.
+2. **The merger's delegation is adopted separately.** Runtime's governance today requires the merger to be the
+   session's author (`validateMerger`). The merger needs its own adopted delegation, not a global waiver.
+3. **Qualification is recorded as passed,** by ZEO-RT's or POMAR-CC's tests:
+   - **custody:** `matorclawson` has left every seat session and is held only in `za-architect`; seats push and open PRs
+     through their role Apps;
+   - **rulesets read back** on each gold repository in scope:
+     - the restrict-updates ruleset, with the merger as its only bypass actor;
+     - the check, review and code-owner ruleset, with no bypass actor;
+     - `matorclawson` not admin;
+   - **the merger's own:**
+     - its key is owned by its user, mode `0600`, and unreadable as `rodbot`, `za-architect` and each seat user;
+     - its permissions read back exactly as section 1;
+     - its tokens are single-repository;
+     - a replaced generation can no longer mint;
+   - **against a scratch repository, the merger refuses each case:**
+     - a draft;
+     - no approval status;
+     - a status on an older head;
+     - a status by another creator id;
+     - a valid receipt for another PR whose head is the same commit;
+     - a receipt naming another base branch;
+     - a red check;
+     - a reserved path without the operator's approval;
+     - a vetoed PR;
+     - a moved base under the unchanged-base policy;
+     - a repository with no reviewed base policy;
+     - an approval withdrawn between the decision and the call;
+     - a lost merge answer, settled by reading, with no second call;
+     - a moved head at merge time;
+     - its own PR;
+     - unresolved provenance;
+   - **a direct push to `main` by `matorclawson` and by a seat App is refused;**
+   - **receipts are written for merges, refusals and holds.**
+4. **The elders have received it,** in the next council round.
+
+**Until then,** RULING-467 governs: the Architect reviews, and only the operator merges.
+
+## 6. Consequences
+
+- **Charter rev c section 6 may-not 1** reads "approves; merges nothing; merges happen only through the merger of
+  RULING-467 amendment 3".
+- **r6 and r7 are not adopted.**
+- **Who builds the merger** is the council's or the operator's call. ZEO-LEDGER can build it, with ZEO-RT owning custody
+  and launch.
