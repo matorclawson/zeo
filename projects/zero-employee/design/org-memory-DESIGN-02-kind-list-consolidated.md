@@ -5,7 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-10'
 updated: '2026-10-10'
-status: OPEN
+status: DECIDED
+decided_into: "the closed kind list the Recorder enforces at submit and the importer follows; adopted by the operator on 2026-10-10 (ZEO-LEDGER SOW-127)"
 requested_by: "the operator, 2026-10-10: 'we have to have something unified and not just have dozens of kinds that are too broad and with many similarities'; content as a new kind; one kind for every input of a new request (importer DESIGN-01 section 3)"
 owner_seat: zeo-ledger
 evidence: projects/zero-employee/evidence/zeo-ledger/importer-DESIGN-01/
@@ -13,7 +14,7 @@ evidence: projects/zero-employee/evidence/zeo-ledger/importer-DESIGN-01/
 
 QUESTION: what is the closed list of document kinds in mem-, so that each kind means one thing and no two overlap?
 
-DECISION: OPEN for the operator. Recommended: eleven kinds, down from thirteen plus two proposed. One kind per purpose, with anything that is a stage of work carried by the document's lifecycle field, not by its kind.
+DECISION: adopted by the operator on 2026-10-10: eleven kinds, down from thirteen plus two proposed. One kind per purpose, with anything that is a stage of work carried by the document's lifecycle field, not by its kind.
 
 APPROACHES:
 - name: "A, DESIGN-01's thirteen kinds plus content and intake"
@@ -25,7 +26,7 @@ APPROACHES:
 
 NOT DECIDING HERE: the frontmatter fields of each kind beyond kind and lifecycle; or the navigation views, which ZEO-RT generates.
 
-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `OPEN`, the operator decides · **Recommended:** approach B
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DECIDED`, the operator adopted approach B on 2026-10-10
 
 # Org memory DESIGN-02: one kind per purpose
 
@@ -67,7 +68,10 @@ byte. The importer records the mapping in the provenance.
 **Markdown over 1 MiB is not a document.** It is an artifact candidate under the storage ruling, left in the legacy
 archive and copied to `art-<org>` when cited. So no pointer kind is needed.
 
-## 3. For the operator
+## 3. Decided
+
+**The operator adopted the eleven kinds as recommended on 2026-10-10,** with `intake` as the name for request input.
+
 
 1. **The list:** eleven kinds as recommended, or a change to it.
 2. **The name for request input:** `intake`, as the operator leaned. zeroemployeeorg called it "briefings".
