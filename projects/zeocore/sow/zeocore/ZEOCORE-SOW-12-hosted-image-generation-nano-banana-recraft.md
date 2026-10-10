@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 12
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -14,7 +14,7 @@ status: DESIGN
 lifecycle: DECISION-RECORD
 issue_first: true
 restaufwand: 4   # (1) ZEOconnect agrees the 1.3.0 shape, (2) zeocore imaging package and hosted proxy, (3) local profile and zeo-image command, (4) pin to merged 1.3.0 and DuckTyper switched over
-next_three_acts: ["send ZEOconnect the 1.3.0 proposal in §3 and take its answer into this SOW", "build zeo_core.integrations.imaging (models, hosted proxy, local profile, zeo-image JSON command) as a draft PR against the proposed wire, with the Broker faked", "tell DuckTyper what replaces its direct calls, and ask which cache and call-cap rules it wants zeocore to own"]
+next_three_acts: ["clear 1.3.0 once ZEOconnect takes changes A and B (refusals before a reservation are not recorded; a per-model output allowlist)", "on the 1.3.0 pin and the council ruling on billed computation: pin #95 and take it out of draft", "send DuckTyper the reviewed zeocore image schema with a credential-free replay example; build the schemas ZEOconnect asks for in #94"]
 done_when: "the imaging PR is approved by the Architect and pinned to a merged 1.3.0 contract, or ZEOconnect declines the shape and this SOW records the replacement"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow12
@@ -23,16 +23,22 @@ work_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/zeocore-worktrees/imagin
 branch: records/zeocore-sow12-imaging
 last_host: matormini
 last_head_sow_repo: b8d549984
-last_head_work_repo: 3a06f60d
+last_head_work_repo: d5b5d40a
 open_questions:
   - id: zeocore#12#input-upload
     q: "ZEOconnect: is an input-artifact upload route (§3.2) acceptable in 1.3.0, and at what bound?"
-    status: OPEN
+    status: RESOLVED
   - id: zeocore#12#billed-approval
     q: "ZEOconnect/council: may billed generation run without per-call browser approval, under controls and a per-connection budget (§3.3)?"
     status: OPEN
   - id: zeocore#12#ducktyper-interface
     q: "DuckTyper: is a zeo-image JSON command the right seam for its TypeScript pipeline?"
+    status: RESOLVED
+  - id: zeocore#12#refusals-not-recorded
+    q: "ZEOconnect 1.3.0 draft 2: refusals before a reservation must not be recorded against the key (change A); output_mime_type allowlist per model (change B)"
+    status: OPEN
+  - id: zeocore#12#cli-schemas
+    q: "ZEOconnect: which zeocore schemas first, and vendor files or call the command? (#94)"
     status: OPEN
 ledger:
   - claim: ducktyper-image-usage-surveyed
@@ -112,3 +118,17 @@ Built as a draft against §3 with the Broker faked; it pins only when 1.3.0 merg
 ## 5. Status
 
 2026-10-10: survey done; proposal going to ZEOconnect; build started on `principal/imaging-nano-banana-recraft-20261010`.
+
+2026-10-10, ZEOconnect's answer, DuckTyper's answer, and two PRs:
+- ZEOconnect accepted §3 with changes (`ans_b5207dfe`). The upload is 10 MiB, 24 h ids, outputs reusable as inputs, and a 40 MP guard. Billed computation is a new class under a mandatory WEB budget: reserve before the call, settle when confirmed, stay charged when ambiguous, never charge twice on replay. It is gated by the `billed-computation` capability and the two codes `BUDGET_EXHAUSTED` and `INPUT_ARTIFACT_UNAVAILABLE`. n=1. Draft 2 (org `7bb90d92`) adds the Architect's conditions: a Broker-held price table, egress limited to the caller's own inputs, and append-only budget records. I asked for two changes before clearing it (`ans_feebcfa7`):
+  - (A) a refusal before any reservation is not recorded against the key, so a fixed request can run;
+  - (B) the output allowlist is per model.
+  I also asked for clarity on in-flight replay, the provider wait, and the upload stop body. The no-approval point is with the Architect for the council.
+- DuckTyper (`ans_5b9c1587`) agreed the JSON seam. Its corrections are taken:
+  - `gemini-3.1-flash-image` refuses png live, so output is JPEG only;
+  - the local profile uses the Interactions shape;
+  - an unsupported parameter is refused, never dropped;
+  - every answer carries a stable request identity and a retry hint.
+- The operator asked for a non-import way to use zeocore, especially for ZEOconnect. #94 (`63ee3ca7`) is the `zeocore` command: `schema`, `validate`, `digest` and `version`, with schemas committed under `contracts/zeocore-v1/` behind a drift test. The gate passed: 4348 passed, 0 failed. ZEOconnect has been asked which schemas it needs.
+- #95 (draft, `d5b5d40a`) is the imaging package and `zeocore image`. It merges #91 and #94. The gate passed: 4612 passed, 0 failed, coverage 91.15%.
+- Whichever of #94 or #89/#91 reaches main second must regenerate `contracts/zeocore-v1`, because they change the request model and the error enum. The drift test enforces this.
