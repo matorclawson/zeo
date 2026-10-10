@@ -27,6 +27,7 @@ attempt=np6601
 jq -e --arg script "$(shasum -a 256 "$evidence/run-supported-probe.sh" | awk '{print $1}')" '.approved == true and .script_sha256 == $script and .fixture_head == "0f344146b3c5af49259bc31364a2239b9b595071" and .probe_sha256 == "3b6d2584a1a0fbc5ed3c0968f6044e04617d9d6daafef0e703c7c231c4e2df91"' "$evidence/architect-probe-approval.json" >/dev/null
 printf '%s\n' 'Ordinary reservation admitted: fresh unsigned diagnostic preparation begins.'
 date -u +%FT%TZ > "$evidence/preparation-admitted.utc"
+mkdir -m 0700 "$root"
 "$pomar" venue init -root "$root"
 "$pomar" image load -root "$root" -host-bin "$helper" -layout "$layout" -catalogue node24-python314-chromium > "$evidence/image-load.log" 2>&1
 "$pomar" base build -root "$root" -host-bin "$helper" -image node24-python314-chromium > "$evidence/base-build.log" 2>&1
