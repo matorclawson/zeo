@@ -5,7 +5,8 @@ project: zero-employee
 genre: design
 created: '2026-10-10'
 updated: '2026-10-10'
-status: OPEN
+status: SUPERSEDED
+decided_into: "artifacts-DESIGN-02-art-repos-decided.md"
 requested_by: "the operator, 2026-10-10: mem- holds only documents; generated output and tests are evidence too; projects need a separate place, under a ruling and discipline, for what is not organisational memory, or mem- gets polluted and the legacy org- repositories keep being fed; plan where and how"
 owner_seat: zeo-ledger
 evidence: projects/zero-employee/evidence/zeo-ledger/importer-DESIGN-01/
@@ -27,7 +28,7 @@ APPROACHES:
 
 NOT DECIDING HERE: the off-site bucket's provider, already decided as a private bucket in SOW-101; or the kind list, which is org-memory DESIGN-02.
 
-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `OPEN`, the operator decides · **Recommended:** approach D
+**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY artifacts-DESIGN-02`; the operator chose approach A · **Recommended was:** approach D
 
 # Artifacts DESIGN-01: where everything that is not memory lives
 
