@@ -9,7 +9,7 @@ created: '2026-10-10'
 updated: '2026-10-10'
 genre: sow
 issue_first: false
-requested_by: "operator principle 2026-10-10, via the Architect (msg-architect-release-principle-zeoconnect): decouple development from release; nothing in use runs from a checkout; one documented install, upgrade and rollback command"
+requested_by: "operator principles 2026-10-10, via the Architect: decouple development from release, with nothing in use running from a checkout and one documented install, upgrade and rollback command (msg-architect-release-principle-zeoconnect); every project has a Makefile and a CLI other seats can operate, with .sh only as named transitions (msg-architect-makefile-cli-principle-zeoconnect)"
 sow_repo: rodriveracom/org-zeroemployeeorg
 work_repo: rodriveracom/zeoconnect
 worktrees: [/Volumes/AIPEMedia1/code/zeroemployeeorg/zeoconnect]
@@ -65,7 +65,38 @@ The target "ZEOconnect production" has an operator-set `promotion_rule`. A quali
 - **The first deploy,** when the operator says "go: push and deploy", is a **named, expiring transition**. The seat builds the bundle from a tagged commit, publishes `SHA256SUMS`, and installs it with §2's steps and layout by hand. Nothing runs from a checkout on the host. The transition ends when SOW-14's installer and Pomar's CI exist; the seat then stops installing.
 - **Clients** don't run ZEOconnect code. They use zeocore's released `zeocore` command (client access proposal).
 
-## 6. Open
+## 6. Makefile and CLI (operator, 2026-10-10)
+
+Verbatim: "yes .sh are temporary solutions, all our projects should always provide a makefile and have a cli that other seats can operate and understand".
+
+**The Makefile.** It already has `make verify` (the gate contract), `install`, `run`, `pin-check`, `receipts`, `venue-qualify` and `venue-packet`. It gains:
+- `make release VERSION=X.Y.Z`, which builds the §1 bundle and its `SHA256SUMS` from a clean tagged tree, and refuses otherwise;
+- `make release-verify BUNDLE=…`, which runs §2 step 1's checks offline.
+
+Install, upgrade and rollback on a host are the shared installer's own targets, which call SOW-14's command (§2, §3).
+
+**The CLI.** It is `zeoconnect-admin`, installed from the wheel, following the `zeocore` command's protocol:
+- documented verbs, each with `--help`;
+- JSON lines on stdout, with the result last, carrying `ok`;
+- diagnostics on stderr, and never a secret;
+- zeocore's fixed exit-code family: 0, 2, 10, 11, 12, 13, 20.
+
+Its verbs replace the scripts:
+
+| Script today (a named transition) | CLI verb |
+|---|---|
+| `scripts/check_migration_receipts.py` | `zeoconnect-admin migrations check` |
+| `scripts/check_pin.py` | `zeoconnect-admin contract pin-check` |
+| `scripts/venue_qualify.py`, `venue_packet.py`, `venue_verify.py` | `zeoconnect-admin venue qualify`, `venue packet`, `venue verify` |
+| `scripts/hetzner_verify.py` | `zeoconnect-admin host verify` |
+| `scripts/verify_custody_roles.py` | `zeoconnect-admin custody verify` |
+| `scripts/zeoconnect_admin.py` | the CLI itself |
+| `scripts/deploy_hetzner.py`, `deploy_release_v1.py`, `deploy_release_v2.py` | retired in favour of SOW-14's installer with ZEOconnect's adapter, after the first-deploy transition (§5) |
+| `deploy/hetzner/bootstrap.sh` | a named transition, until SOW-14 covers host bootstrap |
+
+The Makefile targets then call the CLI verbs, never the scripts. Each script stays only until its verb ships, and is listed here as a transition with that end.
+
+## 7. Open
 
 - SOW-14's installer name and target-adapter interface, from zeocore.
 - Pomar's CI building and signing the bundle.
