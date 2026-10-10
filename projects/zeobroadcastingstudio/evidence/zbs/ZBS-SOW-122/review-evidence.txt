@@ -1,0 +1,37 @@
+# ZBS-SOW-122 evidence, collected 2026-10-10
+
+## studio #119
+state=MERGED mergedAt=2026-10-09T21:54:00Z head=e00c2b92fba202d81480a004d2a3aa266254d0f7 merge=055d7592cb2cba5a9cdff77c7c0458d138c36383
+
+## studio #120
+state=OPEN head=1f80c963a9bc87342fe54d19f89979af9fb89abb base=main https://github.com/rodriveracom/zeobroadcastingstudio/pull/120
+
+ docs/post/PUBLISH.md    | 2 +-
+ src/lib/publish.test.ts | 6 +++++-
+ src/lib/publish.ts      | 7 +++++--
+ 3 files changed, 11 insertions(+), 4 deletions(-)
+
+## make verify (#120 head)
+ℹ tests 302
+ℹ pass 302
+ℹ fail 0
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+
+## zeocore main ddbd9e0d: youtube_rejected is raised only in _verify
+ddbd9e0d:src/zeo_core/integrations/google/youtube/publish.py:797:            raise self._hold("youtube_rejected", str(reason))
+
+## zeocore main ddbd9e0d: the released fold
+        case "released":
+            if state.held == "ambiguous_upload":
+                # The operator checked the channel: open a new session.
+                state.step("video").final_chunk_sent = False
+            state.held = None
+            state.held_detail = ""
+
+## mail
+in:  msg-architect-zbs-recorded-refusal-architect-review (review of #119 at e00c2b92: approve, two follow-ups)
+in:  msg-architect-open-prs-list-for-architect-zbs (list open PRs)
+out: ans_6a4bfacdd6f30f55 (open PRs: studio #120 1f80c963; assets none)
+out: ans_c839754172b02efd (follow-up owner and date; youtube_rejected correction)
