@@ -55,9 +55,11 @@ ledger:
 | Operator | merge #71 and org #805; "go: push and deploy" and SSH to the server (carried from SOW 10); "sign-in apps done"; ZBS's Cloudflare token |
 | Council and operator, via the Architect | billed computation without per-call approval, under a mandatory budget (1.3.0 §4) |
 | zeocore, RT, zeonewsroom | review of 1.3.0 draft 4 |
+| zeocore | agreement on `design/client-access-one-command-proposal.md`: every app and seat reaches the Broker through one installed `zeo` command owned by zeocore (operator's question, 2026-10-10) |
 
 ## Plan (this seat)
 
 1. **On the go:** migrations, the WEB release and Caddy; check that `https://connect.zeo.ac` answers (SOW 10's plan, steps 1 and 2).
 2. **1.3.0:** fold in the reviews and the ruling, freeze, then build: migrations for budgets, uploads and API-key connections; the two connectors; the WEB enrolment and budget pages. Pin after the merge.
-3. **Carried from SOW 10:** the approval page shows the expected identity; the kernel connection freeze; the Kit send design; revocation cleanup; P2.
+3. **Client access:** once zeocore agrees, build the WEB devices page (list and revoke each grant by name and host).
+4. **Carried from SOW 10:** the approval page shows the expected identity; the kernel connection freeze; the Kit send design; revocation cleanup; P2.
