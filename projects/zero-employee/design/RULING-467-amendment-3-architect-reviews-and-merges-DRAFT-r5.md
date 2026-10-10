@@ -4,7 +4,7 @@ amendment: 3
 genre: ruling-draft
 title: "The Architect, as the only holder of matorclawson, reviews and merges into gold within rules GitHub enforces; every other seat commits through its App; the operator keeps the reserved list and a veto"
 authority: operator
-status: DRAFT
+status: SUPERSEDED-BY RULING-467-amendment-3-architect-reviews-and-merges-DRAFT-r6.md
 revision: 5
 supersedes: RULING-467-amendment-3-architect-reviews-and-merges-DRAFT-r4.md
 drafted_by: zeo-ledger
@@ -15,7 +15,7 @@ requested_by: "the operator, 2026-10-10: 'this one will have matorclawson and al
 in_force: "only when the operator signs this exact text AND the qualification in section 5 is recorded as passed; until then RULING-467 governs unchanged"
 ---
 
-**Created:** 2026-10-09 · **Last-updated:** 2026-10-10 · **Status:** `DRAFT` revision 5, not in force · **Supersedes:** draft r4 · **Amends:** RULING-467
+**Created:** 2026-10-09 · **Last-updated:** 2026-10-10 · **Status:** `SUPERSEDED-BY draft r6`, never in force · **Supersedes:** draft r4 · **Amends:** RULING-467
 
 # RULING-467, amendment 3, draft r5: the Architect holds matorclawson and merges within GitHub-enforced rules
 
