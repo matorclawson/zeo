@@ -27,7 +27,7 @@ ledger:
     state: DECISION-PENDING
     commit: rodriveracom/zeoconnect@243409bc10328903bda5835940d56ba3e6c13d20
     gate: "clearance by zeocore, RT and zeonewsroom; council and operator ruling on billed computation (§4)"
-    check: "design/contract-proposals/1.3.0-billed-image-generation-draft-2.md (draft 1 superseded before review); zeocore's ask msg-zeocore-20261010T151513Z-425ba9, answered ans_b5207dfef5e745f7, changes accepted ans_80d68ca710b771ce; ruling asked of the Architect msg-zeoconnect-20261010T151625Z-41d72e, routed to the council and the operator with three conditions folded into draft 2 (ans_afa4793178adbb32)"
+    check: "design/contract-proposals/1.3.0-billed-image-generation-draft-3.md (draft 1 superseded before review; draft 2 cleared by zeonewsroom ans_9a47dd310922920d, changes asked by zeocore ans_feebcfa7a6a74b87); zeocore's ask msg-zeocore-20261010T151513Z-425ba9, answered ans_b5207dfef5e745f7, changes accepted ans_80d68ca710b771ce; ruling asked of the Architect msg-zeoconnect-20261010T151625Z-41d72e, routed to the council and the operator with three conditions folded into draft 2 (ans_afa4793178adbb32)"
 ---
 
 # zeoconnect seat: SOW 11
@@ -54,7 +54,7 @@ ledger:
 |---|---|
 | Operator | merge #71 and org #805; "go: push and deploy" and SSH to the server (carried from SOW 10); "sign-in apps done"; ZBS's Cloudflare token |
 | Council and operator, via the Architect | billed computation without per-call approval, under a mandatory budget (1.3.0 §4) |
-| zeocore, RT, zeonewsroom | review of 1.3.0 draft 2 |
+| zeocore, RT, zeonewsroom | review of 1.3.0 draft 3 |
 
 ## Plan (this seat)
 
