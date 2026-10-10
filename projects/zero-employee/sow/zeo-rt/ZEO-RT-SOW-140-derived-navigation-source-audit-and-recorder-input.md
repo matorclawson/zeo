@@ -30,6 +30,7 @@ ledger:
     check: "Read internal/corpus/command.go, views.go and ruling_index.go; internal/orgseatregistry/registry.go and command.go; internal/organization/organization.go, topology.go, scope_index.go and ruling_inventory.go. Static source inspection, no candidate execution."
   - claim: Recorder input needs structured charter facts and explicit coverage alongside its existing revision and pagination contract
     state: FINDING
+    commit: org-zeroemployeeorg@6875ba77030a9ec8036a6878832bae10cd5cb638
     check: "Ledger ans_a54664797051bb5a explicitly separates existing contracts from unbuilt catalog and missing seat/topology/completeness fields; independently read org-memory DESIGN-01 and recorder-intake DESIGN-12 blobs pinned by the tree at 6875ba77. DESIGN-12 is superseded, so its limits are historical contract evidence rather than a standalone current API claim."
 ---
 
