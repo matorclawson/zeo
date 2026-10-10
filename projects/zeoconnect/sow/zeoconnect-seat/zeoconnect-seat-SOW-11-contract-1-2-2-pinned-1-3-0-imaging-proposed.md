@@ -48,6 +48,8 @@ ledger:
 - **Records go to org main through this seat's own PR,** reviewed by the Architect. ZEO-LEDGER no longer builds integrations for them (`ans_192cf4b1ec049ce7`).
 - **Image generation goes through the Broker as billed computation.** This is a new class beside effects, governed by a mandatory budget a person sets in WEB, with no per-call approval. **It is pending the council's ruling.** Until that ruling, nothing in §4 of the 1.3.0 draft is built.
 
+- **ZEOconnect is the GitHub keymaster** (the operator, 2026-10-10, via the Architect `msg-architect-gh-keymaster-decision-zeoconnect`). It holds the GitHub App keys and mints short-lived scoped tokens to principals whose role allows it. It has no merge decision: zeomerger stays separate and alone gets merger-App tokens. No push- or merge-capable token goes to a shared rodbot caller. Contract 1.4 draft 1 carries it.
+
 ## Open: waiting on others
 
 | Waiting on | What |
@@ -55,6 +57,7 @@ ledger:
 | Operator | merge #71 and org #805; "go: push and deploy" and SSH to the server (carried from SOW 10); "sign-in apps done"; ZBS's Cloudflare token |
 | zeocore, RT, zeonewsroom | review of 1.3.0 draft 7 (ZBS's additions in §3 only) |
 | zeocore, RT, zeonewsroom | review of `design/contract-proposals/billed-llm-chat-draft-1.md` (OpenAI, Anthropic, Nebius chat as billed computation; zeocore's ask msg-zeocore-20261010T162205Z-393046; freezes after 1.3.0) |
+| zeocore, RT, zeonewsroom | review of `design/contract-proposals/1.4-github-keymaster-draft-1.md` (the operator's decision: ZEOconnect is the GitHub keymaster with a role topology and no merge purview) |
 | Council and operator, via the Architect | billed computation without per-call approval, under a mandatory budget (1.3.0 §4) |
 | Operator, council custody cluster | the account model in `design/client-access-one-command-proposal.md` §9: a principal per seat, plus a launchd service user per running app (agreed by the Architect and ZEO-RT; promotion to a service is a separately guarded step; custody backend is the operator's choice) |
 
