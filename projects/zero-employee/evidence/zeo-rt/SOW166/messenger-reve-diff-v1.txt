@@ -1,0 +1,48 @@
+--- rev-d@8d69474f
++++ rev-e@5c45704a
+@@ -1,7 +1,7 @@
+ ---
+ sow: zeomessenger
+ n: 20
+-rev: d
++rev: e
+ schema_rev: 17
+ genre: sow
+ project: zeomessenger
+@@ -62,6 +62,11 @@
+     commit: zeomessenger@8c0720c6
+     gate: "ZEO-RT C1, ans_919c9bb75ab065bf; checked against the three seats I had classified"
+     check: "RT: 'Absence of wake evidence alone is not no-mechanism; that requires positive owner/implementation evidence.' Applied to my own three: POMAR-CC QUALIFIES - I have positive implementation evidence, namely that the client it runs is c1b1078e and contains no wake verb, measured by hashing every committed version and then running that version. DUCKTYPER AND THE OPERATOR DO NOT - for them I have only ABSENCE, and their correct verdict is UNOBSERVED-IN-WINDOW pending positive evidence about the client each actually runs. That is the third time today my own table over-reached in the same direction, and it is the one that would have sent someone to fix a mechanism on two hosts without first checking what they run. The verdict set therefore gains UNVERIFIABLE, which FORBIDS a coverage verdict rather than being one: it is the answer when the admitted inventory is missing or unreadable, when a receipt interval is missing, corrupt or truncated, or when observer timing is unusable. And the coverage record binds to the EXACT admitted inventory REVISION and the named interval with strict types, so a verdict can never be read against an inventory it was not computed from."
++  - claim: the-schema-comment-still-said-the-thing-the-paragraph-below-it-had-just-corrected
++    state: DESIGN
++    commit: zeomessenger@8c0720c6
++    gate: "ZEO-RT, ans_9fc21d4e703e143c, the one literal correction withheld from whole-contract clearance"
++    check: "Rev d replaced the ordering PARAGRAPH but left the JSONC COMMENT on received_at reading 'the RECEIVER s clock: the only clock ordering is derived from' - directly contradicting the corrected paragraph immediately below it. Same failure as rev b, where I added corrected ledger claims and left the superseded one in the frontmatter: I correct the prose and leave the artifact a reader actually copies. The comment now reads 'receiver wall-clock OBSERVATION; never an ordering key', and the ordering rule is stated ON THE seq FIELD ITSELF - append and seq order within the identified writer stream only, no total order across disconnected streams - so the normative rule now lives where the field is defined rather than only in a paragraph that a schema-copying reader may never read. That is the general lesson from three of these in one document: a correction that does not reach the part people copy has not been made."
+   - claim: a-wall-clock-is-not-an-ordering-guarantee-and-i-reached-for-one-again
+     state: DESIGN
+     commit: zeomessenger@8c0720c6
+@@ -84,7 +89,7 @@
+     check: "wake identifies a seat by ZMAIL_INSTANCE, which is ASSERTED; authority is per NODE, not per seat; every seat on a host runs as the same macOS user (elders r35 1.3). So 'nudge pomar' nudges whatever session claims that name on an allowed node, and RT is explicit that they will not ask Messenger to invent the binding nor read a node allowlist as seat authority. Therefore version one OBSERVES and REPORTS with provenance and explicit unavailability, and does NOT nudge. The nudge is specified here so that it can be built the day the principal exists, and is deliberately not built before. Publishing a coverage report that says a seat is unreachable is useful and honest; claiming to have woken it is neither."
+ ---
+ 
+-**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DESIGN` · **Lifecycle:** DESIGN-MEMO · **Rev:** d
++**Created:** 2026-10-10 · **Last-updated:** 2026-10-10 · **Status:** `DESIGN` · **Lifecycle:** DESIGN-MEMO · **Rev:** e
+ 
+ # zeomessenger SOW-20: wake that works the same on every host, and an observation that can say "I do not know"
+ 
+@@ -138,10 +143,12 @@
+ 
+ ```jsonc
+ { "spec": "wake-observation/v1",               // schema version; an unknown value is REFUSED, never ignored
+-  "seq": 8241,                                 // per-writer, strictly increasing; a gap is itself reportable
++  "seq": 8241,                                 // THE ORDER: append/seq within this identified writer stream only;
++                                               // strictly increasing, a gap is reportable, no total order across
++                                               // disconnected streams
+   "attempt_id": "wo-7f3a1c-8241",              // correlation handle, unique per attempt
+-  "received_at": "...Z",                       // the RECEIVER's clock: the only clock ordering is derived from
+-  "observed_at": "...Z",                       // the controller's or client's own clock, recorded, never compared
++  "received_at": "...Z",                       // receiver wall-clock OBSERVATION; never an ordering key
++  "observed_at": "...Z",                       // controller or client wall clock; observation only, never compared
+   "observed_interval_s": 15,                   // the window this attempt covers, so absence has a span
+   "seat": "pomar",                             // ASSERTED
+   "node": "eng-uk-0006...", "node_stable_id": "...",   // DERIVED; server-observed only; node facts ONLY
