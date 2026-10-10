@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 13
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -14,7 +14,7 @@ status: DESIGN
 lifecycle: DECISION-RECORD
 issue_first: true
 restaufwand: 5   # (1) every seat's inventory in, (2) a priority order agreed with ZEOconnect and the Architect, (3) one Broker contract proposal per provider family, (4) zeocore clients and commands per family, (5) each seat switched over and its .env keys retired
-next_three_acts: ["collect the six missing inventories (ducktyper beyond images, pomar, pomar-cc, profrod, zeo-rt, zeoapp)", "agree the order in §4 with ZEOconnect and the Architect, and put the out-of-scope calls in §5 to the council", "draft the first family's Broker contract proposal: LLM chat as billed computation"]
+next_three_acts: ["collect the three missing inventories (pomar, pomar-cc, zeo-rt)", "agree the order in §4 with ZEOconnect and the Architect, and put the out-of-scope calls in §5 to the council", "draft the first family's Broker contract proposal: LLM chat as billed computation"]
 done_when: "every in-scope provider in §3 is served through ZEOconnect and each seat has retired its .env copy, or the council has ruled it out of scope"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow13
@@ -25,7 +25,7 @@ last_head_sow_repo: b8d549984
 last_head_work_repo: a5f0f2a3
 open_questions:
   - id: zeocore#13#missing-inventories
-    q: "ducktyper (beyond images), pomar, pomar-cc, profrod, zeo-rt, zeoapp have not answered yet"
+    q: "pomar, pomar-cc and zeo-rt have not answered yet"
     status: OPEN
   - id: zeocore#13#github-custody
     q: "council: do GitHub identities (gh as matorclawson, role Apps) belong in the Broker? ZEO-LEDGER recommends not (R-36, amendment 3 r11); zeomessenger reports the shared-UID gh token"
@@ -37,7 +37,7 @@ ledger:
   - claim: inventory-round-1
     state: FINDING
     commit: n/a
-    check: "answers by zmail: zeoconnect ans_4c8e8b98, zbs ans_9d89f0ab plus fix, rasa ans_18e3a7a1, zeo-ledger ans_3293958b, zeonewsroom ans_e64ea637, zeomessenger ans_7b4b78db, zeocreator ans_c026e48d; a read-only code scan on matormini (env var names only; a correction is on record that the scan opened .env files for names)"
+    check: "answers by zmail: zeoconnect ans_4c8e8b98, zbs ans_9d89f0ab plus fix, rasa ans_18e3a7a1, zeo-ledger ans_3293958b, zeonewsroom ans_e64ea637, zeomessenger ans_7b4b78db, zeocreator ans_c026e48d, zeoapp ans_6114f327, profrod ans_a756700a, ducktyper ans_ae74b661; a read-only code scan on matormini (env var names only; a correction is on record that the scan opened .env files for names)"
 ---
 
 # ZEOCORE-SOW-13: centralize provider APIs behind ZEOconnect
@@ -64,13 +64,16 @@ Effects keep exact browser approval. Billed computation uses 1.3.0's budget clas
 | Family | Who | Calls | Class | Today |
 |---|---|---|---|---|
 | Images | DuckTyper, ZBS | Gemini image (Interactions; ZBS at 4K, 16:9), Recraft generate (`recraftv4_1`, `controls.colors`), image-to-image, remove background, vectorize, crisp upscale, credits | billed | In 1.3.0 (draft 6 cleared). ZBS's 4K, `recraftv4_1` and crisp upscale have been raised with ZEOconnect for draft 7 or 1.3.1 |
-| LLM chat | Rasa, zeonewsroom (Runtime-injected), DuckTyper and sovereign-agent (Nebius), profrod-site, quackverse, ainews | OpenAI Responses and Chat Completions (SSE, exact usage, `prompt_cache_key`, pinned models), Anthropic, Nebius (OpenAI-compatible) | billed | zeocore has llms clients; not hosted |
-| Speech | Rasa, DuckTyper | Speechmatics realtime ASR (WebSocket, 20 ms frames) and TTS preview; ElevenLabs and Rime TTS | billed | Neither in zeocore nor hosted. Realtime ASR needs a streaming relay, not request and answer |
+| LLM chat | Rasa, zeonewsroom (Runtime-injected), DuckTyper and sovereign-agent (Nebius), ProfRod (editorial), quackverse, ainews | OpenAI Responses and Chat Completions (SSE, exact usage, `prompt_cache_key`, pinned models); Anthropic Messages (non-streaming, thinking off, caps reserved before sending); Nebius chat/completions with strict `json_schema` | billed | zeocore has llms clients; not hosted |
+| Speech | Rasa, DuckTyper | Speechmatics realtime ASR (WebSocket, 20 ms frames), batch ASR (a long-running job, json-v2 timings) and TTS preview; Rime TTS (typed speaker, model, tempo); ElevenLabs TTS and sound generation | billed | Neither in zeocore nor hosted. Realtime ASR needs a streaming relay; batch ASR needs a job identity |
+| Model artifacts | ZEOAPP | Hugging Face gated model downloads (two pinned revisions, about 300 MB each, size and sha checked) | read | A bounded, pinned binary-artifact fetch, not a billed call |
 | YouTube | ZBS | `liveBroadcasts.insert` and `.list`, `videos.update` (chapters), live chat polling with an API key | effects and reads | Upload, thumbnail, captions and playlists are hosted; these are gaps |
-| Posting and email | DuckTyper, profrod-site, ainews | Buffer posts, S3-compatible media upload, Resend email, Kit tags and sequences | effects | Kit partly hosted (drafts); the rest are gaps |
-| Payments | profrod-site | Stripe checkout and webhooks, Revolut Merchant checkout | effects | Out of scope unless the council rules otherwise (§5) |
+| Posting and email | DuckTyper, ProfRod, ainews | Buffer GraphQL (channels read; createPost and editPost effects, behind editorial approval); S3-compatible media upload; Resend email; Kit v4 subscriber pages (reads) and sequence enrolment (effect, never reactivating an inactive subscriber) | effects | Kit drafts are hosted; the rest are gaps |
+| Payments | ProfRod | Revolut Merchant (current: plans, customers, subscriptions with an Idempotency-Key, webhooks with HMAC); Stripe (legacy checkout and webhooks) | effects | Out of scope unless the council rules otherwise (§5). Webhook verification belongs to the receiving site |
 | App infrastructure | ZEOconnect, zeonewsroom, profrod-site, ducktyper | Supabase URLs and keys, database URLs, service tokens | config | Not provider credentials; stays with each deployed app (§5) |
 | GitHub | ZEO-LEDGER, most seats via `gh` | REST through `gh` and role Apps | effects | Council question (§5) |
+
+Not provider credentials, so they keep their owners: ZEOAPP's operator, Newsroom and Messenger transports, its release signing and notarisation, and Woodpecker diagnostics; ProfRod's Supabase browser sessions, which must stay bound to the user under RLS and never become a Broker service role, and its Cloudflare and Hetzner operator CLIs.
 
 Seats with nothing to move: zeocreator (credential-free by design, enforced by tests), zeomessenger (no credentials; it flags the shared-UID `gh` token) and zeonewsroom (no `.env` keys; everything already goes through zeocore, ZEOconnect or Runtime).
 
@@ -96,3 +99,13 @@ Ordered by reach first, then by how much custody it removes:
 ## 6. Status
 
 2026-10-10: the request went to 13 seats. Seven answered, and a read-only code scan cross-checks them. ZBS's image needs have gone to ZEOconnect.
+
+2026-10-10, round 2: ZEOAPP, ProfRod and DuckTyper answered, which makes 10 of 13. Their answers add:
+- Hugging Face model artifacts;
+- Anthropic editorial calls with spend reserved before sending;
+- Nebius strict JSON;
+- Rime, ElevenLabs and Speechmatics batch speech;
+- Buffer;
+- Kit v4 sequences;
+- Revolut Merchant payments.
+The order in §4 still holds. Each seat stresses the same rules: one dispatch only, with no retry or model substitution; the exact request, model and usage preserved; and spend reserved before dispatch. Those match 1.3.0's billed class.
