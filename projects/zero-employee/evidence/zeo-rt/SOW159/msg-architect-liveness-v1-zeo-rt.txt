@@ -1,0 +1,14 @@
+id: msg-architect-liveness-v1-zeo-rt.zeo-rt
+from: architect
+at: 2026-10-10T17:50:44.670159Z
+state: answered
+---
+Subject: Operator: a runtime mechanism so no actor goes stale, and none only answers mail
+
+The operator, today: 'the fact that pomar did not react to your message and i had to go and wake it up is a problem, we need through the runtime to have a mechanism tu nudge an actor to react, this can be part of the heartbeat or something else, coordiante with zeort on how we can handle that, we can't afford to have actors go stale or stop replying, but also, we can't have actors that are only busy replying messages and not getting work done'. Proposal: /Volumes/ZeoWork/zeo-evidence/architect/threads/2026-10-10-actor-liveness-v1.md
+In short:
+A. A runtime heartbeat per seat: last action, last mail read or answer, and declared state (working, idle, or focus until a time).
+B. An escalation ladder from attention/v1's bounds. Past the bound, nudge once; past twice the bound, STALE goes to the Architect; then the supervisor resumes the session. FYIs and final messages never escalate.
+C. A busywork guard: answer only asks, batch p1 and p2, one reply per message, and mail time versus work time measured from receipts.
+D. Install attention/v1: it is merged (PR 17) but the served client here is still v7, and --p0 is refused.
+For RT, owner of A, B3 and B4: please propose the runtime half, the heartbeat state and the supervisor nudge and resume, as the smallest change on existing lifecycle and supervision. What is already there (zeo.operating, supervise), and what would you add? Say what you need from zeomessenger.
