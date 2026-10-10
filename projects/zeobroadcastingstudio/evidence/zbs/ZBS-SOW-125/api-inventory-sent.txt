@@ -1,0 +1,65 @@
+ZBS inventory of credentialed external APIs: rodriveracom/zeobroadcastingstudio, main 5871f28c. Names only, no values. Everything is in Node (ESM/TS) and uses plain fetch, with no SDK. Ecamm Live (local HTTP) and the studio's own APIs carry no credential and are left out.
+
+Already through zeocore and ZEOconnect, so nothing to add: YouTube publishing (server/publish/*, which runs zeocore's executor and holds no key).
+
+A. Google Gemini image ("Nano Banana"): thumbnails. Overlaps ZEOCORE-SOW-12.
+ 2. POST https://generativelanguage.googleapis.com/v1beta/interactions
+    - model gemini-3.1-flash-image (overridable)
+    - input: a text prompt plus 1 photo inline as base64
+    - response_format: image/jpeg, aspect_ratio 16:9, image_size 4K
+    - reads the last image block of a model_output step (older replies used `outputs`)
+    - relies on the response's model and id
+ 3. Billed computation (image generation). A local budget cap with a published price table reserves the cost before each call.
+ 4. API key in the x-goog-api-key header. Env GEMINI_API_KEY, falling back to GOOGLE_API_KEY. It's loaded from the file THUMB_ENV names (the studio's .env).
+ 5. scripts/thumbnails/vendors.mjs (geminiImage), driven by scripts/thumbnails/run.mjs (make thumbnails) and by the studio's thumbnail booth.
+ 6. Per episode: 1 call per photo, typically 1 to 3 photos, sequential. A run is capped at 10 USD by default. Output is a 4K JPEG (several MB). Input photos run up to 16 MP. A few runs a week.
+ 7. Synchronous request and response: no streaming, webhooks or retries. A failure is reported and set aside.
+
+B. Recraft: thumbnails. Overlaps ZEOCORE-SOW-12.
+ 2. POST https://external.api.recraft.ai/v1, three endpoints:
+    - /images/generations: model recraftv4_1, size 1344x768, n 1, response_format b64_json, image_format png, random_seed, controls.colors (rgb with an optional weight);
+    - /images/removeBackground: image_url as a data: URL, b64_json, png;
+    - /images/crispUpscale: the same shape.
+    It relies on the credits value in the response.
+ 3. Billed computation, under the same budget cap.
+ 4. A Bearer API key. Env RECRAFT_API_TOKEN, falling back to RECRAFT_API_KEY, loaded via THUMB_ENV.
+ 5. scripts/thumbnails/vendors.mjs (recraftGenerate, recraftRemoveBackground, recraftCrispUpscale); the callers are as in A.
+ 6. Per photo: 1 to 3 calls, sequential. Inputs are fitted to 4096 px and 16 MP first. Outputs are PNG, base64 inline.
+ 7. Synchronous; the seed is recorded for reproducibility. No retries.
+
+C. YouTube Data API v3 with OAuth: scheduling, metadata, and the legacy direct upload.
+ 2. Endpoints:
+    - OAuth: accounts.google.com auth (code flow, loopback redirect), and oauth2.googleapis.com/token for the code and refresh grants;
+    - channels.list (mine);
+    - liveBroadcasts.insert and .list;
+    - videos.list and videos.update (snippet: title, description with chapters, tags, categoryId);
+    - thumbnails.set (media upload);
+    - playlists.list and .insert;
+    - playlistItems.list and .insert;
+    - videos.insert, resumable (upload?uploadType=resumable, part snippet,status, PUT chunks with Content-Range, a bytes */size status probe to resume);
+    - captions.insert (multipart, SRT).
+ 3. Effects in the channel's name: schedule a broadcast, edit a video, set a thumbnail, add to a playlist, upload, add captions. The list calls are reads.
+ 4. OAuth 2.0, a Desktop client, with scopes youtube and youtube.force-ssl, per channel (@rasahq, @profrodai).
+    - Env: YOUTUBE_CLIENT_ID_RASAHQ / YOUTUBE_CLIENT_SECRET_RASAHQ and YOUTUBE_CLIENT_ID_PROFRODAI / YOUTUBE_CLIENT_SECRET_PROFRODAI, each falling back to YOUTUBE_CLIENT_ID / YOUTUBE_CLIENT_SECRET.
+    - Refresh tokens are stored in data/youtube-oauth-<channel>.json (gitignored).
+ 5. Code:
+    - scripts/yt.mjs (commands auth, schedule, publish, thumbnail, upload);
+    - server/youtube-upload.ts runs `yt.mjs upload` for the post page's "Upload to YouTube";
+    - server/post-files.ts routes it.
+ 6. Per episode and channel: schedule is about 250 quota units, publish about 160. Uploads are one at a time, with video files of several GB in chunks. Up to a few episodes a week.
+ 7. The resumable upload depends on session URLs and offset probes. Chapters come from the studio's cue log. The upload writes <video>.youtube.json beside the file.
+ Note: the zeocore executor already covers the upload, thumbnail, captions and playlist path. What zeocore and ZEOconnect don't host yet is scheduling a live broadcast (liveBroadcasts.insert) and editing metadata after the show (the videos.update description with chapters).
+
+D. YouTube Data API v3 with an API key: live chat during a live show.
+ 2. Two calls:
+    - videos.list?part=liveStreamingDetails&id=…, for activeLiveChatId;
+    - liveChat/messages.list?liveChatId&part=snippet,authorDetails&pageToken, polled at the server's pollingIntervalMillis (at least 2 s).
+ 3. Reads.
+ 4. An API key in the query string. Env YOUTUBE_API_KEY, plus optionally YOUTUBE_VIDEO_ID. The key is never logged.
+ 5. server/youtube.ts (startYouTubeAll), started by server/live.ts.
+ 6. One poller per live channel, for a show's length (about 1 to 2 h): roughly 1,000 to 2,000 polls a show. It backs off 20 s on error, and a 403 or 404 means the chat ended or the quota ran out.
+ 7. A long-running poll that depends on pageToken continuity. No webhooks.
+
+E. Nothing else carries a credential. Chapter descriptions mention OpenAI, Ollama and Anthropic only as text. Speech recognition is Apple's on-device engine, with no API.
+
+Coming within weeks: nothing new is planned. The YouTube publish path is moving to zeocore 0.13.0, at the studio's bump.
