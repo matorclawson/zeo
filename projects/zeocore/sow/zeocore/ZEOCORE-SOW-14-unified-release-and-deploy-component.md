@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 14
-rev: d
+rev: e
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -57,7 +57,7 @@ A release moves through fixed stages. Each stage that can have an effect runs un
 | 2. **Build** | CI, with no deploy authority | Deterministic build evidence: input commit, toolchain pins and output digests. A build that doesn't reproduce the manifest's digests stops here. |
 | 3. **Sign and package** | a signing principal (its own custody) | Signatures over the exact digests. The manifest records both the unsigned and the signed artifact digests, and the signing receipt links them. Only the unsigned build is claimed reproducible (zeo-rt, §4.4). Code-signing keys never sit with source publication. |
 | 4. **Promote** | the operator's standing rule for the target | Automatic, with no per-release click, once review, CI and signing have passed. The rule is set once per target in ZEOconnect's WEB as an append-only receipted record, the same class as budgets and role policy. Neither the authoring seat nor any builder promotes. |
-| 5. **Install and activate** | the target adapter, under the promotion | The single effect on the target, then a health check. |
+| 5. **Install and activate** | the target adapter, under the promotion | The single effect on the target, then a health check. The health result is recorded separately from the effect. If the activation was committed, the receipt says it happened (activated, then health failed), never "not promoted". A rollback is then its own admitted act (stage 6). The executor never relabels a committed effect. |
 | 6. **Rollback** | the target's standing rule, or the operator | An authorised effect with its own exact artifact and target, never a blanket escape. |
 
 These rules hold throughout:
@@ -171,4 +171,6 @@ These are the owners' own answers, recorded as given (2026-10-10). They are name
 - ZEOconnect's standing-approvals design will give `promotion_rule.requires` the manifest, build, health and rollback terms this SOW needs (`ans_6ecd066c…`).
 
 2026-10-10, rev d: §6 records the owners' answers from zeo-rt, ProfRod, ZBS and zeoapp. Pomar's answer, for the Hetzner actuator principal, is pending.
+
+2026-10-10, rev e: stage 5 says a failed health check never relabels a committed activation. It is recorded as activated with health failed, and rollback is its own admitted act. This matches standing approvals revision c, zeo-rt's correction (`ans_6b170201…`), and §4.4. My earlier mail wording ("a failed health check ends the promotion as failed, never promoted") is withdrawn.
 
