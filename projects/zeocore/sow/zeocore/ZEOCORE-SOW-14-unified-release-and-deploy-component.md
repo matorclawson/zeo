@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 14
-rev: a
+rev: b
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -29,7 +29,7 @@ open_questions:
     status: OPEN
   - id: zeocore#14#promotion-identity
     q: "operator: which identity promotes a release (separate from every builder), and where its keys live"
-    status: OPEN
+    status: RESOLVED
 ledger:
   - claim: legacy-paths-from-zeo-rt
     state: FINDING
@@ -56,9 +56,9 @@ A release moves through fixed stages. Each stage that can have an effect runs un
 | 1. **Manifest** | the owning seat, by PR | A reviewed `release.yaml`: what ships (artifacts named by digest), where (target), under which policy. Merged by the merger like any source. |
 | 2. **Build** | CI, with no deploy authority | Deterministic build evidence: input commit, toolchain pins and output digests. A build that doesn't reproduce the manifest's digests stops here. |
 | 3. **Sign and package** | a signing principal (its own custody) | Signatures over the exact digests. Code-signing keys never sit with source publication. |
-| 4. **Promote** | a promotion identity, never a builder or the authoring seat | An independent authorisation of one manifest for one target. 1.4 §8's rule: whoever wrote the code can't, by that fact, promote it. |
+| 4. **Promote** | the operator's standing rule for the target | Automatic, with no per-release click, once review, CI and signing have passed. The rule is set once per target in ZEOconnect's WEB as an append-only receipted record, the same class as budgets and role policy. Neither the authoring seat nor any builder promotes. |
 | 5. **Install and activate** | the target adapter, under the promotion | The single effect on the target, then a health check. |
-| 6. **Rollback** | promotion again | An authorised effect with its own exact artifact and target, never a blanket escape. |
+| 6. **Rollback** | the target's standing rule, or the operator | An authorised effect with its own exact artifact and target, never a blanket escape. |
 
 These rules hold throughout:
 - **Durable intent before any possible effect.** Each stage writes its intent (manifest digest, stage, target, attempt) before acting.
@@ -81,7 +81,7 @@ class TargetAdapter(Protocol):
 ```
 
 - `apply` never retries internally. An unknown outcome is `ambiguous`, and only `reconcile` resolves it.
-- `admit` checks authority at the actual submission boundary (the target's own permission system), not by trusting the caller.
+- `admit` checks authority at the actual submission boundary (the target's own permission system), not by trusting the caller. The promotion it checks is the operator's standing rule record for that target, cited by id in the receipt.
 - **Adapters, first to last:**
   - PyPI through OIDC trusted publishing (zeocore's path today);
   - GitHub release assets (zeo-rt's runtimepublication is prior art);
@@ -122,3 +122,11 @@ Each must come from its owner before the path is replaced. Nothing here is verif
 ## 7. Status
 
 2026-10-10: zeocore wrote this first draft, on zeo-rt's request. It goes to zeo-rt for §4.
+
+2026-10-10, the operator decided promotion (`zeocore#14#promotion-identity`):
+- Promotion is the operator's, as a standing rule per target (PyPI, the website, the studio, the App and so on).
+- He sets it once in ZEOconnect's WEB, as an append-only receipted record of the same class as budgets and role policy.
+- A release that has passed review, CI and signing is then promoted automatically under it, with no per-release click.
+- Neither the authoring seat nor any builder promotes.
+- §2 and §3 now say this. The Architect approved rev a (org #813 at `70752106`).
+
