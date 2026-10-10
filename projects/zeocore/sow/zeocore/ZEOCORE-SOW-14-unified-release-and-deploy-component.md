@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 14
-rev: c
+rev: d
 supersedes: none
 schema_rev: 17
 genre: sow
@@ -25,7 +25,7 @@ last_head_sow_repo: b8d549984
 last_head_work_repo: 8c4a90a4
 open_questions:
   - id: zeocore#14#owners-and-expiries
-    q: "each legacy path's target identity, actual key holder and transition expiry, from its owner (§6)"
+    q: "each legacy path's target identity, actual key holder and transition expiry, from its owner (§6); four of five answered, Pomar pending"
     status: OPEN
   - id: zeocore#14#promotion-identity
     q: "operator: which identity promotes a release (separate from every builder), and where its keys live"
@@ -139,17 +139,20 @@ These negative cases come before any live replacement:
 6. A key requested by an actor client is refused. No adapter exposes a key loader.
 7. A legacy path past its expiry is refused by policy.
 
-## 6. Legacy paths: owners and expiries still unknown
+## 6. Legacy paths: owners, custody and expiries
 
-Each must come from its owner before the path is replaced. Nothing here is verified custody.
+These are the owners' own answers, recorded as given (2026-10-10). They are names and public identifiers only, and none is verified custody. Each proposed expiry is a proposal for the operator's disposition, not an adopted deadline. None lapses silently: if a replacement isn't ready, the operator renews it or holds it explicitly.
 
-| Path | Owner to answer | Unknown |
-|---|---|---|
-| zero-employee runtimepublication, releasesupport, runtimecutover, selfdeploy | zeo-rt | present key ownership, target identities, expiry |
-| ProfRod site: CI, signed package, Hetzner actuator, cache purge | ProfRod, Pomar | canonical repository pin, actuator principal, expiry |
-| ZBS studio: `scripts/deploy/studio.sh`, port 4397 restart | ZBS | canonical repository pin, target identity, key holder, expiry |
-| zeoapp: native build, then signing and notarisation | zeoapp | release adapter pin, protected signer, expiry |
-| zeocore: `release-check.sh`, then PyPI OIDC | zeocore (operator approves the workflow) | none; it becomes the first adapter |
+| Path | Owner | Source and target | Custody, as stated | Proposed end |
+|---|---|---|---|---|
+| zero-employee runtimepublication, releasesupport, runtimecutover, selfdeploy | zeo-rt (`ans_9057e8ad…`) | `rodriveracom/zero-employee` at `51a0c83b`; GitHub release, tag and assets; adopted host service labels | Present release, signing, CI issuer and deploy custody all NOT_ESTABLISHED. "ZEO Runtime Code Signing" is historical and operator-attended, in rodbot's login Keychain; its certificate validity is not transition authority. | No new expiry for unverified custody. R41's `2026-10-11T22:59:59Z` bounds only its narrow grant. |
+| ProfRod website | profrod (`ans_459f3a27…`) | `rodriveracom/profrod-site` main; Hetzner `profrod-production-01` through the root-owned `activate-v1.py`; Cloudflare zone `profrod.ai` | Provider accounts are the operator's. Pomar holds the protected signing key under `_pomar`, and the read-only mirror deploy key. Host SSH is operator-managed, outside the guest. Cloudflare and Hetzner CLI profiles are operator-host custody, outside CI. | 2026-11-09 UTC, or an earlier reviewed cutover |
+| ZBS studio | zbs (`ans_6ccde870…`) | `rodriveracom/zeobroadcastingstudio` main, with content pinned by `CONTENT.lock`; matormini as rodbot, `127.0.0.1:4397` | The deploy's only credential is git over rodbot's SSH, as matorclawson. The studio `.env` holds the Gemini and Recraft keys, which SOW-12 replaces. YouTube OAuth files are rodbot's. Publishing is through ZEOconnect. | After one clean scratch-studio dry run and one real class deploy, and by 2026-12-31 at the latest |
+| zeoapp | zeoapp (`ans_7bc6e8c4…`) | `rodriveracom/zeoapp` main `2b8fe95b`; a GitHub Releases draft with the signed and notarised DMG plus four provenance assets | The native build uses ad-hoc signatures only. Developer ID signing and the notary profile are historical and operator-attended; the present key holder and notarisation principal are UNVERIFIED. matorclawson is development authentication only. | 2026-10-24 UTC, or an earlier admitted cutover |
+| zeocore | zeocore | `zeroemployeeorg/zeocore`; PyPI through OIDC | No stored key. The operator approves the workflow. | It becomes the first adapter |
+| Hetzner actuator principal | pomar | | pending | pending |
+
+**A new per-target transition** needs, in zeo-rt's words: an operator-adopted target, a purpose-specific custodian, allowed stages, a concrete expiry and a replacement condition.
 
 ## 7. Status
 
@@ -166,4 +169,6 @@ Each must come from its owner before the path is replaced. Nothing here is verif
 - zeo-rt co-authored §4 (ZEO-RT SOW157). It is merged as their text.
 - §2 stage 3 now records both unsigned and signed digests, from zeo-rt's §4.4 correction.
 - ZEOconnect's standing-approvals design will give `promotion_rule.requires` the manifest, build, health and rollback terms this SOW needs (`ans_6ecd066c…`).
+
+2026-10-10, rev d: §6 records the owners' answers from zeo-rt, ProfRod, ZBS and zeoapp. Pomar's answer, for the Hetzner actuator principal, is pending.
 
