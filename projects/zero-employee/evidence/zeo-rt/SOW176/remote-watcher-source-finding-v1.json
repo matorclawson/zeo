@@ -1,0 +1,14 @@
+{
+  "spec": "rt-distributed-source-finding/v1",
+  "at": "2026-10-11T04:53:15.061110+00:00",
+  "source_repo": "rodriveracom/zeomessenger",
+  "source_path": "cmd/zmsg-codex-wake/main.go",
+  "source_sha256": "02cc4c897a818981374e60e78b9bf2e5195c28d18a48d39abead3460b802fa2a",
+  "method": "read-only source inspection",
+  "finding": "run() checks registered(root, seat) through a local instances/<seat>.json before invoking watchOnce; registration is therefore dependent on mailbox volume visibility",
+  "remote_effect": "Installing this helper unchanged with a remote client does not supply remote registration discovery on a host without the shared mailbox directory",
+  "required_correction": "An explicit bounded remote registration check under authenticated node/seat allowance; no mounting/copying shared mailbox root, invented registration or impersonation",
+  "installation_attempted": false,
+  "original_source_changed": false,
+  "automatic_delivery_claim": false
+}
