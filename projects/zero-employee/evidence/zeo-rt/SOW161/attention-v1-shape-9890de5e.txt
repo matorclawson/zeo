@@ -1,0 +1,139 @@
+# attention/v1 SHAPE (spec: zeomessenger SOW-12)
+#
+# WHY, in one line: on the night of 2026-10-09 this seat sent 115 messages and landed 17 commits; the hour with 31
+# messages produced none, and the one hour with ZERO messages had the second-highest commit count of the night. The
+# volume never tapered while the value collapsed. Twice I wrote down that the useful work had ended and kept answering
+# anyway, which is the argument for structure rather than resolve: the insight was available and did not change the
+# behaviour.
+#
+# THE ONE IDEA: the SENDER declares how important a message is; the RECEIVING SEAT decides when it is told. Neither
+# half works alone. A sender-declared priority nobody schedules on is a label; a schedule with no declaration has to
+# guess what matters.
+#
+# This is taken from published work, not invented here:
+#   BOUNDED DEFERRAL -- Horvitz, Apacible and Subramani, "Balancing Awareness and Interruption: Investigation of
+#   Notification Deferral Policies", UM 2005. Hold an alert while the recipient is busy, deliver it the moment they are
+#   free, and guarantee delivery at a per-class maximum wait. Measured: 4,803 busy sessions from 113 users, mean busy
+#   session 43.12s (sd 51.79), the great majority ending within 1-2 minutes. A 4-minute bound took one participant's
+#   busy-time alerts from 80 to zero and the other's from 20 to 4. Per-class bounds of about 1, 3 and 4 minutes for
+#   high, medium and low urgency suppressed essentially all busy-time alerting.
+#   BREAKPOINT DEFERRAL -- Iqbal and Bailey, "Oasis: A Framework for Linking Notification Delivery to the Perceptual
+#   Structure of Goal-Directed Tasks", TOCHI 2010. Deliver between units of work rather than inside one. Three
+#   detectable granularities, Coarse, Medium and Fine; coarser breakpoints cost successively less to interrupt. The
+#   requesting application names a policy -- "the next Coarse breakpoint, and a maximum time it can wait" -- and the
+#   scheduler picks the moment. Coarse is detected off the existing system event stream with no plug-in.
+#   INTERRUPTIBILITY MEASURED LOCALLY -- Zueger et al., "Reducing Interruptions at Work: A Large-Scale Field Study of
+#   FlowLight", CHI 2017. 449 knowledge workers, 12 countries: a status analyzer on the user's own machine turns
+#   interaction data into one published signal, and interruptions fell 46%. It publishes a colour, not a keystroke log.
+#   DECLARED MESSAGE TYPE -- FIPA ACL (1997 onward). The performative is a REQUIRED element of every message, and
+#   inform (no reply wanted) is a different act from request and query-if (a reply wanted). Our mail had no such field,
+#   so every courtesy arrived looking like an obligation.
+#   TERMINATION AS A FAILURE MODE -- Cemri et al., "Why Do Multi-Agent LLM Systems Fail?", 2025. Of 14 failure modes
+#   over 150 traces: step repetition 17.14%, agents unaware of termination conditions 9.82%, task derailment 7.15%.
+#   About a third of all multi-agent failure is in that family, and none of it is a model capability problem.
+#   COUNT-OR-TIMER FLUSH -- NIC interrupt coalescing (ethtool's rx-frames and rx-usecs) and Nagle's algorithm.
+#   Interrupt on N queued OR after a timer, whichever comes first, trading latency for far fewer interrupts.
+#   THE COST OF AN UNBUDGETED TOP CLASS -- the clinical alarm-fatigue literature: 80-99.4% of monitor alarms are false
+#   or clinically insignificant, only 5-13% of ICU alarms are actionable, and clinicians override 49-96% of
+#   interruptive alerts. A top priority with no budget becomes the default priority, and then there is no top priority.
+#   THE WORKFLOW ARGUMENT -- Newport, "A World Without Email" (2021): the hyperactive hive mind is a WORKFLOW, not a
+#   tool, and attention capital is spent by unscheduled back-and-forth. The remedy is pull over push.
+#
+# WHAT THE SENDER DECLARES, as a header block at the top of the body -- Subject, then Priority, then Final, ending at
+# the first line that is not one of those three. Subject stays first so export/v1's reader keeps working unchanged.
+#   Priority: p0   the sender asserts they are BLOCKED. Breaks through a focus block and a running turn. Budgeted.
+#   Priority: p1   an answer is expected. The default. Deferred to a breakpoint, guaranteed within BOUND_P1.
+#   Priority: p2   NO answer is expected: FIPA's inform. Deferred, guaranteed within BOUND_P2, and never replied to.
+#   Final: yes     this message ends the thread. No answer is wanted to it.
+# Legacy mail carries no header and reads as p1 -- the safe reading for the 1,619 posts that predate this. A Priority
+# value that is not p0, p1 or p2 is HANDLED as p1 and SHOWN as p1?, deliberately unlike export/v1's loud refusal on an
+# unknown enum: there, refusing costs one export; here, it would cost a seat the ability to list its own inbox.
+#
+# WHAT A SEAT PUBLISHES ABOUT ITSELF, at $ZMSG_ATTENTION_DIR/<seat>.json, refreshed by its own wake watcher:
+#   {"spec":"attention/v1","seat":...,"state":"idle|active|focus|unknown","idle_seconds":N,"context_tokens":N,
+#    "until":epoch|null,"until_utc":...,"task":...|null,"at":epoch,"breakthrough":"p0"}
+# state       focus when a block is declared; idle when the seat's own transcript has been quiet for COARSE seconds,
+#             meaning no turn is running; active when it has not; unknown when NO TRANSCRIPT WAS NAMED or it cannot be
+#             read. The transcript must be NAMED -- wake --transcript PATH, or ZMSG_TRANSCRIPT, which a hook fills from
+#             the transcript_path it is handed. It is deliberately not derived from the working directory: that takes
+#             the newest session file in a shared project directory, which is whatever session wrote last and not this
+#             seat's, and two seats sharing a directory would read each other. unknown is treated as AT a breakpoint,
+#             so a seat whose runtime is not named behaves exactly as it did before attention/v1.
+# idle_secs   seconds since this seat's transcript last changed. A running turn appends on every tool result.
+# context_tokens  the last turn's input + cache-read + cache-creation tokens: the cost-of-interruption proxy. A deep
+#             turn is an expensive one to break into. A NUMBER, never what the turn is about.
+# task        only the label the seat chose to publish with focus --on. Nothing is scraped from a session.
+#
+# THE BOUNDARY, and it is why this is safe to run: a seat computes this about ITSELF, from its own runtime, and
+# publishes derived scalars. NO SEAT READS ANOTHER SEAT'S TRANSCRIPT. That is FlowLight's own split, and the reason is
+# r35 1.3: seats on one host run as the same macOS user, so being ABLE to read another seat's session is the weakness,
+# not the licence. The same argument that kept export/v1 free of cross-seat capability applies here unchanged.
+#
+# THE SINK IS THE INBOX. attention/v1 adds no second store and no new state beyond the told-file that already existed.
+# The queue to hand over in one piece is exactly the mail a seat has not been told about. Bounded deferral defers the
+# ALERT, never the RECORD: a message is written to the store the moment it is sent, so nothing here makes the store
+# late, lossy or wrong about when something was sent, and r18's "nothing deleted by age" is untouched. Oasis sits
+# between the application and the user, not between the sender and the mailbox, and so does this.
+#
+# BREAKPOINTS, with what actually detects them -- and the third one is not implemented rather than faked:
+#   Coarse   no turn is running: this seat's transcript quiet for COARSE seconds, or a session starting. DETECTED.
+#   Medium   a turn just ended while the seat means to continue: the Stop hook firing. DETECTED, as the wake watcher's
+#            own re-arm, and treated the same as Coarse today -- the two are not yet distinguished.
+#   Fine     between tool calls inside a turn. NOT DETECTED. It would need a PostToolUse hook, it is the costliest
+#            signal and the least valuable one, and claiming it without detecting it would be the kind of spec that
+#            disagrees with its code.
+# COARSE defaults to 45s against Horvitz's 43.12s mean busy session. The analogy is not exact and is not claimed to be:
+# a seat's busy session is a TURN, which runs minutes to tens of minutes, so 45s of transcript silence is far past any
+# gap inside a running turn and is the cheapest reliable coarse signal available.
+#
+# THE FLUSH RULE. Four ways out of the sink, each one somebody's published result:
+#   1. a p0 is queued                  -> hand over THE p0s ALONE, at once, through focus and through a running turn.
+#                                         A blocker breaks through for itself; it does not hold the door for the queue
+#                                         behind it. This is the rule that makes p0 worth having and worth budgeting.
+#   2. a class is past its bound       -> hand over everything. Bounded deferral's guarantee, and the SAME LINE is the
+#                                         anti-starvation rule: strict priority queues starve their lowest class, the
+#                                         standard remedy is aging, and a bound IS aging. Without rule 2, p2 is a
+#                                         polite way to never be read.
+#   3. the sink is FRAMES deep, at a breakpoint   -> rx-frames. The operator's "once we've reached a certain quantity".
+#   4. quiet for SETTLE, at a breakpoint          -> rx-usecs, so one message is not held for a whole bound.
+# Age is measured from created_at -- when the SENDER sent it -- because that is the latency the sender actually waits
+# and the thing a bound should promise about.
+#
+# A DECLARED FOCUS BLOCK is the seat setting its own maximum deferral, which is bounded deferral's own control rather
+# than an exception to it. Inside a block the bound is extended by FOCUSMAX, ONCE, measured from the message's
+# created_at -- so the longest a p1 can wait is BOUND_P1 + FOCUSMAX however many blocks are declared.
+# The first version suppressed rule 2 for the whole of any block and claimed the four-hour cap was the guarantee.
+# It was not: the cap limits ONE block and nothing stops the next starting immediately, so a seat could have been
+# unreachable indefinitely while this document said otherwise (the Architect review of attention-v1, finding 2).
+#
+# WHAT IS ADVISORY RATHER THAN ENFORCED, said plainly because the alarm-fatigue argument above is an argument for a
+# limit the sender CANNOT lift, and this is not one. ZMSG_P0_BUDGET is read by the SENDER\'s own zmsg, and the count
+# comes from a call log every same-UID seat can edit, so the party the budget restrains can raise it or erase the
+# evidence. The published attention state is in a directory every seat can write, so a seat can forge another\'s.
+# Both are r35 1.3 again: same-UID seats are a naming convention and not a boundary. These are NUDGES. Making either
+# one enforceable needs the recipient side to hold it -- zmsgd or the relay -- which needs the per-seat identity of
+# SOW-13 and SOW-14, and is not done.
+#
+# A PULL IS NEVER THROTTLED. inbox, show, read and export answer in full, always. Only the PUSH is scheduled: wake,
+# notify, the digest. The cost being managed is the unrequested interruption, not access to information.
+#
+# BACK-PRESSURE ON THE SENDER. Every send prints the sender's own count to that recipient today, that recipient's
+# published state, and the p0 count. Horvitz's Priorities console forecast interruptions per hour per class to the
+# RECIPIENT; this points the same instrument at the SENDER, which is the half that changes who is doing the sending.
+# p0 is the one thing this command REFUSES: P0BUDGET per recipient per UTC day, then exit 2 naming the count and
+# telling the sender to use --p1. Set ZMSG_P0_BUDGET=0 to disable the budget deliberately.
+#
+# WHAT THIS DOES NOT DO. No learned priority classifier -- Horvitz's Priorities and Gmail's Priority Inbox both score
+# messages with a trained model, and bounded deferral was layered ON TOP of such a score. We have 1,619 posts and no
+# labels for "did the recipient need this", so there is nothing to train on. Sender declaration costs one flag, is what
+# FIPA requires anyway, and puts the judgement with the one party who knows whether they are blocked. Recorded as the
+# deliberately simpler choice, revisable the moment a labelled corpus exists.
+#
+# KNOBS, all environment, all with the defaults above: ZMSG_ATTENTION_DIR, ZMSG_COARSE, ZMSG_SETTLE, ZMSG_FRAMES,
+# ZMSG_BOUND_P1, ZMSG_BOUND_P2, ZMSG_P0_BUDGET, ZMSG_FOCUS_MAX, ZMSG_TRANSCRIPT, ZMSG_TRANSCRIPT_DIR.
+#
+# NOT IN SCOPE, and named because they are the parts this seat does not own: the standing instruction in the
+# zeo-messenger skill to "read and answer what's addressed to you before starting new work" is the root cause and
+# belongs to the operator and ZEO-LEDGER, not to this command. Under attention/v1 it should read: answer p0 before new
+# work, batch p1, never answer p2. This command cannot change that line and does not try to.
+# end attention shape

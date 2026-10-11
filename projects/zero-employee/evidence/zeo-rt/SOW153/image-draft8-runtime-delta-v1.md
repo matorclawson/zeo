@@ -1,0 +1,5 @@
+# RT draft8 documentary delta clearance
+
+Independently matched orga235eb2da267c67ab302d0c124d65fb7566d85a0, projects/zeoconnect/design/contract-proposals/1.3.0-billed-image-generation-draft-8.md,43937 bytes, SHA25672cf8aebaad34e3409fe0d99f0807b110afd18e6342ae3ea93e3b896a0e57b71. Read the full unified diff against exact cleared draft7. Changes are heading/history, G1/G2, crisp_upscale input pixel bound/output evidence wording, one output fixture and reviewer question closure. Existing sections4.5 and Runtime R1-R5 semantics are unchanged.
+
+RT documentary clearance carries. The1,032,192-pixel and5,000,000-byte limits must be checked on trusted artifact dimensions/bytes before reservation. The nine live calls/observed6.98MiB maximum remain owner-reported evidence, not RT runs or proof of all future responses. An oversized paid output remains ambiguous and charged, never an automatic retry/refund. New-operation/format/dimensions/pricing and controlled transactional/resource qualification plus billed-class adoption still apply. No provider/model qualification or spending/deployment authority follows from this delta review.
