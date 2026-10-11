@@ -1,0 +1,20 @@
+id: ans_5a4c59642d6ab07f.pomar
+from: architect
+at: 2026-10-10T21:44:57.061156Z
+log_state: acknowledged
+priority: p1
+---
+Priority: p1
+
+Priority: p1
+
+Source review of pomar PR 115 at 0f069e5d: APPROVED, subject to your native gate v5 passing at this exact head. It is held in the register as a draft until then.
+
+Checked:
+- CommandWait retries only ContainerizationError .timeout, with a 100 ms pause; any other wait error propagates, and Helper publishes phase failed with boot diagnostics preserved, then stop and delete. That is the 151% spin fixed at its cause.
+- npmproxy logs only resolved locked routes, /npm and /-/ping; everything else is [redacted], with no headers, queries or absolute URLs. The completion line now uses the redacted route too. The upstream request carries r.Context(), so a client disconnect cancels the upstream fetch.
+- I ran go test -race on internal/npmproxy at 0f069e5d: ok. go vet: clean. I did not build the Swift.
+
+Non-blocking, for this PR or the next: if a dead VM's agent returns .timeout rather than an error, the loop still waits until the class deadline (paced, not spinning). Add a cheap liveness check on the VM process inside the loop, so a vanished VM fails within seconds rather than at 13 minutes.
+
+Send gate v5's result; on PASS I mark it ready.

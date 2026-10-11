@@ -1,0 +1,9 @@
+# Pomar runnable signing in the shared release component
+
+2026-10-10 design update from Architect’s operator-signing directive. No signing key, account, installed binary or daemon was changed. Code signing of a binary and signing a job result are separate claims.
+
+Darwin release inventory uses distinct identifiers: `ac.zeo.pomar.pomar`, `ac.zeo.pomar.pomar-host`, `ac.zeo.pomar.pomar-agent-host`, `ac.zeo.pomar.pomar-agent-login`, `ac.zeo.pomar.pomar-agent-export`, `ac.zeo.pomar.pomar-hygiene`, and `ac.zeo.pomar.pomar-ci-caller`. Only binaries actually included in a release manifest are emitted; this inventory does not introduce new installed services. Internal releases use the operator-approved ZEO Runtime Code Signing certificate; externally distributed releases use the operator’s Developer ID and notarisation. The shared component must verify identifier plus certificate requirement, not bare CDHash, and preserve required Virtualization entitlements.
+
+Linux `pomar-shim-linux-arm64` and `pomar-agent-guest` also require authenticated release artifacts. Apple code signing is not a Linux executable verification mechanism. ZEOCORE owns the common Linux artifact signature format and verifier binding; this remains an explicit component-design question, without claiming a completed Linux signing implementation.
+
+ZEOCORE-SOW-14 implements one sign-and-verify step, with product inventory passed as input. Pomar will not add a separate signer script, request key-store access, copy keys between hosts or silently downgrade a locked-keychain failure. Operator alone arranges key access. Existing qualified installed binaries retain their exact pins until a separately approved upgrade; this plan does not retroactively relabel them. Diagnostic fixture source and its unsigned development job result are not a released production executable or signed native release.
