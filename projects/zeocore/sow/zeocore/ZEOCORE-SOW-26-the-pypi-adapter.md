@@ -75,7 +75,7 @@ The stages read a local copy of the same section, with `commit: "<40 hex>"` adde
 
 ## 3. The command
 
-`zeocore release pypi plan | admit | apply | reconcile | verify`, with JSON on stdin (`{"manifest": path, "work_dir": path}`) and the result last. It uses zeocore's exit family: 0 done, 2 invalid, 11 waiting (the operator's approval is pending), 13 ambiguous, 20 held or refused. GitHub is read through `gh`, so no token passes through zeocore. PyPI is read anonymously over HTTPS.
+`zeocore release pypi plan | admit | apply | reconcile | verify`, with JSON on stdin (`{"manifest": path}`) and the result last. `apply`'s journal is the user's own, at `$XDG_STATE_HOME/zeocore/release/pypi-journal.jsonl`, never a directory the caller names. It uses zeocore's exit family: 0 done, 2 invalid, 11 waiting (the operator's approval is pending), 13 ambiguous, 20 held or refused. GitHub is read through `gh`, so no token passes through zeocore. PyPI is read anonymously over HTTPS.
 
 ## 4. Refusals
 
