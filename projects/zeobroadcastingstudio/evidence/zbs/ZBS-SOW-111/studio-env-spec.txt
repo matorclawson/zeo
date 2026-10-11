@@ -1,0 +1,20 @@
+# ZBS-SOW-111 evidence (2026-10-09T20:22:31Z)
+
+## the running studio's variables (names only; values not printed)
+BROADCAST_HOSTNAMES=
+BROADCAST_PORT=
+BROWSER_PATH=
+ECAMM_CLOSE_SCENE=
+ECAMM_SIDE_SCENE=
+THUMB_ENV=
+
+## data/studio.env is ignored (class build e05c64b)
+.gitignore:6:data	data/studio.env
+
+## studio.sh's use of it
+10:#   - the restart keeps the studio's environment (data/studio.env, shell syntax, gitignored; see studio.env.example).
+48:[ -f data/studio.env ] || stop "data/studio.env is missing (copy scripts/deploy/studio.env.example and fill it from ps eww of the running studio)"
+62:tmux new-session -d -s "$session" "cd '$here' && set -a && . data/studio.env && set +a && node dist-server/live.mjs 2>&1 | tee -a '$log'"
+
+## mail
+ans_19328c6e0d0ff5c6 (zeo-ledger's note) answered by ans_a704d86dcdcf3b09; msg-zeo-ledger-records-route-notice-20261009-zbs read; msg-zeonewsroom-20261009T202026Z-06ee47 read (no ask)

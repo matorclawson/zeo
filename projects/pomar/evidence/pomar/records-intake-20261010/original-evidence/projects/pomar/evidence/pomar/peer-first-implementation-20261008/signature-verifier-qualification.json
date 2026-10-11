@@ -1,0 +1,54 @@
+{
+  "observed_at": "2026-10-08T22:32:39.164160+00:00",
+  "source": "69ec212f764ffc184eb3f9c01371dad629164694",
+  "verifier_sha256": "062f88d77fd7135f7d41a209155f9e18a32fc3bc186c80636aa2ca5b5cb5626e",
+  "fixtures": [
+    {
+      "file": "valid.json",
+      "wrong_key": false,
+      "exit": 0,
+      "expected": 0,
+      "stdout": "result verify: ok (key 6f39bdbe624987c03855e3455943ad4e899a44d60d44293de4b966b7209f1c23)",
+      "stderr": ""
+    },
+    {
+      "file": "tampered.json",
+      "wrong_key": false,
+      "exit": 1,
+      "expected": 1,
+      "stdout": "result verify: FAILED: the signature does not match this result and key",
+      "stderr": ""
+    },
+    {
+      "file": "unsigned.json",
+      "wrong_key": false,
+      "exit": 1,
+      "expected": 1,
+      "stdout": "",
+      "stderr": "result verify: the result is not signed"
+    },
+    {
+      "file": "malformed.json",
+      "wrong_key": false,
+      "exit": 1,
+      "expected": 1,
+      "stdout": "",
+      "stderr": "result verify: unexpected end of JSON input"
+    },
+    {
+      "file": "valid.json",
+      "wrong_key": true,
+      "exit": 1,
+      "expected": 1,
+      "stdout": "result verify: FAILED: the signature does not match this result and key",
+      "stderr": ""
+    },
+    {
+      "case": "missing-required-flags",
+      "exit": 2
+    }
+  ],
+  "actual_manager_key_read": "GET only; independently retained adoption public key matched",
+  "production_signing_key_read": false,
+  "venue_run": false
+}

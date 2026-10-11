@@ -1,0 +1,3 @@
+3:# api-push-records-v10.sh (v10: branch allowlist is records/zeo-ledger or ^zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?$ per the elders review r4 E3; deletions are pushed only when DELETION_MANIFEST names a file of exact paths and a commit del
+47:      [ -n "${DELETION_MANIFEST:-}" ] && grep -qxF "$fpath" "$DELETION_MANIFEST" || { echo "REFUSE: $C deletes $fpath, which no DELETION_MANIFEST names"; exit 1; }
+67:  if [ -s "$TMP/deleted.txt" ]; then diff <(LC_ALL=C sort -u "$TMP/deleted.txt") <(LC_ALL=C sort -u "$DELETION_MANIFEST") >/dev/null || { echo "REFUSE: deleted set differs from DELETION_MANIFEST"; exit 1; }; echo "  deletions: $(wc -l < 

@@ -1,0 +1,17 @@
+Pomar first release — operator publication handoff (not yet cleared)
+
+Source PR: https://github.com/zeroemployeeorg/pomar/pull/107
+Final candidate source: 08e99496a76e18eed5f99a24548eac1f95e37f9f
+Version: v0.1.0-rc.1 (developer preview)
+
+Release candidate and checksums will be listed in release-publication-handoff.json only after actual compilation, zero builder-path checks and local install/upgrade/rollback pass. An independent write-access GitHub APPROVED review of this exact head is still required. Operator merge remains separate. No public release currently exists, and no permanent service upgrade is included.
+
+RULING-467/R-36l: no automated tag on gold; the operator may put a GitHub Release on public gold. Role-App migration is led by POMAR-CC. This release does not require a new account/App/service or a policy bypass.
+
+Concrete sequence after review:
+- Operator chooses the accepted source/version. If using the merge commit, Codex rebuilds and qualifies that exact commit before publication; candidate08 bytes must never be labelled as the merge commit.
+- From the operator’s own authenticated GitHub identity, create a draft prerelease at the accepted exact source with only the verified archive, SHA256SUMS, release.json and install.sh.
+- Codex independently retrieves assets, compares every byte/hash and qualifies the user download/install route on an approved clean host.
+- Operator publishes only after those results. Installed production and owner/provider roots stay untouched.
+
+Do not execute the earlier prepare-draft-release-v1.py. It is a preserved, unexecuted proposal against the failed source55 artifacts.

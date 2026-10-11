@@ -1,0 +1,42 @@
+--- api-push-records-v16.sh	2026-09-27 20:28:54
++++ api-push-records-v17.sh	2026-10-09 04:33:44
+@@ -1,4 +1,5 @@
+ #!/bin/bash
++# v17: a deletion is bound to its exact blob id (elders' note r17 Q1, org 734 6073629179). DELETION_MANIFEST is now the v1 TSV manifest (header and rules in deletion-manifest-check-v1.sh), not a list of paths; before any write, every commit that deletes is checked by deletion-manifest-check-v1.sh against its parent, which refuses unless each deleted path's blob id equals its row, the deleted set equals the manifest's, and each successor is already present. No blob being deleted is read. Otherwise v16.
+ # v16: also allows org-repo branches zeo-ledger/org-fix-<slug> (elders' r11 §2.2), which it may also create at the current main; uses gh-ledger-v8.sh. v15: uses gh-ledger-v8.sh. v14: uses gh-ledger-v8.sh. v13: the readback retries up to 5 times, 2 s apart, before it reports a mismatch (v12 read the old ref once, 0 s after the PATCH, on 2026-09-25 12:30:21Z). v12: calls gh-ledger-v8.sh through bash (v11 needed an exec bit it lacked); the ref read refuses on any error but HTTP 404 (v11 read a failed call as an absent branch: its parent check refused, nothing was sent). Every GitHub call goes through the wrapper (elders' review r5 Q-G1 B); otherwise v10 unchanged
+ # api-push-records-v10.sh (v10: branch allowlist is records/zeo-ledger or ^zeo-ledger/integrate-[0-9]{8}(-[0-9]+)?$ per the elders review r4 E3; deletions are pushed only when DELETION_MANIFEST names a file of exact paths and a commit deletes exactly those paths, per r4 E1. v9: also allows the one-time zeo-ledger/integrate-20260924-3, authorized by the operator on 2026-09-24. v8: also allows the one-time branch zeo-ledger/integrate-20260924-2, authorized by the operator on 2026-09-24; nothing else changes. v7: files are sent inline in tree requests, many per request, instead of one blob request
+ # per file, so a large batch costs a handful of content-creating calls; GitHub's secondary limit on content creation
+@@ -30,6 +31,15 @@
+   jq -s --arg b "$1" '{base_tree:$b, tree:.}' "$2" > "$TMP/tree.json"
+   api_post "repos/$REPO/git/trees" --input "$TMP/tree.json" --jq .sha; }
+ 
++# v17: check every deleting commit before any write.
++if [ -n "${DELETION_MANIFEST:-}" ]; then tail -n +2 "$DELETION_MANIFEST" | cut -f1 > "$TMP/mpaths"; fi
++for c in "$@"; do
++  C=$(git rev-parse "$c^{commit}"); P=$(git rev-parse "$C^")
++  if git diff-tree --no-commit-id --no-renames -r --name-status "$P" "$C" | grep -q "^D"; then
++    [ -n "${DELETION_MANIFEST:-}" ] || { echo "REFUSE: $C deletes, and no DELETION_MANIFEST is given"; exit 1; }
++    bash /Volumes/ZeoWork/tmp/zeo-ledger/deletion-manifest-check-v1.sh "$PWD" "$P" "$C" "$DELETION_MANIFEST" || { echo "REFUSE: $C fails the blob-id manifest check"; exit 1; }
++  fi
++done
+ LAST=""
+ for c in "$@"; do
+   C=$(git rev-parse "$c^{commit}")
+@@ -44,7 +54,7 @@
+   while IFS=$'\t' read -r meta fpath; do
+     read -r _ fmode _ fsha fstatus <<<"$meta"
+     if [ "$fstatus" = D ]; then
+-      [ -n "${DELETION_MANIFEST:-}" ] && grep -qxF "$fpath" "$DELETION_MANIFEST" || { echo "REFUSE: $C deletes $fpath, which no DELETION_MANIFEST names"; exit 1; }
++      [ -n "${DELETION_MANIFEST:-}" ] && grep -qxF "$fpath" "$TMP/mpaths" || { echo "REFUSE: $C deletes $fpath, which no DELETION_MANIFEST names"; exit 1; }
+       echo "$fpath" >> "$TMP/deleted.txt"
+       jq -cn --arg p "$fpath" '{path:$p, mode:"100644", type:"blob", sha:null}' >> "$TMP/entries.jsonl"; n=$((n+1)); continue
+     fi
+@@ -64,7 +74,7 @@
+     if [ "$n" -ge "$CHUNK_FILES" ] || [ "$bytes" -ge "$CHUNK_BYTES" ]; then BASE=$(flush "$BASE" "$TMP/entries.jsonl"); echo "  chunk: $n files -> tree $BASE"; : > "$TMP/entries.jsonl"; n=0; bytes=0; fi
+   done < <(git diff-tree --no-commit-id -r --raw "$P" "$C" | sed -E 's/^://')
+   [ -s "$TMP/entries.jsonl" ] && { BASE=$(flush "$BASE" "$TMP/entries.jsonl"); echo "  chunk: $n files -> tree $BASE"; }
+-  if [ -s "$TMP/deleted.txt" ]; then diff <(LC_ALL=C sort -u "$TMP/deleted.txt") <(LC_ALL=C sort -u "$DELETION_MANIFEST") >/dev/null || { echo "REFUSE: deleted set differs from DELETION_MANIFEST"; exit 1; }; echo "  deletions: $(wc -l < "$TMP/deleted.txt" | tr -d " ") paths, equal to the manifest"; : > "$TMP/deleted.txt"; fi
++  if [ -s "$TMP/deleted.txt" ]; then diff <(LC_ALL=C sort -u "$TMP/deleted.txt") <(LC_ALL=C sort -u "$TMP/mpaths") >/dev/null || { echo "REFUSE: deleted set differs from DELETION_MANIFEST"; exit 1; }; echo "  deletions: $(wc -l < "$TMP/deleted.txt" | tr -d " ") paths, equal to the manifest"; : > "$TMP/deleted.txt"; fi
+   TREE=$BASE; LTREE=$(git rev-parse "$C^{tree}")
+   [ "$TREE" = "$LTREE" ] || { echo "MISMATCH tree for $C local $LTREE api $TREE"; exit 1; }
+   parse() { sed -E 's/^[a-z]+ (.*) <(.*)> ([0-9]+) ([-+][0-9]{4})$/\1\t\2\t\3\t\4/' <<<"$1"; }

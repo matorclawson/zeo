@@ -1,0 +1,45 @@
+# ZBS-SOW-113 evidence (2026-10-09T20:35:58Z)
+
+## zeocore origin/main (ddbd9e0d)
+358:            key = f"{self.job.idempotency_key[:32]}:{step}:{state.attempt}"
+362:                    type="session_requested",
+399:                raise self._hold("refused_in_zeoconnect", f"{step}: {operation}")
+412:            raise self._hold("provider_refused", f"{step}: {message}".strip())
+355:        case "released":
+356-            if state.held == "ambiguous_upload":
+357-                # The operator checked the channel: open a new session.
+358-                state.step("video").final_chunk_sent = False
+359-            state.held = None
+360-            state.held_detail = ""
+
+## zeocore ecd2f997 (ecd2f997)
+358:            key = f"{self.job.idempotency_key[:32]}:{step}:{state.attempt}"
+362:                    type="session_requested",
+399:                raise self._hold("refused_in_zeoconnect", f"{step}: {operation}")
+412:            raise self._hold("provider_refused", f"{step}: {message}".strip())
+355:        case "released":
+356-            if state.held == "ambiguous_upload":
+357-                # The operator checked the channel: open a new session.
+358-                state.step("video").final_chunk_sent = False
+359-            state.held = None
+360-            state.held_detail = ""
+
+## studio main 6d62ac7
+origin/main:server/publish/routes.ts:81:      throw Error(`${video} is already in the queue for @${d.channel}${v.state.phase === 'done' ? ' (published)' : ''}.`);
+origin/main:src/lib/publish.ts:89:      case 'session_requested': s.phase = 'approval'; s.session_at ??= e.at; break;
+origin/main:src/lib/publish.ts:119:export const cancellable = (s: JobState) => !s.session_at && !terminal(s.phase);
+
+## studio PR 119
+OPEN 88bd1b9202f0fba90e9e4b7283000c512a58532d
+ℹ tests 301
+ℹ pass 301
+ℹ fail 0
+ℹ tests 2
+ℹ pass 2
+ℹ fail 0
+
+## serving studio env names (no runner)
+ZBS_PUBLISH_RUNNER not set
+
+## mail
+zeocore ans_5df06b7731c675d9 -> ans_b7d326ce5e192e7d; ask msg-zbs-20261009-r6-stuck-held-job -> zeocore, zeo-rt; zeocore drafts ans_e26210a049ab595f -> ans_11d77498f16403a8; zeo-rt E10 note read

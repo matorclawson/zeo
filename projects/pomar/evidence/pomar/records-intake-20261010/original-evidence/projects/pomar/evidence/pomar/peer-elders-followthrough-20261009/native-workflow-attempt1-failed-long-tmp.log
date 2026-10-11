@@ -1,0 +1,262 @@
+[host-lock] acquired for pomar-review-fixes pid=72716 waited=0s load=2.67/3/2.84 cores=16 lock=/tmp/ducktyper-host-lock
+[host-lock] WARNING: cannot append to /tmp/ducktyper-host-lock.log (EACCES, owned by uid 504); this process's lock events are on stderr only
+✔ current exact head (1.209958ms)
+✔ stale head (0.141ms)
+✔ new blocked overrides old approval (0.131583ms)
+✔ editing old approval cannot overtake newer blocker (0.577209ms)
+✔ editing old approval onto new head is void (0.160541ms)
+✔ removing latest review seat cannot revive old approval (0.128333ms)
+✔ removing ALL latest review markers cannot revive old approval (0.093042ms)
+✔ fresh explicit review resolves an edited declaration (0.061792ms)
+✔ unrelated unedited comment does not replace review (0.082ms)
+✔ unrelated edited comment conservatively holds (0.116125ms)
+✔ missing publisher (0.068917ms)
+✔ invalid publisher (0.04775ms)
+✔ missing review (0.045208ms)
+✔ missing implementation seat (0.04175ms)
+✔ duplicate implementation seat (0.035459ms)
+✔ body edit cannot change fixed branch seat (0.036959ms)
+✔ unknown branch prefix refuses (0.047416ms)
+✔ same seat cannot review itself (0.055416ms)
+✔ unknown publisher (0.040292ms)
+✔ malformed verdict (0.042167ms)
+✔ new malformed review overrides old approval (0.032833ms)
+✔ duplicate latest head (0.027417ms)
+✔ uppercase head refuses (0.040334ms)
+✔ backtick fence ignores declaration (0.051583ms)
+✔ tilde fence ignores declaration (0.032042ms)
+✔ quoted declaration ignored (0.03125ms)
+✔ HTML comment ignored (0.031458ms)
+✔ collapsed details ignored (0.025875ms)
+✔ creation id breaks equal-time ties (0.0295ms)
+✔ deletion is not withdrawal: explicit blocker remains authoritative (0.036166ms)
+✔ deletion does not invent a tombstone: new blocked comment required (0.039875ms)
+✔ closed PR cannot preserve success (0.026916ms)
+✔ reopened PR re-evaluates durable blocker (0.092084ms)
+✔ reverse seat direction (0.071875ms)
+✔ paginated complete snapshot includes later blocker (0.218916ms)
+✔ head changes after snapshot leaves pending, never final success (0.106208ms)
+✔ body changes after snapshot leaves pending, never final success (0.202ms)
+✔ blocker arrives before second review read leaves pending, never final success (0.073917ms)
+✔ blocker arrives during final PR read leaves pending, never final success (0.039125ms)
+✔ latest declaration edited during evaluation leaves pending, never final success (0.028792ms)
+✔ review API fails with an earlier success leaves pending, never final success (0.041583ms)
+✔ final review API fails leaves pending, never final success (0.289167ms)
+✔ pending write failure is reported; no false atomic claim (0.096708ms)
+✔ trusted base only, dependency immutable, runs not cancelled (0.103792ms)
+ℹ tests 44
+ℹ suites 0
+ℹ pass 44
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 57.452708
+=== versions
+go version go1.27.0 darwin/arm64
+  ProductName:		macOS
+  ProductVersion:		27.0
+  BuildVersion:		26A428
+f5c35719b36e76f6830fa1cec38cd7a1b18d4130
+=== no-docker
+=== hygiene
+hygiene: deny-list entries=17 sha256=6cf93fa75be31fc33679bda21d3b1270cf0811aeab5f4df01e99d5a35e002654
+hygiene: files=224 findings=0
+=== gofmt
+=== go vet
+=== go test
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar	0.439s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-export	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-guest	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-host	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-login	4.436s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-agent-owner	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-ci-caller	[no test files]
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-hygiene	[no test files]
+--- FAIL: TestForwardsToTheSocket (0.00s)
+    main_test.go:66: fixture socket path is 124 bytes; use a shorter physical TMPDIR
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/cmd/pomar-shim	0.403s
+?   	github.com/zeroemployeeorg/pomar/cmd/pomar-source-input	[no test files]
+ok  	github.com/zeroemployeeorg/pomar/internal/agentartifact	0.553s
+--- FAIL: TestProjectProfileKeepsSeparateSourceAndNetworkOnReopen (0.00s)
+    profiles_test.go:25: fixture socket path is 135 bytes; use a shorter physical TMPDIR
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/agentenv	10.396s
+ok  	github.com/zeroemployeeorg/pomar/internal/base	0.458s
+ok  	github.com/zeroemployeeorg/pomar/internal/boundary	0.318s
+ok  	github.com/zeroemployeeorg/pomar/internal/cache	0.355s
+ok  	github.com/zeroemployeeorg/pomar/internal/calljournal	0.478s
+ok  	github.com/zeroemployeeorg/pomar/internal/capacity	0.305s
+--- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI (0.00s)
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/class (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-598811258/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/command (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1876308966/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/mirror (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1108219129/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/ref (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2300981597/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/source (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1896573883/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/source-git (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-323398154/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/source-base (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-4292196033/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/source-readonly (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1575409276/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/outputs (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1770608042/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/input-name (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1602558105/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/input-hash (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1366135919/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/missing-input (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1446748119/control.sock: bind: invalid argument
+    --- FAIL: TestFixedPolicyRefusesPrivilegeExpansionBeforeAPI/arbitrary-action (0.00s)
+        caller_test.go:62: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-4270220697/control.sock: bind: invalid argument
+--- FAIL: TestSealedAttemptIsRecoveredWithoutDuplicateAdmission (0.00s)
+    caller_test.go:105: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2462839633/control.sock: bind: invalid argument
+--- FAIL: TestLostAdmissionResponseInspectsOriginalID (0.00s)
+    caller_test.go:137: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-389467803/control.sock: bind: invalid argument
+--- FAIL: TestUnacceptedRetryNeedsExplicitConsentAndSameDigest (0.00s)
+    caller_test.go:163: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2493521135/control.sock: bind: invalid argument
+--- FAIL: TestReadRoutesAndActualPeerCustody (0.00s)
+    caller_test.go:184: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-3193026050/control.sock: bind: invalid argument
+--- FAIL: TestServerFailureReconcilesAndRetainsObservation (0.00s)
+    caller_test.go:198: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2561102826/control.sock: bind: invalid argument
+--- FAIL: TestSelfBaseBindsTheIdenticalPinnedGitCommit (0.00s)
+    caller_test.go:229: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2789259480/control.sock: bind: invalid argument
+--- FAIL: TestRepeatedCapacityRefusalsRetainAllRepliesThenAdmission (0.00s)
+    recovery_test.go:19: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2728896229/control.sock: bind: invalid argument
+--- FAIL: TestExistingAttemptMustMatchEverySealedBinding (0.00s)
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/source (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2837799480/control.sock: bind: invalid argument
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/command (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2859401205/control.sock: bind: invalid argument
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/input-digest (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1192313976/control.sock: bind: invalid argument
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/input-size (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2829415203/control.sock: bind: invalid argument
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/uid (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-3650934009/control.sock: bind: invalid argument
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/class (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1594574191/control.sock: bind: invalid argument
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/output (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1050058074/control.sock: bind: invalid argument
+    --- FAIL: TestExistingAttemptMustMatchEverySealedBinding/id (0.00s)
+        recovery_test.go:57: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-1562169572/control.sock: bind: invalid argument
+--- FAIL: TestAdmissionPersistenceFailureReconcilesBoundOriginal (0.00s)
+    recovery_test.go:96: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-622715454/control.sock: bind: invalid argument
+--- FAIL: TestConcurrentAttemptHasOneAdmission (0.00s)
+    recovery_test.go:127: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-3599240828/control.sock: bind: invalid argument
+--- FAIL: TestFreshReconciliationNamesEarlierRetainedResponse (0.00s)
+    recovery_test.go:154: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/ci-2150651492/control.sock: bind: invalid argument
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/cicaller	0.430s
+ok  	github.com/zeroemployeeorg/pomar/internal/claudeactor	10.178s
+ok  	github.com/zeroemployeeorg/pomar/internal/debs	0.419s
+ok  	github.com/zeroemployeeorg/pomar/internal/goproxy	0.462s
+ok  	github.com/zeroemployeeorg/pomar/internal/hygiene	0.326s
+--- FAIL: TestNativePeerAndRedirectRefusal (0.00s)
+    client_test.go:23: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/lc-1010735119/socket: bind: invalid argument
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/localclient	0.411s
+--- FAIL: TestPeerUIDIsTheConnectingProcess (0.00s)
+    auth_test.go:18: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestControlSocketScopesEveryAttemptRouteByClass (0.00s)
+    auth_test.go:119: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestUnidentifiedCallersAreRefusedAndTheStarterIsRecorded (0.00s)
+    auth_test.go:174: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestCtlSocketServesTheStreamsRoutesOnly (0.00s)
+    ctlsocket_test.go:99: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestCtlSocketRefusesADirectoryOpenToOthers (0.00s)
+    ctlsocket_test.go:143: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestDrainRefusesNewStartsAndLeavesLiveOnes (0.00s)
+    drain_test.go:16: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestDrainNeedsAnExplicitValue (0.00s)
+    drain_test.go:60: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestProxySocketServesThenCloses (0.00s)
+    goproxy_test.go:54: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestProxySocketPathTooLongIsRefused (0.00s)
+    goproxy_test.go:94: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestGoproxyCacheKeptWhileAttemptsAreLive (0.00s)
+    goproxy_test.go:125: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestNPMClassRefusals (0.05s)
+    npm_test.go:76: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestNPMRegistryServesTheLockOnItsSocket (0.05s)
+    npm_test.go:112: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestNPMLockPathIsCheckedAtOpen (0.00s)
+    npm_test.go:174: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestNPMClassReadsItsLockPath (0.05s)
+    npm_test.go:210: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestFinishRecordsAndServesTheLog (0.00s)
+    outputlog_test.go:56: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestLogIsCheckedAgainstTheSignedResult (0.00s)
+    outputlog_test.go:102: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestFinishUsesAdmittedOutputCapAfterTableReload (0.00s)
+    outputs_test.go:85: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestFinishRecordsAndServesOutputs (0.00s)
+    outputs_test.go:207: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestPinsRouteServesTheExactBytes (0.00s)
+    pinsdoc_test.go:52: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestResultBindsAdmittedInputsAfterTableReload (0.00s)
+    result_test.go:66: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestResultIsWrittenOnceSignedAndVerifiable (0.00s)
+    result_test.go:151: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestUnsignedManagerWritesTheResultButServesNoKey (0.00s)
+    result_test.go:205: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestResultIsServedExactlyAsSigned (0.00s)
+    result_test.go:227: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+--- FAIL: TestGetOneAttemptThroughTheControlSocket (0.00s)
+    timelimit_test.go:164: canonical TMPDIR leaves no room for fixture sockets: longest path is 146 bytes, limit 103; use a shorter physical temporary root
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/manager	9.559s
+ok  	github.com/zeroemployeeorg/pomar/internal/mirror	9.103s
+ok  	github.com/zeroemployeeorg/pomar/internal/npmproxy	0.416s
+ok  	github.com/zeroemployeeorg/pomar/internal/ocilayout	0.381s
+--- FAIL: TestLostResponseReconcilesWithoutRepeatingEffect (0.00s)
+    client_test.go:45: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-836031034/host.sock: bind: invalid argument
+--- FAIL: TestChangedInputConflictsBeforeDispatch (0.00s)
+    client_test.go:84: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-4062813799/host.sock: bind: invalid argument
+--- FAIL: TestRetryNeedsFreshDurableNonAcceptance (0.00s)
+    client_test.go:106: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-4127802561/host.sock: bind: invalid argument
+--- FAIL: TestProxyFailureDoesNotMeanNonAcceptance (0.00s)
+    client_test.go:139: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-922641515/host.sock: bind: invalid argument
+--- FAIL: TestPrivateInputAndSocketRefusals (0.00s)
+    client_test.go:165: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-1963660180/host.sock: bind: invalid argument
+--- FAIL: TestLoginResponseAndInputRemainPrivate (0.00s)
+    client_test.go:189: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-3325494376/host.sock: bind: invalid argument
+--- FAIL: TestUncertainRetainedStatesNeverSucceedAndInspectionRefreshes (0.00s)
+    --- FAIL: TestUncertainRetainedStatesNeverSucceedAndInspectionRefreshes/dispatching (0.00s)
+        recovery_test.go:22: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-2909198793/host.sock: bind: invalid argument
+    --- FAIL: TestUncertainRetainedStatesNeverSucceedAndInspectionRefreshes/acceptance_unknown (0.00s)
+        recovery_test.go:22: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-992861773/host.sock: bind: invalid argument
+    --- FAIL: TestUncertainRetainedStatesNeverSucceedAndInspectionRefreshes/unrecognised (0.00s)
+        recovery_test.go:22: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-4240072413/host.sock: bind: invalid argument
+--- FAIL: Test409IsNotFinalRefusalOrRetryEvidence (0.00s)
+    recovery_test.go:63: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-1106603963/host.sock: bind: invalid argument
+--- FAIL: TestOneTimeLoginReplySurvivesPermittedRetry (0.00s)
+    recovery_test.go:83: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-344396249/host.sock: bind: invalid argument
+--- FAIL: TestResponsePersistenceFailureNeverAcknowledgesOrRecreatesLogin (0.00s)
+    recovery_test.go:142: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-3609157660/host.sock: bind: invalid argument
+--- FAIL: TestConcurrentOriginalOperationHasOneDispatch (0.00s)
+    recovery_test.go:171: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-1989889313/host.sock: bind: invalid argument
+--- FAIL: TestConsumedCompletionInputRecoversWithoutCode (0.00s)
+    recovery_test.go:190: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-3718833382/host.sock: bind: invalid argument
+--- FAIL: TestRealProcessRestartKeepsOriginalIntent (0.00s)
+    recovery_test.go:229: listen unix /Users/rodbot/zeo/code/pomar-recovery-20261003/continuation/tmp/peer-elders-followthrough-20261009T032550Z/oc-2579929761/host.sock: bind: invalid argument
+FAIL
+FAIL	github.com/zeroemployeeorg/pomar/internal/ownerclient	0.416s
+ok  	github.com/zeroemployeeorg/pomar/internal/proc	0.391s
+ok  	github.com/zeroemployeeorg/pomar/internal/pypiproxy	0.436s
+ok  	github.com/zeroemployeeorg/pomar/internal/result	0.346s
+ok  	github.com/zeroemployeeorg/pomar/internal/sign	0.367s
+ok  	github.com/zeroemployeeorg/pomar/internal/smoke	0.424s
+ok  	github.com/zeroemployeeorg/pomar/internal/treeinput	7.181s
+ok  	github.com/zeroemployeeorg/pomar/internal/venue	0.460s
+ok  	github.com/zeroemployeeorg/pomar/internal/volume	0.378s
+FAIL
+make: *** [test] Error 1
+[host-lock] released by pomar-review-fixes pid=72716 result=exit:2 held=77s load=5.48/4.05/3.26 cores=16
+pomar-review-fixes: command exited 2

@@ -1,0 +1,67 @@
+from PIL import Image, ImageDraw, ImageFont
+R='/Volumes/AIPEMedia1/code/zeroemployeeorg/SA_Media/rigging/'
+def font(sz, bold=False):
+    for p in (['/System/Library/Fonts/Supplemental/Arial Bold.ttf'] if bold else [])+['/System/Library/Fonts/Supplemental/Arial.ttf','/System/Library/Fonts/Helvetica.ttc']:
+        try: return ImageFont.truetype(p, sz)
+        except Exception: pass
+    return ImageFont.load_default()
+BG=(246,241,233); INK=(34,30,26); MUTED=(110,100,90); ACC=(170,90,30)
+def board(title, sub, rows, width=1800, out=None):
+    # rows: list of (label, caption, [images], [cell captions])
+    H=160; cell_h=300; pad=24
+    heights=[H]
+    for r in rows: heights.append(70+cell_h+60)
+    im=Image.new('RGB',(width,sum(heights)+pad),BG); d=ImageDraw.Draw(im)
+    d.text((pad,24),title,font=font(40,True),fill=INK)
+    y=84
+    for line in sub: d.text((pad,y),line,font=font(22),fill=MUTED); y+=30
+    y=H
+    for label,cap,cells,caps in rows:
+        d.text((pad,y+8),label,font=font(30,True),fill=ACC)
+        d.text((pad,y+44),cap,font=font(21),fill=INK)
+        x=pad; yy=y+74
+        for c,cc in zip(cells,caps):
+            w=int(c.width*cell_h/c.height); c2=c.resize((w,cell_h),Image.LANCZOS)
+            im.paste(c2,(x,yy)); d.rectangle([x,yy,x+w,yy+cell_h],outline=(200,190,175),width=2)
+            d.text((x+6,yy+cell_h+8),cc,font=font(20),fill=MUTED); x+=w+14
+        y+=70+cell_h+60
+    im.save(out, quality=88)
+    print(out, im.size)
+
+# D1 display A/B/C
+dp=Image.open(R+'mator-acting-20260928/display-placement.png').convert('RGB')
+xs=[(17,270),(278,532),(540,793),(800,1055),(1062,1316),(1322,1575)]
+row=[dp.crop((a,120,b,315)) for a,b in xs]
+oc=Image.open(R+'mator-option-c-20260929/option-c.png').convert('RGB')
+k=1.28; cx=[(258,493),(503,738),(748,983),(994,1228)]
+c_cells=[oc.crop((int(a*k),int(100*k),int(b*k),int(282*k))) for a,b in cx]
+states=['closed (silent)','half (about to speak)','open (speaking)']
+board('Decision 1 · Mator: where does the display go?',
+ ['The cover is open whenever Mator makes a sound (operator: "its compartment is open for mator to talk"). Pick A, B or C.',
+  'Faces blurring together at 44 px (≤59), of 110 faces: A = 12 closed / 38 open · B = 21 closed / 19 open · C = measuring (option C pass running).',
+  'All candidates, procedural, macOS local renders.'],
+ [('A · display in the cover, hidden while speaking','A new bezel + window on every face; changes his canonical head.',row[0:3],states),
+  ('B · small display fixed beside the grille','Also a new bezel on every face; the display stays visible while speaking, but it is small and barely readable.',row[3:6],states),
+  ('C · no display: closed = his approved canonical head, unchanged (recommended for v1)','The contour already on his face is the cover seam; open shows the grille inside it. 0 px changed when closed.',c_cells,['closed = canonical, 0 px','half','open (backlight off)','open (amber backlight)'])],
+ out='decision-1-mator-display.jpg')
+
+# D2 tape
+rg=Image.open(R+'mator-acting-20260928/realism-g-proposals.png').convert('RGB'); f=1.22
+g8=[rg.crop((int(a*f),int(745*f),int(b*f),int(950*f))) for a,b in [(13,282),(292,562),(572,840)]]
+t=[oc.crop((int(a*k),int(873*k),int(b*k),int(1055*k))) for a,b in [(13,217),(227,431),(441,645),(1083,1287)]]
+board('Decision 2 · Mator: keep the tape printer? If so, where does it come from?',
+ ['The printer carries the tongue faces (face with tongue, winking/zany/squinting with tongue, savouring, drooling) and the money-mouth receipt.','Pick one of three. All candidates, procedural, macOS local renders.'],
+ [('1 · permanent tape slot in the frame (every face shows the slot)','Needs the compartment frame (option A/B); the slot alone adds 18 px.',g8[0:2],['slot, empty','slot in use (face with tongue)']),
+  ('2 · tape fed from behind the grille (no new hardware; works with option C)','The tongue faces open the cover as a gesture, like the jaw-drop faces.',t,['face with tongue: tape out','winking + tongue: tape side','zany: tape long','money-mouth: receipt']),
+  ('3 · drop the printer','No tape at all: the tongue faces then need another mechanical meaning, or stay unavailable for Mator.',[c_cells[0]],['canonical, no printer'])],
+ out='decision-2-mator-tape.jpg')
+
+# D3 steam test
+st=Image.open(R+'profrod-faces-a33-20260928/976-steam.png').convert('RGB')
+cells=[st.crop((27,470,327,775)),st.crop((675,492,975,797)),st.crop((999,492,1299,797))]
+board('Decision 3 · budget for the "face with look of triumph" (U+1F624) planner test?',
+ ['Since #246, U+1F624 draws Prof Rod\'s approved "determined" face with no steam (Unicode name: FACE WITH LOOK OF TRIUMPH).',
+  'Risk: people also use it for "huffy". The test asks the authoring model to pick emoji for ~20 beats (half huffy, half resolute) and records whether it picks U+1F624 for huffy ones.',
+  'Cost: ~20 calls to the production authoring model (Nebius Qwen3-30B-A3B), a few cents; or free on a local model, which is not the production chooser. Or skip it.'],
+ [('What U+1F624 draws now vs. the font-style steam','Left is what ships since #246; the steam versions were rejected (they read as a moustache or as fuming).',cells,['now: determined (approved)','with steam (rejected)','small steam (rejected)'])],
+ out='decision-3-steam-test.jpg')

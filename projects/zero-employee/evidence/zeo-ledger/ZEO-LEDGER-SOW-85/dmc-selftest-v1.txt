@@ -1,0 +1,29 @@
+### good
+manifest sha256 ec5bc732b87edd977ece1f716f35eb943fac4cdb33a65e85bf40c147fbce974a; rows 1; deleted 1; parent f6c37087b01398f6e3149d8575f5dfba90b92fdc; commit e3978e5c328e91a9542d2806cc4023bff2cfe88b
+ADMITTED: every deletion is bound to its blob id
+rc=0
+### wrongblob
+REFUSE: row 1 a/x.txt is 5626abf0f72e58d7a153368ba57db4c673c0e171 at the parent, not f719efd430d52bcfc8566a43b2eb655688d38871
+manifest sha256 f6f6c16648d1bd4e25e9e98c00f81cbd1a397b66cf1bcf2309fc87c9c7075711; rows 1; deleted 1; parent f6c37087b01398f6e3149d8575f5dfba90b92fdc; commit e3978e5c328e91a9542d2806cc4023bff2cfe88b
+REFUSED
+rc=1
+### extrarow
+REFUSE: the deleted set differs from the manifest (< deleted only, > manifest only):
+  1a2
+  > a/y.txt
+manifest sha256 8f0768b17d6bdcdcadcde2a1bf3c89b4c2ef60f38f9b61f51146bf81c7a06777; rows 2; deleted 1; parent f6c37087b01398f6e3149d8575f5dfba90b92fdc; commit e3978e5c328e91a9542d2806cc4023bff2cfe88b
+REFUSED
+rc=1
+### nosucc
+REFUSE: row 1 successor s/missing.md is not at the parent
+manifest sha256 fb48d95d12b128e90c8de1fd7888fff53c72fb1594a30fc4b675a5059aa85255; rows 1; deleted 1; parent f6c37087b01398f6e3149d8575f5dfba90b92fdc; commit e3978e5c328e91a9542d2806cc4023bff2cfe88b
+REFUSED
+rc=1
+### badclass
+REFUSE: row 1 classification 'secret' is not protected, cannot-tell or classified
+manifest sha256 bcea5753563bb5c056374548006d31649ca69feab14231f1533430be06a57b61; rows 1; deleted 1; parent f6c37087b01398f6e3149d8575f5dfba90b92fdc; commit e3978e5c328e91a9542d2806cc4023bff2cfe88b
+REFUSED
+rc=1
+### badheader
+REFUSE: manifest header is not the v1 header
+rc=1
