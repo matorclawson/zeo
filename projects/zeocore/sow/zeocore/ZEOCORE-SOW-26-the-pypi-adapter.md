@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 26
-rev: b
+rev: c
 supersedes: ZEOCORE-SOW-25-oci-image-release-through-existing-adapters.md
 schema_rev: 17
 genre: sow
@@ -32,7 +32,7 @@ ledger:
     check: "read 2026-10-11 with gh api repos/zeroemployeeorg/zeocore/environments/pypi and gh api repos/zeroemployeeorg/zeocore (permissions.admin true); zeocore release pypi admit at d6ca9d07 answers admin_bypass_possible"
 open_questions:
   - id: zeocore#26#environment-settings
-    q: "who changes the pypi environment so admit passes: can_admins_bypass false (or a non-admin identity creates the tag), and a deployment policy of v* tags only. It is a change to the protection of the operator's approval, so it is not made with the matorclawson admin by a seat"
+    q: "who changes the pypi environment so admit passes. The Architect routed it to the operator (ans_21367bd97c3b37c4) as one change: can_admins_bypass off; deployment branches and tags selected, tag pattern v* only; prevent_self_review on. admit keeps refusing until those settings read back. It is not changed with the matorclawson admin by a seat"
     status: OPEN
   - id: zeocore#26#attestation-signature
     q: "whether v0 must verify each PEP 740 attestation's Sigstore signature cryptographically, which needs a new dependency, or whether v0 records the publisher binding and leaves the cryptographic check to a later revision"
@@ -100,6 +100,8 @@ pypi:
 v0 checks each attestation's publisher binding and the file digests PyPI lists. It does **not** verify the Sigstore signature on each attestation cryptographically, because that needs a new dependency (`zeocore#26#attestation-signature`). Until it does, verify claims "PyPI recorded this publisher", never "the signature verified".
 
 ## 6. Status
+
+2026-10-11, rev c: **the follow-up, not a blocker.** The tag is created by a non-admin identity, a seat GitHub App as in the operator setup guide, so admin bypass can't apply to the adapter at all. Until then the environment settings above carry the control. The environment change is routed to the operator.
 
 2026-10-11, rev b: the Architect's review is taken.
 - `admit` makes the approval a control: the creator can't be the operator, can't self-approve, and can't bypass as an admin, and only `v*` tags deploy.
