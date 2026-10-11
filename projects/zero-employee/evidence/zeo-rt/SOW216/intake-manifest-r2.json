@@ -1,0 +1,322 @@
+{
+  "schema": "zeonewsroom-service-manifest/v0",
+  "status": "PROPOSED: an interface proposal until its consumers adopt it; nothing is built or installed",
+  "product": {
+    "value": "zeonewsroom-intake",
+    "evidence": "spec r2 sha256 cffbcc1ff73b3da4a80593149226928582aa471de8f123ce76dadc3698e7ba8c, section 4"
+  },
+  "owner": {
+    "value": "zeonewsroom (product owner); ZEO-RT (service user, door, host); the operator (adoption)",
+    "evidence": "Architect msg-architect-architect-zeonewsroom-first-product-principal-20261011-v1"
+  },
+  "typed_principal": {
+    "kind": {
+      "value": "app",
+      "evidence": "zeoconnect 1.4 draft 18, section 2.4"
+    },
+    "principal_id": {
+      "value": null,
+      "reason": "not enrolled; the owner adopts it in WEB after ZEO-RT qualifies the account"
+    },
+    "on_behalf_of": {
+      "value": "the app itself, filled in by the door from its kernel-observed OS binding",
+      "evidence": "1.4 section 2.4; ZEO-RT ans_30859908b1b219c4 item 3"
+    }
+  },
+  "host": {
+    "host": {
+      "value": null,
+      "reason": "unset; ZEO-RT and the operator choose and adopt the host (ZEO-RT-SOW-213)"
+    },
+    "os_binding": {
+      "proposed_user": {
+        "value": "zs-newsroom-intake",
+        "evidence": "ZEO-RT proposal, ans_30859908b1b219c4 item 1; the zs prefix is not an adopted convention"
+      },
+      "uid": {
+        "value": null,
+        "reason": "no account exists (eDSRecordNotFound on matormini, per ZEO-RT)"
+      },
+      "gid": {
+        "value": null,
+        "reason": "no account exists"
+      },
+      "home": {
+        "value": null,
+        "reason": "no account exists"
+      },
+      "incarnation": {
+        "value": null,
+        "reason": "not enrolled"
+      }
+    }
+  },
+  "immutable_release": {
+    "artifact": {
+      "value": "zeo-newsroom wheel at a vX.Y.Z tag, with requirements-locked.txt and SHA256SUMS, installed through zeocore release apply",
+      "evidence": "spec r2 section 2; ZEONEWSROOM-SOW-10"
+    },
+    "version": {
+      "value": null,
+      "reason": "no release exists; the first tag follows plan steps S1 and PR-8"
+    },
+    "wheel_sha256": {
+      "value": null,
+      "reason": "no release exists"
+    },
+    "lock_sha256": {
+      "value": null,
+      "reason": "no release exists"
+    },
+    "runtime": {
+      "value": "Python 3.14, as a uv tool pinned by the wheel digest",
+      "evidence": "pyproject.toml requires-python >=3.14"
+    },
+    "runtime_sha256": {
+      "value": null,
+      "reason": "no release exists"
+    },
+    "install_path": {
+      "value": null,
+      "reason": "set at install, outside any actor-writable path; owners and modes reported in the final manifest"
+    }
+  },
+  "config": {
+    "format": {
+      "value": "strict TOML, at most 64 KiB, no secrets",
+      "evidence": "spec r2 section 3"
+    },
+    "path": {
+      "value": null,
+      "reason": "set at install"
+    },
+    "sha256": {
+      "value": null,
+      "reason": "no config exists yet"
+    },
+    "mode": {
+      "value": "0600, owned by the service user",
+      "evidence": "spec r2 section 5"
+    }
+  },
+  "unit": {
+    "kind": {
+      "value": "system LaunchDaemon",
+      "evidence": "ZEO-RT ans_30859908b1b219c4 item 4"
+    },
+    "label": {
+      "value": "com.zeroemployeeorg.zeonewsroom.intake",
+      "evidence": "spec r2 section 4"
+    },
+    "user_name": {
+      "value": "the adopted service user (proposed zs-newsroom-intake)",
+      "evidence": "spec r2 section 4"
+    },
+    "program_arguments": {
+      "value": [
+        "<absolute pinned zeo-newsroom path>",
+        "intake",
+        "run",
+        "--config",
+        "<absolute config path>"
+      ],
+      "evidence": "spec r2 section 4; the two paths are set at install"
+    },
+    "umask": {
+      "value": 63,
+      "evidence": "integer 63 = octal 077 (ZEO-RT item 4)"
+    },
+    "keep_alive": {
+      "value": {
+        "SuccessfulExit": false
+      },
+      "evidence": "spec r2 section 4"
+    },
+    "throttle_interval": {
+      "value": 30,
+      "evidence": "spec r2 section 4"
+    },
+    "plist_sha256": {
+      "value": null,
+      "reason": "no plist exists yet; complete bytes and digest at S1 and PR-8"
+    }
+  },
+  "filesystem": {
+    "value": [
+      {
+        "path": "release, interpreter, venv",
+        "access": "read+execute",
+        "note": "outside actor-writable paths"
+      },
+      {
+        "path": "config",
+        "access": "read",
+        "note": "0600"
+      },
+      {
+        "path": "log_dir",
+        "access": "read+write",
+        "note": "bounded and rotated; no content bodies or secrets"
+      },
+      {
+        "path": "cache_dir",
+        "access": "read+write",
+        "note": "bounded, default 512 MiB, pruned"
+      },
+      {
+        "path": "door transport",
+        "access": "connect",
+        "note": "unset until the qualified transport exists"
+      },
+      {
+        "path": "PostgreSQL socket dir",
+        "access": "connect",
+        "note": "named by the database owner"
+      }
+    ],
+    "evidence": "spec r2 section 5; concrete paths are set at install"
+  },
+  "database": {
+    "route": {
+      "value": "PostgreSQL peer authentication over the Unix socket",
+      "evidence": "spec r2 section 5.1; ZEO-RT item 2"
+    },
+    "url_shape": {
+      "value": "postgresql+psycopg://zeonewsroom_intake@/zeonewsroom?host=<socket dir>",
+      "evidence": "spec r2 section 3"
+    },
+    "db_user": {
+      "value": "zeonewsroom_intake",
+      "evidence": "spec r2 section 5.1"
+    },
+    "grants": {
+      "value": "write only the intake's tables; read what a cycle needs; nothing on the editorial exchange tables; no DDL",
+      "evidence": "Architect ans_5e7d93640011cc6e"
+    },
+    "instance": {
+      "value": null,
+      "reason": "the database owner names it; it must be on the intake's host for peer auth"
+    },
+    "pg_hba_ident": {
+      "value": null,
+      "reason": "the database owner provides the reviewed mapping"
+    },
+    "credential": {
+      "value": null,
+      "evidence": "none on the preferred route; no Keychain password"
+    }
+  },
+  "transports": {
+    "github": {
+      "value": {
+        "via": "ZEO-RT door",
+        "operations": [
+          "github.pr.list",
+          "github.ref.read",
+          "github.contents.read",
+          "github.pr.read",
+          "github.checks.read"
+        ],
+        "writes": []
+      },
+      "evidence": "zeoconnect 1.4 drafts 14-18, section 2.4 read role"
+    },
+    "broker_classes_other_than_github_reads": {
+      "value": [],
+      "evidence": "spec r2 section 1"
+    },
+    "door_endpoint": {
+      "value": null,
+      "reason": "no qualified transport exists yet"
+    },
+    "credentials_held_by_intake": {
+      "value": [],
+      "evidence": "the door holds the Broker grant; the holder holds the App key (ZEO-RT item 3)"
+    }
+  },
+  "messenger": {
+    "sender": {
+      "value": "zeonewsroom-intake (proposed)",
+      "evidence": "spec r2 section 5.2; adopted only when zeomessenger provides an authenticated sender route"
+    },
+    "client": {
+      "value": null,
+      "reason": "the supported zmsg client version, pinned at S1"
+    },
+    "destination_policy": {
+      "value": "the producing seat of the piece only; at most one batched amend request per piece per cycle",
+      "evidence": "spec r2 section 1"
+    },
+    "mailbox_internals": {
+      "value": false,
+      "evidence": "never accessed"
+    }
+  },
+  "health": {
+    "verb": {
+      "value": "zeo-newsroom intake health --config <path>",
+      "evidence": "spec r2 section 6"
+    },
+    "bounds": {
+      "value": {
+        "timeout_seconds": 10,
+        "max_output_bytes": 16384,
+        "lines": 1
+      },
+      "evidence": "spec r2 section 6"
+    },
+    "states": {
+      "value": [
+        "initialising",
+        "healthy",
+        "unhealthy"
+      ],
+      "evidence": "spec r2 section 6"
+    },
+    "fields": {
+      "value": [
+        "observed_at",
+        "state",
+        "last_completed_cycle_at",
+        "last_real_progress_at",
+        "checks[]",
+        "dependencies[]"
+      ],
+      "evidence": "spec r2 section 6"
+    },
+    "exit_codes": {
+      "value": {
+        "0": "healthy",
+        "20": "unhealthy or initialising",
+        "2": "bad config",
+        "1": "internal"
+      },
+      "evidence": "spec r2 section 6"
+    },
+    "consumers": {
+      "value": [],
+      "evidence": "none claimed; each owner wires and qualifies its own"
+    }
+  },
+  "qualification": {
+    "state": {
+      "value": "not started",
+      "evidence": "nothing built"
+    },
+    "required_before": {
+      "value": [
+        "S1 merged",
+        "PR-8 signed release",
+        "service user adopted",
+        "door transport qualified",
+        "read role and App installed on named repos",
+        "database peer map reviewed"
+      ],
+      "evidence": "ZEO-RT-SOW-213; Architect ans_5e7d93640011cc6e"
+    },
+    "readback": {
+      "value": null,
+      "reason": "at S1 and PR-8: exact source, release, lock and runtime digests, complete plist and config bytes, health bounds and readback results"
+    }
+  }
+}
