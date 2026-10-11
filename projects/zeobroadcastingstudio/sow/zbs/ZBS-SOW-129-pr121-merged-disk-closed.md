@@ -13,7 +13,7 @@ title: "Studio #121 (the run-through's page check) merged at be210daf; the disk-
 requested_by: "the operator via the Architect: msg-architect-disk-full-order-20261010-zbs (P0) and msg-architect-one-pr-per-project-20261011: 'i only merge 1 PR per project, if there are more, request that they do a super pr'"
 authority: "the Architect-review rule (SOW-122); the operator's one-PR-per-project rule (2026-10-11)"
 charter: "ZBS charter rev 3, #735 comment 5832233359, sha256 05a82ff118b4d4543ad121522fde26dd31a7425e80fc3eb63dfecf4ff9e43498"
-predecessor: projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-128-studio-makefile-cli.md
+predecessor: projects/zeobroadcastingstudio/sow/zbs/ZBS-SOW-128-release-plan-makefile-cli.md
 sow_repo: rodriveracom/org-zeroemployeeorg   # private
 work_repo: "rodriveracom/zeobroadcastingstudio"
 records_branch: records/zbs
