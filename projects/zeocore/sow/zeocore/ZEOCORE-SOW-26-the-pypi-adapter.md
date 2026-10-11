@@ -1,7 +1,7 @@
 ---
 sow: zeocore
 n: 26
-rev: a
+rev: b
 supersedes: ZEOCORE-SOW-25-oci-image-release-through-existing-adapters.md
 schema_rev: 17
 genre: sow
@@ -9,12 +9,12 @@ project: zeocore
 created: 2026-10-11
 updated: 2026-10-11
 requested_by: "the build order in ZEOCORE-SOW-22 §1 and SOW-25 §6: the PyPI adapter is next after sign and verify; under the operator's standing rule that he approves only the PyPI workflow in GitHub and zeocore handles the rest"
-cites: "ZEOCORE-SOW-14 §3 (the adapter interface); ZEOCORE-SOW-15 §1 and §3 (zeocore's release and the proposed v0 pin); zeocore .github/workflows/publish.yml; PyPI's JSON and integrity (PEP 740) APIs, read 2026-10-11 for zeocore 0.12.0"
-status: PROGRESS
+cites: "the Architect's review ans_e872ff647eb556cd (approve with lows; a medium before apply); ZEOCORE-SOW-14 §3 (the adapter interface); ZEOCORE-SOW-15 §1 and §3 (zeocore's release and the proposed v0 pin); zeocore .github/workflows/publish.yml; PyPI's JSON and integrity (PEP 740) APIs, read 2026-10-11 for zeocore 0.12.0"
+status: HELD
 lifecycle: DECISION-RECORD
 issue_first: true
-restaufwand: 3   # (1) the Architect reviews this design; (2) the adapter built with a fixture per refusal in §4, behind a zeocore PR; (3) the next zeocore release goes through it, with the operator approving the workflow
-next_three_acts: ["send this design to the Architect", "build plan, admit, reconcile and verify, which have no effect, and then apply", "use it for the next zeocore release"]
+restaufwand: 3   # (1) the pypi environment's settings changed so admit passes (zeocore#26#environment-settings); (2) zeocore #105 reviewed and merged; (3) the next zeocore release goes through it, with the operator approving the workflow
+next_three_acts: ["send rev b and zeocore #105 at d6ca9d07 to the Architect", "the environment settings changed by whoever the Architect names", "use it for the next zeocore release"]
 done_when: "a zeocore release is planned, admitted, tagged, approved by the operator in GitHub, reconciled and verified on PyPI through this adapter, and every refusal in §4 has a fixture"
 sow_repo: rodriveracom/org-zeroemployeeorg
 sow_worktree: /Volumes/AIPEMedia1/code/zeroemployeeorg/org-zeocore-sow26
@@ -27,7 +27,13 @@ ledger:
   - kind: FINDING
     claim: "PyPI shows, for each zeocore 0.12.0 file, a sha256 and a provenance bundle whose publisher is GitHub, zeroemployeeorg/zeocore, publish.yml, environment pypi; and the pypi environment requires the operator as reviewer"
     check: "read 2026-10-11: pypi.org/pypi/zeocore/0.12.0/json; pypi.org/integrity/zeocore/0.12.0/<wheel>/provenance; gh api repos/zeroemployeeorg/zeocore/environments/pypi (required_reviewers: rodriveracom)"
+  - kind: FINDING
+    claim: "today the identity that would create the tag could bypass the operator's approval: gh acts as matorclawson, a repo admin, and the pypi environment has can_admins_bypass true; its deployment_branch_policy is null, so any ref may deploy; prevent_self_review is false"
+    check: "read 2026-10-11 with gh api repos/zeroemployeeorg/zeocore/environments/pypi and gh api repos/zeroemployeeorg/zeocore (permissions.admin true); zeocore release pypi admit at d6ca9d07 answers admin_bypass_possible"
 open_questions:
+  - id: zeocore#26#environment-settings
+    q: "who changes the pypi environment so admit passes: can_admins_bypass false (or a non-admin identity creates the tag), and a deployment policy of v* tags only. It is a change to the protection of the operator's approval, so it is not made with the matorclawson admin by a seat"
+    status: OPEN
   - id: zeocore#26#attestation-signature
     q: "whether v0 must verify each PEP 740 attestation's Sigstore signature cryptographically, which needs a new dependency, or whether v0 records the publisher binding and leaves the cryptographic check to a later revision"
     status: OPEN
@@ -58,10 +64,10 @@ pypi:
 | Stage | Effect | What it checks |
 |---|---|---|
 | `plan` | none | `commit` is reachable from the default branch; `pyproject.toml` and `release.yaml` at `commit` name `version`; `CHANGELOG.md` has a `## [X.Y.Z]` section; PyPI has no `version`; the tag `vX.Y.Z` is absent, or already at `commit`, which means the stage was already applied |
-| `admit` | none | the `pypi` environment's protection names the operator as a required reviewer, read through GitHub's own API. Without that, a tag would publish with no approval, so it is refused |
+| `admit` | none | the operator's approval is a control, read through GitHub's own API: the operator is a required reviewer of `pypi`; the identity that creates the tag is not the operator's, can't approve its own deployment (self-review prevented, or it isn't a reviewer), and can't bypass as an admin (bypass off, or it isn't an admin); and only `v*` tags may deploy |
 | `apply` | **one**: create the tag `vX.Y.Z` at `commit` (`POST /git/refs`) | a durable intent first; never retried. A lost answer is `ambiguous` |
 | `reconcile` | none | the tag's target. Then the `publish.yml` run for it: `waiting` while the operator hasn't approved, `held` if it failed, and done when it succeeded |
-| `verify` | none | PyPI lists `version` with a wheel and an sdist, neither yanked. Each file has a provenance bundle whose publisher is exactly GitHub, `repository`, `workflow` and `environment` |
+| `verify` | none | PyPI lists `version` with a wheel and an sdist, neither yanked. Each file has provenance whose publisher is exactly GitHub, `repository`, `workflow` and `environment`, and whose attestation names exactly that file and its sha256 |
 
 - **The only effect is creating the tag.** The publish itself is GitHub's and PyPI's, behind the operator's approval. The adapter never approves, never dispatches the workflow, and never holds a PyPI credential.
 - **Rollback is not an effect here.** A release is never edited. A bad one is yanked on PyPI by the operator and superseded (SOW-15 §1). The adapter's `status` reports a yank.
@@ -79,11 +85,15 @@ pypi:
 | PyPI already has the version | refused: `version_published` |
 | the tag exists at another commit | refused: `tag_mismatch` |
 | the `pypi` environment has no required reviewer, or not the operator | refused: `promotion_unbound` |
+| the identity creating the tag is the operator's | refused: `creator_is_operator` |
+| it is a required reviewer and self-review isn't prevented | refused: `self_approval_possible` |
+| it is an admin and the environment lets admins bypass | refused: `admin_bypass_possible` |
+| the environment may deploy from anything but `v*` tags | refused: `deployment_policy_unrestricted` |
 | GitHub or PyPI can't be read | held: `target_unreadable` |
 | the tag's creation answer was lost | `ambiguous` (exit 13), resolved only by `reconcile` |
 | the workflow run is waiting for approval | waiting (exit 11): `awaiting_operator_approval` |
 | the workflow run failed | held: `publish_failed` |
-| PyPI is missing a file, a file is yanked, or a provenance publisher differs | refused: `provenance_mismatch` |
+| PyPI is missing a file, a file is yanked, a provenance publisher differs, or an attestation names another file or digest | refused: `provenance_mismatch` |
 
 ## 5. What verify does not do yet
 
@@ -91,4 +101,12 @@ v0 checks each attestation's publisher binding and the file digests PyPI lists. 
 
 ## 6. Status
 
-2026-10-11: filed for the Architect's review. The stages with no effect are built first; `apply` follows the review.
+2026-10-11, rev b: the Architect's review is taken.
+- `admit` makes the approval a control: the creator can't be the operator, can't self-approve, and can't bypass as an admin, and only `v*` tags deploy.
+- `verify` matches each attestation's subject to the file's digest.
+- v0 records the publisher binding only, worded as §5 says. The Sigstore check is a later revision, and its dependency is a new-dependency checkpoint.
+- The status rests at HELD.
+
+All of it, `apply` included, is built in zeocore #105 at `d6ca9d07`. Against today's settings `admit` refuses as `admin_bypass_possible` (the second ledger entry), so nothing can be released through the adapter until `zeocore#26#environment-settings` is settled.
+
+2026-10-11, rev a: filed for the Architect's review.
