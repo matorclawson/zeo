@@ -1,0 +1,47 @@
+--- a/bin/zmsg-remote
++++ b/bin/zmsg-remote
+@@ -108,6 +108,23 @@
+ # Which messages this seat's session has been told about, kept on this host so wake never announces one twice.
+ state_dir() { local d=${ZMAIL_STATE:-$HOME/.cache/zmsg}; mkdir -p "$d" && echo "$d"; }
+ told_file() { local f; f=$(state_dir)/told-$I; [ -f "$f" ] || : > "$f"; echo "$f"; }
++# Inbox and digest rows have two supported shapes: legacy ID-first and
++# date/time/priority/ID/from/seat. Never search arbitrary subject text for IDs.
++mail_rows() {
++  awk -v mode="$1" -v f="${2:-}" '
++    function id(s) { return s ~ /^(msg-|ans_)[A-Za-z0-9._-]+$/ }
++    BEGIN { if (f != "") while ((getline l < f) > 0) told[l] = 1 }
++    {
++      key = ""
++      if (id($1)) key = $1
++      else if ($1 ~ /^[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]$/ &&
++               $2 ~ /^[0-9][0-9]:[0-9][0-9]$/ && $3 ~ /^p[012]!?$/ &&
++               id($4) && $5 == "from" && $6 != "") key = $4
++      if (key == "") next
++      if (mode == "ids") print key
++      else if (!(key in told)) { print; told[key] = 1 }
++    }'
++}
+ case "$cmd" in
+   whoami|seats|version) get "$cmd" | out;;
+   inbox) [ "${1:-}" = --all ] && get "inbox?all=1" | out || get inbox | out;;
+@@ -127,7 +144,7 @@
+   notify) h=""; [ "${1:-}" = --hook ] && h=${2:-}; q=notify; [ -n "$h" ] && q="notify?hook=$h"; r=$(get "$q" 15 2>/dev/null) || exit 0
+           o=$(jq -r .output <<< "$r"); printf '%s\n' "$o"
+           { if [ -n "$h" ]; then jq -r '.hookSpecificOutput.additionalContext // ""' <<< "$o" 2>/dev/null; else printf '%s\n' "$o"; fi; } \
+-            | grep -oE '^(msg-|ans_)[A-Za-z0-9._-]+' >> "$(told_file)";;
++            | mail_rows ids >> "$(told_file)"; exit 0;;
+   wake) # the Claude Code asyncRewake hook, as zmsg wake on matormini: exit 2 with mail the session was not told about
+         t=86400; iv=15
+         while [ $# -gt 0 ]; do case "$1" in --timeout) t=${2:-86400}; shift 2;; --interval) iv=${2:-15}; shift 2;; *) shift;; esac; done
+@@ -139,9 +156,9 @@
+           [ "$(cat "$pidf" 2>/dev/null)" = "$$" ] || exit 0
+           if r=$(get inbox 30 2>/dev/null); then
+             # the told list is loaded explicitly: with NR==FNR an empty list would swallow the inbox lines as told
+-            new=$(jq -r .output <<< "$r" | sed 1d | awk -v f="$tf" 'BEGIN { while ((getline l < f) > 0) { split(l, a, " "); t[a[1]] = 1 } } /^(msg-|ans_)/ && !($1 in t)')
++            new=$(jq -r .output <<< "$r" | mail_rows new "$tf")
+             if [ -n "$new" ]; then
+-              printf '%s\n' "$new" | awk '{print $1}' >> "$tf"
++              printf '%s\n' "$new" | mail_rows ids >> "$tf"
+               { echo "New org mailbox message(s) for $I arrived while you were idle. Read each with: zmsg read <id>; answer with: zmsg reply <id> --body ..."
+                 printf '%s\n' "$new"; } >&2
+               exit 2

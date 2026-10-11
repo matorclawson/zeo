@@ -1,0 +1,74 @@
+{
+  "spec": "rt-global-stopgap-accounting/v1",
+  "not_executed_rollback": true,
+  "settings_before": {
+    "path": "/Volumes/AIPEMedia1/code/zeo-recovery-20261003/messenger-incident-20261011/claude-settings-before-network-notify.json",
+    "sha256": "c024e756ddb0620b8bb41cc5bcb146beb6d833f2ae844ba58f857444dee21b60",
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/Users/rodbot/.local/bin/zmail notify --hook UserPromptSubmit --tmux",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "settings_current": {
+    "path": "/Users/rodbot/.claude/settings.json",
+    "sha256": "8eee7586be4c87cd8ae5558f99d0bf8d93f826466c272a44fc6c6952a0655c89",
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "[ \"$(/usr/bin/shasum -a 256 /Users/rodbot/.local/share/zeo/messenger/bin/zmsg-remote | /usr/bin/cut -d ' ' -f1)\" = \"a121106a3738fbb4aac1e3d3d023538dd475bc848c2ab4c4c3dbd0660b8d7c68\" ] || { echo \"zmsg: recovery notification client hash mismatch\" >&2; exit 2; }; exec /Users/rodbot/.local/share/zeo/messenger/bin/zmsg-remote notify --hook UserPromptSubmit",
+            "timeout": 20
+          }
+        ]
+      }
+    ]
+  },
+  "network-notify-repair-receipt.json": {
+    "host": "matormini",
+    "user": "rodbot",
+    "uid": 501,
+    "operation": "replace only global UserPromptSubmit mail command with existing pinned network client",
+    "backup": "/Volumes/AIPEMedia1/code/zeo-recovery-20261003/messenger-incident-20261011/claude-settings-before-network-notify.json",
+    "before_sha256": "c024e756ddb0620b8bb41cc5bcb146beb6d833f2ae844ba58f857444dee21b60",
+    "after_sha256": "8e37efd4edfa985b5d96d0050ee743f8c0f5aed91dc91ed5c0e1fba81fc9ee89",
+    "client_sha256": "a121106a3738fbb4aac1e3d3d023538dd475bc848c2ab4c4c3dbd0660b8d7c68",
+    "retained": "all other settings and hooks; backend hash check; no TCC or credential read; no process signals",
+    "limitation": "affected Claude session volume/tool access not yet verified"
+  },
+  "cached-hook-alias-repair-receipt.json": {
+    "utc": "2026-10-11T03:10:07Z",
+    "alias": "/Users/rodbot/.local/bin/zmail",
+    "before_target": "/Users/rodbot/.local/share/zeo/messenger/bin/zmsg",
+    "after_target": "/Users/rodbot/.local/share/zeo/messenger/bin/zmail-notify-recovery-20261011",
+    "wrapper_sha256": "1f1c7d010a4792a902f474c9fb1a4f7f4fa0e4703d139540cc62a75221a64e2b",
+    "network_client_sha256": "a121106a3738fbb4aac1e3d3d023538dd475bc848c2ab4c4c3dbd0660b8d7c68",
+    "unchanged_daemon_client_sha256": "081dc2b7d2f08179b70abfea1e2156035bc7dadd9d511ce2e94d1ce6e3eca8a1",
+    "scope": "only zmail notify routed over existing network client; all other commands delegate unchanged local client",
+    "rollback_metadata": "/Volumes/AIPEMedia1/code/zeo-recovery-20261003/messenger-incident-20261011/zmail-alias-before-network-notify.json",
+    "host": "matormini",
+    "uid": 501
+  },
+  "adjacent-relay-preservation-receipt.json": {
+    "utc": "2026-10-11T03:30:03Z",
+    "host": "matormini",
+    "uid": 501,
+    "source": "/Volumes/AIPEMedia1/code/zeo-recovery-20261003/peer-first-implementation-20261008/current-main-artifacts/artifacts/zeo",
+    "destination": "/Users/rodbot/.local/share/zeo/messenger/bin/zeo",
+    "sha256": "6f4c7c74eda8b0f79593f221c7be0d42fa2b9ac97775092f0d0fadb96d636081",
+    "bytes": 37934994,
+    "operation": "place exact existing relay in existing Messenger installation adjacent slot; no build, signing or restart",
+    "limitation": "mailbox still on ZeoWork; outage network notification wrapper retained"
+  },
+  "current_alias_target": "/Users/rodbot/.local/share/zeo/messenger/bin/zmail-notify-recovery-20261011",
+  "same_other_settings": false,
+  "same_other_hooks": true,
+  "recorded_at": "2026-10-11T04:22:18.475143+00:00"
+}
